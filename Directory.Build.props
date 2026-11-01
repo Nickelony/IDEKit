@@ -4,6 +4,8 @@
 		<LangVersion Condition="'$(LangVersion)' == ''">12</LangVersion>
 		<Nullable Condition="'$(Nullable)' == ''">enable</Nullable>
 		<ImplicitUsings Condition="'$(ImplicitUsings)' == ''">enable</ImplicitUsings>
+		<!-- net8.0 is the floor by choice, so the SDK's warning that it is out of support does not apply: a host picks its own runtime. -->
+		<CheckEolTargetFramework>false</CheckEolTargetFramework>
 
 		<VersionPrefix Condition="'$(VersionPrefix)' == ''">1.0.0</VersionPrefix>
 		<VersionSuffix Condition="'$(VersionSuffix)' == ''">preview.43</VersionSuffix>
