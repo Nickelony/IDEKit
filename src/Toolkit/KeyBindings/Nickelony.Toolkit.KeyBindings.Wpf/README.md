@@ -24,7 +24,7 @@ var options = new KeyBindingServiceOptions
     DisplayTextFormatter = KeyGestureDisplayTextFormatter.CurrentCulture
 };
 
-var service = new KeyBindingService<AppCommand>(catalog, overridesStore, options);
+var service = new KeyBindingService(catalog, overridesStore, options);
 ```
 
 ```csharp

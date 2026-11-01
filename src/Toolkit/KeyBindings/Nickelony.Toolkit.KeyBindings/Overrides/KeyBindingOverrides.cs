@@ -55,15 +55,15 @@ public sealed class KeyBindingOverrides
 	}
 
 	/// <summary>Copies every entry except the one for a command into a new collection of the same version.</summary>
-	internal KeyBindingOverrides CloneWithout(string serializedId) =>
-		CloneWhere(entry => !string.Equals(entry.SerializedId, serializedId, StringComparison.Ordinal));
+	internal KeyBindingOverrides CloneWithout(string commandId) =>
+		CloneWhere(entry => !string.Equals(entry.SerializedId, commandId, StringComparison.Ordinal));
 
 	/// <summary>Returns the entry for a command, or <see langword="null"/> when the collection has none.</summary>
-	internal KeyBindingOverrideEntry? Find(string serializedId) =>
-		Entries.Find(entry => string.Equals(entry.SerializedId, serializedId, StringComparison.Ordinal));
+	internal KeyBindingOverrideEntry? Find(string commandId) =>
+		Entries.Find(entry => string.Equals(entry.SerializedId, commandId, StringComparison.Ordinal));
 
 	/// <summary>Removes the chords from the entry of a command.</summary>
-	/// <param name="serializedId">The serialized identifier of the entry to rewrite.</param>
+	/// <param name="commandId">The id of the command whose entry is rewritten.</param>
 	/// <param name="chords">The chords to remove from the entry.</param>
 	/// <param name="codec">The codec that parses the entry's bindings.</param>
 	/// <remarks>
@@ -72,14 +72,14 @@ public sealed class KeyBindingOverrides
 	/// so the command falls back to its catalog defaults; the caller analyzes the candidate afterwards, because a restored default can collide
 	/// with a binding another command holds. Any invalid stroke was reported when the overrides were loaded, so parsing the entry here logs nothing.
 	/// </remarks>
-	internal void RemoveChords(string serializedId, IReadOnlyList<KeyChord> chords, KeyBindingOverrideCodec codec)
+	internal void RemoveChords(string commandId, IReadOnlyList<KeyChord> chords, KeyBindingOverrideCodec codec)
 	{
-		KeyBindingOverrideEntry? entry = Find(serializedId);
+		KeyBindingOverrideEntry? entry = Find(commandId);
 
 		if (entry is null || entry.Bindings.Count == 0)
 			return;
 
-		List<KeyChord> remaining = codec.ParseEntryBindings(entry, serializedId, logDiagnostics: false);
+		List<KeyChord> remaining = codec.ParseEntryBindings(entry, commandId, logDiagnostics: false);
 
 		if (remaining.RemoveAll(chord => chords.Contains(chord)) == 0)
 			return;
@@ -90,6 +90,6 @@ public sealed class KeyBindingOverrides
 			return;
 		}
 
-		entry.Bindings.RemoveAll(binding => codec.ParseBinding(binding, serializedId, logDiagnostics: false) is { } chord && chords.Contains(chord));
+		entry.Bindings.RemoveAll(binding => codec.ParseBinding(binding, commandId, logDiagnostics: false) is { } chord && chords.Contains(chord));
 	}
 }

@@ -12,7 +12,7 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void Validate_WithReplacePolicy_AcceptsARemappableConflict()
 	{
-		KeyBindingService<TestCommand> service = CreateReplacementService();
+		KeyBindingService service = CreateReplacementService();
 
 		// Undo owns Control+Z: the default policy reports the conflict, and the Replace policy accepts the
 		// proposal because Undo is remappable.
@@ -27,7 +27,7 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void Validate_WithReplacePolicy_RejectsAnUnremappableConflict()
 	{
-		KeyBindingService<TestCommand> service = CreateService();
+		KeyBindingService service = CreateService();
 
 		// Redo is host-managed, so Replace cannot take its stroke and the policy does not change the outcome.
 		Assert.AreEqual(
@@ -39,7 +39,7 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void Validate_UndefinedConflictPolicy_Throws()
 	{
-		KeyBindingService<TestCommand> service = CreateService();
+		KeyBindingService service = CreateService();
 
 		Assert.ThrowsExactly<ArgumentException>(() =>
 			service.Validate(TestCommand.Save, [new KeyStroke(KeyCode.F5, KeyModifiers.None)], (KeyBindingConflictPolicy)42)
@@ -90,7 +90,7 @@ public partial class KeyBindingServiceTests
 	public void Validate_StrokeClaimedByAPreservedEntry_ReturnsConflict()
 	{
 		KeyBindingOverrides overrides = CreateOverrides(nameof(TestCommand.None), ("X", (int)KeyModifiers.Control));
-		KeyBindingService<TestCommand> service = CreateService(overrides);
+		KeyBindingService service = CreateService(overrides);
 
 		// The preserved entry is not part of the runtime map, but a later run may catalog its command, so an
 		// overlapping proposal could produce a document this service cannot load.
@@ -122,7 +122,7 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void Validate_ChordThatIsAPrefixOfAnotherCommandsChord_ReturnsPrefixConflict()
 	{
-		KeyBindingService<TestCommand> service = CreateChordService();
+		KeyBindingService service = CreateChordService();
 		KeyChord prefix = new(new KeyStroke(KeyCode.K, KeyModifiers.Control));
 
 		Assert.AreEqual(KeyBindingOutcome.PrefixConflict, service.Validate(TestCommand.Build, [prefix]));
@@ -135,7 +135,7 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void Validate_ChordBuiltFromAnotherPrefixInsideTheSet_ReturnsPrefixConflict()
 	{
-		KeyBindingService<TestCommand> service = CreateChordService();
+		KeyBindingService service = CreateChordService();
 
 		Assert.AreEqual(
 			KeyBindingOutcome.PrefixConflict,
@@ -158,8 +158,8 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void Validate_MultipleFaults_ReportsTheHighestPrecedenceFailure()
 	{
-		KeyBindingService<TestCommand> service = CreateService();
-		KeyBindingService<TestCommand> chordService = CreateChordService();
+		KeyBindingService service = CreateService();
+		KeyBindingService chordService = CreateChordService();
 
 		var free = new KeyStroke(KeyCode.F5, KeyModifiers.None);
 		var owned = new KeyStroke(KeyCode.Z, KeyModifiers.Control);
@@ -188,8 +188,8 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void Operations_NeverReturnUnspecified()
 	{
-		KeyBindingService<TestCommand> service = CreateService(CreateOverrides(nameof(TestCommand.Save), ("X", (int)KeyModifiers.Control)));
-		KeyBindingService<TestCommand> failingStore = CreateService(null, _ => false);
+		KeyBindingService service = CreateService(CreateOverrides(nameof(TestCommand.Save), ("X", (int)KeyModifiers.Control)));
+		KeyBindingService failingStore = CreateService(null, _ => false);
 
 		var stroke = new KeyStroke(KeyCode.F5, KeyModifiers.None);
 

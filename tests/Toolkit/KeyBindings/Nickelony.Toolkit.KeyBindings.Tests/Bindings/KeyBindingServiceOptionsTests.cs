@@ -47,7 +47,7 @@ public sealed class KeyBindingServiceOptionsTests
 			}
 		);
 
-		var service = new KeyBindingService<TestCommand>(KeyBindingTestHelpers.CreateCatalog(), new RecordingOverrideStore(overrides));
+		var service = new KeyBindingService(KeyBindingTestHelpers.CreateCatalog(), new RecordingOverrideStore(overrides));
 
 		Assert.AreEqual("Control+S", service.GetDisplayText(TestCommand.Save));
 	}

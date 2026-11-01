@@ -16,26 +16,24 @@ internal static class BindingClaimRules
 	/// Finds the existing claim that can be active at the same time as a candidate claim: the claim of the same context,
 	/// the always-active claim, or - for an always-active candidate - a context-scoped claim.
 	/// </summary>
-	/// <typeparam name="TCommandId">The command identity type.</typeparam>
 	/// <param name="claims">The claims collected so far.</param>
 	/// <param name="candidate">The claim under test, carrying its context token and chord.</param>
 	/// <param name="conflictingClaim">Receives the co-active claim when the method returns <see langword="true"/>.</param>
-	/// <param name="conflictingOwner">Receives the command that owns the co-active claim when the method returns <see langword="true"/>.</param>
+	/// <param name="conflictingOwner">Receives the id of the command that owns the co-active claim when the method returns <see langword="true"/>.</param>
 	/// <returns><see langword="true"/> when a co-active claim already exists; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
 	/// The owner is returned so a map build can describe the shadowed catalog default.
 	/// </remarks>
-	internal static bool TryGetCoActiveClaim<TCommandId>(
-		IReadOnlyDictionary<ContextChord, TCommandId> claims,
+	internal static bool TryGetCoActiveClaim(
+		IReadOnlyDictionary<ContextChord, string> claims,
 		ContextChord candidate,
 		out ContextChord conflictingClaim,
-		[NotNullWhen(true)] out TCommandId? conflictingOwner
+		[NotNullWhen(true)] out string? conflictingOwner
 	)
-		where TCommandId : notnull
 	{
 		var alwaysClaim = new ContextChord(ContextChord.Always, candidate.Chord);
 
-		if (claims.TryGetValue(alwaysClaim, out TCommandId? alwaysOwner))
+		if (claims.TryGetValue(alwaysClaim, out string? alwaysOwner))
 		{
 			conflictingClaim = alwaysClaim;
 			conflictingOwner = alwaysOwner;
@@ -49,7 +47,7 @@ internal static class BindingClaimRules
 		{
 			var scopedClaim = new ContextChord(candidate.Context, candidate.Chord);
 
-			if (claims.TryGetValue(scopedClaim, out TCommandId? scopedOwner))
+			if (claims.TryGetValue(scopedClaim, out string? scopedOwner))
 			{
 				conflictingClaim = scopedClaim;
 				conflictingOwner = scopedOwner;
@@ -61,7 +59,7 @@ internal static class BindingClaimRules
 			return false;
 		}
 
-		foreach (KeyValuePair<ContextChord, TCommandId> claim in claims)
+		foreach (KeyValuePair<ContextChord, string> claim in claims)
 		{
 			if (claim.Key.Context is not null && claim.Key.Chord == candidate.Chord)
 			{
@@ -80,7 +78,6 @@ internal static class BindingClaimRules
 	/// Determines whether a strict prefix of a claim is already claimed co-actively, which would make the claim unreachable because the shorter chord
 	/// always resolves first.
 	/// </summary>
-	/// <typeparam name="TCommandId">The command identity type.</typeparam>
 	/// <param name="claims">The claims collected so far.</param>
 	/// <param name="contextScopedChords">The chords that have a context-scoped claim.</param>
 	/// <param name="claim">The claim whose prefix is tested.</param>
@@ -89,13 +86,12 @@ internal static class BindingClaimRules
 	/// <remarks>
 	/// A prefix claimed in a different context leaves both chords reachable and is not a conflict.
 	/// </remarks>
-	internal static bool IsPrefixConflict<TCommandId>(
-		IReadOnlyDictionary<ContextChord, TCommandId> claims,
+	internal static bool IsPrefixConflict(
+		IReadOnlyDictionary<ContextChord, string> claims,
 		IReadOnlySet<KeyChord> contextScopedChords,
 		ContextChord claim,
 		KeyChord prefix
 	)
-		where TCommandId : notnull
 	{
 		return claims.ContainsKey(new ContextChord(claim.Context, prefix))
 			|| claims.ContainsKey(new ContextChord(ContextChord.Always, prefix))
@@ -106,34 +102,32 @@ internal static class BindingClaimRules
 	/// Determines whether a proposed chord has a strict prefix relationship with a bound chord of another command, in either direction,
 	/// within a context.
 	/// </summary>
-	/// <typeparam name="TCommandId">The command identity type.</typeparam>
-	/// <param name="commandsByChord">The command a context-and-chord resolves to.</param>
+	/// <param name="commandsByChord">The id of the command a context-and-chord resolves to.</param>
 	/// <param name="contextScopedChords">The chords that have a context-scoped claim.</param>
 	/// <param name="chord">The proposed chord.</param>
-	/// <param name="command">The command the proposal applies to.</param>
+	/// <param name="command">The id of the command the proposal applies to.</param>
 	/// <param name="context">The context token the proposal would use, or <see langword="null"/> for the always-active context.</param>
 	/// <returns><see langword="true"/> when a co-active prefix relationship exists; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
 	/// Chords the command already owns are ignored: the proposal replaces its whole stored set. Only co-active contexts compete, so a prefix
 	/// relationship with a chord in a different context leaves both chords reachable.
 	/// </remarks>
-	internal static bool HasPrefixRelationship<TCommandId>(
-		IReadOnlyDictionary<ContextChord, TCommandId> commandsByChord,
+	internal static bool HasPrefixRelationship(
+		IReadOnlyDictionary<ContextChord, string> commandsByChord,
 		IReadOnlySet<KeyChord> contextScopedChords,
 		KeyChord chord,
-		TCommandId command,
+		string command,
 		string? context
 	)
-		where TCommandId : notnull
 	{
 		var proposed = new ContextChord(context, chord);
 
 		// The proposal is a strict prefix of a longer bound chord: the proposal resolves first, so the
 		// longer chord could never dispatch.
-		foreach (KeyValuePair<ContextChord, TCommandId> bound in commandsByChord)
+		foreach (KeyValuePair<ContextChord, string> bound in commandsByChord)
 		{
 			if (
-				!EqualityComparer<TCommandId>.Default.Equals(bound.Value, command)
+				!string.Equals(bound.Value, command, StringComparison.Ordinal)
 				&& proposed.IsCoActiveWith(bound.Key)
 				&& IsStrictPrefix(chord, bound.Key.Chord)
 			)
@@ -154,22 +148,20 @@ internal static class BindingClaimRules
 	}
 
 	/// <summary>Resolves the command a chord dispatches to in a context: the context's own binding first, then the always-active binding.</summary>
-	/// <typeparam name="TCommandId">The command identity type.</typeparam>
-	/// <param name="commandsByChord">The command a context-and-chord resolves to.</param>
+	/// <param name="commandsByChord">The id of the command a context-and-chord resolves to.</param>
 	/// <param name="chord">The chord to resolve.</param>
 	/// <param name="context">The active context token, or <see langword="null"/> for the always-active context.</param>
-	/// <param name="owner">Receives the command the chord dispatches to when the method returns <see langword="true"/>.</param>
+	/// <param name="owner">Receives the id of the command the chord dispatches to when the method returns <see langword="true"/>.</param>
 	/// <returns><see langword="true"/> when the chord is claimed in a co-active context; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
 	/// Only the requested context and the always-active context can be active at the same time, so those are the only buckets a lookup considers.
 	/// </remarks>
-	internal static bool TryGetOwner<TCommandId>(
-		IReadOnlyDictionary<ContextChord, TCommandId> commandsByChord,
+	internal static bool TryGetOwner(
+		IReadOnlyDictionary<ContextChord, string> commandsByChord,
 		KeyChord chord,
 		string? context,
-		[NotNullWhen(true)] out TCommandId? owner
+		[NotNullWhen(true)] out string? owner
 	)
-		where TCommandId : notnull
 	{
 		// With no active token the two probes are the same key, so the dictionary is probed once.
 		if (context is null)
@@ -223,17 +215,16 @@ internal static class BindingClaimRules
 	/// An always-active proposal collides with any context-scoped claim of the chord without an owner check: a command's bindings all live
 	/// in its single context, so a context-scoped claim never belongs to the command that proposes an always-active binding.
 	/// </remarks>
-	private static bool IsChordClaimedByCoActiveBinding<TCommandId>(
-		IReadOnlyDictionary<ContextChord, TCommandId> commandsByChord,
+	private static bool IsChordClaimedByCoActiveBinding(
+		IReadOnlyDictionary<ContextChord, string> commandsByChord,
 		IReadOnlySet<KeyChord> contextScopedChords,
 		KeyChord chord,
 		string? context,
-		TCommandId command
+		string command
 	)
-		where TCommandId : notnull
 	{
-		if (TryGetOwner(commandsByChord, chord, context, out TCommandId? owner))
-			return !EqualityComparer<TCommandId>.Default.Equals(owner, command);
+		if (TryGetOwner(commandsByChord, chord, context, out string? owner))
+			return !string.Equals(owner, command, StringComparison.Ordinal);
 
 		return context is null && contextScopedChords.Contains(chord);
 	}

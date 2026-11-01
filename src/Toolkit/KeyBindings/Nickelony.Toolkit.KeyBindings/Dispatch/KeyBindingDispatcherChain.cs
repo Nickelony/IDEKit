@@ -1,23 +1,21 @@
 namespace Nickelony.Toolkit.KeyBindings;
 
 /// <summary>Dispatches strokes across a priority-ordered chain of context dispatchers.</summary>
-/// <typeparam name="TCommandId">The command identity type.</typeparam>
 /// <remarks>
 /// A host that routes input by context composes one service and dispatcher per context, ordered from the most specific to the least specific,
 /// and evaluates them as one chain. The chain copies and validates its dispatchers once, when it is constructed.
 /// </remarks>
-public sealed class KeyBindingDispatcherChain<TCommandId> : IKeyBindingDispatcher
-	where TCommandId : notnull
+public sealed class KeyBindingDispatcherChain : IKeyBindingDispatcher
 {
-	private readonly KeyBindingDispatcher<TCommandId>[] _dispatchers;
+	private readonly KeyBindingDispatcher[] _dispatchers;
 
 	/// <param name="dispatchers">The dispatchers to evaluate, from the highest to the lowest priority.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="dispatchers"/> or one of its elements is <see langword="null"/>.</exception>
-	public KeyBindingDispatcherChain(IReadOnlyList<KeyBindingDispatcher<TCommandId>> dispatchers)
+	public KeyBindingDispatcherChain(IReadOnlyList<KeyBindingDispatcher> dispatchers)
 	{
 		ArgumentNullException.ThrowIfNull(dispatchers);
 
-		_dispatchers = new KeyBindingDispatcher<TCommandId>[dispatchers.Count];
+		_dispatchers = new KeyBindingDispatcher[dispatchers.Count];
 
 		for (int index = 0; index < _dispatchers.Length; index++)
 			_dispatchers[index] = dispatchers[index] ?? throw new ArgumentNullException($"{nameof(dispatchers)}[{index}]");
@@ -29,7 +27,7 @@ public sealed class KeyBindingDispatcherChain<TCommandId> : IKeyBindingDispatche
 	/// <summary>Discards the chord in progress of every dispatcher of the chain; with none pending, it does nothing.</summary>
 	public void CancelPendingChord()
 	{
-		foreach (KeyBindingDispatcher<TCommandId> dispatcher in _dispatchers)
+		foreach (KeyBindingDispatcher dispatcher in _dispatchers)
 			dispatcher.CancelPendingChord();
 	}
 
@@ -50,7 +48,7 @@ public sealed class KeyBindingDispatcherChain<TCommandId> : IKeyBindingDispatche
 	/// </remarks>
 	public KeyStrokeDispatchOutcome Dispatch(KeyStroke keyStroke, string? context)
 	{
-		foreach (KeyBindingDispatcher<TCommandId> dispatcher in _dispatchers)
+		foreach (KeyBindingDispatcher dispatcher in _dispatchers)
 		{
 			if (!dispatcher.HasPendingChord)
 				continue;
@@ -64,7 +62,7 @@ public sealed class KeyBindingDispatcherChain<TCommandId> : IKeyBindingDispatche
 			dispatcher.CancelPendingChord();
 		}
 
-		foreach (KeyBindingDispatcher<TCommandId> dispatcher in _dispatchers)
+		foreach (KeyBindingDispatcher dispatcher in _dispatchers)
 		{
 			KeyStrokeDispatchOutcome outcome = dispatcher.Dispatch(keyStroke, context);
 

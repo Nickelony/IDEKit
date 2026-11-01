@@ -222,11 +222,11 @@ thread that created the controller.
 The command mode maps the `CommandCatalog` of the key bindings to items. A host that takes `Nickelony.Toolkit.KeyBindings`,
 `Nickelony.Toolkit.QuickPick` and one toolkit window needs no `CodeKit` package for it. A descriptor carries the `Title` and the
 `Category` of its command, and the service of the bindings supplies the shortcut text. A command without a title
-shows its serialized id.
+shows its command id.
 
-The item carries the command in `Tag`, so the accept runs it without a lookup, and a
-host whose command ids are an enum needs no mapping. The provider needs the host's own predicate for the commands
-that apply now and the host's own way to run a command, and the controller calls both on the dispatcher thread:
+The item carries the command id in `Tag`, so the accept runs it without a lookup. The provider needs the host's own
+predicate for the commands that apply now and the host's own way to run a command, and the controller calls both on the
+dispatcher thread:
 
 ```csharp
 public Task<IReadOnlyList<QuickPickItem>> GetItemsAsync(QuickPickRequest request, CancellationToken cancellationToken = default)
@@ -234,13 +234,13 @@ public Task<IReadOnlyList<QuickPickItem>> GetItemsAsync(QuickPickRequest request
     var otherCommands = new QuickPickGroup("other", "other commands");
 
     IEnumerable<QuickPickItem> items = catalog.Descriptors.Select(descriptor =>
-        new QuickPickItem(descriptor.SerializedId, descriptor.Title ?? descriptor.SerializedId)
+        new QuickPickItem(descriptor.CommandId, descriptor.Title ?? descriptor.CommandId)
         {
             Description = descriptor.Category,
-            TrailingText = service.GetDisplayText(descriptor.Command),
-            IsEnabled = canRunNow(descriptor.Command),
+            TrailingText = service.GetDisplayText(descriptor.CommandId),
+            IsEnabled = canRunNow(descriptor.CommandId),
             Group = otherCommands,
-            Tag = descriptor.Command,
+            Tag = descriptor.CommandId,
         });
 
     return Task.FromResult<IReadOnlyList<QuickPickItem>>([.. items.OrderBy(item => item.Label, StringComparer.OrdinalIgnoreCase)]);
@@ -248,8 +248,8 @@ public Task<IReadOnlyList<QuickPickItem>> GetItemsAsync(QuickPickRequest request
 
 public Task AcceptAsync(QuickPickAcceptRequest request, CancellationToken cancellationToken = default)
 {
-    if (request.Item.Tag is TCommand command)
-        run(command);
+    if (request.Item.Tag is string commandId)
+        run(commandId);
 
     return Task.CompletedTask;
 }

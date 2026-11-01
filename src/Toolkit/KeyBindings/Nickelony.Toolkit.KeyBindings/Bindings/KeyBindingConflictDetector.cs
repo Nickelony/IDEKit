@@ -3,32 +3,30 @@ using Nickelony.Toolkit.KeyBindings.OverrideEntries;
 namespace Nickelony.Toolkit.KeyBindings;
 
 /// <summary>Detects whether a proposed change to the bindings collides with the bindings that exist.</summary>
-/// <typeparam name="TCommandId">The command identity type.</typeparam>
 /// <remarks>
 /// <see cref="Analyze"/> judges a proposal against the published maps. <see cref="CollidesWithPreservedEntry"/> judges a candidate
 /// state against the override entries whose commands the catalog does not contain, which no map holds. The co-active claim and strict-prefix rules
 /// are owned by <see cref="BindingClaimRules"/>.
 /// </remarks>
-internal sealed class KeyBindingConflictDetector<TCommandId>
-	where TCommandId : notnull
+internal sealed class KeyBindingConflictDetector
 {
-	private readonly CommandCatalog<TCommandId> _catalog;
-	private readonly IReadOnlySet<string> _catalogSerializedIds;
+	private readonly CommandCatalog _catalog;
+	private readonly IReadOnlySet<string> _catalogCommandIds;
 	private readonly KeyBindingOverrideCodec _overrideCodec;
 
 	/// <param name="catalog">The command catalog that supplies the descriptor of a command that owns a colliding chord.</param>
-	/// <param name="catalogSerializedIds">
-	/// The serialized identifiers of every cataloged command; an override entry outside this set is preserved.
+	/// <param name="catalogCommandIds">
+	/// The ids of every cataloged command; an override entry outside this set is preserved.
 	/// </param>
 	/// <param name="overrideCodec">The codec that parses the bindings of a preserved entry.</param>
 	internal KeyBindingConflictDetector(
-		CommandCatalog<TCommandId> catalog,
-		IReadOnlySet<string> catalogSerializedIds,
+		CommandCatalog catalog,
+		IReadOnlySet<string> catalogCommandIds,
 		KeyBindingOverrideCodec overrideCodec
 	)
 	{
 		_catalog = catalog;
-		_catalogSerializedIds = catalogSerializedIds;
+		_catalogCommandIds = catalogCommandIds;
 		_overrideCodec = overrideCodec;
 	}
 
@@ -50,14 +48,14 @@ internal sealed class KeyBindingConflictDetector<TCommandId>
 	/// the whole analysis.
 	/// </remarks>
 	internal KeyBindingOutcome Analyze(
-		CommandDescriptor<TCommandId> descriptor,
+		CommandDescriptor descriptor,
 		IReadOnlyList<KeyChord> bindings,
 		KeyBindingConflictPolicy conflictPolicy,
-		PublishedSnapshot<TCommandId> published,
-		out Dictionary<TCommandId, List<KeyChord>> conflictsByOwner
+		PublishedSnapshot published,
+		out Dictionary<string, List<KeyChord>> conflictsByOwner
 	)
 	{
-		conflictsByOwner = [];
+		conflictsByOwner = new Dictionary<string, List<KeyChord>>(StringComparer.Ordinal);
 
 		string? context = descriptor.Context;
 
@@ -71,7 +69,7 @@ internal sealed class KeyBindingConflictDetector<TCommandId>
 					commandsByChord: published.CommandsByChord,
 					contextScopedChords: published.ContextScopedChords,
 					chord: binding,
-					command: descriptor.Command,
+					command: descriptor.CommandId,
 					context
 				) || IsPrefixOfAnotherInSet(bindings, binding)
 			)
@@ -83,8 +81,8 @@ internal sealed class KeyBindingConflictDetector<TCommandId>
 		foreach (KeyChord binding in bindings)
 		{
 			if (
-				!BindingClaimRules.TryGetOwner(commandsByChord: published.CommandsByChord, chord: binding, context, out TCommandId? owner)
-				|| EqualityComparer<TCommandId>.Default.Equals(owner, descriptor.Command)
+				!BindingClaimRules.TryGetOwner(commandsByChord: published.CommandsByChord, chord: binding, context, out string? owner)
+				|| string.Equals(owner, descriptor.CommandId, StringComparison.Ordinal)
 			)
 			{
 				// A lookup of the always-active context alone never reaches a context-scoped binding, but an
@@ -98,7 +96,7 @@ internal sealed class KeyBindingConflictDetector<TCommandId>
 
 			if (
 				conflictPolicy == KeyBindingConflictPolicy.Reject
-				|| !_catalog.TryGetDescriptor(owner, out CommandDescriptor<TCommandId>? ownerDescriptor)
+				|| !_catalog.TryGetDescriptor(owner, out CommandDescriptor? ownerDescriptor)
 				|| ownerDescriptor.RemappingPolicy != CommandRemappingPolicy.Remappable
 			)
 			{
@@ -118,7 +116,7 @@ internal sealed class KeyBindingConflictDetector<TCommandId>
 	}
 
 	/// <summary>
-	/// Determines whether a candidate introduces a claim that collides with a preserved override entry: one whose serialized identifier the catalog
+	/// Determines whether a candidate introduces a claim that collides with a preserved override entry: one whose command id the catalog
 	/// does not contain.
 	/// </summary>
 	/// <param name="candidate">The runtime maps of the candidate state.</param>
@@ -131,14 +129,14 @@ internal sealed class KeyBindingConflictDetector<TCommandId>
 	/// are parsed without logging.
 	/// </remarks>
 	internal bool CollidesWithPreservedEntry(
-		PublishedSnapshot<TCommandId> candidate,
+		PublishedSnapshot candidate,
 		KeyBindingOverrides appliedOverrides,
-		PublishedSnapshot<TCommandId> currentPublished
+		PublishedSnapshot currentPublished
 	)
 	{
 		foreach (KeyBindingOverrideEntry entry in appliedOverrides.Entries)
 		{
-			if (_catalogSerializedIds.Contains(entry.SerializedId))
+			if (_catalogCommandIds.Contains(entry.SerializedId))
 				continue;
 
 			foreach (KeyBindingOverrideChord binding in entry.Bindings)

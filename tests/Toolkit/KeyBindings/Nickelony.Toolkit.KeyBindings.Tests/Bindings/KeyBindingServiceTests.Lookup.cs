@@ -9,22 +9,22 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void TryGetCommand_KnownStrokes_ReturnsCommands()
 	{
-		KeyBindingService<TestCommand> service = CreateService();
+		KeyBindingService service = CreateService();
 
-		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.S, KeyModifiers.Control), null, out TestCommand saveCommand));
+		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.S, KeyModifiers.Control), null, out string? saveCommand));
 		Assert.AreEqual(TestCommand.Save, saveCommand);
 
-		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.F9, KeyModifiers.None), null, out TestCommand buildCommand));
+		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.F9, KeyModifiers.None), null, out string? buildCommand));
 		Assert.AreEqual(TestCommand.Build, buildCommand);
 
-		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.F4, KeyModifiers.Alt), null, out TestCommand exitCommand));
+		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.F4, KeyModifiers.Alt), null, out string? exitCommand));
 		Assert.AreEqual(TestCommand.Exit, exitCommand);
 	}
 
 	[TestMethod]
 	public void TryGetCommand_DifferentModifiers_ReturnsFalse()
 	{
-		KeyBindingService<TestCommand> service = CreateService();
+		KeyBindingService service = CreateService();
 
 		Assert.IsFalse(service.TryGetCommand(new KeyStroke(KeyCode.S, KeyModifiers.None), null, out _));
 		Assert.IsFalse(service.TryGetCommand(new KeyStroke(KeyCode.S, KeyModifiers.Control | KeyModifiers.Alt), null, out _));
@@ -34,16 +34,16 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void TryGetCommand_SecondaryBinding_Resolves()
 	{
-		KeyBindingService<TestCommand> service = CreateService();
+		KeyBindingService service = CreateService();
 
-		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.H, KeyModifiers.Control), null, out TestCommand findCommand));
+		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.H, KeyModifiers.Control), null, out string? findCommand));
 		Assert.AreEqual(TestCommand.Find, findCommand);
 	}
 
 	[TestMethod]
 	public void GetBindings_UnboundOrUncatalogedCommand_ReturnsEmpty()
 	{
-		KeyBindingService<TestCommand> service = CreateService(CreateOverrides(nameof(TestCommand.Save)));
+		KeyBindingService service = CreateService(CreateOverrides(nameof(TestCommand.Save)));
 
 		Assert.IsEmpty(service.GetBindings(TestCommand.Save));
 		Assert.IsEmpty(service.GetBindings(TestCommand.None));
@@ -56,7 +56,7 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void GetBindings_OverrideWithTwoBindings_ReturnsTheEntryOrder()
 	{
-		KeyBindingService<TestCommand> service = CreateService(
+		KeyBindingService service = CreateService(
 			CreateOverrides(nameof(TestCommand.Save), ("X", (int)KeyModifiers.Control), ("Q", (int)KeyModifiers.None))
 		);
 
@@ -70,7 +70,7 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void GetDisplayText_ReturnsExactTexts()
 	{
-		KeyBindingService<TestCommand> service = CreateService(CreateOverrides(nameof(TestCommand.Save)));
+		KeyBindingService service = CreateService(CreateOverrides(nameof(TestCommand.Save)));
 
 		Assert.AreEqual("Control+Z", service.GetDisplayText(TestCommand.Undo));
 		Assert.AreEqual("Control+F / Control+H", service.GetDisplayText(TestCommand.Find));
@@ -82,7 +82,7 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void GetDisplayText_UsesConfiguredFormatter()
 	{
-		KeyBindingService<TestCommand> service = CreateService(displayTextFormatter: new BracketFormatter());
+		KeyBindingService service = CreateService(displayTextFormatter: new BracketFormatter());
 		Assert.AreEqual("[F] / [H]", service.GetDisplayText(TestCommand.Find));
 	}
 
@@ -93,7 +93,7 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void GetDisplayText_AfterApplyAndReset_TracksTheCurrentBindings()
 	{
-		KeyBindingService<TestCommand> service = CreateService();
+		KeyBindingService service = CreateService();
 
 		Assert.AreEqual("Control+S", service.GetDisplayText(TestCommand.Save));
 
@@ -107,20 +107,20 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void TryGetCommand_ByChord_ReturnsTheOwningCommand()
 	{
-		KeyBindingService<TestCommand> service = CreateChordService();
+		KeyBindingService service = CreateChordService();
 
 		Assert.IsTrue(
 			service.TryGetCommand(
 				new KeyChord(new KeyStroke(KeyCode.K, KeyModifiers.Control), new KeyStroke(KeyCode.S, KeyModifiers.Control)),
 				null,
-				out TestCommand saveAll
+				out string? saveAll
 			)
 		);
 
 		Assert.AreEqual(TestCommand.SaveAll, saveAll);
 
 		// A single stroke is a one-stroke chord.
-		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.S, KeyModifiers.Control), null, out TestCommand save));
+		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.S, KeyModifiers.Control), null, out string? save));
 		Assert.AreEqual(TestCommand.Save, save);
 
 		// The prefix both chords share is bound to nothing.
@@ -130,7 +130,7 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void IsChordPrefix_ReportsUnboundPrefixesOnly()
 	{
-		KeyBindingService<TestCommand> service = CreateChordService();
+		KeyBindingService service = CreateChordService();
 
 		Assert.IsTrue(service.IsChordPrefix(new KeyStroke(KeyCode.K, KeyModifiers.Control), null, _ => true));
 
@@ -148,8 +148,8 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void IsChordPrefix_PredicateRejectsEveryCommandUnderThePrefix_ReportsFalse()
 	{
-		KeyBindingService<TestCommand> service = CreateChordService();
-		var asked = new List<TestCommand>();
+		KeyBindingService service = CreateChordService();
+		var asked = new List<string>();
 
 		bool result = service.IsChordPrefix(
 			new KeyStroke(KeyCode.K, KeyModifiers.Control),
@@ -171,7 +171,7 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void IsChordPrefix_PredicateAcceptsOneCommandUnderThePrefix_ReportsTrue()
 	{
-		KeyBindingService<TestCommand> service = CreateChordService();
+		KeyBindingService service = CreateChordService();
 
 		Assert.IsTrue(service.IsChordPrefix(new KeyStroke(KeyCode.K, KeyModifiers.Control), null, command => command == TestCommand.Find));
 	}
@@ -179,7 +179,7 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void IsChordPrefix_PredicateAcceptsACommand_StopsAskingAtThatCommand()
 	{
-		KeyBindingService<TestCommand> service = CreateChordService();
+		KeyBindingService service = CreateChordService();
 		int calls = 0;
 
 		bool result = service.IsChordPrefix(
@@ -199,18 +199,17 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void IsChordPrefix_CommandWithSeveralChordsUnderOnePrefix_IsOfferedToThePredicateOnce()
 	{
-		var catalog = new CommandCatalog<TestCommand>([
-			new CommandDescriptor<TestCommand>(
+		var catalog = new CommandCatalog([
+			new CommandDescriptor(
 				TestCommand.SaveAll,
-				nameof(TestCommand.SaveAll),
 				CommandRemappingPolicy.Remappable,
 				new KeyChord(new KeyStroke(KeyCode.K, KeyModifiers.Control), new KeyStroke(KeyCode.S, KeyModifiers.Control)),
 				new KeyChord(new KeyStroke(KeyCode.K, KeyModifiers.Control), new KeyStroke(KeyCode.A, KeyModifiers.Control))
 			),
 		]);
 
-		KeyBindingService<TestCommand> service = CreateService(catalog: catalog);
-		var asked = new List<TestCommand>();
+		KeyBindingService service = CreateService(catalog: catalog);
+		var asked = new List<string>();
 
 		service.IsChordPrefix(
 			new KeyStroke(KeyCode.K, KeyModifiers.Control),
@@ -228,8 +227,8 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void IsChordPrefix_PredicateSeesOnlyTheCommandsOfTheContextAndTheAlwaysActiveOnes()
 	{
-		KeyBindingService<TestCommand> service = CreateModeChordService();
-		var asked = new List<TestCommand>();
+		KeyBindingService service = CreateModeChordService();
+		var asked = new List<string>();
 
 		bool result = service.IsChordPrefix(
 			new KeyStroke(KeyCode.K, KeyModifiers.Control),
@@ -250,7 +249,7 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void IsChordPrefix_NullPredicate_Throws()
 	{
-		KeyBindingService<TestCommand> service = CreateChordService();
+		KeyBindingService service = CreateChordService();
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => service.IsChordPrefix(new KeyStroke(KeyCode.K, KeyModifiers.Control), null, null!));
 	}
@@ -267,7 +266,7 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void GetDisplayText_RendersChordStrokesWithTheFormatter()
 	{
-		KeyBindingService<TestCommand> service = CreateChordService();
+		KeyBindingService service = CreateChordService();
 
 		Assert.AreEqual("Control+K, Control+S", service.GetDisplayText(TestCommand.SaveAll));
 		Assert.AreEqual("Control+K, Control+F", service.GetDisplayText(TestCommand.Find));
@@ -280,12 +279,12 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void TryGetCommand_BlankOrUndeclaredToken_ResolvesOnlyAlwaysActiveBindings()
 	{
-		KeyBindingService<TestCommand> service = CreateContextService();
+		KeyBindingService service = CreateContextService();
 		var contextScoped = new KeyStroke(KeyCode.E, KeyModifiers.None);
 
 		foreach (string? token in new[] { "", "   ", "Gemoetry" })
 		{
-			Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.S, KeyModifiers.Control), token, out TestCommand alwaysCommand));
+			Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.S, KeyModifiers.Control), token, out string? alwaysCommand));
 			Assert.AreEqual(TestCommand.Save, alwaysCommand, $"'{token}' must still resolve the always-active binding.");
 
 			Assert.IsFalse(service.TryGetCommand(contextScoped, token, out _), $"'{token}' must not resolve a context-scoped binding.");
@@ -302,18 +301,16 @@ public partial class KeyBindingServiceTests
 		var alwaysActivePrefix = new KeyStroke(KeyCode.K, KeyModifiers.Control);
 		var contextScopedPrefix = new KeyStroke(KeyCode.J, KeyModifiers.Control);
 
-		KeyBindingService<TestCommand> service = CreateService(
-			catalog: new CommandCatalog<TestCommand>([
-				new CommandDescriptor<TestCommand>(
+		KeyBindingService service = CreateService(
+			catalog: new CommandCatalog([
+				new CommandDescriptor(
 					TestCommand.SaveAll,
-					nameof(TestCommand.SaveAll),
 					CommandRemappingPolicy.Remappable,
 					new KeyChord(alwaysActivePrefix, new KeyStroke(KeyCode.S, KeyModifiers.Control))
 				),
 
-				new CommandDescriptor<TestCommand>(
+				new CommandDescriptor(
 					TestCommand.Find,
-					nameof(TestCommand.Find),
 					CommandRemappingPolicy.Remappable,
 					new KeyChord(contextScopedPrefix, new KeyStroke(KeyCode.F, KeyModifiers.Control))
 				)
@@ -334,7 +331,7 @@ public partial class KeyBindingServiceTests
 	public void GetDisplayText_EveryBindingShadowed_ReturnsFallback()
 	{
 		// Save's override claims both of Find's defaults, so Find has no dispatching binding left.
-		KeyBindingService<TestCommand> service = CreateService(
+		KeyBindingService service = CreateService(
 			CreateOverrides(nameof(TestCommand.Save), ("F", (int)KeyModifiers.Control), ("H", (int)KeyModifiers.Control))
 		);
 

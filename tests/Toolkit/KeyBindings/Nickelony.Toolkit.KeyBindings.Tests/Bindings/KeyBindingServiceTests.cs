@@ -8,34 +8,31 @@ namespace Nickelony.Toolkit.KeyBindings.Tests;
 [TestClass]
 public sealed partial class KeyBindingServiceTests
 {
-	private static CommandCatalog<TestCommand> CreateReplacementCatalog()
+	private static CommandCatalog CreateReplacementCatalog()
 	{
-		return new CommandCatalog<TestCommand>([
-			new CommandDescriptor<TestCommand>(
+		return new CommandCatalog([
+			new CommandDescriptor(
 				TestCommand.Save,
-				nameof(TestCommand.Save),
 				CommandRemappingPolicy.Remappable,
 				new KeyStroke(KeyCode.S, KeyModifiers.Control)
 			),
 
-			new CommandDescriptor<TestCommand>(
+			new CommandDescriptor(
 				TestCommand.Undo,
-				nameof(TestCommand.Undo),
 				CommandRemappingPolicy.Remappable,
 				new KeyStroke(KeyCode.Z, KeyModifiers.Control),
 				new KeyStroke(KeyCode.U, KeyModifiers.Control)
 			),
 
-			new CommandDescriptor<TestCommand>(
+			new CommandDescriptor(
 				TestCommand.Redo,
-				nameof(TestCommand.Redo),
 				CommandRemappingPolicy.Remappable,
 				new KeyStroke(KeyCode.Y, KeyModifiers.Control)
 			),
 		]);
 	}
 
-	private static KeyBindingService<TestCommand> CreateReplacementService(
+	private static KeyBindingService CreateReplacementService(
 		KeyBindingOverrides? overrides = null,
 		Func<KeyBindingOverrides, bool>? saveOverrides = null
 	) => CreateService(overrides, saveOverrides, catalog: CreateReplacementCatalog());

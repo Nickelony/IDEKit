@@ -1,6 +1,6 @@
 namespace Nickelony.Toolkit.KeyBindings;
 
-/// <summary>Optional configuration for <see cref="KeyBindingService{TCommandId}"/>.</summary>
+/// <summary>Optional configuration for <see cref="KeyBindingService"/>.</summary>
 public sealed record KeyBindingServiceOptions
 {
 	private IKeyDisplayTextFormatter _displayTextFormatter = KeyDisplayTextFormatter.Default;

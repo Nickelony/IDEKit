@@ -10,9 +10,8 @@ public sealed class CommandDescriptorTests
 	{
 		KeyChord[] bindings = [new KeyStroke(KeyCode.S, KeyModifiers.Control)];
 
-		var descriptor = new CommandDescriptor<TestCommand>(
-			command: TestCommand.Save,
-			serializedId: nameof(TestCommand.Save),
+		var descriptor = new CommandDescriptor(
+			commandId: TestCommand.Save,
 			remappingPolicy: CommandRemappingPolicy.Remappable,
 			defaultBindings: bindings
 		);
@@ -26,9 +25,8 @@ public sealed class CommandDescriptorTests
 	[TestMethod]
 	public void Constructor_ChordDefaultBindings_AreStoredInOrder()
 	{
-		var descriptor = new CommandDescriptor<TestCommand>(
+		var descriptor = new CommandDescriptor(
 			TestCommand.SaveAll,
-			nameof(TestCommand.SaveAll),
 			CommandRemappingPolicy.Remappable,
 			new KeyChord(new KeyStroke(KeyCode.K, KeyModifiers.Control), new KeyStroke(KeyCode.S, KeyModifiers.Control))
 		);
@@ -42,7 +40,7 @@ public sealed class CommandDescriptorTests
 	[TestMethod]
 	public void Constructor_WithoutDefaultBindings_UsesEmptyList()
 	{
-		var descriptor = new CommandDescriptor<TestCommand>(TestCommand.Save, nameof(TestCommand.Save), CommandRemappingPolicy.Remappable);
+		var descriptor = new CommandDescriptor(TestCommand.Save, CommandRemappingPolicy.Remappable);
 		Assert.IsEmpty(descriptor.DefaultBindings);
 	}
 
@@ -50,9 +48,8 @@ public sealed class CommandDescriptorTests
 	public void Constructor_DuplicateDefaultBindings_Throws()
 	{
 		Assert.ThrowsExactly<ArgumentException>(() =>
-			new CommandDescriptor<TestCommand>(
+			new CommandDescriptor(
 				TestCommand.Save,
-				nameof(TestCommand.Save),
 				CommandRemappingPolicy.Remappable,
 				new KeyStroke(KeyCode.S, KeyModifiers.Control),
 				new KeyStroke(KeyCode.S, KeyModifiers.Control)
@@ -64,7 +61,7 @@ public sealed class CommandDescriptorTests
 	public void Constructor_UninitializedDefaultBinding_Throws()
 	{
 		Assert.ThrowsExactly<ArgumentException>(() =>
-			new CommandDescriptor<TestCommand>(TestCommand.Save, nameof(TestCommand.Save), CommandRemappingPolicy.Remappable, default(KeyStroke))
+			new CommandDescriptor(TestCommand.Save, CommandRemappingPolicy.Remappable, default(KeyStroke))
 		);
 	}
 
@@ -72,32 +69,42 @@ public sealed class CommandDescriptorTests
 	public void Constructor_UndefinedRemappingPolicy_Throws()
 	{
 		Assert.ThrowsExactly<ArgumentException>(() =>
-			new CommandDescriptor<TestCommand>(TestCommand.Save, nameof(TestCommand.Save), (CommandRemappingPolicy)7)
+			new CommandDescriptor(TestCommand.Save, (CommandRemappingPolicy)7)
 		);
 	}
 
 	[TestMethod]
-	public void Constructor_WhitespaceSerializedId_Throws()
+	[DataRow("")]
+	[DataRow("   ")]
+	public void Constructor_EmptyOrWhitespaceCommandId_Throws(string commandId)
 	{
 		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() =>
-			new CommandDescriptor<TestCommand>(TestCommand.Save, "   ", CommandRemappingPolicy.Remappable)
+			new CommandDescriptor(commandId, CommandRemappingPolicy.Remappable)
 		);
 
-		Assert.AreEqual("serializedId", exception.ParamName);
+		Assert.AreEqual("commandId", exception.ParamName);
+	}
+
+	[TestMethod]
+	public void Constructor_NullCommandId_Throws()
+	{
+		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new CommandDescriptor(null!, CommandRemappingPolicy.Remappable)
+		);
+
+		Assert.AreEqual("commandId", exception.ParamName);
 	}
 
 	[TestMethod]
 	public void Properties_ExposeConstructorArguments()
 	{
-		var descriptor = new CommandDescriptor<TestCommand>(
-			TestCommand.Exit,
+		var descriptor = new CommandDescriptor(
 			"editor.exit",
 			CommandRemappingPolicy.HostReserved,
 			new KeyStroke(KeyCode.F4, KeyModifiers.Alt)
 		);
 
-		Assert.AreEqual(TestCommand.Exit, descriptor.Command);
-		Assert.AreEqual("editor.exit", descriptor.SerializedId);
+		Assert.AreEqual("editor.exit", descriptor.CommandId);
 		Assert.AreEqual(CommandRemappingPolicy.HostReserved, descriptor.RemappingPolicy);
 		Assert.HasCount(1, descriptor.DefaultBindings);
 	}
@@ -105,16 +112,15 @@ public sealed class CommandDescriptorTests
 	[TestMethod]
 	public void Context_WithoutAToken_IsAlwaysActive()
 	{
-		var descriptor = new CommandDescriptor<TestCommand>(TestCommand.Save, nameof(TestCommand.Save), CommandRemappingPolicy.Remappable);
+		var descriptor = new CommandDescriptor(TestCommand.Save, CommandRemappingPolicy.Remappable);
 		Assert.IsNull(descriptor.Context);
 	}
 
 	[TestMethod]
 	public void Context_WithAToken_IsStored()
 	{
-		var descriptor = new CommandDescriptor<TestCommand>(
+		var descriptor = new CommandDescriptor(
 			TestCommand.Build,
-			nameof(TestCommand.Build),
 			CommandRemappingPolicy.Remappable,
 			new KeyStroke(KeyCode.E, KeyModifiers.None)
 		)
@@ -128,7 +134,7 @@ public sealed class CommandDescriptorTests
 	[TestMethod]
 	public void TitleAndCategory_WithoutValues_AreNull()
 	{
-		var descriptor = new CommandDescriptor<TestCommand>(TestCommand.Save, nameof(TestCommand.Save), CommandRemappingPolicy.Remappable);
+		var descriptor = new CommandDescriptor(TestCommand.Save, CommandRemappingPolicy.Remappable);
 
 		Assert.IsNull(descriptor.Title);
 		Assert.IsNull(descriptor.Category);
@@ -137,7 +143,7 @@ public sealed class CommandDescriptorTests
 	[TestMethod]
 	public void TitleAndCategory_WithValues_AreStored()
 	{
-		var descriptor = new CommandDescriptor<TestCommand>(TestCommand.Save, nameof(TestCommand.Save), CommandRemappingPolicy.Remappable)
+		var descriptor = new CommandDescriptor(TestCommand.Save, CommandRemappingPolicy.Remappable)
 		{
 			Title = "Save File",
 			Category = "File",

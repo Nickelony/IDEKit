@@ -90,7 +90,7 @@ internal sealed class SampleKeyBindingsWindow : Window
 		return button;
 	}
 
-	private void HandleBindingsChanged(object? sender, BindingsChangedEventArgs<string> e) => ShowCommands();
+	private void HandleBindingsChanged(object? sender, BindingsChangedEventArgs e) => ShowCommands();
 
 	private void ShowCommands()
 	{

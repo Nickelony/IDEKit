@@ -17,7 +17,7 @@ public partial class KeyBindingServiceTests
 		int saveCount = 0;
 		int fired = 0;
 
-		KeyBindingService<TestCommand> service = CreateService(
+		KeyBindingService service = CreateService(
 			overrides,
 
 			snapshot =>
@@ -57,7 +57,7 @@ public partial class KeyBindingServiceTests
 		var overrides = new KeyBindingOverrides();
 
 		int fired = 0;
-		KeyBindingService<TestCommand> service = CreateService(overrides, _ => false);
+		KeyBindingService service = CreateService(overrides, _ => false);
 
 		service.BindingsChanged += (_, _) => fired++;
 
@@ -77,14 +77,14 @@ public partial class KeyBindingServiceTests
 	public void Apply_StoreThrows_PropagatesAndKeepsState()
 	{
 		int fired = 0;
-		KeyBindingService<TestCommand> service = CreateService(null, _ => throw new InvalidOperationException("The store failed."));
+		KeyBindingService service = CreateService(null, _ => throw new InvalidOperationException("The store failed."));
 
 		service.BindingsChanged += (_, _) => fired++;
 
 		Assert.ThrowsExactly<InvalidOperationException>(() => service.Apply(TestCommand.Save, [new KeyStroke(KeyCode.X, KeyModifiers.Control)]));
 
 		Assert.AreEqual(0, fired);
-		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.S, KeyModifiers.Control), null, out TestCommand command));
+		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.S, KeyModifiers.Control), null, out string? command));
 		Assert.AreEqual(TestCommand.Save, command);
 	}
 
@@ -97,7 +97,7 @@ public partial class KeyBindingServiceTests
 	{
 		KeyBindingOverrides? persisted = null;
 
-		KeyBindingService<TestCommand> service = CreateService(
+		KeyBindingService service = CreateService(
 			null,
 
 			snapshot =>
@@ -119,7 +119,7 @@ public partial class KeyBindingServiceTests
 	{
 		KeyBindingOverrides? saved = null;
 
-		KeyBindingService<TestCommand> service = CreateService(
+		KeyBindingService service = CreateService(
 			null,
 
 			snapshot =>
@@ -148,7 +148,7 @@ public partial class KeyBindingServiceTests
 		int fired = 0;
 		int saveCount = 0;
 
-		KeyBindingService<TestCommand> service = CreateService(
+		KeyBindingService service = CreateService(
 			null,
 
 			snapshot =>
@@ -182,7 +182,7 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void Apply_StoreMutatesTheSnapshotDuringSave_DoesNotAffectTheService()
 	{
-		KeyBindingService<TestCommand> service = CreateService(
+		KeyBindingService service = CreateService(
 			null,
 
 			snapshot =>
@@ -206,7 +206,7 @@ public partial class KeyBindingServiceTests
 	{
 		KeyBindingOverrides? saved = null;
 
-		KeyBindingService<TestCommand> service = CreateService(
+		KeyBindingService service = CreateService(
 			null,
 
 			snapshot =>
@@ -231,7 +231,7 @@ public partial class KeyBindingServiceTests
 	{
 		KeyBindingOverrides? saved = null;
 
-		KeyBindingService<TestCommand> service = CreateReplacementService(saveOverrides: snapshot =>
+		KeyBindingService service = CreateReplacementService(saveOverrides: snapshot =>
 		{
 			saved = snapshot;
 			return true;
@@ -244,7 +244,7 @@ public partial class KeyBindingServiceTests
 		);
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, outcome);
-		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.Z, KeyModifiers.Control), null, out TestCommand ownerCommand));
+		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.Z, KeyModifiers.Control), null, out string? ownerCommand));
 		Assert.AreEqual(TestCommand.Save, ownerCommand);
 		Assert.AreEqual(new KeyStroke(KeyCode.U, KeyModifiers.Control), service.GetBindings(TestCommand.Undo)[0]);
 
@@ -257,8 +257,8 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void Apply_ReplaceConflict_ReportsTheChangeAsReachingOtherCommands()
 	{
-		KeyBindingService<TestCommand> service = CreateReplacementService();
-		BindingsChangedEventArgs<TestCommand>? last = null;
+		KeyBindingService service = CreateReplacementService();
+		BindingsChangedEventArgs? last = null;
 
 		service.BindingsChanged += (_, args) => last = args;
 
@@ -270,14 +270,14 @@ public partial class KeyBindingServiceTests
 		// The owner of the taken chord changed too, so the event cannot name only the applied command.
 		Assert.IsNotNull(last);
 		Assert.IsTrue(last.AffectsAllCommands);
-		Assert.AreEqual(TestCommand.None, last.Command);
+		Assert.IsNull(last.CommandId);
 	}
 
 	[TestMethod]
 	public void Apply_ReplaceWithoutConflict_StillNamesOnlyTheAppliedCommand()
 	{
-		KeyBindingService<TestCommand> service = CreateReplacementService();
-		BindingsChangedEventArgs<TestCommand>? last = null;
+		KeyBindingService service = CreateReplacementService();
+		BindingsChangedEventArgs? last = null;
 
 		service.BindingsChanged += (_, args) => last = args;
 
@@ -288,14 +288,14 @@ public partial class KeyBindingServiceTests
 
 		Assert.IsNotNull(last);
 		Assert.IsFalse(last.AffectsAllCommands);
-		Assert.AreEqual(TestCommand.Save, last.Command);
+		Assert.AreEqual(TestCommand.Save, last.CommandId);
 	}
 
 	[TestMethod]
 	public void Apply_RejectNarrowingAnOverrideThatShadowedADefault_ReportsTheChangeAsReachingOtherCommands()
 	{
-		KeyBindingService<TestCommand> service = CreateService(CreateOverrides(nameof(TestCommand.Save), ("Z", (int)KeyModifiers.Control)));
-		BindingsChangedEventArgs<TestCommand>? last = null;
+		KeyBindingService service = CreateService(CreateOverrides(nameof(TestCommand.Save), ("Z", (int)KeyModifiers.Control)));
+		BindingsChangedEventArgs? last = null;
 
 		service.BindingsChanged += (_, args) => last = args;
 
@@ -306,7 +306,7 @@ public partial class KeyBindingServiceTests
 		Assert.AreEqual(new KeyStroke(KeyCode.Z, KeyModifiers.Control), service.GetBindings(TestCommand.Undo)[0]);
 		Assert.IsNotNull(last);
 		Assert.IsTrue(last.AffectsAllCommands);
-		Assert.AreEqual(TestCommand.None, last.Command);
+		Assert.IsNull(last.CommandId);
 	}
 
 	[TestMethod]
@@ -316,8 +316,8 @@ public partial class KeyBindingServiceTests
 
 		overrides.Entries.Add(CreateOverrides(nameof(TestCommand.Undo), ("U", (int)KeyModifiers.Control)).Entries[0]);
 
-		KeyBindingService<TestCommand> service = CreateService(overrides);
-		BindingsChangedEventArgs<TestCommand>? last = null;
+		KeyBindingService service = CreateService(overrides);
+		BindingsChangedEventArgs? last = null;
 
 		service.BindingsChanged += (_, args) => last = args;
 
@@ -325,7 +325,7 @@ public partial class KeyBindingServiceTests
 
 		Assert.IsNotNull(last);
 		Assert.IsFalse(last.AffectsAllCommands);
-		Assert.AreEqual(TestCommand.Save, last.Command);
+		Assert.AreEqual(TestCommand.Save, last.CommandId);
 	}
 
 	[TestMethod]
@@ -335,7 +335,7 @@ public partial class KeyBindingServiceTests
 
 		KeyBindingOverrides? saved = null;
 
-		KeyBindingService<TestCommand> service = CreateReplacementService(
+		KeyBindingService service = CreateReplacementService(
 			overrides,
 
 			snapshot =>
@@ -371,7 +371,7 @@ public partial class KeyBindingServiceTests
 
 		KeyBindingOverrides? saved = null;
 
-		KeyBindingService<TestCommand> service = CreateReplacementService(
+		KeyBindingService service = CreateReplacementService(
 			overrides,
 
 			snapshot =>
@@ -399,7 +399,7 @@ public partial class KeyBindingServiceTests
 		KeyBindingOverrides overrides = CreateOverrides(nameof(TestCommand.Undo), ("Z", (int)KeyModifiers.Control));
 		KeyBindingOverrides? saved = null;
 
-		KeyBindingService<TestCommand> service = CreateReplacementService(
+		KeyBindingService service = CreateReplacementService(
 			overrides,
 
 			snapshot =>
@@ -433,7 +433,7 @@ public partial class KeyBindingServiceTests
 			new KeyBindingOverrideEntry { SerializedId = nameof(TestCommand.Redo), Bindings = [SingleStroke("Y", KeyModifiers.Control)] }
 		);
 
-		KeyBindingService<TestCommand> service = CreateReplacementService(overrides);
+		KeyBindingService service = CreateReplacementService(overrides);
 
 		KeyBindingOutcome outcome = service.Apply(
 			TestCommand.Save,
@@ -442,7 +442,7 @@ public partial class KeyBindingServiceTests
 		);
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, outcome);
-		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.Z, KeyModifiers.Control), null, out TestCommand ownerCommand));
+		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.Z, KeyModifiers.Control), null, out string? ownerCommand));
 		Assert.AreEqual(TestCommand.Save, ownerCommand);
 		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.Y, KeyModifiers.Control), null, out ownerCommand));
 		Assert.AreEqual(TestCommand.Save, ownerCommand);
@@ -455,7 +455,7 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void Apply_ReplaceConflict_WithHostManagedOwner_ReturnsConflict()
 	{
-		KeyBindingService<TestCommand> service = CreateService();
+		KeyBindingService service = CreateService();
 
 		KeyBindingOutcome outcome = service.Apply(
 			TestCommand.Save,
@@ -470,7 +470,7 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void Apply_ReplaceConflict_WithHostReservedOwner_ReturnsConflict()
 	{
-		KeyBindingService<TestCommand> service = CreateService();
+		KeyBindingService service = CreateService();
 
 		KeyBindingOutcome outcome = service.Apply(TestCommand.Save, [new KeyStroke(KeyCode.F4, KeyModifiers.Alt)], KeyBindingConflictPolicy.Replace);
 
@@ -483,7 +483,7 @@ public partial class KeyBindingServiceTests
 	{
 		KeyBindingOverrides? saved = null;
 
-		KeyBindingService<TestCommand> service = CreateService(
+		KeyBindingService service = CreateService(
 			null,
 
 			snapshot =>
@@ -503,7 +503,7 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void Apply_PolicyOutcomes_AreReportedPerCommand()
 	{
-		KeyBindingService<TestCommand> service = CreateService();
+		KeyBindingService service = CreateService();
 
 		Assert.AreEqual(KeyBindingOutcome.HostReserved, service.Apply(TestCommand.Exit, [new KeyStroke(KeyCode.F5, KeyModifiers.None)]));
 		Assert.AreEqual(KeyBindingOutcome.HostManaged, service.Apply(TestCommand.Redo, [new KeyStroke(KeyCode.F5, KeyModifiers.None)]));
@@ -532,7 +532,7 @@ public partial class KeyBindingServiceTests
 	{
 		KeyBindingOverrides? persisted = null;
 
-		KeyBindingService<TestCommand> service = CreateService(
+		KeyBindingService service = CreateService(
 			null,
 
 			snapshot =>
@@ -550,7 +550,7 @@ public partial class KeyBindingServiceTests
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Save, [new KeyStroke(KeyCode.X, KeyModifiers.Control)]));
 
 		Assert.AreEqual(new KeyStroke(KeyCode.X, KeyModifiers.Control), service.GetBindings(TestCommand.Save)[0]);
-		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.X, KeyModifiers.Control), null, out TestCommand ownerCommand));
+		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.X, KeyModifiers.Control), null, out string? ownerCommand));
 		Assert.AreEqual(TestCommand.Save, ownerCommand);
 		Assert.IsNotNull(persisted);
 	}
@@ -562,7 +562,7 @@ public partial class KeyBindingServiceTests
 		KeyBindingOverrides? saved = null;
 		int fired = 0;
 
-		KeyBindingService<TestCommand> service = CreateService(
+		KeyBindingService service = CreateService(
 			overrides,
 
 			snapshot =>
@@ -592,7 +592,7 @@ public partial class KeyBindingServiceTests
 	public void Apply_FreeStrokeWithAPreservedEntryPresent_Succeeds()
 	{
 		KeyBindingOverrides overrides = CreateOverrides(nameof(TestCommand.None), ("X", (int)KeyModifiers.Control));
-		KeyBindingService<TestCommand> service = CreateService(overrides);
+		KeyBindingService service = CreateService(overrides);
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Save, [new KeyStroke(KeyCode.F5, KeyModifiers.None)]));
 	}
@@ -600,7 +600,7 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void Apply_ChordThatExtendsTheCommandsOwnPreviousOverride_Succeeds()
 	{
-		KeyBindingService<TestCommand> service = CreateService();
+		KeyBindingService service = CreateService();
 
 		var controlQ = new KeyStroke(KeyCode.Q, KeyModifiers.Control);
 		var extended = new KeyChord(controlQ, new KeyStroke(KeyCode.W, KeyModifiers.Control));
@@ -615,9 +615,9 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void BindingsChanged_FiresOncePerMutationAndNotForReads()
 	{
-		KeyBindingService<TestCommand> service = CreateService();
+		KeyBindingService service = CreateService();
 		int fired = 0;
-		BindingsChangedEventArgs<TestCommand>? last = null;
+		BindingsChangedEventArgs? last = null;
 
 		service.BindingsChanged += (_, args) =>
 		{
@@ -635,12 +635,12 @@ public partial class KeyBindingServiceTests
 
 		// The payload names the mutated command and marks the change as per-command, so a host refreshes
 		// only that command's presentation.
-		Assert.AreEqual(TestCommand.Save, last!.Command);
+		Assert.AreEqual(TestCommand.Save, last!.CommandId);
 		Assert.IsFalse(last.AffectsAllCommands);
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Reset(TestCommand.Save));
 		Assert.AreEqual(2, fired);
-		Assert.AreEqual(TestCommand.Save, last!.Command);
+		Assert.AreEqual(TestCommand.Save, last!.CommandId);
 
 		// Re-add an override so the next ResetAll has state to clear and actually notifies.
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Save, [new KeyStroke(KeyCode.X, KeyModifiers.Control)]));
@@ -651,7 +651,7 @@ public partial class KeyBindingServiceTests
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.ResetAll());
 		Assert.AreEqual(4, fired);
 		Assert.IsTrue(last!.AffectsAllCommands);
-		Assert.AreEqual(TestCommand.None, last.Command);
+		Assert.IsNull(last.CommandId);
 
 		// A ResetAll with nothing left to clear reports success without a notification.
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.ResetAll());
@@ -667,7 +667,7 @@ public partial class KeyBindingServiceTests
 	{
 		KeyBindingOverrides? saved = null;
 
-		KeyBindingService<TestCommand> service = CreateService(
+		KeyBindingService service = CreateService(
 			null,
 
 			snapshot =>
@@ -684,7 +684,7 @@ public partial class KeyBindingServiceTests
 		// The rebinding is live and persisted even though the handler threw.
 		Assert.IsNotNull(saved);
 		Assert.AreEqual("X", saved.Entries[0].Bindings[0].Strokes[0].KeyName);
-		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.X, KeyModifiers.Control), null, out TestCommand command));
+		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.X, KeyModifiers.Control), null, out string? command));
 		Assert.AreEqual(TestCommand.Save, command);
 		Assert.IsFalse(service.TryGetCommand(new KeyStroke(KeyCode.S, KeyModifiers.Control), null, out _));
 	}
@@ -694,7 +694,7 @@ public partial class KeyBindingServiceTests
 	{
 		KeyBindingOverrides? saved = null;
 
-		KeyBindingService<TestCommand> service = CreateChordService(saveOverrides: snapshot =>
+		KeyBindingService service = CreateChordService(saveOverrides: snapshot =>
 		{
 			saved = snapshot;
 			return true;
@@ -712,12 +712,12 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void Apply_ChordForAnUnboundPrefix_SucceedsAndBinds()
 	{
-		KeyBindingService<TestCommand> service = CreateChordService();
+		KeyBindingService service = CreateChordService();
 		var chord = new KeyChord(new KeyStroke(KeyCode.K, KeyModifiers.Control), new KeyStroke(KeyCode.Z, KeyModifiers.Control));
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Undo, [chord]));
 
-		Assert.IsTrue(service.TryGetCommand(chord, null, out TestCommand undo));
+		Assert.IsTrue(service.TryGetCommand(chord, null, out string? undo));
 		Assert.AreEqual(TestCommand.Undo, undo);
 		Assert.IsTrue(service.IsChordPrefix(new KeyStroke(KeyCode.K, KeyModifiers.Control), null, _ => true));
 	}
@@ -725,7 +725,7 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void Apply_ChordReplacingItsOwnDefault_RemovesThePlainBinding()
 	{
-		KeyBindingService<TestCommand> service = CreateChordService();
+		KeyBindingService service = CreateChordService();
 
 		Assert.AreEqual(
 			KeyBindingOutcome.Succeeded,
@@ -747,7 +747,7 @@ public partial class KeyBindingServiceTests
 	{
 		KeyBindingOverrides? saved = null;
 
-		KeyBindingService<TestCommand> service = CreateChordService(saveOverrides: snapshot =>
+		KeyBindingService service = CreateChordService(saveOverrides: snapshot =>
 		{
 			saved = snapshot;
 			return true;
@@ -771,9 +771,9 @@ public partial class KeyBindingServiceTests
 		Assert.AreEqual((int)KeyModifiers.None, saved.Entries[0].Bindings[0].Strokes[2].Modifiers);
 
 		// The persisted document loads into a fresh service and resolves the same chord.
-		KeyBindingService<TestCommand> reloaded = CreateChordService(saved.Clone());
+		KeyBindingService reloaded = CreateChordService(saved.Clone());
 
-		Assert.IsTrue(reloaded.TryGetCommand(chord, null, out TestCommand undo));
+		Assert.IsTrue(reloaded.TryGetCommand(chord, null, out string? undo));
 		Assert.AreEqual(TestCommand.Undo, undo);
 	}
 

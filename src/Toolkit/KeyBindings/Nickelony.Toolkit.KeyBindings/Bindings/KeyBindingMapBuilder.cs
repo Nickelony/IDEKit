@@ -7,14 +7,12 @@ using Nickelony.Toolkit.KeyBindings.OverrideEntries;
 namespace Nickelony.Toolkit.KeyBindings;
 
 /// <summary>Builds the runtime lookup maps from an override state.</summary>
-/// <typeparam name="TCommandId">The command identity type.</typeparam>
 /// <remarks>
-/// <see cref="KeyBindingService{TCommandId}"/> delegates every map build here. Override entries are parsed by <see cref="KeyBindingOverrideCodec"/>
+/// <see cref="KeyBindingService"/> delegates every map build here. Override entries are parsed by <see cref="KeyBindingOverrideCodec"/>
 /// and the co-active claim and strict-prefix rules are owned by <see cref="BindingClaimRules"/>, so this type keeps the map construction,
 /// the shadowed-default policy, and the map-specific diagnostics.
 /// </remarks>
-internal sealed partial class KeyBindingMapBuilder<TCommandId>
-	where TCommandId : notnull
+internal sealed partial class KeyBindingMapBuilder
 {
 	[LoggerMessage(
 		EventId = 4000,
@@ -35,12 +33,12 @@ internal sealed partial class KeyBindingMapBuilder<TCommandId>
 	private readonly ILogger _logger;
 	private readonly KeyBindingOverrideCodec _overrideCodec;
 	private readonly IKeyDisplayTextFormatter _displayTextFormatter;
-	private readonly CommandCatalog<TCommandId> _catalog;
+	private readonly CommandCatalog _catalog;
 
 	/// <param name="catalog">The command catalog that supplies descriptors and default bindings.</param>
 	/// <param name="logger">The logger for override diagnostics.</param>
 	/// <param name="displayTextFormatter">The formatter that describes chords in a build failure.</param>
-	internal KeyBindingMapBuilder(CommandCatalog<TCommandId> catalog, ILogger logger, IKeyDisplayTextFormatter displayTextFormatter)
+	internal KeyBindingMapBuilder(CommandCatalog catalog, ILogger logger, IKeyDisplayTextFormatter displayTextFormatter)
 	{
 		_catalog = catalog;
 		_logger = logger;
@@ -59,7 +57,7 @@ internal sealed partial class KeyBindingMapBuilder<TCommandId>
 	/// <remarks>
 	/// Catalog defaults are claimed by their commands unless an override entry shadows them, and an override entry replaces
 	/// its command's defaults. The state is rejected when two commands claim one chord the rules disallow, when one bound chord is a strict prefix
-	/// of another co-active bound chord, or when one serialized identifier has two entries.
+	/// of another co-active bound chord, or when one command id has two entries.
 	/// </remarks>
 	internal MapBuildResult Build(KeyBindingOverrides overrides, bool logDiagnostics)
 	{
@@ -76,13 +74,13 @@ internal sealed partial class KeyBindingMapBuilder<TCommandId>
 			}
 		}
 
-		var defaultClaims = new Dictionary<ContextChord, TCommandId>();
-		var overrideClaims = new Dictionary<ContextChord, TCommandId>();
+		var defaultClaims = new Dictionary<ContextChord, string>();
+		var overrideClaims = new Dictionary<ContextChord, string>();
 		var resolved = new List<ResolvedBindings>(_catalog.Descriptors.Count);
 
-		foreach (CommandDescriptor<TCommandId> descriptor in _catalog.Descriptors)
+		foreach (CommandDescriptor descriptor in _catalog.Descriptors)
 		{
-			entriesById.TryGetValue(descriptor.SerializedId, out KeyBindingOverrideEntry? entry);
+			entriesById.TryGetValue(descriptor.CommandId, out KeyBindingOverrideEntry? entry);
 
 			string? context = descriptor.Context;
 
@@ -92,12 +90,12 @@ internal sealed partial class KeyBindingMapBuilder<TCommandId>
 
 			if (usesOverride)
 			{
-				List<KeyChord> parsed = _overrideCodec.ParseEntryBindings(entry!, descriptor.SerializedId, logDiagnostics);
+				List<KeyChord> parsed = _overrideCodec.ParseEntryBindings(entry!, descriptor.CommandId, logDiagnostics);
 
 				if (parsed.Count == 0)
 				{
 					if (logDiagnostics)
-						LogAllOverrideBindingsInvalid(_logger, descriptor.SerializedId);
+						LogAllOverrideBindingsInvalid(_logger, descriptor.CommandId);
 
 					usesOverride = false;
 					bindings = descriptor.DefaultBindings;
@@ -112,7 +110,7 @@ internal sealed partial class KeyBindingMapBuilder<TCommandId>
 				// A host-reserved command ignores every loaded override, including an empty binding
 				// list that would otherwise explicitly unbind it.
 				if (logDiagnostics)
-					LogHostReservedOverrideIgnored(_logger, descriptor.SerializedId);
+					LogHostReservedOverrideIgnored(_logger, descriptor.CommandId);
 
 				bindings = descriptor.DefaultBindings;
 			}
@@ -134,7 +132,7 @@ internal sealed partial class KeyBindingMapBuilder<TCommandId>
 							claims: overrideClaims,
 							candidate: new ContextChord(context, chord),
 							out ContextChord conflictingClaim,
-							out TCommandId? conflictingOwner
+							out string? conflictingOwner
 						)
 					)
 					{
@@ -146,33 +144,33 @@ internal sealed partial class KeyBindingMapBuilder<TCommandId>
 								ownerClaim: conflictingClaim,
 								owner: conflictingOwner,
 								context,
-								command: descriptor.Command
+								command: descriptor.CommandId
 							)
 						);
 					}
 
-					overrideClaims[new ContextChord(context, chord)] = descriptor.Command;
+					overrideClaims[new ContextChord(context, chord)] = descriptor.CommandId;
 				}
 			}
 			else
 			{
 				// The catalog guarantees that no two descriptors claim a default binding in co-active contexts.
 				foreach (KeyChord chord in bindings)
-					defaultClaims[new ContextChord(context, chord)] = descriptor.Command;
+					defaultClaims[new ContextChord(context, chord)] = descriptor.CommandId;
 			}
 
-			resolved.Add(new ResolvedBindings(descriptor.Command, context, bindings));
+			resolved.Add(new ResolvedBindings(descriptor.CommandId, context, bindings));
 		}
 
 		// An override may take a chord over only where the runtime rules allow it.
-		foreach (KeyValuePair<ContextChord, TCommandId> claim in overrideClaims)
+		foreach (KeyValuePair<ContextChord, string> claim in overrideClaims)
 		{
 			if (
 				!BindingClaimRules.TryGetCoActiveClaim(
 					claims: defaultClaims,
 					candidate: claim.Key,
 					conflictingClaim: out ContextChord shadowedClaim,
-					conflictingOwner: out TCommandId? shadowedOwner
+					conflictingOwner: out string? shadowedOwner
 				)
 			)
 			{
@@ -183,7 +181,7 @@ internal sealed partial class KeyBindingMapBuilder<TCommandId>
 
 			if (
 				shadowsScopedDefault
-				|| !_catalog.TryGetDescriptor(shadowedOwner, out CommandDescriptor<TCommandId>? shadowedDescriptor)
+				|| !_catalog.TryGetDescriptor(shadowedOwner, out CommandDescriptor? shadowedDescriptor)
 				|| shadowedDescriptor.RemappingPolicy != CommandRemappingPolicy.Remappable
 			)
 			{
@@ -194,20 +192,20 @@ internal sealed partial class KeyBindingMapBuilder<TCommandId>
 			}
 		}
 
-		var commandsByChord = new Dictionary<ContextChord, TCommandId>(defaultClaims);
+		var commandsByChord = new Dictionary<ContextChord, string>(defaultClaims);
 
-		foreach (KeyValuePair<ContextChord, TCommandId> claim in overrideClaims)
+		foreach (KeyValuePair<ContextChord, string> claim in overrideClaims)
 			commandsByChord[claim.Key] = claim.Value;
 
-		var bindingsByCommand = new Dictionary<TCommandId, ImmutableArray<KeyChord>>();
+		var bindingsByCommand = new Dictionary<string, ImmutableArray<KeyChord>>(StringComparer.Ordinal);
 
 		foreach (ResolvedBindings resolvedEntry in resolved)
 		{
-			bindingsByCommand[resolvedEntry.Command] =
+			bindingsByCommand[resolvedEntry.CommandId] =
 			[
 				.. resolvedEntry.Bindings.Where(binding =>
-					commandsByChord.TryGetValue(new ContextChord(resolvedEntry.Context, binding), out TCommandId? owner)
-					&& EqualityComparer<TCommandId>.Default.Equals(owner, resolvedEntry.Command)
+					commandsByChord.TryGetValue(new ContextChord(resolvedEntry.Context, binding), out string? owner)
+					&& string.Equals(owner, resolvedEntry.CommandId, StringComparison.Ordinal)
 				),
 			];
 		}
@@ -218,7 +216,7 @@ internal sealed partial class KeyBindingMapBuilder<TCommandId>
 		// probe in that context - or in any context, for an always-active chord - reports the chord in
 		// progress. A dispatching chord that is itself a prefix of a co-active chord makes the longer chord
 		// unreachable, so that state is rejected instead of being built.
-		var commandsByChordPrefix = new Dictionary<ContextChord, List<TCommandId>>();
+		var commandsByChordPrefix = new Dictionary<ContextChord, List<string>>();
 		var contextScopedChords = new HashSet<KeyChord>();
 
 		foreach (ContextChord claim in commandsByChord.Keys)
@@ -227,7 +225,7 @@ internal sealed partial class KeyBindingMapBuilder<TCommandId>
 				contextScopedChords.Add(claim.Chord);
 		}
 
-		foreach ((ContextChord claim, TCommandId owner) in commandsByChord)
+		foreach ((ContextChord claim, string owner) in commandsByChord)
 		{
 			foreach (KeyChord prefix in BindingClaimRules.GetStrictPrefixes(claim.Chord))
 			{
@@ -236,7 +234,7 @@ internal sealed partial class KeyBindingMapBuilder<TCommandId>
 
 				var prefixKey = new ContextChord(claim.Context, prefix);
 
-				if (!commandsByChordPrefix.TryGetValue(prefixKey, out List<TCommandId>? commands))
+				if (!commandsByChordPrefix.TryGetValue(prefixKey, out List<string>? commands))
 				{
 					commands = [];
 					commandsByChordPrefix.Add(prefixKey, commands);
@@ -248,8 +246,8 @@ internal sealed partial class KeyBindingMapBuilder<TCommandId>
 		}
 
 		return MapBuildResult.Ok(
-			new PublishedSnapshot<TCommandId>(
-				bindingsByCommand: bindingsByCommand.ToFrozenDictionary(),
+			new PublishedSnapshot(
+				bindingsByCommand: bindingsByCommand.ToFrozenDictionary(StringComparer.Ordinal),
 				commandsByChord: commandsByChord.ToFrozenDictionary(),
 				commandsByChordPrefix: commandsByChordPrefix.ToFrozenDictionary(entry => entry.Key, entry => entry.Value.ToImmutableArray()),
 				contextScopedChords: contextScopedChords.ToFrozenSet()
@@ -264,7 +262,7 @@ internal sealed partial class KeyBindingMapBuilder<TCommandId>
 	private static string DescribeContext(string? context) => context is null ? "the always-active context" : $"context '{context}'";
 
 	/// <summary>Describes two same-chord override claims that cannot both hold because their contexts can be active at the same time.</summary>
-	private string DescribeOverrideClaimConflict(KeyChord chord, ContextChord ownerClaim, TCommandId owner, string? context, TCommandId command) =>
+	private string DescribeOverrideClaimConflict(KeyChord chord, ContextChord ownerClaim, string owner, string? context, string command) =>
 		$"The overrides bind {DescribeChord(chord)} to both {owner} in {DescribeContext(ownerClaim.Context)} and {command} in {DescribeContext(context)}.";
 
 	/// <summary>Describes an override claim the binding rules do not let shadow the catalog default it collides with.</summary>
@@ -277,8 +275,8 @@ internal sealed partial class KeyBindingMapBuilder<TCommandId>
 	private string DescribeShadowedDefault(
 		ContextChord claim,
 		ContextChord shadowedClaim,
-		TCommandId shadowedOwner,
-		TCommandId owner,
+		string shadowedOwner,
+		string owner,
 		bool shadowsScopedDefault
 	)
 	{
@@ -304,7 +302,7 @@ internal sealed partial class KeyBindingMapBuilder<TCommandId>
 		/// <summary>The state is consistent.</summary>
 		Succeeded,
 
-		/// <summary>More than one entry exists for one serialized identifier.</summary>
+		/// <summary>More than one entry exists for one command id.</summary>
 		DuplicateEntry,
 
 		/// <summary>Two commands claim one chord in a way the binding rules reject.</summary>
@@ -318,7 +316,7 @@ internal sealed partial class KeyBindingMapBuilder<TCommandId>
 	/// <param name="Outcome">How the build ended.</param>
 	/// <param name="Reason">The description of the inconsistency; empty when the state is consistent.</param>
 	/// <param name="Maps">The runtime maps, available exactly when the state is consistent.</param>
-	internal readonly record struct MapBuildResult(MapBuildOutcome Outcome, string Reason, PublishedSnapshot<TCommandId>? Maps)
+	internal readonly record struct MapBuildResult(MapBuildOutcome Outcome, string Reason, PublishedSnapshot? Maps)
 	{
 		/// <summary>Indicates whether the state is consistent and its maps are available.</summary>
 		[MemberNotNullWhen(true, nameof(Maps))]
@@ -335,7 +333,7 @@ internal sealed partial class KeyBindingMapBuilder<TCommandId>
 		/// <summary>Creates the result for a consistent state.</summary>
 		/// <param name="maps">The runtime maps of the state.</param>
 		/// <returns>The result carrying the maps.</returns>
-		internal static MapBuildResult Ok(PublishedSnapshot<TCommandId> maps) => new(MapBuildOutcome.Succeeded, string.Empty, maps);
+		internal static MapBuildResult Ok(PublishedSnapshot maps) => new(MapBuildOutcome.Succeeded, string.Empty, maps);
 
 		/// <summary>Creates the result for a state that cannot be built.</summary>
 		/// <param name="outcome">The kind of inconsistency.</param>
@@ -345,5 +343,5 @@ internal sealed partial class KeyBindingMapBuilder<TCommandId>
 	}
 
 	/// <summary>One command's stored bindings for the candidate state, before shadowing is applied.</summary>
-	private readonly record struct ResolvedBindings(TCommandId Command, string? Context, IReadOnlyList<KeyChord> Bindings);
+	private readonly record struct ResolvedBindings(string CommandId, string? Context, IReadOnlyList<KeyChord> Bindings);
 }

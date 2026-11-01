@@ -79,7 +79,7 @@ because that binding's command would become unreachable in its own context.
 
 ## 3. API surface
 
-### 3.1 `CommandDescriptor<TCommandId>`
+### 3.1 `CommandDescriptor`
 
 ```csharp
 /// The context token this command's bindings belong to, or <see langword="null"/> when they are always active.
@@ -93,8 +93,7 @@ would force a second public overload of the constructor.
 Declaring a mode-specific command then reads:
 
 ```csharp
-var extrude = new CommandDescriptor<EditCommand>(
-    EditCommand.Extrude,
+var extrude = new CommandDescriptor(
     "edit.extrude",
     CommandRemappingPolicy.Remappable,
     new KeyStroke(KeyCode.E, KeyModifiers.None)) { Context = "geometry" };
@@ -105,9 +104,9 @@ Validation (in `CommandCatalog`'s constructor, where the other declaration rules
 silently treating it as the always-active context would make a mistyped token resolve the always-active
 bindings instead of failing fast.
 
-Comparison is `StringComparison.Ordinal`, matching `SerializedId`.
+Comparison is `StringComparison.Ordinal`, matching the comparison of command ids.
 
-### 3.2 `CommandCatalog<TCommandId>`
+### 3.2 `CommandCatalog`
 
 - The duplicate-default-chord set is keyed by `(context, chord)`.
 - The strict-prefix check is computed per co-active bucket rather than globally.
@@ -115,14 +114,14 @@ Comparison is `StringComparison.Ordinal`, matching `SerializedId`.
 - The exception messages name the token, so a declaration error is actionable:
   `The default key binding Control+E is declared in context 'geometry' and always.`
 
-### 3.3 `IKeyBindingResolver<TCommandId>` / `IKeyBindingService<TCommandId>` / `KeyBindingService<TCommandId>`
+### 3.3 `IKeyBindingResolver` / `IKeyBindingService` / `KeyBindingService`
 
 ```csharp
-bool TryGetCommand(KeyChord keyChord, string? context, [NotNullWhen(true)] out TCommandId? command);
-bool IsChordPrefix(KeyChord keyChord, string? context, Func<TCommandId, bool> commandPredicate);
+bool TryGetCommand(KeyChord keyChord, string? context, [NotNullWhen(true)] out string? commandId);
+bool IsChordPrefix(KeyChord keyChord, string? context, Func<string, bool> commandPredicate);
 ```
 
-Both are members of `IKeyBindingResolver<TCommandId>`, which `IKeyBindingService<TCommandId>` extends and the dispatcher
+Both are members of `IKeyBindingResolver`, which `IKeyBindingService` extends and the dispatcher
 depends on alone. Both take a **required** `context` parameter. There is deliberately no one-argument overload: it would
 be a forwarding-only member, because `x` and `x, null` mean exactly the same thing. A host with no
 contexts passes `null`.
@@ -147,7 +146,7 @@ It costs one `FrozenSet<string>` on the service and it removes the most dangerou
 token: a host that publishes `"Geometry"` while the catalog declares `"geometry"` would silently fall back
 to the always-active bindings. With this set the host can fail fast at startup.
 
-### 3.4 `KeyBindingDispatcher<TCommandId>`
+### 3.4 `KeyBindingDispatcher`
 
 ```csharp
 KeyStrokeDispatchOutcome Dispatch(KeyStroke keyStroke, string? context);
@@ -176,7 +175,7 @@ dispatcher's own binding of the stroke.
 A stroke that completed a chord whose command cannot execute drops the buffered chord instead of leaving it
 armed, because the chord is complete and no executable bound chord extends it.
 
-### 3.5 `KeyBindingDispatcherChain<TCommandId>`
+### 3.5 `KeyBindingDispatcherChain`
 
 ```csharp
 KeyStrokeDispatchOutcome Dispatch(KeyStroke keyStroke, string? context);
@@ -191,7 +190,7 @@ The tempting rule - "a `NotHandled` outcome continues into the priority walk" - 
 continuation stroke also reports `NotHandled`, and that stroke must end the chord rather than be offered to
 a lower-priority context.
 
-The chain compares the dispatcher's buffered token (`KeyBindingDispatcher<TCommandId>.PendingContext`, an
+The chain compares the dispatcher's buffered token (`KeyBindingDispatcher.PendingContext`, an
 `internal` member) with the supplied one before it hands the stroke over. A match keeps the direct return. A
 mismatch abandons the buffer and continues the pending-chord scan, so a later pending dispatcher whose token
 matches still receives the stroke.
@@ -216,8 +215,8 @@ KeyStrokeDispatchOutcome HandleKeyDown(this IKeyBindingDispatcher dispatcher,
 
 The context is a required parameter; `options` is optional and selects the auto-repeat and AltGr filters.
 The adapter never marks the event handled: the caller marks `Handled` for both `Executed` and `Pending`.
-`IKeyBindingDispatcher` carries the `Dispatch` member that `KeyBindingDispatcher<TCommandId>` and
-`KeyBindingDispatcherChain<TCommandId>` share, so one extension feeds a single dispatcher or a chain.
+`IKeyBindingDispatcher` carries the `Dispatch` member that `KeyBindingDispatcher` and
+`KeyBindingDispatcherChain` share, so one extension feeds a single dispatcher or a chain.
 
 The Avalonia adapter (`Nickelony.Toolkit.KeyBindings.Avalonia`) has the same `HandleKeyDown` shape, with an
 optional `KeyRepeatGate` in place of `options`. Avalonia's `KeyEventArgs` exposes no auto-repeat flag, so the gate tracks
@@ -225,15 +224,15 @@ the held keys; an AltGr filter would depend on how Avalonia reports the left Ctr
 
 ## 4. Conflict analysis
 
-The map build lives in the internal `KeyBindingMapBuilder<TCommandId>` and the conflict analysis in the
-internal `KeyBindingConflictDetector<TCommandId>`; `KeyBindingService<TCommandId>` delegates to both. The
+The map build lives in the internal `KeyBindingMapBuilder` and the conflict analysis in the
+internal `KeyBindingConflictDetector`; `KeyBindingService` delegates to both. The
 one-rule invariants they encode are shared with the catalog's own declaration validation through the
 internal `BindingClaimRules` helper. These internal pieces carry the rule:
 
 - `PublishedSnapshot.CommandsByChord` is a map keyed by the internal `record struct ContextChord(string?
   Context, KeyChord Chord)`, whose always-active sentinel is a `null` token. The public surface spells the
   always-active context `null` as well, so no separate sentinel value exists.
-- `PublishedSnapshot.CommandsByChordPrefix` is a `FrozenDictionary<ContextChord, ImmutableArray<TCommandId>>`
+- `PublishedSnapshot.CommandsByChordPrefix` is a `FrozenDictionary<ContextChord, ImmutableArray<string>>`
   keyed by `(declaringContext, prefix)` for every strict prefix of every dispatching chord, and its value
   lists each command that owns a chord under the prefix once, so `IsChordPrefix(chord, token, predicate)` is
   the same two probes as the lookup, each followed by a walk of the bucket.
@@ -273,7 +272,7 @@ These behaviors are deliberately conservative:
 
 The token is never persisted:
 
-- An override entry stores chords for a `SerializedId`, and a command's context is a property of the
+- An override entry stores chords for a command id, and a command's context is a property of the
   *catalog descriptor*, not of the override, so the override schema carries no context.
 - A user override of a mode-specific command stays in that mode, because the context is inherited from the
   descriptor. A settings UI that shows "`Ctrl+E` (geometry)" reads the token off the descriptor it already
@@ -288,18 +287,15 @@ One catalog, one service, and one dispatcher serve every mode:
 ```csharp
 var descriptors = new[]
 {
-    new CommandDescriptor<EditCommand>(
-        EditCommand.Extrude,
+    new CommandDescriptor(
         "edit.extrude",
         CommandRemappingPolicy.Remappable,
         new KeyStroke(KeyCode.E, KeyModifiers.None)) { Context = "geometry" },
-    new CommandDescriptor<EditCommand>(
-        EditCommand.Paint,
+    new CommandDescriptor(
         "edit.paint",
         CommandRemappingPolicy.Remappable,
         new KeyStroke(KeyCode.E, KeyModifiers.None)) { Context = "texture" },
-    new CommandDescriptor<EditCommand>(
-        EditCommand.Save,
+    new CommandDescriptor(
         "file.save",
         CommandRemappingPolicy.Remappable,
         new KeyStroke(KeyCode.S, KeyModifiers.Control)), // always active

@@ -10,41 +10,38 @@ validation, rebinding, and key dispatch.
 dotnet add package Nickelony.Toolkit.KeyBindings --prerelease
 ```
 
-A host registers a command catalog, builds a `KeyBindingService<TCommandId>` from an
-overrides store, and dispatches strokes through `KeyBindingDispatcher<TCommandId>`:
+A host registers a command catalog, builds a `KeyBindingService` from an
+overrides store, and dispatches strokes through `KeyBindingDispatcher`:
 
 ```csharp
 using Nickelony.Toolkit.KeyBindings;
 
-var catalog = new CommandCatalog<AppCommand>(
+var catalog = new CommandCatalog(
 [
-    new CommandDescriptor<AppCommand>(
-        AppCommand.Save,
+    new CommandDescriptor(
         "file.save",
         CommandRemappingPolicy.Remappable,
         new KeyStroke(KeyCode.S, KeyModifiers.Control)),
 ]);
 
-var service = new KeyBindingService<AppCommand>(catalog, new MemoryOverridesStore());
+var service = new KeyBindingService(catalog, new MemoryOverridesStore());
 
-var dispatcher = new KeyBindingDispatcher<AppCommand>(
+var dispatcher = new KeyBindingDispatcher(
     service,
-    new KeyBindingDispatcherHooks<AppCommand>(
-        CanExecuteCommand: command => true,
-        ExecuteCommand: command => Console.WriteLine($"Run {command}")));
+    new KeyBindingDispatcherHooks(
+        CanExecuteCommand: commandId => true,
+        ExecuteCommand: commandId => Console.WriteLine($"Run {commandId}")));
 
 // A toolkit adapter converts the key events of the host into strokes; this call dispatches one by hand.
 KeyStrokeDispatchOutcome outcome = dispatcher.Dispatch(new KeyStroke(KeyCode.S, KeyModifiers.Control), context: null);
-// outcome is Executed, and the hook wrote "Run Save".
+// outcome is Executed, and the hook wrote "Run file.save".
 ```
 
-The command id is the host's own type, and the catalog rejects the default value of that type, so an enum
-reserves its zero member for "no command". The host persists the overrides; this store keeps them in memory:
+The command id is a string that the persisted overrides name, and ids compare ordinally, so choose ids that
+stay stable. The host persists the overrides; this store keeps them in memory:
 
 ```csharp
 using Nickelony.Toolkit.KeyBindings;
-
-enum AppCommand { None, Save }
 
 sealed class MemoryOverridesStore : IKeyBindingOverrideStore
 {

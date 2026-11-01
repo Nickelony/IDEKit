@@ -19,15 +19,14 @@ public sealed class KeyBindingStateScenarioTests
 	/// Builds a catalog in which Undo owns the single stroke <c>Ctrl+K</c> and Find owns <c>Ctrl+F</c>, so a two-stroke chord that starts
 	/// with <c>Ctrl+K</c> can be claimed once Undo is rebound away.
 	/// </summary>
-	private static CommandCatalog<TestCommand> CreatePrefixCatalog()
+	private static CommandCatalog CreatePrefixCatalog()
 	{
-		return new CommandCatalog<TestCommand>([
-			new CommandDescriptor<TestCommand>(TestCommand.Undo, nameof(TestCommand.Undo), CommandRemappingPolicy.Remappable, Ctrl(KeyCode.K)),
-			new CommandDescriptor<TestCommand>(TestCommand.Find, nameof(TestCommand.Find), CommandRemappingPolicy.Remappable, Ctrl(KeyCode.F)),
+		return new CommandCatalog([
+			new CommandDescriptor(TestCommand.Undo, CommandRemappingPolicy.Remappable, Ctrl(KeyCode.K)),
+			new CommandDescriptor(TestCommand.Find, CommandRemappingPolicy.Remappable, Ctrl(KeyCode.F)),
 
-			new CommandDescriptor<TestCommand>(
+			new CommandDescriptor(
 				TestCommand.Build,
-				nameof(TestCommand.Build),
 				CommandRemappingPolicy.Remappable,
 				new KeyStroke(KeyCode.F9, KeyModifiers.None)
 			),
@@ -43,7 +42,7 @@ public sealed class KeyBindingStateScenarioTests
 	{
 		KeyBindingOverrides? saved = null;
 
-		KeyBindingService<TestCommand> service = CreateService(
+		KeyBindingService service = CreateService(
 			null,
 
 			snapshot =>
@@ -68,7 +67,7 @@ public sealed class KeyBindingStateScenarioTests
 		Assert.AreEqual(KeyBindingOutcome.PrefixConflict, outcome);
 		Assert.IsNull(saved);
 		Assert.AreEqual(new KeyStroke(KeyCode.U, KeyModifiers.Control), service.GetBindings(TestCommand.Undo)[0]);
-		Assert.IsTrue(service.TryGetCommand(PrefixChord, null, out TestCommand owner));
+		Assert.IsTrue(service.TryGetCommand(PrefixChord, null, out string? owner));
 		Assert.AreEqual(TestCommand.Find, owner);
 	}
 
@@ -77,7 +76,7 @@ public sealed class KeyBindingStateScenarioTests
 	{
 		KeyBindingOverrides? saved = null;
 
-		KeyBindingService<TestCommand> service = CreateService(
+		KeyBindingService service = CreateService(
 			null,
 
 			snapshot =>
@@ -103,14 +102,14 @@ public sealed class KeyBindingStateScenarioTests
 		Assert.AreEqual(KeyBindingOutcome.PrefixConflict, service.Validate(TestCommand.Find, [PrefixChord], KeyBindingConflictPolicy.Replace));
 		Assert.IsNull(saved);
 		Assert.AreEqual(PrefixChord, service.GetBindings(TestCommand.Undo)[0]);
-		Assert.IsTrue(service.TryGetCommand(PrefixChord, null, out TestCommand owner));
+		Assert.IsTrue(service.TryGetCommand(PrefixChord, null, out string? owner));
 		Assert.AreEqual(TestCommand.Undo, owner);
 	}
 
 	[TestMethod]
 	public void Reset_RestoringAShadowedDefault_ReportsSucceededAndLeavesTheCommandUnbound()
 	{
-		KeyBindingService<TestCommand> service = CreateService();
+		KeyBindingService service = CreateService();
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Undo, [new KeyStroke(KeyCode.U, KeyModifiers.Control)]));
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Find, [Ctrl(KeyCode.Z)]));
@@ -119,22 +118,21 @@ public sealed class KeyBindingStateScenarioTests
 		// that override exists. Reset removed Undo's own override, so the operation reports success.
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Reset(TestCommand.Undo));
 		Assert.IsEmpty(service.GetBindings(TestCommand.Undo));
-		Assert.IsTrue(service.TryGetCommand(Ctrl(KeyCode.Z), null, out TestCommand owner));
+		Assert.IsTrue(service.TryGetCommand(Ctrl(KeyCode.Z), null, out string? owner));
 		Assert.AreEqual(TestCommand.Find, owner);
 	}
 
 	[TestMethod]
 	public void Reset_RestoringADefaultAPreservedEntryClaims_ReturnsConflictWithoutWriting()
 	{
-		var catalog = new CommandCatalog<TestCommand>([
-			new CommandDescriptor<TestCommand>(
+		var catalog = new CommandCatalog([
+			new CommandDescriptor(
 				TestCommand.Save,
-				nameof(TestCommand.Save),
 				CommandRemappingPolicy.Remappable,
 				new KeyChord(Ctrl(KeyCode.K), Ctrl(KeyCode.S))
 			),
 
-			new CommandDescriptor<TestCommand>(TestCommand.Find, nameof(TestCommand.Find), CommandRemappingPolicy.Remappable, Ctrl(KeyCode.F)),
+			new CommandDescriptor(TestCommand.Find, CommandRemappingPolicy.Remappable, Ctrl(KeyCode.F)),
 		]);
 
 		KeyBindingOverrides overrides = CreateOverrides(nameof(TestCommand.Save), ("U", (int)KeyModifiers.Control));
@@ -155,7 +153,7 @@ public sealed class KeyBindingStateScenarioTests
 
 		KeyBindingOverrides? saved = null;
 
-		KeyBindingService<TestCommand> service = CreateService(
+		KeyBindingService service = CreateService(
 			overrides,
 
 			snapshot =>
@@ -181,15 +179,14 @@ public sealed class KeyBindingStateScenarioTests
 	[TestMethod]
 	public void ResetAll_RestoringADefaultAPreservedEntryClaims_ReturnsConflictWithoutWriting()
 	{
-		var catalog = new CommandCatalog<TestCommand>([
-			new CommandDescriptor<TestCommand>(
+		var catalog = new CommandCatalog([
+			new CommandDescriptor(
 				TestCommand.Save,
-				nameof(TestCommand.Save),
 				CommandRemappingPolicy.Remappable,
 				new KeyChord(Ctrl(KeyCode.K), Ctrl(KeyCode.S))
 			),
 
-			new CommandDescriptor<TestCommand>(TestCommand.Find, nameof(TestCommand.Find), CommandRemappingPolicy.Remappable, Ctrl(KeyCode.F)),
+			new CommandDescriptor(TestCommand.Find, CommandRemappingPolicy.Remappable, Ctrl(KeyCode.F)),
 		]);
 
 		KeyBindingOverrides overrides = CreateOverrides(nameof(TestCommand.Save), ("U", (int)KeyModifiers.Control));
@@ -208,7 +205,7 @@ public sealed class KeyBindingStateScenarioTests
 
 		KeyBindingOverrides? saved = null;
 
-		KeyBindingService<TestCommand> service = CreateService(
+		KeyBindingService service = CreateService(
 			overrides,
 
 			snapshot =>
@@ -233,15 +230,14 @@ public sealed class KeyBindingStateScenarioTests
 	[TestMethod]
 	public void Apply_UnrelatedMutation_IsNotBlockedByAnAlreadyLoadedPreservedEntryCollision()
 	{
-		var catalog = new CommandCatalog<TestCommand>([
-			new CommandDescriptor<TestCommand>(
+		var catalog = new CommandCatalog([
+			new CommandDescriptor(
 				TestCommand.Save,
-				nameof(TestCommand.Save),
 				CommandRemappingPolicy.Remappable,
 				new KeyChord(Ctrl(KeyCode.K), Ctrl(KeyCode.S))
 			),
 
-			new CommandDescriptor<TestCommand>(TestCommand.Find, nameof(TestCommand.Find), CommandRemappingPolicy.Remappable, Ctrl(KeyCode.F)),
+			new CommandDescriptor(TestCommand.Find, CommandRemappingPolicy.Remappable, Ctrl(KeyCode.F)),
 		]);
 
 		// The preserved entry already claims Ctrl+K, a prefix of Save's default, and the document loaded.
@@ -259,7 +255,7 @@ public sealed class KeyBindingStateScenarioTests
 			}
 		);
 
-		KeyBindingService<TestCommand> service = CreateService(overrides, catalog: catalog);
+		KeyBindingService service = CreateService(overrides, catalog: catalog);
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Find, [Ctrl(KeyCode.G)]));
 		Assert.AreEqual(Ctrl(KeyCode.G), service.GetBindings(TestCommand.Find)[0]);
@@ -270,12 +266,11 @@ public sealed class KeyBindingStateScenarioTests
 	[TestMethod]
 	public void Constructor_OverrideShadowingAHostReservedDefault_Throws()
 	{
-		var catalog = new CommandCatalog<TestCommand>([
-			new CommandDescriptor<TestCommand>(TestCommand.Save, nameof(TestCommand.Save), CommandRemappingPolicy.Remappable, Ctrl(KeyCode.S)),
+		var catalog = new CommandCatalog([
+			new CommandDescriptor(TestCommand.Save, CommandRemappingPolicy.Remappable, Ctrl(KeyCode.S)),
 
-			new CommandDescriptor<TestCommand>(
+			new CommandDescriptor(
 				TestCommand.Exit,
-				nameof(TestCommand.Exit),
 				CommandRemappingPolicy.HostReserved,
 				new KeyStroke(KeyCode.F4, KeyModifiers.Alt)
 			),
@@ -291,9 +286,9 @@ public sealed class KeyBindingStateScenarioTests
 	[TestMethod]
 	public void Constructor_OverrideShadowingAHostManagedDefault_Throws()
 	{
-		var catalog = new CommandCatalog<TestCommand>([
-			new CommandDescriptor<TestCommand>(TestCommand.Save, nameof(TestCommand.Save), CommandRemappingPolicy.Remappable, Ctrl(KeyCode.S)),
-			new CommandDescriptor<TestCommand>(TestCommand.Redo, nameof(TestCommand.Redo), CommandRemappingPolicy.HostManaged, Ctrl(KeyCode.Y)),
+		var catalog = new CommandCatalog([
+			new CommandDescriptor(TestCommand.Save, CommandRemappingPolicy.Remappable, Ctrl(KeyCode.S)),
+			new CommandDescriptor(TestCommand.Redo, CommandRemappingPolicy.HostManaged, Ctrl(KeyCode.Y)),
 		]);
 
 		KeyBindingOverrides overrides = CreateOverrides(nameof(TestCommand.Save), ("Y", (int)KeyModifiers.Control));
@@ -304,10 +299,10 @@ public sealed class KeyBindingStateScenarioTests
 	[TestMethod]
 	public void Constructor_AlwaysActiveOverrideDisplacingAScopedDefault_Throws()
 	{
-		var catalog = new CommandCatalog<TestCommand>([
-			new CommandDescriptor<TestCommand>(TestCommand.Save, nameof(TestCommand.Save), CommandRemappingPolicy.Remappable, Ctrl(KeyCode.S)),
+		var catalog = new CommandCatalog([
+			new CommandDescriptor(TestCommand.Save, CommandRemappingPolicy.Remappable, Ctrl(KeyCode.S)),
 
-			new CommandDescriptor<TestCommand>(TestCommand.Build, nameof(TestCommand.Build), CommandRemappingPolicy.Remappable, Ctrl(KeyCode.K))
+			new CommandDescriptor(TestCommand.Build, CommandRemappingPolicy.Remappable, Ctrl(KeyCode.K))
 			{
 				Context = GeometryContext,
 			},
@@ -327,9 +322,9 @@ public sealed class KeyBindingStateScenarioTests
 
 		// The shadow is the documented way Replace takes a chord over, so a remappable default stays
 		// takeable by a document.
-		KeyBindingService<TestCommand> service = CreateService(overrides);
+		KeyBindingService service = CreateService(overrides);
 
-		Assert.IsTrue(service.TryGetCommand(Ctrl(KeyCode.Z), null, out TestCommand owner));
+		Assert.IsTrue(service.TryGetCommand(Ctrl(KeyCode.Z), null, out string? owner));
 		Assert.AreEqual(TestCommand.Save, owner);
 		Assert.IsEmpty(service.GetBindings(TestCommand.Undo));
 	}
@@ -341,7 +336,7 @@ public sealed class KeyBindingStateScenarioTests
 	{
 		var logger = new RecordingLogger();
 
-		KeyBindingService<TestCommand> service = CreateService(
+		KeyBindingService service = CreateService(
 			CreateOverrides(nameof(TestCommand.Save), ("nope", (int)KeyModifiers.Control)),
 			logger: logger
 		);

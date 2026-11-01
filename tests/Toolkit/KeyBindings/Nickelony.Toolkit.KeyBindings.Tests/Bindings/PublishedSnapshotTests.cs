@@ -10,9 +10,9 @@ public sealed class PublishedSnapshotTests
 	[TestMethod]
 	public void WithDisplayText_ReturnsACopyThatSharesTheMapsAndLeavesTheSourceWithoutText()
 	{
-		PublishedSnapshot<TestCommand> source = BuildMaps();
+		PublishedSnapshot source = BuildMaps();
 
-		PublishedSnapshot<TestCommand> copy = source.WithDisplayText(KeyDisplayTextFormatter.Default);
+		PublishedSnapshot copy = source.WithDisplayText(KeyDisplayTextFormatter.Default);
 
 		Assert.AreNotSame(source, copy);
 		Assert.IsEmpty(source.DisplayTextByCommand);
@@ -26,12 +26,12 @@ public sealed class PublishedSnapshotTests
 	[TestMethod]
 	public void WithDisplayText_JoinsTheBindingsOfACommandAndSkipsACommandWithoutADispatchingBinding()
 	{
-		PublishedSnapshot<TestCommand> source = BuildMaps();
+		PublishedSnapshot source = BuildMaps();
 		IKeyDisplayTextFormatter formatter = KeyDisplayTextFormatter.Default;
 
-		PublishedSnapshot<TestCommand> copy = source.WithDisplayText(formatter);
+		PublishedSnapshot copy = source.WithDisplayText(formatter);
 
-		foreach ((TestCommand command, ImmutableArray<KeyChord> bindings) in copy.BindingsByCommand)
+		foreach ((string command, ImmutableArray<KeyChord> bindings) in copy.BindingsByCommand)
 		{
 			if (bindings.Length == 0)
 			{
@@ -54,8 +54,8 @@ public sealed class PublishedSnapshotTests
 	[TestMethod]
 	public void DiffersForCommandsOtherThan_IdenticalSnapshots_ReturnsFalse()
 	{
-		PublishedSnapshot<TestCommand> first = BuildMaps();
-		PublishedSnapshot<TestCommand> second = BuildMaps();
+		PublishedSnapshot first = BuildMaps();
+		PublishedSnapshot second = BuildMaps();
 
 		Assert.IsFalse(first.DiffersForCommandsOtherThan(second, TestCommand.Save));
 	}
@@ -63,8 +63,8 @@ public sealed class PublishedSnapshotTests
 	[TestMethod]
 	public void DiffersForCommandsOtherThan_OnlyOneCommandDiffers_ReturnsTrueUnlessThatCommandIsExcluded()
 	{
-		PublishedSnapshot<TestCommand> before = BuildMaps(new KeyBindingOverrides());
-		PublishedSnapshot<TestCommand> after = BuildMaps(OverrideOf(TestCommand.Undo, Ctrl(KeyCode.U)));
+		PublishedSnapshot before = BuildMaps(new KeyBindingOverrides());
+		PublishedSnapshot after = BuildMaps(OverrideOf(TestCommand.Undo, Ctrl(KeyCode.U)));
 
 		Assert.IsTrue(before.DiffersForCommandsOtherThan(after, TestCommand.Save));
 		Assert.IsFalse(before.DiffersForCommandsOtherThan(after, TestCommand.Undo));
@@ -73,8 +73,8 @@ public sealed class PublishedSnapshotTests
 	[TestMethod]
 	public void DiffersForCommandsOtherThan_ACommandKeepsItsChordsInAnotherOrder_ReturnsTrue()
 	{
-		PublishedSnapshot<TestCommand> before = BuildMaps(OverrideOf(TestCommand.Undo, Ctrl(KeyCode.U), Ctrl(KeyCode.I)));
-		PublishedSnapshot<TestCommand> after = BuildMaps(OverrideOf(TestCommand.Undo, Ctrl(KeyCode.I), Ctrl(KeyCode.U)));
+		PublishedSnapshot before = BuildMaps(OverrideOf(TestCommand.Undo, Ctrl(KeyCode.U), Ctrl(KeyCode.I)));
+		PublishedSnapshot after = BuildMaps(OverrideOf(TestCommand.Undo, Ctrl(KeyCode.I), Ctrl(KeyCode.U)));
 
 		Assert.IsTrue(before.DiffersForCommandsOtherThan(after, TestCommand.Save));
 		Assert.IsFalse(before.DiffersForCommandsOtherThan(after, TestCommand.Undo));
@@ -82,7 +82,7 @@ public sealed class PublishedSnapshotTests
 
 	private static KeyChord Ctrl(KeyCode key) => new(new KeyStroke(key, KeyModifiers.Control));
 
-	private static KeyBindingOverrides OverrideOf(TestCommand command, params KeyChord[] chords)
+	private static KeyBindingOverrides OverrideOf(string command, params KeyChord[] chords)
 	{
 		var overrides = new KeyBindingOverrides();
 
@@ -91,7 +91,7 @@ public sealed class PublishedSnapshotTests
 		return overrides;
 	}
 
-	private static PublishedSnapshot<TestCommand> BuildMaps()
+	private static PublishedSnapshot BuildMaps()
 	{
 		// Save binds a two-stroke chord, so the prefix set is not empty; Undo is unbound, so it has no dispatching binding.
 		var overrides = new KeyBindingOverrides();
@@ -108,15 +108,15 @@ public sealed class PublishedSnapshotTests
 		return BuildMaps(overrides);
 	}
 
-	private static PublishedSnapshot<TestCommand> BuildMaps(KeyBindingOverrides overrides)
+	private static PublishedSnapshot BuildMaps(KeyBindingOverrides overrides)
 	{
-		var builder = new KeyBindingMapBuilder<TestCommand>(
+		var builder = new KeyBindingMapBuilder(
 			KeyBindingTestHelpers.CreateCatalog(),
 			NullLogger.Instance,
 			KeyDisplayTextFormatter.Default
 		);
 
-		KeyBindingMapBuilder<TestCommand>.MapBuildResult result = builder.Build(overrides, logDiagnostics: false);
+		KeyBindingMapBuilder.MapBuildResult result = builder.Build(overrides, logDiagnostics: false);
 
 		Assert.IsTrue(result.Succeeded, result.Reason);
 		Assert.IsNotNull(result.Maps);

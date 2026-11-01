@@ -106,9 +106,8 @@ public sealed class KeyBindingPlatformProfileTests
 	[TestMethod]
 	public void PrimaryStroke_DeclaresADescriptorDefault()
 	{
-		var descriptor = new CommandDescriptor<TestCommand>(
+		var descriptor = new CommandDescriptor(
 			TestCommand.Save,
-			nameof(TestCommand.Save),
 			CommandRemappingPolicy.Remappable,
 			KeyBindingPlatformProfile.Default.PrimaryStroke(KeyCode.S)
 		);

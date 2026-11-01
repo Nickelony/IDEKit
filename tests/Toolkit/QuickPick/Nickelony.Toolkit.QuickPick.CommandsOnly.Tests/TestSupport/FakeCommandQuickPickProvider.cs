@@ -2,19 +2,17 @@ using Nickelony.Toolkit.KeyBindings;
 
 namespace Nickelony.Toolkit.QuickPick.CommandsOnly.Tests;
 
-/// <summary>The command mode of the command palette recipe in the quick pick guide, over a <see cref="CommandCatalog{TCommandId}"/>.</summary>
-/// <typeparam name="TCommand">The command identity type.</typeparam>
+/// <summary>The command mode of the command palette recipe in the quick pick guide, over a <see cref="CommandCatalog"/>.</summary>
 /// <param name="catalog">The commands the mode lists.</param>
 /// <param name="service">The key bindings, which supply the shortcut text of each command.</param>
 /// <param name="canRunNow">The host's predicate for the commands that apply now.</param>
 /// <param name="run">The host's way to run a command.</param>
-internal sealed class FakeCommandQuickPickProvider<TCommand>(
-	CommandCatalog<TCommand> catalog,
-	IKeyBindingService<TCommand> service,
-	Func<TCommand, bool> canRunNow,
-	Action<TCommand> run
+internal sealed class FakeCommandQuickPickProvider(
+	CommandCatalog catalog,
+	IKeyBindingService service,
+	Func<string, bool> canRunNow,
+	Action<string> run
 ) : IQuickPickProvider
-	where TCommand : notnull
 {
 	public string Prefix => ">";
 
@@ -33,15 +31,15 @@ internal sealed class FakeCommandQuickPickProvider<TCommand>(
 		var otherCommands = new QuickPickGroup("other", "other commands");
 
 		IEnumerable<QuickPickItem> items = catalog.Descriptors.Select(descriptor => new QuickPickItem(
-			descriptor.SerializedId,
-			descriptor.Title ?? descriptor.SerializedId
+			descriptor.CommandId,
+			descriptor.Title ?? descriptor.CommandId
 		)
 		{
 			Description = descriptor.Category,
-			TrailingText = service.GetDisplayText(descriptor.Command),
-			IsEnabled = canRunNow(descriptor.Command),
+			TrailingText = service.GetDisplayText(descriptor.CommandId),
+			IsEnabled = canRunNow(descriptor.CommandId),
 			Group = otherCommands,
-			Tag = descriptor.Command,
+			Tag = descriptor.CommandId,
 		});
 
 		return Task.FromResult<IReadOnlyList<QuickPickItem>>([.. items.OrderBy(item => item.Label, StringComparer.OrdinalIgnoreCase)]);
@@ -49,8 +47,8 @@ internal sealed class FakeCommandQuickPickProvider<TCommand>(
 
 	public Task AcceptAsync(QuickPickAcceptRequest request, CancellationToken cancellationToken = default)
 	{
-		if (request.Item.Tag is TCommand command)
-			run(command);
+		if (request.Item.Tag is string commandId)
+			run(commandId);
 
 		return Task.CompletedTask;
 	}

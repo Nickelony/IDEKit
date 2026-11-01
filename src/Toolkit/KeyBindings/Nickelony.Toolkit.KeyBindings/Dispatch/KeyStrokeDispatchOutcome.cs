@@ -1,6 +1,6 @@
 namespace Nickelony.Toolkit.KeyBindings;
 
-/// <summary>Classifies what <see cref="KeyBindingDispatcher{TCommandId}.Dispatch(KeyStroke, string?)"/> did with a stroke.</summary>
+/// <summary>Classifies what <see cref="KeyBindingDispatcher.Dispatch(KeyStroke, string?)"/> did with a stroke.</summary>
 public enum KeyStrokeDispatchOutcome
 {
 	/// <summary>No command was invoked, and the stroke neither started nor continued a chord.</summary>

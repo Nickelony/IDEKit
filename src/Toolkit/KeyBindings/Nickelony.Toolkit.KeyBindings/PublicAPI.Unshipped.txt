@@ -1,24 +1,24 @@
 #nullable enable
-Nickelony.Toolkit.KeyBindings.BindingsChangedEventArgs<TCommandId>
-Nickelony.Toolkit.KeyBindings.BindingsChangedEventArgs<TCommandId>.AffectsAllCommands.get -> bool
-Nickelony.Toolkit.KeyBindings.BindingsChangedEventArgs<TCommandId>.BindingsChangedEventArgs(TCommandId? command, bool affectsAllCommands = false) -> void
-Nickelony.Toolkit.KeyBindings.BindingsChangedEventArgs<TCommandId>.Command.get -> TCommandId?
-Nickelony.Toolkit.KeyBindings.CommandCatalog<TCommandId>
-Nickelony.Toolkit.KeyBindings.CommandCatalog<TCommandId>.CommandCatalog(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.KeyBindings.CommandDescriptor<TCommandId>!>! descriptors) -> void
-Nickelony.Toolkit.KeyBindings.CommandCatalog<TCommandId>.Descriptors.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.KeyBindings.CommandDescriptor<TCommandId>!>!
-Nickelony.Toolkit.KeyBindings.CommandCatalog<TCommandId>.TryGetDescriptor(TCommandId command, out Nickelony.Toolkit.KeyBindings.CommandDescriptor<TCommandId>? descriptor) -> bool
-Nickelony.Toolkit.KeyBindings.CommandDescriptor<TCommandId>
-Nickelony.Toolkit.KeyBindings.CommandDescriptor<TCommandId>.Category.get -> string?
-Nickelony.Toolkit.KeyBindings.CommandDescriptor<TCommandId>.Category.init -> void
-Nickelony.Toolkit.KeyBindings.CommandDescriptor<TCommandId>.Command.get -> TCommandId
-Nickelony.Toolkit.KeyBindings.CommandDescriptor<TCommandId>.CommandDescriptor(TCommandId command, string! serializedId, Nickelony.Toolkit.KeyBindings.CommandRemappingPolicy remappingPolicy, params Nickelony.Toolkit.KeyBindings.KeyChord[]! defaultBindings) -> void
-Nickelony.Toolkit.KeyBindings.CommandDescriptor<TCommandId>.Context.get -> string?
-Nickelony.Toolkit.KeyBindings.CommandDescriptor<TCommandId>.Context.init -> void
-Nickelony.Toolkit.KeyBindings.CommandDescriptor<TCommandId>.DefaultBindings.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.KeyBindings.KeyChord>!
-Nickelony.Toolkit.KeyBindings.CommandDescriptor<TCommandId>.RemappingPolicy.get -> Nickelony.Toolkit.KeyBindings.CommandRemappingPolicy
-Nickelony.Toolkit.KeyBindings.CommandDescriptor<TCommandId>.SerializedId.get -> string!
-Nickelony.Toolkit.KeyBindings.CommandDescriptor<TCommandId>.Title.get -> string?
-Nickelony.Toolkit.KeyBindings.CommandDescriptor<TCommandId>.Title.init -> void
+Nickelony.Toolkit.KeyBindings.BindingsChangedEventArgs
+Nickelony.Toolkit.KeyBindings.BindingsChangedEventArgs.AffectsAllCommands.get -> bool
+Nickelony.Toolkit.KeyBindings.BindingsChangedEventArgs.BindingsChangedEventArgs(string? commandId, bool affectsAllCommands = false) -> void
+Nickelony.Toolkit.KeyBindings.BindingsChangedEventArgs.CommandId.get -> string?
+Nickelony.Toolkit.KeyBindings.CommandCatalog
+Nickelony.Toolkit.KeyBindings.CommandCatalog.CommandCatalog(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.KeyBindings.CommandDescriptor!>! descriptors) -> void
+Nickelony.Toolkit.KeyBindings.CommandCatalog.Descriptors.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.KeyBindings.CommandDescriptor!>!
+Nickelony.Toolkit.KeyBindings.CommandCatalog.FindUnknownCommands(System.Collections.Generic.IEnumerable<string!>! knownIds) -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.KeyBindings.CommandCatalog.TryGetDescriptor(string! commandId, out Nickelony.Toolkit.KeyBindings.CommandDescriptor? descriptor) -> bool
+Nickelony.Toolkit.KeyBindings.CommandDescriptor
+Nickelony.Toolkit.KeyBindings.CommandDescriptor.Category.get -> string?
+Nickelony.Toolkit.KeyBindings.CommandDescriptor.Category.init -> void
+Nickelony.Toolkit.KeyBindings.CommandDescriptor.CommandDescriptor(string! commandId, Nickelony.Toolkit.KeyBindings.CommandRemappingPolicy remappingPolicy, params Nickelony.Toolkit.KeyBindings.KeyChord[]! defaultBindings) -> void
+Nickelony.Toolkit.KeyBindings.CommandDescriptor.CommandId.get -> string!
+Nickelony.Toolkit.KeyBindings.CommandDescriptor.Context.get -> string?
+Nickelony.Toolkit.KeyBindings.CommandDescriptor.Context.init -> void
+Nickelony.Toolkit.KeyBindings.CommandDescriptor.DefaultBindings.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.KeyBindings.KeyChord>!
+Nickelony.Toolkit.KeyBindings.CommandDescriptor.RemappingPolicy.get -> Nickelony.Toolkit.KeyBindings.CommandRemappingPolicy
+Nickelony.Toolkit.KeyBindings.CommandDescriptor.Title.get -> string?
+Nickelony.Toolkit.KeyBindings.CommandDescriptor.Title.init -> void
 Nickelony.Toolkit.KeyBindings.CommandRemappingPolicy
 Nickelony.Toolkit.KeyBindings.CommandRemappingPolicy.HostManaged = 1 -> Nickelony.Toolkit.KeyBindings.CommandRemappingPolicy
 Nickelony.Toolkit.KeyBindings.CommandRemappingPolicy.HostReserved = 2 -> Nickelony.Toolkit.KeyBindings.CommandRemappingPolicy
@@ -31,44 +31,44 @@ Nickelony.Toolkit.KeyBindings.IKeyBindingDispatcher.Dispatch(Nickelony.Toolkit.K
 Nickelony.Toolkit.KeyBindings.IKeyBindingOverrideStore
 Nickelony.Toolkit.KeyBindings.IKeyBindingOverrideStore.Load() -> Nickelony.Toolkit.KeyBindings.KeyBindingOverrides!
 Nickelony.Toolkit.KeyBindings.IKeyBindingOverrideStore.Save(Nickelony.Toolkit.KeyBindings.KeyBindingOverrides! snapshot) -> bool
-Nickelony.Toolkit.KeyBindings.IKeyBindingResolver<TCommandId>
-Nickelony.Toolkit.KeyBindings.IKeyBindingResolver<TCommandId>.IsChordPrefix(Nickelony.Toolkit.KeyBindings.KeyChord keyChord, string? context, System.Func<TCommandId, bool>! commandPredicate) -> bool
-Nickelony.Toolkit.KeyBindings.IKeyBindingResolver<TCommandId>.TryGetCommand(Nickelony.Toolkit.KeyBindings.KeyChord keyChord, string? context, out TCommandId? command) -> bool
-Nickelony.Toolkit.KeyBindings.IKeyBindingService<TCommandId>
-Nickelony.Toolkit.KeyBindings.IKeyBindingService<TCommandId>.Apply(TCommandId command, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.KeyBindings.KeyChord>! bindings, Nickelony.Toolkit.KeyBindings.KeyBindingConflictPolicy conflictPolicy = Nickelony.Toolkit.KeyBindings.KeyBindingConflictPolicy.Reject) -> Nickelony.Toolkit.KeyBindings.KeyBindingOutcome
-Nickelony.Toolkit.KeyBindings.IKeyBindingService<TCommandId>.BindingsChanged -> System.EventHandler<Nickelony.Toolkit.KeyBindings.BindingsChangedEventArgs<TCommandId>!>?
-Nickelony.Toolkit.KeyBindings.IKeyBindingService<TCommandId>.Contexts.get -> System.Collections.Generic.IReadOnlySet<string!>!
-Nickelony.Toolkit.KeyBindings.IKeyBindingService<TCommandId>.GetBindings(TCommandId command) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.KeyBindings.KeyChord>!
-Nickelony.Toolkit.KeyBindings.IKeyBindingService<TCommandId>.GetDisplayText(TCommandId command, string! fallbackDisplayText = "") -> string!
-Nickelony.Toolkit.KeyBindings.IKeyBindingService<TCommandId>.Reset(TCommandId command) -> Nickelony.Toolkit.KeyBindings.KeyBindingOutcome
-Nickelony.Toolkit.KeyBindings.IKeyBindingService<TCommandId>.ResetAll() -> Nickelony.Toolkit.KeyBindings.KeyBindingOutcome
-Nickelony.Toolkit.KeyBindings.IKeyBindingService<TCommandId>.Validate(TCommandId command, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.KeyBindings.KeyChord>! bindings, Nickelony.Toolkit.KeyBindings.KeyBindingConflictPolicy conflictPolicy = Nickelony.Toolkit.KeyBindings.KeyBindingConflictPolicy.Reject) -> Nickelony.Toolkit.KeyBindings.KeyBindingOutcome
+Nickelony.Toolkit.KeyBindings.IKeyBindingResolver
+Nickelony.Toolkit.KeyBindings.IKeyBindingResolver.IsChordPrefix(Nickelony.Toolkit.KeyBindings.KeyChord keyChord, string? context, System.Func<string!, bool>! commandPredicate) -> bool
+Nickelony.Toolkit.KeyBindings.IKeyBindingResolver.TryGetCommand(Nickelony.Toolkit.KeyBindings.KeyChord keyChord, string? context, out string? commandId) -> bool
+Nickelony.Toolkit.KeyBindings.IKeyBindingService
+Nickelony.Toolkit.KeyBindings.IKeyBindingService.Apply(string! commandId, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.KeyBindings.KeyChord>! bindings, Nickelony.Toolkit.KeyBindings.KeyBindingConflictPolicy conflictPolicy = Nickelony.Toolkit.KeyBindings.KeyBindingConflictPolicy.Reject) -> Nickelony.Toolkit.KeyBindings.KeyBindingOutcome
+Nickelony.Toolkit.KeyBindings.IKeyBindingService.BindingsChanged -> System.EventHandler<Nickelony.Toolkit.KeyBindings.BindingsChangedEventArgs!>?
+Nickelony.Toolkit.KeyBindings.IKeyBindingService.Contexts.get -> System.Collections.Generic.IReadOnlySet<string!>!
+Nickelony.Toolkit.KeyBindings.IKeyBindingService.GetBindings(string! commandId) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.KeyBindings.KeyChord>!
+Nickelony.Toolkit.KeyBindings.IKeyBindingService.GetDisplayText(string! commandId, string! fallbackDisplayText = "") -> string!
+Nickelony.Toolkit.KeyBindings.IKeyBindingService.Reset(string! commandId) -> Nickelony.Toolkit.KeyBindings.KeyBindingOutcome
+Nickelony.Toolkit.KeyBindings.IKeyBindingService.ResetAll() -> Nickelony.Toolkit.KeyBindings.KeyBindingOutcome
+Nickelony.Toolkit.KeyBindings.IKeyBindingService.Validate(string! commandId, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.KeyBindings.KeyChord>! bindings, Nickelony.Toolkit.KeyBindings.KeyBindingConflictPolicy conflictPolicy = Nickelony.Toolkit.KeyBindings.KeyBindingConflictPolicy.Reject) -> Nickelony.Toolkit.KeyBindings.KeyBindingOutcome
 Nickelony.Toolkit.KeyBindings.IKeyDisplayTextFormatter
 Nickelony.Toolkit.KeyBindings.IKeyDisplayTextFormatter.GetDisplayText(Nickelony.Toolkit.KeyBindings.KeyChord keyChord) -> string!
 Nickelony.Toolkit.KeyBindings.IKeyDisplayTextFormatter.GetDisplayText(Nickelony.Toolkit.KeyBindings.KeyStroke keyStroke) -> string!
 Nickelony.Toolkit.KeyBindings.KeyBindingConflictPolicy
 Nickelony.Toolkit.KeyBindings.KeyBindingConflictPolicy.Reject = 0 -> Nickelony.Toolkit.KeyBindings.KeyBindingConflictPolicy
 Nickelony.Toolkit.KeyBindings.KeyBindingConflictPolicy.Replace = 1 -> Nickelony.Toolkit.KeyBindings.KeyBindingConflictPolicy
-Nickelony.Toolkit.KeyBindings.KeyBindingDispatcher<TCommandId>
-Nickelony.Toolkit.KeyBindings.KeyBindingDispatcher<TCommandId>.CancelPendingChord() -> void
-Nickelony.Toolkit.KeyBindings.KeyBindingDispatcher<TCommandId>.Dispatch(Nickelony.Toolkit.KeyBindings.KeyStroke keyStroke, string? context) -> Nickelony.Toolkit.KeyBindings.KeyStrokeDispatchOutcome
-Nickelony.Toolkit.KeyBindings.KeyBindingDispatcher<TCommandId>.HasPendingChord.get -> bool
-Nickelony.Toolkit.KeyBindings.KeyBindingDispatcher<TCommandId>.KeyBindingDispatcher(Nickelony.Toolkit.KeyBindings.IKeyBindingResolver<TCommandId>! keyBindings, Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks<TCommandId> hooks) -> void
-Nickelony.Toolkit.KeyBindings.KeyBindingDispatcher<TCommandId>.PendingChord.get -> Nickelony.Toolkit.KeyBindings.KeyChord
-Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherChain<TCommandId>
-Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherChain<TCommandId>.CancelPendingChord() -> void
-Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherChain<TCommandId>.Dispatch(Nickelony.Toolkit.KeyBindings.KeyStroke keyStroke, string? context) -> Nickelony.Toolkit.KeyBindings.KeyStrokeDispatchOutcome
-Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherChain<TCommandId>.HasPendingChord.get -> bool
-Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherChain<TCommandId>.KeyBindingDispatcherChain(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.KeyBindings.KeyBindingDispatcher<TCommandId>!>! dispatchers) -> void
-Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks<TCommandId>
-Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks<TCommandId>.CanExecuteCommand.get -> System.Func<TCommandId, bool>!
-Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks<TCommandId>.CanExecuteCommand.init -> void
-Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks<TCommandId>.Deconstruct(out System.Func<TCommandId, bool>! CanExecuteCommand, out System.Action<TCommandId>! ExecuteCommand) -> void
-Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks<TCommandId>.Equals(Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks<TCommandId> other) -> bool
-Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks<TCommandId>.ExecuteCommand.get -> System.Action<TCommandId>!
-Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks<TCommandId>.ExecuteCommand.init -> void
-Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks<TCommandId>.KeyBindingDispatcherHooks() -> void
-Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks<TCommandId>.KeyBindingDispatcherHooks(System.Func<TCommandId, bool>! CanExecuteCommand, System.Action<TCommandId>! ExecuteCommand) -> void
+Nickelony.Toolkit.KeyBindings.KeyBindingDispatcher
+Nickelony.Toolkit.KeyBindings.KeyBindingDispatcher.CancelPendingChord() -> void
+Nickelony.Toolkit.KeyBindings.KeyBindingDispatcher.Dispatch(Nickelony.Toolkit.KeyBindings.KeyStroke keyStroke, string? context) -> Nickelony.Toolkit.KeyBindings.KeyStrokeDispatchOutcome
+Nickelony.Toolkit.KeyBindings.KeyBindingDispatcher.HasPendingChord.get -> bool
+Nickelony.Toolkit.KeyBindings.KeyBindingDispatcher.KeyBindingDispatcher(Nickelony.Toolkit.KeyBindings.IKeyBindingResolver! keyBindings, Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks hooks) -> void
+Nickelony.Toolkit.KeyBindings.KeyBindingDispatcher.PendingChord.get -> Nickelony.Toolkit.KeyBindings.KeyChord
+Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherChain
+Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherChain.CancelPendingChord() -> void
+Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherChain.Dispatch(Nickelony.Toolkit.KeyBindings.KeyStroke keyStroke, string? context) -> Nickelony.Toolkit.KeyBindings.KeyStrokeDispatchOutcome
+Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherChain.HasPendingChord.get -> bool
+Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherChain.KeyBindingDispatcherChain(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.KeyBindings.KeyBindingDispatcher!>! dispatchers) -> void
+Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks
+Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks.CanExecuteCommand.get -> System.Func<string!, bool>!
+Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks.CanExecuteCommand.init -> void
+Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks.Deconstruct(out System.Func<string!, bool>! CanExecuteCommand, out System.Action<string!>! ExecuteCommand) -> void
+Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks.Equals(Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks other) -> bool
+Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks.ExecuteCommand.get -> System.Action<string!>!
+Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks.ExecuteCommand.init -> void
+Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks.KeyBindingDispatcherHooks() -> void
+Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks.KeyBindingDispatcherHooks(System.Func<string!, bool>! CanExecuteCommand, System.Action<string!>! ExecuteCommand) -> void
 Nickelony.Toolkit.KeyBindings.KeyBindingOutcome
 Nickelony.Toolkit.KeyBindings.KeyBindingOutcome.Conflict = 6 -> Nickelony.Toolkit.KeyBindings.KeyBindingOutcome
 Nickelony.Toolkit.KeyBindings.KeyBindingOutcome.DuplicateInCommand = 5 -> Nickelony.Toolkit.KeyBindings.KeyBindingOutcome
@@ -111,18 +111,18 @@ Nickelony.Toolkit.KeyBindings.KeyBindingPlatformProfile.ShiftLabel.get -> string
 Nickelony.Toolkit.KeyBindings.KeyBindingPlatformProfile.ShiftLabel.init -> void
 Nickelony.Toolkit.KeyBindings.KeyBindingPlatformProfile.StrokeSeparator.get -> string!
 Nickelony.Toolkit.KeyBindings.KeyBindingPlatformProfile.StrokeSeparator.init -> void
-Nickelony.Toolkit.KeyBindings.KeyBindingService<TCommandId>
-Nickelony.Toolkit.KeyBindings.KeyBindingService<TCommandId>.Apply(TCommandId command, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.KeyBindings.KeyChord>! bindings, Nickelony.Toolkit.KeyBindings.KeyBindingConflictPolicy conflictPolicy = Nickelony.Toolkit.KeyBindings.KeyBindingConflictPolicy.Reject) -> Nickelony.Toolkit.KeyBindings.KeyBindingOutcome
-Nickelony.Toolkit.KeyBindings.KeyBindingService<TCommandId>.BindingsChanged -> System.EventHandler<Nickelony.Toolkit.KeyBindings.BindingsChangedEventArgs<TCommandId>!>?
-Nickelony.Toolkit.KeyBindings.KeyBindingService<TCommandId>.Contexts.get -> System.Collections.Generic.IReadOnlySet<string!>!
-Nickelony.Toolkit.KeyBindings.KeyBindingService<TCommandId>.GetBindings(TCommandId command) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.KeyBindings.KeyChord>!
-Nickelony.Toolkit.KeyBindings.KeyBindingService<TCommandId>.GetDisplayText(TCommandId command, string! fallbackDisplayText = "") -> string!
-Nickelony.Toolkit.KeyBindings.KeyBindingService<TCommandId>.IsChordPrefix(Nickelony.Toolkit.KeyBindings.KeyChord keyChord, string? context, System.Func<TCommandId, bool>! commandPredicate) -> bool
-Nickelony.Toolkit.KeyBindings.KeyBindingService<TCommandId>.KeyBindingService(Nickelony.Toolkit.KeyBindings.CommandCatalog<TCommandId>! catalog, Nickelony.Toolkit.KeyBindings.IKeyBindingOverrideStore! overridesStore, Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
-Nickelony.Toolkit.KeyBindings.KeyBindingService<TCommandId>.Reset(TCommandId command) -> Nickelony.Toolkit.KeyBindings.KeyBindingOutcome
-Nickelony.Toolkit.KeyBindings.KeyBindingService<TCommandId>.ResetAll() -> Nickelony.Toolkit.KeyBindings.KeyBindingOutcome
-Nickelony.Toolkit.KeyBindings.KeyBindingService<TCommandId>.TryGetCommand(Nickelony.Toolkit.KeyBindings.KeyChord keyChord, string? context, out TCommandId? command) -> bool
-Nickelony.Toolkit.KeyBindings.KeyBindingService<TCommandId>.Validate(TCommandId command, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.KeyBindings.KeyChord>! bindings, Nickelony.Toolkit.KeyBindings.KeyBindingConflictPolicy conflictPolicy = Nickelony.Toolkit.KeyBindings.KeyBindingConflictPolicy.Reject) -> Nickelony.Toolkit.KeyBindings.KeyBindingOutcome
+Nickelony.Toolkit.KeyBindings.KeyBindingService
+Nickelony.Toolkit.KeyBindings.KeyBindingService.Apply(string! commandId, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.KeyBindings.KeyChord>! bindings, Nickelony.Toolkit.KeyBindings.KeyBindingConflictPolicy conflictPolicy = Nickelony.Toolkit.KeyBindings.KeyBindingConflictPolicy.Reject) -> Nickelony.Toolkit.KeyBindings.KeyBindingOutcome
+Nickelony.Toolkit.KeyBindings.KeyBindingService.BindingsChanged -> System.EventHandler<Nickelony.Toolkit.KeyBindings.BindingsChangedEventArgs!>?
+Nickelony.Toolkit.KeyBindings.KeyBindingService.Contexts.get -> System.Collections.Generic.IReadOnlySet<string!>!
+Nickelony.Toolkit.KeyBindings.KeyBindingService.GetBindings(string! commandId) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.KeyBindings.KeyChord>!
+Nickelony.Toolkit.KeyBindings.KeyBindingService.GetDisplayText(string! commandId, string! fallbackDisplayText = "") -> string!
+Nickelony.Toolkit.KeyBindings.KeyBindingService.IsChordPrefix(Nickelony.Toolkit.KeyBindings.KeyChord keyChord, string? context, System.Func<string!, bool>! commandPredicate) -> bool
+Nickelony.Toolkit.KeyBindings.KeyBindingService.KeyBindingService(Nickelony.Toolkit.KeyBindings.CommandCatalog! catalog, Nickelony.Toolkit.KeyBindings.IKeyBindingOverrideStore! overridesStore, Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+Nickelony.Toolkit.KeyBindings.KeyBindingService.Reset(string! commandId) -> Nickelony.Toolkit.KeyBindings.KeyBindingOutcome
+Nickelony.Toolkit.KeyBindings.KeyBindingService.ResetAll() -> Nickelony.Toolkit.KeyBindings.KeyBindingOutcome
+Nickelony.Toolkit.KeyBindings.KeyBindingService.TryGetCommand(Nickelony.Toolkit.KeyBindings.KeyChord keyChord, string? context, out string? commandId) -> bool
+Nickelony.Toolkit.KeyBindings.KeyBindingService.Validate(string! commandId, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.KeyBindings.KeyChord>! bindings, Nickelony.Toolkit.KeyBindings.KeyBindingConflictPolicy conflictPolicy = Nickelony.Toolkit.KeyBindings.KeyBindingConflictPolicy.Reject) -> Nickelony.Toolkit.KeyBindings.KeyBindingOutcome
 Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions
 Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions.<Clone>$() -> Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions!
 Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions.DisplayTextFormatter.get -> Nickelony.Toolkit.KeyBindings.IKeyDisplayTextFormatter!
@@ -321,7 +321,7 @@ Nickelony.Toolkit.KeyBindings.OverrideEntries.KeyBindingOverrideStroke.KeyName.s
 Nickelony.Toolkit.KeyBindings.OverrideEntries.KeyBindingOverrideStroke.Modifiers.get -> int
 Nickelony.Toolkit.KeyBindings.OverrideEntries.KeyBindingOverrideStroke.Modifiers.set -> void
 const Nickelony.Toolkit.KeyBindings.KeyBindingOverrides.CurrentVersion = 3 -> int
-override Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks<TCommandId>.GetHashCode() -> int
+override Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks.GetHashCode() -> int
 override Nickelony.Toolkit.KeyBindings.KeyBindingPlatformProfile.Equals(object? obj) -> bool
 override Nickelony.Toolkit.KeyBindings.KeyBindingPlatformProfile.GetHashCode() -> int
 override Nickelony.Toolkit.KeyBindings.KeyBindingPlatformProfile.ToString() -> string!
@@ -331,8 +331,8 @@ override Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions.ToString() -> st
 override Nickelony.Toolkit.KeyBindings.KeyChord.Equals(object? obj) -> bool
 override Nickelony.Toolkit.KeyBindings.KeyChord.GetHashCode() -> int
 override Nickelony.Toolkit.KeyBindings.KeyStroke.GetHashCode() -> int
-static Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks<TCommandId>.operator !=(Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks<TCommandId> left, Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks<TCommandId> right) -> bool
-static Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks<TCommandId>.operator ==(Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks<TCommandId> left, Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks<TCommandId> right) -> bool
+static Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks.operator !=(Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks left, Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks right) -> bool
+static Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks.operator ==(Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks left, Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks right) -> bool
 static Nickelony.Toolkit.KeyBindings.KeyBindingPlatformProfile.Default.get -> Nickelony.Toolkit.KeyBindings.KeyBindingPlatformProfile!
 static Nickelony.Toolkit.KeyBindings.KeyBindingPlatformProfile.ForCurrentPlatform.get -> Nickelony.Toolkit.KeyBindings.KeyBindingPlatformProfile!
 static Nickelony.Toolkit.KeyBindings.KeyBindingPlatformProfile.Linux.get -> Nickelony.Toolkit.KeyBindings.KeyBindingPlatformProfile!
@@ -358,7 +358,7 @@ virtual Nickelony.Toolkit.KeyBindings.KeyDisplayTextFormatter.GetModifierSeparat
 virtual Nickelony.Toolkit.KeyBindings.KeyDisplayTextFormatter.GetModifierText(Nickelony.Toolkit.KeyBindings.KeyModifiers modifier) -> string!
 virtual Nickelony.Toolkit.KeyBindings.KeyDisplayTextFormatter.GetStrokeSeparator() -> string!
 virtual Nickelony.Toolkit.KeyBindings.KeyDisplayTextFormatter.GetStrokeText(Nickelony.Toolkit.KeyBindings.KeyStroke keyStroke) -> string!
-~override Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks<TCommandId>.Equals(object obj) -> bool
-~override Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks<TCommandId>.ToString() -> string
+~override Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks.Equals(object obj) -> bool
+~override Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks.ToString() -> string
 ~override Nickelony.Toolkit.KeyBindings.KeyStroke.Equals(object obj) -> bool
 ~override Nickelony.Toolkit.KeyBindings.KeyStroke.ToString() -> string

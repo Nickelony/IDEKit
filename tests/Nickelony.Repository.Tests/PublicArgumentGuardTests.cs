@@ -122,11 +122,6 @@ public sealed class PublicArgumentGuardTests
 		(
 			"src/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers/Completion/CompletionWindowOptions.cs: CompletionWindowOptions.Validate(parameterName)",
 			"The text only names the parameter in the exception that the method throws, and the exception accepts a null name."
-		),
-
-		(
-			"src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/Commands/CommandDescriptor.cs: CommandDescriptor..ctor(command)",
-			"Catalog construction rejects the default value of the identity, which is null for a reference type."
 		)
 	);
 

@@ -18,7 +18,7 @@ public partial class KeyBindingServiceTests
 	{
 		KeyBindingOverrides overrides = CreateOverrides(nameof(TestCommand.Save), ("X", (int)KeyModifiers.Control));
 		int fired = 0;
-		KeyBindingService<TestCommand> service = CreateService(overrides, _ => throw new InvalidOperationException("The store failed."));
+		KeyBindingService service = CreateService(overrides, _ => throw new InvalidOperationException("The store failed."));
 
 		service.BindingsChanged += (_, _) => fired++;
 
@@ -34,7 +34,7 @@ public partial class KeyBindingServiceTests
 	{
 		KeyBindingOverrides overrides = CreateOverrides(nameof(TestCommand.Save), ("X", (int)KeyModifiers.Control));
 		int fired = 0;
-		KeyBindingService<TestCommand> service = CreateService(overrides, _ => throw new InvalidOperationException("The store failed."));
+		KeyBindingService service = CreateService(overrides, _ => throw new InvalidOperationException("The store failed."));
 
 		service.BindingsChanged += (_, _) => fired++;
 
@@ -55,7 +55,7 @@ public partial class KeyBindingServiceTests
 		KeyBindingOverrides? saved = null;
 		int fired = 0;
 
-		KeyBindingService<TestCommand> service = CreateService(
+		KeyBindingService service = CreateService(
 			overrides,
 
 			snapshot =>

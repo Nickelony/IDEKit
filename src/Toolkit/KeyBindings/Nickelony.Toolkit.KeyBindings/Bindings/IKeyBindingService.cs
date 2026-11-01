@@ -3,7 +3,6 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// <summary>
 /// Provides runtime key binding lookup, display text, validation, rebinding, and reset operations, plus a <see cref="BindingsChanged"/> notification.
 /// </summary>
-/// <typeparam name="TCommandId">The command identity type.</typeparam>
 /// <remarks>
 /// <para>
 /// Mutations are expected from a single owning thread, typically the host's input thread. The complete candidate state is validated,
@@ -11,7 +10,7 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// rebuilds and a failed or throwing store call leaves the runtime state unchanged.
 /// </para>
 /// <para>
-/// A command's bindings can be scoped to a <see cref="CommandDescriptor{TCommandId}.Context"/> token;
+/// A command's bindings can be scoped to a <see cref="CommandDescriptor.Context"/> token;
 /// <see langword="null"/> is the only always-active token. An empty or whitespace-only token is never declared, so a lookup with one resolves
 /// only the always-active bindings. Two bindings only compete when their contexts can be active at the same time, so the same chord can be bound
 /// in two different contexts.
@@ -24,25 +23,24 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// </para>
 /// <para>
 /// A semantic rejection is reported as a <see cref="KeyBindingOutcome"/> and leaves the state unchanged; a malformed call -
-/// an uninitialized chord or an undefined policy value - throws instead. The <c>command</c> parameters reject <see langword="null"/>
-/// because <typeparamref name="TCommandId"/> is not constrained to a value type; with a value-type identity - the common enum case -
-/// that guard can never trigger, so an unknown command is reported through the outcome rather than by throwing.
+/// an uninitialized chord or an undefined policy value - throws instead. The <c>commandId</c> parameters reject <see langword="null"/>, but
+/// an id that no cataloged command has, such as an empty one, is an unknown command and is reported through the outcome rather than by throwing.
+/// Command ids compare ordinally.
 /// </para>
 /// </remarks>
-public interface IKeyBindingService<TCommandId> : IKeyBindingResolver<TCommandId>
-	where TCommandId : notnull
+public interface IKeyBindingService : IKeyBindingResolver
 {
 	/// <summary>
 	/// Raised after the runtime maps are rebuilt by an <see cref="Apply"/>, <see cref="Reset"/>, or <see cref="ResetAll"/> operation.
 	/// </summary>
 	/// <remarks>
-	/// The event data names the command whose bindings changed, or sets <see cref="BindingsChangedEventArgs{TCommandId}.AffectsAllCommands"/>
+	/// The event data names the command whose bindings changed, or sets <see cref="BindingsChangedEventArgs.AffectsAllCommands"/>
 	/// for a <see cref="ResetAll"/> that could change every command and for an <see cref="Apply"/> or a <see cref="Reset"/> that changes the bindings
 	/// another command dispatches: <see cref="KeyBindingConflictPolicy.Replace"/> taking its chord, or a default regaining a chord the removed
 	/// or narrowed override had shadowed. An exception thrown by a handler propagates to the operation that raised the event, after the state
 	/// was committed.
 	/// </remarks>
-	event EventHandler<BindingsChangedEventArgs<TCommandId>>? BindingsChanged;
+	event EventHandler<BindingsChangedEventArgs>? BindingsChanged;
 
 	/// <summary>Lists every context token the catalog declares, or an empty set when it declares none.</summary>
 	/// <remarks>
@@ -52,39 +50,39 @@ public interface IKeyBindingService<TCommandId> : IKeyBindingResolver<TCommandId
 	IReadOnlySet<string> Contexts { get; }
 
 	/// <summary>Returns the bindings that currently dispatch to a command.</summary>
-	/// <param name="command">The command whose current bindings are returned.</param>
+	/// <param name="commandId">The id of the command whose current bindings are returned.</param>
 	/// <returns>
 	/// The bindings that currently dispatch to the command; an empty list when the command is not cataloged, was explicitly unbound,
 	/// or has every binding shadowed by another command's override.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="command"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="commandId"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// A catalog default that another command's override shadows is omitted in the override's context until that override is removed;
 	/// the command's stored bindings are unchanged. Bindings are returned in stored order: catalog declaration order for a command
 	/// without an override, otherwise the order of its override entry.
 	/// </remarks>
-	IReadOnlyList<KeyChord> GetBindings(TCommandId command);
+	IReadOnlyList<KeyChord> GetBindings(string commandId);
 
 	/// <summary>
 	/// Returns the display text for a command's current bindings, rendered by the configured <see cref="IKeyDisplayTextFormatter"/>.
 	/// </summary>
-	/// <param name="command">The command whose display text is returned.</param>
+	/// <param name="commandId">The id of the command whose display text is returned.</param>
 	/// <param name="fallbackDisplayText">The text returned when the command has no bindings.</param>
 	/// <returns>The display text for the command's bindings, or <paramref name="fallbackDisplayText"/> when the command has no bindings.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="command"/> or <paramref name="fallbackDisplayText"/> is <see langword="null"/>.
+	/// <paramref name="commandId"/> or <paramref name="fallbackDisplayText"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
 	/// Multiple bindings are joined with <c> / </c> in stored order.
 	/// </remarks>
-	string GetDisplayText(TCommandId command, string fallbackDisplayText = "");
+	string GetDisplayText(string commandId, string fallbackDisplayText = "");
 
 	/// <summary>Validates a proposed binding set for a command without mutating state, under a conflict policy.</summary>
-	/// <param name="command">The command the proposed binding set applies to.</param>
+	/// <param name="commandId">The id of the command the proposed binding set applies to.</param>
 	/// <param name="bindings">The proposed binding set to validate.</param>
 	/// <param name="conflictPolicy">The policy that controls how chords owned by other commands are treated.</param>
 	/// <returns>The outcome of the validation.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="command"/> or <paramref name="bindings"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="commandId"/> or <paramref name="bindings"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="bindings"/> contains an uninitialized key chord, or <paramref name="conflictPolicy"/> is not a defined policy value.
 	/// </exception>
@@ -104,17 +102,17 @@ public interface IKeyBindingService<TCommandId> : IKeyBindingResolver<TCommandId
 	/// </para>
 	/// </remarks>
 	KeyBindingOutcome Validate(
-		TCommandId command,
+		string commandId,
 		IReadOnlyList<KeyChord> bindings,
 		KeyBindingConflictPolicy conflictPolicy = KeyBindingConflictPolicy.Reject
 	);
 
 	/// <summary>Replaces a command's binding set, persists it through the overrides store, and publishes the new runtime maps.</summary>
-	/// <param name="command">The command to rebind.</param>
+	/// <param name="commandId">The id of the command to rebind.</param>
 	/// <param name="bindings">The binding set to store for the command.</param>
 	/// <param name="conflictPolicy">The policy that controls how chords owned by other commands are treated.</param>
 	/// <returns>The outcome of the operation.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="command"/> or <paramref name="bindings"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="commandId"/> or <paramref name="bindings"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="bindings"/> contains an uninitialized key chord, or <paramref name="conflictPolicy"/> is not a defined policy value.
 	/// </exception>
@@ -140,15 +138,15 @@ public interface IKeyBindingService<TCommandId> : IKeyBindingResolver<TCommandId
 	/// </para>
 	/// </remarks>
 	KeyBindingOutcome Apply(
-		TCommandId command,
+		string commandId,
 		IReadOnlyList<KeyChord> bindings,
 		KeyBindingConflictPolicy conflictPolicy = KeyBindingConflictPolicy.Reject
 	);
 
 	/// <summary>Removes the override for a single command, falling back to catalog defaults.</summary>
-	/// <param name="command">The command whose override is removed.</param>
+	/// <param name="commandId">The id of the command whose override is removed.</param>
 	/// <returns>The outcome of the operation.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="command"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="commandId"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">
 	/// The resulting binding set cannot produce a consistent runtime state. This indicates an internal invariant violation; the runtime state
 	/// and the overrides store are left unchanged.
@@ -161,7 +159,7 @@ public interface IKeyBindingService<TCommandId> : IKeyBindingResolver<TCommandId
 	/// A default that another command's override shadows is restored but stays shadowed, so the command can end up with no dispatching binding
 	/// while the operation still reports <see cref="KeyBindingOutcome.Succeeded"/>.
 	/// </remarks>
-	KeyBindingOutcome Reset(TCommandId command);
+	KeyBindingOutcome Reset(string commandId);
 
 	/// <summary>Removes all overrides for cataloged commands, falling back to catalog defaults.</summary>
 	/// <returns>The outcome of the operation.</returns>

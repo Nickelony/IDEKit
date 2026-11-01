@@ -1847,8 +1847,8 @@ Done when a benchmark project measures the per-stroke allocation of `Dispatch` a
 ### KEYS-25 - Dispatcher pending-context visibility for a custom chain
 **P3 · feature**
 
-A host that wants a routing policy other than `KeyBindingDispatcherChain<TCommandId>` cannot read
-`KeyBindingDispatcher<TCommandId>.PendingContext` (it is `internal`); expose it (or a chain-friendly accessor) when a host needs a different
+A host that wants a routing policy other than `KeyBindingDispatcherChain` cannot read
+`KeyBindingDispatcher.PendingContext` (it is `internal`); expose it (or a chain-friendly accessor) when a host needs a different
 policy.
 
 ### KEYS-29 - A `when`-expression subset (or several bindings per `(context, chord)`)

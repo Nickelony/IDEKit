@@ -12,69 +12,60 @@ internal static class KeyBindingTestHelpers
 	/// <summary>The context token the helpers scope texture-mode commands to.</summary>
 	internal const string TextureContext = "texture";
 
-	internal static CommandCatalog<TestCommand> CreateCatalog()
+	internal static CommandCatalog CreateCatalog()
 	{
-		return new CommandCatalog<TestCommand>([
-			new CommandDescriptor<TestCommand>(
+		return new CommandCatalog([
+			new CommandDescriptor(
 				TestCommand.NewFile,
-				nameof(TestCommand.NewFile),
 				CommandRemappingPolicy.Remappable,
 				new KeyStroke(KeyCode.N, KeyModifiers.Control)
 			),
 
-			new CommandDescriptor<TestCommand>(
+			new CommandDescriptor(
 				TestCommand.Save,
-				nameof(TestCommand.Save),
 				CommandRemappingPolicy.Remappable,
 				new KeyStroke(KeyCode.S, KeyModifiers.Control)
 			),
 
-			new CommandDescriptor<TestCommand>(
+			new CommandDescriptor(
 				TestCommand.SaveAll,
-				nameof(TestCommand.SaveAll),
 				CommandRemappingPolicy.Remappable,
 				new KeyStroke(KeyCode.S, KeyModifiers.Control | KeyModifiers.Shift)
 			),
 
-			new CommandDescriptor<TestCommand>(
+			new CommandDescriptor(
 				TestCommand.Build,
-				nameof(TestCommand.Build),
 				CommandRemappingPolicy.Remappable,
 				new KeyStroke(KeyCode.F9, KeyModifiers.None)
 			),
 
-			new CommandDescriptor<TestCommand>(
+			new CommandDescriptor(
 				TestCommand.Undo,
-				nameof(TestCommand.Undo),
 				CommandRemappingPolicy.Remappable,
 				new KeyStroke(KeyCode.Z, KeyModifiers.Control)
 			),
 
-			new CommandDescriptor<TestCommand>(
+			new CommandDescriptor(
 				TestCommand.Redo,
-				nameof(TestCommand.Redo),
 				CommandRemappingPolicy.HostManaged,
 				new KeyStroke(KeyCode.Y, KeyModifiers.Control)
 			),
 
-			new CommandDescriptor<TestCommand>(
+			new CommandDescriptor(
 				TestCommand.Exit,
-				nameof(TestCommand.Exit),
 				CommandRemappingPolicy.HostReserved,
 				new KeyStroke(KeyCode.F4, KeyModifiers.Alt)
 			),
 
-			new CommandDescriptor<TestCommand>(
+			new CommandDescriptor(
 				TestCommand.Find,
-				nameof(TestCommand.Find),
 				CommandRemappingPolicy.Remappable,
 				new KeyStroke(KeyCode.F, KeyModifiers.Control),
 				new KeyStroke(KeyCode.H, KeyModifiers.Control)
 			),
 
-			new CommandDescriptor<TestCommand>(
+			new CommandDescriptor(
 				TestCommand.GoToDefinition,
-				nameof(TestCommand.GoToDefinition),
 				CommandRemappingPolicy.Remappable,
 				new KeyStroke(KeyCode.F12, KeyModifiers.None)
 			),
@@ -122,12 +113,12 @@ internal static class KeyBindingTestHelpers
 			};
 	}
 
-	internal static KeyBindingService<TestCommand> CreateService(
+	internal static KeyBindingService CreateService(
 		KeyBindingOverrides? overrides = null,
 		Func<KeyBindingOverrides, bool>? saveOverrides = null,
 		ILogger? logger = null,
 		IKeyDisplayTextFormatter? displayTextFormatter = null,
-		CommandCatalog<TestCommand>? catalog = null
+		CommandCatalog? catalog = null
 	)
 	{
 		return new(
@@ -139,47 +130,42 @@ internal static class KeyBindingTestHelpers
 	}
 
 	/// <summary>Builds a catalog whose bindings include two chords that share the <c>Control+K</c> prefix, which no other catalog binds.</summary>
-	internal static CommandCatalog<TestCommand> CreateChordCatalog()
+	internal static CommandCatalog CreateChordCatalog()
 	{
-		return new CommandCatalog<TestCommand>([
-			new CommandDescriptor<TestCommand>(
+		return new CommandCatalog([
+			new CommandDescriptor(
 				TestCommand.Save,
-				nameof(TestCommand.Save),
 				CommandRemappingPolicy.Remappable,
 				new KeyStroke(KeyCode.S, KeyModifiers.Control)
 			),
 
-			new CommandDescriptor<TestCommand>(
+			new CommandDescriptor(
 				TestCommand.SaveAll,
-				nameof(TestCommand.SaveAll),
 				CommandRemappingPolicy.Remappable,
 				new KeyChord(new KeyStroke(KeyCode.K, KeyModifiers.Control), new KeyStroke(KeyCode.S, KeyModifiers.Control))
 			),
 
-			new CommandDescriptor<TestCommand>(
+			new CommandDescriptor(
 				TestCommand.Find,
-				nameof(TestCommand.Find),
 				CommandRemappingPolicy.Remappable,
 				new KeyChord(new KeyStroke(KeyCode.K, KeyModifiers.Control), new KeyStroke(KeyCode.F, KeyModifiers.Control))
 			),
 
-			new CommandDescriptor<TestCommand>(
+			new CommandDescriptor(
 				TestCommand.Undo,
-				nameof(TestCommand.Undo),
 				CommandRemappingPolicy.Remappable,
 				new KeyStroke(KeyCode.Z, KeyModifiers.Control)
 			),
 
-			new CommandDescriptor<TestCommand>(
+			new CommandDescriptor(
 				TestCommand.Build,
-				nameof(TestCommand.Build),
 				CommandRemappingPolicy.Remappable,
 				new KeyStroke(KeyCode.F9, KeyModifiers.None)
 			),
 		]);
 	}
 
-	internal static KeyBindingService<TestCommand> CreateChordService(
+	internal static KeyBindingService CreateChordService(
 		KeyBindingOverrides? overrides = null,
 		Func<KeyBindingOverrides, bool>? saveOverrides = null,
 		ILogger? logger = null,
@@ -190,12 +176,11 @@ internal static class KeyBindingTestHelpers
 	/// Builds a catalog whose bindings are scoped to host contexts: <c>E</c> builds in the <c>geometry</c> context and finds
 	/// in the <c>texture</c> context, while <c>Control+S</c> and <c>Control+Z</c> are always active.
 	/// </summary>
-	internal static CommandCatalog<TestCommand> CreateContextCatalog()
+	internal static CommandCatalog CreateContextCatalog()
 	{
-		return new CommandCatalog<TestCommand>([
-			new CommandDescriptor<TestCommand>(
+		return new CommandCatalog([
+			new CommandDescriptor(
 				TestCommand.Build,
-				nameof(TestCommand.Build),
 				CommandRemappingPolicy.Remappable,
 				new KeyStroke(KeyCode.E, KeyModifiers.None)
 			)
@@ -203,9 +188,8 @@ internal static class KeyBindingTestHelpers
 				Context = GeometryContext,
 			},
 
-			new CommandDescriptor<TestCommand>(
+			new CommandDescriptor(
 				TestCommand.Find,
-				nameof(TestCommand.Find),
 				CommandRemappingPolicy.Remappable,
 				new KeyStroke(KeyCode.E, KeyModifiers.None)
 			)
@@ -213,23 +197,21 @@ internal static class KeyBindingTestHelpers
 				Context = TextureContext,
 			},
 
-			new CommandDescriptor<TestCommand>(
+			new CommandDescriptor(
 				TestCommand.Save,
-				nameof(TestCommand.Save),
 				CommandRemappingPolicy.Remappable,
 				new KeyStroke(KeyCode.S, KeyModifiers.Control)
 			),
 
-			new CommandDescriptor<TestCommand>(
+			new CommandDescriptor(
 				TestCommand.Undo,
-				nameof(TestCommand.Undo),
 				CommandRemappingPolicy.Remappable,
 				new KeyStroke(KeyCode.Z, KeyModifiers.Control)
 			),
 		]);
 	}
 
-	internal static KeyBindingService<TestCommand> CreateContextService(
+	internal static KeyBindingService CreateContextService(
 		KeyBindingOverrides? overrides = null,
 		Func<KeyBindingOverrides, bool>? saveOverrides = null,
 		ILogger? logger = null,
@@ -240,25 +222,24 @@ internal static class KeyBindingTestHelpers
 	/// Builds a service that binds the same chord to different commands in two contexts, so a chord started in one context cannot silently complete
 	/// in the other, and binds <c>F9</c> in the <c>geometry</c> context alone.
 	/// </summary>
-	internal static KeyBindingService<TestCommand> CreateModeChordService()
+	internal static KeyBindingService CreateModeChordService()
 	{
 		var chord = new KeyChord(new KeyStroke(KeyCode.K, KeyModifiers.Control), new KeyStroke(KeyCode.S, KeyModifiers.Control));
 
 		return CreateService(
-			catalog: new CommandCatalog<TestCommand>([
-				new CommandDescriptor<TestCommand>(TestCommand.SaveAll, nameof(TestCommand.SaveAll), CommandRemappingPolicy.Remappable, chord)
+			catalog: new CommandCatalog([
+				new CommandDescriptor(TestCommand.SaveAll, CommandRemappingPolicy.Remappable, chord)
 				{
 					Context = GeometryContext,
 				},
 
-				new CommandDescriptor<TestCommand>(TestCommand.Find, nameof(TestCommand.Find), CommandRemappingPolicy.Remappable, chord)
+				new CommandDescriptor(TestCommand.Find, CommandRemappingPolicy.Remappable, chord)
 				{
 					Context = TextureContext,
 				},
 
-				new CommandDescriptor<TestCommand>(
+				new CommandDescriptor(
 					TestCommand.Build,
-					nameof(TestCommand.Build),
 					CommandRemappingPolicy.Remappable,
 					new KeyStroke(KeyCode.F9, KeyModifiers.None)
 				)
@@ -273,12 +254,11 @@ internal static class KeyBindingTestHelpers
 	/// Builds a service that binds a single <c>Control</c>-modified stroke to <see cref="TestCommand.Build"/> in one context, so a context
 	/// that must not steal a chord continuation has something of its own to run.
 	/// </summary>
-	internal static KeyBindingService<TestCommand> CreateContextSingleStrokeService(KeyCode key, string context)
+	internal static KeyBindingService CreateContextSingleStrokeService(KeyCode key, string context)
 	{
-		var catalog = new CommandCatalog<TestCommand>([
-			new CommandDescriptor<TestCommand>(
+		var catalog = new CommandCatalog([
+			new CommandDescriptor(
 				TestCommand.Build,
-				nameof(TestCommand.Build),
 				CommandRemappingPolicy.Remappable,
 				new KeyStroke(key, KeyModifiers.Control)
 			)
@@ -290,21 +270,21 @@ internal static class KeyBindingTestHelpers
 		return CreateService(catalog: catalog);
 	}
 
-	internal static (KeyBindingDispatcher<TestCommand> Dispatcher, List<TestCommand> Executed, List<TestCommand> Checked) CreateDispatcher(
-		KeyBindingService<TestCommand>? service = null,
-		Func<TestCommand, bool>? canExecute = null,
-		Action<TestCommand>? execute = null
+	internal static (KeyBindingDispatcher Dispatcher, List<string> Executed, List<string> Checked) CreateDispatcher(
+		KeyBindingService? service = null,
+		Func<string, bool>? canExecute = null,
+		Action<string>? execute = null
 	)
 	{
 		service ??= CreateService();
 
-		var executed = new List<TestCommand>();
-		var checkedCommands = new List<TestCommand>();
+		var executed = new List<string>();
+		var checkedCommands = new List<string>();
 
-		var dispatcher = new KeyBindingDispatcher<TestCommand>(
+		var dispatcher = new KeyBindingDispatcher(
 			service,
 
-			new KeyBindingDispatcherHooks<TestCommand>(
+			new KeyBindingDispatcherHooks(
 				command =>
 				{
 					checkedCommands.Add(command);

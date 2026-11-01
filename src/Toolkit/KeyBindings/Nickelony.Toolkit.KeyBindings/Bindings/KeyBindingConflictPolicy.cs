@@ -1,7 +1,7 @@
 namespace Nickelony.Toolkit.KeyBindings;
 
 /// <summary>
-/// Controls how <see cref="IKeyBindingService{TCommandId}.Apply"/> and <see cref="IKeyBindingService{TCommandId}.Validate"/> treat key chords
+/// Controls how <see cref="IKeyBindingService.Apply"/> and <see cref="IKeyBindingService.Validate"/> treat key chords
 /// that are currently assigned to other commands.
 /// </summary>
 public enum KeyBindingConflictPolicy

@@ -1,18 +1,16 @@
 namespace Nickelony.Toolkit.KeyBindings;
 
 /// <summary>Routes strokes to the command bound to the chord they form, buffering a chord in progress.</summary>
-/// <typeparam name="TCommandId">The command identity type.</typeparam>
 /// <remarks>
 /// The dispatcher owns the pending-chord buffer but not the clock: the host decides when a buffered chord
 /// is abandoned and calls <see cref="CancelPendingChord"/>. A chord belongs to the context it was started in, so a context change between two strokes
 /// abandons the buffer. Not thread-safe: the host feeds it from its input thread.
 /// </remarks>
-public sealed class KeyBindingDispatcher<TCommandId> : IKeyBindingDispatcher
-	where TCommandId : notnull
+public sealed class KeyBindingDispatcher : IKeyBindingDispatcher
 {
-	private readonly IKeyBindingResolver<TCommandId> _keyBindings;
-	private readonly Func<TCommandId, bool> _canExecuteCommand;
-	private readonly Action<TCommandId> _executeCommand;
+	private readonly IKeyBindingResolver _keyBindings;
+	private readonly Func<string, bool> _canExecuteCommand;
+	private readonly Action<string> _executeCommand;
 	private readonly List<KeyStroke> _pendingStrokes = [];
 
 	/// <param name="keyBindings">The lookup that resolves chords to commands, typically the binding service.</param>
@@ -20,7 +18,7 @@ public sealed class KeyBindingDispatcher<TCommandId> : IKeyBindingDispatcher
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="keyBindings"/> or a callback of <paramref name="hooks"/> is <see langword="null"/>.
 	/// </exception>
-	public KeyBindingDispatcher(IKeyBindingResolver<TCommandId> keyBindings, KeyBindingDispatcherHooks<TCommandId> hooks)
+	public KeyBindingDispatcher(IKeyBindingResolver keyBindings, KeyBindingDispatcherHooks hooks)
 	{
 		ArgumentNullException.ThrowIfNull(keyBindings);
 		ArgumentNullException.ThrowIfNull(hooks.CanExecuteCommand);
@@ -96,10 +94,10 @@ public sealed class KeyBindingDispatcher<TCommandId> : IKeyBindingDispatcher
 
 		var candidate = new KeyChord(candidateStrokes);
 
-		if (_keyBindings.TryGetCommand(candidate, context, out TCommandId? command) && _canExecuteCommand(command))
+		if (_keyBindings.TryGetCommand(candidate, context, out string? commandId) && _canExecuteCommand(commandId))
 		{
 			CancelPendingChord();
-			_executeCommand(command);
+			_executeCommand(commandId);
 			return KeyStrokeDispatchOutcome.Executed;
 		}
 

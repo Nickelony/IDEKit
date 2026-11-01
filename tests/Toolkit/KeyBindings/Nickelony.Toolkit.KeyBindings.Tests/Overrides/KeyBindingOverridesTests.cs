@@ -186,16 +186,15 @@ public sealed class KeyBindingOverridesTests
 
 	private static void AssertExampleAppliesToService(KeyBindingOverrides loaded)
 	{
-		var catalog = new CommandCatalog<TestCommand>([
-			new CommandDescriptor<TestCommand>(
+		var catalog = new CommandCatalog([
+			new CommandDescriptor(
 				TestCommand.Save,
-				"Save",
 				CommandRemappingPolicy.Remappable,
 				new KeyStroke(KeyCode.F5, KeyModifiers.None)
 			),
 		]);
 
-		var service = new KeyBindingService<TestCommand>(catalog, new RecordingOverrideStore(loaded));
+		var service = new KeyBindingService(catalog, new RecordingOverrideStore(loaded));
 
 		Assert.HasCount(1, service.GetBindings(TestCommand.Save));
 

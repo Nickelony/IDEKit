@@ -14,7 +14,7 @@ public sealed class KeyBindingDispatcherChordTests
 	[TestMethod]
 	public void Dispatch_FirstStrokeOfAChord_ReportsPending()
 	{
-		(KeyBindingDispatcher<TestCommand> dispatcher, List<TestCommand> executed, List<TestCommand> _) = CreateDispatcher(CreateChordService());
+		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(CreateChordService());
 
 		KeyStrokeDispatchOutcome outcome = dispatcher.Dispatch(Ctrl(KeyCode.K), null);
 
@@ -27,7 +27,7 @@ public sealed class KeyBindingDispatcherChordTests
 	[TestMethod]
 	public void Dispatch_CompletingStroke_ReportsExecuted()
 	{
-		(KeyBindingDispatcher<TestCommand> dispatcher, List<TestCommand> executed, List<TestCommand> _) = CreateDispatcher(CreateChordService());
+		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(CreateChordService());
 
 		dispatcher.Dispatch(Ctrl(KeyCode.K), null);
 
@@ -46,16 +46,15 @@ public sealed class KeyBindingDispatcherChordTests
 	[TestMethod]
 	public void Dispatch_ThreeStrokeChord_BuffersEachStrokeOnceAndExecutes()
 	{
-		var catalog = new CommandCatalog<TestCommand>([
-			new CommandDescriptor<TestCommand>(
+		var catalog = new CommandCatalog([
+			new CommandDescriptor(
 				TestCommand.SaveAll,
-				nameof(TestCommand.SaveAll),
 				CommandRemappingPolicy.Remappable,
 				new KeyChord(Ctrl(KeyCode.K), Ctrl(KeyCode.S), Ctrl(KeyCode.F))
 			),
 		]);
 
-		(KeyBindingDispatcher<TestCommand> dispatcher, List<TestCommand> executed, List<TestCommand> _) = CreateDispatcher(
+		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(
 			CreateService(catalog: catalog)
 		);
 
@@ -74,7 +73,7 @@ public sealed class KeyBindingDispatcherChordTests
 	[TestMethod]
 	public void Dispatch_SecondChordSharingThePrefix_ResolvesToItsOwnCommand()
 	{
-		(KeyBindingDispatcher<TestCommand> dispatcher, List<TestCommand> executed, List<TestCommand> _) = CreateDispatcher(CreateChordService());
+		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(CreateChordService());
 
 		dispatcher.Dispatch(Ctrl(KeyCode.K), null);
 
@@ -85,7 +84,7 @@ public sealed class KeyBindingDispatcherChordTests
 	[TestMethod]
 	public void Dispatch_WrongSecondStroke_DropsThePendingChord()
 	{
-		(KeyBindingDispatcher<TestCommand> dispatcher, List<TestCommand> executed, List<TestCommand> _) = CreateDispatcher(CreateChordService());
+		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(CreateChordService());
 
 		dispatcher.Dispatch(Ctrl(KeyCode.K), null);
 
@@ -99,7 +98,7 @@ public sealed class KeyBindingDispatcherChordTests
 	[TestMethod]
 	public void Dispatch_SingleStrokeBinding_StillExecutesWithNoPendingChord()
 	{
-		(KeyBindingDispatcher<TestCommand> dispatcher, List<TestCommand> executed, List<TestCommand> _) = CreateDispatcher(CreateChordService());
+		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(CreateChordService());
 
 		// Control+S is not a prefix of any chord in this catalog, so it is an ordinary binding.
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Executed, dispatcher.Dispatch(Ctrl(KeyCode.S), null));
@@ -109,7 +108,7 @@ public sealed class KeyBindingDispatcherChordTests
 	[TestMethod]
 	public void Dispatch_RepeatingThePendingStroke_DropsThePendingChord()
 	{
-		(KeyBindingDispatcher<TestCommand> dispatcher, List<TestCommand> executed, List<TestCommand> _) = CreateDispatcher(CreateChordService());
+		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(CreateChordService());
 
 		dispatcher.Dispatch(Ctrl(KeyCode.K), null);
 
@@ -123,7 +122,7 @@ public sealed class KeyBindingDispatcherChordTests
 	[TestMethod]
 	public void Dispatch_UninitializedStroke_LeavesThePendingChordUntouched()
 	{
-		(KeyBindingDispatcher<TestCommand> dispatcher, List<TestCommand> executed, List<TestCommand> _) = CreateDispatcher(CreateChordService());
+		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(CreateChordService());
 
 		dispatcher.Dispatch(Ctrl(KeyCode.K), null);
 
@@ -139,7 +138,7 @@ public sealed class KeyBindingDispatcherChordTests
 	public void Dispatch_CompletingStrokeWhoseCommandCannotExecute_DropsTheChordWithoutExecuting()
 	{
 		// Find can still run, so the first stroke is buffered; SaveAll cannot, so the completing stroke is not.
-		(KeyBindingDispatcher<TestCommand> dispatcher, List<TestCommand> executed, List<TestCommand> _) = CreateDispatcher(
+		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(
 			CreateChordService(),
 			canExecute: command => command != TestCommand.SaveAll
 		);
@@ -156,7 +155,7 @@ public sealed class KeyBindingDispatcherChordTests
 	[TestMethod]
 	public void Dispatch_FirstStrokeOfAChord_WhenNoCommandUnderItCanExecute_ReportsNotHandled()
 	{
-		(KeyBindingDispatcher<TestCommand> dispatcher, List<TestCommand> executed, List<TestCommand> checkedCommands) = CreateDispatcher(
+		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> checkedCommands) = CreateDispatcher(
 			CreateChordService(),
 			canExecute: _ => false
 		);
@@ -176,7 +175,7 @@ public sealed class KeyBindingDispatcherChordTests
 	[TestMethod]
 	public void Dispatch_FirstStrokeOfAChord_WhenOneCommandUnderItCanExecute_ReportsPendingAndCompletesIt()
 	{
-		(KeyBindingDispatcher<TestCommand> dispatcher, List<TestCommand> executed, List<TestCommand> _) = CreateDispatcher(
+		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(
 			CreateChordService(),
 			canExecute: command => command == TestCommand.Find
 		);
@@ -192,7 +191,7 @@ public sealed class KeyBindingDispatcherChordTests
 	[TestMethod]
 	public void Dispatch_FirstStrokeOfAChord_StopsAskingTheCommandsOnceOneCanExecute()
 	{
-		(KeyBindingDispatcher<TestCommand> dispatcher, List<TestCommand> _, List<TestCommand> checkedCommands) = CreateDispatcher(
+		(KeyBindingDispatcher dispatcher, List<string> _, List<string> checkedCommands) = CreateDispatcher(
 			CreateChordService()
 		);
 
@@ -203,10 +202,9 @@ public sealed class KeyBindingDispatcherChordTests
 	[TestMethod]
 	public void Dispatch_StrokeInsideAChord_WhenNoCommandUnderItCanExecuteAnymore_DropsTheChord()
 	{
-		var catalog = new CommandCatalog<TestCommand>([
-			new CommandDescriptor<TestCommand>(
+		var catalog = new CommandCatalog([
+			new CommandDescriptor(
 				TestCommand.SaveAll,
-				nameof(TestCommand.SaveAll),
 				CommandRemappingPolicy.Remappable,
 				new KeyChord(Ctrl(KeyCode.K), Ctrl(KeyCode.S), Ctrl(KeyCode.F))
 			),
@@ -214,7 +212,7 @@ public sealed class KeyBindingDispatcherChordTests
 
 		bool canExecute = true;
 
-		(KeyBindingDispatcher<TestCommand> dispatcher, List<TestCommand> executed, List<TestCommand> _) = CreateDispatcher(
+		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(
 			CreateService(catalog: catalog),
 			canExecute: _ => canExecute
 		);
@@ -232,7 +230,7 @@ public sealed class KeyBindingDispatcherChordTests
 	[TestMethod]
 	public void CancelPendingChord_DropsTheBufferedChordAndKeepsDispatching()
 	{
-		(KeyBindingDispatcher<TestCommand> dispatcher, List<TestCommand> executed, List<TestCommand> _) = CreateDispatcher(CreateChordService());
+		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(CreateChordService());
 
 		dispatcher.Dispatch(Ctrl(KeyCode.K), null);
 		dispatcher.CancelPendingChord();
@@ -248,7 +246,7 @@ public sealed class KeyBindingDispatcherChordTests
 	[TestMethod]
 	public void CancelPendingChord_WithNoPendingChord_IsANoOp()
 	{
-		(KeyBindingDispatcher<TestCommand> dispatcher, List<TestCommand> executed, List<TestCommand> _) = CreateDispatcher(CreateChordService());
+		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(CreateChordService());
 
 		dispatcher.CancelPendingChord();
 
@@ -261,7 +259,7 @@ public sealed class KeyBindingDispatcherChordTests
 	[TestMethod]
 	public void Dispatch_ChordDeclaredInAnotherContext_ReportsNotHandled()
 	{
-		(KeyBindingDispatcher<TestCommand> dispatcher, List<TestCommand> executed, List<TestCommand> _) = CreateDispatcher(CreateContextService());
+		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(CreateContextService());
 
 		// E builds in the geometry context and finds in the texture context, so each context resolves its
 		// own command and neither sees the other's binding.
@@ -279,7 +277,7 @@ public sealed class KeyBindingDispatcherChordTests
 	[TestMethod]
 	public void Dispatch_ContextChangeBetweenStrokes_DropsTheBufferedChordAndStartsFresh()
 	{
-		(KeyBindingDispatcher<TestCommand> dispatcher, List<TestCommand> executed, List<TestCommand> _) = CreateDispatcher(CreateModeChordService());
+		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(CreateModeChordService());
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.Dispatch(Ctrl(KeyCode.K), GeometryContext));
 
@@ -294,7 +292,7 @@ public sealed class KeyBindingDispatcherChordTests
 	[TestMethod]
 	public void Dispatch_SameContextBetweenStrokes_CompletesTheChord()
 	{
-		(KeyBindingDispatcher<TestCommand> dispatcher, List<TestCommand> executed, List<TestCommand> _) = CreateDispatcher(CreateModeChordService());
+		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(CreateModeChordService());
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.Dispatch(Ctrl(KeyCode.K), GeometryContext));
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Executed, dispatcher.Dispatch(Ctrl(KeyCode.S), GeometryContext));
@@ -306,7 +304,7 @@ public sealed class KeyBindingDispatcherChordTests
 	public void Dispatch_FirstStrokeOfAChord_OnlyTheCommandsOfTheActiveContextDecideWhetherItIsPending()
 	{
 		// The chord is bound to SaveAll in the geometry context and to Find in the texture context.
-		(KeyBindingDispatcher<TestCommand> dispatcher, List<TestCommand> _, List<TestCommand> checkedCommands) = CreateDispatcher(
+		(KeyBindingDispatcher dispatcher, List<string> _, List<string> checkedCommands) = CreateDispatcher(
 			CreateModeChordService(),
 			canExecute: command => command == TestCommand.Find
 		);

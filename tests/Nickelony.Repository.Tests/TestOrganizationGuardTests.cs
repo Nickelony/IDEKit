@@ -66,7 +66,6 @@ public sealed class TestOrganizationGuardTests
 		),
 
 		("tests/TestSupport/TemporaryDirectory.cs", "A disposable scratch directory, named for the resource it owns."),
-		("tests/Toolkit/KeyBindings/TestSupport/TestCommand.cs", "The command-id enum that the key-binding suites use as their command type."),
 
 		(
 			"tests/CodeKit/Nickelony.CodeKit.Documents.Tests/TestSupport/TestSignal.cs",

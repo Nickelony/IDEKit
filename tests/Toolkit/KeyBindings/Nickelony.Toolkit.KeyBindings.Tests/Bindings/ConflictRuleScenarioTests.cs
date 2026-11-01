@@ -176,7 +176,7 @@ public sealed class ConflictRuleScenarioTests
 	{
 		void Build()
 		{
-			_ = new CommandCatalog<TestCommand>([
+			_ = new CommandCatalog([
 				Descriptor(TestCommand.Undo, scenario.ExistingContext, scenario.ExistingChord),
 				Descriptor(TestCommand.Save, scenario.CandidateContext, scenario.CandidateChord),
 			]);
@@ -198,7 +198,7 @@ public sealed class ConflictRuleScenarioTests
 	/// </summary>
 	private static bool DocumentRejects(Scenario scenario)
 	{
-		var catalog = new CommandCatalog<TestCommand>([
+		var catalog = new CommandCatalog([
 			Descriptor(TestCommand.Undo, scenario.ExistingContext, CommandRemappingPolicy.HostManaged, scenario.ExistingChord),
 			Descriptor(TestCommand.Save, scenario.CandidateContext),
 		]);
@@ -226,7 +226,7 @@ public sealed class ConflictRuleScenarioTests
 	/// </summary>
 	private static KeyBindingOutcome ValidateCandidate(Scenario scenario)
 	{
-		var catalog = new CommandCatalog<TestCommand>([
+		var catalog = new CommandCatalog([
 			Descriptor(TestCommand.Undo, scenario.ExistingContext, CommandRemappingPolicy.HostManaged, scenario.ExistingChord),
 			Descriptor(TestCommand.Save, scenario.CandidateContext),
 		]);
@@ -234,13 +234,13 @@ public sealed class ConflictRuleScenarioTests
 		return CreateService(catalog: catalog).Validate(TestCommand.Save, [scenario.CandidateChord]);
 	}
 
-	private static CommandDescriptor<TestCommand> Descriptor(TestCommand command, string? context, params KeyChord[] bindings) =>
+	private static CommandDescriptor Descriptor(string command, string? context, params KeyChord[] bindings) =>
 		Descriptor(command, context, remappingPolicy: CommandRemappingPolicy.Remappable, bindings);
 
-	private static CommandDescriptor<TestCommand> Descriptor(
-		TestCommand command,
+	private static CommandDescriptor Descriptor(
+		string command,
 		string? context,
 		CommandRemappingPolicy remappingPolicy,
 		params KeyChord[] bindings
-	) => new(command, serializedId: command.ToString(), remappingPolicy, defaultBindings: bindings) { Context = context };
+	) => new(command, remappingPolicy, defaultBindings: bindings) { Context = context };
 }

@@ -12,9 +12,9 @@ public sealed class KeyBindingOverrideEntry
 		Bindings = [];
 	}
 
-	/// <summary>The stable serialized identifier of the catalog descriptor this entry overrides.</summary>
+	/// <summary>The id of the catalog command this entry overrides, stored as the <c>Id</c> XML attribute and the <c>id</c> JSON member.</summary>
 	/// <remarks>
-	/// The value is matched ordinally (case-sensitive) against <see cref="CommandDescriptor{TCommandId}.SerializedId"/>.
+	/// The value is matched ordinally (case-sensitive) against <see cref="CommandDescriptor.CommandId"/>.
 	/// </remarks>
 	[XmlAttribute("Id")]
 	[JsonPropertyName("id")]

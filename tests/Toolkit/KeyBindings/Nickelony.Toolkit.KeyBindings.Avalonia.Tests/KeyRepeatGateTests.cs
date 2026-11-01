@@ -290,7 +290,7 @@ public sealed class KeyRepeatGateTests
 		AvaloniaToolkitTestHost.Run(() =>
 		{
 			using var rig = new GateRig();
-			(KeyBindingDispatcher<TestCommand> dispatcher, List<TestCommand> executed, List<TestCommand> _) = CreateDispatcher();
+			(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher();
 
 			Assert.AreEqual(KeyStrokeDispatchOutcome.Executed, dispatcher.HandleKeyDown(SaveKeyDown(), null, rig.Gate));
 			Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(SaveKeyDown(), null, rig.Gate));
@@ -307,7 +307,7 @@ public sealed class KeyRepeatGateTests
 	[TestMethod]
 	public void HandleKeyDown_WithoutAGate_DispatchesEveryPress()
 	{
-		(KeyBindingDispatcher<TestCommand> dispatcher, List<TestCommand> executed, List<TestCommand> _) = CreateDispatcher();
+		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher();
 
 		_ = dispatcher.HandleKeyDown(SaveKeyDown(), null);
 		_ = dispatcher.HandleKeyDown(SaveKeyDown(), null, repeatGate: null);
@@ -321,7 +321,7 @@ public sealed class KeyRepeatGateTests
 		AvaloniaToolkitTestHost.Run(() =>
 		{
 			using var rig = new GateRig();
-			(KeyBindingDispatcher<TestCommand> dispatcher, List<TestCommand> executed, List<TestCommand> _) = CreateDispatcher();
+			(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher();
 			KeyEventArgs handled = SaveKeyDown();
 			handled.Handled = true;
 

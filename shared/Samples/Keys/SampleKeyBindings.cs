@@ -19,10 +19,10 @@ namespace Nickelony.Samples;
 /// </remarks>
 internal sealed class SampleKeyBindings
 {
-	private readonly CommandCatalog<string> _catalog;
-	private readonly KeyBindingService<string> _service;
+	private readonly CommandCatalog _catalog;
+	private readonly KeyBindingService _service;
 	private readonly DesktopKeyDisplayTextFormatter _formatter;
-	private readonly KeyBindingDispatcherChain<string> _chain;
+	private readonly KeyBindingDispatcherChain _chain;
 
 	/// <param name="commands">
 	/// The commands of the sample, whose captions and menus give the catalog the titles and categories that the command palette lists.
@@ -46,17 +46,17 @@ internal sealed class SampleKeyBindings
 		// WPF's gesture converter names the punctuation keys (OemPeriod), so both heads render the platform's labels instead.
 		_formatter = new DesktopKeyDisplayTextFormatter(platform);
 
-		_catalog = new CommandCatalog<string>(CreateDescriptors(platform, commands));
-		_service = new KeyBindingService<string>(_catalog, overridesStore, new KeyBindingServiceOptions { DisplayTextFormatter = _formatter });
+		_catalog = new CommandCatalog(CreateDescriptors(platform, commands));
+		_service = new KeyBindingService(_catalog, overridesStore, new KeyBindingServiceOptions { DisplayTextFormatter = _formatter });
 
 		// A tier consumes a stroke only for the commands its predicate accepts, which the dispatcher also asks for the first stroke of a chord.
-		_chain = new KeyBindingDispatcherChain<string>([
-			new KeyBindingDispatcher<string>(
+		_chain = new KeyBindingDispatcherChain([
+			new KeyBindingDispatcher(
 				_service,
-				new KeyBindingDispatcherHooks<string>(commandId => isEditorFocused() && canExecuteInEditor(commandId), execute)
+				new KeyBindingDispatcherHooks(commandId => isEditorFocused() && canExecuteInEditor(commandId), execute)
 			),
 
-			new KeyBindingDispatcher<string>(_service, new KeyBindingDispatcherHooks<string>(runsAnywhere, execute)),
+			new KeyBindingDispatcher(_service, new KeyBindingDispatcherHooks(runsAnywhere, execute)),
 		]);
 	}
 
@@ -66,14 +66,14 @@ internal sealed class SampleKeyBindings
 #endif
 
 	/// <summary>Raised after a rebinding or a reset changed what a command shows as its shortcut.</summary>
-	internal event EventHandler<BindingsChangedEventArgs<string>>? BindingsChanged
+	internal event EventHandler<BindingsChangedEventArgs>? BindingsChanged
 	{
 		add => _service.BindingsChanged += value;
 		remove => _service.BindingsChanged -= value;
 	}
 
 	/// <summary>The commands of the sample with their titles, categories and default bindings.</summary>
-	internal IReadOnlyList<CommandDescriptor<string>> Descriptors => _catalog.Descriptors;
+	internal IReadOnlyList<CommandDescriptor> Descriptors => _catalog.Descriptors;
 
 	/// <summary>Dispatches a stroke the way a key press in the window does.</summary>
 	internal KeyStrokeDispatchOutcome Dispatch(KeyStroke keyStroke) => _chain.Dispatch(keyStroke, context: null);
@@ -138,7 +138,7 @@ internal sealed class SampleKeyBindings
 	private static string Describe(KeyBindingOutcome outcome, string success) =>
 		outcome == KeyBindingOutcome.Succeeded ? success : $"The shortcuts were not reset: {outcome}";
 
-	private static IReadOnlyList<CommandDescriptor<string>> CreateDescriptors(
+	private static IReadOnlyList<CommandDescriptor> CreateDescriptors(
 		KeyBindingPlatformProfile platform,
 		IReadOnlyList<SampleCommand> commands
 	)
@@ -146,11 +146,11 @@ internal sealed class SampleKeyBindings
 		// The menu text marks the access key of an item with an underscore, which a title and a category do without.
 		static string Plain(string menuText) => menuText.Replace("_", string.Empty, StringComparison.Ordinal);
 
-		CommandDescriptor<string> Descriptor(string commandId, params KeyChord[] defaultBindings)
+		CommandDescriptor Descriptor(string commandId, params KeyChord[] defaultBindings)
 		{
 			SampleCommand command = commands.First(candidate => candidate.Id == commandId);
 
-			return new(commandId, commandId, CommandRemappingPolicy.Remappable, defaultBindings)
+			return new(commandId, CommandRemappingPolicy.Remappable, defaultBindings)
 			{
 				Title = Plain(command.Caption),
 				Category = Plain(command.Menu),

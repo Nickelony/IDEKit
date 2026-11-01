@@ -37,7 +37,7 @@ public sealed class BindingClaimRulesTests
 	[TestMethod]
 	public void TryGetCoActiveClaim_NoClaimOfTheChord_ReturnsFalse()
 	{
-		var claims = new Dictionary<ContextChord, TestCommand> { [new ContextChord(null, s_e)] = TestCommand.Save };
+		var claims = new Dictionary<ContextChord, string> { [new ContextChord(null, s_e)] = TestCommand.Save };
 
 		Assert.IsFalse(
 			BindingClaimRules.TryGetCoActiveClaim(
@@ -52,14 +52,14 @@ public sealed class BindingClaimRulesTests
 	[TestMethod]
 	public void TryGetCoActiveClaim_TheSameContext_ReturnsThatClaimAndItsOwner()
 	{
-		var claims = new Dictionary<ContextChord, TestCommand> { [new ContextChord(Geometry, s_e)] = TestCommand.Build };
+		var claims = new Dictionary<ContextChord, string> { [new ContextChord(Geometry, s_e)] = TestCommand.Build };
 
 		Assert.IsTrue(
 			BindingClaimRules.TryGetCoActiveClaim(
 				claims,
 				candidate: new ContextChord(Geometry, s_e),
 				conflictingClaim: out ContextChord claim,
-				conflictingOwner: out TestCommand owner
+				conflictingOwner: out string? owner
 			)
 		);
 
@@ -70,14 +70,14 @@ public sealed class BindingClaimRulesTests
 	[TestMethod]
 	public void TryGetCoActiveClaim_AnAlwaysActiveClaimAgainstAScopedCandidate_ReturnsTheAlwaysActiveClaim()
 	{
-		var claims = new Dictionary<ContextChord, TestCommand> { [new ContextChord(null, s_e)] = TestCommand.Save };
+		var claims = new Dictionary<ContextChord, string> { [new ContextChord(null, s_e)] = TestCommand.Save };
 
 		Assert.IsTrue(
 			BindingClaimRules.TryGetCoActiveClaim(
 				claims,
 				candidate: new ContextChord(Geometry, s_e),
 				conflictingClaim: out ContextChord claim,
-				conflictingOwner: out TestCommand owner
+				conflictingOwner: out string? owner
 			)
 		);
 
@@ -88,14 +88,14 @@ public sealed class BindingClaimRulesTests
 	[TestMethod]
 	public void TryGetCoActiveClaim_AScopedClaimAgainstAnAlwaysActiveCandidate_ReturnsTheScopedClaim()
 	{
-		var claims = new Dictionary<ContextChord, TestCommand> { [new ContextChord(Texture, s_e)] = TestCommand.Find };
+		var claims = new Dictionary<ContextChord, string> { [new ContextChord(Texture, s_e)] = TestCommand.Find };
 
 		Assert.IsTrue(
 			BindingClaimRules.TryGetCoActiveClaim(
 				claims,
 				candidate: new ContextChord(null, s_e),
 				conflictingClaim: out ContextChord claim,
-				conflictingOwner: out TestCommand owner
+				conflictingOwner: out string? owner
 			)
 		);
 
@@ -106,7 +106,7 @@ public sealed class BindingClaimRulesTests
 	[TestMethod]
 	public void TryGetCoActiveClaim_AClaimOfAnotherContext_ReturnsFalse()
 	{
-		var claims = new Dictionary<ContextChord, TestCommand> { [new ContextChord(Texture, s_e)] = TestCommand.Find };
+		var claims = new Dictionary<ContextChord, string> { [new ContextChord(Texture, s_e)] = TestCommand.Find };
 
 		Assert.IsFalse(
 			BindingClaimRules.TryGetCoActiveClaim(
@@ -121,7 +121,7 @@ public sealed class BindingClaimRulesTests
 	[TestMethod]
 	public void IsPrefixConflict_APrefixClaimedInTheSameContext_ReturnsTrue()
 	{
-		var claims = new Dictionary<ContextChord, TestCommand> { [new ContextChord(Geometry, s_k)] = TestCommand.Build };
+		var claims = new Dictionary<ContextChord, string> { [new ContextChord(Geometry, s_k)] = TestCommand.Build };
 
 		Assert.IsTrue(
 			BindingClaimRules.IsPrefixConflict(
@@ -136,7 +136,7 @@ public sealed class BindingClaimRulesTests
 	[TestMethod]
 	public void IsPrefixConflict_APrefixClaimedInTheAlwaysActiveContext_ReturnsTrueForAScopedClaim()
 	{
-		var claims = new Dictionary<ContextChord, TestCommand> { [new ContextChord(null, s_k)] = TestCommand.Save };
+		var claims = new Dictionary<ContextChord, string> { [new ContextChord(null, s_k)] = TestCommand.Save };
 
 		Assert.IsTrue(
 			BindingClaimRules.IsPrefixConflict(
@@ -151,7 +151,7 @@ public sealed class BindingClaimRulesTests
 	[TestMethod]
 	public void IsPrefixConflict_AScopedClaimOfThePrefixAgainstAnAlwaysActiveClaim_ReturnsTrue()
 	{
-		var claims = new Dictionary<ContextChord, TestCommand> { [new ContextChord(Geometry, s_k)] = TestCommand.Build };
+		var claims = new Dictionary<ContextChord, string> { [new ContextChord(Geometry, s_k)] = TestCommand.Build };
 
 		Assert.IsTrue(
 			BindingClaimRules.IsPrefixConflict(
@@ -166,7 +166,7 @@ public sealed class BindingClaimRulesTests
 	[TestMethod]
 	public void IsPrefixConflict_APrefixClaimedInAnotherContext_ReturnsFalse()
 	{
-		var claims = new Dictionary<ContextChord, TestCommand> { [new ContextChord(Texture, s_k)] = TestCommand.Find };
+		var claims = new Dictionary<ContextChord, string> { [new ContextChord(Texture, s_k)] = TestCommand.Find };
 
 		Assert.IsFalse(
 			BindingClaimRules.IsPrefixConflict(
@@ -181,7 +181,7 @@ public sealed class BindingClaimRulesTests
 	[TestMethod]
 	public void HasPrefixRelationship_TheProposalIsAPrefixOfAnotherCommandsChord_ReturnsTrue()
 	{
-		var bound = new Dictionary<ContextChord, TestCommand> { [new ContextChord(null, s_kThenS)] = TestCommand.SaveAll };
+		var bound = new Dictionary<ContextChord, string> { [new ContextChord(null, s_kThenS)] = TestCommand.SaveAll };
 
 		Assert.IsTrue(
 			BindingClaimRules.HasPrefixRelationship(
@@ -197,7 +197,7 @@ public sealed class BindingClaimRulesTests
 	[TestMethod]
 	public void HasPrefixRelationship_AnotherCommandsChordIsAPrefixOfTheProposal_ReturnsTrue()
 	{
-		var bound = new Dictionary<ContextChord, TestCommand> { [new ContextChord(null, s_k)] = TestCommand.Save };
+		var bound = new Dictionary<ContextChord, string> { [new ContextChord(null, s_k)] = TestCommand.Save };
 
 		Assert.IsTrue(
 			BindingClaimRules.HasPrefixRelationship(
@@ -213,7 +213,7 @@ public sealed class BindingClaimRulesTests
 	[TestMethod]
 	public void HasPrefixRelationship_TheOnlyRelatedChordsBelongToTheProposingCommand_ReturnsFalse()
 	{
-		var bound = new Dictionary<ContextChord, TestCommand>
+		var bound = new Dictionary<ContextChord, string>
 		{
 			[new ContextChord(null, s_k)] = TestCommand.Save,
 			[new ContextChord(null, s_kThenF)] = TestCommand.Save,
@@ -243,7 +243,7 @@ public sealed class BindingClaimRulesTests
 	[TestMethod]
 	public void HasPrefixRelationship_TheRelatedChordIsInAnotherContext_ReturnsFalse()
 	{
-		var bound = new Dictionary<ContextChord, TestCommand> { [new ContextChord(Texture, s_kThenS)] = TestCommand.Find };
+		var bound = new Dictionary<ContextChord, string> { [new ContextChord(Texture, s_kThenS)] = TestCommand.Find };
 
 		Assert.IsFalse(
 			BindingClaimRules.HasPrefixRelationship(
@@ -259,7 +259,7 @@ public sealed class BindingClaimRulesTests
 	[TestMethod]
 	public void HasPrefixRelationship_AnAlwaysActiveProposalWhosePrefixIsClaimedInAScopedContext_ReturnsTrue()
 	{
-		var bound = new Dictionary<ContextChord, TestCommand> { [new ContextChord(Geometry, s_k)] = TestCommand.Build };
+		var bound = new Dictionary<ContextChord, string> { [new ContextChord(Geometry, s_k)] = TestCommand.Build };
 
 		Assert.IsTrue(
 			BindingClaimRules.HasPrefixRelationship(
@@ -275,29 +275,29 @@ public sealed class BindingClaimRulesTests
 	[TestMethod]
 	public void TryGetOwner_AScopedLookupWithoutAScopedClaim_FallsBackToTheAlwaysActiveClaim()
 	{
-		var bound = new Dictionary<ContextChord, TestCommand> { [new ContextChord(null, s_e)] = TestCommand.Save };
+		var bound = new Dictionary<ContextChord, string> { [new ContextChord(null, s_e)] = TestCommand.Save };
 
-		Assert.IsTrue(BindingClaimRules.TryGetOwner(commandsByChord: bound, chord: s_e, context: Geometry, out TestCommand owner));
+		Assert.IsTrue(BindingClaimRules.TryGetOwner(commandsByChord: bound, chord: s_e, context: Geometry, out string? owner));
 		Assert.AreEqual(TestCommand.Save, owner);
 	}
 
 	[TestMethod]
 	public void TryGetOwner_AScopedClaimAndAnAlwaysActiveClaim_PrefersTheScopedClaim()
 	{
-		var bound = new Dictionary<ContextChord, TestCommand>
+		var bound = new Dictionary<ContextChord, string>
 		{
 			[new ContextChord(null, s_e)] = TestCommand.Save,
 			[new ContextChord(Geometry, s_e)] = TestCommand.Build,
 		};
 
-		Assert.IsTrue(BindingClaimRules.TryGetOwner(commandsByChord: bound, chord: s_e, context: Geometry, out TestCommand owner));
+		Assert.IsTrue(BindingClaimRules.TryGetOwner(commandsByChord: bound, chord: s_e, context: Geometry, out string? owner));
 		Assert.AreEqual(TestCommand.Build, owner);
 	}
 
 	[TestMethod]
 	public void TryGetOwner_NoActiveContext_ConsidersOnlyTheAlwaysActiveClaim()
 	{
-		var bound = new Dictionary<ContextChord, TestCommand> { [new ContextChord(Geometry, s_e)] = TestCommand.Build };
+		var bound = new Dictionary<ContextChord, string> { [new ContextChord(Geometry, s_e)] = TestCommand.Build };
 		Assert.IsFalse(BindingClaimRules.TryGetOwner(commandsByChord: bound, chord: s_e, context: null, owner: out _));
 	}
 

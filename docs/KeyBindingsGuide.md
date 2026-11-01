@@ -24,8 +24,8 @@ validation, rebinding, and key dispatch, and it references no UI toolkit. Its on
 - `KeyModifiers` is a flags enum. Its modifiers are `Control`, `Shift`, `Alt`, and `Meta`, each a single
   bit in a package-owned mask. They are the model's whole modifier vocabulary, and the display presets map
   them to desktop text.
-- Command identity is generic (`TCommandId`), so an enum, a string id, or any other command model drives the
-  catalog; persistence always uses the stable string `SerializedId`.
+- A command is named by a string id. The id compares ordinally and is the value a persisted override stores, so
+  it stays stable across releases.
 
 ## Typed input
 
@@ -48,11 +48,10 @@ parser, so tolerating typed input does not loosen what a stored document may con
 
 ## Commands and platform defaults
 
-A command is described by a `CommandDescriptor<TCommandId>`: its identity, its `SerializedId`, a
-`CommandRemappingPolicy`, its default bindings, an optional context token, and an optional `Title` and `Category`
-that a command palette, a menu or a tooltip shows. A command without a title shows its `SerializedId`, and the
-catalog rejects an empty title or category. The catalog also rejects a descriptor whose command is the default value
-of `TCommandId`, so an enum of commands keeps its zero value, such as `None`, for no command.
+A command is described by a `CommandDescriptor`: its `CommandId`, a `CommandRemappingPolicy`, its default
+bindings, an optional context token, and an optional `Title` and `Category` that a command palette, a menu or a
+tooltip shows. A command without a title shows its `CommandId`. The catalog rejects an empty title or category and
+a `CommandId` that two descriptors share, and the descriptor rejects an empty or whitespace-only id.
 
 A host authors a primary default binding once and resolves it against the platform's primary shortcut modifier -
 Control on Windows and Linux, Command (`Meta`) on macOS - through a `KeyBindingPlatformProfile`. The host picks the
@@ -61,21 +60,19 @@ profile once and hands it to both the catalog and the display formatter:
 ```csharp
 KeyBindingPlatformProfile platform = KeyBindingPlatformProfile.ForCurrentPlatform;
 
-var catalog = new CommandCatalog<MyCommandId>(
+var catalog = new CommandCatalog(
 [
-	new CommandDescriptor<MyCommandId>(
-		MyCommandId.Save,
+	new CommandDescriptor(
 		"Save",
 		CommandRemappingPolicy.Remappable,
 		platform.PrimaryStroke(KeyCode.S)),
-	new CommandDescriptor<MyCommandId>(
-		MyCommandId.SaveAll,
+	new CommandDescriptor(
 		"SaveAll",
 		CommandRemappingPolicy.Remappable,
 		platform.PrimaryStroke(KeyCode.S, KeyModifiers.Shift))
 ]);
 
-var service = new KeyBindingService<MyCommandId>(
+var service = new KeyBindingService(
 	catalog,
 	overridesStore,
 	new KeyBindingServiceOptions { DisplayTextFormatter = new DesktopKeyDisplayTextFormatter(platform) });
@@ -90,7 +87,7 @@ platform names its preset.
 A binding that is not primary-relative is declared with an ordinary `KeyStroke` or `KeyChord`, so a genuine
 Control shortcut on macOS is expressed unambiguously.
 
-The command types (`CommandCatalog<TCommandId>`, `CommandDescriptor<TCommandId>` and `CommandRemappingPolicy`)
+The command types (`CommandCatalog`, `CommandDescriptor` and `CommandRemappingPolicy`)
 stay in this package for good, because a later package could forward them only under the
 `Nickelony.Toolkit.KeyBindings` namespace. A command palette therefore reads its commands from the `CommandCatalog` of
 this package, and a host that adds `Nickelony.Toolkit.QuickPick` for the palette takes no `CodeKit` package:
@@ -101,11 +98,11 @@ using Nickelony.Toolkit.QuickPick;
 
 QuickPickItem[] items =
 [
-    .. catalog.Descriptors.Select(descriptor => new QuickPickItem(descriptor.SerializedId, descriptor.Title ?? descriptor.SerializedId)
+    .. catalog.Descriptors.Select(descriptor => new QuickPickItem(descriptor.CommandId, descriptor.Title ?? descriptor.CommandId)
     {
         Description = descriptor.Category,
-        TrailingText = service.GetDisplayText(descriptor.Command),
-        Tag = descriptor.Command,
+        TrailingText = service.GetDisplayText(descriptor.CommandId),
+        Tag = descriptor.CommandId,
     }),
 ];
 ```
@@ -255,7 +252,7 @@ binding with a skipped stroke is skipped whole, because a chord with a missing s
 chord. An entry whose bindings are all skipped falls back to its command's catalog defaults,
 unlike an entry with an empty binding list, which unbinds the command.
 
-Entries whose serialized identifier is not cataloged are ignored with a log entry and are preserved in the
+Entries whose command id is not cataloged are ignored with a log entry and are preserved in the
 snapshots the service writes. A mutation is refused when it would introduce a claim that collides with a
 preserved entry, because a later run that catalogs the command would then reject the document; the writer
 therefore never produces a document the loader refuses.
@@ -272,7 +269,7 @@ returning `false`.
 
 ## Display text
 
-`KeyBindingService<TCommandId>` renders display text through an `IKeyDisplayTextFormatter`. The package
+`KeyBindingService` renders display text through an `IKeyDisplayTextFormatter`. The package
 default is `KeyDisplayTextFormatter`, which renders the canonical member names (`Control+Shift+S`,
 `Meta+Enter`, `Slash`) and carries no desktop conventions, so every host gets predictable text until it opts
 in.
@@ -319,7 +316,7 @@ A shortcut editor parses the typed text, validates the proposal, applies it, and
 it shows:
 
 ```csharp
-private void OnShortcutTyped(IKeyBindingService<MyCommandId> service, MyCommandId command, string typedText)
+private void OnShortcutTyped(IKeyBindingService service, string commandId, string typedText)
 {
 	if (!KeyChord.TryParse(typedText, out KeyChord chord))
 	{
@@ -327,23 +324,23 @@ private void OnShortcutTyped(IKeyBindingService<MyCommandId> service, MyCommandI
 		return;
 	}
 
-	KeyBindingOutcome outcome = service.Validate(command, [chord]);
+	KeyBindingOutcome outcome = service.Validate(commandId, [chord]);
 
 	// Reject, the default policy, refuses a conflict; Replace takes the chord over, so the host asks first.
 	if (outcome == KeyBindingOutcome.Conflict && ConfirmTakeOver())
-		outcome = service.Apply(command, [chord], KeyBindingConflictPolicy.Replace);
+		outcome = service.Apply(commandId, [chord], KeyBindingConflictPolicy.Replace);
 	else if (outcome == KeyBindingOutcome.Succeeded)
-		outcome = service.Apply(command, [chord]);
+		outcome = service.Apply(commandId, [chord]);
 
 	if (outcome != KeyBindingOutcome.Succeeded)
 		ShowError($"The shortcut was not applied: {outcome}.");
 }
 
 // Subscribed with service.BindingsChanged += HandleBindingsChanged.
-private void HandleBindingsChanged(object? sender, BindingsChangedEventArgs<MyCommandId> e)
+private void HandleBindingsChanged(object? sender, BindingsChangedEventArgs e)
 {
-	foreach (MyCommandId command in _shownCommands)
-		_labels[command] = _service.GetDisplayText(command, fallbackDisplayText: "Unbound");
+	foreach (string commandId in _shownCommands)
+		_labels[commandId] = _service.GetDisplayText(commandId, fallbackDisplayText: "Unbound");
 }
 ```
 
@@ -353,12 +350,12 @@ private void HandleBindingsChanged(object? sender, BindingsChangedEventArgs<MyCo
 - `Apply`, `Reset`, and `ResetAll` raise `BindingsChanged` after they publish the new bindings, so
   `GetDisplayText` returns the new text inside a handler. A `Reset` of a command with no override and a
   `ResetAll` with no cataloged override to clear change nothing and raise nothing.
-- `BindingsChangedEventArgs.Command` names the command the call targeted.
+- `BindingsChangedEventArgs.CommandId` names the command the call targeted.
 - `AffectsAllCommands` is `true` after a `ResetAll`, and after an `Apply` or a `Reset` that leaves another command
   with different bindings: an `Apply` under `Replace` that took its chord, or a `Reset` or narrowing `Apply` that
   gives a command back a default the override had shadowed.
-- `Command` holds the identity's default value when `AffectsAllCommands` is `true`, so read `Command` only when
-  `AffectsAllCommands` is `false`.
+- `CommandId` is `null` when `AffectsAllCommands` is `true`, so read `CommandId` only when `AffectsAllCommands` is
+  `false`.
 - A host that shows several commands' shortcut text re-reads each of them on every event, as the handler above
   does.
 
@@ -366,14 +363,15 @@ private void HandleBindingsChanged(object? sender, BindingsChangedEventArgs<MyCo
 
 The pieces connect in this order, and each one takes the one before it:
 
-1. A `CommandCatalog<TCommandId>` holds one `CommandDescriptor<TCommandId>` per command, with its default
+1. A `CommandCatalog` holds one `CommandDescriptor` per command, with its default
    bindings.
 2. An `IKeyBindingOverrideStore` supplies the saved overrides. The service calls `Load` once, in its
    constructor, and calls `Save` for each committed change.
-3. `KeyBindingService<TCommandId>` takes the catalog, the store, and optional `KeyBindingServiceOptions`.
+3. `KeyBindingService` takes the catalog, the store, and optional `KeyBindingServiceOptions`.
    It answers lookups and runs `Apply`, `Reset`, and `ResetAll`.
-4. `KeyBindingDispatcher<TCommandId>` takes the service (any `IKeyBindingResolver<TCommandId>`) and a
-   `KeyBindingDispatcherHooks<TCommandId>` that holds the `CanExecuteCommand` and `ExecuteCommand` callbacks.
+4. `KeyBindingDispatcher` takes the service (any `IKeyBindingResolver`) and a
+   `KeyBindingDispatcherHooks` that holds the `CanExecuteCommand` and `ExecuteCommand` callbacks, each of which
+   receives the id of a command.
 5. The key-down handler calls the `HandleKeyDown` extension of the WPF or Avalonia adapter with the active
    context token.
 
@@ -381,18 +379,18 @@ The pieces connect in this order, and each one takes the one before it:
 sealed class EditorHost
 {
 	// CanRun, Run, and the _editor field belong to the host.
-	private readonly KeyBindingDispatcher<MyCommandId> _dispatcher;
+	private readonly KeyBindingDispatcher _dispatcher;
 
 	public EditorHost(
-		IReadOnlyList<CommandDescriptor<MyCommandId>> descriptors,
+		IReadOnlyList<CommandDescriptor> descriptors,
 		IKeyBindingOverrideStore overridesStore)
 	{
-		var catalog = new CommandCatalog<MyCommandId>(descriptors);
-		var service = new KeyBindingService<MyCommandId>(catalog, overridesStore);
+		var catalog = new CommandCatalog(descriptors);
+		var service = new KeyBindingService(catalog, overridesStore);
 
-		_dispatcher = new KeyBindingDispatcher<MyCommandId>(
+		_dispatcher = new KeyBindingDispatcher(
 			service,
-			new KeyBindingDispatcherHooks<MyCommandId>(CanRun, Run));
+			new KeyBindingDispatcherHooks(CanRun, Run));
 	}
 
 	private void OnEditorKeyDown(object sender, KeyEventArgs e)
@@ -403,8 +401,8 @@ sealed class EditorHost
 }
 ```
 
-`HandleKeyDown` extends `IKeyBindingDispatcher`, the `Dispatch` member that `KeyBindingDispatcher<TCommandId>` and
-`KeyBindingDispatcherChain<TCommandId>` share, so the same call feeds a single dispatcher or a chain. [`SampleKeyBindings`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Keys/SampleKeyBindings.cs)
+`HandleKeyDown` extends `IKeyBindingDispatcher`, the `Dispatch` member that `KeyBindingDispatcher` and
+`KeyBindingDispatcherChain` share, so the same call feeds a single dispatcher or a chain. [`SampleKeyBindings`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Keys/SampleKeyBindings.cs)
 is a running version of this wiring.
 
 The WPF `HandleKeyDown` takes an optional `KeyDownHandlingOptions`, which ignores auto-repeat and AltGr
@@ -420,7 +418,7 @@ publishes nothing.
 
 ## Dispatch and hosting
 
-- `KeyBindingDispatcher<TCommandId>` owns the pending-chord state but not the clock; its own remarks are the
+- `KeyBindingDispatcher` owns the pending-chord state but not the clock; its own remarks are the
   authoritative outcome contract. The package never times a chord out, so a host that never calls
   `CancelPendingChord` leaves the chord armed until the next stroke.
 - A host wires `CancelPendingChord` to Escape, to focus loss, and to an idle timer in the range of one to
@@ -429,7 +427,7 @@ publishes nothing.
 - One chord resolves to at most one command per active context.
 - A host that needs context-specific routing combines the mechanisms. Mutually exclusive modes inside one
   control use one dispatcher and the active context token. Several panes that can each hold focus compose one
-  service and dispatcher per pane and evaluate them as a `KeyBindingDispatcherChain<TCommandId>`, which copies
+  service and dispatcher per pane and evaluate them as a `KeyBindingDispatcherChain`, which copies
   and validates its dispatchers when it is built.
 - The chain stops at the first dispatcher that executes the stroke or starts a chord.
 - A stroke that continues a pending chord goes to the dispatcher that started it, which is the first dispatcher
@@ -438,7 +436,7 @@ publishes nothing.
 - The chain cancels a stale buffer itself rather than relying on the dispatcher's own context check, so the
   stroke is not executed inside the pending dispatcher before the higher-priority contexts get their turn.
 - A condition that can vary independently of a mode - a popup being open, a read-only document - belongs in
-  the `CanExecuteCommand` predicate of `KeyBindingDispatcherHooks<TCommandId>`, not in the context token,
+  the `CanExecuteCommand` predicate of `KeyBindingDispatcherHooks`, not in the context token,
   because the token is a single value.
 - A command whose predicate returns `false` does not consume the stroke, so the next dispatcher in a chain
   still gets its turn.
@@ -448,7 +446,7 @@ publishes nothing.
 - The predicate can run for several commands on one stroke, because the dispatcher asks each command under a
   prefix until one passes. Keep it cheap and free of side effects.
 - Call `Apply`, `Reset`, and `ResetAll` from one owning thread, typically the host's input thread. The
-  remarks of [`IKeyBindingService<TCommandId>`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/Bindings/IKeyBindingService.cs)
+  remarks of [`IKeyBindingService`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/Bindings/IKeyBindingService.cs)
   state what a mutation publishes, when it raises `BindingsChanged`, and which malformed calls throw instead
   of returning a `KeyBindingOutcome`.
 - The constructor throws `InvalidOperationException` when a loaded document cannot be applied:

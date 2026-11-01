@@ -2,8 +2,8 @@ namespace Nickelony.Toolkit.KeyBindings;
 
 /// <summary>Routes strokes to commands, so a toolkit adapter can feed one dispatcher or a chain of them through the same call.</summary>
 /// <remarks>
-/// <see cref="KeyBindingDispatcher{TCommandId}"/> routes within one catalog and <see cref="KeyBindingDispatcherChain{TCommandId}"/> walks several
-/// of them in priority order. The interface carries no command identity, because dispatching a stroke never exposes it.
+/// <see cref="KeyBindingDispatcher"/> routes within one catalog and <see cref="KeyBindingDispatcherChain"/> walks several
+/// of them in priority order. The interface carries no command id, because dispatching a stroke never exposes it.
 /// </remarks>
 public interface IKeyBindingDispatcher
 {

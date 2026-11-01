@@ -10,7 +10,7 @@ public sealed class KeyBindingDispatcherTests
 	[TestMethod]
 	public void Dispatch_BoundAndExecutable_ExecutesAndReportsExecuted()
 	{
-		(KeyBindingDispatcher<TestCommand> dispatcher, List<TestCommand> executed, List<TestCommand> checkedCommands) = CreateDispatcher();
+		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> checkedCommands) = CreateDispatcher();
 
 		KeyStrokeDispatchOutcome outcome = dispatcher.Dispatch(new KeyStroke(KeyCode.S, KeyModifiers.Control), null);
 
@@ -24,7 +24,7 @@ public sealed class KeyBindingDispatcherTests
 	[TestMethod]
 	public void Dispatch_BoundButCannotExecute_ReportsNotHandledAndPassesResolvedCommand()
 	{
-		(KeyBindingDispatcher<TestCommand> dispatcher, List<TestCommand> executed, List<TestCommand> checkedCommands) = CreateDispatcher(
+		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> checkedCommands) = CreateDispatcher(
 			canExecute: _ => false
 		);
 
@@ -39,7 +39,7 @@ public sealed class KeyBindingDispatcherTests
 	[TestMethod]
 	public void Dispatch_UnboundStroke_ReportsNotHandledAndDoesNotCheckExecution()
 	{
-		(KeyBindingDispatcher<TestCommand> dispatcher, List<TestCommand> executed, List<TestCommand> checkedCommands) = CreateDispatcher();
+		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> checkedCommands) = CreateDispatcher();
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.Dispatch(new KeyStroke(KeyCode.Q, KeyModifiers.Control), null));
 		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.Dispatch(new KeyStroke(KeyCode.S, KeyModifiers.None), null));
@@ -54,17 +54,17 @@ public sealed class KeyBindingDispatcherTests
 		var lookup = new StubOverlappingChordLookup(default, default);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new KeyBindingDispatcher<TestCommand>(null!, new KeyBindingDispatcherHooks<TestCommand>(_ => true, _ => { }))
+			new KeyBindingDispatcher(null!, new KeyBindingDispatcherHooks(_ => true, _ => { }))
 		);
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => new KeyBindingDispatcher<TestCommand>(lookup, default));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new KeyBindingDispatcher(lookup, default));
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new KeyBindingDispatcher<TestCommand>(lookup, new KeyBindingDispatcherHooks<TestCommand>(null!, _ => { }))
+			new KeyBindingDispatcher(lookup, new KeyBindingDispatcherHooks(null!, _ => { }))
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new KeyBindingDispatcher<TestCommand>(lookup, new KeyBindingDispatcherHooks<TestCommand>(_ => true, null!))
+			new KeyBindingDispatcher(lookup, new KeyBindingDispatcherHooks(_ => true, null!))
 		);
 	}
 
@@ -77,7 +77,7 @@ public sealed class KeyBindingDispatcherTests
 	{
 		var thrown = new InvalidOperationException("The command failed.");
 
-		KeyBindingDispatcher<TestCommand> dispatcher = CreateDispatcher(CreateChordService(), execute: _ => throw thrown).Dispatcher;
+		KeyBindingDispatcher dispatcher = CreateDispatcher(CreateChordService(), execute: _ => throw thrown).Dispatcher;
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.Dispatch(new KeyStroke(KeyCode.K, KeyModifiers.Control), null));
 
@@ -96,9 +96,9 @@ public sealed class KeyBindingDispatcherTests
 	[TestMethod]
 	public void Dispatch_AfterExecuteThrows_KeepsDispatching()
 	{
-		var attempts = new List<TestCommand>();
+		var attempts = new List<string>();
 
-		KeyBindingDispatcher<TestCommand> dispatcher = CreateDispatcher(
+		KeyBindingDispatcher dispatcher = CreateDispatcher(
 			CreateChordService(),
 
 			execute: command =>
@@ -131,11 +131,11 @@ public sealed class KeyBindingDispatcherTests
 	{
 		var bound = new KeyChord(new KeyStroke(KeyCode.K, KeyModifiers.Control));
 		var longer = new KeyChord(new KeyStroke(KeyCode.K, KeyModifiers.Control), new KeyStroke(KeyCode.S, KeyModifiers.Control));
-		var executed = new List<TestCommand>();
+		var executed = new List<string>();
 
-		var dispatcher = new KeyBindingDispatcher<TestCommand>(
+		var dispatcher = new KeyBindingDispatcher(
 			new StubOverlappingChordLookup(bound, longer),
-			new KeyBindingDispatcherHooks<TestCommand>(CanExecuteCommand: command => command == TestCommand.SaveAll, ExecuteCommand: executed.Add)
+			new KeyBindingDispatcherHooks(CanExecuteCommand: command => command == TestCommand.SaveAll, ExecuteCommand: executed.Add)
 		);
 
 		KeyStrokeDispatchOutcome outcome = dispatcher.Dispatch(new KeyStroke(KeyCode.K, KeyModifiers.Control), null);
@@ -154,11 +154,11 @@ public sealed class KeyBindingDispatcherTests
 	{
 		var bound = new KeyChord(new KeyStroke(KeyCode.K, KeyModifiers.Control));
 		var longer = new KeyChord(new KeyStroke(KeyCode.K, KeyModifiers.Control), new KeyStroke(KeyCode.S, KeyModifiers.Control));
-		var executed = new List<TestCommand>();
+		var executed = new List<string>();
 
-		var dispatcher = new KeyBindingDispatcher<TestCommand>(
+		var dispatcher = new KeyBindingDispatcher(
 			new StubOverlappingChordLookup(bound, longer),
-			new KeyBindingDispatcherHooks<TestCommand>(CanExecuteCommand: _ => false, ExecuteCommand: executed.Add)
+			new KeyBindingDispatcherHooks(CanExecuteCommand: _ => false, ExecuteCommand: executed.Add)
 		);
 
 		KeyStrokeDispatchOutcome outcome = dispatcher.Dispatch(new KeyStroke(KeyCode.K, KeyModifiers.Control), null);
@@ -178,11 +178,11 @@ public sealed class KeyBindingDispatcherTests
 	{
 		var bound = new KeyChord(new KeyStroke(KeyCode.K, KeyModifiers.Control));
 		var longer = new KeyChord(new KeyStroke(KeyCode.K, KeyModifiers.Control), new KeyStroke(KeyCode.S, KeyModifiers.Control));
-		var executed = new List<TestCommand>();
+		var executed = new List<string>();
 
-		var dispatcher = new KeyBindingDispatcher<TestCommand>(
+		var dispatcher = new KeyBindingDispatcher(
 			new StubOverlappingChordLookup(bound, longer),
-			new KeyBindingDispatcherHooks<TestCommand>(CanExecuteCommand: _ => true, ExecuteCommand: executed.Add)
+			new KeyBindingDispatcherHooks(CanExecuteCommand: _ => true, ExecuteCommand: executed.Add)
 		);
 
 		KeyStrokeDispatchOutcome outcome = dispatcher.Dispatch(new KeyStroke(KeyCode.K, KeyModifiers.Control), null);
@@ -194,12 +194,12 @@ public sealed class KeyBindingDispatcherTests
 	}
 
 	/// <summary>
-	/// A minimal <see cref="IKeyBindingResolver{TCommandId}"/> that binds one chord to <see cref="TestCommand.Save"/> and a longer chord it prefixes
+	/// A minimal <see cref="IKeyBindingResolver"/> that binds one chord to <see cref="TestCommand.Save"/> and a longer chord it prefixes
 	/// to <see cref="TestCommand.SaveAll"/>, so the dispatcher's completed-and-is-a-prefix edge is reachable.
 	/// </summary>
-	private sealed class StubOverlappingChordLookup(KeyChord bound, KeyChord longer) : IKeyBindingResolver<TestCommand>
+	private sealed class StubOverlappingChordLookup(KeyChord bound, KeyChord longer) : IKeyBindingResolver
 	{
-		public bool TryGetCommand(KeyChord keyChord, string? context, [NotNullWhen(true)] out TestCommand command)
+		public bool TryGetCommand(KeyChord keyChord, string? context, [NotNullWhen(true)] out string? command)
 		{
 			if (keyChord.Equals(bound))
 			{
@@ -213,11 +213,11 @@ public sealed class KeyBindingDispatcherTests
 				return true;
 			}
 
-			command = default;
+			command = null;
 			return false;
 		}
 
-		public bool IsChordPrefix(KeyChord keyChord, string? context, Func<TestCommand, bool> commandPredicate) =>
+		public bool IsChordPrefix(KeyChord keyChord, string? context, Func<string, bool> commandPredicate) =>
 			keyChord.Equals(bound) && commandPredicate(TestCommand.SaveAll);
 	}
 }

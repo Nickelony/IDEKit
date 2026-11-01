@@ -45,16 +45,16 @@ internal sealed class CommandQuickPickProvider : IQuickPickProvider
 	public Task<IReadOnlyList<QuickPickItem>> GetItemsAsync(QuickPickRequest request, CancellationToken cancellationToken = default)
 	{
 		IEnumerable<QuickPickItem> items = _keyBindings.Descriptors.Select(descriptor => new QuickPickItem(
-			descriptor.SerializedId,
-			descriptor.Title ?? descriptor.SerializedId
+			descriptor.CommandId,
+			descriptor.Title ?? descriptor.CommandId
 		)
 		{
 			Description = descriptor.Category,
 			IconKey = descriptor.Category,
-			TrailingText = _keyBindings.GetDisplayText(descriptor.Command),
-			IsEnabled = _canRunNow(descriptor.Command),
+			TrailingText = _keyBindings.GetDisplayText(descriptor.CommandId),
+			IsEnabled = _canRunNow(descriptor.CommandId),
 			Group = s_otherCommands,
-			Tag = descriptor.Command,
+			Tag = descriptor.CommandId,
 		});
 
 		return Task.FromResult<IReadOnlyList<QuickPickItem>>([.. items.OrderBy(item => item.Label, StringComparer.OrdinalIgnoreCase)]);
