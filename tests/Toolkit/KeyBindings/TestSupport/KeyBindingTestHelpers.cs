@@ -270,15 +270,15 @@ internal static class KeyBindingTestHelpers
 		return CreateService(catalog: catalog);
 	}
 
-	internal static (KeyBindingDispatcher Dispatcher, List<string> Executed, List<string> Checked) CreateDispatcher(
+	internal static (KeyBindingDispatcher Dispatcher, List<string> Ran, List<string> Checked) CreateDispatcher(
 		KeyBindingService? service = null,
-		Func<string, bool>? canExecute = null,
-		Action<string>? execute = null
+		Func<string, bool>? canRun = null,
+		Action<string>? run = null
 	)
 	{
 		service ??= CreateService();
 
-		var executed = new List<string>();
+		var ran = new List<string>();
 		var checkedCommands = new List<string>();
 
 		var dispatcher = new KeyBindingDispatcher(
@@ -288,13 +288,13 @@ internal static class KeyBindingTestHelpers
 				command =>
 				{
 					checkedCommands.Add(command);
-					return canExecute?.Invoke(command) ?? true;
+					return canRun?.Invoke(command) ?? true;
 				},
 
-				execute ?? executed.Add
+				run ?? ran.Add
 			)
 		);
 
-		return (dispatcher, executed, checkedCommands);
+		return (dispatcher, ran, checkedCommands);
 	}
 }

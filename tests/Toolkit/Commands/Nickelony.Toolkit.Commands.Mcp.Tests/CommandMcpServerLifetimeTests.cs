@@ -62,7 +62,7 @@ public sealed class CommandMcpServerLifetimeTests
 	{
 		var runner = new CommandRunner(new CommandCatalog([]));
 
-		Assert.ThrowsExactly<ArgumentException>(() => CommandMcpServer.Start(name, runner, new CommandCatalog([])));
+		Assert.ThrowsExactly<ArgumentException>(() => CommandMcpServer.Start(name, runner, _ => true));
 	}
 
 	[TestMethod]
@@ -70,15 +70,15 @@ public sealed class CommandMcpServerLifetimeTests
 	{
 		var runner = new CommandRunner(new CommandCatalog([]));
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => CommandMcpServer.Start(null!, runner, new CommandCatalog([])));
+		Assert.ThrowsExactly<ArgumentNullException>(() => CommandMcpServer.Start(null!, runner, _ => true));
 	}
 
 	[TestMethod]
-	public void Start_ANullRunnerOrCatalog_Throws()
+	public void Start_ANullRunnerOrRule_Throws()
 	{
 		var catalog = new CommandCatalog([]);
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => CommandMcpServer.Start("x", null!, catalog));
+		Assert.ThrowsExactly<ArgumentNullException>(() => CommandMcpServer.Start("x", null!, _ => true));
 		Assert.ThrowsExactly<ArgumentNullException>(() => CommandMcpServer.Start("x", new CommandRunner(catalog), null!));
 	}
 
@@ -337,6 +337,6 @@ public sealed class CommandMcpServerLifetimeTests
 	{
 		var catalog = new CommandCatalog(commands.All());
 
-		return CommandMcpServer.Start(name, new CommandRunner(catalog), catalog, logger: logger);
+		return CommandMcpServer.Start(name, new CommandRunner(catalog), _ => true, logger: logger);
 	}
 }

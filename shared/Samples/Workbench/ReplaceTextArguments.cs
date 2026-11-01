@@ -7,7 +7,6 @@ namespace Nickelony.Samples;
 /// <param name="NewText">The text that takes its place.</param>
 /// <param name="Path">The document to change.</param>
 /// <param name="ExpectedVersion">The version the text was read from.</param>
-[Description("Replaces a text of an open document as one undo step and leaves the file unsaved. The text must occur exactly once, so an edit needs no offsets and cannot land on other text.")]
 internal sealed record ReplaceTextArguments(
 	[property: Description("The exact text to find, with enough of its surroundings to occur once in the document.")] string OldText,
 	[property: Description("The text that takes its place. Empty deletes it.")] string NewText,

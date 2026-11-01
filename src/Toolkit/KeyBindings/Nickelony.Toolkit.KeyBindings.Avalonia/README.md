@@ -23,7 +23,7 @@ using Nickelony.Toolkit.KeyBindings.Avalonia;
 // Nickelony.Toolkit.KeyBindings readme, and the gate is created once over the element that routes the key events.
 void OnEditorKeyDown(IKeyBindingDispatcher dispatcher, KeyRepeatGate repeatGate, KeyEventArgs e)
 {
-    // Both outcomes consume the stroke: Executed ran a command, Pending buffered a chord.
+    // Both outcomes consume the stroke: Dispatched handed a command on, Pending buffered a chord.
     // The second argument is the active context token of the host, or null when it has none;
     // the third ignores a repeated press of a held key.
     if (dispatcher.HandleKeyDown(e, context: null, repeatGate) != KeyStrokeDispatchOutcome.NotHandled)

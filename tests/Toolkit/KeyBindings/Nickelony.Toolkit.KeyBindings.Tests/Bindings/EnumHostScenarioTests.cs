@@ -78,7 +78,7 @@ public sealed class EnumHostScenarioTests
 
 		KeyBindingDispatcher dispatcher = CreateDispatcher(service, _ => true, run);
 
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Executed, dispatcher.Dispatch(new KeyStroke(KeyCode.S, KeyModifiers.Control), context: null));
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.Dispatch(new KeyStroke(KeyCode.S, KeyModifiers.Control), context: null));
 		Assert.AreSequenceEqual([EditorCommand.Save], [.. run]);
 	}
 

@@ -3,8 +3,13 @@ namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 /// <summary>The commands of the suite and the counters that show which handlers ran, so a refusal is proven by a handler that never started.</summary>
 internal sealed class RecordingMcpCommands
 {
+	private readonly SemaphoreSlim _holdTickets = new(0);
+
 	private int _interactiveRuns;
 	private int _rotateRuns;
+	private int _holdStarts;
+	private int _holdActive;
+	private int _holdMaxActive;
 
 	public sealed record RotateArguments(
 		[property: System.ComponentModel.Description("Quarter turns. A negative value turns clockwise.")] int QuarterTurns,
@@ -22,6 +27,15 @@ internal sealed class RecordingMcpCommands
 
 	public int RotateRuns => Volatile.Read(ref _rotateRuns);
 
+	/// <summary>The number of times <c>test.hold</c> has started.</summary>
+	public int HoldStarts => Volatile.Read(ref _holdStarts);
+
+	/// <summary>The most runs of <c>test.hold</c> that were inside their handler at the same moment.</summary>
+	public int HoldMaxActive => Volatile.Read(ref _holdMaxActive);
+
+	/// <summary>Lets one run of <c>test.hold</c> finish.</summary>
+	public void ReleaseHold() => _holdTickets.Release();
+
 	/// <summary>Completes when <c>test.wait</c> has started, so a test cancels or disconnects while the handler runs.</summary>
 	public TaskCompletionSource WaitStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -36,6 +50,21 @@ internal sealed class RecordingMcpCommands
 
 	/// <summary>The thread that ran <c>rooms.rotate</c> last, or zero before it ran.</summary>
 	public int RotateThread { get; private set; }
+
+	private static void InterlockedMax(ref int target, int value)
+	{
+		int seen = Volatile.Read(ref target);
+
+		while (value > seen)
+		{
+			int before = Interlocked.CompareExchange(ref target, value, seen);
+
+			if (before == seen)
+				return;
+
+			seen = before;
+		}
+	}
 
 	public IReadOnlyList<CommandDescriptor> All()
 	{
@@ -52,7 +81,8 @@ internal sealed class RecordingMcpCommands
 				}
 			)
 			.WithTitle("Rotate rooms")
-			.WithCategory("Rooms");
+			.WithCategory("Rooms")
+			.WithDescription("Turns rooms by quarter turns. Prefer it to editing the sectors.");
 
 		return
 		[
@@ -110,6 +140,28 @@ internal sealed class RecordingMcpCommands
 					await Task.Delay(Timeout.Infinite, cancellationToken).ConfigureAwait(false);
 
 					return new RoomList([]);
+				}
+			),
+			CommandDescriptor.Create<RoomList>(
+				"test.hold",
+				CommandKind.Action,
+				async (_, cancellationToken) =>
+				{
+					int active = Interlocked.Increment(ref _holdActive);
+
+					Interlocked.Increment(ref _holdStarts);
+					InterlockedMax(ref _holdMaxActive, active);
+
+					try
+					{
+						await _holdTickets.WaitAsync(cancellationToken).ConfigureAwait(false);
+					}
+					finally
+					{
+						Interlocked.Decrement(ref _holdActive);
+					}
+
+					return new RoomList([5]);
 				}
 			),
 			CommandDescriptor.Create<RoomList>(

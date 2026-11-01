@@ -8,7 +8,6 @@ namespace Nickelony.Samples;
 /// <param name="Text">The text that takes its place.</param>
 /// <param name="Path">The document to change.</param>
 /// <param name="ExpectedVersion">The version the offsets were read from.</param>
-[Description("Replaces a range of an open document as one undo step and leaves the file unsaved. Offsets are zero-based UTF-16 code units, as document.read reports them.")]
 internal sealed record ReplaceRangeArguments(
 	[property: Description("The offset where the range starts.")] int Offset,
 	[property: Description("The length of the range. 0 inserts the text at the offset.")] int Length,

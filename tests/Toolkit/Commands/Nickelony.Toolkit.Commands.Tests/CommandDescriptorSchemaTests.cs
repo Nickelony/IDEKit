@@ -143,6 +143,17 @@ public sealed class CommandDescriptorSchemaTests
 	}
 
 	[TestMethod]
+	public void ParameterSchema_ADescriptionOnAPositionalParameterWithNoPropertyTarget_BecomesTheDescriptionOfTheMember()
+	{
+		JsonElement schema = Describe<ParameterDescriptionArguments>().ParameterSchema;
+
+		Assert.AreEqual("Quarter turns.", Member(schema, "turns").GetProperty("description").GetString());
+		Assert.AreEqual("Where to turn.", Member(schema, "where").GetProperty("description").GetString());
+		Assert.AreEqual("Which one wins.", Member(schema, "both").GetProperty("description").GetString());
+		Assert.IsFalse(Member(schema, "none").TryGetProperty("description", out _));
+	}
+
+	[TestMethod]
 	public void ParameterSchema_OfAMemberWithAConverterOfItsOwn_IsUnconstrainedButKeepsItsDescription()
 	{
 		JsonElement schema = Describe<TestCommands.ConverterArguments>().ParameterSchema;
@@ -214,4 +225,11 @@ public sealed class CommandDescriptorSchemaTests
 	}
 
 	private sealed record NothingToSay;
+
+	private sealed record ParameterDescriptionArguments(
+		[System.ComponentModel.Description("Quarter turns.")] int Turns,
+		[property: System.ComponentModel.Description("Where to turn.")] string Where,
+		[System.ComponentModel.Description("The parameter loses.")] [property: System.ComponentModel.Description("Which one wins.")] string Both,
+		string None
+	);
 }

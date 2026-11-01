@@ -3,7 +3,7 @@ namespace Nickelony.Toolkit.Commands.Tests;
 public sealed partial class CommandRunnerTests
 {
 	[TestMethod]
-	public void Run_AHandlerThatThrowsAtOnce_NeverReachesTheCaller()
+	public void Start_AHandlerThatThrowsAtOnce_NeverReachesTheCaller()
 	{
 		int attempts = 0;
 
@@ -22,8 +22,8 @@ public sealed partial class CommandRunnerTests
 
 		var log = new RecordingRanLog(runner);
 
-		runner.Run(TestCommands.Request("view.reset"));
-		runner.Run(TestCommands.Request("view.reset"));
+		runner.Start(TestCommands.Request("view.reset"));
+		runner.Start(TestCommands.Request("view.reset"));
 
 		Assert.AreEqual(2, attempts, "The first failure must not stop the runner from starting the next command.");
 
@@ -35,7 +35,7 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public async Task Run_AHandlerThatThrowsAfterAnAwait_NeverReachesTheCallerOrTheSynchronizationContext()
+	public async Task Start_AHandlerThatThrowsAfterAnAwait_NeverReachesTheCallerOrTheSynchronizationContext()
 	{
 		var posted = new List<Exception>();
 		var thrown = new TaskCompletionSource();
@@ -61,7 +61,7 @@ public sealed partial class CommandRunnerTests
 
 		try
 		{
-			runner.Run(TestCommands.Request("view.reset"));
+			runner.Start(TestCommands.Request("view.reset"));
 		}
 		finally
 		{
@@ -83,7 +83,7 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public async Task Run_StartsTheCommandAndReturnsBeforeAnAsyncHandlerEnds()
+	public async Task Start_StartsTheCommandAndReturnsBeforeAnAsyncHandlerEnds()
 	{
 		var running = new TaskCompletionSource();
 		var release = new TaskCompletionSource();
@@ -104,7 +104,7 @@ public sealed partial class CommandRunnerTests
 			)
 		);
 
-		runner.Run(TestCommands.Request("view.reset"));
+		runner.Start(TestCommands.Request("view.reset"));
 
 		Assert.IsTrue(running.Task.IsCompleted, "The handler must have started.");
 		Assert.IsFalse(ended.Task.IsCompleted, "Run must not wait for the handler.");
@@ -115,7 +115,7 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public void Run_ASynchronousHandler_HasRunWhenTheCallReturns()
+	public void Start_ASynchronousHandler_HasRunWhenTheCallReturns()
 	{
 		int runs = 0;
 
@@ -132,13 +132,13 @@ public sealed partial class CommandRunnerTests
 			)
 		);
 
-		runner.Run(TestCommands.Request("view.reset"));
+		runner.Start(TestCommands.Request("view.reset"));
 
 		Assert.AreEqual(1, runs);
 	}
 
 	[TestMethod]
-	public void Run_OnTheCallingThreadOfADispatcher_RunsAHandlerInline()
+	public void Start_OnTheCallingThreadOfADispatcher_RunsAHandlerInline()
 	{
 		var dispatcher = new FakeUiDispatcher();
 		int runs = 0;
@@ -156,20 +156,56 @@ public sealed partial class CommandRunnerTests
 			)
 		);
 
-		runner.Run(TestCommands.Request("view.reset"));
+		runner.Start(TestCommands.Request("view.reset"));
 
 		Assert.AreEqual(1, runs);
 	}
 
 	[TestMethod]
-	public void Run_AnUnknownCommandOrBadArguments_NeverReachesTheCaller()
+	public async Task Start_FromAnotherThreadThanTheDispatcher_ReturnsBeforeAHandlerThatNeverAwaitsHasRun()
+	{
+		using var dispatcher = new FakeThreadDispatcher();
+		using var busy = new ManualResetEventSlim(false);
+		int runs = 0;
+
+		CommandRunner runner = CreateRunner(
+			new CommandRunnerOptions { Dispatcher = dispatcher },
+			TestCommands.Parameterless(
+				"view.reset",
+				(_, _) =>
+				{
+					Interlocked.Increment(ref runs);
+
+					return Task.FromResult(1);
+				}
+			)
+		);
+
+		var log = new RecordingRanLog(runner);
+
+		// The dispatcher thread is busy, as a UI thread is while it works.
+		dispatcher.Post(busy.Wait);
+
+		runner.Start(TestCommands.Request("view.reset"));
+
+		Assert.AreEqual(0, Volatile.Read(ref runs), "The handler starts later on the dispatcher thread, so its effect is not there when Start returns.");
+		Assert.IsEmpty(log.Entries);
+
+		busy.Set();
+		await log.WaitForAsync(1);
+
+		Assert.AreEqual(1, runs);
+	}
+
+	[TestMethod]
+	public void Start_AnUnknownCommandOrBadArguments_NeverReachesTheCaller()
 	{
 		CommandRunner runner = CreateRunner(null, TestCommands.Rotate(() => s_noSelection));
 		var log = new RecordingRanLog(runner);
 
-		runner.Run(TestCommands.Request("missing"));
-		runner.Run(TestCommands.Request("rooms.rotate", """{"quarterTurns":"x"}"""));
-		runner.Run(TestCommands.Request("rooms.rotate", """{"quarterTurns":1}"""));
+		runner.Start(TestCommands.Request("missing"));
+		runner.Start(TestCommands.Request("rooms.rotate", """{"quarterTurns":"x"}"""));
+		runner.Start(TestCommands.Request("rooms.rotate", """{"quarterTurns":1}"""));
 
 		Assert.AreSequenceEqual(
 			[CommandRunOutcome.NotFound, CommandRunOutcome.InvalidArguments, CommandRunOutcome.Unavailable],

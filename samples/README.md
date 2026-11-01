@@ -113,9 +113,10 @@ executable as a server. The agent starts a second copy with `--mcp-relay`, which
 ```
 
 One window serves the bridge at a time, and a second one says so in the status line. The agent reads and edits through
-the commands of `SampleWorkbench.AgentCatalog`, which holds the catalog of the window without **Run > Run command**,
-because that command starts the program named in the settings, and an agent can edit the settings. Each run shows in
-the **Output** tab, so you can watch what the agent does. The
+the commands of the window that `SampleWorkbench.IsExposedToAgents` allows, which are all of them except **Run > Run
+command**, because that command starts the program named in the settings, and an agent can edit the settings. Each
+command an agent can reach has a description that says what it does and when to prefer it, and `edit.replaceText` calls
+itself the safe way to edit. Each run shows in the **Output** tab, so you can watch what the agent does. The
 [commands guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#the-agent-bridge) describes the
 bridge.
 

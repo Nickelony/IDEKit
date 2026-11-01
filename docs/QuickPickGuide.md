@@ -219,9 +219,10 @@ thread that created the controller.
 
 ## The command palette
 
-`CommandQuickPickProvider` in `Nickelony.Toolkit.QuickPick.Commands` lists the commands of an `ICommandCatalog` as the
-command mode, and runs the command the user accepts through a `CommandRunner`. The package references the quick pick and
-the commands, and no key-binding package, so the shortcut text and the title arrive as delegates:
+`CommandQuickPickProvider` in `Nickelony.Toolkit.QuickPick.Commands` lists the commands of the catalog of a
+`CommandRunner` as the command mode, and runs the command the user accepts through that runner, so the palette lists
+exactly what the runner runs. The package references the quick pick and the commands, and no key-binding package, so the
+title, the category and the shortcut text arrive as hooks:
 
 ```csharp
 using Nickelony.Toolkit.Commands;
@@ -231,16 +232,20 @@ using Nickelony.Toolkit.QuickPick.Commands;
 var runner = new CommandRunner(commands);
 
 var commandProvider = new CommandQuickPickProvider(
-    commands,
     runner,
-    getTitle: descriptor => translations.TitleOf(descriptor),
-    getShortcutText: id => keyBindings.GetDisplayText(id),
-    isEnabled: descriptor => state.CanRun(descriptor.Id));
+    new CommandQuickPickHooks
+    {
+        GetTitle = descriptor => translations.TitleOf(descriptor),
+        GetCategory = descriptor => translations.CategoryOf(descriptor),
+        GetShortcutText = descriptor => keyBindings.GetDisplayText(descriptor.Id),
+    });
 ```
 
-Each delegate is optional. The palette reads the catalog and every delegate again on each listing, so a language switch, a
-rebound key and a command added to a catalog that changes show the next time the palette lists. The controller starts a
-listing on its dispatcher thread, and the provider calls the delegates before it returns, so they run on that thread.
+Each hook is optional. The palette reads the catalog, every hook and the availability check of each command again on
+each listing, so a language switch, a rebound key and a command added to a catalog that changes show the next time the
+palette lists. The controller starts a listing on its dispatcher thread, and the provider calls the hooks and the checks
+before it returns, so they run on that thread. A host that wants a narrower palette than its keys gives the provider a
+second `CommandRunner` over a narrower catalog.
 
 - **Which commands are listed.** A command appears when a request without arguments binds, which
   `CommandDescriptor.RunsWithoutArguments` answers, because a palette cannot ask for an argument. A
@@ -248,14 +253,16 @@ listing on its dispatcher thread, and the provider calls the delegates before it
 - **Queries stay out by default.** A command of kind `Query` answers with data that the palette does not show. Set
   `CommandQuickPickOptions.IncludeQueries` for a host that reads the answer from `Ran`. A command of kind `Interactive`
   appears, because a person is present.
-- **Items.** The label is the title from `getTitle`, else the `Title` of the descriptor, else the id. The category is
-  the description and the icon key, the shortcut is the trailing text, and the key is the command id. The items come
-  ordered by label, and the `Words` filter keeps that order, so the recently run commands come first and the others follow by
-  title.
-- **Availability.** `isEnabled` dims a command that does not apply now. The controller never accepts a dimmed item.
+- **Items.** The label is the title from `GetTitle`, else the `Title` of the descriptor, else the id. The description is
+  the category from `GetCategory`, else the `Category` of the descriptor, and the icon key is always the `Category` of the
+  descriptor, so a translation does not change an icon. The shortcut is the trailing text, and the key is the command id.
+  The items come ordered by label in the current UI culture, and the `Words` filter keeps that order, so the recently run
+  commands come first and the others follow by title.
+- **Availability.** A command whose [availability check](CommandsGuide.md#availability) names a reason is listed dimmed,
+  with the reason as the detail line. The controller never accepts a dimmed item.
 - **Accepting.** The controller has closed the palette when it calls `AcceptAsync`. The provider starts the command with
-  `CommandRunner.Run` and returns a completed task, because a command of kind `Interactive` can wait for a person, and the
-  controller accepts nothing until the task completes. A command that fails, is unavailable or left the catalog is
+  `CommandRunner.Start` and returns a completed task, because a command of kind `Interactive` can wait for a person, and
+  the controller accepts nothing until the task completes. A command that fails, is unavailable or left the catalog is
   reported by `CommandRunner.Ran`, which is where the host learns of it.
 - **Texts.** `CommandQuickPickOptions` holds the name, the placeholder, the empty row and the group labels, so a host
   localizes them or draws no separator with `null`.

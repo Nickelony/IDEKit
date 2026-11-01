@@ -1,4 +1,4 @@
-using System.Diagnostics;
+using System.Text.Json;
 
 namespace Nickelony.Toolkit.Commands;
 
@@ -11,7 +11,6 @@ namespace Nickelony.Toolkit.Commands;
 /// </remarks>
 public sealed class CommandRunner
 {
-	private readonly ICommandCatalog _catalog;
 	private readonly CommandRunnerOptions _options;
 
 	/// <param name="catalog">The commands the runner can run.</param>
@@ -21,17 +20,49 @@ public sealed class CommandRunner
 	{
 		ArgumentNullException.ThrowIfNull(catalog);
 
-		_catalog = catalog;
+		Catalog = catalog;
 		_options = options ?? CommandRunnerOptions.Default;
 	}
 
-	/// <summary>Raised once for every run of <see cref="Run"/> and <see cref="RunAsync"/>, after its result is final, whatever the outcome.</summary>
+	/// <summary>The commands the runner can run, so a surface that lists them lists exactly what runs.</summary>
+	public ICommandCatalog Catalog { get; }
+
+	/// <summary>Raised once for every run of <see cref="Start"/> and <see cref="RunAsync"/>, after its result is final, whatever the outcome.</summary>
 	/// <remarks>
 	/// With a dispatcher the event is raised on its thread. A subscriber that throws changes no result, and its exception goes to
-	/// <see cref="Trace.TraceError(string)"/>. The
+	/// <see cref="CommandRunnerOptions.ReportFault"/>. The
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#ran-the-single-history">commands guide</see> owns the rest.
 	/// </remarks>
 	public event EventHandler<RanEventArgs>? Ran;
+
+	/// <summary>Tells whether a run that sends no arguments can start now, which is the question a key, a menu item and a palette entry ask.</summary>
+	/// <param name="commandId">The id of the command.</param>
+	/// <returns>
+	/// <see langword="true"/> when the catalog holds the command, a request without arguments binds
+	/// (<see cref="CommandDescriptor.RunsWithoutArguments"/>), and its availability check names no reason; otherwise, <see langword="false"/>.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="commandId"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The caller is on the dispatcher thread, because the check reads host state. A check that throws counts as <see langword="true"/>, so the run
+	/// starts and reports the fault as <see cref="CommandRunOutcome.Failed"/> through <see cref="Ran"/> instead of the stroke falling through.
+	/// </remarks>
+	public bool CanRun(string commandId)
+	{
+		ArgumentNullException.ThrowIfNull(commandId);
+
+		if (!Catalog.TryGetDescriptor(commandId, out CommandDescriptor? descriptor) || !descriptor.RunsWithoutArguments)
+			return false;
+
+		try
+		{
+			return descriptor.GetUnavailableReason() is null;
+		}
+		catch (Exception)
+		{
+			// The run asks the check again and reports its fault through Ran, where the host reads every failure.
+			return true;
+		}
+	}
 
 	/// <summary>Runs a command and reports how the run ended.</summary>
 	/// <param name="request">The command id and its arguments.</param>
@@ -53,9 +84,11 @@ public sealed class CommandRunner
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// A failure of the command never reaches the caller, whether the handler throws at once or after an await. The run reports it through
-	/// <see cref="Ran"/>. A handler that completes without awaiting has finished, and <see cref="Ran"/> has been raised, when the method returns.
+	/// <see cref="Ran"/>. On the dispatcher thread, or on a runner without a dispatcher, a handler that completes without awaiting has finished, and
+	/// <see cref="Ran"/> has been raised, when the method returns. From another thread the handler starts later on the dispatcher thread, so code
+	/// that needs the effect awaits <see cref="RunAsync"/>.
 	/// </remarks>
-	public void Run(CommandRunRequest request)
+	public void Start(CommandRunRequest request)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 
@@ -69,22 +102,25 @@ public sealed class CommandRunner
 		try
 		{
 			if (cancellationToken.IsCancellationRequested)
-				return await EndAsync(request, new CommandRunResult(CommandRunOutcome.Canceled, Message: "The run was canceled before it started."), viaDispatcher: true).ConfigureAwait(false);
+				return await EndAsync(request, new CommandRunResult(CommandRunOutcome.Canceled, message: "The run was canceled before it started."), viaDispatcher: true).ConfigureAwait(false);
 
-			if (!_catalog.TryGetDescriptor(request.CommandId, out CommandDescriptor? descriptor))
+			if (!Catalog.TryGetDescriptor(request.CommandId, out CommandDescriptor? descriptor))
 			{
 				return await EndAsync(
 						request,
-						new CommandRunResult(CommandRunOutcome.NotFound, Message: $"No command has the id '{request.CommandId}'."),
+						new CommandRunResult(CommandRunOutcome.NotFound, message: $"No command has the id '{request.CommandId}'."),
 						viaDispatcher: true
 					)
 					.ConfigureAwait(false);
 			}
 
 			if (!descriptor.TryBindArguments(request.Arguments, out object? arguments, out string? invalid))
-				return await EndAsync(request, new CommandRunResult(CommandRunOutcome.InvalidArguments, Message: invalid), viaDispatcher: true).ConfigureAwait(false);
+				return await EndAsync(request, new CommandRunResult(CommandRunOutcome.InvalidArguments, message: invalid), viaDispatcher: true).ConfigureAwait(false);
 
-			run = new CommandRunState(descriptor, arguments, _options, result => RaiseRan(request, result), cancellationToken);
+			// A request without arguments is the one a key, a menu or the palette sends, so the availability check applies to it alone.
+			bool sendsArguments = request.Arguments is { ValueKind: not JsonValueKind.Null };
+
+			run = new CommandRunState(descriptor, arguments, sendsArguments, _options, result => RaiseRan(request, result), cancellationToken);
 
 			try
 			{
@@ -99,7 +135,7 @@ public sealed class CommandRunner
 				// has refused already, so the event is raised without asking it again.
 				var refused = new CommandRunResult(
 					CommandRunOutcome.Unavailable,
-					Message: $"The dispatcher refused the work, so the command did not start: {exception.Message}"
+					message: $"The dispatcher refused the work, so the command did not start: {exception.Message}"
 				);
 
 				return await EndAsync(request, refused, viaDispatcher: false).ConfigureAwait(false);
@@ -110,7 +146,7 @@ public sealed class CommandRunner
 		catch (Exception exception)
 		{
 			// The run contains every fault, so a key press that started it has nothing to catch.
-			return run?.Result ?? await EndAsync(request, new CommandRunResult(CommandRunOutcome.Failed, Message: exception.Message, Exception: exception), viaDispatcher: false).ConfigureAwait(false);
+			return run?.Result ?? await EndAsync(request, new CommandRunResult(CommandRunOutcome.Failed, message: exception.Message, exception: exception), viaDispatcher: false).ConfigureAwait(false);
 		}
 	}
 
@@ -156,7 +192,22 @@ public sealed class CommandRunner
 		{
 			var handler = (EventHandler<RanEventArgs>)subscriber;
 
-			CallbackContainment.TryRun(() => handler(this, args), static exception => Trace.TraceError($"A subscriber of CommandRunner.Ran threw: {exception}"));
+			CallbackContainment.TryRun(() => handler(this, args), ReportSubscriberFault);
+		}
+	}
+
+	private void ReportSubscriberFault(Exception exception)
+	{
+		if (_options.ReportFault is not { } reportFault)
+			return;
+
+		try
+		{
+			reportFault(exception);
+		}
+		catch (Exception)
+		{
+			// A reporter that throws has nowhere left to report to, and a fault of a subscriber must not change the run.
 		}
 	}
 }

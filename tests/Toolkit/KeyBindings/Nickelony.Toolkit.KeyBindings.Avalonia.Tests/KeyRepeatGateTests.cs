@@ -290,29 +290,29 @@ public sealed class KeyRepeatGateTests
 		AvaloniaToolkitTestHost.Run(() =>
 		{
 			using var rig = new GateRig();
-			(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher();
+			(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher();
 
-			Assert.AreEqual(KeyStrokeDispatchOutcome.Executed, dispatcher.HandleKeyDown(SaveKeyDown(), null, rig.Gate));
+			Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.HandleKeyDown(SaveKeyDown(), null, rig.Gate));
 			Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(SaveKeyDown(), null, rig.Gate));
 			Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(SaveKeyDown(), null, rig.Gate));
-			Assert.HasCount(1, executed);
+			Assert.HasCount(1, ran);
 
 			rig.Release(Key.S);
 
-			Assert.AreEqual(KeyStrokeDispatchOutcome.Executed, dispatcher.HandleKeyDown(SaveKeyDown(), null, rig.Gate));
-			Assert.HasCount(2, executed);
+			Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.HandleKeyDown(SaveKeyDown(), null, rig.Gate));
+			Assert.HasCount(2, ran);
 		});
 	}
 
 	[TestMethod]
 	public void HandleKeyDown_WithoutAGate_DispatchesEveryPress()
 	{
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher();
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher();
 
 		_ = dispatcher.HandleKeyDown(SaveKeyDown(), null);
 		_ = dispatcher.HandleKeyDown(SaveKeyDown(), null, repeatGate: null);
 
-		Assert.HasCount(2, executed);
+		Assert.HasCount(2, ran);
 	}
 
 	[TestMethod]
@@ -321,13 +321,13 @@ public sealed class KeyRepeatGateTests
 		AvaloniaToolkitTestHost.Run(() =>
 		{
 			using var rig = new GateRig();
-			(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher();
+			(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher();
 			KeyEventArgs handled = SaveKeyDown();
 			handled.Handled = true;
 
 			Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(handled, null, rig.Gate));
-			Assert.AreEqual(KeyStrokeDispatchOutcome.Executed, dispatcher.HandleKeyDown(SaveKeyDown(), null, rig.Gate));
-			Assert.HasCount(1, executed);
+			Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.HandleKeyDown(SaveKeyDown(), null, rig.Gate));
+			Assert.HasCount(1, ran);
 		});
 	}
 

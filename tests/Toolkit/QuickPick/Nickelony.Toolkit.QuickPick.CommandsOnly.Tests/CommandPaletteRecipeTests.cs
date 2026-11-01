@@ -19,7 +19,7 @@ public sealed class CommandPaletteRecipeTests
 		internal const string CloseAll = "file.closeAll";
 	}
 
-	private static CommandDescriptor Command(string id, string? title, string category, List<string> executed)
+	private static CommandDescriptor Command(string id, string? title, string category, List<string> ran)
 	{
 		CommandDescriptor command = CommandDescriptor
 			.CreateWithoutResult(
@@ -27,7 +27,7 @@ public sealed class CommandPaletteRecipeTests
 				CommandKind.Action,
 				(_, _) =>
 				{
-					executed.Add(id);
+					ran.Add(id);
 					return Task.CompletedTask;
 				}
 			)
@@ -36,11 +36,11 @@ public sealed class CommandPaletteRecipeTests
 		return title is null ? command : command.WithTitle(title);
 	}
 
-	private static CommandCatalog CreateCommands(List<string> executed) =>
+	private static CommandCatalog CreateCommands(List<string> ran) =>
 		new([
-			Command(PaletteCommand.FormatDocument, "Format Document", "Edit", executed),
-			Command(PaletteCommand.SaveFile, "Save File", "File", executed),
-			Command(PaletteCommand.CloseAll, title: null, "File", executed),
+			Command(PaletteCommand.FormatDocument, "Format Document", "Edit", ran),
+			Command(PaletteCommand.SaveFile, "Save File", "File", ran),
+			Command(PaletteCommand.CloseAll, title: null, "File", ran),
 		]);
 
 	// The key bindings name the commands by id and know nothing of the commands, so the host joins them by the id.
@@ -65,11 +65,14 @@ public sealed class CommandPaletteRecipeTests
 	[TestMethod]
 	public void Open_TheRecipeOverACommandCatalog_ListsEveryCommandWithItsTitleItsCategoryAndItsShortcut()
 	{
-		List<string> executed = [];
-		CommandCatalog catalog = CreateCommands(executed);
+		List<string> ran = [];
+		CommandCatalog catalog = CreateCommands(ran);
 		KeyBindingService keyBindings = CreateKeyBindings(KeyBindingPlatformProfile.Windows);
 
-		var provider = new CommandQuickPickProvider(catalog, new CommandRunner(catalog), getShortcutText: id => keyBindings.GetDisplayText(id));
+		var provider = new CommandQuickPickProvider(
+			new CommandRunner(catalog),
+			new CommandQuickPickHooks { GetShortcutText = descriptor => keyBindings.GetDisplayText(descriptor.Id) }
+		);
 
 		using var host = new QuickPickTestHost(provider);
 
@@ -83,16 +86,16 @@ public sealed class CommandPaletteRecipeTests
 		Assert.AreSequenceEqual(["File", "Edit", "File"], [.. items.Select(item => item.Description)]);
 		Assert.AreSequenceEqual([null, "Ctrl+Shift+F", "Ctrl+S"], [.. items.Select(item => item.TrailingText)]);
 		Assert.AreSequenceEqual([PaletteCommand.CloseAll, PaletteCommand.FormatDocument, PaletteCommand.SaveFile], [.. items.Select(item => item.Key)]);
-		Assert.IsEmpty(executed);
+		Assert.IsEmpty(ran);
 	}
 
 	[TestMethod]
 	public void Accept_TheRecipeOverACommandCatalog_RunsTheCommandOfTheActiveRow()
 	{
-		List<string> executed = [];
-		CommandCatalog catalog = CreateCommands(executed);
+		List<string> ran = [];
+		CommandCatalog catalog = CreateCommands(ran);
 
-		var provider = new CommandQuickPickProvider(catalog, new CommandRunner(catalog));
+		var provider = new CommandQuickPickProvider(new CommandRunner(catalog));
 
 		using var host = new QuickPickTestHost(provider);
 
@@ -101,17 +104,17 @@ public sealed class CommandPaletteRecipeTests
 
 		Assert.AreSequenceEqual(["Save File"], [.. host.Labels]);
 		Assert.IsTrue(host.Accept());
-		Assert.AreSequenceEqual([PaletteCommand.SaveFile], [.. executed]);
+		Assert.AreSequenceEqual([PaletteCommand.SaveFile], [.. ran]);
 		Assert.IsFalse(host.Controller.State.IsOpen);
 	}
 
 	[TestMethod]
 	public void Open_ACommandThatDoesNotApplyNow_IsListedDisabledAndNeverRuns()
 	{
-		List<string> executed = [];
-		CommandCatalog catalog = CreateCommands(executed);
+		List<string> ran = [];
+		var catalog = new CommandCatalog([Command(PaletteCommand.SaveFile, "Save File", "File", ran).WithAvailability(() => "Open a document first.")]);
 
-		var provider = new CommandQuickPickProvider(catalog, new CommandRunner(catalog), isEnabled: command => command.Id != PaletteCommand.SaveFile);
+		var provider = new CommandQuickPickProvider(new CommandRunner(catalog));
 
 		using var host = new QuickPickTestHost(provider);
 
@@ -120,7 +123,8 @@ public sealed class CommandPaletteRecipeTests
 
 		Assert.AreSequenceEqual(["Save File"], [.. host.Labels]);
 		Assert.IsFalse(host.Controller.State.Rows.Single(row => row.Item is not null).Item!.IsEnabled);
+		Assert.AreEqual("Open a document first.", host.Controller.State.Rows.Single(row => row.Item is not null).Item!.Detail);
 		Assert.IsFalse(host.Accept());
-		Assert.IsEmpty(executed);
+		Assert.IsEmpty(ran);
 	}
 }

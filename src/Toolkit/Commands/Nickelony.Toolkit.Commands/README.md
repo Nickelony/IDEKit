@@ -50,7 +50,7 @@ CommandRunResult result = await runner.RunAsync(CommandRunRequest.Create("rooms.
 
 Console.WriteLine($"{result.Outcome} {result.Value}"); // Completed {"rooms":[12,13]}
 
-runner.Run(new CommandRunRequest("rooms.rotateClockwise")); // a key press: starts the command and returns
+runner.Start(new CommandRunRequest("rooms.rotateClockwise")); // a key press: starts the command and returns
 
 // A person may type a request: the id, and after a space the arguments as JSON on one line.
 if (CommandRunRequest.TryParse("""rooms.rotate {"quarterTurns": 2, "rooms": [7]}""", out CommandRunRequest? typed, out string? error))
@@ -74,6 +74,7 @@ An agent, a script or a test sends the same run as JSON: `new CommandRunRequest(
 - **A run never throws.** It ends as `Completed`, `Canceled`, `Unavailable`, `NotFound`, `InvalidArguments` or `Failed`, and `Unavailable` carries a reason that says what to change.
 - **A command answers with data**, such as the id of a room it created, so a caller sees what it changed.
 - **One run is one undo step.** `CommandRunnerOptions.UndoScopeFactory` opens it, and `Dispatcher` makes handlers start on the UI thread whichever thread calls.
+- **A command declares what a surface asks about it.** `WithAvailability` tells a key, a menu and the palette whether a run with no arguments can start, `runner.CanRun(id)` answers from it, and `WithDescription` tells an agent what the command does and when to prefer it.
 - **`Ran` reports every run** with its request and result, and a request prints to one line of text that `TryParse` reads back.
 - **The package depends on a newer `System.Text.Json` than the .NET 8 runtime ships**, because the schema generator is not in the runtime.
 

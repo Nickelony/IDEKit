@@ -4,21 +4,33 @@ namespace Nickelony.Toolkit.Commands;
 
 /// <summary>Describes one command to the catalog and the runner: its id, kind, display text, parameter schema and handler.</summary>
 /// <remarks>
-/// A descriptor is immutable: <see cref="WithTitle"/> and <see cref="WithCategory"/> return copies. The
+/// A descriptor is immutable: <see cref="WithTitle"/>, <see cref="WithCategory"/>, <see cref="WithDescription"/> and <see cref="WithAvailability"/>
+/// return copies. The
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#targets-are-parameters">commands guide</see> says why a
 /// parameter an agent may omit needs a default value.
 /// </remarks>
 public sealed class CommandDescriptor
 {
 	private readonly CommandInvoker _invoker;
+	private readonly Func<string?>? _availability;
 
-	private CommandDescriptor(string id, CommandKind kind, CommandInvoker invoker, string? title, string? category)
+	private CommandDescriptor(
+		string id,
+		CommandKind kind,
+		CommandInvoker invoker,
+		string? title,
+		string? category,
+		string? description,
+		Func<string?>? availability
+	)
 	{
 		Id = id;
 		Kind = kind;
 		Title = title;
 		Category = category;
+		Description = description;
 		_invoker = invoker;
+		_availability = availability;
 	}
 
 	/// <summary>The id of the command, unique in a catalog; ids compare ordinally.</summary>
@@ -32,6 +44,13 @@ public sealed class CommandDescriptor
 
 	/// <summary>The group a command list shows the command under, such as <c>Rooms</c>, or <see langword="null"/> when it has none.</summary>
 	public string? Category { get; }
+
+	/// <summary>What the command does and when to prefer it over a similar one, or <see langword="null"/> when it has no description.</summary>
+	/// <remarks>
+	/// An agent reads it in the command list before it asks for the schema, so a command an agent can reach carries one. A preset does not inherit the
+	/// description of its target, as it does not inherit the title or the category.
+	/// </remarks>
+	public string? Description { get; }
 
 	/// <summary>Whether the command is a preset of another command, with its arguments filled in.</summary>
 	public bool IsPreset => _invoker.IsPreset;
@@ -52,10 +71,13 @@ public sealed class CommandDescriptor
 	public JsonElement ParameterSchema => _invoker.ParameterSchema;
 
 	/// <summary>Creates a command that takes an arguments record and answers with data.</summary>
-	/// <typeparam name="TArguments">The arguments record, bound from the JSON of the request.</typeparam>
+	/// <typeparam name="TArguments">The arguments record, bound from the JSON of the request. It serializes as a JSON object.</typeparam>
 	/// <typeparam name="TResult">The answer, serialized to JSON.</typeparam>
 	/// <exception cref="ArgumentNullException"><paramref name="handler"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException"><paramref name="id"/> is empty or holds whitespace, or <paramref name="kind"/> is not a defined value.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="id"/> is empty or holds whitespace or a control character, <paramref name="kind"/> is not a defined value, or
+	/// <typeparamref name="TArguments"/> does not serialize as a JSON object, so no request could bind it.
+	/// </exception>
 	/// <remarks>A handler that cannot run now throws <see cref="CommandUnavailableException"/>.</remarks>
 	public static CommandDescriptor Create<TArguments, TResult>(
 		string id,
@@ -65,13 +87,18 @@ public sealed class CommandDescriptor
 	{
 		ArgumentNullException.ThrowIfNull(handler);
 
+		if (!CommandJson.IsObject(typeof(TArguments)))
+			throw new ArgumentException($"The arguments type {typeof(TArguments).Name} must serialize as a JSON object, so a request can bind it.");
+
 		return Build(id, kind, new TypedCommandInvoker<TArguments, TResult>(handler));
 	}
 
 	/// <summary>Creates a command that takes no arguments and answers with data.</summary>
 	/// <typeparam name="TResult">The answer, serialized to JSON.</typeparam>
 	/// <exception cref="ArgumentNullException"><paramref name="handler"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException"><paramref name="id"/> is empty or holds whitespace, or <paramref name="kind"/> is not a defined value.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="id"/> is empty or holds whitespace or a control character, or <paramref name="kind"/> is not a defined value.
+	/// </exception>
 	public static CommandDescriptor Create<TResult>(string id, CommandKind kind, Func<CommandContext, CancellationToken, Task<TResult>> handler)
 	{
 		ArgumentNullException.ThrowIfNull(handler);
@@ -85,7 +112,10 @@ public sealed class CommandDescriptor
 
 	/// <summary>Creates a command that takes no arguments and answers with nothing.</summary>
 	/// <exception cref="ArgumentNullException"><paramref name="handler"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException"><paramref name="id"/> is empty or holds whitespace, or <paramref name="kind"/> is not a defined value.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="id"/> is empty or holds whitespace or a control character, <paramref name="kind"/> is not a defined value, or it is
+	/// <see cref="CommandKind.Query"/>, because a query answers with data.
+	/// </exception>
 	/// <remarks>
 	/// A command answers with data wherever it can. The
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#a-command-returns-data">commands guide</see> says when
@@ -94,6 +124,9 @@ public sealed class CommandDescriptor
 	public static CommandDescriptor CreateWithoutResult(string id, CommandKind kind, Func<CommandContext, CancellationToken, Task> handler)
 	{
 		ArgumentNullException.ThrowIfNull(handler);
+
+		if (kind == CommandKind.Query)
+			throw new ArgumentException("A query answers with data, so it cannot be created without a result.", nameof(kind));
 
 		return Build(
 			id,
@@ -113,9 +146,13 @@ public sealed class CommandDescriptor
 	/// <typeparam name="TArguments">The arguments record of the target.</typeparam>
 	/// <exception cref="ArgumentNullException"><paramref name="target"/> or <paramref name="arguments"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="id"/> is empty or holds whitespace, <paramref name="target"/> is a preset or takes no arguments, or <typeparamref name="TArguments"/> is not its arguments record.
+	/// <paramref name="id"/> is empty or holds whitespace or a control character, <paramref name="target"/> is a preset or takes no arguments, or
+	/// <typeparamref name="TArguments"/> is not its arguments record.
 	/// </exception>
-	/// <remarks>The preset has the kind of its target and runs it whether or not the catalog lists the target.</remarks>
+	/// <remarks>
+	/// The preset has the kind and the availability check of its target and runs it whether or not the catalog lists the target. It has no title,
+	/// category or description until it is given one.
+	/// </remarks>
 	public static CommandDescriptor Preset<TArguments>(string id, CommandDescriptor target, TArguments arguments)
 	{
 		ArgumentNullException.ThrowIfNull(target);
@@ -137,7 +174,9 @@ public sealed class CommandDescriptor
 			);
 		}
 
-		return Build(id, target.Kind, new PresetCommandInvoker(target._invoker, arguments));
+		CommandDescriptor preset = Build(id, target.Kind, new PresetCommandInvoker(target._invoker, arguments));
+
+		return target._availability is { } availability ? preset.WithAvailability(availability) : preset;
 	}
 
 	/// <summary>Returns a copy of the descriptor with a title.</summary>
@@ -148,7 +187,7 @@ public sealed class CommandDescriptor
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(title);
 
-		return new CommandDescriptor(Id, Kind, _invoker, title, Category);
+		return new CommandDescriptor(Id, Kind, _invoker, title, Category, Description, _availability);
 	}
 
 	/// <summary>Returns a copy of the descriptor with a category.</summary>
@@ -159,8 +198,44 @@ public sealed class CommandDescriptor
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(category);
 
-		return new CommandDescriptor(Id, Kind, _invoker, Title, category);
+		return new CommandDescriptor(Id, Kind, _invoker, Title, category, Description, _availability);
 	}
+
+	/// <summary>Returns a copy of the descriptor with a description.</summary>
+	/// <param name="description">What the command does and when to prefer it, in words an agent reads.</param>
+	/// <returns>The copy.</returns>
+	/// <exception cref="ArgumentException"><paramref name="description"/> is <see langword="null"/>, empty or whitespace-only.</exception>
+	public CommandDescriptor WithDescription(string description)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(description);
+
+		return new CommandDescriptor(Id, Kind, _invoker, Title, Category, description, _availability);
+	}
+
+	/// <summary>Returns a copy of the descriptor with the check that tells whether a run without arguments can start now.</summary>
+	/// <param name="getUnavailableReason">
+	/// Returns <see langword="null"/> when the command can run, and otherwise the reason it cannot, in words that say what to change. It runs on the
+	/// dispatcher thread of the runner, so it reads host state without marshaling, and it stays cheap because a key press, a menu and a palette
+	/// listing ask for it.
+	/// </param>
+	/// <returns>The copy.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="getUnavailableReason"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The check answers one question: can a run with no arguments start. A run with arguments skips it, and its handler decides, because only the
+	/// handler can tell whether the arguments name something that exists. The
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#availability">commands guide</see> owns the rest.
+	/// </remarks>
+	public CommandDescriptor WithAvailability(Func<string?> getUnavailableReason)
+	{
+		ArgumentNullException.ThrowIfNull(getUnavailableReason);
+
+		return new CommandDescriptor(Id, Kind, _invoker, Title, Category, Description, getUnavailableReason);
+	}
+
+	/// <summary>Asks the availability check why a run without arguments cannot start now.</summary>
+	/// <returns>The reason, or <see langword="null"/> when the command can run or declares no check.</returns>
+	/// <remarks>The method calls the check of the host, so an exception of the check reaches the caller.</remarks>
+	public string? GetUnavailableReason() => _availability?.Invoke();
 
 	internal bool TryBindArguments(JsonElement? json, out object? arguments, out string? error) => _invoker.TryBindArguments(json, out arguments, out error);
 
@@ -173,12 +248,17 @@ public sealed class CommandDescriptor
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(id);
 
-		if (id.Any(char.IsWhiteSpace))
-			throw new ArgumentException($"The command id '{id}' must not hold whitespace, so it stays one token wherever it is written.", nameof(id));
+		if (!CommandRequestText.IsValidId(id))
+		{
+			throw new ArgumentException(
+				$"The command id '{id}' must not hold whitespace or a control character, so it stays one token wherever it is written.",
+				nameof(id)
+			);
+		}
 
 		if (!Enum.IsDefined(kind))
 			throw new ArgumentException("The kind must be a defined value.", nameof(kind));
 
-		return new CommandDescriptor(id, kind, invoker, title: null, category: null);
+		return new CommandDescriptor(id, kind, invoker, title: null, category: null, description: null, availability: null);
 	}
 }

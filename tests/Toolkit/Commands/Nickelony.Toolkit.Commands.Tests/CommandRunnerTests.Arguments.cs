@@ -181,17 +181,34 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public async Task RunAsync_AnArgumentsTypeTheSerializerCannotBind_ReportsFailedBecauseTheFaultIsTheHosts()
+	public async Task RunAsync_AnArgumentsRecordThatChecksItsOwnRange_ReportsInvalidArgumentsWithTheReason()
 	{
+		var handlerRuns = 0;
+
 		CommandRunner runner = CreateRunner(
 			null,
-			CommandDescriptor.Create<Func<int>, int>("view.broken", CommandKind.Query, (_, _, _) => Task.FromResult(0))
+			CommandDescriptor.Create<CheckedArguments, int>(
+				"view.zoom",
+				CommandKind.Action,
+				(_, _, _) =>
+				{
+					handlerRuns++;
+
+					return Task.FromResult(1);
+				}
+			)
 		);
 
-		CommandRunResult result = await runner.RunAsync(TestCommands.Request("view.broken", "{}"));
+		CommandRunResult result = await runner.RunAsync(TestCommands.Request("view.zoom", """{"percent":900}"""));
+		CommandRunResult fine = await runner.RunAsync(TestCommands.Request("view.zoom", """{"percent":50}"""));
 
-		Assert.AreEqual(CommandRunOutcome.Failed, result.Outcome);
-		Assert.IsNotNull(result.Exception);
+		Assert.AreEqual(CommandRunOutcome.InvalidArguments, result.Outcome);
+		Assert.IsNotNull(result.Message);
+		Assert.Contains("Invalid arguments", result.Message);
+		Assert.Contains("percent", result.Message);
+		Assert.IsNull(result.Exception);
+		Assert.AreEqual(CommandRunOutcome.Completed, fine.Outcome);
+		Assert.AreEqual(1, handlerRuns);
 	}
 
 	[TestMethod]
@@ -207,4 +224,9 @@ public sealed partial class CommandRunnerTests
 	}
 
 	private sealed record DirectionArguments(TestCommands.Direction Direction);
+
+	private sealed record CheckedArguments(int Percent)
+	{
+		public int Percent { get; } = Percent is >= 10 and <= 400 ? Percent : throw new ArgumentOutOfRangeException(nameof(Percent), "The zoom is 10 to 400 percent.");
+	}
 }

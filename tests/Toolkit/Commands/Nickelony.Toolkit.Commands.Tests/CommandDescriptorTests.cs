@@ -14,6 +14,7 @@ public sealed class CommandDescriptorTests
 		Assert.AreEqual(CommandKind.Interactive, descriptor.Kind);
 		Assert.IsNull(descriptor.Title);
 		Assert.IsNull(descriptor.Category);
+		Assert.IsNull(descriptor.Description);
 		Assert.IsFalse(descriptor.IsPreset);
 	}
 
@@ -42,6 +43,57 @@ public sealed class CommandDescriptorTests
 
 		Assert.Contains("rooms rotate", exception.Message);
 		Assert.AreEqual("id", exception.ParamName);
+	}
+
+	[TestMethod]
+	[DataRow("rooms\u0007rotate")]
+	[DataRow("rooms.rotate\u007f")]
+	[DataRow("\u0085rooms")]
+	public void Create_AnIdWithAControlCharacter_Throws(string id)
+	{
+		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => CommandDescriptor.Create<int>(id, CommandKind.Action, (_, _) => Task.FromResult(1)));
+
+		Assert.AreEqual("id", exception.ParamName);
+		Assert.Contains("control character", exception.Message);
+	}
+
+	[TestMethod]
+	public void Create_AnIdWithNonAsciiLetters_IsAccepted()
+	{
+		CommandDescriptor descriptor = CommandDescriptor.Create<int>("räume.drehen", CommandKind.Action, (_, _) => Task.FromResult(1));
+
+		Assert.AreEqual("räume.drehen", descriptor.Id);
+	}
+
+	[TestMethod]
+	public void Create_AnArgumentsTypeThatIsNoJsonObject_Throws()
+	{
+		AssertArgumentsTypeIsRefused<int>();
+		AssertArgumentsTypeIsRefused<string>();
+		AssertArgumentsTypeIsRefused<int[]>();
+		AssertArgumentsTypeIsRefused<Func<int>>();
+	}
+
+	[TestMethod]
+	public void Create_ArgumentsRecordsAndClasses_AreAccepted()
+	{
+		CommandDescriptor record = CommandDescriptor.Create<TestCommands.RotateRoomsArguments, int>("rooms.rotate", CommandKind.Action, (_, _, _) => Task.FromResult(1));
+		CommandDescriptor type = CommandDescriptor.Create<TestCommands.ClassArguments, int>("rooms.title", CommandKind.Action, (_, _, _) => Task.FromResult(1));
+
+		Assert.AreEqual("rooms.rotate", record.Id);
+		Assert.AreEqual("rooms.title", type.Id);
+	}
+
+	[TestMethod]
+	public void CreateWithoutResult_AQuery_ThrowsBecauseAQueryAnswersWithData()
+	{
+		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() =>
+			CommandDescriptor.CreateWithoutResult("view.read", CommandKind.Query, (_, _) => Task.CompletedTask)
+		);
+
+		Assert.AreEqual("kind", exception.ParamName);
+		Assert.AreEqual(CommandKind.Action, CommandDescriptor.CreateWithoutResult("view.act", CommandKind.Action, (_, _) => Task.CompletedTask).Kind);
+		Assert.AreEqual(CommandKind.Interactive, CommandDescriptor.CreateWithoutResult("view.ask", CommandKind.Interactive, (_, _) => Task.CompletedTask).Kind);
 	}
 
 	[TestMethod]
@@ -102,6 +154,110 @@ public sealed class CommandDescriptorTests
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => s_rotate.WithTitle(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => s_rotate.WithCategory(null!));
+	}
+
+	[TestMethod]
+	public void WithDescription_ReturnsACopyThatKeepsTheOtherTextAndTheHandler()
+	{
+		CommandDescriptor titled = s_rotate.WithTitle("Rotate rooms").WithCategory("Rooms");
+		CommandDescriptor described = titled.WithDescription("Turns rooms by quarter turns.");
+
+		Assert.IsNull(titled.Description);
+		Assert.AreEqual("Turns rooms by quarter turns.", described.Description);
+		Assert.AreEqual("Rotate rooms", described.Title);
+		Assert.AreEqual("Rooms", described.Category);
+		Assert.AreEqual("Turns rooms by quarter turns.", described.WithTitle("Other").Description);
+		Assert.AreEqual("Turns rooms by quarter turns.", described.WithCategory("Other").Description);
+		Assert.AreNotSame(titled, described);
+	}
+
+	[TestMethod]
+	[DataRow("")]
+	[DataRow(" ")]
+	public void WithDescription_BlankText_Throws(string text)
+	{
+		Assert.ThrowsExactly<ArgumentException>(() => s_rotate.WithDescription(text));
+	}
+
+	[TestMethod]
+	public void WithDescription_NullText_Throws()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() => s_rotate.WithDescription(null!));
+	}
+
+	[TestMethod]
+	public void Preset_DoesNotInheritTheTitleTheCategoryOrTheDescriptionOfItsTarget()
+	{
+		CommandDescriptor target = s_rotate.WithTitle("Rotate rooms").WithCategory("Rooms").WithDescription("Turns rooms.");
+
+		CommandDescriptor preset = CommandDescriptor.Preset("rooms.rotateClockwise", target, new TestCommands.RotateRoomsArguments(-1));
+
+		Assert.IsNull(preset.Title);
+		Assert.IsNull(preset.Category);
+		Assert.IsNull(preset.Description);
+	}
+
+	[TestMethod]
+	public void GetUnavailableReason_WithNoCheck_IsNull()
+	{
+		Assert.IsNull(s_rotate.GetUnavailableReason());
+	}
+
+	[TestMethod]
+	public void WithAvailability_ReturnsACopyWhoseCheckIsAskedEachTimeAndWhichKeepsTheText()
+	{
+		string? reason = "No rooms are selected.";
+		CommandDescriptor described = s_rotate.WithTitle("Rotate rooms").WithDescription("Turns rooms.");
+		CommandDescriptor checkedDescriptor = described.WithAvailability(() => reason);
+
+		Assert.IsNull(described.GetUnavailableReason(), "The original declares no check.");
+		Assert.AreEqual("No rooms are selected.", checkedDescriptor.GetUnavailableReason());
+
+		reason = null;
+
+		Assert.IsNull(checkedDescriptor.GetUnavailableReason());
+		Assert.AreEqual("Rotate rooms", checkedDescriptor.Title);
+		Assert.AreEqual("Turns rooms.", checkedDescriptor.Description);
+	}
+
+	[TestMethod]
+	public void WithAvailability_TheCheckSurvivesACopyWithTitleCategoryAndDescription()
+	{
+		CommandDescriptor checkedDescriptor = s_rotate.WithAvailability(() => "Busy.");
+
+		Assert.AreEqual("Busy.", checkedDescriptor.WithTitle("T").GetUnavailableReason());
+		Assert.AreEqual("Busy.", checkedDescriptor.WithCategory("C").GetUnavailableReason());
+		Assert.AreEqual("Busy.", checkedDescriptor.WithDescription("D").GetUnavailableReason());
+	}
+
+	[TestMethod]
+	public void WithAvailability_ANullCheck_Throws()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() => s_rotate.WithAvailability(null!));
+	}
+
+	[TestMethod]
+	public void GetUnavailableReason_ACheckThatThrows_ReachesTheCaller()
+	{
+		CommandDescriptor broken = s_rotate.WithAvailability(() => throw new InvalidOperationException("The selection is gone."));
+
+		Assert.ThrowsExactly<InvalidOperationException>(() => broken.GetUnavailableReason());
+	}
+
+	[TestMethod]
+	public void Preset_CopiesTheAvailabilityCheckOfItsTarget()
+	{
+		string? reason = "No rooms are selected.";
+		CommandDescriptor target = s_rotate.WithAvailability(() => reason);
+
+		CommandDescriptor preset = CommandDescriptor.Preset("rooms.rotateClockwise", target, new TestCommands.RotateRoomsArguments(-1));
+
+		Assert.AreEqual("No rooms are selected.", preset.GetUnavailableReason());
+
+		reason = null;
+
+		Assert.IsNull(preset.GetUnavailableReason());
+		Assert.IsNull(CommandDescriptor.Preset("rooms.plain", s_rotate, new TestCommands.RotateRoomsArguments(-1)).GetUnavailableReason());
 	}
 
 	[TestMethod]
@@ -203,6 +359,15 @@ public sealed class CommandDescriptorTests
 	{
 		Assert.IsFalse(s_rotate.WithTitle("Rotate").WithCategory("Rooms").RunsWithoutArguments);
 		Assert.IsTrue(TestCommands.Parameterless("view.reset", (_, _) => Task.FromResult(1)).WithTitle("Reset").RunsWithoutArguments);
+	}
+
+	private static void AssertArgumentsTypeIsRefused<TArguments>()
+	{
+		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() =>
+			CommandDescriptor.Create<TArguments, int>("view.broken", CommandKind.Query, (_, _, _) => Task.FromResult(1))
+		);
+
+		Assert.Contains("JSON object", exception.Message);
 	}
 
 	[TestMethod]

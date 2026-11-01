@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The package references `Nickelony.Toolkit.QuickPick` and `Nickelony.Toolkit.Commands`, and no key-binding, UI-toolkit or `CodeKit` package. The shortcut text and the title are delegates, so a host joins the palette to its key bindings and its translations in one line each.
+The package references `Nickelony.Toolkit.QuickPick` and `Nickelony.Toolkit.Commands`, and no key-binding, UI-toolkit or `CodeKit` package. The title, the category and the shortcut text are hooks, so a host joins the palette to its key bindings and its translations in one line each.
 
 ## Getting started
 
@@ -41,10 +41,12 @@ Dictionary<string, string> german = new() { ["file.save"] = "Speichern" };
 Dictionary<string, string> shortcuts = new() { ["file.save"] = "Ctrl+S" };
 
 var palette = new CommandQuickPickProvider(
-    catalog,
     runner,
-    getTitle: descriptor => german.GetValueOrDefault(descriptor.Id) ?? descriptor.Title ?? descriptor.Id,
-    getShortcutText: id => shortcuts.GetValueOrDefault(id)
+    new CommandQuickPickHooks
+    {
+        GetTitle = descriptor => german.GetValueOrDefault(descriptor.Id),
+        GetShortcutText = descriptor => shortcuts.GetValueOrDefault(descriptor.Id),
+    }
 );
 
 // A UI host offers it to its controller: new QuickPickController([new QuickPickMode(palette)]).
@@ -59,9 +61,11 @@ await palette.AcceptAsync(new QuickPickAcceptRequest(items[0], string.Empty)); /
 
 - **The palette lists only what a person can run.** A command whose arguments have a required member stays out, because a palette cannot ask for one. A preset of such a command is listed.
 - **Queries stay out by default.** A query answers with data that the palette does not show. Set `CommandQuickPickOptions.IncludeQueries` for a host that reads the answer from `Ran`.
-- **Titles, shortcuts and availability are read on every listing.** A language switch or a rebound key shows the next time the palette lists, and the delegates run on the thread of the controller.
+- **The palette lists the catalog of the runner.** It lists exactly what the runner runs, and a host that wants a narrower palette than its keys gives the provider a second runner over a narrower catalog.
+- **Titles, categories, shortcuts and availability are read on every listing.** A language switch or a rebound key shows the next time the palette lists, and the hooks run on the thread of the controller.
+- **A command that cannot start now is dimmed.** The `WithAvailability` check of its descriptor supplies the reason, which the row shows as its detail line.
 - **Accepting starts the command and returns.** The palette has closed by then, and `CommandRunner.Ran` reports a command that failed or was unavailable.
-- **A delegate that returns no title shows the command id.**
+- **A hook that returns no text shows the text of the descriptor.** Without a title that is the command id.
 
 The [quick pick guide](https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#the-command-palette) owns the rows, the modes and the controller, and the [commands guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md) owns the commands.
 

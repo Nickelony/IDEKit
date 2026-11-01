@@ -389,7 +389,7 @@ public sealed class SampleAgentCommandTests
 	}
 
 	[TestMethod]
-	public async Task AgentCatalog_KeepsTheBridgeCommandsAndTheRunCommandFromAnAgent()
+	public async Task IsExposedToAgents_KeepsTheBridgeCommandsAndTheRunCommandFromAnAgent()
 	{
 		using var directory = new TemporaryDirectory("sample-");
 
@@ -398,7 +398,7 @@ public sealed class SampleAgentCommandTests
 
 			workbench =>
 			{
-				string[] ids = [.. workbench.AgentCatalog.Descriptors.Select(command => command.Id)];
+				string[] ids = [.. workbench.Catalog.Descriptors.Where(SampleWorkbench.IsExposedToAgents).Select(command => command.Id)];
 
 				foreach (string id in new[] { SampleCommandIds.Run, SampleCommandIds.StartAgentBridge, SampleCommandIds.StopAgentBridge })
 				{
@@ -408,6 +408,54 @@ public sealed class SampleAgentCommandTests
 
 				foreach (string id in new[] { SampleCommandIds.ReplaceRange, SampleCommandIds.ReadDocument, SampleCommandIds.Save })
 					Assert.Contains(id, ids);
+
+				return Task.CompletedTask;
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task EveryCommandAnAgentReaches_CarriesADescription()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			workbench =>
+			{
+				// The bridge refuses an interactive command and a preset, so an agent never reads their descriptions.
+				CommandDescriptor[] reached =
+				[
+					.. workbench.Catalog.Descriptors.Where(SampleWorkbench.IsExposedToAgents).Where(command => command is { Kind: not CommandKind.Interactive, IsPreset: false }),
+				];
+
+				Assert.IsNotEmpty(reached);
+
+				foreach (CommandDescriptor command in reached)
+					Assert.IsFalse(string.IsNullOrWhiteSpace(command.Description), $"{command.Id} has no description.");
+
+				return Task.CompletedTask;
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task TheDescriptionOfReplaceText_CallsItTheSafeWayAndTheOneOfReplaceRangePointsAtIt()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			workbench =>
+			{
+				Assert.IsTrue(workbench.Catalog.TryGetDescriptor(SampleCommandIds.ReplaceText, out CommandDescriptor? replaceText));
+				Assert.IsTrue(workbench.Catalog.TryGetDescriptor(SampleCommandIds.ReplaceRange, out CommandDescriptor? replaceRange));
+				Assert.Contains("safe way", replaceText.Description!);
+				Assert.Contains("exactly once", replaceText.Description!);
+				Assert.Contains(SampleCommandIds.ReplaceText, replaceRange.Description!);
+				Assert.Contains("Prefer", replaceRange.Description!);
 
 				return Task.CompletedTask;
 			}
@@ -425,7 +473,7 @@ public sealed class SampleAgentCommandTests
 
 			async workbench =>
 			{
-				await using Nickelony.Toolkit.Commands.Mcp.CommandMcpServer other = Nickelony.Toolkit.Commands.Mcp.CommandMcpServer.Start(name, workbench.Runner, workbench.AgentCatalog);
+				await using Nickelony.Toolkit.Commands.Mcp.CommandMcpServer other = Nickelony.Toolkit.Commands.Mcp.CommandMcpServer.Start(name, workbench.Runner, SampleWorkbench.IsExposedToAgents);
 
 				var messages = new List<string>();
 				workbench.StatusChanged += (_, e) => messages.Add(e.Message);

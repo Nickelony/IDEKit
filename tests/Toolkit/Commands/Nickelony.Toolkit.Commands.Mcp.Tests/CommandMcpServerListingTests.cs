@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using ModelContextProtocol;
 using ModelContextProtocol.Client;
@@ -38,7 +37,7 @@ public sealed class CommandMcpServerListingTests
 	}
 
 	[TestMethod]
-	public async Task ListCommands_ShowsIdKindTitleAndCategoryOfEachQueryAndAction()
+	public async Task ListCommands_ShowsIdKindTitleCategoryAndDescriptionOfEachQueryAndAction()
 	{
 		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
 		McpClient client = await host.ConnectAsync();
@@ -47,10 +46,10 @@ public sealed class CommandMcpServerListingTests
 
 		Assert.AreNotEqual(true, result.IsError);
 		string[] lines = result.Text().Split('\n');
-		Assert.AreEqual("Showing 1-9 of 9 commands.", lines[0]);
-		CollectionAssert.Contains(lines, "rooms.rotate | action | Rotate rooms | Rooms");
-		CollectionAssert.Contains(lines, "rooms.list | query | List rooms | Rooms");
-		CollectionAssert.Contains(lines, "view.capture | query | - | -");
+		Assert.AreEqual("Showing 1-10 of 10 commands.", lines[0]);
+		CollectionAssert.Contains(lines, "rooms.rotate | action | Rotate rooms | Rooms | Turns rooms by quarter turns. Prefer it to editing the sectors.");
+		CollectionAssert.Contains(lines, "rooms.list | query | List rooms | Rooms | -");
+		CollectionAssert.Contains(lines, "view.capture | query | - | - | -");
 	}
 
 	[TestMethod]
@@ -113,7 +112,7 @@ public sealed class CommandMcpServerListingTests
 
 		string[] firstLines = first.Split('\n');
 		Assert.AreEqual("Showing 1-100 of 250 commands.", firstLines[0]);
-		Assert.AreEqual("c.000 | query | - | -", firstLines[1]);
+		Assert.AreEqual("c.000 | query | - | - | -", firstLines[1]);
 		Assert.AreEqual("Pass offset 100 to read the next page, or filter to narrow the list.", firstLines[^1]);
 		Assert.AreEqual(102, firstLines.Length);
 
@@ -220,9 +219,9 @@ public sealed class CommandMcpServerListingTests
 	[TestMethod]
 	public async Task ListCommands_ReflectsACatalogThatChangesWhileTheServerRuns()
 	{
-		var catalog = new GrowingCatalog();
+		var catalog = new FakeGrowingCatalog(CommandDescriptor.Create<int>("first.query", CommandKind.Query, (_, _) => Task.FromResult(0)));
 
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All(), bridgeCatalog: catalog);
+		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All(), catalog: catalog);
 		McpClient client = await host.ConnectAsync();
 
 		Assert.StartsWith("Showing 1-1 of 1 commands.", (await client.CallAsync("list_commands")).Text());
@@ -233,36 +232,5 @@ public sealed class CommandMcpServerListingTests
 
 		Assert.StartsWith("Showing 1-2 of 2 commands.", text);
 		Assert.Contains("late.query", text);
-	}
-
-	private sealed class GrowingCatalog : ICommandCatalog
-	{
-		private readonly List<CommandDescriptor> _descriptors =
-		[
-			CommandDescriptor.Create<int>("first.query", CommandKind.Query, (_, _) => Task.FromResult(0)),
-		];
-
-		public IReadOnlyList<CommandDescriptor> Descriptors
-		{
-			get
-			{
-				lock (_descriptors)
-					return [.. _descriptors];
-			}
-		}
-
-		public bool TryGetDescriptor(string id, [NotNullWhen(true)] out CommandDescriptor? descriptor)
-		{
-			lock (_descriptors)
-				descriptor = _descriptors.Find(candidate => candidate.Id == id);
-
-			return descriptor is not null;
-		}
-
-		public void Add(CommandDescriptor descriptor)
-		{
-			lock (_descriptors)
-				_descriptors.Add(descriptor);
-		}
 	}
 }

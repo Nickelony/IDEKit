@@ -65,8 +65,8 @@ precedence rule beyond the two-probe lookup in section 2.2.
 A lookup is two exact probes: the active token first, then the always-active context.
 
 ```text
-TryGetCommand(chord, null)       -> probe (always, chord)
-TryGetCommand(chord, "geometry") -> probe ("geometry", chord); if miss, probe (always, chord)
+TryGetCommandId(chord, null)       -> probe (always, chord)
+TryGetCommandId(chord, "geometry") -> probe ("geometry", chord); if miss, probe (always, chord)
 ```
 
 The order decides one asymmetric case. A context-scoped command's override, under
@@ -117,7 +117,7 @@ Comparison is `StringComparison.Ordinal`, matching the comparison of command ids
 ### 3.3 `IKeyBindingResolver` / `IKeyBindingService` / `KeyBindingService`
 
 ```csharp
-bool TryGetCommand(KeyChord keyChord, string? context, [NotNullWhen(true)] out string? commandId);
+bool TryGetCommandId(KeyChord keyChord, string? context, [NotNullWhen(true)] out string? commandId);
 bool IsChordPrefix(KeyChord keyChord, string? context, Func<string, bool> commandPredicate);
 ```
 
@@ -165,15 +165,15 @@ the buffer is cleared before the stroke is considered, so the stroke starts a fr
 Re-validating the buffered strokes against the new mode would resurrect a chord the user never started there,
 and the strokes' meaning is mode-specific by assumption.
 
-**A context-scoped command that cannot execute still falls through.** The dispatcher consults its
-`CanExecuteCommand` predicate after the context has matched, and a command it rejects does not consume the
+**A context-scoped command that cannot run still falls through.** The dispatcher consults its
+`CanRunCommand` predicate after the context has matched, and a command it rejects does not consume the
 stroke: the dispatcher reports `NotHandled` and leaves the stroke for the next dispatcher in a chain. The
 first stroke of a chord follows the same rule: the dispatcher buffers it only when a command under that
 prefix, in the active or the always-active context, passes the predicate, so a chord that cannot run never blocks a lower
 dispatcher's own binding of the stroke.
 
-A stroke that completed a chord whose command cannot execute drops the buffered chord instead of leaving it
-armed, because the chord is complete and no executable bound chord extends it.
+A stroke that completed a chord whose command cannot run drops the buffered chord instead of leaving it
+armed, because the chord is complete and no bound chord that can run extends it.
 
 ### 3.5 `KeyBindingDispatcherChain`
 
@@ -199,7 +199,7 @@ The ordinary priority walk runs only after the pending-chord scan, so a pending 
 always receives its continuation first.
 
 When the chain abandons the buffer, it calls `CancelPendingChord` itself rather than relying on the
-dispatcher's own context-change check, so the stale buffer cannot execute the stroke inside the pending
+dispatcher's own context-change check, so the stale buffer cannot dispatch the stroke inside the pending
 dispatcher before the higher-priority contexts get their turn. The dispatcher keeps its own check because a
 host can use it without a chain.
 
@@ -214,7 +214,7 @@ KeyStrokeDispatchOutcome HandleKeyDown(this IKeyBindingDispatcher dispatcher,
 ```
 
 The context is a required parameter; `options` is optional and selects the auto-repeat and AltGr filters.
-The adapter never marks the event handled: the caller marks `Handled` for both `Executed` and `Pending`.
+The adapter never marks the event handled: the caller marks `Handled` for both `Dispatched` and `Pending`.
 `IKeyBindingDispatcher` carries the `Dispatch` member that `KeyBindingDispatcher` and
 `KeyBindingDispatcherChain` share, so one extension feeds a single dispatcher or a chain.
 

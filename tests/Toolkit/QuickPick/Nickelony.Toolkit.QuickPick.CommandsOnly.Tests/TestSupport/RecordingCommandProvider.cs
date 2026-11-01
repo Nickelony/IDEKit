@@ -7,7 +7,7 @@ namespace Nickelony.Toolkit.QuickPick.CommandsOnly.Tests;
 internal sealed class RecordingCommandProvider(params string[] names) : IQuickPickProvider
 {
 	/// <summary>The commands the controller accepted, in order.</summary>
-	public List<string> Executed { get; } = [];
+	public List<string> Accepted { get; } = [];
 
 	public string Prefix => string.Empty;
 
@@ -20,7 +20,7 @@ internal sealed class RecordingCommandProvider(params string[] names) : IQuickPi
 
 	public Task AcceptAsync(QuickPickAcceptRequest request, CancellationToken cancellationToken = default)
 	{
-		Executed.Add(request.Item.Key);
+		Accepted.Add(request.Item.Key);
 		return Task.CompletedTask;
 	}
 }

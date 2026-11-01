@@ -1,8 +1,9 @@
+using System.Globalization;
 using Nickelony.Toolkit.Commands;
 
 namespace Nickelony.Toolkit.QuickPick.Commands.Tests;
 
-/// <summary>Covers what the palette lists: the text of each item, its order, and the delegates that supply the title, the shortcut and the availability.</summary>
+/// <summary>Covers what the palette lists: the text of each item, its order, and the hooks and availability checks that supply the title, the category, the shortcut and the reason.</summary>
 [TestClass]
 public sealed partial class CommandQuickPickProviderTests
 {
@@ -12,17 +13,15 @@ public sealed partial class CommandQuickPickProviderTests
 
 	private static CommandQuickPickProvider CreateProvider(
 		ICommandCatalog catalog,
-		Func<CommandDescriptor, string>? getTitle = null,
-		Func<string, string?>? getShortcutText = null,
-		Func<CommandDescriptor, bool>? isEnabled = null,
+		CommandQuickPickHooks? hooks = null,
 		CommandQuickPickOptions? options = null
-	) => new(catalog, new CommandRunner(catalog), getTitle, getShortcutText, isEnabled, options);
+	) => new(new CommandRunner(catalog), hooks, options);
 
 	[TestMethod]
 	public async Task GetItemsAsync_ACommand_ShowsItsTitleItsCategoryItsShortcutAndItsId()
 	{
 		var catalog = new CommandCatalog([TestCommands.Simple("file.save", "Save", "File")]);
-		CommandQuickPickProvider provider = CreateProvider(catalog, getShortcutText: id => id == "file.save" ? "Ctrl+S" : null);
+		CommandQuickPickProvider provider = CreateProvider(catalog, new CommandQuickPickHooks { GetShortcutText = descriptor => descriptor.Id == "file.save" ? "Ctrl+S" : null });
 
 		QuickPickItem item = (await ListAsync(provider)).Single();
 
@@ -32,6 +31,7 @@ public sealed partial class CommandQuickPickProviderTests
 		Assert.AreEqual("File", item.IconKey);
 		Assert.AreEqual("Ctrl+S", item.TrailingText);
 		Assert.IsTrue(item.IsEnabled);
+		Assert.IsNull(item.Detail);
 		Assert.AreEqual("other", item.Group?.Id);
 		Assert.AreEqual("other commands", item.Group?.Label);
 	}
@@ -65,35 +65,91 @@ public sealed partial class CommandQuickPickProviderTests
 	}
 
 	[TestMethod]
+	public async Task GetItemsAsync_TheOrderFollowsTheCurrentUiCulture()
+	{
+		var catalog = new CommandCatalog([TestCommands.Simple("a.z", "Zebra"), TestCommands.Simple("b.a", "Äpfel"), TestCommands.Simple("c.o", "Orange")]);
+		CommandQuickPickProvider provider = CreateProvider(catalog);
+		CultureInfo original = CultureInfo.CurrentUICulture;
+
+		try
+		{
+			CultureInfo.CurrentUICulture = new CultureInfo("de-DE");
+			IReadOnlyList<QuickPickItem> german = await ListAsync(provider);
+
+			CultureInfo.CurrentUICulture = new CultureInfo("sv-SE");
+			IReadOnlyList<QuickPickItem> swedish = await ListAsync(provider);
+
+			Assert.AreSequenceEqual(["b.a", "c.o", "a.z"], [.. german.Select(item => item.Key)], "German sorts the umlaut with its base letter.");
+			Assert.AreSequenceEqual(["c.o", "a.z", "b.a"], [.. swedish.Select(item => item.Key)], "Swedish sorts the umlaut after z.");
+		}
+		finally
+		{
+			CultureInfo.CurrentUICulture = original;
+		}
+	}
+
+	[TestMethod]
 	public async Task GetItemsAsync_AnEmptyShortcutShowsNone()
 	{
 		var catalog = new CommandCatalog([TestCommands.Simple("file.save", "Save")]);
 
-		QuickPickItem item = (await ListAsync(CreateProvider(catalog, getShortcutText: _ => string.Empty))).Single();
+		QuickPickItem item = (await ListAsync(CreateProvider(catalog, new CommandQuickPickHooks { GetShortcutText = _ => string.Empty }))).Single();
 
 		Assert.IsNull(item.TrailingText);
 	}
 
 	[TestMethod]
-	public async Task GetItemsAsync_TheTitleDelegateReplacesTheTitleOfTheDescriptor()
+	public async Task GetItemsAsync_TheTitleHookReplacesTheTitleOfTheDescriptor()
 	{
 		var catalog = new CommandCatalog([TestCommands.Simple("file.save", "Save")]);
 
-		QuickPickItem item = (await ListAsync(CreateProvider(catalog, getTitle: descriptor => $"{descriptor.Id}: {descriptor.Title}"))).Single();
+		QuickPickItem item = (
+			await ListAsync(CreateProvider(catalog, new CommandQuickPickHooks { GetTitle = descriptor => $"{descriptor.Id}: {descriptor.Title}" }))
+		).Single();
 
 		Assert.AreEqual("file.save: Save", item.Label);
 	}
 
 	[TestMethod]
-	public async Task GetItemsAsync_ATitleDelegateThatReturnsNoTextShowsTheId()
+	public async Task GetItemsAsync_ATitleHookThatReturnsNoText_ShowsTheTitleOfTheDescriptorAndWithoutOneTheId()
 	{
-		var catalog = new CommandCatalog([TestCommands.Simple("a.empty", "A"), TestCommands.Simple("b.blank", "B"), TestCommands.Simple("c.null", "C")]);
+		var catalog = new CommandCatalog([
+			TestCommands.Simple("a.empty", "A"),
+			TestCommands.Simple("b.blank", "B"),
+			TestCommands.Simple("c.null", "C"),
+			TestCommands.Simple("d.untitled"),
+		]);
 
 		IReadOnlyList<QuickPickItem> items = await ListAsync(
-			CreateProvider(catalog, getTitle: descriptor => descriptor.Id switch { "a.empty" => string.Empty, "b.blank" => "   ", _ => null! })
+			CreateProvider(
+				catalog,
+				new CommandQuickPickHooks { GetTitle = descriptor => descriptor.Id switch { "a.empty" => string.Empty, "b.blank" => "   ", _ => null } }
+			)
 		);
 
-		Assert.AreSequenceEqual(["a.empty", "b.blank", "c.null"], [.. items.Select(item => item.Label)]);
+		Assert.AreSequenceEqual(["A", "B", "C", "d.untitled"], [.. items.Select(item => item.Label)]);
+	}
+
+	[TestMethod]
+	public async Task GetItemsAsync_TheCategoryHookTranslatesTheDescriptionAndLeavesTheIconKeyAlone()
+	{
+		var catalog = new CommandCatalog([TestCommands.Simple("file.save", "Save", "File"), TestCommands.Simple("edit.undo", "Undo", "Edit"), TestCommands.Simple("view.zoom", "Zoom")]);
+
+		var hooks = new CommandQuickPickHooks
+		{
+			GetCategory = descriptor => descriptor.Category switch { "File" => "Datei", "Edit" => " ", _ => "Ansicht" },
+		};
+
+		IReadOnlyList<QuickPickItem> items = await ListAsync(CreateProvider(catalog, hooks));
+		QuickPickItem save = items.Single(item => item.Key == "file.save");
+		QuickPickItem undo = items.Single(item => item.Key == "edit.undo");
+		QuickPickItem zoom = items.Single(item => item.Key == "view.zoom");
+
+		Assert.AreEqual("Datei", save.Description);
+		Assert.AreEqual("File", save.IconKey, "A translation does not change the icon.");
+		Assert.AreEqual("Edit", undo.Description, "A blank text shows the category of the descriptor.");
+		Assert.AreEqual("Ansicht", zoom.Description);
+		Assert.IsNull(zoom.IconKey);
 	}
 
 	[TestMethod]
@@ -117,8 +173,12 @@ public sealed partial class CommandQuickPickProviderTests
 
 		CommandQuickPickProvider provider = CreateProvider(
 			catalog,
-			getTitle: descriptor => titles[language][descriptor.Id],
-			getShortcutText: id => shortcuts[language].GetValueOrDefault(id)
+
+			new CommandQuickPickHooks
+			{
+				GetTitle = descriptor => titles[language][descriptor.Id],
+				GetShortcutText = descriptor => shortcuts[language].GetValueOrDefault(descriptor.Id),
+			}
 		);
 
 		IReadOnlyList<QuickPickItem> english = await ListAsync(provider);
@@ -152,79 +212,143 @@ public sealed partial class CommandQuickPickProviderTests
 	}
 
 	[TestMethod]
-	public async Task GetItemsAsync_TheAvailabilityDelegateDimsAnItem()
+	public async Task GetItemsAsync_ListsTheCatalogOfTheRunnerAndNoOther()
 	{
-		var catalog = new CommandCatalog([TestCommands.Simple("file.save", "Save"), TestCommands.Simple("edit.format", "Format")]);
-		bool hasDocument = false;
+		var wide = new CommandCatalog([TestCommands.Simple("file.save", "Save"), TestCommands.Simple("run.command", "Run command")]);
+		var narrow = new CommandCatalog([TestCommands.Simple("file.save", "Save")]);
 
-		CommandQuickPickProvider provider = CreateProvider(catalog, isEnabled: descriptor => descriptor.Id != "edit.format" || hasDocument);
+		Assert.AreSequenceEqual(["run.command", "file.save"], await KeysAsync(CreateProvider(wide)));
+		Assert.AreSequenceEqual(["file.save"], await KeysAsync(CreateProvider(narrow)));
+	}
+
+	[TestMethod]
+	public async Task GetItemsAsync_ACommandWhoseCheckNamesAReason_IsDimmedWithTheReasonAsItsDetail()
+	{
+		string? reason = "Open a document first.";
+		var catalog = new CommandCatalog([TestCommands.Simple("file.save", "Save"), TestCommands.Simple("edit.format", "Format", availability: () => reason)]);
+
+		CommandQuickPickProvider provider = CreateProvider(catalog);
 
 		IReadOnlyList<QuickPickItem> without = await ListAsync(provider);
 
-		hasDocument = true;
+		reason = null;
 
 		IReadOnlyList<QuickPickItem> with = await ListAsync(provider);
 
 		Assert.AreSequenceEqual([false, true], [.. without.Select(item => item.IsEnabled)]);
+		Assert.AreSequenceEqual(["Open a document first.", null], [.. without.Select(item => item.Detail)]);
 		Assert.AreSequenceEqual([true, true], [.. with.Select(item => item.IsEnabled)]);
+		Assert.AreSequenceEqual([null, null], [.. with.Select(item => item.Detail)]);
 	}
 
 	[TestMethod]
-	public async Task GetItemsAsync_RunsEveryDelegateBeforeTheTaskIsReturned()
+	public async Task GetItemsAsync_APresetOfAnUnavailableTarget_IsDimmed()
 	{
-		var catalog = new CommandCatalog([TestCommands.Simple("file.save", "Save")]);
+		CommandDescriptor target = TestCommands.NeedsArguments("rooms.rotate").WithAvailability(() => "No rooms are selected.");
+		var catalog = new CommandCatalog([target, CommandDescriptor.Preset("rooms.rotateClockwise", target, new TestCommands.CountArguments(-1)).WithTitle("Rotate clockwise")]);
+
+		QuickPickItem item = (await ListAsync(CreateProvider(catalog))).Single();
+
+		Assert.AreEqual("rooms.rotateClockwise", item.Key);
+		Assert.IsFalse(item.IsEnabled);
+		Assert.AreEqual("No rooms are selected.", item.Detail);
+	}
+
+	[TestMethod]
+	public async Task GetItemsAsync_ACheckThatThrows_LeavesTheCommandEnabledSoTheRunReportsTheFault()
+	{
+		var catalog = new CommandCatalog([TestCommands.Simple("edit.format", "Format", availability: () => throw new InvalidOperationException("The selection is gone."))]);
+
+		QuickPickItem item = (await ListAsync(CreateProvider(catalog))).Single();
+
+		Assert.IsTrue(item.IsEnabled);
+		Assert.IsNull(item.Detail);
+	}
+
+	[TestMethod]
+	public async Task GetItemsAsync_RunsEveryHookAndCheckBeforeTheTaskIsReturned()
+	{
 		List<string> calls = [];
+
+		var catalog = new CommandCatalog([
+			TestCommands.Simple(
+				"file.save",
+				"Save",
+				availability: () =>
+				{
+					calls.Add("availability");
+					return null;
+				}
+			),
+		]);
 
 		CommandQuickPickProvider provider = CreateProvider(
 			catalog,
-			getTitle: descriptor =>
+
+			new CommandQuickPickHooks
 			{
-				calls.Add("title");
-				return descriptor.Title!;
-			},
-			getShortcutText: _ =>
-			{
-				calls.Add("shortcut");
-				return null;
-			},
-			isEnabled: _ =>
-			{
-				calls.Add("enabled");
-				return true;
+				GetTitle = descriptor =>
+				{
+					calls.Add("title");
+					return descriptor.Title;
+				},
+
+				GetCategory = descriptor =>
+				{
+					calls.Add("category");
+					return descriptor.Category;
+				},
+
+				GetShortcutText = _ =>
+				{
+					calls.Add("shortcut");
+					return null;
+				},
 			}
 		);
 
 		Task<IReadOnlyList<QuickPickItem>> listing = provider.GetItemsAsync(s_request);
 
-		// A delegate that ran after an await could run on a pool thread, where the controller does not expect it.
+		// A hook that ran after an await could run on a pool thread, where the controller does not expect it.
 		Assert.IsTrue(listing.IsCompletedSuccessfully);
-		Assert.AreSequenceEqual(["title", "shortcut", "enabled"], [.. calls]);
+		Assert.AreSequenceEqual(["title", "shortcut", "availability", "category"], [.. calls]);
 
 		await listing;
 	}
 
 	[TestMethod]
-	public void Open_TheControllerReadsTheDelegatesOnTheThreadItWasCreatedOn()
+	public void Open_TheControllerReadsTheHooksAndTheChecksOnTheThreadItWasCreatedOn()
 	{
-		var catalog = new CommandCatalog([TestCommands.Simple("file.save", "Save")]);
 		HashSet<int> threads = [];
+
+		var catalog = new CommandCatalog([
+			TestCommands.Simple(
+				"file.save",
+				"Save",
+				availability: () =>
+				{
+					threads.Add(Environment.CurrentManagedThreadId);
+					return null;
+				}
+			),
+		]);
 
 		CommandQuickPickProvider provider = CreateProvider(
 			catalog,
-			getTitle: descriptor =>
+
+			new CommandQuickPickHooks
 			{
-				threads.Add(Environment.CurrentManagedThreadId);
-				return descriptor.Title!;
-			},
-			getShortcutText: _ =>
-			{
-				threads.Add(Environment.CurrentManagedThreadId);
-				return null;
-			},
-			isEnabled: _ =>
-			{
-				threads.Add(Environment.CurrentManagedThreadId);
-				return true;
+				GetTitle = descriptor =>
+				{
+					threads.Add(Environment.CurrentManagedThreadId);
+					return descriptor.Title;
+				},
+
+				GetShortcutText = _ =>
+				{
+					threads.Add(Environment.CurrentManagedThreadId);
+					return null;
+				},
 			}
 		);
 
@@ -236,12 +360,9 @@ public sealed partial class CommandQuickPickProviderTests
 	}
 
 	[TestMethod]
-	public void Constructor_ANullCatalogOrRunnerThrows()
+	public void Constructor_ANullRunnerThrows()
 	{
-		var catalog = new CommandCatalog([]);
-
-		Assert.ThrowsExactly<ArgumentNullException>(() => new CommandQuickPickProvider(null!, new CommandRunner(catalog)));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new CommandQuickPickProvider(catalog, null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new CommandQuickPickProvider(null!));
 	}
 
 	[TestMethod]

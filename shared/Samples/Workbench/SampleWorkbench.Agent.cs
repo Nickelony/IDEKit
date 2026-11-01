@@ -4,8 +4,9 @@ using Nickelony.Toolkit.Commands.Mcp;
 
 namespace Nickelony.Samples;
 
-// The agent bridge serves a catalog of its own, because the keys and the menus reach commands that an agent must not. The action commands here
-// take the document as an optional path and report their result, so an agent can work on a document that is not the active one.
+// The agent bridge reaches the commands of the window that the rule below allows, because the keys and the menus reach commands that an agent
+// must not. The action commands here take the document as an optional path and report their result, so an agent can work on a document that is
+// not the active one. Every command an agent reaches carries a description that says what it does and when to prefer it.
 internal sealed partial class SampleWorkbench
 {
 	/// <summary>The name of the pipe that the running window and the relay agree on.</summary>
@@ -23,10 +24,16 @@ internal sealed partial class SampleWorkbench
 		SampleCommandIds.StopAgentBridge,
 	];
 
+	// What the tools cannot say about this application: how its text is counted, and which way to edit.
+	private const string AgentInstructions =
+		"Offsets and lengths count UTF-16 code units from 0, as document.read reports them. Edit a document with edit.replaceText, which finds the "
+		+ "text to replace and needs no offsets, and read the document again with document.read before the next edit. An edit leaves the file unsaved, "
+		+ "so call file.save when the changes are final.";
+
 	private CommandMcpServer? _agentBridge;
 
-	/// <summary>The commands an agent reaches through the bridge, which <see cref="Catalog"/> holds without the ones it must not run.</summary>
-	internal ICommandCatalog AgentCatalog { get; }
+	/// <summary>Whether an agent reaches a command through the bridge: every command of <see cref="Catalog"/> except the ones it must not run.</summary>
+	internal static bool IsExposedToAgents(CommandDescriptor command) => !s_keptFromAgents.Contains(command.Id);
 
 	/// <summary>Starts the agent bridge unless it runs, and reports in the status line when another window serves the name.</summary>
 	/// <param name="name">The name of the pipe.</param>
@@ -40,7 +47,14 @@ internal sealed partial class SampleWorkbench
 
 		try
 		{
-			_agentBridge = CommandMcpServer.Start(name, Runner, AgentCatalog, logger: _logger);
+			_agentBridge = CommandMcpServer.Start(
+				name,
+				Runner,
+				IsExposedToAgents,
+				new CommandMcpServerOptions { Instructions = AgentInstructions },
+				_logger
+			);
+
 			Report($"The agent bridge is running: an agent connects by starting this executable with {AgentRelayArgument}");
 		}
 		catch (IOException exception)
@@ -69,17 +83,29 @@ internal sealed partial class SampleWorkbench
 			CommandDescriptor
 				.Create<ReplaceTextArguments, ChangedDocument>(SampleCommandIds.ReplaceText, CommandKind.Action, (arguments, _, _) => ReplaceTextAsync(arguments))
 				.WithTitle("Replace text")
-				.WithCategory("Edit"),
+				.WithCategory("Edit")
+				.WithDescription(
+					"The safe way to edit an open document: replaces one occurrence of a text as one undo step and leaves the file unsaved. The text to find must "
+						+ "occur exactly once, so the edit needs no offsets and cannot land on other text. Prefer it to edit.replaceRange."
+				),
 
 			CommandDescriptor
 				.Create<ReplaceRangeArguments, ChangedDocument>(SampleCommandIds.ReplaceRange, CommandKind.Action, (arguments, _, _) => ReplaceRangeAsync(arguments))
 				.WithTitle("Replace range")
-				.WithCategory("Edit"),
+				.WithCategory("Edit")
+				.WithDescription(
+					"Replaces a range of an open document by offsets, as one undo step, and leaves the file unsaved. Prefer edit.replaceText, which needs no "
+						+ "offsets: an offset that is wrong but in range replaces other text with no error. Use this only for a range that no unique text names, "
+						+ "and pass expectedVersion from document.read. Offsets are zero-based UTF-16 code units."
+				),
 
 			CommandDescriptor
 				.Create<UndoArguments, ChangedDocument>(SampleCommandIds.Undo, CommandKind.Action, (arguments, _, _) => UndoAsync(arguments))
 				.WithTitle("Undo")
-				.WithCategory("Edit"),
+				.WithCategory("Edit")
+				.WithDescription(
+					"Undoes the last change of an open document, such as the last edit.replaceText. One command run is one undo step, and the file stays unsaved."
+				),
 
 			CommandDescriptor
 				.Create<SetSelectionArguments, SelectionReading>(
@@ -88,7 +114,11 @@ internal sealed partial class SampleWorkbench
 					(arguments, _, _) => Task.FromResult(SetSelection(arguments))
 				)
 				.WithTitle("Set selection")
-				.WithCategory("Edit"),
+				.WithCategory("Edit")
+				.WithDescription(
+					"Selects a range of an open document and leaves the caret at its end, to show the person a range or to aim a command that acts on the "
+						+ "selection. It changes no text. Offsets are zero-based UTF-16 code units, as document.read reports them."
+				),
 		];
 	}
 
@@ -111,7 +141,11 @@ internal sealed partial class SampleWorkbench
 				}
 			)
 			.WithTitle("Save")
-			.WithCategory("File");
+			.WithCategory("File")
+			.WithDescription(
+				"Writes an open document to its file and returns its path and version. Edits leave the file unsaved, so save when the changes are final. "
+					+ "A save that fails is unavailable, with the reason."
+			);
 	}
 
 	private CommandDescriptor CreateSaveAllCommand()
@@ -119,7 +153,8 @@ internal sealed partial class SampleWorkbench
 		return CommandDescriptor
 			.Create<SavedFiles>(SampleCommandIds.SaveAll, CommandKind.Action, async (_, _) => new SavedFiles(await SaveAllAsync()))
 			.WithTitle("Save all")
-			.WithCategory("File");
+			.WithCategory("File")
+			.WithDescription("Writes every document with unsaved changes and returns the paths it wrote. Prefer file.save to write one document.");
 	}
 
 	private async Task<ChangedDocument> ReplaceTextAsync(ReplaceTextArguments arguments)

@@ -24,6 +24,25 @@ public sealed class KeyBindingDispatcherChain : IKeyBindingDispatcher
 	/// <summary>Whether a dispatcher of the chain holds a chord in progress, which a host abandons on Escape or focus loss.</summary>
 	public bool HasPendingChord => Array.Exists(_dispatchers, dispatcher => dispatcher.HasPendingChord);
 
+	/// <summary>The chord buffered by the dispatcher that holds one, or the <see langword="default"/> chord when no chord is pending.</summary>
+	/// <remarks>
+	/// A status bar shows it as the hint of a chord in progress. Once a dispatcher holds a chord, the chain routes every stroke to it, so at most one
+	/// dispatcher of the chain buffers a chord; the highest priority wins when a host feeds the dispatchers directly.
+	/// </remarks>
+	public KeyChord PendingChord
+	{
+		get
+		{
+			foreach (KeyBindingDispatcher dispatcher in _dispatchers)
+			{
+				if (dispatcher.HasPendingChord)
+					return dispatcher.PendingChord;
+			}
+
+			return default;
+		}
+	}
+
 	/// <summary>Discards the chord in progress of every dispatcher of the chain; with none pending, it does nothing.</summary>
 	public void CancelPendingChord()
 	{
@@ -43,8 +62,8 @@ public sealed class KeyBindingDispatcherChain : IKeyBindingDispatcher
 	/// <remarks>
 	/// A stroke that continues a chord goes to the dispatcher that started it and that outcome is final, so a lower-priority context
 	/// cannot steal the continuation; a buffered chord whose context has since become inactive is abandoned and the stroke is dispatched as fresh.
-	/// With no pending chord the chain stops at the first dispatcher that executes the stroke or starts a chord; a command that is bound
-	/// but cannot execute does not swallow the stroke.
+	/// With no pending chord the chain stops at the first dispatcher that dispatches the stroke or starts a chord; a command that is bound
+	/// but cannot run does not swallow the stroke.
 	/// </remarks>
 	public KeyStrokeDispatchOutcome Dispatch(KeyStroke keyStroke, string? context)
 	{

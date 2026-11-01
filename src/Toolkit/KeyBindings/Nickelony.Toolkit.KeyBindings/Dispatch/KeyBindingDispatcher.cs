@@ -9,8 +9,8 @@ namespace Nickelony.Toolkit.KeyBindings;
 public sealed class KeyBindingDispatcher : IKeyBindingDispatcher
 {
 	private readonly IKeyBindingResolver _keyBindings;
-	private readonly Func<string, bool> _canExecuteCommand;
-	private readonly Action<string> _executeCommand;
+	private readonly Func<string, bool> _canRunCommand;
+	private readonly Action<string> _runCommand;
 	private readonly List<KeyStroke> _pendingStrokes = [];
 
 	/// <param name="keyBindings">The lookup that resolves chords to commands, typically the binding service.</param>
@@ -21,12 +21,12 @@ public sealed class KeyBindingDispatcher : IKeyBindingDispatcher
 	public KeyBindingDispatcher(IKeyBindingResolver keyBindings, KeyBindingDispatcherHooks hooks)
 	{
 		ArgumentNullException.ThrowIfNull(keyBindings);
-		ArgumentNullException.ThrowIfNull(hooks.CanExecuteCommand);
-		ArgumentNullException.ThrowIfNull(hooks.ExecuteCommand);
+		ArgumentNullException.ThrowIfNull(hooks.CanRunCommand);
+		ArgumentNullException.ThrowIfNull(hooks.RunCommand);
 
 		_keyBindings = keyBindings;
-		_canExecuteCommand = hooks.CanExecuteCommand;
-		_executeCommand = hooks.ExecuteCommand;
+		_canRunCommand = hooks.CanRunCommand;
+		_runCommand = hooks.RunCommand;
 	}
 
 	public bool HasPendingChord => _pendingStrokes.Count > 0;
@@ -56,12 +56,12 @@ public sealed class KeyBindingDispatcher : IKeyBindingDispatcher
 	/// <inheritdoc/>
 	/// <remarks>
 	/// The caller
-	/// marks the input event consumed for both <see cref="KeyStrokeDispatchOutcome.Executed"/> and <see cref="KeyStrokeDispatchOutcome.Pending"/>,
-	/// because a buffered chord consumed the stroke. A stroke starts or continues a chord only while a bound command that can execute is still
+	/// marks the input event consumed for both <see cref="KeyStrokeDispatchOutcome.Dispatched"/> and <see cref="KeyStrokeDispatchOutcome.Pending"/>,
+	/// because a buffered chord consumed the stroke. A stroke starts or continues a chord only while a bound command that can run is still
 	/// reachable from the buffered chord; otherwise, it reports <see cref="KeyStrokeDispatchOutcome.NotHandled"/> and drops the buffer, so a chord
-	/// that cannot run never consumes its first stroke. A stroke that completes a bound chord whose command cannot execute reports
+	/// that cannot run never consumes its first stroke. A stroke that completes a bound chord whose command cannot run reports
 	/// <see cref="KeyStrokeDispatchOutcome.NotHandled"/> and drops the buffer too, unless the chord is also a strict prefix of a longer bound chord
-	/// that a command that can execute completes, in which case the continuation wins and the stroke is buffered. A buffered chord is dropped when
+	/// that a command that can run completes, in which case the continuation wins and the stroke is buffered. A buffered chord is dropped when
 	/// <paramref name="context"/> differs from the one it was started in.
 	/// </remarks>
 	public KeyStrokeDispatchOutcome Dispatch(KeyStroke keyStroke, string? context)
@@ -94,16 +94,16 @@ public sealed class KeyBindingDispatcher : IKeyBindingDispatcher
 
 		var candidate = new KeyChord(candidateStrokes);
 
-		if (_keyBindings.TryGetCommand(candidate, context, out string? commandId) && _canExecuteCommand(commandId))
+		if (_keyBindings.TryGetCommandId(candidate, context, out string? commandId) && _canRunCommand(commandId))
 		{
 			CancelPendingChord();
-			_executeCommand(commandId);
-			return KeyStrokeDispatchOutcome.Executed;
+			_runCommand(commandId);
+			return KeyStrokeDispatchOutcome.Dispatched;
 		}
 
-		// A stroke from which no executable command is reachable is not part of a chord in progress, so it is
-		// left to the next dispatcher exactly like a complete chord whose command cannot execute.
-		if (_keyBindings.IsChordPrefix(candidate, context, _canExecuteCommand))
+		// A stroke from which no command that can run is reachable is not part of a chord in progress, so it is
+		// left to the next dispatcher exactly like a complete chord whose command cannot run.
+		if (_keyBindings.IsChordPrefix(candidate, context, _canRunCommand))
 		{
 			_pendingStrokes.Add(keyStroke);
 			PendingContext = context;

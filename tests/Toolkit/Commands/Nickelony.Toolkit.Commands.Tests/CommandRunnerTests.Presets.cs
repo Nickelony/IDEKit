@@ -79,6 +79,53 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
+	[DataRow("5")]
+	[DataRow("[1,2]")]
+	[DataRow("\"x\"")]
+	[DataRow("true")]
+	public async Task RunAsync_APresetGivenArgumentsThatAreNoObject_ReportsInvalidArgumentsAsACommandWithNoArgumentsDoes(string json)
+	{
+		var handlerRuns = 0;
+
+		CommandDescriptor rotate = TestCommands.WithHandler(
+			"rooms.rotate",
+			(_, _, _) =>
+			{
+				handlerRuns++;
+
+				return Task.FromResult(new TestCommands.RoomList([1]));
+			}
+		);
+
+		CommandRunner runner = CreateRunner(
+			null,
+			CommandDescriptor.Preset("rooms.rotateClockwise", rotate, new TestCommands.RotateRoomsArguments(-1)),
+			TestCommands.Parameterless("view.reset", (_, _) => Task.FromResult(1))
+		);
+
+		CommandRunResult preset = await runner.RunAsync(TestCommands.Request("rooms.rotateClockwise", json));
+		CommandRunResult plain = await runner.RunAsync(TestCommands.Request("view.reset", json));
+
+		Assert.AreEqual(CommandRunOutcome.InvalidArguments, plain.Outcome);
+		Assert.AreEqual(CommandRunOutcome.InvalidArguments, preset.Outcome);
+		Assert.IsNotNull(preset.Message);
+		Assert.Contains("must be a JSON object", preset.Message);
+		Assert.AreEqual(0, handlerRuns);
+	}
+
+	[TestMethod]
+	public async Task RunAsync_APresetGivenAJsonNull_RunsAsWithNoArguments()
+	{
+		CommandDescriptor rotate = TestCommands.Rotate(() => [1]);
+		CommandRunner runner = CreateRunner(null, CommandDescriptor.Preset("rooms.rotateClockwise", rotate, new TestCommands.RotateRoomsArguments(-1, [4])));
+
+		CommandRunResult result = await runner.RunAsync(TestCommands.Request("rooms.rotateClockwise", "null"));
+
+		Assert.AreEqual(CommandRunOutcome.Completed, result.Outcome);
+		Assert.AreEqual("""{"rooms":[4]}""", result.Value?.GetRawText());
+	}
+
+	[TestMethod]
 	public async Task RunAsync_APresetOfAnActionCommand_OpensTheUndoStepOfThePreset()
 	{
 		var history = new RecordingUndoHistory();

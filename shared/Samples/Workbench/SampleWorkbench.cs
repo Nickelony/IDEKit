@@ -43,6 +43,8 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 
 	private const int MaxOutputLength = 20_000;
 
+	private const string NoDocumentReason = "Open a document first.";
+
 	private static readonly string[] s_contextMenuCommandIds =
 	[
 		SampleCommandIds.GoToDefinition,
@@ -101,8 +103,6 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 
 		Runner = new CommandRunner(Catalog, new CommandRunnerOptions { Dispatcher = _dispatcher });
 		Runner.Ran += (_, e) => HandleCommandRan(e);
-
-		AgentCatalog = new CommandCatalog([.. Catalog.Descriptors.Where(command => !s_keptFromAgents.Contains(command.Id))]);
 
 		KeyBindings = CreateKeyBindings(files);
 		ThrowForUnknownCommands();
@@ -1005,8 +1005,8 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 		new(
 			overridesStore,
 			isEditorFocused: () => ActivePane?.Editor.TextArea.IsKeyboardFocusWithin == true,
-			canExecuteInEditor: commandId => ActivePane is { } pane && CanExecute(pane, commandId),
 			runsAnywhere: commandId => Commands.Any(command => command.Id == commandId && command.RunsAnywhere),
+			canRun: Runner.CanRun,
 			run: RunCommand
 		);
 
@@ -1350,16 +1350,13 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 		return await NavigateToAsync(new SampleLocation(string.Empty, pane.FilePath, new TextRange(offset, 0)));
 	}
 
-	private static bool CanExecute(SamplePane pane, string commandId)
-	{
-		// A document without line comments refuses the command and lets the stroke through.
-		return commandId != SampleCommandIds.ToggleComment
-			|| pane.Session.Kind is SampleDocumentKind.Lua or SampleDocumentKind.CSharp or SampleDocumentKind.VisualBasic;
-	}
+	private static bool HasLineComments(SamplePane pane) => pane.Session.Kind is SampleDocumentKind.Lua or SampleDocumentKind.CSharp or SampleDocumentKind.VisualBasic;
+
+	private static string? FindLineCommentsReason(SamplePane pane) => HasLineComments(pane) ? null : $"{pane.Title} has no line comments.";
 
 	/// <summary>Starts a command and returns, as a key press or a menu click does; <see cref="CommandRunner.Ran"/> reports how it ended.</summary>
 	/// <param name="commandId">The identifier of a command in <see cref="SampleCommandIds"/>.</param>
-	internal void RunCommand(string commandId) => Runner.Run(new CommandRunRequest(commandId));
+	internal void RunCommand(string commandId) => Runner.Start(new CommandRunRequest(commandId));
 
 	/// <summary>The title of a command as the palette and the key bindings window list it, or its identifier when the catalog lacks the command.</summary>
 	internal string GetTitle(string commandId) => Catalog.TryGetDescriptor(commandId, out CommandDescriptor? descriptor) ? descriptor.Title ?? commandId : commandId;
@@ -1412,12 +1409,6 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 			throw new InvalidOperationException($"No command has the id of these key bindings: {string.Join(", ", unknown)}.");
 	}
 
-	// A command that acts on the window applies at any time, and one that acts on the editor applies when a tab is open and accepts the command.
-	internal bool CanExecuteNow(string commandId)
-	{
-		return Commands.FirstOrDefault(command => command.Id == commandId) is { } found
-			&& (found.RunsAnywhere || (ActivePane is { } pane && CanExecute(pane, commandId)));
-	}
 
 	// The command that shows a file in a tab. It takes the file as an argument, so a key or the palette cannot run it, and the menu runs the
 	// preset of it that names the settings file. The explorer and the quick open run it with the file they picked.
@@ -1441,7 +1432,11 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 				}
 			)
 			.WithTitle("Open file")
-			.WithCategory("File");
+			.WithCategory("File")
+			.WithDescription(
+				"Shows a file in a tab and makes it the active document. Call it to read or edit a file that is not open yet. The path is absolute or relative to "
+					+ "the open folder, and a file that does not exist is unavailable."
+			);
 	}
 
 	// The command that the rename window runs once it has collected the new name. The command that opens the window is Interactive, and this
@@ -1455,22 +1450,30 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 				async (arguments, _, _) => new RenamedSymbol(await RenameAsync(RequirePane(), arguments.NewName))
 			)
 			.WithTitle("Rename symbol to")
-			.WithCategory("Edit");
+			.WithCategory("Edit")
+			.WithDescription(
+				"Renames the symbol at the caret of the active document in every document the language provider names, open or not, and returns how many "
+					+ "documents changed. Prefer it to edit.replaceText for a symbol, because it follows the references."
+			);
 	}
 
 	// A command that acts on the editor says why it cannot run when no tab is open, and Ran carries that reason to the status line.
-	private SamplePane RequirePane() => ActivePane ?? throw new CommandUnavailableException("Open a document first.");
+	private SamplePane RequirePane() => ActivePane ?? throw new CommandUnavailableException(NoDocumentReason);
+
+	private string? FindNoDocumentReason() => ActivePane is null ? NoDocumentReason : null;
 
 	private static string PlainText(string menuText) => menuText.Replace("_", string.Empty, StringComparison.Ordinal);
 
-	private static SampleCommand Command(
+	private SampleCommand Command(
 		string id,
 		string caption,
 		string menu,
 		Func<Task> run,
 		CommandKind kind = CommandKind.Action,
 		bool beginsGroup = false,
-		bool runsAnywhere = false
+		bool runsAnywhere = false,
+		string? description = null,
+		Func<string?>? availability = null
 	)
 	{
 		// The title and the category are the caption and the menu without the mark of the access key.
@@ -1479,17 +1482,28 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 			.WithTitle(PlainText(caption))
 			.WithCategory(PlainText(menu));
 
+		if (description is not null)
+			descriptor = descriptor.WithDescription(description);
+
+		// A command that acts on the window applies at any time. One that acts on the editor needs a tab, and the keys, the menus and the palette ask.
+		Func<string?>? check = availability ?? (runsAnywhere ? null : FindNoDocumentReason);
+
+		if (check is not null)
+			descriptor = descriptor.WithAvailability(check);
+
 		return new SampleCommand(descriptor, caption, menu, beginsGroup, runsAnywhere);
 	}
 
-	private static SampleCommand Command(
+	private SampleCommand Command(
 		string id,
 		string caption,
 		string menu,
 		Action run,
 		CommandKind kind = CommandKind.Action,
 		bool beginsGroup = false,
-		bool runsAnywhere = false
+		bool runsAnywhere = false,
+		string? description = null,
+		Func<string?>? availability = null
 	)
 	{
 		return Command(
@@ -1505,7 +1519,9 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 
 			kind,
 			beginsGroup,
-			runsAnywhere
+			runsAnywhere,
+			description,
+			availability
 		);
 	}
 
@@ -1547,8 +1563,24 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 
 			new SampleCommand(CreateSaveCommand(), "_Save", "_File", BeginsGroup: true, RunsAnywhere: true),
 			new SampleCommand(CreateSaveAllCommand(), "Save _all", "_File", RunsAnywhere: true),
-			Command(SampleCommandIds.Revert, "_Revert", "_File", () => RevertAsync(ActivePane), runsAnywhere: true),
-			Command(SampleCommandIds.CloseTab, "_Close tab", "_File", CloseActiveAsync, beginsGroup: true, runsAnywhere: true),
+			Command(
+				SampleCommandIds.Revert,
+				"_Revert",
+				"_File",
+				() => RevertAsync(ActivePane),
+				runsAnywhere: true,
+				description: "Drops the unsaved changes of the active document, in every tab that shows it, and keeps what is on disk. Prefer edit.undo to step back one change."
+			),
+
+			Command(
+				SampleCommandIds.CloseTab,
+				"_Close tab",
+				"_File",
+				CloseActiveAsync,
+				beginsGroup: true,
+				runsAnywhere: true,
+				description: "Closes the active tab. When no other tab shows the document and it has unsaved changes, the window asks the person what to do with them, so save with file.save first."
+			),
 
 			Command(
 				SampleCommandIds.Complete,
@@ -1569,24 +1601,33 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 				{
 					SamplePane pane = RequirePane();
 
-					// A document without line comments refuses the command, and the key lets the stroke through.
-					if (!CanExecute(pane, SampleCommandIds.ToggleComment))
-						throw new CommandUnavailableException($"{pane.Title} has no line comments.");
+					// The check of the descriptor refuses a run without arguments, and a run that sends arguments reaches this line.
+					if (FindLineCommentsReason(pane) is { } reason)
+						throw new CommandUnavailableException(reason);
 
 					pane.Session.Editing.ToggleLineComment();
 				},
 
-				beginsGroup: true
+				beginsGroup: true,
+				description: "Comments or uncomments the line at the caret, or the selected lines, of the active document with the line comment of its language. Only Lua, C# and Visual Basic documents have one.",
+				availability: () => ActivePane is { } pane ? FindLineCommentsReason(pane) : NoDocumentReason
 			),
 
 			Command(
 				SampleCommandIds.TrimWhitespace,
 				"_Trim trailing whitespace",
 				"_Edit",
-				() => RequirePane().Session.Editing.TrimTrailingWhitespace()
+				() => RequirePane().Session.Editing.TrimTrailingWhitespace(),
+				description: "Removes the trailing whitespace of every line of the active document as one undo step. Prefer it to edit.replaceText for whitespace-only cleanup."
 			),
 
-			Command(SampleCommandIds.Format, "_Format document", "_Edit", () => FormatAsync(RequirePane())),
+			Command(
+				SampleCommandIds.Format,
+				"_Format document",
+				"_Edit",
+				() => FormatAsync(RequirePane()),
+				description: "Formats the active document with the formatting provider of its language. A language with no provider has its trailing whitespace trimmed instead."
+			),
 
 			Command(
 				SampleCommandIds.ConvertIndentationToSpaces,
@@ -1600,7 +1641,8 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 						"No line is indented with a tab; the editor now inserts spaces"
 					),
 
-				beginsGroup: true
+				beginsGroup: true,
+				description: "Replaces the tab indentation of the active document with spaces, and makes the editor insert spaces from then on. Prefer it to edit.replaceText for a change that touches every indented line."
 			),
 
 			Command(
@@ -1613,7 +1655,9 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 						editing => editing.ConvertIndentationToTabs(),
 						"Converted the indentation to tabs",
 						"No indentation fills a tab stop; the editor now inserts tabs"
-					)
+					),
+
+				description: "Replaces the space indentation of the active document that fills whole tab stops with tabs, and makes the editor insert tabs from then on."
 			),
 
 			Command(
@@ -1626,7 +1670,9 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 						editing => editing.ReindentSpaces(),
 						"Resized the space indentation to the indent size",
 						"The text shows no space indentation of another size"
-					)
+					),
+
+				description: "Resizes the space indentation of the active document to the indent size of the editor, for text that is indented with another number of spaces."
 			),
 
 			Command(
@@ -1648,7 +1694,9 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 					SamplePane pane = RequirePane();
 
 					pane.Session.LineStatus.ToggleBookmark(pane.Editor.CaretOffset);
-				}
+				},
+
+				description: "Adds or removes a bookmark on the caret line of the active document. A bookmark is a marker in the margin and changes no text."
 			),
 
 			Command(
@@ -1660,11 +1708,47 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 				runsAnywhere: true
 			),
 
-			Command(SampleCommandIds.FindNext, "Find _next", "_Search", () => FindNext(), beginsGroup: true),
-			Command(SampleCommandIds.FindPrevious, "Find _previous", "_Search", () => FindPrevious()),
-			Command(SampleCommandIds.FindAll, "Find _all", "_Search", FindAll),
-			Command(SampleCommandIds.FindInFiles, "Find in f_iles", "_Search", FindInFiles, runsAnywhere: true),
-			Command(SampleCommandIds.ReplaceAll, "_Replace all", "_Search", ReplaceAll),
+			Command(
+				SampleCommandIds.FindNext,
+				"Find _next",
+				"_Search",
+				() => FindNext(),
+				beginsGroup: true,
+				description: "Selects the next match of the text in the find and replace window, in the active document. The person fills in that window; read the match with selection.read."
+			),
+
+			Command(
+				SampleCommandIds.FindPrevious,
+				"Find _previous",
+				"_Search",
+				() => FindPrevious(),
+				description: "Selects the previous match of the text in the find and replace window, in the active document. The person fills in that window; read the match with selection.read."
+			),
+
+			Command(
+				SampleCommandIds.FindAll,
+				"Find _all",
+				"_Search",
+				FindAll,
+				description: "Lists every match of the text in the find and replace window, in the active document, in the search results panel of the window."
+			),
+
+			Command(
+				SampleCommandIds.FindInFiles,
+				"Find in f_iles",
+				"_Search",
+				FindInFiles,
+				runsAnywhere: true,
+				description: "Lists every match of the text in the find and replace window, in every file of the open folder, in the search results panel of the window. It needs text in that window first."
+			),
+
+			Command(
+				SampleCommandIds.ReplaceAll,
+				"_Replace all",
+				"_Search",
+				ReplaceAll,
+				description: "Replaces every match of the find text of the find and replace window in the active document with its replace text, as one undo step. Prefer edit.replaceText for one known edit."
+			),
 
 			Command(
 				SampleCommandIds.QuickOpen,
@@ -1687,12 +1771,59 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 				runsAnywhere: true
 			),
 
-			Command(SampleCommandIds.GoToDefinition, "Go to _definition", "_Navigate", () => GoToDefinitionAsync(ActivePane), beginsGroup: true),
-			Command(SampleCommandIds.FindReferences, "Find all _references", "_Navigate", () => FindReferencesAsync(ActivePane)),
-			Command(SampleCommandIds.NextProblem, "Next _problem", "_Navigate", () => GoToNextProblem(), beginsGroup: true),
-			Command(SampleCommandIds.Split, "_Split editor", "_View", () => SplitAsync(ActivePane), runsAnywhere: true),
-			Command(SampleCommandIds.Preview, "Open _preview", "_View", () => OpenPreviewAsync(ActivePane), runsAnywhere: true),
-			Command(SampleCommandIds.ToggleTheme, "Toggle _theme", "_View", ToggleTheme, beginsGroup: true, runsAnywhere: true),
+			Command(
+				SampleCommandIds.GoToDefinition,
+				"Go to _definition",
+				"_Navigate",
+				() => GoToDefinitionAsync(ActivePane),
+				beginsGroup: true,
+				description: "Moves the caret of the active document to the definition of the symbol at the caret, when the language provider finds one. Read where it landed with selection.read."
+			),
+
+			Command(
+				SampleCommandIds.FindReferences,
+				"Find all _references",
+				"_Navigate",
+				() => FindReferencesAsync(ActivePane),
+				description: "Lists the references of the symbol at the caret of the active document in the references panel of the window."
+			),
+
+			Command(
+				SampleCommandIds.NextProblem,
+				"Next _problem",
+				"_Navigate",
+				() => GoToNextProblem(),
+				beginsGroup: true,
+				description: "Selects the first problem after the caret in the active document, wrapping to the first one. Read the problems themselves with diagnostics.read."
+			),
+
+			Command(
+				SampleCommandIds.Split,
+				"_Split editor",
+				"_View",
+				() => SplitAsync(ActivePane),
+				runsAnywhere: true,
+				description: "Opens the active document in a second editor beside the first. Both show one document, so an edit in either one appears in both."
+			),
+
+			Command(
+				SampleCommandIds.Preview,
+				"Open _preview",
+				"_View",
+				() => OpenPreviewAsync(ActivePane),
+				runsAnywhere: true,
+				description: "Opens the rendered Markdown of the active document in a preview that follows each edit. Only a Markdown document has a preview."
+			),
+
+			Command(
+				SampleCommandIds.ToggleTheme,
+				"Toggle _theme",
+				"_View",
+				ToggleTheme,
+				beginsGroup: true,
+				runsAnywhere: true,
+				description: "Switches the editors and the previews between the light and the dark theme."
+			),
 
 			Command(
 				SampleCommandIds.CommandPalette,
@@ -1726,7 +1857,8 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 				"Use the _in-process Lua providers",
 				"_Language",
 				() => UseLuaServerAsync(null),
-				runsAnywhere: true
+				runsAnywhere: true,
+				description: "Answers the Lua documents from the in-process providers instead of a Lua language server."
 			),
 
 			Command(
@@ -1744,7 +1876,8 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 				"St_op the Roslyn language server",
 				"_Language",
 				() => UseRoslynServerAsync(null),
-				runsAnywhere: true
+				runsAnywhere: true,
+				description: "Stops the Roslyn language server, so the C# and Visual Basic documents have highlighting only."
 			),
 
 			Command(SampleCommandIds.Run, "_Run command", "_Run", RunAsync, runsAnywhere: true),

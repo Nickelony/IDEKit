@@ -86,13 +86,12 @@ internal sealed partial class SampleQuickPick : IDisposable
 			reportFault: exception => LogContainedFailure(logger, exception)
 		);
 
-		// The palette lists the catalog that the keys and the menus run, and runs the accepted command through the same runner. It closes
-		// when it accepts, so the workbench reports a command that fails or cannot run through the Ran event of the runner.
+		// The palette lists the catalog of the runner that the keys and the menus use, dims a command whose descriptor names a reason, and runs the
+		// accepted command through the same runner. It closes when it accepts, so the workbench reports a command that fails or cannot run through the
+		// Ran event of the runner.
 		_commands = new CommandQuickPickProvider(
-			workbench.Catalog,
 			workbench.Runner,
-			getShortcutText: commandId => workbench.KeyBindings.GetDisplayText(commandId),
-			isEnabled: descriptor => workbench.CanExecuteNow(descriptor.Id)
+			new CommandQuickPickHooks { GetShortcutText = descriptor => workbench.KeyBindings.GetDisplayText(descriptor.Id) }
 		);
 
 		// Every provider answers to its own prefix, so the sample offers each one without an override.

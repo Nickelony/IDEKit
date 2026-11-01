@@ -17,7 +17,11 @@ internal sealed partial class SampleWorkbench
 			CommandDescriptor
 				.Create<ReadDocumentArguments, DocumentReading>(SampleCommandIds.ReadDocument, CommandKind.Query, (arguments, _, _) => ReadDocumentAsync(arguments))
 				.WithTitle("Read document")
-				.WithCategory("Read"),
+				.WithCategory("Read")
+				.WithDescription(
+					"Reads an open document: its path, language, version, unsaved state and text. Call it before an edit, because the version it returns is what "
+						+ "edit.replaceText and edit.replaceRange check. The answer is read-only. Offsets into the text are zero-based UTF-16 code units."
+				),
 
 			CommandDescriptor
 				.Create<ReadSelectionArguments, SelectionReading>(
@@ -26,7 +30,13 @@ internal sealed partial class SampleWorkbench
 					(arguments, _, _) => Task.FromResult(ReadSelection(arguments))
 				)
 				.WithTitle("Read selection")
-				.WithCategory("Read"),
+				.WithCategory("Read")
+				.WithDescription(
+					"Reads the selection of an open document and the caret, to learn what the person selected. The answer is read-only. Coordinates in the answer are "
+						+ "zero-based: an offset counts UTF-16 code units from the start of the text, so the first character is offset 0; lineIndex counts lines from 0; "
+						+ "character counts UTF-16 code units from the start of its line, from 0. The end of a range is exclusive. An empty selection has length 0 and "
+						+ "offset equal to caretOffset."
+				),
 
 			CommandDescriptor
 				.Create<ReadDiagnosticsArguments, DiagnosticsReading>(
@@ -35,7 +45,13 @@ internal sealed partial class SampleWorkbench
 					(arguments, _, _) => Task.FromResult(ReadDiagnostics(arguments))
 				)
 				.WithTitle("Read diagnostics")
-				.WithCategory("Read"),
+				.WithCategory("Read")
+				.WithDescription(
+					"Reads the diagnostics the editor shows for an open document, in document order, with the range each one covers in the text as it is now. Call "
+						+ "it after an edit to check the result. The answer is read-only, and a diagnostic can lag a recent edit by a moment. Coordinates in the "
+						+ "answer are zero-based: an offset counts UTF-16 code units from the start of the text, so the first character is offset 0; lineIndex counts "
+						+ "lines from 0; character counts UTF-16 code units from the start of its line, from 0. The end of a range is exclusive."
+				),
 		];
 	}
 

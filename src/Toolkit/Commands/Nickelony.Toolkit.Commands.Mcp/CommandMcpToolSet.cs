@@ -6,15 +6,24 @@ using ModelContextProtocol.Protocol;
 
 namespace Nickelony.Toolkit.Commands.Mcp;
 
-/// <summary>Answers the three tool calls of an agent from a catalog, and runs a command only through the runner.</summary>
+/// <summary>Answers the three tool calls of an agent from the catalog of a runner, and runs a command only through the runner.</summary>
 /// <remarks>
-/// The catalog decides what an agent sees and runs: a command it lacks is <c>NotFound</c> even when the runner holds it, and an
+/// <para>
+/// The host's rule decides what an agent sees and runs: a command it rejects is <c>NotFound</c> even when the runner holds it, and an
 /// <see cref="CommandKind.Interactive"/> command or a preset is refused before the runner is asked.
+/// </para>
+/// <para>
+/// One command that changes state runs at a time across all sessions, because the undo step of the host cannot nest runs that overlap. A query
+/// runs beside it. The runner holds no queue, since a queue would deadlock an interactive handler that waits for a dialog which runs an action.
+/// </para>
 /// </remarks>
-internal sealed class CommandMcpToolSet(ICommandCatalog catalog, CommandRunner runner, ILogger logger)
+internal sealed class CommandMcpToolSet(CommandRunner runner, Func<CommandDescriptor, bool> isExposed, ILogger logger) : IDisposable
 {
 	/// <summary>The number of commands one <c>list_commands</c> call returns, so the answer stays small whatever the size of the catalog.</summary>
 	internal const int PageSize = 100;
+
+	/// <summary>The characters of a description that one line of <c>list_commands</c> shows before it is cut, so a long listing stays small.</summary>
+	internal const int ListedDescriptionLength = 200;
 
 	internal const string ListCommandsName = "list_commands";
 	internal const string DescribeCommandName = "describe_command";
@@ -22,11 +31,12 @@ internal sealed class CommandMcpToolSet(ICommandCatalog catalog, CommandRunner r
 
 	/// <summary>The text that orients an agent before it calls a tool.</summary>
 	internal const string Instructions =
-		"This application exposes its commands through three tools. Call list_commands to find a command, describe_command to read the arguments of one, "
-		+ "and run_command to run it. A command of kind query reads state and an action changes it, so run a query after an action to check the result.";
+		"This application exposes its commands through three tools. Call list_commands to find a command and read what it does, describe_command to read "
+		+ "the whole description and the arguments of one, and run_command to run it. A command of kind query reads state and an action changes it, so run "
+		+ "a query after an action to check the result.";
 
 	private const string ListSchema = """
-		{"type":"object","properties":{"filter":{"type":"string","description":"Words that must all appear, in any case, in the id, kind, title or category of a command. Example: query rooms."},"offset":{"type":"integer","minimum":0,"description":"How many matching commands to skip, to read the next page."}},"additionalProperties":false}
+		{"type":"object","properties":{"filter":{"type":"string","description":"Words that must all appear, in any case, in the id, kind, title, category or description of a command. Example: query rooms."},"offset":{"type":"integer","minimum":0,"description":"How many matching commands to skip, to read the next page."}},"additionalProperties":false}
 		""";
 
 	private const string DescribeSchema = """
@@ -37,26 +47,30 @@ internal sealed class CommandMcpToolSet(ICommandCatalog catalog, CommandRunner r
 		{"type":"object","properties":{"id":{"type":"string","description":"The id of the command, from list_commands."},"arguments":{"type":"object","description":"The arguments of the command, matching the schema from describe_command. Omit to send none."}},"required":["id"],"additionalProperties":false}
 		""";
 
+	private readonly SemaphoreSlim _actionGate = new(1, 1);
+
 	/// <summary>Creates the definitions of the three tools, which are the whole contract an agent reads.</summary>
 	private static IList<Tool> CreateTools() =>
 		[
 			Define(
 				ListCommandsName,
-				"Lists the commands an agent can run, one per line as 'id | kind | title | category'. A query reads state and an action changes it. Long lists come in pages.",
+				"Lists the commands an agent can run, one per line as 'id | kind | title | category | description'. A query reads state and an action changes it. "
+					+ "A dash means none, and a long description is cut, so call describe_command for the whole text. Long lists come in pages.",
 				ListSchema,
 				readOnly: true
 			),
 
 			Define(
 				DescribeCommandName,
-				"Returns the kind, the title and the JSON Schema of the arguments of one command.",
+				"Returns the kind, the title, the category, the whole description and the JSON Schema of the arguments of one command.",
 				DescribeSchema,
 				readOnly: true
 			),
 
 			Define(
 				RunCommandName,
-				"Runs one command and returns its answer as JSON. A failure comes back as an error that starts with its outcome, such as NotFound, InvalidArguments or Unavailable.",
+				"Runs one command and returns its answer as JSON. The application runs one action at a time, so a call that changes state waits for the one before it. "
+					+ "A failure comes back as an error that starts with its outcome: NotFound, InvalidArguments, Unavailable, Canceled, Failed or Refused.",
 				RunSchema,
 				readOnly: false
 			),
@@ -77,6 +91,9 @@ internal sealed class CommandMcpToolSet(ICommandCatalog catalog, CommandRunner r
 
 	/// <summary>Lists the three tools.</summary>
 	internal static ListToolsResult ListTools() => new() { Tools = CreateTools() };
+
+	/// <summary>Releases the turn of the actions, once no session can call a tool any more.</summary>
+	public void Dispose() => _actionGate.Dispose();
 
 	/// <summary>Answers one tool call.</summary>
 	/// <exception cref="McpProtocolException"><paramref name="request"/> names a tool that does not exist.</exception>
@@ -103,7 +120,7 @@ internal sealed class CommandMcpToolSet(ICommandCatalog catalog, CommandRunner r
 		}
 		catch (Exception exception) when (exception is not (OperationCanceledException or McpProtocolException))
 		{
-			// A catalog or a schema that throws is a defect of the host, and the agent still gets an answer it can read.
+			// A catalog, a rule or a schema that throws is a defect of the host, and the agent still gets an answer it can read. The call exposes nothing.
 			logger.LogError(exception, "The tool '{Tool}' of the agent bridge failed.", request.Name);
 
 			return CommandMcpToolResultFactory.CreateError(nameof(CommandRunOutcome.Failed), exception.Message);
@@ -116,7 +133,7 @@ internal sealed class CommandMcpToolSet(ICommandCatalog catalog, CommandRunner r
 			return CommandMcpToolResultFactory.CreateError(nameof(CommandRunOutcome.InvalidArguments), problem!);
 
 		string[] words = filter?.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries) ?? [];
-		CommandDescriptor[] matches = [.. catalog.Descriptors.Where(descriptor => IsOffered(descriptor) && Matches(descriptor, words))];
+		CommandDescriptor[] matches = [.. runner.Catalog.Descriptors.Where(descriptor => IsOffered(descriptor) && Matches(descriptor, words))];
 
 		if (matches.Length == 0)
 			return CommandMcpToolResultFactory.CreateText(words.Length == 0 ? "No command is available to an agent." : $"No command matches the filter '{filter}'.");
@@ -128,7 +145,18 @@ internal sealed class CommandMcpToolSet(ICommandCatalog catalog, CommandRunner r
 		var text = new StringBuilder(string.Create(CultureInfo.InvariantCulture, $"Showing {offset + 1}-{offset + page.Length} of {matches.Length} commands."));
 
 		foreach (CommandDescriptor descriptor in page)
-			text.Append('\n').Append(descriptor.Id).Append(" | ").Append(KindName(descriptor.Kind)).Append(" | ").Append(descriptor.Title ?? "-").Append(" | ").Append(descriptor.Category ?? "-");
+		{
+			text.Append('\n')
+				.Append(Cell(descriptor.Id))
+				.Append(" | ")
+				.Append(KindName(descriptor.Kind))
+				.Append(" | ")
+				.Append(Cell(descriptor.Title))
+				.Append(" | ")
+				.Append(Cell(descriptor.Category))
+				.Append(" | ")
+				.Append(Cell(descriptor.Description, ListedDescriptionLength));
+		}
 
 		if (offset + page.Length < matches.Length)
 			text.Append(CultureInfo.InvariantCulture, $"\nPass offset {offset + page.Length} to read the next page, or filter to narrow the list.");
@@ -160,6 +188,9 @@ internal sealed class CommandMcpToolSet(ICommandCatalog catalog, CommandRunner r
 				if (descriptor.Category is not null)
 					writer.WriteString("category", descriptor.Category);
 
+				if (descriptor.Description is not null)
+					writer.WriteString("description", descriptor.Description);
+
 				writer.WritePropertyName("arguments");
 				descriptor.ParameterSchema.WriteTo(writer);
 				writer.WriteEndObject();
@@ -181,17 +212,50 @@ internal sealed class CommandMcpToolSet(ICommandCatalog catalog, CommandRunner r
 		JsonElement? commandArguments =
 			arguments.TryGetValue("arguments", out JsonElement given) && given.ValueKind is not (JsonValueKind.Null or JsonValueKind.Undefined) ? given : null;
 
-		CommandRunResult result = await runner.RunAsync(new CommandRunRequest(id, commandArguments), cancellationToken).ConfigureAwait(false);
+		var request = new CommandRunRequest(descriptor.Id, commandArguments);
 
-		return CommandMcpToolResultFactory.CreateFromRun(result);
+		// A query changes nothing, so it needs no turn.
+		if (descriptor.Kind == CommandKind.Query)
+			return CommandMcpToolResultFactory.CreateFromRun(await runner.RunAsync(request, cancellationToken).ConfigureAwait(false));
+
+		try
+		{
+			await _actionGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+		}
+		catch (OperationCanceledException)
+		{
+			return CommandMcpToolResultFactory.CreateError(nameof(CommandRunOutcome.Canceled), "The call was canceled while it waited for the action before it.");
+		}
+
+		try
+		{
+			return CommandMcpToolResultFactory.CreateFromRun(await runner.RunAsync(request, cancellationToken).ConfigureAwait(false));
+		}
+		finally
+		{
+			_actionGate.Release();
+		}
 	}
 
-	// An id with whitespace can name no command, and the request would refuse it, so it is a missing command here.
+	// A command the catalog lacks and one the rule rejects answer alike, so an agent cannot tell which ids the host hides.
 	private bool TryFind(string id, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out CommandDescriptor? descriptor)
 	{
-		descriptor = null;
+		if (!runner.Catalog.TryGetDescriptor(id, out descriptor))
+		{
+			logger.LogInformation("An agent asked for the command '{CommandId}', which the catalog does not hold.", id);
 
-		return !id.Any(char.IsWhiteSpace) && catalog.TryGetDescriptor(id, out descriptor);
+			return false;
+		}
+
+		if (!isExposed(descriptor))
+		{
+			logger.LogWarning("An agent asked for the command '{CommandId}', which the host does not expose.", id);
+			descriptor = null;
+
+			return false;
+		}
+
+		return true;
 	}
 
 	private CallToolResult Refuse(CommandDescriptor descriptor, string reason)
@@ -204,9 +268,9 @@ internal sealed class CommandMcpToolSet(ICommandCatalog catalog, CommandRunner r
 	private static CallToolResult NotFound(string id) =>
 		CommandMcpToolResultFactory.CreateError(nameof(CommandRunOutcome.NotFound), $"No command has the id '{id}'. Use list_commands to find an id.");
 
-	private static bool IsOffered(CommandDescriptor descriptor) => RefusalReason(descriptor) is null;
+	private bool IsOffered(CommandDescriptor descriptor) => RefusalReason(descriptor) is null && isExposed(descriptor);
 
-	// A preset hides arguments an agent can pass itself, and an interactive command waits for a person who is not there.
+	// A preset hides arguments an agent can pass itself, and an interactive command needs a person who is not there.
 	private static string? RefusalReason(CommandDescriptor descriptor)
 	{
 		if (descriptor.IsPreset)
@@ -221,7 +285,7 @@ internal sealed class CommandMcpToolSet(ICommandCatalog catalog, CommandRunner r
 
 	private static bool Matches(CommandDescriptor descriptor, string[] words)
 	{
-		string text = $"{descriptor.Id} {KindName(descriptor.Kind)} {descriptor.Title} {descriptor.Category}";
+		string text = $"{descriptor.Id} {KindName(descriptor.Kind)} {descriptor.Title} {descriptor.Category} {descriptor.Description}";
 
 		return words.All(word => text.Contains(word, StringComparison.OrdinalIgnoreCase));
 	}
@@ -233,6 +297,41 @@ internal sealed class CommandMcpToolSet(ICommandCatalog catalog, CommandRunner r
 			CommandKind.Action => "action",
 			_ => "interactive",
 		};
+
+	// A cell holds no line break and no separator, so text written by a host cannot split a row or add a column.
+	private static string Cell(string? text, int maxLength = int.MaxValue)
+	{
+		if (string.IsNullOrWhiteSpace(text))
+			return "-";
+
+		var cell = new StringBuilder(text.Length);
+		bool isSpacePending = false;
+
+		foreach (char character in text)
+		{
+			if (char.IsWhiteSpace(character))
+			{
+				isSpacePending = cell.Length > 0;
+				continue;
+			}
+
+			if (isSpacePending)
+			{
+				cell.Append(' ');
+				isSpacePending = false;
+			}
+
+			cell.Append(character == '|' ? '/' : character);
+		}
+
+		if (cell.Length <= maxLength)
+			return cell.ToString();
+
+		// A cut that lands between the halves of a surrogate pair would leave a lone half.
+		int length = char.IsHighSurrogate(cell[maxLength - 1]) ? maxLength - 1 : maxLength;
+
+		return $"{cell.ToString(0, length).TrimEnd()}...";
+	}
 
 	private static bool TryGetText(IDictionary<string, JsonElement> arguments, string name, out string? text, out string? problem)
 	{

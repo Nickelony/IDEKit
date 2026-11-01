@@ -26,14 +26,14 @@ internal sealed class SampleKeyBindings
 
 	/// <param name="overridesStore">The store that supplies the saved overrides and persists each change.</param>
 	/// <param name="isEditorFocused">Tells whether the editor of the active pane has the keyboard focus.</param>
-	/// <param name="canExecuteInEditor">Tells whether the focused editor may run a command.</param>
 	/// <param name="runsAnywhere">Tells whether a command acts on the window, so its shortcut works wherever the focus is.</param>
+	/// <param name="canRun">Tells whether a command can start now; the sample passes the check of its command runner.</param>
 	/// <param name="run">Starts a command by its identifier. The sample passes the line that connects the dispatchers to its command runner.</param>
 	internal SampleKeyBindings(
 		IKeyBindingOverrideStore overridesStore,
 		Func<bool> isEditorFocused,
-		Func<string, bool> canExecuteInEditor,
 		Func<string, bool> runsAnywhere,
+		Func<string, bool> canRun,
 		Action<string> run
 	)
 	{
@@ -45,14 +45,11 @@ internal sealed class SampleKeyBindings
 		_catalog = new KeyBindingCatalog(CreateDescriptors(platform));
 		_service = new KeyBindingService(_catalog, overridesStore, new KeyBindingServiceOptions { DisplayTextFormatter = _formatter });
 
-		// A tier consumes a stroke only for the commands its predicate accepts, which the dispatcher also asks for the first stroke of a chord.
+		// A tier consumes a stroke only for the commands that can run, which the dispatcher also asks for the first stroke of a chord. A command that
+		// is unavailable, such as an editing command with no tab open, lets the stroke through to the next tier.
 		_chain = new KeyBindingDispatcherChain([
-			new KeyBindingDispatcher(
-				_service,
-				new KeyBindingDispatcherHooks(commandId => isEditorFocused() && canExecuteInEditor(commandId), run)
-			),
-
-			new KeyBindingDispatcher(_service, new KeyBindingDispatcherHooks(runsAnywhere, run)),
+			new KeyBindingDispatcher(_service, new KeyBindingDispatcherHooks(commandId => isEditorFocused() && canRun(commandId), run)),
+			new KeyBindingDispatcher(_service, new KeyBindingDispatcherHooks(commandId => runsAnywhere(commandId) && canRun(commandId), run)),
 		]);
 	}
 

@@ -19,20 +19,34 @@ internal static class TestCommands
 		string? title = null,
 		string? category = null,
 		CommandKind kind = CommandKind.Action,
-		List<string>? ran = null
+		List<string>? ran = null,
+		Func<string?>? availability = null
 	)
 	{
-		CommandDescriptor command = CommandDescriptor.CreateWithoutResult(
-			id,
-			kind,
-			(_, _) =>
-			{
-				ran?.Add(id);
-				return Task.CompletedTask;
-			}
-		);
+		// A query answers with data, so it cannot be created without a result.
+		CommandDescriptor command = kind == CommandKind.Query
+			? CommandDescriptor.Create<int>(
+				id,
+				kind,
+				(_, _) =>
+				{
+					ran?.Add(id);
+					return Task.FromResult(0);
+				}
+			)
+			: CommandDescriptor.CreateWithoutResult(
+				id,
+				kind,
+				(_, _) =>
+				{
+					ran?.Add(id);
+					return Task.CompletedTask;
+				}
+			);
 
-		return Decorate(command, title, category);
+		command = Decorate(command, title, category);
+
+		return availability is null ? command : command.WithAvailability(availability);
 	}
 
 	/// <summary>Creates a command whose handler is <paramref name="handler"/>.</summary>

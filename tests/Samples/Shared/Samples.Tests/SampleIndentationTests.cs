@@ -15,7 +15,7 @@ public sealed class SampleIndentationTests
 {
 	private const string TabIndented = "function f()\n\tif x then\n\t\ty()\n\tend\nend\n";
 
-	private static void Execute(SampleWorkbench workbench, string commandId) =>
+	private static void RunCommand(SampleWorkbench workbench, string commandId) =>
 		workbench.RunCommand(commandId);
 
 	[TestMethod]
@@ -139,7 +139,7 @@ public sealed class SampleIndentationTests
 				workbench.ActivePane = lua;
 				lua.Editor.Document.UndoStack.ClearAll();
 
-				Execute(workbench, SampleCommandIds.ConvertIndentationToTabs);
+				RunCommand(workbench, SampleCommandIds.ConvertIndentationToTabs);
 
 				Assert.AreEqual(WhitespaceOperations.ConvertIndentationToTabs(luaText, 4), lua.Editor.Text);
 				Assert.AreEqual(settingsText, settings.Editor.Text);
@@ -169,7 +169,7 @@ public sealed class SampleIndentationTests
 				workbench.ActivePane = lua;
 				lua.Editor.Text = "\tprint(\"a\tb\")\t-- note";
 
-				Execute(workbench, SampleCommandIds.ConvertIndentationToSpaces);
+				RunCommand(workbench, SampleCommandIds.ConvertIndentationToSpaces);
 
 				Assert.AreEqual("    print(\"a\tb\")\t-- note", lua.Editor.Text);
 				Assert.AreEqual("Spaces: 4", workbench.IndentationDescription);
@@ -195,7 +195,7 @@ public sealed class SampleIndentationTests
 				var messages = new List<string>();
 				workbench.StatusChanged += (_, e) => messages.Add(e.Message);
 
-				Execute(workbench, SampleCommandIds.ConvertIndentationToSpaces);
+				RunCommand(workbench, SampleCommandIds.ConvertIndentationToSpaces);
 
 				Assert.Contains("No line is indented with a tab; the editor now inserts spaces", messages);
 				Assert.IsFalse(lua.Editor.Document.UndoStack.CanUndo);
@@ -220,7 +220,7 @@ public sealed class SampleIndentationTests
 				lua.Editor.Text = "function f()\n    if x then\n        y()\n    end\nend\n";
 
 				workbench.UseIndentation(insertSpaces: true, size: 2);
-				Execute(workbench, SampleCommandIds.ReindentSpaces);
+				RunCommand(workbench, SampleCommandIds.ReindentSpaces);
 
 				Assert.AreEqual("function f()\n  if x then\n    y()\n  end\nend\n", lua.Editor.Text);
 				Assert.AreEqual("Spaces: 2", workbench.IndentationDescription);
@@ -246,7 +246,7 @@ public sealed class SampleIndentationTests
 				var messages = new List<string>();
 				workbench.StatusChanged += (_, e) => messages.Add(e.Message);
 
-				Execute(workbench, SampleCommandIds.ReindentSpaces);
+				RunCommand(workbench, SampleCommandIds.ReindentSpaces);
 
 				Assert.AreEqual(text, lua.Editor.Text);
 				Assert.Contains("The text shows no space indentation of another size", messages);
@@ -308,7 +308,7 @@ public sealed class SampleIndentationTests
 				split.Editor.CaretOffset = word;
 				workbench.ActivePane = first;
 
-				Execute(workbench, SampleCommandIds.ConvertIndentationToTabs);
+				RunCommand(workbench, SampleCommandIds.ConvertIndentationToTabs);
 
 				await SampleTestHost.WaitUntilAsync(() => split.Editor.Text == first.Editor.Text, "The split did not follow the conversion.");
 

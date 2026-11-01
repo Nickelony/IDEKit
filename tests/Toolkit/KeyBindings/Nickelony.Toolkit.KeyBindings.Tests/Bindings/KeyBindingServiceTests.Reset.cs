@@ -31,7 +31,7 @@ public partial class KeyBindingServiceTests
 		KeyBindingOutcome outcome = service.Reset(TestCommand.Undo);
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, outcome);
-		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.Z, KeyModifiers.Control), null, out string? ownerCommand));
+		Assert.IsTrue(service.TryGetCommandId(new KeyStroke(KeyCode.Z, KeyModifiers.Control), null, out string? ownerCommand));
 		Assert.AreEqual(TestCommand.Save, ownerCommand);
 		Assert.IsEmpty(service.GetBindings(TestCommand.Undo));
 
@@ -42,7 +42,7 @@ public partial class KeyBindingServiceTests
 		// The persisted state must load into a fresh service without a collision.
 		KeyBindingService reloaded = CreateService(persisted.Clone(), catalog: CreateCatalog());
 
-		Assert.IsTrue(reloaded.TryGetCommand(new KeyStroke(KeyCode.Z, KeyModifiers.Control), null, out ownerCommand));
+		Assert.IsTrue(reloaded.TryGetCommandId(new KeyStroke(KeyCode.Z, KeyModifiers.Control), null, out ownerCommand));
 		Assert.AreEqual(TestCommand.Save, ownerCommand);
 	}
 
@@ -70,7 +70,7 @@ public partial class KeyBindingServiceTests
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Reset(TestCommand.Undo));
 
-		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.Z, KeyModifiers.Control), null, out string? ownerCommand));
+		Assert.IsTrue(service.TryGetCommandId(new KeyStroke(KeyCode.Z, KeyModifiers.Control), null, out string? ownerCommand));
 		Assert.AreEqual(TestCommand.Save, ownerCommand);
 		Assert.AreEqual(new KeyStroke(KeyCode.U, KeyModifiers.Control), service.GetBindings(TestCommand.Undo)[0]);
 
@@ -78,7 +78,7 @@ public partial class KeyBindingServiceTests
 
 		KeyBindingService reloaded = CreateService(persisted.Clone(), catalog: CreateReplacementCatalog());
 
-		Assert.IsTrue(reloaded.TryGetCommand(new KeyStroke(KeyCode.Z, KeyModifiers.Control), null, out ownerCommand));
+		Assert.IsTrue(reloaded.TryGetCommandId(new KeyStroke(KeyCode.Z, KeyModifiers.Control), null, out ownerCommand));
 		Assert.AreEqual(TestCommand.Save, ownerCommand);
 	}
 
@@ -125,7 +125,7 @@ public partial class KeyBindingServiceTests
 		KeyBindingOutcome outcome = service.Reset(TestCommand.Save);
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, outcome);
-		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.Z, KeyModifiers.Control), null, out string? ownerCommand));
+		Assert.IsTrue(service.TryGetCommandId(new KeyStroke(KeyCode.Z, KeyModifiers.Control), null, out string? ownerCommand));
 		Assert.AreEqual(TestCommand.Undo, ownerCommand);
 		Assert.AreEqual(new KeyStroke(KeyCode.Z, KeyModifiers.Control), service.GetBindings(TestCommand.Undo)[0]);
 	}

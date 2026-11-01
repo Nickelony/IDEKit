@@ -98,9 +98,8 @@ using Nickelony.Toolkit.QuickPick.Commands;
 
 // commands is the ICommandCatalog of the host, and service is the KeyBindingService built above.
 var palette = new CommandQuickPickProvider(
-    commands,
     new CommandRunner(commands),
-    getShortcutText: id => service.GetDisplayText(id));
+    new CommandQuickPickHooks { GetShortcutText = descriptor => service.GetDisplayText(descriptor.Id) });
 ```
 
 The [quick pick guide](QuickPickGuide.md#the-command-palette) says which commands the palette lists and how it runs one.
@@ -388,7 +387,7 @@ The pieces connect in this order, and each one takes the one before it:
 3. `KeyBindingService` takes the catalog, the store, and optional `KeyBindingServiceOptions`.
    It answers lookups and runs `Apply`, `Reset`, and `ResetAll`.
 4. `KeyBindingDispatcher` takes the service (any `IKeyBindingResolver`) and a
-   `KeyBindingDispatcherHooks` that holds the `CanExecuteCommand` and `ExecuteCommand` callbacks, each of which
+   `KeyBindingDispatcherHooks` that holds the `CanRunCommand` and `RunCommand` callbacks, each of which
    receives the id of a command.
 5. The key-down handler calls the `HandleKeyDown` extension of the WPF or Avalonia adapter with the active
    context token.
@@ -451,24 +450,24 @@ var runner = new CommandRunner(commands);
 
 var dispatcher = new KeyBindingDispatcher(
 	service,
-	new KeyBindingDispatcherHooks(id => commands.TryGetDescriptor(id, out _), id => runner.Run(new CommandRunRequest(id))));
+	new KeyBindingDispatcherHooks(runner.CanRun, id => runner.Start(new CommandRunRequest(id))));
 ```
 
 A `CommandId` of a key binding is the id of the command in the runner's catalog. The line gives the host this:
 
-- A stroke that completes a bound chord starts the command with `runner.Run`, which returns at once and
+- A stroke that completes a bound chord starts the command with `runner.Start`, which returns at once and
   reports a failure of the command through the `Ran` event, so the key handler never sees one.
-- A stroke bound to an id that the catalog of the runner does not hold is not consumed, because the predicate
-  is `false`: the next dispatcher of a chain gets its turn, and the first stroke of a chord that only such
-  commands can complete is not buffered.
+- A stroke bound to an id that the catalog of the runner does not hold, or to a command that needs arguments, is not
+  consumed, because `runner.CanRun` is `false`: the next dispatcher of a chain gets its turn, and the first stroke of a
+  chord that only such commands can complete is not buffered.
+- A stroke bound to a command whose [availability check](CommandsGuide.md#availability) names a reason is not consumed
+  either. The command declares the check once on its descriptor, and the key, the menu and the palette read the same
+  answer.
 - A key press appears in `Ran` with the same request as a run from a script or an agent.
 
-The line does not tell whether a command can run now. The predicate answers only whether the runner lists the
-command, so a cataloged command that turns out unavailable consumes the stroke: the dispatcher reports
-`Executed`, and the run ends as `Unavailable` in `Ran`. The stroke does not fall through to the next
-dispatcher of a `KeyBindingDispatcherChain`, as it does when the predicate returns `false`. A host that wants
-the fall-through passes a predicate of its own, such as one that reads the selection, in place of
-`commands.TryGetDescriptor`.
+`KeyStrokeDispatchOutcome.Dispatched` says that the dispatcher handed the command to `RunCommand`, and not how the run
+ended. The check answers whether a run with no arguments can start, and the handler decides what the check could not
+know, so a command can still end as `Unavailable` or `Failed` in `Ran`.
 
 A binding names an id and nothing else, so a command that needs arguments is bound through a
 [preset](CommandsGuide.md#presets).
@@ -560,20 +559,20 @@ of the host that walks `Enum.GetValues<EditorCommand>()` keeps the table complet
   `CancelPendingChord` leaves the chord armed until the next stroke.
 - A host wires `CancelPendingChord` to Escape, to focus loss, and to an idle timer in the range of one to
   two seconds. The host owns the timing policy because it belongs to the toolkit that raises the key events.
-  `HasPendingChord` and `PendingChord` expose the buffer for a status-bar hint.
+  `HasPendingChord` and `PendingChord` of a dispatcher or of a chain expose the buffer for a status-bar hint.
 - One chord resolves to at most one command per active context.
 - A host that needs context-specific routing combines the mechanisms. Mutually exclusive modes inside one
   control use one dispatcher and the active context token. Several panes that can each hold focus compose one
   service and dispatcher per pane and evaluate them as a `KeyBindingDispatcherChain`, which copies
   and validates its dispatchers when it is built.
-- The chain stops at the first dispatcher that executes the stroke or starts a chord.
+- The chain stops at the first dispatcher that dispatches the stroke or starts a chord.
 - A stroke that continues a pending chord goes to the dispatcher that started it, which is the first dispatcher
   whose pending context matches the active context. A lower-priority context can never steal a
   chord continuation.
 - The chain cancels a stale buffer itself rather than relying on the dispatcher's own context check, so the
-  stroke is not executed inside the pending dispatcher before the higher-priority contexts get their turn.
+  stroke is not dispatched inside the pending dispatcher before the higher-priority contexts get their turn.
 - A condition that can vary independently of a mode - a popup being open, a read-only document - belongs in
-  the `CanExecuteCommand` predicate of `KeyBindingDispatcherHooks`, not in the context token,
+  the `CanRunCommand` predicate of `KeyBindingDispatcherHooks`, not in the context token,
   because the token is a single value.
 - A command whose predicate returns `false` does not consume the stroke, so the next dispatcher in a chain
   still gets its turn.

@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The bridge serves a [`Nickelony.Toolkit.Commands`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Commands/Nickelony.Toolkit.Commands/README.md) catalog through three tools, `list_commands`, `describe_command` and `run_command`, so an agent's context holds three definitions however many commands the application has. It listens on a named pipe that only the current user can open, opens no TCP port, and hides interactive commands and presets.
+The bridge serves a [`Nickelony.Toolkit.Commands`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Commands/Nickelony.Toolkit.Commands/README.md) catalog through three tools, `list_commands`, `describe_command` and `run_command`, so an agent's context holds three definitions however many commands the application has. It listens on a named pipe that only the current user can open, opens no TCP port, reaches only the commands a rule of the host exposes, and refuses interactive commands and presets.
 
 ## Getting started
 
@@ -32,7 +32,12 @@ var runner = new CommandRunner(catalog);
 // Every run of an agent is reported here, like a run from a key or a menu.
 runner.Ran += (_, e) => Console.WriteLine($"agent: {e.Request} -> {e.Result.Outcome}");
 
-await using CommandMcpServer bridge = CommandMcpServer.Start("my-app", runner, catalog, instructions: "Room ids start at 1.");
+await using CommandMcpServer bridge = CommandMcpServer.Start(
+    "my-app",
+    runner,
+    descriptor => descriptor.Id.StartsWith("rooms.", StringComparison.Ordinal),
+    new CommandMcpServerOptions { Instructions = "Room ids start at 1." }
+);
 
 Console.WriteLine("The agent bridge is listening. Press Enter to stop it.");
 Console.ReadLine();
@@ -51,7 +56,9 @@ The configuration of the agent names the executable and the flag, and it holds n
 ## Remarks
 
 - **The bridge is opt-in.** A host that never calls `CommandMcpServer.Start` exposes nothing, and a host that offers the bridge makes it a setting that is off until the user turns it on.
-- **The catalog is the whole reach.** An agent runs only what the catalog lists, through the runner of the host, so the dispatcher, the undo step and `Ran` apply to it.
+- **The rule is the whole reach.** `Start` takes a required rule, so reaching every command is a visible `_ => true`. An agent runs only the commands of the catalog of the runner that the rule exposes, through that runner, so the dispatcher, the undo step and `Ran` apply to it. A command the rule rejects is `NotFound`, and a rule that throws exposes nothing.
+- **A command that changes state runs alone.** The bridge runs one action at a time across all sessions, and a query runs beside it.
+- **A command carries a description.** `list_commands` shows `description` beside the title, so a command an agent can reach says what it does and when to prefer it.
 - **A run that does not complete is a tool error** that starts with its outcome, such as `NotFound`, `InvalidArguments` or `Unavailable`, and a refused command answers `Refused` with the reason.
 - **One name serves one running instance.** `Start` throws an `IOException` for a name that another process of the user serves.
 - **The MCP SDK needs `Microsoft.Extensions.Logging.Abstractions` 10.0.13 or later.** A host that pins an older release centrally raises the pin.

@@ -148,6 +148,8 @@ public sealed partial class CommandRunRequestTests
 	[DataRow("rooms.rotate {\"a\":1} }", DisplayName = "a trailing bracket")]
 	[DataRow("rooms.rotate extra", DisplayName = "arguments that are no JSON")]
 	[DataRow("rooms rotate {}", DisplayName = "whitespace in the id")]
+	[DataRow("rooms\u0007rotate {}", DisplayName = "a control character in the id")]
+	[DataRow("rooms.rotate\u007f", DisplayName = "a control character at the end of an id with no arguments")]
 	[DataRow("rooms.rotate /* note */ {}", DisplayName = "a comment")]
 	[DataRow("rooms.rotate {\"a\":1} // note", DisplayName = "a line comment")]
 	[DataRow("rooms.rotate {\"a\":\n1}", DisplayName = "a line break in the arguments")]

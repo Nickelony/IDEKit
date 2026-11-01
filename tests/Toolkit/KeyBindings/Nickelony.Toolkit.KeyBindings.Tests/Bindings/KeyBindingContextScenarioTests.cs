@@ -88,43 +88,43 @@ public sealed class KeyBindingContextScenarioTests
 	// ---- Lookup ----
 
 	[TestMethod]
-	public void TryGetCommand_ContextScopedBinding_ResolvesOnlyInItsContext()
+	public void TryGetCommandId_ContextScopedBinding_ResolvesOnlyInItsContext()
 	{
 		KeyBindingService service = CreateContextService();
 
-		Assert.IsTrue(service.TryGetCommand(ExtrudeOrPaint, GeometryContext, out string? geometryCommand));
+		Assert.IsTrue(service.TryGetCommandId(ExtrudeOrPaint, GeometryContext, out string? geometryCommand));
 		Assert.AreEqual(TestCommand.Build, geometryCommand);
 
-		Assert.IsTrue(service.TryGetCommand(ExtrudeOrPaint, TextureContext, out string? textureCommand));
+		Assert.IsTrue(service.TryGetCommandId(ExtrudeOrPaint, TextureContext, out string? textureCommand));
 		Assert.AreEqual(TestCommand.Find, textureCommand);
 
 		// An undeclared token and the always-active context resolve no context-scoped binding.
-		Assert.IsFalse(service.TryGetCommand(ExtrudeOrPaint, "lighting", out _));
-		Assert.IsFalse(service.TryGetCommand(ExtrudeOrPaint, null, out _));
+		Assert.IsFalse(service.TryGetCommandId(ExtrudeOrPaint, "lighting", out _));
+		Assert.IsFalse(service.TryGetCommandId(ExtrudeOrPaint, null, out _));
 	}
 
 	[TestMethod]
-	public void TryGetCommand_AlwaysActiveBinding_ResolvesInEveryContext()
+	public void TryGetCommandId_AlwaysActiveBinding_ResolvesInEveryContext()
 	{
 		KeyBindingService service = CreateContextService();
 
-		Assert.IsTrue(service.TryGetCommand(SaveStroke, GeometryContext, out string? geometryCommand));
+		Assert.IsTrue(service.TryGetCommandId(SaveStroke, GeometryContext, out string? geometryCommand));
 		Assert.AreEqual(TestCommand.Save, geometryCommand);
 
-		Assert.IsTrue(service.TryGetCommand(SaveStroke, TextureContext, out string? textureCommand));
+		Assert.IsTrue(service.TryGetCommandId(SaveStroke, TextureContext, out string? textureCommand));
 		Assert.AreEqual(TestCommand.Save, textureCommand);
 
-		Assert.IsTrue(service.TryGetCommand(SaveStroke, null, out string? alwaysCommand));
+		Assert.IsTrue(service.TryGetCommandId(SaveStroke, null, out string? alwaysCommand));
 		Assert.AreEqual(TestCommand.Save, alwaysCommand);
 	}
 
 	[TestMethod]
-	public void TryGetCommand_TokenComparison_IsOrdinal()
+	public void TryGetCommandId_TokenComparison_IsOrdinal()
 	{
 		KeyBindingService service = CreateContextService();
 
 		// A token that differs only in case is a different token, which is why the declared set exists.
-		Assert.IsFalse(service.TryGetCommand(ExtrudeOrPaint, "Geometry", out _));
+		Assert.IsFalse(service.TryGetCommandId(ExtrudeOrPaint, "Geometry", out _));
 		Assert.DoesNotContain("Geometry", service.Contexts);
 	}
 
@@ -311,13 +311,13 @@ public sealed class KeyBindingContextScenarioTests
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Find, [UndoStroke], KeyBindingConflictPolicy.Replace));
 
 		// Control+Z resolves to Find in the texture context and still to Undo in every other context.
-		Assert.IsTrue(service.TryGetCommand(UndoStroke, TextureContext, out string? textureCommand));
+		Assert.IsTrue(service.TryGetCommandId(UndoStroke, TextureContext, out string? textureCommand));
 		Assert.AreEqual(TestCommand.Find, textureCommand);
 
-		Assert.IsTrue(service.TryGetCommand(UndoStroke, GeometryContext, out string? geometryCommand));
+		Assert.IsTrue(service.TryGetCommandId(UndoStroke, GeometryContext, out string? geometryCommand));
 		Assert.AreEqual(TestCommand.Undo, geometryCommand);
 
-		Assert.IsTrue(service.TryGetCommand(UndoStroke, null, out string? alwaysCommand));
+		Assert.IsTrue(service.TryGetCommandId(UndoStroke, null, out string? alwaysCommand));
 		Assert.AreEqual(TestCommand.Undo, alwaysCommand);
 
 		// The owner's catalog default is shadowed, never rewritten.
@@ -349,10 +349,10 @@ public sealed class KeyBindingContextScenarioTests
 		// context of the command it belongs to.
 		KeyBindingService reloaded = CreateService(saved.Clone(), catalog: CreateTwoContextCatalog());
 
-		Assert.IsTrue(reloaded.TryGetCommand(SaveStroke, TextureContext, out string? textureCommand));
+		Assert.IsTrue(reloaded.TryGetCommandId(SaveStroke, TextureContext, out string? textureCommand));
 		Assert.AreEqual(TestCommand.Find, textureCommand);
-		Assert.IsFalse(reloaded.TryGetCommand(SaveStroke, GeometryContext, out _));
-		Assert.IsFalse(reloaded.TryGetCommand(SaveStroke, null, out _));
+		Assert.IsFalse(reloaded.TryGetCommandId(SaveStroke, GeometryContext, out _));
+		Assert.IsFalse(reloaded.TryGetCommandId(SaveStroke, null, out _));
 	}
 
 	[TestMethod]
@@ -365,7 +365,7 @@ public sealed class KeyBindingContextScenarioTests
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Reset(TestCommand.Find));
 
-		Assert.IsTrue(service.TryGetCommand(FindStroke, TextureContext, out string? textureCommand));
+		Assert.IsTrue(service.TryGetCommandId(FindStroke, TextureContext, out string? textureCommand));
 		Assert.AreEqual(TestCommand.Find, textureCommand);
 	}
 }

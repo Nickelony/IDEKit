@@ -29,6 +29,33 @@ public sealed partial class CommandRunRequestTests
 	}
 
 	[TestMethod]
+	[DataRow("rooms\u0007rotate")]
+	[DataRow("rooms.rotate\u007f")]
+	[DataRow("rooms\trotate")]
+	public void Constructor_AnIdWithAControlCharacterOrWhitespace_Throws(string id)
+	{
+		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => new CommandRunRequest(id));
+
+		Assert.AreEqual("commandId", exception.ParamName);
+	}
+
+	[TestMethod]
+	public void Create_AnIdWithAControlCharacter_Throws()
+	{
+		Assert.ThrowsExactly<ArgumentException>(() => CommandRunRequest.Create("rooms\u0001", new TestCommands.RoomList([])));
+	}
+
+	[TestMethod]
+	public void Constructor_AnIdWithNonAsciiLetters_PrintsAsItIsAndParsesBack()
+	{
+		var request = new CommandRunRequest("räume.drehen");
+
+		Assert.AreEqual("räume.drehen", request.ToString());
+		Assert.IsTrue(CommandRunRequest.TryParse(request.ToString(), out CommandRunRequest? parsed, out _));
+		Assert.AreEqual(request, parsed);
+	}
+
+	[TestMethod]
 	public void Constructor_KeepsACopyOfTheArgumentsThatOutlivesTheirDocument()
 	{
 		CommandRunRequest request;

@@ -121,8 +121,8 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	/// <inheritdoc cref="IKeyBindingService.BindingsChanged"/>
 	public event EventHandler<BindingsChangedEventArgs>? BindingsChanged;
 
-	/// <inheritdoc cref="IKeyBindingResolver.TryGetCommand"/>
-	public bool TryGetCommand(KeyChord keyChord, string? context, [NotNullWhen(true)] out string? commandId)
+	/// <inheritdoc cref="IKeyBindingResolver.TryGetCommandId"/>
+	public bool TryGetCommandId(KeyChord keyChord, string? context, [NotNullWhen(true)] out string? commandId)
 	{
 		PublishedSnapshot published = _published;
 

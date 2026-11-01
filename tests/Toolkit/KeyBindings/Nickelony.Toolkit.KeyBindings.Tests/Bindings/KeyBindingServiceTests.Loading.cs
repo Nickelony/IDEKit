@@ -150,7 +150,7 @@ public partial class KeyBindingServiceTests
 	{
 		KeyBindingService service = CreateService(CreateOverrides(nameof(TestCommand.Save), ("Z", (int)KeyModifiers.Control)));
 
-		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.Z, KeyModifiers.Control), null, out string? ownerCommand));
+		Assert.IsTrue(service.TryGetCommandId(new KeyStroke(KeyCode.Z, KeyModifiers.Control), null, out string? ownerCommand));
 		Assert.AreEqual(TestCommand.Save, ownerCommand);
 		Assert.IsEmpty(service.GetBindings(TestCommand.Undo));
 	}

@@ -32,7 +32,9 @@ CommandDescriptor rotate = CommandDescriptor
         }
     )
     .WithTitle("Rotate rooms")
-    .WithCategory("Rooms");
+    .WithCategory("Rooms")
+    .WithDescription("Turns the given rooms, or the selected ones, by quarter turns. Prefer it to moving the rooms one at a time.")
+    .WithAvailability(() => selection.Count == 0 ? "No rooms are selected. Select a room." : null);
 
 CommandDescriptor clockwise = CommandDescriptor.Preset("rooms.rotateClockwise", rotate, new RotateRoomsArguments(-1));
 
@@ -53,8 +55,9 @@ public sealed record RoomList(IReadOnlyList<int> Rooms);
 ```
 
 `Create` names the command and gives its handler, which receives the bound record, a context and the caller's
-token. `WithTitle` and `WithCategory` add the text that a palette or a shortcut editor shows. The runner returns the
-answer as JSON in `Value`, and the schema printed above is generated from the record. The code blocks of this guide
+token. `WithTitle` and `WithCategory` add the text that a palette or a shortcut editor shows, `WithDescription` the text
+that an agent reads, and `WithAvailability` the question a key or a menu asks before it runs the command. The runner returns
+the answer as JSON in `Value`, and the schema printed above is generated from the record. The code blocks of this guide
 continue this program and share its variables.
 
 ```json
@@ -85,8 +88,8 @@ CommandRunRequest.TryParse("""rooms.rotate {"rooms":[12,13],"quarterTurns":-1}""
 Console.WriteLine(fromAgent == fromText); // True
 ```
 
-This package ships no agent bridge. [`Nickelony.Toolkit.Commands.Mcp`](#the-agent-bridge) serves a catalog to an
-AI agent, lists the commands whose `Kind` is `Query` or `Action` and that are no preset, and refuses the others.
+This package ships no agent bridge. [`Nickelony.Toolkit.Commands.Mcp`](#the-agent-bridge) serves the commands of a runner
+to an AI agent as far as a rule of the host exposes them, and refuses interactive commands and presets whatever the rule says.
 
 ## The rules of a command
 
@@ -100,9 +103,9 @@ then the host runs the command with them.
 A command that opens a window waits for a click that a script, an agent and a replay never make, so the run hangs
 there. The recorded request does not describe the run either, because the answers lived in the window.
 
-A command that still needs a person is `Interactive`. The kind says that someone must be present, and a host that
-exposes commands to scripts or agents hides it. Moving the window out of the command turns it into a dialog that
-runs an `Action` command.
+A command that still needs a person is `Interactive`, either because it waits for a click or because it must not run
+unattended. The kind says that someone must be present, and a bridge for agents refuses it. Moving the window out of
+the command turns it into a dialog that runs an `Action` command.
 
 ### Targets are parameters
 
@@ -117,7 +120,7 @@ without `= null` still has to be sent, as `null` at the least.
 async Task<CommandRunResult> RunText(string text) =>
     CommandRunRequest.TryParse(text, out CommandRunRequest? request, out string? error)
         ? await runner.RunAsync(request)
-        : new CommandRunResult(CommandRunOutcome.InvalidArguments, Message: error);
+        : new CommandRunResult(CommandRunOutcome.InvalidArguments, message: error);
 
 CommandRunResult bySelection = await RunText("""rooms.rotate {"quarterTurns":1}""");
 Console.WriteLine(bySelection.Value); // {"rooms":[4,5]}
@@ -138,8 +141,9 @@ changed. The answer is written with the rules of the arguments: camelCase names,
 type of the handler. A `null` answer gives a `Value` of JSON kind null, while a command that returns nothing gives no
 `Value` at all.
 
-A command with nothing to say, such as one that opens a window for a person, uses `CreateWithoutResult`. A command
-that produces binary output attaches it through the context, so a viewport capture can return an image:
+A command with nothing to say, such as one that opens a window for a person, uses `CreateWithoutResult`, which refuses
+the kind `Query` because a query answers with data. A command that produces binary output attaches it through the
+context, so a viewport capture can return an image:
 
 ```csharp
 byte[] png = [0x89, 0x50, 0x4E, 0x47];
@@ -182,16 +186,28 @@ A command that answers only with success leaves an agent to read the state again
 context keeps the memory it is given, so a handler does not reuse the buffer, and a run keeps its attachments only
 when it completes.
 
+A host reads an answer back with `ReadValue<T>()`, which applies the rules that wrote it. A default `Deserialize` reads a
+member the answer lacks as zero and says nothing, while `ReadValue` throws a `JsonException`. A `CommandRunResult`
+compares by reference, so a host compares `Outcome` and the raw text of `Value`, as the replay below does.
+
+```csharp
+CaptureInfo? info = shot.ReadValue<CaptureInfo>();
+
+Console.WriteLine(info?.Width); // 640
+```
+
 ### Unavailable says why
 
 A command that cannot run now throws `CommandUnavailableException` with a reason that says what to change, such as
-the message of the example above. The run ends as `Unavailable`, and the caller reads the reason from `Message`.
+the message of the example above. The run ends as `Unavailable`, and the caller reads the reason from `Message`. A reason
+that comes from a failure, such as a refused write, keeps the failure as the inner exception, and the result reports it as
+`Exception`.
 
 | Outcome | The run ended because | The caller |
 | --- | --- | --- |
 | `Completed` | The handler returned. `Value` holds its answer. | Reads the answer. |
 | `Canceled` | The caller's token was canceled before the handler started or while it ran. | Asked for it. |
-| `Unavailable` | The state the command needs is missing, or the dispatcher refused the work. `Message` says why. | Changes the state and tries again. |
+| `Unavailable` | The state the command needs is missing, the availability check names a reason, or the dispatcher refused the work. `Message` says why. | Changes the state and tries again. |
 | `NotFound` | The catalog holds no command with the id. | Fixes the id. |
 | `InvalidArguments` | The arguments do not bind. `Message` names the field. | Fixes the arguments. |
 | `Failed` | The handler threw, or the answer or the undo step failed. `Exception` holds the cause. | Reports a defect. |
@@ -204,6 +220,34 @@ Console.WriteLine((await RunText("""rooms.rotate {"quarterTurns":1,"room":[2]}""
 
 A missing selection reported as an `InvalidOperationException` ends as `Failed`, which an agent reads as a defect in
 the host and cannot act on. The set of outcomes can grow, so a `switch` over it keeps a default branch.
+
+### Availability
+
+A key, a menu item and the palette send a request with no arguments, and none of them can ask why it failed. A command
+declares the question they ask once, on its descriptor, with `WithAvailability`. The check returns `null` when a run
+with no arguments can start and the reason when it cannot, as the example above does for the selection:
+
+```csharp
+selection.Clear();
+
+Console.WriteLine(runner.CanRun("rooms.rotateClockwise"));  // False
+Console.WriteLine(clockwise.GetUnavailableReason());        // No rooms are selected. Select a room.
+
+CommandRunResult keyResult = await runner.RunAsync(new CommandRunRequest("rooms.rotateClockwise"));
+
+Console.WriteLine($"{keyResult.Outcome}: {keyResult.Message}");  // Unavailable: No rooms are selected. Select a room.
+```
+
+The check answers that question and no other:
+
+- A run that sends no arguments, or a JSON `null`, asks the check on the dispatcher thread before the undo step opens. A
+  reason ends the run as `Unavailable` with no undo step and no handler, and a check that throws ends it as `Failed`.
+- A run that sends arguments skips the check, and the handler decides, because only the handler can tell whether the
+  arguments name something that exists.
+- `CommandRunner.CanRun(id)` is `true` when the catalog holds the command, a request without arguments binds and the
+  check names no reason. A check that throws counts as `true`, so the run starts and reports the fault through `Ran`.
+- A preset has the check of its target.
+- A key press and a palette listing ask the check, so it reads state and does no work.
 
 ### Reads are commands
 
@@ -224,10 +268,12 @@ the request named, which for a preset is the preset, and it disposes the scope i
 of one run is:
 
 1. The runner binds the arguments. A run that cannot bind, or whose command is missing, ends here and opens no step.
-2. The factory opens the step, for an `Action` or `Interactive` command. A factory that returns `null` opts the command
+2. A request without arguments asks the [availability check](#availability). A reason ends the run as `Unavailable`, and
+   a check that throws ends it as `Failed`. Neither opens a step.
+3. The factory opens the step, for an `Action` or `Interactive` command. A factory that returns `null` opts the command
    out, and a factory that throws ends the run as `Failed` before the handler starts.
-3. The handler runs.
-4. The runner disposes the scope once, whatever the outcome, and then raises `Ran`.
+4. The handler runs.
+5. The runner disposes the scope once, whatever the outcome, and then raises `Ran`.
 
 ```csharp
 using Nickelony.Toolkit.AsyncCoordination.Threading;
@@ -268,33 +314,36 @@ throws from `Dispose` turns the run into `Failed`, because the step cannot be tr
 failed, the exception is an `AggregateException` of both faults.
 
 Without the factory, each edit of a command pushes an undo step of its own, and one command takes several undos to
-revert. The runner holds no queue, so overlapping runs open overlapping steps. A host whose undo history cannot
-overlap serializes its own calls.
+revert. The runner holds no queue, so overlapping runs open overlapping steps, and a queue in the runner would
+deadlock an interactive handler that waits for a dialog which runs an action. A host whose undo history cannot overlap
+serializes the calls it makes itself. The [agent bridge](#one-action-at-a-time) serializes its own, and a key press or a
+menu click during an agent's action still overlaps it.
 
 ## Presets
 
 Keys, menus and the palette cannot ask for an argument, so they run commands that need none. `CommandDescriptor.Preset`
 gives one of them a target with its arguments filled in:
 
-- The preset has the kind of its target, and it runs the handler of its target whether or not the catalog lists the
-  target.
-- The preset takes no arguments, so its schema is an empty object, and a request that sends a member gets
-  `InvalidArguments` naming it.
+- The preset has the kind and the availability check of its target, and it runs the handler of its target whether or
+  not the catalog lists the target. It has no title, category or description until it is given one.
+- The preset takes no arguments, so its schema is an empty object. A request that sends a member, or a value that is no
+  object, gets `InvalidArguments`, as it does for a command with no arguments.
 - The arguments record must be the one the target takes. A preset of a preset, and a preset of a command with no
   arguments, are refused when the descriptor is created.
 - The preset keeps the arguments out of key bindings, so a saved binding names an id and nothing else.
 
 `RunsWithoutArguments` tells whether a request without arguments binds. It is `true` for a preset, for a command that
-takes no arguments and for one whose record gives every member a default, and a palette lists exactly those commands. A
-key bound to a command that needs arguments gets `InvalidArguments` on every press. The key path is `runner.Run`, which
-starts the command and returns:
+takes no arguments and for one whose record gives every member a default, and a palette lists exactly those commands.
+`CommandRunner.CanRun` adds the availability check, so it is `true` for exactly the commands a key can start now. A key
+hook that asks it lets the stroke of any other command fall through, where a key bound to a command that needs arguments
+would get `InvalidArguments` on every press. The key path is `runner.Start`, which starts the command and returns:
 
 ```csharp
 selection.Add(8);
 
 runner.Ran += (_, e) => Console.WriteLine($"{e.Request} -> {e.Result.Outcome}");
 
-runner.Run(new CommandRunRequest("rooms.rotateClockwise")); // rooms.rotateClockwise -> Completed
+runner.Start(new CommandRunRequest("rooms.rotateClockwise")); // rooms.rotateClockwise -> Completed
 ```
 
 ## Arguments and the schema
@@ -309,14 +358,17 @@ The arguments arrive as JSON and bind to the record with one set of rules, which
 | A member the record lacks is an error. | A misspelled optional name fails instead of falling back to its default. |
 | A non-nullable member refuses `null`. | `{"quarterTurns":null}` fails. |
 | A constructor parameter without a default is required. | `{}` fails and names `quarterTurns`. |
+| A constructor that throws an `ArgumentException` refuses the value. | The run ends as `InvalidArguments` with the message of the exception. |
 
 Arguments that are no JSON object, such as an array, end as `InvalidArguments`. The text after the field name in the
-message is the wording of the serializer.
+message is the wording of the serializer. The arguments type must serialize as a JSON object, so `Create` throws an
+`ArgumentException` for a number, a string or a list.
 
 `ParameterSchema` is a JSON Schema object that the package generates from the record on first read, so it cannot
 drift from the code:
 
-- A `[Description]` on a member or on the record becomes a `description`.
+- A `[Description]` on a member, on a positional record parameter or on the record becomes a `description`. A parameter
+  needs no `property:` target, and a description on both the property and its parameter takes the one on the property.
 - A command with no arguments and a preset give an object with no members.
 - A member with a converter of its own reads as an unconstrained schema that keeps its description.
 
@@ -335,24 +387,26 @@ package of the repository takes the dependency.
 - A handler continues wherever its own awaits resume.
 - A caller on the dispatcher thread runs inline and must not block that thread on the returned task, because the run may
   need the thread again to close its undo step.
+- `Start` on the dispatcher thread, or on a runner without a dispatcher, has run a handler that never awaits when it
+  returns. From another thread it returns once the work is queued, so code that needs the effect awaits `RunAsync`.
 - A dispatcher that refuses the work, as one does while it shuts down, ends the run as `Unavailable` and starts no handler.
 
 Cancellation belongs to the caller. A token canceled before the call gives `Canceled` even for an unknown id, and one
 canceled while the handler runs gives `Canceled` when the handler observes it. A handler that throws
 `OperationCanceledException` while the caller's token is not canceled ends as `Failed`, because a timeout of its own is
-not a cancellation by the caller. `Run` passes no token.
+not a cancellation by the caller. `Start` passes no token.
 
 ## Ran: the single history
 
-`CommandRunner.Ran` is raised once for every run of `Run` and `RunAsync`, whatever the outcome, with the request and
-the result. It is the log panel, the macro recorder and the audit trail of the host from one event, and it is the
-only place where a key press can see a failure, because `Run` returns nothing.
+`CommandRunner.Ran` is raised once for every run of `Start` and `RunAsync`, whatever the outcome, with the request and
+the result. It is the log panel, the macro recorder and the audit trail of the runner from one event, and it is the
+only place where a key press can see a failure, because `Start` returns nothing.
 
 - The event is raised after the result is final and the undo step closed, and before the task of `RunAsync` completes.
 - With a dispatcher it is raised on the dispatcher thread, also for a run that ends before its handler starts. If the
   dispatcher refuses that visit, or the runner has none, it is raised on the thread that finished the run.
-- A subscriber that throws changes no result and reaches no caller. The runner contains the exception, writes it to
-  `System.Diagnostics.Trace` and goes on to the next subscriber.
+- A subscriber that throws changes no result and reaches no caller. The runner contains the exception, hands it to
+  `CommandRunnerOptions.ReportFault` when the host set one, and goes on to the next subscriber.
 - Subscribers can run on several threads at once when there is no dispatcher, because runs overlap.
 
 ## The text form and replay
@@ -360,8 +414,9 @@ only place where a key press can see a failure, because `Run` returns nothing.
 A request prints with `ToString()` and parses back with `CommandRunRequest.TryParse`. The text is the id alone, or
 the id, a space and the arguments as compact JSON.
 
-- The text is one line of ASCII. The JSON escapes every control and non-ASCII character, so a string with spaces,
-  quotes or line breaks survives a log file, and a command id holds no whitespace.
+- The text is one line. The arguments are ASCII, because the JSON escapes every control and non-ASCII character, so a
+  string with spaces, quotes or line breaks survives a log file. A command id holds no whitespace and no control
+  character, and it prints as it is, so a non-ASCII id stays readable.
 - `TryParse` never throws for text. It fails with a sentence that a person can read for an empty text, a second line,
   arguments that are not exactly one JSON value, and anything after that value. It ignores whitespace around the text.
 - It accepts any JSON value as the arguments, because the runner reports the arguments that are no object.
@@ -403,31 +458,50 @@ media type of each attachment match, and the instance and the bytes do not.
 ## The agent bridge
 
 `Nickelony.Toolkit.Commands.Mcp` lets a local AI agent list, describe and run the commands of a running application.
-It is an [MCP](https://modelcontextprotocol.io) server with three tools, and it stays off until the host starts it:
+It is an [MCP](https://modelcontextprotocol.io) server with three tools, and it stays off until the host starts it. The
+host decides which commands an agent reaches, and `Start` demands the decision: it takes a rule with no default, so
+reaching every command is a visible `_ => true` in the host's code and never an accident.
 
 ```csharp
 using Nickelony.Toolkit.Commands.Mcp;
 
-var catalog = new CommandCatalog([rotate, clockwise, capture, settings]);
-var agentRunner = new CommandRunner(catalog, new CommandRunnerOptions { Dispatcher = dispatcher });
+var agentRunner = new CommandRunner(new CommandCatalog([rotate, clockwise, capture, settings]), new CommandRunnerOptions { Dispatcher = dispatcher });
 
 agentRunner.Ran += (_, e) => Console.WriteLine($"agent: {e.Request} -> {e.Result.Outcome}");
 
-await using CommandMcpServer bridge = CommandMcpServer.Start("my-app", agentRunner, catalog, "Room ids start at 1.");
+await using CommandMcpServer bridge = CommandMcpServer.Start(
+    "my-app",
+    agentRunner,
+    command => command.Id.StartsWith("rooms.", StringComparison.Ordinal),
+    new CommandMcpServerOptions { Instructions = "Room ids start at 1." }
+);
 ```
 
+An agent reaches the catalog of the runner, narrowed by the rule. The kind cannot make that decision, because a kind says
+whether a command needs a person and not whether an agent may run it. The rule has these properties:
+
+- It runs on a bridge thread, once per listed command and once per description or run, so it reads no UI state and
+  stays cheap.
+- A command it rejects is `NotFound` in the list, in a description and in a run, with the text of a command that does
+  not exist, so an agent cannot probe for the ids a host hides. The logger passed to `Start` records an attempt to
+  reach one as a warning.
+- A rule that throws ends the call as `Failed`, so the command stays out of reach.
+
 The runner is the host's own, so its dispatcher puts a handler on the UI thread and its undo factory opens the step.
-`Ran` is the audit trail of what the agent did. The catalog is the whole set an agent can reach: a command it lacks
-is `NotFound` even when the runner holds it. A host offers the bridge as a setting that is off until the user turns
-it on.
+`Ran` reports the runs of the agent among those of every other surface of that runner, and a host that wants a trail of
+the agent alone gives the bridge a runner of its own, as above. A host offers the bridge as a setting that is off until
+the user turns it on.
 
 ### What an agent sees
 
 | Tool | What it does |
 | --- | --- |
-| `list_commands` | Lists `id \| kind \| title \| category`, one command per line, 100 at a time. `filter` keeps the commands whose text holds every word, and `offset` reads the next page. |
-| `describe_command` | Returns the kind, the title, the category and the JSON Schema of the arguments of one command. |
+| `list_commands` | Lists `id \| kind \| title \| category \| description`, one command per line, 100 at a time. A dash means none, and a description is cut at 200 characters. `filter` keeps the commands whose text, description included, holds every word, and `offset` reads the next page. |
+| `describe_command` | Returns the kind, the title, the category, the whole description and the JSON Schema of the arguments of one command. |
 | `run_command` | Runs the command `id` with the JSON object `arguments` and returns the answer as JSON text. |
+
+A cell of the list holds the text of the host on one line: line breaks and runs of whitespace become one space and a
+`|` becomes `/`, so a title or a description cannot split a row or add a column.
 
 A completed run returns its `Value` as text, or `Completed.` for a command that answers nothing, and then one content
 block for each attachment: an image or audio block for an `image/` or `audio/` media type, and an embedded blob for
@@ -439,13 +513,35 @@ NotFound: No command has the id 'rooms.spin'. Use list_commands to find an id.
 Unavailable: No rooms are selected. Pass 'rooms' or select a room.
 ```
 
-The bridge hides `Interactive` commands and presets. `list_commands` omits them, and `describe_command` and
-`run_command` answer `Refused` with the reason, without starting the command. An interactive command waits for a
-person who is not there, and a preset hides arguments that the agent can pass to the command itself. A `Query` stays
-available, because an agent reads one to see what it changed.
+The text of an answer is written for an agent and may change in a minor release. The first word of an error is the
+stable part: `NotFound`, `InvalidArguments`, `Unavailable`, `Canceled`, `Failed` or `Refused`.
 
-An id with whitespace names no command, so it ends as `NotFound`. A refusal and a missing id start no run, so `Ran`
-does not report them, and the logger passed to `Start` records a refusal as a warning.
+The bridge refuses `Interactive` commands and presets even when the rule exposes them. `list_commands` omits them, and
+`describe_command` and `run_command` answer `Refused` with the reason, without starting the command. An interactive
+command needs a person who is not there, and a preset hides arguments that the agent can pass to the command itself. A
+`Query` stays available, because an agent reads one to see what it changed.
+
+A refusal and a missing id start no run, so `Ran` does not report them, and the logger records a refusal as a warning.
+The rule comes first: a command it rejects is `NotFound` whatever its kind.
+
+### Describe what a command does
+
+`list_commands` shows an agent the id, the kind, the title, the category and the start of the description, and the agent
+chooses from that. It reads no schema to choose, because the listing would generate every schema. A command an agent
+can reach therefore carries a `WithDescription` text that says what it does and when to prefer it over a similar
+command. A `[Description]` on the arguments record describes the arguments and appears only in the schema, so it is no
+substitute, and a command created with `Create<TResult>`, with `CreateWithoutResult` or as a preset has no record to
+carry one.
+
+An agent chooses by what it reads and obeys it, so the description of a command whose misuse does harm says so. The
+sample's `edit.replaceText` calls itself the safe way to edit, and `edit.replaceRange` points at it.
+
+### One action at a time
+
+The bridge runs one command that changes state at a time across all sessions, so one run stays one undo step. A second
+`Action` waits for the first, and a call canceled while it waits answers `Canceled`. A `Query` never waits, so an agent
+reads while an action works. The runner holds no queue, so a key press or a menu click during an agent's action still
+overlaps it.
 
 ### Connecting an agent
 
@@ -483,14 +579,16 @@ of the samples does, and take an optional version so an edit fails when the docu
 - **Who can connect.** Processes that run as the current user. On Windows the pipe allows the security identifier
   of the user and denies network logons. On Linux and macOS the runtime closes each connection whose peer is another
   user. The relay checks the owner of the pipe too, so it refuses one that another user created first.
-- **What they reach.** The `Query` and `Action` commands of the catalog, with the arguments their handlers accept,
-  and nothing else: no file, no shell and no other process. A handler that takes a path or a script is the host's to
-  restrict, because the agent supplies the argument.
+- **What they reach.** The `Query` and `Action` commands that the rule exposes, with the arguments their handlers
+  accept, and nothing else: no file, no shell and no other process. A handler that takes a path or a script is the
+  host's to restrict, because the agent supplies the argument.
+- **What steers an agent.** An agent obeys what it reads, and a document, a command answer or a description can tell it
+  to run something. A narrow reach is the defense, because a hostile text can ask only for what the rule exposes.
 - **What stops the rest.** The bridge does not exist until `Start`. It opens no TCP port, so a web page or a remote
   machine cannot reach it. The pipe refuses other users, and the bridge refuses interactive commands and presets.
 - **What it does not stop.** A process of the same user, such as malware, can connect and run what an agent can, and
   a token would not change that, because the same user can read the file that holds it. Keep a command that must not
-  run unattended out of the catalog of the bridge, or declare it `Interactive`.
+  run unattended out of the rule, or declare it `Interactive`.
 
 ## What stays out
 
@@ -503,5 +601,6 @@ of the samples does, and take an optional version so an edit fails when the docu
   [`Nickelony.Toolkit.Commands.Mcp`](#the-agent-bridge) is the agent bridge.
 - The package ships no command palette. `Nickelony.Toolkit.QuickPick.Commands` lists a catalog in a quick pick, and the
   [quick pick guide](QuickPickGuide.md#the-command-palette) describes it.
-- A catalog is immutable. A host whose commands change while it runs implements `ICommandCatalog`, and the runner
-  looks the command up once per run.
+- A catalog is immutable. A host whose commands change while it runs implements `ICommandCatalog` and synchronizes it
+  itself, because the runner reads it on the thread of its caller and the bridge on pool threads. The runner looks the
+  command up once per run.

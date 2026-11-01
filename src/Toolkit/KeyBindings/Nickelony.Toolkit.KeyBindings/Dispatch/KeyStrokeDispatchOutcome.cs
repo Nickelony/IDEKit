@@ -3,7 +3,7 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// <summary>Classifies what <see cref="KeyBindingDispatcher.Dispatch(KeyStroke, string?)"/> did with a stroke.</summary>
 public enum KeyStrokeDispatchOutcome
 {
-	/// <summary>No command was invoked, and the stroke neither started nor continued a chord.</summary>
+	/// <summary>No command was started, and the stroke neither started nor continued a chord.</summary>
 	/// <remarks>
 	/// A priority chain may offer the stroke to another dispatcher.
 	/// </remarks>
@@ -15,6 +15,10 @@ public enum KeyStrokeDispatchOutcome
 	/// </remarks>
 	Pending,
 
-	/// <summary>The stroke completed a bound chord and the command was invoked.</summary>
-	Executed,
+	/// <summary>The stroke completed a bound chord and the dispatcher handed the command to the run callback.</summary>
+	/// <remarks>
+	/// The stroke is consumed. The outcome says that the command was handed on, not how its run ended: a run that is unavailable or fails reports it
+	/// to the host that owns the callback.
+	/// </remarks>
+	Dispatched,
 }

@@ -23,6 +23,7 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		("Toolkit.Commands: CommandContext", "scenario: A host handler attaches a binary answer through the context it receives."),
+		("Toolkit.Commands: ICommandCatalog", "scenario: A host whose commands change while it runs, such as one that loads scripts, implements it (CommandsGuide)."),
 		("Toolkit.QuickPick.Commands: CommandQuickPickOptions", "scenario: A host translates the texts of the palette, or lists the query commands, through it."),
 
 		(

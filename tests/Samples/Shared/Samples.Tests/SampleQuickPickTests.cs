@@ -145,6 +145,7 @@ public sealed class SampleQuickPickTests
 
 				// A tab is open, so the editing commands apply.
 				Assert.IsTrue(ItemOf(workbench, SampleCommandIds.Format).IsEnabled);
+				Assert.IsNull(ItemOf(workbench, SampleCommandIds.Format).Detail);
 
 				workbench.QuickPick.Controller.Dismiss();
 
@@ -155,7 +156,9 @@ public sealed class SampleQuickPickTests
 
 				// Without a tab, an editing command does not apply, while a command of the window does.
 				Assert.IsFalse(ItemOf(workbench, SampleCommandIds.Format).IsEnabled);
+				Assert.AreEqual("Open a document first.", ItemOf(workbench, SampleCommandIds.Format).Detail);
 				Assert.IsTrue(ItemOf(workbench, SampleCommandIds.ToggleTheme).IsEnabled);
+				Assert.IsNull(ItemOf(workbench, SampleCommandIds.ToggleTheme).Detail);
 			}
 		);
 	}

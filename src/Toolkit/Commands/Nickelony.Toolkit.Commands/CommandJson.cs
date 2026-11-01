@@ -28,6 +28,12 @@ internal static class CommandJson
 
 	internal static JsonElement CreateSchema(Type argumentsType) => JsonSerializer.SerializeToElement(s_options.GetJsonSchemaAsNode(argumentsType, s_schemaOptions));
 
+	/// <summary>Reads an answer into a type with the rules that wrote it.</summary>
+	internal static TValue? Read<TValue>(JsonElement element) => element.Deserialize<TValue>(s_options);
+
+	/// <summary>Whether a type serializes as a JSON object, which is the only shape a request can bind arguments to.</summary>
+	internal static bool IsObject(Type argumentsType) => s_options.GetTypeInfo(argumentsType).Kind == JsonTypeInfoKind.Object;
+
 	/// <summary>Binds a JSON object to the arguments record; a failure names the field at fault.</summary>
 	internal static bool TryBind<TArguments>(JsonElement? json, out TArguments? arguments, out string? error)
 	{
@@ -52,6 +58,12 @@ internal static class CommandJson
 			error = DescribeBindingFailure(exception);
 			return false;
 		}
+		catch (ArgumentException exception)
+		{
+			// A record whose constructor checks its own range throws this, and the caller can fix the value.
+			error = $"Invalid arguments: {exception.Message}";
+			return false;
+		}
 	}
 
 	private static JsonSerializerOptions CreateOptions()
@@ -73,11 +85,12 @@ internal static class CommandJson
 		return options;
 	}
 
-	// A description on a member describes the property node, and one on a type describes the root or a nested object.
+	// A description on a member describes the property node, and one on a type describes the root or a nested object. A positional record
+	// parameter carries an attribute without a target on the constructor parameter and not on the property, so both are read.
 	private static JsonNode AddDescription(JsonSchemaExporterContext context, JsonNode schema)
 	{
 		DescriptionAttribute? description = context.PropertyInfo is { } property
-			? property.AttributeProvider?.GetCustomAttributes(typeof(DescriptionAttribute), inherit: false).OfType<DescriptionAttribute>().FirstOrDefault()
+			? ReadDescription(property.AttributeProvider) ?? ReadDescription(property.AssociatedParameter?.AttributeProvider)
 			: context.TypeInfo.Type.GetCustomAttribute<DescriptionAttribute>(inherit: false);
 
 		if (description is null)
@@ -90,6 +103,9 @@ internal static class CommandJson
 
 		return node;
 	}
+
+	private static DescriptionAttribute? ReadDescription(ICustomAttributeProvider? provider) =>
+		provider?.GetCustomAttributes(typeof(DescriptionAttribute), inherit: false).OfType<DescriptionAttribute>().FirstOrDefault();
 
 	/// <summary>The message of a serializer failure without the position it ends in, which names a path and a byte offset.</summary>
 	internal static string WithoutPosition(string message)

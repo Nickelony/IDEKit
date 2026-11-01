@@ -43,23 +43,27 @@ internal sealed class McpTestHost : IAsyncDisposable
 	/// <summary>Creates a name no other test uses, so tests that run in parallel never share a pipe.</summary>
 	public static string UniqueName() => $"t{Guid.NewGuid():N}"[..20];
 
-	/// <param name="commands">The commands of the catalog.</param>
+	/// <param name="commands">The commands of the catalog of the runner.</param>
 	/// <param name="options">The options of the runner, such as a dispatcher.</param>
-	/// <param name="bridgeCatalog">The catalog the bridge serves when it differs from the runner's, or <see langword="null"/> for the same.</param>
+	/// <param name="isExposed">The rule that picks the commands an agent reaches, or <see langword="null"/> to expose every command.</param>
+	/// <param name="instructions">The text of the host for the agent, or <see langword="null"/> for none.</param>
+	/// <param name="logger">The logger of the server, or <see langword="null"/> for none.</param>
+	/// <param name="name">The name of the bridge, or <see langword="null"/> for a name no other test uses.</param>
+	/// <param name="catalog">A catalog of its own for the runner in place of one over <paramref name="commands"/>, such as one that changes while the server runs.</param>
 	public static McpTestHost Start(
 		IReadOnlyList<CommandDescriptor> commands,
 		CommandRunnerOptions? options = null,
-		ICommandCatalog? bridgeCatalog = null,
+		Func<CommandDescriptor, bool>? isExposed = null,
 		string? instructions = null,
 		ILogger? logger = null,
-		string? name = null
+		string? name = null,
+		ICommandCatalog? catalog = null
 	)
 	{
 		name ??= UniqueName();
 
-		var catalog = new CommandCatalog(commands);
-		var runner = new CommandRunner(catalog, options);
-		CommandMcpServer server = CommandMcpServer.Start(name, runner, bridgeCatalog ?? catalog, instructions, logger);
+		var runner = new CommandRunner(catalog ?? new CommandCatalog(commands), options);
+		CommandMcpServer server = CommandMcpServer.Start(name, runner, isExposed ?? (_ => true), new CommandMcpServerOptions { Instructions = instructions }, logger);
 
 		return new McpTestHost(name, runner, server);
 	}

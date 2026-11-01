@@ -29,12 +29,12 @@ var service = new KeyBindingService(catalog, new MemoryOverridesStore());
 var dispatcher = new KeyBindingDispatcher(
     service,
     new KeyBindingDispatcherHooks(
-        CanExecuteCommand: commandId => true,
-        ExecuteCommand: commandId => Console.WriteLine($"Run {commandId}")));
+        CanRunCommand: commandId => true,
+        RunCommand: commandId => Console.WriteLine($"Run {commandId}")));
 
 // A toolkit adapter converts the key events of the host into strokes; this call dispatches one by hand.
 KeyStrokeDispatchOutcome outcome = dispatcher.Dispatch(new KeyStroke(KeyCode.S, KeyModifiers.Control), context: null);
-// outcome is Executed, and the hook wrote "Run file.save".
+// outcome is Dispatched, and the hook wrote "Run file.save".
 ```
 
 The command id is a string that the persisted overrides name, and ids compare ordinally, so choose ids that
@@ -70,7 +70,8 @@ sealed class MemoryOverridesStore : IKeyBindingOverrideStore
 - `KeyCode` owns its own dense numbering and canonical serialized names, so a toolkit adapter translates
   through an explicit table instead of a cast.
 - A host that runs its commands through `Nickelony.Toolkit.Commands` connects them with the two delegates of
-  `KeyBindingDispatcherHooks`; the guide shows the [one-line connection](https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md#connecting-to-the-commands)
+  `KeyBindingDispatcherHooks`, `runner.CanRun` and a call of `runner.Start`; the guide shows the
+  [one-line connection](https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md#connecting-to-the-commands)
   and the startup check for a mistyped command id.
 - The [key bindings guide](https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md)
   owns the key model, the typed-input grammar, the override and context rules, the persistence model,

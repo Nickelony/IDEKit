@@ -17,15 +17,10 @@ internal sealed class PresetCommandInvoker(CommandInvoker target, object presetA
 	internal override bool TryBindArguments(JsonElement? json, out object? arguments, out string? error)
 	{
 		arguments = presetArguments;
-		error = null;
 
-		if (json is { ValueKind: JsonValueKind.Object } given && given.EnumerateObject().Any())
-		{
-			error = $"Invalid argument '{given.EnumerateObject().First().Name}': this command takes no arguments.";
-			return false;
-		}
-
-		return true;
+		// A preset takes no arguments, so a request binds to the empty record exactly as it does for a command that takes none: a member or a
+		// value that is no object is refused.
+		return CommandJson.TryBind<NoArguments>(json, out _, out error);
 	}
 
 	internal override Task<object?> InvokeAsync(object? arguments, CommandContext context, CancellationToken cancellationToken) =>

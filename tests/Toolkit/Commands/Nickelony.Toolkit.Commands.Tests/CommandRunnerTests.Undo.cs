@@ -30,7 +30,7 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public void Run_ASynchronousHandler_ClosesTheUndoStepBeforeTheCallReturns()
+	public void Start_ASynchronousHandler_ClosesTheUndoStepBeforeTheCallReturns()
 	{
 		var history = new RecordingUndoHistory();
 
@@ -39,7 +39,7 @@ public sealed partial class CommandRunnerTests
 			TestCommands.Parameterless("view.reset", (_, _) => Task.FromResult(1))
 		);
 
-		runner.Run(TestCommands.Request("view.reset"));
+		runner.Start(TestCommands.Request("view.reset"));
 
 		Assert.AreSequenceEqual(["open view.reset", "close view.reset"], history.Log);
 	}

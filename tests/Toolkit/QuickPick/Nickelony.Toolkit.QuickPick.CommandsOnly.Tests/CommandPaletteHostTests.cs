@@ -47,7 +47,7 @@ public sealed class CommandPaletteHostTests
 		DispatcherTestHelpers.PumpUntil(() => accept.IsCompleted);
 
 		Assert.IsTrue(accept.Result);
-		Assert.AreSequenceEqual(["Format Document"], [.. commands.Executed]);
+		Assert.AreSequenceEqual(["Format Document"], [.. commands.Accepted]);
 		Assert.IsFalse(presenter.IsOpen);
 	}
 

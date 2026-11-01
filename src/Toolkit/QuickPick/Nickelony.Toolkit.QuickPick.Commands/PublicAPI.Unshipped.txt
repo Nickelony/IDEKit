@@ -1,4 +1,12 @@
 #nullable enable
+Nickelony.Toolkit.QuickPick.Commands.CommandQuickPickHooks
+Nickelony.Toolkit.QuickPick.Commands.CommandQuickPickHooks.CommandQuickPickHooks() -> void
+Nickelony.Toolkit.QuickPick.Commands.CommandQuickPickHooks.GetCategory.get -> System.Func<Nickelony.Toolkit.Commands.CommandDescriptor!, string?>?
+Nickelony.Toolkit.QuickPick.Commands.CommandQuickPickHooks.GetCategory.init -> void
+Nickelony.Toolkit.QuickPick.Commands.CommandQuickPickHooks.GetShortcutText.get -> System.Func<Nickelony.Toolkit.Commands.CommandDescriptor!, string?>?
+Nickelony.Toolkit.QuickPick.Commands.CommandQuickPickHooks.GetShortcutText.init -> void
+Nickelony.Toolkit.QuickPick.Commands.CommandQuickPickHooks.GetTitle.get -> System.Func<Nickelony.Toolkit.Commands.CommandDescriptor!, string?>?
+Nickelony.Toolkit.QuickPick.Commands.CommandQuickPickHooks.GetTitle.init -> void
 Nickelony.Toolkit.QuickPick.Commands.CommandQuickPickOptions
 Nickelony.Toolkit.QuickPick.Commands.CommandQuickPickOptions.<Clone>$() -> Nickelony.Toolkit.QuickPick.Commands.CommandQuickPickOptions!
 Nickelony.Toolkit.QuickPick.Commands.CommandQuickPickOptions.CommandQuickPickOptions() -> void
@@ -17,7 +25,7 @@ Nickelony.Toolkit.QuickPick.Commands.CommandQuickPickOptions.RecentGroupLabel.ge
 Nickelony.Toolkit.QuickPick.Commands.CommandQuickPickOptions.RecentGroupLabel.init -> void
 Nickelony.Toolkit.QuickPick.Commands.CommandQuickPickProvider
 Nickelony.Toolkit.QuickPick.Commands.CommandQuickPickProvider.AcceptAsync(Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
-Nickelony.Toolkit.QuickPick.Commands.CommandQuickPickProvider.CommandQuickPickProvider(Nickelony.Toolkit.Commands.ICommandCatalog! catalog, Nickelony.Toolkit.Commands.CommandRunner! runner, System.Func<Nickelony.Toolkit.Commands.CommandDescriptor!, string!>? getTitle = null, System.Func<string!, string?>? getShortcutText = null, System.Func<Nickelony.Toolkit.Commands.CommandDescriptor!, bool>? isEnabled = null, Nickelony.Toolkit.QuickPick.Commands.CommandQuickPickOptions? options = null) -> void
+Nickelony.Toolkit.QuickPick.Commands.CommandQuickPickProvider.CommandQuickPickProvider(Nickelony.Toolkit.Commands.CommandRunner! runner, Nickelony.Toolkit.QuickPick.Commands.CommandQuickPickHooks? hooks = null, Nickelony.Toolkit.QuickPick.Commands.CommandQuickPickOptions? options = null) -> void
 Nickelony.Toolkit.QuickPick.Commands.CommandQuickPickProvider.EmptyText.get -> string!
 Nickelony.Toolkit.QuickPick.Commands.CommandQuickPickProvider.FilterMode.get -> Nickelony.Toolkit.QuickPick.QuickPickFilterMode
 Nickelony.Toolkit.QuickPick.Commands.CommandQuickPickProvider.GetItemsAsync(Nickelony.Toolkit.QuickPick.QuickPickRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.QuickPickItem!>!>!

@@ -418,7 +418,7 @@ public sealed class SampleWindowTests
 				string before = window.Workbench.Theme.Name;
 
 				Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, keys.Dispatch(Control(KeyCode.K)));
-				Assert.AreEqual(KeyStrokeDispatchOutcome.Executed, keys.Dispatch(Control(KeyCode.T)));
+				Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, keys.Dispatch(Control(KeyCode.T)));
 				Assert.AreNotEqual(before, window.Workbench.Theme.Name);
 
 				return Task.CompletedTask;

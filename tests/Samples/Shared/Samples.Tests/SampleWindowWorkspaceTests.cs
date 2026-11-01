@@ -443,7 +443,7 @@ public sealed class SampleWindowWorkspaceTests
 
 				// The headless window gives no editor the keyboard focus, so only the window tier answers.
 				Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, keyBindings.Dispatch(new KeyStroke(KeyCode.Slash, KeyModifiers.Control)));
-				Assert.AreEqual(KeyStrokeDispatchOutcome.Executed, keyBindings.Dispatch(new KeyStroke(KeyCode.S, KeyModifiers.Control)));
+				Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, keyBindings.Dispatch(new KeyStroke(KeyCode.S, KeyModifiers.Control)));
 
 				return Task.CompletedTask;
 			}

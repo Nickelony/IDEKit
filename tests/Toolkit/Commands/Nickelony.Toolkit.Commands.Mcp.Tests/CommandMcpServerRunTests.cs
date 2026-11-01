@@ -99,19 +99,19 @@ public sealed class CommandMcpServerRunTests
 	}
 
 	[TestMethod]
-	public async Task RunCommand_ACatalogThatAnswersForAnyId_StillTreatsAnIdWithWhitespaceAsMissing()
+	public async Task RunCommand_ACatalogThatAnswersForAnyId_RunsTheCommandItReturnsUnderItsOwnId()
 	{
 		var commands = new RecordingMcpCommands();
 		CommandDescriptor list = commands.All().Single(descriptor => descriptor.Id == "rooms.list");
 
-		await using McpTestHost host = McpTestHost.Start(commands.All(), bridgeCatalog: new AnyIdCatalog(list));
+		await using McpTestHost host = McpTestHost.Start(commands.All(), catalog: new AnyIdCatalog(list));
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult result = await client.CallAsync("run_command", """{"id":"rooms list"}""");
 
-		Assert.AreEqual(true, result.IsError);
-		Assert.AreEqual("NotFound: No command has the id 'rooms list'. Use list_commands to find an id.", result.Text());
-		Assert.IsEmpty(host.Ran, "The request refuses such an id, so the bridge never builds one, whatever the catalog answers.");
+		Assert.AreNotEqual(true, result.IsError);
+		Assert.AreEqual("""{"rooms":[1,2,3]}""", result.Text());
+		Assert.AreEqual("rooms.list", host.Ran.Single().Request.CommandId, "The request is built from the descriptor, so a name with whitespace never reaches the request.");
 	}
 
 	[TestMethod]
@@ -241,21 +241,21 @@ public sealed class CommandMcpServerRunTests
 	}
 
 	[TestMethod]
-	public async Task RunCommand_ACommandOfTheRunnerThatTheBridgeCatalogLacks_IsNotFound()
+	public async Task RunCommand_ACommandTheRuleDoesNotExpose_IsNotFoundThoughTheRunnerHoldsIt()
 	{
 		var commands = new RecordingMcpCommands();
 		CommandDescriptor[] all = [.. commands.All()];
-		var served = new CommandCatalog([all.Single(descriptor => descriptor.Id == "rooms.list")]);
 
-		await using McpTestHost host = McpTestHost.Start(all, bridgeCatalog: served);
+		await using McpTestHost host = McpTestHost.Start(all, isExposed: descriptor => descriptor.Id == "rooms.list");
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult result = await client.CallAsync("run_command", """{"id":"rooms.rotate","arguments":{"quarterTurns":1}}""");
 
 		Assert.AreEqual(true, result.IsError);
-		Assert.StartsWith("NotFound: ", result.Text());
-		Assert.AreEqual(0, commands.RotateRuns, "The catalog of the bridge is the whole set an agent can reach.");
+		Assert.AreEqual("NotFound: No command has the id 'rooms.rotate'. Use list_commands to find an id.", result.Text());
+		Assert.AreEqual(0, commands.RotateRuns, "The rule picks the whole set an agent can reach.");
 		Assert.StartsWith("Showing 1-1 of 1 commands.", (await client.CallAsync("list_commands")).Text());
+		Assert.IsTrue(host.Runner.CanRun("rooms.list"), "The runner itself still runs what the rule hides from an agent.");
 	}
 
 	[TestMethod]

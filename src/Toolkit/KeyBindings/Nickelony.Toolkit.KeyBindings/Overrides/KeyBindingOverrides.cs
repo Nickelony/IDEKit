@@ -16,7 +16,8 @@ namespace Nickelony.Toolkit.KeyBindings;
 public sealed class KeyBindingOverrides
 {
 	/// <summary>The schema version written and read by this package.</summary>
-	public const int CurrentVersion = 3;
+	/// <remarks>A property and not a constant, so a host that reads it does not compile a version into its own assembly.</remarks>
+	public static int CurrentVersion => 3;
 
 	public KeyBindingOverrides()
 	{

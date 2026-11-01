@@ -16,7 +16,7 @@ public sealed partial class CommandQuickPickProviderTests
 
 		runner.Ran += (_, e) => reported.Add(e);
 
-		await new CommandQuickPickProvider(catalog, runner).AcceptAsync(Accepting("file.open"));
+		await new CommandQuickPickProvider(runner).AcceptAsync(Accepting("file.open"));
 
 		Assert.AreSequenceEqual(["file.open"], [.. ran]);
 		Assert.AreSequenceEqual(["file.open"], [.. reported.Select(e => e.Request.ToString())]);
@@ -32,7 +32,7 @@ public sealed partial class CommandQuickPickProviderTests
 
 		runner.Ran += (_, e) => reported.Add(e);
 
-		Task accept = new CommandQuickPickProvider(catalog, runner).AcceptAsync(Accepting("file.save"));
+		Task accept = new CommandQuickPickProvider(runner).AcceptAsync(Accepting("file.save"));
 
 		await accept;
 
@@ -50,22 +50,21 @@ public sealed partial class CommandQuickPickProviderTests
 
 		runner.Ran += (_, e) => reported.Add(e);
 
-		await new CommandQuickPickProvider(catalog, runner).AcceptAsync(Accepting("edit.format"));
+		await new CommandQuickPickProvider(runner).AcceptAsync(Accepting("edit.format"));
 
 		Assert.AreEqual(CommandRunOutcome.Unavailable, reported.Single().Result.Outcome);
 		Assert.AreEqual("No document is open.", reported.Single().Result.Message);
 	}
 
 	[TestMethod]
-	public async Task AcceptAsync_ACommandThatLeftTheRunnersCatalog_IsReportedAsNotFound()
+	public async Task AcceptAsync_AnItemWhoseCommandLeftTheCatalogSinceTheListing_IsReportedAsNotFound()
 	{
-		var listed = new CommandCatalog([TestCommands.Simple("file.save", "Save")]);
 		var runner = new CommandRunner(new CommandCatalog([]));
 		List<RanEventArgs> reported = [];
 
 		runner.Ran += (_, e) => reported.Add(e);
 
-		await new CommandQuickPickProvider(listed, runner).AcceptAsync(Accepting("file.save"));
+		await new CommandQuickPickProvider(runner).AcceptAsync(Accepting("file.save"));
 
 		Assert.AreEqual(CommandRunOutcome.NotFound, reported.Single().Result.Outcome);
 	}
@@ -81,7 +80,7 @@ public sealed partial class CommandQuickPickProviderTests
 
 		runner.Ran += (_, e) => finished.TrySetResult(e.Result.Outcome);
 
-		Task accept = new CommandQuickPickProvider(catalog, runner).AcceptAsync(Accepting("window.settings"));
+		Task accept = new CommandQuickPickProvider(runner).AcceptAsync(Accepting("window.settings"));
 
 		// The controller accepts nothing until this task completes, and a dialog that stays open must not block the next accept.
 		Assert.IsTrue(accept.IsCompletedSuccessfully);
@@ -98,7 +97,7 @@ public sealed partial class CommandQuickPickProviderTests
 	{
 		List<string> ran = [];
 		var catalog = new CommandCatalog([TestCommands.Simple("file.save", "Save", ran: ran), TestCommands.Simple("file.open", "Open", ran: ran)]);
-		var provider = new CommandQuickPickProvider(catalog, new CommandRunner(catalog));
+		var provider = new CommandQuickPickProvider(new CommandRunner(catalog));
 
 		using var host = new QuickPickTestHost(provider);
 
@@ -121,7 +120,7 @@ public sealed partial class CommandQuickPickProviderTests
 
 		runner.Ran += (_, e) => reported.Add(e);
 
-		using var host = new QuickPickTestHost(new CommandQuickPickProvider(catalog, runner));
+		using var host = new QuickPickTestHost(new CommandQuickPickProvider(runner));
 
 		host.Open(">");
 
@@ -135,8 +134,8 @@ public sealed partial class CommandQuickPickProviderTests
 	public void Accept_ADimmedCommandThroughTheController_RunsNothing()
 	{
 		List<string> ran = [];
-		var catalog = new CommandCatalog([TestCommands.Simple("file.save", "Save", ran: ran)]);
-		var provider = new CommandQuickPickProvider(catalog, new CommandRunner(catalog), isEnabled: _ => false);
+		var catalog = new CommandCatalog([TestCommands.Simple("file.save", "Save", ran: ran, availability: () => "Open a document first.")]);
+		var provider = new CommandQuickPickProvider(new CommandRunner(catalog));
 
 		using var host = new QuickPickTestHost(provider);
 
@@ -148,12 +147,29 @@ public sealed partial class CommandQuickPickProviderTests
 	}
 
 	[TestMethod]
+	public async Task AcceptAsync_AnUnavailableCommandThatIsAcceptedAnyway_EndsAsUnavailableWithTheReasonAndRunsNoHandler()
+	{
+		List<string> ran = [];
+		var catalog = new CommandCatalog([TestCommands.Simple("file.save", "Save", ran: ran, availability: () => "Open a document first.")]);
+		var runner = new CommandRunner(catalog);
+		List<RanEventArgs> reported = [];
+
+		runner.Ran += (_, e) => reported.Add(e);
+
+		await new CommandQuickPickProvider(runner).AcceptAsync(Accepting("file.save"));
+
+		Assert.IsEmpty(ran);
+		Assert.AreEqual(CommandRunOutcome.Unavailable, reported.Single().Result.Outcome);
+		Assert.AreEqual("Open a document first.", reported.Single().Result.Message);
+	}
+
+	[TestMethod]
 	public void Open_TheCommandRunLastComesFirstTheNextTime()
 	{
 		List<string> ran = [];
 		var catalog = new CommandCatalog([TestCommands.Simple("a.first", "Alpha", ran: ran), TestCommands.Simple("b.second", "Beta", ran: ran)]);
 
-		using var host = new QuickPickTestHost(new CommandQuickPickProvider(catalog, new CommandRunner(catalog)));
+		using var host = new QuickPickTestHost(new CommandQuickPickProvider(new CommandRunner(catalog)));
 
 		host.Open(">");
 		host.Type(">beta");
@@ -168,7 +184,7 @@ public sealed partial class CommandQuickPickProviderTests
 	public void TheMembers_ANullRequestThrows()
 	{
 		var catalog = new CommandCatalog([]);
-		var provider = new CommandQuickPickProvider(catalog, new CommandRunner(catalog));
+		var provider = new CommandQuickPickProvider(new CommandRunner(catalog));
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => provider.AcceptAsync(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => provider.GetItemsAsync(null!));

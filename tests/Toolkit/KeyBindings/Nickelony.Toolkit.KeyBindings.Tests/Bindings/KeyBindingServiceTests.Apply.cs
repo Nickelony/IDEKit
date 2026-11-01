@@ -39,7 +39,7 @@ public partial class KeyBindingServiceTests
 		Assert.AreEqual(1, saveCount);
 		Assert.AreEqual(1, fired);
 		Assert.AreEqual(new KeyStroke(KeyCode.X, KeyModifiers.Control), service.GetBindings(TestCommand.Save)[0]);
-		Assert.IsFalse(service.TryGetCommand(new KeyStroke(KeyCode.S, KeyModifiers.Control), null, out _));
+		Assert.IsFalse(service.TryGetCommandId(new KeyStroke(KeyCode.S, KeyModifiers.Control), null, out _));
 		Assert.IsNotNull(saved);
 		Assert.AreEqual(KeyBindingOverrides.CurrentVersion, saved.Version);
 		Assert.HasCount(1, saved.Entries);
@@ -84,7 +84,7 @@ public partial class KeyBindingServiceTests
 		Assert.ThrowsExactly<InvalidOperationException>(() => service.Apply(TestCommand.Save, [new KeyStroke(KeyCode.X, KeyModifiers.Control)]));
 
 		Assert.AreEqual(0, fired);
-		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.S, KeyModifiers.Control), null, out string? command));
+		Assert.IsTrue(service.TryGetCommandId(new KeyStroke(KeyCode.S, KeyModifiers.Control), null, out string? command));
 		Assert.AreEqual(TestCommand.Save, command);
 	}
 
@@ -220,7 +220,7 @@ public partial class KeyBindingServiceTests
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, outcome);
 		Assert.IsEmpty(service.GetBindings(TestCommand.Save));
-		Assert.IsFalse(service.TryGetCommand(new KeyStroke(KeyCode.S, KeyModifiers.Control), null, out _));
+		Assert.IsFalse(service.TryGetCommandId(new KeyStroke(KeyCode.S, KeyModifiers.Control), null, out _));
 		Assert.IsNotNull(saved);
 		Assert.HasCount(1, saved.Entries);
 		Assert.IsEmpty(saved.Entries[0].Bindings);
@@ -244,7 +244,7 @@ public partial class KeyBindingServiceTests
 		);
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, outcome);
-		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.Z, KeyModifiers.Control), null, out string? ownerCommand));
+		Assert.IsTrue(service.TryGetCommandId(new KeyStroke(KeyCode.Z, KeyModifiers.Control), null, out string? ownerCommand));
 		Assert.AreEqual(TestCommand.Save, ownerCommand);
 		Assert.AreEqual(new KeyStroke(KeyCode.U, KeyModifiers.Control), service.GetBindings(TestCommand.Undo)[0]);
 
@@ -442,9 +442,9 @@ public partial class KeyBindingServiceTests
 		);
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, outcome);
-		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.Z, KeyModifiers.Control), null, out string? ownerCommand));
+		Assert.IsTrue(service.TryGetCommandId(new KeyStroke(KeyCode.Z, KeyModifiers.Control), null, out string? ownerCommand));
 		Assert.AreEqual(TestCommand.Save, ownerCommand);
-		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.Y, KeyModifiers.Control), null, out ownerCommand));
+		Assert.IsTrue(service.TryGetCommandId(new KeyStroke(KeyCode.Y, KeyModifiers.Control), null, out ownerCommand));
 		Assert.AreEqual(TestCommand.Save, ownerCommand);
 
 		// Both owners fall back to their catalog defaults; only the shadowed strokes are omitted.
@@ -550,7 +550,7 @@ public partial class KeyBindingServiceTests
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Save, [new KeyStroke(KeyCode.X, KeyModifiers.Control)]));
 
 		Assert.AreEqual(new KeyStroke(KeyCode.X, KeyModifiers.Control), service.GetBindings(TestCommand.Save)[0]);
-		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.X, KeyModifiers.Control), null, out string? ownerCommand));
+		Assert.IsTrue(service.TryGetCommandId(new KeyStroke(KeyCode.X, KeyModifiers.Control), null, out string? ownerCommand));
 		Assert.AreEqual(TestCommand.Save, ownerCommand);
 		Assert.IsNotNull(persisted);
 	}
@@ -684,9 +684,9 @@ public partial class KeyBindingServiceTests
 		// The rebinding is live and persisted even though the handler threw.
 		Assert.IsNotNull(saved);
 		Assert.AreEqual("X", saved.Entries[0].Bindings[0].Strokes[0].KeyName);
-		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.X, KeyModifiers.Control), null, out string? command));
+		Assert.IsTrue(service.TryGetCommandId(new KeyStroke(KeyCode.X, KeyModifiers.Control), null, out string? command));
 		Assert.AreEqual(TestCommand.Save, command);
-		Assert.IsFalse(service.TryGetCommand(new KeyStroke(KeyCode.S, KeyModifiers.Control), null, out _));
+		Assert.IsFalse(service.TryGetCommandId(new KeyStroke(KeyCode.S, KeyModifiers.Control), null, out _));
 	}
 
 	[TestMethod]
@@ -717,7 +717,7 @@ public partial class KeyBindingServiceTests
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Undo, [chord]));
 
-		Assert.IsTrue(service.TryGetCommand(chord, null, out string? undo));
+		Assert.IsTrue(service.TryGetCommandId(chord, null, out string? undo));
 		Assert.AreEqual(TestCommand.Undo, undo);
 		Assert.IsTrue(service.IsChordPrefix(new KeyStroke(KeyCode.K, KeyModifiers.Control), null, _ => true));
 	}
@@ -738,7 +738,7 @@ public partial class KeyBindingServiceTests
 
 		// The command's own old default disappears with the proposal, so no prefix conflict is raised and
 		// the old stroke is only a prefix now.
-		Assert.IsFalse(service.TryGetCommand(new KeyStroke(KeyCode.F9, KeyModifiers.None), null, out _));
+		Assert.IsFalse(service.TryGetCommandId(new KeyStroke(KeyCode.F9, KeyModifiers.None), null, out _));
 		Assert.IsTrue(service.IsChordPrefix(new KeyStroke(KeyCode.F9, KeyModifiers.None), null, _ => true));
 	}
 
@@ -773,7 +773,7 @@ public partial class KeyBindingServiceTests
 		// The persisted document loads into a fresh service and resolves the same chord.
 		KeyBindingService reloaded = CreateChordService(saved.Clone());
 
-		Assert.IsTrue(reloaded.TryGetCommand(chord, null, out string? undo));
+		Assert.IsTrue(reloaded.TryGetCommandId(chord, null, out string? undo));
 		Assert.AreEqual(TestCommand.Undo, undo);
 	}
 

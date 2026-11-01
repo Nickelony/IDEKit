@@ -8,43 +8,43 @@ namespace Nickelony.Toolkit.KeyBindings.Tests;
 public sealed class KeyBindingDispatcherTests
 {
 	[TestMethod]
-	public void Dispatch_BoundAndExecutable_ExecutesAndReportsExecuted()
+	public void Dispatch_BoundAndRunnable_DispatchesAndReportsDispatched()
 	{
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> checkedCommands) = CreateDispatcher();
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> checkedCommands) = CreateDispatcher();
 
 		KeyStrokeDispatchOutcome outcome = dispatcher.Dispatch(new KeyStroke(KeyCode.S, KeyModifiers.Control), null);
 
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Executed, outcome);
-		Assert.HasCount(1, executed);
-		Assert.AreEqual(TestCommand.Save, executed[0]);
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, outcome);
+		Assert.HasCount(1, ran);
+		Assert.AreEqual(TestCommand.Save, ran[0]);
 		Assert.HasCount(1, checkedCommands);
 		Assert.AreEqual(TestCommand.Save, checkedCommands[0]);
 	}
 
 	[TestMethod]
-	public void Dispatch_BoundButCannotExecute_ReportsNotHandledAndPassesResolvedCommand()
+	public void Dispatch_BoundButCannotRun_ReportsNotHandledAndPassesResolvedCommand()
 	{
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> checkedCommands) = CreateDispatcher(
-			canExecute: _ => false
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> checkedCommands) = CreateDispatcher(
+			canRun: _ => false
 		);
 
 		KeyStrokeDispatchOutcome outcome = dispatcher.Dispatch(new KeyStroke(KeyCode.Z, KeyModifiers.Control), null);
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, outcome);
-		Assert.IsEmpty(executed);
+		Assert.IsEmpty(ran);
 		Assert.HasCount(1, checkedCommands);
 		Assert.AreEqual(TestCommand.Undo, checkedCommands[0]);
 	}
 
 	[TestMethod]
-	public void Dispatch_UnboundStroke_ReportsNotHandledAndDoesNotCheckExecution()
+	public void Dispatch_UnboundStroke_ReportsNotHandledAndDoesNotAskWhetherACommandCanRun()
 	{
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> checkedCommands) = CreateDispatcher();
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> checkedCommands) = CreateDispatcher();
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.Dispatch(new KeyStroke(KeyCode.Q, KeyModifiers.Control), null));
 		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.Dispatch(new KeyStroke(KeyCode.S, KeyModifiers.None), null));
 
-		Assert.IsEmpty(executed);
+		Assert.IsEmpty(ran);
 		Assert.IsEmpty(checkedCommands);
 	}
 
@@ -73,11 +73,11 @@ public sealed class KeyBindingDispatcherTests
 	/// holding a half-finished chord.
 	/// </summary>
 	[TestMethod]
-	public void Dispatch_ExecuteThrows_PropagatesAndLeavesNoPendingChord()
+	public void Dispatch_RunThrows_PropagatesAndLeavesNoPendingChord()
 	{
 		var thrown = new InvalidOperationException("The command failed.");
 
-		KeyBindingDispatcher dispatcher = CreateDispatcher(CreateChordService(), execute: _ => throw thrown).Dispatcher;
+		KeyBindingDispatcher dispatcher = CreateDispatcher(CreateChordService(), run: _ => throw thrown).Dispatcher;
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.Dispatch(new KeyStroke(KeyCode.K, KeyModifiers.Control), null));
 
@@ -94,14 +94,14 @@ public sealed class KeyBindingDispatcherTests
 	/// and still dispatches.
 	/// </summary>
 	[TestMethod]
-	public void Dispatch_AfterExecuteThrows_KeepsDispatching()
+	public void Dispatch_AfterRunThrows_KeepsDispatching()
 	{
 		var attempts = new List<string>();
 
 		KeyBindingDispatcher dispatcher = CreateDispatcher(
 			CreateChordService(),
 
-			execute: command =>
+			run: command =>
 			{
 				attempts.Add(command);
 
@@ -115,82 +115,82 @@ public sealed class KeyBindingDispatcherTests
 		Assert.ThrowsExactly<InvalidOperationException>(() => dispatcher.Dispatch(new KeyStroke(KeyCode.S, KeyModifiers.Control), null));
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.Dispatch(new KeyStroke(KeyCode.K, KeyModifiers.Control), null));
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Executed, dispatcher.Dispatch(new KeyStroke(KeyCode.S, KeyModifiers.Control), null));
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.Dispatch(new KeyStroke(KeyCode.S, KeyModifiers.Control), null));
 
 		Assert.HasCount(2, attempts);
 		Assert.AreEqual(TestCommand.SaveAll, attempts[1]);
 	}
 
 	/// <summary>
-	/// Pins the edge where the candidate chord is bound to a command that cannot execute and is also a strict prefix of a longer bound chord
+	/// Pins the edge where the candidate chord is bound to a command that cannot run and is also a strict prefix of a longer bound chord
 	/// whose command can: the continuation is the more specific intent, so the stroke is buffered (<see cref="KeyStrokeDispatchOutcome.Pending"/>)
 	/// instead of being dropped.
 	/// </summary>
 	[TestMethod]
-	public void Dispatch_CompletedButCannotExecuteAndIsAlsoAPrefixOfAnExecutableChord_ReportsPending()
+	public void Dispatch_CompletedButCannotRunAndIsAlsoAPrefixOfARunnableChord_ReportsPending()
 	{
 		var bound = new KeyChord(new KeyStroke(KeyCode.K, KeyModifiers.Control));
 		var longer = new KeyChord(new KeyStroke(KeyCode.K, KeyModifiers.Control), new KeyStroke(KeyCode.S, KeyModifiers.Control));
-		var executed = new List<string>();
+		var ran = new List<string>();
 
 		var dispatcher = new KeyBindingDispatcher(
 			new StubOverlappingChordLookup(bound, longer),
-			new KeyBindingDispatcherHooks(CanExecuteCommand: command => command == TestCommand.SaveAll, ExecuteCommand: executed.Add)
+			new KeyBindingDispatcherHooks(CanRunCommand: command => command == TestCommand.SaveAll, RunCommand: ran.Add)
 		);
 
 		KeyStrokeDispatchOutcome outcome = dispatcher.Dispatch(new KeyStroke(KeyCode.K, KeyModifiers.Control), null);
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, outcome);
 		Assert.IsTrue(dispatcher.HasPendingChord);
-		Assert.IsEmpty(executed);
+		Assert.IsEmpty(ran);
 	}
 
 	/// <summary>
-	/// Pins the mirror of the pending edge: when neither the candidate chord's command nor the command of the longer chord it prefixes can execute,
+	/// Pins the mirror of the pending edge: when neither the candidate chord's command nor the command of the longer chord it prefixes can run,
 	/// the stroke is not part of a chord in progress, so it reports <see cref="KeyStrokeDispatchOutcome.NotHandled"/> and buffers nothing.
 	/// </summary>
 	[TestMethod]
-	public void Dispatch_CompletedButCannotExecuteAndNoCommandUnderItCanExecute_ReportsNotHandled()
+	public void Dispatch_CompletedButCannotRunAndNoCommandUnderItCanRun_ReportsNotHandled()
 	{
 		var bound = new KeyChord(new KeyStroke(KeyCode.K, KeyModifiers.Control));
 		var longer = new KeyChord(new KeyStroke(KeyCode.K, KeyModifiers.Control), new KeyStroke(KeyCode.S, KeyModifiers.Control));
-		var executed = new List<string>();
+		var ran = new List<string>();
 
 		var dispatcher = new KeyBindingDispatcher(
 			new StubOverlappingChordLookup(bound, longer),
-			new KeyBindingDispatcherHooks(CanExecuteCommand: _ => false, ExecuteCommand: executed.Add)
+			new KeyBindingDispatcherHooks(CanRunCommand: _ => false, RunCommand: ran.Add)
 		);
 
 		KeyStrokeDispatchOutcome outcome = dispatcher.Dispatch(new KeyStroke(KeyCode.K, KeyModifiers.Control), null);
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, outcome);
 		Assert.IsFalse(dispatcher.HasPendingChord);
-		Assert.IsEmpty(executed);
+		Assert.IsEmpty(ran);
 	}
 
 	/// <summary>
-	/// Pins the mirror of the cannot-execute prefix edge: when the candidate chord completes an executable command and is also a strict prefix
-	/// of a longer bound chord, the command runs instead of the stroke being buffered, because a command that can execute wins over a merely possible
+	/// Pins the mirror of the cannot-run prefix edge: when the candidate chord completes a command that can run and is also a strict prefix
+	/// of a longer bound chord, the command runs instead of the stroke being buffered, because a command that can run wins over a merely possible
 	/// longer chord.
 	/// </summary>
 	[TestMethod]
-	public void Dispatch_CompletedAndIsAlsoAPrefix_ExecutesTheCompletedCommand()
+	public void Dispatch_CompletedAndIsAlsoAPrefix_RunsTheCompletedCommand()
 	{
 		var bound = new KeyChord(new KeyStroke(KeyCode.K, KeyModifiers.Control));
 		var longer = new KeyChord(new KeyStroke(KeyCode.K, KeyModifiers.Control), new KeyStroke(KeyCode.S, KeyModifiers.Control));
-		var executed = new List<string>();
+		var ran = new List<string>();
 
 		var dispatcher = new KeyBindingDispatcher(
 			new StubOverlappingChordLookup(bound, longer),
-			new KeyBindingDispatcherHooks(CanExecuteCommand: _ => true, ExecuteCommand: executed.Add)
+			new KeyBindingDispatcherHooks(CanRunCommand: _ => true, RunCommand: ran.Add)
 		);
 
 		KeyStrokeDispatchOutcome outcome = dispatcher.Dispatch(new KeyStroke(KeyCode.K, KeyModifiers.Control), null);
 
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Executed, outcome);
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, outcome);
 		Assert.IsFalse(dispatcher.HasPendingChord);
-		Assert.HasCount(1, executed);
-		Assert.AreEqual(TestCommand.Save, executed[0]);
+		Assert.HasCount(1, ran);
+		Assert.AreEqual(TestCommand.Save, ran[0]);
 	}
 
 	/// <summary>
@@ -199,7 +199,7 @@ public sealed class KeyBindingDispatcherTests
 	/// </summary>
 	private sealed class StubOverlappingChordLookup(KeyChord bound, KeyChord longer) : IKeyBindingResolver
 	{
-		public bool TryGetCommand(KeyChord keyChord, string? context, [NotNullWhen(true)] out string? command)
+		public bool TryGetCommandId(KeyChord keyChord, string? context, [NotNullWhen(true)] out string? command)
 		{
 			if (keyChord.Equals(bound))
 			{

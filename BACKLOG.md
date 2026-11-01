@@ -2034,7 +2034,7 @@ P12 drive reviews a change in both sample heads.
 ### AGENT-3 - Code editor commands for the agent bridge
 **P3 · feature**
 
-Depends on AGENT-1 and AGENT-2. `Nickelony.Toolkit.Commands.Mcp` serves a catalog, and nothing supplies the commands
+Depends on AGENT-1 and AGENT-2. `Nickelony.Toolkit.Commands.Mcp` serves the commands of a runner, and nothing supplies the commands
 of a code editor, so each host writes its own, as the samples do. Add a `CodeKit` command set: the context of
 AGENT-1, the diagnostics of a file or of the workspace, opening a file at a range, the document and workspace symbols,
 and proposing a change for review through AGENT-2 (the call returns when the user keeps or undoes it). A handler

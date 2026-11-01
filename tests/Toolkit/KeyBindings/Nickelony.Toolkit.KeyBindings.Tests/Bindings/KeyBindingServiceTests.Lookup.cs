@@ -7,36 +7,36 @@ namespace Nickelony.Toolkit.KeyBindings.Tests;
 public partial class KeyBindingServiceTests
 {
 	[TestMethod]
-	public void TryGetCommand_KnownStrokes_ReturnsCommands()
+	public void TryGetCommandId_KnownStrokes_ReturnsCommands()
 	{
 		KeyBindingService service = CreateService();
 
-		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.S, KeyModifiers.Control), null, out string? saveCommand));
+		Assert.IsTrue(service.TryGetCommandId(new KeyStroke(KeyCode.S, KeyModifiers.Control), null, out string? saveCommand));
 		Assert.AreEqual(TestCommand.Save, saveCommand);
 
-		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.F9, KeyModifiers.None), null, out string? buildCommand));
+		Assert.IsTrue(service.TryGetCommandId(new KeyStroke(KeyCode.F9, KeyModifiers.None), null, out string? buildCommand));
 		Assert.AreEqual(TestCommand.Build, buildCommand);
 
-		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.F4, KeyModifiers.Alt), null, out string? exitCommand));
+		Assert.IsTrue(service.TryGetCommandId(new KeyStroke(KeyCode.F4, KeyModifiers.Alt), null, out string? exitCommand));
 		Assert.AreEqual(TestCommand.Exit, exitCommand);
 	}
 
 	[TestMethod]
-	public void TryGetCommand_DifferentModifiers_ReturnsFalse()
+	public void TryGetCommandId_DifferentModifiers_ReturnsFalse()
 	{
 		KeyBindingService service = CreateService();
 
-		Assert.IsFalse(service.TryGetCommand(new KeyStroke(KeyCode.S, KeyModifiers.None), null, out _));
-		Assert.IsFalse(service.TryGetCommand(new KeyStroke(KeyCode.S, KeyModifiers.Control | KeyModifiers.Alt), null, out _));
-		Assert.IsFalse(service.TryGetCommand(new KeyStroke(KeyCode.A, KeyModifiers.None), null, out _));
+		Assert.IsFalse(service.TryGetCommandId(new KeyStroke(KeyCode.S, KeyModifiers.None), null, out _));
+		Assert.IsFalse(service.TryGetCommandId(new KeyStroke(KeyCode.S, KeyModifiers.Control | KeyModifiers.Alt), null, out _));
+		Assert.IsFalse(service.TryGetCommandId(new KeyStroke(KeyCode.A, KeyModifiers.None), null, out _));
 	}
 
 	[TestMethod]
-	public void TryGetCommand_SecondaryBinding_Resolves()
+	public void TryGetCommandId_SecondaryBinding_Resolves()
 	{
 		KeyBindingService service = CreateService();
 
-		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.H, KeyModifiers.Control), null, out string? findCommand));
+		Assert.IsTrue(service.TryGetCommandId(new KeyStroke(KeyCode.H, KeyModifiers.Control), null, out string? findCommand));
 		Assert.AreEqual(TestCommand.Find, findCommand);
 	}
 
@@ -105,12 +105,12 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
-	public void TryGetCommand_ByChord_ReturnsTheOwningCommand()
+	public void TryGetCommandId_ByChord_ReturnsTheOwningCommand()
 	{
 		KeyBindingService service = CreateChordService();
 
 		Assert.IsTrue(
-			service.TryGetCommand(
+			service.TryGetCommandId(
 				new KeyChord(new KeyStroke(KeyCode.K, KeyModifiers.Control), new KeyStroke(KeyCode.S, KeyModifiers.Control)),
 				null,
 				out string? saveAll
@@ -120,11 +120,11 @@ public partial class KeyBindingServiceTests
 		Assert.AreEqual(TestCommand.SaveAll, saveAll);
 
 		// A single stroke is a one-stroke chord.
-		Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.S, KeyModifiers.Control), null, out string? save));
+		Assert.IsTrue(service.TryGetCommandId(new KeyStroke(KeyCode.S, KeyModifiers.Control), null, out string? save));
 		Assert.AreEqual(TestCommand.Save, save);
 
 		// The prefix both chords share is bound to nothing.
-		Assert.IsFalse(service.TryGetCommand(new KeyStroke(KeyCode.K, KeyModifiers.Control), null, out _));
+		Assert.IsFalse(service.TryGetCommandId(new KeyStroke(KeyCode.K, KeyModifiers.Control), null, out _));
 	}
 
 	[TestMethod]
@@ -277,17 +277,17 @@ public partial class KeyBindingServiceTests
 	/// only the always-active bindings and never a context-scoped one.
 	/// </summary>
 	[TestMethod]
-	public void TryGetCommand_BlankOrUndeclaredToken_ResolvesOnlyAlwaysActiveBindings()
+	public void TryGetCommandId_BlankOrUndeclaredToken_ResolvesOnlyAlwaysActiveBindings()
 	{
 		KeyBindingService service = CreateContextService();
 		var contextScoped = new KeyStroke(KeyCode.E, KeyModifiers.None);
 
 		foreach (string? token in new[] { "", "   ", "Gemoetry" })
 		{
-			Assert.IsTrue(service.TryGetCommand(new KeyStroke(KeyCode.S, KeyModifiers.Control), token, out string? alwaysCommand));
+			Assert.IsTrue(service.TryGetCommandId(new KeyStroke(KeyCode.S, KeyModifiers.Control), token, out string? alwaysCommand));
 			Assert.AreEqual(TestCommand.Save, alwaysCommand, $"'{token}' must still resolve the always-active binding.");
 
-			Assert.IsFalse(service.TryGetCommand(contextScoped, token, out _), $"'{token}' must not resolve a context-scoped binding.");
+			Assert.IsFalse(service.TryGetCommandId(contextScoped, token, out _), $"'{token}' must not resolve a context-scoped binding.");
 		}
 	}
 

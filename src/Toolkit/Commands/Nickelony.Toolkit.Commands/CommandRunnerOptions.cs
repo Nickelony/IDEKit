@@ -21,6 +21,13 @@ public sealed record CommandRunnerOptions
 	/// </remarks>
 	public Func<CommandDescriptor, IDisposable?>? UndoScopeFactory { get; init; }
 
-	/// <summary>The options with every member at its default: no dispatcher and no undo history.</summary>
+	/// <summary>Receives the exception of a <see cref="CommandRunner.Ran"/> subscriber that threw, or <see langword="null"/> to report it nowhere.</summary>
+	/// <remarks>
+	/// A subscriber that throws changes no result. The function runs on the thread that raised the event, which is the dispatcher thread when there is
+	/// one, and an exception of the function itself is dropped.
+	/// </remarks>
+	public Action<Exception>? ReportFault { get; init; }
+
+	/// <summary>The options with every member at its default: no dispatcher, no undo history and no fault report.</summary>
 	public static CommandRunnerOptions Default { get; } = new();
 }

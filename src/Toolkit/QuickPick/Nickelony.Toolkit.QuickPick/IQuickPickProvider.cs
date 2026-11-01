@@ -97,7 +97,7 @@ public interface IQuickPickProvider
 	/// <summary>Acts on the item the user accepted.</summary>
 	/// <param name="request">The accepted item, which is enabled, and the text the user typed.</param>
 	/// <param name="cancellationToken">A token that the controller cancels when it is disposed.</param>
-	/// <returns>A task that completes when the action ended.</returns>
+	/// <returns>A task that completes once the provider has acted on the item or has handed the work on, as a provider does that starts a command and returns.</returns>
 	/// <remarks>
 	/// The controller has closed the session before it calls this member, so the action may open another session.
 	/// </remarks>

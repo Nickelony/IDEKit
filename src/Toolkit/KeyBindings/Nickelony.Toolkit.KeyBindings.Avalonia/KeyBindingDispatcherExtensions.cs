@@ -9,7 +9,7 @@ namespace Nickelony.Toolkit.KeyBindings.Avalonia;
 public static class KeyBindingDispatcherExtensions
 {
 	/// <summary>Tries to dispatch an Avalonia key-down event to the command bound to the pressed key chord.</summary>
-	/// <param name="dispatcher">The dispatcher or chain that resolves and executes the bound command.</param>
+	/// <param name="dispatcher">The dispatcher or chain that resolves the bound command and starts it.</param>
 	/// <param name="e">The Avalonia key-down event to inspect.</param>
 	/// <param name="context">
 	/// The active context token, or <see langword="null"/> for the always-active context. Pass the host's current token, for example the view mode
@@ -19,8 +19,8 @@ public static class KeyBindingDispatcherExtensions
 	/// The gate that tells a new press from the repeat of a key still held, or <see langword="null"/> to dispatch every key-down event.
 	/// </param>
 	/// <returns>
-	/// <see cref="KeyStrokeDispatchOutcome.Executed"/> when a key
-	/// chord was recognized, the command can execute, and the command was invoked; <see cref="KeyStrokeDispatchOutcome.Pending"/> when the key
+	/// <see cref="KeyStrokeDispatchOutcome.Dispatched"/> when a key
+	/// chord was recognized, the command can run, and the command was handed to the run callback; <see cref="KeyStrokeDispatchOutcome.Pending"/> when the key
 	/// continued or started a chord; otherwise, <see cref="KeyStrokeDispatchOutcome.NotHandled"/> for events that are already handled,
 	/// repeats the gate ignores, modifier-only strokes, IME-processed keys, and strokes that neither complete nor continue a bound chord.
 	/// </returns>

@@ -35,7 +35,7 @@ using Nickelony.Toolkit.KeyBindings.Wpf;
 // The handler of the key-down event of the element that has the focus.
 void OnEditorKeyDown(IKeyBindingDispatcher dispatcher, KeyEventArgs e)
 {
-    // Both outcomes consume the stroke: Executed ran a command, Pending buffered a chord.
+    // Both outcomes consume the stroke: Dispatched handed a command on, Pending buffered a chord.
     // The second argument is the active context token of the host, or null when it has none.
     if (dispatcher.HandleKeyDown(e, context: null) != KeyStrokeDispatchOutcome.NotHandled)
         e.Handled = true;

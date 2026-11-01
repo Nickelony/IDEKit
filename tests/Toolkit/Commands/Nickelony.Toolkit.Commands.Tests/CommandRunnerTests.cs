@@ -16,11 +16,11 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public void Run_NullRequest_Throws()
+	public void Start_NullRequest_Throws()
 	{
 		CommandRunner runner = CreateRunner(options: null);
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => runner.Run(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => runner.Start(null!));
 	}
 
 	[TestMethod]

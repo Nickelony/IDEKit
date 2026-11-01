@@ -286,6 +286,51 @@ public sealed class SampleCommandTests
 	}
 
 	[TestMethod]
+	public async Task TheAvailabilityOfACommand_IsDeclaredOnItsDescriptorAndTheRunnerAnswersFromIt()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				CommandDescriptor toggleComment = workbench.Catalog.Descriptors.Single(command => command.Id == SampleCommandIds.ToggleComment);
+				CommandDescriptor trim = workbench.Catalog.Descriptors.Single(command => command.Id == SampleCommandIds.TrimWhitespace);
+				CommandDescriptor theme = workbench.Catalog.Descriptors.Single(command => command.Id == SampleCommandIds.ToggleTheme);
+
+				// A document with no line comments declines the comment command and takes the others.
+				workbench.ActivePane = workbench.SettingsPane;
+
+				Assert.IsFalse(workbench.Runner.CanRun(SampleCommandIds.ToggleComment));
+				Assert.IsNotNull(toggleComment.GetUnavailableReason());
+				Assert.EndsWith("has no line comments.", toggleComment.GetUnavailableReason()!);
+				Assert.IsTrue(workbench.Runner.CanRun(SampleCommandIds.TrimWhitespace));
+
+				workbench.ActivePane = workbench.LuaPane;
+
+				Assert.IsTrue(workbench.Runner.CanRun(SampleCommandIds.ToggleComment));
+				Assert.IsNull(toggleComment.GetUnavailableReason());
+
+				// Without a tab an editing command declines and a command of the window does not.
+				foreach (SamplePane pane in workbench.Panes.ToArray())
+					await workbench.CloseAsync(pane);
+
+				Assert.IsFalse(workbench.Runner.CanRun(SampleCommandIds.TrimWhitespace));
+				Assert.AreEqual("Open a document first.", trim.GetUnavailableReason());
+				Assert.AreEqual("Open a document first.", toggleComment.GetUnavailableReason());
+				Assert.IsTrue(workbench.Runner.CanRun(SampleCommandIds.ToggleTheme));
+				Assert.IsNull(theme.GetUnavailableReason());
+
+				// A command that takes a required argument is not one a key can start.
+				Assert.IsFalse(workbench.Runner.CanRun(SampleCommandIds.OpenFile));
+				Assert.IsFalse(workbench.Runner.CanRun(SampleCommandIds.ReplaceText));
+				Assert.IsFalse(workbench.Runner.CanRun("no.such.command"));
+			}
+		);
+	}
+
+	[TestMethod]
 	public async Task ARenameWithAnEmptyName_EndsUnavailable_AndAnUnknownCommandEndsNotFound()
 	{
 		using var directory = new TemporaryDirectory("sample-");

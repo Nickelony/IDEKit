@@ -436,7 +436,7 @@ public sealed class SampleQueryCommandTests
 	}
 
 	[TestMethod]
-	public async Task TheQueries_AreQueryCommands_TheirSchemaStatesTheCoordinates_AndThePaletteHidesThem()
+	public async Task TheQueries_AreQueryCommands_TheirDescriptionStatesTheCoordinates_AndThePaletteHidesThem()
 	{
 		using var directory = new TemporaryDirectory("sample-");
 
@@ -453,14 +453,14 @@ public sealed class SampleQueryCommandTests
 
 					JsonElement schema = command.ParameterSchema;
 
-					Assert.Contains("read-only", schema.GetProperty("description").GetString()!);
+					Assert.Contains("read-only", command.Description!);
 					Assert.IsFalse(schema.TryGetProperty("required", out _), id);
 					Assert.Contains("active document", schema.GetProperty("properties").GetProperty("path").GetProperty("description").GetString()!);
 				}
 
 				foreach (string id in new[] { SampleCommandIds.ReadSelection, SampleCommandIds.ReadDiagnostics })
 				{
-					string description = workbench.Catalog.TryGetDescriptor(id, out CommandDescriptor? command) ? command.ParameterSchema.GetProperty("description").GetString()! : string.Empty;
+					string description = workbench.Catalog.TryGetDescriptor(id, out CommandDescriptor? command) ? command.Description! : string.Empty;
 
 					Assert.Contains("zero-based", description);
 					Assert.Contains("UTF-16", description);

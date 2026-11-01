@@ -6,7 +6,8 @@ namespace Nickelony.Toolkit.Commands.Mcp;
 /// <summary>Serves the commands of a catalog to local AI agents as an MCP server with three tools, over a pipe that only the current user can open.</summary>
 /// <remarks>
 /// Nothing listens until a host calls <see cref="Start"/>. Each agent gets a session of its own, and a session that ends leaves the others running.
-/// The catalog is the whole set an agent can reach, and the server refuses its interactive commands and presets. The
+/// The commands an agent reaches are those of the catalog of the runner that the host's rule exposes, and the server refuses interactive commands
+/// and presets even then. The server runs one command that changes state at a time across all sessions. The
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#the-agent-bridge">commands guide</see> owns the threat model and
 /// shows how <see cref="CommandMcpRelay"/> connects an agent's process to the pipe.
 /// </remarks>
@@ -30,45 +31,53 @@ public sealed class CommandMcpServer : IAsyncDisposable
 	private long _lastSessionId;
 	private int _isDisposed;
 
-	private CommandMcpServer(string name, CommandRunner runner, ICommandCatalog catalog, string? instructions, ILogger? logger)
+	private CommandMcpServer(string name, CommandRunner runner, Func<CommandDescriptor, bool> isExposed, string? instructions, ILogger? logger)
 	{
 		_lifetimeToken = _lifetime.Token;
 		_name = name;
 		_pipeName = CommandMcpPipe.PipeName(name);
 		_logger = logger ?? NullLogger.Instance;
-		_tools = new CommandMcpToolSet(catalog, runner, _logger);
+		_tools = new CommandMcpToolSet(runner, isExposed, _logger);
 
 		_instructions = string.IsNullOrWhiteSpace(instructions)
 			? CommandMcpToolSet.Instructions
 			: $"{CommandMcpToolSet.Instructions}\n\n{instructions}";
 	}
 
-	/// <summary>Starts serving the commands of a catalog and returns at once, while a background loop accepts the agents.</summary>
+	/// <summary>Starts serving the commands of a runner that a rule exposes and returns at once, while a background loop accepts the agents.</summary>
 	/// <param name="name">
 	/// The name of the bridge: a short run of letters, digits, <c>.</c>, <c>-</c> or <c>_</c>. An agent sees it as the server name, and
 	/// <see cref="CommandMcpRelay.RunAsync(string, CancellationToken)"/> takes the same name to find the pipe.
 	/// </param>
-	/// <param name="runner">The runner of the host, so its dispatcher and undo step apply to an agent's run and its <see cref="CommandRunner.Ran"/> reports it.</param>
-	/// <param name="catalog">The commands an agent can see and run.</param>
-	/// <param name="instructions">Text for the agent about the application, such as what a coordinate means, or <see langword="null"/> for none.</param>
+	/// <param name="runner">
+	/// The runner of the host, so its dispatcher and undo step apply to an agent's run and its <see cref="CommandRunner.Ran"/> reports it. An agent
+	/// reaches the <see cref="CommandRunner.Catalog"/> of the runner, narrowed by <paramref name="isExposed"/>.
+	/// </param>
+	/// <param name="isExposed">
+	/// Decides whether an agent reaches a command. It has no default, so reaching every command is a visible <c>_ =&gt; true</c> in host code. A
+	/// command it rejects is <c>NotFound</c> to an agent in the list, in a description and in a run, and the server logs a warning when an agent asks
+	/// for one by id. It runs on a bridge thread, once per listed command and once per description or run, so it reads no UI state and stays cheap. A
+	/// delegate that throws ends that call as <c>Failed</c> and exposes nothing.
+	/// </param>
+	/// <param name="options">The choices of the server, or <see langword="null"/> for <see cref="CommandMcpServerOptions.Default"/>.</param>
 	/// <param name="logger">The logger that records connections and refusals, or <see langword="null"/> for none.</param>
 	/// <returns>The running server, which the host disposes to stop it.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="runner"/> or <paramref name="catalog"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="runner"/> or <paramref name="isExposed"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="name"/> is <see langword="null"/>, empty, too long or holds another character.</exception>
 	/// <exception cref="IOException">Another process of the same user serves the name.</exception>
 	public static CommandMcpServer Start(
 		string name,
 		CommandRunner runner,
-		ICommandCatalog catalog,
-		string? instructions = null,
+		Func<CommandDescriptor, bool> isExposed,
+		CommandMcpServerOptions? options = null,
 		ILogger? logger = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(runner);
-		ArgumentNullException.ThrowIfNull(catalog);
+		ArgumentNullException.ThrowIfNull(isExposed);
 		CommandMcpPipe.ValidateName(name, nameof(name));
 
-		var server = new CommandMcpServer(name, runner, catalog, instructions, logger);
+		var server = new CommandMcpServer(name, runner, isExposed, (options ?? CommandMcpServerOptions.Default).Instructions, logger);
 
 		try
 		{
@@ -76,6 +85,7 @@ public sealed class CommandMcpServer : IAsyncDisposable
 		}
 		catch
 		{
+			server._tools.Dispose();
 			server._lifetime.Dispose();
 			throw;
 		}
@@ -107,6 +117,7 @@ public sealed class CommandMcpServer : IAsyncDisposable
 			return;
 		}
 
+		_tools.Dispose();
 		_lifetime.Dispose();
 	}
 

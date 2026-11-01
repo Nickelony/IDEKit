@@ -136,8 +136,8 @@ public sealed partial class CommandRunnerTests
 		CommandRunner runner = CreateRunner(new CommandRunnerOptions { Dispatcher = dispatcher }, OutcomeCommands(() => s_noSelection));
 		var log = new RecordingRanLog(runner);
 
-		await Task.Run(() => runner.Run(TestCommands.Request("rooms.fail", """{"quarterTurns":1}""")));
-		await Task.Run(() => runner.Run(TestCommands.Request("rooms.missing")));
+		await Task.Run(() => runner.Start(TestCommands.Request("rooms.fail", """{"quarterTurns":1}""")));
+		await Task.Run(() => runner.Start(TestCommands.Request("rooms.missing")));
 		await log.WaitForAsync(2);
 
 		Assert.IsTrue(log.Entries.All(entry => entry.ThreadId == dispatcher.ThreadId));
@@ -214,22 +214,17 @@ public sealed partial class CommandRunnerTests
 	[TestMethod]
 	public async Task Ran_ASubscriberThatThrows_ChangesNoResultAndSkipsNoOtherSubscriber()
 	{
-		var listener = new RecordingTraceListener();
-		CommandRunner runner = CreateRunner(null, OutcomeCommands(() => s_noSelection));
+		var faults = new List<Exception>();
+		CommandRunner runner = CreateRunner(new CommandRunnerOptions { ReportFault = faults.Add }, OutcomeCommands(() => s_noSelection));
 		var before = new RecordingRanLog(runner);
 
 		// The throwing subscriber sits between two recorders, so each side proves the event went on.
 		runner.Ran += static (_, _) => throw new InvalidOperationException("The log panel is gone.");
 
 		var behind = new RecordingRanLog(runner);
-		CommandRunResult completed;
+		CommandRunResult completed = await runner.RunAsync(TestCommands.Request("rooms.rotate", """{"quarterTurns":1,"rooms":[2]}"""));
 
-		using (listener.Listen())
-		{
-			completed = await runner.RunAsync(TestCommands.Request("rooms.rotate", """{"quarterTurns":1,"rooms":[2]}"""));
-
-			runner.Run(TestCommands.Request("rooms.missing"));
-		}
+		runner.Start(TestCommands.Request("rooms.missing"));
 
 		Assert.AreEqual(CommandRunOutcome.Completed, completed.Outcome);
 		Assert.AreEqual("""{"rooms":[2]}""", completed.Value?.GetRawText());
@@ -237,10 +232,38 @@ public sealed partial class CommandRunnerTests
 		Assert.HasCount(2, behind.Entries, "The subscriber after the throwing one still hears every run.");
 		Assert.AreSame(completed, behind.Entries[0].Result);
 
-		string traced = string.Concat(listener.Messages);
+		Assert.HasCount(2, faults, "Each run reports the fault of the one subscriber that threw.");
+		Assert.IsTrue(faults.TrueForAll(fault => fault is InvalidOperationException { Message: "The log panel is gone." }));
+	}
 
-		Assert.Contains("A subscriber of CommandRunner.Ran threw", traced);
-		Assert.Contains("The log panel is gone.", traced);
+	[TestMethod]
+	public async Task Ran_AFaultReporterThatThrows_ChangesNoResultAndReachesNoCaller()
+	{
+		CommandRunner runner = CreateRunner(
+			new CommandRunnerOptions { ReportFault = _ => throw new InvalidOperationException("The reporter is gone.") },
+			OutcomeCommands(() => s_noSelection)
+		);
+
+		runner.Ran += static (_, _) => throw new InvalidOperationException("The log panel is gone.");
+
+		var behind = new RecordingRanLog(runner);
+
+		CommandRunResult completed = await runner.RunAsync(TestCommands.Request("rooms.rotate", """{"quarterTurns":1,"rooms":[2]}"""));
+
+		Assert.AreEqual(CommandRunOutcome.Completed, completed.Outcome);
+		Assert.HasCount(1, behind.Entries);
+	}
+
+	[TestMethod]
+	public async Task Ran_ASubscriberThatThrowsWithNoFaultReporter_ChangesNoResult()
+	{
+		CommandRunner runner = CreateRunner(null, OutcomeCommands(() => s_noSelection));
+
+		runner.Ran += static (_, _) => throw new InvalidOperationException("The log panel is gone.");
+
+		CommandRunResult completed = await runner.RunAsync(TestCommands.Request("rooms.rotate", """{"quarterTurns":1,"rooms":[2]}"""));
+
+		Assert.AreEqual(CommandRunOutcome.Completed, completed.Outcome);
 	}
 	[TestMethod]
 	public async Task Ran_AThrowingSubscriberOnTheKeyPath_NeverReachesTheCaller()
@@ -250,8 +273,8 @@ public sealed partial class CommandRunnerTests
 
 		runner.Ran += static (_, _) => throw new InvalidOperationException("The log panel is gone.");
 
-		runner.Run(TestCommands.Request("rooms.fail", """{"quarterTurns":1}"""));
-		runner.Run(TestCommands.Request("rooms.rotate", """{"quarterTurns":1,"rooms":[2]}"""));
+		runner.Start(TestCommands.Request("rooms.fail", """{"quarterTurns":1}"""));
+		runner.Start(TestCommands.Request("rooms.rotate", """{"quarterTurns":1,"rooms":[2]}"""));
 
 		await log.WaitForAsync(2);
 

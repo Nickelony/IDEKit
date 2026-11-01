@@ -67,7 +67,7 @@ public sealed class KeyBindingStateScenarioTests
 		Assert.AreEqual(KeyBindingOutcome.PrefixConflict, outcome);
 		Assert.IsNull(saved);
 		Assert.AreEqual(new KeyStroke(KeyCode.U, KeyModifiers.Control), service.GetBindings(TestCommand.Undo)[0]);
-		Assert.IsTrue(service.TryGetCommand(PrefixChord, null, out string? owner));
+		Assert.IsTrue(service.TryGetCommandId(PrefixChord, null, out string? owner));
 		Assert.AreEqual(TestCommand.Find, owner);
 	}
 
@@ -102,7 +102,7 @@ public sealed class KeyBindingStateScenarioTests
 		Assert.AreEqual(KeyBindingOutcome.PrefixConflict, service.Validate(TestCommand.Find, [PrefixChord], KeyBindingConflictPolicy.Replace));
 		Assert.IsNull(saved);
 		Assert.AreEqual(PrefixChord, service.GetBindings(TestCommand.Undo)[0]);
-		Assert.IsTrue(service.TryGetCommand(PrefixChord, null, out string? owner));
+		Assert.IsTrue(service.TryGetCommandId(PrefixChord, null, out string? owner));
 		Assert.AreEqual(TestCommand.Undo, owner);
 	}
 
@@ -118,7 +118,7 @@ public sealed class KeyBindingStateScenarioTests
 		// that override exists. Reset removed Undo's own override, so the operation reports success.
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Reset(TestCommand.Undo));
 		Assert.IsEmpty(service.GetBindings(TestCommand.Undo));
-		Assert.IsTrue(service.TryGetCommand(Ctrl(KeyCode.Z), null, out string? owner));
+		Assert.IsTrue(service.TryGetCommandId(Ctrl(KeyCode.Z), null, out string? owner));
 		Assert.AreEqual(TestCommand.Find, owner);
 	}
 
@@ -324,7 +324,7 @@ public sealed class KeyBindingStateScenarioTests
 		// takeable by a document.
 		KeyBindingService service = CreateService(overrides);
 
-		Assert.IsTrue(service.TryGetCommand(Ctrl(KeyCode.Z), null, out string? owner));
+		Assert.IsTrue(service.TryGetCommandId(Ctrl(KeyCode.Z), null, out string? owner));
 		Assert.AreEqual(TestCommand.Save, owner);
 		Assert.IsEmpty(service.GetBindings(TestCommand.Undo));
 	}

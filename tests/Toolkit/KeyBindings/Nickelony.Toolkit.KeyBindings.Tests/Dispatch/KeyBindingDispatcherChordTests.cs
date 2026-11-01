@@ -14,29 +14,29 @@ public sealed class KeyBindingDispatcherChordTests
 	[TestMethod]
 	public void Dispatch_FirstStrokeOfAChord_ReportsPending()
 	{
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(CreateChordService());
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateChordService());
 
 		KeyStrokeDispatchOutcome outcome = dispatcher.Dispatch(Ctrl(KeyCode.K), null);
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, outcome);
 		Assert.IsTrue(dispatcher.HasPendingChord);
 		Assert.AreEqual(new KeyChord(Ctrl(KeyCode.K)), dispatcher.PendingChord);
-		Assert.IsEmpty(executed);
+		Assert.IsEmpty(ran);
 	}
 
 	[TestMethod]
-	public void Dispatch_CompletingStroke_ReportsExecuted()
+	public void Dispatch_CompletingStroke_ReportsDispatched()
 	{
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(CreateChordService());
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateChordService());
 
 		dispatcher.Dispatch(Ctrl(KeyCode.K), null);
 
 		KeyStrokeDispatchOutcome outcome = dispatcher.Dispatch(Ctrl(KeyCode.S), null);
 
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Executed, outcome);
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, outcome);
 		Assert.IsFalse(dispatcher.HasPendingChord);
-		Assert.HasCount(1, executed);
-		Assert.AreEqual(TestCommand.SaveAll, executed[0]);
+		Assert.HasCount(1, ran);
+		Assert.AreEqual(TestCommand.SaveAll, ran[0]);
 	}
 
 	/// <summary>
@@ -44,7 +44,7 @@ public sealed class KeyBindingDispatcherChordTests
 	/// and the completing stroke reaches the command.
 	/// </summary>
 	[TestMethod]
-	public void Dispatch_ThreeStrokeChord_BuffersEachStrokeOnceAndExecutes()
+	public void Dispatch_ThreeStrokeChord_BuffersEachStrokeOnceAndRuns()
 	{
 		var catalog = new KeyBindingCatalog([
 			new KeyBindingDescriptor(
@@ -54,7 +54,7 @@ public sealed class KeyBindingDispatcherChordTests
 			),
 		]);
 
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(
 			CreateService(catalog: catalog)
 		);
 
@@ -64,27 +64,27 @@ public sealed class KeyBindingDispatcherChordTests
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.Dispatch(Ctrl(KeyCode.S), null));
 		Assert.AreEqual(new KeyChord(Ctrl(KeyCode.K), Ctrl(KeyCode.S)), dispatcher.PendingChord);
 
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Executed, dispatcher.Dispatch(Ctrl(KeyCode.F), null));
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.Dispatch(Ctrl(KeyCode.F), null));
 		Assert.IsFalse(dispatcher.HasPendingChord);
-		Assert.HasCount(1, executed);
-		Assert.AreEqual(TestCommand.SaveAll, executed[0]);
+		Assert.HasCount(1, ran);
+		Assert.AreEqual(TestCommand.SaveAll, ran[0]);
 	}
 
 	[TestMethod]
 	public void Dispatch_SecondChordSharingThePrefix_ResolvesToItsOwnCommand()
 	{
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(CreateChordService());
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateChordService());
 
 		dispatcher.Dispatch(Ctrl(KeyCode.K), null);
 
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Executed, dispatcher.Dispatch(Ctrl(KeyCode.F), null));
-		Assert.AreEqual(TestCommand.Find, executed[0]);
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.Dispatch(Ctrl(KeyCode.F), null));
+		Assert.AreEqual(TestCommand.Find, ran[0]);
 	}
 
 	[TestMethod]
 	public void Dispatch_WrongSecondStroke_DropsThePendingChord()
 	{
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(CreateChordService());
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateChordService());
 
 		dispatcher.Dispatch(Ctrl(KeyCode.K), null);
 
@@ -92,23 +92,23 @@ public sealed class KeyBindingDispatcherChordTests
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, outcome);
 		Assert.IsFalse(dispatcher.HasPendingChord);
-		Assert.IsEmpty(executed);
+		Assert.IsEmpty(ran);
 	}
 
 	[TestMethod]
-	public void Dispatch_SingleStrokeBinding_StillExecutesWithNoPendingChord()
+	public void Dispatch_SingleStrokeBinding_StillRunsWithNoPendingChord()
 	{
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(CreateChordService());
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateChordService());
 
 		// Control+S is not a prefix of any chord in this catalog, so it is an ordinary binding.
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Executed, dispatcher.Dispatch(Ctrl(KeyCode.S), null));
-		Assert.AreEqual(TestCommand.Save, executed[0]);
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.Dispatch(Ctrl(KeyCode.S), null));
+		Assert.AreEqual(TestCommand.Save, ran[0]);
 	}
 
 	[TestMethod]
 	public void Dispatch_RepeatingThePendingStroke_DropsThePendingChord()
 	{
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(CreateChordService());
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateChordService());
 
 		dispatcher.Dispatch(Ctrl(KeyCode.K), null);
 
@@ -116,31 +116,31 @@ public sealed class KeyBindingDispatcherChordTests
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, outcome);
 		Assert.IsFalse(dispatcher.HasPendingChord);
-		Assert.IsEmpty(executed);
+		Assert.IsEmpty(ran);
 	}
 
 	[TestMethod]
 	public void Dispatch_UninitializedStroke_LeavesThePendingChordUntouched()
 	{
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(CreateChordService());
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateChordService());
 
 		dispatcher.Dispatch(Ctrl(KeyCode.K), null);
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.Dispatch(default, null));
 		Assert.IsTrue(dispatcher.HasPendingChord);
-		Assert.IsEmpty(executed);
+		Assert.IsEmpty(ran);
 
 		// The chord is still completable after the junk stroke.
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Executed, dispatcher.Dispatch(Ctrl(KeyCode.S), null));
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.Dispatch(Ctrl(KeyCode.S), null));
 	}
 
 	[TestMethod]
-	public void Dispatch_CompletingStrokeWhoseCommandCannotExecute_DropsTheChordWithoutExecuting()
+	public void Dispatch_CompletingStrokeWhoseCommandCannotRun_DropsTheChordWithoutRunning()
 	{
 		// Find can still run, so the first stroke is buffered; SaveAll cannot, so the completing stroke is not.
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(
 			CreateChordService(),
-			canExecute: command => command != TestCommand.SaveAll
+			canRun: command => command != TestCommand.SaveAll
 		);
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.Dispatch(Ctrl(KeyCode.K), null));
@@ -149,15 +149,15 @@ public sealed class KeyBindingDispatcherChordTests
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, outcome);
 		Assert.IsFalse(dispatcher.HasPendingChord);
-		Assert.IsEmpty(executed);
+		Assert.IsEmpty(ran);
 	}
 
 	[TestMethod]
-	public void Dispatch_FirstStrokeOfAChord_WhenNoCommandUnderItCanExecute_ReportsNotHandled()
+	public void Dispatch_FirstStrokeOfAChord_WhenNoCommandUnderItCanRun_ReportsNotHandled()
 	{
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> checkedCommands) = CreateDispatcher(
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> checkedCommands) = CreateDispatcher(
 			CreateChordService(),
-			canExecute: _ => false
+			canRun: _ => false
 		);
 
 		KeyStrokeDispatchOutcome outcome = dispatcher.Dispatch(Ctrl(KeyCode.K), null);
@@ -166,30 +166,30 @@ public sealed class KeyBindingDispatcherChordTests
 		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, outcome);
 		Assert.IsFalse(dispatcher.HasPendingChord);
 		Assert.AreEqual(default, dispatcher.PendingChord);
-		Assert.IsEmpty(executed);
+		Assert.IsEmpty(ran);
 		Assert.HasCount(2, checkedCommands);
 		Assert.Contains(TestCommand.SaveAll, checkedCommands);
 		Assert.Contains(TestCommand.Find, checkedCommands);
 	}
 
 	[TestMethod]
-	public void Dispatch_FirstStrokeOfAChord_WhenOneCommandUnderItCanExecute_ReportsPendingAndCompletesIt()
+	public void Dispatch_FirstStrokeOfAChord_WhenOneCommandUnderItCanRun_ReportsPendingAndCompletesIt()
 	{
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(
 			CreateChordService(),
-			canExecute: command => command == TestCommand.Find
+			canRun: command => command == TestCommand.Find
 		);
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.Dispatch(Ctrl(KeyCode.K), null));
 		Assert.IsTrue(dispatcher.HasPendingChord);
 
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Executed, dispatcher.Dispatch(Ctrl(KeyCode.F), null));
-		Assert.HasCount(1, executed);
-		Assert.AreEqual(TestCommand.Find, executed[0]);
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.Dispatch(Ctrl(KeyCode.F), null));
+		Assert.HasCount(1, ran);
+		Assert.AreEqual(TestCommand.Find, ran[0]);
 	}
 
 	[TestMethod]
-	public void Dispatch_FirstStrokeOfAChord_StopsAskingTheCommandsOnceOneCanExecute()
+	public void Dispatch_FirstStrokeOfAChord_StopsAskingTheCommandsOnceOneCanRun()
 	{
 		(KeyBindingDispatcher dispatcher, List<string> _, List<string> checkedCommands) = CreateDispatcher(
 			CreateChordService()
@@ -200,7 +200,7 @@ public sealed class KeyBindingDispatcherChordTests
 	}
 
 	[TestMethod]
-	public void Dispatch_StrokeInsideAChord_WhenNoCommandUnderItCanExecuteAnymore_DropsTheChord()
+	public void Dispatch_StrokeInsideAChord_WhenNoCommandUnderItCanRunAnymore_DropsTheChord()
 	{
 		var catalog = new KeyBindingCatalog([
 			new KeyBindingDescriptor(
@@ -210,27 +210,27 @@ public sealed class KeyBindingDispatcherChordTests
 			),
 		]);
 
-		bool canExecute = true;
+		bool canRun = true;
 
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(
 			CreateService(catalog: catalog),
-			canExecute: _ => canExecute
+			canRun: _ => canRun
 		);
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.Dispatch(Ctrl(KeyCode.K), null));
 
 		// The host's conditions changed between the strokes, so the continuation is asked again and the chord ends.
-		canExecute = false;
+		canRun = false;
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.Dispatch(Ctrl(KeyCode.S), null));
 		Assert.IsFalse(dispatcher.HasPendingChord);
-		Assert.IsEmpty(executed);
+		Assert.IsEmpty(ran);
 	}
 
 	[TestMethod]
 	public void CancelPendingChord_DropsTheBufferedChordAndKeepsDispatching()
 	{
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(CreateChordService());
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateChordService());
 
 		dispatcher.Dispatch(Ctrl(KeyCode.K), null);
 		dispatcher.CancelPendingChord();
@@ -239,19 +239,19 @@ public sealed class KeyBindingDispatcherChordTests
 		Assert.AreEqual(default, dispatcher.PendingChord);
 
 		// Control+S is still an ordinary binding once the chord was abandoned.
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Executed, dispatcher.Dispatch(Ctrl(KeyCode.S), null));
-		Assert.AreEqual(TestCommand.Save, executed[0]);
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.Dispatch(Ctrl(KeyCode.S), null));
+		Assert.AreEqual(TestCommand.Save, ran[0]);
 	}
 
 	[TestMethod]
 	public void CancelPendingChord_WithNoPendingChord_IsANoOp()
 	{
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(CreateChordService());
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateChordService());
 
 		dispatcher.CancelPendingChord();
 
 		Assert.IsFalse(dispatcher.HasPendingChord);
-		Assert.IsEmpty(executed);
+		Assert.IsEmpty(ran);
 	}
 
 	// ---- Contexts ----
@@ -259,25 +259,25 @@ public sealed class KeyBindingDispatcherChordTests
 	[TestMethod]
 	public void Dispatch_ChordDeclaredInAnotherContext_ReportsNotHandled()
 	{
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(CreateContextService());
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateContextService());
 
 		// E builds in the geometry context and finds in the texture context, so each context resolves its
 		// own command and neither sees the other's binding.
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Executed, dispatcher.Dispatch(new KeyStroke(KeyCode.E, KeyModifiers.None), GeometryContext));
-		Assert.AreEqual(TestCommand.Build, executed[0]);
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.Dispatch(new KeyStroke(KeyCode.E, KeyModifiers.None), GeometryContext));
+		Assert.AreEqual(TestCommand.Build, ran[0]);
 
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Executed, dispatcher.Dispatch(new KeyStroke(KeyCode.E, KeyModifiers.None), TextureContext));
-		Assert.AreEqual(TestCommand.Find, executed[1]);
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.Dispatch(new KeyStroke(KeyCode.E, KeyModifiers.None), TextureContext));
+		Assert.AreEqual(TestCommand.Find, ran[1]);
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.Dispatch(new KeyStroke(KeyCode.E, KeyModifiers.None), "lighting"));
 		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.Dispatch(new KeyStroke(KeyCode.E, KeyModifiers.None), null));
-		Assert.HasCount(2, executed);
+		Assert.HasCount(2, ran);
 	}
 
 	[TestMethod]
 	public void Dispatch_ContextChangeBetweenStrokes_DropsTheBufferedChordAndStartsFresh()
 	{
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(CreateModeChordService());
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateModeChordService());
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.Dispatch(Ctrl(KeyCode.K), GeometryContext));
 
@@ -286,18 +286,18 @@ public sealed class KeyBindingDispatcherChordTests
 		// started in texture mode. The stroke is then considered on its own.
 		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.Dispatch(Ctrl(KeyCode.S), TextureContext));
 		Assert.IsFalse(dispatcher.HasPendingChord);
-		Assert.IsEmpty(executed);
+		Assert.IsEmpty(ran);
 	}
 
 	[TestMethod]
 	public void Dispatch_SameContextBetweenStrokes_CompletesTheChord()
 	{
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(CreateModeChordService());
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateModeChordService());
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.Dispatch(Ctrl(KeyCode.K), GeometryContext));
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Executed, dispatcher.Dispatch(Ctrl(KeyCode.S), GeometryContext));
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.Dispatch(Ctrl(KeyCode.S), GeometryContext));
 
-		Assert.AreEqual(TestCommand.SaveAll, executed[0]);
+		Assert.AreEqual(TestCommand.SaveAll, ran[0]);
 	}
 
 	[TestMethod]
@@ -306,7 +306,7 @@ public sealed class KeyBindingDispatcherChordTests
 		// The chord is bound to SaveAll in the geometry context and to Find in the texture context.
 		(KeyBindingDispatcher dispatcher, List<string> _, List<string> checkedCommands) = CreateDispatcher(
 			CreateModeChordService(),
-			canExecute: command => command == TestCommand.Find
+			canRun: command => command == TestCommand.Find
 		);
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.Dispatch(Ctrl(KeyCode.K), GeometryContext));

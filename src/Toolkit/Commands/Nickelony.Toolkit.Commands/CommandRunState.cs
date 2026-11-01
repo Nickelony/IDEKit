@@ -7,10 +7,12 @@ namespace Nickelony.Toolkit.Commands;
 /// <see cref="Start"/> runs on the dispatcher thread when there is one, and <see cref="FinishAsync"/> closes the run on that thread again, so a
 /// thread-affine undo step ends where it began. A handler that completes inside <see cref="Start"/> needs no second visit. The run hands its
 /// result to <c>onFinished</c> once, in the same visit that closes the undo step, so the subscribers of the runner hear it on that thread too.
+/// A request without arguments asks the availability check of the descriptor in that visit, before the undo step opens.
 /// </remarks>
 internal sealed class CommandRunState(
 	CommandDescriptor descriptor,
 	object? arguments,
+	bool sendsArguments,
 	CommandRunnerOptions options,
 	Action<CommandRunResult> onFinished,
 	CancellationToken cancellationToken
@@ -36,6 +38,12 @@ internal sealed class CommandRunState(
 		if (cancellationToken.IsCancellationRequested)
 		{
 			Publish(Canceled());
+			return;
+		}
+
+		if (!sendsArguments && FindUnavailableResult() is { } unavailable)
+		{
+			Publish(unavailable);
 			return;
 		}
 
@@ -87,6 +95,19 @@ internal sealed class CommandRunState(
 		return _result!;
 	}
 
+	// The check belongs to the host, so a reason ends the run as Unavailable and an exception of the check as Failed. Neither opens an undo step.
+	private CommandRunResult? FindUnavailableResult()
+	{
+		try
+		{
+			return descriptor.GetUnavailableReason() is { } reason ? new CommandRunResult(CommandRunOutcome.Unavailable, message: reason) : null;
+		}
+		catch (Exception exception)
+		{
+			return Failed($"The availability check of the command failed: {exception.Message}", exception);
+		}
+	}
+
 	private void PublishOnce()
 	{
 		if (_result is null)
@@ -118,7 +139,7 @@ internal sealed class CommandRunState(
 		}
 		catch (CommandUnavailableException exception)
 		{
-			result = new CommandRunResult(CommandRunOutcome.Unavailable, Message: exception.Message);
+			result = new CommandRunResult(CommandRunOutcome.Unavailable, message: exception.Message, exception: exception.InnerException);
 		}
 		catch (Exception exception)
 		{
@@ -150,7 +171,7 @@ internal sealed class CommandRunState(
 		return result;
 	}
 
-	private static CommandRunResult Canceled() => new(CommandRunOutcome.Canceled, Message: "The run was canceled.");
+	private static CommandRunResult Canceled() => new(CommandRunOutcome.Canceled, message: "The run was canceled.");
 
-	private static CommandRunResult Failed(string message, Exception? exception) => new(CommandRunOutcome.Failed, Message: message, Exception: exception);
+	private static CommandRunResult Failed(string message, Exception? exception) => new(CommandRunOutcome.Failed, message: message, exception: exception);
 }

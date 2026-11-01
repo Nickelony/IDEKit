@@ -8,42 +8,42 @@ namespace Nickelony.Toolkit.KeyBindings.Wpf.Tests;
 public sealed class KeyBindingDispatcherExtensionsTests
 {
 	[TestMethod]
-	public void HandleKeyDown_BoundAndExecutable_ExecutesAndReportsExecuted()
+	public void HandleKeyDown_BoundAndRunnable_DispatchesAndReportsDispatched()
 	{
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> checkedCommands) = CreateDispatcher();
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> checkedCommands) = CreateDispatcher();
 
 		KeyEventArgs args = TestKeyEvents.CreateKeyDown(Key.S, Key.LeftCtrl);
 
 		KeyStrokeDispatchOutcome outcome = dispatcher.HandleKeyDown(args, null);
 
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Executed, outcome);
-		Assert.HasCount(1, executed);
-		Assert.AreEqual(TestCommand.Save, executed[0]);
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, outcome);
+		Assert.HasCount(1, ran);
+		Assert.AreEqual(TestCommand.Save, ran[0]);
 		Assert.HasCount(1, checkedCommands);
 		Assert.AreEqual(TestCommand.Save, checkedCommands[0]);
 		Assert.IsFalse(args.Handled);
 	}
 
 	[TestMethod]
-	public void HandleKeyDown_OnADispatcherChain_ExecutesTheFirstContextThatHandlesTheStroke()
+	public void HandleKeyDown_OnADispatcherChain_DispatchesToTheFirstContextThatHandlesTheStroke()
 	{
-		(KeyBindingDispatcher editorDispatcher, List<string> editorExecuted, List<string> _) = CreateDispatcher();
-		(KeyBindingDispatcher globalDispatcher, List<string> globalExecuted, List<string> _) = CreateDispatcher();
+		(KeyBindingDispatcher editorDispatcher, List<string> editorRan, List<string> _) = CreateDispatcher();
+		(KeyBindingDispatcher globalDispatcher, List<string> globalRan, List<string> _) = CreateDispatcher();
 
 		var chain = new KeyBindingDispatcherChain([editorDispatcher, globalDispatcher]);
 
 		KeyStrokeDispatchOutcome outcome = chain.HandleKeyDown(TestKeyEvents.CreateKeyDown(Key.S, Key.LeftCtrl), null);
 
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Executed, outcome);
-		Assert.HasCount(1, editorExecuted);
-		Assert.IsEmpty(globalExecuted);
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, outcome);
+		Assert.HasCount(1, editorRan);
+		Assert.IsEmpty(globalRan);
 	}
 
 	[TestMethod]
-	public void HandleKeyDown_BoundButCannotExecute_ReportsNotHandledAndPassesResolvedCommand()
+	public void HandleKeyDown_BoundButCannotRun_ReportsNotHandledAndPassesResolvedCommand()
 	{
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> checkedCommands) = CreateDispatcher(
-			canExecute: _ => false
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> checkedCommands) = CreateDispatcher(
+			canRun: _ => false
 		);
 
 		KeyEventArgs args = TestKeyEvents.CreateKeyDown(Key.Z, Key.LeftCtrl);
@@ -51,7 +51,7 @@ public sealed class KeyBindingDispatcherExtensionsTests
 		KeyStrokeDispatchOutcome outcome = dispatcher.HandleKeyDown(args, null);
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, outcome);
-		Assert.IsEmpty(executed);
+		Assert.IsEmpty(ran);
 		Assert.HasCount(1, checkedCommands);
 		Assert.AreEqual(TestCommand.Undo, checkedCommands[0]);
 	}
@@ -59,7 +59,7 @@ public sealed class KeyBindingDispatcherExtensionsTests
 	[TestMethod]
 	public void HandleKeyDown_UnboundOrDifferentlyModifiedKey_ReportsNotHandled()
 	{
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> checkedCommands) = CreateDispatcher();
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> checkedCommands) = CreateDispatcher();
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(TestKeyEvents.CreateKeyDown(Key.Q, Key.LeftCtrl), null));
 		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(TestKeyEvents.CreateKeyDown(Key.S), null));
@@ -69,26 +69,26 @@ public sealed class KeyBindingDispatcherExtensionsTests
 			dispatcher.HandleKeyDown(TestKeyEvents.CreateKeyDown(Key.S, Key.LeftCtrl, Key.LeftAlt), null)
 		);
 
-		Assert.IsEmpty(executed);
+		Assert.IsEmpty(ran);
 		Assert.IsEmpty(checkedCommands);
 	}
 
 	[TestMethod]
 	public void HandleKeyDown_ModifierOnlyAndImeKeys_ReportNotHandled()
 	{
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> checkedCommands) = CreateDispatcher();
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> checkedCommands) = CreateDispatcher();
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(TestKeyEvents.CreateKeyDown(Key.LeftCtrl), null));
 		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(TestKeyEvents.CreateKeyDown(Key.ImeProcessed), null));
 
-		Assert.IsEmpty(executed);
+		Assert.IsEmpty(ran);
 		Assert.IsEmpty(checkedCommands);
 	}
 
 	[TestMethod]
 	public void HandleKeyDown_AlreadyHandledEvent_ReportsNotHandledWithoutDispatching()
 	{
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> checkedCommands) = CreateDispatcher();
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> checkedCommands) = CreateDispatcher();
 
 		KeyEventArgs args = TestKeyEvents.CreateKeyDown(Key.S, Key.LeftCtrl);
 		args.Handled = true;
@@ -96,14 +96,14 @@ public sealed class KeyBindingDispatcherExtensionsTests
 		// The caller owns the input route, so an event another handler already consumed must not be
 		// dispatched a second time - not even to report that the stroke is bound.
 		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(args, null));
-		Assert.IsEmpty(executed);
+		Assert.IsEmpty(ran);
 		Assert.IsEmpty(checkedCommands);
 	}
 
 	[TestMethod]
 	public void HandleKeyDown_AutoRepeat_IsIgnoredByDefaultAndDispatchesWhenOptedIn()
 	{
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher();
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher();
 
 		KeyEventArgs args = TestKeyEvents.CreateKeyDown(Key.S, Key.LeftCtrl);
 
@@ -111,16 +111,16 @@ public sealed class KeyBindingDispatcherExtensionsTests
 
 		// A held key must not run the command once per repeat ...
 		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(args, null));
-		Assert.IsEmpty(executed);
+		Assert.IsEmpty(ran);
 
 		// ... unless the host opts in for commands that are meant to repeat.
 		Assert.AreEqual(
-			KeyStrokeDispatchOutcome.Executed,
+			KeyStrokeDispatchOutcome.Dispatched,
 			dispatcher.HandleKeyDown(args, null, new KeyDownHandlingOptions { IgnoreAutoRepeat = false })
 		);
 
-		Assert.HasCount(1, executed);
-		Assert.AreEqual(TestCommand.Save, executed[0]);
+		Assert.HasCount(1, ran);
+		Assert.AreEqual(TestCommand.Save, ran[0]);
 	}
 
 	[TestMethod]
@@ -131,7 +131,7 @@ public sealed class KeyBindingDispatcherExtensionsTests
 			CreateOverrides(nameof(TestCommand.Save), ("S", (int)(KeyModifiers.Control | KeyModifiers.Alt)))
 		);
 
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(service);
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(service);
 
 		KeyEventArgs args = TestKeyEvents.CreateKeyDown(Key.S, Key.LeftCtrl, Key.RightAlt);
 
@@ -139,12 +139,12 @@ public sealed class KeyBindingDispatcherExtensionsTests
 
 		// The stroke types a character on an AltGr layout, so it must not fire the Ctrl+Alt binding ...
 		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(args, null));
-		Assert.IsEmpty(executed);
+		Assert.IsEmpty(ran);
 
 		// ... unless the host knows its layouts never report AltGr.
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Executed, dispatcher.HandleKeyDown(args, null, new KeyDownHandlingOptions { IgnoreAltGr = false }));
-		Assert.HasCount(1, executed);
-		Assert.AreEqual(TestCommand.Save, executed[0]);
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.HandleKeyDown(args, null, new KeyDownHandlingOptions { IgnoreAltGr = false }));
+		Assert.HasCount(1, ran);
+		Assert.AreEqual(TestCommand.Save, ran[0]);
 	}
 
 	/// <summary>Pins that a Ctrl+RightAlt chord on a non-character key is a genuine binding and is not dropped by the default AltGr filter.</summary>
@@ -155,14 +155,14 @@ public sealed class KeyBindingDispatcherExtensionsTests
 			CreateOverrides(nameof(TestCommand.Save), ("F5", (int)(KeyModifiers.Control | KeyModifiers.Alt)))
 		);
 
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(service);
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(service);
 
 		KeyEventArgs args = TestKeyEvents.CreateKeyDown(Key.F5, Key.LeftCtrl, Key.RightAlt);
 
 		Assert.IsFalse(args.IsAltGr());
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Executed, dispatcher.HandleKeyDown(args, null));
-		Assert.HasCount(1, executed);
-		Assert.AreEqual(TestCommand.Save, executed[0]);
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.HandleKeyDown(args, null));
+		Assert.HasCount(1, ran);
+		Assert.AreEqual(TestCommand.Save, ran[0]);
 	}
 
 	/// <summary>
@@ -176,7 +176,7 @@ public sealed class KeyBindingDispatcherExtensionsTests
 			CreateOverrides(nameof(TestCommand.Save), ("S", (int)(KeyModifiers.Control | KeyModifiers.Alt)))
 		);
 
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(service);
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(service);
 
 		KeyEventArgs args = TestKeyEvents.CreateKeyDown(Key.S, Key.LeftCtrl, Key.RightAlt);
 		WpfInternalsTestHelpers.MarkRepeat(args);
@@ -195,34 +195,34 @@ public sealed class KeyBindingDispatcherExtensionsTests
 			dispatcher.HandleKeyDown(args, null, new KeyDownHandlingOptions { IgnoreAltGr = false })
 		);
 
-		Assert.IsEmpty(executed);
+		Assert.IsEmpty(ran);
 
 		// ... and only opting out of both dispatches the event.
 		Assert.AreEqual(
-			KeyStrokeDispatchOutcome.Executed,
+			KeyStrokeDispatchOutcome.Dispatched,
 			dispatcher.HandleKeyDown(args, null, new KeyDownHandlingOptions { IgnoreAutoRepeat = false, IgnoreAltGr = false })
 		);
 
-		Assert.HasCount(1, executed);
-		Assert.AreEqual(TestCommand.Save, executed[0]);
+		Assert.HasCount(1, ran);
+		Assert.AreEqual(TestCommand.Save, ran[0]);
 	}
 
 	[TestMethod]
-	public void HandleKeyDown_ChordPrefixAndCompletion_ReportPendingThenExecuted()
+	public void HandleKeyDown_ChordPrefixAndCompletion_ReportPendingThenDispatched()
 	{
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(CreateChordService());
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateChordService());
 
 		KeyEventArgs first = TestKeyEvents.CreateKeyDown(Key.K, Key.LeftCtrl);
 		KeyEventArgs second = TestKeyEvents.CreateKeyDown(Key.S, Key.LeftCtrl);
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.HandleKeyDown(first, null));
 		Assert.IsTrue(dispatcher.HasPendingChord);
-		Assert.IsEmpty(executed);
+		Assert.IsEmpty(ran);
 
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Executed, dispatcher.HandleKeyDown(second, null));
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.HandleKeyDown(second, null));
 		Assert.IsFalse(dispatcher.HasPendingChord);
-		Assert.HasCount(1, executed);
-		Assert.AreEqual(TestCommand.SaveAll, executed[0]);
+		Assert.HasCount(1, ran);
+		Assert.AreEqual(TestCommand.SaveAll, ran[0]);
 
 		// The adapter reports rather than consumes for both non-failure outcomes, so the caller decides.
 		Assert.IsFalse(first.Handled);
@@ -232,31 +232,31 @@ public sealed class KeyBindingDispatcherExtensionsTests
 	[TestMethod]
 	public void HandleKeyDown_ChordPrefix_StillRespectsAnAlreadyHandledEvent()
 	{
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(CreateChordService());
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateChordService());
 
 		KeyEventArgs args = TestKeyEvents.CreateKeyDown(Key.K, Key.LeftCtrl);
 		args.Handled = true;
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(args, null));
 		Assert.IsFalse(dispatcher.HasPendingChord);
-		Assert.IsEmpty(executed);
+		Assert.IsEmpty(ran);
 	}
 
 	[TestMethod]
 	public void HandleKeyDown_ContextScopedBinding_DispatchesOnlyInItsContext()
 	{
-		(KeyBindingDispatcher dispatcher, List<string> executed, List<string> _) = CreateDispatcher(CreateContextService());
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateContextService());
 
 		// E is bound to different commands in the two contexts, so the host's token decides which one runs.
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Executed, dispatcher.HandleKeyDown(TestKeyEvents.CreateKeyDown(Key.E), GeometryContext));
-		Assert.AreEqual(TestCommand.Build, executed[0]);
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.HandleKeyDown(TestKeyEvents.CreateKeyDown(Key.E), GeometryContext));
+		Assert.AreEqual(TestCommand.Build, ran[0]);
 
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Executed, dispatcher.HandleKeyDown(TestKeyEvents.CreateKeyDown(Key.E), TextureContext));
-		Assert.AreEqual(TestCommand.Find, executed[1]);
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.HandleKeyDown(TestKeyEvents.CreateKeyDown(Key.E), TextureContext));
+		Assert.AreEqual(TestCommand.Find, ran[1]);
 
 		// A token the catalog does not declare matches no context-scoped binding.
 		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(TestKeyEvents.CreateKeyDown(Key.E), "lighting"));
-		Assert.HasCount(2, executed);
+		Assert.HasCount(2, ran);
 	}
 
 	[TestMethod]
