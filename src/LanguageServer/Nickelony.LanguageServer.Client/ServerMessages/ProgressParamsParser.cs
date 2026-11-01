@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text.Json;
-using Nickelony.LanguageServer.Client.Protocol;
+using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Client;
 

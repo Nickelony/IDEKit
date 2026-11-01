@@ -1,6 +1,6 @@
 using Nickelony.IDEKit.LanguageFeatures.Editing;
 using Nickelony.IDEKit.LanguageFeatures.Formatting;
-using Nickelony.LanguageServer.Client.Protocol;
+using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Provider;
 

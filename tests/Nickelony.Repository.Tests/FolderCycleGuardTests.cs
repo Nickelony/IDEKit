@@ -31,8 +31,6 @@ public sealed class FolderCycleGuardTests
 
 	private const string ProviderProject = RepositoryModel.ProviderPackage;
 
-	private const string ClientProject = "Nickelony.LanguageServer.Client";
-
 	// A package with folders has at least this many folder nodes, so a graph that found none fails instead of passing empty.
 	private const int MinimumFolders = 1;
 
@@ -40,7 +38,7 @@ public sealed class FolderCycleGuardTests
 	private const int FoldersThatImplyAnEdge = 5;
 
 	// A folder whose direct subfolders are nodes of their own, keyed "{project}/{folder}". The files that sit directly in it form one more node.
-	private static readonly string[] s_splitFolders = [ProviderProject + "/Watching", ClientProject + "/Protocol"];
+	private static readonly string[] s_splitFolders = [ProviderProject + "/Watching"];
 
 	// A group of folders that depend on each other, keyed "{project below Nickelony}: {folders in alphabetical order}".
 	private static readonly AllowList s_knownCycles = new("folder cycles");

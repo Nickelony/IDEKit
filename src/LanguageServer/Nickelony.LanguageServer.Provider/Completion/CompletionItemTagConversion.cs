@@ -1,5 +1,5 @@
 using Nickelony.IDEKit.LanguageFeatures.Completion;
-using Lsp = Nickelony.LanguageServer.Client.Protocol;
+using Protocol = Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Provider;
 
@@ -13,6 +13,6 @@ internal static class CompletionItemTagConversion
 	/// The <c>tags</c> array and the <c>deprecated</c> boolean are honored, because a server may emit only the boolean; relying on <c>tags</c> alone
 	/// would leave deprecated functions unmarked in the completion list.
 	/// </remarks>
-	internal static List<CompletionItemTag> FromProtocol(Lsp.CompletionItemPayload itemPayload) =>
+	internal static List<CompletionItemTag> FromProtocol(Protocol.CompletionItemPayload itemPayload) =>
 		itemPayload.IsDeprecated ? [CompletionItemTag.Deprecated] : [];
 }

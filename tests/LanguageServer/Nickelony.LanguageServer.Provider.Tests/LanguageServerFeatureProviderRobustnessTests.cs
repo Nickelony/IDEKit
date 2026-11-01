@@ -4,7 +4,7 @@ using Nickelony.IDEKit.LanguageFeatures.Hover;
 using Nickelony.IDEKit.LanguageFeatures.Navigation;
 using Nickelony.IDEKit.LanguageFeatures.Rename;
 using Nickelony.IDEKit.LanguageFeatures.SignatureHelp;
-using Nickelony.LanguageServer.Client.Protocol;
+using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Provider.Tests;
 

@@ -46,16 +46,16 @@ public sealed class SliceGuardTests
 		)
 	);
 
-	// A folder directly under a language-server package or under the Client wire model that no slice of Core or LanguageFeatures names, keyed by
-	// the package name below Nickelony.LanguageServer and its folder path.
+	// A folder directly under a language-server package or under the protocol package that no slice of Core or LanguageFeatures names, keyed by
+	// the package name below Nickelony.LanguageServer (Protocol for Nickelony.Lsp.Protocol) and its folder name.
 	private static readonly AllowList s_roleFolders = new(
 		"language-server role folders",
-		("Client/Protocol/Capabilities", "The capability payloads of the initialize handshake belong to no editor feature."),
-		("Client/Protocol/Documents", "The document identifiers that every feature request carries are shared wire structures."),
-		("Client/Protocol/Json", "The converters and the read and write helpers that the payloads of every feature share."),
-		("Client/Protocol/Ranges", "The position and range payloads that every feature carries are shared wire structures."),
-		("Client/Protocol/Window", "The window message payloads that a server sends to its client belong to no editor feature."),
-		("Client/Protocol/Workspace", "The workspace configuration and watched-file payloads belong to no editor feature."),
+		("Protocol/Capabilities", "The capability payloads of the initialize handshake belong to no editor feature."),
+		("Protocol/Documents", "The document identifiers that every feature request carries are shared wire structures."),
+		("Protocol/Json", "The converters and the read and write helpers that the payloads of every feature share."),
+		("Protocol/Ranges", "The position and range payloads that every feature carries are shared wire structures."),
+		("Protocol/Window", "The window message payloads that a server sends to its client belong to no editor feature."),
+		("Protocol/Workspace", "The workspace configuration and watched-file payloads belong to no editor feature."),
 		("Provider/ClientCapabilities", "The client-capability payload of the initialize handshake belongs to no editor feature."),
 		("Provider/Lifecycle", "The startup and replay flows and the provider state."),
 		("Provider/Mirroring", "The mirroring of tracked documents to the server serves every feature and belongs to none."),
@@ -107,20 +107,19 @@ public sealed class SliceGuardTests
 		HashSet<string> sliceNames = EditorSliceNames();
 		List<string> violations = [];
 
-		// The provider framework and each language package keep their folders at the root; the client keeps the folders of its wire model.
+		// The provider framework and each language package keep their folders at the root; the protocol package keeps the folders of its wire model.
 		// A language package that keeps all its source at the package root has no folder to name.
-		IEnumerable<(string Package, string Folder)> packages =
+		IEnumerable<(string Package, string Directory)> packages =
 		[
 			.. new[] { RepositoryModel.Project(RepositoryModel.ProviderPackage) }
 				.Concat(RepositoryModel.LanguagePackages.Where(HoldsSourceInFolders))
-				.Select(project => (project.Name["Nickelony.LanguageServer.".Length..], string.Empty)),
+				.Select(project => (project.Name["Nickelony.LanguageServer.".Length..], project.RelativeDirectory)),
 
-			("Client", "Protocol"),
+			("Protocol", RepositoryModel.Project("Nickelony.Lsp.Protocol").RelativeDirectory),
 		];
 
-		foreach ((string package, string folder) in packages)
+		foreach ((string package, string directory) in packages)
 		{
-			string directory = $"src/LanguageServer/Nickelony.LanguageServer.{package}" + (folder.Length == 0 ? string.Empty : "/" + folder);
 			int folders = 0;
 
 			foreach (string child in RepositoryModel.SubfoldersOf(directory).Select(path => path[(path.LastIndexOf('/') + 1)..]))
@@ -130,7 +129,7 @@ public sealed class SliceGuardTests
 
 				folders++;
 
-				string key = folder.Length == 0 ? $"{package}/{child}" : $"{package}/{folder}/{child}";
+				string key = $"{package}/{child}";
 
 				if (!sliceNames.Contains(child) && !s_roleFolders.Allows(key))
 					violations.Add(s_roleFolders.Rejection($"{key} names no slice of Text, Core or LanguageFeatures.", Guard));

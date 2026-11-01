@@ -6,7 +6,7 @@ public sealed class MarkupContentParserTests
 	[TestMethod]
 	public void Parse_PlainTextPayload_IsTrimmed()
 	{
-		MarkupContent? content = MarkupContentParser.Parse(new Lsp.MarkupContentPayload { Kind = Lsp.MarkupKind.PlainText, Value = "  text \r\n" });
+		MarkupContent? content = MarkupContentParser.Parse(new Protocol.MarkupContentPayload { Kind = Protocol.MarkupKind.PlainText, Value = "  text \r\n" });
 
 		Assert.AreEqual("text", content?.Value);
 		Assert.AreEqual(MarkupKind.PlainText, content?.Kind);
@@ -15,7 +15,7 @@ public sealed class MarkupContentParserTests
 	[TestMethod]
 	public void Parse_MarkdownPayload_KeepsWhitespaceAndNormalizesLineEndings()
 	{
-		MarkupContent? content = MarkupContentParser.Parse(new Lsp.MarkupContentPayload { Kind = Lsp.MarkupKind.Markdown, Value = "  a\r\nb  \rc " });
+		MarkupContent? content = MarkupContentParser.Parse(new Protocol.MarkupContentPayload { Kind = Protocol.MarkupKind.Markdown, Value = "  a\r\nb  \rc " });
 
 		Assert.AreEqual("  a\nb  \nc ", content?.Value);
 		Assert.AreEqual(MarkupKind.Markdown, content?.Kind);
@@ -26,8 +26,8 @@ public sealed class MarkupContentParserTests
 	{
 		Assert.IsNull(MarkupContentParser.Parse(null));
 
-		Assert.IsNull(MarkupContentParser.Parse(new Lsp.MarkupContentPayload { Kind = Lsp.MarkupKind.Markdown, Value = "   \r\n" }));
+		Assert.IsNull(MarkupContentParser.Parse(new Protocol.MarkupContentPayload { Kind = Protocol.MarkupKind.Markdown, Value = "   \r\n" }));
 
-		Assert.IsNull(MarkupContentParser.Parse(new Lsp.MarkupContentPayload { Kind = Lsp.MarkupKind.PlainText, Value = string.Empty }));
+		Assert.IsNull(MarkupContentParser.Parse(new Protocol.MarkupContentPayload { Kind = Protocol.MarkupKind.PlainText, Value = string.Empty }));
 	}
 }

@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Text;
-using Nickelony.LanguageServer.Client.Protocol;
+using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Provider;
 

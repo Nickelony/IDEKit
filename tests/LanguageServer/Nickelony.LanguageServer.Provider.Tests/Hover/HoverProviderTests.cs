@@ -20,7 +20,7 @@ public sealed class HoverProviderTests
 
 		RecordingDocumentRequestPipeline.RecordedRequest request = pipeline.SingleRequest;
 
-		Assert.AreEqual(Lsp.LspMethodNames.Hover, request.Method);
+		Assert.AreEqual(Protocol.LspMethodNames.Hover, request.Method);
 		Assert.AreEqual(filePath, request.FilePath);
 		Assert.AreEqual(Document, request.DocumentText);
 		Assert.AreEqual(18, request.Offset);
@@ -65,7 +65,7 @@ public sealed class HoverProviderTests
 	{
 		var pipeline = new RecordingDocumentRequestPipeline
 		{
-			Response = TestPayloads.Deserialize<Lsp.HoverResponse>(
+			Response = TestPayloads.Deserialize<Protocol.HoverResponse>(
 				new
 				{
 					contents = new { kind = "markdown", value = "number" },

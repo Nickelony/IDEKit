@@ -9,4 +9,4 @@ global using Nickelony.LanguageServer.Provider;
 global using Nickelony.LanguageServer.Provider.Abstractions;
 global using Nickelony.LanguageServer.Testing;
 global using Nickelony.Testing;
-global using Lsp = Nickelony.LanguageServer.Client.Protocol;
+global using Protocol = Nickelony.Lsp.Protocol;

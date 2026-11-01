@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Nickelony.IDEKit.LanguageFeatures.Rename;
-using Nickelony.LanguageServer.Client.Protocol;
+using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Provider.Tests;
 

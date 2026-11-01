@@ -1,6 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Nickelony.LanguageServer.Client.Protocol;
+using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Client;
 
@@ -95,7 +95,7 @@ internal sealed class SettingsSnapshotCache
 	{
 		JsonElement settingsElement = settingsPayload is JsonElement jsonElement
 			? jsonElement.Clone()
-			: JsonSerializer.SerializeToElement(settingsPayload, ProtocolSerialization.ForPayloads());
+			: JsonSerializer.SerializeToElement(settingsPayload, LspSerialization.ForPayloads());
 
 		return new(settingsElement);
 	}
@@ -117,7 +117,7 @@ internal sealed class SettingsSnapshotCache
 			if (parameters is DidChangeConfigurationParams didChangeConfigurationParameters)
 				return new DidChangeConfigurationParams(CreateCachedSettingsSnapshot(didChangeConfigurationParameters.Settings).SettingsElement);
 
-			JsonElement payload = JsonSerializer.SerializeToElement(parameters, ProtocolSerialization.ForPayloads());
+			JsonElement payload = JsonSerializer.SerializeToElement(parameters, LspSerialization.ForPayloads());
 
 			if (!JsonElementReader.TryGetProperty(payload, "settings", out JsonElement settingsElement))
 				return parameters;
@@ -144,7 +144,7 @@ internal sealed class SettingsSnapshotCache
 				return;
 			}
 
-			JsonElement payload = JsonSerializer.SerializeToElement(parameters, ProtocolSerialization.ForPayloads());
+			JsonElement payload = JsonSerializer.SerializeToElement(parameters, LspSerialization.ForPayloads());
 
 			if (!JsonElementReader.TryGetProperty(payload, "settings", out JsonElement settingsElement))
 				return;

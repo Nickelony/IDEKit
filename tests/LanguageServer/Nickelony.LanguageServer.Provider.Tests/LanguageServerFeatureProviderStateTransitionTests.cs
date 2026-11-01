@@ -1,6 +1,6 @@
 using Nickelony.IDEKit.LanguageFeatures.Hover;
 using Nickelony.IDEKit.LanguageFeatures.Rename;
-using Nickelony.LanguageServer.Client.Protocol;
+using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Provider.Tests;
 

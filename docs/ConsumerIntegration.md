@@ -285,7 +285,8 @@ A host references the packages of the features it uses and imports the namespace
 | TextMate highlighting | `Nickelony.IDEKit.TextMate`, `Nickelony.IDEKit.{Engine}.TextMate` | `Nickelony.IDEKit.TextMate`, `Nickelony.IDEKit.{Engine}.TextMate` |
 | Workspace documents and attached views | `Nickelony.IDEKit.Workspace`, `Nickelony.IDEKit.Workspace.Views` | `Nickelony.IDEKit.Workspace`, `Nickelony.IDEKit.Workspace.Documents`, `Nickelony.IDEKit.Workspace.FileSystem`, `Nickelony.IDEKit.Workspace.Reloading`, `Nickelony.IDEKit.Workspace.Replacement`, `Nickelony.IDEKit.Workspace.Views`, `Nickelony.IDEKit.Workspace.Views.Coordination` |
 | A ready language package | `Nickelony.LanguageServer.Lua` or `Nickelony.LanguageServer.Roslyn`, with `Nickelony.LanguageServer.Provider.Abstractions` | `Nickelony.LanguageServer.Lua` or `Nickelony.LanguageServer.Roslyn`, `Nickelony.LanguageServer.Provider`, and `Nickelony.LanguageServer.Provider.Abstractions` |
-| The client alone | `Nickelony.LanguageServer.Client` | `Nickelony.LanguageServer.Client`, and `Nickelony.LanguageServer.Client.Protocol` for protocol-level code |
+| The client alone | `Nickelony.LanguageServer.Client`, which brings `Nickelony.Lsp.Protocol` | `Nickelony.LanguageServer.Client`, and `Nickelony.Lsp.Protocol` for protocol-level code |
+| Protocol message types and serializer options, for a client or a server | `Nickelony.Lsp.Protocol` | `Nickelony.Lsp.Protocol` |
 | Authoring a provider | `Nickelony.LanguageServer.Provider` | `Nickelony.LanguageServer.Provider` |
 | Key bindings | `Nickelony.KeyBindings`, and `Nickelony.KeyBindings.Wpf` or `Nickelony.KeyBindings.Avalonia` | `Nickelony.KeyBindings`, and `Nickelony.KeyBindings.Wpf` or `Nickelony.KeyBindings.Avalonia`; `Nickelony.KeyBindings.OverrideEntries` for code that reads or edits the entries of an override document |
 | Watching workspace files | `Nickelony.IDEKit.FileWatching` | `Nickelony.IDEKit.FileWatching` |

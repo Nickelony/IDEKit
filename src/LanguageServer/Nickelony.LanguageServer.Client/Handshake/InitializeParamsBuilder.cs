@@ -1,6 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Nickelony.LanguageServer.Client.Protocol;
+using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Client;
 
@@ -57,6 +57,6 @@ internal sealed class InitializeParamsBuilder
 	private JsonNode? BuildInitializationOptionsPayload()
 	{
 		object? initializationOptions = _initializationOptionsProvider(_roots.Paths);
-		return initializationOptions is null ? null : JsonSerializer.SerializeToNode(initializationOptions, ProtocolSerialization.ForPayloads());
+		return initializationOptions is null ? null : JsonSerializer.SerializeToNode(initializationOptions, LspSerialization.ForPayloads());
 	}
 }

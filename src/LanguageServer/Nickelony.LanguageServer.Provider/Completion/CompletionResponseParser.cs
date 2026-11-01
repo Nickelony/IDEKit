@@ -3,7 +3,7 @@ using Nickelony.CodeKit.Text.Validation;
 using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Completion;
 using Nickelony.IDEKit.LanguageFeatures.Markup;
-using Lsp = Nickelony.LanguageServer.Client.Protocol;
+using Protocol = Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Provider;
 
@@ -26,14 +26,14 @@ internal static class CompletionResponseParser
 	/// Each item receives its own priority hint and, when it needs a resolve round trip, its own resolve callback.
 	/// </remarks>
 	internal static IReadOnlyList<CompletionItem> Parse(
-		IEnumerable<Lsp.CompletionItemPayload> itemPayloads,
+		IEnumerable<Protocol.CompletionItemPayload> itemPayloads,
 		string content,
 		CompletionResolveFactory? resolveFactory = null
 	)
 	{
 		// Materialize the payloads so the protocol ordering key (sortText, falling back to the label)
 		// can be ranked across the whole list before each item receives its priority hint.
-		Lsp.CompletionItemPayload[] payloads = [.. itemPayloads];
+		Protocol.CompletionItemPayload[] payloads = [.. itemPayloads];
 		int[] priorityRanks = ComputePriorityRanks(payloads);
 
 		var lineMap = TextLineMap.Build(content);
@@ -65,7 +65,7 @@ internal static class CompletionResponseParser
 	/// <param name="resolveAsync">An optional lazy-resolve callback.</param>
 	/// <returns>The parsed completion item, or <see langword="null"/> when the payload has no usable label.</returns>
 	internal static CompletionItem? ParseItem(
-		Lsp.CompletionItemPayload itemPayload,
+		Protocol.CompletionItemPayload itemPayload,
 		int priorityRank,
 		string content,
 		Func<CancellationToken, Task<CompletionItem>>? resolveAsync = null
@@ -78,7 +78,7 @@ internal static class CompletionResponseParser
 	/// <param name="resolveAsync">An optional lazy-resolve callback.</param>
 	/// <returns>The parsed completion item, or <see langword="null"/> when the payload has no usable label.</returns>
 	internal static CompletionItem? ParseItem(
-		Lsp.CompletionItemPayload itemPayload,
+		Protocol.CompletionItemPayload itemPayload,
 		int priorityRank,
 		TextLineMap lineMap,
 		Func<CancellationToken, Task<CompletionItem>>? resolveAsync = null
@@ -127,7 +127,7 @@ internal static class CompletionResponseParser
 		};
 	}
 
-	private static CompletionTextEdit? ExtractTextEdit(Lsp.CompletionItemPayload itemPayload, TextLineMap lineMap)
+	private static CompletionTextEdit? ExtractTextEdit(Protocol.CompletionItemPayload itemPayload, TextLineMap lineMap)
 	{
 		if (itemPayload.TextEdit is not { } textEditPayload)
 			return null;
@@ -135,14 +135,14 @@ internal static class CompletionResponseParser
 		return ParseTextEdit(textEditPayload, lineMap);
 	}
 
-	private static CompletionTextEdit? ParseTextEdit(Lsp.CompletionTextEditPayload textEditPayload, TextLineMap lineMap)
+	private static CompletionTextEdit? ParseTextEdit(Protocol.CompletionTextEditPayload textEditPayload, TextLineMap lineMap)
 	{
 		switch (textEditPayload)
 		{
-			case Lsp.CompletionRangeTextEditPayload rangeEdit:
+			case Protocol.CompletionRangeTextEditPayload rangeEdit:
 				return TryParseRange(rangeEdit.Range, lineMap, out TextRange range) ? new(range, newText: rangeEdit.NewText) : null;
 
-			case Lsp.CompletionInsertReplaceTextEditPayload insertReplaceEdit:
+			case Protocol.CompletionInsertReplaceTextEditPayload insertReplaceEdit:
 				if (
 					!TryParseRange(insertReplaceEdit.Insert, lineMap, out TextRange insertRange)
 					|| !TryParseRange(insertReplaceEdit.Replace, lineMap, out TextRange replaceRange)
@@ -168,7 +168,7 @@ internal static class CompletionResponseParser
 		}
 	}
 
-	private static bool TryParseRange(Lsp.RangePayload rangePayload, TextLineMap lineMap, out TextRange range)
+	private static bool TryParseRange(Protocol.RangePayload rangePayload, TextLineMap lineMap, out TextRange range)
 	{
 		range = default;
 
@@ -190,7 +190,7 @@ internal static class CompletionResponseParser
 		return true;
 	}
 
-	private static bool TryResolveOffset(Lsp.PositionPayload position, TextLineMap lineMap, out int offset)
+	private static bool TryResolveOffset(Protocol.PositionPayload position, TextLineMap lineMap, out int offset)
 	{
 		offset = 0;
 
@@ -205,7 +205,7 @@ internal static class CompletionResponseParser
 		return true;
 	}
 
-	private static bool ItemNeedsResolve(CompletionItem item, Lsp.CompletionItemPayload itemPayload)
+	private static bool ItemNeedsResolve(CompletionItem item, Protocol.CompletionItemPayload itemPayload)
 	{
 		return string.IsNullOrEmpty(item.Detail)
 			|| item.Documentation is null
@@ -215,7 +215,7 @@ internal static class CompletionResponseParser
 			|| (HasResolveData(itemPayload) && item.AdditionalTextEdits.Count == 0);
 	}
 
-	private static bool HasResolveData(Lsp.CompletionItemPayload itemPayload)
+	private static bool HasResolveData(Protocol.CompletionItemPayload itemPayload)
 	{
 		return itemPayload.ExtensionData is { Count: > 0 } extensionData
 			&& extensionData.TryGetValue("data", out JsonElement data)
@@ -247,14 +247,14 @@ internal static class CompletionResponseParser
 	/// <remarks>
 	/// A malformed entry is skipped individually - the item and its other edits stay usable, matching the primary-edit contract.
 	/// </remarks>
-	private static List<CompletionTextEdit> BuildAdditionalEdits(IReadOnlyList<Lsp.TextEditPayload>? additionalTextEdits, TextLineMap lineMap)
+	private static List<CompletionTextEdit> BuildAdditionalEdits(IReadOnlyList<Protocol.TextEditPayload>? additionalTextEdits, TextLineMap lineMap)
 	{
 		if (additionalTextEdits is null || additionalTextEdits.Count == 0)
 			return [];
 
 		var edits = new List<CompletionTextEdit>(additionalTextEdits.Count);
 
-		foreach (Lsp.TextEditPayload edit in additionalTextEdits)
+		foreach (Protocol.TextEditPayload edit in additionalTextEdits)
 		{
 			// An entry whose range cannot be resolved or that misses its replacement text is dropped
 			// individually, so one malformed side effect cannot fail the whole completion item.
@@ -284,7 +284,7 @@ internal static class CompletionResponseParser
 	}
 
 	/// <summary>Assigns every payload its zero-based rank in protocol order; each parsed item uses its rank as the priority hint input.</summary>
-	private static int[] ComputePriorityRanks(Lsp.CompletionItemPayload[] itemPayloads)
+	private static int[] ComputePriorityRanks(Protocol.CompletionItemPayload[] itemPayloads)
 	{
 		int[] indices = new int[itemPayloads.Length];
 
@@ -319,10 +319,10 @@ internal static class CompletionResponseParser
 	}
 
 	/// <summary>Returns a payload's protocol ordering key: <c>sortText</c> when present, otherwise the label.</summary>
-	private static string GetPrioritySortKey(Lsp.CompletionItemPayload itemPayload) =>
+	private static string GetPrioritySortKey(Protocol.CompletionItemPayload itemPayload) =>
 		string.IsNullOrWhiteSpace(itemPayload.SortText) ? itemPayload.Label ?? string.Empty : itemPayload.SortText;
 
-	private static string? BuildDetail(Lsp.CompletionItemPayload itemPayload) => OptionalTextNormalizer.Normalize(itemPayload.Detail);
+	private static string? BuildDetail(Protocol.CompletionItemPayload itemPayload) => OptionalTextNormalizer.Normalize(itemPayload.Detail);
 
-	private static MarkupContent? BuildDescription(Lsp.CompletionItemPayload itemPayload) => MarkupContentParser.Parse(itemPayload.Documentation);
+	private static MarkupContent? BuildDescription(Protocol.CompletionItemPayload itemPayload) => MarkupContentParser.Parse(itemPayload.Documentation);
 }

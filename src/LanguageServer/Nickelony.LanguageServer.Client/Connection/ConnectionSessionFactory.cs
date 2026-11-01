@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text.Json;
+using Nickelony.Lsp.Protocol;
 using StreamJsonRpc;
 
 namespace Nickelony.LanguageServer.Client;
@@ -48,7 +49,7 @@ internal sealed class ConnectionSessionFactory
 		_logger = context.Logger;
 		_handleProcessExited = handleProcessExited;
 		_handleJsonRpcDisconnected = handleJsonRpcDisconnected;
-		_serializerOptions = new Lazy<JsonSerializerOptions>(() => ProtocolSerialization.ForMessages(_logger));
+		_serializerOptions = new Lazy<JsonSerializerOptions>(() => LspSerialization.ForMessages(_logger));
 	}
 
 	/// <summary>Creates a connection session that owns an opened connection.</summary>
@@ -114,7 +115,7 @@ internal sealed class ConnectionSessionFactory
 	/// <param name="connectionGeneration">The connection generation that the handler's failure logs name.</param>
 	/// <remarks>
 	/// A single undecodable server frame cannot fault the connection, and the handler leaves both streams open for the connection to release.
-	/// The options are built once per client by <see cref="ProtocolSerialization.ForMessages"/> and reused for every session.
+	/// The options are built once per client by <see cref="LspSerialization.ForMessages"/> and reused for every session.
 	/// </remarks>
 	internal TolerantHeaderDelimitedMessageHandler CreateMessageHandler(Stream writeStream, Stream readStream, long connectionGeneration)
 	{

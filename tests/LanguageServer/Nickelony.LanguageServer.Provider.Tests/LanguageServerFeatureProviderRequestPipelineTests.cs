@@ -1,6 +1,6 @@
 using System.Text.Json;
 using Nickelony.IDEKit.LanguageFeatures.Hover;
-using Nickelony.LanguageServer.Client.Protocol;
+using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Provider.Tests;
 

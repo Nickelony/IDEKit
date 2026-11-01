@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
 using StreamJsonRpc;
 
@@ -195,12 +196,12 @@ public sealed class ConnectionSessionFactoryTests
 		using HeaderDelimitedMessageHandler first = host.SessionFactory.CreateMessageHandler(Stream.Null, Stream.Null, connectionGeneration: 1);
 		using HeaderDelimitedMessageHandler second = host.SessionFactory.CreateMessageHandler(Stream.Null, Stream.Null, connectionGeneration: 2);
 
-		HoverResponseJsonConverter firstConverter = ((SystemTextJsonFormatter)first.Formatter)
-			.JsonSerializerOptions.Converters.OfType<HoverResponseJsonConverter>()
+		JsonConverter<HoverResponse> firstConverter = ((SystemTextJsonFormatter)first.Formatter)
+			.JsonSerializerOptions.Converters.OfType<JsonConverter<HoverResponse>>()
 			.Single();
 
-		HoverResponseJsonConverter secondConverter = ((SystemTextJsonFormatter)second.Formatter)
-			.JsonSerializerOptions.Converters.OfType<HoverResponseJsonConverter>()
+		JsonConverter<HoverResponse> secondConverter = ((SystemTextJsonFormatter)second.Formatter)
+			.JsonSerializerOptions.Converters.OfType<JsonConverter<HoverResponse>>()
 			.Single();
 
 		Assert.AreSame(firstConverter, secondConverter);

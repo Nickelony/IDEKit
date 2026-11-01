@@ -404,5 +404,5 @@ public sealed partial class DocumentTrackerTests
 	private static DiagnosticEntry CreateDiagnosticEntry(string message) =>
 		new(new Diagnostic(severity: DiagnosticSeverity.Warning, message, range: TextRange.FromBounds(0, 1)), EmptyDiagnosticPayload());
 
-	private static Lsp.DiagnosticPayload EmptyDiagnosticPayload() => new(Range: null, Severity: null, Message: null, Source: null, Code: null);
+	private static Protocol.DiagnosticPayload EmptyDiagnosticPayload() => new(Range: null, Severity: null, Message: null, Source: null, Code: null);
 }

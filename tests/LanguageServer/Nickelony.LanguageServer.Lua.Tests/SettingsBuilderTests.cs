@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Lua.Tests;
 
@@ -11,7 +12,7 @@ namespace Nickelony.LanguageServer.Lua.Tests;
 public sealed class SettingsBuilderTests
 {
 	private static JsonElement CreateSettings(LuaLanguageServerOptions options) =>
-		JsonSerializer.SerializeToElement(SettingsBuilder.Build(options), LanguageServerClient.CreateProtocolSerializerOptions());
+		JsonSerializer.SerializeToElement(SettingsBuilder.Build(options), LspSerialization.ForPayloads());
 
 	[TestMethod]
 	public void Create_PinsTheProviderDefaults()

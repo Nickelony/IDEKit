@@ -1,5 +1,5 @@
 using Nickelony.IDEKit.LanguageFeatures.Markup;
-using Lsp = Nickelony.LanguageServer.Client.Protocol;
+using Protocol = Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Provider;
 
@@ -12,26 +12,26 @@ internal static class MarkupKindConversion
 	/// The matching member, or <see cref="MarkupKind.PlainText"/> for a value the protocol does not define, because the protocol reads
 	/// an unrecognized kind as plain text.
 	/// </returns>
-	internal static MarkupKind FromProtocol(Lsp.MarkupKind kind)
+	internal static MarkupKind FromProtocol(Protocol.MarkupKind kind)
 	{
 		return kind switch
 		{
-			Lsp.MarkupKind.PlainText => MarkupKind.PlainText,
-			Lsp.MarkupKind.Markdown => MarkupKind.Markdown,
+			Protocol.MarkupKind.PlainText => MarkupKind.PlainText,
+			Protocol.MarkupKind.Markdown => MarkupKind.Markdown,
 			_ => MarkupKind.PlainText,
 		};
 	}
 
 	/// <summary>Resolves a shared markup kind to the corresponding protocol member.</summary>
 	/// <param name="kind">The shared markup kind.</param>
-	/// <returns>The matching protocol member, or <see cref="Lsp.MarkupKind.PlainText"/> for a value the vocabulary does not define.</returns>
-	internal static Lsp.MarkupKind ToProtocol(MarkupKind kind)
+	/// <returns>The matching protocol member, or <see cref="Protocol.MarkupKind.PlainText"/> for a value the vocabulary does not define.</returns>
+	internal static Protocol.MarkupKind ToProtocol(MarkupKind kind)
 	{
 		return kind switch
 		{
-			MarkupKind.PlainText => Lsp.MarkupKind.PlainText,
-			MarkupKind.Markdown => Lsp.MarkupKind.Markdown,
-			_ => Lsp.MarkupKind.PlainText,
+			MarkupKind.PlainText => Protocol.MarkupKind.PlainText,
+			MarkupKind.Markdown => Protocol.MarkupKind.Markdown,
+			_ => Protocol.MarkupKind.PlainText,
 		};
 	}
 }

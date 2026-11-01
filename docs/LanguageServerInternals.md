@@ -175,12 +175,12 @@ workspace folders, and the log text all read the same normalized paths. `Initial
 host's capabilities into the payload; the [client guide](ClientGuide.md#capability-negotiation) lists the
 flags it forces.
 
-### `ProtocolSerialization`
+### Serializer options
 
-`ProtocolSerialization` builds the serializer options of the client. The message options register the
-tolerant converters of every server message with the client's logger, so the session factory builds them once per
-client. The payload options are one shared instance with lower-camel member names, for the payloads the client
-serializes itself, and the public `CreateProtocolSerializerOptions` returns a copy of it.
+The client takes its serializer options from `LspSerialization` in `Nickelony.Lsp.Protocol`. The message options
+register the tolerant converters of every server message with the client's logger, so the session factory builds
+them once per client. The payload options are one shared, read-only instance with lower-camel member names, for the
+payloads the client serializes itself.
 
 ### `WindowsJobObject` / `IChildProcessLifetimeGuard`
 
@@ -509,8 +509,8 @@ server did not send.
   turned into a deletion.
 
 Provider is the one boundary that sees both a model type and a wire type of the same name, such as the
-diagnostic severity enums. A file that names both aliases the wire namespace as `Lsp`
-(`using Lsp = Nickelony.LanguageServer.Client.Protocol;`) and qualifies the wire side, as Roslyn's language
+diagnostic severity enums. A file that names both aliases the wire namespace as `Protocol`
+(`using Protocol = Nickelony.Lsp.Protocol;`) and qualifies the wire side, as Roslyn's language
 server (`LSP.`) and vscode-languageclient (`proto.`) do.
 
 A pair of same-meaning enums maps through one explicit `switch` in a `...Conversion` type and never through a

@@ -32,14 +32,15 @@ A language package sits on the framework packages:
   its source `ILanguageServerCapabilitiesSource`), the startup-failure and watcher-failure payloads, and the
   lifecycle rules a provider honors. The feature contracts it inherits live in
   `Nickelony.IDEKit.LanguageFeatures`.
-- `Nickelony.LanguageServer.Client` holds the LSP connection and protocol primitives: process launch and
-  JSON-RPC hosting, the initialize handshake, the capability snapshot, the file-URI conversion
-  (`DocumentUriConversion`), and the protocol payload folders.
+- `Nickelony.LanguageServer.Client` holds the LSP connection: process launch and JSON-RPC hosting, the initialize
+  handshake, the capability snapshot and the file-URI conversion (`DocumentUriConversion`).
+- `Nickelony.Lsp.Protocol` holds the protocol payloads, one folder per feature, and the serializer options that
+  read and write them.
 
 ### What a language package owns
 
-`Provider.Abstractions` and `Provider` depend on the IDEKit packages for the editor models. `Client`
-deliberately references neither IDEKit nor `Provider.Abstractions`, so the code that converts protocol
+`Provider.Abstractions` and `Provider` depend on the IDEKit packages for the editor models. `Client` and
+`Protocol` deliberately reference neither IDEKit nor `Provider.Abstractions`, so the code that converts protocol
 payloads into editor models lives in `Provider`, which bridges them. A language package references the
 framework and owns these parts:
 
@@ -323,7 +324,7 @@ through the provider.
 
 A feature the framework lacks is added to the framework as a slice of the same shape:
 
-1. A protocol payload family under `Nickelony.LanguageServer.Client/Protocol/` when the wire
+1. A protocol payload family under `Nickelony.Lsp.Protocol` when the wire
    shape is not already modeled. Converters are tolerant by policy: malformed elements are
    skipped with a warning, missing optional pieces degrade instead of failing the whole
    response, and open protocol numerics (kinds, severities) stay representable for the provider

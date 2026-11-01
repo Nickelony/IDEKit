@@ -28,7 +28,7 @@ public sealed class PublicTypeBoundGuardTests
 		),
 
 		(
-			"Nickelony.LanguageServer.Client.Protocol",
+			"Nickelony.Lsp.Protocol",
 			"The wire model: the records of the specification, which the protocol names flat and no host imports by audience."
 		)
 	);

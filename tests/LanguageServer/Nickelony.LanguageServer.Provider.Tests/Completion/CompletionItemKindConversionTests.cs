@@ -43,7 +43,7 @@ public sealed class CompletionItemKindConversionTests
 		for (int protocolValue = 1; protocolValue <= lspKindIdentifiers.Length; protocolValue++)
 		{
 			string identifier = lspKindIdentifiers[protocolValue - 1];
-			CompletionItemKind byNumber = CompletionItemKindConversion.FromProtocol((Lsp.CompletionItemKind)protocolValue);
+			CompletionItemKind byNumber = CompletionItemKindConversion.FromProtocol((Protocol.CompletionItemKind)protocolValue);
 
 			var byName = CompletionItemKind.FromIdentifier(identifier);
 
@@ -64,7 +64,7 @@ public sealed class CompletionItemKindConversionTests
 	[DataRow(26)]
 	[DataRow(int.MaxValue)]
 	public void FromProtocol_OutOfProtocolRange_FallsBackToGeneric(int lspKind) =>
-		Assert.AreSame(CompletionItemKind.Generic, CompletionItemKindConversion.FromProtocol((Lsp.CompletionItemKind)lspKind));
+		Assert.AreSame(CompletionItemKind.Generic, CompletionItemKindConversion.FromProtocol((Protocol.CompletionItemKind)lspKind));
 
 	[TestMethod]
 	public void FromProtocol_OmittedKind_FallsBackToGeneric() =>

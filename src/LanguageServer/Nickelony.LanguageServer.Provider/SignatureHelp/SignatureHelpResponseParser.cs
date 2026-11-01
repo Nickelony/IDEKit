@@ -2,7 +2,7 @@ using System.Text.Json;
 using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Markup;
 using Nickelony.IDEKit.LanguageFeatures.SignatureHelp;
-using Nickelony.LanguageServer.Client.Protocol;
+using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Provider;
 

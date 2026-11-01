@@ -42,7 +42,7 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public void DocumentDiagnosticParams_SerializesPreviousResultIdOnlyWhenPresent()
 	{
-		JsonSerializerOptions options = LanguageServerClient.CreateProtocolSerializerOptions();
+		JsonSerializerOptions options = LspSerialization.ForPayloads();
 
 		JsonElement withoutPreviousResultId = JsonSerializer.SerializeToElement(
 			new DocumentDiagnosticParams(new TextDocumentIdentifier("file:///workspace/Test.vb")),
@@ -63,7 +63,7 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public void DocumentDiagnosticReportResponse_DeserializesFullUnchangedAndRelatedReports()
 	{
-		JsonSerializerOptions options = LanguageServerClient.CreateProtocolSerializerOptions();
+		JsonSerializerOptions options = LspSerialization.ForPayloads();
 
 		DocumentDiagnosticReportResponse full = JsonSerializer.Deserialize<DocumentDiagnosticReportResponse>(
 			"""
@@ -131,7 +131,7 @@ public sealed partial class LanguageServerClientTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		JsonSerializerOptions options = ProtocolSerialization.ForMessages(logger);
+		JsonSerializerOptions options = LspSerialization.ForMessages(logger);
 
 		DocumentDiagnosticReportResponse report = JsonSerializer.Deserialize<DocumentDiagnosticReportResponse>(
 			"""
@@ -157,7 +157,7 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public void DocumentDiagnosticReportResponse_WithNonArrayItemsRoot_FailsDeserialization()
 	{
-		JsonSerializerOptions options = ProtocolSerialization.ForMessages(NullLogger.Instance);
+		JsonSerializerOptions options = LspSerialization.ForMessages(NullLogger.Instance);
 
 		Assert.ThrowsExactly<JsonException>(() =>
 			JsonSerializer.Deserialize<DocumentDiagnosticReportResponse>("""{ "kind": "full", "items": { "not": "an array" } }""", options)

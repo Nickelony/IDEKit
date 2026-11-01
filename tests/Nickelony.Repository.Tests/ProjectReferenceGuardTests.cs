@@ -64,12 +64,13 @@ public sealed partial class ProjectReferenceGuardTests
 		("QuickPick.Avalonia", ["QuickPick", "Matching"]),
 		("Toolkit.AsyncCoordination", []),
 		("Toolkit.LocalPaths", []),
+		("Lsp.Protocol", []),
 		("LanguageServer.Provider.Abstractions", ["IDEKit.LanguageFeatures"]),
-		("LanguageServer.Client", ["Toolkit.LocalPaths"]),
+		("LanguageServer.Client", ["Lsp.Protocol", "Toolkit.LocalPaths"]),
 
 		(
 			"LanguageServer.Provider",
-			["LanguageServer.Provider.Abstractions", "LanguageServer.Client", "CodeKit.Text", "IDEKit.FileWatching", "IDEKit.LanguageFeatures", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]
+			["LanguageServer.Provider.Abstractions", "LanguageServer.Client", "Lsp.Protocol", "CodeKit.Text", "IDEKit.FileWatching", "IDEKit.LanguageFeatures", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]
 		),
 	];
 

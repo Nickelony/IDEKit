@@ -10,7 +10,7 @@ public sealed class DiagnosticsPayloadCacheTests
 	{
 		return new(
 			new Diagnostic(DiagnosticSeverity.Warning, message, TextRange.FromBounds(0, 1)),
-			new Lsp.DiagnosticPayload(Range: null, Severity: null, message, Source: null, Code: null)
+			new Protocol.DiagnosticPayload(Range: null, Severity: null, message, Source: null, Code: null)
 		);
 	}
 

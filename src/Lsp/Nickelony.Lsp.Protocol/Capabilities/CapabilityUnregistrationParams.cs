@@ -1,0 +1,16 @@
+using System.Text.Json.Serialization;
+
+namespace Nickelony.Lsp.Protocol;
+
+/// <summary>Represents a dynamic capability unregistration request from the language server.</summary>
+/// <param name="Unregistrations">The requested capability removals. Null entries are skipped during binding.</param>
+/// <remarks>
+/// The reader accepts both <c>unregistrations</c> and the misspelled <c>unregisterations</c> that the protocol uses.
+/// </remarks>
+[JsonConverter(typeof(CapabilityUnregistrationParamsJsonConverter))]
+public readonly record struct CapabilityUnregistrationParams(CapabilityUnregistrationPayload[]? Unregistrations);
+
+public readonly record struct CapabilityUnregistrationPayload(
+	[property: JsonPropertyName("id")] string? Id,
+	[property: JsonPropertyName("method")] string? Method
+);

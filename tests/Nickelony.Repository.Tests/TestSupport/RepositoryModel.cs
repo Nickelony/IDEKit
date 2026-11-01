@@ -14,7 +14,7 @@ internal static class RepositoryModel
 	private static readonly string[] s_projectFolders = ["src", "samples", "tests"];
 
 	// The folders of the families whose packages declare one flat namespace each.
-	private static readonly string[] s_flatNamespaceFolders = ["src/LanguageServer/", "src/KeyBindings/", "src/QuickPick/", "src/Matching/", "src/Toolkit/"];
+	private static readonly string[] s_flatNamespaceFolders = ["src/LanguageServer/", "src/Lsp/", "src/KeyBindings/", "src/QuickPick/", "src/Matching/", "src/Toolkit/"];
 
 	// The packages inside those folders that declare one namespace per slice instead, each slice mirroring a folder.
 	private static readonly string[] s_sliceNamespacePackages = ["src/Toolkit/Nickelony.Toolkit.AsyncCoordination/"];
@@ -140,7 +140,7 @@ internal static class RepositoryModel
 	internal static IReadOnlyList<ProjectFile> LanguagePackages => s_languagePackages.Value;
 
 	/// <summary>
-	/// The libraries that declare one flat namespace per package: the LanguageServer, KeyBindings, QuickPick, Matching and Toolkit families, except a package that declares one namespace per slice.
+	/// The libraries that declare one flat namespace per package: the LanguageServer, Lsp, KeyBindings, QuickPick, Matching and Toolkit families, except a package that declares one namespace per slice.
 	/// </summary>
 	/// <remarks>Reading the list fails when the folder of a family holds no library.</remarks>
 	internal static IReadOnlyList<ProjectFile> FlatNamespacePackages => s_flatNamespacePackages.Value;

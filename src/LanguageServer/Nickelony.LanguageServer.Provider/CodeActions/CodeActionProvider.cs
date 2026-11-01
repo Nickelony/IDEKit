@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.CodeActions;
-using Nickelony.LanguageServer.Client.Protocol;
+using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Provider;
 
@@ -18,7 +18,7 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 		ICodeActionCommandRunner
 {
 	// Host-built command arguments reach the server with the wire casing the client uses for every payload it serializes itself.
-	private static readonly JsonSerializerOptions s_argumentOptions = LanguageServerClient.CreateProtocolSerializerOptions();
+	private static readonly JsonSerializerOptions s_argumentOptions = LspSerialization.ForPayloads();
 
 	/// <inheritdoc/>
 	public Task<IReadOnlyList<CodeAction>> GetCodeActionsAsync(CodeActionRequest request, CancellationToken cancellationToken = default)

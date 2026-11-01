@@ -1,5 +1,5 @@
 using System.Text.Json;
-using Nickelony.LanguageServer.Client.Protocol;
+using Nickelony.Lsp.Protocol;
 using static Nickelony.LanguageServer.Provider.Tests.PayloadTestHelpers;
 
 namespace Nickelony.LanguageServer.Provider.Tests;

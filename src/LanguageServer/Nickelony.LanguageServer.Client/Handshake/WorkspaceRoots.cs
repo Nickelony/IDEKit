@@ -1,4 +1,4 @@
-using Nickelony.LanguageServer.Client.Protocol;
+using Nickelony.Lsp.Protocol;
 using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.LanguageServer.Client;

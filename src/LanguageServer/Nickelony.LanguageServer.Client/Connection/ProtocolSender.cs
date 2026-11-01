@@ -1,5 +1,5 @@
 using System.Text.Json;
-using Nickelony.LanguageServer.Client.Protocol;
+using Nickelony.Lsp.Protocol;
 using StreamJsonRpc;
 
 namespace Nickelony.LanguageServer.Client;

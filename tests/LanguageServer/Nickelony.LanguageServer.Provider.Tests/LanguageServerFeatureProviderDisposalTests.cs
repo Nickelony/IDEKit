@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Nickelony.IDEKit.LanguageFeatures.Hover;
 using Nickelony.IDEKit.LanguageFeatures.Rename;
-using Nickelony.LanguageServer.Client.Protocol;
+using Nickelony.Lsp.Protocol;
 using static Nickelony.LanguageServer.Provider.Tests.DiagnosticsTestHelpers;
 
 namespace Nickelony.LanguageServer.Provider.Tests;

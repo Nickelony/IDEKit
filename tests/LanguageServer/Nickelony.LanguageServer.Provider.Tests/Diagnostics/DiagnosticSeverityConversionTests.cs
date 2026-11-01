@@ -3,12 +3,12 @@ namespace Nickelony.LanguageServer.Provider.Tests;
 [TestClass]
 public sealed class DiagnosticSeverityConversionTests
 {
-	private static readonly (Lsp.DiagnosticSeverity Protocol, DiagnosticSeverity Model)[] s_pairs =
+	private static readonly (Protocol.DiagnosticSeverity Protocol, DiagnosticSeverity Model)[] s_pairs =
 	[
-		(Lsp.DiagnosticSeverity.Error, DiagnosticSeverity.Error),
-		(Lsp.DiagnosticSeverity.Warning, DiagnosticSeverity.Warning),
-		(Lsp.DiagnosticSeverity.Information, DiagnosticSeverity.Information),
-		(Lsp.DiagnosticSeverity.Hint, DiagnosticSeverity.Hint),
+		(Protocol.DiagnosticSeverity.Error, DiagnosticSeverity.Error),
+		(Protocol.DiagnosticSeverity.Warning, DiagnosticSeverity.Warning),
+		(Protocol.DiagnosticSeverity.Information, DiagnosticSeverity.Information),
+		(Protocol.DiagnosticSeverity.Hint, DiagnosticSeverity.Hint),
 	];
 
 	[TestMethod]
@@ -16,7 +16,7 @@ public sealed class DiagnosticSeverityConversionTests
 	{
 		Assert.AreSequenceEqual(
 			expected: [.. s_pairs.Select(pair => pair.Protocol)],
-			actual: Enum.GetValues<Lsp.DiagnosticSeverity>(),
+			actual: Enum.GetValues<Protocol.DiagnosticSeverity>(),
 			order: Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder,
 			message: "A protocol member without a row is unmapped."
 		);
@@ -29,7 +29,7 @@ public sealed class DiagnosticSeverityConversionTests
 			message: "A model member without a row is never produced."
 		);
 
-		foreach ((Lsp.DiagnosticSeverity protocol, DiagnosticSeverity model) in s_pairs)
+		foreach ((Protocol.DiagnosticSeverity protocol, DiagnosticSeverity model) in s_pairs)
 			Assert.AreEqual(model, DiagnosticSeverityConversion.FromProtocol(protocol), $"{protocol} must map to {model}.");
 	}
 
@@ -39,5 +39,5 @@ public sealed class DiagnosticSeverityConversionTests
 
 	[TestMethod]
 	public void FromProtocol_UndefinedValue_IsAWarning() =>
-		Assert.AreEqual(DiagnosticSeverity.Warning, DiagnosticSeverityConversion.FromProtocol((Lsp.DiagnosticSeverity)99));
+		Assert.AreEqual(DiagnosticSeverity.Warning, DiagnosticSeverityConversion.FromProtocol((Protocol.DiagnosticSeverity)99));
 }

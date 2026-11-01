@@ -85,7 +85,7 @@ internal sealed class SessionTeardownTestHost
 		var messageHandler = new TolerantHeaderDelimitedMessageHandler(
 			writeStream: serverInputStream,
 			readStream: serverOutputStream,
-			formatter: new TolerantSystemTextJsonFormatter { JsonSerializerOptions = ProtocolSerialization.ForMessages(NullLogger.Instance) },
+			formatter: new TolerantSystemTextJsonFormatter { JsonSerializerOptions = LspSerialization.ForMessages(NullLogger.Instance) },
 			connectionGeneration: generation,
 			logger: handlerLogger ?? NullLogger.Instance
 		);

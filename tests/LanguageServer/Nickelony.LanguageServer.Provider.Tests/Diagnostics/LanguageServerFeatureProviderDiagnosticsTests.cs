@@ -3,7 +3,7 @@ using System.Text.Json;
 using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.IDEKit.LanguageFeatures.Diagnostics;
 using Nickelony.IDEKit.LanguageFeatures.Hover;
-using Nickelony.LanguageServer.Client.Protocol;
+using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Provider.Tests;
 
@@ -425,7 +425,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 	{
 		return new(
 			Range: new RangePayload(new PositionPayload(0, 0), new PositionPayload(0, 1)),
-			Severity: Lsp.DiagnosticSeverity.Warning,
+			Severity: Protocol.DiagnosticSeverity.Warning,
 			Message: "message",
 			Source: "test",
 			Code: null

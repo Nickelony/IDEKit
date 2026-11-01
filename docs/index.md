@@ -1,8 +1,8 @@
 # Nickelony IDE and language tooling
 
 Documentation for the `Nickelony.CodeKit.*`, `Nickelony.IDEKit.*`, `Nickelony.LanguageServer.*`,
-`Nickelony.KeyBindings.*`, `Nickelony.QuickPick.*`, and `Nickelony.Toolkit.*` package families, and for
-`Nickelony.Matching`:
+`Nickelony.Lsp.*`, `Nickelony.KeyBindings.*`, `Nickelony.QuickPick.*`, and `Nickelony.Toolkit.*` package families,
+and for `Nickelony.Matching`:
 
 - `Nickelony.CodeKit.*` supplies the text model that code editors share: `Nickelony.CodeKit.Text` holds snapshots,
   ranges, positions, the edit kernel, line diffing, identifier boundaries and diagnostic spans, and references
@@ -11,6 +11,8 @@ Documentation for the `Nickelony.CodeKit.*`, `Nickelony.IDEKit.*`, `Nickelony.La
   and the WPF and Avalonia editor bindings.
 - `Nickelony.LanguageServer.*` supplies an LSP client, a provider framework, and ready language packages that
   implement the language-feature contracts over a real language server.
+- `Nickelony.Lsp.*` supplies the message types of the Language Server Protocol and the serializer options that read
+  and write them, for a client or a server.
 - `Nickelony.KeyBindings.*` supplies a toolkit-neutral command and keyboard-shortcut system, with WPF and
   Avalonia adapters, for any application with a command surface.
 - `Nickelony.QuickPick.*` supplies a toolkit-neutral quick pick for a command palette or a quick open, with WPF and
@@ -46,6 +48,8 @@ page. The README of a package that a host uses directly gives its install comman
   [Workspace package README](https://github.com/Nickelony/LanguageServer/blob/main/src/IDEKit/Nickelony.IDEKit.Workspace/README.md).
 - To speak LSP to a server directly, read the [client guide](ClientGuide.md) and the
   [Client package README](https://github.com/Nickelony/LanguageServer/blob/main/src/LanguageServer/Nickelony.LanguageServer.Client/README.md).
+- To read or write the LSP messages in a client or a server, read the
+  [Protocol package README](https://github.com/Nickelony/LanguageServer/blob/main/src/Lsp/Nickelony.Lsp.Protocol/README.md).
 - To see how the packages relate before you add a project, a reference or a namespace, read the
   [architecture guide](ArchitectureGuide.md).
 

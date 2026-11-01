@@ -32,6 +32,8 @@
 - `src/IDEKit/` - the editor-intelligence packages (`Nickelony.IDEKit.*`), including the WPF (`AvalonEdit/`)
   and cross-platform (`AvaloniaEdit/`) editor bindings.
 - `src/LanguageServer/` - the language-server packages (`Nickelony.LanguageServer.*`).
+- `src/Lsp/` - the packages that speak the Language Server Protocol (`Nickelony.Lsp.*`), such as the message types of
+  `Nickelony.Lsp.Protocol`.
 - `src/KeyBindings/` - the key-binding packages (`Nickelony.KeyBindings.*`).
 - `src/QuickPick/` - the quick-pick packages (`Nickelony.QuickPick.*`), which a host without an editor can take.
 - `src/Matching/` - the fuzzy matcher (`Nickelony.Matching`), which references nothing.

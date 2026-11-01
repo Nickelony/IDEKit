@@ -1,7 +1,7 @@
 using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.CodeKit.Text.Identifiers;
 using Nickelony.IDEKit.LanguageFeatures.Diagnostics;
-using Nickelony.LanguageServer.Client.Protocol;
+using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Provider.Tests;
 
@@ -30,7 +30,7 @@ public sealed class DiagnosticsSourceTests
 	{
 		return new(
 			Range: new RangePayload(new PositionPayload(0, 0), new PositionPayload(0, 5)),
-			Severity: Lsp.DiagnosticSeverity.Warning,
+			Severity: Protocol.DiagnosticSeverity.Warning,
 			message,
 			Source: "test",
 			Code: null

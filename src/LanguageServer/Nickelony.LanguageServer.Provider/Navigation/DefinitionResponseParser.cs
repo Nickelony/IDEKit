@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Navigation;
-using Nickelony.LanguageServer.Client.Protocol;
+using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Provider;
 

@@ -20,7 +20,7 @@ public sealed class SignatureHelpProviderTests
 
 		RecordingDocumentRequestPipeline.RecordedRequest request = pipeline.SingleRequest;
 
-		Assert.AreEqual(Lsp.LspMethodNames.SignatureHelp, request.Method);
+		Assert.AreEqual(Protocol.LspMethodNames.SignatureHelp, request.Method);
 		Assert.AreEqual(new TextPosition(0, 6), request.Position);
 		Assert.IsNull(request.SupportsRequest);
 		Assert.IsFalse(request.Parameters.TryGetProperty("context", out JsonElement context) && context.ValueKind != JsonValueKind.Null);

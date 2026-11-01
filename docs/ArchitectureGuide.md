@@ -9,6 +9,8 @@ as follows:
   packages share. `Nickelony.CodeKit.Text` is the text model, and it references nothing.
 - `Nickelony.IDEKit.*` holds the editor-side tiers, from the engine-free primitives to the editor bindings.
 - `Nickelony.LanguageServer.*` holds the language-server client, the provider framework and the language packages.
+- `Nickelony.Lsp.*` holds the packages that speak the Language Server Protocol. `Nickelony.Lsp.Protocol` is the
+  message types and their serializer options, and it references no other package of this repository.
 - `Nickelony.KeyBindings.*` holds a command and shortcut system that references nothing outside its own family.
 - `Nickelony.QuickPick.*` and `Nickelony.Matching` hold a quick pick for a command palette or a quick open, and the
   fuzzy matching it ranks with. They reference no IDEKit package; the quick pick takes `Nickelony.Toolkit.AsyncCoordination`
@@ -60,17 +62,18 @@ from taking more than it uses, and they keep a lower package from changing becau
 - A KeyBindings package references KeyBindings packages only, so the command system works in any application.
 - A QuickPick package references QuickPick packages, `Nickelony.Matching` and `Nickelony.Toolkit.AsyncCoordination`
   only, so a command palette works in any application, with no editor and no IDEKit package.
-- A package that serves one narrow job, such as the process runner, the fuzzy matcher, the async coordination or the
-  local-path rules, references nothing. The language-server client takes the local-path rules and no other package.
+- A package that serves one narrow job, such as the process runner, the fuzzy matcher, the async coordination, the
+  local-path rules or the LSP message types, references nothing. The language-server client takes the protocol
+  package and the local-path rules and no other package.
 - Only `Nickelony.IDEKit.Workspace.Views` references `Nickelony.IDEKit.Workspace`: an editor binding takes no
   document authority, so the engine-free `WorkspaceDocumentTextViewBase` of `Workspace.Views` connects an
   editor to the store, and a host derives its editor view from it.
 - `Workspace.Views` also references LanguageFeatures, because `WorkspaceEditApplier` applies a language-server
   `WorkspaceEdit` to the tracked documents and `WorkspaceDocumentSynchronizer` mirrors the documents that have a
   view to an `IDocumentSynchronizationTarget`, such as a language server.
-- The `GuardNoWorkspacePackageReferences` target of `Directory.Build.targets` fails the build of an IDEKit,
-  KeyBindings, QuickPick, Toolkit or Matching package other than `Nickelony.IDEKit.Workspace.Views` that references
-  `Nickelony.IDEKit.Workspace`, and the tier rules keep the LanguageServer packages away.
+- The `GuardNoWorkspacePackageReferences` target of `Directory.Build.targets` fails the build of a CodeKit, IDEKit,
+  Lsp, KeyBindings, QuickPick, Toolkit or Matching package other than `Nickelony.IDEKit.Workspace.Views` that
+  references `Nickelony.IDEKit.Workspace`, and the tier rules keep the LanguageServer packages away.
 
 The `Repository` guard tests keep these references honest. `ProjectReferenceGuardTests` holds the table of
 references that each library may take, so a new reference is a decision made in that table, and the dependency
@@ -127,7 +130,7 @@ LSP or from the editor feature (`Completion`, `Hover`, `Bookmarks`), and it name
 package and, in IDEKit, its namespace. A reader who knows a feature's name finds its files in every tier, and renaming
 the feature changes one word.
 
-- `Completion` is a folder in the client's wire model (`Protocol/Completion`), in the neutral
+- `Completion` is a folder of `Nickelony.Lsp.Protocol`, in the neutral
   `LanguageFeatures` package and in each binding's language-features package, and it is a namespace in
   `LanguageFeatures` and in each of those binding packages.
 - `Bookmarks` has no language-server half: it is a folder and a namespace in Core and in each base binding.
@@ -168,9 +171,9 @@ which follow from how a consumer uses a package:
   mirrors a folder. The slice name is the same in every tier, and a host that uses a feature imports that feature's
   namespaces from each package it takes. `Nickelony.Toolkit.AsyncCoordination` does the same for its request,
   threading and callback features.
-- A LanguageServer, KeyBindings, QuickPick or Matching package, or a Toolkit package that holds one feature, has one
-  namespace, because a host uses it as a whole. Its folders express slice ownership and layering only, apart from
-  the two second namespaces named below.
+- A LanguageServer, Lsp, KeyBindings, QuickPick or Matching package, or a Toolkit package that holds one feature,
+  has one namespace, because a host uses it as a whole. Its folders express slice ownership and layering only, apart
+  from the second namespace named below.
 
 `Nickelony.CodeKit.Text` keeps its text model in its root namespace and the features built on it in the
 namespaces below.
@@ -191,13 +194,12 @@ namespace of its parent folder. Folder-derived namespaces and the one-direction 
 slice a namespace of its own that the slice's own types name back, and a guard checks that each type in such a
 folder is internal.
 
-One LanguageServer package has a second namespace because it serves two audiences.
-`Nickelony.LanguageServer.Client` is the facade that a host driving a provider imports. Its LSP wire model,
-every type under its `Protocol/` folder, lives in `Nickelony.LanguageServer.Client.Protocol`, which only
-protocol-level code imports. Outside Client, a file therefore names a wire type only when it imports the wire
-namespace. A host that drives a provider imports the facade alone, and the facade exposes a wire type through
-`DiagnosticsPublishedEventArgs.Parameters` and `NegotiatedServerCapabilities.TextDocumentSyncKind`, so a host
-that names either type imports the wire namespace as well.
+`Nickelony.LanguageServer.Client` is the facade that a host driving a provider imports. The LSP wire model lives in
+its own package, `Nickelony.Lsp.Protocol`, which only protocol-level code imports. Outside Client, a file therefore
+names a wire type only when it imports the wire namespace. A host that drives a provider imports the facade alone,
+and the facade exposes a wire type through `DiagnosticsPublishedEventArgs.Parameters` and
+`NegotiatedServerCapabilities.TextDocumentSyncKind`, so a host that names either type imports the wire namespace as
+well.
 
 The KeyBindings package has a second namespace for the entries of its override document. A host names
 `KeyBindingOverrides` and `IKeyBindingOverrideStore`, because it persists the document through a store of its
@@ -209,7 +211,7 @@ types that `PublicTypeBoundGuardTests` counts.
 
 A model type and a wire type may share a name, such as the diagnostic severity enums, because each name
 follows its own specification. Only Provider sees both, and a file there qualifies the wire side through the
-`Lsp` alias. Each such enum pair has one `...Conversion` that maps it through an explicit `switch`, because
+`Protocol` alias. Each such enum pair has one `...Conversion` that maps it through an explicit `switch`, because
 the tier wall forbids one shared type and a cast would let a value that only one side defines cross.
 
 The namespaces of one package with feature namespaces depend on each other in one direction, so a reader can follow

@@ -43,7 +43,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 		var clearedDiagnostics = new TaskCompletionSource<IReadOnlyList<Diagnostic>>(TaskCreationOptions.RunContinuationsAsynchronously);
 		provider.DiagnosticsUpdated += (_, eventArgs) => clearedDiagnostics.TrySetResult(eventArgs.Diagnostics);
 
-		client.PublishDiagnostics(new Lsp.PublishDiagnosticsParams(new Uri(filePath).AbsoluteUri, 1, []));
+		client.PublishDiagnostics(new Protocol.PublishDiagnosticsParams(new Uri(filePath).AbsoluteUri, 1, []));
 
 		Task clearedCompletedTask = await Task.WhenAny(clearedDiagnostics.Task, Task.Delay(TestPolling.DefaultTimeout, TestContext.CancellationToken))
 			.ConfigureAwait(false);

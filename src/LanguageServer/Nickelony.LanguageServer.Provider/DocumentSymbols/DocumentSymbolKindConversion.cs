@@ -1,5 +1,5 @@
 using Nickelony.IDEKit.LanguageFeatures.DocumentSymbols;
-using Lsp = Nickelony.LanguageServer.Client.Protocol;
+using Protocol = Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Provider;
 
@@ -15,36 +15,36 @@ internal static class DocumentSymbolKindConversion
 	/// <param name="kind">The protocol symbol kind.</param>
 	/// <param name="mapped">Receives the matching member when the method returns <see langword="true"/>; otherwise, the default value.</param>
 	/// <returns><see langword="true"/> when <paramref name="kind"/> is a defined protocol symbol kind; otherwise, <see langword="false"/>.</returns>
-	internal static bool TryFromProtocol(Lsp.SymbolKind kind, out DocumentSymbolKind mapped)
+	internal static bool TryFromProtocol(Protocol.SymbolKind kind, out DocumentSymbolKind mapped)
 	{
 		DocumentSymbolKind? result = kind switch
 		{
-			Lsp.SymbolKind.File => DocumentSymbolKind.File,
-			Lsp.SymbolKind.Module => DocumentSymbolKind.Module,
-			Lsp.SymbolKind.Namespace => DocumentSymbolKind.Namespace,
-			Lsp.SymbolKind.Package => DocumentSymbolKind.Package,
-			Lsp.SymbolKind.Class => DocumentSymbolKind.Class,
-			Lsp.SymbolKind.Method => DocumentSymbolKind.Method,
-			Lsp.SymbolKind.Property => DocumentSymbolKind.Property,
-			Lsp.SymbolKind.Field => DocumentSymbolKind.Field,
-			Lsp.SymbolKind.Constructor => DocumentSymbolKind.Constructor,
-			Lsp.SymbolKind.Enum => DocumentSymbolKind.Enum,
-			Lsp.SymbolKind.Interface => DocumentSymbolKind.Interface,
-			Lsp.SymbolKind.Function => DocumentSymbolKind.Function,
-			Lsp.SymbolKind.Variable => DocumentSymbolKind.Variable,
-			Lsp.SymbolKind.Constant => DocumentSymbolKind.Constant,
-			Lsp.SymbolKind.String => DocumentSymbolKind.String,
-			Lsp.SymbolKind.Number => DocumentSymbolKind.Number,
-			Lsp.SymbolKind.Boolean => DocumentSymbolKind.Boolean,
-			Lsp.SymbolKind.Array => DocumentSymbolKind.Array,
-			Lsp.SymbolKind.Object => DocumentSymbolKind.Object,
-			Lsp.SymbolKind.Key => DocumentSymbolKind.Key,
-			Lsp.SymbolKind.Null => DocumentSymbolKind.Null,
-			Lsp.SymbolKind.EnumMember => DocumentSymbolKind.EnumMember,
-			Lsp.SymbolKind.Struct => DocumentSymbolKind.Struct,
-			Lsp.SymbolKind.Event => DocumentSymbolKind.Event,
-			Lsp.SymbolKind.Operator => DocumentSymbolKind.Operator,
-			Lsp.SymbolKind.TypeParameter => DocumentSymbolKind.TypeParameter,
+			Protocol.SymbolKind.File => DocumentSymbolKind.File,
+			Protocol.SymbolKind.Module => DocumentSymbolKind.Module,
+			Protocol.SymbolKind.Namespace => DocumentSymbolKind.Namespace,
+			Protocol.SymbolKind.Package => DocumentSymbolKind.Package,
+			Protocol.SymbolKind.Class => DocumentSymbolKind.Class,
+			Protocol.SymbolKind.Method => DocumentSymbolKind.Method,
+			Protocol.SymbolKind.Property => DocumentSymbolKind.Property,
+			Protocol.SymbolKind.Field => DocumentSymbolKind.Field,
+			Protocol.SymbolKind.Constructor => DocumentSymbolKind.Constructor,
+			Protocol.SymbolKind.Enum => DocumentSymbolKind.Enum,
+			Protocol.SymbolKind.Interface => DocumentSymbolKind.Interface,
+			Protocol.SymbolKind.Function => DocumentSymbolKind.Function,
+			Protocol.SymbolKind.Variable => DocumentSymbolKind.Variable,
+			Protocol.SymbolKind.Constant => DocumentSymbolKind.Constant,
+			Protocol.SymbolKind.String => DocumentSymbolKind.String,
+			Protocol.SymbolKind.Number => DocumentSymbolKind.Number,
+			Protocol.SymbolKind.Boolean => DocumentSymbolKind.Boolean,
+			Protocol.SymbolKind.Array => DocumentSymbolKind.Array,
+			Protocol.SymbolKind.Object => DocumentSymbolKind.Object,
+			Protocol.SymbolKind.Key => DocumentSymbolKind.Key,
+			Protocol.SymbolKind.Null => DocumentSymbolKind.Null,
+			Protocol.SymbolKind.EnumMember => DocumentSymbolKind.EnumMember,
+			Protocol.SymbolKind.Struct => DocumentSymbolKind.Struct,
+			Protocol.SymbolKind.Event => DocumentSymbolKind.Event,
+			Protocol.SymbolKind.Operator => DocumentSymbolKind.Operator,
+			Protocol.SymbolKind.TypeParameter => DocumentSymbolKind.TypeParameter,
 			_ => null,
 		};
 

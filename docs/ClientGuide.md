@@ -92,12 +92,13 @@ The `initialize` payload is normalized to the capabilities the client services:
 
 ## Protocol wire shapes
 
-Every LSP DTO and its `JsonConverter` lives under `Protocol/`, one subfolder per feature, in the
-`Nickelony.LanguageServer.Client.Protocol` namespace. A host that drives a provider imports
+Every LSP DTO and its `JsonConverter` lives in the `Nickelony.Lsp.Protocol` package, one folder per feature, in
+the `Nickelony.Lsp.Protocol` namespace. A host that drives a provider imports
 `Nickelony.LanguageServer.Client` only; protocol-level code, such as a custom request sent through
 `SendRequestAsync`, imports the wire namespace as well. The wire model is the contract between the client and
-the provider framework, public because the two are separate packages; it stays in the client package, because
-no host uses the protocol without the client. The conventions:
+the provider framework, and it is a package of its own, so code that reads or writes the same messages takes it
+without taking the client. The converters are internal: `LspSerialization` is the one public entry point, and it
+builds the serializer options that read and write the messages. The conventions:
 
 - A wire type takes the specification's name as its stem and one suffix: `<Feature>Params` for the parameters
   of a request or notification, `<Feature>Response` for what a request returns, `...Capability` for a server
@@ -137,7 +138,7 @@ no host uses the protocol without the client. The conventions:
 - No type here references a shared editor model; a new bridge between an LSP payload and an editor payload
   belongs to `Nickelony.LanguageServer.Provider`.
 - The semantic-token wire shapes are wire-only: the raw `int[]` stream and the tolerant response payload live in
-  `Protocol/SemanticTokens/`, and the decoded offset-based `SemanticToken` model lives in
+  the `SemanticTokens` folder of `Nickelony.Lsp.Protocol`, and the decoded offset-based `SemanticToken` model lives in
   `Nickelony.IDEKit.LanguageFeatures`.
 - `MarkupContentPayload` types every markup member. A documentation member reads the protocol's
   `string | MarkupContent`, where a bare string is plain text. `HoverResponse.Contents` is a list of them that reads
@@ -181,7 +182,7 @@ names no structure for the shape:
 
 ## Document synchronization
 
-The wire shapes for `textDocument/didOpen`, `didChange`, and `didClose` live in `Protocol/Synchronization/`. The
+The wire shapes for `textDocument/didOpen`, `didChange`, and `didClose` live in the `Synchronization` folder of `Nickelony.Lsp.Protocol`. The
 stateful tracker of the documents, with its request leases and close outcomes, is internal to
 `Nickelony.LanguageServer.Provider`.
 
@@ -288,11 +289,11 @@ A malformed protocol payload follows a per-feature tolerance policy:
 - **The `Lua` provider consumes push diagnostics only.** Its client capabilities advertise no pull support, and
   `textDocument/publishDiagnostics` is its only delivery model.
 - **The send surface stays generic.** The client exposes `SendRequestAsync<TResult>`/`SendNotificationAsync` plus
-  the built-in `Protocol/` records, not a per-feature typed facade (that lives in
+  the records of `Nickelony.Lsp.Protocol`, not a per-feature typed facade (that lives in
   `Nickelony.LanguageServer.Provider`/`Nickelony.LanguageServer.Lua`). `LspMethodNames` holds the method strings
-  those two members take, and only the methods a host may send are public: the client sends the lifecycle methods
-  and handles every server-to-client method itself. A payload a host builds itself must be
-  serialized with `LanguageServerClient.CreateProtocolSerializerOptions()`, because the client normalizes only the
+  those two members take, and a host sends only the client-to-server methods: the client sends the lifecycle
+  methods and handles every server-to-client method itself. A payload a host builds itself must be
+  serialized with `LspSerialization.ForPayloads()`, because the client normalizes only the
   payloads it builds (capabilities, initialization options, settings).
 - **There is no restart or orderly stop method.** A restart is `EnsureStartedAsync` again after the connection was marked
   unhealthy (the documented restart contract), and stopping is disposal.

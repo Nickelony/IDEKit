@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using Nickelony.LanguageServer.Client.Protocol;
+using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Client;
 

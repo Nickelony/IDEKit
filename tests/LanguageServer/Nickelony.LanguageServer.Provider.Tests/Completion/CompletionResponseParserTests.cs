@@ -10,7 +10,7 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void ParseItem_DetailProseDoesNotInfluenceKind()
 	{
-		Lsp.CompletionItemPayload itemElement = DeserializeCompletionItemPayload(new { label = "arg", detail = "parameter" });
+		Protocol.CompletionItemPayload itemElement = DeserializeCompletionItemPayload(new { label = "arg", detail = "parameter" });
 
 		CompletionItem? item = CompletionResponseParser.ParseItem(itemElement, 0, "text");
 
@@ -24,7 +24,7 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void ParseItem_OutOfRangeKind_UsesGenericFallback()
 	{
-		Lsp.CompletionItemPayload itemElement = CreateCompletionItem(label: "unknown", kind: 999, detail: null, documentation: null);
+		Protocol.CompletionItemPayload itemElement = CreateCompletionItem(label: "unknown", kind: 999, detail: null, documentation: null);
 
 		CompletionItem? item = CompletionResponseParser.ParseItem(itemElement, 0, "text");
 
@@ -38,7 +38,7 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void ParseItem_MissingKind_UsesGenericFallback()
 	{
-		Lsp.CompletionItemPayload itemElement = DeserializeCompletionItemPayload(new { label = "item" });
+		Protocol.CompletionItemPayload itemElement = DeserializeCompletionItemPayload(new { label = "item" });
 
 		CompletionItem? item = CompletionResponseParser.ParseItem(itemElement, 0, "text");
 
@@ -83,7 +83,7 @@ public sealed partial class CompletionResponseParserTests
 
 		for (int protocolKind = 1; protocolKind <= protocolNames.Length; protocolKind++)
 		{
-			Lsp.CompletionItemPayload itemElement = CreateCompletionItem(
+			Protocol.CompletionItemPayload itemElement = CreateCompletionItem(
 				label: $"item{protocolKind}",
 				kind: protocolKind,
 				detail: null,
@@ -94,7 +94,7 @@ public sealed partial class CompletionResponseParserTests
 
 			Assert.IsNotNull(item);
 
-			CompletionItemKind expectedKind = CompletionItemKindConversion.FromProtocol((Lsp.CompletionItemKind)protocolKind);
+			CompletionItemKind expectedKind = CompletionItemKindConversion.FromProtocol((Protocol.CompletionItemKind)protocolKind);
 
 			Assert.AreEqual(
 				protocolNames[protocolKind - 1],
@@ -109,7 +109,7 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void ParseItem_ParsesTextEditRange()
 	{
-		Lsp.CompletionItemPayload itemElement = DeserializeCompletionItemPayload(
+		Protocol.CompletionItemPayload itemElement = DeserializeCompletionItemPayload(
 			new
 			{
 				label = "print",
@@ -131,7 +131,7 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void ParseItem_RejectsUnusableTextEditRange()
 	{
-		Lsp.CompletionItemPayload itemElement = DeserializeCompletionItemPayload(
+		Protocol.CompletionItemPayload itemElement = DeserializeCompletionItemPayload(
 			new
 			{
 				label = "print",
@@ -152,7 +152,7 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void ParseItem_TextEditOnALineBeyondTheDocument_IsDroppedWhereTheSharedRangeRuleClamps()
 	{
-		Lsp.CompletionItemPayload itemElement = DeserializeCompletionItemPayload(
+		Protocol.CompletionItemPayload itemElement = DeserializeCompletionItemPayload(
 			new
 			{
 				label = "print",
@@ -172,7 +172,7 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void ParseItem_TextEditCharacterBeyondTheLine_IsClampedToTheLineEnd()
 	{
-		Lsp.CompletionItemPayload itemElement = DeserializeCompletionItemPayload(
+		Protocol.CompletionItemPayload itemElement = DeserializeCompletionItemPayload(
 			new
 			{
 				label = "print",
@@ -191,7 +191,7 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void ParseItem_TextEditNewTextSupersedesInsertText()
 	{
-		Lsp.CompletionItemPayload itemElement = DeserializeCompletionItemPayload(
+		Protocol.CompletionItemPayload itemElement = DeserializeCompletionItemPayload(
 			new
 			{
 				label = "print",
@@ -218,7 +218,7 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void ParseItem_WhitespaceTextEditNewText_IsPreserved()
 	{
-		Lsp.CompletionItemPayload itemElement = DeserializeCompletionItemPayload(
+		Protocol.CompletionItemPayload itemElement = DeserializeCompletionItemPayload(
 			new
 			{
 				label = "print",
@@ -236,7 +236,7 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void ParseItem_SnippetTextEditNewText_PassesThroughWithSnippetFormat()
 	{
-		Lsp.CompletionItemPayload itemElement = DeserializeCompletionItemPayload(
+		Protocol.CompletionItemPayload itemElement = DeserializeCompletionItemPayload(
 			new
 			{
 				label = "spawn",
@@ -261,7 +261,7 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void ParseItem_ParsesInsertReplaceEditRanges()
 	{
-		Lsp.CompletionItemPayload itemElement = DeserializeCompletionItemPayload(
+		Protocol.CompletionItemPayload itemElement = DeserializeCompletionItemPayload(
 			new
 			{
 				label = "print",
@@ -290,7 +290,7 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void ParseItem_InsertReplaceEditWithMismatchedStarts_DegradesToReplaceRange()
 	{
-		Lsp.CompletionItemPayload itemElement = DeserializeCompletionItemPayload(
+		Protocol.CompletionItemPayload itemElement = DeserializeCompletionItemPayload(
 			new
 			{
 				label = "print",
@@ -316,7 +316,7 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void ParseItem_SnippetInsertText_PassesThroughWithSnippetFormat()
 	{
-		Lsp.CompletionItemPayload itemElement = DeserializeCompletionItemPayload(
+		Protocol.CompletionItemPayload itemElement = DeserializeCompletionItemPayload(
 			new
 			{
 				label = "if",
@@ -336,7 +336,7 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void ParseItem_UnknownSnippetPlaceholders_PassThroughVerbatim()
 	{
-		Lsp.CompletionItemPayload itemElement = DeserializeCompletionItemPayload(
+		Protocol.CompletionItemPayload itemElement = DeserializeCompletionItemPayload(
 			new
 			{
 				label = "call",
@@ -356,9 +356,9 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void ParseItem_AbsentOrUnknownInsertTextFormat_ReadsAsPlainText()
 	{
-		Lsp.CompletionItemPayload plain = DeserializeCompletionItemPayload(new { label = "print", insertText = "print" });
+		Protocol.CompletionItemPayload plain = DeserializeCompletionItemPayload(new { label = "print", insertText = "print" });
 
-		Lsp.CompletionItemPayload unknown = DeserializeCompletionItemPayload(
+		Protocol.CompletionItemPayload unknown = DeserializeCompletionItemPayload(
 			new
 			{
 				label = "print",
@@ -522,7 +522,7 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void ParseItem_BareStringDocumentation_IsPlainTextAndTrimmed()
 	{
-		Lsp.CompletionItemPayload itemElement = DeserializeCompletionItemPayload(
+		Protocol.CompletionItemPayload itemElement = DeserializeCompletionItemPayload(
 			new
 			{
 				label = "spawn",
@@ -541,7 +541,7 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void ParseItem_PreservesMarkdownIndentedCodeBlockDocumentation()
 	{
-		Lsp.CompletionItemPayload itemElement = DeserializeCompletionItemPayload(
+		Protocol.CompletionItemPayload itemElement = DeserializeCompletionItemPayload(
 			new
 			{
 				label = "spawn",

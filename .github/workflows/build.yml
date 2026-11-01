@@ -56,7 +56,7 @@ jobs:
             8.0.x
             10.0.x
 
-      # A test project builds the product projects it references, so these lines cover the Client, Lua, Roslyn, Provider and Provider.Abstractions
+      # A test project builds the product projects it references, so these lines cover the Protocol, Client, Lua, Roslyn, Provider and Provider.Abstractions
       # packages. The provider test projects compile here, and their suites run on the Windows job. The runner has no sibling Stanza checkout,
       # so the ZA rules do not run, as on the Windows job.
       - name: Build
@@ -66,6 +66,7 @@ jobs:
           dotnet build tests/LanguageServer/Nickelony.LanguageServer.Provider.Abstractions.Tests
           dotnet build tests/LanguageServer/Nickelony.LanguageServer.Provider.Tests
           dotnet build tests/LanguageServer/Nickelony.LanguageServer.Roslyn.Tests
+          dotnet build tests/Lsp/Nickelony.Lsp.Protocol.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.LocalPaths.Tests
 
       # A test that needs Windows carries [OSCondition], so this run excludes it (tests/TestSupport/README.md, "Windows-only coverage").
@@ -75,6 +76,10 @@ jobs:
       - name: Test Lua
         if: success() || failure()
         run: dotnet test tests/LanguageServer/Nickelony.LanguageServer.Lua.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test Protocol
+        if: success() || failure()
+        run: dotnet test tests/Lsp/Nickelony.Lsp.Protocol.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test pathing
         if: success() || failure()

@@ -26,7 +26,7 @@ public sealed partial class PublicSurfaceGuardTests
 	// The key that opens the reason of an unconsumed type, and what it claims:
 	// adopter - a host outside the repository names the type in code, which a grep of that host confirms;
 	// extension - the type holds extension methods that no library or sample of the repository calls;
-	// wire - the type is a record of the language-server wire model that a host reads through a Client event or a request result;
+	// wire - the type is a record of the protocol wire model that a host reads through a Client event or a request result, or that a server writes;
 	// scenario - a host that does the thing the reason names needs the type.
 	private static readonly string[] s_reasonKeys = [AdopterKey, ExtensionKey, WireKey, ScenarioKey];
 
@@ -105,8 +105,8 @@ public sealed partial class PublicSurfaceGuardTests
 			if (key == ExtensionKey && found.Type.ExtensionMethods.Count == 0)
 				violations.Add($"The reason of '{entry}' starts with {ExtensionKey}, and the type declares no extension method.");
 
-			if (key == WireKey && found.Project != "Nickelony.LanguageServer.Client")
-				violations.Add($"The reason of '{entry}' starts with {WireKey}, and the type is not in the language-server client package.");
+			if (key == WireKey && found.Project != "Nickelony.Lsp.Protocol")
+				violations.Add($"The reason of '{entry}' starts with {WireKey}, and the type is not in the protocol package.");
 		}
 
 		Assert.IsEmpty(violations, "Reasons without a supported key:" + Environment.NewLine + string.Join(Environment.NewLine, violations));

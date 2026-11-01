@@ -51,13 +51,19 @@ a key-binding command surface, a quick pick for a command palette or a quick ope
 - **Async coordination** - latest-wins request gates, a debouncer, a stop gate, callback containment and a
   UI-dispatcher contract, with nothing else referenced.
 
+### Language-server protocol (`Nickelony.Lsp.*`)
+
+- **Message types** - the request and response payloads, server capabilities and method names of the Language Server
+  Protocol, with the tolerant JSON serialization that a client and a later server share.
+
 ### Language-server family (`Nickelony.LanguageServer.*`)
 
 - **Editor-first contracts** - completion, hover, definition, references, rename, formatting,
   signature help, document and workspace symbols, code actions, diagnostics, and semantic tokens,
   expressed as plain editor types with zero dependency on any LSP implementation.
 - **Real LSP client** - process hosting, `initialize` handshake, capability negotiation,
-  JSON-RPC over stdio via [StreamJsonRpc](https://github.com/microsoft/vs-streamjsonrpc).
+  JSON-RPC over stdio via [StreamJsonRpc](https://github.com/microsoft/vs-streamjsonrpc), over the message types
+  of `Nickelony.Lsp.Protocol`.
 - **Lifecycle and recovery** - restart-on-crash at the provider layer, connection generation fencing, graceful
   shutdown, and workspace re-sync after restart.
 - **Document tracking** - full and incremental text-document synchronization, plus a workspace
@@ -148,16 +154,16 @@ package is the reference implementation.
 
 See the [Lua package README](src/LanguageServer/Nickelony.LanguageServer.Lua/README.md) for the full example, or the
 [Provider](src/LanguageServer/Nickelony.LanguageServer.Provider/README.md),
-[Client](src/LanguageServer/Nickelony.LanguageServer.Client/README.md), and
-[Provider.Abstractions](src/LanguageServer/Nickelony.LanguageServer.Provider.Abstractions/README.md)
-READMEs for the lower layers.
+[Client](src/LanguageServer/Nickelony.LanguageServer.Client/README.md),
+[Provider.Abstractions](src/LanguageServer/Nickelony.LanguageServer.Provider.Abstractions/README.md), and
+[Protocol](src/Lsp/Nickelony.Lsp.Protocol/README.md) READMEs for the lower layers.
 The [consumer integration guide](docs/ConsumerIntegration.md) documents construction,
 disposal, event marshaling, document leases, and cancellation behavior.
 
 ## Architecture
 
 At run time the editor calls a language package, which drives the language server through the provider
-framework and the LSP client. The [dependency diagram](#dependency-diagram) lists each package's references.
+framework and the LSP client. Both speak the message types of `Nickelony.Lsp.Protocol`. The [dependency diagram](#dependency-diagram) lists each package's references.
 
 ```
 ┌───────────────────────────────┐
@@ -213,6 +219,7 @@ diagram](#dependency-diagram) lists each package's references.
 | **Command surface** (separate family, toolkit-neutral) | [`Nickelony.KeyBindings`](src/KeyBindings/Nickelony.KeyBindings/), [`Nickelony.KeyBindings.Wpf`](src/KeyBindings/Nickelony.KeyBindings.Wpf/), [`Nickelony.KeyBindings.Avalonia`](src/KeyBindings/Nickelony.KeyBindings.Avalonia/) | Command catalog, key bindings, persisted overrides, validation, rebinding, and key dispatch for any application with a command surface. |
 | **Quick pick** (separate family, toolkit-neutral) | [`Nickelony.QuickPick`](src/QuickPick/Nickelony.QuickPick/), [`Nickelony.QuickPick.Wpf`](src/QuickPick/Nickelony.QuickPick.Wpf/), [`Nickelony.QuickPick.Avalonia`](src/QuickPick/Nickelony.QuickPick.Avalonia/), [`Nickelony.Matching`](src/Matching/Nickelony.Matching/) | A command palette or a quick open for any application: the controller, its WPF and Avalonia windows, and the fuzzy matching it ranks with. |
 | **Toolkit** (separate family, no editor) | [`Nickelony.Toolkit.AsyncCoordination`](src/Toolkit/Nickelony.Toolkit.AsyncCoordination/), [`Nickelony.Toolkit.LocalPaths`](src/Toolkit/Nickelony.Toolkit.LocalPaths/) | Latest-wins request gates, debouncing and a UI-dispatcher contract, and path normalization with case-aware path comparison, for any application. |
+| **Protocol** (separate family, no references) | [`Nickelony.Lsp.Protocol`](src/Lsp/Nickelony.Lsp.Protocol/) | The message types of the Language Server Protocol and the serializer options that read and write them, for a client or a server. |
 | **Language-server packages** | [`Nickelony.LanguageServer.Provider.Abstractions`](src/LanguageServer/Nickelony.LanguageServer.Provider.Abstractions/), [`Nickelony.LanguageServer.Client`](src/LanguageServer/Nickelony.LanguageServer.Client/), [`Nickelony.LanguageServer.Provider`](src/LanguageServer/Nickelony.LanguageServer.Provider/), [`Nickelony.LanguageServer.Lua`](src/LanguageServer/Nickelony.LanguageServer.Lua/), [`Nickelony.LanguageServer.Roslyn`](src/LanguageServer/Nickelony.LanguageServer.Roslyn/) | The provider contract, an LSP client, a provider framework, a Lua provider, and a Roslyn provider for C# and Visual Basic. |
 
 ### Package notes and non-goals
@@ -296,10 +303,13 @@ Toolkit packages:
   Toolkit.AsyncCoordination           no references
   Toolkit.LocalPaths                   no references
 
+Language-server protocol packages:
+  Lsp.Protocol                         -> Logging (no editor dependency)
+
 Language-server packages:
   Provider.Abstractions                -> IDEKit.LanguageFeatures
-  Client                               -> Toolkit.LocalPaths, StreamJsonRpc, Logging (no editor dependency)
-  Provider                             -> Provider.Abstractions, Client, CodeKit.Text, IDEKit.FileWatching, IDEKit.LanguageFeatures, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Logging
+  Client                               -> Lsp.Protocol, Toolkit.LocalPaths, StreamJsonRpc, Logging (no editor dependency)
+  Provider                             -> Provider.Abstractions, Client, Lsp.Protocol, CodeKit.Text, IDEKit.FileWatching, IDEKit.LanguageFeatures, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Logging
   Lua                                  -> Provider, CodeKit.Text, IDEKit.FileWatching, Toolkit.LocalPaths
   Roslyn                               -> Provider, Client, CodeKit.Text, IDEKit.FileWatching
 ```

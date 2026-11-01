@@ -1,6 +1,6 @@
 using System.Collections.ObjectModel;
 using Nickelony.IDEKit.LanguageFeatures.Diagnostics;
-using Nickelony.LanguageServer.Client.Protocol;
+using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Provider;
 

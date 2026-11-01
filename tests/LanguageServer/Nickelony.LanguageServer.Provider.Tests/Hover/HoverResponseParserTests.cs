@@ -10,7 +10,7 @@ public sealed class HoverResponseParserTests
 	[TestMethod]
 	public void Parse_PreservesIndentedMarkdownAndHardBreakWhitespace()
 	{
-		Lsp.HoverResponse response = DeserializeHoverResponse(new { contents = new { kind = "markdown", value = "    local value = 1  \nnext" } });
+		Protocol.HoverResponse response = DeserializeHoverResponse(new { contents = new { kind = "markdown", value = "    local value = 1  \nnext" } });
 
 		HoverInformation? hover = HoverResponseParser.Parse(response, TextLineMap.Build(string.Empty));
 
@@ -23,7 +23,7 @@ public sealed class HoverResponseParserTests
 	[TestMethod]
 	public void Parse_NormalizesMarkdownLineEndings()
 	{
-		Lsp.HoverResponse response = DeserializeHoverResponse(new { contents = new { kind = "markdown", value = "first\r\nsecond" } });
+		Protocol.HoverResponse response = DeserializeHoverResponse(new { contents = new { kind = "markdown", value = "first\r\nsecond" } });
 
 		HoverInformation? hover = HoverResponseParser.Parse(response, TextLineMap.Build(string.Empty));
 
@@ -39,7 +39,7 @@ public sealed class HoverResponseParserTests
 	{
 		const string document = "local a = 1\nlocal b = 2\nlocal c = 3\nlocal value = 1";
 
-		Lsp.HoverResponse response = DeserializeHoverResponse(
+		Protocol.HoverResponse response = DeserializeHoverResponse(
 			new
 			{
 				contents = new { kind = "plaintext", value = "local value = 1" },
@@ -58,7 +58,7 @@ public sealed class HoverResponseParserTests
 	{
 		const string document = "local value = 1";
 
-		Lsp.HoverResponse response = DeserializeHoverResponse(
+		Protocol.HoverResponse response = DeserializeHoverResponse(
 			new
 			{
 				contents = new { kind = "plaintext", value = "local value = 1" },
@@ -77,7 +77,7 @@ public sealed class HoverResponseParserTests
 	{
 		const string document = "local value = 1";
 
-		Lsp.HoverResponse response = DeserializeHoverResponse(
+		Protocol.HoverResponse response = DeserializeHoverResponse(
 			new
 			{
 				contents = new { kind = "plaintext", value = "local value = 1" },
@@ -97,7 +97,7 @@ public sealed class HoverResponseParserTests
 	{
 		const string document = "local value = 1";
 
-		Lsp.HoverResponse response = DeserializeHoverResponse(
+		Protocol.HoverResponse response = DeserializeHoverResponse(
 			new
 			{
 				contents = new { kind = "plaintext", value = "local value = 1" },
@@ -114,7 +114,7 @@ public sealed class HoverResponseParserTests
 	[TestMethod]
 	public void Parse_CombinesMarkupArrayWithoutTrimmingIndentedMarkdownFragment()
 	{
-		Lsp.HoverResponse response = DeserializeHoverResponse(
+		Protocol.HoverResponse response = DeserializeHoverResponse(
 			new { contents = new object[] { "Summary", new { kind = "markdown", value = "    local value = 1" } } }
 		);
 
@@ -128,7 +128,7 @@ public sealed class HoverResponseParserTests
 	[TestMethod]
 	public void Parse_CodeBlockPayloadUsesFenceLongerThanEmbeddedBackticks()
 	{
-		Lsp.HoverResponse response = DeserializeHoverResponse(new { contents = new { language = "lua", value = "print(\"```\")" } });
+		Protocol.HoverResponse response = DeserializeHoverResponse(new { contents = new { language = "lua", value = "print(\"```\")" } });
 
 		HoverInformation? hover = HoverResponseParser.Parse(response, TextLineMap.Build(string.Empty));
 
@@ -140,7 +140,7 @@ public sealed class HoverResponseParserTests
 	[TestMethod]
 	public void Parse_MissingContents_ReturnsNull()
 	{
-		Lsp.HoverResponse response = DeserializeHoverResponse(new { });
+		Protocol.HoverResponse response = DeserializeHoverResponse(new { });
 
 		HoverInformation? hover = HoverResponseParser.Parse(response, TextLineMap.Build("local value = 1"));
 
@@ -150,7 +150,7 @@ public sealed class HoverResponseParserTests
 	[TestMethod]
 	public void Parse_JoinsFragmentsWithABlankLineAndSkipsBlankOnes()
 	{
-		Lsp.HoverResponse response = DeserializeHoverResponse(
+		Protocol.HoverResponse response = DeserializeHoverResponse(
 			new { contents = new object[] { "first", new { kind = "plaintext", value = "  " }, "second" } }
 		);
 
@@ -164,7 +164,7 @@ public sealed class HoverResponseParserTests
 	[TestMethod]
 	public void Parse_PlainTextFragmentsOnly_StayPlainText()
 	{
-		Lsp.HoverResponse response = DeserializeHoverResponse(
+		Protocol.HoverResponse response = DeserializeHoverResponse(
 			new { contents = new object[] { new { kind = "plaintext", value = "one" }, new { kind = "plaintext", value = "two" } } }
 		);
 
@@ -178,7 +178,7 @@ public sealed class HoverResponseParserTests
 	[TestMethod]
 	public void Parse_OneMarkdownFragmentAmongPlainText_MakesTheJoinMarkdown()
 	{
-		Lsp.HoverResponse response = DeserializeHoverResponse(new { contents = new object[] { new { kind = "plaintext", value = "one" }, "two" } });
+		Protocol.HoverResponse response = DeserializeHoverResponse(new { contents = new object[] { new { kind = "plaintext", value = "one" }, "two" } });
 
 		HoverInformation? hover = HoverResponseParser.Parse(response, TextLineMap.Build(string.Empty));
 
@@ -190,7 +190,7 @@ public sealed class HoverResponseParserTests
 	[TestMethod]
 	public void Parse_SingleMarkdownValue_KeepsItsSurroundingLineBreaks()
 	{
-		Lsp.HoverResponse response = DeserializeHoverResponse(new { contents = new { kind = "markdown", value = "\nbody\n" } });
+		Protocol.HoverResponse response = DeserializeHoverResponse(new { contents = new { kind = "markdown", value = "\nbody\n" } });
 
 		HoverInformation? hover = HoverResponseParser.Parse(response, TextLineMap.Build(string.Empty));
 
@@ -201,7 +201,7 @@ public sealed class HoverResponseParserTests
 	[TestMethod]
 	public void Parse_ArrayFragments_AreTrimmedOfSurroundingLineBreaks()
 	{
-		Lsp.HoverResponse response = DeserializeHoverResponse(
+		Protocol.HoverResponse response = DeserializeHoverResponse(
 			new { contents = new object[] { "\r\nfirst\n", new { kind = "markdown", value = "\nsecond\r\n" } } }
 		);
 
@@ -214,8 +214,8 @@ public sealed class HoverResponseParserTests
 	[TestMethod]
 	public void Parse_NullOrBlankContents_ReturnsNull()
 	{
-		Lsp.HoverResponse nullContents = DeserializeHoverResponse(new { contents = (object?)null });
-		Lsp.HoverResponse blankContents = DeserializeHoverResponse(new { contents = new { kind = "markdown", value = "  " } });
+		Protocol.HoverResponse nullContents = DeserializeHoverResponse(new { contents = (object?)null });
+		Protocol.HoverResponse blankContents = DeserializeHoverResponse(new { contents = new { kind = "markdown", value = "  " } });
 
 		Assert.IsNull(HoverResponseParser.Parse(nullContents, TextLineMap.Build("local value = 1")));
 		Assert.IsNull(HoverResponseParser.Parse(blankContents, TextLineMap.Build("local value = 1")));

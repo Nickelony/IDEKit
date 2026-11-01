@@ -247,8 +247,8 @@ package that Client references, and the Windows default guard is unchanged, cove
 **P3 · perf**
 
 Adopt source generation for the built-in payload types and converters (trimming/AOT + startup).
-`ProtocolSerialization` builds every serializer option set of the client, so a generated context joins the
-options there.
+`LspSerialization` builds every serializer option set of the protocol messages, so a generated context joins
+the options there.
 
 Done when the built-in payload types serialize through a source-generated `JsonSerializerContext`, covered by
 the client suite.

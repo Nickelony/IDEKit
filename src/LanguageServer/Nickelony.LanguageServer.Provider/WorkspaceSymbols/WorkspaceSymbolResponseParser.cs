@@ -1,7 +1,7 @@
 using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.IDEKit.LanguageFeatures.WorkspaceSymbols;
-using Nickelony.LanguageServer.Client.Protocol;
+using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Provider;
 

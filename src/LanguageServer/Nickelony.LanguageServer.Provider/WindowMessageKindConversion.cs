@@ -1,4 +1,4 @@
-using Lsp = Nickelony.LanguageServer.Client.Protocol;
+using Protocol = Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Provider;
 
@@ -12,13 +12,13 @@ internal static class WindowMessageKindConversion
 	/// <summary>Resolves a protocol message type to the corresponding kind.</summary>
 	/// <param name="type">The protocol message type, or <see langword="null"/> when the server omitted it.</param>
 	/// <returns>The matching kind, or <see cref="WindowMessageKind.Log"/> for an omitted or unknown type.</returns>
-	internal static WindowMessageKind FromProtocol(Lsp.MessageType? type)
+	internal static WindowMessageKind FromProtocol(Protocol.MessageType? type)
 	{
 		return type switch
 		{
-			Lsp.MessageType.Error => WindowMessageKind.Error,
-			Lsp.MessageType.Warning => WindowMessageKind.Warning,
-			Lsp.MessageType.Information => WindowMessageKind.Information,
+			Protocol.MessageType.Error => WindowMessageKind.Error,
+			Protocol.MessageType.Warning => WindowMessageKind.Warning,
+			Protocol.MessageType.Information => WindowMessageKind.Information,
 			_ => WindowMessageKind.Log,
 		};
 	}

@@ -1,5 +1,5 @@
 using Nickelony.IDEKit.LanguageFeatures.Diagnostics;
-using Nickelony.LanguageServer.Client.Protocol;
+using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Lua.Tests;
 
@@ -84,7 +84,7 @@ public sealed class LuaDiagnosticMappingPolicyTests
 			new PublishDiagnosticsParams(
 				new Uri(filePath).AbsoluteUri,
 				Version: 1,
-				Diagnostics: [new DiagnosticPayload(range, Severity: Lsp.DiagnosticSeverity.Warning, message, Source: null, Code: null)]
+				Diagnostics: [new DiagnosticPayload(range, Severity: Protocol.DiagnosticSeverity.Warning, message, Source: null, Code: null)]
 			)
 		);
 

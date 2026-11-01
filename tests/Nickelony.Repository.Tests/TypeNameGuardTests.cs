@@ -20,9 +20,7 @@ public sealed class TypeNameGuardTests
 {
 	private const string Guard = nameof(TypeNameGuardTests);
 
-	private const string ClientProject = "Nickelony.LanguageServer.Client";
-
-	private const string WireNamespace = ClientProject + ".Protocol";
+	private const string WireProject = "Nickelony.Lsp.Protocol";
 
 	// The role words that a plain noun could misuse, so a type that ends in one carries its reason here. The other words of the vocabulary table
 	// are read from CONVENTIONS.md and need no row.
@@ -40,12 +38,13 @@ public sealed class TypeNameGuardTests
 	// The suffixes of a wire structure. An enum, an identifier structure and a root name of the specification keep the bare name.
 	private static readonly string[] s_wireSuffixes = ["Params", "Payload", "Response", "Capability"];
 
-	// A type of the Client wire model that is no enum, no serializer converter and takes no wire suffix, keyed by the type name.
+	// A type of the protocol package that is no enum, no serializer converter and takes no wire suffix, keyed by the type name.
 	private static readonly AllowList s_wireNames = new(
 		"wire names",
 		("LspMethodNames", "Names the methods of the LSP specification and is no wire structure."),
 		("DocumentUriValidation", "A wire helper that validates document URIs, and no wire structure."),
 		("JsonElementReader", "A wire helper that the converters call, and no wire structure."),
+		("LspSerialization", "Creates the serializer options of the wire model, which is no wire structure."),
 		("MarkupContentReader", "A wire helper that the converters call, and no wire structure."),
 		("WorkspaceEditPayloadCloner", "A wire helper that the converters call, and no wire structure."),
 		("OptionalVersionedTextDocumentIdentifier", "An identifier structure, which keeps the bare name of the specification."),
@@ -141,7 +140,7 @@ public sealed class TypeNameGuardTests
 		("WorkspaceViewCoordinator", "Keeps the views attached to one document consistent and decides which view applies an edit.")
 	);
 
-	// The stems a public type outside the Client wire model may begin with after "Text" or "IText": text is the subject, or the
+	// The stems a public type outside the protocol package may begin with after "Text" or "IText": text is the subject, or the
 	// type wraps, extends or adapts an engine type, or carries a brand. A type with any other prefixed name drops the prefix.
 	private static readonly AllowList s_textStems = new(
 		"Text stems",
@@ -168,7 +167,8 @@ public sealed class TypeNameGuardTests
 	// A public type whose name begins with "Lsp" names the protocol as a whole, never a server, a session or a library part.
 	private static readonly AllowList s_lspTypes = new(
 		"Lsp types",
-		("LspMethodNames", "Names the methods of the LSP specification, which is the protocol as a whole.")
+		("LspMethodNames", "Names the methods of the LSP specification, which is the protocol as a whole."),
+		("LspSerialization", "Creates the serializer options for the messages of the LSP specification, which is the protocol as a whole.")
 	);
 
 	[TestMethod]
@@ -339,8 +339,8 @@ public sealed class TypeNameGuardTests
 
 		IEnumerable<LibraryType> wireTypes = LibraryTypes()
 			.Where(type =>
-				type.Project == ClientProject
-				&& type.Namespace == WireNamespace
+				type.Project == WireProject
+				&& type.Namespace == WireProject
 				&& type.IsTopLevel
 				&& !type.IsEnum
 				&& !type.Name.EndsWith("JsonConverter", StringComparison.Ordinal)
@@ -468,7 +468,7 @@ public sealed class TypeNameGuardTests
 	{
 		HashSet<string> violations = new(StringComparer.Ordinal);
 
-		foreach (LibraryType type in LibraryTypes().Where(type => type.IsPublic && type.Project != ClientProject && IsTextPrefixed(type.Name)))
+		foreach (LibraryType type in LibraryTypes().Where(type => type.IsPublic && type.Project != WireProject && IsTextPrefixed(type.Name)))
 		{
 			string stem = type.Name.StartsWith("IText", StringComparison.Ordinal) ? type.Name[1..] : type.Name;
 

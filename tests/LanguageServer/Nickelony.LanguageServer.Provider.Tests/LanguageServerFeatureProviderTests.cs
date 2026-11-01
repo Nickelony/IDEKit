@@ -3,7 +3,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.IDEKit.LanguageFeatures.Diagnostics;
-using Nickelony.LanguageServer.Client.Protocol;
+using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Provider.Tests;
 
@@ -502,9 +502,9 @@ public sealed class LanguageServerFeatureProviderTests
 				null,
 
 				[
-					CreateDiagnosticPayload(Lsp.DiagnosticSeverity.Warning, "one"),
-					CreateDiagnosticPayload(Lsp.DiagnosticSeverity.Error, "two"),
-					CreateDiagnosticPayload(Lsp.DiagnosticSeverity.Hint, "three"),
+					CreateDiagnosticPayload(Protocol.DiagnosticSeverity.Warning, "one"),
+					CreateDiagnosticPayload(Protocol.DiagnosticSeverity.Error, "two"),
+					CreateDiagnosticPayload(Protocol.DiagnosticSeverity.Hint, "three"),
 				]
 			)
 		);
@@ -543,7 +543,7 @@ public sealed class LanguageServerFeatureProviderTests
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
 
 		client.PublishDiagnostics(
-			new PublishDiagnosticsParams(new Uri(s_filePath).AbsoluteUri, null, [CreateDiagnosticPayload(Lsp.DiagnosticSeverity.Warning, "one")])
+			new PublishDiagnosticsParams(new Uri(s_filePath).AbsoluteUri, null, [CreateDiagnosticPayload(Protocol.DiagnosticSeverity.Warning, "one")])
 		);
 
 		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
@@ -910,7 +910,7 @@ public sealed class LanguageServerFeatureProviderTests
 		Assert.IsEmpty(provider.GetDiagnostics(s_filePath));
 	}
 
-	private static DiagnosticPayload CreateDiagnosticPayload(Lsp.DiagnosticSeverity severity, string message) =>
+	private static DiagnosticPayload CreateDiagnosticPayload(Protocol.DiagnosticSeverity severity, string message) =>
 		new(Range: new RangePayload(new PositionPayload(0, 0), new PositionPayload(0, 1)), severity, message, Source: "test", Code: null);
 
 	public TestContext? TestContext { get; set; }

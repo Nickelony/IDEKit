@@ -1,4 +1,4 @@
-using Nickelony.LanguageServer.Client.Protocol;
+using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Provider.Tests;
 
@@ -20,7 +20,7 @@ internal static class DiagnosticsTestHelpers
 			[
 				new DiagnosticPayload(
 					Range: new RangePayload(new PositionPayload(0, startCharacter), new PositionPayload(0, endCharacter)),
-					Severity: Lsp.DiagnosticSeverity.Warning,
+					Severity: Protocol.DiagnosticSeverity.Warning,
 					message,
 					Source: null,
 					Code: null

@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Text.Diagnostics;
-using Lsp = Nickelony.LanguageServer.Client.Protocol;
+using Protocol = Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Provider;
 
@@ -17,14 +17,14 @@ internal static class DiagnosticSeverityConversion
 	/// The matching member, <see cref="DiagnosticSeverity.Error"/> for an omitted severity, or <see cref="DiagnosticSeverity.Warning"/> for a value
 	/// the protocol does not define.
 	/// </returns>
-	internal static DiagnosticSeverity FromProtocol(Lsp.DiagnosticSeverity? severity)
+	internal static DiagnosticSeverity FromProtocol(Protocol.DiagnosticSeverity? severity)
 	{
 		return severity switch
 		{
-			Lsp.DiagnosticSeverity.Error => DiagnosticSeverity.Error,
-			Lsp.DiagnosticSeverity.Warning => DiagnosticSeverity.Warning,
-			Lsp.DiagnosticSeverity.Information => DiagnosticSeverity.Information,
-			Lsp.DiagnosticSeverity.Hint => DiagnosticSeverity.Hint,
+			Protocol.DiagnosticSeverity.Error => DiagnosticSeverity.Error,
+			Protocol.DiagnosticSeverity.Warning => DiagnosticSeverity.Warning,
+			Protocol.DiagnosticSeverity.Information => DiagnosticSeverity.Information,
+			Protocol.DiagnosticSeverity.Hint => DiagnosticSeverity.Hint,
 			null => DiagnosticSeverity.Error,
 			_ => DiagnosticSeverity.Warning,
 		};
@@ -35,14 +35,14 @@ internal static class DiagnosticSeverityConversion
 	/// <returns>
 	/// The matching member, or <see langword="null"/> for a severity the protocol does not define, so the server applies its own default.
 	/// </returns>
-	internal static Lsp.DiagnosticSeverity? ToProtocol(DiagnosticSeverity severity)
+	internal static Protocol.DiagnosticSeverity? ToProtocol(DiagnosticSeverity severity)
 	{
 		return severity switch
 		{
-			DiagnosticSeverity.Error => Lsp.DiagnosticSeverity.Error,
-			DiagnosticSeverity.Warning => Lsp.DiagnosticSeverity.Warning,
-			DiagnosticSeverity.Information => Lsp.DiagnosticSeverity.Information,
-			DiagnosticSeverity.Hint => Lsp.DiagnosticSeverity.Hint,
+			DiagnosticSeverity.Error => Protocol.DiagnosticSeverity.Error,
+			DiagnosticSeverity.Warning => Protocol.DiagnosticSeverity.Warning,
+			DiagnosticSeverity.Information => Protocol.DiagnosticSeverity.Information,
+			DiagnosticSeverity.Hint => Protocol.DiagnosticSeverity.Hint,
 			_ => null,
 		};
 	}

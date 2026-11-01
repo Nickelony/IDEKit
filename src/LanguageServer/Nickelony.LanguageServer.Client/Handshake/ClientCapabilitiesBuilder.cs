@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Nickelony.LanguageServer.Client.Protocol;
+using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Client;
 
@@ -37,7 +37,7 @@ internal static class ClientCapabilitiesBuilder
 		{
 			capabilitiesObject = [];
 		}
-		else if (JsonSerializer.SerializeToNode(clientCapabilities, ProtocolSerialization.ForPayloads()) is JsonObject serializedObject)
+		else if (JsonSerializer.SerializeToNode(clientCapabilities, LspSerialization.ForPayloads()) is JsonObject serializedObject)
 		{
 			capabilitiesObject = serializedObject;
 		}

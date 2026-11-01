@@ -1,7 +1,7 @@
 using Nickelony.CodeKit.Text.Validation;
 using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Markup;
-using Lsp = Nickelony.LanguageServer.Client.Protocol;
+using Protocol = Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Provider;
 
@@ -19,7 +19,7 @@ internal static class MarkupContentParser
 	/// so they agree on how the text is normalized and on what "no content" means. Completion and hover forward the result as-is; signature help adds
 	/// its plain-text-only fence projection on top.
 	/// </remarks>
-	internal static MarkupContent? Parse(Lsp.MarkupContentPayload? payload)
+	internal static MarkupContent? Parse(Protocol.MarkupContentPayload? payload)
 	{
 		if (payload is null)
 			return null;

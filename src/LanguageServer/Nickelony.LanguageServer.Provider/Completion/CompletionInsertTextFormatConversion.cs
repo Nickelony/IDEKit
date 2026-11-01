@@ -1,5 +1,5 @@
 using Nickelony.IDEKit.LanguageFeatures.Completion;
-using Lsp = Nickelony.LanguageServer.Client.Protocol;
+using Protocol = Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Provider;
 
@@ -12,12 +12,12 @@ internal static class CompletionInsertTextFormatConversion
 	/// The matching member, or <see cref="CompletionInsertTextFormat.PlainText"/> for an omitted or unrecognized format, because the protocol reads
 	/// such a format as plain text.
 	/// </returns>
-	internal static CompletionInsertTextFormat FromProtocol(Lsp.InsertTextFormat? format)
+	internal static CompletionInsertTextFormat FromProtocol(Protocol.InsertTextFormat? format)
 	{
 		return format switch
 		{
-			Lsp.InsertTextFormat.PlainText => CompletionInsertTextFormat.PlainText,
-			Lsp.InsertTextFormat.Snippet => CompletionInsertTextFormat.Snippet,
+			Protocol.InsertTextFormat.PlainText => CompletionInsertTextFormat.PlainText,
+			Protocol.InsertTextFormat.Snippet => CompletionInsertTextFormat.Snippet,
 			_ => CompletionInsertTextFormat.PlainText,
 		};
 	}

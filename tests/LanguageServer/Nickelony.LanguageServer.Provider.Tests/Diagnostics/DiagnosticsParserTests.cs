@@ -87,23 +87,23 @@ public sealed class DiagnosticsParserTests
 		const string content = "local value = 1";
 
 		bool parsed = DiagnosticsParser.TryParse(
-			parameters: new Lsp.PublishDiagnosticsParams(
+			parameters: new Protocol.PublishDiagnosticsParams(
 				Uri: null,
 				Version: 1,
 
 				Diagnostics:
 				[
-					new Lsp.DiagnosticPayload(
+					new Protocol.DiagnosticPayload(
 						Range: null,
-						Severity: Lsp.DiagnosticSeverity.Error,
+						Severity: Protocol.DiagnosticSeverity.Error,
 						Message: "Broken payload.",
 						Source: null,
 						Code: null
 					),
 
-					new Lsp.DiagnosticPayload(
-						Range: new Lsp.RangePayload(new Lsp.PositionPayload(0, 6), new Lsp.PositionPayload(0, 11)),
-						Severity: Lsp.DiagnosticSeverity.Error,
+					new Protocol.DiagnosticPayload(
+						Range: new Protocol.RangePayload(new Protocol.PositionPayload(0, 6), new Protocol.PositionPayload(0, 11)),
+						Severity: Protocol.DiagnosticSeverity.Error,
 						Message: "Valid payload.",
 						Source: null,
 						Code: null
@@ -131,23 +131,23 @@ public sealed class DiagnosticsParserTests
 		const string content = "local value = 1";
 
 		bool parsed = DiagnosticsParser.TryParse(
-			parameters: new Lsp.PublishDiagnosticsParams(
+			parameters: new Protocol.PublishDiagnosticsParams(
 				Uri: null,
 				Version: 1,
 
 				Diagnostics:
 				[
-					new Lsp.DiagnosticPayload(
-						Range: new Lsp.RangePayload(new Lsp.PositionPayload(0, 0), new Lsp.PositionPayload(0, 5)),
-						Severity: Lsp.DiagnosticSeverity.Information,
+					new Protocol.DiagnosticPayload(
+						Range: new Protocol.RangePayload(new Protocol.PositionPayload(0, 0), new Protocol.PositionPayload(0, 5)),
+						Severity: Protocol.DiagnosticSeverity.Information,
 						Message: "Informational payload.",
 						Source: null,
 						Code: null
 					),
 
-					new Lsp.DiagnosticPayload(
-						Range: new Lsp.RangePayload(new Lsp.PositionPayload(0, 6), new Lsp.PositionPayload(0, 11)),
-						Severity: Lsp.DiagnosticSeverity.Hint,
+					new Protocol.DiagnosticPayload(
+						Range: new Protocol.RangePayload(new Protocol.PositionPayload(0, 6), new Protocol.PositionPayload(0, 11)),
+						Severity: Protocol.DiagnosticSeverity.Hint,
 						Message: "Hint payload.",
 						Source: null,
 						Code: null
@@ -175,15 +175,15 @@ public sealed class DiagnosticsParserTests
 		const string content = "local value = 1";
 
 		bool parsed = DiagnosticsParser.TryParse(
-			parameters: new Lsp.PublishDiagnosticsParams(
+			parameters: new Protocol.PublishDiagnosticsParams(
 				Uri: null,
 				Version: 1,
 
 				Diagnostics:
 				[
-					new Lsp.DiagnosticPayload(
-						Range: new Lsp.RangePayload(new Lsp.PositionPayload(0, 0), new Lsp.PositionPayload(0, 5)),
-						Severity: Lsp.DiagnosticSeverity.Warning,
+					new Protocol.DiagnosticPayload(
+						Range: new Protocol.RangePayload(new Protocol.PositionPayload(0, 0), new Protocol.PositionPayload(0, 5)),
+						Severity: Protocol.DiagnosticSeverity.Warning,
 						Message: "  unused variable  ",
 						Source: "  LuaLS  ",
 						Code: JsonSerializer.SerializeToElement("W211")
@@ -217,15 +217,15 @@ public sealed class DiagnosticsParserTests
 		const string content = "local value = 1";
 
 		bool parsed = DiagnosticsParser.TryParse(
-			parameters: new Lsp.PublishDiagnosticsParams(
+			parameters: new Protocol.PublishDiagnosticsParams(
 				Uri: null,
 				Version: 1,
 
 				Diagnostics:
 				[
-					new Lsp.DiagnosticPayload(
-						Range: new Lsp.RangePayload(new Lsp.PositionPayload(0, 0), new Lsp.PositionPayload(0, 5)),
-						Severity: Lsp.DiagnosticSeverity.Warning,
+					new Protocol.DiagnosticPayload(
+						Range: new Protocol.RangePayload(new Protocol.PositionPayload(0, 0), new Protocol.PositionPayload(0, 5)),
+						Severity: Protocol.DiagnosticSeverity.Warning,
 						Message: "Unused variable.",
 						Source: null,
 						Code: JsonSerializer.SerializeToElement(211)
@@ -257,15 +257,15 @@ public sealed class DiagnosticsParserTests
 		const string content = "local value = 1";
 
 		bool parsed = DiagnosticsParser.TryParse(
-			parameters: new Lsp.PublishDiagnosticsParams(
+			parameters: new Protocol.PublishDiagnosticsParams(
 				Uri: null,
 				Version: 1,
 
 				Diagnostics:
 				[
-					new Lsp.DiagnosticPayload(
-						Range: new Lsp.RangePayload(new Lsp.PositionPayload(0, 0), new Lsp.PositionPayload(0, 5)),
-						Severity: Lsp.DiagnosticSeverity.Warning,
+					new Protocol.DiagnosticPayload(
+						Range: new Protocol.RangePayload(new Protocol.PositionPayload(0, 0), new Protocol.PositionPayload(0, 5)),
+						Severity: Protocol.DiagnosticSeverity.Warning,
 						Message: "   ",
 						Source: "  ",
 						Code: JsonSerializer.SerializeToElement(string.Empty)
@@ -297,15 +297,15 @@ public sealed class DiagnosticsParserTests
 		const string content = "local value = 1";
 
 		bool parsed = DiagnosticsParser.TryParse(
-			parameters: new Lsp.PublishDiagnosticsParams(
+			parameters: new Protocol.PublishDiagnosticsParams(
 				Uri: null,
 				Version: 1,
 
 				Diagnostics:
 				[
-					new Lsp.DiagnosticPayload(
-						Range: new Lsp.RangePayload(new Lsp.PositionPayload(0, 0), new Lsp.PositionPayload(0, 5)),
-						Severity: Lsp.DiagnosticSeverity.Warning,
+					new Protocol.DiagnosticPayload(
+						Range: new Protocol.RangePayload(new Protocol.PositionPayload(0, 0), new Protocol.PositionPayload(0, 5)),
+						Severity: Protocol.DiagnosticSeverity.Warning,
 						Message: "Unused variable.",
 						Source: null,
 						Code: JsonSerializer.SerializeToElement(true)
@@ -335,31 +335,31 @@ public sealed class DiagnosticsParserTests
 		const string content = "local value = 1";
 
 		bool parsed = DiagnosticsParser.TryParse(
-			parameters: new Lsp.PublishDiagnosticsParams(
+			parameters: new Protocol.PublishDiagnosticsParams(
 				Uri: null,
 				Version: 1,
 
 				Diagnostics:
 				[
-					new Lsp.DiagnosticPayload(
-						Range: new Lsp.RangePayload(new Lsp.PositionPayload(0, 0), new Lsp.PositionPayload(0, 5)),
-						Severity: (Lsp.DiagnosticSeverity)9,
+					new Protocol.DiagnosticPayload(
+						Range: new Protocol.RangePayload(new Protocol.PositionPayload(0, 0), new Protocol.PositionPayload(0, 5)),
+						Severity: (Protocol.DiagnosticSeverity)9,
 						Message: "Future severity.",
 						Source: null,
 						Code: null
 					),
 
-					new Lsp.DiagnosticPayload(
-						Range: new Lsp.RangePayload(new Lsp.PositionPayload(0, 6), new Lsp.PositionPayload(0, 11)),
-						Severity: (Lsp.DiagnosticSeverity)0,
+					new Protocol.DiagnosticPayload(
+						Range: new Protocol.RangePayload(new Protocol.PositionPayload(0, 6), new Protocol.PositionPayload(0, 11)),
+						Severity: (Protocol.DiagnosticSeverity)0,
 						Message: "Zero severity.",
 						Source: null,
 						Code: null
 					),
 
-					new Lsp.DiagnosticPayload(
-						Range: new Lsp.RangePayload(new Lsp.PositionPayload(0, 12), new Lsp.PositionPayload(0, 13)),
-						Severity: (Lsp.DiagnosticSeverity)(-3),
+					new Protocol.DiagnosticPayload(
+						Range: new Protocol.RangePayload(new Protocol.PositionPayload(0, 12), new Protocol.PositionPayload(0, 13)),
+						Severity: (Protocol.DiagnosticSeverity)(-3),
 						Message: "Negative severity.",
 						Source: null,
 						Code: null
@@ -389,14 +389,14 @@ public sealed class DiagnosticsParserTests
 		const string content = "local value = 1";
 
 		bool parsed = DiagnosticsParser.TryParse(
-			parameters: new Lsp.PublishDiagnosticsParams(
+			parameters: new Protocol.PublishDiagnosticsParams(
 				Uri: null,
 				Version: 1,
 
 				Diagnostics:
 				[
-					new Lsp.DiagnosticPayload(
-						Range: new Lsp.RangePayload(new Lsp.PositionPayload(0, 0), new Lsp.PositionPayload(0, 5)),
+					new Protocol.DiagnosticPayload(
+						Range: new Protocol.RangePayload(new Protocol.PositionPayload(0, 0), new Protocol.PositionPayload(0, 5)),
 						Severity: null,
 						Message: "Unclassified payload.",
 						Source: null,
@@ -426,23 +426,23 @@ public sealed class DiagnosticsParserTests
 		const string content = "local value = 1";
 
 		bool parsed = DiagnosticsParser.TryParse(
-			parameters: new Lsp.PublishDiagnosticsParams(
+			parameters: new Protocol.PublishDiagnosticsParams(
 				Uri: null,
 				Version: 1,
 
 				Diagnostics:
 				[
-					new Lsp.DiagnosticPayload(
-						Range: new Lsp.RangePayload(new Lsp.PositionPayload(0, 6), new Lsp.PositionPayload(0, 11)),
-						Severity: Lsp.DiagnosticSeverity.Warning,
+					new Protocol.DiagnosticPayload(
+						Range: new Protocol.RangePayload(new Protocol.PositionPayload(0, 6), new Protocol.PositionPayload(0, 11)),
+						Severity: Protocol.DiagnosticSeverity.Warning,
 						Message: "Later warning.",
 						Source: null,
 						Code: null
 					),
 
-					new Lsp.DiagnosticPayload(
-						Range: new Lsp.RangePayload(new Lsp.PositionPayload(0, 0), new Lsp.PositionPayload(0, 5)),
-						Severity: Lsp.DiagnosticSeverity.Hint,
+					new Protocol.DiagnosticPayload(
+						Range: new Protocol.RangePayload(new Protocol.PositionPayload(0, 0), new Protocol.PositionPayload(0, 5)),
+						Severity: Protocol.DiagnosticSeverity.Hint,
 						Message: "Earlier hint.",
 						Source: null,
 						Code: null
@@ -470,15 +470,15 @@ public sealed class DiagnosticsParserTests
 		const string content = "local value = 1";
 
 		bool parsed = DiagnosticsParser.TryParse(
-			parameters: new Lsp.PublishDiagnosticsParams(
+			parameters: new Protocol.PublishDiagnosticsParams(
 				Uri: null,
 				Version: 1,
 
 				Diagnostics:
 				[
-					new Lsp.DiagnosticPayload(
-						Range: new Lsp.RangePayload(new Lsp.PositionPayload(99, -4), new Lsp.PositionPayload(120, -2)),
-						Severity: Lsp.DiagnosticSeverity.Warning,
+					new Protocol.DiagnosticPayload(
+						Range: new Protocol.RangePayload(new Protocol.PositionPayload(99, -4), new Protocol.PositionPayload(120, -2)),
+						Severity: Protocol.DiagnosticSeverity.Warning,
 						Message: "Clamped warning.",
 						Source: null,
 						Code: null
@@ -507,18 +507,18 @@ public sealed class DiagnosticsParserTests
 		const string content = "local value = 1";
 
 		bool parsed = DiagnosticsParser.TryParse(
-			parameters: new Lsp.PublishDiagnosticsParams(
+			parameters: new Protocol.PublishDiagnosticsParams(
 				Uri: null,
 				Version: 1,
 
 				Diagnostics:
 				[
-					new Lsp.DiagnosticPayload(
+					new Protocol.DiagnosticPayload(
 						// The end line lies beyond the document, so clamping collapses the range into an
 						// inverted one; the diagnostic must survive through the word anchor instead of
 						// being dropped.
-						Range: new Lsp.RangePayload(new Lsp.PositionPayload(0, 6), new Lsp.PositionPayload(5, 3)),
-						Severity: Lsp.DiagnosticSeverity.Warning,
+						Range: new Protocol.RangePayload(new Protocol.PositionPayload(0, 6), new Protocol.PositionPayload(5, 3)),
+						Severity: Protocol.DiagnosticSeverity.Warning,
 						Message: "Word anchored warning.",
 						Source: null,
 						Code: null
@@ -577,23 +577,23 @@ public sealed class DiagnosticsParserTests
 		const string content = "local value = 1";
 
 		bool parsed = DiagnosticsParser.TryParse(
-			parameters: new Lsp.PublishDiagnosticsParams(
+			parameters: new Protocol.PublishDiagnosticsParams(
 				Uri: null,
 				Version: 1,
 
 				Diagnostics:
 				[
-					new Lsp.DiagnosticPayload(
-						Range: new Lsp.RangePayload(new Lsp.PositionPayload(0, 0), new Lsp.PositionPayload(0, 5)),
-						Severity: Lsp.DiagnosticSeverity.Warning,
+					new Protocol.DiagnosticPayload(
+						Range: new Protocol.RangePayload(new Protocol.PositionPayload(0, 0), new Protocol.PositionPayload(0, 5)),
+						Severity: Protocol.DiagnosticSeverity.Warning,
 						Message: "Warning first.",
 						Source: null,
 						Code: null
 					),
 
-					new Lsp.DiagnosticPayload(
-						Range: new Lsp.RangePayload(new Lsp.PositionPayload(0, 0), new Lsp.PositionPayload(0, 5)),
-						Severity: Lsp.DiagnosticSeverity.Error,
+					new Protocol.DiagnosticPayload(
+						Range: new Protocol.RangePayload(new Protocol.PositionPayload(0, 0), new Protocol.PositionPayload(0, 5)),
+						Severity: Protocol.DiagnosticSeverity.Error,
 						Message: "Error second.",
 						Source: null,
 						Code: null
@@ -622,31 +622,31 @@ public sealed class DiagnosticsParserTests
 		const string content = "local value = 1";
 
 		bool parsed = DiagnosticsParser.TryParse(
-			parameters: new Lsp.PublishDiagnosticsParams(
+			parameters: new Protocol.PublishDiagnosticsParams(
 				Uri: null,
 				Version: 1,
 
 				Diagnostics:
 				[
-					new Lsp.DiagnosticPayload(
-						Range: new Lsp.RangePayload(new Lsp.PositionPayload(0, 0), new Lsp.PositionPayload(0, 5)),
-						Severity: Lsp.DiagnosticSeverity.Warning,
+					new Protocol.DiagnosticPayload(
+						Range: new Protocol.RangePayload(new Protocol.PositionPayload(0, 0), new Protocol.PositionPayload(0, 5)),
+						Severity: Protocol.DiagnosticSeverity.Warning,
 						Message: "Warning A.",
 						Source: null,
 						Code: null
 					),
 
-					new Lsp.DiagnosticPayload(
-						Range: new Lsp.RangePayload(new Lsp.PositionPayload(0, 0), new Lsp.PositionPayload(0, 5)),
-						Severity: Lsp.DiagnosticSeverity.Warning,
+					new Protocol.DiagnosticPayload(
+						Range: new Protocol.RangePayload(new Protocol.PositionPayload(0, 0), new Protocol.PositionPayload(0, 5)),
+						Severity: Protocol.DiagnosticSeverity.Warning,
 						Message: "Warning B.",
 						Source: null,
 						Code: null
 					),
 
-					new Lsp.DiagnosticPayload(
-						Range: new Lsp.RangePayload(new Lsp.PositionPayload(0, 0), new Lsp.PositionPayload(0, 5)),
-						Severity: Lsp.DiagnosticSeverity.Warning,
+					new Protocol.DiagnosticPayload(
+						Range: new Protocol.RangePayload(new Protocol.PositionPayload(0, 0), new Protocol.PositionPayload(0, 5)),
+						Severity: Protocol.DiagnosticSeverity.Warning,
 						Message: "Warning C.",
 						Source: null,
 						Code: null
@@ -686,15 +686,15 @@ public sealed class DiagnosticsParserTests
 		// word anchor at its start. The custom rule treats '"' as a word character, so the anchor covers
 		// the whole quoted run instead of only its inner letters.
 		bool parsed = DiagnosticsParser.TryParse(
-			parameters: new Lsp.PublishDiagnosticsParams(
+			parameters: new Protocol.PublishDiagnosticsParams(
 				Uri: null,
 				Version: 1,
 
 				Diagnostics:
 				[
-					new Lsp.DiagnosticPayload(
-						Range: new Lsp.RangePayload(new Lsp.PositionPayload(0, 7), new Lsp.PositionPayload(0, 0)),
-						Severity: Lsp.DiagnosticSeverity.Warning,
+					new Protocol.DiagnosticPayload(
+						Range: new Protocol.RangePayload(new Protocol.PositionPayload(0, 7), new Protocol.PositionPayload(0, 0)),
+						Severity: Protocol.DiagnosticSeverity.Warning,
 						Message: "   ",
 						Source: null,
 						Code: null
@@ -795,7 +795,7 @@ public sealed class DiagnosticsParserTests
 		Assert.AreEqual(0, publishedDiagnostics.Diagnostics[0].Range.EndOffset);
 	}
 
-	private static Lsp.PublishDiagnosticsParams CreateDiagnostics(int line, int startCharacter, int endLine, int endCharacter, int version = 1)
+	private static Protocol.PublishDiagnosticsParams CreateDiagnostics(int line, int startCharacter, int endLine, int endCharacter, int version = 1)
 	{
 		return new(
 			Uri: null,
@@ -803,9 +803,9 @@ public sealed class DiagnosticsParserTests
 
 			Diagnostics:
 			[
-				new Lsp.DiagnosticPayload(
-					Range: new Lsp.RangePayload(new Lsp.PositionPayload(line, startCharacter), new Lsp.PositionPayload(endLine, endCharacter)),
-					Severity: Lsp.DiagnosticSeverity.Error,
+				new Protocol.DiagnosticPayload(
+					Range: new Protocol.RangePayload(new Protocol.PositionPayload(line, startCharacter), new Protocol.PositionPayload(endLine, endCharacter)),
+					Severity: Protocol.DiagnosticSeverity.Error,
 					Message: "Syntax error.",
 					Source: null,
 					Code: null

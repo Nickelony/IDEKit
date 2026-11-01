@@ -8,9 +8,9 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void ParseItem_MapsDeprecatedTagAndIgnoresUnknownValues()
 	{
-		Lsp.CompletionItemPayload deprecated = DeserializeCompletionItemPayload(new { label = "item", tags = new[] { 1 } });
-		Lsp.CompletionItemPayload unknown = DeserializeCompletionItemPayload(new { label = "item", tags = new[] { 99 } });
-		Lsp.CompletionItemPayload mixed = DeserializeCompletionItemPayload(new { label = "item", tags = new[] { 99, 1 } });
+		Protocol.CompletionItemPayload deprecated = DeserializeCompletionItemPayload(new { label = "item", tags = new[] { 1 } });
+		Protocol.CompletionItemPayload unknown = DeserializeCompletionItemPayload(new { label = "item", tags = new[] { 99 } });
+		Protocol.CompletionItemPayload mixed = DeserializeCompletionItemPayload(new { label = "item", tags = new[] { 99, 1 } });
 
 		CompletionItem? deprecatedItem = CompletionResponseParser.ParseItem(deprecated, 0, "text");
 		CompletionItem? unknownItem = CompletionResponseParser.ParseItem(unknown, 0, "text");
@@ -29,10 +29,10 @@ public sealed partial class CompletionResponseParserTests
 	public void ParseItem_MapsLegacyDeprecatedBoolean()
 	{
 		// LuaLS emits the deprecated boolean instead of the tags array; the parser must accept both.
-		Lsp.CompletionItemPayload legacy = DeserializeCompletionItemPayload(new { label = "item", deprecated = true });
-		Lsp.CompletionItemPayload notDeprecated = DeserializeCompletionItemPayload(new { label = "item", deprecated = false });
+		Protocol.CompletionItemPayload legacy = DeserializeCompletionItemPayload(new { label = "item", deprecated = true });
+		Protocol.CompletionItemPayload notDeprecated = DeserializeCompletionItemPayload(new { label = "item", deprecated = false });
 
-		Lsp.CompletionItemPayload both = DeserializeCompletionItemPayload(
+		Protocol.CompletionItemPayload both = DeserializeCompletionItemPayload(
 			new
 			{
 				label = "item",
@@ -57,7 +57,7 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void ParseItem_CarriesCommitCharactersVerbatim()
 	{
-		Lsp.CompletionItemPayload payload = DeserializeCompletionItemPayload(new { label = "item", commitCharacters = new[] { "(", "," } });
+		Protocol.CompletionItemPayload payload = DeserializeCompletionItemPayload(new { label = "item", commitCharacters = new[] { "(", "," } });
 
 		CompletionItem? item = CompletionResponseParser.ParseItem(payload, 0, "text");
 
@@ -68,7 +68,7 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void ParseItem_DropsNullCommitCharactersInsteadOfThrowing()
 	{
-		Lsp.CompletionItemPayload payload = DeserializeCompletionItemPayload(
+		Protocol.CompletionItemPayload payload = DeserializeCompletionItemPayload(
 			new Dictionary<string, object?>
 			{
 				["label"] = "item",
@@ -88,7 +88,7 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void ParseItem_ResolvesAdditionalTextEditRangesToOffsets()
 	{
-		Lsp.CompletionItemPayload payload = DeserializeCompletionItemPayload(
+		Protocol.CompletionItemPayload payload = DeserializeCompletionItemPayload(
 			new
 			{
 				label = "print",
@@ -119,7 +119,7 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void ParseItem_SkipsMalformedAdditionalTextEditsIndividually()
 	{
-		Lsp.CompletionItemPayload payload = DeserializeCompletionItemPayload(
+		Protocol.CompletionItemPayload payload = DeserializeCompletionItemPayload(
 			new
 			{
 				label = "print",
@@ -148,9 +148,9 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void Parse_KeepsItemsThatDifferOnlyInAdditionalTextEdits()
 	{
-		Lsp.CompletionItemPayload plain = DeserializeCompletionItemPayload(new { label = "print", kind = 3 });
+		Protocol.CompletionItemPayload plain = DeserializeCompletionItemPayload(new { label = "print", kind = 3 });
 
-		Lsp.CompletionItemPayload withImport = DeserializeCompletionItemPayload(
+		Protocol.CompletionItemPayload withImport = DeserializeCompletionItemPayload(
 			new
 			{
 				label = "print",
@@ -177,9 +177,9 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void Parse_KeepsItemsThatDifferOnlyInTags()
 	{
-		Lsp.CompletionItemPayload plain = DeserializeCompletionItemPayload(new { label = "print", kind = 3 });
+		Protocol.CompletionItemPayload plain = DeserializeCompletionItemPayload(new { label = "print", kind = 3 });
 
-		Lsp.CompletionItemPayload deprecated = DeserializeCompletionItemPayload(
+		Protocol.CompletionItemPayload deprecated = DeserializeCompletionItemPayload(
 			new
 			{
 				label = "print",
@@ -196,9 +196,9 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void Parse_SkipsItemsWithoutAUsableLabel()
 	{
-		Lsp.CompletionItemPayload blank = DeserializeCompletionItemPayload(new { label = "   ", kind = 3 });
-		Lsp.CompletionItemPayload missing = DeserializeCompletionItemPayload(new { kind = 3 });
-		Lsp.CompletionItemPayload valid = DeserializeCompletionItemPayload(new { label = "print", kind = 3 });
+		Protocol.CompletionItemPayload blank = DeserializeCompletionItemPayload(new { label = "   ", kind = 3 });
+		Protocol.CompletionItemPayload missing = DeserializeCompletionItemPayload(new { kind = 3 });
+		Protocol.CompletionItemPayload valid = DeserializeCompletionItemPayload(new { label = "print", kind = 3 });
 
 		IReadOnlyList<CompletionItem> items = CompletionResponseParser.Parse([blank, missing, valid], "print");
 
@@ -209,7 +209,7 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void Parse_DetailWithoutDocumentation_StillRequestsResolve()
 	{
-		Lsp.CompletionItemPayload payload = DeserializeCompletionItemPayload(
+		Protocol.CompletionItemPayload payload = DeserializeCompletionItemPayload(
 			new
 			{
 				label = "spawn",
@@ -240,9 +240,9 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void Parse_KeepsItemsThatDifferOnlyInCommitCharacters()
 	{
-		Lsp.CompletionItemPayload plain = DeserializeCompletionItemPayload(new { label = "print", kind = 3 });
+		Protocol.CompletionItemPayload plain = DeserializeCompletionItemPayload(new { label = "print", kind = 3 });
 
-		Lsp.CompletionItemPayload withCommitCharacters = DeserializeCompletionItemPayload(
+		Protocol.CompletionItemPayload withCommitCharacters = DeserializeCompletionItemPayload(
 			new
 			{
 				label = "print",
@@ -261,7 +261,7 @@ public sealed partial class CompletionResponseParserTests
 	[TestMethod]
 	public void Parse_AttachesOneResolveCallbackPerItem()
 	{
-		Lsp.CompletionItemPayload first = DeserializeCompletionItemPayload(
+		Protocol.CompletionItemPayload first = DeserializeCompletionItemPayload(
 			new
 			{
 				label = "spawn",
@@ -270,7 +270,7 @@ public sealed partial class CompletionResponseParserTests
 			}
 		);
 
-		Lsp.CompletionItemPayload second = DeserializeCompletionItemPayload(
+		Protocol.CompletionItemPayload second = DeserializeCompletionItemPayload(
 			new
 			{
 				label = "spawn",

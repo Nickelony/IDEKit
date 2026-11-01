@@ -1,5 +1,5 @@
 using System.Text.Json;
-using Nickelony.LanguageServer.Client.Protocol;
+using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Provider.Tests;
 
@@ -114,7 +114,7 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 				[
 					new DiagnosticPayload(
 						Range: new RangePayload(new PositionPayload(0, 6), new PositionPayload(0, 11)),
-						Severity: Lsp.DiagnosticSeverity.Warning,
+						Severity: Protocol.DiagnosticSeverity.Warning,
 						Message: "Inside range.",
 						Source: null,
 						Code: null
@@ -122,7 +122,7 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 
 					new DiagnosticPayload(
 						Range: new RangePayload(new PositionPayload(0, 0), new PositionPayload(0, 5)),
-						Severity: Lsp.DiagnosticSeverity.Warning,
+						Severity: Protocol.DiagnosticSeverity.Warning,
 						Message: "Outside range.",
 						Source: null,
 						Code: null
@@ -174,7 +174,7 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 				[
 					new DiagnosticPayload(
 						Range: new RangePayload(new PositionPayload(0, 6), new PositionPayload(0, 11)),
-						Severity: Lsp.DiagnosticSeverity.Information,
+						Severity: Protocol.DiagnosticSeverity.Information,
 						Message: "Information message.",
 						Source: "test-server",
 						Code: JsonSerializer.SerializeToElement(211)
@@ -182,7 +182,7 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 
 					new DiagnosticPayload(
 						Range: new RangePayload(new PositionPayload(1, 0), new PositionPayload(1, 5)),
-						Severity: Lsp.DiagnosticSeverity.Hint,
+						Severity: Protocol.DiagnosticSeverity.Hint,
 						Message: "Hint message.",
 						Source: null,
 						Code: JsonSerializer.SerializeToElement("W211")
@@ -265,7 +265,7 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 				[
 					new DiagnosticPayload(
 						Range: new RangePayload(new PositionPayload(start.Line, start.Character), new PositionPayload(end.Line, end.Character)),
-						Severity: Lsp.DiagnosticSeverity.Warning,
+						Severity: Protocol.DiagnosticSeverity.Warning,
 						Message: "Flagged.",
 						Source: "test-server",
 						Code: JsonSerializer.SerializeToElement("W300")
@@ -311,7 +311,7 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 				[
 					new DiagnosticPayload(
 						Range: new RangePayload(new PositionPayload(0, 6), new PositionPayload(0, 11)),
-						Severity: Lsp.DiagnosticSeverity.Warning,
+						Severity: Protocol.DiagnosticSeverity.Warning,
 						Message: "Unused local.",
 						Source: "test-server",
 						Code: JsonSerializer.SerializeToElement("unused-local"),
@@ -378,7 +378,7 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 				[
 					new DiagnosticPayload(
 						Range: new RangePayload(new PositionPayload(0, 6), new PositionPayload(0, 11)),
-						Severity: Lsp.DiagnosticSeverity.Warning,
+						Severity: Protocol.DiagnosticSeverity.Warning,
 						Message: "Snapshot warning.",
 						Source: null,
 						Code: null
@@ -532,7 +532,7 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 				[
 					new DiagnosticPayload(
 						Range: new RangePayload(new PositionPayload(0, 6), new PositionPayload(0, 11)),
-						Severity: Lsp.DiagnosticSeverity.Warning,
+						Severity: Protocol.DiagnosticSeverity.Warning,
 						Message: "Numeric code warning.",
 						Source: null,
 						Code: JsonSerializer.SerializeToElement(211)

@@ -46,6 +46,10 @@
 		<Project Path="src/LanguageServer/Nickelony.LanguageServer.Roslyn/Nickelony.LanguageServer.Roslyn.csproj" />
 	</Folder>
 
+	<Folder Name="/src/Lsp/">
+		<Project Path="src/Lsp/Nickelony.Lsp.Protocol/Nickelony.Lsp.Protocol.csproj" />
+	</Folder>
+
 	<Folder Name="/src/Matching/">
 		<Project Path="src/Matching/Nickelony.Matching/Nickelony.Matching.csproj" />
 	</Folder>
@@ -119,6 +123,10 @@
 		<Project Path="tests/LanguageServer/Nickelony.LanguageServer.Lua.Tests/Nickelony.LanguageServer.Lua.Tests.csproj" />
 		<Project Path="tests/LanguageServer/Nickelony.LanguageServer.Provider.Tests/Nickelony.LanguageServer.Provider.Tests.csproj" />
 		<Project Path="tests/LanguageServer/Nickelony.LanguageServer.Roslyn.Tests/Nickelony.LanguageServer.Roslyn.Tests.csproj" />
+	</Folder>
+
+	<Folder Name="/tests/Lsp/">
+		<Project Path="tests/Lsp/Nickelony.Lsp.Protocol.Tests/Nickelony.Lsp.Protocol.Tests.csproj" />
 	</Folder>
 
 	<Folder Name="/tests/Matching/">

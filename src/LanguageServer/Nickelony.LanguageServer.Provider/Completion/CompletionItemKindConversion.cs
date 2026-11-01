@@ -1,5 +1,5 @@
 using Nickelony.IDEKit.LanguageFeatures.Completion;
-using Lsp = Nickelony.LanguageServer.Client.Protocol;
+using Protocol = Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Provider;
 
@@ -17,35 +17,35 @@ internal static class CompletionItemKindConversion
 	/// An omitted or unrecognized value maps to <see cref="CompletionItemKind.Generic"/>, the presentation fallback, because the protocol defines
 	/// no default kind.
 	/// </remarks>
-	internal static CompletionItemKind FromProtocol(Lsp.CompletionItemKind? kind)
+	internal static CompletionItemKind FromProtocol(Protocol.CompletionItemKind? kind)
 	{
 		return kind switch
 		{
-			Lsp.CompletionItemKind.Text => CompletionItemKind.Text,
-			Lsp.CompletionItemKind.Method => CompletionItemKind.Method,
-			Lsp.CompletionItemKind.Function => CompletionItemKind.Function,
-			Lsp.CompletionItemKind.Constructor => CompletionItemKind.Constructor,
-			Lsp.CompletionItemKind.Field => CompletionItemKind.Field,
-			Lsp.CompletionItemKind.Variable => CompletionItemKind.Variable,
-			Lsp.CompletionItemKind.Class => CompletionItemKind.Class,
-			Lsp.CompletionItemKind.Interface => CompletionItemKind.Interface,
-			Lsp.CompletionItemKind.Module => CompletionItemKind.Module,
-			Lsp.CompletionItemKind.Property => CompletionItemKind.Property,
-			Lsp.CompletionItemKind.Unit => CompletionItemKind.Unit,
-			Lsp.CompletionItemKind.Value => CompletionItemKind.Value,
-			Lsp.CompletionItemKind.Enum => CompletionItemKind.Enum,
-			Lsp.CompletionItemKind.Keyword => CompletionItemKind.Keyword,
-			Lsp.CompletionItemKind.Snippet => CompletionItemKind.Snippet,
-			Lsp.CompletionItemKind.Color => CompletionItemKind.Color,
-			Lsp.CompletionItemKind.File => CompletionItemKind.File,
-			Lsp.CompletionItemKind.Reference => CompletionItemKind.Reference,
-			Lsp.CompletionItemKind.Folder => CompletionItemKind.Folder,
-			Lsp.CompletionItemKind.EnumMember => CompletionItemKind.EnumMember,
-			Lsp.CompletionItemKind.Constant => CompletionItemKind.Constant,
-			Lsp.CompletionItemKind.Struct => CompletionItemKind.Struct,
-			Lsp.CompletionItemKind.Event => CompletionItemKind.Event,
-			Lsp.CompletionItemKind.Operator => CompletionItemKind.Operator,
-			Lsp.CompletionItemKind.TypeParameter => CompletionItemKind.TypeParameter,
+			Protocol.CompletionItemKind.Text => CompletionItemKind.Text,
+			Protocol.CompletionItemKind.Method => CompletionItemKind.Method,
+			Protocol.CompletionItemKind.Function => CompletionItemKind.Function,
+			Protocol.CompletionItemKind.Constructor => CompletionItemKind.Constructor,
+			Protocol.CompletionItemKind.Field => CompletionItemKind.Field,
+			Protocol.CompletionItemKind.Variable => CompletionItemKind.Variable,
+			Protocol.CompletionItemKind.Class => CompletionItemKind.Class,
+			Protocol.CompletionItemKind.Interface => CompletionItemKind.Interface,
+			Protocol.CompletionItemKind.Module => CompletionItemKind.Module,
+			Protocol.CompletionItemKind.Property => CompletionItemKind.Property,
+			Protocol.CompletionItemKind.Unit => CompletionItemKind.Unit,
+			Protocol.CompletionItemKind.Value => CompletionItemKind.Value,
+			Protocol.CompletionItemKind.Enum => CompletionItemKind.Enum,
+			Protocol.CompletionItemKind.Keyword => CompletionItemKind.Keyword,
+			Protocol.CompletionItemKind.Snippet => CompletionItemKind.Snippet,
+			Protocol.CompletionItemKind.Color => CompletionItemKind.Color,
+			Protocol.CompletionItemKind.File => CompletionItemKind.File,
+			Protocol.CompletionItemKind.Reference => CompletionItemKind.Reference,
+			Protocol.CompletionItemKind.Folder => CompletionItemKind.Folder,
+			Protocol.CompletionItemKind.EnumMember => CompletionItemKind.EnumMember,
+			Protocol.CompletionItemKind.Constant => CompletionItemKind.Constant,
+			Protocol.CompletionItemKind.Struct => CompletionItemKind.Struct,
+			Protocol.CompletionItemKind.Event => CompletionItemKind.Event,
+			Protocol.CompletionItemKind.Operator => CompletionItemKind.Operator,
+			Protocol.CompletionItemKind.TypeParameter => CompletionItemKind.TypeParameter,
 			_ => CompletionItemKind.Generic,
 		};
 	}

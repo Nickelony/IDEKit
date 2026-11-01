@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/LanguageServer/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The client package of the [Nickelony Language Server](https://github.com/Nickelony/LanguageServer) family. It handles everything below the editor-facing contracts: hosting the server process, the `initialize` handshake, capability negotiation, JSON-RPC requests and notifications, and the document-synchronization payloads. Its only dependencies are StreamJsonRpc, Microsoft.Extensions.Logging.Abstractions and `Nickelony.Toolkit.LocalPaths`; it references no editor or IDE package, so a protocol-only host takes nothing beyond them. The stateful provider machinery (tracked documents, workspace watching, the semantic-token decoder) lives in [`Nickelony.LanguageServer.Provider`](https://github.com/Nickelony/LanguageServer/blob/main/src/LanguageServer/Nickelony.LanguageServer.Provider/README.md).
+The client package of the [Nickelony Language Server](https://github.com/Nickelony/LanguageServer) family. It handles everything below the editor-facing contracts: hosting the server process, the `initialize` handshake, capability negotiation, JSON-RPC requests and notifications, and the document-synchronization payloads. Its only dependencies are StreamJsonRpc, Microsoft.Extensions.Logging.Abstractions, [`Nickelony.Lsp.Protocol`](https://github.com/Nickelony/LanguageServer/blob/main/src/Lsp/Nickelony.Lsp.Protocol/README.md) and `Nickelony.Toolkit.LocalPaths`; it references no editor or IDE package, so a protocol-only host takes nothing beyond them. The stateful provider machinery (tracked documents, workspace watching, the semantic-token decoder) lives in [`Nickelony.LanguageServer.Provider`](https://github.com/Nickelony/LanguageServer/blob/main/src/LanguageServer/Nickelony.LanguageServer.Provider/README.md).
 
 ## Getting started
 
@@ -63,9 +63,9 @@ channel, such as one the host already spawned.
   `window/showMessageRequest`, `$/progress` and `workspace/applyEdit`.
 - **A set `Progress` or `ApplyWorkspaceEdit` hook also advertises its client capability.** An unset hook keeps the
   default: the logger, a dropped notification or an answer that nothing was applied.
-- **A payload built from the host's own DTO needs the protocol casing.** The built-in `Protocol/` records
+- **A payload built from the host's own DTO needs the protocol casing.** The records of `Nickelony.Lsp.Protocol`
   declare their wire names, so serialize any other payload with
-  `LanguageServerClient.CreateProtocolSerializerOptions()` before sending it.
+  `LspSerialization.ForPayloads()` before sending it.
 - **Positions are UTF-16 code units**, workspace folders are fixed at construction time, and dynamic registration is deliberately unsupported.
 
 The [client guide](https://github.com/Nickelony/LanguageServer/blob/main/docs/ClientGuide.md) owns the transport seam, capability negotiation, the protocol wire-shape conventions, and the full limitation list. The [consumer integration guide](https://github.com/Nickelony/LanguageServer/blob/main/docs/ConsumerIntegration.md) owns the lifecycle, threading, restart, failure-classification, and disposal contract. The [sample hosts](https://github.com/Nickelony/LanguageServer/blob/main/samples/README.md) drive the Lua and Roslyn providers, which run over this client.

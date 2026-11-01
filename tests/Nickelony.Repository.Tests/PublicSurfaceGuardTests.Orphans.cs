@@ -418,18 +418,6 @@ public sealed partial class PublicSurfaceGuardTests
 		("KeyBindings: KeyBindingOverrideChord", "scenario: A host reads or edits it in the override document that its store round-trips."),
 		("KeyBindings: KeyBindingOverrideEntry", "scenario: A host reads or edits it in the override document that its store round-trips."),
 		("KeyBindings: KeyBindingOverrideStroke", "scenario: A host reads or edits it in the override document that its store round-trips."),
-		("LanguageServer.Client: CodeActionDisabledPayload", "wire: A host reads the wire record through a Client event or a request result."),
-		("LanguageServer.Client: CodeDescriptionPayload", "wire: A host reads the wire record through a Client event or a request result."),
-		("LanguageServer.Client: CommandPayload", "wire: A host reads the wire record through a Client event or a request result."),
-
-		(
-			"LanguageServer.Client: DiagnosticRelatedInformationPayload",
-			"wire: A host reads the wire record through a Client event or a request result."
-		),
-
-		("LanguageServer.Client: DiagnosticTag", "wire: A host reads the wire record through a Client event or a request result."),
-		("LanguageServer.Client: DidChangeConfigurationParams", "wire: A host reads the wire record through a Client event or a request result."),
-
 		(
 			"LanguageServer.Client: IChildProcessLifetimeGuard",
 			"scenario: A host replaces the platform guard through the guard factory of StdioLanguageServerTransportOptions, as ClientGuide documents."
@@ -455,29 +443,32 @@ public sealed partial class PublicSurfaceGuardTests
 			"scenario: A host with its own transport or connection uses the seam that ClientGuide documents."
 		),
 
-		(
-			"LanguageServer.Client: OptionalVersionedTextDocumentIdentifier",
-			"wire: A host reads the wire record through a Client event or a request result."
-		),
-
-		("LanguageServer.Client: SymbolLocationPayload", "wire: A host reads the wire record through a Client event or a request result."),
-		("LanguageServer.Client: SymbolTag", "wire: A host reads the wire record through a Client event or a request result."),
-
-		(
-			"LanguageServer.Client: WorkspaceEditChangeAnnotationPayload",
-			"wire: A host reads the wire record through a Client event or a request result."
-		),
-
-		(
-			"LanguageServer.Client: WorkspaceResourceOperationOptionsPayload",
-			"wire: A host reads the wire record through a Client event or a request result."
-		),
-
 		("LanguageServer.Lua: LuaLanguageServerOptions", "adopter: tomb-gate4 creates it to configure the Lua language server profile."),
 
 		(
 			"LanguageServer.Provider.Abstractions: ILanguageServerCapabilitiesSource",
 			"scenario: A host reads the capabilities of a provider through it after CapabilitiesChanged."
-		)
+		),
+
+		("Lsp.Protocol: CodeActionDisabledPayload", "wire: A host reads the wire record through a Client event or a request result."),
+		("Lsp.Protocol: CodeActionProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
+		("Lsp.Protocol: CodeDescriptionPayload", "wire: A host reads the wire record through a Client event or a request result."),
+		("Lsp.Protocol: CommandPayload", "wire: A host reads the wire record through a Client event or a request result."),
+		("Lsp.Protocol: CompletionProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
+		("Lsp.Protocol: DiagnosticRelatedInformationPayload", "wire: A host reads the wire record through a Client event or a request result."),
+		("Lsp.Protocol: DiagnosticTag", "wire: A host reads the wire record through a Client event or a request result."),
+		("Lsp.Protocol: ExecuteCommandProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
+		("Lsp.Protocol: OptionalVersionedTextDocumentIdentifier", "wire: A host reads the wire record through a Client event or a request result."),
+		("Lsp.Protocol: SemanticTokensFullCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
+		("Lsp.Protocol: SemanticTokensLegendCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
+		("Lsp.Protocol: SemanticTokensProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
+		("Lsp.Protocol: SignatureHelpProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
+		("Lsp.Protocol: SupportedCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
+		("Lsp.Protocol: SymbolLocationPayload", "wire: A host reads the wire record through a Client event or a request result."),
+		("Lsp.Protocol: SymbolTag", "wire: A host reads the wire record through a Client event or a request result."),
+		("Lsp.Protocol: TextDocumentSyncCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
+		("Lsp.Protocol: WorkspaceEditChangeAnnotationPayload", "wire: A host reads the wire record through a Client event or a request result."),
+		("Lsp.Protocol: WorkspaceResourceOperationOptionsPayload", "wire: A host reads the wire record through a Client event or a request result."),
+		("Lsp.Protocol: WorkspaceSymbolProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it.")
 	);
 }

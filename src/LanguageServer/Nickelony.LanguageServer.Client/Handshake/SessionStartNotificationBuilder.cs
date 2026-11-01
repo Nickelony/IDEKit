@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Client;
 
@@ -51,7 +52,7 @@ internal sealed class SessionStartNotificationBuilder
 
 				JsonNode? parameters = notification.Parameters is null
 					? null
-					: JsonSerializer.SerializeToNode(notification.Parameters, ProtocolSerialization.ForPayloads());
+					: JsonSerializer.SerializeToNode(notification.Parameters, LspSerialization.ForPayloads());
 
 				built.Add((notification.Method, parameters));
 			}

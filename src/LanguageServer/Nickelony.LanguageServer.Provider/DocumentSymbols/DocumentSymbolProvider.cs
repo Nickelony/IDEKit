@@ -1,5 +1,5 @@
 using Nickelony.IDEKit.LanguageFeatures.DocumentSymbols;
-using Nickelony.LanguageServer.Client.Protocol;
+using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Provider;
 

@@ -4,7 +4,7 @@ using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.CodeKit.Text.Validation;
 using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Diagnostics;
-using Lsp = Nickelony.LanguageServer.Client.Protocol;
+using Protocol = Nickelony.Lsp.Protocol;
 
 namespace Nickelony.LanguageServer.Provider;
 
@@ -37,7 +37,7 @@ internal static class DiagnosticsParser
 	/// </para>
 	/// </remarks>
 	internal static bool TryParse(
-		Lsp.PublishDiagnosticsParams parameters,
+		Protocol.PublishDiagnosticsParams parameters,
 		string normalizedFilePath,
 		string content,
 		int documentVersion,
@@ -60,7 +60,7 @@ internal static class DiagnosticsParser
 		return true;
 	}
 
-	private static List<DiagnosticEntry> BuildEntries(string content, IReadOnlyList<Lsp.DiagnosticPayload> payloads, DiagnosticMappingPolicy policy)
+	private static List<DiagnosticEntry> BuildEntries(string content, IReadOnlyList<Protocol.DiagnosticPayload> payloads, DiagnosticMappingPolicy policy)
 	{
 		var lineMap = TextLineMap.Build(content);
 
@@ -69,7 +69,7 @@ internal static class DiagnosticsParser
 		// severity could swap places and a code-action round trip would see a different sequence than the server.
 		var orderedDiagnostics = new List<(DiagnosticEntry Entry, int ServerOrder)>(payloads.Count);
 
-		foreach (Lsp.DiagnosticPayload diagnosticPayload in payloads)
+		foreach (Protocol.DiagnosticPayload diagnosticPayload in payloads)
 		{
 			DiagnosticSeverity severity = DiagnosticSeverityConversion.FromProtocol(diagnosticPayload.Severity);
 
@@ -135,7 +135,7 @@ internal static class DiagnosticsParser
 	/// </remarks>
 	private static bool TryCreateDiagnostic(
 		TextLineMap lineMap,
-		Lsp.DiagnosticPayload diagnosticPayload,
+		Protocol.DiagnosticPayload diagnosticPayload,
 		DiagnosticSeverity severity,
 		DiagnosticMappingPolicy policy,
 		[NotNullWhen(true)] out Diagnostic? diagnostic
@@ -182,7 +182,7 @@ internal static class DiagnosticsParser
 
 	private static Diagnostic CreateDiagnostic(
 		DiagnosticSeverity severity,
-		Lsp.DiagnosticPayload diagnosticPayload,
+		Protocol.DiagnosticPayload diagnosticPayload,
 		TextRange range,
 		DiagnosticMappingPolicy policy
 	)
@@ -198,7 +198,7 @@ internal static class DiagnosticsParser
 	/// <param name="diagnosticPayload">The protocol diagnostic payload.</param>
 	/// <param name="policy">The language-specific mapping rules.</param>
 	/// <returns>The display message.</returns>
-	private static string GetMessage(Lsp.DiagnosticPayload diagnosticPayload, DiagnosticMappingPolicy policy)
+	private static string GetMessage(Protocol.DiagnosticPayload diagnosticPayload, DiagnosticMappingPolicy policy)
 	{
 		string? message = diagnosticPayload.Message?.Trim();
 		return string.IsNullOrWhiteSpace(message) ? policy.UnknownMessage : message;
@@ -207,7 +207,7 @@ internal static class DiagnosticsParser
 	/// <summary>Returns the diagnostic source attribution, or <see langword="null"/> when the server supplied none.</summary>
 	/// <param name="diagnosticPayload">The protocol diagnostic payload.</param>
 	/// <returns>The trimmed source, or <see langword="null"/>.</returns>
-	private static string? GetSource(Lsp.DiagnosticPayload diagnosticPayload) => OptionalTextNormalizer.Normalize(diagnosticPayload.Source);
+	private static string? GetSource(Protocol.DiagnosticPayload diagnosticPayload) => OptionalTextNormalizer.Normalize(diagnosticPayload.Source);
 
 	/// <summary>Returns the diagnostic code attribution, or <see langword="null"/> when the server supplied none.</summary>
 	/// <param name="diagnosticPayload">The protocol diagnostic payload.</param>
@@ -215,7 +215,7 @@ internal static class DiagnosticsParser
 	/// <remarks>
 	/// A string code is trimmed and a numeric code keeps its raw JSON text, so the value stays stable across number formats.
 	/// </remarks>
-	private static string? GetCode(Lsp.DiagnosticPayload diagnosticPayload)
+	private static string? GetCode(Protocol.DiagnosticPayload diagnosticPayload)
 	{
 		string? code = diagnosticPayload.Code switch
 		{

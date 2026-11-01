@@ -11,11 +11,10 @@ namespace Nickelony.Repository.Tests;
 [TestCategory(TestCategories.Repository)]
 public sealed class NamespaceGuardTests
 {
-	// The folders of a flat package whose files declare a second namespace, which is the project name plus the suffix: the Client package's LSP
-	// wire model, and the entries of the KeyBindings override document, which no host names.
+	// The folders of a flat package whose files declare a second namespace, which is the project name plus the suffix: the entries of the
+	// KeyBindings override document, which no host names.
 	private static readonly (string Folder, string Suffix)[] s_secondNamespaceFolders =
 	[
-		("src/LanguageServer/Nickelony.LanguageServer.Client/Protocol/", ".Protocol"),
 		("src/KeyBindings/Nickelony.KeyBindings/Overrides/Entries/", ".OverrideEntries"),
 	];
 

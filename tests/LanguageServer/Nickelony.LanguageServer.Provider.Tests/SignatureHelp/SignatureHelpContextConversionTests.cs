@@ -13,10 +13,10 @@ public sealed class SignatureHelpContextConversionTests
 	{
 		var context = new SignatureHelpContext(SignatureHelpTriggerKind.TriggerCharacter, triggerCharacter: ",", isRetrigger: true);
 
-		Lsp.SignatureHelpContextPayload? payload = SignatureHelpContextConversion.ToProtocol(context);
+		Protocol.SignatureHelpContextPayload? payload = SignatureHelpContextConversion.ToProtocol(context);
 
 		Assert.IsNotNull(payload);
-		Assert.AreEqual(Lsp.SignatureHelpTriggerKind.TriggerCharacter, payload.Value.TriggerKind);
+		Assert.AreEqual(Protocol.SignatureHelpTriggerKind.TriggerCharacter, payload.Value.TriggerKind);
 		Assert.AreEqual(",", payload.Value.TriggerCharacter);
 		Assert.IsTrue(payload.Value.IsRetrigger);
 		Assert.IsNull(payload.Value.ActiveSignatureHelp);
@@ -35,13 +35,13 @@ public sealed class SignatureHelpContextConversionTests
 			activeParameter: SignatureActiveParameterSelection.At(1)
 		);
 
-		Lsp.SignatureHelpContextPayload? payload = SignatureHelpContextConversion.ToProtocol(
+		Protocol.SignatureHelpContextPayload? payload = SignatureHelpContextConversion.ToProtocol(
 			new SignatureHelpContext(SignatureHelpTriggerKind.ContentChange, activeSignatureHelp: active)
 		);
 
 		Assert.IsNotNull(payload);
 
-		Lsp.SignatureHelpResponse response =
+		Protocol.SignatureHelpResponse response =
 			payload.Value.ActiveSignatureHelp ?? throw new AssertFailedException("The active signature help should be carried.");
 
 		Assert.AreEqual(1, response.ActiveSignature);
@@ -56,13 +56,13 @@ public sealed class SignatureHelpContextConversionTests
 	{
 		var active = new SignatureHelpInformation([new SignatureInformation("f()")], activeSignatureIndex: 0, SignatureActiveParameterSelection.None);
 
-		Lsp.SignatureHelpContextPayload? payload = SignatureHelpContextConversion.ToProtocol(
+		Protocol.SignatureHelpContextPayload? payload = SignatureHelpContextConversion.ToProtocol(
 			new SignatureHelpContext(SignatureHelpTriggerKind.ContentChange, activeSignatureHelp: active)
 		);
 
 		Assert.IsNotNull(payload);
 
-		Lsp.SignatureHelpResponse response =
+		Protocol.SignatureHelpResponse response =
 			payload.Value.ActiveSignatureHelp ?? throw new AssertFailedException("The active signature help should be carried.");
 
 		Assert.AreEqual(System.Text.Json.JsonValueKind.Null, response.ActiveParameter.ValueKind);
