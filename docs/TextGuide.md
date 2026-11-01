@@ -8,8 +8,8 @@ types of every other area document themselves.
 ## Text conventions
 
 - **Offsets** are zero-based UTF-16 code-unit indexes, so a surrogate pair counts as two units.
-- **Line numbers** are one-based on the line-numbered surfaces (snapshots, diffing, the incremental
-  line-state cache); `TextLineMap` and `DiagnosticAnchorResolver` use zero-based line indexes.
+- **Line numbers** are one-based on the line-numbered surfaces (snapshots and diffing);
+  `TextLineMap` and `DiagnosticAnchorResolver` use zero-based line indexes.
 - **Line lengths and end offsets exclude the terminator.** LF, CRLF, and lone CR terminate a line, and CRLF
   counts as one terminator.
 - **A text's line terminator style** comes from `LineTerminatorDetector`, which reports `Mixed` when the text

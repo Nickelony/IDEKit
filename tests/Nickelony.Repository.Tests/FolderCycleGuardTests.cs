@@ -52,6 +52,10 @@ public sealed class FolderCycleGuardTests
 		("Nickelony.Toolkit.Commands", "The package holds its source at the package root."),
 		("Nickelony.Toolkit.Commands.Mcp", "The package holds its source at the package root."),
 		("Nickelony.Toolkit.FuzzyMatching", "The leaf holds its source at the package root."),
+		("Nickelony.Toolkit.FileWatching", "The leaf holds its source at the package root."),
+		("Nickelony.Toolkit.Subprocess", "The leaf holds its source at the package root."),
+		("Nickelony.Toolkit.QuickPick.Files", "The package holds its source at the package root."),
+		("Nickelony.Toolkit.QuickPick.Commands", "The package holds its source at the package root."),
 		("Nickelony.Toolkit.QuickPick.Avalonia", "The adapter holds its source at the package root."),
 		("Nickelony.Toolkit.QuickPick.Wpf", "The adapter holds its source at the package root."),
 		("Nickelony.Toolkit.LocalPaths", "The leaf holds its source at the package root."),
@@ -91,7 +95,8 @@ public sealed class FolderCycleGuardTests
 				);
 			}
 
-			IReadOnlyList<IReadOnlyList<string>> cycles = [.. folders.Graph.Cycles()];
+			// The two nodes of the package root are no folders, so a package without folders has no order to keep.
+			IReadOnlyList<IReadOnlyList<string>> cycles = folderCount == 0 ? [] : [.. folders.Graph.Cycles()];
 
 			if (cycles.Count == 0 && folders.Nodes.Count > 1)
 			{

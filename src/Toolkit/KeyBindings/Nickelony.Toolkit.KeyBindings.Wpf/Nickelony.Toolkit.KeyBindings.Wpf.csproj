@@ -5,8 +5,8 @@
 		<RootNamespace>Nickelony.Toolkit.KeyBindings.Wpf</RootNamespace>
 		<AssemblyName>Nickelony.Toolkit.KeyBindings.Wpf</AssemblyName>
 		<PackageId>Nickelony.Toolkit.KeyBindings.Wpf</PackageId>
-		<Description>WPF adapter for the UI-framework-neutral Nickelony.Toolkit.KeyBindings command surface: WPF key and modifier mapping, KeyEventArgs conversion, key-down dispatch, and the WPF gesture display formatter for desktop WPF hosts.</Description>
-		<PackageTags>wpf;commands;shortcuts;key-bindings;nickelony</PackageTags>
+		<Description>WPF adapter for the UI-framework-neutral Nickelony.Toolkit.KeyBindings shortcut system: WPF key and modifier mapping, KeyEventArgs conversion, key-down dispatch, and the WPF gesture display formatter for desktop WPF hosts.</Description>
+		<PackageTags>wpf;shortcuts;key-bindings;nickelony</PackageTags>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<WarningsAsErrors>RS0016;RS0017</WarningsAsErrors>
 	</PropertyGroup>

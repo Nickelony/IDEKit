@@ -1,7 +1,7 @@
 # Key bindings guide
 
-`Nickelony.Toolkit.KeyBindings` is the UI-framework-neutral command and keyboard shortcut system for desktop
-applications with a command surface. It owns the key binding catalog, key bindings, persisted overrides,
+`Nickelony.Toolkit.KeyBindings` is the UI-framework-neutral keyboard shortcut system that binds keys to
+command ids. It owns the key binding catalog, key bindings, persisted overrides,
 validation, rebinding, and key dispatch, and it references no UI toolkit. Its only operating-system check is
 `KeyBindingPlatformProfile.ForCurrentPlatform`, which a host may skip.
 

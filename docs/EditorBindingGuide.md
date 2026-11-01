@@ -144,8 +144,10 @@ The package README and `PublicAPI.*.txt` list the full surface; one exemplar per
 - **Semantic tokens**: `ISemanticTokensSource` with the `SemanticToken` payload.
 - **Rename and formatting**: `IRenameProvider` and `IFormattingProvider`.
 
-### `Nickelony.CodeKit.LanguageFeatures.Controllers` (Text + Editor + LanguageFeatures + logging)
+### `Nickelony.CodeKit.LanguageFeatures.Controllers` (Text + Editor + LanguageFeatures + Toolkit packages + logging)
 
+The `Toolkit` packages it takes are in the [dependency
+diagram](https://github.com/Nickelony/Toolkit/blob/main/README.md#dependency-diagram) of the root README.
 The engine-free behavior that drives those contracts, in one namespace per feature: the completion, hover,
 signature-help, code-action and diagnostics controllers with their options, hooks and presentation state, the
 shared `CompletionSessionKernel` and `SnippetExpander`, the definition resolvers (`DefinitionResolver`,

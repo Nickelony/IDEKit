@@ -20,6 +20,11 @@ place a package without reading it:
 and the language packages, and `Toolkit` holds what an application takes with or without an editor, such as the key
 bindings and the quick pick. The package groups of the root README list every package of each family.
 
+The folder of a project follows its id, so a reader finds a project from its name alone: a package sits in
+`src/{Family}/` and its test project in `tests/{Family}/`, and a sample host sits directly below `samples/`. A
+`CodeKit` project of an editor engine sits in the folder of that engine, and a `Toolkit` package of a group sits in the
+folder of the group. `ProjectLayoutGuardTests` keeps this.
+
 The family decides which packages a package may reference. The `Repository` guard tests keep these rules:
 
 | Rule | Guard | Reason |
@@ -53,15 +58,16 @@ language-feature contracts:
 ```text
  editor bindings (one engine each)          Lsp language packages and provider
  CodeKit.*.Wpf, CodeKit.*.Avalonia          Lsp.Lua, Lsp.Roslyn, Lsp.Provider
-              |                                          |
-              +--------------------+---------------------+
-                                   v
-       neutral packages (no engine, no language server): LanguageFeatures, Controllers,
+              |                             reach only Text, LanguageFeatures
+              |                             and the Toolkit leaves
+              v                                          |
+       neutral packages (no engine, no language          |
+       server): LanguageFeatures, Controllers,  <--------+ (LanguageFeatures)
        Markdown, TextMate, Documents, Documents.Views
                  |                                |
                  v                                v
- CodeKit.Editor (engine-free,          Toolkit packages: quick pick, file watching,
- references only Text)                 key bindings, and the leaves they share
+ CodeKit.Editor (engine-free,          Toolkit packages: Commands, quick pick,
+ references only Text)                 file watching, key bindings, and the leaves they share
                  |
                  v
  CodeKit.Text (the text model, references nothing)
@@ -97,7 +103,7 @@ a higher one does:
   local-path rules or the LSP message types, references nothing. The language-server client takes the protocol
   package and the local-path rules and no other package.
 - `Documents.Views` is the one package that references `Documents`: an editor binding takes no document
-  authority, so the engine-free `DocumentTextViewBase` of `Documents.Views` connects an editor to the
+  store, so the engine-free `DocumentTextViewBase` of `Documents.Views` connects an editor to the
   store, and a host derives its editor view from it.
 - `Documents.Views` also references `LanguageFeatures`, because `WorkspaceEditApplier` applies a language-server
   `WorkspaceEdit` to the tracked documents and `DocumentSynchronizer` mirrors the documents that have a
@@ -127,7 +133,7 @@ break the family rule.
 
 `Editor.Bookmarks` holds the one file-persistence seam of `Editor` (`IBookmarkStore`, with the sidecar file system
 behind it), because a bookmark set is the only `Editor` data that outlives its document session, and the document
-authority in `Documents` stores text, not annotations. Every other `Editor` type works on text it is given.
+store in `Documents` stores text, not annotations. Every other `Editor` type works on text it is given.
 
 A type belongs in `Editor` when it names no engine type, needs no dependency that `Editor` lacks, and is either
 about editor text or used by two or more packages. A type that every editor package reads and that needs nothing
@@ -272,6 +278,10 @@ records of several packages share.
 code-action controller each implement and no one of them owns. A public type sits in the root namespace of a package
 with feature namespaces only when every namespace of the package uses it and its name carries the package concept;
 the root namespace of `Nickelony.CodeKit.Text` is the exception, because it is the text model itself.
+
+`Nickelony.Toolkit.AsyncCoordination.Callbacks` holds one type, `CallbackContainment`, because the containment of a
+host callback's fault concerns neither request ordering (`Requests`) nor dispatcher marshaling (`Threading`), and the
+controllers, the provider and the command runner all call it.
 
 `Editor.Media` and `Nickelony.Toolkit.AsyncCoordination.Threading` mirror the namespaces of the same name in the
 editor bindings on purpose, because they hold the neutral counterparts of binding types (`ArgbColor`,

@@ -17,6 +17,9 @@
 	<ItemGroup>
 		<ProjectReference Include="..\..\Commands\Nickelony.Toolkit.Commands\Nickelony.Toolkit.Commands.csproj" />
 		<ProjectReference Include="..\Nickelony.Toolkit.QuickPick\Nickelony.Toolkit.QuickPick.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<None Include="README.md" Pack="true" PackagePath="\" />
 		<None Include="..\..\..\..\icons\$(PackageIcon)" Pack="true" PackagePath="\" />
 	</ItemGroup>

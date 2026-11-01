@@ -11,11 +11,13 @@ the additive form, such as an overload, an init-only option or a sibling interfa
 ### REPO-1 - Confirm the Linux leg and widen it
 **P2 · platform**
 
-The `linux` job of `.github/workflows/build.yml` builds the provider projects and runs the Client, Lua and
-`LocalPath` suites on `ubuntu-latest`. No runner has executed it, so only a push can show that it passes.
-The FileWatching, Provider and Provider.Abstractions suites still name `C:\Workspace` paths, which the path
-rules reject as relative off Windows, so the job leaves them out. Root those suites at a temporary path,
-as the Client tests do with `TestPaths.Root`, and add them to the job. A macOS leg does not exist yet.
+The `linux` job of `.github/workflows/build.yml` builds the test projects of Client, Lua, Provider.Abstractions,
+Provider, Roslyn, Protocol and LocalPaths on `ubuntu-latest`, and runs the Client, Lua and Protocol suites and the
+whole LocalPaths test project. No runner has executed it, so only a push can show that it passes.
+The Provider and Provider.Abstractions suites name `C:\Workspace` paths and the FileWatching suite names
+`C:\Folder\...` paths, which the path rules reject as relative off Windows, so the job leaves them out. Root those
+suites at a temporary path, as the Client tests do with `TestPaths.Root`, and add them to the job. A macOS leg does
+not exist yet.
 
 Done when the `linux` job passes on a push and also runs the FileWatching, Provider and Provider.Abstractions
 suites.
@@ -116,6 +118,20 @@ then in a full run and pass alone, so each failure costs a rerun before it can b
 
 Done when a full run on a loaded machine repeats both tests with no failure, or each failure is traced to a defect and
 fixed.
+
+### REPO-28 - Give every package README the same header
+**P4 · docs**
+
+Eighteen package READMEs open with a summary line and the NuGet, license and .NET badges, and nineteen open with a
+prose paragraph instead: the neutral `CodeKit` packages (`Documents`, `Documents.Views`, `Editor`, `LanguageFeatures`,
+`LanguageFeatures.Controllers`, `Markdown`, `TextMate`), the eight `CodeKit` editor bindings, the three `KeyBindings`
+packages and `Subprocess`. A reader of the NuGet page sees two shapes for the same kind of file.
+
+Give the nineteen the header the others carry: the bold summary, the three badges, then the paragraph that says what
+the package does. Keep the existing prose and move no fact.
+
+Done when every package README below `src/` starts with the same summary line and badge block, which a
+`RepositoryReadmeGuardTests` check keeps.
 
 ## Nickelony.Lsp.Client
 
@@ -292,6 +308,21 @@ Done when a test drives a request timeout with a fake `TimeProvider` without rea
 defaults read for every entry. Read the defaults once per list.
 
 Done when a large completion list is deserialized with one defaults read, covered by a test.
+
+### CLIENT-39 - One copy of the disposal claim
+**P4 · internals**
+
+`ClientLifetime` and `ProviderLifetime` each keep a disposed flag, a cancellation token source and a completion
+source that claim a teardown for the first caller. `docs/LanguageServerInternals.md` and the remarks of `ClientLifetime` give
+the reason for two copies as the Client package referencing no `Nickelony.Toolkit.AsyncCoordination`, yet the Client
+already references `Nickelony.Toolkit.LocalPaths`, so the family rule does not forbid the reference.
+
+Move the shared flag and completion source to `Nickelony.Toolkit.AsyncCoordination` and let both lifetimes use
+them, or state the behavioral difference between the two (who runs the teardown, who releases the token source) as the
+only reason for two copies.
+
+Done when the claim of a disposal has one implementation, or the guide and both remarks name a behavioral difference
+and no reference rule.
 
 ## Nickelony.Lsp.Provider
 
@@ -490,6 +521,20 @@ document's operation lane, a node of that lane (which `OperationLaneTracker` cal
 one word, keeping "slot" for at most one of them.
 
 Done when "slot" names one concept across the provider package and its guide.
+
+### PROVIDER-55 - Provider internals that share a name with a document-store type
+**P4 · naming**
+
+Five internal types of `Nickelony.Lsp.Provider` carry the name of a type with another meaning in
+`Nickelony.CodeKit.Documents` or `Nickelony.CodeKit.Documents.Views`: `DocumentSnapshot`, `DocumentTracker`,
+`DocumentRenameOutcome`, `DocumentRenameResult` and `DocumentSynchronizer`. A reader of a stack trace, a log line or a
+search result cannot tell which package a name belongs to.
+
+Rename those provider types with a prefix that names what they mirror, for example `Server` or `Mirrored`
+(`MirroredDocumentSnapshot`), and update the provider guides and tests that name them.
+
+Done when no internal type of `Nickelony.Lsp.Provider` shares a simple name with a type of `Nickelony.CodeKit.Documents`
+or `Nickelony.CodeKit.Documents.Views`.
 
 ## Nickelony.Lsp.Lua
 

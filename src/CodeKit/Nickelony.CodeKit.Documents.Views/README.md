@@ -105,7 +105,7 @@ owns implementing a view, the dispatcher, the result shape, the blocking policy,
 identity changes, reuse and closure, reading documents, applying a language-server edit and mirroring documents
 to a language server. The [document store
 guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md) owns the document
-authority itself.
+store itself.
 
 ## License
 

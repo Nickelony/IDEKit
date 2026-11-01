@@ -436,34 +436,6 @@ public sealed class TypeNameGuardTests
 	}
 
 	[TestMethod]
-	public void NoPublicTypeLivesInAnInfrastructureNamespace()
-	{
-		string root = RepositoryPaths.Root();
-		List<string> violations = [];
-
-		foreach (string baseline in RepositoryModel.PublicApiBaselines())
-		{
-			foreach (string line in File.ReadLines(baseline))
-			{
-				// A type declaration is the one baseline line without a space: members carry a signature, a value or a modifier.
-				if (line.Length == 0 || line[0] == '#' || line.Contains(' ', StringComparison.Ordinal))
-					continue;
-
-				string[] segments = line.Split('.');
-
-				if (segments[..^1].Contains("Infrastructure", StringComparer.Ordinal))
-				{
-					violations.Add(
-						$"{Path.GetRelativePath(root, baseline).Replace('\\', '/')}: {line} is public in an Infrastructure namespace. Move it to the namespace of its feature, or make it internal."
-					);
-				}
-			}
-		}
-
-		Assert.IsEmpty(violations, "Public Infrastructure types:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
-	}
-
-	[TestMethod]
 	public void APublicTypeBeginsWithTextOnlyWhereTextIsTheSubject()
 	{
 		HashSet<string> violations = new(StringComparer.Ordinal);

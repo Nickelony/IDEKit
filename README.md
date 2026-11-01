@@ -36,9 +36,8 @@ example, `Nickelony.CodeKit.LanguageFeatures.Wpf` alone brings the editor stack.
 
 - **Message types** - the request and response payloads, server capabilities and method names of the Language Server
   Protocol, with the tolerant JSON serialization that a client and a later server share.
-- **Editor-first contracts** - completion, hover, definition, references, rename, formatting,
-  signature help, document and workspace symbols, code actions, diagnostics, and semantic tokens,
-  expressed as plain editor types with zero dependency on any LSP implementation.
+- **Provider contract** - the interface a host codes against, with its capability snapshot and failure
+  payloads, in `Nickelony.Lsp.Provider.Abstractions`, so a host takes it without the client.
 - **Real LSP client** - process hosting, `initialize` handshake, capability negotiation,
   JSON-RPC over stdio via [StreamJsonRpc](https://github.com/microsoft/vs-streamjsonrpc), over the message types
   of `Nickelony.Lsp.Protocol`.
@@ -52,14 +51,15 @@ example, `Nickelony.CodeKit.LanguageFeatures.Wpf` alone brings the editor stack.
 
 ### Toolkit (`Nickelony.Toolkit.*`)
 
-- **Command catalog and dispatch** - a UI-framework-neutral command surface with key bindings, key
-  dispatch, and typed-text handling.
+- **Typed commands** - operations that a key, a menu, the command palette, a script and an agent run the same
+  way, with JSON arguments, a generated parameter schema and a runner.
+- **Key bindings** - a UI-framework-neutral key-binding catalog with persisted overrides, key dispatch and
+  typed-text handling.
 - **Agent bridge** - an MCP server over a pipe that only the current user can open, so a local AI agent lists,
   describes and runs the commands of a running desktop application, and a host that does not start it exposes
   nothing.
-- **Rebinding and persisted overrides** - validated, persisted user overrides with a defined
-  precedence order, plus Windows, macOS, and Linux display-text formatters that need no UI framework, and WPF and
-  Avalonia input adapters.
+- **Rebinding and display text** - validated user overrides with a defined precedence order, plus Windows,
+  macOS, and Linux display-text formatters that need no UI framework, and WPF and Avalonia input adapters.
 - **Command palette and quick open** - a UI-framework-neutral controller that picks a mode by the prefix of the
   typed text, queries its provider, filters, ranks and previews the items, and accepts one; a host offers the modes
   it wants, from a command palette alone to the files, commands and symbols of an IDE.
@@ -232,7 +232,7 @@ names the package a common host references. Each package name links to its folde
 
 | Group | Packages | Purpose |
 |---|---|---|
-| **Command surface** (UI-framework-neutral) | [`Nickelony.Toolkit.Commands`](src/Toolkit/Commands/Nickelony.Toolkit.Commands/), [`Nickelony.Toolkit.Commands.Mcp`](src/Toolkit/Commands/Nickelony.Toolkit.Commands.Mcp/), [`Nickelony.Toolkit.KeyBindings`](src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/), [`Nickelony.Toolkit.KeyBindings.Wpf`](src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Wpf/), [`Nickelony.Toolkit.KeyBindings.Avalonia`](src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Avalonia/) | Typed commands with JSON arguments, a generated parameter schema and a runner, an MCP server that lets a local AI agent run them, and key bindings with a command catalog, persisted overrides, validation, rebinding, and key dispatch, for any application with a command surface. |
+| **Command surface** (UI-framework-neutral) | [`Nickelony.Toolkit.Commands`](src/Toolkit/Commands/Nickelony.Toolkit.Commands/), [`Nickelony.Toolkit.Commands.Mcp`](src/Toolkit/Commands/Nickelony.Toolkit.Commands.Mcp/), [`Nickelony.Toolkit.KeyBindings`](src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/), [`Nickelony.Toolkit.KeyBindings.Wpf`](src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Wpf/), [`Nickelony.Toolkit.KeyBindings.Avalonia`](src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Avalonia/) | Typed commands with JSON arguments, a generated parameter schema and a runner, an MCP server that lets a local AI agent run them, and key bindings with a key-binding catalog, persisted overrides, validation, rebinding, and key dispatch, for any application with a command surface. |
 | **Quick pick** (UI-framework-neutral) | [`Nickelony.Toolkit.QuickPick`](src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick/), [`Nickelony.Toolkit.QuickPick.Wpf`](src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Wpf/), [`Nickelony.Toolkit.QuickPick.Avalonia`](src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Avalonia/), [`Nickelony.Toolkit.QuickPick.Files`](src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Files/), [`Nickelony.Toolkit.QuickPick.Commands`](src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Commands/), [`Nickelony.Toolkit.FuzzyMatching`](src/Toolkit/Nickelony.Toolkit.FuzzyMatching/) | A command palette or a quick open for any application: the controller, its WPF and Avalonia windows, the file list of a quick open, the commands of a catalog as a palette, and the fuzzy matching it ranks with. |
 | **Leaves** (no editor) | [`Nickelony.Toolkit.AsyncCoordination`](src/Toolkit/Nickelony.Toolkit.AsyncCoordination/), [`Nickelony.Toolkit.LocalPaths`](src/Toolkit/Nickelony.Toolkit.LocalPaths/), [`Nickelony.Toolkit.FileWatching`](src/Toolkit/Nickelony.Toolkit.FileWatching/), [`Nickelony.Toolkit.Subprocess`](src/Toolkit/Nickelony.Toolkit.Subprocess/) | Latest-wins request gates, debouncing and a UI-dispatcher contract, path normalization with case-aware path comparison, debounced file watching, and a batch process runner, for any application. |
 

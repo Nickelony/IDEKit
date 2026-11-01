@@ -23,8 +23,12 @@ internal static class RepositoryModel
 		"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick/",
 		"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Wpf/",
 		"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Avalonia/",
+		"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Files/",
+		"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Commands/",
+		"src/Toolkit/Nickelony.Toolkit.FileWatching/",
 		"src/Toolkit/Nickelony.Toolkit.FuzzyMatching/",
 		"src/Toolkit/Nickelony.Toolkit.LocalPaths/",
+		"src/Toolkit/Nickelony.Toolkit.Subprocess/",
 	];
 
 	private static readonly Lazy<IReadOnlyList<ProjectFile>> s_projects = new(LoadProjects);
