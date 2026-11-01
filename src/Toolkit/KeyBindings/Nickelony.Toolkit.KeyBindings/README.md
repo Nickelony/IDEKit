@@ -69,6 +69,9 @@ sealed class MemoryOverridesStore : IKeyBindingOverrideStore
   strokes and a single stroke is a one-stroke chord.
 - `KeyCode` owns its own dense numbering and canonical serialized names, so a toolkit adapter translates
   through an explicit table instead of a cast.
+- A host that runs its commands through `Nickelony.Toolkit.Commands` connects them with the two delegates of
+  `KeyBindingDispatcherHooks`; the guide shows the [one-line connection](https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md#connecting-to-the-commands)
+  and the startup check for a mistyped command id.
 - The [key bindings guide](https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md)
   owns the key model, the typed-input grammar, the override and context rules, the persistence model,
   display text, and the dispatch and hosting contracts.

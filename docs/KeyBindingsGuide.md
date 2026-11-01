@@ -88,10 +88,8 @@ platform names its preset.
 A binding that is not primary-relative is declared with an ordinary `KeyStroke` or `KeyChord`, so a genuine
 Control shortcut on macOS is expressed unambiguously.
 
-The command types (`KeyBindingCatalog`, `KeyBindingDescriptor` and `KeyBindingRemappingPolicy`)
-stay in this package for good, because a later package could forward them only under the
-`Nickelony.Toolkit.KeyBindings` namespace. A command palette therefore reads its commands from the `KeyBindingCatalog` of
-this package, and a host that adds `Nickelony.Toolkit.QuickPick` for the palette takes no `CodeKit` package:
+A command palette can list the commands from the `KeyBindingCatalog` alone. A host that adds
+`Nickelony.Toolkit.QuickPick` for it takes no `CodeKit` package:
 
 ```csharp
 using Nickelony.Toolkit.KeyBindings;
@@ -366,6 +364,28 @@ private void HandleBindingsChanged(object? sender, BindingsChangedEventArgs e)
 - A host that shows several commands' shortcut text re-reads each of them on every event, as the handler above
   does.
 
+The service holds ids and chords, and no title for a command, so an editor joins the rest by id. It lists the
+descriptors of the catalog and reads the title and the category of each command from the catalog of
+`Nickelony.Toolkit.Commands`, or from a table of its own when the host does not use that package:
+
+```csharp
+using Nickelony.Toolkit.Commands;
+using Nickelony.Toolkit.KeyBindings;
+
+foreach (KeyBindingDescriptor binding in catalog.Descriptors)
+{
+	commands.TryGetDescriptor(binding.CommandId, out CommandDescriptor? command);
+
+	AddRow(
+		title: command?.Title ?? binding.CommandId,
+		category: command?.Category,
+		shortcut: service.GetDisplayText(binding.CommandId, fallbackDisplayText: "Unbound"));
+}
+```
+
+`SampleKeyBindings` keeps the titles and the categories in a table of its own, and its key bindings window
+joins them to the descriptors by `CommandId`.
+
 ## End-to-end wiring
 
 The pieces connect in this order, and each one takes the one before it:
@@ -422,6 +442,125 @@ gives the reason.
 `Apply`, `Reset`, and `ResetAll` call `Save` before they publish the rebuilt maps, so the next key-down uses
 the new bindings. When `Save` returns `false`, the call returns `KeyBindingOutcome.PersistenceFailed` and
 publishes nothing.
+
+## Connecting to the commands
+
+The key bindings name a command by its id and never run it: the dispatcher calls the two delegates of
+`KeyBindingDispatcherHooks`, and the host decides what they do. `Nickelony.Toolkit.KeyBindings` and
+`Nickelony.Toolkit.Commands` reference each other in neither direction, because an agent or a script has no
+keyboard and a host may run commands of its own. A host that runs its commands through a `CommandRunner`
+connects them with one expression, the hooks of the dispatcher:
+
+```csharp
+using Nickelony.Toolkit.Commands;
+using Nickelony.Toolkit.KeyBindings;
+
+// commands is the ICommandCatalog of the host, and service is the KeyBindingService built above.
+var runner = new CommandRunner(commands);
+
+var dispatcher = new KeyBindingDispatcher(
+	service,
+	new KeyBindingDispatcherHooks(id => commands.TryGetDescriptor(id, out _), id => runner.Run(new CommandRunRequest(id))));
+```
+
+A `CommandId` of a key binding is the id of the command in the runner's catalog. The line gives the host this:
+
+- A stroke that completes a bound chord starts the command with `runner.Run`, which returns at once and
+  reports a failure of the command through the `Ran` event, so the key handler never sees one.
+- A stroke bound to an id that the catalog of the runner does not hold is not consumed, because the predicate
+  is `false`: the next dispatcher of a chain gets its turn, and the first stroke of a chord that only such
+  commands can complete is not buffered.
+- A key press appears in `Ran` with the same request as a run from a script or an agent.
+
+The line does not tell whether a command can run now. The predicate answers only whether the runner lists the
+command, so a cataloged command that turns out unavailable consumes the stroke: the dispatcher reports
+`Executed`, and the run ends as `Unavailable` in `Ran`. The stroke does not fall through to the next
+dispatcher of a `KeyBindingDispatcherChain`, as it does when the predicate returns `false`. A host that wants
+the fall-through passes a predicate of its own, such as one that reads the selection, in place of
+`commands.TryGetDescriptor`.
+
+A binding names an id and nothing else, so a command that needs arguments is bound through a
+[preset](CommandsGuide.md#presets).
+
+### The startup check
+
+The ids of the two catalogs are strings that the host writes twice, so a mistyped id binds a key to nothing.
+`FindUnknownCommands` takes the ids the host can run and returns each cataloged id with no match, in catalog
+order, for a startup check or a test:
+
+```csharp
+IReadOnlyList<string> unknown = catalog.FindUnknownCommands(commands.Descriptors.Select(command => command.Id));
+
+if (unknown.Count > 0)
+	throw new InvalidOperationException($"No command has the id of these key bindings: {string.Join(", ", unknown)}.");
+```
+
+- It checks the catalog of the host, which is written in code.
+- It checks a command that has no default binding too, because a user can bind it.
+- It compares ordinally, so `Editor.Save` does not match `editor.save`.
+- It returns an id that holds whitespace, because `Nickelony.Toolkit.Commands` refuses such an id and no
+  command has it.
+- It does not read the override file. An override entry whose id has no descriptor is logged as an unknown
+  override command and preserved in every snapshot the service writes, and `FindUnknownCommands` does not
+  return it.
+- It does not tell whether a command can run now.
+
+### A host that keeps an enum
+
+A host whose commands are an enum keeps it. The key bindings and the override file hold strings, so the host
+converts at the boundary through an explicit table of literals:
+
+```csharp
+enum EditorCommand { None, Save, SaveAll, Undo }
+
+static class EditorCommandIds
+{
+	private static readonly Dictionary<EditorCommand, string> s_ids = new()
+	{
+		[EditorCommand.Save] = "editor.save",
+		[EditorCommand.SaveAll] = "editor.saveAll",
+		[EditorCommand.Undo] = "editor.undo",
+	};
+
+	private static readonly Dictionary<string, EditorCommand> s_commands =
+		s_ids.ToDictionary(pair => pair.Value, pair => pair.Key, StringComparer.Ordinal);
+
+	public static string IdOf(EditorCommand command) => s_ids[command];
+
+	public static bool TryGetCommand(string id, out EditorCommand command) => s_commands.TryGetValue(id, out command);
+}
+```
+
+The catalog is built with the ids, and the hooks convert the id back before they call the host:
+
+```csharp
+var catalog = new KeyBindingCatalog(
+[
+	new KeyBindingDescriptor(
+		EditorCommandIds.IdOf(EditorCommand.Save),
+		KeyBindingRemappingPolicy.Remappable,
+		new KeyStroke(KeyCode.S, KeyModifiers.Control)),
+]);
+
+var service = new KeyBindingService(catalog, overridesStore);
+
+var dispatcher = new KeyBindingDispatcher(
+	service,
+	new KeyBindingDispatcherHooks(
+		id => EditorCommandIds.TryGetCommand(id, out EditorCommand command) && CanRun(command),
+		id =>
+		{
+			if (EditorCommandIds.TryGetCommand(id, out EditorCommand command))
+				Run(command);
+		}));
+
+string shortcut = service.GetDisplayText(EditorCommandIds.IdOf(EditorCommand.Save));
+```
+
+The table holds literals and not `ToString()`, because the override file stores the id and `ToString()` is the
+name of the member. Renaming a member would change every saved id, and the saved bindings would name commands
+that do not exist. With a literal, the rename touches the key of the table and nothing the user saved. A test
+of the host that walks `Enum.GetValues<EditorCommand>()` keeps the table complete.
 
 ## Dispatch and hosting
 

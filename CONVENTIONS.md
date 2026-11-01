@@ -157,6 +157,7 @@ Each concept below has one word in every package.
 | **W11** The id of a request is a "request id"; "request token" names only a request's `CancellationToken`. | review |
 | **W12** In `Nickelony.Toolkit.Commands`, a "command" is an entry of a catalog: an id, an arguments record and a typed answer. A command is run, never "executed", and what runs it is a runner. | review |
 | **W13** A "preset" is a command that runs another command with its arguments filled in (`CommandDescriptor.Preset`), so a key, a menu or a palette entry can run it. No alias, macro or shortcut takes that meaning. | review |
+| **W14** In `Nickelony.Toolkit.KeyBindings` and its adapters, a public type name says `KeyBinding` and never starts with `Command`, because `Nickelony.Toolkit.Commands` owns the word; the member that joins a key binding to its command is the `CommandId`. | `TypeNameGuardTests` |
 
 ## Member names
 

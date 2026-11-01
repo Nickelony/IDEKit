@@ -11,8 +11,8 @@ namespace Nickelony.Repository.Tests;
 
 /// <summary>
 /// A type name carries one meaning per role suffix, an enum that classifies is an outcome and never a result, an event payload
-/// is named after its event, a public type takes no product prefix and never its namespace's name, and a public type sits in a namespace
-/// that names its feature, so a new use forces a naming decision.
+/// is named after its event, a public type takes no product prefix and never its namespace's name, a public type sits in a namespace
+/// that names its feature, and a key-binding type leaves the word Command to the command package, so a new use forces a naming decision.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -545,6 +545,60 @@ public sealed class TypeNameGuardTests
 		Assert.IsEmpty(violations, "Types named like their namespace:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
 	}
 
+	[TestMethod]
+	public void NoPublicTypeOfAKeyBindingsPackageStartsWithCommand()
+	{
+		string[] baselines =
+		[
+			.. RepositoryModel
+				.PublicApiBaselines()
+				.Where(path => path.Replace('\\', '/').Contains("/src/Toolkit/KeyBindings/", StringComparison.Ordinal)),
+		];
+
+		Assert.IsNotEmpty(baselines, "No public API baseline sits below src/Toolkit/KeyBindings, so the guard reads no key-binding type.");
+
+		List<string> names = [];
+
+		foreach (string baseline in baselines)
+		{
+			foreach (string line in File.ReadLines(baseline))
+			{
+				if (DeclaredTypeName(line) is { } name)
+					names.Add(name);
+			}
+		}
+
+		Assert.IsNotEmpty(names, "The key-binding baselines declare no type, so the guard checks nothing.");
+		Assert.Contains("KeyBindingService", names, "The baselines lack the service type of the key bindings, so the guard reads the wrong lines.");
+
+		List<string> violations =
+		[
+			.. names
+				.Where(name => IsPrefixed(name, "Command") || (name.StartsWith('I') && IsPrefixed(name[1..], "Command")))
+				.Distinct(StringComparer.Ordinal)
+				.Order(StringComparer.Ordinal)
+				.Select(name =>
+					$"{name} starts with Command, which Nickelony.Toolkit.Commands owns. Name a type of the key bindings after the key binding, such as KeyBindingCatalog."
+				),
+		];
+
+		Assert.IsEmpty(violations, "Key-binding types named Command:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
+	}
+
+	// A type line of a baseline is the declared name with no signature: a member carries "->" or a parameter list, and a modifier precedes the name.
+	private static string? DeclaredTypeName(string line)
+	{
+		if (line.Length == 0 || line[0] == '#' || line.Contains("->", StringComparison.Ordinal) || line.Contains('(', StringComparison.Ordinal))
+			return null;
+
+		string declared = line[(line.LastIndexOf(' ') + 1)..];
+		int generic = declared.IndexOf('<', StringComparison.Ordinal);
+
+		if (generic >= 0)
+			declared = declared[..generic];
+
+		return declared[(declared.LastIndexOf('.') + 1)..];
+	}
 	private static bool IsTextPrefixed(string name) => IsPrefixed(name, "Text") || (name.StartsWith('I') && IsPrefixed(name[1..], "Text"));
 
 	private static bool IsPrefixed(string name, string prefix) =>
