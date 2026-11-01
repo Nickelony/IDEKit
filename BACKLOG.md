@@ -107,6 +107,16 @@ whose event or delegate type differs per engine, or a divergence at three or mor
 
 Done when the guide states the triggers and each seam in the bindings meets one of them or is folded into its caller.
 
+### REPO-27 - Two client and provider tests that fail under full-run load
+**P4 · test hygiene**
+
+`DocumentOperations_ConcurrentOpenUpdateCloseOnDistinctDocuments_StayConsistent` in `Nickelony.Lsp.Provider.Tests` and
+`DiagnosticsCoalescer_DoesNotCoalesceNonFileUrisThatDifferOnlyByCase` in `Nickelony.Lsp.Client.Tests` fail now and
+then in a full run and pass alone, so each failure costs a rerun before it can be judged.
+
+Done when a full run on a loaded machine repeats both tests with no failure, or each failure is traced to a defect and
+fixed.
+
 ## Nickelony.Lsp.Client
 
 ### CLIENT-1 - Host seams for show-document, telemetry and dynamic registration
@@ -556,6 +566,19 @@ alternative would be a new init-only property beside it.
 
 Done when a measurement of the copy cost on a large document decides whether a snapshot alternative is needed.
 
+## Nickelony.Lsp.Server
+
+### SERVER-1 - A language server over the editor contracts
+**P3 · feature**
+
+`Nickelony.Lsp.Server` references `Nickelony.Lsp.Protocol` and not `Nickelony.Lsp.Client`. It could implement the same
+`Nickelony.CodeKit.LanguageFeatures` contracts an in-process provider does, so one provider serves a host's editor and
+VS Code. The protocol converters were built for reading, and nothing tests their output, so a server that writes the
+messages needs that coverage first.
+
+Done when a provider written against the contracts answers both an in-process editor and an LSP client over stdio, and
+tests write each message type that the server sends and compare the JSON.
+
 ## Nickelony.CodeKit.Text and Nickelony.CodeKit.Editor
 
 ### CORE-1 - `IncrementalLineStateCache` span-based transition delegate
@@ -918,6 +941,30 @@ creates one. Add tests that write through and move a path that is a symlink, for
 where the process may not create a link.
 
 Done when a test fails if a write or a move follows the link.
+
+### WS-61 - An atomic file writer outside the document store
+**P3 · feature**
+
+`AtomicFileWriter` in `Nickelony.CodeKit.Documents` flushes a staged file to the device and publishes it with a
+replace or a move, so the destination is always whole. TombLib's `Prj2Writer` and `Wad2Writer` delete the original and
+then move a `.tmp` file in, so a crash between the two leaves no file under that name. The writer is internal, so it can
+move into a `Nickelony.Toolkit.*` package that Documents references with no break, but it needs a result type free of
+`FileStamp` first. Additive.
+
+Done when an application with no code editor can write a file through the Toolkit package, `Nickelony.CodeKit.Documents`
+uses it, and a test shows that a write which fails before the publish leaves the old file whole.
+
+### WS-62 - The view coordinator soak test shows empty views
+**P3 · bug**
+
+`Soak_ConcurrentOperationsOnOwnAndSharedDocuments_UpholdTheCoordinatorInvariants` in `Nickelony.CodeKit.Documents.Views.Tests`
+fails now and then in a full run under load, and passes when it runs alone. Its failure with seed 11775539 had the views
+`shared-1-b` and `shared-2-a` showing `''` where the document held `shared0-342`. It has failed in two separate
+sessions of full runs. The cause may be a real ordering defect in `DocumentViewCoordinator`, in which a view misses the
+last text of its document, and not only the load on the test.
+
+Done when the seed reproduces the failure, or a stress run of the test fails no more under load, and the cause is fixed
+in the coordinator or named as a limit of the fake view, with a test that pins it.
 
 ## Nickelony.CodeKit editor bindings (Wpf and Avalonia)
 
@@ -1456,6 +1503,17 @@ both sample heads decides first whether moving the pointer onto the popup counts
 Done when a drive of both sample heads moves the pointer from a hover target onto the popup and reads it, the popup
 closes once the pointer leaves both, and a test pins each default.
 
+### EDITOR-140 - UI Automation names for the Avalonia menu items
+**P3 · feature**
+
+A drive of the Avalonia sample that read the window through UI Automation found the menu items without a name, while
+the palette rows carry one (`Title, Category, Shortcut`). A screen reader and a drive tool cannot tell the items apart.
+The sample builds each menu header as an `AccessText`, which is the first suspect; the cause has not been confirmed. The
+code-action menu of the binding uses the standard `MenuItem` container and needs the same check.
+
+Done when a test reads the automation name of each menu item of the Avalonia sample and of a code-action menu, and the
+name is the caption without its access key.
+
 ## Nickelony.CodeKit.LanguageFeatures and Nickelony.CodeKit.LanguageFeatures.Controllers
 
 ### INTEL-1 - Snippet parser linearization
@@ -1662,7 +1720,7 @@ and the window of each binding draws the label struck through.
 **P3 · feature**
 
 `WorkspaceSymbolQuickPickProvider` asks the providers in parallel, drops the duplicates, merges in provider order and contains a failing
-provider, and a consumer without a quick pick, such as the agent tool of AGENT-3, would repeat that. Move the asking, the merge, the
+provider, and a consumer without a quick pick, such as the workspace-symbols command of AGENT-3, would repeat that. Move the asking, the merge, the
 duplicate rule and the containment into an engine-free type below the quick pick in `Nickelony.CodeKit.LanguageFeatures` that implements
 `IWorkspaceSymbolProvider` over a list of providers, and let the quick-pick provider call it. Additive.
 
@@ -1773,13 +1831,6 @@ the guide with what the sample does.
 
 Done when the guide and the sample agree, and, with the helper, a test pins each of the three triggers on both adapters.
 
-### KEYS-7 - `CommandCatalog.TryGetDescriptor(string serializedId)`
-**P3 · feature**
-
-`KeyBindingService` keeps a parallel set of cataloged identifiers, and the service and the conflict detector
-scan override entries against it in three operations; a serialized-identifier lookup would remove the
-parallel set. Add it when a host needs the lookup as well.
-
 ### KEYS-10 - KeyBindingOutcome.Conflict owner data
 **P3 · feature**
 
@@ -1820,12 +1871,6 @@ Measure before changing a path this small.
 
 A proposal builds a full candidate snapshot and rebuilds the whole map set to answer a question; a structural pre-check could short-circuit
 the common "the chord is free" case.
-
-### KEYS-21 - A non-generic convenience facade (or builder)
-**P3 · feature**
-
-Adopting the generic `KeyBindingService<TCommandId>` is verbose for a host with a single command model. Add a
-non-generic facade (or builder). The change is additive.
 
 ### KEYS-22 - Localized display text
 **P3 · feature**
@@ -1997,6 +2042,108 @@ is a binary break of `IProcessRunner`, so the override goes on the request.
 
 Done when a per-call grace-period override exists as request members and a test covers it.
 
+## Nickelony.Toolkit.LocalPaths
+
+### PATH-1 - The on-disk casing of a path
+**P3 · feature**
+
+`PathResolver` in NG_Scripter.NET finds the real casing of a path, so a path written on Windows opens on a
+case-sensitive file system. The spelling named wins, then the ordinal-first match, a missing segment keeps its casing,
+and one resolver lists each folder once. Port it beside `LocalPath`, which stays free of disk access, with its tests.
+`FileListTracker` in `Nickelony.Toolkit.QuickPick.Files` takes it up, because its `ToSpellingOnDisk` returns the first
+match in listing order. `HaveSameFileName` and `EnumerateFilesInsensitive` of NG_Scripter.NET stay behind, because the
+base library covers them. Additive.
+
+Done when the resolver and its ported tests run in the LocalPaths test project, a test resolves a path written in
+another casing to its spelling on disk, and `FileListTracker` picks the entry that the resolver picks.
+
+## Nickelony.Toolkit.FuzzyMatching
+
+### FUZZY-1 - A typo-tolerant matcher
+**P3 · feature**
+
+Tomb Editor's `Levenshtein.DistanceSubstring` finds the best approximate occurrence of a query inside a longer string:
+a start after whitespace costs 0, a start inside a word costs 1, and the end is free. `FuzzyMatcher` needs each typed
+character in order, so this fills a real gap, and it replaces two copies in Tomb Editor. Port it with those costs
+unchanged, because a different cost shifts a threshold such as `< 2`. Additive.
+
+Done when tests pin a cost of 0 for a start after whitespace, 1 for a start inside a word and a free end, and a query
+with a typo matches where `FuzzyMatcher` does not.
+
+## Nickelony.Toolkit.Localization
+
+### LOC-1 - A localization package that reports its own defects
+**P3 · feature**
+
+Tomb Editor's localization (`Localizer`, `LocalizeExtension`, `ILocalizationService` and `LocalizationService` in
+`TombLib.WPF`, 570 lines) becomes `Nickelony.Toolkit.Localization` with `.Wpf` and `.Avalonia` adapters. Only
+`LocalizeExtension` touches WPF. Nothing is fixed in Tomb Editor before the port, so the findings below wait for it.
+
+The design is sound and close to common practice, so the port keeps it: per-language folders with JSON files as
+namespaces match i18next, keys scoped by type match `IStringLocalizer<T>`, and `{Localize Title}` is about as short as
+a key gets.
+
+A static check of the real `Localizer.cs` found that 70 of the 1,064 lookups it can check do not resolve, and the
+silent fallback hides them:
+
+- 43 fail because `Localizer` trims `Window`, `View`, `Page` or `Dialog` from the second key segment, while nine JSON
+  sections keep that suffix. `TombLib.GeometryIOSettingsWindow.SwapXYAxes` returns `SwapXYAxes` and not
+  `Swap X / Y axes`. Those sections hold 260 strings that no key can reach, 158 of them in `MainWindow`.
+- 18 name keys that do not exist, such as `~Generic.Browse` and `~Common.Close`. They read correctly in English only
+  because the fallback shows the last key segment, so they would never be translated.
+- 9 lack their file prefix: `~LevelSettings.ColumnFlipUV` should be `~TombEditor.LevelSettings.ColumnFlipUV`.
+
+The view-model tests mock the service, so they cannot see any of this. The port must:
+
+- Report a missing key, and ship a key check that compares the keys in use against the files. A throwaway check took
+  about 60 lines.
+- Use class names as written, trimming only `ViewModel`, and drop the suffix rule that caused the defect.
+- Replace the 57 `WithKeysFor(this)` calls with a scope taken from the type, as `IStringLocalizer<T>` does, and
+  implement that interface. `WithKeysFor` changes its own instance today, which is safe only because the service is
+  transient.
+- Honor the `~` rule in `LocalizationService`, which its interface documents and its code ignores.
+- Take from the host what `Localizer` hard-codes: the five preloaded file names, the folder beside the executing
+  assembly, and the suffixes.
+- Turn the singleton with a private constructor into an instance, with a default that the markup extension reads.
+- Flatten the JSON into a dictionary at load, which removes the lock and the file reads inside an indexer getter.
+- Add a fallback language, with standard tags such as `pt-BR` falling back to `pt` and `en`, in place of `EN`.
+- Report a broken file, which `LoadJsonFile` swallows.
+- Add plurals by CLDR rules and named placeholders, because Polish has several plural forms and `{0} items`,
+  `camera(s)` and paired single and multiple keys do not translate. A bad placeholder in a translated string must not
+  throw at run time.
+- Remove the one-binding `MultiBinding` and the commented-out hotkey code from `LocalizeExtension`.
+
+English is the only language this system has loaded, and nothing switches the language at run time, so a
+pseudo-language test proves switching, fallback and layout before the API is called stable. TombIDE's older XML system
+holds real Polish strings to test with. Tomb Editor takes 838 markup uses in 62 XAML files, mostly by changing a
+namespace.
+
+Done when a test of the key check fails on a key that does not resolve, a missing key is reported, `pt-BR` falls back
+to `pt` and then `en`, a Polish plural selects its form by the CLDR rules, a bad placeholder does not throw, and a
+pseudo-language run switches the language and keeps the layout in both adapters.
+
+## Shell integration packages
+
+### SHELL-1 - File association and executable icons as Toolkit packages
+**P3 · feature**
+
+`MiniFileAssociation` and `IconUtilities` fit as `Nickelony.Toolkit.FileAssociation` and
+`Nickelony.Toolkit.ExecutableIcons`. Moving means new ids, a deprecation of the old packages that points at the new
+ones, and dropping consumers below the floor. Their sources are not on this machine.
+
+Done when each new package has its own tests and the old packages point at them.
+
+### SHELL-2 - Non-Windows support for file association and executable icons
+**P3 · feature**
+
+Builds on SHELL-1. `IconUtilities` depends on `System.Drawing.Common`, so its port returns bytes from managed code.
+`MiniFileAssociation` is a redesign: Linux works through `.desktop` files and `xdg-mime`, while macOS declares
+associations in the app bundle's `Info.plist`, so `SetAssociation(extension, openWith, description, iconPath)` cannot
+map onto it.
+
+Done when the icon package reads an icon from an executable with no `System.Drawing.Common` reference, and the
+association package has an API that the Linux and macOS models both fit, covered by tests.
+
 ## Agent support
 
 An agent brings its own file, search and shell tools, so these entries add only what the IDE alone can supply. Each
@@ -2081,3 +2228,69 @@ document of the sample language.
 
 Done when a test renames `shout` in that declaration, the qualifier stays, and the call in a second open document
 follows.
+
+### AGENT-7 - Lua over the command catalog
+**P3 · feature**
+
+Generate Lua bindings for the commands of a catalog, and add a `run_script` tool to the bridge so an agent can batch
+edits in one call. It changes no command: a script runs each command through the runner. Tomb Editor has no Lua
+runtime in any project file today.
+
+Done when a test runs a script that calls two commands of a catalog through the runner and returns the answer of the
+second, and each of the two calls raises `Ran`.
+
+### AGENT-8 - The answer of a command, and several commands, in one description
+**P3 · feature**
+
+`describe_command` returns the schema of the arguments and nothing about the answer, so an agent learns the shape of a
+result only by running the command, and it reads ten commands in ten calls. Add a `ResultSchema` to `CommandDescriptor`,
+generated from the result type as `ParameterSchema` is, with a `result` member in the `describe_command` answer, and let
+the tool take several ids. Additive.
+
+Done when a test describes a typed command and reads a `result` schema that matches the type, a command without a
+result has no `result` member, and a call with two ids answers both, with an unknown id answering `NotFound` and not
+hiding the other.
+
+### AGENT-9 - Failures that tell the caller what to do
+**P3 · feature**
+
+A handler that rejects an argument after it bound, such as a room id that does not exist, can only throw, and the runner
+ends the run as `Failed`, which reads as a defect of the host. Let a handler-side exception end a run as
+`InvalidArguments` with its message as the reason, as `CommandUnavailableException` does for `Unavailable`.
+
+The bridge refuses a preset with "Run that command", because the descriptor does not expose the command that the preset
+fills in. Add a public `CommandDescriptor.PresetTargetId`, `null` for a command that is not a preset, and name the id in
+the refusal. Additive.
+
+Done when a test ends a run as `InvalidArguments` from inside a handler, and a bridge test reads the id of the target
+command in the refusal of a preset.
+
+### AGENT-10 - A bridge event for a connected agent
+**P3 · feature**
+
+`CommandMcpServer` raises no event, so a host cannot show that an agent is attached or tell the user when one connects
+or leaves. The audit trail of the runs is `CommandRunner.Ran`. Add an event of the server for a session that opens and
+for one that ends, and say in its documentation on which thread it runs. Additive.
+
+Done when a test connects and disconnects an MCP client and reads one event for each.
+
+### AGENT-11 - `JsonTypeInfo` overloads for native AOT
+**P4 · feature**
+
+The schema and the argument binding of `CommandDescriptor.Create` read the argument and result types by reflection, which
+native AOT trims. Add overloads that take a `JsonTypeInfo<TArguments>` and a `JsonTypeInfo<TResult>` from a
+source-generated context. Additive.
+
+Done when a test creates and runs a command through a source-generated context, and its schema equals the one that the
+reflection overload produces for the same type.
+
+### AGENT-12 - A read-only `query_command` tool
+**P3 · decision**
+
+An MCP client approves a tool as a whole, so a host cannot let an agent run a `Query` without letting it run an
+`Action`: both go through `run_command`. A separate read-only `query_command` tool, annotated as read-only, would allow
+the first apart from the second. It changes the fixed set of three tools that the bridge offers, so the owner decides
+it.
+
+Done when the owner has decided; if the tool is added, an MCP client test lists it as read-only, runs a `Query`
+through it, and sees an `Action` refused.
