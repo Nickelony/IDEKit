@@ -15,27 +15,27 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\src\IDEKit\Nickelony.IDEKit.Core\Nickelony.IDEKit.Core.csproj" />
-		<ProjectReference Include="..\..\src\IDEKit\Nickelony.IDEKit.FileWatching\Nickelony.IDEKit.FileWatching.csproj" />
-		<ProjectReference Include="..\..\src\IDEKit\Nickelony.IDEKit.LanguageFeatures\Nickelony.IDEKit.LanguageFeatures.csproj" />
-		<ProjectReference Include="..\..\src\IDEKit\Nickelony.IDEKit.LanguageFeatures.Controllers\Nickelony.IDEKit.LanguageFeatures.Controllers.csproj" />
-		<ProjectReference Include="..\..\src\IDEKit\Nickelony.IDEKit.Markdown\Nickelony.IDEKit.Markdown.csproj" />
-		<ProjectReference Include="..\..\src\IDEKit\Nickelony.IDEKit.TextMate\Nickelony.IDEKit.TextMate.csproj" />
-		<ProjectReference Include="..\..\src\IDEKit\Nickelony.IDEKit.Workspace\Nickelony.IDEKit.Workspace.csproj" />
-		<ProjectReference Include="..\..\src\IDEKit\Nickelony.IDEKit.Workspace.QuickPick\Nickelony.IDEKit.Workspace.QuickPick.csproj" />
-		<ProjectReference Include="..\..\src\IDEKit\Nickelony.IDEKit.Workspace.Views\Nickelony.IDEKit.Workspace.Views.csproj" />
-		<ProjectReference Include="..\..\src\IDEKit\Nickelony.IDEKit.Processes\Nickelony.IDEKit.Processes.csproj" />
-		<ProjectReference Include="..\..\src\KeyBindings\Nickelony.KeyBindings\Nickelony.KeyBindings.csproj" />
-		<ProjectReference Include="..\..\src\QuickPick\Nickelony.QuickPick\Nickelony.QuickPick.csproj" />
-		<ProjectReference Include="..\..\src\QuickPick\Nickelony.QuickPick.Avalonia\Nickelony.QuickPick.Avalonia.csproj" />
-		<ProjectReference Include="..\..\src\LanguageServer\Nickelony.LanguageServer.Provider.Abstractions\Nickelony.LanguageServer.Provider.Abstractions.csproj" />
-		<ProjectReference Include="..\..\src\LanguageServer\Nickelony.LanguageServer.Lua\Nickelony.LanguageServer.Lua.csproj" />
-		<ProjectReference Include="..\..\src\LanguageServer\Nickelony.LanguageServer.Roslyn\Nickelony.LanguageServer.Roslyn.csproj" />
-		<ProjectReference Include="..\..\src\IDEKit\AvaloniaEdit\Nickelony.IDEKit.AvaloniaEdit\Nickelony.IDEKit.AvaloniaEdit.csproj" />
-		<ProjectReference Include="..\..\src\IDEKit\AvaloniaEdit\Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures\Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.csproj" />
-		<ProjectReference Include="..\..\src\IDEKit\AvaloniaEdit\Nickelony.IDEKit.AvaloniaEdit.Markdown\Nickelony.IDEKit.AvaloniaEdit.Markdown.csproj" />
-		<ProjectReference Include="..\..\src\IDEKit\AvaloniaEdit\Nickelony.IDEKit.AvaloniaEdit.TextMate\Nickelony.IDEKit.AvaloniaEdit.TextMate.csproj" />
-		<ProjectReference Include="..\..\src\KeyBindings\Nickelony.KeyBindings.Avalonia\Nickelony.KeyBindings.Avalonia.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\Nickelony.CodeKit.Editor\Nickelony.CodeKit.Editor.csproj" />
+		<ProjectReference Include="..\..\src\Toolkit\Nickelony.Toolkit.FileWatching\Nickelony.Toolkit.FileWatching.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\Nickelony.CodeKit.LanguageFeatures\Nickelony.CodeKit.LanguageFeatures.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\Nickelony.CodeKit.LanguageFeatures.Controllers\Nickelony.CodeKit.LanguageFeatures.Controllers.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\Nickelony.CodeKit.Markdown\Nickelony.CodeKit.Markdown.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\Nickelony.CodeKit.TextMate\Nickelony.CodeKit.TextMate.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\Nickelony.CodeKit.Documents\Nickelony.CodeKit.Documents.csproj" />
+		<ProjectReference Include="..\..\src\Toolkit\QuickPick\Nickelony.Toolkit.QuickPick.Files\Nickelony.Toolkit.QuickPick.Files.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\Nickelony.CodeKit.Documents.Views\Nickelony.CodeKit.Documents.Views.csproj" />
+		<ProjectReference Include="..\..\src\Toolkit\Nickelony.Toolkit.Subprocess\Nickelony.Toolkit.Subprocess.csproj" />
+		<ProjectReference Include="..\..\src\Toolkit\KeyBindings\Nickelony.Toolkit.KeyBindings\Nickelony.Toolkit.KeyBindings.csproj" />
+		<ProjectReference Include="..\..\src\Toolkit\QuickPick\Nickelony.Toolkit.QuickPick\Nickelony.Toolkit.QuickPick.csproj" />
+		<ProjectReference Include="..\..\src\Toolkit\QuickPick\Nickelony.Toolkit.QuickPick.Avalonia\Nickelony.Toolkit.QuickPick.Avalonia.csproj" />
+		<ProjectReference Include="..\..\src\Lsp\Nickelony.Lsp.Provider.Abstractions\Nickelony.Lsp.Provider.Abstractions.csproj" />
+		<ProjectReference Include="..\..\src\Lsp\Nickelony.Lsp.Lua\Nickelony.Lsp.Lua.csproj" />
+		<ProjectReference Include="..\..\src\Lsp\Nickelony.Lsp.Roslyn\Nickelony.Lsp.Roslyn.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\Avalonia\Nickelony.CodeKit.Editor.Avalonia\Nickelony.CodeKit.Editor.Avalonia.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\Avalonia\Nickelony.CodeKit.LanguageFeatures.Avalonia\Nickelony.CodeKit.LanguageFeatures.Avalonia.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\Avalonia\Nickelony.CodeKit.Markdown.Avalonia\Nickelony.CodeKit.Markdown.Avalonia.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\Avalonia\Nickelony.CodeKit.TextMate.Avalonia\Nickelony.CodeKit.TextMate.Avalonia.csproj" />
+		<ProjectReference Include="..\..\src\Toolkit\KeyBindings\Nickelony.Toolkit.KeyBindings.Avalonia\Nickelony.Toolkit.KeyBindings.Avalonia.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

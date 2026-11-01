@@ -1,6 +1,6 @@
 # LanguageServer client guide
 
-`Nickelony.LanguageServer.Client` hosts a language server process and runs LSP JSON-RPC over it, as the protocol client
+`Nickelony.Lsp.Client` hosts a language server process and runs LSP JSON-RPC over it, as the protocol client
 of the Nickelony Language Server family. This guide is its host-facing reference: it owns the transport seam,
 capability negotiation, the protocol wire-shape conventions, and the client's limitations.
 
@@ -8,7 +8,7 @@ The lifecycle, threading, restart, failure-classification, and disposal contract
 integration guide](ConsumerIntegration.md). The machinery behind those contracts is in the [LanguageServer
 internals guide](LanguageServerInternals.md). A host that wants editor-facing language features consumes a
 provider package such as
-[`Nickelony.LanguageServer.Lua`](https://www.nuget.org/packages/Nickelony.LanguageServer.Lua) instead.
+[`Nickelony.Lsp.Lua`](https://www.nuget.org/packages/Nickelony.Lsp.Lua) instead.
 
 ## Position
 
@@ -21,7 +21,7 @@ The client takes the local-path rules of `LocalPath` from `Nickelony.Toolkit.Loc
 nothing, and `DocumentUriConversion` converts between those paths and file URIs.
 
 The stateful provider machinery - tracked documents, the operation scheduler, workspace watching, response
-mapping, and semantic-token decoding - lives in `Nickelony.LanguageServer.Provider`.
+mapping, and semantic-token decoding - lives in `Nickelony.Lsp.Provider`.
 
 ## The transport seam
 
@@ -69,7 +69,7 @@ includes the executable path.
 ## Capability negotiation
 
 After `initialize` completes, the client publishes one immutable capability snapshot,
-[`NegotiatedServerCapabilities`](https://github.com/Nickelony/LanguageServer/blob/main/src/LanguageServer/Nickelony.LanguageServer.Client/NegotiatedServerCapabilities.cs),
+[`NegotiatedServerCapabilities`](https://github.com/Nickelony/Toolkit/blob/main/src/Lsp/Nickelony.Lsp.Client/NegotiatedServerCapabilities.cs),
 through `ILanguageServerClient.NegotiatedCapabilities`. It carries:
 
 - `TextDocumentSyncKind`, `SemanticTokenTypes`, and `SemanticTokenModifiers`.
@@ -94,7 +94,7 @@ The `initialize` payload is normalized to the capabilities the client services:
 
 Every LSP DTO and its `JsonConverter` lives in the `Nickelony.Lsp.Protocol` package, one folder per feature, in
 the `Nickelony.Lsp.Protocol` namespace. A host that drives a provider imports
-`Nickelony.LanguageServer.Client` only; protocol-level code, such as a custom request sent through
+`Nickelony.Lsp.Client` only; protocol-level code, such as a custom request sent through
 `SendRequestAsync`, imports the wire namespace as well. The wire model is the contract between the client and
 the provider framework, and it is a package of its own, so code that reads or writes the same messages takes it
 without taking the client. The converters are internal: `LspSerialization` is the one public entry point, and it
@@ -136,10 +136,10 @@ builds the serializer options that read and write the messages. The conventions:
 - The DTOs and converters are maintained by hand against the LSP specification, because no protocol package
   supplies this subset without an unwanted dependency.
 - No type here references a shared editor model; a new bridge between an LSP payload and an editor payload
-  belongs to `Nickelony.LanguageServer.Provider`.
+  belongs to `Nickelony.Lsp.Provider`.
 - The semantic-token wire shapes are wire-only: the raw `int[]` stream and the tolerant response payload live in
   the `SemanticTokens` folder of `Nickelony.Lsp.Protocol`, and the decoded offset-based `SemanticToken` model lives in
-  `Nickelony.IDEKit.LanguageFeatures`.
+  `Nickelony.CodeKit.LanguageFeatures`.
 - `MarkupContentPayload` types every markup member. A documentation member reads the protocol's
   `string | MarkupContent`, where a bare string is plain text. `HoverResponse.Contents` is a list of them that reads
   `MarkupContent`, `MarkedString` and `MarkedString[]`, where a bare string is Markdown and a `{ language, value }`
@@ -184,7 +184,7 @@ names no structure for the shape:
 
 The wire shapes for `textDocument/didOpen`, `didChange`, and `didClose` live in the `Synchronization` folder of `Nickelony.Lsp.Protocol`. The
 stateful tracker of the documents, with its request leases and close outcomes, is internal to
-`Nickelony.LanguageServer.Provider`.
+`Nickelony.Lsp.Provider`.
 
 ## Server events
 
@@ -274,7 +274,7 @@ A malformed protocol payload follows a per-feature tolerance policy:
 - **`window/showDocument` and `telemetry/event` have no hook.** The client logs the telemetry event at debug level and
   does not handle `window/showDocument`, which a server then sees as an unknown method.
 - **The `textDocumentSync` options `openClose`, `save`, `willSave`, and `willSaveWaitUntil` are not modeled.** The
-  client sends no document notification itself: `Nickelony.LanguageServer.Provider` sends `didOpen`/`didClose`
+  client sends no document notification itself: `Nickelony.Lsp.Provider` sends `didOpen`/`didClose`
   even when the server advertises `openClose: false`, and `save: true` never triggers a `didSave`.
 - **Child-process lifetime binding uses a Windows job object.** On other platforms the client relies on the
   graceful `shutdown`/`exit` teardown, which waits a short grace period for the process to exit on its own after
@@ -284,13 +284,13 @@ A malformed protocol payload follows a per-feature tolerance policy:
   an empty snapshot and pushes an empty `workspace/didChangeConfiguration` payload.
 - **Pull diagnostics is modeled at the wire level only.** The client ships the `textDocument/diagnostic` request
   payload, the full and unchanged report shapes, and raises `DiagnosticRefreshRequested`. The request-and-apply
-  loop that refreshes a host's diagnostics cache lives in `Nickelony.LanguageServer.Provider`, which runs it for a
+  loop that refreshes a host's diagnostics cache lives in `Nickelony.Lsp.Provider`, which runs it for a
   server that advertises `diagnosticProvider`.
 - **The `Lua` provider consumes push diagnostics only.** Its client capabilities advertise no pull support, and
   `textDocument/publishDiagnostics` is its only delivery model.
 - **The send surface stays generic.** The client exposes `SendRequestAsync<TResult>`/`SendNotificationAsync` plus
   the records of `Nickelony.Lsp.Protocol`, not a per-feature typed facade (that lives in
-  `Nickelony.LanguageServer.Provider`/`Nickelony.LanguageServer.Lua`). `LspMethodNames` holds the method strings
+  `Nickelony.Lsp.Provider`/`Nickelony.Lsp.Lua`). `LspMethodNames` holds the method strings
   those two members take, and a host sends only the client-to-server methods: the client sends the lifecycle
   methods and handles every server-to-client method itself. A payload a host builds itself must be
   serialized with `LspSerialization.ForPayloads()`, because the client normalizes only the

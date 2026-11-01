@@ -1,0 +1,203 @@
+#nullable enable
+Nickelony.Toolkit.QuickPick.IQuickPickProvider
+Nickelony.Toolkit.QuickPick.IQuickPickProvider.AcceptAsync(Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Nickelony.Toolkit.QuickPick.IQuickPickProvider.CancelPreview() -> void
+Nickelony.Toolkit.QuickPick.IQuickPickProvider.EmptyText.get -> string!
+Nickelony.Toolkit.QuickPick.IQuickPickProvider.FilterMode.get -> Nickelony.Toolkit.QuickPick.QuickPickFilterMode
+Nickelony.Toolkit.QuickPick.IQuickPickProvider.GetFilterText(string! query) -> string!
+Nickelony.Toolkit.QuickPick.IQuickPickProvider.GetItemsAsync(Nickelony.Toolkit.QuickPick.QuickPickRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.QuickPickItem!>!>!
+Nickelony.Toolkit.QuickPick.IQuickPickProvider.Name.get -> string!
+Nickelony.Toolkit.QuickPick.IQuickPickProvider.OnDeactivated() -> void
+Nickelony.Toolkit.QuickPick.IQuickPickProvider.Placeholder.get -> string!
+Nickelony.Toolkit.QuickPick.IQuickPickProvider.Prefix.get -> string!
+Nickelony.Toolkit.QuickPick.IQuickPickProvider.Preview(Nickelony.Toolkit.QuickPick.QuickPickItem! item) -> void
+Nickelony.Toolkit.QuickPick.IQuickPickProvider.QueryDebounceDelay.get -> System.TimeSpan?
+Nickelony.Toolkit.QuickPick.IQuickPickProvider.RecentGroup.get -> Nickelony.Toolkit.QuickPick.QuickPickGroup?
+Nickelony.Toolkit.QuickPick.IQuickPickRecentStore
+Nickelony.Toolkit.QuickPick.IQuickPickRecentStore.Load() -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<string!>!>!
+Nickelony.Toolkit.QuickPick.IQuickPickRecentStore.Save(System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<string!>!>! keysByPrefix) -> bool
+Nickelony.Toolkit.QuickPick.LineColumnQuery
+Nickelony.Toolkit.QuickPick.LineColumnQuery.Column.get -> int?
+Nickelony.Toolkit.QuickPick.LineColumnQuery.Column.init -> void
+Nickelony.Toolkit.QuickPick.LineColumnQuery.Deconstruct(out int Line, out int? Column) -> void
+Nickelony.Toolkit.QuickPick.LineColumnQuery.Equals(Nickelony.Toolkit.QuickPick.LineColumnQuery other) -> bool
+Nickelony.Toolkit.QuickPick.LineColumnQuery.Line.get -> int
+Nickelony.Toolkit.QuickPick.LineColumnQuery.Line.init -> void
+Nickelony.Toolkit.QuickPick.LineColumnQuery.LineColumnQuery() -> void
+Nickelony.Toolkit.QuickPick.LineColumnQuery.LineColumnQuery(int Line, int? Column) -> void
+Nickelony.Toolkit.QuickPick.OpenTabDescriptor
+Nickelony.Toolkit.QuickPick.OpenTabDescriptor.<Clone>$() -> Nickelony.Toolkit.QuickPick.OpenTabDescriptor!
+Nickelony.Toolkit.QuickPick.OpenTabDescriptor.DocumentId.get -> string!
+Nickelony.Toolkit.QuickPick.OpenTabDescriptor.Equals(Nickelony.Toolkit.QuickPick.OpenTabDescriptor? other) -> bool
+Nickelony.Toolkit.QuickPick.OpenTabDescriptor.IsUnsaved.get -> bool
+Nickelony.Toolkit.QuickPick.OpenTabDescriptor.OpenTabDescriptor(string! title, string! documentId, bool isUnsaved) -> void
+Nickelony.Toolkit.QuickPick.OpenTabDescriptor.Tag.get -> object?
+Nickelony.Toolkit.QuickPick.OpenTabDescriptor.Tag.init -> void
+Nickelony.Toolkit.QuickPick.OpenTabDescriptor.Title.get -> string!
+Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest
+Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest.<Clone>$() -> Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest!
+Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest.Equals(Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest? other) -> bool
+Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest.Item.get -> Nickelony.Toolkit.QuickPick.QuickPickItem!
+Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest.Query.get -> string!
+Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest.QuickPickAcceptRequest(Nickelony.Toolkit.QuickPick.QuickPickItem! item, string! query) -> void
+Nickelony.Toolkit.QuickPick.QuickPickController
+Nickelony.Toolkit.QuickPick.QuickPickController.AcceptAsync() -> System.Threading.Tasks.Task<bool>!
+Nickelony.Toolkit.QuickPick.QuickPickController.Changed -> System.EventHandler?
+Nickelony.Toolkit.QuickPick.QuickPickController.Dismiss() -> void
+Nickelony.Toolkit.QuickPick.QuickPickController.Dispose() -> void
+Nickelony.Toolkit.QuickPick.QuickPickController.MoveActive(int delta, bool wrap = true) -> bool
+Nickelony.Toolkit.QuickPick.QuickPickController.Open(string! text = "") -> void
+Nickelony.Toolkit.QuickPick.QuickPickController.QuickPickController(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.QuickPickMode!>! modes, Nickelony.Toolkit.QuickPick.IQuickPickRecentStore? recentStore = null, System.Action<System.Exception!>? reportFault = null, Nickelony.Toolkit.QuickPick.QuickPickControllerOptions? options = null, System.TimeProvider? timeProvider = null) -> void
+Nickelony.Toolkit.QuickPick.QuickPickController.Refresh() -> void
+Nickelony.Toolkit.QuickPick.QuickPickController.SetActiveRow(int rowIndex) -> bool
+Nickelony.Toolkit.QuickPick.QuickPickController.SetText(string! text) -> void
+Nickelony.Toolkit.QuickPick.QuickPickController.State.get -> Nickelony.Toolkit.QuickPick.QuickPickPresentationState!
+Nickelony.Toolkit.QuickPick.QuickPickControllerOptions
+Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.<Clone>$() -> Nickelony.Toolkit.QuickPick.QuickPickControllerOptions!
+Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.BusyDelay.get -> System.TimeSpan
+Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.BusyDelay.init -> void
+Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.EnableHelpMode.get -> bool
+Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.EnableHelpMode.init -> void
+Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.Equals(Nickelony.Toolkit.QuickPick.QuickPickControllerOptions? other) -> bool
+Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.HelpModeEmptyText.get -> string!
+Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.HelpModeEmptyText.init -> void
+Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.HelpModePlaceholder.get -> string!
+Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.HelpModePlaceholder.init -> void
+Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.MaxItemCount.get -> int
+Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.MaxItemCount.init -> void
+Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.MaxRecentCount.get -> int
+Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.MaxRecentCount.init -> void
+Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.QueryDebounceDelay.get -> System.TimeSpan
+Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.QueryDebounceDelay.init -> void
+Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.QuickPickControllerOptions() -> void
+Nickelony.Toolkit.QuickPick.QuickPickFilterMode
+Nickelony.Toolkit.QuickPick.QuickPickFilterMode.Fuzzy = 0 -> Nickelony.Toolkit.QuickPick.QuickPickFilterMode
+Nickelony.Toolkit.QuickPick.QuickPickFilterMode.None = 2 -> Nickelony.Toolkit.QuickPick.QuickPickFilterMode
+Nickelony.Toolkit.QuickPick.QuickPickFilterMode.Path = 1 -> Nickelony.Toolkit.QuickPick.QuickPickFilterMode
+Nickelony.Toolkit.QuickPick.QuickPickFilterMode.RankOnly = 3 -> Nickelony.Toolkit.QuickPick.QuickPickFilterMode
+Nickelony.Toolkit.QuickPick.QuickPickFilterMode.Words = 4 -> Nickelony.Toolkit.QuickPick.QuickPickFilterMode
+Nickelony.Toolkit.QuickPick.QuickPickGroup
+Nickelony.Toolkit.QuickPick.QuickPickGroup.<Clone>$() -> Nickelony.Toolkit.QuickPick.QuickPickGroup!
+Nickelony.Toolkit.QuickPick.QuickPickGroup.Equals(Nickelony.Toolkit.QuickPick.QuickPickGroup? other) -> bool
+Nickelony.Toolkit.QuickPick.QuickPickGroup.Id.get -> string!
+Nickelony.Toolkit.QuickPick.QuickPickGroup.Label.get -> string?
+Nickelony.Toolkit.QuickPick.QuickPickGroup.Order.get -> int
+Nickelony.Toolkit.QuickPick.QuickPickGroup.QuickPickGroup(string! id, string? label = null, bool showsCount = false, int order = 0) -> void
+Nickelony.Toolkit.QuickPick.QuickPickGroup.ShowsCount.get -> bool
+Nickelony.Toolkit.QuickPick.QuickPickItem
+Nickelony.Toolkit.QuickPick.QuickPickItem.<Clone>$() -> Nickelony.Toolkit.QuickPick.QuickPickItem!
+Nickelony.Toolkit.QuickPick.QuickPickItem.Description.get -> string?
+Nickelony.Toolkit.QuickPick.QuickPickItem.Description.init -> void
+Nickelony.Toolkit.QuickPick.QuickPickItem.DescriptionHighlights.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FuzzyMatching.MatchRange>!
+Nickelony.Toolkit.QuickPick.QuickPickItem.DescriptionHighlights.init -> void
+Nickelony.Toolkit.QuickPick.QuickPickItem.Detail.get -> string?
+Nickelony.Toolkit.QuickPick.QuickPickItem.Detail.init -> void
+Nickelony.Toolkit.QuickPick.QuickPickItem.Equals(Nickelony.Toolkit.QuickPick.QuickPickItem? other) -> bool
+Nickelony.Toolkit.QuickPick.QuickPickItem.Group.get -> Nickelony.Toolkit.QuickPick.QuickPickGroup?
+Nickelony.Toolkit.QuickPick.QuickPickItem.Group.init -> void
+Nickelony.Toolkit.QuickPick.QuickPickItem.IconKey.get -> string?
+Nickelony.Toolkit.QuickPick.QuickPickItem.IconKey.init -> void
+Nickelony.Toolkit.QuickPick.QuickPickItem.IsEnabled.get -> bool
+Nickelony.Toolkit.QuickPick.QuickPickItem.IsEnabled.init -> void
+Nickelony.Toolkit.QuickPick.QuickPickItem.Key.get -> string!
+Nickelony.Toolkit.QuickPick.QuickPickItem.Label.get -> string!
+Nickelony.Toolkit.QuickPick.QuickPickItem.LabelHighlights.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FuzzyMatching.MatchRange>!
+Nickelony.Toolkit.QuickPick.QuickPickItem.LabelHighlights.init -> void
+Nickelony.Toolkit.QuickPick.QuickPickItem.QuickPickItem(string! key, string! label) -> void
+Nickelony.Toolkit.QuickPick.QuickPickItem.Tag.get -> object?
+Nickelony.Toolkit.QuickPick.QuickPickItem.Tag.init -> void
+Nickelony.Toolkit.QuickPick.QuickPickItem.TrailingText.get -> string?
+Nickelony.Toolkit.QuickPick.QuickPickItem.TrailingText.init -> void
+Nickelony.Toolkit.QuickPick.QuickPickMode
+Nickelony.Toolkit.QuickPick.QuickPickMode.<Clone>$() -> Nickelony.Toolkit.QuickPick.QuickPickMode!
+Nickelony.Toolkit.QuickPick.QuickPickMode.Equals(Nickelony.Toolkit.QuickPick.QuickPickMode? other) -> bool
+Nickelony.Toolkit.QuickPick.QuickPickMode.Prefix.get -> string?
+Nickelony.Toolkit.QuickPick.QuickPickMode.Provider.get -> Nickelony.Toolkit.QuickPick.IQuickPickProvider!
+Nickelony.Toolkit.QuickPick.QuickPickMode.QuickPickMode(Nickelony.Toolkit.QuickPick.IQuickPickProvider! provider, string? prefix = null) -> void
+Nickelony.Toolkit.QuickPick.QuickPickPresentationState
+Nickelony.Toolkit.QuickPick.QuickPickPresentationState.<Clone>$() -> Nickelony.Toolkit.QuickPick.QuickPickPresentationState!
+Nickelony.Toolkit.QuickPick.QuickPickPresentationState.ActiveItem.get -> Nickelony.Toolkit.QuickPick.QuickPickItem?
+Nickelony.Toolkit.QuickPick.QuickPickPresentationState.ActiveRowIndex.get -> int
+Nickelony.Toolkit.QuickPick.QuickPickPresentationState.ActiveRowIndex.init -> void
+Nickelony.Toolkit.QuickPick.QuickPickPresentationState.Equals(Nickelony.Toolkit.QuickPick.QuickPickPresentationState? other) -> bool
+Nickelony.Toolkit.QuickPick.QuickPickPresentationState.IsBusy.get -> bool
+Nickelony.Toolkit.QuickPick.QuickPickPresentationState.IsBusy.init -> void
+Nickelony.Toolkit.QuickPick.QuickPickPresentationState.IsOpen.get -> bool
+Nickelony.Toolkit.QuickPick.QuickPickPresentationState.IsOpen.init -> void
+Nickelony.Toolkit.QuickPick.QuickPickPresentationState.Placeholder.get -> string!
+Nickelony.Toolkit.QuickPick.QuickPickPresentationState.Placeholder.init -> void
+Nickelony.Toolkit.QuickPick.QuickPickPresentationState.QuickPickPresentationState() -> void
+Nickelony.Toolkit.QuickPick.QuickPickPresentationState.Rows.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.QuickPickRow!>!
+Nickelony.Toolkit.QuickPick.QuickPickPresentationState.Rows.init -> void
+Nickelony.Toolkit.QuickPick.QuickPickPresentationState.Text.get -> string!
+Nickelony.Toolkit.QuickPick.QuickPickPresentationState.Text.init -> void
+Nickelony.Toolkit.QuickPick.QuickPickRequest
+Nickelony.Toolkit.QuickPick.QuickPickRequest.<Clone>$() -> Nickelony.Toolkit.QuickPick.QuickPickRequest!
+Nickelony.Toolkit.QuickPick.QuickPickRequest.Equals(Nickelony.Toolkit.QuickPick.QuickPickRequest? other) -> bool
+Nickelony.Toolkit.QuickPick.QuickPickRequest.Query.get -> string!
+Nickelony.Toolkit.QuickPick.QuickPickRequest.QuickPickRequest(string! query, System.Collections.Generic.IReadOnlyList<string!>! recentKeys) -> void
+Nickelony.Toolkit.QuickPick.QuickPickRequest.RecentKeys.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.QuickPick.QuickPickRow
+Nickelony.Toolkit.QuickPick.QuickPickRow.<Clone>$() -> Nickelony.Toolkit.QuickPick.QuickPickRow!
+Nickelony.Toolkit.QuickPick.QuickPickRow.Equals(Nickelony.Toolkit.QuickPick.QuickPickRow? other) -> bool
+Nickelony.Toolkit.QuickPick.QuickPickRow.IsSelectable.get -> bool
+Nickelony.Toolkit.QuickPick.QuickPickRow.Item.get -> Nickelony.Toolkit.QuickPick.QuickPickItem?
+Nickelony.Toolkit.QuickPick.QuickPickRow.Message.get -> string?
+Nickelony.Toolkit.QuickPick.QuickPickRow.SeparatorLabel.get -> string?
+const Nickelony.Toolkit.QuickPick.OpenTabDescriptor.UnsavedIconKey = "unsaved" -> string!
+override Nickelony.Toolkit.QuickPick.LineColumnQuery.GetHashCode() -> int
+override Nickelony.Toolkit.QuickPick.OpenTabDescriptor.Equals(object? obj) -> bool
+override Nickelony.Toolkit.QuickPick.OpenTabDescriptor.GetHashCode() -> int
+override Nickelony.Toolkit.QuickPick.OpenTabDescriptor.ToString() -> string!
+override Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest.Equals(object? obj) -> bool
+override Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest.GetHashCode() -> int
+override Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest.ToString() -> string!
+override Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.GetHashCode() -> int
+override Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.ToString() -> string!
+override Nickelony.Toolkit.QuickPick.QuickPickGroup.Equals(object? obj) -> bool
+override Nickelony.Toolkit.QuickPick.QuickPickGroup.GetHashCode() -> int
+override Nickelony.Toolkit.QuickPick.QuickPickGroup.ToString() -> string!
+override Nickelony.Toolkit.QuickPick.QuickPickItem.Equals(object? obj) -> bool
+override Nickelony.Toolkit.QuickPick.QuickPickItem.GetHashCode() -> int
+override Nickelony.Toolkit.QuickPick.QuickPickItem.ToString() -> string!
+override Nickelony.Toolkit.QuickPick.QuickPickMode.Equals(object? obj) -> bool
+override Nickelony.Toolkit.QuickPick.QuickPickMode.GetHashCode() -> int
+override Nickelony.Toolkit.QuickPick.QuickPickMode.ToString() -> string!
+override Nickelony.Toolkit.QuickPick.QuickPickPresentationState.Equals(object? obj) -> bool
+override Nickelony.Toolkit.QuickPick.QuickPickPresentationState.GetHashCode() -> int
+override Nickelony.Toolkit.QuickPick.QuickPickPresentationState.ToString() -> string!
+override Nickelony.Toolkit.QuickPick.QuickPickRequest.Equals(object? obj) -> bool
+override Nickelony.Toolkit.QuickPick.QuickPickRequest.GetHashCode() -> int
+override Nickelony.Toolkit.QuickPick.QuickPickRequest.ToString() -> string!
+override Nickelony.Toolkit.QuickPick.QuickPickRow.Equals(object? obj) -> bool
+override Nickelony.Toolkit.QuickPick.QuickPickRow.GetHashCode() -> int
+override Nickelony.Toolkit.QuickPick.QuickPickRow.ToString() -> string!
+static Nickelony.Toolkit.QuickPick.LineColumnQuery.TryParse(string? text, out Nickelony.Toolkit.QuickPick.LineColumnQuery query) -> bool
+static Nickelony.Toolkit.QuickPick.LineColumnQuery.operator !=(Nickelony.Toolkit.QuickPick.LineColumnQuery left, Nickelony.Toolkit.QuickPick.LineColumnQuery right) -> bool
+static Nickelony.Toolkit.QuickPick.LineColumnQuery.operator ==(Nickelony.Toolkit.QuickPick.LineColumnQuery left, Nickelony.Toolkit.QuickPick.LineColumnQuery right) -> bool
+static Nickelony.Toolkit.QuickPick.OpenTabDescriptor.operator !=(Nickelony.Toolkit.QuickPick.OpenTabDescriptor? left, Nickelony.Toolkit.QuickPick.OpenTabDescriptor? right) -> bool
+static Nickelony.Toolkit.QuickPick.OpenTabDescriptor.operator ==(Nickelony.Toolkit.QuickPick.OpenTabDescriptor? left, Nickelony.Toolkit.QuickPick.OpenTabDescriptor? right) -> bool
+static Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest.operator !=(Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest? left, Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest? right) -> bool
+static Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest.operator ==(Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest? left, Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest? right) -> bool
+static Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.Default.get -> Nickelony.Toolkit.QuickPick.QuickPickControllerOptions!
+static Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.operator !=(Nickelony.Toolkit.QuickPick.QuickPickControllerOptions? left, Nickelony.Toolkit.QuickPick.QuickPickControllerOptions? right) -> bool
+static Nickelony.Toolkit.QuickPick.QuickPickControllerOptions.operator ==(Nickelony.Toolkit.QuickPick.QuickPickControllerOptions? left, Nickelony.Toolkit.QuickPick.QuickPickControllerOptions? right) -> bool
+static Nickelony.Toolkit.QuickPick.QuickPickGroup.operator !=(Nickelony.Toolkit.QuickPick.QuickPickGroup? left, Nickelony.Toolkit.QuickPick.QuickPickGroup? right) -> bool
+static Nickelony.Toolkit.QuickPick.QuickPickGroup.operator ==(Nickelony.Toolkit.QuickPick.QuickPickGroup? left, Nickelony.Toolkit.QuickPick.QuickPickGroup? right) -> bool
+static Nickelony.Toolkit.QuickPick.QuickPickItem.operator !=(Nickelony.Toolkit.QuickPick.QuickPickItem? left, Nickelony.Toolkit.QuickPick.QuickPickItem? right) -> bool
+static Nickelony.Toolkit.QuickPick.QuickPickItem.operator ==(Nickelony.Toolkit.QuickPick.QuickPickItem? left, Nickelony.Toolkit.QuickPick.QuickPickItem? right) -> bool
+static Nickelony.Toolkit.QuickPick.QuickPickMode.operator !=(Nickelony.Toolkit.QuickPick.QuickPickMode? left, Nickelony.Toolkit.QuickPick.QuickPickMode? right) -> bool
+static Nickelony.Toolkit.QuickPick.QuickPickMode.operator ==(Nickelony.Toolkit.QuickPick.QuickPickMode? left, Nickelony.Toolkit.QuickPick.QuickPickMode? right) -> bool
+static Nickelony.Toolkit.QuickPick.QuickPickPresentationState.Closed.get -> Nickelony.Toolkit.QuickPick.QuickPickPresentationState!
+static Nickelony.Toolkit.QuickPick.QuickPickPresentationState.operator !=(Nickelony.Toolkit.QuickPick.QuickPickPresentationState? left, Nickelony.Toolkit.QuickPick.QuickPickPresentationState? right) -> bool
+static Nickelony.Toolkit.QuickPick.QuickPickPresentationState.operator ==(Nickelony.Toolkit.QuickPick.QuickPickPresentationState? left, Nickelony.Toolkit.QuickPick.QuickPickPresentationState? right) -> bool
+static Nickelony.Toolkit.QuickPick.QuickPickRequest.operator !=(Nickelony.Toolkit.QuickPick.QuickPickRequest? left, Nickelony.Toolkit.QuickPick.QuickPickRequest? right) -> bool
+static Nickelony.Toolkit.QuickPick.QuickPickRequest.operator ==(Nickelony.Toolkit.QuickPick.QuickPickRequest? left, Nickelony.Toolkit.QuickPick.QuickPickRequest? right) -> bool
+static Nickelony.Toolkit.QuickPick.QuickPickRow.ForItem(Nickelony.Toolkit.QuickPick.QuickPickItem! item) -> Nickelony.Toolkit.QuickPick.QuickPickRow!
+static Nickelony.Toolkit.QuickPick.QuickPickRow.ForMessage(string! text) -> Nickelony.Toolkit.QuickPick.QuickPickRow!
+static Nickelony.Toolkit.QuickPick.QuickPickRow.ForSeparator(string! label) -> Nickelony.Toolkit.QuickPick.QuickPickRow!
+static Nickelony.Toolkit.QuickPick.QuickPickRow.operator !=(Nickelony.Toolkit.QuickPick.QuickPickRow? left, Nickelony.Toolkit.QuickPick.QuickPickRow? right) -> bool
+static Nickelony.Toolkit.QuickPick.QuickPickRow.operator ==(Nickelony.Toolkit.QuickPick.QuickPickRow? left, Nickelony.Toolkit.QuickPick.QuickPickRow? right) -> bool
+~override Nickelony.Toolkit.QuickPick.LineColumnQuery.Equals(object obj) -> bool
+~override Nickelony.Toolkit.QuickPick.LineColumnQuery.ToString() -> string

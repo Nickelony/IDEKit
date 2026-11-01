@@ -1,6 +1,6 @@
 # Key bindings guide
 
-`Nickelony.KeyBindings` is the toolkit-neutral command and keyboard shortcut system for desktop
+`Nickelony.Toolkit.KeyBindings` is the toolkit-neutral command and keyboard shortcut system for desktop
 applications with a command surface. It owns the command catalog, key bindings, persisted overrides,
 validation, rebinding, and key dispatch, and it references no UI toolkit. Its only operating-system check is
 `KeyBindingPlatformProfile.ForCurrentPlatform`, which a host may skip.
@@ -92,12 +92,12 @@ Control shortcut on macOS is expressed unambiguously.
 
 The command types (`CommandCatalog<TCommandId>`, `CommandDescriptor<TCommandId>` and `CommandRemappingPolicy`)
 stay in this package for good, because a later package could forward them only under the
-`Nickelony.KeyBindings` namespace. A command palette therefore reads its commands from the `CommandCatalog` of
-this package, and a host that adds `Nickelony.QuickPick` for the palette takes no package of IDEKit:
+`Nickelony.Toolkit.KeyBindings` namespace. A command palette therefore reads its commands from the `CommandCatalog` of
+this package, and a host that adds `Nickelony.Toolkit.QuickPick` for the palette takes no package of IDEKit:
 
 ```csharp
-using Nickelony.KeyBindings;
-using Nickelony.QuickPick;
+using Nickelony.Toolkit.KeyBindings;
+using Nickelony.Toolkit.QuickPick;
 
 QuickPickItem[] items =
 [
@@ -263,7 +263,7 @@ therefore never produces a document the loader refuses.
 `Entries` and its nested collections are mutable `List<T>` properties with public setters so the model can
 round-trip through `System.Xml.Serialization` and `System.Text.Json`; this is the deliberate exception to
 the package rule that a public payload collection is typed `IReadOnlyList<T>`. The entry types live in the
-`Nickelony.KeyBindings.OverrideEntries` namespace, which code that reads or edits an entry imports.
+`Nickelony.Toolkit.KeyBindings.OverrideEntries` namespace, which code that reads or edits an entry imports.
 
 The service persists before it publishes, so a store that writes the snapshot and then throws leaves the
 persisted document ahead of the runtime state; that divergence is not repaired and is reconciled the next
@@ -404,14 +404,14 @@ sealed class EditorHost
 ```
 
 `HandleKeyDown` extends `IKeyBindingDispatcher`, the `Dispatch` member that `KeyBindingDispatcher<TCommandId>` and
-`KeyBindingDispatcherChain<TCommandId>` share, so the same call feeds a single dispatcher or a chain. [`SampleKeyBindings`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Keys/SampleKeyBindings.cs)
+`KeyBindingDispatcherChain<TCommandId>` share, so the same call feeds a single dispatcher or a chain. [`SampleKeyBindings`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Keys/SampleKeyBindings.cs)
 is a running version of this wiring.
 
 The WPF `HandleKeyDown` takes an optional `KeyDownHandlingOptions`, which ignores auto-repeat and AltGr
 strokes by default. The Avalonia overload takes an optional `KeyRepeatGate` instead, because Avalonia reports no
 auto-repeat flag: the gate admits a press once, forgets the key on its release, and forgets every key when focus
 leaves its scope or its window is deactivated. A call without a gate dispatches every repeat, and the Avalonia
-adapter has no AltGr filter; the [Avalonia adapter readme](https://github.com/Nickelony/LanguageServer/blob/main/src/KeyBindings/Nickelony.KeyBindings.Avalonia/README.md)
+adapter has no AltGr filter; the [Avalonia adapter readme](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Avalonia/README.md)
 gives the reason.
 
 `Apply`, `Reset`, and `ResetAll` call `Save` before they publish the rebuilt maps, so the next key-down uses
@@ -448,7 +448,7 @@ publishes nothing.
 - The predicate can run for several commands on one stroke, because the dispatcher asks each command under a
   prefix until one passes. Keep it cheap and free of side effects.
 - Call `Apply`, `Reset`, and `ResetAll` from one owning thread, typically the host's input thread. The
-  remarks of [`IKeyBindingService<TCommandId>`](https://github.com/Nickelony/LanguageServer/blob/main/src/KeyBindings/Nickelony.KeyBindings/Bindings/IKeyBindingService.cs)
+  remarks of [`IKeyBindingService<TCommandId>`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/Bindings/IKeyBindingService.cs)
   state what a mutation publishes, when it raises `BindingsChanged`, and which malformed calls throw instead
   of returning a `KeyBindingOutcome`.
 - The constructor throws `InvalidOperationException` when a loaded document cannot be applied:

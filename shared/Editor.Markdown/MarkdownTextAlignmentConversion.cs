@@ -1,5 +1,5 @@
-using Nickelony.IDEKit.Markdown;
-using Nickelony.IDEKit.Markdown.Model;
+using Nickelony.CodeKit.Markdown;
+using Nickelony.CodeKit.Markdown.Model;
 #if AVALONIAEDIT
 using Avalonia.Media;
 #else
@@ -8,11 +8,11 @@ using System.Windows;
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.Markdown;
+namespace Nickelony.CodeKit.Markdown.Avalonia;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.Markdown;
+namespace Nickelony.CodeKit.Markdown.Wpf;
 
 #endif
 

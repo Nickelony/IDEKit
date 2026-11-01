@@ -13,10 +13,23 @@ namespace Nickelony.Repository.Tests;
 [TestCategory(TestCategories.Repository)]
 public sealed class NamespaceCycleGuardTests
 {
+	private const string Guard = nameof(NamespaceCycleGuardTests);
 	private const string PackagePrefix = "Nickelony.";
 
-	// The folders of the families whose packages may declare a namespace per feature folder.
-	private static readonly string[] s_familyFolders = ["src/CodeKit", "src/IDEKit", "src/Toolkit"];
+	// The folders of the families whose packages may declare a namespace per feature folder. A package that declares one flat namespace has no
+	// namespace graph to read.
+	private static readonly string[] s_familyFolders = ["src/CodeKit", "src/Toolkit"];
+
+	// A group of namespaces of one package that depend on each other, keyed "{project below Nickelony}: {namespaces below the project root, or
+	// (root), in alphabetical order}".
+	private static readonly AllowList s_knownCycles = new(
+		"namespace cycles",
+
+		(
+			"CodeKit.Documents: (root) <-> FileSystem",
+			"The root holds the store, which uses the file-system port, and the port reports its failures with the failure records of the root."
+		)
+	);
 
 	// A package has at least this many namespaces, so a graph that found none fails instead of passing empty.
 	private const int MinimumNamespaces = 1;
@@ -30,7 +43,11 @@ public sealed class NamespaceCycleGuardTests
 	{
 		List<string> violations = [];
 
-		foreach (ProjectFile project in s_familyFolders.SelectMany(RepositoryModel.SourceProjectsUnder).Distinct())
+		foreach (
+			ProjectFile project in s_familyFolders
+				.SelectMany(RepositoryModel.SourceProjectsUnder)
+				.Where(project => !RepositoryModel.IsFlatNamespacePath(project.RelativePath))
+		)
 		{
 			(DependencyGraph graph, int namespaces) = NamespaceGraph.Build(project);
 
@@ -39,11 +56,21 @@ public sealed class NamespaceCycleGuardTests
 
 			foreach (IReadOnlyList<string> cycle in graph.Cycles())
 			{
-				violations.Add(
-					$"{Key(project, cycle)} ({graph.Describe(cycle)}). Move a type so the namespaces depend on each other in one direction."
-				);
+				string key = Key(project, cycle);
+
+				if (!s_knownCycles.Allows(key))
+				{
+					violations.Add(
+						s_knownCycles.Rejection(
+							$"{key} ({graph.Describe(cycle)}). Move a type so the namespaces depend on each other in one direction.",
+							Guard
+						)
+					);
+				}
 			}
 		}
+
+		violations.AddRange(s_knownCycles.UnmatchedMessages(Guard));
 
 		Assert.IsEmpty(violations, "Namespace cycles:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
 	}

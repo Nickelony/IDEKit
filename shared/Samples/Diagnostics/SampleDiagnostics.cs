@@ -1,10 +1,10 @@
-using Nickelony.IDEKit.LanguageFeatures.Controllers.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 #if AVALONIAEDIT
 using AvaloniaEdit;
-using Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.Diagnostics;
 #else
 using ICSharpCode.AvalonEdit;
-using Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Diagnostics;
 #endif
 
 namespace Nickelony.Samples;

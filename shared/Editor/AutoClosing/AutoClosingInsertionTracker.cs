@@ -7,11 +7,11 @@ using ICSharpCode.AvalonEdit.Document;
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.AutoClosing;
+namespace Nickelony.CodeKit.Editor.Avalonia.AutoClosing;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.AutoClosing;
+namespace Nickelony.CodeKit.Editor.Wpf.AutoClosing;
 
 #endif
 

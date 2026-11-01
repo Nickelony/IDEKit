@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Text;
-using Nickelony.IDEKit.LanguageFeatures.Completion;
-using Nickelony.IDEKit.LanguageFeatures.Controllers.Completion.Commit;
+using Nickelony.CodeKit.LanguageFeatures.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 #if AVALONIAEDIT
 using ImageSource = Avalonia.Media.IImage;
 #else
@@ -9,11 +9,11 @@ using ImageSource = System.Windows.Media.ImageSource;
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Completion;
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Completion;
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 #endif
 

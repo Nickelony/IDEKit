@@ -29,12 +29,12 @@ jobs:
       # The runner has no sibling Stanza checkout, so Directory.Build.props drops the analyzer reference and the ZA rules do not run. The build
       # still runs the compiler, the .NET analyzers and the PublicAPI baselines.
       - name: Build
-        run: dotnet build .\Nickelony.IDEKit.slnx
+        run: dotnet build .\Nickelony.slnx
 
       # The filter leaves out the tiers that need an external dependency, an interactive desktop or a quiet machine
       # (tests/TestSupport/README.md). The repository guards run.
       - name: Test
-        run: dotnet test .\Nickelony.IDEKit.slnx --no-build --filter "TestCategory!=Integration&TestCategory!=InteractiveWindow&TestCategory!=Performance"
+        run: dotnet test .\Nickelony.slnx --no-build --filter "TestCategory!=Integration&TestCategory!=InteractiveWindow&TestCategory!=Performance"
 
   # The platform-neutral packages target net8.0 and run on Linux. This job builds the Client, Lua and provider projects with their test
   # projects, and runs the suites whose path, file-URI and process rules differ by operating system. The WPF and AvalonEdit projects target
@@ -61,21 +61,21 @@ jobs:
       # so the ZA rules do not run, as on the Windows job.
       - name: Build
         run: |
-          dotnet build tests/LanguageServer/Nickelony.LanguageServer.Client.Tests
-          dotnet build tests/LanguageServer/Nickelony.LanguageServer.Lua.Tests
-          dotnet build tests/LanguageServer/Nickelony.LanguageServer.Provider.Abstractions.Tests
-          dotnet build tests/LanguageServer/Nickelony.LanguageServer.Provider.Tests
-          dotnet build tests/LanguageServer/Nickelony.LanguageServer.Roslyn.Tests
+          dotnet build tests/Lsp/Nickelony.Lsp.Client.Tests
+          dotnet build tests/Lsp/Nickelony.Lsp.Lua.Tests
+          dotnet build tests/Lsp/Nickelony.Lsp.Provider.Abstractions.Tests
+          dotnet build tests/Lsp/Nickelony.Lsp.Provider.Tests
+          dotnet build tests/Lsp/Nickelony.Lsp.Roslyn.Tests
           dotnet build tests/Lsp/Nickelony.Lsp.Protocol.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.LocalPaths.Tests
 
       # A test that needs Windows carries [OSCondition], so this run excludes it (tests/TestSupport/README.md, "Windows-only coverage").
       - name: Test Client
-        run: dotnet test tests/LanguageServer/Nickelony.LanguageServer.Client.Tests --no-build --filter "$TEST_FILTER"
+        run: dotnet test tests/Lsp/Nickelony.Lsp.Client.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test Lua
         if: success() || failure()
-        run: dotnet test tests/LanguageServer/Nickelony.LanguageServer.Lua.Tests --no-build --filter "$TEST_FILTER"
+        run: dotnet test tests/Lsp/Nickelony.Lsp.Lua.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test Protocol
         if: success() || failure()

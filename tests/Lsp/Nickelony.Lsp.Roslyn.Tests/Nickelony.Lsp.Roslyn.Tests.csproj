@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<IsPackable>false</IsPackable>
+		<IsTestProject>true</IsTestProject>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="coverlet.collector" />
+		<PackageReference Include="Microsoft.NET.Test.Sdk" />
+		<PackageReference Include="MSTest.TestAdapter" />
+		<PackageReference Include="MSTest.TestFramework" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\..\src\Lsp\Nickelony.Lsp.Provider.Abstractions\Nickelony.Lsp.Provider.Abstractions.csproj" />
+		<ProjectReference Include="..\..\..\src\Lsp\Nickelony.Lsp.Client\Nickelony.Lsp.Client.csproj" />
+		<ProjectReference Include="..\..\..\src\Lsp\Nickelony.Lsp.Provider\Nickelony.Lsp.Provider.csproj" />
+		<ProjectReference Include="..\..\..\src\Lsp\Nickelony.Lsp.Roslyn\Nickelony.Lsp.Roslyn.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Compile Include="..\..\TestSupport\RecordingLogger.cs" Link="TestSupport\RecordingLogger.cs" />
+		<Compile Include="..\..\TestSupport\TemporaryDirectory.cs" Link="TestSupport\TemporaryDirectory.cs" />
+		<Compile Include="..\..\TestSupport\TestCategories.cs" Link="TestSupport\TestCategories.cs" />
+		<Compile Include="..\..\TestSupport\TestPolling.cs" Link="TestSupport\TestPolling.cs" />
+		<Compile Include="..\TestSupport\FakeLanguageServerClient.cs" Link="TestSupport\FakeLanguageServerClient.cs" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+	</ItemGroup>
+</Project>

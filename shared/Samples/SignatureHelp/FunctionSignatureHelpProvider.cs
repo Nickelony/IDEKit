@@ -1,5 +1,5 @@
 using System.Text.RegularExpressions;
-using Nickelony.IDEKit.LanguageFeatures.SignatureHelp;
+using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 
 namespace Nickelony.Samples;
 

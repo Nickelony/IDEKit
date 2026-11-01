@@ -1,6 +1,6 @@
 # LanguageServer internals
 
-The framework-internal machinery of `Nickelony.LanguageServer.Client` and `Nickelony.LanguageServer.Provider`
+The framework-internal machinery of `Nickelony.Lsp.Client` and `Nickelony.Lsp.Provider`
 manages connection sessions, provider state, requests, documents, and workspace watching behind the public
 contracts. This guide gives the design rationale for that machinery. The types it describes are `internal`
 composition details, not host API, and the [provider guide](ProviderGuide.md) lists the public surface.
@@ -608,7 +608,7 @@ replayed; its next synchronization reopens it.
 ### Workspace watching
 
 The watching engine (the watcher, the debouncer, the supervisor and the snapshot tracker) is the
-`Nickelony.IDEKit.FileWatching` package, which the [file watching guide](FileWatchingGuide.md) describes. The
+`Nickelony.Toolkit.FileWatching` package, which the [file watching guide](FileWatchingGuide.md) describes. The
 provider adds the part that talks to the server:
 
 - `WorkspaceChangeDispatcher` creates one `FileWatchSupervisor` per root and the shared `WorkspaceChangeForwarder`
@@ -649,7 +649,7 @@ callback of an operation may dispose the forwarder: the release then follows the
 ## Test seams
 
 A test reaches an internal point of these packages in one of the three ways that
-[CONVENTIONS.md](https://github.com/Nickelony/LanguageServer/blob/main/CONVENTIONS.md#tests) defines, and no type keeps
+[CONVENTIONS.md](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md#tests) defines, and no type keeps
 static mutable state for tests:
 
 - A **collaborator** that the test builds and passes in replaces a dependency.

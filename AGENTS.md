@@ -29,21 +29,21 @@
 
 - `src/CodeKit/` - the packages that only mean something next to a code editor (`Nickelony.CodeKit.*`), such as the
   engine-free text model `Nickelony.CodeKit.Text`.
-- `src/IDEKit/` - the editor-intelligence packages (`Nickelony.IDEKit.*`), including the WPF (`AvalonEdit/`)
+- `src/CodeKit/` - the editor-intelligence packages (`Nickelony.CodeKit.*`), including the WPF (`AvalonEdit/`)
   and cross-platform (`AvaloniaEdit/`) editor bindings.
-- `src/LanguageServer/` - the language-server packages (`Nickelony.LanguageServer.*`).
+- `src/Lsp/` - the language-server packages (`Nickelony.Lsp.*`).
 - `src/Lsp/` - the packages that speak the Language Server Protocol (`Nickelony.Lsp.*`), such as the message types of
   `Nickelony.Lsp.Protocol`.
-- `src/KeyBindings/` - the key-binding packages (`Nickelony.KeyBindings.*`).
-- `src/QuickPick/` - the quick-pick packages (`Nickelony.QuickPick.*`), which a host without an editor can take.
-- `src/Matching/` - the fuzzy matcher (`Nickelony.Matching`), which references nothing.
+- `src/Toolkit/KeyBindings/` - the key-binding packages (`Nickelony.Toolkit.KeyBindings.*`).
+- `src/Toolkit/QuickPick/` - the quick-pick packages (`Nickelony.Toolkit.QuickPick.*`), which a host without an editor can take.
+- `src/Toolkit/` - the fuzzy matcher (`Nickelony.Toolkit.FuzzyMatching`), which references nothing.
 - `src/Toolkit/` - the toolkit packages (`Nickelony.Toolkit.*`), which any application can take.
 - `samples/` - the runnable sample hosts, one per editor engine, over the source they share in `shared/Samples/`. A sample
   is neither packed nor referenced by a library.
 - `shared/` - product source that more than one project compiles. `docs/` - the guides, published as a DocFX
   site (`docs/docfx.json`). `tests/` - the test projects, and the test source that several of them compile, in
   its family's folder: helpers in a `TestSupport/` folder and the shared test trees in a `Shared/` folder, such as
-  `tests/IDEKit/Shared/`.
+  `tests/CodeKit/Shared/`.
 
 ## Architecture
 
@@ -54,13 +54,13 @@ it before adding a project, a project reference, a namespace, a `shared/` folder
 ## Build and verify
 
 ```powershell
-dotnet build .\Nickelony.IDEKit.slnx
-dotnet test .\Nickelony.IDEKit.slnx
+dotnet build .\Nickelony.slnx
+dotnet test .\Nickelony.slnx
 ```
 
 - A focused change may use a targeted project or test command when it gives equivalent coverage. A
   docs-only change runs the guards that read the repository's files:
-  `dotnet test .\Nickelony.IDEKit.slnx --filter TestCategory=Repository`.
+  `dotnet test .\Nickelony.slnx --filter TestCategory=Repository`.
 - Some tests render real WPF content in a window and need an interactive desktop; on a headless session
   `WpfTestHost` reports them inconclusive by design (`tests/TestSupport/README.md`).
 - `.github/workflows/build.yml` builds the solution and runs its tests on every push and pull request. It deselects the
@@ -96,9 +96,9 @@ the evolution rules of `docs/ArchitectureGuide.md`, which say which changes are 
 
 The same editor feature exists in every editor binding, so keep it single-source:
 
-- Engine-free logic lives in `Nickelony.CodeKit.Text` / `Nickelony.IDEKit.Core` /
-  `Nickelony.IDEKit.LanguageFeatures`, or - when it needs a dependency `Core` must not take - in a Core-adjacent
-  neutral package such as `Nickelony.IDEKit.Markdown`.
+- Engine-free logic lives in `Nickelony.CodeKit.Text` / `Nickelony.CodeKit.Editor` /
+  `Nickelony.CodeKit.LanguageFeatures`, or - when it needs a dependency `Core` must not take - in a Core-adjacent
+  neutral package such as `Nickelony.CodeKit.Markdown`.
   Logic that a package outside IDEKit needs as well lives in a `Nickelony.Toolkit.*` leaf that both reference, such
   as `Nickelony.Toolkit.AsyncCoordination`, and never in source that both compile.
 - A file that is identical modulo the engine namespace is shared, not copied: one body under `shared/Editor/`
@@ -114,9 +114,9 @@ The same editor feature exists in every editor binding, so keep it single-source
 - Documentation that repeats across bindings is shared from one home: `<inheritdoc/>` from a
   `Text`/`Core`/`LanguageFeatures` contract, or a fragment from `shared/docs/` when no contract exists. Never `cref`
   from one binding into another.
-- A file of an engine binding or adapter never qualifies a name from the engine's root namespace
-  (`AvaloniaEdit.TextEditor`), because the product namespace shadows it. It imports the engine namespace, or
-  aliases one type with a neutral alias.
+- A file of an Avalonia binding or adapter never qualifies a name from the root namespace `Avalonia`
+  (`Avalonia.Media.TextDecorations`), because the product namespaces named `Avalonia` shadow it. It imports the
+  namespace, or aliases one type with a neutral alias.
 
 `docs/EditorSharingGuide.md` is the guide for this, and `docs/EditorBindingGuide.md` sections 1, 3, and 4 give
 the binding shape.
@@ -240,7 +240,7 @@ the right target:
 
 - A page links another page by its relative path.
 - A file outside `docs/`, such as `AGENTS.md`, `BACKLOG.md` or a source file, links to its branch URL,
-  `https://github.com/Nickelony/LanguageServer/blob/main/<path>`, because the site does not publish it.
+  `https://github.com/Nickelony/Toolkit/blob/main/<path>`, because the site does not publish it.
 - A package readme links every target by its branch URL.
 - A link points at the branch, never a tag, so the reader lands on the current text.
 
@@ -293,6 +293,6 @@ the typographic dashes and, in comments, second person. `DocumentationReportTest
 aim without failing, as a test of the `RepositoryReport` category. To read that report, run that category with
 detailed verbosity:
 
-    dotnet test .\Nickelony.IDEKit.slnx --filter TestCategory=RepositoryReport --logger "console;verbosity=detailed"
+    dotnet test .\Nickelony.slnx --filter TestCategory=RepositoryReport --logger "console;verbosity=detailed"
 
 The report test reads each aim from this section, so keep the wording the test matches.

@@ -1,5 +1,5 @@
-using Nickelony.IDEKit.LanguageFeatures.CodeActions;
-using Nickelony.IDEKit.LanguageFeatures.Controllers.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 #if AVALONIAEDIT
 using Avalonia.Controls;
 #else
@@ -8,11 +8,11 @@ using System.Windows.Controls;
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.CodeActions;
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.LanguageFeatures.CodeActions;
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 
 #endif
 

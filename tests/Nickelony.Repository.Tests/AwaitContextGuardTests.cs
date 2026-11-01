@@ -25,12 +25,18 @@ public sealed partial class AwaitContextGuardTests
 	// for them, because it cannot tell true from false, and this guard requires ConfigureAwait(true) instead.
 	private static readonly AllowList s_contextProjects = new(
 		"projects that resume on the captured context",
-		("Nickelony.IDEKit.AvalonEdit*", "The WPF editor bindings touch the editor and its elements after an await."),
-		("Nickelony.IDEKit.AvaloniaEdit*", "The Avalonia editor bindings touch the editor and its elements after an await."),
-		("Nickelony.KeyBindings.Avalonia", "The adapter handles input on the thread of the Avalonia element."),
-		("Nickelony.KeyBindings.Wpf", "The adapter handles input on the thread of the WPF element."),
-		("Nickelony.QuickPick.Avalonia", "The window touches Avalonia elements after an await."),
-		("Nickelony.QuickPick.Wpf", "The window touches WPF elements after an await.")
+		("Nickelony.CodeKit.Editor.Wpf", "The WPF editor bindings touch the editor and its elements after an await."),
+		("Nickelony.CodeKit.LanguageFeatures.Wpf", "The WPF editor bindings touch the editor and its elements after an await."),
+		("Nickelony.CodeKit.Markdown.Wpf", "The WPF editor bindings touch the editor and its elements after an await."),
+		("Nickelony.CodeKit.TextMate.Wpf", "The WPF editor bindings touch the editor and its elements after an await."),
+		("Nickelony.CodeKit.Editor.Avalonia", "The Avalonia editor bindings touch the editor and its elements after an await."),
+		("Nickelony.CodeKit.LanguageFeatures.Avalonia", "The Avalonia editor bindings touch the editor and its elements after an await."),
+		("Nickelony.CodeKit.Markdown.Avalonia", "The Avalonia editor bindings touch the editor and its elements after an await."),
+		("Nickelony.CodeKit.TextMate.Avalonia", "The Avalonia editor bindings touch the editor and its elements after an await."),
+		("Nickelony.Toolkit.KeyBindings.Avalonia", "The adapter handles input on the thread of the Avalonia element."),
+		("Nickelony.Toolkit.KeyBindings.Wpf", "The adapter handles input on the thread of the WPF element."),
+		("Nickelony.Toolkit.QuickPick.Avalonia", "The window touches Avalonia elements after an await."),
+		("Nickelony.Toolkit.QuickPick.Wpf", "The window touches WPF elements after an await.")
 	);
 
 	// The projects that hold controllers, which resume on the captured context, beside engine-free machinery, which does not. CA2007 stays off for
@@ -39,11 +45,11 @@ public sealed partial class AwaitContextGuardTests
 		"projects that hold controllers beside engine-free machinery",
 
 		(
-			"Nickelony.IDEKit.LanguageFeatures.Controllers",
+			"Nickelony.CodeKit.LanguageFeatures.Controllers",
 			"The controllers resume on the editor thread, and the sessions, resolvers and sources they drive do not."
 		),
 
-		("Nickelony.QuickPick", "The quick-pick controller resumes on its creating thread, and the provider query and the gates do not.")
+		("Nickelony.Toolkit.QuickPick", "The quick-pick controller resumes on its creating thread, and the provider query and the gates do not.")
 	);
 
 	// An await in a binding that does not end in ConfigureAwait(true), keyed "{path}: {type}.{member}".

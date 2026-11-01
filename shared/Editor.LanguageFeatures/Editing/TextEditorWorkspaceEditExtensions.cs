@@ -1,20 +1,20 @@
 using Nickelony.CodeKit.Text.Editing;
-using Nickelony.IDEKit.LanguageFeatures.Editing;
+using Nickelony.CodeKit.LanguageFeatures.Editing;
 #if AVALONIAEDIT
 using AvaloniaEdit;
-using Nickelony.IDEKit.AvaloniaEdit.Formatting;
+using Nickelony.CodeKit.Editor.Avalonia.Formatting;
 #else
 using ICSharpCode.AvalonEdit;
-using Nickelony.IDEKit.AvalonEdit.Formatting;
+using Nickelony.CodeKit.Editor.Wpf.Formatting;
 #endif
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Editing;
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Editing;
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Editing;
 
 #endif
 

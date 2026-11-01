@@ -1,10 +1,10 @@
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Hover;
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Hover;
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 
 #endif
 

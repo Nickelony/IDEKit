@@ -6,13 +6,13 @@ using Avalonia;
 using Avalonia.Media;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
-using Nickelony.IDEKit.AvaloniaEdit.Media;
+using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Brush = Avalonia.Media.IBrush;
 using Pen = Avalonia.Media.IPen;
 #else
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
-using Nickelony.IDEKit.AvalonEdit.Media;
+using Nickelony.CodeKit.Editor.Wpf.Media;
 using System.Windows;
 using System.Windows.Media;
 using Brush = System.Windows.Media.Brush;
@@ -21,11 +21,11 @@ using Pen = System.Windows.Media.Pen;
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.Diagnostics;
+namespace Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.Diagnostics;
+namespace Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 
 #endif
 

@@ -1,24 +1,24 @@
-using Nickelony.IDEKit.Core.AutoClosing;
+using Nickelony.CodeKit.Editor.AutoClosing;
 using Nickelony.CodeKit.Text.Editing;
 using Nickelony.CodeKit.Text;
 #if AVALONIAEDIT
 using Avalonia.Input;
 using AvaloniaEdit;
-using Nickelony.IDEKit.AvaloniaEdit.Text;
+using Nickelony.CodeKit.Editor.Avalonia.Text;
 #else
 using ICSharpCode.AvalonEdit;
-using Nickelony.IDEKit.AvalonEdit.Text;
+using Nickelony.CodeKit.Editor.Wpf.Text;
 using System.Windows.Input;
 using TextInputEventArgs = System.Windows.Input.TextCompositionEventArgs;
 #endif
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.AutoClosing;
+namespace Nickelony.CodeKit.Editor.Avalonia.AutoClosing;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.AutoClosing;
+namespace Nickelony.CodeKit.Editor.Wpf.AutoClosing;
 
 #endif
 

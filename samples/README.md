@@ -2,7 +2,7 @@
 
 Two runnable editors show the packages working together: a WPF host over AvalonEdit and an Avalonia host over
 AvaloniaEdit. Both compile the same source from
-[`shared/Samples`](https://github.com/Nickelony/LanguageServer/tree/main/shared/Samples), which selects the
+[`shared/Samples`](https://github.com/Nickelony/Toolkit/tree/main/shared/Samples), which selects the
 engine with `#if AVALONIAEDIT`, so each head holds only its windows and its start-up code.
 
 ```powershell
@@ -18,24 +18,24 @@ current template. A sample is not a package: nothing packs it and no library ref
 
 ## How the source is laid out
 
-Each language feature has one folder, named for the `Nickelony.IDEKit.LanguageFeatures` namespace it shows.
+Each language feature has one folder, named for the `Nickelony.CodeKit.LanguageFeatures` namespace it shows.
 The folder holds two kinds of file:
 
 - A `Sample{Feature}` type wires the library to one editor, for example
-  [`Hover/SampleHover.cs`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Hover/SampleHover.cs).
+  [`Hover/SampleHover.cs`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Hover/SampleHover.cs).
 - An in-process provider answers the feature without a language server, for example
-  [`Hover/KeywordHoverProvider.cs`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Hover/KeywordHoverProvider.cs).
+  [`Hover/KeywordHoverProvider.cs`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Hover/KeywordHoverProvider.cs).
 
-[`SampleLanguageSession`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Language/SampleLanguageSession.cs)
+[`SampleLanguageSession`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Language/SampleLanguageSession.cs)
 creates one of each wiring type per editor, and
-[`SampleWorkbench`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Workbench/SampleWorkbench.cs)
+[`SampleWorkbench`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleWorkbench.cs)
 composes the tabs, the explorer, the commands and the lists of the window. Each head lays its controls out over
 the workbench, builds its menus from the commands and holds the child windows a command asks for. Every menu item
 shows its shortcut, and **View > Key bindings** changes it.
 
 ## Find a feature
 
-Each folder below is under [`shared/Samples`](https://github.com/Nickelony/LanguageServer/tree/main/shared/Samples).
+Each folder below is under [`shared/Samples`](https://github.com/Nickelony/Toolkit/tree/main/shared/Samples).
 
 ### Language features
 
@@ -56,20 +56,20 @@ Each folder below is under [`shared/Samples`](https://github.com/Nickelony/Langu
 | Formatting through a provider | Choose **Edit > Format document** with the Lua server running | `Formatting` | `FormattingService` |
 
 A language server answers the same features through one provider; see
-[`SampleLanguageFeatures.FromServer`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Language/SampleLanguageFeatures.cs).
+[`SampleLanguageFeatures.FromServer`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Language/SampleLanguageFeatures.cs).
 A right-click in an editor offers the language commands of the menus.
 
 ### Documents and views
 
 | Feature | Try it in the window | Source | Library entry point |
 | --- | --- | --- | --- |
-| Opening and saving through the view coordinator, with a question for unsaved changes on close | Edit a tab, then close it | [`Documents/SampleDocuments`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Documents/SampleDocuments.cs), [`Documents/SampleDocumentView`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Documents/SampleDocumentView.cs) | `WorkspaceViewCoordinator`, `WorkspaceDocumentTextViewBase`, `PublishPendingEditsAsync` |
-| Two editors of one document, kept in step | Choose **View > Split editor**, then type in either one | [`Workbench/SampleWorkbench`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Workbench/SampleWorkbench.cs) | `WorkspaceViewCoordinator.OpenWithViewAsync` |
-| One language-server copy of a document however many tabs show it | Start the Lua server, split a Lua tab, close the first tab, then type an error in the other; its diagnostic still updates | [`Workbench/SampleWorkbench`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Workbench/SampleWorkbench.cs), [`Documents/SampleDocuments`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Documents/SampleDocuments.cs) | `WorkspaceDocumentSynchronizer` |
-| A Markdown preview as a read-only view of the document | Open `README.md` and choose **View > Open preview** | [`Documents/SampleMarkdownPreview`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Documents/SampleMarkdownPreview.cs) | `IWorkspaceDocumentView`, `MarkdownRenderer` |
-| An explorer whose renames and deletes move the open tabs | Right-click the explorer, or press F2 or Delete on an entry | [`Workbench/SampleExplorer`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Workbench/SampleExplorer.cs) | `WorkspaceViewCoordinator.RenameAsync`, `RenameDirectoryAsync`, `DeleteAsync`, `DeleteDirectoryAsync` |
-| A trash folder in place of the recycle bin | Delete a file, then look in the folder beside the sample folder whose name ends in `.Trash` | [`Documents/SampleTrashFileSystem`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Documents/SampleTrashFileSystem.cs) | `WorkspaceFileSystemDecorator` |
-| Reloading a file that changed on disk | Change `sample.lua` in another editor | [`Documents/SampleFileReloader`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Documents/SampleFileReloader.cs) | `FileWatchSupervisor`, `FileReloadCoordinator`, `WorkspaceViewReloadHooksFactory` |
+| Opening and saving through the view coordinator, with a question for unsaved changes on close | Edit a tab, then close it | [`Documents/SampleDocuments`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleDocuments.cs), [`Documents/SampleDocumentView`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleDocumentView.cs) | `WorkspaceViewCoordinator`, `WorkspaceDocumentTextViewBase`, `PublishPendingEditsAsync` |
+| Two editors of one document, kept in step | Choose **View > Split editor**, then type in either one | [`Workbench/SampleWorkbench`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleWorkbench.cs) | `WorkspaceViewCoordinator.OpenWithViewAsync` |
+| One language-server copy of a document however many tabs show it | Start the Lua server, split a Lua tab, close the first tab, then type an error in the other; its diagnostic still updates | [`Workbench/SampleWorkbench`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleWorkbench.cs), [`Documents/SampleDocuments`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleDocuments.cs) | `WorkspaceDocumentSynchronizer` |
+| A Markdown preview as a read-only view of the document | Open `README.md` and choose **View > Open preview** | [`Documents/SampleMarkdownPreview`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleMarkdownPreview.cs) | `IWorkspaceDocumentView`, `MarkdownRenderer` |
+| An explorer whose renames and deletes move the open tabs | Right-click the explorer, or press F2 or Delete on an entry | [`Workbench/SampleExplorer`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleExplorer.cs) | `WorkspaceViewCoordinator.RenameAsync`, `RenameDirectoryAsync`, `DeleteAsync`, `DeleteDirectoryAsync` |
+| A trash folder in place of the recycle bin | Delete a file, then look in the folder beside the sample folder whose name ends in `.Trash` | [`Documents/SampleTrashFileSystem`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleTrashFileSystem.cs) | `WorkspaceFileSystemDecorator` |
+| Reloading a file that changed on disk | Change `sample.lua` in another editor | [`Documents/SampleFileReloader`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleFileReloader.cs) | `FileWatchSupervisor`, `FileReloadCoordinator`, `WorkspaceViewReloadHooksFactory` |
 
 Split views and previews open in a second editor group beside the first, so an edit shows in both at once.
 
@@ -77,21 +77,21 @@ Split views and previews open in a second editor group beside the first, so an e
 
 | Feature | Try it in the window | Source | Library entry point |
 | --- | --- | --- | --- |
-| Auto-closing, indentation, line comments, trimming | Type `(`, press Enter after `then`, or choose **Edit > Toggle line comment** | [`Editing/SampleEditingFeatures`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Editing/SampleEditingFeatures.cs) | `AutoClosingService`, `PolicyIndentationStrategy`, `LineCommentService` |
-| The indentation a file shows, set from the status bar, and its conversion to spaces or tabs | Compare `sample.lua` (four spaces) with `settings.json` (two) in the status bar, rest the pointer on the indentation for its source, click it, or choose **Edit > Convert indentation to tabs** | [`Editing/SampleEditingFeatures`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Editing/SampleEditingFeatures.cs) | `TextEditorIndentationExtensions`, `IndentationDetector`, `IndentationPlanner` |
-| The encoding and the line terminators of a file, in the status bar: reopen or save with another encoding, convert to LF or CRLF | Open a file that is not UTF-8, click the encoding in the status bar and choose **Reopen with encoding**, then **Save with encoding**; click the line terminators to convert them, and undo the conversion | [`Workbench/SampleWorkbench`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Workbench/SampleWorkbench.cs), [`Documents/SampleEncodings`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Documents/SampleEncodings.cs) | `WorkspaceDocumentReloadRequest.Encoding`, `WorkspaceViewCoordinator.ReplaceAsync`, `TextFileFormat`, `TextEditorLineTerminatorExtensions` |
-| Bookmarks and change markers | Choose **Edit > Toggle bookmark**, or edit a line | [`Editing/SampleLineStatus`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Editing/SampleLineStatus.cs) | `BookmarkMargin`, `ChangeMarkerMargin` |
-| Find and replace, and find in files, with the matches in a list | Choose **Search > Find and replace**, or **Search > Find in files** | [`Editing/SampleSearch`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Editing/SampleSearch.cs) | `FindReplaceOperations` |
-| TextMate and regular-expression highlighting, recolored in place on a theme switch | Open each tab | [`Highlighting`](https://github.com/Nickelony/LanguageServer/tree/main/shared/Samples/Highlighting) | `TextMateHighlightingSession`, `RegexHighlightingDefinition` |
-| Themes from an `ArgbColor` palette, which the window chrome follows | Choose **View > Toggle theme** | [`Themes/SampleThemes`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Themes/SampleThemes.cs) | `ThemeCatalog`, `TextMateTokenTheme`, `MarkdownRenderTheme` |
-| Running an external command | Choose **Run > Run command** | [`Processes/SampleProcessRunner`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Processes/SampleProcessRunner.cs) | `ProcessRunner` |
-| Key bindings: an editor tier and a window tier, overrides in a JSON file, display text, a recorded shortcut | Choose **View > Key bindings**, select a command and press a shortcut | [`Keys/SampleKeyBindings`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Keys/SampleKeyBindings.cs) | `KeyBindingService`, `KeyBindingDispatcherChain`, `ToKeyStroke`, `KeyRepeatGate` (Avalonia head) |
-| A command palette: the command catalog as a quick pick with the word matching of the VS Code palette, titles, categories, shortcuts, the commands that do not apply dimmed, and the commands last run listed first | Press Ctrl+Shift+P or F1, or choose **View > Command palette**; type `fd` or `format doc`, move with the arrows, press Enter, or Esc to close; delete the `>` and type `?` to list the modes | [`QuickPick/SampleQuickPick`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/QuickPick/SampleQuickPick.cs), [`QuickPick/CommandQuickPickProvider`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/QuickPick/CommandQuickPickProvider.cs), [`QuickPick/JsonQuickPickRecentStore`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/QuickPick/JsonQuickPickRecentStore.cs) | `QuickPickController`, `QuickPickPresenter`, `IQuickPickProvider`, `IQuickPickRecentStore`, `CommandDescriptor.Title` |
-| Quick open, the open editors and go to line: the files of the folder by a fuzzy path, with the open documents and the recently opened files first, the tabs, and a line with a preview | Press Ctrl+P and type `lib/ut`, or the start of a file name; type `edt ` for the tabs; press Ctrl+G and type `5` or `5:3`, then Esc to put the caret back; type `util.lua:6:10` to open a file at a position; create a file in another program while the list is open | [`QuickPick/SampleQuickPick`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/QuickPick/SampleQuickPick.cs) | `WorkspaceFileQuickPickProvider`, `OpenEditorsQuickPickProvider`, `GoToLineQuickPickProvider`, `TextEditorNavigationTarget` |
-| Symbols in the quick pick: the symbols of the active file, grouped by kind, and the symbols of the workspace from the running language servers | Press Ctrl+Shift+O and type `greet`, move through the list and press Esc to put the caret back, then type `:` after the `@` to group by kind; choose **Language > Start the Lua language server** or **Start the Roslyn language server**, press Ctrl+T and type a name to search the whole folder (the first search starts a server that is not running and waits for it, so type the name again if the list stays empty); type `?` to list every mode | [`QuickPick/SampleQuickPick`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/QuickPick/SampleQuickPick.cs) | `DocumentSymbolQuickPickProvider`, `WorkspaceSymbolQuickPickProvider`, `IWorkspaceSymbolProvider` |
-| Commands that a menu item and a shortcut both run | Every menu item | [`Workbench/SampleWorkbench`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Workbench/SampleWorkbench.cs) | None: the commands are host code |
-| The rows of the outline, problems, references and search results lists | The lists of the window | [`Workbench/SamplePanels`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Workbench/SamplePanels.cs) | `NavigationLocation` |
-| The Lua and Roslyn language server providers | See the next section | [`LanguageServers`](https://github.com/Nickelony/LanguageServer/tree/main/shared/Samples/LanguageServers) | `LanguageServerFeatureProvider` |
+| Auto-closing, indentation, line comments, trimming | Type `(`, press Enter after `then`, or choose **Edit > Toggle line comment** | [`Editing/SampleEditingFeatures`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Editing/SampleEditingFeatures.cs) | `AutoClosingService`, `PolicyIndentationStrategy`, `LineCommentService` |
+| The indentation a file shows, set from the status bar, and its conversion to spaces or tabs | Compare `sample.lua` (four spaces) with `settings.json` (two) in the status bar, rest the pointer on the indentation for its source, click it, or choose **Edit > Convert indentation to tabs** | [`Editing/SampleEditingFeatures`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Editing/SampleEditingFeatures.cs) | `TextEditorIndentationExtensions`, `IndentationDetector`, `IndentationPlanner` |
+| The encoding and the line terminators of a file, in the status bar: reopen or save with another encoding, convert to LF or CRLF | Open a file that is not UTF-8, click the encoding in the status bar and choose **Reopen with encoding**, then **Save with encoding**; click the line terminators to convert them, and undo the conversion | [`Workbench/SampleWorkbench`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleWorkbench.cs), [`Documents/SampleEncodings`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleEncodings.cs) | `WorkspaceDocumentReloadRequest.Encoding`, `WorkspaceViewCoordinator.ReplaceAsync`, `TextFileFormat`, `TextEditorLineTerminatorExtensions` |
+| Bookmarks and change markers | Choose **Edit > Toggle bookmark**, or edit a line | [`Editing/SampleLineStatus`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Editing/SampleLineStatus.cs) | `BookmarkMargin`, `ChangeMarkerMargin` |
+| Find and replace, and find in files, with the matches in a list | Choose **Search > Find and replace**, or **Search > Find in files** | [`Editing/SampleSearch`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Editing/SampleSearch.cs) | `FindReplaceOperations` |
+| TextMate and regular-expression highlighting, recolored in place on a theme switch | Open each tab | [`Highlighting`](https://github.com/Nickelony/Toolkit/tree/main/shared/Samples/Highlighting) | `TextMateHighlightingSession`, `RegexHighlightingDefinition` |
+| Themes from an `ArgbColor` palette, which the window chrome follows | Choose **View > Toggle theme** | [`Themes/SampleThemes`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Themes/SampleThemes.cs) | `ThemeCatalog`, `TextMateTokenTheme`, `MarkdownRenderTheme` |
+| Running an external command | Choose **Run > Run command** | [`Processes/SampleProcessRunner`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Processes/SampleProcessRunner.cs) | `ProcessRunner` |
+| Key bindings: an editor tier and a window tier, overrides in a JSON file, display text, a recorded shortcut | Choose **View > Key bindings**, select a command and press a shortcut | [`Keys/SampleKeyBindings`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Keys/SampleKeyBindings.cs) | `KeyBindingService`, `KeyBindingDispatcherChain`, `ToKeyStroke`, `KeyRepeatGate` (Avalonia head) |
+| A command palette: the command catalog as a quick pick with the word matching of the VS Code palette, titles, categories, shortcuts, the commands that do not apply dimmed, and the commands last run listed first | Press Ctrl+Shift+P or F1, or choose **View > Command palette**; type `fd` or `format doc`, move with the arrows, press Enter, or Esc to close; delete the `>` and type `?` to list the modes | [`QuickPick/SampleQuickPick`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/QuickPick/SampleQuickPick.cs), [`QuickPick/CommandQuickPickProvider`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/QuickPick/CommandQuickPickProvider.cs), [`QuickPick/JsonQuickPickRecentStore`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/QuickPick/JsonQuickPickRecentStore.cs) | `QuickPickController`, `QuickPickPresenter`, `IQuickPickProvider`, `IQuickPickRecentStore`, `CommandDescriptor.Title` |
+| Quick open, the open editors and go to line: the files of the folder by a fuzzy path, with the open documents and the recently opened files first, the tabs, and a line with a preview | Press Ctrl+P and type `lib/ut`, or the start of a file name; type `edt ` for the tabs; press Ctrl+G and type `5` or `5:3`, then Esc to put the caret back; type `util.lua:6:10` to open a file at a position; create a file in another program while the list is open | [`QuickPick/SampleQuickPick`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/QuickPick/SampleQuickPick.cs) | `WorkspaceFileQuickPickProvider`, `OpenEditorsQuickPickProvider`, `GoToLineQuickPickProvider`, `TextEditorNavigationTarget` |
+| Symbols in the quick pick: the symbols of the active file, grouped by kind, and the symbols of the workspace from the running language servers | Press Ctrl+Shift+O and type `greet`, move through the list and press Esc to put the caret back, then type `:` after the `@` to group by kind; choose **Language > Start the Lua language server** or **Start the Roslyn language server**, press Ctrl+T and type a name to search the whole folder (the first search starts a server that is not running and waits for it, so type the name again if the list stays empty); type `?` to list every mode | [`QuickPick/SampleQuickPick`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/QuickPick/SampleQuickPick.cs) | `DocumentSymbolQuickPickProvider`, `WorkspaceSymbolQuickPickProvider`, `IWorkspaceSymbolProvider` |
+| Commands that a menu item and a shortcut both run | Every menu item | [`Workbench/SampleWorkbench`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleWorkbench.cs) | None: the commands are host code |
+| The rows of the outline, problems, references and search results lists | The lists of the window | [`Workbench/SamplePanels`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SamplePanels.cs) | `NavigationLocation` |
+| The Lua and Roslyn language server providers | See the next section | [`LanguageServers`](https://github.com/Nickelony/Toolkit/tree/main/shared/Samples/LanguageServers) | `LanguageServerFeatureProvider` |
 
 A command of the window tier, such as **File > Save** or **View > Split editor**, runs wherever the focus is; a
 command of the editor tier runs only while an editor has the focus.
@@ -115,7 +115,7 @@ workspace the server indexes. A server starts on its first request, and one that
 status line. The build and the tests never need a server.
 
 A server also talks to the window besides its answers, through the `LanguageServerFeatureProviderHooks` that
-[`SampleLanguageServers`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/LanguageServers/SampleLanguageServers.cs)
+[`SampleLanguageServers`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/LanguageServers/SampleLanguageServers.cs)
 passes to its provider:
 
 - The status line shows a message of the server, and the progress of its work, such as Roslyn loading the projects.
@@ -127,7 +127,7 @@ passes to its provider:
 
 ## Tests
 
-[`tests/Samples`](https://github.com/Nickelony/LanguageServer/tree/main/tests/Samples) opens each head's main window
+[`tests/Samples`](https://github.com/Nickelony/Toolkit/tree/main/tests/Samples) opens each head's main window
 and drives the features through it. Both suites compile one shared test tree, so a feature has one test for both
 heads; the Avalonia suite runs headless, and the WPF suite needs a desktop session for the tests that show a window.
 A project keeps only the tests of its own toolkit.

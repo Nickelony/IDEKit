@@ -1,12 +1,12 @@
 using System.IO;
-using Nickelony.IDEKit.Markdown;
+using Nickelony.CodeKit.Markdown;
 #if AVALONIAEDIT
 using AvaloniaEdit;
-using Nickelony.IDEKit.AvaloniaEdit.Markdown;
+using Nickelony.CodeKit.Markdown.Avalonia;
 using PopupContent = Avalonia.Controls.Control;
 #else
 using ICSharpCode.AvalonEdit;
-using Nickelony.IDEKit.AvalonEdit.Markdown;
+using Nickelony.CodeKit.Markdown.Wpf;
 using PopupContent = System.Windows.FrameworkElement;
 #endif
 

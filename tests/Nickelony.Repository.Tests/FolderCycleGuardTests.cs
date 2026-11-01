@@ -46,14 +46,14 @@ public sealed class FolderCycleGuardTests
 	// A package whose source sits at the package root, so it has no folder graph, keyed by the project name.
 	private static readonly AllowList s_packagesWithoutFolders = new(
 		"packages without folders",
-		("Nickelony.KeyBindings.Avalonia", "The adapter holds its source at the package root."),
-		("Nickelony.KeyBindings.Wpf", "The adapter holds its source at the package root."),
-		("Nickelony.LanguageServer.Lua", "The language package holds its source at the package root."),
-		("Nickelony.Matching", "The leaf holds its source at the package root."),
-		("Nickelony.QuickPick.Avalonia", "The adapter holds its source at the package root."),
-		("Nickelony.QuickPick.Wpf", "The adapter holds its source at the package root."),
+		("Nickelony.Toolkit.KeyBindings.Avalonia", "The adapter holds its source at the package root."),
+		("Nickelony.Toolkit.KeyBindings.Wpf", "The adapter holds its source at the package root."),
+		("Nickelony.Lsp.Lua", "The language package holds its source at the package root."),
+		("Nickelony.Toolkit.FuzzyMatching", "The leaf holds its source at the package root."),
+		("Nickelony.Toolkit.QuickPick.Avalonia", "The adapter holds its source at the package root."),
+		("Nickelony.Toolkit.QuickPick.Wpf", "The adapter holds its source at the package root."),
 		("Nickelony.Toolkit.LocalPaths", "The leaf holds its source at the package root."),
-		("Nickelony.LanguageServer.Roslyn", "The language package holds its source at the package root.")
+		("Nickelony.Lsp.Roslyn", "The language package holds its source at the package root.")
 	);
 
 	private static readonly ConcurrentDictionary<string, FolderGraph> s_graphs = new(StringComparer.Ordinal);

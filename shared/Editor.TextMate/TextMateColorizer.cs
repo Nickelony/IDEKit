@@ -5,21 +5,21 @@ using ModelRange = TextMateSharp.Model.Range;
 using Avalonia.Threading;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
-using Nickelony.IDEKit.AvaloniaEdit.Rendering;
+using Nickelony.CodeKit.Editor.Avalonia.Rendering;
 #else
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
-using Nickelony.IDEKit.AvalonEdit.Rendering;
+using Nickelony.CodeKit.Editor.Wpf.Rendering;
 using System.Windows.Threading;
 #endif
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.TextMate;
+namespace Nickelony.CodeKit.TextMate.Avalonia;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.TextMate;
+namespace Nickelony.CodeKit.TextMate.Wpf;
 
 #endif
 

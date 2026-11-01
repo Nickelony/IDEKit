@@ -1,5 +1,5 @@
 using System.Text.RegularExpressions;
-using Nickelony.IDEKit.Core.Highlighting;
+using Nickelony.CodeKit.Editor.Highlighting;
 #if AVALONIAEDIT
 using AvaloniaEdit.Highlighting;
 #else
@@ -8,11 +8,11 @@ using ICSharpCode.AvalonEdit.Highlighting;
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.Highlighting;
+namespace Nickelony.CodeKit.Editor.Avalonia.Highlighting;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.Highlighting;
+namespace Nickelony.CodeKit.Editor.Wpf.Highlighting;
 
 #endif
 

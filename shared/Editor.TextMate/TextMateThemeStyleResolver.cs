@@ -1,15 +1,15 @@
 using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
-using Nickelony.IDEKit.Core.Media;
-using Nickelony.IDEKit.TextMate;
+using Nickelony.CodeKit.Editor.Media;
+using Nickelony.CodeKit.TextMate;
 #if AVALONIAEDIT
 using Avalonia.Media;
-using Nickelony.IDEKit.AvaloniaEdit.Media;
-using Nickelony.IDEKit.AvaloniaEdit.Rendering;
+using Nickelony.CodeKit.Editor.Avalonia.Media;
+using Nickelony.CodeKit.Editor.Avalonia.Rendering;
 using Brush = Avalonia.Media.IBrush;
 #else
-using Nickelony.IDEKit.AvalonEdit.Media;
-using Nickelony.IDEKit.AvalonEdit.Rendering;
+using Nickelony.CodeKit.Editor.Wpf.Media;
+using Nickelony.CodeKit.Editor.Wpf.Rendering;
 using System.Windows;
 using System.Windows.Media;
 using Brush = System.Windows.Media.Brush;
@@ -17,11 +17,11 @@ using Brush = System.Windows.Media.Brush;
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.TextMate;
+namespace Nickelony.CodeKit.TextMate.Avalonia;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.TextMate;
+namespace Nickelony.CodeKit.TextMate.Wpf;
 
 #endif
 

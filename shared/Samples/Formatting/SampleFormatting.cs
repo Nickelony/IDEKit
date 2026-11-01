@@ -1,10 +1,10 @@
-using Nickelony.IDEKit.LanguageFeatures.Formatting;
+using Nickelony.CodeKit.LanguageFeatures.Formatting;
 #if AVALONIAEDIT
 using AvaloniaEdit;
-using Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Formatting;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.Formatting;
 #else
 using ICSharpCode.AvalonEdit;
-using Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Formatting;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Formatting;
 #endif
 
 namespace Nickelony.Samples;

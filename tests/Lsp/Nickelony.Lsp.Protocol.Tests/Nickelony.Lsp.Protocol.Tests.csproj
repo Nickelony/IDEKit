@@ -17,12 +17,12 @@
 
 	<ItemGroup>
 		<Compile Include="..\..\TestSupport\RecordingLogger.cs" Link="TestSupport\RecordingLogger.cs" />
-		<Compile Include="..\..\LanguageServer\TestSupport\WireJsonTestHelpers.cs" Link="TestSupport\WireJsonTestHelpers.cs" />
+		<Compile Include="..\TestSupport\WireJsonTestHelpers.cs" Link="TestSupport\WireJsonTestHelpers.cs" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
 		<Using Include="Nickelony.Testing" />
-		<Using Include="Nickelony.LanguageServer.Testing" />
+		<Using Include="Nickelony.Lsp.Testing" />
 	</ItemGroup>
 </Project>

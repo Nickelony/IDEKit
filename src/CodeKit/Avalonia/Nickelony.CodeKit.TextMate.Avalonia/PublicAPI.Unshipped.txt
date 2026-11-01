@@ -1,0 +1,6 @@
+#nullable enable
+Nickelony.CodeKit.TextMate.Avalonia.TextMateHighlightingSession
+Nickelony.CodeKit.TextMate.Avalonia.TextMateHighlightingSession.Dispose() -> void
+Nickelony.CodeKit.TextMate.Avalonia.TextMateHighlightingSession.Theme.get -> Nickelony.CodeKit.TextMate.TextMateTokenTheme!
+Nickelony.CodeKit.TextMate.Avalonia.TextMateHighlightingSession.Theme.set -> void
+static Nickelony.CodeKit.TextMate.Avalonia.TextMateHighlightingSession.Start(AvaloniaEdit.Rendering.TextView! textView, TextMateSharp.Grammars.IGrammar! grammar, Nickelony.CodeKit.TextMate.TextMateTokenTheme! theme, Microsoft.Extensions.Logging.ILogger? logger = null) -> Nickelony.CodeKit.TextMate.Avalonia.TextMateHighlightingSession!

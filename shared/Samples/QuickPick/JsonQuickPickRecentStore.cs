@@ -1,6 +1,6 @@
 using System.IO;
 using System.Text.Json;
-using Nickelony.QuickPick;
+using Nickelony.Toolkit.QuickPick;
 
 namespace Nickelony.Samples;
 

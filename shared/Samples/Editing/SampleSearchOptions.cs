@@ -1,5 +1,5 @@
 using System.Text.RegularExpressions;
-using Nickelony.IDEKit.Core.FindReplace;
+using Nickelony.CodeKit.Editor.FindReplace;
 
 namespace Nickelony.Samples;
 

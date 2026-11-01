@@ -8,11 +8,11 @@ using ICSharpCode.AvalonEdit.Rendering;
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.LineStatus;
+namespace Nickelony.CodeKit.Editor.Avalonia.LineStatus;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.LineStatus;
+namespace Nickelony.CodeKit.Editor.Wpf.LineStatus;
 
 #endif
 

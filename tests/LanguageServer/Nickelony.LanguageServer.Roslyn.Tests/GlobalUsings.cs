@@ -1,9 +1,0 @@
-global using Nickelony.CodeKit.Text;
-global using Nickelony.IDEKit.FileWatching;
-global using Nickelony.IDEKit.LanguageFeatures.SemanticTokens;
-global using Nickelony.LanguageServer.Client;
-global using Nickelony.Lsp.Protocol;
-global using Nickelony.LanguageServer.Provider;
-global using Nickelony.LanguageServer.Provider.Abstractions;
-global using Nickelony.LanguageServer.Testing;
-global using Nickelony.Testing;

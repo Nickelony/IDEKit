@@ -4,7 +4,7 @@ This project checks the repository's own files, not product behavior, so a rule 
 test run instead of waiting for a review. Run the guards with:
 
 ```powershell
-dotnet test .\Nickelony.IDEKit.slnx --filter TestCategory=Repository
+dotnet test .\Nickelony.slnx --filter TestCategory=Repository
 ```
 
 A guard that carries an allow-list row names the exception and the reason, and it fails when the row

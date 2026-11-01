@@ -67,7 +67,7 @@ public sealed class MemberModifierGuardTests
 		),
 
 		(
-			"src/QuickPick/Nickelony.QuickPick/Threading/QuickPickDispatcher.cs: QuickPickDispatcher.*",
+			"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick/Threading/QuickPickDispatcher.cs: QuickPickDispatcher.*",
 			"The internal class implements IUiDispatcher, whose contract rejects a null callback."
 		),
 
@@ -82,42 +82,42 @@ public sealed class MemberModifierGuardTests
 		),
 
 		(
-			"src/LanguageServer/Nickelony.LanguageServer.Client/LanguageServerClient.cs: LanguageServerClient..ctor",
+			"src/Lsp/Nickelony.Lsp.Client/LanguageServerClient.cs: LanguageServerClient..ctor",
 			"A public constructor chains to this one, so the arguments are checked here."
 		),
 
 		(
-			"src/LanguageServer/Nickelony.LanguageServer.Client/Configuration/SettingsSnapshotCache.cs: SettingsSnapshotCache.CreateCachedSettingsSnapshotFromProvider",
+			"src/Lsp/Nickelony.Lsp.Client/Configuration/SettingsSnapshotCache.cs: SettingsSnapshotCache.CreateCachedSettingsSnapshotFromProvider",
 			"The guard checks the result of a host-supplied delegate."
 		),
 
 		(
-			"src/LanguageServer/Nickelony.LanguageServer.Provider/LanguageServerFeatureProvider.Features.cs: LanguageServerFeatureProvider.ResolveAsync",
+			"src/Lsp/Nickelony.Lsp.Provider/LanguageServerFeatureProvider.Features.cs: LanguageServerFeatureProvider.ResolveAsync",
 			"The explicit implementation of the optional resolver contract is the public entry point of the call, and its interface documents the check."
 		),
 
 		(
-			"src/LanguageServer/Nickelony.LanguageServer.Provider/LanguageServerFeatureProvider.Features.cs: LanguageServerFeatureProvider.TryRunAsync",
+			"src/Lsp/Nickelony.Lsp.Provider/LanguageServerFeatureProvider.Features.cs: LanguageServerFeatureProvider.TryRunAsync",
 			"The explicit implementation of the optional command-runner contract is the public entry point of the call, and its interface documents the check."
 		),
 
 		(
-			"src/LanguageServer/Nickelony.LanguageServer.Provider/LanguageServerFeatureProvider.cs: LanguageServerFeatureProvider..ctor",
+			"src/Lsp/Nickelony.Lsp.Provider/LanguageServerFeatureProvider.cs: LanguageServerFeatureProvider..ctor",
 			"A public constructor chains to this one, so the profile is checked here."
 		),
 
 		(
-			"src/LanguageServer/Nickelony.LanguageServer.Provider/LanguageServerFeatureProvider.cs: LanguageServerFeatureProvider.CreateClient",
+			"src/Lsp/Nickelony.Lsp.Provider/LanguageServerFeatureProvider.cs: LanguageServerFeatureProvider.CreateClient",
 			"The public constructor calls this member in its chained argument list, before the internal constructor takes the client and checks the profile."
 		),
 
 		(
-			"src/IDEKit/Nickelony.IDEKit.FileWatching/FileWatcher.cs: FileWatcher..ctor",
+			"src/Toolkit/Nickelony.Toolkit.FileWatching/FileWatcher.cs: FileWatcher..ctor",
 			"A public constructor chains to this one, so the arguments are checked here."
 		),
 
 		(
-			"src/IDEKit/Nickelony.IDEKit.FileWatching/FileWatchSupervisor.cs: FileWatchSupervisor.TryStartFileWatcher",
+			"src/Toolkit/Nickelony.Toolkit.FileWatching/FileWatchSupervisor.cs: FileWatchSupervisor.TryStartFileWatcher",
 			"The guard checks the result of a host-supplied factory, and the enclosing catch classifies the exception."
 		)
 	);

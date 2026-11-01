@@ -22,12 +22,13 @@ internal enum SharedHomeKind
 }
 
 /// <summary>
-/// A folder of source that more than one project compiles. <paramref name="Suffix"/> extends the binding root of an editor
-/// or key-binding home and is the whole namespace of a neutral home. A folder-derived home appends the folder path below it to the namespace.
+/// A folder of source that more than one project compiles. <paramref name="Namespace"/> is the namespace of the home, and an engine home
+/// writes <c>{Engine}</c> where the engine name goes, which is <c>Wpf</c> or <c>Avalonia</c>. A folder-derived home appends the folder path below
+/// it to the namespace.
 /// </summary>
 internal sealed record SharedHome(
 	string Folder,
 	SharedHomeKind Kind,
-	string Suffix,
+	string Namespace,
 	bool FolderDerived
 );

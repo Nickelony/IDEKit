@@ -1,11 +1,11 @@
-using Nickelony.KeyBindings;
-using KeyModifiers = Nickelony.KeyBindings.KeyModifiers;
+using Nickelony.Toolkit.KeyBindings;
+using KeyModifiers = Nickelony.Toolkit.KeyBindings.KeyModifiers;
 #if AVALONIAEDIT
 using Avalonia.Input;
-using Nickelony.KeyBindings.Avalonia;
+using Nickelony.Toolkit.KeyBindings.Avalonia;
 #else
 using System.Windows.Input;
-using Nickelony.KeyBindings.Wpf;
+using Nickelony.Toolkit.KeyBindings.Wpf;
 #endif
 
 namespace Nickelony.Samples;

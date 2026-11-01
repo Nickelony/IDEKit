@@ -1,22 +1,22 @@
 using Nickelony.CodeKit.Text.Diffing;
-using Nickelony.IDEKit.Core.LineStatus;
-using Nickelony.IDEKit.Core.Notifications;
+using Nickelony.CodeKit.Editor.LineStatus;
+using Nickelony.CodeKit.Editor.Notifications;
 using Nickelony.CodeKit.Text;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
-using Nickelony.IDEKit.AvaloniaEdit.Text;
+using Nickelony.CodeKit.Editor.Avalonia.Text;
 #else
 using ICSharpCode.AvalonEdit.Document;
-using Nickelony.IDEKit.AvalonEdit.Text;
+using Nickelony.CodeKit.Editor.Wpf.Text;
 #endif
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.LineStatus;
+namespace Nickelony.CodeKit.Editor.Avalonia.LineStatus;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.LineStatus;
+namespace Nickelony.CodeKit.Editor.Wpf.LineStatus;
 
 #endif
 

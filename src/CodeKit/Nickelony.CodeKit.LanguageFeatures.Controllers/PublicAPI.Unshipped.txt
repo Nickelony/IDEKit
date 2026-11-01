@@ -1,0 +1,720 @@
+#nullable enable
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionController
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionController.Actions.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionController.CancelInFlightRequest() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionController.CancelScheduledRequest() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionController.Changed -> System.EventHandler?
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionController.CodeActionController(Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.ICodeActionSelectionSource! selectionSource, Nickelony.CodeKit.LanguageFeatures.CodeActions.ICodeActionProvider! provider, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerHooks hooks, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionController.Dispose() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionController.ExecuteActionAsync(Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction! action) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionController.GetMarkedLineNumbers() -> System.Collections.Generic.IReadOnlyList<int>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionController.HasActions.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionController.InvalidateRequests() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionController.RequestAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerHooks
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerHooks.BuildRequest.get -> System.Func<Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionSelection!, Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionRequest?>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerHooks.BuildRequest.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerHooks.CodeActionControllerHooks() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerHooks.CodeActionControllerHooks(System.Func<Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionSelection!, Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionRequest?>! BuildRequest, System.Func<Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! ExecuteActionAsync) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerHooks.Deconstruct(out System.Func<Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionSelection!, Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionRequest?>! BuildRequest, out System.Func<Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! ExecuteActionAsync) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerHooks.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerHooks other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerHooks.ExecuteActionAsync.get -> System.Func<Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerHooks.ExecuteActionAsync.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerOptions
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerOptions!
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerOptions.CodeActionControllerOptions() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerOptions? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerOptions.RequestDebounceDelay.get -> System.TimeSpan
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerOptions.RequestDebounceDelay.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome.AlreadyRunning = 3 -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome.CommandFailed = 5 -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome.Completed = 0 -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome.Disposed = 6 -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome.HookFailed = 4 -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome.NotResolved = 2 -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome.Stale = 1 -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionExecutionOutcome
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions!
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions.AnchorXOffset.get -> double
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions.AnchorXOffset.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions.CaretAnchorYOffset.get -> double
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions.CaretAnchorYOffset.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions.CodeActionMenuOptions() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions.MarginAnchorYOffset.get -> double
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions.MarginAnchorYOffset.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions.MaxHeight.get -> double
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions.MaxHeight.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionSelection
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionSelection.CaretOffset.get -> int
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionSelection.CodeActionSelection(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int caretOffset, Nickelony.CodeKit.Text.TextRange range) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionSelection.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionSelection? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionSelection.GetText() -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionSelection.Range.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionSelection.Snapshot.get -> Nickelony.CodeKit.Text.ITextSnapshot!
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.ICodeActionSelectionSource
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.ICodeActionSelectionSource.Capture() -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionSelection?
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.ICodeActionSelectionSource.CaretLineNumber.get -> int?
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.ICodeActionSelectionSource.DocumentReplaced -> System.EventHandler?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlan
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlan.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlan!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlan.CaretOffset.get -> int?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlan.CaretOffset.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlan.CompletionCommitPlan(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextEditOperation!>! Operations, int? CaretOffset) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlan.Deconstruct(out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextEditOperation!>! Operations, out int? CaretOffset) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlan.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlan? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlan.Operations.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextEditOperation!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlan.Operations.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest.AdditionalTextEdits.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Completion.CompletionTextEdit>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest.AdditionalTextEdits.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest.CaretOffset.get -> int?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest.CaretOffset.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest.CaretOffsetInInsertText.get -> int?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest.CaretOffsetInInsertText.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest.CompletionCommitPlanRequest() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest.CompletionCommitPlanRequest(Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, Nickelony.CodeKit.Text.TextRange CompletionSegment, string! InsertText, int? CaretOffsetInInsertText, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Completion.CompletionTextEdit>! AdditionalTextEdits, Nickelony.CodeKit.LanguageFeatures.Completion.CompletionTextEdit? PrimaryEdit, bool IsOverstrikeMode, int? CaretOffset = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest.CompletionSegment.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest.CompletionSegment.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest.Deconstruct(out Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, out Nickelony.CodeKit.Text.TextRange CompletionSegment, out string! InsertText, out int? CaretOffsetInInsertText, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Completion.CompletionTextEdit>! AdditionalTextEdits, out Nickelony.CodeKit.LanguageFeatures.Completion.CompletionTextEdit? PrimaryEdit, out bool IsOverstrikeMode, out int? CaretOffset) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest.InsertText.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest.InsertText.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest.IsOverstrikeMode.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest.IsOverstrikeMode.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest.PrimaryEdit.get -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionTextEdit?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest.PrimaryEdit.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest.Snapshot.get -> Nickelony.CodeKit.Text.ITextSnapshot!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest.Snapshot.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanner
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPolicy
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion.CaretOffset.get -> int?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion.CaretOffset.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion.CompletionInsertion() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion.CompletionInsertion(string! Text, int? CaretOffset) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion.Deconstruct(out string! Text, out int? CaretOffset) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion.Text.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion.Text.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionResolver
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionController
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionController.CancelInFlightRequest() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionController.CancelScheduledRequest() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionController.CompletionController(System.Func<Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionEditorContext?>! captureContext, string! documentId, Nickelony.CodeKit.LanguageFeatures.Completion.ICompletionProvider! provider, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.ICompletionPresenter! presenter, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerHooks? hooks = null, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions? options = null, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionKernel? kernel = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionController.CurrentPresentation.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPresentationState
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionController.Dispose() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionController.HandleCharacterTyped(char typed, int caretOffset) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionController.HandleDocumentReplaced() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionController.InvalidateRequests() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionController.IsDisposed.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionController.RequestAsync(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionContext? context = null) -> System.Threading.Tasks.Task<bool>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionController.ScheduleRequest() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerHooks
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerHooks.CompletionControllerHooks() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerHooks.ContextVersionProvider.get -> System.Func<int>?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerHooks.ContextVersionProvider.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerHooks.ScopeAt.get -> System.Func<int, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionScopes>?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerHooks.ScopeAt.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions.CompletionControllerOptions() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions.RequestDebounceDelay.get -> System.TimeSpan
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions.RequestDebounceDelay.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions.Triggers.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions.Triggers.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionEditorContext
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionEditorContext.CaretOffset.get -> int
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionEditorContext.CaretOffset.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionEditorContext.CompletionEditorContext() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionEditorContext.CompletionEditorContext(Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, int CaretOffset) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionEditorContext.Deconstruct(out Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, out int CaretOffset) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionEditorContext.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionEditorContext other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionEditorContext.Snapshot.get -> Nickelony.CodeKit.Text.ITextSnapshot!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionEditorContext.Snapshot.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionFilter
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionItemFilter
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPresentationState
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPresentationState.CompletionPresentationState() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPresentationState.CompletionPresentationState(bool IsListVisible, bool IsRequestScheduled, bool IsTooltipVisible, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTooltipContent? TooltipContent) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPresentationState.Deconstruct(out bool IsListVisible, out bool IsRequestScheduled, out bool IsTooltipVisible, out Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTooltipContent? TooltipContent) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPresentationState.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPresentationState other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPresentationState.IsListVisible.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPresentationState.IsListVisible.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPresentationState.IsPresentationVisibleOrRequestScheduled.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPresentationState.IsRequestScheduled.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPresentationState.IsRequestScheduled.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPresentationState.IsTooltipVisible.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPresentationState.IsTooltipVisible.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPresentationState.TooltipContent.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTooltipContent?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPresentationState.TooltipContent.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionScopes
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionScopes.Code = 1 -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionScopes
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionScopes.Comment = 2 -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionScopes
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionScopes.None = 0 -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionScopes
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionScopes.StringLiteral = 4 -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionScopes
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective.AllItemsFilteredOut.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective.CompletionSessionDirective() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective.CompletionSessionDirective(bool shouldClose, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!>? items, Nickelony.CodeKit.Text.TextRange? replacementRange = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective.Deconstruct(out bool shouldClose, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!>? items, out Nickelony.CodeKit.Text.TextRange? replacementRange, out bool allItemsFilteredOut) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective.Items.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!>?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective.ReplacementRange.get -> Nickelony.CodeKit.Text.TextRange?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective.ShouldClose.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective.ShouldClose.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionKernel
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionKernel.CompletionSessionKernel(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordLocator? wordLocator = null, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionItemFilter? filter = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionKernel.GetDirectiveAsync(string! documentId, Nickelony.CodeKit.LanguageFeatures.Completion.ICompletionProvider! provider, Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int caretOffset, Nickelony.CodeKit.LanguageFeatures.Completion.CompletionContext? context = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionKernel.GetDirectiveForWordSpanAsync(string! documentId, Nickelony.CodeKit.LanguageFeatures.Completion.ICompletionProvider! provider, Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int caretOffset, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan wordSpan, Nickelony.CodeKit.LanguageFeatures.Completion.CompletionContext? context = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionKernel.TryRetarget(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective directive, Nickelony.CodeKit.Text.ITextSnapshot! requestSnapshot, Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int caretOffset, out Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective retargeted) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTooltipContent
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTooltipContent.CompletionTooltipContent() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTooltipContent.CompletionTooltipContent(object? Content) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTooltipContent.Content.get -> object?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTooltipContent.Content.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTooltipContent.Deconstruct(out object? Content) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTooltipContent.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTooltipContent other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy.CompletionTriggerPolicy() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy.TriggerCharactersInEveryScope.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy.TriggerCharactersInEveryScope.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy.WordScopes.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionScopes
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy.WordScopes.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy.WordStart.get -> System.Func<char, bool>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy.WordStart.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.CompletionWindowOptions() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.DismissWhenEmpty.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.DismissWhenEmpty.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.GetWindowWidth(double contentWidth) -> double
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.HorizontalChrome.get -> double
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.HorizontalChrome.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.ItemDetailSpacing.get -> double
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.ItemDetailSpacing.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.ItemIconWidth.get -> double
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.ItemIconWidth.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.MaxContentWidth.get -> double
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.MaxHeight.get -> double
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.MaxHeight.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.MaxWidth.get -> double
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.MaxWidth.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.MinContentWidth.get -> double
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.MinContentWidth.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.PreventActivation.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.PreventActivation.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.Validate(string! parameterName) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordLocator
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan.CompletionWordSpan() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan.CompletionWordSpan(string? word, Nickelony.CodeKit.Text.TextRange range) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan.Deconstruct(out string! word, out Nickelony.CodeKit.Text.TextRange range) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan.Range.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan.Word.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.ICompletionCommitCharacters
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.ICompletionCommitCharacters.CommitCharacters.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.ICompletionPreselection
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.ICompletionPreselection.IsPreselected.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.ICompletionPresenter
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.ICompletionPresenter.ApplyDirective(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective directive) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.ICompletionPresenter.Dismiss() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.ICompletionPresenter.IsListVisible.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.ICompletionPresenter.IsTooltipVisible.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.ICompletionPresenter.TooltipContent.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTooltipContent?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpander
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion.Deconstruct(out string! text, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder>! placeholders) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion.Placeholders.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion.SnippetExpansion() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion.SnippetExpansion(string! text, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder>! placeholders) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion.Text.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder.Choices.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder.Choices.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder.Deconstruct(out int Index, out Nickelony.CodeKit.Text.TextRange Range, out System.Collections.Generic.IReadOnlyList<string!>? Choices) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder.Index.get -> int
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder.Index.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder.Range.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder.Range.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder.SnippetPlaceholder() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder.SnippetPlaceholder(int Index, Nickelony.CodeKit.Text.TextRange Range, System.Collections.Generic.IReadOnlyList<string!>? Choices) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsController
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsController.Changed -> System.EventHandler?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsController.Current.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsController.DiagnosticsController(string! documentId, Nickelony.CodeKit.LanguageFeatures.Diagnostics.IDiagnosticsProvider? provider, Nickelony.CodeKit.LanguageFeatures.Diagnostics.IDiagnosticsSource? source, Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerHooks! hooks, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsController.Dispose() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsController.FindAt(int offset) -> Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsController.HandleDocumentReplaced() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsController.HandleTextChanged() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsController.TryGetShownRange(int index, out Nickelony.CodeKit.Text.TextRange range) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerHooks
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerHooks.Detach.get -> System.Action?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerHooks.Detach.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerHooks.DiagnosticsControllerHooks() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerHooks.FindShownIndexAt.get -> System.Func<int, int?>?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerHooks.FindShownIndexAt.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerHooks.GetShownRange.get -> System.Func<int, Nickelony.CodeKit.Text.TextRange?>?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerHooks.GetShownRange.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerHooks.GetText.get -> System.Func<string!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerHooks.GetText.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerHooks.ShowDiagnostics.get -> System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic!>!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerHooks.ShowDiagnostics.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions.DiagnosticsControllerOptions() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions.DocumentIdComparer.get -> System.Collections.Generic.IEqualityComparer<string!>?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions.DocumentIdComparer.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions.SettleDelay.get -> System.TimeSpan
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions.SettleDelay.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsSourceExtensions
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSource
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSource.DiagnosticsUpdated -> System.EventHandler<Nickelony.CodeKit.LanguageFeatures.Diagnostics.DiagnosticsUpdatedEventArgs!>?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSource.Dispose() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSource.GetDiagnostics(string! documentId) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSource.HandleProjectChanged() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSource.ProjectDiagnosticsSource(Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceHooks hooks, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceHooks
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceHooks.AnalyzeAsync.get -> System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic!>!>!>!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceHooks.AnalyzeAsync.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceHooks.Deconstruct(out System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic!>!>!>!>! AnalyzeAsync) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceHooks.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceHooks other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceHooks.ProjectDiagnosticsSourceHooks() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceHooks.ProjectDiagnosticsSourceHooks(System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic!>!>!>!>! AnalyzeAsync) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceOptions
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceOptions!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceOptions.DocumentIdComparer.get -> System.Collections.Generic.IEqualityComparer<string!>?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceOptions.DocumentIdComparer.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceOptions? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceOptions.ProjectDiagnosticsSourceOptions() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceOptions.SettleDelay.get -> System.TimeSpan
+Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceOptions.SettleDelay.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolKindExtensions
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolOutlineBuilder
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolOutlineHooks<TItem>
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolOutlineHooks<TItem>.DataSelector.get -> System.Func<TItem, object?>?
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolOutlineHooks<TItem>.DataSelector.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolOutlineHooks<TItem>.DetailSelector.get -> System.Func<TItem, string?>?
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolOutlineHooks<TItem>.DetailSelector.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolOutlineHooks<TItem>.DocumentSymbolOutlineHooks() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolOutlineHooks<TItem>.KindSelector.get -> System.Func<TItem, Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolOutlineHooks<TItem>.KindSelector.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolOutlineHooks<TItem>.NameSelector.get -> System.Func<TItem, string!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolOutlineHooks<TItem>.NameSelector.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolOutlineHooks<TItem>.RangeSelector.get -> System.Func<TItem, Nickelony.CodeKit.Text.TextRange?>?
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolOutlineHooks<TItem>.RangeSelector.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolOutlineHooks<TItem>.SelectionRangeSelector.get -> System.Func<TItem, Nickelony.CodeKit.Text.TextRange?>?
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolOutlineHooks<TItem>.SelectionRangeSelector.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.DocumentSymbolQuickPickOptions() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.EmptyText.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.EmptyText.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.GroupByKind.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.GroupByKind.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.GroupLabel.get -> System.Func<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind, string?>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.GroupLabel.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.GroupedName.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.GroupedName.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.Name.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.Name.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.NoDocumentText.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.NoDocumentText.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.NoSymbolsText.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.NoSymbolsText.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.Placeholder.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.Placeholder.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.SymbolsLabel.get -> string?
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.SymbolsLabel.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickProvider
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickProvider.AcceptAsync(Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickProvider.CancelPreview() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickProvider.DocumentSymbolQuickPickProvider(System.Func<Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.SymbolDocumentDescriptor?>! getDocument, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions? options = null, System.Action<System.Exception!>? reportFault = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickProvider.EmptyText.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickProvider.FilterMode.get -> Nickelony.Toolkit.QuickPick.QuickPickFilterMode
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickProvider.GetItemsAsync(Nickelony.Toolkit.QuickPick.QuickPickRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.QuickPickItem!>!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickProvider.Name.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickProvider.OnDeactivated() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickProvider.Placeholder.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickProvider.Prefix.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickProvider.Preview(Nickelony.Toolkit.QuickPick.QuickPickItem! item) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.SymbolDocumentDescriptor
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.SymbolDocumentDescriptor.DocumentId.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.SymbolDocumentDescriptor.DocumentText.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.SymbolDocumentDescriptor.Provider.get -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.IDocumentSymbolProvider!
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.SymbolDocumentDescriptor.SymbolDocumentDescriptor(Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.IDocumentSymbolProvider! provider, string! documentId, string! documentText, Nickelony.CodeKit.Editor.Navigation.IEditorNavigationTarget! target) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.SymbolDocumentDescriptor.Target.get -> Nickelony.CodeKit.Editor.Navigation.IEditorNavigationTarget!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Formatting.FormattingPlanner
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverController
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverController.CancelInFlightRequest() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverController.Dispose() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverController.HoverController(Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.IHoverPointerSource! pointerSource, Nickelony.CodeKit.LanguageFeatures.Hover.IHoverProvider? provider, Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverControllerHooks! hooks, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverController.InvalidateRequests() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverController.RequestAsync() -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverControllerHooks
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverControllerHooks.BuildDecision.get -> System.Func<int, Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision>?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverControllerHooks.BuildDecision.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverControllerHooks.BuildRequest.get -> System.Func<int, Nickelony.CodeKit.LanguageFeatures.Hover.HoverRequest?>?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverControllerHooks.BuildRequest.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverControllerHooks.ContextVersionProvider.get -> System.Func<int>?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverControllerHooks.ContextVersionProvider.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverControllerHooks.HoverControllerHooks() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverControllerHooks.ResolveRequestOffset.get -> System.Func<int, int?>?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverControllerHooks.ResolveRequestOffset.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverControllerHooks.ShowHover.get -> System.Action<Nickelony.CodeKit.LanguageFeatures.Hover.HoverInformation?, Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic?, int?>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverControllerHooks.ShowHover.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision.CanShowDiagnosticFallback.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision.CanShowDiagnosticFallback.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision.CanShowHoverContent.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision.CanShowHoverContent.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision.Diagnostic.get -> Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision.Diagnostic.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision.HoverDecision() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision.RequestOffset.get -> int
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision.RequestOffset.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision.ShouldRequestHover.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision.ShouldRequestHover.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDefinitionResolver
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverPointerOptions
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverPointerOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverPointerOptions!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverPointerOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverPointerOptions? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverPointerOptions.HoverPointerOptions() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverPointerOptions.RestDelay.get -> System.TimeSpan?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverPointerOptions.RestDelay.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.IHoverPointerSource
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.IHoverPointerSource.GetHoveredOffset() -> int?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.DefinitionNavigationTarget
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.DefinitionNavigationTarget.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.DefinitionNavigationTarget!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.DefinitionNavigationTarget.DefinitionNavigationTarget(Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionLocation! location, Nickelony.CodeKit.Text.TextPosition? documentStart = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.DefinitionNavigationTarget.DocumentStart.get -> Nickelony.CodeKit.Text.TextPosition?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.DefinitionNavigationTarget.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.DefinitionNavigationTarget? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.DefinitionNavigationTarget.Location.get -> Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionLocation!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.DefinitionResolver
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions.GoToLineQuickPickOptions() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions.HintText.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions.HintText.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions.LineColumnText.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions.LineColumnText.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions.LineText.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions.LineText.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions.Name.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions.Name.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions.NoEditorText.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions.NoEditorText.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions.Placeholder.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions.Placeholder.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickProvider
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickProvider.AcceptAsync(Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickProvider.CancelPreview() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickProvider.FilterMode.get -> Nickelony.Toolkit.QuickPick.QuickPickFilterMode
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickProvider.GetItemsAsync(Nickelony.Toolkit.QuickPick.QuickPickRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.QuickPickItem!>!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickProvider.GoToLineQuickPickProvider(System.Func<Nickelony.CodeKit.Editor.Navigation.IEditorNavigationTarget?>! getTarget, Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions? options = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickProvider.Name.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickProvider.Placeholder.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickProvider.Prefix.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickProvider.Preview(Nickelony.Toolkit.QuickPick.QuickPickItem! item) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.EmptyText.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.EmptyText.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.Name.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.Name.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.OpenEditorsQuickPickOptions() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.PathComparison.get -> Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.PathComparison.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.Placeholder.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.Placeholder.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.RootPaths.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.RootPaths.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.UnsavedText.get -> string?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.UnsavedText.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickProvider
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickProvider.AcceptAsync(Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickProvider.EmptyText.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickProvider.FilterMode.get -> Nickelony.Toolkit.QuickPick.QuickPickFilterMode
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickProvider.GetItemsAsync(Nickelony.Toolkit.QuickPick.QuickPickRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.QuickPickItem!>!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickProvider.Name.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickProvider.OpenEditorsQuickPickProvider(System.Func<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.OpenTabDescriptor!>!>! listOpenTabs, System.Action<Nickelony.Toolkit.QuickPick.OpenTabDescriptor!>! activate, Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions? options = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickProvider.Placeholder.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickProvider.Prefix.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensSourceExtensions
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpController
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpController.CancelInFlightRequest() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpController.CancelScheduledRequest() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpController.CurrentPresentation.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpController.Dismiss() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpController.Dispose() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpController.InvalidateRequests() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpController.RequestAsync(int offset, Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpTriggerKind triggerKind = Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpTriggerKind.Invoked, string? triggerCharacter = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpController.ScheduleRequest(Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpTriggerKind triggerKind = Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpTriggerKind.ContentChange, string? triggerCharacter = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpController.SelectNextSignature() -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpController.SelectPreviousSignature() -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpController.SignatureHelpController(System.Func<int?>! getCaretOffset, Nickelony.CodeKit.LanguageFeatures.SignatureHelp.ISignatureHelpProvider! provider, Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerHooks hooks, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerHooks
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerHooks.BuildRequest.get -> System.Func<int, Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpContext!, Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpRequest?>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerHooks.BuildRequest.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerHooks.Deconstruct(out System.Func<int, Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpContext!, Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpRequest?>! BuildRequest, out System.Action<Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpInformation!, int>! ShowSignatureHelp, out System.Action! DismissSignatureHelp) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerHooks.DismissSignatureHelp.get -> System.Action!
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerHooks.DismissSignatureHelp.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerHooks.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerHooks other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerHooks.ShowSignatureHelp.get -> System.Action<Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpInformation!, int>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerHooks.ShowSignatureHelp.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerHooks.SignatureHelpControllerHooks() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerHooks.SignatureHelpControllerHooks(System.Func<int, Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpContext!, Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpRequest?>! BuildRequest, System.Action<Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpInformation!, int>! ShowSignatureHelp, System.Action! DismissSignatureHelp) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerOptions
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerOptions!
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerOptions.Cycle.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerOptions.Cycle.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerOptions? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerOptions.RequestDebounceDelay.get -> System.TimeSpan
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerOptions.RequestDebounceDelay.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerOptions.SignatureHelpControllerOptions() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState.Deconstruct(out Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpInformation? SignatureHelp, out bool IsVisible, out bool IsRequestInFlight, out bool IsRequestScheduled) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState.IsPresentationVisibleOrRequestScheduled.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState.IsRequestInFlight.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState.IsRequestInFlight.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState.IsRequestScheduled.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState.IsRequestScheduled.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState.IsVisible.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState.IsVisible.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState.SignatureHelp.get -> Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpInformation?
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState.SignatureHelp.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState.SignatureHelpPresentationState() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState.SignatureHelpPresentationState(Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpInformation? SignatureHelp, bool IsVisible, bool IsRequestInFlight, bool IsRequestScheduled) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions!
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.ContainerSeparator.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.ContainerSeparator.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.EmptyText.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.EmptyText.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.Name.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.Name.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.PathComparison.get -> Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.PathComparison.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.Placeholder.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.Placeholder.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.QueryDebounceDelay.get -> System.TimeSpan
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.QueryDebounceDelay.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.RootPaths.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.RootPaths.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.WorkspaceSymbolQuickPickOptions() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickProvider
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickProvider.AcceptAsync(Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickProvider.EmptyText.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickProvider.FilterMode.get -> Nickelony.Toolkit.QuickPick.QuickPickFilterMode
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickProvider.GetFilterText(string! query) -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickProvider.GetItemsAsync(Nickelony.Toolkit.QuickPick.QuickPickRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.QuickPickItem!>!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickProvider.Name.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickProvider.Placeholder.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickProvider.Prefix.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickProvider.QueryDebounceDelay.get -> System.TimeSpan?
+Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickProvider.WorkspaceSymbolQuickPickProvider(System.Func<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.IWorkspaceSymbolProvider!>!>! getProviders, System.Func<Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! openAsync, Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions? options = null, System.Action<System.Exception!>? reportFault = null) -> void
+override Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerHooks.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerOptions.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerOptions.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionSelection.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionSelection.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionSelection.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlan.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlan.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlan.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionEditorContext.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPresentationState.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTooltipContent.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceHooks.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceOptions.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceOptions.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverPointerOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverPointerOptions.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverPointerOptions.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.DefinitionNavigationTarget.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.DefinitionNavigationTarget.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.DefinitionNavigationTarget.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerHooks.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerOptions.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerOptions.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.ToString() -> string!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerHooks.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerHooks left, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerHooks right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerHooks.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerHooks left, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerHooks right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerOptions!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionMenuOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionSelection.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionSelection? left, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionSelection? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionSelection.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionSelection? left, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionSelection? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlan.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlan? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlan? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlan.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlan? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlan? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanner.Plan(in Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest request) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlan!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanner.ResolvePrimaryRange(in Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest request) -> Nickelony.CodeKit.Text.TextRange
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPolicy.ShouldCommit(bool acceptOnCommitCharacters, bool isHandled, string? typedText, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.ICompletionCommitCharacters? selected) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionResolver.Resolve(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem! item) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionResolver.Resolve(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion expansion) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertionResolver.ResolveSnippet(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem! item) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion?
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionEditorContext.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionEditorContext left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionEditorContext right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionEditorContext.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionEditorContext left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionEditorContext right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionFilter.FilterByWord(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!>! items, string! word) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!>!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPresentationState.Empty.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPresentationState
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPresentationState.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPresentationState left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPresentationState right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPresentationState.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPresentationState left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPresentationState right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective.Close.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective.NoMatches.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective.None.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective.Open(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!>! items, Nickelony.CodeKit.Text.TextRange replacementRange) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTooltipContent.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTooltipContent left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTooltipContent right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTooltipContent.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTooltipContent left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTooltipContent right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy.Manual.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTriggerPolicy? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpander.Expand(string! snippet) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder left, Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsControllerOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.DiagnosticsSourceExtensions.Subscribe(this Nickelony.CodeKit.LanguageFeatures.Diagnostics.IDiagnosticsSource! source, string! documentId, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic!>!>! onChanged, System.Collections.Generic.IEqualityComparer<string!>? documentIdComparer = null) -> System.IDisposable!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceHooks.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceHooks left, Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceHooks right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceHooks.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceHooks left, Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceHooks right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceOptions!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolKindExtensions.ToIconKey(this Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind kind) -> string!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolOutlineBuilder.Build<TGroup, TItem>(System.Collections.Generic.IReadOnlyList<TGroup>! groups, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolOutlineHooks<TGroup>! groupHooks, System.Func<TGroup, System.Collections.Generic.IReadOnlyList<TItem>!>! groupItemsSelector, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolOutlineHooks<TItem>! itemHooks) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol!>!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolOutlineBuilder.Build<TItem>(System.Collections.Generic.IReadOnlyList<TItem>! items, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolOutlineHooks<TItem>! hooks) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol!>!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.DefaultGroupLabel(Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolKind kind) -> string!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolQuickPickOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Formatting.FormattingPlanner.TryPlan(string! documentText, string! documentId, Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit? response, out Nickelony.CodeKit.Text.Editing.PreparedTextEdits! edits, out Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOutcome failure) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision left, Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision left, Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDefinitionResolver.ResolveAsync(System.Func<Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionRequest!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionLocation?>!>! definitionResolverAsync, System.Func<Nickelony.CodeKit.LanguageFeatures.Hover.HoverRequest!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Hover.HoverInformation?>!>! hoverResolverAsync, string! documentId, Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int offset, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.DefinitionNavigationTarget?>!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverPointerOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverPointerOptions!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverPointerOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverPointerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverPointerOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverPointerOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverPointerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverPointerOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.DefinitionNavigationTarget.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.DefinitionNavigationTarget? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.DefinitionNavigationTarget? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.DefinitionNavigationTarget.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.DefinitionNavigationTarget? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.DefinitionNavigationTarget? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.DefinitionResolver.ResolveAtOffsetAsync(System.Func<Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionRequest!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionLocation?>!>! definitionResolverAsync, string! documentId, Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int offset, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.DefinitionNavigationTarget?>!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.DefinitionResolver.ResolveFromSymbolAsync(System.Func<Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionRequest!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionLocation?>!>! definitionResolverAsync, string! documentId, Nickelony.CodeKit.Text.ITextSnapshot! snapshot, string? symbolName, Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionDiscriminator? discriminator = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.DefinitionNavigationTarget?>!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensSourceExtensions.Subscribe(this Nickelony.CodeKit.LanguageFeatures.SemanticTokens.ISemanticTokensSource! source, string! documentId, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, System.Action<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken!>!>! onChanged, System.Collections.Generic.IEqualityComparer<string!>? documentIdComparer = null) -> System.IDisposable!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerHooks.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerHooks left, Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerHooks right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerHooks.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerHooks left, Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerHooks right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerOptions!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState.Empty.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState
+static Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState left, Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState left, Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions!
+static Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions? left, Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions? right) -> bool
+virtual Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionItemFilter.Invoke(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!>! items, string! word) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!>!
+virtual Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordLocator.Invoke(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int caretOffset) -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerHooks.Equals(object obj) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerHooks.ToString() -> string
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest.Equals(object obj) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionCommitPlanRequest.ToString() -> string
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion.Equals(object obj) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit.CompletionInsertion.ToString() -> string
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionEditorContext.Equals(object obj) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionEditorContext.ToString() -> string
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPresentationState.Equals(object obj) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionPresentationState.ToString() -> string
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective.Equals(object obj) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionSessionDirective.ToString() -> string
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTooltipContent.Equals(object obj) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionTooltipContent.ToString() -> string
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan.Equals(object obj) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWordSpan.ToString() -> string
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion.Equals(object obj) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpansion.ToString() -> string
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder.Equals(object obj) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetPlaceholder.ToString() -> string
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceHooks.Equals(object obj) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics.ProjectDiagnosticsSourceHooks.ToString() -> string
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision.Equals(object obj) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision.ToString() -> string
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerHooks.Equals(object obj) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpControllerHooks.ToString() -> string
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState.Equals(object obj) -> bool
+~override Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpPresentationState.ToString() -> string

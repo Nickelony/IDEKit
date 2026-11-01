@@ -1,0 +1,20 @@
+#nullable enable
+Nickelony.Lsp.Roslyn.RoslynLanguage
+Nickelony.Lsp.Roslyn.RoslynLanguage.CSharp = 0 -> Nickelony.Lsp.Roslyn.RoslynLanguage
+Nickelony.Lsp.Roslyn.RoslynLanguage.VisualBasic = 1 -> Nickelony.Lsp.Roslyn.RoslynLanguage
+Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions
+Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.<Clone>$() -> Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions!
+Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.AutoLoadProjectsMaximum.get -> int?
+Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.AutoLoadProjectsMaximum.init -> void
+Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.Equals(Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions? other) -> bool
+Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.RoslynLanguageServerOptions() -> void
+Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.ShowCompletionItemsFromUnimportedNamespaces.get -> bool
+Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.ShowCompletionItemsFromUnimportedNamespaces.init -> void
+Nickelony.Lsp.Roslyn.RoslynLanguageServerProfileFactory
+override Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.Equals(object? obj) -> bool
+override Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.GetHashCode() -> int
+override Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.ToString() -> string!
+static Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.Default.get -> Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions!
+static Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.operator !=(Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions? left, Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions? right) -> bool
+static Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.operator ==(Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions? left, Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions? right) -> bool
+static Nickelony.Lsp.Roslyn.RoslynLanguageServerProfileFactory.Create(Nickelony.Lsp.Roslyn.RoslynLanguage language, Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions? options = null) -> Nickelony.Lsp.Provider.LanguageServerProfile!

@@ -3,7 +3,7 @@
 **Coordination of asynchronous work** for any application: latest-wins request gates, a debouncer, a stop gate, the containment of host callbacks, and a UI-dispatcher contract.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.AsyncCoordination.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.AsyncCoordination)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/LanguageServer/blob/main/LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
 A type-ahead search, a live preview and a background validator start work faster than it finishes, and an answer to an older input must never replace the answer to the newest one. This package decides which request is the newest, cancels the rest, delays work until the input settles, and keeps a failing host callback from taking a dispatcher thread down with it. It references nothing, so a host with no editor takes it as it is.
@@ -48,7 +48,7 @@ debouncer.Arm(() => _ = SearchAsync(box.Text)); // arming again within 200 ms re
 - **`StopGate<TOperation>` tracks the operations in flight until its owner stops**, and it refuses a stop requested from inside one of them, because that stop would wait for itself.
 - **`CallbackContainment` runs a host callback and reports its exception to a delegate of the caller**, so the package needs no logger and every host keeps its own log text.
 
-See the [guide](https://github.com/Nickelony/LanguageServer/blob/main/docs/AsyncCoordinationGuide.md) for the request rules, and the [architecture guide](https://github.com/Nickelony/LanguageServer/blob/main/docs/ArchitectureGuide.md#one-home-for-a-rule) for why the package stands alone.
+See the [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/AsyncCoordinationGuide.md) for the request rules, and the [architecture guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ArchitectureGuide.md#one-home-for-a-rule) for why the package stands alone.
 
 ## License
 

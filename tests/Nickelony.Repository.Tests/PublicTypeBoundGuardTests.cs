@@ -23,7 +23,7 @@ public sealed class PublicTypeBoundGuardTests
 		"large namespaces",
 
 		(
-			"Nickelony.IDEKit.Workspace.Documents",
+			"Nickelony.CodeKit.Documents",
 			"The store API: its interfaces and its operations, each with a request, a result and an outcome, which a split would put in a cycle with the store interface."
 		),
 

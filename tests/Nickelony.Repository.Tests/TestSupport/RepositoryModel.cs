@@ -13,11 +13,18 @@ internal static class RepositoryModel
 	// The folders below which the project files sit. A project below tests is a test project, and one below samples is a sample.
 	private static readonly string[] s_projectFolders = ["src", "samples", "tests"];
 
-	// The folders of the families whose packages declare one flat namespace each.
-	private static readonly string[] s_flatNamespaceFolders = ["src/LanguageServer/", "src/Lsp/", "src/KeyBindings/", "src/QuickPick/", "src/Matching/", "src/Toolkit/"];
-
-	// The packages inside those folders that declare one namespace per slice instead, each slice mirroring a folder.
-	private static readonly string[] s_sliceNamespacePackages = ["src/Toolkit/Nickelony.Toolkit.AsyncCoordination/"];
+	// The folders of the packages that declare one flat namespace each. A Toolkit package that no entry names derives the namespace of a file from
+	// its folder.
+	private static readonly string[] s_flatNamespaceFolders =
+	[
+		"src/Lsp/",
+		"src/Toolkit/KeyBindings/",
+		"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick/",
+		"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Wpf/",
+		"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Avalonia/",
+		"src/Toolkit/Nickelony.Toolkit.FuzzyMatching/",
+		"src/Toolkit/Nickelony.Toolkit.LocalPaths/",
+	];
 
 	private static readonly Lazy<IReadOnlyList<ProjectFile>> s_projects = new(LoadProjects);
 
@@ -28,13 +35,13 @@ internal static class RepositoryModel
 	private static readonly Dictionary<string, SourceFile> s_sources = new(StringComparer.Ordinal);
 
 	/// <summary>The provider framework, which every language package builds on.</summary>
-	internal const string ProviderPackage = "Nickelony.LanguageServer.Provider";
+	internal const string ProviderPackage = "Nickelony.Lsp.Provider";
 
 	/// <summary>The folder below which each subfolder is one shared test tree of the editor bindings.</summary>
-	internal const string SharedTreesFolder = "tests/IDEKit/Shared";
+	internal const string SharedTreesFolder = "tests/CodeKit/Shared";
 
 	/// <summary>The folder below which each subfolder is one shared test tree of the quick-pick toolkit packages.</summary>
-	internal const string QuickPickSharedTreesFolder = "tests/QuickPick/Shared";
+	internal const string QuickPickSharedTreesFolder = "tests/Toolkit/QuickPick/Shared";
 
 	/// <summary>The folder below which each subfolder is one shared test tree of the sample heads.</summary>
 	internal const string SamplesSharedTreesFolder = "tests/Samples/Shared";
@@ -48,55 +55,92 @@ internal static class RepositoryModel
 	/// </summary>
 	internal static IReadOnlyList<SharedHome> SharedHomes { get; } =
 	[
-		new(Folder: "shared/Editor", Kind: SharedHomeKind.Editor, Suffix: "", FolderDerived: true),
-		new(Folder: "shared/Editor.LanguageFeatures", Kind: SharedHomeKind.Editor, Suffix: ".LanguageFeatures", FolderDerived: true),
-		new(Folder: "shared/Editor.Markdown", Kind: SharedHomeKind.Editor, Suffix: ".Markdown", FolderDerived: true),
-		new(Folder: "shared/Editor.TextMate", Kind: SharedHomeKind.Editor, Suffix: ".TextMate", FolderDerived: true),
+		new(Folder: "shared/Editor", Kind: SharedHomeKind.Editor, Namespace: "Nickelony.CodeKit.Editor.{Engine}", FolderDerived: true),
 
-		new(Folder: "shared/KeyBindings", Kind: SharedHomeKind.KeyBindings, Suffix: "", FolderDerived: true),
-		new(Folder: "shared/QuickPick", Kind: SharedHomeKind.QuickPick, Suffix: "", FolderDerived: true),
-		new(Folder: "shared/Samples", Kind: SharedHomeKind.Neutral, Suffix: "Nickelony.Samples", FolderDerived: false),
-		new(Folder: $"{SharedTreesFolder}/Editor.Tests", Kind: SharedHomeKind.Editor, Suffix: ".Tests", FolderDerived: false),
+		new(
+			Folder: "shared/Editor.LanguageFeatures",
+			Kind: SharedHomeKind.Editor,
+			Namespace: "Nickelony.CodeKit.LanguageFeatures.{Engine}",
+			FolderDerived: true
+		),
+
+		new(Folder: "shared/Editor.Markdown", Kind: SharedHomeKind.Editor, Namespace: "Nickelony.CodeKit.Markdown.{Engine}", FolderDerived: true),
+		new(Folder: "shared/Editor.TextMate", Kind: SharedHomeKind.Editor, Namespace: "Nickelony.CodeKit.TextMate.{Engine}", FolderDerived: true),
+
+		new(Folder: "shared/KeyBindings", Kind: SharedHomeKind.KeyBindings, Namespace: "Nickelony.Toolkit.KeyBindings.{Engine}", FolderDerived: true),
+		new(Folder: "shared/QuickPick", Kind: SharedHomeKind.QuickPick, Namespace: "Nickelony.Toolkit.QuickPick.{Engine}", FolderDerived: true),
+		new(Folder: "shared/Samples", Kind: SharedHomeKind.Neutral, Namespace: "Nickelony.Samples", FolderDerived: false),
+
+		new(
+			Folder: $"{SharedTreesFolder}/Editor.Tests",
+			Kind: SharedHomeKind.Editor,
+			Namespace: "Nickelony.CodeKit.Editor.{Engine}.Tests",
+			FolderDerived: false
+		),
 
 		new(
 			Folder: $"{SharedTreesFolder}/Editor.LanguageFeatures.Tests",
 			Kind: SharedHomeKind.Editor,
-			Suffix: ".LanguageFeatures.Tests",
+			Namespace: "Nickelony.CodeKit.LanguageFeatures.{Engine}.Tests",
 			FolderDerived: false
 		),
-
-		new(Folder: $"{SharedTreesFolder}/Editor.Markdown.Tests", Kind: SharedHomeKind.Editor, Suffix: ".Markdown.Tests", FolderDerived: false),
-		new(Folder: $"{SharedTreesFolder}/Editor.TextMate.Tests", Kind: SharedHomeKind.Editor, Suffix: ".TextMate.Tests", FolderDerived: false),
-		new(Folder: $"{QuickPickSharedTreesFolder}/Presenter.Tests", Kind: SharedHomeKind.QuickPick, Suffix: ".Tests", FolderDerived: false),
-		new(Folder: $"{SamplesSharedTreesFolder}/Samples.Tests", Kind: SharedHomeKind.Sample, Suffix: ".Tests", FolderDerived: false),
-		new(Folder: "tests/IDEKit/TestSupport", Kind: SharedHomeKind.Neutral, Suffix: "Nickelony.IDEKit.Testing", FolderDerived: false),
-		new(Folder: "tests/KeyBindings/TestSupport", Kind: SharedHomeKind.Neutral, Suffix: "Nickelony.KeyBindings.Testing", FolderDerived: false),
-		new(Folder: "tests/QuickPick/TestSupport", Kind: SharedHomeKind.Neutral, Suffix: "Nickelony.QuickPick.Testing", FolderDerived: false),
 
 		new(
-			Folder: "tests/LanguageServer/TestSupport",
-			Kind: SharedHomeKind.Neutral,
-			Suffix: "Nickelony.LanguageServer.Testing",
+			Folder: $"{SharedTreesFolder}/Editor.Markdown.Tests",
+			Kind: SharedHomeKind.Editor,
+			Namespace: "Nickelony.CodeKit.Markdown.{Engine}.Tests",
 			FolderDerived: false
 		),
 
-		new(Folder: "tests/TestSupport", Kind: SharedHomeKind.Neutral, Suffix: "Nickelony.Testing", FolderDerived: false),
+		new(
+			Folder: $"{SharedTreesFolder}/Editor.TextMate.Tests",
+			Kind: SharedHomeKind.Editor,
+			Namespace: "Nickelony.CodeKit.TextMate.{Engine}.Tests",
+			FolderDerived: false
+		),
+
+		new(
+			Folder: $"{QuickPickSharedTreesFolder}/Presenter.Tests",
+			Kind: SharedHomeKind.QuickPick,
+			Namespace: "Nickelony.Toolkit.QuickPick.{Engine}.Tests",
+			FolderDerived: false
+		),
+
+		new(
+			Folder: $"{SamplesSharedTreesFolder}/Samples.Tests",
+			Kind: SharedHomeKind.Sample,
+			Namespace: "Nickelony.Samples.{Engine}.Tests",
+			FolderDerived: false
+		),
+
+		new(Folder: "tests/CodeKit/TestSupport", Kind: SharedHomeKind.Neutral, Namespace: "Nickelony.CodeKit.Testing", FolderDerived: false),
+		new(Folder: "tests/Toolkit/KeyBindings/TestSupport", Kind: SharedHomeKind.Neutral, Namespace: "Nickelony.Toolkit.KeyBindings.Testing", FolderDerived: false),
+		new(Folder: "tests/Toolkit/QuickPick/TestSupport", Kind: SharedHomeKind.Neutral, Namespace: "Nickelony.Toolkit.QuickPick.Testing", FolderDerived: false),
+
+		new(
+			Folder: "tests/Lsp/TestSupport",
+			Kind: SharedHomeKind.Neutral,
+			Namespace: "Nickelony.Lsp.Testing",
+			FolderDerived: false
+		),
+
+		new(Folder: "tests/TestSupport", Kind: SharedHomeKind.Neutral, Namespace: "Nickelony.Testing", FolderDerived: false),
 	];
 
 	/// <summary>
-	/// The CodeKit and IDEKit folders and the folders of a shared editor home, as repository paths, whose files declare internal types only and so keep
+	/// The CodeKit folders and the folders of a shared editor home, as repository paths, whose files declare internal types only and so keep
 	/// the namespace of their parent folder. A folder joins this list in the change that makes all its types internal.
 	/// </summary>
 	internal static IReadOnlyList<string> InternalOnlyFolders { get; } =
 	[
 		"shared/Editor.LanguageFeatures/Presentation",
-		"src/IDEKit/AvalonEdit/Nickelony.IDEKit.AvalonEdit.LanguageFeatures/Presentation",
-		"src/IDEKit/AvaloniaEdit/Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures/Presentation",
-		"src/IDEKit/Nickelony.IDEKit.Core/Bookmarks/Sidecar",
-		"src/IDEKit/Nickelony.IDEKit.Workspace/Documents/Store",
-		"src/IDEKit/Nickelony.IDEKit.Workspace/FileSystem/Local",
-		"src/IDEKit/Nickelony.IDEKit.Workspace.Views/Collaborators",
-		"src/IDEKit/Nickelony.IDEKit.Workspace.Views/Coordination/Collaborators",
+		"src/CodeKit/Wpf/Nickelony.CodeKit.LanguageFeatures.Wpf/Presentation",
+		"src/CodeKit/Avalonia/Nickelony.CodeKit.LanguageFeatures.Avalonia/Presentation",
+		"src/CodeKit/Nickelony.CodeKit.Editor/Bookmarks/Sidecar",
+		"src/CodeKit/Nickelony.CodeKit.Documents/Store",
+		"src/CodeKit/Nickelony.CodeKit.Documents/FileSystem/Local",
+		"src/CodeKit/Nickelony.CodeKit.Documents.Views/Collaborators",
+		"src/CodeKit/Nickelony.CodeKit.Documents.Views/Coordination/Collaborators",
 	];
 
 	/// <summary>The shared home that holds the file, or <see langword="null"/> when the file sits under no declared home.</summary>
@@ -139,16 +183,13 @@ internal static class RepositoryModel
 	/// <remarks>Reading the list fails when the provider project is missing or no library references it.</remarks>
 	internal static IReadOnlyList<ProjectFile> LanguagePackages => s_languagePackages.Value;
 
-	/// <summary>
-	/// The libraries that declare one flat namespace per package: the LanguageServer, Lsp, KeyBindings, QuickPick, Matching and Toolkit families, except a package that declares one namespace per slice.
-	/// </summary>
-	/// <remarks>Reading the list fails when the folder of a family holds no library.</remarks>
+	/// <summary>The libraries that declare one flat namespace per package.</summary>
+	/// <remarks>Reading the list fails when a folder it names holds no library.</remarks>
 	internal static IReadOnlyList<ProjectFile> FlatNamespacePackages => s_flatNamespacePackages.Value;
 
 	/// <summary>Reports whether a repository path lies in a package that declares one flat namespace.</summary>
 	internal static bool IsFlatNamespacePath(string relativePath) =>
-		s_flatNamespaceFolders.Any(folder => relativePath.StartsWith(folder, StringComparison.Ordinal))
-		&& !s_sliceNamespacePackages.Any(package => relativePath.StartsWith(package, StringComparison.Ordinal));
+		s_flatNamespaceFolders.Any(folder => relativePath.StartsWith(folder, StringComparison.Ordinal));
 
 	/// <summary>The namespaces that the sources of a project declare, under the project's own symbols.</summary>
 	internal static IReadOnlyList<string> DeclaredNamespaces(ProjectFile project)

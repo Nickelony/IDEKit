@@ -17,11 +17,11 @@ using PlacementTarget = System.Windows.UIElement;
 
 #if AVALONIAQUICKPICK
 
-namespace Nickelony.QuickPick.Avalonia;
+namespace Nickelony.Toolkit.QuickPick.Avalonia;
 
 #else
 
-namespace Nickelony.QuickPick.Wpf;
+namespace Nickelony.Toolkit.QuickPick.Wpf;
 
 #endif
 

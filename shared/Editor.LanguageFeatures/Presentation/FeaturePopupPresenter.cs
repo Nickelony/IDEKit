@@ -23,11 +23,11 @@ using PopupContent = System.Windows.UIElement;
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures;
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.LanguageFeatures;
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf;
 
 #endif
 

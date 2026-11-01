@@ -3,9 +3,9 @@
 `shared/` holds the product source that more than one project compiles, so each body exists once. A project links
 a home into its build with a `<Compile>` item, and nothing here builds on its own. Test source that several test
 projects compile lives under `tests/`, in its family's folder. The
-[editor sharing guide](https://github.com/Nickelony/LanguageServer/blob/main/docs/EditorSharingGuide.md) says when a
+[editor sharing guide](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md) says when a
 piece belongs in a home and how a shared file is shaped, and the
-[architecture guide](https://github.com/Nickelony/LanguageServer/blob/main/docs/ArchitectureGuide.md#one-home-for-a-rule)
+[architecture guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ArchitectureGuide.md#one-home-for-a-rule)
 gives the reason.
 
 ## Homes
@@ -15,12 +15,12 @@ header, which selects the toolkit `using` and the namespace.
 
 | Home | Compiled by | Define |
 | --- | --- | --- |
-| `Editor/` | `Nickelony.IDEKit.AvalonEdit`, `Nickelony.IDEKit.AvaloniaEdit` | `AVALONIAEDIT` |
-| `Editor.LanguageFeatures/` | `Nickelony.IDEKit.AvalonEdit.LanguageFeatures`, `Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures` | `AVALONIAEDIT` |
-| `Editor.Markdown/` | `Nickelony.IDEKit.AvalonEdit.Markdown`, `Nickelony.IDEKit.AvaloniaEdit.Markdown` | `AVALONIAEDIT` |
-| `Editor.TextMate/` | `Nickelony.IDEKit.AvalonEdit.TextMate`, `Nickelony.IDEKit.AvaloniaEdit.TextMate` | `AVALONIAEDIT` |
-| `KeyBindings/` | `Nickelony.KeyBindings.Wpf`, `Nickelony.KeyBindings.Avalonia` | `AVALONIAKEYBINDINGS` |
-| `QuickPick/` | `Nickelony.QuickPick.Wpf`, `Nickelony.QuickPick.Avalonia` | `AVALONIAQUICKPICK` |
+| `Editor/` | `Nickelony.CodeKit.Editor.Wpf`, `Nickelony.CodeKit.Editor.Avalonia` | `AVALONIAEDIT` |
+| `Editor.LanguageFeatures/` | `Nickelony.CodeKit.LanguageFeatures.Wpf`, `Nickelony.CodeKit.LanguageFeatures.Avalonia` | `AVALONIAEDIT` |
+| `Editor.Markdown/` | `Nickelony.CodeKit.Markdown.Wpf`, `Nickelony.CodeKit.Markdown.Avalonia` | `AVALONIAEDIT` |
+| `Editor.TextMate/` | `Nickelony.CodeKit.TextMate.Wpf`, `Nickelony.CodeKit.TextMate.Avalonia` | `AVALONIAEDIT` |
+| `KeyBindings/` | `Nickelony.Toolkit.KeyBindings.Wpf`, `Nickelony.Toolkit.KeyBindings.Avalonia` | `AVALONIAKEYBINDINGS` |
+| `QuickPick/` | `Nickelony.Toolkit.QuickPick.Wpf`, `Nickelony.Toolkit.QuickPick.Avalonia` | `AVALONIAQUICKPICK` |
 | `Samples/` | `Nickelony.Samples.Wpf`, `Nickelony.Samples.Avalonia` | `AVALONIAEDIT` |
 | `docs/` | no project | none |
 
@@ -32,5 +32,5 @@ so the prose that two bindings repeat has one home. No project compiles the fold
 - **`AVALONIAEDIT`** is derived. A project states `<EditorEngine>Avalonia</EditorEngine>`, and
   `Directory.Build.targets` defines the symbol for it. A project that states `Wpf` compiles the `#else` branch.
 - **`AVALONIAKEYBINDINGS`** and **`AVALONIAQUICKPICK`** are defined by the project file of
-  `Nickelony.KeyBindings.Avalonia` and of `Nickelony.QuickPick.Avalonia`. Their families state no editor engine,
+  `Nickelony.Toolkit.KeyBindings.Avalonia` and of `Nickelony.Toolkit.QuickPick.Avalonia`. Their families state no editor engine,
   because they reference no editor.

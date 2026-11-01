@@ -1,0 +1,28 @@
+#nullable enable
+Nickelony.Toolkit.KeyBindings.Wpf.KeyBindingDispatcherExtensions
+Nickelony.Toolkit.KeyBindings.Wpf.KeyCodeConversion
+Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions
+Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions.<Clone>$() -> Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions!
+Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions.Equals(Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions? other) -> bool
+Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions.IgnoreAltGr.get -> bool
+Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions.IgnoreAltGr.init -> void
+Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions.IgnoreAutoRepeat.get -> bool
+Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions.IgnoreAutoRepeat.init -> void
+Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions.KeyDownHandlingOptions() -> void
+Nickelony.Toolkit.KeyBindings.Wpf.KeyEventArgsExtensions
+Nickelony.Toolkit.KeyBindings.Wpf.KeyGestureDisplayTextFormatter
+Nickelony.Toolkit.KeyBindings.Wpf.KeyGestureDisplayTextFormatter.KeyGestureDisplayTextFormatter(System.Globalization.CultureInfo? culture = null) -> void
+override Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions.GetHashCode() -> int
+override Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions.ToString() -> string!
+static Nickelony.Toolkit.KeyBindings.Wpf.KeyBindingDispatcherExtensions.HandleKeyDown(this Nickelony.Toolkit.KeyBindings.IKeyBindingDispatcher! dispatcher, System.Windows.Input.KeyEventArgs! e, string? context, Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions? options = null) -> Nickelony.Toolkit.KeyBindings.KeyStrokeDispatchOutcome
+static Nickelony.Toolkit.KeyBindings.Wpf.KeyCodeConversion.ToKeyCode(System.Windows.Input.Key key) -> Nickelony.Toolkit.KeyBindings.KeyCode?
+static Nickelony.Toolkit.KeyBindings.Wpf.KeyCodeConversion.ToKeyModifiers(System.Windows.Input.ModifierKeys modifiers) -> Nickelony.Toolkit.KeyBindings.KeyModifiers
+static Nickelony.Toolkit.KeyBindings.Wpf.KeyCodeConversion.ToWpfKey(Nickelony.Toolkit.KeyBindings.KeyCode keyCode) -> System.Windows.Input.Key
+static Nickelony.Toolkit.KeyBindings.Wpf.KeyCodeConversion.ToWpfModifierKeys(Nickelony.Toolkit.KeyBindings.KeyModifiers modifiers) -> System.Windows.Input.ModifierKeys
+static Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions.Default.get -> Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions!
+static Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions.operator !=(Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions? left, Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions? right) -> bool
+static Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions.operator ==(Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions? left, Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions? right) -> bool
+static Nickelony.Toolkit.KeyBindings.Wpf.KeyEventArgsExtensions.IsAltGr(this System.Windows.Input.KeyEventArgs! e) -> bool
+static Nickelony.Toolkit.KeyBindings.Wpf.KeyEventArgsExtensions.ToKeyStroke(this System.Windows.Input.KeyEventArgs! e) -> Nickelony.Toolkit.KeyBindings.KeyStroke?
+static Nickelony.Toolkit.KeyBindings.Wpf.KeyGestureDisplayTextFormatter.CurrentCulture.get -> Nickelony.Toolkit.KeyBindings.Wpf.KeyGestureDisplayTextFormatter!

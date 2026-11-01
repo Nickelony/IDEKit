@@ -1,0 +1,35 @@
+#nullable enable
+Nickelony.Toolkit.FuzzyMatching.FuzzyMatch
+Nickelony.Toolkit.FuzzyMatching.FuzzyMatch.DescriptionRanges.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FuzzyMatching.MatchRange>!
+Nickelony.Toolkit.FuzzyMatching.FuzzyMatch.Equals(Nickelony.Toolkit.FuzzyMatching.FuzzyMatch other) -> bool
+Nickelony.Toolkit.FuzzyMatching.FuzzyMatch.FuzzyMatch() -> void
+Nickelony.Toolkit.FuzzyMatching.FuzzyMatch.FuzzyMatch(int score, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FuzzyMatching.MatchRange>! labelRanges, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FuzzyMatching.MatchRange>! descriptionRanges) -> void
+Nickelony.Toolkit.FuzzyMatching.FuzzyMatch.LabelRanges.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FuzzyMatching.MatchRange>!
+Nickelony.Toolkit.FuzzyMatching.FuzzyMatch.Score.get -> int
+Nickelony.Toolkit.FuzzyMatching.FuzzyMatchMode
+Nickelony.Toolkit.FuzzyMatching.FuzzyMatchMode.Path = 1 -> Nickelony.Toolkit.FuzzyMatching.FuzzyMatchMode
+Nickelony.Toolkit.FuzzyMatching.FuzzyMatchMode.Text = 0 -> Nickelony.Toolkit.FuzzyMatching.FuzzyMatchMode
+Nickelony.Toolkit.FuzzyMatching.FuzzyMatcher
+Nickelony.Toolkit.FuzzyMatching.FuzzyMatcher.FuzzyMatcher(string! query, Nickelony.Toolkit.FuzzyMatching.FuzzyMatchMode mode = Nickelony.Toolkit.FuzzyMatching.FuzzyMatchMode.Text) -> void
+Nickelony.Toolkit.FuzzyMatching.FuzzyMatcher.IsEmpty.get -> bool
+Nickelony.Toolkit.FuzzyMatching.FuzzyMatcher.Score(string! label, string? description = null) -> int
+Nickelony.Toolkit.FuzzyMatching.FuzzyMatcher.TryMatch(string! label, string? description, out Nickelony.Toolkit.FuzzyMatching.FuzzyMatch match) -> bool
+Nickelony.Toolkit.FuzzyMatching.MatchRange
+Nickelony.Toolkit.FuzzyMatching.MatchRange.EndOffset.get -> int
+Nickelony.Toolkit.FuzzyMatching.MatchRange.Equals(Nickelony.Toolkit.FuzzyMatching.MatchRange other) -> bool
+Nickelony.Toolkit.FuzzyMatching.MatchRange.Length.get -> int
+Nickelony.Toolkit.FuzzyMatching.MatchRange.MatchRange() -> void
+Nickelony.Toolkit.FuzzyMatching.MatchRange.MatchRange(int offset, int length) -> void
+Nickelony.Toolkit.FuzzyMatching.MatchRange.Offset.get -> int
+Nickelony.Toolkit.FuzzyMatching.WordMatcher
+override Nickelony.Toolkit.FuzzyMatching.FuzzyMatch.GetHashCode() -> int
+override Nickelony.Toolkit.FuzzyMatching.MatchRange.GetHashCode() -> int
+static Nickelony.Toolkit.FuzzyMatching.FuzzyMatch.operator !=(Nickelony.Toolkit.FuzzyMatching.FuzzyMatch left, Nickelony.Toolkit.FuzzyMatching.FuzzyMatch right) -> bool
+static Nickelony.Toolkit.FuzzyMatching.FuzzyMatch.operator ==(Nickelony.Toolkit.FuzzyMatching.FuzzyMatch left, Nickelony.Toolkit.FuzzyMatching.FuzzyMatch right) -> bool
+static Nickelony.Toolkit.FuzzyMatching.MatchRange.operator !=(Nickelony.Toolkit.FuzzyMatching.MatchRange left, Nickelony.Toolkit.FuzzyMatching.MatchRange right) -> bool
+static Nickelony.Toolkit.FuzzyMatching.MatchRange.operator ==(Nickelony.Toolkit.FuzzyMatching.MatchRange left, Nickelony.Toolkit.FuzzyMatching.MatchRange right) -> bool
+static Nickelony.Toolkit.FuzzyMatching.WordMatcher.TryMatch(string! query, string! text, out System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FuzzyMatching.MatchRange>! ranges) -> bool
+~override Nickelony.Toolkit.FuzzyMatching.FuzzyMatch.Equals(object obj) -> bool
+~override Nickelony.Toolkit.FuzzyMatching.FuzzyMatch.ToString() -> string
+~override Nickelony.Toolkit.FuzzyMatching.MatchRange.Equals(object obj) -> bool
+~override Nickelony.Toolkit.FuzzyMatching.MatchRange.ToString() -> string

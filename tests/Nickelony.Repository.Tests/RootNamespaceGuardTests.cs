@@ -18,8 +18,9 @@ public sealed class RootNamespaceGuardTests
 {
 	private const string Guard = nameof(RootNamespaceGuardTests);
 
-	// The folders of the families whose packages may declare a namespace per feature folder.
-	private static readonly string[] s_familyFolders = ["src/CodeKit", "src/IDEKit", "src/Toolkit"];
+	// The folders of the families whose packages may declare a namespace per feature folder. A package that declares one flat namespace has no
+	// feature namespaces.
+	private static readonly string[] s_familyFolders = ["src/CodeKit", "src/Toolkit"];
 
 	// A public type in the root namespace of a package that also has feature namespaces, keyed by its qualified name. An entry that ends in *
 	// covers every type whose qualified name starts with the text before the star.
@@ -32,82 +33,92 @@ public sealed class RootNamespaceGuardTests
 		),
 
 		(
-			"Nickelony.IDEKit.Markdown.MarkdownRenderTheme",
+			"Nickelony.CodeKit.Markdown.MarkdownRenderTheme",
 			"The host-facing surface: the options, theme, pipeline and seams that a host composes, while the content model and the render plan sit in their own namespaces."
 		),
 
 		(
-			"Nickelony.IDEKit.Markdown.MarkdownThickness",
+			"Nickelony.CodeKit.Markdown.MarkdownThickness",
 			"The host-facing surface: the options, theme, pipeline and seams that a host composes, while the content model and the render plan sit in their own namespaces."
 		),
 
 		(
-			"Nickelony.IDEKit.Markdown.IMarkdownHighlightingCatalog",
+			"Nickelony.CodeKit.Markdown.IMarkdownHighlightingCatalog",
 			"The host-facing surface: the options, theme, pipeline and seams that a host composes, while the content model and the render plan sit in their own namespaces."
 		),
 
 		(
-			"Nickelony.IDEKit.Markdown.MarkdownFlowDirection",
+			"Nickelony.CodeKit.Markdown.MarkdownFlowDirection",
 			"The host-facing surface: the options, theme, pipeline and seams that a host composes, while the content model and the render plan sit in their own namespaces."
 		),
 
 		(
-			"Nickelony.IDEKit.Markdown.MarkdownHighlightingResolver",
+			"Nickelony.CodeKit.Markdown.MarkdownHighlightingResolver",
 			"The host-facing surface: the options, theme, pipeline and seams that a host composes, while the content model and the render plan sit in their own namespaces."
 		),
 
 		(
-			"Nickelony.IDEKit.Markdown.MarkdownHyperlinkActivator",
+			"Nickelony.CodeKit.Markdown.MarkdownHyperlinkActivator",
 			"The host-facing surface: the options, theme, pipeline and seams that a host composes, while the content model and the render plan sit in their own namespaces."
 		),
 
 		(
-			"Nickelony.IDEKit.Markdown.MarkdownRenderOptions",
+			"Nickelony.CodeKit.Markdown.MarkdownRenderOptions",
 			"The host-facing surface: the options, theme, pipeline and seams that a host composes, while the content model and the render plan sit in their own namespaces."
 		),
 
 		(
-			"Nickelony.IDEKit.Markdown.MarkdownRenderPipeline",
+			"Nickelony.CodeKit.Markdown.MarkdownRenderPipeline",
 			"The host-facing surface: the options, theme, pipeline and seams that a host composes, while the content model and the render plan sit in their own namespaces."
 		),
 
 		(
-			"Nickelony.IDEKit.Workspace.Views.ApplyRequestedEventArgs",
+			"Nickelony.CodeKit.Documents.Views.ApplyRequestedEventArgs",
 			"The view contract: a host implements it once, and every Coordination type reaches a view through it."
 		),
 
 		(
-			"Nickelony.IDEKit.Workspace.Views.IWorkspaceDocument*",
+			"Nickelony.CodeKit.Documents.Views.IWorkspaceDocument*",
 			"The view contract: the interfaces a host implements once, and every Coordination type reaches a view through them."
 		),
 
 		(
-			"Nickelony.IDEKit.Workspace.Views.WorkspaceDocumentTextViewBase",
+			"Nickelony.CodeKit.Documents.Views.WorkspaceDocumentTextViewBase",
 			"The view contract's implementation for an editor: a host derives its text view from it instead of implementing the contract."
 		),
 
 		(
-			"Nickelony.IDEKit.Workspace.Views.WorkspaceDocumentView*",
+			"Nickelony.CodeKit.Documents.Views.WorkspaceDocumentView*",
 			"The view contract: the results, outcomes and identity changes that a view exchanges with every Coordination type."
 		),
 
 		(
-			"Nickelony.IDEKit.Workspace.Views.WorkspaceViewOperationFailureCodes",
+			"Nickelony.CodeKit.Documents.Views.WorkspaceViewOperationFailureCodes",
 			"The failure codes of the view contract: a view reports them, and every Coordination type reports them for a view."
 		),
 
 		(
-			"Nickelony.IDEKit.Workspace.WorkspaceOperationFailure",
+			"Nickelony.CodeKit.Documents.WorkspaceDocument*",
+			"The host-facing surface: the keys, snapshots, requests and results of the document store, which a host imports first, while the file-system, reload and replacement types sit in their own namespaces."
+		),
+
+		(
+			"Nickelony.CodeKit.Documents.IWorkspaceDocument*",
+			"The host-facing surface: the store and its reader, which a host imports first, while the file-system, reload and replacement types sit in their own namespaces."
+		),
+
+		(
+			"Nickelony.CodeKit.Documents.WorkspaceOperationFailure",
 			"Every Workspace namespace reports a failure as one of these records, and the name carries the package concept."
 		),
 
 		(
-			"Nickelony.IDEKit.Workspace.WorkspaceOperationFailureCodes",
+			"Nickelony.CodeKit.Documents.WorkspaceOperationFailureCodes",
 			"Every Workspace namespace reports a failure with one of these codes, and the name carries the package concept."
 		),
 
 		(
-			"Nickelony.IDEKit.Workspace.WorkspaceOptions",
+			"Nickelony.CodeKit.Documents.WorkspaceOptions",
 			"One value serves every Workspace component that compares document identities, and the name carries the package concept."
 		)
 	);
@@ -117,7 +128,11 @@ public sealed class RootNamespaceGuardTests
 	{
 		List<string> violations = [];
 
-		foreach (ProjectFile project in s_familyFolders.SelectMany(RepositoryModel.SourceProjectsUnder).Distinct())
+		foreach (
+			ProjectFile project in s_familyFolders
+				.SelectMany(RepositoryModel.SourceProjectsUnder)
+				.Where(project => !RepositoryModel.IsFlatNamespacePath(project.RelativePath))
+		)
 		{
 			bool hasFeatureNamespaces = false;
 			List<string> rootTypes = [];

@@ -1,0 +1,83 @@
+using Nickelony.CodeKit.LanguageFeatures.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
+using Nickelony.CodeKit.LanguageFeatures.Formatting;
+using Nickelony.CodeKit.LanguageFeatures.Hover;
+using Nickelony.CodeKit.LanguageFeatures.Navigation;
+using Nickelony.CodeKit.LanguageFeatures.Rename;
+using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
+using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
+using Nickelony.CodeKit.LanguageFeatures.Synchronization;
+
+namespace Nickelony.Lsp.Provider.Abstractions.Tests;
+
+[TestClass]
+public sealed class LanguageServerFeatureProviderContractTests
+{
+	public static IEnumerable<object[]> InheritedContracts()
+	{
+		return
+		[
+			[typeof(ICompletionProvider)],
+			[typeof(IHoverProvider)],
+			[typeof(IDefinitionProvider)],
+			[typeof(ISignatureHelpProvider)],
+			[typeof(ICodeActionProvider)],
+			[typeof(IDocumentSymbolProvider)],
+			[typeof(IReferenceProvider)],
+			[typeof(IRenameProvider)],
+			[typeof(IFormattingProvider)],
+			[typeof(IDiagnosticsSource)],
+			[typeof(ISemanticTokensSource)],
+			[typeof(ILanguageServerCapabilitiesSource)],
+			[typeof(IDocumentSynchronizationTarget)],
+		];
+	}
+
+	[TestMethod]
+	[DynamicData(nameof(InheritedContracts))]
+	public void Aggregate_IsEachLanguageFeaturesContractAndSource(Type contract) =>
+		Assert.IsTrue(contract.IsAssignableFrom(typeof(ILanguageServerFeatureProvider)), $"The aggregate must be {contract.Name}.");
+
+	[TestMethod]
+	public void Aggregate_DoesNotImplementTheDiagnosticsRequestContract()
+	{
+		Assert.IsFalse(
+			typeof(IDiagnosticsProvider).IsAssignableFrom(typeof(ILanguageServerFeatureProvider)),
+			"The source is the aggregate's one diagnostics surface."
+		);
+	}
+
+	// A compile-time check of the same assignability: each line stops compiling when the aggregate stops being the contract.
+	private static void AcceptEveryContract(ILanguageServerFeatureProvider provider)
+	{
+		ICompletionProvider completion = provider;
+		IHoverProvider hover = provider;
+		IDefinitionProvider definition = provider;
+		ISignatureHelpProvider signatureHelp = provider;
+		ICodeActionProvider codeActions = provider;
+		IDocumentSymbolProvider documentSymbols = provider;
+		IReferenceProvider references = provider;
+		IRenameProvider rename = provider;
+		IFormattingProvider formatting = provider;
+		IDiagnosticsSource diagnostics = provider;
+		ISemanticTokensSource semanticTokens = provider;
+		ILanguageServerCapabilitiesSource capabilities = provider;
+
+		_ = (
+			completion,
+			hover,
+			definition,
+			signatureHelp,
+			codeActions,
+			documentSymbols,
+			references,
+			rename,
+			formatting,
+			diagnostics,
+			semanticTokens,
+			capabilities
+		);
+	}
+}

@@ -1,11 +1,11 @@
-using Nickelony.IDEKit.Core.Scanning;
-using Nickelony.IDEKit.LanguageFeatures.Controllers.Completion;
+using Nickelony.CodeKit.Editor.Scanning;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
-using Nickelony.IDEKit.AvaloniaEdit.Text;
+using Nickelony.CodeKit.Editor.Avalonia.Text;
 #else
 using ICSharpCode.AvalonEdit.Document;
-using Nickelony.IDEKit.AvalonEdit.Text;
+using Nickelony.CodeKit.Editor.Wpf.Text;
 #endif
 
 namespace Nickelony.Samples;

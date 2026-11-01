@@ -1,0 +1,71 @@
+#nullable enable
+Nickelony.Lsp.Provider.Abstractions.ILanguageServerCapabilitiesSource
+Nickelony.Lsp.Provider.Abstractions.ILanguageServerCapabilitiesSource.Capabilities.get -> Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities!
+Nickelony.Lsp.Provider.Abstractions.ILanguageServerCapabilitiesSource.CapabilitiesChanged -> System.EventHandler?
+Nickelony.Lsp.Provider.Abstractions.ILanguageServerFeatureProvider
+Nickelony.Lsp.Provider.Abstractions.ILanguageServerFeatureProvider.IsAvailable.get -> bool
+Nickelony.Lsp.Provider.Abstractions.ILanguageServerFeatureProvider.StartupFailed -> System.EventHandler<Nickelony.Lsp.Provider.Abstractions.StartupFailedEventArgs!>?
+Nickelony.Lsp.Provider.Abstractions.ILanguageServerFeatureProvider.WorkspaceFileWatchFailed -> System.EventHandler<Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailedEventArgs!>?
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.<Clone>$() -> Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities!
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.CompletionTriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.CompletionTriggerCharacters.init -> void
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.Equals(Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities? other) -> bool
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.LanguageServerFeatureProviderCapabilities() -> void
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SignatureHelpRetriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SignatureHelpRetriggerCharacters.init -> void
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SignatureHelpTriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SignatureHelpTriggerCharacters.init -> void
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsDefinition.get -> bool
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsDefinition.init -> void
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsHover.get -> bool
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsHover.init -> void
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsReferences.get -> bool
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsReferences.init -> void
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsRename.get -> bool
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsRename.init -> void
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsSignatureHelp.get -> bool
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsSignatureHelp.init -> void
+Nickelony.Lsp.Provider.Abstractions.ProviderFailureCodes
+Nickelony.Lsp.Provider.Abstractions.StartupFailedEventArgs
+Nickelony.Lsp.Provider.Abstractions.StartupFailedEventArgs.Failure.get -> Nickelony.Lsp.Provider.Abstractions.StartupFailure!
+Nickelony.Lsp.Provider.Abstractions.StartupFailedEventArgs.StartupFailedEventArgs(Nickelony.Lsp.Provider.Abstractions.StartupFailure! failure) -> void
+Nickelony.Lsp.Provider.Abstractions.StartupFailure
+Nickelony.Lsp.Provider.Abstractions.StartupFailure.<Clone>$() -> Nickelony.Lsp.Provider.Abstractions.StartupFailure!
+Nickelony.Lsp.Provider.Abstractions.StartupFailure.Code.get -> string!
+Nickelony.Lsp.Provider.Abstractions.StartupFailure.Equals(Nickelony.Lsp.Provider.Abstractions.StartupFailure? other) -> bool
+Nickelony.Lsp.Provider.Abstractions.StartupFailure.Exception.get -> System.Exception?
+Nickelony.Lsp.Provider.Abstractions.StartupFailure.IsPersistent.get -> bool
+Nickelony.Lsp.Provider.Abstractions.StartupFailure.Message.get -> string!
+Nickelony.Lsp.Provider.Abstractions.StartupFailure.StartupFailure(string! code, string! message, bool isPersistent, System.Exception? exception = null) -> void
+Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailedEventArgs
+Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailedEventArgs.Failure.get -> Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure!
+Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailedEventArgs.WorkspaceFileWatchFailedEventArgs(Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure! failure) -> void
+Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure
+Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.<Clone>$() -> Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure!
+Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.Code.get -> string!
+Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.Equals(Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure? other) -> bool
+Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.Exception.get -> System.Exception?
+Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.Message.get -> string!
+Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.WorkspaceFileWatchFailure(string! code, string! message, string? workspaceRootDirectoryPath = null, System.Exception? exception = null) -> void
+Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.WorkspaceRootDirectoryPath.get -> string?
+const Nickelony.Lsp.Provider.Abstractions.ProviderFailureCodes.ClientUnavailable = "ClientUnavailable" -> string!
+const Nickelony.Lsp.Provider.Abstractions.ProviderFailureCodes.FileWatchRecoveryFailed = "FileWatchRecoveryFailed" -> string!
+const Nickelony.Lsp.Provider.Abstractions.ProviderFailureCodes.FileWatchStartFailed = "FileWatchStartFailed" -> string!
+const Nickelony.Lsp.Provider.Abstractions.ProviderFailureCodes.StartFailed = "StartFailed" -> string!
+override Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.Equals(object? obj) -> bool
+override Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.GetHashCode() -> int
+override Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.ToString() -> string!
+override Nickelony.Lsp.Provider.Abstractions.StartupFailure.Equals(object? obj) -> bool
+override Nickelony.Lsp.Provider.Abstractions.StartupFailure.GetHashCode() -> int
+override Nickelony.Lsp.Provider.Abstractions.StartupFailure.ToString() -> string!
+override Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.Equals(object? obj) -> bool
+override Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.GetHashCode() -> int
+override Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.ToString() -> string!
+static Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.None.get -> Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities!
+static Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.operator !=(Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities? left, Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities? right) -> bool
+static Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.operator ==(Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities? left, Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities? right) -> bool
+static Nickelony.Lsp.Provider.Abstractions.StartupFailure.operator !=(Nickelony.Lsp.Provider.Abstractions.StartupFailure? left, Nickelony.Lsp.Provider.Abstractions.StartupFailure? right) -> bool
+static Nickelony.Lsp.Provider.Abstractions.StartupFailure.operator ==(Nickelony.Lsp.Provider.Abstractions.StartupFailure? left, Nickelony.Lsp.Provider.Abstractions.StartupFailure? right) -> bool
+static Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.operator !=(Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure? left, Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure? right) -> bool
+static Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.operator ==(Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure? left, Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure? right) -> bool

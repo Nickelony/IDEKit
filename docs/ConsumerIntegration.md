@@ -4,12 +4,12 @@ This guide is the single host-facing source of the lifecycle, threading, and dis
 follows when consuming a provider package; the package READMEs and the XML documentation summarize it and
 link here.
 
-The contract is the same for every provider in the family, so the `Nickelony.LanguageServer.Lua` sample
-below stands in for `Nickelony.LanguageServer.Roslyn` (or any future provider): construct the provider, subscribe to callbacks before opening documents, drive the
-document lifecycle, and dispose it. Install the Lua package with `dotnet add package Nickelony.LanguageServer.Lua --prerelease`.
+The contract is the same for every provider in the family, so the `Nickelony.Lsp.Lua` sample
+below stands in for `Nickelony.Lsp.Roslyn` (or any future provider): construct the provider, subscribe to callbacks before opening documents, drive the
+document lifecycle, and dispose it. Install the Lua package with `dotnet add package Nickelony.Lsp.Lua --prerelease`.
 
 Implementing a language provider rather than consuming one starts with the
-[provider authoring guide](ProviderAuthoring.md). [`SampleLanguageServers`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/LanguageServers/SampleLanguageServers.cs)
+[provider authoring guide](ProviderAuthoring.md). [`SampleLanguageServers`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/LanguageServers/SampleLanguageServers.cs)
 creates the Lua and Roslyn profiles and a provider over each for a running editor.
 
 ## Construction and disposal
@@ -27,9 +27,9 @@ provider-created client and overrides the profile's `Launch` instead:
 `profile with { Launch = profile.Launch with { EnvironmentVariables = variables } }`.
 
 ```csharp
-using Nickelony.IDEKit.LanguageFeatures.Completion;
-using Nickelony.LanguageServer.Lua;
-using Nickelony.LanguageServer.Provider;
+using Nickelony.CodeKit.LanguageFeatures.Completion;
+using Nickelony.Lsp.Lua;
+using Nickelony.Lsp.Provider;
 
 // The host supplies workspaceRoot, luaLanguageServerPath, logger, filePath, the document texts, caretOffset and
 // token, and the handlers OnDiagnosticsUpdated and OnSemanticTokensUpdated.
@@ -96,7 +96,7 @@ the current diagnostics first (see the [language-features guide](EditorLanguageF
 payload.
 
 The
-[`Capabilities`](https://github.com/Nickelony/LanguageServer/blob/main/src/LanguageServer/Nickelony.LanguageServer.Provider.Abstractions/ILanguageServerCapabilitiesSource.cs)
+[`Capabilities`](https://github.com/Nickelony/Toolkit/blob/main/src/Lsp/Nickelony.Lsp.Provider.Abstractions/ILanguageServerCapabilitiesSource.cs)
 snapshot reports the negotiated state of the current session, and every flag is `false` before the first
 successful lazy start. A read returns the whole snapshot, so a host that combines several flags never reads half
 of an update.
@@ -212,7 +212,7 @@ the documented fallback value instead; they are not reported as caller cancellat
 
 ## Using the client directly
 
-A host that speaks LSP itself consumes `Nickelony.LanguageServer.Client.ILanguageServerClient` directly instead of
+A host that speaks LSP itself consumes `Nickelony.Lsp.Client.ILanguageServerClient` directly instead of
 a provider. The threading, restart, failure-classification, and disposal rules below apply to that surface too; only
 the shape differs.
 
@@ -266,31 +266,31 @@ the shape differs.
 ## Packages and imports by feature
 
 A host references the packages of the features it uses and imports the namespaces below. `{Engine}` is
-`AvalonEdit` for WPF or `AvaloniaEdit` for Avalonia.
+`Wpf` for WPF or `Avalonia` for Avalonia.
 
 | Feature | Packages | Namespaces a host imports |
 | --- | --- | --- |
 | Text model, edit kernel, identifiers, diagnostic segments, line diffs and argument checks | `Nickelony.CodeKit.Text` | `Nickelony.CodeKit.Text`, `Nickelony.CodeKit.Text.Editing`, `Nickelony.CodeKit.Text.Identifiers`, `Nickelony.CodeKit.Text.Diagnostics`, `Nickelony.CodeKit.Text.Diffing`, `Nickelony.CodeKit.Text.Validation` |
-| Comments, comment scanning, auto-closing, formatting, indentation, find and replace | `Nickelony.IDEKit.Core` | `Nickelony.IDEKit.Core.Comments`, `Nickelony.IDEKit.Core.Scanning`, `Nickelony.IDEKit.Core.AutoClosing`, `Nickelony.IDEKit.Core.Formatting`, `Nickelony.IDEKit.Core.Indentation`, `Nickelony.IDEKit.Core.FindReplace` |
-| Bookmarks, line status, change notifications, themes, regex highlighting rules, colors, navigation locations, editor navigation targets | `Nickelony.IDEKit.Core` | `Nickelony.IDEKit.Core.Bookmarks`, `Nickelony.IDEKit.Core.LineStatus`, `Nickelony.IDEKit.Core.Notifications`, `Nickelony.IDEKit.Core.Themes`, `Nickelony.IDEKit.Core.Highlighting`, `Nickelony.IDEKit.Core.Media`, `Nickelony.IDEKit.Core.Navigation` |
-| Fuzzy matching and word matching | `Nickelony.Matching` | `Nickelony.Matching` |
+| Comments, comment scanning, auto-closing, formatting, indentation, find and replace | `Nickelony.CodeKit.Editor` | `Nickelony.CodeKit.Editor.Comments`, `Nickelony.CodeKit.Editor.Scanning`, `Nickelony.CodeKit.Editor.AutoClosing`, `Nickelony.CodeKit.Editor.Formatting`, `Nickelony.CodeKit.Editor.Indentation`, `Nickelony.CodeKit.Editor.FindReplace` |
+| Bookmarks, line status, change notifications, themes, regex highlighting rules, colors, navigation locations, editor navigation targets | `Nickelony.CodeKit.Editor` | `Nickelony.CodeKit.Editor.Bookmarks`, `Nickelony.CodeKit.Editor.LineStatus`, `Nickelony.CodeKit.Editor.Notifications`, `Nickelony.CodeKit.Editor.Themes`, `Nickelony.CodeKit.Editor.Highlighting`, `Nickelony.CodeKit.Editor.Media`, `Nickelony.CodeKit.Editor.Navigation` |
+| Fuzzy matching and word matching | `Nickelony.Toolkit.FuzzyMatching` | `Nickelony.Toolkit.FuzzyMatching` |
 | Latest-wins request gates, request lifetimes, debouncing, the stop gate, callback containment and the UI-dispatcher contract | `Nickelony.Toolkit.AsyncCoordination` | `Nickelony.Toolkit.AsyncCoordination.Requests`, `Nickelony.Toolkit.AsyncCoordination.Threading`, `Nickelony.Toolkit.AsyncCoordination.Callbacks` |
 | Local path normalization and comparison | `Nickelony.Toolkit.LocalPaths` | `Nickelony.Toolkit.LocalPaths` |
-| Quick pick, command palette and quick open | `Nickelony.QuickPick`, and `Nickelony.QuickPick.Wpf` or `Nickelony.QuickPick.Avalonia`; `Nickelony.IDEKit.Workspace.QuickPick` for the file list and `Nickelony.IDEKit.LanguageFeatures.Controllers` for the go to line, open editors and symbol modes | `Nickelony.QuickPick`, `Nickelony.QuickPick.Wpf` or `Nickelony.QuickPick.Avalonia`, `Nickelony.IDEKit.Workspace.QuickPick` |
-| Editor services, margins and renderers for one control | `Nickelony.IDEKit.{Engine}` | `Nickelony.IDEKit.{Engine}.AutoClosing`, `Nickelony.IDEKit.{Engine}.Bookmarks`, `Nickelony.IDEKit.{Engine}.Comments`, `Nickelony.IDEKit.{Engine}.Diagnostics`, `Nickelony.IDEKit.{Engine}.Editing`, `Nickelony.IDEKit.{Engine}.Formatting`, `Nickelony.IDEKit.{Engine}.Highlighting`, `Nickelony.IDEKit.{Engine}.Media`, `Nickelony.IDEKit.{Engine}.Indentation`, `Nickelony.IDEKit.{Engine}.LineStatus`, `Nickelony.IDEKit.{Engine}.Navigation`, `Nickelony.IDEKit.{Engine}.Rendering`, `Nickelony.IDEKit.{Engine}.Text`, `Nickelony.IDEKit.{Engine}.Threading` |
-| Language-feature contracts and records | `Nickelony.IDEKit.LanguageFeatures` | `Nickelony.IDEKit.LanguageFeatures.Completion`, `Nickelony.IDEKit.LanguageFeatures.Hover`, `Nickelony.IDEKit.LanguageFeatures.SignatureHelp`, `Nickelony.IDEKit.LanguageFeatures.CodeActions`, `Nickelony.IDEKit.LanguageFeatures.Diagnostics`, `Nickelony.IDEKit.LanguageFeatures.DocumentSymbols`, `Nickelony.IDEKit.LanguageFeatures.Editing`, `Nickelony.IDEKit.LanguageFeatures.Formatting`, `Nickelony.IDEKit.LanguageFeatures.Markup`, `Nickelony.IDEKit.LanguageFeatures.Navigation`, `Nickelony.IDEKit.LanguageFeatures.Rename`, `Nickelony.IDEKit.LanguageFeatures.SemanticTokens`, `Nickelony.IDEKit.LanguageFeatures.Synchronization`, `Nickelony.IDEKit.LanguageFeatures.WorkspaceSymbols` |
-| Language-feature controllers, completion sessions and snippets | `Nickelony.IDEKit.LanguageFeatures.Controllers` | `Nickelony.IDEKit.LanguageFeatures.Controllers.CodeActions`, `Nickelony.IDEKit.LanguageFeatures.Controllers.Completion`, `Nickelony.IDEKit.LanguageFeatures.Controllers.Completion.Commit`, `Nickelony.IDEKit.LanguageFeatures.Controllers.Completion.Snippets`, `Nickelony.IDEKit.LanguageFeatures.Controllers.Diagnostics`, `Nickelony.IDEKit.LanguageFeatures.Controllers.DocumentSymbols`, `Nickelony.IDEKit.LanguageFeatures.Controllers.Formatting`, `Nickelony.IDEKit.LanguageFeatures.Controllers.Hover`, `Nickelony.IDEKit.LanguageFeatures.Controllers.Navigation`, `Nickelony.IDEKit.LanguageFeatures.Controllers.SemanticTokens`, `Nickelony.IDEKit.LanguageFeatures.Controllers.SignatureHelp`, `Nickelony.IDEKit.LanguageFeatures.Controllers.WorkspaceSymbols` |
-| Language-feature controllers and presenters for one control | `Nickelony.IDEKit.{Engine}.LanguageFeatures` | `Nickelony.IDEKit.{Engine}.LanguageFeatures.CodeActions`, `Nickelony.IDEKit.{Engine}.LanguageFeatures.Completion`, `Nickelony.IDEKit.{Engine}.LanguageFeatures.Diagnostics`, `Nickelony.IDEKit.{Engine}.LanguageFeatures.Editing`, `Nickelony.IDEKit.{Engine}.LanguageFeatures.Formatting`, `Nickelony.IDEKit.{Engine}.LanguageFeatures.Hover`, `Nickelony.IDEKit.{Engine}.LanguageFeatures.Navigation`, `Nickelony.IDEKit.{Engine}.LanguageFeatures.SemanticTokens`, `Nickelony.IDEKit.{Engine}.LanguageFeatures.SignatureHelp` |
-| Markdown rendering | `Nickelony.IDEKit.Markdown`, `Nickelony.IDEKit.{Engine}.Markdown` | `Nickelony.IDEKit.Markdown`, `Nickelony.IDEKit.Markdown.Model`, `Nickelony.IDEKit.Markdown.Planning`, `Nickelony.IDEKit.{Engine}.Markdown` |
-| TextMate highlighting | `Nickelony.IDEKit.TextMate`, `Nickelony.IDEKit.{Engine}.TextMate` | `Nickelony.IDEKit.TextMate`, `Nickelony.IDEKit.{Engine}.TextMate` |
-| Workspace documents and attached views | `Nickelony.IDEKit.Workspace`, `Nickelony.IDEKit.Workspace.Views` | `Nickelony.IDEKit.Workspace`, `Nickelony.IDEKit.Workspace.Documents`, `Nickelony.IDEKit.Workspace.FileSystem`, `Nickelony.IDEKit.Workspace.Reloading`, `Nickelony.IDEKit.Workspace.Replacement`, `Nickelony.IDEKit.Workspace.Views`, `Nickelony.IDEKit.Workspace.Views.Coordination` |
-| A ready language package | `Nickelony.LanguageServer.Lua` or `Nickelony.LanguageServer.Roslyn`, with `Nickelony.LanguageServer.Provider.Abstractions` | `Nickelony.LanguageServer.Lua` or `Nickelony.LanguageServer.Roslyn`, `Nickelony.LanguageServer.Provider`, and `Nickelony.LanguageServer.Provider.Abstractions` |
-| The client alone | `Nickelony.LanguageServer.Client`, which brings `Nickelony.Lsp.Protocol` | `Nickelony.LanguageServer.Client`, and `Nickelony.Lsp.Protocol` for protocol-level code |
+| Quick pick, command palette and quick open | `Nickelony.Toolkit.QuickPick`, and `Nickelony.Toolkit.QuickPick.Wpf` or `Nickelony.Toolkit.QuickPick.Avalonia`; `Nickelony.Toolkit.QuickPick.Files` for the file list and `Nickelony.CodeKit.LanguageFeatures.Controllers` for the go to line, open editors and symbol modes | `Nickelony.Toolkit.QuickPick`, `Nickelony.Toolkit.QuickPick.Wpf` or `Nickelony.Toolkit.QuickPick.Avalonia`, `Nickelony.Toolkit.QuickPick.Files` |
+| Editor services, margins and renderers for one control | `Nickelony.CodeKit.Editor.{Engine}` | `Nickelony.CodeKit.Editor.{Engine}.AutoClosing`, `Nickelony.CodeKit.Editor.{Engine}.Bookmarks`, `Nickelony.CodeKit.Editor.{Engine}.Comments`, `Nickelony.CodeKit.Editor.{Engine}.Diagnostics`, `Nickelony.CodeKit.Editor.{Engine}.Editing`, `Nickelony.CodeKit.Editor.{Engine}.Formatting`, `Nickelony.CodeKit.Editor.{Engine}.Highlighting`, `Nickelony.CodeKit.Editor.{Engine}.Media`, `Nickelony.CodeKit.Editor.{Engine}.Indentation`, `Nickelony.CodeKit.Editor.{Engine}.LineStatus`, `Nickelony.CodeKit.Editor.{Engine}.Navigation`, `Nickelony.CodeKit.Editor.{Engine}.Rendering`, `Nickelony.CodeKit.Editor.{Engine}.Text`, `Nickelony.CodeKit.Editor.{Engine}.Threading` |
+| Language-feature contracts and records | `Nickelony.CodeKit.LanguageFeatures` | `Nickelony.CodeKit.LanguageFeatures.Completion`, `Nickelony.CodeKit.LanguageFeatures.Hover`, `Nickelony.CodeKit.LanguageFeatures.SignatureHelp`, `Nickelony.CodeKit.LanguageFeatures.CodeActions`, `Nickelony.CodeKit.LanguageFeatures.Diagnostics`, `Nickelony.CodeKit.LanguageFeatures.DocumentSymbols`, `Nickelony.CodeKit.LanguageFeatures.Editing`, `Nickelony.CodeKit.LanguageFeatures.Formatting`, `Nickelony.CodeKit.LanguageFeatures.Markup`, `Nickelony.CodeKit.LanguageFeatures.Navigation`, `Nickelony.CodeKit.LanguageFeatures.Rename`, `Nickelony.CodeKit.LanguageFeatures.SemanticTokens`, `Nickelony.CodeKit.LanguageFeatures.Synchronization`, `Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols` |
+| Language-feature controllers, completion sessions and snippets | `Nickelony.CodeKit.LanguageFeatures.Controllers` | `Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions`, `Nickelony.CodeKit.LanguageFeatures.Controllers.Completion`, `Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit`, `Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets`, `Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics`, `Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols`, `Nickelony.CodeKit.LanguageFeatures.Controllers.Formatting`, `Nickelony.CodeKit.LanguageFeatures.Controllers.Hover`, `Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation`, `Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens`, `Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp`, `Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols` |
+| Language-feature controllers and presenters for one control | `Nickelony.CodeKit.LanguageFeatures.{Engine}` | `Nickelony.CodeKit.LanguageFeatures.{Engine}.CodeActions`, `Nickelony.CodeKit.LanguageFeatures.{Engine}.Completion`, `Nickelony.CodeKit.LanguageFeatures.{Engine}.Diagnostics`, `Nickelony.CodeKit.LanguageFeatures.{Engine}.Editing`, `Nickelony.CodeKit.LanguageFeatures.{Engine}.Formatting`, `Nickelony.CodeKit.LanguageFeatures.{Engine}.Hover`, `Nickelony.CodeKit.LanguageFeatures.{Engine}.Navigation`, `Nickelony.CodeKit.LanguageFeatures.{Engine}.SemanticTokens`, `Nickelony.CodeKit.LanguageFeatures.{Engine}.SignatureHelp` |
+| Markdown rendering | `Nickelony.CodeKit.Markdown`, `Nickelony.CodeKit.Markdown.{Engine}` | `Nickelony.CodeKit.Markdown`, `Nickelony.CodeKit.Markdown.Model`, `Nickelony.CodeKit.Markdown.Planning`, `Nickelony.CodeKit.Markdown.{Engine}` |
+| TextMate highlighting | `Nickelony.CodeKit.TextMate`, `Nickelony.CodeKit.TextMate.{Engine}` | `Nickelony.CodeKit.TextMate`, `Nickelony.CodeKit.TextMate.{Engine}` |
+| Workspace documents and attached views | `Nickelony.CodeKit.Documents`, `Nickelony.CodeKit.Documents.Views` | `Nickelony.CodeKit.Documents`, `Nickelony.CodeKit.Documents.FileSystem`, `Nickelony.CodeKit.Documents.Reloading`, `Nickelony.CodeKit.Documents.Replacement`, `Nickelony.CodeKit.Documents.Views`, `Nickelony.CodeKit.Documents.Views.Coordination` |
+| A ready language package | `Nickelony.Lsp.Lua` or `Nickelony.Lsp.Roslyn`, with `Nickelony.Lsp.Provider.Abstractions` | `Nickelony.Lsp.Lua` or `Nickelony.Lsp.Roslyn`, `Nickelony.Lsp.Provider`, and `Nickelony.Lsp.Provider.Abstractions` |
+| The client alone | `Nickelony.Lsp.Client`, which brings `Nickelony.Lsp.Protocol` | `Nickelony.Lsp.Client`, and `Nickelony.Lsp.Protocol` for protocol-level code |
 | Protocol message types and serializer options, for a client or a server | `Nickelony.Lsp.Protocol` | `Nickelony.Lsp.Protocol` |
-| Authoring a provider | `Nickelony.LanguageServer.Provider` | `Nickelony.LanguageServer.Provider` |
-| Key bindings | `Nickelony.KeyBindings`, and `Nickelony.KeyBindings.Wpf` or `Nickelony.KeyBindings.Avalonia` | `Nickelony.KeyBindings`, and `Nickelony.KeyBindings.Wpf` or `Nickelony.KeyBindings.Avalonia`; `Nickelony.KeyBindings.OverrideEntries` for code that reads or edits the entries of an override document |
-| Watching workspace files | `Nickelony.IDEKit.FileWatching` | `Nickelony.IDEKit.FileWatching` |
-| Running a process | `Nickelony.IDEKit.Processes` | `Nickelony.IDEKit.Processes` |
+| Authoring a provider | `Nickelony.Lsp.Provider` | `Nickelony.Lsp.Provider` |
+| Key bindings | `Nickelony.Toolkit.KeyBindings`, and `Nickelony.Toolkit.KeyBindings.Wpf` or `Nickelony.Toolkit.KeyBindings.Avalonia` | `Nickelony.Toolkit.KeyBindings`, and `Nickelony.Toolkit.KeyBindings.Wpf` or `Nickelony.Toolkit.KeyBindings.Avalonia`; `Nickelony.Toolkit.KeyBindings.OverrideEntries` for code that reads or edits the entries of an override document |
+| Watching workspace files | `Nickelony.Toolkit.FileWatching` | `Nickelony.Toolkit.FileWatching` |
+| Running a process | `Nickelony.Toolkit.Subprocess` | `Nickelony.Toolkit.Subprocess` |
 
 The binding packages split their namespaces as finely as the neutral packages do, so a feature name imports
 the same way in every tier. The cost is more `using` lines: wiring a language feature to one control imports

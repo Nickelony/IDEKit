@@ -7,12 +7,12 @@ as follows:
 
 - `Nickelony.CodeKit.*` holds the packages that only mean something next to a code editor and that other editor
   packages share. `Nickelony.CodeKit.Text` is the text model, and it references nothing.
-- `Nickelony.IDEKit.*` holds the editor-side tiers, from the engine-free primitives to the editor bindings.
-- `Nickelony.LanguageServer.*` holds the language-server client, the provider framework and the language packages.
+- `Nickelony.CodeKit.*` holds the editor-side tiers, from the engine-free primitives to the editor bindings.
+- `Nickelony.Lsp.*` holds the language-server client, the provider framework and the language packages.
 - `Nickelony.Lsp.*` holds the packages that speak the Language Server Protocol. `Nickelony.Lsp.Protocol` is the
   message types and their serializer options, and it references no other package of this repository.
-- `Nickelony.KeyBindings.*` holds a command and shortcut system that references nothing outside its own family.
-- `Nickelony.QuickPick.*` and `Nickelony.Matching` hold a quick pick for a command palette or a quick open, and the
+- `Nickelony.Toolkit.KeyBindings.*` holds a command and shortcut system that references nothing outside its own family.
+- `Nickelony.Toolkit.QuickPick.*` and `Nickelony.Toolkit.FuzzyMatching` hold a quick pick for a command palette or a quick open, and the
   fuzzy matching it ranks with. They reference no IDEKit package; the quick pick takes `Nickelony.Toolkit.AsyncCoordination`
   and nothing else from outside its own family.
 - `Nickelony.Toolkit.*` holds leaf packages that any application can take, such as `Nickelony.Toolkit.LocalPaths`.
@@ -60,25 +60,25 @@ from taking more than it uses, and they keep a lower package from changing becau
 - An editor binding never references a LanguageServer package, so a host that wants an editor control takes no
   language server.
 - A KeyBindings package references KeyBindings packages only, so the command system works in any application.
-- A QuickPick package references QuickPick packages, `Nickelony.Matching` and `Nickelony.Toolkit.AsyncCoordination`
+- A QuickPick package references QuickPick packages, `Nickelony.Toolkit.FuzzyMatching` and `Nickelony.Toolkit.AsyncCoordination`
   only, so a command palette works in any application, with no editor and no IDEKit package.
 - A package that serves one narrow job, such as the process runner, the fuzzy matcher, the async coordination, the
   local-path rules or the LSP message types, references nothing. The language-server client takes the protocol
   package and the local-path rules and no other package.
-- Only `Nickelony.IDEKit.Workspace.Views` references `Nickelony.IDEKit.Workspace`: an editor binding takes no
+- Only `Nickelony.CodeKit.Documents.Views` references `Nickelony.CodeKit.Documents`: an editor binding takes no
   document authority, so the engine-free `WorkspaceDocumentTextViewBase` of `Workspace.Views` connects an
   editor to the store, and a host derives its editor view from it.
 - `Workspace.Views` also references LanguageFeatures, because `WorkspaceEditApplier` applies a language-server
   `WorkspaceEdit` to the tracked documents and `WorkspaceDocumentSynchronizer` mirrors the documents that have a
   view to an `IDocumentSynchronizationTarget`, such as a language server.
 - The `GuardNoWorkspacePackageReferences` target of `Directory.Build.targets` fails the build of a CodeKit, IDEKit,
-  Lsp, KeyBindings, QuickPick, Toolkit or Matching package other than `Nickelony.IDEKit.Workspace.Views` that
-  references `Nickelony.IDEKit.Workspace`, and the tier rules keep the LanguageServer packages away.
+  Lsp, KeyBindings, QuickPick, Toolkit or Matching package other than `Nickelony.CodeKit.Documents.Views` that
+  references `Nickelony.CodeKit.Documents`, and the tier rules keep the LanguageServer packages away.
 
 The `Repository` guard tests keep these references honest. `ProjectReferenceGuardTests` holds the table of
 references that each library may take, so a new reference is a decision made in that table, and the dependency
 diagram of the root
-[README](https://github.com/Nickelony/LanguageServer/blob/main/README.md#dependency-diagram) must match the
+[README](https://github.com/Nickelony/Toolkit/blob/main/README.md#dependency-diagram) must match the
 project files. A library that references the provider framework is a language package and needs no row.
 
 `Nickelony.CodeKit.Text` references nothing and holds the text model that every package reads: snapshots, ranges,
@@ -109,11 +109,11 @@ A type belongs in `Core` when it names no engine type, needs no dependency that 
 about editor text or used by two or more packages. A type that every editor package reads and that needs nothing
 from `Core` belongs in `Nickelony.CodeKit.Text`. A job that is not about editor text and that one family
 needs, such as process running, stays a leaf package under the product name
-(`Nickelony.IDEKit.Processes`), so a host takes it without taking the editor packages. The package groups of
-the root [README](https://github.com/Nickelony/LanguageServer/blob/main/README.md#package-groups) are a
+(`Nickelony.Toolkit.Subprocess`), so a host takes it without taking the editor packages. The package groups of
+the root [README](https://github.com/Nickelony/Toolkit/blob/main/README.md#package-groups) are a
 catalog of what ships, whereas a tier is a dependency level.
 
-`Nickelony.LanguageServer.Provider.Abstractions` holds the contract of a language provider that an editor host
+`Nickelony.Lsp.Provider.Abstractions` holds the contract of a language provider that an editor host
 codes against: `ILanguageServerFeatureProvider`, its capability snapshot and its failure payloads. A host, a
 test double and a second implementation of that contract reference it without the client or the provider
 framework, so the contract is the one thing that the implementations must agree on.
@@ -183,18 +183,18 @@ folder, so its folder and its namespace agree. A narrow package takes feature na
 serves two audiences or holds more than 30 public types, because one namespace then makes every audience
 import the types of the others; `PublicTypeBoundGuardTests` counts the public types of every namespace.
 
-`Workspace.Views` keeps its view contract and its failure codes in `Nickelony.IDEKit.Workspace.Views`, and the
-coordinator and its results sit in `Nickelony.IDEKit.Workspace.Views.Coordination`. `Markdown` keeps the host-facing
-options, theme and pipeline in `Nickelony.IDEKit.Markdown`, the content model in
-`Nickelony.IDEKit.Markdown.Model`, and the render plan that the emitters read in
-`Nickelony.IDEKit.Markdown.Planning`.
+`Workspace.Views` keeps its view contract and its failure codes in `Nickelony.CodeKit.Documents.Views`, and the
+coordinator and its results sit in `Nickelony.CodeKit.Documents.Views.Coordination`. `Markdown` keeps the host-facing
+options, theme and pipeline in `Nickelony.CodeKit.Markdown`, the content model in
+`Nickelony.CodeKit.Markdown.Model`, and the render plan that the emitters read in
+`Nickelony.CodeKit.Markdown.Planning`.
 
 A folder of an IDEKit package or of a shared editor home whose files declare only internal types keeps the
 namespace of its parent folder. Folder-derived namespaces and the one-direction rule below would otherwise give the machinery behind a
 slice a namespace of its own that the slice's own types name back, and a guard checks that each type in such a
 folder is internal.
 
-`Nickelony.LanguageServer.Client` is the facade that a host driving a provider imports. The LSP wire model lives in
+`Nickelony.Lsp.Client` is the facade that a host driving a provider imports. The LSP wire model lives in
 its own package, `Nickelony.Lsp.Protocol`, which only protocol-level code imports. Outside Client, a file therefore
 names a wire type only when it imports the wire namespace. A host that drives a provider imports the facade alone,
 and the facade exposes a wire type through `DiagnosticsPublishedEventArgs.Parameters` and
@@ -205,7 +205,7 @@ The KeyBindings package has a second namespace for the entries of its override d
 `KeyBindingOverrides` and `IKeyBindingOverrideStore`, because it persists the document through a store of its
 own, but it reaches `KeyBindingOverrideEntry`, `KeyBindingOverrideChord` and `KeyBindingOverrideStroke` only through
 the document, and a serializer reads them through the properties of the document without naming them. They sit
-under `Overrides/Entries/` in `Nickelony.KeyBindings.OverrideEntries`, which only code that reads or edits an
+under `Overrides/Entries/` in `Nickelony.Toolkit.KeyBindings.OverrideEntries`, which only code that reads or edits an
 entry imports. The common path keeps one import, and the root namespace keeps room under the bound of 30 public
 types that `PublicTypeBoundGuardTests` counts.
 
@@ -232,7 +232,7 @@ and they treat folder and assembly layout as separate concerns. Roslyn keeps `So
 ships flat, and AvalonEdit splits its namespaces by feature.
 
 The per-file namespace rules are in
-[CONVENTIONS.md](https://github.com/Nickelony/LanguageServer/blob/main/CONVENTIONS.md#namespaces), because a contributor applies
+[CONVENTIONS.md](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md#namespaces), because a contributor applies
 them to each file. The two editor bindings share their identical source through linked files, and the
 [editor sharing guide](EditorSharingGuide.md) owns how those files pick each binding's namespace.
 
@@ -295,7 +295,7 @@ are disjoint, so an id identifies one event across these packages:
 | The LanguageFeatures controllers package and its binding packages | 1000-1059 |
 | The Markdown package and its binding packages | 2000-2002 |
 | The TextMate package | 3000-3004 |
-| `Nickelony.KeyBindings` | 4000-4005 |
+| `Nickelony.Toolkit.KeyBindings` | 4000-4005 |
 
 A package that adds host-facing events takes an unused block and adds it to this table. Inside the Controllers
 block, each feature takes its own decade (1000, 1010, and so on), so the block's upper bound grows by a decade
@@ -332,7 +332,7 @@ interface, because that adds abstract members to every implementer. A feature ad
 sibling interface that the provider also implements, and a consumer reads it with a type test (`as` or `is`), so a
 decorator or a fake that lacks it stays valid.
 
-Every entry of [BACKLOG.md](https://github.com/Nickelony/LanguageServer/blob/main/BACKLOG.md) is additive by
+Every entry of [BACKLOG.md](https://github.com/Nickelony/Toolkit/blob/main/BACKLOG.md) is additive by
 this table.
 
 Every package targets `net8.0`, and the WPF packages target `net8.0-windows`. An application on a later .NET
@@ -355,5 +355,5 @@ input events and draw its controls.
 ### Workspace
 
 A **workspace** is the files a host edits, rooted in the folders it opens, as in VS Code's `workspace` and the LSP's
-workspace folders. `Nickelony.IDEKit.Workspace` is the authority over its documents, the provider reports its folders
+workspace folders. `Nickelony.CodeKit.Documents` is the authority over its documents, the provider reports its folders
 and file changes to the server, and a workspace edit changes several of its files.

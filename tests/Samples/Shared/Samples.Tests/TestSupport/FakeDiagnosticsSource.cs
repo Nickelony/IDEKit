@@ -1,4 +1,4 @@
-using Nickelony.IDEKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 
 #if AVALONIAEDIT
 namespace Nickelony.Samples.Avalonia.Tests;

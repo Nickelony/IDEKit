@@ -1,4 +1,4 @@
-using Nickelony.QuickPick;
+using Nickelony.Toolkit.QuickPick;
 
 namespace Nickelony.Testing;
 

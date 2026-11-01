@@ -9,11 +9,11 @@ using Brush = System.Windows.Media.Brush;
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.Rendering;
+namespace Nickelony.CodeKit.Editor.Avalonia.Rendering;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.Rendering;
+namespace Nickelony.CodeKit.Editor.Wpf.Rendering;
 
 #endif
 

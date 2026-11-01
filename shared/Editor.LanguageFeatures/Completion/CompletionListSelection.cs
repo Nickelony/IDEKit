@@ -1,27 +1,27 @@
-using Nickelony.IDEKit.LanguageFeatures.Controllers.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 #if AVALONIAEDIT
 using Avalonia.Controls;
 using Avalonia.Input;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
-using Nickelony.IDEKit.AvaloniaEdit.Text;
+using Nickelony.CodeKit.Editor.Avalonia.Text;
 using PointerClickArgs = Avalonia.Input.PointerReleasedEventArgs;
 #else
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
-using Nickelony.IDEKit.AvalonEdit.Text;
+using Nickelony.CodeKit.Editor.Wpf.Text;
 using System.Windows.Controls;
 using PointerClickArgs = System.Windows.Input.MouseButtonEventArgs;
 #endif
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Completion;
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Completion;
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 #endif
 /// <summary>Selects items in a completion window: the clicked item, the best match for the typed word, and the provider-preselected item.</summary>

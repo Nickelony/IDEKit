@@ -4,8 +4,8 @@ using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
-using Nickelony.IDEKit.LanguageFeatures.Controllers.Diagnostics;
-using Nickelony.IDEKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 
 namespace Nickelony.Samples;
 

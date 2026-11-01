@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Text;
-using Nickelony.IDEKit.LanguageFeatures.CodeActions;
-using Nickelony.IDEKit.LanguageFeatures.Editing;
+using Nickelony.CodeKit.LanguageFeatures.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Editing;
 
 namespace Nickelony.Samples;
 

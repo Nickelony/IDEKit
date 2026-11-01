@@ -23,7 +23,7 @@ public sealed class TestSeamGuardTests
 		"static mutable fields",
 
 		(
-			"src/IDEKit/Nickelony.IDEKit.Core/Highlighting/RuleSetCache.cs: RuleSetCache.s_buildsInProgress",
+			"src/CodeKit/Nickelony.CodeKit.Editor/Highlighting/RuleSetCache.cs: RuleSetCache.s_buildsInProgress",
 			"A thread-static re-entrancy guard of one cache, which no test sets."
 		)
 	);

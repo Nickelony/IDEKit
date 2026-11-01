@@ -1,0 +1,8 @@
+#nullable enable
+Nickelony.CodeKit.Markdown.Wpf.CodeBlockHighlightingInstaller
+Nickelony.CodeKit.Markdown.Wpf.MarkdownRenderer
+static Nickelony.CodeKit.Markdown.Wpf.MarkdownRenderer.CreateCodeBlockEditor(string? language, string! code, Nickelony.CodeKit.Markdown.MarkdownRenderTheme? theme = null, Nickelony.CodeKit.Markdown.MarkdownRenderOptions? options = null, Nickelony.CodeKit.Markdown.Wpf.CodeBlockHighlightingInstaller? customHighlightingInstaller = null) -> ICSharpCode.AvalonEdit.TextEditor!
+static Nickelony.CodeKit.Markdown.Wpf.MarkdownRenderer.CreateContent(string! content, Nickelony.CodeKit.Markdown.MarkdownRenderTheme? theme = null, Nickelony.CodeKit.Markdown.MarkdownRenderOptions? options = null, Nickelony.CodeKit.Markdown.Wpf.CodeBlockHighlightingInstaller? customHighlightingInstaller = null) -> System.Windows.FrameworkElement!
+static Nickelony.CodeKit.Markdown.Wpf.MarkdownRenderer.CreateContentTree(string! content, Nickelony.CodeKit.Markdown.MarkdownRenderTheme? theme = null, Nickelony.CodeKit.Markdown.MarkdownRenderOptions? options = null, Nickelony.CodeKit.Markdown.Wpf.CodeBlockHighlightingInstaller? customHighlightingInstaller = null) -> System.Windows.Documents.FlowDocument!
+static Nickelony.CodeKit.Markdown.Wpf.MarkdownRenderer.CreatePlainTextContent(string! content, Nickelony.CodeKit.Markdown.MarkdownRenderTheme? theme = null, Nickelony.CodeKit.Markdown.MarkdownRenderOptions? options = null) -> System.Windows.Controls.ScrollViewer!
+virtual Nickelony.CodeKit.Markdown.Wpf.CodeBlockHighlightingInstaller.Invoke(ICSharpCode.AvalonEdit.TextEditor! editor, string? language) -> bool

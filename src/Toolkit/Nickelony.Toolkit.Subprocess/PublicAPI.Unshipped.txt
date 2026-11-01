@@ -1,0 +1,104 @@
+#nullable enable
+Nickelony.Toolkit.Subprocess.IProcessHandle
+Nickelony.Toolkit.Subprocess.IProcessHandle.ExitCode.get -> int
+Nickelony.Toolkit.Subprocess.IProcessHandle.Kill() -> void
+Nickelony.Toolkit.Subprocess.IProcessHandle.KillEntireProcessTree() -> void
+Nickelony.Toolkit.Subprocess.IProcessHandle.ProcessId.get -> int
+Nickelony.Toolkit.Subprocess.IProcessHandle.ReadStandardErrorAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+Nickelony.Toolkit.Subprocess.IProcessHandle.ReadStandardOutputAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+Nickelony.Toolkit.Subprocess.IProcessHandle.StandardError.get -> string!
+Nickelony.Toolkit.Subprocess.IProcessHandle.StandardErrorTruncated.get -> bool
+Nickelony.Toolkit.Subprocess.IProcessHandle.StandardOutput.get -> string!
+Nickelony.Toolkit.Subprocess.IProcessHandle.StandardOutputTruncated.get -> bool
+Nickelony.Toolkit.Subprocess.IProcessHandle.WaitForExit() -> void
+Nickelony.Toolkit.Subprocess.IProcessHandle.WaitForExit(int timeoutMilliseconds) -> bool
+Nickelony.Toolkit.Subprocess.IProcessHandle.WaitForExitAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Nickelony.Toolkit.Subprocess.IProcessLauncher
+Nickelony.Toolkit.Subprocess.IProcessLauncher.Start(Nickelony.Toolkit.Subprocess.ProcessRunRequest! request) -> Nickelony.Toolkit.Subprocess.IProcessHandle!
+Nickelony.Toolkit.Subprocess.IProcessRunner
+Nickelony.Toolkit.Subprocess.IProcessRunner.Run(Nickelony.Toolkit.Subprocess.ProcessRunRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Nickelony.Toolkit.Subprocess.ProcessRunResult!
+Nickelony.Toolkit.Subprocess.IProcessRunner.RunAsync(Nickelony.Toolkit.Subprocess.ProcessRunRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Subprocess.ProcessRunResult!>!
+Nickelony.Toolkit.Subprocess.ProcessRunOutcome
+Nickelony.Toolkit.Subprocess.ProcessRunOutcome.Canceled = 4 -> Nickelony.Toolkit.Subprocess.ProcessRunOutcome
+Nickelony.Toolkit.Subprocess.ProcessRunOutcome.CanceledBeforeStart = 1 -> Nickelony.Toolkit.Subprocess.ProcessRunOutcome
+Nickelony.Toolkit.Subprocess.ProcessRunOutcome.Exited = 2 -> Nickelony.Toolkit.Subprocess.ProcessRunOutcome
+Nickelony.Toolkit.Subprocess.ProcessRunOutcome.NoProcessHandle = 0 -> Nickelony.Toolkit.Subprocess.ProcessRunOutcome
+Nickelony.Toolkit.Subprocess.ProcessRunOutcome.TimedOut = 3 -> Nickelony.Toolkit.Subprocess.ProcessRunOutcome
+Nickelony.Toolkit.Subprocess.ProcessRunRequest
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.<Clone>$() -> Nickelony.Toolkit.Subprocess.ProcessRunRequest!
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.ArgumentList.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.ArgumentList.init -> void
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.CreateNoWindow.get -> bool
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.CreateNoWindow.init -> void
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.EnvironmentVariables.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.EnvironmentVariables.init -> void
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.Equals(Nickelony.Toolkit.Subprocess.ProcessRunRequest? other) -> bool
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.FileName.get -> string!
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.FileName.init -> void
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.ProcessRunRequest() -> void
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.RawArguments.get -> string!
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.RawArguments.init -> void
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.RedirectStandardError.get -> bool
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.RedirectStandardError.init -> void
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.RedirectStandardOutput.get -> bool
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.RedirectStandardOutput.init -> void
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.StandardErrorEncoding.get -> System.Text.Encoding?
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.StandardErrorEncoding.init -> void
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.StandardOutputEncoding.get -> System.Text.Encoding?
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.StandardOutputEncoding.init -> void
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.Timeout.get -> System.TimeSpan?
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.Timeout.init -> void
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.UseShellExecute.get -> bool
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.UseShellExecute.init -> void
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.WorkingDirectory.get -> string?
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.WorkingDirectory.init -> void
+Nickelony.Toolkit.Subprocess.ProcessRunResult
+Nickelony.Toolkit.Subprocess.ProcessRunResult.<Clone>$() -> Nickelony.Toolkit.Subprocess.ProcessRunResult!
+Nickelony.Toolkit.Subprocess.ProcessRunResult.Equals(Nickelony.Toolkit.Subprocess.ProcessRunResult? other) -> bool
+Nickelony.Toolkit.Subprocess.ProcessRunResult.ExitCode.get -> int?
+Nickelony.Toolkit.Subprocess.ProcessRunResult.ExitCode.init -> void
+Nickelony.Toolkit.Subprocess.ProcessRunResult.Outcome.get -> Nickelony.Toolkit.Subprocess.ProcessRunOutcome
+Nickelony.Toolkit.Subprocess.ProcessRunResult.Outcome.init -> void
+Nickelony.Toolkit.Subprocess.ProcessRunResult.ProcessId.get -> int?
+Nickelony.Toolkit.Subprocess.ProcessRunResult.ProcessId.init -> void
+Nickelony.Toolkit.Subprocess.ProcessRunResult.ProcessRunResult() -> void
+Nickelony.Toolkit.Subprocess.ProcessRunResult.StandardError.get -> string?
+Nickelony.Toolkit.Subprocess.ProcessRunResult.StandardError.init -> void
+Nickelony.Toolkit.Subprocess.ProcessRunResult.StandardErrorTruncated.get -> bool
+Nickelony.Toolkit.Subprocess.ProcessRunResult.StandardErrorTruncated.init -> void
+Nickelony.Toolkit.Subprocess.ProcessRunResult.StandardOutput.get -> string?
+Nickelony.Toolkit.Subprocess.ProcessRunResult.StandardOutput.init -> void
+Nickelony.Toolkit.Subprocess.ProcessRunResult.StandardOutputTruncated.get -> bool
+Nickelony.Toolkit.Subprocess.ProcessRunResult.StandardOutputTruncated.init -> void
+Nickelony.Toolkit.Subprocess.ProcessRunResult.Succeeded.get -> bool
+Nickelony.Toolkit.Subprocess.ProcessRunner
+Nickelony.Toolkit.Subprocess.ProcessRunner.ProcessRunner(Nickelony.Toolkit.Subprocess.ProcessRunnerOptions? options = null) -> void
+Nickelony.Toolkit.Subprocess.ProcessRunner.Run(Nickelony.Toolkit.Subprocess.ProcessRunRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Nickelony.Toolkit.Subprocess.ProcessRunResult!
+Nickelony.Toolkit.Subprocess.ProcessRunner.RunAsync(Nickelony.Toolkit.Subprocess.ProcessRunRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Subprocess.ProcessRunResult!>!
+Nickelony.Toolkit.Subprocess.ProcessRunner.Start(Nickelony.Toolkit.Subprocess.ProcessRunRequest! request) -> Nickelony.Toolkit.Subprocess.IProcessHandle!
+Nickelony.Toolkit.Subprocess.ProcessRunnerOptions
+Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.<Clone>$() -> Nickelony.Toolkit.Subprocess.ProcessRunnerOptions!
+Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.Equals(Nickelony.Toolkit.Subprocess.ProcessRunnerOptions? other) -> bool
+Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.MaxCapturedCharactersPerStream.get -> int?
+Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.MaxCapturedCharactersPerStream.init -> void
+Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.OutputDrainGracePeriod.get -> System.TimeSpan
+Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.OutputDrainGracePeriod.init -> void
+Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.ProcessRunnerOptions() -> void
+Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.TerminationGracePeriod.get -> System.TimeSpan
+Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.TerminationGracePeriod.init -> void
+override Nickelony.Toolkit.Subprocess.ProcessRunRequest.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Subprocess.ProcessRunRequest.GetHashCode() -> int
+override Nickelony.Toolkit.Subprocess.ProcessRunRequest.ToString() -> string!
+override Nickelony.Toolkit.Subprocess.ProcessRunResult.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Subprocess.ProcessRunResult.GetHashCode() -> int
+override Nickelony.Toolkit.Subprocess.ProcessRunResult.ToString() -> string!
+override Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.GetHashCode() -> int
+override Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.ToString() -> string!
+static Nickelony.Toolkit.Subprocess.ProcessRunRequest.operator !=(Nickelony.Toolkit.Subprocess.ProcessRunRequest? left, Nickelony.Toolkit.Subprocess.ProcessRunRequest? right) -> bool
+static Nickelony.Toolkit.Subprocess.ProcessRunRequest.operator ==(Nickelony.Toolkit.Subprocess.ProcessRunRequest? left, Nickelony.Toolkit.Subprocess.ProcessRunRequest? right) -> bool
+static Nickelony.Toolkit.Subprocess.ProcessRunResult.operator !=(Nickelony.Toolkit.Subprocess.ProcessRunResult? left, Nickelony.Toolkit.Subprocess.ProcessRunResult? right) -> bool
+static Nickelony.Toolkit.Subprocess.ProcessRunResult.operator ==(Nickelony.Toolkit.Subprocess.ProcessRunResult? left, Nickelony.Toolkit.Subprocess.ProcessRunResult? right) -> bool
+static Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.Default.get -> Nickelony.Toolkit.Subprocess.ProcessRunnerOptions!
+static Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.operator !=(Nickelony.Toolkit.Subprocess.ProcessRunnerOptions? left, Nickelony.Toolkit.Subprocess.ProcessRunnerOptions? right) -> bool
+static Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.operator ==(Nickelony.Toolkit.Subprocess.ProcessRunnerOptions? left, Nickelony.Toolkit.Subprocess.ProcessRunnerOptions? right) -> bool

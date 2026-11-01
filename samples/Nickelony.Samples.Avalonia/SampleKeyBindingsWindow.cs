@@ -3,8 +3,8 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
-using Nickelony.KeyBindings;
-using Nickelony.KeyBindings.Avalonia;
+using Nickelony.Toolkit.KeyBindings;
+using Nickelony.Toolkit.KeyBindings.Avalonia;
 
 namespace Nickelony.Samples.Avalonia;
 

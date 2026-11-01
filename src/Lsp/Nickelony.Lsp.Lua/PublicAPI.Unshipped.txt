@@ -1,0 +1,27 @@
+#nullable enable
+Nickelony.Lsp.Lua.LuaLanguageServerOptions
+Nickelony.Lsp.Lua.LuaLanguageServerOptions.<Clone>$() -> Nickelony.Lsp.Lua.LuaLanguageServerOptions!
+Nickelony.Lsp.Lua.LuaLanguageServerOptions.AdditionalLibraryDirectories.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Lsp.Lua.LuaLanguageServerOptions.AdditionalLibraryDirectories.init -> void
+Nickelony.Lsp.Lua.LuaLanguageServerOptions.DisabledDiagnostics.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Lsp.Lua.LuaLanguageServerOptions.DisabledDiagnostics.init -> void
+Nickelony.Lsp.Lua.LuaLanguageServerOptions.EnableSemanticAnnotationHighlighting.get -> bool
+Nickelony.Lsp.Lua.LuaLanguageServerOptions.EnableSemanticAnnotationHighlighting.init -> void
+Nickelony.Lsp.Lua.LuaLanguageServerOptions.EnableSemanticHighlighting.get -> bool
+Nickelony.Lsp.Lua.LuaLanguageServerOptions.EnableSemanticHighlighting.init -> void
+Nickelony.Lsp.Lua.LuaLanguageServerOptions.EnableSemanticKeywordHighlighting.get -> bool
+Nickelony.Lsp.Lua.LuaLanguageServerOptions.EnableSemanticKeywordHighlighting.init -> void
+Nickelony.Lsp.Lua.LuaLanguageServerOptions.EnableSemanticVariableHighlighting.get -> bool
+Nickelony.Lsp.Lua.LuaLanguageServerOptions.EnableSemanticVariableHighlighting.init -> void
+Nickelony.Lsp.Lua.LuaLanguageServerOptions.Equals(Nickelony.Lsp.Lua.LuaLanguageServerOptions? other) -> bool
+Nickelony.Lsp.Lua.LuaLanguageServerOptions.LuaLanguageServerOptions() -> void
+Nickelony.Lsp.Lua.LuaLanguageServerOptions.RuntimeVersion.get -> string!
+Nickelony.Lsp.Lua.LuaLanguageServerOptions.RuntimeVersion.init -> void
+Nickelony.Lsp.Lua.LuaLanguageServerProfileFactory
+override Nickelony.Lsp.Lua.LuaLanguageServerOptions.Equals(object? obj) -> bool
+override Nickelony.Lsp.Lua.LuaLanguageServerOptions.GetHashCode() -> int
+override Nickelony.Lsp.Lua.LuaLanguageServerOptions.ToString() -> string!
+static Nickelony.Lsp.Lua.LuaLanguageServerOptions.Default.get -> Nickelony.Lsp.Lua.LuaLanguageServerOptions!
+static Nickelony.Lsp.Lua.LuaLanguageServerOptions.operator !=(Nickelony.Lsp.Lua.LuaLanguageServerOptions? left, Nickelony.Lsp.Lua.LuaLanguageServerOptions? right) -> bool
+static Nickelony.Lsp.Lua.LuaLanguageServerOptions.operator ==(Nickelony.Lsp.Lua.LuaLanguageServerOptions? left, Nickelony.Lsp.Lua.LuaLanguageServerOptions? right) -> bool
+static Nickelony.Lsp.Lua.LuaLanguageServerProfileFactory.Create(Nickelony.Lsp.Lua.LuaLanguageServerOptions? options = null) -> Nickelony.Lsp.Provider.LanguageServerProfile!

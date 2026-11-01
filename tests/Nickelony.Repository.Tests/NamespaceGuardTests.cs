@@ -11,11 +11,13 @@ namespace Nickelony.Repository.Tests;
 [TestCategory(TestCategories.Repository)]
 public sealed class NamespaceGuardTests
 {
+	private const string EnginePlaceholder = "{Engine}";
+
 	// The folders of a flat package whose files declare a second namespace, which is the project name plus the suffix: the entries of the
 	// KeyBindings override document, which no host names.
 	private static readonly (string Folder, string Suffix)[] s_secondNamespaceFolders =
 	[
-		("src/KeyBindings/Nickelony.KeyBindings/Overrides/Entries/", ".OverrideEntries"),
+		("src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/Overrides/Entries/", ".OverrideEntries"),
 	];
 
 	[TestMethod]
@@ -55,13 +57,13 @@ public sealed class NamespaceGuardTests
 				"src",
 				"samples",
 				"shared",
-				"tests/IDEKit/Shared",
-				"tests/QuickPick/Shared",
+				"tests/CodeKit/Shared",
+				"tests/Toolkit/QuickPick/Shared",
 				"tests/Samples/Shared",
-				"tests/IDEKit/TestSupport",
-				"tests/KeyBindings/TestSupport",
-				"tests/QuickPick/TestSupport",
-				"tests/LanguageServer/TestSupport",
+				"tests/CodeKit/TestSupport",
+				"tests/Toolkit/KeyBindings/TestSupport",
+				"tests/Toolkit/QuickPick/TestSupport",
+				"tests/Lsp/TestSupport",
 				"tests/TestSupport"
 			)
 		)
@@ -203,7 +205,7 @@ public sealed class NamespaceGuardTests
 			return;
 		}
 
-		(string folder, SharedHomeKind kind, string suffix, bool folderDerived) = (home.Folder, home.Kind, home.Suffix, home.FolderDerived);
+		(string folder, SharedHomeKind kind, string homeNamespace, bool folderDerived) = (home.Folder, home.Kind, home.Namespace, home.FolderDerived);
 		usedHomes.Add(folder);
 
 		string[] subfolders = Path.GetDirectoryName(source.RelativePath)!
@@ -220,7 +222,7 @@ public sealed class NamespaceGuardTests
 			)
 		);
 
-		(string? symbol, string defined, string undefined) = Variants(kind, suffix);
+		(string? symbol, string defined, string undefined) = Variants(kind, homeNamespace);
 
 		foreach ((bool isDefined, string root) in new[] { (true, defined), (false, undefined) })
 		{
@@ -243,15 +245,18 @@ public sealed class NamespaceGuardTests
 		}
 	}
 
-	private static (string? Symbol, string Defined, string Undefined) Variants(SharedHomeKind kind, string suffix)
+	// The symbol that selects the Avalonia branch of a home, and the namespace of the home with the Avalonia and the WPF branch.
+	private static (string? Symbol, string Defined, string Undefined) Variants(SharedHomeKind kind, string homeNamespace)
 	{
+		string defined = homeNamespace.Replace(EnginePlaceholder, "Avalonia", StringComparison.Ordinal);
+		string undefined = homeNamespace.Replace(EnginePlaceholder, "Wpf", StringComparison.Ordinal);
+
 		return kind switch
 		{
-			SharedHomeKind.Editor => ("AVALONIAEDIT", "Nickelony.IDEKit.AvaloniaEdit" + suffix, "Nickelony.IDEKit.AvalonEdit" + suffix),
-			SharedHomeKind.KeyBindings => ("AVALONIAKEYBINDINGS", "Nickelony.KeyBindings.Avalonia" + suffix, "Nickelony.KeyBindings.Wpf" + suffix),
-			SharedHomeKind.QuickPick => ("AVALONIAQUICKPICK", "Nickelony.QuickPick.Avalonia" + suffix, "Nickelony.QuickPick.Wpf" + suffix),
-			SharedHomeKind.Sample => ("AVALONIAEDIT", "Nickelony.Samples.Avalonia" + suffix, "Nickelony.Samples.Wpf" + suffix),
-			_ => (null, suffix, suffix),
+			SharedHomeKind.Editor or SharedHomeKind.Sample => ("AVALONIAEDIT", defined, undefined),
+			SharedHomeKind.KeyBindings => ("AVALONIAKEYBINDINGS", defined, undefined),
+			SharedHomeKind.QuickPick => ("AVALONIAQUICKPICK", defined, undefined),
+			_ => (null, homeNamespace, homeNamespace),
 		};
 	}
 

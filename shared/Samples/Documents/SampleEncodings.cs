@@ -1,7 +1,7 @@
 using System.Text;
 using Nickelony.CodeKit.Text;
-using Nickelony.IDEKit.Workspace.Documents;
-using Nickelony.IDEKit.Workspace.FileSystem;
+using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.FileSystem;
 
 namespace Nickelony.Samples;
 

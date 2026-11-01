@@ -1,6 +1,6 @@
 # TextMate guide
 
-`Nickelony.IDEKit.AvalonEdit.TextMate` (WPF) and `Nickelony.IDEKit.AvaloniaEdit.TextMate` (Avalonia) add
+`Nickelony.CodeKit.TextMate.Wpf` (WPF) and `Nickelony.CodeKit.TextMate.Avalonia` (Avalonia) add
 TextMate syntax highlighting to an editor for a host. Both are a thin layer over TextMateSharp: the package
 ships no tokenizer, no grammar data, and no host-specific concepts - a host supplies the token theme and the
 grammar.
@@ -8,11 +8,11 @@ grammar.
 The wiring is the same in either binding; the engine-specific lines sit behind `#if AVALONIAEDIT` in the
 shared sources. The tier model is in the [editor binding guide](EditorBindingGuide.md), and the shared-source
 rules are in the [editor sharing guide](EditorSharingGuide.md). A running version of the session wiring is
-[`TextMateHighlighter`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Highlighting/TextMateHighlighter.cs).
+[`TextMateHighlighter`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Highlighting/TextMateHighlighter.cs).
 
 ## The pieces
 
-The neutral package `Nickelony.IDEKit.TextMate` holds the token theme model and the scope-ranking rule
+The neutral package `Nickelony.CodeKit.TextMate` holds the token theme model and the scope-ranking rule
 engine: `TextMateTokenTheme` and `TextMateTokenThemeRule` declare a theme, and `TextMateScopeResolver`
 ranks its rules and returns a `TextMateTokenStyle`, an `ArgbColor` with font traits. It references only
 `Core` and the logging abstractions, so a host with another toolkit converts the style itself. Each binding
@@ -79,7 +79,7 @@ reported as invalid, because the neutral package parses no toolkit color.
 A host declares a theme as a list of rules, and the resolver turns a scope sequence into a style:
 
 ```csharp
-using Nickelony.IDEKit.TextMate;
+using Nickelony.CodeKit.TextMate;
 
 var theme = new TextMateTokenTheme
 {

@@ -1,5 +1,5 @@
-using Nickelony.IDEKit.LanguageFeatures.Completion;
-using Nickelony.IDEKit.LanguageFeatures.Controllers.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 #if AVALONIAEDIT
 using Avalonia.Controls;
 using AvaloniaEdit.CodeCompletion;
@@ -11,11 +11,11 @@ using System.Windows.Controls;
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Completion;
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Completion;
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 #endif
 
@@ -101,7 +101,7 @@ public sealed class CompletionPresenterHooks
 	/// <para>
 	/// The hook is invoked for every selected item after the item's synchronous <see cref="ICompletionData.Description"/> was applied.
 	/// The returned content replaces the currently shown tooltip content; returning <see langword="null"/> content
-	/// hides the tooltip instead. A returned <see cref="Nickelony.IDEKit.LanguageFeatures.Markup.MarkupContent"/> shows by its kind:
+	/// hides the tooltip instead. A returned <see cref="Nickelony.CodeKit.LanguageFeatures.Markup.MarkupContent"/> shows by its kind:
 	/// Markdown through <see cref="BuildMarkdownContent"/>, any other text as plain text. Hosts whose items only have a synchronous description
 	/// do not set this hook, or return the item's current description to keep it visible. The token is canceled when a newer tooltip update starts,
 	/// when the completion window is closed, and when the presenter is disposed; implementations should observe it and cancel pending work.
@@ -118,7 +118,7 @@ public sealed class CompletionPresenterHooks
 	/// <remarks>
 	/// <para>
 	/// The hook receives the Markdown text of the documentation that the default <see cref="CompletionItemAdapter"/> carries, and the text
-	/// of a Markdown <see cref="Nickelony.IDEKit.LanguageFeatures.Markup.MarkupContent"/> that a host's <see cref="ResolveDescriptionAsync"/> returns
+	/// of a Markdown <see cref="Nickelony.CodeKit.LanguageFeatures.Markup.MarkupContent"/> that a host's <see cref="ResolveDescriptionAsync"/> returns
 	/// for any item. A documentation of the plain-text kind never reaches it, and a host item's own <see cref="ICompletionData.Description"/> shows
 	/// as it is. The tooltip shows the returned element in place of the text, and a <see langword="null"/> return, or a failure the hook throws,
 	/// leaves the Markdown as plain text.

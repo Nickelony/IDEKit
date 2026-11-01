@@ -12,10 +12,10 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using AvaloniaEdit;
 using AvaloniaEdit.Editing;
-using Nickelony.IDEKit.AvaloniaEdit.Navigation;
+using Nickelony.CodeKit.Editor.Avalonia.Navigation;
 using Nickelony.CodeKit.Text;
-using Nickelony.IDEKit.Workspace.FileSystem;
-using Nickelony.KeyBindings.Avalonia;
+using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.Toolkit.KeyBindings.Avalonia;
 
 namespace Nickelony.Samples.Avalonia;
 

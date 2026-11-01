@@ -2,7 +2,7 @@
 
 The editor bindings keep one copy of every file, test, and documentation block they have in common: a file
 under `shared/` is compiled into each package that needs it through a `<Compile>` item, and a test file that
-two suites share lives under `tests/IDEKit/` the same way.
+two suites share lives under `tests/CodeKit/` the same way.
 
 This guide says when a piece is shared that way, how a shared file is shaped, and which pieces stay
 per-binding. The tier model and the pieces a binding reuses and writes are in the [editor binding
@@ -27,7 +27,7 @@ rule](ArchitectureGuide.md#one-home-for-a-rule) says where a rule that a standal
 Lever A extends to shared helpers:
 
 - An engine-free type that needs a dependency `Core` must not take moves to a Core-adjacent package that can
-  hold it; `Nickelony.IDEKit.Markdown` is the worked example
+  hold it; `Nickelony.CodeKit.Markdown` is the worked example
   ([tier model](EditorBindingGuide.md#1-the-tier-model-and-dependency-direction)).
 - An engine-free helper that several packages need becomes public API of the lowest package they reference,
   with a direct test: `NumericValidation` is `CodeKit.Text.Validation`, `TextMatchProbe` is `CodeKit.Text`, and
@@ -53,7 +53,7 @@ Placement rules a new binding follows:
   (lever A), so a binding declares neither and their surface stays symmetric in both builds. A binding that
   maps items to custom completion data implements the completion contracts, and its regex-highlighting
   factory takes the Core options record.
-- The Markdown content model lives in the `Nickelony.IDEKit.Markdown` project as public API, not in
+- The Markdown content model lives in the `Nickelony.CodeKit.Markdown` project as public API, not in
   `shared/Editor.Markdown/` source compiled twice, and so do `MarkdownRenderTheme` and
   `MarkdownRenderOptions`, because neither names an engine type. The theme carries a neutral
   `MarkdownFlowDirection`, and the one engine-typed callback, the code-block highlighting installer, is an
@@ -103,17 +103,17 @@ using ICSharpCode.AvalonEdit.Document;
 #endif
 
 #if AVALONIAEDIT
-namespace Nickelony.IDEKit.AvaloniaEdit.Text;
+namespace Nickelony.CodeKit.Editor.Avalonia.Text;
 #else
-namespace Nickelony.IDEKit.AvalonEdit.Text;
+namespace Nickelony.CodeKit.Editor.Wpf.Text;
 #endif
 ```
 
-The key-binding adapters use the same header with their own symbol: `Nickelony.KeyBindings.Avalonia` defines
+The key-binding adapters use the same header with their own symbol: `Nickelony.Toolkit.KeyBindings.Avalonia` defines
 `AVALONIAKEYBINDINGS`, which selects the toolkit `using` and the namespace of a file under `shared/KeyBindings/`
-(`Nickelony.KeyBindings.Wpf` compiles the `#else` branch). The quick-pick windows do the same with
-`AVALONIAQUICKPICK`, which `Nickelony.QuickPick.Avalonia` defines: `shared/QuickPick/` holds the one source of the
-window that both toolkits compile, `Nickelony.QuickPick.Wpf` compiles the `#else` branch, and neither project states
+(`Nickelony.Toolkit.KeyBindings.Wpf` compiles the `#else` branch). The quick-pick windows do the same with
+`AVALONIAQUICKPICK`, which `Nickelony.Toolkit.QuickPick.Avalonia` defines: `shared/QuickPick/` holds the one source of the
+window that both toolkits compile, `Nickelony.Toolkit.QuickPick.Wpf` compiles the `#else` branch, and neither project states
 an editor engine, because the family references no editor.
 
 The header is one of several mechanisms. Take the first of these that fits, in this order:
@@ -148,7 +148,7 @@ Rules for a shared file:
 - The header is the single place that states the mapping; a type whose name is already the same in both engines
   keeps its plain `using`.
 - In the body, name an engine type through the header's `using` or alias, never qualified from the engine
-  root, because the product namespaces `Nickelony.IDEKit.AvaloniaEdit` and `Nickelony.KeyBindings.Avalonia`
+  root, because the product namespaces `Nickelony.CodeKit.Editor.Avalonia` and `Nickelony.Toolkit.KeyBindings.Avalonia`
   shadow the engine roots `AvaloniaEdit` and `Avalonia`.
 - A difference in a **call or a shape**, not a name (a null-returning translation, a hosting check, a
   font-weight constant), stays at its call site behind a body `#if` (step 2 above). A file whose body needs
@@ -204,7 +204,7 @@ Rules for a shared file:
 
 Rules:
 
-- **Never** cref from one binding into the other (`Nickelony.IDEKit.AvalonEdit...` from AvaloniaEdit, or the
+- **Never** cref from one binding into the other (`Nickelony.CodeKit.Editor.Wpf...` from AvaloniaEdit, or the
   reverse). Only `Text`/`Core`/`LanguageFeatures` members are valid `cref` targets from both bindings.
 - `<inheritdoc/>` first, then a per-binding `<remarks>` for the divergence - the existing convention.
 - Measured behavior (Roslyn): `<inheritdoc/>` satisfies CS1591 but is emitted into the
@@ -291,8 +291,8 @@ shared too:
   `IdentifierOperations.FindTokenSpan` in `IdentifierSpanMode.AtOffset`. The binding captures the editor
   state and applies the result.
 - The Markdown emitters' layout decisions are one render plan: `MarkdownRenderPlanner` builds it from the content
-  model in `Nickelony.IDEKit.Markdown`, and each emitter only creates toolkit elements from its nodes.
-- The Markdown block-layout metrics are internal to `Nickelony.IDEKit.Markdown`; the plan carries the values
+  model in `Nickelony.CodeKit.Markdown`, and each emitter only creates toolkit elements from its nodes.
+- The Markdown block-layout metrics are internal to `Nickelony.CodeKit.Markdown`; the plan carries the values
   an emitter needs.
 
 Inside a shared file, an operation with several entry points keeps one body. The asynchronous
@@ -307,10 +307,10 @@ The mirrored editor test suites follow the same shape (section 5).
 
 ## 5. Sharing the test source
 
-The mirrored editor test suites (`Nickelony.IDEKit.AvalonEdit.Tests` / `...AvaloniaEdit.Tests` and their
+The mirrored editor test suites (`Nickelony.CodeKit.Editor.Wpf.Tests` / `...AvaloniaEdit.Tests` and their
 `LanguageFeatures` siblings) share their bodies the same way: one test body lives under
-`tests/IDEKit/Shared/Editor.Tests/` or `tests/IDEKit/Shared/Editor.LanguageFeatures.Tests/` and both suites
-compile it. The helpers that these suites link live in `tests/IDEKit/TestSupport/` and in the neutral
+`tests/CodeKit/Shared/Editor.Tests/` or `tests/CodeKit/Shared/Editor.LanguageFeatures.Tests/` and both suites
+compile it. The helpers that these suites link live in `tests/CodeKit/TestSupport/` and in the neutral
 `tests/TestSupport/`, and each project links them into its virtual `TestSupport\` folder.
 
 Some mirrored pairs share an abstract base and keep only a thin per-binding subclass (section 5.2); some
@@ -378,8 +378,8 @@ rather than adding a region at each call:
   can run inline on the headless Avalonia dispatcher thread, which leaves a thread-affinity check unexercised.
 
 The presenter tests of the quick-pick windows share their body the same way, under
-`tests/QuickPick/Shared/Presenter.Tests/`, which `Nickelony.QuickPick.Wpf.Tests` and
-`Nickelony.QuickPick.Avalonia.Tests` compile with the `AVALONIAQUICKPICK` header.
+`tests/Toolkit/QuickPick/Shared/Presenter.Tests/`, which `Nickelony.Toolkit.QuickPick.Wpf.Tests` and
+`Nickelony.Toolkit.QuickPick.Avalonia.Tests` compile with the `AVALONIAQUICKPICK` header.
 
 The tests of the sample heads share their body under `tests/Samples/Shared/Samples.Tests/`, which
 `Nickelony.Samples.Wpf.Tests` and `Nickelony.Samples.Avalonia.Tests` compile with the `AVALONIAEDIT` header. Each
@@ -475,23 +475,23 @@ instead of the override. Read the type's sample property, or create an instance,
 
 The optional-integration packages follow the same levers, with new shared trees:
 
-- `Nickelony.IDEKit.TextMate` holds the TextMate theme model and the scope-ranking rule engine with colors as
+- `Nickelony.CodeKit.TextMate` holds the TextMate theme model and the scope-ranking rule engine with colors as
   `ArgbColor` (lever A), so the ranking exists once and each binding converts the resolved color and traits to
   its brush, typeface, and text decorations.
 - `shared/Editor.TextMate/` holds the TextMate sources that name an engine type, one body compiled into both
-  `Nickelony.IDEKit.AvalonEdit.TextMate` and `Nickelony.IDEKit.AvaloniaEdit.TextMate` behind the
+  `Nickelony.CodeKit.TextMate.Wpf` and `Nickelony.CodeKit.TextMate.Avalonia` behind the
   `AVALONIAEDIT` header; its divergences are the toolkit `Brush`/`Typeface` aliases, a localized dispatcher
   adapter, and the WPF freeze/clone of the shared decoration values.
-- `tests/IDEKit/Shared/Editor.TextMate.Tests/` shares the suite the same way, so both suites run one body, and
-  `Nickelony.IDEKit.TextMate.Tests/` runs the ranking, selector, and color rules once in the neutral project.
-- `Nickelony.IDEKit.Markdown` holds the Markdig parse and the toolkit-neutral mapping.
+- `tests/CodeKit/Shared/Editor.TextMate.Tests/` shares the suite the same way, so both suites run one body, and
+  `Nickelony.CodeKit.TextMate.Tests/` runs the ranking, selector, and color rules once in the neutral project.
+- `Nickelony.CodeKit.Markdown` holds the Markdig parse and the toolkit-neutral mapping.
 - Avalonia has no `FlowDocument`, so the Markdown integration is **not** a like-for-like port: its neutral
-  half is the public document model in `Nickelony.IDEKit.Markdown`, with the walk that produces it
+  half is the public document model in `Nickelony.CodeKit.Markdown`, with the walk that produces it
   (`MarkdownDocumentModelBuilder`).
 - The shared binding tree keeps the toolkit-typed files (the per-theme engine-resource cache, the code-block
   factory, the flow-direction, thickness and text-alignment conversions, and the highlighting installer
   delegate). The engine half of the code-block factory is an own file of each binding project.
-- `MarkdownRenderPlanner` is public API of `Nickelony.IDEKit.Markdown`, compiled and tested once. It walks the
+- `MarkdownRenderPlanner` is public API of `Nickelony.CodeKit.Markdown`, compiled and tested once. It walks the
   content model once and builds a tree of plan nodes (`MarkdownBlockPlan` and `MarkdownInlinePlan`).
 - The tree holds every decision the bindings would take the same way: which blocks and inlines render, the
   margins, the heading size and weight, the list markers and indent, which blocks lose their vertical spacing in a
@@ -516,9 +516,9 @@ The optional-integration packages follow the same levers, with new shared trees:
   share their common prose through `shared/docs/` fragments (for example `MarkdownRenderer.xml`).
 - The facade's common steps (line-terminator normalization, the whitespace test, the guarded render, and the
   plain-text fallback) run in the shared `MarkdownRenderPipeline`.
-- `Nickelony.IDEKit.Markdown.Tests/` runs the toolkit-free tests (the model mapping, the block-text
+- `Nickelony.CodeKit.Markdown.Tests/` runs the toolkit-free tests (the model mapping, the block-text
   normalization, the render planner and its layout, and the theme and options) once in the neutral project.
-- `tests/IDEKit/Shared/Editor.Markdown.Tests/` holds the tests of the toolkit-typed render helpers,
+- `tests/CodeKit/Shared/Editor.Markdown.Tests/` holds the tests of the toolkit-typed render helpers,
   and the viewer-level renderer, global-highlighting, and code-block-editor scenarios; both binding
   suites compile it.
 - The same folder holds `MarkdownRendererTestsBase`, the shared abstract base of section 5.2 for

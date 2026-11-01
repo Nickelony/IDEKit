@@ -1,5 +1,5 @@
 using System.Text;
-using Nickelony.IDEKit.LanguageFeatures.Controllers.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
 

@@ -1,27 +1,27 @@
 using System.Diagnostics.CodeAnalysis;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
-using Nickelony.IDEKit.LanguageFeatures.CodeActions;
-using Nickelony.IDEKit.LanguageFeatures.Controllers.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 #if AVALONIAEDIT
 using Avalonia;
 using Avalonia.Controls;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
-using Nickelony.IDEKit.AvaloniaEdit.Threading;
+using Nickelony.CodeKit.Editor.Avalonia.Threading;
 #else
 using System.Windows;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
-using Nickelony.IDEKit.AvalonEdit.Threading;
+using Nickelony.CodeKit.Editor.Wpf.Threading;
 #endif
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.CodeActions;
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.LanguageFeatures.CodeActions;
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 
 #endif
 

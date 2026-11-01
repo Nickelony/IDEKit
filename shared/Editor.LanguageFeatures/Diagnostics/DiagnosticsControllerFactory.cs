@@ -1,26 +1,26 @@
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Text;
-using Nickelony.IDEKit.LanguageFeatures.Controllers.Diagnostics;
-using Nickelony.IDEKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
-using Nickelony.IDEKit.AvaloniaEdit.Diagnostics;
-using Nickelony.IDEKit.AvaloniaEdit.Threading;
+using Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
+using Nickelony.CodeKit.Editor.Avalonia.Threading;
 #else
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
-using Nickelony.IDEKit.AvalonEdit.Diagnostics;
-using Nickelony.IDEKit.AvalonEdit.Threading;
+using Nickelony.CodeKit.Editor.Wpf.Diagnostics;
+using Nickelony.CodeKit.Editor.Wpf.Threading;
 #endif
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Diagnostics;
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Diagnostics;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Diagnostics;
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Diagnostics;
 
 #endif
 

@@ -1,15 +1,14 @@
 using System.IO;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
-using Nickelony.IDEKit.FileWatching;
-using Nickelony.IDEKit.LanguageFeatures.Editing;
-using Nickelony.IDEKit.LanguageFeatures.Synchronization;
-using Nickelony.IDEKit.Workspace;
-using Nickelony.IDEKit.Workspace.Documents;
-using Nickelony.IDEKit.Workspace.FileSystem;
-using Nickelony.IDEKit.Workspace.Reloading;
-using Nickelony.IDEKit.Workspace.Replacement;
-using Nickelony.IDEKit.Workspace.Views;
-using Nickelony.IDEKit.Workspace.Views.Coordination;
+using Nickelony.Toolkit.FileWatching;
+using Nickelony.CodeKit.LanguageFeatures.Editing;
+using Nickelony.CodeKit.LanguageFeatures.Synchronization;
+using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.CodeKit.Documents.Reloading;
+using Nickelony.CodeKit.Documents.Replacement;
+using Nickelony.CodeKit.Documents.Views;
+using Nickelony.CodeKit.Documents.Views.Coordination;
 
 namespace Nickelony.Samples;
 

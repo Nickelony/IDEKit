@@ -1,12 +1,12 @@
 using System.Runtime.CompilerServices;
-using Nickelony.IDEKit.Core.Media;
-using Nickelony.IDEKit.Markdown;
+using Nickelony.CodeKit.Editor.Media;
+using Nickelony.CodeKit.Markdown;
 #if AVALONIAEDIT
 using Avalonia.Media;
-using Nickelony.IDEKit.AvaloniaEdit.Media;
+using Nickelony.CodeKit.Editor.Avalonia.Media;
 using MarkdownBrush = Avalonia.Media.ISolidColorBrush;
 #else
-using Nickelony.IDEKit.AvalonEdit.Media;
+using Nickelony.CodeKit.Editor.Wpf.Media;
 using System.Windows;
 using System.Windows.Media;
 using MarkdownBrush = System.Windows.Media.SolidColorBrush;
@@ -14,11 +14,11 @@ using MarkdownBrush = System.Windows.Media.SolidColorBrush;
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.Markdown;
+namespace Nickelony.CodeKit.Markdown.Avalonia;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.Markdown;
+namespace Nickelony.CodeKit.Markdown.Wpf;
 
 #endif
 

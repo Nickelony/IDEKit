@@ -1,0 +1,198 @@
+#nullable enable
+Nickelony.Lsp.Client.ConnectionUnavailableEventArgs
+Nickelony.Lsp.Client.ConnectionUnavailableEventArgs.ConnectionGeneration.get -> long
+Nickelony.Lsp.Client.ConnectionUnavailableEventArgs.ConnectionUnavailableEventArgs(long connectionGeneration) -> void
+Nickelony.Lsp.Client.DiagnosticsPublishedEventArgs
+Nickelony.Lsp.Client.DiagnosticsPublishedEventArgs.DiagnosticsPublishedEventArgs(Nickelony.Lsp.Protocol.PublishDiagnosticsParams! parameters) -> void
+Nickelony.Lsp.Client.DiagnosticsPublishedEventArgs.Parameters.get -> Nickelony.Lsp.Protocol.PublishDiagnosticsParams!
+Nickelony.Lsp.Client.DocumentUriConversion
+Nickelony.Lsp.Client.IChildProcessLifetimeGuard
+Nickelony.Lsp.Client.IChildProcessLifetimeGuard.Bind(System.Diagnostics.Process! process, Microsoft.Extensions.Logging.ILogger? logger) -> void
+Nickelony.Lsp.Client.ILanguageServerClient
+Nickelony.Lsp.Client.ILanguageServerClient.ConnectionGeneration.get -> long
+Nickelony.Lsp.Client.ILanguageServerClient.ConnectionUnavailable -> System.EventHandler<Nickelony.Lsp.Client.ConnectionUnavailableEventArgs!>?
+Nickelony.Lsp.Client.ILanguageServerClient.DiagnosticRefreshRequested -> System.EventHandler?
+Nickelony.Lsp.Client.ILanguageServerClient.DiagnosticsPublished -> System.EventHandler<Nickelony.Lsp.Client.DiagnosticsPublishedEventArgs!>?
+Nickelony.Lsp.Client.ILanguageServerClient.EnsureStartedAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Nickelony.Lsp.Client.ILanguageServerClient.IsReady.get -> bool
+Nickelony.Lsp.Client.ILanguageServerClient.LastStartupException.get -> System.Exception?
+Nickelony.Lsp.Client.ILanguageServerClient.NegotiatedCapabilities.get -> Nickelony.Lsp.Client.NegotiatedServerCapabilities!
+Nickelony.Lsp.Client.ILanguageServerClient.PushSettingsAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Nickelony.Lsp.Client.ILanguageServerClient.SemanticTokensRefreshRequested -> System.EventHandler?
+Nickelony.Lsp.Client.ILanguageServerClient.SendNotificationAsync(string! method, object? parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Nickelony.Lsp.Client.ILanguageServerClient.SendRequestAsync<TResult>(string! method, object! parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TResult>!
+Nickelony.Lsp.Client.ILanguageServerClient.TryMarkConnectionUnhealthy(long connectionGeneration) -> bool
+Nickelony.Lsp.Client.ILanguageServerConnection
+Nickelony.Lsp.Client.ILanguageServerConnection.Process.get -> System.Diagnostics.Process?
+Nickelony.Lsp.Client.ILanguageServerConnection.ReadStream.get -> System.IO.Stream!
+Nickelony.Lsp.Client.ILanguageServerConnection.WriteStream.get -> System.IO.Stream!
+Nickelony.Lsp.Client.ILanguageServerTransport
+Nickelony.Lsp.Client.ILanguageServerTransport.ConnectAsync(Nickelony.Lsp.Client.LanguageServerConnectRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Client.ILanguageServerConnection!>!
+Nickelony.Lsp.Client.LanguageServerClient
+Nickelony.Lsp.Client.LanguageServerClient.ConnectionGeneration.get -> long
+Nickelony.Lsp.Client.LanguageServerClient.ConnectionUnavailable -> System.EventHandler<Nickelony.Lsp.Client.ConnectionUnavailableEventArgs!>?
+Nickelony.Lsp.Client.LanguageServerClient.DiagnosticRefreshRequested -> System.EventHandler?
+Nickelony.Lsp.Client.LanguageServerClient.DiagnosticsPublished -> System.EventHandler<Nickelony.Lsp.Client.DiagnosticsPublishedEventArgs!>?
+Nickelony.Lsp.Client.LanguageServerClient.Dispose() -> void
+Nickelony.Lsp.Client.LanguageServerClient.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Nickelony.Lsp.Client.LanguageServerClient.EnsureStartedAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Nickelony.Lsp.Client.LanguageServerClient.IsReady.get -> bool
+Nickelony.Lsp.Client.LanguageServerClient.LanguageServerClient(System.Collections.Generic.IReadOnlyList<string!>! workspaceRootDirectoryPaths, Nickelony.Lsp.Client.ILanguageServerTransport! transport, Nickelony.Lsp.Client.LanguageServerClientHooks? hooks = null, Nickelony.Lsp.Client.LanguageServerClientOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+Nickelony.Lsp.Client.LanguageServerClient.LastStartupException.get -> System.Exception?
+Nickelony.Lsp.Client.LanguageServerClient.NegotiatedCapabilities.get -> Nickelony.Lsp.Client.NegotiatedServerCapabilities!
+Nickelony.Lsp.Client.LanguageServerClient.PushSettingsAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Nickelony.Lsp.Client.LanguageServerClient.SemanticTokensRefreshRequested -> System.EventHandler?
+Nickelony.Lsp.Client.LanguageServerClient.SendNotificationAsync(string! method, object? parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Nickelony.Lsp.Client.LanguageServerClient.SendRequestAsync<TResult>(string! method, object! parameters, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TResult>!
+Nickelony.Lsp.Client.LanguageServerClient.TryMarkConnectionUnhealthy(long connectionGeneration) -> bool
+Nickelony.Lsp.Client.LanguageServerClientHooks
+Nickelony.Lsp.Client.LanguageServerClientHooks.ApplyWorkspaceEdit.get -> System.Func<Nickelony.Lsp.Protocol.ApplyWorkspaceEditParams, System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.Lsp.Protocol.ApplyWorkspaceEditResponse>!>?
+Nickelony.Lsp.Client.LanguageServerClientHooks.ApplyWorkspaceEdit.init -> void
+Nickelony.Lsp.Client.LanguageServerClientHooks.LanguageServerClientHooks() -> void
+Nickelony.Lsp.Client.LanguageServerClientHooks.Progress.get -> System.Action<Nickelony.Lsp.Protocol.ProgressParams!>?
+Nickelony.Lsp.Client.LanguageServerClientHooks.Progress.init -> void
+Nickelony.Lsp.Client.LanguageServerClientHooks.ShowMessage.get -> System.Action<Nickelony.Lsp.Protocol.WindowMessageParams>?
+Nickelony.Lsp.Client.LanguageServerClientHooks.ShowMessage.init -> void
+Nickelony.Lsp.Client.LanguageServerClientHooks.ShowMessageRequest.get -> System.Func<Nickelony.Lsp.Protocol.ShowMessageRequestParams, System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.Lsp.Protocol.MessageActionItemPayload?>!>?
+Nickelony.Lsp.Client.LanguageServerClientHooks.ShowMessageRequest.init -> void
+Nickelony.Lsp.Client.LanguageServerClientOptions
+Nickelony.Lsp.Client.LanguageServerClientOptions.<Clone>$() -> Nickelony.Lsp.Client.LanguageServerClientOptions!
+Nickelony.Lsp.Client.LanguageServerClientOptions.ClientCapabilitiesProvider.get -> System.Func<System.Collections.Generic.IReadOnlyList<string!>!, object?>!
+Nickelony.Lsp.Client.LanguageServerClientOptions.ClientCapabilitiesProvider.init -> void
+Nickelony.Lsp.Client.LanguageServerClientOptions.DisposeWaitTimeout.get -> System.TimeSpan
+Nickelony.Lsp.Client.LanguageServerClientOptions.DisposeWaitTimeout.init -> void
+Nickelony.Lsp.Client.LanguageServerClientOptions.Equals(Nickelony.Lsp.Client.LanguageServerClientOptions? other) -> bool
+Nickelony.Lsp.Client.LanguageServerClientOptions.InitializationOptionsProvider.get -> System.Func<System.Collections.Generic.IReadOnlyList<string!>!, object?>!
+Nickelony.Lsp.Client.LanguageServerClientOptions.InitializationOptionsProvider.init -> void
+Nickelony.Lsp.Client.LanguageServerClientOptions.InitializeRequestTimeout.get -> System.TimeSpan
+Nickelony.Lsp.Client.LanguageServerClientOptions.InitializeRequestTimeout.init -> void
+Nickelony.Lsp.Client.LanguageServerClientOptions.LanguageServerClientOptions() -> void
+Nickelony.Lsp.Client.LanguageServerClientOptions.RequireTextDocumentSynchronization.get -> bool
+Nickelony.Lsp.Client.LanguageServerClientOptions.RequireTextDocumentSynchronization.init -> void
+Nickelony.Lsp.Client.LanguageServerClientOptions.SessionStartNotificationsProvider.get -> System.Func<System.Collections.Generic.IReadOnlyList<string!>!, System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Client.SessionStartNotification!>!>!
+Nickelony.Lsp.Client.LanguageServerClientOptions.SessionStartNotificationsProvider.init -> void
+Nickelony.Lsp.Client.LanguageServerClientOptions.SettingsProvider.get -> System.Func<System.Text.Json.Nodes.JsonNode!>!
+Nickelony.Lsp.Client.LanguageServerClientOptions.SettingsProvider.init -> void
+Nickelony.Lsp.Client.LanguageServerClientOptions.ShutdownRequestTimeout.get -> System.TimeSpan
+Nickelony.Lsp.Client.LanguageServerClientOptions.ShutdownRequestTimeout.init -> void
+Nickelony.Lsp.Client.LanguageServerConnectRequest
+Nickelony.Lsp.Client.LanguageServerConnectRequest.<Clone>$() -> Nickelony.Lsp.Client.LanguageServerConnectRequest!
+Nickelony.Lsp.Client.LanguageServerConnectRequest.Equals(Nickelony.Lsp.Client.LanguageServerConnectRequest? other) -> bool
+Nickelony.Lsp.Client.LanguageServerConnectRequest.LanguageServerConnectRequest() -> void
+Nickelony.Lsp.Client.LanguageServerConnectRequest.Logger.get -> Microsoft.Extensions.Logging.ILogger!
+Nickelony.Lsp.Client.LanguageServerConnectRequest.Logger.init -> void
+Nickelony.Lsp.Client.LanguageServerConnectionException
+Nickelony.Lsp.Client.LanguageServerConnectionException.LanguageServerConnectionException() -> void
+Nickelony.Lsp.Client.LanguageServerConnectionException.LanguageServerConnectionException(string? message) -> void
+Nickelony.Lsp.Client.LanguageServerConnectionException.LanguageServerConnectionException(string? message, System.Exception? innerException) -> void
+Nickelony.Lsp.Client.LanguageServerConnectionSupersededException
+Nickelony.Lsp.Client.LanguageServerConnectionSupersededException.LanguageServerConnectionSupersededException() -> void
+Nickelony.Lsp.Client.LanguageServerConnectionSupersededException.LanguageServerConnectionSupersededException(string? message) -> void
+Nickelony.Lsp.Client.LanguageServerConnectionSupersededException.LanguageServerConnectionSupersededException(string? message, System.Exception? innerException) -> void
+Nickelony.Lsp.Client.LanguageServerConnectionUnavailableException
+Nickelony.Lsp.Client.LanguageServerConnectionUnavailableException.LanguageServerConnectionUnavailableException() -> void
+Nickelony.Lsp.Client.LanguageServerConnectionUnavailableException.LanguageServerConnectionUnavailableException(string? message) -> void
+Nickelony.Lsp.Client.LanguageServerConnectionUnavailableException.LanguageServerConnectionUnavailableException(string? message, System.Exception? innerException) -> void
+Nickelony.Lsp.Client.LanguageServerRequestRejectedException
+Nickelony.Lsp.Client.LanguageServerRequestRejectedException.ErrorCode.get -> int
+Nickelony.Lsp.Client.LanguageServerRequestRejectedException.LanguageServerRequestRejectedException(int errorCode, string? message, System.Exception? innerException) -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.<Clone>$() -> Nickelony.Lsp.Client.NegotiatedServerCapabilities!
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.CompletionTriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.CompletionTriggerCharacters.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.Equals(Nickelony.Lsp.Client.NegotiatedServerCapabilities? other) -> bool
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.ExecuteCommands.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.ExecuteCommands.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.NegotiatedServerCapabilities() -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SemanticTokenModifiers.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SemanticTokenModifiers.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SemanticTokenTypes.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SemanticTokenTypes.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SignatureHelpRetriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SignatureHelpRetriggerCharacters.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SignatureHelpTriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SignatureHelpTriggerCharacters.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsCodeActionResolve.get -> bool
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsCodeActionResolve.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsCodeActions.get -> bool
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsCodeActions.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsCompletionResolve.get -> bool
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsCompletionResolve.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsDefinition.get -> bool
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsDefinition.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsDocumentSymbols.get -> bool
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsDocumentSymbols.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsFormatting.get -> bool
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsFormatting.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsHover.get -> bool
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsHover.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsPullDiagnostics.get -> bool
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsPullDiagnostics.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsReferences.get -> bool
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsReferences.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsRename.get -> bool
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsRename.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsSemanticTokensFull.get -> bool
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsSemanticTokensFull.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsSignatureHelp.get -> bool
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsSignatureHelp.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsWorkspaceSymbolResolve.get -> bool
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsWorkspaceSymbolResolve.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsWorkspaceSymbols.get -> bool
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsWorkspaceSymbols.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.TextDocumentSyncKind.get -> Nickelony.Lsp.Protocol.TextDocumentSyncKind
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.TextDocumentSyncKind.init -> void
+Nickelony.Lsp.Client.SessionStartNotification
+Nickelony.Lsp.Client.SessionStartNotification.<Clone>$() -> Nickelony.Lsp.Client.SessionStartNotification!
+Nickelony.Lsp.Client.SessionStartNotification.Equals(Nickelony.Lsp.Client.SessionStartNotification? other) -> bool
+Nickelony.Lsp.Client.SessionStartNotification.Method.get -> string!
+Nickelony.Lsp.Client.SessionStartNotification.Parameters.get -> object?
+Nickelony.Lsp.Client.SessionStartNotification.SessionStartNotification(string! method, object? parameters) -> void
+Nickelony.Lsp.Client.StdioLanguageServerTransport
+Nickelony.Lsp.Client.StdioLanguageServerTransport.ConnectAsync(Nickelony.Lsp.Client.LanguageServerConnectRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Client.ILanguageServerConnection!>!
+Nickelony.Lsp.Client.StdioLanguageServerTransport.StdioLanguageServerTransport(string! serverExecutablePath, Nickelony.Lsp.Client.StdioLanguageServerTransportOptions? options = null) -> void
+Nickelony.Lsp.Client.StdioLanguageServerTransportOptions
+Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.<Clone>$() -> Nickelony.Lsp.Client.StdioLanguageServerTransportOptions!
+Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.ChildProcessLifetimeGuardFactory.get -> System.Func<Nickelony.Lsp.Client.IChildProcessLifetimeGuard!>?
+Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.ChildProcessLifetimeGuardFactory.init -> void
+Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.EnvironmentVariableNameComparer.get -> System.StringComparer!
+Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.EnvironmentVariableNameComparer.init -> void
+Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.EnvironmentVariables.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.EnvironmentVariables.init -> void
+Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.Equals(Nickelony.Lsp.Client.StdioLanguageServerTransportOptions? other) -> bool
+Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.ServerArguments.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.ServerArguments.init -> void
+Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.ServerWorkingDirectory.get -> string?
+Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.ServerWorkingDirectory.init -> void
+Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.StdioLanguageServerTransportOptions() -> void
+override Nickelony.Lsp.Client.LanguageServerClientOptions.Equals(object? obj) -> bool
+override Nickelony.Lsp.Client.LanguageServerClientOptions.GetHashCode() -> int
+override Nickelony.Lsp.Client.LanguageServerClientOptions.ToString() -> string!
+override Nickelony.Lsp.Client.LanguageServerConnectRequest.Equals(object? obj) -> bool
+override Nickelony.Lsp.Client.LanguageServerConnectRequest.GetHashCode() -> int
+override Nickelony.Lsp.Client.LanguageServerConnectRequest.ToString() -> string!
+override Nickelony.Lsp.Client.NegotiatedServerCapabilities.Equals(object? obj) -> bool
+override Nickelony.Lsp.Client.NegotiatedServerCapabilities.GetHashCode() -> int
+override Nickelony.Lsp.Client.NegotiatedServerCapabilities.ToString() -> string!
+override Nickelony.Lsp.Client.SessionStartNotification.Equals(object? obj) -> bool
+override Nickelony.Lsp.Client.SessionStartNotification.GetHashCode() -> int
+override Nickelony.Lsp.Client.SessionStartNotification.ToString() -> string!
+override Nickelony.Lsp.Client.StdioLanguageServerTransport.ToString() -> string!
+override Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.Equals(object? obj) -> bool
+override Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.GetHashCode() -> int
+override Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.ToString() -> string!
+static Nickelony.Lsp.Client.DocumentUriConversion.CreateFileUri(string! filePath) -> string!
+static Nickelony.Lsp.Client.DocumentUriConversion.TryGetLocalPath(string? uriText, out string! normalizedFilePath) -> bool
+static Nickelony.Lsp.Client.LanguageServerClientOptions.Default.get -> Nickelony.Lsp.Client.LanguageServerClientOptions!
+static Nickelony.Lsp.Client.LanguageServerClientOptions.operator !=(Nickelony.Lsp.Client.LanguageServerClientOptions? left, Nickelony.Lsp.Client.LanguageServerClientOptions? right) -> bool
+static Nickelony.Lsp.Client.LanguageServerClientOptions.operator ==(Nickelony.Lsp.Client.LanguageServerClientOptions? left, Nickelony.Lsp.Client.LanguageServerClientOptions? right) -> bool
+static Nickelony.Lsp.Client.LanguageServerConnectRequest.operator !=(Nickelony.Lsp.Client.LanguageServerConnectRequest? left, Nickelony.Lsp.Client.LanguageServerConnectRequest? right) -> bool
+static Nickelony.Lsp.Client.LanguageServerConnectRequest.operator ==(Nickelony.Lsp.Client.LanguageServerConnectRequest? left, Nickelony.Lsp.Client.LanguageServerConnectRequest? right) -> bool
+static Nickelony.Lsp.Client.NegotiatedServerCapabilities.None.get -> Nickelony.Lsp.Client.NegotiatedServerCapabilities!
+static Nickelony.Lsp.Client.NegotiatedServerCapabilities.operator !=(Nickelony.Lsp.Client.NegotiatedServerCapabilities? left, Nickelony.Lsp.Client.NegotiatedServerCapabilities? right) -> bool
+static Nickelony.Lsp.Client.NegotiatedServerCapabilities.operator ==(Nickelony.Lsp.Client.NegotiatedServerCapabilities? left, Nickelony.Lsp.Client.NegotiatedServerCapabilities? right) -> bool
+static Nickelony.Lsp.Client.SessionStartNotification.operator !=(Nickelony.Lsp.Client.SessionStartNotification? left, Nickelony.Lsp.Client.SessionStartNotification? right) -> bool
+static Nickelony.Lsp.Client.SessionStartNotification.operator ==(Nickelony.Lsp.Client.SessionStartNotification? left, Nickelony.Lsp.Client.SessionStartNotification? right) -> bool
+static Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.Default.get -> Nickelony.Lsp.Client.StdioLanguageServerTransportOptions!
+static Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.operator !=(Nickelony.Lsp.Client.StdioLanguageServerTransportOptions? left, Nickelony.Lsp.Client.StdioLanguageServerTransportOptions? right) -> bool
+static Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.operator ==(Nickelony.Lsp.Client.StdioLanguageServerTransportOptions? left, Nickelony.Lsp.Client.StdioLanguageServerTransportOptions? right) -> bool

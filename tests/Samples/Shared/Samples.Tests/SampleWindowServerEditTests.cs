@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Text;
-using Nickelony.IDEKit.LanguageFeatures.Editing;
+using Nickelony.CodeKit.LanguageFeatures.Editing;
 
 #if AVALONIAEDIT
 namespace Nickelony.Samples.Avalonia.Tests;

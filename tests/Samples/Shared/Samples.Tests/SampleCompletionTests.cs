@@ -1,15 +1,15 @@
-using Nickelony.IDEKit.LanguageFeatures.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Completion;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
-using Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 
 namespace Nickelony.Samples.Avalonia.Tests;
 
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
-using Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 namespace Nickelony.Samples.Wpf.Tests;
 

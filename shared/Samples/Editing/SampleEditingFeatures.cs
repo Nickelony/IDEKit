@@ -1,22 +1,22 @@
-using Nickelony.IDEKit.Core.AutoClosing;
-using Nickelony.IDEKit.Core.Comments;
-using Nickelony.IDEKit.Core.Formatting;
-using Nickelony.IDEKit.Core.Indentation;
-using Nickelony.IDEKit.Core.Scanning;
+using Nickelony.CodeKit.Editor.AutoClosing;
+using Nickelony.CodeKit.Editor.Comments;
+using Nickelony.CodeKit.Editor.Formatting;
+using Nickelony.CodeKit.Editor.Indentation;
+using Nickelony.CodeKit.Editor.Scanning;
 #if AVALONIAEDIT
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using AvaloniaEdit;
-using Nickelony.IDEKit.AvaloniaEdit.AutoClosing;
-using Nickelony.IDEKit.AvaloniaEdit.Comments;
-using Nickelony.IDEKit.AvaloniaEdit.Formatting;
-using Nickelony.IDEKit.AvaloniaEdit.Indentation;
+using Nickelony.CodeKit.Editor.Avalonia.AutoClosing;
+using Nickelony.CodeKit.Editor.Avalonia.Comments;
+using Nickelony.CodeKit.Editor.Avalonia.Formatting;
+using Nickelony.CodeKit.Editor.Avalonia.Indentation;
 #else
 using ICSharpCode.AvalonEdit;
-using Nickelony.IDEKit.AvalonEdit.AutoClosing;
-using Nickelony.IDEKit.AvalonEdit.Comments;
-using Nickelony.IDEKit.AvalonEdit.Formatting;
-using Nickelony.IDEKit.AvalonEdit.Indentation;
+using Nickelony.CodeKit.Editor.Wpf.AutoClosing;
+using Nickelony.CodeKit.Editor.Wpf.Comments;
+using Nickelony.CodeKit.Editor.Wpf.Formatting;
+using Nickelony.CodeKit.Editor.Wpf.Indentation;
 #endif
 
 namespace Nickelony.Samples;

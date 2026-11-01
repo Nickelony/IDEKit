@@ -1,15 +1,15 @@
 using Microsoft.Extensions.Logging;
-using Nickelony.IDEKit.LanguageFeatures.CodeActions;
-using Nickelony.IDEKit.LanguageFeatures.Controllers.CodeActions;
-using Nickelony.IDEKit.LanguageFeatures.Editing;
+using Nickelony.CodeKit.LanguageFeatures.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Editing;
 #if AVALONIAEDIT
 using AvaloniaEdit;
-using Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.CodeActions;
-using Nickelony.IDEKit.AvaloniaEdit.Media;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
+using Nickelony.CodeKit.Editor.Avalonia.Media;
 #else
 using ICSharpCode.AvalonEdit;
-using Nickelony.IDEKit.AvalonEdit.LanguageFeatures.CodeActions;
-using Nickelony.IDEKit.AvalonEdit.Media;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
+using Nickelony.CodeKit.Editor.Wpf.Media;
 #endif
 
 namespace Nickelony.Samples;

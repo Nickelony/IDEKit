@@ -1,7 +1,7 @@
 # Roslyn package - design rationale
 
 C# and Visual Basic share one profile factory, `RoslynLanguageServerProfileFactory` in
-`Nickelony.LanguageServer.Roslyn`, which a `RoslynLanguage` selects the language of. This note gives the rationale for that
+`Nickelony.Lsp.Roslyn`, which a `RoslynLanguage` selects the language of. This note gives the rationale for that
 shape and for the alternatives it rejected. The [Roslyn guide](RoslynGuide.md) owns the mechanics:
 server acquisition, launch arguments, settings, watch sets, and the pull-diagnostics model. The compatibility
 checklist a candidate server must fit is in [Provider authoring](ProviderAuthoring.md).
@@ -82,7 +82,7 @@ shared rather than reimplemented per provider:
 - The standard feature implementations are internal providers that the sealed provider exposes through its
   contract members, which every language package gets as they are.
 - The response mapping and the cancellation-safe parsers are internal types of
-  `Nickelony.LanguageServer.Provider`, so a language package gets them through the provider.
+  `Nickelony.Lsp.Provider`, so a language package gets them through the provider.
 - The document tracker and its per-document payload cache are internal framework types, so Lua and Roslyn
   share them through the provider.
 

@@ -13,7 +13,7 @@ a key-binding command surface, a quick pick for a command palette or a quick ope
 - **Text model** - snapshots, ranges and positions, the offset-based edit kernel, line diffing, identifier
   boundaries, and diagnostic spans, with nothing else referenced.
 
-### IDEKit editor toolkit (`Nickelony.IDEKit.*`)
+### IDEKit editor toolkit (`Nickelony.CodeKit.*`)
 
 - **Dependency-free editor primitives** - comment and string scanning, auto-closing, indentation, and
   find/replace over the text model.
@@ -26,7 +26,7 @@ a key-binding command surface, a quick pick for a command palette or a quick ope
   rendering, TextMate highlighting) and its cross-platform AvaloniaEdit mirror.
 - **Batch process execution** - run an external process to completion and capture its output.
 
-### KeyBindings command surface (`Nickelony.KeyBindings.*`)
+### KeyBindings command surface (`Nickelony.Toolkit.KeyBindings.*`)
 
 - **Command catalog and dispatch** - a toolkit-neutral command surface with key bindings, key
   dispatch, and typed-text handling.
@@ -34,7 +34,7 @@ a key-binding command surface, a quick pick for a command palette or a quick ope
   precedence order, plus toolkit-free Windows, macOS, and Linux display-text formatters and WPF and
   Avalonia input adapters.
 
-### Quick pick (`Nickelony.QuickPick.*`) and fuzzy matching (`Nickelony.Matching`)
+### Quick pick (`Nickelony.Toolkit.QuickPick.*`) and fuzzy matching (`Nickelony.Toolkit.FuzzyMatching`)
 
 - **Command palette and quick open** - a toolkit-neutral controller that picks a mode by the prefix of the typed
   text, queries its provider, filters, ranks and previews the items, and accepts one; a host offers the modes it
@@ -56,7 +56,7 @@ a key-binding command surface, a quick pick for a command palette or a quick ope
 - **Message types** - the request and response payloads, server capabilities and method names of the Language Server
   Protocol, with the tolerant JSON serialization that a client and a later server share.
 
-### Language-server family (`Nickelony.LanguageServer.*`)
+### Language-server family (`Nickelony.Lsp.*`)
 
 - **Editor-first contracts** - completion, hover, definition, references, rename, formatting,
   signature help, document and workspace symbols, code actions, diagnostics, and semantic tokens,
@@ -82,15 +82,15 @@ package follows the same shape with `RoslynLanguageServerProfileFactory`, which 
 `RoslynLanguage.CSharp` or `RoslynLanguage.VisualBasic`:
 
 ```sh
-dotnet add package Nickelony.LanguageServer.Lua --prerelease
+dotnet add package Nickelony.Lsp.Lua --prerelease
 ```
 
 ```csharp
 using Nickelony.CodeKit.Text;
-using Nickelony.IDEKit.LanguageFeatures.Completion;
-using Nickelony.LanguageServer.Lua;
-using Nickelony.LanguageServer.Provider;
-using Nickelony.LanguageServer.Provider.Abstractions;
+using Nickelony.CodeKit.LanguageFeatures.Completion;
+using Nickelony.Lsp.Lua;
+using Nickelony.Lsp.Provider;
+using Nickelony.Lsp.Provider.Abstractions;
 
 var provider = new LanguageServerFeatureProvider(
     LuaLanguageServerProfileFactory.Create(),
@@ -118,7 +118,7 @@ sealed `LanguageServerFeatureProvider` needs: the language identifier and displa
 specifications, the client capabilities and the few hooks that only code can express:
 
 ```csharp
-using Nickelony.LanguageServer.Provider;
+using Nickelony.Lsp.Provider;
 
 public static class MyLanguageServerProfileFactory
 {
@@ -140,7 +140,7 @@ public static class MyLanguageServerProfileFactory
 A host passes the profile, the workspace roots and the server path to the provider:
 
 ```csharp
-using Nickelony.LanguageServer.Provider;
+using Nickelony.Lsp.Provider;
 
 var provider = new LanguageServerFeatureProvider(
     MyLanguageServerProfileFactory.Create(),
@@ -148,14 +148,14 @@ var provider = new LanguageServerFeatureProvider(
     serverExecutablePath: "/opt/my-language-server/my-language-server");
 ```
 
-The [Provider README](src/LanguageServer/Nickelony.LanguageServer.Provider/README.md) and the
+The [Provider README](src/Lsp/Nickelony.Lsp.Provider/README.md) and the
 [provider authoring guide](docs/ProviderAuthoring.md) describe the profile end to end; the Lua
 package is the reference implementation.
 
-See the [Lua package README](src/LanguageServer/Nickelony.LanguageServer.Lua/README.md) for the full example, or the
-[Provider](src/LanguageServer/Nickelony.LanguageServer.Provider/README.md),
-[Client](src/LanguageServer/Nickelony.LanguageServer.Client/README.md),
-[Provider.Abstractions](src/LanguageServer/Nickelony.LanguageServer.Provider.Abstractions/README.md), and
+See the [Lua package README](src/Lsp/Nickelony.Lsp.Lua/README.md) for the full example, or the
+[Provider](src/Lsp/Nickelony.Lsp.Provider/README.md),
+[Client](src/Lsp/Nickelony.Lsp.Client/README.md),
+[Provider.Abstractions](src/Lsp/Nickelony.Lsp.Provider.Abstractions/README.md), and
 [Protocol](src/Lsp/Nickelony.Lsp.Protocol/README.md) READMEs for the lower layers.
 The [consumer integration guide](docs/ConsumerIntegration.md) documents construction,
 disposal, event marshaling, document leases, and cancellation behavior.
@@ -171,7 +171,7 @@ framework and the LSP client. Both speak the message types of `Nickelony.Lsp.Pro
 └───────────────┬───────────────┘
                 │ uses
 ┌───────────────▼───────────────┐
-│   Nickelony.LanguageServer    │  language packages
+│   Nickelony.Lsp    │  language packages
 │   .Lua / .Roslyn              │  (LanguageServerProfile factories)
 └───────┬───────────────┬───────┘
         │               │
@@ -193,9 +193,9 @@ framework and the LSP client. Both speak the message types of `Nickelony.Lsp.Pro
 ## Requirements
 
 - .NET 8. The language-server packages target `net8.0`; the WPF-targeted packages
-  (`Nickelony.IDEKit.AvalonEdit*`, `Nickelony.KeyBindings.Wpf` and `Nickelony.QuickPick.Wpf`) target
+  (`Nickelony.CodeKit.Editor.Wpf*`, `Nickelony.Toolkit.KeyBindings.Wpf` and `Nickelony.Toolkit.QuickPick.Wpf`) target
   `net8.0-windows`, while the cross-platform AvaloniaEdit mirror
-  (`Nickelony.IDEKit.AvaloniaEdit*`), `Nickelony.KeyBindings.Avalonia` and `Nickelony.QuickPick.Avalonia` target `net8.0`.
+  (`Nickelony.CodeKit.Editor.Avalonia*`), `Nickelony.Toolkit.KeyBindings.Avalonia` and `Nickelony.Toolkit.QuickPick.Avalonia` target `net8.0`.
 - The **Lua** package additionally needs the `lua-language-server` executable at runtime
   (download from the [LuaLS releases](https://github.com/LuaLS/lua-language-server/releases)).
 - The **Roslyn** package needs the `roslyn-language-server`
@@ -213,14 +213,14 @@ diagram](#dependency-diagram) lists each package's references.
 | Group | Packages | Purpose |
 |---|---|---|
 | **Text model** (separate family, no references) | [`Nickelony.CodeKit.Text`](src/CodeKit/Nickelony.CodeKit.Text/) | Text snapshots, ranges and positions, the offset-based edit kernel, line diffing, identifier boundaries, and diagnostic spans, for any code editor. |
-| **Foundations** (UI-framework-free) | [`Nickelony.IDEKit.Core`](src/IDEKit/Nickelony.IDEKit.Core/), [`Nickelony.IDEKit.LanguageFeatures`](src/IDEKit/Nickelony.IDEKit.LanguageFeatures/), [`Nickelony.IDEKit.LanguageFeatures.Controllers`](src/IDEKit/Nickelony.IDEKit.LanguageFeatures.Controllers/), [`Nickelony.IDEKit.Markdown`](src/IDEKit/Nickelony.IDEKit.Markdown/), [`Nickelony.IDEKit.TextMate`](src/IDEKit/Nickelony.IDEKit.TextMate/), [`Nickelony.IDEKit.FileWatching`](src/IDEKit/Nickelony.IDEKit.FileWatching/), [`Nickelony.IDEKit.Workspace`](src/IDEKit/Nickelony.IDEKit.Workspace/), [`Nickelony.IDEKit.Workspace.QuickPick`](src/IDEKit/Nickelony.IDEKit.Workspace.QuickPick/), [`Nickelony.IDEKit.Workspace.Views`](src/IDEKit/Nickelony.IDEKit.Workspace.Views/) | Editor primitives, editor contracts, file watching, document authority, the file list of a quick open, and optional document-view coordination. Reusable from any UI toolkit. |
-| **Editor bindings** | [`Nickelony.IDEKit.AvalonEdit`](src/IDEKit/AvalonEdit/Nickelony.IDEKit.AvalonEdit/), [`Nickelony.IDEKit.AvalonEdit.LanguageFeatures`](src/IDEKit/AvalonEdit/Nickelony.IDEKit.AvalonEdit.LanguageFeatures/), [`Nickelony.IDEKit.AvaloniaEdit`](src/IDEKit/AvaloniaEdit/Nickelony.IDEKit.AvaloniaEdit/), [`Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures`](src/IDEKit/AvaloniaEdit/Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures/) | Editor UI bindings: editing, documents, status, and the language-feature controllers, for WPF (AvalonEdit) and cross-platform Avalonia (AvaloniaEdit). |
-| **Optional integrations** | [`Nickelony.IDEKit.AvalonEdit.Markdown`](src/IDEKit/AvalonEdit/Nickelony.IDEKit.AvalonEdit.Markdown/), [`Nickelony.IDEKit.AvalonEdit.TextMate`](src/IDEKit/AvalonEdit/Nickelony.IDEKit.AvalonEdit.TextMate/), [`Nickelony.IDEKit.AvaloniaEdit.Markdown`](src/IDEKit/AvaloniaEdit/Nickelony.IDEKit.AvaloniaEdit.Markdown/), [`Nickelony.IDEKit.AvaloniaEdit.TextMate`](src/IDEKit/AvaloniaEdit/Nickelony.IDEKit.AvaloniaEdit.TextMate/), [`Nickelony.IDEKit.Processes`](src/IDEKit/Nickelony.IDEKit.Processes/) | Leaf packages for a specific feature; each is optional. `Nickelony.IDEKit.Processes` has no editor dependency. |
-| **Command surface** (separate family, toolkit-neutral) | [`Nickelony.KeyBindings`](src/KeyBindings/Nickelony.KeyBindings/), [`Nickelony.KeyBindings.Wpf`](src/KeyBindings/Nickelony.KeyBindings.Wpf/), [`Nickelony.KeyBindings.Avalonia`](src/KeyBindings/Nickelony.KeyBindings.Avalonia/) | Command catalog, key bindings, persisted overrides, validation, rebinding, and key dispatch for any application with a command surface. |
-| **Quick pick** (separate family, toolkit-neutral) | [`Nickelony.QuickPick`](src/QuickPick/Nickelony.QuickPick/), [`Nickelony.QuickPick.Wpf`](src/QuickPick/Nickelony.QuickPick.Wpf/), [`Nickelony.QuickPick.Avalonia`](src/QuickPick/Nickelony.QuickPick.Avalonia/), [`Nickelony.Matching`](src/Matching/Nickelony.Matching/) | A command palette or a quick open for any application: the controller, its WPF and Avalonia windows, and the fuzzy matching it ranks with. |
+| **Foundations** (UI-framework-free) | [`Nickelony.CodeKit.Editor`](src/CodeKit/Nickelony.CodeKit.Editor/), [`Nickelony.CodeKit.LanguageFeatures`](src/CodeKit/Nickelony.CodeKit.LanguageFeatures/), [`Nickelony.CodeKit.LanguageFeatures.Controllers`](src/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers/), [`Nickelony.CodeKit.Markdown`](src/CodeKit/Nickelony.CodeKit.Markdown/), [`Nickelony.CodeKit.TextMate`](src/CodeKit/Nickelony.CodeKit.TextMate/), [`Nickelony.Toolkit.FileWatching`](src/Toolkit/Nickelony.Toolkit.FileWatching/), [`Nickelony.CodeKit.Documents`](src/CodeKit/Nickelony.CodeKit.Documents/), [`Nickelony.Toolkit.QuickPick.Files`](src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Files/), [`Nickelony.CodeKit.Documents.Views`](src/CodeKit/Nickelony.CodeKit.Documents.Views/) | Editor primitives, editor contracts, file watching, document authority, the file list of a quick open, and optional document-view coordination. Reusable from any UI toolkit. |
+| **Editor bindings** | [`Nickelony.CodeKit.Editor.Wpf`](src/CodeKit/Wpf/Nickelony.CodeKit.Editor.Wpf/), [`Nickelony.CodeKit.LanguageFeatures.Wpf`](src/CodeKit/Wpf/Nickelony.CodeKit.LanguageFeatures.Wpf/), [`Nickelony.CodeKit.Editor.Avalonia`](src/CodeKit/Avalonia/Nickelony.CodeKit.Editor.Avalonia/), [`Nickelony.CodeKit.LanguageFeatures.Avalonia`](src/CodeKit/Avalonia/Nickelony.CodeKit.LanguageFeatures.Avalonia/) | Editor UI bindings: editing, documents, status, and the language-feature controllers, for WPF (AvalonEdit) and cross-platform Avalonia (AvaloniaEdit). |
+| **Optional integrations** | [`Nickelony.CodeKit.Markdown.Wpf`](src/CodeKit/Wpf/Nickelony.CodeKit.Markdown.Wpf/), [`Nickelony.CodeKit.TextMate.Wpf`](src/CodeKit/Wpf/Nickelony.CodeKit.TextMate.Wpf/), [`Nickelony.CodeKit.Markdown.Avalonia`](src/CodeKit/Avalonia/Nickelony.CodeKit.Markdown.Avalonia/), [`Nickelony.CodeKit.TextMate.Avalonia`](src/CodeKit/Avalonia/Nickelony.CodeKit.TextMate.Avalonia/), [`Nickelony.Toolkit.Subprocess`](src/Toolkit/Nickelony.Toolkit.Subprocess/) | Leaf packages for a specific feature; each is optional. `Nickelony.Toolkit.Subprocess` has no editor dependency. |
+| **Command surface** (separate family, toolkit-neutral) | [`Nickelony.Toolkit.KeyBindings`](src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/), [`Nickelony.Toolkit.KeyBindings.Wpf`](src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Wpf/), [`Nickelony.Toolkit.KeyBindings.Avalonia`](src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Avalonia/) | Command catalog, key bindings, persisted overrides, validation, rebinding, and key dispatch for any application with a command surface. |
+| **Quick pick** (separate family, toolkit-neutral) | [`Nickelony.Toolkit.QuickPick`](src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick/), [`Nickelony.Toolkit.QuickPick.Wpf`](src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Wpf/), [`Nickelony.Toolkit.QuickPick.Avalonia`](src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Avalonia/), [`Nickelony.Toolkit.FuzzyMatching`](src/Toolkit/Nickelony.Toolkit.FuzzyMatching/) | A command palette or a quick open for any application: the controller, its WPF and Avalonia windows, and the fuzzy matching it ranks with. |
 | **Toolkit** (separate family, no editor) | [`Nickelony.Toolkit.AsyncCoordination`](src/Toolkit/Nickelony.Toolkit.AsyncCoordination/), [`Nickelony.Toolkit.LocalPaths`](src/Toolkit/Nickelony.Toolkit.LocalPaths/) | Latest-wins request gates, debouncing and a UI-dispatcher contract, and path normalization with case-aware path comparison, for any application. |
 | **Protocol** (separate family, no references) | [`Nickelony.Lsp.Protocol`](src/Lsp/Nickelony.Lsp.Protocol/) | The message types of the Language Server Protocol and the serializer options that read and write them, for a client or a server. |
-| **Language-server packages** | [`Nickelony.LanguageServer.Provider.Abstractions`](src/LanguageServer/Nickelony.LanguageServer.Provider.Abstractions/), [`Nickelony.LanguageServer.Client`](src/LanguageServer/Nickelony.LanguageServer.Client/), [`Nickelony.LanguageServer.Provider`](src/LanguageServer/Nickelony.LanguageServer.Provider/), [`Nickelony.LanguageServer.Lua`](src/LanguageServer/Nickelony.LanguageServer.Lua/), [`Nickelony.LanguageServer.Roslyn`](src/LanguageServer/Nickelony.LanguageServer.Roslyn/) | The provider contract, an LSP client, a provider framework, a Lua provider, and a Roslyn provider for C# and Visual Basic. |
+| **Language-server packages** | [`Nickelony.Lsp.Provider.Abstractions`](src/Lsp/Nickelony.Lsp.Provider.Abstractions/), [`Nickelony.Lsp.Client`](src/Lsp/Nickelony.Lsp.Client/), [`Nickelony.Lsp.Provider`](src/Lsp/Nickelony.Lsp.Provider/), [`Nickelony.Lsp.Lua`](src/Lsp/Nickelony.Lsp.Lua/), [`Nickelony.Lsp.Roslyn`](src/Lsp/Nickelony.Lsp.Roslyn/) | The provider contract, an LSP client, a provider framework, a Lua provider, and a Roslyn provider for C# and Visual Basic. |
 
 ### Package notes and non-goals
 
@@ -228,103 +228,99 @@ diagram](#dependency-diagram) lists each package's references.
   TextMate, FileWatching, Workspace, Workspace.QuickPick, and Workspace.Views target `net8.0` and reference no WPF or AvalonEdit types. The
   AvalonEdit and AvaloniaEdit bindings reuse the Core and LanguageFeatures slices; the
   [editor-binding guide](docs/EditorBindingGuide.md) names those slices and the pieces each binding writes.
-- **The quick pick is a family of its own.** `Nickelony.QuickPick*` and `Nickelony.Matching` reference no IDEKit
-  package, so a host that wants a command palette in a view with no editor takes `Nickelony.KeyBindings*` and
-  `Nickelony.QuickPick*` and nothing from IDEKit. The editor modes (files, open editors, go to line, symbols) live in
+- **The quick pick is a family of its own.** `Nickelony.Toolkit.QuickPick*` and `Nickelony.Toolkit.FuzzyMatching` reference no IDEKit
+  package, so a host that wants a command palette in a view with no editor takes `Nickelony.Toolkit.KeyBindings*` and
+  `Nickelony.Toolkit.QuickPick*` and nothing from IDEKit. The editor modes (files, open editors, go to line, symbols) live in
   the IDEKit packages that own what they list.
 - **Document views are optional workspace architecture.** The workspace family splits document
-  authority (`Nickelony.IDEKit.Workspace`, usable headless) from view coordination
-  (`Nickelony.IDEKit.Workspace.Views`). A host that only needs document authority never takes
+  authority (`Nickelony.CodeKit.Documents`, usable headless) from view coordination
+  (`Nickelony.CodeKit.Documents.Views`). A host that only needs document authority never takes
   the view contracts.
-- **Base `Nickelony.IDEKit.AvalonEdit` does not depend on the workspace packages**
+- **Base `Nickelony.CodeKit.Editor.Wpf` does not depend on the workspace packages**
   (see the diagram below). The workspace packages ship the document-view coordination and the engine-free
   editor view base `WorkspaceDocumentTextViewBase`, so an application that needs that integration derives its
   editor view from the base in its own code.
-- **`Nickelony.IDEKit.AvaloniaEdit` mirrors the AvalonEdit binding cross-platform.** Each binding ships the
+- **`Nickelony.CodeKit.Editor.Avalonia` mirrors the AvalonEdit binding cross-platform.** Each binding ships the
   same feature slices over its own engine (AvalonEdit over WPF, `Avalonia.AvaloniaEdit` over Avalonia), and
   the [editor sharing guide](docs/EditorSharingGuide.md) records how the bindings share source and
   documentation.
-- **The TextMate integrations share the neutral `Nickelony.IDEKit.TextMate` theme model and rule engine and
+- **The TextMate integrations share the neutral `Nickelony.CodeKit.TextMate` theme model and rule engine and
   the `shared/Editor.TextMate/` sources**, so they carry one ranking implementation (see the
   [optional-integration mirrors](docs/EditorSharingGuide.md#6-the-optional-integration-mirrors) section of the
   guide).
-- **The Markdown integrations share the neutral `Nickelony.IDEKit.Markdown` model, theme, and options and
+- **The Markdown integrations share the neutral `Nickelony.CodeKit.Markdown` model, theme, and options and
   the `shared/Editor.Markdown/` sources**, so they carry one mapping and one shared test suite. The Markdown
   mirror builds a native Avalonia control tree because Avalonia has no `FlowDocument`.
-- **`Nickelony.IDEKit.Processes` is batch-scoped by design**: one request runs
+- **`Nickelony.Toolkit.Subprocess` is batch-scoped by design**: one request runs
   one process to completion, and its redirected output is captured while the process
   runs. The output-drain grace period bounds the wait for the pipes to close after the exit.
   There is no standard-input piping or streaming support; hosts that need interactive processes
   drive `System.Diagnostics.Process` directly, and the LSP client lives in
-  `Nickelony.LanguageServer.Client`.
+  `Nickelony.Lsp.Client`.
 
 ### Dependency diagram
 
 Each line lists the direct references in a package's project file, except the build-time
 `Microsoft.CodeAnalysis.PublicApiAnalyzers` that every library references. In-repo packages drop the `Nickelony.`
-prefix, and the language-server group also drops `LanguageServer.`; any other name is a NuGet package, and
-`Logging` stands for `Microsoft.Extensions.Logging.Abstractions`.
+prefix; any other name is a NuGet package, and `Logging` stands for
+`Microsoft.Extensions.Logging.Abstractions`.
 
 ```
 CodeKit packages:
-  CodeKit.Text                         no references
+  CodeKit.Text                          no references
+  CodeKit.Editor                        -> CodeKit.Text (UI-framework-free)
+  CodeKit.LanguageFeatures              -> CodeKit.Text
+  CodeKit.LanguageFeatures.Controllers  -> CodeKit.Text, CodeKit.Editor, CodeKit.LanguageFeatures, Toolkit.FuzzyMatching, Toolkit.QuickPick, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Logging
+  CodeKit.Markdown                      -> CodeKit.Text, CodeKit.Editor, Markdig, Logging
+  CodeKit.TextMate                      -> CodeKit.Editor, Logging
+  CodeKit.Documents                     -> CodeKit.Text, Toolkit.AsyncCoordination, Toolkit.LocalPaths
+  CodeKit.Documents.Views               -> CodeKit.Text, CodeKit.LanguageFeatures, CodeKit.Documents, Toolkit.AsyncCoordination, Toolkit.LocalPaths
 
-IDEKit foundations and leaves:
-  IDEKit.Core                          -> CodeKit.Text (UI-framework-free)
-  IDEKit.LanguageFeatures              -> CodeKit.Text
-  IDEKit.LanguageFeatures.Controllers  -> CodeKit.Text, IDEKit.Core, IDEKit.LanguageFeatures, Matching, QuickPick, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Logging
-  IDEKit.Markdown                      -> CodeKit.Text, IDEKit.Core, Markdig, Logging
-  IDEKit.TextMate                      -> IDEKit.Core, Logging
-  IDEKit.FileWatching                  -> Toolkit.LocalPaths, Logging
-  IDEKit.Workspace                     -> CodeKit.Text, Toolkit.AsyncCoordination, Toolkit.LocalPaths
-  IDEKit.Workspace.QuickPick           -> IDEKit.FileWatching, QuickPick, Toolkit.AsyncCoordination, Toolkit.LocalPaths
-  IDEKit.Workspace.Views               -> CodeKit.Text, IDEKit.LanguageFeatures, IDEKit.Workspace, Toolkit.AsyncCoordination, Toolkit.LocalPaths
-  IDEKit.Processes                     no references
-
-IDEKit editor packages, per engine (<Engine> is AvalonEdit or AvaloniaEdit):
-  IDEKit.<Engine>                      -> CodeKit.Text, IDEKit.Core, Toolkit.AsyncCoordination, engine (no Workspace)
-  IDEKit.<Engine>.LanguageFeatures     -> IDEKit.<Engine>, CodeKit.Text, IDEKit.Core, IDEKit.LanguageFeatures, IDEKit.LanguageFeatures.Controllers, Toolkit.AsyncCoordination, engine, Logging
-  IDEKit.<Engine>.Markdown             -> IDEKit.<Engine>, CodeKit.Text, IDEKit.Core, IDEKit.Markdown, engine, Logging
-  IDEKit.<Engine>.TextMate             -> IDEKit.<Engine>, IDEKit.Core, IDEKit.TextMate, TextMateSharp, engine, Logging
+CodeKit editor packages, per engine (<Engine> is Wpf or Avalonia):
+  CodeKit.Editor.<Engine>               -> CodeKit.Text, CodeKit.Editor, Toolkit.AsyncCoordination, engine (no Documents)
+  CodeKit.LanguageFeatures.<Engine>     -> CodeKit.Editor.<Engine>, CodeKit.Text, CodeKit.Editor, CodeKit.LanguageFeatures, CodeKit.LanguageFeatures.Controllers, Toolkit.AsyncCoordination, engine, Logging
+  CodeKit.Markdown.<Engine>             -> CodeKit.Editor.<Engine>, CodeKit.Text, CodeKit.Editor, CodeKit.Markdown, engine, Logging
+  CodeKit.TextMate.<Engine>             -> CodeKit.Editor.<Engine>, CodeKit.Editor, CodeKit.TextMate, TextMateSharp, engine, Logging
   engine: AvalonEdit for WPF, or Avalonia and Avalonia.AvaloniaEdit for Avalonia
 
-KeyBindings packages:
-  KeyBindings                          -> Logging (toolkit-neutral)
-  KeyBindings.Wpf                      -> KeyBindings (WPF)
-  KeyBindings.Avalonia                 -> KeyBindings, Avalonia
-
-QuickPick packages:
-  Matching                             no references
-  QuickPick                            -> Matching, Toolkit.AsyncCoordination (toolkit-neutral)
-  QuickPick.Wpf                        -> QuickPick, Matching (WPF)
-  QuickPick.Avalonia                   -> QuickPick, Matching, Avalonia
-
 Toolkit packages:
-  Toolkit.AsyncCoordination           no references
-  Toolkit.LocalPaths                   no references
+  Toolkit.LocalPaths                    no references
+  Toolkit.AsyncCoordination             no references
+  Toolkit.FuzzyMatching                 no references
+  Toolkit.Subprocess                    no references
+  Toolkit.FileWatching                  -> Toolkit.LocalPaths, Logging
 
-Language-server protocol packages:
-  Lsp.Protocol                         -> Logging (no editor dependency)
+Toolkit key-binding packages:
+  Toolkit.KeyBindings                   -> Logging (UI-framework-free)
+  Toolkit.KeyBindings.Wpf               -> Toolkit.KeyBindings (WPF)
+  Toolkit.KeyBindings.Avalonia          -> Toolkit.KeyBindings, Avalonia
 
-Language-server packages:
-  Provider.Abstractions                -> IDEKit.LanguageFeatures
-  Client                               -> Lsp.Protocol, Toolkit.LocalPaths, StreamJsonRpc, Logging (no editor dependency)
-  Provider                             -> Provider.Abstractions, Client, Lsp.Protocol, CodeKit.Text, IDEKit.FileWatching, IDEKit.LanguageFeatures, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Logging
-  Lua                                  -> Provider, CodeKit.Text, IDEKit.FileWatching, Toolkit.LocalPaths
-  Roslyn                               -> Provider, Client, CodeKit.Text, IDEKit.FileWatching
+Toolkit quick-pick packages:
+  Toolkit.QuickPick                     -> Toolkit.FuzzyMatching, Toolkit.AsyncCoordination (UI-framework-free)
+  Toolkit.QuickPick.Wpf                 -> Toolkit.QuickPick, Toolkit.FuzzyMatching (WPF)
+  Toolkit.QuickPick.Avalonia            -> Toolkit.QuickPick, Toolkit.FuzzyMatching, Avalonia
+  Toolkit.QuickPick.Files               -> Toolkit.FileWatching, Toolkit.QuickPick, Toolkit.AsyncCoordination, Toolkit.LocalPaths
+
+Lsp packages:
+  Lsp.Protocol                          -> Logging (no editor dependency)
+  Lsp.Provider.Abstractions             -> CodeKit.LanguageFeatures
+  Lsp.Client                            -> Lsp.Protocol, Toolkit.LocalPaths, StreamJsonRpc, Logging (no editor dependency)
+  Lsp.Provider                          -> Lsp.Provider.Abstractions, Lsp.Client, Lsp.Protocol, CodeKit.Text, Toolkit.FileWatching, CodeKit.LanguageFeatures, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Logging
+  Lsp.Lua                               -> Lsp.Provider, CodeKit.Text, Toolkit.FileWatching, Toolkit.LocalPaths
+  Lsp.Roslyn                            -> Lsp.Provider, Lsp.Client, CodeKit.Text, Toolkit.FileWatching
 ```
 
 ## Building and testing
 
 ```sh
-dotnet build Nickelony.IDEKit.slnx
-dotnet test  Nickelony.IDEKit.slnx
+dotnet build Nickelony.slnx
+dotnet test  Nickelony.slnx
 ```
 
 The test suite covers all packages, plus opt-in integration tests that drive a real LuaLS or Roslyn language server
 process. Neither server is bundled, so those tests report inconclusive until `NICKELONY_LUA_LANGUAGE_SERVER_ARCHIVE`
 names a LuaLS archive and `NICKELONY_ROSLYN_LANGUAGE_SERVER` names `Microsoft.CodeAnalysis.LanguageServer.exe`; the
-[LuaLS fixture README](tests/LanguageServer/Nickelony.LanguageServer.Lua.Tests/Integration/README.md) states
+[LuaLS fixture README](tests/Lsp/Nickelony.Lsp.Lua.Tests/Integration/README.md) states
 what the archive must contain. Run `dotnet test` for the current counts.
 
 Tests in the `InteractiveWindow` category show real WPF content in a window, so they need an interactive window

@@ -17,12 +17,8 @@ namespace Nickelony.Repository.Tests;
 public sealed class BindingParityGuardTests
 {
 	private const string Guard = nameof(BindingParityGuardTests);
-	private const string Wpf = "Nickelony.IDEKit.AvalonEdit";
-	private const string Avalonia = "Nickelony.IDEKit.AvaloniaEdit";
-	private const string WpfKeyBindings = "Nickelony.KeyBindings.Wpf";
-	private const string AvaloniaKeyBindings = "Nickelony.KeyBindings.Avalonia";
-	private const string WpfQuickPick = "Nickelony.QuickPick.Wpf";
-	private const string AvaloniaQuickPick = "Nickelony.QuickPick.Avalonia";
+	private const string WpfSide = "Wpf";
+	private const string AvaloniaSide = "Avalonia";
 
 	private static readonly string[] s_modifiers =
 	[
@@ -38,15 +34,18 @@ public sealed class BindingParityGuardTests
 		"unsafe",
 	];
 
-	// The twin packages of each family: the root of the WPF side and of the Avalonia side, and the label and the name suffix of each package.
-	private static readonly (string WpfRoot, string AvaloniaRoot, (string Label, string Suffix)[] Packages)[] s_families =
+	// The twin packages: the label of the pair, the WPF package and the Avalonia package, whose names differ in the last segment only.
+	private static readonly (string Label, string WpfPackage, string AvaloniaPackage)[] s_pairs =
 	[
-		(Wpf, Avalonia, [("base", ""), ("LanguageFeatures", ".LanguageFeatures"), ("Markdown", ".Markdown"), ("TextMate", ".TextMate")]),
-		(WpfKeyBindings, AvaloniaKeyBindings, [("KeyBindings", "")]),
-		(WpfQuickPick, AvaloniaQuickPick, [("QuickPick", "")]),
+		("Editor", "Nickelony.CodeKit.Editor.Wpf", "Nickelony.CodeKit.Editor.Avalonia"),
+		("LanguageFeatures", "Nickelony.CodeKit.LanguageFeatures.Wpf", "Nickelony.CodeKit.LanguageFeatures.Avalonia"),
+		("Markdown", "Nickelony.CodeKit.Markdown.Wpf", "Nickelony.CodeKit.Markdown.Avalonia"),
+		("TextMate", "Nickelony.CodeKit.TextMate.Wpf", "Nickelony.CodeKit.TextMate.Avalonia"),
+		("KeyBindings", "Nickelony.Toolkit.KeyBindings.Wpf", "Nickelony.Toolkit.KeyBindings.Avalonia"),
+		("QuickPick", "Nickelony.Toolkit.QuickPick.Wpf", "Nickelony.Toolkit.QuickPick.Avalonia"),
 	];
 
-	// A name only one binding declares, keyed "{package}: {binding} only: {name below the WPF binding root}". An entry for a type or a namespace
+	// A name only one binding declares, keyed "{package}: {binding} only: {name below the namespace of the WPF package}". An entry for a type or a namespace
 	// covers every member below it.
 	private static readonly AllowList s_differences = new(
 		"parity differences",
@@ -79,71 +78,71 @@ public sealed class BindingParityGuardTests
 		),
 
 		(
-			"LanguageFeatures: AvalonEdit only: LanguageFeatures.Completion.CompletionTooltipTheme",
+			"LanguageFeatures: Wpf only: Completion.CompletionTooltipTheme",
 			"AvaloniaEdit's completion window publishes no tooltip member, so the binding builds no tooltip pipeline and no theme for it."
 		),
 
 		(
-			"LanguageFeatures: AvalonEdit only: LanguageFeatures.Completion.CompletionPresenter.CancelTooltipUpdate",
+			"LanguageFeatures: Wpf only: Completion.CompletionPresenter.CancelTooltipUpdate",
 			"The tooltip pipeline is WPF only; the Avalonia binding has no tooltip update to cancel."
 		),
 
 		(
-			"LanguageFeatures: AvalonEdit only: LanguageFeatures.Completion.CompletionPresenter.IsTooltipSupported",
+			"LanguageFeatures: Wpf only: Completion.CompletionPresenter.IsTooltipSupported",
 			"The tooltip pipeline is WPF only; the Avalonia binding has nothing to report."
 		),
 
 		(
-			"LanguageFeatures: AvalonEdit only: LanguageFeatures.Completion.CompletionPresenter.TooltipTheme.get",
+			"LanguageFeatures: Wpf only: Completion.CompletionPresenter.TooltipTheme.get",
 			"The tooltip pipeline is WPF only; the Avalonia binding has no tooltip theme."
 		),
 
 		(
-			"LanguageFeatures: AvalonEdit only: LanguageFeatures.Completion.CompletionPresenter.TooltipTheme.set",
+			"LanguageFeatures: Wpf only: Completion.CompletionPresenter.TooltipTheme.set",
 			"The tooltip pipeline is WPF only; the Avalonia binding has no tooltip theme."
 		),
 
 		(
-			"LanguageFeatures: AvalonEdit only: LanguageFeatures.Completion.CompletionPresenterHooks.BuildMarkdownContent",
+			"LanguageFeatures: Wpf only: Completion.CompletionPresenterHooks.BuildMarkdownContent",
 			"The tooltip pipeline is WPF only; the Avalonia binding has no tooltip to fill with rendered Markdown."
 		),
 
 		(
-			"LanguageFeatures: AvalonEdit only: LanguageFeatures.Completion.CompletionPresenterHooks.ConfigureTooltip",
+			"LanguageFeatures: Wpf only: Completion.CompletionPresenterHooks.ConfigureTooltip",
 			"The tooltip pipeline is WPF only; the Avalonia binding has no tooltip to configure."
 		),
 
 		(
-			"LanguageFeatures: AvalonEdit only: LanguageFeatures.Completion.CompletionPresenterHooks.ResolveDescriptionAsync",
+			"LanguageFeatures: Wpf only: Completion.CompletionPresenterHooks.ResolveDescriptionAsync",
 			"The tooltip pipeline is WPF only; the Avalonia binding shows no tooltip to fill."
 		),
 
 		(
-			"LanguageFeatures: AvalonEdit only: LanguageFeatures.Completion.CompletionPresentationOptions.TooltipResolveDelay",
+			"LanguageFeatures: Wpf only: Completion.CompletionPresentationOptions.TooltipResolveDelay",
 			"The tooltip pipeline is WPF only; the Avalonia binding has no tooltip update to delay."
 		),
 
 		(
-			"LanguageFeatures: AvalonEdit only: LanguageFeatures.Completion.CompletionPresentationOptions.TooltipTheme",
+			"LanguageFeatures: Wpf only: Completion.CompletionPresentationOptions.TooltipTheme",
 			"The tooltip pipeline is WPF only; the Avalonia binding has no tooltip to theme."
 		),
 
-		("base: AvalonEdit only: LineStatus.LineStatusIconMarginBase.HitTestCore", "A WPF margin hit-tests through HitTestCore."),
+		("Editor: Wpf only: LineStatus.LineStatusIconMarginBase.HitTestCore", "A WPF margin hit-tests through HitTestCore."),
 
 		(
-			"base: AvalonEdit only: LineStatus.LineStatusIconMarginBase.OnMouseLeftButtonDown",
+			"Editor: Wpf only: LineStatus.LineStatusIconMarginBase.OnMouseLeftButtonDown",
 			"A WPF margin takes a click through OnMouseLeftButtonDown."
 		),
 
-		("base: AvalonEdit only: LineStatus.LineStatusMarginBase.OnRender", "A WPF margin draws through OnRender."),
+		("Editor: Wpf only: LineStatus.LineStatusMarginBase.OnRender", "A WPF margin draws through OnRender."),
 
 		(
-			"base: AvaloniaEdit only: LineStatus.LineStatusIconMarginBase.OnPointerPressed",
+			"Editor: Avalonia only: LineStatus.LineStatusIconMarginBase.OnPointerPressed",
 			"An Avalonia margin takes a click through OnPointerPressed."
 		),
 
-		("base: AvaloniaEdit only: LineStatus.LineStatusIconMarginBase.Render", "An Avalonia margin draws through Render."),
-		("base: AvaloniaEdit only: LineStatus.LineStatusMarginBase.Render", "An Avalonia margin draws through Render.")
+		("Editor: Avalonia only: LineStatus.LineStatusIconMarginBase.Render", "An Avalonia margin draws through Render."),
+		("Editor: Avalonia only: LineStatus.LineStatusMarginBase.Render", "An Avalonia margin draws through Render.")
 	);
 
 	[TestMethod]
@@ -151,22 +150,16 @@ public sealed class BindingParityGuardTests
 	{
 		List<string> violations = [];
 
-		foreach ((string wpfRoot, string avaloniaRoot, (string Label, string Suffix)[] packages) in s_families)
+		foreach ((string label, string wpfPackage, string avaloniaPackage) in s_pairs)
 		{
-			string wpfSide = wpfRoot[(wpfRoot.LastIndexOf('.') + 1)..];
-			string avaloniaSide = avaloniaRoot[(avaloniaRoot.LastIndexOf('.') + 1)..];
+			HashSet<string> wpf = ApiNames(wpfPackage, wpfPackage, avaloniaPackage);
+			HashSet<string> avalonia = ApiNames(avaloniaPackage, wpfPackage, avaloniaPackage);
 
-			foreach ((string label, string suffix) in packages)
-			{
-				HashSet<string> wpf = ApiNames(wpfRoot + suffix, wpfRoot, avaloniaRoot);
-				HashSet<string> avalonia = ApiNames(avaloniaRoot + suffix, wpfRoot, avaloniaRoot);
+			foreach (string name in wpf.Except(avalonia, StringComparer.Ordinal).Order(StringComparer.Ordinal))
+				Check(label, side: WpfSide, name, violations);
 
-				foreach (string name in wpf.Except(avalonia, StringComparer.Ordinal).Order(StringComparer.Ordinal))
-					Check(label, side: wpfSide, name, violations);
-
-				foreach (string name in avalonia.Except(wpf, StringComparer.Ordinal).Order(StringComparer.Ordinal))
-					Check(label, side: avaloniaSide, name, violations);
-			}
+			foreach (string name in avalonia.Except(wpf, StringComparer.Ordinal).Order(StringComparer.Ordinal))
+				Check(label, side: AvaloniaSide, name, violations);
 		}
 
 		violations.AddRange(s_differences.UnmatchedMessages(Guard));
@@ -187,9 +180,10 @@ public sealed class BindingParityGuardTests
 	}
 
 	/// <summary>
-	/// Reads the declared API of a package and reduces each line to its member path, with the Avalonia root namespace mapped to the WPF one.
+	/// Reads the declared API of a package and reduces each line to its member path below the package namespace, with the Avalonia package
+	/// namespace mapped to the WPF one.
 	/// </summary>
-	private static HashSet<string> ApiNames(string package, string wpfRoot, string avaloniaRoot)
+	private static HashSet<string> ApiNames(string package, string wpfPackage, string avaloniaPackage)
 	{
 		string folder = RepositoryModel.Project(package).RelativeDirectory;
 		HashSet<string> names = new(StringComparer.Ordinal);
@@ -207,7 +201,7 @@ public sealed class BindingParityGuardTests
 				if (name is not null)
 				{
 					names.Add(
-						name.Replace(avaloniaRoot, wpfRoot, StringComparison.Ordinal).Replace(wpfRoot + ".", string.Empty, StringComparison.Ordinal)
+						name.Replace(avaloniaPackage, wpfPackage, StringComparison.Ordinal).Replace(wpfPackage + ".", string.Empty, StringComparison.Ordinal)
 					);
 				}
 			}

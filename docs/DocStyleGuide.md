@@ -1,9 +1,9 @@
 # Documentation style guide
 
-[`AGENTS.md`](https://github.com/Nickelony/LanguageServer/blob/main/AGENTS.md) owns the documentation rules, and
+[`AGENTS.md`](https://github.com/Nickelony/Toolkit/blob/main/AGENTS.md) owns the documentation rules, and
 this page shows them applied as before and after pairs.
 
-## [Rule 1](https://github.com/Nickelony/LanguageServer/blob/main/AGENTS.md#rules) - one sentence, the rest in `<remarks>`
+## [Rule 1](https://github.com/Nickelony/Toolkit/blob/main/AGENTS.md#rules) - one sentence, the rest in `<remarks>`
 
 ```csharp
 // Avoid
@@ -14,7 +14,7 @@ this page shows them applied as before and after pairs.
 /// <remarks>Line terminators are not part of the returned contents.</remarks>
 ```
 
-## [Rule 2](https://github.com/Nickelony/LanguageServer/blob/main/AGENTS.md#rules) - delete the restatement
+## [Rule 2](https://github.com/Nickelony/Toolkit/blob/main/AGENTS.md#rules) - delete the restatement
 
 ```csharp
 // Avoid
@@ -25,7 +25,7 @@ public string FilePath { get; }
 public string FilePath { get; }
 ```
 
-## [Pages](https://github.com/Nickelony/LanguageServer/blob/main/AGENTS.md#pages) - a bullet list for facts that stand alone
+## [Pages](https://github.com/Nickelony/Toolkit/blob/main/AGENTS.md#pages) - a bullet list for facts that stand alone
 
 ```text
 // Avoid
@@ -40,23 +40,23 @@ lone CR each end a line, with CRLF counted as one terminator, and a line length 
 - A line length excludes the terminator.
 ```
 
-## [Rule 6](https://github.com/Nickelony/LanguageServer/blob/main/AGENTS.md#rules) - a family and a link replace a roster
+## [Rule 6](https://github.com/Nickelony/Toolkit/blob/main/AGENTS.md#rules) - a family and a link replace a roster
 
 ```markdown
 // Avoid
 | Package                           | Languages           |
 | --------------------------------- | ------------------- |
-| `Nickelony.LanguageServer.Lua`    | Lua                 |
-| `Nickelony.LanguageServer.Roslyn` | C# and Visual Basic |
+| `Nickelony.Lsp.Lua`    | Lua                 |
+| `Nickelony.Lsp.Roslyn` | C# and Visual Basic |
 ```
 
 ```markdown
 // Prefer
-Each language server has a provider package, and the [package groups](https://github.com/Nickelony/LanguageServer/blob/main/README.md#package-groups)
+Each language server has a provider package, and the [package groups](https://github.com/Nickelony/Toolkit/blob/main/README.md#package-groups)
 table lists them.
 ```
 
-## [Rule 7](https://github.com/Nickelony/LanguageServer/blob/main/AGENTS.md#rules) - a second home links the first
+## [Rule 7](https://github.com/Nickelony/Toolkit/blob/main/AGENTS.md#rules) - a second home links the first
 
 ```markdown
 // Avoid
@@ -72,21 +72,21 @@ header that selects the engine `using` and the file-scoped namespace.
 - The [editor sharing guide](EditorSharingGuide.md) owns the `#if AVALONIAEDIT` header and the namespace rules.
 ```
 
-## [Pages](https://github.com/Nickelony/LanguageServer/blob/main/AGENTS.md#pages) - link each target where it is published
+## [Pages](https://github.com/Nickelony/Toolkit/blob/main/AGENTS.md#pages) - link each target where it is published
 
 ```markdown
 // Avoid
-The [editor sharing guide](https://github.com/Nickelony/LanguageServer/blob/main/docs/EditorSharingGuide.md)
+The [editor sharing guide](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md)
 owns shared source, and [CONVENTIONS.md](../CONVENTIONS.md) owns naming.
 ```
 
 ```markdown
 // Prefer
-The [editor sharing guide](EditorSharingGuide.md) owns shared source, and [CONVENTIONS.md](https://github.com/Nickelony/LanguageServer/blob/main/CONVENTIONS.md)
+The [editor sharing guide](EditorSharingGuide.md) owns shared source, and [CONVENTIONS.md](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md)
 owns naming.
 ```
 
-## [Shape](https://github.com/Nickelony/LanguageServer/blob/main/AGENTS.md#shape) - break at a clause end
+## [Shape](https://github.com/Nickelony/Toolkit/blob/main/AGENTS.md#shape) - break at a clause end
 
 ```text
 // Avoid
@@ -103,7 +103,7 @@ so a `Canceled` result means the file was not written, moved, or deleted.
 ## Verify
 
 ```powershell
-dotnet test .\Nickelony.IDEKit.slnx --filter TestCategory=Repository
+dotnet test .\Nickelony.slnx --filter TestCategory=Repository
 ```
 
 - `DocumentationGuardTests` fails the run on a banned phrase or a British spelling. `DocumentationReportTests`

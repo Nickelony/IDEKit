@@ -1,6 +1,6 @@
 # Roslyn guide
 
-`Nickelony.LanguageServer.Roslyn` drives Microsoft's **Roslyn language server** (`roslyn-language-server`), the
+`Nickelony.Lsp.Roslyn` drives Microsoft's **Roslyn language server** (`roslyn-language-server`), the
 LSP server that powers the C# and Visual Basic experience in editors. One profile factory,
 `RoslynLanguageServerProfileFactory`, configures `LanguageServerFeatureProvider` for either language.
 
@@ -9,7 +9,7 @@ settings document, the pull-diagnostics model, the watch sets, and the limitatio
 
 The rationale for one package that serves both languages is in the [Roslyn design note](RoslynProviderDesign.md); the host-facing
 lifecycle, threading, and disposal contract is in the [consumer integration guide](ConsumerIntegration.md). A running host is
-[`SampleLanguageServers`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/LanguageServers/SampleLanguageServers.cs).
+[`SampleLanguageServers`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/LanguageServers/SampleLanguageServers.cs).
 
 ## Position
 
@@ -146,7 +146,7 @@ The server also offers actions whose command is `roslyn.client.nestedCodeAction`
 Those commands are not in the server's `executeCommandProvider`: their arguments carry nested actions and fix-all
 flavors that the client interprets itself, and `workspace/executeCommand` does not run them. The provider omits an
 action whose command the server does not execute, so the nested menus ("Suppress or Configure issues") and the
-fix-all actions do not appear. [BACKLOG.md](https://github.com/Nickelony/LanguageServer/blob/main/BACKLOG.md) keeps
+fix-all actions do not appear. [BACKLOG.md](https://github.com/Nickelony/Toolkit/blob/main/BACKLOG.md) keeps
 the work to interpret them.
 
 ## Workspace symbols

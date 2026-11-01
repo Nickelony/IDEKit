@@ -3,10 +3,10 @@ using TextMateSharp.Grammars;
 using TextMateSharp.Registry;
 #if AVALONIAEDIT
 using AvaloniaEdit;
-using Nickelony.IDEKit.AvaloniaEdit.TextMate;
+using Nickelony.CodeKit.TextMate.Avalonia;
 #else
 using ICSharpCode.AvalonEdit;
-using Nickelony.IDEKit.AvalonEdit.TextMate;
+using Nickelony.CodeKit.TextMate.Wpf;
 #endif
 
 namespace Nickelony.Samples;

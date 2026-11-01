@@ -1,0 +1,222 @@
+#nullable enable
+Nickelony.CodeKit.Editor.Wpf.AutoClosing.AutoClosingService
+Nickelony.CodeKit.Editor.Wpf.AutoClosing.AutoClosingService.ApplyTextEntering(ICSharpCode.AvalonEdit.TextEditor! editor, System.Windows.Input.TextCompositionEventArgs! e, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! options, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingResult
+Nickelony.CodeKit.Editor.Wpf.AutoClosing.AutoClosingService.AutoClosingService() -> void
+Nickelony.CodeKit.Editor.Wpf.AutoClosing.AutoClosingService.TryDeletePair(ICSharpCode.AvalonEdit.TextEditor! editor, System.Windows.Input.KeyEventArgs! e, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! options, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
+Nickelony.CodeKit.Editor.Wpf.AutoClosing.AutoClosingService.TryPlanAction(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int caretOffset, string! inputText, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! options, out Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction action) -> bool
+Nickelony.CodeKit.Editor.Wpf.AutoClosing.IAutoClosingService
+Nickelony.CodeKit.Editor.Wpf.AutoClosing.IAutoClosingService.ApplyTextEntering(ICSharpCode.AvalonEdit.TextEditor! editor, System.Windows.Input.TextCompositionEventArgs! e, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! options, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingResult
+Nickelony.CodeKit.Editor.Wpf.AutoClosing.IAutoClosingService.TryDeletePair(ICSharpCode.AvalonEdit.TextEditor! editor, System.Windows.Input.KeyEventArgs! e, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! options, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
+Nickelony.CodeKit.Editor.Wpf.AutoClosing.IAutoClosingService.TryPlanAction(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int caretOffset, string! inputText, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! options, out Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction action) -> bool
+Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkMargin
+Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkMargin.BookmarkMargin(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkSource! bookmarkSource) -> void
+Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker
+Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.BookmarkTracker(System.Func<ICSharpCode.AvalonEdit.Document.TextDocument?>! documentProvider) -> void
+Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.Changed -> System.EventHandler?
+Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.ClearBookmarks() -> void
+Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.GetMarkedLineNumbers() -> System.Collections.Generic.IReadOnlyList<int>!
+Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.GetNextBookmarkLine(int offset) -> ICSharpCode.AvalonEdit.Document.DocumentLine?
+Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.GetPreviousBookmarkLine(int offset) -> ICSharpCode.AvalonEdit.Document.DocumentLine?
+Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.IsBoundToCurrentDocument.get -> bool
+Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.RestoreBookmarks(System.Collections.Generic.IEnumerable<int>! lineNumbers) -> void
+Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.RestoreFrom(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore! store, string! documentId) -> bool
+Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.SaveTo(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore! store, string! documentId) -> bool
+Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.ToggleBookmark(int documentOffset) -> void
+Nickelony.CodeKit.Editor.Wpf.Comments.ILineCommentService
+Nickelony.CodeKit.Editor.Wpf.Comments.ILineCommentService.ApplyEdit(ICSharpCode.AvalonEdit.TextEditor! editor, Nickelony.CodeKit.Editor.Scanning.CommentSyntax commentSyntax, Nickelony.CodeKit.Editor.Comments.LineCommentActionKind action, Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle spacing = Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle.SpaceAfterDelimiter, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> void
+Nickelony.CodeKit.Editor.Wpf.Comments.ILineCommentService.TryCreateEdit(ICSharpCode.AvalonEdit.Document.TextDocument! document, Nickelony.CodeKit.Text.TextRange selection, Nickelony.CodeKit.Editor.Scanning.CommentSyntax commentSyntax, Nickelony.CodeKit.Editor.Comments.LineCommentActionKind action, Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle spacing, out Nickelony.CodeKit.Editor.Comments.LineCommentEdit edit) -> bool
+Nickelony.CodeKit.Editor.Wpf.Comments.LineCommentService
+Nickelony.CodeKit.Editor.Wpf.Comments.LineCommentService.ApplyEdit(ICSharpCode.AvalonEdit.TextEditor! editor, Nickelony.CodeKit.Editor.Scanning.CommentSyntax commentSyntax, Nickelony.CodeKit.Editor.Comments.LineCommentActionKind action, Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle spacing = Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle.SpaceAfterDelimiter, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> void
+Nickelony.CodeKit.Editor.Wpf.Comments.LineCommentService.LineCommentService() -> void
+Nickelony.CodeKit.Editor.Wpf.Comments.LineCommentService.TryCreateEdit(ICSharpCode.AvalonEdit.Document.TextDocument! document, Nickelony.CodeKit.Text.TextRange selection, Nickelony.CodeKit.Editor.Scanning.CommentSyntax commentSyntax, Nickelony.CodeKit.Editor.Comments.LineCommentActionKind action, Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle spacing, out Nickelony.CodeKit.Editor.Comments.LineCommentEdit edit) -> bool
+Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer
+Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.ApplySegments(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment>! segments) -> void
+Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.ClearSegments() -> void
+Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.DiagnosticsRenderer(ICSharpCode.AvalonEdit.Rendering.TextView! textView) -> void
+Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.Draw(ICSharpCode.AvalonEdit.Rendering.TextView! textView, System.Windows.Media.DrawingContext! drawingContext) -> void
+Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.ErrorPen.get -> System.Windows.Media.Pen!
+Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.ErrorPen.set -> void
+Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.HintPen.get -> System.Windows.Media.Pen!
+Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.HintPen.set -> void
+Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.InformationPen.get -> System.Windows.Media.Pen!
+Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.InformationPen.set -> void
+Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.Layer.get -> ICSharpCode.AvalonEdit.Rendering.KnownLayer
+Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.Layer.set -> void
+Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.TryFindSegmentAt(int offset, out int index) -> bool
+Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.TryGetSegmentRange(int index, out Nickelony.CodeKit.Text.TextRange range) -> bool
+Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.WarningPen.get -> System.Windows.Media.Pen!
+Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.WarningPen.set -> void
+Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorEditTarget
+Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorEditTarget.Apply(Nickelony.CodeKit.Text.Editing.PreparedTextEdits! edits) -> void
+Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorEditTarget.CaptureVersion() -> long
+Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorEditTarget.Text.get -> string!
+Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorEditTarget.TextEditorEditTarget(ICSharpCode.AvalonEdit.TextEditor! editor) -> void
+Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorEditTarget.TryApply(Nickelony.CodeKit.Text.Editing.PreparedTextEdits! edits, long expectedVersion) -> bool
+Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorEditTarget.Version.get -> long
+Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorEditingExtensions
+Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorLineTerminatorExtensions
+Nickelony.CodeKit.Editor.Wpf.Formatting.DocumentFormatterService
+Nickelony.CodeKit.Editor.Wpf.Formatting.DocumentFormatterService.ApplyEdits(ICSharpCode.AvalonEdit.TextEditor! editor, Nickelony.CodeKit.Text.Editing.PreparedTextEdits! edits, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> void
+Nickelony.CodeKit.Editor.Wpf.Formatting.DocumentFormatterService.DocumentFormatterService() -> void
+Nickelony.CodeKit.Editor.Wpf.Formatting.DocumentFormatterService.FormatDocument(ICSharpCode.AvalonEdit.TextEditor! editor, Nickelony.CodeKit.Editor.Formatting.IDocumentFormatter! formatter, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> void
+Nickelony.CodeKit.Editor.Wpf.Formatting.IDocumentFormatterService
+Nickelony.CodeKit.Editor.Wpf.Formatting.IDocumentFormatterService.ApplyEdits(ICSharpCode.AvalonEdit.TextEditor! editor, Nickelony.CodeKit.Text.Editing.PreparedTextEdits! edits, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> void
+Nickelony.CodeKit.Editor.Wpf.Formatting.IDocumentFormatterService.FormatDocument(ICSharpCode.AvalonEdit.TextEditor! editor, Nickelony.CodeKit.Editor.Formatting.IDocumentFormatter! formatter, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> void
+Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition
+Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.GetNamedColor(string! name) -> ICSharpCode.AvalonEdit.Highlighting.HighlightingColor?
+Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.GetNamedRuleSet(string! name) -> ICSharpCode.AvalonEdit.Highlighting.HighlightingRuleSet?
+Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.MainRuleSet.get -> ICSharpCode.AvalonEdit.Highlighting.HighlightingRuleSet!
+Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.Name.get -> string!
+Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.NamedHighlightingColors.get -> System.Collections.Generic.IEnumerable<ICSharpCode.AvalonEdit.Highlighting.HighlightingColor!>!
+Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.Properties.get -> System.Collections.Generic.IDictionary<string!, string!>!
+Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.RegexHighlightingDefinition(string! name, Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions? options = null) -> void
+Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.RuleSetChanged -> System.EventHandler?
+Nickelony.CodeKit.Editor.Wpf.Indentation.PolicyIndentationStrategy
+Nickelony.CodeKit.Editor.Wpf.Indentation.PolicyIndentationStrategy.IndentLine(ICSharpCode.AvalonEdit.Document.TextDocument! document, ICSharpCode.AvalonEdit.Document.DocumentLine! line) -> void
+Nickelony.CodeKit.Editor.Wpf.Indentation.PolicyIndentationStrategy.IndentLines(ICSharpCode.AvalonEdit.Document.TextDocument! document, int beginLine, int endLine) -> void
+Nickelony.CodeKit.Editor.Wpf.Indentation.PolicyIndentationStrategy.PolicyIndentationStrategy(ICSharpCode.AvalonEdit.TextEditorOptions! options, Nickelony.CodeKit.Editor.Indentation.IIndentationPolicy! policy, System.Func<ICSharpCode.AvalonEdit.Document.TextDocument!, ICSharpCode.AvalonEdit.Document.DocumentLine!, bool>? shouldUseSmartIndent = null) -> void
+Nickelony.CodeKit.Editor.Wpf.Indentation.TextEditorIndentationExtensions
+Nickelony.CodeKit.Editor.Wpf.LineStatus.ChangeMarkerMargin
+Nickelony.CodeKit.Editor.Wpf.LineStatus.ChangeMarkerMargin.ChangeMarkerMargin(Nickelony.CodeKit.Editor.LineStatus.ILineStatusSource! markerSource) -> void
+Nickelony.CodeKit.Editor.Wpf.LineStatus.ChangeMarkerMargin.MarkerBrush.get -> System.Windows.Media.Brush!
+Nickelony.CodeKit.Editor.Wpf.LineStatus.ChangeMarkerMargin.MarkerBrush.set -> void
+Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusIconMarginBase
+Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusIconMarginBase.IconBrush.get -> System.Windows.Media.Brush!
+Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusIconMarginBase.IconBrush.set -> void
+Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusIconMarginBase.IconGeometry.get -> System.Windows.Media.Geometry!
+Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusIconMarginBase.IconGeometry.set -> void
+Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusIconMarginBase.LineStatusIconMarginBase() -> void
+Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusIconMarginBase.TryGetVisualLineAt(System.Windows.Point position, out ICSharpCode.AvalonEdit.Rendering.VisualLine? visualLine) -> bool
+Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusIconMarginBase.TryHandleClickAt(System.Windows.Point position) -> bool
+Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase
+Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.FollowSourceNotifications(Nickelony.CodeKit.Editor.LineStatus.ILineStatusSource! source) -> void
+Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.GetEffectiveMarginWidth() -> double
+Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.GetFontScale() -> double
+Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.LineStatusMarginBase() -> void
+Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.MarginWidth.get -> double
+Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.MarginWidth.set -> void
+Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.QueueVisualInvalidation() -> void
+Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.SetNotifyingSource(Nickelony.CodeKit.Editor.Notifications.IChangeNotificationSource! source) -> void
+Nickelony.CodeKit.Editor.Wpf.LineStatus.UnsavedChangesTracker
+Nickelony.CodeKit.Editor.Wpf.LineStatus.UnsavedChangesTracker.Changed -> System.EventHandler?
+Nickelony.CodeKit.Editor.Wpf.LineStatus.UnsavedChangesTracker.Dispose() -> void
+Nickelony.CodeKit.Editor.Wpf.LineStatus.UnsavedChangesTracker.GetMarkedLineNumbers() -> System.Collections.Generic.IReadOnlyList<int>!
+Nickelony.CodeKit.Editor.Wpf.LineStatus.UnsavedChangesTracker.SetBaseline(string! content) -> void
+Nickelony.CodeKit.Editor.Wpf.LineStatus.UnsavedChangesTracker.UnsavedChangesTracker(System.Func<ICSharpCode.AvalonEdit.Document.TextDocument?>! documentProvider) -> void
+Nickelony.CodeKit.Editor.Wpf.Media.ArgbColorExtensions
+Nickelony.CodeKit.Editor.Wpf.Navigation.TextAreaExtensions
+Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationExtensions
+Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationTarget
+Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationTarget.CaretColumn.get -> int
+Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationTarget.CaretLineNumber.get -> int
+Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationTarget.GetLineLength(int lineNumber) -> int
+Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationTarget.LineCount.get -> int
+Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationTarget.MoveCaret(int lineNumber, int column) -> void
+Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationTarget.RestoreView() -> void
+Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationTarget.SaveView() -> void
+Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationTarget.SelectRange(Nickelony.CodeKit.Text.TextPositionRange range) -> void
+Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationTarget.TextEditorNavigationTarget(ICSharpCode.AvalonEdit.TextEditor! editor) -> void
+Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle
+Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.CreateTypeface(System.Windows.Media.Typeface! baseTypeface) -> System.Windows.Media.Typeface!
+Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.Deconstruct(out System.Windows.Media.Brush? Foreground, out bool IsBold, out bool IsItalic, out System.Windows.TextDecorationCollection? TextDecorations) -> void
+Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.Equals(Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle other) -> bool
+Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.Foreground.get -> System.Windows.Media.Brush?
+Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.Foreground.init -> void
+Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.HasFormatting.get -> bool
+Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.IsBold.get -> bool
+Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.IsBold.init -> void
+Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.IsItalic.get -> bool
+Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.IsItalic.init -> void
+Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.TextDecorations.get -> System.Windows.TextDecorationCollection?
+Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.TextDecorations.init -> void
+Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.TextRunStyle() -> void
+Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.TextRunStyle(System.Windows.Media.Brush? Foreground, bool IsBold, bool IsItalic, System.Windows.TextDecorationCollection? TextDecorations) -> void
+Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyleApplier
+Nickelony.CodeKit.Editor.Wpf.Text.DocumentLineStateCache<TState>
+Nickelony.CodeKit.Editor.Wpf.Text.DocumentLineStateCache<TState>.Dispose() -> void
+Nickelony.CodeKit.Editor.Wpf.Text.DocumentLineStateCache<TState>.DocumentLineStateCache(ICSharpCode.AvalonEdit.Document.TextDocument! document, System.Func<string!, TState, TState>! transition) -> void
+Nickelony.CodeKit.Editor.Wpf.Text.DocumentLineStateCache<TState>.GetLineStartState(int lineNumber) -> TState
+Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentExtensions
+Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentSnapshot
+Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentSnapshot.DocumentId.get -> string?
+Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentSnapshot.GetCharAt(int offset) -> char
+Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentSnapshot.GetLineByNumber(int lineNumber) -> Nickelony.CodeKit.Text.ITextLine!
+Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentSnapshot.GetLineByOffset(int offset) -> Nickelony.CodeKit.Text.ITextLine!
+Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentSnapshot.GetText(int offset, int length) -> string!
+Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentSnapshot.LineCount.get -> int
+Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentSnapshot.Lines.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.ITextLine!>!
+Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentSnapshot.TextDocumentSnapshot(ICSharpCode.AvalonEdit.Document.TextDocument! document) -> void
+Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentSnapshot.TextLength.get -> int
+Nickelony.CodeKit.Editor.Wpf.Threading.UiDispatcher
+Nickelony.CodeKit.Editor.Wpf.Threading.UiDispatcher.CheckAccess() -> bool
+Nickelony.CodeKit.Editor.Wpf.Threading.UiDispatcher.Invoke(System.Action! callback) -> void
+Nickelony.CodeKit.Editor.Wpf.Threading.UiDispatcher.Invoke<TResult>(System.Func<TResult>! callback) -> TResult
+Nickelony.CodeKit.Editor.Wpf.Threading.UiDispatcher.InvokeAsync(System.Action! callback) -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.Editor.Wpf.Threading.UiDispatcher.Post(System.Action! callback, Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority priority = Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority.Normal) -> void
+Nickelony.CodeKit.Editor.Wpf.Threading.UiDispatcher.Schedule(System.TimeSpan delay, System.Action! callback) -> System.IDisposable!
+Nickelony.CodeKit.Editor.Wpf.Threading.UiDispatcher.UiDispatcher(System.Windows.Threading.Dispatcher! dispatcher) -> void
+Nickelony.CodeKit.Editor.Wpf.Threading.UiDispatcher.VerifyAccess() -> void
+abstract Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.BuildRules() -> System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRule!>!
+abstract Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.DrawMarker(System.Windows.Media.DrawingContext! drawingContext, ICSharpCode.AvalonEdit.Rendering.VisualLine! visualLine, double visualTop) -> void
+abstract Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.GetMarkedLineNumbers() -> System.Collections.Generic.IReadOnlyList<int>!
+const Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.DesignFontSize = 12 -> double
+override Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkMargin.GetMarkedLineNumbers() -> System.Collections.Generic.IReadOnlyList<int>!
+override Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkMargin.OnIconClicked(ICSharpCode.AvalonEdit.Rendering.VisualLine! visualLine, System.Windows.Point position) -> bool
+override Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusIconMarginBase.DrawMarker(System.Windows.Media.DrawingContext! drawingContext, ICSharpCode.AvalonEdit.Rendering.VisualLine! visualLine, double visualTop) -> void
+override Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusIconMarginBase.HitTestCore(System.Windows.Media.PointHitTestParameters! hitTestParameters) -> System.Windows.Media.HitTestResult!
+override Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusIconMarginBase.OnMouseLeftButtonDown(System.Windows.Input.MouseButtonEventArgs! e) -> void
+override Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusIconMarginBase.OnPropertyChanged(System.Windows.DependencyPropertyChangedEventArgs e) -> void
+override Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.MeasureOverride(System.Windows.Size availableSize) -> System.Windows.Size
+override Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.OnRender(System.Windows.Media.DrawingContext! drawingContext) -> void
+override Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.OnTextViewChanged(ICSharpCode.AvalonEdit.Rendering.TextView! oldTextView, ICSharpCode.AvalonEdit.Rendering.TextView! newTextView) -> void
+override Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.GetHashCode() -> int
+static Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkMargin.SampleIconBrush.get -> System.Windows.Media.Brush!
+static Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkMargin.SampleIconGeometry.get -> System.Windows.Media.Geometry!
+static Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.SampleErrorPen.get -> System.Windows.Media.Pen!
+static Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.SampleHintPen.get -> System.Windows.Media.Pen!
+static Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.SampleInformationPen.get -> System.Windows.Media.Pen!
+static Nickelony.CodeKit.Editor.Wpf.Diagnostics.DiagnosticsRenderer.SampleWarningPen.get -> System.Windows.Media.Pen!
+static Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorEditingExtensions.ApplyEdit(this ICSharpCode.AvalonEdit.TextEditor! textEditor, Nickelony.CodeKit.Text.Editing.TextEditRequest request, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> void
+static Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorEditingExtensions.InsertText(this ICSharpCode.AvalonEdit.TextEditor! textEditor, int insertOffset, string! newText, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> void
+static Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorEditingExtensions.ReplaceContent(this ICSharpCode.AvalonEdit.TextEditor! textEditor, string! newContent, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> void
+static Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorEditingExtensions.ReplaceLine(this ICSharpCode.AvalonEdit.TextEditor! textEditor, ICSharpCode.AvalonEdit.Document.DocumentLine! line, string! replacement, Nickelony.CodeKit.Text.Editing.LineReplacementSelectionMode selection = Nickelony.CodeKit.Text.Editing.LineReplacementSelectionMode.Collapse, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> void
+static Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorEditingExtensions.SelectLine(this ICSharpCode.AvalonEdit.TextEditor! textEditor, ICSharpCode.AvalonEdit.Document.DocumentLine! line) -> void
+static Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorEditingExtensions.TryReplaceFirstMatchingLine(this ICSharpCode.AvalonEdit.TextEditor! textEditor, System.Func<string!, string?>! replacementSelector, Nickelony.CodeKit.Text.Editing.LineScrollingMode scrollToLine = Nickelony.CodeKit.Text.Editing.LineScrollingMode.ScrollToLine, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
+static Nickelony.CodeKit.Editor.Wpf.Editing.TextEditorLineTerminatorExtensions.ConvertLineTerminators(this ICSharpCode.AvalonEdit.TextEditor! textEditor, Nickelony.CodeKit.Text.LineTerminatorStyle style, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
+static Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.Create(string! name, System.Func<System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRule!>!>! rulesProvider, System.Func<System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingSpan!>!>? spansProvider = null, Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions? options = null) -> Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition!
+static Nickelony.CodeKit.Editor.Wpf.Indentation.TextEditorIndentationExtensions.ConvertIndentationToSpaces(this ICSharpCode.AvalonEdit.TextEditor! textEditor, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
+static Nickelony.CodeKit.Editor.Wpf.Indentation.TextEditorIndentationExtensions.ConvertIndentationToTabs(this ICSharpCode.AvalonEdit.TextEditor! textEditor, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
+static Nickelony.CodeKit.Editor.Wpf.Indentation.TextEditorIndentationExtensions.DetectIndentation(this ICSharpCode.AvalonEdit.TextEditor! textEditor, bool defaultInsertSpaces, int defaultSize) -> Nickelony.CodeKit.Editor.Indentation.IndentationDetection
+static Nickelony.CodeKit.Editor.Wpf.Indentation.TextEditorIndentationExtensions.ResizeIndentation(this ICSharpCode.AvalonEdit.TextEditor! textEditor, int currentSize, int newSize, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
+static Nickelony.CodeKit.Editor.Wpf.LineStatus.ChangeMarkerMargin.SampleMarkerBrush.get -> System.Windows.Media.Brush!
+static Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.RejectNullValue(object? value) -> bool
+static Nickelony.CodeKit.Editor.Wpf.Media.ArgbColorExtensions.ToBrush(this Nickelony.CodeKit.Editor.Media.ArgbColor color) -> System.Windows.Media.SolidColorBrush!
+static Nickelony.CodeKit.Editor.Wpf.Media.ArgbColorExtensions.ToColor(this Nickelony.CodeKit.Editor.Media.ArgbColor color) -> System.Windows.Media.Color
+static Nickelony.CodeKit.Editor.Wpf.Navigation.TextAreaExtensions.ApplyLocation(this ICSharpCode.AvalonEdit.Editing.TextArea! textArea, Nickelony.CodeKit.Editor.Navigation.NavigationLocation location, Nickelony.CodeKit.Editor.Navigation.EditorFocusMode focus = Nickelony.CodeKit.Editor.Navigation.EditorFocusMode.Focus) -> void
+static Nickelony.CodeKit.Editor.Wpf.Navigation.TextAreaExtensions.CreateCaretLocation(this ICSharpCode.AvalonEdit.Editing.TextArea! textArea, string? documentId, ICSharpCode.AvalonEdit.Document.TextLocation position) -> Nickelony.CodeKit.Editor.Navigation.NavigationLocation
+static Nickelony.CodeKit.Editor.Wpf.Navigation.TextAreaExtensions.CreateRangeLocation(this ICSharpCode.AvalonEdit.Editing.TextArea! textArea, string? documentId, ICSharpCode.AvalonEdit.Document.TextLocation start, ICSharpCode.AvalonEdit.Document.TextLocation end) -> Nickelony.CodeKit.Editor.Navigation.NavigationLocation
+static Nickelony.CodeKit.Editor.Wpf.Navigation.TextAreaExtensions.GetWordFromOffset(this ICSharpCode.AvalonEdit.Editing.TextArea! textArea, int offset, Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy? policy = null) -> string?
+static Nickelony.CodeKit.Editor.Wpf.Navigation.TextAreaExtensions.TryGetOffsetFromPoint(this ICSharpCode.AvalonEdit.Editing.TextArea! textArea, System.Windows.Point point, out int offset) -> bool
+static Nickelony.CodeKit.Editor.Wpf.Navigation.TextAreaExtensions.TryGetTextOffsetFromPoint(this ICSharpCode.AvalonEdit.Editing.TextArea! textArea, System.Windows.Point point, out int offset) -> bool
+static Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationExtensions.TryGetOffsetFromPoint(this ICSharpCode.AvalonEdit.TextEditor! textEditor, System.Windows.Point point, out int offset) -> bool
+static Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationExtensions.TryMoveCaretToMousePosition(this ICSharpCode.AvalonEdit.TextEditor! textEditor) -> bool
+static Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationExtensions.TryMoveCaretToPoint(this ICSharpCode.AvalonEdit.TextEditor! textEditor, System.Windows.Point point) -> bool
+static Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.Empty.get -> Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle
+static Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.operator !=(Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle left, Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle right) -> bool
+static Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.operator ==(Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle left, Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle right) -> bool
+static Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyleApplier.Apply(ICSharpCode.AvalonEdit.Rendering.VisualLineElement! element, Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle style) -> void
+static Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyleApplier.Apply(ICSharpCode.AvalonEdit.Rendering.VisualLineElement! element, Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle style, System.Windows.Media.Typeface! typeface) -> void
+static Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyleApplier.CreateTypeface(System.Windows.Media.Typeface! baseTypeface, Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle style) -> System.Windows.Media.Typeface!
+static Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentExtensions.ClampOffset(this ICSharpCode.AvalonEdit.Document.TextDocument! document, int offset) -> int
+static Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentExtensions.GetLiveLine(this ICSharpCode.AvalonEdit.Document.TextDocument! document, ICSharpCode.AvalonEdit.Document.DocumentLine! line) -> ICSharpCode.AvalonEdit.Document.DocumentLine!
+static Nickelony.CodeKit.Editor.Wpf.Threading.UiDispatcher.From(System.Windows.Threading.Dispatcher! dispatcher) -> Nickelony.CodeKit.Editor.Wpf.Threading.UiDispatcher!
+static Nickelony.CodeKit.Editor.Wpf.Threading.UiDispatcher.FromCurrent() -> Nickelony.CodeKit.Editor.Wpf.Threading.UiDispatcher!
+static readonly Nickelony.CodeKit.Editor.Wpf.LineStatus.ChangeMarkerMargin.MarkerBrushProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusIconMarginBase.IconBrushProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusIconMarginBase.IconGeometryProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.MarginWidthProperty -> System.Windows.DependencyProperty!
+virtual Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkMargin.OnBookmarkToggleRequested(int documentOffset) -> bool
+virtual Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.BuildSpans() -> System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingSpan!>!
+virtual Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusIconMarginBase.OnIconClicked(ICSharpCode.AvalonEdit.Rendering.VisualLine! visualLine, System.Windows.Point position) -> bool
+~override Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.ToString() -> string

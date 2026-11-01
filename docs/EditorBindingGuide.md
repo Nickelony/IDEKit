@@ -1,18 +1,18 @@
 # Editor-binding guide
 
 This guide is for a developer adding an editor binding to the IDEKit family. The
-editor-neutral logic a binding needs already lives in `Nickelony.CodeKit.Text`, `Nickelony.IDEKit.Core`,
-`Nickelony.IDEKit.LanguageFeatures` and `Nickelony.IDEKit.LanguageFeatures.Controllers`: the text model, edit
+editor-neutral logic a binding needs already lives in `Nickelony.CodeKit.Text`, `Nickelony.CodeKit.Editor`,
+`Nickelony.CodeKit.LanguageFeatures` and `Nickelony.CodeKit.LanguageFeatures.Controllers`: the text model, edit
 kernel, planners, request coordination, feature contracts and payloads, and the controllers that drive them.
 
-The `Nickelony.IDEKit.AvalonEdit` and `Nickelony.IDEKit.AvalonEdit.LanguageFeatures` packages are the WPF
-binding; the `Nickelony.IDEKit.AvaloniaEdit` and `Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures` packages
+The `Nickelony.CodeKit.Editor.Wpf` and `Nickelony.CodeKit.LanguageFeatures.Wpf` packages are the WPF
+binding; the `Nickelony.CodeKit.Editor.Avalonia` and `Nickelony.CodeKit.LanguageFeatures.Avalonia` packages
 are the cross-platform Avalonia/AvaloniaEdit binding.
 
 They are the worked example of the shape this guide describes: every piece named in section 3 has a
 counterpart in both, and the binding test suites pin their behavior.
 
-The AvaloniaEdit binding lives in `src/IDEKit/AvaloniaEdit/` with its suites in `tests/IDEKit/AvaloniaEdit/`.
+The AvaloniaEdit binding lives in `src/CodeKit/Avalonia/` with its suites in `tests/CodeKit/Avalonia/`.
 Its engine-neutral files are shared with the WPF binding ([editor sharing guide](EditorSharingGuide.md)), and
 its engine divergences are the pieces section 4 marks as intentionally per-binding:
 
@@ -25,20 +25,20 @@ its engine divergences are the pieces section 4 marks as intentionally per-bindi
 ## 1. The tier model and dependency direction
 
 The [architecture guide](ArchitectureGuide.md#tiers) states the tier rule, and the [dependency
-diagram](https://github.com/Nickelony/LanguageServer/blob/main/README.md#dependency-diagram) of the root README
+diagram](https://github.com/Nickelony/Toolkit/blob/main/README.md#dependency-diagram) of the root README
 lists the references of every package. This section applies the rule to a binding.
 
 The dependency direction is fixed:
 
-- A binding references `Nickelony.CodeKit.Text` and `Nickelony.IDEKit.Core`; a binding that hosts the language-feature controllers also
-  references `Nickelony.IDEKit.LanguageFeatures` and `Nickelony.IDEKit.LanguageFeatures.Controllers`; its
+- A binding references `Nickelony.CodeKit.Text` and `Nickelony.CodeKit.Editor`; a binding that hosts the language-feature controllers also
+  references `Nickelony.CodeKit.LanguageFeatures` and `Nickelony.CodeKit.LanguageFeatures.Controllers`; its
   language-features package references its own base package. Each TextMate and Markdown binding package
   references its base package the same way, and no neutral package references a binding.
 - The neutral packages are never pushed upward: `Text`, `Core`, `LanguageFeatures` and its controllers must not know
   about a toolkit, a binding, or a concrete editor control. A type that needs a toolkit
   type lives in the binding; the neutral half is the contract, planner, or record the
   binding consumes.
-- `Nickelony.LanguageServer.Provider.Abstractions` references `Nickelony.IDEKit.LanguageFeatures` only, so a
+- `Nickelony.Lsp.Provider.Abstractions` references `Nickelony.CodeKit.LanguageFeatures` only, so a
   binding hosts a language provider directly - see the
   [consumer integration guide](ConsumerIntegration.md) for construction, event
   marshaling, and cancellation behavior.
@@ -46,11 +46,11 @@ The dependency direction is fixed:
   README) and mirrors the AvalonEdit split: a base package (documents, editing, margins,
   renderers) plus a language-features package (controller factories and sources, the completion presenter
   and its windows, the code-action presenter, themes).
-- The engine-neutral Markdown content model lives in `Nickelony.IDEKit.Markdown`, a
+- The engine-neutral Markdown content model lives in `Nickelony.CodeKit.Markdown`, a
   Core-adjacent package that references `Text`, `Core`, Markdig, and the logging abstractions; the Markdown
   bindings reference it. It stays out of `Core` because `Core` is a dependency-free leaf and must not take
   Markdig.
-- The engine-neutral TextMate theme model and scope-ranking rule engine live in `Nickelony.IDEKit.TextMate`,
+- The engine-neutral TextMate theme model and scope-ranking rule engine live in `Nickelony.CodeKit.TextMate`,
   a Core-adjacent package that references `Core` and the logging abstractions; the TextMate bindings
   reference it and convert its `ArgbColor` results to brushes. It takes no TextMateSharp reference, because
   the rule engine never reads a token model.
@@ -60,11 +60,11 @@ The dependency direction is fixed:
 This guide uses these nouns in a precise sense:
 
 - **binding** - the [architecture guide](ArchitectureGuide.md#binding) defines it; the two bindings are
-  `Nickelony.IDEKit.AvalonEdit` and `Nickelony.IDEKit.AvaloniaEdit` with their feature layers.
+  `Nickelony.CodeKit.Editor.Wpf` and `Nickelony.CodeKit.Editor.Avalonia` with their feature layers.
 - **adapter**, **bridge** - not synonyms for a binding; each names a type that adapts a neutral
   contract to an engine API (the `UiDispatcher` adapter, the `TextEditorEditTarget` adapter, the
   `PolicyIndentationStrategy` indentation bridge). A type named `...Adapter` works the other way, as the
-  [vocabulary table](https://github.com/Nickelony/LanguageServer/blob/main/CONVENTIONS.md#vocabulary-table) defines.
+  [vocabulary table](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md#vocabulary-table) defines.
 - **seam** - the [editor sharing guide](EditorSharingGuide.md#2-the-shared-source-shape-lever-b) defines it.
 - **engine** - the underlying text-editor toolkit a binding targets (AvalonEdit over WPF, AvaloniaEdit
   over Avalonia). This guide uses "engine-neutral" and "engine-typed" in this sense.
@@ -78,10 +78,10 @@ One naming policy follows from that vocabulary:
 - **A type's role suffix names its part in a feature, not its size.** Keep one suffix per role across a
   feature's family.
   - `Controller` - drives one language feature for one editor, as the
-    [vocabulary table](https://github.com/Nickelony/LanguageServer/blob/main/CONVENTIONS.md#vocabulary-table) defines it:
+    [vocabulary table](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md#vocabulary-table) defines it:
     `HoverController`.
   - `Coordinator` - sequences collaborators that it does not own, as the
-    [naming rules](https://github.com/Nickelony/LanguageServer/blob/main/CONVENTIONS.md#vocabulary-table) define it:
+    [naming rules](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md#vocabulary-table) define it:
     `WorkspaceViewCoordinator`.
   - `Tracker` - follows changing state and answers queries about it, as the same rules define it:
     `UnsavedChangesTracker`.
@@ -107,7 +107,7 @@ primitives over them. The package README and `PublicAPI.*.txt` list the full sur
 - **Identifiers** (`CodeKit.Text.Identifiers`): `IdentifierOperations`.
 - **Line diffing** (`CodeKit.Text.Diffing`): `LineDiffer`.
 
-### `Nickelony.IDEKit.Core` (Text only)
+### `Nickelony.CodeKit.Editor` (Text only)
 
 The engine-free planners and contracts over the text model: the resolve/apply planners (auto-closing, line
 comments, formatting, indentation) and the contracts a binding implements. The package README and
@@ -125,7 +125,7 @@ comments, formatting, indentation) and the contracts a binding implements. The p
 - **Highlighting** (`Core.Highlighting`): `RegexHighlightingDefinitionOptions`, and `IncrementalLineStateCache` for the per-line state of a tokenizer.
 - **Supporting primitives**: find/replace and theming helpers.
 
-### `Nickelony.IDEKit.LanguageFeatures` (Text only)
+### `Nickelony.CodeKit.LanguageFeatures` (Text only)
 
 The neutral feature contracts, one namespace per feature. Each namespace holds its provider contract (or its
 source, for a push-model feature) and its request and payload records. A feature has one contract, and a controller
@@ -144,7 +144,7 @@ The package README and `PublicAPI.*.txt` list the full surface; one exemplar per
 - **Semantic tokens**: `ISemanticTokensSource` with the `SemanticToken` payload.
 - **Rename and formatting**: `IRenameProvider` and `IFormattingProvider`.
 
-### `Nickelony.IDEKit.LanguageFeatures.Controllers` (Text + Core + LanguageFeatures + logging)
+### `Nickelony.CodeKit.LanguageFeatures.Controllers` (Text + Core + LanguageFeatures + logging)
 
 The engine-free behavior that drives those contracts, in one namespace per feature: the completion, hover,
 signature-help, code-action and diagnostics controllers with their options, hooks and presentation state, the
@@ -152,19 +152,19 @@ shared `CompletionSessionKernel` and `SnippetExpander`, the definition resolvers
 `HoverDefinitionResolver`), the `DocumentSymbolOutlineBuilder` projection, and the quick-pick modes that list
 document and workspace symbols, open editors and lines. A language-server package never references it.
 
-### `Nickelony.IDEKit.Markdown` (Text + Core + Markdig + logging)
+### `Nickelony.CodeKit.Markdown` (Text + Core + Markdig + logging)
 
 The package is the public Markdown content model and its render settings: its `PublicAPI.Unshipped.txt` lists
-them, and a binding reads them as any host does, because only `Nickelony.IDEKit.Markdown.Tests` reaches the
+them, and a binding reads them as any host does, because only `Nickelony.CodeKit.Markdown.Tests` reaches the
 package's internals.
 
-- **Content model** (`Nickelony.IDEKit.Markdown.Model`): the Markdig parse and AST walk
+- **Content model** (`Nickelony.CodeKit.Markdown.Model`): the Markdig parse and AST walk
   (`MarkdownDocumentModelBuilder`), rooted at `MarkdownDocumentModel`, with the block and inline node
   records it produces and their alignment/emphasis enums.
-- **Render settings** (`Nickelony.IDEKit.Markdown`): `MarkdownRenderTheme` and `MarkdownRenderOptions` name
+- **Render settings** (`Nickelony.CodeKit.Markdown`): `MarkdownRenderTheme` and `MarkdownRenderOptions` name
   no toolkit type, so a host builds one of each for either binding; the one engine-typed callback, the
   code-block highlighting installer, is an argument of the binding's renderer entry points.
-- **The render plan is in the package** (`Nickelony.IDEKit.Markdown.Planning`). `MarkdownRenderPlanner` turns the
+- **The render plan is in the package** (`Nickelony.CodeKit.Markdown.Planning`). `MarkdownRenderPlanner` turns the
   content model into plan nodes that both emitters read, so the layout decisions exist once. The block-layout
   measurements, heading-scale lookup and code-surface inner width it applies are internal to the package, so
   tuning one changes no published contract.
@@ -174,12 +174,12 @@ package's internals.
   `MarkdownCodeBlock.NormalizedCode` hands a code block's text to the bindings' code-block factory, so no
   binding links a copy of the rule.
 
-### `Nickelony.IDEKit.TextMate` (Core + logging)
+### `Nickelony.CodeKit.TextMate` (Core + logging)
 
 The package holds the TextMate token theme and the rule engine that ranks it, and a binding reads them as any
-host does, because only `Nickelony.IDEKit.TextMate.Tests` reaches the package's internals.
+host does, because only `Nickelony.CodeKit.TextMate.Tests` reaches the package's internals.
 
-- **Theme model** (`Nickelony.IDEKit.TextMate`): `TextMateTokenTheme` and its `TextMateTokenThemeRule`
+- **Theme model** (`Nickelony.CodeKit.TextMate`): `TextMateTokenTheme` and its `TextMateTokenThemeRule`
   declarations, which hosts usually deserialize from theme data.
 - **Rule engine**: `TextMateScopeResolver` parses the rules once, ranks the matches the way VS Code does, and
   returns a `TextMateTokenStyle`, an `ArgbColor` with font traits.
@@ -371,7 +371,7 @@ ids](ArchitectureGuide.md#log-event-ids) registry lists for it.
 
 ### 6.8 Factory over a neutral controller
 
-A controller whose request logic names no engine type lives in `Nickelony.IDEKit.LanguageFeatures.Controllers` and takes
+A controller whose request logic names no engine type lives in `Nickelony.CodeKit.LanguageFeatures.Controllers` and takes
 the editor's facts through a source or a delegate. A binding writes one factory per such controller. The factory
 adapts the text area's dispatcher to `IUiDispatcher`, builds the engine source (`IHoverPointerSource` or
 `ICodeActionSelectionSource`) or the caret delegate, and creates the controller. It disposes the source when the
@@ -402,8 +402,8 @@ Dependency-respecting order (each step builds on the previous):
      default, through one internal typed-text observer that evaluates a character after its input applied
      ([typing triggers](EditorLanguageFeaturesGuide.md#typing-triggers)).
 8. Host wiring: key gestures, and which popup wins when two compete, stay host policy - the
-   repository's `Nickelony.KeyBindings` package (with
-   `Nickelony.KeyBindings.Wpf` for WPF hosts and `Nickelony.KeyBindings.Avalonia` for
+   repository's `Nickelony.Toolkit.KeyBindings` package (with
+   `Nickelony.Toolkit.KeyBindings.Wpf` for WPF hosts and `Nickelony.Toolkit.KeyBindings.Avalonia` for
    Avalonia hosts, and its toolkit-free `DesktopKeyDisplayTextFormatter` for
    desktop-convention display text) or the
    host's own command code.
@@ -420,16 +420,16 @@ Only the engine-shaped body forks; the neutral decision logic it drives stays in
 Test layering:
 
 - The neutral logic is already covered in `tests/CodeKit/Nickelony.CodeKit.Text.Tests`,
-  `tests/IDEKit/Nickelony.IDEKit.Core.Tests` (`AutoClosing`, `Comments`, ...),
-  `tests/IDEKit/Nickelony.IDEKit.LanguageFeatures.Tests` and
-  `tests/IDEKit/Nickelony.IDEKit.LanguageFeatures.Controllers.Tests`; a new binding does not re-test or
+  `tests/CodeKit/Nickelony.CodeKit.Editor.Tests` (`AutoClosing`, `Comments`, ...),
+  `tests/CodeKit/Nickelony.CodeKit.LanguageFeatures.Tests` and
+  `tests/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers.Tests`; a new binding does not re-test or
   duplicate those suites.
 - Binding suites test only the adapters, factories and presenters: document
   application, edit targets, selection restoration, margin invalidation, and what the engine half of each
   feature reads and shows.
-  `tests/IDEKit/AvalonEdit/Nickelony.IDEKit.AvalonEdit.Tests` and
-  `tests/IDEKit/AvalonEdit/Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Tests` are the reference suites, and
-  their `tests/IDEKit/AvaloniaEdit/Nickelony.IDEKit.AvaloniaEdit*.Tests` mirror covers the same shape.
+  `tests/CodeKit/Wpf/Nickelony.CodeKit.Editor.Wpf.Tests` and
+  `tests/CodeKit/Wpf/Nickelony.CodeKit.LanguageFeatures.Wpf.Tests` are the reference suites, and
+  their `tests/CodeKit/Avalonia/Nickelony.CodeKit.Editor.Avalonia*.Tests` mirror covers the same shape.
 - Pin the toolkit UI thread: the AvalonEdit suites use MSTest `[STATestClass]` because WPF controls need
   STA. The AvaloniaEdit mirror runs its bodies on the Avalonia UI thread through the shared
   `AvaloniaTestHost` (`Avalonia.Headless`), whose `[AvaloniaTestClass]` dispatches each test method.
@@ -443,12 +443,12 @@ Test layering:
   How a hover or signature-help popup anchors and closes, and which typed characters open completion and
   signature help, are binding surface, which the presenters and the completion controller own.
 - Workspace-edit application is not binding surface either: `WorkspaceEditApplier` of
-  `Nickelony.IDEKit.Workspace.Views` applies a language-server edit to every view of the documents it names.
+  `Nickelony.CodeKit.Documents.Views` applies a language-server edit to every view of the documents it names.
 - Composition is host code too: no binding offers a per-editor object that installs the auto-closing service,
   the trackers and the margins in one call, a one-call workspace setup, or a lookup that picks a language
   server by file extension. Each host composes those pieces, as the base package readme shows, because the
   pieces a host installs and their order differ between hosts.
-- The workspace family (`Nickelony.IDEKit.Workspace`, `Nickelony.IDEKit.Workspace.QuickPick`,
-  `Nickelony.IDEKit.Workspace.Views`) is independent of editor bindings; combine it with a binding in host code.
+- The workspace family (`Nickelony.CodeKit.Documents`, `Nickelony.Toolkit.QuickPick.Files`,
+  `Nickelony.CodeKit.Documents.Views`) is independent of editor bindings; combine it with a binding in host code.
 - Never fork neutral logic into a binding. Extend `Text`/`Core`/`LanguageFeatures` with the
   resolve/apply split (section 6.3) so every binding benefits.

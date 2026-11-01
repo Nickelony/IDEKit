@@ -57,7 +57,7 @@ public sealed class TypeNameGuardTests
 	// A library type whose name ends in a suffix that the vocabulary restricts to one meaning, keyed by the type name.
 	private static readonly AllowList s_roleTypes = new(
 		"role-suffix types",
-		("AutoClosingService", "Applies the Core auto-closing operation to an engine editor."),
+		("AutoClosingService", "Applies the auto-closing operation of the Editor package to an engine editor."),
 		("ClientLifetime", "Owns the cancellation token and the disposed state of one client."),
 		("ClientTeardown", "Runs the ordered shutdown of the collaborators of one client."),
 		("CompletionRequestGate", "Admits a completion decision only while its request generation is current."),
@@ -86,7 +86,7 @@ public sealed class TypeNameGuardTests
 		("KeyBindingService", "The host-facing facade of the key bindings, which holds their runtime state."),
 		("KeyRepeatGate", "Admits the press of a key once while the key is held, and forgets the key on its release."),
 		("LatestRequestGate", "Admits the newest request of one slot, cancels the superseded one and lets only the newest request publish."),
-		("LineCommentService", "Applies Core line-comment edits to an engine editor."),
+		("LineCommentService", "Applies the line-comment edits of the Editor package to an engine editor."),
 		("LineStatusInvalidationGate", "Coalesces the visual invalidation of a line-status margin."),
 		("NoOpChildProcessLifetimeGuard", "The guard on a platform without an operating-system process guard."),
 		("OperationGate", "Admits operations on tracked documents under the store's lock, holding each one until it completes."),

@@ -16,8 +16,10 @@ namespace Nickelony.Repository.Tests;
 [TestCategory(TestCategories.Repository)]
 public sealed partial class ProjectReferenceGuardTests
 {
-	private const string WorkspacePackage = "Nickelony.IDEKit.Workspace";
-	private const string ViewsPackage = "Nickelony.IDEKit.Workspace.Views";
+	private const string DocumentsPackage = "Nickelony.CodeKit.Documents";
+	private const string ViewsPackage = "Nickelony.CodeKit.Documents.Views";
+	private const string LspProtocolPackage = "Nickelony.Lsp.Protocol";
+	private const string LspClientPackage = "Nickelony.Lsp.Client";
 
 	private enum Engine
 	{
@@ -34,65 +36,66 @@ public sealed partial class ProjectReferenceGuardTests
 	// A namespace that holds a public type and that no row of the import map names, because no host imports it.
 	private static readonly AllowList s_unimportedNamespaces = new("unimported namespaces");
 
-	private static readonly string[] s_engines = ["AvalonEdit", "AvaloniaEdit"];
+	private static readonly string[] s_engines = ["Wpf", "Avalonia"];
 
 	// The one table of allowed references: each library, with the libraries it may reference. A name is written below the Nickelony. prefix,
-	// and {Engine} stands for each editor engine in turn. A reference outside a library's row fails, so a new reference is a decision made here.
+	// and {Engine} stands for each engine in turn, which is the last segment of an engine package. A reference outside a library's row fails,
+	// so a new reference is a decision made here.
 	private static readonly (string Library, string[] MayReference)[] s_allowedReferences =
 	[
 		("CodeKit.Text", []),
-		("IDEKit.Core", ["CodeKit.Text"]),
-		("IDEKit.LanguageFeatures", ["CodeKit.Text"]),
-		("IDEKit.LanguageFeatures.Controllers", ["CodeKit.Text", "IDEKit.Core", "IDEKit.LanguageFeatures", "Matching", "QuickPick", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
-		("IDEKit.Markdown", ["CodeKit.Text", "IDEKit.Core"]),
-		("IDEKit.TextMate", ["IDEKit.Core"]),
-		("IDEKit.Workspace", ["CodeKit.Text", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
-		("IDEKit.Workspace.QuickPick", ["IDEKit.FileWatching", "QuickPick", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
-		("IDEKit.Workspace.Views", ["CodeKit.Text", "IDEKit.LanguageFeatures", "IDEKit.Workspace", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
-		("IDEKit.Processes", []),
-		("IDEKit.FileWatching", ["Toolkit.LocalPaths"]),
-		("IDEKit.{Engine}", ["CodeKit.Text", "IDEKit.Core", "Toolkit.AsyncCoordination"]),
-		("IDEKit.{Engine}.LanguageFeatures", ["CodeKit.Text", "IDEKit.Core", "IDEKit.{Engine}", "IDEKit.LanguageFeatures", "IDEKit.LanguageFeatures.Controllers", "Toolkit.AsyncCoordination"]),
-		("IDEKit.{Engine}.Markdown", ["CodeKit.Text", "IDEKit.Core", "IDEKit.{Engine}", "IDEKit.Markdown"]),
-		("IDEKit.{Engine}.TextMate", ["IDEKit.Core", "IDEKit.{Engine}", "IDEKit.TextMate"]),
-		("KeyBindings", []),
-		("KeyBindings.Wpf", ["KeyBindings"]),
-		("KeyBindings.Avalonia", ["KeyBindings"]),
-		("Matching", []),
-		("QuickPick", ["Matching", "Toolkit.AsyncCoordination"]),
-		("QuickPick.Wpf", ["QuickPick", "Matching"]),
-		("QuickPick.Avalonia", ["QuickPick", "Matching"]),
+		("CodeKit.Editor", ["CodeKit.Text"]),
+		("CodeKit.LanguageFeatures", ["CodeKit.Text"]),
+		(
+			"CodeKit.LanguageFeatures.Controllers",
+			["CodeKit.Text", "CodeKit.Editor", "CodeKit.LanguageFeatures", "Toolkit.FuzzyMatching", "Toolkit.QuickPick", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]
+		),
+		("CodeKit.Markdown", ["CodeKit.Text", "CodeKit.Editor"]),
+		("CodeKit.TextMate", ["CodeKit.Editor"]),
+		("CodeKit.Documents", ["CodeKit.Text", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
+		("Toolkit.QuickPick.Files", ["Toolkit.FileWatching", "Toolkit.QuickPick", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
+		("CodeKit.Documents.Views", ["CodeKit.Text", "CodeKit.LanguageFeatures", "CodeKit.Documents", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
+		("Toolkit.Subprocess", []),
+		("Toolkit.FileWatching", ["Toolkit.LocalPaths"]),
+		("CodeKit.Editor.{Engine}", ["CodeKit.Text", "CodeKit.Editor", "Toolkit.AsyncCoordination"]),
+
+		(
+			"CodeKit.LanguageFeatures.{Engine}",
+			["CodeKit.Text", "CodeKit.Editor", "CodeKit.Editor.{Engine}", "CodeKit.LanguageFeatures", "CodeKit.LanguageFeatures.Controllers", "Toolkit.AsyncCoordination"]
+		),
+
+		("CodeKit.Markdown.{Engine}", ["CodeKit.Text", "CodeKit.Editor", "CodeKit.Editor.{Engine}", "CodeKit.Markdown"]),
+		("CodeKit.TextMate.{Engine}", ["CodeKit.Editor", "CodeKit.Editor.{Engine}", "CodeKit.TextMate"]),
+		("Toolkit.KeyBindings", []),
+		("Toolkit.KeyBindings.{Engine}", ["Toolkit.KeyBindings"]),
+		("Toolkit.FuzzyMatching", []),
+		("Toolkit.QuickPick", ["Toolkit.FuzzyMatching", "Toolkit.AsyncCoordination"]),
+		("Toolkit.QuickPick.{Engine}", ["Toolkit.QuickPick", "Toolkit.FuzzyMatching"]),
 		("Toolkit.AsyncCoordination", []),
 		("Toolkit.LocalPaths", []),
 		("Lsp.Protocol", []),
-		("LanguageServer.Provider.Abstractions", ["IDEKit.LanguageFeatures"]),
-		("LanguageServer.Client", ["Lsp.Protocol", "Toolkit.LocalPaths"]),
+		("Lsp.Provider.Abstractions", ["CodeKit.LanguageFeatures"]),
+		("Lsp.Client", ["Lsp.Protocol", "Toolkit.LocalPaths"]),
 
 		(
-			"LanguageServer.Provider",
-			["LanguageServer.Provider.Abstractions", "LanguageServer.Client", "Lsp.Protocol", "CodeKit.Text", "IDEKit.FileWatching", "IDEKit.LanguageFeatures", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]
+			"Lsp.Provider",
+			["Lsp.Provider.Abstractions", "Lsp.Client", "Lsp.Protocol", "CodeKit.Text", "Toolkit.FileWatching", "CodeKit.LanguageFeatures", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]
 		),
 	];
 
 	// A language package is a library that references the provider framework, so it has no row of its own.
 	private static readonly string[] s_languagePackageMayReference =
 	[
-		"LanguageServer.Provider.Abstractions",
-		"LanguageServer.Client",
-		"LanguageServer.Provider",
+		"Lsp.Provider.Abstractions",
+		"Lsp.Client",
+		"Lsp.Provider",
 		"CodeKit.Text",
-		"IDEKit.FileWatching",
-		"IDEKit.LanguageFeatures",
+		"Toolkit.FileWatching",
+		"CodeKit.LanguageFeatures",
 		"Toolkit.LocalPaths",
 	];
 
-	// Two families of projects that never reference each other, each with the project-name prefix that selects its members.
-	private static readonly (string First, string Second, string Reason)[] s_unrelatedEngineFamilies =
-	[
-		("Nickelony.IDEKit.AvalonEdit", "Nickelony.IDEKit.AvaloniaEdit", "an editor binding takes one engine, never both"),
-		("Nickelony.KeyBindings.Wpf", "Nickelony.KeyBindings.Avalonia", "a key-binding adapter takes one toolkit, never both"),
-		("Nickelony.QuickPick.Wpf", "Nickelony.QuickPick.Avalonia", "a quick-pick window takes one toolkit, never both"),
-	];
+
 
 	// The property of Directory.Build.targets that lists the libraries of each engine.
 	private static readonly (string Property, Engine Engine)[] s_packageLists =
@@ -143,23 +146,59 @@ public sealed partial class ProjectReferenceGuardTests
 	}
 
 	[TestMethod]
+	public void AToolkitPackageReferencesNoCodeKitOrLspPackage() =>
+		AssertNoReferencesFrom("Toolkit", forbidden: ["CodeKit", "Lsp"], "A Toolkit package serves an application with no code editor and no language server.");
+
+	[TestMethod]
+	public void ACodeKitPackageReferencesNoLspPackage() =>
+		AssertNoReferencesFrom("CodeKit", forbidden: ["Lsp"], "A CodeKit package is useful without a language server, which a host adds through the provider.");
+
+	[TestMethod]
+	public void TheClosureOfTheProtocolAndClientPackagesHoldsNoCodeKitPackage()
+	{
+		List<string> violations = [];
+
+		Assert.Contains(
+			LspProtocolPackage,
+			ClosureOf(LspClientPackage),
+			$"The closure of {LspClientPackage} lacks {LspProtocolPackage}, so the walk over the references checks nothing."
+		);
+
+		foreach (string name in new[] { LspProtocolPackage, LspClientPackage })
+		{
+			foreach (string reference in ClosureOf(name).Where(reference => IsOfFamily(reference, "CodeKit")).Order(StringComparer.Ordinal))
+				violations.Add($"{name}: reaches '{reference}' through its references.");
+		}
+
+		Assert.IsEmpty(
+			violations,
+
+			"CodeKit packages in the closure of the protocol and client packages:"
+				+ Environment.NewLine
+				+ string.Join(Environment.NewLine, violations)
+				+ Environment.NewLine
+				+ "A host takes the language-server client with no code editor, so neither package reaches a CodeKit package."
+		);
+	}
+
+	[TestMethod]
 	public void TheCommandsOnlyHostReferencesOnlyTheQuickPickAndKeyBindingsFamilies()
 	{
-		ProjectFile host = RepositoryModel.Project("Nickelony.QuickPick.CommandsOnly.Tests");
+		ProjectFile host = RepositoryModel.Project("Nickelony.Toolkit.QuickPick.CommandsOnly.Tests");
 
 		string[] outsiders =
 		[
 			.. host.ProjectReferences.Where(reference =>
-				reference != "Nickelony.Matching"
-				&& !reference.StartsWith("Nickelony.QuickPick", StringComparison.Ordinal)
-				&& !reference.StartsWith("Nickelony.KeyBindings", StringComparison.Ordinal)
+				reference != "Nickelony.Toolkit.FuzzyMatching"
+				&& !reference.StartsWith("Nickelony.Toolkit.QuickPick", StringComparison.Ordinal)
+				&& !reference.StartsWith("Nickelony.Toolkit.KeyBindings", StringComparison.Ordinal)
 			),
 		];
 
 		Assert.IsNotEmpty(host.ProjectReferences, "The commands-only host references no project, so it exercises nothing.");
 
 		Assert.Contains(
-			reference => reference == "Nickelony.KeyBindings",
+			reference => reference == "Nickelony.Toolkit.KeyBindings",
 			host.ProjectReferences,
 			$"{host.RelativePath} proves the command palette recipe of the guides, which builds the items from a command catalog, so it references the key bindings."
 		);
@@ -167,7 +206,7 @@ public sealed partial class ProjectReferenceGuardTests
 		Assert.IsEmpty(
 			outsiders,
 
-			$"{host.RelativePath} proves that a host takes the quick pick and the key bindings without IDEKit, so it may reference only the quick-pick family, the key-binding family and the matcher, and it references: "
+			$"{host.RelativePath} proves that a host takes the quick pick and the key bindings without a CodeKit package, so it may reference only the quick-pick family, the key-binding family and the matcher, and it references: "
 				+ string.Join(", ", outsiders)
 		);
 	}
@@ -203,9 +242,6 @@ public sealed partial class ProjectReferenceGuardTests
 		foreach (ProjectFile project in RepositoryModel.SourceProjects)
 		{
 			string name = project.Name[Prefix.Length..];
-
-			if (name.StartsWith("LanguageServer.", StringComparison.Ordinal))
-				name = name["LanguageServer.".Length..];
 
 			if (!diagram.TryGetValue(name, out string[]? listed))
 			{
@@ -315,39 +351,39 @@ public sealed partial class ProjectReferenceGuardTests
 	}
 
 	[TestMethod]
-	public void OnlyTheViewsPackageMayReferenceTheWorkspacePackage()
+	public void OnlyTheViewsPackageMayReferenceTheDocumentsPackage()
 	{
 		List<string> violations =
 		[
 			.. RepositoryModel
 				.SourceProjects.Where(project =>
-					project.Name != ViewsPackage && project.ProjectReferences.Contains(WorkspacePackage, StringComparer.Ordinal)
+					project.Name != ViewsPackage && project.ProjectReferences.Contains(DocumentsPackage, StringComparer.Ordinal)
 				)
-				.Select(project => $"{project.RelativePath}: references {WorkspacePackage}, and only {ViewsPackage} may."),
+				.Select(project => $"{project.RelativePath}: references {DocumentsPackage}, and only {ViewsPackage} may."),
 		];
 
 		Assert.IsEmpty(
 			violations,
 
-			"Workspace references:"
+			"Documents references:"
 				+ Environment.NewLine
 				+ string.Join(Environment.NewLine, violations)
 				+ Environment.NewLine
-				+ "An editor binding takes no document authority, so the code that connects an editor to the workspace store is host code."
+				+ "An editor binding takes no document authority, so the code that connects an editor to the document store is host code."
 		);
 	}
 
 	[TestMethod]
-	public void TheBuildHoldsATargetThatFailsAWorkspaceReference()
+	public void TheBuildHoldsATargetThatFailsADocumentsReference()
 	{
-		// The target fails the build of a package that references the workspace package, so a reference the project files hide
+		// The target fails the build of a package that references the documents package, so a reference the project files hide
 		// from the guard above (a conditional item, a package reference) still stops the build.
 		string targets = File.ReadAllText(RepositoryPaths.Below("Directory.Build.targets"));
 
 		string message =
-			"Directory.Build.targets defines no GuardNoWorkspacePackageReferences target, which keeps every package except Workspace.Views from referencing Workspace.";
+			"Directory.Build.targets defines no GuardNoDocumentsPackageReferences target, which keeps every package except Documents.Views from referencing Documents.";
 
-		Assert.Contains("Name=\"GuardNoWorkspacePackageReferences\"", targets, message);
+		Assert.Contains("Name=\"GuardNoDocumentsPackageReferences\"", targets, message);
 	}
 
 	[TestMethod]
@@ -357,6 +393,18 @@ public sealed partial class ProjectReferenceGuardTests
 
 		foreach (ProjectFile project in RepositoryModel.Projects)
 		{
+			string? engine = EngineSegment(project.Name);
+
+			foreach (string reference in project.ProjectReferences)
+			{
+				if (engine is not null && EngineSegment(reference) is { } referenced && referenced != engine)
+				{
+					violations.Add(
+						$"{project.RelativePath}: references '{reference}', yet a project of one engine takes that engine only, never both. Share the code through a package both reference, or a linked source file."
+					);
+				}
+			}
+
 			foreach ((string first, string second, string reason) in UnrelatedFamilies())
 			{
 				foreach (string reference in project.ProjectReferences)
@@ -454,14 +502,11 @@ public sealed partial class ProjectReferenceGuardTests
 
 		foreach (ProjectFile project in RepositoryModel.Projects)
 		{
+			// An editor binding or its test project is a CodeKit project that names its engine, and so is a sample head.
 			string? expected =
-				project.Name.Contains("AvaloniaEdit", StringComparison.Ordinal)
-				|| project.Name.StartsWith("Nickelony.Samples.Avalonia", StringComparison.Ordinal)
-					? "Avalonia"
-				: project.Name.Contains("AvalonEdit", StringComparison.Ordinal)
-				|| project.Name.StartsWith("Nickelony.Samples.Wpf", StringComparison.Ordinal)
-					? "Wpf"
-				: null;
+				project.Name.StartsWith("Nickelony.CodeKit.", StringComparison.Ordinal) || project.Name.StartsWith("Nickelony.Samples.", StringComparison.Ordinal)
+					? EngineSegment(project.Name)
+					: null;
 
 			var document = XDocument.Load(RepositoryPaths.Below(project.RelativePath.Split('/')));
 			XElement[] engineElements = [.. document.Descendants("EditorEngine")];
@@ -516,6 +561,49 @@ public sealed partial class ProjectReferenceGuardTests
 		}
 	}
 
+	/// <summary>Reports whether a project name lies in a family, which is the segment that follows <c>Nickelony.</c>.</summary>
+	private static bool IsOfFamily(string projectName, string family) => projectName.StartsWith($"{Prefix}{family}.", StringComparison.Ordinal);
+
+	/// <summary>Fails when a library of one family references a project of a family it may not take.</summary>
+	private static void AssertNoReferencesFrom(string family, string[] forbidden, string reason)
+	{
+		ProjectFile[] members = [.. RepositoryModel.SourceProjects.Where(project => IsOfFamily(project.Name, family))];
+
+		Assert.IsNotEmpty(members, $"No library belongs to the {family} family, so the guard checks nothing.");
+
+		List<string> violations =
+		[
+			.. members.SelectMany(project =>
+				project
+					.ProjectReferences.Where(reference => forbidden.Any(other => IsOfFamily(reference, other)))
+					.Select(reference => $"{project.RelativePath}: references '{reference}'.")
+			),
+		];
+
+		Assert.IsEmpty(
+			violations,
+			$"{family} references that cross a family rule:" + Environment.NewLine + string.Join(Environment.NewLine, violations) + Environment.NewLine + reason
+		);
+	}
+
+	/// <summary>Every project that a project references, directly or through another reference.</summary>
+	private static IReadOnlyCollection<string> ClosureOf(string projectName)
+	{
+		HashSet<string> closure = new(StringComparer.Ordinal);
+		Stack<string> pending = new([projectName]);
+
+		while (pending.Count > 0)
+		{
+			foreach (string reference in RepositoryModel.Project(pending.Pop()).ProjectReferences)
+			{
+				if (closure.Add(reference))
+					pending.Push(reference);
+			}
+		}
+
+		return closure;
+	}
+
 	/// <summary>Reports whether a project is the package that a prefix names or one of its sub-packages or test projects.</summary>
 	private static bool IsFamily(string projectName, string prefix) =>
 		projectName == prefix || projectName.StartsWith(prefix + ".", StringComparison.Ordinal);
@@ -551,12 +639,20 @@ public sealed partial class ProjectReferenceGuardTests
 		return element.Value.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 	}
 
-	/// <summary>
-	/// The families that never reference each other: the engine pairs, and every pair of language packages, derived from the references.
-	/// </summary>
+	/// <summary>The engine a project name states as one of its segments, <c>Wpf</c> or <c>Avalonia</c>, or <see langword="null"/> for an engine-free project.</summary>
+	private static string? EngineSegment(string projectName)
+	{
+		string[] segments = projectName.Split('.');
+
+		return segments.Contains("Wpf", StringComparer.Ordinal) ? "Wpf"
+			: segments.Contains("Avalonia", StringComparer.Ordinal) ? "Avalonia"
+			: null;
+	}
+
+	/// <summary>The families that never reference each other: every pair of language packages, derived from the references.</summary>
 	private static List<(string First, string Second, string Reason)> UnrelatedFamilies()
 	{
-		List<(string First, string Second, string Reason)> families = [.. s_unrelatedEngineFamilies];
+		List<(string First, string Second, string Reason)> families = [];
 		ProjectFile[] languages = [.. RepositoryModel.LanguagePackages];
 
 		for (int first = 0; first < languages.Length; first++)
@@ -637,16 +733,7 @@ public sealed partial class ProjectReferenceGuardTests
 	}
 
 	/// <summary>The project a diagram name stands for, or <see langword="null"/> for a NuGet package or an engine placeholder.</summary>
-	private static string? ResolveDiagramName(string token)
-	{
-		foreach (string candidate in new[] { Prefix + token, Prefix + "LanguageServer." + token })
-		{
-			if (RepositoryModel.HasProject(candidate))
-				return candidate;
-		}
-
-		return null;
-	}
+	private static string? ResolveDiagramName(string token) => RepositoryModel.HasProject(Prefix + token) ? Prefix + token : null;
 
 	// The namespaces of the public types the baselines of the libraries declare; a nested type's line names its outer type, which is skipped.
 	private static IEnumerable<string> PublicTypeNamespaces()

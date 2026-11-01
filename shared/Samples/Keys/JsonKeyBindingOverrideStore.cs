@@ -1,6 +1,6 @@
 using System.IO;
 using System.Text.Json;
-using Nickelony.KeyBindings;
+using Nickelony.Toolkit.KeyBindings;
 
 namespace Nickelony.Samples;
 

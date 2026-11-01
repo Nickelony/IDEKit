@@ -4,19 +4,19 @@ This guide shows how to add a language to the Nickelony Language Server family. 
 counterpart of the host-facing [consumer integration guide](ConsumerIntegration.md).
 
 A language package ships a factory that returns a `LanguageServerProfile` from
-`Nickelony.LanguageServer.Provider`: the identifiers, watch patterns, handshake payloads and rules of one language
+`Nickelony.Lsp.Provider`: the identifiers, watch patterns, handshake payloads and rules of one language
 server. The host hands the profile to the sealed `LanguageServerFeatureProvider`, which implements every
-feature; the LuaLS-backed `Nickelony.LanguageServer.Lua` is the verified reference implementation.
+feature; the LuaLS-backed `Nickelony.Lsp.Lua` is the verified reference implementation.
 
 When several languages share one server binary, one factory serves them all and a language selector carries what
-differs: `Nickelony.LanguageServer.Roslyn` serves C# and Visual Basic this way - see [Sharing a
+differs: `Nickelony.Lsp.Roslyn` serves C# and Visual Basic this way - see [Sharing a
 server across languages](#sharing-a-server-across-languages).
 
 ## Package shape
 
 A language package sits on the framework packages:
 
-- `Nickelony.LanguageServer.Provider` is the provider framework, with these parts:
+- `Nickelony.Lsp.Provider` is the provider framework, with these parts:
   - The provider is the sealed `LanguageServerFeatureProvider`. It implements the aggregate interface
     (`ILanguageServerFeatureProvider`, in `Provider.Abstractions`), which inherits the language-feature
     contracts and sources and the document synchronization target (`IDocumentSynchronizationTarget`).
@@ -27,12 +27,12 @@ A language package sits on the framework packages:
   - The internal [response mapping](LanguageServerInternals.md#response-mapping), document tracking,
     semantic-token decoding, forwarding, snapshot tracking, scheduling, lifecycle, synchronization, watching,
     and request machinery sit behind the provider.
-- `Nickelony.LanguageServer.Provider.Abstractions` holds the editor-facing contracts: the provider interface
+- `Nickelony.Lsp.Provider.Abstractions` holds the editor-facing contracts: the provider interface
   (`ILanguageServerFeatureProvider`), the capability snapshot (`LanguageServerFeatureProviderCapabilities` and
   its source `ILanguageServerCapabilitiesSource`), the startup-failure and watcher-failure payloads, and the
   lifecycle rules a provider honors. The feature contracts it inherits live in
-  `Nickelony.IDEKit.LanguageFeatures`.
-- `Nickelony.LanguageServer.Client` holds the LSP connection: process launch and JSON-RPC hosting, the initialize
+  `Nickelony.CodeKit.LanguageFeatures`.
+- `Nickelony.Lsp.Client` holds the LSP connection: process launch and JSON-RPC hosting, the initialize
   handshake, the capability snapshot and the file-URI conversion (`DocumentUriConversion`).
 - `Nickelony.Lsp.Protocol` holds the protocol payloads, one folder per feature, and the serializer options that
   read and write them.
@@ -82,7 +82,7 @@ composes those patterns with the shared build inputs, declared once, and builds 
 instance serves one language-server session with one language, so a workspace that mixes the languages runs one
 provider, and one server process, for each.
 
-Use this shape when one server binary serves several languages, as `Nickelony.LanguageServer.Roslyn` does
+Use this shape when one server binary serves several languages, as `Nickelony.Lsp.Roslyn` does
 for C# and Visual Basic ([Roslyn guide](RoslynGuide.md#position)). Use the standalone shape above
 when the server *is* the language.
 
@@ -102,8 +102,8 @@ explain each part.
 
 ```csharp
 using System.Text.Json.Nodes;
-using Nickelony.LanguageServer.Client;
-using Nickelony.LanguageServer.Provider;
+using Nickelony.Lsp.Client;
+using Nickelony.Lsp.Provider;
 
 public static class MyLanguageServerProfileFactory
 {

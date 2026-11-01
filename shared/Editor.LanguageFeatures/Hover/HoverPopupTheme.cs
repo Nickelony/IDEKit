@@ -2,8 +2,8 @@ using Nickelony.CodeKit.Text.Validation;
 #if AVALONIAEDIT
 using Avalonia;
 using Avalonia.Media;
-using Nickelony.IDEKit.AvaloniaEdit.Media;
-using Nickelony.IDEKit.Core.Media;
+using Nickelony.CodeKit.Editor.Avalonia.Media;
+using Nickelony.CodeKit.Editor.Media;
 using Brush = Avalonia.Media.IBrush;
 #else
 using System.Windows;
@@ -13,11 +13,11 @@ using Brush = System.Windows.Media.Brush;
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Hover;
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Hover;
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 
 #endif
 

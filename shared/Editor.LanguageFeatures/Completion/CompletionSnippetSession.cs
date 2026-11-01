@@ -10,11 +10,11 @@ using ICSharpCode.AvalonEdit.Snippets;
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Completion;
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Completion;
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 #endif
 

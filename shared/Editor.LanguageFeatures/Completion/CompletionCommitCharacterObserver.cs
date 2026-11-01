@@ -1,5 +1,5 @@
-using Nickelony.IDEKit.LanguageFeatures.Controllers.Completion;
-using Nickelony.IDEKit.LanguageFeatures.Controllers.Completion.Commit;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 #if AVALONIAEDIT
 using Avalonia.Input;
 using AvaloniaEdit.CodeCompletion;
@@ -11,11 +11,11 @@ using TextInputEventArgs = System.Windows.Input.TextCompositionEventArgs;
 #endif
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Completion;
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Completion;
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 #endif
 /// <summary>

@@ -1,7 +1,7 @@
 using System.IO;
 using System.Text;
 using Nickelony.CodeKit.Text;
-using Nickelony.IDEKit.Workspace.FileSystem;
+using Nickelony.CodeKit.Documents.FileSystem;
 
 #if AVALONIAEDIT
 namespace Nickelony.Samples.Avalonia.Tests;

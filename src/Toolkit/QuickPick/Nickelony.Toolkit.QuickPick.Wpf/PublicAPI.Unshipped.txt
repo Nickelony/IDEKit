@@ -1,0 +1,47 @@
+#nullable enable
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenter
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenter.Dispose() -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenter.IsOpen.get -> bool
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenter.QuickPickPresenter(System.Windows.UIElement! host, Nickelony.Toolkit.QuickPick.QuickPickController! controller, Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme? theme = null, Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenterHooks? hooks = null) -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenter.Theme.get -> Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme!
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenter.Theme.set -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenterHooks
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenterHooks.QuickPickPresenterHooks() -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenterHooks.ResolveIcon.get -> System.Func<string!, System.Windows.Media.ImageSource?>?
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenterHooks.ResolveIcon.init -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.<Clone>$() -> Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme!
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.ActiveBackground.get -> System.Windows.Media.Brush!
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.ActiveBackground.init -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.ActiveForeground.get -> System.Windows.Media.Brush!
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.ActiveForeground.init -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.Background.get -> System.Windows.Media.Brush!
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.Background.init -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.BorderBrush.get -> System.Windows.Media.Brush!
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.BorderBrush.init -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.BorderThickness.get -> double
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.BorderThickness.init -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.CornerRadius.get -> double
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.CornerRadius.init -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.Equals(Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme? other) -> bool
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.Foreground.get -> System.Windows.Media.Brush!
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.Foreground.init -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.ItemTemplate.get -> System.Windows.DataTemplate?
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.ItemTemplate.init -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.MaxVisibleRows.get -> int
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.MaxVisibleRows.init -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.Padding.get -> System.Windows.Thickness
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.Padding.init -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.QuickPickTheme() -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.RowHeight.get -> double
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.RowHeight.init -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.TopOffset.get -> double
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.TopOffset.init -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.Width.get -> double
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.Width.init -> void
+override Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.Equals(object? obj) -> bool
+override Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.GetHashCode() -> int
+override Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.ToString() -> string!
+static Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.Default.get -> Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme!
+static Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.operator !=(Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme? left, Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme? right) -> bool
+static Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme.operator ==(Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme? left, Nickelony.Toolkit.QuickPick.Wpf.QuickPickTheme? right) -> bool

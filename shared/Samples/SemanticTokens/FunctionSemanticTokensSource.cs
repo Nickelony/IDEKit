@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 using Nickelony.CodeKit.Text;
-using Nickelony.IDEKit.LanguageFeatures.SemanticTokens;
+using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
 
 namespace Nickelony.Samples;
 

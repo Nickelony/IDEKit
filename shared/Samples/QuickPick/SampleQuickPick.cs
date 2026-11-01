@@ -1,28 +1,28 @@
 using Microsoft.Extensions.Logging;
-using Nickelony.IDEKit.Core.Media;
+using Nickelony.CodeKit.Editor.Media;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
-using Nickelony.IDEKit.LanguageFeatures.Controllers.DocumentSymbols;
-using Nickelony.IDEKit.LanguageFeatures.Controllers.Navigation;
-using Nickelony.IDEKit.LanguageFeatures.Controllers.WorkspaceSymbols;
-using Nickelony.IDEKit.LanguageFeatures.DocumentSymbols;
-using Nickelony.IDEKit.LanguageFeatures.WorkspaceSymbols;
-using Nickelony.IDEKit.Workspace.QuickPick;
-using Nickelony.QuickPick;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols;
+using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
+using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
+using Nickelony.Toolkit.QuickPick.Files;
+using Nickelony.Toolkit.QuickPick;
 #if AVALONIAEDIT
 using Avalonia;
 using Avalonia.Media;
-using Nickelony.IDEKit.AvaloniaEdit.Media;
-using Nickelony.IDEKit.AvaloniaEdit.Navigation;
-using Nickelony.QuickPick.Avalonia;
+using Nickelony.CodeKit.Editor.Avalonia.Media;
+using Nickelony.CodeKit.Editor.Avalonia.Navigation;
+using Nickelony.Toolkit.QuickPick.Avalonia;
 using IconImage = Avalonia.Media.IImage;
 using PlacementTarget = Avalonia.Controls.Control;
 #else
 using System.Windows;
 using System.Windows.Media;
-using Nickelony.IDEKit.AvalonEdit.Media;
-using Nickelony.IDEKit.AvalonEdit.Navigation;
-using Nickelony.QuickPick.Wpf;
+using Nickelony.CodeKit.Editor.Wpf.Media;
+using Nickelony.CodeKit.Editor.Wpf.Navigation;
+using Nickelony.Toolkit.QuickPick.Wpf;
 using IconImage = System.Windows.Media.ImageSource;
 using PlacementTarget = System.Windows.UIElement;
 #endif

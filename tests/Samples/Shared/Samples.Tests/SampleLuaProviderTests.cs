@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Text.Diagnostics;
-using Nickelony.IDEKit.LanguageFeatures.Diagnostics;
-using Nickelony.IDEKit.LanguageFeatures.Hover;
+using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.Hover;
 
 #if AVALONIAEDIT
 namespace Nickelony.Samples.Avalonia.Tests;

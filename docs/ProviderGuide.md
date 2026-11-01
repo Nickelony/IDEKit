@@ -1,6 +1,6 @@
 # Provider framework guide
 
-This guide is the reference for the public surface and conventions of `Nickelony.LanguageServer.Provider`, the
+This guide is the reference for the public surface and conventions of `Nickelony.Lsp.Provider`, the
 language-neutral framework of the Nickelony Language Server family. It owns the option type, the
 [workspace](ArchitectureGuide.md#workspace)-watching rules, the framework's limitations, and its naming and
 slice conventions.
@@ -16,9 +16,9 @@ The framework supplies the lifecycle, document synchronization, workspace watchi
 pull-diagnostics machinery a language package builds on, so a language package ships only its profile
 instead of re-implementing the orchestration.
 
-It sits on `Nickelony.LanguageServer.Provider.Abstractions` (the editor-facing contracts) and
-`Nickelony.LanguageServer.Client` (the LSP client and shared primitives), and references the
-`Nickelony.IDEKit.LanguageFeatures` model the language packages implement against.
+It sits on `Nickelony.Lsp.Provider.Abstractions` (the editor-facing contracts) and
+`Nickelony.Lsp.Client` (the LSP client and shared primitives), and references the
+`Nickelony.CodeKit.LanguageFeatures` model the language packages implement against.
 
 `Nickelony.CodeKit.Text` is referenced directly for the text primitives the document machinery needs: the
 document tracker computes incremental edits through `TextIncrementalEditCalculator` and converts their ranges
@@ -68,7 +68,7 @@ change forwarding to the server are internal framework machinery, not surface: a
 provider, and only `FileWatchSpecification` crosses the package boundary, as the profile member that names the
 files to watch.
 
-The watching engine is the `Nickelony.IDEKit.FileWatching` package; the [file watching guide](FileWatchingGuide.md)
+The watching engine is the `Nickelony.Toolkit.FileWatching` package; the [file watching guide](FileWatchingGuide.md)
 owns its debounce, retry and recovery rules. The provider supplies the default engine, forwards the changes it
 dispatches, and reports an unrecoverable watcher failure through `WorkspaceFileWatchFailed`, whose payload
 `Provider.Abstractions` carries because the provider contract raises the event. The framework's tests
@@ -107,14 +107,14 @@ the protocol side of this package uses `WorkspaceChange*` (`WorkspaceChangeForwa
 document ownership uses `*Lease*`; and "reference" is reserved for LSP
 code navigation. Wire DTOs follow the `*Response`/`*Payload` rule.
 
-The package uses one flat namespace (`Nickelony.LanguageServer.Provider`); folders express slice ownership
+The package uses one flat namespace (`Nickelony.Lsp.Provider`); folders express slice ownership
 only. A feature folder (`Completion/`, `Hover/`, `Navigation/` and so on) holds the internal provider of that
 feature, its response parser, and its converters, and `Markup/` and `Ranges/` hold only the rules several
 features share. The provider's cross-cutting partials sit at the project root, `Session/` holds the context and the services that
 every collaborator shares, and the role folders that the slice guard lists keep role names. `ParsedDiagnostics`
 and the `DiagnosticEntry` it holds live in `Diagnostics/`; the document tracker caches them through a payload
 slot that the diagnostics slice declares. A file keeps one top-level type, except where
-[rule C9](https://github.com/Nickelony/LanguageServer/blob/main/CONVENTIONS.md#contracts-and-shapes) lets a type
+[rule C9](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md#contracts-and-shapes) lets a type
 share its file with the enum or record that describes one of its members, as `WindowMessage` does with
 `WindowMessageKind`. The [internals guide](LanguageServerInternals.md#provider-folder-order) lists the direction in
 which the folders depend on each other.

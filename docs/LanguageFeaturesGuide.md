@@ -1,7 +1,7 @@
 # Language features guide
 
-`Nickelony.IDEKit.LanguageFeatures` holds the editor- and protocol-agnostic language-feature contracts and
-payload records, and `Nickelony.IDEKit.LanguageFeatures.Controllers` holds the controllers, session helpers and
+`Nickelony.CodeKit.LanguageFeatures` holds the editor- and protocol-agnostic language-feature contracts and
+payload records, and `Nickelony.CodeKit.LanguageFeatures.Controllers` holds the controllers, session helpers and
 resolvers that drive them, none of which names an engine type; the family builds on both. This guide covers
 the conventions those types follow, the completion model and its resolve lifecycle, the payload shapes, and the
 per-feature notes that do not belong on a signature.
@@ -45,7 +45,7 @@ per-feature notes that do not belong on a signature.
 - **The completion taxonomy mirrors the protocol's `CompletionItemKind`**: every protocol kind has a
   well-known member whose identifier matches the protocol name, so providers map protocol kinds one-to-one
   instead of collapsing them onto renderable categories (the mapping to numeric protocol values lives in
-  `Nickelony.LanguageServer.Provider`).
+  `Nickelony.Lsp.Provider`).
 - `Generic` is the presentation fallback for an item whose producer cannot supply a category (it is not a
   protocol kind), and a member with no protocol counterpart is a library-only extension.
 - `CompletionItemKind.CreateCustom` defines a category the host's editor distinguishes. It rejects the
@@ -158,7 +158,7 @@ Steps 2 and 3 run on an item whose provider attached a resolve callback. The cal
 detail that the list left out, and the merge adopts it:
 
 ```csharp
-using Nickelony.IDEKit.LanguageFeatures.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Completion;
 
 async Task<CompletionItem> ResolveDetailAsync(CancellationToken cancellationToken)
 {
@@ -340,7 +340,7 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 The slice ships payloads, well-known name constants, and the `ISemanticTokensSource` contract, because tokens
 reach a host as a push: the source raises an event when the tokens of a document change. The language-server
 provider also requests `textDocument/semanticTokens/full` after each synchronization and when the server asks
-for a refresh. Hosts convert their own token models, and `Nickelony.LanguageServer.Provider` ships the shared
+for a refresh. Hosts convert their own token models, and `Nickelony.Lsp.Provider` ships the shared
 protocol-token conversion.
 
 ## Providers and sources
@@ -355,7 +355,7 @@ A feature whose results reach the host without a request is a source instead: `I
 `ISemanticTokensSource` raise an event when the current values of a document change, and return the latest
 values on demand. A producer that answers a diagnostics request for one snapshot implements
 `IDiagnosticsProvider`. An editor of one document subscribes through the `Subscribe` extension of
-`Nickelony.IDEKit.LanguageFeatures.Controllers`, which delivers the current values first and then each change of
+`Nickelony.CodeKit.LanguageFeatures.Controllers`, which delivers the current values first and then each change of
 that document on the UI thread:
 
 ```csharp
@@ -386,7 +386,7 @@ each change, and the source calls the analysis once the project has been quiet f
   runs twice at once.
 - **A raised set is current.** The source drops the result of a superseded run even if the run completes, so it
   raises a set only when no change was reported after the analysis started. The
-  [`IDiagnosticsSource` contract](https://github.com/Nickelony/LanguageServer/blob/main/src/IDEKit/Nickelony.IDEKit.LanguageFeatures/Diagnostics/IDiagnosticsSource.cs)
+  [`IDiagnosticsSource` contract](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.LanguageFeatures/Diagnostics/IDiagnosticsSource.cs)
   states this rule for every source.
 - **Each changed document raises once.** The source raises `DiagnosticsUpdated` on the dispatcher thread for each
   document whose diagnostics differ from the previous analysis, and a document that had diagnostics and has none
@@ -467,7 +467,7 @@ between shows the set shifted by that edit until the next analysis replaces it.
 ## What stays outside these packages
 
 - **Framework-typed presentation surface** ships from editor binding packages such as
-  `Nickelony.IDEKit.AvalonEdit.LanguageFeatures`, because it is written against one editor framework's
+  `Nickelony.CodeKit.LanguageFeatures.Wpf`, because it is written against one editor framework's
   types. The [editor binding guide](EditorBindingGuide.md#4-intentional-per-binding-pieces) lists those pieces,
   among them the controller factories and the sources that read the pointer, the caret, and the selection of a
   text area, brush-typed themes, and presenters.
@@ -481,9 +481,9 @@ between shows the set shifted by that edit until the next analysis replaces it.
 - `CompletionPresenter` stays in the bindings because it drives an engine window, and it takes its commit policy
   and commit planner from the controllers package.
 - The **language-server provider lifecycle** (document open/update/close/rename, startup events, the capability
-  snapshot) lives in `Nickelony.LanguageServer.Provider.Abstractions`, which depends on the contracts package
+  snapshot) lives in `Nickelony.Lsp.Provider.Abstractions`, which depends on the contracts package
   for the request contracts and the shared payload values, and never on the controllers package.
-- **LSP protocol and connection** types live in `Nickelony.LanguageServer.Client` and stay at the protocol
-  boundary as DTOs; the protocol kind bridges live in `Nickelony.LanguageServer.Provider`.
+- **LSP protocol and connection** types live in `Nickelony.Lsp.Client` and stay at the protocol
+  boundary as DTOs; the protocol kind bridges live in `Nickelony.Lsp.Provider`.
 - **Text primitives** (snapshots, ranges, line maps, edit kernels) live in `Nickelony.CodeKit.Text`; these packages
   depend on it for `TextRange` and related primitives.

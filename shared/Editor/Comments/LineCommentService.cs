@@ -1,26 +1,26 @@
-using Nickelony.IDEKit.Core.Comments;
+using Nickelony.CodeKit.Editor.Comments;
 using Nickelony.CodeKit.Text.Editing;
-using Nickelony.IDEKit.Core.Scanning;
+using Nickelony.CodeKit.Editor.Scanning;
 using Nickelony.CodeKit.Text;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
-using Nickelony.IDEKit.AvaloniaEdit.Text;
-using Nickelony.IDEKit.AvaloniaEdit.Editing;
+using Nickelony.CodeKit.Editor.Avalonia.Text;
+using Nickelony.CodeKit.Editor.Avalonia.Editing;
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
-using Nickelony.IDEKit.AvalonEdit.Text;
-using Nickelony.IDEKit.AvalonEdit.Editing;
+using Nickelony.CodeKit.Editor.Wpf.Text;
+using Nickelony.CodeKit.Editor.Wpf.Editing;
 #endif
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.Comments;
+namespace Nickelony.CodeKit.Editor.Avalonia.Comments;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.Comments;
+namespace Nickelony.CodeKit.Editor.Wpf.Comments;
 
 #endif
 

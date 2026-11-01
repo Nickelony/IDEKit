@@ -1,14 +1,13 @@
-using Nickelony.IDEKit.Workspace;
-using Nickelony.IDEKit.Workspace.Documents;
-using Nickelony.IDEKit.Workspace.Views;
+using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Views;
 #if AVALONIAEDIT
 using Avalonia;
 using Avalonia.Controls;
-using Nickelony.IDEKit.AvaloniaEdit.Media;
+using Nickelony.CodeKit.Editor.Avalonia.Media;
 #else
 using System.Windows;
 using System.Windows.Controls;
-using Nickelony.IDEKit.AvalonEdit.Media;
+using Nickelony.CodeKit.Editor.Wpf.Media;
 #endif
 
 namespace Nickelony.Samples;

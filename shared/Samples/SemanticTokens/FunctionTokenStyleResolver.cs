@@ -1,12 +1,12 @@
-using Nickelony.IDEKit.LanguageFeatures.SemanticTokens;
+using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
 #if AVALONIAEDIT
-using Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.SemanticTokens;
-using Nickelony.IDEKit.AvaloniaEdit.Media;
-using Nickelony.IDEKit.AvaloniaEdit.Rendering;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens;
+using Nickelony.CodeKit.Editor.Avalonia.Media;
+using Nickelony.CodeKit.Editor.Avalonia.Rendering;
 #else
-using Nickelony.IDEKit.AvalonEdit.LanguageFeatures.SemanticTokens;
-using Nickelony.IDEKit.AvalonEdit.Media;
-using Nickelony.IDEKit.AvalonEdit.Rendering;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
+using Nickelony.CodeKit.Editor.Wpf.Media;
+using Nickelony.CodeKit.Editor.Wpf.Rendering;
 #endif
 
 namespace Nickelony.Samples;

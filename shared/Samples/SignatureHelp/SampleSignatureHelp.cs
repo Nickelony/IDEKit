@@ -1,16 +1,16 @@
 using Microsoft.Extensions.Logging;
-using Nickelony.IDEKit.Core.Media;
-using Nickelony.IDEKit.LanguageFeatures.Controllers.SignatureHelp;
-using Nickelony.IDEKit.LanguageFeatures.SignatureHelp;
+using Nickelony.CodeKit.Editor.Media;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp;
+using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 #if AVALONIAEDIT
 using AvaloniaEdit;
-using Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.SignatureHelp;
-using Nickelony.IDEKit.AvaloniaEdit.Media;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.SignatureHelp;
+using Nickelony.CodeKit.Editor.Avalonia.Media;
 using PopupContent = Avalonia.Controls.Control;
 #else
 using ICSharpCode.AvalonEdit;
-using Nickelony.IDEKit.AvalonEdit.LanguageFeatures.SignatureHelp;
-using Nickelony.IDEKit.AvalonEdit.Media;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp;
+using Nickelony.CodeKit.Editor.Wpf.Media;
 using PopupContent = System.Windows.FrameworkElement;
 #endif
 

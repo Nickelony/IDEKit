@@ -18,16 +18,15 @@ public sealed class EngineParityGuardTests
 {
 	private const string Guard = nameof(EngineParityGuardTests);
 
-	// The seams of each family: the folder of the WPF half and of the Avalonia half, their package names, and the symbol that selects the Avalonia branch.
-	private static readonly (string WpfRoot, string AvaloniaRoot, string WpfPackage, string AvaloniaPackage, string AvaloniaSymbol)[] s_families =
+	// The seams of each family: the folder of the WPF half and of the Avalonia half, and the symbol that selects the Avalonia branch. The project
+	// folder of a seam ends in the engine name, so the first segment below a root names the engine.
+	private static readonly (string WpfRoot, string AvaloniaRoot, string AvaloniaSymbol)[] s_families =
 	[
-		("src/IDEKit/AvalonEdit/", "src/IDEKit/AvaloniaEdit/", "Nickelony.IDEKit.AvalonEdit", "Nickelony.IDEKit.AvaloniaEdit", "AVALONIAEDIT"),
+		("src/CodeKit/Wpf/", "src/CodeKit/Avalonia/", "AVALONIAEDIT"),
 
 		(
-			"src/QuickPick/Nickelony.QuickPick.Wpf/",
-			"src/QuickPick/Nickelony.QuickPick.Avalonia/",
-			"Nickelony.QuickPick.Wpf",
-			"Nickelony.QuickPick.Avalonia",
+			"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Wpf/",
+			"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Avalonia/",
 			"AVALONIAQUICKPICK"
 		),
 	];
@@ -40,20 +39,20 @@ public sealed class EngineParityGuardTests
 	{
 		List<string> violations = [];
 
-		foreach ((string wpfRoot, string avaloniaRoot, string wpfPackage, string avaloniaPackage, string avaloniaSymbol) in s_families)
+		foreach ((string wpfRoot, string avaloniaRoot, string avaloniaSymbol) in s_families)
 		{
 			string[] wpfSeams = [.. RepositoryModel.SourcePathsUnder(wpfRoot).Where(path => path.EndsWith("Seam.cs", StringComparison.Ordinal))];
 			string[] avaloniaSeams = [.. RepositoryModel.SourcePathsUnder(avaloniaRoot).Where(path => path.EndsWith("Seam.cs", StringComparison.Ordinal))];
 
-			var wpfByKey = wpfSeams.ToDictionary(path => SeamKey(path, wpfRoot, wpfPackage), StringComparer.Ordinal);
-			var avaloniaByKey = avaloniaSeams.ToDictionary(path => SeamKey(path, avaloniaRoot, avaloniaPackage), StringComparer.Ordinal);
+			var wpfByKey = wpfSeams.ToDictionary(path => SeamKey(path, wpfRoot, "Wpf"), StringComparer.Ordinal);
+			var avaloniaByKey = avaloniaSeams.ToDictionary(path => SeamKey(path, avaloniaRoot, "Avalonia"), StringComparer.Ordinal);
 
 			int pairs = wpfByKey.Keys.Intersect(avaloniaByKey.Keys, StringComparer.Ordinal).Count();
 
 			if (pairs == 0)
 			{
 				violations.Add(
-					$"{wpfPackage} holds {wpfSeams.Length} seams and {avaloniaPackage} holds {avaloniaSeams.Length}, and no seam has a twin, so the guard compares nothing. "
+					$"{wpfRoot} holds {wpfSeams.Length} seams and {avaloniaRoot} holds {avaloniaSeams.Length}, and no seam has a twin, so the guard compares nothing. "
 						+ $"If a folder was renamed, update the roots in {nameof(s_families)}."
 				);
 			}
@@ -96,9 +95,16 @@ public sealed class EngineParityGuardTests
 			violations.Add(s_differences.Rejection($"{type}: {half} only: {name}.", Guard));
 	}
 
-	/// <summary>The path of a seam below its engine root, with the engine's package name replaced by a neutral word.</summary>
-	private static string SeamKey(string path, string root, string package) =>
-		path[root.Length..].Replace(package, "Engine", StringComparison.Ordinal);
+	/// <summary>The path of a seam below its engine root, with the engine word that ends the project folder replaced by a neutral word.</summary>
+	private static string SeamKey(string path, string root, string engine)
+	{
+		string below = path[root.Length..];
+		int slash = below.IndexOf('/', StringComparison.Ordinal);
+
+		return slash > 0 && below[..slash].EndsWith("." + engine, StringComparison.Ordinal)
+			? below[..(slash - engine.Length)] + "Engine" + below[slash..]
+			: below;
+	}
 
 	/// <summary>The names of the members of a type in a file that code outside the type can reach: every one not declared private.</summary>
 	private static HashSet<string> MemberNames(string path, string type, string[] symbols)

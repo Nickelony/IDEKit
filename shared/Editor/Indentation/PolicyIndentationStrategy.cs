@@ -1,23 +1,23 @@
-using Nickelony.IDEKit.Core.Indentation;
+using Nickelony.CodeKit.Editor.Indentation;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Indentation;
-using Nickelony.IDEKit.AvaloniaEdit.Text;
+using Nickelony.CodeKit.Editor.Avalonia.Text;
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Indentation;
-using Nickelony.IDEKit.AvalonEdit.Text;
+using Nickelony.CodeKit.Editor.Wpf.Text;
 #endif
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.Indentation;
+namespace Nickelony.CodeKit.Editor.Avalonia.Indentation;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.Indentation;
+namespace Nickelony.CodeKit.Editor.Wpf.Indentation;
 
 #endif
 

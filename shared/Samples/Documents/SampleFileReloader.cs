@@ -1,8 +1,8 @@
 using System.IO;
 using Nickelony.Toolkit.LocalPaths;
-using Nickelony.IDEKit.FileWatching;
-using Nickelony.IDEKit.Workspace.Documents;
-using Nickelony.IDEKit.Workspace.Reloading;
+using Nickelony.Toolkit.FileWatching;
+using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Reloading;
 
 namespace Nickelony.Samples;
 

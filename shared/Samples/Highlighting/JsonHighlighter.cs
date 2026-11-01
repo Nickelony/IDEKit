@@ -1,14 +1,14 @@
 using System.Text.RegularExpressions;
-using Nickelony.IDEKit.Core.Highlighting;
-using Nickelony.IDEKit.Core.Media;
+using Nickelony.CodeKit.Editor.Highlighting;
+using Nickelony.CodeKit.Editor.Media;
 #if AVALONIAEDIT
 using AvaloniaEdit;
-using Nickelony.IDEKit.AvaloniaEdit.Highlighting;
-using Nickelony.IDEKit.AvaloniaEdit.Threading;
+using Nickelony.CodeKit.Editor.Avalonia.Highlighting;
+using Nickelony.CodeKit.Editor.Avalonia.Threading;
 #else
 using ICSharpCode.AvalonEdit;
-using Nickelony.IDEKit.AvalonEdit.Highlighting;
-using Nickelony.IDEKit.AvalonEdit.Threading;
+using Nickelony.CodeKit.Editor.Wpf.Highlighting;
+using Nickelony.CodeKit.Editor.Wpf.Threading;
 #endif
 
 namespace Nickelony.Samples;

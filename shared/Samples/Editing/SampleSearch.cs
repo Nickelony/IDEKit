@@ -1,12 +1,12 @@
 using System.Text.RegularExpressions;
-using Nickelony.IDEKit.Core.FindReplace;
+using Nickelony.CodeKit.Editor.FindReplace;
 using Nickelony.CodeKit.Text;
 #if AVALONIAEDIT
 using AvaloniaEdit;
-using Nickelony.IDEKit.AvaloniaEdit.Editing;
+using Nickelony.CodeKit.Editor.Avalonia.Editing;
 #else
 using ICSharpCode.AvalonEdit;
-using Nickelony.IDEKit.AvalonEdit.Editing;
+using Nickelony.CodeKit.Editor.Wpf.Editing;
 #endif
 
 namespace Nickelony.Samples;

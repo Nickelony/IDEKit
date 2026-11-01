@@ -25,32 +25,32 @@ public sealed class MethodNameGuardTests
 		"task-returning methods without the Async suffix",
 
 		(
-			"src/IDEKit/Nickelony.IDEKit.LanguageFeatures.Controllers/DocumentSymbols/DocumentSymbolQuickPickProvider.cs: DocumentSymbolQuickPickProvider.ShareOutline",
+			"src/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers/DocumentSymbols/DocumentSymbolQuickPickProvider.cs: DocumentSymbolQuickPickProvider.ShareOutline",
 			"The method starts the shared outline request when none is current and hands its task to the outline slot of the owner, which every query of the stay awaits."
 		),
 
 		(
-			"src/IDEKit/Nickelony.IDEKit.Processes/ProcessHandle.cs: ProcessHandle.RequireStandardError",
+			"src/Toolkit/Nickelony.Toolkit.Subprocess/ProcessHandle.cs: ProcessHandle.RequireStandardError",
 			"The method returns the capture task that the handle started with the process, or throws when the stream was not redirected, and does no work of its own."
 		),
 
 		(
-			"src/IDEKit/Nickelony.IDEKit.Processes/ProcessHandle.cs: ProcessHandle.RequireStandardOutput",
+			"src/Toolkit/Nickelony.Toolkit.Subprocess/ProcessHandle.cs: ProcessHandle.RequireStandardOutput",
 			"The method returns the capture task that the handle started with the process, or throws when the stream was not redirected, and does no work of its own."
 		),
 
 		(
-			"src/LanguageServer/Nickelony.LanguageServer.Client/Connection/OutboundStreamForwarder.cs: OutboundStreamForwarder.Start",
+			"src/Lsp/Nickelony.Lsp.Client/Connection/OutboundStreamForwarder.cs: OutboundStreamForwarder.Start",
 			"The method starts the copy and hands back its task for the owner to keep and observe, as M3 allows."
 		),
 
 		(
-			"src/LanguageServer/Nickelony.LanguageServer.Client/Connection/StandardErrorReader.cs: StandardErrorReader.Start",
+			"src/Lsp/Nickelony.Lsp.Client/Connection/StandardErrorReader.cs: StandardErrorReader.Start",
 			"The method starts the read loop and hands back its task for the owner to keep and observe, as M3 allows."
 		),
 
 		(
-			"src/LanguageServer/Nickelony.LanguageServer.Client/Session/BackgroundTaskObserver.cs: BackgroundTaskObserver.StartObservedLoop",
+			"src/Lsp/Nickelony.Lsp.Client/Session/BackgroundTaskObserver.cs: BackgroundTaskObserver.StartObservedLoop",
 			"The method starts the observed loop and hands back its task for the owner to keep and observe, as M3 allows."
 		)
 	);
@@ -60,7 +60,7 @@ public sealed class MethodNameGuardTests
 		"On methods that are no override or declared hook",
 
 		(
-			"src/IDEKit/Nickelony.IDEKit.LanguageFeatures.Controllers/DocumentSymbols/DocumentSymbolQuickPickProvider.cs: DocumentSymbolQuickPickProvider.OnDeactivated",
+			"src/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers/DocumentSymbols/DocumentSymbolQuickPickProvider.cs: DocumentSymbolQuickPickProvider.OnDeactivated",
 			"The method implements the OnDeactivated hook that IQuickPickProvider declares and the quick-pick controller invokes."
 		)
 	);

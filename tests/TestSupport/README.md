@@ -49,13 +49,13 @@ The category is set per test, so the fast profile runs every other test in the s
 Some categories keep their own note next to their tests, because a decision applies to them alone:
 
 - The LuaLS live suite is dormant by design: no archive is bundled, so the tests are inconclusive until
-  `NICKELONY_LUA_LANGUAGE_SERVER_ARCHIVE` names one (`tests/LanguageServer/Nickelony.LanguageServer.Lua.Tests/Integration/README.md`).
+  `NICKELONY_LUA_LANGUAGE_SERVER_ARCHIVE` names one (`tests/Lsp/Nickelony.Lsp.Lua.Tests/Integration/README.md`).
 - The Roslyn live suite is dormant by design too: no server is bundled, so its tests are inconclusive until
   `NICKELONY_ROSLYN_LANGUAGE_SERVER` names an existing `Microsoft.CodeAnalysis.LanguageServer.exe`, such as the one
   the C# extension of Visual Studio Code installs under `.vscode/extensions/ms-dotnettools.csharp-*/.roslyn/`.
   Each test writes a scratch C# project into a temporary folder that targets the framework of the SDK that
   `dotnet --version` reports, so the suite is inconclusive without a `dotnet` SDK as well
-  (`tests/LanguageServer/Nickelony.LanguageServer.Roslyn.Tests/Integration/`).
+  (`tests/Lsp/Nickelony.Lsp.Roslyn.Tests/Integration/`).
 - The interactive-window-station category for hosted WPF tests is described below.
 
 ## Interactive window station (hosted WPF)
@@ -63,7 +63,7 @@ Some categories keep their own note next to their tests, because a decision appl
 Some tests render real WPF content and must show it in a window: they go through
 `WpfTestHost.ShowInHostWindow`, `ShowHostedEditor`, or `ShowEditorWithMargin`. `ShowInHostWindow` comes from
 `WpfToolkitTestHost` in `tests/TestSupport/Wpf`, and the other two from the `WpfTestHost` of
-`tests/IDEKit/TestSupport`, which derives from it. Showing a window needs an interactive window station, which a
+`tests/CodeKit/TestSupport`, which derives from it. Showing a window needs an interactive window station, which a
 desktop session provides but a headless agent or a service account does not.
 
 On a session without one, WPF throws `Win32Exception` while the window is shown or while the first
@@ -96,7 +96,7 @@ The policy for the category:
   a red test.
 - Every other exception still propagates, so a product regression cannot masquerade as a headless skip.
 
-The KeyBindings WPF adapter suites (`Nickelony.KeyBindings.Wpf.Tests`) are outside this category on purpose. They
+The KeyBindings WPF adapter suites (`Nickelony.Toolkit.KeyBindings.Wpf.Tests`) are outside this category on purpose. They
 construct `KeyEventArgs` over a stubbed `KeyboardDevice` and `PresentationSource` and never create an HWND.
 They need an STA thread (they carry `[STATestClass]`) but no interactive window station, so they carry no
 `InteractiveWindow` category and run in the default headless leg. The non-visual `KeyCodeConversionTests`
@@ -110,7 +110,7 @@ starts its own headless session, so it needs no desktop.
 
 The Avalonia suites run on the headless session (`Avalonia.Headless`) of `AvaloniaToolkitTestHost` in
 `tests/TestSupport/Avalonia`, which starts the `AvaloniaTestApp` that the compiling project supplies. The plain one
-of that folder carries the Fluent theme. The AvaloniaEdit suites compile the one of `tests/IDEKit/TestSupport`
+of that folder carries the Fluent theme. The AvaloniaEdit suites compile the one of `tests/CodeKit/TestSupport`
 instead: its app builder (`AvaloniaTestApp.BuildAvaloniaApp`) enables the Skia renderer with
 `UseHeadlessDrawing = false`, so the shared bitmap helpers (`TestBitmapRendering.Avalonia`) render an element into
 a `RenderTargetBitmap` and scan real pixels.
@@ -133,7 +133,7 @@ that precision: a level-only check would lose the "which diagnostic, with what c
 
 ## Windows-only coverage
 
-Some `Nickelony.LanguageServer.Client.Tests` cases assert behavior that only exists on Windows: the
+Some `Nickelony.Lsp.Client.Tests` cases assert behavior that only exists on Windows: the
 kill-on-close job-object guard (`PlatformChildProcessGuardTests`) and the lifecycle/connection races that wait on a
 real child process or on process-exit signalling. Those cases carry
 `[OSCondition(OperatingSystems.Windows)]`, so a run on Linux or macOS **excludes** them instead of failing:
@@ -151,7 +151,7 @@ The policy for the category:
 - The `linux` job of `.github/workflows/build.yml` runs the Client suite on every push, so its test count shows
   the excluded cases.
 - Closing the gap needs a Linux/macOS crash guard (`prctl(PR_SET_PDEATHSIG)`). It is open work in the
-  non-Windows child-process lifetime guard entry of [BACKLOG.md](https://github.com/Nickelony/LanguageServer/blob/main/BACKLOG.md);
+  non-Windows child-process lifetime guard entry of [BACKLOG.md](https://github.com/Nickelony/Toolkit/blob/main/BACKLOG.md);
   until then the non-Windows guard is the documented no-op.
 
 ## Test class organization
@@ -203,7 +203,7 @@ whose controls need more than the plain `AvaloniaTestApp` compiles its own in pl
 
 A test project never links a file from another project's own folder, and a `TestSupport` folder holds no test
 class other than an assembly initializer. The [repository
-conventions](https://github.com/Nickelony/LanguageServer/blob/main/CONVENTIONS.md#vocabulary-table) own the names a helper or
+conventions](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md#vocabulary-table) own the names a helper or
 a test double takes: a double starts with `Fake`, `Recording`, `Scripted`, `Gated`, `Throwing` or `Stub`, a
 subclass written for a test starts with `Test`, and a host or helper type ends with `TestHost`, `TestHelpers` or
 `TestExtensions`.
@@ -211,7 +211,7 @@ subclass written for a test starts with `Test`, and a host or helper type ends w
 ## Fakes
 
 A double that looks like another one keeps its own type only for a difference that a test depends on, and its summary
-states that difference. The `ILanguageServerClient` doubles in `tests/LanguageServer/TestSupport` and the dispatcher doubles
+states that difference. The `ILanguageServerClient` doubles in `tests/Lsp/TestSupport` and the dispatcher doubles
 follow this rule: `FakePumpedDispatcher` and `FakePumpedUiThread` share one queue-and-clock engine, so a test reaches the
 same behavior through an `IUiDispatcher` or through a synchronization context and a `TimeProvider`.
 

@@ -30,7 +30,7 @@ public sealed class TestOrganizationGuardTests
 		"misplaced test files",
 
 		(
-			"tests/LanguageServer/Nickelony.LanguageServer.Client.Tests.FakeServer/Program.cs",
+			"tests/Lsp/Nickelony.Lsp.Client.Tests.FakeServer/Program.cs",
 			"The entry point of the fake language server, an executable and no test assembly."
 		)
 	);
@@ -41,7 +41,7 @@ public sealed class TestOrganizationGuardTests
 		"test vocabulary",
 
 		(
-			"tests/IDEKit/TestSupport/AvaloniaTestApp.cs",
+			"tests/CodeKit/TestSupport/AvaloniaTestApp.cs",
 			"The Avalonia application subclass that the editor suites start, named for the toolkit type it extends; it adds the renderer and the editor theme to the plain one."
 		),
 
@@ -61,15 +61,15 @@ public sealed class TestOrganizationGuardTests
 		),
 
 		(
-			"tests/IDEKit/TestSupport/PreparedBatchFactory.cs",
+			"tests/CodeKit/TestSupport/PreparedBatchFactory.cs",
 			"Creates the prepared edit batches that the editing tests apply, through the kernel path a host uses."
 		),
 
 		("tests/TestSupport/TemporaryDirectory.cs", "A disposable scratch directory, named for the resource it owns."),
-		("tests/KeyBindings/TestSupport/TestCommand.cs", "The command-id enum that the key-binding suites use as their command type."),
+		("tests/Toolkit/KeyBindings/TestSupport/TestCommand.cs", "The command-id enum that the key-binding suites use as their command type."),
 
 		(
-			"tests/IDEKit/Nickelony.IDEKit.Workspace.Tests/TestSupport/TestSignal.cs",
+			"tests/CodeKit/Nickelony.CodeKit.Documents.Tests/TestSupport/TestSignal.cs",
 			"The one-shot wait that the file-system doubles of the store tests signal."
 		)
 	);
@@ -77,8 +77,8 @@ public sealed class TestOrganizationGuardTests
 	// A top-level folder of a test project that names no source folder of the project it tests, keyed "{project}/{folder}".
 	private static readonly AllowList s_testFolders = new(
 		"test folders",
-		("Nickelony.LanguageServer.Lua.Tests/Integration", "The tests drive a real language-server process and name no source folder."),
-		("Nickelony.LanguageServer.Roslyn.Tests/Integration", "The tests drive a real language-server process and name no source folder.")
+		("Nickelony.Lsp.Lua.Tests/Integration", "The tests drive a real language-server process and name no source folder."),
+		("Nickelony.Lsp.Roslyn.Tests/Integration", "The tests drive a real language-server process and name no source folder.")
 	);
 
 	private static readonly Lazy<IReadOnlyList<TestType>> s_types = new(ReadTypes);

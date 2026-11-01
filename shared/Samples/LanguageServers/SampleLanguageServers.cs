@@ -1,10 +1,10 @@
 using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
-using Nickelony.IDEKit.LanguageFeatures.Editing;
-using Nickelony.LanguageServer.Lua;
-using Nickelony.LanguageServer.Provider;
-using Nickelony.LanguageServer.Provider.Abstractions;
-using Nickelony.LanguageServer.Roslyn;
+using Nickelony.CodeKit.LanguageFeatures.Editing;
+using Nickelony.Lsp.Lua;
+using Nickelony.Lsp.Provider;
+using Nickelony.Lsp.Provider.Abstractions;
+using Nickelony.Lsp.Roslyn;
 
 namespace Nickelony.Samples;
 

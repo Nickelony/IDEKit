@@ -29,7 +29,7 @@ public sealed class OptionsShapeGuardTests
 		"options records without a Default",
 
 		(
-			"src/IDEKit/Nickelony.IDEKit.LanguageFeatures/Formatting/FormattingOptions.cs: FormattingOptions",
+			"src/CodeKit/Nickelony.CodeKit.LanguageFeatures/Formatting/FormattingOptions.cs: FormattingOptions",
 			"The record keeps the LSP name, and its tab size and indentation choice are required constructor arguments, so no all-defaults instance exists."
 		)
 	);

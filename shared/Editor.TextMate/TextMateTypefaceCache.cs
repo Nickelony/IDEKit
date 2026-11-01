@@ -1,18 +1,18 @@
 #if AVALONIAEDIT
 using Avalonia.Media;
-using Nickelony.IDEKit.AvaloniaEdit.Rendering;
+using Nickelony.CodeKit.Editor.Avalonia.Rendering;
 #else
 using System.Windows.Media;
-using Nickelony.IDEKit.AvalonEdit.Rendering;
+using Nickelony.CodeKit.Editor.Wpf.Rendering;
 #endif
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.TextMate;
+namespace Nickelony.CodeKit.TextMate.Avalonia;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.TextMate;
+namespace Nickelony.CodeKit.TextMate.Wpf;
 
 #endif
 

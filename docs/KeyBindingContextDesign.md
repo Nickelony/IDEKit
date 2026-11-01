@@ -219,7 +219,7 @@ The adapter never marks the event handled: the caller marks `Handled` for both `
 `IKeyBindingDispatcher` carries the `Dispatch` member that `KeyBindingDispatcher<TCommandId>` and
 `KeyBindingDispatcherChain<TCommandId>` share, so one extension feeds a single dispatcher or a chain.
 
-The Avalonia adapter (`Nickelony.KeyBindings.Avalonia`) has the same `HandleKeyDown` shape, with an
+The Avalonia adapter (`Nickelony.Toolkit.KeyBindings.Avalonia`) has the same `HandleKeyDown` shape, with an
 optional `KeyRepeatGate` in place of `options`. Avalonia's `KeyEventArgs` exposes no auto-repeat flag, so the gate tracks
 the held keys; an AltGr filter would depend on how Avalonia reports the left Ctrl and right Alt pair, so none is offered.
 

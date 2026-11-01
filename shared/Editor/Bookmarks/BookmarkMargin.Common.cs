@@ -1,4 +1,4 @@
-using Nickelony.IDEKit.Core.Bookmarks;
+using Nickelony.CodeKit.Editor.Bookmarks;
 #if AVALONIAEDIT
 using Avalonia;
 using AvaloniaEdit.Rendering;
@@ -9,11 +9,11 @@ using ICSharpCode.AvalonEdit.Rendering;
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.Bookmarks;
+namespace Nickelony.CodeKit.Editor.Avalonia.Bookmarks;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.Bookmarks;
+namespace Nickelony.CodeKit.Editor.Wpf.Bookmarks;
 
 #endif
 

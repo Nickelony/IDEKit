@@ -1,4 +1,4 @@
-using Nickelony.IDEKit.LanguageFeatures.Controllers.Completion.Snippets;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Snippets;
@@ -9,11 +9,11 @@ using ICSharpCode.AvalonEdit.Snippets;
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Completion;
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Completion;
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 #endif
 

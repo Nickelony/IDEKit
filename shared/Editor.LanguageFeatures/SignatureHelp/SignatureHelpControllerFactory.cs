@@ -1,26 +1,26 @@
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.Logging;
-using Nickelony.IDEKit.LanguageFeatures.Controllers.SignatureHelp;
-using Nickelony.IDEKit.LanguageFeatures.SignatureHelp;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp;
+using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
-using Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Editing;
-using Nickelony.IDEKit.AvaloniaEdit.Threading;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing;
+using Nickelony.CodeKit.Editor.Avalonia.Threading;
 #else
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
-using Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Editing;
-using Nickelony.IDEKit.AvalonEdit.Threading;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Editing;
+using Nickelony.CodeKit.Editor.Wpf.Threading;
 #endif
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.SignatureHelp;
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.SignatureHelp;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.LanguageFeatures.SignatureHelp;
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp;
 
 #endif
 

@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.Text.Editing;
-using Nickelony.IDEKit.Core.Formatting;
+using Nickelony.CodeKit.Editor.Formatting;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 #else
@@ -8,11 +8,11 @@ using ICSharpCode.AvalonEdit;
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.Formatting;
+namespace Nickelony.CodeKit.Editor.Avalonia.Formatting;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.Formatting;
+namespace Nickelony.CodeKit.Editor.Wpf.Formatting;
 
 #endif
 

@@ -1,6 +1,6 @@
 using System.IO;
-using Nickelony.IDEKit.Workspace;
-using Nickelony.IDEKit.Workspace.FileSystem;
+using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.FileSystem;
 
 namespace Nickelony.Samples;
 

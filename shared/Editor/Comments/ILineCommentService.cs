@@ -1,6 +1,6 @@
-using Nickelony.IDEKit.Core.Comments;
+using Nickelony.CodeKit.Editor.Comments;
 using Nickelony.CodeKit.Text.Editing;
-using Nickelony.IDEKit.Core.Scanning;
+using Nickelony.CodeKit.Editor.Scanning;
 using Nickelony.CodeKit.Text;
 #if AVALONIAEDIT
 using AvaloniaEdit;
@@ -12,11 +12,11 @@ using ICSharpCode.AvalonEdit.Document;
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.Comments;
+namespace Nickelony.CodeKit.Editor.Avalonia.Comments;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.Comments;
+namespace Nickelony.CodeKit.Editor.Wpf.Comments;
 
 #endif
 

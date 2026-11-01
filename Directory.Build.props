@@ -15,9 +15,9 @@
 		<InformationalVersion Condition="'$(InformationalVersion)' == ''">$(Version)</InformationalVersion>
 
 		<Authors Condition="'$(Authors)' == ''">Kewin Kupilas</Authors>
-		<RepositoryUrl Condition="'$(RepositoryUrl)' == ''">https://github.com/Nickelony/LanguageServer</RepositoryUrl>
+		<RepositoryUrl Condition="'$(RepositoryUrl)' == ''">https://github.com/Nickelony/Toolkit</RepositoryUrl>
 		<RepositoryType Condition="'$(RepositoryType)' == ''">git</RepositoryType>
-		<PackageProjectUrl Condition="'$(PackageProjectUrl)' == ''">https://github.com/Nickelony/LanguageServer</PackageProjectUrl>
+		<PackageProjectUrl Condition="'$(PackageProjectUrl)' == ''">https://github.com/Nickelony/Toolkit</PackageProjectUrl>
 		<DebugType Condition="'$(DebugType)' == ''">portable</DebugType>
 		<DebugSymbols Condition="'$(DebugSymbols)' == ''">true</DebugSymbols>
 		<IncludeSymbols Condition="'$(IncludeSymbols)' == ''">true</IncludeSymbols>
@@ -30,15 +30,14 @@
 	</PropertyGroup>
 
 	<!--
-		Per-family package icon: IDEKit is the family default, with LanguageServer.png for the LanguageServer
-		packages and KeyBindings.png for the KeyBindings packages. Each project's `icons\$(PackageIcon)` Pack
-		item reads this value, so the icon is set here and not in the project file.
+		Per-family package icon: CodeKit is the default, with Lsp.png for the Lsp packages and Toolkit.png for
+		the Toolkit packages. Each project's `icons\$(PackageIcon)` Pack item reads this value, so the icon is
+		set here and not in the project file.
 	-->
 	<PropertyGroup>
-		<PackageIcon Condition="'$(PackageIcon)' == '' and $(MSBuildProjectName.StartsWith('Nickelony.LanguageServer'))"
-			>LanguageServer.png</PackageIcon>
-		<PackageIcon Condition="'$(PackageIcon)' == '' and $(MSBuildProjectName.StartsWith('Nickelony.KeyBindings'))">KeyBindings.png</PackageIcon>
-		<PackageIcon Condition="'$(PackageIcon)' == ''">IDEKit.png</PackageIcon>
+		<PackageIcon Condition="'$(PackageIcon)' == '' and $(MSBuildProjectName.StartsWith('Nickelony.Lsp'))">Lsp.png</PackageIcon>
+		<PackageIcon Condition="'$(PackageIcon)' == '' and $(MSBuildProjectName.StartsWith('Nickelony.Toolkit'))">Toolkit.png</PackageIcon>
+		<PackageIcon Condition="'$(PackageIcon)' == ''">CodeKit.png</PackageIcon>
 	</PropertyGroup>
 
 	<!--

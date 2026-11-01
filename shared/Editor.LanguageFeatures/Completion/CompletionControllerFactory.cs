@@ -1,28 +1,28 @@
 using Microsoft.Extensions.Logging;
-using Nickelony.IDEKit.Core.Notifications;
-using Nickelony.IDEKit.LanguageFeatures.Completion;
-using Nickelony.IDEKit.LanguageFeatures.Controllers.Completion;
+using Nickelony.CodeKit.Editor.Notifications;
+using Nickelony.CodeKit.LanguageFeatures.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
-using Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Editing;
-using Nickelony.IDEKit.AvaloniaEdit.Text;
-using Nickelony.IDEKit.AvaloniaEdit.Threading;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing;
+using Nickelony.CodeKit.Editor.Avalonia.Text;
+using Nickelony.CodeKit.Editor.Avalonia.Threading;
 #else
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
-using Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Editing;
-using Nickelony.IDEKit.AvalonEdit.Text;
-using Nickelony.IDEKit.AvalonEdit.Threading;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Editing;
+using Nickelony.CodeKit.Editor.Wpf.Text;
+using Nickelony.CodeKit.Editor.Wpf.Threading;
 #endif
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Completion;
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Completion;
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 #endif
 
@@ -44,7 +44,7 @@ public static class CompletionControllerFactory
 	/// The identifier of the edited document, which every request carries. One controller serves one document:
 	/// when the text area replaces its document, the controller stops requesting, so a host creates a new one for a document replacement or a move,
 	/// as the
-	/// <see href="https://github.com/Nickelony/LanguageServer/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
 	/// says.
 	/// </param>
 	/// <param name="provider">

@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Text;
-using Nickelony.IDEKit.LanguageFeatures.Hover;
-using Nickelony.IDEKit.LanguageFeatures.Markup;
+using Nickelony.CodeKit.LanguageFeatures.Hover;
+using Nickelony.CodeKit.LanguageFeatures.Markup;
 
 namespace Nickelony.Samples;
 

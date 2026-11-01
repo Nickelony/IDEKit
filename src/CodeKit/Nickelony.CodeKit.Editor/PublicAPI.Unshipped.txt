@@ -1,0 +1,538 @@
+#nullable enable
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction.AutoClosingAction() -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction.AutoClosingAction(Nickelony.CodeKit.Editor.AutoClosing.AutoClosingActionKind kind, string? closingText) -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction.ClosingText.get -> string?
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction.Equals(Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction other) -> bool
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction.Kind.get -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingActionKind
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingActionKind
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingActionKind.InsertClosingText = 1 -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingActionKind
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingActionKind.None = 0 -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingActionKind
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingActionKind.SkipExistingClosingText = 2 -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingActionKind
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest.AutoClosingDeletionRequest() -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest.AutoClosingDeletionRequest(Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, int CaretOffset, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! Options, System.Func<int, bool>? IsTrackedClosingText = null) -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest.CaretOffset.get -> int
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest.CaretOffset.init -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest.Deconstruct(out Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, out int CaretOffset, out Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! Options, out System.Func<int, bool>? IsTrackedClosingText) -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest.Equals(Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest other) -> bool
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest.IsTrackedClosingText.get -> System.Func<int, bool>?
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest.IsTrackedClosingText.init -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest.Options.get -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions!
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest.Options.init -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest.Snapshot.get -> Nickelony.CodeKit.Text.ITextSnapshot!
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest.Snapshot.init -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.<Clone>$() -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions!
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.AutoCloseBefore.get -> string?
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.AutoCloseBefore.init -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.AutoCloseUnconditionally.get -> bool
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.AutoCloseUnconditionally.init -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.AutoClosingOptions() -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.ClosingTextSkipTracking.get -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingTrackingMode
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.ClosingTextSkipTracking.init -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.Equals(Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions? other) -> bool
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.EscapeCharacter.get -> char?
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.EscapeCharacter.init -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.IdentifierPolicy.get -> Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy!
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.IdentifierPolicy.init -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.PairDeletionTracking.get -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingTrackingMode
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.PairDeletionTracking.init -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.Pairs.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair!>!
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.Pairs.init -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.<Clone>$() -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair!
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.AutoClosingPair(string! open, string! close) -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.CheckUnmatchedClosingText.get -> bool
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.CheckUnmatchedClosingText.init -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.Close.get -> string!
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.Close.init -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.Equals(Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair? other) -> bool
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.Kind.get -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPairKind
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.Kind.init -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.Open.get -> string!
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.Open.init -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.SuppressAfterWordCharacter.get -> bool
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.SuppressAfterWordCharacter.init -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.WrapSelection.get -> bool
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.WrapSelection.init -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPairKind
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPairKind.Bracket = 0 -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPairKind
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPairKind.Quote = 1 -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPairKind
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPlanner
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.AutoClosingRequest() -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.AutoClosingRequest(Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, int CaretOffset, string! InputText, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! Options, bool IsWrappingSelection = false, System.Func<int, bool>? IsTrackedClosingText = null) -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.CaretOffset.get -> int
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.CaretOffset.init -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.Deconstruct(out Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, out int CaretOffset, out string! InputText, out Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! Options, out bool IsWrappingSelection, out System.Func<int, bool>? IsTrackedClosingText) -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.Equals(Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest other) -> bool
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.InputText.get -> string!
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.InputText.init -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.IsTrackedClosingText.get -> System.Func<int, bool>?
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.IsTrackedClosingText.init -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.IsWrappingSelection.get -> bool
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.IsWrappingSelection.init -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.Options.get -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions!
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.Options.init -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.Snapshot.get -> Nickelony.CodeKit.Text.ITextSnapshot!
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.Snapshot.init -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingResult
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingResult.Action.get -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingResult.Action.init -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingResult.AutoClosingResult() -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingResult.AutoClosingResult(Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction Action, bool DidWrapSelection) -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingResult.Deconstruct(out Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction Action, out bool DidWrapSelection) -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingResult.DidWrapSelection.get -> bool
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingResult.DidWrapSelection.init -> void
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingResult.Equals(Nickelony.CodeKit.Editor.AutoClosing.AutoClosingResult other) -> bool
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingTrackingMode
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingTrackingMode.Always = 1 -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingTrackingMode
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingTrackingMode.Never = 2 -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingTrackingMode
+Nickelony.CodeKit.Editor.AutoClosing.AutoClosingTrackingMode.TrackedOnly = 0 -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingTrackingMode
+Nickelony.CodeKit.Editor.Bookmarks.AdjacentBookmarkLineResolver
+Nickelony.CodeKit.Editor.Bookmarks.BookmarkSidecarStore
+Nickelony.CodeKit.Editor.Bookmarks.BookmarkSidecarStore.BookmarkSidecarStore(string! sidecarExtension) -> void
+Nickelony.CodeKit.Editor.Bookmarks.BookmarkSidecarStore.TryLoad(string! documentId, out System.Collections.Generic.IReadOnlyList<int>! bookmarkLineNumbers) -> bool
+Nickelony.CodeKit.Editor.Bookmarks.BookmarkSidecarStore.TrySave(string! documentId, System.Collections.Generic.IReadOnlyList<int>! bookmarkLineNumbers) -> bool
+Nickelony.CodeKit.Editor.Bookmarks.IBookmarkSource
+Nickelony.CodeKit.Editor.Bookmarks.IBookmarkSource.ToggleBookmark(int documentOffset) -> void
+Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore
+Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore.TryLoad(string! documentId, out System.Collections.Generic.IReadOnlyList<int>! bookmarkLineNumbers) -> bool
+Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore.TrySave(string! documentId, System.Collections.Generic.IReadOnlyList<int>! bookmarkLineNumbers) -> bool
+Nickelony.CodeKit.Editor.Comments.LineCommentActionKind
+Nickelony.CodeKit.Editor.Comments.LineCommentActionKind.Comment = 0 -> Nickelony.CodeKit.Editor.Comments.LineCommentActionKind
+Nickelony.CodeKit.Editor.Comments.LineCommentActionKind.Toggle = 2 -> Nickelony.CodeKit.Editor.Comments.LineCommentActionKind
+Nickelony.CodeKit.Editor.Comments.LineCommentActionKind.Uncomment = 1 -> Nickelony.CodeKit.Editor.Comments.LineCommentActionKind
+Nickelony.CodeKit.Editor.Comments.LineCommentEdit
+Nickelony.CodeKit.Editor.Comments.LineCommentEdit.Deconstruct(out Nickelony.CodeKit.Text.TextRange ReplaceRange, out string! NewText, out Nickelony.CodeKit.Text.TextRange Selection) -> void
+Nickelony.CodeKit.Editor.Comments.LineCommentEdit.Equals(Nickelony.CodeKit.Editor.Comments.LineCommentEdit other) -> bool
+Nickelony.CodeKit.Editor.Comments.LineCommentEdit.LineCommentEdit() -> void
+Nickelony.CodeKit.Editor.Comments.LineCommentEdit.LineCommentEdit(Nickelony.CodeKit.Text.TextRange ReplaceRange, string! NewText, Nickelony.CodeKit.Text.TextRange Selection) -> void
+Nickelony.CodeKit.Editor.Comments.LineCommentEdit.NewText.get -> string!
+Nickelony.CodeKit.Editor.Comments.LineCommentEdit.NewText.init -> void
+Nickelony.CodeKit.Editor.Comments.LineCommentEdit.ReplaceRange.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.Editor.Comments.LineCommentEdit.ReplaceRange.init -> void
+Nickelony.CodeKit.Editor.Comments.LineCommentEdit.Selection.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.Editor.Comments.LineCommentEdit.Selection.init -> void
+Nickelony.CodeKit.Editor.Comments.LineCommentPlanner
+Nickelony.CodeKit.Editor.Comments.LineCommentRequest
+Nickelony.CodeKit.Editor.Comments.LineCommentRequest.Action.get -> Nickelony.CodeKit.Editor.Comments.LineCommentActionKind
+Nickelony.CodeKit.Editor.Comments.LineCommentRequest.Action.init -> void
+Nickelony.CodeKit.Editor.Comments.LineCommentRequest.Deconstruct(out Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, out Nickelony.CodeKit.Text.TextRange Selection, out Nickelony.CodeKit.Editor.Scanning.CommentSyntax Syntax, out Nickelony.CodeKit.Editor.Comments.LineCommentActionKind Action, out Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle Spacing) -> void
+Nickelony.CodeKit.Editor.Comments.LineCommentRequest.Equals(Nickelony.CodeKit.Editor.Comments.LineCommentRequest other) -> bool
+Nickelony.CodeKit.Editor.Comments.LineCommentRequest.LineCommentRequest() -> void
+Nickelony.CodeKit.Editor.Comments.LineCommentRequest.LineCommentRequest(Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, Nickelony.CodeKit.Text.TextRange Selection, Nickelony.CodeKit.Editor.Scanning.CommentSyntax Syntax, Nickelony.CodeKit.Editor.Comments.LineCommentActionKind Action, Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle Spacing) -> void
+Nickelony.CodeKit.Editor.Comments.LineCommentRequest.Selection.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.Editor.Comments.LineCommentRequest.Selection.init -> void
+Nickelony.CodeKit.Editor.Comments.LineCommentRequest.Snapshot.get -> Nickelony.CodeKit.Text.ITextSnapshot!
+Nickelony.CodeKit.Editor.Comments.LineCommentRequest.Snapshot.init -> void
+Nickelony.CodeKit.Editor.Comments.LineCommentRequest.Spacing.get -> Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle
+Nickelony.CodeKit.Editor.Comments.LineCommentRequest.Spacing.init -> void
+Nickelony.CodeKit.Editor.Comments.LineCommentRequest.Syntax.get -> Nickelony.CodeKit.Editor.Scanning.CommentSyntax
+Nickelony.CodeKit.Editor.Comments.LineCommentRequest.Syntax.init -> void
+Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle
+Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle.DelimiterOnly = 1 -> Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle
+Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle.SpaceAfterDelimiter = 0 -> Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle
+Nickelony.CodeKit.Editor.FindReplace.FindReplaceOperations
+Nickelony.CodeKit.Editor.FindReplace.SearchQuery
+Nickelony.CodeKit.Editor.FindReplace.SearchQuery.Deconstruct(out string! Pattern, out System.Text.RegularExpressions.RegexOptions Options, out System.TimeSpan MatchTimeout) -> void
+Nickelony.CodeKit.Editor.FindReplace.SearchQuery.Equals(Nickelony.CodeKit.Editor.FindReplace.SearchQuery other) -> bool
+Nickelony.CodeKit.Editor.FindReplace.SearchQuery.MatchTimeout.get -> System.TimeSpan
+Nickelony.CodeKit.Editor.FindReplace.SearchQuery.MatchTimeout.init -> void
+Nickelony.CodeKit.Editor.FindReplace.SearchQuery.Options.get -> System.Text.RegularExpressions.RegexOptions
+Nickelony.CodeKit.Editor.FindReplace.SearchQuery.Options.init -> void
+Nickelony.CodeKit.Editor.FindReplace.SearchQuery.Pattern.get -> string!
+Nickelony.CodeKit.Editor.FindReplace.SearchQuery.Pattern.init -> void
+Nickelony.CodeKit.Editor.FindReplace.SearchQuery.SearchQuery() -> void
+Nickelony.CodeKit.Editor.FindReplace.SearchQuery.SearchQuery(string! Pattern, System.Text.RegularExpressions.RegexOptions Options, System.TimeSpan MatchTimeout = default(System.TimeSpan)) -> void
+Nickelony.CodeKit.Editor.Formatting.IDocumentFormatter
+Nickelony.CodeKit.Editor.Formatting.IDocumentFormatter.FormatDocument(string! content) -> string?
+Nickelony.CodeKit.Editor.Formatting.TrimTrailingWhitespaceFormatter
+Nickelony.CodeKit.Editor.Formatting.TrimTrailingWhitespaceFormatter.FormatDocument(string! content) -> string!
+Nickelony.CodeKit.Editor.Highlighting.IncrementalLineStateCache<TState>
+Nickelony.CodeKit.Editor.Highlighting.IncrementalLineStateCache<TState>.ApplyEdit(Nickelony.CodeKit.Text.ITextSnapshot! newSnapshot, int firstChangedOffset) -> void
+Nickelony.CodeKit.Editor.Highlighting.IncrementalLineStateCache<TState>.GetLineStartState(int lineNumber) -> TState
+Nickelony.CodeKit.Editor.Highlighting.IncrementalLineStateCache<TState>.IncrementalLineStateCache(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, System.Func<string!, TState, TState>! transition) -> void
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions.<Clone>$() -> Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions!
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions.CacheVersion.get -> System.Func<int>?
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions.CacheVersion.init -> void
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions.Deconstruct(out System.Func<int>? CacheVersion) -> void
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions.Equals(Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions? other) -> bool
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions.RegexHighlightingDefinitionOptions(System.Func<int>? CacheVersion = null) -> void
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRule
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRule.Pattern.get -> System.Text.RegularExpressions.Regex!
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRule.RegexHighlightingRule(System.Text.RegularExpressions.Regex! pattern, Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle! style) -> void
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRule.Style.get -> Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle!
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRuleSet
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRuleSet.Name.get -> string!
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRuleSet.Rules.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRule!>!
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRuleSet.Spans.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingSpan!>!
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingSpan
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingSpan.Begin.get -> System.Text.RegularExpressions.Regex!
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingSpan.BeginStyle.get -> Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle?
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingSpan.BeginStyle.init -> void
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingSpan.End.get -> System.Text.RegularExpressions.Regex?
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingSpan.EndStyle.get -> Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle?
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingSpan.EndStyle.init -> void
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingSpan.RegexHighlightingSpan(System.Text.RegularExpressions.Regex! begin, System.Text.RegularExpressions.Regex? end, Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle! spanStyle) -> void
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingSpan.Rules.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRule!>?
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingSpan.Rules.init -> void
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingSpan.SpanStyle.get -> Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle!
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.<Clone>$() -> Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle!
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.Deconstruct(out Nickelony.CodeKit.Editor.Media.ArgbColor? Foreground, out bool IsBold, out bool IsItalic) -> void
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.Equals(Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle? other) -> bool
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.Foreground.get -> Nickelony.CodeKit.Editor.Media.ArgbColor?
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.Foreground.init -> void
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.IsBold.get -> bool
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.IsBold.init -> void
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.IsItalic.get -> bool
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.IsItalic.init -> void
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.RegexHighlightingStyle(Nickelony.CodeKit.Editor.Media.ArgbColor? Foreground = null, bool IsBold = false, bool IsItalic = false) -> void
+Nickelony.CodeKit.Editor.Highlighting.RuleSetCache<TRuleSet>
+Nickelony.CodeKit.Editor.Highlighting.RuleSetCache<TRuleSet>.Changed -> System.EventHandler?
+Nickelony.CodeKit.Editor.Highlighting.RuleSetCache<TRuleSet>.RuleSetCache(System.Func<TRuleSet!>! build, System.Func<int>? cacheVersion = null) -> void
+Nickelony.CodeKit.Editor.Highlighting.RuleSetCache<TRuleSet>.Value.get -> TRuleSet!
+Nickelony.CodeKit.Editor.Indentation.IIndentationPolicy
+Nickelony.CodeKit.Editor.Indentation.IIndentationPolicy.GetDesiredIndentation(in Nickelony.CodeKit.Editor.Indentation.IndentationRequest request) -> string!
+Nickelony.CodeKit.Editor.Indentation.IndentationDetection
+Nickelony.CodeKit.Editor.Indentation.IndentationDetection.Deconstruct(out bool InsertSpaces, out int Size, out bool InsertSpacesDetected, out bool SizeDetected) -> void
+Nickelony.CodeKit.Editor.Indentation.IndentationDetection.Equals(Nickelony.CodeKit.Editor.Indentation.IndentationDetection other) -> bool
+Nickelony.CodeKit.Editor.Indentation.IndentationDetection.IndentationDetection() -> void
+Nickelony.CodeKit.Editor.Indentation.IndentationDetection.IndentationDetection(bool InsertSpaces, int Size, bool InsertSpacesDetected, bool SizeDetected) -> void
+Nickelony.CodeKit.Editor.Indentation.IndentationDetection.InsertSpaces.get -> bool
+Nickelony.CodeKit.Editor.Indentation.IndentationDetection.InsertSpaces.init -> void
+Nickelony.CodeKit.Editor.Indentation.IndentationDetection.InsertSpacesDetected.get -> bool
+Nickelony.CodeKit.Editor.Indentation.IndentationDetection.InsertSpacesDetected.init -> void
+Nickelony.CodeKit.Editor.Indentation.IndentationDetection.Size.get -> int
+Nickelony.CodeKit.Editor.Indentation.IndentationDetection.Size.init -> void
+Nickelony.CodeKit.Editor.Indentation.IndentationDetection.SizeDetected.get -> bool
+Nickelony.CodeKit.Editor.Indentation.IndentationDetection.SizeDetected.init -> void
+Nickelony.CodeKit.Editor.Indentation.IndentationDetector
+Nickelony.CodeKit.Editor.Indentation.IndentationOperations
+Nickelony.CodeKit.Editor.Indentation.IndentationPlanner
+Nickelony.CodeKit.Editor.Indentation.IndentationRequest
+Nickelony.CodeKit.Editor.Indentation.IndentationRequest.CurrentLineText.get -> string!
+Nickelony.CodeKit.Editor.Indentation.IndentationRequest.CurrentLineText.init -> void
+Nickelony.CodeKit.Editor.Indentation.IndentationRequest.Deconstruct(out string! PreviousLineText, out string! CurrentLineText, out string! IndentationUnit, out bool UseSmartIndent) -> void
+Nickelony.CodeKit.Editor.Indentation.IndentationRequest.Equals(Nickelony.CodeKit.Editor.Indentation.IndentationRequest other) -> bool
+Nickelony.CodeKit.Editor.Indentation.IndentationRequest.IndentationRequest() -> void
+Nickelony.CodeKit.Editor.Indentation.IndentationRequest.IndentationRequest(string! PreviousLineText, string! CurrentLineText, string! IndentationUnit, bool UseSmartIndent) -> void
+Nickelony.CodeKit.Editor.Indentation.IndentationRequest.IndentationUnit.get -> string!
+Nickelony.CodeKit.Editor.Indentation.IndentationRequest.IndentationUnit.init -> void
+Nickelony.CodeKit.Editor.Indentation.IndentationRequest.PreviousLineText.get -> string!
+Nickelony.CodeKit.Editor.Indentation.IndentationRequest.PreviousLineText.init -> void
+Nickelony.CodeKit.Editor.Indentation.IndentationRequest.UseSmartIndent.get -> bool
+Nickelony.CodeKit.Editor.Indentation.IndentationRequest.UseSmartIndent.init -> void
+Nickelony.CodeKit.Editor.Indentation.LineTextOperations
+Nickelony.CodeKit.Editor.Indentation.WhitespaceOperations
+Nickelony.CodeKit.Editor.LineStatus.ILineStatusSource
+Nickelony.CodeKit.Editor.LineStatus.ILineStatusSource.GetMarkedLineNumbers() -> System.Collections.Generic.IReadOnlyList<int>!
+Nickelony.CodeKit.Editor.LineStatus.LineStatusIconOperations
+Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement
+Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement.Deconstruct(out double Scale, out double IconHeight, out double OffsetX, out double OffsetY) -> void
+Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement.Equals(Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement other) -> bool
+Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement.IconHeight.get -> double
+Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement.IconHeight.init -> void
+Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement.LineStatusIconPlacement() -> void
+Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement.LineStatusIconPlacement(double Scale, double IconHeight, double OffsetX, double OffsetY) -> void
+Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement.OffsetX.get -> double
+Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement.OffsetX.init -> void
+Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement.OffsetY.get -> double
+Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement.OffsetY.init -> void
+Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement.Scale.get -> double
+Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement.Scale.init -> void
+Nickelony.CodeKit.Editor.LineStatus.LineStatusInvalidationGate
+Nickelony.CodeKit.Editor.LineStatus.LineStatusInvalidationGate.BumpConnectionVersion() -> void
+Nickelony.CodeKit.Editor.LineStatus.LineStatusInvalidationGate.IsInvalidationQueued.get -> bool
+Nickelony.CodeKit.Editor.LineStatus.LineStatusInvalidationGate.IsSourceSubscribed.get -> bool
+Nickelony.CodeKit.Editor.LineStatus.LineStatusInvalidationGate.LineStatusInvalidationGate(System.Func<bool>! isConnected, System.Action! invalidate, System.Action<System.Action!>! post, System.Func<bool>? canPost = null) -> void
+Nickelony.CodeKit.Editor.LineStatus.LineStatusInvalidationGate.QueueInvalidation() -> void
+Nickelony.CodeKit.Editor.LineStatus.LineStatusInvalidationGate.SetSource(Nickelony.CodeKit.Editor.Notifications.IChangeNotificationSource! source) -> void
+Nickelony.CodeKit.Editor.LineStatus.LineStatusInvalidationGate.UpdateSubscription(bool connected) -> void
+Nickelony.CodeKit.Editor.Media.ArgbColor
+Nickelony.CodeKit.Editor.Media.ArgbColor.A.get -> byte
+Nickelony.CodeKit.Editor.Media.ArgbColor.A.init -> void
+Nickelony.CodeKit.Editor.Media.ArgbColor.ArgbColor() -> void
+Nickelony.CodeKit.Editor.Media.ArgbColor.ArgbColor(byte A, byte R, byte G, byte B) -> void
+Nickelony.CodeKit.Editor.Media.ArgbColor.B.get -> byte
+Nickelony.CodeKit.Editor.Media.ArgbColor.B.init -> void
+Nickelony.CodeKit.Editor.Media.ArgbColor.Deconstruct(out byte A, out byte R, out byte G, out byte B) -> void
+Nickelony.CodeKit.Editor.Media.ArgbColor.Equals(Nickelony.CodeKit.Editor.Media.ArgbColor other) -> bool
+Nickelony.CodeKit.Editor.Media.ArgbColor.G.get -> byte
+Nickelony.CodeKit.Editor.Media.ArgbColor.G.init -> void
+Nickelony.CodeKit.Editor.Media.ArgbColor.GetLuma() -> double
+Nickelony.CodeKit.Editor.Media.ArgbColor.R.get -> byte
+Nickelony.CodeKit.Editor.Media.ArgbColor.R.init -> void
+Nickelony.CodeKit.Editor.Navigation.EditorFocusMode
+Nickelony.CodeKit.Editor.Navigation.EditorFocusMode.Focus = 0 -> Nickelony.CodeKit.Editor.Navigation.EditorFocusMode
+Nickelony.CodeKit.Editor.Navigation.EditorFocusMode.LeaveUnchanged = 1 -> Nickelony.CodeKit.Editor.Navigation.EditorFocusMode
+Nickelony.CodeKit.Editor.Navigation.IEditorNavigationTarget
+Nickelony.CodeKit.Editor.Navigation.IEditorNavigationTarget.CaretColumn.get -> int
+Nickelony.CodeKit.Editor.Navigation.IEditorNavigationTarget.CaretLineNumber.get -> int
+Nickelony.CodeKit.Editor.Navigation.IEditorNavigationTarget.GetLineLength(int lineNumber) -> int
+Nickelony.CodeKit.Editor.Navigation.IEditorNavigationTarget.LineCount.get -> int
+Nickelony.CodeKit.Editor.Navigation.IEditorNavigationTarget.MoveCaret(int lineNumber, int column) -> void
+Nickelony.CodeKit.Editor.Navigation.IEditorNavigationTarget.RestoreView() -> void
+Nickelony.CodeKit.Editor.Navigation.IEditorNavigationTarget.SaveView() -> void
+Nickelony.CodeKit.Editor.Navigation.IEditorNavigationTarget.SelectRange(Nickelony.CodeKit.Text.TextPositionRange range) -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationLocation
+Nickelony.CodeKit.Editor.Navigation.NavigationLocation.CaretOffset.get -> int
+Nickelony.CodeKit.Editor.Navigation.NavigationLocation.CaretOffset.init -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationLocation.Deconstruct(out string? DocumentId, out int CaretOffset, out Nickelony.CodeKit.Text.TextRange Selection, out int? PreferredDocumentLine) -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationLocation.DocumentId.get -> string?
+Nickelony.CodeKit.Editor.Navigation.NavigationLocation.DocumentId.init -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationLocation.Equals(Nickelony.CodeKit.Editor.Navigation.NavigationLocation other) -> bool
+Nickelony.CodeKit.Editor.Navigation.NavigationLocation.IsEquivalentTo(Nickelony.CodeKit.Editor.Navigation.NavigationLocation other, System.StringComparison idComparison = System.StringComparison.Ordinal) -> bool
+Nickelony.CodeKit.Editor.Navigation.NavigationLocation.NavigationLocation() -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationLocation.NavigationLocation(string? DocumentId, int CaretOffset, Nickelony.CodeKit.Text.TextRange Selection, int? PreferredDocumentLine) -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationLocation.PreferredDocumentLine.get -> int?
+Nickelony.CodeKit.Editor.Navigation.NavigationLocation.PreferredDocumentLine.init -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationLocation.Selection.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.Editor.Navigation.NavigationLocation.Selection.init -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlan
+Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlan.CaretOffset.get -> int
+Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlan.CaretOffset.init -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlan.Deconstruct(out Nickelony.CodeKit.Text.TextRange Selection, out int CaretOffset, out int? ScrollLine) -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlan.Equals(Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlan other) -> bool
+Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlan.NavigationLocationPlan() -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlan.NavigationLocationPlan(Nickelony.CodeKit.Text.TextRange Selection, int CaretOffset, int? ScrollLine) -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlan.ScrollLine.get -> int?
+Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlan.ScrollLine.init -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlan.Selection.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlan.Selection.init -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlanner
+Nickelony.CodeKit.Editor.Notifications.ActionSubscription
+Nickelony.CodeKit.Editor.Notifications.ActionSubscription.ActionSubscription(System.Action! unsubscribe) -> void
+Nickelony.CodeKit.Editor.Notifications.ActionSubscription.Dispose() -> void
+Nickelony.CodeKit.Editor.Notifications.IChangeNotificationSource
+Nickelony.CodeKit.Editor.Notifications.IChangeNotificationSource.Changed -> System.EventHandler?
+Nickelony.CodeKit.Editor.Scanning.BlockCommentSyntax
+Nickelony.CodeKit.Editor.Scanning.BlockCommentSyntax.AllowNesting.get -> bool
+Nickelony.CodeKit.Editor.Scanning.BlockCommentSyntax.BlockCommentSyntax() -> void
+Nickelony.CodeKit.Editor.Scanning.BlockCommentSyntax.BlockCommentSyntax(string! open, string! close, bool allowNesting = false) -> void
+Nickelony.CodeKit.Editor.Scanning.BlockCommentSyntax.Close.get -> string!
+Nickelony.CodeKit.Editor.Scanning.BlockCommentSyntax.Equals(Nickelony.CodeKit.Editor.Scanning.BlockCommentSyntax other) -> bool
+Nickelony.CodeKit.Editor.Scanning.BlockCommentSyntax.Open.get -> string!
+Nickelony.CodeKit.Editor.Scanning.CommentKind
+Nickelony.CodeKit.Editor.Scanning.CommentKind.Block = 1 -> Nickelony.CodeKit.Editor.Scanning.CommentKind
+Nickelony.CodeKit.Editor.Scanning.CommentKind.Line = 0 -> Nickelony.CodeKit.Editor.Scanning.CommentKind
+Nickelony.CodeKit.Editor.Scanning.CommentOperations
+Nickelony.CodeKit.Editor.Scanning.CommentSpan
+Nickelony.CodeKit.Editor.Scanning.CommentSpan.CommentSpan() -> void
+Nickelony.CodeKit.Editor.Scanning.CommentSpan.CommentSpan(Nickelony.CodeKit.Text.TextRange range, int delimiterStart, Nickelony.CodeKit.Editor.Scanning.CommentKind kind) -> void
+Nickelony.CodeKit.Editor.Scanning.CommentSpan.DelimiterStart.get -> int
+Nickelony.CodeKit.Editor.Scanning.CommentSpan.Equals(Nickelony.CodeKit.Editor.Scanning.CommentSpan other) -> bool
+Nickelony.CodeKit.Editor.Scanning.CommentSpan.IsBlockComment.get -> bool
+Nickelony.CodeKit.Editor.Scanning.CommentSpan.IsLineComment.get -> bool
+Nickelony.CodeKit.Editor.Scanning.CommentSpan.Kind.get -> Nickelony.CodeKit.Editor.Scanning.CommentKind
+Nickelony.CodeKit.Editor.Scanning.CommentSpan.Range.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.Editor.Scanning.CommentSpanEnumerator
+Nickelony.CodeKit.Editor.Scanning.CommentSpanEnumerator.CommentSpanEnumerator() -> void
+Nickelony.CodeKit.Editor.Scanning.CommentSpanEnumerator.Current.get -> Nickelony.CodeKit.Editor.Scanning.CommentSpan
+Nickelony.CodeKit.Editor.Scanning.CommentSpanEnumerator.GetEnumerator() -> Nickelony.CodeKit.Editor.Scanning.CommentSpanEnumerator
+Nickelony.CodeKit.Editor.Scanning.CommentSpanEnumerator.MoveNext() -> bool
+Nickelony.CodeKit.Editor.Scanning.CommentSyntax
+Nickelony.CodeKit.Editor.Scanning.CommentSyntax.BlockComments.get -> Nickelony.CodeKit.Editor.Scanning.BlockCommentSyntax?
+Nickelony.CodeKit.Editor.Scanning.CommentSyntax.CommentSyntax() -> void
+Nickelony.CodeKit.Editor.Scanning.CommentSyntax.CommentSyntax(string? lineCommentDelimiter, Nickelony.CodeKit.Editor.Scanning.BlockCommentSyntax? blockComments, Nickelony.CodeKit.Editor.Scanning.StringLiteralStyles stringStyle) -> void
+Nickelony.CodeKit.Editor.Scanning.CommentSyntax.Equals(Nickelony.CodeKit.Editor.Scanning.CommentSyntax other) -> bool
+Nickelony.CodeKit.Editor.Scanning.CommentSyntax.LineCommentDelimiter.get -> string?
+Nickelony.CodeKit.Editor.Scanning.CommentSyntax.StringStyle.get -> Nickelony.CodeKit.Editor.Scanning.StringLiteralStyles
+Nickelony.CodeKit.Editor.Scanning.ContinuationMarkerProbe
+Nickelony.CodeKit.Editor.Scanning.StringLiteralStyles
+Nickelony.CodeKit.Editor.Scanning.StringLiteralStyles.BacktickQuoted = 4 -> Nickelony.CodeKit.Editor.Scanning.StringLiteralStyles
+Nickelony.CodeKit.Editor.Scanning.StringLiteralStyles.DoubleQuoted = 1 -> Nickelony.CodeKit.Editor.Scanning.StringLiteralStyles
+Nickelony.CodeKit.Editor.Scanning.StringLiteralStyles.LongBracketQuoted = 32 -> Nickelony.CodeKit.Editor.Scanning.StringLiteralStyles
+Nickelony.CodeKit.Editor.Scanning.StringLiteralStyles.None = 0 -> Nickelony.CodeKit.Editor.Scanning.StringLiteralStyles
+Nickelony.CodeKit.Editor.Scanning.StringLiteralStyles.SingleQuoted = 2 -> Nickelony.CodeKit.Editor.Scanning.StringLiteralStyles
+Nickelony.CodeKit.Editor.Scanning.StringLiteralStyles.TripleDoubleQuoted = 8 -> Nickelony.CodeKit.Editor.Scanning.StringLiteralStyles
+Nickelony.CodeKit.Editor.Scanning.StringLiteralStyles.TripleSingleQuoted = 16 -> Nickelony.CodeKit.Editor.Scanning.StringLiteralStyles
+Nickelony.CodeKit.Editor.Scanning.StringLiteralStyles.VerbatimDoubleQuoted = 64 -> Nickelony.CodeKit.Editor.Scanning.StringLiteralStyles
+Nickelony.CodeKit.Editor.Themes.ThemeCatalog<TTheme>
+Nickelony.CodeKit.Editor.Themes.ThemeCatalog<TTheme>.DefaultTheme.get -> TTheme!
+Nickelony.CodeKit.Editor.Themes.ThemeCatalog<TTheme>.GetTheme(string? nameOrAlias) -> TTheme!
+Nickelony.CodeKit.Editor.Themes.ThemeCatalog<TTheme>.ThemeCatalog(System.Collections.Generic.IEnumerable<TTheme!>! themes, string! defaultThemeName, Nickelony.CodeKit.Editor.Themes.ThemeCatalogHooks<TTheme!> hooks) -> void
+Nickelony.CodeKit.Editor.Themes.ThemeCatalog<TTheme>.Themes.get -> System.Collections.Generic.IReadOnlyList<TTheme!>!
+Nickelony.CodeKit.Editor.Themes.ThemeCatalog<TTheme>.TryGetTheme(string? nameOrAlias, out TTheme? theme) -> bool
+Nickelony.CodeKit.Editor.Themes.ThemeCatalogHooks<TTheme>
+Nickelony.CodeKit.Editor.Themes.ThemeCatalogHooks<TTheme>.Deconstruct(out System.Func<TTheme!, string!>! GetName, out System.Func<TTheme!, System.Collections.Generic.IReadOnlyList<string!>?>? GetAliases) -> void
+Nickelony.CodeKit.Editor.Themes.ThemeCatalogHooks<TTheme>.GetAliases.get -> System.Func<TTheme!, System.Collections.Generic.IReadOnlyList<string!>?>?
+Nickelony.CodeKit.Editor.Themes.ThemeCatalogHooks<TTheme>.GetAliases.init -> void
+Nickelony.CodeKit.Editor.Themes.ThemeCatalogHooks<TTheme>.GetName.get -> System.Func<TTheme!, string!>!
+Nickelony.CodeKit.Editor.Themes.ThemeCatalogHooks<TTheme>.GetName.init -> void
+Nickelony.CodeKit.Editor.Themes.ThemeCatalogHooks<TTheme>.ThemeCatalogHooks() -> void
+Nickelony.CodeKit.Editor.Themes.ThemeCatalogHooks<TTheme>.ThemeCatalogHooks(System.Func<TTheme!, string!>! GetName, System.Func<TTheme!, System.Collections.Generic.IReadOnlyList<string!>?>? GetAliases = null) -> void
+const Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.DefaultBracketAutoCloseBefore = "\"'`;:.,=}])>" -> string!
+const Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.DefaultQuoteAutoCloseBefore = ";:.,=}])>" -> string!
+const Nickelony.CodeKit.Editor.Indentation.IndentationDetector.MaximumScannedLineCount = 10000 -> int
+const Nickelony.CodeKit.Editor.Indentation.IndentationOperations.MaximumSize = 1000 -> int
+override Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.ToString() -> string!
+override Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.ToString() -> string!
+override Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.AutoClosing.AutoClosingResult.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Comments.LineCommentEdit.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Comments.LineCommentRequest.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.FindReplace.SearchQuery.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions.ToString() -> string!
+override Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.ToString() -> string!
+override Nickelony.CodeKit.Editor.Indentation.IndentationDetection.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Indentation.IndentationRequest.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Media.ArgbColor.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Navigation.NavigationLocation.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlan.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Scanning.BlockCommentSyntax.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Scanning.CommentSpan.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Scanning.CommentSpan.ToString() -> string!
+override Nickelony.CodeKit.Editor.Scanning.CommentSyntax.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Themes.ThemeCatalogHooks<TTheme>.GetHashCode() -> int
+static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction.CreateInsert(string! closingText) -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction
+static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction.CreateSkip(string! closingText) -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction
+static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction.operator !=(Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction left, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction right) -> bool
+static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction.operator ==(Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction left, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction right) -> bool
+static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest.operator !=(Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest left, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest right) -> bool
+static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest.operator ==(Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest left, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest right) -> bool
+static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.Default.get -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions!
+static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.operator !=(Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions? left, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions? right) -> bool
+static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.operator ==(Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions? left, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions? right) -> bool
+static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.AngleBrackets.get -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair!
+static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.Backticks.get -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair!
+static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.Braces.get -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair!
+static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.Brackets.get -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair!
+static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.DoubleQuotes.get -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair!
+static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.Parentheses.get -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair!
+static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.SingleQuotes.get -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair!
+static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.operator !=(Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair? left, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair? right) -> bool
+static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.operator ==(Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair? left, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair? right) -> bool
+static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPlanner.TryPlanAction(in Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest request, out Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction action) -> bool
+static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPlanner.TryPlanPairDeletion(in Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest request, out Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair? pair) -> bool
+static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.operator !=(Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest left, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest right) -> bool
+static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.operator ==(Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest left, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest right) -> bool
+static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingResult.None.get -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingResult
+static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingResult.operator !=(Nickelony.CodeKit.Editor.AutoClosing.AutoClosingResult left, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingResult right) -> bool
+static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingResult.operator ==(Nickelony.CodeKit.Editor.AutoClosing.AutoClosingResult left, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingResult right) -> bool
+static Nickelony.CodeKit.Editor.Bookmarks.AdjacentBookmarkLineResolver.Resolve(System.Collections.Generic.IReadOnlyList<int>! bookmarkedLineNumbers, int currentLineNumber, bool searchForward) -> int?
+static Nickelony.CodeKit.Editor.Comments.LineCommentEdit.operator !=(Nickelony.CodeKit.Editor.Comments.LineCommentEdit left, Nickelony.CodeKit.Editor.Comments.LineCommentEdit right) -> bool
+static Nickelony.CodeKit.Editor.Comments.LineCommentEdit.operator ==(Nickelony.CodeKit.Editor.Comments.LineCommentEdit left, Nickelony.CodeKit.Editor.Comments.LineCommentEdit right) -> bool
+static Nickelony.CodeKit.Editor.Comments.LineCommentPlanner.TryCreateEdit(in Nickelony.CodeKit.Editor.Comments.LineCommentRequest request, out Nickelony.CodeKit.Editor.Comments.LineCommentEdit edit) -> bool
+static Nickelony.CodeKit.Editor.Comments.LineCommentRequest.operator !=(Nickelony.CodeKit.Editor.Comments.LineCommentRequest left, Nickelony.CodeKit.Editor.Comments.LineCommentRequest right) -> bool
+static Nickelony.CodeKit.Editor.Comments.LineCommentRequest.operator ==(Nickelony.CodeKit.Editor.Comments.LineCommentRequest left, Nickelony.CodeKit.Editor.Comments.LineCommentRequest right) -> bool
+static Nickelony.CodeKit.Editor.FindReplace.FindReplaceOperations.BuildPattern(string! findText, bool useRegex, bool matchWholeWord) -> string!
+static Nickelony.CodeKit.Editor.FindReplace.FindReplaceOperations.BuildRegexOptions(bool caseSensitive) -> System.Text.RegularExpressions.RegexOptions
+static Nickelony.CodeKit.Editor.FindReplace.FindReplaceOperations.CountMatches(string! text, Nickelony.CodeKit.Editor.FindReplace.SearchQuery query) -> int
+static Nickelony.CodeKit.Editor.FindReplace.FindReplaceOperations.FindAllMatches(string! text, Nickelony.CodeKit.Editor.FindReplace.SearchQuery query) -> System.Text.RegularExpressions.MatchCollection!
+static Nickelony.CodeKit.Editor.FindReplace.FindReplaceOperations.FindNextMatch(string! text, int startOffset, Nickelony.CodeKit.Editor.FindReplace.SearchQuery query) -> System.Text.RegularExpressions.Match?
+static Nickelony.CodeKit.Editor.FindReplace.FindReplaceOperations.FindPreviousMatch(string! text, int endOffset, Nickelony.CodeKit.Editor.FindReplace.SearchQuery query) -> System.Text.RegularExpressions.Match?
+static Nickelony.CodeKit.Editor.FindReplace.FindReplaceOperations.ReplaceAll(string! text, Nickelony.CodeKit.Editor.FindReplace.SearchQuery query, string! replacement) -> string!
+static Nickelony.CodeKit.Editor.FindReplace.SearchQuery.operator !=(Nickelony.CodeKit.Editor.FindReplace.SearchQuery left, Nickelony.CodeKit.Editor.FindReplace.SearchQuery right) -> bool
+static Nickelony.CodeKit.Editor.FindReplace.SearchQuery.operator ==(Nickelony.CodeKit.Editor.FindReplace.SearchQuery left, Nickelony.CodeKit.Editor.FindReplace.SearchQuery right) -> bool
+static Nickelony.CodeKit.Editor.Formatting.TrimTrailingWhitespaceFormatter.Instance.get -> Nickelony.CodeKit.Editor.Formatting.TrimTrailingWhitespaceFormatter!
+static Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions.Default.get -> Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions!
+static Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions.operator !=(Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions? left, Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions? right) -> bool
+static Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions.operator ==(Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions? left, Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions? right) -> bool
+static Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRuleSet.Create(string! name, System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRule!>! rules, System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingSpan!>! spans) -> Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRuleSet!
+static Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.operator !=(Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle? left, Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle? right) -> bool
+static Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.operator ==(Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle? left, Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle? right) -> bool
+static Nickelony.CodeKit.Editor.Indentation.IndentationDetection.operator !=(Nickelony.CodeKit.Editor.Indentation.IndentationDetection left, Nickelony.CodeKit.Editor.Indentation.IndentationDetection right) -> bool
+static Nickelony.CodeKit.Editor.Indentation.IndentationDetection.operator ==(Nickelony.CodeKit.Editor.Indentation.IndentationDetection left, Nickelony.CodeKit.Editor.Indentation.IndentationDetection right) -> bool
+static Nickelony.CodeKit.Editor.Indentation.IndentationDetector.Detect(System.ReadOnlySpan<char> text, bool defaultInsertSpaces, int defaultSize) -> Nickelony.CodeKit.Editor.Indentation.IndentationDetection
+static Nickelony.CodeKit.Editor.Indentation.IndentationOperations.BuildIndentation(string! currentLineIndentation, string! indentationUnit, int indentLevel) -> string!
+static Nickelony.CodeKit.Editor.Indentation.IndentationOperations.CreateIndentationUnit(bool convertTabsToSpaces, int indentationSize) -> string!
+static Nickelony.CodeKit.Editor.Indentation.IndentationOperations.TruncateIndentationByUnitLength(string! indentation, string! indentationUnit) -> string!
+static Nickelony.CodeKit.Editor.Indentation.IndentationPlanner.PlanResize(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int currentSize, int newSize) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>!
+static Nickelony.CodeKit.Editor.Indentation.IndentationPlanner.PlanToSpaces(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int tabSize) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>!
+static Nickelony.CodeKit.Editor.Indentation.IndentationPlanner.PlanToTabs(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int tabSize) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>!
+static Nickelony.CodeKit.Editor.Indentation.IndentationRequest.operator !=(Nickelony.CodeKit.Editor.Indentation.IndentationRequest left, Nickelony.CodeKit.Editor.Indentation.IndentationRequest right) -> bool
+static Nickelony.CodeKit.Editor.Indentation.IndentationRequest.operator ==(Nickelony.CodeKit.Editor.Indentation.IndentationRequest left, Nickelony.CodeKit.Editor.Indentation.IndentationRequest right) -> bool
+static Nickelony.CodeKit.Editor.Indentation.LineTextOperations.GetLeadingWhitespace(string! lineText) -> string!
+static Nickelony.CodeKit.Editor.Indentation.LineTextOperations.GetLeadingWhitespaceLength(string! lineText) -> int
+static Nickelony.CodeKit.Editor.Indentation.WhitespaceOperations.ConvertIndentationToSpaces(string! text, int tabSize) -> string!
+static Nickelony.CodeKit.Editor.Indentation.WhitespaceOperations.ConvertIndentationToTabs(string! text, int tabSize) -> string!
+static Nickelony.CodeKit.Editor.Indentation.WhitespaceOperations.ExpandTabs(string! text, int tabSize) -> string!
+static Nickelony.CodeKit.Editor.Indentation.WhitespaceOperations.ResizeIndentation(string! text, int currentSize, int newSize) -> string!
+static Nickelony.CodeKit.Editor.LineStatus.LineStatusIconOperations.GetTopWithinLine(double lineHeight, double firstRowHeight, double iconHeight) -> double
+static Nickelony.CodeKit.Editor.LineStatus.LineStatusIconOperations.Place(double boundsLeft, double boundsTop, double boundsWidth, double boundsHeight, double fontScale, double marginWidth) -> Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement
+static Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement.operator !=(Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement left, Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement right) -> bool
+static Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement.operator ==(Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement left, Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement right) -> bool
+static Nickelony.CodeKit.Editor.Media.ArgbColor.Black.get -> Nickelony.CodeKit.Editor.Media.ArgbColor
+static Nickelony.CodeKit.Editor.Media.ArgbColor.Blend(Nickelony.CodeKit.Editor.Media.ArgbColor first, Nickelony.CodeKit.Editor.Media.ArgbColor second, double ratio) -> Nickelony.CodeKit.Editor.Media.ArgbColor
+static Nickelony.CodeKit.Editor.Media.ArgbColor.FromRgb(byte r, byte g, byte b) -> Nickelony.CodeKit.Editor.Media.ArgbColor
+static Nickelony.CodeKit.Editor.Media.ArgbColor.TryParse(string? text, out Nickelony.CodeKit.Editor.Media.ArgbColor color) -> bool
+static Nickelony.CodeKit.Editor.Media.ArgbColor.White.get -> Nickelony.CodeKit.Editor.Media.ArgbColor
+static Nickelony.CodeKit.Editor.Media.ArgbColor.operator !=(Nickelony.CodeKit.Editor.Media.ArgbColor left, Nickelony.CodeKit.Editor.Media.ArgbColor right) -> bool
+static Nickelony.CodeKit.Editor.Media.ArgbColor.operator ==(Nickelony.CodeKit.Editor.Media.ArgbColor left, Nickelony.CodeKit.Editor.Media.ArgbColor right) -> bool
+static Nickelony.CodeKit.Editor.Navigation.NavigationLocation.operator !=(Nickelony.CodeKit.Editor.Navigation.NavigationLocation left, Nickelony.CodeKit.Editor.Navigation.NavigationLocation right) -> bool
+static Nickelony.CodeKit.Editor.Navigation.NavigationLocation.operator ==(Nickelony.CodeKit.Editor.Navigation.NavigationLocation left, Nickelony.CodeKit.Editor.Navigation.NavigationLocation right) -> bool
+static Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlan.operator !=(Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlan left, Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlan right) -> bool
+static Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlan.operator ==(Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlan left, Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlan right) -> bool
+static Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlanner.Plan<TSource>(TSource text, int lineCount, Nickelony.CodeKit.Editor.Navigation.NavigationLocation location) -> Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlan
+static Nickelony.CodeKit.Editor.Scanning.BlockCommentSyntax.operator !=(Nickelony.CodeKit.Editor.Scanning.BlockCommentSyntax left, Nickelony.CodeKit.Editor.Scanning.BlockCommentSyntax right) -> bool
+static Nickelony.CodeKit.Editor.Scanning.BlockCommentSyntax.operator ==(Nickelony.CodeKit.Editor.Scanning.BlockCommentSyntax left, Nickelony.CodeKit.Editor.Scanning.BlockCommentSyntax right) -> bool
+static Nickelony.CodeKit.Editor.Scanning.CommentOperations.EnumerateComments(System.ReadOnlySpan<char> text, Nickelony.CodeKit.Editor.Scanning.CommentSyntax syntax) -> Nickelony.CodeKit.Editor.Scanning.CommentSpanEnumerator
+static Nickelony.CodeKit.Editor.Scanning.CommentOperations.FindComment(System.ReadOnlySpan<char> text, Nickelony.CodeKit.Editor.Scanning.CommentSyntax syntax) -> Nickelony.CodeKit.Editor.Scanning.CommentSpan?
+static Nickelony.CodeKit.Editor.Scanning.CommentOperations.GetCodeEnd(System.ReadOnlySpan<char> text, Nickelony.CodeKit.Editor.Scanning.CommentSyntax syntax) -> int
+static Nickelony.CodeKit.Editor.Scanning.CommentOperations.GetCodeRange(System.ReadOnlySpan<char> text, Nickelony.CodeKit.Editor.Scanning.CommentSyntax syntax) -> Nickelony.CodeKit.Text.TextRange
+static Nickelony.CodeKit.Editor.Scanning.CommentOperations.IsBlankOrStartsWithLineComment(string? lineText, Nickelony.CodeKit.Editor.Scanning.CommentSyntax syntax) -> bool
+static Nickelony.CodeKit.Editor.Scanning.CommentOperations.MaskBlockComments(System.ReadOnlySpan<char> text, Nickelony.CodeKit.Editor.Scanning.CommentSyntax syntax) -> string!
+static Nickelony.CodeKit.Editor.Scanning.CommentOperations.MaskBlockComments(string! text, Nickelony.CodeKit.Editor.Scanning.CommentSyntax syntax) -> string!
+static Nickelony.CodeKit.Editor.Scanning.CommentOperations.MaskComments(System.ReadOnlySpan<char> text, Nickelony.CodeKit.Editor.Scanning.CommentSyntax syntax) -> string!
+static Nickelony.CodeKit.Editor.Scanning.CommentOperations.MaskComments(string! text, Nickelony.CodeKit.Editor.Scanning.CommentSyntax syntax) -> string!
+static Nickelony.CodeKit.Editor.Scanning.CommentOperations.RemoveBlockComments(System.ReadOnlySpan<char> text, Nickelony.CodeKit.Editor.Scanning.CommentSyntax syntax) -> string!
+static Nickelony.CodeKit.Editor.Scanning.CommentOperations.RemoveBlockComments(string! text, Nickelony.CodeKit.Editor.Scanning.CommentSyntax syntax) -> string!
+static Nickelony.CodeKit.Editor.Scanning.CommentOperations.RemoveComments(System.ReadOnlySpan<char> text, Nickelony.CodeKit.Editor.Scanning.CommentSyntax syntax) -> string!
+static Nickelony.CodeKit.Editor.Scanning.CommentOperations.RemoveComments(string! text, Nickelony.CodeKit.Editor.Scanning.CommentSyntax syntax) -> string!
+static Nickelony.CodeKit.Editor.Scanning.CommentSpan.operator !=(Nickelony.CodeKit.Editor.Scanning.CommentSpan left, Nickelony.CodeKit.Editor.Scanning.CommentSpan right) -> bool
+static Nickelony.CodeKit.Editor.Scanning.CommentSpan.operator ==(Nickelony.CodeKit.Editor.Scanning.CommentSpan left, Nickelony.CodeKit.Editor.Scanning.CommentSpan right) -> bool
+static Nickelony.CodeKit.Editor.Scanning.CommentSyntax.operator !=(Nickelony.CodeKit.Editor.Scanning.CommentSyntax left, Nickelony.CodeKit.Editor.Scanning.CommentSyntax right) -> bool
+static Nickelony.CodeKit.Editor.Scanning.CommentSyntax.operator ==(Nickelony.CodeKit.Editor.Scanning.CommentSyntax left, Nickelony.CodeKit.Editor.Scanning.CommentSyntax right) -> bool
+static Nickelony.CodeKit.Editor.Scanning.ContinuationMarkerProbe.EndsWithContinuationMarker(System.ReadOnlySpan<char> text, Nickelony.CodeKit.Editor.Scanning.CommentSyntax syntax, System.ReadOnlySpan<char> continuationMarker, bool markerMustBePrecededByWhitespace = false) -> bool
+static Nickelony.CodeKit.Editor.Scanning.ContinuationMarkerProbe.EndsWithContinuationMarker(System.ReadOnlySpan<char> text, Nickelony.CodeKit.Editor.Scanning.CommentSyntax syntax, char continuationMarker) -> bool
+~Nickelony.CodeKit.Editor.Themes.ThemeCatalogHooks<TTheme>.Equals(Nickelony.CodeKit.Editor.Themes.ThemeCatalogHooks<TTheme> other) -> bool
+~override Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction.ToString() -> string
+~override Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest.ToString() -> string
+~override Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.ToString() -> string
+~override Nickelony.CodeKit.Editor.AutoClosing.AutoClosingResult.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.AutoClosing.AutoClosingResult.ToString() -> string
+~override Nickelony.CodeKit.Editor.Comments.LineCommentEdit.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.Comments.LineCommentEdit.ToString() -> string
+~override Nickelony.CodeKit.Editor.Comments.LineCommentRequest.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.Comments.LineCommentRequest.ToString() -> string
+~override Nickelony.CodeKit.Editor.FindReplace.SearchQuery.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.FindReplace.SearchQuery.ToString() -> string
+~override Nickelony.CodeKit.Editor.Indentation.IndentationDetection.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.Indentation.IndentationDetection.ToString() -> string
+~override Nickelony.CodeKit.Editor.Indentation.IndentationRequest.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.Indentation.IndentationRequest.ToString() -> string
+~override Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.LineStatus.LineStatusIconPlacement.ToString() -> string
+~override Nickelony.CodeKit.Editor.Media.ArgbColor.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.Media.ArgbColor.ToString() -> string
+~override Nickelony.CodeKit.Editor.Navigation.NavigationLocation.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.Navigation.NavigationLocation.ToString() -> string
+~override Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlan.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.Navigation.NavigationLocationPlan.ToString() -> string
+~override Nickelony.CodeKit.Editor.Scanning.BlockCommentSyntax.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.Scanning.BlockCommentSyntax.ToString() -> string
+~override Nickelony.CodeKit.Editor.Scanning.CommentSpan.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.Scanning.CommentSyntax.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.Scanning.CommentSyntax.ToString() -> string
+~override Nickelony.CodeKit.Editor.Themes.ThemeCatalogHooks<TTheme>.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.Themes.ThemeCatalogHooks<TTheme>.ToString() -> string
+~static Nickelony.CodeKit.Editor.Themes.ThemeCatalogHooks<TTheme>.operator !=(Nickelony.CodeKit.Editor.Themes.ThemeCatalogHooks<TTheme> left, Nickelony.CodeKit.Editor.Themes.ThemeCatalogHooks<TTheme> right) -> bool
+~static Nickelony.CodeKit.Editor.Themes.ThemeCatalogHooks<TTheme>.operator ==(Nickelony.CodeKit.Editor.Themes.ThemeCatalogHooks<TTheme> left, Nickelony.CodeKit.Editor.Themes.ThemeCatalogHooks<TTheme> right) -> bool

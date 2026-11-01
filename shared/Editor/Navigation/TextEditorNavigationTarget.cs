@@ -1,22 +1,22 @@
-using Nickelony.IDEKit.Core.Navigation;
+using Nickelony.CodeKit.Editor.Navigation;
 using Nickelony.CodeKit.Text;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
-using Nickelony.IDEKit.AvaloniaEdit.Editing;
+using Nickelony.CodeKit.Editor.Avalonia.Editing;
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
-using Nickelony.IDEKit.AvalonEdit.Editing;
+using Nickelony.CodeKit.Editor.Wpf.Editing;
 #endif
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.Navigation;
+namespace Nickelony.CodeKit.Editor.Avalonia.Navigation;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.Navigation;
+namespace Nickelony.CodeKit.Editor.Wpf.Navigation;
 
 #endif
 

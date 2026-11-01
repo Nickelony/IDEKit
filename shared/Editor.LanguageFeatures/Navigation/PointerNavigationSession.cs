@@ -1,29 +1,29 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using Nickelony.IDEKit.LanguageFeatures.Navigation;
+using Nickelony.CodeKit.LanguageFeatures.Navigation;
 #if AVALONIAEDIT
 using Avalonia;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
-using Nickelony.IDEKit.AvaloniaEdit.Navigation;
-using Nickelony.IDEKit.AvaloniaEdit.Threading;
+using Nickelony.CodeKit.Editor.Avalonia.Navigation;
+using Nickelony.CodeKit.Editor.Avalonia.Threading;
 using PointerModifiers = Avalonia.Input.KeyModifiers;
 #else
 using System.Windows;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
-using Nickelony.IDEKit.AvalonEdit.Navigation;
-using Nickelony.IDEKit.AvalonEdit.Threading;
+using Nickelony.CodeKit.Editor.Wpf.Navigation;
+using Nickelony.CodeKit.Editor.Wpf.Threading;
 using PointerModifiers = System.Windows.Input.ModifierKeys;
 #endif
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Navigation;
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Navigation;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Navigation;
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Navigation;
 
 #endif
 

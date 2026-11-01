@@ -1,12 +1,12 @@
 #if AVALONIAKEYBINDINGS
 using Avalonia.Input;
 
-namespace Nickelony.KeyBindings.Avalonia;
+namespace Nickelony.Toolkit.KeyBindings.Avalonia;
 
 #else
 using System.Windows.Input;
 
-namespace Nickelony.KeyBindings.Wpf;
+namespace Nickelony.Toolkit.KeyBindings.Wpf;
 
 #endif
 

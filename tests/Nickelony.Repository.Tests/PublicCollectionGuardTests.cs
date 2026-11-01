@@ -87,42 +87,42 @@ public sealed class PublicCollectionGuardTests
 		),
 
 		(
-			"src/IDEKit/Nickelony.IDEKit.FileWatching/FileSnapshotTracker.cs: FileSnapshotTracker.CloneTrackedSnapshot",
+			"src/Toolkit/Nickelony.Toolkit.FileWatching/FileSnapshotTracker.cs: FileSnapshotTracker.CloneTrackedSnapshot",
 			"The method hands the caller a clone that the caller owns."
 		),
 
 		(
-			"src/IDEKit/Nickelony.IDEKit.FileWatching/FileSnapshotTracker.cs: FileSnapshotTracker.ReplaceTrackedSnapshotWithCurrent",
+			"src/Toolkit/Nickelony.Toolkit.FileWatching/FileSnapshotTracker.cs: FileSnapshotTracker.ReplaceTrackedSnapshotWithCurrent",
 			"The method hands the caller a clone that the caller owns."
 		),
 
 		(
-			"src/IDEKit/Nickelony.IDEKit.FileWatching/IFileSnapshotTracker.cs: IFileSnapshotTracker.CloneTrackedSnapshot",
+			"src/Toolkit/Nickelony.Toolkit.FileWatching/IFileSnapshotTracker.cs: IFileSnapshotTracker.CloneTrackedSnapshot",
 			"The method hands the caller a clone that the caller owns."
 		),
 
 		(
-			"src/IDEKit/Nickelony.IDEKit.FileWatching/IFileSnapshotTracker.cs: IFileSnapshotTracker.ReplaceTrackedSnapshotWithCurrent",
+			"src/Toolkit/Nickelony.Toolkit.FileWatching/IFileSnapshotTracker.cs: IFileSnapshotTracker.ReplaceTrackedSnapshotWithCurrent",
 			"The method hands the caller a clone that the caller owns."
 		),
 
 		(
-			"src/IDEKit/Nickelony.IDEKit.Workspace/FileSystem/WorkspaceTextCodec.cs: WorkspaceTextCodec.Encode",
+			"src/CodeKit/Nickelony.CodeKit.Documents/FileSystem/WorkspaceTextCodec.cs: WorkspaceTextCodec.Encode",
 			"The method returns the bytes of a file, which no host reads as a payload collection."
 		),
 
 		(
-			"src/KeyBindings/Nickelony.KeyBindings/Overrides/Entries/KeyBindingOverrideChord.cs: KeyBindingOverrideChord.Strokes",
+			"src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/Overrides/Entries/KeyBindingOverrideChord.cs: KeyBindingOverrideChord.Strokes",
 			"The override document keeps mutable lists for its serializer."
 		),
 
 		(
-			"src/KeyBindings/Nickelony.KeyBindings/Overrides/Entries/KeyBindingOverrideEntry.cs: KeyBindingOverrideEntry.Bindings",
+			"src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/Overrides/Entries/KeyBindingOverrideEntry.cs: KeyBindingOverrideEntry.Bindings",
 			"The override document keeps mutable lists for its serializer."
 		),
 
 		(
-			"src/KeyBindings/Nickelony.KeyBindings/Overrides/KeyBindingOverrides.cs: KeyBindingOverrides.Entries",
+			"src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/Overrides/KeyBindingOverrides.cs: KeyBindingOverrides.Entries",
 			"The override document keeps mutable lists for its serializer."
 		),
 

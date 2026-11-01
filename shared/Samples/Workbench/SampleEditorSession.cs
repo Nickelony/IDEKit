@@ -1,12 +1,12 @@
 using Microsoft.Extensions.Logging;
-using Nickelony.IDEKit.LanguageFeatures.Editing;
-using Nickelony.IDEKit.LanguageFeatures.Navigation;
+using Nickelony.CodeKit.LanguageFeatures.Editing;
+using Nickelony.CodeKit.LanguageFeatures.Navigation;
 #if AVALONIAEDIT
 using AvaloniaEdit;
-using Nickelony.IDEKit.AvaloniaEdit.Media;
+using Nickelony.CodeKit.Editor.Avalonia.Media;
 #else
 using ICSharpCode.AvalonEdit;
-using Nickelony.IDEKit.AvalonEdit.Media;
+using Nickelony.CodeKit.Editor.Wpf.Media;
 #endif
 
 namespace Nickelony.Samples;

@@ -1,13 +1,13 @@
 # Language-features guide
 
 A host consumes the language-features binding of either a WPF
-(`Nickelony.IDEKit.AvalonEdit.LanguageFeatures`) or Avalonia
-(`Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures`) Nickelony IDEKit editor.
+(`Nickelony.CodeKit.LanguageFeatures.Wpf`) or Avalonia
+(`Nickelony.CodeKit.LanguageFeatures.Avalonia`) Nickelony IDEKit editor.
 
 Both bind the language-feature controllers and services to their engine's editor, one feature per namespace, as
 [feature slices](#feature-slices) describes. Divergences are noted where real. The tier model is in the [editor binding guide](EditorBindingGuide.md), and the
 shared-source rules are in the [editor sharing guide](EditorSharingGuide.md). A running version of the wiring below is
-[`SampleLanguageSession`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Language/SampleLanguageSession.cs), which composes one collaborator per feature from the folder of that
+[`SampleLanguageSession`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Language/SampleLanguageSession.cs), which composes one collaborator per feature from the folder of that
 feature.
 
 ## Feature slices
@@ -21,7 +21,7 @@ base package to reference `LanguageFeatures` (dependency inversion). Editor-neut
 live in the base package; payload consumers live here.
 
 `SemanticTokensColorizer` and `ISemanticTokenStyleResolver` are the clearest case - they paint
-`Nickelony.IDEKit.LanguageFeatures.SemanticTokens.SemanticToken`.
+`Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken`.
 
 Presentation has two senses here, and the names keep them apart. A `...PresentationState` is what a feature
 shows now: the completion and signature help controllers expose it through a `CurrentPresentation` property, and
@@ -43,7 +43,7 @@ siblings for each controller, and `CompletionPresenterHooks` or `CodeActionMenuH
 stays declarative and new hooks can be added without growing the constructors.
 
 The controllers and their factories take their arguments in the order of
-[CONVENTIONS K2](https://github.com/Nickelony/LanguageServer/blob/main/CONVENTIONS.md#composition); a neutral
+[CONVENTIONS K2](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md#composition); a neutral
 controller takes the engine fact (a pointer source, a caret delegate) in place of the text area and its required
 dispatcher before the options. The hover, signature help and code-action controllers take the
 provider as a constructor argument, so a host does not rebuild the request in a callback; its hook builds the
@@ -175,7 +175,7 @@ The popups take their look as the `presentation` argument, a `HoverPresentationO
 `SignatureHelpPresentationOptions` that holds the popup theme, so a host restyles a popup with
 `new HoverPresentationOptions { Theme = HoverPopupTheme.Default with { MaxWidth = 480 } }`.
 `CompletionPresenter` and `CodeActionPresenter` take a `presentation` argument with their own bag, and the theme property of a presenter restyles it later. The options that time or steer requests stay in the
-options records of `Nickelony.IDEKit.LanguageFeatures.Controllers`.
+options records of `Nickelony.CodeKit.LanguageFeatures.Controllers`.
 
 The presenters own the details every host gets wrong:
 
@@ -374,7 +374,7 @@ their callbacks during teardown; only argument validation throws.
 Each debounce default lives on an options record: `RequestDebounceDelay` of `CompletionControllerOptions`,
 `SignatureHelpControllerOptions` and `CodeActionControllerOptions`, and `CompletionPresentationOptions.TooltipResolveDelay`
 for the tooltip, which the presenter debounces. The hover delay is
-`HoverPointerOptions.RestDelay` of `Nickelony.IDEKit.LanguageFeatures.Controllers.Hover`, because the binding's
+`HoverPointerOptions.RestDelay` of `Nickelony.CodeKit.LanguageFeatures.Controllers.Hover`, because the binding's
 pointer source decides when the pointer rests, and the hover controller has no options record.
 
 ## Completion window sizing and tooltips
@@ -466,8 +466,8 @@ in reverse order at the end of the scope. A decision the host computes outside a
 
 ```csharp
 // Also import the binding's Completion namespace.
-using Nickelony.IDEKit.LanguageFeatures.Completion;
-using Nickelony.IDEKit.LanguageFeatures.Controllers.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 
 using var completion = new CompletionPresenter(editor.TextArea, CompletionPresentationOptions.Default);
 
@@ -597,7 +597,7 @@ Diagnostic? diagnostic = diagnostics.FindAt(offset);
 - A pushed set is shown at the offsets it carries, in the text as it is now: the controller does not map it through
   the edits made since its producer read the text.
 - A source therefore delivers only a set for the text that the host last reported, as the
-  [`IDiagnosticsSource` contract](https://github.com/Nickelony/LanguageServer/blob/main/src/IDEKit/Nickelony.IDEKit.LanguageFeatures/Diagnostics/IDiagnosticsSource.cs)
+  [`IDiagnosticsSource` contract](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.LanguageFeatures/Diagnostics/IDiagnosticsSource.cs)
   says. `ProjectDiagnosticsSource` drops the result of an analysis that a later change superseded, and the
   language-server provider drops a payload that names another document version than the one it tracks.
 - A set reaches the controller one dispatcher turn after its source raised it, so an edit handled in between shows

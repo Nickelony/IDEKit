@@ -1,13 +1,13 @@
 using System.IO;
 using Nickelony.CodeKit.Text;
-using Nickelony.IDEKit.LanguageFeatures.Editing;
+using Nickelony.CodeKit.LanguageFeatures.Editing;
 #if AVALONIAEDIT
-using Nickelony.IDEKit.AvaloniaEdit.Threading;
+using Nickelony.CodeKit.Editor.Avalonia.Threading;
 
 namespace Nickelony.Samples.Avalonia.Tests;
 
 #else
-using Nickelony.IDEKit.AvalonEdit.Threading;
+using Nickelony.CodeKit.Editor.Wpf.Threading;
 
 namespace Nickelony.Samples.Wpf.Tests;
 

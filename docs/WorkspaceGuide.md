@@ -1,6 +1,6 @@
 # Workspace guide
 
-`Nickelony.IDEKit.Workspace` is the UI-framework-free document authority for the editor family. It owns
+`Nickelony.CodeKit.Documents` is the UI-framework-free document authority for the editor family. It owns
 logical document content, its persistence state, and the file operations behind it, and contains no view
 or editor types. It is the authority over the documents of a [workspace](ArchitectureGuide.md#workspace).
 
@@ -13,15 +13,15 @@ document change-set applier.
 The namespaces depend on each other in one direction, from the root outward, as the
 [namespace rule](ArchitectureGuide.md#namespaces) requires:
 
-- `Nickelony.IDEKit.Workspace` holds the failure record, the failure codes, and the options that every other
+- `Nickelony.CodeKit.Documents` holds the failure record, the failure codes, and the options that every other
   namespace shares.
-- `Nickelony.IDEKit.Workspace.FileSystem` holds file access, the text codec, and the file-format and stamp
+- `Nickelony.CodeKit.Documents.FileSystem` holds file access, the text codec, and the file-format and stamp
   types.
-- `Nickelony.IDEKit.Workspace.Documents` holds the document store, which builds on `FileSystem`.
-- `Nickelony.IDEKit.Workspace.Reloading` and `Nickelony.IDEKit.Workspace.Replacement` build on `Documents`, and
+- `Nickelony.CodeKit.Documents` holds the document store, which builds on `FileSystem`.
+- `Nickelony.CodeKit.Documents.Reloading` and `Nickelony.CodeKit.Documents.Replacement` build on `Documents`, and
   neither references the other.
 
-The file list of a quick open is the separate `Nickelony.IDEKit.Workspace.QuickPick` package, which references
+The file list of a quick open is the separate `Nickelony.Toolkit.QuickPick.Files` package, which references
 nothing of this one, so a host that only stores documents takes no quick-pick or file-watching package. The
 [quick pick guide](QuickPickGuide.md#files) owns it.
 
@@ -231,7 +231,7 @@ internal collaborator, described under [Store collaborators](#store-collaborator
 
 ### Deletion policy
 
-The store's delete members follow the policy on [`IWorkspaceFileSystem.DeleteAsync`](https://github.com/Nickelony/LanguageServer/blob/main/src/IDEKit/Nickelony.IDEKit.Workspace/FileSystem/IWorkspaceFileSystem.cs).
+The store's delete members follow the policy on [`IWorkspaceFileSystem.DeleteAsync`](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.Documents/FileSystem/IWorkspaceFileSystem.cs).
 A host that needs recoverable deletion (a trash folder or the Windows Shell recycle bin) supplies a
 `WorkspaceFileSystemDecorator` instead. A file delete on a directory reports `DeleteFailed` with the
 `IsDirectory` failure code, and a directory delete on a file reports `DeleteFailed` with `NotDirectory`.
@@ -239,7 +239,7 @@ A host that needs recoverable deletion (a trash folder or the Windows Shell recy
 ## Store collaborators
 
 The internal types of `WorkspaceDocumentStore` sit in the `Documents/Store` folder, which keeps the
-`Nickelony.IDEKit.Workspace.Documents` namespace. Each collaborator has one job:
+`Nickelony.CodeKit.Documents` namespace. Each collaborator has one job:
 
 - **`DocumentOpener`** loads a file as a tracked document and joins an open of the same path in flight.
 - **`DocumentPersister`** commits a document's content, reloads it from disk and resolves an external conflict.
@@ -579,7 +579,7 @@ A conflict is a reload that reports `ExternalFileConflict`: the document has uns
 reports `ExternalFileConflict` instead of being overwritten or adopted:
 
 ```csharp
-using Nickelony.IDEKit.Workspace.Documents;
+using Nickelony.CodeKit.Documents;
 
 async Task<WorkspaceDocumentConflictResolutionResult?> ReloadAndResolveAsync(
     IWorkspaceDocumentStore store,
@@ -606,11 +606,11 @@ async Task<WorkspaceDocumentConflictResolutionResult?> ReloadAndResolveAsync(
 
 A hook runs on the thread that started the pass until one hook completes asynchronously, and the hooks after
 that run on the thread pool, so a hook that touches the UI marshals itself. A host with a view coordinator
-takes its hooks from `WorkspaceViewReloadHooksFactory` of `Nickelony.IDEKit.Workspace.Views`: they have the
+takes its hooks from `WorkspaceViewReloadHooksFactory` of `Nickelony.CodeKit.Documents.Views`: they have the
 views publish their held-back edits, reload through the coordinator, resolve a conflict with the host's answer,
 and start the host's decision and failure callbacks on the dispatcher thread.
 
-A host that watches files with `Nickelony.IDEKit.FileWatching` queues the created and the changed files of each
+A host that watches files with `Nickelony.Toolkit.FileWatching` queues the created and the changed files of each
 `FileChangeBatch` (see the [file watching guide](FileWatchingGuide.md#reloading-changed-files)). The decision
 below stands for host code, with `dispatcher` the dispatcher that the view coordinator was constructed with:
 
@@ -627,8 +627,8 @@ _ = reloads.ProcessQueuedFilesAsync(lifetime);
 A hook that throws faults the task of its pass, so the discarded task above loses the exception. A host that wants to
 report it awaits the task inside a method that catches, as `SampleFileReloader` does.
 
-[`SampleFileReloader`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Documents/SampleFileReloader.cs) runs the passes for a file watcher, with the
-hooks [`SampleDocuments`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Documents/SampleDocuments.cs) decorates to move the change-marker baseline.
+[`SampleFileReloader`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleFileReloader.cs) runs the passes for a file watcher, with the
+hooks [`SampleDocuments`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleDocuments.cs) decorates to move the change-marker baseline.
 
 ## The document change-set applier
 
@@ -697,8 +697,8 @@ A producer that applies changes without format knowledge leaves both format valu
 ## Optional architecture
 
 No editor binding package references the document store, so an editor-only host does not take this package.
-A host that also wants an editor view kept in sync with the store adds `Nickelony.IDEKit.Workspace.Views` and
+A host that also wants an editor view kept in sync with the store adds `Nickelony.CodeKit.Documents.Views` and
 derives the view from its `WorkspaceDocumentTextViewBase`, which the
 [workspace views guide](WorkspaceViewsGuide.md#an-editor-view) covers. The
-[root README](https://github.com/Nickelony/LanguageServer/blob/main/README.md#package-notes-and-non-goals)
+[root README](https://github.com/Nickelony/Toolkit/blob/main/README.md#package-notes-and-non-goals)
 states the package boundary.

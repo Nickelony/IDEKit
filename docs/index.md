@@ -1,22 +1,22 @@
 # Nickelony IDE and language tooling
 
-Documentation for the `Nickelony.CodeKit.*`, `Nickelony.IDEKit.*`, `Nickelony.LanguageServer.*`,
-`Nickelony.Lsp.*`, `Nickelony.KeyBindings.*`, `Nickelony.QuickPick.*`, and `Nickelony.Toolkit.*` package families,
-and for `Nickelony.Matching`:
+Documentation for the `Nickelony.CodeKit.*`, `Nickelony.CodeKit.*`, `Nickelony.Lsp.*`,
+`Nickelony.Lsp.*`, `Nickelony.Toolkit.KeyBindings.*`, `Nickelony.Toolkit.QuickPick.*`, and `Nickelony.Toolkit.*` package families,
+and for `Nickelony.Toolkit.FuzzyMatching`:
 
 - `Nickelony.CodeKit.*` supplies the text model that code editors share: `Nickelony.CodeKit.Text` holds snapshots,
   ranges, positions, the edit kernel, line diffing, identifier boundaries and diagnostic spans, and references
   nothing.
-- `Nickelony.IDEKit.*` supplies the editor-neutral engines and language-feature contracts, document authority,
+- `Nickelony.CodeKit.*` supplies the editor-neutral engines and language-feature contracts, document authority,
   and the WPF and Avalonia editor bindings.
-- `Nickelony.LanguageServer.*` supplies an LSP client, a provider framework, and ready language packages that
+- `Nickelony.Lsp.*` supplies an LSP client, a provider framework, and ready language packages that
   implement the language-feature contracts over a real language server.
 - `Nickelony.Lsp.*` supplies the message types of the Language Server Protocol and the serializer options that read
   and write them, for a client or a server.
-- `Nickelony.KeyBindings.*` supplies a toolkit-neutral command and keyboard-shortcut system, with WPF and
+- `Nickelony.Toolkit.KeyBindings.*` supplies a toolkit-neutral command and keyboard-shortcut system, with WPF and
   Avalonia adapters, for any application with a command surface.
-- `Nickelony.QuickPick.*` supplies a toolkit-neutral quick pick for a command palette or a quick open, with WPF and
-  Avalonia windows, for any application. `Nickelony.Matching` supplies the fuzzy matching that it ranks with.
+- `Nickelony.Toolkit.QuickPick.*` supplies a toolkit-neutral quick pick for a command palette or a quick open, with WPF and
+  Avalonia windows, for any application. `Nickelony.Toolkit.FuzzyMatching` supplies the fuzzy matching that it ranks with.
 - `Nickelony.Toolkit.*` supplies leaf packages for any application: `Nickelony.Toolkit.AsyncCoordination` keeps
   asynchronous work consistent, and `Nickelony.Toolkit.LocalPaths` normalizes and compares local file-system paths.
 
@@ -28,28 +28,28 @@ page. The README of a package that a host uses directly gives its install comman
 
 - To show language features from a ready language package, read the
   [consumer integration guide](ConsumerIntegration.md) and the
-  [Lua package README](https://github.com/Nickelony/LanguageServer/blob/main/src/LanguageServer/Nickelony.LanguageServer.Lua/README.md).
+  [Lua package README](https://github.com/Nickelony/Toolkit/blob/main/src/Lsp/Nickelony.Lsp.Lua/README.md).
 - To install the LuaLS executable that the Lua package launches, read the
   [Lua guide](LuaGuide.md).
 - To install the Roslyn language server that the Roslyn package launches for C# and Visual Basic, read the
   [Roslyn guide](RoslynGuide.md).
 - To host an editor control, read the [editor usage guide](EditorUsageGuide.md) and the
-  [AvalonEdit](https://github.com/Nickelony/LanguageServer/blob/main/src/IDEKit/AvalonEdit/Nickelony.IDEKit.AvalonEdit/README.md)
+  [AvalonEdit](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Wpf/Nickelony.CodeKit.Editor.Wpf/README.md)
   or
-  [AvaloniaEdit](https://github.com/Nickelony/LanguageServer/blob/main/src/IDEKit/AvaloniaEdit/Nickelony.IDEKit.AvaloniaEdit/README.md)
+  [AvaloniaEdit](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Avalonia/Nickelony.CodeKit.Editor.Avalonia/README.md)
   package README.
 - To implement a provider for a new language, read the [provider authoring guide](ProviderAuthoring.md) and
-  the [Provider package README](https://github.com/Nickelony/LanguageServer/blob/main/src/LanguageServer/Nickelony.LanguageServer.Provider/README.md).
+  the [Provider package README](https://github.com/Nickelony/Toolkit/blob/main/src/Lsp/Nickelony.Lsp.Provider/README.md).
 - To add commands and keyboard shortcuts, read the [key bindings guide](KeyBindingsGuide.md) and the
-  [KeyBindings package README](https://github.com/Nickelony/LanguageServer/blob/main/src/KeyBindings/Nickelony.KeyBindings/README.md).
+  [KeyBindings package README](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/README.md).
 - To add a command palette, quick open or another quick pick, read the [quick pick guide](QuickPickGuide.md).
 - To rank a list of names by a typed query, read the [matching guide](MatchingGuide.md).
 - To track documents and their files without an editor, read the [workspace guide](WorkspaceGuide.md) and the
-  [Workspace package README](https://github.com/Nickelony/LanguageServer/blob/main/src/IDEKit/Nickelony.IDEKit.Workspace/README.md).
+  [Workspace package README](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.Documents/README.md).
 - To speak LSP to a server directly, read the [client guide](ClientGuide.md) and the
-  [Client package README](https://github.com/Nickelony/LanguageServer/blob/main/src/LanguageServer/Nickelony.LanguageServer.Client/README.md).
+  [Client package README](https://github.com/Nickelony/Toolkit/blob/main/src/Lsp/Nickelony.Lsp.Client/README.md).
 - To read or write the LSP messages in a client or a server, read the
-  [Protocol package README](https://github.com/Nickelony/LanguageServer/blob/main/src/Lsp/Nickelony.Lsp.Protocol/README.md).
+  [Protocol package README](https://github.com/Nickelony/Toolkit/blob/main/src/Lsp/Nickelony.Lsp.Protocol/README.md).
 - To see how the packages relate before you add a project, a reference or a namespace, read the
   [architecture guide](ArchitectureGuide.md).
 

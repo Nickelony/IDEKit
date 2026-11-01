@@ -24,32 +24,32 @@ public sealed class ParameterNameGuardTests
 		"tokens named for their job",
 
 		(
-			"src/IDEKit/Nickelony.IDEKit.FileWatching/FileChangeDispatcher.cs: FileChangeDispatcher..ctor(lifetimeToken)",
+			"src/Toolkit/Nickelony.Toolkit.FileWatching/FileChangeDispatcher.cs: FileChangeDispatcher..ctor(lifetimeToken)",
 			"The token is the lifetime of the owner, which ends the dispatch loop the type runs; it cancels no single call."
 		),
 
 		(
-			"src/LanguageServer/Nickelony.LanguageServer.Client/Lifecycle/HandshakeRunner.cs: HandshakeRunner.RunAsync(initializeCancellationToken)",
+			"src/Lsp/Nickelony.Lsp.Client/Lifecycle/HandshakeRunner.cs: HandshakeRunner.RunAsync(initializeCancellationToken)",
 			"The token cancels only the initialize request, and cancellationToken cancels the notifications that follow it."
 		),
 
 		(
-			"src/LanguageServer/Nickelony.LanguageServer.Client/ServerMessages/DiagnosticsCoalescer.cs: DiagnosticsCoalescer..ctor(lifetimeToken)",
+			"src/Lsp/Nickelony.Lsp.Client/ServerMessages/DiagnosticsCoalescer.cs: DiagnosticsCoalescer..ctor(lifetimeToken)",
 			"The token is the lifetime of the owner, which ends the drain loop the type runs; it cancels no single call."
 		),
 
 		(
-			"src/LanguageServer/Nickelony.LanguageServer.Client/ServerMessages/DrainWorker.cs: DrainWorker..ctor(lifetimeToken)",
+			"src/Lsp/Nickelony.Lsp.Client/ServerMessages/DrainWorker.cs: DrainWorker..ctor(lifetimeToken)",
 			"The token is the lifetime of the owner, which ends the drain loop the type runs; it cancels no single call."
 		),
 
 		(
-			"src/LanguageServer/Nickelony.LanguageServer.Client/ServerMessages/ServerMessageDispatcher.cs: ServerMessageDispatcher..ctor(lifetimeToken)",
+			"src/Lsp/Nickelony.Lsp.Client/ServerMessages/ServerMessageDispatcher.cs: ServerMessageDispatcher..ctor(lifetimeToken)",
 			"The token is the lifetime of the owner, which ends the drain loop the type runs; it cancels no single call."
 		),
 
 		(
-			"src/LanguageServer/Nickelony.LanguageServer.Client/ServerMessages/ServerMessageRouter.cs: ServerMessageRouter..ctor(lifetimeToken)",
+			"src/Lsp/Nickelony.Lsp.Client/ServerMessages/ServerMessageRouter.cs: ServerMessageRouter..ctor(lifetimeToken)",
 			"The token is the lifetime of the owner, which ends the routing the type runs; it cancels no single call."
 		)
 	);

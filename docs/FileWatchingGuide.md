@@ -1,19 +1,19 @@
 # File watching guide
 
-`Nickelony.IDEKit.FileWatching` watches the files of a workspace root, coalesces bursts of changes into batches,
+`Nickelony.Toolkit.FileWatching` watches the files of a workspace root, coalesces bursts of changes into batches,
 and reconciles the changes missed while a watcher was unavailable. This guide owns the debounce and retry
 policy, the supervisor and its recovery, the snapshot tracker, and the seams that substitute the engine.
 
 The package references only `Nickelony.Toolkit.LocalPaths`, for the local-path comparison, so a host adopts file
-watching without an editor or UI-framework dependency. `Nickelony.LanguageServer.Provider` builds its workspace
-watching on it, and `Nickelony.IDEKit.Workspace.QuickPick` builds the file list of its quick open on it. The reload coordinator of
+watching without an editor or UI-framework dependency. `Nickelony.Lsp.Provider` builds its workspace
+watching on it, and `Nickelony.Toolkit.QuickPick.Files` builds the file list of its quick open on it. The reload coordinator of
 `Workspace` takes paths and no batch, so a host connects a batch to it itself, as
 [Reloading changed files](#reloading-changed-files) shows.
 
 ## Example
 
 ```csharp
-using Nickelony.IDEKit.FileWatching;
+using Nickelony.Toolkit.FileWatching;
 
 FileWatchSpecification[] specifications = [new("*.cs", IncludeSubdirectories: true)];
 
@@ -139,7 +139,7 @@ produces a delta that does not match the changes of a substituted watcher.
 ## Reloading changed files
 
 A host that reloads documents queues the created and the changed files of a `FileChangeBatch` on a
-`FileReloadCoordinator<TDecision>` of `Nickelony.IDEKit.Workspace`, and skips the entries of kind `Deleted`. The dispatch
+`FileReloadCoordinator<TDecision>` of `Nickelony.CodeKit.Documents`, and skips the entries of kind `Deleted`. The dispatch
 queues the paths and starts a pass without awaiting it: a conflict prompt would stall the watcher, and an exception
 from the pass would count as a failed dispatch, which the watcher retries and then drops with its batch.
 

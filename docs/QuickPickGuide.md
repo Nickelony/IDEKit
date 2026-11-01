@@ -4,20 +4,20 @@ A quick pick is one input over one list. The text the user types picks a mode, t
 the controller filters them, previews the active one and accepts it. The command palette of VS Code is the `>`
 mode of a quick pick, and quick open is another mode of the same widget.
 
-The quick pick is a family of its own, `Nickelony.QuickPick` with a window per toolkit, and it references no editor, so a host with no editor, such as a
-3D view, takes a command palette with `Nickelony.KeyBindings` and nothing from IDEKit. This guide covers the mode
+The quick pick is a family of its own, `Nickelony.Toolkit.QuickPick` with a window per toolkit, and it references no editor, so a host with no editor, such as a
+3D view, takes a command palette with `Nickelony.Toolkit.KeyBindings` and nothing from IDEKit. This guide covers the mode
 contract, the controller, the window of each toolkit, the recipe for a command palette, the modes for files, open
 editors and lines, and the modes for symbols.
 
 ## Show a command palette
 
-`QuickPickController` in `Nickelony.QuickPick` holds the session. A presenter in `Nickelony.QuickPick.Wpf` or
-`Nickelony.QuickPick.Avalonia` shows the state of the controller in a window near the top of a host element. A host
+`QuickPickController` in `Nickelony.Toolkit.QuickPick` holds the session. A presenter in `Nickelony.Toolkit.QuickPick.Wpf` or
+`Nickelony.Toolkit.QuickPick.Avalonia` shows the state of the controller in a window near the top of a host element. A host
 builds both once, beside the window they belong to, and its shortcut handler only opens the session:
 
 ```csharp
-using Nickelony.QuickPick;
-using Nickelony.QuickPick.Wpf;   // or Nickelony.QuickPick.Avalonia
+using Nickelony.Toolkit.QuickPick;
+using Nickelony.Toolkit.QuickPick.Wpf;   // or Nickelony.Toolkit.QuickPick.Avalonia
 
 // When the window is created, on the UI thread. A command palette alone is one mode under the empty prefix.
 var controller = new QuickPickController(
@@ -130,7 +130,7 @@ internal sealed class NameQuickPickProvider(IReadOnlyList<string> names, Action<
   the description.
 - **An item that is not `IsEnabled` is listed dimmed.** It never becomes active and is never accepted.
 - **A query that leaves no item shows one row of `EmptyText`.** The row holds the
-  [`EmptyText`](https://github.com/Nickelony/LanguageServer/blob/main/src/QuickPick/Nickelony.QuickPick/IQuickPickProvider.cs)
+  [`EmptyText`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick/IQuickPickProvider.cs)
   of the provider, whose default the member states, cannot become active, and accepts nothing. An empty query shows no
   such row, and neither does a query whose answer failed.
 - **A group puts items under a separator.** Items with one `QuickPickGroup.Id` form a run. Runs are listed by
@@ -148,13 +148,13 @@ internal sealed class NameQuickPickProvider(IReadOnlyList<string> names, Action<
   delay than the controller's, and `null`, the default, keeps the delay of the controller.
 - **A host hook runs on the dispatcher thread when it may touch the UI.** A provider calls a hook before its first
   `await`, or after an `await` that resumes on the captured context (`.ConfigureAwait(true)`), and the doc of each hook
-  parameter says the thread it runs on ([C18](https://github.com/Nickelony/LanguageServer/blob/main/CONVENTIONS.md)).
+  parameter says the thread it runs on ([C18](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md)).
 
 A provider that keeps recent items returns a `RecentGroup`. The controller then records each accepted key and
 lists the recent items first under that group, in the order of use. A host that keeps the keys between runs
 passes an `IQuickPickRecentStore`, whose two members load and save a document of keys per mode. The controller
 owns the order and the capacity (`MaxRecentCount`), so a store only reads and writes, as the sample does in
-[`JsonQuickPickRecentStore`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/QuickPick/JsonQuickPickRecentStore.cs).
+[`JsonQuickPickRecentStore`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/QuickPick/JsonQuickPickRecentStore.cs).
 A store that throws is reported to the fault callback of the controller and costs the recent items, nothing else.
 
 ## Filtering and ranking
@@ -171,7 +171,7 @@ so a host that switches over it keeps a default branch.
 | `Words` | Splits the query into words and keeps the items whose label or description each word matches as a prefix, as word starts or as a substring, in any order of the words. | The provider's, with the recent items first. |
 
 `Words` is the filter of the command palette of VS Code. `Fuzzy` and `Path` use the `FuzzyMatcher` of
-`Nickelony.Matching`, and `Words` uses its `WordMatcher`; the [matching guide](MatchingGuide.md) owns what matches
+`Nickelony.Toolkit.FuzzyMatching`, and `Words` uses its `WordMatcher`; the [matching guide](MatchingGuide.md) owns what matches
 and what a score rewards, and a host can score its own lists with the same matcher. An empty query keeps the order
 of the provider, except that a provider with a recent group lists its recent items first.
 
@@ -181,7 +181,7 @@ of the provider, except that a provider with a recent group lists its recent ite
 - **`MaxItemCount` bounds the list after the ranking.** A list of many items is ranked on a pool thread, and a
   newer query cancels the ranking between two candidates.
 
-The highlight ranges of an item are `MatchRange` values of `Nickelony.Matching`, so a provider that filters by itself
+The highlight ranges of an item are `MatchRange` values of `Nickelony.Toolkit.FuzzyMatching`, so a provider that filters by itself
 sets them with the type its own matcher returns.
 
 ## Drive the controller
@@ -219,8 +219,8 @@ thread that created the controller.
 
 ## The command palette recipe
 
-The command mode maps the `CommandCatalog` of the key bindings to items. A host that takes `Nickelony.KeyBindings`,
-`Nickelony.QuickPick` and one toolkit window needs no package of IDEKit for it. A descriptor carries the `Title` and the
+The command mode maps the `CommandCatalog` of the key bindings to items. A host that takes `Nickelony.Toolkit.KeyBindings`,
+`Nickelony.Toolkit.QuickPick` and one toolkit window needs no package of IDEKit for it. A descriptor carries the `Title` and the
 `Category` of its command, and the service of the bindings supplies the shortcut text. A command without a title
 shows its serialized id.
 
@@ -264,9 +264,9 @@ query, and the other commands follow by title.
 A command that opens the palette gets a default binding such as
 Ctrl+Shift+P and F1, and its handler calls `controller.Open(">")`, or `controller.Open()` when the commands are the
 only mode. The sample wires all of this in
-[`CommandQuickPickProvider`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/QuickPick/CommandQuickPickProvider.cs)
+[`CommandQuickPickProvider`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/QuickPick/CommandQuickPickProvider.cs)
 and
-[`SampleQuickPick`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/QuickPick/SampleQuickPick.cs).
+[`SampleQuickPick`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/QuickPick/SampleQuickPick.cs).
 
 ## Quick open, open editors and go to line
 
@@ -276,11 +276,11 @@ editors mode answers `edt `, and the go to line mode answers `:`. Offer them bes
 `?` mode lists all of them:
 
 ```csharp
-using Nickelony.IDEKit.AvalonEdit.Navigation;   // or the AvaloniaEdit namespace
-using Nickelony.IDEKit.Core.Navigation;
-using Nickelony.IDEKit.LanguageFeatures.Controllers.Navigation;
-using Nickelony.IDEKit.Workspace.QuickPick;
-using Nickelony.QuickPick;
+using Nickelony.CodeKit.Editor.Wpf.Navigation;   // or the AvaloniaEdit namespace
+using Nickelony.CodeKit.Editor.Navigation;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
+using Nickelony.Toolkit.QuickPick.Files;
+using Nickelony.Toolkit.QuickPick;
 
 SynchronizationContext context = SynchronizationContext.Current!;   // on the UI thread
 
@@ -313,11 +313,11 @@ IReadOnlyList<OpenTabDescriptor> ListTabs() =>
 
 The host opens the files mode with Ctrl+P and the go to line mode with Ctrl+G by calling `controller.Open()` and
 `controller.Open(":")`. The samples wire all of this in
-[`SampleQuickPick`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/QuickPick/SampleQuickPick.cs).
+[`SampleQuickPick`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/QuickPick/SampleQuickPick.cs).
 
 ### Files
 
-`WorkspaceFileQuickPickProvider` in the `Nickelony.IDEKit.Workspace.QuickPick` package lists the files below the
+`WorkspaceFileQuickPickProvider` in the `Nickelony.Toolkit.QuickPick.Files` package lists the files below the
 workspace roots and opens the one the user accepts through `openFileAsync`, which receives a
 `WorkspaceFileOpenRequest`. The package references no document store. The `LocalPathComparisonPolicy` argument is
 the one that the store of the host uses (`store.Options.PathComparison`), so the list and the documents agree on
@@ -373,7 +373,7 @@ canceled. `reportFault` receives each failure the provider contained, such as a 
 
 ### Open editors
 
-`OpenEditorsQuickPickProvider` in `Nickelony.IDEKit.LanguageFeatures.Controllers.Navigation` lists the tabs that `listOpenTabs` returns,
+`OpenEditorsQuickPickProvider` in `Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation` lists the tabs that `listOpenTabs` returns,
 in that order, so a host that orders its tabs by recent use gets the order of VS Code. A row shows the title, the
 folder of the document and the unsaved text, and a query matches the title and the folder as a path.
 
@@ -382,13 +382,13 @@ are several roots, as the files mode shows it: `OpenEditorsQuickPickOptions.Root
 document outside them shows the folder of its own path. `UnsavedText` and the icon key work as in the files mode.
 
 Accepting a row calls `activate` with the `OpenTabDescriptor` of the tab, whose `Tag` the host set to find the tab again.
-The descriptor is a type of `Nickelony.QuickPick`, so the files mode takes the same list of tabs.
+The descriptor is a type of `Nickelony.Toolkit.QuickPick`, so the files mode takes the same list of tabs.
 Two tabs of one document, such as the views of a split, share a `DocumentId` and get distinct keys.
 
 ### Go to line
 
-`GoToLineQuickPickProvider` in `Nickelony.IDEKit.LanguageFeatures.Controllers.Navigation` reads the text after `:` as `line` or
-`line:column`, the way `LineColumnQuery.TryParse` of `Nickelony.QuickPick` does, which the files mode uses for the `:12` after a name. The numbers are one-based, the whitespace around them is
+`GoToLineQuickPickProvider` in `Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation` reads the text after `:` as `line` or
+`line:column`, the way `LineColumnQuery.TryParse` of `Nickelony.Toolkit.QuickPick` does, which the files mode uses for the `:12` after a name. The numbers are one-based, the whitespace around them is
 ignored, and a column after the colon is optional. A line past the end of the document clamps to the last line, a
 column past the end of the line clamps to the position after its last character, and a number too large for an
 integer counts as the end.
@@ -400,7 +400,7 @@ integer counts as the end.
 - **The hint.** Text that is no position lists one dimmed row with the line and column the caret had before the
   preview and the range of lines. A host without an open editor returns `null` from `getTarget`, and the row asks
   for a file.
-- **The target.** The mode moves the caret through `IEditorNavigationTarget` of `Nickelony.IDEKit.Core.Navigation`:
+- **The target.** The mode moves the caret through `IEditorNavigationTarget` of `Nickelony.CodeKit.Editor.Navigation`:
   the line count, the length of a line, the caret, `MoveCaret`, `SelectRange` for a mode that previews a range, and
   the pair of `SaveView` and `RestoreView` around the moves.
 - **The implementation.** `TextEditorNavigationTarget` in the `Navigation` namespace of each base binding implements
@@ -412,13 +412,13 @@ integer counts as the end.
 ## Symbols
 
 `DocumentSymbolQuickPickProvider` and `WorkspaceSymbolQuickPickProvider` in
-`Nickelony.IDEKit.LanguageFeatures.Controllers.DocumentSymbols` and `...WorkspaceSymbols` list symbols, because they drive `IDocumentSymbolProvider` and
+`Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols` and `...WorkspaceSymbols` list symbols, because they drive `IDocumentSymbolProvider` and
 `IWorkspaceSymbolProvider`. The mode `@` lists the symbols of the active document, `@:` lists them grouped by kind, and
 `#` searches the symbols of the workspace. Register them beside the other modes, and the `?` mode lists them too:
 
 ```csharp
-using Nickelony.IDEKit.LanguageFeatures.Controllers.DocumentSymbols;
-using Nickelony.IDEKit.LanguageFeatures.Controllers.WorkspaceSymbols;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols;
 
 SymbolDocumentDescriptor? DescribeActiveDocument() =>
     activeTab?.Outline is { } outline
@@ -442,7 +442,7 @@ var controller = new QuickPickController(
 
 The host opens `@` with Ctrl+Shift+O and `#` with Ctrl+T by calling `controller.Open("@")` and `controller.Open("#")`.
 The samples wire all of this in
-[`SampleQuickPick`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/QuickPick/SampleQuickPick.cs).
+[`SampleQuickPick`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/QuickPick/SampleQuickPick.cs).
 Every hook above runs on the dispatcher thread, so it may touch the UI. The only exception is the `reportFault`
 callback of the files mode, whose doc names the threads it runs on.
 
@@ -488,7 +488,7 @@ callback of the files mode, whose doc names the threads it runs on.
 - **A blank query** sends nothing and lists nothing, because a server may answer it with every symbol of its
   workspace, as LuaLS does.
 - **The mode waits after typing** before it asks, as VS Code does, because each query costs a request per server; the
-  [`QueryDebounceDelay`](https://github.com/Nickelony/LanguageServer/blob/main/src/IDEKit/Nickelony.IDEKit.LanguageFeatures.Controllers/WorkspaceSymbols/WorkspaceSymbolQuickPickOptions.cs)
+  [`QueryDebounceDelay`](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers/WorkspaceSymbols/WorkspaceSymbolQuickPickOptions.cs)
   option states the delay.
 - **Several servers.** The mode asks all providers at once and lists their symbols in the order of `getProviders`, each
   provider's symbols in the order it gave them.
@@ -516,14 +516,14 @@ callback of the files mode, whose doc names the threads it runs on.
 Every text that a library mode shows is an option of its `...QuickPickOptions` type with its default stated on the
 member, so a host localizes it. Each of those types carries the `Name` and `Placeholder` of its mode, every one
 but `GoToLineQuickPickOptions` its `EmptyText`, because the go to line mode always lists a row, and beside them the hints, the separators and the joiners that the type documents, as
-[`OpenEditorsQuickPickOptions`](https://github.com/Nickelony/LanguageServer/blob/main/src/IDEKit/Nickelony.IDEKit.LanguageFeatures.Controllers/Navigation/OpenEditorsQuickPickOptions.cs)
+[`OpenEditorsQuickPickOptions`](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers/Navigation/OpenEditorsQuickPickOptions.cs)
 shows. The list of modes takes its hint and its empty row from `QuickPickControllerOptions.HelpModePlaceholder` and
 `HelpModeEmptyText`. A text that holds numbers is a composite format string. A `null` separator text hides the
 separator.
 
 ## The window
 
-`QuickPickPresenter` of `Nickelony.QuickPick.Wpf` or `Nickelony.QuickPick.Avalonia` is a text box over a
+`QuickPickPresenter` of `Nickelony.Toolkit.QuickPick.Wpf` or `Nickelony.Toolkit.QuickPick.Avalonia` is a text box over a
 virtualized list in a popup, placed against a host element, which is a `UIElement` in WPF and a `Control` in
 Avalonia. The window needs no editor, so a host places it against any element of its window. The presenter takes a
 `QuickPickTheme` and optional `QuickPickPresenterHooks`:

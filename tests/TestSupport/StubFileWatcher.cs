@@ -1,4 +1,4 @@
-using Nickelony.IDEKit.FileWatching;
+using Nickelony.Toolkit.FileWatching;
 
 namespace Nickelony.Testing;
 

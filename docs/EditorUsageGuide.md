@@ -1,7 +1,7 @@
 # Editor usage guide
 
 This guide is for a host consuming a Nickelony IDEKit editor binding. The WPF binding is
-`Nickelony.IDEKit.AvalonEdit`; the cross-platform binding is `Nickelony.IDEKit.AvaloniaEdit`. Both
+`Nickelony.CodeKit.Editor.Wpf`; the cross-platform binding is `Nickelony.CodeKit.Editor.Avalonia`. Both
 expose the same surface over their engine's editor control, except where the engine forces a difference.
 Two examples are the completion tooltip, which only the WPF binding exposes (query
 `CompletionPresenter.IsTooltipSupported`; see
@@ -10,8 +10,8 @@ Two examples are the completion tooltip, which only the WPF binding exposes (que
 the `PointerEventArgs` that carries the position in Avalonia. The wiring below reads the same in either.
 
 The sample hosts wire these services to a running editor: see
-[`SampleEditingFeatures`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Editing/SampleEditingFeatures.cs) for typing assistance and
-[`SampleLineStatus`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Editing/SampleLineStatus.cs) for bookmarks and change markers.
+[`SampleEditingFeatures`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Editing/SampleEditingFeatures.cs) for typing assistance and
+[`SampleLineStatus`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Editing/SampleLineStatus.cs) for bookmarks and change markers.
 
 The [editor binding guide](EditorBindingGuide.md) covers the structure of the binding packages and adding a new
 binding.
@@ -118,7 +118,7 @@ instead of persisting an empty set that would delete the sidecar.
 `ClearBookmarks` binds the tracker to the current document first, so a cleared set can be persisted
 for it.
 
-Persistence is optional. `Nickelony.IDEKit.Core.Bookmarks` ships `IBookmarkStore` with
+Persistence is optional. `Nickelony.CodeKit.Editor.Bookmarks` ships `IBookmarkStore` with
 `BookmarkSidecarStore`; a host restores bookmarks by passing one-based line numbers to
 `BookmarkTracker.RestoreBookmarks`, or through `BookmarkTracker.RestoreFrom`, which leaves
 the tracker unchanged when the store reports a failed load. A host saves through `SaveTo`, which
@@ -142,7 +142,7 @@ editor.TextArea.LeftMargins.Add(new BookmarkMargin(bookmarks));
 
 ## Change markers
 
-`ChangeMarkerMargin` is driven by a pluggable `ILineStatusSource` from `Nickelony.IDEKit.Core.LineStatus`.
+`ChangeMarkerMargin` is driven by a pluggable `ILineStatusSource` from `Nickelony.CodeKit.Editor.LineStatus`.
 The built-in `UnsavedChangesTracker` marks the lines that differ from a recorded baseline: deletion-only
 edits mark nothing, and a final line terminator is part of the comparison, so adding one marks the
 trailing empty line. Line terminators are normalized before comparison, so CRLF, LF, and lone CR compare
@@ -236,7 +236,7 @@ editor.ConvertLineTerminators(LineTerminatorStyle.Lf);
 ## Highlighting
 
 `RegexHighlightingDefinition` builds a validated `RegexHighlightingRuleSet` from regex-based rules and
-delimiter-based spans (the neutral model lives in `Nickelony.IDEKit.Core.Highlighting`) and converts it
+delimiter-based spans (the neutral model lives in `Nickelony.CodeKit.Editor.Highlighting`) and converts it
 to the engine's rule set. A definition over live data rebuilds lazily when its cache version changes, and the
 editor does not observe a rebuild by itself, so the host refreshes it from `RuleSetChanged`. The event is raised
 on the thread that triggered the rebuild, so the handler marshals to the editor's thread:
@@ -294,7 +294,7 @@ the margin brushes, geometry, and metrics, the diagnostic pens, and the default 
     `AutoClosingTrackingMode.TrackedOnly`. Under that mode, both apply only to closing text the service
     inserted and tracked itself. A host that applies resolutions through its own edit path selects
     `Always` or `Never` instead.
-- The engine-independent contracts live in the toolkit-neutral `Nickelony.IDEKit.Core` package:
+- The engine-independent contracts live in the toolkit-neutral `Nickelony.CodeKit.Editor` package:
   `IIndentationPolicy`/`IndentationRequest`, `BookmarkSidecarStore`, and `LineCommentPlanner`.
 
 ## Provided by the engine

@@ -1,6 +1,6 @@
 # Core guide
 
-`Nickelony.IDEKit.Core` holds the editor-neutral engines that bindings and hosts call, over the text model of
+`Nickelony.CodeKit.Editor` holds the editor-neutral engines that bindings and hosts call, over the text model of
 `Nickelony.CodeKit.Text`, whose conventions the [Text guide](TextGuide.md) owns. This guide covers the conventions
 of those engines, comment and string scanning, the behavior rules of auto-closing, find and replace,
 indentation, and bookmarks, and the trade-offs the package accepts deliberately. The types of every other area

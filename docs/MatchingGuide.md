@@ -1,6 +1,6 @@
 # Matching guide
 
-`Nickelony.Matching` scores text against a query for any list that filters as the user types. `FuzzyMatcher` is the
+`Nickelony.Toolkit.FuzzyMatching` scores text against a query for any list that filters as the user types. `FuzzyMatcher` is the
 subsequence matcher of the quick open of VS Code, and `WordMatcher` is the word matcher of its command palette. The
 package references nothing, and the [quick pick](QuickPickGuide.md) builds its filter modes on it.
 
@@ -10,7 +10,7 @@ A host constructs the matcher when the text changes and scores every candidate w
 prepared once:
 
 ```csharp
-using Nickelony.Matching;
+using Nickelony.Toolkit.FuzzyMatching;
 
 var matcher = new FuzzyMatcher("fmtdoc");
 

@@ -6,7 +6,7 @@ namespace Nickelony.Repository.Tests;
 /// <summary>Locates the repository root that the guard reads.</summary>
 internal static class RepositoryPaths
 {
-	private const string SolutionFile = "Nickelony.IDEKit.slnx";
+	private const string SolutionFile = "Nickelony.slnx";
 
 	/// <summary>Finds the root by walking up for the solution file, and fails when it is absent.</summary>
 	internal static string Root()

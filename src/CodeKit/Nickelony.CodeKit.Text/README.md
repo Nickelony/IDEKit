@@ -3,7 +3,7 @@
 **The text model of a code editor**: immutable snapshots, ranges and positions, an offset-based edit kernel, line diffing, identifier boundaries and diagnostic spans, targeting `net8.0` with nullable reference types.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.CodeKit.Text.svg)](https://www.nuget.org/packages/Nickelony.CodeKit.Text)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/LanguageServer/blob/main/LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
 An editor, a language-server provider and a formatter all need to agree on what an offset, a line and a line terminator are. This package holds that agreement and nothing else: it references no other package, so a host with no editor control takes it as it is. The namespaces are the inventory, and the editor engines, the language-feature contracts and the document store build on it.
@@ -43,7 +43,7 @@ TextPosition position = TextLineMap.Build(text).GetPosition(19);       // Line 1
 - **The line rules are public.** `LineTerminators`, `TextLineEnumerator`, `WhitespaceScan` and `EscapeRunProbe` give a host's own scanner the terminator, line, space-and-tab and escape-run rules that the snapshots follow. The two `ref struct` types cannot cross an `await` or sit in a field.
 - **A `default` `TextIncrementalEdit` carries `null` text.** Build an edit through its constructor, because the kernel reports a `null` text as a preparation issue.
 
-See the [guide](https://github.com/Nickelony/LanguageServer/blob/main/docs/TextGuide.md) for the conventions, the choice between the line-shaped inputs, the edit kernel and the deliberate trade-offs.
+See the [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/TextGuide.md) for the conventions, the choice between the line-shaped inputs, the edit kernel and the deliberate trade-offs.
 
 ## License
 

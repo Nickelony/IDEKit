@@ -107,7 +107,7 @@ whose event or delegate type differs per engine, or a divergence at three or mor
 
 Done when the guide states the triggers and each seam in the bindings meets one of them or is folded into its caller.
 
-## Nickelony.LanguageServer.Client
+## Nickelony.Lsp.Client
 
 ### CLIENT-1 - Host seams for show-document, telemetry and dynamic registration
 **P3 · feature**
@@ -236,7 +236,7 @@ Done when `Provider` sends its requests through the facade, covered by a client 
 **P3 · platform**
 
 Move the internal `WindowsJobObject` out of the neutral `Client` package into a
-`Nickelony.LanguageServer.Client.Windows` (or shared platform) package. Client keeps its default kill-on-close
+`Nickelony.Lsp.Client.Windows` (or shared platform) package. Client keeps its default kill-on-close
 guard on Windows, so the new package is an implementation detail that Client depends on, and a host sees the
 same guard without referencing it.
 
@@ -283,7 +283,7 @@ defaults read for every entry. Read the defaults once per list.
 
 Done when a large completion list is deserialized with one defaults read, covered by a test.
 
-## Nickelony.LanguageServer.Provider
+## Nickelony.Lsp.Provider
 
 ### PROVIDER-5 - Deferred-close move bound
 **P3 · bug**
@@ -481,12 +481,12 @@ one word, keeping "slot" for at most one of them.
 
 Done when "slot" names one concept across the provider package and its guide.
 
-## Nickelony.LanguageServer.Lua
+## Nickelony.Lsp.Lua
 
 ### LUA-1 - Workspace-edit resource operations
 **P3 · feature**
 
-`WorkspaceEdit` (Nickelony.IDEKit.LanguageFeatures) represents text edits only, so a rename edit that carries
+`WorkspaceEdit` (Nickelony.CodeKit.LanguageFeatures) represents text edits only, so a rename edit that carries
 file create, rename or delete operations is dropped whole. `docs/LuaGuide.md` lists the limitation, and code
 actions drop only the affected action. If a host needs resource operations end to end, extend the edit model
 with new members beside the text edits, and return such an edit only to a host that opts in, because a host
@@ -503,7 +503,7 @@ The default startup-failure messages of the provider and the `Unknown Lua diagno
 English strings authored by the library and surfaced through its events and diagnostics. Carry structured
 failure data (or host-supplied copy) when a host needs to localize or restyle them.
 
-## Nickelony.LanguageServer.Roslyn
+## Nickelony.Lsp.Roslyn
 
 ### ROSLYN-1 - Interpret the client-side code-action commands
 **P3 · feature**
@@ -521,7 +521,7 @@ offers the nested and fix-all actions only when a new init-only option asks for 
 Done when the Roslyn package offers the nested actions of an issue and a fix-all action with the option set and omits
 them without it, and applying one changes the documents, covered by a Roslyn test against a scripted client.
 
-## Nickelony.LanguageServer.Provider.Abstractions
+## Nickelony.Lsp.Provider.Abstractions
 
 ### ABS-2 - Formatting options extension
 **P3 · feature**
@@ -556,7 +556,7 @@ alternative would be a new init-only property beside it.
 
 Done when a measurement of the copy cost on a large document decides whether a snapshot alternative is needed.
 
-## Nickelony.IDEKit.Core
+## Nickelony.CodeKit.Editor
 
 ### CORE-1 - `IncrementalLineStateCache` span-based transition delegate
 **P3 · perf · blocked**
@@ -683,7 +683,7 @@ sets from Ctrl+Enter and the request carries to the provider, and let the files 
 Done when a presenter test in each binding presses Ctrl+Enter and the provider sees the flag, the sample opens the file in its second group,
 and a P12 drive does it in both sample heads.
 
-## Nickelony.IDEKit.Workspace, Workspace.Views and Workspace.QuickPick
+## Nickelony.CodeKit.Documents, Workspace.Views and Workspace.QuickPick
 
 ### WS-2 - Windows/macOS alias canonicalization
 **P3 · feature**
@@ -872,7 +872,7 @@ logger behaves as before.
 
 The file list reads the local disk through `Directory.Enumerate` and a `FileWatcher`, while the document store reads through
 `IWorkspaceFileSystem`. A host with a virtual or remote file system lists nothing. `IWorkspaceFileSystem` has no enumeration or watch
-member and a host implements it, and `Nickelony.IDEKit.Workspace.QuickPick` may not reference the Workspace package. So define
+member and a host implements it, and `Nickelony.Toolkit.QuickPick.Files` may not reference the Workspace package. So define
 enumeration and watching as interfaces in a package both can take, such as Core, which a host's `IWorkspaceFileSystem` implementation
 also implements. Let the provider take one through an init-only property of `WorkspaceFileQuickPickOptions`, use it for the
 enumeration, the existence checks and the watcher, and keep the local disk as the default.
@@ -913,13 +913,13 @@ Done when the test fails with the guard removed.
 ### WS-60 - Pin the symlink policy of writes and moves
 **P3 · test**
 
-`docs/WorkspaceGuide.md` says that writes and moves do not follow symlinks, and no test in `Nickelony.IDEKit.Workspace.Tests`
+`docs/WorkspaceGuide.md` says that writes and moves do not follow symlinks, and no test in `Nickelony.CodeKit.Documents.Tests`
 creates one. Add tests that write through and move a path that is a symlink, for a file and a directory link, and skip them
 where the process may not create a link.
 
 Done when a test fails if a write or a move follows the link.
 
-## Nickelony.IDEKit.AvalonEdit family
+## Nickelony.CodeKit.Editor.Wpf family
 
 ### EDITOR-1 - Code-action document text copy
 **P2 · perf**
@@ -1225,8 +1225,8 @@ a host reports visible latency on large freshly opened documents.
 
 `TextMateTypefaceCache` (the TextMate binding packages) and `DerivedTypefaceCache` (the LanguageFeatures binding packages) are two internal
 copies of one cache of the typeface that a style's bold and italic settings derive from a base typeface, because a shipped package reads no
-other package's internals. Make it one public type next to `TextRunStyleApplier` in `Nickelony.IDEKit.AvalonEdit.Rendering` and
-`Nickelony.IDEKit.AvaloniaEdit.Rendering`, with a direct test, and delete both copies.
+other package's internals. Make it one public type next to `TextRunStyleApplier` in `Nickelony.CodeKit.Editor.Wpf.Rendering` and
+`Nickelony.CodeKit.Editor.Avalonia.Rendering`, with a direct test, and delete both copies.
 
 Done when one cache serves both colorizers and neither internal copy remains.
 
@@ -1377,7 +1377,7 @@ only if a consumer needs it. The bounds become configurable only when a consumer
 **P4 · feature**
 
 The AvaloniaEdit viewer sets `IsTabStop` from `AllowContentInteraction`
-(`src/IDEKit/AvaloniaEdit/Nickelony.IDEKit.AvaloniaEdit.Markdown/MarkdownRenderer.cs`), but the code-block editors
+(`src/CodeKit/Avalonia/Nickelony.CodeKit.Markdown.Avalonia/MarkdownRenderer.cs`), but the code-block editors
 never take a tab stop. `MarkdownCodeBlockFactory` (`shared/Editor.Markdown/MarkdownCodeBlockFactory.Common.cs`) sets
 `IsTabStop = false` on the editor and its text area. Decide whether a host needs code-block editors in the tab
 order; if it does, add an option on `MarkdownRenderOptions`.
@@ -1456,7 +1456,7 @@ both sample heads decides first whether moving the pointer onto the popup counts
 Done when a drive of both sample heads moves the pointer from a hover target onto the popup and reads it, the popup
 closes once the pointer leaves both, and a test pins each default.
 
-## Nickelony.IDEKit.LanguageFeatures and LanguageFeatures.Controllers
+## Nickelony.CodeKit.LanguageFeatures and LanguageFeatures.Controllers
 
 ### INTEL-1 - Snippet parser linearization
 **P3 · perf**
@@ -1554,7 +1554,7 @@ Done when a test parses each known trigger name through `FromIdentifier` and get
 case-insensitive substring, so a server that ranks by fuzzy match, such as LuaLS, loses the items that hold the word
 only as a subsequence. A host can pass its own `CompletionItemFilter` to the kernel, but the editor list may filter the
 same items again against `ICompletionData.Text`, and no public option reaches that second filter. Keep the substring
-filter as the default, add `CompletionFilter.FilterByFuzzyWord` over `Nickelony.Matching`, which the Controllers
+filter as the default, add `CompletionFilter.FilterByFuzzyWord` over `Nickelony.Toolkit.FuzzyMatching`, which the Controllers
 package already references, and state the pairing in the language-features guide. Read the engines' list filter
 first: if it drops the items the kernel kept, add an init-only window option that leaves the narrowing to the kernel.
 
@@ -1663,7 +1663,7 @@ and the window of each binding draws the label struck through.
 
 `WorkspaceSymbolQuickPickProvider` asks the providers in parallel, drops the duplicates, merges in provider order and contains a failing
 provider, and a consumer without a quick pick, such as the agent tool of AGENT-3, would repeat that. Move the asking, the merge, the
-duplicate rule and the containment into an engine-free type below the quick pick in `Nickelony.IDEKit.LanguageFeatures` that implements
+duplicate rule and the containment into an engine-free type below the quick pick in `Nickelony.CodeKit.LanguageFeatures` that implements
 `IWorkspaceSymbolProvider` over a list of providers, and let the quick-pick provider call it. Additive.
 
 Done when the tests of the merge, the duplicate rule, the order and the containment run against that type without a quick pick, and the
@@ -1740,7 +1740,7 @@ only remedy is a wrapper provider that forwards every other member. Add an init-
 Done when a test with a predicate that rejects the space and the parenthesis requests for a dot only, and the default
 requests for every announced character.
 
-## Nickelony.KeyBindings
+## Nickelony.Toolkit.KeyBindings
 
 ### KEYS-3 - Runtime reload of externally edited overrides
 **P3 · feature**
@@ -1941,7 +1941,7 @@ file. Show the rejection in the window's status line, and leave the file alone u
 
 Done when a sample window test sees the status line after a rejected file.
 
-## Nickelony.IDEKit.FileWatching
+## Nickelony.Toolkit.FileWatching
 
 ### WATCH-1 - Lock-order inversion when a multi-spec start fails
 **P3 · bug**
@@ -1956,7 +1956,7 @@ and watching stops silently.
 Done when the supervisor starts its watcher outside `_watcherSyncRoot`, and a test with a fake watcher that reports a
 failure from another thread during a failing start shows no deadlock and no lost failure.
 
-## Nickelony.IDEKit.Processes
+## Nickelony.Toolkit.Subprocess
 
 ### PROC-1 - Descendant lifetime binding
 **P3 · feature**
@@ -2034,7 +2034,7 @@ P12 drive reviews a change in both sample heads.
 ### AGENT-3 - MCP bridge for agents
 **P3 · feature**
 
-Depends on AGENT-1 and AGENT-2. Add a package `Nickelony.IDEKit.Mcp` over the official C# MCP SDK that runs a local
+Depends on AGENT-1 and AGENT-2. Add a package `Nickelony.CodeKit.Mcp` over the official C# MCP SDK that runs a local
 MCP server exposing the IDE as tools: the context of AGENT-1, the diagnostics of a file or of the workspace, opening
 a file at a range, the document and workspace symbols, and proposing a change for review through AGENT-2 (the call
 returns when the user keeps or undoes it). The host chooses the tools it exposes and starts and stops the server. The

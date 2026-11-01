@@ -1,8 +1,8 @@
 using System.IO;
 using Nickelony.CodeKit.Text;
-using Nickelony.IDEKit.LanguageFeatures.Diagnostics;
-using Nickelony.IDEKit.LanguageFeatures.DocumentSymbols;
-using Nickelony.IDEKit.LanguageFeatures.Navigation;
+using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
+using Nickelony.CodeKit.LanguageFeatures.Navigation;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
 #else

@@ -1,26 +1,26 @@
-using Nickelony.IDEKit.Core.Notifications;
+using Nickelony.CodeKit.Editor.Notifications;
 #if AVALONIAEDIT
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
-using Nickelony.IDEKit.AvaloniaEdit.Threading;
+using Nickelony.CodeKit.Editor.Avalonia.Threading;
 #else
 using System.Windows;
 using System.Windows.Input;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
-using Nickelony.IDEKit.AvalonEdit.Threading;
+using Nickelony.CodeKit.Editor.Wpf.Threading;
 using TextInputEventArgs = System.Windows.Input.TextCompositionEventArgs;
 #endif
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Editing;
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Editing;
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Editing;
 
 #endif
 

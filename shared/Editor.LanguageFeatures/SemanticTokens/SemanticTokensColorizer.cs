@@ -1,22 +1,22 @@
 using Nickelony.CodeKit.Text;
-using Nickelony.IDEKit.LanguageFeatures.SemanticTokens;
+using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
-using Nickelony.IDEKit.AvaloniaEdit.Rendering;
+using Nickelony.CodeKit.Editor.Avalonia.Rendering;
 #else
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
-using Nickelony.IDEKit.AvalonEdit.Rendering;
+using Nickelony.CodeKit.Editor.Wpf.Rendering;
 #endif
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.SemanticTokens;
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.LanguageFeatures.SemanticTokens;
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
 
 #endif
 

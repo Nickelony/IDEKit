@@ -1,24 +1,24 @@
 using Microsoft.Extensions.Logging;
-using Nickelony.IDEKit.TextMate;
+using Nickelony.CodeKit.TextMate;
 using TextMateSharp.Grammars;
 using TextMateSharp.Model;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
-using Nickelony.IDEKit.AvaloniaEdit.Threading;
+using Nickelony.CodeKit.Editor.Avalonia.Threading;
 #else
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
-using Nickelony.IDEKit.AvalonEdit.Threading;
+using Nickelony.CodeKit.Editor.Wpf.Threading;
 #endif
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.TextMate;
+namespace Nickelony.CodeKit.TextMate.Avalonia;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.TextMate;
+namespace Nickelony.CodeKit.TextMate.Wpf;
 
 #endif
 

@@ -2,8 +2,8 @@ using System.Collections.Concurrent;
 using System.IO;
 using System.IO.Compression;
 using Nickelony.CodeKit.Text;
-using Nickelony.IDEKit.LanguageFeatures.Editing;
-using Nickelony.LanguageServer.Provider;
+using Nickelony.CodeKit.LanguageFeatures.Editing;
+using Nickelony.Lsp.Provider;
 
 #if AVALONIAEDIT
 namespace Nickelony.Samples.Avalonia.Tests;

@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.CodeKit.Text;
-using Nickelony.IDEKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 
 namespace Nickelony.Samples;
 

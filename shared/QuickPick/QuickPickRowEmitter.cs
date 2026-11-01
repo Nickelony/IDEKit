@@ -1,4 +1,4 @@
-using Nickelony.Matching;
+using Nickelony.Toolkit.FuzzyMatching;
 #if AVALONIAQUICKPICK
 using Avalonia;
 using Avalonia.Controls;
@@ -14,11 +14,11 @@ using RowElement = System.Windows.UIElement;
 
 #if AVALONIAQUICKPICK
 
-namespace Nickelony.QuickPick.Avalonia;
+namespace Nickelony.Toolkit.QuickPick.Avalonia;
 
 #else
 
-namespace Nickelony.QuickPick.Wpf;
+namespace Nickelony.Toolkit.QuickPick.Wpf;
 
 #endif
 

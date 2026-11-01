@@ -1,18 +1,18 @@
-using Nickelony.IDEKit.Core.AutoClosing;
+using Nickelony.CodeKit.Editor.AutoClosing;
 using Nickelony.CodeKit.Text.Editing;
 using Nickelony.CodeKit.Text;
 #if AVALONIAEDIT
 using Avalonia.Input;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
-using Nickelony.IDEKit.AvaloniaEdit.Text;
-using Nickelony.IDEKit.AvaloniaEdit.Editing;
+using Nickelony.CodeKit.Editor.Avalonia.Text;
+using Nickelony.CodeKit.Editor.Avalonia.Editing;
 using ModifierKeys = Avalonia.Input.KeyModifiers;
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
-using Nickelony.IDEKit.AvalonEdit.Text;
-using Nickelony.IDEKit.AvalonEdit.Editing;
+using Nickelony.CodeKit.Editor.Wpf.Text;
+using Nickelony.CodeKit.Editor.Wpf.Editing;
 using System.Windows.Input;
 using ModifierKeys = System.Windows.Input.ModifierKeys;
 using TextInputEventArgs = System.Windows.Input.TextCompositionEventArgs;
@@ -20,11 +20,11 @@ using TextInputEventArgs = System.Windows.Input.TextCompositionEventArgs;
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.AutoClosing;
+namespace Nickelony.CodeKit.Editor.Avalonia.AutoClosing;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.AutoClosing;
+namespace Nickelony.CodeKit.Editor.Wpf.AutoClosing;
 
 #endif
 

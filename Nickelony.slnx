@@ -1,0 +1,129 @@
+<Solution>
+	<Folder Name="/src/" />
+
+	<Folder Name="/src/CodeKit/">
+		<Project Path="src/CodeKit/Nickelony.CodeKit.Documents.Views/Nickelony.CodeKit.Documents.Views.csproj" />
+		<Project Path="src/CodeKit/Nickelony.CodeKit.Documents/Nickelony.CodeKit.Documents.csproj" />
+		<Project Path="src/CodeKit/Nickelony.CodeKit.Editor/Nickelony.CodeKit.Editor.csproj" />
+		<Project Path="src/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers/Nickelony.CodeKit.LanguageFeatures.Controllers.csproj" />
+		<Project Path="src/CodeKit/Nickelony.CodeKit.LanguageFeatures/Nickelony.CodeKit.LanguageFeatures.csproj" />
+		<Project Path="src/CodeKit/Nickelony.CodeKit.Markdown/Nickelony.CodeKit.Markdown.csproj" />
+		<Project Path="src/CodeKit/Nickelony.CodeKit.Text/Nickelony.CodeKit.Text.csproj" />
+		<Project Path="src/CodeKit/Nickelony.CodeKit.TextMate/Nickelony.CodeKit.TextMate.csproj" />
+	</Folder>
+
+	<Folder Name="/src/CodeKit/Wpf/">
+		<Project Path="src/CodeKit/Wpf/Nickelony.CodeKit.Editor.Wpf/Nickelony.CodeKit.Editor.Wpf.csproj" />
+		<Project Path="src/CodeKit/Wpf/Nickelony.CodeKit.LanguageFeatures.Wpf/Nickelony.CodeKit.LanguageFeatures.Wpf.csproj" />
+		<Project Path="src/CodeKit/Wpf/Nickelony.CodeKit.Markdown.Wpf/Nickelony.CodeKit.Markdown.Wpf.csproj" />
+		<Project Path="src/CodeKit/Wpf/Nickelony.CodeKit.TextMate.Wpf/Nickelony.CodeKit.TextMate.Wpf.csproj" />
+	</Folder>
+
+	<Folder Name="/src/CodeKit/Avalonia/">
+		<Project Path="src/CodeKit/Avalonia/Nickelony.CodeKit.Editor.Avalonia/Nickelony.CodeKit.Editor.Avalonia.csproj" />
+		<Project Path="src/CodeKit/Avalonia/Nickelony.CodeKit.LanguageFeatures.Avalonia/Nickelony.CodeKit.LanguageFeatures.Avalonia.csproj" />
+		<Project Path="src/CodeKit/Avalonia/Nickelony.CodeKit.Markdown.Avalonia/Nickelony.CodeKit.Markdown.Avalonia.csproj" />
+		<Project Path="src/CodeKit/Avalonia/Nickelony.CodeKit.TextMate.Avalonia/Nickelony.CodeKit.TextMate.Avalonia.csproj" />
+	</Folder>
+
+	<Folder Name="/src/Lsp/">
+		<Project Path="src/Lsp/Nickelony.Lsp.Client/Nickelony.Lsp.Client.csproj" />
+		<Project Path="src/Lsp/Nickelony.Lsp.Lua/Nickelony.Lsp.Lua.csproj" />
+		<Project Path="src/Lsp/Nickelony.Lsp.Protocol/Nickelony.Lsp.Protocol.csproj" />
+		<Project Path="src/Lsp/Nickelony.Lsp.Provider.Abstractions/Nickelony.Lsp.Provider.Abstractions.csproj" />
+		<Project Path="src/Lsp/Nickelony.Lsp.Provider/Nickelony.Lsp.Provider.csproj" />
+		<Project Path="src/Lsp/Nickelony.Lsp.Roslyn/Nickelony.Lsp.Roslyn.csproj" />
+	</Folder>
+
+	<Folder Name="/src/Toolkit/">
+		<Project Path="src/Toolkit/Nickelony.Toolkit.AsyncCoordination/Nickelony.Toolkit.AsyncCoordination.csproj" />
+		<Project Path="src/Toolkit/Nickelony.Toolkit.FileWatching/Nickelony.Toolkit.FileWatching.csproj" />
+		<Project Path="src/Toolkit/Nickelony.Toolkit.FuzzyMatching/Nickelony.Toolkit.FuzzyMatching.csproj" />
+		<Project Path="src/Toolkit/Nickelony.Toolkit.LocalPaths/Nickelony.Toolkit.LocalPaths.csproj" />
+		<Project Path="src/Toolkit/Nickelony.Toolkit.Subprocess/Nickelony.Toolkit.Subprocess.csproj" />
+	</Folder>
+
+	<Folder Name="/src/Toolkit/KeyBindings/">
+		<Project Path="src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Avalonia/Nickelony.Toolkit.KeyBindings.Avalonia.csproj" />
+		<Project Path="src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Wpf/Nickelony.Toolkit.KeyBindings.Wpf.csproj" />
+		<Project Path="src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/Nickelony.Toolkit.KeyBindings.csproj" />
+	</Folder>
+
+	<Folder Name="/src/Toolkit/QuickPick/">
+		<Project Path="src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Avalonia/Nickelony.Toolkit.QuickPick.Avalonia.csproj" />
+		<Project Path="src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Files/Nickelony.Toolkit.QuickPick.Files.csproj" />
+		<Project Path="src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Wpf/Nickelony.Toolkit.QuickPick.Wpf.csproj" />
+		<Project Path="src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick/Nickelony.Toolkit.QuickPick.csproj" />
+	</Folder>
+
+	<Folder Name="/samples/">
+		<Project Path="samples/Nickelony.Samples.Avalonia/Nickelony.Samples.Avalonia.csproj" />
+		<Project Path="samples/Nickelony.Samples.Wpf/Nickelony.Samples.Wpf.csproj" />
+	</Folder>
+
+	<Folder Name="/tests/">
+		<Project Path="tests/Nickelony.Repository.Tests/Nickelony.Repository.Tests.csproj" />
+	</Folder>
+
+	<Folder Name="/tests/CodeKit/">
+		<Project Path="tests/CodeKit/Nickelony.CodeKit.Documents.Tests/Nickelony.CodeKit.Documents.Tests.csproj" />
+		<Project Path="tests/CodeKit/Nickelony.CodeKit.Documents.Views.Tests/Nickelony.CodeKit.Documents.Views.Tests.csproj" />
+		<Project Path="tests/CodeKit/Nickelony.CodeKit.Editor.Tests/Nickelony.CodeKit.Editor.Tests.csproj" />
+		<Project Path="tests/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers.Tests/Nickelony.CodeKit.LanguageFeatures.Controllers.Tests.csproj" />
+		<Project Path="tests/CodeKit/Nickelony.CodeKit.LanguageFeatures.Tests/Nickelony.CodeKit.LanguageFeatures.Tests.csproj" />
+		<Project Path="tests/CodeKit/Nickelony.CodeKit.Markdown.Tests/Nickelony.CodeKit.Markdown.Tests.csproj" />
+		<Project Path="tests/CodeKit/Nickelony.CodeKit.Text.Tests/Nickelony.CodeKit.Text.Tests.csproj" />
+		<Project Path="tests/CodeKit/Nickelony.CodeKit.TextMate.Tests/Nickelony.CodeKit.TextMate.Tests.csproj" />
+	</Folder>
+
+	<Folder Name="/tests/CodeKit/Wpf/">
+		<Project Path="tests/CodeKit/Wpf/Nickelony.CodeKit.Editor.Wpf.Tests/Nickelony.CodeKit.Editor.Wpf.Tests.csproj" />
+		<Project Path="tests/CodeKit/Wpf/Nickelony.CodeKit.LanguageFeatures.Wpf.Tests/Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.csproj" />
+		<Project Path="tests/CodeKit/Wpf/Nickelony.CodeKit.Markdown.Wpf.Tests/Nickelony.CodeKit.Markdown.Wpf.Tests.csproj" />
+		<Project Path="tests/CodeKit/Wpf/Nickelony.CodeKit.TextMate.Wpf.Tests/Nickelony.CodeKit.TextMate.Wpf.Tests.csproj" />
+	</Folder>
+
+	<Folder Name="/tests/CodeKit/Avalonia/">
+		<Project Path="tests/CodeKit/Avalonia/Nickelony.CodeKit.Editor.Avalonia.Tests/Nickelony.CodeKit.Editor.Avalonia.Tests.csproj" />
+		<Project Path="tests/CodeKit/Avalonia/Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests/Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.csproj" />
+		<Project Path="tests/CodeKit/Avalonia/Nickelony.CodeKit.Markdown.Avalonia.Tests/Nickelony.CodeKit.Markdown.Avalonia.Tests.csproj" />
+		<Project Path="tests/CodeKit/Avalonia/Nickelony.CodeKit.TextMate.Avalonia.Tests/Nickelony.CodeKit.TextMate.Avalonia.Tests.csproj" />
+	</Folder>
+
+	<Folder Name="/tests/Lsp/">
+		<Project Path="tests/Lsp/Nickelony.Lsp.Client.Tests.FakeServer/Nickelony.Lsp.Client.Tests.FakeServer.csproj" />
+		<Project Path="tests/Lsp/Nickelony.Lsp.Client.Tests/Nickelony.Lsp.Client.Tests.csproj" />
+		<Project Path="tests/Lsp/Nickelony.Lsp.Lua.Tests/Nickelony.Lsp.Lua.Tests.csproj" />
+		<Project Path="tests/Lsp/Nickelony.Lsp.Protocol.Tests/Nickelony.Lsp.Protocol.Tests.csproj" />
+		<Project Path="tests/Lsp/Nickelony.Lsp.Provider.Abstractions.Tests/Nickelony.Lsp.Provider.Abstractions.Tests.csproj" />
+		<Project Path="tests/Lsp/Nickelony.Lsp.Provider.Tests/Nickelony.Lsp.Provider.Tests.csproj" />
+		<Project Path="tests/Lsp/Nickelony.Lsp.Roslyn.Tests/Nickelony.Lsp.Roslyn.Tests.csproj" />
+	</Folder>
+
+	<Folder Name="/tests/Toolkit/">
+		<Project Path="tests/Toolkit/Nickelony.Toolkit.AsyncCoordination.Tests/Nickelony.Toolkit.AsyncCoordination.Tests.csproj" />
+		<Project Path="tests/Toolkit/Nickelony.Toolkit.FileWatching.Tests/Nickelony.Toolkit.FileWatching.Tests.csproj" />
+		<Project Path="tests/Toolkit/Nickelony.Toolkit.FuzzyMatching.Tests/Nickelony.Toolkit.FuzzyMatching.Tests.csproj" />
+		<Project Path="tests/Toolkit/Nickelony.Toolkit.LocalPaths.Tests/Nickelony.Toolkit.LocalPaths.Tests.csproj" />
+		<Project Path="tests/Toolkit/Nickelony.Toolkit.Subprocess.Tests/Nickelony.Toolkit.Subprocess.Tests.csproj" />
+	</Folder>
+
+	<Folder Name="/tests/Toolkit/KeyBindings/">
+		<Project Path="tests/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Avalonia.Tests/Nickelony.Toolkit.KeyBindings.Avalonia.Tests.csproj" />
+		<Project Path="tests/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Tests/Nickelony.Toolkit.KeyBindings.Tests.csproj" />
+		<Project Path="tests/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Wpf.Tests/Nickelony.Toolkit.KeyBindings.Wpf.Tests.csproj" />
+	</Folder>
+
+	<Folder Name="/tests/Toolkit/QuickPick/">
+		<Project Path="tests/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Avalonia.Tests/Nickelony.Toolkit.QuickPick.Avalonia.Tests.csproj" />
+		<Project Path="tests/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.CommandsOnly.Tests/Nickelony.Toolkit.QuickPick.CommandsOnly.Tests.csproj" />
+		<Project Path="tests/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Files.Tests/Nickelony.Toolkit.QuickPick.Files.Tests.csproj" />
+		<Project Path="tests/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Tests/Nickelony.Toolkit.QuickPick.Tests.csproj" />
+		<Project Path="tests/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Wpf.Tests/Nickelony.Toolkit.QuickPick.Wpf.Tests.csproj" />
+	</Folder>
+
+	<Folder Name="/tests/Samples/">
+		<Project Path="tests/Samples/Nickelony.Samples.Avalonia.Tests/Nickelony.Samples.Avalonia.Tests.csproj" />
+		<Project Path="tests/Samples/Nickelony.Samples.Wpf.Tests/Nickelony.Samples.Wpf.Tests.csproj" />
+	</Folder>
+</Solution>

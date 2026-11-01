@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
-using Nickelony.KeyBindings;
-using Nickelony.KeyBindings.Wpf;
+using Nickelony.Toolkit.KeyBindings;
+using Nickelony.Toolkit.KeyBindings.Wpf;
 
 namespace Nickelony.Samples.Wpf;
 

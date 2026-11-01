@@ -7,9 +7,9 @@ using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Editing;
 using Microsoft.Win32;
-using Nickelony.IDEKit.AvalonEdit.Navigation;
+using Nickelony.CodeKit.Editor.Wpf.Navigation;
 using Nickelony.CodeKit.Text;
-using Nickelony.IDEKit.Workspace.FileSystem;
+using Nickelony.CodeKit.Documents.FileSystem;
 
 namespace Nickelony.Samples.Wpf;
 

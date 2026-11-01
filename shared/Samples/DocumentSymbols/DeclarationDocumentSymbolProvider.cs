@@ -1,5 +1,5 @@
-using Nickelony.IDEKit.LanguageFeatures.Controllers.DocumentSymbols;
-using Nickelony.IDEKit.LanguageFeatures.DocumentSymbols;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
+using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 
 namespace Nickelony.Samples;
 

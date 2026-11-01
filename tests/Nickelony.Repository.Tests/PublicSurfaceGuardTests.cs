@@ -223,6 +223,7 @@ public sealed partial class PublicSurfaceGuardTests
 				);
 
 				HashSet<string> visible = new(StringComparer.Ordinal);
+				HashSet<string> enclosing = new(StringComparer.Ordinal);
 
 				foreach (UsingDirectiveSyntax directive in root.DescendantNodes().OfType<UsingDirectiveSyntax>())
 				{
@@ -247,10 +248,11 @@ public sealed partial class PublicSurfaceGuardTests
 					)
 					{
 						visible.Add(name);
+						enclosing.Add(name);
 					}
 				}
 
-				files.Add(new FileUse(Text: source.Text, tokens, declared, calledMembers, visible));
+				files.Add(new FileUse(Text: source.Text, tokens, declared, calledMembers, visible, enclosing));
 			}
 		}
 
@@ -264,19 +266,37 @@ public sealed partial class PublicSurfaceGuardTests
 
 	private sealed record PublicType(string Name, string Namespace, HashSet<string> ExtensionMethods);
 
+	// A file inside A.B resolves B.C.T as a name relative to A, so a type of A.B.C is named by C.T when the file sits in A.
+	private static bool QualifiedFromEnclosing(FileUse file, PublicType type)
+	{
+		foreach (string enclosing in file.Enclosing)
+		{
+			if (
+				type.Namespace.StartsWith(enclosing + ".", StringComparison.Ordinal)
+				&& file.Text.Contains($"{type.Namespace[(enclosing.Length + 1)..]}.{type.Name}", StringComparison.Ordinal)
+			)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	private sealed record FileUse(
 		string Text,
 		HashSet<string> Tokens,
 		HashSet<string> Declared,
 		HashSet<string> CalledMembers,
-		HashSet<string> Visible
+		HashSet<string> Visible,
+		HashSet<string> Enclosing
 	);
 
 	private sealed record ProjectUse(List<FileUse> Files, HashSet<string> Imports)
 	{
 		/// <summary>
-		/// Reports whether a file of the project, without declaring the type, names it through a namespace that it sees,
-		/// or calls one of the extension methods that it holds as a member of an expression.
+		/// Reports whether a file of the project, without declaring the type, names it through a namespace that it sees, qualifies it with the
+		/// part of its namespace below an enclosing namespace of the file, or calls one of the extension methods that it holds as a member of an expression.
 		/// </summary>
 		/// <remarks>
 		/// The extension match is by method name, so a call of another method of the same name counts as a use.
@@ -291,7 +311,8 @@ public sealed partial class PublicSurfaceGuardTests
 				bool sees = file.Visible.Contains(type.Namespace) || Imports.Contains(type.Namespace);
 
 				bool namesClass =
-					file.Tokens.Contains(type.Name) && (sees || file.Text.Contains($"{type.Namespace}.{type.Name}", StringComparison.Ordinal));
+					file.Tokens.Contains(type.Name)
+					&& (sees || file.Text.Contains($"{type.Namespace}.{type.Name}", StringComparison.Ordinal) || QualifiedFromEnclosing(file, type));
 
 				return namesClass || (sees && file.CalledMembers.Overlaps(type.ExtensionMethods));
 			});

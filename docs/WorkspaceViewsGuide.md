@@ -1,19 +1,19 @@
 # Workspace views guide
 
-`Nickelony.IDEKit.Workspace.Views` is the view slice of the workspace family. Its
-`Nickelony.IDEKit.Workspace.Views` namespace holds the document-view contract (`IWorkspaceDocumentView`), and its
-`Nickelony.IDEKit.Workspace.Views.Coordination` namespace holds the coordinator (`WorkspaceViewCoordinator`) that
-synchronizes attached views with the tracked documents of `Nickelony.IDEKit.Workspace`. A view author imports the
+`Nickelony.CodeKit.Documents.Views` is the view slice of the workspace family. Its
+`Nickelony.CodeKit.Documents.Views` namespace holds the document-view contract (`IWorkspaceDocumentView`), and its
+`Nickelony.CodeKit.Documents.Views.Coordination` namespace holds the coordinator (`WorkspaceViewCoordinator`) that
+synchronizes attached views with the tracked documents of `Nickelony.CodeKit.Documents`. A view author imports the
 first namespace and a host that runs the coordinator imports both.
 
-It is UI-framework-free and depends on `Nickelony.IDEKit.Workspace`, `Nickelony.IDEKit.LanguageFeatures` and Text.
+It is UI-framework-free and depends on `Nickelony.CodeKit.Documents`, `Nickelony.CodeKit.LanguageFeatures` and Text.
 It is optional: a host that needs only document authority (a headless server, a tool, a service) adopts
-`Nickelony.IDEKit.Workspace` without it.
+`Nickelony.CodeKit.Documents` without it.
 
 This guide covers implementing a view, the result shape, the dispatcher, the blocking policy, delete leases,
 identity changes, reuse and closure, reading documents, applying a language-server edit and mirroring documents to
 a language server; the document authority itself is in the [workspace guide](WorkspaceGuide.md). The editor view of the samples,
-[`SampleDocumentView`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Documents/SampleDocumentView.cs),
+[`SampleDocumentView`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleDocumentView.cs),
 derives from the base that [an editor view](#an-editor-view) describes.
 
 A host passes the coordinator the document store and the dispatcher of the thread that owns its views:

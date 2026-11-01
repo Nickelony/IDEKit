@@ -1,4 +1,4 @@
-using Nickelony.IDEKit.Core.Media;
+using Nickelony.CodeKit.Editor.Media;
 #if AVALONIAEDIT
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
@@ -8,11 +8,11 @@ using System.Windows.Media;
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.Media;
+namespace Nickelony.CodeKit.Editor.Avalonia.Media;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.Media;
+namespace Nickelony.CodeKit.Editor.Wpf.Media;
 
 #endif
 

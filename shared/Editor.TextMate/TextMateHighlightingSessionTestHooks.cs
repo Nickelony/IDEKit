@@ -6,11 +6,11 @@ using ICSharpCode.AvalonEdit.Rendering;
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.TextMate;
+namespace Nickelony.CodeKit.TextMate.Avalonia;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.TextMate;
+namespace Nickelony.CodeKit.TextMate.Wpf;
 
 #endif
 

@@ -1,20 +1,20 @@
 # Lua guide
 
-This guide is the host-facing reference for `Nickelony.LanguageServer.Lua`, the LuaLS-backed provider of the
+This guide is the host-facing reference for `Nickelony.Lsp.Lua`, the LuaLS-backed provider of the
 Nickelony Language Server family. It owns the LuaLS executable requirement, the provider options, the
 configuration-file watching, the per-feature mapping notes, and the limitations.
 
 The lifecycle, threading, document-lease, and disposal contract is provider-neutral and lives in the
 [consumer integration guide](ConsumerIntegration.md); the provider implementation model is in the
 [provider authoring guide](ProviderAuthoring.md). A running host is
-[`SampleLanguageServers`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/LanguageServers/SampleLanguageServers.cs).
+[`SampleLanguageServers`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/LanguageServers/SampleLanguageServers.cs).
 
 ## Position
 
-`Nickelony.LanguageServer.Lua` turns [LuaLS](https://github.com/LuaLS/lua-language-server)
+`Nickelony.Lsp.Lua` turns [LuaLS](https://github.com/LuaLS/lua-language-server)
 (`lua-language-server`) into a language-feature provider for editor-class applications. It implements the
-language-service contracts from `Nickelony.LanguageServer.Provider.Abstractions` on top of the
-`Nickelony.LanguageServer.Client` LSP client, through the language-neutral `Nickelony.LanguageServer.Provider`
+language-service contracts from `Nickelony.Lsp.Provider.Abstractions` on top of the
+`Nickelony.Lsp.Client` LSP client, through the language-neutral `Nickelony.Lsp.Provider`
 framework.
 
 Its public surface is the profile factory (`LuaLanguageServerProfileFactory`) and the option type

@@ -219,7 +219,7 @@ public sealed class TestLayoutGuardTests
 	{
 		if (root == RepositoryModel.QuickPickSharedTreesFolder)
 		{
-			projectNames = tree == "Presenter.Tests" ? ["Nickelony.QuickPick.Wpf.Tests", "Nickelony.QuickPick.Avalonia.Tests"] : [];
+			projectNames = tree == "Presenter.Tests" ? ["Nickelony.Toolkit.QuickPick.Wpf.Tests", "Nickelony.Toolkit.QuickPick.Avalonia.Tests"] : [];
 			return projectNames.Length > 0;
 		}
 
@@ -235,9 +235,11 @@ public sealed class TestLayoutGuardTests
 			return false;
 		}
 
-		// Each binding's test project of the package is named Nickelony.IDEKit.{Engine}{.Package}.Tests.
-		string package = tree["Editor".Length..^".Tests".Length];
-		projectNames = [$"Nickelony.IDEKit.AvalonEdit{package}.Tests", $"Nickelony.IDEKit.AvaloniaEdit{package}.Tests"];
+		// The tree Editor{.Package}.Tests belongs to the test projects Nickelony.CodeKit.{Package}.{Engine}.Tests, and the editor package itself
+		// is Editor.
+		string package = tree["Editor".Length..^".Tests".Length].TrimStart('.');
+		string name = package.Length == 0 ? "Editor" : package;
+		projectNames = [$"Nickelony.CodeKit.{name}.Wpf.Tests", $"Nickelony.CodeKit.{name}.Avalonia.Tests"];
 
 		return true;
 	}

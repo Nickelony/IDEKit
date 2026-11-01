@@ -3,10 +3,10 @@
 **The message types of the Language Server Protocol for .NET**: the request and response payloads, the server capabilities, the method names and the tolerant JSON serialization that a client or a server reads and writes them with, targeting `net8.0` with nullable reference types.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Lsp.Protocol.svg)](https://www.nuget.org/packages/Nickelony.Lsp.Protocol)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/LanguageServer/blob/main/LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-A language client and a language server exchange the same JSON messages. This package holds those messages and the serializer options that read and write them, and nothing else: it references no other package of the repository, only `Microsoft.Extensions.Logging.Abstractions`, so a host takes it without a process host, an editor or a provider framework. [`Nickelony.LanguageServer.Client`](https://github.com/Nickelony/LanguageServer/blob/main/src/LanguageServer/Nickelony.LanguageServer.Client/README.md) is built on it. The folders of the package are the inventory of the messages, one per feature.
+A language client and a language server exchange the same JSON messages. This package holds those messages and the serializer options that read and write them, and nothing else: it references no other package of the repository, only `Microsoft.Extensions.Logging.Abstractions`, so a host takes it without a process host, an editor or a provider framework. [`Nickelony.Lsp.Client`](https://github.com/Nickelony/Toolkit/blob/main/src/Lsp/Nickelony.Lsp.Client/README.md) is built on it. The folders of the package are the inventory of the messages, one per feature.
 
 ## Getting started
 
@@ -41,7 +41,7 @@ string request = JsonSerializer.Serialize(
 - **`ForMessages` builds a new instance on every call, and `ForPayloads` returns one shared, read-only instance** with lower-camel member names, for the payloads a peer builds itself. Copy it with `new JsonSerializerOptions(options)` before changing it. The converters are internal.
 - **A few records keep an array member**, such as `SemanticTokensResponse.Data`. The array is not copied, so treat it as read-only.
 
-See the [client guide](https://github.com/Nickelony/LanguageServer/blob/main/docs/ClientGuide.md#protocol-wire-shapes) for the wire-shape conventions and the choices behind them.
+See the [client guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ClientGuide.md#protocol-wire-shapes) for the wire-shape conventions and the choices behind them.
 
 ## License
 

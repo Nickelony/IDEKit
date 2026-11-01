@@ -3,7 +3,7 @@
 **Local file-system paths with one spelling and one identity** for any application: normalize a path, compare two paths by the case rule of the operating system, and test whether a path lies below a folder.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.LocalPaths.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.LocalPaths)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/LanguageServer/blob/main/LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
 A local path names one file in many spellings: `C:/Maps/../Maps/Level.map`, `c:\maps\level.map` and `C:\Maps\Level.map\` can all be the same file. A host that keys a dictionary, a cache or an open-file list by path needs one spelling and one comparison, so every part of the program agrees on which paths are the same file. The package references nothing, so a host with no editor takes it as it is.

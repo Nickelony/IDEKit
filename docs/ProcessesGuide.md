@@ -1,10 +1,10 @@
 # Processes guide
 
-`Nickelony.IDEKit.Processes` runs an external process to completion for compiler, formatter, linter, and
+`Nickelony.Toolkit.Subprocess` runs an external process to completion for compiler, formatter, linter, and
 generator integration. This guide owns the batch-scoped design, the output-capture behavior, the request
 validation, the outcome model, the handle lifetime, the options, and the cancellation contract.
 
-The package depends on nothing - not even the other `Nickelony.IDEKit` packages - so a host adopts process
+The package depends on nothing - not even the other `Nickelony.CodeKit` packages - so a host adopts process
 execution without an editor or UI-framework dependency.
 
 ## Example
@@ -31,7 +31,7 @@ else
 ```
 
 `Succeeded` is `true` only for an `Exited` outcome with exit code 0, so a timeout, a cancellation, and a failing
-exit code all take the first branch. [`SampleProcessRunner`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Processes/SampleProcessRunner.cs) runs the
+exit code all take the first branch. [`SampleProcessRunner`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Processes/SampleProcessRunner.cs) runs the
 command line of the sample settings through the runner.
 
 ## Batch-scoped by design

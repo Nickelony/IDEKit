@@ -25,7 +25,7 @@ public sealed class StructureReportTests
 	public void ReportsFoldersPastTheSourceFileAim()
 	{
 		IEnumerable<IGrouping<string, string>> byFolder = RepositoryModel
-			.SourcePathsUnder("src", "shared", "tests/IDEKit/Shared", "tests/QuickPick/Shared")
+			.SourcePathsUnder("src", "shared", "tests/CodeKit/Shared", "tests/Toolkit/QuickPick/Shared")
 			.GroupBy(path => path[..path.LastIndexOf('/')], StringComparer.Ordinal);
 
 		List<(string Folder, int Files)> folders =
@@ -49,7 +49,7 @@ public sealed class StructureReportTests
 		List<string> shared =
 		[
 			.. RepositoryModel
-				.SourcePathsUnder("shared", "tests/IDEKit/Shared", "tests/QuickPick/Shared")
+				.SourcePathsUnder("shared", "tests/CodeKit/Shared", "tests/Toolkit/QuickPick/Shared")
 				.Where(path => RepositoryModel.SharedHomeOf(path)?.Kind is SharedHomeKind.Editor or SharedHomeKind.QuickPick),
 		];
 

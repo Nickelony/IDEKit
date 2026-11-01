@@ -1,12 +1,12 @@
-using Nickelony.IDEKit.Core.Bookmarks;
+using Nickelony.CodeKit.Editor.Bookmarks;
 #if AVALONIAEDIT
 using AvaloniaEdit;
-using Nickelony.IDEKit.AvaloniaEdit.Bookmarks;
-using Nickelony.IDEKit.AvaloniaEdit.LineStatus;
+using Nickelony.CodeKit.Editor.Avalonia.Bookmarks;
+using Nickelony.CodeKit.Editor.Avalonia.LineStatus;
 #else
 using ICSharpCode.AvalonEdit;
-using Nickelony.IDEKit.AvalonEdit.Bookmarks;
-using Nickelony.IDEKit.AvalonEdit.LineStatus;
+using Nickelony.CodeKit.Editor.Wpf.Bookmarks;
+using Nickelony.CodeKit.Editor.Wpf.LineStatus;
 #endif
 
 namespace Nickelony.Samples;

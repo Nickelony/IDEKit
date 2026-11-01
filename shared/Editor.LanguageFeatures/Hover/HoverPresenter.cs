@@ -1,6 +1,6 @@
-using Nickelony.IDEKit.LanguageFeatures.Controllers.Hover;
-using Nickelony.IDEKit.LanguageFeatures.Diagnostics;
-using Nickelony.IDEKit.LanguageFeatures.Hover;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
+using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.Hover;
 #if AVALONIAEDIT
 using AvaloniaEdit.Editing;
 using PopupContent = Avalonia.Controls.Control;
@@ -11,11 +11,11 @@ using PopupContent = System.Windows.UIElement;
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Hover;
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Hover;
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 
 #endif
 

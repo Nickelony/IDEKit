@@ -1,4 +1,4 @@
-using Nickelony.IDEKit.LanguageFeatures.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 #if AVALONIAEDIT
 using Avalonia;
 using Avalonia.Controls;
@@ -17,11 +17,11 @@ using PlacementTarget = System.Windows.UIElement;
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.CodeActions;
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.LanguageFeatures.CodeActions;
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 
 #endif
 

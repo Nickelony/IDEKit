@@ -1,21 +1,21 @@
 using System.Collections.ObjectModel;
-using Nickelony.IDEKit.Core.Bookmarks;
-using Nickelony.IDEKit.Core.Notifications;
+using Nickelony.CodeKit.Editor.Bookmarks;
+using Nickelony.CodeKit.Editor.Notifications;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
-using Nickelony.IDEKit.AvaloniaEdit.Text;
+using Nickelony.CodeKit.Editor.Avalonia.Text;
 #else
 using ICSharpCode.AvalonEdit.Document;
-using Nickelony.IDEKit.AvalonEdit.Text;
+using Nickelony.CodeKit.Editor.Wpf.Text;
 #endif
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.Bookmarks;
+namespace Nickelony.CodeKit.Editor.Avalonia.Bookmarks;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.Bookmarks;
+namespace Nickelony.CodeKit.Editor.Wpf.Bookmarks;
 
 #endif
 

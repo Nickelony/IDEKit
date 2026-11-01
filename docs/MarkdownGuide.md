@@ -1,16 +1,16 @@
 # Markdown guide
 
-`Nickelony.IDEKit.AvalonEdit.Markdown` (WPF) and `Nickelony.IDEKit.AvaloniaEdit.Markdown` (Avalonia) render
-Markdown inside an editor for a host. Both are a static facade over the neutral `Nickelony.IDEKit.Markdown`
+`Nickelony.CodeKit.Markdown.Wpf` (WPF) and `Nickelony.CodeKit.Markdown.Avalonia` (Avalonia) render
+Markdown inside an editor for a host. Both are a static facade over the neutral `Nickelony.CodeKit.Markdown`
 package (the Markdig parse and the toolkit-free content model) and emit that model into their engine's
 controls.
 
 The wiring reads the same in either binding; the divergences are noted where they are real. The tier model
 is in the [editor binding guide](EditorBindingGuide.md), and the shared-source rules are in the
 [editor sharing guide](EditorSharingGuide.md). The hover tooltip of
-[`SampleHover`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Hover/SampleHover.cs) renders its content with the facade,
+[`SampleHover`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Hover/SampleHover.cs) renders its content with the facade,
 and so does the completion tooltip of
-[`SampleCompletion`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Completion/SampleCompletion.cs) in the WPF binding, through
+[`SampleCompletion`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Completion/SampleCompletion.cs) in the WPF binding, through
 `CompletionPresenterHooks.BuildMarkdownContent`.
 
 ## What renders
@@ -27,11 +27,11 @@ target is also empty) instead of nothing.
 
 ## The content model
 
-`Nickelony.IDEKit.Markdown` is public API, so a host can render Markdown into its own toolkit instead of the
+`Nickelony.CodeKit.Markdown` is public API, so a host can render Markdown into its own toolkit instead of the
 two bindings' controls. `MarkdownDocumentModelBuilder.Build` parses the text into a `MarkdownDocumentModel`: a
 list of `MarkdownBlock` records, each holding `MarkdownInline` records where it carries text. The model types
-sit in `Nickelony.IDEKit.Markdown.Model` and the render plan in `Nickelony.IDEKit.Markdown.Planning`, while the
-theme, the options and the pipeline stay in `Nickelony.IDEKit.Markdown`. The API reference lists the record
+sit in `Nickelony.CodeKit.Markdown.Model` and the render plan in `Nickelony.CodeKit.Markdown.Planning`, while the
+theme, the options and the pipeline stay in `Nickelony.CodeKit.Markdown`. The API reference lists the record
 types.
 
 ```csharp
@@ -84,8 +84,8 @@ lines are preserved.
 
 ```csharp
 using ICSharpCode.AvalonEdit;
-using Nickelony.IDEKit.AvalonEdit.Markdown;
-using Nickelony.IDEKit.Markdown;
+using Nickelony.CodeKit.Markdown.Wpf;
+using Nickelony.CodeKit.Markdown;
 
 var options = new MarkdownRenderOptions
 {
@@ -96,7 +96,7 @@ var options = new MarkdownRenderOptions
 TextEditor editor = MarkdownRenderer.CreateCodeBlockEditor("csx", "Console.WriteLine(1);", MarkdownRenderTheme.Default, options);
 ```
 
-The Avalonia binding returns its own `TextEditor` from the `Nickelony.IDEKit.AvaloniaEdit.Markdown` namespace.
+The Avalonia binding returns its own `TextEditor` from the `Nickelony.CodeKit.Markdown.Avalonia` namespace.
 
 Rendered blocks are measured with the editor's own text view, clamped to `MaxVisibleCodeBlockLines`, and
 scroll (or clip when scrolling is disabled) beyond that. Code blocks never take focus, and mouse selection
@@ -133,7 +133,7 @@ as its logical parent. A host that shows the content in a popup of its own does 
 
 ## Theme and options
 
-`MarkdownRenderTheme` and `MarkdownRenderOptions` are types of `Nickelony.IDEKit.Markdown`, so one theme and
+`MarkdownRenderTheme` and `MarkdownRenderOptions` are types of `Nickelony.CodeKit.Markdown`, so one theme and
 one options value serve both bindings and a host that targets both builds them once.
 
 `MarkdownRenderTheme` controls font families, sizes, colors, flow direction, and block spacing. Numeric
@@ -141,7 +141,7 @@ values are validated on assignment, font sizes must not exceed the largest value
 ratios are clamped on assignment, and `double.PositiveInfinity` expresses an unbounded size.
 
 `FlowDirection` is a `MarkdownFlowDirection`, which each binding converts to its toolkit's own enum.
-`Foreground`, `SurfaceBackground`, and `LinkForeground` are neutral `Nickelony.IDEKit.Core.Media.ArgbColor`
+`Foreground`, `SurfaceBackground`, and `LinkForeground` are neutral `Nickelony.CodeKit.Editor.Media.ArgbColor`
 values, and the font families are family-name strings: a null or blank body family selects each binding's own
 default font.
 

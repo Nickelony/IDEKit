@@ -1,8 +1,0 @@
-#nullable enable
-Nickelony.IDEKit.AvaloniaEdit.Markdown.CodeBlockHighlightingInstaller
-Nickelony.IDEKit.AvaloniaEdit.Markdown.MarkdownRenderer
-static Nickelony.IDEKit.AvaloniaEdit.Markdown.MarkdownRenderer.CreateCodeBlockEditor(string? language, string! code, Nickelony.IDEKit.Markdown.MarkdownRenderTheme? theme = null, Nickelony.IDEKit.Markdown.MarkdownRenderOptions? options = null, Nickelony.IDEKit.AvaloniaEdit.Markdown.CodeBlockHighlightingInstaller? customHighlightingInstaller = null) -> AvaloniaEdit.TextEditor!
-static Nickelony.IDEKit.AvaloniaEdit.Markdown.MarkdownRenderer.CreateContent(string! content, Nickelony.IDEKit.Markdown.MarkdownRenderTheme? theme = null, Nickelony.IDEKit.Markdown.MarkdownRenderOptions? options = null, Nickelony.IDEKit.AvaloniaEdit.Markdown.CodeBlockHighlightingInstaller? customHighlightingInstaller = null) -> Avalonia.Controls.Control!
-static Nickelony.IDEKit.AvaloniaEdit.Markdown.MarkdownRenderer.CreateContentTree(string! content, Nickelony.IDEKit.Markdown.MarkdownRenderTheme? theme = null, Nickelony.IDEKit.Markdown.MarkdownRenderOptions? options = null, Nickelony.IDEKit.AvaloniaEdit.Markdown.CodeBlockHighlightingInstaller? customHighlightingInstaller = null) -> Avalonia.Controls.Control!
-static Nickelony.IDEKit.AvaloniaEdit.Markdown.MarkdownRenderer.CreatePlainTextContent(string! content, Nickelony.IDEKit.Markdown.MarkdownRenderTheme? theme = null, Nickelony.IDEKit.Markdown.MarkdownRenderOptions? options = null) -> Avalonia.Controls.ScrollViewer!
-virtual Nickelony.IDEKit.AvaloniaEdit.Markdown.CodeBlockHighlightingInstaller.Invoke(AvaloniaEdit.TextEditor! editor, string? language) -> bool

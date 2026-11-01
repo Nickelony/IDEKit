@@ -1,11 +1,11 @@
 using System.Diagnostics;
 using System.IO;
 using Nickelony.CodeKit.Text;
-using Nickelony.IDEKit.LanguageFeatures.Controllers.Navigation;
-using Nickelony.IDEKit.LanguageFeatures.DocumentSymbols;
-using Nickelony.IDEKit.LanguageFeatures.WorkspaceSymbols;
-using Nickelony.KeyBindings;
-using Nickelony.QuickPick;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
+using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
+using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
+using Nickelony.Toolkit.KeyBindings;
+using Nickelony.Toolkit.QuickPick;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 

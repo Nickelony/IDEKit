@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Text.Validation;
-using Nickelony.IDEKit.Markdown;
-using Nickelony.IDEKit.Markdown.Model;
-using Nickelony.IDEKit.Markdown.Planning;
+using Nickelony.CodeKit.Markdown;
+using Nickelony.CodeKit.Markdown.Model;
+using Nickelony.CodeKit.Markdown.Planning;
 #if AVALONIAEDIT
 using Avalonia;
 using Avalonia.Controls;
@@ -22,11 +22,11 @@ using EditorControl = ICSharpCode.AvalonEdit.TextEditor;
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.Markdown;
+namespace Nickelony.CodeKit.Markdown.Avalonia;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.Markdown;
+namespace Nickelony.CodeKit.Markdown.Wpf;
 
 #endif
 

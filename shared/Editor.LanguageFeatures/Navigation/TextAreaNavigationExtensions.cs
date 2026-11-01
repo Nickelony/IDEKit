@@ -1,36 +1,36 @@
 using Microsoft.Extensions.Logging;
-using Nickelony.IDEKit.Core.Navigation;
+using Nickelony.CodeKit.Editor.Navigation;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
-using Nickelony.IDEKit.LanguageFeatures.Controllers.Hover;
-using Nickelony.IDEKit.LanguageFeatures.Controllers.Navigation;
-using Nickelony.IDEKit.LanguageFeatures.Hover;
-using Nickelony.IDEKit.LanguageFeatures.Navigation;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
+using Nickelony.CodeKit.LanguageFeatures.Hover;
+using Nickelony.CodeKit.LanguageFeatures.Navigation;
 #if AVALONIAEDIT
 using Avalonia.Input;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
-using Nickelony.IDEKit.AvaloniaEdit.Text;
-using Nickelony.IDEKit.AvaloniaEdit.Navigation;
-using Nickelony.IDEKit.AvaloniaEdit.Threading;
+using Nickelony.CodeKit.Editor.Avalonia.Text;
+using Nickelony.CodeKit.Editor.Avalonia.Navigation;
+using Nickelony.CodeKit.Editor.Avalonia.Threading;
 using PointerModifiers = Avalonia.Input.KeyModifiers;
 #else
 using System.Windows.Input;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
-using Nickelony.IDEKit.AvalonEdit.Text;
-using Nickelony.IDEKit.AvalonEdit.Navigation;
-using Nickelony.IDEKit.AvalonEdit.Threading;
+using Nickelony.CodeKit.Editor.Wpf.Text;
+using Nickelony.CodeKit.Editor.Wpf.Navigation;
+using Nickelony.CodeKit.Editor.Wpf.Threading;
 using PointerModifiers = System.Windows.Input.ModifierKeys;
 #endif
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Navigation;
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Navigation;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Navigation;
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Navigation;
 
 #endif
 
@@ -318,7 +318,7 @@ public static class TextAreaNavigationExtensions
 	/// After the text area replaces its document,
 	/// a click there is a plain click and the navigation in flight is canceled, so a host attaches the gesture again for the new document,
 	/// as the
-	/// <see href="https://github.com/Nickelony/LanguageServer/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
 	/// says.
 	/// </para>
 	/// </remarks>

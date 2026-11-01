@@ -8,11 +8,11 @@ using ICSharpCode.AvalonEdit;
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.Navigation;
+namespace Nickelony.CodeKit.Editor.Avalonia.Navigation;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.Navigation;
+namespace Nickelony.CodeKit.Editor.Wpf.Navigation;
 
 #endif
 

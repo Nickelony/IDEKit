@@ -6,11 +6,11 @@ using IconImage = System.Windows.Media.ImageSource;
 
 #if AVALONIAQUICKPICK
 
-namespace Nickelony.QuickPick.Avalonia;
+namespace Nickelony.Toolkit.QuickPick.Avalonia;
 
 #else
 
-namespace Nickelony.QuickPick.Wpf;
+namespace Nickelony.Toolkit.QuickPick.Wpf;
 
 #endif
 

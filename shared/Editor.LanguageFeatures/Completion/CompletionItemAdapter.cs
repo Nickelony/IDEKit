@@ -1,7 +1,7 @@
-using Nickelony.IDEKit.LanguageFeatures.Completion;
-using Nickelony.IDEKit.LanguageFeatures.Controllers.Completion;
-using Nickelony.IDEKit.LanguageFeatures.Controllers.Completion.Commit;
-using Nickelony.IDEKit.LanguageFeatures.Controllers.Completion.Snippets;
+using Nickelony.CodeKit.LanguageFeatures.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 #if AVALONIAEDIT
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -23,11 +23,11 @@ using TextInputEventArgs = System.Windows.Input.TextCompositionEventArgs;
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Completion;
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Completion;
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 #endif
 
@@ -48,7 +48,7 @@ namespace Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Completion;
 /// </item>
 /// <item>
 /// A <see cref="CompletionInsertTextFormat.Snippet"/> commit text is expanded
-/// with <see cref="Nickelony.IDEKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpander"/> before it is inserted, and the caret lands
+/// with <see cref="Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpander"/> before it is inserted, and the caret lands
 /// after the final tabstop's text when the snippet carries one.
 /// </item>
 /// <item>

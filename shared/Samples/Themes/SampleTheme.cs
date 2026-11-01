@@ -1,6 +1,6 @@
-using Nickelony.IDEKit.Core.Media;
-using Nickelony.IDEKit.Markdown;
-using Nickelony.IDEKit.TextMate;
+using Nickelony.CodeKit.Editor.Media;
+using Nickelony.CodeKit.Markdown;
+using Nickelony.CodeKit.TextMate;
 
 namespace Nickelony.Samples;
 

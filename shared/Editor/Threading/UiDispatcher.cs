@@ -8,11 +8,11 @@ using System.Windows.Threading;
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.Threading;
+namespace Nickelony.CodeKit.Editor.Avalonia.Threading;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.Threading;
+namespace Nickelony.CodeKit.Editor.Wpf.Threading;
 
 #endif
 

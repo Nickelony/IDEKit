@@ -1,25 +1,25 @@
 using Nickelony.Toolkit.AsyncCoordination.Threading;
-using Nickelony.IDEKit.LanguageFeatures.Controllers.Hover;
-using Nickelony.IDEKit.LanguageFeatures.Hover;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
+using Nickelony.CodeKit.LanguageFeatures.Hover;
 #if AVALONIAEDIT
 using Avalonia;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
-using Nickelony.IDEKit.AvaloniaEdit.Threading;
+using Nickelony.CodeKit.Editor.Avalonia.Threading;
 #else
 using System.Windows;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
-using Nickelony.IDEKit.AvalonEdit.Threading;
+using Nickelony.CodeKit.Editor.Wpf.Threading;
 #endif
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Hover;
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Hover;
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 
 #endif
 

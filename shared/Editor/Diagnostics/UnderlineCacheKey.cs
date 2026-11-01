@@ -9,11 +9,11 @@ using ICSharpCode.AvalonEdit.Rendering;
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.Diagnostics;
+namespace Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.Diagnostics;
+namespace Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 
 #endif
 

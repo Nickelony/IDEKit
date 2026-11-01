@@ -1,0 +1,52 @@
+#nullable enable
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileOpenRequest
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileOpenRequest.<Clone>$() -> Nickelony.Toolkit.QuickPick.Files.WorkspaceFileOpenRequest!
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileOpenRequest.Column.get -> int?
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileOpenRequest.Equals(Nickelony.Toolkit.QuickPick.Files.WorkspaceFileOpenRequest? other) -> bool
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileOpenRequest.Line.get -> int?
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileOpenRequest.Path.get -> string!
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileOpenRequest.WorkspaceFileOpenRequest(string! path, int? line = null, int? column = null) -> void
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions.<Clone>$() -> Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions!
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions.EmptyText.get -> string!
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions.EmptyText.init -> void
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions.Equals(Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions? other) -> bool
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions.ExcludeGlobs.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions.ExcludeGlobs.init -> void
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions.FileGroupLabel.get -> string?
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions.FileGroupLabel.init -> void
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions.MaxFileCount.get -> int
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions.MaxFileCount.init -> void
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions.Name.get -> string!
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions.Name.init -> void
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions.Placeholder.get -> string!
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions.Placeholder.init -> void
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions.RecentGroupLabel.get -> string?
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions.RecentGroupLabel.init -> void
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions.UnsavedText.get -> string?
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions.UnsavedText.init -> void
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions.WorkspaceFileQuickPickOptions() -> void
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickProvider
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickProvider.AcceptAsync(Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickProvider.Dispose() -> void
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickProvider.EmptyText.get -> string!
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickProvider.FilesChanged -> System.EventHandler?
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickProvider.FilterMode.get -> Nickelony.Toolkit.QuickPick.QuickPickFilterMode
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickProvider.GetFilterText(string! query) -> string!
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickProvider.GetItemsAsync(Nickelony.Toolkit.QuickPick.QuickPickRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.QuickPickItem!>!>!
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickProvider.Name.get -> string!
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickProvider.Placeholder.get -> string!
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickProvider.Prefix.get -> string!
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickProvider.RecentGroup.get -> Nickelony.Toolkit.QuickPick.QuickPickGroup?
+Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickProvider.WorkspaceFileQuickPickProvider(System.Collections.Generic.IReadOnlyList<string!>! rootPaths, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy pathComparison, System.Func<Nickelony.Toolkit.QuickPick.Files.WorkspaceFileOpenRequest!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! openFileAsync, System.Func<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.OpenTabDescriptor!>!>? listOpenTabs = null, Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions? options = null, System.Action<System.Exception!>? reportFault = null) -> void
+override Nickelony.Toolkit.QuickPick.Files.WorkspaceFileOpenRequest.Equals(object? obj) -> bool
+override Nickelony.Toolkit.QuickPick.Files.WorkspaceFileOpenRequest.GetHashCode() -> int
+override Nickelony.Toolkit.QuickPick.Files.WorkspaceFileOpenRequest.ToString() -> string!
+override Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions.GetHashCode() -> int
+override Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions.ToString() -> string!
+static Nickelony.Toolkit.QuickPick.Files.WorkspaceFileOpenRequest.operator !=(Nickelony.Toolkit.QuickPick.Files.WorkspaceFileOpenRequest? left, Nickelony.Toolkit.QuickPick.Files.WorkspaceFileOpenRequest? right) -> bool
+static Nickelony.Toolkit.QuickPick.Files.WorkspaceFileOpenRequest.operator ==(Nickelony.Toolkit.QuickPick.Files.WorkspaceFileOpenRequest? left, Nickelony.Toolkit.QuickPick.Files.WorkspaceFileOpenRequest? right) -> bool
+static Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions.Default.get -> Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions!
+static Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions.operator !=(Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions? left, Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions? right) -> bool
+static Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions.operator ==(Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions? left, Nickelony.Toolkit.QuickPick.Files.WorkspaceFileQuickPickOptions? right) -> bool

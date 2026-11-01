@@ -1,5 +1,5 @@
 using System.IO;
-using Nickelony.KeyBindings;
+using Nickelony.Toolkit.KeyBindings;
 #if AVALONIAEDIT
 using Avalonia.Media;
 

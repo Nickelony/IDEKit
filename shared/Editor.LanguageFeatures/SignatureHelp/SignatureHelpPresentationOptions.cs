@@ -1,10 +1,10 @@
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.SignatureHelp;
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.SignatureHelp;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.LanguageFeatures.SignatureHelp;
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp;
 
 #endif
 

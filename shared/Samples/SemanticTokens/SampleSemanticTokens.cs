@@ -1,13 +1,13 @@
-using Nickelony.IDEKit.LanguageFeatures.Controllers.SemanticTokens;
-using Nickelony.IDEKit.LanguageFeatures.SemanticTokens;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens;
+using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
 #if AVALONIAEDIT
 using AvaloniaEdit;
-using Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.SemanticTokens;
-using Nickelony.IDEKit.AvaloniaEdit.Threading;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens;
+using Nickelony.CodeKit.Editor.Avalonia.Threading;
 #else
 using ICSharpCode.AvalonEdit;
-using Nickelony.IDEKit.AvalonEdit.LanguageFeatures.SemanticTokens;
-using Nickelony.IDEKit.AvalonEdit.Threading;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
+using Nickelony.CodeKit.Editor.Wpf.Threading;
 #endif
 
 namespace Nickelony.Samples;

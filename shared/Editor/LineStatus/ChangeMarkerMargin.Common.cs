@@ -1,12 +1,12 @@
-using Nickelony.IDEKit.Core.LineStatus;
+using Nickelony.CodeKit.Editor.LineStatus;
 
 #if AVALONIAEDIT
 
-namespace Nickelony.IDEKit.AvaloniaEdit.LineStatus;
+namespace Nickelony.CodeKit.Editor.Avalonia.LineStatus;
 
 #else
 
-namespace Nickelony.IDEKit.AvalonEdit.LineStatus;
+namespace Nickelony.CodeKit.Editor.Wpf.LineStatus;
 
 #endif
 
