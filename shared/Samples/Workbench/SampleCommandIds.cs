@@ -45,4 +45,7 @@ internal static class SampleCommandIds
 	internal const string StartRoslynServer = "language.startRoslynServer";
 	internal const string StopRoslynServer = "language.stopRoslynServer";
 	internal const string Run = "run.command";
+	internal const string ReadDocument = "document.read";
+	internal const string ReadSelection = "selection.read";
+	internal const string ReadDiagnostics = "diagnostics.read";
 }

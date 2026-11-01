@@ -213,6 +213,11 @@ to see are `Query` commands, so it can check what it changed.
 
 A run of a `Query` opens no undo step. A query that changes state therefore escapes the undo history.
 
+A query answers with a bounded record, because an agent reads the answer into its context. The sample's
+[query commands](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleWorkbench.Queries.cs) read a
+document, its selection and its diagnostics: each takes the document as an optional path, cuts a long text or a long list
+to a parameter with a default, and sets a flag when it cut.
+
 ### One run is one undo step
 
 `CommandRunnerOptions.UndoScopeFactory` opens the undo step of a run. The runner calls it with the descriptor that

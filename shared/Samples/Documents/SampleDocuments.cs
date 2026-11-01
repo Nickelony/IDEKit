@@ -156,6 +156,19 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// <summary>Whether the store has unsaved changes of a file.</summary>
 	internal bool IsDirty(string path) => _store.TryGetSnapshot(path, out DocumentSnapshot? snapshot) && snapshot.IsDirty;
 
+	/// <summary>The version the store holds of a file, when it tracks the file.</summary>
+	internal bool TryGetVersion(string path, out long version)
+	{
+		if (_store.TryGetSnapshot(path, out DocumentSnapshot? snapshot))
+		{
+			version = snapshot.Version;
+			return true;
+		}
+
+		version = 0;
+		return false;
+	}
+
 	/// <summary>Has every view of a file publish the text it holds back, so the store holds the text the user sees.</summary>
 	internal async Task<bool> PublishAsync(string path) =>
 		(await _coordinator.PublishPendingEditsAsync(path)).ViewSynchronization.Outcome == DocumentViewSynchronizationOutcome.Synchronized;

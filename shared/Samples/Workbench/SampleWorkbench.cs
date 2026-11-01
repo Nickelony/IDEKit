@@ -95,7 +95,7 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 
 		// One catalog and one runner serve the keys, the menus, the palette and the dialogs. The runner starts every handler on the UI thread and
 		// raises Ran there, so the output panel is written from the thread it belongs to.
-		Catalog = new CommandCatalog([.. Commands.Select(command => command.Descriptor), openFile, CreateRenameToCommand()]);
+		Catalog = new CommandCatalog([.. Commands.Select(command => command.Descriptor), openFile, CreateRenameToCommand(), .. CreateQueryCommands()]);
 		Runner = new CommandRunner(Catalog, new CommandRunnerOptions { Dispatcher = _dispatcher });
 		Runner.Ran += (_, e) => HandleCommandRan(e);
 
