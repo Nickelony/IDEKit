@@ -62,9 +62,15 @@ internal static partial class VocabularyTable
 			prefixes.AddRange(first.Where(token => !token.StartsWith("...", StringComparison.Ordinal) && token.All(char.IsLetter)));
 		}
 
+		string[] retiredWords = ReadRetiredWords(lines);
+
+		Assert.IsNotEmpty(prefixes, "The vocabulary table of CONVENTIONS.md holds no test-double word, so the test vocabulary guards check nothing.");
+		Assert.IsNotEmpty(testSuffixes, "The vocabulary table of CONVENTIONS.md holds no test-helper suffix, so the test vocabulary guards check nothing.");
+		Assert.IsNotEmpty(retiredWords, "CONVENTIONS.md lists no retired word, so the retired-word guards check nothing.");
+
 		return new Vocabulary(
 			RoleWords: [.. roleWords.Distinct(StringComparer.Ordinal)],
-			RetiredWords: ReadRetiredWords(lines),
+			RetiredWords: retiredWords,
 			TestDoublePrefixes: [.. prefixes],
 			TestSuffixes: [.. testSuffixes]
 		);
@@ -78,10 +84,13 @@ internal static partial class VocabularyTable
 		Assert.IsGreaterThanOrEqualTo(0, start, "CONVENTIONS.md holds no paragraph that starts 'Retired words are not used in a type name'.");
 
 		string paragraph = string.Join(' ', lines.Skip(start).TakeWhile(line => line.Length > 0));
+		int end = paragraph.IndexOf("A type derived", StringComparison.Ordinal);
+
+		Assert.IsGreaterThanOrEqualTo(0, end, "The retired-words paragraph of CONVENTIONS.md has no sentence that starts 'A type derived'.");
 
 		return
 		[
-			.. Tokens(paragraph[..paragraph.IndexOf("A type derived", StringComparison.Ordinal)])
+			.. Tokens(paragraph[..end])
 				.Where(token => token.All(char.IsLetter))
 				.Distinct(StringComparer.Ordinal),
 		];

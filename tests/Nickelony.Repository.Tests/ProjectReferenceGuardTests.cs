@@ -29,6 +29,7 @@ public sealed partial class ProjectReferenceGuardTests
 	private const string Guard = nameof(ProjectReferenceGuardTests);
 	private const string Prefix = "Nickelony.";
 	private const string EnginePlaceholder = "{Engine}";
+	private const string ImportMapHeading = "## Packages and imports by feature";
 
 	// A namespace that holds a public type and that no row of the import map names, because no host imports it.
 	private static readonly AllowList s_unimportedNamespaces = new("unimported namespaces");
@@ -228,12 +229,11 @@ public sealed partial class ProjectReferenceGuardTests
 	[TestMethod]
 	public void TheImportMapNamesRealPackagesAndNamespaces()
 	{
-		string text = File.ReadAllText(RepositoryPaths.Below("docs", "ConsumerIntegration.md")).ReplaceLineEndings("\n");
 		List<string> violations = [];
 
 		string[] rows =
 		[
-			.. text[text.IndexOf("## Packages and imports by feature", StringComparison.Ordinal)..]
+			.. ReadImportMap()
 				.Split('\n')
 				.Skip(1)
 				.TakeWhile(line => !line.StartsWith("## ", StringComparison.Ordinal))
@@ -274,10 +274,11 @@ public sealed partial class ProjectReferenceGuardTests
 	[TestMethod]
 	public void TheImportMapNamesEveryNamespaceThatHoldsAPublicType()
 	{
-		string text = File.ReadAllText(RepositoryPaths.Below("docs", "ConsumerIntegration.md")).ReplaceLineEndings("\n");
-		string map = text[text.IndexOf("## Packages and imports by feature", StringComparison.Ordinal)..];
+		string map = ReadImportMap();
+		int end = map.IndexOf("\n## ", 1, StringComparison.Ordinal);
 
-		map = map[..map.IndexOf("\n## ", 1, StringComparison.Ordinal)];
+		if (end >= 0)
+			map = map[..end];
 
 		HashSet<string> mapped = new(
 			map.Split('\n')
@@ -286,6 +287,8 @@ public sealed partial class ProjectReferenceGuardTests
 
 			StringComparer.Ordinal
 		);
+
+		Assert.IsNotEmpty(mapped, "The import map of docs/ConsumerIntegration.md names no namespace, so this guard checks nothing.");
 
 		List<string> violations = [];
 
@@ -598,6 +601,21 @@ public sealed partial class ProjectReferenceGuardTests
 			: null;
 	}
 
+	/// <summary>The text of <c>docs/ConsumerIntegration.md</c> from the heading of the import map to the end of the file.</summary>
+	private static string ReadImportMap()
+	{
+		string text = File.ReadAllText(RepositoryPaths.Below("docs", "ConsumerIntegration.md")).ReplaceLineEndings("\n");
+		int start = text.IndexOf(ImportMapHeading, StringComparison.Ordinal);
+
+		Assert.IsGreaterThanOrEqualTo(
+			0,
+			start,
+			$"docs/ConsumerIntegration.md holds no '{ImportMapHeading}' section, so the import-map guards check nothing."
+		);
+
+		return text[start..];
+	}
+
 	/// <summary>The lines of the first fenced block after a heading.</summary>
 	private static string[] ReadFence(string markdown, string heading)
 	{
@@ -631,11 +649,7 @@ public sealed partial class ProjectReferenceGuardTests
 	{
 		HashSet<string> types = new(StringComparer.Ordinal);
 
-		foreach (
-			string baseline in new[] { "PublicAPI.Shipped.txt", "PublicAPI.Unshipped.txt" }.SelectMany(name =>
-				RepositoryModel.EnumerateFiles(RepositoryPaths.Below("src"), name)
-			)
-		)
+		foreach (string baseline in RepositoryModel.PublicApiBaselines())
 		{
 			// A type declaration is the one baseline line without a space: members carry a signature, a value or a modifier.
 			foreach (
@@ -646,6 +660,8 @@ public sealed partial class ProjectReferenceGuardTests
 				types.Add(line);
 			}
 		}
+
+		Assert.IsNotEmpty(types, "The public API baselines declare no type, so the guard that reads them checks nothing.");
 
 		return types
 			.Where(type => type.Contains('.', StringComparison.Ordinal))

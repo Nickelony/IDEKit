@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using Nickelony.Testing;
 
@@ -77,9 +76,14 @@ public sealed class SliceGuardTests
 
 		foreach (string root in s_bindingRoots)
 		{
-			foreach (
-				string child in RepositoryModel.DeclaredNamespaces(RepositoryModel.Project(root)).Where(declared => IsDirectChild(root, declared))
-			)
+			string[] children =
+			[
+				.. RepositoryModel.DeclaredNamespaces(RepositoryModel.Project(root)).Where(declared => IsDirectChild(root, declared)),
+			];
+
+			Assert.IsNotEmpty(children, $"{root} declares no namespace directly below its root, so the guard checks none of its slices.");
+
+			foreach (string child in children)
 			{
 				string slice = LastSegment(child);
 
@@ -100,10 +104,11 @@ public sealed class SliceGuardTests
 		List<string> violations = [];
 
 		// The provider framework and each language package keep their folders at the root; the client keeps the folders of its wire model.
+		// A language package that keeps all its source at the package root has no folder to name.
 		IEnumerable<(string Package, string Folder)> packages =
 		[
 			.. new[] { RepositoryModel.Project(RepositoryModel.ProviderPackage) }
-				.Concat(RepositoryModel.LanguagePackages)
+				.Concat(RepositoryModel.LanguagePackages.Where(HoldsSourceInFolders))
 				.Select(project => (project.Name["Nickelony.LanguageServer.".Length..], string.Empty)),
 
 			("Client", "Protocol"),
@@ -111,20 +116,23 @@ public sealed class SliceGuardTests
 
 		foreach ((string package, string folder) in packages)
 		{
-			string directory = RepositoryPaths.Below("src", "LanguageServer", $"Nickelony.LanguageServer.{package}", folder);
+			string directory = $"src/LanguageServer/Nickelony.LanguageServer.{package}" + (folder.Length == 0 ? string.Empty : "/" + folder);
+			int folders = 0;
 
-			foreach (
-				string child in Directory.EnumerateDirectories(directory).Select(Path.GetFileName).OfType<string>().Order(StringComparer.Ordinal)
-			)
+			foreach (string child in RepositoryModel.SubfoldersOf(directory).Select(path => path[(path.LastIndexOf('/') + 1)..]))
 			{
-				if (child is "bin" or "obj" or "Properties")
+				if (child is "Properties")
 					continue;
+
+				folders++;
 
 				string key = folder.Length == 0 ? $"{package}/{child}" : $"{package}/{folder}/{child}";
 
 				if (!sliceNames.Contains(child) && !s_roleFolders.Allows(key))
 					violations.Add(s_roleFolders.Rejection($"{key} names no slice of Core or LanguageFeatures.", Guard));
 			}
+
+			Assert.IsGreaterThan(0, folders, $"The folder '{directory}' holds no feature folder, so the guard checks none of its folders.");
 		}
 
 		violations.AddRange(s_roleFolders.UnmatchedMessages(Guard));
@@ -159,8 +167,27 @@ public sealed class SliceGuardTests
 		);
 	}
 
-	private static IEnumerable<string> DirectSliceNames(string package) =>
-		RepositoryModel.DeclaredNamespaces(RepositoryModel.Project(package)).Where(declared => IsDirectChild(package, declared)).Select(LastSegment);
+	private static bool HoldsSourceInFolders(ProjectFile project)
+	{
+		string prefix = project.RelativeDirectory + "/";
+
+		return project.Sources.Any(path => path.StartsWith(prefix, StringComparison.Ordinal) && path[prefix.Length..].Contains('/', StringComparison.Ordinal));
+	}
+
+	private static string[] DirectSliceNames(string package)
+	{
+		string[] slices =
+		[
+			.. RepositoryModel
+				.DeclaredNamespaces(RepositoryModel.Project(package))
+				.Where(declared => IsDirectChild(package, declared))
+				.Select(LastSegment),
+		];
+
+		Assert.IsNotEmpty(slices, $"{package} declares no namespace directly below its root, so the guard has no slice name to compare.");
+
+		return slices;
+	}
 
 	private static HashSet<string> CoreAndLanguageFeaturesSliceNames()
 	{
@@ -168,14 +195,17 @@ public sealed class SliceGuardTests
 
 		foreach (string package in new[] { "Nickelony.IDEKit.Core", "Nickelony.IDEKit.LanguageFeatures" })
 		{
-			foreach (
-				string declared in RepositoryModel
+			string[] declaredBelow =
+			[
+				.. RepositoryModel
 					.DeclaredNamespaces(RepositoryModel.Project(package))
-					.Where(name => name.StartsWith(package + ".", StringComparison.Ordinal))
-			)
-			{
+					.Where(name => name.StartsWith(package + ".", StringComparison.Ordinal)),
+			];
+
+			Assert.IsNotEmpty(declaredBelow, $"{package} declares no feature namespace, so the guard has no slice name to compare.");
+
+			foreach (string declared in declaredBelow)
 				sliceNames.Add(LastSegment(declared));
-			}
 		}
 
 		return sliceNames;

@@ -38,6 +38,8 @@ public sealed class InternalsVisibleToGuardTests
 				.Select(project => project.Name),
 		];
 
+		Assert.IsNotEmpty(testAssemblies, "The repository holds no test project whose name ends in '.Tests', so every grant would fail or the guard checks nothing.");
+
 		List<string> violations = [];
 
 		foreach (Grant grant in Grants())
@@ -115,19 +117,13 @@ public sealed class InternalsVisibleToGuardTests
 	public void AnInternalHelperFolderOfSharedDeclaresOnlyInternalTypes()
 	{
 		HashSet<string> violations = new(StringComparer.Ordinal);
+		string[] helperFolders = [.. RepositoryModel.InternalHelperFolders];
 
-		foreach (string folder in RepositoryModel.InternalHelperFolders)
+		Assert.IsNotEmpty(helperFolders, $"{nameof(RepositoryModel.SharedHomes)} marks no home as an internal-helper folder, so the guard checks nothing.");
+
+		foreach (string folder in helperFolders)
 		{
-			IReadOnlyList<string> files = RepositoryModel.SourcePathsUnder(folder);
-
-			if (files.Count == 0)
-			{
-				violations.Add(
-					$"The internal-helper folder '{folder}' holds no source file. Remove it from {nameof(RepositoryModel.InternalHelperFolders)}."
-				);
-			}
-
-			foreach (string path in files)
+			foreach (string path in RepositoryModel.SourcePathsUnder(folder))
 			{
 				foreach (SyntaxTree tree in RepositoryModel.Source(path).TreesOfEveryBranch([]))
 				{
@@ -168,19 +164,25 @@ public sealed class InternalsVisibleToGuardTests
 	/// <summary>
 	/// Every grant the library projects declare, with the project that makes it. A grant in a file that applies to every project has no project.
 	/// </summary>
-	private static IEnumerable<Grant> Grants()
+	private static IReadOnlyList<Grant> Grants()
 	{
+		List<Grant> grants = [];
+
 		foreach (ProjectFile project in RepositoryModel.SourceProjects)
 		{
 			foreach ((string grantee, string origin) in ReadItemGrants(project.RelativePath).Concat(ReadAttributeGrants(project)))
-				yield return new Grant(project.Name, grantee, origin);
+				grants.Add(new Grant(project.Name, grantee, origin));
 		}
 
 		foreach (string buildFile in SharedBuildFiles())
 		{
 			foreach ((string grantee, string origin) in ReadItemGrants(buildFile))
-				yield return new Grant(null, grantee, origin);
+				grants.Add(new Grant(null, grantee, origin));
 		}
+
+		Assert.IsNotEmpty(grants, "The guard found no InternalsVisibleTo grant in any library or build file, so it checks nothing.");
+
+		return grants;
 	}
 
 	private static void AddViolationWhenNotATestAssembly(string grantee, string origin, HashSet<string> testAssemblies, List<string> violations)
@@ -203,7 +205,11 @@ public sealed class InternalsVisibleToGuardTests
 			.EnumerateFiles(source, "*.props")
 			.Concat(RepositoryModel.EnumerateFiles(source, "*.targets"));
 
-		return atRoot.Concat(belowSource).Select(file => Path.GetRelativePath(root, file).Replace('\\', '/')).Order(StringComparer.Ordinal);
+		string[] files = [.. atRoot.Concat(belowSource).Select(file => Path.GetRelativePath(root, file).Replace('\\', '/')).Order(StringComparer.Ordinal)];
+
+		Assert.IsNotEmpty(files, "The repository root and the folder 'src' hold no .props or .targets file, so the guard reads no build-wide grant.");
+
+		return files;
 	}
 
 	/// <summary>

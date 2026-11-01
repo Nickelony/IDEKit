@@ -154,6 +154,9 @@ public sealed class FolderCycleGuardTests
 		string order = string.Join("\n", folders.Graph.Layers(folders.Nodes).Select(layer => string.Join(", ", layer)));
 		string guide = File.ReadAllText(RepositoryPaths.Below("docs", "LanguageServerInternals.md")).ReplaceLineEndings("\n");
 
+		// An empty order is a substring of every guide, so a provider with no folder nodes would pass.
+		Assert.IsGreaterThan(0, order.Length, $"{ProviderProject} has no folder node, so the guard has no folder order to compare with the guide.");
+
 		Assert.IsTrue(
 			guide.Contains(order, StringComparison.Ordinal),
 			$"docs/LanguageServerInternals.md lists the provider folders, one layer per line, lowest first. It holds no block that reads:{Environment.NewLine}{order}"

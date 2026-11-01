@@ -48,6 +48,9 @@ public sealed class NamespaceGuardTests
 		List<string> violations = [];
 		HashSet<string> usedHomes = new(StringComparer.Ordinal);
 
+		// A second-namespace folder that names no folder would let its files pass under the project namespace they must not declare.
+		_ = RepositoryModel.SourcePathsUnder([.. s_secondNamespaceFolders.Select(entry => entry.Folder.TrimEnd('/'))]);
+
 		foreach (
 			string path in RepositoryModel.SourcePathsUnder(
 				"src",
@@ -272,11 +275,14 @@ public sealed class NamespaceGuardTests
 	public void TheGlobalUsingsOfAProductProjectNameNoNamespaceOfItsOwnPackage()
 	{
 		List<string> violations = [];
+		int read = 0;
 
 		foreach (ProjectFile project in RepositoryModel.SourceProjects)
 		{
 			foreach (string ns in GlobalUsingNamespaces(project))
 			{
+				read++;
+
 				// A project whose name extends this one owns the namespaces below its own name.
 				bool belongsToLongerPackage = RepositoryModel.SourceProjects.Any(other =>
 					other.Name.Length > project.Name.Length && (ns == other.Name || ns.StartsWith(other.Name + ".", StringComparison.Ordinal))
@@ -290,6 +296,8 @@ public sealed class NamespaceGuardTests
 				}
 			}
 		}
+
+		Assert.IsGreaterThan(0, read, "The guard read no global using, so it checks nothing.");
 
 		Assert.IsEmpty(
 			violations,
@@ -306,10 +314,7 @@ public sealed class NamespaceGuardTests
 		foreach (ProjectFile project in RepositoryModel.SourceProjects)
 		{
 			HashSet<string> referenced = new(
-				project
-					.ProjectReferences.Where(RepositoryModel.HasProject)
-					.SelectMany(name => RepositoryModel.DeclaredNamespaces(RepositoryModel.Project(name))),
-
+				project.ProjectReferences.SelectMany(name => RepositoryModel.DeclaredNamespaces(RepositoryModel.Project(name))),
 				StringComparer.Ordinal
 			);
 

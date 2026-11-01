@@ -67,6 +67,7 @@ public sealed class TestLayoutGuardTests
 	{
 		string root = RepositoryPaths.Root();
 		List<string> violations = [];
+		int linked = 0;
 
 		foreach (ProjectFile project in RepositoryModel.Projects.Where(project => project.IsTestProject))
 		{
@@ -84,6 +85,8 @@ public sealed class TestLayoutGuardTests
 
 				if (source.StartsWith(project.RelativeDirectory + "/", StringComparison.OrdinalIgnoreCase))
 					continue;
+
+				linked++;
 
 				bool inSharedTree = RepositoryModel.SharedTreeFolders.Any(folder =>
 					source.StartsWith(folder + "/", StringComparison.OrdinalIgnoreCase)
@@ -135,6 +138,8 @@ public sealed class TestLayoutGuardTests
 				}
 			}
 		}
+
+		Assert.IsGreaterThan(0, linked, "No test project links a file from outside its folder, so the guard checks nothing.");
 
 		Assert.IsEmpty(violations, "Test links:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
 	}
@@ -259,6 +264,7 @@ public sealed class TestLayoutGuardTests
 	{
 		List<string> violations = [];
 		string root = RepositoryPaths.Root();
+		int examined = 0;
 
 		foreach (string full in Directory.EnumerateFiles(RepositoryPaths.Below("shared"), "*.cs", SearchOption.AllDirectories))
 		{
@@ -267,6 +273,8 @@ public sealed class TestLayoutGuardTests
 			if (path.Contains("/obj/", StringComparison.Ordinal) || path.Contains("/bin/", StringComparison.Ordinal))
 				continue;
 
+			examined++;
+
 			int compiling = RepositoryModel.Projects.Count(project =>
 				!project.IsTestProject && project.Sources.Contains(path, StringComparer.Ordinal)
 			);
@@ -274,6 +282,8 @@ public sealed class TestLayoutGuardTests
 			if (compiling < 2)
 				violations.Add($"{path} is compiled by {compiling} projects, and a file of shared/ holds source that two compile.");
 		}
+
+		Assert.IsGreaterThan(0, examined, "The folder 'shared' holds no C# file, so the guard checks nothing.");
 
 		Assert.IsEmpty(
 			violations,
@@ -324,13 +334,18 @@ public sealed class TestLayoutGuardTests
 				);
 			}
 
-			bool opensDefine = RepositoryModel
-				.SourcePathsUnder(folder)
-				.Any(path => RepositoryModel.Source(path).Text.Contains($"#if {define}", StringComparison.Ordinal));
-
-			if (define != "none" && !opensDefine)
+			if (
+				define != "none"
+				&& !RepositoryModel
+					.SourcePathsUnder(folder)
+					.Any(path => RepositoryModel.Source(path).Text.Contains($"#if {define}", StringComparison.Ordinal))
+			)
+			{
 				violations.Add($"{folder}: no file of the home opens an #if {define} block, which the readme names as its define.");
+			}
 		}
+
+		Assert.IsNotEmpty(named, "shared/README.md holds no home row that starts with '| `', so the guard checks nothing.");
 
 		foreach (string folder in RepositoryModel.SubfoldersOf("shared").Where(folder => !named.Contains(folder)))
 			violations.Add($"{folder}: the readme has no row for this home.");

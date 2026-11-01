@@ -115,7 +115,17 @@ internal sealed class ProjectFile
 					excluded.Add(file);
 			}
 
-			foreach (string file in ExpandInclude(directory, include))
+			string[] included = [.. ExpandInclude(directory, include)];
+
+			if (included.Length == 0 && item.Attribute("Condition") is null && item.Parent?.Attribute("Condition") is null)
+			{
+				Assert.Fail(
+					$"{Relative(root, absolutePath)}: the Compile include '{include}' matches no file, so a guard that reads this project sees none of its source. "
+						+ "If the folder it names was renamed, update the include."
+				);
+			}
+
+			foreach (string file in included)
 			{
 				if (!excluded.Contains(file))
 					sources.Add(Relative(root, file));

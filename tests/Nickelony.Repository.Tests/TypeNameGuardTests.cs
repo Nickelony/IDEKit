@@ -442,11 +442,7 @@ public sealed class TypeNameGuardTests
 		string root = RepositoryPaths.Root();
 		List<string> violations = [];
 
-		foreach (
-			string baseline in new[] { "PublicAPI.Shipped.txt", "PublicAPI.Unshipped.txt" }
-				.SelectMany(name => RepositoryModel.EnumerateFiles(Path.Combine(root, "src"), name))
-				.Order(StringComparer.Ordinal)
-		)
+		foreach (string baseline in RepositoryModel.PublicApiBaselines())
 		{
 			foreach (string line in File.ReadLines(baseline))
 			{

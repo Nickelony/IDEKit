@@ -42,16 +42,21 @@ public sealed class EngineParityGuardTests
 
 		foreach ((string wpfRoot, string avaloniaRoot, string wpfPackage, string avaloniaPackage, string avaloniaSymbol) in s_families)
 		{
-			IEnumerable<string> wpfSeams = RepositoryModel
-				.SourcePathsUnder(wpfRoot)
-				.Where(path => path.EndsWith("Seam.cs", StringComparison.Ordinal));
-
-			IEnumerable<string> avaloniaSeams = RepositoryModel
-				.SourcePathsUnder(avaloniaRoot)
-				.Where(path => path.EndsWith("Seam.cs", StringComparison.Ordinal));
+			string[] wpfSeams = [.. RepositoryModel.SourcePathsUnder(wpfRoot).Where(path => path.EndsWith("Seam.cs", StringComparison.Ordinal))];
+			string[] avaloniaSeams = [.. RepositoryModel.SourcePathsUnder(avaloniaRoot).Where(path => path.EndsWith("Seam.cs", StringComparison.Ordinal))];
 
 			var wpfByKey = wpfSeams.ToDictionary(path => SeamKey(path, wpfRoot, wpfPackage), StringComparer.Ordinal);
 			var avaloniaByKey = avaloniaSeams.ToDictionary(path => SeamKey(path, avaloniaRoot, avaloniaPackage), StringComparer.Ordinal);
+
+			int pairs = wpfByKey.Keys.Intersect(avaloniaByKey.Keys, StringComparer.Ordinal).Count();
+
+			if (pairs == 0)
+			{
+				violations.Add(
+					$"{wpfPackage} holds {wpfSeams.Length} seams and {avaloniaPackage} holds {avaloniaSeams.Length}, and no seam has a twin, so the guard compares nothing. "
+						+ $"If a folder was renamed, update the roots in {nameof(s_families)}."
+				);
+			}
 
 			foreach (string key in wpfByKey.Keys.Union(avaloniaByKey.Keys, StringComparer.Ordinal).Order(StringComparer.Ordinal))
 			{

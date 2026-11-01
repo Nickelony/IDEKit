@@ -9,6 +9,8 @@ dotnet test .\Nickelony.IDEKit.slnx --filter TestCategory=Repository
 
 A guard that carries an allow-list row names the exception and the reason, and it fails when the row
 matches nothing. A row that ends in `*` covers every key that starts with the text before the star.
+A guard that reads a folder, a project family, a baseline or a section of a guide fails when that input is missing
+or empty, and the message names the literal to update after a rename.
 The `RepositoryReport` category holds the report classes, which print a measure and never fail:
 run them with `--logger "console;verbosity=detailed"`.
 
@@ -27,6 +29,7 @@ run them with `--logger "console;verbosity=detailed"`.
 | Process state | A library registers no process-wide state that only its host sets, such as an encoding provider. | `ProcessStateGuardTests` |
 | Parity | The WPF and Avalonia twin of a package, and the two halves of an engine seam, declare the same names. | `BindingParityGuardTests`, `EngineParityGuardTests` |
 | Tests | A test class is sealed, test helpers sit in a `TestSupport` folder, and shared test source lives in its family's folder. Shared product source is compiled by two projects, and `shared/README.md` names each home, its compilers and its define. | `TestClassGuardTests`, `TestLayoutGuardTests`, `TestOrganizationGuardTests` |
+| Guard model | The folders, packages and names that the guards spell out exist and hold files, so a rename fails a run. | `RepositoryModelGuardTests` |
 | Reports | Measures for a reviewer to read. | `DocumentationReportTests`, `StructureReportTests`, `VocabularyReportTests` |
 
 A guard keeps this list in sync: `RepositoryReadmeGuardTests` fails when a guard or report class is missing from the

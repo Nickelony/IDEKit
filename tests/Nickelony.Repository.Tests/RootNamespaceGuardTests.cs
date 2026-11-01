@@ -109,11 +109,7 @@ public sealed class RootNamespaceGuardTests
 	{
 		List<string> violations = [];
 
-		foreach (
-			ProjectFile project in RepositoryModel.SourceProjects.Where(candidate =>
-				candidate.RelativePath.StartsWith("src/IDEKit/", StringComparison.Ordinal)
-			)
-		)
+		foreach (ProjectFile project in RepositoryModel.SourceProjectsUnder("src/IDEKit"))
 		{
 			bool hasFeatureNamespaces = false;
 			List<string> rootTypes = [];

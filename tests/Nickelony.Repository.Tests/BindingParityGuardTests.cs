@@ -198,8 +198,7 @@ public sealed class BindingParityGuardTests
 		{
 			string path = RepositoryPaths.Below(folder, file);
 
-			if (!File.Exists(path))
-				continue;
+			Assert.IsTrue(File.Exists(path), $"{package} holds no {file} in '{folder}', so the guard cannot read its declared API.");
 
 			foreach (string line in File.ReadAllLines(path))
 			{
@@ -213,6 +212,8 @@ public sealed class BindingParityGuardTests
 				}
 			}
 		}
+
+		Assert.IsNotEmpty(names, $"{package} declares no API name in its baselines, so the guard compares nothing for it.");
 
 		return names;
 	}

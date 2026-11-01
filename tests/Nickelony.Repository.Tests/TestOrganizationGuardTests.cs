@@ -147,7 +147,9 @@ public sealed class TestOrganizationGuardTests
 	{
 		List<string> violations = [];
 
-		IEnumerable<string> shared = RepositoryModel.SourcePathsUnder("tests").Where(path => IsSharedSupportFolder(path.Split('/')));
+		string[] shared = [.. RepositoryModel.SourcePathsUnder("tests").Where(path => IsSharedSupportFolder(path.Split('/')))];
+
+		Assert.IsNotEmpty(shared, "No file sits in tests/TestSupport or in the TestSupport folder of a test family, so the guard checks nothing.");
 
 		foreach (string path in shared)
 		{
@@ -211,6 +213,7 @@ public sealed class TestOrganizationGuardTests
 	public void TheTestOfAnInternalOnlyTypeSitsInTheMirroredFolder()
 	{
 		List<string> violations = [];
+		int mirrored = 0;
 
 		foreach (string folder in RepositoryModel.InternalOnlyFolders)
 		{
@@ -234,12 +237,16 @@ public sealed class TestOrganizationGuardTests
 				if (!testName.EndsWith("Tests", StringComparison.Ordinal) || !sourceTypes.Contains(testName[..^"Tests".Length]))
 					continue;
 
+				mirrored++;
+
 				string directory = Path.GetDirectoryName(path)!.Replace('\\', '/');
 
 				if (!mirror.Mirrored.Contains(directory, StringComparer.Ordinal))
 					violations.Add($"{path} tests a type of {folder}, so it belongs in {string.Join(" or ", mirror.Mirrored)}.");
 			}
 		}
+
+		Assert.IsGreaterThan(0, mirrored, "The guard found no test of a type in an internal-only folder, so it checks nothing.");
 
 		Assert.IsEmpty(
 			violations,
@@ -343,6 +350,7 @@ public sealed class TestOrganizationGuardTests
 	public void ATestFolderNamesASourceFolderOfTheProjectItTests()
 	{
 		List<string> violations = [];
+		int pairs = 0;
 
 		foreach (
 			ProjectFile test in RepositoryModel.Projects.Where(project =>
@@ -352,6 +360,8 @@ public sealed class TestOrganizationGuardTests
 		{
 			if (!RepositoryModel.HasProject(test.Name[..^".Tests".Length]))
 				continue;
+
+			pairs++;
 
 			ProjectFile tested = RepositoryModel.Project(test.Name[..^".Tests".Length]);
 			string testDirectory = RepositoryPaths.Below(test.RelativeDirectory.Split('/'));
@@ -370,6 +380,8 @@ public sealed class TestOrganizationGuardTests
 		}
 
 		violations.AddRange(s_testFolders.UnmatchedMessages(Guard));
+
+		Assert.IsGreaterThan(0, pairs, "No test project has a project of the same name without '.Tests', so the guard checks nothing.");
 
 		Assert.IsEmpty(
 			violations,

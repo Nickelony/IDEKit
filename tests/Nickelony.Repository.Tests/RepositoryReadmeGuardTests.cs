@@ -28,6 +28,8 @@ public sealed partial class RepositoryReadmeGuardTests
 				.Distinct(StringComparer.Ordinal),
 		];
 
+		Assert.IsNotEmpty(classes, $"The folder 'tests/{s_projectName}' holds no guard or report class, so the guard checks nothing.");
+
 		string readme = File.ReadAllText(Path.Combine(folder, "README.md"));
 
 		List<string> violations = [];

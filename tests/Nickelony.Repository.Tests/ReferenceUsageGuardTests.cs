@@ -43,11 +43,16 @@ public sealed class ReferenceUsageGuardTests
 		}
 
 		List<string> violations = [];
+		int namedNamespaces = 0;
+		int declaredReferences = 0;
 
 		foreach (ProjectFile library in libraries)
 		{
 			// A namespace the library declares itself needs no reference, and a name found only there does not count as use.
 			HashSet<string> named = [.. NamedNamespaces(library, owners.Keys).Where(name => !owners[name].Contains(library.Name))];
+
+			namedNamespaces += named.Count;
+			declaredReferences += library.ProjectReferences.Count;
 
 			// A type of an enclosing namespace needs no using, so an enclosing namespace is a use that requires nothing.
 			HashSet<string> used =
@@ -90,6 +95,9 @@ public sealed class ReferenceUsageGuardTests
 		}
 
 		violations.AddRange(s_knownMismatches.UnmatchedMessages(Guard));
+
+		Assert.IsGreaterThan(0, namedNamespaces, "The guard found no namespace of another project named in code, so it checks nothing.");
+		Assert.IsGreaterThan(0, declaredReferences, "The guard found no project reference of a library, so it checks nothing.");
 
 		Assert.IsEmpty(violations, "Declared and used references differ:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
 	}

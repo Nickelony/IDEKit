@@ -36,14 +36,9 @@ public sealed class PublicTypeBoundGuardTests
 	[TestMethod]
 	public void ANamespaceHoldsNoMoreThanThirtyPublicTypes()
 	{
-		string root = RepositoryPaths.Root();
 		Dictionary<string, int> counts = new(StringComparer.Ordinal);
 
-		foreach (
-			string baseline in new[] { "PublicAPI.Shipped.txt", "PublicAPI.Unshipped.txt" }
-				.SelectMany(name => RepositoryModel.EnumerateFiles(Path.Combine(root, "src"), name))
-				.Order(StringComparer.Ordinal)
-		)
+		foreach (string baseline in RepositoryModel.PublicApiBaselines())
 		{
 			foreach (string line in File.ReadLines(baseline))
 			{
@@ -60,6 +55,8 @@ public sealed class PublicTypeBoundGuardTests
 				counts[ns] = counts.GetValueOrDefault(ns) + 1;
 			}
 		}
+
+		Assert.IsNotEmpty(counts, "The public API baselines declare no type, so the guard counts nothing.");
 
 		List<string> violations = [];
 

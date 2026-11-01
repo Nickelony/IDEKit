@@ -42,11 +42,17 @@ public sealed class TestClassGuardTests
 
 		HashSet<string> violations = new(StringComparer.Ordinal);
 
-		foreach (
-			IGrouping<string, (string Path, ClassDeclarationSyntax Class)> group in byType.Where(group =>
-				group.Any(entry => IsTestClass(entry.Class))
-			)
-		)
+		IGrouping<string, (string Path, ClassDeclarationSyntax Class)>[] testClasses =
+		[
+			.. byType.Where(group => group.Any(entry => IsTestClass(entry.Class))),
+		];
+
+		Assert.IsNotEmpty(
+			testClasses,
+			"The guard found no test class below 'tests', so it checks nothing. If the folder was renamed, update its name in the guard."
+		);
+
+		foreach (IGrouping<string, (string Path, ClassDeclarationSyntax Class)> group in testClasses)
 		{
 			bool isLeaf = group.Any(entry =>
 				entry.Class.Modifiers.Any(SyntaxKind.SealedKeyword) || entry.Class.Modifiers.Any(SyntaxKind.AbstractKeyword)

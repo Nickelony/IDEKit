@@ -10,7 +10,17 @@ internal static class RepositoryModel
 {
 	private static readonly string[] s_skippedFolders = [".git", ".vs", "bin", "obj", "node_modules"];
 
+	// The folders below which the project files sit. A project below tests is a test project, and one below samples is a sample.
+	private static readonly string[] s_projectFolders = ["src", "samples", "tests"];
+
+	// The folders of the families whose packages declare one flat namespace each.
+	private static readonly string[] s_flatNamespaceFolders = ["src/LanguageServer/", "src/KeyBindings/", "src/QuickPick/", "src/Matching/"];
+
 	private static readonly Lazy<IReadOnlyList<ProjectFile>> s_projects = new(LoadProjects);
+
+	private static readonly Lazy<IReadOnlyList<ProjectFile>> s_languagePackages = new(FindLanguagePackages);
+
+	private static readonly Lazy<IReadOnlyList<ProjectFile>> s_flatNamespacePackages = new(FindFlatNamespacePackages);
 
 	private static readonly Dictionary<string, SourceFile> s_sources = new(StringComparer.Ordinal);
 
@@ -119,26 +129,40 @@ internal static class RepositoryModel
 	/// </summary>
 	internal static IEnumerable<ProjectFile> SampleProjects => Projects.Where(project => project.IsSampleProject);
 
+	/// <summary>The library projects below a repository folder.</summary>
+	/// <remarks>The call fails when the folder holds none, so a stale folder name cannot leave a guard with nothing to read.</remarks>
+	internal static IReadOnlyList<ProjectFile> SourceProjectsUnder(string folder)
+	{
+		string prefix = folder.TrimEnd('/') + "/";
+		ProjectFile[] found = [.. SourceProjects.Where(project => project.RelativePath.StartsWith(prefix, StringComparison.Ordinal))];
+
+		if (found.Length == 0)
+		{
+			Assert.Fail(
+				$"No library project sits below '{folder}', so a guard that reads it checks nothing. "
+					+ $"If the folder was renamed, update its name in the guard or in {nameof(RepositoryModel)}."
+			);
+		}
+
+		return found;
+	}
+
 	/// <summary>
 	/// The language packages: the libraries that reference the provider framework, so a new language needs no edit of a guard.
 	/// The provider itself is not one.
 	/// </summary>
-	internal static IEnumerable<ProjectFile> LanguagePackages =>
-		SourceProjects.Where(project => project.ProjectReferences.Contains(ProviderPackage, StringComparer.Ordinal));
+	/// <remarks>Reading the list fails when the provider project is missing or no library references it.</remarks>
+	internal static IReadOnlyList<ProjectFile> LanguagePackages => s_languagePackages.Value;
 
 	/// <summary>
 	/// The libraries that declare one flat namespace per package: the LanguageServer, KeyBindings, QuickPick and Matching families.
 	/// </summary>
-	internal static IEnumerable<ProjectFile> FlatNamespacePackages => SourceProjects.Where(project => IsFlatNamespacePath(project.RelativePath));
+	/// <remarks>Reading the list fails when the folder of a family holds no library.</remarks>
+	internal static IReadOnlyList<ProjectFile> FlatNamespacePackages => s_flatNamespacePackages.Value;
 
 	/// <summary>Reports whether a repository path lies in a family whose packages declare one flat namespace each.</summary>
-	internal static bool IsFlatNamespacePath(string relativePath)
-	{
-		return relativePath.StartsWith("src/LanguageServer/", StringComparison.Ordinal)
-			|| relativePath.StartsWith("src/KeyBindings/", StringComparison.Ordinal)
-			|| relativePath.StartsWith("src/QuickPick/", StringComparison.Ordinal)
-			|| relativePath.StartsWith("src/Matching/", StringComparison.Ordinal);
-	}
+	internal static bool IsFlatNamespacePath(string relativePath) =>
+		s_flatNamespaceFolders.Any(folder => relativePath.StartsWith(folder, StringComparison.Ordinal));
 
 	/// <summary>The namespaces that the sources of a project declare, under the project's own symbols.</summary>
 	internal static IReadOnlyList<string> DeclaredNamespaces(ProjectFile project)
@@ -157,7 +181,7 @@ internal static class RepositoryModel
 	internal static ProjectFile Project(string name)
 	{
 		return Projects.FirstOrDefault(project => project.Name == name)
-			?? throw new InvalidOperationException($"The repository holds no project named '{name}'.");
+			?? throw new InvalidOperationException($"The repository holds no project named '{name}'. If the project was renamed, update the name in the guard.");
 	}
 
 	internal static bool HasProject(string name) => Projects.Any(project => project.Name == name);
@@ -178,29 +202,84 @@ internal static class RepositoryModel
 	}
 
 	/// <summary>The C# files below the given repository folders, sorted, as paths below the repository root.</summary>
+	/// <remarks>The call fails when a folder is missing or holds no C# file, because a guard that reads it would check nothing.</remarks>
 	internal static IReadOnlyList<string> SourcePathsUnder(params string[] folders)
 	{
 		string root = RepositoryPaths.Root();
+		List<string> paths = [];
+		List<string> empty = [];
 
-		return
-		[
-			.. folders
-				.Where(folder => Directory.Exists(Path.Combine(root, folder)))
-				.SelectMany(folder => EnumerateFiles(Path.Combine(root, folder), "*.cs"))
-				.Select(file => Path.GetRelativePath(root, file).Replace('\\', '/'))
-				.OrderBy(path => path, StringComparer.Ordinal),
-		];
+		foreach (string folder in folders)
+		{
+			string directory = Path.Combine(root, folder);
+
+			string[] found = Directory.Exists(directory)
+				? [.. EnumerateFiles(directory, "*.cs").Select(file => Path.GetRelativePath(root, file).Replace('\\', '/'))]
+				: [];
+
+			if (found.Length == 0)
+				empty.Add(folder);
+
+			paths.AddRange(found);
+		}
+
+		if (empty.Count > 0)
+			FailOnStaleFolders(empty, "C# file");
+
+		return [.. paths.OrderBy(path => path, StringComparer.Ordinal)];
 	}
 
-	/// <summary>The direct subfolders of a repository folder, as paths below the repository root, or none when the folder is absent.</summary>
-	internal static IEnumerable<string> SubfoldersOf(string folder)
+	/// <summary>The direct subfolders of a repository folder, as paths below the repository root.</summary>
+	/// <remarks>The call fails when the folder is missing or holds no subfolder, because a guard that reads it would check nothing.</remarks>
+	internal static IReadOnlyList<string> SubfoldersOf(string folder)
 	{
 		string directory = RepositoryPaths.Below(folder.Split('/'));
 
-		if (!Directory.Exists(directory))
-			return [];
+		string[] subfolders = Directory.Exists(directory)
+			? [
+				.. Directory
+					.EnumerateDirectories(directory)
+					.Select(Path.GetFileName)
+					.OfType<string>()
+					.Where(name => !s_skippedFolders.Contains(name, StringComparer.OrdinalIgnoreCase))
+					.Order(StringComparer.Ordinal)
+					.Select(name => folder + "/" + name),
+			]
+			: [];
 
-		return Directory.EnumerateDirectories(directory).Select(subfolder => folder + "/" + Path.GetFileName(subfolder));
+		if (subfolders.Length == 0)
+			FailOnStaleFolders([folder], "subfolder");
+
+		return subfolders;
+	}
+
+	/// <summary>The public API baselines of the libraries below <c>src</c>, sorted, as absolute paths.</summary>
+	/// <remarks>The call fails when <c>src</c> holds no baseline, because a guard that reads the public surface would check nothing.</remarks>
+	internal static IReadOnlyList<string> PublicApiBaselines()
+	{
+		string[] baselines =
+		[
+			.. new[] { "PublicAPI.Shipped.txt", "PublicAPI.Unshipped.txt" }
+				.SelectMany(name => EnumerateFiles(RepositoryPaths.Below("src"), name))
+				.Order(StringComparer.Ordinal),
+		];
+
+		Assert.IsNotEmpty(
+			baselines,
+			"The folder 'src' holds no PublicAPI.Shipped.txt or PublicAPI.Unshipped.txt, so a guard that reads the public surface checks nothing. "
+				+ "If the baseline files were renamed, update their names in RepositoryModel."
+		);
+
+		return baselines;
+	}
+
+	private static void FailOnStaleFolders(IReadOnlyList<string> folders, string content)
+	{
+		Assert.Fail(
+			$"These folders are missing or hold no {content}: {string.Join(", ", folders.Select(folder => $"'{folder}'"))}. "
+				+ "A guard that reads them checks nothing. "
+				+ $"If a folder was renamed, update its name in the guard or in {nameof(RepositoryModel)}."
+		);
 	}
 
 	/// <summary>Enumerates files below a folder, leaving out build output, version control and scratch folders.</summary>
@@ -227,14 +306,46 @@ internal static class RepositoryModel
 	private static IReadOnlyList<ProjectFile> LoadProjects()
 	{
 		string root = RepositoryPaths.Root();
+		List<string> files = [];
+		List<string> empty = [];
 
-		return
-		[
-			.. new[] { "src", "samples", "tests" }
-				.Where(folder => Directory.Exists(Path.Combine(root, folder)))
-				.SelectMany(folder => EnumerateFiles(Path.Combine(root, folder), "*.csproj"))
-				.OrderBy(path => path, StringComparer.Ordinal)
-				.Select(ProjectFile.Load),
-		];
+		foreach (string folder in s_projectFolders)
+		{
+			string directory = Path.Combine(root, folder);
+			string[] found = Directory.Exists(directory) ? [.. EnumerateFiles(directory, "*.csproj")] : [];
+
+			if (found.Length == 0)
+				empty.Add(folder);
+
+			files.AddRange(found);
+		}
+
+		if (empty.Count > 0)
+			FailOnStaleFolders(empty, "project file");
+
+		return [.. files.OrderBy(path => path, StringComparer.Ordinal).Select(ProjectFile.Load)];
+	}
+
+	private static IReadOnlyList<ProjectFile> FindLanguagePackages()
+	{
+		_ = Project(ProviderPackage);
+
+		ProjectFile[] found = [.. SourceProjects.Where(project => project.ProjectReferences.Contains(ProviderPackage, StringComparer.Ordinal))];
+
+		Assert.IsNotEmpty(
+			found,
+			$"No library references '{ProviderPackage}', so a guard that reads the language packages checks nothing. "
+				+ $"If the provider project was renamed, update {nameof(ProviderPackage)} in {nameof(RepositoryModel)}."
+		);
+
+		return found;
+	}
+
+	private static IReadOnlyList<ProjectFile> FindFlatNamespacePackages()
+	{
+		foreach (string folder in s_flatNamespaceFolders)
+			_ = SourceProjectsUnder(folder);
+
+		return [.. SourceProjects.Where(project => IsFlatNamespacePath(project.RelativePath))];
 	}
 }

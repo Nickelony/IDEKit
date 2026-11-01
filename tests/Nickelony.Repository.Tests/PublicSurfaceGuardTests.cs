@@ -42,12 +42,16 @@ public sealed partial class PublicSurfaceGuardTests
 		var reaches = candidates.ToDictionary(candidate => candidate.Name, Reach, StringComparer.Ordinal);
 		var uses = candidates.ToDictionary(candidate => candidate.Name, ReadUse, StringComparer.Ordinal);
 
+		int publicTypes = 0;
+
 		foreach (ProjectFile library in libraries)
 		{
 			ProjectFile[] consumers = [.. candidates.Where(other => other.Name != library.Name && reaches[other.Name].Contains(library.Name))];
 
 			foreach (PublicType type in PublicTypes(library))
 			{
+				publicTypes++;
+
 				bool used = consumers.Any(consumer => uses[consumer.Name].Names(type));
 
 				if (!used && !s_unconsumedTypes.Allows($"{Short(library.Name)}: {type.Name}"))
@@ -63,6 +67,8 @@ public sealed partial class PublicSurfaceGuardTests
 		}
 
 		violations.AddRange(s_unconsumedTypes.UnmatchedMessages(Guard));
+
+		Assert.IsGreaterThan(0, publicTypes, "No library declares a public type, so the guard checks nothing.");
 
 		Assert.IsEmpty(violations, "Public types without a consumer:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
 	}
@@ -118,7 +124,7 @@ public sealed partial class PublicSurfaceGuardTests
 		{
 			string current = pending.Pop();
 
-			if (!reached.Add(current) || !RepositoryModel.HasProject(current))
+			if (!reached.Add(current))
 				continue;
 
 			foreach (string next in RepositoryModel.Project(current).ProjectReferences)

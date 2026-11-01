@@ -27,11 +27,7 @@ public sealed class NamespaceCycleGuardTests
 	{
 		List<string> violations = [];
 
-		foreach (
-			ProjectFile project in RepositoryModel.SourceProjects.Where(candidate =>
-				candidate.RelativePath.StartsWith("src/IDEKit/", StringComparison.Ordinal)
-			)
-		)
+		foreach (ProjectFile project in RepositoryModel.SourceProjectsUnder("src/IDEKit"))
 		{
 			(DependencyGraph graph, int namespaces) = NamespaceGraph.Build(project);
 

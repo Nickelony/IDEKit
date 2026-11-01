@@ -146,12 +146,20 @@ public sealed partial class AwaitContextGuardTests
 	public void AnAwaitInAControllerPackageStatesItsContext()
 	{
 		HashSet<string> offenders = new(StringComparer.Ordinal);
+		int read = 0;
 
 		foreach (ProductFile file in ProductSyntax.Files().Where(file => s_mixedProjects.Allows(file.Project.Name)))
 		{
-			foreach ((string key, _) in Awaits(file).Where(site => site.Kind == AwaitContextKind.Unstated))
-				offenders.Add(key);
+			foreach ((string key, AwaitContextKind kind) in Awaits(file))
+			{
+				read++;
+
+				if (kind == AwaitContextKind.Unstated)
+					offenders.Add(key);
+			}
 		}
+
+		Assert.IsGreaterThan(0, read, "The guard read no await of a controller package, so it checks nothing.");
 
 		List<string> violations = [];
 
@@ -174,6 +182,7 @@ public sealed partial class AwaitContextGuardTests
 	public void ALibraryAwaitNeverResumesOnTheCapturedContext()
 	{
 		HashSet<string> offenders = new(StringComparer.Ordinal);
+		int read = 0;
 
 		foreach (
 			ProductFile file in ProductSyntax
@@ -181,9 +190,16 @@ public sealed partial class AwaitContextGuardTests
 				.Where(file => !s_contextProjects.Allows(file.Project.Name) && !s_mixedProjects.Allows(file.Project.Name))
 		)
 		{
-			foreach ((string key, _) in Awaits(file).Where(site => site.Kind == AwaitContextKind.CapturesContext))
-				offenders.Add(key);
+			foreach ((string key, AwaitContextKind kind) in Awaits(file))
+			{
+				read++;
+
+				if (kind == AwaitContextKind.CapturesContext)
+					offenders.Add(key);
+			}
 		}
+
+		Assert.IsGreaterThan(0, read, "The guard read no await of a library, so it checks nothing.");
 
 		List<string> violations = [];
 

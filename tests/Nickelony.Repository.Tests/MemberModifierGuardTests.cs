@@ -158,16 +158,7 @@ public sealed class MemberModifierGuardTests
 
 		foreach (string folder in RepositoryModel.InternalOnlyFolders)
 		{
-			IReadOnlyList<string> paths = RepositoryModel.SourcePathsUnder(folder);
-
-			if (paths.Count == 0)
-			{
-				violations.Add(
-					$"The internal-only folder '{folder}' holds no source file. Remove it from {nameof(RepositoryModel.InternalOnlyFolders)}."
-				);
-			}
-
-			foreach (string path in paths)
+			foreach (string path in RepositoryModel.SourcePathsUnder(folder))
 			{
 				foreach (SyntaxTree tree in RepositoryModel.Source(path).TreesOfEveryBranch([]))
 				{
