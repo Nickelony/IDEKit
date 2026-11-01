@@ -96,7 +96,7 @@ authority in `Workspace` stores text, not annotations. Every other `Core` type w
 
 A type belongs in `Core` when it names no engine type, needs no dependency that `Core` lacks, and is either
 about editor text or used by two or more packages. A job that is not about editor text and that one family
-needs, such as process running or JSON Schema indexing, stays a leaf package under the product name
+needs, such as process running, stays a leaf package under the product name
 (`Nickelony.IDEKit.Processes`), so a host takes it without taking the editor packages. The package groups of
 the root [README](https://github.com/Nickelony/LanguageServer/blob/main/README.md#package-groups) are a
 catalog of what ships, whereas a tier is a dependency level.

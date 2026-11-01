@@ -289,7 +289,7 @@ A host references the packages of the features it uses and imports the namespace
 | Authoring a provider | `Nickelony.LanguageServer.Provider` | `Nickelony.LanguageServer.Provider` |
 | Key bindings | `Nickelony.KeyBindings`, and `Nickelony.KeyBindings.Wpf` or `Nickelony.KeyBindings.Avalonia` | `Nickelony.KeyBindings`, and `Nickelony.KeyBindings.Wpf` or `Nickelony.KeyBindings.Avalonia`; `Nickelony.KeyBindings.OverrideEntries` for code that reads or edits the entries of an override document |
 | Watching workspace files | `Nickelony.IDEKit.FileWatching` | `Nickelony.IDEKit.FileWatching` |
-| Running a process, indexing a JSON Schema | `Nickelony.IDEKit.Processes`, `Nickelony.IDEKit.JsonSchema` | `Nickelony.IDEKit.Processes`, `Nickelony.IDEKit.JsonSchema` |
+| Running a process | `Nickelony.IDEKit.Processes` | `Nickelony.IDEKit.Processes` |
 
 The binding packages split their namespaces as finely as the neutral packages do, so a feature name imports
 the same way in every tier. The cost is more `using` lines: wiring a language feature to one control imports

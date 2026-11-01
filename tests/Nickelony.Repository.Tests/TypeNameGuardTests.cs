@@ -269,7 +269,6 @@ public sealed class TypeNameGuardTests
 		("MessageType", "The LSP names this enumeration, and the model keeps the specification name."),
 		("SymbolTag", "The LSP names this enumeration, and the model keeps the specification name."),
 		("JobObjectInformationClass", "The Win32 name of the P/Invoke enumeration."),
-		("JsonSchemaPropertyType", "Names the property the value sets: the JSON type of a schema property."),
 		("KeyCode", "The key code enumeration, named as the toolkits name theirs."),
 		("LanguageServerFeatureProviderState", "A State word of the table: the condition of one owner."),
 		("MarkdownColumnAlignment", "Names the property the value sets: the alignment of a table column."),

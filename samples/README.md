@@ -54,7 +54,6 @@ Each folder below is under [`shared/Samples`](https://github.com/Nickelony/Langu
 | Outline | Type in the filter box, or click a row | `DocumentSymbols` | `DocumentSymbolOutlineBuilder`, `DocumentSymbolFilter` |
 | Rename across documents, open or not | Choose **Edit > Rename symbol** | `Rename`, `Documents` | `IRenameProvider`, `WorkspaceEditApplier` |
 | Formatting through a provider | Choose **Edit > Format document** with the Lua server running | `Formatting` | `FormattingService` |
-| JSON Schema completion and hover | Open the `settings.json` tab | `Json` | `JsonSchemaVocabularyIndex` |
 
 A language server answers the same features through one provider; see
 [`SampleLanguageFeatures.FromServer`](https://github.com/Nickelony/LanguageServer/blob/main/shared/Samples/Language/SampleLanguageFeatures.cs).

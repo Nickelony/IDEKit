@@ -1,4 +1,3 @@
-using Nickelony.IDEKit.JsonSchema;
 using Nickelony.IDEKit.LanguageFeatures.CodeActions;
 using Nickelony.IDEKit.LanguageFeatures.Completion;
 using Nickelony.IDEKit.LanguageFeatures.Diagnostics;
@@ -63,12 +62,10 @@ internal sealed record SampleLanguageFeatures(
 		);
 	}
 
-	/// <summary>The providers for the settings file, which answer from the vocabulary of its JSON Schema.</summary>
-	internal static SampleLanguageFeatures CreateSettings(JsonSchemaVocabularyIndex vocabulary)
+	/// <summary>The providers for the settings file, which is plain JSON: the regular-expression checks and the trailing-whitespace fix.</summary>
+	internal static SampleLanguageFeatures CreateSettings()
 	{
 		return new SampleLanguageFeatures(
-			Completion: new SchemaCompletionProvider(vocabulary),
-			Hover: new SchemaHoverProvider(vocabulary),
 			CodeActions: new TrailingWhitespaceCodeActionProvider(),
 			Diagnostics: new RegexDiagnosticsProvider()
 		);

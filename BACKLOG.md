@@ -1956,18 +1956,6 @@ and watching stops silently.
 Done when the supervisor starts its watcher outside `_watcherSyncRoot`, and a test with a fake watcher that reports a
 failure from another thread during a failing start shows no deadlock and no lost failure.
 
-## Nickelony.IDEKit.JsonSchema
-
-### JSON-1 - A lone surrogate escape throws out of the builder
-**P3 · bug**
-
-`JsonSchemaVocabularyIndexBuilder.Build(TextReader)` turns only a `JsonException` into a failed result. Reading a property
-name or a string value whose escape is a lone surrogate, such as `"\ud800"`, throws `InvalidOperationException` from
-`JsonElement`, so the exception leaves the builder instead of returning a `ParseFailed` result. A `$ref` that several
-places point at a non-schema location also adds its warning once per reference.
-
-Done when a schema with a lone surrogate escape returns a failed result, and a test pins it.
-
 ## Nickelony.IDEKit.Processes
 
 ### PROC-1 - Descendant lifetime binding

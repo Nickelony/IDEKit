@@ -1082,7 +1082,7 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 	private SampleLanguageFeatures FeaturesFor(string path)
 	{
 		if (SampleDocuments.PathComparer.Equals(path, Files.SettingsPath))
-			return SampleLanguageFeatures.CreateSettings(SampleSettingsSchema.Index);
+			return SampleLanguageFeatures.CreateSettings();
 
 		if (SampleProjectDiagnostics.Covers(path))
 			return SampleLanguageFeatures.None with { DiagnosticsSource = _projectDiagnostics.Source };

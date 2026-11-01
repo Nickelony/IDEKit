@@ -5,7 +5,6 @@
 		<Project Path="src/IDEKit/Nickelony.IDEKit.Core/Nickelony.IDEKit.Core.csproj" />
 		<Project Path="src/IDEKit/Nickelony.IDEKit.LanguageFeatures/Nickelony.IDEKit.LanguageFeatures.csproj" />
 		<Project Path="src/IDEKit/Nickelony.IDEKit.LanguageFeatures.Controllers/Nickelony.IDEKit.LanguageFeatures.Controllers.csproj" />
-		<Project Path="src/IDEKit/Nickelony.IDEKit.JsonSchema/Nickelony.IDEKit.JsonSchema.csproj" />
 		<Project Path="src/IDEKit/Nickelony.IDEKit.Markdown/Nickelony.IDEKit.Markdown.csproj" />
 		<Project Path="src/IDEKit/Nickelony.IDEKit.TextMate/Nickelony.IDEKit.TextMate.csproj" />
 		<Project Path="src/IDEKit/Nickelony.IDEKit.FileWatching/Nickelony.IDEKit.FileWatching.csproj" />
@@ -71,7 +70,6 @@
 		<Project Path="tests/IDEKit/Nickelony.IDEKit.Core.Tests/Nickelony.IDEKit.Core.Tests.csproj" />
 		<Project Path="tests/IDEKit/Nickelony.IDEKit.LanguageFeatures.Tests/Nickelony.IDEKit.LanguageFeatures.Tests.csproj" />
 		<Project Path="tests/IDEKit/Nickelony.IDEKit.LanguageFeatures.Controllers.Tests/Nickelony.IDEKit.LanguageFeatures.Controllers.Tests.csproj" />
-		<Project Path="tests/IDEKit/Nickelony.IDEKit.JsonSchema.Tests/Nickelony.IDEKit.JsonSchema.Tests.csproj" />
 		<Project Path="tests/IDEKit/Nickelony.IDEKit.Markdown.Tests/Nickelony.IDEKit.Markdown.Tests.csproj" />
 		<Project Path="tests/IDEKit/Nickelony.IDEKit.TextMate.Tests/Nickelony.IDEKit.TextMate.Tests.csproj" />
 		<Project Path="tests/IDEKit/Nickelony.IDEKit.FileWatching.Tests/Nickelony.IDEKit.FileWatching.Tests.csproj" />

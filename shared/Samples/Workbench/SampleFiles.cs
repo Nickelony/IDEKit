@@ -99,7 +99,7 @@ internal sealed class SampleFiles
 		| File | Language features |
 		| --- | --- |
 		| `sample.lua` | In-process providers, or LuaLS from the Language menu |
-		| `settings.json` | The JSON Schema of the settings |
+		| `settings.json` | Regular-expression checks and the trailing-whitespace fix; saving applies the settings |
 		| `Sample.cs`, `Sample.vb` | The Roslyn language server, when it is started; Visual Basic needs a build that carries it |
 		| `Sample.csproj` | The project that Roslyn loads, so it reports compiler errors and not only syntax errors |
 

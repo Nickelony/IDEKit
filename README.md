@@ -207,7 +207,6 @@ diagram](#dependency-diagram) lists each package's references.
 | **Command surface** (separate family, toolkit-neutral) | [`Nickelony.KeyBindings`](src/KeyBindings/Nickelony.KeyBindings/), [`Nickelony.KeyBindings.Wpf`](src/KeyBindings/Nickelony.KeyBindings.Wpf/), [`Nickelony.KeyBindings.Avalonia`](src/KeyBindings/Nickelony.KeyBindings.Avalonia/) | Command catalog, key bindings, persisted overrides, validation, rebinding, and key dispatch for any application with a command surface. |
 | **Quick pick** (separate family, toolkit-neutral) | [`Nickelony.QuickPick`](src/QuickPick/Nickelony.QuickPick/), [`Nickelony.QuickPick.Wpf`](src/QuickPick/Nickelony.QuickPick.Wpf/), [`Nickelony.QuickPick.Avalonia`](src/QuickPick/Nickelony.QuickPick.Avalonia/), [`Nickelony.Matching`](src/Matching/Nickelony.Matching/) | A command palette or a quick open for any application: the controller, its WPF and Avalonia windows, and the fuzzy matching it ranks with. |
 | **Toolkit** (separate family, no editor) | [`Nickelony.Toolkit.AsyncCoordination`](src/Toolkit/Nickelony.Toolkit.AsyncCoordination/), [`Nickelony.Toolkit.LocalPaths`](src/Toolkit/Nickelony.Toolkit.LocalPaths/) | Latest-wins request gates, debouncing and a UI-dispatcher contract, and path normalization with case-aware path comparison, for any application. |
-| **Experimental extras** | [`Nickelony.IDEKit.JsonSchema`](src/IDEKit/Nickelony.IDEKit.JsonSchema/) | JSON Schema **vocabulary index**, not a validator or context-aware completion engine. |
 | **Language-server packages** | [`Nickelony.LanguageServer.Provider.Abstractions`](src/LanguageServer/Nickelony.LanguageServer.Provider.Abstractions/), [`Nickelony.LanguageServer.Client`](src/LanguageServer/Nickelony.LanguageServer.Client/), [`Nickelony.LanguageServer.Provider`](src/LanguageServer/Nickelony.LanguageServer.Provider/), [`Nickelony.LanguageServer.Lua`](src/LanguageServer/Nickelony.LanguageServer.Lua/), [`Nickelony.LanguageServer.Roslyn`](src/LanguageServer/Nickelony.LanguageServer.Roslyn/) | The provider contract, an LSP client, a provider framework, a Lua provider, and a Roslyn provider for C# and Visual Basic. |
 
 ### Package notes and non-goals
@@ -245,11 +244,6 @@ diagram](#dependency-diagram) lists each package's references.
   There is no standard-input piping or streaming support; hosts that need interactive processes
   drive `System.Diagnostics.Process` directly, and the LSP client lives in
   `Nickelony.LanguageServer.Client`.
-- **`Nickelony.IDEKit.JsonSchema` is experimental** and stays so until a second
-  real consumer or a stable contract justifies promotion. It is not part of the
-  core editor contract surface and may change without the usual preview-version
-  compatibility guarantees. See its [README](src/IDEKit/Nickelony.IDEKit.JsonSchema/README.md) for the exact
-  vocabulary-index contract.
 
 ### Dependency diagram
 
@@ -270,7 +264,6 @@ IDEKit foundations and leaves:
   IDEKit.Workspace.QuickPick           -> IDEKit.Core, IDEKit.FileWatching, QuickPick, Toolkit.AsyncCoordination, Toolkit.LocalPaths
   IDEKit.Workspace.Views               -> IDEKit.Core, IDEKit.LanguageFeatures, IDEKit.Workspace, Toolkit.AsyncCoordination, Toolkit.LocalPaths
   IDEKit.Processes                     no references
-  IDEKit.JsonSchema                    no references (experimental)
 
 IDEKit editor packages, per engine (<Engine> is AvalonEdit or AvaloniaEdit):
   IDEKit.<Engine>                      -> IDEKit.Core, Toolkit.AsyncCoordination, engine (no Workspace)

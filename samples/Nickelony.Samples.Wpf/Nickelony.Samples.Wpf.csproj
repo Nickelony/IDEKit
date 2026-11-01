@@ -27,7 +27,6 @@
 		<ProjectReference Include="..\..\src\IDEKit\Nickelony.IDEKit.Workspace.QuickPick\Nickelony.IDEKit.Workspace.QuickPick.csproj" />
 		<ProjectReference Include="..\..\src\IDEKit\Nickelony.IDEKit.Workspace.Views\Nickelony.IDEKit.Workspace.Views.csproj" />
 		<ProjectReference Include="..\..\src\IDEKit\Nickelony.IDEKit.Processes\Nickelony.IDEKit.Processes.csproj" />
-		<ProjectReference Include="..\..\src\IDEKit\Nickelony.IDEKit.JsonSchema\Nickelony.IDEKit.JsonSchema.csproj" />
 		<ProjectReference Include="..\..\src\KeyBindings\Nickelony.KeyBindings\Nickelony.KeyBindings.csproj" />
 		<ProjectReference Include="..\..\src\QuickPick\Nickelony.QuickPick\Nickelony.QuickPick.csproj" />
 		<ProjectReference Include="..\..\src\QuickPick\Nickelony.QuickPick.Wpf\Nickelony.QuickPick.Wpf.csproj" />

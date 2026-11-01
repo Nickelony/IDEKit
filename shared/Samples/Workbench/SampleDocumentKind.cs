@@ -12,7 +12,7 @@ internal enum SampleDocumentKind
 	/// <summary>Visual Basic source, served by the Roslyn language server once it is started.</summary>
 	VisualBasic,
 
-	/// <summary>JSON, highlighted by regular expressions; the settings file is also served by its JSON Schema.</summary>
+	/// <summary>JSON, highlighted by regular expressions.</summary>
 	Json,
 
 	/// <summary>Markdown, which a preview renders beside its text.</summary>

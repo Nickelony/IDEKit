@@ -33,11 +33,6 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"IDEKit.JsonSchema: JsonSchemaVocabularyIndexFailureCodes",
-			"scenario: A host that branches on a failed vocabulary index compares JsonSchemaVocabularyIndexFailure.Code with these values."
-		),
-
-		(
 			"IDEKit.Markdown: MarkdownDocumentModelBuilder",
 			"scenario: A host that renders the content model with its own emitter parses with it (MarkdownGuide)."
 		),
@@ -258,8 +253,6 @@ public sealed partial class PublicSurfaceGuardTests
 			"IDEKit.Core: WhitespaceOperations",
 			"scenario: A host that converts the indentation of a text no editor shows, or expands every tab of it, calls it (CoreGuide)."
 		),
-
-		("IDEKit.JsonSchema: JsonSchemaPropertyType", "adopter: tomb-gate4 TRXGameFlowSchemaService maps it to its own property types."),
 
 		(
 			"IDEKit.LanguageFeatures.Controllers: CodeActionExecutionOutcome",
