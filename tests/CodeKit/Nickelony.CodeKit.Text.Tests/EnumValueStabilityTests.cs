@@ -21,6 +21,37 @@ public sealed class EnumValueStabilityTests
 		);
 	}
 
+	[TestMethod]
+	public void LineTerminatorStyleValues_AreStable()
+	{
+		AssertPinnedValues(
+			(LineTerminatorStyle.CrLf, 0),
+			(LineTerminatorStyle.Lf, 1),
+			(LineTerminatorStyle.Cr, 2),
+			(LineTerminatorStyle.Mixed, 3),
+			(LineTerminatorStyle.None, 4)
+		);
+	}
+
+	[TestMethod]
+	public void LineEditVocabularyValues_AreStable()
+	{
+		AssertPinnedValues((LineReplacementSelectionMode.Collapse, 0), (LineReplacementSelectionMode.Select, 1));
+		AssertPinnedValues((LineScrollingMode.ScrollToLine, 0), (LineScrollingMode.LeaveUnchanged, 1));
+	}
+
+	[TestMethod]
+	public void TextEditPreparationIssueKindValues_AreStable()
+	{
+		AssertPinnedValues(
+			(TextEditPreparationIssueKind.NullEdit, 0),
+			(TextEditPreparationIssueKind.NullReplacementText, 1),
+			(TextEditPreparationIssueKind.RangeOutOfBounds, 2),
+			(TextEditPreparationIssueKind.InsertionInsideReplacement, 3),
+			(TextEditPreparationIssueKind.ReplacementOverlap, 4)
+		);
+	}
+
 	/// <summary>
 	/// Pins every member of one enum exactly once: an added member, a renumbered member, a duplicated pin, or a duplicated numeric value all fail
 	/// the test.
