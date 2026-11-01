@@ -2,7 +2,7 @@
 
 A host consumes the language-features binding of either a WPF
 (`Nickelony.CodeKit.LanguageFeatures.Wpf`) or Avalonia
-(`Nickelony.CodeKit.LanguageFeatures.Avalonia`) Nickelony IDEKit editor.
+(`Nickelony.CodeKit.LanguageFeatures.Avalonia`) `Nickelony.CodeKit` editor.
 
 Both bind the language-feature controllers and services to their engine's editor, one feature per namespace, as
 [feature slices](#feature-slices) describes. Divergences are noted where real. The tier model is in the [editor binding guide](EditorBindingGuide.md), and the

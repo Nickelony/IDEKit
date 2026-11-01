@@ -54,7 +54,7 @@ public static class TextAreaExtensions
 	/// The word is the span that <see cref="IdentifierOperations.FindTokenSpan"/> resolves in <see cref="IdentifierSpanMode.AtOffset"/> mode,
 	/// so the result is <see langword="null"/> when the probed character cannot be part of a word. The preceding-token preference
 	/// of <see cref="IdentifierSpanMode.Containing"/> does not apply: callers that need the preceding word when the probe sits on a separator call
-	/// the Core helper in that mode.
+	/// the text-model helper in that mode.
 	/// </para>
 	/// <para>
 	/// An offset at the end of the document belongs to the word that ends there, unless the document ends with a line terminator (the probe then sits

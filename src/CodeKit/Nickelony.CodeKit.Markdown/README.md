@@ -2,7 +2,7 @@
 
 Engine-neutral Markdown content model: a Markdig-backed parse of Markdown text into a tree of block and inline
 records, with no UI toolkit types, and the `MarkdownRenderTheme` and `MarkdownRenderOptions` that both editor
-bindings render with. The AvalonEdit and AvaloniaEdit Markdown packages render the model into WPF and
+bindings render with. `Nickelony.CodeKit.Markdown.Wpf` and `Nickelony.CodeKit.Markdown.Avalonia` render the model into WPF and
 Avalonia content, and a host can render it into its own toolkit the same way.
 
 ## Getting started

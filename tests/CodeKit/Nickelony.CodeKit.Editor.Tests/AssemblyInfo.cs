@@ -1,4 +1,4 @@
-// The Core suite is the one test project that runs its tests in parallel: a pure library suite with no window
+// The Editor suite is the one test project that runs its tests in parallel: a pure library suite with no window
 // station and no whole-process test, so method-level parallelism with a small worker count shortens the run.
 //
 // The worker count is bounded rather than "all processors": several tests are timing probes or concurrency

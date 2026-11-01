@@ -1,13 +1,14 @@
 # Nickelony.Toolkit.QuickPick.Files
 
-**The file list of a quick open** for the [Nickelony IDEKit](https://github.com/Nickelony/Toolkit) family. It lists the files below the workspace roots as the files mode of a `Nickelony.Toolkit.QuickPick` controller, keeps the list current with file watchers, and opens the file the user picks.
+**The file list of a quick open** in the [`Nickelony.Toolkit`](https://github.com/Nickelony/Toolkit) family. It lists the files below the workspace roots as the files mode of a `Nickelony.Toolkit.QuickPick` controller, keeps the list current with file watchers, and opens the file the user picks.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.QuickPick.Files.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.QuickPick.Files)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The package references `Nickelony.Toolkit.FileWatching` and `Nickelony.Toolkit.QuickPick`, and not the document authority
-`Nickelony.CodeKit.Documents`, so a host takes the quick open without the document store.
+The package references `Nickelony.Toolkit.FileWatching`, `Nickelony.Toolkit.QuickPick`, `Nickelony.Toolkit.AsyncCoordination` and
+`Nickelony.Toolkit.LocalPaths`, and not the document authority `Nickelony.CodeKit.Documents`, so a host takes the quick open
+without the document store.
 
 ## Getting started
 

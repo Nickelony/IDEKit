@@ -1,6 +1,6 @@
 # Text guide
 
-`Nickelony.CodeKit.Text` is the editor-neutral text model the rest of the family builds on, and it references
+`Nickelony.CodeKit.Text` is the editor-neutral text model that the other `CodeKit` packages and `Nickelony.Lsp.Provider` build on, and it references
 nothing. This guide covers the conventions that model follows, the choice between the line-shaped inputs, the
 text-edit kernel, diagnostic anchoring, line diffing, and the trade-offs the package accepts deliberately. The
 types of every other area document themselves.

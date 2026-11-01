@@ -1,6 +1,6 @@
 # Nickelony.Toolkit.KeyBindings
 
-Toolkit-neutral (WPF/Avalonia-independent) command and keyboard shortcut system for desktop
+UI-framework-neutral (WPF/Avalonia-independent) command and keyboard shortcut system for desktop
 applications with a command surface: command catalog, key bindings, persisted overrides,
 validation, rebinding, and key dispatch.
 

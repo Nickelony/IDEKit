@@ -26,7 +26,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Comments;
 
 /// <summary>Creates and applies line-comment edits for selected lines in the editor's <see cref="TextDocument"/>.</summary>
 /// <remarks>
-/// The edit computation is editor-neutral and lives in the Core <see cref="LineCommentPlanner"/>, which <see cref="TryCreateEdit"/> delegates
+/// The edit computation is editor-neutral and lives in <see cref="LineCommentPlanner"/>, which <see cref="TryCreateEdit"/> delegates
 /// to over a <see cref="TextDocumentSnapshot"/>. <see cref="ApplyEdit"/> edits the editor's document directly by default; pass a host-owned
 /// <see cref="ITextEditTarget"/> to route the edit through it instead.
 /// </remarks>

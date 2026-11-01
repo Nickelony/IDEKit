@@ -1,6 +1,6 @@
 # Editor-binding guide
 
-This guide is for a developer adding an editor binding to the IDEKit family. The
+This guide is for a developer adding an editor binding to `Nickelony.CodeKit`. The
 editor-neutral logic a binding needs already lives in `Nickelony.CodeKit.Text`, `Nickelony.CodeKit.Editor`,
 `Nickelony.CodeKit.LanguageFeatures` and `Nickelony.CodeKit.LanguageFeatures.Controllers`: the text model, edit
 kernel, planners, request coordination, feature contracts and payloads, and the controllers that drive them.
@@ -34,8 +34,8 @@ The dependency direction is fixed:
   references `Nickelony.CodeKit.LanguageFeatures` and `Nickelony.CodeKit.LanguageFeatures.Controllers`; its
   language-features package references its own base package. Each TextMate and Markdown binding package
   references its base package the same way, and no neutral package references a binding.
-- The neutral packages are never pushed upward: `Text`, `Core`, `LanguageFeatures` and its controllers must not know
-  about a toolkit, a binding, or a concrete editor control. A type that needs a toolkit
+- The neutral packages are never pushed upward: `Text`, `Editor`, `LanguageFeatures` and its controllers must not know
+  about a UI toolkit, a binding, or a concrete editor control. A type that needs a UI toolkit
   type lives in the binding; the neutral half is the contract, planner, or record the
   binding consumes.
 - `Nickelony.Lsp.Provider.Abstractions` references `Nickelony.CodeKit.LanguageFeatures` only, so a
@@ -47,11 +47,11 @@ The dependency direction is fixed:
   renderers) plus a language-features package (controller factories and sources, the completion presenter
   and its windows, the code-action presenter, themes).
 - The engine-neutral Markdown content model lives in `Nickelony.CodeKit.Markdown`, a
-  Core-adjacent package that references `Text`, `Core`, Markdig, and the logging abstractions; the Markdown
-  bindings reference it. It stays out of `Core` because `Core` is a dependency-free leaf and must not take
+  neutral package beside `Editor` that references `Text`, `Editor`, Markdig, and the logging abstractions; the Markdown
+  bindings reference it. It stays out of `Editor` because `Editor` references only `Text` and must not take
   Markdig.
 - The engine-neutral TextMate theme model and scope-ranking rule engine live in `Nickelony.CodeKit.TextMate`,
-  a Core-adjacent package that references `Core` and the logging abstractions; the TextMate bindings
+  a neutral package beside `Editor` that references `Editor` and the logging abstractions; the TextMate bindings
   reference it and convert its `ArgbColor` results to brushes. It takes no TextMateSharp reference, because
   the rule engine never reads a token model.
 
@@ -76,7 +76,7 @@ One naming policy follows from that vocabulary:
   names the list because the record also reports a tooltip, while the single-popup
   `SignatureHelpPresentationState.IsVisible` stays plain.
 - **A type's role suffix names its part in a feature, not its size.** Keep one suffix per role across a
-  feature's family.
+  feature.
   - `Controller` - drives one language feature for one editor, as the
     [vocabulary table](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md#vocabulary-table) defines it:
     `HoverController`.
@@ -113,16 +113,16 @@ The engine-free planners and contracts over the text model: the resolve/apply pl
 comments, formatting, indentation) and the contracts a binding implements. The package README and
 `PublicAPI.*.txt` list the full surface; one exemplar per slice:
 
-- **Auto-closing** (`Core.AutoClosing`): `AutoClosingPlanner`.
-- **Comment and string scanning** (`Core.Scanning`): `CommentOperations`.
-- **Line comments** (`Core.Comments`): `LineCommentPlanner`.
-- **Navigation identity** (`Core.Navigation`): `NavigationLocation`.
-- **Line-status contracts** (`Core.LineStatus`): `ILineStatusSource`.
-- **Change notifications** (`Core.Notifications`): `IChangeNotificationSource`.
-- **Formatting** (`Core.Formatting`): `IDocumentFormatter`.
-- **Indentation** (`Core.Indentation`): `IIndentationPolicy`, with the measure of a line's indentation in `LineTextOperations`.
-- **Bookmarks** (`Core.Bookmarks`): `IBookmarkSource`, with the sidecar persistence behind `BookmarkSidecarStore`.
-- **Highlighting** (`Core.Highlighting`): `RegexHighlightingDefinitionOptions`, and `IncrementalLineStateCache` for the per-line state of a tokenizer.
+- **Auto-closing** (`Editor.AutoClosing`): `AutoClosingPlanner`.
+- **Comment and string scanning** (`Editor.Scanning`): `CommentOperations`.
+- **Line comments** (`Editor.Comments`): `LineCommentPlanner`.
+- **Navigation identity** (`Editor.Navigation`): `NavigationLocation`.
+- **Line-status contracts** (`Editor.LineStatus`): `ILineStatusSource`.
+- **Change notifications** (`Editor.Notifications`): `IChangeNotificationSource`.
+- **Formatting** (`Editor.Formatting`): `IDocumentFormatter`.
+- **Indentation** (`Editor.Indentation`): `IIndentationPolicy`, with the measure of a line's indentation in `LineTextOperations`.
+- **Bookmarks** (`Editor.Bookmarks`): `IBookmarkSource`, with the sidecar persistence behind `BookmarkSidecarStore`.
+- **Highlighting** (`Editor.Highlighting`): `RegexHighlightingDefinitionOptions`, and `IncrementalLineStateCache` for the per-line state of a tokenizer.
 - **Supporting primitives**: find/replace and theming helpers.
 
 ### `Nickelony.CodeKit.LanguageFeatures` (Text only)
@@ -144,7 +144,7 @@ The package README and `PublicAPI.*.txt` list the full surface; one exemplar per
 - **Semantic tokens**: `ISemanticTokensSource` with the `SemanticToken` payload.
 - **Rename and formatting**: `IRenameProvider` and `IFormattingProvider`.
 
-### `Nickelony.CodeKit.LanguageFeatures.Controllers` (Text + Core + LanguageFeatures + logging)
+### `Nickelony.CodeKit.LanguageFeatures.Controllers` (Text + Editor + LanguageFeatures + logging)
 
 The engine-free behavior that drives those contracts, in one namespace per feature: the completion, hover,
 signature-help, code-action and diagnostics controllers with their options, hooks and presentation state, the
@@ -152,7 +152,7 @@ shared `CompletionSessionKernel` and `SnippetExpander`, the definition resolvers
 `HoverDefinitionResolver`), the `DocumentSymbolOutlineBuilder` projection, and the quick-pick modes that list
 document and workspace symbols, open editors and lines. A language-server package never references it.
 
-### `Nickelony.CodeKit.Markdown` (Text + Core + Markdig + logging)
+### `Nickelony.CodeKit.Markdown` (Text + Editor + Markdig + logging)
 
 The package is the public Markdown content model and its render settings: its `PublicAPI.Unshipped.txt` lists
 them, and a binding reads them as any host does, because only `Nickelony.CodeKit.Markdown.Tests` reaches the
@@ -174,7 +174,7 @@ package's internals.
   `MarkdownCodeBlock.NormalizedCode` hands a code block's text to the bindings' code-block factory, so no
   binding links a copy of the rule.
 
-### `Nickelony.CodeKit.TextMate` (Core + logging)
+### `Nickelony.CodeKit.TextMate` (Editor + logging)
 
 The package holds the TextMate token theme and the rule engine that ranks it, and a binding reads them as any
 host does, because only `Nickelony.CodeKit.TextMate.Tests` reaches the package's internals.
@@ -196,19 +196,19 @@ binding is free to arrange them differently.
 | Snapshot and document adapters | `TextDocumentSnapshot` (base) | `CodeKit.Text` snapshot/line contracts (`ITextSnapshot`) |
 | Edit-target adapter | `TextEditorEditTarget` (base) | `ITextEditTarget` (`CodeKit.Text.Editing`) |
 | Editing and line operations | `TextEditorEditingExtensions` (base) | `CodeKit.Text`/`CodeKit.Text.Editing` primitives |
-| Auto-closing input service | `AutoClosingService` (base) | `AutoClosingPlanner` (`Core.AutoClosing`) |
-| Line-comment service | `LineCommentService` (base) | `LineCommentPlanner` (`Core.Comments`) |
-| Formatting service and indentation bridge | `DocumentFormatterService` (base) | `Core.Formatting`/`Core.Indentation` contracts, `EditorSelectionMapper` (`CodeKit.Text.Editing`) |
-| Indentation conversion and detected options | `TextEditorIndentationExtensions` (base) | `IndentationPlanner`, `IndentationDetector` (`Core.Indentation`), `TextEditKernel` (`CodeKit.Text.Editing`) |
+| Auto-closing input service | `AutoClosingService` (base) | `AutoClosingPlanner` (`Editor.AutoClosing`) |
+| Line-comment service | `LineCommentService` (base) | `LineCommentPlanner` (`Editor.Comments`) |
+| Formatting service and indentation bridge | `DocumentFormatterService` (base) | `Editor.Formatting`/`Editor.Indentation` contracts, `EditorSelectionMapper` (`CodeKit.Text.Editing`) |
+| Indentation conversion and detected options | `TextEditorIndentationExtensions` (base) | `IndentationPlanner`, `IndentationDetector` (`Editor.Indentation`), `TextEditKernel` (`CodeKit.Text.Editing`) |
 | Line terminator conversion | `TextEditorLineTerminatorExtensions` (base) | `LineTerminatorPlanner`, `TextEditKernel` (`CodeKit.Text.Editing`) |
 | Provider-backed formatting | `FormattingService` (language features) | `IFormattingProvider` (`LanguageFeatures.Formatting`), `TextEditKernel` (`CodeKit.Text.Editing`) |
-| Navigation helpers | `TextAreaExtensions` (base) | `NavigationLocation` (`Core.Navigation`) |
+| Navigation helpers | `TextAreaExtensions` (base) | `NavigationLocation` (`Editor.Navigation`) |
 | Definition-navigation glue | `TextAreaNavigationExtensions` (language features) | `DefinitionResolver` (`Controllers.Navigation`), `HoverDefinitionResolver` (`Controllers.Hover`) |
-| Line-status margins and markers | `LineStatusMarginBase` (base) | `Core.LineStatus`/`Core.Bookmarks` contracts |
-| Bookmark persistence | `BookmarkTracker.SaveTo` and `RestoreFrom` (base) | `Core.Bookmarks` store and sidecar contracts |
+| Line-status margins and markers | `LineStatusMarginBase` (base) | `Editor.LineStatus`/`Editor.Bookmarks` contracts |
+| Bookmark persistence | `BookmarkTracker.SaveTo` and `RestoreFrom` (base) | `Editor.Bookmarks` store and sidecar contracts |
 | Diagnostics renderer | `DiagnosticsRenderer` (base) | `CodeKit.Text.Diagnostics` segment and severity, fed by `DiagnosticSegmentConversion` (`LanguageFeatures.Diagnostics`) |
 | Text run styling | `TextRunStyle` (base) | none - toolkit styling |
-| Regex highlighting | `RegexHighlightingDefinition` adapter (base) | `Core.Highlighting` rule/span/style model |
+| Regex highlighting | `RegexHighlightingDefinition` adapter (base) | `Editor.Highlighting` rule/span/style model |
 | Dispatcher adapter | `UiDispatcher` adapter (base, public) | `IUiDispatcher` (`Nickelony.Toolkit.AsyncCoordination.Threading`) |
 | Completion controller factory | `CompletionControllerFactory` and `CompletionPresenter` (language features) | `CompletionController`, `ICompletionPresenter`, `CompletionEditorContext` and the shared session kernel (`Controllers.Completion`), with the `LanguageFeatures.Completion` contracts |
 | Hover controller factory | `HoverControllerFactory` (language features) | `HoverController`, `IHoverPointerSource`, `HoverPointerOptions` (`Controllers.Hover`) and the `LanguageFeatures.Hover` provider and request contracts |
@@ -221,7 +221,7 @@ binding is free to arrange them differently.
 
 ## 4. Intentional per-binding pieces
 
-These pieces belong to the binding packages rather than `Text`/`Core`/`LanguageFeatures`: the toolkit-adjacent surface a
+These pieces belong to the binding packages rather than `Text`/`Editor`/`LanguageFeatures`: the toolkit-adjacent surface a
 binding owns. A piece identical modulo the engine namespace is single-sourced into both bindings, and the
 [editor sharing guide](EditorSharingGuide.md) lists the files that stay forked. Port the shape, not the code:
 
@@ -267,9 +267,9 @@ binding owns. A piece identical modulo the engine namespace is single-sourced in
   `CompletionPresentationState` and `SignatureHelpPresentationState` hold what a host reads back from
   a controller. The other engine-free controller types and shared session helpers live there as well.
 - **Engine-free pieces do not stay in a binding package.** A type that names no engine type belongs in a neutral
-  package (`Text`, `Core`, `LanguageFeatures`, `LanguageFeatures.Controllers`, or a Core-adjacent package such as
+  package (`Text`, `Editor`, `LanguageFeatures`, `LanguageFeatures.Controllers`, or a neutral package such as
   `Markdown`): the scrolling and selection enums are the `CodeKit.Text.Editing` types `LineScrollingMode` and
-  `LineReplacementSelectionMode`, and the focus enum is `Core.Navigation.EditorFocusMode`.
+  `LineReplacementSelectionMode`, and the focus enum is `Editor.Navigation.EditorFocusMode`.
 - **Shared engine-free helpers are not binding types.** One that several packages need is public API of the
   lowest package they reference, as lever A of the [editor sharing guide](EditorSharingGuide.md#1-levers-for-sharing)
   sets out.
@@ -314,19 +314,19 @@ apply the result through the edit target.
 The binding keeps only input glue, read-only policy, document edits, and insertion tracking
 (`LineCommentService` and `AutoClosingService` are the references). `DocumentFormatterService` keeps the
 same split: `EditorSelectionMapper` decides where the caret and the selection go, and the service applies
-the result. If a new feature needs text-only logic that does not exist yet, add the planner to Core with
+the result. If a new feature needs text-only logic that does not exist yet, add the planner to `Editor` with
 this shape instead of keeping logic in the binding.
 
 ### 6.4 Margin over a line-status source
 
-A margin takes a Core `ILineStatusSource`, draws a marker for each one-based marked line (scaling with the
+A margin takes an `ILineStatusSource` from `Editor`, draws a marker for each one-based marked line (scaling with the
 editor's font metrics), and subscribes to `IChangeNotificationSource` when the source implements it to
-invalidate itself. The Core `LineStatusInvalidationGate` owns that subscription and coalesces the invalidations
+invalidate itself. The `LineStatusInvalidationGate` of `Editor` owns that subscription and coalesces the invalidations
 of a margin into one posted action, so a margin supplies only its connection check, its invalidate callback and
 its dispatcher post.
 
 `UnsavedChangesTracker` is the reference source for unsaved-change lines (built on `LineDiffer`); the
-bookmark family shows the same pattern with persistence through the Core `BookmarkSidecarStore` (the host
+bookmark family shows the same pattern with persistence through the `BookmarkSidecarStore` of `Editor` (the host
 supplies the sidecar extension).
 
 ### 6.5 Request lifecycle and dispatcher marshaling
@@ -415,7 +415,7 @@ window and tooltip access pairs are listed under
 [what stays per-binding](EditorSharingGuide.md#4-what-stays-per-binding-and-why), and the Markdown facade,
 scroller, and emitter under [the optional-integration mirrors](EditorSharingGuide.md#6-the-optional-integration-mirrors).
 
-Only the engine-shaped body forks; the neutral decision logic it drives stays in `Text`/`Core`/`LanguageFeatures`.
+Only the engine-shaped body forks; the neutral decision logic it drives stays in `Text`/`Editor`/`LanguageFeatures`.
 
 Test layering:
 
@@ -448,7 +448,7 @@ Test layering:
   the trackers and the margins in one call, a one-call workspace setup, or a lookup that picks a language
   server by file extension. Each host composes those pieces, as the base package readme shows, because the
   pieces a host installs and their order differ between hosts.
-- The workspace family (`Nickelony.CodeKit.Documents`, `Nickelony.Toolkit.QuickPick.Files`,
-  `Nickelony.CodeKit.Documents.Views`) is independent of editor bindings; combine it with a binding in host code.
-- Never fork neutral logic into a binding. Extend `Text`/`Core`/`LanguageFeatures` with the
+- The document packages (`Nickelony.CodeKit.Documents`, `Nickelony.Toolkit.QuickPick.Files`,
+  `Nickelony.CodeKit.Documents.Views`) are independent of editor bindings; combine them with a binding in host code.
+- Never fork neutral logic into a binding. Extend `Text`/`Editor`/`LanguageFeatures` with the
   resolve/apply split (section 6.3) so every binding benefits.

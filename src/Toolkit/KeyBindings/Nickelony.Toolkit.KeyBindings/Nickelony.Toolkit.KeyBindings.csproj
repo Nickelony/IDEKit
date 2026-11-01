@@ -4,7 +4,7 @@
 		<RootNamespace>Nickelony.Toolkit.KeyBindings</RootNamespace>
 		<AssemblyName>Nickelony.Toolkit.KeyBindings</AssemblyName>
 		<PackageId>Nickelony.Toolkit.KeyBindings</PackageId>
-		<Description>Toolkit-neutral (WPF/Avalonia-independent) command and keyboard shortcut system for desktop keyboards: command catalog, key bindings, persisted overrides, validation, rebinding, and key dispatch.</Description>
+		<Description>UI-framework-neutral (WPF/Avalonia-independent) command and keyboard shortcut system for desktop keyboards: command catalog, key bindings, persisted overrides, validation, rebinding, and key dispatch.</Description>
 		<PackageTags>commands;shortcuts;key-bindings;nickelony</PackageTags>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<WarningsAsErrors>RS0016;RS0017</WarningsAsErrors>

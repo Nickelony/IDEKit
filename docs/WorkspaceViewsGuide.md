@@ -1,6 +1,6 @@
 # Workspace views guide
 
-`Nickelony.CodeKit.Documents.Views` is the view slice of the workspace family. Its
+`Nickelony.CodeKit.Documents.Views` is the view slice of the document store. Its
 `Nickelony.CodeKit.Documents.Views` namespace holds the document-view contract (`IWorkspaceDocumentView`), and its
 `Nickelony.CodeKit.Documents.Views.Coordination` namespace holds the coordinator (`WorkspaceViewCoordinator`) that
 synchronizes attached views with the tracked documents of `Nickelony.CodeKit.Documents`. A view author imports the

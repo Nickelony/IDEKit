@@ -27,7 +27,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 /// and the selection restore.
 /// </summary>
 /// <remarks>
-/// The edit computation itself is covered by the Core <c>LineCommentPlannerTests</c>.
+/// The edit computation itself is covered by the Editor <c>LineCommentPlannerTests</c>.
 /// </remarks>
 [STATestClass]
 public sealed class LineCommentServiceTests

@@ -1,7 +1,7 @@
 # Lua guide
 
 This guide is the host-facing reference for `Nickelony.Lsp.Lua`, the LuaLS-backed provider of the
-Nickelony Language Server family. It owns the LuaLS executable requirement, the provider options, the
+`Nickelony.Lsp` family. It owns the LuaLS executable requirement, the provider options, the
 configuration-file watching, the per-feature mapping notes, and the limitations.
 
 The lifecycle, threading, document-lease, and disposal contract is provider-neutral and lives in the

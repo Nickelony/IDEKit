@@ -14,7 +14,7 @@ public sealed partial class WorkspaceDocumentStoreTests
 
 	// Store paths must be fully qualified; the scripted file-system double never touches disk, so a
 	// stable per-run root is enough to give every test an absolute identity path.
-	private static readonly string s_testRoot = Path.Combine(Path.GetTempPath(), $"idekit-workspace-store-tests-{Guid.NewGuid():N}");
+	private static readonly string s_testRoot = Path.Combine(Path.GetTempPath(), $"documents-store-tests-{Guid.NewGuid():N}");
 
 	private static string TestPath(params string[] segments) => Path.Combine([s_testRoot, .. segments]);
 

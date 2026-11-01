@@ -85,7 +85,7 @@
 	</Target>
 
 	<!--
-		Every package of the family ships at one version, and the family changes its public surface between
+		Every package ships at one version, and the packages change their public surface between
 		previews, so a host that mixes versions should fail at restore and not at run time with a
 		MissingMethodException or a TypeLoadException. Pack writes a dependency on another in-repo package as
 		an exact range, [version], where NuGet's default is the open range from that version up. A

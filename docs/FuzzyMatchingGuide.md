@@ -1,4 +1,4 @@
-# Matching guide
+# Fuzzy matching guide
 
 `Nickelony.Toolkit.FuzzyMatching` scores text against a query for any list that filters as the user types. `FuzzyMatcher` is the
 subsequence matcher of the quick open of VS Code, and `WordMatcher` is the word matcher of its command palette. The

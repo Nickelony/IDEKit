@@ -2,7 +2,7 @@
 
 WPF adapter for
 [`Nickelony.Toolkit.KeyBindings`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/README.md):
-it maps WPF input to the toolkit-neutral key model and provides the WPF entry points. It depends on
+it maps WPF input to the UI-framework-neutral key model and provides the WPF entry points. It depends on
 `Nickelony.Toolkit.KeyBindings` and WPF and targets `net8.0-windows`.
 
 ## Getting started

@@ -5,7 +5,7 @@ namespace Nickelony.Toolkit.QuickPick.CommandsOnly.Tests;
 /// <summary>
 /// Pins the command palette recipe of the quick pick guide: a host that references the key bindings and the quick pick only builds
 /// the items of the command mode from a <see cref="CommandCatalog{TCommandId}"/>, filters them and runs the command that the user accepts.
-/// The project has no reference to an IDEKit package, so the recipe compiles without one.
+/// The project has no reference to a CodeKit package, so the recipe compiles without one.
 /// </summary>
 [TestClass]
 public sealed class CommandPaletteRecipeTests

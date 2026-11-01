@@ -99,7 +99,7 @@ public sealed class QuickPickRankerParityTests
 		"Directory.Build.props",
 		"Directory.Build.targets",
 		"docs/ArchitectureGuide.md",
-		"docs/CoreGuide.md",
+		"docs/EditorGuide.md",
 		"docs/QuickPickGuide.md",
 		"docs/index.md",
 		"samples/README.md",

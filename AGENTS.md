@@ -27,29 +27,29 @@
 
 ## Layout
 
-- `src/CodeKit/` - the packages that only mean something next to a code editor (`Nickelony.CodeKit.*`), such as the
-  engine-free text model `Nickelony.CodeKit.Text`.
-- `src/CodeKit/` - the editor-intelligence packages (`Nickelony.CodeKit.*`), including the WPF (`AvalonEdit/`)
-  and cross-platform (`AvaloniaEdit/`) editor bindings.
-- `src/Lsp/` - the language-server packages (`Nickelony.Lsp.*`).
-- `src/Lsp/` - the packages that speak the Language Server Protocol (`Nickelony.Lsp.*`), such as the message types of
-  `Nickelony.Lsp.Protocol`.
-- `src/Toolkit/KeyBindings/` - the key-binding packages (`Nickelony.Toolkit.KeyBindings.*`).
-- `src/Toolkit/QuickPick/` - the quick-pick packages (`Nickelony.Toolkit.QuickPick.*`), which a host without an editor can take.
-- `src/Toolkit/` - the fuzzy matcher (`Nickelony.Toolkit.FuzzyMatching`), which references nothing.
-- `src/Toolkit/` - the toolkit packages (`Nickelony.Toolkit.*`), which any application can take.
+- `src/CodeKit/` - the packages that only mean something next to a code editor (`Nickelony.CodeKit.*`): the
+  engine-free text model, the editor logic, the language-feature packages, the document store, and the editor
+  bindings, which sit in `Wpf/` (AvalonEdit) and `Avalonia/` (AvaloniaEdit).
+- `src/Lsp/` - the packages that speak the Language Server Protocol (`Nickelony.Lsp.*`): the message types, the
+  client, the provider framework and the language packages.
+- `src/Toolkit/` - the packages that any application can take, with or without a code editor
+  (`Nickelony.Toolkit.*`). A group of several packages has a folder of its own, `KeyBindings/` or `QuickPick/`, and a
+  host without an editor can take either. A package that stands alone sits directly below `src/Toolkit/`.
 - `samples/` - the runnable sample hosts, one per editor engine, over the source they share in `shared/Samples/`. A sample
   is neither packed nor referenced by a library.
 - `shared/` - product source that more than one project compiles. `docs/` - the guides, published as a DocFX
-  site (`docs/docfx.json`). `tests/` - the test projects, and the test source that several of them compile, in
-  its family's folder: helpers in a `TestSupport/` folder and the shared test trees in a `Shared/` folder, such as
-  `tests/CodeKit/Shared/`.
+  site (`docs/docfx.json`). `tests/` - the test projects, which mirror `src/` (`tests/CodeKit/`, `tests/Lsp/`,
+  `tests/Toolkit/`), and the test source that several of them compile, in its family's folder: helpers in a
+  `TestSupport/` folder and the shared test trees in a `Shared/` folder, such as `tests/CodeKit/Shared/`.
 
 ## Architecture
 
-`docs/ArchitectureGuide.md` owns the tier, slice, namespace, shared-primitive, one-home and internals rules and the
-reason for each, and the `Repository` guard tests check the ones a test can read from the repository's files. Read
-it before adding a project, a project reference, a namespace, a `shared/` folder or an `InternalsVisibleTo` grant.
+`docs/ArchitectureGuide.md` owns the family, tier, slice, namespace, shared-primitive, one-home and internals rules
+and the reason for each, and the `Repository` guard tests check the ones a test can read from the repository's files.
+Read it before adding a project, a project reference, a namespace, a `shared/` folder or an `InternalsVisibleTo`
+grant. A package joins the family whose question it answers: `CodeKit` for what only means something next to a code
+editor, `Lsp` for what speaks the Language Server Protocol, and `Toolkit` for what an application with no code editor
+can use.
 
 ## Build and verify
 
@@ -96,10 +96,10 @@ the evolution rules of `docs/ArchitectureGuide.md`, which say which changes are 
 
 The same editor feature exists in every editor binding, so keep it single-source:
 
-- Engine-free logic lives in `Nickelony.CodeKit.Text` / `Nickelony.CodeKit.Editor` /
-  `Nickelony.CodeKit.LanguageFeatures`, or - when it needs a dependency `Core` must not take - in a Core-adjacent
-  neutral package such as `Nickelony.CodeKit.Markdown`.
-  Logic that a package outside IDEKit needs as well lives in a `Nickelony.Toolkit.*` leaf that both reference, such
+- Engine-free logic lives in `Nickelony.CodeKit.Text`, `Nickelony.CodeKit.Editor` or
+  `Nickelony.CodeKit.LanguageFeatures`, or - when it needs a dependency `Nickelony.CodeKit.Editor` must not take -
+  in a neutral package beside them such as `Nickelony.CodeKit.Markdown`.
+  Logic that a package outside `CodeKit` needs as well lives in a `Nickelony.Toolkit.*` leaf that both reference, such
   as `Nickelony.Toolkit.AsyncCoordination`, and never in source that both compile.
 - A file that is identical modulo the engine namespace is shared, not copied: one body under `shared/Editor/`
   (or `shared/Editor.LanguageFeatures/`, `shared/Editor.Markdown/`, `shared/Editor.TextMate/`) is linked into
@@ -112,7 +112,7 @@ The same editor feature exists in every editor binding, so keep it single-source
 - Where the presentation layer genuinely differs (Avalonia has no `FlowDocument`), share the engine-neutral
   half behind an internal model and let each binding keep a thin emitter.
 - Documentation that repeats across bindings is shared from one home: `<inheritdoc/>` from a
-  `Text`/`Core`/`LanguageFeatures` contract, or a fragment from `shared/docs/` when no contract exists. Never `cref`
+  `Text`/`Editor`/`LanguageFeatures` contract, or a fragment from `shared/docs/` when no contract exists. Never `cref`
   from one binding into another.
 - A file of an Avalonia binding or adapter never qualifies a name from the root namespace `Avalonia`
   (`Avalonia.Media.TextDecorations`), because the product namespaces named `Avalonia` shadow it. It imports the

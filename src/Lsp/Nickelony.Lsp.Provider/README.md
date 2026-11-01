@@ -1,6 +1,6 @@
 # Nickelony.Lsp.Provider
 
-**The language-neutral provider framework** of the [Nickelony Language Server](https://github.com/Nickelony/Toolkit) family. It supplies the lifecycle, document synchronization, workspace watching, and request machinery a language package builds on, so a new language ships a profile instead of re-implementing the orchestration.
+**The language-neutral provider framework** of the [`Nickelony.Lsp`](https://github.com/Nickelony/Toolkit) family. It supplies the lifecycle, document synchronization, workspace watching, and request machinery a language package builds on, so a new language ships a profile instead of re-implementing the orchestration.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Lsp.Provider.svg)](https://www.nuget.org/packages/Nickelony.Lsp.Provider)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
@@ -10,9 +10,10 @@ The package sits on
 [`Nickelony.Lsp.Provider.Abstractions`](https://github.com/Nickelony/Toolkit/blob/main/src/Lsp/Nickelony.Lsp.Provider.Abstractions/README.md)
 (the editor-facing contracts) and
 [`Nickelony.Lsp.Client`](https://github.com/Nickelony/Toolkit/blob/main/src/Lsp/Nickelony.Lsp.Client/README.md)
-(the LSP client and shared primitives). It also references `Nickelony.CodeKit.LanguageFeatures`, the model
-the language packages implement against, and `Nickelony.CodeKit.Text`, for the text primitives the document
-machinery uses; StreamJsonRpc arrives transitively through the client. The client carries no editor
+(the LSP client). It also references `Nickelony.CodeKit.LanguageFeatures`, the model
+the language packages implement against, `Nickelony.CodeKit.Text`, for the text primitives the document
+machinery uses, and the `Toolkit` packages `FileWatching`, `AsyncCoordination` and `LocalPaths`; StreamJsonRpc arrives
+transitively through the client. The client carries no editor
 dependency, so the document tracker, the forwarding of workspace changes, and the mapping of server responses into
 editor models live here. The file watcher itself is in `Nickelony.Toolkit.FileWatching`.
 

@@ -1,8 +1,8 @@
 # Nickelony.Toolkit.Subprocess
 
 Run-to-completion external-process execution for compiler, formatter, linter, and generator integration,
-targeting `net8.0` with nullable reference types. It depends on nothing - not even the other
-`Nickelony.CodeKit` packages - so a host adopts process execution without an editor or UI-framework dependency.
+targeting `net8.0` with nullable reference types. It references no other package of this repository, so a host
+adopts process execution without an editor or UI-framework dependency.
 
 ## Getting started
 
@@ -42,7 +42,7 @@ if (result.Succeeded)
   `IProcessRunner.RunAsync` and the blocking `Run` drive a request to completion, and `ProcessRunner` implements
   both interfaces.
 
-The [processes guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ProcessesGuide.md) owns the capture behavior, the request validation, the outcome model, the handle lifetime, the options, and the cancellation contract.
+The [subprocess guide](https://github.com/Nickelony/Toolkit/blob/main/docs/SubprocessGuide.md) owns the capture behavior, the request validation, the outcome model, the handle lifetime, the options, and the cancellation contract.
 
 ## License
 

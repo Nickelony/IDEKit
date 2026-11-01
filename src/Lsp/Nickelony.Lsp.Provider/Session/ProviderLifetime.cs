@@ -18,7 +18,7 @@ namespace Nickelony.Lsp.Provider;
 /// <para>
 /// <c>ClientLifetime</c> of the Client package claims a disposal the same way, and the two stay separate copies on purpose.
 /// They differ in who runs the teardown: <c>ClientLifetime</c> runs it and releases its token source afterwards, whereas this type leaves
-/// the teardown to its caller and never disposes its source. The Client package also references no Core project, so sharing the one interlocked flag
+/// the teardown to its caller and never disposes its source. The Client package also references no CodeKit project and not <c>Nickelony.Toolkit.AsyncCoordination</c>, so sharing the one interlocked flag
 /// and the completion source would take a source file that the Client and the Provider package both link.
 /// </para>
 /// </remarks>

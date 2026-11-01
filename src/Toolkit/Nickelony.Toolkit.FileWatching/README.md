@@ -1,6 +1,6 @@
 # Nickelony.Toolkit.FileWatching
 
-**Debounced file-system watching with snapshot-based recovery** for the [Nickelony IDEKit](https://github.com/Nickelony/Toolkit) family. It watches the files of a workspace root, coalesces bursts of changes into batches, and reconciles the changes missed while a watcher was unavailable.
+**Debounced file-system watching with snapshot-based recovery** for any application, in the [`Nickelony.Toolkit`](https://github.com/Nickelony/Toolkit) family. It watches the files of a workspace root, coalesces bursts of changes into batches, and reconciles the changes missed while a watcher was unavailable.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.FileWatching.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.FileWatching)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)

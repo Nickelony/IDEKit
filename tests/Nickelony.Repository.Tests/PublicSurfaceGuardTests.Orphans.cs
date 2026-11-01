@@ -251,7 +251,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.Editor: WhitespaceOperations",
-			"scenario: A host that converts the indentation of a text no editor shows, or expands every tab of it, calls it (CoreGuide)."
+			"scenario: A host that converts the indentation of a text no editor shows, or expands every tab of it, calls it (EditorGuide)."
 		),
 
 		(

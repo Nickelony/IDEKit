@@ -1,6 +1,6 @@
 # Nickelony.CodeKit.LanguageFeatures.Avalonia
 
-The AvaloniaEdit binding of the IDEKit language features: it binds the language-feature controllers and services to an
+The AvaloniaEdit binding of the `Nickelony.CodeKit` language features: it binds the language-feature controllers and services to an
 AvaloniaEdit editor, one feature per namespace, as the [feature slices](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#feature-slices) describe. It builds on the dependency-free `Nickelony.CodeKit.Editor`
 contracts, `Nickelony.CodeKit.LanguageFeatures`, `Nickelony.CodeKit.LanguageFeatures.Controllers` and the `Nickelony.CodeKit.Editor.Avalonia` document and editing
 helpers. It targets `net8.0` and also depends on `Avalonia.AvaloniaEdit`.

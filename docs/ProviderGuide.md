@@ -1,7 +1,7 @@
 # Provider framework guide
 
 This guide is the reference for the public surface and conventions of `Nickelony.Lsp.Provider`, the
-language-neutral framework of the Nickelony Language Server family. It owns the option type, the
+language-neutral framework of the `Nickelony.Lsp` family. It owns the option type, the
 [workspace](ArchitectureGuide.md#workspace)-watching rules, the framework's limitations, and its naming and
 slice conventions.
 

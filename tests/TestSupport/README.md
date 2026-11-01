@@ -164,7 +164,7 @@ The policy for the category:
   once, on the primary file (for example `MarkdownRendererTests.cs`). A suite that drives one facade through one
   feature is `{Facade}{Feature}Tests` in that feature's test folder, and a suite across several types ends in
   `ScenarioTests`.
-- `[DoNotParallelize]` marks a test that must not run alongside others. The IDEKit Core suite sets
+- `[DoNotParallelize]` marks a test that must not run alongside others. The `Nickelony.CodeKit.Editor.Tests` suite sets
   `[assembly: Parallelize(Workers = 4, Scope = ExecutionScope.MethodLevel)]` in its `AssemblyInfo.cs`, so
   the attribute is meaningful there; in a suite that sets no assembly-level `[assembly: Parallelize]` it
   has no effect until parallelization is enabled.
@@ -182,7 +182,7 @@ A test that passes alone and fails under load holds a race. Remove the race; do 
 ## Soak tests
 
 A soak test runs several tasks at once over a real directory for a bounded time, then checks the invariants of the
-contracts: the store soak of `Workspace.Tests` and the coordinator soak of `Workspace.Views.Tests`. A soak carries no
+contracts: the store soak of `Nickelony.CodeKit.Documents.Tests` and the coordinator soak of `Nickelony.CodeKit.Documents.Views.Tests`. A soak carries no
 category, so the default run and CI select it. It logs its seed, and each task derives its operations from the seed and
 its index. Set `NICKELONY_SOAK_SEED` to the logged value to repeat the operations of a failed run; the interleaving of the
 tasks still varies, so rerun it more than once.
@@ -193,12 +193,13 @@ A helper lives in the nearest `TestSupport/` folder that every project compiling
 
 - `tests/TestSupport` holds the helpers that several families link; its `Wpf/` and `Avalonia/` subfolders hold the
   ones that need the types of one toolkit.
-- `tests/{Family}/TestSupport` holds the helpers that several projects of one family link.
+- The `TestSupport` folder of a family (`tests/CodeKit`, `tests/Lsp`) or of a `Toolkit` group (`tests/Toolkit/QuickPick`,
+  `tests/Toolkit/KeyBindings`) holds the helpers that several of its projects link.
 - A project's own `TestSupport/` holds the rest.
 
-A family adds what names its own types to a toolkit helper by deriving from it. `WpfToolkitTestHost` and
-`AvaloniaToolkitTestHost` are abstract holders of static members, and a family's `WpfTestHost` or `AvaloniaTestHost`
-derives from one, so a call through the family type reaches the toolkit members and the family's own. A family
+A `TestSupport` folder adds what names its own types to a toolkit helper by deriving from it. `WpfToolkitTestHost` and
+`AvaloniaToolkitTestHost` are abstract holders of static members, and the `WpfTestHost` or `AvaloniaTestHost` of a folder
+derives from one, so a call through the folder's type reaches the toolkit members and its own. A folder
 whose controls need more than the plain `AvaloniaTestApp` compiles its own in place of it, under the same name.
 
 A test project never links a file from another project's own folder, and a `TestSupport` folder holds no test
@@ -215,8 +216,8 @@ states that difference. The `ILanguageServerClient` doubles in `tests/Lsp/TestSu
 follow this rule: `FakePumpedDispatcher` and `FakePumpedUiThread` share one queue-and-clock engine, so a test reaches the
 same behavior through an `IUiDispatcher` or through a synchronization context and a `TimeProvider`.
 
-The file-watching doubles are shared by the FileWatching, Workspace.QuickPick and Provider suites because all of them drive a
-watch supervisor. The Workspace.QuickPick suite has no snapshot tracker to record, and it also takes the clock:
+The file-watching doubles are shared by the FileWatching, QuickPick.Files and Provider suites because all of them drive a
+watch supervisor. The QuickPick.Files suite has no snapshot tracker to record, and it also takes the clock:
 
 - `FakeTimeProvider` is a clock and timer source that fires only when a test calls `Advance`.
 - `StubFileWatcher` answers `Start` with a configured result and never observes the file system.

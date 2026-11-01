@@ -22,18 +22,18 @@ Prefer A, then B, then C. Lever A removes the duplicate type entirely; lever B r
 file; lever C leaves both files and removes only the repeated text.
 
 A type moves down a tier when it names no engine type. The [one-home
-rule](ArchitectureGuide.md#one-home-for-a-rule) says where a rule that a standalone family needs lives.
+rule](ArchitectureGuide.md#one-home-for-a-rule) says where a rule that two families need lives.
 
 Lever A extends to shared helpers:
 
-- An engine-free type that needs a dependency `Core` must not take moves to a Core-adjacent package that can
-  hold it; `Nickelony.CodeKit.Markdown` is the worked example
+- An engine-free type that needs a dependency `Editor` must not take moves to a neutral package beside `Editor` that
+  can hold it; `Nickelony.CodeKit.Markdown` is the worked example
   ([tier model](EditorBindingGuide.md#1-the-tier-model-and-dependency-direction)).
 - An engine-free helper that several packages need becomes public API of the lowest package they reference,
   with a direct test: `NumericValidation` is `CodeKit.Text.Validation`, `TextMatchProbe` is `CodeKit.Text`, and
-  `ActionSubscription` is `Core.Notifications`. The internal helpers that `Core` reads from the text model,
+  `ActionSubscription` is `Editor.Notifications`. The internal helpers that `Editor` reads from the text model,
   such as `LineTerminators` and `TextLineEnumerator`, are public API of `Nickelony.CodeKit.Text` for the same reason.
-- A helper that a package outside IDEKit needs as well lives in a leaf package of `Nickelony.Toolkit.*` that both
+- A helper that a package outside `CodeKit` needs as well lives in a `Nickelony.Toolkit.*` package that both
   reference, with its own tests: `CallbackContainment`, `DispatcherDebouncer` and `StopGate` are in
   `Nickelony.Toolkit.AsyncCoordination` ([one home for a rule](ArchitectureGuide.md#one-home-for-a-rule)).
 - A helper that only the language-features bindings use, such as `CompletionWindowSizing`, is editor source of its
@@ -48,11 +48,11 @@ Lever A extends to shared helpers:
 
 Placement rules a new binding follows:
 
-- `IBookmarkSource` is a `Core.Bookmarks` contract, because it names only `Core` types.
+- `IBookmarkSource` is an `Editor.Bookmarks` contract, because it names only `Editor` types.
 - The engine-free completion contracts and the `RegexHighlightingDefinitionOptions` record are neutral types
   (lever A), so a binding declares neither and their surface stays symmetric in both builds. A binding that
   maps items to custom completion data implements the completion contracts, and its regex-highlighting
-  factory takes the Core options record.
+  factory takes the `Editor` options record.
 - The Markdown content model lives in the `Nickelony.CodeKit.Markdown` project as public API, not in
   `shared/Editor.Markdown/` source compiled twice, and so do `MarkdownRenderTheme` and
   `MarkdownRenderOptions`, because neither names an engine type. The theme carries a neutral
@@ -114,7 +114,7 @@ The key-binding adapters use the same header with their own symbol: `Nickelony.T
 (`Nickelony.Toolkit.KeyBindings.Wpf` compiles the `#else` branch). The quick-pick windows do the same with
 `AVALONIAQUICKPICK`, which `Nickelony.Toolkit.QuickPick.Avalonia` defines: `shared/QuickPick/` holds the one source of the
 window that both toolkits compile, `Nickelony.Toolkit.QuickPick.Wpf` compiles the `#else` branch, and neither project states
-an editor engine, because the family references no editor.
+an editor engine, because the quick pick references no editor.
 
 The header is one of several mechanisms. Take the first of these that fits, in this order:
 
@@ -197,7 +197,7 @@ Rules for a shared file:
 
 | Doc location | Engine-free type | Engine-typed, implements a neutral contract | Engine-typed, no contract |
 |---|---|---|---|
-| Type `<summary>`/`<remarks>` | Lives once in `Text`/`Core`/`LanguageFeatures` | `/// <inheritdoc/>` inherits the contract's type doc | Lever B, or an `<include>` fragment |
+| Type `<summary>`/`<remarks>` | Lives once in `Text`/`Editor`/`LanguageFeatures` | `/// <inheritdoc/>` inherits the contract's type doc | Lever B, or an `<include>` fragment |
 | Interface member | n/a | `/// <inheritdoc/>` | n/a |
 | Own member (ctor, static, internal) | Lever A | `<inheritdoc cref="Neutral.Member"/>` when a neutral twin exists | Lever B, or `<include>` |
 | Engine-specific behavior | n/a | Per-binding `<remarks>` after the `<inheritdoc/>` | Per-binding `<remarks>` |
@@ -205,7 +205,7 @@ Rules for a shared file:
 Rules:
 
 - **Never** cref from one binding into the other (`Nickelony.CodeKit.Editor.Wpf...` from AvaloniaEdit, or the
-  reverse). Only `Text`/`Core`/`LanguageFeatures` members are valid `cref` targets from both bindings.
+  reverse). Only `Text`/`Editor`/`LanguageFeatures` members are valid `cref` targets from both bindings.
 - `<inheritdoc/>` first, then a per-binding `<remarks>` for the divergence - the existing convention.
 - Measured behavior (Roslyn): `<inheritdoc/>` satisfies CS1591 but is emitted into the
   XML **verbatim** as `<inheritdoc />`; documentation tools and the IDE expand it, the compiler does
@@ -286,8 +286,8 @@ shared too:
   rule](ArchitectureGuide.md#one-home-for-a-rule) decides where each lives. Each twin keeps the engine-bound
   parts, such as its property registration, the font-size and arranged-width reads, dispatcher binding, and
   paint entry point.
-- `DocumentFormatterService` takes the new caret and selection from the public Core
-  `EditorSelectionMapper`, and `TextAreaExtensions.GetWordFromOffset` takes its word from
+- `DocumentFormatterService` takes the new caret and selection from the public `EditorSelectionMapper` of
+  `Editor`, and `TextAreaExtensions.GetWordFromOffset` takes its word from
   `IdentifierOperations.FindTokenSpan` in `IdentifierSpanMode.AtOffset`. The binding captures the editor
   state and applies the result.
 - The Markdown emitters' layout decisions are one render plan: `MarkdownRenderPlanner` builds it from the content

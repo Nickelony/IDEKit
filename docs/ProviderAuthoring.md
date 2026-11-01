@@ -1,6 +1,6 @@
 # Provider authoring guide
 
-This guide shows how to add a language to the Nickelony Language Server family. It is the provider-side
+This guide shows how to add a language to the `Nickelony.Lsp` family. It is the provider-side
 counterpart of the host-facing [consumer integration guide](ConsumerIntegration.md).
 
 A language package ships a factory that returns a `LanguageServerProfile` from
@@ -39,8 +39,8 @@ A language package sits on the framework packages:
 
 ### What a language package owns
 
-`Provider.Abstractions` and `Provider` depend on the IDEKit packages for the editor models. `Client` and
-`Protocol` deliberately reference neither IDEKit nor `Provider.Abstractions`, so the code that converts protocol
+`Provider.Abstractions` and `Provider` depend on the `CodeKit` packages for the editor models. `Client` and
+`Protocol` deliberately reference no `CodeKit` package and not `Provider.Abstractions`, so the code that converts protocol
 payloads into editor models lives in `Provider`, which bridges them. A language package references the
 framework and owns these parts:
 
@@ -329,7 +329,7 @@ A feature the framework lacks is added to the framework as a slice of the same s
    skipped with a warning, missing optional pieces degrade instead of failing the whole
    response, and open protocol numerics (kinds, severities) stay representable for the provider
    to map.
-2. A static `{Feature}ResponseParser` that maps payloads to the shared IDEKit models, unless a shared parser
+2. A static `{Feature}ResponseParser` that maps payloads to the shared `CodeKit` models, unless a shared parser
    already maps the response shape. Convert protocol ranges through the document line map; never approximate a
    malformed edit (a range that cannot be mapped is dropped, not turned into a deletion).
 3. An internal `{Feature}Provider` that implements the feature's language-feature contract:

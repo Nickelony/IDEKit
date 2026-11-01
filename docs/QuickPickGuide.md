@@ -4,8 +4,8 @@ A quick pick is one input over one list. The text the user types picks a mode, t
 the controller filters them, previews the active one and accepts it. The command palette of VS Code is the `>`
 mode of a quick pick, and quick open is another mode of the same widget.
 
-The quick pick is a family of its own, `Nickelony.Toolkit.QuickPick` with a window per toolkit, and it references no editor, so a host with no editor, such as a
-3D view, takes a command palette with `Nickelony.Toolkit.KeyBindings` and nothing from IDEKit. This guide covers the mode
+The quick pick is a `Toolkit` package, `Nickelony.Toolkit.QuickPick` with a window per UI toolkit, and it references no editor, so a host with no editor, such as a
+3D view, takes a command palette with `Nickelony.Toolkit.KeyBindings` and nothing from `CodeKit`. This guide covers the mode
 contract, the controller, the window of each toolkit, the recipe for a command palette, the modes for files, open
 editors and lines, and the modes for symbols.
 
@@ -43,7 +43,7 @@ another thread calls throws, except `Dispose`, which hands its teardown to that 
 
 The controller takes the `SynchronizationContext.Current`
 of that thread as its one route back to it, for its timers, the answers of its providers and every `await` of its
-own, so the family defines no dispatcher contract of its own. The UI thread of a WPF, Avalonia or Windows Forms
+own, so a host passes no dispatcher: an internal type wraps the context as the `IUiDispatcher` of `Nickelony.Toolkit.AsyncCoordination`. The UI thread of a WPF, Avalonia or Windows Forms
 host has such a context. A thread without one, or with only the base `SynchronizationContext` type, which posts to
 the thread pool, makes the constructor throw, so a console host installs a pump of its own first.
 
@@ -171,7 +171,7 @@ so a host that switches over it keeps a default branch.
 | `Words` | Splits the query into words and keeps the items whose label or description each word matches as a prefix, as word starts or as a substring, in any order of the words. | The provider's, with the recent items first. |
 
 `Words` is the filter of the command palette of VS Code. `Fuzzy` and `Path` use the `FuzzyMatcher` of
-`Nickelony.Toolkit.FuzzyMatching`, and `Words` uses its `WordMatcher`; the [matching guide](MatchingGuide.md) owns what matches
+`Nickelony.Toolkit.FuzzyMatching`, and `Words` uses its `WordMatcher`; the [fuzzy matching guide](FuzzyMatchingGuide.md) owns what matches
 and what a score rewards, and a host can score its own lists with the same matcher. An empty query keeps the order
 of the provider, except that a provider with a recent group lists its recent items first.
 
@@ -220,7 +220,7 @@ thread that created the controller.
 ## The command palette recipe
 
 The command mode maps the `CommandCatalog` of the key bindings to items. A host that takes `Nickelony.Toolkit.KeyBindings`,
-`Nickelony.Toolkit.QuickPick` and one toolkit window needs no package of IDEKit for it. A descriptor carries the `Title` and the
+`Nickelony.Toolkit.QuickPick` and one toolkit window needs no `CodeKit` package for it. A descriptor carries the `Title` and the
 `Category` of its command, and the service of the bindings supplies the shortcut text. A command without a title
 shows its serialized id.
 
@@ -270,7 +270,7 @@ and
 
 ## Quick open, open editors and go to line
 
-The library ships providers for the navigation modes of VS Code, in the IDEKit packages that own what they list. The
+The library ships providers for the navigation modes of VS Code, in the packages that own what they list. The
 files mode has no prefix, so it is the default mode of the quick pick, and `controller.Open()` opens it. The open
 editors mode answers `edt `, and the go to line mode answers `:`. Offer them beside the command provider, and the
 `?` mode lists all of them:

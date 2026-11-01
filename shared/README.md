@@ -10,8 +10,8 @@ gives the reason.
 
 ## Homes
 
-Each folder below is one home. A file that differs by engine or family reads the define of its row in an `#if`
-header, which selects the toolkit `using` and the namespace.
+Each folder below is one home. A file that differs by editor engine or UI toolkit reads the define of its row in an
+`#if` header, which selects the toolkit `using` and the namespace.
 
 | Home | Compiled by | Define |
 | --- | --- | --- |
@@ -32,5 +32,5 @@ so the prose that two bindings repeat has one home. No project compiles the fold
 - **`AVALONIAEDIT`** is derived. A project states `<EditorEngine>Avalonia</EditorEngine>`, and
   `Directory.Build.targets` defines the symbol for it. A project that states `Wpf` compiles the `#else` branch.
 - **`AVALONIAKEYBINDINGS`** and **`AVALONIAQUICKPICK`** are defined by the project file of
-  `Nickelony.Toolkit.KeyBindings.Avalonia` and of `Nickelony.Toolkit.QuickPick.Avalonia`. Their families state no editor engine,
+  `Nickelony.Toolkit.KeyBindings.Avalonia` and of `Nickelony.Toolkit.QuickPick.Avalonia`. Their projects state no editor engine,
   because they reference no editor.

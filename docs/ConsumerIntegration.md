@@ -4,7 +4,7 @@ This guide is the single host-facing source of the lifecycle, threading, and dis
 follows when consuming a provider package; the package READMEs and the XML documentation summarize it and
 link here.
 
-The contract is the same for every provider in the family, so the `Nickelony.Lsp.Lua` sample
+The contract is the same for every language provider, so the `Nickelony.Lsp.Lua` sample
 below stands in for `Nickelony.Lsp.Roslyn` (or any future provider): construct the provider, subscribe to callbacks before opening documents, drive the
 document lifecycle, and dispose it. Install the Lua package with `dotnet add package Nickelony.Lsp.Lua --prerelease`.
 
@@ -177,7 +177,7 @@ provider.CapabilitiesChanged += (_, _) =>
 Pair each `OpenDocument` call with one `CloseDocument` call, because an open holds a lease until its close and an
 update holds none; the [document lease semantics](ProviderAuthoring.md#document-lease-semantics) own the rules.
 
-Each request record carries the document identifier (a local file path for the providers of this family) and the
+Each request record carries the document identifier (a local file path for the providers of `Nickelony.Lsp`) and the
 current document text, and each request method accepts a `CancellationToken`. The supplied text is authoritative for the call: the provider synchronizes its tracked
 document to that content before issuing the request, so a request works even when no editor has the
 document open.
@@ -265,11 +265,17 @@ the shape differs.
 
 ## Packages and imports by feature
 
-A host references the packages of the features it uses and imports the namespaces below. `{Engine}` is
-`Wpf` for WPF or `Avalonia` for Avalonia.
+No family has a meta-package. A host references the top package of the feature it uses, and NuGet brings the
+packages below it. The first four rows are the common hosts: each names the packages a host references, and the
+packages NuGet brings with them. The rows after them name every package and namespace by feature, and a host
+imports the namespaces of the features it uses. `{Engine}` is `Wpf` for WPF or `Avalonia` for Avalonia.
 
 | Feature | Packages | Namespaces a host imports |
 | --- | --- | --- |
+| A host with an editor and language features | `Nickelony.CodeKit.LanguageFeatures.{Engine}`; NuGet brings `Nickelony.CodeKit.Editor.{Engine}`, `Nickelony.CodeKit.LanguageFeatures.Controllers`, `Nickelony.CodeKit.Editor`, `Nickelony.CodeKit.LanguageFeatures`, `Nickelony.CodeKit.Text`, `Nickelony.Toolkit.QuickPick`, `Nickelony.Toolkit.FuzzyMatching`, `Nickelony.Toolkit.AsyncCoordination` and `Nickelony.Toolkit.LocalPaths` | The rows for the editor, the language-feature contracts, the controllers and the presenters for one control, below |
+| A host with an LSP client alone | `Nickelony.Lsp.Client`; NuGet brings `Nickelony.Lsp.Protocol` and `Nickelony.Toolkit.LocalPaths` | `Nickelony.Lsp.Client`, and `Nickelony.Lsp.Protocol` for protocol-level code |
+| A command palette in an application with no code editor | `Nickelony.Toolkit.QuickPick.{Engine}`, and `Nickelony.Toolkit.KeyBindings.{Engine}` when the commands come from a key-binding catalog; NuGet brings `Nickelony.Toolkit.QuickPick`, `Nickelony.Toolkit.KeyBindings`, `Nickelony.Toolkit.FuzzyMatching` and `Nickelony.Toolkit.AsyncCoordination` | `Nickelony.Toolkit.QuickPick`, `Nickelony.Toolkit.QuickPick.{Engine}`, `Nickelony.Toolkit.KeyBindings` and `Nickelony.Toolkit.KeyBindings.{Engine}` |
+| A document store | `Nickelony.CodeKit.Documents`; NuGet brings `Nickelony.CodeKit.Text`, `Nickelony.Toolkit.AsyncCoordination` and `Nickelony.Toolkit.LocalPaths` | `Nickelony.CodeKit.Documents`, `Nickelony.CodeKit.Documents.FileSystem`, `Nickelony.CodeKit.Documents.Reloading` and `Nickelony.CodeKit.Documents.Replacement` |
 | Text model, edit kernel, identifiers, diagnostic segments, line diffs and argument checks | `Nickelony.CodeKit.Text` | `Nickelony.CodeKit.Text`, `Nickelony.CodeKit.Text.Editing`, `Nickelony.CodeKit.Text.Identifiers`, `Nickelony.CodeKit.Text.Diagnostics`, `Nickelony.CodeKit.Text.Diffing`, `Nickelony.CodeKit.Text.Validation` |
 | Comments, comment scanning, auto-closing, formatting, indentation, find and replace | `Nickelony.CodeKit.Editor` | `Nickelony.CodeKit.Editor.Comments`, `Nickelony.CodeKit.Editor.Scanning`, `Nickelony.CodeKit.Editor.AutoClosing`, `Nickelony.CodeKit.Editor.Formatting`, `Nickelony.CodeKit.Editor.Indentation`, `Nickelony.CodeKit.Editor.FindReplace` |
 | Bookmarks, line status, change notifications, themes, regex highlighting rules, colors, navigation locations, editor navigation targets | `Nickelony.CodeKit.Editor` | `Nickelony.CodeKit.Editor.Bookmarks`, `Nickelony.CodeKit.Editor.LineStatus`, `Nickelony.CodeKit.Editor.Notifications`, `Nickelony.CodeKit.Editor.Themes`, `Nickelony.CodeKit.Editor.Highlighting`, `Nickelony.CodeKit.Editor.Media`, `Nickelony.CodeKit.Editor.Navigation` |
@@ -285,7 +291,6 @@ A host references the packages of the features it uses and imports the namespace
 | TextMate highlighting | `Nickelony.CodeKit.TextMate`, `Nickelony.CodeKit.TextMate.{Engine}` | `Nickelony.CodeKit.TextMate`, `Nickelony.CodeKit.TextMate.{Engine}` |
 | Workspace documents and attached views | `Nickelony.CodeKit.Documents`, `Nickelony.CodeKit.Documents.Views` | `Nickelony.CodeKit.Documents`, `Nickelony.CodeKit.Documents.FileSystem`, `Nickelony.CodeKit.Documents.Reloading`, `Nickelony.CodeKit.Documents.Replacement`, `Nickelony.CodeKit.Documents.Views`, `Nickelony.CodeKit.Documents.Views.Coordination` |
 | A ready language package | `Nickelony.Lsp.Lua` or `Nickelony.Lsp.Roslyn`, with `Nickelony.Lsp.Provider.Abstractions` | `Nickelony.Lsp.Lua` or `Nickelony.Lsp.Roslyn`, `Nickelony.Lsp.Provider`, and `Nickelony.Lsp.Provider.Abstractions` |
-| The client alone | `Nickelony.Lsp.Client`, which brings `Nickelony.Lsp.Protocol` | `Nickelony.Lsp.Client`, and `Nickelony.Lsp.Protocol` for protocol-level code |
 | Protocol message types and serializer options, for a client or a server | `Nickelony.Lsp.Protocol` | `Nickelony.Lsp.Protocol` |
 | Authoring a provider | `Nickelony.Lsp.Provider` | `Nickelony.Lsp.Provider` |
 | Key bindings | `Nickelony.Toolkit.KeyBindings`, and `Nickelony.Toolkit.KeyBindings.Wpf` or `Nickelony.Toolkit.KeyBindings.Avalonia` | `Nickelony.Toolkit.KeyBindings`, and `Nickelony.Toolkit.KeyBindings.Wpf` or `Nickelony.Toolkit.KeyBindings.Avalonia`; `Nickelony.Toolkit.KeyBindings.OverrideEntries` for code that reads or edits the entries of an override document |

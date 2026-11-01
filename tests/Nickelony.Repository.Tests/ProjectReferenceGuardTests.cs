@@ -206,7 +206,7 @@ public sealed partial class ProjectReferenceGuardTests
 		Assert.IsEmpty(
 			outsiders,
 
-			$"{host.RelativePath} proves that a host takes the quick pick and the key bindings without a CodeKit package, so it may reference only the quick-pick family, the key-binding family and the matcher, and it references: "
+			$"{host.RelativePath} proves that a host takes the quick pick and the key bindings without a CodeKit package, so it may reference only the quick-pick packages, the key-binding packages and the matcher, and it references: "
 				+ string.Join(", ", outsiders)
 		);
 	}
@@ -271,15 +271,7 @@ public sealed partial class ProjectReferenceGuardTests
 	{
 		List<string> violations = [];
 
-		string[] rows =
-		[
-			.. ReadImportMap()
-				.Split('\n')
-				.Skip(1)
-				.TakeWhile(line => !line.StartsWith("## ", StringComparison.Ordinal))
-				.Where(line => line.StartsWith("| ", StringComparison.Ordinal) && !line.StartsWith("| ---", StringComparison.Ordinal))
-				.Skip(1),
-		];
+		string[] rows = ImportMapRows();
 
 		Assert.IsNotEmpty(rows, "docs/ConsumerIntegration.md holds no import map, so this guard checks nothing.");
 
@@ -308,6 +300,55 @@ public sealed partial class ProjectReferenceGuardTests
 		Assert.IsEmpty(
 			violations,
 			"docs/ConsumerIntegration.md differs from the repository:" + Environment.NewLine + string.Join(Environment.NewLine, violations)
+		);
+	}
+
+	[TestMethod]
+	public void TheHostRowsOfTheImportMapNameExactlyWhatNuGetBringsWithTheirPackages()
+	{
+		const string Marker = "NuGet brings";
+		List<string> violations = [];
+		int hostRows = 0;
+
+		foreach (string row in ImportMapRows())
+		{
+			string packages = row.Split('|', StringSplitOptions.TrimEntries)[2];
+			int marker = packages.IndexOf(Marker, StringComparison.Ordinal);
+
+			if (marker < 0)
+				continue;
+
+			hostRows++;
+
+			foreach (string engine in packages.Contains(EnginePlaceholder, StringComparison.Ordinal) ? s_engines : [string.Empty])
+			{
+				string[] referenced =
+				[
+					.. BacktickTokens(packages[..marker]).Select(name => name.Replace(EnginePlaceholder, engine, StringComparison.Ordinal)),
+				];
+
+				HashSet<string> listed =
+				[
+					.. BacktickTokens(packages[marker..]).Select(name => name.Replace(EnginePlaceholder, engine, StringComparison.Ordinal)),
+				];
+
+				HashSet<string> brought = [.. referenced.SelectMany(ClosureOf)];
+				brought.ExceptWith(referenced);
+
+				if (!listed.SetEquals(brought))
+				{
+					violations.Add(
+						$"'{string.Join(", ", referenced)}': the row lists [{string.Join(", ", listed.Order(StringComparer.Ordinal))}] after '{Marker}', and the references bring [{string.Join(", ", brought.Order(StringComparer.Ordinal))}]."
+					);
+				}
+			}
+		}
+
+		Assert.IsGreaterThan(0, hostRows, $"No row of the import map says '{Marker}', so no common host names what its packages bring.");
+
+		Assert.IsEmpty(
+			violations,
+			"Host rows of docs/ConsumerIntegration.md differ from the project references:" + Environment.NewLine + string.Join(Environment.NewLine, violations)
 		);
 	}
 
@@ -715,6 +756,17 @@ public sealed partial class ProjectReferenceGuardTests
 
 		return text[start..];
 	}
+
+	/// <summary>The data rows of the table in the import map, without its header row.</summary>
+	private static string[] ImportMapRows() =>
+		[
+			.. ReadImportMap()
+				.Split('\n')
+				.Skip(1)
+				.TakeWhile(line => !line.StartsWith("## ", StringComparison.Ordinal))
+				.Where(line => line.StartsWith("| ", StringComparison.Ordinal) && !line.StartsWith("| ---", StringComparison.Ordinal))
+				.Skip(1),
+		];
 
 	/// <summary>The lines of the first fenced block after a heading.</summary>
 	private static string[] ReadFence(string markdown, string heading)

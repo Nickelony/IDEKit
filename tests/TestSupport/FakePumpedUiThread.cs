@@ -9,8 +9,9 @@ namespace Nickelony.Testing;
 /// <remarks>
 /// <para>
 /// This is the one queue-and-clock engine of the pumped test doubles. It exposes the thread as a <see cref="SynchronizationContext"/>
-/// and a <see cref="System.TimeProvider"/> because the quick pick tests, which do not reference IDEKit Core, have no dispatcher interface;
-/// <c>FakePumpedDispatcher</c> in the IDEKit test support wraps the same engine as an <c>IUiDispatcher</c> with priorities, so the two differ
+/// and a <see cref="System.TimeProvider"/> because the quick pick controller takes the context of its creating thread and a time provider, and
+/// its internal dispatcher is built over them; <c>FakePumpedDispatcher</c> in the test support of the language-feature controllers
+/// wraps the same engine as a public <c>IUiDispatcher</c> with priorities, so the two differ
 /// only in the facade a test reaches.
 /// </para>
 /// <para>

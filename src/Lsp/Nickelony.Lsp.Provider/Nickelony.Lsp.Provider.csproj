@@ -3,7 +3,7 @@
 		<RootNamespace>Nickelony.Lsp.Provider</RootNamespace>
 		<AssemblyName>Nickelony.Lsp.Provider</AssemblyName>
 		<PackageId>Nickelony.Lsp.Provider</PackageId>
-		<Description>Language-neutral provider framework for the Nickelony Language Server family: lifecycle, document synchronization, workspace watching, and request machinery for building language-server providers.</Description>
+		<Description>Language-neutral provider framework for the Nickelony.Lsp family: lifecycle, document synchronization, workspace watching, and request machinery for building language-server providers.</Description>
 		<PackageTags>language-server;lsp;editor;intellisense;nickelony</PackageTags>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<WarningsAsErrors>RS0016;RS0017</WarningsAsErrors>

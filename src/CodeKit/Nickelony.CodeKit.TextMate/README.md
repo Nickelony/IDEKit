@@ -2,7 +2,7 @@
 
 Engine-neutral TextMate theme model and scope-ranking rule engine: a token theme made of selector rules, and a
 resolver that turns a token's scope stack into a color and font traits the way VS Code ranks theme rules. The
-AvalonEdit and AvaloniaEdit TextMate packages convert the result to WPF and Avalonia brushes and text decorations,
+`Nickelony.CodeKit.TextMate.Wpf` and `Nickelony.CodeKit.TextMate.Avalonia` convert the result to WPF and Avalonia brushes and text decorations,
 and a host can do the same for its own toolkit. The package depends on `Nickelony.CodeKit.Editor` and
 `Microsoft.Extensions.Logging.Abstractions`; it ships no tokenizer and no grammar data.
 

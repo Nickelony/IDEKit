@@ -1,17 +1,17 @@
 # Nickelony.Lsp.Provider.Abstractions
 
-**The provider contract that hosts and language packages share** in the [Nickelony Language
-Server](https://github.com/Nickelony/Toolkit) family.
+**The provider contract that hosts and language packages share** in the
+[`Nickelony.Lsp`](https://github.com/Nickelony/Toolkit) family.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Lsp.Provider.Abstractions.svg)](https://www.nuget.org/packages/Nickelony.Lsp.Provider.Abstractions)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The editor-facing lifecycle contract of the family - the seam a text editor binds to and every language
+The editor-facing lifecycle contract of `Nickelony.Lsp` - the seam a text editor binds to and every language
 provider implements. The aggregate provider interface inherits the language-feature contracts and sources, and
 the editor-model payloads they carry are owned by `Nickelony.CodeKit.Text` and
 `Nickelony.CodeKit.LanguageFeatures`, so this package reuses that model instead of defining a parallel one; a
-consumer that wants only the shared values takes the IDEKit packages alone.
+consumer that wants only the shared values takes the `CodeKit` packages alone.
 
 ## Getting started
 
@@ -68,11 +68,11 @@ A language provider implements the same contract; see the
   rejects an offset outside its document text. The location results (`DefinitionLocation`,
   `ReferenceLocation`, `TextEdit`) carry zero-based line and character positions.
 - **Editor model vs `LanguageServer*`.** A type without the prefix (`CompletionItem`, `HoverInformation`) is
-  the protocol-free editor model owned by the IDEKit packages, and `LanguageServer*` names the lifecycle and
+  the protocol-free editor model owned by the `CodeKit` packages, and `LanguageServer*` names the lifecycle and
   capability types (`ILanguageServerFeatureProvider`, `LanguageServerFeatureProviderCapabilities`). A failure
   payload is named for what failed (`StartupFailure`, `WorkspaceFileWatchFailure`).
-- **Every document is named by a `DocumentId`.** Requests, location results and events use the same word. This
-  family fills it with the local file path.
+- **Every document is named by a `DocumentId`.** Requests, location results and events use the same word. Each
+  language package fills it with the local file path.
 - **The session starts lazily** on the first request or lifecycle operation, and the `Capabilities` flags are
   `false` before the first successful start; read the snapshot again after `CapabilitiesChanged`, and decide on
   `IsAvailable` whether a request goes out. The

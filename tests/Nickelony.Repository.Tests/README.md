@@ -9,19 +9,19 @@ dotnet test .\Nickelony.slnx --filter TestCategory=Repository
 
 A guard that carries an allow-list row names the exception and the reason, and it fails when the row
 matches nothing. A row that ends in `*` covers every key that starts with the text before the star.
-A guard that reads a folder, a project family, a baseline or a section of a guide fails when that input is missing
+A guard that reads a folder, a group of projects, a baseline or a section of a guide fails when that input is missing
 or empty, and the message names the literal to update after a rename.
 The `RepositoryReport` category holds the report classes, which print a measure and never fail:
 run them with `--logger "console;verbosity=detailed"`.
 
-## What each family guards
+## What each area guards
 
-| Family | Rule | Test classes |
+| Area | Rule | Test classes |
 |---|---|---|
 | Documentation | The prose rules of `AGENTS.md`: banned phrases, spellings and shapes of a doc comment. | `DocumentationGuardTests`, `DocumentationIncludeGuardTests` |
 | Namespaces | A file declares the namespace its location derives, a root namespace holds only what the whole package uses, and the global usings of a project name only logging and referenced packages. | `NamespaceGuardTests`, `RootNamespaceGuardTests` |
 | Structure | Folders and namespaces of a package depend on each other in one direction, and a feature has one name in every tier. | `FolderCycleGuardTests`, `NamespaceCycleGuardTests`, `SliceGuardTests` |
-| Projects | References point down the tiers, name only what the code uses, and grant `InternalsVisibleTo` only to the own test assembly. | `ProjectReferenceGuardTests`, `ReferenceUsageGuardTests`, `InternalsVisibleToGuardTests` |
+| Projects | References point down the tiers and obey the family rules (a `Toolkit` package references no `CodeKit` or `Lsp` package, and a `CodeKit` package references no `Lsp` package), the host rows of the import map name what each package brings, references name only what the code uses, and `InternalsVisibleTo` goes only to the own test assembly. | `ProjectReferenceGuardTests`, `ReferenceUsageGuardTests`, `InternalsVisibleToGuardTests` |
 | Names and members | A type name follows the vocabulary table, a member of an internal type is internal or private, a log event id lies in its package's block, and a partial file is named by the contract or engine half it holds. | `TypeNameGuardTests`, `MemberModifierGuardTests`, `EventIdGuardTests`, `PublicTypeBoundGuardTests`, `PartialFileGuardTests` |
 | Member conventions | A cancellation token and a logger parameter carry their standard names, a method that returns a task ends in `Async`, a method that reacts to an event is `Handle{Event}`, an options type is a sealed record with a `Default`, a package keeps one logging style and takes a plain `ILogger`, and an await states the context it resumes on. | `ParameterNameGuardTests`, `MethodNameGuardTests`, `OptionsShapeGuardTests`, `LoggingGuardTests`, `AwaitContextGuardTests` |
 | Public surface | A public type ships with a consumer, a public member rejects a null argument and a null member of an input record that it reads, and a public payload collection is a read-only interface. | `PublicSurfaceGuardTests`, `PublicArgumentGuardTests`, `PublicCollectionGuardTests` |

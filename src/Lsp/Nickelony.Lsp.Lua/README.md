@@ -1,6 +1,6 @@
 # Nickelony.Lsp.Lua
 
-**A lightweight Lua language-server provider** for the [Nickelony Language Server](https://github.com/Nickelony/Toolkit) family, backed by [LuaLS](https://github.com/LuaLS/lua-language-server) (`lua-language-server` executable).
+**A lightweight Lua language-server provider** for the [`Nickelony.Lsp`](https://github.com/Nickelony/Toolkit) family, backed by [LuaLS](https://github.com/LuaLS/lua-language-server) (`lua-language-server` executable).
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Lsp.Lua.svg)](https://www.nuget.org/packages/Nickelony.Lsp.Lua)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)

@@ -9,7 +9,7 @@ public sealed partial class LatestRequestGateTests
 	public void RunAsync_PublishesOnTheCapturedSynchronizationContext()
 	{
 		// The continuation, including canApply and apply, must run on the caller's captured
-		// synchronization context (the only ConfigureAwait call in Core, true by default), so a host that starts a
+		// synchronization context (the ConfigureAwait call of LatestRequestGate that takes a variable, true by default), so a host that starts a
 		// request on a UI thread also publishes its result on that thread. The scenario runs on a
 		// single-threaded pump so the assertion cannot be satisfied by an inline continuation.
 		using var pump = new SingleThreadSynchronizationContext();

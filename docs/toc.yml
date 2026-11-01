@@ -10,8 +10,8 @@
       href: LuaGuide.md
     - name: Text
       href: TextGuide.md
-    - name: Core
-      href: CoreGuide.md
+    - name: Editor logic
+      href: EditorGuide.md
     - name: Async coordination
       href: AsyncCoordinationGuide.md
     - name: Workspace
@@ -22,14 +22,14 @@
       href: LanguageFeaturesGuide.md
     - name: File watching
       href: FileWatchingGuide.md
-    - name: Processes
-      href: ProcessesGuide.md
+    - name: Subprocess
+      href: SubprocessGuide.md
     - name: Key bindings
       href: KeyBindingsGuide.md
     - name: Quick pick and command palette
       href: QuickPickGuide.md
     - name: Fuzzy matching
-      href: MatchingGuide.md
+      href: FuzzyMatchingGuide.md
     - name: Editor usage
       href: EditorUsageGuide.md
     - name: Editor language features
@@ -52,7 +52,7 @@
       href: EditorBindingGuide.md
     - name: Editor sharing
       href: EditorSharingGuide.md
-    - name: LanguageServer internals
+    - name: Language server internals
       href: LanguageServerInternals.md
     - name: Key-binding context tokens
       href: KeyBindingContextDesign.md

@@ -1,6 +1,6 @@
 # Workspace guide
 
-`Nickelony.CodeKit.Documents` is the UI-framework-free document authority for the editor family. It owns
+`Nickelony.CodeKit.Documents` is the UI-framework-free document authority of `CodeKit`. It owns
 logical document content, its persistence state, and the file operations behind it, and contains no view
 or editor types. It is the authority over the documents of a [workspace](ArchitectureGuide.md#workspace).
 

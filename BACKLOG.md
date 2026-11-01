@@ -24,8 +24,8 @@ suites.
 **P3 · docs**
 
 `DocumentationReportTests` reports the runs past the AGENTS.md aims without failing. The runs left to work down
-are in these Markdown files: `docs/ClientGuide.md`, `docs/CoreGuide.md`, `docs/EditorUsageGuide.md`,
-`docs/KeyBindingContextDesign.md`, `docs/LuaGuide.md`, `docs/MatchingGuide.md`, `docs/ProviderAuthoring.md`,
+are in these Markdown files: `docs/ClientGuide.md`, `docs/EditorGuide.md`, `docs/EditorUsageGuide.md`,
+`docs/KeyBindingContextDesign.md`, `docs/LuaGuide.md`, `docs/FuzzyMatchingGuide.md`, `docs/ProviderAuthoring.md`,
 `docs/ProviderGuide.md`, `docs/RoslynGuide.md`, `docs/RoslynProviderDesign.md`, `README.md`, `samples/README.md`,
 `tests/TestSupport/README.md`, `CONVENTIONS.md`, `REVIEWING.md` and `BACKLOG.md`; and in the `///` and `//`
 comments of the source files, the `shared/docs` fragments and one project file, which the detailed report lists
@@ -85,7 +85,7 @@ Done when the build reports no `ZA0040` or `ZA0041`.
 
 `shared/KeyBindings` is linked file by file while `shared/QuickPick` is linked by a wildcard, and the Avalonia adapters set
 `AVALONIAKEYBINDINGS` and `AVALONIAQUICKPICK` by hand while `AVALONIAEDIT` follows from `EditorEngine` in
-`Directory.Build.targets`. A contributor who adds a third adapter family copies whichever project they open first. Derive the
+`Directory.Build.targets`. A contributor who adds a third adapter group copies whichever project they open first. Derive the
 adapter define from one property, as `EditorEngine` does, and link each shared home by wildcard.
 
 Done when no adapter project defines its toolkit symbol by hand and every shared home is linked by a wildcard.
@@ -207,7 +207,7 @@ Done when a profile of a 10k-diagnostic burst decides between incremental delive
 **P3 · feature**
 
 `openClose`, `save`, `willSave` and `willSaveWaitUntil` are parsed away; the Provider sends `didOpen`/`didClose`
-regardless, and nothing in the family sends `didSave`. Implement when a server actually depends on it; the gap is
+regardless, and nothing in the `Lsp` packages sends `didSave`. Implement when a server actually depends on it; the gap is
 listed in the limitation list of `docs/ClientGuide.md`.
 
 Done when a server that requests save notifications receives `textDocument/didSave`, covered by a client test.
@@ -319,20 +319,20 @@ justifies it.
 Forwarding and snapshot application resolve the owning scope by scanning every root per path. A prefix index would keep that flat per path
 if host configurations grow many roots.
 
-### PROVIDER-15 - Cross-family helper consolidation
+### PROVIDER-15 - Cross-package helper consolidation
 **P3 · refactor · trigger-gated**
 
 Event-raising policy exists in Provider (`ProviderEvents`) and Client (`SequentialSignalSubscriberSet`);
 background-task observation exists in Provider (`ProviderContext.ObserveBackgroundTask`) and in Client (its own
 `BackgroundTaskObserver`). Consolidation waits for a shared neutral home, and for a fourth consumer in either
-family.
+package.
 
 ### PROVIDER-18 - Document-identity redesign
 **P3 · feature · trigger-gated**
 
 Document identity is the normalized absolute local path plus the platform case policy. Virtual/untitled/remote
 documents and case-sensitive volumes on case-insensitive hosts are unrepresentable. Trigger: the first host
-that needs one of those identities, or a case-policy incident. The work is family-level (Client + Provider +
+that needs one of those identities, or a case-policy incident. The work spans the `Lsp` packages (Client + Provider +
 language packages), and the new identities come as new members and types beside the local-path identity, so a
 document identified by its local path keeps that identity and its behavior.
 
@@ -556,7 +556,7 @@ alternative would be a new init-only property beside it.
 
 Done when a measurement of the copy cost on a large document decides whether a snapshot alternative is needed.
 
-## Nickelony.CodeKit.Editor
+## Nickelony.CodeKit.Text and Nickelony.CodeKit.Editor
 
 ### CORE-1 - `IncrementalLineStateCache` span-based transition delegate
 **P3 · perf · blocked**
@@ -587,7 +587,7 @@ evict a working set that is then re-parsed. An LRU or segmented policy needs a m
 first; the cache currently stays at or below 64 entries. If the cache becomes a maintenance burden, add a
 caller-supplied regex factory seam and delete the cache.
 
-### CORE-5 - Benchmark harness for the Core hot paths
+### CORE-5 - Benchmark harness for the Text and Editor hot paths
 **P3 · perf/test**
 
 The allocation fixes are covered by behavioral tests and identity assertions, but there is no benchmark
@@ -615,10 +615,10 @@ sibling interface a snapshot opts into, so an existing implementer compiles unch
 ### CORE-10 - LSP and Roslyn conversion helpers
 **P3 · feature**
 
-A host that adopts Core next to an LSP or Roslyn model converts its positions, ranges and edits by hand. Add
-the conversion helpers as new types, so the existing Core types keep their members.
+A host that adopts `Nickelony.CodeKit.Text` next to an LSP or Roslyn model converts its positions, ranges and edits by
+hand. Add the conversion helpers as new types, so the existing `Text` types keep their members.
 
-Done when a host converts an LSP or Roslyn position, range and text edit to the Core types through the
+Done when a host converts an LSP or Roslyn position, range and text edit to the `Text` types through the
 helpers, covered by a test.
 
 ### CORE-12 - `IdentifierSpanMode.Nearest`
@@ -645,7 +645,7 @@ sharing fails, and otherwise the last save wins. A lock file would coordinate ed
 it until a host asks for it. A lock file changes what a save writes and when it fails, so it is an opt-in
 `BookmarkSidecarStore` option whose default keeps today's saves.
 
-### CORE-18 - Core `ReadOnlySpan<char>` identifier overload
+### CORE-18 - Text `ReadOnlySpan<char>` identifier overload
 **P3 · perf · trigger-gated**
 
 Add the span overload when the host expansion loop grows or profiling justifies it.
@@ -683,7 +683,7 @@ sets from Ctrl+Enter and the request carries to the provider, and let the files 
 Done when a presenter test in each binding presses Ctrl+Enter and the provider sees the flag, the sample opens the file in its second group,
 and a P12 drive does it in both sample heads.
 
-## Nickelony.CodeKit.Documents, Workspace.Views and Workspace.QuickPick
+## Nickelony.CodeKit.Documents, Nickelony.CodeKit.Documents.Views and Nickelony.Toolkit.QuickPick.Files
 
 ### WS-2 - Windows/macOS alias canonicalization
 **P3 · feature**
@@ -872,9 +872,9 @@ logger behaves as before.
 
 The file list reads the local disk through `Directory.Enumerate` and a `FileWatcher`, while the document store reads through
 `IWorkspaceFileSystem`. A host with a virtual or remote file system lists nothing. `IWorkspaceFileSystem` has no enumeration or watch
-member and a host implements it, and `Nickelony.Toolkit.QuickPick.Files` may not reference the Workspace package. So define
-enumeration and watching as interfaces in a package both can take, such as Core, which a host's `IWorkspaceFileSystem` implementation
-also implements. Let the provider take one through an init-only property of `WorkspaceFileQuickPickOptions`, use it for the
+member and a host implements it, and `Nickelony.Toolkit.QuickPick.Files` may not reference `Nickelony.CodeKit.Documents`. So define
+enumeration and watching as interfaces in a package both can take, such as a `Toolkit` leaf, which a host's `IWorkspaceFileSystem`
+implementation also implements. Let the provider take one through an init-only property of `WorkspaceFileQuickPickOptions`, use it for the
 enumeration, the existence checks and the watcher, and keep the local disk as the default.
 
 Done when a test lists, follows and opens files of an in-memory `IWorkspaceFileSystem`, and the default behavior is unchanged.
@@ -894,7 +894,7 @@ Done when the file list uses `FileWatchSupervisor` or the type states the reason
 
 Every host writes the same `TextEditor`-backed subclass of `WorkspaceDocumentTextViewBase`: `IsReadOnly`, `Text`,
 `ReplaceContent`, and `TextChanged` forwarded to `HandleTextChanged`, as the samples' `SampleDocumentView` does. Ship
-it once per binding, which needs a binding package that references `Workspace.Views`; the tier rules of the architecture
+it once per binding, which needs a binding package that references `Documents.Views`; the tier rules of the architecture
 guide decide whether that is an optional adapter package or a folder of the binding.
 
 Done when both bindings ship the view under the tier rules, the samples use it, and the shared editor test tree pins a
@@ -919,7 +919,7 @@ where the process may not create a link.
 
 Done when a test fails if a write or a move follows the link.
 
-## Nickelony.CodeKit.Editor.Wpf family
+## Nickelony.CodeKit editor bindings (Wpf and Avalonia)
 
 ### EDITOR-1 - Code-action document text copy
 **P2 · perf**
@@ -959,7 +959,7 @@ guards persistence. An explicit rebind or a swap notification lands with the fir
 **P3 · feature · trigger-gated**
 
 Block-comment toggling (including the line-comment fallback), VS Code's minimum-column comment alignment with the all-blank force-add case,
-and comment continuation on Enter are absent. They belong to the Core planner plus a sibling service; add with the first host that needs
+and comment continuation on Enter are absent. They belong to the `Editor` planner plus a sibling service; add with the first host that needs
 them.
 
 ### EDITOR-10 - Enter-action indentation model
@@ -973,7 +973,7 @@ a sibling interface a policy opts into, so the existing member and its implement
 ### EDITOR-12 - Auto-closing strategy shape
 **P3 · feature**
 
-A per-kind `autoSurround` strategy would align the Core auto-closing options with VS Code. It lands as a new
+A per-kind `autoSurround` strategy would align the `Editor` auto-closing options with VS Code. It lands as a new
 init-only option on `AutoClosingOptions` whose default keeps today's wrapping through
 `AutoClosingPair.WrapSelection`, and the overtype default stays as it is. It waits for a host that needs
 VS Code parity.
@@ -1075,7 +1075,7 @@ the run model and the incremental repaint.
 ### EDITOR-135 - A find controller and a find bar
 **P3 · feature**
 
-`Core.FindReplace` matches a `SearchQuery` over a string, and everything above that is host code: the samples'
+`Editor.FindReplace` matches a `SearchQuery` over a string, and everything above that is host code: the samples'
 `SampleSearch` writes next and previous with wrap-around, the match highlights, the "n of m" counter and replace-current
 by hand. Its replace-all swaps the whole text, which drops anchors and bookmarks and leaves a coarse undo step.
 
@@ -1456,7 +1456,7 @@ both sample heads decides first whether moving the pointer onto the popup counts
 Done when a drive of both sample heads moves the pointer from a hover target onto the popup and reads it, the popup
 closes once the pointer leaves both, and a test pins each default.
 
-## Nickelony.CodeKit.LanguageFeatures and LanguageFeatures.Controllers
+## Nickelony.CodeKit.LanguageFeatures and Nickelony.CodeKit.LanguageFeatures.Controllers
 
 ### INTEL-1 - Snippet parser linearization
 **P3 · perf**
@@ -1984,7 +1984,7 @@ before, covered by a test.
 **P4 · perf · measurement-gated**
 
 Each redirected stream parks one thread-pool thread while a quiet child runs (the runtime's synchronous pipe
-redirection). `docs/ProcessesGuide.md` documents it; revisit only if a host profile shows thread-pool
+redirection). `docs/SubprocessGuide.md` documents it; revisit only if a host profile shows thread-pool
 starvation.
 
 ### PROC-5 - Per-run grace-period overrides

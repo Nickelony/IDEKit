@@ -1,4 +1,4 @@
-# Core guide
+# Editor guide
 
 `Nickelony.CodeKit.Editor` holds the editor-neutral engines that bindings and hosts call, over the text model of
 `Nickelony.CodeKit.Text`, whose conventions the [Text guide](TextGuide.md) owns. This guide covers the conventions
@@ -19,7 +19,7 @@ document themselves.
 
 ## Comment and string scanning
 
-`Core.Scanning` finds comments, string literals and statement-continuation markers in text, and `Core.Comments`
+`Editor.Scanning` finds comments, string literals and statement-continuation markers in text, and `Editor.Comments`
 plans line-comment edits on top of it. The scanning helpers are dependency-free approximations, not a parser:
 each `StringLiteralStyles` flag models one quote shape and documents the dialects it approximates, so a host that
 already has a tokenizer or grammar should use it for full-fidelity scanning. The styles combine as flags on

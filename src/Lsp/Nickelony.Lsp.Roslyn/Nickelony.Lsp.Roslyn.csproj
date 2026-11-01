@@ -3,7 +3,7 @@
 		<RootNamespace>Nickelony.Lsp.Roslyn</RootNamespace>
 		<AssemblyName>Nickelony.Lsp.Roslyn</AssemblyName>
 		<PackageId>Nickelony.Lsp.Roslyn</PackageId>
-		<Description>C# and Visual Basic language-server provider for the Nickelony Language Server family, backed by Microsoft's Roslyn language server.</Description>
+		<Description>C# and Visual Basic language-server provider for the Nickelony.Lsp family, backed by Microsoft's Roslyn language server.</Description>
 		<PackageTags>language-server;lsp;roslyn;csharp;visual-basic;intellisense;nickelony</PackageTags>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<WarningsAsErrors>RS0016;RS0017</WarningsAsErrors>

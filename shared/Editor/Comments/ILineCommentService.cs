@@ -22,7 +22,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Comments;
 
 /// <summary>Provides line-comment transformations for an individual editor.</summary>
 /// <remarks>
-/// The edit computation is editor-neutral and lives in the Core <see cref="LineCommentPlanner"/>,
+/// The edit computation is editor-neutral and lives in <see cref="LineCommentPlanner"/>,
 /// which preserves leading whitespace, leaves whitespace-only lines unchanged, keeps each line's terminator,
 /// and gives a final unterminated line no new one. Implementations mutate the editor's document and must run on the editor's thread.
 /// <see cref="LineCommentService"/> is the default implementation: it delegates to the planner and keeps no per-call state, so a host can compose

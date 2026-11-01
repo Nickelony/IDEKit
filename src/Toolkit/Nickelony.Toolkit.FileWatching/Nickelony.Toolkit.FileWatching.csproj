@@ -3,8 +3,8 @@
 		<RootNamespace>Nickelony.Toolkit.FileWatching</RootNamespace>
 		<AssemblyName>Nickelony.Toolkit.FileWatching</AssemblyName>
 		<PackageId>Nickelony.Toolkit.FileWatching</PackageId>
-		<Description>Debounced file-system watching with snapshot-based recovery for editor and language-server hosts.</Description>
-		<PackageTags>file-watcher;file-system;workspace;text-editor;nickelony</PackageTags>
+		<Description>Debounced file-system watching with snapshot-based recovery for any application.</Description>
+		<PackageTags>file-watcher;file-system;workspace;debounce;nickelony</PackageTags>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<WarningsAsErrors>RS0016;RS0017</WarningsAsErrors>
 		<RequireConfigureAwait>true</RequireConfigureAwait>

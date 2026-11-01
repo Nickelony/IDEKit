@@ -16,7 +16,8 @@ namespace Nickelony.Lsp.Client;
 /// </para>
 /// <para>
 /// <c>ProviderLifetime</c> of the Provider package claims a disposal the same way, and the two stay separate copies on purpose:
-/// they differ in who runs the teardown and who releases the token source, and this package references no Core project, as the remarks
+/// they differ in who runs the teardown and who releases the token source, and this package references no CodeKit project and not
+/// <c>Nickelony.Toolkit.AsyncCoordination</c>, as the remarks
 /// of <c>ProviderLifetime</c> describe.
 /// </para>
 /// </remarks>

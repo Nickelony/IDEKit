@@ -1,10 +1,10 @@
 # Nickelony.Lsp.Roslyn
 
-C# and Visual Basic language-server provider for the [Nickelony Language
-Server](https://github.com/Nickelony/Toolkit) family, backed by Microsoft's **Roslyn language server**
+C# and Visual Basic language-server provider for the
+[`Nickelony.Lsp`](https://github.com/Nickelony/Toolkit) family, backed by Microsoft's **Roslyn language server**
 (`roslyn-language-server`), the LSP server that powers the C# and Visual Basic experience in editors. One
 profile factory, `RoslynLanguageServerProfileFactory`, configures the Provider package's
-`LanguageServerFeatureProvider` for either language, which then serves the family's `ILanguageServerFeatureProvider` surface.
+`LanguageServerFeatureProvider` for either language, which then serves the `ILanguageServerFeatureProvider` surface of `Nickelony.Lsp`.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Lsp.Roslyn.svg)](https://www.nuget.org/packages/Nickelony.Lsp.Roslyn)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)

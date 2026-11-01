@@ -318,7 +318,7 @@ provider signals first in its teardown, so every collaborator stops admitting wo
 
 The token source is never disposed: a request that links its timeout token against a disposed source would throw
 `ObjectDisposedException` where the documented disposal fallback belongs. `ClientLifetime` claims a client's
-disposal the same way, and the two stay separate copies, because the Client package references no Core project;
+disposal the same way, and the two stay separate copies, because the Client package references no `CodeKit` project and not `Nickelony.Toolkit.AsyncCoordination`;
 the remarks of both types give the rest of the reason.
 
 `ProviderEvents` holds the provider's event subscribers, and one lock orders subscribing, raising and closing.
@@ -482,7 +482,7 @@ connection boundary, `RequestAttemptRunner` sends one attempt under its own time
 
 The `Provider/Pipeline` folder sends requests to the server under that policy, and `Nickelony.Toolkit.AsyncCoordination.Requests` decides
 which of an editor's own requests may publish. The per-document coordinator of the folder supersedes through the
-Core keyed gate, and the two share no other code.
+keyed gate of `AsyncCoordination`, and the two share no other code.
 
 ### Response mapping
 
@@ -509,9 +509,9 @@ server did not send.
   turned into a deletion.
 
 Provider is the one boundary that sees both a model type and a wire type of the same name, such as the
-diagnostic severity enums. A file that names both aliases the wire namespace as `Protocol`
-(`using Protocol = Nickelony.Lsp.Protocol;`) and qualifies the wire side, as Roslyn's language
-server (`LSP.`) and vscode-languageclient (`proto.`) do.
+diagnostic severity enums. A file that names both qualifies the wire side with `Protocol.`, which a file under
+`Nickelony.Lsp` resolves through its parent namespace, as Roslyn's language server (`LSP.`) and
+vscode-languageclient (`proto.`) qualify it.
 
 A pair of same-meaning enums maps through one explicit `switch` in a `...Conversion` type and never through a
 cast, so a value that only one side defines cannot leak across, and a test lists every member of both enums.

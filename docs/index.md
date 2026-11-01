@@ -1,24 +1,21 @@
-# Nickelony IDE and language tooling
+# Nickelony Toolkit
 
-Documentation for the `Nickelony.CodeKit.*`, `Nickelony.CodeKit.*`, `Nickelony.Lsp.*`,
-`Nickelony.Lsp.*`, `Nickelony.Toolkit.KeyBindings.*`, `Nickelony.Toolkit.QuickPick.*`, and `Nickelony.Toolkit.*` package families,
-and for `Nickelony.Toolkit.FuzzyMatching`:
+Nickelony Toolkit is a set of .NET libraries in three families, and each family answers one question:
 
-- `Nickelony.CodeKit.*` supplies the text model that code editors share: `Nickelony.CodeKit.Text` holds snapshots,
-  ranges, positions, the edit kernel, line diffing, identifier boundaries and diagnostic spans, and references
-  nothing.
-- `Nickelony.CodeKit.*` supplies the editor-neutral engines and language-feature contracts, document authority,
-  and the WPF and Avalonia editor bindings.
-- `Nickelony.Lsp.*` supplies an LSP client, a provider framework, and ready language packages that
-  implement the language-feature contracts over a real language server.
-- `Nickelony.Lsp.*` supplies the message types of the Language Server Protocol and the serializer options that read
-  and write them, for a client or a server.
-- `Nickelony.Toolkit.KeyBindings.*` supplies a toolkit-neutral command and keyboard-shortcut system, with WPF and
-  Avalonia adapters, for any application with a command surface.
-- `Nickelony.Toolkit.QuickPick.*` supplies a toolkit-neutral quick pick for a command palette or a quick open, with WPF and
-  Avalonia windows, for any application. `Nickelony.Toolkit.FuzzyMatching` supplies the fuzzy matching that it ranks with.
-- `Nickelony.Toolkit.*` supplies leaf packages for any application: `Nickelony.Toolkit.AsyncCoordination` keeps
-  asynchronous work consistent, and `Nickelony.Toolkit.LocalPaths` normalizes and compares local file-system paths.
+- `Nickelony.CodeKit.*` only means something next to a code editor. `Nickelony.CodeKit.Text` holds the text model
+  that the other packages build on: snapshots, ranges, positions, the edit kernel and line diffing. They hold the
+  editor-neutral engines, the language-feature contracts and controllers, Markdown and TextMate support, the
+  document store, and the WPF and Avalonia editor bindings.
+- `Nickelony.Lsp.*` speaks the Language Server Protocol. `Nickelony.Lsp.Protocol` holds the message types and the
+  serializer options that read and write them, for a client or a server. The client, the provider framework and the
+  ready language packages implement the language-feature contracts over a real language server.
+- `Nickelony.Toolkit.*` is useful to an application with no code editor, such as a 3D map editor. It holds a
+  command and keyboard-shortcut system, a quick pick for a command palette or a quick open, fuzzy matching, file
+  watching, async coordination, local-path rules and a process runner.
+
+No family has a meta-package: a host references the top package of a feature and NuGet brings the rest. The
+[import map](ConsumerIntegration.md#packages-and-imports-by-feature) names that package for each common host, and
+the [architecture guide](ArchitectureGuide.md#families) states which family may reference which.
 
 The guides cover the model, the lifecycles, and the deliberate trade-offs. The API reference is generated from
 the XML documentation in the source, so a member's parameters, returns, exceptions, and remarks appear on its
@@ -34,18 +31,18 @@ page. The README of a package that a host uses directly gives its install comman
 - To install the Roslyn language server that the Roslyn package launches for C# and Visual Basic, read the
   [Roslyn guide](RoslynGuide.md).
 - To host an editor control, read the [editor usage guide](EditorUsageGuide.md) and the
-  [AvalonEdit](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Wpf/Nickelony.CodeKit.Editor.Wpf/README.md)
+  [WPF](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Wpf/Nickelony.CodeKit.Editor.Wpf/README.md)
   or
-  [AvaloniaEdit](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Avalonia/Nickelony.CodeKit.Editor.Avalonia/README.md)
+  [Avalonia](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Avalonia/Nickelony.CodeKit.Editor.Avalonia/README.md)
   package README.
 - To implement a provider for a new language, read the [provider authoring guide](ProviderAuthoring.md) and
   the [Provider package README](https://github.com/Nickelony/Toolkit/blob/main/src/Lsp/Nickelony.Lsp.Provider/README.md).
 - To add commands and keyboard shortcuts, read the [key bindings guide](KeyBindingsGuide.md) and the
   [KeyBindings package README](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/README.md).
 - To add a command palette, quick open or another quick pick, read the [quick pick guide](QuickPickGuide.md).
-- To rank a list of names by a typed query, read the [matching guide](MatchingGuide.md).
+- To rank a list of names by a typed query, read the [fuzzy matching guide](FuzzyMatchingGuide.md).
 - To track documents and their files without an editor, read the [workspace guide](WorkspaceGuide.md) and the
-  [Workspace package README](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.Documents/README.md).
+  [Documents package README](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.Documents/README.md).
 - To speak LSP to a server directly, read the [client guide](ClientGuide.md) and the
   [Client package README](https://github.com/Nickelony/Toolkit/blob/main/src/Lsp/Nickelony.Lsp.Client/README.md).
 - To read or write the LSP messages in a client or a server, read the
@@ -57,7 +54,7 @@ page. The README of a package that a host uses directly gives its install comman
 
 - The [text guide](TextGuide.md) covers the editor-neutral text model and the text-edit kernel, with diagnostic
   anchoring and line diffing.
-- The [core guide](CoreGuide.md) covers comment and string scanning, and the behavior rules of auto-closing, find
+- The [editor guide](EditorGuide.md) covers comment and string scanning, and the behavior rules of auto-closing, find
   and replace, indentation, and bookmarks.
 - The [async coordination guide](AsyncCoordinationGuide.md) covers the latest-request gates that keep an older answer
   from replacing a newer one.
@@ -71,7 +68,7 @@ page. The README of a package that a host uses directly gives its install comman
 - The [Markdown guide](MarkdownGuide.md) covers Markdown rendering in the editor bindings.
 - The [TextMate guide](TextMateGuide.md) covers TextMate grammar highlighting in the editor bindings.
 - The [file watching guide](FileWatchingGuide.md) covers debounced file watching with snapshot-based recovery.
-- The [processes guide](ProcessesGuide.md) covers running an external process to completion.
+- The [subprocess guide](SubprocessGuide.md) covers running an external process to completion.
 - The [workspace views guide](WorkspaceViewsGuide.md) covers the document-view contract and the view-aware document
   coordinator.
 - The [provider guide](ProviderGuide.md) covers the public surface and conventions of the Provider package.

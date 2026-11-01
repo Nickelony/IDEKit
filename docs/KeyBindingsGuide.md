@@ -1,6 +1,6 @@
 # Key bindings guide
 
-`Nickelony.Toolkit.KeyBindings` is the toolkit-neutral command and keyboard shortcut system for desktop
+`Nickelony.Toolkit.KeyBindings` is the UI-framework-neutral command and keyboard shortcut system for desktop
 applications with a command surface. It owns the command catalog, key bindings, persisted overrides,
 validation, rebinding, and key dispatch, and it references no UI toolkit. Its only operating-system check is
 `KeyBindingPlatformProfile.ForCurrentPlatform`, which a host may skip.
@@ -93,7 +93,7 @@ Control shortcut on macOS is expressed unambiguously.
 The command types (`CommandCatalog<TCommandId>`, `CommandDescriptor<TCommandId>` and `CommandRemappingPolicy`)
 stay in this package for good, because a later package could forward them only under the
 `Nickelony.Toolkit.KeyBindings` namespace. A command palette therefore reads its commands from the `CommandCatalog` of
-this package, and a host that adds `Nickelony.Toolkit.QuickPick` for the palette takes no package of IDEKit:
+this package, and a host that adds `Nickelony.Toolkit.QuickPick` for the palette takes no `CodeKit` package:
 
 ```csharp
 using Nickelony.Toolkit.KeyBindings;

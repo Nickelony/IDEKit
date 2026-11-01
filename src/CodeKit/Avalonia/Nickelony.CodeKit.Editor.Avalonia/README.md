@@ -1,10 +1,10 @@
 # Nickelony.CodeKit.Editor.Avalonia
 
-A cross-platform editor binding in the Nickelony IDEKit family: it binds the dependency-free
+A cross-platform editor binding in the `Nickelony.CodeKit` family: it binds the dependency-free
 `Nickelony.CodeKit.Editor` contracts to an AvaloniaEdit `TextEditor`. The binding provides programmatic edits, line
 operations, configurable auto-closing, navigation, line comments, bookmarks, change markers, offset clamping,
 diagnostic underlines, and the navigation target that lets a quick-pick mode move the caret of the editor. It
-targets `net8.0` and depends on `Avalonia.AvaloniaEdit`, `Nickelony.CodeKit.Editor` and `Nickelony.CodeKit.Text`.
+targets `net8.0` and depends on `Avalonia.AvaloniaEdit`, `Nickelony.CodeKit.Editor`, `Nickelony.CodeKit.Text` and `Nickelony.Toolkit.AsyncCoordination`.
 
 ## Getting started
 

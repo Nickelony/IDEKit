@@ -12,7 +12,7 @@ internal sealed class KeywordHoverProvider : IHoverProvider
 {
 	public Task<HoverInformation?> GetHoverAsync(HoverRequest request, CancellationToken cancellationToken = default)
 	{
-		// A library function is a dotted name, which the identifier policy of Core does not span.
+		// A library function is a dotted name, which the identifier policy of the text model does not span.
 		TextRange? token = IdentifierScanner.FindName(request.DocumentText, request.HoveredOffset);
 
 		if (token is null)

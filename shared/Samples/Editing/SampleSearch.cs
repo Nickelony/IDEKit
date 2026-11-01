@@ -11,7 +11,7 @@ using Nickelony.CodeKit.Editor.Wpf.Editing;
 
 namespace Nickelony.Samples;
 
-/// <summary>Finds and replaces text in one editor with the engine-free search operations of Core.</summary>
+/// <summary>Finds and replaces text in one editor with the engine-free search operations of <c>Nickelony.CodeKit.Editor</c>.</summary>
 internal sealed class SampleSearch
 {
 	private readonly TextEditor _editor;

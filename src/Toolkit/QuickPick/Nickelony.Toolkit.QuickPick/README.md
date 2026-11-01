@@ -1,6 +1,6 @@
 # Nickelony.Toolkit.QuickPick
 
-**A toolkit-neutral quick pick** for a command palette or a quick open: the controller that picks a mode by the prefix of the typed text, queries its provider, filters, ranks and previews the items, and accepts one.
+**A UI-framework-neutral quick pick** for a command palette or a quick open: the controller that picks a mode by the prefix of the typed text, queries its provider, filters, ranks and previews the items, and accepts one.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.QuickPick.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.QuickPick)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
@@ -59,7 +59,7 @@ controller.Open();
 - **A UI thread has a context**, and a console host installs a pump first, because the constructor refuses a thread with no context or with only the base `SynchronizationContext` type.
 - **Only `Dispose` may come from another thread**, and it posts its teardown to the owner.
 
-The [quick pick guide](https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md) owns the provider contract, the filter modes, the recent items and the modes of the IDEKit packages.
+The [quick pick guide](https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md) owns the provider contract, the filter modes, the recent items and the modes of the packages that own what they list.
 
 ## License
 

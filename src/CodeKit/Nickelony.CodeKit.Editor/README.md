@@ -42,7 +42,7 @@ Console.WriteLine($"{code.Length} code chars, masked length {masked.Length}");
 - **Comment scanning is an approximation, not a parser.** Each `StringLiteralStyles` flag models one quote
   shape; a host that has a tokenizer or grammar should use that tokenizer or grammar for full-fidelity scanning.
 
-The [Core guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CoreGuide.md) owns the editor
+The [Editor guide](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorGuide.md) owns the editor
 conventions, the behavior rules the signatures do not carry, and the deliberate trade-offs. The
 [Text guide](https://github.com/Nickelony/Toolkit/blob/main/docs/TextGuide.md) owns the text conventions
 and the line-shaped inputs.

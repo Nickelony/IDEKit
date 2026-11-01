@@ -1,11 +1,11 @@
-# Processes guide
+# Subprocess guide
 
 `Nickelony.Toolkit.Subprocess` runs an external process to completion for compiler, formatter, linter, and
 generator integration. This guide owns the batch-scoped design, the output-capture behavior, the request
 validation, the outcome model, the handle lifetime, the options, and the cancellation contract.
 
-The package depends on nothing - not even the other `Nickelony.CodeKit` packages - so a host adopts process
-execution without an editor or UI-framework dependency.
+The package references no other package of this repository, so a host adopts process execution without an editor
+or UI-framework dependency.
 
 ## Example
 

@@ -1,6 +1,6 @@
 # Editor usage guide
 
-This guide is for a host consuming a Nickelony IDEKit editor binding. The WPF binding is
+This guide is for a host consuming a `Nickelony.CodeKit` editor binding. The WPF binding is
 `Nickelony.CodeKit.Editor.Wpf`; the cross-platform binding is `Nickelony.CodeKit.Editor.Avalonia`. Both
 expose the same surface over their engine's editor control, except where the engine forces a difference.
 Two examples are the completion tooltip, which only the WPF binding exposes (query
@@ -27,7 +27,7 @@ captured, and `UnsavedChangesTracker.SetBaseline` may be called from any thread.
 inside the document's own change notification, so a subscriber must not edit the document synchronously
 (the engine rejects a change inside another change).
 
-Shared controller code marshals across the boundary through the toolkit-neutral
+Shared controller code marshals across the boundary through the engine-neutral
 `Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher` interface. The binding adapts it with
 `UiDispatcher.From(dispatcher)` for a specific dispatcher, or with `UiDispatcher.FromCurrent()`, which wraps
 the calling thread's dispatcher on WPF and `Dispatcher.UIThread` on Avalonia.
@@ -183,7 +183,7 @@ renderer.ApplySegments(DiagnosticSegmentConversion.Project(myDiagnostics));
 
 ## Indentation
 
-`PolicyIndentationStrategy` bridges a Core `IIndentationPolicy` onto the engine's indentation strategy:
+`PolicyIndentationStrategy` bridges an `IIndentationPolicy` of `Editor` onto the engine's indentation strategy:
 
 ```csharp
 editor.TextArea.IndentationStrategy = new PolicyIndentationStrategy(editor.Options, myPolicy);
@@ -271,7 +271,7 @@ Its build-time rejections and its scan order follow the engine's highlight engin
   provides the delimiter-based spans, such as block comments and long strings, that stay highlighted
   across lines.
 
-## Host-owned defaults and toolkit-neutral contracts
+## Host-owned defaults and engine-neutral contracts
 
 "Host-owned" describes a type or authority the consuming host supplies and the package never creates
 itself. Where the package needs a starting point, it ships a documented sample default the host overrides:
@@ -281,7 +281,7 @@ the margin brushes, geometry, and metrics, the diagnostic pens, and the default 
   `.bookmarks`) and uses it for every sidecar it reads or writes.
 - `NavigationLocation.IsEquivalentTo` compares document identifiers ordinally by default; a host whose document
   identities are case-insensitive passes `StringComparison.OrdinalIgnoreCase`.
-- The Core `AutoClosingOptions` defaults to the language-neutral pairs (parentheses, braces,
+- The `AutoClosingOptions` of `Editor` default to the language-neutral pairs (parentheses, braces,
   brackets, double quotes, and single quotes); language-specific tokens such as angle brackets and
   backticks are opt-in through `AutoClosingPair` presets, and quote-like pairs are configured
   explicitly with `AutoClosingPair.Kind`.
@@ -294,7 +294,7 @@ the margin brushes, geometry, and metrics, the diagnostic pens, and the default 
     `AutoClosingTrackingMode.TrackedOnly`. Under that mode, both apply only to closing text the service
     inserted and tracked itself. A host that applies resolutions through its own edit path selects
     `Always` or `Never` instead.
-- The engine-independent contracts live in the toolkit-neutral `Nickelony.CodeKit.Editor` package:
+- The engine-independent contracts live in the engine-neutral `Nickelony.CodeKit.Editor` package:
   `IIndentationPolicy`/`IndentationRequest`, `BookmarkSidecarStore`, and `LineCommentPlanner`.
 
 ## Provided by the engine

@@ -34,7 +34,7 @@ bool inWords = WordMatcher.TryMatch("tlc", "Toggle Line Comment", out IReadOnlyL
 - **A match is a subsequence.** The characters of the query appear in the candidate in order, compared ordinally and without regard to case.
 - **The matcher only scores.** It orders nothing, so a caller breaks a tie between equal scores itself.
 
-The [matching guide](https://github.com/Nickelony/Toolkit/blob/main/docs/MatchingGuide.md) owns the scoring rules and the differences from the scorer of VS Code.
+The [fuzzy matching guide](https://github.com/Nickelony/Toolkit/blob/main/docs/FuzzyMatchingGuide.md) owns the scoring rules and the differences from the scorer of VS Code.
 
 ## License
 

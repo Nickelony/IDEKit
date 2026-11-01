@@ -1,7 +1,7 @@
 # LanguageServer client guide
 
 `Nickelony.Lsp.Client` hosts a language server process and runs LSP JSON-RPC over it, as the protocol client
-of the Nickelony Language Server family. This guide is its host-facing reference: it owns the transport seam,
+of the `Nickelony.Lsp` family. This guide is its host-facing reference: it owns the transport seam,
 capability negotiation, the protocol wire-shape conventions, and the client's limitations.
 
 The lifecycle, threading, restart, failure-classification, and disposal contract is in the [consumer

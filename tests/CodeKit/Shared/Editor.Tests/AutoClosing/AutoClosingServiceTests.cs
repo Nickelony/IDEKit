@@ -31,7 +31,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 #endif
 
-/// <summary>Verifies the editor application half of auto-closing above the Core resolver tests.</summary>
+/// <summary>Verifies the editor application half of auto-closing above the Editor resolver tests.</summary>
 [STATestClass]
 #if !AVALONIAEDIT
 [TestCategory(TestCategories.InteractiveWindow)]

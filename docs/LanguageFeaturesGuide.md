@@ -2,7 +2,7 @@
 
 `Nickelony.CodeKit.LanguageFeatures` holds the editor- and protocol-agnostic language-feature contracts and
 payload records, and `Nickelony.CodeKit.LanguageFeatures.Controllers` holds the controllers, session helpers and
-resolvers that drive them, none of which names an engine type; the family builds on both. This guide covers
+resolvers that drive them, none of which names an engine type; the language-feature bindings build on both. This guide covers
 the conventions those types follow, the completion model and its resolve lifecycle, the payload shapes, and the
 per-feature notes that do not belong on a signature.
 

@@ -2,7 +2,7 @@
 
 Avalonia adapter for
 [`Nickelony.Toolkit.KeyBindings`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/README.md):
-it maps Avalonia input to the toolkit-neutral key model and provides the Avalonia entry point. It depends on
+it maps Avalonia input to the UI-framework-neutral key model and provides the Avalonia entry point. It depends on
 `Nickelony.Toolkit.KeyBindings` and `Avalonia`, targets `net8.0`, and uses only `Avalonia.Input`, unlike the
 Windows-only `Nickelony.Toolkit.KeyBindings.Wpf` sibling.
 

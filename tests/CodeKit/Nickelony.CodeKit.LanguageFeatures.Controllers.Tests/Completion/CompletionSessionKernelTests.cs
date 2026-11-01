@@ -395,9 +395,9 @@ public sealed partial class CompletionSessionKernelTests
 		);
 	}
 
-	// The probes pin the default locator as the integration of the kernel with Core's
-	// IdentifierCharacterPolicy.Default (the identifier run ending at the caret defines both the word
-	// and the replacement range); per-character policy details are covered by the Core test suite.
+	// The probes pin the default locator as the integration of the kernel with the
+	// IdentifierCharacterPolicy.Default of the text model (the identifier run ending at the caret defines both the word
+	// and the replacement range); per-character policy details are covered by the Text test suite.
 	// Expected item sets are explicit so a filtering regression cannot hide behind a predicate that
 	// mirrors the production filter.
 	private static IEnumerable<object[]> DefaultLocatorProbes()

@@ -173,7 +173,7 @@ public sealed class TextDocumentSnapshotTests
 	{
 		var snapshot = new TextDocumentSnapshot(new TextDocument("text"));
 
-		// The Core ITextSnapshot contract requires the argument exception for every invalid range.
+		// The ITextSnapshot contract of the text model requires the argument exception for every invalid range.
 		// The underlying editor snapshot throws an overflow for a negative length, so the
 		// wrapper validates the arguments itself.
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => snapshot.GetText(-1, 0));

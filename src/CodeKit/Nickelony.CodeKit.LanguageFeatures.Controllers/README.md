@@ -5,7 +5,8 @@ hover, signature help, completion, code actions and diagnostics for one editor, 
 controllers drive, such as the completion session kernel and commit planner, the snippet expander, and the
 definition resolvers. The completion window names engine types, so it ships in the binding packages as
 `CompletionPresenter`. It depends on `Nickelony.CodeKit.Text`, `Nickelony.CodeKit.Editor`, `Nickelony.CodeKit.LanguageFeatures` for the contracts
-it drives, `Nickelony.Toolkit.FuzzyMatching` and `Nickelony.Toolkit.QuickPick` for the quick-pick modes, and
+it drives, `Nickelony.Toolkit.FuzzyMatching` and `Nickelony.Toolkit.QuickPick` for the quick-pick modes,
+`Nickelony.Toolkit.AsyncCoordination` and `Nickelony.Toolkit.LocalPaths`, and
 `Microsoft.Extensions.Logging.Abstractions` for the logger a host supplies, and targets `net8.0` with nullable
 reference types.
 

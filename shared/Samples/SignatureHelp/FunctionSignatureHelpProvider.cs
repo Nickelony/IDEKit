@@ -21,7 +21,7 @@ internal sealed partial class FunctionSignatureHelpProvider : ISignatureHelpProv
 		if (openParenthesis < 0 || text.IndexOf(')', openParenthesis, caret - openParenthesis) >= 0)
 			return Task.FromResult<SignatureHelpInformation?>(null);
 
-		// A library function can be a dotted name, which the identifier policy of Core does not span.
+		// A library function can be a dotted name, which the identifier policy of the text model does not span.
 		string callee = CalleePattern().Match(text[..openParenthesis]).Value;
 
 		if (!SampleKeywords.Functions.TryGetValue(callee, out SampleFunction? function))
