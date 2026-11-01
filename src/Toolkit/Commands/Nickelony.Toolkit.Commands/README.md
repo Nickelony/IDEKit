@@ -70,14 +70,14 @@ An agent, a script or a test sends the same run as JSON: `new CommandRunRequest(
 
 ## Remarks
 
-- **Targets are parameters.** A command that acts on rooms takes their ids, and the selection only fills an omitted target. A member without a default value is `required` in the schema, even when its type is nullable, so give a default to every target an agent may omit.
-- **A run never throws.** The outcome is `Completed`, `Canceled`, `Unavailable`, `NotFound`, `InvalidArguments` or `Failed`, and the message of a failed run names the reason or the field. A handler that cannot run now throws `CommandUnavailableException` with words that say what to change.
-- **A command answers with data.** The handler returns a value that serializes, such as the id of a room it created, so a caller sees what it changed. A `Query` command reads and opens no undo step, and `CreateWithoutResult` serves the commands that have nothing to say.
-- **Arguments follow strict JSON rules.** Names are camelCase and match without regard to case, numbers must be JSON numbers, enums are strings, and a member the record lacks is an error, so a misspelled optional name fails instead of falling back to its default.
-- **A request has a text form.** `ToString()` prints the id alone, or the id, a space and the arguments as compact JSON, and `TryParse` reads it back with a sentence that says what is wrong when it cannot. The text is one line of ASCII whatever the arguments hold, so a log of requests replays line by line, and two requests are equal when they print the same.
-- **`Ran` reports every run.** It carries the request and the result for each outcome, and it is the only place a key press can see a failure. With a dispatcher it is raised on the dispatcher thread after the undo step closes. A subscriber that throws changes nothing, and its exception goes to `System.Diagnostics.Trace`.
-- **Options reach the host.** `CommandRunnerOptions.Dispatcher` makes a handler start on the UI thread whichever thread calls, and `UndoScopeFactory` opens the undo step of an `Action` or `Interactive` run and disposes it when the run ends, whatever the outcome.
-- **The package depends on a newer `System.Text.Json` than the .NET 8 runtime ships**, because the schema generator is not in the runtime. A host that already runs on a later runtime sees no change.
+- **Targets are parameters.** A record names its targets, and the selection only fills an omitted one. A member without a default value is `required` in the schema, even when its type is nullable.
+- **A run never throws.** It ends as `Completed`, `Canceled`, `Unavailable`, `NotFound`, `InvalidArguments` or `Failed`, and `Unavailable` carries a reason that says what to change.
+- **A command answers with data**, such as the id of a room it created, so a caller sees what it changed.
+- **One run is one undo step.** `CommandRunnerOptions.UndoScopeFactory` opens it, and `Dispatcher` makes handlers start on the UI thread whichever thread calls.
+- **`Ran` reports every run** with its request and result, and a request prints to one line of text that `TryParse` reads back.
+- **The package depends on a newer `System.Text.Json` than the .NET 8 runtime ships**, because the schema generator is not in the runtime.
+
+The [commands guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md) owns the rules a host follows when it writes commands, and what breaks when it ignores one.
 
 ## License
 

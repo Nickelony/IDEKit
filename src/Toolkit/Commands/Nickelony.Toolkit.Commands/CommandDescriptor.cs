@@ -4,15 +4,9 @@ namespace Nickelony.Toolkit.Commands;
 
 /// <summary>Describes one command to the catalog and the runner: its id, kind, display text, parameter schema and handler.</summary>
 /// <remarks>
-/// <para>
-/// A descriptor is immutable. <see cref="WithTitle"/> and <see cref="WithCategory"/> return a copy that carries display text, which a shortcut
-/// editor or a command palette shows beside the id.
-/// </para>
-/// <para>
-/// The handler of a command that takes arguments receives a record, and the parameter schema is generated from that record, so the schema
-/// cannot drift from the code. A parameter an agent may omit, such as a target that falls back to the selection, needs a default value in the
-/// record, or the schema marks it required.
-/// </para>
+/// A descriptor is immutable: <see cref="WithTitle"/> and <see cref="WithCategory"/> return copies. The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#targets-are-parameters">commands guide</see> says why a
+/// parameter an agent may omit needs a default value.
 /// </remarks>
 public sealed class CommandDescriptor
 {
@@ -44,24 +38,18 @@ public sealed class CommandDescriptor
 
 	/// <summary>The JSON schema of the arguments, generated from the arguments record on first use.</summary>
 	/// <remarks>
-	/// The schema is an object schema. A command with no arguments, and a preset, give an object with no members. A member without a default is
-	/// listed under <c>required</c>, and a <see cref="System.ComponentModel.DescriptionAttribute"/> on a member or on the record becomes a
-	/// <c>description</c>. The schema forbids members it does not list, because binding rejects them.
+	/// A member without a default is listed under <c>required</c>, and a <see cref="System.ComponentModel.DescriptionAttribute"/> becomes a
+	/// <c>description</c>. The
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#arguments-and-the-schema">commands guide</see> lists the rest.
 	/// </remarks>
 	public JsonElement ParameterSchema => _invoker.ParameterSchema;
 
 	/// <summary>Creates a command that takes an arguments record and answers with data.</summary>
 	/// <typeparam name="TArguments">The arguments record, bound from the JSON of the request.</typeparam>
 	/// <typeparam name="TResult">The answer, serialized to JSON.</typeparam>
-	/// <param name="id">The id of the command.</param>
-	/// <param name="kind">What the command does to the host.</param>
-	/// <param name="handler">
-	/// Does the work. The runner calls it on the dispatcher thread when it has one, and the token is the caller's. A handler that cannot run
-	/// now throws <see cref="CommandUnavailableException"/>.
-	/// </param>
-	/// <returns>The descriptor.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="handler"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="id"/> is empty or holds whitespace, or <paramref name="kind"/> is not a defined value.</exception>
+	/// <remarks>A handler that cannot run now throws <see cref="CommandUnavailableException"/>.</remarks>
 	public static CommandDescriptor Create<TArguments, TResult>(
 		string id,
 		CommandKind kind,
@@ -75,10 +63,6 @@ public sealed class CommandDescriptor
 
 	/// <summary>Creates a command that takes no arguments and answers with data.</summary>
 	/// <typeparam name="TResult">The answer, serialized to JSON.</typeparam>
-	/// <param name="id">The id of the command.</param>
-	/// <param name="kind">What the command does to the host.</param>
-	/// <param name="handler">Does the work, as the handler of <see cref="Create{TArguments, TResult}"/> does.</param>
-	/// <returns>The descriptor.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="handler"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="id"/> is empty or holds whitespace, or <paramref name="kind"/> is not a defined value.</exception>
 	public static CommandDescriptor Create<TResult>(string id, CommandKind kind, Func<CommandContext, CancellationToken, Task<TResult>> handler)
@@ -93,15 +77,12 @@ public sealed class CommandDescriptor
 	}
 
 	/// <summary>Creates a command that takes no arguments and answers with nothing.</summary>
-	/// <param name="id">The id of the command.</param>
-	/// <param name="kind">What the command does to the host.</param>
-	/// <param name="handler">Does the work, as the handler of <see cref="Create{TArguments, TResult}"/> does.</param>
-	/// <returns>The descriptor.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="handler"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="id"/> is empty or holds whitespace, or <paramref name="kind"/> is not a defined value.</exception>
 	/// <remarks>
-	/// A command answers with data wherever it can, so an agent sees what it changed. This form serves the commands that have nothing to
-	/// say, such as one that opens a window for a person.
+	/// A command answers with data wherever it can. The
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#a-command-returns-data">commands guide</see> says when
+	/// it has nothing to say.
 	/// </remarks>
 	public static CommandDescriptor CreateWithoutResult(string id, CommandKind kind, Func<CommandContext, CancellationToken, Task> handler)
 	{
@@ -123,15 +104,11 @@ public sealed class CommandDescriptor
 
 	/// <summary>Creates a command that runs another command with its arguments filled in, so a key, a menu or the palette can run it.</summary>
 	/// <typeparam name="TArguments">The arguments record of the target.</typeparam>
-	/// <param name="id">The id of the preset.</param>
-	/// <param name="target">The command to run. The preset has its kind and runs its handler whether or not the catalog lists it.</param>
-	/// <param name="arguments">The arguments to give the target on every run.</param>
-	/// <returns>The descriptor. It takes no arguments of its own.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="target"/> or <paramref name="arguments"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="id"/> is empty or holds whitespace, <paramref name="target"/> is a preset or takes no arguments, or
-	/// <typeparamref name="TArguments"/> is not the arguments record of <paramref name="target"/>.
+	/// <paramref name="id"/> is empty or holds whitespace, <paramref name="target"/> is a preset or takes no arguments, or <typeparamref name="TArguments"/> is not its arguments record.
 	/// </exception>
+	/// <remarks>The preset has the kind of its target and runs it whether or not the catalog lists the target.</remarks>
 	public static CommandDescriptor Preset<TArguments>(string id, CommandDescriptor target, TArguments arguments)
 	{
 		ArgumentNullException.ThrowIfNull(target);

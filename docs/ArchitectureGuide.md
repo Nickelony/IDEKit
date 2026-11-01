@@ -28,6 +28,8 @@ The family decides which packages a package may reference. The `Repository` guar
 | A `CodeKit` package references no `Lsp` package. | `ACodeKitPackageReferencesNoLspPackage` | An editor is useful without a language server, which a host adds through the provider contract. The `Lsp` packages take the text model and the language-feature contracts of `CodeKit`, so the reference runs the other way. |
 | `Nickelony.Lsp.Protocol` and `Nickelony.Lsp.Client` reach no `CodeKit` package, directly or through another reference. | `TheClosureOfTheProtocolAndClientPackagesHoldsNoCodeKitPackage` | A host takes the language-server client with no code editor, and a server takes the message types with no editor. |
 | Only `Nickelony.CodeKit.Documents.Views` references `Nickelony.CodeKit.Documents`. | `OnlyTheViewsPackageMayReferenceTheDocumentsPackage`, and the `GuardNoDocumentsPackageReferences` target of `Directory.Build.targets` | An editor binding takes no document store, so the code that connects an editor to the document store is host code. The target also stops a reference that a project file hides from the test. |
+| `Nickelony.Toolkit.Commands` and `Nickelony.Toolkit.KeyBindings` reach each other in neither direction. | `TheCommandsAndKeyBindingsPackagesReachEachOtherInNeitherDirection` | An agent or a script has no keyboard, and a host may run commands of its own, so neither package takes the other. |
+| Only `Nickelony.Toolkit.Commands` references `System.Text.Json`. | `OnlyTheCommandsPackageReferencesSystemTextJson` | The runtime of `net8.0` lacks the schema generator, and the cost of the newer package stays on the hosts that run commands. |
 | A project of one editor engine references that engine only, and a language package builds on the provider framework, never on another language package. | `NoProjectReferencesAProjectOfAnUnrelatedFamily` | A host chooses an engine once, and a shared rule lives in a package both sides reference instead of in a cross reference. |
 
 `ProjectReferenceGuardTests` also holds the table of references that each library may take, so a new reference is
@@ -85,7 +87,7 @@ a higher one does:
   and no controller.
 - An editor binding never references an `Lsp` package, so a host that wants an editor control takes no language
   server.
-- A `Toolkit.KeyBindings` adapter references the key-binding package only, so the command system works in any
+- A `Toolkit.KeyBindings` adapter references the key-binding package only, so key handling works in any
   application.
 - The quick-pick packages reference `Toolkit` packages only, and `Nickelony.Toolkit.QuickPick` takes
   `Nickelony.Toolkit.FuzzyMatching` and `Nickelony.Toolkit.AsyncCoordination` alone, so a command palette works in

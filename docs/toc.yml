@@ -24,6 +24,8 @@
       href: FileWatchingGuide.md
     - name: Subprocess
       href: SubprocessGuide.md
+    - name: Commands
+      href: CommandsGuide.md
     - name: Key bindings
       href: KeyBindingsGuide.md
     - name: Quick pick and command palette

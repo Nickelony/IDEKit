@@ -5,15 +5,9 @@ namespace Nickelony.Toolkit.Commands;
 
 /// <summary>The complete input of one command run: the id of the command and its arguments as JSON.</summary>
 /// <remarks>
-/// <para>
-/// The request keeps a detached copy of the arguments, so the caller may dispose the document that the element came from.
-/// </para>
-/// <para>
-/// <see cref="ToString"/> prints the text form, and <see cref="TryParse"/> reads it back. The text is the id alone when there are no arguments, and
-/// otherwise the id, a space and the arguments as one compact JSON value, such as <c>rooms.rotate {"quarterTurns":-1,"rooms":[12,13]}</c>. It is
-/// one line: the id holds no whitespace, and the JSON escapes every control and non-ASCII character, so a printed request holds no line break
-/// and no character beyond ASCII. Equality compares the id and that compact JSON text, so two requests are equal when they print the same.
-/// </para>
+/// The request keeps a detached copy of the arguments, so the caller may dispose the document that the element came from. Two requests are
+/// equal when they print the same text; the
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#the-text-form-and-replay">commands guide</see> owns that form.
 /// </remarks>
 public sealed record CommandRunRequest
 {
@@ -47,20 +41,12 @@ public sealed record CommandRunRequest
 	/// <summary>The arguments as a JSON value, normally an object, or <see langword="null"/> when the caller gave none.</summary>
 	public JsonElement? Arguments { get; }
 
-	/// <summary>Reads the text form of a request, which a person may have typed.</summary>
-	/// <param name="text">
-	/// The id, and after any whitespace the arguments as one JSON value. The text may carry whitespace around it and between its two parts, and it may
-	/// not hold a line break.
-	/// </param>
-	/// <param name="request">The request when the method returns <see langword="true"/>; otherwise, <see langword="null"/>.</param>
-	/// <param name="error">
-	/// When the method returns <see langword="false"/>, a sentence that says what is wrong with the text and that a caller can show; otherwise,
-	/// <see langword="null"/>.
-	/// </param>
-	/// <returns><see langword="true"/> when the text is a request; otherwise, <see langword="false"/>.</returns>
+	/// <summary>Reads the text form of a request, which a person may have typed: the id, and after whitespace the arguments as one JSON value.</summary>
+	/// <returns><see langword="true"/> when the text is a request; otherwise, <see langword="false"/>, and <paramref name="error"/> holds a sentence that a caller can show.</returns>
 	/// <remarks>
-	/// The method fails for text that no request prints as: an empty text, a second line, arguments that are not one valid JSON value, and
-	/// anything after that value. It accepts any JSON value as the arguments, because the runner reports arguments that are no object.
+	/// The method never throws for text. The
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#the-text-form-and-replay">commands guide</see> lists what it
+	/// refuses.
 	/// </remarks>
 	public static bool TryParse(string? text, [NotNullWhen(true)] out CommandRunRequest? request, [NotNullWhen(false)] out string? error)
 	{

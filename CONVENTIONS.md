@@ -61,8 +61,8 @@ as a test-double prefix, so a role word is written with its dots (`...Set`).
 | `...State` | the condition of one owner: live and mutable inside a stateful type, or the immutable value a type publishes about itself; an input a host supplies is not a state | `ConnectionState`, `CompletionPresentationState` |
 | `...Snapshot` | an immutable copy of an owner's data | `ITextSnapshot`, `DocumentSnapshot` |
 | `...Options` | an options bag, shaped as K1 says | `AutoClosingOptions` |
-| `...Context` | what an operation needs from its surroundings: request data in LanguageFeatures, as the LSP's `SignatureHelpContext` does, or a collaborator bundle in an internal type | `SignatureHelpContext` |
-| `...Request` | the complete input of one call | `ProcessRunRequest`, `AutoClosingRequest` |
+| `...Context` | what an operation needs from its surroundings: request data in LanguageFeatures, as the LSP's `SignatureHelpContext` does, a collaborator bundle in an internal type, or, in Commands, the object a handler receives for one run, through which it hands back what its typed answer cannot hold | `SignatureHelpContext`, `CommandContext` |
+| `...Request` | the complete input of one call | `ProcessRunRequest`, `AutoClosingRequest`, `CommandRunRequest` |
 | `...Information` | a feature's answer whose LSP name is the slice name; an LSP or Win32 structure whose own name ends in the word keeps that name (`ParameterInformation`) | `HoverInformation`, `SignatureHelpInformation` |
 | `...Decision` | a host's answer to a question the library asks | `HoverDecision` |
 | `...Directive` | an instruction one collaborator produces for another | `DocumentSynchronizationDirective`, `CompletionSessionDirective` |
@@ -81,7 +81,7 @@ as a test-double prefix, so a role word is written with its dots (`...Set`).
 | `...Set` | a collection of like items that its owner holds and acts on as one unit | `RegexHighlightingRuleSet`, `DocumentReplacementChangeSet` |
 | `...Key` | a value type that identifies one item in a lookup or an order | `DocumentKey`, `TextEditOrderKey` |
 | `...Dispatcher` | delivers work or input to where it is handled | `IUiDispatcher`, `KeyBindingDispatcher` |
-| `...Runner` | runs a unit of work to an outcome under timeouts, retries or a multi-step plan | `ProcessRunner` |
+| `...Runner` | runs a unit of work to an outcome under timeouts, retries or a multi-step plan, such as the bind, the undo step and the event of one command run | `ProcessRunner`, `CommandRunner` |
 | `...Gate` | decides whether work proceeds now: it admits, supersedes, coalesces or holds it back | `StopGate`, `KeyedLatestRequestGate`, `LineStatusInvalidationGate` |
 | `...Scheduler` | orders work per key | `DocumentOperationScheduler` |
 | `...Lane` | the serialized run of one key's work, in which each item waits for the one queued before it | `OperationLane` |
@@ -104,7 +104,7 @@ as a test-double prefix, so a role word is written with its dots (`...Set`).
 | `...Operations` | a public static function group of several related entry points over engine-free data; a type with one entry point takes the agent noun (`LineDiffer`), a static noun that mirrors a BCL static class (`LocalPath`) keeps that noun, and an internal static function group keeps a plain descriptive name | `IdentifierOperations`, `CommentOperations` |
 | `...Extensions` | a static holder of extension methods, named `{ExtendedType}Extensions`, or `{ExtendedType}{Slice}Extensions` when one type's extensions span several slices, so each holder stays in its slice's namespace; a holder whose name would collide with an adapter's holder takes its concept's name | `TextEditorEditingExtensions` |
 | `...FileSystem` | a contract over file I/O that a host can replace | `IDocumentFileSystem` |
-| `...Catalog` | names a set of entries and looks them up by name or alias | `ThemeCatalog`, `CommandCatalog` |
+| `...Catalog` | names a set of entries and looks them up by name, alias or id; a catalog that can change while a host runs implements an interface (`ICommandCatalog`) beside the immutable one | `ThemeCatalog`, `CommandCatalog` |
 | `...Theme` | a look: an options-bag record of brushes or colors with a `Default`; `TextMateTokenTheme` keeps TextMate's own term | `MarkdownRenderTheme`, `CompletionWindowTheme` |
 | `...Policy` | the choice of a rule: an enum for a closed set of behaviors a caller picks, an options record or struct for a tunable rule, or an interface or class for a rule implemented in code | `KeyBindingConflictPolicy`, `DiagnosticMappingPolicy`, `IIndentationPolicy` |
 | `...Presenter` | maps neutral state onto toolkit surfaces and owns their lifetime, at two levels: a feature presenter serves one feature through every surface it needs, and a surface presenter drives one toolkit surface | feature: `CompletionPresenter`, `CodeActionPresenter`, `HoverPresenter`; surface: `CompletionWindowPresenter`, `CompletionTooltipPresenter`, `CodeActionMenuPresenter`, `FeaturePopupPresenter` |
@@ -155,6 +155,8 @@ Each concept below has one word in every package.
 | **W9** Prose and identifiers say "line terminator", not "newline", except in an LSP wire name such as `insertFinalNewline`. | review |
 | **W10** "Stroke" names one key press and "chord" a sequence of them. | review |
 | **W11** The id of a request is a "request id"; "request token" names only a request's `CancellationToken`. | review |
+| **W12** In `Nickelony.Toolkit.Commands`, a "command" is an entry of a catalog: an id, an arguments record and a typed answer. A command is run, never "executed", and what runs it is a runner. | review |
+| **W13** A "preset" is a command that runs another command with its arguments filled in (`CommandDescriptor.Preset`), so a key, a menu or a palette entry can run it. No alias, macro or shortcut takes that meaning. | review |
 
 ## Member names
 

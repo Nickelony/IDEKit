@@ -1,0 +1,405 @@
+# Commands guide
+
+`Nickelony.Toolkit.Commands` names the operations of an application once, so a key, a menu, a palette entry, a
+script and an AI agent all run the same command. A command has an id, a record for its arguments and a value for
+its answer, and a runner reports how each run ended instead of throwing. This guide owns the rules a host follows
+when it writes commands, and what breaks when it ignores one.
+
+These are not WPF or Avalonia commands. A UI command object can wrap a run, but the operation lives in the catalog,
+where every surface finds it. The package references one other package of this repository,
+`Nickelony.Toolkit.AsyncCoordination`, for the dispatcher contract, so a host with no editor takes it as it is.
+
+## Example
+
+```csharp
+using System.ComponentModel;
+using Nickelony.Toolkit.Commands;
+
+var selection = new List<int> { 4, 5 };
+
+CommandDescriptor rotate = CommandDescriptor
+    .Create<RotateRoomsArguments, RoomList>(
+        "rooms.rotate",
+        CommandKind.Action,
+        (arguments, context, cancellationToken) =>
+        {
+            IReadOnlyList<int> rooms = arguments.Rooms ?? selection;
+
+            if (rooms.Count == 0)
+                throw new CommandUnavailableException("No rooms are selected. Pass 'rooms' or select a room.");
+
+            return Task.FromResult(new RoomList(rooms));
+        }
+    )
+    .WithTitle("Rotate rooms")
+    .WithCategory("Rooms");
+
+CommandDescriptor clockwise = CommandDescriptor.Preset("rooms.rotateClockwise", rotate, new RotateRoomsArguments(-1));
+
+var runner = new CommandRunner(new CommandCatalog([rotate, clockwise]));
+
+Console.WriteLine(rotate.ParameterSchema);
+
+CommandRunResult result = await runner.RunAsync(CommandRunRequest.Create("rooms.rotate", new RotateRoomsArguments(1, [12, 13])));
+
+Console.WriteLine($"{result.Outcome} {result.Value}"); // Completed {"rooms":[12,13]}
+
+public sealed record RotateRoomsArguments(
+    [property: Description("Quarter turns. A negative value turns clockwise.")] int QuarterTurns,
+    [property: Description("Room ids. Omit to use the selected rooms.")] IReadOnlyList<int>? Rooms = null
+);
+
+public sealed record RoomList(IReadOnlyList<int> Rooms);
+```
+
+`Create` names the command and gives its handler, which receives the bound record, a context and the caller's
+token. `WithTitle` and `WithCategory` add the text that a palette or a shortcut editor shows. The runner returns the
+answer as JSON in `Value`, and the schema printed above is generated from the record. The code blocks of this guide
+continue this program and share its variables.
+
+```json
+{"type":"object","properties":{"quarterTurns":{"type":"integer","description":"Quarter turns. A negative value turns clockwise."},"rooms":{"type":["array","null"],"items":{"type":"integer"},"default":null,"description":"Room ids. Omit to use the selected rooms."}},"required":["quarterTurns"],"additionalProperties":false}
+```
+
+## One command, many surfaces
+
+Every surface builds a `CommandRunRequest` and gives it to the runner:
+
+| Surface | What the host sends |
+| --- | --- |
+| Key, menu, palette | The id of a preset: `rooms.rotateClockwise`. |
+| Agent | The id `rooms.rotate` and the arguments as a JSON object. |
+| Text | The id, a space and the arguments on one line: `rooms.rotate {"rooms":[12,13],"quarterTurns":-1}`. |
+| Script | A script host, such as a Lua one, can build the same request from a table. The package ships no script binding. |
+
+```csharp
+using System.Text.Json;
+
+CommandRunRequest fromKey = new("rooms.rotateClockwise");
+
+using JsonDocument agentArguments = JsonDocument.Parse("""{"rooms":[12,13],"quarterTurns":-1}""");
+CommandRunRequest fromAgent = new("rooms.rotate", agentArguments.RootElement);
+
+CommandRunRequest.TryParse("""rooms.rotate {"rooms":[12,13],"quarterTurns":-1}""", out CommandRunRequest? fromText, out _);
+
+Console.WriteLine(fromAgent == fromText); // True
+```
+
+The package ships no agent bridge. A host that exposes its commands to an agent passes the JSON arguments of a tool
+call as the arguments of the request, lists the catalog with `ParameterSchema`, and skips every command whose
+`Kind` is `Interactive` or whose `IsPreset` is `true`.
+
+## The rules of a command
+
+Each rule is part of the contract between a host and its commands, and each says what breaks when a host ignores it.
+
+### A dialog collects, then the command runs
+
+A command never opens a dialog. A dialog, a palette prompt or the tool call of an agent collects the arguments, and
+then the host runs the command with them.
+
+A command that opens a window waits for a click that a script, an agent and a replay never make, so the run hangs
+there. The recorded request does not describe the run either, because the answers lived in the window.
+
+A command that still needs a person is `Interactive`. The kind says that someone must be present, and a host that
+exposes commands to scripts or agents hides it. Moving the window out of the command turns it into a dialog that
+runs an `Action` command.
+
+### Targets are parameters
+
+The record names every target, such as the ids of the rooms to rotate, and the selection only fills an omitted
+target. An explicit target always wins over the selection. The handler of the example above reads
+`arguments.Rooms ?? selection`, and the default `= null` in the record is what lets a caller omit `Rooms`.
+
+A member without a default value is `required` in the schema, even when its type is nullable. `IReadOnlyList<int>? Rooms`
+without `= null` still has to be sent, as `null` at the least.
+
+```csharp
+async Task<CommandRunResult> RunText(string text) =>
+    CommandRunRequest.TryParse(text, out CommandRunRequest? request, out string? error)
+        ? await runner.RunAsync(request)
+        : new CommandRunResult(CommandRunOutcome.InvalidArguments, Message: error);
+
+CommandRunResult bySelection = await RunText("""rooms.rotate {"quarterTurns":1}""");
+Console.WriteLine(bySelection.Value); // {"rooms":[4,5]}
+
+selection.Clear();
+
+CommandRunResult nothing = await RunText("""rooms.rotate {"quarterTurns":1}""");
+Console.WriteLine($"{nothing.Outcome}: {nothing.Message}"); // Unavailable: No rooms are selected. Pass 'rooms' or select a room.
+```
+
+A command that reads only the selection cannot be told which rooms to rotate. An agent has no selection to set, a
+recorded request replays against whatever is selected later, and a preset cannot fix the target.
+
+### A command returns data
+
+The handler returns a value that serializes, such as the ids of the rooms it created, so a caller sees what it
+changed. The answer is written with the rules of the arguments: camelCase names, enums as strings, and the declared
+type of the handler. A `null` answer gives a `Value` of JSON kind null, while a command that returns nothing gives no
+`Value` at all.
+
+A command with nothing to say, such as one that opens a window for a person, uses `CreateWithoutResult`. A command
+that produces binary output attaches it through the context, so a viewport capture can return an image:
+
+```csharp
+byte[] png = [0x89, 0x50, 0x4E, 0x47];
+var windows = new List<string>();
+
+CommandDescriptor capture = CommandDescriptor.Create<CaptureInfo>(
+    "view.capture",
+    CommandKind.Query,
+    (context, cancellationToken) =>
+    {
+        context.Attach("viewport.png", "image/png", png);
+
+        return Task.FromResult(new CaptureInfo(640, 480));
+    }
+);
+
+CommandDescriptor settings = CommandDescriptor.CreateWithoutResult(
+    "window.settings",
+    CommandKind.Interactive,
+    (context, cancellationToken) =>
+    {
+        windows.Add("settings");
+
+        return Task.CompletedTask;
+    }
+);
+
+var viewRunner = new CommandRunner(new CommandCatalog([capture, settings]));
+
+CommandRunResult shot = await viewRunner.RunAsync(new CommandRunRequest("view.capture"));
+CommandRunResult shown = await viewRunner.RunAsync(new CommandRunRequest("window.settings"));
+
+Console.WriteLine($"{shot.Value} {shot.Attachments[0].MediaType}"); // {"width":640,"height":480} image/png
+Console.WriteLine(shown.Value is null);                              // True
+
+public sealed record CaptureInfo(int Width, int Height);
+```
+
+A command that answers only with success leaves an agent to read the state again to learn what happened. The
+context keeps the memory it is given, so a handler does not reuse the buffer, and a run keeps its attachments only
+when it completes.
+
+### Unavailable says why
+
+A command that cannot run now throws `CommandUnavailableException` with a reason that says what to change, such as
+the message of the example above. The run ends as `Unavailable`, and the caller reads the reason from `Message`.
+
+| Outcome | The run ended because | The caller |
+| --- | --- | --- |
+| `Completed` | The handler returned. `Value` holds its answer. | Reads the answer. |
+| `Canceled` | The caller's token was canceled before the handler started or while it ran. | Asked for it. |
+| `Unavailable` | The state the command needs is missing, or the dispatcher refused the work. `Message` says why. | Changes the state and tries again. |
+| `NotFound` | The catalog holds no command with the id. | Fixes the id. |
+| `InvalidArguments` | The arguments do not bind. `Message` names the field. | Fixes the arguments. |
+| `Failed` | The handler threw, or the answer or the undo step failed. `Exception` holds the cause. | Reports a defect. |
+
+```csharp
+Console.WriteLine((await RunText("rooms.spin")).Outcome);                                      // NotFound
+Console.WriteLine((await RunText("""rooms.rotate {"quarterTurns":"x"}""")).Outcome);           // InvalidArguments
+Console.WriteLine((await RunText("""rooms.rotate {"quarterTurns":1,"room":[2]}""")).Message);  // Invalid argument 'room': ...
+```
+
+A missing selection reported as an `InvalidOperationException` ends as `Failed`, which an agent reads as a defect in
+the host and cannot act on. The set of outcomes can grow, so a `switch` over it keeps a default branch.
+
+### Reads are commands
+
+A command of kind `Query` reads state and changes nothing. The rooms, the sectors and the objects that an agent needs
+to see are `Query` commands, so it can check what it changed.
+
+A run of a `Query` opens no undo step. A query that changes state therefore escapes the undo history.
+
+### One run is one undo step
+
+`CommandRunnerOptions.UndoScopeFactory` opens the undo step of a run. The runner calls it with the descriptor that
+the request named, which for a preset is the preset, and it disposes the scope it returns when the run ends. The order
+of one run is:
+
+1. The runner binds the arguments. A run that cannot bind, or whose command is missing, ends here and opens no step.
+2. The factory opens the step, for an `Action` or `Interactive` command. A factory that returns `null` opts the command
+   out, and a factory that throws ends the run as `Failed` before the handler starts.
+3. The handler runs.
+4. The runner disposes the scope once, whatever the outcome, and then raises `Ran`.
+
+```csharp
+using Nickelony.Toolkit.AsyncCoordination.Threading;
+
+var steps = new List<string>();
+
+var uiRunner = new CommandRunner(
+    new CommandCatalog([rotate]),
+    new CommandRunnerOptions
+    {
+        Dispatcher = dispatcher,
+        UndoScopeFactory = descriptor =>
+        {
+            steps.Add($"open {descriptor.Id}");
+
+            return new UndoStep(() => steps.Add($"close {descriptor.Id}"));
+        },
+    }
+);
+
+uiRunner.Ran += (_, e) => steps.Add($"ran {e.Result.Outcome}");
+
+await uiRunner.RunAsync(CommandRunRequest.Create("rooms.rotate", new RotateRoomsArguments(1, [7])));
+
+Console.WriteLine(string.Join(", ", steps)); // open rooms.rotate, close rooms.rotate, ran Completed
+
+public sealed class UndoStep(Action close) : IDisposable
+{
+    public void Dispose() => close();
+}
+```
+
+`dispatcher` is the `IUiDispatcher` of the host, such as the one an editor binding supplies for its UI thread.
+
+The step covers failure and cancellation. The changes a handler made before it failed or was canceled belong to the
+step, so the user can undo them. A host that wants a command to be atomic rolls back inside the handler. A scope that
+throws from `Dispose` turns the run into `Failed`, because the step cannot be trusted, and when the run had already
+failed, the exception is an `AggregateException` of both faults.
+
+Without the factory, each edit of a command pushes an undo step of its own, and one command takes several undos to
+revert. The runner holds no queue, so overlapping runs open overlapping steps. A host whose undo history cannot
+overlap serializes its own calls.
+
+## Presets
+
+Keys, menus and the palette cannot ask for an argument, so they run commands that need none. `CommandDescriptor.Preset`
+gives one of them a target with its arguments filled in:
+
+- The preset has the kind of its target, and it runs the handler of its target whether or not the catalog lists the
+  target.
+- The preset takes no arguments, so its schema is an empty object, and a request that sends a member gets
+  `InvalidArguments` naming it.
+- The arguments record must be the one the target takes. A preset of a preset, and a preset of a command with no
+  arguments, are refused when the descriptor is created.
+- The preset keeps the arguments out of key bindings, so a saved binding names an id and nothing else.
+
+A key bound to a command that needs arguments gets `InvalidArguments` on every press. The key path is `runner.Run`,
+which starts the command and returns:
+
+```csharp
+selection.Add(8);
+
+runner.Ran += (_, e) => Console.WriteLine($"{e.Request} -> {e.Result.Outcome}");
+
+runner.Run(new CommandRunRequest("rooms.rotateClockwise")); // rooms.rotateClockwise -> Completed
+```
+
+## Arguments and the schema
+
+The arguments arrive as JSON and bind to the record with one set of rules, which the schema describes:
+
+| Rule | Effect |
+| --- | --- |
+| Member names are camelCase and match without regard to case. | `QuarterTurns` and `quarterTurns` both bind. |
+| A number is a JSON number. | `"3"` for an `int` is refused. |
+| An enum is a camel-case string. | `0` and an unknown name are refused. |
+| A member the record lacks is an error. | A misspelled optional name fails instead of falling back to its default. |
+| A non-nullable member refuses `null`. | `{"quarterTurns":null}` fails. |
+| A constructor parameter without a default is required. | `{}` fails and names `quarterTurns`. |
+
+Arguments that are no JSON object, such as an array, end as `InvalidArguments`. The text after the field name in the
+message is the wording of the serializer.
+
+`ParameterSchema` is a JSON Schema object that the package generates from the record on first read, so it cannot
+drift from the code:
+
+- A `[Description]` on a member or on the record becomes a `description`.
+- A command with no arguments and a preset give an object with no members.
+- A member with a converter of its own reads as an unconstrained schema that keeps its description.
+
+The package binds through reflection, so it does not trim or run under native AOT. It depends on a newer
+`System.Text.Json` than the `net8.0` runtime ships, because the schema generator is not in that runtime, and no other
+package of the repository takes the dependency.
+
+## Threads and the dispatcher
+
+`CommandRunnerOptions.Dispatcher` decides which thread runs a handler:
+
+- With a dispatcher, the handler starts on the dispatcher thread whichever thread calls, so a bridge can call from
+  any thread. The answer is serialized and the undo step closed on that thread too, while the arguments bind on the
+  calling thread.
+- Without one, the handler starts on the calling thread.
+- A handler continues wherever its own awaits resume.
+- A caller on the dispatcher thread runs inline and must not block that thread on the returned task, because the run may
+  need the thread again to close its undo step.
+- A dispatcher that refuses the work, as one does while it shuts down, ends the run as `Unavailable` and starts no handler.
+
+Cancellation belongs to the caller. A token canceled before the call gives `Canceled` even for an unknown id, and one
+canceled while the handler runs gives `Canceled` when the handler observes it. A handler that throws
+`OperationCanceledException` while the caller's token is not canceled ends as `Failed`, because a timeout of its own is
+not a cancellation by the caller. `Run` passes no token.
+
+## Ran: the single history
+
+`CommandRunner.Ran` is raised once for every run of `Run` and `RunAsync`, whatever the outcome, with the request and
+the result. It is the log panel, the macro recorder and the audit trail of the host from one event, and it is the
+only place where a key press can see a failure, because `Run` returns nothing.
+
+- The event is raised after the result is final and the undo step closed, and before the task of `RunAsync` completes.
+- With a dispatcher it is raised on the dispatcher thread, also for a run that ends before its handler starts. If the
+  dispatcher refuses that visit, or the runner has none, it is raised on the thread that finished the run.
+- A subscriber that throws changes no result and reaches no caller. The runner contains the exception, writes it to
+  `System.Diagnostics.Trace` and goes on to the next subscriber.
+- Subscribers can run on several threads at once when there is no dispatcher, because runs overlap.
+
+## The text form and replay
+
+A request prints with `ToString()` and parses back with `CommandRunRequest.TryParse`. The text is the id alone, or
+the id, a space and the arguments as compact JSON.
+
+- The text is one line of ASCII. The JSON escapes every control and non-ASCII character, so a string with spaces,
+  quotes or line breaks survives a log file, and a command id holds no whitespace.
+- `TryParse` never throws for text. It fails with a sentence that a person can read for an empty text, a second line,
+  arguments that are not exactly one JSON value, and anything after that value. It ignores whitespace around the text.
+- It accepts any JSON value as the arguments, because the runner reports the arguments that are no object.
+- Two requests are equal when they print the same text. Whitespace in the source JSON does not matter, and member order does.
+
+A replay parses the recorded text and runs the request against a fresh catalog:
+
+```csharp
+selection.Clear();
+selection.AddRange([4, 5]);
+
+var recorded = new List<RanEventArgs>();
+runner.Ran += (_, e) => recorded.Add(e);
+
+await RunText("""rooms.rotate {"quarterTurns": 1}""");
+await RunText("rooms.rotateClockwise");
+await RunText("rooms.spin");
+
+CommandRunner fresh = new(new CommandCatalog([rotate, clockwise]));
+
+foreach (RanEventArgs entry in recorded)
+{
+    string line = entry.Request.ToString();
+
+    if (!CommandRunRequest.TryParse(line, out CommandRunRequest? again, out _))
+        continue;
+
+    CommandRunResult replay = await fresh.RunAsync(again);
+    bool same = replay.Outcome == entry.Result.Outcome && replay.Value?.GetRawText() == entry.Result.Value?.GetRawText();
+
+    Console.WriteLine($"{line} -> {same}"); // rooms.spin -> True: the replay of a missing command is a missing command
+}
+```
+
+The replay has the same outcome, the same `Value` as JSON text and the same `Message`. The `Exception` of a failed run
+and the `Attachments` of a run have no text form, so a replay rebuilds both: the type of the exception and the name and
+media type of each attachment match, and the instance and the bytes do not.
+
+## What stays out
+
+- `Nickelony.Toolkit.Commands` and `Nickelony.Toolkit.KeyBindings` reference each other in neither direction, and a
+  repository guard keeps it, as the [architecture guide](ArchitectureGuide.md#families) lists. Agents and scripts have
+  no keyboard, and a host may run commands of its own.
+- The package ships no agent bridge, no command palette, no script binding and no undo history. The dispatcher and the
+  undo factory of `CommandRunnerOptions` are the seams where the host supplies them.
+- A catalog is immutable. A host whose commands change while it runs implements `ICommandCatalog`, and the runner
+  looks the command up once per run.

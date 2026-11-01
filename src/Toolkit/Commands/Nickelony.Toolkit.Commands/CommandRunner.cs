@@ -4,16 +4,10 @@ namespace Nickelony.Toolkit.Commands;
 
 /// <summary>Runs the commands of a catalog for a request and reports how each run ended.</summary>
 /// <remarks>
-/// <para>
-/// A run binds the JSON arguments of the request to the arguments record of the command, starts its handler, and ends in a
-/// <see cref="CommandRunResult"/>. No outcome is an exception: a command that is missing, unavailable or failing, and arguments that do not
-/// bind, all come back as a result, so a caller that cannot handle an exception, such as a key press, never sees one.
-/// </para>
-/// <para>
-/// The runner holds no queue, so runs overlap when their callers do. With <see cref="CommandRunnerOptions.Dispatcher"/> set, a handler starts on the
-/// dispatcher thread whichever thread calls. A caller on the dispatcher thread runs inline and must not block that thread on the returned task,
-/// because the run may need the thread again to close its undo step.
-/// </para>
+/// No outcome is an exception, so a caller that cannot handle one, such as a key press, never sees one. The runner holds no queue, so runs overlap
+/// when their callers do. The
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#threads-and-the-dispatcher">commands guide</see> owns the rules of
+/// threads, cancellation and the dispatcher.
 /// </remarks>
 public sealed class CommandRunner
 {
@@ -33,20 +27,9 @@ public sealed class CommandRunner
 
 	/// <summary>Raised once for every run of <see cref="Run"/> and <see cref="RunAsync"/>, after its result is final, whatever the outcome.</summary>
 	/// <remarks>
-	/// <para>
-	/// The event is the log panel, the macro recorder and the audit trail of the host: it carries the request, which prints to the text form and
-	/// parses back, and the result. It also reports the failure of a key press, which has no other way to observe one.
-	/// </para>
-	/// <para>
-	/// With a dispatcher, the event is raised on the dispatcher thread, after the undo step has closed, for every outcome, including a request that
-	/// ends before its handler starts. A dispatcher that refuses the visit makes the runner raise it on the thread that finished the run, and so
-	/// does a runner with no dispatcher. The event is raised before the task of <see cref="RunAsync"/> completes.
-	/// </para>
-	/// <para>
-	/// A subscriber that throws changes no result and reaches no caller. The runner contains the exception, writes it to
-	/// <see cref="Trace.TraceError(string)"/>, and goes on to the next subscriber. Runs overlap, so subscribers may be called from several threads
-	/// at once when there is no dispatcher.
-	/// </para>
+	/// With a dispatcher the event is raised on its thread. A subscriber that throws changes no result, and its exception goes to
+	/// <see cref="Trace.TraceError(string)"/>. The
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#ran-the-single-history">commands guide</see> owns the rest.
 	/// </remarks>
 	public event EventHandler<RanEventArgs>? Ran;
 
