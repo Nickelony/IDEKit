@@ -16,7 +16,7 @@ public sealed class SampleIndentationTests
 	private const string TabIndented = "function f()\n\tif x then\n\t\ty()\n\tend\nend\n";
 
 	private static void Execute(SampleWorkbench workbench, string commandId) =>
-		workbench.Commands.First(command => command.Id == commandId).Execute();
+		workbench.RunCommand(commandId);
 
 	[TestMethod]
 	public async Task OpeningTabs_ApplyTheIndentationEachFileShows()

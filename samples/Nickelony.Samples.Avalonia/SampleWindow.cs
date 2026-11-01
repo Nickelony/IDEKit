@@ -186,7 +186,16 @@ internal sealed class SampleWindow : Window
 			ToolTip.SetTip(StatusLine, e.Message);
 		};
 
-		Workbench.OutputChanged += (_, e) => Show(_output, () => _output.Text = e.Output);
+		Workbench.OutputChanged += (_, e) =>
+		{
+			// The output of a run comes to the front. The log of the commands that ran updates the panel without taking the tab from the list in use.
+			if (e.Reveal)
+				Show(_output, () => _output.Text = e.Output);
+			else
+				_output.Text = e.Output;
+
+			_output.CaretIndex = e.Output.Length;
+		};
 		Workbench.KeyBindings.BindingsChanged += (_, _) => ShowShortcuts();
 
 		Workbench.ThemeChanged += (_, _) =>
@@ -778,7 +787,7 @@ internal sealed class SampleWindow : Window
 		shortcut.Text = Workbench.KeyBindings.GetDisplayText(command.Id);
 
 		var item = new MenuItem { Header = header };
-		item.Click += (_, _) => command.Execute();
+		item.Click += (_, _) => Workbench.RunCommand(command.Id);
 
 		return item;
 	}
@@ -930,7 +939,7 @@ internal sealed class SampleWindow : Window
 				).ShowDialog<string?>(this);
 
 				if (newName is not null)
-					await Workbench.RenameAsync(pane, newName);
+					await Workbench.RenameSymbolAsync(newName);
 
 				break;
 

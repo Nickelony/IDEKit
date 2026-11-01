@@ -20,27 +20,21 @@ namespace Nickelony.Samples;
 internal sealed class SampleKeyBindings
 {
 	private readonly KeyBindingCatalog _catalog;
-	private readonly Dictionary<string, (string Title, string Category)> _labels;
 	private readonly KeyBindingService _service;
 	private readonly DesktopKeyDisplayTextFormatter _formatter;
 	private readonly KeyBindingDispatcherChain _chain;
 
-	/// <param name="commands">
-	/// The commands of the sample, whose captions and menus give the titles and categories that the command palette and the key
-	/// bindings window list. The catalog holds the key bindings only, so the titles and the categories are kept by command id.
-	/// </param>
 	/// <param name="overridesStore">The store that supplies the saved overrides and persists each change.</param>
 	/// <param name="isEditorFocused">Tells whether the editor of the active pane has the keyboard focus.</param>
 	/// <param name="canExecuteInEditor">Tells whether the focused editor may run a command.</param>
 	/// <param name="runsAnywhere">Tells whether a command acts on the window, so its shortcut works wherever the focus is.</param>
-	/// <param name="execute">Runs a command.</param>
+	/// <param name="run">Starts a command by its identifier. The sample passes the line that connects the dispatchers to its command runner.</param>
 	internal SampleKeyBindings(
-		IReadOnlyList<SampleCommand> commands,
 		IKeyBindingOverrideStore overridesStore,
 		Func<bool> isEditorFocused,
 		Func<string, bool> canExecuteInEditor,
 		Func<string, bool> runsAnywhere,
-		Action<string> execute
+		Action<string> run
 	)
 	{
 		KeyBindingPlatformProfile platform = KeyBindingPlatformProfile.ForCurrentPlatform;
@@ -48,10 +42,6 @@ internal sealed class SampleKeyBindings
 		// WPF's gesture converter names the punctuation keys (OemPeriod), so both heads render the platform's labels instead.
 		_formatter = new DesktopKeyDisplayTextFormatter(platform);
 
-		// The menu text marks the access key of an item with an underscore, which a title and a category do without.
-		static string Plain(string menuText) => menuText.Replace("_", string.Empty, StringComparison.Ordinal);
-
-		_labels = commands.ToDictionary(command => command.Id, command => (Plain(command.Caption), Plain(command.Menu)), StringComparer.Ordinal);
 		_catalog = new KeyBindingCatalog(CreateDescriptors(platform));
 		_service = new KeyBindingService(_catalog, overridesStore, new KeyBindingServiceOptions { DisplayTextFormatter = _formatter });
 
@@ -59,10 +49,10 @@ internal sealed class SampleKeyBindings
 		_chain = new KeyBindingDispatcherChain([
 			new KeyBindingDispatcher(
 				_service,
-				new KeyBindingDispatcherHooks(commandId => isEditorFocused() && canExecuteInEditor(commandId), execute)
+				new KeyBindingDispatcherHooks(commandId => isEditorFocused() && canExecuteInEditor(commandId), run)
 			),
 
-			new KeyBindingDispatcher(_service, new KeyBindingDispatcherHooks(runsAnywhere, execute)),
+			new KeyBindingDispatcher(_service, new KeyBindingDispatcherHooks(runsAnywhere, run)),
 		]);
 	}
 
@@ -78,18 +68,12 @@ internal sealed class SampleKeyBindings
 		remove => _service.BindingsChanged -= value;
 	}
 
-	/// <summary>The commands of the sample with their default bindings; a title and a category join them by <see cref="KeyBindingDescriptor.CommandId"/>.</summary>
+	/// <summary>The commands of the sample with their default bindings; the catalog of commands joins them by <see cref="KeyBindingDescriptor.CommandId"/>.</summary>
 	internal IReadOnlyList<KeyBindingDescriptor> Descriptors => _catalog.Descriptors;
 
-	/// <summary>The title of a command as the command palette and the key bindings window list it.</summary>
-	/// <param name="commandId">The identifier of a command in <see cref="SampleCommandIds"/>.</param>
-	/// <exception cref="KeyNotFoundException">The sample has no command with the identifier.</exception>
-	internal string GetTitle(string commandId) => _labels[commandId].Title;
-
-	/// <summary>The category of a command: the menu that lists it, without the access key mark.</summary>
-	/// <param name="commandId">The identifier of a command in <see cref="SampleCommandIds"/>.</param>
-	/// <exception cref="KeyNotFoundException">The sample has no command with the identifier.</exception>
-	internal string GetCategory(string commandId) => _labels[commandId].Category;
+	/// <summary>Returns each identifier of the catalog that no known command has, which the sample checks when it starts.</summary>
+	/// <param name="knownIds">The identifiers of the commands the sample can run.</param>
+	internal IReadOnlyList<string> FindUnknownCommands(IEnumerable<string> knownIds) => _catalog.FindUnknownCommands(knownIds);
 
 	/// <summary>Dispatches a stroke the way a key press in the window does.</summary>
 	internal KeyStrokeDispatchOutcome Dispatch(KeyStroke keyStroke) => _chain.Dispatch(keyStroke, context: null);
@@ -164,6 +148,7 @@ internal sealed class SampleKeyBindings
 		[
 			Descriptor(SampleCommandIds.NewFile, platform.PrimaryStroke(KeyCode.N)),
 			Descriptor(SampleCommandIds.NewFolder),
+			Descriptor(SampleCommandIds.OpenSettings),
 			Descriptor(SampleCommandIds.Save, platform.PrimaryStroke(KeyCode.S)),
 			Descriptor(SampleCommandIds.SaveAll, platform.PrimaryStroke(KeyCode.S, KeyModifiers.Shift)),
 			Descriptor(SampleCommandIds.Revert),

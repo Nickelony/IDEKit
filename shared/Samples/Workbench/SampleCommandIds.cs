@@ -5,6 +5,8 @@ internal static class SampleCommandIds
 {
 	internal const string NewFile = "file.newFile";
 	internal const string NewFolder = "file.newFolder";
+	internal const string OpenFile = "file.open";
+	internal const string OpenSettings = "file.openSettings";
 	internal const string Save = "file.save";
 	internal const string SaveAll = "file.saveAll";
 	internal const string Revert = "file.revert";
@@ -18,6 +20,7 @@ internal static class SampleCommandIds
 	internal const string ConvertIndentationToTabs = "edit.convertIndentationToTabs";
 	internal const string ReindentSpaces = "edit.reindentSpaces";
 	internal const string Rename = "edit.rename";
+	internal const string RenameTo = "edit.renameTo";
 	internal const string ToggleBookmark = "edit.toggleBookmark";
 	internal const string FindAndReplace = "find.dialog";
 	internal const string FindNext = "find.next";

@@ -650,7 +650,7 @@ public sealed class SampleFormatTests
 				workbench.ActivePane = split;
 
 				workbench.UseIndentation(insertSpaces: false, size: 2);
-				workbench.Commands.First(command => command.Id == SampleCommandIds.ConvertIndentationToTabs).Execute();
+				workbench.RunCommand(SampleCommandIds.ConvertIndentationToTabs);
 
 				Assert.AreEqual("function f()\n\tif x then\n\t\tprint(y)\n\tend\nend\n", split.Editor.Text);
 
@@ -660,7 +660,7 @@ public sealed class SampleFormatTests
 
 				first.Editor.CaretOffset = first.Editor.Text.IndexOf("y)", StringComparison.Ordinal);
 				workbench.ActivePane = first;
-				workbench.Commands.First(command => command.Id == SampleCommandIds.ConvertIndentationToSpaces).Execute();
+				workbench.RunCommand(SampleCommandIds.ConvertIndentationToSpaces);
 
 				await SampleTestHost.WaitUntilAsync(() => first.Editor.Text == split.Editor.Text, "The split view did not follow the conversion.");
 
@@ -734,7 +734,7 @@ public sealed class SampleFormatTests
 
 				workbench.ActivePane = split;
 				split.Editor.Document.UndoStack.ClearAll();
-				workbench.Commands.First(command => command.Id == SampleCommandIds.ConvertIndentationToTabs).Execute();
+				workbench.RunCommand(SampleCommandIds.ConvertIndentationToTabs);
 
 				await SampleTestHost.WaitUntilAsync(() => first.Editor.Text == split.Editor.Text, "The first view did not follow the conversion.");
 
@@ -750,7 +750,7 @@ public sealed class SampleFormatTests
 				split.Editor.CaretOffset = split.Editor.Text.IndexOf("y)", StringComparison.Ordinal);
 				workbench.ActivePane = first;
 				first.Editor.Document.UndoStack.ClearAll();
-				workbench.Commands.First(command => command.Id == SampleCommandIds.ConvertIndentationToTabs).Execute();
+				workbench.RunCommand(SampleCommandIds.ConvertIndentationToTabs);
 
 				await SampleTestHost.WaitUntilAsync(
 					() => split.Editor.Text.Contains('\t', StringComparison.Ordinal),

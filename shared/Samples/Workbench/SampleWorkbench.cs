@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Nickelony.CodeKit.Documents.Failures;
@@ -8,6 +9,7 @@ using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
+using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.Subprocess;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
@@ -39,6 +41,8 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 	// A view publishes its text once typing pauses this long, so the other views of its document follow while the user types.
 	private static readonly TimeSpan s_publishDelay = TimeSpan.FromMilliseconds(300);
 
+	private const int MaxOutputLength = 20_000;
+
 	private static readonly string[] s_contextMenuCommandIds =
 	[
 		SampleCommandIds.GoToDefinition,
@@ -55,7 +59,7 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 	private readonly SampleDocuments _documents;
 	private readonly UiDispatcher _dispatcher = UiDispatcher.FromCurrent();
 
-	private readonly SampleProcessRunner _commandRunner = new(
+	private readonly SampleProcessRunner _processRunner = new(
 		new ProcessRunner(new ProcessRunnerOptions { MaxCapturedCharactersPerStream = 20_000 })
 	);
 
@@ -63,6 +67,7 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 	private readonly List<SamplePane> _panes = [];
 	private readonly List<SampleMarkdownPreview> _previews = [];
 	private readonly Dictionary<SampleDocumentKind, DocumentSynchronizer> _serverMirrors = [];
+	private readonly StringBuilder _output = new();
 
 	private ILanguageServerFeatureProvider? _luaServer;
 	private ILanguageServerFeatureProvider? _cSharpServer;
@@ -85,9 +90,17 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 		Explorer = new SampleExplorer(files.Root);
 		Panels = new SamplePanels(files.Root, ReadText);
 		_projectDiagnostics = new SampleProjectDiagnostics(root: files.Root, CaptureEditorTexts, dispatcher: _dispatcher, logger);
-		Commands = CreateCommands();
+		CommandDescriptor openFile = CreateOpenFileCommand();
+		Commands = CreateCommands(openFile);
+
+		// One catalog and one runner serve the keys, the menus, the palette and the dialogs. The runner starts every handler on the UI thread and
+		// raises Ran there, so the output panel is written from the thread it belongs to.
+		Catalog = new CommandCatalog([.. Commands.Select(command => command.Descriptor), openFile, CreateRenameToCommand()]);
+		Runner = new CommandRunner(Catalog, new CommandRunnerOptions { Dispatcher = _dispatcher });
+		Runner.Ran += (_, e) => HandleCommandRan(e);
 
 		KeyBindings = CreateKeyBindings(files);
+		ThrowForUnknownCommands();
 
 		QuickPick = new SampleQuickPick(this, _dispatcher, logger);
 
@@ -297,8 +310,14 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 				_ => $"{format.LineTerminatorStyle.GetDisplayName()}: click to convert the line terminators",
 			};
 
-	/// <summary>The commands of the sample, in menu order.</summary>
+	/// <summary>The commands that the menus list, in menu order.</summary>
 	internal IReadOnlyList<SampleCommand> Commands { get; }
+
+	/// <summary>Every command of the sample: the ones the menus list, and the ones that take arguments.</summary>
+	internal CommandCatalog Catalog { get; }
+
+	/// <summary>Runs the commands of <see cref="Catalog"/> for a key, a menu item, the palette and a window.</summary>
+	internal CommandRunner Runner { get; }
 
 	/// <summary>The commands of the editor's context menu, in menu order, after its clipboard commands.</summary>
 	internal IReadOnlyList<SampleCommand> ContextMenuCommands =>
@@ -418,7 +437,7 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 
 	/// <summary>Shows a file in a tab as the explorer does, and reports a failure in the status line with the failure code of the store.</summary>
 	/// <param name="path">The file to show.</param>
-	internal Task OpenFromExplorerAsync(string path) => RunSafelyAsync(async () => await OpenAsync(path));
+	internal Task OpenFromExplorerAsync(string path) => Runner.RunAsync(CommandRunRequest.Create(SampleCommandIds.OpenFile, new OpenFileArguments(path)));
 
 	/// <summary>Shows a file in a tab read with one encoding, or reads the file again with it when a tab shows the file already.</summary>
 	/// <param name="path">The file to show.</param>
@@ -678,8 +697,8 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 		{
 			Report($"Running: {_settings.RunCommand}");
 
-			string output = await _commandRunner.RunAsync(_settings.RunCommand, Files.Root);
-			OutputChanged?.Invoke(this, new OutputChangedEventArgs(output));
+			string output = await _processRunner.RunAsync(_settings.RunCommand, Files.Root);
+			AppendOutput(output, reveal: true);
 
 			Report("Run finished");
 		}
@@ -766,23 +785,24 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 	internal static string GetSymbolAtCaret(SamplePane pane) => pane.Editor.TextArea.GetWordFromOffset(pane.Editor.CaretOffset) ?? string.Empty;
 
 	/// <summary>Renames the symbol at the caret of the pane in every document the language provider names, open or not.</summary>
-	internal async Task RenameAsync(SamplePane pane, string newName)
+	/// <returns>The number of documents the rename changed.</returns>
+	/// <exception cref="CommandUnavailableException">The new name is empty, or the caret is on no symbol.</exception>
+	internal async Task<int> RenameAsync(SamplePane pane, string newName)
 	{
 		if (string.IsNullOrWhiteSpace(newName))
-		{
-			Report("The new name is empty");
-			return;
-		}
+			throw new CommandUnavailableException("The new name is empty.");
 
 		if (await pane.Session.Language.Rename.RequestEditsAsync(newName.Trim()) is not { } edit)
-		{
-			Report("There is no symbol to rename at the caret");
-			return;
-		}
+			throw new CommandUnavailableException("There is no symbol to rename at the caret.");
 
 		int changed = await _documents.ApplyEditAsync(edit, path => FindPane(path) is not null);
 		Report($"Renamed in {changed} document(s)");
+
+		return changed;
 	}
+
+	/// <summary>Runs the command that renames the symbol at the caret, which the rename window does once it has collected the new name.</summary>
+	internal Task RenameSymbolAsync(string newName) => Runner.RunAsync(CommandRunRequest.Create(SampleCommandIds.RenameTo, new RenameToArguments(newName)));
 
 	/// <summary>Selects the next match of <see cref="Search"/> in the active pane and reports whether one exists.</summary>
 	internal bool FindNext() => ActivePane is { } pane && ReportFind(pane.Session.Search.FindNext(Search));
@@ -957,12 +977,11 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 
 	private SampleKeyBindings CreateKeyBindings(JsonKeyBindingOverrideStore overridesStore) =>
 		new(
-			Commands,
 			overridesStore,
 			isEditorFocused: () => ActivePane?.Editor.TextArea.IsKeyboardFocusWithin == true,
 			canExecuteInEditor: commandId => ActivePane is { } pane && CanExecute(pane, commandId),
 			runsAnywhere: commandId => Commands.Any(command => command.Id == commandId && command.RunsAnywhere),
-			execute: ExecuteCommand
+			run: RunCommand
 		);
 
 	public async ValueTask DisposeAsync()
@@ -1308,7 +1327,60 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 			|| pane.Session.Kind is SampleDocumentKind.Lua or SampleDocumentKind.CSharp or SampleDocumentKind.VisualBasic;
 	}
 
-	internal void ExecuteCommand(string commandId) => Commands.FirstOrDefault(command => command.Id == commandId)?.Execute();
+	/// <summary>Starts a command and returns, as a key press or a menu click does; <see cref="CommandRunner.Ran"/> reports how it ended.</summary>
+	/// <param name="commandId">The identifier of a command in <see cref="SampleCommandIds"/>.</param>
+	internal void RunCommand(string commandId) => Runner.Run(new CommandRunRequest(commandId));
+
+	/// <summary>The title of a command as the palette and the key bindings window list it, or its identifier when the catalog lacks the command.</summary>
+	internal string GetTitle(string commandId) => Catalog.TryGetDescriptor(commandId, out CommandDescriptor? descriptor) ? descriptor.Title ?? commandId : commandId;
+
+	// Every run ends here, whichever surface started it: a key, a menu item, the palette or a window. The output panel is the log of the runs,
+	// and the status line carries the reason of a run that did not complete, so the menu and the palette need no error handling of their own.
+	private void HandleCommandRan(RanEventArgs e)
+	{
+		CommandRunResult result = e.Result;
+
+		AppendOutput(result.Message is null ? $"{e.Request} -> {result.Outcome}" : $"{e.Request} -> {result.Outcome}: {result.Message}", reveal: false);
+
+		switch (result.Outcome)
+		{
+			case CommandRunOutcome.Completed:
+			case CommandRunOutcome.Canceled:
+				break;
+
+			case CommandRunOutcome.Failed:
+				LogCommandFailed(_logger, result.Exception, e.Request.ToString());
+				Report($"Failed: {result.Message}");
+				break;
+
+			default:
+				Report(result.Message ?? result.Outcome.ToString());
+				break;
+		}
+	}
+
+	[LoggerMessage(Level = LogLevel.Warning, Message = "The command {Request} failed.")]
+	private static partial void LogCommandFailed(ILogger logger, Exception? exception, string request);
+
+	// The panel keeps the end of the log, so a long session does not grow the text box without bound.
+	private void AppendOutput(string text, bool reveal)
+	{
+		_output.AppendLine(text.TrimEnd());
+
+		if (_output.Length > MaxOutputLength)
+			_output.Remove(0, _output.Length - MaxOutputLength);
+
+		OutputChanged?.Invoke(this, new OutputChangedEventArgs(_output.ToString(), reveal));
+	}
+
+	// The key bindings and the commands are two catalogs of strings that the sample writes twice, so a mistyped id would bind a key to nothing.
+	private void ThrowForUnknownCommands()
+	{
+		IReadOnlyList<string> unknown = KeyBindings.FindUnknownCommands(Catalog.Descriptors.Select(command => command.Id));
+
+		if (unknown.Count > 0)
+			throw new InvalidOperationException($"No command has the id of these key bindings: {string.Join(", ", unknown)}.");
+	}
 
 	// A command that acts on the window applies at any time, and one that acts on the editor applies when a tab is open and accepts the command.
 	internal bool CanExecuteNow(string commandId)
@@ -1317,104 +1389,196 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 			&& (found.RunsAnywhere || (ActivePane is { } pane && CanExecute(pane, commandId)));
 	}
 
-	private List<SampleCommand> CreateCommands()
+	// The command that shows a file in a tab. It takes the file as an argument, so a key or the palette cannot run it, and the menu runs the
+	// preset of it that names the settings file. The explorer and the quick open run it with the file they picked.
+	private CommandDescriptor CreateOpenFileCommand()
 	{
-		// Every command reads the active pane when it runs, so it acts on the editor that has the focus. The quick pick is built after
-		// the commands, so its commands stay lambdas: a method group would read QuickPick now, while it is still null.
+		return CommandDescriptor
+			.Create<OpenFileArguments, OpenedFile>(
+				SampleCommandIds.OpenFile,
+				CommandKind.Action,
+
+				async (arguments, _, _) =>
+				{
+					string path = Path.GetFullPath(arguments.Path);
+
+					if (!File.Exists(path))
+						throw new CommandUnavailableException($"{Path.GetFileName(path)} does not exist.");
+
+					SamplePane pane = await OpenAsync(path);
+
+					return new OpenedFile(pane.FilePath, pane.Title);
+				}
+			)
+			.WithTitle("Open file")
+			.WithCategory("File");
+	}
+
+	// The command that the rename window runs once it has collected the new name. The command that opens the window is Interactive, and this
+	// one is an Action that a script or a replay can run, because a command never opens a window itself.
+	private CommandDescriptor CreateRenameToCommand()
+	{
+		return CommandDescriptor
+			.Create<RenameToArguments, RenamedSymbol>(
+				SampleCommandIds.RenameTo,
+				CommandKind.Action,
+				async (arguments, _, _) => new RenamedSymbol(await RenameAsync(RequirePane(), arguments.NewName))
+			)
+			.WithTitle("Rename symbol to")
+			.WithCategory("Edit");
+	}
+
+	// A command that acts on the editor says why it cannot run when no tab is open, and Ran carries that reason to the status line.
+	private SamplePane RequirePane() => ActivePane ?? throw new CommandUnavailableException("Open a document first.");
+
+	private static string PlainText(string menuText) => menuText.Replace("_", string.Empty, StringComparison.Ordinal);
+
+	private static SampleCommand Command(
+		string id,
+		string caption,
+		string menu,
+		Func<Task> run,
+		CommandKind kind = CommandKind.Action,
+		bool beginsGroup = false,
+		bool runsAnywhere = false
+	)
+	{
+		// The title and the category are the caption and the menu without the mark of the access key.
+		CommandDescriptor descriptor = CommandDescriptor
+			.CreateWithoutResult(id, kind, (_, _) => run())
+			.WithTitle(PlainText(caption))
+			.WithCategory(PlainText(menu));
+
+		return new SampleCommand(descriptor, caption, menu, beginsGroup, runsAnywhere);
+	}
+
+	private static SampleCommand Command(
+		string id,
+		string caption,
+		string menu,
+		Action run,
+		CommandKind kind = CommandKind.Action,
+		bool beginsGroup = false,
+		bool runsAnywhere = false
+	)
+	{
+		return Command(
+			id,
+			caption,
+			menu,
+
+			() =>
+			{
+				run();
+				return Task.CompletedTask;
+			},
+
+			kind,
+			beginsGroup,
+			runsAnywhere
+		);
+	}
+
+	// A command that opens a window or a popup waits for a person, so it is Interactive. Every other command is an Action. Each reads the
+	// active pane when it runs, so it acts on the editor that has the focus.
+	private List<SampleCommand> CreateCommands(CommandDescriptor openFile)
+	{
 #pragma warning disable IDE0200
 		return
 		[
-			new(
-				Id: SampleCommandIds.NewFile,
-				Caption: "_New file...",
-				Menu: "_File",
-				Execute: () => RequestDialog(SampleDialogKind.NewFile, ActiveFolder()),
+			Command(
+				SampleCommandIds.NewFile,
+				"_New file...",
+				"_File",
+				() => RequestDialog(SampleDialogKind.NewFile, ActiveFolder()),
+				CommandKind.Interactive,
+				runsAnywhere: true
+			),
+
+			Command(
+				SampleCommandIds.NewFolder,
+				"New f_older...",
+				"_File",
+				() => RequestDialog(SampleDialogKind.NewFolder, ActiveFolder()),
+				CommandKind.Interactive,
+				runsAnywhere: true
+			),
+
+			// The menu runs a preset of the open command, which gives the command its argument.
+			new SampleCommand(
+				CommandDescriptor
+					.Preset(SampleCommandIds.OpenSettings, openFile, new OpenFileArguments(Files.SettingsPath))
+					.WithTitle("Open settings")
+					.WithCategory("File"),
+				"Open s_ettings",
+				"_File",
 				RunsAnywhere: true
 			),
 
-			new(
-				Id: SampleCommandIds.NewFolder,
-				Caption: "New f_older...",
-				Menu: "_File",
-				Execute: () => RequestDialog(SampleDialogKind.NewFolder, ActiveFolder()),
-				RunsAnywhere: true
+			Command(SampleCommandIds.Save, "_Save", "_File", () => SaveAsync(ActivePane), beginsGroup: true, runsAnywhere: true),
+			Command(SampleCommandIds.SaveAll, "Save _all", "_File", SaveAllAsync, runsAnywhere: true),
+			Command(SampleCommandIds.Revert, "_Revert", "_File", () => RevertAsync(ActivePane), runsAnywhere: true),
+			Command(SampleCommandIds.CloseTab, "_Close tab", "_File", CloseActiveAsync, beginsGroup: true, runsAnywhere: true),
+
+			Command(
+				SampleCommandIds.Complete,
+				"_Complete word",
+				"_Edit",
+				() => RequirePane().Session.Language.Completion?.RequestAsync() ?? Task.CompletedTask,
+				CommandKind.Interactive
 			),
 
-			new(
-				Id: SampleCommandIds.Save,
-				Caption: "_Save",
-				Menu: "_File",
-				Execute: () => RunSafely(() => SaveAsync(ActivePane)),
-				BeginsGroup: true,
-				RunsAnywhere: true
+			Command(SampleCommandIds.CodeActions, "_Quick fix", "_Edit", QuickFixAsync, CommandKind.Interactive),
+
+			Command(
+				SampleCommandIds.ToggleComment,
+				"Toggle line _comment",
+				"_Edit",
+
+				() =>
+				{
+					SamplePane pane = RequirePane();
+
+					// A document without line comments refuses the command, and the key lets the stroke through.
+					if (!CanExecute(pane, SampleCommandIds.ToggleComment))
+						throw new CommandUnavailableException($"{pane.Title} has no line comments.");
+
+					pane.Session.Editing.ToggleLineComment();
+				},
+
+				beginsGroup: true
 			),
 
-			new(Id: SampleCommandIds.SaveAll, Caption: "Save _all", Menu: "_File", Execute: () => RunSafely(SaveAllAsync), RunsAnywhere: true),
-
-			new(
-				Id: SampleCommandIds.Revert,
-				Caption: "_Revert",
-				Menu: "_File",
-				Execute: () => RunSafely(() => RevertAsync(ActivePane)),
-				RunsAnywhere: true
+			Command(
+				SampleCommandIds.TrimWhitespace,
+				"_Trim trailing whitespace",
+				"_Edit",
+				() => RequirePane().Session.Editing.TrimTrailingWhitespace()
 			),
 
-			new(
-				Id: SampleCommandIds.CloseTab,
-				Caption: "_Close tab",
-				Menu: "_File",
-				Execute: () => RunSafely(CloseActiveAsync),
-				BeginsGroup: true,
-				RunsAnywhere: true
-			),
+			Command(SampleCommandIds.Format, "_Format document", "_Edit", () => FormatAsync(RequirePane())),
 
-			new(
-				Id: SampleCommandIds.Complete,
-				Caption: "_Complete word",
-				Menu: "_Edit",
-				Execute: () => RunSafely(() => ActivePane?.Session.Language.Completion?.RequestAsync() ?? Task.CompletedTask)
-			),
+			Command(
+				SampleCommandIds.ConvertIndentationToSpaces,
+				"Convert indentation to s_paces",
+				"_Edit",
 
-			new(Id: SampleCommandIds.CodeActions, Caption: "_Quick fix", Menu: "_Edit", Execute: () => RunSafely(QuickFixAsync)),
-
-			new(
-				Id: SampleCommandIds.ToggleComment,
-				Caption: "Toggle line _comment",
-				Menu: "_Edit",
-				Execute: () => ActivePane?.Session.Editing.ToggleLineComment(),
-				BeginsGroup: true
-			),
-
-			new(
-				Id: SampleCommandIds.TrimWhitespace,
-				Caption: "_Trim trailing whitespace",
-				Menu: "_Edit",
-				Execute: () => ActivePane?.Session.Editing.TrimTrailingWhitespace()
-			),
-
-			new(Id: SampleCommandIds.Format, Caption: "_Format document", Menu: "_Edit", Execute: () => RunSafely(() => FormatAsync(ActivePane))),
-
-			new(
-				Id: SampleCommandIds.ConvertIndentationToSpaces,
-				Caption: "Convert indentation to s_paces",
-				Menu: "_Edit",
-
-				Execute: () =>
+				() =>
 					ChangeIndentation(
 						editing => editing.ConvertIndentationToSpaces(),
 						"Converted the indentation to spaces",
 						"No line is indented with a tab; the editor now inserts spaces"
 					),
 
-				BeginsGroup: true
+				beginsGroup: true
 			),
 
-			new(
-				Id: SampleCommandIds.ConvertIndentationToTabs,
-				Caption: "Convert indentation to t_abs",
-				Menu: "_Edit",
+			Command(
+				SampleCommandIds.ConvertIndentationToTabs,
+				"Convert indentation to t_abs",
+				"_Edit",
 
-				Execute: () =>
+				() =>
 					ChangeIndentation(
 						editing => editing.ConvertIndentationToTabs(),
 						"Converted the indentation to tabs",
@@ -1422,12 +1586,12 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 					)
 			),
 
-			new(
-				Id: SampleCommandIds.ReindentSpaces,
-				Caption: "Re_indent spaces to the indent size",
-				Menu: "_Edit",
+			Command(
+				SampleCommandIds.ReindentSpaces,
+				"Re_indent spaces to the indent size",
+				"_Edit",
 
-				Execute: () =>
+				() =>
 					ChangeIndentation(
 						editing => editing.ReindentSpaces(),
 						"Resized the space indentation to the indent size",
@@ -1435,146 +1599,125 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 					)
 			),
 
-			new(
-				Id: SampleCommandIds.Rename,
-				Caption: "_Rename symbol...",
-				Menu: "_Edit",
-				Execute: () => RequestDialog(SampleDialogKind.Rename),
-				BeginsGroup: true
+			Command(
+				SampleCommandIds.Rename,
+				"_Rename symbol...",
+				"_Edit",
+				() => RequestDialog(SampleDialogKind.Rename),
+				CommandKind.Interactive,
+				beginsGroup: true
 			),
 
-			new(
-				Id: SampleCommandIds.ToggleBookmark,
-				Caption: "Toggle _bookmark",
-				Menu: "_Edit",
-				Execute: () => ActivePane?.Session.LineStatus.ToggleBookmark(ActivePane.Editor.CaretOffset)
+			Command(
+				SampleCommandIds.ToggleBookmark,
+				"Toggle _bookmark",
+				"_Edit",
+
+				() =>
+				{
+					SamplePane pane = RequirePane();
+
+					pane.Session.LineStatus.ToggleBookmark(pane.Editor.CaretOffset);
+				}
 			),
 
-			new(
-				Id: SampleCommandIds.FindAndReplace,
-				Caption: "_Find and replace...",
-				Menu: "_Search",
-				Execute: () => RequestDialog(SampleDialogKind.FindAndReplace),
-				RunsAnywhere: true
+			Command(
+				SampleCommandIds.FindAndReplace,
+				"_Find and replace...",
+				"_Search",
+				() => RequestDialog(SampleDialogKind.FindAndReplace),
+				CommandKind.Interactive,
+				runsAnywhere: true
 			),
 
-			new(Id: SampleCommandIds.FindNext, Caption: "Find _next", Menu: "_Search", Execute: () => FindNext(), BeginsGroup: true),
-			new(Id: SampleCommandIds.FindPrevious, Caption: "Find _previous", Menu: "_Search", Execute: () => FindPrevious()),
-			new(Id: SampleCommandIds.FindAll, Caption: "Find _all", Menu: "_Search", Execute: FindAll),
-			new(Id: SampleCommandIds.FindInFiles, Caption: "Find in f_iles", Menu: "_Search", Execute: FindInFiles, RunsAnywhere: true),
-			new(Id: SampleCommandIds.ReplaceAll, Caption: "_Replace all", Menu: "_Search", Execute: ReplaceAll),
+			Command(SampleCommandIds.FindNext, "Find _next", "_Search", () => FindNext(), beginsGroup: true),
+			Command(SampleCommandIds.FindPrevious, "Find _previous", "_Search", () => FindPrevious()),
+			Command(SampleCommandIds.FindAll, "Find _all", "_Search", FindAll),
+			Command(SampleCommandIds.FindInFiles, "Find in f_iles", "_Search", FindInFiles, runsAnywhere: true),
+			Command(SampleCommandIds.ReplaceAll, "_Replace all", "_Search", ReplaceAll),
 
-			new(
-				Id: SampleCommandIds.QuickOpen,
-				Caption: "Go to _file...",
-				Menu: "_Navigate",
-				Execute: () => QuickPick.OpenFiles(),
-				RunsAnywhere: true
+			Command(
+				SampleCommandIds.QuickOpen,
+				"Go to _file...",
+				"_Navigate",
+				() => QuickPick.OpenFiles(),
+				CommandKind.Interactive,
+				runsAnywhere: true
 			),
 
-			new(Id: SampleCommandIds.GoToLine, Caption: "Go to _line...", Menu: "_Navigate", Execute: () => QuickPick.OpenGoToLine()),
-			new(Id: SampleCommandIds.GoToSymbol, Caption: "Go to _symbol in editor...", Menu: "_Navigate", Execute: () => QuickPick.OpenSymbols()),
+			Command(SampleCommandIds.GoToLine, "Go to _line...", "_Navigate", () => QuickPick.OpenGoToLine(), CommandKind.Interactive),
+			Command(SampleCommandIds.GoToSymbol, "Go to _symbol in editor...", "_Navigate", () => QuickPick.OpenSymbols(), CommandKind.Interactive),
 
-			new(
-				Id: SampleCommandIds.GoToWorkspaceSymbol,
-				Caption: "Go to symbol in _workspace...",
-				Menu: "_Navigate",
-				Execute: () => QuickPick.OpenWorkspaceSymbols(),
-				RunsAnywhere: true
+			Command(
+				SampleCommandIds.GoToWorkspaceSymbol,
+				"Go to symbol in _workspace...",
+				"_Navigate",
+				() => QuickPick.OpenWorkspaceSymbols(),
+				CommandKind.Interactive,
+				runsAnywhere: true
 			),
 
-			new(
-				Id: SampleCommandIds.GoToDefinition,
-				Caption: "Go to _definition",
-				Menu: "_Navigate",
-				Execute: () => RunSafely(() => GoToDefinitionAsync(ActivePane)),
-				BeginsGroup: true
+			Command(SampleCommandIds.GoToDefinition, "Go to _definition", "_Navigate", () => GoToDefinitionAsync(ActivePane), beginsGroup: true),
+			Command(SampleCommandIds.FindReferences, "Find all _references", "_Navigate", () => FindReferencesAsync(ActivePane)),
+			Command(SampleCommandIds.NextProblem, "Next _problem", "_Navigate", () => GoToNextProblem(), beginsGroup: true),
+			Command(SampleCommandIds.Split, "_Split editor", "_View", () => SplitAsync(ActivePane), runsAnywhere: true),
+			Command(SampleCommandIds.Preview, "Open _preview", "_View", () => OpenPreviewAsync(ActivePane), runsAnywhere: true),
+			Command(SampleCommandIds.ToggleTheme, "Toggle _theme", "_View", ToggleTheme, beginsGroup: true, runsAnywhere: true),
+
+			Command(
+				SampleCommandIds.CommandPalette,
+				"Command _palette...",
+				"_View",
+				() => QuickPick.OpenCommands(),
+				CommandKind.Interactive,
+				runsAnywhere: true
 			),
 
-			new(
-				Id: SampleCommandIds.FindReferences,
-				Caption: "Find all _references",
-				Menu: "_Navigate",
-				Execute: () => RunSafely(() => FindReferencesAsync(ActivePane))
+			Command(
+				SampleCommandIds.KeyBindings,
+				"_Key bindings...",
+				"_View",
+				() => RequestDialog(SampleDialogKind.KeyBindings),
+				CommandKind.Interactive,
+				runsAnywhere: true
 			),
 
-			new(Id: SampleCommandIds.NextProblem, Caption: "Next _problem", Menu: "_Navigate", Execute: () => GoToNextProblem(), BeginsGroup: true),
-
-			new(
-				Id: SampleCommandIds.Split,
-				Caption: "_Split editor",
-				Menu: "_View",
-				Execute: () => RunSafely(() => SplitAsync(ActivePane)),
-				RunsAnywhere: true
+			Command(
+				SampleCommandIds.StartLuaServer,
+				"Start the _Lua language server...",
+				"_Language",
+				() => RequestDialog(SampleDialogKind.LuaServer),
+				CommandKind.Interactive,
+				runsAnywhere: true
 			),
 
-			new(
-				Id: SampleCommandIds.Preview,
-				Caption: "Open _preview",
-				Menu: "_View",
-				Execute: () => RunSafely(() => OpenPreviewAsync(ActivePane)),
-				RunsAnywhere: true
+			Command(
+				SampleCommandIds.UseInProcessLua,
+				"Use the _in-process Lua providers",
+				"_Language",
+				() => UseLuaServerAsync(null),
+				runsAnywhere: true
 			),
 
-			new(
-				Id: SampleCommandIds.ToggleTheme,
-				Caption: "Toggle _theme",
-				Menu: "_View",
-				Execute: ToggleTheme,
-				BeginsGroup: true,
-				RunsAnywhere: true
+			Command(
+				SampleCommandIds.StartRoslynServer,
+				"Start the _Roslyn language server...",
+				"_Language",
+				() => RequestDialog(SampleDialogKind.RoslynServer, SampleServerOptions.FindInstalledRoslynServer()),
+				CommandKind.Interactive,
+				beginsGroup: true,
+				runsAnywhere: true
 			),
 
-			new(
-				Id: SampleCommandIds.CommandPalette,
-				Caption: "Command _palette...",
-				Menu: "_View",
-				Execute: () => QuickPick.OpenCommands(),
-				RunsAnywhere: true
+			Command(
+				SampleCommandIds.StopRoslynServer,
+				"St_op the Roslyn language server",
+				"_Language",
+				() => UseRoslynServerAsync(null),
+				runsAnywhere: true
 			),
 
-			new(
-				Id: SampleCommandIds.KeyBindings,
-				Caption: "_Key bindings...",
-				Menu: "_View",
-				Execute: () => RequestDialog(SampleDialogKind.KeyBindings),
-				RunsAnywhere: true
-			),
-
-			new(
-				Id: SampleCommandIds.StartLuaServer,
-				Caption: "Start the _Lua language server...",
-				Menu: "_Language",
-				Execute: () => RequestDialog(SampleDialogKind.LuaServer),
-				RunsAnywhere: true
-			),
-
-			new(
-				Id: SampleCommandIds.UseInProcessLua,
-				Caption: "Use the _in-process Lua providers",
-				Menu: "_Language",
-				Execute: () => RunSafely(() => UseLuaServerAsync(null)),
-				RunsAnywhere: true
-			),
-
-			new(
-				Id: SampleCommandIds.StartRoslynServer,
-				Caption: "Start the _Roslyn language server...",
-				Menu: "_Language",
-				Execute: () => RequestDialog(SampleDialogKind.RoslynServer, SampleServerOptions.FindInstalledRoslynServer()),
-				BeginsGroup: true,
-				RunsAnywhere: true
-			),
-
-			new(
-				Id: SampleCommandIds.StopRoslynServer,
-				Caption: "St_op the Roslyn language server",
-				Menu: "_Language",
-				Execute: () => RunSafely(() => UseRoslynServerAsync(null)),
-				RunsAnywhere: true
-			),
-
-			new(Id: SampleCommandIds.Run, Caption: "_Run command", Menu: "_Run", Execute: () => RunSafely(RunAsync), RunsAnywhere: true),
+			Command(SampleCommandIds.Run, "_Run command", "_Run", RunAsync, runsAnywhere: true),
 		];
 #pragma warning restore IDE0200
 	}
@@ -1768,8 +1911,6 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 		FormattingOutcome outcome = await formatting.FormatAsync();
 		Report($"Format: {outcome}");
 	}
-
-	private void RunSafely(Func<Task> work) => _ = RunSafelyAsync(work);
 
 	private async Task RunSafelyAsync(Func<Task> work)
 	{

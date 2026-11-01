@@ -7,7 +7,6 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
-using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.QuickPick.Commands;
 using Nickelony.Toolkit.QuickPick.Files;
 using Nickelony.Toolkit.QuickPick;
@@ -87,20 +86,11 @@ internal sealed partial class SampleQuickPick : IDisposable
 			reportFault: exception => LogContainedFailure(logger, exception)
 		);
 
-		// The sample commands are not on a command catalog yet, so the palette lists a catalog that wraps each one.
-		CommandCatalog catalog = CreateCatalog(workbench);
-		var runner = new CommandRunner(catalog);
-
-		// The palette closes when it accepts a command, so a command that fails or cannot run is reported here and nowhere else.
-		runner.Ran += (_, e) =>
-		{
-			if (e.Result.Outcome != CommandRunOutcome.Completed)
-				LogCommandEnded(logger, e.Request.CommandId, e.Result.Outcome, e.Result.Message);
-		};
-
+		// The palette lists the catalog that the keys and the menus run, and runs the accepted command through the same runner. It closes
+		// when it accepts, so the workbench reports a command that fails or cannot run through the Ran event of the runner.
 		_commands = new CommandQuickPickProvider(
-			catalog,
-			runner,
+			workbench.Catalog,
+			workbench.Runner,
 			getShortcutText: commandId => workbench.KeyBindings.GetDisplayText(commandId),
 			isEnabled: descriptor => workbench.CanExecuteNow(descriptor.Id)
 		);
@@ -261,29 +251,6 @@ internal sealed partial class SampleQuickPick : IDisposable
 		if (editor.Tag is SamplePane pane && workbench.Panes.Contains(pane))
 			workbench.ActivePane = pane;
 	}
-
-	private static CommandCatalog CreateCatalog(SampleWorkbench workbench)
-	{
-		return new CommandCatalog([
-			.. workbench.Commands.Select(command =>
-				CommandDescriptor
-					.CreateWithoutResult(
-						command.Id,
-						CommandKind.Action,
-						(_, _) =>
-						{
-							workbench.ExecuteCommand(command.Id);
-							return Task.CompletedTask;
-						}
-					)
-					.WithTitle(workbench.KeyBindings.GetTitle(command.Id))
-					.WithCategory(workbench.KeyBindings.GetCategory(command.Id))
-			),
-		]);
-	}
-
-	[LoggerMessage(Level = LogLevel.Warning, Message = "The palette command {CommandId} ended as {Outcome}: {Message}")]
-	private static partial void LogCommandEnded(ILogger logger, string commandId, CommandRunOutcome outcome, string? message);
 
 	[LoggerMessage(Level = LogLevel.Warning, Message = "The quick pick contained a failure.")]
 	private static partial void LogContainedFailure(ILogger logger, Exception exception);

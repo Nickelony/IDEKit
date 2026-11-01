@@ -112,17 +112,11 @@ public sealed class SampleQuickPickTests
 
 			workbench =>
 			{
-				Assert.IsTrue(
-					workbench.KeyBindings.Descriptors.All(descriptor =>
-						!string.IsNullOrWhiteSpace(workbench.KeyBindings.GetTitle(descriptor.CommandId))
-						&& !string.IsNullOrWhiteSpace(workbench.KeyBindings.GetCategory(descriptor.CommandId))
-					)
-				);
+				Assert.IsTrue(workbench.Catalog.Descriptors.All(command => !string.IsNullOrWhiteSpace(command.Title) && !string.IsNullOrWhiteSpace(command.Category)));
 
-				Assert.DoesNotContain(
-					descriptor => workbench.KeyBindings.GetTitle(descriptor.CommandId).Contains('_', StringComparison.Ordinal),
-					workbench.KeyBindings.Descriptors
-				);
+				// The titles come without the mark of the access key that the menu captions carry.
+				Assert.DoesNotContain(command => command.Title!.Contains('_', StringComparison.Ordinal), workbench.Catalog.Descriptors);
+				Assert.IsEmpty(workbench.KeyBindings.FindUnknownCommands(workbench.Catalog.Descriptors.Select(command => command.Id)));
 
 				return Task.CompletedTask;
 			}
@@ -775,11 +769,11 @@ public sealed class SampleQuickPickTests
 				Assert.IsNotEmpty(workbench.KeyBindings.GetDisplayText(SampleCommandIds.GoToSymbol));
 				Assert.IsNotEmpty(workbench.KeyBindings.GetDisplayText(SampleCommandIds.GoToWorkspaceSymbol));
 
-				workbench.ExecuteCommand(SampleCommandIds.GoToSymbol);
+				workbench.RunCommand(SampleCommandIds.GoToSymbol);
 
 				Assert.AreEqual("@", workbench.QuickPick.Controller.State.Text);
 
-				workbench.ExecuteCommand(SampleCommandIds.GoToWorkspaceSymbol);
+				workbench.RunCommand(SampleCommandIds.GoToWorkspaceSymbol);
 
 				Assert.AreEqual("#", workbench.QuickPick.Controller.State.Text);
 
@@ -811,7 +805,7 @@ public sealed class SampleQuickPickTests
 				// The command acts on the active editor, so its stroke only runs while an editor has the keyboard focus.
 				Assert.IsNotEmpty(workbench.KeyBindings.GetDisplayText(SampleCommandIds.GoToLine));
 
-				workbench.ExecuteCommand(SampleCommandIds.GoToLine);
+				workbench.RunCommand(SampleCommandIds.GoToLine);
 
 				Assert.IsTrue(workbench.QuickPick.Controller.State.IsOpen);
 				Assert.AreEqual(":", workbench.QuickPick.Controller.State.Text);

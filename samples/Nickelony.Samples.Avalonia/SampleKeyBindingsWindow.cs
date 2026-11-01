@@ -105,7 +105,7 @@ internal sealed class SampleKeyBindingsWindow : Window
 			DockPanel.SetDock(shortcut, Dock.Right);
 
 			row.Children.Add(shortcut);
-			row.Children.Add(new TextBlock { Text = _workbench.KeyBindings.GetTitle(descriptor.CommandId) });
+			row.Children.Add(new TextBlock { Text = _workbench.GetTitle(descriptor.CommandId) });
 			_commands.Items.Add(row);
 		}
 

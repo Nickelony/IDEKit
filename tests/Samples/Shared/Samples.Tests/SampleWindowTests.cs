@@ -201,7 +201,7 @@ public sealed class SampleWindowTests
 
 				Assert.IsFalse(pane.Session.Language.Formatting.CanFormat);
 
-				window.Workbench.Commands.First(command => command.Id == SampleCommandIds.Format).Execute();
+				window.Workbench.RunCommand(SampleCommandIds.Format);
 
 				Assert.AreEqual("print(1)\nprint(2)", pane.Editor.Text);
 
@@ -227,7 +227,7 @@ public sealed class SampleWindowTests
 				settings.Editor.Text = "{}   ";
 				window.Workbench.ActivePane = settings;
 
-				window.Workbench.Commands.First(command => command.Id == SampleCommandIds.TrimWhitespace).Execute();
+				window.Workbench.RunCommand(SampleCommandIds.TrimWhitespace);
 
 				Assert.AreEqual("{}", settings.Editor.Text);
 				Assert.AreEqual("print(1)   ", lua.Editor.Text);
