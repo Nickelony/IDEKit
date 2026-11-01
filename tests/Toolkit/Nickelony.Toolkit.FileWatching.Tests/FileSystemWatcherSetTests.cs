@@ -13,12 +13,12 @@ public sealed class FileSystemWatcherSetTests
 
 	private sealed class TestHost : IDisposable
 	{
-		private readonly TemporaryDirectory _workspace = new("FileSystemWatcherSet_");
+		private readonly TemporaryDirectory _folder = new("FileSystemWatcherSet_");
 
 		internal TestHost(Func<string, FileWatchSpecification, FileSystemWatcher>? createFileSystemWatcher = null)
 		{
 			Set = new FileSystemWatcherSet(
-				workspaceRootDirectoryPath: _workspace.Path,
+				rootFolderPath: _folder.Path,
 				pathComparison: LocalPathComparisonPolicy.ForCurrentPlatform,
 
 				queueChange: (path, kind) =>
@@ -37,7 +37,7 @@ public sealed class FileSystemWatcherSetTests
 
 		internal List<(string Path, FileChangeKind Kind)> Changes { get; } = [];
 
-		internal string WorkspacePath => _workspace.Path;
+		internal string FolderPath => _folder.Path;
 
 		internal bool HasChange(string path, FileChangeKind kind)
 		{
@@ -65,7 +65,7 @@ public sealed class FileSystemWatcherSetTests
 		public void Dispose()
 		{
 			Set.StopAll();
-			_workspace.Dispose();
+			_folder.Dispose();
 		}
 	}
 
@@ -189,7 +189,7 @@ public sealed class FileSystemWatcherSetTests
 
 		fixture.Activate();
 
-		string filePath = Path.Combine(fixture.WorkspacePath, "watched.one");
+		string filePath = Path.Combine(fixture.FolderPath, "watched.one");
 
 		await File.WriteAllTextAsync(filePath, "content").ConfigureAwait(false);
 
@@ -206,8 +206,8 @@ public sealed class FileSystemWatcherSetTests
 	{
 		using var fixture = new TestHost();
 
-		string oldPath = Path.Combine(fixture.WorkspacePath, "before.one");
-		string newPath = Path.Combine(fixture.WorkspacePath, "after.one");
+		string oldPath = Path.Combine(fixture.FolderPath, "before.one");
+		string newPath = Path.Combine(fixture.FolderPath, "after.one");
 
 		await File.WriteAllTextAsync(oldPath, "content").ConfigureAwait(false);
 
@@ -223,8 +223,8 @@ public sealed class FileSystemWatcherSetTests
 	{
 		using var fixture = new TestHost();
 
-		string oldPath = Path.Combine(fixture.WorkspacePath, "inside.one");
-		string newPath = Path.Combine(fixture.WorkspacePath, "outside.other");
+		string oldPath = Path.Combine(fixture.FolderPath, "inside.one");
+		string newPath = Path.Combine(fixture.FolderPath, "outside.other");
 
 		await File.WriteAllTextAsync(oldPath, "content").ConfigureAwait(false);
 
@@ -243,8 +243,8 @@ public sealed class FileSystemWatcherSetTests
 	{
 		using var fixture = new TestHost();
 
-		string oldPath = Path.Combine(fixture.WorkspacePath, "outside.other");
-		string newPath = Path.Combine(fixture.WorkspacePath, "inside.one");
+		string oldPath = Path.Combine(fixture.FolderPath, "outside.other");
+		string newPath = Path.Combine(fixture.FolderPath, "inside.one");
 
 		await File.WriteAllTextAsync(oldPath, "content").ConfigureAwait(false);
 
@@ -262,7 +262,7 @@ public sealed class FileSystemWatcherSetTests
 	public async Task Activate_WatchesSubdirectoriesOnlyWhereTheSpecificationRecurses()
 	{
 		using var fixture = new TestHost();
-		string subdirectory = Path.Combine(fixture.WorkspacePath, "nested");
+		string subdirectory = Path.Combine(fixture.FolderPath, "nested");
 
 		Directory.CreateDirectory(subdirectory);
 		fixture.Activate();

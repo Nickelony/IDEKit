@@ -1,6 +1,6 @@
 # File watching guide
 
-`Nickelony.Toolkit.FileWatching` watches the files of a workspace root, coalesces bursts of changes into batches,
+`Nickelony.Toolkit.FileWatching` watches the files of a root folder, coalesces bursts of changes into batches,
 and reconciles the changes missed while a watcher was unavailable. This guide owns the debounce and retry
 policy, the supervisor and its recovery, the snapshot tracker, and the seams that substitute the engine.
 
@@ -18,7 +18,7 @@ using Nickelony.Toolkit.FileWatching;
 FileWatchSpecification[] specifications = [new("*.cs", IncludeSubdirectories: true)];
 
 using var watcher = new FileWatcher(
-    workspaceRootDirectoryPath,
+    rootFolderPath,
     dispatchAsync: (batch, cancellationToken) =>
     {
         foreach (FileChange change in batch.Entries)
@@ -60,13 +60,13 @@ when that endpoint still matches the specification.
   callback, so it can replace the watcher.
 - The dispatch callback has no timeout and observes the cancellation token that disposal cancels, because a timeout
   would abort a callback that is still making progress and drop or duplicate its batch.
-- `Start` returns a `FileWatcherStartResult`. A missing root reports `WorkspaceRootMissing` and leaves the
+- `Start` returns a `FileWatcherStartResult`. A missing root reports `RootFolderMissing` and leaves the
   instance startable once the root exists. A failed start disposes the instance, so a retry uses a replacement.
 - Disposal is idempotent, may start from any callback, and does not wait for an in-flight dispatch.
 
 ## The supervisor
 
-A `FileWatchSupervisor` owns the watcher and the tracked snapshot of one workspace root, and a failure of that
+A `FileWatchSupervisor` owns the watcher and the tracked snapshot of one root folder, and a failure of that
 watcher stays inside the root.
 
 1. `EnsureWatcherStartedAsync` starts the watcher when the owner enables watching, and captures the baseline
@@ -132,7 +132,7 @@ A walk follows the watch specifications and applies these rules:
 ## Substituting the engine
 
 `IFileWatcher` and `IFileSnapshotTracker` are the two seams. A host that observes a different file view than the real
-file system, such as a virtual workspace, returns its own implementations from a `FileWatcherFactory` and a
+file system, such as a virtual folder, returns its own implementations from a `FileWatcherFactory` and a
 `FileSnapshotTrackerFactory`. The two must agree on the file view: a tracker that captures from the real file system
 produces a delta that does not match the changes of a substituted watcher.
 

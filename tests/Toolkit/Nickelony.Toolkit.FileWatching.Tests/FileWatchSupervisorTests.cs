@@ -2,7 +2,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Nickelony.Toolkit.FileWatching.Tests;
 
-/// <summary>Covers the watcher lifecycle of one workspace root: start, failure recovery, reconciliation and disposal.</summary>
+/// <summary>Covers the watcher lifecycle of one root folder: start, failure recovery, reconciliation and disposal.</summary>
 [TestClass]
 public sealed class FileWatchSupervisorTests
 {
@@ -44,7 +44,7 @@ public sealed class FileWatchSupervisorTests
 
 			Supervisor = new FileWatchSupervisor(
 				new FileWatchSupervisorSpecification(
-					WorkspaceRootDirectoryPath: Root,
+					RootFolderPath: Root,
 					DisplayName: "Test",
 					WatchSpecifications: [new FileWatchSpecification("*.test", IncludeSubdirectories: true)],
 					FileWatcherFactory: Watchers.Factory,
@@ -130,7 +130,7 @@ public sealed class FileWatchSupervisorTests
 		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
 		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
 
-		Assert.AreEqual(fixture.Root, Assert.ContainsSingle(fixture.Watchers.Creations).WorkspaceRootDirectoryPath);
+		Assert.AreEqual(fixture.Root, Assert.ContainsSingle(fixture.Watchers.Creations).RootFolderPath);
 		Assert.AreEqual(1, watcher.StartCount);
 		Assert.IsTrue(fixture.Supervisor.IsWatcherActive);
 		Assert.AreEqual(1, fixture.Tracker.CaptureCount);
@@ -196,7 +196,7 @@ public sealed class FileWatchSupervisorTests
 
 		FileWatchFailure failure = Assert.ContainsSingle(fixture.Failures);
 
-		Assert.AreEqual(fixture.Root, failure.WorkspaceRootDirectoryPath);
+		Assert.AreEqual(fixture.Root, failure.RootFolderPath);
 		Assert.AreEqual(FileWatchFailureCodes.StartFailed, failure.Code);
 
 		RecordingLogger.LogEntry entry = Assert.ContainsSingle(fixture.Logger.Entries);
@@ -227,7 +227,7 @@ public sealed class FileWatchSupervisorTests
 	{
 		using var fixture = new TestHost();
 
-		StubFileWatcher watcher = fixture.EnqueueWatcher(TestHost.FailingWatcher(FileWatcherStartOutcome.WorkspaceRootMissing));
+		StubFileWatcher watcher = fixture.EnqueueWatcher(TestHost.FailingWatcher(FileWatcherStartOutcome.RootFolderMissing));
 
 		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
 
@@ -242,7 +242,7 @@ public sealed class FileWatchSupervisorTests
 	{
 		using var fixture = new TestHost();
 
-		StubFileWatcher watcher = TestHost.FailingWatcher(FileWatcherStartOutcome.WorkspaceRootMissing);
+		StubFileWatcher watcher = TestHost.FailingWatcher(FileWatcherStartOutcome.RootFolderMissing);
 
 		watcher.DisposeException = new IOException("The dispose failed.");
 		fixture.EnqueueWatcher(watcher);
@@ -252,7 +252,7 @@ public sealed class FileWatchSupervisorTests
 		RecordingLogger.LogEntry entry = Assert.ContainsSingle(fixture.Logger.Entries);
 
 		Assert.AreEqual(LogLevel.Debug, entry.Level);
-		Assert.Contains("Failed to dispose an unstarted Test workspace file watcher.", entry.Message);
+		Assert.Contains("Failed to dispose an unstarted Test file watcher.", entry.Message);
 		Assert.AreEqual("The dispose failed.", entry.ExceptionMessage);
 	}
 
@@ -491,10 +491,10 @@ public sealed class FileWatchSupervisorTests
 	public async Task HandleWatcherFailure_DecidesADeletionThroughTheTracker_NotTheFileSystem()
 	{
 		using var fixture = new TestHost();
-		using var workspace = new TemporaryDirectory("WatchSupervisorDelta_");
+		using var folder = new TemporaryDirectory("WatchSupervisorDelta_");
 
 		// The file exists on the real disk, but the scripted file system of the tracker lists no path, so only the tracker can call it deleted.
-		string stillOnDisk = LocalPath.Normalize(Path.Combine(workspace.Path, "still-there.test"));
+		string stillOnDisk = LocalPath.Normalize(Path.Combine(folder.Path, "still-there.test"));
 		File.WriteAllText(stillOnDisk, "return 1");
 
 		fixture.Tracker.TrackedSnapshot = new Dictionary<string, FileSnapshotEntry> { [stillOnDisk] = s_entry };
@@ -642,7 +642,7 @@ public sealed class FileWatchSupervisorTests
 
 		FileWatchFailure failure = Assert.ContainsSingle(fixture.Failures);
 
-		Assert.AreEqual(fixture.Root, failure.WorkspaceRootDirectoryPath);
+		Assert.AreEqual(fixture.Root, failure.RootFolderPath);
 		Assert.AreEqual(FileWatchFailureCodes.RecoveryFailed, failure.Code);
 		Assert.IsTrue(firstReplacement.IsDisposed);
 		Assert.IsFalse(fixture.Supervisor.IsWatcherActive);
@@ -679,7 +679,7 @@ public sealed class FileWatchSupervisorTests
 		using var fixture = new TestHost();
 
 		StubFileWatcher failed = fixture.EnqueueWatcher();
-		StubFileWatcher replacement = fixture.EnqueueWatcher(TestHost.FailingWatcher(FileWatcherStartOutcome.WorkspaceRootMissing));
+		StubFileWatcher replacement = fixture.EnqueueWatcher(TestHost.FailingWatcher(FileWatcherStartOutcome.RootFolderMissing));
 
 		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
 
@@ -798,7 +798,7 @@ public sealed class FileWatchSupervisorTests
 
 		Assert.AreEqual(1, watcher.DisposeCount);
 		Assert.AreEqual(LogLevel.Debug, entry.Level);
-		Assert.Contains("Failed to dispose the Test workspace file watcher.", entry.Message);
+		Assert.Contains("Failed to dispose the Test file watcher.", entry.Message);
 		Assert.AreEqual("The dispose failed.", entry.ExceptionMessage);
 	}
 

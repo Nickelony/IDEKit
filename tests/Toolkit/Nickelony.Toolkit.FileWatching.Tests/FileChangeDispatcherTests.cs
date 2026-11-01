@@ -1,6 +1,6 @@
 namespace Nickelony.Toolkit.FileWatching.Tests;
 
-/// <summary>Covers how drained workspace changes are dispatched, retried with backoff, and dropped after the last attempt.</summary>
+/// <summary>Covers how drained file changes are dispatched, retried with backoff, and dropped after the last attempt.</summary>
 [TestClass]
 public sealed class FileChangeDispatcherTests
 {
@@ -34,7 +34,7 @@ public sealed class FileChangeDispatcherTests
 				isDisposed: () => _isDisposed,
 				retryBaseDelay: s_retryBase,
 				OnRetriesExhausted,
-				workspaceRootDirectoryPath: "workspace",
+				rootFolderPath: "folder",
 				Logger,
 				lifetimeToken: _lifetime.Token
 			);

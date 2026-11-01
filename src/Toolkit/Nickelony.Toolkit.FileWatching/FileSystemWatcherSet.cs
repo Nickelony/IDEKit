@@ -9,7 +9,7 @@ namespace Nickelony.Toolkit.FileWatching;
 /// </remarks>
 internal sealed class FileSystemWatcherSet
 {
-	private readonly string _workspaceRootDirectoryPath;
+	private readonly string _rootFolderPath;
 	private readonly LocalPathComparisonPolicy _pathComparison;
 	private readonly Action<string, FileChangeKind> _queueChange;
 	private readonly Action<Exception?, FileSystemWatcher> _handleError;
@@ -18,7 +18,7 @@ internal sealed class FileSystemWatcherSet
 	private readonly List<FileSystemWatcher> _watchers = [];
 	private readonly object _syncRoot = new();
 
-	/// <param name="workspaceRootDirectoryPath">The workspace root directory that each watcher observes.</param>
+	/// <param name="rootFolderPath">The root folder that each watcher observes.</param>
 	/// <param name="pathComparison">The comparison that decides whether file-name casing matters when a rename endpoint is matched.</param>
 	/// <param name="queueChange">Queues one changed file for the next dispatch.</param>
 	/// <param name="handleError">Handles an error that a registered watcher raised, naming the watcher.</param>
@@ -27,7 +27,7 @@ internal sealed class FileSystemWatcherSet
 	/// </param>
 	/// <param name="logger">The logger instance.</param>
 	internal FileSystemWatcherSet(
-		string workspaceRootDirectoryPath,
+		string rootFolderPath,
 		LocalPathComparisonPolicy pathComparison,
 		Action<string, FileChangeKind> queueChange,
 		Action<Exception?, FileSystemWatcher> handleError,
@@ -35,7 +35,7 @@ internal sealed class FileSystemWatcherSet
 		ILogger logger
 	)
 	{
-		_workspaceRootDirectoryPath = workspaceRootDirectoryPath;
+		_rootFolderPath = rootFolderPath;
 		_pathComparison = pathComparison;
 		_queueChange = queueChange;
 		_handleError = handleError;
@@ -145,12 +145,12 @@ internal sealed class FileSystemWatcherSet
 	/// <remarks>
 	/// The notify filter and buffer size are applied on every platform but interpreted with full fidelity only on Windows; on other platforms
 	/// they are best-effort hints, and a native overflow or watch failure still surfaces through <see cref="FileSystemWatcher.Error"/>.
-	/// Correctness never depends on the buffer size because a reported failure resynchronizes the workspace, and the caller registers the watcher
+	/// Correctness never depends on the buffer size because a reported failure resynchronizes the root folder, and the caller registers the watcher
 	/// before activating it so a failure raised while it starts is never treated as an unknown (superseded) watcher.
 	/// </remarks>
 	private FileSystemWatcher CreateWatcher(FileWatchSpecification specification)
 	{
-		FileSystemWatcher watcher = _createFileSystemWatcher(_workspaceRootDirectoryPath, specification);
+		FileSystemWatcher watcher = _createFileSystemWatcher(_rootFolderPath, specification);
 
 		try
 		{
@@ -159,7 +159,7 @@ internal sealed class FileSystemWatcherSet
 			watcher.NotifyFilter =
 				NotifyFilters.FileName | NotifyFilters.LastWrite | NotifyFilters.CreationTime | NotifyFilters.DirectoryName | NotifyFilters.Size;
 
-			// 64 KiB gives the internal change buffer headroom for bursty writes on large workspaces; the watcher reports
+			// 64 KiB gives the internal change buffer headroom for bursty writes on large folders; the watcher reports
 			// a buffer overflow through its Error event, which is handled as a watcher failure.
 			watcher.InternalBufferSize = 64 * 1024;
 
@@ -194,8 +194,8 @@ internal sealed class FileSystemWatcherSet
 		}
 	}
 
-	private static FileSystemWatcher CreateBuiltInWatcher(string workspaceRootDirectoryPath, FileWatchSpecification specification) =>
-		new(workspaceRootDirectoryPath, specification.Filter);
+	private static FileSystemWatcher CreateBuiltInWatcher(string rootFolderPath, FileWatchSpecification specification) =>
+		new(rootFolderPath, specification.Filter);
 
 	private void DisposeBestEffort(FileSystemWatcher watcher)
 	{
@@ -205,7 +205,7 @@ internal sealed class FileSystemWatcherSet
 		}
 		catch (Exception exception)
 		{
-			_logger.LogDebug(exception, "Failed to dispose workspace watcher resource '{ResourceName}'.", nameof(FileSystemWatcher));
+			_logger.LogDebug(exception, "Failed to dispose file watcher resource '{ResourceName}'.", nameof(FileSystemWatcher));
 		}
 	}
 }

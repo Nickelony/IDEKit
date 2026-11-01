@@ -132,7 +132,7 @@ public sealed class WorkspaceChangeDispatcherTests
 
 		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync().ConfigureAwait(false);
 
-		Assert.AreSequenceEqual([s_rootA, s_rootB], [.. fixture.Watchers.Creations.Select(creation => creation.WorkspaceRootDirectoryPath)]);
+		Assert.AreSequenceEqual([s_rootA, s_rootB], [.. fixture.Watchers.Creations.Select(creation => creation.RootFolderPath)]);
 		Assert.AreEqual(1, fixture.TrackerFor(s_rootA).CaptureCount);
 		Assert.AreEqual(1, fixture.TrackerFor(s_rootB).CaptureCount);
 	}

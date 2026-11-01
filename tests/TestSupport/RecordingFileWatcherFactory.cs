@@ -38,7 +38,7 @@ internal sealed class RecordingFileWatcherFactory
 	public IReadOnlyList<FileWatchSpecification>? RealWatcherSpecifications { get; set; }
 
 	/// <summary>
-	/// Whether a passive watcher answers <see cref="FileWatcherStartOutcome.WorkspaceRootMissing"/> to its start while its root does not exist,
+	/// Whether a passive watcher answers <see cref="FileWatcherStartOutcome.RootFolderMissing"/> to its start while its root does not exist,
 	/// as the real watcher does, instead of starting regardless.
 	/// </summary>
 	public bool PassiveWatchersReportAMissingRoot { get; set; }
@@ -63,72 +63,72 @@ internal sealed class RecordingFileWatcherFactory
 	public FileWatcherFactory Factory => Create;
 
 	/// <summary>Switches one root to real watchers, which observe the file system for the given specifications.</summary>
-	/// <param name="workspaceRootDirectoryPath">The workspace root whose later creations return a real watcher.</param>
+	/// <param name="rootFolderPath">The root folder whose later creations return a real watcher.</param>
 	/// <param name="watchSpecifications">The specifications the real watcher watches.</param>
-	public void UseRealWatcher(string workspaceRootDirectoryPath, IReadOnlyList<FileWatchSpecification> watchSpecifications)
+	public void UseRealWatcher(string rootFolderPath, IReadOnlyList<FileWatchSpecification> watchSpecifications)
 	{
 		lock (_syncRoot)
-			_rootWatchers[workspaceRootDirectoryPath] = watchSpecifications;
+			_rootWatchers[rootFolderPath] = watchSpecifications;
 	}
 
 	/// <summary>Keeps one root on passive watchers even when <see cref="RealWatcherSpecifications"/> switches the other roots to real ones.</summary>
-	/// <param name="workspaceRootDirectoryPath">The workspace root whose later creations return a passive watcher.</param>
-	public void UsePassiveWatcher(string workspaceRootDirectoryPath)
+	/// <param name="rootFolderPath">The root folder whose later creations return a passive watcher.</param>
+	public void UsePassiveWatcher(string rootFolderPath)
 	{
 		lock (_syncRoot)
-			_rootWatchers[workspaceRootDirectoryPath] = null;
+			_rootWatchers[rootFolderPath] = null;
 	}
 
 	/// <summary>Queues the watcher the next creation for a root returns.</summary>
-	/// <param name="workspaceRootDirectoryPath">The workspace root whose next creation returns the watcher.</param>
+	/// <param name="rootFolderPath">The root folder whose next creation returns the watcher.</param>
 	/// <param name="watcher">The watcher to return.</param>
 	/// <returns>The queued watcher.</returns>
-	public StubFileWatcher Enqueue(string workspaceRootDirectoryPath, StubFileWatcher watcher)
+	public StubFileWatcher Enqueue(string rootFolderPath, StubFileWatcher watcher)
 	{
-		Script(workspaceRootDirectoryPath, watcher);
+		Script(rootFolderPath, watcher);
 		return watcher;
 	}
 
 	/// <summary>Queues a failure that makes the next creation for a root throw.</summary>
-	/// <param name="workspaceRootDirectoryPath">The workspace root whose next creation throws.</param>
+	/// <param name="rootFolderPath">The root folder whose next creation throws.</param>
 	/// <param name="exception">The exception to throw.</param>
-	public void EnqueueFailure(string workspaceRootDirectoryPath, Exception exception) => Script(workspaceRootDirectoryPath, exception);
+	public void EnqueueFailure(string rootFolderPath, Exception exception) => Script(rootFolderPath, exception);
 
 	/// <summary>Makes every later creation for a root throw, simulating a root whose recovery fails.</summary>
-	/// <param name="workspaceRootDirectoryPath">The workspace root whose creations throw.</param>
-	public void ThrowOnCreateFor(string workspaceRootDirectoryPath)
+	/// <param name="rootFolderPath">The root folder whose creations throw.</param>
+	public void ThrowOnCreateFor(string rootFolderPath)
 	{
 		lock (_syncRoot)
-			_throwOnCreate.Add(workspaceRootDirectoryPath);
+			_throwOnCreate.Add(rootFolderPath);
 	}
 
 	/// <summary>Returns the creations for one root, in call order.</summary>
-	/// <param name="workspaceRootDirectoryPath">The workspace root to filter by.</param>
-	/// <returns>The creations whose root equals <paramref name="workspaceRootDirectoryPath"/>.</returns>
-	public IReadOnlyList<Creation> CreationsFor(string workspaceRootDirectoryPath)
+	/// <param name="rootFolderPath">The root folder to filter by.</param>
+	/// <returns>The creations whose root equals <paramref name="rootFolderPath"/>.</returns>
+	public IReadOnlyList<Creation> CreationsFor(string rootFolderPath)
 	{
 		StringComparer comparer = LocalPathComparisonPolicy.ForCurrentPlatform.Comparer;
-		return [.. Creations.Where(creation => comparer.Equals(creation.WorkspaceRootDirectoryPath, workspaceRootDirectoryPath))];
+		return [.. Creations.Where(creation => comparer.Equals(creation.RootFolderPath, rootFolderPath))];
 	}
 
 	/// <summary>
 	/// Returns the latest creation for one root that returned a watcher, which carries the dispatch delegate and the failure callback in use.
 	/// </summary>
-	/// <param name="workspaceRootDirectoryPath">The workspace root to look up.</param>
+	/// <param name="rootFolderPath">The root folder to look up.</param>
 	/// <returns>The latest creation that did not throw.</returns>
 	/// <exception cref="InvalidOperationException">No creation for the root returned a watcher.</exception>
-	public Creation LatestFor(string workspaceRootDirectoryPath)
+	public Creation LatestFor(string rootFolderPath)
 	{
-		return CreationsFor(workspaceRootDirectoryPath).LastOrDefault(creation => creation.Watcher is not null)
-			?? throw new InvalidOperationException($"No watcher was created for '{workspaceRootDirectoryPath}' yet.");
+		return CreationsFor(rootFolderPath).LastOrDefault(creation => creation.Watcher is not null)
+			?? throw new InvalidOperationException($"No watcher was created for '{rootFolderPath}' yet.");
 	}
 
 	/// <summary>Returns the passive watcher of a root's latest creation, or <see langword="null"/> when there is none or it was disposed.</summary>
-	/// <param name="workspaceRootDirectoryPath">The workspace root to look up.</param>
+	/// <param name="rootFolderPath">The root folder to look up.</param>
 	/// <returns>The watcher that is still in use for the root.</returns>
-	public StubFileWatcher? GetActiveWatcher(string workspaceRootDirectoryPath)
+	public StubFileWatcher? GetActiveWatcher(string rootFolderPath)
 	{
-		IFileWatcher? latest = CreationsFor(workspaceRootDirectoryPath).LastOrDefault(creation => creation.Watcher is not null)?.Watcher;
+		IFileWatcher? latest = CreationsFor(rootFolderPath).LastOrDefault(creation => creation.Watcher is not null)?.Watcher;
 		return latest is StubFileWatcher { IsDisposed: false } watcher ? watcher : null;
 	}
 
@@ -146,7 +146,7 @@ internal sealed class RecordingFileWatcherFactory
 	}
 
 	private IFileWatcher Create(
-		string workspaceRootDirectoryPath,
+		string rootFolderPath,
 		Func<FileChangeBatch, CancellationToken, Task> dispatchAsync,
 		Action<IFileWatcher, Exception?> onWatcherFailed
 	)
@@ -157,13 +157,13 @@ internal sealed class RecordingFileWatcherFactory
 
 		lock (_syncRoot)
 		{
-			if (_scripts.TryGetValue(workspaceRootDirectoryPath, out Queue<object>? queue) && queue.Count > 0)
+			if (_scripts.TryGetValue(rootFolderPath, out Queue<object>? queue) && queue.Count > 0)
 				scripted = queue.Dequeue();
 
-			throwOnCreate = _throwOnCreate.Contains(workspaceRootDirectoryPath);
+			throwOnCreate = _throwOnCreate.Contains(rootFolderPath);
 
 			realWatcherSpecifications = _rootWatchers.TryGetValue(
-				workspaceRootDirectoryPath,
+				rootFolderPath,
 				out IReadOnlyList<FileWatchSpecification>? rootSpecifications
 			)
 				? rootSpecifications
@@ -172,13 +172,13 @@ internal sealed class RecordingFileWatcherFactory
 
 		if (scripted is Exception exception)
 		{
-			Record(new Creation(workspaceRootDirectoryPath, Watcher: null, dispatchAsync, onWatcherFailed));
+			Record(new Creation(rootFolderPath, Watcher: null, dispatchAsync, onWatcherFailed));
 			throw exception;
 		}
 
 		if (throwOnCreate)
 		{
-			Record(new Creation(workspaceRootDirectoryPath, Watcher: null, dispatchAsync, onWatcherFailed));
+			Record(new Creation(rootFolderPath, Watcher: null, dispatchAsync, onWatcherFailed));
 			throw new InvalidOperationException("Simulated watcher factory failure during recovery.");
 		}
 
@@ -186,20 +186,20 @@ internal sealed class RecordingFileWatcherFactory
 			scripted as IFileWatcher
 			?? (
 				realWatcherSpecifications is null
-					? CreatePassiveWatcher(workspaceRootDirectoryPath)
-					: new FileWatcher(workspaceRootDirectoryPath, dispatchAsync, watchSpecifications: realWatcherSpecifications, onWatcherFailed)
+					? CreatePassiveWatcher(rootFolderPath)
+					: new FileWatcher(rootFolderPath, dispatchAsync, watchSpecifications: realWatcherSpecifications, onWatcherFailed)
 			);
 
-		Record(new Creation(workspaceRootDirectoryPath, watcher, dispatchAsync, onWatcherFailed));
+		Record(new Creation(rootFolderPath, watcher, dispatchAsync, onWatcherFailed));
 
 		return watcher;
 	}
 
-	private StubFileWatcher CreatePassiveWatcher(string workspaceRootDirectoryPath)
+	private StubFileWatcher CreatePassiveWatcher(string rootFolderPath)
 	{
 		return new StubFileWatcher
 		{
-			RequiredDirectory = PassiveWatchersReportAMissingRoot ? workspaceRootDirectoryPath : null,
+			RequiredDirectory = PassiveWatchersReportAMissingRoot ? rootFolderPath : null,
 
 			StartResult = PassiveWatcherStartupFailure is null
 				? new FileWatcherStartResult(FileWatcherStartOutcome.Started, null)
@@ -207,14 +207,14 @@ internal sealed class RecordingFileWatcherFactory
 		};
 	}
 
-	private void Script(string workspaceRootDirectoryPath, object scripted)
+	private void Script(string rootFolderPath, object scripted)
 	{
 		lock (_syncRoot)
 		{
-			if (!_scripts.TryGetValue(workspaceRootDirectoryPath, out Queue<object>? queue))
+			if (!_scripts.TryGetValue(rootFolderPath, out Queue<object>? queue))
 			{
 				queue = new Queue<object>();
-				_scripts.Add(workspaceRootDirectoryPath, queue);
+				_scripts.Add(rootFolderPath, queue);
 			}
 
 			queue.Enqueue(scripted);
@@ -228,12 +228,12 @@ internal sealed class RecordingFileWatcherFactory
 	}
 
 	/// <summary>Describes one call of the factory.</summary>
-	/// <param name="WorkspaceRootDirectoryPath">The root the watcher was created for.</param>
+	/// <param name="RootFolderPath">The root the watcher was created for.</param>
 	/// <param name="Watcher">The watcher the call returned, or <see langword="null"/> when the call threw.</param>
 	/// <param name="DispatchAsync">The delegate the watcher forwards its coalesced batches through.</param>
 	/// <param name="OnWatcherFailed">The callback the watcher reports its failures through.</param>
 	public sealed record Creation(
-		string WorkspaceRootDirectoryPath,
+		string RootFolderPath,
 		IFileWatcher? Watcher,
 		Func<FileChangeBatch, CancellationToken, Task> DispatchAsync,
 		Action<IFileWatcher, Exception?> OnWatcherFailed

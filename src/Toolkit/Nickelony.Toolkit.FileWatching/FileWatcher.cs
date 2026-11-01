@@ -2,7 +2,7 @@ using System.Collections.ObjectModel;
 
 namespace Nickelony.Toolkit.FileWatching;
 
-/// <summary>Watches a workspace root for configured file patterns and forwards coalesced changes to the owner.</summary>
+/// <summary>Watches a root folder for configured file patterns and forwards coalesced changes to the owner.</summary>
 /// <remarks>
 /// A failed dispatch is retried with bounded exponential backoff; when the attempt limit is reached
 /// the pending changes are dropped, the watchers stop, and the owner is notified once so it can dispose this watcher and create a replacement.
@@ -21,7 +21,7 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 	private static readonly TimeSpan s_maxDispatchDelay = TimeSpan.FromSeconds(2.0);
 
 	// Watcher registration state.
-	private readonly string _workspaceRootDirectoryPath;
+	private readonly string _rootFolderPath;
 	private readonly ReadOnlyCollection<FileWatchSpecification> _watchSpecifications;
 	private readonly FileSystemWatcherSet _nativeWatchers;
 	private readonly Action<FileWatcher, Exception?>? _onWatcherFailed;
@@ -42,10 +42,10 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 	// 0 = not disposing, 1 = disposing.
 	private int _disposeStarted;
 
-	/// <param name="workspaceRootDirectoryPath">The workspace root directory to watch.</param>
+	/// <param name="rootFolderPath">The root folder to watch.</param>
 	/// <param name="dispatchAsync">The callback that forwards coalesced changes to the owner.</param>
 	/// <param name="watchSpecifications">
-	/// The explicit file patterns that should be watched under the workspace root. The list is copied on assignment.
+	/// The explicit file patterns that should be watched under the root folder. The list is copied on assignment.
 	/// </param>
 	/// <param name="onWatcherFailed">
 	/// The callback that reports a watcher failure to the owner. It runs under the watcher's notification lock, so it returns promptly and leaves
@@ -56,7 +56,7 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 	/// </param>
 	/// <param name="logger">The logger instance, or <see langword="null"/> for a no-op logger.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="workspaceRootDirectoryPath"/>, <paramref name="dispatchAsync"/> or <paramref name="watchSpecifications"/>
+	/// <paramref name="rootFolderPath"/>, <paramref name="dispatchAsync"/> or <paramref name="watchSpecifications"/>
 	/// is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
@@ -64,28 +64,28 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 	/// or one of its filters is <see langword="null"/>, empty, whitespace-only, <c>.</c>, <c>..</c>, rooted, or contains a directory separator.
 	/// </exception>
 	public FileWatcher(
-		string workspaceRootDirectoryPath,
+		string rootFolderPath,
 		Func<FileChangeBatch, CancellationToken, Task> dispatchAsync,
 		IReadOnlyList<FileWatchSpecification> watchSpecifications,
 		Action<FileWatcher, Exception?>? onWatcherFailed = null,
 		LocalPathComparisonPolicy? pathComparison = null,
 		ILogger? logger = null
 	)
-		: this(workspaceRootDirectoryPath, dispatchAsync, watchSpecifications, createFileSystemWatcher: null, onWatcherFailed, pathComparison, logger)
+		: this(rootFolderPath, dispatchAsync, watchSpecifications, createFileSystemWatcher: null, onWatcherFailed, pathComparison, logger)
 	{ }
 
-	/// <param name="workspaceRootDirectoryPath">The workspace root directory to watch.</param>
+	/// <param name="rootFolderPath">The root folder to watch.</param>
 	/// <param name="dispatchAsync">The callback that forwards coalesced changes to the owner.</param>
-	/// <param name="watchSpecifications">The explicit file patterns that should be watched under the workspace root.</param>
+	/// <param name="watchSpecifications">The explicit file patterns that should be watched under the root folder.</param>
 	/// <param name="createFileSystemWatcher">Creates the file-system watcher of one specification, so a test can force the creation to fail.</param>
 	internal FileWatcher(
-		string workspaceRootDirectoryPath,
+		string rootFolderPath,
 		Func<FileChangeBatch, CancellationToken, Task> dispatchAsync,
 		IReadOnlyList<FileWatchSpecification> watchSpecifications,
 		Func<string, FileWatchSpecification, FileSystemWatcher> createFileSystemWatcher
 	)
 		: this(
-			workspaceRootDirectoryPath,
+			rootFolderPath,
 			dispatchAsync,
 			watchSpecifications,
 			createFileSystemWatcher,
@@ -95,7 +95,7 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 		) { }
 
 	private FileWatcher(
-		string workspaceRootDirectoryPath,
+		string rootFolderPath,
 		Func<FileChangeBatch, CancellationToken, Task> dispatchAsync,
 		IReadOnlyList<FileWatchSpecification> watchSpecifications,
 		Func<string, FileWatchSpecification, FileSystemWatcher>? createFileSystemWatcher,
@@ -104,7 +104,7 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 		ILogger? logger
 	)
 	{
-		ArgumentNullException.ThrowIfNull(workspaceRootDirectoryPath);
+		ArgumentNullException.ThrowIfNull(rootFolderPath);
 		ArgumentNullException.ThrowIfNull(dispatchAsync);
 		ArgumentNullException.ThrowIfNull(watchSpecifications);
 
@@ -116,12 +116,12 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 
 		_logger = logger ?? NullLogger.Instance;
 
-		_workspaceRootDirectoryPath = workspaceRootDirectoryPath;
+		_rootFolderPath = rootFolderPath;
 		_watchSpecifications = Array.AsReadOnly([.. watchSpecifications]);
 		_onWatcherFailed = onWatcherFailed;
 
 		_nativeWatchers = new FileSystemWatcherSet(
-			workspaceRootDirectoryPath,
+			rootFolderPath,
 			pathComparison: pathComparison ?? LocalPathComparisonPolicy.ForCurrentPlatform,
 			QueueChange,
 			handleError: HandleWatcherFailure,
@@ -142,7 +142,7 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 			isDisposed: () => _isDisposed,
 			retryBaseDelay: s_dispatchDebounce,
 			onRetriesExhausted: HandleDispatchRetriesExhausted,
-			workspaceRootDirectoryPath,
+			rootFolderPath,
 			logger: _logger,
 			lifetimeToken: _lifetimeCts.Token
 		);
@@ -161,15 +161,15 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 	internal int ActiveWatcherCount => _nativeWatchers.Count;
 
 	/// <remarks>
-	/// A disposed watcher stops watching the workspace and cannot be restarted.
+	/// A disposed watcher stops watching the root folder and cannot be restarted.
 	/// </remarks>
 	internal bool IsDisposed => _isDisposed;
 
-	/// <summary>Starts watching the configured workspace for external file changes and reports the startup result.</summary>
+	/// <summary>Starts watching the configured folder for external file changes and reports the startup result.</summary>
 	/// <returns>The watcher startup result, carrying the outcome and the startup exception when a start failed.</returns>
 	/// <remarks>
 	/// Only a <see cref="FileWatcherStartOutcome.StartupFailed"/> result disposes this watcher instance, so later retries should use
-	/// a replacement watcher; a <see cref="FileWatcherStartOutcome.WorkspaceRootMissing"/> result leaves the instance startable once the root exists.
+	/// a replacement watcher; a <see cref="FileWatcherStartOutcome.RootFolderMissing"/> result leaves the instance startable once the root exists.
 	/// </remarks>
 	public FileWatcherStartResult Start()
 	{
@@ -178,18 +178,18 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 
 		try
 		{
-			if (!Directory.Exists(_workspaceRootDirectoryPath))
+			if (!Directory.Exists(_rootFolderPath))
 			{
-				_logger.LogDebug("Workspace file watcher start skipped because '{Workspace}' does not exist.", _workspaceRootDirectoryPath);
-				return new(FileWatcherStartOutcome.WorkspaceRootMissing, null);
+				_logger.LogDebug("File watcher start skipped because '{RootFolder}' does not exist.", _rootFolderPath);
+				return new(FileWatcherStartOutcome.RootFolderMissing, null);
 			}
 		}
 		catch (Exception exception)
 		{
 			_logger.LogDebug(
 				exception,
-				"Failed to validate the workspace root for '{Workspace}' before starting the workspace watcher.",
-				_workspaceRootDirectoryPath
+				"Failed to validate the root folder for '{RootFolder}' before starting the file watcher.",
+				_rootFolderPath
 			);
 
 			Dispose();
@@ -224,7 +224,7 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 		}
 		catch (Exception exception)
 		{
-			_logger.LogDebug(exception, "Failed to start the workspace file watcher for '{Workspace}'.", _workspaceRootDirectoryPath);
+			_logger.LogDebug(exception, "Failed to start the file watcher for '{RootFolder}'.", _rootFolderPath);
 
 			Dispose();
 
@@ -271,7 +271,7 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 
 		if (!LocalPath.TryNormalize(filePath, out string normalizedFilePath))
 		{
-			_logger.LogDebug("Workspace file watcher ignored a change for '{FilePath}' because the path could not be normalized.", filePath);
+			_logger.LogDebug("File watcher ignored a change for '{FilePath}' because the path could not be normalized.", filePath);
 			return;
 		}
 
@@ -305,8 +305,8 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 
 		_logger.LogWarning(
 			exception,
-			"Workspace file watcher encountered an internal error for '{Workspace}' and stopped watching until the owner handles recovery.",
-			_workspaceRootDirectoryPath
+			"File watcher encountered an internal error for '{RootFolder}' and stopped watching until the owner handles recovery.",
+			_rootFolderPath
 		);
 
 		RaiseWatcherFailure(exception);
@@ -322,8 +322,8 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 		_dispatcher.ResetFailureCount();
 
 		_logger.LogDebug(
-			"Started workspace file watcher for '{Workspace}' with {Count} watcher(s).",
-			_workspaceRootDirectoryPath,
+			"Started file watcher for '{RootFolder}' with {Count} watcher(s).",
+			_rootFolderPath,
 			_nativeWatchers.Count
 		);
 	}
@@ -343,8 +343,8 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 		{
 			_logger.LogWarning(
 				exception,
-				"Workspace file watcher dispatch failed for '{Workspace}' {FailureCount} times in a row; the {Count} pending change(s) were dropped and the owner is notified so the watcher can be replaced.",
-				_workspaceRootDirectoryPath,
+				"File watcher dispatch failed for '{RootFolder}' {FailureCount} times in a row; the {Count} pending change(s) were dropped and the owner is notified so the watcher can be replaced.",
+				_rootFolderPath,
 				consecutiveDispatchFailures,
 				droppedChangeCount
 			);
@@ -355,8 +355,8 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 		{
 			_logger.LogWarning(
 				exception,
-				"Workspace file watcher dispatch failed for '{Workspace}' {FailureCount} times in a row; the {Count} pending change(s) were dropped and the owner was already notified for this watcher, so no new notification is raised.",
-				_workspaceRootDirectoryPath,
+				"File watcher dispatch failed for '{RootFolder}' {FailureCount} times in a row; the {Count} pending change(s) were dropped and the owner was already notified for this watcher, so no new notification is raised.",
+				_rootFolderPath,
 				consecutiveDispatchFailures,
 				droppedChangeCount
 			);
@@ -368,7 +368,7 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 	/// <remarks>
 	/// The notification runs under the notification lock, so disposal that starts afterwards waits for a running callback and no callback can start
 	/// once disposal returned; the owner may dispose this watcher from inside the callback because disposal never waits for dispatch operations.
-	/// The callback therefore must not block on lengthy work such as a full workspace enumeration: an owner that needs one offloads
+	/// The callback therefore must not block on lengthy work such as a full enumeration of the root folder: an owner that needs one offloads
 	/// it to a background task so a concurrent disposal is not held behind the notification lock.
 	/// </remarks>
 	private void RaiseWatcherFailure(Exception? exception)
@@ -384,7 +384,7 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 			}
 			catch (Exception callbackException)
 			{
-				_logger.LogWarning(callbackException, "Workspace watcher failure handler threw.");
+				_logger.LogWarning(callbackException, "File watcher failure handler threw.");
 			}
 		}
 
@@ -424,8 +424,8 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 			// cancellation failures must not keep disposal from completing.
 			_logger.LogDebug(
 				exception,
-				"Workspace file watcher lifetime cancellation for '{Workspace}' reported one or more callback failures.",
-				_workspaceRootDirectoryPath
+				"File watcher lifetime cancellation for '{RootFolder}' reported one or more callback failures.",
+				_rootFolderPath
 			);
 		}
 	}

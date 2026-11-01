@@ -1,6 +1,6 @@
 namespace Nickelony.Toolkit.FileWatching;
 
-/// <summary>Tracks the subset of workspace paths that its owner follows, so watcher recovery can reconcile missed file changes.</summary>
+/// <summary>Tracks the subset of file paths that its owner follows, so watcher recovery can reconcile missed file changes.</summary>
 /// <remarks>
 /// <para>
 /// A full walk (see <see cref="FileSnapshotWalker"/>) replaces the tracked snapshot, and the forwarded changes update it. Each claims an ordering
@@ -54,27 +54,27 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 		}
 	}
 
-	/// <param name="workspaceRootDirectoryPath">The workspace root directory whose files are captured into the tracked snapshot.</param>
+	/// <param name="rootFolderPath">The root folder whose files are captured into the tracked snapshot.</param>
 	/// <param name="watchSpecifications">The file patterns that should participate in the tracked snapshot. The list is copied on assignment.</param>
 	/// <param name="pathComparison">
 	/// The comparison that decides which paths are one file, or <see langword="null"/> for the current platform's.
 	/// </param>
 	/// <param name="logger">The logger instance, or <see langword="null"/> for a no-op logger.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="workspaceRootDirectoryPath"/> or <paramref name="watchSpecifications"/> is <see langword="null"/>.
+	/// <paramref name="rootFolderPath"/> or <paramref name="watchSpecifications"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="watchSpecifications"/> is empty, or one of the specification filters is <see langword="null"/>, empty, or whitespace-only,
 	/// is <c>.</c> or <c>..</c>, is rooted, or contains a directory separator.
 	/// </exception>
 	public FileSnapshotTracker(
-		string workspaceRootDirectoryPath,
+		string rootFolderPath,
 		IReadOnlyList<FileWatchSpecification> watchSpecifications,
 		LocalPathComparisonPolicy? pathComparison = null,
 		ILogger? logger = null
 	)
 	{
-		ArgumentNullException.ThrowIfNull(workspaceRootDirectoryPath);
+		ArgumentNullException.ThrowIfNull(rootFolderPath);
 		ArgumentNullException.ThrowIfNull(watchSpecifications);
 
 		if (watchSpecifications.Count == 0)
@@ -88,20 +88,20 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 		_pathComparison = pathComparison ?? LocalPathComparisonPolicy.ForCurrentPlatform;
 		_trackedSnapshot = new Dictionary<string, FileSnapshotEntry>(_pathComparison.Comparer);
 		_lastCommittedApplyTickets = new Dictionary<string, long>(_pathComparison.Comparer);
-		_walker = new FileSnapshotWalker(workspaceRootDirectoryPath, watchSpecifications, pathComparison: _pathComparison, logger: _logger);
+		_walker = new FileSnapshotWalker(rootFolderPath, watchSpecifications, pathComparison: _pathComparison, logger: _logger);
 	}
 
-	/// <summary>Replaces the tracked snapshot with a fresh capture of the current workspace state.</summary>
+	/// <summary>Replaces the tracked snapshot with a fresh capture of the current folder state.</summary>
 	public void CaptureTrackedSnapshot() => PublishCapturedSnapshot(clone: false);
 
-	/// <summary>Creates a stable clone of the currently tracked workspace snapshot.</summary>
+	/// <summary>Creates a stable clone of the currently tracked snapshot.</summary>
 	public Dictionary<string, FileSnapshotEntry> CloneTrackedSnapshot()
 	{
 		lock (_snapshotSyncRoot)
 			return CloneSnapshot(_trackedSnapshot);
 	}
 
-	/// <summary>Captures the current workspace state, replaces the tracked snapshot, and returns a stable clone of the fresh snapshot.</summary>
+	/// <summary>Captures the current folder state, replaces the tracked snapshot, and returns a stable clone of the fresh snapshot.</summary>
 	/// <returns>The newly captured snapshot as a caller-owned clone that later tracked changes cannot mutate.</returns>
 	public Dictionary<string, FileSnapshotEntry> ReplaceTrackedSnapshotWithCurrent() => PublishCapturedSnapshot(clone: true);
 
@@ -201,7 +201,7 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 
 				if (string.IsNullOrWhiteSpace(change.Path))
 				{
-					_logger.LogDebug("Ignored a {Kind} workspace change without a usable path.", change.Kind);
+					_logger.LogDebug("Ignored a {Kind} file change without a usable path.", change.Kind);
 					continue;
 				}
 
@@ -244,7 +244,7 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 			if (_snapshotVersion != startingSnapshotVersion)
 			{
 				_logger.LogDebug(
-					"Skipped {Count} tracked workspace change(s) because the tracked snapshot was replaced while their updates were being computed.",
+					"Skipped {Count} tracked file change(s) because the tracked snapshot was replaced while their updates were being computed.",
 					updates.Count
 				);
 
@@ -275,7 +275,7 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 			if (skippedUpdateCount > 0)
 			{
 				_logger.LogDebug(
-					"Skipped {Count} tracked workspace change(s) because a newer apply already committed those paths.",
+					"Skipped {Count} tracked file change(s) because a newer apply already committed those paths.",
 					skippedUpdateCount
 				);
 			}

@@ -1,6 +1,6 @@
 namespace Nickelony.Toolkit.FileWatching;
 
-/// <summary>Represents the tracked file-system state for a single watched workspace path.</summary>
+/// <summary>Represents the tracked file-system state for a single watched file path.</summary>
 /// <param name="IsDirectory">Whether the path represents a directory.</param>
 /// <param name="LastWriteUtcTicks">The last-write timestamp used for change detection.</param>
 /// <param name="Length">The file length used for change detection.</param>

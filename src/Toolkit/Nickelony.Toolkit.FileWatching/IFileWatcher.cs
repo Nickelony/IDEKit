@@ -1,6 +1,6 @@
 namespace Nickelony.Toolkit.FileWatching;
 
-/// <summary>Defines the file-watching engine that a watch supervisor drives for one workspace root.</summary>
+/// <summary>Defines the file-watching engine that a watch supervisor drives for one root folder.</summary>
 /// <remarks>
 /// <para>
 /// A test replaces the watching engine by returning an implementation of this interface from a <see cref="FileWatcherFactory"/>.
@@ -13,7 +13,7 @@ namespace Nickelony.Toolkit.FileWatching;
 /// </remarks>
 public interface IFileWatcher : IDisposable
 {
-	/// <summary>Starts watching the workspace root.</summary>
+	/// <summary>Starts watching the root folder.</summary>
 	/// <returns>
 	/// The start result; <see cref="FileWatcherStartOutcome.Started"/> and <see cref="FileWatcherStartOutcome.AlreadyRunning"/> count
 	/// as a started watcher.

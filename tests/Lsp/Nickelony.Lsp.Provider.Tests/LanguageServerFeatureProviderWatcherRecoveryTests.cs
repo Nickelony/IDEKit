@@ -157,11 +157,11 @@ public sealed class LanguageServerFeatureProviderWatcherRecoveryTests
 			var watchers = new RecordingFileWatcherFactory();
 
 			// The first watcher starts, and the replacement the recovery creates after its failure cannot start.
-			StubFileWatcher initialWatcher = watchers.Enqueue(workspaceRoot, StubFileWatcher.ForWorkspaceRoot(workspaceRoot));
+			StubFileWatcher initialWatcher = watchers.Enqueue(workspaceRoot, StubFileWatcher.ForRootFolder(workspaceRoot));
 
 			StubFileWatcher replacementWatcher = watchers.Enqueue(
 				workspaceRoot,
-				StubFileWatcher.ForWorkspaceRoot(workspaceRoot, startupFailure: new InvalidOperationException("Simulated watcher creation failure."))
+				StubFileWatcher.ForRootFolder(workspaceRoot, startupFailure: new InvalidOperationException("Simulated watcher creation failure."))
 			);
 
 			using LanguageServerFeatureProvider provider = TestProviders.Create(
@@ -669,7 +669,7 @@ public sealed class LanguageServerFeatureProviderWatcherRecoveryTests
 
 			watchers.Enqueue(
 				failingRoot,
-				StubFileWatcher.ForWorkspaceRoot(failingRoot, startupFailure: new InvalidOperationException("Simulated watcher creation failure."))
+				StubFileWatcher.ForRootFolder(failingRoot, startupFailure: new InvalidOperationException("Simulated watcher creation failure."))
 			);
 
 			using LanguageServerFeatureProvider provider = TestProviders.Create(

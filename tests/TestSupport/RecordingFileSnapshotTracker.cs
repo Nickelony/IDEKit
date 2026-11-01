@@ -19,10 +19,10 @@ internal sealed class RecordingFileSnapshotTracker : IFileSnapshotTracker
 	public int ReplaceCount;
 	public int ApplyCount;
 
-	/// <summary>The snapshot <see cref="CloneTrackedSnapshot"/> returns a copy of: the workspace as it was tracked before a recovery.</summary>
+	/// <summary>The snapshot <see cref="CloneTrackedSnapshot"/> returns a copy of: the root folder as it was tracked before a recovery.</summary>
 	public IReadOnlyDictionary<string, FileSnapshotEntry> TrackedSnapshot { get; set; } = new Dictionary<string, FileSnapshotEntry>();
 
-	/// <summary>The snapshot <see cref="ReplaceTrackedSnapshotWithCurrent"/> returns a copy of: the workspace as a recovery captures it.</summary>
+	/// <summary>The snapshot <see cref="ReplaceTrackedSnapshotWithCurrent"/> returns a copy of: the root folder as a recovery captures it.</summary>
 	public IReadOnlyDictionary<string, FileSnapshotEntry> CurrentSnapshot { get; set; } = new Dictionary<string, FileSnapshotEntry>();
 
 	/// <summary>

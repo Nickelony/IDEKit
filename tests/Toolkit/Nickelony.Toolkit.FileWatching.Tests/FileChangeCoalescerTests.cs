@@ -8,15 +8,15 @@ public sealed class FileChangeCoalescerTests
 	{
 		var coalescer = new FileChangeCoalescer();
 
-		coalescer.Add(@"C:\Workspace\Scripts\test.ext", FileChangeKind.Deleted);
-		coalescer.Add(@"C:\Workspace\Scripts\test.ext", FileChangeKind.Created);
+		coalescer.Add(@"C:\Folder\Scripts\test.ext", FileChangeKind.Deleted);
+		coalescer.Add(@"C:\Folder\Scripts\test.ext", FileChangeKind.Created);
 
 		IReadOnlyList<FileChange> drainedChanges = coalescer.DrainBatch().Entries;
 
 		Assert.HasCount(2, drainedChanges);
-		Assert.AreEqual(@"C:\Workspace\Scripts\test.ext", drainedChanges[0].Path);
+		Assert.AreEqual(@"C:\Folder\Scripts\test.ext", drainedChanges[0].Path);
 		Assert.AreEqual(FileChangeKind.Deleted, drainedChanges[0].Kind);
-		Assert.AreEqual(@"C:\Workspace\Scripts\test.ext", drainedChanges[1].Path);
+		Assert.AreEqual(@"C:\Folder\Scripts\test.ext", drainedChanges[1].Path);
 		Assert.AreEqual(FileChangeKind.Created, drainedChanges[1].Kind);
 		Assert.IsTrue(coalescer.IsEmpty);
 	}
@@ -26,8 +26,8 @@ public sealed class FileChangeCoalescerTests
 	{
 		var coalescer = new FileChangeCoalescer();
 
-		coalescer.Add(@"C:\Workspace\Scripts\test.ext", FileChangeKind.Created);
-		coalescer.Add(@"C:\Workspace\Scripts\test.ext", FileChangeKind.Changed);
+		coalescer.Add(@"C:\Folder\Scripts\test.ext", FileChangeKind.Created);
+		coalescer.Add(@"C:\Folder\Scripts\test.ext", FileChangeKind.Changed);
 
 		IReadOnlyList<FileChange> drainedChanges = coalescer.DrainBatch().Entries;
 
@@ -40,8 +40,8 @@ public sealed class FileChangeCoalescerTests
 	{
 		var coalescer = new FileChangeCoalescer();
 
-		coalescer.Add(@"C:\Workspace\Scripts\test.ext", FileChangeKind.Created);
-		coalescer.Add(@"C:\Workspace\Scripts\test.ext", FileChangeKind.Deleted);
+		coalescer.Add(@"C:\Folder\Scripts\test.ext", FileChangeKind.Created);
+		coalescer.Add(@"C:\Folder\Scripts\test.ext", FileChangeKind.Deleted);
 
 		IReadOnlyList<FileChange> drainedChanges = coalescer.DrainBatch().Entries;
 
@@ -54,9 +54,9 @@ public sealed class FileChangeCoalescerTests
 	{
 		var coalescer = new FileChangeCoalescer();
 
-		coalescer.Add(@"C:\Workspace\Scripts\test.ext", FileChangeKind.Created);
-		coalescer.Add(@"C:\Workspace\Scripts\test.ext", FileChangeKind.Changed);
-		coalescer.Add(@"C:\Workspace\Scripts\test.ext", FileChangeKind.Deleted);
+		coalescer.Add(@"C:\Folder\Scripts\test.ext", FileChangeKind.Created);
+		coalescer.Add(@"C:\Folder\Scripts\test.ext", FileChangeKind.Changed);
+		coalescer.Add(@"C:\Folder\Scripts\test.ext", FileChangeKind.Deleted);
 
 		IReadOnlyList<FileChange> drainedChanges = coalescer.DrainBatch().Entries;
 
@@ -69,15 +69,15 @@ public sealed class FileChangeCoalescerTests
 	{
 		var coalescer = new FileChangeCoalescer();
 
-		coalescer.Add(@"C:\Workspace\Scripts\Test.ext", FileChangeKind.Deleted);
-		coalescer.Add(@"c:\workspace\scripts\test.ext", FileChangeKind.Created);
+		coalescer.Add(@"C:\Folder\Scripts\Test.ext", FileChangeKind.Deleted);
+		coalescer.Add(@"c:\folder\scripts\test.ext", FileChangeKind.Created);
 
 		IReadOnlyList<FileChange> drainedChanges = coalescer.DrainBatch().Entries;
 
 		Assert.HasCount(2, drainedChanges);
-		Assert.AreEqual(@"C:\Workspace\Scripts\Test.ext", drainedChanges[0].Path);
+		Assert.AreEqual(@"C:\Folder\Scripts\Test.ext", drainedChanges[0].Path);
 		Assert.AreEqual(FileChangeKind.Deleted, drainedChanges[0].Kind);
-		Assert.AreEqual(@"c:\workspace\scripts\test.ext", drainedChanges[1].Path);
+		Assert.AreEqual(@"c:\folder\scripts\test.ext", drainedChanges[1].Path);
 		Assert.AreEqual(FileChangeKind.Created, drainedChanges[1].Kind);
 	}
 
@@ -86,13 +86,13 @@ public sealed class FileChangeCoalescerTests
 	{
 		var coalescer = new FileChangeCoalescer(LocalPathComparisonPolicy.CaseInsensitive);
 
-		coalescer.Add(@"C:\Workspace\Scripts\test.ext", FileChangeKind.Created);
-		coalescer.Add(@"C:\Workspace\Scripts\Test.ext", FileChangeKind.Changed);
+		coalescer.Add(@"C:\Folder\Scripts\test.ext", FileChangeKind.Created);
+		coalescer.Add(@"C:\Folder\Scripts\Test.ext", FileChangeKind.Changed);
 
 		IReadOnlyList<FileChange> drainedChanges = coalescer.DrainBatch().Entries;
 
 		Assert.HasCount(1, drainedChanges);
-		Assert.AreEqual(@"C:\Workspace\Scripts\Test.ext", drainedChanges[0].Path);
+		Assert.AreEqual(@"C:\Folder\Scripts\Test.ext", drainedChanges[0].Path);
 		Assert.AreEqual(FileChangeKind.Created, drainedChanges[0].Kind);
 	}
 
@@ -101,15 +101,15 @@ public sealed class FileChangeCoalescerTests
 	{
 		var coalescer = new FileChangeCoalescer(LocalPathComparisonPolicy.CaseSensitive);
 
-		coalescer.Add(@"C:\Workspace\Scripts\test.ext", FileChangeKind.Created);
-		coalescer.Add(@"C:\Workspace\Scripts\Test.ext", FileChangeKind.Changed);
+		coalescer.Add(@"C:\Folder\Scripts\test.ext", FileChangeKind.Created);
+		coalescer.Add(@"C:\Folder\Scripts\Test.ext", FileChangeKind.Changed);
 
 		IReadOnlyList<FileChange> drainedChanges = coalescer.DrainBatch().Entries;
 
 		Assert.HasCount(2, drainedChanges);
-		Assert.AreEqual(@"C:\Workspace\Scripts\test.ext", drainedChanges[0].Path);
+		Assert.AreEqual(@"C:\Folder\Scripts\test.ext", drainedChanges[0].Path);
 		Assert.AreEqual(FileChangeKind.Created, drainedChanges[0].Kind);
-		Assert.AreEqual(@"C:\Workspace\Scripts\Test.ext", drainedChanges[1].Path);
+		Assert.AreEqual(@"C:\Folder\Scripts\Test.ext", drainedChanges[1].Path);
 		Assert.AreEqual(FileChangeKind.Changed, drainedChanges[1].Kind);
 	}
 
@@ -120,15 +120,15 @@ public sealed class FileChangeCoalescerTests
 		// casings and must not cancel each other out on case-insensitive hosts.
 		var coalescer = new FileChangeCoalescer();
 
-		coalescer.Add(@"C:\Workspace\Scripts\test.ext", FileChangeKind.Created);
-		coalescer.Add(@"C:\Workspace\Scripts\Test.ext", FileChangeKind.Deleted);
+		coalescer.Add(@"C:\Folder\Scripts\test.ext", FileChangeKind.Created);
+		coalescer.Add(@"C:\Folder\Scripts\Test.ext", FileChangeKind.Deleted);
 
 		IReadOnlyList<FileChange> drainedChanges = coalescer.DrainBatch().Entries;
 
 		Assert.HasCount(2, drainedChanges);
-		Assert.AreEqual(@"C:\Workspace\Scripts\test.ext", drainedChanges[0].Path);
+		Assert.AreEqual(@"C:\Folder\Scripts\test.ext", drainedChanges[0].Path);
 		Assert.AreEqual(FileChangeKind.Created, drainedChanges[0].Kind);
-		Assert.AreEqual(@"C:\Workspace\Scripts\Test.ext", drainedChanges[1].Path);
+		Assert.AreEqual(@"C:\Folder\Scripts\Test.ext", drainedChanges[1].Path);
 		Assert.AreEqual(FileChangeKind.Deleted, drainedChanges[1].Kind);
 	}
 
@@ -139,14 +139,14 @@ public sealed class FileChangeCoalescerTests
 		// removal the server must not apply.
 		var coalescer = new FileChangeCoalescer();
 
-		coalescer.Add(@"C:\Workspace\Scripts\test.ext", FileChangeKind.Created);
-		coalescer.Add(@"C:\Workspace\Scripts\Test.ext", FileChangeKind.Deleted);
-		coalescer.Add(@"C:\Workspace\Scripts\Test.ext", FileChangeKind.Created);
+		coalescer.Add(@"C:\Folder\Scripts\test.ext", FileChangeKind.Created);
+		coalescer.Add(@"C:\Folder\Scripts\Test.ext", FileChangeKind.Deleted);
+		coalescer.Add(@"C:\Folder\Scripts\Test.ext", FileChangeKind.Created);
 
 		IReadOnlyList<FileChange> drainedChanges = coalescer.DrainBatch().Entries;
 
 		Assert.HasCount(1, drainedChanges);
-		Assert.AreEqual(@"C:\Workspace\Scripts\Test.ext", drainedChanges[0].Path);
+		Assert.AreEqual(@"C:\Folder\Scripts\Test.ext", drainedChanges[0].Path);
 		Assert.AreEqual(FileChangeKind.Created, drainedChanges[0].Kind);
 	}
 
@@ -155,8 +155,8 @@ public sealed class FileChangeCoalescerTests
 	{
 		var coalescer = new FileChangeCoalescer();
 
-		coalescer.Add(@"C:\Workspace\Scripts\first.ext", FileChangeKind.Changed);
-		coalescer.Add(@"C:\Workspace\Scripts\second.ext", FileChangeKind.Deleted);
+		coalescer.Add(@"C:\Folder\Scripts\first.ext", FileChangeKind.Changed);
+		coalescer.Add(@"C:\Folder\Scripts\second.ext", FileChangeKind.Deleted);
 
 		FileChangeBatch drainedBatch = coalescer.DrainBatch();
 		FileChangeBatch drainedAgain = coalescer.DrainBatch();
@@ -170,12 +170,12 @@ public sealed class FileChangeCoalescerTests
 	public void DrainBatch_EntriesAreExposedAsReadOnlyView()
 	{
 		var coalescer = new FileChangeCoalescer();
-		coalescer.Add(@"C:\Workspace\Scripts\first.ext", FileChangeKind.Changed);
+		coalescer.Add(@"C:\Folder\Scripts\first.ext", FileChangeKind.Changed);
 
 		FileChangeBatch drainedBatch = coalescer.DrainBatch();
 
 		Assert.ThrowsExactly<NotSupportedException>(() =>
-			((IList<FileChange>)drainedBatch.Entries)[0] = new FileChange(@"C:\Workspace\Scripts\second.ext", FileChangeKind.Deleted)
+			((IList<FileChange>)drainedBatch.Entries)[0] = new FileChange(@"C:\Folder\Scripts\second.ext", FileChangeKind.Deleted)
 		);
 	}
 
@@ -184,15 +184,15 @@ public sealed class FileChangeCoalescerTests
 	{
 		var coalescer = new FileChangeCoalescer();
 
-		coalescer.Add(@"C:\Workspace\Scripts\first.ext", FileChangeKind.Created);
-		coalescer.Add(@"C:\Workspace\Scripts\second.ext", FileChangeKind.Changed);
-		coalescer.Add(@"C:\Workspace\Scripts\first.ext", FileChangeKind.Changed);
-		coalescer.Add(@"C:\Workspace\Scripts\third.ext", FileChangeKind.Deleted);
+		coalescer.Add(@"C:\Folder\Scripts\first.ext", FileChangeKind.Created);
+		coalescer.Add(@"C:\Folder\Scripts\second.ext", FileChangeKind.Changed);
+		coalescer.Add(@"C:\Folder\Scripts\first.ext", FileChangeKind.Changed);
+		coalescer.Add(@"C:\Folder\Scripts\third.ext", FileChangeKind.Deleted);
 
 		IReadOnlyList<FileChange> drainedChanges = coalescer.DrainBatch().Entries;
 
 		Assert.AreSequenceEqual(
-			[@"C:\Workspace\Scripts\first.ext", @"C:\Workspace\Scripts\second.ext", @"C:\Workspace\Scripts\third.ext"],
+			[@"C:\Folder\Scripts\first.ext", @"C:\Folder\Scripts\second.ext", @"C:\Folder\Scripts\third.ext"],
 			[.. drainedChanges.Select(change => change.Path)]
 		);
 
@@ -207,15 +207,15 @@ public sealed class FileChangeCoalescerTests
 	{
 		var coalescer = new FileChangeCoalescer();
 
-		coalescer.Add(@"C:\Workspace\Scripts\first.ext", FileChangeKind.Created);
-		coalescer.Add(@"C:\Workspace\Scripts\first.ext", FileChangeKind.Deleted);
-		coalescer.Add(@"C:\Workspace\Scripts\second.ext", FileChangeKind.Changed);
-		coalescer.Add(@"C:\Workspace\Scripts\first.ext", FileChangeKind.Created);
+		coalescer.Add(@"C:\Folder\Scripts\first.ext", FileChangeKind.Created);
+		coalescer.Add(@"C:\Folder\Scripts\first.ext", FileChangeKind.Deleted);
+		coalescer.Add(@"C:\Folder\Scripts\second.ext", FileChangeKind.Changed);
+		coalescer.Add(@"C:\Folder\Scripts\first.ext", FileChangeKind.Created);
 
 		IReadOnlyList<FileChange> drainedChanges = coalescer.DrainBatch().Entries;
 
 		Assert.AreSequenceEqual(
-			[@"C:\Workspace\Scripts\second.ext", @"C:\Workspace\Scripts\first.ext"],
+			[@"C:\Folder\Scripts\second.ext", @"C:\Folder\Scripts\first.ext"],
 			[.. drainedChanges.Select(change => change.Path)]
 		);
 	}

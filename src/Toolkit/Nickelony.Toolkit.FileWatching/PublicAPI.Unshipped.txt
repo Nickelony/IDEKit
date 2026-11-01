@@ -44,20 +44,20 @@ Nickelony.Toolkit.FileWatching.FileSnapshotTracker.ApplyChanges(System.Collectio
 Nickelony.Toolkit.FileWatching.FileSnapshotTracker.BuildDeltaBatch(System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.FileWatching.FileSnapshotEntry>! previousSnapshot, System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.FileWatching.FileSnapshotEntry>! currentSnapshot) -> Nickelony.Toolkit.FileWatching.FileChangeBatch!
 Nickelony.Toolkit.FileWatching.FileSnapshotTracker.CaptureTrackedSnapshot() -> void
 Nickelony.Toolkit.FileWatching.FileSnapshotTracker.CloneTrackedSnapshot() -> System.Collections.Generic.Dictionary<string!, Nickelony.Toolkit.FileWatching.FileSnapshotEntry>!
-Nickelony.Toolkit.FileWatching.FileSnapshotTracker.FileSnapshotTracker(string! workspaceRootDirectoryPath, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileWatching.FileWatchSpecification>! watchSpecifications, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy? pathComparison = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+Nickelony.Toolkit.FileWatching.FileSnapshotTracker.FileSnapshotTracker(string! rootFolderPath, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileWatching.FileWatchSpecification>! watchSpecifications, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy? pathComparison = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
 Nickelony.Toolkit.FileWatching.FileSnapshotTracker.ReplaceTrackedSnapshotWithCurrent() -> System.Collections.Generic.Dictionary<string!, Nickelony.Toolkit.FileWatching.FileSnapshotEntry>!
 Nickelony.Toolkit.FileWatching.FileSnapshotTrackerFactory
 Nickelony.Toolkit.FileWatching.FileWatchFailure
 Nickelony.Toolkit.FileWatching.FileWatchFailure.<Clone>$() -> Nickelony.Toolkit.FileWatching.FileWatchFailure!
 Nickelony.Toolkit.FileWatching.FileWatchFailure.Code.get -> string!
 Nickelony.Toolkit.FileWatching.FileWatchFailure.Code.init -> void
-Nickelony.Toolkit.FileWatching.FileWatchFailure.Deconstruct(out string! Code, out string! WorkspaceRootDirectoryPath, out System.Exception? Exception) -> void
+Nickelony.Toolkit.FileWatching.FileWatchFailure.Deconstruct(out string! Code, out string! RootFolderPath, out System.Exception? Exception) -> void
 Nickelony.Toolkit.FileWatching.FileWatchFailure.Equals(Nickelony.Toolkit.FileWatching.FileWatchFailure? other) -> bool
 Nickelony.Toolkit.FileWatching.FileWatchFailure.Exception.get -> System.Exception?
 Nickelony.Toolkit.FileWatching.FileWatchFailure.Exception.init -> void
-Nickelony.Toolkit.FileWatching.FileWatchFailure.FileWatchFailure(string! Code, string! WorkspaceRootDirectoryPath, System.Exception? Exception) -> void
-Nickelony.Toolkit.FileWatching.FileWatchFailure.WorkspaceRootDirectoryPath.get -> string!
-Nickelony.Toolkit.FileWatching.FileWatchFailure.WorkspaceRootDirectoryPath.init -> void
+Nickelony.Toolkit.FileWatching.FileWatchFailure.FileWatchFailure(string! Code, string! RootFolderPath, System.Exception? Exception) -> void
+Nickelony.Toolkit.FileWatching.FileWatchFailure.RootFolderPath.get -> string!
+Nickelony.Toolkit.FileWatching.FileWatchFailure.RootFolderPath.init -> void
 Nickelony.Toolkit.FileWatching.FileWatchFailureCodes
 Nickelony.Toolkit.FileWatching.FileWatchSpecification
 Nickelony.Toolkit.FileWatching.FileWatchSpecification.Deconstruct(out string! Filter, out bool IncludeSubdirectories) -> void
@@ -76,7 +76,7 @@ Nickelony.Toolkit.FileWatching.FileWatchSupervisor.FileWatchSupervisor(Nickelony
 Nickelony.Toolkit.FileWatching.FileWatchSupervisor.HandleWatcherFailure(Nickelony.Toolkit.FileWatching.IFileWatcher! watcher, System.Exception? exception) -> void
 Nickelony.Toolkit.FileWatching.FileWatchSupervisor.IsWatcherActive.get -> bool
 Nickelony.Toolkit.FileWatching.FileWatchSupervisor.RescanAsync() -> System.Threading.Tasks.Task!
-Nickelony.Toolkit.FileWatching.FileWatchSupervisor.WorkspaceRootDirectoryPath.get -> string!
+Nickelony.Toolkit.FileWatching.FileWatchSupervisor.RootFolderPath.get -> string!
 Nickelony.Toolkit.FileWatching.FileWatchSupervisorHooks
 Nickelony.Toolkit.FileWatching.FileWatchSupervisorHooks.DispatchAsync.get -> System.Func<Nickelony.Toolkit.FileWatching.FileWatchSupervisor!, Nickelony.Toolkit.FileWatching.FileChangeBatch!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>!
 Nickelony.Toolkit.FileWatching.FileWatchSupervisorHooks.DispatchAsync.init -> void
@@ -91,23 +91,23 @@ Nickelony.Toolkit.FileWatching.FileWatchSupervisorHooks.ReportFailure.get -> Sys
 Nickelony.Toolkit.FileWatching.FileWatchSupervisorHooks.ReportFailure.init -> void
 Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification
 Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification.<Clone>$() -> Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification!
-Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification.Deconstruct(out string! WorkspaceRootDirectoryPath, out string! DisplayName, out System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileWatching.FileWatchSpecification>! WatchSpecifications, out Nickelony.Toolkit.FileWatching.FileWatcherFactory! FileWatcherFactory, out Nickelony.Toolkit.FileWatching.FileSnapshotTrackerFactory! FileSnapshotTrackerFactory) -> void
+Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification.Deconstruct(out string! RootFolderPath, out string! DisplayName, out System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileWatching.FileWatchSpecification>! WatchSpecifications, out Nickelony.Toolkit.FileWatching.FileWatcherFactory! FileWatcherFactory, out Nickelony.Toolkit.FileWatching.FileSnapshotTrackerFactory! FileSnapshotTrackerFactory) -> void
 Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification.DisplayName.get -> string!
 Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification.DisplayName.init -> void
 Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification.Equals(Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification? other) -> bool
 Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification.FileSnapshotTrackerFactory.get -> Nickelony.Toolkit.FileWatching.FileSnapshotTrackerFactory!
 Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification.FileSnapshotTrackerFactory.init -> void
-Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification.FileWatchSupervisorSpecification(string! WorkspaceRootDirectoryPath, string! DisplayName, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileWatching.FileWatchSpecification>! WatchSpecifications, Nickelony.Toolkit.FileWatching.FileWatcherFactory! FileWatcherFactory, Nickelony.Toolkit.FileWatching.FileSnapshotTrackerFactory! FileSnapshotTrackerFactory) -> void
+Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification.FileWatchSupervisorSpecification(string! RootFolderPath, string! DisplayName, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileWatching.FileWatchSpecification>! WatchSpecifications, Nickelony.Toolkit.FileWatching.FileWatcherFactory! FileWatcherFactory, Nickelony.Toolkit.FileWatching.FileSnapshotTrackerFactory! FileSnapshotTrackerFactory) -> void
 Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification.FileWatcherFactory.get -> Nickelony.Toolkit.FileWatching.FileWatcherFactory!
 Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification.FileWatcherFactory.init -> void
 Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification.WatchSpecifications.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileWatching.FileWatchSpecification>!
 Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification.WatchSpecifications.init -> void
-Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification.WorkspaceRootDirectoryPath.get -> string!
-Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification.WorkspaceRootDirectoryPath.init -> void
+Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification.RootFolderPath.get -> string!
+Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification.RootFolderPath.init -> void
 Nickelony.Toolkit.FileWatching.FileWatcher
 Nickelony.Toolkit.FileWatching.FileWatcher.Dispose() -> void
 Nickelony.Toolkit.FileWatching.FileWatcher.DisposeAsync() -> System.Threading.Tasks.ValueTask
-Nickelony.Toolkit.FileWatching.FileWatcher.FileWatcher(string! workspaceRootDirectoryPath, System.Func<Nickelony.Toolkit.FileWatching.FileChangeBatch!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! dispatchAsync, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileWatching.FileWatchSpecification>! watchSpecifications, System.Action<Nickelony.Toolkit.FileWatching.FileWatcher!, System.Exception?>? onWatcherFailed = null, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy? pathComparison = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+Nickelony.Toolkit.FileWatching.FileWatcher.FileWatcher(string! rootFolderPath, System.Func<Nickelony.Toolkit.FileWatching.FileChangeBatch!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! dispatchAsync, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileWatching.FileWatchSpecification>! watchSpecifications, System.Action<Nickelony.Toolkit.FileWatching.FileWatcher!, System.Exception?>? onWatcherFailed = null, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy? pathComparison = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
 Nickelony.Toolkit.FileWatching.FileWatcher.Start() -> Nickelony.Toolkit.FileWatching.FileWatcherStartResult
 Nickelony.Toolkit.FileWatching.FileWatcherFactory
 Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome
@@ -115,7 +115,7 @@ Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome.AlreadyRunning = 2 -> Nic
 Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome.Disposed = 3 -> Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome
 Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome.Started = 1 -> Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome
 Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome.StartupFailed = 5 -> Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome
-Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome.WorkspaceRootMissing = 4 -> Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome
+Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome.RootFolderMissing = 4 -> Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome
 Nickelony.Toolkit.FileWatching.FileWatcherStartResult
 Nickelony.Toolkit.FileWatching.FileWatcherStartResult.Deconstruct(out Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome Outcome, out System.Exception? StartupException) -> void
 Nickelony.Toolkit.FileWatching.FileWatcherStartResult.Equals(Nickelony.Toolkit.FileWatching.FileWatcherStartResult other) -> bool
@@ -160,8 +160,8 @@ static Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification.operator 
 static Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification.operator ==(Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification? left, Nickelony.Toolkit.FileWatching.FileWatchSupervisorSpecification? right) -> bool
 static Nickelony.Toolkit.FileWatching.FileWatcherStartResult.operator !=(Nickelony.Toolkit.FileWatching.FileWatcherStartResult left, Nickelony.Toolkit.FileWatching.FileWatcherStartResult right) -> bool
 static Nickelony.Toolkit.FileWatching.FileWatcherStartResult.operator ==(Nickelony.Toolkit.FileWatching.FileWatcherStartResult left, Nickelony.Toolkit.FileWatching.FileWatcherStartResult right) -> bool
-virtual Nickelony.Toolkit.FileWatching.FileSnapshotTrackerFactory.Invoke(string! workspaceRootDirectoryPath, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileWatching.FileWatchSpecification>! watchSpecifications) -> Nickelony.Toolkit.FileWatching.IFileSnapshotTracker!
-virtual Nickelony.Toolkit.FileWatching.FileWatcherFactory.Invoke(string! workspaceRootDirectoryPath, System.Func<Nickelony.Toolkit.FileWatching.FileChangeBatch!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! dispatchAsync, System.Action<Nickelony.Toolkit.FileWatching.IFileWatcher!, System.Exception?>! onWatcherFailed) -> Nickelony.Toolkit.FileWatching.IFileWatcher!
+virtual Nickelony.Toolkit.FileWatching.FileSnapshotTrackerFactory.Invoke(string! rootFolderPath, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileWatching.FileWatchSpecification>! watchSpecifications) -> Nickelony.Toolkit.FileWatching.IFileSnapshotTracker!
+virtual Nickelony.Toolkit.FileWatching.FileWatcherFactory.Invoke(string! rootFolderPath, System.Func<Nickelony.Toolkit.FileWatching.FileChangeBatch!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! dispatchAsync, System.Action<Nickelony.Toolkit.FileWatching.IFileWatcher!, System.Exception?>! onWatcherFailed) -> Nickelony.Toolkit.FileWatching.IFileWatcher!
 ~override Nickelony.Toolkit.FileWatching.FileChange.Equals(object obj) -> bool
 ~override Nickelony.Toolkit.FileWatching.FileChange.ToString() -> string
 ~override Nickelony.Toolkit.FileWatching.FileSnapshotEntry.Equals(object obj) -> bool

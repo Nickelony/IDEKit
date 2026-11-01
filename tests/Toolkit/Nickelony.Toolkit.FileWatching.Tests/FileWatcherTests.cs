@@ -8,14 +8,14 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task DispatchPendingChangesForTestAsync_PreservesDeleteThenCreatePairForSamePath()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherCoalesce_");
+		using var folder = new TemporaryDirectory("FileWatcherCoalesce_");
 
-		string workspaceRoot = workspace.Path;
+		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
 		FileChangeBatch? dispatchedBatch = null;
 
 		await using var watcher = new FileWatcher(
-			workspaceRoot,
+			rootFolder,
 
 			(batch, _) =>
 			{
@@ -26,7 +26,7 @@ public sealed class FileWatcherTests
 			watchSpecifications
 		);
 
-		string filePath = Path.Combine(workspaceRoot, "test.ext");
+		string filePath = Path.Combine(rootFolder, "test.ext");
 
 		QueueChangeForTest(watcher, filePath, FileChangeKind.Deleted);
 		QueueChangeForTest(watcher, filePath, FileChangeKind.Created);
@@ -44,16 +44,16 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task DispatchPendingChangesForTestAsync_NormalizesEquivalentPathFormsBeforeCoalescing()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherNormalize_");
+		using var folder = new TemporaryDirectory("FileWatcherNormalize_");
 
-		string workspaceRoot = workspace.Path;
+		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
 		FileChangeBatch? dispatchedBatch = null;
 
-		Directory.CreateDirectory(Path.Combine(workspaceRoot, "Scripts"));
+		Directory.CreateDirectory(Path.Combine(rootFolder, "Scripts"));
 
 		await using var watcher = new FileWatcher(
-			workspaceRoot,
+			rootFolder,
 
 			(batch, _) =>
 			{
@@ -64,7 +64,7 @@ public sealed class FileWatcherTests
 			watchSpecifications
 		);
 
-		string normalizedPath = Path.Combine(workspaceRoot, "Scripts", "test.ext");
+		string normalizedPath = Path.Combine(rootFolder, "Scripts", "test.ext");
 		string alternatePath = normalizedPath.Replace(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
 
 		QueueChangeForTest(watcher, normalizedPath, FileChangeKind.Changed);
@@ -81,15 +81,15 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task DispatchPendingChangesForTestAsync_WhenDeleteCreateRetryIsNeeded_PreservesBothEntries()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherRetryPair_");
+		using var folder = new TemporaryDirectory("FileWatcherRetryPair_");
 
-		string workspaceRoot = workspace.Path;
+		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
 		FileChangeBatch? dispatchedBatch = null;
 		int dispatchAttemptCount = 0;
 
 		await using var watcher = new FileWatcher(
-			workspaceRoot,
+			rootFolder,
 
 			(batch, _) =>
 			{
@@ -105,7 +105,7 @@ public sealed class FileWatcherTests
 			watchSpecifications
 		);
 
-		string filePath = Path.Combine(workspaceRoot, "test.ext");
+		string filePath = Path.Combine(rootFolder, "test.ext");
 
 		QueueChangeForTest(watcher, filePath, FileChangeKind.Deleted);
 		QueueChangeForTest(watcher, filePath, FileChangeKind.Created);
@@ -121,19 +121,19 @@ public sealed class FileWatcherTests
 	}
 
 	[TestMethod]
-	public void Start_MissingWorkspaceRoot_ReportsMissingRootWithoutStartingWatchers()
+	public void Start_MissingRootFolder_ReportsMissingRootWithoutStartingWatchers()
 	{
-		string workspaceRoot = Path.Combine(Path.GetTempPath(), "WorkspaceFileWatcherMissing_" + Guid.NewGuid().ToString("N"));
+		string rootFolder = Path.Combine(Path.GetTempPath(), "FileWatcherMissing_" + Guid.NewGuid().ToString("N"));
 
 		using var watcher = new FileWatcher(
-			workspaceRoot,
+			rootFolder,
 			(_, _) => Task.CompletedTask,
 			[new FileWatchSpecification("*.ext", IncludeSubdirectories: true)]
 		);
 
 		FileWatcherStartResult startResult = watcher.Start();
 
-		Assert.AreEqual(FileWatcherStartOutcome.WorkspaceRootMissing, startResult.Outcome);
+		Assert.AreEqual(FileWatcherStartOutcome.RootFolderMissing, startResult.Outcome);
 		Assert.IsNull(startResult.StartupException);
 		Assert.AreEqual(0, watcher.ActiveWatcherCount);
 	}
@@ -141,11 +141,11 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public void Start_FileSystemWatcherFactoryThrows_ReturnsStartupFailedAndException()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherFactoryThrow_");
-		string workspaceRoot = workspace.Path;
+		using var folder = new TemporaryDirectory("FileWatcherFactoryThrow_");
+		string rootFolder = folder.Path;
 
 		using var watcher = new FileWatcher(
-			workspaceRootDirectoryPath: workspaceRoot,
+			rootFolderPath: rootFolder,
 			dispatchAsync: (_, _) => Task.CompletedTask,
 			watchSpecifications: [new FileWatchSpecification("*.ext", IncludeSubdirectories: false)],
 			createFileSystemWatcher: static (_, _) => throw new InvalidOperationException("Simulated watcher creation failure.")
@@ -161,11 +161,11 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public void Start_FileSystemWatcherFactoryReturnsNull_ReturnsStartupFailedAndDisposesWatcher()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherFactoryNull_");
-		string workspaceRoot = workspace.Path;
+		using var folder = new TemporaryDirectory("FileWatcherFactoryNull_");
+		string rootFolder = folder.Path;
 
 		using var watcher = new FileWatcher(
-			workspaceRootDirectoryPath: workspaceRoot,
+			rootFolderPath: rootFolder,
 			dispatchAsync: (_, _) => Task.CompletedTask,
 			watchSpecifications: [new FileWatchSpecification("*.ext", IncludeSubdirectories: false)],
 			createFileSystemWatcher: static (_, _) => null!
@@ -181,9 +181,9 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public void Start_WhenAWatcherReportsAnErrorWhileItIsStarting_StopsAndNotifiesInsteadOfDroppingTheError()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherActivationError_");
+		using var folder = new TemporaryDirectory("FileWatcherActivationError_");
 
-		string workspaceRoot = workspace.Path;
+		string rootFolder = folder.Path;
 		int watcherFailedCallCount = 0;
 
 		FileWatcher watcher = null!;
@@ -191,7 +191,7 @@ public sealed class FileWatcherTests
 		// Raise the error inside the exact window between registering the watcher and activating it: a watcher that
 		// is not registered yet is treated as an unknown (superseded) watcher and its failure would be dropped.
 		watcher = new FileWatcher(
-			workspaceRootDirectoryPath: workspaceRoot,
+			rootFolderPath: rootFolder,
 			dispatchAsync: (_, _) => Task.CompletedTask,
 			watchSpecifications: [new FileWatchSpecification("*.ext", IncludeSubdirectories: false)],
 			onWatcherFailed: (_, _) => Interlocked.Increment(ref watcherFailedCallCount)
@@ -217,11 +217,11 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public void HandleWatcherFailure_ForAWatcherOutsideTheCurrentSet_IsIgnored()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherSuperseded_");
+		using var folder = new TemporaryDirectory("FileWatcherSuperseded_");
 		int watcherFailedCallCount = 0;
 
 		using var watcher = new FileWatcher(
-			workspaceRootDirectoryPath: workspace.Path,
+			rootFolderPath: folder.Path,
 			dispatchAsync: (_, _) => Task.CompletedTask,
 			watchSpecifications: [new FileWatchSpecification("*.ext", IncludeSubdirectories: false)],
 			onWatcherFailed: (_, _) => Interlocked.Increment(ref watcherFailedCallCount)
@@ -242,11 +242,11 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public void Start_AfterStartupFailureOnSameInstance_ReturnsDisposed()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherRetryAfterFailure_");
-		string workspaceRoot = workspace.Path;
+		using var folder = new TemporaryDirectory("FileWatcherRetryAfterFailure_");
+		string rootFolder = folder.Path;
 
 		using var watcher = new FileWatcher(
-			workspaceRootDirectoryPath: workspaceRoot,
+			rootFolderPath: rootFolder,
 			dispatchAsync: (_, _) => Task.CompletedTask,
 			watchSpecifications: [new FileWatchSpecification("*.ext", IncludeSubdirectories: false)],
 			createFileSystemWatcher: static (_, _) => throw new InvalidOperationException("Simulated watcher creation failure.")
@@ -265,9 +265,9 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task DispatchPendingChangesForTestAsync_WhenDispatchFails_RetainsBatchForRetry()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherRetry_");
+		using var folder = new TemporaryDirectory("FileWatcherRetry_");
 
-		string workspaceRoot = workspace.Path;
+		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
 		FileChangeBatch? dispatchedBatch = null;
 		int dispatchAttemptCount = 0;
@@ -275,7 +275,7 @@ public sealed class FileWatcherTests
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
 		await using var watcher = new FileWatcher(
-			workspaceRootDirectoryPath: workspaceRoot,
+			rootFolderPath: rootFolder,
 
 			dispatchAsync: (batch, _) =>
 			{
@@ -292,7 +292,7 @@ public sealed class FileWatcherTests
 			logger: logger.CreateLogger<FileWatcher>()
 		);
 
-		string filePath = Path.Combine(workspaceRoot, "test.ext");
+		string filePath = Path.Combine(rootFolder, "test.ext");
 
 		QueueChangeForTest(watcher, filePath, FileChangeKind.Changed);
 
@@ -307,9 +307,9 @@ public sealed class FileWatcherTests
 
 		Assert.Contains(
 			log =>
-				log.Contains("Workspace file watcher dispatch failed", StringComparison.OrdinalIgnoreCase)
+				log.Contains("File watcher dispatch failed", StringComparison.OrdinalIgnoreCase)
 				&& log.Contains("Simulated dispatch failure.", StringComparison.Ordinal)
-				&& log.Contains(workspaceRoot, StringComparison.OrdinalIgnoreCase)
+				&& log.Contains(rootFolder, StringComparison.OrdinalIgnoreCase)
 				&& log.Contains("1 queued change", StringComparison.OrdinalIgnoreCase),
 
 			logger.Logs,
@@ -320,9 +320,9 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task DispatchPendingChangesForTestAsync_WhenDispatchIsCanceled_RetainsBatchForRetry()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherCanceled_");
+		using var folder = new TemporaryDirectory("FileWatcherCanceled_");
 
-		string workspaceRoot = workspace.Path;
+		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
 		FileChangeBatch? dispatchedBatch = null;
 		int dispatchAttemptCount = 0;
@@ -330,7 +330,7 @@ public sealed class FileWatcherTests
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
 		await using var watcher = new FileWatcher(
-			workspaceRootDirectoryPath: workspaceRoot,
+			rootFolderPath: rootFolder,
 
 			dispatchAsync: (batch, _) =>
 			{
@@ -347,7 +347,7 @@ public sealed class FileWatcherTests
 			logger: logger.CreateLogger<FileWatcher>()
 		);
 
-		string filePath = Path.Combine(workspaceRoot, "test.ext");
+		string filePath = Path.Combine(rootFolder, "test.ext");
 
 		QueueChangeForTest(watcher, filePath, FileChangeKind.Changed);
 
@@ -362,7 +362,7 @@ public sealed class FileWatcherTests
 
 		Assert.Contains(
 			log =>
-				log.Contains("Workspace file watcher dispatch failed", StringComparison.OrdinalIgnoreCase)
+				log.Contains("File watcher dispatch failed", StringComparison.OrdinalIgnoreCase)
 				&& log.Contains("Simulated dispatch cancellation.", StringComparison.Ordinal)
 				&& log.Contains("retrying in 250 ms", StringComparison.OrdinalIgnoreCase),
 
@@ -374,23 +374,23 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task DispatchPendingChangesForTestAsync_WhenDispatchKeepsFailing_LogsBoundedRetryAndGivesUp()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherBackoff_");
+		using var folder = new TemporaryDirectory("FileWatcherBackoff_");
 
-		string workspaceRoot = workspace.Path;
+		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
 		int watcherFailedCallCount = 0;
 
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
 		await using var watcher = new FileWatcher(
-			workspaceRootDirectoryPath: workspaceRoot,
+			rootFolderPath: rootFolder,
 			dispatchAsync: (_, _) => throw new IOException("Persistent dispatch failure."),
 			watchSpecifications,
 			onWatcherFailed: (_, _) => Interlocked.Increment(ref watcherFailedCallCount),
 			logger: logger.CreateLogger<FileWatcher>()
 		);
 
-		string filePath = Path.Combine(workspaceRoot, "test.ext");
+		string filePath = Path.Combine(rootFolder, "test.ext");
 
 		QueueChangeForTest(watcher, filePath, FileChangeKind.Changed);
 
@@ -428,9 +428,9 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task DispatchPendingChangesForTestAsync_WhenDispatchKeepsFailing_ReportsWatcherFailureAfterBoundedRetries()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherEscalate_");
+		using var folder = new TemporaryDirectory("FileWatcherEscalate_");
 
-		string workspaceRoot = workspace.Path;
+		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
 		int watcherFailedCallCount = 0;
 		Exception? reportedException = null;
@@ -438,7 +438,7 @@ public sealed class FileWatcherTests
 		var watcherFailed = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		await using var watcher = new FileWatcher(
-			workspaceRootDirectoryPath: workspaceRoot,
+			rootFolderPath: rootFolder,
 			dispatchAsync: (_, _) => throw new IOException("Persistent dispatch failure."),
 			watchSpecifications,
 
@@ -452,7 +452,7 @@ public sealed class FileWatcherTests
 
 		Assert.AreEqual(FileWatcherStartOutcome.Started, watcher.Start().Outcome);
 
-		string filePath = Path.Combine(workspaceRoot, "test.ext");
+		string filePath = Path.Combine(rootFolder, "test.ext");
 
 		QueueChangeForTest(watcher, filePath, FileChangeKind.Changed);
 
@@ -470,16 +470,16 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task DispatchPendingChangesForTestAsync_WhenDispatchEscalates_StopsWatchingAndDropsTheBatch()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherEscalationDrop_");
+		using var folder = new TemporaryDirectory("FileWatcherEscalationDrop_");
 
-		string workspaceRoot = workspace.Path;
+		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
 
 		int watcherFailedCallCount = 0;
 		int dispatchAttemptCount = 0;
 
 		await using var watcher = new FileWatcher(
-			workspaceRootDirectoryPath: workspaceRoot,
+			rootFolderPath: rootFolder,
 
 			dispatchAsync: (_, _) =>
 			{
@@ -493,7 +493,7 @@ public sealed class FileWatcherTests
 
 		Assert.AreEqual(FileWatcherStartOutcome.Started, watcher.Start().Outcome);
 
-		string filePath = Path.Combine(workspaceRoot, "test.ext");
+		string filePath = Path.Combine(rootFolder, "test.ext");
 
 		QueueChangeForTest(watcher, filePath, FileChangeKind.Changed);
 
@@ -514,16 +514,16 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task Dispose_DuringActiveDispatch_DoesNotFaultDispatch()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherDispose_");
+		using var folder = new TemporaryDirectory("FileWatcherDispose_");
 
-		string workspaceRoot = workspace.Path;
+		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
 
 		var dispatchStarted = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var allowDispatchToFinish = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		await using var watcher = new FileWatcher(
-			workspaceRoot,
+			rootFolder,
 
 			async (_, _) =>
 			{
@@ -534,7 +534,7 @@ public sealed class FileWatcherTests
 			watchSpecifications
 		);
 
-		QueueChangeForTest(watcher, Path.Combine(workspaceRoot, "test.ext"), FileChangeKind.Changed);
+		QueueChangeForTest(watcher, Path.Combine(rootFolder, "test.ext"), FileChangeKind.Changed);
 		Task dispatchTask = DispatchPendingChangesForTestAsync(watcher);
 
 		Task completedTask = await Task.WhenAny(dispatchStarted.Task, Task.Delay(TimeSpan.FromSeconds(5), TestContext.CancellationToken))
@@ -556,9 +556,9 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task DispatchPendingChangesForTestAsync_WhenDispatchFailsAfterDisposal_DropsTheDrainedBatch()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherDisposeNoFlush_");
+		using var folder = new TemporaryDirectory("FileWatcherDisposeNoFlush_");
 
-		string workspaceRoot = workspace.Path;
+		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
 
 		var dispatchStarted = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -568,7 +568,7 @@ public sealed class FileWatcherTests
 		int dispatchAttemptCount = 0;
 
 		await using var watcher = new FileWatcher(
-			workspaceRoot,
+			rootFolder,
 
 			async (batch, _) =>
 			{
@@ -588,7 +588,7 @@ public sealed class FileWatcherTests
 			watchSpecifications
 		);
 
-		string filePath = Path.Combine(workspaceRoot, "test.ext");
+		string filePath = Path.Combine(rootFolder, "test.ext");
 
 		QueueChangeForTest(watcher, filePath, FileChangeKind.Changed);
 		Task dispatchTask = DispatchPendingChangesForTestAsync(watcher);
@@ -611,9 +611,9 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task DisposeAsync_DuringActiveDispatch_DropsRequeuedBatch()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherDisposeRetry_");
+		using var folder = new TemporaryDirectory("FileWatcherDisposeRetry_");
 
-		string workspaceRoot = workspace.Path;
+		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
 
 		var dispatchStarted = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -623,7 +623,7 @@ public sealed class FileWatcherTests
 		int dispatchAttemptCount = 0;
 
 		await using var watcher = new FileWatcher(
-			workspaceRoot,
+			rootFolder,
 
 			async (batch, _) =>
 			{
@@ -643,7 +643,7 @@ public sealed class FileWatcherTests
 			watchSpecifications
 		);
 
-		string filePath = Path.Combine(workspaceRoot, "test.ext");
+		string filePath = Path.Combine(rootFolder, "test.ext");
 
 		QueueChangeForTest(watcher, filePath, FileChangeKind.Changed);
 		Task dispatchTask = DispatchPendingChangesForTestAsync(watcher);
@@ -666,16 +666,16 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task DisposeAsync_ConcurrentCallers_BothCompleteWithoutFaults()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherConcurrentDispose_");
+		using var folder = new TemporaryDirectory("FileWatcherConcurrentDispose_");
 
-		string workspaceRoot = workspace.Path;
+		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
 
 		var dispatchStarted = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var allowDispatchToFinish = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		await using var watcher = new FileWatcher(
-			workspaceRoot,
+			rootFolder,
 
 			async (_, _) =>
 			{
@@ -686,7 +686,7 @@ public sealed class FileWatcherTests
 			watchSpecifications
 		);
 
-		QueueChangeForTest(watcher, Path.Combine(workspaceRoot, "test.ext"), FileChangeKind.Changed);
+		QueueChangeForTest(watcher, Path.Combine(rootFolder, "test.ext"), FileChangeKind.Changed);
 		Task dispatchTask = DispatchPendingChangesForTestAsync(watcher);
 
 		await dispatchStarted.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
@@ -708,14 +708,14 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task Dispose_WithinDispatchCallback_CompletesWithoutBlockingDispatch()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherReentrant_");
+		using var folder = new TemporaryDirectory("FileWatcherReentrant_");
 
-		string workspaceRoot = workspace.Path;
+		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
 		FileWatcher? watcher = null;
 
 		watcher = new FileWatcher(
-			workspaceRoot,
+			rootFolder,
 
 			(_, _) =>
 			{
@@ -727,7 +727,7 @@ public sealed class FileWatcherTests
 			watchSpecifications
 		);
 
-		QueueChangeForTest(watcher, Path.Combine(workspaceRoot, "test.ext"), FileChangeKind.Changed);
+		QueueChangeForTest(watcher, Path.Combine(rootFolder, "test.ext"), FileChangeKind.Changed);
 
 		Task dispatchTask = DispatchPendingChangesForTestAsync(watcher);
 
@@ -739,9 +739,9 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task Dispose_DuringActiveDispatch_CancelsTheDispatchCancellationToken()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherDisposeToken_");
+		using var folder = new TemporaryDirectory("FileWatcherDisposeToken_");
 
-		string workspaceRoot = workspace.Path;
+		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
 
 		var dispatchStarted = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -749,7 +749,7 @@ public sealed class FileWatcherTests
 		var allowDispatchToFinish = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		await using var watcher = new FileWatcher(
-			workspaceRoot,
+			rootFolder,
 
 			async (_, cancellationToken) =>
 			{
@@ -765,7 +765,7 @@ public sealed class FileWatcherTests
 			watchSpecifications
 		);
 
-		QueueChangeForTest(watcher, Path.Combine(workspaceRoot, "test.ext"), FileChangeKind.Changed);
+		QueueChangeForTest(watcher, Path.Combine(rootFolder, "test.ext"), FileChangeKind.Changed);
 		Task dispatchTask = DispatchPendingChangesForTestAsync(watcher);
 
 		await dispatchStarted.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
@@ -783,9 +783,9 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task ReportErrorForTest_WithPendingChanges_WaitsForFailureHandlerBeforeRecoveryDispatch()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherRecoveryOrdering_");
+		using var folder = new TemporaryDirectory("FileWatcherRecoveryOrdering_");
 
-		string workspaceRoot = workspace.Path;
+		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
 
 		var failureHandlerEntered = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -795,7 +795,7 @@ public sealed class FileWatcherTests
 		int dispatchObservedBeforeFailureHandlerFinished = 0;
 
 		await using var watcher = new FileWatcher(
-			workspaceRootDirectoryPath: workspaceRoot,
+			rootFolderPath: rootFolder,
 
 			dispatchAsync: (_, _) =>
 			{
@@ -817,7 +817,7 @@ public sealed class FileWatcherTests
 
 		Assert.AreEqual(FileWatcherStartOutcome.Started, watcher.Start().Outcome);
 
-		QueueChangeForTest(watcher, Path.Combine(workspaceRoot, "test.ext"), FileChangeKind.Changed);
+		QueueChangeForTest(watcher, Path.Combine(rootFolder, "test.ext"), FileChangeKind.Changed);
 		var errorTask = Task.Run(() => ReportErrorForTest(watcher, new IOException("Simulated watcher failure.")), TestContext.CancellationToken);
 
 		await failureHandlerEntered.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
@@ -835,14 +835,14 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public void Dispose_WhenPendingChangesExistAndNoDispatchIsActive_DropsBufferedBatch()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherDisposeFlush_");
+		using var folder = new TemporaryDirectory("FileWatcherDisposeFlush_");
 
-		string workspaceRoot = workspace.Path;
+		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
 		FileChangeBatch? dispatchedBatch = null;
 
 		using var watcher = new FileWatcher(
-			workspaceRoot,
+			rootFolder,
 
 			(batch, _) =>
 			{
@@ -853,7 +853,7 @@ public sealed class FileWatcherTests
 			watchSpecifications
 		);
 
-		QueueChangeForTest(watcher, Path.Combine(workspaceRoot, "test.ext"), FileChangeKind.Changed);
+		QueueChangeForTest(watcher, Path.Combine(rootFolder, "test.ext"), FileChangeKind.Changed);
 
 		watcher.Dispose();
 
@@ -863,9 +863,9 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public void Dispose_WhenBufferedChangesExist_DoesNotDeadlockCallerContext()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherDisposeContext_");
+		using var folder = new TemporaryDirectory("FileWatcherDisposeContext_");
 
-		string workspaceRoot = workspace.Path;
+		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
 
 		var disposeCompleted = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -877,9 +877,9 @@ public sealed class FileWatcherTests
 
 			try
 			{
-				using var watcher = new FileWatcher(workspaceRoot, async (_, _) => await Task.Yield(), watchSpecifications);
+				using var watcher = new FileWatcher(rootFolder, async (_, _) => await Task.Yield(), watchSpecifications);
 
-				QueueChangeForTest(watcher, Path.Combine(workspaceRoot, "test.ext"), FileChangeKind.Changed);
+				QueueChangeForTest(watcher, Path.Combine(rootFolder, "test.ext"), FileChangeKind.Changed);
 
 				watcher.Dispose();
 				disposeCompleted.TrySetResult(true);
@@ -908,11 +908,11 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public void Start_UsesConfiguredWatchSpecifications()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherSpecs_");
-		string workspaceRoot = workspace.Path;
+		using var folder = new TemporaryDirectory("FileWatcherSpecs_");
+		string rootFolder = folder.Path;
 
 		using var watcher = new FileWatcher(
-			workspaceRoot,
+			rootFolder,
 			(_, _) => Task.CompletedTask,
 
 			watchSpecifications:
@@ -929,13 +929,13 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task ReportErrorForTest_ConcurrentWithDispose_LeavesNoActiveWatchers()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherErrorDispose_");
-		string workspaceRoot = workspace.Path;
+		using var folder = new TemporaryDirectory("FileWatcherErrorDispose_");
+		string rootFolder = folder.Path;
 
 		for (int i = 0; i < 50; i++)
 		{
 			await using var watcher = new FileWatcher(
-				workspaceRoot,
+				rootFolder,
 				(_, _) => Task.CompletedTask,
 				[new FileWatchSpecification("*.ext", IncludeSubdirectories: true)]
 			);
@@ -965,14 +965,14 @@ public sealed class FileWatcherTests
 		// observed callback instead of forcing every iteration to win the race.
 		for (int iteration = 0; iteration < 10 && observedFailureCount == 0; iteration++)
 		{
-			using var workspace = new TemporaryDirectory("WorkspaceFileWatcherRealError_");
-			string watchedDirectory = Path.Combine(workspace.Path, "watched");
+			using var folder = new TemporaryDirectory("FileWatcherRealError_");
+			string watchedDirectory = Path.Combine(folder.Path, "watched");
 			Directory.CreateDirectory(watchedDirectory);
 
 			var failureObserved = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 			await using var watcher = new FileWatcher(
-				workspaceRootDirectoryPath: watchedDirectory,
+				rootFolderPath: watchedDirectory,
 				dispatchAsync: (_, _) => Task.CompletedTask,
 				watchSpecifications: [new FileWatchSpecification("*.ext", IncludeSubdirectories: true)],
 				onWatcherFailed: (_, _) => failureObserved.TrySetResult(true)
@@ -1004,12 +1004,12 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public void ReportErrorForTest_WhenFailureHandlerThrows_LogsWarningAndStopsWatching()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatchFailureCallback_");
-		string workspaceRoot = workspace.Path;
+		using var folder = new TemporaryDirectory("FileWatchFailureCallback_");
+		string rootFolder = folder.Path;
 		using var logger = new RecordingLogger(LogLevel.Warning);
 
 		using var watcher = new FileWatcher(
-			workspaceRootDirectoryPath: workspaceRoot,
+			rootFolderPath: rootFolder,
 			dispatchAsync: (_, _) => Task.CompletedTask,
 			watchSpecifications: [new FileWatchSpecification("*.ext", IncludeSubdirectories: true)],
 			onWatcherFailed: (_, _) => throw new InvalidOperationException("Simulated watcher failure callback exception."),
@@ -1024,7 +1024,7 @@ public sealed class FileWatcherTests
 
 		Assert.Contains(
 			log =>
-				log.Contains("Workspace watcher failure handler threw.", StringComparison.OrdinalIgnoreCase)
+				log.Contains("File watcher failure handler threw.", StringComparison.OrdinalIgnoreCase)
 				&& log.Contains("Simulated watcher failure callback exception.", StringComparison.Ordinal),
 
 			logger.Logs,
@@ -1035,13 +1035,13 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public void Start_AfterFailure_ResetsFailureReportingForNextFailureSequence()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherRestart_");
+		using var folder = new TemporaryDirectory("FileWatcherRestart_");
 
-		string workspaceRoot = workspace.Path;
+		string rootFolder = folder.Path;
 		int failureCount = 0;
 
 		using var watcher = new FileWatcher(
-			workspaceRootDirectoryPath: workspaceRoot,
+			rootFolderPath: rootFolder,
 			dispatchAsync: (_, _) => Task.CompletedTask,
 			watchSpecifications: [new FileWatchSpecification("*.ext", IncludeSubdirectories: true)],
 			onWatcherFailed: (_, _) => failureCount++
@@ -1065,13 +1065,13 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task Start_ConcurrentWithDispose_LeavesNoActiveWatchers()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherStartDispose_");
-		string workspaceRoot = workspace.Path;
+		using var folder = new TemporaryDirectory("FileWatcherStartDispose_");
+		string rootFolder = folder.Path;
 
 		for (int i = 0; i < 50; i++)
 		{
 			var watcher = new FileWatcher(
-				workspaceRoot,
+				rootFolder,
 				(_, _) => Task.CompletedTask,
 				[new FileWatchSpecification("*.ext", IncludeSubdirectories: true)]
 			);
@@ -1092,10 +1092,10 @@ public sealed class FileWatcherTests
 	[OSCondition(OperatingSystems.Windows)]
 	public void Start_WhenAlreadyStarted_ReportsAlreadyRunning()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherAlreadyRunning_");
+		using var folder = new TemporaryDirectory("FileWatcherAlreadyRunning_");
 
 		using var watcher = new FileWatcher(
-			workspace.Path,
+			folder.Path,
 			(_, _) => Task.CompletedTask,
 			[new FileWatchSpecification("*.ext", IncludeSubdirectories: true)]
 		);
@@ -1110,13 +1110,13 @@ public sealed class FileWatcherTests
 	[Timeout(120000, CooperativeCancellation = true)]
 	public async Task Start_RealFileSystemWatcher_ForwardsCreatedFileThroughDebouncedDispatch()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherRealEvents_");
+		using var folder = new TemporaryDirectory("FileWatcherRealEvents_");
 		var dispatchedBatch = new TaskCompletionSource<FileChangeBatch>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		string filePath = Path.Combine(workspace.Path, "created.ext");
+		string filePath = Path.Combine(folder.Path, "created.ext");
 
 		await using var watcher = new FileWatcher(
-			workspace.Path,
+			folder.Path,
 
 			(batch, _) =>
 			{
@@ -1147,16 +1147,16 @@ public sealed class FileWatcherTests
 	[Timeout(120000, CooperativeCancellation = true)]
 	public async Task Start_RealFileSystemWatcher_ForwardsRenamedFileThroughDebouncedDispatch()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherRealRename_");
+		using var folder = new TemporaryDirectory("FileWatcherRealRename_");
 
-		string originalPath = Path.Combine(workspace.Path, "original.ext");
-		string renamedPath = Path.Combine(workspace.Path, "renamed.ext");
+		string originalPath = Path.Combine(folder.Path, "original.ext");
+		string renamedPath = Path.Combine(folder.Path, "renamed.ext");
 		string normalizedRenamedPath = LocalPath.Normalize(renamedPath);
 
 		var renamedEndpointDispatched = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		await using var watcher = new FileWatcher(
-			workspace.Path,
+			folder.Path,
 
 			(batch, _) =>
 			{
@@ -1189,17 +1189,17 @@ public sealed class FileWatcherTests
 	[Timeout(120000, CooperativeCancellation = true)]
 	public async Task Start_RealFileSystemWatcher_RenameIntoTheWatchedSet_SuppressesTheNonMatchingEndpoint()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherRealRenameFilterIn_");
+		using var folder = new TemporaryDirectory("FileWatcherRealRenameFilterIn_");
 
-		string originalPath = Path.Combine(workspace.Path, "original.other");
-		string renamedPath = Path.Combine(workspace.Path, "renamed.ext");
+		string originalPath = Path.Combine(folder.Path, "original.other");
+		string renamedPath = Path.Combine(folder.Path, "renamed.ext");
 		string normalizedOriginalPath = LocalPath.Normalize(originalPath);
 		string normalizedRenamedPath = LocalPath.Normalize(renamedPath);
 
 		var matchingEndpointDispatched = new TaskCompletionSource<FileChangeBatch>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		await using var watcher = new FileWatcher(
-			workspace.Path,
+			folder.Path,
 
 			(batch, _) =>
 			{
@@ -1249,17 +1249,17 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public void Constructor_WithEmptyWatchSpecifications_ThrowsArgumentException()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherValidation_");
-		Assert.ThrowsExactly<ArgumentException>(() => new FileWatcher(workspace.Path, (_, _) => Task.CompletedTask, []));
+		using var folder = new TemporaryDirectory("FileWatcherValidation_");
+		Assert.ThrowsExactly<ArgumentException>(() => new FileWatcher(folder.Path, (_, _) => Task.CompletedTask, []));
 	}
 
 	[TestMethod]
 	public void Start_ThroughTheInterface_ReportsStartedThenAlreadyRunning_AndDisposeIsTerminal()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherInterface_");
+		using var folder = new TemporaryDirectory("FileWatcherInterface_");
 
 		IFileWatcher watcher = new FileWatcher(
-			workspace.Path,
+			folder.Path,
 			(_, _) => Task.CompletedTask,
 			[new FileWatchSpecification("*.ext", IncludeSubdirectories: false)]
 		);
@@ -1276,14 +1276,14 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task DisposeAsync_WhenALifetimeCancellationCallbackThrows_StillCompletesDisposal()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherThrowingCancelCallback_");
+		using var folder = new TemporaryDirectory("FileWatcherThrowingCancelCallback_");
 
-		string workspaceRoot = workspace.Path;
+		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
 		CancellationToken dispatchToken = default;
 
 		await using var watcher = new FileWatcher(
-			workspaceRoot,
+			rootFolder,
 
 			(_, cancellationToken) =>
 			{
@@ -1294,7 +1294,7 @@ public sealed class FileWatcherTests
 			watchSpecifications
 		);
 
-		QueueChangeForTest(watcher, Path.Combine(workspaceRoot, "test.ext"), FileChangeKind.Changed);
+		QueueChangeForTest(watcher, Path.Combine(rootFolder, "test.ext"), FileChangeKind.Changed);
 		await DispatchPendingChangesForTestAsync(watcher).ConfigureAwait(false);
 
 		using CancellationTokenRegistration registration = dispatchToken.Register(static () =>
@@ -1309,9 +1309,9 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task Dispose_DuringFailedDispatch_DropsTheDrainedBatch()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherDisposeRace_");
+		using var folder = new TemporaryDirectory("FileWatcherDisposeRace_");
 
-		string workspaceRoot = workspace.Path;
+		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
 
 		for (int iteration = 0; iteration < 25; iteration++)
@@ -1323,7 +1323,7 @@ public sealed class FileWatcherTests
 			int dispatchAttemptCount = 0;
 
 			var watcher = new FileWatcher(
-				workspaceRoot,
+				rootFolder,
 
 				async (batch, _) =>
 				{
@@ -1343,7 +1343,7 @@ public sealed class FileWatcherTests
 
 			try
 			{
-				string filePath = Path.Combine(workspaceRoot, "test.ext");
+				string filePath = Path.Combine(rootFolder, "test.ext");
 
 				QueueChangeForTest(watcher, filePath, FileChangeKind.Changed);
 				Task dispatchTask = DispatchPendingChangesForTestAsync(watcher);
@@ -1370,9 +1370,9 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task DispatchPendingChangesForTestAsync_WhenOwnerDisposesFromTheFailureNotification_DisposesWithoutThrowing()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherOwnerDisposeRecovery_");
+		using var folder = new TemporaryDirectory("FileWatcherOwnerDisposeRecovery_");
 
-		string workspaceRoot = workspace.Path;
+		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
 
 		var ownerNotified = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -1383,7 +1383,7 @@ public sealed class FileWatcherTests
 		try
 		{
 			watcher = new FileWatcher(
-				workspaceRootDirectoryPath: workspaceRoot,
+				rootFolderPath: rootFolder,
 				dispatchAsync: (_, _) => throw new IOException("Persistent dispatch failure."),
 				watchSpecifications,
 
@@ -1402,7 +1402,7 @@ public sealed class FileWatcherTests
 				}
 			);
 
-			QueueChangeForTest(watcher, Path.Combine(workspaceRoot, "test.ext"), FileChangeKind.Changed);
+			QueueChangeForTest(watcher, Path.Combine(rootFolder, "test.ext"), FileChangeKind.Changed);
 
 			for (int i = 0; i < 5; i++)
 				await DispatchPendingChangesForTestAsync(watcher).ConfigureAwait(false);
@@ -1423,16 +1423,16 @@ public sealed class FileWatcherTests
 	[TestMethod]
 	public async Task DispatchPendingChangesForTestAsync_WhenOwnerRestartsTheWatcher_NotifiesAgainAfterANewFailureSequence()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceFileWatcherEscalationRestart_");
+		using var folder = new TemporaryDirectory("FileWatcherEscalationRestart_");
 
-		string workspaceRoot = workspace.Path;
+		string rootFolder = folder.Path;
 		FileWatchSpecification[] watchSpecifications = [new("*.ext", IncludeSubdirectories: true)];
 		int notificationCount = 0;
 
 		var secondNotification = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		await using var watcher = new FileWatcher(
-			workspaceRootDirectoryPath: workspaceRoot,
+			rootFolderPath: rootFolder,
 			dispatchAsync: (_, _) => throw new IOException("Persistent dispatch failure."),
 			watchSpecifications,
 
@@ -1445,7 +1445,7 @@ public sealed class FileWatcherTests
 
 		Assert.AreEqual(FileWatcherStartOutcome.Started, watcher.Start().Outcome);
 
-		string filePath = Path.Combine(workspaceRoot, "test.ext");
+		string filePath = Path.Combine(rootFolder, "test.ext");
 
 		QueueChangeForTest(watcher, filePath, FileChangeKind.Changed);
 

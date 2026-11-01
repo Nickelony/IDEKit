@@ -19,7 +19,7 @@ internal sealed class StubFileWatcher : IFileWatcher
 
 	/// <summary>
 	/// The directory that must exist for <see cref="Start"/>
-	/// to return <see cref="StartResult"/>; while it is missing, the start reports <see cref="FileWatcherStartOutcome.WorkspaceRootMissing"/>,
+	/// to return <see cref="StartResult"/>; while it is missing, the start reports <see cref="FileWatcherStartOutcome.RootFolderMissing"/>,
 	/// as the real watcher does. <see langword="null"/> skips the check.
 	/// </summary>
 	public string? RequiredDirectory { get; set; }
@@ -40,17 +40,17 @@ internal sealed class StubFileWatcher : IFileWatcher
 	public bool IsDisposed => DisposeCount > 0;
 
 	/// <summary>
-	/// Creates a watcher for one workspace root, which reports a missing root as the real watcher does, and a scripted startup failure as the result
+	/// Creates a watcher for one root folder, which reports a missing root as the real watcher does, and a scripted startup failure as the result
 	/// the real watcher reports when its file-system watcher cannot be created.
 	/// </summary>
-	/// <param name="workspaceRootDirectoryPath">The workspace root the watcher stands for.</param>
+	/// <param name="rootFolderPath">The root folder the watcher stands for.</param>
 	/// <param name="startupFailure">The failure its start reports, or <see langword="null"/> for a start that succeeds.</param>
 	/// <returns>The watcher.</returns>
-	public static StubFileWatcher ForWorkspaceRoot(string workspaceRootDirectoryPath, Exception? startupFailure = null)
+	public static StubFileWatcher ForRootFolder(string rootFolderPath, Exception? startupFailure = null)
 	{
 		return new StubFileWatcher
 		{
-			RequiredDirectory = workspaceRootDirectoryPath,
+			RequiredDirectory = rootFolderPath,
 
 			StartResult = startupFailure is null
 				? new FileWatcherStartResult(FileWatcherStartOutcome.Started, null)
@@ -81,7 +81,7 @@ internal sealed class StubFileWatcher : IFileWatcher
 		OnStart?.Invoke();
 
 		if (RequiredDirectory is not null && !Directory.Exists(RequiredDirectory))
-			return new FileWatcherStartResult(FileWatcherStartOutcome.WorkspaceRootMissing, null);
+			return new FileWatcherStartResult(FileWatcherStartOutcome.RootFolderMissing, null);
 
 		return StartResult;
 	}

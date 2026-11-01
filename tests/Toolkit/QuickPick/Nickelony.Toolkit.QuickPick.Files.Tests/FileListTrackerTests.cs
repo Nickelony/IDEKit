@@ -772,13 +772,13 @@ public sealed class FileListTrackerTests
 	public async Task EnsureStartedAsync_ARootWithoutAWatcher_IsTriedAfterTheIntervalAndNotWalkedAgainWhileItStaysUnwatched()
 	{
 		using var host = new FileListTestHost();
-		var missing = new StubFileWatcher { StartResult = new FileWatcherStartResult(FileWatcherStartOutcome.WorkspaceRootMissing, null) };
+		var missing = new StubFileWatcher { StartResult = new FileWatcherStartResult(FileWatcherStartOutcome.RootFolderMissing, null) };
 
 		host.Watchers.Enqueue(host.Root, missing);
 
 		host.Watchers.Enqueue(
 			host.Root,
-			new StubFileWatcher { StartResult = new FileWatcherStartResult(FileWatcherStartOutcome.WorkspaceRootMissing, null) }
+			new StubFileWatcher { StartResult = new FileWatcherStartResult(FileWatcherStartOutcome.RootFolderMissing, null) }
 		);
 
 		FileListTracker tracker = host.CreateTracker();

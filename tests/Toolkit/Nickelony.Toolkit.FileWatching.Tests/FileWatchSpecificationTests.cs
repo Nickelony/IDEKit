@@ -9,8 +9,8 @@ public sealed class FileWatchSpecificationTests
 		var specification = new FileWatchSpecification("*.*", IncludeSubdirectories: false);
 
 		// The runtime watcher normalizes "*.*" to "*" on every platform, so dotless names match everywhere.
-		Assert.IsTrue(specification.MatchesFileName(@"C:\Workspace\README", TestPaths.PathComparison));
-		Assert.IsTrue(specification.MatchesFileName(@"C:\Workspace\README.md", TestPaths.PathComparison));
+		Assert.IsTrue(specification.MatchesFileName(@"C:\Folder\README", TestPaths.PathComparison));
+		Assert.IsTrue(specification.MatchesFileName(@"C:\Folder\README.md", TestPaths.PathComparison));
 	}
 
 	[TestMethod]
@@ -18,9 +18,9 @@ public sealed class FileWatchSpecificationTests
 	{
 		var specification = new FileWatchSpecification("*.ext", IncludeSubdirectories: false);
 
-		Assert.IsTrue(specification.MatchesFileName(@"C:\Workspace\file.ext", TestPaths.PathComparison));
-		Assert.IsFalse(specification.MatchesFileName(@"C:\Workspace\file.other", TestPaths.PathComparison));
-		Assert.IsFalse(specification.MatchesFileName(@"C:\Workspace\fileext", TestPaths.PathComparison));
+		Assert.IsTrue(specification.MatchesFileName(@"C:\Folder\file.ext", TestPaths.PathComparison));
+		Assert.IsFalse(specification.MatchesFileName(@"C:\Folder\file.other", TestPaths.PathComparison));
+		Assert.IsFalse(specification.MatchesFileName(@"C:\Folder\fileext", TestPaths.PathComparison));
 	}
 
 	[TestMethod]
@@ -30,8 +30,8 @@ public sealed class FileWatchSpecificationTests
 
 		// The watcher's match mirrors the configured path comparison, so the same filter is case-insensitive
 		// where the host says the file system is and ordinal where it says it is not.
-		Assert.IsFalse(specification.MatchesFileName(@"C:\Workspace\file.EXT", LocalPathComparisonPolicy.CaseSensitive));
-		Assert.IsTrue(specification.MatchesFileName(@"C:\Workspace\file.EXT", LocalPathComparisonPolicy.CaseInsensitive));
+		Assert.IsFalse(specification.MatchesFileName(@"C:\Folder\file.EXT", LocalPathComparisonPolicy.CaseSensitive));
+		Assert.IsTrue(specification.MatchesFileName(@"C:\Folder\file.EXT", LocalPathComparisonPolicy.CaseInsensitive));
 	}
 
 	[TestMethod]
@@ -41,32 +41,32 @@ public sealed class FileWatchSpecificationTests
 
 		// The runtime watcher uses the simple wildcard grammar on every platform, where '?' matches
 		// exactly one character.
-		Assert.IsTrue(specification.MatchesFileName(@"C:\Workspace\file1.ext", TestPaths.PathComparison));
-		Assert.IsFalse(specification.MatchesFileName(@"C:\Workspace\file.ext", TestPaths.PathComparison));
-		Assert.IsFalse(specification.MatchesFileName(@"C:\Workspace\file12.ext", TestPaths.PathComparison));
+		Assert.IsTrue(specification.MatchesFileName(@"C:\Folder\file1.ext", TestPaths.PathComparison));
+		Assert.IsFalse(specification.MatchesFileName(@"C:\Folder\file.ext", TestPaths.PathComparison));
+		Assert.IsFalse(specification.MatchesFileName(@"C:\Folder\file12.ext", TestPaths.PathComparison));
 	}
 
 	[TestMethod]
 	public void Validate_RejectsEmptyFilter()
 	{
 		Assert.ThrowsExactly<ArgumentException>(() =>
-			new FileSnapshotTracker(@"C:\Workspace", [new FileWatchSpecification(string.Empty, IncludeSubdirectories: false)])
+			new FileSnapshotTracker(@"C:\Folder", [new FileWatchSpecification(string.Empty, IncludeSubdirectories: false)])
 		);
 	}
 
 	[TestMethod]
 	public void Validate_RejectsEmptySpecificationList() =>
-		Assert.ThrowsExactly<ArgumentException>(() => new FileSnapshotTracker(@"C:\Workspace", []));
+		Assert.ThrowsExactly<ArgumentException>(() => new FileSnapshotTracker(@"C:\Folder", []));
 
 	[TestMethod]
 	public void Validate_RejectsDirectoryAliasFilters()
 	{
 		Assert.ThrowsExactly<ArgumentException>(() =>
-			new FileSnapshotTracker(@"C:\Workspace", [new FileWatchSpecification(".", IncludeSubdirectories: false)])
+			new FileSnapshotTracker(@"C:\Folder", [new FileWatchSpecification(".", IncludeSubdirectories: false)])
 		);
 
 		Assert.ThrowsExactly<ArgumentException>(() =>
-			new FileSnapshotTracker(@"C:\Workspace", [new FileWatchSpecification("..", IncludeSubdirectories: false)])
+			new FileSnapshotTracker(@"C:\Folder", [new FileWatchSpecification("..", IncludeSubdirectories: false)])
 		);
 	}
 }

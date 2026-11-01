@@ -223,7 +223,7 @@ watch supervisor. The QuickPick.Files suite has no snapshot tracker to record, a
 - `StubFileWatcher` answers `Start` with a configured result and never observes the file system.
 - `RecordingFileWatcherFactory` records each watcher creation, with the dispatch delegate and the failure callback of the
   framework, and hands out queued watchers, or a passive stub when none is queued. A root can switch to a real
-  `FileWatcher` or throw on creation. It is the one capture of workspace file watchers.
+  `FileWatcher` or throw on creation. It is the one capture of file watchers.
 - `RecordingFileSnapshotTracker` counts the calls a supervisor makes to its snapshot tracker and answers scripted
   snapshots.
 

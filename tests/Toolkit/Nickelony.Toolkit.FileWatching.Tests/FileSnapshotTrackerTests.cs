@@ -6,14 +6,14 @@ public sealed class FileSnapshotTrackerTests
 	[TestMethod]
 	public void ApplyChanges_WithNullChanges_ThrowsBeforeClaimingAnOrderingTicket()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceSnapshotNullChanges_");
+		using var folder = new TemporaryDirectory("SnapshotNullChanges_");
 
-		FileSnapshotTracker tracker = CreateTracker(workspace.Path);
+		FileSnapshotTracker tracker = CreateTracker(folder.Path);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => tracker.ApplyChanges(null!));
 
 		// A later apply still commits: the rejected call left no ticket behind to hold the commit order back.
-		string filePath = Path.Combine(workspace.Path, "tracked.txt");
+		string filePath = Path.Combine(folder.Path, "tracked.txt");
 
 		File.WriteAllText(filePath, "return 1");
 		tracker.ApplyChanges([new FileChange(LocalPath.Normalize(filePath), FileChangeKind.Created)]);
@@ -24,10 +24,10 @@ public sealed class FileSnapshotTrackerTests
 	[TestMethod]
 	public void BuildDeltaBatch_ReportsCreatedChangedAndDeletedPaths()
 	{
-		var workspace = new TemporaryDirectory("WorkspaceSnapshot_");
+		var folder = new TemporaryDirectory("Snapshot_");
 
-		string workspaceRoot = workspace.Path;
-		string scriptsDirectoryPath = Path.Combine(workspaceRoot, "Scripts");
+		string rootFolder = folder.Path;
+		string scriptsDirectoryPath = Path.Combine(rootFolder, "Scripts");
 		string changedFilePath = Path.Combine(scriptsDirectoryPath, "changed.txt");
 		string deletedFilePath = Path.Combine(scriptsDirectoryPath, "deleted.txt");
 		string createdFilePath = Path.Combine(scriptsDirectoryPath, "created.txt");
@@ -39,7 +39,7 @@ public sealed class FileSnapshotTrackerTests
 			File.WriteAllText(changedFilePath, "return 1");
 			File.WriteAllText(deletedFilePath, "return 2");
 
-			FileSnapshotTracker tracker = CreateTracker(workspaceRoot);
+			FileSnapshotTracker tracker = CreateTracker(rootFolder);
 			tracker.CaptureTrackedSnapshot();
 			Dictionary<string, FileSnapshotEntry> previousSnapshot = tracker.CloneTrackedSnapshot();
 
@@ -61,17 +61,17 @@ public sealed class FileSnapshotTrackerTests
 		}
 		finally
 		{
-			workspace.Dispose();
+			folder.Dispose();
 		}
 	}
 
 	[TestMethod]
 	public void BuildDeltaBatch_DoesNotReportDeletionWhenTrackedPathStillExistsButCurrentSnapshotMissesIt()
 	{
-		var workspace = new TemporaryDirectory("WorkspaceSnapshotMissingCurrent_");
+		var folder = new TemporaryDirectory("SnapshotMissingCurrent_");
 
-		string workspaceRoot = workspace.Path;
-		string scriptsDirectoryPath = Path.Combine(workspaceRoot, "Scripts");
+		string rootFolder = folder.Path;
+		string scriptsDirectoryPath = Path.Combine(rootFolder, "Scripts");
 		string existingFilePath = Path.Combine(scriptsDirectoryPath, "existing.txt");
 
 		try
@@ -79,7 +79,7 @@ public sealed class FileSnapshotTrackerTests
 			Directory.CreateDirectory(scriptsDirectoryPath);
 			File.WriteAllText(existingFilePath, "return 1");
 
-			FileSnapshotTracker tracker = CreateTracker(workspaceRoot);
+			FileSnapshotTracker tracker = CreateTracker(rootFolder);
 			tracker.CaptureTrackedSnapshot();
 			Dictionary<string, FileSnapshotEntry> previousSnapshot = tracker.CloneTrackedSnapshot();
 			var currentSnapshot = new Dictionary<string, FileSnapshotEntry>(StringComparer.OrdinalIgnoreCase);
@@ -90,17 +90,17 @@ public sealed class FileSnapshotTrackerTests
 		}
 		finally
 		{
-			workspace.Dispose();
+			folder.Dispose();
 		}
 	}
 
 	[TestMethod]
 	public void BuildDeltaBatch_ReportsChangedPathWhenContentChangesWithoutLengthOrTimestampChange()
 	{
-		var workspace = new TemporaryDirectory("WorkspaceSnapshotFingerprint_");
+		var folder = new TemporaryDirectory("SnapshotFingerprint_");
 
-		string workspaceRoot = workspace.Path;
-		string scriptsDirectoryPath = Path.Combine(workspaceRoot, "Scripts");
+		string rootFolder = folder.Path;
+		string scriptsDirectoryPath = Path.Combine(rootFolder, "Scripts");
 		string changedFilePath = Path.Combine(scriptsDirectoryPath, "changed.txt");
 
 		try
@@ -109,7 +109,7 @@ public sealed class FileSnapshotTrackerTests
 			File.WriteAllText(changedFilePath, "return 1");
 			DateTime baselineWriteTime = File.GetLastWriteTimeUtc(changedFilePath);
 
-			FileSnapshotTracker tracker = CreateTracker(workspaceRoot);
+			FileSnapshotTracker tracker = CreateTracker(rootFolder);
 			tracker.CaptureTrackedSnapshot();
 			Dictionary<string, FileSnapshotEntry> previousSnapshot = tracker.CloneTrackedSnapshot();
 
@@ -126,7 +126,7 @@ public sealed class FileSnapshotTrackerTests
 		}
 		finally
 		{
-			workspace.Dispose();
+			folder.Dispose();
 		}
 	}
 
@@ -135,10 +135,10 @@ public sealed class FileSnapshotTrackerTests
 	[DataRow(false)]
 	public void BuildDeltaBatch_ReportsChangedPathWhenASampledEdgeOfALargeFileChanges(bool changeHead)
 	{
-		var workspace = new TemporaryDirectory("WorkspaceSnapshotLargeFingerprint_");
+		var folder = new TemporaryDirectory("SnapshotLargeFingerprint_");
 
-		string workspaceRoot = workspace.Path;
-		string scriptsDirectoryPath = Path.Combine(workspaceRoot, "Scripts");
+		string rootFolder = folder.Path;
+		string scriptsDirectoryPath = Path.Combine(rootFolder, "Scripts");
 		string changedFilePath = Path.Combine(scriptsDirectoryPath, "large.txt");
 
 		try
@@ -155,7 +155,7 @@ public sealed class FileSnapshotTrackerTests
 			File.WriteAllText(changedFilePath, new string(baselineContent));
 			DateTime baselineWriteTime = File.GetLastWriteTimeUtc(changedFilePath);
 
-			FileSnapshotTracker tracker = CreateTracker(workspaceRoot);
+			FileSnapshotTracker tracker = CreateTracker(rootFolder);
 			tracker.CaptureTrackedSnapshot();
 			Dictionary<string, FileSnapshotEntry> previousSnapshot = tracker.CloneTrackedSnapshot();
 
@@ -172,24 +172,24 @@ public sealed class FileSnapshotTrackerTests
 		}
 		finally
 		{
-			workspace.Dispose();
+			folder.Dispose();
 		}
 	}
 
 	[TestMethod]
 	public void ApplyChanges_UpdatesTrackedSnapshotForSubsequentRecoveryDiff()
 	{
-		var workspace = new TemporaryDirectory("WorkspaceSnapshotApply_");
+		var folder = new TemporaryDirectory("SnapshotApply_");
 
-		string workspaceRoot = workspace.Path;
-		string scriptsDirectoryPath = Path.Combine(workspaceRoot, "Scripts");
+		string rootFolder = folder.Path;
+		string scriptsDirectoryPath = Path.Combine(rootFolder, "Scripts");
 		string createdFilePath = Path.Combine(scriptsDirectoryPath, "created.txt");
 
 		try
 		{
 			Directory.CreateDirectory(scriptsDirectoryPath);
 
-			FileSnapshotTracker tracker = CreateTracker(workspaceRoot);
+			FileSnapshotTracker tracker = CreateTracker(rootFolder);
 			tracker.CaptureTrackedSnapshot();
 
 			File.WriteAllText(createdFilePath, "return 1");
@@ -209,17 +209,17 @@ public sealed class FileSnapshotTrackerTests
 		}
 		finally
 		{
-			workspace.Dispose();
+			folder.Dispose();
 		}
 	}
 
 	[TestMethod]
 	public void ApplyChanges_WhenAnOlderBatchCommitsAfterANewerOne_KeepsUnrelatedPathsAndSkipsSupersededOnes()
 	{
-		var workspace = new TemporaryDirectory("WorkspaceSnapshotTickets_");
+		var folder = new TemporaryDirectory("SnapshotTickets_");
 
-		string workspaceRoot = workspace.Path;
-		string scriptsDirectoryPath = Path.Combine(workspaceRoot, "Scripts");
+		string rootFolder = folder.Path;
+		string scriptsDirectoryPath = Path.Combine(rootFolder, "Scripts");
 		string firstFilePath = Path.Combine(scriptsDirectoryPath, "first.txt");
 		string secondFilePath = Path.Combine(scriptsDirectoryPath, "second.txt");
 
@@ -243,7 +243,7 @@ public sealed class FileSnapshotTrackerTests
 			FileSnapshotTracker tracker = null!;
 
 			tracker = CreateTracker(
-				workspaceRoot,
+				rootFolder,
 
 				new FileSnapshotTrackerTestHooks
 				{
@@ -294,7 +294,7 @@ public sealed class FileSnapshotTrackerTests
 		}
 		finally
 		{
-			workspace.Dispose();
+			folder.Dispose();
 		}
 	}
 
@@ -304,20 +304,20 @@ public sealed class FileSnapshotTrackerTests
 		if (LocalPathComparisonPolicy.ForCurrentPlatform.IgnoreCase)
 			Assert.Inconclusive("The test requires case-sensitive local-path identity on the current host.");
 
-		var workspace = new TemporaryDirectory("WorkspaceSnapshotCase_");
+		var folder = new TemporaryDirectory("SnapshotCase_");
 
-		string workspaceRoot = workspace.Path;
-		string firstFilePath = Path.Combine(workspaceRoot, "Case.txt");
-		string secondFilePath = Path.Combine(workspaceRoot, "case.txt");
+		string rootFolder = folder.Path;
+		string firstFilePath = Path.Combine(rootFolder, "Case.txt");
+		string secondFilePath = Path.Combine(rootFolder, "case.txt");
 
 		try
 		{
-			Directory.CreateDirectory(workspaceRoot);
+			Directory.CreateDirectory(rootFolder);
 
 			File.WriteAllText(firstFilePath, "return 1");
 			File.WriteAllText(secondFilePath, "return 2");
 
-			FileSnapshotTracker tracker = CreateTracker(workspaceRoot);
+			FileSnapshotTracker tracker = CreateTracker(rootFolder);
 			tracker.CaptureTrackedSnapshot();
 
 			Dictionary<string, FileSnapshotEntry> snapshot = tracker.CloneTrackedSnapshot();
@@ -328,7 +328,7 @@ public sealed class FileSnapshotTrackerTests
 		}
 		finally
 		{
-			workspace.Dispose();
+			folder.Dispose();
 		}
 	}
 
@@ -336,18 +336,18 @@ public sealed class FileSnapshotTrackerTests
 	[OSCondition(OperatingSystems.Windows)]
 	public void CaptureTrackedSnapshot_IncludesHiddenFiles()
 	{
-		var workspace = new TemporaryDirectory("WorkspaceSnapshotHidden_");
+		var folder = new TemporaryDirectory("SnapshotHidden_");
 
-		string workspaceRoot = workspace.Path;
-		string hiddenFilePath = Path.Combine(workspaceRoot, "hidden.txt");
+		string rootFolder = folder.Path;
+		string hiddenFilePath = Path.Combine(rootFolder, "hidden.txt");
 
 		try
 		{
-			Directory.CreateDirectory(workspaceRoot);
+			Directory.CreateDirectory(rootFolder);
 			File.WriteAllText(hiddenFilePath, "return 1");
 			File.SetAttributes(hiddenFilePath, File.GetAttributes(hiddenFilePath) | FileAttributes.Hidden);
 
-			FileSnapshotTracker tracker = CreateTracker(workspaceRoot);
+			FileSnapshotTracker tracker = CreateTracker(rootFolder);
 			tracker.CaptureTrackedSnapshot();
 
 			// The file-system watcher observes hidden files, so capture must include them or recovery could never
@@ -356,26 +356,26 @@ public sealed class FileSnapshotTrackerTests
 		}
 		finally
 		{
-			workspace.Dispose();
+			folder.Dispose();
 		}
 	}
 
 	[TestMethod]
 	public void CaptureTrackedSnapshot_ExcludesReparsePoints()
 	{
-		var workspace = new TemporaryDirectory("WorkspaceSnapshotReparse_");
+		var folder = new TemporaryDirectory("SnapshotReparse_");
 
-		string workspaceRoot = workspace.Path;
-		string targetFilePath = Path.Combine(workspaceRoot, "target.txt");
-		string linkFilePath = Path.Combine(workspaceRoot, "link.txt");
+		string rootFolder = folder.Path;
+		string targetFilePath = Path.Combine(rootFolder, "target.txt");
+		string linkFilePath = Path.Combine(rootFolder, "link.txt");
 
 		try
 		{
-			Directory.CreateDirectory(workspaceRoot);
+			Directory.CreateDirectory(rootFolder);
 			File.WriteAllText(targetFilePath, "return 1");
 			File.CreateSymbolicLink(linkFilePath, targetFilePath);
 
-			FileSnapshotTracker tracker = CreateTracker(workspaceRoot);
+			FileSnapshotTracker tracker = CreateTracker(rootFolder);
 			tracker.CaptureTrackedSnapshot();
 
 			Dictionary<string, FileSnapshotEntry> snapshot = tracker.CloneTrackedSnapshot();
@@ -393,18 +393,18 @@ public sealed class FileSnapshotTrackerTests
 		}
 		finally
 		{
-			workspace.Dispose();
+			folder.Dispose();
 		}
 	}
 
 	[TestMethod]
-	public void CaptureTrackedSnapshot_WhenWorkspaceRootIsMissing_ReturnsEmptySnapshot()
+	public void CaptureTrackedSnapshot_WhenRootFolderIsMissing_ReturnsEmptySnapshot()
 	{
 		// The capture must observe a root that does not exist, so the path is deliberately not a
 		// TemporaryDirectory (which creates the directory); nothing is created, so nothing needs deleting.
-		string workspaceRoot = Path.Combine(Path.GetTempPath(), "WorkspaceSnapshotMissingRoot_" + Guid.NewGuid().ToString("N"));
+		string rootFolder = Path.Combine(Path.GetTempPath(), "SnapshotMissingRoot_" + Guid.NewGuid().ToString("N"));
 
-		FileSnapshotTracker tracker = CreateTracker(workspaceRoot);
+		FileSnapshotTracker tracker = CreateTracker(rootFolder);
 		tracker.CaptureTrackedSnapshot();
 
 		Assert.IsEmpty(tracker.CloneTrackedSnapshot());
@@ -413,14 +413,14 @@ public sealed class FileSnapshotTrackerTests
 	[TestMethod]
 	public void ApplyChanges_WhenSnapshotWasReplacedAfterTheTicketWasClaimed_KeepsTheNewerObservation()
 	{
-		var workspace = new TemporaryDirectory("WorkspaceSnapshotVersion_");
+		var folder = new TemporaryDirectory("SnapshotVersion_");
 
-		string workspaceRoot = workspace.Path;
-		string changedFilePath = Path.Combine(workspaceRoot, "changed.txt");
+		string rootFolder = folder.Path;
+		string changedFilePath = Path.Combine(rootFolder, "changed.txt");
 
 		try
 		{
-			Directory.CreateDirectory(workspaceRoot);
+			Directory.CreateDirectory(rootFolder);
 			File.WriteAllText(changedFilePath, "return 1");
 
 			string normalizedChangedFilePath = LocalPath.Normalize(changedFilePath);
@@ -431,7 +431,7 @@ public sealed class FileSnapshotTrackerTests
 			FileSnapshotTracker tracker = null!;
 
 			tracker = CreateTracker(
-				workspaceRoot,
+				rootFolder,
 
 				new FileSnapshotTrackerTestHooks
 				{
@@ -453,21 +453,21 @@ public sealed class FileSnapshotTrackerTests
 		}
 		finally
 		{
-			workspace.Dispose();
+			folder.Dispose();
 		}
 	}
 
 	[TestMethod]
 	public void CaptureTrackedSnapshot_WhenAnApplyCommitsDuringTheWalk_KeepsTheNewerObservation()
 	{
-		var workspace = new TemporaryDirectory("WorkspaceSnapshotCaptureRace_");
+		var folder = new TemporaryDirectory("SnapshotCaptureRace_");
 
-		string workspaceRoot = workspace.Path;
-		string changedFilePath = Path.Combine(workspaceRoot, "changed.txt");
+		string rootFolder = folder.Path;
+		string changedFilePath = Path.Combine(rootFolder, "changed.txt");
 
 		try
 		{
-			Directory.CreateDirectory(workspaceRoot);
+			Directory.CreateDirectory(rootFolder);
 			File.WriteAllText(changedFilePath, "return 1");
 
 			string normalizedChangedFilePath = LocalPath.Normalize(changedFilePath);
@@ -476,7 +476,7 @@ public sealed class FileSnapshotTrackerTests
 			FileSnapshotTracker tracker = null!;
 
 			tracker = CreateTracker(
-				workspaceRoot,
+				rootFolder,
 
 				new FileSnapshotTrackerTestHooks
 				{
@@ -502,26 +502,26 @@ public sealed class FileSnapshotTrackerTests
 		}
 		finally
 		{
-			workspace.Dispose();
+			folder.Dispose();
 		}
 	}
 
 	[TestMethod]
 	public void ApplyChanges_ForAReparsePoint_RecordsNothing()
 	{
-		var workspace = new TemporaryDirectory("WorkspaceSnapshotApplyReparse_");
+		var folder = new TemporaryDirectory("SnapshotApplyReparse_");
 
-		string workspaceRoot = workspace.Path;
-		string targetFilePath = Path.Combine(workspaceRoot, "target.txt");
-		string linkFilePath = Path.Combine(workspaceRoot, "link.txt");
+		string rootFolder = folder.Path;
+		string targetFilePath = Path.Combine(rootFolder, "target.txt");
+		string linkFilePath = Path.Combine(rootFolder, "link.txt");
 
 		try
 		{
-			Directory.CreateDirectory(workspaceRoot);
+			Directory.CreateDirectory(rootFolder);
 			File.WriteAllText(targetFilePath, "return 1");
 			File.CreateSymbolicLink(linkFilePath, targetFilePath);
 
-			FileSnapshotTracker tracker = CreateTracker(workspaceRoot);
+			FileSnapshotTracker tracker = CreateTracker(rootFolder);
 			tracker.CaptureTrackedSnapshot();
 
 			string normalizedLinkPath = LocalPath.Normalize(linkFilePath);
@@ -537,25 +537,25 @@ public sealed class FileSnapshotTrackerTests
 		}
 		finally
 		{
-			workspace.Dispose();
+			folder.Dispose();
 		}
 	}
 
 	[TestMethod]
 	public void ReplaceTrackedSnapshotWithCurrent_ReturnsACloneThatLaterChangesDoNotMutate()
 	{
-		var workspace = new TemporaryDirectory("WorkspaceSnapshotClone_");
+		var folder = new TemporaryDirectory("SnapshotClone_");
 
-		string workspaceRoot = workspace.Path;
-		string firstFilePath = Path.Combine(workspaceRoot, "first.txt");
-		string secondFilePath = Path.Combine(workspaceRoot, "second.txt");
+		string rootFolder = folder.Path;
+		string firstFilePath = Path.Combine(rootFolder, "first.txt");
+		string secondFilePath = Path.Combine(rootFolder, "second.txt");
 
 		try
 		{
-			Directory.CreateDirectory(workspaceRoot);
+			Directory.CreateDirectory(rootFolder);
 			File.WriteAllText(firstFilePath, "return 1");
 
-			FileSnapshotTracker tracker = CreateTracker(workspaceRoot);
+			FileSnapshotTracker tracker = CreateTracker(rootFolder);
 			Dictionary<string, FileSnapshotEntry> capturedSnapshot = tracker.ReplaceTrackedSnapshotWithCurrent();
 
 			int capturedCount = capturedSnapshot.Count;
@@ -568,17 +568,17 @@ public sealed class FileSnapshotTrackerTests
 		}
 		finally
 		{
-			workspace.Dispose();
+			folder.Dispose();
 		}
 	}
 
 	[TestMethod]
 	public async Task ReplaceTrackedSnapshotWithCurrent_ConcurrentWithApplyChanges_StaysConsistent()
 	{
-		var workspace = new TemporaryDirectory("WorkspaceSnapshotRace_");
+		var folder = new TemporaryDirectory("SnapshotRace_");
 
-		string workspaceRoot = workspace.Path;
-		string scriptsDirectoryPath = Path.Combine(workspaceRoot, "Scripts");
+		string rootFolder = folder.Path;
+		string scriptsDirectoryPath = Path.Combine(rootFolder, "Scripts");
 
 		try
 		{
@@ -587,7 +587,7 @@ public sealed class FileSnapshotTrackerTests
 			for (int i = 0; i < 32; i++)
 				File.WriteAllText(Path.Combine(scriptsDirectoryPath, "file" + i + ".txt"), "return " + i);
 
-			FileSnapshotTracker tracker = CreateTracker(workspaceRoot);
+			FileSnapshotTracker tracker = CreateTracker(rootFolder);
 			tracker.CaptureTrackedSnapshot();
 
 			using var startGate = new ManualResetEventSlim(false);
@@ -631,23 +631,23 @@ public sealed class FileSnapshotTrackerTests
 		}
 		finally
 		{
-			workspace.Dispose();
+			folder.Dispose();
 		}
 	}
 
 	[TestMethod]
 	public void ApplyChanges_ManyDistinctPaths_DoesNotAccumulateCommitMarkers()
 	{
-		var workspace = new TemporaryDirectory("WorkspaceSnapshotTicketBound_");
+		var folder = new TemporaryDirectory("SnapshotTicketBound_");
 
-		string workspaceRoot = workspace.Path;
-		string scriptsDirectoryPath = Path.Combine(workspaceRoot, "Scripts");
+		string rootFolder = folder.Path;
+		string scriptsDirectoryPath = Path.Combine(rootFolder, "Scripts");
 
 		try
 		{
 			Directory.CreateDirectory(scriptsDirectoryPath);
 
-			FileSnapshotTracker tracker = CreateTracker(workspaceRoot);
+			FileSnapshotTracker tracker = CreateTracker(rootFolder);
 
 			for (int i = 0; i < 32; i++)
 			{
@@ -663,17 +663,17 @@ public sealed class FileSnapshotTrackerTests
 		}
 		finally
 		{
-			workspace.Dispose();
+			folder.Dispose();
 		}
 	}
 
 	[TestMethod]
 	public void ApplyChanges_WhenTheUpdateWalkThrows_DoesNotLeakTheInFlightTicket()
 	{
-		var workspace = new TemporaryDirectory("WorkspaceSnapshotTicketLeak_");
+		var folder = new TemporaryDirectory("SnapshotTicketLeak_");
 
-		string workspaceRoot = workspace.Path;
-		string scriptsDirectoryPath = Path.Combine(workspaceRoot, "Scripts");
+		string rootFolder = folder.Path;
+		string scriptsDirectoryPath = Path.Combine(rootFolder, "Scripts");
 
 		try
 		{
@@ -688,7 +688,7 @@ public sealed class FileSnapshotTrackerTests
 			// A failure after the ticket is claimed must release it: a leaked low ticket keeps the in-flight floor
 			// from ever draining, so the per-path commit markers would never be pruned.
 			FileSnapshotTracker tracker = CreateTracker(
-				workspaceRoot,
+				rootFolder,
 
 				new FileSnapshotTrackerTestHooks
 				{
@@ -709,17 +709,17 @@ public sealed class FileSnapshotTrackerTests
 		}
 		finally
 		{
-			workspace.Dispose();
+			folder.Dispose();
 		}
 	}
 
 	[TestMethod]
 	public void CaptureTrackedSnapshot_WhenRootIsAbsent_KeepsThePreviousSnapshot()
 	{
-		var workspace = new TemporaryDirectory("WorkspaceSnapshotMissingRoot_");
+		var folder = new TemporaryDirectory("SnapshotMissingRoot_");
 
-		string workspaceRoot = workspace.Path;
-		string scriptsDirectoryPath = Path.Combine(workspaceRoot, "Scripts");
+		string rootFolder = folder.Path;
+		string scriptsDirectoryPath = Path.Combine(rootFolder, "Scripts");
 		string trackedFilePath = Path.Combine(scriptsDirectoryPath, "tracked.txt");
 
 		try
@@ -727,12 +727,12 @@ public sealed class FileSnapshotTrackerTests
 			Directory.CreateDirectory(scriptsDirectoryPath);
 			File.WriteAllText(trackedFilePath, "return 1");
 
-			FileSnapshotTracker tracker = CreateTracker(workspaceRoot);
+			FileSnapshotTracker tracker = CreateTracker(rootFolder);
 			tracker.CaptureTrackedSnapshot();
 
 			// A capture against a briefly-missing root must not install an empty snapshot; the previous capture
 			// survives, so the later delta does not report every file as created.
-			Directory.Delete(workspaceRoot, recursive: true);
+			Directory.Delete(rootFolder, recursive: true);
 
 			Dictionary<string, FileSnapshotEntry> snapshot = tracker.ReplaceTrackedSnapshotWithCurrent();
 
@@ -741,18 +741,18 @@ public sealed class FileSnapshotTrackerTests
 		}
 		finally
 		{
-			workspace.Dispose();
+			folder.Dispose();
 		}
 	}
 
 	[TestMethod]
 	public void CaptureTrackedSnapshot_ForARecursiveLiteralFilter_RecordsSubdirectoryCopies()
 	{
-		var workspace = new TemporaryDirectory("WorkspaceSnapshotLiteralRecursive_");
+		var folder = new TemporaryDirectory("SnapshotLiteralRecursive_");
 
-		string workspaceRoot = workspace.Path;
-		string rootFilePath = Path.Combine(workspaceRoot, "myconfig.json");
-		string nestedDirectoryPath = Path.Combine(workspaceRoot, "Nested", "Deeper");
+		string rootFolder = folder.Path;
+		string rootFilePath = Path.Combine(rootFolder, "myconfig.json");
+		string nestedDirectoryPath = Path.Combine(rootFolder, "Nested", "Deeper");
 		string nestedFilePath = Path.Combine(nestedDirectoryPath, "myconfig.json");
 		string unrelatedFilePath = Path.Combine(nestedDirectoryPath, "other.json");
 
@@ -768,7 +768,7 @@ public sealed class FileSnapshotTrackerTests
 			// must record them too; a root-only capture would make a recovery delta report the nested copies as
 			// deleted.
 			var tracker = new FileSnapshotTracker(
-				LocalPath.Normalize(workspaceRoot),
+				LocalPath.Normalize(rootFolder),
 				[new FileWatchSpecification("myconfig.json", IncludeSubdirectories: true)]
 			);
 
@@ -783,14 +783,14 @@ public sealed class FileSnapshotTrackerTests
 		}
 		finally
 		{
-			workspace.Dispose();
+			folder.Dispose();
 		}
 	}
 
-	private static FileSnapshotTracker CreateTracker(string workspaceRootDirectoryPath, FileSnapshotTrackerTestHooks? testHooks = null)
+	private static FileSnapshotTracker CreateTracker(string rootFolderPath, FileSnapshotTrackerTestHooks? testHooks = null)
 	{
 		return new(
-			LocalPath.Normalize(workspaceRootDirectoryPath),
+			LocalPath.Normalize(rootFolderPath),
 
 			[
 				new FileWatchSpecification("*.txt", IncludeSubdirectories: true),

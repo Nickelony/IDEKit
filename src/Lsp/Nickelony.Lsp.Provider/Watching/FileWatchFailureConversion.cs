@@ -12,7 +12,7 @@ internal static class FileWatchFailureConversion
 	/// </exception>
 	internal static WorkspaceFileWatchFailure ToWorkspaceFileWatchFailure(FileWatchFailure failure, string providerDisplayName)
 	{
-		string root = failure.WorkspaceRootDirectoryPath;
+		string root = failure.RootFolderPath;
 
 		(string code, string firstSentence) = failure.Code switch
 		{

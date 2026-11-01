@@ -4,7 +4,7 @@ using System.Security.Cryptography;
 
 namespace Nickelony.Toolkit.FileWatching;
 
-/// <summary>Reads the files that the watch specifications select under one workspace root into snapshot entries.</summary>
+/// <summary>Reads the files that the watch specifications select under one root folder into snapshot entries.</summary>
 /// <remarks>
 /// <para>
 /// The walk follows the watch specifications and includes hidden and system files because the file-system watcher observes
@@ -34,7 +34,7 @@ internal sealed class FileSnapshotWalker
 	};
 
 	private readonly ILogger _logger;
-	private readonly string _workspaceRootDirectoryPath;
+	private readonly string _rootFolderPath;
 	private readonly ReadOnlyCollection<FileWatchSpecification> _watchSpecifications;
 	private readonly LocalPathComparisonPolicy _pathComparison;
 
@@ -44,18 +44,18 @@ internal sealed class FileSnapshotWalker
 	// names a single path instead of a search pattern.
 	private readonly EnumerationOptions?[] _enumerationOptions;
 
-	/// <param name="workspaceRootDirectoryPath">The workspace root directory whose files are walked.</param>
+	/// <param name="rootFolderPath">The root folder whose files are walked.</param>
 	/// <param name="watchSpecifications">The validated file patterns that select the files. The list is copied on assignment.</param>
 	/// <param name="pathComparison">The comparison that decides which paths are one file.</param>
 	/// <param name="logger">The logger instance.</param>
 	internal FileSnapshotWalker(
-		string workspaceRootDirectoryPath,
+		string rootFolderPath,
 		IReadOnlyList<FileWatchSpecification> watchSpecifications,
 		LocalPathComparisonPolicy pathComparison,
 		ILogger logger
 	)
 	{
-		_workspaceRootDirectoryPath = workspaceRootDirectoryPath;
+		_rootFolderPath = rootFolderPath;
 		_pathComparison = pathComparison;
 		_logger = logger;
 		_watchSpecifications = Array.AsReadOnly([.. watchSpecifications]);
@@ -75,7 +75,7 @@ internal sealed class FileSnapshotWalker
 				ReturnSpecialDirectories = false,
 
 				// Hidden and system files are captured because the file-system watcher observes them; reparse points
-				// are skipped so the walk cannot escape the workspace through symbolic links or junctions.
+				// are skipped so the walk cannot escape the root folder through symbolic links or junctions.
 				AttributesToSkip = FileAttributes.ReparsePoint,
 
 				// The walk must apply the same simple wildcard grammar the watch specification matcher uses, so the
@@ -85,11 +85,11 @@ internal sealed class FileSnapshotWalker
 		}
 	}
 
-	/// <summary>Determines whether the workspace root directory exists.</summary>
+	/// <summary>Determines whether the root folder exists.</summary>
 	/// <returns><see langword="true"/> when the root exists; otherwise, <see langword="false"/>.</returns>
-	internal bool RootExists() => Directory.Exists(_workspaceRootDirectoryPath);
+	internal bool RootExists() => Directory.Exists(_rootFolderPath);
 
-	/// <summary>Walks the workspace root and reads every file that a watch specification selects.</summary>
+	/// <summary>Walks the root folder and reads every file that a watch specification selects.</summary>
 	/// <returns>A new snapshot, keyed by normalized path; empty when the root does not exist.</returns>
 	internal Dictionary<string, FileSnapshotEntry> Walk()
 	{
@@ -150,7 +150,7 @@ internal sealed class FileSnapshotWalker
 		}
 		catch (Exception exception)
 		{
-			logger?.LogDebug(exception, "Failed to capture a workspace snapshot entry for '{Path}'.", normalizedPath);
+			logger?.LogDebug(exception, "Failed to capture a snapshot entry for '{Path}'.", normalizedPath);
 		}
 
 		return false;
@@ -182,7 +182,7 @@ internal sealed class FileSnapshotWalker
 		}
 		catch (Exception exception)
 		{
-			logger?.LogDebug(exception, "Failed to determine whether the workspace path '{Path}' is missing.", normalizedPath);
+			logger?.LogDebug(exception, "Failed to determine whether the file path '{Path}' is missing.", normalizedPath);
 			return false;
 		}
 	}
@@ -207,14 +207,14 @@ internal sealed class FileSnapshotWalker
 				// A literal filter that does not recurse addresses exactly one root-level file.
 				if (!watchSpecification.IncludeSubdirectories)
 				{
-					AddSnapshotPath(snapshot, Path.Combine(_workspaceRootDirectoryPath, watchSpecification.Filter));
+					AddSnapshotPath(snapshot, Path.Combine(_rootFolderPath, watchSpecification.Filter));
 					return;
 				}
 
 				// A literal filter that recurses makes the watcher observe a copy in any subdirectory, so the walk
 				// must record every matching copy too. Otherwise a recovery snapshot would omit them and a delta would
 				// report the subdirectory copies as deleted.
-				foreach (string filePath in Directory.EnumerateFiles(_workspaceRootDirectoryPath, "*", s_recursiveLiteralEnumerationOptions))
+				foreach (string filePath in Directory.EnumerateFiles(_rootFolderPath, "*", s_recursiveLiteralEnumerationOptions))
 				{
 					if (watchSpecification.MatchesFileName(filePath, _pathComparison))
 						AddSnapshotPath(snapshot, filePath);
@@ -223,7 +223,7 @@ internal sealed class FileSnapshotWalker
 				return;
 			}
 
-			foreach (string filePath in Directory.EnumerateFiles(_workspaceRootDirectoryPath, watchSpecification.Filter, enumerationOptions))
+			foreach (string filePath in Directory.EnumerateFiles(_rootFolderPath, watchSpecification.Filter, enumerationOptions))
 				AddSnapshotPath(snapshot, filePath);
 		}
 		catch (Exception exception)
@@ -232,9 +232,9 @@ internal sealed class FileSnapshotWalker
 			// start and recovery never fail because of file-system churn; the next walk picks the state up.
 			_logger.LogDebug(
 				exception,
-				"Failed to enumerate workspace files for filter '{Filter}' under '{Workspace}'.",
+				"Failed to enumerate files for filter '{Filter}' under '{RootFolder}'.",
 				watchSpecification.Filter,
-				_workspaceRootDirectoryPath
+				_rootFolderPath
 			);
 		}
 	}

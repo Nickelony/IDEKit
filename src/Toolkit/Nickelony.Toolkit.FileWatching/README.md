@@ -1,6 +1,6 @@
 # Nickelony.Toolkit.FileWatching
 
-**Debounced file-system watching with snapshot-based recovery** for any application, in the [`Nickelony.Toolkit`](https://github.com/Nickelony/Toolkit) family. It watches the files of a workspace root, coalesces bursts of changes into batches, and reconciles the changes missed while a watcher was unavailable.
+**Debounced file-system watching with snapshot-based recovery** for any application, in the [`Nickelony.Toolkit`](https://github.com/Nickelony/Toolkit) family. It watches the files of a root folder, coalesces bursts of changes into batches, and reconciles the changes missed while a watcher was unavailable.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.FileWatching.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.FileWatching)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
@@ -18,11 +18,11 @@ dotnet add package Nickelony.Toolkit.FileWatching --prerelease
 ```csharp
 using Nickelony.Toolkit.FileWatching;
 
-string workspaceRootDirectoryPath = Directory.GetCurrentDirectory();   // any absolute local path
+string rootFolderPath = Directory.GetCurrentDirectory();   // any absolute local path
 FileWatchSpecification[] specifications = [new("*.cs", IncludeSubdirectories: true)];
 
 using var watcher = new FileWatcher(
-    workspaceRootDirectoryPath,
+    rootFolderPath,
     dispatchAsync: (batch, cancellationToken) =>
     {
         foreach (FileChange change in batch.Entries)

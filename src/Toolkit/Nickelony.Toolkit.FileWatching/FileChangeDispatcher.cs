@@ -34,7 +34,7 @@ internal sealed class FileChangeDispatcher
 	private readonly TimeSpan _retryBaseDelay;
 	private readonly Action<Exception, int, int> _onRetriesExhausted;
 
-	private readonly string _workspaceRootDirectoryPath;
+	private readonly string _rootFolderPath;
 	private readonly ILogger _logger;
 
 	// The token of the owner's lifetime: disposal cancels it so a dispatch that waits for the gate or runs the callback can stop.
@@ -51,7 +51,7 @@ internal sealed class FileChangeDispatcher
 	/// <param name="onRetriesExhausted">
 	/// Invoked with the last failure, the number of consecutive failures and the number of dropped changes when a batch used up its attempts.
 	/// </param>
-	/// <param name="workspaceRootDirectoryPath">The workspace root that the log text names.</param>
+	/// <param name="rootFolderPath">The root folder that the log text names.</param>
 	/// <param name="logger">The logger instance.</param>
 	/// <param name="lifetimeToken">The token that disposal of the owner cancels.</param>
 	internal FileChangeDispatcher(
@@ -60,7 +60,7 @@ internal sealed class FileChangeDispatcher
 		Func<bool> isDisposed,
 		TimeSpan retryBaseDelay,
 		Action<Exception, int, int> onRetriesExhausted,
-		string workspaceRootDirectoryPath,
+		string rootFolderPath,
 		ILogger logger,
 		CancellationToken lifetimeToken
 	)
@@ -70,7 +70,7 @@ internal sealed class FileChangeDispatcher
 		_isDisposed = isDisposed;
 		_retryBaseDelay = retryBaseDelay;
 		_onRetriesExhausted = onRetriesExhausted;
-		_workspaceRootDirectoryPath = workspaceRootDirectoryPath;
+		_rootFolderPath = rootFolderPath;
 		_logger = logger;
 		_lifetimeToken = lifetimeToken;
 	}
@@ -113,8 +113,8 @@ internal sealed class FileChangeDispatcher
 			{
 				_logger.LogDebug(
 					exception,
-					"Workspace file watcher dispatch for '{Workspace}' was interrupted before any pending change was drained.",
-					_workspaceRootDirectoryPath
+					"File watcher dispatch for '{RootFolder}' was interrupted before any pending change was drained.",
+					_rootFolderPath
 				);
 
 				return;
@@ -126,9 +126,9 @@ internal sealed class FileChangeDispatcher
 			{
 				_logger.LogDebug(
 					exception,
-					"Workspace file watcher dropped {Count} queued change(s) for '{Workspace}' because the watcher was disposed.",
+					"File watcher dropped {Count} queued change(s) for '{RootFolder}' because the watcher was disposed.",
 					batch.Count,
-					_workspaceRootDirectoryPath
+					_rootFolderPath
 				);
 
 				return;
@@ -142,8 +142,8 @@ internal sealed class FileChangeDispatcher
 
 				_logger.LogDebug(
 					exception,
-					"Workspace file watcher dispatch failed for '{Workspace}' with {Count} queued change(s) {FailureCount} times in a row; retrying in {RetryDelayMs} ms.",
-					_workspaceRootDirectoryPath,
+					"File watcher dispatch failed for '{RootFolder}' with {Count} queued change(s) {FailureCount} times in a row; retrying in {RetryDelayMs} ms.",
+					_rootFolderPath,
 					batch.Count,
 					consecutiveDispatchFailures,
 					(int)retryDelay.TotalMilliseconds

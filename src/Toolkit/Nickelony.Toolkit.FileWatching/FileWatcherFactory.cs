@@ -1,7 +1,7 @@
 namespace Nickelony.Toolkit.FileWatching;
 
-/// <summary>Creates the file watcher for one workspace root.</summary>
-/// <param name="workspaceRootDirectoryPath">The normalized workspace root directory to watch.</param>
+/// <summary>Creates the file watcher for one root folder.</summary>
+/// <param name="rootFolderPath">The normalized root folder to watch.</param>
 /// <param name="dispatchAsync">The callback that forwards coalesced file changes to the owner.</param>
 /// <param name="onWatcherFailed">The callback that reports a watcher failure to the owner.</param>
 /// <remarks>
@@ -10,7 +10,7 @@ namespace Nickelony.Toolkit.FileWatching;
 /// and reported as that startup failure.
 /// </remarks>
 public delegate IFileWatcher FileWatcherFactory(
-	string workspaceRootDirectoryPath,
+	string rootFolderPath,
 	Func<FileChangeBatch, CancellationToken, Task> dispatchAsync,
 	Action<IFileWatcher, Exception?> onWatcherFailed
 );

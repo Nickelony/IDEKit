@@ -59,7 +59,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 			{
 				_watchSupervisors[i] = new FileWatchSupervisor(
 					new FileWatchSupervisorSpecification(
-						WorkspaceRootDirectoryPath: context.WorkspaceRootDirectoryPaths[i],
+						RootFolderPath: context.WorkspaceRootDirectoryPaths[i],
 						DisplayName: context.ProviderDisplayName,
 						WatchSpecifications: context.WatchSpecifications,
 						FileWatcherFactory: context.FileWatcherFactory,
@@ -315,12 +315,12 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 			FileWatchSupervisor supervisor = _watchSupervisors[i];
 
 			if (
-				supervisor.WorkspaceRootDirectoryPath.Length > longestRootLength
-				&& LocalPath.IsDirectoryOrDescendant(normalizedPath, supervisor.WorkspaceRootDirectoryPath, _pathComparison)
+				supervisor.RootFolderPath.Length > longestRootLength
+				&& LocalPath.IsDirectoryOrDescendant(normalizedPath, supervisor.RootFolderPath, _pathComparison)
 			)
 			{
 				owningSupervisor = supervisor;
-				longestRootLength = supervisor.WorkspaceRootDirectoryPath.Length;
+				longestRootLength = supervisor.RootFolderPath.Length;
 			}
 		}
 

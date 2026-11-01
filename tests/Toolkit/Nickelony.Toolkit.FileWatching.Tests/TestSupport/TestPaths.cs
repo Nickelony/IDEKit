@@ -6,7 +6,7 @@ namespace Nickelony.Toolkit.FileWatching.Tests;
 /// </remarks>
 internal static class TestPaths
 {
-	/// <summary>The synthetic workspace root.</summary>
+	/// <summary>The synthetic root folder.</summary>
 	internal static string Root { get; } = Path.Combine(Path.GetTempPath(), "FileWatchingTestFixture");
 
 	/// <summary>The path comparison that the tests build their inputs under.</summary>

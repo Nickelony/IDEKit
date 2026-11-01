@@ -7,7 +7,7 @@ public sealed class FileWatchSupervisorSpecificationTests
 	private static FileWatchSupervisorSpecification CreateSpecification()
 	{
 		return new(
-			WorkspaceRootDirectoryPath: TestPaths.Root,
+			RootFolderPath: TestPaths.Root,
 			DisplayName: "Test",
 			WatchSpecifications: [new FileWatchSpecification("*.test", IncludeSubdirectories: true)],
 			FileWatcherFactory: new RecordingFileWatcherFactory().Factory,
@@ -31,7 +31,7 @@ public sealed class FileWatchSupervisorSpecificationTests
 	public void Constructor_WithACompleteSpecification_Succeeds()
 	{
 		using var supervisor = new FileWatchSupervisor(CreateSpecification(), CreateHooks());
-		Assert.AreEqual(TestPaths.Root, supervisor.WorkspaceRootDirectoryPath);
+		Assert.AreEqual(TestPaths.Root, supervisor.RootFolderPath);
 	}
 
 	[TestMethod]
@@ -63,7 +63,7 @@ public sealed class FileWatchSupervisorSpecificationTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => new FileWatchSupervisor(null!, CreateHooks()));
 
 	[TestMethod]
-	[DataRow(0, "WorkspaceRootDirectoryPath")]
+	[DataRow(0, "RootFolderPath")]
 	[DataRow(1, "DisplayName")]
 	[DataRow(2, "WatchSpecifications")]
 	[DataRow(3, "FileWatcherFactory")]
@@ -74,7 +74,7 @@ public sealed class FileWatchSupervisorSpecificationTests
 
 		FileWatchSupervisorSpecification invalid = member switch
 		{
-			0 => specification with { WorkspaceRootDirectoryPath = null! },
+			0 => specification with { RootFolderPath = null! },
 			1 => specification with { DisplayName = null! },
 			2 => specification with { WatchSpecifications = null! },
 			3 => specification with { FileWatcherFactory = null! },

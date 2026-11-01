@@ -9,7 +9,7 @@ public sealed class FileSnapshotWalkerTests
 	private static FileSnapshotWalker CreateWalker(string root, params FileWatchSpecification[] specifications)
 	{
 		return new(
-			workspaceRootDirectoryPath: LocalPath.Normalize(root),
+			rootFolderPath: LocalPath.Normalize(root),
 			watchSpecifications: specifications,
 			pathComparison: TestPaths.PathComparison,
 			logger: NullLogger.Instance
@@ -19,7 +19,7 @@ public sealed class FileSnapshotWalkerTests
 	[TestMethod]
 	public void Walk_ForAMissingRoot_ReturnsAnEmptySnapshot()
 	{
-		string missingRoot = Path.Combine(Path.GetTempPath(), "WorkspaceSnapshotWalker_" + Guid.NewGuid().ToString("N"));
+		string missingRoot = Path.Combine(Path.GetTempPath(), "SnapshotWalker_" + Guid.NewGuid().ToString("N"));
 		FileSnapshotWalker walker = CreateWalker(missingRoot, new FileWatchSpecification("*.txt", IncludeSubdirectories: true));
 
 		Assert.IsFalse(walker.RootExists());
@@ -29,49 +29,49 @@ public sealed class FileSnapshotWalkerTests
 	[TestMethod]
 	public void Walk_ReadsTheFilesTheSpecificationsSelectAndNothingElse()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceSnapshotWalker_");
+		using var folder = new TemporaryDirectory("SnapshotWalker_");
 
-		string nested = Path.Combine(workspace.Path, "Nested");
+		string nested = Path.Combine(folder.Path, "Nested");
 		Directory.CreateDirectory(nested);
 
-		File.WriteAllText(Path.Combine(workspace.Path, "root.txt"), "one");
+		File.WriteAllText(Path.Combine(folder.Path, "root.txt"), "one");
 		File.WriteAllText(Path.Combine(nested, "nested.txt"), "two");
-		File.WriteAllText(Path.Combine(workspace.Path, "other.md"), "three");
+		File.WriteAllText(Path.Combine(folder.Path, "other.md"), "three");
 
-		FileSnapshotWalker walker = CreateWalker(workspace.Path, new FileWatchSpecification("*.txt", IncludeSubdirectories: true));
+		FileSnapshotWalker walker = CreateWalker(folder.Path, new FileWatchSpecification("*.txt", IncludeSubdirectories: true));
 
 		Dictionary<string, FileSnapshotEntry> snapshot = walker.Walk();
 
 		Assert.HasCount(2, snapshot);
-		Assert.IsTrue(snapshot.ContainsKey(LocalPath.Normalize(Path.Combine(workspace.Path, "root.txt"))));
+		Assert.IsTrue(snapshot.ContainsKey(LocalPath.Normalize(Path.Combine(folder.Path, "root.txt"))));
 		Assert.IsTrue(snapshot.ContainsKey(LocalPath.Normalize(Path.Combine(nested, "nested.txt"))));
 	}
 
 	[TestMethod]
 	public void Walk_ForANonRecursiveSpecification_SkipsSubdirectories()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceSnapshotWalker_");
+		using var folder = new TemporaryDirectory("SnapshotWalker_");
 
-		string nested = Path.Combine(workspace.Path, "Nested");
+		string nested = Path.Combine(folder.Path, "Nested");
 		Directory.CreateDirectory(nested);
 
-		File.WriteAllText(Path.Combine(workspace.Path, "root.txt"), "one");
+		File.WriteAllText(Path.Combine(folder.Path, "root.txt"), "one");
 		File.WriteAllText(Path.Combine(nested, "nested.txt"), "two");
 
-		FileSnapshotWalker walker = CreateWalker(workspace.Path, new FileWatchSpecification("*.txt", IncludeSubdirectories: false));
+		FileSnapshotWalker walker = CreateWalker(folder.Path, new FileWatchSpecification("*.txt", IncludeSubdirectories: false));
 
 		Dictionary<string, FileSnapshotEntry> snapshot = walker.Walk();
 
-		Assert.AreEqual(LocalPath.Normalize(Path.Combine(workspace.Path, "root.txt")), Assert.ContainsSingle(snapshot.Keys));
+		Assert.AreEqual(LocalPath.Normalize(Path.Combine(folder.Path, "root.txt")), Assert.ContainsSingle(snapshot.Keys));
 	}
 
 	[TestMethod]
 	public void TryCreateEntry_FingerprintsTheContentOfAFile()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceSnapshotWalker_");
+		using var folder = new TemporaryDirectory("SnapshotWalker_");
 
-		string first = LocalPath.Normalize(Path.Combine(workspace.Path, "first.txt"));
-		string second = LocalPath.Normalize(Path.Combine(workspace.Path, "second.txt"));
+		string first = LocalPath.Normalize(Path.Combine(folder.Path, "first.txt"));
+		string second = LocalPath.Normalize(Path.Combine(folder.Path, "second.txt"));
 
 		File.WriteAllText(first, "return 1");
 		File.WriteAllText(second, "return 2");
@@ -92,10 +92,10 @@ public sealed class FileSnapshotWalkerTests
 	[OSCondition(OperatingSystems.Windows)]
 	public void TryCreateEntry_ForADirectoryJunction_ReturnsFalse()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceSnapshotWalker_");
+		using var folder = new TemporaryDirectory("SnapshotWalker_");
 
-		string target = Path.Combine(workspace.Path, "target");
-		string junction = Path.Combine(workspace.Path, "junction");
+		string target = Path.Combine(folder.Path, "target");
+		string junction = Path.Combine(folder.Path, "junction");
 
 		Directory.CreateDirectory(target);
 
@@ -122,12 +122,12 @@ public sealed class FileSnapshotWalkerTests
 	[TestMethod]
 	public void IsPathMissing_DistinguishesAnExistingPathFromAMissingOne()
 	{
-		using var workspace = new TemporaryDirectory("WorkspaceSnapshotWalker_");
+		using var folder = new TemporaryDirectory("SnapshotWalker_");
 
-		string existing = LocalPath.Normalize(Path.Combine(workspace.Path, "existing.txt"));
+		string existing = LocalPath.Normalize(Path.Combine(folder.Path, "existing.txt"));
 		File.WriteAllText(existing, "return 1");
 
 		Assert.IsFalse(FileSnapshotWalker.IsPathMissing(existing));
-		Assert.IsTrue(FileSnapshotWalker.IsPathMissing(LocalPath.Normalize(Path.Combine(workspace.Path, "missing.txt"))));
+		Assert.IsTrue(FileSnapshotWalker.IsPathMissing(LocalPath.Normalize(Path.Combine(folder.Path, "missing.txt"))));
 	}
 }

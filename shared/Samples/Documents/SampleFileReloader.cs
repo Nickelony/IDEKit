@@ -54,7 +54,7 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 
 		var supervisor = new FileWatchSupervisor(
 			new FileWatchSupervisorSpecification(
-				WorkspaceRootDirectoryPath: LocalPath.Normalize(folder),
+				RootFolderPath: LocalPath.Normalize(folder),
 				DisplayName: "Sample",
 
 				// The watcher coalesces a burst of events into one batch, so the sample needs no timer of its own.
@@ -72,7 +72,7 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 				ReportFailure = failure =>
 				{
 					startFailure = failure;
-					_ = _reportAsync($"{failure.WorkspaceRootDirectoryPath} is not watched ({failure.Code}), so changes on disk are not reloaded.");
+					_ = _reportAsync($"{failure.RootFolderPath} is not watched ({failure.Code}), so changes on disk are not reloaded.");
 				},
 
 				DispatchAsync = DispatchAsync,

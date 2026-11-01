@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.FileWatching;
 
-/// <summary>Owns the file-watching lifecycle for one workspace root.</summary>
+/// <summary>Owns the file-watching lifecycle for one root folder.</summary>
 /// <remarks>
-/// The owner creates one supervisor per workspace root and routes
+/// The owner creates one supervisor per root folder and routes
 /// forwarded or replayed changes to the owning supervisor. A watcher failure is contained to its own root: the supervisor restarts its watcher,
 /// reconciles the changes missed during the outage, and reports an unrecoverable failure only for its own root. The rationale lives
 /// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FileWatchingGuide.md">file-watching guide</see>.
@@ -11,7 +11,7 @@ public sealed class FileWatchSupervisor : IDisposable
 {
 	private readonly ILogger _logger;
 
-	private enum WorkspaceFileWatcherRecoveryOutcome
+	private enum FileWatcherRecoveryOutcome
 	{
 		Recovered,
 		Unavailable,
@@ -19,7 +19,7 @@ public sealed class FileWatchSupervisor : IDisposable
 	}
 
 	private readonly string _displayName;
-	private readonly FileWatcherFactory _workspaceFileWatcherFactory;
+	private readonly FileWatcherFactory _fileWatcherFactory;
 	private readonly Func<FileWatchSupervisor, FileChangeBatch, CancellationToken, Task> _dispatchAsync;
 	private readonly Action<Task, string> _observeBackgroundTask;
 
@@ -31,12 +31,12 @@ public sealed class FileWatchSupervisor : IDisposable
 	// The tracker is created on first use, not in the constructor: the owner may construct the supervisor
 	// from its own constructor, and the tracker factory can be a supplied delegate, so nothing reads the tracker
 	// during construction and no supplied code runs before the owner is fully constructed.
-	private readonly Lazy<IFileSnapshotTracker> _workspaceSnapshotTracker;
+	private readonly Lazy<IFileSnapshotTracker> _snapshotTracker;
 
 	private readonly object _watcherSyncRoot = new();
 
-	private IFileWatcher? _workspaceFileWatcher;
-	private int _workspaceFileWatchFailureReported;
+	private IFileWatcher? _fileWatcher;
+	private int _fileWatchFailureReported;
 
 	/// <summary>Tracks whether a watcher start attempt is in progress, guarded by <see cref="_watcherSyncRoot"/>.</summary>
 	/// <remarks>
@@ -44,7 +44,7 @@ public sealed class FileWatchSupervisor : IDisposable
 	/// the start outcome itself, so <see cref="HandleWatcherFailure"/> absorbs such a callback instead of re-entering recovery, which would start
 	/// a second watcher the start frame cannot track.
 	/// </remarks>
-	private bool _isStartingWorkspaceFileWatcher;
+	private bool _isStartingFileWatcher;
 
 	/// <param name="specification">The root, the display name, the watch patterns and the watcher and tracker factories.</param>
 	/// <param name="hooks">
@@ -59,7 +59,7 @@ public sealed class FileWatchSupervisor : IDisposable
 	{
 		ArgumentNullException.ThrowIfNull(specification);
 		ArgumentNullException.ThrowIfNull(hooks);
-		ArgumentNullException.ThrowIfNull(specification.WorkspaceRootDirectoryPath);
+		ArgumentNullException.ThrowIfNull(specification.RootFolderPath);
 		ArgumentNullException.ThrowIfNull(specification.DisplayName);
 		ArgumentNullException.ThrowIfNull(specification.WatchSpecifications);
 		ArgumentNullException.ThrowIfNull(specification.FileWatcherFactory);
@@ -72,21 +72,21 @@ public sealed class FileWatchSupervisor : IDisposable
 
 		_logger = logger ?? NullLogger.Instance;
 		_displayName = specification.DisplayName;
-		WorkspaceRootDirectoryPath = specification.WorkspaceRootDirectoryPath;
-		_workspaceFileWatcherFactory = specification.FileWatcherFactory;
+		RootFolderPath = specification.RootFolderPath;
+		_fileWatcherFactory = specification.FileWatcherFactory;
 		_isEnabled = hooks.IsEnabled;
 		_isDisposed = hooks.IsDisposed;
 		_reportFailure = hooks.ReportFailure;
 		_dispatchAsync = hooks.DispatchAsync;
 		_observeBackgroundTask = hooks.ObserveBackgroundTask;
 
-		_workspaceSnapshotTracker = new Lazy<IFileSnapshotTracker>(() =>
-			specification.FileSnapshotTrackerFactory(specification.WorkspaceRootDirectoryPath, specification.WatchSpecifications)
+		_snapshotTracker = new Lazy<IFileSnapshotTracker>(() =>
+			specification.FileSnapshotTrackerFactory(specification.RootFolderPath, specification.WatchSpecifications)
 		);
 	}
 
-	/// <summary>The normalized workspace root directory this supervisor owns.</summary>
-	public string WorkspaceRootDirectoryPath { get; }
+	/// <summary>The normalized root folder this supervisor owns.</summary>
+	public string RootFolderPath { get; }
 
 	/// <remarks>
 	/// The owner uses this to keep a nested root covered: while this supervisor's watcher is inactive (not started yet, or being recovered),
@@ -97,13 +97,13 @@ public sealed class FileWatchSupervisor : IDisposable
 		get
 		{
 			lock (_watcherSyncRoot)
-				return _workspaceFileWatcher is not null;
+				return _fileWatcher is not null;
 		}
 	}
 
 	/// <summary>Starts this root's file watcher when the owner enables watching and captures the recovery baseline snapshot.</summary>
 	/// <remarks>
-	/// The initial snapshot capture (a full workspace enumeration with file fingerprints)
+	/// The initial snapshot capture (a full enumeration of the root folder with file fingerprints)
 	/// is awaited by the caller, so the recovery baseline is in place before the first change can be tracked. It runs on a thread-pool thread
 	/// and outside the supervisor lock, so disposal, failure handling, and the owner's watcher-activity checks stay responsive while it runs.
 	/// </remarks>
@@ -117,12 +117,12 @@ public sealed class FileWatchSupervisor : IDisposable
 
 		lock (_watcherSyncRoot)
 		{
-			if (_workspaceFileWatcher is not null || !_isEnabled() || string.IsNullOrEmpty(WorkspaceRootDirectoryPath) || _isDisposed())
+			if (_fileWatcher is not null || !_isEnabled() || string.IsNullOrEmpty(RootFolderPath) || _isDisposed())
 				return;
 
 			// Absorb a failure callback the start raises synchronously: this frame observes the start outcome
 			// itself, so a nested recovery would start a second watcher this frame cannot track.
-			_isStartingWorkspaceFileWatcher = true;
+			_isStartingFileWatcher = true;
 
 			try
 			{
@@ -136,24 +136,24 @@ public sealed class FileWatchSupervisor : IDisposable
 				}
 				else
 				{
-					_workspaceFileWatcher = watcher;
+					_fileWatcher = watcher;
 					captureTrackedSnapshot = true;
-					Interlocked.Exchange(ref _workspaceFileWatchFailureReported, 0);
+					Interlocked.Exchange(ref _fileWatchFailureReported, 0);
 				}
 			}
 			finally
 			{
-				_isStartingWorkspaceFileWatcher = false;
+				_isStartingFileWatcher = false;
 			}
 		}
 
 		// The capture runs outside the supervisor lock so disposal, failure handling, and the owner's
 		// watcher-activity checks stay responsive, and on a background thread because it enumerates the whole
-		// workspace and fingerprints every watched file.
+		// root folder and fingerprints every watched file.
 		if (captureTrackedSnapshot)
-			await Task.Run(_workspaceSnapshotTracker.Value.CaptureTrackedSnapshot).ConfigureAwait(false);
+			await Task.Run(_snapshotTracker.Value.CaptureTrackedSnapshot).ConfigureAwait(false);
 
-		DisposeWatcher(watcherToDispose, $"Failed to dispose an unstarted {_displayName} workspace file watcher.");
+		DisposeWatcher(watcherToDispose, $"Failed to dispose an unstarted {_displayName} file watcher.");
 
 		if (shouldReportFailure)
 			ReportFileWatchStartFailure(startupException);
@@ -182,26 +182,26 @@ public sealed class FileWatchSupervisor : IDisposable
 			// A failure raised synchronously while a watcher is being started is accounted for by that start
 			// attempt (which observes the start outcome), not by a nested recovery that would start a second
 			// watcher the start frame cannot track.
-			if (_isStartingWorkspaceFileWatcher)
+			if (_isStartingFileWatcher)
 			{
 				_logger.LogDebug(
-					"Absorbed a {DisplayName} workspace-watcher failure for '{Workspace}' raised while a watcher start was in progress.",
+					"Absorbed a {DisplayName} file-watcher failure for '{RootFolder}' raised while a watcher start was in progress.",
 					_displayName,
-					WorkspaceRootDirectoryPath
+					RootFolderPath
 				);
 
 				return;
 			}
 
-			activeWatcher = _workspaceFileWatcher;
+			activeWatcher = _fileWatcher;
 		}
 
 		if (activeWatcher is not null && !ReferenceEquals(activeWatcher, watcher))
 		{
 			_logger.LogDebug(
-				"Ignored a stale {DisplayName} workspace-watcher failure callback for '{Workspace}' because its watcher was already replaced.",
+				"Ignored a stale {DisplayName} file-watcher failure callback for '{RootFolder}' because its watcher was already replaced.",
 				_displayName,
-				WorkspaceRootDirectoryPath
+				RootFolderPath
 			);
 
 			return;
@@ -209,20 +209,20 @@ public sealed class FileWatchSupervisor : IDisposable
 
 		_logger.LogWarning(
 			exception,
-			"{DisplayName} workspace watching failed for '{Workspace}'. Attempting to restart the watcher automatically and replay any missed tracked changes.",
+			"{DisplayName} file watching failed for '{RootFolder}'. Attempting to restart the watcher automatically and replay any missed tracked changes.",
 			_displayName,
-			WorkspaceRootDirectoryPath
+			RootFolderPath
 		);
 
-		WorkspaceFileWatcherRecoveryOutcome recoveryOutcome = RecoverWorkspaceFileWatcher(watcher);
+		FileWatcherRecoveryOutcome recoveryOutcome = RecoverFileWatcher(watcher);
 
-		if (recoveryOutcome is WorkspaceFileWatcherRecoveryOutcome.Recovered or WorkspaceFileWatcherRecoveryOutcome.Unavailable)
+		if (recoveryOutcome is FileWatcherRecoveryOutcome.Recovered or FileWatcherRecoveryOutcome.Unavailable)
 			return;
 
-		if (Interlocked.Exchange(ref _workspaceFileWatchFailureReported, 1) != 0)
+		if (Interlocked.Exchange(ref _fileWatchFailureReported, 1) != 0)
 			return;
 
-		_reportFailure(new FileWatchFailure(FileWatchFailureCodes.RecoveryFailed, WorkspaceRootDirectoryPath, exception));
+		_reportFailure(new FileWatchFailure(FileWatchFailureCodes.RecoveryFailed, RootFolderPath, exception));
 	}
 
 	/// <summary>Applies already forwarded file changes to this root's tracked snapshot.</summary>
@@ -230,7 +230,7 @@ public sealed class FileWatchSupervisor : IDisposable
 	public void ApplyTrackedChanges(IReadOnlyList<FileChange> changes)
 	{
 		ArgumentNullException.ThrowIfNull(changes);
-		_workspaceSnapshotTracker.Value.ApplyChanges(changes);
+		_snapshotTracker.Value.ApplyChanges(changes);
 	}
 
 	/// <summary>Captures this root again and dispatches the difference between the tracked snapshot and the files on disk.</summary>
@@ -246,10 +246,10 @@ public sealed class FileWatchSupervisor : IDisposable
 
 		lock (_watcherSyncRoot)
 		{
-			if (_workspaceFileWatcher is null || _isDisposed())
+			if (_fileWatcher is null || _isDisposed())
 				return Task.CompletedTask;
 
-			previousSnapshot = _workspaceSnapshotTracker.Value.CloneTrackedSnapshot();
+			previousSnapshot = _snapshotTracker.Value.CloneTrackedSnapshot();
 		}
 
 		return RecoverTrackedSnapshotAndReconcileAsync(previousSnapshot);
@@ -262,21 +262,21 @@ public sealed class FileWatchSupervisor : IDisposable
 
 		lock (_watcherSyncRoot)
 		{
-			watcher = _workspaceFileWatcher;
-			_workspaceFileWatcher = null;
+			watcher = _fileWatcher;
+			_fileWatcher = null;
 		}
 
-		DisposeWatcher(watcher, $"Failed to dispose the {_displayName} workspace file watcher.");
+		DisposeWatcher(watcher, $"Failed to dispose the {_displayName} file watcher.");
 	}
 
 	/// <summary>Attempts to replace a failed watcher, reconcile any missed tracked changes, and classify the recovery outcome.</summary>
 	/// <param name="failedWatcher">The watcher that reported the failure.</param>
-	private WorkspaceFileWatcherRecoveryOutcome RecoverWorkspaceFileWatcher(IFileWatcher failedWatcher)
+	private FileWatcherRecoveryOutcome RecoverFileWatcher(IFileWatcher failedWatcher)
 	{
 		bool watcherRecovered = false;
 		bool replacementWatcherStarted = false;
 		bool startupFailed = false;
-		bool workspaceUnavailable = false;
+		bool rootFolderUnavailable = false;
 
 		Exception? startupException = null;
 
@@ -289,21 +289,21 @@ public sealed class FileWatchSupervisor : IDisposable
 		// reconciliation; the fresh capture that follows runs outside the lock (see below).
 		lock (_watcherSyncRoot)
 		{
-			if (!ReferenceEquals(_workspaceFileWatcher, failedWatcher))
+			if (!ReferenceEquals(_fileWatcher, failedWatcher))
 			{
-				watcherRecovered = _workspaceFileWatcher is not null;
+				watcherRecovered = _fileWatcher is not null;
 			}
 			else
 			{
-				previousSnapshot = _workspaceSnapshotTracker.Value.CloneTrackedSnapshot();
-				_workspaceFileWatcher = null;
+				previousSnapshot = _snapshotTracker.Value.CloneTrackedSnapshot();
+				_fileWatcher = null;
 			}
 
-			if (!watcherRecovered && !_isDisposed() && _isEnabled() && !string.IsNullOrEmpty(WorkspaceRootDirectoryPath))
+			if (!watcherRecovered && !_isDisposed() && _isEnabled() && !string.IsNullOrEmpty(RootFolderPath))
 			{
 				// Absorb a failure callback the replacement start raises synchronously: this frame classifies the
 				// failed start, and a nested recovery would start a watcher chain this frame cannot track.
-				_isStartingWorkspaceFileWatcher = true;
+				_isStartingFileWatcher = true;
 
 				try
 				{
@@ -311,66 +311,66 @@ public sealed class FileWatchSupervisor : IDisposable
 
 					if (replacementStarted)
 					{
-						_workspaceFileWatcher = replacementWatcher;
+						_fileWatcher = replacementWatcher;
 						watcherRecovered = true;
 						replacementWatcherStarted = true;
-						Interlocked.Exchange(ref _workspaceFileWatchFailureReported, 0);
+						Interlocked.Exchange(ref _fileWatchFailureReported, 0);
 					}
 					else
 					{
 						startupFailed = startResult.Outcome == FileWatcherStartOutcome.StartupFailed;
-						workspaceUnavailable = startResult.Outcome == FileWatcherStartOutcome.WorkspaceRootMissing;
+						rootFolderUnavailable = startResult.Outcome == FileWatcherStartOutcome.RootFolderMissing;
 						startupException = startResult.StartupException;
 						replacementWatcherToDispose = replacementWatcher;
 					}
 				}
 				finally
 				{
-					_isStartingWorkspaceFileWatcher = false;
+					_isStartingFileWatcher = false;
 				}
 			}
 		}
 
 		// Dispose watcher instances outside the lock so recovery bookkeeping stays responsive.
-		DisposeWatcher(failedWatcherToDispose, $"Failed to dispose a {_displayName} workspace file watcher while recovering from a watcher error.");
+		DisposeWatcher(failedWatcherToDispose, $"Failed to dispose a {_displayName} file watcher while recovering from a watcher error.");
 
 		DisposeWatcher(
 			replacementWatcherToDispose,
-			$"Failed to dispose a {_displayName} workspace file watcher while recovering from a watcher error."
+			$"Failed to dispose a {_displayName} file watcher while recovering from a watcher error."
 		);
 
 		if (watcherRecovered)
 		{
 			_logger.LogInformation(
-				"{DisplayName} workspace watching recovered successfully for '{Workspace}'.",
+				"{DisplayName} file watching recovered successfully for '{RootFolder}'.",
 				_displayName,
-				WorkspaceRootDirectoryPath
+				RootFolderPath
 			);
 
 			// Reconcile any tracked changes that may have happened while the watcher was unavailable. The fresh
 			// capture and the replay run on a background thread (see RecoverTrackedSnapshotAndReconcileAsync), so
-			// the watcher-failure callback returns promptly instead of walking the whole workspace on the
+			// the watcher-failure callback returns promptly instead of walking the whole root folder on the
 			// notification thread that also serializes disposal.
 			if (replacementWatcherStarted && previousSnapshot is not null)
 			{
 				_observeBackgroundTask(
 					RecoverTrackedSnapshotAndReconcileAsync(previousSnapshot),
-					$"{_displayName} workspace watcher recovery reconciliation"
+					$"{_displayName} file watcher recovery reconciliation"
 				);
 			}
 
-			return WorkspaceFileWatcherRecoveryOutcome.Recovered;
+			return FileWatcherRecoveryOutcome.Recovered;
 		}
 
-		if (workspaceUnavailable)
+		if (rootFolderUnavailable)
 		{
 			_logger.LogInformation(
-				"{DisplayName} workspace watching remains unavailable for '{Workspace}' because the workspace path does not exist.",
+				"{DisplayName} file watching remains unavailable for '{RootFolder}' because the root folder does not exist.",
 				_displayName,
-				WorkspaceRootDirectoryPath
+				RootFolderPath
 			);
 
-			return WorkspaceFileWatcherRecoveryOutcome.Unavailable;
+			return FileWatcherRecoveryOutcome.Unavailable;
 		}
 
 		// Log startup failures separately so the caller can surface the right watcher-failure message.
@@ -378,42 +378,42 @@ public sealed class FileWatchSupervisor : IDisposable
 		{
 			_logger.LogWarning(
 				startupException,
-				"{DisplayName} workspace watching could not be restarted for '{Workspace}' because watcher startup failed.",
+				"{DisplayName} file watching could not be restarted for '{RootFolder}' because watcher startup failed.",
 				_displayName,
-				WorkspaceRootDirectoryPath
+				RootFolderPath
 			);
 		}
 
-		return WorkspaceFileWatcherRecoveryOutcome.Failed;
+		return FileWatcherRecoveryOutcome.Failed;
 	}
 
 	/// <summary>
-	/// Reports a watcher startup failure once until a watcher starts again: logs the warning and raises the workspace-watcher-failure report
+	/// Reports a watcher startup failure once until a watcher starts again: logs the warning and raises the file-watcher-failure report
 	/// when none was raised yet.
 	/// </summary>
 	/// <param name="exception">The startup exception reported by the watcher, if any.</param>
 	private void ReportFileWatchStartFailure(Exception? exception)
 	{
-		if (Interlocked.Exchange(ref _workspaceFileWatchFailureReported, 1) != 0)
+		if (Interlocked.Exchange(ref _fileWatchFailureReported, 1) != 0)
 			return;
 
 		_logger.LogWarning(
 			exception,
-			"{DisplayName} workspace watching could not start for '{Workspace}'. External workspace changes will not be forwarded until the watcher can be started successfully.",
+			"{DisplayName} file watching could not start for '{RootFolder}'. External file changes will not be forwarded until the watcher can be started successfully.",
 			_displayName,
-			WorkspaceRootDirectoryPath
+			RootFolderPath
 		);
 
-		_reportFailure(new FileWatchFailure(FileWatchFailureCodes.StartFailed, WorkspaceRootDirectoryPath, exception));
+		_reportFailure(new FileWatchFailure(FileWatchFailureCodes.StartFailed, RootFolderPath, exception));
 	}
 
 	/// <summary>
-	/// Captures the current workspace state on a background thread and replays its delta against an earlier tracked snapshot, after a watcher
+	/// Captures the current folder state on a background thread and replays its delta against an earlier tracked snapshot, after a watcher
 	/// recovery or a rescan.
 	/// </summary>
 	/// <param name="previousSnapshot">The tracked snapshot captured before the watcher was replaced or the rescan began.</param>
 	/// <remarks>
-	/// The capture enumerates the whole workspace and fingerprints every watched file, so it must not run
+	/// The capture enumerates the whole root folder and fingerprints every watched file, so it must not run
 	/// on the watcher's failure-notification thread, which also serializes disposal. It runs on a thread-pool thread, mirroring the initial
 	/// capture in <see cref="EnsureWatcherStartedAsync"/>. An owner that was disposed while the recovery was scheduled skips the capture,
 	/// because the tracked snapshot has no readers then.
@@ -423,16 +423,16 @@ public sealed class FileWatchSupervisor : IDisposable
 		if (_isDisposed())
 			return;
 
-		Dictionary<string, FileSnapshotEntry> currentSnapshot = await Task.Run(_workspaceSnapshotTracker.Value.ReplaceTrackedSnapshotWithCurrent)
+		Dictionary<string, FileSnapshotEntry> currentSnapshot = await Task.Run(_snapshotTracker.Value.ReplaceTrackedSnapshotWithCurrent)
 			.ConfigureAwait(false);
 
-		await ReconcileWorkspaceSnapshotAsync(previousSnapshot, currentSnapshot).ConfigureAwait(false);
+		await ReconcileSnapshotAsync(previousSnapshot, currentSnapshot).ConfigureAwait(false);
 	}
 
-	/// <summary>Replays the tracked workspace delta between an earlier tracked snapshot and a fresh capture.</summary>
+	/// <summary>Replays the tracked file delta between an earlier tracked snapshot and a fresh capture.</summary>
 	/// <param name="previousSnapshot">The tracked snapshot captured before the watcher was replaced or the rescan began.</param>
 	/// <param name="currentSnapshot">The fresh snapshot captured afterwards.</param>
-	private async Task ReconcileWorkspaceSnapshotAsync(
+	private async Task ReconcileSnapshotAsync(
 		Dictionary<string, FileSnapshotEntry> previousSnapshot,
 		Dictionary<string, FileSnapshotEntry> currentSnapshot
 	)
@@ -440,23 +440,23 @@ public sealed class FileWatchSupervisor : IDisposable
 		if (_isDisposed())
 			return;
 
-		FileChangeBatch batch = _workspaceSnapshotTracker.Value.BuildDeltaBatch(previousSnapshot, currentSnapshot);
+		FileChangeBatch batch = _snapshotTracker.Value.BuildDeltaBatch(previousSnapshot, currentSnapshot);
 
 		if (batch.Count == 0)
 			return;
 
 		_logger.LogInformation(
-			"Replaying {Count} reconciled {DisplayName} workspace change(s) for '{Workspace}'.",
+			"Replaying {Count} reconciled {DisplayName} file change(s) for '{RootFolder}'.",
 			batch.Count,
 			_displayName,
-			WorkspaceRootDirectoryPath
+			RootFolderPath
 		);
 
 		await _dispatchAsync(this, batch, CancellationToken.None).ConfigureAwait(false);
 	}
 
 	/// <summary>
-	/// Attempts to create and start a workspace file watcher, classifying a throwing factory or start call as a startup failure instead of letting
+	/// Attempts to create and start a file watcher, classifying a throwing factory or start call as a startup failure instead of letting
 	/// it escape.
 	/// </summary>
 	/// <param name="watcher">Receives the created watcher, when any.</param>
@@ -468,8 +468,8 @@ public sealed class FileWatchSupervisor : IDisposable
 
 		try
 		{
-			watcher = _workspaceFileWatcherFactory(
-				WorkspaceRootDirectoryPath,
+			watcher = _fileWatcherFactory(
+				RootFolderPath,
 				(batch, cancellationToken) => _dispatchAsync(this, batch, cancellationToken),
 				HandleWatcherFailure
 			);

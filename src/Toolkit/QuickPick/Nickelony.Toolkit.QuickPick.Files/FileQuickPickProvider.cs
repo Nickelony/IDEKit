@@ -184,7 +184,7 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 
 			createWatcher: (root, dispatchAsync, onWatcherFailed) =>
 				new FileWatcher(
-					workspaceRootDirectoryPath: root,
+					rootFolderPath: root,
 					dispatchAsync,
 					watchSpecifications: [new FileWatchSpecification("*", IncludeSubdirectories: true)],
 					onWatcherFailed: (watcher, exception) => onWatcherFailed(watcher, exception),
