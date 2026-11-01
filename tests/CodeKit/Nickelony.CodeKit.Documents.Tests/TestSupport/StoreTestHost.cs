@@ -13,17 +13,17 @@ internal class StoreTestHost
 {
 	internal StoreTestHost(LocalPathComparisonPolicy? pathComparison = null)
 	{
-		Options = new WorkspaceOptions { PathComparison = pathComparison ?? LocalPathComparisonPolicy.CaseSensitive };
-		Tracker = new WorkspaceDocumentTracker(SyncRoot, Options);
+		Options = new DocumentStoreOptions { PathComparison = pathComparison ?? LocalPathComparisonPolicy.CaseSensitive };
+		Tracker = new DocumentTracker(SyncRoot, Options);
 		Gate = new StopGate<OperationLease>(SyncRoot);
 		OperationGate = new OperationGate(SyncRoot, Tracker, stopGate: Gate, owner: this);
 	}
 
 	internal object SyncRoot { get; } = new();
 
-	internal WorkspaceOptions Options { get; }
+	internal DocumentStoreOptions Options { get; }
 
-	internal WorkspaceDocumentTracker Tracker { get; }
+	internal DocumentTracker Tracker { get; }
 
 	internal StopGate<OperationLease> Gate { get; }
 
@@ -36,7 +36,7 @@ internal class StoreTestHost
 	{
 		var document = new LogicalDocument(
 			SyncRoot,
-			documentKey: new WorkspaceDocumentKey(Guid.NewGuid()),
+			documentKey: new DocumentKey(Guid.NewGuid()),
 			documentId,
 			displayPath: documentId,
 			content: "content",
@@ -59,14 +59,14 @@ internal class StoreTestHost
 	}
 
 	/// <summary>Runs a step under the store lock, as the store does.</summary>
-	internal TResult Locked<TResult>(Func<WorkspaceDocumentTracker, TResult> step)
+	internal TResult Locked<TResult>(Func<DocumentTracker, TResult> step)
 	{
 		lock (SyncRoot)
 			return step(Tracker);
 	}
 
 	/// <summary>Runs a step under the store lock, as the store does.</summary>
-	internal void Locked(Action<WorkspaceDocumentTracker> step)
+	internal void Locked(Action<DocumentTracker> step)
 	{
 		lock (SyncRoot)
 			step(Tracker);

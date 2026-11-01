@@ -82,7 +82,7 @@ One naming policy follows from that vocabulary:
     `HoverController`.
   - `Coordinator` - sequences collaborators that it does not own, as the
     [naming rules](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md#vocabulary-table) define it:
-    `WorkspaceViewCoordinator`.
+    `DocumentViewCoordinator`.
   - `Tracker` - follows changing state and answers queries about it, as the same rules define it:
     `UnsavedChangesTracker`.
   - `Presenter` - maps neutral state onto a toolkit surface.

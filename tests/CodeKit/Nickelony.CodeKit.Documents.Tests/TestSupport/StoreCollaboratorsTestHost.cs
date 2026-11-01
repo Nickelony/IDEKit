@@ -12,7 +12,7 @@ internal class StoreCollaboratorsTestHost : StoreTestHost
 	internal StoreCollaboratorsTestHost()
 	{
 		Lifetime = new StoreLifetime();
-		Hooks = new WorkspaceDocumentStoreTestHooks(SyncRoot);
+		Hooks = new DocumentStoreTestHooks(SyncRoot);
 		Io = new StampedFileWorker(FileSystem, Lifetime);
 		Runner = new AdmittedOperationRunner(OperationGate, Lifetime);
 		Opener = new DocumentOpener(SyncRoot, Tracker, OperationGate, FileSystem, Lifetime, testHooks: Hooks);
@@ -23,11 +23,11 @@ internal class StoreCollaboratorsTestHost : StoreTestHost
 		Teardown = new StoreTeardown(SyncRoot, Tracker, stopGate: Gate, Lifetime);
 	}
 
-	internal ScriptedWorkspaceFileSystem FileSystem { get; } = new();
+	internal ScriptedDocumentFileSystem FileSystem { get; } = new();
 
 	internal StoreLifetime Lifetime { get; }
 
-	internal WorkspaceDocumentStoreTestHooks Hooks { get; }
+	internal DocumentStoreTestHooks Hooks { get; }
 
 	internal StampedFileWorker Io { get; }
 
@@ -46,7 +46,7 @@ internal class StoreCollaboratorsTestHost : StoreTestHost
 	internal StoreTeardown Teardown { get; }
 
 	/// <summary>The identity a request against the document's current instance and version carries.</summary>
-	internal static WorkspaceDocumentRequestIdentity IdentityOf(LogicalDocument document) =>
+	internal static DocumentRequestIdentity IdentityOf(LogicalDocument document) =>
 		new(document.DocumentKey, document.DocumentId, document.Version);
 
 	/// <summary>A stamp for a file that exists, distinguished by its hash.</summary>

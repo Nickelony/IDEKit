@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.FileSystem;
@@ -12,15 +13,15 @@ namespace Nickelony.CodeKit.Documents.FileSystem;
 internal sealed class FileMover
 {
 	private readonly LocalPathComparisonPolicy _pathComparison;
-	private readonly WorkspaceFileSystemPrimitives _primitives;
+	private readonly FileSystemPrimitives _primitives;
 
-	internal FileMover(LocalPathComparisonPolicy pathComparison, WorkspaceFileSystemPrimitives primitives)
+	internal FileMover(LocalPathComparisonPolicy pathComparison, FileSystemPrimitives primitives)
 	{
 		_pathComparison = pathComparison;
 		_primitives = primitives;
 	}
 
-	internal async Task<WorkspaceFileMoveResult> MoveAsync(
+	internal async Task<FileMoveResult> MoveAsync(
 		string sourcePath,
 		string destinationPath,
 		FileStamp expectedSourceStamp,
@@ -34,7 +35,7 @@ internal sealed class FileMover
 			cancellationToken.ThrowIfCancellationRequested();
 			isCaseOnlyMove = IsCaseOnlyMove(sourcePath, destinationPath);
 
-			WorkspaceFileMoveResult? rejected = await CheckFileMovePreconditionsAsync(
+			FileMoveResult? rejected = await CheckFileMovePreconditionsAsync(
 					sourcePath,
 					destinationPath,
 					expectedSourceStamp,
@@ -49,7 +50,7 @@ internal sealed class FileMover
 
 			cancellationToken.ThrowIfCancellationRequested();
 
-			WorkspaceFileMoveResult? rejectedOnRetry = await MoveWithCaseOnlyHandlingAsync(
+			FileMoveResult? rejectedOnRetry = await MoveWithCaseOnlyHandlingAsync(
 					sourcePath,
 					destinationPath,
 					isCaseOnlyMove,
@@ -84,7 +85,7 @@ internal sealed class FileMover
 				LastWriteTimeUtc = File.GetLastWriteTimeUtc(destinationPath),
 			};
 
-			return new WorkspaceFileMoveResult(WorkspaceFileMoveOutcome.Moved, movedStamp);
+			return new FileMoveResult(FileMoveOutcome.Moved, movedStamp);
 		}
 		catch (Exception exception)
 		{
@@ -97,7 +98,7 @@ internal sealed class FileMover
 	// the source only when its metadata changed, because the holder whose sharing violation the retry waits out
 	// may deny reading the file as well; a change that keeps the length and the last-write time goes unseen on a
 	// retry, as it does for the staged check of a write. A null return means the move may run.
-	private static async Task<WorkspaceFileMoveResult?> CheckFileMovePreconditionsAsync(
+	private static async Task<FileMoveResult?> CheckFileMovePreconditionsAsync(
 		string sourcePath,
 		string destinationPath,
 		FileStamp expectedSourceStamp,
@@ -111,16 +112,16 @@ internal sealed class FileMover
 			FileStamp actualSourceStamp = await FileStampReader.CaptureAsync(sourcePath, cancellationToken).ConfigureAwait(false);
 
 			if (actualSourceStamp != expectedSourceStamp)
-				return new WorkspaceFileMoveResult(WorkspaceFileMoveOutcome.ExternalFileConflict, actualSourceStamp);
+				return new FileMoveResult(FileMoveOutcome.ExternalFileConflict, actualSourceStamp);
 		}
 
 		if (!isCaseOnlyMove && (File.Exists(destinationPath) || Directory.Exists(destinationPath)))
-			return new WorkspaceFileMoveResult(WorkspaceFileMoveOutcome.DestinationExists);
+			return new FileMoveResult(FileMoveOutcome.DestinationExists);
 
 		return null;
 	}
 
-	internal async Task<WorkspaceFileMoveResult> MoveDirectoryAsync(string sourcePath, string destinationPath, CancellationToken cancellationToken)
+	internal async Task<FileMoveResult> MoveDirectoryAsync(string sourcePath, string destinationPath, CancellationToken cancellationToken)
 	{
 		bool isCaseOnlyMove = false;
 
@@ -134,7 +135,7 @@ internal sealed class FileMover
 
 			cancellationToken.ThrowIfCancellationRequested();
 
-			WorkspaceFileMoveResult? rejectedOnRetry = await MoveWithCaseOnlyHandlingAsync(
+			FileMoveResult? rejectedOnRetry = await MoveWithCaseOnlyHandlingAsync(
 					sourcePath,
 					destinationPath,
 					isCaseOnlyMove,
@@ -145,7 +146,7 @@ internal sealed class FileMover
 				)
 				.ConfigureAwait(false);
 
-			return rejectedOnRetry ?? new WorkspaceFileMoveResult(WorkspaceFileMoveOutcome.Moved);
+			return rejectedOnRetry ?? new FileMoveResult(FileMoveOutcome.Moved);
 		}
 		catch (Exception exception)
 		{
@@ -155,18 +156,18 @@ internal sealed class FileMover
 
 	// Checks a directory move before it runs, and again before each retry: the source directory must exist, and a
 	// destination other than the source's own case variant must be free. A null return means the move may run.
-	private static WorkspaceFileMoveResult? CheckDirectoryMovePreconditions(string sourcePath, string destinationPath, bool isCaseOnlyMove)
+	private static FileMoveResult? CheckDirectoryMovePreconditions(string sourcePath, string destinationPath, bool isCaseOnlyMove)
 	{
 		if (!Directory.Exists(sourcePath))
 		{
-			return new WorkspaceFileMoveResult(
-				WorkspaceFileMoveOutcome.MoveFailed,
-				Failure: new WorkspaceOperationFailure(WorkspaceOperationFailureCodes.MoveFailed, "The source directory does not exist.")
+			return new FileMoveResult(
+				FileMoveOutcome.MoveFailed,
+				Failure: new DocumentOperationFailure(DocumentOperationFailureCodes.MoveFailed, "The source directory does not exist.")
 			);
 		}
 
 		if (!isCaseOnlyMove && (Directory.Exists(destinationPath) || File.Exists(destinationPath)))
-			return new WorkspaceFileMoveResult(WorkspaceFileMoveOutcome.DestinationExists);
+			return new FileMoveResult(FileMoveOutcome.DestinationExists);
 
 		return null;
 	}
@@ -175,38 +176,38 @@ internal sealed class FileMover
 	// for a move that verified the destination absent: a case-only move resolves to the source
 	// itself, so an I/O failure there - or any failure with no destination present - is a real move
 	// failure.
-	private static WorkspaceFileMoveResult MapMoveFailure(Exception exception, bool isCaseOnlyMove, Func<bool> destinationExists)
+	private static FileMoveResult MapMoveFailure(Exception exception, bool isCaseOnlyMove, Func<bool> destinationExists)
 	{
 		if (exception is OperationCanceledException)
-			return new WorkspaceFileMoveResult(WorkspaceFileMoveOutcome.Canceled);
+			return new FileMoveResult(FileMoveOutcome.Canceled);
 
 		if (exception is IOException && !isCaseOnlyMove && destinationExists())
 		{
-			return new WorkspaceFileMoveResult(
-				WorkspaceFileMoveOutcome.DestinationExists,
-				Failure: new WorkspaceOperationFailure(WorkspaceOperationFailureCodes.DestinationExists, exception.Message, exception)
+			return new FileMoveResult(
+				FileMoveOutcome.DestinationExists,
+				Failure: new DocumentOperationFailure(DocumentOperationFailureCodes.DestinationExists, exception.Message, exception)
 			);
 		}
 
 		if (exception is UnauthorizedAccessException)
 		{
-			return new WorkspaceFileMoveResult(
-				WorkspaceFileMoveOutcome.MoveFailed,
-				Failure: new WorkspaceOperationFailure(WorkspaceOperationFailureCodes.AccessDenied, exception.Message, exception)
+			return new FileMoveResult(
+				FileMoveOutcome.MoveFailed,
+				Failure: new DocumentOperationFailure(DocumentOperationFailureCodes.AccessDenied, exception.Message, exception)
 			);
 		}
 
 		if (exception is AggregateException)
 		{
-			return new WorkspaceFileMoveResult(
-				WorkspaceFileMoveOutcome.MoveStateUnknown,
-				Failure: new WorkspaceOperationFailure(WorkspaceOperationFailureCodes.MoveStateUnknown, exception.Message, exception)
+			return new FileMoveResult(
+				FileMoveOutcome.MoveStateUnknown,
+				Failure: new DocumentOperationFailure(DocumentOperationFailureCodes.MoveStateUnknown, exception.Message, exception)
 			);
 		}
 
-		return new WorkspaceFileMoveResult(
-			WorkspaceFileMoveOutcome.MoveFailed,
-			Failure: new WorkspaceOperationFailure(WorkspaceOperationFailureCodes.MoveFailed, exception.Message, exception)
+		return new FileMoveResult(
+			FileMoveOutcome.MoveFailed,
+			Failure: new DocumentOperationFailure(DocumentOperationFailureCodes.MoveFailed, exception.Message, exception)
 		);
 	}
 

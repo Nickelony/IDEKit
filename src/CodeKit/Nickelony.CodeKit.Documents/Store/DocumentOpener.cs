@@ -1,7 +1,8 @@
 using System.Diagnostics;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.CodeKit.Documents.FileSystem;
-using static Nickelony.CodeKit.Documents.WorkspaceDocumentResultFactory;
+using static Nickelony.CodeKit.Documents.DocumentResultFactory;
 
 namespace Nickelony.CodeKit.Documents;
 
@@ -14,11 +15,11 @@ namespace Nickelony.CodeKit.Documents;
 internal sealed class DocumentOpener
 {
 	private readonly object _syncRoot;
-	private readonly WorkspaceDocumentTracker _tracker;
+	private readonly DocumentTracker _tracker;
 	private readonly OperationGate _operationGate;
-	private readonly IWorkspaceFileSystem _fileSystem;
+	private readonly IDocumentFileSystem _fileSystem;
 	private readonly StoreLifetime _lifetime;
-	private readonly WorkspaceDocumentStoreTestHooks _testHooks;
+	private readonly DocumentStoreTestHooks _testHooks;
 
 	/// <param name="syncRoot">The store's lock, which orders the tracked documents.</param>
 	/// <param name="tracker">The tracker of the documents and the reservations.</param>
@@ -28,11 +29,11 @@ internal sealed class DocumentOpener
 	/// <param name="testHooks">The hooks a test uses to hold an open at its interleaving points.</param>
 	internal DocumentOpener(
 		object syncRoot,
-		WorkspaceDocumentTracker tracker,
+		DocumentTracker tracker,
 		OperationGate operationGate,
-		IWorkspaceFileSystem fileSystem,
+		IDocumentFileSystem fileSystem,
 		StoreLifetime lifetime,
-		WorkspaceDocumentStoreTestHooks testHooks
+		DocumentStoreTestHooks testHooks
 	)
 	{
 		_syncRoot = syncRoot;
@@ -49,17 +50,17 @@ internal sealed class DocumentOpener
 	/// <param name="cancellationToken">A token that can cancel the open.</param>
 	/// <returns>The outcome and the snapshot of the opened document.</returns>
 	/// <exception cref="ObjectDisposedException">The store began stopping before the open started.</exception>
-	internal async Task<WorkspaceDocumentOpenResult> OpenAsync(
+	internal async Task<DocumentOpenResult> OpenAsync(
 		string? filePath,
-		WorkspaceDocumentOpenOptions options,
+		DocumentOpenOptions options,
 		CancellationToken cancellationToken
 	)
 	{
 		if (filePath is null || string.IsNullOrWhiteSpace(filePath))
-			return new WorkspaceDocumentOpenResult(WorkspaceDocumentOpenOutcome.InvalidPath, null);
+			return new DocumentOpenResult(DocumentOpenOutcome.InvalidPath, null);
 
 		if (!LocalPath.TryNormalize(filePath, out string documentId))
-			return new WorkspaceDocumentOpenResult(WorkspaceDocumentOpenOutcome.InvalidPath, null);
+			return new DocumentOpenResult(DocumentOpenOutcome.InvalidPath, null);
 
 		// An iteration after the first has already claimed or joined a reservation, so a call that
 		// observes disposal then is in flight: it reports Canceled like every other operation that
@@ -80,7 +81,7 @@ internal sealed class DocumentOpener
 			if (directive.PendingWait is { } pendingWait)
 			{
 				if (!await TryWaitForResolutionAsync(pendingWait, cancellationToken).ConfigureAwait(false))
-					return new WorkspaceDocumentOpenResult(WorkspaceDocumentOpenOutcome.Canceled, null);
+					return new DocumentOpenResult(DocumentOpenOutcome.Canceled, null);
 
 				isInFlight = true;
 				continue;
@@ -95,7 +96,7 @@ internal sealed class DocumentOpener
 				// Another open owns the load for this path: wait for its result and re-evaluate the path in
 				// this loop. The wait is iterative rather than recursive, so many competing callers cannot
 				// build a call stack; a loader that failed or was canceled makes this call a fresh attempt.
-				WorkspaceDocumentOpenResult ownerResult;
+				DocumentOpenResult ownerResult;
 
 				try
 				{
@@ -103,10 +104,10 @@ internal sealed class DocumentOpener
 				}
 				catch (OperationCanceledException)
 				{
-					return new WorkspaceDocumentOpenResult(WorkspaceDocumentOpenOutcome.Canceled, null);
+					return new DocumentOpenResult(DocumentOpenOutcome.Canceled, null);
 				}
 
-				if (ownerResult.Outcome == WorkspaceDocumentOpenOutcome.Opened)
+				if (ownerResult.Outcome == DocumentOpenOutcome.Opened)
 				{
 					_testHooks.OpenWaiterBeforeRecheck?.Invoke();
 
@@ -116,7 +117,7 @@ internal sealed class DocumentOpener
 					lock (_syncRoot)
 					{
 						if (_tracker.TryGetDocument(documentId, out LogicalDocument? document) && !_tracker.IsDeleteActive(document))
-							return new WorkspaceDocumentOpenResult(WorkspaceDocumentOpenOutcome.AlreadyOpen, CreateSnapshot(document));
+							return new DocumentOpenResult(DocumentOpenOutcome.AlreadyOpen, CreateSnapshot(document));
 					}
 				}
 
@@ -160,7 +161,7 @@ internal sealed class DocumentOpener
 	private OpenLoopDirective DecideOpenStep(string documentId, bool isInFlight)
 	{
 		if (isInFlight && _operationGate.IsStopping)
-			return new OpenLoopDirective { Result = new WorkspaceDocumentOpenResult(WorkspaceDocumentOpenOutcome.Canceled, null) };
+			return new OpenLoopDirective { Result = new DocumentOpenResult(DocumentOpenOutcome.Canceled, null) };
 
 		_operationGate.ThrowIfStopping();
 
@@ -175,7 +176,7 @@ internal sealed class DocumentOpener
 
 			return new OpenLoopDirective
 			{
-				Result = new WorkspaceDocumentOpenResult(WorkspaceDocumentOpenOutcome.AlreadyOpen, CreateSnapshot(document)),
+				Result = new DocumentOpenResult(DocumentOpenOutcome.AlreadyOpen, CreateSnapshot(document)),
 			};
 		}
 
@@ -214,22 +215,22 @@ internal sealed class DocumentOpener
 	// operation that admits the load.
 	private readonly struct OpenLoopDirective
 	{
-		internal WorkspaceDocumentOpenResult? Result { get; init; }
+		internal DocumentOpenResult? Result { get; init; }
 		internal Task? PendingWait { get; init; }
 		internal OpenReservation? Reservation { get; init; }
 		internal OperationLease? Operation { get; init; }
 		internal bool IsLoader { get; init; }
 	}
 
-	private async Task<WorkspaceDocumentOpenResult> LoadReservedDocumentAsync(
+	private async Task<DocumentOpenResult> LoadReservedDocumentAsync(
 		string documentId,
 		string filePath,
-		WorkspaceDocumentOpenOptions options,
+		DocumentOpenOptions options,
 		OpenReservation reservation,
 		CancellationToken cancellationToken
 	)
 	{
-		WorkspaceDocumentOpenResult result;
+		DocumentOpenResult result;
 
 		using (CancellationTokenSource linkedCancellation = _lifetime.CreateLinkedCancellation(cancellationToken))
 		{
@@ -237,7 +238,7 @@ internal sealed class DocumentOpener
 			{
 				linkedCancellation.Token.ThrowIfCancellationRequested();
 
-				WorkspaceFileReadResult file = await _fileSystem.ReadAsync(documentId, linkedCancellation.Token).ConfigureAwait(false);
+				FileReadResult file = await _fileSystem.ReadAsync(documentId, linkedCancellation.Token).ConfigureAwait(false);
 
 				linkedCancellation.Token.ThrowIfCancellationRequested();
 
@@ -246,7 +247,7 @@ internal sealed class DocumentOpener
 					// A directory is not a document: tracking it would produce a document whose writes and
 					// deletes can never succeed. The path is rejected with a dedicated outcome instead of
 					// being tracked as a new empty document for a missing file.
-					result = new WorkspaceDocumentOpenResult(WorkspaceDocumentOpenOutcome.IsDirectory, null);
+					result = new DocumentOpenResult(DocumentOpenOutcome.IsDirectory, null);
 					CompleteOpenReservation(documentId, reservation, result);
 					return result;
 				}
@@ -255,7 +256,7 @@ internal sealed class DocumentOpener
 				{
 					// The caller requires an existing file; opening the path as new content would
 					// silently turn a missing file into a tracked document.
-					result = new WorkspaceDocumentOpenResult(WorkspaceDocumentOpenOutcome.NotFound, null);
+					result = new DocumentOpenResult(DocumentOpenOutcome.NotFound, null);
 					CompleteOpenReservation(documentId, reservation, result);
 					return result;
 				}
@@ -266,13 +267,13 @@ internal sealed class DocumentOpener
 				{
 					if (_operationGate.IsStopping)
 					{
-						result = new WorkspaceDocumentOpenResult(WorkspaceDocumentOpenOutcome.Canceled, null);
+						result = new DocumentOpenResult(DocumentOpenOutcome.Canceled, null);
 					}
 					else
 					{
 						LogicalDocument document = new(
 							syncRoot: _syncRoot,
-							documentKey: new WorkspaceDocumentKey(Guid.NewGuid()),
+							documentKey: new DocumentKey(Guid.NewGuid()),
 							documentId,
 							displayPath: filePath,
 							content,
@@ -283,10 +284,10 @@ internal sealed class DocumentOpener
 
 						// The snapshot is created before the document becomes tracked: an exception while
 						// snapshotting must not leave a tracked document behind a reported load failure.
-						WorkspaceDocumentSnapshot snapshot = CreateSnapshot(document);
+						DocumentSnapshot snapshot = CreateSnapshot(document);
 
 						_tracker.AddDocument(documentId, document);
-						result = new WorkspaceDocumentOpenResult(WorkspaceDocumentOpenOutcome.Opened, snapshot);
+						result = new DocumentOpenResult(DocumentOpenOutcome.Opened, snapshot);
 					}
 
 					_tracker.CompleteOpenReservation(documentId, reservation, result);
@@ -294,19 +295,19 @@ internal sealed class DocumentOpener
 			}
 			catch (OperationCanceledException)
 			{
-				result = new WorkspaceDocumentOpenResult(WorkspaceDocumentOpenOutcome.Canceled, null);
+				result = new DocumentOpenResult(DocumentOpenOutcome.Canceled, null);
 				CompleteOpenReservation(documentId, reservation, result);
 			}
 			catch (Exception exception)
 			{
 				// The failure code follows the classification the reload reads use, so a permission or
 				// encoding problem reads the same from an open and from a reload.
-				result = new WorkspaceDocumentOpenResult(
-					WorkspaceDocumentOpenOutcome.LoadFailed,
+				result = new DocumentOpenResult(
+					DocumentOpenOutcome.LoadFailed,
 					null,
 
-					new WorkspaceOperationFailure(
-						WorkspaceOperationFailureCodes.ClassifyReadFailure(exception, WorkspaceOperationFailureCodes.LoadFailed),
+					new DocumentOperationFailure(
+						DocumentOperationFailureCodes.ClassifyReadFailure(exception, DocumentOperationFailureCodes.LoadFailed),
 						exception.Message,
 						exception
 					)
@@ -319,7 +320,7 @@ internal sealed class DocumentOpener
 		return result;
 	}
 
-	private void CompleteOpenReservation(string documentId, OpenReservation reservation, WorkspaceDocumentOpenResult result)
+	private void CompleteOpenReservation(string documentId, OpenReservation reservation, DocumentOpenResult result)
 	{
 		lock (_syncRoot)
 			_tracker.CompleteOpenReservation(documentId, reservation, result);

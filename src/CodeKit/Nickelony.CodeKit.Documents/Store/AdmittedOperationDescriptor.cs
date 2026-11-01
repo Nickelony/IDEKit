@@ -6,7 +6,7 @@ internal sealed class AdmittedOperationDescriptor<TResult>
 	where TResult : class
 {
 	/// <summary>The document instance and version the request was made against.</summary>
-	internal required WorkspaceDocumentRequestIdentity Identity { get; init; }
+	internal required DocumentRequestIdentity Identity { get; init; }
 
 	/// <summary>Stops the operation before the disk gate is taken, such as a rename to the document's own path.</summary>
 	internal Func<LogicalDocument, OperationPreGateOutcome>? PreGateCheck { get; init; }
@@ -46,4 +46,4 @@ internal enum AdmittedOperationCancellationMode
 /// <summary>The document an operation was admitted for, with the snapshot captured at admission.</summary>
 /// <param name="Document">The tracked document the operation holds.</param>
 /// <param name="CapturedSnapshot">The snapshot taken under the store lock when the operation was admitted.</param>
-internal readonly record struct AdmittedOperation(LogicalDocument Document, WorkspaceDocumentSnapshot CapturedSnapshot);
+internal readonly record struct AdmittedOperation(LogicalDocument Document, DocumentSnapshot CapturedSnapshot);

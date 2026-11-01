@@ -251,7 +251,7 @@ names the package a common host references. Each package name links to its folde
   the view contracts.
 - **Base `Nickelony.CodeKit.Editor.Wpf` does not depend on the document packages**
   (see the diagram below). The document packages ship the document-view coordination and the engine-free
-  editor view base `WorkspaceDocumentTextViewBase`, so an application that needs that integration derives its
+  editor view base `DocumentTextViewBase`, so an application that needs that integration derives its
   editor view from the base in its own code.
 - **`Nickelony.CodeKit.Editor.Avalonia` mirrors the AvalonEdit binding cross-platform.** Each binding ships the
   same feature slices over its own engine (AvalonEdit over WPF, `Avalonia.AvaloniaEdit` over Avalonia), and

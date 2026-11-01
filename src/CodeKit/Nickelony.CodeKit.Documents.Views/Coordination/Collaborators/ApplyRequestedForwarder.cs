@@ -1,7 +1,7 @@
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>
-/// The per-registration forwarder that passes a view's <see cref="IWorkspaceDocumentView.ApplyRequested"/> event on to the coordinator.
+/// The per-registration forwarder that passes a view's <see cref="IDocumentView.ApplyRequested"/> event on to the coordinator.
 /// </summary>
 /// <remarks>
 /// Delegate equality compares the target and the method, so every registration owns a distinct <see cref="Handler"/>

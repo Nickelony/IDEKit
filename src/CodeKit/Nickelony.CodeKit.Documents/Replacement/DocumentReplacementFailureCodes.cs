@@ -1,9 +1,11 @@
+using Nickelony.CodeKit.Documents.Failures;
+
 namespace Nickelony.CodeKit.Documents.Replacement;
 
 /// <summary>Lists the stable failure codes that <see cref="DocumentReplacementApplier"/> reports for a target.</summary>
 /// <remarks>
-/// <see cref="WorkspaceOperationFailure.Code"/> carries one of these values for a target failure. The codes of the document authority
-/// are in <see cref="WorkspaceOperationFailureCodes"/>.
+/// <see cref="DocumentOperationFailure.Code"/> carries one of these values for a target failure. The codes of the document authority
+/// are in <see cref="DocumentOperationFailureCodes"/>.
 /// </remarks>
 public static class DocumentReplacementFailureCodes
 {

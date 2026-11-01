@@ -29,7 +29,7 @@ internal static class WorkspaceEditPlanner
 	// publication left is DocumentChanged, because the edit would address text the language server did not see.
 	internal static WorkspaceEditPlan Plan(
 		WorkspaceEdit edit,
-		IWorkspaceDocumentReader documents,
+		IDocumentReader documents,
 		IReadOnlyDictionary<string, WorkspaceEditPlanIssue>? preparationIssues = null,
 		IReadOnlyDictionary<string, long>? publishedVersions = null
 	)
@@ -45,7 +45,7 @@ internal static class WorkspaceEditPlanner
 				continue;
 			}
 
-			if (!documents.TryGetSnapshot(documentId, out WorkspaceDocumentSnapshot? snapshot) || snapshot is null)
+			if (!documents.TryGetSnapshot(documentId, out DocumentSnapshot? snapshot) || snapshot is null)
 			{
 				issues.Add(new WorkspaceEditPlanIssue(documentId, WorkspaceEditPlanIssueKind.DocumentNotTracked));
 				continue;
@@ -74,7 +74,7 @@ internal static class WorkspaceEditPlanner
 			targets.Add(
 				new DocumentReplacementTarget
 				{
-					Identity = new WorkspaceDocumentRequestIdentity(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version),
+					Identity = new DocumentRequestIdentity(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version),
 					BeforeContent = before,
 					BeforeFileFormat = snapshot.FileFormat,
 					AfterContent = after,

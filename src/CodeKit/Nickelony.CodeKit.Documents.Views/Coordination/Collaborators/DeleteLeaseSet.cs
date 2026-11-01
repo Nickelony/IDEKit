@@ -9,7 +9,7 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 internal sealed class DeleteLeaseSet(DeleteLeaseCoordinator coordinator) : IAsyncDisposable
 {
 	/// <summary>The leases this operation entered and has not released.</summary>
-	internal List<IWorkspaceDocumentDeleteLeaseView> EnteredLeases { get; } = [];
+	internal List<IDocumentDeleteLeaseView> EnteredLeases { get; } = [];
 
 	/// <summary>Records that the operation released the leases itself, so the exit release has nothing left to do.</summary>
 	internal void MarkReleased() => EnteredLeases.Clear();

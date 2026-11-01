@@ -37,7 +37,7 @@ public sealed class WorkspaceEditPlan
 public sealed record WorkspaceEditPlanIssue(
 	string DocumentId,
 	WorkspaceEditPlanIssueKind Kind,
-	WorkspaceViewCoordinatorOpenResult? OpenResult = null
+	DocumentViewCoordinatorOpenResult? OpenResult = null
 );
 
 /// <summary>Classifies why a document's part of a language-server edit cannot be applied.</summary>

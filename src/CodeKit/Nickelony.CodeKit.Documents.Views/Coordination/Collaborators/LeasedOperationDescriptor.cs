@@ -8,13 +8,13 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 internal sealed class LeasedOperationDescriptor<TStoreResult, TResult>
 {
 	/// <summary>The views whose delete lease the operation enters.</summary>
-	internal required IEnumerable<IWorkspaceDocumentView> Views { get; init; }
+	internal required IEnumerable<IDocumentView> Views { get; init; }
 
 	/// <summary>
 	/// Finds the views whose state blocks the operation; runs in the dispatched action that enters the leases, after they are entered.
 	/// <see langword="null"/> for an operation that no view state blocks.
 	/// </summary>
-	internal Func<List<WorkspaceDocumentViewSynchronizationIssue>>? FindBlockingIssues { get; init; }
+	internal Func<List<DocumentViewSynchronizationIssue>>? FindBlockingIssues { get; init; }
 
 	/// <summary>Runs the store operation once every lease is entered.</summary>
 	internal required Func<Task<TStoreResult>> ExecuteStoreAsync { get; init; }
@@ -26,16 +26,16 @@ internal sealed class LeasedOperationDescriptor<TStoreResult, TResult>
 	/// <remarks>
 	/// Receives the store result and the list that collects the views whose update failed.
 	/// </remarks>
-	internal required Action<TStoreResult, List<WorkspaceDocumentViewSynchronizationIssue>> UpdateViews { get; init; }
+	internal required Action<TStoreResult, List<DocumentViewSynchronizationIssue>> UpdateViews { get; init; }
 
 	/// <summary>Selects whether the leases are released before or after <see cref="UpdateViews"/>.</summary>
 	internal required DeleteLeaseReleaseMode Release { get; init; }
 
 	/// <summary>Builds the result for an operation that a view's rejected lease or its state blocked.</summary>
-	internal required Func<IReadOnlyList<WorkspaceDocumentViewSynchronizationIssue>, TResult> CreateBlocked { get; init; }
+	internal required Func<IReadOnlyList<DocumentViewSynchronizationIssue>, TResult> CreateBlocked { get; init; }
 
 	/// <summary>Builds the result from the store result and the views that stayed unsynchronized.</summary>
-	internal required Func<TStoreResult, IReadOnlyList<WorkspaceDocumentViewSynchronizationIssue>, TResult> CreateResult { get; init; }
+	internal required Func<TStoreResult, IReadOnlyList<DocumentViewSynchronizationIssue>, TResult> CreateResult { get; init; }
 }
 
 /// <summary>Selects when a leased operation releases the leases it entered after an applied store operation.</summary>

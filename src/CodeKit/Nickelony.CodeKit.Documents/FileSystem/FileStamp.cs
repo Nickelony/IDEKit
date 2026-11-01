@@ -1,6 +1,6 @@
 namespace Nickelony.CodeKit.Documents.FileSystem;
 
-/// <summary>Captures the on-disk state that detects changes to a workspace file.</summary>
+/// <summary>Captures the on-disk state that detects changes to a file.</summary>
 /// <param name="Exists">Whether the file exists.</param>
 /// <param name="Length">The byte length of the file, or <see langword="null"/> when it does not exist.</param>
 /// <param name="LastWriteTimeUtc">The last write time in UTC, or <see langword="null"/> when the file does not exist.</param>

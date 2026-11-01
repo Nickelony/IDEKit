@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
+using Nickelony.CodeKit.Documents.Failures;
 
 namespace Nickelony.CodeKit.Documents.FileSystem;
 
@@ -18,11 +19,11 @@ internal sealed class AtomicFileWriter
 	private const int UnableToMoveReplacementHResult = unchecked((int)0x80070498);
 	private const int UnableToMoveReplacement2HResult = unchecked((int)0x80070499);
 
-	private readonly WorkspaceFileSystemPrimitives _primitives;
+	private readonly FileSystemPrimitives _primitives;
 
-	internal AtomicFileWriter(WorkspaceFileSystemPrimitives primitives) => _primitives = primitives;
+	internal AtomicFileWriter(FileSystemPrimitives primitives) => _primitives = primitives;
 
-	internal async Task<WorkspaceFileReplacementResult> WriteAsync(
+	internal async Task<FileReplacementResult> WriteAsync(
 		string destinationPath,
 		ReadOnlyMemory<byte> content,
 		FileStamp expectedStamp,
@@ -81,7 +82,7 @@ internal sealed class AtomicFileWriter
 				? () => _primitives.Replace(temporaryPath, destinationPath)
 				: () => _primitives.MoveFile(temporaryPath, destinationPath);
 
-			WorkspaceFileReplacementResult? rejectedOnRetry = await TransientFailureRetry
+			FileReplacementResult? rejectedOnRetry = await TransientFailureRetry
 				.RunAsync(publish, token => CheckStagedDestinationAsync(destinationPath, expectedStamp, token), cancellationToken)
 				.ConfigureAwait(false);
 
@@ -94,17 +95,17 @@ internal sealed class AtomicFileWriter
 			DateTime lastWriteTimeUtc = File.GetLastWriteTimeUtc(destinationPath);
 			FileStamp replacementStamp = new(Exists: true, Length: content.Length, lastWriteTimeUtc, contentHash);
 
-			return new WorkspaceFileReplacementResult(WorkspaceFileReplacementOutcome.Replaced, replacementStamp);
+			return new FileReplacementResult(FileReplacementOutcome.Replaced, replacementStamp);
 		}
 		catch (OperationCanceledException)
 		{
-			return new WorkspaceFileReplacementResult(WorkspaceFileReplacementOutcome.Canceled);
+			return new FileReplacementResult(FileReplacementOutcome.Canceled);
 		}
 		catch (UnauthorizedAccessException exception)
 		{
-			return new WorkspaceFileReplacementResult(
-				WorkspaceFileReplacementOutcome.Failed,
-				Failure: new WorkspaceOperationFailure(WorkspaceOperationFailureCodes.AccessDenied, exception.Message, exception)
+			return new FileReplacementResult(
+				FileReplacementOutcome.Failed,
+				Failure: new DocumentOperationFailure(DocumentOperationFailureCodes.AccessDenied, exception.Message, exception)
 			);
 		}
 		catch (IOException exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
@@ -118,11 +119,11 @@ internal sealed class AtomicFileWriter
 			FileStamp? observedOnDiskStamp = await FileStampReader.CaptureOrNullAsync(destinationPath).ConfigureAwait(false);
 
 			if (exception is FileNotFoundException || (!expectedStamp.Exists && observedOnDiskStamp is { Exists: true }))
-				return new WorkspaceFileReplacementResult(WorkspaceFileReplacementOutcome.ExternalFileConflict, observedOnDiskStamp);
+				return new FileReplacementResult(FileReplacementOutcome.ExternalFileConflict, observedOnDiskStamp);
 
-			return new WorkspaceFileReplacementResult(
-				WorkspaceFileReplacementOutcome.Failed,
-				Failure: new WorkspaceOperationFailure(WorkspaceOperationFailureCodes.WriteFailed, exception.Message, exception)
+			return new FileReplacementResult(
+				FileReplacementOutcome.Failed,
+				Failure: new DocumentOperationFailure(DocumentOperationFailureCodes.WriteFailed, exception.Message, exception)
 			);
 		}
 		catch (IOException exception) when (!published && TransientFailureRetry.IsSharingFailure(exception))
@@ -132,15 +133,15 @@ internal sealed class AtomicFileWriter
 			// only: a holder that denies reading makes it fail, and the outcome stays a failed write.
 			FileStamp? observedOnDiskStamp = await FileStampReader.CaptureOrNullAsync(destinationPath).ConfigureAwait(false);
 
-			return new WorkspaceFileReplacementResult(
-				WorkspaceFileReplacementOutcome.Failed,
+			return new FileReplacementResult(
+				FileReplacementOutcome.Failed,
 				observedOnDiskStamp,
-				new WorkspaceOperationFailure(WorkspaceOperationFailureCodes.WriteFailed, exception.Message, exception)
+				new DocumentOperationFailure(DocumentOperationFailureCodes.WriteFailed, exception.Message, exception)
 			);
 		}
 		catch (IOException exception) when (LeftTheReplacementUnmoved(exception, destinationPath, temporaryPath))
 		{
-			(WorkspaceFileReplacementResult result, keepsTemporaryFile) = await PublishUnmovedReplacementAsync(
+			(FileReplacementResult result, keepsTemporaryFile) = await PublishUnmovedReplacementAsync(
 					temporaryPath,
 					destinationPath,
 					contentLength: content.Length,
@@ -198,7 +199,7 @@ internal sealed class AtomicFileWriter
 	// is not deleted with the temporary file. The move does not observe the caller's token, because a cancellation
 	// here would leave the destination missing. When the move fails, the temporary file is kept and its path is
 	// reported in the failure.
-	private async Task<(WorkspaceFileReplacementResult Result, bool KeepsTemporaryFile)> PublishUnmovedReplacementAsync(
+	private async Task<(FileReplacementResult Result, bool KeepsTemporaryFile)> PublishUnmovedReplacementAsync(
 		string temporaryPath,
 		string destinationPath,
 		long contentLength,
@@ -209,7 +210,7 @@ internal sealed class AtomicFileWriter
 		try
 		{
 			await TransientFailureRetry
-				.RunAsync<WorkspaceFileReplacementResult>(
+				.RunAsync<FileReplacementResult>(
 					() => _primitives.MoveFile(temporaryPath, destinationPath),
 					checkPreconditionsAsync: null,
 					CancellationToken.None
@@ -223,19 +224,19 @@ internal sealed class AtomicFileWriter
 				contentHash
 			);
 
-			return (new WorkspaceFileReplacementResult(WorkspaceFileReplacementOutcome.Replaced, replacementStamp), false);
+			return (new FileReplacementResult(FileReplacementOutcome.Replaced, replacementStamp), false);
 		}
 		catch (Exception moveException) when (moveException is IOException or UnauthorizedAccessException)
 		{
 			FileStamp? observedOnDiskStamp = await FileStampReader.CaptureOrNullAsync(destinationPath).ConfigureAwait(false);
 
-			var failure = new WorkspaceOperationFailure(
-				WorkspaceOperationFailureCodes.ReplacementStateUnknown,
+			var failure = new DocumentOperationFailure(
+				DocumentOperationFailureCodes.ReplacementStateUnknown,
 				$"The replace removed '{destinationPath}', and the new content stays in '{temporaryPath}' because moving it into place failed.",
 				new AggregateException(replaceException, moveException)
 			);
 
-			return (new WorkspaceFileReplacementResult(WorkspaceFileReplacementOutcome.ReplacementStateUnknown, observedOnDiskStamp, failure), true);
+			return (new FileReplacementResult(FileReplacementOutcome.ReplacementStateUnknown, observedOnDiskStamp, failure), true);
 		}
 	}
 
@@ -282,7 +283,7 @@ internal sealed class AtomicFileWriter
 	// write never reads and hashes the file it is replacing. A metadata difference - the only kind of change a
 	// metadata probe can witness - falls back to the full capture that decides the conflict. A null return means
 	// the publish may run.
-	private static async Task<WorkspaceFileReplacementResult?> CheckStagedDestinationAsync(
+	private static async Task<FileReplacementResult?> CheckStagedDestinationAsync(
 		string destinationPath,
 		FileStamp expectedStamp,
 		CancellationToken cancellationToken
@@ -308,13 +309,13 @@ internal sealed class AtomicFileWriter
 	// deterministic destination-exists result, and every other difference is an external conflict that
 	// carries the observed stamp. A null return means the destination still matches the expected stamp,
 	// so the write may publish.
-	private static WorkspaceFileReplacementResult? EvaluateExpectedStamp(FileStamp actualStamp, FileStamp expectedStamp)
+	private static FileReplacementResult? EvaluateExpectedStamp(FileStamp actualStamp, FileStamp expectedStamp)
 	{
 		if (actualStamp.IsDirectory && !expectedStamp.Exists)
 			return CreateDestinationDirectoryResult();
 
 		if (actualStamp != expectedStamp)
-			return new WorkspaceFileReplacementResult(WorkspaceFileReplacementOutcome.ExternalFileConflict, actualStamp);
+			return new FileReplacementResult(FileReplacementOutcome.ExternalFileConflict, actualStamp);
 
 		return null;
 	}
@@ -323,7 +324,7 @@ internal sealed class AtomicFileWriter
 	// staged a temporary file. The full capture carries the observed stamp the host re-baselines against.
 	// A destination that changed back to the expected stamp between the probe and the capture is still
 	// reported as an external conflict, because it did change under the write.
-	private static async Task<WorkspaceFileReplacementResult> RejectStaleDestinationAsync(
+	private static async Task<FileReplacementResult> RejectStaleDestinationAsync(
 		string destinationPath,
 		FileStamp expectedStamp,
 		CancellationToken cancellationToken
@@ -332,16 +333,16 @@ internal sealed class AtomicFileWriter
 		FileStamp actualStamp = await FileStampReader.CaptureAsync(destinationPath, cancellationToken).ConfigureAwait(false);
 
 		return EvaluateExpectedStamp(actualStamp, expectedStamp)
-			?? new WorkspaceFileReplacementResult(WorkspaceFileReplacementOutcome.ExternalFileConflict, actualStamp);
+			?? new FileReplacementResult(FileReplacementOutcome.ExternalFileConflict, actualStamp);
 	}
 
 	// The destination path is occupied by a directory where a missing file was expected: the temporary
 	// file cannot be moved onto it, and the conflict is deterministic.
-	private static WorkspaceFileReplacementResult CreateDestinationDirectoryResult()
+	private static FileReplacementResult CreateDestinationDirectoryResult()
 	{
 		return new(
-			WorkspaceFileReplacementOutcome.DestinationExists,
-			Failure: new WorkspaceOperationFailure(WorkspaceOperationFailureCodes.IsDirectory, "The destination path exists as a directory.")
+			FileReplacementOutcome.DestinationExists,
+			Failure: new DocumentOperationFailure(DocumentOperationFailureCodes.IsDirectory, "The destination path exists as a directory.")
 		);
 	}
 
@@ -383,7 +384,7 @@ internal sealed class AtomicFileWriter
 	// reported it missing is a deterministic conflict; an unchanged destination means the failed
 	// operation did not alter it; a destination that already carries the intended content means the
 	// replacement completed. Only a failed capture or an unrecognized state stays indeterminate.
-	private static WorkspaceFileReplacementResult ResolveFailedReplacement(
+	private static FileReplacementResult ResolveFailedReplacement(
 		long temporaryLength,
 		string temporaryContentHash,
 		string destinationPath,
@@ -396,27 +397,27 @@ internal sealed class AtomicFileWriter
 			return CreateDestinationDirectoryResult();
 
 		if (!expectedStamp.Exists && observedOnDiskStamp is { Exists: true })
-			return new WorkspaceFileReplacementResult(WorkspaceFileReplacementOutcome.ExternalFileConflict, observedOnDiskStamp);
+			return new FileReplacementResult(FileReplacementOutcome.ExternalFileConflict, observedOnDiskStamp);
 
 		if (observedOnDiskStamp is { } stamp)
 		{
 			if (stamp == expectedStamp)
 			{
-				return new WorkspaceFileReplacementResult(
-					WorkspaceFileReplacementOutcome.Failed,
+				return new FileReplacementResult(
+					FileReplacementOutcome.Failed,
 					observedOnDiskStamp,
-					new WorkspaceOperationFailure(WorkspaceOperationFailureCodes.WriteFailed, exception.Message, exception)
+					new DocumentOperationFailure(DocumentOperationFailureCodes.WriteFailed, exception.Message, exception)
 				);
 			}
 
 			if (stamp.Length == temporaryLength && string.Equals(stamp.ContentHash, temporaryContentHash, StringComparison.Ordinal))
-				return new WorkspaceFileReplacementResult(WorkspaceFileReplacementOutcome.Replaced, observedOnDiskStamp);
+				return new FileReplacementResult(FileReplacementOutcome.Replaced, observedOnDiskStamp);
 		}
 
-		return new WorkspaceFileReplacementResult(
-			WorkspaceFileReplacementOutcome.ReplacementStateUnknown,
+		return new FileReplacementResult(
+			FileReplacementOutcome.ReplacementStateUnknown,
 			observedOnDiskStamp,
-			Failure: new WorkspaceOperationFailure(WorkspaceOperationFailureCodes.ReplacementStateUnknown, exception.Message, exception)
+			Failure: new DocumentOperationFailure(DocumentOperationFailureCodes.ReplacementStateUnknown, exception.Message, exception)
 		);
 	}
 }

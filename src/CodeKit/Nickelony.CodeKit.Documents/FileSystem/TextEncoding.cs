@@ -1,10 +1,11 @@
 using System.Buffers;
 using System.Collections.Concurrent;
 using System.Text;
+using Nickelony.CodeKit.Documents.Failures;
 
 namespace Nickelony.CodeKit.Documents.FileSystem;
 
-/// <summary>Identifies the text encoding that decodes or persists a workspace document, by code page.</summary>
+/// <summary>Identifies the text encoding that decodes or persists a document, by code page.</summary>
 /// <remarks>
 /// <para>
 /// Two values are equal when their code pages are, and the default value is UTF-8, so a default <see cref="TextFileFormat"/> reads and writes UTF-8.

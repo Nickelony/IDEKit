@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Text.Editing;
 using Nickelony.CodeKit.Documents;
 
@@ -16,12 +17,12 @@ public sealed class DocumentReplacementResult
 		IReadOnlyList<DocumentReplacementTargetResult> targetResults,
 		IReadOnlyList<string> unknownDocumentIds,
 		IReadOnlyList<TextEditPreparationIssue> issues,
-		WorkspaceOperationFailure? failure,
+		DocumentOperationFailure? failure,
 		DocumentReplacementChangeSet changeSet,
-		WorkspaceOptions? options = null
+		DocumentStoreOptions? options = null
 	)
 	{
-		StringComparer comparer = (options ?? WorkspaceOptions.Default).PathComparison.Comparer;
+		StringComparer comparer = (options ?? DocumentStoreOptions.Default).PathComparison.Comparer;
 
 		Outcome = outcome;
 		TargetResults = Array.AsReadOnly([.. targetResults]);
@@ -57,7 +58,7 @@ public sealed class DocumentReplacementResult
 	public static DocumentReplacementResult Completed(
 		IReadOnlyList<DocumentReplacementTargetResult> targetResults,
 		DocumentReplacementChangeSet changeSet,
-		WorkspaceOptions? options = null
+		DocumentStoreOptions? options = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(targetResults);
@@ -89,9 +90,9 @@ public sealed class DocumentReplacementResult
 	public static DocumentReplacementResult PartiallyApplied(
 		IReadOnlyList<DocumentReplacementTargetResult> targetResults,
 		IReadOnlyList<string> unknownDocumentIds,
-		WorkspaceOperationFailure failure,
+		DocumentOperationFailure failure,
 		DocumentReplacementChangeSet changeSet,
-		WorkspaceOptions? options = null
+		DocumentStoreOptions? options = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(targetResults);
@@ -111,8 +112,8 @@ public sealed class DocumentReplacementResult
 	/// </remarks>
 	public static DocumentReplacementResult Canceled(
 		IReadOnlyList<DocumentReplacementTargetResult> targetResults,
-		WorkspaceOperationFailure? failure = null,
-		WorkspaceOptions? options = null
+		DocumentOperationFailure? failure = null,
+		DocumentStoreOptions? options = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(targetResults);
@@ -137,8 +138,8 @@ public sealed class DocumentReplacementResult
 	/// </remarks>
 	public static DocumentReplacementResult ValidationFailed(
 		IReadOnlyList<TextEditPreparationIssue> issues,
-		WorkspaceOperationFailure? failure = null,
-		WorkspaceOptions? options = null
+		DocumentOperationFailure? failure = null,
+		DocumentStoreOptions? options = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(issues);
@@ -171,7 +172,7 @@ public sealed class DocumentReplacementResult
 
 	/// <summary>The document ids for which a content change was confirmed.</summary>
 	/// <remarks>
-	/// A target the document authority accepted as <see cref="WorkspaceDocumentMutationOutcome.NoChange"/> is not listed, because the applier
+	/// A target the document authority accepted as <see cref="DocumentMutationOutcome.NoChange"/> is not listed, because the applier
 	/// did not transform the document. The ids are derived from <see cref="ChangeSet"/> and de-duplicated with the configured comparison.
 	/// </remarks>
 	public IReadOnlyList<string> ChangedDocumentIds { get; }
@@ -183,7 +184,7 @@ public sealed class DocumentReplacementResult
 	public IReadOnlyList<TextEditPreparationIssue> Issues { get; }
 
 	/// <summary>The failure detail for a failed or canceled application, when a detail is available.</summary>
-	public WorkspaceOperationFailure? Failure { get; }
+	public DocumentOperationFailure? Failure { get; }
 
 	/// <summary>The non-atomic before-and-after change set for confirmed target transformations.</summary>
 	public DocumentReplacementChangeSet ChangeSet { get; }

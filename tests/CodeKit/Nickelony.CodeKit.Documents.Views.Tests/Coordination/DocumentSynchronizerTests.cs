@@ -1,0 +1,357 @@
+using System.Collections.Concurrent;
+using Nickelony.Toolkit.LocalPaths;
+using Nickelony.CodeKit.LanguageFeatures.Synchronization;
+using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.CodeKit.Documents.Views.Coordination;
+
+namespace Nickelony.CodeKit.Documents.Views.Tests;
+
+[TestClass]
+public sealed class DocumentSynchronizerTests
+{
+	private static readonly DocumentOpenOptions s_openOptions = new([TextEncoding.Utf8], TestSnapshots.FileFormat);
+
+	[TestMethod]
+	public async Task ClosingTheFirstOfTwoViews_KeepsTheTargetDocumentOpen()
+	{
+		await using var host = new TestHost();
+		using DocumentSynchronizer synchronizer = host.Synchronize();
+
+		FakeDocumentView first = await host.AttachAsync("a.lua");
+		FakeDocumentView second = await host.AttachAsync("a.lua");
+
+		host.Coordinator.DetachView(first);
+		Assert.AreSequenceEqual(["open a.lua: text"], host.Target.Calls);
+
+		host.Coordinator.DetachView(second);
+		Assert.AreSequenceEqual(["open a.lua: text", "close a.lua"], host.Target.Calls);
+	}
+
+	[TestMethod]
+	public async Task AMovedFile_IsRenamedOnTheTarget()
+	{
+		await using var host = new TestHost();
+		using DocumentSynchronizer synchronizer = host.Synchronize();
+
+		FakeDocumentView view = await host.AttachAsync("a.lua");
+		await host.RenameAsync("a.lua", "b.lua");
+		host.Coordinator.DetachView(view);
+
+		Assert.AreSequenceEqual(["open a.lua: text", "rename a.lua to b.lua: text", "close b.lua"], host.Target.Calls);
+	}
+
+	[TestMethod]
+	public async Task AMoveToAnExcludedId_ClosesTheDocument_AndAMoveBackOpensIt()
+	{
+		await using var host = new TestHost();
+		using DocumentSynchronizer synchronizer = host.Synchronize(IsLua);
+
+		await host.AttachAsync("a.lua");
+
+		await host.RenameAsync("a.lua", "a.txt");
+		await host.RenameAsync("a.txt", "c.lua");
+
+		Assert.AreSequenceEqual(["open a.lua: text", "close a.lua", "open c.lua: text"], host.Target.Calls);
+	}
+
+	[TestMethod]
+	public async Task AnExcludedDocument_NeverReachesTheTarget()
+	{
+		await using var host = new TestHost();
+		using DocumentSynchronizer synchronizer = host.Synchronize(IsLua);
+
+		FakeDocumentView view = await host.AttachAsync("notes.txt");
+		await host.ReplaceAsync("notes.txt", "edited");
+		host.Coordinator.DetachView(view);
+
+		Assert.IsEmpty(host.Target.Calls);
+	}
+
+	[TestMethod]
+	public async Task AnAppliedReplacement_UpdatesTheTarget()
+	{
+		await using var host = new TestHost();
+		using DocumentSynchronizer synchronizer = host.Synchronize();
+
+		await host.AttachAsync("a.lua");
+		await host.ReplaceAsync("a.lua", "edited");
+
+		Assert.AreSequenceEqual(["open a.lua: text", "update a.lua: edited"], host.Target.Calls);
+	}
+
+	[TestMethod]
+	public async Task ADelete_ClosesTheDocument()
+	{
+		await using var host = new TestHost();
+		using DocumentSynchronizer synchronizer = host.Synchronize();
+
+		await host.AttachAsync("a.lua");
+		DocumentSnapshot snapshot = host.Snapshot("a.lua");
+
+		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> deleted = await host.Coordinator.DeleteAsync(
+			new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp)
+		);
+
+		Assert.AreEqual(DocumentDeleteOutcome.Deleted, deleted.StoreResult?.Outcome);
+		Assert.AreSequenceEqual(["open a.lua: text", "close a.lua"], host.Target.Calls);
+	}
+
+	[TestMethod]
+	public async Task AStop_ClosesTheDocumentsOnTheTarget()
+	{
+		await using var host = new TestHost();
+		using DocumentSynchronizer synchronizer = host.Synchronize();
+
+		await host.AttachAsync("a.lua");
+		await host.Coordinator.StopAsync();
+
+		Assert.AreSequenceEqual(["open a.lua: text", "close a.lua"], host.Target.Calls);
+	}
+
+	[TestMethod]
+	public async Task Dispose_ClosesEveryOpenedDocument_AndIgnoresLaterChanges()
+	{
+		await using var host = new TestHost();
+		DocumentSynchronizer synchronizer = host.Synchronize();
+
+		await host.AttachAsync("a.lua");
+		await host.AttachAsync("b.lua");
+
+		host.Target.Calls.Clear();
+
+		synchronizer.Dispose();
+		Assert.AreSequenceEqual(["close a.lua", "close b.lua"], host.Target.Calls.Order(StringComparer.Ordinal));
+
+		host.Target.Calls.Clear();
+		await host.ReplaceAsync("a.lua", "edited");
+		synchronizer.Dispose();
+
+		Assert.IsEmpty(host.Target.Calls);
+	}
+
+	[TestMethod]
+	public async Task TheConstructor_OpensTheDocumentsAttachedBeforeIt()
+	{
+		await using var host = new TestHost();
+
+		await host.AttachAsync("a.lua");
+		await host.ReplaceAsync("a.lua", "edited");
+
+		using DocumentSynchronizer synchronizer = host.Synchronize();
+
+		Assert.AreSequenceEqual(["open a.lua: edited"], host.Target.Calls);
+	}
+
+	[TestMethod]
+	public async Task AnOpenRaisedAfterTheConstructorReadTheDocument_OpensItOnce()
+	{
+		await using var host = new TestHost(queued: true);
+		File.WriteAllText(host.PathOf("a.lua"), "text");
+
+		Task<DocumentViewCoordinatorOpenResult> open = host.Coordinator.OpenWithViewAsync(
+			host.PathOf("a.lua"),
+			s_openOptions,
+			new FakeDocumentView()
+		);
+
+		// The attach registers the view in one dispatched action and raises the open in a later one, so the constructor runs between them.
+		await host.RunUntilAsync(() => host.Coordinator.AttachedDocuments.Count == 1);
+		using DocumentSynchronizer synchronizer = host.Synchronize();
+		await host.RunUntilAsync(() => open.IsCompleted);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, (await open).Outcome);
+		Assert.AreSequenceEqual(["open a.lua: text"], host.Target.Calls);
+	}
+
+	[TestMethod]
+	public async Task AThrowingTarget_CostsASecondSynchronizerNoCall()
+	{
+		await using var host = new TestHost();
+		using var failing = new DocumentSynchronizer(host.Coordinator, new ThrowingSynchronizationTarget());
+
+		using DocumentSynchronizer synchronizer = host.Synchronize();
+
+		FakeDocumentView view = await host.AttachAsync("a.lua");
+		await host.ReplaceAsync("a.lua", "edited");
+		host.Coordinator.DetachView(view);
+
+		Assert.AreSequenceEqual(["open a.lua: text", "update a.lua: edited", "close a.lua"], host.Target.Calls);
+	}
+
+	[TestMethod]
+	public async Task AReplacementBetweenTheStoreOpenAndTheRegistration_ReachesTheTargetAfterTheOpen()
+	{
+		await using var host = new TestHost(queued: true);
+		File.WriteAllText(host.PathOf("a.lua"), "text");
+		using DocumentSynchronizer synchronizer = host.Synchronize();
+
+		Task<DocumentViewCoordinatorOpenResult> open = host.Coordinator.OpenWithViewAsync(
+			host.PathOf("a.lua"),
+			s_openOptions,
+			new FakeDocumentView()
+		);
+
+		// The rejection check runs first; the registration is queued once the store opened the document, and the replacement lands before it.
+		Assert.IsTrue(host.RunOne());
+		await TestPolling.UntilAsync(() => host.QueuedCount == 1, TimeSpan.FromSeconds(10));
+
+		DocumentSnapshot snapshot = host.Snapshot("a.lua");
+		Task replace = host.Coordinator.ReplaceAsync(new DocumentReplaceRequest(snapshot.Identity, "edited", snapshot.FileFormat));
+
+		await host.RunUntilAsync(() => open.IsCompleted && replace.IsCompleted);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, (await open).Outcome);
+		Assert.AreSequenceEqual(["open a.lua: text", "update a.lua: edited"], host.Target.Calls);
+	}
+
+	[TestMethod]
+	public async Task Constructor_NullArguments_Throw()
+	{
+		await using var host = new TestHost();
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentSynchronizer(null!, host.Target));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentSynchronizer(host.Coordinator, null!));
+	}
+
+	private static bool IsLua(string documentId) => documentId.EndsWith(".lua", StringComparison.OrdinalIgnoreCase);
+
+	private sealed class ThrowingSynchronizationTarget : IDocumentSynchronizationTarget
+	{
+		public void OpenDocument(string documentId, string documentText) => throw new InvalidOperationException("The target is down.");
+
+		public void UpdateDocument(string documentId, string documentText) => throw new InvalidOperationException("The target is down.");
+
+		public void RenameDocument(string oldDocumentId, string newDocumentId, string documentText) =>
+			throw new InvalidOperationException("The target is down.");
+
+		public void CloseDocument(string documentId) => throw new InvalidOperationException("The target is down.");
+	}
+
+	private sealed class TestHost : IAsyncDisposable
+	{
+		private readonly TemporaryDirectory _directory = new();
+		private readonly ConcurrentQueue<(Action Action, TaskCompletionSource Completion)>? _queue;
+
+		private int _viewCount;
+
+		// A queued host holds each dispatched action until RunUntilAsync runs it; another host runs it inline.
+		internal TestHost(bool queued = false)
+		{
+			_queue = queued ? new() : null;
+			Store = new DocumentStore(new LocalDocumentFileSystem());
+			Coordinator = new DocumentViewCoordinator(Store, new ScriptedUiDispatcher(queued ? Enqueue : RunInline));
+		}
+
+		internal DocumentStore Store { get; }
+
+		internal DocumentViewCoordinator Coordinator { get; }
+
+		internal RecordingSynchronizationTarget Target { get; } = new();
+
+		internal string PathOf(string name) => _directory.GetFilePath(name);
+
+		internal DocumentSynchronizer Synchronize(Func<string, bool>? includes = null) => new(Coordinator, Target, includes);
+
+		internal DocumentSnapshot Snapshot(string name)
+		{
+			return Store.TryGetSnapshot(PathOf(name), out DocumentSnapshot? snapshot)
+				? snapshot
+				: throw new AssertFailedException($"{name} is not open.");
+		}
+
+		// Attaches a new view to a file, which the first call writes with the text "text".
+		internal async Task<FakeDocumentView> AttachAsync(string name)
+		{
+			string path = PathOf(name);
+
+			if (!File.Exists(path))
+				File.WriteAllText(path, "text");
+
+			var view = new FakeDocumentView($"view {++_viewCount}");
+			DocumentViewCoordinatorOpenResult opened = await Coordinator.OpenWithViewAsync(path, s_openOptions, view);
+
+			Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, opened.Outcome);
+			return view;
+		}
+
+		internal async Task ReplaceAsync(string name, string text)
+		{
+			DocumentSnapshot snapshot = Snapshot(name);
+
+			DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await Coordinator.ReplaceAsync(
+				new DocumentReplaceRequest(snapshot.Identity, text, snapshot.FileFormat)
+			);
+
+			Assert.AreEqual(DocumentMutationOutcome.Changed, replaced.StoreResult.Outcome);
+		}
+
+		internal async Task RenameAsync(string name, string newName)
+		{
+			DocumentSnapshot snapshot = Snapshot(name);
+
+			DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> renamed = await Coordinator.RenameAsync(
+				new DocumentRenameRequest(snapshot.Identity, snapshot.OnDiskStamp, PathOf(newName))
+			);
+
+			Assert.AreEqual(DocumentRenameOutcome.Renamed, renamed.StoreResult.Outcome);
+		}
+
+		internal int QueuedCount => _queue?.Count ?? 0;
+
+		// Runs the oldest queued action, and reports whether one was queued.
+		internal bool RunOne()
+		{
+			if (_queue?.TryDequeue(out (Action Action, TaskCompletionSource Completion) entry) != true)
+				return false;
+
+			try
+			{
+				entry.Action();
+				entry.Completion.SetResult();
+			}
+			catch (Exception exception)
+			{
+				entry.Completion.SetException(exception);
+			}
+
+			return true;
+		}
+
+		internal async Task RunUntilAsync(Func<bool> condition)
+		{
+			using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+
+			while (!condition())
+			{
+				if (!RunOne())
+					await Task.Delay(1, timeout.Token);
+			}
+		}
+
+		public async ValueTask DisposeAsync()
+		{
+			Task stop = Coordinator.StopAsync();
+
+			if (_queue is not null)
+				await RunUntilAsync(() => stop.IsCompleted);
+
+			await stop;
+			await Store.DisposeAsync();
+			_directory.Dispose();
+		}
+
+		private static Task RunInline(Action action)
+		{
+			action();
+			return Task.CompletedTask;
+		}
+
+		private Task Enqueue(Action action)
+		{
+			var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+			_queue?.Enqueue((action, completion));
+			return completion.Task;
+		}
+	}
+}

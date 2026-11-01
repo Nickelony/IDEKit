@@ -66,7 +66,7 @@ internal sealed class CoordinatorTeardown
 			if (activeOperations.Count > 0)
 				await Task.WhenAll(activeOperations).ConfigureAwait(false);
 
-			KeyValuePair<IWorkspaceDocumentView, ViewEntry>[] registeredViews;
+			KeyValuePair<IDocumentView, ViewEntry>[] registeredViews;
 
 			lock (_syncRoot)
 				registeredViews = _views.Drain();
@@ -77,7 +77,7 @@ internal sealed class CoordinatorTeardown
 			{
 				await _dispatchViewAction(() =>
 					{
-						foreach ((IWorkspaceDocumentView view, ViewEntry registration) in registeredViews)
+						foreach ((IDocumentView view, ViewEntry registration) in registeredViews)
 						{
 							try
 							{

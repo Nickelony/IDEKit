@@ -9,7 +9,7 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// </remarks>
 internal sealed class PublicationGate
 {
-	private WorkspaceDocumentReplaceRequest? _inFlight;
+	private DocumentReplaceRequest? _inFlight;
 	private bool _isRepublishMarked;
 
 	/// <summary>Holds a publication back and marks a republish when one is in flight, and returns whether it held it back.</summary>
@@ -24,11 +24,11 @@ internal sealed class PublicationGate
 
 	/// <summary>Records the publication that is about to be raised.</summary>
 	/// <param name="request">The replacement the view raises.</param>
-	internal void Record(WorkspaceDocumentReplaceRequest request) => _inFlight = request;
+	internal void Record(DocumentReplaceRequest request) => _inFlight = request;
 
 	/// <summary>Determines whether <paramref name="request"/> is the publication in flight.</summary>
 	/// <param name="request">The replacement to compare.</param>
-	internal bool IsInFlight(WorkspaceDocumentReplaceRequest request) => ReferenceEquals(_inFlight, request);
+	internal bool IsInFlight(DocumentReplaceRequest request) => ReferenceEquals(_inFlight, request);
 
 	/// <summary>Determines whether a mutation result acknowledges the publication in flight.</summary>
 	/// <param name="result">The mutation result the view acknowledges.</param>
@@ -36,7 +36,7 @@ internal sealed class PublicationGate
 	/// <remarks>
 	/// An applied result must also carry the published text, because a discard requested against the same version is not this publication.
 	/// </remarks>
-	internal bool Acknowledges(WorkspaceDocumentMutationResult result, bool applied)
+	internal bool Acknowledges(DocumentMutationResult result, bool applied)
 	{
 		return _inFlight is { } inFlight
 			&& inFlight.Identity == result.RequestedIdentity

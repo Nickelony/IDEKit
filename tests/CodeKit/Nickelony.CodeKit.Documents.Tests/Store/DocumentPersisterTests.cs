@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
 
@@ -12,7 +13,7 @@ public sealed class DocumentPersisterTests
 
 	public required TestContext TestContext { get; set; }
 
-	private static WorkspaceDocumentCommitRequest CommitOf(LogicalDocument document, FileStamp expected) =>
+	private static DocumentCommitRequest CommitOf(LogicalDocument document, FileStamp expected) =>
 		new(StoreCollaboratorsTestHost.IdentityOf(document), expected);
 
 	[TestMethod]
@@ -23,13 +24,13 @@ public sealed class DocumentPersisterTests
 		host.Edit(document, "changed");
 
 		host.FileSystem.OnWrite = (_, _, _, _) =>
-			Task.FromResult(new WorkspaceFileReplacementResult(WorkspaceFileReplacementOutcome.Replaced, s_stampB));
+			Task.FromResult(new FileReplacementResult(FileReplacementOutcome.Replaced, s_stampB));
 
-		WorkspaceDocumentCommitResult result = await host
+		DocumentCommitResult result = await host
 			.Persister.CommitAsync(CommitOf(document, s_stampA), forceWrite: false, TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceDocumentCommitOutcome.Committed, result.Outcome);
+		Assert.AreEqual(DocumentCommitOutcome.Committed, result.Outcome);
 		Assert.AreEqual("changed", document.PersistedContent);
 		Assert.AreEqual(s_stampB, document.OnDiskStamp);
 		Assert.IsFalse(document.IsDirty);
@@ -42,11 +43,11 @@ public sealed class DocumentPersisterTests
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument("doc", s_stampA);
 
-		WorkspaceDocumentCommitResult result = await host
+		DocumentCommitResult result = await host
 			.Persister.CommitAsync(CommitOf(document, s_stampA), forceWrite: false, TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceDocumentCommitOutcome.Committed, result.Outcome);
+		Assert.AreEqual(DocumentCommitOutcome.Committed, result.Outcome);
 		Assert.IsEmpty(host.FileSystem.Calls);
 	}
 
@@ -56,11 +57,11 @@ public sealed class DocumentPersisterTests
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument("doc", s_stampA);
 
-		WorkspaceDocumentCommitResult result = await host
+		DocumentCommitResult result = await host
 			.Persister.CommitAsync(CommitOf(document, s_stampB), forceWrite: false, TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceDocumentCommitOutcome.ExternalFileConflict, result.Outcome);
+		Assert.AreEqual(DocumentCommitOutcome.ExternalFileConflict, result.Outcome);
 		Assert.AreEqual(s_stampA, result.ObservedOnDiskStamp);
 		Assert.IsEmpty(host.FileSystem.Calls);
 	}
@@ -72,13 +73,13 @@ public sealed class DocumentPersisterTests
 		LogicalDocument document = host.AddDocument("doc", s_stampA);
 
 		host.FileSystem.OnWrite = (_, _, _, _) =>
-			Task.FromResult(new WorkspaceFileReplacementResult(WorkspaceFileReplacementOutcome.Replaced, s_stampB));
+			Task.FromResult(new FileReplacementResult(FileReplacementOutcome.Replaced, s_stampB));
 
-		WorkspaceDocumentCommitResult result = await host
+		DocumentCommitResult result = await host
 			.Persister.CommitAsync(CommitOf(document, s_stampA), forceWrite: true, TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceDocumentCommitOutcome.Committed, result.Outcome);
+		Assert.AreEqual(DocumentCommitOutcome.Committed, result.Outcome);
 		Assert.HasCount(1, host.FileSystem.Calls);
 	}
 
@@ -90,12 +91,12 @@ public sealed class DocumentPersisterTests
 		host.Edit(document, "changed");
 		host.FileSystem.OnWrite = (_, _, _, _) => throw new IOException("disk full");
 
-		WorkspaceDocumentCommitResult result = await host
+		DocumentCommitResult result = await host
 			.Persister.CommitAsync(CommitOf(document, s_stampA), forceWrite: false, TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceDocumentCommitOutcome.WriteFailed, result.Outcome);
-		Assert.AreEqual(WorkspaceOperationFailureCodes.WriteFailed, result.Failure?.Code);
+		Assert.AreEqual(DocumentCommitOutcome.WriteFailed, result.Outcome);
+		Assert.AreEqual(DocumentOperationFailureCodes.WriteFailed, result.Failure?.Code);
 		Assert.AreEqual(1, document.DiskOperationGate.CurrentCount);
 		Assert.IsEmpty(host.Stop());
 	}
@@ -105,13 +106,13 @@ public sealed class DocumentPersisterTests
 	{
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument("doc", s_stampA);
-		host.FileSystem.OnRead = (_, _) => Task.FromResult(WorkspaceFileReadResult.FromContent("disk", TestSnapshots.FileFormat, s_stampB));
+		host.FileSystem.OnRead = (_, _) => Task.FromResult(FileReadResult.FromContent("disk", TestSnapshots.FileFormat, s_stampB));
 
-		WorkspaceDocumentReloadResult result = await host
-			.Persister.ReloadAsync(new WorkspaceDocumentReloadRequest(StoreCollaboratorsTestHost.IdentityOf(document)), TestContext.CancellationToken)
+		DocumentReloadResult result = await host
+			.Persister.ReloadAsync(new DocumentReloadRequest(StoreCollaboratorsTestHost.IdentityOf(document)), TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceDocumentReloadOutcome.Reloaded, result.Outcome);
+		Assert.AreEqual(DocumentReloadOutcome.Reloaded, result.Outcome);
 		Assert.AreEqual("disk", document.Content);
 		Assert.AreEqual("disk", document.PersistedContent);
 		Assert.AreEqual(s_stampB, document.OnDiskStamp);
@@ -124,13 +125,13 @@ public sealed class DocumentPersisterTests
 	{
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument("doc", s_stampA);
-		host.FileSystem.OnRead = (_, _) => Task.FromResult(WorkspaceFileReadResult.FromContent("text", TestSnapshots.FileFormat, s_stampA));
+		host.FileSystem.OnRead = (_, _) => Task.FromResult(FileReadResult.FromContent("text", TestSnapshots.FileFormat, s_stampA));
 
-		WorkspaceDocumentReloadResult result = await host
-			.Persister.ReloadAsync(new WorkspaceDocumentReloadRequest(StoreCollaboratorsTestHost.IdentityOf(document)), TestContext.CancellationToken)
+		DocumentReloadResult result = await host
+			.Persister.ReloadAsync(new DocumentReloadRequest(StoreCollaboratorsTestHost.IdentityOf(document)), TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceDocumentReloadOutcome.Unchanged, result.Outcome);
+		Assert.AreEqual(DocumentReloadOutcome.Unchanged, result.Outcome);
 		Assert.AreEqual(0, document.Version);
 	}
 
@@ -148,11 +149,11 @@ public sealed class DocumentPersisterTests
 			return Task.FromResult(s_stampB);
 		};
 
-		WorkspaceDocumentReloadResult result = await host
-			.Persister.ReloadAsync(new WorkspaceDocumentReloadRequest(StoreCollaboratorsTestHost.IdentityOf(document)), TestContext.CancellationToken)
+		DocumentReloadResult result = await host
+			.Persister.ReloadAsync(new DocumentReloadRequest(StoreCollaboratorsTestHost.IdentityOf(document)), TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceDocumentReloadOutcome.ExternalFileConflict, result.Outcome);
+		Assert.AreEqual(DocumentReloadOutcome.ExternalFileConflict, result.Outcome);
 		Assert.AreEqual(s_stampB, result.ObservedOnDiskStamp);
 		Assert.AreEqual(0, gateCountDuringCapture);
 		Assert.AreEqual(1, document.DiskOperationGate.CurrentCount);
@@ -170,11 +171,11 @@ public sealed class DocumentPersisterTests
 
 		Assert.IsTrue(document.DiskOperationGate.Wait(0));
 
-		WorkspaceDocumentReloadResult result = await host
-			.Persister.ReloadAsync(new WorkspaceDocumentReloadRequest(StoreCollaboratorsTestHost.IdentityOf(document)), TestContext.CancellationToken)
+		DocumentReloadResult result = await host
+			.Persister.ReloadAsync(new DocumentReloadRequest(StoreCollaboratorsTestHost.IdentityOf(document)), TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceDocumentReloadOutcome.OperationInProgress, result.Outcome);
+		Assert.AreEqual(DocumentReloadOutcome.OperationInProgress, result.Outcome);
 		Assert.IsEmpty(host.FileSystem.Calls);
 		Assert.AreEqual(0, document.DiskOperationGate.CurrentCount);
 	}
@@ -185,19 +186,19 @@ public sealed class DocumentPersisterTests
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument("doc", s_stampA);
 		host.Edit(document, "changed");
-		host.FileSystem.OnRead = (_, _) => Task.FromResult(WorkspaceFileReadResult.FromContent("disk", TestSnapshots.FileFormat, s_stampB));
+		host.FileSystem.OnRead = (_, _) => Task.FromResult(FileReadResult.FromContent("disk", TestSnapshots.FileFormat, s_stampB));
 
-		var request = new WorkspaceDocumentConflictResolutionRequest(
+		var request = new DocumentConflictResolutionRequest(
 			StoreCollaboratorsTestHost.IdentityOf(document),
 			s_stampB,
-			WorkspaceDocumentConflictResolutionMode.ResolveWithDisk
+			DocumentConflictResolutionMode.ResolveWithDisk
 		);
 
-		WorkspaceDocumentConflictResolutionResult result = await host
+		DocumentConflictResolutionResult result = await host
 			.Persister.ResolveExternalConflictAsync(request, TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceDocumentConflictResolutionOutcome.ResolvedWithDisk, result.Outcome);
+		Assert.AreEqual(DocumentConflictResolutionOutcome.ResolvedWithDisk, result.Outcome);
 		Assert.AreEqual("disk", document.Content);
 		Assert.IsFalse(document.IsDirty);
 	}
@@ -208,19 +209,19 @@ public sealed class DocumentPersisterTests
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument("doc", s_stampA);
 		host.Edit(document, "changed");
-		host.FileSystem.OnRead = (_, _) => Task.FromResult(WorkspaceFileReadResult.FromContent("disk", TestSnapshots.FileFormat, s_stampB));
+		host.FileSystem.OnRead = (_, _) => Task.FromResult(FileReadResult.FromContent("disk", TestSnapshots.FileFormat, s_stampB));
 
-		var request = new WorkspaceDocumentConflictResolutionRequest(
+		var request = new DocumentConflictResolutionRequest(
 			StoreCollaboratorsTestHost.IdentityOf(document),
 			s_stampA,
-			WorkspaceDocumentConflictResolutionMode.ResolveWithDisk
+			DocumentConflictResolutionMode.ResolveWithDisk
 		);
 
-		WorkspaceDocumentConflictResolutionResult result = await host
+		DocumentConflictResolutionResult result = await host
 			.Persister.ResolveExternalConflictAsync(request, TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceDocumentConflictResolutionOutcome.ExternalFileConflict, result.Outcome);
+		Assert.AreEqual(DocumentConflictResolutionOutcome.ExternalFileConflict, result.Outcome);
 		Assert.AreEqual("changed", document.Content);
 	}
 
@@ -232,19 +233,19 @@ public sealed class DocumentPersisterTests
 		host.Edit(document, "changed");
 
 		host.FileSystem.OnWrite = (_, _, _, _) =>
-			Task.FromResult(new WorkspaceFileReplacementResult(WorkspaceFileReplacementOutcome.Replaced, s_stampB));
+			Task.FromResult(new FileReplacementResult(FileReplacementOutcome.Replaced, s_stampB));
 
-		var request = new WorkspaceDocumentConflictResolutionRequest(
+		var request = new DocumentConflictResolutionRequest(
 			StoreCollaboratorsTestHost.IdentityOf(document),
 			s_stampA,
-			WorkspaceDocumentConflictResolutionMode.ResolveWithLogical
+			DocumentConflictResolutionMode.ResolveWithLogical
 		);
 
-		WorkspaceDocumentConflictResolutionResult result = await host
+		DocumentConflictResolutionResult result = await host
 			.Persister.ResolveExternalConflictAsync(request, TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceDocumentConflictResolutionOutcome.ResolvedWithLogical, result.Outcome);
+		Assert.AreEqual(DocumentConflictResolutionOutcome.ResolvedWithLogical, result.Outcome);
 		Assert.AreEqual(s_stampB, document.OnDiskStamp);
 	}
 
@@ -255,10 +256,10 @@ public sealed class DocumentPersisterTests
 		LogicalDocument document = host.AddDocument("doc", s_stampA);
 		host.Edit(document, "changed");
 
-		var request = new WorkspaceDocumentConflictResolutionRequest(
+		var request = new DocumentConflictResolutionRequest(
 			StoreCollaboratorsTestHost.IdentityOf(document),
 			s_stampA,
-			(WorkspaceDocumentConflictResolutionMode)99
+			(DocumentConflictResolutionMode)99
 		);
 
 		await Assert

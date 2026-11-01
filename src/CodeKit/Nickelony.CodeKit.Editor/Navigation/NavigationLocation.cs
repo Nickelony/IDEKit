@@ -30,8 +30,7 @@ public readonly record struct NavigationLocation(string? DocumentId, int CaretOf
 	/// </summary>
 	/// <remarks>
 	/// A host whose document identities are case-insensitive passes <see cref="StringComparison.OrdinalIgnoreCase"/>,
-	/// or the <see cref="Paths.LocalPathComparisonPolicy.Comparison"/> of the path-identity policy it applies elsewhere, so every identifier
-	/// comparison uses one policy.
+	/// or the string comparison of the path-identity policy it applies elsewhere, so every identifier comparison uses one policy.
 	/// </remarks>
 	public bool IsEquivalentTo(NavigationLocation other, StringComparison idComparison = StringComparison.Ordinal) =>
 		string.Equals(DocumentId, other.DocumentId, idComparison) && CaretOffset == other.CaretOffset && Selection == other.Selection;

@@ -12,17 +12,17 @@ namespace Nickelony.CodeKit.Documents.FileSystem;
 /// </remarks>
 internal static class FileStampReader
 {
-	internal static async Task<WorkspaceFileReadResult> ReadAsync(string path, CancellationToken cancellationToken)
+	internal static async Task<FileReadResult> ReadAsync(string path, CancellationToken cancellationToken)
 	{
 		cancellationToken.ThrowIfCancellationRequested();
 
 		// A directory is not a missing file: reporting it as missing would let the store track a
 		// directory path as a new empty document whose later writes and deletes fail.
 		if (Directory.Exists(path))
-			return WorkspaceFileReadResult.Directory;
+			return FileReadResult.Directory;
 
 		if (!File.Exists(path))
-			return WorkspaceFileReadResult.Missing;
+			return FileReadResult.Missing;
 
 		byte[] bytes;
 		string contentHash;
@@ -35,15 +35,15 @@ internal static class FileStampReader
 		{
 			// The file vanished between the existence probe and the open. The requested end state - no
 			// file - still holds, so a missing file is reported instead of a load failure.
-			return WorkspaceFileReadResult.Missing;
+			return FileReadResult.Missing;
 		}
 		catch (DirectoryNotFoundException)
 		{
-			return WorkspaceFileReadResult.Missing;
+			return FileReadResult.Missing;
 		}
 
 		FileStamp stamp = CreateStampFromBytes(path, bytes, contentHash, cancellationToken);
-		return WorkspaceFileReadResult.FromBytes(stamp, bytes);
+		return FileReadResult.FromBytes(stamp, bytes);
 	}
 
 	internal static async Task<FileStamp> CaptureAsync(string path, CancellationToken cancellationToken)

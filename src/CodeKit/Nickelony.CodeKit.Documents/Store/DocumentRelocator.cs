@@ -1,6 +1,7 @@
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.CodeKit.Documents.FileSystem;
-using static Nickelony.CodeKit.Documents.WorkspaceDocumentResultFactory;
+using static Nickelony.CodeKit.Documents.DocumentResultFactory;
 
 namespace Nickelony.CodeKit.Documents;
 
@@ -13,10 +14,10 @@ namespace Nickelony.CodeKit.Documents;
 internal sealed class DocumentRelocator
 {
 	private readonly object _syncRoot;
-	private readonly WorkspaceDocumentTracker _tracker;
+	private readonly DocumentTracker _tracker;
 	private readonly OperationGate _operationGate;
 	private readonly AdmittedOperationRunner _runner;
-	private readonly IWorkspaceFileSystem _fileSystem;
+	private readonly IDocumentFileSystem _fileSystem;
 	private readonly StampedFileWorker _io;
 
 	/// <param name="syncRoot">The store's lock, which orders the tracked documents.</param>
@@ -27,10 +28,10 @@ internal sealed class DocumentRelocator
 	/// <param name="io">The file work that writes a replacement and resolves the stamp a move leaves behind.</param>
 	internal DocumentRelocator(
 		object syncRoot,
-		WorkspaceDocumentTracker tracker,
+		DocumentTracker tracker,
 		OperationGate operationGate,
 		AdmittedOperationRunner runner,
-		IWorkspaceFileSystem fileSystem,
+		IDocumentFileSystem fileSystem,
 		StampedFileWorker io
 	)
 	{
@@ -48,7 +49,7 @@ internal sealed class DocumentRelocator
 	/// <returns>The outcome and the snapshot of the document after the rename.</returns>
 	/// <exception cref="ArgumentException">The request names no document id.</exception>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
-	internal Task<WorkspaceDocumentRenameResult> RenameAsync(WorkspaceDocumentRenameRequest request, CancellationToken cancellationToken)
+	internal Task<DocumentRenameResult> RenameAsync(DocumentRenameRequest request, CancellationToken cancellationToken)
 	{
 		// The request identity is validated before the destination path so the documented
 		// ArgumentException holds even when the destination is also unnormalizable; Begin
@@ -56,12 +57,12 @@ internal sealed class DocumentRelocator
 		ArgumentException.ThrowIfNullOrWhiteSpace(request.Identity.DocumentId);
 
 		if (!LocalPath.TryNormalize(request.DestinationPath, out string destinationId))
-			return Task.FromResult(CreateRenameResult(request, WorkspaceDocumentRenameOutcome.InvalidPath, null));
+			return Task.FromResult(CreateRenameResult(request, DocumentRenameOutcome.InvalidPath, null));
 
 		DestinationReservation? reservation = null;
 
 		return _runner.RunAsync(
-			new AdmittedOperationDescriptor<WorkspaceDocumentRenameResult>
+			new AdmittedOperationDescriptor<DocumentRenameResult>
 			{
 				Identity = request.Identity,
 
@@ -93,14 +94,14 @@ internal sealed class DocumentRelocator
 				CreateRefusal = begin =>
 				{
 					if (begin.PreGateOutcome is { } preGateOutcome)
-						return CreateRenameResult(request, WorkspaceOutcomeConversion.ToRenameOutcome(preGateOutcome), begin.FailureSnapshot);
+						return CreateRenameResult(request, DocumentOutcomeConversion.ToRenameOutcome(preGateOutcome), begin.FailureSnapshot);
 
-					return WorkspaceOutcomeConversion.ToFailureResult(
+					return DocumentOutcomeConversion.ToFailureResult(
 						begin,
-						documentNotFound: WorkspaceDocumentRenameOutcome.DocumentNotFound,
-						staleDocumentInstance: WorkspaceDocumentRenameOutcome.StaleDocumentInstance,
-						staleDocument: WorkspaceDocumentRenameOutcome.StaleDocument,
-						operationInProgress: WorkspaceDocumentRenameOutcome.OperationInProgress,
+						documentNotFound: DocumentRenameOutcome.DocumentNotFound,
+						staleDocumentInstance: DocumentRenameOutcome.StaleDocumentInstance,
+						staleDocument: DocumentRenameOutcome.StaleDocument,
+						operationInProgress: DocumentRenameOutcome.OperationInProgress,
 						factory: (outcome, snapshot) => CreateRenameResult(request, outcome, snapshot)
 					);
 				},
@@ -108,14 +109,14 @@ internal sealed class DocumentRelocator
 				ExecuteAsync = (operation, token) => RenameCoreAsync(request, document: operation.Document, destinationId, cancellationToken: token),
 
 				CreateCanceled = document =>
-					CreateRenameResult(request, WorkspaceDocumentRenameOutcome.Canceled, CreateSnapshotUnderLock(_syncRoot, document)),
+					CreateRenameResult(request, DocumentRenameOutcome.Canceled, CreateSnapshotUnderLock(_syncRoot, document)),
 
 				CreateFaulted = (document, exception) =>
 					CreateRenameResult(
 						request,
-						outcome: WorkspaceDocumentRenameOutcome.MoveFailed,
+						outcome: DocumentRenameOutcome.MoveFailed,
 						snapshot: CreateSnapshotUnderLock(_syncRoot, document),
-						failure: new WorkspaceOperationFailure(WorkspaceOperationFailureCodes.MoveFailed, exception.Message, exception)
+						failure: new DocumentOperationFailure(DocumentOperationFailureCodes.MoveFailed, exception.Message, exception)
 					),
 
 				Release = _ =>
@@ -135,20 +136,20 @@ internal sealed class DocumentRelocator
 	/// <returns>The outcome and the snapshot of the document after the save.</returns>
 	/// <exception cref="ArgumentException">The request names no document id.</exception>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
-	internal Task<WorkspaceDocumentSaveAsResult> SaveAsAsync(WorkspaceDocumentSaveAsRequest request, CancellationToken cancellationToken)
+	internal Task<DocumentSaveAsResult> SaveAsAsync(DocumentSaveAsRequest request, CancellationToken cancellationToken)
 	{
 		// See RenameAsync: the identity is validated before the destination path so the documented
 		// ArgumentException holds for every input combination.
 		ArgumentException.ThrowIfNullOrWhiteSpace(request.Identity.DocumentId);
 
 		if (!LocalPath.TryNormalize(request.DestinationPath, out string destinationId))
-			return Task.FromResult(CreateSaveAsResult(request, WorkspaceDocumentSaveAsOutcome.InvalidPath, null));
+			return Task.FromResult(CreateSaveAsResult(request, DocumentSaveAsOutcome.InvalidPath, null));
 
 		DestinationReservation? reservation = null;
 		bool savesInPlace = false;
 
 		return _runner.RunAsync(
-			new AdmittedOperationDescriptor<WorkspaceDocumentSaveAsResult>
+			new AdmittedOperationDescriptor<DocumentSaveAsResult>
 			{
 				Identity = request.Identity,
 
@@ -189,14 +190,14 @@ internal sealed class DocumentRelocator
 				CreateRefusal = begin =>
 				{
 					if (begin.PreGateOutcome is { } preGateOutcome)
-						return CreateSaveAsResult(request, WorkspaceOutcomeConversion.ToSaveAsOutcome(preGateOutcome), begin.FailureSnapshot);
+						return CreateSaveAsResult(request, DocumentOutcomeConversion.ToSaveAsOutcome(preGateOutcome), begin.FailureSnapshot);
 
-					return WorkspaceOutcomeConversion.ToFailureResult(
+					return DocumentOutcomeConversion.ToFailureResult(
 						begin,
-						documentNotFound: WorkspaceDocumentSaveAsOutcome.DocumentNotFound,
-						staleDocumentInstance: WorkspaceDocumentSaveAsOutcome.StaleDocumentInstance,
-						staleDocument: WorkspaceDocumentSaveAsOutcome.StaleDocument,
-						operationInProgress: WorkspaceDocumentSaveAsOutcome.OperationInProgress,
+						documentNotFound: DocumentSaveAsOutcome.DocumentNotFound,
+						staleDocumentInstance: DocumentSaveAsOutcome.StaleDocumentInstance,
+						staleDocument: DocumentSaveAsOutcome.StaleDocument,
+						operationInProgress: DocumentSaveAsOutcome.OperationInProgress,
 						factory: (outcome, snapshot) => CreateSaveAsResult(request, outcome, snapshot)
 					);
 				},
@@ -205,16 +206,16 @@ internal sealed class DocumentRelocator
 					WriteToDestinationAsync(request, operation, destinationId, savesInPlace, cancellationToken: token),
 
 				CreateCanceled = document =>
-					CreateSaveAsResult(request, WorkspaceDocumentSaveAsOutcome.Canceled, CreateSnapshotUnderLock(_syncRoot, document)),
+					CreateSaveAsResult(request, DocumentSaveAsOutcome.Canceled, CreateSnapshotUnderLock(_syncRoot, document)),
 
 				CreateFaulted = (document, exception) =>
 					CreateSaveAsResult(
 						request,
-						outcome: WorkspaceDocumentSaveAsOutcome.WriteFailed,
+						outcome: DocumentSaveAsOutcome.WriteFailed,
 						snapshot: CreateSnapshotUnderLock(_syncRoot, document),
 
-						failure: new WorkspaceOperationFailure(
-							WorkspaceOperationFailureCodes.ClassifyWriteFailure(exception),
+						failure: new DocumentOperationFailure(
+							DocumentOperationFailureCodes.ClassifyWriteFailure(exception),
 							exception.Message,
 							exception
 						)
@@ -237,35 +238,35 @@ internal sealed class DocumentRelocator
 	/// <returns>The outcome and the snapshot of the document that was deleted.</returns>
 	/// <exception cref="ArgumentException">The request names no document id.</exception>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
-	internal Task<WorkspaceDocumentDeleteResult> DeleteAsync(WorkspaceDocumentDeleteRequest request, CancellationToken cancellationToken)
+	internal Task<DocumentDeleteResult> DeleteAsync(DocumentDeleteRequest request, CancellationToken cancellationToken)
 	{
 		return _runner.RunAsync(
-			new AdmittedOperationDescriptor<WorkspaceDocumentDeleteResult>
+			new AdmittedOperationDescriptor<DocumentDeleteResult>
 			{
 				Identity = request.Identity,
 				PostGateSetup = document => _tracker.ReserveDelete(document),
 
 				CreateRefusal = begin =>
-					WorkspaceOutcomeConversion.ToFailureResult(
+					DocumentOutcomeConversion.ToFailureResult(
 						begin,
-						documentNotFound: WorkspaceDocumentDeleteOutcome.DocumentNotFound,
-						staleDocumentInstance: WorkspaceDocumentDeleteOutcome.StaleDocumentInstance,
-						staleDocument: WorkspaceDocumentDeleteOutcome.StaleDocument,
-						operationInProgress: WorkspaceDocumentDeleteOutcome.OperationInProgress,
+						documentNotFound: DocumentDeleteOutcome.DocumentNotFound,
+						staleDocumentInstance: DocumentDeleteOutcome.StaleDocumentInstance,
+						staleDocument: DocumentDeleteOutcome.StaleDocument,
+						operationInProgress: DocumentDeleteOutcome.OperationInProgress,
 						factory: (outcome, snapshot) => CreateDeleteResult(request, outcome, snapshot)
 					),
 
 				ExecuteAsync = (operation, token) => RemoveAsync(request, operation, token),
 
 				CreateCanceled = document =>
-					CreateDeleteResult(request, WorkspaceDocumentDeleteOutcome.Canceled, CreateSnapshotUnderLock(_syncRoot, document)),
+					CreateDeleteResult(request, DocumentDeleteOutcome.Canceled, CreateSnapshotUnderLock(_syncRoot, document)),
 
 				CreateFaulted = (document, exception) =>
 					CreateDeleteResult(
 						request,
-						outcome: WorkspaceDocumentDeleteOutcome.DeleteFailed,
+						outcome: DocumentDeleteOutcome.DeleteFailed,
 						snapshot: CreateSnapshotUnderLock(_syncRoot, document),
-						failure: new WorkspaceOperationFailure(WorkspaceOperationFailureCodes.DeleteFailed, exception.Message, exception)
+						failure: new DocumentOperationFailure(DocumentOperationFailureCodes.DeleteFailed, exception.Message, exception)
 					),
 
 				Release = document => _operationGate.CompleteDelete(document),
@@ -275,8 +276,8 @@ internal sealed class DocumentRelocator
 		);
 	}
 
-	private async Task<WorkspaceDocumentRenameResult> RenameCoreAsync(
-		WorkspaceDocumentRenameRequest request,
+	private async Task<DocumentRenameResult> RenameCoreAsync(
+		DocumentRenameRequest request,
 		LogicalDocument document,
 		string destinationId,
 		CancellationToken cancellationToken
@@ -288,7 +289,7 @@ internal sealed class DocumentRelocator
 		if (!request.ExpectedOnDiskStamp.Exists)
 			return await RenameMissingSourceAsync(request, document, destinationId, cancellationToken).ConfigureAwait(false);
 
-		WorkspaceFileMoveResult move = await _fileSystem
+		FileMoveResult move = await _fileSystem
 			.MoveAsync(
 				sourcePath: document.DocumentId,
 				destinationPath: destinationId,
@@ -297,11 +298,11 @@ internal sealed class DocumentRelocator
 			)
 			.ConfigureAwait(false);
 
-		if (move.Outcome != WorkspaceFileMoveOutcome.Moved)
+		if (move.Outcome != FileMoveOutcome.Moved)
 		{
 			return CreateRenameResult(
 				request,
-				outcome: WorkspaceOutcomeConversion.ToRenameOutcome(move.Outcome),
+				outcome: DocumentOutcomeConversion.ToRenameOutcome(move.Outcome),
 				snapshot: CreateSnapshotUnderLock(_syncRoot, document),
 				observedOnDiskStamp: move.ObservedOnDiskStamp,
 				failure: move.Failure
@@ -318,8 +319,8 @@ internal sealed class DocumentRelocator
 	// Retargets a document whose source file does not exist. The source is re-checked: a file or
 	// directory that appeared since the caller's snapshot is an ExternalFileConflict (retargeting
 	// would strand it under the vacated id), and an occupied destination is a collision, not a target.
-	private async Task<WorkspaceDocumentRenameResult> RenameMissingSourceAsync(
-		WorkspaceDocumentRenameRequest request,
+	private async Task<DocumentRenameResult> RenameMissingSourceAsync(
+		DocumentRenameRequest request,
 		LogicalDocument document,
 		string destinationId,
 		CancellationToken cancellationToken
@@ -331,12 +332,12 @@ internal sealed class DocumentRelocator
 		{
 			return CreateRenameResult(
 				request,
-				outcome: WorkspaceDocumentRenameOutcome.ExternalFileConflict,
+				outcome: DocumentRenameOutcome.ExternalFileConflict,
 				snapshot: CreateSnapshotUnderLock(_syncRoot, document),
 				observedOnDiskStamp: sourceStamp,
 
-				failure: new WorkspaceOperationFailure(
-					WorkspaceOperationFailureCodes.ExternalFileConflict,
+				failure: new DocumentOperationFailure(
+					DocumentOperationFailureCodes.ExternalFileConflict,
 					"The source file appeared before the rename."
 				)
 			);
@@ -346,10 +347,10 @@ internal sealed class DocumentRelocator
 		{
 			return CreateRenameResult(
 				request,
-				outcome: WorkspaceDocumentRenameOutcome.ExternalFileConflict,
+				outcome: DocumentRenameOutcome.ExternalFileConflict,
 				snapshot: CreateSnapshotUnderLock(_syncRoot, document),
 				observedOnDiskStamp: sourceStamp,
-				failure: new WorkspaceOperationFailure(WorkspaceOperationFailureCodes.ExternalFileConflict, "The source path exists as a directory.")
+				failure: new DocumentOperationFailure(DocumentOperationFailureCodes.ExternalFileConflict, "The source path exists as a directory.")
 			);
 		}
 
@@ -359,7 +360,7 @@ internal sealed class DocumentRelocator
 		{
 			return CreateRenameResult(
 				request,
-				outcome: WorkspaceDocumentRenameOutcome.DestinationExists,
+				outcome: DocumentRenameOutcome.DestinationExists,
 				snapshot: CreateSnapshotUnderLock(_syncRoot, document),
 				observedOnDiskStamp: destinationStamp
 			);
@@ -373,8 +374,8 @@ internal sealed class DocumentRelocator
 	// created under the state lock before the operation, excluded tracked documents, destination
 	// reservations, and in-flight open reservations for the destination, so the identity-path update
 	// cannot orphan the document by failing the dictionary add.
-	private WorkspaceDocumentRenameResult CompleteRename(
-		WorkspaceDocumentRenameRequest request,
+	private DocumentRenameResult CompleteRename(
+		DocumentRenameRequest request,
 		LogicalDocument document,
 		string destinationId,
 		FileStamp onDiskStamp
@@ -388,15 +389,15 @@ internal sealed class DocumentRelocator
 
 			return CreateRenameResult(
 				request,
-				outcome: WorkspaceDocumentRenameOutcome.Renamed,
+				outcome: DocumentRenameOutcome.Renamed,
 				snapshot: CreateSnapshot(document),
 				observedOnDiskStamp: document.OnDiskStamp
 			);
 		}
 	}
 
-	private async Task<WorkspaceDocumentSaveAsResult> WriteToDestinationAsync(
-		WorkspaceDocumentSaveAsRequest request,
+	private async Task<DocumentSaveAsResult> WriteToDestinationAsync(
+		DocumentSaveAsRequest request,
 		AdmittedOperation operation,
 		string destinationId,
 		bool savesInPlace,
@@ -404,7 +405,7 @@ internal sealed class DocumentRelocator
 	)
 	{
 		LogicalDocument document = operation.Document;
-		WorkspaceDocumentSnapshot capturedSnapshot = operation.CapturedSnapshot;
+		DocumentSnapshot capturedSnapshot = operation.CapturedSnapshot;
 
 		FileStamp sourceStamp = await _fileSystem.CaptureStampAsync(document.DocumentId, cancellationToken).ConfigureAwait(false);
 
@@ -412,12 +413,12 @@ internal sealed class DocumentRelocator
 		{
 			return CreateSaveAsResult(
 				request,
-				outcome: WorkspaceDocumentSaveAsOutcome.ExternalFileConflict,
+				outcome: DocumentSaveAsOutcome.ExternalFileConflict,
 				snapshot: CreateSnapshotUnderLock(_syncRoot, document),
 				observedOnDiskStamp: sourceStamp,
 
-				failure: new WorkspaceOperationFailure(
-					WorkspaceOperationFailureCodes.ExternalFileConflict,
+				failure: new DocumentOperationFailure(
+					DocumentOperationFailureCodes.ExternalFileConflict,
 					"The source file changed before the save-as."
 				)
 			);
@@ -436,7 +437,7 @@ internal sealed class DocumentRelocator
 			{
 				return CreateSaveAsResult(
 					request,
-					outcome: WorkspaceDocumentSaveAsOutcome.DestinationExists,
+					outcome: DocumentSaveAsOutcome.DestinationExists,
 					snapshot: CreateSnapshotUnderLock(_syncRoot, document),
 					observedOnDiskStamp: destinationStamp
 				);
@@ -445,7 +446,7 @@ internal sealed class DocumentRelocator
 			replacementExpectation = FileStamp.Missing;
 		}
 
-		(WorkspaceFileReplacementResult? replacement, FileStamp? resolvedStamp, WorkspaceOperationFailure? stampFailure) =
+		(FileReplacementResult? replacement, FileStamp? resolvedStamp, DocumentOperationFailure? stampFailure) =
 			await _io.WriteReplacementAsync(
 					documentId: destinationId,
 					content: capturedSnapshot.Content,
@@ -455,21 +456,21 @@ internal sealed class DocumentRelocator
 				)
 				.ConfigureAwait(false);
 
-		if (replacement.Outcome != WorkspaceFileReplacementOutcome.Replaced)
+		if (replacement.Outcome != FileReplacementOutcome.Replaced)
 		{
 			// A conflict from the conditional replacement is a destination conflict for a save to a
 			// second path; a save in place re-validated the source file itself, so the same outcome
 			// means the tracked file changed again.
-			WorkspaceDocumentSaveAsOutcome failureOutcome = replacement.Outcome switch
+			DocumentSaveAsOutcome failureOutcome = replacement.Outcome switch
 			{
-				WorkspaceFileReplacementOutcome.ExternalFileConflict => savesInPlace
-					? WorkspaceDocumentSaveAsOutcome.ExternalFileConflict
-					: WorkspaceDocumentSaveAsOutcome.DestinationExists,
+				FileReplacementOutcome.ExternalFileConflict => savesInPlace
+					? DocumentSaveAsOutcome.ExternalFileConflict
+					: DocumentSaveAsOutcome.DestinationExists,
 
-				WorkspaceFileReplacementOutcome.DestinationExists => WorkspaceDocumentSaveAsOutcome.DestinationExists,
-				WorkspaceFileReplacementOutcome.Canceled => WorkspaceDocumentSaveAsOutcome.Canceled,
-				WorkspaceFileReplacementOutcome.ReplacementStateUnknown => WorkspaceDocumentSaveAsOutcome.ReplacementStateUnknown,
-				_ => WorkspaceDocumentSaveAsOutcome.WriteFailed,
+				FileReplacementOutcome.DestinationExists => DocumentSaveAsOutcome.DestinationExists,
+				FileReplacementOutcome.Canceled => DocumentSaveAsOutcome.Canceled,
+				FileReplacementOutcome.ReplacementStateUnknown => DocumentSaveAsOutcome.ReplacementStateUnknown,
+				_ => DocumentSaveAsOutcome.WriteFailed,
 			};
 
 			return CreateSaveAsResult(
@@ -485,7 +486,7 @@ internal sealed class DocumentRelocator
 		{
 			return CreateSaveAsResult(
 				request,
-				outcome: WorkspaceDocumentSaveAsOutcome.ReplacementStateUnknown,
+				outcome: DocumentSaveAsOutcome.ReplacementStateUnknown,
 				snapshot: CreateSnapshotUnderLock(_syncRoot, document),
 				failure: stampFailure
 			);
@@ -499,10 +500,10 @@ internal sealed class DocumentRelocator
 	// the destination reservation and the pre-gate destination checks prove destinationId is unoccupied
 	// for the whole operation, so the identity-path update cannot orphan the document by failing the
 	// dictionary add; a save in place reuses the tracked id.
-	private WorkspaceDocumentSaveAsResult CommitSavedAs(
-		WorkspaceDocumentSaveAsRequest request,
+	private DocumentSaveAsResult CommitSavedAs(
+		DocumentSaveAsRequest request,
 		LogicalDocument document,
-		WorkspaceDocumentSnapshot capturedSnapshot,
+		DocumentSnapshot capturedSnapshot,
 		string destinationId,
 		FileStamp resolvedStamp
 	)
@@ -523,33 +524,33 @@ internal sealed class DocumentRelocator
 
 			return CreateSaveAsResult(
 				request,
-				outcome: WorkspaceDocumentSaveAsOutcome.SavedAs,
+				outcome: DocumentSaveAsOutcome.SavedAs,
 				snapshot: CreateSnapshot(document),
 				observedOnDiskStamp: document.OnDiskStamp
 			);
 		}
 	}
 
-	private async Task<WorkspaceDocumentDeleteResult> RemoveAsync(
-		WorkspaceDocumentDeleteRequest request,
+	private async Task<DocumentDeleteResult> RemoveAsync(
+		DocumentDeleteRequest request,
 		AdmittedOperation operation,
 		CancellationToken cancellationToken
 	)
 	{
 		LogicalDocument document = operation.Document;
 
-		WorkspaceFileDeleteResult deletion = await _fileSystem
+		FileDeleteResult deletion = await _fileSystem
 			.DeleteAsync(document.DocumentId, request.ExpectedOnDiskStamp, cancellationToken)
 			.ConfigureAwait(false);
 
-		if (deletion.Outcome != WorkspaceFileDeleteOutcome.Deleted)
+		if (deletion.Outcome != FileDeleteOutcome.Deleted)
 		{
 			return CreateDeleteResult(
 				request,
 
-				outcome: deletion.Outcome == WorkspaceFileDeleteOutcome.ExternalFileConflict ? WorkspaceDocumentDeleteOutcome.ExternalFileConflict
-					: deletion.Outcome == WorkspaceFileDeleteOutcome.Canceled ? WorkspaceDocumentDeleteOutcome.Canceled
-					: WorkspaceDocumentDeleteOutcome.DeleteFailed,
+				outcome: deletion.Outcome == FileDeleteOutcome.ExternalFileConflict ? DocumentDeleteOutcome.ExternalFileConflict
+					: deletion.Outcome == FileDeleteOutcome.Canceled ? DocumentDeleteOutcome.Canceled
+					: DocumentDeleteOutcome.DeleteFailed,
 
 				snapshot: CreateSnapshotUnderLock(_syncRoot, document),
 				observedOnDiskStamp: deletion.ObservedOnDiskStamp,
@@ -563,7 +564,7 @@ internal sealed class DocumentRelocator
 
 			return CreateDeleteResult(
 				request,
-				outcome: WorkspaceDocumentDeleteOutcome.Deleted,
+				outcome: DocumentDeleteOutcome.Deleted,
 				snapshot: operation.CapturedSnapshot,
 				observedOnDiskStamp: deletion.ObservedOnDiskStamp
 			);

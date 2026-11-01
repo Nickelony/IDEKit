@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
 using static Nickelony.CodeKit.Documents.Tests.FileSystemTestHelpers;
 
@@ -25,9 +26,9 @@ public sealed class FileDeleterTests
 		using var temp = new TemporaryDirectory();
 		(string path, FileStamp expected) = await FileAsync(temp, "content");
 
-		WorkspaceFileDeleteResult result = await new FileDeleter(Primitives()).DeleteAsync(path, expected, TestContext.CancellationToken);
+		FileDeleteResult result = await new FileDeleter(Primitives()).DeleteAsync(path, expected, TestContext.CancellationToken);
 
-		Assert.AreEqual(WorkspaceFileDeleteOutcome.Deleted, result.Outcome);
+		Assert.AreEqual(FileDeleteOutcome.Deleted, result.Outcome);
 		Assert.IsFalse(File.Exists(path));
 	}
 
@@ -39,13 +40,13 @@ public sealed class FileDeleterTests
 		await File.WriteAllTextAsync(path, "changed by someone else", TestContext.CancellationToken);
 		int deletes = 0;
 
-		WorkspaceFileDeleteResult result = await new FileDeleter(Primitives(deleteFile: _ => deletes++)).DeleteAsync(
+		FileDeleteResult result = await new FileDeleter(Primitives(deleteFile: _ => deletes++)).DeleteAsync(
 			path,
 			expected,
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(WorkspaceFileDeleteOutcome.ExternalFileConflict, result.Outcome);
+		Assert.AreEqual(FileDeleteOutcome.ExternalFileConflict, result.Outcome);
 		Assert.AreEqual(await FileStampReader.CaptureAsync(path, TestContext.CancellationToken), result.ObservedOnDiskStamp);
 		Assert.AreEqual(0, deletes);
 		Assert.IsTrue(File.Exists(path));
@@ -57,13 +58,13 @@ public sealed class FileDeleterTests
 		using var temp = new TemporaryDirectory();
 		int deletes = 0;
 
-		WorkspaceFileDeleteResult result = await new FileDeleter(Primitives(deleteFile: _ => deletes++)).DeleteAsync(
+		FileDeleteResult result = await new FileDeleter(Primitives(deleteFile: _ => deletes++)).DeleteAsync(
 			Path.Combine(temp.Path, "absent.txt"),
 			FileStamp.Missing,
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(WorkspaceFileDeleteOutcome.Deleted, result.Outcome);
+		Assert.AreEqual(FileDeleteOutcome.Deleted, result.Outcome);
 		Assert.AreEqual(0, deletes);
 	}
 
@@ -72,14 +73,14 @@ public sealed class FileDeleterTests
 	{
 		using var temp = new TemporaryDirectory();
 
-		WorkspaceFileDeleteResult result = await new FileDeleter(Primitives()).DeleteAsync(
+		FileDeleteResult result = await new FileDeleter(Primitives()).DeleteAsync(
 			temp.Path,
 			FileStamp.Directory,
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(WorkspaceFileDeleteOutcome.DeleteFailed, result.Outcome);
-		Assert.AreEqual(WorkspaceOperationFailureCodes.IsDirectory, result.Failure!.Code);
+		Assert.AreEqual(FileDeleteOutcome.DeleteFailed, result.Outcome);
+		Assert.AreEqual(DocumentOperationFailureCodes.IsDirectory, result.Failure!.Code);
 		Assert.IsTrue(Directory.Exists(temp.Path));
 	}
 
@@ -100,9 +101,9 @@ public sealed class FileDeleterTests
 			})
 		);
 
-		WorkspaceFileDeleteResult result = await deleter.DeleteAsync(path, expected, TestContext.CancellationToken);
+		FileDeleteResult result = await deleter.DeleteAsync(path, expected, TestContext.CancellationToken);
 
-		Assert.AreEqual(WorkspaceFileDeleteOutcome.Deleted, result.Outcome);
+		Assert.AreEqual(FileDeleteOutcome.Deleted, result.Outcome);
 		Assert.AreEqual(2, calls);
 		Assert.IsFalse(File.Exists(path));
 	}
@@ -115,10 +116,10 @@ public sealed class FileDeleterTests
 
 		var deleter = new FileDeleter(Primitives(deleteFile: _ => throw new UnauthorizedAccessException("The file is read-only.")));
 
-		WorkspaceFileDeleteResult result = await deleter.DeleteAsync(path, expected, TestContext.CancellationToken);
+		FileDeleteResult result = await deleter.DeleteAsync(path, expected, TestContext.CancellationToken);
 
-		Assert.AreEqual(WorkspaceFileDeleteOutcome.DeleteFailed, result.Outcome);
-		Assert.AreEqual(WorkspaceOperationFailureCodes.AccessDenied, result.Failure!.Code);
+		Assert.AreEqual(FileDeleteOutcome.DeleteFailed, result.Outcome);
+		Assert.AreEqual(DocumentOperationFailureCodes.AccessDenied, result.Failure!.Code);
 		Assert.IsTrue(File.Exists(path));
 	}
 
@@ -128,9 +129,9 @@ public sealed class FileDeleterTests
 		using var temp = new TemporaryDirectory();
 		(string path, FileStamp expected) = await FileAsync(temp, "content");
 
-		WorkspaceFileDeleteResult result = await new FileDeleter(Primitives()).DeleteAsync(path, expected, new CancellationToken(canceled: true));
+		FileDeleteResult result = await new FileDeleter(Primitives()).DeleteAsync(path, expected, new CancellationToken(canceled: true));
 
-		Assert.AreEqual(WorkspaceFileDeleteOutcome.Canceled, result.Outcome);
+		Assert.AreEqual(FileDeleteOutcome.Canceled, result.Outcome);
 		Assert.IsTrue(File.Exists(path));
 	}
 
@@ -141,9 +142,9 @@ public sealed class FileDeleterTests
 		string directory = Directory.CreateDirectory(Path.Combine(temp.Path, "folder", "nested")).FullName;
 		await File.WriteAllTextAsync(Path.Combine(directory, "file.txt"), "content", TestContext.CancellationToken);
 
-		WorkspaceFileDeleteResult result = await FileDeleter.DeleteDirectoryAsync(Path.Combine(temp.Path, "folder"), TestContext.CancellationToken);
+		FileDeleteResult result = await FileDeleter.DeleteDirectoryAsync(Path.Combine(temp.Path, "folder"), TestContext.CancellationToken);
 
-		Assert.AreEqual(WorkspaceFileDeleteOutcome.Deleted, result.Outcome);
+		Assert.AreEqual(FileDeleteOutcome.Deleted, result.Outcome);
 		Assert.IsFalse(Directory.Exists(Path.Combine(temp.Path, "folder")));
 	}
 
@@ -152,9 +153,9 @@ public sealed class FileDeleterTests
 	{
 		using var temp = new TemporaryDirectory();
 
-		WorkspaceFileDeleteResult result = await FileDeleter.DeleteDirectoryAsync(Path.Combine(temp.Path, "absent"), TestContext.CancellationToken);
+		FileDeleteResult result = await FileDeleter.DeleteDirectoryAsync(Path.Combine(temp.Path, "absent"), TestContext.CancellationToken);
 
-		Assert.AreEqual(WorkspaceFileDeleteOutcome.Deleted, result.Outcome);
+		Assert.AreEqual(FileDeleteOutcome.Deleted, result.Outcome);
 	}
 
 	[TestMethod]
@@ -163,10 +164,10 @@ public sealed class FileDeleterTests
 		using var temp = new TemporaryDirectory();
 		(string path, _) = await FileAsync(temp, "content");
 
-		WorkspaceFileDeleteResult result = await FileDeleter.DeleteDirectoryAsync(path, TestContext.CancellationToken);
+		FileDeleteResult result = await FileDeleter.DeleteDirectoryAsync(path, TestContext.CancellationToken);
 
-		Assert.AreEqual(WorkspaceFileDeleteOutcome.DeleteFailed, result.Outcome);
-		Assert.AreEqual(WorkspaceOperationFailureCodes.NotDirectory, result.Failure!.Code);
+		Assert.AreEqual(FileDeleteOutcome.DeleteFailed, result.Outcome);
+		Assert.AreEqual(DocumentOperationFailureCodes.NotDirectory, result.Failure!.Code);
 		Assert.IsTrue(File.Exists(path));
 	}
 
@@ -175,9 +176,9 @@ public sealed class FileDeleterTests
 	{
 		using var temp = new TemporaryDirectory();
 
-		WorkspaceFileDeleteResult result = await FileDeleter.DeleteDirectoryAsync(temp.Path, new CancellationToken(canceled: true));
+		FileDeleteResult result = await FileDeleter.DeleteDirectoryAsync(temp.Path, new CancellationToken(canceled: true));
 
-		Assert.AreEqual(WorkspaceFileDeleteOutcome.Canceled, result.Outcome);
+		Assert.AreEqual(FileDeleteOutcome.Canceled, result.Outcome);
 		Assert.IsTrue(Directory.Exists(temp.Path));
 	}
 }

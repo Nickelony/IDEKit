@@ -22,14 +22,7 @@ public sealed class NamespaceCycleGuardTests
 
 	// A group of namespaces of one package that depend on each other, keyed "{project below Nickelony}: {namespaces below the project root, or
 	// (root), in alphabetical order}".
-	private static readonly AllowList s_knownCycles = new(
-		"namespace cycles",
-
-		(
-			"CodeKit.Documents: (root) <-> FileSystem",
-			"The root holds the store, which uses the file-system port, and the port reports its failures with the failure records of the root."
-		)
-	);
+	private static readonly AllowList s_knownCycles = new("namespace cycles");
 
 	// A package has at least this many namespaces, so a graph that found none fails instead of passing empty.
 	private const int MinimumNamespaces = 1;

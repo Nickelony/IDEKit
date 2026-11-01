@@ -17,7 +17,7 @@ namespace Nickelony.Samples;
 /// The preview is read-only, so it never has pending edits and never publishes. The coordinator hands it every new snapshot of the document,
 /// whether an editor published it, a reload read it or a language-server edit made it, and the preview renders it again.
 /// </remarks>
-internal sealed class SampleMarkdownPreview : IWorkspaceDocumentView
+internal sealed class SampleMarkdownPreview : IDocumentView
 {
 	private string _markdown = string.Empty;
 	private SampleTheme _theme;
@@ -41,7 +41,7 @@ internal sealed class SampleMarkdownPreview : IWorkspaceDocumentView
 
 	public string ViewId { get; }
 
-	public WorkspaceDocumentKey? DocumentKey { get; private set; }
+	public DocumentKey? DocumentKey { get; private set; }
 
 	public bool HasPendingEdits => false;
 
@@ -53,32 +53,32 @@ internal sealed class SampleMarkdownPreview : IWorkspaceDocumentView
 	/// <summary>The control the window shows in the tab of the preview.</summary>
 	internal Border Content { get; } = new() { Padding = new Thickness(left: 12, top: 8, right: 12, bottom: 8) };
 
-	public WorkspaceDocumentViewOpenResult Open(WorkspaceDocumentSnapshot snapshot)
+	public DocumentViewOpenResult Open(DocumentSnapshot snapshot)
 	{
 		Show(snapshot);
-		return new WorkspaceDocumentViewOpenResult(WorkspaceDocumentViewOpenOutcome.Opened);
+		return new DocumentViewOpenResult(DocumentViewOpenOutcome.Opened);
 	}
 
-	public WorkspaceDocumentViewRefreshResult Refresh(WorkspaceDocumentSnapshot snapshot)
+	public DocumentViewRefreshResult Refresh(DocumentSnapshot snapshot)
 	{
 		Show(snapshot);
-		return new WorkspaceDocumentViewRefreshResult(WorkspaceDocumentViewRefreshOutcome.Refreshed);
+		return new DocumentViewRefreshResult(DocumentViewRefreshOutcome.Refreshed);
 	}
 
-	public WorkspaceDocumentViewIdentityResult AcknowledgeIdentity(WorkspaceDocumentViewIdentityChange change)
+	public DocumentViewIdentityResult AcknowledgeIdentity(DocumentViewIdentityChange change)
 	{
 		Show(change.Snapshot);
 		DocumentRenamed?.Invoke(this, EventArgs.Empty);
 
-		return new WorkspaceDocumentViewIdentityResult(WorkspaceDocumentViewIdentityOutcome.Updated);
+		return new DocumentViewIdentityResult(DocumentViewIdentityOutcome.Updated);
 	}
 
-	public WorkspaceDocumentViewApplyResult AcknowledgeApply(WorkspaceDocumentMutationResult result)
+	public DocumentViewApplyResult AcknowledgeApply(DocumentMutationResult result)
 	{
 		if (result.Snapshot is { } snapshot)
 			Show(snapshot);
 
-		return new WorkspaceDocumentViewApplyResult(WorkspaceDocumentViewApplyOutcome.Applied);
+		return new DocumentViewApplyResult(DocumentViewApplyOutcome.Applied);
 	}
 
 	public void Close()
@@ -94,7 +94,7 @@ internal sealed class SampleMarkdownPreview : IWorkspaceDocumentView
 		Render();
 	}
 
-	private void Show(WorkspaceDocumentSnapshot snapshot)
+	private void Show(DocumentSnapshot snapshot)
 	{
 		DocumentKey = snapshot.DocumentKey;
 		DocumentId = snapshot.DocumentId;

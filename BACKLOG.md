@@ -695,7 +695,7 @@ path-policy seam.
 ### WS-4 - Async local file-system I/O
 **P3 · perf · watch**
 
-`LocalWorkspaceFileSystem` uses synchronous `System.IO` probes (`File.Exists`, `Directory.Exists`,
+`LocalDocumentFileSystem` uses synchronous `System.IO` probes (`File.Exists`, `Directory.Exists`,
 `File.Move`) inside task-returning members; on slow network shares this can block pool threads. Revisit when a
 host targets remote shares. `File.Move` has no async counterpart, so the pass moves the blocking calls off the
 caller's thread inside the same members, and the seam keeps its signatures and results.
@@ -723,26 +723,26 @@ pinned by `SaveAs_UnencodableContent_ReportsInvalidEncoding`.
 An options value carrying the default open options and new-file format would spare editor hosts from threading encoding and line terminator policy
 through every call; per-call values remain overrides.
 
-### WS-17 - `IWorkspaceFileSystem.CreateDirectoryAsync` seam
+### WS-17 - `IDocumentFileSystem.CreateDirectoryAsync` seam
 **P3 · feature · trigger-gated**
 
 The commit path requires the destination directory to exist (host responsibility, documented). A
 create-directory member would let a headless non-local file system provision roots through the seam; add when
-the first such consumer appears. The member takes a default implementation on `IWorkspaceFileSystem`, or goes
+the first such consumer appears. The member takes a default implementation on `IDocumentFileSystem`, or goes
 on a sibling interface a file system opts into, so an existing implementer compiles unchanged.
 
 ### WS-18 - Workspace enumeration API
 **P3 · feature**
 
-`IWorkspaceDocumentReader.GetSnapshotsUnderDirectory` enumerates documents only under one directory. Add a
+`IDocumentReader.GetSnapshotsUnderDirectory` enumerates documents only under one directory. Add a
 member that returns every tracked document when a host flow needs it (close-all, multi-volume workspaces). The
-member takes a default implementation on `IWorkspaceDocumentReader`, or goes on a sibling interface, so an
+member takes a default implementation on `IDocumentReader`, or goes on a sibling interface, so an
 existing implementer compiles unchanged.
 
 ### WS-23 - View-issue reason vocabulary
 **P3 · decision**
 
-A `WorkspaceDocumentViewSynchronizationIssue` carries the failure a view reported, but a view blocked purely
+A `DocumentViewSynchronizationIssue` carries the failure a view reported, but a view blocked purely
 by state (pending edits or a conflict) reports no failure, so a host cannot distinguish the two blocking
 reasons without probing the view itself. A reason vocabulary would touch every reporting site, and the host
 owns the views. It would be a new member of the issue beside `Failure`, which keeps its meaning.
@@ -766,13 +766,13 @@ check, guard capture, sweep, report). Capture once per operation if a hot host p
 
 There is no way to ask the coordinator which views are attached to a document (`GetAttachedViews(documentId)`
 / `IsViewRegistered(view)`); only the internal `ViewTracker` answers it. Add it when a multi-window host
-needs it, as `IWorkspaceViewCoordinator` members with default implementations or on a sibling interface, so an
+needs it, as `IDocumentViewCoordinator` members with default implementations or on a sibling interface, so an
 existing implementer compiles unchanged.
 
 ### WS-29 - Async-capable view contract
 **P3 · feature**
 
-Add a `Task`-returning member set, or an `IWorkspaceDocumentViewAsync` sibling interface, so a host whose editor applies snapshots
+Add a `Task`-returning member set, or an `IDocumentViewAsync` sibling interface, so a host whose editor applies snapshots
 asynchronously need not block inside a dispatched action. Additive.
 
 ### WS-30 - Cheaper file stamps
@@ -783,7 +783,7 @@ public-surface change; the hash is retained because it detects a rewrite that ke
 time. A hash-free mode with documented weaker conflict detection would also spare hosts a decorator, but it
 needs an answer for `ReplacementStateUnknown` classification when the content hash is absent.
 
-### WS-36 - `WorkspaceViewCoordinator` view-id reuse
+### WS-36 - `DocumentViewCoordinator` view-id reuse
 **P4 · perf**
 
 Reuse the registration state so a `ViewIdReader.Read` call does not re-compose the view id; requires threading
@@ -802,11 +802,11 @@ Done when `ViewTracker` holds no attached-document state, and the attached-docum
 ### WS-48 - Release a tracked document
 **P2 · feature**
 
-`IWorkspaceDocumentStore` opens a document on demand and has no member that stops tracking it, so a document that
+`IDocumentStore` opens a document on demand and has no member that stops tracking it, so a document that
 `WorkspaceEditApplier` opened for an edit, because no view showed it, stays tracked with its text in memory until the store
 is disposed. A host that applies many edits grows the store with every document they touched. Add a release that stops
 tracking a document no view is attached to, and that refuses a document with unsaved changes through its outcome. A host
-can implement the interface, so the release is a sibling interface that `WorkspaceDocumentStore` implements, and the
+can implement the interface, so the release is a sibling interface that `DocumentStore` implements, and the
 applier releases only through a store that implements it.
 
 Done when a document an apply opened can be released, a release of an attached or a dirty document is refused with its
@@ -867,17 +867,17 @@ keep `reportFault` for the failures the provider contains itself.
 Done when a test with a recording logger sees the watcher start and the failure of a watcher that cannot start, and a provider without a
 logger behaves as before.
 
-### WS-54 - The quick-open file list over `IWorkspaceFileSystem`
+### WS-54 - The quick-open file list over `IDocumentFileSystem`
 **P3 · feature**
 
 The file list reads the local disk through `Directory.Enumerate` and a `FileWatcher`, while the document store reads through
-`IWorkspaceFileSystem`. A host with a virtual or remote file system lists nothing. `IWorkspaceFileSystem` has no enumeration or watch
+`IDocumentFileSystem`. A host with a virtual or remote file system lists nothing. `IDocumentFileSystem` has no enumeration or watch
 member and a host implements it, and `Nickelony.Toolkit.QuickPick.Files` may not reference `Nickelony.CodeKit.Documents`. So define
-enumeration and watching as interfaces in a package both can take, such as a `Toolkit` leaf, which a host's `IWorkspaceFileSystem`
+enumeration and watching as interfaces in a package both can take, such as a `Toolkit` leaf, which a host's `IDocumentFileSystem`
 implementation also implements. Let the provider take one through an init-only property of `WorkspaceFileQuickPickOptions`, use it for the
 enumeration, the existence checks and the watcher, and keep the local disk as the default.
 
-Done when a test lists, follows and opens files of an in-memory `IWorkspaceFileSystem`, and the default behavior is unchanged.
+Done when a test lists, follows and opens files of an in-memory `IDocumentFileSystem`, and the default behavior is unchanged.
 
 ### WS-55 - One watch supervisor for the quick-open file list
 **P3 · refactor**
@@ -892,7 +892,7 @@ Done when the file list uses `FileWatchSupervisor` or the type states the reason
 ### WS-56 - An editor-backed document view in each binding
 **P3 · feature**
 
-Every host writes the same `TextEditor`-backed subclass of `WorkspaceDocumentTextViewBase`: `IsReadOnly`, `Text`,
+Every host writes the same `TextEditor`-backed subclass of `DocumentTextViewBase`: `IsReadOnly`, `Text`,
 `ReplaceContent`, and `TextChanged` forwarded to `HandleTextChanged`, as the samples' `SampleDocumentView` does. Ship
 it once per binding, which needs a binding package that references `Documents.Views`; the tier rules of the architecture
 guide decide whether that is an optional adapter package or a folder of the binding.
@@ -903,8 +903,8 @@ typed edit, a replacement and the read-only state.
 ### WS-59 - A publication test that cannot fail
 **P3 · test**
 
-`WorkspaceDocumentTextViewBaseTests.PositivePublishDelay_ATickWithNothingPendingOrAfterDisposal_PublishesNothing` stays green
-when the `!_isDisposed` guard of `WorkspaceDocumentTextViewBase` is removed and when the fake dispatcher ignores
+`DocumentTextViewBaseTests.PositivePublishDelay_ATickWithNothingPendingOrAfterDisposal_PublishesNothing` stays green
+when the `!_isDisposed` guard of `DocumentTextViewBase` is removed and when the fake dispatcher ignores
 `RunsCanceledCallbacks`, because nothing is pending to publish in either case. Give the tick after disposal a pending change,
 so the guard is the only thing that stops the publication.
 

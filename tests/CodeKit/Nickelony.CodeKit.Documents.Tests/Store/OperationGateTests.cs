@@ -8,7 +8,7 @@ public sealed class OperationGateTests
 {
 	private sealed class TestHost : StoreTestHost
 	{
-		internal static WorkspaceDocumentRequestIdentity IdentityOf(LogicalDocument document, long? version = null) =>
+		internal static DocumentRequestIdentity IdentityOf(LogicalDocument document, long? version = null) =>
 			new(document.DocumentKey, document.DocumentId, version ?? document.Version);
 
 		internal LogicalDocument AddDocument() => AddDocument("doc");
@@ -55,7 +55,7 @@ public sealed class OperationGateTests
 	{
 		var fixture = new TestHost();
 		LogicalDocument document = fixture.AddDocument();
-		var unknown = new WorkspaceDocumentRequestIdentity(document.DocumentKey, "unknown", 0);
+		var unknown = new DocumentRequestIdentity(document.DocumentKey, "unknown", 0);
 
 		OperationBeginResult begin = fixture.OperationGate.Begin(unknown, captureSnapshot: true);
 
@@ -71,7 +71,7 @@ public sealed class OperationGateTests
 	{
 		var fixture = new TestHost();
 		LogicalDocument document = fixture.AddDocument();
-		var other = new WorkspaceDocumentRequestIdentity(new WorkspaceDocumentKey(Guid.NewGuid()), document.DocumentId, document.Version);
+		var other = new DocumentRequestIdentity(new DocumentKey(Guid.NewGuid()), document.DocumentId, document.Version);
 
 		OperationBeginResult begin = fixture.OperationGate.Begin(other, captureSnapshot: false);
 
@@ -223,7 +223,7 @@ public sealed class OperationGateTests
 	public void Begin_WithABlankDocumentId_Throws(string documentId)
 	{
 		var fixture = new TestHost();
-		var identity = new WorkspaceDocumentRequestIdentity(new WorkspaceDocumentKey(Guid.NewGuid()), documentId, 0);
+		var identity = new DocumentRequestIdentity(new DocumentKey(Guid.NewGuid()), documentId, 0);
 
 		Assert.ThrowsExactly<ArgumentException>(() => fixture.OperationGate.Begin(identity, captureSnapshot: false));
 	}

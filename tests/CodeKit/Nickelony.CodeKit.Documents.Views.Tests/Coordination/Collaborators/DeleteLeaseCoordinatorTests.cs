@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.CodeKit.Documents.Views.Coordination;
@@ -18,7 +19,7 @@ public sealed class DeleteLeaseCoordinatorTests
 				owner: this,
 				SyncRoot,
 				stopGate: Gate,
-				options: new WorkspaceOptions { PathComparison = LocalPathComparisonPolicy.CaseSensitive },
+				options: new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseSensitive },
 				onApplyRequested: static (_, _) => { }
 			);
 
@@ -40,7 +41,7 @@ public sealed class DeleteLeaseCoordinatorTests
 		}
 
 		internal T Register<T>(T view)
-			where T : FakeWorkspaceView
+			where T : FakeDocumentView
 		{
 			Tracker.Register(view, view.ViewId, TestSnapshots.Create("doc", "content"));
 			return view;
@@ -52,12 +53,12 @@ public sealed class DeleteLeaseCoordinatorTests
 	{
 		var fixture = new TestHost();
 
-		FakeLeaseWorkspaceView first = fixture.Register(new FakeLeaseWorkspaceView("a"));
-		FakeLeaseWorkspaceView second = fixture.Register(new FakeLeaseWorkspaceView("b"));
+		FakeLeaseDocumentView first = fixture.Register(new FakeLeaseDocumentView("a"));
+		FakeLeaseDocumentView second = fixture.Register(new FakeLeaseDocumentView("b"));
 
-		List<IWorkspaceDocumentDeleteLeaseView> entered = [];
+		List<IDocumentDeleteLeaseView> entered = [];
 
-		List<WorkspaceDocumentViewSynchronizationIssue> issues = await fixture.Leases.EnterAsync([first, second], entered).ConfigureAwait(false);
+		List<DocumentViewSynchronizationIssue> issues = await fixture.Leases.EnterAsync([first, second], entered).ConfigureAwait(false);
 
 		Assert.IsEmpty(issues);
 		Assert.AreSequenceEqual([first, second], entered);
@@ -67,11 +68,11 @@ public sealed class DeleteLeaseCoordinatorTests
 	public async Task EnterAsync_SkipsAViewWithoutTheLeaseCapability()
 	{
 		var fixture = new TestHost();
-		var plain = new FakeWorkspaceView("plain");
+		var plain = new FakeDocumentView("plain");
 
-		List<IWorkspaceDocumentDeleteLeaseView> entered = [];
+		List<IDocumentDeleteLeaseView> entered = [];
 
-		List<WorkspaceDocumentViewSynchronizationIssue> issues = await fixture.Leases.EnterAsync([plain], entered).ConfigureAwait(false);
+		List<DocumentViewSynchronizationIssue> issues = await fixture.Leases.EnterAsync([plain], entered).ConfigureAwait(false);
 
 		Assert.IsEmpty(issues);
 		Assert.IsEmpty(entered);
@@ -81,16 +82,16 @@ public sealed class DeleteLeaseCoordinatorTests
 	public async Task EnterAsync_WhenAViewRejects_RollsBackTheEnteredLeasesAndReportsTheRejection()
 	{
 		var fixture = new TestHost();
-		FakeLeaseWorkspaceView first = fixture.Register(new FakeLeaseWorkspaceView("a"));
-		var failure = new WorkspaceOperationFailure("rejected", "The view holds edits.");
+		FakeLeaseDocumentView first = fixture.Register(new FakeLeaseDocumentView("a"));
+		var failure = new DocumentOperationFailure("rejected", "The view holds edits.");
 
-		FakeLeaseWorkspaceView second = fixture.Register(
-			new FakeLeaseWorkspaceView("b") { EnterLeaseResult = new(WorkspaceDocumentViewDeleteLeaseOutcome.Failed, failure) }
+		FakeLeaseDocumentView second = fixture.Register(
+			new FakeLeaseDocumentView("b") { EnterLeaseResult = new(DocumentViewDeleteLeaseOutcome.Failed, failure) }
 		);
 
-		List<IWorkspaceDocumentDeleteLeaseView> entered = [];
+		List<IDocumentDeleteLeaseView> entered = [];
 
-		List<WorkspaceDocumentViewSynchronizationIssue> issues = await fixture.Leases.EnterAsync([first, second], entered).ConfigureAwait(false);
+		List<DocumentViewSynchronizationIssue> issues = await fixture.Leases.EnterAsync([first, second], entered).ConfigureAwait(false);
 
 		Assert.AreEqual("b", issues.Single().ViewId);
 		Assert.AreSame(failure, issues.Single().Failure);
@@ -104,12 +105,12 @@ public sealed class DeleteLeaseCoordinatorTests
 	{
 		var fixture = new TestHost();
 
-		FakeLeaseWorkspaceView view = fixture.Register(new FakeLeaseWorkspaceView("a") { ThrowOnEnterLease = true });
-		List<IWorkspaceDocumentDeleteLeaseView> entered = [];
+		FakeLeaseDocumentView view = fixture.Register(new FakeLeaseDocumentView("a") { ThrowOnEnterLease = true });
+		List<IDocumentDeleteLeaseView> entered = [];
 
-		List<WorkspaceDocumentViewSynchronizationIssue> issues = await fixture.Leases.EnterAsync([view], entered).ConfigureAwait(false);
+		List<DocumentViewSynchronizationIssue> issues = await fixture.Leases.EnterAsync([view], entered).ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceViewOperationFailureCodes.DeleteLeaseFailed, issues.Single().Failure?.Code);
+		Assert.AreEqual(DocumentViewOperationFailureCodes.DeleteLeaseFailed, issues.Single().Failure?.Code);
 		Assert.IsInstanceOfType<InvalidOperationException>(issues.Single().Failure?.Exception);
 	}
 
@@ -118,13 +119,13 @@ public sealed class DeleteLeaseCoordinatorTests
 	{
 		var fixture = new TestHost();
 
-		FakeLeaseWorkspaceView first = fixture.Register(new FakeLeaseWorkspaceView("a") { ThrowOnReleaseLease = true });
+		FakeLeaseDocumentView first = fixture.Register(new FakeLeaseDocumentView("a") { ThrowOnReleaseLease = true });
 
-		FakeLeaseWorkspaceView second = fixture.Register(
-			new FakeLeaseWorkspaceView("b") { EnterLeaseResult = new(WorkspaceDocumentViewDeleteLeaseOutcome.Failed) }
+		FakeLeaseDocumentView second = fixture.Register(
+			new FakeLeaseDocumentView("b") { EnterLeaseResult = new(DocumentViewDeleteLeaseOutcome.Failed) }
 		);
 
-		List<WorkspaceDocumentViewSynchronizationIssue> issues = await fixture.Leases.EnterAsync([first, second], []).ConfigureAwait(false);
+		List<DocumentViewSynchronizationIssue> issues = await fixture.Leases.EnterAsync([first, second], []).ConfigureAwait(false);
 
 		Assert.HasCount(2, issues);
 		Assert.IsTrue(fixture.Tracker.IsMarkedUnsynchronized(first));
@@ -135,10 +136,10 @@ public sealed class DeleteLeaseCoordinatorTests
 	{
 		var fixture = new TestHost();
 
-		FakeLeaseWorkspaceView first = fixture.Register(new FakeLeaseWorkspaceView("a"));
-		FakeLeaseWorkspaceView second = fixture.Register(new FakeLeaseWorkspaceView("b"));
+		FakeLeaseDocumentView first = fixture.Register(new FakeLeaseDocumentView("a"));
+		FakeLeaseDocumentView second = fixture.Register(new FakeLeaseDocumentView("b"));
 
-		List<WorkspaceDocumentViewSynchronizationIssue> issues = [];
+		List<DocumentViewSynchronizationIssue> issues = [];
 
 		await fixture.Leases.ReleaseAsync([first, second], issues).ConfigureAwait(false);
 
@@ -151,18 +152,18 @@ public sealed class DeleteLeaseCoordinatorTests
 	public async Task ReleaseAsync_WhenAReleaseFails_RecordsTheViewAsUnsynchronizedAndReportsIt()
 	{
 		var fixture = new TestHost();
-		var failure = new WorkspaceOperationFailure("stuck", "The lease stayed.");
+		var failure = new DocumentOperationFailure("stuck", "The lease stayed.");
 
-		FakeLeaseWorkspaceView view = fixture.Register(
-			new FakeLeaseWorkspaceView("a") { ReleaseLeaseResult = new(WorkspaceDocumentViewDeleteLeaseOutcome.Failed, failure) }
+		FakeLeaseDocumentView view = fixture.Register(
+			new FakeLeaseDocumentView("a") { ReleaseLeaseResult = new(DocumentViewDeleteLeaseOutcome.Failed, failure) }
 		);
 
-		List<WorkspaceDocumentViewSynchronizationIssue> issues = [];
+		List<DocumentViewSynchronizationIssue> issues = [];
 
 		await fixture.Leases.ReleaseAsync([view], issues).ConfigureAwait(false);
 
 		Assert.AreSame(failure, issues.Single().Failure);
-		Assert.IsTrue(fixture.Tracker.TryGetUnsynchronized(view, out WorkspaceOperationFailure? recorded));
+		Assert.IsTrue(fixture.Tracker.TryGetUnsynchronized(view, out DocumentOperationFailure? recorded));
 		Assert.AreSame(failure, recorded);
 	}
 
@@ -171,12 +172,12 @@ public sealed class DeleteLeaseCoordinatorTests
 	{
 		var fixture = new TestHost();
 
-		FakeLeaseWorkspaceView view = fixture.Register(new FakeLeaseWorkspaceView("a") { ThrowOnReleaseLease = true });
-		List<WorkspaceDocumentViewSynchronizationIssue> issues = [];
+		FakeLeaseDocumentView view = fixture.Register(new FakeLeaseDocumentView("a") { ThrowOnReleaseLease = true });
+		List<DocumentViewSynchronizationIssue> issues = [];
 
 		fixture.Leases.Release([view], issues, recordState: false);
 
-		Assert.AreEqual(WorkspaceViewOperationFailureCodes.DeleteLeaseFailed, issues.Single().Failure?.Code);
+		Assert.AreEqual(DocumentViewOperationFailureCodes.DeleteLeaseFailed, issues.Single().Failure?.Code);
 		Assert.IsFalse(fixture.Tracker.IsMarkedUnsynchronized(view));
 	}
 
@@ -185,7 +186,7 @@ public sealed class DeleteLeaseCoordinatorTests
 	{
 		var fixture = new TestHost();
 
-		FakeLeaseWorkspaceView view = fixture.Register(new FakeLeaseWorkspaceView("a"));
+		FakeLeaseDocumentView view = fixture.Register(new FakeLeaseDocumentView("a"));
 		DeleteLeaseSet scope = new(fixture.Leases);
 
 		await fixture.Leases.EnterAsync([view], scope.EnteredLeases).ConfigureAwait(false);
@@ -199,7 +200,7 @@ public sealed class DeleteLeaseCoordinatorTests
 	{
 		var fixture = new TestHost();
 
-		FakeLeaseWorkspaceView view = fixture.Register(new FakeLeaseWorkspaceView("a"));
+		FakeLeaseDocumentView view = fixture.Register(new FakeLeaseDocumentView("a"));
 		DeleteLeaseSet scope = new(fixture.Leases);
 
 		await fixture.Leases.EnterAsync([view], scope.EnteredLeases).ConfigureAwait(false);
@@ -215,8 +216,8 @@ public sealed class DeleteLeaseCoordinatorTests
 	{
 		var fixture = new TestHost(static _ => throw new InvalidOperationException("The dispatcher failed."));
 
-		FakeLeaseWorkspaceView first = fixture.Register(new FakeLeaseWorkspaceView("a"));
-		FakeLeaseWorkspaceView second = fixture.Register(new FakeLeaseWorkspaceView("b"));
+		FakeLeaseDocumentView first = fixture.Register(new FakeLeaseDocumentView("a"));
+		FakeLeaseDocumentView second = fixture.Register(new FakeLeaseDocumentView("b"));
 
 		await fixture.Leases.ReleaseViaDispatchAsync([first, second]).ConfigureAwait(false);
 
@@ -234,7 +235,7 @@ public sealed class DeleteLeaseCoordinatorTests
 			throw new InvalidOperationException("The dispatcher failed after the action.");
 		});
 
-		FakeLeaseWorkspaceView view = fixture.Register(new FakeLeaseWorkspaceView("a"));
+		FakeLeaseDocumentView view = fixture.Register(new FakeLeaseDocumentView("a"));
 
 		await fixture.Leases.ReleaseViaDispatchAsync([view]).ConfigureAwait(false);
 
@@ -243,7 +244,7 @@ public sealed class DeleteLeaseCoordinatorTests
 	}
 
 	private static LeasedOperationDescriptor<string, string> PlanFor(
-		IEnumerable<IWorkspaceDocumentView> views,
+		IEnumerable<IDocumentView> views,
 		List<string> log,
 		DeleteLeaseReleaseMode release,
 		bool applied = true,
@@ -277,7 +278,7 @@ public sealed class DeleteLeaseCoordinatorTests
 	{
 		var fixture = new TestHost();
 
-		FakeLeaseWorkspaceView view = fixture.Register(new FakeLeaseWorkspaceView("a"));
+		FakeLeaseDocumentView view = fixture.Register(new FakeLeaseDocumentView("a"));
 		List<string> log = [];
 
 		var observed = new List<string>();
@@ -303,7 +304,7 @@ public sealed class DeleteLeaseCoordinatorTests
 	{
 		var fixture = new TestHost();
 
-		FakeLeaseWorkspaceView view = fixture.Register(new FakeLeaseWorkspaceView("a"));
+		FakeLeaseDocumentView view = fixture.Register(new FakeLeaseDocumentView("a"));
 		List<string> log = [];
 		int releasesDuringUpdate = -1;
 
@@ -330,10 +331,10 @@ public sealed class DeleteLeaseCoordinatorTests
 	{
 		var fixture = new TestHost();
 
-		FakeLeaseWorkspaceView entered = fixture.Register(new FakeLeaseWorkspaceView("a"));
-		FakeLeaseWorkspaceView rejecting = fixture.Register(new FakeLeaseWorkspaceView("b"));
+		FakeLeaseDocumentView entered = fixture.Register(new FakeLeaseDocumentView("a"));
+		FakeLeaseDocumentView rejecting = fixture.Register(new FakeLeaseDocumentView("b"));
 
-		rejecting.EnterLeaseResult = new(WorkspaceDocumentViewDeleteLeaseOutcome.Failed);
+		rejecting.EnterLeaseResult = new(DocumentViewDeleteLeaseOutcome.Failed);
 		List<string> log = [];
 
 		string result = await fixture
@@ -350,7 +351,7 @@ public sealed class DeleteLeaseCoordinatorTests
 	{
 		var fixture = new TestHost();
 
-		FakeLeaseWorkspaceView view = fixture.Register(new FakeLeaseWorkspaceView("a"));
+		FakeLeaseDocumentView view = fixture.Register(new FakeLeaseDocumentView("a"));
 		List<string> log = [];
 
 		string result = await fixture
@@ -367,7 +368,7 @@ public sealed class DeleteLeaseCoordinatorTests
 	{
 		var fixture = new TestHost();
 
-		FakeLeaseWorkspaceView view = fixture.Register(new FakeLeaseWorkspaceView("a"));
+		FakeLeaseDocumentView view = fixture.Register(new FakeLeaseDocumentView("a"));
 		List<string> log = [];
 
 		LeasedOperationDescriptor<string, string> plan = PlanFor(

@@ -1,4 +1,5 @@
 using System.Text;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
 
 namespace Nickelony.CodeKit.Documents;
@@ -11,19 +12,19 @@ namespace Nickelony.CodeKit.Documents;
 /// must still complete.
 /// </para>
 /// <para>
-/// An open and the reload reads classify a failed read by one rule, <see cref="WorkspaceOperationFailureCodes.ClassifyReadFailure"/>.
-/// A commit and a save-as classify a failed write by <see cref="WorkspaceOperationFailureCodes.ClassifyWriteFailure"/>, and the directory operations
-/// by <see cref="WorkspaceOperationFailureCodes.ClassifyDirectoryOperationFailure"/>.
+/// An open and the reload reads classify a failed read by one rule, <see cref="DocumentOperationFailureCodes.ClassifyReadFailure"/>.
+/// A commit and a save-as classify a failed write by <see cref="DocumentOperationFailureCodes.ClassifyWriteFailure"/>, and the directory operations
+/// by <see cref="DocumentOperationFailureCodes.ClassifyDirectoryOperationFailure"/>.
 /// </para>
 /// </remarks>
 internal sealed class StampedFileWorker
 {
-	private readonly IWorkspaceFileSystem _fileSystem;
+	private readonly IDocumentFileSystem _fileSystem;
 	private readonly StoreLifetime _lifetime;
 
 	/// <param name="fileSystem">The file-system implementation used for reads, writes and stamp captures.</param>
 	/// <param name="lifetime">The store lifetime, which a document read observes besides the caller's token.</param>
-	internal StampedFileWorker(IWorkspaceFileSystem fileSystem, StoreLifetime lifetime)
+	internal StampedFileWorker(IDocumentFileSystem fileSystem, StoreLifetime lifetime)
 	{
 		_fileSystem = fileSystem;
 		_lifetime = lifetime;
@@ -40,14 +41,14 @@ internal sealed class StampedFileWorker
 			using CancellationTokenSource linkedCancellation = _lifetime.CreateLinkedCancellation(cancellationToken);
 			linkedCancellation.Token.ThrowIfCancellationRequested();
 
-			WorkspaceFileReadResult file = await _fileSystem.ReadAsync(documentId, linkedCancellation.Token).ConfigureAwait(false);
+			FileReadResult file = await _fileSystem.ReadAsync(documentId, linkedCancellation.Token).ConfigureAwait(false);
 
 			// A tracked file that was replaced by a directory is not a reloadable document: adopting it
 			// as empty content would produce a document whose writes and deletes can never succeed.
 			if (file.IsDirectory)
 			{
 				return DocumentReadResult.Failed(
-					new WorkspaceOperationFailure(WorkspaceOperationFailureCodes.IsDirectory, "The path exists as a directory, not a file.")
+					new DocumentOperationFailure(DocumentOperationFailureCodes.IsDirectory, "The path exists as a directory, not a file.")
 				);
 			}
 
@@ -60,8 +61,8 @@ internal sealed class StampedFileWorker
 		catch (Exception exception)
 		{
 			return DocumentReadResult.Failed(
-				new WorkspaceOperationFailure(
-					WorkspaceOperationFailureCodes.ClassifyReadFailure(exception, WorkspaceOperationFailureCodes.ReadFailed),
+				new DocumentOperationFailure(
+					DocumentOperationFailureCodes.ClassifyReadFailure(exception, DocumentOperationFailureCodes.ReadFailed),
 					exception.Message,
 					exception
 				)
@@ -73,8 +74,8 @@ internal sealed class StampedFileWorker
 	// a read problem: the code mirrors the open path so hosts branch on InvalidEncoding for the same
 	// root cause, and an encoding that the process cannot resolve reports EncodingUnavailable as the
 	// open path does. Returns null when the decode succeeded; otherwise, the failure to report.
-	internal static WorkspaceOperationFailure? DecodeContent(
-		WorkspaceFileReadResult file,
+	internal static DocumentOperationFailure? DecodeContent(
+		FileReadResult file,
 		TextFileFormat currentFormat,
 		IReadOnlyList<TextEncoding> noBomEncodings,
 		out string content,
@@ -90,13 +91,13 @@ internal sealed class StampedFileWorker
 		{
 			content = string.Empty;
 			fileFormat = default;
-			return new WorkspaceOperationFailure(WorkspaceOperationFailureCodes.InvalidEncoding, exception.Message, exception);
+			return new DocumentOperationFailure(DocumentOperationFailureCodes.InvalidEncoding, exception.Message, exception);
 		}
 		catch (EncodingUnavailableException exception)
 		{
 			content = string.Empty;
 			fileFormat = default;
-			return new WorkspaceOperationFailure(WorkspaceOperationFailureCodes.EncodingUnavailable, exception.Message, exception);
+			return new DocumentOperationFailure(DocumentOperationFailureCodes.EncodingUnavailable, exception.Message, exception);
 		}
 	}
 
@@ -105,9 +106,9 @@ internal sealed class StampedFileWorker
 	// null unless the replacement succeeded; after a success, the stamp is null exactly when the failure
 	// is present, and the callers map that to ReplacementStateUnknown, not a false baseline.
 	internal async Task<(
-		WorkspaceFileReplacementResult Replacement,
+		FileReplacementResult Replacement,
 		FileStamp? ResolvedStamp,
-		WorkspaceOperationFailure? StampFailure
+		DocumentOperationFailure? StampFailure
 	)> WriteReplacementAsync(
 		string documentId,
 		string content,
@@ -119,22 +120,22 @@ internal sealed class StampedFileWorker
 		// The write destination is the normalized document id rather than the caller-supplied display
 		// spelling, so the write stays on the document's volume regardless of how the host spelled the
 		// path; the file-system implementation chooses how to stage the bytes.
-		byte[] bytes = WorkspaceTextCodec.Encode(content, fileFormat);
+		byte[] bytes = DocumentTextCodec.Encode(content, fileFormat);
 
-		WorkspaceFileReplacementResult replacement = await _fileSystem
+		FileReplacementResult replacement = await _fileSystem
 			.WriteFileAsync(destinationPath: documentId, content: bytes, expectedStamp, cancellationToken)
 			.ConfigureAwait(false);
 
 		FileStamp? resolvedStamp = null;
-		WorkspaceOperationFailure? stampFailure = null;
+		DocumentOperationFailure? stampFailure = null;
 
-		if (replacement.Outcome == WorkspaceFileReplacementOutcome.Replaced)
+		if (replacement.Outcome == FileReplacementOutcome.Replaced)
 			(resolvedStamp, stampFailure) = await ResolveReplacementStampAsync(replacement, documentId, cancellationToken).ConfigureAwait(false);
 
 		return (replacement, resolvedStamp, stampFailure);
 	}
 
-	// A move may report no stamp (IWorkspaceFileSystem.MoveAsync reports it only optionally).
+	// A move may report no stamp (IDocumentFileSystem.MoveAsync reports it only optionally).
 	// Re-capture the destination stamp so the next write does not conflict with the store's own move;
 	// a failed re-capture falls back to the expected stamp, because the retarget must still complete.
 	internal async Task<FileStamp> ResolveMovedStampAsync(string path, FileStamp expectedStamp, CancellationToken cancellationToken)
@@ -174,22 +175,22 @@ internal sealed class StampedFileWorker
 	// The replacement completed but its final state could not be established: callers report
 	// ReplacementStateUnknown rather than installing a false baseline. The re-capture exception is
 	// carried through so the indeterminate state can be diagnosed after the fact.
-	private static WorkspaceOperationFailure CreateUnknownReplacementStampFailure(Exception captureFailure)
+	private static DocumentOperationFailure CreateUnknownReplacementStampFailure(Exception captureFailure)
 	{
 		const string message = "The replacement completed but its resulting file stamp could not be captured:";
 
-		return new WorkspaceOperationFailure(
-			WorkspaceOperationFailureCodes.ReplacementStateUnknown,
+		return new DocumentOperationFailure(
+			DocumentOperationFailureCodes.ReplacementStateUnknown,
 			$"{message} {captureFailure.Message}",
 			captureFailure
 		);
 	}
 
-	// A replacement may report no stamp (IWorkspaceFileSystem.WriteFileAsync documents it as optional):
+	// A replacement may report no stamp (IDocumentFileSystem.WriteFileAsync documents it as optional):
 	// re-capture it so the next write does not conflict with the store's own replacement, and treat a
 	// failed re-capture as state-unknown, the failure carried so the indeterminate state is diagnosable.
-	private async Task<(FileStamp? Stamp, WorkspaceOperationFailure? StampFailure)> ResolveReplacementStampAsync(
-		WorkspaceFileReplacementResult replacement,
+	private async Task<(FileStamp? Stamp, DocumentOperationFailure? StampFailure)> ResolveReplacementStampAsync(
+		FileReplacementResult replacement,
 		string path,
 		CancellationToken cancellationToken
 	)

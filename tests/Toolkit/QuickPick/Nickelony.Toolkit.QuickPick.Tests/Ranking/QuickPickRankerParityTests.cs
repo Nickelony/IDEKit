@@ -55,7 +55,9 @@ public sealed class QuickPickRankerParityTests
 		"CompletionItemAdapter",
 		"CompletionWindowPresenter",
 		"DiagnosticsController",
+		"DocumentStore",
 		"DocumentSymbolProvider",
+		"DocumentTracker",
 		"DBNull",
 		"FuzzyMatch",
 		"FuzzyMatcher",
@@ -86,8 +88,6 @@ public sealed class QuickPickRankerParityTests
 		"SignatureHelpController",
 		"TextEditorEditApplier",
 		"UIElement",
-		"WorkspaceDocumentStore",
-		"WorkspaceDocumentTracker",
 		"XMLHttpRequest",
 		"XmlHttpRequest",
 	];

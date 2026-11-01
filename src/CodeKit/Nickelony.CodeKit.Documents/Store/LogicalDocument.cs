@@ -2,7 +2,7 @@ using Nickelony.CodeKit.Documents.FileSystem;
 
 namespace Nickelony.CodeKit.Documents;
 
-/// <summary>Holds the logical content and persistence state of an open workspace document.</summary>
+/// <summary>Holds the logical content and persistence state of an open document.</summary>
 /// <remarks>
 /// <para>
 /// The identity, the content, the version pair, the persisted baseline,
@@ -21,7 +21,7 @@ internal sealed class LogicalDocument
 
 	internal LogicalDocument(
 		object syncRoot,
-		WorkspaceDocumentKey documentKey,
+		DocumentKey documentKey,
 		string documentId,
 		string displayPath,
 		string content,
@@ -42,7 +42,7 @@ internal sealed class LogicalDocument
 		NoBomEncodings = noBomEncodings;
 	}
 
-	internal WorkspaceDocumentKey DocumentKey { get; }
+	internal DocumentKey DocumentKey { get; }
 
 	internal string DocumentId { get; private set; }
 

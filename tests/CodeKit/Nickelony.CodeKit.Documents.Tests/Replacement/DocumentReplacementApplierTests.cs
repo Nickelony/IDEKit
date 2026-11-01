@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Documents;
@@ -49,14 +50,14 @@ public sealed class DocumentReplacementApplierTests
 	[TestMethod]
 	public async Task ApplyAsync_NoOpAndChangedTargets_CountsOnlyChangedPreparations()
 	{
-		var requests = new List<WorkspaceDocumentReplaceRequest>();
+		var requests = new List<DocumentReplaceRequest>();
 
 		DocumentReplacementApplier applier = CreateApplier(request =>
 		{
 			requests.Add(request);
 
-			return new WorkspaceDocumentMutationResult(
-				WorkspaceDocumentMutationOutcome.Changed,
+			return new DocumentMutationResult(
+				DocumentMutationOutcome.Changed,
 				request.Identity,
 
 				CreateSnapshot(
@@ -86,15 +87,15 @@ public sealed class DocumentReplacementApplierTests
 	[TestMethod]
 	public async Task ApplyAsync_AllTargetsApplied_CompletesWithChangeSet()
 	{
-		var requests = new List<WorkspaceDocumentReplaceRequest>();
+		var requests = new List<DocumentReplaceRequest>();
 		long version = 0;
 
 		DocumentReplacementApplier applier = CreateApplier(request =>
 		{
 			requests.Add(request);
 
-			return new WorkspaceDocumentMutationResult(
-				WorkspaceDocumentMutationOutcome.Changed,
+			return new DocumentMutationResult(
+				DocumentMutationOutcome.Changed,
 				request.Identity,
 
 				CreateSnapshot(
@@ -137,8 +138,8 @@ public sealed class DocumentReplacementApplierTests
 	[TestMethod]
 	public async Task ApplyAsync_StoreNoChange_MarksAppliedWithoutChangeRecord()
 	{
-		DocumentReplacementApplier applier = CreateApplier(request => new WorkspaceDocumentMutationResult(
-			WorkspaceDocumentMutationOutcome.NoChange,
+		DocumentReplacementApplier applier = CreateApplier(request => new DocumentMutationResult(
+			DocumentMutationOutcome.NoChange,
 			request.Identity,
 			CreateSnapshot(content: request.Content, version: 7, documentKey: request.Identity.DocumentKey, documentId: request.Identity.DocumentId)
 		));
@@ -157,11 +158,11 @@ public sealed class DocumentReplacementApplierTests
 	}
 
 	[TestMethod]
-	[DataRow(WorkspaceDocumentMutationOutcome.Changed, DisplayName = "Changed")]
-	[DataRow(WorkspaceDocumentMutationOutcome.NoChange, DisplayName = "NoChange")]
-	public async Task ApplyAsync_ResultWithoutSnapshotFallsBackToRequestedVersion(WorkspaceDocumentMutationOutcome outcome)
+	[DataRow(DocumentMutationOutcome.Changed, DisplayName = "Changed")]
+	[DataRow(DocumentMutationOutcome.NoChange, DisplayName = "NoChange")]
+	public async Task ApplyAsync_ResultWithoutSnapshotFallsBackToRequestedVersion(DocumentMutationOutcome outcome)
 	{
-		DocumentReplacementApplier applier = CreateApplier(request => new WorkspaceDocumentMutationResult(
+		DocumentReplacementApplier applier = CreateApplier(request => new DocumentMutationResult(
 			outcome,
 			new(request.Identity.DocumentKey, request.Identity.DocumentId, 42),
 			Snapshot: null
@@ -177,13 +178,13 @@ public sealed class DocumentReplacementApplierTests
 	}
 
 	[TestMethod]
-	[DataRow(WorkspaceDocumentMutationOutcome.StaleDocument, DisplayName = "StaleDocument")]
-	[DataRow(WorkspaceDocumentMutationOutcome.StaleDocumentInstance, DisplayName = "StaleDocumentInstance")]
-	[DataRow(WorkspaceDocumentMutationOutcome.DocumentNotFound, DisplayName = "DocumentNotFound")]
-	[DataRow(WorkspaceDocumentMutationOutcome.OperationInProgress, DisplayName = "OperationInProgress")]
-	public async Task ApplyAsync_DeterministicRejection_MarksNotApplied(WorkspaceDocumentMutationOutcome outcome)
+	[DataRow(DocumentMutationOutcome.StaleDocument, DisplayName = "StaleDocument")]
+	[DataRow(DocumentMutationOutcome.StaleDocumentInstance, DisplayName = "StaleDocumentInstance")]
+	[DataRow(DocumentMutationOutcome.DocumentNotFound, DisplayName = "DocumentNotFound")]
+	[DataRow(DocumentMutationOutcome.OperationInProgress, DisplayName = "OperationInProgress")]
+	public async Task ApplyAsync_DeterministicRejection_MarksNotApplied(DocumentMutationOutcome outcome)
 	{
-		DocumentReplacementApplier applier = CreateApplier(request => new WorkspaceDocumentMutationResult(outcome, request.Identity, null));
+		DocumentReplacementApplier applier = CreateApplier(request => new DocumentMutationResult(outcome, request.Identity, null));
 
 		DocumentReplacementResult result = await applier.ApplyAsync([CreateTarget("first.txt", "before", "after")], TestContext.CancellationToken);
 
@@ -196,8 +197,8 @@ public sealed class DocumentReplacementApplierTests
 	[TestMethod]
 	public async Task ApplyAsync_RejectedMutation_PartialResultMarksNotAppliedAndSkipsRemainder()
 	{
-		DocumentReplacementApplier applier = CreateApplier(request => new WorkspaceDocumentMutationResult(
-			WorkspaceDocumentMutationOutcome.StaleDocument,
+		DocumentReplacementApplier applier = CreateApplier(request => new DocumentMutationResult(
+			DocumentMutationOutcome.StaleDocument,
 			request.Identity,
 			null
 		));
@@ -240,17 +241,17 @@ public sealed class DocumentReplacementApplierTests
 	[TestMethod]
 	public async Task ApplyAsync_FailureAfterAppliedTarget_RetainsConfirmedChanges()
 	{
-		var requests = new List<WorkspaceDocumentReplaceRequest>();
+		var requests = new List<DocumentReplaceRequest>();
 
 		DocumentReplacementApplier applier = CreateApplier(request =>
 		{
 			requests.Add(request);
 
 			if (request.Identity.DocumentId == "second.txt")
-				return new WorkspaceDocumentMutationResult(WorkspaceDocumentMutationOutcome.OperationInProgress, request.Identity, null);
+				return new DocumentMutationResult(DocumentMutationOutcome.OperationInProgress, request.Identity, null);
 
-			return new WorkspaceDocumentMutationResult(
-				WorkspaceDocumentMutationOutcome.Changed,
+			return new DocumentMutationResult(
+				DocumentMutationOutcome.Changed,
 				request.Identity,
 
 				CreateSnapshot(
@@ -306,8 +307,8 @@ public sealed class DocumentReplacementApplierTests
 		long version = 0;
 
 		DocumentReplacementApplier caseInsensitive = CreateApplier(
-			request => new WorkspaceDocumentMutationResult(
-				WorkspaceDocumentMutationOutcome.Changed,
+			request => new DocumentMutationResult(
+				DocumentMutationOutcome.Changed,
 				request.Identity,
 
 				CreateSnapshot(
@@ -318,12 +319,12 @@ public sealed class DocumentReplacementApplierTests
 				)
 			),
 
-			new WorkspaceOptions { PathComparison = LocalPathComparisonPolicy.CaseInsensitive }
+			new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseInsensitive }
 		);
 
 		DocumentReplacementApplier caseSensitive = CreateApplier(
-			request => new WorkspaceDocumentMutationResult(
-				WorkspaceDocumentMutationOutcome.Changed,
+			request => new DocumentMutationResult(
+				DocumentMutationOutcome.Changed,
 				request.Identity,
 
 				CreateSnapshot(
@@ -334,7 +335,7 @@ public sealed class DocumentReplacementApplierTests
 				)
 			),
 
-			new WorkspaceOptions { PathComparison = LocalPathComparisonPolicy.CaseSensitive }
+			new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseSensitive }
 		);
 
 		DocumentReplacementTarget first = CreateTarget("Doc.lua", "before", "after");
@@ -350,15 +351,15 @@ public sealed class DocumentReplacementApplierTests
 	[TestMethod]
 	public async Task ApplyAsync_TwoTargetsForSameDocument_AppliesBothWithRefreshedExpectedVersion()
 	{
-		var requests = new List<WorkspaceDocumentReplaceRequest>();
+		var requests = new List<DocumentReplaceRequest>();
 		long version = 0;
 
 		DocumentReplacementApplier applier = CreateApplier(request =>
 		{
 			requests.Add(request);
 
-			return new WorkspaceDocumentMutationResult(
-				WorkspaceDocumentMutationOutcome.Changed,
+			return new DocumentMutationResult(
+				DocumentMutationOutcome.Changed,
 				request.Identity,
 
 				CreateSnapshot(
@@ -391,8 +392,8 @@ public sealed class DocumentReplacementApplierTests
 	{
 		long version = 0;
 
-		DocumentReplacementApplier applier = CreateApplier(request => new WorkspaceDocumentMutationResult(
-			WorkspaceDocumentMutationOutcome.Changed,
+		DocumentReplacementApplier applier = CreateApplier(request => new DocumentMutationResult(
+			DocumentMutationOutcome.Changed,
 			request.Identity,
 
 			CreateSnapshot(
@@ -427,8 +428,8 @@ public sealed class DocumentReplacementApplierTests
 		{
 			cancellation.Cancel();
 
-			return new WorkspaceDocumentMutationResult(
-				WorkspaceDocumentMutationOutcome.Changed,
+			return new DocumentMutationResult(
+				DocumentMutationOutcome.Changed,
 				request.Identity,
 
 				CreateSnapshot(
@@ -450,14 +451,14 @@ public sealed class DocumentReplacementApplierTests
 		Assert.AreEqual(DocumentReplacementOutcome.PartiallyApplied, result.Outcome);
 		Assert.AreEqual(DocumentReplacementTargetOutcome.Applied, result.TargetResults[0].Outcome);
 		Assert.AreEqual(DocumentReplacementTargetOutcome.NotApplied, result.TargetResults[1].Outcome);
-		Assert.AreEqual(WorkspaceOperationFailureCodes.Canceled, result.Failure?.Code);
+		Assert.AreEqual(DocumentOperationFailureCodes.Canceled, result.Failure?.Code);
 		Assert.HasCount(1, result.ChangeSet.DocumentChanges);
 	}
 
 	[TestMethod]
 	public async Task ApplyAsync_ContinueOnFailure_AttemptsEveryTargetAndReportsFirstFailure()
 	{
-		var requests = new List<WorkspaceDocumentReplaceRequest>();
+		var requests = new List<DocumentReplaceRequest>();
 
 		DocumentReplacementApplier applier = CreateApplier(
 			request =>
@@ -465,9 +466,9 @@ public sealed class DocumentReplacementApplierTests
 				requests.Add(request);
 
 				return request.Identity.DocumentId.EndsWith("first.txt", StringComparison.Ordinal)
-					? new WorkspaceDocumentMutationResult(WorkspaceDocumentMutationOutcome.StaleDocument, request.Identity, null)
-					: new WorkspaceDocumentMutationResult(
-						WorkspaceDocumentMutationOutcome.Changed,
+					? new DocumentMutationResult(DocumentMutationOutcome.StaleDocument, request.Identity, null)
+					: new DocumentMutationResult(
+						DocumentMutationOutcome.Changed,
 						request.Identity,
 
 						CreateSnapshot(
@@ -500,7 +501,7 @@ public sealed class DocumentReplacementApplierTests
 	[TestMethod]
 	public async Task ApplyAsync_TargetRejectedWithNewerSnapshot_LaterTargetOfSameDocumentIsNotApplied()
 	{
-		var requests = new List<WorkspaceDocumentReplaceRequest>();
+		var requests = new List<DocumentReplaceRequest>();
 
 		DocumentReplacementApplier applier = CreateApplier(
 			request =>
@@ -509,8 +510,8 @@ public sealed class DocumentReplacementApplierTests
 
 				// The store returns a rejection together with a current-state snapshot whose version is
 				// newer than the request: the applier did not observe that state.
-				return new WorkspaceDocumentMutationResult(
-					WorkspaceDocumentMutationOutcome.StaleDocument,
+				return new DocumentMutationResult(
+					DocumentMutationOutcome.StaleDocument,
 					request.Identity,
 
 					CreateSnapshot(
@@ -552,7 +553,7 @@ public sealed class DocumentReplacementApplierTests
 			request =>
 			{
 				requestCount++;
-				return new WorkspaceDocumentMutationResult(WorkspaceDocumentMutationOutcome.StaleDocument, request.Identity, null);
+				return new DocumentMutationResult(DocumentMutationOutcome.StaleDocument, request.Identity, null);
 			},
 
 			continueOnFailure: true
@@ -595,7 +596,7 @@ public sealed class DocumentReplacementApplierTests
 		Assert.AreEqual(DocumentReplacementTargetOutcome.NotApplied, result.TargetResults[0].Outcome);
 		Assert.IsFalse(result.ChangeSet.HasChanges);
 		Assert.IsEmpty(result.ChangedDocumentIds);
-		Assert.AreEqual(WorkspaceOperationFailureCodes.Canceled, result.Failure?.Code);
+		Assert.AreEqual(DocumentOperationFailureCodes.Canceled, result.Failure?.Code);
 	}
 
 	[TestMethod]
@@ -636,8 +637,8 @@ public sealed class DocumentReplacementApplierTests
 			// replacement call is in flight, so no target transformed the document.
 			cancellation.Cancel();
 
-			return new WorkspaceDocumentMutationResult(
-				WorkspaceDocumentMutationOutcome.NoChange,
+			return new DocumentMutationResult(
+				DocumentMutationOutcome.NoChange,
 				request.Identity,
 
 				CreateSnapshot(
@@ -657,7 +658,7 @@ public sealed class DocumentReplacementApplierTests
 		// No target failed and no change was recorded: the processed target stays applied while the canceled
 		// outcome carries no change set.
 		Assert.AreEqual(DocumentReplacementOutcome.Canceled, result.Outcome);
-		Assert.AreEqual(WorkspaceOperationFailureCodes.Canceled, result.Failure!.Code);
+		Assert.AreEqual(DocumentOperationFailureCodes.Canceled, result.Failure!.Code);
 		Assert.AreEqual(DocumentReplacementTargetOutcome.Applied, result.TargetResults[0].Outcome);
 		Assert.AreEqual(DocumentReplacementTargetOutcome.NotApplied, result.TargetResults[1].Outcome);
 		Assert.IsFalse(result.ChangeSet.HasChanges);
@@ -666,14 +667,14 @@ public sealed class DocumentReplacementApplierTests
 	[TestMethod]
 	public async Task ApplyAsync_FormatOnlyChange_ReachesStoreAndRecordsFormats()
 	{
-		var requests = new List<WorkspaceDocumentReplaceRequest>();
+		var requests = new List<DocumentReplaceRequest>();
 
 		DocumentReplacementApplier applier = CreateApplier(request =>
 		{
 			requests.Add(request);
 
-			return new WorkspaceDocumentMutationResult(
-				WorkspaceDocumentMutationOutcome.Changed,
+			return new DocumentMutationResult(
+				DocumentMutationOutcome.Changed,
 				request.Identity,
 
 				CreateSnapshot(
@@ -726,7 +727,7 @@ public sealed class DocumentReplacementApplierTests
 
 		DocumentReplacementTarget target = CreateTarget("first.txt", "before", "after") with
 		{
-			Identity = new(new WorkspaceDocumentKey(Guid.NewGuid()), documentId, 4),
+			Identity = new(new DocumentKey(Guid.NewGuid()), documentId, 4),
 		};
 
 		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => applier.ApplyAsync([target], TestContext.CancellationToken));
@@ -754,8 +755,8 @@ public sealed class DocumentReplacementApplierTests
 	[TestMethod]
 	public async Task ApplyAsync_UnrecognizedStoreOutcome_MarksUnknownWithOutcomeUnknownCode()
 	{
-		DocumentReplacementApplier applier = CreateApplier(request => new WorkspaceDocumentMutationResult(
-			(WorkspaceDocumentMutationOutcome)42,
+		DocumentReplacementApplier applier = CreateApplier(request => new DocumentMutationResult(
+			(DocumentMutationOutcome)42,
 			request.Identity,
 			null
 		));
@@ -780,7 +781,7 @@ public sealed class DocumentReplacementApplierTests
 				tokens.Add(cancellationToken);
 
 				return Task.FromResult(
-					Reached(new WorkspaceDocumentMutationResult(WorkspaceDocumentMutationOutcome.NoChange, request.Identity, null))
+					Reached(new DocumentMutationResult(DocumentMutationOutcome.NoChange, request.Identity, null))
 				);
 			}
 		);
@@ -805,7 +806,7 @@ public sealed class DocumentReplacementApplierTests
 	public async Task ApplyAsync_SecondTargetOfADocument_WaitsForTheFirstReplacementAndUsesItsVersion()
 	{
 		var firstReplacement = new TaskCompletionSource<DocumentReplacementAttemptResult>(TaskCreationOptions.RunContinuationsAsynchronously);
-		List<WorkspaceDocumentReplaceRequest> requests = [];
+		List<DocumentReplaceRequest> requests = [];
 
 		var applier = new DocumentReplacementApplier(
 			(request, _) =>
@@ -814,7 +815,7 @@ public sealed class DocumentReplacementApplierTests
 
 				return requests.Count == 1
 					? firstReplacement.Task
-					: Task.FromResult(Reached(new WorkspaceDocumentMutationResult(WorkspaceDocumentMutationOutcome.Changed, request.Identity, null)));
+					: Task.FromResult(Reached(new DocumentMutationResult(DocumentMutationOutcome.Changed, request.Identity, null)));
 			}
 		);
 
@@ -829,8 +830,8 @@ public sealed class DocumentReplacementApplierTests
 
 		firstReplacement.SetResult(
 			Reached(
-				new WorkspaceDocumentMutationResult(
-					WorkspaceDocumentMutationOutcome.Changed,
+				new DocumentMutationResult(
+					DocumentMutationOutcome.Changed,
 					first.Identity,
 					CreateSnapshot(content: "two", version: 5, documentKey: first.Identity.DocumentKey, documentId: "same.txt")
 				)
@@ -847,7 +848,7 @@ public sealed class DocumentReplacementApplierTests
 	[TestMethod]
 	public async Task ApplyAsync_ARefusedTarget_IsNotAppliedWithTheRefusalAndStopsTheApplication()
 	{
-		var refusal = new WorkspaceOperationFailure("Refused", "The views hold edits.");
+		var refusal = new DocumentOperationFailure("Refused", "The views hold edits.");
 		int requestCount = 0;
 
 		var applier = new DocumentReplacementApplier(
@@ -891,7 +892,7 @@ public sealed class DocumentReplacementApplierTests
 					cancellationToken.ThrowIfCancellationRequested();
 				}
 
-				return Reached(new WorkspaceDocumentMutationResult(WorkspaceDocumentMutationOutcome.Changed, request.Identity, null));
+				return Reached(new DocumentMutationResult(DocumentMutationOutcome.Changed, request.Identity, null));
 			}
 		);
 
@@ -901,7 +902,7 @@ public sealed class DocumentReplacementApplierTests
 		);
 
 		Assert.AreEqual(DocumentReplacementOutcome.PartiallyApplied, result.Outcome);
-		Assert.AreEqual(WorkspaceOperationFailureCodes.Canceled, result.Failure?.Code);
+		Assert.AreEqual(DocumentOperationFailureCodes.Canceled, result.Failure?.Code);
 
 		Assert.AreSequenceEqual(
 			[DocumentReplacementTargetOutcome.Applied, DocumentReplacementTargetOutcome.NotApplied, DocumentReplacementTargetOutcome.NotApplied],
@@ -946,7 +947,7 @@ public sealed class DocumentReplacementApplierTests
 		);
 	}
 
-	private static DocumentReplacementAttemptResult Reached(WorkspaceDocumentMutationResult result) =>
+	private static DocumentReplacementAttemptResult Reached(DocumentMutationResult result) =>
 		DocumentReplacementAttemptResult.Reached(result);
 
 	private static DocumentReplacementTarget CreateTarget(
@@ -957,7 +958,7 @@ public sealed class DocumentReplacementApplierTests
 		TextFileFormat? afterFileFormat = null
 	)
 	{
-		var documentKey = new WorkspaceDocumentKey(Guid.NewGuid());
+		var documentKey = new DocumentKey(Guid.NewGuid());
 
 		return new DocumentReplacementTarget
 		{
@@ -969,7 +970,7 @@ public sealed class DocumentReplacementApplierTests
 		};
 	}
 
-	private static WorkspaceDocumentSnapshot CreateSnapshot(string content, long version, WorkspaceDocumentKey documentKey, string documentId) =>
+	private static DocumentSnapshot CreateSnapshot(string content, long version, DocumentKey documentKey, string documentId) =>
 		TestSnapshots.Create(documentId, content, version, documentKey);
 
 	[TestMethod]
@@ -980,8 +981,8 @@ public sealed class DocumentReplacementApplierTests
 	}
 
 	private static DocumentReplacementApplier CreateApplier(
-		Func<WorkspaceDocumentReplaceRequest, WorkspaceDocumentMutationResult> replace,
-		WorkspaceOptions? options = null,
+		Func<DocumentReplaceRequest, DocumentMutationResult> replace,
+		DocumentStoreOptions? options = null,
 		bool continueOnFailure = false
 	)
 	{

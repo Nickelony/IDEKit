@@ -21,7 +21,7 @@ public sealed class LogicalDocumentTests
 		{
 			Document = new LogicalDocument(
 				SyncRoot,
-				documentKey: new WorkspaceDocumentKey(Guid.NewGuid()),
+				documentKey: new DocumentKey(Guid.NewGuid()),
 				documentId: "doc",
 				displayPath: "doc",
 				content: "content",
@@ -212,7 +212,7 @@ public sealed class LogicalDocumentTests
 	{
 		var host = new TestHost();
 		host.Locked(document => document.ReplaceContent("changed", TestSnapshots.FileFormat));
-		WorkspaceDocumentKey key = host.Document.DocumentKey;
+		DocumentKey key = host.Document.DocumentKey;
 
 		host.Locked(document => document.Retarget("moved", "moved path", s_stampB));
 

@@ -16,8 +16,8 @@ namespace Nickelony.Samples;
 /// </remarks>
 internal sealed class SampleFileReloader : IAsyncDisposable
 {
-	private readonly FileReloadCoordinator<WorkspaceDocumentConflictResolutionMode?> _reloads;
-	private readonly IWorkspaceDocumentReader _documents;
+	private readonly FileReloadCoordinator<DocumentConflictResolutionMode?> _reloads;
+	private readonly IDocumentReader _documents;
 	private readonly Func<string, Task> _reportAsync;
 	private readonly FileWatcherFactory _watcherFactory;
 	private readonly List<FileWatchSupervisor> _supervisors = [];
@@ -31,13 +31,13 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 	/// <param name="reportAsync">Reports a pass that failed outside the hooks, and a watcher that could not be restarted.</param>
 	/// <param name="watcherFactory">Creates the watcher of a folder, or <see langword="null"/> for a <see cref="FileWatcher"/> over every file.</param>
 	internal SampleFileReloader(
-		IWorkspaceDocumentReader documents,
-		FileReloadHooks<WorkspaceDocumentConflictResolutionMode?> hooks,
+		IDocumentReader documents,
+		FileReloadHooks<DocumentConflictResolutionMode?> hooks,
 		Func<string, Task> reportAsync,
 		FileWatcherFactory? watcherFactory = null
 	)
 	{
-		_reloads = new FileReloadCoordinator<WorkspaceDocumentConflictResolutionMode?>(documents, hooks);
+		_reloads = new FileReloadCoordinator<DocumentConflictResolutionMode?>(documents, hooks);
 		_documents = documents;
 		_reportAsync = reportAsync;
 		_watcherFactory = watcherFactory ?? CreateWatcher;

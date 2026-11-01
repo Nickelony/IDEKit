@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Replacement;
@@ -13,22 +14,22 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <para>
 /// The replacements run one document at a time and are not atomic: a confirmed change
 /// stays applied when a later document is not replaced, and <see cref="WorkspaceEditApplyResult.Replacement"/> reports each document.
-/// Each replacement goes through <see cref="IWorkspaceViewCoordinator.ReplaceAsync"/>, so a document whose view holds pending
-/// edits when its replacement runs is not replaced, with <see cref="WorkspaceViewOperationFailureCodes.ViewHoldsPendingEdits"/>, because the edit
+/// Each replacement goes through <see cref="IDocumentViewCoordinator.ReplaceAsync"/>, so a document whose view holds pending
+/// edits when its replacement runs is not replaced, with <see cref="DocumentViewOperationFailureCodes.ViewHoldsPendingEdits"/>, because the edit
 /// would overwrite the typed text. <see cref="WorkspaceEditApplyResult.ViewSynchronization"/> names the views that blocked a replacement
 /// or did not follow one.
 /// </para>
 /// </remarks>
 public sealed class WorkspaceEditApplier
 {
-	private readonly IWorkspaceViewCoordinator _coordinator;
-	private readonly WorkspaceDocumentOpenOptions? _openOptions;
+	private readonly IDocumentViewCoordinator _coordinator;
+	private readonly DocumentOpenOptions? _openOptions;
 	private readonly DocumentReplacementApplierOptions _replacementOptions;
 
 	/// <param name="coordinator">The coordinator whose store holds the documents and whose views follow the replacements.</param>
 	/// <param name="options">The open and replacement choices; the default plans only the documents the store tracks.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="coordinator"/> is <see langword="null"/>.</exception>
-	public WorkspaceEditApplier(IWorkspaceViewCoordinator coordinator, WorkspaceEditApplierOptions? options = null)
+	public WorkspaceEditApplier(IDocumentViewCoordinator coordinator, WorkspaceEditApplierOptions? options = null)
 	{
 		ArgumentNullException.ThrowIfNull(coordinator);
 
@@ -61,7 +62,7 @@ public sealed class WorkspaceEditApplier
 
 	private async Task<WorkspaceEditApplyResult> ApplyCoreAsync(WorkspaceEdit edit, CancellationToken cancellationToken)
 	{
-		IWorkspaceDocumentReader documents = _coordinator.Documents;
+		IDocumentReader documents = _coordinator.Documents;
 		StringComparer comparer = documents.Options.PathComparison.Comparer;
 		List<string> documentIds = [.. edit.DocumentEdits.Select(documentEdit => documentEdit.DocumentId).Distinct(comparer)];
 		Dictionary<string, WorkspaceEditPlanIssue> issues = new(comparer);
@@ -77,11 +78,11 @@ public sealed class WorkspaceEditApplier
 				if (documents.TryGetSnapshot(documentId, out _))
 					continue;
 
-				WorkspaceViewCoordinatorOpenResult open = await _coordinator
+				DocumentViewCoordinatorOpenResult open = await _coordinator
 					.OpenAsync(documentId, openOptions, cancellationToken)
 					.ConfigureAwait(false);
 
-				if (open.Outcome is not (WorkspaceViewCoordinatorOpenOutcome.Opened or WorkspaceViewCoordinatorOpenOutcome.AlreadyOpen))
+				if (open.Outcome is not (DocumentViewCoordinatorOpenOutcome.Opened or DocumentViewCoordinatorOpenOutcome.AlreadyOpen))
 					issues[documentId] = new WorkspaceEditPlanIssue(documentId, WorkspaceEditPlanIssueKind.DocumentNotTracked, open);
 			}
 		}
@@ -93,12 +94,12 @@ public sealed class WorkspaceEditApplier
 
 			cancellationToken.ThrowIfCancellationRequested();
 
-			WorkspaceViewCoordinatorPublicationResult published = await _coordinator
+			DocumentViewCoordinatorPublicationResult published = await _coordinator
 				.PublishPendingEditsAsync(documentId, cancellationToken)
 				.ConfigureAwait(false);
 
 			// The version the publication left is the one the plan must read, so a later publication is a plan issue, not text the edit addresses.
-			if (published.ViewSynchronization.Outcome != WorkspaceDocumentViewSynchronizationOutcome.Synchronized)
+			if (published.ViewSynchronization.Outcome != DocumentViewSynchronizationOutcome.Synchronized)
 				issues[documentId] = new WorkspaceEditPlanIssue(documentId, WorkspaceEditPlanIssueKind.PendingEditsNotPublished);
 			else if (published.Snapshot is { } snapshot)
 				publishedVersions[documentId] = snapshot.Version;
@@ -108,7 +109,7 @@ public sealed class WorkspaceEditApplier
 
 		WorkspaceEditPlan plan = WorkspaceEditPlanner.Plan(edit, documents, preparationIssues: issues, publishedVersions);
 
-		Dictionary<string, WorkspaceDocumentViewSynchronizationResult> viewSynchronization = new(comparer);
+		Dictionary<string, DocumentViewSynchronizationResult> viewSynchronization = new(comparer);
 
 		if (!plan.Succeeded)
 			return new WorkspaceEditApplyResult(plan, Replacement: null, viewSynchronization);
@@ -130,13 +131,13 @@ public sealed class WorkspaceEditApplier
 	// A replacement the store rejects, such as a stale one after the user typed meanwhile, is a target that was not applied; it is not retried,
 	// because the edit addressed the text the plan read.
 	private async Task<DocumentReplacementAttemptResult> ReplaceAsync(
-		WorkspaceDocumentReplaceRequest request,
+		DocumentReplaceRequest request,
 		CancellationTokenSource replacements,
-		Dictionary<string, WorkspaceDocumentViewSynchronizationResult> viewSynchronization,
+		Dictionary<string, DocumentViewSynchronizationResult> viewSynchronization,
 		CancellationToken cancellationToken
 	)
 	{
-		WorkspaceViewCoordinatorDocumentResult<WorkspaceDocumentMutationResult> replaced;
+		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced;
 
 		try
 		{
@@ -162,8 +163,8 @@ public sealed class WorkspaceEditApplier
 		string viewIds = string.Join(", ", replaced.ViewSynchronization.Issues.Select(issue => issue.ViewId));
 
 		return DocumentReplacementAttemptResult.Refused(
-			new WorkspaceOperationFailure(
-				WorkspaceViewOperationFailureCodes.ViewHoldsPendingEdits,
+			new DocumentOperationFailure(
+				DocumentViewOperationFailureCodes.ViewHoldsPendingEdits,
 				$"The views {viewIds} of '{request.Identity.DocumentId}' hold edits the store does not have, so the language-server edit was not applied over them."
 			)
 		);

@@ -78,48 +78,38 @@ public sealed class RootNamespaceGuardTests
 		),
 
 		(
-			"Nickelony.CodeKit.Documents.Views.IWorkspaceDocument*",
+			"Nickelony.CodeKit.Documents.Views.IDocument*",
 			"The view contract: the interfaces a host implements once, and every Coordination type reaches a view through them."
 		),
 
 		(
-			"Nickelony.CodeKit.Documents.Views.WorkspaceDocumentTextViewBase",
+			"Nickelony.CodeKit.Documents.Views.DocumentTextViewBase",
 			"The view contract's implementation for an editor: a host derives its text view from it instead of implementing the contract."
 		),
 
 		(
-			"Nickelony.CodeKit.Documents.Views.WorkspaceDocumentView*",
+			"Nickelony.CodeKit.Documents.Views.DocumentView*",
 			"The view contract: the results, outcomes and identity changes that a view exchanges with every Coordination type."
 		),
 
 		(
-			"Nickelony.CodeKit.Documents.Views.WorkspaceViewOperationFailureCodes",
+			"Nickelony.CodeKit.Documents.Views.DocumentViewOperationFailureCodes",
 			"The failure codes of the view contract: a view reports them, and every Coordination type reports them for a view."
 		),
 
 		(
-			"Nickelony.CodeKit.Documents.WorkspaceDocument*",
-			"The host-facing surface: the keys, snapshots, requests and results of the document store, which a host imports first, while the file-system, reload and replacement types sit in their own namespaces."
+			"Nickelony.CodeKit.Documents.Document*",
+			"The host-facing surface: the keys, snapshots, requests and results of the document store, which a host imports first, while the failure, file-system, reload and replacement types sit in their own namespaces."
 		),
 
 		(
-			"Nickelony.CodeKit.Documents.IWorkspaceDocument*",
-			"The host-facing surface: the store and its reader, which a host imports first, while the file-system, reload and replacement types sit in their own namespaces."
+			"Nickelony.CodeKit.Documents.IDocument*",
+			"The host-facing surface: the store and its reader, which a host imports first, while the failure, file-system, reload and replacement types sit in their own namespaces."
 		),
 
 		(
-			"Nickelony.CodeKit.Documents.WorkspaceOperationFailure",
-			"Every Workspace namespace reports a failure as one of these records, and the name carries the package concept."
-		),
-
-		(
-			"Nickelony.CodeKit.Documents.WorkspaceOperationFailureCodes",
-			"Every Workspace namespace reports a failure with one of these codes, and the name carries the package concept."
-		),
-
-		(
-			"Nickelony.CodeKit.Documents.WorkspaceOptions",
-			"One value serves every Workspace component that compares document identities, and the name carries the package concept."
+			"Nickelony.CodeKit.Documents.DocumentStoreOptions",
+			"One value serves every component of the package that compares document identities, and the name carries the package concept."
 		)
 	);
 

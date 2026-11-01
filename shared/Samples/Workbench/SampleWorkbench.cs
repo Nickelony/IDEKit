@@ -1,6 +1,7 @@
 using System.IO;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Editor.Navigation;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
@@ -61,7 +62,7 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 	private readonly SampleProjectDiagnostics _projectDiagnostics;
 	private readonly List<SamplePane> _panes = [];
 	private readonly List<SampleMarkdownPreview> _previews = [];
-	private readonly Dictionary<SampleDocumentKind, WorkspaceDocumentSynchronizer> _serverMirrors = [];
+	private readonly Dictionary<SampleDocumentKind, DocumentSynchronizer> _serverMirrors = [];
 
 	private ILanguageServerFeatureProvider? _luaServer;
 	private ILanguageServerFeatureProvider? _cSharpServer;
@@ -579,9 +580,9 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 		if (_settings.TrimTrailingWhitespace && pane.Session.Kind != SampleDocumentKind.Markdown)
 			pane.Session.Editing.TrimTrailingWhitespace();
 
-		WorkspaceDocumentCommitResult? committed = await _documents.CommitAsync(pane.FilePath, format);
+		DocumentCommitResult? committed = await _documents.CommitAsync(pane.FilePath, format);
 
-		if (committed is not { Outcome: WorkspaceDocumentCommitOutcome.Committed, Snapshot: { } written })
+		if (committed is not { Outcome: DocumentCommitOutcome.Committed, Snapshot: { } written })
 		{
 			string reason = Describe(committed?.Outcome, committed?.Failure);
 
@@ -984,7 +985,7 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 			pane.View.Dispose();
 		}
 
-		foreach (WorkspaceDocumentSynchronizer mirror in _serverMirrors.Values)
+		foreach (DocumentSynchronizer mirror in _serverMirrors.Values)
 			mirror.Dispose();
 
 		foreach (ILanguageServerFeatureProvider? server in new[] { _luaServer, _cSharpServer, _visualBasicServer })
@@ -1063,7 +1064,7 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 	// Mirrors the documents of a kind to the server that answers them now; the mirror of the server that answered them before closes them there.
 	private void MirrorServer(SampleDocumentKind kind)
 	{
-		if (_serverMirrors.Remove(kind, out WorkspaceDocumentSynchronizer? previous))
+		if (_serverMirrors.Remove(kind, out DocumentSynchronizer? previous))
 			previous.Dispose();
 
 		ILanguageServerFeatureProvider? server = kind switch
@@ -1673,10 +1674,10 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 			return;
 
 		string name = encoding.DisplayName;
-		WorkspaceDocumentReloadResult? reloaded = await _documents.ReopenAsync(pane.FilePath, encoding);
+		DocumentReloadResult? reloaded = await _documents.ReopenAsync(pane.FilePath, encoding);
 
 		// The store re-reads no document that has unsaved changes, because the text would replace them, so the user decides what happens to them.
-		if (reloaded?.Outcome == WorkspaceDocumentReloadOutcome.UnsavedChanges)
+		if (reloaded?.Outcome == DocumentReloadOutcome.UnsavedChanges)
 		{
 			Report($"{pane.Title} has unsaved changes ({reloaded.Outcome}): save or discard them to reopen it with {name}");
 
@@ -1707,12 +1708,12 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 
 		switch (reloaded)
 		{
-			case { Outcome: WorkspaceDocumentReloadOutcome.Reloaded, Snapshot: { } snapshot }:
+			case { Outcome: DocumentReloadOutcome.Reloaded, Snapshot: { } snapshot }:
 				MarkWritten(pane.FilePath, snapshot.Content);
 				Report($"Reopened {pane.Title} with {name}");
 				break;
 
-			case { Outcome: WorkspaceDocumentReloadOutcome.Unchanged }:
+			case { Outcome: DocumentReloadOutcome.Unchanged }:
 				Report($"{pane.Title} reads the same with {name}");
 				break;
 
@@ -1725,7 +1726,7 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 	}
 
 	// The outcome and the failure code of a store result, or the reason a view gave no result: a view held back its text, or the document is not tracked.
-	private static string Describe(object? outcome, WorkspaceOperationFailure? failure)
+	private static string Describe(object? outcome, DocumentOperationFailure? failure)
 	{
 		return outcome is null ? "a view holds back its text"
 			: failure is null ? outcome.ToString()!

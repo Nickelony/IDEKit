@@ -12,9 +12,9 @@ using Nickelony.CodeKit.Editor.Wpf.Threading;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Shows one workspace document in an editor and keeps the editor text in step with the document store through the view coordinator.
+/// Shows one document in an editor and keeps the editor text in step with the document store through the view coordinator.
 /// </summary>
-internal sealed class SampleDocumentView : WorkspaceDocumentTextViewBase
+internal sealed class SampleDocumentView : DocumentTextViewBase
 {
 	private readonly TextEditor _editor;
 

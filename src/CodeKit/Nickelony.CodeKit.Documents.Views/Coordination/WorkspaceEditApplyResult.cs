@@ -12,5 +12,5 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 public sealed record WorkspaceEditApplyResult(
 	WorkspaceEditPlan Plan,
 	DocumentReplacementResult? Replacement,
-	IReadOnlyDictionary<string, WorkspaceDocumentViewSynchronizationResult> ViewSynchronization
+	IReadOnlyDictionary<string, DocumentViewSynchronizationResult> ViewSynchronization
 );

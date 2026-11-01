@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Documents;
 using static Nickelony.CodeKit.Documents.Views.Coordination.ViewSynchronizer;
-using static Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceDocumentViewSynchronizationResult;
+using static Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
@@ -11,13 +11,13 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// </remarks>
 internal sealed class RecoverOperationRunner
 {
-	private readonly IWorkspaceDocumentStore _store;
+	private readonly IDocumentStore _store;
 	private readonly ViewTracker _views;
 	private readonly ViewSynchronizer _synchronizer;
 	private readonly CoordinatorOperationRunner _operations;
 
 	internal RecoverOperationRunner(
-		IWorkspaceDocumentStore store,
+		IDocumentStore store,
 		ViewTracker views,
 		ViewSynchronizer synchronizer,
 		CoordinatorOperationRunner operations
@@ -29,8 +29,8 @@ internal sealed class RecoverOperationRunner
 		_operations = operations;
 	}
 
-	internal Task<WorkspaceViewCoordinatorDocumentResult<WorkspaceDocumentCommitResult>> CommitAsync(
-		WorkspaceDocumentCommitRequest request,
+	internal Task<DocumentViewCoordinatorDocumentResult<DocumentCommitResult>> CommitAsync(
+		DocumentCommitRequest request,
 		CancellationToken cancellationToken
 	)
 	{
@@ -41,12 +41,12 @@ internal sealed class RecoverOperationRunner
 		return RunRecoveryAsync(
 			request.Identity.DocumentId,
 			() => _store.CommitAsync(request, cancellationToken),
-			result => result.Outcome == WorkspaceDocumentCommitOutcome.Committed ? result.Snapshot : null
+			result => result.Outcome == DocumentCommitOutcome.Committed ? result.Snapshot : null
 		);
 	}
 
-	internal Task<WorkspaceViewCoordinatorDocumentResult<WorkspaceDocumentReloadResult>> ReloadAsync(
-		WorkspaceDocumentReloadRequest request,
+	internal Task<DocumentViewCoordinatorDocumentResult<DocumentReloadResult>> ReloadAsync(
+		DocumentReloadRequest request,
 		CancellationToken cancellationToken
 	)
 	{
@@ -57,12 +57,12 @@ internal sealed class RecoverOperationRunner
 		return RunRecoveryAsync(
 			request.Identity.DocumentId,
 			() => _store.ReloadAsync(request, cancellationToken),
-			result => result.Outcome == WorkspaceDocumentReloadOutcome.Reloaded ? result.Snapshot : null
+			result => result.Outcome == DocumentReloadOutcome.Reloaded ? result.Snapshot : null
 		);
 	}
 
-	internal Task<WorkspaceViewCoordinatorDocumentResult<WorkspaceDocumentConflictResolutionResult>> ResolveExternalConflictAsync(
-		WorkspaceDocumentConflictResolutionRequest request,
+	internal Task<DocumentViewCoordinatorDocumentResult<DocumentConflictResolutionResult>> ResolveExternalConflictAsync(
+		DocumentConflictResolutionRequest request,
 		CancellationToken cancellationToken
 	)
 	{
@@ -75,8 +75,8 @@ internal sealed class RecoverOperationRunner
 
 			result =>
 				result.Outcome
-					is WorkspaceDocumentConflictResolutionOutcome.ResolvedWithDisk
-						or WorkspaceDocumentConflictResolutionOutcome.ResolvedWithLogical
+					is DocumentConflictResolutionOutcome.ResolvedWithDisk
+						or DocumentConflictResolutionOutcome.ResolvedWithLogical
 					? result.Snapshot
 					: null
 		);
@@ -85,35 +85,35 @@ internal sealed class RecoverOperationRunner
 	// Runs a store operation that recovers the document from a conflict with its file. The operation is blocked
 	// only by pending edits and conflicts. When it took effect, the views are refreshed from its snapshot; otherwise,
 	// the report is composed from the current view state instead of claiming a clean result.
-	private Task<WorkspaceViewCoordinatorDocumentResult<TStoreResult>> RunRecoveryAsync<TStoreResult>(
+	private Task<DocumentViewCoordinatorDocumentResult<TStoreResult>> RunRecoveryAsync<TStoreResult>(
 		string documentId,
 		Func<Task<TStoreResult>> executeStoreAsync,
-		Func<TStoreResult, WorkspaceDocumentSnapshot?> getRefreshSnapshot
+		Func<TStoreResult, DocumentSnapshot?> getRefreshSnapshot
 	)
 		where TStoreResult : class
 	{
 		return _operations.RunAsync(async () =>
 		{
-			IReadOnlyList<WorkspaceDocumentViewSynchronizationIssue>? blockingIssues = await _synchronizer
+			IReadOnlyList<DocumentViewSynchronizationIssue>? blockingIssues = await _synchronizer
 				.GetBlockingIssuesAsync(documentId, includeUnsynchronizedState: false)
 				.ConfigureAwait(false);
 
 			if (blockingIssues is not null)
-				return WorkspaceViewCoordinatorDocumentResult<TStoreResult>.Blocked(GetCurrentSnapshot(documentId), Blocked(blockingIssues));
+				return DocumentViewCoordinatorDocumentResult<TStoreResult>.Blocked(GetCurrentSnapshot(documentId), Blocked(blockingIssues));
 
 			TStoreResult result = await executeStoreAsync().ConfigureAwait(false);
-			WorkspaceDocumentSnapshot? refreshSnapshot = getRefreshSnapshot(result);
+			DocumentSnapshot? refreshSnapshot = getRefreshSnapshot(result);
 
 			_views.ObserveSnapshot(refreshSnapshot);
 
-			IReadOnlyList<WorkspaceDocumentViewSynchronizationIssue> unsynchronizedIssues = refreshSnapshot is { } snapshot
+			IReadOnlyList<DocumentViewSynchronizationIssue> unsynchronizedIssues = refreshSnapshot is { } snapshot
 				? await _synchronizer.RefreshViewsAndCollectUnsynchronizedAsync(documentId, snapshot).ConfigureAwait(false)
 				: await _synchronizer.CollectUnsynchronizedIssuesAsync(documentId).ConfigureAwait(false);
 
-			return WorkspaceViewCoordinatorDocumentResult<TStoreResult>.FromStore(result, ComposeSynchronization(unsynchronizedIssues));
+			return DocumentViewCoordinatorDocumentResult<TStoreResult>.FromStore(result, ComposeSynchronization(unsynchronizedIssues));
 		});
 	}
 
-	private WorkspaceDocumentSnapshot? GetCurrentSnapshot(string documentId) =>
-		_store.TryGetSnapshot(documentId, out WorkspaceDocumentSnapshot? snapshot) ? snapshot : null;
+	private DocumentSnapshot? GetCurrentSnapshot(string documentId) =>
+		_store.TryGetSnapshot(documentId, out DocumentSnapshot? snapshot) ? snapshot : null;
 }

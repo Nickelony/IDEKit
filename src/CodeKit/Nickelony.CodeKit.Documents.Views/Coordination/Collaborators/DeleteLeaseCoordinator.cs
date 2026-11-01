@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using Nickelony.CodeKit.Documents.Failures;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
@@ -34,7 +35,7 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, Func<Actio
 		DeleteLeaseSet leases = new(this);
 		await using ConfiguredAsyncDisposable leasesDisposal = leases.ConfigureAwait(false);
 
-		List<WorkspaceDocumentViewSynchronizationIssue> blockingIssues = await EnterAsync(plan.Views, leases.EnteredLeases, plan.FindBlockingIssues)
+		List<DocumentViewSynchronizationIssue> blockingIssues = await EnterAsync(plan.Views, leases.EnteredLeases, plan.FindBlockingIssues)
 			.ConfigureAwait(false);
 
 		if (blockingIssues.Count > 0)
@@ -46,13 +47,13 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, Func<Actio
 		{
 			// The store failed, so the leases are released here; a release failure leaves the view
 			// unsynchronized and is reported on the result.
-			List<WorkspaceDocumentViewSynchronizationIssue> releaseIssues = [];
+			List<DocumentViewSynchronizationIssue> releaseIssues = [];
 			await ReleaseAsync(leases.EnteredLeases, releaseIssues).ConfigureAwait(false);
 			leases.MarkReleased();
 			return plan.CreateResult(result, releaseIssues);
 		}
 
-		List<WorkspaceDocumentViewSynchronizationIssue> failedViewIssues = [];
+		List<DocumentViewSynchronizationIssue> failedViewIssues = [];
 
 		await dispatchViewAction(() =>
 			{
@@ -85,13 +86,13 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, Func<Actio
 	/// cannot land between them, and a lease that makes an editor read-only already holds when the check reads it. When any view fails or blocks,
 	/// the leases that were already entered are rolled back and the rollback's release failures join the returned issues.
 	/// </remarks>
-	internal async Task<List<WorkspaceDocumentViewSynchronizationIssue>> EnterAsync(
-		IEnumerable<IWorkspaceDocumentView> views,
-		List<IWorkspaceDocumentDeleteLeaseView> enteredLeases,
-		Func<List<WorkspaceDocumentViewSynchronizationIssue>>? findBlockingIssues = null
+	internal async Task<List<DocumentViewSynchronizationIssue>> EnterAsync(
+		IEnumerable<IDocumentView> views,
+		List<IDocumentDeleteLeaseView> enteredLeases,
+		Func<List<DocumentViewSynchronizationIssue>>? findBlockingIssues = null
 	)
 	{
-		List<WorkspaceDocumentViewSynchronizationIssue> issues = [];
+		List<DocumentViewSynchronizationIssue> issues = [];
 
 		await dispatchViewAction(() =>
 			{
@@ -116,8 +117,8 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, Func<Actio
 	/// Lease failures are recorded as unsynchronized view state by <see cref="Release"/> and reported as issues.
 	/// </remarks>
 	internal Task ReleaseAsync(
-		List<IWorkspaceDocumentDeleteLeaseView> enteredLeases,
-		List<WorkspaceDocumentViewSynchronizationIssue> failedViewIssues
+		List<IDocumentDeleteLeaseView> enteredLeases,
+		List<DocumentViewSynchronizationIssue> failedViewIssues
 	) => dispatchViewAction(() => Release(enteredLeases, failedViewIssues));
 
 	/// <summary>Releases the lease of every view; runs inside a dispatched action.</summary>
@@ -128,14 +129,14 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, Func<Actio
 	/// <see langword="false"/> when the views are detached afterwards, where recording state for a view about to disappear is pointless.
 	/// </param>
 	internal void Release(
-		IEnumerable<IWorkspaceDocumentDeleteLeaseView> views,
-		List<WorkspaceDocumentViewSynchronizationIssue>? failedViewIssues = null,
+		IEnumerable<IDocumentDeleteLeaseView> views,
+		List<DocumentViewSynchronizationIssue>? failedViewIssues = null,
 		bool recordState = true
 	)
 	{
-		foreach (IWorkspaceDocumentDeleteLeaseView view in views)
+		foreach (IDocumentDeleteLeaseView view in views)
 		{
-			(bool failed, WorkspaceOperationFailure? failure) = ReleaseLease(view);
+			(bool failed, DocumentOperationFailure? failure) = ReleaseLease(view);
 
 			if (!failed)
 				continue;
@@ -143,7 +144,7 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, Func<Actio
 			if (recordState)
 				viewTracker.RecordFailure(view, failure);
 
-			failedViewIssues?.Add(new WorkspaceDocumentViewSynchronizationIssue(ViewIdReader.Read(view), failure));
+			failedViewIssues?.Add(new DocumentViewSynchronizationIssue(ViewIdReader.Read(view), failure));
 		}
 	}
 
@@ -153,7 +154,7 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, Func<Actio
 	/// The entered leases were latched on live views, so leaving them set would block every later synchronization. A failure here cannot be reported
 	/// through a result the caller never receives, so it is recorded as unsynchronized view state instead.
 	/// </remarks>
-	internal async Task ReleaseViaDispatchAsync(List<IWorkspaceDocumentDeleteLeaseView> views)
+	internal async Task ReleaseViaDispatchAsync(List<IDocumentDeleteLeaseView> views)
 	{
 		bool released = false;
 
@@ -175,7 +176,7 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, Func<Actio
 			if (released)
 				return;
 
-			foreach (IWorkspaceDocumentView view in views)
+			foreach (IDocumentView view in views)
 				viewTracker.RecordFailure(view);
 		}
 	}
@@ -183,16 +184,16 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, Func<Actio
 	// A lease release that reports a failed outcome or throws is a failure; a thrown call gets the
 	// delete-lease failure code with its exception detail, while a failed outcome without a detail stays
 	// null because the view chose to report none.
-	private static (bool Failed, WorkspaceOperationFailure? Failure) ReleaseLease(IWorkspaceDocumentDeleteLeaseView view)
+	private static (bool Failed, DocumentOperationFailure? Failure) ReleaseLease(IDocumentDeleteLeaseView view)
 	{
 		try
 		{
-			WorkspaceDocumentViewDeleteLeaseResult lease = view.ReleaseDeleteLease();
-			return lease.Outcome == WorkspaceDocumentViewDeleteLeaseOutcome.Failed ? (true, lease.Failure) : (false, null);
+			DocumentViewDeleteLeaseResult lease = view.ReleaseDeleteLease();
+			return lease.Outcome == DocumentViewDeleteLeaseOutcome.Failed ? (true, lease.Failure) : (false, null);
 		}
 		catch (Exception exception)
 		{
-			return (true, new WorkspaceOperationFailure(WorkspaceViewOperationFailureCodes.DeleteLeaseFailed, exception.Message, exception));
+			return (true, new DocumentOperationFailure(DocumentViewOperationFailureCodes.DeleteLeaseFailed, exception.Message, exception));
 		}
 	}
 
@@ -202,35 +203,35 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, Func<Actio
 	// failures join the same issue list) so a throwing view records an unsynchronized failure instead of
 	// faulting the whole operation. Runs inside a dispatched action.
 	private void Enter(
-		IEnumerable<IWorkspaceDocumentView> views,
-		List<IWorkspaceDocumentDeleteLeaseView> enteredLeases,
-		List<WorkspaceDocumentViewSynchronizationIssue> failedLeaseIssues
+		IEnumerable<IDocumentView> views,
+		List<IDocumentDeleteLeaseView> enteredLeases,
+		List<DocumentViewSynchronizationIssue> failedLeaseIssues
 	)
 	{
-		foreach (IWorkspaceDocumentView view in views)
+		foreach (IDocumentView view in views)
 		{
 			// A view that does not implement the lease capability is skipped: it cannot hold state that
 			// a delete or directory move would lose, so there is nothing to lease.
-			if (view is not IWorkspaceDocumentDeleteLeaseView leaseView)
+			if (view is not IDocumentDeleteLeaseView leaseView)
 				continue;
 
 			try
 			{
-				WorkspaceDocumentViewDeleteLeaseResult result = leaseView.EnterDeleteLease();
+				DocumentViewDeleteLeaseResult result = leaseView.EnterDeleteLease();
 
-				if (result.Outcome == WorkspaceDocumentViewDeleteLeaseOutcome.Entered)
+				if (result.Outcome == DocumentViewDeleteLeaseOutcome.Entered)
 					enteredLeases.Add(leaseView);
 				else
-					failedLeaseIssues.Add(new WorkspaceDocumentViewSynchronizationIssue(ViewIdReader.Read(view), result.Failure));
+					failedLeaseIssues.Add(new DocumentViewSynchronizationIssue(ViewIdReader.Read(view), result.Failure));
 			}
 			catch (Exception exception)
 			{
 				// A throwing lease call carries its exception detail, so the reported issue explains the failure
 				// instead of being a code-less entry.
 				failedLeaseIssues.Add(
-					new WorkspaceDocumentViewSynchronizationIssue(
+					new DocumentViewSynchronizationIssue(
 						ViewIdReader.Read(view),
-						new WorkspaceOperationFailure(WorkspaceViewOperationFailureCodes.DeleteLeaseFailed, exception.Message, exception)
+						new DocumentOperationFailure(DocumentViewOperationFailureCodes.DeleteLeaseFailed, exception.Message, exception)
 					)
 				);
 			}

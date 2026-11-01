@@ -63,7 +63,7 @@ public sealed class AdmittedOperationRunnerTests
 		LogicalDocument document = host.AddDocument("doc");
 		bool ran = false;
 
-		var identity = new WorkspaceDocumentRequestIdentity(document.DocumentKey, document.DocumentId, document.Version + 1);
+		var identity = new DocumentRequestIdentity(document.DocumentKey, document.DocumentId, document.Version + 1);
 
 		var plan = new AdmittedOperationDescriptor<string>
 		{

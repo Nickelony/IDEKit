@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.CodeKit.Documents.FileSystem;
 using static Nickelony.CodeKit.Documents.Tests.FileSystemTestHelpers;
@@ -12,10 +13,10 @@ public sealed class FileMoverTests
 {
 	public required TestContext TestContext { get; set; }
 
-	private static FileMover CaseSensitiveMover(WorkspaceFileSystemPrimitives? primitives = null) =>
+	private static FileMover CaseSensitiveMover(FileSystemPrimitives? primitives = null) =>
 		new(LocalPathComparisonPolicy.CaseSensitive, primitives ?? Primitives());
 
-	private static FileMover CaseInsensitiveMover(WorkspaceFileSystemPrimitives? primitives = null) =>
+	private static FileMover CaseInsensitiveMover(FileSystemPrimitives? primitives = null) =>
 		new(LocalPathComparisonPolicy.CaseInsensitive, primitives ?? Primitives());
 
 	private async Task<(string Path, FileStamp Stamp)> FileAsync(TemporaryDirectory temp, string name, string text)
@@ -46,14 +47,14 @@ public sealed class FileMoverTests
 			)
 		);
 
-		WorkspaceFileMoveResult result = await mover.MoveAsync(
+		FileMoveResult result = await mover.MoveAsync(
 			sourcePath: source,
 			destinationPath: destination,
 			expectedSourceStamp: expected,
 			cancellationToken: TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(WorkspaceFileMoveOutcome.Moved, result.Outcome);
+		Assert.AreEqual(FileMoveOutcome.Moved, result.Outcome);
 
 		FileStamp reported = result.ObservedOnDiskStamp!.Value;
 
@@ -82,14 +83,14 @@ public sealed class FileMoverTests
 			)
 		);
 
-		WorkspaceFileMoveResult result = await mover.MoveAsync(
+		FileMoveResult result = await mover.MoveAsync(
 			sourcePath: source,
 			destinationPath: destination,
 			expectedSourceStamp: expected,
 			cancellationToken: TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(WorkspaceFileMoveOutcome.Moved, result.Outcome);
+		Assert.AreEqual(FileMoveOutcome.Moved, result.Outcome);
 		Assert.AreSequenceEqual([(source, destination)], moves);
 	}
 
@@ -112,14 +113,14 @@ public sealed class FileMoverTests
 			)
 		);
 
-		WorkspaceFileMoveResult result = await mover.MoveAsync(
+		FileMoveResult result = await mover.MoveAsync(
 			sourcePath: source,
 			destinationPath: destination,
 			expectedSourceStamp: expected,
 			cancellationToken: TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(WorkspaceFileMoveOutcome.Moved, result.Outcome);
+		Assert.AreEqual(FileMoveOutcome.Moved, result.Outcome);
 		Assert.HasCount(2, moves);
 		Assert.AreEqual(source, moves[0].From);
 		Assert.StartsWith(source + ".", moves[0].To);
@@ -139,7 +140,7 @@ public sealed class FileMoverTests
 		(string source, FileStamp expected) = await FileAsync(temp, "Notes.txt", "content");
 		string destination = Path.Combine(temp.Path, "notes.txt");
 
-		WorkspaceFileMoveResult result = await CaseInsensitiveMover()
+		FileMoveResult result = await CaseInsensitiveMover()
 			.MoveAsync(
 				sourcePath: source,
 				destinationPath: destination,
@@ -147,7 +148,7 @@ public sealed class FileMoverTests
 				cancellationToken: TestContext.CancellationToken
 			);
 
-		Assert.AreEqual(WorkspaceFileMoveOutcome.Moved, result.Outcome);
+		Assert.AreEqual(FileMoveOutcome.Moved, result.Outcome);
 		Assert.AreEqual("notes.txt", Path.GetFileName(Directory.GetFiles(temp.Path).Single()));
 	}
 
@@ -172,14 +173,14 @@ public sealed class FileMoverTests
 			)
 		);
 
-		WorkspaceFileMoveResult result = await mover.MoveAsync(
+		FileMoveResult result = await mover.MoveAsync(
 			sourcePath: source,
 			destinationPath: destination,
 			expectedSourceStamp: expected,
 			cancellationToken: TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(WorkspaceFileMoveOutcome.MoveFailed, result.Outcome);
+		Assert.AreEqual(FileMoveOutcome.MoveFailed, result.Outcome);
 		Assert.AreEqual("Script.lua", Path.GetFileName(Directory.GetFiles(temp.Path).Single()));
 		Assert.AreEqual("content", await File.ReadAllTextAsync(Directory.GetFiles(temp.Path).Single(), TestContext.CancellationToken));
 	}
@@ -205,15 +206,15 @@ public sealed class FileMoverTests
 			)
 		);
 
-		WorkspaceFileMoveResult result = await mover.MoveAsync(
+		FileMoveResult result = await mover.MoveAsync(
 			sourcePath: source,
 			destinationPath: destination,
 			expectedSourceStamp: expected,
 			cancellationToken: TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(WorkspaceFileMoveOutcome.MoveStateUnknown, result.Outcome);
-		Assert.AreEqual(WorkspaceOperationFailureCodes.MoveStateUnknown, result.Failure!.Code);
+		Assert.AreEqual(FileMoveOutcome.MoveStateUnknown, result.Outcome);
+		Assert.AreEqual(DocumentOperationFailureCodes.MoveStateUnknown, result.Failure!.Code);
 		Assert.IsInstanceOfType<AggregateException>(result.Failure.Exception);
 
 		string kept = Directory.GetFiles(temp.Path).Single();
@@ -232,14 +233,14 @@ public sealed class FileMoverTests
 
 		FileMover mover = CaseSensitiveMover(Primitives(moveFile: (_, _) => moves++));
 
-		WorkspaceFileMoveResult result = await mover.MoveAsync(
+		FileMoveResult result = await mover.MoveAsync(
 			sourcePath: source,
 			destinationPath: Path.Combine(temp.Path, "destination.txt"),
 			expectedSourceStamp: expected,
 			cancellationToken: TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(WorkspaceFileMoveOutcome.ExternalFileConflict, result.Outcome);
+		Assert.AreEqual(FileMoveOutcome.ExternalFileConflict, result.Outcome);
 		Assert.AreEqual(await FileStampReader.CaptureAsync(source, TestContext.CancellationToken), result.ObservedOnDiskStamp);
 		Assert.AreEqual(0, moves);
 	}
@@ -254,14 +255,14 @@ public sealed class FileMoverTests
 
 		FileMover mover = CaseSensitiveMover(Primitives(moveFile: (_, _) => moves++));
 
-		WorkspaceFileMoveResult result = await mover.MoveAsync(
+		FileMoveResult result = await mover.MoveAsync(
 			sourcePath: source,
 			destinationPath: destination,
 			expectedSourceStamp: expected,
 			cancellationToken: TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(WorkspaceFileMoveOutcome.DestinationExists, result.Outcome);
+		Assert.AreEqual(FileMoveOutcome.DestinationExists, result.Outcome);
 		Assert.AreEqual(0, moves);
 		Assert.AreEqual("occupant", await File.ReadAllTextAsync(destination, TestContext.CancellationToken));
 	}
@@ -272,7 +273,7 @@ public sealed class FileMoverTests
 		using var temp = new TemporaryDirectory();
 		(string source, FileStamp expected) = await FileAsync(temp, "source.txt", "content");
 
-		WorkspaceFileMoveResult result = await CaseSensitiveMover()
+		FileMoveResult result = await CaseSensitiveMover()
 			.MoveAsync(
 				sourcePath: source,
 				destinationPath: Path.Combine(temp.Path, "destination.txt"),
@@ -280,7 +281,7 @@ public sealed class FileMoverTests
 				cancellationToken: new CancellationToken(canceled: true)
 			);
 
-		Assert.AreEqual(WorkspaceFileMoveOutcome.Canceled, result.Outcome);
+		Assert.AreEqual(FileMoveOutcome.Canceled, result.Outcome);
 		Assert.IsTrue(File.Exists(source));
 	}
 
@@ -292,9 +293,9 @@ public sealed class FileMoverTests
 		await File.WriteAllTextAsync(Path.Combine(source, "file.txt"), "content", TestContext.CancellationToken);
 		string destination = Path.Combine(temp.Path, "destination");
 
-		WorkspaceFileMoveResult result = await CaseSensitiveMover().MoveDirectoryAsync(source, destination, TestContext.CancellationToken);
+		FileMoveResult result = await CaseSensitiveMover().MoveDirectoryAsync(source, destination, TestContext.CancellationToken);
 
-		Assert.AreEqual(WorkspaceFileMoveOutcome.Moved, result.Outcome);
+		Assert.AreEqual(FileMoveOutcome.Moved, result.Outcome);
 		Assert.IsFalse(Directory.Exists(source));
 		Assert.AreEqual("content", await File.ReadAllTextAsync(Path.Combine(destination, "file.txt"), TestContext.CancellationToken));
 	}
@@ -307,13 +308,13 @@ public sealed class FileMoverTests
 		string occupied = Directory.CreateDirectory(Path.Combine(temp.Path, "occupied")).FullName;
 		string source = Directory.CreateDirectory(Path.Combine(temp.Path, "source")).FullName;
 
-		WorkspaceFileMoveResult missing = await CaseSensitiveMover()
+		FileMoveResult missing = await CaseSensitiveMover()
 			.MoveDirectoryAsync(Path.Combine(temp.Path, "absent"), Path.Combine(temp.Path, "destination"), TestContext.CancellationToken);
 
-		WorkspaceFileMoveResult exists = await CaseSensitiveMover().MoveDirectoryAsync(source, occupied, TestContext.CancellationToken);
+		FileMoveResult exists = await CaseSensitiveMover().MoveDirectoryAsync(source, occupied, TestContext.CancellationToken);
 
-		Assert.AreEqual(WorkspaceFileMoveOutcome.MoveFailed, missing.Outcome);
-		Assert.AreEqual(WorkspaceFileMoveOutcome.DestinationExists, exists.Outcome);
+		Assert.AreEqual(FileMoveOutcome.MoveFailed, missing.Outcome);
+		Assert.AreEqual(FileMoveOutcome.DestinationExists, exists.Outcome);
 		Assert.IsTrue(Directory.Exists(source));
 	}
 
@@ -337,9 +338,9 @@ public sealed class FileMoverTests
 			)
 		);
 
-		WorkspaceFileMoveResult result = await mover.MoveDirectoryAsync(source, destination, TestContext.CancellationToken);
+		FileMoveResult result = await mover.MoveDirectoryAsync(source, destination, TestContext.CancellationToken);
 
-		Assert.AreEqual(WorkspaceFileMoveOutcome.Moved, result.Outcome);
+		Assert.AreEqual(FileMoveOutcome.Moved, result.Outcome);
 		Assert.HasCount(2, moves);
 		Assert.EndsWith(".rename", moves[0].To);
 		Assert.AreEqual("folder", Path.GetFileName(Directory.GetDirectories(temp.Path).Single()));

@@ -107,7 +107,7 @@ public sealed class PublicCollectionGuardTests
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Documents/FileSystem/WorkspaceTextCodec.cs: WorkspaceTextCodec.Encode",
+			"src/CodeKit/Nickelony.CodeKit.Documents/FileSystem/DocumentTextCodec.cs: DocumentTextCodec.Encode",
 			"The method returns the bytes of a file, which no host reads as a payload collection."
 		),
 

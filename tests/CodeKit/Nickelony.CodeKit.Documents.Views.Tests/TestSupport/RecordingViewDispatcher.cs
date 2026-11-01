@@ -39,7 +39,7 @@ internal sealed class RecordingViewDispatcher
 	/// <summary>Starts recording the members the view serves outside a dispatched action.</summary>
 	/// <param name="view">The view to watch.</param>
 	public TView Watch<TView>(TView view)
-		where TView : FakeWorkspaceView
+		where TView : FakeDocumentView
 	{
 		view.OnMember = member =>
 		{

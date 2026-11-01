@@ -16,10 +16,10 @@ public sealed record WorkspaceEditApplierOptions
 	/// as <see cref="WorkspaceEditPlanIssueKind.DocumentNotTracked"/>.
 	/// </summary>
 	/// <remarks>
-	/// With <see cref="WorkspaceDocumentOpenOptions.CreateIfMissing"/> set, an edit that names a missing file opens it as a new empty document;
+	/// With <see cref="DocumentOpenOptions.CreateIfMissing"/> set, an edit that names a missing file opens it as a new empty document;
 	/// a failed open is a <see cref="WorkspaceEditPlanIssueKind.DocumentNotTracked"/> issue that carries the open result.
 	/// </remarks>
-	public WorkspaceDocumentOpenOptions? OpenOptions { get; init; }
+	public DocumentOpenOptions? OpenOptions { get; init; }
 
 	/// <summary>The choices of the replacement, such as whether it continues past a document that is not replaced.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>

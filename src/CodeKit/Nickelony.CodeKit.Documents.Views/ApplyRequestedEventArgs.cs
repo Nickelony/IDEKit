@@ -10,12 +10,12 @@ public sealed class ApplyRequestedEventArgs : EventArgs
 {
 	/// <param name="request">The replacement to apply.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
-	public ApplyRequestedEventArgs(WorkspaceDocumentReplaceRequest request)
+	public ApplyRequestedEventArgs(DocumentReplaceRequest request)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 		Request = request;
 	}
 
 	/// <summary>The replacement requested by the view.</summary>
-	public WorkspaceDocumentReplaceRequest Request { get; }
+	public DocumentReplaceRequest Request { get; }
 }

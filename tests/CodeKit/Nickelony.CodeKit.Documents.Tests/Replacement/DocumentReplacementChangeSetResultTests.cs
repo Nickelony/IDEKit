@@ -1,4 +1,5 @@
 using System.Globalization;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.CodeKit.Documents;
@@ -12,7 +13,7 @@ public sealed class DocumentReplacementChangeSetResultTests
 	private static DocumentReplacementResult CreateResult(
 		IReadOnlyList<string> changedDocumentIds,
 		IReadOnlyList<string> unknownDocumentIds,
-		WorkspaceOptions? options = null
+		DocumentStoreOptions? options = null
 	)
 	{
 		return unknownDocumentIds.Count == 0
@@ -20,7 +21,7 @@ public sealed class DocumentReplacementChangeSetResultTests
 			: DocumentReplacementResult.PartiallyApplied(
 				targetResults: [],
 				unknownDocumentIds,
-				failure: new WorkspaceOperationFailure(DocumentReplacementFailureCodes.TargetNotChanged, "The target did not change."),
+				failure: new DocumentOperationFailure(DocumentReplacementFailureCodes.TargetNotChanged, "The target did not change."),
 				changeSet: CreateChangeSet(changedDocumentIds),
 				options
 			);
@@ -48,7 +49,7 @@ public sealed class DocumentReplacementChangeSetResultTests
 		DocumentReplacementResult result = CreateResult(
 			["Doc.lua", "doc.lua", "other.lua"],
 			[],
-			new WorkspaceOptions { PathComparison = LocalPathComparisonPolicy.CaseInsensitive }
+			new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseInsensitive }
 		);
 
 		Assert.AreSequenceEqual(["Doc.lua", "other.lua"], [.. result.ChangedDocumentIds]);
@@ -71,7 +72,7 @@ public sealed class DocumentReplacementChangeSetResultTests
 		DocumentReplacementResult result = CreateResult(
 			["Doc.lua", "doc.lua"],
 			[],
-			new WorkspaceOptions { PathComparison = LocalPathComparisonPolicy.CaseSensitive }
+			new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseSensitive }
 		);
 
 		Assert.AreSequenceEqual(["Doc.lua", "doc.lua"], [.. result.ChangedDocumentIds]);
@@ -90,7 +91,7 @@ public sealed class DocumentReplacementChangeSetResultTests
 			DocumentReplacementResult result = CreateResult(
 				["I.lua", "\u0131.lua"],
 				[],
-				new WorkspaceOptions { PathComparison = LocalPathComparisonPolicy.CaseInsensitive }
+				new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseInsensitive }
 			);
 
 			// Ordinal comparison keeps 'I' and 'ı' distinct, unlike Turkish-culture casing rules.
@@ -108,7 +109,7 @@ public sealed class DocumentReplacementChangeSetResultTests
 		DocumentReplacementResult result = CreateResult(
 			[],
 			["Doc.lua", "DOC.LUA"],
-			new WorkspaceOptions { PathComparison = LocalPathComparisonPolicy.CaseInsensitive }
+			new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseInsensitive }
 		);
 
 		Assert.AreSequenceEqual(["Doc.lua"], [.. result.UnknownDocumentIds]);
@@ -128,7 +129,7 @@ public sealed class DocumentReplacementChangeSetResultTests
 
 		var result = DocumentReplacementResult.ValidationFailed(
 			[issue],
-			failure: new WorkspaceOperationFailure("PreparationFailed", "Preparation failed.")
+			failure: new DocumentOperationFailure("PreparationFailed", "Preparation failed.")
 		);
 
 		Assert.AreEqual(DocumentReplacementOutcome.ValidationFailed, result.Outcome);
@@ -202,7 +203,7 @@ public sealed class DocumentReplacementChangeSetResultTests
 	[TestMethod]
 	public void PartiallyAppliedFactory_ExposesThePartialMatrix()
 	{
-		var failure = new WorkspaceOperationFailure(DocumentReplacementFailureCodes.TargetApplicationFailed, "The store failed.");
+		var failure = new DocumentOperationFailure(DocumentReplacementFailureCodes.TargetApplicationFailed, "The store failed.");
 
 		var target = new DocumentReplacementTargetResult
 		{
@@ -221,7 +222,7 @@ public sealed class DocumentReplacementChangeSetResultTests
 			unknownDocumentIds: ["first.lua", "FIRST.LUA"],
 			failure,
 			changeSet,
-			options: new WorkspaceOptions { PathComparison = LocalPathComparisonPolicy.CaseSensitive }
+			options: new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseSensitive }
 		);
 
 		Assert.AreEqual(DocumentReplacementOutcome.PartiallyApplied, result.Outcome);
@@ -322,7 +323,7 @@ public sealed class DocumentReplacementChangeSetResultTests
 	[TestMethod]
 	public void DocumentReplacementTargetResult_IsValueEqual()
 	{
-		var failure = new WorkspaceOperationFailure(DocumentReplacementFailureCodes.TargetNotChanged, "The target did not change.");
+		var failure = new DocumentOperationFailure(DocumentReplacementFailureCodes.TargetNotChanged, "The target did not change.");
 
 		var result = new DocumentReplacementTargetResult
 		{
@@ -444,7 +445,7 @@ public sealed class DocumentReplacementChangeSetResultTests
 			DocumentReplacementResult.PartiallyApplied(
 				targetResults: [],
 				unknownDocumentIds: null!,
-				failure: new WorkspaceOperationFailure(DocumentReplacementFailureCodes.TargetNotChanged, "The target did not change."),
+				failure: new DocumentOperationFailure(DocumentReplacementFailureCodes.TargetNotChanged, "The target did not change."),
 				changeSet: new DocumentReplacementChangeSet([])
 			)
 		);
@@ -512,7 +513,7 @@ public sealed class DocumentReplacementChangeSetResultTests
 	{
 		return new DocumentReplacementTarget
 		{
-			Identity = new(new WorkspaceDocumentKey(Guid.NewGuid()), "doc.lua", 4),
+			Identity = new(new DocumentKey(Guid.NewGuid()), "doc.lua", 4),
 			BeforeContent = "before",
 			AfterContent = "after",
 			BeforeFileFormat = TestSnapshots.FileFormat,

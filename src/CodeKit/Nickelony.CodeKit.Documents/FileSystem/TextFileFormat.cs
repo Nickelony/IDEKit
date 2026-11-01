@@ -2,7 +2,7 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.Documents.FileSystem;
 
-/// <summary>Describes the encoding, byte-order mark, and line terminator style of a workspace file.</summary>
+/// <summary>Describes the encoding, byte-order mark, and line terminator style of a file.</summary>
 /// <remarks>
 /// The store detects the style on read, and the caller supplies it on open defaults and replacements; a text view supplies the style of the text
 /// it publishes.

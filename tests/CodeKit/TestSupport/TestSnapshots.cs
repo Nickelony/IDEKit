@@ -4,7 +4,7 @@ using Nickelony.CodeKit.Documents.FileSystem;
 
 namespace Nickelony.CodeKit.Testing;
 
-/// <summary>Creates workspace document snapshots for tests that only need a well-formed snapshot.</summary>
+/// <summary>Creates document snapshots for tests that only need a well-formed snapshot.</summary>
 internal static class TestSnapshots
 {
 	/// <summary>The file format shared by the test snapshots (UTF-8 without a byte-order mark, LF line terminators).</summary>
@@ -15,10 +15,10 @@ internal static class TestSnapshots
 	/// <param name="content">The snapshot content.</param>
 	/// <param name="version">The logical and persisted version; the default is zero.</param>
 	/// <param name="documentKey">The document incarnation; a new one when omitted.</param>
-	public static WorkspaceDocumentSnapshot Create(string documentId, string content, long version = 0, WorkspaceDocumentKey? documentKey = null)
+	public static DocumentSnapshot Create(string documentId, string content, long version = 0, DocumentKey? documentKey = null)
 	{
 		return new(
-			DocumentKey: documentKey ?? new WorkspaceDocumentKey(Guid.NewGuid()),
+			DocumentKey: documentKey ?? new DocumentKey(Guid.NewGuid()),
 			documentId,
 			DisplayPath: documentId,
 			version,

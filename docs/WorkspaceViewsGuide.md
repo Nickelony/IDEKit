@@ -1,8 +1,8 @@
 # Workspace views guide
 
 `Nickelony.CodeKit.Documents.Views` is the view slice of the document store. Its
-`Nickelony.CodeKit.Documents.Views` namespace holds the document-view contract (`IWorkspaceDocumentView`), and its
-`Nickelony.CodeKit.Documents.Views.Coordination` namespace holds the coordinator (`WorkspaceViewCoordinator`) that
+`Nickelony.CodeKit.Documents.Views` namespace holds the document-view contract (`IDocumentView`), and its
+`Nickelony.CodeKit.Documents.Views.Coordination` namespace holds the coordinator (`DocumentViewCoordinator`) that
 synchronizes attached views with the tracked documents of `Nickelony.CodeKit.Documents`. A view author imports the
 first namespace and a host that runs the coordinator imports both.
 
@@ -21,39 +21,39 @@ A host passes the coordinator the document store and the dispatcher of the threa
 ```csharp
 IUiDispatcher dispatcher = UiDispatcher.FromCurrent(); // the dispatcher of an editor binding
 
-await using var coordinator = new WorkspaceViewCoordinator(store, dispatcher);
+await using var coordinator = new DocumentViewCoordinator(store, dispatcher);
 ```
 
 ## Concepts
 
-- **View** - the interactive buffer a host renders, implementing `IWorkspaceDocumentView`. A view owns only
+- **View** - the interactive buffer a host renders, implementing `IDocumentView`. A view owns only
   the buffer it renders. It also reports its relationship to the document through `DocumentKey`,
   `HasPendingEdits`, and `HasConflict`.
 - **Registration** - the coordinator's record of one view attached to one tracked document, identified by the
   view's `ViewId`. The coordinator tracks membership with the store's own path-comparison policy
-  (`IWorkspaceDocumentReader.Options`), so both slices agree on which paths are the same document.
+  (`IDocumentReader.Options`), so both slices agree on which paths are the same document.
 - **Attach and detach** - `OpenWithViewAsync` opens the document when it is not tracked yet and attaches the view to
   it, which creates the registration. `DetachView` removes the registration and the event subscription, and it
   does not close the view.
 - **Draft** - the unsaved logical content of a document, which the store keeps beside the persisted baseline.
-- **Draft ownership** - the document authority owns the draft: `WorkspaceDocumentSnapshot` reports the content
+- **Draft ownership** - the document authority owns the draft: `DocumentSnapshot` reports the content
   with the dirty flag and the version pair, and a view publishes edits by raising `ApplyRequested`. The coordinator
   never treats a view as the source of truth for content.
 - **Publication point** - a view is where edits originate, not where the draft lives. The view chooses when to
   publish, and the coordinator applies the edit to the store. The store stays free of editor-frequency traffic.
 - **The view contracts stay in this optional package**, so a host that needs only document authority does not take
   them.
-- **Synchronization outcome** - `WorkspaceDocumentViewSynchronizationOutcome` is `Synchronized`, `Blocked` (an
+- **Synchronization outcome** - `DocumentViewSynchronizationOutcome` is `Synchronized`, `Blocked` (an
   attached view prevented the operation before the store was reached), or `Unsynchronized` (the document
   operation completed but a view stayed unsynchronized).
 
 ## Implementing a view
 
-A view implements `IWorkspaceDocumentView`. This read-only view has no editable buffer, so it never has
+A view implements `IDocumentView`. This read-only view has no editable buffer, so it never has
 pending edits or a conflict and never raises `ApplyRequested`:
 
 ```csharp
-public sealed class PreviewView : IWorkspaceDocumentView
+public sealed class PreviewView : IDocumentView
 {
     public event EventHandler<ApplyRequestedEventArgs> ApplyRequested
     {
@@ -62,14 +62,14 @@ public sealed class PreviewView : IWorkspaceDocumentView
     }
 
     public string ViewId => "preview";
-    public WorkspaceDocumentKey? DocumentKey { get; private set; }
+    public DocumentKey? DocumentKey { get; private set; }
     public bool HasPendingEdits => false;
     public bool HasConflict => false;
 
-    public WorkspaceDocumentViewOpenResult Open(WorkspaceDocumentSnapshot snapshot)
+    public DocumentViewOpenResult Open(DocumentSnapshot snapshot)
     {
         DocumentKey = snapshot.DocumentKey; // show snapshot.Content
-        return new(WorkspaceDocumentViewOpenOutcome.Opened);
+        return new(DocumentViewOpenOutcome.Opened);
     }
 
     // Refresh, AcknowledgeIdentity, and AcknowledgeApply adopt a snapshot the same way.
@@ -89,12 +89,12 @@ public sealed class PreviewView : IWorkspaceDocumentView
 
 ### An editor view
 
-An editor view derives from `WorkspaceDocumentTextViewBase`, which implements the view, delete-lease and
+An editor view derives from `DocumentTextViewBase`, which implements the view, delete-lease and
 publishing contracts, keeps the synchronized snapshot, the pending edits, the delete leases and the dirty state,
 and follows a rename. The host reads, replaces and locks the editor text, and reports each change of it:
 
 ```csharp
-public sealed class EditorView : WorkspaceDocumentTextViewBase
+public sealed class EditorView : DocumentTextViewBase
 {
     private readonly TextEditor _editor;
 
@@ -142,7 +142,7 @@ The publish delay decides when typed text reaches the store:
   a release with none held reports `Released`. A release counts down even when the restore throws, and the next
   release of the last lease or `Close` retries the restore.
 - **A `ReplaceText` or `IsReadOnly` that throws** turns into the failed or unavailable outcome of the call, with a
-  code of `WorkspaceViewOperationFailureCodes` and the exception attached, and the view keeps the state it had. A
+  code of `DocumentViewOperationFailureCodes` and the exception attached, and the view keeps the state it had. A
   `ReadText` that throws propagates to the caller.
 - **A closed or disposed view** answers the coordinator's refresh, acknowledgments and lease entries with their
   failed outcome and leaves the editor alone. A closed view still releases a lease it entered before the close,
@@ -196,29 +196,29 @@ history, so undoing the other writer's change in one view publishes that undo to
 
 ## Result shape
 
-Every operation result except the open result derives from `WorkspaceViewCoordinatorResult<TStoreResult>`, which
+Every operation result except the open result derives from `DocumentViewCoordinatorResult<TStoreResult>`, which
 composes the document-authority outcome (`StoreResult`) with the view-synchronization outcome
 (`ViewSynchronization`). `StoreResult` is `null` exactly when attached views blocked the operation before the
 store was reached, and then `ViewSynchronization` is `Blocked`; a result rejects any other combination when it
 is created. These sealed results cover the operations:
 
-- **`WorkspaceViewCoordinatorDocumentResult<TStoreResult>`** is the result of a host replacement, commit, reload,
+- **`DocumentViewCoordinatorDocumentResult<TStoreResult>`** is the result of a host replacement, commit, reload,
   conflict resolution and delete, which views can block. A blocked result carries the current snapshot as
   `BlockedSnapshot`.
-- **`WorkspaceViewCoordinatorDirectoryResult<TStoreResult>`** is the result of a directory rename and a directory
+- **`DocumentViewCoordinatorDirectoryResult<TStoreResult>`** is the result of a directory rename and a directory
   delete. A blocked result carries the source snapshots as `BlockedSnapshots`.
-- **`WorkspaceViewCoordinatorUnblockedResult<TStoreResult>`** is the result of a discard, a rename and a save-as,
+- **`DocumentViewCoordinatorUnblockedResult<TStoreResult>`** is the result of a discard, a rename and a save-as,
   which views never block, so its `StoreResult` is never `null`.
 
 `StoreResult` is the single source for the document outcome, the failure and the snapshot, so a host logs a failure
 and refreshes a snapshot from one shape. Construct these results through their `FromStore` factory, or through
 `Blocked` for the operations that can block; both keep the store and view outcomes consistent.
 
-The open result (`WorkspaceViewCoordinatorOpenResult`) has no `ViewSynchronization`, and its `Outcome` uses
+The open result (`DocumentViewCoordinatorOpenResult`) has no `ViewSynchronization`, and its `Outcome` uses
 the coordinator vocabulary, which can differ from the store outcome. Its `StoreResult` is `null` when view
 validation answered before the store was reached.
 
-`WorkspaceDocumentViewSynchronizationResult` has no public constructor: `Synchronized`, `Blocked(issues)` and
+`DocumentViewSynchronizationResult` has no public constructor: `Synchronized`, `Blocked(issues)` and
 `Unsynchronized(issues)` create it, and its `Issues` are de-duplicated by view id with an ordinal comparison and
 sorted ordinally, so the reported order does not depend on registration or enumeration order. When a view is
 reported more than once, the entry that carries a `Failure` is kept.
@@ -295,17 +295,17 @@ unsynchronized.
 
 ## Publishing held-back edits
 
-A view that holds typed text back, for example until typing pauses, implements `IWorkspaceDocumentPublishingView`.
+A view that holds typed text back, for example until typing pauses, implements `IDocumentPublishingView`.
 Before an operation that must see the text the user sees, such as a save or a reload, the host calls
 `PublishPendingEditsAsync`, and `WorkspaceEditApplier` calls it before a [language-server edit](#language-server-edits):
 each such view raises `ApplyRequested` with its text, and the call completes once the store applied it.
 
 ```csharp
-WorkspaceViewCoordinatorPublicationResult published = await coordinator.PublishPendingEditsAsync(path);
+DocumentViewCoordinatorPublicationResult published = await coordinator.PublishPendingEditsAsync(path);
 
 // The publication moved the version on, so the commit takes the snapshot the final check read.
 if (published.Snapshot is { } snapshot)
-    await coordinator.CommitAsync(new WorkspaceDocumentCommitRequest(snapshot.Identity, snapshot.OnDiskStamp));
+    await coordinator.CommitAsync(new DocumentCommitRequest(snapshot.Identity, snapshot.OnDiskStamp));
 ```
 
 The result carries a snapshot only when no view blocks, and the coordinator reads it in the dispatched action of
@@ -325,16 +325,16 @@ A view cannot choose the encoding of its publication, so the host changes it thr
 holds pending edits blocks the replacement, so the host publishes first, and a save follows the replacement:
 
 ```csharp
-WorkspaceViewCoordinatorPublicationResult published = await coordinator.PublishPendingEditsAsync(path);
+DocumentViewCoordinatorPublicationResult published = await coordinator.PublishPendingEditsAsync(path);
 
 if (published.Snapshot is { } snapshot)
 {
     TextFileFormat format = snapshot.FileFormat with { Encoding = TextEncoding.Utf16LittleEndian, HasBom = true };
 
-    var replaced = await coordinator.ReplaceAsync(new WorkspaceDocumentReplaceRequest(snapshot.Identity, snapshot.Content, format));
+    var replaced = await coordinator.ReplaceAsync(new DocumentReplaceRequest(snapshot.Identity, snapshot.Content, format));
 
     if (replaced.StoreResult is { Applied: true, Snapshot: { } changed })
-        await coordinator.CommitAsync(new WorkspaceDocumentCommitRequest(changed.Identity, changed.OnDiskStamp));
+        await coordinator.CommitAsync(new DocumentCommitRequest(changed.Identity, changed.OnDiskStamp));
 }
 ```
 
@@ -357,7 +357,7 @@ reporting, until a successful refresh or identity acknowledgment clears that sta
 ## Delete leases
 
 Delete operations (file and directory) and directory moves ask attached views that implement
-`IWorkspaceDocumentDeleteLeaseView` to enter a delete lease. A lease is a view-defined barrier, for example
+`IDocumentDeleteLeaseView` to enter a delete lease. A lease is a view-defined barrier, for example
 suspending live updates while the move runs. A view without the capability is skipped, because it cannot hold
 state that one of those operations would lose.
 
@@ -400,7 +400,7 @@ document by its document key.
 
 ## Reading documents
 
-`IWorkspaceViewCoordinator.Documents` returns the coordinator's own store as an `IWorkspaceDocumentReader`, so a
+`IDocumentViewCoordinator.Documents` returns the coordinator's own store as an `IDocumentReader`, so a
 consumer that only inspects document state reads snapshots through the coordinator's reader without taking the full
 store. Its `Options` carry the path comparison the coordinator uses to match views to documents; the
 [workspace guide](WorkspaceGuide.md#read-side-slice) describes the reader.
@@ -413,7 +413,7 @@ A language server answers a rename or a code action with a `WorkspaceEdit` of li
 ```csharp
 var edits = new WorkspaceEditApplier(
     coordinator,
-    new WorkspaceEditApplierOptions { OpenOptions = WorkspaceDocumentOpenOptions.Default with { CreateIfMissing = false } });
+    new WorkspaceEditApplierOptions { OpenOptions = DocumentOpenOptions.Default with { CreateIfMissing = false } });
 
 WorkspaceEditApplyResult result = await edits.ApplyAsync(edit);
 ```
@@ -475,11 +475,11 @@ that is running delivers them, possibly after the operation completed. A handler
 of an operation and never costs another handler a change: the coordinator posts the fault to the dispatcher, where
 it is rethrown for the toolkit's unhandled-exception handler.
 
-`WorkspaceDocumentSynchronizer` turns the changes into the calls of an `IDocumentSynchronizationTarget`, which every
+`DocumentSynchronizer` turns the changes into the calls of an `IDocumentSynchronizationTarget`, which every
 language-server provider is:
 
 ```csharp
-using var luaMirror = new WorkspaceDocumentSynchronizer(
+using var luaMirror = new DocumentSynchronizer(
     coordinator,
     luaServer,
     includes: documentId => documentId.EndsWith(".lua", StringComparison.OrdinalIgnoreCase));
@@ -501,7 +501,7 @@ event raises later, so the consumer keeps the newest version of each document:
 ```csharp
 coordinator.AttachedDocumentChanged += (_, e) => index.Upsert(e.Snapshot);
 
-foreach (WorkspaceDocumentSnapshot snapshot in coordinator.AttachedDocuments)
+foreach (DocumentSnapshot snapshot in coordinator.AttachedDocuments)
     index.Upsert(snapshot);
 ```
 

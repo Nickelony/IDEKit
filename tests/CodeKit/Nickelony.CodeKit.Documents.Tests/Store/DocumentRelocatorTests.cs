@@ -21,16 +21,16 @@ public sealed class DocumentRelocatorTests
 	{
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument(PathOf("old.txt"), s_stampA);
-		host.FileSystem.OnMove = (_, _, _, _) => Task.FromResult(new WorkspaceFileMoveResult(WorkspaceFileMoveOutcome.Moved, s_stampB));
+		host.FileSystem.OnMove = (_, _, _, _) => Task.FromResult(new FileMoveResult(FileMoveOutcome.Moved, s_stampB));
 
-		WorkspaceDocumentRenameResult result = await host
+		DocumentRenameResult result = await host
 			.Relocator.RenameAsync(
-				new WorkspaceDocumentRenameRequest(StoreCollaboratorsTestHost.IdentityOf(document), s_stampA, PathOf("new.txt")),
+				new DocumentRenameRequest(StoreCollaboratorsTestHost.IdentityOf(document), s_stampA, PathOf("new.txt")),
 				TestContext.CancellationToken
 			)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceDocumentRenameOutcome.Renamed, result.Outcome);
+		Assert.AreEqual(DocumentRenameOutcome.Renamed, result.Outcome);
 		Assert.AreEqual(PathOf("new.txt"), document.DocumentId);
 		Assert.AreEqual(s_stampB, document.OnDiskStamp);
 		Assert.IsTrue(host.Locked(tracker => tracker.TryGetDocument(PathOf("new.txt"), out _)));
@@ -45,14 +45,14 @@ public sealed class DocumentRelocatorTests
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument(PathOf("same.txt"), s_stampA);
 
-		WorkspaceDocumentRenameResult result = await host
+		DocumentRenameResult result = await host
 			.Relocator.RenameAsync(
-				new WorkspaceDocumentRenameRequest(StoreCollaboratorsTestHost.IdentityOf(document), s_stampA, PathOf("same.txt")),
+				new DocumentRenameRequest(StoreCollaboratorsTestHost.IdentityOf(document), s_stampA, PathOf("same.txt")),
 				TestContext.CancellationToken
 			)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceDocumentRenameOutcome.NoChange, result.Outcome);
+		Assert.AreEqual(DocumentRenameOutcome.NoChange, result.Outcome);
 		Assert.IsEmpty(host.FileSystem.Calls);
 		Assert.AreEqual(1, document.DiskOperationGate.CurrentCount);
 	}
@@ -64,14 +64,14 @@ public sealed class DocumentRelocatorTests
 		LogicalDocument document = host.AddDocument(PathOf("a.txt"), s_stampA);
 		host.AddDocument(PathOf("b.txt"), s_stampB);
 
-		WorkspaceDocumentRenameResult result = await host
+		DocumentRenameResult result = await host
 			.Relocator.RenameAsync(
-				new WorkspaceDocumentRenameRequest(StoreCollaboratorsTestHost.IdentityOf(document), s_stampA, PathOf("b.txt")),
+				new DocumentRenameRequest(StoreCollaboratorsTestHost.IdentityOf(document), s_stampA, PathOf("b.txt")),
 				TestContext.CancellationToken
 			)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceDocumentRenameOutcome.DestinationInUse, result.Outcome);
+		Assert.AreEqual(DocumentRenameOutcome.DestinationInUse, result.Outcome);
 		Assert.AreEqual(PathOf("a.txt"), document.DocumentId);
 	}
 
@@ -81,14 +81,14 @@ public sealed class DocumentRelocatorTests
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument(PathOf("draft.txt"));
 
-		WorkspaceDocumentRenameResult result = await host
+		DocumentRenameResult result = await host
 			.Relocator.RenameAsync(
-				new WorkspaceDocumentRenameRequest(StoreCollaboratorsTestHost.IdentityOf(document), FileStamp.Missing, PathOf("final.txt")),
+				new DocumentRenameRequest(StoreCollaboratorsTestHost.IdentityOf(document), FileStamp.Missing, PathOf("final.txt")),
 				TestContext.CancellationToken
 			)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceDocumentRenameOutcome.Renamed, result.Outcome);
+		Assert.AreEqual(DocumentRenameOutcome.Renamed, result.Outcome);
 		Assert.AreEqual(FileStamp.Missing, document.OnDiskStamp);
 		Assert.DoesNotContain(call => call.StartsWith("Move", StringComparison.Ordinal), host.FileSystem.Calls);
 	}
@@ -100,14 +100,14 @@ public sealed class DocumentRelocatorTests
 		LogicalDocument document = host.AddDocument(PathOf("old.txt"), s_stampA);
 		host.FileSystem.OnMove = (_, _, _, _) => throw new IOException("locked");
 
-		WorkspaceDocumentRenameResult result = await host
+		DocumentRenameResult result = await host
 			.Relocator.RenameAsync(
-				new WorkspaceDocumentRenameRequest(StoreCollaboratorsTestHost.IdentityOf(document), s_stampA, PathOf("new.txt")),
+				new DocumentRenameRequest(StoreCollaboratorsTestHost.IdentityOf(document), s_stampA, PathOf("new.txt")),
 				TestContext.CancellationToken
 			)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceDocumentRenameOutcome.MoveFailed, result.Outcome);
+		Assert.AreEqual(DocumentRenameOutcome.MoveFailed, result.Outcome);
 		Assert.AreEqual(PathOf("old.txt"), document.DocumentId);
 
 		AssertReleased(host, document, PathOf("new.txt"));
@@ -122,16 +122,16 @@ public sealed class DocumentRelocatorTests
 		host.FileSystem.OnCaptureStamp = (path, _) => Task.FromResult(path == PathOf("a.txt") ? s_stampA : FileStamp.Missing);
 
 		host.FileSystem.OnWrite = (_, _, _, _) =>
-			Task.FromResult(new WorkspaceFileReplacementResult(WorkspaceFileReplacementOutcome.Replaced, s_stampB));
+			Task.FromResult(new FileReplacementResult(FileReplacementOutcome.Replaced, s_stampB));
 
-		WorkspaceDocumentSaveAsResult result = await host
+		DocumentSaveAsResult result = await host
 			.Relocator.SaveAsAsync(
-				new WorkspaceDocumentSaveAsRequest(StoreCollaboratorsTestHost.IdentityOf(document), s_stampA, PathOf("b.txt")),
+				new DocumentSaveAsRequest(StoreCollaboratorsTestHost.IdentityOf(document), s_stampA, PathOf("b.txt")),
 				TestContext.CancellationToken
 			)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceDocumentSaveAsOutcome.SavedAs, result.Outcome);
+		Assert.AreEqual(DocumentSaveAsOutcome.SavedAs, result.Outcome);
 		Assert.AreEqual(PathOf("b.txt"), document.DocumentId);
 		Assert.AreEqual("changed", document.PersistedContent);
 		Assert.AreEqual(s_stampB, document.OnDiskStamp);
@@ -152,17 +152,17 @@ public sealed class DocumentRelocatorTests
 		host.FileSystem.OnWrite = (_, _, expected, _) =>
 		{
 			expectedByWrite = expected;
-			return Task.FromResult(new WorkspaceFileReplacementResult(WorkspaceFileReplacementOutcome.Replaced, s_stampB));
+			return Task.FromResult(new FileReplacementResult(FileReplacementOutcome.Replaced, s_stampB));
 		};
 
-		WorkspaceDocumentSaveAsResult result = await host
+		DocumentSaveAsResult result = await host
 			.Relocator.SaveAsAsync(
-				new WorkspaceDocumentSaveAsRequest(StoreCollaboratorsTestHost.IdentityOf(document), s_stampA, PathOf("a.txt")),
+				new DocumentSaveAsRequest(StoreCollaboratorsTestHost.IdentityOf(document), s_stampA, PathOf("a.txt")),
 				TestContext.CancellationToken
 			)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceDocumentSaveAsOutcome.SavedAs, result.Outcome);
+		Assert.AreEqual(DocumentSaveAsOutcome.SavedAs, result.Outcome);
 		Assert.AreEqual(expectedByWrite, StoreCollaboratorsTestHost.StampOf("a"));
 		Assert.AreEqual(PathOf("a.txt"), document.DocumentId);
 	}
@@ -174,14 +174,14 @@ public sealed class DocumentRelocatorTests
 		LogicalDocument document = host.AddDocument(PathOf("a.txt"), s_stampA);
 		host.FileSystem.OnCaptureStamp = (path, _) => Task.FromResult(path == PathOf("a.txt") ? s_stampA : s_stampB);
 
-		WorkspaceDocumentSaveAsResult result = await host
+		DocumentSaveAsResult result = await host
 			.Relocator.SaveAsAsync(
-				new WorkspaceDocumentSaveAsRequest(StoreCollaboratorsTestHost.IdentityOf(document), s_stampA, PathOf("b.txt")),
+				new DocumentSaveAsRequest(StoreCollaboratorsTestHost.IdentityOf(document), s_stampA, PathOf("b.txt")),
 				TestContext.CancellationToken
 			)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceDocumentSaveAsOutcome.DestinationExists, result.Outcome);
+		Assert.AreEqual(DocumentSaveAsOutcome.DestinationExists, result.Outcome);
 		Assert.DoesNotContain(call => call.StartsWith("Write", StringComparison.Ordinal), host.FileSystem.Calls);
 
 		AssertReleased(host, document, PathOf("b.txt"));
@@ -193,14 +193,14 @@ public sealed class DocumentRelocatorTests
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument(PathOf("a.txt"), s_stampA);
 
-		WorkspaceDocumentDeleteResult result = await host
+		DocumentDeleteResult result = await host
 			.Relocator.DeleteAsync(
-				new WorkspaceDocumentDeleteRequest(StoreCollaboratorsTestHost.IdentityOf(document), s_stampA),
+				new DocumentDeleteRequest(StoreCollaboratorsTestHost.IdentityOf(document), s_stampA),
 				TestContext.CancellationToken
 			)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceDocumentDeleteOutcome.Deleted, result.Outcome);
+		Assert.AreEqual(DocumentDeleteOutcome.Deleted, result.Outcome);
 		Assert.IsFalse(host.Locked(tracker => tracker.TryGetDocument(PathOf("a.txt"), out _)));
 		Assert.IsFalse(host.Locked(tracker => tracker.IsDeleteActive(document)));
 		Assert.IsEmpty(host.Stop());
@@ -213,16 +213,16 @@ public sealed class DocumentRelocatorTests
 		LogicalDocument document = host.AddDocument(PathOf("a.txt"), s_stampA);
 
 		host.FileSystem.OnDelete = (_, _, _) =>
-			Task.FromResult(new WorkspaceFileDeleteResult(WorkspaceFileDeleteOutcome.ExternalFileConflict, s_stampB));
+			Task.FromResult(new FileDeleteResult(FileDeleteOutcome.ExternalFileConflict, s_stampB));
 
-		WorkspaceDocumentDeleteResult result = await host
+		DocumentDeleteResult result = await host
 			.Relocator.DeleteAsync(
-				new WorkspaceDocumentDeleteRequest(StoreCollaboratorsTestHost.IdentityOf(document), s_stampA),
+				new DocumentDeleteRequest(StoreCollaboratorsTestHost.IdentityOf(document), s_stampA),
 				TestContext.CancellationToken
 			)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceDocumentDeleteOutcome.ExternalFileConflict, result.Outcome);
+		Assert.AreEqual(DocumentDeleteOutcome.ExternalFileConflict, result.Outcome);
 		Assert.IsTrue(host.Locked(tracker => tracker.TryGetDocument(PathOf("a.txt"), out _)));
 		Assert.IsFalse(host.Locked(tracker => tracker.IsDeleteActive(document)));
 		Assert.AreEqual(1, document.DiskOperationGate.CurrentCount);
@@ -235,14 +235,14 @@ public sealed class DocumentRelocatorTests
 		LogicalDocument document = host.AddDocument(PathOf("a.txt"), s_stampA);
 		host.FileSystem.OnDelete = (_, _, _) => throw new IOException("busy");
 
-		WorkspaceDocumentDeleteResult result = await host
+		DocumentDeleteResult result = await host
 			.Relocator.DeleteAsync(
-				new WorkspaceDocumentDeleteRequest(StoreCollaboratorsTestHost.IdentityOf(document), s_stampA),
+				new DocumentDeleteRequest(StoreCollaboratorsTestHost.IdentityOf(document), s_stampA),
 				TestContext.CancellationToken
 			)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceDocumentDeleteOutcome.DeleteFailed, result.Outcome);
+		Assert.AreEqual(DocumentDeleteOutcome.DeleteFailed, result.Outcome);
 		Assert.IsFalse(host.Locked(tracker => tracker.IsDeleteActive(document)));
 	}
 

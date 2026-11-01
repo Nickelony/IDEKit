@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
@@ -12,7 +13,7 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 internal sealed class ViewEntry(
 	string viewId,
 	string documentId,
-	WorkspaceDocumentKey documentKey,
+	DocumentKey documentKey,
 	long version,
 	long persistedVersion,
 	ApplyRequestedForwarder forwarder
@@ -22,7 +23,7 @@ internal sealed class ViewEntry(
 
 	internal string DocumentId { get; set; } = documentId;
 
-	internal WorkspaceDocumentKey DocumentKey { get; set; } = documentKey;
+	internal DocumentKey DocumentKey { get; set; } = documentKey;
 
 	internal long Version { get; set; } = version;
 
@@ -30,7 +31,7 @@ internal sealed class ViewEntry(
 
 	internal bool IsUnsynchronized { get; set; }
 
-	internal WorkspaceOperationFailure? LastFailure { get; set; }
+	internal DocumentOperationFailure? LastFailure { get; set; }
 
 	internal ApplyRequestedForwarder Forwarder { get; } = forwarder;
 }

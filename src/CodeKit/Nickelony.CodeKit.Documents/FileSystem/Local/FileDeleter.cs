@@ -1,3 +1,5 @@
+using Nickelony.CodeKit.Documents.Failures;
+
 namespace Nickelony.CodeKit.Documents.FileSystem;
 
 /// <summary>Deletes a local file under its expected stamp, or a directory recursively.</summary>
@@ -7,11 +9,11 @@ namespace Nickelony.CodeKit.Documents.FileSystem;
 /// </remarks>
 internal sealed class FileDeleter
 {
-	private readonly WorkspaceFileSystemPrimitives _primitives;
+	private readonly FileSystemPrimitives _primitives;
 
-	internal FileDeleter(WorkspaceFileSystemPrimitives primitives) => _primitives = primitives;
+	internal FileDeleter(FileSystemPrimitives primitives) => _primitives = primitives;
 
-	internal async Task<WorkspaceFileDeleteResult> DeleteAsync(string path, FileStamp expectedStamp, CancellationToken cancellationToken)
+	internal async Task<FileDeleteResult> DeleteAsync(string path, FileStamp expectedStamp, CancellationToken cancellationToken)
 	{
 		try
 		{
@@ -22,7 +24,7 @@ internal sealed class FileDeleter
 
 			cancellationToken.ThrowIfCancellationRequested();
 
-			WorkspaceFileDeleteResult? rejectedOnRetry = await TransientFailureRetry
+			FileDeleteResult? rejectedOnRetry = await TransientFailureRetry
 				.RunAsync(
 					() =>
 					{
@@ -35,24 +37,24 @@ internal sealed class FileDeleter
 				)
 				.ConfigureAwait(false);
 
-			return rejectedOnRetry ?? new WorkspaceFileDeleteResult(WorkspaceFileDeleteOutcome.Deleted);
+			return rejectedOnRetry ?? new FileDeleteResult(FileDeleteOutcome.Deleted);
 		}
 		catch (OperationCanceledException)
 		{
-			return new WorkspaceFileDeleteResult(WorkspaceFileDeleteOutcome.Canceled);
+			return new FileDeleteResult(FileDeleteOutcome.Canceled);
 		}
 		catch (UnauthorizedAccessException exception)
 		{
-			return new WorkspaceFileDeleteResult(
-				WorkspaceFileDeleteOutcome.DeleteFailed,
-				Failure: new WorkspaceOperationFailure(WorkspaceOperationFailureCodes.AccessDenied, exception.Message, exception)
+			return new FileDeleteResult(
+				FileDeleteOutcome.DeleteFailed,
+				Failure: new DocumentOperationFailure(DocumentOperationFailureCodes.AccessDenied, exception.Message, exception)
 			);
 		}
 		catch (Exception exception)
 		{
-			return new WorkspaceFileDeleteResult(
-				WorkspaceFileDeleteOutcome.DeleteFailed,
-				Failure: new WorkspaceOperationFailure(WorkspaceOperationFailureCodes.DeleteFailed, exception.Message, exception)
+			return new FileDeleteResult(
+				FileDeleteOutcome.DeleteFailed,
+				Failure: new DocumentOperationFailure(DocumentOperationFailureCodes.DeleteFailed, exception.Message, exception)
 			);
 		}
 	}
@@ -60,7 +62,7 @@ internal sealed class FileDeleter
 	// Checks a file delete before it runs, and again before each retry: the path must not be a directory, and the
 	// file must still match its expected stamp. A retry reads the hash only when the metadata changed, for the
 	// reason the move check gives. A null return means the delete may run.
-	private static async Task<WorkspaceFileDeleteResult?> CheckFileDeletePreconditionsAsync(
+	private static async Task<FileDeleteResult?> CheckFileDeletePreconditionsAsync(
 		string path,
 		FileStamp expectedStamp,
 		bool isRetry,
@@ -71,9 +73,9 @@ internal sealed class FileDeleter
 		// completed delete while the directory still occupies the path.
 		if (Directory.Exists(path))
 		{
-			return new WorkspaceFileDeleteResult(
-				WorkspaceFileDeleteOutcome.DeleteFailed,
-				Failure: new WorkspaceOperationFailure(WorkspaceOperationFailureCodes.IsDirectory, "The path exists as a directory.")
+			return new FileDeleteResult(
+				FileDeleteOutcome.DeleteFailed,
+				Failure: new DocumentOperationFailure(DocumentOperationFailureCodes.IsDirectory, "The path exists as a directory.")
 			);
 		}
 
@@ -83,12 +85,12 @@ internal sealed class FileDeleter
 		FileStamp actualStamp = await FileStampReader.CaptureAsync(path, cancellationToken).ConfigureAwait(false);
 
 		if (actualStamp != expectedStamp)
-			return new WorkspaceFileDeleteResult(WorkspaceFileDeleteOutcome.ExternalFileConflict, actualStamp);
+			return new FileDeleteResult(FileDeleteOutcome.ExternalFileConflict, actualStamp);
 
 		return null;
 	}
 
-	internal static Task<WorkspaceFileDeleteResult> DeleteDirectoryAsync(string path, CancellationToken cancellationToken)
+	internal static Task<FileDeleteResult> DeleteDirectoryAsync(string path, CancellationToken cancellationToken)
 	{
 		try
 		{
@@ -99,9 +101,9 @@ internal sealed class FileDeleter
 			if (File.Exists(path))
 			{
 				return Task.FromResult(
-					new WorkspaceFileDeleteResult(
-						WorkspaceFileDeleteOutcome.DeleteFailed,
-						Failure: new WorkspaceOperationFailure(WorkspaceOperationFailureCodes.NotDirectory, "The path exists as a file.")
+					new FileDeleteResult(
+						FileDeleteOutcome.DeleteFailed,
+						Failure: new DocumentOperationFailure(DocumentOperationFailureCodes.NotDirectory, "The path exists as a file.")
 					)
 				);
 			}
@@ -111,27 +113,27 @@ internal sealed class FileDeleter
 			if (Directory.Exists(path))
 				Directory.Delete(path, recursive: true);
 
-			return Task.FromResult(new WorkspaceFileDeleteResult(WorkspaceFileDeleteOutcome.Deleted));
+			return Task.FromResult(new FileDeleteResult(FileDeleteOutcome.Deleted));
 		}
 		catch (OperationCanceledException)
 		{
-			return Task.FromResult(new WorkspaceFileDeleteResult(WorkspaceFileDeleteOutcome.Canceled));
+			return Task.FromResult(new FileDeleteResult(FileDeleteOutcome.Canceled));
 		}
 		catch (UnauthorizedAccessException exception)
 		{
 			return Task.FromResult(
-				new WorkspaceFileDeleteResult(
-					WorkspaceFileDeleteOutcome.DeleteFailed,
-					Failure: new WorkspaceOperationFailure(WorkspaceOperationFailureCodes.AccessDenied, exception.Message, exception)
+				new FileDeleteResult(
+					FileDeleteOutcome.DeleteFailed,
+					Failure: new DocumentOperationFailure(DocumentOperationFailureCodes.AccessDenied, exception.Message, exception)
 				)
 			);
 		}
 		catch (Exception exception)
 		{
 			return Task.FromResult(
-				new WorkspaceFileDeleteResult(
-					WorkspaceFileDeleteOutcome.DeleteFailed,
-					Failure: new WorkspaceOperationFailure(WorkspaceOperationFailureCodes.DeleteFailed, exception.Message, exception)
+				new FileDeleteResult(
+					FileDeleteOutcome.DeleteFailed,
+					Failure: new DocumentOperationFailure(DocumentOperationFailureCodes.DeleteFailed, exception.Message, exception)
 				)
 			);
 		}

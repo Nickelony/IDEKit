@@ -28,7 +28,7 @@ public sealed class SampleFormatTests
 	}
 
 	private static byte[] Encode(string text, TextEncoding encoding, bool hasBom = false) =>
-		WorkspaceTextCodec.Encode(text, new TextFileFormat(encoding, hasBom, LineTerminatorStyle.Lf));
+		DocumentTextCodec.Encode(text, new TextFileFormat(encoding, hasBom, LineTerminatorStyle.Lf));
 
 	private static TextFileFormat FormatOf(TextEncoding encoding, bool hasBom = false) => new(encoding, hasBom, LineTerminatorStyle.None);
 

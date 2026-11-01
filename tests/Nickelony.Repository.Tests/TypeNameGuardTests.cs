@@ -123,7 +123,7 @@ public sealed class TypeNameGuardTests
 
 		(
 			"StoreTeardown",
-			"Runs the ordered shutdown of a workspace document store: it stops admitting work, cancels what is in flight and releases the tracked state."
+			"Runs the ordered shutdown of a document store: it stops admitting work, cancels what is in flight and releases the tracked state."
 		),
 
 		(
@@ -137,7 +137,7 @@ public sealed class TypeNameGuardTests
 		),
 
 		("StoreLifetime", "Owns the cancellation that every operation of a store observes until the store is disposed."),
-		("WorkspaceViewCoordinator", "Keeps the views attached to one document consistent and decides which view applies an edit.")
+		("DocumentViewCoordinator", "Keeps the views attached to one document consistent and decides which view applies an edit.")
 	);
 
 	// The stems a public type outside the protocol package may begin with after "Text" or "IText": text is the subject, or the

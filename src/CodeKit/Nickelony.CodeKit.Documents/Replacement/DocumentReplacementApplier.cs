@@ -1,32 +1,33 @@
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
 
 namespace Nickelony.CodeKit.Documents.Replacement;
 
 /// <summary>
-/// Applies prepared whole-content document replacements through the workspace document authority, with no-op detection and non-atomic
+/// Applies prepared whole-content document replacements through the document store, with no-op detection and non-atomic
 /// partial results.
 /// </summary>
 /// <remarks>
 /// Narrower than the Language Server Protocol's <c>WorkspaceEdit</c>: it applies prepared whole-content replacements
 /// and does not create, rename, delete, or compute edits from scratch. Targets are processed in list order and the operation is non-atomic,
 /// so a confirmed change stays applied when a later target fails. Each replacement completes before the next target is attempted. A no-op target
-/// or a <see cref="WorkspaceDocumentMutationOutcome.NoChange"/> result writes nothing and adds no change record.
+/// or a <see cref="DocumentMutationOutcome.NoChange"/> result writes nothing and adds no change record.
 /// </remarks>
 public sealed class DocumentReplacementApplier
 {
-	private readonly Func<WorkspaceDocumentReplaceRequest, CancellationToken, Task<DocumentReplacementAttemptResult>> _replaceAsync;
-	private readonly WorkspaceOptions _options;
+	private readonly Func<DocumentReplaceRequest, CancellationToken, Task<DocumentReplacementAttemptResult>> _replaceAsync;
+	private readonly DocumentStoreOptions _options;
 	private readonly bool _continueOnFailure;
 
 	/// <param name="replaceAsync">
 	/// Replaces the logical content of one tracked document and returns the document authority's result, such as the result
-	/// of <see cref="IWorkspaceDocumentStore.Replace"/> in a completed task, or refuses before it reaches the document. It receives the token
+	/// of <see cref="IDocumentStore.Replace"/> in a completed task, or refuses before it reaches the document. It receives the token
 	/// passed to <see cref="ApplyAsync"/>, and it throws an <see cref="OperationCanceledException"/> of that token only before it reaches
 	/// the document.
 	/// </param>
 	/// <param name="options">
-	/// The workspace options whose path comparison is used for the target and document ids. It de-duplicates the changed
+	/// The document store options whose path comparison is used for the target and document ids. It de-duplicates the changed
 	/// and unknown document ids in the returned results and groups targets that share a document id under a different spelling for version
 	/// chaining and same-document rejection propagation. Supply the options that the store uses so neither can drift from document identity;
 	/// the default follows the operating system.
@@ -34,15 +35,15 @@ public sealed class DocumentReplacementApplier
 	/// <param name="applierOptions">The behavior choices of the applier; the default stops at the first target that is not applied.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="replaceAsync"/> is <see langword="null"/>.</exception>
 	public DocumentReplacementApplier(
-		Func<WorkspaceDocumentReplaceRequest, CancellationToken, Task<DocumentReplacementAttemptResult>> replaceAsync,
-		WorkspaceOptions? options = null,
+		Func<DocumentReplaceRequest, CancellationToken, Task<DocumentReplacementAttemptResult>> replaceAsync,
+		DocumentStoreOptions? options = null,
 		DocumentReplacementApplierOptions? applierOptions = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(replaceAsync);
 
 		_replaceAsync = replaceAsync;
-		_options = options ?? WorkspaceOptions.Default;
+		_options = options ?? DocumentStoreOptions.Default;
 		_continueOnFailure = (applierOptions ?? DocumentReplacementApplierOptions.Default).ContinueOnFailure;
 	}
 
@@ -104,7 +105,7 @@ public sealed class DocumentReplacementApplier
 		// state the application did not observe.
 		var rejectedDocuments = new HashSet<string>(_options.PathComparison.Comparer);
 
-		WorkspaceOperationFailure? firstFailure = null;
+		DocumentOperationFailure? firstFailure = null;
 
 		for (int targetIndex = 0; targetIndex < targets.Count; targetIndex++)
 		{
@@ -147,9 +148,9 @@ public sealed class DocumentReplacementApplier
 			// against a document state the applier has not confirmed.
 			if (rejectedDocuments.Contains(target.Identity.DocumentId))
 			{
-				WorkspaceOperationFailure rejectedFailure = new(
+				DocumentOperationFailure rejectedFailure = new(
 					DocumentReplacementFailureCodes.TargetSkipped,
-					$"The workspace document '{target.Identity.DocumentId}' was not replaced because an earlier target for the same document was not applied."
+					$"The document '{target.Identity.DocumentId}' was not replaced because an earlier target for the same document was not applied."
 				);
 
 				firstFailure ??= rejectedFailure;
@@ -172,13 +173,13 @@ public sealed class DocumentReplacementApplier
 				: target.Identity.Version;
 
 			// Both failure paths below assign a detail before the partial result is created.
-			WorkspaceOperationFailure failure;
+			DocumentOperationFailure failure;
 
 			try
 			{
 				DocumentReplacementAttemptResult attempt = await _replaceAsync(
-						new WorkspaceDocumentReplaceRequest(
-							new WorkspaceDocumentRequestIdentity(target.Identity.DocumentKey, target.Identity.DocumentId, effectiveVersion),
+						new DocumentReplaceRequest(
+							new DocumentRequestIdentity(target.Identity.DocumentKey, target.Identity.DocumentId, effectiveVersion),
 							target.AfterContent,
 							target.AfterFileFormat
 						),
@@ -211,9 +212,9 @@ public sealed class DocumentReplacementApplier
 				{
 					// The store returns these outcomes before any mutation, so the replacement is known
 					// not to have touched the document.
-					failure = new WorkspaceOperationFailure(
+					failure = new DocumentOperationFailure(
 						DocumentReplacementFailureCodes.TargetNotChanged,
-						$"The workspace document '{target.Identity.DocumentId}' was not replaced: {result.Outcome}."
+						$"The document '{target.Identity.DocumentId}' was not replaced: {result.Outcome}."
 					);
 
 					rejectedDocuments.Add(target.Identity.DocumentId);
@@ -232,9 +233,9 @@ public sealed class DocumentReplacementApplier
 				{
 					// The outcome is outside the document authority's vocabulary, so whether the document was
 					// mutated cannot be established: the outcome is unknown, not "not changed".
-					failure = new WorkspaceOperationFailure(
+					failure = new DocumentOperationFailure(
 						DocumentReplacementFailureCodes.TargetOutcomeUnknown,
-						$"The workspace document '{target.Identity.DocumentId}' returned the unrecognized replacement outcome '{result.Outcome}'."
+						$"The document '{target.Identity.DocumentId}' returned the unrecognized replacement outcome '{result.Outcome}'."
 					);
 
 					rejectedDocuments.Add(target.Identity.DocumentId);
@@ -275,7 +276,7 @@ public sealed class DocumentReplacementApplier
 			}
 			catch (Exception exception)
 			{
-				failure = new WorkspaceOperationFailure(DocumentReplacementFailureCodes.TargetApplicationFailed, exception.Message, exception);
+				failure = new DocumentOperationFailure(DocumentReplacementFailureCodes.TargetApplicationFailed, exception.Message, exception);
 
 				rejectedDocuments.Add(target.Identity.DocumentId);
 				unknownDocumentIds.Add(target.Identity.DocumentId);
@@ -309,7 +310,7 @@ public sealed class DocumentReplacementApplier
 		DocumentReplacementTarget target,
 		int preparedOperationCount,
 		DocumentReplacementTargetOutcome outcome,
-		WorkspaceOperationFailure? failure,
+		DocumentOperationFailure? failure,
 		long? actualVersion
 	)
 	{
@@ -339,7 +340,7 @@ public sealed class DocumentReplacementApplier
 			if (string.IsNullOrWhiteSpace(target.Identity.DocumentId))
 				throw new ArgumentException("A prepared replacement target must carry a non-blank document id in its identity.", nameof(targets));
 
-			WorkspaceTextCodec.EnsureEncodable(target.AfterFileFormat, $"targets[{index}].AfterFileFormat");
+			DocumentTextCodec.EnsureEncodable(target.AfterFileFormat, $"targets[{index}].AfterFileFormat");
 		}
 	}
 
@@ -348,7 +349,7 @@ public sealed class DocumentReplacementApplier
 	// when the result is a rejection the caller maps next.
 	private static bool RecordSuccessfulReplacement(
 		DocumentReplacementTarget target,
-		WorkspaceDocumentMutationResult result,
+		DocumentMutationResult result,
 		List<DocumentReplacementChange> documentChanges,
 		Dictionary<string, long> observedVersions,
 		List<DocumentReplacementTargetResult> targetResults
@@ -368,7 +369,7 @@ public sealed class DocumentReplacementApplier
 		// already held the requested content (for example after another writer applied it), so the
 		// applier did not transform the document and recording BeforeContent -> AfterContent would
 		// misreport the change to host undo tracking.
-		if (result.Outcome == WorkspaceDocumentMutationOutcome.Changed)
+		if (result.Outcome == DocumentMutationOutcome.Changed)
 		{
 			documentChanges.Add(
 				new DocumentReplacementChange
@@ -429,19 +430,19 @@ public sealed class DocumentReplacementApplier
 
 	// Store outcomes that prove the replacement did not touch the document: they are returned before
 	// any mutation is applied.
-	private static bool IsDeterministicRejection(WorkspaceDocumentMutationOutcome outcome)
+	private static bool IsDeterministicRejection(DocumentMutationOutcome outcome)
 	{
 		return outcome
-			is WorkspaceDocumentMutationOutcome.StaleDocument
-				or WorkspaceDocumentMutationOutcome.StaleDocumentInstance
-				or WorkspaceDocumentMutationOutcome.DocumentNotFound
-				or WorkspaceDocumentMutationOutcome.OperationInProgress;
+			is DocumentMutationOutcome.StaleDocument
+				or DocumentMutationOutcome.StaleDocumentInstance
+				or DocumentMutationOutcome.DocumentNotFound
+				or DocumentMutationOutcome.OperationInProgress;
 	}
 
 	private static DocumentReplacementResult CreateCompletedResult(
 		IReadOnlyList<DocumentReplacementChange> documentChanges,
 		IReadOnlyList<DocumentReplacementTargetResult> targetResults,
-		WorkspaceOptions options
+		DocumentStoreOptions options
 	) => DocumentReplacementResult.Completed(targetResults, new DocumentReplacementChangeSet(documentChanges), options);
 
 	// Nothing was applied when no failure occurred and no change was recorded: the processed targets were removed by the no-op check or
@@ -450,8 +451,8 @@ public sealed class DocumentReplacementApplier
 		List<DocumentReplacementChange> documentChanges,
 		IReadOnlyList<DocumentReplacementTargetResult> targetResults,
 		IReadOnlyList<string> unknownDocumentIds,
-		WorkspaceOperationFailure? firstFailure,
-		WorkspaceOptions options,
+		DocumentOperationFailure? firstFailure,
+		DocumentStoreOptions options,
 		OperationCanceledException? cancellation = null
 	)
 	{
@@ -464,8 +465,8 @@ public sealed class DocumentReplacementApplier
 			unknownDocumentIds,
 
 			failure: firstFailure
-				?? new WorkspaceOperationFailure(
-					WorkspaceOperationFailureCodes.Canceled,
+				?? new DocumentOperationFailure(
+					DocumentOperationFailureCodes.Canceled,
 					"The application was canceled before the target was applied.",
 					cancellation
 				),
@@ -476,15 +477,15 @@ public sealed class DocumentReplacementApplier
 
 	private static DocumentReplacementResult CreateCanceledResult(
 		IReadOnlyList<DocumentReplacementTargetResult> targetResults,
-		WorkspaceOptions options,
+		DocumentStoreOptions options,
 		OperationCanceledException? cancellation = null
 	)
 	{
 		return DocumentReplacementResult.Canceled(
 			targetResults,
 
-			new WorkspaceOperationFailure(
-				WorkspaceOperationFailureCodes.Canceled,
+			new DocumentOperationFailure(
+				DocumentOperationFailureCodes.Canceled,
 				"The application was canceled before any target changed a document.",
 				cancellation
 			),
@@ -497,8 +498,8 @@ public sealed class DocumentReplacementApplier
 		IReadOnlyList<DocumentReplacementChange> documentChanges,
 		IReadOnlyList<DocumentReplacementTargetResult> targetResults,
 		IReadOnlyList<string> unknownDocumentIds,
-		WorkspaceOperationFailure failure,
-		WorkspaceOptions options
+		DocumentOperationFailure failure,
+		DocumentStoreOptions options
 	)
 	{
 		return DocumentReplacementResult.PartiallyApplied(

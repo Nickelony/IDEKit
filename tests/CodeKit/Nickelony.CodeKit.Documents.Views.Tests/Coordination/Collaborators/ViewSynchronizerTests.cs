@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.CodeKit.Documents;
@@ -19,7 +20,7 @@ public sealed class ViewSynchronizerTests
 				owner: this,
 				SyncRoot,
 				stopGate: Gate,
-				options: new WorkspaceOptions { PathComparison = LocalPathComparisonPolicy.CaseSensitive },
+				options: new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseSensitive },
 				onApplyRequested: static (_, _) => { }
 			);
 
@@ -36,20 +37,20 @@ public sealed class ViewSynchronizerTests
 
 		internal RecordingViewDispatcher Probe { get; } = new();
 
-		internal static WorkspaceDocumentSnapshot Snapshot(string documentId = "doc", long version = 1, WorkspaceDocumentKey? key = null) =>
+		internal static DocumentSnapshot Snapshot(string documentId = "doc", long version = 1, DocumentKey? key = null) =>
 			TestSnapshots.Create(documentId, content: "content", version, documentKey: key);
 
-		internal static WorkspaceDocumentMutationResult MutationOf(WorkspaceDocumentSnapshot? snapshot)
+		internal static DocumentMutationResult MutationOf(DocumentSnapshot? snapshot)
 		{
-			var identity = new WorkspaceDocumentRequestIdentity(new WorkspaceDocumentKey(Guid.NewGuid()), "doc", 0);
-			return new(WorkspaceDocumentMutationOutcome.Changed, identity, snapshot);
+			var identity = new DocumentRequestIdentity(new DocumentKey(Guid.NewGuid()), "doc", 0);
+			return new(DocumentMutationOutcome.Changed, identity, snapshot);
 		}
 
 		// Registers the view the way an attach does, then starts recording every view member that is served outside a dispatched action.
-		internal T Register<T>(T view, string documentId = "doc", long version = 1, WorkspaceDocumentKey? key = null)
-			where T : FakeWorkspaceView
+		internal T Register<T>(T view, string documentId = "doc", long version = 1, DocumentKey? key = null)
+			where T : FakeDocumentView
 		{
-			WorkspaceDocumentSnapshot snapshot = Snapshot(documentId, version, key);
+			DocumentSnapshot snapshot = Snapshot(documentId, version, key);
 
 			view.Open(snapshot);
 			Tracker.Register(view, view.ViewId, snapshot);
@@ -63,11 +64,11 @@ public sealed class ViewSynchronizerTests
 	{
 		var fixture = new TestHost();
 
-		fixture.Register(new FakeWorkspaceView("edited") { HasPendingEdits = true });
-		fixture.Register(new FakeWorkspaceView("conflicted") { HasConflict = true });
-		fixture.Register(new FakeWorkspaceView("clean"));
+		fixture.Register(new FakeDocumentView("edited") { HasPendingEdits = true });
+		fixture.Register(new FakeDocumentView("conflicted") { HasConflict = true });
+		fixture.Register(new FakeDocumentView("clean"));
 
-		IReadOnlyList<WorkspaceDocumentViewSynchronizationIssue>? issues = await fixture
+		IReadOnlyList<DocumentViewSynchronizationIssue>? issues = await fixture
 			.Synchronizer.GetBlockingIssuesAsync("doc")
 			.ConfigureAwait(false);
 
@@ -81,8 +82,8 @@ public sealed class ViewSynchronizerTests
 	{
 		var fixture = new TestHost();
 
-		fixture.Register(new FakeWorkspaceView("a"));
-		fixture.Register(new FakeWorkspaceView("b"));
+		fixture.Register(new FakeDocumentView("a"));
+		fixture.Register(new FakeDocumentView("b"));
 
 		Assert.IsNull(await fixture.Synchronizer.GetBlockingIssuesAsync("doc").ConfigureAwait(false));
 	}
@@ -92,8 +93,8 @@ public sealed class ViewSynchronizerTests
 	{
 		var fixture = new TestHost();
 
-		fixture.Register(new FakeWorkspaceView("other") { HasPendingEdits = true }, documentId: "other");
-		fixture.Register(new FakeWorkspaceView("clean"));
+		fixture.Register(new FakeDocumentView("other") { HasPendingEdits = true }, documentId: "other");
+		fixture.Register(new FakeDocumentView("clean"));
 
 		Assert.IsNull(await fixture.Synchronizer.GetBlockingIssuesAsync("doc").ConfigureAwait(false));
 	}
@@ -103,12 +104,12 @@ public sealed class ViewSynchronizerTests
 	{
 		var fixture = new TestHost();
 
-		FakeWorkspaceView edited = fixture.Register(new FakeWorkspaceView("edited") { HasPendingEdits = true });
-		FakeWorkspaceView clean = fixture.Register(new FakeWorkspaceView("clean"));
+		FakeDocumentView edited = fixture.Register(new FakeDocumentView("edited") { HasPendingEdits = true });
+		FakeDocumentView clean = fixture.Register(new FakeDocumentView("clean"));
 
 		Assert.IsNull(await fixture.Synchronizer.GetBlockingIssuesAsync([clean]).ConfigureAwait(false));
 
-		IReadOnlyList<WorkspaceDocumentViewSynchronizationIssue>? issues = await fixture
+		IReadOnlyList<DocumentViewSynchronizationIssue>? issues = await fixture
 			.Synchronizer.GetBlockingIssuesAsync([edited, clean])
 			.ConfigureAwait(false);
 
@@ -119,18 +120,18 @@ public sealed class ViewSynchronizerTests
 	public async Task GetBlockingIssuesAsync_WithAnUnsynchronizedView_BlocksUnlessTheUnsynchronizedStateIsIgnored()
 	{
 		var fixture = new TestHost();
-		FakeWorkspaceView view = fixture.Register(new FakeWorkspaceView("a"));
-		var failure = new WorkspaceOperationFailure("code", "The view fell behind.");
+		FakeDocumentView view = fixture.Register(new FakeDocumentView("a"));
+		var failure = new DocumentOperationFailure("code", "The view fell behind.");
 
 		fixture.Tracker.RecordFailure(view, failure);
 
-		IReadOnlyList<WorkspaceDocumentViewSynchronizationIssue>? blocking = await fixture
+		IReadOnlyList<DocumentViewSynchronizationIssue>? blocking = await fixture
 			.Synchronizer.GetBlockingIssuesAsync("doc")
 			.ConfigureAwait(false);
 
 		Assert.AreSame(failure, blocking?.Single().Failure);
 
-		IReadOnlyList<WorkspaceDocumentViewSynchronizationIssue>? recovering = await fixture
+		IReadOnlyList<DocumentViewSynchronizationIssue>? recovering = await fixture
 			.Synchronizer.GetBlockingIssuesAsync("doc", includeUnsynchronizedState: false)
 			.ConfigureAwait(false);
 
@@ -141,18 +142,18 @@ public sealed class ViewSynchronizerTests
 	public async Task GetBlockingIssuesAsync_WhenTheStateProbeThrows_ReportsTheProbeFailureAndMarksTheViewUnsynchronized()
 	{
 		var fixture = new TestHost();
-		FakeWorkspaceView view = fixture.Register(new FakeWorkspaceView("a") { ThrowOnStateProbe = true });
+		FakeDocumentView view = fixture.Register(new FakeDocumentView("a") { ThrowOnStateProbe = true });
 
-		IReadOnlyList<WorkspaceDocumentViewSynchronizationIssue>? issues = await fixture
+		IReadOnlyList<DocumentViewSynchronizationIssue>? issues = await fixture
 			.Synchronizer.GetBlockingIssuesAsync("doc", includeUnsynchronizedState: false)
 			.ConfigureAwait(false);
 
-		WorkspaceDocumentViewSynchronizationIssue issue = issues!.Single();
+		DocumentViewSynchronizationIssue issue = issues!.Single();
 
 		Assert.AreEqual("a", issue.ViewId);
-		Assert.AreEqual(WorkspaceViewOperationFailureCodes.ViewStateProbeFailed, issue.Failure?.Code);
+		Assert.AreEqual(DocumentViewOperationFailureCodes.ViewStateProbeFailed, issue.Failure?.Code);
 		Assert.IsInstanceOfType<InvalidOperationException>(issue.Failure?.Exception);
-		Assert.IsTrue(fixture.Tracker.TryGetUnsynchronized(view, out WorkspaceOperationFailure? recorded));
+		Assert.IsTrue(fixture.Tracker.TryGetUnsynchronized(view, out DocumentOperationFailure? recorded));
 		Assert.AreSame(issue.Failure, recorded);
 	}
 
@@ -161,8 +162,8 @@ public sealed class ViewSynchronizerTests
 	{
 		var fixture = new TestHost();
 
-		fixture.Register(new FakeWorkspaceView("a") { HasPendingEdits = true });
-		fixture.Register(new FakeWorkspaceView("b"));
+		fixture.Register(new FakeDocumentView("a") { HasPendingEdits = true });
+		fixture.Register(new FakeDocumentView("b"));
 
 		await fixture.Synchronizer.GetBlockingIssuesAsync("doc").ConfigureAwait(false);
 
@@ -183,9 +184,9 @@ public sealed class ViewSynchronizerTests
 			})
 		);
 
-		fixture.Register(new FakeWorkspaceView("a") { HasPendingEdits = true });
+		fixture.Register(new FakeDocumentView("a") { HasPendingEdits = true });
 
-		Task<IReadOnlyList<WorkspaceDocumentViewSynchronizationIssue>?> pending = fixture.Synchronizer.GetBlockingIssuesAsync("doc");
+		Task<IReadOnlyList<DocumentViewSynchronizationIssue>?> pending = fixture.Synchronizer.GetBlockingIssuesAsync("doc");
 
 		Assert.IsFalse(pending.IsCompleted);
 
@@ -199,10 +200,10 @@ public sealed class ViewSynchronizerTests
 	{
 		var fixture = new TestHost();
 
-		FakeWorkspaceView view = fixture.Register(new FakeWorkspaceView("a"), version: 1);
-		WorkspaceDocumentSnapshot snapshot = TestHost.Snapshot(version: 5);
+		FakeDocumentView view = fixture.Register(new FakeDocumentView("a"), version: 1);
+		DocumentSnapshot snapshot = TestHost.Snapshot(version: 5);
 
-		IReadOnlyList<WorkspaceDocumentViewSynchronizationIssue> issues = await fixture
+		IReadOnlyList<DocumentViewSynchronizationIssue> issues = await fixture
 			.Synchronizer.RefreshViewsAndCollectUnsynchronizedAsync("doc", snapshot)
 			.ConfigureAwait(false);
 
@@ -217,7 +218,7 @@ public sealed class ViewSynchronizerTests
 	public async Task RefreshViewsAndCollectUnsynchronizedAsync_SkipsASynchronizedViewThatIsCurrent()
 	{
 		var fixture = new TestHost();
-		FakeWorkspaceView view = fixture.Register(new FakeWorkspaceView("a"), version: 5);
+		FakeDocumentView view = fixture.Register(new FakeDocumentView("a"), version: 5);
 
 		await fixture.Synchronizer.RefreshViewsAndCollectUnsynchronizedAsync("doc", TestHost.Snapshot(version: 5)).ConfigureAwait(false);
 
@@ -228,11 +229,11 @@ public sealed class ViewSynchronizerTests
 	public async Task RefreshViewsAndCollectUnsynchronizedAsync_RetriesAnUnsynchronizedViewEvenWhenItsVersionIsCurrent()
 	{
 		var fixture = new TestHost();
-		FakeWorkspaceView view = fixture.Register(new FakeWorkspaceView("a"), version: 5);
+		FakeDocumentView view = fixture.Register(new FakeDocumentView("a"), version: 5);
 
-		fixture.Tracker.RecordFailure(view, new WorkspaceOperationFailure("code", "The view fell behind."));
+		fixture.Tracker.RecordFailure(view, new DocumentOperationFailure("code", "The view fell behind."));
 
-		IReadOnlyList<WorkspaceDocumentViewSynchronizationIssue> issues = await fixture
+		IReadOnlyList<DocumentViewSynchronizationIssue> issues = await fixture
 			.Synchronizer.RefreshViewsAndCollectUnsynchronizedAsync("doc", TestHost.Snapshot(version: 5))
 			.ConfigureAwait(false);
 
@@ -245,9 +246,9 @@ public sealed class ViewSynchronizerTests
 	public async Task RefreshViewsAndCollectUnsynchronizedAsync_SkipsAViewWithPendingEditsAndStillReportsIt()
 	{
 		var fixture = new TestHost();
-		FakeWorkspaceView view = fixture.Register(new FakeWorkspaceView("a") { HasPendingEdits = true }, version: 1);
+		FakeDocumentView view = fixture.Register(new FakeDocumentView("a") { HasPendingEdits = true }, version: 1);
 
-		IReadOnlyList<WorkspaceDocumentViewSynchronizationIssue> issues = await fixture
+		IReadOnlyList<DocumentViewSynchronizationIssue> issues = await fixture
 			.Synchronizer.RefreshViewsAndCollectUnsynchronizedAsync("doc", TestHost.Snapshot(version: 5))
 			.ConfigureAwait(false);
 
@@ -260,19 +261,19 @@ public sealed class ViewSynchronizerTests
 	public async Task RefreshViewsAndCollectUnsynchronizedAsync_WhenARefreshFails_ReportsTheFailureAndKeepsTheViewUnsynchronized()
 	{
 		var fixture = new TestHost();
-		var failure = new WorkspaceOperationFailure("code", "The view could not apply the snapshot.");
+		var failure = new DocumentOperationFailure("code", "The view could not apply the snapshot.");
 
-		FakeWorkspaceView view = fixture.Register(
-			new FakeWorkspaceView("a") { RefreshResult = new(WorkspaceDocumentViewRefreshOutcome.Failed, failure) },
+		FakeDocumentView view = fixture.Register(
+			new FakeDocumentView("a") { RefreshResult = new(DocumentViewRefreshOutcome.Failed, failure) },
 			version: 1
 		);
 
-		IReadOnlyList<WorkspaceDocumentViewSynchronizationIssue> issues = await fixture
+		IReadOnlyList<DocumentViewSynchronizationIssue> issues = await fixture
 			.Synchronizer.RefreshViewsAndCollectUnsynchronizedAsync("doc", TestHost.Snapshot(version: 5))
 			.ConfigureAwait(false);
 
 		Assert.AreSame(failure, issues.Single().Failure);
-		Assert.IsTrue(fixture.Tracker.TryGetUnsynchronized(view, out WorkspaceOperationFailure? recorded));
+		Assert.IsTrue(fixture.Tracker.TryGetUnsynchronized(view, out DocumentOperationFailure? recorded));
 		Assert.AreSame(failure, recorded);
 		Assert.IsTrue(fixture.Tracker.IsBehind(view, TestHost.Snapshot(version: 5)));
 	}
@@ -282,13 +283,13 @@ public sealed class ViewSynchronizerTests
 	{
 		var fixture = new TestHost();
 
-		fixture.Register(new FakeWorkspaceView("a") { ThrowOnRefresh = true }, version: 1);
+		fixture.Register(new FakeDocumentView("a") { ThrowOnRefresh = true }, version: 1);
 
-		IReadOnlyList<WorkspaceDocumentViewSynchronizationIssue> issues = await fixture
+		IReadOnlyList<DocumentViewSynchronizationIssue> issues = await fixture
 			.Synchronizer.RefreshViewsAndCollectUnsynchronizedAsync("doc", TestHost.Snapshot(version: 5))
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceViewOperationFailureCodes.ViewRefreshFailed, issues.Single().Failure?.Code);
+		Assert.AreEqual(DocumentViewOperationFailureCodes.ViewRefreshFailed, issues.Single().Failure?.Code);
 		Assert.IsInstanceOfType<InvalidOperationException>(issues.Single().Failure?.Exception);
 	}
 
@@ -297,12 +298,12 @@ public sealed class ViewSynchronizerTests
 	{
 		var fixture = new TestHost();
 
-		FakeWorkspaceView view = fixture.Register(
-			new FakeWorkspaceView("a") { RefreshResult = new(WorkspaceDocumentViewRefreshOutcome.MarkedStale) },
+		FakeDocumentView view = fixture.Register(
+			new FakeDocumentView("a") { RefreshResult = new(DocumentViewRefreshOutcome.MarkedStale) },
 			version: 1
 		);
 
-		IReadOnlyList<WorkspaceDocumentViewSynchronizationIssue> issues = await fixture
+		IReadOnlyList<DocumentViewSynchronizationIssue> issues = await fixture
 			.Synchronizer.RefreshViewsAndCollectUnsynchronizedAsync("doc", TestHost.Snapshot(version: 5))
 			.ConfigureAwait(false);
 
@@ -315,9 +316,9 @@ public sealed class ViewSynchronizerTests
 	public async Task RefreshViewsAndCollectUnsynchronizedAsync_WhenAViewRefreshes_ClearsItsRecordedFailure()
 	{
 		var fixture = new TestHost();
-		FakeWorkspaceView view = fixture.Register(new FakeWorkspaceView("a"), version: 1);
+		FakeDocumentView view = fixture.Register(new FakeDocumentView("a"), version: 1);
 
-		fixture.Tracker.RecordFailure(view, new WorkspaceOperationFailure("code", "The view fell behind."));
+		fixture.Tracker.RecordFailure(view, new DocumentOperationFailure("code", "The view fell behind."));
 
 		await fixture.Synchronizer.RefreshViewsAndCollectUnsynchronizedAsync("doc", TestHost.Snapshot(version: 5)).ConfigureAwait(false);
 
@@ -329,8 +330,8 @@ public sealed class ViewSynchronizerTests
 	{
 		var fixture = new TestHost();
 
-		fixture.Register(new FakeWorkspaceView("a"), version: 1);
-		fixture.Register(new FakeWorkspaceView("b") { HasConflict = true }, version: 1);
+		fixture.Register(new FakeDocumentView("a"), version: 1);
+		fixture.Register(new FakeDocumentView("b") { HasConflict = true }, version: 1);
 
 		await fixture.Synchronizer.RefreshViewsAndCollectUnsynchronizedAsync("doc", TestHost.Snapshot(version: 5)).ConfigureAwait(false);
 
@@ -342,15 +343,15 @@ public sealed class ViewSynchronizerTests
 	public async Task CollectUnsynchronizedIssuesAsync_ReportsPendingStateAndRecordedFailuresWithoutRefreshing()
 	{
 		var fixture = new TestHost();
-		var failure = new WorkspaceOperationFailure("code", "The view fell behind.");
+		var failure = new DocumentOperationFailure("code", "The view fell behind.");
 
-		FakeWorkspaceView lagging = fixture.Register(new FakeWorkspaceView("lagging"), version: 1);
-		FakeWorkspaceView edited = fixture.Register(new FakeWorkspaceView("edited") { HasPendingEdits = true }, version: 1);
+		FakeDocumentView lagging = fixture.Register(new FakeDocumentView("lagging"), version: 1);
+		FakeDocumentView edited = fixture.Register(new FakeDocumentView("edited") { HasPendingEdits = true }, version: 1);
 
-		fixture.Register(new FakeWorkspaceView("clean"), version: 1);
+		fixture.Register(new FakeDocumentView("clean"), version: 1);
 		fixture.Tracker.RecordFailure(lagging, failure);
 
-		IReadOnlyList<WorkspaceDocumentViewSynchronizationIssue> issues = await fixture
+		IReadOnlyList<DocumentViewSynchronizationIssue> issues = await fixture
 			.Synchronizer.CollectUnsynchronizedIssuesAsync("doc")
 			.ConfigureAwait(false);
 
@@ -363,17 +364,17 @@ public sealed class ViewSynchronizerTests
 	public void RefreshPeerViews_WithACollector_ReceivesTheViewsThatDidNotRefresh()
 	{
 		var fixture = new TestHost();
-		var failure = new WorkspaceOperationFailure("code", "The view could not apply the snapshot.");
+		var failure = new DocumentOperationFailure("code", "The view could not apply the snapshot.");
 
-		FakeWorkspaceView failing = fixture.Register(
-			new FakeWorkspaceView("failing") { RefreshResult = new(WorkspaceDocumentViewRefreshOutcome.Failed, failure) },
+		FakeDocumentView failing = fixture.Register(
+			new FakeDocumentView("failing") { RefreshResult = new(DocumentViewRefreshOutcome.Failed, failure) },
 			version: 1
 		);
 
-		FakeWorkspaceView edited = fixture.Register(new FakeWorkspaceView("edited") { HasPendingEdits = true }, version: 1);
-		FakeWorkspaceView healthy = fixture.Register(new FakeWorkspaceView("healthy"), version: 1);
+		FakeDocumentView edited = fixture.Register(new FakeDocumentView("edited") { HasPendingEdits = true }, version: 1);
+		FakeDocumentView healthy = fixture.Register(new FakeDocumentView("healthy"), version: 1);
 
-		List<WorkspaceDocumentViewSynchronizationIssue> collected = [];
+		List<DocumentViewSynchronizationIssue> collected = [];
 
 		fixture.Synchronizer.RefreshPeerViews([failing, edited, healthy], TestHost.Snapshot(version: 5), collected);
 
@@ -387,13 +388,13 @@ public sealed class ViewSynchronizerTests
 	{
 		var fixture = new TestHost();
 
-		FakeWorkspaceView first = fixture.Register(new FakeWorkspaceView("a"), version: 1);
-		FakeWorkspaceView second = fixture.Register(new FakeWorkspaceView("b"), version: 1);
-		FakeWorkspaceView elsewhere = fixture.Register(new FakeWorkspaceView("c"), documentId: "other", version: 1);
+		FakeDocumentView first = fixture.Register(new FakeDocumentView("a"), version: 1);
+		FakeDocumentView second = fixture.Register(new FakeDocumentView("b"), version: 1);
+		FakeDocumentView elsewhere = fixture.Register(new FakeDocumentView("c"), documentId: "other", version: 1);
 
-		WorkspaceDocumentMutationResult mutation = TestHost.MutationOf(TestHost.Snapshot(version: 7));
+		DocumentMutationResult mutation = TestHost.MutationOf(TestHost.Snapshot(version: 7));
 
-		List<WorkspaceDocumentViewSynchronizationIssue> issues = await fixture
+		List<DocumentViewSynchronizationIssue> issues = await fixture
 			.Synchronizer.AcknowledgeDocumentViewsAsync(mutation)
 			.ConfigureAwait(false);
 
@@ -409,18 +410,18 @@ public sealed class ViewSynchronizerTests
 	public async Task AcknowledgeDocumentViewsAsync_WhenAViewFails_ReportsItAndMarksItUnsynchronized()
 	{
 		var fixture = new TestHost();
-		var failure = new WorkspaceOperationFailure("code", "The view could not adopt the state.");
+		var failure = new DocumentOperationFailure("code", "The view could not adopt the state.");
 
-		FakeWorkspaceView view = fixture.Register(
-			new FakeWorkspaceView("a") { ApplyResult = new(WorkspaceDocumentViewApplyOutcome.Failed, failure) }
+		FakeDocumentView view = fixture.Register(
+			new FakeDocumentView("a") { ApplyResult = new(DocumentViewApplyOutcome.Failed, failure) }
 		);
 
-		List<WorkspaceDocumentViewSynchronizationIssue> issues = await fixture
+		List<DocumentViewSynchronizationIssue> issues = await fixture
 			.Synchronizer.AcknowledgeDocumentViewsAsync(TestHost.MutationOf(TestHost.Snapshot(version: 2)))
 			.ConfigureAwait(false);
 
 		Assert.AreSame(failure, issues.Single().Failure);
-		Assert.IsTrue(fixture.Tracker.TryGetUnsynchronized(view, out WorkspaceOperationFailure? recorded));
+		Assert.IsTrue(fixture.Tracker.TryGetUnsynchronized(view, out DocumentOperationFailure? recorded));
 		Assert.AreSame(failure, recorded);
 	}
 
@@ -428,9 +429,9 @@ public sealed class ViewSynchronizerTests
 	public async Task AcknowledgeDocumentViewsAsync_WithoutASnapshot_AsksNoViewAndNeverDispatches()
 	{
 		var fixture = new TestHost();
-		FakeWorkspaceView view = fixture.Register(new FakeWorkspaceView("a"));
+		FakeDocumentView view = fixture.Register(new FakeDocumentView("a"));
 
-		List<WorkspaceDocumentViewSynchronizationIssue> issues = await fixture
+		List<DocumentViewSynchronizationIssue> issues = await fixture
 			.Synchronizer.AcknowledgeDocumentViewsAsync(TestHost.MutationOf(snapshot: null))
 			.ConfigureAwait(false);
 
@@ -442,12 +443,12 @@ public sealed class ViewSynchronizerTests
 	[TestMethod]
 	public void AcknowledgeApply_WhenTheViewThrows_ReturnsAFailedResultWithTheAcknowledgeFailureCode()
 	{
-		var view = new FakeWorkspaceView("a") { ThrowOnAcknowledgeApply = true };
+		var view = new FakeDocumentView("a") { ThrowOnAcknowledgeApply = true };
 
-		WorkspaceDocumentViewApplyResult result = ViewSynchronizer.AcknowledgeApply(view, TestHost.MutationOf(TestHost.Snapshot()));
+		DocumentViewApplyResult result = ViewSynchronizer.AcknowledgeApply(view, TestHost.MutationOf(TestHost.Snapshot()));
 
-		Assert.AreEqual(WorkspaceDocumentViewApplyOutcome.Failed, result.Outcome);
-		Assert.AreEqual(WorkspaceViewOperationFailureCodes.ViewAcknowledgeFailed, result.Failure?.Code);
+		Assert.AreEqual(DocumentViewApplyOutcome.Failed, result.Outcome);
+		Assert.AreEqual(DocumentViewOperationFailureCodes.ViewAcknowledgeFailed, result.Failure?.Code);
 		Assert.IsInstanceOfType<InvalidOperationException>(result.Failure?.Exception);
 	}
 
@@ -456,18 +457,18 @@ public sealed class ViewSynchronizerTests
 	{
 		var fixture = new TestHost();
 
-		WorkspaceDocumentKey key = new(Guid.NewGuid());
+		DocumentKey key = new(Guid.NewGuid());
 
-		FakeWorkspaceView first = fixture.Register(new FakeWorkspaceView("a"), documentId: "old", key: key);
-		FakeWorkspaceView second = fixture.Register(new FakeWorkspaceView("b"), documentId: "old", key: key);
+		FakeDocumentView first = fixture.Register(new FakeDocumentView("a"), documentId: "old", key: key);
+		FakeDocumentView second = fixture.Register(new FakeDocumentView("b"), documentId: "old", key: key);
 
-		WorkspaceDocumentSnapshot renamed = TestHost.Snapshot("new", version: 2, key);
+		DocumentSnapshot renamed = TestHost.Snapshot("new", version: 2, key);
 
-		WorkspaceDocumentViewSynchronizationResult result = await fixture
+		DocumentViewSynchronizationResult result = await fixture
 			.Synchronizer.SynchronizeIdentitiesAsync("old", key, renamed)
 			.ConfigureAwait(false);
 
-		Assert.AreSame(WorkspaceDocumentViewSynchronizationResult.Synchronized, result);
+		Assert.AreSame(DocumentViewSynchronizationResult.Synchronized, result);
 		Assert.AreEqual("new", fixture.Tracker.GetDocumentId(first));
 		Assert.AreEqual("new", fixture.Tracker.GetDocumentId(second));
 		Assert.AreEqual("old", first.LastIdentityChange?.OldDocumentId);
@@ -481,11 +482,11 @@ public sealed class ViewSynchronizerTests
 	{
 		var fixture = new TestHost();
 
-		WorkspaceDocumentKey renamedKey = new(Guid.NewGuid());
-		WorkspaceDocumentKey reopenedKey = new(Guid.NewGuid());
+		DocumentKey renamedKey = new(Guid.NewGuid());
+		DocumentKey reopenedKey = new(Guid.NewGuid());
 
-		FakeWorkspaceView renamedView = fixture.Register(new FakeWorkspaceView("renamed"), documentId: "path", key: renamedKey);
-		FakeWorkspaceView reopenedView = fixture.Register(new FakeWorkspaceView("reopened"), documentId: "path", key: reopenedKey);
+		FakeDocumentView renamedView = fixture.Register(new FakeDocumentView("renamed"), documentId: "path", key: renamedKey);
+		FakeDocumentView reopenedView = fixture.Register(new FakeDocumentView("reopened"), documentId: "path", key: reopenedKey);
 
 		await fixture
 			.Synchronizer.SynchronizeIdentitiesAsync("path", renamedKey, TestHost.Snapshot("moved", version: 2, key: renamedKey))
@@ -500,23 +501,23 @@ public sealed class ViewSynchronizerTests
 	public async Task SynchronizeIdentitiesAsync_WhenAViewFails_ReportsItAsUnsynchronizedAndKeepsItsRegistration()
 	{
 		var fixture = new TestHost();
-		WorkspaceDocumentKey key = new(Guid.NewGuid());
-		var failure = new WorkspaceOperationFailure("code", "The view rejected the new identity.");
+		DocumentKey key = new(Guid.NewGuid());
+		var failure = new DocumentOperationFailure("code", "The view rejected the new identity.");
 
-		FakeWorkspaceView view = fixture.Register(
-			new FakeWorkspaceView("a") { IdentityResult = new(WorkspaceDocumentViewIdentityOutcome.Failed, failure) },
+		FakeDocumentView view = fixture.Register(
+			new FakeDocumentView("a") { IdentityResult = new(DocumentViewIdentityOutcome.Failed, failure) },
 			documentId: "old",
 			key: key
 		);
 
-		WorkspaceDocumentViewSynchronizationResult result = await fixture
+		DocumentViewSynchronizationResult result = await fixture
 			.Synchronizer.SynchronizeIdentitiesAsync("old", key, TestHost.Snapshot("new", version: 2, key))
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceDocumentViewSynchronizationOutcome.Unsynchronized, result.Outcome);
+		Assert.AreEqual(DocumentViewSynchronizationOutcome.Unsynchronized, result.Outcome);
 		Assert.AreSame(failure, result.Issues.Single().Failure);
 		Assert.AreEqual("old", fixture.Tracker.GetDocumentId(view));
-		Assert.IsTrue(fixture.Tracker.TryGetUnsynchronized(view, out WorkspaceOperationFailure? recorded));
+		Assert.IsTrue(fixture.Tracker.TryGetUnsynchronized(view, out DocumentOperationFailure? recorded));
 		Assert.AreSame(failure, recorded);
 	}
 
@@ -524,15 +525,15 @@ public sealed class ViewSynchronizerTests
 	public async Task SynchronizeIdentitiesAsync_WhenAViewThrows_ReportsTheIdentityUpdateFailureCode()
 	{
 		var fixture = new TestHost();
-		WorkspaceDocumentKey key = new(Guid.NewGuid());
+		DocumentKey key = new(Guid.NewGuid());
 
-		fixture.Register(new FakeWorkspaceView("a") { ThrowOnAcknowledgeIdentity = true }, documentId: "old", key: key);
+		fixture.Register(new FakeDocumentView("a") { ThrowOnAcknowledgeIdentity = true }, documentId: "old", key: key);
 
-		WorkspaceDocumentViewSynchronizationResult result = await fixture
+		DocumentViewSynchronizationResult result = await fixture
 			.Synchronizer.SynchronizeIdentitiesAsync("old", key, TestHost.Snapshot("new", version: 2, key))
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceViewOperationFailureCodes.ViewIdentityUpdateFailed, result.Issues.Single().Failure?.Code);
+		Assert.AreEqual(DocumentViewOperationFailureCodes.ViewIdentityUpdateFailed, result.Issues.Single().Failure?.Code);
 	}
 
 	[TestMethod]
@@ -540,15 +541,15 @@ public sealed class ViewSynchronizerTests
 	{
 		var fixture = new TestHost();
 
-		WorkspaceDocumentKey key = new(Guid.NewGuid());
-		FakeWorkspaceView view = fixture.Register(new FakeWorkspaceView("a"), documentId: "old", key: key);
+		DocumentKey key = new(Guid.NewGuid());
+		FakeDocumentView view = fixture.Register(new FakeDocumentView("a"), documentId: "old", key: key);
 
-		fixture.Tracker.RecordFailure(view, new WorkspaceOperationFailure("code", "The view fell behind."));
+		fixture.Tracker.RecordFailure(view, new DocumentOperationFailure("code", "The view fell behind."));
 
-		WorkspaceDocumentSnapshot renamed = TestHost.Snapshot("new", version: 2, key);
-		List<WorkspaceDocumentViewSynchronizationIssue> issues = [];
+		DocumentSnapshot renamed = TestHost.Snapshot("new", version: 2, key);
+		List<DocumentViewSynchronizationIssue> issues = [];
 
-		fixture.Synchronizer.AcknowledgeIdentity(view, new WorkspaceDocumentViewIdentityChange(key, "old", renamed), issues);
+		fixture.Synchronizer.AcknowledgeIdentity(view, new DocumentViewIdentityChange(key, "old", renamed), issues);
 
 		Assert.IsEmpty(issues);
 		Assert.IsFalse(fixture.Tracker.IsMarkedUnsynchronized(view));
@@ -560,10 +561,10 @@ public sealed class ViewSynchronizerTests
 	{
 		var fixture = new TestHost();
 
-		WorkspaceDocumentKey key = new(Guid.NewGuid());
+		DocumentKey key = new(Guid.NewGuid());
 
-		fixture.Register(new FakeWorkspaceView("a"), documentId: "old", key: key);
-		fixture.Register(new FakeWorkspaceView("b"), documentId: "old", key: key);
+		fixture.Register(new FakeDocumentView("a"), documentId: "old", key: key);
+		fixture.Register(new FakeDocumentView("b"), documentId: "old", key: key);
 
 		await fixture.Synchronizer.SynchronizeIdentitiesAsync("old", key, TestHost.Snapshot("new", version: 2, key)).ConfigureAwait(false);
 
@@ -576,8 +577,8 @@ public sealed class ViewSynchronizerTests
 	{
 		var fixture = new TestHost();
 
-		fixture.Register(new FakeWorkspaceView("a"));
-		fixture.Register(new FakeWorkspaceView("b") { ApplyResult = new(WorkspaceDocumentViewApplyOutcome.Failed) });
+		fixture.Register(new FakeDocumentView("a"));
+		fixture.Register(new FakeDocumentView("b") { ApplyResult = new(DocumentViewApplyOutcome.Failed) });
 
 		await fixture.Synchronizer.AcknowledgeDocumentViewsAsync(TestHost.MutationOf(TestHost.Snapshot(version: 2))).ConfigureAwait(false);
 
@@ -589,37 +590,37 @@ public sealed class ViewSynchronizerTests
 	public void RefreshPeerViews_WhenTheStateProbeThrows_RecordsTheProbeFailureAndReportsIt()
 	{
 		var fixture = new TestHost();
-		List<WorkspaceDocumentViewSynchronizationIssue> collected = [];
+		List<DocumentViewSynchronizationIssue> collected = [];
 
-		FakeWorkspaceView view = fixture.Register(new FakeWorkspaceView("a") { ThrowOnStateProbe = true }, version: 1);
+		FakeDocumentView view = fixture.Register(new FakeDocumentView("a") { ThrowOnStateProbe = true }, version: 1);
 
 		fixture.Synchronizer.RefreshPeerViews([view], TestHost.Snapshot(version: 5), collected);
 
-		WorkspaceDocumentViewSynchronizationIssue issue = collected.Single();
+		DocumentViewSynchronizationIssue issue = collected.Single();
 
-		Assert.AreEqual(WorkspaceViewOperationFailureCodes.ViewStateProbeFailed, issue.Failure?.Code);
+		Assert.AreEqual(DocumentViewOperationFailureCodes.ViewStateProbeFailed, issue.Failure?.Code);
 		Assert.AreEqual(0, view.RefreshCount);
-		Assert.IsTrue(fixture.Tracker.TryGetUnsynchronized(view, out WorkspaceOperationFailure? recorded));
+		Assert.IsTrue(fixture.Tracker.TryGetUnsynchronized(view, out DocumentOperationFailure? recorded));
 		Assert.AreSame(issue.Failure, recorded);
 	}
 
 	[TestMethod]
 	public void ComposeSynchronization_WithoutIssues_IsTheSynchronizedResult() =>
-		Assert.AreSame(WorkspaceDocumentViewSynchronizationResult.Synchronized, ViewSynchronizer.ComposeSynchronization([]));
+		Assert.AreSame(DocumentViewSynchronizationResult.Synchronized, ViewSynchronizer.ComposeSynchronization([]));
 
 	[TestMethod]
 	public void ComposeSynchronization_WithIssues_IsUnsynchronizedAndNormalized()
 	{
-		var failure = new WorkspaceOperationFailure("code", "The view failed.");
+		var failure = new DocumentOperationFailure("code", "The view failed.");
 
-		WorkspaceDocumentViewSynchronizationResult result = ViewSynchronizer.ComposeSynchronization([
-			new WorkspaceDocumentViewSynchronizationIssue("b"),
-			new WorkspaceDocumentViewSynchronizationIssue("a"),
-			new WorkspaceDocumentViewSynchronizationIssue("B"),
-			new WorkspaceDocumentViewSynchronizationIssue("b", failure),
+		DocumentViewSynchronizationResult result = ViewSynchronizer.ComposeSynchronization([
+			new DocumentViewSynchronizationIssue("b"),
+			new DocumentViewSynchronizationIssue("a"),
+			new DocumentViewSynchronizationIssue("B"),
+			new DocumentViewSynchronizationIssue("b", failure),
 		]);
 
-		Assert.AreEqual(WorkspaceDocumentViewSynchronizationOutcome.Unsynchronized, result.Outcome);
+		Assert.AreEqual(DocumentViewSynchronizationOutcome.Unsynchronized, result.Outcome);
 		Assert.AreSequenceEqual(["B", "a", "b"], result.Issues.Select(issue => issue.ViewId));
 		Assert.AreSame(failure, result.Issues.Single(issue => issue.ViewId == "b").Failure);
 	}
@@ -627,13 +628,13 @@ public sealed class ViewSynchronizerTests
 	[TestMethod]
 	public void Blocked_NormalizesTheIssuesLikeTheUnsynchronizedResult()
 	{
-		var result = WorkspaceDocumentViewSynchronizationResult.Blocked([
-			new WorkspaceDocumentViewSynchronizationIssue("b"),
-			new WorkspaceDocumentViewSynchronizationIssue("a"),
-			new WorkspaceDocumentViewSynchronizationIssue("b"),
+		var result = DocumentViewSynchronizationResult.Blocked([
+			new DocumentViewSynchronizationIssue("b"),
+			new DocumentViewSynchronizationIssue("a"),
+			new DocumentViewSynchronizationIssue("b"),
 		]);
 
-		Assert.AreEqual(WorkspaceDocumentViewSynchronizationOutcome.Blocked, result.Outcome);
+		Assert.AreEqual(DocumentViewSynchronizationOutcome.Blocked, result.Outcome);
 		Assert.AreSequenceEqual(["a", "b"], result.Issues.Select(issue => issue.ViewId));
 	}
 
@@ -642,12 +643,12 @@ public sealed class ViewSynchronizerTests
 	{
 		var fixture = new TestHost();
 
-		FakeWorkspaceView first = fixture.Register(new FakeWorkspaceView("a"), documentId: "one");
-		FakeWorkspaceView second = fixture.Register(new FakeWorkspaceView("b"), documentId: "one");
-		FakeWorkspaceView third = fixture.Register(new FakeWorkspaceView("c"), documentId: "two");
+		FakeDocumentView first = fixture.Register(new FakeDocumentView("a"), documentId: "one");
+		FakeDocumentView second = fixture.Register(new FakeDocumentView("b"), documentId: "one");
+		FakeDocumentView third = fixture.Register(new FakeDocumentView("c"), documentId: "two");
 
-		WorkspaceDocumentSnapshot one = TestHost.Snapshot("one");
-		WorkspaceDocumentSnapshot two = TestHost.Snapshot("two");
+		DocumentSnapshot one = TestHost.Snapshot("one");
+		DocumentSnapshot two = TestHost.Snapshot("two");
 
 		List<ViewSnapshotPair> pairs = fixture.Synchronizer.GetSnapshotPairs([one, two, one]);
 
@@ -660,12 +661,12 @@ public sealed class ViewSynchronizerTests
 	[TestMethod]
 	public void TryGetViewDocumentKey_ReturnsTheKeyOnlyForAViewThatReportsOne()
 	{
-		WorkspaceDocumentKey key = new(Guid.NewGuid());
+		DocumentKey key = new(Guid.NewGuid());
 
-		Assert.IsTrue(ViewSynchronizer.TryGetViewDocumentKey(new FakeWorkspaceView("a") { DocumentKey = key }, out WorkspaceDocumentKey? reported));
+		Assert.IsTrue(ViewSynchronizer.TryGetViewDocumentKey(new FakeDocumentView("a") { DocumentKey = key }, out DocumentKey? reported));
 		Assert.AreEqual(key, reported);
 
-		Assert.IsFalse(ViewSynchronizer.TryGetViewDocumentKey(new FakeWorkspaceView("b"), out _));
-		Assert.IsFalse(ViewSynchronizer.TryGetViewDocumentKey(new FakeWorkspaceView("c") { ThrowOnDocumentKey = true }, out _));
+		Assert.IsFalse(ViewSynchronizer.TryGetViewDocumentKey(new FakeDocumentView("b"), out _));
+		Assert.IsFalse(ViewSynchronizer.TryGetViewDocumentKey(new FakeDocumentView("c") { ThrowOnDocumentKey = true }, out _));
 	}
 }

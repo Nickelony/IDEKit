@@ -65,7 +65,7 @@ Placement rules a new binding follows:
   `MarkdownCodeBlock.NormalizedCode`.
 - The shared Markdown binding tree holds only the files that name an engine type, because each Markdown `.csproj`
   links the whole tree with one wildcard.
-- Test hooks stay in their own `*TestHooks.cs` file, for example `WorkspaceDocumentStoreTestHooks`, even
+- Test hooks stay in their own `*TestHooks.cs` file, for example `DocumentStoreTestHooks`, even
   when the type has a single member; do not fold them into the shipping type's file.
 - A hook marks an interleaving point only. State that a test reads is an `internal` property of its owner
   (`CompletionPresenter.IsTooltipUpdatePending`), a dependency that a test replaces is a constructor

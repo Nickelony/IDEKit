@@ -1,3 +1,5 @@
+using Nickelony.CodeKit.Documents.Failures;
+
 namespace Nickelony.CodeKit.Documents.Replacement;
 
 /// <summary>Describes one target's prepared and runtime application state.</summary>
@@ -48,5 +50,5 @@ public sealed record DocumentReplacementTargetResult
 	public required DocumentReplacementTargetOutcome Outcome { get; init; }
 
 	/// <summary>The target-specific failure detail, when available.</summary>
-	public WorkspaceOperationFailure? Failure { get; init; }
+	public DocumentOperationFailure? Failure { get; init; }
 }

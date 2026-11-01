@@ -21,7 +21,7 @@ public sealed class FileStampReaderTests
 
 		await File.WriteAllBytesAsync(path, bytes, TestContext.CancellationToken);
 
-		WorkspaceFileReadResult result = await FileStampReader.ReadAsync(path, TestContext.CancellationToken);
+		FileReadResult result = await FileStampReader.ReadAsync(path, TestContext.CancellationToken);
 
 		Assert.IsTrue(result.OnDiskStamp.Exists);
 		Assert.AreEqual(bytes.Length, result.OnDiskStamp.Length);
@@ -37,7 +37,7 @@ public sealed class FileStampReaderTests
 		string path = Path.Combine(temp.Path, "empty.txt");
 		await File.WriteAllBytesAsync(path, [], TestContext.CancellationToken);
 
-		WorkspaceFileReadResult result = await FileStampReader.ReadAsync(path, TestContext.CancellationToken);
+		FileReadResult result = await FileStampReader.ReadAsync(path, TestContext.CancellationToken);
 
 		Assert.AreEqual(0, result.OnDiskStamp.Length);
 		Assert.AreEqual(HashOf([]), result.OnDiskStamp.ContentHash);
@@ -79,7 +79,7 @@ public sealed class FileStampReaderTests
 		{
 			for (int attempt = 0; attempt < 300; attempt++)
 			{
-				WorkspaceFileReadResult result = await FileStampReader.ReadAsync(path, TestContext.CancellationToken);
+				FileReadResult result = await FileStampReader.ReadAsync(path, TestContext.CancellationToken);
 				ReadOnlyMemory<byte> bytes = result.RawBytes!.Value;
 
 				Assert.AreEqual(bytes.Length, result.OnDiskStamp.Length, $"attempt {attempt}");
@@ -101,7 +101,7 @@ public sealed class FileStampReaderTests
 		await File.WriteAllTextAsync(path, "content", TestContext.CancellationToken);
 
 		FileStamp captured = await FileStampReader.CaptureAsync(path, TestContext.CancellationToken);
-		WorkspaceFileReadResult read = await FileStampReader.ReadAsync(path, TestContext.CancellationToken);
+		FileReadResult read = await FileStampReader.ReadAsync(path, TestContext.CancellationToken);
 
 		Assert.AreEqual(read.OnDiskStamp, captured);
 		Assert.AreEqual(HashOf("content"u8), captured.ContentHash);
@@ -112,8 +112,8 @@ public sealed class FileStampReaderTests
 	{
 		using var temp = new TemporaryDirectory();
 
-		WorkspaceFileReadResult missing = await FileStampReader.ReadAsync(Path.Combine(temp.Path, "absent.txt"), TestContext.CancellationToken);
-		WorkspaceFileReadResult directory = await FileStampReader.ReadAsync(temp.Path, TestContext.CancellationToken);
+		FileReadResult missing = await FileStampReader.ReadAsync(Path.Combine(temp.Path, "absent.txt"), TestContext.CancellationToken);
+		FileReadResult directory = await FileStampReader.ReadAsync(temp.Path, TestContext.CancellationToken);
 
 		Assert.AreEqual(FileStamp.Missing, missing.OnDiskStamp);
 		Assert.IsFalse(missing.IsDirectory);

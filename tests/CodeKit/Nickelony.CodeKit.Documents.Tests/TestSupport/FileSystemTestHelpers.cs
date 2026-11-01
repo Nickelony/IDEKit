@@ -14,16 +14,16 @@ internal static class FileSystemTestHelpers
 	internal const int GenericIOFailure = unchecked((int)0x80131620);
 
 	/// <summary>The local operations, with the given operations substituted.</summary>
-	internal static WorkspaceFileSystemPrimitives Primitives(
+	internal static FileSystemPrimitives Primitives(
 		Action<string, string>? replace = null,
 		Action<string, string>? moveFile = null,
 		Action<string, string>? moveDirectory = null,
 		Action<string>? deleteFile = null
 	)
 	{
-		WorkspaceFileSystemPrimitives local = WorkspaceFileSystemPrimitives.Default;
+		FileSystemPrimitives local = FileSystemPrimitives.Default;
 
-		return new WorkspaceFileSystemPrimitives(
+		return new FileSystemPrimitives(
 			Replace: replace ?? local.Replace,
 			MoveFile: moveFile ?? local.MoveFile,
 			MoveDirectory: moveDirectory ?? local.MoveDirectory,

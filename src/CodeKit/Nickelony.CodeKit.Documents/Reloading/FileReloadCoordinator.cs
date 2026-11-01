@@ -26,7 +26,7 @@ public sealed class FileReloadCoordinator<TDecision>
 {
 	private readonly object _lock = new();
 	private readonly FileReloadHooks<TDecision> _hooks;
-	private readonly IWorkspaceDocumentReader _documents;
+	private readonly IDocumentReader _documents;
 	private readonly Queue<string> _pendingFileReloads = new();
 	private readonly HashSet<string> _queuedPaths;
 
@@ -41,7 +41,7 @@ public sealed class FileReloadCoordinator<TDecision>
 	/// or <see cref="FileReloadHooks{TDecision}.ResolveConflict"/> is supplied while <see cref="FileReloadHooks{TDecision}.DecideReload"/>
 	/// is <see langword="null"/>.
 	/// </exception>
-	public FileReloadCoordinator(IWorkspaceDocumentReader documents, FileReloadHooks<TDecision> hooks)
+	public FileReloadCoordinator(IDocumentReader documents, FileReloadHooks<TDecision> hooks)
 	{
 		ArgumentNullException.ThrowIfNull(documents);
 		ArgumentNullException.ThrowIfNull(hooks);
@@ -100,10 +100,10 @@ public sealed class FileReloadCoordinator<TDecision>
 	/// <exception cref="OperationCanceledException">The pass or the wait was canceled; the files not reloaded yet stay queued.</exception>
 	/// <remarks>
 	/// Reloaded and unchanged results are not reported as failures.
-	/// Only <see cref="WorkspaceDocumentConflictResolutionOutcome.ResolvedWithDisk"/>
-	/// or <see cref="WorkspaceDocumentConflictResolutionOutcome.ResolvedWithLogical"/>
+	/// Only <see cref="DocumentConflictResolutionOutcome.ResolvedWithDisk"/>
+	/// or <see cref="DocumentConflictResolutionOutcome.ResolvedWithLogical"/>
 	/// resolves a conflict; any other outcome, including <see langword="null"/>, is reported as the original conflict result.
-	/// A <see cref="WorkspaceDocumentReloadOutcome.Canceled"/> result, for example of a disposed store, stops the pass without being a failure,
+	/// A <see cref="DocumentReloadOutcome.Canceled"/> result, for example of a disposed store, stops the pass without being a failure,
 	/// and a hook exception faults the pass; both leave the file and the files after it queued.
 	/// </remarks>
 	public Task ProcessQueuedFilesAsync(CancellationToken cancellationToken = default)
@@ -200,29 +200,29 @@ public sealed class FileReloadCoordinator<TDecision>
 	// Returns true when the pass must stop without reporting a failure: a result whose outcome is Canceled is not a per-file failure.
 	private async Task<bool> ProcessFileAsync(string filePath, CancellationToken cancellationToken)
 	{
-		WorkspaceDocumentReloadResult result = await _hooks.ReloadDocument(filePath, cancellationToken).ConfigureAwait(false);
+		DocumentReloadResult result = await _hooks.ReloadDocument(filePath, cancellationToken).ConfigureAwait(false);
 
-		if (result.Outcome is WorkspaceDocumentReloadOutcome.Reloaded or WorkspaceDocumentReloadOutcome.Unchanged)
+		if (result.Outcome is DocumentReloadOutcome.Reloaded or DocumentReloadOutcome.Unchanged)
 			return false;
 
-		if (result.Outcome == WorkspaceDocumentReloadOutcome.Canceled)
+		if (result.Outcome == DocumentReloadOutcome.Canceled)
 			return true;
 
 		// The decision callback exists to feed a resolution decision, so it is skipped when no resolver
 		// consumes the answer: asking for a decision that is then discarded would confuse the user.
 		if (
-			result.Outcome == WorkspaceDocumentReloadOutcome.ExternalFileConflict
+			result.Outcome == DocumentReloadOutcome.ExternalFileConflict
 			&& _hooks.ResolveConflict is { } resolveConflict
 			&& _hooks.DecideReload is { } decideReload
 		)
 		{
 			TDecision choice = await decideReload(result, cancellationToken).ConfigureAwait(false);
-			WorkspaceDocumentConflictResolutionResult? resolution = await resolveConflict(result, choice, cancellationToken).ConfigureAwait(false);
+			DocumentConflictResolutionResult? resolution = await resolveConflict(result, choice, cancellationToken).ConfigureAwait(false);
 
 			if (
 				resolution?.Outcome
-				is WorkspaceDocumentConflictResolutionOutcome.ResolvedWithDisk
-					or WorkspaceDocumentConflictResolutionOutcome.ResolvedWithLogical
+				is DocumentConflictResolutionOutcome.ResolvedWithDisk
+					or DocumentConflictResolutionOutcome.ResolvedWithLogical
 			)
 			{
 				return false;

@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
 
 namespace Nickelony.CodeKit.Documents;
@@ -8,7 +9,7 @@ namespace Nickelony.CodeKit.Documents;
 // differ only in how they map these states, so the read and its failure mapping live in StampedFileWorker.
 internal readonly struct DocumentReadResult
 {
-	private DocumentReadResult(WorkspaceFileReadResult? file, WorkspaceOperationFailure? failure, bool isCanceled)
+	private DocumentReadResult(FileReadResult? file, DocumentOperationFailure? failure, bool isCanceled)
 	{
 		File = file;
 		Failure = failure;
@@ -16,10 +17,10 @@ internal readonly struct DocumentReadResult
 	}
 
 	// The read result when the file was read; otherwise, null.
-	internal WorkspaceFileReadResult? File { get; }
+	internal FileReadResult? File { get; }
 
 	// The failure to report when the read failed; otherwise, null.
-	internal WorkspaceOperationFailure? Failure { get; }
+	internal DocumentOperationFailure? Failure { get; }
 
 	// Indicates whether the file was read, which makes File available.
 	[MemberNotNullWhen(true, nameof(File))]
@@ -27,9 +28,9 @@ internal readonly struct DocumentReadResult
 
 	internal bool IsCanceled { get; }
 
-	internal static DocumentReadResult Read(WorkspaceFileReadResult file) => new(file, failure: null, isCanceled: false);
+	internal static DocumentReadResult Read(FileReadResult file) => new(file, failure: null, isCanceled: false);
 
-	internal static DocumentReadResult Failed(WorkspaceOperationFailure failure) => new(file: null, failure, isCanceled: false);
+	internal static DocumentReadResult Failed(DocumentOperationFailure failure) => new(file: null, failure, isCanceled: false);
 
 	internal static DocumentReadResult Canceled() => new(file: null, failure: null, isCanceled: true);
 }

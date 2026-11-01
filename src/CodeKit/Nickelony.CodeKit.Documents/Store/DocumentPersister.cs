@@ -1,5 +1,6 @@
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
-using static Nickelony.CodeKit.Documents.WorkspaceDocumentResultFactory;
+using static Nickelony.CodeKit.Documents.DocumentResultFactory;
 
 namespace Nickelony.CodeKit.Documents;
 
@@ -15,7 +16,7 @@ internal sealed class DocumentPersister
 	private readonly object _syncRoot;
 	private readonly OperationGate _operationGate;
 	private readonly AdmittedOperationRunner _runner;
-	private readonly IWorkspaceFileSystem _fileSystem;
+	private readonly IDocumentFileSystem _fileSystem;
 	private readonly StampedFileWorker _io;
 	private readonly StoreLifetime _lifetime;
 
@@ -29,7 +30,7 @@ internal sealed class DocumentPersister
 		object syncRoot,
 		OperationGate operationGate,
 		AdmittedOperationRunner runner,
-		IWorkspaceFileSystem fileSystem,
+		IDocumentFileSystem fileSystem,
 		StampedFileWorker io,
 		StoreLifetime lifetime
 	)
@@ -50,24 +51,24 @@ internal sealed class DocumentPersister
 	/// <param name="cancellationToken">A token that can cancel the commit.</param>
 	/// <returns>The outcome and the snapshot of the document after the commit.</returns>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
-	internal Task<WorkspaceDocumentCommitResult> CommitAsync(
-		WorkspaceDocumentCommitRequest request,
+	internal Task<DocumentCommitResult> CommitAsync(
+		DocumentCommitRequest request,
 		bool forceWrite,
 		CancellationToken cancellationToken
 	)
 	{
 		return _runner.RunAsync(
-			new AdmittedOperationDescriptor<WorkspaceDocumentCommitResult>
+			new AdmittedOperationDescriptor<DocumentCommitResult>
 			{
 				Identity = request.Identity,
 
 				CreateRefusal = begin =>
-					WorkspaceOutcomeConversion.ToFailureResult(
+					DocumentOutcomeConversion.ToFailureResult(
 						begin,
-						documentNotFound: WorkspaceDocumentCommitOutcome.DocumentNotFound,
-						staleDocumentInstance: WorkspaceDocumentCommitOutcome.StaleDocumentInstance,
-						staleDocument: WorkspaceDocumentCommitOutcome.StaleDocument,
-						operationInProgress: WorkspaceDocumentCommitOutcome.OperationInProgress,
+						documentNotFound: DocumentCommitOutcome.DocumentNotFound,
+						staleDocumentInstance: DocumentCommitOutcome.StaleDocumentInstance,
+						staleDocument: DocumentCommitOutcome.StaleDocument,
+						operationInProgress: DocumentCommitOutcome.OperationInProgress,
 						factory: (outcome, snapshot) => CreateCommitResult(request, outcome, snapshot)
 					),
 
@@ -76,7 +77,7 @@ internal sealed class DocumentPersister
 				CreateCanceled = document =>
 				{
 					lock (_syncRoot)
-						return CreateCommitResult(request, WorkspaceDocumentCommitOutcome.Canceled, CreateSnapshot(document));
+						return CreateCommitResult(request, DocumentCommitOutcome.Canceled, CreateSnapshot(document));
 				},
 
 				CreateFaulted = (document, exception) =>
@@ -85,11 +86,11 @@ internal sealed class DocumentPersister
 					{
 						return CreateCommitResult(
 							request,
-							outcome: WorkspaceDocumentCommitOutcome.WriteFailed,
+							outcome: DocumentCommitOutcome.WriteFailed,
 							snapshot: CreateSnapshot(document),
 
-							failure: new WorkspaceOperationFailure(
-								WorkspaceOperationFailureCodes.ClassifyWriteFailure(exception),
+							failure: new DocumentOperationFailure(
+								DocumentOperationFailureCodes.ClassifyWriteFailure(exception),
 								exception.Message,
 								exception
 							)
@@ -107,21 +108,21 @@ internal sealed class DocumentPersister
 	/// <param name="cancellationToken">A token that can cancel the reload.</param>
 	/// <returns>The outcome and the snapshot of the document after the reload.</returns>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
-	internal Task<WorkspaceDocumentReloadResult> ReloadAsync(WorkspaceDocumentReloadRequest request, CancellationToken cancellationToken)
+	internal Task<DocumentReloadResult> ReloadAsync(DocumentReloadRequest request, CancellationToken cancellationToken)
 	{
 		return _runner.RunAsync(
-			new AdmittedOperationDescriptor<WorkspaceDocumentReloadResult>
+			new AdmittedOperationDescriptor<DocumentReloadResult>
 			{
 				Identity = request.Identity,
 				Cancellation = AdmittedOperationCancellationMode.Caller,
 
 				CreateRefusal = begin =>
-					WorkspaceOutcomeConversion.ToFailureResult(
+					DocumentOutcomeConversion.ToFailureResult(
 						begin,
-						documentNotFound: WorkspaceDocumentReloadOutcome.DocumentNotFound,
-						staleDocumentInstance: WorkspaceDocumentReloadOutcome.StaleDocumentInstance,
-						staleDocument: WorkspaceDocumentReloadOutcome.StaleDocument,
-						operationInProgress: WorkspaceDocumentReloadOutcome.OperationInProgress,
+						documentNotFound: DocumentReloadOutcome.DocumentNotFound,
+						staleDocumentInstance: DocumentReloadOutcome.StaleDocumentInstance,
+						staleDocument: DocumentReloadOutcome.StaleDocument,
+						operationInProgress: DocumentReloadOutcome.OperationInProgress,
 						factory: (outcome, snapshot) => CreateReloadResult(request, outcome, snapshot)
 					),
 
@@ -139,8 +140,8 @@ internal sealed class DocumentPersister
 	/// <returns>The outcome and the snapshot of the document after the resolution.</returns>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">The request names a choice that is not defined.</exception>
-	internal async Task<WorkspaceDocumentConflictResolutionResult> ResolveExternalConflictAsync(
-		WorkspaceDocumentConflictResolutionRequest request,
+	internal async Task<DocumentConflictResolutionResult> ResolveExternalConflictAsync(
+		DocumentConflictResolutionRequest request,
 		CancellationToken cancellationToken
 	)
 	{
@@ -148,29 +149,29 @@ internal sealed class DocumentPersister
 		// caller's unsaved logical content without an explicit decision.
 		if (
 			request.Mode
-			is not (WorkspaceDocumentConflictResolutionMode.ResolveWithLogical or WorkspaceDocumentConflictResolutionMode.ResolveWithDisk)
+			is not (DocumentConflictResolutionMode.ResolveWithLogical or DocumentConflictResolutionMode.ResolveWithDisk)
 		)
 		{
 			throw new ArgumentOutOfRangeException(nameof(request), request.Mode, "The conflict resolution mode is not a defined value.");
 		}
 
-		if (request.Mode == WorkspaceDocumentConflictResolutionMode.ResolveWithLogical)
+		if (request.Mode == DocumentConflictResolutionMode.ResolveWithLogical)
 			return await ResolveWithLogicalAsync(request, cancellationToken).ConfigureAwait(false);
 
 		return await _runner
 			.RunAsync(
-				new AdmittedOperationDescriptor<WorkspaceDocumentConflictResolutionResult>
+				new AdmittedOperationDescriptor<DocumentConflictResolutionResult>
 				{
 					Identity = request.Identity,
 					Cancellation = AdmittedOperationCancellationMode.Caller,
 
 					CreateRefusal = begin =>
-						WorkspaceOutcomeConversion.ToFailureResult(
+						DocumentOutcomeConversion.ToFailureResult(
 							begin,
-							documentNotFound: WorkspaceDocumentConflictResolutionOutcome.DocumentNotFound,
-							staleDocumentInstance: WorkspaceDocumentConflictResolutionOutcome.StaleDocumentInstance,
-							staleDocument: WorkspaceDocumentConflictResolutionOutcome.StaleDocument,
-							operationInProgress: WorkspaceDocumentConflictResolutionOutcome.OperationInProgress,
+							documentNotFound: DocumentConflictResolutionOutcome.DocumentNotFound,
+							staleDocumentInstance: DocumentConflictResolutionOutcome.StaleDocumentInstance,
+							staleDocument: DocumentConflictResolutionOutcome.StaleDocument,
+							operationInProgress: DocumentConflictResolutionOutcome.OperationInProgress,
 							factory: (outcome, snapshot) => CreateConflictResolutionResult(request, outcome, snapshot)
 						),
 
@@ -182,15 +183,15 @@ internal sealed class DocumentPersister
 			.ConfigureAwait(false);
 	}
 
-	private async Task<WorkspaceDocumentCommitResult> WriteAsync(
-		WorkspaceDocumentCommitRequest request,
+	private async Task<DocumentCommitResult> WriteAsync(
+		DocumentCommitRequest request,
 		bool forceWrite,
 		AdmittedOperation operation,
 		CancellationToken cancellationToken
 	)
 	{
 		LogicalDocument document = operation.Document;
-		WorkspaceDocumentSnapshot capturedSnapshot = operation.CapturedSnapshot;
+		DocumentSnapshot capturedSnapshot = operation.CapturedSnapshot;
 
 		// The conditional replacement validates the caller's expected stamp against its own capture,
 		// so an accepted commit that writes reads and hashes the file once. A clean tracked document
@@ -198,7 +199,7 @@ internal sealed class DocumentPersister
 		if (!forceWrite && !capturedSnapshot.IsDirty && capturedSnapshot.ExistsOnDisk)
 			return ResolveCleanCommitNoOp(request, document, capturedSnapshot);
 
-		(WorkspaceFileReplacementResult? replacement, FileStamp? resolvedStamp, WorkspaceOperationFailure? stampFailure) =
+		(FileReplacementResult? replacement, FileStamp? resolvedStamp, DocumentOperationFailure? stampFailure) =
 			await _io.WriteReplacementAsync(
 					documentId: capturedSnapshot.DocumentId,
 					content: capturedSnapshot.Content,
@@ -208,14 +209,14 @@ internal sealed class DocumentPersister
 				)
 				.ConfigureAwait(false);
 
-		if (replacement.Outcome == WorkspaceFileReplacementOutcome.Replaced)
+		if (replacement.Outcome == FileReplacementOutcome.Replaced)
 		{
 			if (resolvedStamp is null)
 			{
 				return CreateCurrentCommitResult(
 					request,
 					document,
-					outcome: WorkspaceDocumentCommitOutcome.ReplacementStateUnknown,
+					outcome: DocumentCommitOutcome.ReplacementStateUnknown,
 					observedOnDiskStamp: null,
 					failure: stampFailure
 				);
@@ -226,26 +227,26 @@ internal sealed class DocumentPersister
 
 		return replacement.Outcome switch
 		{
-			WorkspaceFileReplacementOutcome.ExternalFileConflict => UpdateObservedConflict(request, document, replacement.ObservedOnDiskStamp),
+			FileReplacementOutcome.ExternalFileConflict => UpdateObservedConflict(request, document, replacement.ObservedOnDiskStamp),
 
-			WorkspaceFileReplacementOutcome.Canceled => CreateCommitResult(
+			FileReplacementOutcome.Canceled => CreateCommitResult(
 				request,
-				WorkspaceDocumentCommitOutcome.Canceled,
+				DocumentCommitOutcome.Canceled,
 				CreateSnapshotUnderLock(_syncRoot, document)
 			),
 
-			WorkspaceFileReplacementOutcome.DestinationExists => CreateCurrentCommitResult(
+			FileReplacementOutcome.DestinationExists => CreateCurrentCommitResult(
 				request,
 				document,
-				outcome: WorkspaceDocumentCommitOutcome.WriteFailed,
+				outcome: DocumentCommitOutcome.WriteFailed,
 				observedOnDiskStamp: replacement.ObservedOnDiskStamp,
 				failure: replacement.Failure
 			),
 
-			WorkspaceFileReplacementOutcome.ReplacementStateUnknown => CreateCurrentCommitResult(
+			FileReplacementOutcome.ReplacementStateUnknown => CreateCurrentCommitResult(
 				request,
 				document,
-				outcome: WorkspaceDocumentCommitOutcome.ReplacementStateUnknown,
+				outcome: DocumentCommitOutcome.ReplacementStateUnknown,
 				observedOnDiskStamp: replacement.ObservedOnDiskStamp,
 				failure: replacement.Failure
 			),
@@ -253,7 +254,7 @@ internal sealed class DocumentPersister
 			_ => CreateCurrentCommitResult(
 				request,
 				document,
-				outcome: WorkspaceDocumentCommitOutcome.WriteFailed,
+				outcome: DocumentCommitOutcome.WriteFailed,
 				observedOnDiskStamp: replacement.ObservedOnDiskStamp,
 				failure: replacement.Failure
 			),
@@ -263,14 +264,14 @@ internal sealed class DocumentPersister
 	// Reloads a dirty document by comparing the file's stamp with the tracked one, under the per-document disk gate.
 	// The gate keeps a commit, a move or a delete of the same document from replacing the file while the stamp is read,
 	// and the registration makes disposal wait for the capture, which the lifetime's cancellation ends.
-	private async Task<WorkspaceDocumentReloadResult> ReloadDirtyAsync(
-		WorkspaceDocumentReloadRequest request,
+	private async Task<DocumentReloadResult> ReloadDirtyAsync(
+		DocumentReloadRequest request,
 		AdmittedOperation operation,
 		CancellationToken cancellationToken
 	)
 	{
 		LogicalDocument document = operation.Document;
-		WorkspaceDocumentSnapshot capturedSnapshot = operation.CapturedSnapshot;
+		DocumentSnapshot capturedSnapshot = operation.CapturedSnapshot;
 
 		using CancellationTokenSource linkedCancellation = _lifetime.CreateLinkedCancellation(cancellationToken);
 
@@ -286,17 +287,17 @@ internal sealed class DocumentPersister
 		}
 		catch (OperationCanceledException)
 		{
-			return CreateReloadResult(request, WorkspaceDocumentReloadOutcome.Canceled, capturedSnapshot);
+			return CreateReloadResult(request, DocumentReloadOutcome.Canceled, capturedSnapshot);
 		}
 		catch (Exception exception)
 		{
 			return CreateReloadResult(
 				request,
-				outcome: WorkspaceDocumentReloadOutcome.ReadFailed,
+				outcome: DocumentReloadOutcome.ReadFailed,
 				snapshot: capturedSnapshot,
 
-				failure: new WorkspaceOperationFailure(
-					WorkspaceOperationFailureCodes.ClassifyReadFailure(exception, WorkspaceOperationFailureCodes.ReadFailed),
+				failure: new DocumentOperationFailure(
+					DocumentOperationFailureCodes.ClassifyReadFailure(exception, DocumentOperationFailureCodes.ReadFailed),
 					exception.Message,
 					exception
 				)
@@ -307,8 +308,8 @@ internal sealed class DocumentPersister
 	// Requires the store lock. Maps the stamp captured for a dirty reload to the reload outcome. The reload holds the
 	// document's disk gate, so no file operation changed its file, its stamp or its tracked identity since the capture
 	// began; a stop and an edit of the logical content are the changes left to re-check.
-	private WorkspaceDocumentReloadResult ResolveDirtyReload(
-		WorkspaceDocumentReloadRequest request,
+	private DocumentReloadResult ResolveDirtyReload(
+		DocumentReloadRequest request,
 		LogicalDocument document,
 		FileStamp? observedStamp
 	)
@@ -319,7 +320,7 @@ internal sealed class DocumentPersister
 		{
 			return CreateReloadResult(
 				request,
-				outcome: WorkspaceDocumentReloadOutcome.Canceled,
+				outcome: DocumentReloadOutcome.Canceled,
 				snapshot: CreateSnapshot(document),
 				observedOnDiskStamp: observedStamp
 			);
@@ -330,7 +331,7 @@ internal sealed class DocumentPersister
 		{
 			return CreateReloadResult(
 				request,
-				outcome: WorkspaceDocumentReloadOutcome.StaleDocument,
+				outcome: DocumentReloadOutcome.StaleDocument,
 				snapshot: CreateSnapshot(document),
 				observedOnDiskStamp: observedStamp
 			);
@@ -339,7 +340,7 @@ internal sealed class DocumentPersister
 		// The caller asked for a re-decode, which adopting the disk would need and unsaved changes forbid. Reporting the stamp
 		// comparison instead would tell the caller that the file was read with the encoding.
 		if (request.Encoding is not null)
-			return CreateReloadResult(request, outcome: WorkspaceDocumentReloadOutcome.UnsavedChanges, snapshot: CreateSnapshot(document));
+			return CreateReloadResult(request, outcome: DocumentReloadOutcome.UnsavedChanges, snapshot: CreateSnapshot(document));
 
 		// Nothing changed externally since the store last observed the file: a dirty document has
 		// nothing to reload, and a spurious watcher event must not raise a conflict prompt.
@@ -347,7 +348,7 @@ internal sealed class DocumentPersister
 		{
 			return CreateReloadResult(
 				request,
-				outcome: WorkspaceDocumentReloadOutcome.Unchanged,
+				outcome: DocumentReloadOutcome.Unchanged,
 				snapshot: CreateSnapshot(document),
 				observedOnDiskStamp: observedStamp
 			);
@@ -356,7 +357,7 @@ internal sealed class DocumentPersister
 		// The observed stamp is not installed on the document; callers resolve the conflict with the stamp carried by this result.
 		return CreateReloadResult(
 			request,
-			outcome: WorkspaceDocumentReloadOutcome.ExternalFileConflict,
+			outcome: DocumentReloadOutcome.ExternalFileConflict,
 			snapshot: CreateSnapshot(document),
 			observedOnDiskStamp: observedStamp
 		);
@@ -364,8 +365,8 @@ internal sealed class DocumentPersister
 
 	// Reloads a clean document by reading its content under the per-document disk gate and installing
 	// the read as the new persisted baseline.
-	private async Task<WorkspaceDocumentReloadResult> ReloadCleanAsync(
-		WorkspaceDocumentReloadRequest request,
+	private async Task<DocumentReloadResult> ReloadCleanAsync(
+		DocumentReloadRequest request,
 		AdmittedOperation operation,
 		CancellationToken cancellationToken
 	)
@@ -377,7 +378,7 @@ internal sealed class DocumentPersister
 		if (read.IsCanceled)
 		{
 			lock (_syncRoot)
-				return CreateReloadResult(request, WorkspaceDocumentReloadOutcome.Canceled, CreateSnapshot(document));
+				return CreateReloadResult(request, DocumentReloadOutcome.Canceled, CreateSnapshot(document));
 		}
 
 		if (!read.HasFile)
@@ -386,14 +387,14 @@ internal sealed class DocumentPersister
 			{
 				return CreateReloadResult(
 					request,
-					outcome: WorkspaceDocumentReloadOutcome.ReadFailed,
+					outcome: DocumentReloadOutcome.ReadFailed,
 					snapshot: CreateSnapshot(document),
 					failure: read.Failure
 				);
 			}
 		}
 
-		WorkspaceFileReadResult file = read.File;
+		FileReadResult file = read.File;
 
 		// A reopen decodes the file's bytes. A file system that decodes inside its read leaves nothing for the requested encoding to decode,
 		// so the reload fails instead of reporting a decode that did not happen.
@@ -403,11 +404,11 @@ internal sealed class DocumentPersister
 			{
 				return CreateReloadResult(
 					request,
-					outcome: WorkspaceDocumentReloadOutcome.ReadFailed,
+					outcome: DocumentReloadOutcome.ReadFailed,
 					snapshot: CreateSnapshot(document),
 
-					failure: new WorkspaceOperationFailure(
-						WorkspaceOperationFailureCodes.EncodingNotApplicable,
+					failure: new DocumentOperationFailure(
+						DocumentOperationFailureCodes.EncodingNotApplicable,
 						"The file system returned decoded content, so the requested encoding has no bytes to decode."
 					)
 				);
@@ -420,7 +421,7 @@ internal sealed class DocumentPersister
 		{
 			lock (_syncRoot)
 			{
-				WorkspaceDocumentReloadResult? settled = ResolveUnadoptedReload(request, document, file, content: null, fileFormat: default);
+				DocumentReloadResult? settled = ResolveUnadoptedReload(request, document, file, content: null, fileFormat: default);
 
 				if (settled is not null)
 					return settled;
@@ -431,7 +432,7 @@ internal sealed class DocumentPersister
 		IReadOnlyList<TextEncoding> candidates = request.Encoding is { } requestedEncoding ? [requestedEncoding] : document.NoBomEncodings;
 
 		// A missing file has no on-disk format to adopt: the document keeps its current format.
-		WorkspaceOperationFailure? decodeFailure = StampedFileWorker.DecodeContent(
+		DocumentOperationFailure? decodeFailure = StampedFileWorker.DecodeContent(
 			file,
 			currentFormat: document.FileFormat,
 			noBomEncodings: candidates,
@@ -445,7 +446,7 @@ internal sealed class DocumentPersister
 			{
 				return CreateReloadResult(
 					request,
-					outcome: WorkspaceDocumentReloadOutcome.ReadFailed,
+					outcome: DocumentReloadOutcome.ReadFailed,
 					snapshot: CreateSnapshot(document),
 					failure: decodeFailure
 				);
@@ -454,7 +455,7 @@ internal sealed class DocumentPersister
 
 		lock (_syncRoot)
 		{
-			WorkspaceDocumentReloadResult? unadopted = ResolveUnadoptedReload(request, document, file, content, fileFormat);
+			DocumentReloadResult? unadopted = ResolveUnadoptedReload(request, document, file, content, fileFormat);
 
 			if (unadopted is not null)
 				return unadopted;
@@ -464,7 +465,7 @@ internal sealed class DocumentPersister
 
 			return CreateReloadResult(
 				request,
-				outcome: WorkspaceDocumentReloadOutcome.Reloaded,
+				outcome: DocumentReloadOutcome.Reloaded,
 				snapshot: CreateSnapshot(document),
 				observedOnDiskStamp: file.OnDiskStamp
 			);
@@ -478,10 +479,10 @@ internal sealed class DocumentPersister
 	// matches the store's record needs no adoption, and an expectation that matches the disk while the tracked stamp does not means the
 	// file changed since the store last observed it. A requested encoding re-reads an unchanged file, so it leaves the reload a no-op only
 	// when the content it decoded (null before any decode) equals what the document already holds.
-	private WorkspaceDocumentReloadResult? ResolveUnadoptedReload(
-		WorkspaceDocumentReloadRequest request,
+	private DocumentReloadResult? ResolveUnadoptedReload(
+		DocumentReloadRequest request,
 		LogicalDocument document,
-		WorkspaceFileReadResult file,
+		FileReadResult file,
 		string? content,
 		TextFileFormat fileFormat
 	)
@@ -490,7 +491,7 @@ internal sealed class DocumentPersister
 		{
 			return CreateReloadResult(
 				request,
-				outcome: WorkspaceDocumentReloadOutcome.Canceled,
+				outcome: DocumentReloadOutcome.Canceled,
 				snapshot: CreateSnapshot(document),
 				observedOnDiskStamp: file.OnDiskStamp
 			);
@@ -500,7 +501,7 @@ internal sealed class DocumentPersister
 		{
 			return CreateReloadResult(
 				request,
-				outcome: WorkspaceDocumentReloadOutcome.StaleDocument,
+				outcome: DocumentReloadOutcome.StaleDocument,
 				snapshot: CreateSnapshot(document),
 				observedOnDiskStamp: file.OnDiskStamp
 			);
@@ -516,7 +517,7 @@ internal sealed class DocumentPersister
 
 		return CreateReloadResult(
 			request,
-			outcome: WorkspaceDocumentReloadOutcome.Unchanged,
+			outcome: DocumentReloadOutcome.Unchanged,
 			snapshot: CreateSnapshot(document),
 			observedOnDiskStamp: file.OnDiskStamp
 		);
@@ -525,35 +526,35 @@ internal sealed class DocumentPersister
 	// Handles a clean, on-disk commit that has nothing to write: the caller's expectation is validated
 	// against the tracked stamp instead of a fresh capture, and a match commits without re-reading the
 	// file.
-	private WorkspaceDocumentCommitResult ResolveCleanCommitNoOp(
-		WorkspaceDocumentCommitRequest request,
+	private DocumentCommitResult ResolveCleanCommitNoOp(
+		DocumentCommitRequest request,
 		LogicalDocument document,
-		WorkspaceDocumentSnapshot capturedSnapshot
+		DocumentSnapshot capturedSnapshot
 	)
 	{
 		if (request.ExpectedOnDiskStamp != capturedSnapshot.OnDiskStamp)
 		{
 			return CreateCommitResult(
 				request,
-				outcome: WorkspaceDocumentCommitOutcome.ExternalFileConflict,
+				outcome: DocumentCommitOutcome.ExternalFileConflict,
 				snapshot: capturedSnapshot,
 				observedOnDiskStamp: capturedSnapshot.OnDiskStamp
 			);
 		}
 
 		lock (_syncRoot)
-			return CreateCommitResult(request, WorkspaceDocumentCommitOutcome.Committed, CreateSnapshot(document));
+			return CreateCommitResult(request, DocumentCommitOutcome.Committed, CreateSnapshot(document));
 	}
 
 	// Resolves a conflict in favor of the logical content by committing it over the disk state,
 	// forcing the write past the clean-document no-op path.
-	private async Task<WorkspaceDocumentConflictResolutionResult> ResolveWithLogicalAsync(
-		WorkspaceDocumentConflictResolutionRequest request,
+	private async Task<DocumentConflictResolutionResult> ResolveWithLogicalAsync(
+		DocumentConflictResolutionRequest request,
 		CancellationToken cancellationToken
 	)
 	{
-		WorkspaceDocumentCommitResult commitResult = await CommitAsync(
-				new WorkspaceDocumentCommitRequest(request.Identity, request.ObservedOnDiskStamp),
+		DocumentCommitResult commitResult = await CommitAsync(
+				new DocumentCommitRequest(request.Identity, request.ObservedOnDiskStamp),
 				forceWrite: true,
 				cancellationToken
 			)
@@ -562,8 +563,8 @@ internal sealed class DocumentPersister
 		return CreateConflictResolutionFromCommit(request, commitResult);
 	}
 
-	private async Task<WorkspaceDocumentConflictResolutionResult> AdoptDiskAsync(
-		WorkspaceDocumentConflictResolutionRequest request,
+	private async Task<DocumentConflictResolutionResult> AdoptDiskAsync(
+		DocumentConflictResolutionRequest request,
 		AdmittedOperation operation,
 		CancellationToken cancellationToken
 	)
@@ -579,7 +580,7 @@ internal sealed class DocumentPersister
 		if (read.IsCanceled)
 		{
 			lock (_syncRoot)
-				return CreateConflictResolutionResult(request, WorkspaceDocumentConflictResolutionOutcome.Canceled, CreateSnapshot(document));
+				return CreateConflictResolutionResult(request, DocumentConflictResolutionOutcome.Canceled, CreateSnapshot(document));
 		}
 
 		if (!read.HasFile)
@@ -588,31 +589,31 @@ internal sealed class DocumentPersister
 			{
 				return CreateConflictResolutionResult(
 					request,
-					outcome: WorkspaceDocumentConflictResolutionOutcome.ReadFailed,
+					outcome: DocumentConflictResolutionOutcome.ReadFailed,
 					snapshot: CreateSnapshot(document),
 					failure: read.Failure
 				);
 			}
 		}
 
-		WorkspaceFileReadResult file = read.File;
+		FileReadResult file = read.File;
 
 		if (file.OnDiskStamp != request.ObservedOnDiskStamp)
 		{
 			return CreateConflictResolutionResult(
 				request,
-				outcome: WorkspaceDocumentConflictResolutionOutcome.ExternalFileConflict,
+				outcome: DocumentConflictResolutionOutcome.ExternalFileConflict,
 				snapshot: CreateSnapshotUnderLock(_syncRoot, document),
 				observedOnDiskStamp: file.OnDiskStamp,
 
-				failure: new WorkspaceOperationFailure(
-					WorkspaceOperationFailureCodes.ExternalFileConflict,
+				failure: new DocumentOperationFailure(
+					DocumentOperationFailureCodes.ExternalFileConflict,
 					"The disk file changed again after the conflict was observed."
 				)
 			);
 		}
 
-		WorkspaceOperationFailure? decodeFailure = StampedFileWorker.DecodeContent(
+		DocumentOperationFailure? decodeFailure = StampedFileWorker.DecodeContent(
 			file,
 			currentFormat: document.FileFormat,
 			noBomEncodings: document.NoBomEncodings,
@@ -626,7 +627,7 @@ internal sealed class DocumentPersister
 			{
 				return CreateConflictResolutionResult(
 					request,
-					outcome: WorkspaceDocumentConflictResolutionOutcome.ReadFailed,
+					outcome: DocumentConflictResolutionOutcome.ReadFailed,
 					snapshot: CreateSnapshot(document),
 					failure: decodeFailure
 				);
@@ -639,7 +640,7 @@ internal sealed class DocumentPersister
 			{
 				return CreateConflictResolutionResult(
 					request,
-					outcome: WorkspaceDocumentConflictResolutionOutcome.StaleDocument,
+					outcome: DocumentConflictResolutionOutcome.StaleDocument,
 					snapshot: CreateSnapshot(document),
 					observedOnDiskStamp: file.OnDiskStamp
 				);
@@ -649,7 +650,7 @@ internal sealed class DocumentPersister
 
 			return CreateConflictResolutionResult(
 				request,
-				outcome: WorkspaceDocumentConflictResolutionOutcome.ResolvedWithDisk,
+				outcome: DocumentConflictResolutionOutcome.ResolvedWithDisk,
 				snapshot: CreateSnapshot(document),
 				observedOnDiskStamp: file.OnDiskStamp
 			);
@@ -661,7 +662,7 @@ internal sealed class DocumentPersister
 	// the candidates as they were, because the user's choice never read the file. A later decode failure fails that reload instead of
 	// trying the candidates the document was opened with, because a fallback would show the file in an encoding the user did not choose,
 	// and a save would write that text back.
-	private static void RememberRequestedEncoding(LogicalDocument document, WorkspaceDocumentReloadRequest request, TextFileFormat decodedFormat)
+	private static void RememberRequestedEncoding(LogicalDocument document, DocumentReloadRequest request, TextFileFormat decodedFormat)
 	{
 		if (request.Encoding is { } requestedEncoding && !decodedFormat.HasBom && decodedFormat.Encoding == requestedEncoding)
 			document.RestrictNoBomEncodings(requestedEncoding);
@@ -670,10 +671,10 @@ internal sealed class DocumentPersister
 	private static bool DecodesToDocument(LogicalDocument document, string content, TextFileFormat fileFormat) =>
 		fileFormat == document.FileFormat && string.Equals(content, document.Content, StringComparison.Ordinal);
 
-	private WorkspaceDocumentCommitResult InstallCommittedBaseline(
-		WorkspaceDocumentCommitRequest request,
+	private DocumentCommitResult InstallCommittedBaseline(
+		DocumentCommitRequest request,
 		LogicalDocument document,
-		WorkspaceDocumentSnapshot capturedSnapshot,
+		DocumentSnapshot capturedSnapshot,
 		FileStamp onDiskStamp
 	)
 	{
@@ -688,15 +689,15 @@ internal sealed class DocumentPersister
 
 			return CreateCommitResult(
 				request,
-				outcome: WorkspaceDocumentCommitOutcome.Committed,
+				outcome: DocumentCommitOutcome.Committed,
 				snapshot: CreateSnapshot(document),
 				observedOnDiskStamp: onDiskStamp
 			);
 		}
 	}
 
-	private WorkspaceDocumentCommitResult UpdateObservedConflict(
-		WorkspaceDocumentCommitRequest request,
+	private DocumentCommitResult UpdateObservedConflict(
+		DocumentCommitRequest request,
 		LogicalDocument document,
 		FileStamp? observedOnDiskStamp
 	)
@@ -708,19 +709,19 @@ internal sealed class DocumentPersister
 
 			return CreateCommitResult(
 				request,
-				outcome: WorkspaceDocumentCommitOutcome.ExternalFileConflict,
+				outcome: DocumentCommitOutcome.ExternalFileConflict,
 				snapshot: CreateSnapshot(document),
 				observedOnDiskStamp
 			);
 		}
 	}
 
-	private WorkspaceDocumentCommitResult CreateCurrentCommitResult(
-		WorkspaceDocumentCommitRequest request,
+	private DocumentCommitResult CreateCurrentCommitResult(
+		DocumentCommitRequest request,
 		LogicalDocument document,
-		WorkspaceDocumentCommitOutcome outcome,
+		DocumentCommitOutcome outcome,
 		FileStamp? observedOnDiskStamp,
-		WorkspaceOperationFailure? failure
+		DocumentOperationFailure? failure
 	)
 	{
 		lock (_syncRoot)

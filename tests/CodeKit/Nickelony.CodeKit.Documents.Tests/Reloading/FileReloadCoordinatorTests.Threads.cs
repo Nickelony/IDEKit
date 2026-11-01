@@ -24,12 +24,12 @@ public sealed partial class FileReloadCoordinatorTests
 					if (earlierHookIsAsynchronous)
 						await Task.Yield();
 
-					return CreateReloadResult(filePath, WorkspaceDocumentReloadOutcome.Reloaded);
+					return CreateReloadResult(filePath, DocumentReloadOutcome.Reloaded);
 				},
 			}
 		);
 
-		Thread starter = await StartPassOnADedicatedThreadAsync(coordinator, @"workspace/scripts/one.txt", @"workspace/scripts/two.txt");
+		Thread starter = await StartPassOnADedicatedThreadAsync(coordinator, @"documents/scripts/one.txt", @"documents/scripts/two.txt");
 
 		Assert.AreSame(starter, hookThreads[0]);
 		AssertRanAfter(hookThreads[1], starter, earlierHookIsAsynchronous);
@@ -50,7 +50,7 @@ public sealed partial class FileReloadCoordinatorTests
 					if (earlierHookIsAsynchronous)
 						await Task.Yield();
 
-					return CreateReloadResult(filePath, WorkspaceDocumentReloadOutcome.ExternalFileConflict);
+					return CreateReloadResult(filePath, DocumentReloadOutcome.ExternalFileConflict);
 				},
 
 				DecideReload = (_, _) =>
@@ -59,11 +59,11 @@ public sealed partial class FileReloadCoordinatorTests
 					return Task.FromResult(KeepPromptResult);
 				},
 
-				ResolveConflict = (_, _, _) => Task.FromResult<WorkspaceDocumentConflictResolutionResult?>(null),
+				ResolveConflict = (_, _, _) => Task.FromResult<DocumentConflictResolutionResult?>(null),
 			}
 		);
 
-		Thread starter = await StartPassOnADedicatedThreadAsync(coordinator, @"workspace/scripts/conflict.txt");
+		Thread starter = await StartPassOnADedicatedThreadAsync(coordinator, @"documents/scripts/conflict.txt");
 
 		AssertRanAfter(hookThread, starter, earlierHookIsAsynchronous);
 	}
@@ -78,7 +78,7 @@ public sealed partial class FileReloadCoordinatorTests
 		FileReloadCoordinator<string> coordinator = CreateCoordinator(
 			new FileReloadHooks<string>
 			{
-				ReloadDocument = (filePath, _) => Task.FromResult(CreateReloadResult(filePath, WorkspaceDocumentReloadOutcome.ExternalFileConflict)),
+				ReloadDocument = (filePath, _) => Task.FromResult(CreateReloadResult(filePath, DocumentReloadOutcome.ExternalFileConflict)),
 
 				DecideReload = async (_, _) =>
 				{
@@ -91,12 +91,12 @@ public sealed partial class FileReloadCoordinatorTests
 				ResolveConflict = (_, _, _) =>
 				{
 					hookThread = Thread.CurrentThread;
-					return Task.FromResult<WorkspaceDocumentConflictResolutionResult?>(null);
+					return Task.FromResult<DocumentConflictResolutionResult?>(null);
 				},
 			}
 		);
 
-		Thread starter = await StartPassOnADedicatedThreadAsync(coordinator, @"workspace/scripts/conflict.txt");
+		Thread starter = await StartPassOnADedicatedThreadAsync(coordinator, @"documents/scripts/conflict.txt");
 
 		AssertRanAfter(hookThread, starter, earlierHookIsAsynchronous);
 	}
@@ -116,7 +116,7 @@ public sealed partial class FileReloadCoordinatorTests
 					if (earlierHookIsAsynchronous)
 						await Task.Yield();
 
-					return CreateReloadResult(filePath, WorkspaceDocumentReloadOutcome.ReadFailed);
+					return CreateReloadResult(filePath, DocumentReloadOutcome.ReadFailed);
 				},
 
 				ReportReloadFailure = (_, _) =>
@@ -127,7 +127,7 @@ public sealed partial class FileReloadCoordinatorTests
 			}
 		);
 
-		Thread starter = await StartPassOnADedicatedThreadAsync(coordinator, @"workspace/scripts/failed.txt");
+		Thread starter = await StartPassOnADedicatedThreadAsync(coordinator, @"documents/scripts/failed.txt");
 
 		AssertRanAfter(hookThread, starter, earlierHookIsAsynchronous);
 	}

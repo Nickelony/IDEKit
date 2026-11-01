@@ -20,7 +20,7 @@ public sealed class CoordinatorOperationRunnerTests
 				owner: this,
 				SyncRoot,
 				stopGate: Gate,
-				options: new WorkspaceOptions { PathComparison = LocalPathComparisonPolicy.CaseSensitive },
+				options: new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseSensitive },
 				onApplyRequested: static (_, _) => { }
 			);
 
@@ -57,7 +57,7 @@ public sealed class CoordinatorOperationRunnerTests
 		internal bool FailDispatch { get; set; }
 
 		/// <summary>Queues an attached-document change, as the attach of a first view does.</summary>
-		internal void QueueChange() => Tracker.Register(new FakeWorkspaceView("view"), "view", TestSnapshots.Create("doc", "content"));
+		internal void QueueChange() => Tracker.Register(new FakeDocumentView("view"), "view", TestSnapshots.Create("doc", "content"));
 
 		private Task Dispatch(Action action)
 		{

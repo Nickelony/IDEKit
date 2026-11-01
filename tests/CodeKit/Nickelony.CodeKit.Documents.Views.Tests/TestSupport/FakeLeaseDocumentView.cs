@@ -1,0 +1,29 @@
+namespace Nickelony.CodeKit.Documents.Views.Tests;
+
+/// <summary>A <see cref="FakeDocumentView"/> that also supports the delete lease, with a configurable result for each lease call.</summary>
+internal sealed class FakeLeaseDocumentView(string viewId = "view") : FakeDocumentView(viewId), IDocumentDeleteLeaseView
+{
+	public DocumentViewDeleteLeaseResult EnterLeaseResult { get; set; } = new(DocumentViewDeleteLeaseOutcome.Entered);
+
+	public DocumentViewDeleteLeaseResult ReleaseLeaseResult { get; set; } = new(DocumentViewDeleteLeaseOutcome.Released);
+
+	public bool ThrowOnEnterLease { get; set; }
+
+	public bool ThrowOnReleaseLease { get; set; }
+
+	public int EnterLeaseCount { get; private set; }
+
+	public int ReleaseLeaseCount { get; private set; }
+
+	public DocumentViewDeleteLeaseResult EnterDeleteLease()
+	{
+		EnterLeaseCount++;
+		return ThrowOnEnterLease ? throw new InvalidOperationException("The lease entry failed.") : EnterLeaseResult;
+	}
+
+	public DocumentViewDeleteLeaseResult ReleaseDeleteLease()
+	{
+		ReleaseLeaseCount++;
+		return ThrowOnReleaseLease ? throw new InvalidOperationException("The lease release failed.") : ReleaseLeaseResult;
+	}
+}

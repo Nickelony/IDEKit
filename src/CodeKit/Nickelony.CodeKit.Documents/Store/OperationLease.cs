@@ -1,6 +1,6 @@
 namespace Nickelony.CodeKit.Documents;
 
-/// <summary>Holds the per-document disk gates of an active workspace operation until it completes.</summary>
+/// <summary>Holds the per-document disk gates of an active document operation until it completes.</summary>
 /// <remarks>
 /// Complete releases the held gates in reverse acquisition order before it completes the waiter task, so a waiting operation can observe the released
 /// state after completion.

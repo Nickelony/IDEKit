@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
@@ -23,7 +24,7 @@ internal sealed class ViewSynchronizer
 	}
 
 	// Runs inside a dispatched action.
-	internal static WorkspaceDocumentViewApplyResult AcknowledgeApply(IWorkspaceDocumentView view, WorkspaceDocumentMutationResult result)
+	internal static DocumentViewApplyResult AcknowledgeApply(IDocumentView view, DocumentMutationResult result)
 	{
 		try
 		{
@@ -31,14 +32,14 @@ internal sealed class ViewSynchronizer
 		}
 		catch (Exception exception)
 		{
-			return new WorkspaceDocumentViewApplyResult(
-				WorkspaceDocumentViewApplyOutcome.Failed,
-				new WorkspaceOperationFailure(WorkspaceViewOperationFailureCodes.ViewAcknowledgeFailed, exception.Message, exception)
+			return new DocumentViewApplyResult(
+				DocumentViewApplyOutcome.Failed,
+				new DocumentOperationFailure(DocumentViewOperationFailureCodes.ViewAcknowledgeFailed, exception.Message, exception)
 			);
 		}
 	}
 
-	private static WorkspaceDocumentViewRefreshResult Refresh(IWorkspaceDocumentView view, WorkspaceDocumentSnapshot snapshot)
+	private static DocumentViewRefreshResult Refresh(IDocumentView view, DocumentSnapshot snapshot)
 	{
 		try
 		{
@@ -46,9 +47,9 @@ internal sealed class ViewSynchronizer
 		}
 		catch (Exception exception)
 		{
-			return new WorkspaceDocumentViewRefreshResult(
-				WorkspaceDocumentViewRefreshOutcome.Failed,
-				new WorkspaceOperationFailure(WorkspaceViewOperationFailureCodes.ViewRefreshFailed, exception.Message, exception)
+			return new DocumentViewRefreshResult(
+				DocumentViewRefreshOutcome.Failed,
+				new DocumentOperationFailure(DocumentViewOperationFailureCodes.ViewRefreshFailed, exception.Message, exception)
 			);
 		}
 	}
@@ -59,25 +60,25 @@ internal sealed class ViewSynchronizer
 	// failure is retried instead of blocking the operation. The check must run through the dispatcher,
 	// and the returned issues are not normalized; callers normalize them when they compose a result. A recorded
 	// failure and a throwing probe carry their detail; pending edits or a conflict report none.
-	internal List<WorkspaceDocumentViewSynchronizationIssue> GetBlockingViewIssues(
-		IEnumerable<IWorkspaceDocumentView> views,
+	internal List<DocumentViewSynchronizationIssue> GetBlockingViewIssues(
+		IEnumerable<IDocumentView> views,
 		bool includeUnsynchronizedState
 	)
 	{
-		List<WorkspaceDocumentViewSynchronizationIssue> blockingIssues = [];
+		List<DocumentViewSynchronizationIssue> blockingIssues = [];
 
-		foreach (IWorkspaceDocumentView view in views)
+		foreach (IDocumentView view in views)
 		{
-			WorkspaceOperationFailure? failure = null;
+			DocumentOperationFailure? failure = null;
 			bool blocks = false;
 
-			if (includeUnsynchronizedState && _views.TryGetUnsynchronized(view, out WorkspaceOperationFailure? unsynchronizedFailure))
+			if (includeUnsynchronizedState && _views.TryGetUnsynchronized(view, out DocumentOperationFailure? unsynchronizedFailure))
 			{
 				blocks = true;
 				failure = unsynchronizedFailure;
 			}
 
-			if (ViewHasUnpublishedState(view, out WorkspaceOperationFailure? probeFailure))
+			if (ViewHasUnpublishedState(view, out DocumentOperationFailure? probeFailure))
 			{
 				blocks = true;
 
@@ -91,7 +92,7 @@ internal sealed class ViewSynchronizer
 			}
 
 			if (blocks)
-				blockingIssues.Add(new WorkspaceDocumentViewSynchronizationIssue(ViewIdReader.Read(view), failure));
+				blockingIssues.Add(new DocumentViewSynchronizationIssue(ViewIdReader.Read(view), failure));
 		}
 
 		return blockingIssues;
@@ -99,17 +100,17 @@ internal sealed class ViewSynchronizer
 
 	// Runs through the dispatcher: returns the issues of the views that block a store
 	// operation, or null when none block.
-	internal Task<IReadOnlyList<WorkspaceDocumentViewSynchronizationIssue>?> GetBlockingIssuesAsync(
+	internal Task<IReadOnlyList<DocumentViewSynchronizationIssue>?> GetBlockingIssuesAsync(
 		string documentId,
 		bool includeUnsynchronizedState = true
 	) => GetBlockingIssuesAsync(_views.GetPeers(documentId, sourceView: null), includeUnsynchronizedState);
 
-	internal async Task<IReadOnlyList<WorkspaceDocumentViewSynchronizationIssue>?> GetBlockingIssuesAsync(
-		IEnumerable<IWorkspaceDocumentView> views,
+	internal async Task<IReadOnlyList<DocumentViewSynchronizationIssue>?> GetBlockingIssuesAsync(
+		IEnumerable<IDocumentView> views,
 		bool includeUnsynchronizedState = true
 	)
 	{
-		IReadOnlyList<WorkspaceDocumentViewSynchronizationIssue> blockingIssues = await QueryUnsynchronizedIssuesAsync(() =>
+		IReadOnlyList<DocumentViewSynchronizationIssue> blockingIssues = await QueryUnsynchronizedIssuesAsync(() =>
 				GetBlockingViewIssues(views, includeUnsynchronizedState)
 			)
 			.ConfigureAwait(false);
@@ -119,11 +120,11 @@ internal sealed class ViewSynchronizer
 
 	// Runs a view query through the dispatcher and returns the captured result. The query runs
 	// inside the dispatched action, so every view access and mutation stays on the dispatch thread.
-	private async Task<IReadOnlyList<WorkspaceDocumentViewSynchronizationIssue>> QueryUnsynchronizedIssuesAsync(
-		Func<IReadOnlyList<WorkspaceDocumentViewSynchronizationIssue>> query
+	private async Task<IReadOnlyList<DocumentViewSynchronizationIssue>> QueryUnsynchronizedIssuesAsync(
+		Func<IReadOnlyList<DocumentViewSynchronizationIssue>> query
 	)
 	{
-		IReadOnlyList<WorkspaceDocumentViewSynchronizationIssue> issues = [];
+		IReadOnlyList<DocumentViewSynchronizationIssue> issues = [];
 		await _dispatchViewAction(() => issues = query()).ConfigureAwait(false);
 		return issues;
 	}
@@ -135,41 +136,41 @@ internal sealed class ViewSynchronizer
 	// rather than handed the snapshot, which would overwrite its unpublished buffer, and is reported through the
 	// collector so the operation does not claim it synchronized. Runs inside a dispatched action.
 	internal void RefreshPeerViews(
-		IEnumerable<IWorkspaceDocumentView> views,
-		WorkspaceDocumentSnapshot snapshot,
-		List<WorkspaceDocumentViewSynchronizationIssue>? failedViewIssues
+		IEnumerable<IDocumentView> views,
+		DocumentSnapshot snapshot,
+		List<DocumentViewSynchronizationIssue>? failedViewIssues
 	)
 	{
-		foreach (IWorkspaceDocumentView view in views)
+		foreach (IDocumentView view in views)
 		{
 			if (!_views.IsBehind(view, snapshot) && !_views.IsMarkedUnsynchronized(view))
 				continue;
 
-			if (ViewHasUnpublishedState(view, out WorkspaceOperationFailure? probeFailure))
+			if (ViewHasUnpublishedState(view, out DocumentOperationFailure? probeFailure))
 			{
 				// A probe failure is a view failure like a failed refresh; unpublished edits or a
 				// conflict carry no detail, because the host can inspect that state on the view itself.
 				if (probeFailure is not null)
 					_views.RecordFailure(view, probeFailure);
 
-				failedViewIssues?.Add(new WorkspaceDocumentViewSynchronizationIssue(ViewIdReader.Read(view), probeFailure));
+				failedViewIssues?.Add(new DocumentViewSynchronizationIssue(ViewIdReader.Read(view), probeFailure));
 				continue;
 			}
 
-			WorkspaceDocumentViewRefreshResult refresh = Refresh(view, snapshot);
-			bool refreshed = refresh.Outcome == WorkspaceDocumentViewRefreshOutcome.Refreshed;
+			DocumentViewRefreshResult refresh = Refresh(view, snapshot);
+			bool refreshed = refresh.Outcome == DocumentViewRefreshOutcome.Refreshed;
 
 			_views.RecordResult(view, synchronized: refreshed, failure: refresh.Failure, snapshot);
 
 			if (!refreshed)
-				failedViewIssues?.Add(new WorkspaceDocumentViewSynchronizationIssue(ViewIdReader.Read(view), refresh.Failure));
+				failedViewIssues?.Add(new DocumentViewSynchronizationIssue(ViewIdReader.Read(view), refresh.Failure));
 		}
 	}
 
 	// Reports whether a view holds state the snapshot refresh must not overwrite: unpublished edits or
 	// a conflict. A view that throws while reporting that state is treated as holding it, and the
 	// probe failure is returned for the caller to record. Runs inside a dispatched action.
-	private static bool ViewHasUnpublishedState(IWorkspaceDocumentView view, out WorkspaceOperationFailure? failure)
+	private static bool ViewHasUnpublishedState(IDocumentView view, out DocumentOperationFailure? failure)
 	{
 		try
 		{
@@ -178,7 +179,7 @@ internal sealed class ViewSynchronizer
 		}
 		catch (Exception exception)
 		{
-			failure = new WorkspaceOperationFailure(WorkspaceViewOperationFailureCodes.ViewStateProbeFailed, exception.Message, exception);
+			failure = new DocumentOperationFailure(DocumentViewOperationFailureCodes.ViewStateProbeFailed, exception.Message, exception);
 			return true;
 		}
 	}
@@ -189,14 +190,14 @@ internal sealed class ViewSynchronizer
 	// or a recorded synchronization failure when the report is composed counts as unsynchronized,
 	// including one that acquired that state while the operation ran: the report covers view state,
 	// not only failures.
-	internal Task<IReadOnlyList<WorkspaceDocumentViewSynchronizationIssue>> RefreshViewsAndCollectUnsynchronizedAsync(
+	internal Task<IReadOnlyList<DocumentViewSynchronizationIssue>> RefreshViewsAndCollectUnsynchronizedAsync(
 		string documentId,
-		WorkspaceDocumentSnapshot snapshot
+		DocumentSnapshot snapshot
 	)
 	{
 		return QueryUnsynchronizedIssuesAsync(() =>
 		{
-			IWorkspaceDocumentView[] peers = _views.GetPeers(documentId, sourceView: null);
+			IDocumentView[] peers = _views.GetPeers(documentId, sourceView: null);
 			RefreshPeerViews(peers, snapshot, failedViewIssues: null);
 			return GetBlockingViewIssues(peers, includeUnsynchronizedState: true);
 		});
@@ -205,30 +206,30 @@ internal sealed class ViewSynchronizer
 	// Collects the views that are not in sync with the document's current state when an operation did not
 	// reach its post-operation refresh, so a failed commit, reload, or conflict resolution still reports the
 	// views it left unsynchronized instead of claiming a clean result. Runs through the dispatcher.
-	internal Task<IReadOnlyList<WorkspaceDocumentViewSynchronizationIssue>> CollectUnsynchronizedIssuesAsync(string documentId) =>
+	internal Task<IReadOnlyList<DocumentViewSynchronizationIssue>> CollectUnsynchronizedIssuesAsync(string documentId) =>
 		QueryUnsynchronizedIssuesAsync(() => GetBlockingViewIssues(_views.GetPeers(documentId, sourceView: null), includeUnsynchronizedState: true));
 
 	// Asks every peer view attached to the document to acknowledge the mutation through the dispatch
 	// delegate and returns the views that did not apply it, with the failure each reported. A failed
 	// acknowledgment is also recorded as unsynchronized view state.
-	internal async Task<List<WorkspaceDocumentViewSynchronizationIssue>> AcknowledgeDocumentViewsAsync(WorkspaceDocumentMutationResult result)
+	internal async Task<List<DocumentViewSynchronizationIssue>> AcknowledgeDocumentViewsAsync(DocumentMutationResult result)
 	{
-		List<WorkspaceDocumentViewSynchronizationIssue> failedViewIssues = [];
+		List<DocumentViewSynchronizationIssue> failedViewIssues = [];
 
 		if (result.Snapshot is null)
 			return failedViewIssues;
 
 		await _dispatchViewAction(() =>
 			{
-				foreach (IWorkspaceDocumentView view in _views.GetPeers(result.Snapshot.DocumentId, sourceView: null))
+				foreach (IDocumentView view in _views.GetPeers(result.Snapshot.DocumentId, sourceView: null))
 				{
-					WorkspaceDocumentViewApplyResult acknowledgment = AcknowledgeApply(view, result);
-					bool applied = acknowledgment.Outcome == WorkspaceDocumentViewApplyOutcome.Applied;
+					DocumentViewApplyResult acknowledgment = AcknowledgeApply(view, result);
+					bool applied = acknowledgment.Outcome == DocumentViewApplyOutcome.Applied;
 
 					_views.RecordResult(view, synchronized: applied, failure: acknowledgment.Failure, snapshot: result.Snapshot);
 
 					if (!applied)
-						failedViewIssues.Add(new WorkspaceDocumentViewSynchronizationIssue(ViewIdReader.Read(view), acknowledgment.Failure));
+						failedViewIssues.Add(new DocumentViewSynchronizationIssue(ViewIdReader.Read(view), acknowledgment.Failure));
 				}
 			})
 			.ConfigureAwait(false);
@@ -239,24 +240,24 @@ internal sealed class ViewSynchronizer
 	// Acknowledges a logical replacement: the view that published it learns the outcome, and the peers that fell behind the
 	// replacement or whose synchronization failed earlier are refreshed. A no-change replacement still carries the authoritative
 	// snapshot, so the peers are reconciled against it as well. Returns the views that did not follow, with the failure each reported.
-	internal async Task<List<WorkspaceDocumentViewSynchronizationIssue>> AcknowledgeReplacementAsync(
-		WorkspaceDocumentMutationResult result,
-		IWorkspaceDocumentView? sourceView
+	internal async Task<List<DocumentViewSynchronizationIssue>> AcknowledgeReplacementAsync(
+		DocumentMutationResult result,
+		IDocumentView? sourceView
 	)
 	{
-		List<WorkspaceDocumentViewSynchronizationIssue> failedViewIssues = [];
+		List<DocumentViewSynchronizationIssue> failedViewIssues = [];
 
 		await _dispatchViewAction(() =>
 			{
 				if (sourceView is not null)
 				{
-					WorkspaceDocumentViewApplyResult acknowledgment = AcknowledgeApply(sourceView, result);
-					bool applied = acknowledgment.Outcome == WorkspaceDocumentViewApplyOutcome.Applied;
+					DocumentViewApplyResult acknowledgment = AcknowledgeApply(sourceView, result);
+					bool applied = acknowledgment.Outcome == DocumentViewApplyOutcome.Applied;
 
 					_views.RecordResult(view: sourceView, synchronized: applied, failure: acknowledgment.Failure, snapshot: result.Snapshot);
 
 					if (!applied)
-						failedViewIssues.Add(new WorkspaceDocumentViewSynchronizationIssue(ViewIdReader.Read(sourceView), acknowledgment.Failure));
+						failedViewIssues.Add(new DocumentViewSynchronizationIssue(ViewIdReader.Read(sourceView), acknowledgment.Failure));
 				}
 
 				if (result.Snapshot is null || !result.Applied)
@@ -271,23 +272,23 @@ internal sealed class ViewSynchronizer
 
 	// Composes the view-synchronization outcome for a completed operation from the views that failed
 	// to synchronize.
-	internal static WorkspaceDocumentViewSynchronizationResult ComposeSynchronization(
-		IReadOnlyList<WorkspaceDocumentViewSynchronizationIssue> failedViewIssues
+	internal static DocumentViewSynchronizationResult ComposeSynchronization(
+		IReadOnlyList<DocumentViewSynchronizationIssue> failedViewIssues
 	)
 	{
 		return failedViewIssues.Count == 0
-			? WorkspaceDocumentViewSynchronizationResult.Synchronized
-			: WorkspaceDocumentViewSynchronizationResult.Unsynchronized(failedViewIssues);
+			? DocumentViewSynchronizationResult.Synchronized
+			: DocumentViewSynchronizationResult.Unsynchronized(failedViewIssues);
 	}
 
-	internal List<ViewSnapshotPair> GetSnapshotPairs(IEnumerable<WorkspaceDocumentSnapshot> snapshots)
+	internal List<ViewSnapshotPair> GetSnapshotPairs(IEnumerable<DocumentSnapshot> snapshots)
 	{
 		List<ViewSnapshotPair> pairs = [];
-		HashSet<IWorkspaceDocumentView> seen = new(ReferenceEqualityComparer.Instance);
+		HashSet<IDocumentView> seen = new(ReferenceEqualityComparer.Instance);
 
-		foreach (WorkspaceDocumentSnapshot snapshot in snapshots)
+		foreach (DocumentSnapshot snapshot in snapshots)
 		{
-			foreach (IWorkspaceDocumentView view in _views.GetPeers(snapshot.DocumentId, sourceView: null))
+			foreach (IDocumentView view in _views.GetPeers(snapshot.DocumentId, sourceView: null))
 			{
 				if (seen.Add(view))
 					pairs.Add(new ViewSnapshotPair(view, snapshot));
@@ -299,7 +300,7 @@ internal sealed class ViewSynchronizer
 
 	// A view that cannot report its document key is not matched to a late identity change: the
 	// captured pairs remain its only coordination point. Runs inside a dispatched action.
-	internal static bool TryGetViewDocumentKey(IWorkspaceDocumentView view, [NotNullWhen(true)] out WorkspaceDocumentKey? documentKey)
+	internal static bool TryGetViewDocumentKey(IDocumentView view, [NotNullWhen(true)] out DocumentKey? documentKey)
 	{
 		try
 		{
@@ -313,7 +314,7 @@ internal sealed class ViewSynchronizer
 		}
 	}
 
-	private static WorkspaceDocumentViewIdentityResult AcknowledgeIdentity(IWorkspaceDocumentView view, WorkspaceDocumentViewIdentityChange change)
+	private static DocumentViewIdentityResult AcknowledgeIdentity(IDocumentView view, DocumentViewIdentityChange change)
 	{
 		try
 		{
@@ -321,19 +322,19 @@ internal sealed class ViewSynchronizer
 		}
 		catch (Exception exception)
 		{
-			return new WorkspaceDocumentViewIdentityResult(
-				WorkspaceDocumentViewIdentityOutcome.Failed,
-				new WorkspaceOperationFailure(WorkspaceViewOperationFailureCodes.ViewIdentityUpdateFailed, exception.Message, exception)
+			return new DocumentViewIdentityResult(
+				DocumentViewIdentityOutcome.Failed,
+				new DocumentOperationFailure(DocumentViewOperationFailureCodes.ViewIdentityUpdateFailed, exception.Message, exception)
 			);
 		}
 	}
 
 	// Asks every peer view attached to the document to acknowledge an identity change and returns
 	// the composed synchronization outcome for the operation result.
-	internal async Task<WorkspaceDocumentViewSynchronizationResult> SynchronizeIdentitiesAsync(
+	internal async Task<DocumentViewSynchronizationResult> SynchronizeIdentitiesAsync(
 		string documentId,
-		WorkspaceDocumentKey oldDocumentKey,
-		WorkspaceDocumentSnapshot snapshot
+		DocumentKey oldDocumentKey,
+		DocumentSnapshot snapshot
 	) => ComposeSynchronization(await AcknowledgeIdentityChangesAsync(documentId, oldDocumentKey, snapshot).ConfigureAwait(false));
 
 	// Asks every peer view attached to the document to acknowledge the identity change through the
@@ -342,18 +343,18 @@ internal sealed class ViewSynchronizer
 	// old document key rather than the document id. A rename vacates the id, so a concurrent open at
 	// the vacated path registers a different document under the same id string, and an id-only match
 	// would rekey that unrelated view with the renamed document's snapshot.
-	private async Task<List<WorkspaceDocumentViewSynchronizationIssue>> AcknowledgeIdentityChangesAsync(
+	private async Task<List<DocumentViewSynchronizationIssue>> AcknowledgeIdentityChangesAsync(
 		string documentId,
-		WorkspaceDocumentKey oldDocumentKey,
-		WorkspaceDocumentSnapshot snapshot
+		DocumentKey oldDocumentKey,
+		DocumentSnapshot snapshot
 	)
 	{
-		List<WorkspaceDocumentViewSynchronizationIssue> failedViewIssues = [];
-		WorkspaceDocumentViewIdentityChange change = new(oldDocumentKey, documentId, snapshot);
+		List<DocumentViewSynchronizationIssue> failedViewIssues = [];
+		DocumentViewIdentityChange change = new(oldDocumentKey, documentId, snapshot);
 
 		await _dispatchViewAction(() =>
 			{
-				foreach (IWorkspaceDocumentView view in _views.GetPeersByDocumentKey(oldDocumentKey))
+				foreach (IDocumentView view in _views.GetPeersByDocumentKey(oldDocumentKey))
 					AcknowledgeIdentity(view, change, failedViewIssues);
 			})
 			.ConfigureAwait(false);
@@ -366,36 +367,36 @@ internal sealed class ViewSynchronizer
 	// flight by the document key they report. Runs inside a dispatched action.
 	internal void AcknowledgeDirectoryRename(
 		IEnumerable<ViewSnapshotPair> pairs,
-		IReadOnlyList<WorkspaceDocumentSnapshot> renamedSnapshots,
-		List<WorkspaceDocumentViewSynchronizationIssue> failedViewIssues
+		IReadOnlyList<DocumentSnapshot> renamedSnapshots,
+		List<DocumentViewSynchronizationIssue> failedViewIssues
 	)
 	{
 		// The result snapshots are indexed once; a per-pair linear search would make the
 		// tail quadratic in the number of moved documents.
-		Dictionary<WorkspaceDocumentKey, WorkspaceDocumentSnapshot> snapshotsByKey = [];
+		Dictionary<DocumentKey, DocumentSnapshot> snapshotsByKey = [];
 
-		foreach (WorkspaceDocumentSnapshot candidate in renamedSnapshots)
+		foreach (DocumentSnapshot candidate in renamedSnapshots)
 			snapshotsByKey[candidate.DocumentKey] = candidate;
 
-		HashSet<IWorkspaceDocumentView> capturedViews = new(ReferenceEqualityComparer.Instance);
+		HashSet<IDocumentView> capturedViews = new(ReferenceEqualityComparer.Instance);
 
 		foreach (ViewSnapshotPair pair in pairs)
 		{
 			capturedViews.Add(pair.View);
 
-			if (!snapshotsByKey.TryGetValue(pair.Snapshot.DocumentKey, out WorkspaceDocumentSnapshot? snapshot))
+			if (!snapshotsByKey.TryGetValue(pair.Snapshot.DocumentKey, out DocumentSnapshot? snapshot))
 			{
 				// The result did not carry the view's snapshot, so the snapshot captured for it is stale: record it
 				// as unsynchronized in addition to reporting it, matching the acknowledgment-failure
 				// branch of AcknowledgeIdentity.
 				_views.RecordFailure(pair.View);
-				failedViewIssues.Add(new WorkspaceDocumentViewSynchronizationIssue(ViewIdReader.Read(pair.View)));
+				failedViewIssues.Add(new DocumentViewSynchronizationIssue(ViewIdReader.Read(pair.View)));
 				continue;
 			}
 
 			AcknowledgeIdentity(
 				pair.View,
-				new WorkspaceDocumentViewIdentityChange(pair.Snapshot.DocumentKey, pair.Snapshot.DocumentId, snapshot),
+				new DocumentViewIdentityChange(pair.Snapshot.DocumentKey, pair.Snapshot.DocumentId, snapshot),
 				failedViewIssues
 			);
 		}
@@ -403,12 +404,12 @@ internal sealed class ViewSynchronizer
 		// A view that attached while the store call was in flight is not in the captured
 		// pairs. It is matched to its moved document by the document key it reports and
 		// acknowledged the same way, so it does not stay attached to the vacated id.
-		foreach (IWorkspaceDocumentView view in _views.GetRegisteredViews())
+		foreach (IDocumentView view in _views.GetRegisteredViews())
 		{
 			if (
 				capturedViews.Contains(view)
-				|| !TryGetViewDocumentKey(view, out WorkspaceDocumentKey? viewDocumentKey)
-				|| !snapshotsByKey.TryGetValue(viewDocumentKey.Value, out WorkspaceDocumentSnapshot? lateSnapshot)
+				|| !TryGetViewDocumentKey(view, out DocumentKey? viewDocumentKey)
+				|| !snapshotsByKey.TryGetValue(viewDocumentKey.Value, out DocumentSnapshot? lateSnapshot)
 			)
 			{
 				continue;
@@ -419,7 +420,7 @@ internal sealed class ViewSynchronizer
 			if (lateDocumentId is null)
 				continue;
 
-			AcknowledgeIdentity(view, new WorkspaceDocumentViewIdentityChange(viewDocumentKey.Value, lateDocumentId, lateSnapshot), failedViewIssues);
+			AcknowledgeIdentity(view, new DocumentViewIdentityChange(viewDocumentKey.Value, lateDocumentId, lateSnapshot), failedViewIssues);
 		}
 	}
 
@@ -427,21 +428,21 @@ internal sealed class ViewSynchronizer
 	// acknowledgment updates the registration and clears the unsynchronized state, and a failure is
 	// recorded as unsynchronized view state and reported as an issue. Runs inside a dispatched action.
 	internal void AcknowledgeIdentity(
-		IWorkspaceDocumentView view,
-		WorkspaceDocumentViewIdentityChange change,
-		List<WorkspaceDocumentViewSynchronizationIssue> failedViewIssues
+		IDocumentView view,
+		DocumentViewIdentityChange change,
+		List<DocumentViewSynchronizationIssue> failedViewIssues
 	)
 	{
-		WorkspaceDocumentViewIdentityResult acknowledgment = AcknowledgeIdentity(view, change);
+		DocumentViewIdentityResult acknowledgment = AcknowledgeIdentity(view, change);
 
-		if (acknowledgment.Outcome == WorkspaceDocumentViewIdentityOutcome.Updated)
+		if (acknowledgment.Outcome == DocumentViewIdentityOutcome.Updated)
 		{
 			_views.UpdateIdentity(view, change.Snapshot);
 		}
 		else
 		{
 			_views.RecordFailure(view, acknowledgment.Failure);
-			failedViewIssues.Add(new WorkspaceDocumentViewSynchronizationIssue(ViewIdReader.Read(view), acknowledgment.Failure));
+			failedViewIssues.Add(new DocumentViewSynchronizationIssue(ViewIdReader.Read(view), acknowledgment.Failure));
 		}
 	}
 }

@@ -1,7 +1,8 @@
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.CodeKit.Documents.FileSystem;
-using static Nickelony.CodeKit.Documents.WorkspaceDocumentPath;
-using static Nickelony.CodeKit.Documents.WorkspaceDocumentResultFactory;
+using static Nickelony.CodeKit.Documents.DocumentPath;
+using static Nickelony.CodeKit.Documents.DocumentResultFactory;
 
 namespace Nickelony.CodeKit.Documents;
 
@@ -20,11 +21,11 @@ namespace Nickelony.CodeKit.Documents;
 internal sealed class DirectoryOperationRunner
 {
 	private readonly object _syncRoot;
-	private readonly WorkspaceDocumentTracker _tracker;
+	private readonly DocumentTracker _tracker;
 	private readonly OperationGate _operationGate;
-	private readonly WorkspaceDocumentStoreTestHooks _testHooks;
+	private readonly DocumentStoreTestHooks _testHooks;
 	private readonly LocalPathComparisonPolicy _pathComparison;
-	private readonly IWorkspaceFileSystem _fileSystem;
+	private readonly IDocumentFileSystem _fileSystem;
 	private readonly StampedFileWorker _io;
 	private readonly StoreLifetime _lifetime;
 
@@ -32,17 +33,17 @@ internal sealed class DirectoryOperationRunner
 	/// <param name="tracker">The tracker of the documents and the reservations.</param>
 	/// <param name="operationGate">The gate that registers the operation and releases the reservations.</param>
 	/// <param name="testHooks">The hooks a test uses to hold the operation at its interleaving points.</param>
-	/// <param name="options">The workspace options whose path comparison decides whether two ids name one path.</param>
+	/// <param name="options">The document store options whose path comparison decides whether two ids name one path.</param>
 	/// <param name="fileSystem">The file system that moves and deletes the directory.</param>
 	/// <param name="io">The file work that scans the descendant stamps and resolves the moved stamps.</param>
 	/// <param name="lifetime">The store lifetime, which an operation observes besides the caller's token.</param>
 	internal DirectoryOperationRunner(
 		object syncRoot,
-		WorkspaceDocumentTracker tracker,
+		DocumentTracker tracker,
 		OperationGate operationGate,
-		WorkspaceDocumentStoreTestHooks testHooks,
-		WorkspaceOptions options,
-		IWorkspaceFileSystem fileSystem,
+		DocumentStoreTestHooks testHooks,
+		DocumentStoreOptions options,
+		IDocumentFileSystem fileSystem,
 		StampedFileWorker io,
 		StoreLifetime lifetime
 	)
@@ -62,8 +63,8 @@ internal sealed class DirectoryOperationRunner
 	/// <param name="cancellationToken">A token that can cancel the rename.</param>
 	/// <returns>The outcome and the snapshots of the affected documents.</returns>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
-	internal async Task<WorkspaceDocumentDirectoryRenameResult> RenameAsync(
-		WorkspaceDocumentDirectoryRenameRequest request,
+	internal async Task<DocumentDirectoryRenameResult> RenameAsync(
+		DocumentDirectoryRenameRequest request,
 		CancellationToken cancellationToken
 	)
 	{
@@ -76,7 +77,7 @@ internal sealed class DirectoryOperationRunner
 			|| !LocalPath.TryNormalize(request.DestinationDirectoryPath, out string destinationDirectoryId)
 		)
 		{
-			return CreateDirectoryRenameResult(request, WorkspaceDocumentDirectoryRenameOutcome.InvalidPath, []);
+			return CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.InvalidPath, []);
 		}
 
 		// A destination that normalizes to the source directory is already at the requested location.
@@ -90,7 +91,7 @@ internal sealed class DirectoryOperationRunner
 			{
 				return CreateDirectoryRenameResult(
 					request,
-					WorkspaceDocumentDirectoryRenameOutcome.NoChange,
+					DocumentDirectoryRenameOutcome.NoChange,
 					CreateSnapshots(_tracker.CollectDescendants(sourceDirectoryId))
 				);
 			}
@@ -106,7 +107,7 @@ internal sealed class DirectoryOperationRunner
 
 				return CreateDirectoryRenameResult(
 					request,
-					WorkspaceDocumentDirectoryRenameOutcome.Canceled,
+					DocumentDirectoryRenameOutcome.Canceled,
 					CreateSnapshots(_tracker.CollectDescendants(sourceDirectoryId))
 				);
 			}
@@ -114,7 +115,7 @@ internal sealed class DirectoryOperationRunner
 
 		List<DestinationReservation> reservations = [];
 
-		Plan<WorkspaceDocumentDirectoryRenameResult> plan = new()
+		Plan<DocumentDirectoryRenameResult> plan = new()
 		{
 			Validate = (documents, ownOperation) =>
 			{
@@ -134,7 +135,7 @@ internal sealed class DirectoryOperationRunner
 					{
 						return CreateDirectoryRenameResult(
 							request,
-							WorkspaceDocumentDirectoryRenameOutcome.DestinationInUse,
+							DocumentDirectoryRenameOutcome.DestinationInUse,
 							CreateSnapshots(documents)
 						);
 					}
@@ -145,7 +146,7 @@ internal sealed class DirectoryOperationRunner
 				// would run against the same subtree. Only this rename's own reservation is excluded: it
 				// covers the destination when the destination lies inside the source directory.
 				if (_tracker.FindDirectoryOperationUnder(destinationDirectoryId, except: ownOperation) is not null)
-					return CreateDirectoryRenameResult(request, WorkspaceDocumentDirectoryRenameOutcome.DestinationBusy, CreateSnapshots(documents));
+					return CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.DestinationBusy, CreateSnapshots(documents));
 
 				foreach (string destinationId in destinationIds)
 				{
@@ -155,7 +156,7 @@ internal sealed class DirectoryOperationRunner
 					{
 						return CreateDirectoryRenameResult(
 							request,
-							WorkspaceDocumentDirectoryRenameOutcome.DestinationBusy,
+							DocumentDirectoryRenameOutcome.DestinationBusy,
 							CreateSnapshots(documents)
 						);
 					}
@@ -189,38 +190,38 @@ internal sealed class DirectoryOperationRunner
 			CreateAbortResult = (documents, reason, conflictDocumentId, exception) =>
 				reason switch
 				{
-					AbortReason.Disposed => CreateDirectoryRenameResult(request, WorkspaceDocumentDirectoryRenameOutcome.Canceled, []),
+					AbortReason.Disposed => CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.Canceled, []),
 
 					AbortReason.Canceled => CreateDirectoryRenameResult(
 						request,
-						WorkspaceDocumentDirectoryRenameOutcome.Canceled,
+						DocumentDirectoryRenameOutcome.Canceled,
 						CreateCancellationSnapshots(documents, sourceDirectoryId)
 					),
 
 					AbortReason.OperationInProgress => CreateDirectoryRenameResult(
 						request,
-						WorkspaceDocumentDirectoryRenameOutcome.OperationInProgress,
+						DocumentDirectoryRenameOutcome.OperationInProgress,
 						CreateSnapshots(documents)
 					),
 
 					AbortReason.ExternalFileConflict => CreateDirectoryRenameResult(
 						request,
-						outcome: WorkspaceDocumentDirectoryRenameOutcome.ExternalFileConflict,
+						outcome: DocumentDirectoryRenameOutcome.ExternalFileConflict,
 						snapshots: CreateSnapshotsUnderLock(documents),
 
-						failure: new WorkspaceOperationFailure(
-							WorkspaceOperationFailureCodes.ExternalFileConflict,
+						failure: new DocumentOperationFailure(
+							DocumentOperationFailureCodes.ExternalFileConflict,
 							$"The tracked descendant '{conflictDocumentId}' changed before the directory rename."
 						)
 					),
 
 					_ => CreateDirectoryRenameResult(
 						request,
-						outcome: WorkspaceDocumentDirectoryRenameOutcome.MoveFailed,
+						outcome: DocumentDirectoryRenameOutcome.MoveFailed,
 						snapshots: CreateSnapshotsUnderLock(documents),
 
-						failure: new WorkspaceOperationFailure(
-							WorkspaceOperationFailureCodes.ClassifyDirectoryOperationFailure(exception!, WorkspaceOperationFailureCodes.MoveFailed),
+						failure: new DocumentOperationFailure(
+							DocumentOperationFailureCodes.ClassifyDirectoryOperationFailure(exception!, DocumentOperationFailureCodes.MoveFailed),
 							exception!.Message,
 							exception
 						)
@@ -262,13 +263,13 @@ internal sealed class DirectoryOperationRunner
 	/// <param name="cancellationToken">A token that can cancel the delete.</param>
 	/// <returns>The outcome and the snapshots of the removed documents.</returns>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
-	internal async Task<WorkspaceDocumentDirectoryDeleteResult> DeleteAsync(
-		WorkspaceDocumentDirectoryDeleteRequest request,
+	internal async Task<DocumentDirectoryDeleteResult> DeleteAsync(
+		DocumentDirectoryDeleteRequest request,
 		CancellationToken cancellationToken
 	)
 	{
 		if (!LocalPath.TryNormalize(request.DirectoryPath, out string directoryId))
-			return CreateDirectoryDeleteResult(request, WorkspaceDocumentDirectoryDeleteOutcome.InvalidPath, []);
+			return CreateDirectoryDeleteResult(request, DocumentDirectoryDeleteOutcome.InvalidPath, []);
 
 		// A canceled call returns before it publishes a reservation; the result carries the current
 		// descendant snapshots like the in-progress cancellation paths below.
@@ -280,7 +281,7 @@ internal sealed class DirectoryOperationRunner
 
 				return CreateDirectoryDeleteResult(
 					request,
-					WorkspaceDocumentDirectoryDeleteOutcome.Canceled,
+					DocumentDirectoryDeleteOutcome.Canceled,
 					CreateSnapshots(_tracker.CollectDescendants(directoryId))
 				);
 			}
@@ -288,7 +289,7 @@ internal sealed class DirectoryOperationRunner
 
 		List<LogicalDocument> reservedDocuments = [];
 
-		Plan<WorkspaceDocumentDirectoryDeleteResult> plan = new()
+		Plan<DocumentDirectoryDeleteResult> plan = new()
 		{
 			Validate = (_, _) => null,
 
@@ -309,38 +310,38 @@ internal sealed class DirectoryOperationRunner
 			CreateAbortResult = (documents, reason, conflictDocumentId, exception) =>
 				reason switch
 				{
-					AbortReason.Disposed => CreateDirectoryDeleteResult(request, WorkspaceDocumentDirectoryDeleteOutcome.Canceled, []),
+					AbortReason.Disposed => CreateDirectoryDeleteResult(request, DocumentDirectoryDeleteOutcome.Canceled, []),
 
 					AbortReason.Canceled => CreateDirectoryDeleteResult(
 						request,
-						WorkspaceDocumentDirectoryDeleteOutcome.Canceled,
+						DocumentDirectoryDeleteOutcome.Canceled,
 						CreateCancellationSnapshots(documents, directoryId)
 					),
 
 					AbortReason.OperationInProgress => CreateDirectoryDeleteResult(
 						request,
-						WorkspaceDocumentDirectoryDeleteOutcome.OperationInProgress,
+						DocumentDirectoryDeleteOutcome.OperationInProgress,
 						CreateSnapshots(documents)
 					),
 
 					AbortReason.ExternalFileConflict => CreateDirectoryDeleteResult(
 						request,
-						outcome: WorkspaceDocumentDirectoryDeleteOutcome.ExternalFileConflict,
+						outcome: DocumentDirectoryDeleteOutcome.ExternalFileConflict,
 						snapshots: CreateSnapshotsUnderLock(documents),
 
-						failure: new WorkspaceOperationFailure(
-							WorkspaceOperationFailureCodes.ExternalFileConflict,
+						failure: new DocumentOperationFailure(
+							DocumentOperationFailureCodes.ExternalFileConflict,
 							$"The tracked descendant '{conflictDocumentId}' changed before the directory deletion."
 						)
 					),
 
 					_ => CreateDirectoryDeleteResult(
 						request,
-						outcome: WorkspaceDocumentDirectoryDeleteOutcome.DeleteFailed,
+						outcome: DocumentDirectoryDeleteOutcome.DeleteFailed,
 						snapshots: CreateSnapshotsUnderLock(documents),
 
-						failure: new WorkspaceOperationFailure(
-							WorkspaceOperationFailureCodes.ClassifyDirectoryOperationFailure(exception!, WorkspaceOperationFailureCodes.DeleteFailed),
+						failure: new DocumentOperationFailure(
+							DocumentOperationFailureCodes.ClassifyDirectoryOperationFailure(exception!, DocumentOperationFailureCodes.DeleteFailed),
 							exception!.Message,
 							exception
 						)
@@ -530,8 +531,8 @@ internal sealed class DirectoryOperationRunner
 		Faulted,
 	}
 
-	private async Task<WorkspaceDocumentDirectoryRenameResult> ExecuteDirectoryRenameAsync(
-		WorkspaceDocumentDirectoryRenameRequest request,
+	private async Task<DocumentDirectoryRenameResult> ExecuteDirectoryRenameAsync(
+		DocumentDirectoryRenameRequest request,
 		string sourceDirectoryId,
 		string destinationDirectoryId,
 		List<string> destinationIds,
@@ -543,15 +544,15 @@ internal sealed class DirectoryOperationRunner
 		// system is not at the mercy of the caller's display spelling; this batch move passes both
 		// normalized directory ids, and a single rename moves to its normalized destination id the
 		// same way. The result and the rebased snapshots still echo the caller-supplied paths.
-		WorkspaceFileMoveResult move = await _fileSystem
+		FileMoveResult move = await _fileSystem
 			.MoveDirectoryAsync(sourceDirectoryId, destinationDirectoryId, linkedCancellation.Token)
 			.ConfigureAwait(false);
 
-		if (move.Outcome != WorkspaceFileMoveOutcome.Moved)
+		if (move.Outcome != FileMoveOutcome.Moved)
 		{
 			return CreateDirectoryRenameResult(
 				request,
-				outcome: WorkspaceOutcomeConversion.ToDirectoryRenameOutcome(move.Outcome),
+				outcome: DocumentOutcomeConversion.ToDirectoryRenameOutcome(move.Outcome),
 				snapshots: CreateSnapshotsUnderLock(documents),
 				failure: move.Failure
 			);
@@ -593,25 +594,25 @@ internal sealed class DirectoryOperationRunner
 
 			_tracker.ReplaceDocuments(rebasedDocuments);
 
-			return CreateDirectoryRenameResult(request, WorkspaceDocumentDirectoryRenameOutcome.Renamed, CreateSnapshots(documents));
+			return CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.Renamed, CreateSnapshots(documents));
 		}
 	}
 
-	private async Task<WorkspaceDocumentDirectoryDeleteResult> ExecuteDirectoryDeleteAsync(
-		WorkspaceDocumentDirectoryDeleteRequest request,
+	private async Task<DocumentDirectoryDeleteResult> ExecuteDirectoryDeleteAsync(
+		DocumentDirectoryDeleteRequest request,
 		string directoryId,
 		List<LogicalDocument> documents,
 		CancellationTokenSource linkedCancellation
 	)
 	{
 		// The normalized directory id is handed to the file system, matching the file delete path.
-		WorkspaceFileDeleteResult deletion = await _fileSystem.DeleteDirectoryAsync(directoryId, linkedCancellation.Token).ConfigureAwait(false);
+		FileDeleteResult deletion = await _fileSystem.DeleteDirectoryAsync(directoryId, linkedCancellation.Token).ConfigureAwait(false);
 
-		if (deletion.Outcome != WorkspaceFileDeleteOutcome.Deleted)
+		if (deletion.Outcome != FileDeleteOutcome.Deleted)
 		{
 			return CreateDirectoryDeleteResult(
 				request,
-				outcome: WorkspaceOutcomeConversion.ToDirectoryDeleteOutcome(deletion.Outcome),
+				outcome: DocumentOutcomeConversion.ToDirectoryDeleteOutcome(deletion.Outcome),
 				snapshots: CreateSnapshotsUnderLock(documents),
 				failure: deletion.Failure
 			);
@@ -625,11 +626,11 @@ internal sealed class DirectoryOperationRunner
 			foreach (LogicalDocument document in documents)
 				_tracker.RemoveDocument(document.DocumentId);
 
-			return CreateDirectoryDeleteResult(request, WorkspaceDocumentDirectoryDeleteOutcome.Deleted, CreateSnapshots(documents));
+			return CreateDirectoryDeleteResult(request, DocumentDirectoryDeleteOutcome.Deleted, CreateSnapshots(documents));
 		}
 	}
 
-	private IReadOnlyList<WorkspaceDocumentSnapshot> CreateSnapshotsUnderLock(IEnumerable<LogicalDocument> documents)
+	private IReadOnlyList<DocumentSnapshot> CreateSnapshotsUnderLock(IEnumerable<LogicalDocument> documents)
 	{
 		lock (_syncRoot)
 			return CreateSnapshots(documents);
@@ -659,7 +660,7 @@ internal sealed class DirectoryOperationRunner
 	// A cancellation that arrived before the descendant capture reports the currently tracked
 	// descendants, matching the pre-canceled path; a cancellation after the capture reports the
 	// captured batch like the operation's own failure paths.
-	private IReadOnlyList<WorkspaceDocumentSnapshot> CreateCancellationSnapshots(List<LogicalDocument> documents, string directoryId)
+	private IReadOnlyList<DocumentSnapshot> CreateCancellationSnapshots(List<LogicalDocument> documents, string directoryId)
 	{
 		lock (_syncRoot)
 			return documents.Count > 0 ? CreateSnapshots(documents) : CreateSnapshots(_tracker.CollectDescendants(directoryId));

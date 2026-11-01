@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents;
 
 namespace Nickelony.CodeKit.Documents.Replacement;
@@ -11,22 +12,22 @@ namespace Nickelony.CodeKit.Documents.Replacement;
 /// </remarks>
 public sealed class DocumentReplacementAttemptResult
 {
-	private DocumentReplacementAttemptResult(WorkspaceDocumentMutationResult? storeResult, WorkspaceOperationFailure? failure)
+	private DocumentReplacementAttemptResult(DocumentMutationResult? storeResult, DocumentOperationFailure? failure)
 	{
 		StoreResult = storeResult;
 		Failure = failure;
 	}
 
 	/// <summary>The document authority's result, or <see langword="null"/> when the delegate refused.</summary>
-	public WorkspaceDocumentMutationResult? StoreResult { get; }
+	public DocumentMutationResult? StoreResult { get; }
 
 	/// <summary>Why the delegate refused, or <see langword="null"/> when it reached the document.</summary>
-	public WorkspaceOperationFailure? Failure { get; }
+	public DocumentOperationFailure? Failure { get; }
 
 	/// <summary>Creates the result of a replacement that reached the document authority.</summary>
 	/// <param name="storeResult">The document authority's result.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="storeResult"/> is <see langword="null"/>.</exception>
-	public static DocumentReplacementAttemptResult Reached(WorkspaceDocumentMutationResult storeResult)
+	public static DocumentReplacementAttemptResult Reached(DocumentMutationResult storeResult)
 	{
 		ArgumentNullException.ThrowIfNull(storeResult);
 		return new(storeResult, failure: null);
@@ -35,7 +36,7 @@ public sealed class DocumentReplacementAttemptResult
 	/// <summary>Creates the result of a replacement the delegate refused before it reached the document.</summary>
 	/// <param name="failure">Why the delegate refused; its code comes from the package that refused.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="failure"/> is <see langword="null"/>.</exception>
-	public static DocumentReplacementAttemptResult Refused(WorkspaceOperationFailure failure)
+	public static DocumentReplacementAttemptResult Refused(DocumentOperationFailure failure)
 	{
 		ArgumentNullException.ThrowIfNull(failure);
 		return new(storeResult: null, failure);

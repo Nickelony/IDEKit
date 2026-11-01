@@ -6,8 +6,8 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <remarks>
 /// Instances are only read and written under the tracker lock.
 /// </remarks>
-internal sealed class AttachedDocumentEntry(WorkspaceDocumentSnapshot snapshot)
+internal sealed class AttachedDocumentEntry(DocumentSnapshot snapshot)
 {
 	internal int ViewCount { get; set; } = 1;
-	internal WorkspaceDocumentSnapshot Snapshot { get; set; } = snapshot;
+	internal DocumentSnapshot Snapshot { get; set; } = snapshot;
 }

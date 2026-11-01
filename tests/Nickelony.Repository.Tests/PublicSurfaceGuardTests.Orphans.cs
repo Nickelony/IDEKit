@@ -303,39 +303,39 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.Documents.Views: AttachedDocumentChangeKind",
-			"scenario: A host that handles AttachedDocumentChanged itself, instead of through WorkspaceDocumentSynchronizer, switches on it."
+			"scenario: A host that handles AttachedDocumentChanged itself, instead of through DocumentSynchronizer, switches on it."
 		),
 
 		(
 			"CodeKit.Documents.Views: AttachedDocumentChangedEventArgs",
-			"scenario: A host that handles AttachedDocumentChanged itself, instead of through WorkspaceDocumentSynchronizer, reads it."
+			"scenario: A host that handles AttachedDocumentChanged itself, instead of through DocumentSynchronizer, reads it."
 		),
 
 		(
-			"CodeKit.Documents.Views: IWorkspaceDocumentDeleteLeaseView",
+			"CodeKit.Documents.Views: IDocumentDeleteLeaseView",
 			"adopter: tomb-gate4 TextEditorWorkspaceView and StringEditorWorkspaceView implement it."
 		),
 
 		(
-			"CodeKit.Documents.Views: IWorkspaceDocumentPublishingView",
-			"scenario: WorkspaceDocumentTextViewBase implements it, and a host view of its own that holds typed text back implements it too."
+			"CodeKit.Documents.Views: IDocumentPublishingView",
+			"scenario: DocumentTextViewBase implements it, and a host view of its own that holds typed text back implements it too."
 		),
 
-		("CodeKit.Documents.Views: IWorkspaceViewCoordinator", "adopter: tomb-gate4 composes its shell and document controllers over it."),
+		("CodeKit.Documents.Views: IDocumentViewCoordinator", "adopter: tomb-gate4 composes its shell and document controllers over it."),
 
 		(
-			"CodeKit.Documents.Views: WorkspaceDocumentViewDeleteLeaseOutcome",
+			"CodeKit.Documents.Views: DocumentViewDeleteLeaseOutcome",
 			"adopter: tomb-gate4 TextEditorWorkspaceView reports its delete lease with it."
 		),
 
 		(
-			"CodeKit.Documents.Views: WorkspaceDocumentViewDeleteLeaseResult",
+			"CodeKit.Documents.Views: DocumentViewDeleteLeaseResult",
 			"adopter: tomb-gate4 TextEditorWorkspaceView returns it from ApplyDeleteLease."
 		),
 
 		(
-			"CodeKit.Documents.Views: WorkspaceDocumentViewSynchronizationIssue",
-			"scenario: A host adapter for IWorkspaceDocumentView implements or reads the type."
+			"CodeKit.Documents.Views: DocumentViewSynchronizationIssue",
+			"scenario: A host adapter for IDocumentView implements or reads the type."
 		),
 
 		(
@@ -349,12 +349,12 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"CodeKit.Documents.Views: WorkspaceViewCoordinatorResult",
+			"CodeKit.Documents.Views: DocumentViewCoordinatorResult",
 			"scenario: The coordinator returns it to a host that reads the common part of its operation results."
 		),
 
 		(
-			"CodeKit.Documents.Views: WorkspaceViewOperationFailureCodes",
+			"CodeKit.Documents.Views: DocumentViewOperationFailureCodes",
 			"adopter: tomb-gate4 EditorDocumentController reports ViewRefreshFailed with it."
 		),
 
@@ -379,16 +379,16 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		("CodeKit.Documents: DocumentReplacementChange", "adopter: tomb-gate4 TextWorkspaceEditApplier builds a list of them."),
-		("CodeKit.Documents: WorkspaceFileReadResult", "adopter: tomb-gate4 RecycleBinWorkspaceFileSystem returns it from ReadAsync."),
-		("CodeKit.Documents: WorkspaceFileReplacementOutcome", "adopter: tomb-gate4 WorkspaceDocumentManagerTests build replacement results with it."),
-		("CodeKit.Documents: WorkspaceFileReplacementResult", "adopter: tomb-gate4 RecycleBinWorkspaceFileSystem returns it from WriteFileAsync."),
+		("CodeKit.Documents: FileReadResult", "adopter: tomb-gate4 RecycleBinWorkspaceFileSystem returns it from ReadAsync."),
+		("CodeKit.Documents: FileReplacementOutcome", "adopter: tomb-gate4 WorkspaceDocumentManagerTests build replacement results with it."),
+		("CodeKit.Documents: FileReplacementResult", "adopter: tomb-gate4 RecycleBinWorkspaceFileSystem returns it from WriteFileAsync."),
 
 		(
-			"CodeKit.Documents: WorkspaceOperationFailureCodes",
+			"CodeKit.Documents: DocumentOperationFailureCodes",
 			"adopter: tomb-gate4 RecycleBinWorkspaceFileSystemTests compare a failure code with DeleteFailed."
 		),
 
-		("CodeKit.Documents: WorkspaceTextCodec", "adopter: tomb-gate4 EditorDocumentController decodes file bytes with it."),
+		("CodeKit.Documents: DocumentTextCodec", "adopter: tomb-gate4 EditorDocumentController decodes file bytes with it."),
 
 		(
 			"Toolkit.KeyBindings.Avalonia: KeyCodeConversion",

@@ -8,28 +8,28 @@ namespace Nickelony.CodeKit.Documents.Views.Tests;
 /// <see cref="OnMember"/> runs before the member, on the thread and in the asynchronous flow of the caller, so a test sees where in an operation
 /// of the coordinator the store is reached.
 /// </remarks>
-internal sealed class RecordingDocumentStore(IWorkspaceDocumentStore inner) : IWorkspaceDocumentStore
+internal sealed class RecordingDocumentStore(IDocumentStore inner) : IDocumentStore
 {
 	/// <summary>A callback that receives the name of each member the store serves, before the member runs.</summary>
 	public Action<string>? OnMember { get; set; }
 
-	public WorkspaceOptions Options => inner.Options;
+	public DocumentStoreOptions Options => inner.Options;
 
-	public IReadOnlyList<WorkspaceDocumentSnapshot> GetSnapshotsUnderDirectory(string? directoryPath)
+	public IReadOnlyList<DocumentSnapshot> GetSnapshotsUnderDirectory(string? directoryPath)
 	{
 		Visit(nameof(GetSnapshotsUnderDirectory));
 		return inner.GetSnapshotsUnderDirectory(directoryPath);
 	}
 
-	public bool TryGetSnapshot(string? filePath, [NotNullWhen(true)] out WorkspaceDocumentSnapshot? snapshot)
+	public bool TryGetSnapshot(string? filePath, [NotNullWhen(true)] out DocumentSnapshot? snapshot)
 	{
 		Visit(nameof(TryGetSnapshot));
 		return inner.TryGetSnapshot(filePath, out snapshot);
 	}
 
-	public Task<WorkspaceDocumentOpenResult> OpenAsync(
+	public Task<DocumentOpenResult> OpenAsync(
 		string? filePath,
-		WorkspaceDocumentOpenOptions options,
+		DocumentOpenOptions options,
 		CancellationToken cancellationToken = default
 	)
 	{
@@ -37,20 +37,20 @@ internal sealed class RecordingDocumentStore(IWorkspaceDocumentStore inner) : IW
 		return inner.OpenAsync(filePath, options, cancellationToken);
 	}
 
-	public Task<WorkspaceDocumentCommitResult> CommitAsync(WorkspaceDocumentCommitRequest request, CancellationToken cancellationToken = default)
+	public Task<DocumentCommitResult> CommitAsync(DocumentCommitRequest request, CancellationToken cancellationToken = default)
 	{
 		Visit(nameof(CommitAsync));
 		return inner.CommitAsync(request, cancellationToken);
 	}
 
-	public Task<WorkspaceDocumentReloadResult> ReloadAsync(WorkspaceDocumentReloadRequest request, CancellationToken cancellationToken = default)
+	public Task<DocumentReloadResult> ReloadAsync(DocumentReloadRequest request, CancellationToken cancellationToken = default)
 	{
 		Visit(nameof(ReloadAsync));
 		return inner.ReloadAsync(request, cancellationToken);
 	}
 
-	public Task<WorkspaceDocumentConflictResolutionResult> ResolveExternalConflictAsync(
-		WorkspaceDocumentConflictResolutionRequest request,
+	public Task<DocumentConflictResolutionResult> ResolveExternalConflictAsync(
+		DocumentConflictResolutionRequest request,
 		CancellationToken cancellationToken = default
 	)
 	{
@@ -58,38 +58,38 @@ internal sealed class RecordingDocumentStore(IWorkspaceDocumentStore inner) : IW
 		return inner.ResolveExternalConflictAsync(request, cancellationToken);
 	}
 
-	public WorkspaceDocumentMutationResult Replace(WorkspaceDocumentReplaceRequest request)
+	public DocumentMutationResult Replace(DocumentReplaceRequest request)
 	{
 		Visit(nameof(Replace));
 		return inner.Replace(request);
 	}
 
-	public WorkspaceDocumentMutationResult Discard(WorkspaceDocumentDiscardRequest request)
+	public DocumentMutationResult Discard(DocumentDiscardRequest request)
 	{
 		Visit(nameof(Discard));
 		return inner.Discard(request);
 	}
 
-	public Task<WorkspaceDocumentRenameResult> RenameAsync(WorkspaceDocumentRenameRequest request, CancellationToken cancellationToken = default)
+	public Task<DocumentRenameResult> RenameAsync(DocumentRenameRequest request, CancellationToken cancellationToken = default)
 	{
 		Visit(nameof(RenameAsync));
 		return inner.RenameAsync(request, cancellationToken);
 	}
 
-	public Task<WorkspaceDocumentSaveAsResult> SaveAsAsync(WorkspaceDocumentSaveAsRequest request, CancellationToken cancellationToken = default)
+	public Task<DocumentSaveAsResult> SaveAsAsync(DocumentSaveAsRequest request, CancellationToken cancellationToken = default)
 	{
 		Visit(nameof(SaveAsAsync));
 		return inner.SaveAsAsync(request, cancellationToken);
 	}
 
-	public Task<WorkspaceDocumentDeleteResult> DeleteAsync(WorkspaceDocumentDeleteRequest request, CancellationToken cancellationToken = default)
+	public Task<DocumentDeleteResult> DeleteAsync(DocumentDeleteRequest request, CancellationToken cancellationToken = default)
 	{
 		Visit(nameof(DeleteAsync));
 		return inner.DeleteAsync(request, cancellationToken);
 	}
 
-	public Task<WorkspaceDocumentDirectoryRenameResult> RenameDirectoryAsync(
-		WorkspaceDocumentDirectoryRenameRequest request,
+	public Task<DocumentDirectoryRenameResult> RenameDirectoryAsync(
+		DocumentDirectoryRenameRequest request,
 		CancellationToken cancellationToken = default
 	)
 	{
@@ -97,8 +97,8 @@ internal sealed class RecordingDocumentStore(IWorkspaceDocumentStore inner) : IW
 		return inner.RenameDirectoryAsync(request, cancellationToken);
 	}
 
-	public Task<WorkspaceDocumentDirectoryDeleteResult> DeleteDirectoryAsync(
-		WorkspaceDocumentDirectoryDeleteRequest request,
+	public Task<DocumentDirectoryDeleteResult> DeleteDirectoryAsync(
+		DocumentDirectoryDeleteRequest request,
 		CancellationToken cancellationToken = default
 	)
 	{

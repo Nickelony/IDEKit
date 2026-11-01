@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.Documents;
@@ -13,7 +14,7 @@ public sealed class WorkspaceEditApplierTests
 	private const string FirstText = "local value = 1\nprint(value)";
 	private const string SecondText = "return value";
 
-	private static readonly WorkspaceDocumentOpenOptions s_openOptions = new([TextEncoding.Utf8], TestSnapshots.FileFormat);
+	private static readonly DocumentOpenOptions s_openOptions = new([TextEncoding.Utf8], TestSnapshots.FileFormat);
 
 	public required TestContext TestContext { get; set; }
 
@@ -102,7 +103,7 @@ public sealed class WorkspaceEditApplierTests
 	public async Task ApplyAsync_AViewThatCannotPublish_IsAPlanIssue_AndNothingApplies()
 	{
 		await using var host = new TestHost();
-		var held = new FakeWorkspaceView("held");
+		var held = new FakeDocumentView("held");
 
 		await host.Coordinator.OpenWithViewAsync(host.First, s_openOptions, held);
 		held.HasPendingEdits = true;
@@ -224,7 +225,7 @@ public sealed class WorkspaceEditApplierTests
 		WorkspaceEditApplyResult result = await new WorkspaceEditApplier(host.Coordinator).ApplyAsync(Rename(host), cancellation.Token);
 
 		Assert.AreEqual(DocumentReplacementOutcome.PartiallyApplied, result.Replacement?.Outcome);
-		Assert.AreEqual(WorkspaceOperationFailureCodes.Canceled, result.Replacement!.Failure?.Code);
+		Assert.AreEqual(DocumentOperationFailureCodes.Canceled, result.Replacement!.Failure?.Code);
 		Assert.AreSequenceEqual([host.First], result.Replacement.ChangedDocumentIds);
 		Assert.AreEqual(SecondText, host.ContentOf(host.Second));
 	}
@@ -246,10 +247,10 @@ public sealed class WorkspaceEditApplierTests
 
 		Assert.AreEqual(DocumentReplacementOutcome.PartiallyApplied, replacement.Outcome);
 		Assert.AreEqual(DocumentReplacementTargetOutcome.NotApplied, replacement.TargetResults[1].Outcome);
-		Assert.AreEqual(WorkspaceViewOperationFailureCodes.ViewHoldsPendingEdits, replacement.TargetResults[1].Failure?.Code);
-		Assert.AreEqual(WorkspaceDocumentViewSynchronizationOutcome.Blocked, result.ViewSynchronization[host.Second].Outcome);
+		Assert.AreEqual(DocumentViewOperationFailureCodes.ViewHoldsPendingEdits, replacement.TargetResults[1].Failure?.Code);
+		Assert.AreEqual(DocumentViewSynchronizationOutcome.Blocked, result.ViewSynchronization[host.Second].Outcome);
 		Assert.AreEqual("second", Assert.ContainsSingle(result.ViewSynchronization[host.Second].Issues).ViewId);
-		Assert.AreEqual(WorkspaceDocumentViewSynchronizationOutcome.Synchronized, result.ViewSynchronization[host.First].Outcome);
+		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, result.ViewSynchronization[host.First].Outcome);
 		Assert.AreSequenceEqual([host.First], replacement.ChangedDocumentIds);
 		Assert.AreEqual(SecondText, host.ContentOf(host.Second));
 		Assert.AreEqual("return typed", second.Text);
@@ -314,7 +315,7 @@ public sealed class WorkspaceEditApplierTests
 		DocumentReplacementResult replacement = result.Replacement!;
 
 		Assert.AreEqual(DocumentReplacementOutcome.PartiallyApplied, replacement.Outcome);
-		Assert.AreEqual(WorkspaceOperationFailureCodes.Canceled, replacement.Failure?.Code);
+		Assert.AreEqual(DocumentOperationFailureCodes.Canceled, replacement.Failure?.Code);
 
 		Assert.AreSequenceEqual(
 			[DocumentReplacementTargetOutcome.Applied, DocumentReplacementTargetOutcome.NotApplied],
@@ -343,7 +344,7 @@ public sealed class WorkspaceEditApplierTests
 			replacement.TargetResults.Select(target => target.Outcome)
 		);
 
-		Assert.AreEqual(WorkspaceOperationFailureCodes.Canceled, replacement.Failure?.Code);
+		Assert.AreEqual(DocumentOperationFailureCodes.Canceled, replacement.Failure?.Code);
 		Assert.IsInstanceOfType<InvalidOperationException>(replacement.Failure?.Exception?.InnerException);
 		Assert.AreEqual("local renamed = 1\nprint(renamed)", host.ContentOf(host.First));
 		Assert.AreEqual(SecondText, host.ContentOf(host.Second));
@@ -361,8 +362,8 @@ public sealed class WorkspaceEditApplierTests
 
 		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
 		Assert.AreSequenceEqual([host.First, host.Second], result.Replacement!.ChangedDocumentIds);
-		Assert.AreEqual(WorkspaceDocumentViewSynchronizationOutcome.Unsynchronized, result.ViewSynchronization[host.First].Outcome);
-		Assert.AreEqual(WorkspaceDocumentViewSynchronizationOutcome.Unsynchronized, result.ViewSynchronization[host.Second].Outcome);
+		Assert.AreEqual(DocumentViewSynchronizationOutcome.Unsynchronized, result.ViewSynchronization[host.First].Outcome);
+		Assert.AreEqual(DocumentViewSynchronizationOutcome.Unsynchronized, result.ViewSynchronization[host.Second].Outcome);
 		Assert.AreEqual("return renamed", host.ContentOf(host.Second));
 	}
 
@@ -391,7 +392,7 @@ public sealed class WorkspaceEditApplierTests
 
 		Assert.AreEqual(missing, issue.DocumentId);
 		Assert.AreEqual(WorkspaceEditPlanIssueKind.DocumentNotTracked, issue.Kind);
-		Assert.AreEqual(WorkspaceViewCoordinatorOpenOutcome.NotFound, issue.OpenResult?.Outcome);
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.NotFound, issue.OpenResult?.Outcome);
 		Assert.IsNull(result.Replacement);
 		Assert.IsFalse(File.Exists(missing));
 		Assert.AreEqual(FirstText, host.ContentOf(host.First));
@@ -485,8 +486,8 @@ public sealed class WorkspaceEditApplierTests
 			File.WriteAllText(First, FirstText);
 			File.WriteAllText(Second, SecondText);
 
-			Store = new WorkspaceDocumentStore(new LocalWorkspaceFileSystem());
-			Coordinator = new WorkspaceViewCoordinator(Store, new ScriptedUiDispatcher(Dispatch));
+			Store = new DocumentStore(new LocalDocumentFileSystem());
+			Coordinator = new DocumentViewCoordinator(Store, new ScriptedUiDispatcher(Dispatch));
 		}
 
 		// Whether the coordinator's dispatcher rejects each action before it runs it.
@@ -506,9 +507,9 @@ public sealed class WorkspaceEditApplierTests
 
 		internal string Second { get; }
 
-		internal WorkspaceDocumentStore Store { get; }
+		internal DocumentStore Store { get; }
 
-		internal WorkspaceViewCoordinator Coordinator { get; }
+		internal DocumentViewCoordinator Coordinator { get; }
 
 		internal string PathOf(string name) => _directory.GetFilePath(name);
 
@@ -527,15 +528,15 @@ public sealed class WorkspaceEditApplierTests
 		internal async Task<TextView> AttachAsync(string path, string viewId, TimeSpan? publishDelay = null)
 		{
 			var view = new TextView(viewId, publishDelay);
-			WorkspaceViewCoordinatorOpenResult opened = await Coordinator.OpenWithViewAsync(path, s_openOptions, view);
+			DocumentViewCoordinatorOpenResult opened = await Coordinator.OpenWithViewAsync(path, s_openOptions, view);
 
-			Assert.AreEqual(WorkspaceViewCoordinatorOpenOutcome.Opened, opened.Outcome);
+			Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, opened.Outcome);
 			return view;
 		}
 
 		internal string ContentOf(string path)
 		{
-			return Store.TryGetSnapshot(path, out WorkspaceDocumentSnapshot? snapshot)
+			return Store.TryGetSnapshot(path, out DocumentSnapshot? snapshot)
 				? snapshot.Content
 				: throw new AssertFailedException($"{path} is not open.");
 		}
@@ -543,11 +544,11 @@ public sealed class WorkspaceEditApplierTests
 		// Changes a document in the store directly, as a publication of another view does.
 		internal void Type(string path, string text)
 		{
-			Assert.IsTrue(Store.TryGetSnapshot(path, out WorkspaceDocumentSnapshot? snapshot));
+			Assert.IsTrue(Store.TryGetSnapshot(path, out DocumentSnapshot? snapshot));
 
 			Assert.AreEqual(
-				WorkspaceDocumentMutationOutcome.Changed,
-				Store.Replace(new WorkspaceDocumentReplaceRequest(snapshot.Identity, text, snapshot.FileFormat)).Outcome
+				DocumentMutationOutcome.Changed,
+				Store.Replace(new DocumentReplaceRequest(snapshot.Identity, text, snapshot.FileFormat)).Outcome
 			);
 		}
 
@@ -585,7 +586,7 @@ public sealed class WorkspaceEditApplierTests
 	// An editor view over a string; OnReplaced runs after each replacement the coordinator makes, inside the coordinator's operation. Without a
 	// publish delay it publishes only when the coordinator asks; with TimeSpan.Zero it publishes each change at once.
 	private sealed class TextView(string viewId, TimeSpan? publishDelay = null)
-		: WorkspaceDocumentTextViewBase(viewId, TestHost.Dispatcher, publishDelay)
+		: DocumentTextViewBase(viewId, TestHost.Dispatcher, publishDelay)
 	{
 		public string Text { get; private set; } = string.Empty;
 

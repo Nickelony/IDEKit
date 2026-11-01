@@ -1,4 +1,5 @@
 using System.Text;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
@@ -17,13 +18,13 @@ public sealed class StampedFileWorkerTests
 	{
 		internal TestHost() => Io = new StampedFileWorker(FileSystem, Lifetime);
 
-		internal ScriptedWorkspaceFileSystem FileSystem { get; } = new();
+		internal ScriptedDocumentFileSystem FileSystem { get; } = new();
 
 		internal StoreLifetime Lifetime { get; } = new();
 
 		internal StampedFileWorker Io { get; }
 
-		internal Task<(WorkspaceFileReplacementResult Replacement, FileStamp? ResolvedStamp, WorkspaceOperationFailure? StampFailure)> WriteAsync(
+		internal Task<(FileReplacementResult Replacement, FileStamp? ResolvedStamp, DocumentOperationFailure? StampFailure)> WriteAsync(
 			string content = "text",
 			FileStamp? expectedStamp = null
 		)
@@ -40,14 +41,14 @@ public sealed class StampedFileWorkerTests
 
 	private static FileStamp StampOf(string hash) => new(Exists: true, Length: 1, LastWriteTimeUtc: DateTime.UnixEpoch, ContentHash: hash);
 
-	private static Task<WorkspaceFileReplacementResult> Replaced(FileStamp? observed = null) =>
-		Task.FromResult(new WorkspaceFileReplacementResult(WorkspaceFileReplacementOutcome.Replaced, observed));
+	private static Task<FileReplacementResult> Replaced(FileStamp? observed = null) =>
+		Task.FromResult(new FileReplacementResult(FileReplacementOutcome.Replaced, observed));
 
 	[TestMethod]
 	public async Task ReadDocumentFileAsync_ReturnsTheFileTheFileSystemRead()
 	{
 		var fixture = new TestHost();
-		var file = WorkspaceFileReadResult.FromContent("content", TestSnapshots.FileFormat, StampOf("a"));
+		var file = FileReadResult.FromContent("content", TestSnapshots.FileFormat, StampOf("a"));
 
 		fixture.FileSystem.OnRead = (_, _) => Task.FromResult(file);
 
@@ -64,12 +65,12 @@ public sealed class StampedFileWorkerTests
 	{
 		var fixture = new TestHost();
 
-		fixture.FileSystem.OnRead = (_, _) => Task.FromResult(WorkspaceFileReadResult.Directory);
+		fixture.FileSystem.OnRead = (_, _) => Task.FromResult(FileReadResult.Directory);
 
 		DocumentReadResult outcome = await fixture.Io.ReadDocumentFileAsync(DocumentId, CancellationToken.None).ConfigureAwait(false);
 
 		Assert.IsNull(outcome.File);
-		Assert.AreEqual(WorkspaceOperationFailureCodes.IsDirectory, outcome.Failure?.Code);
+		Assert.AreEqual(DocumentOperationFailureCodes.IsDirectory, outcome.Failure?.Code);
 	}
 
 	[TestMethod]
@@ -111,7 +112,7 @@ public sealed class StampedFileWorkerTests
 			started.SetResult();
 			await Task.Delay(Timeout.Infinite, token).ConfigureAwait(false);
 
-			return WorkspaceFileReadResult.Missing;
+			return FileReadResult.Missing;
 		};
 
 		Task<DocumentReadResult> pending = fixture.Io.ReadDocumentFileAsync(DocumentId, CancellationToken.None);
@@ -135,7 +136,7 @@ public sealed class StampedFileWorkerTests
 			started.SetResult();
 			await Task.Delay(Timeout.Infinite, token).ConfigureAwait(false);
 
-			return WorkspaceFileReadResult.Missing;
+			return FileReadResult.Missing;
 		};
 
 		Task<DocumentReadResult> pending = fixture.Io.ReadDocumentFileAsync(DocumentId, cancellation.Token);
@@ -156,7 +157,7 @@ public sealed class StampedFileWorkerTests
 
 		DocumentReadResult outcome = await fixture.Io.ReadDocumentFileAsync(DocumentId, CancellationToken.None).ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceOperationFailureCodes.AccessDenied, outcome.Failure?.Code);
+		Assert.AreEqual(DocumentOperationFailureCodes.AccessDenied, outcome.Failure?.Code);
 		Assert.AreEqual("denied", outcome.Failure?.Message);
 		Assert.AreSame(exception, outcome.Failure?.Exception);
 	}
@@ -170,7 +171,7 @@ public sealed class StampedFileWorkerTests
 
 		DocumentReadResult outcome = await fixture.Io.ReadDocumentFileAsync(DocumentId, CancellationToken.None).ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceOperationFailureCodes.ReadFailed, outcome.Failure?.Code);
+		Assert.AreEqual(DocumentOperationFailureCodes.ReadFailed, outcome.Failure?.Code);
 	}
 
 	[TestMethod]
@@ -182,7 +183,7 @@ public sealed class StampedFileWorkerTests
 
 		DocumentReadResult outcome = await fixture.Io.ReadDocumentFileAsync(DocumentId, CancellationToken.None).ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceOperationFailureCodes.ReadFailed, outcome.Failure?.Code);
+		Assert.AreEqual(DocumentOperationFailureCodes.ReadFailed, outcome.Failure?.Code);
 		Assert.IsInstanceOfType<ObjectDisposedException>(outcome.Failure?.Exception);
 		Assert.IsEmpty(fixture.FileSystem.Calls);
 	}
@@ -191,9 +192,9 @@ public sealed class StampedFileWorkerTests
 	public void DecodeContent_ForADecodedRead_AdoptsTheContentAndTheFileFormat()
 	{
 		TextFileFormat onDisk = new(TextEncoding.Utf16LittleEndian, HasBom: true, LineTerminatorStyle.CrLf);
-		var file = WorkspaceFileReadResult.FromContent("content", onDisk, StampOf("a"));
+		var file = FileReadResult.FromContent("content", onDisk, StampOf("a"));
 
-		WorkspaceOperationFailure? failure = StampedFileWorker.DecodeContent(
+		DocumentOperationFailure? failure = StampedFileWorker.DecodeContent(
 			file,
 			currentFormat: TestSnapshots.FileFormat,
 			noBomEncodings: [TextEncoding.Utf8],
@@ -209,8 +210,8 @@ public sealed class StampedFileWorkerTests
 	[TestMethod]
 	public void DecodeContent_ForAMissingFile_KeepsTheCurrentFileFormat()
 	{
-		WorkspaceOperationFailure? failure = StampedFileWorker.DecodeContent(
-			file: WorkspaceFileReadResult.Missing,
+		DocumentOperationFailure? failure = StampedFileWorker.DecodeContent(
+			file: FileReadResult.Missing,
 			currentFormat: TestSnapshots.FileFormat,
 			noBomEncodings: [TextEncoding.Utf8],
 			content: out _,
@@ -224,9 +225,9 @@ public sealed class StampedFileWorkerTests
 	[TestMethod]
 	public void DecodeContent_ForBytesThatDoNotDecode_ReportsTheInvalidEncodingFailureWithTheException()
 	{
-		var file = WorkspaceFileReadResult.FromBytes(StampOf("a"), new byte[] { 0xC3, 0x28 });
+		var file = FileReadResult.FromBytes(StampOf("a"), new byte[] { 0xC3, 0x28 });
 
-		WorkspaceOperationFailure? failure = StampedFileWorker.DecodeContent(
+		DocumentOperationFailure? failure = StampedFileWorker.DecodeContent(
 			file,
 			currentFormat: TestSnapshots.FileFormat,
 			noBomEncodings: [TextEncoding.Utf8],
@@ -234,7 +235,7 @@ public sealed class StampedFileWorkerTests
 			out TextFileFormat fileFormat
 		);
 
-		Assert.AreEqual(WorkspaceOperationFailureCodes.InvalidEncoding, failure?.Code);
+		Assert.AreEqual(DocumentOperationFailureCodes.InvalidEncoding, failure?.Code);
 		Assert.IsInstanceOfType<DecoderFallbackException>(failure?.Exception);
 		Assert.AreEqual(string.Empty, content);
 		Assert.AreEqual(default, fileFormat);
@@ -244,9 +245,9 @@ public sealed class StampedFileWorkerTests
 	public void DecodeContent_ForBytesWithoutABom_DecodesWithTheNoBomEncodingOfTheDocument()
 	{
 		// "ab" as UTF-16 little endian without a byte-order mark; UTF-8 would read the same bytes as four characters with NULs.
-		var file = WorkspaceFileReadResult.FromBytes(StampOf("a"), new byte[] { 0x61, 0x00, 0x62, 0x00 });
+		var file = FileReadResult.FromBytes(StampOf("a"), new byte[] { 0x61, 0x00, 0x62, 0x00 });
 
-		WorkspaceOperationFailure? failure = StampedFileWorker.DecodeContent(
+		DocumentOperationFailure? failure = StampedFileWorker.DecodeContent(
 			file,
 			currentFormat: TestSnapshots.FileFormat,
 			noBomEncodings: [TextEncoding.Utf16LittleEndian],
@@ -278,7 +279,7 @@ public sealed class StampedFileWorkerTests
 
 		await fixture.WriteAsync("h\u00e9llo", expected).ConfigureAwait(false);
 
-		Assert.AreSequenceEqual(WorkspaceTextCodec.Encode("h\u00e9llo", TestSnapshots.FileFormat), written);
+		Assert.AreSequenceEqual(DocumentTextCodec.Encode("h\u00e9llo", TestSnapshots.FileFormat), written);
 
 		Assert.AreEqual(expected, writtenExpectation);
 		Assert.AreSequenceEqual(["Write:document"], fixture.FileSystem.Calls);
@@ -292,11 +293,11 @@ public sealed class StampedFileWorkerTests
 
 		fixture.FileSystem.OnWrite = (_, _, _, _) => Replaced(reported);
 
-		(WorkspaceFileReplacementResult replacement, FileStamp? resolved, WorkspaceOperationFailure? failure) = await fixture
+		(FileReplacementResult replacement, FileStamp? resolved, DocumentOperationFailure? failure) = await fixture
 			.WriteAsync()
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceFileReplacementOutcome.Replaced, replacement.Outcome);
+		Assert.AreEqual(FileReplacementOutcome.Replaced, replacement.Outcome);
 		Assert.AreEqual(reported, resolved);
 		Assert.IsNull(failure);
 		Assert.AreSequenceEqual(["Write:document"], fixture.FileSystem.Calls);
@@ -311,7 +312,7 @@ public sealed class StampedFileWorkerTests
 		fixture.FileSystem.OnWrite = (_, _, _, _) => Replaced();
 		fixture.FileSystem.OnCaptureStamp = (_, _) => Task.FromResult(captured);
 
-		(_, FileStamp? resolved, WorkspaceOperationFailure? failure) = await fixture.WriteAsync().ConfigureAwait(false);
+		(_, FileStamp? resolved, DocumentOperationFailure? failure) = await fixture.WriteAsync().ConfigureAwait(false);
 
 		Assert.AreEqual(captured, resolved);
 		Assert.IsNull(failure);
@@ -327,13 +328,13 @@ public sealed class StampedFileWorkerTests
 		fixture.FileSystem.OnWrite = (_, _, _, _) => Replaced();
 		fixture.FileSystem.OnCaptureStamp = (_, _) => throw exception;
 
-		(WorkspaceFileReplacementResult replacement, FileStamp? resolved, WorkspaceOperationFailure? failure) = await fixture
+		(FileReplacementResult replacement, FileStamp? resolved, DocumentOperationFailure? failure) = await fixture
 			.WriteAsync()
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceFileReplacementOutcome.Replaced, replacement.Outcome);
+		Assert.AreEqual(FileReplacementOutcome.Replaced, replacement.Outcome);
 		Assert.IsNull(resolved);
-		Assert.AreEqual(WorkspaceOperationFailureCodes.ReplacementStateUnknown, failure?.Code);
+		Assert.AreEqual(DocumentOperationFailureCodes.ReplacementStateUnknown, failure?.Code);
 		Assert.AreSame(exception, failure?.Exception);
 		Assert.IsNotNull(failure);
 		Assert.Contains("gone", failure.Message);
@@ -347,25 +348,25 @@ public sealed class StampedFileWorkerTests
 		fixture.FileSystem.OnWrite = (_, _, _, _) => Replaced();
 		fixture.FileSystem.OnCaptureStamp = (_, _) => throw new OperationCanceledException();
 
-		(_, FileStamp? resolved, WorkspaceOperationFailure? failure) = await fixture.WriteAsync().ConfigureAwait(false);
+		(_, FileStamp? resolved, DocumentOperationFailure? failure) = await fixture.WriteAsync().ConfigureAwait(false);
 
 		Assert.IsNull(resolved);
-		Assert.AreEqual(WorkspaceOperationFailureCodes.ReplacementStateUnknown, failure?.Code);
+		Assert.AreEqual(DocumentOperationFailureCodes.ReplacementStateUnknown, failure?.Code);
 	}
 
 	[TestMethod]
-	[DataRow(WorkspaceFileReplacementOutcome.ExternalFileConflict)]
-	[DataRow(WorkspaceFileReplacementOutcome.DestinationExists)]
-	[DataRow(WorkspaceFileReplacementOutcome.ReplacementStateUnknown)]
-	[DataRow(WorkspaceFileReplacementOutcome.Failed)]
-	[DataRow(WorkspaceFileReplacementOutcome.Canceled)]
-	public async Task WriteReplacementAsync_WhenTheWriteDidNotReplace_ResolvesNoStampAndCapturesNothing(WorkspaceFileReplacementOutcome outcome)
+	[DataRow(FileReplacementOutcome.ExternalFileConflict)]
+	[DataRow(FileReplacementOutcome.DestinationExists)]
+	[DataRow(FileReplacementOutcome.ReplacementStateUnknown)]
+	[DataRow(FileReplacementOutcome.Failed)]
+	[DataRow(FileReplacementOutcome.Canceled)]
+	public async Task WriteReplacementAsync_WhenTheWriteDidNotReplace_ResolvesNoStampAndCapturesNothing(FileReplacementOutcome outcome)
 	{
 		var fixture = new TestHost();
 
-		fixture.FileSystem.OnWrite = (_, _, _, _) => Task.FromResult(new WorkspaceFileReplacementResult(outcome, StampOf("observed")));
+		fixture.FileSystem.OnWrite = (_, _, _, _) => Task.FromResult(new FileReplacementResult(outcome, StampOf("observed")));
 
-		(WorkspaceFileReplacementResult replacement, FileStamp? resolved, WorkspaceOperationFailure? failure) = await fixture
+		(FileReplacementResult replacement, FileStamp? resolved, DocumentOperationFailure? failure) = await fixture
 			.WriteAsync()
 			.ConfigureAwait(false);
 

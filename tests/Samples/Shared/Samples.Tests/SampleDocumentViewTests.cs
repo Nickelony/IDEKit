@@ -19,10 +19,10 @@ public sealed class SampleDocumentViewTests
 {
 	private static readonly TextFileFormat s_format = new(TextEncoding.Utf8, HasBom: false, LineTerminatorStyle.Lf);
 
-	private static WorkspaceDocumentSnapshot Snapshot(string text, long version = 0, WorkspaceDocumentKey? key = null)
+	private static DocumentSnapshot Snapshot(string text, long version = 0, DocumentKey? key = null)
 	{
-		return new WorkspaceDocumentSnapshot(
-			DocumentKey: key ?? new WorkspaceDocumentKey(Guid.NewGuid()),
+		return new DocumentSnapshot(
+			DocumentKey: key ?? new DocumentKey(Guid.NewGuid()),
 			DocumentId: "view-test.lua",
 			DisplayPath: "view-test.lua",
 			version,
@@ -42,7 +42,7 @@ public sealed class SampleDocumentViewTests
 			var editor = new TextEditor();
 			var view = new SampleDocumentView("view", editor);
 
-			Assert.AreEqual(WorkspaceDocumentViewOpenOutcome.Opened, view.Open(Snapshot("print(1)")).Outcome);
+			Assert.AreEqual(DocumentViewOpenOutcome.Opened, view.Open(Snapshot("print(1)")).Outcome);
 			Assert.AreEqual("print(1)", editor.Text);
 			Assert.IsFalse(view.HasPendingEdits);
 
@@ -65,13 +65,13 @@ public sealed class SampleDocumentViewTests
 			var editor = new TextEditor();
 			var view = new SampleDocumentView("view", editor);
 
-			WorkspaceDocumentSnapshot opened = Snapshot("print(1)\nprint(2)");
+			DocumentSnapshot opened = Snapshot("print(1)\nprint(2)");
 			view.Open(opened);
 			editor.CaretOffset = 3;
 
-			WorkspaceDocumentViewRefreshResult refreshed = view.Refresh(Snapshot("print(1)\nprint(3)", 1, opened.DocumentKey));
+			DocumentViewRefreshResult refreshed = view.Refresh(Snapshot("print(1)\nprint(3)", 1, opened.DocumentKey));
 
-			Assert.AreEqual(WorkspaceDocumentViewRefreshOutcome.Refreshed, refreshed.Outcome);
+			Assert.AreEqual(DocumentViewRefreshOutcome.Refreshed, refreshed.Outcome);
 			Assert.AreEqual("print(1)\nprint(3)", editor.Text);
 			Assert.AreEqual(3, editor.CaretOffset);
 
@@ -87,17 +87,17 @@ public sealed class SampleDocumentViewTests
 			var editor = new TextEditor();
 			var view = new SampleDocumentView("view", editor);
 
-			WorkspaceDocumentSnapshot opened = Snapshot("one\ntwo\nthree\n");
+			DocumentSnapshot opened = Snapshot("one\ntwo\nthree\n");
 			view.Open(opened);
-			List<WorkspaceDocumentReplaceRequest> published = [];
+			List<DocumentReplaceRequest> published = [];
 			view.ApplyRequested += (_, e) => published.Add(e.Request);
 
 			editor.Document.Replace(8, 5, "THREE!");
 			editor.CaretOffset = 14;
 			view.PublishPendingEdits();
 
-			WorkspaceDocumentSnapshot other = Snapshot("first\ntwo\nthree\n", 1, opened.DocumentKey);
-			view.AcknowledgeApply(new WorkspaceDocumentMutationResult(WorkspaceDocumentMutationOutcome.StaleDocument, published[0].Identity, other));
+			DocumentSnapshot other = Snapshot("first\ntwo\nthree\n", 1, opened.DocumentKey);
+			view.AcknowledgeApply(new DocumentMutationResult(DocumentMutationOutcome.StaleDocument, published[0].Identity, other));
 
 			// The other change lies before the caret, so the caret moves with the text it follows.
 			Assert.AreEqual("first\ntwo\nTHREE!\n", editor.Text);
@@ -118,10 +118,10 @@ public sealed class SampleDocumentViewTests
 
 			view.Open(Snapshot("print(1)"));
 
-			Assert.AreEqual(WorkspaceDocumentViewDeleteLeaseOutcome.Entered, view.EnterDeleteLease().Outcome);
+			Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Entered, view.EnterDeleteLease().Outcome);
 			Assert.IsTrue(editor.IsReadOnly);
 
-			Assert.AreEqual(WorkspaceDocumentViewDeleteLeaseOutcome.Released, view.ReleaseDeleteLease().Outcome);
+			Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Released, view.ReleaseDeleteLease().Outcome);
 			Assert.IsFalse(editor.IsReadOnly);
 
 			return Task.CompletedTask;

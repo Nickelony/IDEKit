@@ -11,7 +11,7 @@ namespace Nickelony.CodeKit.Documents.Views.Tests;
 [TestClass]
 public sealed class WorkspaceEditPlannerTests
 {
-	private static readonly WorkspaceDocumentOpenOptions s_openOptions = new([TextEncoding.Utf8], TestSnapshots.FileFormat);
+	private static readonly DocumentOpenOptions s_openOptions = new([TextEncoding.Utf8], TestSnapshots.FileFormat);
 
 	public required TestContext TestContext { get; set; }
 
@@ -22,7 +22,7 @@ public sealed class WorkspaceEditPlannerTests
 	{
 		private readonly TemporaryDirectory _directory = new();
 
-		internal WorkspaceDocumentStore Store { get; } = new(new LocalWorkspaceFileSystem());
+		internal DocumentStore Store { get; } = new(new LocalDocumentFileSystem());
 
 		internal string First => Path.Combine(_directory.Path, "first.lua");
 
@@ -52,7 +52,7 @@ public sealed class WorkspaceEditPlannerTests
 		await using var documents = new OpenDocuments();
 		await documents.OpenAsync(TestContext.CancellationToken);
 
-		WorkspaceDocumentStore store = documents.Store;
+		DocumentStore store = documents.Store;
 
 		string first = documents.First;
 		string second = documents.Second;
@@ -83,8 +83,8 @@ public sealed class WorkspaceEditPlannerTests
 		).ApplyAsync(plan.Targets, TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Outcome);
-		Assert.IsTrue(store.TryGetSnapshot(first, out WorkspaceDocumentSnapshot? firstSnapshot));
-		Assert.IsTrue(store.TryGetSnapshot(second, out WorkspaceDocumentSnapshot? secondSnapshot));
+		Assert.IsTrue(store.TryGetSnapshot(first, out DocumentSnapshot? firstSnapshot));
+		Assert.IsTrue(store.TryGetSnapshot(second, out DocumentSnapshot? secondSnapshot));
 		Assert.AreEqual("local renamed = 1\nprint(renamed)", firstSnapshot?.Content);
 		Assert.AreEqual("return renamed", secondSnapshot?.Content);
 	}
@@ -95,7 +95,7 @@ public sealed class WorkspaceEditPlannerTests
 		await using var documents = new OpenDocuments();
 		await documents.OpenAsync(TestContext.CancellationToken);
 
-		WorkspaceDocumentStore store = documents.Store;
+		DocumentStore store = documents.Store;
 		string first = documents.First;
 
 		WorkspaceEditPlan plan = WorkspaceEditPlanner.Plan(
@@ -103,23 +103,23 @@ public sealed class WorkspaceEditPlannerTests
 			store
 		);
 
-		Assert.IsTrue(store.TryGetSnapshot(first, out WorkspaceDocumentSnapshot? current));
+		Assert.IsTrue(store.TryGetSnapshot(first, out DocumentSnapshot? current));
 
-		WorkspaceDocumentMutationResult typed = store.Replace(
-			new WorkspaceDocumentReplaceRequest(
-				new WorkspaceDocumentRequestIdentity(current!.DocumentKey, current.DocumentId, current.Version),
+		DocumentMutationResult typed = store.Replace(
+			new DocumentReplaceRequest(
+				new DocumentRequestIdentity(current!.DocumentKey, current.DocumentId, current.Version),
 				"typed meanwhile",
 				current.FileFormat
 			)
 		);
 
-		Assert.AreEqual(WorkspaceDocumentMutationOutcome.Changed, typed.Outcome);
+		Assert.AreEqual(DocumentMutationOutcome.Changed, typed.Outcome);
 
-		WorkspaceDocumentMutationResult stale = store.Replace(
-			new WorkspaceDocumentReplaceRequest(plan.Targets[0].Identity, plan.Targets[0].AfterContent, plan.Targets[0].AfterFileFormat)
+		DocumentMutationResult stale = store.Replace(
+			new DocumentReplaceRequest(plan.Targets[0].Identity, plan.Targets[0].AfterContent, plan.Targets[0].AfterFileFormat)
 		);
 
-		Assert.AreEqual(WorkspaceDocumentMutationOutcome.StaleDocument, stale.Outcome);
+		Assert.AreEqual(DocumentMutationOutcome.StaleDocument, stale.Outcome);
 	}
 
 	[TestMethod]
@@ -128,7 +128,7 @@ public sealed class WorkspaceEditPlannerTests
 		await using var documents = new OpenDocuments();
 		await documents.OpenAsync(TestContext.CancellationToken);
 
-		WorkspaceDocumentStore store = documents.Store;
+		DocumentStore store = documents.Store;
 
 		string first = documents.First;
 		string untracked = documents.Untracked;
@@ -157,7 +157,7 @@ public sealed class WorkspaceEditPlannerTests
 		await using var documents = new OpenDocuments();
 		await documents.OpenAsync(TestContext.CancellationToken);
 
-		WorkspaceDocumentStore store = documents.Store;
+		DocumentStore store = documents.Store;
 
 		string first = documents.First;
 		string second = documents.Second;
@@ -189,7 +189,7 @@ public sealed class WorkspaceEditPlannerTests
 		await using var documents = new OpenDocuments();
 		await documents.OpenAsync(TestContext.CancellationToken);
 
-		WorkspaceDocumentStore store = documents.Store;
+		DocumentStore store = documents.Store;
 		string first = documents.First;
 
 		WorkspaceEditPlan merged = WorkspaceEditPlanner.Plan(
@@ -221,7 +221,7 @@ public sealed class WorkspaceEditPlannerTests
 		await using var documents = new OpenDocuments();
 		await documents.OpenAsync(TestContext.CancellationToken);
 
-		WorkspaceDocumentStore store = documents.Store;
+		DocumentStore store = documents.Store;
 		string first = documents.First;
 
 		WorkspaceEditPlan plan = WorkspaceEditPlanner.Plan(
@@ -243,12 +243,12 @@ public sealed class WorkspaceEditPlannerTests
 		await using var documents = new OpenDocuments();
 		await documents.OpenAsync(TestContext.CancellationToken);
 
-		WorkspaceDocumentStore store = documents.Store;
+		DocumentStore store = documents.Store;
 
 		string first = documents.First;
 		string second = documents.Second;
 
-		Assert.IsTrue(store.TryGetSnapshot(first, out WorkspaceDocumentSnapshot? firstSnapshot));
+		Assert.IsTrue(store.TryGetSnapshot(first, out DocumentSnapshot? firstSnapshot));
 		var preparationIssue = new WorkspaceEditPlanIssue(second, WorkspaceEditPlanIssueKind.PendingEditsNotPublished);
 
 		WorkspaceEditPlan plan = WorkspaceEditPlanner.Plan(

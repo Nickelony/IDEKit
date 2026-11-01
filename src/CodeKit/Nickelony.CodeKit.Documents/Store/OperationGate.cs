@@ -1,5 +1,5 @@
 using Nickelony.Toolkit.AsyncCoordination.Requests;
-using static Nickelony.CodeKit.Documents.WorkspaceDocumentResultFactory;
+using static Nickelony.CodeKit.Documents.DocumentResultFactory;
 
 namespace Nickelony.CodeKit.Documents;
 
@@ -20,7 +20,7 @@ namespace Nickelony.CodeKit.Documents;
 internal sealed class OperationGate
 {
 	private readonly object _syncRoot;
-	private readonly WorkspaceDocumentTracker _tracker;
+	private readonly DocumentTracker _tracker;
 	private readonly StopGate<OperationLease> _stopGate;
 	private readonly object _owner;
 
@@ -28,7 +28,7 @@ internal sealed class OperationGate
 	/// <param name="tracker">The tracker of the documents and the reservations.</param>
 	/// <param name="stopGate">The store's stop gate, which tracks the admitted operations.</param>
 	/// <param name="owner">The store, named by the exception that rejects an operation after a stop began.</param>
-	internal OperationGate(object syncRoot, WorkspaceDocumentTracker tracker, StopGate<OperationLease> stopGate, object owner)
+	internal OperationGate(object syncRoot, DocumentTracker tracker, StopGate<OperationLease> stopGate, object owner)
 	{
 		_syncRoot = syncRoot;
 		_tracker = tracker;
@@ -48,7 +48,7 @@ internal sealed class OperationGate
 	/// A setup that throws releases the gate and completes the document's delete reservation before the exception propagates.
 	/// </remarks>
 	internal OperationBeginResult Begin(
-		WorkspaceDocumentRequestIdentity identity,
+		DocumentRequestIdentity identity,
 		bool captureSnapshot,
 		Func<LogicalDocument, OperationPreGateOutcome>? preGateCheck = null,
 		Action<LogicalDocument>? postGateSetup = null
@@ -79,7 +79,7 @@ internal sealed class OperationGate
 					return OperationBeginResult.StoppedBeforeGate(preGateOutcome, document, CreateSnapshot(document));
 			}
 
-			WorkspaceDocumentSnapshot? capturedSnapshot = captureSnapshot ? CreateSnapshot(document) : null;
+			DocumentSnapshot? capturedSnapshot = captureSnapshot ? CreateSnapshot(document) : null;
 
 			// The gate admits one operation per document. A delete in flight holds it from its reservation to its completion, so the gate alone
 			// refuses every operation that arrives meanwhile.

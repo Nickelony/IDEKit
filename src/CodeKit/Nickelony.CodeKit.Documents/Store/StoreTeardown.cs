@@ -13,7 +13,7 @@ namespace Nickelony.CodeKit.Documents;
 internal sealed class StoreTeardown
 {
 	private readonly object _syncRoot;
-	private readonly WorkspaceDocumentTracker _tracker;
+	private readonly DocumentTracker _tracker;
 	private readonly StopGate<OperationLease> _stopGate;
 	private readonly StoreLifetime _lifetime;
 
@@ -21,7 +21,7 @@ internal sealed class StoreTeardown
 	/// <param name="tracker">The tracker whose open reservations the teardown waits for and whose state it clears.</param>
 	/// <param name="stopGate">The store's stop gate, which tracks the registered operations.</param>
 	/// <param name="lifetime">The store lifetime, which the teardown cancels and then disposes.</param>
-	internal StoreTeardown(object syncRoot, WorkspaceDocumentTracker tracker, StopGate<OperationLease> stopGate, StoreLifetime lifetime)
+	internal StoreTeardown(object syncRoot, DocumentTracker tracker, StopGate<OperationLease> stopGate, StoreLifetime lifetime)
 	{
 		_syncRoot = syncRoot;
 		_tracker = tracker;

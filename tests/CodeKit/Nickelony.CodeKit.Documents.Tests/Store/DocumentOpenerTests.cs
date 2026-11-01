@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
@@ -10,7 +11,7 @@ public sealed class DocumentOpenerTests
 {
 	private static readonly string s_path = Path.Combine(Path.GetTempPath(), "opener-tests", "a.txt");
 
-	private static readonly WorkspaceDocumentOpenOptions s_options = new([TextEncoding.Utf8], TestSnapshots.FileFormat);
+	private static readonly DocumentOpenOptions s_options = new([TextEncoding.Utf8], TestSnapshots.FileFormat);
 
 	public required TestContext TestContext { get; set; }
 
@@ -19,11 +20,11 @@ public sealed class DocumentOpenerTests
 	{
 		var host = new StoreCollaboratorsTestHost();
 		FileStamp stamp = StoreCollaboratorsTestHost.StampOf("a");
-		host.FileSystem.OnRead = (_, _) => Task.FromResult(WorkspaceFileReadResult.FromContent("text", TestSnapshots.FileFormat, stamp));
+		host.FileSystem.OnRead = (_, _) => Task.FromResult(FileReadResult.FromContent("text", TestSnapshots.FileFormat, stamp));
 
-		WorkspaceDocumentOpenResult result = await host.Opener.OpenAsync(s_path, s_options, TestContext.CancellationToken).ConfigureAwait(false);
+		DocumentOpenResult result = await host.Opener.OpenAsync(s_path, s_options, TestContext.CancellationToken).ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceDocumentOpenOutcome.Opened, result.Outcome);
+		Assert.AreEqual(DocumentOpenOutcome.Opened, result.Outcome);
 		Assert.AreEqual("text", result.Snapshot?.Content);
 		Assert.AreEqual(stamp, result.Snapshot?.OnDiskStamp);
 		Assert.IsTrue(host.Locked(tracker => tracker.TryGetDocument(result.Snapshot!.DocumentId, out _)));
@@ -36,9 +37,9 @@ public sealed class DocumentOpenerTests
 		var host = new StoreCollaboratorsTestHost();
 
 		await host.Opener.OpenAsync(s_path, s_options, TestContext.CancellationToken).ConfigureAwait(false);
-		WorkspaceDocumentOpenResult second = await host.Opener.OpenAsync(s_path, s_options, TestContext.CancellationToken).ConfigureAwait(false);
+		DocumentOpenResult second = await host.Opener.OpenAsync(s_path, s_options, TestContext.CancellationToken).ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceDocumentOpenOutcome.AlreadyOpen, second.Outcome);
+		Assert.AreEqual(DocumentOpenOutcome.AlreadyOpen, second.Outcome);
 		Assert.HasCount(1, host.FileSystem.Calls);
 	}
 
@@ -46,11 +47,11 @@ public sealed class DocumentOpenerTests
 	public async Task OpenAsync_ForAMissingFileThatMustExist_ReportsNotFoundAndTracksNothing()
 	{
 		var host = new StoreCollaboratorsTestHost();
-		WorkspaceDocumentOpenOptions options = s_options with { CreateIfMissing = false };
+		DocumentOpenOptions options = s_options with { CreateIfMissing = false };
 
-		WorkspaceDocumentOpenResult result = await host.Opener.OpenAsync(s_path, options, TestContext.CancellationToken).ConfigureAwait(false);
+		DocumentOpenResult result = await host.Opener.OpenAsync(s_path, options, TestContext.CancellationToken).ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceDocumentOpenOutcome.NotFound, result.Outcome);
+		Assert.AreEqual(DocumentOpenOutcome.NotFound, result.Outcome);
 		Assert.IsEmpty(host.Locked(tracker => tracker.Documents.ToList()));
 	}
 
@@ -58,11 +59,11 @@ public sealed class DocumentOpenerTests
 	public async Task OpenAsync_ForADirectory_ReportsIsDirectory()
 	{
 		var host = new StoreCollaboratorsTestHost();
-		host.FileSystem.OnRead = (_, _) => Task.FromResult(WorkspaceFileReadResult.Directory);
+		host.FileSystem.OnRead = (_, _) => Task.FromResult(FileReadResult.Directory);
 
-		WorkspaceDocumentOpenResult result = await host.Opener.OpenAsync(s_path, s_options, TestContext.CancellationToken).ConfigureAwait(false);
+		DocumentOpenResult result = await host.Opener.OpenAsync(s_path, s_options, TestContext.CancellationToken).ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceDocumentOpenOutcome.IsDirectory, result.Outcome);
+		Assert.AreEqual(DocumentOpenOutcome.IsDirectory, result.Outcome);
 	}
 
 	[TestMethod]
@@ -71,10 +72,10 @@ public sealed class DocumentOpenerTests
 		var host = new StoreCollaboratorsTestHost();
 		host.FileSystem.OnRead = (_, _) => throw new UnauthorizedAccessException("denied");
 
-		WorkspaceDocumentOpenResult result = await host.Opener.OpenAsync(s_path, s_options, TestContext.CancellationToken).ConfigureAwait(false);
+		DocumentOpenResult result = await host.Opener.OpenAsync(s_path, s_options, TestContext.CancellationToken).ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceDocumentOpenOutcome.LoadFailed, result.Outcome);
-		Assert.AreEqual(WorkspaceOperationFailureCodes.AccessDenied, result.Failure?.Code);
+		Assert.AreEqual(DocumentOpenOutcome.LoadFailed, result.Outcome);
+		Assert.AreEqual(DocumentOperationFailureCodes.AccessDenied, result.Failure?.Code);
 		Assert.IsEmpty(host.Locked(tracker => tracker.GetOpenReservationTasks()));
 	}
 
@@ -83,9 +84,9 @@ public sealed class DocumentOpenerTests
 	{
 		var host = new StoreCollaboratorsTestHost();
 
-		WorkspaceDocumentOpenResult result = await host.Opener.OpenAsync(" ", s_options, TestContext.CancellationToken).ConfigureAwait(false);
+		DocumentOpenResult result = await host.Opener.OpenAsync(" ", s_options, TestContext.CancellationToken).ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceDocumentOpenOutcome.InvalidPath, result.Outcome);
+		Assert.AreEqual(DocumentOpenOutcome.InvalidPath, result.Outcome);
 		Assert.IsEmpty(host.FileSystem.Calls);
 	}
 

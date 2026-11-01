@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.CodeKit.Documents;
 using static Nickelony.CodeKit.Documents.Views.Coordination.ViewSynchronizer;
@@ -10,7 +11,7 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A view that publishes its own edits raises <see cref="IWorkspaceDocumentView.ApplyRequested"/>, and the runner applies the edit to the store
+/// A view that publishes its own edits raises <see cref="IDocumentView.ApplyRequested"/>, and the runner applies the edit to the store
 /// without blocking the raising view.
 /// </para>
 /// <para>
@@ -20,7 +21,7 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// </remarks>
 internal sealed class PublicationRunner
 {
-	private readonly IWorkspaceDocumentStore _store;
+	private readonly IDocumentStore _store;
 	private readonly ViewTracker _views;
 	private readonly ViewSynchronizer _synchronizer;
 	private readonly Func<Action, Task> _dispatchViewAction;
@@ -28,7 +29,7 @@ internal sealed class PublicationRunner
 	private readonly InFlightApplyTracker _applies = new();
 
 	internal PublicationRunner(
-		IWorkspaceDocumentStore store,
+		IDocumentStore store,
 		ViewTracker views,
 		ViewSynchronizer synchronizer,
 		Func<Action, Task> dispatchViewAction,
@@ -42,13 +43,13 @@ internal sealed class PublicationRunner
 		_operations = operations;
 	}
 
-	internal Task<WorkspaceViewCoordinatorPublicationResult> PublishPendingEditsAsync(string filePath, CancellationToken cancellationToken)
+	internal Task<DocumentViewCoordinatorPublicationResult> PublishPendingEditsAsync(string filePath, CancellationToken cancellationToken)
 	{
 		return _operations.RunAsync(async () =>
 		{
 			// The views are registered under the normalized id of the document, so another spelling of the path reaches them too.
 			string documentId = LocalPath.TryNormalize(filePath, out string normalized) ? normalized : filePath;
-			IWorkspaceDocumentView[] views = _views.GetPeers(documentId, sourceView: null);
+			IDocumentView[] views = _views.GetPeers(documentId, sourceView: null);
 
 			// A view raises ApplyRequested inside the dispatched action, so its apply is tracked by the time the action returns.
 			await _dispatchViewAction(() => PublishPendingEdits(views)).ConfigureAwait(false);
@@ -60,21 +61,21 @@ internal sealed class PublicationRunner
 
 			// The snapshot is read in the action of the final check, so a publication that typing scheduled on the views' thread cannot land
 			// between them.
-			List<WorkspaceDocumentViewSynchronizationIssue> blocking = [];
-			WorkspaceDocumentSnapshot? published = null;
+			List<DocumentViewSynchronizationIssue> blocking = [];
+			DocumentSnapshot? published = null;
 
 			await _dispatchViewAction(() =>
 				{
 					blocking = _synchronizer.GetBlockingViewIssues(views, includeUnsynchronizedState: true);
 
-					if (blocking.Count == 0 && _store.TryGetSnapshot(documentId, out WorkspaceDocumentSnapshot? snapshot))
+					if (blocking.Count == 0 && _store.TryGetSnapshot(documentId, out DocumentSnapshot? snapshot))
 						published = snapshot;
 				})
 				.ConfigureAwait(false);
 
 			return blocking.Count == 0
-				? new WorkspaceViewCoordinatorPublicationResult(WorkspaceDocumentViewSynchronizationResult.Synchronized, published)
-				: new WorkspaceViewCoordinatorPublicationResult(WorkspaceDocumentViewSynchronizationResult.Blocked(blocking));
+				? new DocumentViewCoordinatorPublicationResult(DocumentViewSynchronizationResult.Synchronized, published)
+				: new DocumentViewCoordinatorPublicationResult(DocumentViewSynchronizationResult.Blocked(blocking));
 		});
 	}
 
@@ -82,18 +83,18 @@ internal sealed class PublicationRunner
 	// view; the outcome reaches the publishing view through AcknowledgeApply.
 	internal void HandleApplyRequested(object? sender, ApplyRequestedEventArgs eventArgs)
 	{
-		if (sender is not IWorkspaceDocumentView sourceView)
+		if (sender is not IDocumentView sourceView)
 			return;
 
 		_applies.Track(sourceView, HandleApplyRequestedAsync(sourceView, eventArgs));
 	}
 
 	// Runs inside a dispatched action. A view that throws is recorded as unsynchronized, so the blocking report that follows names it.
-	private void PublishPendingEdits(IWorkspaceDocumentView[] views)
+	private void PublishPendingEdits(IDocumentView[] views)
 	{
-		foreach (IWorkspaceDocumentView view in views)
+		foreach (IDocumentView view in views)
 		{
-			if (view is not IWorkspaceDocumentPublishingView publishingView)
+			if (view is not IDocumentPublishingView publishingView)
 				continue;
 
 			try
@@ -104,7 +105,7 @@ internal sealed class PublicationRunner
 			{
 				_views.RecordFailure(
 					view,
-					new WorkspaceOperationFailure(WorkspaceViewOperationFailureCodes.ViewPublishFailed, exception.Message, exception)
+					new DocumentOperationFailure(DocumentViewOperationFailureCodes.ViewPublishFailed, exception.Message, exception)
 				);
 			}
 		}
@@ -116,7 +117,7 @@ internal sealed class PublicationRunner
 	// state and blocks a delete and a directory delete until a successful refresh clears it. Callers
 	// that need the mutation result call ReplaceAsync directly. The replacement registers a coordinator
 	// operation, so a stop still waits for the fire-and-forget call.
-	private async Task HandleApplyRequestedAsync(IWorkspaceDocumentView sourceView, ApplyRequestedEventArgs eventArgs)
+	private async Task HandleApplyRequestedAsync(IDocumentView sourceView, ApplyRequestedEventArgs eventArgs)
 	{
 		try
 		{
@@ -136,19 +137,19 @@ internal sealed class PublicationRunner
 		{
 			_views.RecordFailure(
 				sourceView,
-				new WorkspaceOperationFailure(WorkspaceViewOperationFailureCodes.ViewApplyFailed, exception.Message, exception)
+				new DocumentOperationFailure(DocumentViewOperationFailureCodes.ViewApplyFailed, exception.Message, exception)
 			);
 
 			// A text view holds its later publications back until this one is acknowledged, and no acknowledgment follows a thrown
 			// apply. The call runs before the apply completes, so a save that waits for the apply finds the view free to publish.
-			if (sourceView is WorkspaceDocumentTextViewBase textView && _views.IsRegisteredAndNotStopping(sourceView))
+			if (sourceView is DocumentTextViewBase textView && _views.IsRegisteredAndNotStopping(sourceView))
 				await EndLostPublicationAsync(textView, eventArgs.Request).ConfigureAwait(false);
 		}
 	}
 
 	// A dispatcher that faults here leaves the publication in flight, so the view stays recorded as unsynchronized with that fault, and the apply
 	// still completes: a later wait on the applies of the view never rethrows the fault of an earlier one.
-	private async Task EndLostPublicationAsync(WorkspaceDocumentTextViewBase view, WorkspaceDocumentReplaceRequest request)
+	private async Task EndLostPublicationAsync(DocumentTextViewBase view, DocumentReplaceRequest request)
 	{
 		try
 		{
@@ -158,14 +159,14 @@ internal sealed class PublicationRunner
 		{
 			_views.RecordFailure(
 				view,
-				new WorkspaceOperationFailure(WorkspaceViewOperationFailureCodes.ViewApplyFailed, exception.Message, exception)
+				new DocumentOperationFailure(DocumentViewOperationFailureCodes.ViewApplyFailed, exception.Message, exception)
 			);
 		}
 	}
 
-	private Task<WorkspaceViewCoordinatorUnblockedResult<WorkspaceDocumentMutationResult>> ReplaceCoreAsync(
-		WorkspaceDocumentReplaceRequest request,
-		IWorkspaceDocumentView? sourceView,
+	private Task<DocumentViewCoordinatorUnblockedResult<DocumentMutationResult>> ReplaceCoreAsync(
+		DocumentReplaceRequest request,
+		IDocumentView? sourceView,
 		CancellationToken cancellationToken = default
 	)
 	{
@@ -179,14 +180,14 @@ internal sealed class PublicationRunner
 			// The store mutation runs on the caller's context, matching the other coordinator store
 			// calls; the synchronizer carries the view acknowledgment and the peer refreshes in one
 			// dispatched action, so no view access runs outside the dispatcher.
-			WorkspaceDocumentMutationResult result = _store.Replace(request);
+			DocumentMutationResult result = _store.Replace(request);
 			_views.ObserveSnapshot(result.Snapshot);
 
-			List<WorkspaceDocumentViewSynchronizationIssue> failedViewIssues = await _synchronizer
+			List<DocumentViewSynchronizationIssue> failedViewIssues = await _synchronizer
 				.AcknowledgeReplacementAsync(result, sourceView)
 				.ConfigureAwait(false);
 
-			return WorkspaceViewCoordinatorUnblockedResult<WorkspaceDocumentMutationResult>.FromStore(
+			return DocumentViewCoordinatorUnblockedResult<DocumentMutationResult>.FromStore(
 				result,
 				ComposeSynchronization(failedViewIssues)
 			);

@@ -4,16 +4,16 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>Holds the apply that each view's publication started, so an operation can wait until the store applied what a view published.</summary>
 /// <remarks>
-/// An apply runs fire-and-forget from the raise of <see cref="IWorkspaceDocumentView.ApplyRequested"/>, and a view
+/// An apply runs fire-and-forget from the raise of <see cref="IDocumentView.ApplyRequested"/>, and a view
 /// can raise again before the earlier apply finished, so the entry of a view is the combination of its applies in flight. An apply never faults,
 /// because the coordinator records a failed apply, and a dispatcher fault while it ends the lost publication, as unsynchronized view state,
 /// so waiting on the entries never throws.
 /// </remarks>
 internal sealed class InFlightApplyTracker
 {
-	private readonly ConcurrentDictionary<IWorkspaceDocumentView, Task> _applies = new(ReferenceEqualityComparer.Instance);
+	private readonly ConcurrentDictionary<IDocumentView, Task> _applies = new(ReferenceEqualityComparer.Instance);
 
-	internal void Track(IWorkspaceDocumentView view, Task apply)
+	internal void Track(IDocumentView view, Task apply)
 	{
 		if (apply.IsCompleted)
 			return;
@@ -29,6 +29,6 @@ internal sealed class InFlightApplyTracker
 		);
 	}
 
-	internal Task WhenAppliedAsync(IEnumerable<IWorkspaceDocumentView> views) =>
+	internal Task WhenAppliedAsync(IEnumerable<IDocumentView> views) =>
 		Task.WhenAll(views.Select(view => _applies.TryGetValue(view, out Task? apply) ? apply : Task.CompletedTask));
 }

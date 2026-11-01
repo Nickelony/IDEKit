@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents;
 
 namespace Nickelony.CodeKit.Testing;
@@ -30,8 +31,8 @@ internal sealed class RecordingSoakLog
 		"WriteFailed",
 	};
 
-	private readonly ConcurrentDictionary<(WorkspaceDocumentKey Key, long Version), string> _contents = new();
-	private readonly ConcurrentDictionary<(WorkspaceDocumentKey Key, long BaseVersion), int> _acceptedReplacements = new();
+	private readonly ConcurrentDictionary<(DocumentKey Key, long Version), string> _contents = new();
+	private readonly ConcurrentDictionary<(DocumentKey Key, long BaseVersion), int> _acceptedReplacements = new();
 	private readonly ConcurrentDictionary<string, int> _outcomes = new(StringComparer.Ordinal);
 	private readonly ConcurrentQueue<string> _violations = new();
 
@@ -43,7 +44,7 @@ internal sealed class RecordingSoakLog
 	/// <param name="operation">The operation that produced the result.</param>
 	/// <param name="outcome">The outcome the result carries.</param>
 	/// <param name="failure">The failure the result carries, which a break reports.</param>
-	internal void Record<TOutcome>(string operation, TOutcome outcome, WorkspaceOperationFailure? failure = null)
+	internal void Record<TOutcome>(string operation, TOutcome outcome, DocumentOperationFailure? failure = null)
 		where TOutcome : struct, Enum
 	{
 		_outcomes.AddOrUpdate($"{operation}.{outcome}", 1, static (_, count) => count + 1);
@@ -56,7 +57,7 @@ internal sealed class RecordingSoakLog
 
 	/// <summary>Records a snapshot that a result carried and checks that its version has one content.</summary>
 	/// <param name="snapshot">The snapshot, or <see langword="null"/> when the result carried none.</param>
-	internal void Observe(WorkspaceDocumentSnapshot? snapshot)
+	internal void Observe(DocumentSnapshot? snapshot)
 	{
 		if (snapshot is null)
 			return;
@@ -73,12 +74,12 @@ internal sealed class RecordingSoakLog
 	/// </summary>
 	/// <param name="requested">The identity the replacement was requested against.</param>
 	/// <param name="result">The result of the replacement.</param>
-	internal void RecordReplacement(WorkspaceDocumentRequestIdentity requested, WorkspaceDocumentMutationResult result)
+	internal void RecordReplacement(DocumentRequestIdentity requested, DocumentMutationResult result)
 	{
 		Record("Replace", result.Outcome);
 		Observe(result.Snapshot);
 
-		if (result.Outcome != WorkspaceDocumentMutationOutcome.Changed || result.Snapshot is null)
+		if (result.Outcome != DocumentMutationOutcome.Changed || result.Snapshot is null)
 			return;
 
 		if (result.Snapshot.Version != requested.Version + 1)
@@ -95,29 +96,29 @@ internal sealed class RecordingSoakLog
 	/// </summary>
 	/// <param name="documents">The store, or the reader the coordinator exposes.</param>
 	/// <param name="directory">The directory every soak document sits under.</param>
-	internal void CheckTrackedDocuments(IWorkspaceDocumentReader documents, string directory)
+	internal void CheckTrackedDocuments(IDocumentReader documents, string directory)
 	{
-		IReadOnlyList<WorkspaceDocumentSnapshot> tracked = documents.GetSnapshotsUnderDirectory(directory);
+		IReadOnlyList<DocumentSnapshot> tracked = documents.GetSnapshotsUnderDirectory(directory);
 
 		foreach (
-			IGrouping<string, WorkspaceDocumentSnapshot> group in tracked.GroupBy(snapshot => snapshot.DocumentId, StringComparer.OrdinalIgnoreCase)
+			IGrouping<string, DocumentSnapshot> group in tracked.GroupBy(snapshot => snapshot.DocumentId, StringComparer.OrdinalIgnoreCase)
 		)
 		{
 			if (group.Count() > 1)
 				Violate($"{group.Key} is tracked {group.Count()} times.");
 		}
 
-		foreach (IGrouping<WorkspaceDocumentKey, WorkspaceDocumentSnapshot> group in tracked.GroupBy(snapshot => snapshot.DocumentKey))
+		foreach (IGrouping<DocumentKey, DocumentSnapshot> group in tracked.GroupBy(snapshot => snapshot.DocumentKey))
 		{
 			if (group.Count() > 1)
 				Violate($"One document instance is tracked under {group.Count()} paths, such as {group.First().DisplayPath}.");
 		}
 
-		foreach (WorkspaceDocumentSnapshot snapshot in tracked)
+		foreach (DocumentSnapshot snapshot in tracked)
 		{
 			Observe(snapshot);
 
-			if (!documents.TryGetSnapshot(snapshot.DocumentId, out WorkspaceDocumentSnapshot? byPath) || byPath.DocumentKey != snapshot.DocumentKey)
+			if (!documents.TryGetSnapshot(snapshot.DocumentId, out DocumentSnapshot? byPath) || byPath.DocumentKey != snapshot.DocumentKey)
 			{
 				Violate($"{snapshot.DisplayPath} is listed under its directory but not reachable by its path.");
 				continue;

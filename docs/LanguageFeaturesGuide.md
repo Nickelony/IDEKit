@@ -402,7 +402,7 @@ each change, and the source calls the analysis once the project has been quiet f
 The source has no analysis until the first `HandleProjectChanged`, so a host calls it once when it opens the
 project. The adapter below wraps a compiler that reads unsaved text and reports a path, a one-based line, a
 zero-based character and a length for each problem, where a length of 0 means the rest of the line. It passes the
-text of every open editor as the unsaved text, because a document store such as `IWorkspaceDocumentReader` trails
+text of every open editor as the unsaved text, because a document store such as `IDocumentReader` trails
 the editors by the publish delay of their views, and a result computed from it can describe text from before the
 last keystroke:
 

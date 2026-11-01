@@ -12,7 +12,7 @@ public sealed class AttachedDocumentChangedEventArgs : EventArgs
 	/// <exception cref="ArgumentException">
 	/// <paramref name="oldDocumentId"/> is <see langword="null"/> for a rename, or set for another change.
 	/// </exception>
-	public AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind kind, WorkspaceDocumentSnapshot snapshot, string? oldDocumentId)
+	public AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind kind, DocumentSnapshot snapshot, string? oldDocumentId)
 	{
 		ArgumentNullException.ThrowIfNull(snapshot);
 
@@ -27,7 +27,7 @@ public sealed class AttachedDocumentChangedEventArgs : EventArgs
 	public AttachedDocumentChangeKind Kind { get; }
 
 	/// <summary>The snapshot of the document after the change; a close carries the last snapshot the coordinator saw.</summary>
-	public WorkspaceDocumentSnapshot Snapshot { get; }
+	public DocumentSnapshot Snapshot { get; }
 
 	/// <summary>The id the document had before a rename, or <see langword="null"/> for any other change.</summary>
 	public string? OldDocumentId { get; }

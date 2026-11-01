@@ -1,8 +1,8 @@
 # Nickelony.CodeKit.Documents.Views
 
-UI-framework-free document-view coordination for the `Nickelony.CodeKit.Documents` document authority, with nullable reference types. It owns the document-view contract (`IWorkspaceDocumentView`), the editor view base that implements it (`WorkspaceDocumentTextViewBase`) and the coordinator (`WorkspaceViewCoordinator`, in the `Coordination` namespace) that synchronizes attached views with tracked documents.
+UI-framework-free document-view coordination for the `Nickelony.CodeKit.Documents` document authority, with nullable reference types. It owns the document-view contract (`IDocumentView`), the editor view base that implements it (`DocumentTextViewBase`) and the coordinator (`DocumentViewCoordinator`, in the `Coordination` namespace) that synchronizes attached views with tracked documents.
 
-It is the view slice of the document store, split out so a host that only needs document authority (a headless server, a tool, a service) can adopt the [document authority](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.Documents/README.md) without the view contracts. It depends on that package, on [Text](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.Text/README.md) for the text primitives the snapshot content uses, and on the [language-feature contracts](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.LanguageFeatures/README.md) for the `WorkspaceEdit` that `WorkspaceEditApplier` applies and the `IDocumentSynchronizationTarget` that `WorkspaceDocumentSynchronizer` mirrors documents to.
+It is the view slice of the document store, split out so a host that only needs document authority (a headless server, a tool, a service) can adopt the [document authority](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.Documents/README.md) without the view contracts. It depends on that package, on [Text](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.Text/README.md) for the text primitives the snapshot content uses, and on the [language-feature contracts](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.LanguageFeatures/README.md) for the `WorkspaceEdit` that `WorkspaceEditApplier` applies and the `IDocumentSynchronizationTarget` that `DocumentSynchronizer` mirrors documents to.
 
 ## Getting started
 
@@ -21,42 +21,42 @@ using Nickelony.CodeKit.Documents.Views.Coordination;
 // creates with UiDispatcher.FromCurrent().
 IUiDispatcher dispatcher = hostDispatcher;
 
-string scriptDirectory = Path.Combine(Path.GetTempPath(), "workspace", "scripts");
+string scriptDirectory = Path.Combine(Path.GetTempPath(), "document-store", "scripts");
 string scriptPath = Path.Combine(scriptDirectory, "main.lua");
 
 // Create the destination directory first; the store stages every commit through a temporary file
 // beside the target (https://github.com/Nickelony/Toolkit/blob/main/docs/WorkspaceGuide.md#the-atomic-write).
 Directory.CreateDirectory(scriptDirectory);
 
-IWorkspaceFileSystem fileSystem = new LocalWorkspaceFileSystem();
-await using var store = new WorkspaceDocumentStore(fileSystem);
-await using var coordinator = new WorkspaceViewCoordinator(store, dispatcher);
+IDocumentFileSystem fileSystem = new LocalDocumentFileSystem();
+await using var store = new DocumentStore(fileSystem);
+await using var coordinator = new DocumentViewCoordinator(store, dispatcher);
 // MyDocumentView is the host's editor view, shown below; MyEditor stands for the host's editor control, which
 // has a Text, an IsReadOnly flag and a TextChanged event.
 var editor = new MyEditor();
 using var view = new MyDocumentView("main", editor, dispatcher);
 
-WorkspaceViewCoordinatorOpenResult opened = await coordinator.OpenWithViewAsync(
+DocumentViewCoordinatorOpenResult opened = await coordinator.OpenWithViewAsync(
     scriptPath,
-    WorkspaceDocumentOpenOptions.Default,
+    DocumentOpenOptions.Default,
     view);
 
-if (opened.Outcome == WorkspaceViewCoordinatorOpenOutcome.Opened)
+if (opened.Outcome == DocumentViewCoordinatorOpenOutcome.Opened)
 {
-    WorkspaceDocumentSnapshot snapshot = opened.Snapshot!;
-    WorkspaceViewCoordinatorDocumentResult<WorkspaceDocumentCommitResult> committed = await coordinator.CommitAsync(
-        new WorkspaceDocumentCommitRequest(snapshot.Identity, snapshot.OnDiskStamp));
+    DocumentSnapshot snapshot = opened.Snapshot!;
+    DocumentViewCoordinatorDocumentResult<DocumentCommitResult> committed = await coordinator.CommitAsync(
+        new DocumentCommitRequest(snapshot.Identity, snapshot.OnDiskStamp));
 }
 ```
 
-A host derives its editor view from `WorkspaceDocumentTextViewBase`, calls `HandleTextChanged` on each change of
+A host derives its editor view from `DocumentTextViewBase`, calls `HandleTextChanged` on each change of
 the editor text, and implements its abstract members:
 
 ```csharp
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.CodeKit.Documents.Views;
 
-public sealed class MyDocumentView : WorkspaceDocumentTextViewBase
+public sealed class MyDocumentView : DocumentTextViewBase
 {
     private readonly MyEditor _editor;
 
@@ -81,7 +81,7 @@ public sealed class MyDocumentView : WorkspaceDocumentTextViewBase
 }
 ```
 
-The [workspace views guide](https://github.com/Nickelony/Toolkit/blob/main/docs/WorkspaceViewsGuide.md#an-editor-view)
+The [document views guide](https://github.com/Nickelony/Toolkit/blob/main/docs/WorkspaceViewsGuide.md#an-editor-view)
 shows a complete editor view and its publish delay.
 
 ## Remarks
@@ -94,16 +94,16 @@ shows a complete editor view and its publish delay.
 - **The document authority owns the draft.** A view owns only the interactive buffer it renders and its relationship members (`DocumentKey`, `HasPendingEdits`, `HasConflict`), and it publishes edits by raising `ApplyRequested`.
 - **Blocking is per operation.** The document-destroying operations and a host replacement report `Blocked` while a view holds state the operation would lose; the recovery operations ignore a prior synchronization failure so they can be retried; the identity-only operations never block on view state.
 - **A file or directory delete closes and detaches the views it captured.**
-  A view that implements `IWorkspaceDocumentDeleteLeaseView` gets a barrier around a delete or directory move,
+  A view that implements `IDocumentDeleteLeaseView` gets a barrier around a delete or directory move,
   and closing a view must be idempotent.
-- **A language server gets one copy of a document however many views show it.** `WorkspaceDocumentSynchronizer`
+- **A language server gets one copy of a document however many views show it.** `DocumentSynchronizer`
   opens a document on its target when the first view attaches and closes it when the last view detaches, so the
   host never calls the provider's document members itself.
 
-The [workspace views guide](https://github.com/Nickelony/Toolkit/blob/main/docs/WorkspaceViewsGuide.md)
+The [document views guide](https://github.com/Nickelony/Toolkit/blob/main/docs/WorkspaceViewsGuide.md)
 owns implementing a view, the dispatcher, the result shape, the blocking policy, delete leases,
 identity changes, reuse and closure, reading documents, applying a language-server edit and mirroring documents
-to a language server. The [workspace
+to a language server. The [document store
 guide](https://github.com/Nickelony/Toolkit/blob/main/docs/WorkspaceGuide.md) owns the document
 authority itself.
 

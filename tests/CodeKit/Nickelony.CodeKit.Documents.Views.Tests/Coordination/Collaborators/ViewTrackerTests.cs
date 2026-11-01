@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.CodeKit.Documents;
@@ -19,7 +20,7 @@ public sealed class ViewTrackerTests
 				owner: this,
 				SyncRoot,
 				stopGate: Gate,
-				options: new WorkspaceOptions { PathComparison = LocalPathComparisonPolicy.CaseSensitive },
+				options: new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseSensitive },
 				onApplyRequested: static (_, _) => { }
 			);
 		}
@@ -30,10 +31,10 @@ public sealed class ViewTrackerTests
 
 		internal ViewTracker Tracker { get; }
 
-		internal static WorkspaceDocumentSnapshot Snapshot(string documentId, long version = 1, WorkspaceDocumentKey? key = null) =>
+		internal static DocumentSnapshot Snapshot(string documentId, long version = 1, DocumentKey? key = null) =>
 			TestSnapshots.Create(documentId, content: "content", version, documentKey: key);
 
-		internal ViewEntry Register(IWorkspaceDocumentView view, WorkspaceDocumentSnapshot snapshot)
+		internal ViewEntry Register(IDocumentView view, DocumentSnapshot snapshot)
 		{
 			ViewTracker.RegisterResult result = Tracker.Register(view, view.ViewId, snapshot);
 			return result.Entry ?? throw new InvalidOperationException("The view was not registered.");
@@ -53,7 +54,7 @@ public sealed class ViewTrackerTests
 	public void Register_IndexesTheViewByInstanceIdAndDocument()
 	{
 		var fixture = new TestHost();
-		var view = new FakeWorkspaceView("a");
+		var view = new FakeDocumentView("a");
 
 		fixture.Register(view, TestHost.Snapshot("doc"));
 
@@ -67,7 +68,7 @@ public sealed class ViewTrackerTests
 	public void Register_ForTheSameInstance_ReportsAlreadyRegisteredWithoutClosingIt()
 	{
 		var fixture = new TestHost();
-		var view = new FakeWorkspaceView("a");
+		var view = new FakeDocumentView("a");
 
 		fixture.Register(view, TestHost.Snapshot("doc"));
 
@@ -83,9 +84,9 @@ public sealed class ViewTrackerTests
 	{
 		var fixture = new TestHost();
 
-		fixture.Register(new FakeWorkspaceView("a"), TestHost.Snapshot("doc"));
+		fixture.Register(new FakeDocumentView("a"), TestHost.Snapshot("doc"));
 
-		var duplicate = new FakeWorkspaceView("a");
+		var duplicate = new FakeDocumentView("a");
 
 		ViewTracker.RegisterResult result = fixture.Tracker.Register(duplicate, "a", TestHost.Snapshot("doc"));
 
@@ -100,21 +101,21 @@ public sealed class ViewTrackerTests
 	public void FindClaim_ForAnUnknownViewAndId_ReportsNone()
 	{
 		var fixture = new TestHost();
-		Assert.AreEqual(ViewTracker.Claim.None, fixture.Tracker.FindClaim(new FakeWorkspaceView("a"), "a"));
+		Assert.AreEqual(ViewTracker.Claim.None, fixture.Tracker.FindClaim(new FakeDocumentView("a"), "a"));
 	}
 
 	[TestMethod]
 	public void TryAdmitAttach_ForAnUnregisteredView_ReturnsTrue()
 	{
 		var fixture = new TestHost();
-		Assert.IsTrue(fixture.Tracker.TryAdmitAttach(new FakeWorkspaceView("a")));
+		Assert.IsTrue(fixture.Tracker.TryAdmitAttach(new FakeDocumentView("a")));
 	}
 
 	[TestMethod]
 	public void TryAdmitAttach_ForARegisteredView_ReturnsFalse()
 	{
 		var fixture = new TestHost();
-		var view = new FakeWorkspaceView("a");
+		var view = new FakeDocumentView("a");
 
 		fixture.Register(view, TestHost.Snapshot("doc"));
 
@@ -128,24 +129,24 @@ public sealed class ViewTrackerTests
 
 		fixture.BeginStop();
 
-		Assert.ThrowsExactly<ObjectDisposedException>(() => fixture.Tracker.TryAdmitAttach(new FakeWorkspaceView("a")));
+		Assert.ThrowsExactly<ObjectDisposedException>(() => fixture.Tracker.TryAdmitAttach(new FakeDocumentView("a")));
 	}
 
 	[TestMethod]
 	public void Register_AfterTheTeardownSnapshot_IsRejectedAndLeavesNothingRegistered()
 	{
 		var fixture = new TestHost();
-		var early = new FakeWorkspaceView("early");
+		var early = new FakeDocumentView("early");
 
 		fixture.Register(early, TestHost.Snapshot("doc"));
 		fixture.BeginStop();
 
-		KeyValuePair<IWorkspaceDocumentView, ViewEntry>[] drained;
+		KeyValuePair<IDocumentView, ViewEntry>[] drained;
 
 		lock (fixture.SyncRoot)
 			drained = fixture.Tracker.Drain();
 
-		var late = new FakeWorkspaceView("late");
+		var late = new FakeDocumentView("late");
 
 		Assert.ThrowsExactly<ObjectDisposedException>(() => fixture.Tracker.Register(late, "late", TestHost.Snapshot("doc")));
 
@@ -159,13 +160,13 @@ public sealed class ViewTrackerTests
 	public void Drain_ReturnsEveryRegistrationAndEmptiesEveryIndex()
 	{
 		var fixture = new TestHost();
-		var first = new FakeWorkspaceView("a");
-		var second = new FakeWorkspaceView("b");
+		var first = new FakeDocumentView("a");
+		var second = new FakeDocumentView("b");
 
 		fixture.Register(first, TestHost.Snapshot("doc-one"));
 		fixture.Register(second, TestHost.Snapshot("doc-two"));
 
-		KeyValuePair<IWorkspaceDocumentView, ViewEntry>[] drained = fixture.Tracker.Drain();
+		KeyValuePair<IDocumentView, ViewEntry>[] drained = fixture.Tracker.Drain();
 
 		Assert.HasCount(2, drained);
 		Assert.IsEmpty(fixture.Tracker.GetRegisteredViews());
@@ -179,7 +180,7 @@ public sealed class ViewTrackerTests
 	public void Register_WaitingForTheLockWhileTheStopDrains_IsRejectedAndLeavesNothingRegistered()
 	{
 		var fixture = new TestHost();
-		var late = new FakeWorkspaceView("late");
+		var late = new FakeDocumentView("late");
 
 		ObjectDisposedException? rejection = null;
 		Thread registrar;
@@ -223,7 +224,7 @@ public sealed class ViewTrackerTests
 	public void IsRegisteredAndNotStopping_AfterTheStopBegan_ReturnsFalseForARegisteredView()
 	{
 		var fixture = new TestHost();
-		var view = new FakeWorkspaceView("a");
+		var view = new FakeDocumentView("a");
 
 		fixture.Register(view, TestHost.Snapshot("doc"));
 
@@ -239,7 +240,7 @@ public sealed class ViewTrackerTests
 	public void Remove_ReturnsTheRegistrationAndClearsEveryIndex()
 	{
 		var fixture = new TestHost();
-		var view = new FakeWorkspaceView("a");
+		var view = new FakeDocumentView("a");
 
 		ViewEntry registration = fixture.Register(view, TestHost.Snapshot("doc"));
 
@@ -254,7 +255,7 @@ public sealed class ViewTrackerTests
 	public void RemoveIfCurrent_ForAReplacedRegistration_KeepsTheNewOne()
 	{
 		var fixture = new TestHost();
-		var view = new FakeWorkspaceView("a");
+		var view = new FakeDocumentView("a");
 
 		ViewEntry first = fixture.Register(view, TestHost.Snapshot("doc"));
 
@@ -272,8 +273,8 @@ public sealed class ViewTrackerTests
 	public void GetPeers_WithASourceView_LeavesItOut()
 	{
 		var fixture = new TestHost();
-		var source = new FakeWorkspaceView("a");
-		var peer = new FakeWorkspaceView("b");
+		var source = new FakeDocumentView("a");
+		var peer = new FakeDocumentView("b");
 
 		fixture.Register(source, TestHost.Snapshot("doc"));
 		fixture.Register(peer, TestHost.Snapshot("doc"));
@@ -286,13 +287,13 @@ public sealed class ViewTrackerTests
 	public void UpdateIdentity_MovesTheViewToTheNewDocumentAndClearsItsUnsynchronizedState()
 	{
 		var fixture = new TestHost();
-		var view = new FakeWorkspaceView("a");
-		var failure = new WorkspaceOperationFailure("code", "message");
+		var view = new FakeDocumentView("a");
+		var failure = new DocumentOperationFailure("code", "message");
 
 		fixture.Register(view, TestHost.Snapshot("old"));
 		fixture.Tracker.RecordFailure(view, failure);
 
-		WorkspaceDocumentSnapshot renamed = TestHost.Snapshot("new", version: 5);
+		DocumentSnapshot renamed = TestHost.Snapshot("new", version: 5);
 
 		fixture.Tracker.UpdateIdentity(view, renamed);
 
@@ -308,7 +309,7 @@ public sealed class ViewTrackerTests
 	public void IsBehind_AtTheCurrentLogicalVersion_ComparesThePersistedVersion_ButNeverCountsAnOlderLogicalVersion()
 	{
 		var fixture = new TestHost();
-		var view = new FakeWorkspaceView("a");
+		var view = new FakeDocumentView("a");
 
 		fixture.Register(view, TestHost.Snapshot("doc", version: 5) with { PersistedVersion = 4, IsDirty = true });
 
@@ -325,7 +326,7 @@ public sealed class ViewTrackerTests
 	public void RecordResult_KeepsTheRecordedVersionFromMovingBackwards()
 	{
 		var fixture = new TestHost();
-		var view = new FakeWorkspaceView("a");
+		var view = new FakeDocumentView("a");
 
 		fixture.Register(view, TestHost.Snapshot("doc", version: 1));
 
@@ -340,15 +341,15 @@ public sealed class ViewTrackerTests
 	public void RecordResult_WithoutAFailure_KeepsTheLastKnownReason()
 	{
 		var fixture = new TestHost();
-		var view = new FakeWorkspaceView("a");
-		var failure = new WorkspaceOperationFailure("code", "message");
+		var view = new FakeDocumentView("a");
+		var failure = new DocumentOperationFailure("code", "message");
 
 		fixture.Register(view, TestHost.Snapshot("doc"));
 
 		fixture.Tracker.RecordResult(view, synchronized: false, failure, snapshot: null);
 		fixture.Tracker.RecordResult(view, synchronized: false, failure: null, snapshot: null);
 
-		Assert.IsTrue(fixture.Tracker.TryGetUnsynchronized(view, out WorkspaceOperationFailure? recorded));
+		Assert.IsTrue(fixture.Tracker.TryGetUnsynchronized(view, out DocumentOperationFailure? recorded));
 		Assert.AreSame(failure, recorded);
 	}
 
@@ -356,10 +357,10 @@ public sealed class ViewTrackerTests
 	public void RecordResult_WhenSynchronized_ClearsTheUnsynchronizedStateAndTheFailure()
 	{
 		var fixture = new TestHost();
-		var view = new FakeWorkspaceView("a");
+		var view = new FakeDocumentView("a");
 
 		fixture.Register(view, TestHost.Snapshot("doc"));
-		fixture.Tracker.RecordFailure(view, new WorkspaceOperationFailure("code", "message"));
+		fixture.Tracker.RecordFailure(view, new DocumentOperationFailure("code", "message"));
 		fixture.Tracker.RecordResult(view, synchronized: true, failure: null, snapshot: null);
 
 		Assert.IsFalse(fixture.Tracker.IsMarkedUnsynchronized(view));
@@ -370,9 +371,9 @@ public sealed class ViewTrackerTests
 	public void RecordFailure_ForADetachedView_RecordsNothing()
 	{
 		var fixture = new TestHost();
-		var view = new FakeWorkspaceView("a");
+		var view = new FakeDocumentView("a");
 
-		fixture.Tracker.RecordFailure(view, new WorkspaceOperationFailure("code", "message"));
+		fixture.Tracker.RecordFailure(view, new DocumentOperationFailure("code", "message"));
 
 		Assert.IsFalse(fixture.Tracker.IsMarkedUnsynchronized(view));
 		Assert.IsFalse(fixture.Tracker.Contains(view));
@@ -382,10 +383,10 @@ public sealed class ViewTrackerTests
 	public void Register_TwoViewsOfOneDocument_QueueOneOpen()
 	{
 		var fixture = new TestHost();
-		WorkspaceDocumentSnapshot snapshot = TestHost.Snapshot("doc");
+		DocumentSnapshot snapshot = TestHost.Snapshot("doc");
 
-		fixture.Register(new FakeWorkspaceView("a"), snapshot);
-		fixture.Register(new FakeWorkspaceView("b"), snapshot);
+		fixture.Register(new FakeDocumentView("a"), snapshot);
+		fixture.Register(new FakeDocumentView("b"), snapshot);
 
 		Assert.AreSequenceEqual(["Opened doc"], TakeChanges(fixture.Tracker));
 		Assert.AreSequenceEqual(["doc"], AttachedIds(fixture.Tracker));
@@ -396,10 +397,10 @@ public sealed class ViewTrackerTests
 	{
 		var fixture = new TestHost();
 
-		WorkspaceDocumentSnapshot snapshot = TestHost.Snapshot("doc");
+		DocumentSnapshot snapshot = TestHost.Snapshot("doc");
 
-		var first = new FakeWorkspaceView("a");
-		var second = new FakeWorkspaceView("b");
+		var first = new FakeDocumentView("a");
+		var second = new FakeDocumentView("b");
 
 		fixture.Register(first, snapshot);
 		fixture.Register(second, snapshot);
@@ -419,9 +420,9 @@ public sealed class ViewTrackerTests
 	public void ObserveSnapshot_QueuesAContentChangeForNewTextAndAMoveForANewId()
 	{
 		var fixture = new TestHost();
-		WorkspaceDocumentSnapshot snapshot = TestSnapshots.Create("doc", "one", version: 1);
+		DocumentSnapshot snapshot = TestSnapshots.Create("doc", "one", version: 1);
 
-		fixture.Register(new FakeWorkspaceView("a"), snapshot);
+		fixture.Register(new FakeDocumentView("a"), snapshot);
 
 		fixture.Tracker.ObserveSnapshot(TestSnapshots.Create(documentId: "doc", content: "two", version: 2, documentKey: snapshot.DocumentKey));
 		fixture.Tracker.ObserveSnapshot(TestSnapshots.Create(documentId: "doc", content: "two", version: 3, documentKey: snapshot.DocumentKey));
@@ -435,9 +436,9 @@ public sealed class ViewTrackerTests
 	public void ObserveSnapshot_AVersionNoNewerThanTheTrackedOne_QueuesNothing()
 	{
 		var fixture = new TestHost();
-		WorkspaceDocumentSnapshot snapshot = TestSnapshots.Create("doc", "one", version: 2);
+		DocumentSnapshot snapshot = TestSnapshots.Create("doc", "one", version: 2);
 
-		fixture.Register(new FakeWorkspaceView("a"), snapshot);
+		fixture.Register(new FakeDocumentView("a"), snapshot);
 		_ = TakeChanges(fixture.Tracker);
 
 		// An operation that finished late carries an older snapshot, which must not move the document back to its older text or id.
@@ -463,8 +464,8 @@ public sealed class ViewTrackerTests
 	{
 		var fixture = new TestHost();
 
-		fixture.Register(new FakeWorkspaceView("a"), TestHost.Snapshot("first"));
-		fixture.Register(new FakeWorkspaceView("b"), TestHost.Snapshot("second"));
+		fixture.Register(new FakeDocumentView("a"), TestHost.Snapshot("first"));
+		fixture.Register(new FakeDocumentView("b"), TestHost.Snapshot("second"));
 
 		_ = TakeChanges(fixture.Tracker);
 

@@ -6,7 +6,7 @@ namespace Nickelony.CodeKit.Documents.Tests;
 [TestClass]
 public sealed class LogicalContentReplacerTests
 {
-	private static WorkspaceDocumentReplaceRequest ReplaceOf(LogicalDocument document, string content) =>
+	private static DocumentReplaceRequest ReplaceOf(LogicalDocument document, string content) =>
 		new(StoreCollaboratorsTestHost.IdentityOf(document), content, TestSnapshots.FileFormat);
 
 	[TestMethod]
@@ -15,9 +15,9 @@ public sealed class LogicalContentReplacerTests
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument("doc");
 
-		WorkspaceDocumentMutationResult result = host.Replacer.Replace(ReplaceOf(document, "changed"));
+		DocumentMutationResult result = host.Replacer.Replace(ReplaceOf(document, "changed"));
 
-		Assert.AreEqual(WorkspaceDocumentMutationOutcome.Changed, result.Outcome);
+		Assert.AreEqual(DocumentMutationOutcome.Changed, result.Outcome);
 		Assert.AreEqual("changed", document.Content);
 		Assert.AreEqual(1, document.Version);
 		Assert.IsTrue(document.IsDirty);
@@ -29,9 +29,9 @@ public sealed class LogicalContentReplacerTests
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument("doc");
 
-		WorkspaceDocumentMutationResult result = host.Replacer.Replace(ReplaceOf(document, document.Content));
+		DocumentMutationResult result = host.Replacer.Replace(ReplaceOf(document, document.Content));
 
-		Assert.AreEqual(WorkspaceDocumentMutationOutcome.NoChange, result.Outcome);
+		Assert.AreEqual(DocumentMutationOutcome.NoChange, result.Outcome);
 		Assert.AreEqual(0, document.Version);
 	}
 
@@ -40,11 +40,11 @@ public sealed class LogicalContentReplacerTests
 	{
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument("doc");
-		var identity = new WorkspaceDocumentRequestIdentity(document.DocumentKey, "other", 0);
+		var identity = new DocumentRequestIdentity(document.DocumentKey, "other", 0);
 
-		WorkspaceDocumentMutationResult result = host.Replacer.Replace(new WorkspaceDocumentReplaceRequest(identity, "x", TestSnapshots.FileFormat));
+		DocumentMutationResult result = host.Replacer.Replace(new DocumentReplaceRequest(identity, "x", TestSnapshots.FileFormat));
 
-		Assert.AreEqual(WorkspaceDocumentMutationOutcome.DocumentNotFound, result.Outcome);
+		Assert.AreEqual(DocumentMutationOutcome.DocumentNotFound, result.Outcome);
 	}
 
 	[TestMethod]
@@ -53,13 +53,13 @@ public sealed class LogicalContentReplacerTests
 		var host = new StoreCollaboratorsTestHost();
 
 		LogicalDocument document = host.AddDocument("doc");
-		WorkspaceDocumentReplaceRequest request = ReplaceOf(document, "first");
+		DocumentReplaceRequest request = ReplaceOf(document, "first");
 
 		host.Replacer.Replace(request);
 
-		WorkspaceDocumentMutationResult result = host.Replacer.Replace(request);
+		DocumentMutationResult result = host.Replacer.Replace(request);
 
-		Assert.AreEqual(WorkspaceDocumentMutationOutcome.StaleDocument, result.Outcome);
+		Assert.AreEqual(DocumentMutationOutcome.StaleDocument, result.Outcome);
 	}
 
 	[TestMethod]
@@ -69,9 +69,9 @@ public sealed class LogicalContentReplacerTests
 		LogicalDocument document = host.AddDocument("doc");
 		host.Locked(tracker => tracker.ReserveDelete(document));
 
-		WorkspaceDocumentMutationResult result = host.Replacer.Replace(ReplaceOf(document, "changed"));
+		DocumentMutationResult result = host.Replacer.Replace(ReplaceOf(document, "changed"));
 
-		Assert.AreEqual(WorkspaceDocumentMutationOutcome.OperationInProgress, result.Outcome);
+		Assert.AreEqual(DocumentMutationOutcome.OperationInProgress, result.Outcome);
 		Assert.AreEqual("content", document.Content);
 	}
 
@@ -82,11 +82,11 @@ public sealed class LogicalContentReplacerTests
 		LogicalDocument document = host.AddDocument("doc");
 		host.Edit(document, "changed");
 
-		WorkspaceDocumentMutationResult result = host.Replacer.Discard(
-			new WorkspaceDocumentDiscardRequest(StoreCollaboratorsTestHost.IdentityOf(document))
+		DocumentMutationResult result = host.Replacer.Discard(
+			new DocumentDiscardRequest(StoreCollaboratorsTestHost.IdentityOf(document))
 		);
 
-		Assert.AreEqual(WorkspaceDocumentMutationOutcome.Changed, result.Outcome);
+		Assert.AreEqual(DocumentMutationOutcome.Changed, result.Outcome);
 		Assert.AreEqual("content", document.Content);
 		Assert.AreEqual(document.Version, document.PersistedVersion);
 		Assert.IsFalse(document.IsDirty);
@@ -98,11 +98,11 @@ public sealed class LogicalContentReplacerTests
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument("doc");
 
-		WorkspaceDocumentMutationResult result = host.Replacer.Discard(
-			new WorkspaceDocumentDiscardRequest(StoreCollaboratorsTestHost.IdentityOf(document))
+		DocumentMutationResult result = host.Replacer.Discard(
+			new DocumentDiscardRequest(StoreCollaboratorsTestHost.IdentityOf(document))
 		);
 
-		Assert.AreEqual(WorkspaceDocumentMutationOutcome.NoChange, result.Outcome);
+		Assert.AreEqual(DocumentMutationOutcome.NoChange, result.Outcome);
 	}
 
 	[TestMethod]
@@ -113,11 +113,11 @@ public sealed class LogicalContentReplacerTests
 		host.Edit(document, "changed");
 		Assert.IsTrue(document.DiskOperationGate.Wait(0, CancellationToken.None));
 
-		WorkspaceDocumentMutationResult result = host.Replacer.Discard(
-			new WorkspaceDocumentDiscardRequest(StoreCollaboratorsTestHost.IdentityOf(document))
+		DocumentMutationResult result = host.Replacer.Discard(
+			new DocumentDiscardRequest(StoreCollaboratorsTestHost.IdentityOf(document))
 		);
 
-		Assert.AreEqual(WorkspaceDocumentMutationOutcome.OperationInProgress, result.Outcome);
+		Assert.AreEqual(DocumentMutationOutcome.OperationInProgress, result.Outcome);
 		Assert.AreEqual("changed", document.Content);
 	}
 
@@ -129,7 +129,7 @@ public sealed class LogicalContentReplacerTests
 		host.Stop();
 
 		Assert.ThrowsExactly<ObjectDisposedException>(() =>
-			host.Replacer.Discard(new WorkspaceDocumentDiscardRequest(StoreCollaboratorsTestHost.IdentityOf(document)))
+			host.Replacer.Discard(new DocumentDiscardRequest(StoreCollaboratorsTestHost.IdentityOf(document)))
 		);
 	}
 }

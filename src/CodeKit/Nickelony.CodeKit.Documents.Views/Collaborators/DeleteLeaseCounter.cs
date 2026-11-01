@@ -1,3 +1,5 @@
+using Nickelony.CodeKit.Documents.Failures;
+
 namespace Nickelony.CodeKit.Documents.Views;
 
 /// <summary>Counts the nested delete leases of a text view and makes its editor read-only while one is held.</summary>
@@ -21,7 +23,7 @@ internal sealed class DeleteLeaseCounter(Func<bool> getReadOnly, Action<bool> se
 	private bool _isRestorePending;
 
 	/// <summary>Enters one lease, saving and setting the read-only value on the first entry.</summary>
-	internal WorkspaceDocumentViewDeleteLeaseResult Enter()
+	internal DocumentViewDeleteLeaseResult Enter()
 	{
 		if (_depth == 0 && !_isRestorePending)
 		{
@@ -38,17 +40,17 @@ internal sealed class DeleteLeaseCounter(Func<bool> getReadOnly, Action<bool> se
 		}
 
 		_depth++;
-		return new WorkspaceDocumentViewDeleteLeaseResult(WorkspaceDocumentViewDeleteLeaseOutcome.Entered);
+		return new DocumentViewDeleteLeaseResult(DocumentViewDeleteLeaseOutcome.Entered);
 	}
 
 	/// <summary>Releases one lease, restoring the saved read-only value on the release to depth zero.</summary>
 	/// <remarks>
-	/// A release with none held reports <see cref="WorkspaceDocumentViewDeleteLeaseOutcome.Released"/> and touches nothing.
+	/// A release with none held reports <see cref="DocumentViewDeleteLeaseOutcome.Released"/> and touches nothing.
 	/// </remarks>
-	internal WorkspaceDocumentViewDeleteLeaseResult Release()
+	internal DocumentViewDeleteLeaseResult Release()
 	{
 		if (_depth == 0)
-			return new WorkspaceDocumentViewDeleteLeaseResult(WorkspaceDocumentViewDeleteLeaseOutcome.Released);
+			return new DocumentViewDeleteLeaseResult(DocumentViewDeleteLeaseOutcome.Released);
 
 		_depth--;
 
@@ -60,18 +62,18 @@ internal sealed class DeleteLeaseCounter(Func<bool> getReadOnly, Action<bool> se
 				return Failed(exception);
 		}
 
-		return new WorkspaceDocumentViewDeleteLeaseResult(WorkspaceDocumentViewDeleteLeaseOutcome.Released);
+		return new DocumentViewDeleteLeaseResult(DocumentViewDeleteLeaseOutcome.Released);
 	}
 
 	/// <summary>Retries a pending restore while no lease is held, as a close does.</summary>
 	/// <returns>The exception of a restore that failed again, or <see langword="null"/>.</returns>
 	internal Exception? RetryRestore() => _depth == 0 && _isRestorePending ? Restore() : null;
 
-	private static WorkspaceDocumentViewDeleteLeaseResult Failed(Exception exception)
+	private static DocumentViewDeleteLeaseResult Failed(Exception exception)
 	{
 		return new(
-			WorkspaceDocumentViewDeleteLeaseOutcome.Failed,
-			new WorkspaceOperationFailure(WorkspaceViewOperationFailureCodes.DeleteLeaseFailed, exception.Message, exception)
+			DocumentViewDeleteLeaseOutcome.Failed,
+			new DocumentOperationFailure(DocumentViewOperationFailureCodes.DeleteLeaseFailed, exception.Message, exception)
 		);
 	}
 

@@ -16,7 +16,7 @@ public sealed class DocumentSnapshotReaderTests
 		var host = new StoreCollaboratorsTestHost();
 		host.AddDocument(PathOf("a.txt"));
 
-		bool found = host.Reader.TryGetSnapshot(PathOf("a.txt"), out WorkspaceDocumentSnapshot? snapshot);
+		bool found = host.Reader.TryGetSnapshot(PathOf("a.txt"), out DocumentSnapshot? snapshot);
 
 		Assert.IsTrue(found);
 		Assert.AreEqual(PathOf("a.txt"), snapshot?.DocumentId);
@@ -27,7 +27,7 @@ public sealed class DocumentSnapshotReaderTests
 	{
 		var host = new StoreCollaboratorsTestHost();
 
-		Assert.IsFalse(host.Reader.TryGetSnapshot(PathOf("missing.txt"), out WorkspaceDocumentSnapshot? missing));
+		Assert.IsFalse(host.Reader.TryGetSnapshot(PathOf("missing.txt"), out DocumentSnapshot? missing));
 		Assert.IsNull(missing);
 		Assert.IsFalse(host.Reader.TryGetSnapshot(" ", out _));
 		Assert.IsFalse(host.Reader.TryGetSnapshot(null, out _));
@@ -43,7 +43,7 @@ public sealed class DocumentSnapshotReaderTests
 		host.AddDocument(PathOf("src", "a.txt"));
 		host.AddDocument(PathOf("srcother", "d.txt"));
 
-		IReadOnlyList<WorkspaceDocumentSnapshot> snapshots = host.Reader.GetSnapshotsUnderDirectory(PathOf("src"));
+		IReadOnlyList<DocumentSnapshot> snapshots = host.Reader.GetSnapshotsUnderDirectory(PathOf("src"));
 
 		Assert.AreSequenceEqual(
 			[PathOf("src", "a.txt"), PathOf("src", "b.txt"), PathOf("src", "sub", "c.txt")],

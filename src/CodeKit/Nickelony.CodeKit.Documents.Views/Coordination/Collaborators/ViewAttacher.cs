@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
@@ -21,12 +22,12 @@ internal sealed class ViewAttacher
 
 	private readonly ViewTracker _views;
 	private readonly Func<Action, Task> _dispatchViewAction;
-	private readonly IWorkspaceDocumentReader _documents;
+	private readonly IDocumentReader _documents;
 
 	/// <param name="views">The tracker of the attached views.</param>
 	/// <param name="dispatchViewAction">The delegate that runs actions where view access is legal.</param>
 	/// <param name="documents">The document authority that resolves the snapshot of a registered view's document.</param>
-	internal ViewAttacher(ViewTracker views, Func<Action, Task> dispatchViewAction, IWorkspaceDocumentReader documents)
+	internal ViewAttacher(ViewTracker views, Func<Action, Task> dispatchViewAction, IDocumentReader documents)
 	{
 		_views = views;
 		_dispatchViewAction = dispatchViewAction;
@@ -40,10 +41,10 @@ internal sealed class ViewAttacher
 	// across an await: taking it inside dispatched code is safe only because no member awaits a dispatcher
 	// action while holding it. State-based unavailability (an existing document, pending edits, or a conflict)
 	// carries no failure, since the host can inspect the view itself.
-	internal async Task<WorkspaceViewCoordinatorOpenResult?> FindRejectionAsync(IWorkspaceDocumentView view)
+	internal async Task<DocumentViewCoordinatorOpenResult?> FindRejectionAsync(IDocumentView view)
 	{
-		WorkspaceViewCoordinatorOpenOutcome? rejection = null;
-		WorkspaceOperationFailure? failure = null;
+		DocumentViewCoordinatorOpenOutcome? rejection = null;
+		DocumentOperationFailure? failure = null;
 
 		await _dispatchViewAction(() =>
 			{
@@ -55,15 +56,15 @@ internal sealed class ViewAttacher
 				}
 				catch (Exception exception)
 				{
-					rejection = WorkspaceViewCoordinatorOpenOutcome.ViewUnavailable;
-					failure = new WorkspaceOperationFailure(WorkspaceViewOperationFailureCodes.OpenFailed, exception.Message, exception);
+					rejection = DocumentViewCoordinatorOpenOutcome.ViewUnavailable;
+					failure = new DocumentOperationFailure(DocumentViewOperationFailureCodes.OpenFailed, exception.Message, exception);
 					return;
 				}
 
 				if (string.IsNullOrWhiteSpace(viewId))
 				{
-					rejection = WorkspaceViewCoordinatorOpenOutcome.ViewUnavailable;
-					failure = new WorkspaceOperationFailure(WorkspaceViewOperationFailureCodes.OpenFailed, ViewIdUnreportedMessage);
+					rejection = DocumentViewCoordinatorOpenOutcome.ViewUnavailable;
+					failure = new DocumentOperationFailure(DocumentViewOperationFailureCodes.OpenFailed, ViewIdUnreportedMessage);
 					return;
 				}
 
@@ -71,25 +72,25 @@ internal sealed class ViewAttacher
 
 				if (claim == ViewTracker.Claim.ViewRegistered)
 				{
-					rejection = WorkspaceViewCoordinatorOpenOutcome.AlreadyOpen;
+					rejection = DocumentViewCoordinatorOpenOutcome.AlreadyOpen;
 					return;
 				}
 
 				if (claim == ViewTracker.Claim.ViewIdInUse)
 				{
-					rejection = WorkspaceViewCoordinatorOpenOutcome.ViewInUse;
+					rejection = DocumentViewCoordinatorOpenOutcome.ViewInUse;
 					return;
 				}
 
 				try
 				{
 					if (view.DocumentKey is not null || view.HasPendingEdits || view.HasConflict)
-						rejection = WorkspaceViewCoordinatorOpenOutcome.ViewUnavailable;
+						rejection = DocumentViewCoordinatorOpenOutcome.ViewUnavailable;
 				}
 				catch (Exception exception)
 				{
-					rejection = WorkspaceViewCoordinatorOpenOutcome.ViewUnavailable;
-					failure = new WorkspaceOperationFailure(WorkspaceViewOperationFailureCodes.OpenFailed, exception.Message, exception);
+					rejection = DocumentViewCoordinatorOpenOutcome.ViewUnavailable;
+					failure = new DocumentOperationFailure(DocumentViewOperationFailureCodes.OpenFailed, exception.Message, exception);
 				}
 			})
 			.ConfigureAwait(false);
@@ -97,25 +98,25 @@ internal sealed class ViewAttacher
 		return rejection switch
 		{
 			null => null,
-			WorkspaceViewCoordinatorOpenOutcome.AlreadyOpen => new(WorkspaceViewCoordinatorOpenOutcome.AlreadyOpen, GetRegisteredViewSnapshot(view)),
-			WorkspaceViewCoordinatorOpenOutcome.ViewInUse => new(WorkspaceViewCoordinatorOpenOutcome.ViewInUse, null),
-			_ => new(WorkspaceViewCoordinatorOpenOutcome.ViewUnavailable, null, failure),
+			DocumentViewCoordinatorOpenOutcome.AlreadyOpen => new(DocumentViewCoordinatorOpenOutcome.AlreadyOpen, GetRegisteredViewSnapshot(view)),
+			DocumentViewCoordinatorOpenOutcome.ViewInUse => new(DocumentViewCoordinatorOpenOutcome.ViewInUse, null),
+			_ => new(DocumentViewCoordinatorOpenOutcome.ViewUnavailable, null, failure),
 		};
 	}
 
 	// Opens the document through the store and attaches the view to it. A stop that starts during the open or the attach is reported as
 	// disposal, and the store's invalid-open-options contract is kept instead of degrading the error into a result; any other failure
 	// becomes an OpenFailed or Canceled result.
-	internal async Task<WorkspaceViewCoordinatorOpenResult> OpenWithViewAsync(
-		IWorkspaceDocumentView view,
-		Func<Task<WorkspaceDocumentOpenResult>> openAsync
+	internal async Task<DocumentViewCoordinatorOpenResult> OpenWithViewAsync(
+		IDocumentView view,
+		Func<Task<DocumentOpenResult>> openAsync
 	)
 	{
-		WorkspaceDocumentOpenResult openResult;
+		DocumentOpenResult openResult;
 
 		try
 		{
-			WorkspaceViewCoordinatorOpenResult? rejection = await FindRejectionAsync(view).ConfigureAwait(false);
+			DocumentViewCoordinatorOpenResult? rejection = await FindRejectionAsync(view).ConfigureAwait(false);
 
 			if (rejection is not null)
 				return rejection;
@@ -154,33 +155,33 @@ internal sealed class ViewAttacher
 
 	/// <summary>
 	/// Maps an open failure that does not propagate
-	/// to a result: cancellation is reported as <see cref="WorkspaceViewCoordinatorOpenOutcome.Canceled"/>, and any other failure becomes
-	/// an <see cref="WorkspaceViewCoordinatorOpenOutcome.OpenFailed"/> result.
+	/// to a result: cancellation is reported as <see cref="DocumentViewCoordinatorOpenOutcome.Canceled"/>, and any other failure becomes
+	/// an <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/> result.
 	/// </summary>
-	private static WorkspaceViewCoordinatorOpenResult MapOpenFailure(Exception exception)
+	private static DocumentViewCoordinatorOpenResult MapOpenFailure(Exception exception)
 	{
 		return exception is OperationCanceledException
-			? new WorkspaceViewCoordinatorOpenResult(WorkspaceViewCoordinatorOpenOutcome.Canceled, null)
-			: new WorkspaceViewCoordinatorOpenResult(
-				WorkspaceViewCoordinatorOpenOutcome.OpenFailed,
+			? new DocumentViewCoordinatorOpenResult(DocumentViewCoordinatorOpenOutcome.Canceled, null)
+			: new DocumentViewCoordinatorOpenResult(
+				DocumentViewCoordinatorOpenOutcome.OpenFailed,
 				null,
-				new WorkspaceOperationFailure(WorkspaceViewOperationFailureCodes.OpenFailed, exception.Message, exception)
+				new DocumentOperationFailure(DocumentViewOperationFailureCodes.OpenFailed, exception.Message, exception)
 			);
 	}
 
-	internal async Task<WorkspaceViewCoordinatorOpenResult> AttachAsync(IWorkspaceDocumentView view, WorkspaceDocumentOpenResult openResult)
+	internal async Task<DocumentViewCoordinatorOpenResult> AttachAsync(IDocumentView view, DocumentOpenResult openResult)
 	{
-		if (openResult.Outcome is not WorkspaceDocumentOpenOutcome.Opened and not WorkspaceDocumentOpenOutcome.AlreadyOpen)
+		if (openResult.Outcome is not DocumentOpenOutcome.Opened and not DocumentOpenOutcome.AlreadyOpen)
 		{
-			return new WorkspaceViewCoordinatorOpenResult(
-				Outcome: WorkspaceViewOutcomeConversion.ToOpenOutcome(openResult.Outcome),
+			return new DocumentViewCoordinatorOpenResult(
+				Outcome: DocumentViewOutcomeConversion.ToOpenOutcome(openResult.Outcome),
 				Snapshot: null,
 				Failure: openResult.Failure,
 				StoreResult: openResult
 			);
 		}
 
-		WorkspaceDocumentSnapshot snapshot =
+		DocumentSnapshot snapshot =
 			openResult.Snapshot ?? throw new InvalidOperationException("A successful document open must include a snapshot.");
 
 		bool registered = false;
@@ -192,7 +193,7 @@ internal sealed class ViewAttacher
 			// are not thread-safe) cannot interleave a concurrent open of the same instance between
 			// them, so the second open resolves through the already-registered paths.
 			ViewAttachResult registration = await RegisterAttachedViewAsync(view, snapshot).ConfigureAwait(false);
-			WorkspaceDocumentViewOpenResult? attachResult = registration.OpenResult;
+			DocumentViewOpenResult? attachResult = registration.OpenResult;
 			string? viewId = registration.ViewId;
 
 			bool alreadyRegistered = registration.AlreadyRegistered;
@@ -205,7 +206,7 @@ internal sealed class ViewAttacher
 				if (closeDuplicateAttachment)
 				{
 					await CloseAfterFailedOpenAsync(view).ConfigureAwait(false);
-					return new WorkspaceViewCoordinatorOpenResult(WorkspaceViewCoordinatorOpenOutcome.ViewInUse, snapshot, StoreResult: openResult);
+					return new DocumentViewCoordinatorOpenResult(DocumentViewCoordinatorOpenOutcome.ViewInUse, snapshot, StoreResult: openResult);
 				}
 
 				// The view is already registered: the result reports the snapshot of the document the
@@ -214,16 +215,16 @@ internal sealed class ViewAttacher
 				// while the store open runs, so this branch is reached even with a serializing delegate.
 				// Only a delegate that does not serialize its actions can register it after this call's
 				// view.Open already ran.
-				return new WorkspaceViewCoordinatorOpenResult(
-					WorkspaceViewCoordinatorOpenOutcome.AlreadyOpen,
+				return new DocumentViewCoordinatorOpenResult(
+					DocumentViewCoordinatorOpenOutcome.AlreadyOpen,
 					GetRegisteredViewSnapshot(view),
 					StoreResult: openResult
 				);
 			}
 
-			WorkspaceDocumentViewOpenResult result = attachResult ?? throw new InvalidOperationException("The view did not return an attach result.");
+			DocumentViewOpenResult result = attachResult ?? throw new InvalidOperationException("The view did not return an attach result.");
 
-			if (result.Outcome == WorkspaceDocumentViewOpenOutcome.AlreadyOpen)
+			if (result.Outcome == DocumentViewOpenOutcome.AlreadyOpen)
 			{
 				// The view reports that it is already attached. When a concurrent attach registered the same
 				// instance concurrently - possible when the dispatcher does not serialize its actions -
@@ -231,33 +232,33 @@ internal sealed class ViewAttacher
 				// and stays untouched.
 				if (_views.Contains(view))
 				{
-					return new WorkspaceViewCoordinatorOpenResult(
-						WorkspaceViewCoordinatorOpenOutcome.AlreadyOpen,
+					return new DocumentViewCoordinatorOpenResult(
+						DocumentViewCoordinatorOpenOutcome.AlreadyOpen,
 						GetRegisteredViewSnapshot(view),
 						StoreResult: openResult
 					);
 				}
 
-				return new WorkspaceViewCoordinatorOpenResult(
-					Outcome: WorkspaceViewCoordinatorOpenOutcome.ViewInUse,
+				return new DocumentViewCoordinatorOpenResult(
+					Outcome: DocumentViewCoordinatorOpenOutcome.ViewInUse,
 					snapshot,
 					Failure: result.Failure,
 					StoreResult: openResult
 				);
 			}
 
-			if (result.Outcome != WorkspaceDocumentViewOpenOutcome.Opened)
+			if (result.Outcome != DocumentViewOpenOutcome.Opened)
 			{
 				await CloseAfterFailedOpenAsync(view).ConfigureAwait(false);
 
-				return new WorkspaceViewCoordinatorOpenResult(
-					Outcome: WorkspaceViewCoordinatorOpenOutcome.ViewRejected,
+				return new DocumentViewCoordinatorOpenResult(
+					Outcome: DocumentViewCoordinatorOpenOutcome.ViewRejected,
 					snapshot,
 
 					Failure: result.Failure
-						?? new WorkspaceOperationFailure(
-							WorkspaceViewOperationFailureCodes.OpenFailed,
-							"The view did not accept the workspace document attachment."
+						?? new DocumentOperationFailure(
+							DocumentViewOperationFailureCodes.OpenFailed,
+							"The view did not accept the document attachment."
 						),
 
 					StoreResult: openResult
@@ -270,10 +271,10 @@ internal sealed class ViewAttacher
 				// results.
 				await CloseAfterFailedOpenAsync(view).ConfigureAwait(false);
 
-				return new WorkspaceViewCoordinatorOpenResult(
-					Outcome: WorkspaceViewCoordinatorOpenOutcome.ViewRejected,
+				return new DocumentViewCoordinatorOpenResult(
+					Outcome: DocumentViewCoordinatorOpenOutcome.ViewRejected,
 					snapshot,
-					Failure: new WorkspaceOperationFailure(WorkspaceViewOperationFailureCodes.OpenFailed, ViewIdUnreportedMessage),
+					Failure: new DocumentOperationFailure(DocumentViewOperationFailureCodes.OpenFailed, ViewIdUnreportedMessage),
 					StoreResult: openResult
 				);
 			}
@@ -284,7 +285,7 @@ internal sealed class ViewAttacher
 
 			// The subscription and the registration must end in the same state; a concurrent
 			// DetachView can win the race, in which case the attach reports AlreadyOpen.
-			WorkspaceViewCoordinatorOpenResult? superseded = await SubscribeAttachedViewAsync(view, attachRegistration, openResult)
+			DocumentViewCoordinatorOpenResult? superseded = await SubscribeAttachedViewAsync(view, attachRegistration, openResult)
 				.ConfigureAwait(false);
 
 			if (superseded is not null)
@@ -292,10 +293,10 @@ internal sealed class ViewAttacher
 
 			// A replacement that reached the store between its open and this registration found the document without a view, so the tracker
 			// learns the current snapshot now, outside its lock, and the operation raises the content change after the open.
-			if (_documents.TryGetSnapshot(snapshot.DocumentId, out WorkspaceDocumentSnapshot? current) && current.DocumentKey == snapshot.DocumentKey)
+			if (_documents.TryGetSnapshot(snapshot.DocumentId, out DocumentSnapshot? current) && current.DocumentKey == snapshot.DocumentKey)
 				_views.ObserveSnapshot(current);
 
-			return new WorkspaceViewCoordinatorOpenResult(WorkspaceViewCoordinatorOpenOutcome.Opened, snapshot, StoreResult: openResult);
+			return new DocumentViewCoordinatorOpenResult(DocumentViewCoordinatorOpenOutcome.Opened, snapshot, StoreResult: openResult);
 		}
 		catch
 		{
@@ -310,7 +311,7 @@ internal sealed class ViewAttacher
 	// dispatched action it checks for an existing registration, invokes the view's open, and, when the
 	// view accepted the document with a usable id, registers the attachment. Returns the state the
 	// attach path branches on afterwards.
-	private async Task<ViewAttachResult> RegisterAttachedViewAsync(IWorkspaceDocumentView view, WorkspaceDocumentSnapshot snapshot)
+	private async Task<ViewAttachResult> RegisterAttachedViewAsync(IDocumentView view, DocumentSnapshot snapshot)
 	{
 		// A dispatcher that never runs the action leaves the default, which the attach path reports as a view without an attach result.
 		ViewAttachResult result = default;
@@ -323,10 +324,10 @@ internal sealed class ViewAttacher
 					return;
 				}
 
-				WorkspaceDocumentViewOpenResult openResult = view.Open(snapshot);
+				DocumentViewOpenResult openResult = view.Open(snapshot);
 				string? viewId = view.ViewId;
 
-				if (openResult.Outcome != WorkspaceDocumentViewOpenOutcome.Opened || string.IsNullOrWhiteSpace(viewId))
+				if (openResult.Outcome != DocumentViewOpenOutcome.Opened || string.IsNullOrWhiteSpace(viewId))
 				{
 					result = ViewAttachResult.Unregistered(openResult, viewId);
 					return;
@@ -349,10 +350,10 @@ internal sealed class ViewAttacher
 	// and re-checks that the live registration is still the one this attach created. Returns the
 	// already-open result when a concurrent detach won the race, or null when the subscription is
 	// live.
-	private async Task<WorkspaceViewCoordinatorOpenResult?> SubscribeAttachedViewAsync(
-		IWorkspaceDocumentView view,
+	private async Task<DocumentViewCoordinatorOpenResult?> SubscribeAttachedViewAsync(
+		IDocumentView view,
 		ViewEntry registration,
-		WorkspaceDocumentOpenResult openResult
+		DocumentOpenResult openResult
 	)
 	{
 		// The event subscription is the one view member the attacher touches directly, and the accessor
@@ -398,8 +399,8 @@ internal sealed class ViewAttacher
 			// The concurrent detach won: the document was opened, but the view is not
 			// attached, so the result reports the same shape as an already-registered view - the
 			// (null) registered snapshot and the store result.
-			return new WorkspaceViewCoordinatorOpenResult(
-				WorkspaceViewCoordinatorOpenOutcome.AlreadyOpen,
+			return new DocumentViewCoordinatorOpenResult(
+				DocumentViewCoordinatorOpenOutcome.AlreadyOpen,
 				GetRegisteredViewSnapshot(view),
 				StoreResult: openResult
 			);
@@ -413,7 +414,7 @@ internal sealed class ViewAttacher
 	private readonly struct ViewAttachResult
 	{
 		private ViewAttachResult(
-			WorkspaceDocumentViewOpenResult? openResult,
+			DocumentViewOpenResult? openResult,
 			string? viewId,
 			bool alreadyRegistered,
 			bool closeDuplicateAttachment,
@@ -428,7 +429,7 @@ internal sealed class ViewAttacher
 		}
 
 		// The result of the view's own open, which is null exactly when the attach was not admitted.
-		internal WorkspaceDocumentViewOpenResult? OpenResult { get; }
+		internal DocumentViewOpenResult? OpenResult { get; }
 
 		internal string? ViewId { get; }
 
@@ -446,14 +447,14 @@ internal sealed class ViewAttacher
 			new(openResult: null, viewId: null, alreadyRegistered: true, closeDuplicateAttachment: false, entry: null);
 
 		// The view opened but the attach stops before registration, because the view rejected the document or reported no usable id.
-		internal static ViewAttachResult Unregistered(WorkspaceDocumentViewOpenResult openResult, string? viewId) =>
+		internal static ViewAttachResult Unregistered(DocumentViewOpenResult openResult, string? viewId) =>
 			new(openResult, viewId, alreadyRegistered: false, closeDuplicateAttachment: false, entry: null);
 
 		// The view opened, and the same instance or the same id was registered meanwhile.
-		internal static ViewAttachResult Duplicate(WorkspaceDocumentViewOpenResult openResult, string viewId, bool closeDuplicateAttachment) =>
+		internal static ViewAttachResult Duplicate(DocumentViewOpenResult openResult, string viewId, bool closeDuplicateAttachment) =>
 			new(openResult, viewId, alreadyRegistered: true, closeDuplicateAttachment, entry: null);
 
-		internal static ViewAttachResult Created(WorkspaceDocumentViewOpenResult openResult, string viewId, ViewEntry entry) =>
+		internal static ViewAttachResult Created(DocumentViewOpenResult openResult, string viewId, ViewEntry entry) =>
 			new(openResult, viewId, alreadyRegistered: false, closeDuplicateAttachment: false, entry);
 	}
 
@@ -463,7 +464,7 @@ internal sealed class ViewAttacher
 	/// The registration is removed before the unsubscription, so later raises are ignored; a throwing event accessor must not fault the caller,
 	/// matching the stop and delete teardown paths.
 	/// </remarks>
-	internal void Detach(IWorkspaceDocumentView view)
+	internal void Detach(IDocumentView view)
 	{
 		ViewEntry? registration = _views.Remove(view);
 
@@ -485,11 +486,11 @@ internal sealed class ViewAttacher
 	/// <param name="failedViewIssues">Receives an issue that carries the thrown exception when the view's close throws.</param>
 	/// <remarks>
 	/// Runs inside a dispatched action. A view whose close fails is still detached. The detach happens first so a view
-	/// that raises <see cref="IWorkspaceDocumentView.ApplyRequested"/> from <see cref="IWorkspaceDocumentView.Close"/> cannot re-enter a replacement
+	/// that raises <see cref="IDocumentView.ApplyRequested"/> from <see cref="IDocumentView.Close"/> cannot re-enter a replacement
 	/// through a handler that is about to be removed. The close is unconditional: <see cref="Detach"/> does not close the view, so a captured view
 	/// that was only detached is still closed here, and a view the host already closed is closed again, which Close documents as safe.
 	/// </remarks>
-	internal void CloseDeletedView(IWorkspaceDocumentView view, List<WorkspaceDocumentViewSynchronizationIssue> failedViewIssues)
+	internal void CloseDeletedView(IDocumentView view, List<DocumentViewSynchronizationIssue> failedViewIssues)
 	{
 		Detach(view);
 
@@ -500,9 +501,9 @@ internal sealed class ViewAttacher
 		catch (Exception exception)
 		{
 			failedViewIssues.Add(
-				new WorkspaceDocumentViewSynchronizationIssue(
+				new DocumentViewSynchronizationIssue(
 					ViewIdReader.Read(view),
-					new WorkspaceOperationFailure(WorkspaceViewOperationFailureCodes.ViewCloseFailed, exception.Message, exception)
+					new DocumentOperationFailure(DocumentViewOperationFailureCodes.ViewCloseFailed, exception.Message, exception)
 				)
 			);
 		}
@@ -517,11 +518,11 @@ internal sealed class ViewAttacher
 	/// </remarks>
 	internal void CloseLateAttachedViews(
 		string documentId,
-		WorkspaceDocumentKey deletedDocumentKey,
-		List<WorkspaceDocumentViewSynchronizationIssue> failedViewIssues
+		DocumentKey deletedDocumentKey,
+		List<DocumentViewSynchronizationIssue> failedViewIssues
 	)
 	{
-		foreach (IWorkspaceDocumentView view in _views.GetPeers(documentId, sourceView: null))
+		foreach (IDocumentView view in _views.GetPeers(documentId, sourceView: null))
 		{
 			if (TargetsDeletedInstance(view, deletedDocumentKey))
 				CloseDeletedView(view, failedViewIssues);
@@ -530,7 +531,7 @@ internal sealed class ViewAttacher
 
 	// A view that reports no document key, or throws while reporting one, is treated as attached to the removed instance; a view
 	// attached to a document reopened at the same path reports the new key and is left alone.
-	private static bool TargetsDeletedInstance(IWorkspaceDocumentView view, WorkspaceDocumentKey deletedDocumentKey)
+	private static bool TargetsDeletedInstance(IDocumentView view, DocumentKey deletedDocumentKey)
 	{
 		try
 		{
@@ -542,7 +543,7 @@ internal sealed class ViewAttacher
 		}
 	}
 
-	private async Task CloseAfterFailedOpenAsync(IWorkspaceDocumentView view)
+	private async Task CloseAfterFailedOpenAsync(IDocumentView view)
 	{
 		try
 		{
@@ -558,13 +559,13 @@ internal sealed class ViewAttacher
 	// Resolves the current snapshot of the document a registered view is attached to, or null when
 	// the view is not registered or its document is not tracked. The document id is read from the
 	// tracker; the snapshot is resolved through the document authority.
-	private WorkspaceDocumentSnapshot? GetRegisteredViewSnapshot(IWorkspaceDocumentView view)
+	private DocumentSnapshot? GetRegisteredViewSnapshot(IDocumentView view)
 	{
 		string? documentId = _views.GetDocumentId(view);
 
 		if (documentId is null)
 			return null;
 
-		return _documents.TryGetSnapshot(documentId, out WorkspaceDocumentSnapshot? snapshot) ? snapshot : null;
+		return _documents.TryGetSnapshot(documentId, out DocumentSnapshot? snapshot) ? snapshot : null;
 	}
 }

@@ -14,7 +14,7 @@ public sealed class FileReloadHooks<TDecision>
 	/// It runs on the thread that started the pass until a hook of the pass completes asynchronously, and on the thread
 	/// pool after that, so it reaches a UI member only through a dispatcher.
 	/// </remarks>
-	public required Func<string, CancellationToken, Task<WorkspaceDocumentReloadResult>> ReloadDocument { get; init; }
+	public required Func<string, CancellationToken, Task<DocumentReloadResult>> ReloadDocument { get; init; }
 
 	/// <summary>
 	/// Asks the host for a reload decision for a conflicted document; the argument carries the conflict outcome, the current snapshot,
@@ -26,32 +26,32 @@ public sealed class FileReloadHooks<TDecision>
 	/// </para>
 	/// <para>
 	/// It runs where <see cref="ReloadDocument"/> runs, so a callback that shows a dialog moves
-	/// to the UI thread itself; the hooks that <c>WorkspaceViewReloadHooksFactory.Create</c> returns do so through the dispatcher.
+	/// to the UI thread itself; the hooks that <c>DocumentViewReloadHooksFactory.Create</c> returns do so through the dispatcher.
 	/// </para>
 	/// </remarks>
-	public Func<WorkspaceDocumentReloadResult, CancellationToken, Task<TDecision>>? DecideReload { get; init; }
+	public Func<DocumentReloadResult, CancellationToken, Task<TDecision>>? DecideReload { get; init; }
 
 	/// <summary>Resolves an external file conflict with the host decision, or <see langword="null"/> to report conflicts without prompting.</summary>
 	/// <remarks>
 	/// It runs where <see cref="ReloadDocument"/> runs.
 	/// </remarks>
 	public Func<
-		WorkspaceDocumentReloadResult,
+		DocumentReloadResult,
 		TDecision,
 		CancellationToken,
-		Task<WorkspaceDocumentConflictResolutionResult?>
+		Task<DocumentConflictResolutionResult?>
 	>? ResolveConflict { get; init; }
 
 	/// <summary>Reports a failed reload result, or <see langword="null"/> to report nothing.</summary>
 	/// <remarks>
 	/// <para>
-	/// It is not called for a <see cref="WorkspaceDocumentReloadOutcome.Reloaded"/>, <see cref="WorkspaceDocumentReloadOutcome.Unchanged"/>,
-	/// or <see cref="WorkspaceDocumentReloadOutcome.Canceled"/> result, nor for an external conflict that the resolver resolved. A failed resolution
+	/// It is not called for a <see cref="DocumentReloadOutcome.Reloaded"/>, <see cref="DocumentReloadOutcome.Unchanged"/>,
+	/// or <see cref="DocumentReloadOutcome.Canceled"/> result, nor for an external conflict that the resolver resolved. A failed resolution
 	/// is reported as the original conflict result, and a conflict without a resolver is reported without prompting.
 	/// </para>
 	/// <para>
 	/// It runs where <see cref="ReloadDocument"/> runs.
 	/// </para>
 	/// </remarks>
-	public Func<WorkspaceDocumentReloadResult, CancellationToken, Task>? ReportReloadFailure { get; init; }
+	public Func<DocumentReloadResult, CancellationToken, Task>? ReportReloadFailure { get; init; }
 }

@@ -1,4 +1,5 @@
 using System.Text;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
 using static Nickelony.CodeKit.Documents.Tests.FileSystemTestHelpers;
 
@@ -42,14 +43,14 @@ public sealed class AtomicFileWriterTests
 			)
 		);
 
-		WorkspaceFileReplacementResult result = await writer.WriteAsync(
+		FileReplacementResult result = await writer.WriteAsync(
 			destinationPath: destination,
 			content,
 			expectedStamp: expected,
 			cancellationToken: TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(WorkspaceFileReplacementOutcome.Replaced, result.Outcome);
+		Assert.AreEqual(FileReplacementOutcome.Replaced, result.Outcome);
 		Assert.IsTrue(content.AsSpan().SequenceEqual(stagedAtPublish), "The temporary file held the complete content when it was published.");
 		Assert.AreEqual("original", destinationAtPublish, "The destination held the original until the publish.");
 		Assert.IsTrue(content.AsSpan().SequenceEqual(File.ReadAllBytes(destination)));
@@ -65,14 +66,14 @@ public sealed class AtomicFileWriterTests
 
 		var writer = new AtomicFileWriter(Primitives());
 
-		WorkspaceFileReplacementResult result = await writer.WriteAsync(
+		FileReplacementResult result = await writer.WriteAsync(
 			destinationPath: destination,
 			content: "created"u8.ToArray(),
 			expectedStamp: FileStamp.Missing,
 			cancellationToken: TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(WorkspaceFileReplacementOutcome.Replaced, result.Outcome);
+		Assert.AreEqual(FileReplacementOutcome.Replaced, result.Outcome);
 		Assert.AreEqual("created", await File.ReadAllTextAsync(destination, TestContext.CancellationToken));
 		Assert.IsEmpty(Directory.GetFiles(temp.Path, "*.tmp"));
 	}
@@ -85,15 +86,15 @@ public sealed class AtomicFileWriterTests
 
 		var writer = new AtomicFileWriter(Primitives(replace: (_, _) => throw new IOException("The disk is full.", GenericIOFailure)));
 
-		WorkspaceFileReplacementResult result = await writer.WriteAsync(
+		FileReplacementResult result = await writer.WriteAsync(
 			destinationPath: destination,
 			content: "replacement"u8.ToArray(),
 			expectedStamp: expected,
 			cancellationToken: TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(WorkspaceFileReplacementOutcome.Failed, result.Outcome);
-		Assert.AreEqual(WorkspaceOperationFailureCodes.WriteFailed, result.Failure!.Code);
+		Assert.AreEqual(FileReplacementOutcome.Failed, result.Outcome);
+		Assert.AreEqual(DocumentOperationFailureCodes.WriteFailed, result.Failure!.Code);
 		Assert.AreEqual("original", await File.ReadAllTextAsync(destination, TestContext.CancellationToken));
 		Assert.IsEmpty(Directory.GetFiles(temp.Path, "*.tmp"));
 	}
@@ -106,14 +107,14 @@ public sealed class AtomicFileWriterTests
 
 		var writer = new AtomicFileWriter(Primitives());
 
-		WorkspaceFileReplacementResult result = await writer.WriteAsync(
+		FileReplacementResult result = await writer.WriteAsync(
 			destinationPath: destination,
 			content: "replacement"u8.ToArray(),
 			expectedStamp: expected,
 			cancellationToken: new CancellationToken(canceled: true)
 		);
 
-		Assert.AreEqual(WorkspaceFileReplacementOutcome.Canceled, result.Outcome);
+		Assert.AreEqual(FileReplacementOutcome.Canceled, result.Outcome);
 		Assert.AreEqual("original", await File.ReadAllTextAsync(destination, TestContext.CancellationToken));
 		Assert.IsEmpty(Directory.GetFiles(temp.Path, "*.tmp"));
 	}
@@ -134,14 +135,14 @@ public sealed class AtomicFileWriterTests
 			)
 		);
 
-		WorkspaceFileReplacementResult result = await writer.WriteAsync(
+		FileReplacementResult result = await writer.WriteAsync(
 			destinationPath: destination,
 			content: "replacement"u8.ToArray(),
 			expectedStamp: expected,
 			cancellationToken: TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(WorkspaceFileReplacementOutcome.Replaced, result.Outcome);
+		Assert.AreEqual(FileReplacementOutcome.Replaced, result.Outcome);
 		Assert.AreEqual("replacement", await File.ReadAllTextAsync(destination, TestContext.CancellationToken));
 		Assert.IsEmpty(Directory.GetFiles(temp.Path, "*.tmp"));
 	}
@@ -164,15 +165,15 @@ public sealed class AtomicFileWriterTests
 			)
 		);
 
-		WorkspaceFileReplacementResult result = await writer.WriteAsync(
+		FileReplacementResult result = await writer.WriteAsync(
 			destinationPath: destination,
 			content: "replacement"u8.ToArray(),
 			expectedStamp: expected,
 			cancellationToken: TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(WorkspaceFileReplacementOutcome.ReplacementStateUnknown, result.Outcome);
-		Assert.AreEqual(WorkspaceOperationFailureCodes.ReplacementStateUnknown, result.Failure!.Code);
+		Assert.AreEqual(FileReplacementOutcome.ReplacementStateUnknown, result.Outcome);
+		Assert.AreEqual(DocumentOperationFailureCodes.ReplacementStateUnknown, result.Failure!.Code);
 		Assert.IsFalse(File.Exists(destination));
 
 		string kept = Directory.GetFiles(temp.Path, "*.tmp").Single();
@@ -191,14 +192,14 @@ public sealed class AtomicFileWriterTests
 
 		var writer = new AtomicFileWriter(Primitives(replace: (_, _) => publishes++));
 
-		WorkspaceFileReplacementResult result = await writer.WriteAsync(
+		FileReplacementResult result = await writer.WriteAsync(
 			destinationPath: destination,
 			content: "replacement"u8.ToArray(),
 			expectedStamp: expected,
 			cancellationToken: TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(WorkspaceFileReplacementOutcome.ExternalFileConflict, result.Outcome);
+		Assert.AreEqual(FileReplacementOutcome.ExternalFileConflict, result.Outcome);
 		Assert.AreEqual(await FileStampReader.CaptureAsync(destination, TestContext.CancellationToken), result.ObservedOnDiskStamp);
 		Assert.AreEqual(0, publishes);
 		Assert.AreEqual("changed by someone else", await File.ReadAllTextAsync(destination, TestContext.CancellationToken));

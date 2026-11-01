@@ -1,0 +1,116 @@
+using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Views.Coordination;
+
+namespace Nickelony.CodeKit.Documents.Views.Tests;
+
+public sealed partial class DocumentViewCoordinatorTests
+{
+	[TestMethod]
+	public async Task PublishPendingEditsAsync_AnApplyThatAViewRaisedBeforeTheCallIsStillInFlight_WaitsForIt()
+	{
+		List<(Action Action, TaskCompletionSource Completion)> pending = [];
+		bool inline = false;
+
+		// Once the test body ends, the dispatcher runs each action inline, so the teardown of a failed test does not wait for a pump.
+		await using var fixture = new CoordinatorTestHost(customDispatch: action =>
+		{
+			if (inline)
+			{
+				action();
+				return Task.CompletedTask;
+			}
+
+			TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+			lock (pending)
+				pending.Add((action, completion));
+
+			return completion.Task;
+		});
+
+		using var deadline = CancellationTokenSource.CreateLinkedTokenSource(TestContext.CancellationToken);
+		deadline.CancelAfter(TimeSpan.FromSeconds(10));
+
+		try
+		{
+			Task<DocumentViewCoordinatorOpenResult> opening = fixture.Coordinator.OpenWithViewAsync(
+				fixture.DocumentPath,
+				s_openOptions,
+				fixture.View
+			);
+
+			await RunPendingUntilCompletedAsync(opening);
+
+			DocumentSnapshot opened = (await opening).Snapshot!;
+
+			// The store applied the text at once, and the acknowledgment waits for the dispatcher, so the apply is in flight.
+			fixture.View.RaiseApply(ReplaceRequest(opened, "published"));
+			await WaitForPendingAsync(1);
+
+			Task<DocumentViewCoordinatorPublicationResult> publishing = fixture.Coordinator.PublishPendingEditsAsync(
+				opened.DocumentId,
+				deadline.Token
+			);
+
+			// The pending actions are the acknowledgment of the apply and the publication of the views; the dispatcher runs the second first.
+			await WaitForPendingAsync(2);
+			RunAt(1);
+			await Task.Delay(100, deadline.Token);
+
+			// The final check follows the apply, so it is not dispatched while the acknowledgment waits.
+			Assert.AreEqual(1, PendingCount());
+			Assert.IsFalse(publishing.IsCompleted);
+
+			await RunPendingUntilCompletedAsync(publishing);
+
+			DocumentViewCoordinatorPublicationResult published = await publishing;
+
+			Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, published.ViewSynchronization.Outcome);
+			Assert.AreEqual("published", published.Snapshot?.Content);
+		}
+		finally
+		{
+			inline = true;
+
+			while (PendingCount() > 0)
+				RunAt(0);
+		}
+
+		int PendingCount()
+		{
+			lock (pending)
+				return pending.Count;
+		}
+
+		void RunAt(int index)
+		{
+			(Action Action, TaskCompletionSource Completion) next;
+
+			lock (pending)
+			{
+				next = pending[index];
+				pending.RemoveAt(index);
+			}
+
+			next.Action();
+			next.Completion.TrySetResult();
+		}
+
+		async Task WaitForPendingAsync(int count)
+		{
+			while (PendingCount() < count)
+				await Task.Delay(1, deadline.Token);
+		}
+
+		async Task RunPendingUntilCompletedAsync(Task task)
+		{
+			while (!task.IsCompleted)
+			{
+				if (PendingCount() > 0)
+					RunAt(0);
+				else
+					await Task.Delay(1, deadline.Token);
+			}
+		}
+	}
+}

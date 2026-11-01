@@ -94,10 +94,10 @@ a higher one does:
   local-path rules or the LSP message types, references nothing. The language-server client takes the protocol
   package and the local-path rules and no other package.
 - `Documents.Views` is the one package that references `Documents`: an editor binding takes no document
-  authority, so the engine-free `WorkspaceDocumentTextViewBase` of `Documents.Views` connects an editor to the
+  authority, so the engine-free `DocumentTextViewBase` of `Documents.Views` connects an editor to the
   store, and a host derives its editor view from it.
 - `Documents.Views` also references `LanguageFeatures`, because `WorkspaceEditApplier` applies a language-server
-  `WorkspaceEdit` to the tracked documents and `WorkspaceDocumentSynchronizer` mirrors the documents that have a
+  `WorkspaceEdit` to the tracked documents and `DocumentSynchronizer` mirrors the documents that have a
   view to an `IDocumentSynchronizationTarget`, such as a language server.
 
 `Nickelony.CodeKit.Text` references nothing and holds the text model that every package reads: snapshots, ranges,

@@ -13,11 +13,12 @@ document change-set applier.
 The namespaces depend on each other in one direction, from the root outward, as the
 [namespace rule](ArchitectureGuide.md#namespaces) requires:
 
-- `Nickelony.CodeKit.Documents` holds the failure record, the failure codes, and the options that every other
-  namespace shares.
+- `Nickelony.CodeKit.Documents.Failures` holds the failure record, the failure codes, and the encoding
+  exception that every other namespace shares, and it references none of them.
 - `Nickelony.CodeKit.Documents.FileSystem` holds file access, the text codec, and the file-format and stamp
-  types.
-- `Nickelony.CodeKit.Documents` holds the document store, which builds on `FileSystem`.
+  types, and it builds on `Failures`.
+- `Nickelony.CodeKit.Documents` holds the document store and its options, which build on `FileSystem` and
+  `Failures`.
 - `Nickelony.CodeKit.Documents.Reloading` and `Nickelony.CodeKit.Documents.Replacement` build on `Documents`, and
   neither references the other.
 
@@ -53,7 +54,7 @@ nothing of this one, so a host that only stores documents takes no quick-pick or
 
 ### Optimistic concurrency
 
-Requests carry a `WorkspaceDocumentRequestIdentity` (document key, normalized id, and expected version).
+Requests carry a `DocumentRequestIdentity` (document key, normalized id, and expected version).
 The disk-mutating operations (`commit`, `rename`, `save-as`, `delete`) additionally carry the expected
 `FileStamp`. A conflict-resolution request carries the stamp it observed, a reload validates the tracked
 stamp, and a directory rename or delete validates each tracked descendant's stamp internally.
@@ -76,7 +77,7 @@ the process current directory would bind document identity to ambient process st
 
 The platform value is an operating-system assumption, not a probe of the volume. On a case-sensitive macOS
 volume, set `PathComparison` to `LocalPathComparisonPolicy.CaseSensitive`; on a case-insensitive Linux
-volume, set it to `LocalPathComparisonPolicy.CaseInsensitive`. Pass that one `WorkspaceOptions` value to the
+volume, set it to `LocalPathComparisonPolicy.CaseInsensitive`. Pass that one `DocumentStoreOptions` value to the
 store and the file system, give its `PathComparison` to the quick-pick file list, and give the reload coordinator
 the store, so the comparison cannot drift between them.
 
@@ -84,7 +85,7 @@ the store, so the comparison cannot drift between them.
 
 Documents are path-identified. A missing path opens as a new empty document that can be saved there by
 default; set `CreateIfMissing` to `false` in the open options to report
-`WorkspaceDocumentOpenOutcome.NotFound` instead.
+`DocumentOpenOutcome.NotFound` instead.
 
 Saving as onto the document's own file saves in place and reports `SavedAs` instead of a destination
 collision. Renaming a document whose expected source stamp is missing retargets the document identity
@@ -144,12 +145,12 @@ passes the identity from the previous result, so a call against a stale document
 instead of changing the document; see [optimistic concurrency](#optimistic-concurrency).
 
 ```csharp
-await using var store = new WorkspaceDocumentStore(new LocalWorkspaceFileSystem());
+await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
-var open = await store.OpenAsync(path, WorkspaceDocumentOpenOptions.Default, cancellationToken);
-WorkspaceDocumentSnapshot opened = open.Snapshot!;
+var open = await store.OpenAsync(path, DocumentOpenOptions.Default, cancellationToken);
+DocumentSnapshot opened = open.Snapshot!;
 
-WorkspaceDocumentSnapshot edited = store.Replace(new(opened.Identity, newText, opened.FileFormat)).Snapshot!;
+DocumentSnapshot edited = store.Replace(new(opened.Identity, newText, opened.FileFormat)).Snapshot!;
 
 var committed = await store.CommitAsync(new(edited.Identity, edited.OnDiskStamp), cancellationToken);
 ```
@@ -223,7 +224,7 @@ one of a file that another operation of the store is replacing.
 
 ### Read-side slice
 
-`IWorkspaceDocumentReader` exposes the read-only surface, so a consumer that only inspects document state can
+`IDocumentReader` exposes the read-only surface, so a consumer that only inspects document state can
 depend on a smaller contract than the full store. The store composes the reader with its logical-mutation and
 disk-persistence members; they stay together because they share the store's version, disk gate, and
 conflict state. The store is the public facade: it checks its arguments and disposal and hands each member to an
@@ -231,14 +232,14 @@ internal collaborator, described under [Store collaborators](#store-collaborator
 
 ### Deletion policy
 
-The store's delete members follow the policy on [`IWorkspaceFileSystem.DeleteAsync`](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.Documents/FileSystem/IWorkspaceFileSystem.cs).
+The store's delete members follow the policy on [`IDocumentFileSystem.DeleteAsync`](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.Documents/FileSystem/IDocumentFileSystem.cs).
 A host that needs recoverable deletion (a trash folder or the Windows Shell recycle bin) supplies a
-`WorkspaceFileSystemDecorator` instead. A file delete on a directory reports `DeleteFailed` with the
+`DocumentFileSystemDecorator` instead. A file delete on a directory reports `DeleteFailed` with the
 `IsDirectory` failure code, and a directory delete on a file reports `DeleteFailed` with `NotDirectory`.
 
 ## Store collaborators
 
-The internal types of `WorkspaceDocumentStore` sit in the `Documents/Store` folder, which keeps the
+The internal types of `DocumentStore` sit in the `Documents/Store` folder, which keeps the
 `Nickelony.CodeKit.Documents` namespace. Each collaborator has one job:
 
 - **`DocumentOpener`** loads a file as a tracked document and joins an open of the same path in flight.
@@ -258,7 +259,7 @@ completes the admission. A request the gate refuses never reaches the step.
 
 One lock, the state lock, guards the tracked documents, the reservations, and the active operations, and it
 serializes document mutations and snapshots. The store passes the lock to the internal collaborators that hold
-this state: `WorkspaceDocumentTracker` holds the tracked documents with the reservations, because whether a
+this state: `DocumentTracker` holds the tracked documents with the reservations, because whether a
 path is free reads both, and `StopGate` of `Nickelony.Toolkit.AsyncCoordination.Requests` holds the active operations and the disposal task.
 They take no lock of their own. A debug build asserts that the caller holds the store's lock in the tracker,
 and `StopGate` throws `InvalidOperationException` when it does not.
@@ -274,7 +275,7 @@ save-as, the stamp captures that follow a write or a move, and the descendant sc
 It holds no document state, so the store calls it outside the lock, and it captures the stamp of a write only
 after the write returned.
 
-An open and the reload reads classify a failed read by one rule, `WorkspaceOperationFailureCodes.ClassifyReadFailure`:
+An open and the reload reads classify a failed read by one rule, `DocumentOperationFailureCodes.ClassifyReadFailure`:
 `AccessDenied` for a permission problem, `InvalidEncoding` for content that does not decode, and the
 operation's own code otherwise, which is `LoadFailed` for an open and `ReadFailed` for a reload.
 
@@ -315,14 +316,14 @@ reservation last. A delete completes its reservation before it releases its gate
 
 ## Custom file systems
 
-`WorkspaceDocumentStore` is the one implementation of `IWorkspaceDocumentStore`. A host that needs other storage
-implements `IWorkspaceFileSystem`, which the store calls for every disk operation.
+`DocumentStore` is the one implementation of `IDocumentStore`. A host that needs other storage
+implements `IDocumentFileSystem`, which the store calls for every disk operation.
 
-`LocalWorkspaceFileSystem` is the `IWorkspaceFileSystem` for local disk paths; text encoding is provided
-separately by the stateless `WorkspaceTextCodec`.
+`LocalDocumentFileSystem` is the `IDocumentFileSystem` for local disk paths; text encoding is provided
+separately by the stateless `DocumentTextCodec`.
 
-Hosts override individual members with `WorkspaceFileSystemDecorator`, which forwards every member to an
-inner implementation. `LocalWorkspaceFileSystem` is the intended inner implementation; a decorator that
+Hosts override individual members with `DocumentFileSystemDecorator`, which forwards every member to an
+inner implementation. `LocalDocumentFileSystem` is the intended inner implementation; a decorator that
 changes the forwarding guarantees changes them for the document store too.
 
 Implementations need not run asynchronous work: synchronous I/O in a completed task is fine, and callers must
@@ -382,14 +383,14 @@ detects a rewrite that keeps the previous last-write time (a coarse timestamp or
 
 ### Case-only moves
 
-Construct the file system from the same `WorkspaceOptions` value as the store. A case-insensitive
-policy routes a case-only move through an intermediate path because the destination resolves to the source
-file; a case-sensitive policy treats the spellings as distinct paths.
+Construct the file system with the `PathComparison` of the `DocumentStoreOptions` that the store uses. A
+case-insensitive policy routes a case-only move through an intermediate path because the destination resolves
+to the source file; a case-sensitive policy treats the spellings as distinct paths.
 
 ### Sharing and lock violations
 
 On Windows, a scanner or an indexer that opens a file briefly makes a replace, a move or a delete fail with a
-sharing or lock violation, which leaves every file under its own name. `LocalWorkspaceFileSystem` runs such an
+sharing or lock violation, which leaves every file under its own name. `LocalDocumentFileSystem` runs such an
 operation again a bounded number of times after short delays:
 
 - The write's publish, `MoveAsync`, `MoveDirectoryAsync` and `DeleteAsync` check their precondition again
@@ -409,7 +410,7 @@ A `TextEncoding` is a value keyed by code page. The presets, such as `TextEncodi
 `TextEncoding.FromCodePage(932)` makes any other, and `FromCodePage(65001)` equals `TextEncoding.Utf8`. UTF-32 and
 UTF-7 are rejected.
 
-The stateless `WorkspaceTextCodec` decodes and encodes strictly. An invalid sequence fails a decode, and a
+The stateless `DocumentTextCodec` decodes and encodes strictly. An invalid sequence fails a decode, and a
 character the encoding cannot represent fails a save, both with the `InvalidEncoding` failure code. A Windows
 single-byte code page also refuses the bytes and characters it leaves undefined, which the runtime would otherwise
 pass through as a control or private-use character; the remarks of `TextEncoding` state the rule and the set. The
@@ -419,7 +420,7 @@ A file without a byte-order mark can be in any encoding, so the open options lis
 
 1. A UTF-8 or UTF-16 byte-order mark decides the encoding whatever the candidates are, and a UTF-32 mark fails
    the decode.
-2. Otherwise, the first of `WorkspaceDocumentOpenOptions.NoBomEncodings` that decodes the bytes strictly wins,
+2. Otherwise, the first of `DocumentOpenOptions.NoBomEncodings` that decodes the bytes strictly wins,
    and the document records it. The default list holds UTF-8 alone.
 3. When no candidate decodes the bytes, the open or reload fails with `InvalidEncoding`, and nothing is tracked
    or changed.
@@ -427,7 +428,7 @@ A file without a byte-order mark can be in any encoding, so the open options lis
 ```csharp
 Encoding.RegisterProvider(CodePagesEncodingProvider.Instance); // once, during startup
 
-WorkspaceDocumentOpenOptions options = WorkspaceDocumentOpenOptions.Default with
+DocumentOpenOptions options = DocumentOpenOptions.Default with
 {
     NoBomEncodings = [TextEncoding.Utf8, TextEncoding.FromCodePage(1250)],
 };
@@ -452,8 +453,8 @@ A host reopens a document with another encoding through the reload request, whic
 with that encoding instead of the candidates:
 
 ```csharp
-var request = new WorkspaceDocumentReloadRequest(snapshot.Identity, TextEncoding.FromCodePage(1250));
-WorkspaceDocumentReloadResult result = await store.ReloadAsync(request, cancellationToken);
+var request = new DocumentReloadRequest(snapshot.Identity, TextEncoding.FromCodePage(1250));
+DocumentReloadResult result = await store.ReloadAsync(request, cancellationToken);
 ```
 
 - The reload re-reads a file that did not change, and reports `Unchanged` only when the text and format it
@@ -483,7 +484,7 @@ encoding that the document records:
 ```csharp
 TextFileFormat format = snapshot.FileFormat with { Encoding = TextEncoding.Utf16LittleEndian, HasBom = true };
 
-WorkspaceDocumentSnapshot changed = store.Replace(new(snapshot.Identity, snapshot.Content, format)).Snapshot!;
+DocumentSnapshot changed = store.Replace(new(snapshot.Identity, snapshot.Content, format)).Snapshot!;
 var committed = await store.CommitAsync(new(changed.Identity, changed.OnDiskStamp), cancellationToken);
 ```
 
@@ -505,7 +506,7 @@ The library never registers the code-page provider, because that is a process-wi
 `NotSupportedException` that names the provider when the process cannot resolve the encoding. An open, a reload, a conflict resolution or a save that needs an encoding the process has not
 resolved reports the `EncodingUnavailable` failure code and changes nothing. `TextEncoding.Windows1252` is such an
 encoding before the host registers the provider, and registering recovers, because nothing is cached for the
-failure. A direct call of `WorkspaceTextCodec.Decode` or `Encode` throws the `NotSupportedException` instead.
+failure. A direct call of `DocumentTextCodec.Decode` or `Encode` throws the `NotSupportedException` instead.
 
 ### Line terminators
 
@@ -533,11 +534,11 @@ store.Replace(new(snapshot.Identity, converted, format));
 ### A trash decorator
 
 ```csharp
-sealed class TrashFileSystem(IWorkspaceFileSystem inner) : WorkspaceFileSystemDecorator(inner)
+sealed class TrashFileSystem(IDocumentFileSystem inner) : DocumentFileSystemDecorator(inner)
 {
     public List<string> TrashedPaths { get; } = [];
 
-    public override async Task<WorkspaceFileDeleteResult> DeleteAsync(
+    public override async Task<FileDeleteResult> DeleteAsync(
         string path,
         FileStamp expectedStamp,
         CancellationToken cancellationToken = default
@@ -546,11 +547,11 @@ sealed class TrashFileSystem(IWorkspaceFileSystem inner) : WorkspaceFileSystemDe
         FileStamp actual = await Inner.CaptureStampAsync(path, cancellationToken).ConfigureAwait(false);
 
         if (actual != expectedStamp)
-            return new WorkspaceFileDeleteResult(WorkspaceFileDeleteOutcome.ExternalFileConflict, actual);
+            return new FileDeleteResult(FileDeleteOutcome.ExternalFileConflict, actual);
 
         TrashedPaths.Add(path); // a host moves the file to its trash or recycle bin here
 
-        return new WorkspaceFileDeleteResult(WorkspaceFileDeleteOutcome.Deleted);
+        return new FileDeleteResult(FileDeleteOutcome.Deleted);
     }
 }
 ```
@@ -581,21 +582,21 @@ reports `ExternalFileConflict` instead of being overwritten or adopted:
 ```csharp
 using Nickelony.CodeKit.Documents;
 
-async Task<WorkspaceDocumentConflictResolutionResult?> ReloadAndResolveAsync(
-    IWorkspaceDocumentStore store,
-    WorkspaceDocumentSnapshot snapshot,
-    WorkspaceDocumentConflictResolutionMode mode,
+async Task<DocumentConflictResolutionResult?> ReloadAndResolveAsync(
+    IDocumentStore store,
+    DocumentSnapshot snapshot,
+    DocumentConflictResolutionMode mode,
     CancellationToken cancellationToken)
 {
-    WorkspaceDocumentReloadResult reload = await store.ReloadAsync(
-        new WorkspaceDocumentReloadRequest(snapshot.Identity),
+    DocumentReloadResult reload = await store.ReloadAsync(
+        new DocumentReloadRequest(snapshot.Identity),
         cancellationToken);
 
-    if (reload.Outcome != WorkspaceDocumentReloadOutcome.ExternalFileConflict)
+    if (reload.Outcome != DocumentReloadOutcome.ExternalFileConflict)
         return null;
 
     return await store.ResolveExternalConflictAsync(
-        new WorkspaceDocumentConflictResolutionRequest(reload.Snapshot!.Identity, reload.ObservedOnDiskStamp!.Value, mode),
+        new DocumentConflictResolutionRequest(reload.Snapshot!.Identity, reload.ObservedOnDiskStamp!.Value, mode),
         cancellationToken);
 }
 ```
@@ -606,7 +607,7 @@ async Task<WorkspaceDocumentConflictResolutionResult?> ReloadAndResolveAsync(
 
 A hook runs on the thread that started the pass until one hook completes asynchronously, and the hooks after
 that run on the thread pool, so a hook that touches the UI marshals itself. A host with a view coordinator
-takes its hooks from `WorkspaceViewReloadHooksFactory` of `Nickelony.CodeKit.Documents.Views`: they have the
+takes its hooks from `DocumentViewReloadHooksFactory` of `Nickelony.CodeKit.Documents.Views`: they have the
 views publish their held-back edits, reload through the coordinator, resolve a conflict with the host's answer,
 and start the host's decision and failure callbacks on the dispatcher thread.
 
@@ -615,9 +616,9 @@ A host that watches files with `Nickelony.Toolkit.FileWatching` queues the creat
 below stands for host code, with `dispatcher` the dispatcher that the view coordinator was constructed with:
 
 ```csharp
-var reloads = new FileReloadCoordinator<WorkspaceDocumentConflictResolutionMode?>(
+var reloads = new FileReloadCoordinator<DocumentConflictResolutionMode?>(
     store,
-    WorkspaceViewReloadHooksFactory.Create(
+    DocumentViewReloadHooksFactory.Create(
         coordinator, dispatcher, (conflict, token) => AskUserAsync(conflict, token)));
 
 reloads.QueueFiles(changedPaths);
@@ -673,7 +674,7 @@ no-op target of that document is still applied, because it never reaches the sto
 A store outcome that proves the replacement did not touch the document (a deterministic rejection, returned
 before any mutation) is reported as not applied; any other unrecognized outcome leaves mutation undetermined
 and is reported as `Unknown`. A target failure carries a code from `DocumentReplacementFailureCodes`; the codes
-of the document authority stay in `WorkspaceOperationFailureCodes`.
+of the document authority stay in `DocumentOperationFailureCodes`.
 
 ### Cancellation and validation
 
@@ -689,7 +690,7 @@ an unknown per-target outcome.
 
 Use the `DocumentReplacementResult` factories so the outcome, failure, and change-set members cannot
 contradict each other. Changed and unknown document ids are de-duplicated with the path comparison of the
-`WorkspaceOptions` supplied to the factory (the default follows the operating system; supply the options that
+`DocumentStoreOptions` supplied to the factory (the default follows the operating system; supply the options that
 the store uses so the comparison cannot drift), preserving first-occurrence order.
 
 A producer that applies changes without format knowledge leaves both format values null.
@@ -698,7 +699,7 @@ A producer that applies changes without format knowledge leaves both format valu
 
 No editor binding package references the document store, so an editor-only host does not take this package.
 A host that also wants an editor view kept in sync with the store adds `Nickelony.CodeKit.Documents.Views` and
-derives the view from its `WorkspaceDocumentTextViewBase`, which the
+derives the view from its `DocumentTextViewBase`, which the
 [workspace views guide](WorkspaceViewsGuide.md#an-editor-view) covers. The
 [root README](https://github.com/Nickelony/Toolkit/blob/main/README.md#package-notes-and-non-goals)
 states the package boundary.

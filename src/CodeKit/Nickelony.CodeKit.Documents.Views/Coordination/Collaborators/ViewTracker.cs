@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
 using Nickelony.CodeKit.Documents;
 
@@ -35,22 +36,22 @@ internal sealed class ViewTracker
 
 	private readonly EventHandler<ApplyRequestedEventArgs> _onApplyRequested;
 
-	private readonly Dictionary<IWorkspaceDocumentView, ViewEntry> _registrations = new(ReferenceEqualityComparer.Instance);
-	private readonly Dictionary<string, List<IWorkspaceDocumentView>> _viewsByDocument;
-	private readonly Dictionary<string, IWorkspaceDocumentView> _viewsByViewId = new(StringComparer.Ordinal);
-	private readonly Dictionary<WorkspaceDocumentKey, AttachedDocumentEntry> _attachedDocuments = [];
+	private readonly Dictionary<IDocumentView, ViewEntry> _registrations = new(ReferenceEqualityComparer.Instance);
+	private readonly Dictionary<string, List<IDocumentView>> _viewsByDocument;
+	private readonly Dictionary<string, IDocumentView> _viewsByViewId = new(StringComparer.Ordinal);
+	private readonly Dictionary<DocumentKey, AttachedDocumentEntry> _attachedDocuments = [];
 	private readonly Queue<AttachedDocumentChangedEventArgs> _pendingChanges = new();
 
 	/// <param name="owner">The coordinator, named by the exception that rejects a registration after a stop began.</param>
 	/// <param name="syncRoot">The coordinator's lock, which also orders the stop gate.</param>
 	/// <param name="stopGate">The coordinator's stop gate, read under <paramref name="syncRoot"/>.</param>
-	/// <param name="options">The workspace options whose path comparison decides whether two document ids name one document.</param>
+	/// <param name="options">The document store options whose path comparison decides whether two document ids name one document.</param>
 	/// <param name="onApplyRequested">The handler that receives the apply requests of every registered view.</param>
 	internal ViewTracker(
 		object owner,
 		object syncRoot,
 		StopGate<Task> stopGate,
-		WorkspaceOptions options,
+		DocumentStoreOptions options,
 		EventHandler<ApplyRequestedEventArgs> onApplyRequested
 	)
 	{
@@ -58,7 +59,7 @@ internal sealed class ViewTracker
 		_syncRoot = syncRoot;
 		_stopGate = stopGate;
 		_onApplyRequested = onApplyRequested;
-		_viewsByDocument = new Dictionary<string, List<IWorkspaceDocumentView>>(options.PathComparison.Comparer);
+		_viewsByDocument = new Dictionary<string, List<IDocumentView>>(options.PathComparison.Comparer);
 	}
 
 	/// <summary>Describes whether a view or a view id is already registered.</summary>
@@ -108,7 +109,7 @@ internal sealed class ViewTracker
 	/// <summary>Determines whether a view or a view id is registered, by the instance and the id the view reported.</summary>
 	/// <param name="view">The view instance.</param>
 	/// <param name="viewId">The id the view reported.</param>
-	internal Claim FindClaim(IWorkspaceDocumentView view, string viewId)
+	internal Claim FindClaim(IDocumentView view, string viewId)
 	{
 		lock (_syncRoot)
 		{
@@ -123,7 +124,7 @@ internal sealed class ViewTracker
 	/// <param name="view">The view instance.</param>
 	/// <returns><see langword="true"/> when the view is not registered and the attach may proceed; otherwise, <see langword="false"/>.</returns>
 	/// <exception cref="ObjectDisposedException">The coordinator began stopping.</exception>
-	internal bool TryAdmitAttach(IWorkspaceDocumentView view)
+	internal bool TryAdmitAttach(IDocumentView view)
 	{
 		lock (_syncRoot)
 		{
@@ -137,7 +138,7 @@ internal sealed class ViewTracker
 	/// <param name="viewId">The id the view reported.</param>
 	/// <param name="snapshot">The snapshot of the document the view opened.</param>
 	/// <exception cref="ObjectDisposedException">The coordinator began stopping.</exception>
-	internal RegisterResult Register(IWorkspaceDocumentView view, string viewId, WorkspaceDocumentSnapshot snapshot)
+	internal RegisterResult Register(IDocumentView view, string viewId, DocumentSnapshot snapshot)
 	{
 		lock (_syncRoot)
 		{
@@ -170,7 +171,7 @@ internal sealed class ViewTracker
 
 	/// <summary>Determines whether the view instance is registered.</summary>
 	/// <param name="view">The view instance.</param>
-	internal bool Contains(IWorkspaceDocumentView view)
+	internal bool Contains(IDocumentView view)
 	{
 		lock (_syncRoot)
 			return _registrations.ContainsKey(view);
@@ -178,7 +179,7 @@ internal sealed class ViewTracker
 
 	/// <summary>Determines whether the view is registered and the coordinator is not stopping.</summary>
 	/// <param name="view">The view instance.</param>
-	internal bool IsRegisteredAndNotStopping(IWorkspaceDocumentView view)
+	internal bool IsRegisteredAndNotStopping(IDocumentView view)
 	{
 		lock (_syncRoot)
 			return !_stopGate.IsStopping && _registrations.ContainsKey(view);
@@ -187,7 +188,7 @@ internal sealed class ViewTracker
 	/// <summary>Determines whether the live registration of a view is the given one.</summary>
 	/// <param name="view">The view instance.</param>
 	/// <param name="registration">The registration an attach created.</param>
-	internal bool IsCurrent(IWorkspaceDocumentView view, ViewEntry registration)
+	internal bool IsCurrent(IDocumentView view, ViewEntry registration)
 	{
 		lock (_syncRoot)
 			return _registrations.TryGetValue(view, out ViewEntry? current) && ReferenceEquals(current, registration);
@@ -198,7 +199,7 @@ internal sealed class ViewTracker
 	/// <remarks>
 	/// The event subscription is not touched here: view accessors must not run while the lock is held.
 	/// </remarks>
-	internal ViewEntry? Remove(IWorkspaceDocumentView view)
+	internal ViewEntry? Remove(IDocumentView view)
 	{
 		lock (_syncRoot)
 			return RemoveLocked(view);
@@ -212,7 +213,7 @@ internal sealed class ViewTracker
 	/// A rollback therefore cannot detach a registration that a concurrent re-attach created after this attach's own was replaced.
 	/// The event subscription is not touched here: view accessors must not run while the lock is held.
 	/// </remarks>
-	internal bool RemoveIfCurrent(IWorkspaceDocumentView view, ViewEntry registration)
+	internal bool RemoveIfCurrent(IDocumentView view, ViewEntry registration)
 	{
 		lock (_syncRoot)
 		{
@@ -224,7 +225,7 @@ internal sealed class ViewTracker
 	}
 
 	/// <summary>Snapshots the registered views; view members are not read.</summary>
-	internal IWorkspaceDocumentView[] GetRegisteredViews()
+	internal IDocumentView[] GetRegisteredViews()
 	{
 		lock (_syncRoot)
 			return [.. _registrations.Keys];
@@ -233,7 +234,7 @@ internal sealed class ViewTracker
 	/// <summary>Reads the normalized document id a registered view is attached to.</summary>
 	/// <param name="view">The view instance.</param>
 	/// <returns>The document id, or <see langword="null"/> when the view is not registered.</returns>
-	internal string? GetDocumentId(IWorkspaceDocumentView view)
+	internal string? GetDocumentId(IDocumentView view)
 	{
 		lock (_syncRoot)
 			return _registrations.TryGetValue(view, out ViewEntry? registration) ? registration.DocumentId : null;
@@ -242,20 +243,20 @@ internal sealed class ViewTracker
 	/// <summary>Returns the views registered to a document, optionally without one of them.</summary>
 	/// <param name="documentId">The normalized document id.</param>
 	/// <param name="sourceView">The view to leave out, or <see langword="null"/> to return every view of the document.</param>
-	internal IWorkspaceDocumentView[] GetPeers(string documentId, IWorkspaceDocumentView? sourceView)
+	internal IDocumentView[] GetPeers(string documentId, IDocumentView? sourceView)
 	{
 		lock (_syncRoot)
 		{
-			if (!_viewsByDocument.TryGetValue(documentId, out List<IWorkspaceDocumentView>? documentViews))
+			if (!_viewsByDocument.TryGetValue(documentId, out List<IDocumentView>? documentViews))
 				return [];
 
 			if (sourceView is null)
 				return [.. documentViews];
 
-			var peers = new IWorkspaceDocumentView[documentViews.Count];
+			var peers = new IDocumentView[documentViews.Count];
 			int count = 0;
 
-			foreach (IWorkspaceDocumentView view in documentViews)
+			foreach (IDocumentView view in documentViews)
 			{
 				if (!ReferenceEquals(view, sourceView))
 					peers[count++] = view;
@@ -274,13 +275,13 @@ internal sealed class ViewTracker
 	/// The document key, not the document id, identifies the document: after a rename or save-as vacates an id, a concurrent open at that path
 	/// registers a different document under the same id string, so peer matching by id would rekey the unrelated view.
 	/// </remarks>
-	internal IWorkspaceDocumentView[] GetPeersByDocumentKey(WorkspaceDocumentKey documentKey)
+	internal IDocumentView[] GetPeersByDocumentKey(DocumentKey documentKey)
 	{
 		lock (_syncRoot)
 		{
-			List<IWorkspaceDocumentView>? peers = null;
+			List<IDocumentView>? peers = null;
 
-			foreach ((IWorkspaceDocumentView view, ViewEntry registration) in _registrations)
+			foreach ((IDocumentView view, ViewEntry registration) in _registrations)
 			{
 				if (registration.DocumentKey != documentKey)
 					continue;
@@ -294,7 +295,7 @@ internal sealed class ViewTracker
 
 	/// <summary>Determines whether a view is marked unsynchronized.</summary>
 	/// <param name="view">The view instance.</param>
-	internal bool IsMarkedUnsynchronized(IWorkspaceDocumentView view)
+	internal bool IsMarkedUnsynchronized(IDocumentView view)
 	{
 		lock (_syncRoot)
 			return _registrations.TryGetValue(view, out ViewEntry? registration) && registration.IsUnsynchronized;
@@ -304,7 +305,7 @@ internal sealed class ViewTracker
 	/// <param name="view">The view instance.</param>
 	/// <param name="failure">Receives the last recorded failure when the view is marked unsynchronized.</param>
 	/// <returns><see langword="true"/> when the view is registered and marked unsynchronized; otherwise, <see langword="false"/>.</returns>
-	internal bool TryGetUnsynchronized(IWorkspaceDocumentView view, out WorkspaceOperationFailure? failure)
+	internal bool TryGetUnsynchronized(IDocumentView view, out DocumentOperationFailure? failure)
 	{
 		lock (_syncRoot)
 		{
@@ -327,7 +328,7 @@ internal sealed class ViewTracker
 	/// and the refresh hands it the clean snapshot. A snapshot of an older logical version never counts, so a late refresh cannot move
 	/// a view backwards.
 	/// </remarks>
-	internal bool IsBehind(IWorkspaceDocumentView view, WorkspaceDocumentSnapshot snapshot)
+	internal bool IsBehind(IDocumentView view, DocumentSnapshot snapshot)
 	{
 		lock (_syncRoot)
 		{
@@ -348,10 +349,10 @@ internal sealed class ViewTracker
 	/// A detached view is not coordinated; recording state for it would leak until the coordinator stops.
 	/// </remarks>
 	internal void RecordResult(
-		IWorkspaceDocumentView view,
+		IDocumentView view,
 		bool synchronized,
-		WorkspaceOperationFailure? failure,
-		WorkspaceDocumentSnapshot? snapshot
+		DocumentOperationFailure? failure,
+		DocumentSnapshot? snapshot
 	)
 	{
 		lock (_syncRoot)
@@ -391,7 +392,7 @@ internal sealed class ViewTracker
 	/// <remarks>
 	/// Detached views are not coordinated; tracking them would retain them until stop.
 	/// </remarks>
-	internal void RecordFailure(IWorkspaceDocumentView view, WorkspaceOperationFailure? failure = null)
+	internal void RecordFailure(IDocumentView view, DocumentOperationFailure? failure = null)
 	{
 		lock (_syncRoot)
 		{
@@ -413,7 +414,7 @@ internal sealed class ViewTracker
 	/// A successful identity acknowledgment makes the view current, exactly like a successful refresh. The previous document id is read
 	/// from the registration itself, so a stale caller-supplied id cannot leave the view in the vacated list or duplicate it in the new one.
 	/// </remarks>
-	internal void UpdateIdentity(IWorkspaceDocumentView view, WorkspaceDocumentSnapshot snapshot)
+	internal void UpdateIdentity(IDocumentView view, DocumentSnapshot snapshot)
 	{
 		lock (_syncRoot)
 		{
@@ -421,7 +422,7 @@ internal sealed class ViewTracker
 				return;
 
 			string oldDocumentId = registration.DocumentId;
-			WorkspaceDocumentKey oldDocumentKey = registration.DocumentKey;
+			DocumentKey oldDocumentKey = registration.DocumentKey;
 
 			registration.DocumentId = snapshot.DocumentId;
 			registration.DocumentKey = snapshot.DocumentKey;
@@ -457,11 +458,11 @@ internal sealed class ViewTracker
 	/// Every collection that tracks a view is released: leaving any of them populated would retain every view after the teardown and leave
 	/// the stopped state inconsistent.
 	/// </remarks>
-	internal KeyValuePair<IWorkspaceDocumentView, ViewEntry>[] Drain()
+	internal KeyValuePair<IDocumentView, ViewEntry>[] Drain()
 	{
 		lock (_syncRoot)
 		{
-			KeyValuePair<IWorkspaceDocumentView, ViewEntry>[] registered = [.. _registrations];
+			KeyValuePair<IDocumentView, ViewEntry>[] registered = [.. _registrations];
 
 			_registrations.Clear();
 			_viewsByDocument.Clear();
@@ -481,7 +482,7 @@ internal sealed class ViewTracker
 	}
 
 	/// <summary>Returns the newest snapshot the tracker holds of each document that has at least one registered view.</summary>
-	internal WorkspaceDocumentSnapshot[] GetAttachedDocuments()
+	internal DocumentSnapshot[] GetAttachedDocuments()
 	{
 		lock (_syncRoot)
 			return [.. _attachedDocuments.Values.Select(document => document.Snapshot)];
@@ -492,7 +493,7 @@ internal sealed class ViewTracker
 	/// <remarks>
 	/// A snapshot of a document without a registered view, or one that is not newer than the tracked one, changes nothing.
 	/// </remarks>
-	internal void ObserveSnapshot(WorkspaceDocumentSnapshot? snapshot)
+	internal void ObserveSnapshot(DocumentSnapshot? snapshot)
 	{
 		if (snapshot is null)
 			return;
@@ -522,7 +523,7 @@ internal sealed class ViewTracker
 			return _pendingChanges.TryDequeue(out change);
 	}
 
-	private void AttachDocument(WorkspaceDocumentSnapshot snapshot)
+	private void AttachDocument(DocumentSnapshot snapshot)
 	{
 		if (_attachedDocuments.TryGetValue(snapshot.DocumentKey, out AttachedDocumentEntry? document))
 		{
@@ -535,7 +536,7 @@ internal sealed class ViewTracker
 		_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Opened, snapshot, oldDocumentId: null));
 	}
 
-	private void DetachDocument(WorkspaceDocumentKey documentKey)
+	private void DetachDocument(DocumentKey documentKey)
 	{
 		if (!_attachedDocuments.TryGetValue(documentKey, out AttachedDocumentEntry? document) || --document.ViewCount > 0)
 			return;
@@ -545,9 +546,9 @@ internal sealed class ViewTracker
 	}
 
 	// The store raises the version of a document on every change of its text or its id, so the newest version always carries both.
-	private void Observe(AttachedDocumentEntry document, WorkspaceDocumentSnapshot snapshot)
+	private void Observe(AttachedDocumentEntry document, DocumentSnapshot snapshot)
 	{
-		WorkspaceDocumentSnapshot previous = document.Snapshot;
+		DocumentSnapshot previous = document.Snapshot;
 
 		if (snapshot.Version <= previous.Version)
 			return;
@@ -560,7 +561,7 @@ internal sealed class ViewTracker
 			_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.ContentChanged, snapshot, oldDocumentId: null));
 	}
 
-	private ViewEntry? RemoveLocked(IWorkspaceDocumentView view)
+	private ViewEntry? RemoveLocked(IDocumentView view)
 	{
 		if (!_registrations.Remove(view, out ViewEntry? registration))
 			return null;
@@ -572,9 +573,9 @@ internal sealed class ViewTracker
 		return registration;
 	}
 
-	private void AddToDocument(string documentId, IWorkspaceDocumentView view)
+	private void AddToDocument(string documentId, IDocumentView view)
 	{
-		if (!_viewsByDocument.TryGetValue(documentId, out List<IWorkspaceDocumentView>? documentViews))
+		if (!_viewsByDocument.TryGetValue(documentId, out List<IDocumentView>? documentViews))
 		{
 			documentViews = [];
 			_viewsByDocument.Add(documentId, documentViews);
@@ -583,9 +584,9 @@ internal sealed class ViewTracker
 		documentViews.Add(view);
 	}
 
-	private void RemoveFromDocument(string documentId, IWorkspaceDocumentView view)
+	private void RemoveFromDocument(string documentId, IDocumentView view)
 	{
-		if (!_viewsByDocument.TryGetValue(documentId, out List<IWorkspaceDocumentView>? documentViews))
+		if (!_viewsByDocument.TryGetValue(documentId, out List<IDocumentView>? documentViews))
 			return;
 
 		// Removes by identity: Equals is a view member, and the lock must not invoke one.

@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Documents;
 using static Nickelony.CodeKit.Documents.Views.Coordination.ViewSynchronizer;
-using static Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceDocumentViewSynchronizationResult;
+using static Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
@@ -13,14 +13,14 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// </remarks>
 internal sealed class FollowOperationRunner
 {
-	private readonly IWorkspaceDocumentStore _store;
+	private readonly IDocumentStore _store;
 	private readonly ViewTracker _views;
 	private readonly ViewSynchronizer _synchronizer;
 	private readonly DeleteLeaseCoordinator _deleteLeases;
 	private readonly CoordinatorOperationRunner _operations;
 
 	internal FollowOperationRunner(
-		IWorkspaceDocumentStore store,
+		IDocumentStore store,
 		ViewTracker views,
 		ViewSynchronizer synchronizer,
 		DeleteLeaseCoordinator deleteLeases,
@@ -34,8 +34,8 @@ internal sealed class FollowOperationRunner
 		_operations = operations;
 	}
 
-	internal Task<WorkspaceViewCoordinatorUnblockedResult<WorkspaceDocumentMutationResult>> DiscardAsync(
-		WorkspaceDocumentDiscardRequest request,
+	internal Task<DocumentViewCoordinatorUnblockedResult<DocumentMutationResult>> DiscardAsync(
+		DocumentDiscardRequest request,
 		CancellationToken cancellationToken
 	)
 	{
@@ -47,30 +47,30 @@ internal sealed class FollowOperationRunner
 		{
 			cancellationToken.ThrowIfCancellationRequested();
 
-			WorkspaceDocumentMutationResult result = _store.Discard(request);
+			DocumentMutationResult result = _store.Discard(request);
 			_views.ObserveSnapshot(result.Snapshot);
 
 			if (result.Snapshot is null || !result.Applied)
 			{
-				return WorkspaceViewCoordinatorUnblockedResult<WorkspaceDocumentMutationResult>.FromStore(
+				return DocumentViewCoordinatorUnblockedResult<DocumentMutationResult>.FromStore(
 					result,
-					WorkspaceDocumentViewSynchronizationResult.Synchronized
+					DocumentViewSynchronizationResult.Synchronized
 				);
 			}
 
-			List<WorkspaceDocumentViewSynchronizationIssue> failedViewIssues = await _synchronizer
+			List<DocumentViewSynchronizationIssue> failedViewIssues = await _synchronizer
 				.AcknowledgeDocumentViewsAsync(result)
 				.ConfigureAwait(false);
 
-			return WorkspaceViewCoordinatorUnblockedResult<WorkspaceDocumentMutationResult>.FromStore(
+			return DocumentViewCoordinatorUnblockedResult<DocumentMutationResult>.FromStore(
 				result,
 				ComposeSynchronization(failedViewIssues)
 			);
 		});
 	}
 
-	internal Task<WorkspaceViewCoordinatorUnblockedResult<WorkspaceDocumentRenameResult>> RenameAsync(
-		WorkspaceDocumentRenameRequest request,
+	internal Task<DocumentViewCoordinatorUnblockedResult<DocumentRenameResult>> RenameAsync(
+		DocumentRenameRequest request,
 		CancellationToken cancellationToken
 	)
 	{
@@ -78,18 +78,18 @@ internal sealed class FollowOperationRunner
 		// identity change is acknowledged afterwards. Only an acknowledgment failure is reported.
 		return _operations.RunAsync(async () =>
 		{
-			WorkspaceDocumentRenameResult result = await _store.RenameAsync(request, cancellationToken).ConfigureAwait(false);
+			DocumentRenameResult result = await _store.RenameAsync(request, cancellationToken).ConfigureAwait(false);
 			_views.ObserveSnapshot(result.Snapshot);
 
-			if (result.Outcome != WorkspaceDocumentRenameOutcome.Renamed || result.Snapshot is null)
+			if (result.Outcome != DocumentRenameOutcome.Renamed || result.Snapshot is null)
 			{
-				return WorkspaceViewCoordinatorUnblockedResult<WorkspaceDocumentRenameResult>.FromStore(
+				return DocumentViewCoordinatorUnblockedResult<DocumentRenameResult>.FromStore(
 					result,
-					WorkspaceDocumentViewSynchronizationResult.Synchronized
+					DocumentViewSynchronizationResult.Synchronized
 				);
 			}
 
-			return WorkspaceViewCoordinatorUnblockedResult<WorkspaceDocumentRenameResult>.FromStore(
+			return DocumentViewCoordinatorUnblockedResult<DocumentRenameResult>.FromStore(
 				result,
 
 				await _synchronizer
@@ -99,8 +99,8 @@ internal sealed class FollowOperationRunner
 		});
 	}
 
-	internal Task<WorkspaceViewCoordinatorUnblockedResult<WorkspaceDocumentSaveAsResult>> SaveAsAsync(
-		WorkspaceDocumentSaveAsRequest request,
+	internal Task<DocumentViewCoordinatorUnblockedResult<DocumentSaveAsResult>> SaveAsAsync(
+		DocumentSaveAsRequest request,
 		CancellationToken cancellationToken
 	)
 	{
@@ -108,18 +108,18 @@ internal sealed class FollowOperationRunner
 		// identity change is acknowledged afterwards. Only an acknowledgment failure is reported.
 		return _operations.RunAsync(async () =>
 		{
-			WorkspaceDocumentSaveAsResult result = await _store.SaveAsAsync(request, cancellationToken).ConfigureAwait(false);
+			DocumentSaveAsResult result = await _store.SaveAsAsync(request, cancellationToken).ConfigureAwait(false);
 			_views.ObserveSnapshot(result.Snapshot);
 
-			if (result.Outcome != WorkspaceDocumentSaveAsOutcome.SavedAs || result.Snapshot is null)
+			if (result.Outcome != DocumentSaveAsOutcome.SavedAs || result.Snapshot is null)
 			{
-				return WorkspaceViewCoordinatorUnblockedResult<WorkspaceDocumentSaveAsResult>.FromStore(
+				return DocumentViewCoordinatorUnblockedResult<DocumentSaveAsResult>.FromStore(
 					result,
-					WorkspaceDocumentViewSynchronizationResult.Synchronized
+					DocumentViewSynchronizationResult.Synchronized
 				);
 			}
 
-			return WorkspaceViewCoordinatorUnblockedResult<WorkspaceDocumentSaveAsResult>.FromStore(
+			return DocumentViewCoordinatorUnblockedResult<DocumentSaveAsResult>.FromStore(
 				result,
 
 				await _synchronizer
@@ -129,8 +129,8 @@ internal sealed class FollowOperationRunner
 		});
 	}
 
-	internal Task<WorkspaceViewCoordinatorDirectoryResult<WorkspaceDocumentDirectoryRenameResult>> RenameDirectoryAsync(
-		WorkspaceDocumentDirectoryRenameRequest request,
+	internal Task<DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult>> RenameDirectoryAsync(
+		DocumentDirectoryRenameRequest request,
 		CancellationToken cancellationToken
 	)
 	{
@@ -139,23 +139,23 @@ internal sealed class FollowOperationRunner
 		// afterwards.
 		return _operations.RunAsync(async () =>
 		{
-			WorkspaceDocumentSnapshot[] sourceSnapshots = [.. _store.GetSnapshotsUnderDirectory(request.SourceDirectoryPath)];
+			DocumentSnapshot[] sourceSnapshots = [.. _store.GetSnapshotsUnderDirectory(request.SourceDirectoryPath)];
 			List<ViewSnapshotPair> pairs = _synchronizer.GetSnapshotPairs(sourceSnapshots);
 
 			return await _deleteLeases
 				.RunAsync(
 					new LeasedOperationDescriptor<
-						WorkspaceDocumentDirectoryRenameResult,
-						WorkspaceViewCoordinatorDirectoryResult<WorkspaceDocumentDirectoryRenameResult>
+						DocumentDirectoryRenameResult,
+						DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult>
 					>
 					{
 						Views = pairs.Select(pair => pair.View),
 						ExecuteStoreAsync = () => _store.RenameDirectoryAsync(request, cancellationToken),
-						IsApplied = result => result.Outcome == WorkspaceDocumentDirectoryRenameOutcome.Renamed,
+						IsApplied = result => result.Outcome == DocumentDirectoryRenameOutcome.Renamed,
 
 						UpdateViews = (result, failedViewIssues) =>
 						{
-							foreach (WorkspaceDocumentSnapshot movedSnapshot in result.Snapshots)
+							foreach (DocumentSnapshot movedSnapshot in result.Snapshots)
 								_views.ObserveSnapshot(movedSnapshot);
 
 							_synchronizer.AcknowledgeDirectoryRename(pairs, result.Snapshots, failedViewIssues);
@@ -164,10 +164,10 @@ internal sealed class FollowOperationRunner
 						Release = DeleteLeaseReleaseMode.AfterViewUpdates,
 
 						CreateBlocked = issues =>
-							WorkspaceViewCoordinatorDirectoryResult<WorkspaceDocumentDirectoryRenameResult>.Blocked(sourceSnapshots, Blocked(issues)),
+							DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult>.Blocked(sourceSnapshots, Blocked(issues)),
 
 						CreateResult = (result, issues) =>
-							WorkspaceViewCoordinatorDirectoryResult<WorkspaceDocumentDirectoryRenameResult>.FromStore(
+							DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult>.FromStore(
 								result,
 								ComposeSynchronization(issues)
 							),

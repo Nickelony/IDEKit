@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.CodeKit.Documents;
@@ -12,25 +13,25 @@ public sealed class ViewAttacherTests
 {
 	private const string UnreportedIdMessage = "The view did not report a view id.";
 
-	private sealed class StubDocumentReader : IWorkspaceDocumentReader
+	private sealed class StubDocumentReader : IDocumentReader
 	{
-		internal Dictionary<string, WorkspaceDocumentSnapshot> Snapshots { get; } = new(StringComparer.Ordinal);
+		internal Dictionary<string, DocumentSnapshot> Snapshots { get; } = new(StringComparer.Ordinal);
 
-		public WorkspaceOptions Options { get; } = new() { PathComparison = LocalPathComparisonPolicy.CaseSensitive };
+		public DocumentStoreOptions Options { get; } = new() { PathComparison = LocalPathComparisonPolicy.CaseSensitive };
 
-		public bool TryGetSnapshot(string? filePath, [NotNullWhen(true)] out WorkspaceDocumentSnapshot? snapshot)
+		public bool TryGetSnapshot(string? filePath, [NotNullWhen(true)] out DocumentSnapshot? snapshot)
 		{
 			snapshot = null;
 			return filePath is not null && Snapshots.TryGetValue(filePath, out snapshot);
 		}
 
-		public Task<WorkspaceDocumentOpenResult> OpenAsync(
+		public Task<DocumentOpenResult> OpenAsync(
 			string? filePath,
-			WorkspaceDocumentOpenOptions options,
+			DocumentOpenOptions options,
 			CancellationToken cancellationToken = default
 		) => throw new NotSupportedException();
 
-		public IReadOnlyList<WorkspaceDocumentSnapshot> GetSnapshotsUnderDirectory(string? directoryPath) => throw new NotSupportedException();
+		public IReadOnlyList<DocumentSnapshot> GetSnapshotsUnderDirectory(string? directoryPath) => throw new NotSupportedException();
 	}
 
 	private sealed class TestHost
@@ -43,7 +44,7 @@ public sealed class ViewAttacherTests
 				owner: this,
 				SyncRoot,
 				stopGate: Gate,
-				options: new WorkspaceOptions { PathComparison = LocalPathComparisonPolicy.CaseSensitive },
+				options: new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseSensitive },
 				onApplyRequested: static (_, _) => { }
 			);
 
@@ -63,21 +64,21 @@ public sealed class ViewAttacherTests
 		internal ViewAttacher Attacher { get; }
 
 		// Creates a tracked document: the reader answers its snapshot, as the store does for a document it tracks.
-		internal WorkspaceDocumentSnapshot Document(string documentId = "doc", long version = 1)
+		internal DocumentSnapshot Document(string documentId = "doc", long version = 1)
 		{
-			WorkspaceDocumentSnapshot snapshot = TestSnapshots.Create(documentId, content: "content", version);
+			DocumentSnapshot snapshot = TestSnapshots.Create(documentId, content: "content", version);
 
 			Documents.Snapshots[documentId] = snapshot;
 			return snapshot;
 		}
 
-		internal static WorkspaceDocumentOpenResult Opened(WorkspaceDocumentSnapshot snapshot) => new(WorkspaceDocumentOpenOutcome.Opened, snapshot);
+		internal static DocumentOpenResult Opened(DocumentSnapshot snapshot) => new(DocumentOpenOutcome.Opened, snapshot);
 
-		internal ViewEntry Register(IWorkspaceDocumentView view, WorkspaceDocumentSnapshot snapshot) =>
+		internal ViewEntry Register(IDocumentView view, DocumentSnapshot snapshot) =>
 			Tracker.Register(view, view.ViewId, snapshot).Entry ?? throw new InvalidOperationException("The view was not registered.");
 
 		// Registers a view the way an attach leaves it: opened on the document, so it reports a document key.
-		internal ViewEntry RegisterOpened(FakeWorkspaceView view, WorkspaceDocumentSnapshot snapshot)
+		internal ViewEntry RegisterOpened(FakeDocumentView view, DocumentSnapshot snapshot)
 		{
 			view.Open(snapshot);
 			return Register(view, snapshot);
@@ -89,7 +90,7 @@ public sealed class ViewAttacherTests
 	{
 		var fixture = new TestHost();
 
-		FakeWorkspaceView view = fixture.Probe.Watch(new FakeWorkspaceView("a"));
+		FakeDocumentView view = fixture.Probe.Watch(new FakeDocumentView("a"));
 
 		Assert.IsNull(await fixture.Attacher.FindRejectionAsync(view).ConfigureAwait(false));
 		Assert.AreEqual(1, fixture.Probe.DispatchCount);
@@ -101,13 +102,13 @@ public sealed class ViewAttacherTests
 	{
 		var fixture = new TestHost();
 
-		WorkspaceViewCoordinatorOpenResult? rejection = await fixture
-			.Attacher.FindRejectionAsync(new FakeWorkspaceView("a") { ThrowOnViewId = true })
+		DocumentViewCoordinatorOpenResult? rejection = await fixture
+			.Attacher.FindRejectionAsync(new FakeDocumentView("a") { ThrowOnViewId = true })
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceViewCoordinatorOpenOutcome.ViewUnavailable, rejection?.Outcome);
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.ViewUnavailable, rejection?.Outcome);
 		Assert.IsNull(rejection?.Snapshot);
-		Assert.AreEqual(WorkspaceViewOperationFailureCodes.OpenFailed, rejection?.Failure?.Code);
+		Assert.AreEqual(DocumentViewOperationFailureCodes.OpenFailed, rejection?.Failure?.Code);
 		Assert.IsInstanceOfType<InvalidOperationException>(rejection?.Failure?.Exception);
 	}
 
@@ -118,12 +119,12 @@ public sealed class ViewAttacherTests
 	{
 		var fixture = new TestHost();
 
-		WorkspaceViewCoordinatorOpenResult? rejection = await fixture
-			.Attacher.FindRejectionAsync(new FakeWorkspaceView(viewId))
+		DocumentViewCoordinatorOpenResult? rejection = await fixture
+			.Attacher.FindRejectionAsync(new FakeDocumentView(viewId))
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceViewCoordinatorOpenOutcome.ViewUnavailable, rejection?.Outcome);
-		Assert.AreEqual(WorkspaceViewOperationFailureCodes.OpenFailed, rejection?.Failure?.Code);
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.ViewUnavailable, rejection?.Outcome);
+		Assert.AreEqual(DocumentViewOperationFailureCodes.OpenFailed, rejection?.Failure?.Code);
 		Assert.AreEqual(UnreportedIdMessage, rejection?.Failure?.Message);
 	}
 
@@ -131,15 +132,15 @@ public sealed class ViewAttacherTests
 	public async Task FindRejectionAsync_ForARegisteredView_ReportsAlreadyOpenWithTheSnapshotOfItsDocument()
 	{
 		var fixture = new TestHost();
-		var view = new FakeWorkspaceView("a");
+		var view = new FakeDocumentView("a");
 
-		WorkspaceDocumentSnapshot snapshot = fixture.Document();
+		DocumentSnapshot snapshot = fixture.Document();
 
 		fixture.RegisterOpened(view, snapshot);
 
-		WorkspaceViewCoordinatorOpenResult? rejection = await fixture.Attacher.FindRejectionAsync(view).ConfigureAwait(false);
+		DocumentViewCoordinatorOpenResult? rejection = await fixture.Attacher.FindRejectionAsync(view).ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceViewCoordinatorOpenOutcome.AlreadyOpen, rejection?.Outcome);
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.AlreadyOpen, rejection?.Outcome);
 		Assert.AreSame(snapshot, rejection?.Snapshot);
 	}
 
@@ -147,13 +148,13 @@ public sealed class ViewAttacherTests
 	public async Task FindRejectionAsync_ForARegisteredViewWhoseDocumentIsNotTracked_ReportsAlreadyOpenWithoutASnapshot()
 	{
 		var fixture = new TestHost();
-		var view = new FakeWorkspaceView("a");
+		var view = new FakeDocumentView("a");
 
 		fixture.RegisterOpened(view, TestSnapshots.Create("untracked", "content"));
 
-		WorkspaceViewCoordinatorOpenResult? rejection = await fixture.Attacher.FindRejectionAsync(view).ConfigureAwait(false);
+		DocumentViewCoordinatorOpenResult? rejection = await fixture.Attacher.FindRejectionAsync(view).ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceViewCoordinatorOpenOutcome.AlreadyOpen, rejection?.Outcome);
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.AlreadyOpen, rejection?.Outcome);
 		Assert.IsNull(rejection?.Snapshot);
 	}
 
@@ -162,11 +163,11 @@ public sealed class ViewAttacherTests
 	{
 		var fixture = new TestHost();
 
-		fixture.Register(new FakeWorkspaceView("dup"), fixture.Document());
+		fixture.Register(new FakeDocumentView("dup"), fixture.Document());
 
-		WorkspaceViewCoordinatorOpenResult? rejection = await fixture.Attacher.FindRejectionAsync(new FakeWorkspaceView("dup")).ConfigureAwait(false);
+		DocumentViewCoordinatorOpenResult? rejection = await fixture.Attacher.FindRejectionAsync(new FakeDocumentView("dup")).ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceViewCoordinatorOpenOutcome.ViewInUse, rejection?.Outcome);
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.ViewInUse, rejection?.Outcome);
 		Assert.IsNull(rejection?.Snapshot);
 		Assert.IsNull(rejection?.Failure);
 	}
@@ -176,18 +177,18 @@ public sealed class ViewAttacherTests
 	{
 		var fixture = new TestHost();
 
-		FakeWorkspaceView[] views =
+		FakeDocumentView[] views =
 		[
-			new("attached") { DocumentKey = new WorkspaceDocumentKey(Guid.NewGuid()) },
+			new("attached") { DocumentKey = new DocumentKey(Guid.NewGuid()) },
 			new("edited") { HasPendingEdits = true },
 			new("conflicted") { HasConflict = true },
 		];
 
-		foreach (FakeWorkspaceView view in views)
+		foreach (FakeDocumentView view in views)
 		{
-			WorkspaceViewCoordinatorOpenResult? rejection = await fixture.Attacher.FindRejectionAsync(view).ConfigureAwait(false);
+			DocumentViewCoordinatorOpenResult? rejection = await fixture.Attacher.FindRejectionAsync(view).ConfigureAwait(false);
 
-			Assert.AreEqual(WorkspaceViewCoordinatorOpenOutcome.ViewUnavailable, rejection?.Outcome, view.ViewId);
+			Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.ViewUnavailable, rejection?.Outcome, view.ViewId);
 			Assert.IsNull(rejection?.Failure, view.ViewId);
 		}
 	}
@@ -197,12 +198,12 @@ public sealed class ViewAttacherTests
 	{
 		var fixture = new TestHost();
 
-		WorkspaceViewCoordinatorOpenResult? rejection = await fixture
-			.Attacher.FindRejectionAsync(new FakeWorkspaceView("a") { ThrowOnStateProbe = true })
+		DocumentViewCoordinatorOpenResult? rejection = await fixture
+			.Attacher.FindRejectionAsync(new FakeDocumentView("a") { ThrowOnStateProbe = true })
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceViewCoordinatorOpenOutcome.ViewUnavailable, rejection?.Outcome);
-		Assert.AreEqual(WorkspaceViewOperationFailureCodes.OpenFailed, rejection?.Failure?.Code);
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.ViewUnavailable, rejection?.Outcome);
+		Assert.AreEqual(DocumentViewOperationFailureCodes.OpenFailed, rejection?.Failure?.Code);
 		Assert.IsInstanceOfType<InvalidOperationException>(rejection?.Failure?.Exception);
 	}
 
@@ -210,17 +211,17 @@ public sealed class ViewAttacherTests
 	public async Task AttachAsync_ForAStoreOutcomeThatDidNotOpenTheDocument_ReportsTheMappedOutcomeWithTheStoreFailure()
 	{
 		var fixture = new TestHost();
-		var view = new FakeWorkspaceView("a");
-		var failure = new WorkspaceOperationFailure(WorkspaceOperationFailureCodes.LoadFailed, "The file could not be read.");
-		var missing = new WorkspaceDocumentOpenResult(WorkspaceDocumentOpenOutcome.NotFound, null);
-		var failed = new WorkspaceDocumentOpenResult(WorkspaceDocumentOpenOutcome.LoadFailed, null, failure);
+		var view = new FakeDocumentView("a");
+		var failure = new DocumentOperationFailure(DocumentOperationFailureCodes.LoadFailed, "The file could not be read.");
+		var missing = new DocumentOpenResult(DocumentOpenOutcome.NotFound, null);
+		var failed = new DocumentOpenResult(DocumentOpenOutcome.LoadFailed, null, failure);
 
-		WorkspaceViewCoordinatorOpenResult notFound = await fixture.Attacher.AttachAsync(view, missing).ConfigureAwait(false);
-		WorkspaceViewCoordinatorOpenResult loadFailed = await fixture.Attacher.AttachAsync(view, failed).ConfigureAwait(false);
+		DocumentViewCoordinatorOpenResult notFound = await fixture.Attacher.AttachAsync(view, missing).ConfigureAwait(false);
+		DocumentViewCoordinatorOpenResult loadFailed = await fixture.Attacher.AttachAsync(view, failed).ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceViewCoordinatorOpenOutcome.NotFound, notFound.Outcome);
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.NotFound, notFound.Outcome);
 		Assert.AreSame(missing, notFound.StoreResult);
-		Assert.AreEqual(WorkspaceViewCoordinatorOpenOutcome.LoadFailed, loadFailed.Outcome);
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.LoadFailed, loadFailed.Outcome);
 		Assert.AreSame(failure, loadFailed.Failure);
 		Assert.IsNull(loadFailed.Snapshot);
 		Assert.AreEqual(0, view.OpenCount);
@@ -234,26 +235,26 @@ public sealed class ViewAttacherTests
 
 		await Assert
 			.ThrowsExactlyAsync<InvalidOperationException>(() =>
-				fixture.Attacher.AttachAsync(new FakeWorkspaceView("a"), new WorkspaceDocumentOpenResult(WorkspaceDocumentOpenOutcome.Opened, null))
+				fixture.Attacher.AttachAsync(new FakeDocumentView("a"), new DocumentOpenResult(DocumentOpenOutcome.Opened, null))
 			)
 			.ConfigureAwait(false);
 	}
 
 	[TestMethod]
-	[DataRow(WorkspaceDocumentOpenOutcome.Opened)]
-	[DataRow(WorkspaceDocumentOpenOutcome.AlreadyOpen)]
-	public async Task AttachAsync_ForAnOpenedDocument_RegistersTheViewAndSubscribesToItsApplyRequests(WorkspaceDocumentOpenOutcome storeOutcome)
+	[DataRow(DocumentOpenOutcome.Opened)]
+	[DataRow(DocumentOpenOutcome.AlreadyOpen)]
+	public async Task AttachAsync_ForAnOpenedDocument_RegistersTheViewAndSubscribesToItsApplyRequests(DocumentOpenOutcome storeOutcome)
 	{
 		var fixture = new TestHost();
 
-		FakeWorkspaceView view = fixture.Probe.Watch(new FakeWorkspaceView("a"));
-		WorkspaceDocumentSnapshot snapshot = fixture.Document();
+		FakeDocumentView view = fixture.Probe.Watch(new FakeDocumentView("a"));
+		DocumentSnapshot snapshot = fixture.Document();
 
-		var openResult = new WorkspaceDocumentOpenResult(storeOutcome, snapshot);
+		var openResult = new DocumentOpenResult(storeOutcome, snapshot);
 
-		WorkspaceViewCoordinatorOpenResult result = await fixture.Attacher.AttachAsync(view, openResult).ConfigureAwait(false);
+		DocumentViewCoordinatorOpenResult result = await fixture.Attacher.AttachAsync(view, openResult).ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceViewCoordinatorOpenOutcome.Opened, result.Outcome);
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, result.Outcome);
 		Assert.AreSame(snapshot, result.Snapshot);
 		Assert.AreSame(openResult, result.StoreResult);
 		Assert.AreEqual(snapshot.DocumentId, fixture.Tracker.GetDocumentId(view));
@@ -268,15 +269,15 @@ public sealed class ViewAttacherTests
 	public async Task AttachAsync_ForAnAlreadyRegisteredInstance_ReportsAlreadyOpenWithoutOpeningTheViewAgain()
 	{
 		var fixture = new TestHost();
-		var view = new FakeWorkspaceView("a");
+		var view = new FakeDocumentView("a");
 
-		WorkspaceDocumentSnapshot snapshot = fixture.Document();
+		DocumentSnapshot snapshot = fixture.Document();
 
 		fixture.Register(view, snapshot);
 
-		WorkspaceViewCoordinatorOpenResult result = await fixture.Attacher.AttachAsync(view, TestHost.Opened(snapshot)).ConfigureAwait(false);
+		DocumentViewCoordinatorOpenResult result = await fixture.Attacher.AttachAsync(view, TestHost.Opened(snapshot)).ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceViewCoordinatorOpenOutcome.AlreadyOpen, result.Outcome);
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.AlreadyOpen, result.Outcome);
 		Assert.AreSame(snapshot, result.Snapshot);
 		Assert.AreEqual(0, view.OpenCount);
 		Assert.AreEqual(0, view.CloseCount);
@@ -286,14 +287,14 @@ public sealed class ViewAttacherTests
 	public async Task AttachAsync_WhenTheViewReportsItIsAttachedElsewhere_ReportsViewInUseAndLeavesTheViewOpen()
 	{
 		var fixture = new TestHost();
-		var failure = new WorkspaceOperationFailure(WorkspaceViewOperationFailureCodes.OpenFailed, "The view is attached to another document.");
+		var failure = new DocumentOperationFailure(DocumentViewOperationFailureCodes.OpenFailed, "The view is attached to another document.");
 
-		var view = new FakeWorkspaceView("a") { OpenResult = new(WorkspaceDocumentViewOpenOutcome.AlreadyOpen, failure) };
-		WorkspaceDocumentSnapshot snapshot = fixture.Document();
+		var view = new FakeDocumentView("a") { OpenResult = new(DocumentViewOpenOutcome.AlreadyOpen, failure) };
+		DocumentSnapshot snapshot = fixture.Document();
 
-		WorkspaceViewCoordinatorOpenResult result = await fixture.Attacher.AttachAsync(view, TestHost.Opened(snapshot)).ConfigureAwait(false);
+		DocumentViewCoordinatorOpenResult result = await fixture.Attacher.AttachAsync(view, TestHost.Opened(snapshot)).ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceViewCoordinatorOpenOutcome.ViewInUse, result.Outcome);
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.ViewInUse, result.Outcome);
 		Assert.AreSame(snapshot, result.Snapshot);
 		Assert.AreSame(failure, result.Failure);
 		Assert.AreEqual(0, view.CloseCount);
@@ -304,19 +305,19 @@ public sealed class ViewAttacherTests
 	public async Task AttachAsync_WhenTheViewGetsRegisteredWhileItOpens_ReportsAlreadyOpenAndKeepsTheRegistration()
 	{
 		var fixture = new TestHost();
-		WorkspaceDocumentSnapshot snapshot = fixture.Document();
-		var view = new FakeWorkspaceView("a") { OpenResult = new(WorkspaceDocumentViewOpenOutcome.AlreadyOpen) };
+		DocumentSnapshot snapshot = fixture.Document();
+		var view = new FakeDocumentView("a") { OpenResult = new(DocumentViewOpenOutcome.AlreadyOpen) };
 
 		// A concurrent attach of the same instance registers it between this attach's admission and the view's answer.
 		view.OnMember = member =>
 		{
-			if (member == nameof(FakeWorkspaceView.Open))
+			if (member == nameof(FakeDocumentView.Open))
 				fixture.Register(view, snapshot);
 		};
 
-		WorkspaceViewCoordinatorOpenResult result = await fixture.Attacher.AttachAsync(view, TestHost.Opened(snapshot)).ConfigureAwait(false);
+		DocumentViewCoordinatorOpenResult result = await fixture.Attacher.AttachAsync(view, TestHost.Opened(snapshot)).ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceViewCoordinatorOpenOutcome.AlreadyOpen, result.Outcome);
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.AlreadyOpen, result.Outcome);
 		Assert.AreSame(snapshot, result.Snapshot);
 		Assert.IsTrue(fixture.Tracker.Contains(view));
 		Assert.AreEqual(0, view.CloseCount);
@@ -326,17 +327,17 @@ public sealed class ViewAttacherTests
 	public async Task AttachAsync_WhenTheViewDoesNotAcceptTheAttachment_ClosesItAndReportsTheViewFailure()
 	{
 		var fixture = new TestHost();
-		var failure = new WorkspaceOperationFailure(WorkspaceViewOperationFailureCodes.OpenFailed, "The view cannot show the document.");
+		var failure = new DocumentOperationFailure(DocumentViewOperationFailureCodes.OpenFailed, "The view cannot show the document.");
 
-		FakeWorkspaceView view = fixture.Probe.Watch(
-			new FakeWorkspaceView("a") { OpenResult = new(WorkspaceDocumentViewOpenOutcome.Unavailable, failure) }
+		FakeDocumentView view = fixture.Probe.Watch(
+			new FakeDocumentView("a") { OpenResult = new(DocumentViewOpenOutcome.Unavailable, failure) }
 		);
 
-		WorkspaceDocumentSnapshot snapshot = fixture.Document();
+		DocumentSnapshot snapshot = fixture.Document();
 
-		WorkspaceViewCoordinatorOpenResult result = await fixture.Attacher.AttachAsync(view, TestHost.Opened(snapshot)).ConfigureAwait(false);
+		DocumentViewCoordinatorOpenResult result = await fixture.Attacher.AttachAsync(view, TestHost.Opened(snapshot)).ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceViewCoordinatorOpenOutcome.ViewRejected, result.Outcome);
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.ViewRejected, result.Outcome);
 		Assert.AreSame(snapshot, result.Snapshot);
 		Assert.AreSame(failure, result.Failure);
 		Assert.AreEqual(1, view.CloseCount);
@@ -350,28 +351,28 @@ public sealed class ViewAttacherTests
 	public async Task AttachAsync_WhenTheViewGivesNoReasonForRejecting_ReportsTheDefaultOpenFailure()
 	{
 		var fixture = new TestHost();
-		var view = new FakeWorkspaceView("a") { OpenResult = new(WorkspaceDocumentViewOpenOutcome.Unavailable) };
+		var view = new FakeDocumentView("a") { OpenResult = new(DocumentViewOpenOutcome.Unavailable) };
 
-		WorkspaceViewCoordinatorOpenResult result = await fixture
+		DocumentViewCoordinatorOpenResult result = await fixture
 			.Attacher.AttachAsync(view, TestHost.Opened(fixture.Document()))
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceViewCoordinatorOpenOutcome.ViewRejected, result.Outcome);
-		Assert.AreEqual(WorkspaceViewOperationFailureCodes.OpenFailed, result.Failure?.Code);
-		Assert.AreEqual("The view did not accept the workspace document attachment.", result.Failure?.Message);
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.ViewRejected, result.Outcome);
+		Assert.AreEqual(DocumentViewOperationFailureCodes.OpenFailed, result.Failure?.Code);
+		Assert.AreEqual("The view did not accept the document attachment.", result.Failure?.Message);
 	}
 
 	[TestMethod]
 	public async Task AttachAsync_WhenTheViewReportsNoUsableId_ClosesItAndReportsViewRejected()
 	{
 		var fixture = new TestHost();
-		var view = new FakeWorkspaceView("   ");
+		var view = new FakeDocumentView("   ");
 
-		WorkspaceViewCoordinatorOpenResult result = await fixture
+		DocumentViewCoordinatorOpenResult result = await fixture
 			.Attacher.AttachAsync(view, TestHost.Opened(fixture.Document()))
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceViewCoordinatorOpenOutcome.ViewRejected, result.Outcome);
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.ViewRejected, result.Outcome);
 		Assert.AreEqual(UnreportedIdMessage, result.Failure?.Message);
 		Assert.AreEqual(1, view.CloseCount);
 		Assert.AreEqual(0, view.SubscriberCount);
@@ -383,16 +384,16 @@ public sealed class ViewAttacherTests
 	{
 		var fixture = new TestHost();
 
-		WorkspaceDocumentSnapshot snapshot = fixture.Document();
+		DocumentSnapshot snapshot = fixture.Document();
 
-		var registered = new FakeWorkspaceView("dup");
-		var duplicate = new FakeWorkspaceView("dup");
+		var registered = new FakeDocumentView("dup");
+		var duplicate = new FakeDocumentView("dup");
 
 		fixture.Register(registered, snapshot);
 
-		WorkspaceViewCoordinatorOpenResult result = await fixture.Attacher.AttachAsync(duplicate, TestHost.Opened(snapshot)).ConfigureAwait(false);
+		DocumentViewCoordinatorOpenResult result = await fixture.Attacher.AttachAsync(duplicate, TestHost.Opened(snapshot)).ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceViewCoordinatorOpenOutcome.ViewInUse, result.Outcome);
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.ViewInUse, result.Outcome);
 		Assert.AreSame(snapshot, result.Snapshot);
 		Assert.AreEqual(1, duplicate.CloseCount);
 		Assert.IsFalse(fixture.Tracker.Contains(duplicate));
@@ -404,9 +405,9 @@ public sealed class ViewAttacherTests
 	public async Task AttachAsync_WhenTheViewOpenThrows_ClosesTheViewAndRethrows()
 	{
 		var fixture = new TestHost();
-		var view = new FakeWorkspaceView("a") { ThrowOnOpen = true };
+		var view = new FakeDocumentView("a") { ThrowOnOpen = true };
 
-		WorkspaceDocumentSnapshot snapshot = fixture.Document();
+		DocumentSnapshot snapshot = fixture.Document();
 
 		await Assert
 			.ThrowsExactlyAsync<InvalidOperationException>(() => fixture.Attacher.AttachAsync(view, TestHost.Opened(snapshot)))
@@ -420,7 +421,7 @@ public sealed class ViewAttacherTests
 	public async Task AttachAsync_WhenTheViewOpenThrowsAndTheCloseThrowsToo_RethrowsTheOpenFailure()
 	{
 		var fixture = new TestHost();
-		var view = new FakeWorkspaceView("a") { ThrowOnOpen = true, ThrowOnClose = true };
+		var view = new FakeDocumentView("a") { ThrowOnOpen = true, ThrowOnClose = true };
 
 		InvalidOperationException exception = await Assert
 			.ThrowsExactlyAsync<InvalidOperationException>(() => fixture.Attacher.AttachAsync(view, TestHost.Opened(fixture.Document())))
@@ -434,13 +435,13 @@ public sealed class ViewAttacherTests
 	public async Task AttachAsync_WhenClosingARejectedViewThrows_StillReportsViewRejected()
 	{
 		var fixture = new TestHost();
-		var view = new FakeWorkspaceView("a") { OpenResult = new(WorkspaceDocumentViewOpenOutcome.Unavailable), ThrowOnClose = true };
+		var view = new FakeDocumentView("a") { OpenResult = new(DocumentViewOpenOutcome.Unavailable), ThrowOnClose = true };
 
-		WorkspaceViewCoordinatorOpenResult result = await fixture
+		DocumentViewCoordinatorOpenResult result = await fixture
 			.Attacher.AttachAsync(view, TestHost.Opened(fixture.Document()))
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceViewCoordinatorOpenOutcome.ViewRejected, result.Outcome);
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.ViewRejected, result.Outcome);
 		Assert.AreEqual(1, view.CloseCount);
 	}
 
@@ -448,9 +449,9 @@ public sealed class ViewAttacherTests
 	public async Task AttachAsync_WhenTheEventSubscriptionThrows_RemovesTheRegistrationClosesTheViewAndRethrows()
 	{
 		var fixture = new TestHost();
-		var view = new FakeWorkspaceView("a") { ThrowOnAddHandler = true };
+		var view = new FakeDocumentView("a") { ThrowOnAddHandler = true };
 
-		WorkspaceDocumentSnapshot snapshot = fixture.Document();
+		DocumentSnapshot snapshot = fixture.Document();
 
 		await Assert
 			.ThrowsExactlyAsync<InvalidOperationException>(() => fixture.Attacher.AttachAsync(view, TestHost.Opened(snapshot)))
@@ -465,14 +466,14 @@ public sealed class ViewAttacherTests
 	public async Task AttachAsync_WhenADetachWinsBeforeTheSubscription_UndoesTheSubscriptionAndReportsAlreadyOpen()
 	{
 		var fixture = new TestHost();
-		WorkspaceDocumentSnapshot snapshot = fixture.Document();
-		var view = new FakeWorkspaceView("a");
+		DocumentSnapshot snapshot = fixture.Document();
+		var view = new FakeDocumentView("a");
 
 		view.OnAddHandler = () => fixture.Tracker.Remove(view);
 
-		WorkspaceViewCoordinatorOpenResult result = await fixture.Attacher.AttachAsync(view, TestHost.Opened(snapshot)).ConfigureAwait(false);
+		DocumentViewCoordinatorOpenResult result = await fixture.Attacher.AttachAsync(view, TestHost.Opened(snapshot)).ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceViewCoordinatorOpenOutcome.AlreadyOpen, result.Outcome);
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.AlreadyOpen, result.Outcome);
 		Assert.IsNull(result.Snapshot);
 		Assert.IsNotNull(result.StoreResult);
 		Assert.AreEqual(0, view.SubscriberCount);
@@ -483,15 +484,15 @@ public sealed class ViewAttacherTests
 	public async Task AttachAsync_WhenADetachWinsAndTheUndoThrows_StillReportsAlreadyOpen()
 	{
 		var fixture = new TestHost();
-		var view = new FakeWorkspaceView("a") { ThrowOnRemoveHandler = true };
+		var view = new FakeDocumentView("a") { ThrowOnRemoveHandler = true };
 
-		WorkspaceDocumentSnapshot snapshot = fixture.Document();
+		DocumentSnapshot snapshot = fixture.Document();
 
 		view.OnAddHandler = () => fixture.Tracker.Remove(view);
 
-		WorkspaceViewCoordinatorOpenResult result = await fixture.Attacher.AttachAsync(view, TestHost.Opened(snapshot)).ConfigureAwait(false);
+		DocumentViewCoordinatorOpenResult result = await fixture.Attacher.AttachAsync(view, TestHost.Opened(snapshot)).ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceViewCoordinatorOpenOutcome.AlreadyOpen, result.Outcome);
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.AlreadyOpen, result.Outcome);
 		Assert.IsNull(result.Snapshot);
 		Assert.IsFalse(fixture.Tracker.Contains(view));
 	}
@@ -500,8 +501,8 @@ public sealed class ViewAttacherTests
 	public async Task AttachAsync_WhenAReattachReplacesTheRegistration_KeepsTheHandlerOfTheNewRegistration()
 	{
 		var fixture = new TestHost();
-		WorkspaceDocumentSnapshot snapshot = fixture.Document();
-		var view = new FakeWorkspaceView("a");
+		DocumentSnapshot snapshot = fixture.Document();
+		var view = new FakeDocumentView("a");
 
 		// The view is detached and attached again while the first attach is still subscribing; the second attach subscribes its own token.
 		view.OnAddHandler = () =>
@@ -514,9 +515,9 @@ public sealed class ViewAttacherTests
 			view.ApplyRequested += reattached.Forwarder.Handler;
 		};
 
-		WorkspaceViewCoordinatorOpenResult result = await fixture.Attacher.AttachAsync(view, TestHost.Opened(snapshot)).ConfigureAwait(false);
+		DocumentViewCoordinatorOpenResult result = await fixture.Attacher.AttachAsync(view, TestHost.Opened(snapshot)).ConfigureAwait(false);
 
-		Assert.AreEqual(WorkspaceViewCoordinatorOpenOutcome.AlreadyOpen, result.Outcome);
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.AlreadyOpen, result.Outcome);
 		Assert.AreSame(snapshot, result.Snapshot);
 		Assert.IsTrue(fixture.Tracker.Contains(view));
 		Assert.AreEqual(1, view.SubscriberCount);
@@ -526,7 +527,7 @@ public sealed class ViewAttacherTests
 	public void Detach_RemovesTheRegistrationAndUnsubscribesItsOwnHandler()
 	{
 		var fixture = new TestHost();
-		var view = new FakeWorkspaceView("a");
+		var view = new FakeDocumentView("a");
 
 		ViewEntry registration = fixture.Register(view, TestSnapshots.Create("doc", content: "content"));
 
@@ -543,7 +544,7 @@ public sealed class ViewAttacherTests
 	public void Detach_WhenTheEventAccessorThrows_StillRemovesTheRegistration()
 	{
 		var fixture = new TestHost();
-		var view = new FakeWorkspaceView("a");
+		var view = new FakeDocumentView("a");
 
 		ViewEntry registration = fixture.Register(view, TestSnapshots.Create("doc", content: "content"));
 
@@ -559,9 +560,9 @@ public sealed class ViewAttacherTests
 	public void CloseDeletedView_DetachesTheViewAndClosesIt()
 	{
 		var fixture = new TestHost();
-		var view = new FakeWorkspaceView("a");
+		var view = new FakeDocumentView("a");
 
-		List<WorkspaceDocumentViewSynchronizationIssue> issues = [];
+		List<DocumentViewSynchronizationIssue> issues = [];
 
 		fixture.Register(view, TestSnapshots.Create("doc", content: "content"));
 		fixture.Attacher.CloseDeletedView(view, issues);
@@ -575,9 +576,9 @@ public sealed class ViewAttacherTests
 	public void CloseDeletedView_WhenTheCloseThrows_StillDetachesAndReportsTheView()
 	{
 		var fixture = new TestHost();
-		var view = new FakeWorkspaceView("a") { ThrowOnClose = true };
+		var view = new FakeDocumentView("a") { ThrowOnClose = true };
 
-		List<WorkspaceDocumentViewSynchronizationIssue> issues = [];
+		List<DocumentViewSynchronizationIssue> issues = [];
 
 		fixture.Register(view, TestSnapshots.Create("doc", content: "content"));
 		fixture.Attacher.CloseDeletedView(view, issues);
@@ -590,17 +591,17 @@ public sealed class ViewAttacherTests
 	public void CloseDeletedView_WhenTheCloseThrows_AttachesTheExceptionToTheIssue()
 	{
 		var fixture = new TestHost();
-		var view = new FakeWorkspaceView("a") { ThrowOnClose = true };
+		var view = new FakeDocumentView("a") { ThrowOnClose = true };
 
-		List<WorkspaceDocumentViewSynchronizationIssue> issues = [];
+		List<DocumentViewSynchronizationIssue> issues = [];
 
 		fixture.Register(view, TestSnapshots.Create("doc", content: "content"));
 		fixture.Attacher.CloseDeletedView(view, issues);
 
-		WorkspaceOperationFailure? failure = issues.Single().Failure;
+		DocumentOperationFailure? failure = issues.Single().Failure;
 
 		Assert.IsNotNull(failure);
-		Assert.AreEqual(WorkspaceViewOperationFailureCodes.ViewCloseFailed, failure.Code);
+		Assert.AreEqual(DocumentViewOperationFailureCodes.ViewCloseFailed, failure.Code);
 		Assert.AreEqual("The close failed.", failure.Message);
 		Assert.IsInstanceOfType<InvalidOperationException>(failure.Exception);
 	}
@@ -609,11 +610,11 @@ public sealed class ViewAttacherTests
 	public void CloseLateAttachedViews_ClosesOnlyTheViewsAttachedToTheDeletedInstance()
 	{
 		var fixture = new TestHost();
-		var deletedKey = new WorkspaceDocumentKey(Guid.NewGuid());
-		var reopenedKey = new WorkspaceDocumentKey(Guid.NewGuid());
-		var attachedToDeleted = new FakeWorkspaceView("deleted") { DocumentKey = deletedKey };
-		var attachedToReopened = new FakeWorkspaceView("reopened") { DocumentKey = reopenedKey };
-		var withoutKey = new FakeWorkspaceView("without-key") { DocumentKey = null };
+		var deletedKey = new DocumentKey(Guid.NewGuid());
+		var reopenedKey = new DocumentKey(Guid.NewGuid());
+		var attachedToDeleted = new FakeDocumentView("deleted") { DocumentKey = deletedKey };
+		var attachedToReopened = new FakeDocumentView("reopened") { DocumentKey = reopenedKey };
+		var withoutKey = new FakeDocumentView("without-key") { DocumentKey = null };
 
 		fixture.Register(attachedToDeleted, TestSnapshots.Create("doc", content: "content", documentKey: deletedKey));
 		fixture.Register(attachedToReopened, TestSnapshots.Create("doc", content: "content", documentKey: reopenedKey));

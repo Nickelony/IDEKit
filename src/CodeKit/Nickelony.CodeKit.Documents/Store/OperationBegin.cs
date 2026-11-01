@@ -30,8 +30,8 @@ internal readonly struct OperationBeginResult
 {
 	private OperationBeginResult(
 		LogicalDocument? document,
-		WorkspaceDocumentSnapshot? capturedSnapshot,
-		WorkspaceDocumentSnapshot? failureSnapshot,
+		DocumentSnapshot? capturedSnapshot,
+		DocumentSnapshot? failureSnapshot,
 		OperationLease? operation,
 		OperationBeginOutcome? outcome,
 		OperationPreGateOutcome? preGateOutcome
@@ -46,8 +46,8 @@ internal readonly struct OperationBeginResult
 	}
 
 	internal LogicalDocument? Document { get; }
-	internal WorkspaceDocumentSnapshot? CapturedSnapshot { get; }
-	internal WorkspaceDocumentSnapshot? FailureSnapshot { get; }
+	internal DocumentSnapshot? CapturedSnapshot { get; }
+	internal DocumentSnapshot? FailureSnapshot { get; }
 	internal OperationLease? Operation { get; }
 	internal OperationBeginOutcome? Outcome { get; }
 	internal OperationPreGateOutcome? PreGateOutcome { get; }
@@ -69,15 +69,15 @@ internal readonly struct OperationBeginResult
 	internal static OperationBeginResult Rejected(
 		OperationBeginOutcome outcome,
 		LogicalDocument document,
-		WorkspaceDocumentSnapshot failureSnapshot
+		DocumentSnapshot failureSnapshot
 	) => new(document, capturedSnapshot: null, failureSnapshot, operation: null, outcome, preGateOutcome: null);
 
 	internal static OperationBeginResult StoppedBeforeGate(
 		OperationPreGateOutcome preGateOutcome,
 		LogicalDocument document,
-		WorkspaceDocumentSnapshot failureSnapshot
+		DocumentSnapshot failureSnapshot
 	) => new(document, capturedSnapshot: null, failureSnapshot, operation: null, outcome: null, preGateOutcome);
 
-	internal static OperationBeginResult Gated(LogicalDocument document, WorkspaceDocumentSnapshot? capturedSnapshot, OperationLease operation) =>
+	internal static OperationBeginResult Gated(LogicalDocument document, DocumentSnapshot? capturedSnapshot, OperationLease operation) =>
 		new(document, capturedSnapshot, failureSnapshot: null, operation, outcome: null, preGateOutcome: null);
 }
