@@ -1,4 +1,4 @@
-using Nickelony.IDEKit.Core.Paths;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.IDEKit.Workspace.FileSystem;
 using static Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentPath;
 using static Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentResultFactory;

@@ -28,7 +28,7 @@
 
 	<ItemGroup>
 		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
-		<Using Include="Nickelony.IDEKit.Core.Paths" />
+		<Using Include="Nickelony.Toolkit.LocalPaths" />
 		<Using Include="Nickelony.Testing" />
 	</ItemGroup>
 </Project>

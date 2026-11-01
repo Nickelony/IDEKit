@@ -1,5 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
-using Nickelony.IDEKit.Core.Paths;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.IDEKit.Core.Threading;
 using Nickelony.IDEKit.Workspace.Documents;
 using Nickelony.IDEKit.Workspace.Views.Coordination;

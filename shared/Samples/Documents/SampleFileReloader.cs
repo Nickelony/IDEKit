@@ -1,5 +1,5 @@
 using System.IO;
-using Nickelony.IDEKit.Core.Paths;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.IDEKit.FileWatching;
 using Nickelony.IDEKit.Workspace.Documents;
 using Nickelony.IDEKit.Workspace.Reloading;

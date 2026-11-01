@@ -1,0 +1,24 @@
+#nullable enable
+Nickelony.Toolkit.LocalPaths.LocalPath
+Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
+Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy.Comparer.get -> System.StringComparer!
+Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy.Comparison.get -> System.StringComparison
+Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy.Deconstruct(out bool IgnoreCase) -> void
+Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy.Equals(Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy other) -> bool
+Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy.IgnoreCase.get -> bool
+Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy.IgnoreCase.init -> void
+Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy.LocalPathComparisonPolicy() -> void
+Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy.LocalPathComparisonPolicy(bool IgnoreCase) -> void
+override Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy.GetHashCode() -> int
+static Nickelony.Toolkit.LocalPaths.LocalPath.DescribeFolder(System.Collections.Generic.IReadOnlyList<string!>! normalizedRoots, string! normalizedFolder, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy comparison) -> string?
+static Nickelony.Toolkit.LocalPaths.LocalPath.IsDirectoryOrDescendant(string! normalizedPath, string! normalizedDirectory, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy comparison) -> bool
+static Nickelony.Toolkit.LocalPaths.LocalPath.Normalize(string! path) -> string!
+static Nickelony.Toolkit.LocalPaths.LocalPath.NormalizeRoots(System.Collections.Generic.IReadOnlyList<string!>! rootPaths, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy comparison, string? rootPathsExpression = null) -> System.Collections.Generic.IReadOnlyList<string!>!
+static Nickelony.Toolkit.LocalPaths.LocalPath.TryNormalize(string? path, out string! normalizedPath) -> bool
+static Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy.CaseInsensitive.get -> Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
+static Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy.CaseSensitive.get -> Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
+static Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy.ForCurrentPlatform.get -> Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
+static Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy.operator !=(Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy left, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy right) -> bool
+static Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy.operator ==(Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy left, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy right) -> bool
+~override Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy.Equals(object obj) -> bool
+~override Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy.ToString() -> string

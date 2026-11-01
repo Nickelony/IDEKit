@@ -63,7 +63,7 @@ Nickelony.LanguageServer.Provider.LanguageServerFeatureProviderOptions.HardStart
 Nickelony.LanguageServer.Provider.LanguageServerFeatureProviderOptions.LanguageServerFeatureProviderOptions() -> void
 Nickelony.LanguageServer.Provider.LanguageServerFeatureProviderOptions.MaxTrackedIdleDocuments.get -> int
 Nickelony.LanguageServer.Provider.LanguageServerFeatureProviderOptions.MaxTrackedIdleDocuments.init -> void
-Nickelony.LanguageServer.Provider.LanguageServerFeatureProviderOptions.PathComparison.get -> Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy
+Nickelony.LanguageServer.Provider.LanguageServerFeatureProviderOptions.PathComparison.get -> Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
 Nickelony.LanguageServer.Provider.LanguageServerFeatureProviderOptions.PathComparison.init -> void
 Nickelony.LanguageServer.Provider.LanguageServerFeatureProviderOptions.RequestTimeout.get -> System.TimeSpan
 Nickelony.LanguageServer.Provider.LanguageServerFeatureProviderOptions.RequestTimeout.init -> void

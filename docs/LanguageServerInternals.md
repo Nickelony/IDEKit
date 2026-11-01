@@ -673,9 +673,9 @@ collaborator instead.
 
 ## Shared source
 
-`Nickelony.LanguageServer.Client` links `shared/Infrastructure/Paths/LocalPathRules.cs`, which
-`Nickelony.IDEKit.Core` links too ([one home for a rule](ArchitectureGuide.md#one-home-for-a-rule)), and no
-other language-server package links shared source. A project that sees a package's internals through
-`InternalsVisibleTo`, such as its test project, must not link a copy of one of that package's files either.
+No language-server package links shared source: the client takes the local-path rules from the public API of
+`Nickelony.Toolkit.LocalPaths` ([one home for a rule](ArchitectureGuide.md#one-home-for-a-rule)). A project that sees
+a package's internals through `InternalsVisibleTo`, such as its test project, must not link a copy of one of
+that package's files either.
 The project would then see two copies of each linked internal type, and the compiler warns CS0436 at every use and
 binds it to the project's own copy, a type distinct from the package's.

@@ -1,4 +1,4 @@
-namespace Nickelony.IDEKit.Core.Tests;
+namespace Nickelony.Toolkit.LocalPaths.Tests;
 
 [TestClass]
 public sealed class LocalPathTests
@@ -114,14 +114,14 @@ public sealed class LocalPathTests
 	{
 		LocalPathComparisonPolicy policy = LocalPathComparisonPolicy.ForCurrentPlatform;
 
-		IReadOnlyList<string> workspaceRoots = ["relative/root"];
+		IReadOnlyList<string> rootFolders = ["relative/root"];
 		IReadOnlyList<string> missingRoots = null!;
 
-		ArgumentException invalidEntry = Assert.ThrowsExactly<ArgumentException>(() => LocalPath.NormalizeRoots(workspaceRoots, policy));
+		ArgumentException invalidEntry = Assert.ThrowsExactly<ArgumentException>(() => LocalPath.NormalizeRoots(rootFolders, policy));
 
 		ArgumentNullException nullList = Assert.ThrowsExactly<ArgumentNullException>(() => LocalPath.NormalizeRoots(missingRoots, policy));
 
-		Assert.AreEqual("workspaceRoots", invalidEntry.ParamName);
+		Assert.AreEqual("rootFolders", invalidEntry.ParamName);
 		Assert.AreEqual("missingRoots", nullList.ParamName);
 	}
 

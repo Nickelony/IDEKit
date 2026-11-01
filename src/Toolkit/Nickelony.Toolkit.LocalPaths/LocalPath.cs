@@ -1,15 +1,13 @@
 using System.Runtime.CompilerServices;
-using Nickelony.Infrastructure;
 
-namespace Nickelony.IDEKit.Core.Paths;
+namespace Nickelony.Toolkit.LocalPaths;
 
-/// <summary>Normalizes local file-system paths into the one spelling used as document identity.</summary>
+/// <summary>Normalizes local file-system paths into the one spelling used as its identity.</summary>
 /// <remarks>
 /// A path is normalized for identity, so it must be fully qualified: a relative path would resolve against the process's current directory
-/// and bind a document's identity to ambient process state. A normalized path is a full path with unified separators and no trailing separator.
+/// and bind the path's identity to ambient process state. A normalized path is a full path with unified separators and no trailing separator.
 /// It preserves the input casing and is not Unicode-normalized, so it is a display and protocol value rather than a case-insensitive key:
-/// compare normalized paths with the <see cref="LocalPathComparisonPolicy"/> of the host. Language-server clients and providers apply the same rules
-/// through the same source file, so a path normalizes to the same value in every package of the family.
+/// compare normalized paths with the <see cref="LocalPathComparisonPolicy"/> of the host.
 /// </remarks>
 public static class LocalPath
 {
@@ -33,8 +31,8 @@ public static class LocalPath
 	/// </returns>
 	public static bool TryNormalize(string? path, out string normalizedPath) => LocalPathRules.TryNormalize(path, out normalizedPath);
 
-	/// <summary>Validates and normalizes a list of workspace root directories.</summary>
-	/// <param name="rootPaths">The root directories to normalize.</param>
+	/// <summary>Validates and normalizes a list of root folders.</summary>
+	/// <param name="rootPaths">The root folders to normalize.</param>
 	/// <param name="comparison">The policy that decides which roots are duplicates.</param>
 	/// <param name="rootPathsExpression">
 	/// The argument expression of <paramref name="rootPaths"/>, which the compiler supplies and the exceptions report as the parameter name,
@@ -47,7 +45,7 @@ public static class LocalPath
 	/// where duplicates follow <paramref name="comparison"/>.
 	/// </exception>
 	/// <remarks>
-	/// An empty list is valid and models a folderless session without a workspace root.
+	/// An empty list is valid and names no root folder.
 	/// </remarks>
 	public static IReadOnlyList<string> NormalizeRoots(
 		IReadOnlyList<string> rootPaths,
@@ -84,8 +82,8 @@ public static class LocalPath
 			|| normalizedPath[normalizedDirectory.Length] == Path.DirectorySeparatorChar;
 	}
 
-	/// <summary>Describes a folder by its path below the workspace root that holds it, for a list that shows where a file lives.</summary>
-	/// <param name="normalizedRoots">The normalized workspace roots.</param>
+	/// <summary>Describes a folder by its path below the root folder that holds it, for a list that shows where a file lives.</summary>
+	/// <param name="normalizedRoots">The normalized root folders.</param>
 	/// <param name="normalizedFolder">The normalized folder to describe.</param>
 	/// <param name="comparison">The policy that decides whether two spellings name one location.</param>
 	/// <returns>

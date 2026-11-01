@@ -221,11 +221,6 @@ public sealed class NamespaceGuardTests
 			)
 		);
 
-		// An internal helper below an editor home keeps the flat namespace, and no other shared file may declare it.
-		bool isFlatHelper =
-			kind != SharedHomeKind.Neutral
-			&& RepositoryModel.InternalHelperFolders.Any(helper => source.RelativePath.StartsWith(helper + "/", StringComparison.Ordinal));
-
 		(string? symbol, string defined, string undefined) = Variants(kind, suffix);
 
 		foreach ((bool isDefined, string root) in new[] { (true, defined), (false, undefined) })
@@ -233,10 +228,7 @@ public sealed class NamespaceGuardTests
 			// The namespace of the quick-pick family is flat, so the folder of a primitive names a slice only in the Core variant.
 			bool addsSubfolder = folderDerived && subfolder.Length > 0 && !(kind == SharedHomeKind.Primitive && isDefined);
 
-			string expected =
-				isFlatHelper ? RepositoryModel.FlatInfrastructureNamespace
-				: addsSubfolder ? root + "." + subfolder
-				: root;
+			string expected = addsSubfolder ? root + "." + subfolder : root;
 
 			string[] symbols = isDefined && symbol is not null ? [symbol] : [];
 

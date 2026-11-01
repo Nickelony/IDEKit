@@ -1,5 +1,5 @@
 using System.Text;
-using Nickelony.IDEKit.Core.Paths;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.IDEKit.Workspace.FileSystem;
 
 namespace Nickelony.IDEKit.Workspace.Tests;

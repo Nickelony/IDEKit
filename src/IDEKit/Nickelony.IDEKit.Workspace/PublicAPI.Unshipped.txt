@@ -657,7 +657,7 @@ Nickelony.IDEKit.Workspace.WorkspaceOperationFailureCodes
 Nickelony.IDEKit.Workspace.WorkspaceOptions
 Nickelony.IDEKit.Workspace.WorkspaceOptions.<Clone>$() -> Nickelony.IDEKit.Workspace.WorkspaceOptions!
 Nickelony.IDEKit.Workspace.WorkspaceOptions.Equals(Nickelony.IDEKit.Workspace.WorkspaceOptions? other) -> bool
-Nickelony.IDEKit.Workspace.WorkspaceOptions.PathComparison.get -> Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy
+Nickelony.IDEKit.Workspace.WorkspaceOptions.PathComparison.get -> Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
 Nickelony.IDEKit.Workspace.WorkspaceOptions.PathComparison.init -> void
 Nickelony.IDEKit.Workspace.WorkspaceOptions.WorkspaceOptions() -> void
 const Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementFailureCodes.TargetApplicationFailed = "TargetApplicationFailed" -> string!

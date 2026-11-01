@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Logging;
-using Nickelony.Infrastructure;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.LanguageServer.Client.Tests;
 
@@ -353,9 +353,9 @@ public sealed partial class LanguageServerClientTests
 		WorkspaceFolder[] workspaceFolders = rpcTarget.WorkspaceFolders();
 
 		Assert.HasCount(2, workspaceFolders);
-		Assert.AreEqual(DocumentUriConversion.CreateFileUri(LocalPathRules.Normalize(TestPaths.Root)), workspaceFolders[0].Uri);
+		Assert.AreEqual(DocumentUriConversion.CreateFileUri(LocalPath.Normalize(TestPaths.Root)), workspaceFolders[0].Uri);
 		Assert.AreEqual("Workspace", workspaceFolders[0].Name);
-		Assert.AreEqual(DocumentUriConversion.CreateFileUri(LocalPathRules.Normalize(TestPaths.SecondaryRoot)), workspaceFolders[1].Uri);
+		Assert.AreEqual(DocumentUriConversion.CreateFileUri(LocalPath.Normalize(TestPaths.SecondaryRoot)), workspaceFolders[1].Uri);
 		Assert.AreEqual("Secondary", workspaceFolders[1].Name);
 	}
 

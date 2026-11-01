@@ -1,5 +1,5 @@
-using Nickelony.Infrastructure;
 using Nickelony.LanguageServer.Client.Protocol;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.LanguageServer.Client;
 
@@ -31,11 +31,8 @@ internal sealed class WorkspaceRoots
 	/// <exception cref="PathTooLongException">A root exceeds the host path-length limit.</exception>
 	internal static WorkspaceRoots Create(IReadOnlyList<string> workspaceRootDirectoryPaths)
 	{
-		string[] normalizedPaths = LocalPathRules.NormalizeRoots(
-			workspaceRootDirectoryPaths,
-			LocalPathRules.DefaultComparer,
-			nameof(workspaceRootDirectoryPaths)
-		);
+		string[] normalizedPaths =
+			[.. LocalPath.NormalizeRoots(workspaceRootDirectoryPaths, LocalPathComparisonPolicy.ForCurrentPlatform, nameof(workspaceRootDirectoryPaths))];
 
 		var folders = new WorkspaceFolder[normalizedPaths.Length];
 

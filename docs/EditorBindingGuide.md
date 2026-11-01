@@ -268,9 +268,9 @@ binding owns. A piece identical modulo the engine namespace is single-sourced in
   package (`Core`, `LanguageFeatures`, `LanguageFeatures.Controllers`, or a Core-adjacent package such as
   `Markdown`): the scrolling and selection enums are the `Core.Editing` types `LineScrollingMode` and
   `LineReplacementSelectionMode`, and the focus enum is `Core.Navigation.EditorFocusMode`.
-- **Shared engine-free helpers are not binding types.** One that stays linked source lives in an internal-helper
-  home of `shared/`, whose placement and namespace rules the [editor sharing guide](EditorSharingGuide.md#1-levers-for-sharing)
-  owns.
+- **Shared engine-free helpers are not binding types.** One that several packages need is public API of the
+  lowest package they reference, as lever A of the [editor sharing guide](EditorSharingGuide.md#1-levers-for-sharing)
+  sets out.
 - **The completion tooltip exists in the WPF binding only.** AvaloniaEdit's completion window publishes no tooltip
   member, so the Avalonia binding declares no TooltipTheme option, no ConfigureTooltip, ResolveDescriptionAsync or
   BuildMarkdownContent hook, and no IsTooltipSupported query; the parity allow-list names each. The [language-features

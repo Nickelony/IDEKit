@@ -1,4 +1,4 @@
-global using Nickelony.IDEKit.Core.Paths;
+global using Nickelony.Toolkit.LocalPaths;
 global using Nickelony.IDEKit.Core.Text;
 global using Nickelony.IDEKit.FileWatching;
 global using Nickelony.IDEKit.LanguageFeatures.Editing;

@@ -1,4 +1,4 @@
-using Nickelony.IDEKit.Core.Paths;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.IDEKit.Core.Text;
 using Nickelony.IDEKit.LanguageFeatures.Controllers.WorkspaceSymbols;
 using Nickelony.IDEKit.LanguageFeatures.DocumentSymbols;

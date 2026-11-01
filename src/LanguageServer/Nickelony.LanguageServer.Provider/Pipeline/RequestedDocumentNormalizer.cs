@@ -1,4 +1,4 @@
-using Nickelony.IDEKit.Core.Paths;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.IDEKit.LanguageFeatures.CodeActions;
 using Nickelony.IDEKit.LanguageFeatures.Editing;
 using Nickelony.IDEKit.LanguageFeatures.Navigation;

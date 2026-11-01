@@ -447,16 +447,6 @@ Nickelony.IDEKit.Core.Notifications.ActionSubscription.ActionSubscription(System
 Nickelony.IDEKit.Core.Notifications.ActionSubscription.Dispose() -> void
 Nickelony.IDEKit.Core.Notifications.IChangeNotificationSource
 Nickelony.IDEKit.Core.Notifications.IChangeNotificationSource.Changed -> System.EventHandler?
-Nickelony.IDEKit.Core.Paths.LocalPath
-Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy
-Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy.Comparer.get -> System.StringComparer!
-Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy.Comparison.get -> System.StringComparison
-Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy.Deconstruct(out bool IgnoreCase) -> void
-Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy.Equals(Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy other) -> bool
-Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy.IgnoreCase.get -> bool
-Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy.IgnoreCase.init -> void
-Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy.LocalPathComparisonPolicy() -> void
-Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy.LocalPathComparisonPolicy(bool IgnoreCase) -> void
 Nickelony.IDEKit.Core.Requests.KeyedLatestRequestGate<TKey>
 Nickelony.IDEKit.Core.Requests.KeyedLatestRequestGate<TKey>.Begin(TKey key, System.Threading.CancellationToken cancellationToken) -> Nickelony.IDEKit.Core.Requests.KeyedRequestLease<TKey>
 Nickelony.IDEKit.Core.Requests.KeyedLatestRequestGate<TKey>.Cancel(TKey key) -> void
@@ -723,7 +713,6 @@ override Nickelony.IDEKit.Core.Navigation.NavigationLocationPlan.GetHashCode() -
 override Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor.Equals(object? obj) -> bool
 override Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor.GetHashCode() -> int
 override Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor.ToString() -> string!
-override Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy.GetHashCode() -> int
 override Nickelony.IDEKit.Core.Requests.RequestHandle.GetHashCode() -> int
 override Nickelony.IDEKit.Core.Scanning.BlockCommentSyntax.GetHashCode() -> int
 override Nickelony.IDEKit.Core.Scanning.CommentSpan.GetHashCode() -> int
@@ -855,16 +844,6 @@ static Nickelony.IDEKit.Core.Navigation.NavigationLocationPlan.operator ==(Nicke
 static Nickelony.IDEKit.Core.Navigation.NavigationLocationPlanner.Plan<TSource>(TSource text, int lineCount, Nickelony.IDEKit.Core.Navigation.NavigationLocation location) -> Nickelony.IDEKit.Core.Navigation.NavigationLocationPlan
 static Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor.operator !=(Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor? left, Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor? right) -> bool
 static Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor.operator ==(Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor? left, Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor? right) -> bool
-static Nickelony.IDEKit.Core.Paths.LocalPath.DescribeFolder(System.Collections.Generic.IReadOnlyList<string!>! normalizedRoots, string! normalizedFolder, Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy comparison) -> string?
-static Nickelony.IDEKit.Core.Paths.LocalPath.IsDirectoryOrDescendant(string! normalizedPath, string! normalizedDirectory, Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy comparison) -> bool
-static Nickelony.IDEKit.Core.Paths.LocalPath.Normalize(string! path) -> string!
-static Nickelony.IDEKit.Core.Paths.LocalPath.NormalizeRoots(System.Collections.Generic.IReadOnlyList<string!>! rootPaths, Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy comparison, string? rootPathsExpression = null) -> System.Collections.Generic.IReadOnlyList<string!>!
-static Nickelony.IDEKit.Core.Paths.LocalPath.TryNormalize(string? path, out string! normalizedPath) -> bool
-static Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy.CaseInsensitive.get -> Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy
-static Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy.CaseSensitive.get -> Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy
-static Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy.ForCurrentPlatform.get -> Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy
-static Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy.operator !=(Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy left, Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy right) -> bool
-static Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy.operator ==(Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy left, Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy right) -> bool
 static Nickelony.IDEKit.Core.Requests.RequestHandle.None.get -> Nickelony.IDEKit.Core.Requests.RequestHandle
 static Nickelony.IDEKit.Core.Requests.RequestHandle.operator !=(Nickelony.IDEKit.Core.Requests.RequestHandle left, Nickelony.IDEKit.Core.Requests.RequestHandle right) -> bool
 static Nickelony.IDEKit.Core.Requests.RequestHandle.operator ==(Nickelony.IDEKit.Core.Requests.RequestHandle left, Nickelony.IDEKit.Core.Requests.RequestHandle right) -> bool
@@ -961,8 +940,6 @@ static Nickelony.IDEKit.Core.Validation.NumericValidation.Positive(double value,
 ~override Nickelony.IDEKit.Core.Navigation.NavigationLocation.ToString() -> string
 ~override Nickelony.IDEKit.Core.Navigation.NavigationLocationPlan.Equals(object obj) -> bool
 ~override Nickelony.IDEKit.Core.Navigation.NavigationLocationPlan.ToString() -> string
-~override Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy.Equals(object obj) -> bool
-~override Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy.ToString() -> string
 ~override Nickelony.IDEKit.Core.Requests.RequestHandle.Equals(object obj) -> bool
 ~override Nickelony.IDEKit.Core.Requests.RequestHandle.ToString() -> string
 ~override Nickelony.IDEKit.Core.Scanning.BlockCommentSyntax.Equals(object obj) -> bool

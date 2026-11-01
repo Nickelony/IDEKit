@@ -19,7 +19,7 @@ Nickelony.IDEKit.FileWatching.FileChangeBuffer.AddReplayed(Nickelony.IDEKit.File
 Nickelony.IDEKit.FileWatching.FileChangeBuffer.AddReplayedRange(System.Collections.Generic.IReadOnlyList<Nickelony.IDEKit.FileWatching.FileChange>! changes) -> void
 Nickelony.IDEKit.FileWatching.FileChangeBuffer.Count.get -> int
 Nickelony.IDEKit.FileWatching.FileChangeBuffer.DrainBatch() -> Nickelony.IDEKit.FileWatching.FileChangeBatch!
-Nickelony.IDEKit.FileWatching.FileChangeBuffer.FileChangeBuffer(Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy? pathComparison = null) -> void
+Nickelony.IDEKit.FileWatching.FileChangeBuffer.FileChangeBuffer(Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy? pathComparison = null) -> void
 Nickelony.IDEKit.FileWatching.FileChangeBuffer.IsEmpty.get -> bool
 Nickelony.IDEKit.FileWatching.FileChangeKind
 Nickelony.IDEKit.FileWatching.FileChangeKind.Changed = 2 -> Nickelony.IDEKit.FileWatching.FileChangeKind
@@ -44,7 +44,7 @@ Nickelony.IDEKit.FileWatching.FileSnapshotTracker.ApplyChanges(System.Collection
 Nickelony.IDEKit.FileWatching.FileSnapshotTracker.BuildDeltaBatch(System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.IDEKit.FileWatching.FileSnapshotEntry>! previousSnapshot, System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.IDEKit.FileWatching.FileSnapshotEntry>! currentSnapshot) -> Nickelony.IDEKit.FileWatching.FileChangeBatch!
 Nickelony.IDEKit.FileWatching.FileSnapshotTracker.CaptureTrackedSnapshot() -> void
 Nickelony.IDEKit.FileWatching.FileSnapshotTracker.CloneTrackedSnapshot() -> System.Collections.Generic.Dictionary<string!, Nickelony.IDEKit.FileWatching.FileSnapshotEntry>!
-Nickelony.IDEKit.FileWatching.FileSnapshotTracker.FileSnapshotTracker(string! workspaceRootDirectoryPath, System.Collections.Generic.IReadOnlyList<Nickelony.IDEKit.FileWatching.FileWatchSpecification>! watchSpecifications, Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy? pathComparison = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+Nickelony.IDEKit.FileWatching.FileSnapshotTracker.FileSnapshotTracker(string! workspaceRootDirectoryPath, System.Collections.Generic.IReadOnlyList<Nickelony.IDEKit.FileWatching.FileWatchSpecification>! watchSpecifications, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy? pathComparison = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
 Nickelony.IDEKit.FileWatching.FileSnapshotTracker.ReplaceTrackedSnapshotWithCurrent() -> System.Collections.Generic.Dictionary<string!, Nickelony.IDEKit.FileWatching.FileSnapshotEntry>!
 Nickelony.IDEKit.FileWatching.FileSnapshotTrackerFactory
 Nickelony.IDEKit.FileWatching.FileWatchFailure
@@ -107,7 +107,7 @@ Nickelony.IDEKit.FileWatching.FileWatchSupervisorSpecification.WorkspaceRootDire
 Nickelony.IDEKit.FileWatching.FileWatcher
 Nickelony.IDEKit.FileWatching.FileWatcher.Dispose() -> void
 Nickelony.IDEKit.FileWatching.FileWatcher.DisposeAsync() -> System.Threading.Tasks.ValueTask
-Nickelony.IDEKit.FileWatching.FileWatcher.FileWatcher(string! workspaceRootDirectoryPath, System.Func<Nickelony.IDEKit.FileWatching.FileChangeBatch!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! dispatchAsync, System.Collections.Generic.IReadOnlyList<Nickelony.IDEKit.FileWatching.FileWatchSpecification>! watchSpecifications, System.Action<Nickelony.IDEKit.FileWatching.FileWatcher!, System.Exception?>? onWatcherFailed = null, Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy? pathComparison = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+Nickelony.IDEKit.FileWatching.FileWatcher.FileWatcher(string! workspaceRootDirectoryPath, System.Func<Nickelony.IDEKit.FileWatching.FileChangeBatch!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! dispatchAsync, System.Collections.Generic.IReadOnlyList<Nickelony.IDEKit.FileWatching.FileWatchSpecification>! watchSpecifications, System.Action<Nickelony.IDEKit.FileWatching.FileWatcher!, System.Exception?>? onWatcherFailed = null, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy? pathComparison = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
 Nickelony.IDEKit.FileWatching.FileWatcher.Start() -> Nickelony.IDEKit.FileWatching.FileWatcherStartResult
 Nickelony.IDEKit.FileWatching.FileWatcherFactory
 Nickelony.IDEKit.FileWatching.FileWatcherStartOutcome
@@ -148,7 +148,7 @@ override Nickelony.IDEKit.FileWatching.FileWatchSupervisorSpecification.ToString
 override Nickelony.IDEKit.FileWatching.FileWatcherStartResult.GetHashCode() -> int
 static Nickelony.IDEKit.FileWatching.FileChange.operator !=(Nickelony.IDEKit.FileWatching.FileChange left, Nickelony.IDEKit.FileWatching.FileChange right) -> bool
 static Nickelony.IDEKit.FileWatching.FileChange.operator ==(Nickelony.IDEKit.FileWatching.FileChange left, Nickelony.IDEKit.FileWatching.FileChange right) -> bool
-static Nickelony.IDEKit.FileWatching.FileSnapshotDiffer.Build(System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.IDEKit.FileWatching.FileSnapshotEntry>! previousSnapshot, System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.IDEKit.FileWatching.FileSnapshotEntry>! currentSnapshot, Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy pathComparison, System.Func<string!, bool>! isPathMissing) -> Nickelony.IDEKit.FileWatching.FileChangeBatch!
+static Nickelony.IDEKit.FileWatching.FileSnapshotDiffer.Build(System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.IDEKit.FileWatching.FileSnapshotEntry>! previousSnapshot, System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.IDEKit.FileWatching.FileSnapshotEntry>! currentSnapshot, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy pathComparison, System.Func<string!, bool>! isPathMissing) -> Nickelony.IDEKit.FileWatching.FileChangeBatch!
 static Nickelony.IDEKit.FileWatching.FileSnapshotEntry.operator !=(Nickelony.IDEKit.FileWatching.FileSnapshotEntry left, Nickelony.IDEKit.FileWatching.FileSnapshotEntry right) -> bool
 static Nickelony.IDEKit.FileWatching.FileSnapshotEntry.operator ==(Nickelony.IDEKit.FileWatching.FileSnapshotEntry left, Nickelony.IDEKit.FileWatching.FileSnapshotEntry right) -> bool
 static Nickelony.IDEKit.FileWatching.FileWatchFailure.operator !=(Nickelony.IDEKit.FileWatching.FileWatchFailure? left, Nickelony.IDEKit.FileWatching.FileWatchFailure? right) -> bool

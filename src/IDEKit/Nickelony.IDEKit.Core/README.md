@@ -4,7 +4,7 @@ Dependency-free text primitives and editor-neutral building blocks for editor ho
 targeting `net8.0` with nullable reference types. It holds the text model that every package reads (snapshots,
 ranges, positions and the edit kernel), the engines that bindings and hosts call, such as comment scanning,
 auto-closing, indentation, find and replace, diffing, bookmarks and line status, and the engine-free
-primitives that several packages share, such as request coordination, local paths, color and threading. The
+primitives that several packages share, such as request coordination, color and threading. The
 namespaces are the inventory. The language-feature payloads are in `Nickelony.IDEKit.LanguageFeatures`, the
 provider lifecycle in `Nickelony.LanguageServer.Provider.Abstractions`, and the workspace-edit result contracts
 in `Nickelony.IDEKit.Workspace.Views`.

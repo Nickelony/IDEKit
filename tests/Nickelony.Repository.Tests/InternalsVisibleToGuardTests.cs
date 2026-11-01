@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using System.Xml.Linq;
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Nickelony.Testing;
 
@@ -12,8 +11,7 @@ namespace Nickelony.Repository.Tests;
 
 /// <summary>
 /// An <c>InternalsVisibleTo</c> grant in a library project names only the test assembly of its own project, so a package reaches another package's
-/// public or protected surface and nothing else, and a shared folder of internal helpers declares no public type, because every assembly
-/// that compiles it would then export its own copy. The grant guard reads the project items, the <c>AssemblyAttribute</c> items,
+/// public or protected surface and nothing else. The guard reads the project items, the <c>AssemblyAttribute</c> items,
 /// the assembly attributes of every file a project compiles (every branch of its conditional blocks), and the MSBuild files that apply
 /// to every project.
 /// </summary>
@@ -111,54 +109,6 @@ public sealed class InternalsVisibleToGuardTests
 		];
 
 		Assert.IsEmpty(violations, "Test assemblies with several grantors:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
-	}
-
-	[TestMethod]
-	public void AnInternalHelperFolderOfSharedDeclaresOnlyInternalTypes()
-	{
-		HashSet<string> violations = new(StringComparer.Ordinal);
-		string[] helperFolders = [.. RepositoryModel.InternalHelperFolders];
-
-		Assert.IsNotEmpty(helperFolders, $"{nameof(RepositoryModel.SharedHomes)} marks no home as an internal-helper folder, so the guard checks nothing.");
-
-		foreach (string folder in helperFolders)
-		{
-			foreach (string path in RepositoryModel.SourcePathsUnder(folder))
-			{
-				foreach (SyntaxTree tree in RepositoryModel.Source(path).TreesOfEveryBranch([]))
-				{
-					foreach (MemberDeclarationSyntax member in tree.GetRoot().DescendantNodes().OfType<MemberDeclarationSyntax>().Where(IsTopLevel))
-					{
-						if (IsPublicType(member))
-						{
-							violations.Add(
-								$"{path}: declares a public type. Several assemblies compile this folder, so make the type internal, or move it to the package that owns it."
-							);
-						}
-					}
-				}
-			}
-		}
-
-		Assert.IsEmpty(
-			violations,
-
-			"Public types in an internal-helper folder:"
-				+ Environment.NewLine
-				+ string.Join(Environment.NewLine, violations.Order(StringComparer.Ordinal))
-		);
-	}
-
-	private static bool IsTopLevel(MemberDeclarationSyntax member) => member.Parent is BaseNamespaceDeclarationSyntax or CompilationUnitSyntax;
-
-	private static bool IsPublicType(MemberDeclarationSyntax member)
-	{
-		return member switch
-		{
-			BaseTypeDeclarationSyntax type => type.Modifiers.Any(SyntaxKind.PublicKeyword),
-			DelegateDeclarationSyntax @delegate => @delegate.Modifiers.Any(SyntaxKind.PublicKeyword),
-			_ => false,
-		};
 	}
 
 	/// <summary>

@@ -30,7 +30,6 @@ internal enum SharedHomeKind
 /// <summary>
 /// A folder of source that more than one project compiles. <paramref name="Suffix"/> extends the binding root of an editor
 /// or key-binding home and is the whole namespace of a neutral home. A folder-derived home appends the folder path below it to the namespace.
-/// <paramref name="InternalHelpers"/> marks a home whose files declare internal helpers only, in the one flat infrastructure namespace.
 /// <paramref name="SelectsVisibility"/> marks a home whose types are public in the package that publishes them and internal in the family
 /// that compiles them, so the member-modifier guards read only the public variant.
 /// </summary>
@@ -39,6 +38,5 @@ internal sealed record SharedHome(
 	SharedHomeKind Kind,
 	string Suffix,
 	bool FolderDerived,
-	bool InternalHelpers = false,
 	bool SelectsVisibility = false
 );

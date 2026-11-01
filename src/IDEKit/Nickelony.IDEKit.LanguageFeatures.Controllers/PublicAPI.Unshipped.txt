@@ -436,7 +436,7 @@ Nickelony.IDEKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOpt
 Nickelony.IDEKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.Name.get -> string!
 Nickelony.IDEKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.Name.init -> void
 Nickelony.IDEKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.OpenEditorsQuickPickOptions() -> void
-Nickelony.IDEKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.PathComparison.get -> Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy
+Nickelony.IDEKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.PathComparison.get -> Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
 Nickelony.IDEKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.PathComparison.init -> void
 Nickelony.IDEKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.Placeholder.get -> string!
 Nickelony.IDEKit.LanguageFeatures.Controllers.Navigation.OpenEditorsQuickPickOptions.Placeholder.init -> void
@@ -508,7 +508,7 @@ Nickelony.IDEKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQu
 Nickelony.IDEKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.Equals(Nickelony.IDEKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions? other) -> bool
 Nickelony.IDEKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.Name.get -> string!
 Nickelony.IDEKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.Name.init -> void
-Nickelony.IDEKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.PathComparison.get -> Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy
+Nickelony.IDEKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.PathComparison.get -> Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
 Nickelony.IDEKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.PathComparison.init -> void
 Nickelony.IDEKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.Placeholder.get -> string!
 Nickelony.IDEKit.LanguageFeatures.Controllers.WorkspaceSymbols.WorkspaceSymbolQuickPickOptions.Placeholder.init -> void

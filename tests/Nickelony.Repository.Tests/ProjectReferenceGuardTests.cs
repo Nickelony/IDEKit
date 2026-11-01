@@ -42,14 +42,14 @@ public sealed partial class ProjectReferenceGuardTests
 	[
 		("IDEKit.Core", []),
 		("IDEKit.LanguageFeatures", ["IDEKit.Core"]),
-		("IDEKit.LanguageFeatures.Controllers", ["IDEKit.Core", "IDEKit.LanguageFeatures", "Matching", "QuickPick"]),
+		("IDEKit.LanguageFeatures.Controllers", ["IDEKit.Core", "IDEKit.LanguageFeatures", "Matching", "QuickPick", "Toolkit.LocalPaths"]),
 		("IDEKit.Markdown", ["IDEKit.Core"]),
 		("IDEKit.TextMate", ["IDEKit.Core"]),
-		("IDEKit.Workspace", ["IDEKit.Core"]),
-		("IDEKit.Workspace.QuickPick", ["IDEKit.Core", "IDEKit.FileWatching", "QuickPick"]),
-		("IDEKit.Workspace.Views", ["IDEKit.Core", "IDEKit.LanguageFeatures", "IDEKit.Workspace"]),
+		("IDEKit.Workspace", ["IDEKit.Core", "Toolkit.LocalPaths"]),
+		("IDEKit.Workspace.QuickPick", ["IDEKit.Core", "IDEKit.FileWatching", "QuickPick", "Toolkit.LocalPaths"]),
+		("IDEKit.Workspace.Views", ["IDEKit.Core", "IDEKit.LanguageFeatures", "IDEKit.Workspace", "Toolkit.LocalPaths"]),
 		("IDEKit.Processes", []),
-		("IDEKit.FileWatching", ["IDEKit.Core"]),
+		("IDEKit.FileWatching", ["Toolkit.LocalPaths"]),
 		("IDEKit.JsonSchema", []),
 		("IDEKit.{Engine}", ["IDEKit.Core"]),
 		("IDEKit.{Engine}.LanguageFeatures", ["IDEKit.Core", "IDEKit.{Engine}", "IDEKit.LanguageFeatures", "IDEKit.LanguageFeatures.Controllers"]),
@@ -62,12 +62,13 @@ public sealed partial class ProjectReferenceGuardTests
 		("QuickPick", ["Matching"]),
 		("QuickPick.Wpf", ["QuickPick", "Matching"]),
 		("QuickPick.Avalonia", ["QuickPick", "Matching"]),
+		("Toolkit.LocalPaths", []),
 		("LanguageServer.Provider.Abstractions", ["IDEKit.Core", "IDEKit.LanguageFeatures"]),
-		("LanguageServer.Client", []),
+		("LanguageServer.Client", ["Toolkit.LocalPaths"]),
 
 		(
 			"LanguageServer.Provider",
-			["LanguageServer.Provider.Abstractions", "LanguageServer.Client", "IDEKit.Core", "IDEKit.FileWatching", "IDEKit.LanguageFeatures"]
+			["LanguageServer.Provider.Abstractions", "LanguageServer.Client", "IDEKit.Core", "IDEKit.FileWatching", "IDEKit.LanguageFeatures", "Toolkit.LocalPaths"]
 		),
 	];
 
@@ -80,6 +81,7 @@ public sealed partial class ProjectReferenceGuardTests
 		"IDEKit.Core",
 		"IDEKit.FileWatching",
 		"IDEKit.LanguageFeatures",
+		"Toolkit.LocalPaths",
 	];
 
 	// Two families of projects that never reference each other, each with the project-name prefix that selects its members.

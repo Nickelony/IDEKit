@@ -1,4 +1,4 @@
-using Nickelony.IDEKit.Core.Paths;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.LanguageServer.Provider;
 
 namespace Nickelony.LanguageServer.Testing;

@@ -1,4 +1,4 @@
-using Nickelony.Infrastructure;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.LanguageServer.Client;
 
@@ -43,7 +43,7 @@ internal readonly record struct DiagnosticsDocumentKey(bool IsLocalPath, string 
 			return left.IsLocalPath == right.IsLocalPath
 				&& (
 					left.IsLocalPath
-						? LocalPathRules.DefaultComparer.Equals(left.Value, right.Value)
+						? LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(left.Value, right.Value)
 						: string.Equals(left.Value, right.Value, StringComparison.Ordinal)
 				);
 		}
@@ -53,7 +53,7 @@ internal readonly record struct DiagnosticsDocumentKey(bool IsLocalPath, string 
 		{
 			return HashCode.Combine(
 				key.IsLocalPath,
-				key.IsLocalPath ? LocalPathRules.DefaultComparer.GetHashCode(key.Value) : StringComparer.Ordinal.GetHashCode(key.Value)
+				key.IsLocalPath ? LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.GetHashCode(key.Value) : StringComparer.Ordinal.GetHashCode(key.Value)
 			);
 		}
 	}

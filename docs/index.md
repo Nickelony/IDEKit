@@ -1,7 +1,7 @@
 # Nickelony IDE and language tooling
 
-Documentation for the `Nickelony.IDEKit.*`, `Nickelony.LanguageServer.*`, `Nickelony.KeyBindings.*`, and
-`Nickelony.QuickPick.*` package families, and for `Nickelony.Matching`:
+Documentation for the `Nickelony.IDEKit.*`, `Nickelony.LanguageServer.*`, `Nickelony.KeyBindings.*`,
+`Nickelony.QuickPick.*`, and `Nickelony.Toolkit.*` package families, and for `Nickelony.Matching`:
 
 - `Nickelony.IDEKit.*` supplies the editor-neutral text and language-feature contracts, document authority,
   and the WPF and Avalonia editor bindings.
@@ -11,6 +11,8 @@ Documentation for the `Nickelony.IDEKit.*`, `Nickelony.LanguageServer.*`, `Nicke
   Avalonia adapters, for any application with a command surface.
 - `Nickelony.QuickPick.*` supplies a toolkit-neutral quick pick for a command palette or a quick open, with WPF and
   Avalonia windows, for any application. `Nickelony.Matching` supplies the fuzzy matching that it ranks with.
+- `Nickelony.Toolkit.*` supplies leaf packages for any application, such as `Nickelony.Toolkit.LocalPaths`, which
+  normalizes and compares local file-system paths.
 
 The guides cover the model, the lifecycles, and the deliberate trade-offs. The API reference is generated from
 the XML documentation in the source, so a member's parameters, returns, exceptions, and remarks appear on its

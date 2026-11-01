@@ -14,7 +14,6 @@ global using Nickelony.IDEKit.Core.LineStatus;
 global using Nickelony.IDEKit.Core.Media;
 global using Nickelony.IDEKit.Core.Navigation;
 global using Nickelony.IDEKit.Core.Notifications;
-global using Nickelony.IDEKit.Core.Paths;
 global using Nickelony.IDEKit.Core.Requests;
 global using Nickelony.IDEKit.Core.Scanning;
 global using Nickelony.IDEKit.Core.Text;

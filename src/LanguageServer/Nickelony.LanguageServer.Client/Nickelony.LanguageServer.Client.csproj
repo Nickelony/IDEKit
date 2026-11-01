@@ -31,6 +31,6 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<Compile Include="..\..\..\shared\Infrastructure\Paths\LocalPathRules.cs" Link="Infrastructure\Paths\LocalPathRules.cs" />
+		<ProjectReference Include="..\..\Toolkit\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
 	</ItemGroup>
 </Project>

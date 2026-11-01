@@ -1,6 +1,4 @@
-using Nickelony.Infrastructure;
-
-namespace Nickelony.IDEKit.Core.Paths;
+namespace Nickelony.Toolkit.LocalPaths;
 
 /// <summary>Selects the comparison used for local file-system identity paths.</summary>
 /// <param name="IgnoreCase"><see langword="true"/> to compare identity paths case-insensitively.</param>

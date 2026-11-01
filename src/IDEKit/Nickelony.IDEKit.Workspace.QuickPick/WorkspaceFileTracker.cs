@@ -1,5 +1,5 @@
 using Nickelony.IDEKit.Core.Callbacks;
-using Nickelony.IDEKit.Core.Paths;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.IDEKit.FileWatching;
 using Nickelony.QuickPick;
 

@@ -19,10 +19,6 @@ other area document themselves.
 - **A plan converts the line terminators of a snapshot without copying it.** `LineTerminatorPlanner` returns one
   edit per terminator of another style, so a binding applies a conversion as one batch. `Mixed` and `None` name no
   single terminator, so a plan for them throws.
-- **A local path is an identity**, so `LocalPath.Normalize` accepts only a fully qualified path and rejects a
-  relative one instead of resolving it against the process's current directory. The result keeps the input
-  casing; compare normalized paths with a `LocalPathComparisonPolicy`, and test containment with
-  `LocalPath.IsDirectoryOrDescendant`, which matches only at a directory separator.
 - **Indentation, trailing-whitespace trimming, and line-comment toggling recognize spaces and tabs only**, so any
   other Unicode whitespace is content; comment scanning, auto-closing, and range anchoring follow
   `char.IsWhiteSpace`.

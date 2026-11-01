@@ -16,7 +16,7 @@ dotnet add package Nickelony.IDEKit.Workspace.QuickPick --prerelease
 ```
 
 ```csharp
-using Nickelony.IDEKit.Core.Paths;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.IDEKit.Workspace.QuickPick;
 using Nickelony.QuickPick;
 

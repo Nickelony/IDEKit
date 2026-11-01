@@ -1,5 +1,5 @@
 using System.Globalization;
-using Nickelony.IDEKit.Core.Paths;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.IDEKit.LanguageFeatures.Controllers.DocumentSymbols;
 using Nickelony.IDEKit.LanguageFeatures.WorkspaceSymbols;
 using Nickelony.QuickPick;

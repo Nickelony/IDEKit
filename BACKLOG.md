@@ -179,8 +179,8 @@ the document version policy is internal and starts at 1. Promote each when a hos
 **P3 · feature · trigger-gated**
 
 The provider compares document paths through `LanguageServerFeatureProviderOptions.PathComparison`, but the
-client keys its diagnostics payloads and normalizes its `initialize` roots with the shared path rules, which
-read their case default from the operating system once per process. Core's `LocalPath.NormalizeRoots` and
+client keys its diagnostics payloads and normalizes its `initialize` roots with the path rules, which
+read their case default from the operating system once per process. `LocalPath.NormalizeRoots` and
 `LocalPathComparisonPolicy` already take an explicit policy, so the gap is a per-client policy that the client
 honors as the provider does. It lands when a multi-client or case-sensitive-volume host appears.
 

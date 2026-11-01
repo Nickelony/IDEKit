@@ -38,16 +38,12 @@ Lever A extends to shared helpers:
 - The `#if QUICKPICKFAMILY` header of such a primitive selects the slice namespace and `public` for Core, and the
   flat `Nickelony.QuickPick` namespace and `internal` for the family; the tests of Core cover the one body
   ([one home for a rule](ArchitectureGuide.md#one-home-for-a-rule)).
-- A helper that stays linked source across packages lives in an internal-helper home of `shared/`: the
-  local-path rules in `shared/Infrastructure/Paths/` are the worked example.
 - A helper that only the language-features bindings use, such as `CompletionWindowSizing`, is editor source of its
   slice: it sits in `shared/Editor.LanguageFeatures/Completion/` and declares the binding namespace in its `#if`
   header.
 - Every helper that stays linked has a direct test in an assembly that compiles it.
-- An `internal` helper in an internal-helper home declares the flat `Nickelony.Infrastructure` namespace in
-  every package that compiles it, so it has one identity instead of a folder-derived one. An internal helper
-  that belongs to one editor feature takes that feature's binding namespace through an `#if` header instead
-  (`MarkedLineWalker` in `...LineStatus`).
+- An `internal` helper that belongs to one editor feature takes that feature's binding namespace through an
+  `#if` header (`MarkedLineWalker` in `...LineStatus`).
 - A **public** type takes its feature's binding namespace through an `#if` header, so the type compiled
   into both bindings does not collide (`CS0433`) for a consumer that references both; `UiDispatcher` in
   `...Threading` is the worked example.

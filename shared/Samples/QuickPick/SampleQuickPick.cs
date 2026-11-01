@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Nickelony.IDEKit.Core.Media;
 using Nickelony.IDEKit.Core.Navigation;
-using Nickelony.IDEKit.Core.Paths;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.IDEKit.Core.Threading;
 using Nickelony.IDEKit.LanguageFeatures.Controllers.DocumentSymbols;
 using Nickelony.IDEKit.LanguageFeatures.Controllers.Navigation;

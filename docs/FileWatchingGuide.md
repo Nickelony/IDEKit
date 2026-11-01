@@ -4,7 +4,7 @@
 and reconciles the changes missed while a watcher was unavailable. This guide owns the debounce and retry
 policy, the supervisor and its recovery, the snapshot tracker, and the seams that substitute the engine.
 
-The package references only `Nickelony.IDEKit.Core`, for the local-path comparison, so a host adopts file
+The package references only `Nickelony.Toolkit.LocalPaths`, for the local-path comparison, so a host adopts file
 watching without an editor or UI-framework dependency. `Nickelony.LanguageServer.Provider` builds its workspace
 watching on it, and `Nickelony.IDEKit.Workspace.QuickPick` builds the file list of its quick open on it. The reload coordinator of
 `Workspace` takes paths and no batch, so a host connects a batch to it itself, as

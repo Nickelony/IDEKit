@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Logging;
-using Nickelony.Infrastructure;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.LanguageServer.Client.Tests;
 
@@ -167,7 +167,7 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task DiagnosticsCoalescer_CoalescesWindowsFileUrisThatDifferOnlyByCase()
 	{
-		if (!LocalPathRules.IgnoresCaseByDefault)
+		if (!LocalPathComparisonPolicy.ForCurrentPlatform.IgnoreCase)
 			Assert.Inconclusive("The test requires case-insensitive local-path identity on the current host.");
 
 		using var client = new LanguageServerClient(

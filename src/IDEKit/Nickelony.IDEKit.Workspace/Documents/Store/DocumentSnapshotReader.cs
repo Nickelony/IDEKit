@@ -1,5 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
-using Nickelony.IDEKit.Core.Paths;
+using Nickelony.Toolkit.LocalPaths;
 using static Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentResultFactory;
 
 namespace Nickelony.IDEKit.Workspace.Documents;

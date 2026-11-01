@@ -1,4 +1,4 @@
-using Nickelony.Infrastructure;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.LanguageServer.Client.Tests;
 
@@ -13,8 +13,8 @@ public sealed class WorkspaceRootsTests
 
 		var roots = WorkspaceRoots.Create([rawPrimary, rawSecondary]);
 
-		string primary = LocalPathRules.Normalize(rawPrimary);
-		string secondary = LocalPathRules.Normalize(rawSecondary);
+		string primary = LocalPath.Normalize(rawPrimary);
+		string secondary = LocalPath.Normalize(rawSecondary);
 
 		Assert.AreSequenceEqual([primary, secondary], roots.Paths);
 		Assert.HasCount(2, roots.Folders);

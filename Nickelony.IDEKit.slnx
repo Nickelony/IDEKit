@@ -53,6 +53,10 @@
 		<Project Path="src/QuickPick/Nickelony.QuickPick.Wpf/Nickelony.QuickPick.Wpf.csproj" />
 	</Folder>
 
+	<Folder Name="/src/Toolkit/">
+		<Project Path="src/Toolkit/Nickelony.Toolkit.LocalPaths/Nickelony.Toolkit.LocalPaths.csproj" />
+	</Folder>
+
 	<Folder Name="/samples/">
 		<Project Path="samples/Nickelony.Samples.Avalonia/Nickelony.Samples.Avalonia.csproj" />
 		<Project Path="samples/Nickelony.Samples.Wpf/Nickelony.Samples.Wpf.csproj" />
@@ -119,5 +123,9 @@
 		<Project Path="tests/QuickPick/Nickelony.QuickPick.CommandsOnly.Tests/Nickelony.QuickPick.CommandsOnly.Tests.csproj" />
 		<Project Path="tests/QuickPick/Nickelony.QuickPick.Tests/Nickelony.QuickPick.Tests.csproj" />
 		<Project Path="tests/QuickPick/Nickelony.QuickPick.Wpf.Tests/Nickelony.QuickPick.Wpf.Tests.csproj" />
+	</Folder>
+
+	<Folder Name="/tests/Toolkit/">
+		<Project Path="tests/Toolkit/Nickelony.Toolkit.LocalPaths.Tests/Nickelony.Toolkit.LocalPaths.Tests.csproj" />
 	</Folder>
 </Solution>

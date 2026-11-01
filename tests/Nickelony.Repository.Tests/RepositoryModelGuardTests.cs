@@ -55,24 +55,6 @@ public sealed class RepositoryModelGuardTests
 	}
 
 	[TestMethod]
-	public void AnInternalHelperFileDeclaresTheFlatInfrastructureNamespace()
-	{
-		string[] folders = [.. RepositoryModel.InternalHelperFolders];
-
-		Assert.IsNotEmpty(folders, $"{nameof(RepositoryModel.SharedHomes)} marks no home as an internal-helper folder.");
-
-		bool declared = RepositoryModel
-			.SourcePathsUnder(folders)
-			.Any(path => RepositoryModel.Source(path).Namespaces().Contains(RepositoryModel.FlatInfrastructureNamespace, StringComparer.Ordinal));
-
-		Assert.IsTrue(
-			declared,
-			$"No file of {string.Join(", ", folders)} declares the namespace '{RepositoryModel.FlatInfrastructureNamespace}'. "
-				+ $"If the namespace was renamed, update {nameof(RepositoryModel.FlatInfrastructureNamespace)}."
-		);
-	}
-
-	[TestMethod]
 	public void EveryFlatNamespaceFamilyHoldsALibraryProject()
 	{
 		Assert.IsNotEmpty(RepositoryModel.FlatNamespacePackages, "No library sits in a family folder whose packages declare one flat namespace.");

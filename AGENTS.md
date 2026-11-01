@@ -33,6 +33,7 @@
 - `src/KeyBindings/` - the key-binding packages (`Nickelony.KeyBindings.*`).
 - `src/QuickPick/` - the quick-pick packages (`Nickelony.QuickPick.*`), which a host without an editor can take.
 - `src/Matching/` - the fuzzy matcher (`Nickelony.Matching`), which references nothing.
+- `src/Toolkit/` - the toolkit packages (`Nickelony.Toolkit.*`), which any application can take.
 - `samples/` - the runnable sample hosts, one per editor engine, over the source they share in `shared/Samples/`. A sample
   is neither packed nor referenced by a library.
 - `shared/` - product source that more than one project compiles. `docs/` - the guides, published as a DocFX

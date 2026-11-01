@@ -2,7 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using Nickelony.Infrastructure;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.LanguageServer.Client.Tests;
 
@@ -156,7 +156,7 @@ public sealed class InitializeParamsBuilderTests
 		IReadOnlyList<WorkspaceFolder> workspaceFolders = initializeParams.WorkspaceFolders!;
 		JsonElement initializationOptions = ToElement(initializeParams.InitializationOptions);
 
-		string expectedWorkspaceRoot = LocalPathRules.Normalize(rawWorkspaceRoot);
+		string expectedWorkspaceRoot = LocalPath.Normalize(rawWorkspaceRoot);
 
 		Assert.HasCount(1, workspaceFolders);
 		Assert.AreEqual(expectedWorkspaceRoot, initializationOptions.GetProperty("workspace").GetString());
@@ -173,8 +173,8 @@ public sealed class InitializeParamsBuilderTests
 
 		IReadOnlyList<WorkspaceFolder> workspaceFolders = initializeParams.WorkspaceFolders!;
 
-		string expectedPrimaryRoot = LocalPathRules.Normalize(TestPaths.Root);
-		string expectedSecondaryRoot = LocalPathRules.Normalize(TestPaths.SecondaryRoot);
+		string expectedPrimaryRoot = LocalPath.Normalize(TestPaths.Root);
+		string expectedSecondaryRoot = LocalPath.Normalize(TestPaths.SecondaryRoot);
 
 		Assert.HasCount(2, workspaceFolders);
 		Assert.AreEqual(DocumentUriConversion.CreateFileUri(expectedPrimaryRoot), initializeParams.RootUri);
@@ -212,9 +212,9 @@ public sealed class InitializeParamsBuilderTests
 			}
 		);
 
-		Assert.AreSequenceEqual([LocalPathRules.Normalize(rawPrimary), LocalPathRules.Normalize(rawSecondary)], capabilityRoots);
+		Assert.AreSequenceEqual([LocalPath.Normalize(rawPrimary), LocalPath.Normalize(rawSecondary)], capabilityRoots);
 
-		Assert.AreSequenceEqual([LocalPathRules.Normalize(rawPrimary), LocalPathRules.Normalize(rawSecondary)], initializationRoots);
+		Assert.AreSequenceEqual([LocalPath.Normalize(rawPrimary), LocalPath.Normalize(rawSecondary)], initializationRoots);
 	}
 
 	[TestMethod]

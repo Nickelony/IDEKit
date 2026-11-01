@@ -10,6 +10,8 @@ as follows:
 - `Nickelony.KeyBindings.*` holds a command and shortcut system that references nothing outside its own family.
 - `Nickelony.QuickPick.*` and `Nickelony.Matching` hold a quick pick for a command palette or a quick open, and the
   fuzzy matching it ranks with. They reference nothing outside their own family.
+- `Nickelony.Toolkit.*` holds leaf packages that any application can take, such as `Nickelony.Toolkit.LocalPaths`.
+  A Toolkit package references no IDEKit or LanguageServer package.
 
 ## Tiers
 
@@ -44,14 +46,14 @@ holds one job: a host that only stores documents takes no quick-pick or file-wat
 from taking more than it uses, and they keep a lower package from changing because a higher one does:
 
 - A LanguageServer package reaches IDEKit only through Core, LanguageFeatures and a neutral leaf that
-  references only Core (`FileWatching`), so a language-server host takes no editor engine and no controller.
+  references no editor package (`FileWatching`), so a language-server host takes no editor engine and no controller.
 - An editor binding never references a LanguageServer package, so a host that wants an editor control takes no
   language server.
 - A KeyBindings package references KeyBindings packages only, so the command system works in any application.
 - A QuickPick package references QuickPick packages and `Nickelony.Matching` only, so a command palette works in
   any application, with no editor and no IDEKit package.
-- A package that serves one narrow job, such as the language-server client, the process runner or the fuzzy
-  matcher, references nothing.
+- A package that serves one narrow job, such as the process runner, the fuzzy matcher or the local-path rules,
+  references nothing. The language-server client takes the local-path rules and no other package.
 - Only `Nickelony.IDEKit.Workspace.Views` references `Nickelony.IDEKit.Workspace`: an editor binding takes no
   document authority, so the engine-free `WorkspaceDocumentTextViewBase` of `Workspace.Views` connects an
   editor to the store, and a host derives its editor view from it.
@@ -59,7 +61,7 @@ from taking more than it uses, and they keep a lower package from changing becau
   `WorkspaceEdit` to the tracked documents and `WorkspaceDocumentSynchronizer` mirrors the documents that have a
   view to an `IDocumentSynchronizationTarget`, such as a language server.
 - The `GuardNoWorkspacePackageReferences` target of `Directory.Build.targets` fails the build of an IDEKit,
-  KeyBindings, QuickPick or Matching package other than `Nickelony.IDEKit.Workspace.Views` that references
+  KeyBindings, QuickPick, Toolkit or Matching package other than `Nickelony.IDEKit.Workspace.Views` that references
   `Nickelony.IDEKit.Workspace`, and the tier rules keep the LanguageServer packages away.
 
 The `Repository` guard tests keep these references honest. `ProjectReferenceGuardTests` holds the table of
@@ -75,7 +77,7 @@ of each area, and the namespaces are the inventory:
 - The host-facing engines that bindings and hosts call, such as comment scanning and planning, auto-closing,
   formatting and indentation, identifiers, find and replace, diffing, highlighting rules, bookmarks, line
   status and navigation.
-- The engine-free primitives that several packages share, such as threading, request coordination, local paths,
+- The engine-free primitives that several packages share, such as threading, request coordination,
   color, validation, callback containment and change notifications.
 
 The quick pick is not an editor feature: its controller needs the synchronization context of the thread that
@@ -154,7 +156,7 @@ which follow from how a consumer uses a package:
 - An IDEKit package that holds several features has one namespace per slice, and each namespace mirrors a
   folder. The slice name is the same in every tier, and a host that uses a feature imports that feature's
   namespaces from each package it takes.
-- A LanguageServer, KeyBindings, QuickPick or Matching package has one namespace, because a host uses it as a
+- A LanguageServer, KeyBindings, QuickPick, Matching or Toolkit package has one namespace, because a host uses it as a
   whole. Its folders express slice ownership and layering only, apart from the two second namespaces named below.
 
 A narrow IDEKit package with one concept, such as TextMate or Processes, keeps all its files in one
@@ -235,9 +237,10 @@ which side a file uses.
 
 ## One home for a rule
 
-A rule that two families need lives in a package both reference. Where one family must not reference the other
-(the client references no project, so it cannot take Core), the rule lives in one internal source file under a
-neutral `shared/` folder that both compile, never in two hand-kept copies that drift apart.
+A rule that two families need lives in a package both reference, never in two hand-kept copies that drift apart.
+Where one family must not reference the other (the client takes no editor package, so it cannot take Core), the
+rule lives in a leaf package that references nothing: the local-path identity rules are in
+`Nickelony.Toolkit.LocalPaths`, and `DocumentUriConversion` in the client presents their file-URI side.
 
 A primitive that a standalone family needs from Core is not shared by a reference, because the family references
 nothing outside itself. Its source sits in `shared/Primitives/` and both compile it: Core declares the public type in
@@ -248,21 +251,14 @@ Core's type is the only public copy, so a host that takes Core and the family se
 and the tests of Core cover the one body. A body that names a Core type the family cannot see compiles through an
 alias in the header of its file: the debouncer reads the dispatcher of the family as its `IUiDispatcher`.
 
-Source is linked across packages in two cases only: a helper is needed by two packages that no package both
-reference could hold, as `LocalPathRules` is for Core and Client, and a primitive of Core is needed by a standalone
-family, as above. Every other helper that several packages need is public API of the lowest package they reference,
+Source is linked across packages only for a primitive of Core that a standalone family needs, as above. Every
+other helper that several packages need is public API of the lowest package they reference,
 with a direct test, because a shipped package reads no other package's internals.
 
 A helper with state or logic, such as a gate, is public API of that package whoever calls it, and a type with a
 host-facing role compiles once, in that package. A helper that names an engine type compiles once per engine, in
 the base binding, which declares it in its `Media` namespace, and the feature bindings reach it through the public
 `ToBrush` and `ToColor` conversions.
-
-Each linked helper of an internal-helper home declares the one flat `Nickelony.Infrastructure` namespace, so it
-has a single identity in every assembly that compiles it. The local-path identity rules are the worked example:
-`shared/Infrastructure/Paths/LocalPathRules.cs` compiles into Core and Client, Core's `LocalPath` and
-`LocalPathComparisonPolicy` present it to a host, and the client's `DocumentUriConversion` presents its
-file-URI side.
 
 ## Internals
 

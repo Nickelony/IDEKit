@@ -14,7 +14,7 @@ internal static class RepositoryModel
 	private static readonly string[] s_projectFolders = ["src", "samples", "tests"];
 
 	// The folders of the families whose packages declare one flat namespace each.
-	private static readonly string[] s_flatNamespaceFolders = ["src/LanguageServer/", "src/KeyBindings/", "src/QuickPick/", "src/Matching/"];
+	private static readonly string[] s_flatNamespaceFolders = ["src/LanguageServer/", "src/KeyBindings/", "src/QuickPick/", "src/Matching/", "src/Toolkit/"];
 
 	private static readonly Lazy<IReadOnlyList<ProjectFile>> s_projects = new(LoadProjects);
 
@@ -26,9 +26,6 @@ internal static class RepositoryModel
 
 	/// <summary>The provider framework, which every language package builds on.</summary>
 	internal const string ProviderPackage = "Nickelony.LanguageServer.Provider";
-
-	/// <summary>The one flat namespace that every file of an internal-helper folder declares.</summary>
-	internal const string FlatInfrastructureNamespace = "Nickelony.Infrastructure";
 
 	/// <summary>The folder below which each subfolder is one shared test tree of the editor bindings.</summary>
 	internal const string SharedTreesFolder = "tests/IDEKit/Shared";
@@ -52,14 +49,6 @@ internal static class RepositoryModel
 		new(Folder: "shared/Editor.LanguageFeatures", Kind: SharedHomeKind.Editor, Suffix: ".LanguageFeatures", FolderDerived: true),
 		new(Folder: "shared/Editor.Markdown", Kind: SharedHomeKind.Editor, Suffix: ".Markdown", FolderDerived: true),
 		new(Folder: "shared/Editor.TextMate", Kind: SharedHomeKind.Editor, Suffix: ".TextMate", FolderDerived: true),
-
-		new(
-			Folder: "shared/Infrastructure",
-			Kind: SharedHomeKind.Neutral,
-			Suffix: FlatInfrastructureNamespace,
-			FolderDerived: false,
-			InternalHelpers: true
-		),
 
 		new(Folder: "shared/KeyBindings", Kind: SharedHomeKind.KeyBindings, Suffix: "", FolderDerived: true),
 		new(Folder: "shared/Primitives", Kind: SharedHomeKind.Primitive, Suffix: "", FolderDerived: true, SelectsVisibility: true),
@@ -91,12 +80,6 @@ internal static class RepositoryModel
 
 		new(Folder: "tests/TestSupport", Kind: SharedHomeKind.Neutral, Suffix: "Nickelony.Testing", FolderDerived: false),
 	];
-
-	/// <summary>
-	/// The folders of <c>shared/</c> that hold internal helpers: source that several assemblies compile and no host sees, so each file declares
-	/// internal types only. Every file in these folders declares the flat <c>Nickelony.Infrastructure</c> namespace.
-	/// </summary>
-	internal static IEnumerable<string> InternalHelperFolders => SharedHomes.Where(home => home.InternalHelpers).Select(home => home.Folder);
 
 	/// <summary>
 	/// The IDEKit folders and the folders of a shared editor home, as repository paths, whose files declare internal types only and so keep
@@ -155,7 +138,7 @@ internal static class RepositoryModel
 	internal static IReadOnlyList<ProjectFile> LanguagePackages => s_languagePackages.Value;
 
 	/// <summary>
-	/// The libraries that declare one flat namespace per package: the LanguageServer, KeyBindings, QuickPick and Matching families.
+	/// The libraries that declare one flat namespace per package: the LanguageServer, KeyBindings, QuickPick, Matching and Toolkit families.
 	/// </summary>
 	/// <remarks>Reading the list fails when the folder of a family holds no library.</remarks>
 	internal static IReadOnlyList<ProjectFile> FlatNamespacePackages => s_flatNamespacePackages.Value;

@@ -1,6 +1,6 @@
-namespace Nickelony.IDEKit.Core.Tests;
+namespace Nickelony.Toolkit.LocalPaths.Tests;
 
-/// <summary>Covers how a folder is described by its path below the workspace root that holds it.</summary>
+/// <summary>Covers how a folder is described by its path below the root folder that holds it.</summary>
 [TestClass]
 public sealed class LocalPathDescribeFolderTests
 {

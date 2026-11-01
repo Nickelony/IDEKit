@@ -1,8 +1,6 @@
-using Nickelony.Infrastructure;
+namespace Nickelony.Toolkit.LocalPaths.Tests;
 
-namespace Nickelony.IDEKit.Core.Tests;
-
-/// <summary>Pins the local-path identity rules that Core and Client compile from one source file.</summary>
+/// <summary>Pins the local-path identity rules.</summary>
 [TestClass]
 public sealed class LocalPathRulesTests
 {
@@ -60,10 +58,10 @@ public sealed class LocalPathRulesTests
 	public void Normalize_ARelativePath_ThrowsInsteadOfBindingToTheCurrentDirectory()
 	{
 		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() =>
-			LocalPathRules.Normalize(Path.Combine("relative", "file.txt"), "workspacePath")
+			LocalPathRules.Normalize(Path.Combine("relative", "file.txt"), "relativePath")
 		);
 
-		Assert.AreEqual("workspacePath", exception.ParamName);
+		Assert.AreEqual("relativePath", exception.ParamName);
 		Assert.Contains("must be fully qualified", exception.Message);
 	}
 
@@ -107,10 +105,10 @@ public sealed class LocalPathRulesTests
 		Assert.HasCount(2, LocalPathRules.NormalizeRoots(roots, StringComparer.Ordinal, "roots"));
 
 		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() =>
-			LocalPathRules.NormalizeRoots(roots, StringComparer.OrdinalIgnoreCase, "workspaceRoots")
+			LocalPathRules.NormalizeRoots(roots, StringComparer.OrdinalIgnoreCase, "rootFolders")
 		);
 
-		Assert.AreEqual("workspaceRoots", exception.ParamName);
+		Assert.AreEqual("rootFolders", exception.ParamName);
 		Assert.Contains("duplicate path", exception.Message);
 	}
 
@@ -121,10 +119,10 @@ public sealed class LocalPathRulesTests
 	public void NormalizeRoots_ABlankOrRelativeRoot_ThrowsWithTheCallersParameterName(string root)
 	{
 		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() =>
-			LocalPathRules.NormalizeRoots([Path.Combine(s_root, "ok"), root], StringComparer.Ordinal, "workspaceRoots")
+			LocalPathRules.NormalizeRoots([Path.Combine(s_root, "ok"), root], StringComparer.Ordinal, "rootFolders")
 		);
 
-		Assert.AreEqual("workspaceRoots", exception.ParamName);
+		Assert.AreEqual("rootFolders", exception.ParamName);
 	}
 
 	[TestMethod]

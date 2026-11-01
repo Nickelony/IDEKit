@@ -62,18 +62,18 @@ public sealed class MemberModifierGuardTests
 		"null guards in non-public members",
 
 		(
-			"shared/Infrastructure/Paths/LocalPathRules.cs: LocalPathRules.Normalize",
+			"shared/Primitives/Requests/LatestRequestGate.cs: LatestRequestGate.RunCoreAsync",
+			"The public entry points forward to this asynchronous member, so the guard faults the task they return."
+		),
+
+		(
+			"src/Toolkit/Nickelony.Toolkit.LocalPaths/LocalPathRules.cs: LocalPathRules.Normalize",
 			"Public members forward their argument to this member, which names the caller's argument expression."
 		),
 
 		(
-			"shared/Infrastructure/Paths/LocalPathRules.cs: LocalPathRules.NormalizeRoots",
+			"src/Toolkit/Nickelony.Toolkit.LocalPaths/LocalPathRules.cs: LocalPathRules.NormalizeRoots",
 			"Public members forward their arguments to this member, which names the caller's argument expression."
-		),
-
-		(
-			"shared/Primitives/Requests/LatestRequestGate.cs: LatestRequestGate.RunCoreAsync",
-			"The public entry points forward to this asynchronous member, so the guard faults the task they return."
 		),
 
 		(

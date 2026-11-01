@@ -1,14 +1,13 @@
 using System.Runtime.CompilerServices;
 
-namespace Nickelony.Infrastructure;
+namespace Nickelony.Toolkit.LocalPaths;
 
 /// <summary>
-/// The local-path identity rules that Core and Client share: the platform's case default and the normalization of a path and of a root list.
+/// The local-path identity rules: the platform's case default and the normalization of a path and of a root list.
 /// </summary>
 /// <remarks>
-/// The rules compile into each package from this one source file, because Client references no other package and a rule kept in two copies drifts.
 /// A path is normalized for identity, so it must be fully qualified: resolving a relative path against the process's current directory would bind
-/// a document's identity to ambient process state.
+/// the path's identity to ambient process state.
 /// </remarks>
 internal static class LocalPathRules
 {
@@ -21,7 +20,7 @@ internal static class LocalPathRules
 	/// <summary>The comparer that applies the operating system's case default to normalized local paths.</summary>
 	internal static StringComparer DefaultComparer => IgnoresCaseByDefault ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
 
-	/// <summary>Normalizes a fully qualified local path into the one spelling used as document identity.</summary>
+	/// <summary>Normalizes a fully qualified local path into the one spelling used as its identity.</summary>
 	/// <param name="path">The fully qualified path to normalize.</param>
 	/// <param name="paramName">
 	/// The name the exceptions report for <paramref name="path"/>; the compiler fills it with the argument expression, so a caller that forwards
@@ -82,8 +81,8 @@ internal static class LocalPathRules
 		}
 	}
 
-	/// <summary>Validates and normalizes a list of workspace root directories.</summary>
-	/// <param name="rootPaths">The root directories to normalize.</param>
+	/// <summary>Validates and normalizes a list of root folders.</summary>
+	/// <param name="rootPaths">The root folders to normalize.</param>
 	/// <param name="comparer">The comparer that expresses the host's case policy, which decides what counts as a duplicate.</param>
 	/// <param name="paramName">The name the exceptions report for <paramref name="rootPaths"/>, which is the caller's own parameter.</param>
 	/// <returns>The normalized root paths in caller order.</returns>
@@ -92,7 +91,7 @@ internal static class LocalPathRules
 	/// <paramref name="rootPaths"/> contains a <see langword="null"/>, empty, whitespace-only, relative, or duplicate entry.
 	/// </exception>
 	/// <remarks>
-	/// An empty list is valid and models a folderless session. The returned paths preserve the caller's casing.
+	/// An empty list is valid and names no root folder. The returned paths preserve the caller's casing.
 	/// </remarks>
 	internal static string[] NormalizeRoots(IReadOnlyList<string> rootPaths, StringComparer comparer, string paramName)
 	{
@@ -107,15 +106,15 @@ internal static class LocalPathRules
 			string rootPath = rootPaths[i];
 
 			if (string.IsNullOrWhiteSpace(rootPath))
-				throw new ArgumentException("Workspace root directory paths must not be null, empty, or whitespace-only.", paramName);
+				throw new ArgumentException("Root folder paths must not be null, empty, or whitespace-only.", paramName);
 
 			if (!Path.IsPathFullyQualified(rootPath))
-				throw new ArgumentException($"The workspace root directory path '{rootPath}' must be fully qualified.", paramName);
+				throw new ArgumentException($"The root folder path '{rootPath}' must be fully qualified.", paramName);
 
 			string normalizedRootPath = Normalize(rootPath, paramName);
 
 			if (!seenRootPaths.Add(normalizedRootPath))
-				throw new ArgumentException($"The workspace root directory list contains the duplicate path '{normalizedRootPath}'.", paramName);
+				throw new ArgumentException($"The root folder list contains the duplicate path '{normalizedRootPath}'.", paramName);
 
 			normalizedRootPaths[i] = normalizedRootPath;
 		}

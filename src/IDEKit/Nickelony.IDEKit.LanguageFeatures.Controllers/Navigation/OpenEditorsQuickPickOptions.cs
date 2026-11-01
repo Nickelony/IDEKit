@@ -1,5 +1,5 @@
 using Nickelony.IDEKit.Core.Navigation;
-using Nickelony.IDEKit.Core.Paths;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.IDEKit.LanguageFeatures.Controllers.Navigation;
 

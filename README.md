@@ -11,7 +11,7 @@ a key-binding command surface, a quick pick for a command palette or a quick ope
 ### IDEKit editor toolkit (`Nickelony.IDEKit.*`)
 
 - **Dependency-free text primitives** - comment and string scanning, auto-closing, diffing, editing,
-  find/replace, pathing, and diagnostics.
+  find/replace, and diagnostics.
 - **Language-feature contracts** - completion, hover, signature help, code actions, diagnostics,
   document and workspace symbols, and snippet payloads as plain editor types.
 - **Document authority** - open, reload, rename, delete, and edit application over a file system,
@@ -38,6 +38,11 @@ a key-binding command surface, a quick pick for a command palette or a quick ope
   host, with no editor control involved.
 - **Fuzzy matching** - the subsequence scoring of the VS Code quick open and the word matching of its command
   palette, for any list that filters as the user types.
+
+### Toolkit for any application (`Nickelony.Toolkit.*`)
+
+- **Local paths** - normalize a local file-system path to one spelling and compare paths by the case rule of the
+  operating system, with nothing else referenced.
 
 ### Language-server family (`Nickelony.LanguageServer.*`)
 
@@ -199,6 +204,7 @@ diagram](#dependency-diagram) lists each package's references.
 | **Optional integrations** | [`Nickelony.IDEKit.AvalonEdit.Markdown`](src/IDEKit/AvalonEdit/Nickelony.IDEKit.AvalonEdit.Markdown/), [`Nickelony.IDEKit.AvalonEdit.TextMate`](src/IDEKit/AvalonEdit/Nickelony.IDEKit.AvalonEdit.TextMate/), [`Nickelony.IDEKit.AvaloniaEdit.Markdown`](src/IDEKit/AvaloniaEdit/Nickelony.IDEKit.AvaloniaEdit.Markdown/), [`Nickelony.IDEKit.AvaloniaEdit.TextMate`](src/IDEKit/AvaloniaEdit/Nickelony.IDEKit.AvaloniaEdit.TextMate/), [`Nickelony.IDEKit.Processes`](src/IDEKit/Nickelony.IDEKit.Processes/) | Leaf packages for a specific feature; each is optional. `Nickelony.IDEKit.Processes` has no editor dependency. |
 | **Command surface** (separate family, toolkit-neutral) | [`Nickelony.KeyBindings`](src/KeyBindings/Nickelony.KeyBindings/), [`Nickelony.KeyBindings.Wpf`](src/KeyBindings/Nickelony.KeyBindings.Wpf/), [`Nickelony.KeyBindings.Avalonia`](src/KeyBindings/Nickelony.KeyBindings.Avalonia/) | Command catalog, key bindings, persisted overrides, validation, rebinding, and key dispatch for any application with a command surface. |
 | **Quick pick** (separate family, toolkit-neutral) | [`Nickelony.QuickPick`](src/QuickPick/Nickelony.QuickPick/), [`Nickelony.QuickPick.Wpf`](src/QuickPick/Nickelony.QuickPick.Wpf/), [`Nickelony.QuickPick.Avalonia`](src/QuickPick/Nickelony.QuickPick.Avalonia/), [`Nickelony.Matching`](src/Matching/Nickelony.Matching/) | A command palette or a quick open for any application: the controller, its WPF and Avalonia windows, and the fuzzy matching it ranks with. |
+| **Toolkit** (separate family, no editor) | [`Nickelony.Toolkit.LocalPaths`](src/Toolkit/Nickelony.Toolkit.LocalPaths/) | Path normalization and case-aware path comparison for any application. |
 | **Experimental extras** | [`Nickelony.IDEKit.JsonSchema`](src/IDEKit/Nickelony.IDEKit.JsonSchema/) | JSON Schema **vocabulary index**, not a validator or context-aware completion engine. |
 | **Language-server packages** | [`Nickelony.LanguageServer.Provider.Abstractions`](src/LanguageServer/Nickelony.LanguageServer.Provider.Abstractions/), [`Nickelony.LanguageServer.Client`](src/LanguageServer/Nickelony.LanguageServer.Client/), [`Nickelony.LanguageServer.Provider`](src/LanguageServer/Nickelony.LanguageServer.Provider/), [`Nickelony.LanguageServer.Lua`](src/LanguageServer/Nickelony.LanguageServer.Lua/), [`Nickelony.LanguageServer.Roslyn`](src/LanguageServer/Nickelony.LanguageServer.Roslyn/) | The provider contract, an LSP client, a provider framework, a Lua provider, and a Roslyn provider for C# and Visual Basic. |
 
@@ -254,13 +260,13 @@ prefix, and the language-server group also drops `LanguageServer.`; any other na
 IDEKit foundations and leaves:
   IDEKit.Core                          no references (UI-framework-free leaf)
   IDEKit.LanguageFeatures              -> IDEKit.Core
-  IDEKit.LanguageFeatures.Controllers  -> IDEKit.Core, IDEKit.LanguageFeatures, Matching, QuickPick, Logging
+  IDEKit.LanguageFeatures.Controllers  -> IDEKit.Core, IDEKit.LanguageFeatures, Matching, QuickPick, Toolkit.LocalPaths, Logging
   IDEKit.Markdown                      -> IDEKit.Core, Markdig, Logging
   IDEKit.TextMate                      -> IDEKit.Core, Logging
-  IDEKit.FileWatching                  -> IDEKit.Core, Logging
-  IDEKit.Workspace                     -> IDEKit.Core
-  IDEKit.Workspace.QuickPick           -> IDEKit.Core, IDEKit.FileWatching, QuickPick
-  IDEKit.Workspace.Views               -> IDEKit.Core, IDEKit.LanguageFeatures, IDEKit.Workspace
+  IDEKit.FileWatching                  -> Toolkit.LocalPaths, Logging
+  IDEKit.Workspace                     -> IDEKit.Core, Toolkit.LocalPaths
+  IDEKit.Workspace.QuickPick           -> IDEKit.Core, IDEKit.FileWatching, QuickPick, Toolkit.LocalPaths
+  IDEKit.Workspace.Views               -> IDEKit.Core, IDEKit.LanguageFeatures, IDEKit.Workspace, Toolkit.LocalPaths
   IDEKit.Processes                     no references
   IDEKit.JsonSchema                    no references (experimental)
 
@@ -282,11 +288,14 @@ QuickPick packages:
   QuickPick.Wpf                        -> QuickPick, Matching (WPF)
   QuickPick.Avalonia                   -> QuickPick, Matching, Avalonia
 
+Toolkit packages:
+  Toolkit.LocalPaths                   no references
+
 Language-server packages:
   Provider.Abstractions                -> IDEKit.LanguageFeatures
-  Client                               -> StreamJsonRpc, Logging (no editor dependency)
-  Provider                             -> Provider.Abstractions, Client, IDEKit.Core, IDEKit.FileWatching, IDEKit.LanguageFeatures, Logging
-  Lua                                  -> Provider, IDEKit.Core, IDEKit.FileWatching
+  Client                               -> Toolkit.LocalPaths, StreamJsonRpc, Logging (no editor dependency)
+  Provider                             -> Provider.Abstractions, Client, IDEKit.Core, IDEKit.FileWatching, IDEKit.LanguageFeatures, Toolkit.LocalPaths, Logging
+  Lua                                  -> Provider, IDEKit.Core, IDEKit.FileWatching, Toolkit.LocalPaths
   Roslyn                               -> Provider, Client, IDEKit.Core, IDEKit.FileWatching
 ```
 

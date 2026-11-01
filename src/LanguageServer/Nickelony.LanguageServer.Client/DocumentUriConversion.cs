@@ -1,4 +1,4 @@
-using Nickelony.Infrastructure;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.LanguageServer.Client;
 
@@ -33,7 +33,7 @@ public static class DocumentUriConversion
 	public static string CreateFileUri(string filePath)
 	{
 		ArgumentNullException.ThrowIfNull(filePath);
-		return BuildFileUri(LocalPathRules.Normalize(filePath));
+		return BuildFileUri(LocalPath.Normalize(filePath));
 	}
 
 	/// <summary>Tries to extract and normalize a local file path from a file URI.</summary>
@@ -123,7 +123,7 @@ public static class DocumentUriConversion
 		if (localPath.Length >= 3 && localPath[0] is '/' or '\\' && char.IsAsciiLetter(localPath[1]) && localPath[2] == ':')
 			localPath = localPath[1..];
 
-		return LocalPathRules.Normalize(localPath);
+		return LocalPath.Normalize(localPath);
 	}
 
 	/// <summary>Reports whether a file-URI host names the local machine rather than a remote authority.</summary>

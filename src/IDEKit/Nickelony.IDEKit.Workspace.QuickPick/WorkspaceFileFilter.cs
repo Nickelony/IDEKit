@@ -1,5 +1,5 @@
 using System.IO.Enumeration;
-using Nickelony.IDEKit.Core.Paths;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.IDEKit.Workspace.QuickPick;
 

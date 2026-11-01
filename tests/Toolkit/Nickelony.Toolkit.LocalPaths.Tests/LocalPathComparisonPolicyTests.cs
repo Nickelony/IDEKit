@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Nickelony.IDEKit.Core.Tests;
+namespace Nickelony.Toolkit.LocalPaths.Tests;
 
 [TestClass]
 public sealed class LocalPathComparisonPolicyTests

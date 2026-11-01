@@ -15,11 +15,10 @@ provider package such as
 The package handles everything below the editor-facing contracts: hosting the server process, the `initialize`
 handshake, capability negotiation, JSON-RPC requests and notifications, and the document-synchronization
 payload machinery. It references no editor or IDE package, so a protocol-only host takes nothing beyond
-StreamJsonRpc and the logging abstractions.
+StreamJsonRpc, the logging abstractions and `Nickelony.Toolkit.LocalPaths`.
 
-Because it references no other package, the client compiles the local-path rules that Core exposes as
-`LocalPath` from one shared source file, and `DocumentUriConversion` converts between those paths and file
-URIs.
+The client takes the local-path rules of `LocalPath` from `Nickelony.Toolkit.LocalPaths`, which references
+nothing, and `DocumentUriConversion` converts between those paths and file URIs.
 
 The stateful provider machinery - tracked documents, the operation scheduler, workspace watching, response
 mapping, and semantic-token decoding - lives in `Nickelony.LanguageServer.Provider`.

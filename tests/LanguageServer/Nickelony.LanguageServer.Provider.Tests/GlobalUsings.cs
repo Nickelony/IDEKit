@@ -1,6 +1,6 @@
 global using Nickelony.IDEKit.Core.Diagnostics;
 global using Nickelony.IDEKit.Core.Identifiers;
-global using Nickelony.IDEKit.Core.Paths;
+global using Nickelony.Toolkit.LocalPaths;
 global using Nickelony.IDEKit.Core.Text;
 global using Nickelony.IDEKit.LanguageFeatures.CodeActions;
 global using Nickelony.IDEKit.LanguageFeatures.Completion;

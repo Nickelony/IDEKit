@@ -19,7 +19,6 @@ header, which selects the toolkit `using`, the namespace and, for `Primitives/`,
 | `Editor.LanguageFeatures/` | `Nickelony.IDEKit.AvalonEdit.LanguageFeatures`, `Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures` | `AVALONIAEDIT` |
 | `Editor.Markdown/` | `Nickelony.IDEKit.AvalonEdit.Markdown`, `Nickelony.IDEKit.AvaloniaEdit.Markdown` | `AVALONIAEDIT` |
 | `Editor.TextMate/` | `Nickelony.IDEKit.AvalonEdit.TextMate`, `Nickelony.IDEKit.AvaloniaEdit.TextMate` | `AVALONIAEDIT` |
-| `Infrastructure/` | `Nickelony.IDEKit.Core`, `Nickelony.LanguageServer.Client` | none |
 | `KeyBindings/` | `Nickelony.KeyBindings.Wpf`, `Nickelony.KeyBindings.Avalonia` | `AVALONIAKEYBINDINGS` |
 | `Primitives/` | `Nickelony.IDEKit.Core`, `Nickelony.QuickPick` | `QUICKPICKFAMILY` |
 | `QuickPick/` | `Nickelony.QuickPick.Wpf`, `Nickelony.QuickPick.Avalonia` | `AVALONIAQUICKPICK` |
@@ -39,5 +38,3 @@ so the prose that two bindings repeat has one home. No project compiles the fold
 - **`QUICKPICKFAMILY`** is defined by the project file of `Nickelony.QuickPick`, which references no Core package.
   With it, a file of `Primitives/` declares the flat `Nickelony.QuickPick` namespace and its types are `internal`.
   Without it, in Core, the types are public and sit in the slice namespace that their folder spells.
-- **`Infrastructure/`** needs no define. Its helpers are `internal` and declare the one flat
-  `Nickelony.Infrastructure` namespace in every package that compiles them.

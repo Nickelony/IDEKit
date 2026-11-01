@@ -54,6 +54,7 @@ public sealed class FolderCycleGuardTests
 		("Nickelony.Matching", "The leaf holds its source at the package root."),
 		("Nickelony.QuickPick.Avalonia", "The adapter holds its source at the package root."),
 		("Nickelony.QuickPick.Wpf", "The adapter holds its source at the package root."),
+		("Nickelony.Toolkit.LocalPaths", "The leaf holds its source at the package root."),
 		("Nickelony.LanguageServer.Roslyn", "The language package holds its source at the package root.")
 	);
 

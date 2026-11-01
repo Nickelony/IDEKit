@@ -68,7 +68,7 @@ unnormalizable path as invalid input reported through the result rather than thr
 ### Path identity
 
 Document ids are normalized full paths compared with the shared
-`Nickelony.IDEKit.Core.Paths.LocalPathComparisonPolicy` (case-insensitive on Windows and macOS, ordinal
+`Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy` (case-insensitive on Windows and macOS, ordinal
 elsewhere, exposed as `LocalPathComparisonPolicy.ForCurrentPlatform`).
 
 Only fully qualified paths are accepted; a relative path is invalid input because resolving it against
