@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<IsPackable>false</IsPackable>
+		<IsTestProject>true</IsTestProject>
+		<!-- The relay tests start this assembly as a child process, as a host starts its own executable, so it supplies its entry point. -->
+		<GenerateProgramFile>false</GenerateProgramFile>
+		<!-- The package under test needs a newer logging abstraction than the central pin holds, so this project turns transitive pinning off like the package. -->
+		<CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="coverlet.collector" />
+		<PackageReference Include="Microsoft.NET.Test.Sdk" />
+		<PackageReference Include="MSTest.TestAdapter" />
+		<PackageReference Include="MSTest.TestFramework" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\..\..\src\Toolkit\Commands\Nickelony.Toolkit.Commands.Mcp\Nickelony.Toolkit.Commands.Mcp.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Compile Include="..\TestSupport\FakeThreadDispatcher.cs" Link="TestSupport\FakeThreadDispatcher.cs" />
+		<Compile Include="..\..\..\TestSupport\RecordingLogger.cs" Link="TestSupport\RecordingLogger.cs" />
+		<Compile Include="..\..\..\TestSupport\TestPolling.cs" Link="TestSupport\TestPolling.cs" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+		<Using Include="Nickelony.Testing" />
+	</ItemGroup>
+</Project>

@@ -85,9 +85,8 @@ CommandRunRequest.TryParse("""rooms.rotate {"rooms":[12,13],"quarterTurns":-1}""
 Console.WriteLine(fromAgent == fromText); // True
 ```
 
-The package ships no agent bridge. A host that exposes its commands to an agent passes the JSON arguments of a tool
-call as the arguments of the request, lists the catalog with `ParameterSchema`, and skips every command whose
-`Kind` is `Interactive` or whose `IsPreset` is `true`.
+This package ships no agent bridge. [`Nickelony.Toolkit.Commands.Mcp`](#the-agent-bridge) serves a catalog to an
+AI agent, lists the commands whose `Kind` is `Query` or `Action` and that are no preset, and refuses the others.
 
 ## The rules of a command
 
@@ -401,6 +400,93 @@ The replay has the same outcome, the same `Value` as JSON text and the same `Mes
 and the `Attachments` of a run have no text form, so a replay rebuilds both: the type of the exception and the name and
 media type of each attachment match, and the instance and the bytes do not.
 
+## The agent bridge
+
+`Nickelony.Toolkit.Commands.Mcp` lets a local AI agent list, describe and run the commands of a running application.
+It is an [MCP](https://modelcontextprotocol.io) server with three tools, and it stays off until the host starts it:
+
+```csharp
+using Nickelony.Toolkit.Commands.Mcp;
+
+var catalog = new CommandCatalog([rotate, clockwise, capture, settings]);
+var agentRunner = new CommandRunner(catalog, new CommandRunnerOptions { Dispatcher = dispatcher });
+
+agentRunner.Ran += (_, e) => Console.WriteLine($"agent: {e.Request} -> {e.Result.Outcome}");
+
+await using CommandMcpServer bridge = CommandMcpServer.Start("my-app", agentRunner, catalog, "Room ids start at 1.");
+```
+
+The runner is the host's own, so its dispatcher puts a handler on the UI thread and its undo factory opens the step.
+`Ran` is the audit trail of what the agent did. The catalog is the whole set an agent can reach: a command it lacks
+is `NotFound` even when the runner holds it. A host offers the bridge as a setting that is off until the user turns
+it on.
+
+### What an agent sees
+
+| Tool | What it does |
+| --- | --- |
+| `list_commands` | Lists `id \| kind \| title \| category`, one command per line, 100 at a time. `filter` keeps the commands whose text holds every word, and `offset` reads the next page. |
+| `describe_command` | Returns the kind, the title, the category and the JSON Schema of the arguments of one command. |
+| `run_command` | Runs the command `id` with the JSON object `arguments` and returns the answer as JSON text. |
+
+A completed run returns its `Value` as text, or `Completed.` for a command that answers nothing, and then one content
+block for each attachment: an image or audio block for an `image/` or `audio/` media type, and an embedded blob for
+any other. Every other outcome is a tool error whose text starts with the outcome, so an agent tells a missing command
+from an unavailable one and from arguments that do not bind:
+
+```text
+NotFound: No command has the id 'rooms.spin'. Use list_commands to find an id.
+Unavailable: No rooms are selected. Pass 'rooms' or select a room.
+```
+
+The bridge hides `Interactive` commands and presets. `list_commands` omits them, and `describe_command` and
+`run_command` answer `Refused` with the reason, without starting the command. An interactive command waits for a
+person who is not there, and a preset hides arguments that the agent can pass to the command itself. A `Query` stays
+available, because an agent reads one to see what it changed.
+
+An id with whitespace names no command, so it ends as `NotFound`. A refusal and a missing id start no run, so `Ran`
+does not report them, and the logger passed to `Start` records a refusal as a warning.
+
+### Connecting an agent
+
+An agent starts an MCP server as a process and speaks to it over standard input and output, and a running desktop
+application cannot be started that way. The host's own executable relays instead: started with a flag, it connects to
+the application before it creates a window.
+
+```csharp
+if (args.Contains("--mcp-relay"))
+    return await CommandMcpRelay.RunAsync("my-app");
+```
+
+The configuration of the agent names the executable and the flag:
+
+```json
+{ "mcpServers": { "my-app": { "command": "C:\\Program Files\\MyApp\\MyApp.exe", "args": ["--mcp-relay"] } } }
+```
+
+The pipe name derives from the application name, which holds at most 24 letters, digits, `.`, `-` or `_`, and from
+the current user, so the configuration is static: it holds no port and no token, and it does not change between runs.
+
+The relay waits five seconds for the application, then exits with code 1 and one sentence on standard error that
+says the application is not running, its bridge is off, or every connection is in use. Each agent gets a session of
+its own, up to eight at once, and an agent that disconnects cancels the commands it left running. A second running
+instance of the application needs its own name and flag, such as `my-app-2`, because `Start` throws an `IOException`
+for a name that another process serves.
+
+### Threat model
+
+- **Who can connect.** Processes that run as the current user. On Windows the pipe allows the security identifier
+  of the user and denies network logons. On Linux and macOS the runtime closes each connection whose peer is another
+  user. The relay checks the owner of the pipe too, so it refuses one that another user created first.
+- **What they reach.** The `Query` and `Action` commands of the catalog, with the arguments their handlers accept,
+  and nothing else: no file, no shell and no other process. A handler that takes a path or a script is the host's to
+  restrict, because the agent supplies the argument.
+- **What stops the rest.** The bridge does not exist until `Start`. It opens no TCP port, so a web page or a remote
+  machine cannot reach it. The pipe refuses other users, and the bridge refuses interactive commands and presets.
+- **What it does not stop.** A process of the same user, such as malware, can connect and run what an agent can, and
+  a token would not change that, because the same user can read the file that holds it. Keep a command that must not
+  run unattended out of the catalog of the bridge, or declare it `Interactive`.
+
 ## What stays out
 
 - `Nickelony.Toolkit.Commands` and `Nickelony.Toolkit.KeyBindings` reference each other in neither direction, and a
@@ -408,7 +494,8 @@ media type of each attachment match, and the instance and the bytes do not.
   no keyboard, and a host may run commands of its own. The
   [key bindings guide](KeyBindingsGuide.md#connecting-to-the-commands) shows the one line that connects them.
 - The package ships no agent bridge, no script binding and no undo history. The dispatcher and the undo factory of
-  `CommandRunnerOptions` are the seams where the host supplies them.
+  `CommandRunnerOptions` are the seams where the host supplies the thread and the history, and
+  [`Nickelony.Toolkit.Commands.Mcp`](#the-agent-bridge) is the agent bridge.
 - The package ships no command palette. `Nickelony.Toolkit.QuickPick.Commands` lists a catalog in a quick pick, and the
   [quick pick guide](QuickPickGuide.md#the-command-palette) describes it.
 - A catalog is immutable. A host whose commands change while it runs implements `ICommandCatalog`, and the runner

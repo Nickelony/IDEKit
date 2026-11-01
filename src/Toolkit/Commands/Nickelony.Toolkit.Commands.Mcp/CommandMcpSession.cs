@@ -1,0 +1,71 @@
+using System.IO.Pipes;
+using ModelContextProtocol.Protocol;
+using ModelContextProtocol.Server;
+
+namespace Nickelony.Toolkit.Commands.Mcp;
+
+/// <summary>Runs the MCP session of one connected agent over its pipe until the agent disconnects or the server stops.</summary>
+/// <remarks>
+/// A command that is running when the agent disconnects gets its token canceled, because nobody waits for its answer. The SDK would let it
+/// run on, and the session would stay until it ended.
+/// </remarks>
+internal sealed class CommandMcpSession(NamedPipeServerStream pipe, string name, string instructions, CommandMcpToolSet tools)
+{
+	/// <summary>Serves the agent until it disconnects, or until <paramref name="cancellationToken"/> is canceled.</summary>
+	internal async Task RunAsync(CancellationToken cancellationToken)
+	{
+		using var disconnected = new CancellationTokenSource();
+
+		var transport = new StreamServerTransport(pipe, pipe, name);
+
+		// The channel of incoming messages completes when the agent closes its end of the pipe.
+		_ = transport.MessageReader.Completion.ContinueWith(
+			_ => CancelQuietly(disconnected),
+			CancellationToken.None,
+			TaskContinuationOptions.ExecuteSynchronously,
+			TaskScheduler.Default
+		);
+
+		McpServer server = McpServer.Create(transport, CreateOptions(disconnected.Token));
+
+		try
+		{
+			await server.RunAsync(cancellationToken).ConfigureAwait(false);
+		}
+		finally
+		{
+			await server.DisposeAsync().ConfigureAwait(false);
+			await transport.DisposeAsync().ConfigureAwait(false);
+		}
+	}
+
+	private static void CancelQuietly(CancellationTokenSource source)
+	{
+		try
+		{
+			source.Cancel();
+		}
+		catch (ObjectDisposedException)
+		{
+			// The session ended first, and nothing is left to cancel.
+		}
+	}
+
+	private McpServerOptions CreateOptions(CancellationToken cancellationToken) =>
+		new()
+		{
+			ServerInfo = new Implementation { Name = name, Version = typeof(CommandMcpSession).Assembly.GetName().Version?.ToString() ?? "1.0.0" },
+			ServerInstructions = instructions,
+			Capabilities = new ServerCapabilities { Tools = new ToolsCapability { ListChanged = false } },
+			Handlers = new McpServerHandlers
+			{
+				ListToolsHandler = (_, _) => ValueTask.FromResult(CommandMcpToolSet.ListTools()),
+				CallToolHandler = async (context, requestToken) =>
+				{
+					using var linked = CancellationTokenSource.CreateLinkedTokenSource(requestToken, cancellationToken);
+
+					return await tools.CallToolAsync(context.Params!, linked.Token).ConfigureAwait(false);
+				},
+			},
+		};
+}

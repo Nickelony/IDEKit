@@ -32,6 +32,11 @@ public sealed class TestOrganizationGuardTests
 		(
 			"tests/Lsp/Nickelony.Lsp.Client.Tests.FakeServer/Program.cs",
 			"The entry point of the fake language server, an executable and no test assembly."
+		),
+
+		(
+			"tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Mcp.Tests/Program.cs",
+			"The entry point that the relay tests start as a process, as a host starts its own executable with a flag."
 		)
 	);
 

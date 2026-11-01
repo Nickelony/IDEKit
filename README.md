@@ -54,6 +54,9 @@ example, `Nickelony.CodeKit.LanguageFeatures.Wpf` alone brings the editor stack.
 
 - **Command catalog and dispatch** - a UI-framework-neutral command surface with key bindings, key
   dispatch, and typed-text handling.
+- **Agent bridge** - an MCP server over a pipe that only the current user can open, so a local AI agent lists,
+  describes and runs the commands of a running desktop application, and a host that does not start it exposes
+  nothing.
 - **Rebinding and persisted overrides** - validated, persisted user overrides with a defined
   precedence order, plus Windows, macOS, and Linux display-text formatters that need no UI framework, and WPF and
   Avalonia input adapters.
@@ -229,7 +232,7 @@ names the package a common host references. Each package name links to its folde
 
 | Group | Packages | Purpose |
 |---|---|---|
-| **Command surface** (UI-framework-neutral) | [`Nickelony.Toolkit.Commands`](src/Toolkit/Commands/Nickelony.Toolkit.Commands/), [`Nickelony.Toolkit.KeyBindings`](src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/), [`Nickelony.Toolkit.KeyBindings.Wpf`](src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Wpf/), [`Nickelony.Toolkit.KeyBindings.Avalonia`](src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Avalonia/) | Typed commands with JSON arguments, a generated parameter schema and a runner, and key bindings with a command catalog, persisted overrides, validation, rebinding, and key dispatch, for any application with a command surface. |
+| **Command surface** (UI-framework-neutral) | [`Nickelony.Toolkit.Commands`](src/Toolkit/Commands/Nickelony.Toolkit.Commands/), [`Nickelony.Toolkit.Commands.Mcp`](src/Toolkit/Commands/Nickelony.Toolkit.Commands.Mcp/), [`Nickelony.Toolkit.KeyBindings`](src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/), [`Nickelony.Toolkit.KeyBindings.Wpf`](src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Wpf/), [`Nickelony.Toolkit.KeyBindings.Avalonia`](src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Avalonia/) | Typed commands with JSON arguments, a generated parameter schema and a runner, an MCP server that lets a local AI agent run them, and key bindings with a command catalog, persisted overrides, validation, rebinding, and key dispatch, for any application with a command surface. |
 | **Quick pick** (UI-framework-neutral) | [`Nickelony.Toolkit.QuickPick`](src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick/), [`Nickelony.Toolkit.QuickPick.Wpf`](src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Wpf/), [`Nickelony.Toolkit.QuickPick.Avalonia`](src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Avalonia/), [`Nickelony.Toolkit.QuickPick.Files`](src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Files/), [`Nickelony.Toolkit.QuickPick.Commands`](src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Commands/), [`Nickelony.Toolkit.FuzzyMatching`](src/Toolkit/Nickelony.Toolkit.FuzzyMatching/) | A command palette or a quick open for any application: the controller, its WPF and Avalonia windows, the file list of a quick open, the commands of a catalog as a palette, and the fuzzy matching it ranks with. |
 | **Leaves** (no editor) | [`Nickelony.Toolkit.AsyncCoordination`](src/Toolkit/Nickelony.Toolkit.AsyncCoordination/), [`Nickelony.Toolkit.LocalPaths`](src/Toolkit/Nickelony.Toolkit.LocalPaths/), [`Nickelony.Toolkit.FileWatching`](src/Toolkit/Nickelony.Toolkit.FileWatching/), [`Nickelony.Toolkit.Subprocess`](src/Toolkit/Nickelony.Toolkit.Subprocess/) | Latest-wins request gates, debouncing and a UI-dispatcher contract, path normalization with case-aware path comparison, debounced file watching, and a batch process runner, for any application. |
 
@@ -302,6 +305,7 @@ Toolkit packages:
   Toolkit.FuzzyMatching                 no references
   Toolkit.Subprocess                    no references
   Toolkit.Commands                      -> Toolkit.AsyncCoordination, System.Text.Json
+  Toolkit.Commands.Mcp                  -> Toolkit.Commands, ModelContextProtocol.Core
   Toolkit.FileWatching                  -> Toolkit.LocalPaths, Logging
 
 Toolkit key-binding packages:

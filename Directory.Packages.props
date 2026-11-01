@@ -27,6 +27,11 @@
 		<!-- StreamJsonRpc brings MessagePack transitively; the pin holds a release that fixes GHSA-qhrr-8q5h-9q3h. -->
 		<PackageVersion Include="MessagePack" Version="2.5.307" />
 		<PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.3" />
+		<!--
+			Only Nickelony.Toolkit.Commands.Mcp references it. The package needs a newer logging abstraction than the pin above holds, so that
+			project and each project that references it set CentralPackageTransitivePinningEnabled to false.
+		-->
+		<PackageVersion Include="ModelContextProtocol.Core" Version="2.3.0" />
 		<PackageVersion Include="StreamJsonRpc" Version="2.25.29" />
 		<!--
 			Nickelony.Toolkit.Commands generates parameter schemas with JsonSchemaExporter, which the net8.0 runtime lacks, and

@@ -1,0 +1,63 @@
+# Nickelony.Toolkit.Commands.Mcp
+
+**An MCP server for the commands of a desktop application**: a local AI agent lists, describes and runs them, and the bridge stays off until the host starts it.
+
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.Commands.Mcp.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.Commands.Mcp)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+The bridge serves a [`Nickelony.Toolkit.Commands`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Commands/Nickelony.Toolkit.Commands/README.md) catalog through three tools, `list_commands`, `describe_command` and `run_command`, so an agent's context holds three definitions however many commands the application has. It listens on a named pipe that only the current user can open, opens no TCP port, and hides interactive commands and presets.
+
+## Getting started
+
+```sh
+dotnet add package Nickelony.Toolkit.Commands.Mcp --prerelease
+```
+
+```csharp
+using Nickelony.Toolkit.Commands;
+using Nickelony.Toolkit.Commands.Mcp;
+
+// An agent's configuration starts this executable with --mcp-relay. The relay copies the agent's standard input and output to the running application.
+if (args.Contains("--mcp-relay"))
+    return await CommandMcpRelay.RunAsync("my-app");
+
+CommandDescriptor rooms = CommandDescriptor
+    .Create<RoomList>("rooms.list", CommandKind.Query, (context, cancellationToken) => Task.FromResult(new RoomList([1, 2, 3])))
+    .WithTitle("List rooms");
+
+var catalog = new CommandCatalog([rooms]);
+var runner = new CommandRunner(catalog);
+
+// Every run of an agent is reported here, like a run from a key or a menu.
+runner.Ran += (_, e) => Console.WriteLine($"agent: {e.Request} -> {e.Result.Outcome}");
+
+await using CommandMcpServer bridge = CommandMcpServer.Start("my-app", runner, catalog, instructions: "Room ids start at 1.");
+
+Console.WriteLine("The agent bridge is listening. Press Enter to stop it.");
+Console.ReadLine();
+
+return 0;
+
+public sealed record RoomList(IReadOnlyList<int> Rooms);
+```
+
+The configuration of the agent names the executable and the flag, and it holds no port and no token, so it stays the same between runs:
+
+```json
+{ "mcpServers": { "my-app": { "command": "C:\\path\\to\\MyApp.exe", "args": ["--mcp-relay"] } } }
+```
+
+## Remarks
+
+- **The bridge is opt-in.** A host that never calls `CommandMcpServer.Start` exposes nothing, and a host that offers the bridge makes it a setting that is off until the user turns it on.
+- **The catalog is the whole reach.** An agent runs only what the catalog lists, through the runner of the host, so the dispatcher, the undo step and `Ran` apply to it.
+- **A run that does not complete is a tool error** that starts with its outcome, such as `NotFound`, `InvalidArguments` or `Unavailable`, and a refused command answers `Refused` with the reason.
+- **One name serves one running instance.** `Start` throws an `IOException` for a name that another process of the user serves.
+- **The MCP SDK needs `Microsoft.Extensions.Logging.Abstractions` 10.0.13 or later.** A host that pins an older release centrally raises the pin.
+
+The [commands guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#the-agent-bridge) owns the tools, the threat model and the configuration of an agent.
+
+## License
+
+MIT © 2026 Kewin Kupilas.

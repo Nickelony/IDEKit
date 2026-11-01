@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<RootNamespace>Nickelony.Toolkit.Commands.Mcp</RootNamespace>
+		<AssemblyName>Nickelony.Toolkit.Commands.Mcp</AssemblyName>
+		<PackageId>Nickelony.Toolkit.Commands.Mcp</PackageId>
+		<Description>An MCP server that lets a local AI agent list, describe and run the commands of a desktop application, over a named pipe that only the current user can open and a relay the application's own executable provides.</Description>
+		<PackageTags>mcp;model-context-protocol;agents;commands;named-pipe;nickelony</PackageTags>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<WarningsAsErrors>RS0016;RS0017</WarningsAsErrors>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+		<!-- CA1848 is not enforced: this package logs direct diagnostics through the ILogger extension methods (CONVENTIONS.md, rule L1). -->
+		<NoWarn>$(NoWarn);CA1848</NoWarn>
+		<!--
+			ModelContextProtocol.Core needs Microsoft.Extensions.Logging.Abstractions 10.0.13 or later, and the central pin of that package holds an
+			older release, which transitive pinning would force on this project. This project and each project that references it turn pinning off.
+		-->
+		<CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+		<PackageReference Include="ModelContextProtocol.Core" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.Commands.Mcp.Tests" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Nickelony.Toolkit.Commands\Nickelony.Toolkit.Commands.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Include="README.md" Pack="true" PackagePath="\" />
+		<None Include="..\..\..\..\icons\$(PackageIcon)" Pack="true" PackagePath="\" />
+	</ItemGroup>
+</Project>

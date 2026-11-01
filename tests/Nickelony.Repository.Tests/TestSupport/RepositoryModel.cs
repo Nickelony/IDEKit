@@ -115,6 +115,7 @@ internal static class RepositoryModel
 		),
 
 		new(Folder: "tests/CodeKit/TestSupport", Kind: SharedHomeKind.Neutral, Namespace: "Nickelony.CodeKit.Testing", FolderDerived: false),
+		new(Folder: "tests/Toolkit/Commands/TestSupport", Kind: SharedHomeKind.Neutral, Namespace: "Nickelony.Toolkit.Commands.Testing", FolderDerived: false),
 		new(Folder: "tests/Toolkit/KeyBindings/TestSupport", Kind: SharedHomeKind.Neutral, Namespace: "Nickelony.Toolkit.KeyBindings.Testing", FolderDerived: false),
 		new(Folder: "tests/Toolkit/QuickPick/TestSupport", Kind: SharedHomeKind.Neutral, Namespace: "Nickelony.Toolkit.QuickPick.Testing", FolderDerived: false),
 

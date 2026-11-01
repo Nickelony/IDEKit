@@ -58,6 +58,7 @@ public sealed partial class ProjectReferenceGuardTests
 		("CodeKit.Documents.Views", ["CodeKit.Text", "CodeKit.LanguageFeatures", "CodeKit.Documents", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
 		("Toolkit.Subprocess", []),
 		("Toolkit.Commands", ["Toolkit.AsyncCoordination"]),
+		("Toolkit.Commands.Mcp", ["Toolkit.Commands"]),
 		("Toolkit.FileWatching", ["Toolkit.LocalPaths"]),
 		("CodeKit.Editor.{Engine}", ["CodeKit.Text", "CodeKit.Editor", "Toolkit.AsyncCoordination"]),
 
@@ -235,6 +236,46 @@ public sealed partial class ProjectReferenceGuardTests
 				+ string.Join(Environment.NewLine, violations)
 				+ Environment.NewLine
 				+ "The runtime of net8.0 lacks the schema exporter, so a host gets the package through the commands package alone, and the central version of Directory.Packages.props reaches no other package."
+		);
+	}
+
+	[TestMethod]
+	public void OnlyTheAgentBridgeAndTheProjectsThatReferenceItTurnCentralPinningOff()
+	{
+		const string bridgePackage = "Nickelony.Toolkit.Commands.Mcp";
+		const string pinning = "CentralPackageTransitivePinningEnabled";
+
+		ProjectFile[] changed = [.. RepositoryModel.Projects.Where(project => project.Document.Descendants(pinning).Any())];
+
+		Assert.Contains(bridgePackage, changed.Select(project => project.Name), $"{bridgePackage} no longer changes transitive pinning, so this guard checks nothing. Rewrite it or delete it.");
+
+		string packages = File.ReadAllText(RepositoryPaths.Below("Directory.Packages.props"));
+
+		Assert.Contains($"<{pinning}>true</{pinning}>", packages, "Directory.Packages.props no longer turns transitive pinning on, so there is nothing to turn off.");
+
+		List<string> violations =
+		[
+			.. changed
+				.Where(project => project.Name != bridgePackage && !ClosureOf(project.Name).Contains(bridgePackage))
+				.Select(project => $"{project.RelativePath}: sets {pinning} and does not reference {bridgePackage}."),
+
+			.. changed
+				.Where(project => project.Document.Descendants(pinning).Any(element => element.Value.Trim() != "false"))
+				.Select(project => $"{project.RelativePath}: sets {pinning} to a value other than false."),
+
+			.. RepositoryModel
+				.Projects.Where(project => ClosureOf(project.Name).Contains(bridgePackage) && !changed.Contains(project))
+				.Select(project => $"{project.RelativePath}: references {bridgePackage} and leaves {pinning} on, which fails its restore."),
+		];
+
+		Assert.IsEmpty(
+			violations,
+
+			"Transitive pinning outside the agent bridge:"
+				+ Environment.NewLine
+				+ string.Join(Environment.NewLine, violations)
+				+ Environment.NewLine
+				+ "The MCP SDK needs a newer logging abstraction than the central pin holds. Only the bridge and its hosts turn pinning off, so the pins keep holding every other package."
 		);
 	}
 

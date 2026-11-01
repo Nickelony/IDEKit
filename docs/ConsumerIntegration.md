@@ -295,6 +295,7 @@ imports the namespaces of the features it uses. `{Engine}` is `Wpf` for WPF or `
 | Authoring a provider | `Nickelony.Lsp.Provider` | `Nickelony.Lsp.Provider` |
 | Key bindings | `Nickelony.Toolkit.KeyBindings`, and `Nickelony.Toolkit.KeyBindings.Wpf` or `Nickelony.Toolkit.KeyBindings.Avalonia` | `Nickelony.Toolkit.KeyBindings`, and `Nickelony.Toolkit.KeyBindings.Wpf` or `Nickelony.Toolkit.KeyBindings.Avalonia`; `Nickelony.Toolkit.KeyBindings.OverrideEntries` for code that reads or edits the entries of an override document |
 | Typed commands with JSON arguments, a parameter schema and a runner | `Nickelony.Toolkit.Commands` | `Nickelony.Toolkit.Commands` |
+| An application that a local AI agent drives | `Nickelony.Toolkit.Commands.Mcp`; NuGet brings `Nickelony.Toolkit.Commands` and `Nickelony.Toolkit.AsyncCoordination` | `Nickelony.Toolkit.Commands.Mcp` and `Nickelony.Toolkit.Commands` |
 | Watching workspace files | `Nickelony.Toolkit.FileWatching` | `Nickelony.Toolkit.FileWatching` |
 | Running a process | `Nickelony.Toolkit.Subprocess` | `Nickelony.Toolkit.Subprocess` |
 

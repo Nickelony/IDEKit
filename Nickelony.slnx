@@ -45,6 +45,7 @@
 
 	<Folder Name="/src/Toolkit/Commands/">
 		<Project Path="src/Toolkit/Commands/Nickelony.Toolkit.Commands/Nickelony.Toolkit.Commands.csproj" />
+		<Project Path="src/Toolkit/Commands/Nickelony.Toolkit.Commands.Mcp/Nickelony.Toolkit.Commands.Mcp.csproj" />
 	</Folder>
 
 	<Folder Name="/src/Toolkit/KeyBindings/">
@@ -114,6 +115,7 @@
 	</Folder>
 
 	<Folder Name="/tests/Toolkit/Commands/">
+		<Project Path="tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Mcp.Tests/Nickelony.Toolkit.Commands.Mcp.Tests.csproj" />
 		<Project Path="tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Tests/Nickelony.Toolkit.Commands.Tests.csproj" />
 	</Folder>
 

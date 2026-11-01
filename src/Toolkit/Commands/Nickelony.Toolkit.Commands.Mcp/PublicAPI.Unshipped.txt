@@ -1,0 +1,6 @@
+#nullable enable
+Nickelony.Toolkit.Commands.Mcp.CommandMcpRelay
+Nickelony.Toolkit.Commands.Mcp.CommandMcpServer
+Nickelony.Toolkit.Commands.Mcp.CommandMcpServer.DisposeAsync() -> System.Threading.Tasks.ValueTask
+static Nickelony.Toolkit.Commands.Mcp.CommandMcpRelay.RunAsync(string! name, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+static Nickelony.Toolkit.Commands.Mcp.CommandMcpServer.Start(string! name, Nickelony.Toolkit.Commands.CommandRunner! runner, Nickelony.Toolkit.Commands.ICommandCatalog! catalog, string? instructions = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> Nickelony.Toolkit.Commands.Mcp.CommandMcpServer!

@@ -61,6 +61,7 @@ public sealed class NamespaceGuardTests
 				"tests/Toolkit/QuickPick/Shared",
 				"tests/Samples/Shared",
 				"tests/CodeKit/TestSupport",
+				"tests/Toolkit/Commands/TestSupport",
 				"tests/Toolkit/KeyBindings/TestSupport",
 				"tests/Toolkit/QuickPick/TestSupport",
 				"tests/Lsp/TestSupport",

@@ -22,8 +22,9 @@ public sealed partial class PublicSurfaceGuardTests
 			"scenario: A host that implements IFileWatcher classifies its start with it (FileWatchingGuide)."
 		),
 
-		("Toolkit.Commands: CommandAttachment", "scenario: A host that answers with a viewport capture reads it from CommandRunResult.Attachments."),
 		("Toolkit.Commands: CommandContext", "scenario: A host handler attaches a binary answer through the context it receives."),
+		("Toolkit.Commands.Mcp: CommandMcpServer", "scenario: A host starts it once to let a local AI agent run the commands of its catalog (CommandsGuide)."),
+		("Toolkit.Commands.Mcp: CommandMcpRelay", "scenario: The entry point of a host calls it when the executable is started with a flag, so an agent reaches the running application (CommandsGuide)."),
 		("Toolkit.QuickPick.Commands: CommandQuickPickOptions", "scenario: A host translates the texts of the palette, or lists the query commands, through it."),
 
 		(

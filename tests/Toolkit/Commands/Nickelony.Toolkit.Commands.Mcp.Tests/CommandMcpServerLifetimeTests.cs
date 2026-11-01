@@ -1,0 +1,342 @@
+using System.Diagnostics;
+using System.IO.Pipes;
+using Microsoft.Extensions.Logging;
+using ModelContextProtocol.Client;
+using ModelContextProtocol.Protocol;
+
+namespace Nickelony.Toolkit.Commands.Mcp.Tests;
+
+[TestClass]
+public sealed class CommandMcpServerLifetimeTests
+{
+	private static readonly TimeSpan s_timeout = TimeSpan.FromSeconds(10);
+
+	[TestMethod]
+	public async Task Start_IsTheOnlyThingThatOpensThePipe()
+	{
+		string name = McpTestHost.UniqueName();
+		string pipeName = CommandMcpPipe.PipeName(name);
+
+		Assert.IsFalse(CommandMcpPipe.IsServed(pipeName), "Nothing listens until a host starts the server.");
+
+		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All(), name: name);
+
+		Assert.IsTrue(CommandMcpPipe.IsServed(pipeName));
+	}
+
+	[TestMethod]
+	public async Task Start_ANameThatIsAlreadyServed_ThrowsAndLeavesTheFirstServerWorking()
+	{
+		await using McpTestHost first = McpTestHost.Start(new RecordingMcpCommands().All());
+
+		IOException exception = Assert.ThrowsExactly<IOException>(() => McpTestHost.Start(new RecordingMcpCommands().All(), name: first.Name));
+
+		Assert.Contains($"'{first.Name}'", exception.Message);
+		Assert.Contains("Give each running instance of the application its own name.", exception.Message);
+
+		McpClient client = await first.ConnectAsync();
+		Assert.AreNotEqual(true, (await client.CallAsync("list_commands")).IsError);
+	}
+
+	[TestMethod]
+	public async Task Start_ADifferentName_RunsBesideTheFirst()
+	{
+		await using McpTestHost first = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using McpTestHost second = McpTestHost.Start(new RecordingMcpCommands().All());
+
+		McpClient firstClient = await first.ConnectAsync();
+		McpClient secondClient = await second.ConnectAsync();
+
+		Assert.AreEqual(first.Name, firstClient.ServerInfo?.Name);
+		Assert.AreEqual(second.Name, secondClient.ServerInfo?.Name);
+	}
+
+	[TestMethod]
+	[DataRow("")]
+	[DataRow("has space")]
+	[DataRow("slash/name")]
+	[DataRow("back\\slash")]
+	[DataRow("colon:name")]
+	[DataRow("123456789012345678901234x")]
+	public void Start_AnInvalidName_Throws(string name)
+	{
+		var runner = new CommandRunner(new CommandCatalog([]));
+
+		Assert.ThrowsExactly<ArgumentException>(() => CommandMcpServer.Start(name, runner, new CommandCatalog([])));
+	}
+
+	[TestMethod]
+	public void Start_ANullName_ThrowsArgumentNull()
+	{
+		var runner = new CommandRunner(new CommandCatalog([]));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => CommandMcpServer.Start(null!, runner, new CommandCatalog([])));
+	}
+
+	[TestMethod]
+	public void Start_ANullRunnerOrCatalog_Throws()
+	{
+		var catalog = new CommandCatalog([]);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => CommandMcpServer.Start("x", null!, catalog));
+		Assert.ThrowsExactly<ArgumentNullException>(() => CommandMcpServer.Start("x", new CommandRunner(catalog), null!));
+	}
+
+	[TestMethod]
+	public async Task Start_ANameOfTheLongestAllowedLength_Works()
+	{
+		string name = new('n', CommandMcpPipe.MaxNameLength);
+
+		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All(), name: name);
+		McpClient client = await host.ConnectAsync();
+
+		Assert.AreEqual(name, client.ServerInfo?.Name);
+	}
+
+	[TestMethod]
+	public async Task MoreAgentsInTurnThanThePipeHasInstances_AreEachServed()
+	{
+		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+
+		// The session of an agent that left frees its instance, so the pipe serves any number of agents in turn.
+		for (int index = 0; index < CommandMcpPipe.MaxInstances * 2; index++)
+		{
+			McpClient client = await host.ConnectAsync();
+
+			Assert.AreNotEqual(true, (await client.CallAsync("run_command", """{"id":"rooms.list"}""")).IsError);
+
+			await host.DisconnectAsync(client);
+		}
+	}
+
+	[TestMethod]
+	public async Task TwoAgentsAtOnce_AreBothServedIndependently()
+	{
+		var commands = new RecordingMcpCommands();
+
+		await using McpTestHost host = McpTestHost.Start(commands.All());
+		McpClient first = await host.ConnectAsync();
+		McpClient second = await host.ConnectAsync();
+
+		Task<CallToolResult> waiting = first.CallAsync("run_command", """{"id":"test.wait"}""");
+		await commands.WaitStarted.Task.WaitAsync(s_timeout);
+
+		CallToolResult answer = await second.CallAsync("run_command", """{"id":"rooms.list"}""").WaitAsync(s_timeout);
+
+		Assert.AreNotEqual(true, answer.IsError, "The second agent is served while the first one waits for its command.");
+		Assert.IsFalse(waiting.IsCompleted);
+	}
+
+	[TestMethod]
+	public async Task ManyAgentsAtOnce_AreAllServed()
+	{
+		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+
+		McpClient[] clients = await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => host.ConnectAsync()));
+		CallToolResult[] answers = await Task.WhenAll(clients.Select(client => client.CallAsync("run_command", """{"id":"rooms.list"}""")));
+
+		Assert.IsTrue(answers.All(answer => answer.IsError != true));
+	}
+
+	[TestMethod]
+	public async Task AnAgentBeyondTheLimit_WaitsUntilASessionEnds()
+	{
+		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		List<NamedPipeClientStream> pipes = [];
+
+		try
+		{
+			for (int index = 0; index < CommandMcpPipe.MaxInstances; index++)
+			{
+				NamedPipeClientStream pipe = McpTestHost.ConnectPipe(host.Name);
+				pipes.Add(pipe);
+				await pipe.ConnectAsync(5000);
+			}
+
+			await using NamedPipeClientStream waiting = McpTestHost.ConnectPipe(host.Name);
+
+			await Assert.ThrowsAsync<TimeoutException>(() => waiting.ConnectAsync(500));
+
+			await pipes[0].DisposeAsync();
+
+			await waiting.ConnectAsync(5000);
+		}
+		finally
+		{
+			foreach (NamedPipeClientStream pipe in pipes)
+				await pipe.DisposeAsync();
+		}
+	}
+
+	[TestMethod]
+	public async Task AnAgentThatDisconnects_EndsItsOwnSessionAndNoOtherOne()
+	{
+		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		McpClient staying = await host.ConnectAsync();
+		McpClient leaving = await host.ConnectAsync();
+
+		await host.DisconnectAsync(leaving);
+
+		Assert.AreNotEqual(true, (await staying.CallAsync("list_commands")).IsError);
+		McpClient later = await host.ConnectAsync();
+		Assert.AreNotEqual(true, (await later.CallAsync("list_commands")).IsError);
+	}
+
+	[TestMethod]
+	public async Task AnAgentThatDisconnectsInTheMiddleOfARun_LeavesTheServerAnsweringTheNextAgent()
+	{
+		var commands = new RecordingMcpCommands();
+
+		await using McpTestHost host = McpTestHost.Start(commands.All());
+		McpClient leaving = await host.ConnectAsync();
+
+		_ = leaving.CallAsync("run_command", """{"id":"test.wait"}""");
+		await commands.WaitStarted.Task.WaitAsync(s_timeout);
+
+		await host.DisconnectAsync(leaving);
+
+		await commands.WaitCanceled.Task.WaitAsync(s_timeout);
+
+		McpClient next = await host.ConnectAsync();
+		Assert.AreNotEqual(true, (await next.CallAsync("run_command", """{"id":"rooms.list"}""")).IsError);
+	}
+
+	[TestMethod]
+	public async Task AClientThatConnectsAndSaysNothing_DoesNotStopTheServerFromServingOthers()
+	{
+		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+
+		await using NamedPipeClientStream silent = McpTestHost.ConnectPipe(host.Name);
+		await silent.ConnectAsync(5000);
+
+		McpClient client = await host.ConnectAsync();
+
+		Assert.AreNotEqual(true, (await client.CallAsync("list_commands")).IsError);
+	}
+
+	[TestMethod]
+	public async Task AClientThatSendsGarbage_IsDroppedAndTheServerKeepsServing()
+	{
+		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+
+		await using (NamedPipeClientStream garbage = McpTestHost.ConnectPipe(host.Name))
+		{
+			await garbage.ConnectAsync(5000);
+			await garbage.WriteAsync("this is not json\n\u0000\u0001{{{\n"u8.ToArray());
+			await garbage.FlushAsync();
+		}
+
+		McpClient client = await host.ConnectAsync();
+
+		Assert.AreNotEqual(true, (await client.CallAsync("list_commands")).IsError);
+	}
+
+	[TestMethod]
+	public async Task DisposeAsync_EndsEveryConnectionAndFreesTheName()
+	{
+		string name = McpTestHost.UniqueName();
+		CommandMcpServer server = StartServer(name, new RecordingMcpCommands());
+
+		NamedPipeClientStream pipe = McpTestHost.ConnectPipe(name);
+		await pipe.ConnectAsync(5000);
+		McpClient client = await McpClient.CreateAsync(new StreamClientTransport(pipe, pipe));
+
+		await server.DisposeAsync();
+
+		await client.Completion.WaitAsync(s_timeout);
+		Assert.IsFalse(CommandMcpPipe.IsServed(CommandMcpPipe.PipeName(name)));
+
+		await using CommandMcpServer again = StartServer(name, new RecordingMcpCommands());
+		Assert.IsTrue(CommandMcpPipe.IsServed(CommandMcpPipe.PipeName(name)));
+
+		await client.DisposeAsync();
+		await pipe.DisposeAsync();
+	}
+
+	[TestMethod]
+	public async Task DisposeAsync_CalledTwice_DoesNothingTheSecondTime()
+	{
+		CommandMcpServer server = StartServer(McpTestHost.UniqueName(), new RecordingMcpCommands());
+
+		await server.DisposeAsync();
+		await server.DisposeAsync();
+	}
+
+	[TestMethod]
+	public async Task DisposeAsync_WhileACommandRuns_CancelsItsTokenAndReturnsPromptly()
+	{
+		var commands = new RecordingMcpCommands();
+		string name = McpTestHost.UniqueName();
+		CommandMcpServer server = StartServer(name, commands);
+
+		NamedPipeClientStream pipe = McpTestHost.ConnectPipe(name);
+		await pipe.ConnectAsync(5000);
+		McpClient client = await McpClient.CreateAsync(new StreamClientTransport(pipe, pipe));
+
+		_ = client.CallAsync("run_command", """{"id":"test.wait"}""");
+		await commands.WaitStarted.Task.WaitAsync(s_timeout);
+
+		var stopwatch = Stopwatch.StartNew();
+		await server.DisposeAsync();
+
+		await commands.WaitCanceled.Task.WaitAsync(s_timeout);
+		Assert.IsLessThan(TimeSpan.FromSeconds(4), stopwatch.Elapsed, "A handler that honors its token lets the server stop at once.");
+
+		await client.DisposeAsync();
+		await pipe.DisposeAsync();
+	}
+
+	[TestMethod]
+	public async Task DisposeAsync_AHandlerThatIgnoresItsToken_DoesNotKeepTheHostWaitingForever()
+	{
+		var commands = new RecordingMcpCommands();
+		string name = McpTestHost.UniqueName();
+		using var logger = new RecordingLogger();
+		CommandMcpServer server = StartServer(name, commands, logger);
+
+		NamedPipeClientStream pipe = McpTestHost.ConnectPipe(name);
+		await pipe.ConnectAsync(5000);
+		McpClient client = await McpClient.CreateAsync(new StreamClientTransport(pipe, pipe));
+
+		_ = client.CallAsync("run_command", """{"id":"test.block"}""");
+		await commands.BlockStarted.Task.WaitAsync(s_timeout);
+
+		var stopwatch = Stopwatch.StartNew();
+		await server.DisposeAsync();
+
+		try
+		{
+			Assert.IsLessThan(TimeSpan.FromSeconds(20), stopwatch.Elapsed, "The wait for a stuck handler is bounded.");
+			Assert.IsTrue(logger.Entries.Any(entry => entry.Level == LogLevel.Warning && entry.Message.Contains("still running a command", StringComparison.Ordinal)));
+		}
+		finally
+		{
+			commands.BlockRelease.Set();
+			await client.DisposeAsync();
+			await pipe.DisposeAsync();
+		}
+	}
+
+	[TestMethod]
+	public async Task Start_LogsEachConnectionAndDisconnection()
+	{
+		using var logger = new RecordingLogger();
+
+		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All(), logger: logger);
+		McpClient client = await host.ConnectAsync();
+		await client.CallAsync("list_commands");
+		await host.DisconnectAsync(client);
+
+		await TestPolling.UntilAsync(() => logger.Messages.Any(message => message.Contains("disconnected", StringComparison.Ordinal)), s_timeout);
+
+		Assert.IsTrue(logger.Messages.Any(message => message.Contains("is listening", StringComparison.Ordinal)));
+		Assert.IsTrue(logger.Messages.Any(message => message.Contains("An agent connected", StringComparison.Ordinal)));
+	}
+
+	private static CommandMcpServer StartServer(string name, RecordingMcpCommands commands, ILogger? logger = null)
+	{
+		var catalog = new CommandCatalog(commands.All());
+
+		return CommandMcpServer.Start(name, new CommandRunner(catalog), catalog, logger: logger);
+	}
+}

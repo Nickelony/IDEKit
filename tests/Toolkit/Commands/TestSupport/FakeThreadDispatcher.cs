@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 
-namespace Nickelony.Toolkit.Commands.Tests;
+namespace Nickelony.Toolkit.Commands.Testing;
 
 /// <summary>
 /// A dispatcher over one dedicated thread that installs a synchronization context, as a UI thread does: work queued from another thread runs on

@@ -1,0 +1,71 @@
+using System.Text.Json.Nodes;
+using ModelContextProtocol.Protocol;
+
+namespace Nickelony.Toolkit.Commands.Mcp;
+
+/// <summary>Builds the result of a tool call: text on success, and on failure an error whose first word is the outcome an agent can act on.</summary>
+internal static class CommandMcpToolResultFactory
+{
+	/// <summary>The label of a call that names a command an agent may not run, which no <see cref="CommandRunOutcome"/> covers.</summary>
+	internal const string Refused = "Refused";
+
+	/// <summary>Creates a successful result that holds one text block.</summary>
+	internal static CallToolResult CreateText(string text) => new() { Content = [new TextContentBlock { Text = text }] };
+
+	/// <summary>Creates an error result whose text is the label, a colon and the message.</summary>
+	internal static CallToolResult CreateError(string label, string message) => new() { IsError = true, Content = [new TextContentBlock { Text = $"{label}: {message}" }] };
+
+	/// <summary>Creates the result of the call that ran a command.</summary>
+	/// <remarks>
+	/// A completed run returns its answer as JSON followed by one content block for each attachment. Every other outcome is an error that
+	/// names the outcome, so an agent tells a missing command from an unavailable one and from arguments that do not bind.
+	/// </remarks>
+	internal static CallToolResult CreateFromRun(CommandRunResult result)
+	{
+		if (result.Outcome != CommandRunOutcome.Completed)
+			return CreateError(result.Outcome.ToString(), $"{result.Message ?? "The run ended without a reason."}{HintAfter(result.Outcome)}");
+
+		var content = new List<ContentBlock> { new TextContentBlock { Text = result.Value?.GetRawText() ?? "Completed." } };
+
+		foreach (CommandAttachment attachment in result.Attachments)
+			content.Add(ToBlock(attachment));
+
+		return new CallToolResult { Content = content };
+	}
+
+	private static string HintAfter(CommandRunOutcome outcome) =>
+		outcome switch
+		{
+			CommandRunOutcome.NotFound => " Use list_commands to find an id.",
+			CommandRunOutcome.InvalidArguments => " Use describe_command to read the schema of the arguments.",
+			CommandRunOutcome.Failed => " The application raised this error while it ran the command, so a change to the call will not fix it.",
+			_ => string.Empty,
+		};
+
+	private static ContentBlock ToBlock(CommandAttachment attachment)
+	{
+		var meta = new JsonObject { ["name"] = attachment.Name };
+
+		if (attachment.MediaType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
+		{
+			ImageContentBlock image = ImageContentBlock.FromBytes(attachment.Data, attachment.MediaType);
+			image.Meta = meta;
+
+			return image;
+		}
+
+		if (attachment.MediaType.StartsWith("audio/", StringComparison.OrdinalIgnoreCase))
+		{
+			AudioContentBlock audio = AudioContentBlock.FromBytes(attachment.Data, attachment.MediaType);
+			audio.Meta = meta;
+
+			return audio;
+		}
+
+		return new EmbeddedResourceBlock
+		{
+			Resource = BlobResourceContents.FromBytes(attachment.Data, $"attachment:///{Uri.EscapeDataString(attachment.Name)}", attachment.MediaType),
+			Meta = meta,
+		};
+	}
+}

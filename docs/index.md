@@ -40,6 +40,9 @@ page. The README of a package that a host uses directly gives its install comman
 - To name the operations of an application once and run them from a key, a menu, a script or an agent, read the
   [commands guide](CommandsGuide.md) and the
   [Commands package README](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Commands/Nickelony.Toolkit.Commands/README.md).
+- To let a local AI agent list and run the commands of a running application, read the
+  [agent bridge](CommandsGuide.md#the-agent-bridge) section of the commands guide and the
+  [Commands.Mcp package README](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Commands/Nickelony.Toolkit.Commands.Mcp/README.md).
 - To add commands and keyboard shortcuts, read the [key bindings guide](KeyBindingsGuide.md) and the
   [KeyBindings package README](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/README.md).
 - To add a command palette, quick open or another quick pick, read the [quick pick guide](QuickPickGuide.md).
