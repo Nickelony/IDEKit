@@ -277,7 +277,7 @@ public sealed partial class ProjectReferenceGuardTests
 		Assert.Contains(
 			reference => reference == "Nickelony.Toolkit.KeyBindings",
 			host.ProjectReferences,
-			$"{host.RelativePath} proves the command palette recipe of the guides, which builds the items from a command catalog, so it references the key bindings."
+			$"{host.RelativePath} proves the command palette recipe of the guides, which builds the items from a key binding catalog, so it references the key bindings."
 		);
 
 		Assert.IsEmpty(

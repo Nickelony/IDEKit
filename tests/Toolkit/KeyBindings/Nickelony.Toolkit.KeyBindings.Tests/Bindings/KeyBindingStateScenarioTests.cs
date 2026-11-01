@@ -19,15 +19,15 @@ public sealed class KeyBindingStateScenarioTests
 	/// Builds a catalog in which Undo owns the single stroke <c>Ctrl+K</c> and Find owns <c>Ctrl+F</c>, so a two-stroke chord that starts
 	/// with <c>Ctrl+K</c> can be claimed once Undo is rebound away.
 	/// </summary>
-	private static CommandCatalog CreatePrefixCatalog()
+	private static KeyBindingCatalog CreatePrefixCatalog()
 	{
-		return new CommandCatalog([
-			new CommandDescriptor(TestCommand.Undo, CommandRemappingPolicy.Remappable, Ctrl(KeyCode.K)),
-			new CommandDescriptor(TestCommand.Find, CommandRemappingPolicy.Remappable, Ctrl(KeyCode.F)),
+		return new KeyBindingCatalog([
+			new KeyBindingDescriptor(TestCommand.Undo, KeyBindingRemappingPolicy.Remappable, Ctrl(KeyCode.K)),
+			new KeyBindingDescriptor(TestCommand.Find, KeyBindingRemappingPolicy.Remappable, Ctrl(KeyCode.F)),
 
-			new CommandDescriptor(
+			new KeyBindingDescriptor(
 				TestCommand.Build,
-				CommandRemappingPolicy.Remappable,
+				KeyBindingRemappingPolicy.Remappable,
 				new KeyStroke(KeyCode.F9, KeyModifiers.None)
 			),
 		]);
@@ -125,14 +125,14 @@ public sealed class KeyBindingStateScenarioTests
 	[TestMethod]
 	public void Reset_RestoringADefaultAPreservedEntryClaims_ReturnsConflictWithoutWriting()
 	{
-		var catalog = new CommandCatalog([
-			new CommandDescriptor(
+		var catalog = new KeyBindingCatalog([
+			new KeyBindingDescriptor(
 				TestCommand.Save,
-				CommandRemappingPolicy.Remappable,
+				KeyBindingRemappingPolicy.Remappable,
 				new KeyChord(Ctrl(KeyCode.K), Ctrl(KeyCode.S))
 			),
 
-			new CommandDescriptor(TestCommand.Find, CommandRemappingPolicy.Remappable, Ctrl(KeyCode.F)),
+			new KeyBindingDescriptor(TestCommand.Find, KeyBindingRemappingPolicy.Remappable, Ctrl(KeyCode.F)),
 		]);
 
 		KeyBindingOverrides overrides = CreateOverrides(nameof(TestCommand.Save), ("U", (int)KeyModifiers.Control));
@@ -142,7 +142,7 @@ public sealed class KeyBindingStateScenarioTests
 		overrides.Entries.Add(
 			new KeyBindingOverrideEntry
 			{
-				SerializedId = "editor.unknown",
+				CommandId = "editor.unknown",
 
 				Bindings =
 				[
@@ -179,14 +179,14 @@ public sealed class KeyBindingStateScenarioTests
 	[TestMethod]
 	public void ResetAll_RestoringADefaultAPreservedEntryClaims_ReturnsConflictWithoutWriting()
 	{
-		var catalog = new CommandCatalog([
-			new CommandDescriptor(
+		var catalog = new KeyBindingCatalog([
+			new KeyBindingDescriptor(
 				TestCommand.Save,
-				CommandRemappingPolicy.Remappable,
+				KeyBindingRemappingPolicy.Remappable,
 				new KeyChord(Ctrl(KeyCode.K), Ctrl(KeyCode.S))
 			),
 
-			new CommandDescriptor(TestCommand.Find, CommandRemappingPolicy.Remappable, Ctrl(KeyCode.F)),
+			new KeyBindingDescriptor(TestCommand.Find, KeyBindingRemappingPolicy.Remappable, Ctrl(KeyCode.F)),
 		]);
 
 		KeyBindingOverrides overrides = CreateOverrides(nameof(TestCommand.Save), ("U", (int)KeyModifiers.Control));
@@ -194,7 +194,7 @@ public sealed class KeyBindingStateScenarioTests
 		overrides.Entries.Add(
 			new KeyBindingOverrideEntry
 			{
-				SerializedId = "editor.unknown",
+				CommandId = "editor.unknown",
 
 				Bindings =
 				[
@@ -230,14 +230,14 @@ public sealed class KeyBindingStateScenarioTests
 	[TestMethod]
 	public void Apply_UnrelatedMutation_IsNotBlockedByAnAlreadyLoadedPreservedEntryCollision()
 	{
-		var catalog = new CommandCatalog([
-			new CommandDescriptor(
+		var catalog = new KeyBindingCatalog([
+			new KeyBindingDescriptor(
 				TestCommand.Save,
-				CommandRemappingPolicy.Remappable,
+				KeyBindingRemappingPolicy.Remappable,
 				new KeyChord(Ctrl(KeyCode.K), Ctrl(KeyCode.S))
 			),
 
-			new CommandDescriptor(TestCommand.Find, CommandRemappingPolicy.Remappable, Ctrl(KeyCode.F)),
+			new KeyBindingDescriptor(TestCommand.Find, KeyBindingRemappingPolicy.Remappable, Ctrl(KeyCode.F)),
 		]);
 
 		// The preserved entry already claims Ctrl+K, a prefix of Save's default, and the document loaded.
@@ -246,7 +246,7 @@ public sealed class KeyBindingStateScenarioTests
 		overrides.Entries.Add(
 			new KeyBindingOverrideEntry
 			{
-				SerializedId = "editor.unknown",
+				CommandId = "editor.unknown",
 
 				Bindings =
 				[
@@ -266,12 +266,12 @@ public sealed class KeyBindingStateScenarioTests
 	[TestMethod]
 	public void Constructor_OverrideShadowingAHostReservedDefault_Throws()
 	{
-		var catalog = new CommandCatalog([
-			new CommandDescriptor(TestCommand.Save, CommandRemappingPolicy.Remappable, Ctrl(KeyCode.S)),
+		var catalog = new KeyBindingCatalog([
+			new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable, Ctrl(KeyCode.S)),
 
-			new CommandDescriptor(
+			new KeyBindingDescriptor(
 				TestCommand.Exit,
-				CommandRemappingPolicy.HostReserved,
+				KeyBindingRemappingPolicy.HostReserved,
 				new KeyStroke(KeyCode.F4, KeyModifiers.Alt)
 			),
 		]);
@@ -286,9 +286,9 @@ public sealed class KeyBindingStateScenarioTests
 	[TestMethod]
 	public void Constructor_OverrideShadowingAHostManagedDefault_Throws()
 	{
-		var catalog = new CommandCatalog([
-			new CommandDescriptor(TestCommand.Save, CommandRemappingPolicy.Remappable, Ctrl(KeyCode.S)),
-			new CommandDescriptor(TestCommand.Redo, CommandRemappingPolicy.HostManaged, Ctrl(KeyCode.Y)),
+		var catalog = new KeyBindingCatalog([
+			new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable, Ctrl(KeyCode.S)),
+			new KeyBindingDescriptor(TestCommand.Redo, KeyBindingRemappingPolicy.HostManaged, Ctrl(KeyCode.Y)),
 		]);
 
 		KeyBindingOverrides overrides = CreateOverrides(nameof(TestCommand.Save), ("Y", (int)KeyModifiers.Control));
@@ -299,10 +299,10 @@ public sealed class KeyBindingStateScenarioTests
 	[TestMethod]
 	public void Constructor_AlwaysActiveOverrideDisplacingAScopedDefault_Throws()
 	{
-		var catalog = new CommandCatalog([
-			new CommandDescriptor(TestCommand.Save, CommandRemappingPolicy.Remappable, Ctrl(KeyCode.S)),
+		var catalog = new KeyBindingCatalog([
+			new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable, Ctrl(KeyCode.S)),
 
-			new CommandDescriptor(TestCommand.Build, CommandRemappingPolicy.Remappable, Ctrl(KeyCode.K))
+			new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, Ctrl(KeyCode.K))
 			{
 				Context = GeometryContext,
 			},

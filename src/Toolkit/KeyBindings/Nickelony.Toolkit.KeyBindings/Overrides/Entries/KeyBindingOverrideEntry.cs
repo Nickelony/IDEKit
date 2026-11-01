@@ -8,17 +8,17 @@ public sealed class KeyBindingOverrideEntry
 {
 	public KeyBindingOverrideEntry()
 	{
-		SerializedId = string.Empty;
+		CommandId = string.Empty;
 		Bindings = [];
 	}
 
 	/// <summary>The id of the catalog command this entry overrides, stored as the <c>Id</c> XML attribute and the <c>id</c> JSON member.</summary>
 	/// <remarks>
-	/// The value is matched ordinally (case-sensitive) against <see cref="CommandDescriptor.CommandId"/>.
+	/// The value is matched ordinally (case-sensitive) against <see cref="KeyBindingDescriptor.CommandId"/>.
 	/// </remarks>
 	[XmlAttribute("Id")]
 	[JsonPropertyName("id")]
-	public string SerializedId { get; set; }
+	public string CommandId { get; set; }
 
 	/// <summary>The persisted bindings the command uses, in stored order.</summary>
 	/// <remarks>
@@ -32,7 +32,7 @@ public sealed class KeyBindingOverrideEntry
 	/// <returns>The copied entry.</returns>
 	public KeyBindingOverrideEntry Clone()
 	{
-		var clone = new KeyBindingOverrideEntry { SerializedId = SerializedId };
+		var clone = new KeyBindingOverrideEntry { CommandId = CommandId };
 
 		foreach (KeyBindingOverrideChord binding in Bindings)
 			clone.Bindings.Add(binding.Clone());

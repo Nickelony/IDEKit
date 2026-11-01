@@ -18,27 +18,27 @@ internal sealed partial class KeyBindingMapBuilder
 		EventId = 4000,
 		EventName = "HostReservedOverrideIgnored",
 		Level = LogLevel.Warning,
-		Message = "Key binding override for host-reserved command '{SerializedId}' ignored. Using catalog defaults."
+		Message = "Key binding override for host-reserved command '{CommandId}' ignored. Using catalog defaults."
 	)]
-	private static partial void LogHostReservedOverrideIgnored(ILogger logger, string serializedId);
+	private static partial void LogHostReservedOverrideIgnored(ILogger logger, string commandId);
 
 	[LoggerMessage(
 		EventId = 4001,
 		EventName = "AllOverrideBindingsInvalid",
 		Level = LogLevel.Warning,
-		Message = "All override bindings for command '{SerializedId}' were invalid. Falling back to catalog defaults."
+		Message = "All override bindings for command '{CommandId}' were invalid. Falling back to catalog defaults."
 	)]
-	private static partial void LogAllOverrideBindingsInvalid(ILogger logger, string serializedId);
+	private static partial void LogAllOverrideBindingsInvalid(ILogger logger, string commandId);
 
 	private readonly ILogger _logger;
 	private readonly KeyBindingOverrideCodec _overrideCodec;
 	private readonly IKeyDisplayTextFormatter _displayTextFormatter;
-	private readonly CommandCatalog _catalog;
+	private readonly KeyBindingCatalog _catalog;
 
-	/// <param name="catalog">The command catalog that supplies descriptors and default bindings.</param>
+	/// <param name="catalog">The catalog that supplies descriptors and default bindings.</param>
 	/// <param name="logger">The logger for override diagnostics.</param>
 	/// <param name="displayTextFormatter">The formatter that describes chords in a build failure.</param>
-	internal KeyBindingMapBuilder(CommandCatalog catalog, ILogger logger, IKeyDisplayTextFormatter displayTextFormatter)
+	internal KeyBindingMapBuilder(KeyBindingCatalog catalog, ILogger logger, IKeyDisplayTextFormatter displayTextFormatter)
 	{
 		_catalog = catalog;
 		_logger = logger;
@@ -65,11 +65,11 @@ internal sealed partial class KeyBindingMapBuilder
 
 		foreach (KeyBindingOverrideEntry entry in overrides.Entries)
 		{
-			if (!entriesById.TryAdd(entry.SerializedId, entry))
+			if (!entriesById.TryAdd(entry.CommandId, entry))
 			{
 				return MapBuildResult.Fail(
 					MapBuildOutcome.DuplicateEntry,
-					$"The overrides contain more than one entry for command '{entry.SerializedId}'."
+					$"The overrides contain more than one entry for command '{entry.CommandId}'."
 				);
 			}
 		}
@@ -78,13 +78,13 @@ internal sealed partial class KeyBindingMapBuilder
 		var overrideClaims = new Dictionary<ContextChord, string>();
 		var resolved = new List<ResolvedBindings>(_catalog.Descriptors.Count);
 
-		foreach (CommandDescriptor descriptor in _catalog.Descriptors)
+		foreach (KeyBindingDescriptor descriptor in _catalog.Descriptors)
 		{
 			entriesById.TryGetValue(descriptor.CommandId, out KeyBindingOverrideEntry? entry);
 
 			string? context = descriptor.Context;
 
-			bool usesOverride = entry is not null && entry.Bindings.Count > 0 && descriptor.RemappingPolicy != CommandRemappingPolicy.HostReserved;
+			bool usesOverride = entry is not null && entry.Bindings.Count > 0 && descriptor.RemappingPolicy != KeyBindingRemappingPolicy.HostReserved;
 
 			IReadOnlyList<KeyChord> bindings;
 
@@ -105,7 +105,7 @@ internal sealed partial class KeyBindingMapBuilder
 					bindings = parsed;
 				}
 			}
-			else if (entry is not null && descriptor.RemappingPolicy == CommandRemappingPolicy.HostReserved)
+			else if (entry is not null && descriptor.RemappingPolicy == KeyBindingRemappingPolicy.HostReserved)
 			{
 				// A host-reserved command ignores every loaded override, including an empty binding
 				// list that would otherwise explicitly unbind it.
@@ -181,8 +181,8 @@ internal sealed partial class KeyBindingMapBuilder
 
 			if (
 				shadowsScopedDefault
-				|| !_catalog.TryGetDescriptor(shadowedOwner, out CommandDescriptor? shadowedDescriptor)
-				|| shadowedDescriptor.RemappingPolicy != CommandRemappingPolicy.Remappable
+				|| !_catalog.TryGetDescriptor(shadowedOwner, out KeyBindingDescriptor? shadowedDescriptor)
+				|| shadowedDescriptor.RemappingPolicy != KeyBindingRemappingPolicy.Remappable
 			)
 			{
 				return MapBuildResult.Fail(

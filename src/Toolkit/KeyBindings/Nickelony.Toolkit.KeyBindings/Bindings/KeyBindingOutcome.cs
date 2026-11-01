@@ -21,10 +21,10 @@ public enum KeyBindingOutcome
 	/// <summary>The command is not present in the catalog.</summary>
 	UnknownCommand,
 
-	/// <summary>The command is <see cref="CommandRemappingPolicy.HostManaged"/>.</summary>
+	/// <summary>The command is <see cref="KeyBindingRemappingPolicy.HostManaged"/>.</summary>
 	HostManaged,
 
-	/// <summary>The command is <see cref="CommandRemappingPolicy.HostReserved"/>.</summary>
+	/// <summary>The command is <see cref="KeyBindingRemappingPolicy.HostReserved"/>.</summary>
 	HostReserved,
 
 	/// <summary>The proposed binding set contains the same key chord more than once.</summary>

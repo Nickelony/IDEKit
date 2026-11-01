@@ -3,35 +3,35 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Nickelony.Toolkit.KeyBindings;
 
-/// <summary>Catalog of the commands that can participate in key bindings.</summary>
+/// <summary>Catalog of the commands that have key bindings, found by command id.</summary>
 /// <remarks>
-/// Two default bindings conflict only when their <see cref="CommandDescriptor.Context"/> tokens can be co-active (the same token,
+/// Two default bindings conflict only when their <see cref="KeyBindingDescriptor.Context"/> tokens can be co-active (the same token,
 /// or either <see langword="null"/>). The same chord in two contexts is legal, but a chord claimed twice within one context - or by a context-scoped
 /// and an always-active command - is rejected. Command ids compare ordinally.
 /// </remarks>
-public sealed class CommandCatalog
+public sealed class KeyBindingCatalog
 {
-	private readonly Dictionary<string, CommandDescriptor> _descriptorsByCommand;
-	private readonly ReadOnlyCollection<CommandDescriptor> _descriptors;
+	private readonly Dictionary<string, KeyBindingDescriptor> _descriptorsByCommand;
+	private readonly ReadOnlyCollection<KeyBindingDescriptor> _descriptors;
 
 	/// <param name="descriptors">The descriptors to include in the catalog.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="descriptors"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// The list contains a <see langword="null"/> entry, a command id is duplicated, a context token, title or category is empty or whitespace-only,
+	/// The list contains a <see langword="null"/> entry, a command id is duplicated, a context token is empty or whitespace-only,
 	/// two descriptors claim the same default chord in co-active contexts, or one default chord is a strict prefix of another chord
 	/// in a co-active context.
 	/// </exception>
-	public CommandCatalog(IReadOnlyList<CommandDescriptor> descriptors)
+	public KeyBindingCatalog(IReadOnlyList<KeyBindingDescriptor> descriptors)
 	{
 		ArgumentNullException.ThrowIfNull(descriptors);
 
-		_descriptorsByCommand = new Dictionary<string, CommandDescriptor>(descriptors.Count, StringComparer.Ordinal);
+		_descriptorsByCommand = new Dictionary<string, KeyBindingDescriptor>(descriptors.Count, StringComparer.Ordinal);
 
-		var catalogedDescriptors = new List<CommandDescriptor>(descriptors.Count);
+		var catalogedDescriptors = new List<KeyBindingDescriptor>(descriptors.Count);
 		var defaultClaims = new Dictionary<ContextChord, string>();
 		var contextScopedChords = new HashSet<KeyChord>();
 
-		foreach (CommandDescriptor descriptor in descriptors)
+		foreach (KeyBindingDescriptor descriptor in descriptors)
 		{
 			if (descriptor is null)
 				throw new ArgumentException("The descriptor list must not contain null entries.", nameof(descriptors));
@@ -45,22 +45,6 @@ public sealed class CommandCatalog
 			{
 				throw new ArgumentException(
 					$"The context of command '{descriptor.CommandId}' must be null or a non-empty, non-whitespace token.",
-					nameof(descriptors)
-				);
-			}
-
-			if (descriptor.Title is not null && string.IsNullOrWhiteSpace(descriptor.Title))
-			{
-				throw new ArgumentException(
-					$"The title of command '{descriptor.CommandId}' must be null or a non-empty, non-whitespace string.",
-					nameof(descriptors)
-				);
-			}
-
-			if (descriptor.Category is not null && string.IsNullOrWhiteSpace(descriptor.Category))
-			{
-				throw new ArgumentException(
-					$"The category of command '{descriptor.CommandId}' must be null or a non-empty, non-whitespace string.",
 					nameof(descriptors)
 				);
 			}
@@ -111,7 +95,7 @@ public sealed class CommandCatalog
 	}
 
 	/// <summary>The descriptors in the catalog, in the order the constructor received them.</summary>
-	public IReadOnlyList<CommandDescriptor> Descriptors => _descriptors;
+	public IReadOnlyList<KeyBindingDescriptor> Descriptors => _descriptors;
 
 	/// <summary>Tries to get the descriptor for a command id.</summary>
 	/// <param name="commandId">The command id to resolve, compared ordinally.</param>
@@ -121,7 +105,7 @@ public sealed class CommandCatalog
 	/// <remarks>
 	/// An empty or whitespace-only id is never cataloged, so the lookup returns <see langword="false"/> for it.
 	/// </remarks>
-	public bool TryGetDescriptor(string commandId, [NotNullWhen(true)] out CommandDescriptor? descriptor)
+	public bool TryGetDescriptor(string commandId, [NotNullWhen(true)] out KeyBindingDescriptor? descriptor)
 	{
 		ArgumentNullException.ThrowIfNull(commandId);
 
@@ -146,7 +130,7 @@ public sealed class CommandCatalog
 		var known = new HashSet<string>(knownIds, StringComparer.Ordinal);
 		var unknown = new List<string>();
 
-		foreach (CommandDescriptor descriptor in _descriptors)
+		foreach (KeyBindingDescriptor descriptor in _descriptors)
 		{
 			if (!known.Contains(descriptor.CommandId))
 				unknown.Add(descriptor.CommandId);

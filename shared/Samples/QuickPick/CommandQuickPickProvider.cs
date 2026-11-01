@@ -4,8 +4,8 @@ namespace Nickelony.Samples;
 
 /// <summary>Lists the commands of the sample in the command palette, and runs the one the user accepts.</summary>
 /// <remarks>
-/// The catalog of the key bindings holds the title, the category and the shortcut of each command, so the provider only maps
-/// them to items. An item carries its command in <see cref="QuickPickItem.Tag"/>, so accepting it needs no lookup from a key. The provider returns
+/// The sample keeps the title and the category of each command by id, and the key bindings supply its shortcut, so the provider joins them
+/// by id and maps them to items. An item carries its command in <see cref="QuickPickItem.Tag"/>, so accepting it needs no lookup from a key. The provider returns
 /// the commands in the order of their titles and filters them as the command palette of VS Code does, so the recently used commands come first
 /// and the others follow by title.
 /// </remarks>
@@ -46,11 +46,11 @@ internal sealed class CommandQuickPickProvider : IQuickPickProvider
 	{
 		IEnumerable<QuickPickItem> items = _keyBindings.Descriptors.Select(descriptor => new QuickPickItem(
 			descriptor.CommandId,
-			descriptor.Title ?? descriptor.CommandId
+			_keyBindings.GetTitle(descriptor.CommandId)
 		)
 		{
-			Description = descriptor.Category,
-			IconKey = descriptor.Category,
+			Description = _keyBindings.GetCategory(descriptor.CommandId),
+			IconKey = _keyBindings.GetCategory(descriptor.CommandId),
 			TrailingText = _keyBindings.GetDisplayText(descriptor.CommandId),
 			IsEnabled = _canRunNow(descriptor.CommandId),
 			Group = s_otherCommands,

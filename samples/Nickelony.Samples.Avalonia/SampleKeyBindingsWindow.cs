@@ -97,15 +97,15 @@ internal sealed class SampleKeyBindingsWindow : Window
 		int selected = _commands.SelectedIndex;
 		_commands.Items.Clear();
 
-		foreach (SampleCommand command in _workbench.Commands)
+		foreach (KeyBindingDescriptor descriptor in _workbench.KeyBindings.Descriptors)
 		{
-			var shortcut = new TextBlock { Text = _workbench.KeyBindings.GetDisplayText(command.Id), Opacity = 0.7 };
-			var row = new DockPanel { Tag = command.Id };
+			var shortcut = new TextBlock { Text = _workbench.KeyBindings.GetDisplayText(descriptor.CommandId), Opacity = 0.7 };
+			var row = new DockPanel { Tag = descriptor.CommandId };
 
 			DockPanel.SetDock(shortcut, Dock.Right);
 
 			row.Children.Add(shortcut);
-			row.Children.Add(new TextBlock { Text = command.Caption.Replace("_", string.Empty, StringComparison.Ordinal) });
+			row.Children.Add(new TextBlock { Text = _workbench.KeyBindings.GetTitle(descriptor.CommandId) });
 			_commands.Items.Add(row);
 		}
 

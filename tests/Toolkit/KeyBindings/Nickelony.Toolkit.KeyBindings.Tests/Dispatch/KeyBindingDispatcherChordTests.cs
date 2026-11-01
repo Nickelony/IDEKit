@@ -46,10 +46,10 @@ public sealed class KeyBindingDispatcherChordTests
 	[TestMethod]
 	public void Dispatch_ThreeStrokeChord_BuffersEachStrokeOnceAndExecutes()
 	{
-		var catalog = new CommandCatalog([
-			new CommandDescriptor(
+		var catalog = new KeyBindingCatalog([
+			new KeyBindingDescriptor(
 				TestCommand.SaveAll,
-				CommandRemappingPolicy.Remappable,
+				KeyBindingRemappingPolicy.Remappable,
 				new KeyChord(Ctrl(KeyCode.K), Ctrl(KeyCode.S), Ctrl(KeyCode.F))
 			),
 		]);
@@ -202,10 +202,10 @@ public sealed class KeyBindingDispatcherChordTests
 	[TestMethod]
 	public void Dispatch_StrokeInsideAChord_WhenNoCommandUnderItCanExecuteAnymore_DropsTheChord()
 	{
-		var catalog = new CommandCatalog([
-			new CommandDescriptor(
+		var catalog = new KeyBindingCatalog([
+			new KeyBindingDescriptor(
 				TestCommand.SaveAll,
-				CommandRemappingPolicy.Remappable,
+				KeyBindingRemappingPolicy.Remappable,
 				new KeyChord(Ctrl(KeyCode.K), Ctrl(KeyCode.S), Ctrl(KeyCode.F))
 			),
 		]);

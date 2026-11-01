@@ -79,7 +79,7 @@ because that binding's command would become unreachable in its own context.
 
 ## 3. API surface
 
-### 3.1 `CommandDescriptor`
+### 3.1 `KeyBindingDescriptor`
 
 ```csharp
 /// The context token this command's bindings belong to, or <see langword="null"/> when they are always active.
@@ -93,20 +93,20 @@ would force a second public overload of the constructor.
 Declaring a mode-specific command then reads:
 
 ```csharp
-var extrude = new CommandDescriptor(
+var extrude = new KeyBindingDescriptor(
     "edit.extrude",
-    CommandRemappingPolicy.Remappable,
+    KeyBindingRemappingPolicy.Remappable,
     new KeyStroke(KeyCode.E, KeyModifiers.None)) { Context = "geometry" };
 ```
 
-Validation (in `CommandCatalog`'s constructor, where the other declaration rules live): `Context` must be
+Validation (in `KeyBindingCatalog`'s constructor, where the other declaration rules live): `Context` must be
 `null` or a non-empty, non-whitespace string. An empty token is rejected rather than normalized, because
 silently treating it as the always-active context would make a mistyped token resolve the always-active
 bindings instead of failing fast.
 
 Comparison is `StringComparison.Ordinal`, matching the comparison of command ids.
 
-### 3.2 `CommandCatalog`
+### 3.2 `KeyBindingCatalog`
 
 - The duplicate-default-chord set is keyed by `(context, chord)`.
 - The strict-prefix check is computed per co-active bucket rather than globally.
@@ -287,17 +287,17 @@ One catalog, one service, and one dispatcher serve every mode:
 ```csharp
 var descriptors = new[]
 {
-    new CommandDescriptor(
+    new KeyBindingDescriptor(
         "edit.extrude",
-        CommandRemappingPolicy.Remappable,
+        KeyBindingRemappingPolicy.Remappable,
         new KeyStroke(KeyCode.E, KeyModifiers.None)) { Context = "geometry" },
-    new CommandDescriptor(
+    new KeyBindingDescriptor(
         "edit.paint",
-        CommandRemappingPolicy.Remappable,
+        KeyBindingRemappingPolicy.Remappable,
         new KeyStroke(KeyCode.E, KeyModifiers.None)) { Context = "texture" },
-    new CommandDescriptor(
+    new KeyBindingDescriptor(
         "file.save",
-        CommandRemappingPolicy.Remappable,
+        KeyBindingRemappingPolicy.Remappable,
         new KeyStroke(KeyCode.S, KeyModifiers.Control)), // always active
 };
 ```

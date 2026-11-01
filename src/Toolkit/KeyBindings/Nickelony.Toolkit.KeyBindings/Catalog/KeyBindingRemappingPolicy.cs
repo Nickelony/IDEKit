@@ -1,7 +1,7 @@
 namespace Nickelony.Toolkit.KeyBindings;
 
 /// <summary>Controls which users may change a command's key bindings.</summary>
-public enum CommandRemappingPolicy
+public enum KeyBindingRemappingPolicy
 {
 	/// <summary>Users may rebind the command; validation accepts proposed binding sets.</summary>
 	Remappable,

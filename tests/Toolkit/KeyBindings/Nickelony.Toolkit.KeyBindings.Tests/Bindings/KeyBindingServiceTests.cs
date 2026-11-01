@@ -8,25 +8,25 @@ namespace Nickelony.Toolkit.KeyBindings.Tests;
 [TestClass]
 public sealed partial class KeyBindingServiceTests
 {
-	private static CommandCatalog CreateReplacementCatalog()
+	private static KeyBindingCatalog CreateReplacementCatalog()
 	{
-		return new CommandCatalog([
-			new CommandDescriptor(
+		return new KeyBindingCatalog([
+			new KeyBindingDescriptor(
 				TestCommand.Save,
-				CommandRemappingPolicy.Remappable,
+				KeyBindingRemappingPolicy.Remappable,
 				new KeyStroke(KeyCode.S, KeyModifiers.Control)
 			),
 
-			new CommandDescriptor(
+			new KeyBindingDescriptor(
 				TestCommand.Undo,
-				CommandRemappingPolicy.Remappable,
+				KeyBindingRemappingPolicy.Remappable,
 				new KeyStroke(KeyCode.Z, KeyModifiers.Control),
 				new KeyStroke(KeyCode.U, KeyModifiers.Control)
 			),
 
-			new CommandDescriptor(
+			new KeyBindingDescriptor(
 				TestCommand.Redo,
-				CommandRemappingPolicy.Remappable,
+				KeyBindingRemappingPolicy.Remappable,
 				new KeyStroke(KeyCode.Y, KeyModifiers.Control)
 			),
 		]);

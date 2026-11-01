@@ -12,9 +12,9 @@ public sealed partial class KeyBindingServiceTests
 	public void CommandId_ThatDiffersOnlyByCase_IsAnotherCommand()
 	{
 		KeyBindingService service = CreateService(
-			catalog: new CommandCatalog([
-				new CommandDescriptor("editor.save", CommandRemappingPolicy.Remappable, new KeyStroke(KeyCode.S, KeyModifiers.Control)),
-				new CommandDescriptor("Editor.Save", CommandRemappingPolicy.Remappable, new KeyStroke(KeyCode.F2, KeyModifiers.None)),
+			catalog: new KeyBindingCatalog([
+				new KeyBindingDescriptor("editor.save", KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.S, KeyModifiers.Control)),
+				new KeyBindingDescriptor("Editor.Save", KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.F2, KeyModifiers.None)),
 			])
 		);
 
@@ -48,7 +48,7 @@ public sealed partial class KeyBindingServiceTests
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Build, [new KeyStroke(KeyCode.F5, KeyModifiers.None)]));
 
 		Assert.IsNotNull(saved);
-		Assert.Contains(entry => entry.SerializedId == "SAVE", saved.Entries);
+		Assert.Contains(entry => entry.CommandId == "SAVE", saved.Entries);
 	}
 
 	[TestMethod]
@@ -59,8 +59,8 @@ public sealed partial class KeyBindingServiceTests
 
 		var overrides = new KeyBindingOverrides();
 
-		overrides.Entries.Add(new KeyBindingOverrideEntry { SerializedId = string.Empty, Bindings = [SingleStroke("X", KeyModifiers.Control)] });
-		overrides.Entries.Add(new KeyBindingOverrideEntry { SerializedId = "   ", Bindings = [SingleStroke("Y", KeyModifiers.Control)] });
+		overrides.Entries.Add(new KeyBindingOverrideEntry { CommandId = string.Empty, Bindings = [SingleStroke("X", KeyModifiers.Control)] });
+		overrides.Entries.Add(new KeyBindingOverrideEntry { CommandId = "   ", Bindings = [SingleStroke("Y", KeyModifiers.Control)] });
 
 		KeyBindingService service = CreateService(
 			overrides,
@@ -78,8 +78,8 @@ public sealed partial class KeyBindingServiceTests
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Build, [new KeyStroke(KeyCode.F5, KeyModifiers.None)]));
 
 		Assert.IsNotNull(saved);
-		Assert.Contains(entry => entry.SerializedId.Length == 0, saved.Entries);
-		Assert.Contains(entry => entry.SerializedId == "   ", saved.Entries);
+		Assert.Contains(entry => entry.CommandId.Length == 0, saved.Entries);
+		Assert.Contains(entry => entry.CommandId == "   ", saved.Entries);
 	}
 
 	[TestMethod]

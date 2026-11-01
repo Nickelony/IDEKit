@@ -199,10 +199,10 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void IsChordPrefix_CommandWithSeveralChordsUnderOnePrefix_IsOfferedToThePredicateOnce()
 	{
-		var catalog = new CommandCatalog([
-			new CommandDescriptor(
+		var catalog = new KeyBindingCatalog([
+			new KeyBindingDescriptor(
 				TestCommand.SaveAll,
-				CommandRemappingPolicy.Remappable,
+				KeyBindingRemappingPolicy.Remappable,
 				new KeyChord(new KeyStroke(KeyCode.K, KeyModifiers.Control), new KeyStroke(KeyCode.S, KeyModifiers.Control)),
 				new KeyChord(new KeyStroke(KeyCode.K, KeyModifiers.Control), new KeyStroke(KeyCode.A, KeyModifiers.Control))
 			),
@@ -302,16 +302,16 @@ public partial class KeyBindingServiceTests
 		var contextScopedPrefix = new KeyStroke(KeyCode.J, KeyModifiers.Control);
 
 		KeyBindingService service = CreateService(
-			catalog: new CommandCatalog([
-				new CommandDescriptor(
+			catalog: new KeyBindingCatalog([
+				new KeyBindingDescriptor(
 					TestCommand.SaveAll,
-					CommandRemappingPolicy.Remappable,
+					KeyBindingRemappingPolicy.Remappable,
 					new KeyChord(alwaysActivePrefix, new KeyStroke(KeyCode.S, KeyModifiers.Control))
 				),
 
-				new CommandDescriptor(
+				new KeyBindingDescriptor(
 					TestCommand.Find,
-					CommandRemappingPolicy.Remappable,
+					KeyBindingRemappingPolicy.Remappable,
 					new KeyChord(contextScopedPrefix, new KeyStroke(KeyCode.F, KeyModifiers.Control))
 				)
 				{

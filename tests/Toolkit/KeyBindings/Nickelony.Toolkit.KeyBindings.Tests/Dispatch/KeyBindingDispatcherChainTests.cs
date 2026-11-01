@@ -17,10 +17,10 @@ public sealed class KeyBindingDispatcherChainTests
 	/// </summary>
 	private static KeyBindingService CreateSingleStrokeOwnerService(KeyCode key)
 	{
-		var catalog = new CommandCatalog([
-			new CommandDescriptor(
+		var catalog = new KeyBindingCatalog([
+			new KeyBindingDescriptor(
 				TestCommand.Build,
-				CommandRemappingPolicy.Remappable,
+				KeyBindingRemappingPolicy.Remappable,
 				new KeyStroke(key, KeyModifiers.Control)
 			),
 		]);

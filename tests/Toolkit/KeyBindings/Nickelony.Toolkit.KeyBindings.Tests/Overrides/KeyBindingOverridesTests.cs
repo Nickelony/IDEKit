@@ -118,7 +118,7 @@ public sealed class KeyBindingOverridesTests
 		collection.Entries.Add(
 			new KeyBindingOverrideEntry
 			{
-				SerializedId = "editor.save",
+				CommandId = "editor.save",
 
 				Bindings =
 				[
@@ -150,7 +150,7 @@ public sealed class KeyBindingOverridesTests
 		collection.Entries.Add(
 			new KeyBindingOverrideEntry
 			{
-				SerializedId = "editor.save",
+				CommandId = "editor.save",
 
 				Bindings =
 				[
@@ -166,7 +166,7 @@ public sealed class KeyBindingOverridesTests
 			}
 		);
 
-		collection.Entries.Add(new KeyBindingOverrideEntry { SerializedId = "editor.undo" });
+		collection.Entries.Add(new KeyBindingOverrideEntry { CommandId = "editor.undo" });
 
 		return collection;
 	}
@@ -175,21 +175,21 @@ public sealed class KeyBindingOverridesTests
 	{
 		Assert.AreEqual(KeyBindingOverrides.CurrentVersion, loaded.Version);
 		Assert.HasCount(2, loaded.Entries);
-		Assert.AreEqual("editor.save", loaded.Entries[0].SerializedId);
+		Assert.AreEqual("editor.save", loaded.Entries[0].CommandId);
 		Assert.HasCount(1, loaded.Entries[0].Bindings);
 		Assert.HasCount(2, loaded.Entries[0].Bindings[0].Strokes);
 		Assert.AreEqual("K", loaded.Entries[0].Bindings[0].Strokes[0].KeyName);
 		Assert.AreEqual((int)KeyModifiers.Control, loaded.Entries[0].Bindings[0].Strokes[1].Modifiers);
-		Assert.AreEqual("editor.undo", loaded.Entries[1].SerializedId);
+		Assert.AreEqual("editor.undo", loaded.Entries[1].CommandId);
 		Assert.IsEmpty(loaded.Entries[1].Bindings);
 	}
 
 	private static void AssertExampleAppliesToService(KeyBindingOverrides loaded)
 	{
-		var catalog = new CommandCatalog([
-			new CommandDescriptor(
+		var catalog = new KeyBindingCatalog([
+			new KeyBindingDescriptor(
 				TestCommand.Save,
-				CommandRemappingPolicy.Remappable,
+				KeyBindingRemappingPolicy.Remappable,
 				new KeyStroke(KeyCode.F5, KeyModifiers.None)
 			),
 		]);
@@ -205,7 +205,7 @@ public sealed class KeyBindingOverridesTests
 	}
 
 	[TestMethod]
-	public void Find_MatchesTheSerializedIdOrdinally()
+	public void Find_MatchesTheCommandIdOrdinally()
 	{
 		KeyBindingOverrides collection = CreateExampleCollection();
 
@@ -224,13 +224,13 @@ public sealed class KeyBindingOverridesTests
 
 		Assert.AreEqual(7, clone.Version);
 		Assert.HasCount(1, clone.Entries);
-		Assert.AreEqual("editor.undo", clone.Entries[0].SerializedId);
+		Assert.AreEqual("editor.undo", clone.Entries[0].CommandId);
 		Assert.AreNotSame(collection.Entries[1], clone.Entries[0]);
 		Assert.HasCount(2, collection.Entries);
 	}
 
 	[TestMethod]
-	public void CloneWithout_MatchesTheSerializedIdOrdinally()
+	public void CloneWithout_MatchesTheCommandIdOrdinally()
 	{
 		KeyBindingOverrides collection = CreateExampleCollection();
 
@@ -247,7 +247,7 @@ public sealed class KeyBindingOverridesTests
 		KeyBindingOverrides clone = collection.CloneWhere(entry => entry.Bindings.Count > 0);
 
 		Assert.HasCount(1, clone.Entries);
-		Assert.AreEqual("editor.save", clone.Entries[0].SerializedId);
+		Assert.AreEqual("editor.save", clone.Entries[0].CommandId);
 		Assert.AreNotSame(collection.Entries[0], clone.Entries[0]);
 	}
 
@@ -339,7 +339,7 @@ public sealed class KeyBindingOverridesTests
 		KeyChord save = new(new KeyStroke(KeyCode.S, KeyModifiers.Control));
 
 		KeyBindingOverrides overrides = CreateSingleEntryOverrides("Save", save);
-		overrides.Entries.Add(new KeyBindingOverrideEntry { SerializedId = "Unbound" });
+		overrides.Entries.Add(new KeyBindingOverrideEntry { CommandId = "Unbound" });
 
 		overrides.RemoveChords("Missing", [save], s_codec);
 		overrides.RemoveChords("Unbound", [save], s_codec);
@@ -349,11 +349,11 @@ public sealed class KeyBindingOverridesTests
 		Assert.IsEmpty(overrides.Entries[1].Bindings);
 	}
 
-	private static KeyBindingOverrides CreateSingleEntryOverrides(string serializedId, params KeyChord[] chords)
+	private static KeyBindingOverrides CreateSingleEntryOverrides(string commandId, params KeyChord[] chords)
 	{
 		var overrides = new KeyBindingOverrides();
 
-		overrides.Entries.Add(KeyBindingOverrideCodec.CreateEntry(serializedId, chords));
+		overrides.Entries.Add(KeyBindingOverrideCodec.CreateEntry(commandId, chords));
 
 		return overrides;
 	}

@@ -98,7 +98,7 @@ public sealed class KeyBindingMapBuilderTests
 	[TestMethod]
 	public void Build_AnOverrideWhoseBindingsAreAllInvalid_FallsBackToTheDefaults()
 	{
-		var entry = new KeyBindingOverrideEntry { SerializedId = nameof(TestCommand.Save) };
+		var entry = new KeyBindingOverrideEntry { CommandId = nameof(TestCommand.Save) };
 
 		entry.Bindings.Add(new KeyBindingOverrideChord { Strokes = [new KeyBindingOverrideStroke { KeyName = "NotAKey", Modifiers = 0 }] });
 
@@ -204,7 +204,7 @@ public sealed class KeyBindingMapBuilderTests
 	}
 
 	private static KeyBindingMapBuilder.MapBuildResult Build(
-		CommandCatalog catalog,
+		KeyBindingCatalog catalog,
 		KeyBindingOverrides overrides,
 		ILogger? logger = null,
 		bool logDiagnostics = false
@@ -214,7 +214,7 @@ public sealed class KeyBindingMapBuilderTests
 		return builder.Build(overrides, logDiagnostics);
 	}
 
-	private static PublishedSnapshot Succeed(CommandCatalog catalog, KeyBindingOverrides overrides)
+	private static PublishedSnapshot Succeed(KeyBindingCatalog catalog, KeyBindingOverrides overrides)
 	{
 		KeyBindingMapBuilder.MapBuildResult result = Build(catalog, overrides);
 

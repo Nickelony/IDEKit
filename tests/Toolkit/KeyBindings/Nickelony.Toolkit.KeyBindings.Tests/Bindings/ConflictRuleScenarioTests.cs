@@ -176,7 +176,7 @@ public sealed class ConflictRuleScenarioTests
 	{
 		void Build()
 		{
-			_ = new CommandCatalog([
+			_ = new KeyBindingCatalog([
 				Descriptor(TestCommand.Undo, scenario.ExistingContext, scenario.ExistingChord),
 				Descriptor(TestCommand.Save, scenario.CandidateContext, scenario.CandidateChord),
 			]);
@@ -198,8 +198,8 @@ public sealed class ConflictRuleScenarioTests
 	/// </summary>
 	private static bool DocumentRejects(Scenario scenario)
 	{
-		var catalog = new CommandCatalog([
-			Descriptor(TestCommand.Undo, scenario.ExistingContext, CommandRemappingPolicy.HostManaged, scenario.ExistingChord),
+		var catalog = new KeyBindingCatalog([
+			Descriptor(TestCommand.Undo, scenario.ExistingContext, KeyBindingRemappingPolicy.HostManaged, scenario.ExistingChord),
 			Descriptor(TestCommand.Save, scenario.CandidateContext),
 		]);
 
@@ -226,21 +226,21 @@ public sealed class ConflictRuleScenarioTests
 	/// </summary>
 	private static KeyBindingOutcome ValidateCandidate(Scenario scenario)
 	{
-		var catalog = new CommandCatalog([
-			Descriptor(TestCommand.Undo, scenario.ExistingContext, CommandRemappingPolicy.HostManaged, scenario.ExistingChord),
+		var catalog = new KeyBindingCatalog([
+			Descriptor(TestCommand.Undo, scenario.ExistingContext, KeyBindingRemappingPolicy.HostManaged, scenario.ExistingChord),
 			Descriptor(TestCommand.Save, scenario.CandidateContext),
 		]);
 
 		return CreateService(catalog: catalog).Validate(TestCommand.Save, [scenario.CandidateChord]);
 	}
 
-	private static CommandDescriptor Descriptor(string command, string? context, params KeyChord[] bindings) =>
-		Descriptor(command, context, remappingPolicy: CommandRemappingPolicy.Remappable, bindings);
+	private static KeyBindingDescriptor Descriptor(string command, string? context, params KeyChord[] bindings) =>
+		Descriptor(command, context, remappingPolicy: KeyBindingRemappingPolicy.Remappable, bindings);
 
-	private static CommandDescriptor Descriptor(
+	private static KeyBindingDescriptor Descriptor(
 		string command,
 		string? context,
-		CommandRemappingPolicy remappingPolicy,
+		KeyBindingRemappingPolicy remappingPolicy,
 		params KeyChord[] bindings
 	) => new(command, remappingPolicy, defaultBindings: bindings) { Context = context };
 }

@@ -101,7 +101,7 @@ public sealed class KeyBindingOverrideCodecTests
 	public void ParseEntryBindings_DropsARepeatedChord()
 	{
 		var chord = new KeyChord(new KeyStroke(KeyCode.S, KeyModifiers.Control));
-		var entry = new KeyBindingOverrideEntry { SerializedId = "Save" };
+		var entry = new KeyBindingOverrideEntry { CommandId = "Save" };
 
 		entry.Bindings.Add(KeyBindingOverrideCodec.CreateBinding(chord));
 		entry.Bindings.Add(KeyBindingOverrideCodec.CreateBinding(chord));
@@ -120,7 +120,7 @@ public sealed class KeyBindingOverrideCodecTests
 
 		invalid.Strokes.Add(new KeyBindingOverrideStroke { KeyName = "NotAKey", Modifiers = 0 });
 
-		var entry = new KeyBindingOverrideEntry { SerializedId = "Save" };
+		var entry = new KeyBindingOverrideEntry { CommandId = "Save" };
 
 		entry.Bindings.Add(KeyBindingOverrideCodec.CreateBinding(valid));
 		entry.Bindings.Add(invalid);

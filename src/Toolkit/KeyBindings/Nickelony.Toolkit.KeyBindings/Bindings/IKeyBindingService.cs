@@ -10,7 +10,7 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// rebuilds and a failed or throwing store call leaves the runtime state unchanged.
 /// </para>
 /// <para>
-/// A command's bindings can be scoped to a <see cref="CommandDescriptor.Context"/> token;
+/// A command's bindings can be scoped to a <see cref="KeyBindingDescriptor.Context"/> token;
 /// <see langword="null"/> is the only always-active token. An empty or whitespace-only token is never declared, so a lookup with one resolves
 /// only the always-active bindings. Two bindings only compete when their contexts can be active at the same time, so the same chord can be bound
 /// in two different contexts.
@@ -126,7 +126,7 @@ public interface IKeyBindingService : IKeyBindingResolver
 	/// conflicts with other commands, and prefix relationships. With <see cref="KeyBindingConflictPolicy.Reject"/> any conflict fails validation;
 	/// with <see cref="KeyBindingConflictPolicy.Replace"/> the proposal takes precedence - a conflicting catalog
 	/// default stays stored but is shadowed, and a conflicting binding is removed from the other command's stored override entry, which is deleted
-	/// when no bindings remain. A conflict with a command that is not <see cref="CommandRemappingPolicy.Remappable"/> is rejected for both policies,
+	/// when no bindings remain. A conflict with a command that is not <see cref="KeyBindingRemappingPolicy.Remappable"/> is rejected for both policies,
 	/// and a prefix relationship is reported as <see cref="KeyBindingOutcome.PrefixConflict"/> for both.
 	/// </para>
 	/// <para>

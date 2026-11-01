@@ -19,13 +19,15 @@ namespace Nickelony.Samples;
 /// </remarks>
 internal sealed class SampleKeyBindings
 {
-	private readonly CommandCatalog _catalog;
+	private readonly KeyBindingCatalog _catalog;
+	private readonly Dictionary<string, (string Title, string Category)> _labels;
 	private readonly KeyBindingService _service;
 	private readonly DesktopKeyDisplayTextFormatter _formatter;
 	private readonly KeyBindingDispatcherChain _chain;
 
 	/// <param name="commands">
-	/// The commands of the sample, whose captions and menus give the catalog the titles and categories that the command palette lists.
+	/// The commands of the sample, whose captions and menus give the titles and categories that the command palette and the key
+	/// bindings window list. The catalog holds the key bindings only, so the titles and the categories are kept by command id.
 	/// </param>
 	/// <param name="overridesStore">The store that supplies the saved overrides and persists each change.</param>
 	/// <param name="isEditorFocused">Tells whether the editor of the active pane has the keyboard focus.</param>
@@ -46,7 +48,11 @@ internal sealed class SampleKeyBindings
 		// WPF's gesture converter names the punctuation keys (OemPeriod), so both heads render the platform's labels instead.
 		_formatter = new DesktopKeyDisplayTextFormatter(platform);
 
-		_catalog = new CommandCatalog(CreateDescriptors(platform, commands));
+		// The menu text marks the access key of an item with an underscore, which a title and a category do without.
+		static string Plain(string menuText) => menuText.Replace("_", string.Empty, StringComparison.Ordinal);
+
+		_labels = commands.ToDictionary(command => command.Id, command => (Plain(command.Caption), Plain(command.Menu)), StringComparer.Ordinal);
+		_catalog = new KeyBindingCatalog(CreateDescriptors(platform));
 		_service = new KeyBindingService(_catalog, overridesStore, new KeyBindingServiceOptions { DisplayTextFormatter = _formatter });
 
 		// A tier consumes a stroke only for the commands its predicate accepts, which the dispatcher also asks for the first stroke of a chord.
@@ -72,8 +78,18 @@ internal sealed class SampleKeyBindings
 		remove => _service.BindingsChanged -= value;
 	}
 
-	/// <summary>The commands of the sample with their titles, categories and default bindings.</summary>
-	internal IReadOnlyList<CommandDescriptor> Descriptors => _catalog.Descriptors;
+	/// <summary>The commands of the sample with their default bindings; a title and a category join them by <see cref="KeyBindingDescriptor.CommandId"/>.</summary>
+	internal IReadOnlyList<KeyBindingDescriptor> Descriptors => _catalog.Descriptors;
+
+	/// <summary>The title of a command as the command palette and the key bindings window list it.</summary>
+	/// <param name="commandId">The identifier of a command in <see cref="SampleCommandIds"/>.</param>
+	/// <exception cref="KeyNotFoundException">The sample has no command with the identifier.</exception>
+	internal string GetTitle(string commandId) => _labels[commandId].Title;
+
+	/// <summary>The category of a command: the menu that lists it, without the access key mark.</summary>
+	/// <param name="commandId">The identifier of a command in <see cref="SampleCommandIds"/>.</param>
+	/// <exception cref="KeyNotFoundException">The sample has no command with the identifier.</exception>
+	internal string GetCategory(string commandId) => _labels[commandId].Category;
 
 	/// <summary>Dispatches a stroke the way a key press in the window does.</summary>
 	internal KeyStrokeDispatchOutcome Dispatch(KeyStroke keyStroke) => _chain.Dispatch(keyStroke, context: null);
@@ -138,24 +154,10 @@ internal sealed class SampleKeyBindings
 	private static string Describe(KeyBindingOutcome outcome, string success) =>
 		outcome == KeyBindingOutcome.Succeeded ? success : $"The shortcuts were not reset: {outcome}";
 
-	private static IReadOnlyList<CommandDescriptor> CreateDescriptors(
-		KeyBindingPlatformProfile platform,
-		IReadOnlyList<SampleCommand> commands
-	)
+	private static IReadOnlyList<KeyBindingDescriptor> CreateDescriptors(KeyBindingPlatformProfile platform)
 	{
-		// The menu text marks the access key of an item with an underscore, which a title and a category do without.
-		static string Plain(string menuText) => menuText.Replace("_", string.Empty, StringComparison.Ordinal);
-
-		CommandDescriptor Descriptor(string commandId, params KeyChord[] defaultBindings)
-		{
-			SampleCommand command = commands.First(candidate => candidate.Id == commandId);
-
-			return new(commandId, CommandRemappingPolicy.Remappable, defaultBindings)
-			{
-				Title = Plain(command.Caption),
-				Category = Plain(command.Menu),
-			};
-		}
+		static KeyBindingDescriptor Descriptor(string commandId, params KeyChord[] defaultBindings) =>
+			new(commandId, KeyBindingRemappingPolicy.Remappable, defaultBindings);
 
 		// A command without a default binding is still in the catalog, so the key bindings window can give it one.
 		return

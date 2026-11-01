@@ -1,11 +1,11 @@
 namespace Nickelony.Toolkit.KeyBindings;
 
-/// <summary>A command's catalog entry.</summary>
+/// <summary>The key bindings of one command: its id, who may remap it, its default chords and its context.</summary>
 /// <remarks>
 /// <see cref="Context"/> is declared here rather than persisted: an override stores chords for a command id, so a command's context
 /// travels with the catalog and never with user data.
 /// </remarks>
-public sealed class CommandDescriptor
+public sealed class KeyBindingDescriptor
 {
 	/// <param name="commandId">The stable id of the command, which persisted overrides name and which compares ordinally.</param>
 	/// <param name="remappingPolicy">The policy that controls who may change the command's bindings.</param>
@@ -17,12 +17,12 @@ public sealed class CommandDescriptor
 	/// <paramref name="commandId"/> is empty or whitespace-only, <paramref name="defaultBindings"/> contains an uninitialized chord
 	/// or repeats a chord, or <paramref name="remappingPolicy"/> is not a defined policy value.
 	/// </exception>
-	public CommandDescriptor(string commandId, CommandRemappingPolicy remappingPolicy, params KeyChord[] defaultBindings)
+	public KeyBindingDescriptor(string commandId, KeyBindingRemappingPolicy remappingPolicy, params KeyChord[] defaultBindings)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(commandId);
 		ArgumentNullException.ThrowIfNull(defaultBindings);
 
-		if (!Enum.IsDefined<CommandRemappingPolicy>(remappingPolicy))
+		if (!Enum.IsDefined<KeyBindingRemappingPolicy>(remappingPolicy))
 			throw new ArgumentException("The remapping policy must be a defined value.", nameof(remappingPolicy));
 
 		foreach (KeyChord binding in defaultBindings)
@@ -45,7 +45,7 @@ public sealed class CommandDescriptor
 	public string CommandId { get; }
 
 	/// <summary>The policy that controls who may change the command's bindings.</summary>
-	public CommandRemappingPolicy RemappingPolicy { get; }
+	public KeyBindingRemappingPolicy RemappingPolicy { get; }
 
 	/// <summary>The default chords used when no override applies.</summary>
 	public IReadOnlyList<KeyChord> DefaultBindings { get; }
@@ -54,21 +54,8 @@ public sealed class CommandDescriptor
 	/// <remarks>
 	/// A context token names a mutually exclusive host state, such as an editor view mode; the host publishes
 	/// the active token when it dispatches a stroke, and only that context's bindings and the always-active <see langword="null"/> context resolve.
-	/// <see cref="CommandCatalog"/> rejects an empty or whitespace-only token instead of normalizing it, because a normalized token
+	/// <see cref="KeyBindingCatalog"/> rejects an empty or whitespace-only token instead of normalizing it, because a normalized token
 	/// would never match what the host publishes.
 	/// </remarks>
 	public string? Context { get; init; }
-
-	/// <summary>The human-readable name of the command, or <see langword="null"/> when a command list shows its <see cref="CommandId"/>.</summary>
-	/// <remarks>
-	/// The title is display text for a command palette, a menu or a tooltip, so it is not persisted and takes no part in binding resolution.
-	/// <see cref="CommandCatalog"/> rejects an empty or whitespace-only title.
-	/// </remarks>
-	public string? Title { get; init; }
-
-	/// <summary>The group a command list shows the command under, such as <c>File</c>, or <see langword="null"/> when it has none.</summary>
-	/// <remarks>
-	/// <see cref="CommandCatalog"/> rejects an empty or whitespace-only category.
-	/// </remarks>
-	public string? Category { get; init; }
 }

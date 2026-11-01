@@ -4,7 +4,7 @@ namespace Nickelony.Toolkit.QuickPick.CommandsOnly.Tests;
 
 /// <summary>
 /// Pins the command palette recipe of the quick pick guide: a host that references the key bindings and the quick pick only builds
-/// the items of the command mode from a <see cref="CommandCatalog"/>, filters them and runs the command that the user accepts.
+/// the items of the command mode from a <see cref="KeyBindingCatalog"/>, filters them and runs the command that the user accepts.
 /// The project has no reference to a CodeKit package, so the recipe compiles without one.
 /// </summary>
 [TestClass]
@@ -17,30 +17,26 @@ public sealed class CommandPaletteRecipeTests
 		internal const string CloseAll = nameof(CloseAll);
 	}
 
-	private static CommandCatalog CreateCatalog(KeyBindingPlatformProfile platform)
+	// The host keeps the title and the category of each command by id; the catalog holds only its key bindings.
+	private static readonly Dictionary<string, (string? Title, string? Category)> s_labels = new(StringComparer.Ordinal)
+	{
+		[PaletteCommand.FormatDocument] = ("Format Document", "Edit"),
+		[PaletteCommand.SaveFile] = ("Save File", "File"),
+		[PaletteCommand.CloseAll] = (null, "File"),
+	};
+
+	private static KeyBindingCatalog CreateCatalog(KeyBindingPlatformProfile platform)
 	{
 		return new([
-			new CommandDescriptor(
+			new KeyBindingDescriptor(
 				PaletteCommand.FormatDocument,
-				CommandRemappingPolicy.Remappable,
+				KeyBindingRemappingPolicy.Remappable,
 				platform.PrimaryStroke(KeyCode.F, KeyModifiers.Shift)
-			)
-			{
-				Title = "Format Document",
-				Category = "Edit",
-			},
+			),
 
-			new CommandDescriptor(
-				PaletteCommand.SaveFile,
-				CommandRemappingPolicy.Remappable,
-				platform.PrimaryStroke(KeyCode.S)
-			)
-			{
-				Title = "Save File",
-				Category = "File",
-			},
+			new KeyBindingDescriptor(PaletteCommand.SaveFile, KeyBindingRemappingPolicy.Remappable, platform.PrimaryStroke(KeyCode.S)),
 
-			new CommandDescriptor(PaletteCommand.CloseAll, CommandRemappingPolicy.Remappable) { Category = "File" },
+			new KeyBindingDescriptor(PaletteCommand.CloseAll, KeyBindingRemappingPolicy.Remappable),
 		]);
 	}
 
@@ -48,7 +44,7 @@ public sealed class CommandPaletteRecipeTests
 	public void Open_TheRecipeOverACommandCatalog_ListsEveryCommandWithItsTitleItsCategoryAndItsShortcut()
 	{
 		KeyBindingPlatformProfile platform = KeyBindingPlatformProfile.Windows;
-		CommandCatalog catalog = CreateCatalog(platform);
+		KeyBindingCatalog catalog = CreateCatalog(platform);
 
 		var service = new KeyBindingService(
 			catalog,
@@ -56,7 +52,7 @@ public sealed class CommandPaletteRecipeTests
 			new KeyBindingServiceOptions { DisplayTextFormatter = new DesktopKeyDisplayTextFormatter(platform) }
 		);
 
-		var provider = new FakeCommandQuickPickProvider(catalog, service, canRunNow: _ => true, run: _ => { });
+		var provider = new FakeCommandQuickPickProvider(catalog, service, s_labels, canRunNow: _ => true, run: _ => { });
 
 		using var host = new QuickPickTestHost(provider);
 
@@ -80,12 +76,12 @@ public sealed class CommandPaletteRecipeTests
 	public void Accept_TheRecipeOverACommandCatalog_RunsTheCommandOfTheActiveRow()
 	{
 		KeyBindingPlatformProfile platform = KeyBindingPlatformProfile.Windows;
-		CommandCatalog catalog = CreateCatalog(platform);
+		KeyBindingCatalog catalog = CreateCatalog(platform);
 
 		var service = new KeyBindingService(catalog, new FakeKeyBindingOverrideStore());
 		List<string> executed = [];
 
-		var provider = new FakeCommandQuickPickProvider(catalog, service, canRunNow: _ => true, run: executed.Add);
+		var provider = new FakeCommandQuickPickProvider(catalog, service, s_labels, canRunNow: _ => true, run: executed.Add);
 
 		using var host = new QuickPickTestHost(provider);
 
@@ -102,7 +98,7 @@ public sealed class CommandPaletteRecipeTests
 	public void Open_ACommandThatDoesNotApplyNow_IsListedDisabledAndNeverRuns()
 	{
 		KeyBindingPlatformProfile platform = KeyBindingPlatformProfile.Windows;
-		CommandCatalog catalog = CreateCatalog(platform);
+		KeyBindingCatalog catalog = CreateCatalog(platform);
 
 		var service = new KeyBindingService(catalog, new FakeKeyBindingOverrideStore());
 		List<string> executed = [];
@@ -110,6 +106,7 @@ public sealed class CommandPaletteRecipeTests
 		var provider = new FakeCommandQuickPickProvider(
 			catalog,
 			service,
+			s_labels,
 			canRunNow: command => command != PaletteCommand.SaveFile,
 			run: executed.Add
 		);

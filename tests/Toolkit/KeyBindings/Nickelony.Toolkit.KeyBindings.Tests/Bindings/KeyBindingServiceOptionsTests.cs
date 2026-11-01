@@ -42,7 +42,7 @@ public sealed class KeyBindingServiceOptionsTests
 		overrides.Entries.Add(
 			new KeyBindingOverrideEntry
 			{
-				SerializedId = "NotACommand",
+				CommandId = "NotACommand",
 				Bindings = [new KeyBindingOverrideChord { Strokes = [new KeyBindingOverrideStroke { KeyName = "Q", Modifiers = 0 }] }],
 			}
 		);

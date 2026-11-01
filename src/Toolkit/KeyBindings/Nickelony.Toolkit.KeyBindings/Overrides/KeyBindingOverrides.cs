@@ -7,7 +7,7 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// <summary>Collection of key binding overrides with a schema version, serializable as XML or JSON.</summary>
 /// <remarks>
 /// An override entry replaces its command's catalog defaults:
-/// the command claims exactly the entry's bindings, an empty list unbinds it, and a <see cref="CommandRemappingPolicy.HostReserved"/>
+/// the command claims exactly the entry's bindings, an empty list unbinds it, and a <see cref="KeyBindingRemappingPolicy.HostReserved"/>
 /// command ignores its entry. An entry whose bindings are all invalid falls back to the catalog defaults and logs a warning when the overrides load;
 /// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md#logging">key bindings guide</see>
 /// lists the event ids. Only <see cref="CurrentVersion"/> is read or written; any other version is rejected. The collections stay mutable
@@ -56,11 +56,11 @@ public sealed class KeyBindingOverrides
 
 	/// <summary>Copies every entry except the one for a command into a new collection of the same version.</summary>
 	internal KeyBindingOverrides CloneWithout(string commandId) =>
-		CloneWhere(entry => !string.Equals(entry.SerializedId, commandId, StringComparison.Ordinal));
+		CloneWhere(entry => !string.Equals(entry.CommandId, commandId, StringComparison.Ordinal));
 
 	/// <summary>Returns the entry for a command, or <see langword="null"/> when the collection has none.</summary>
 	internal KeyBindingOverrideEntry? Find(string commandId) =>
-		Entries.Find(entry => string.Equals(entry.SerializedId, commandId, StringComparison.Ordinal));
+		Entries.Find(entry => string.Equals(entry.CommandId, commandId, StringComparison.Ordinal));
 
 	/// <summary>Removes the chords from the entry of a command.</summary>
 	/// <param name="commandId">The id of the command whose entry is rewritten.</param>

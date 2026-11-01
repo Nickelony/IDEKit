@@ -17,34 +17,34 @@ internal sealed partial class KeyBindingOverrideCodec
 		EventId = 4002,
 		EventName = "EmptyKeyName",
 		Level = LogLevel.Warning,
-		Message = "Key binding override for '{SerializedId}' has an empty key name. Skipping."
+		Message = "Key binding override for '{CommandId}' has an empty key name. Skipping."
 	)]
-	private static partial void LogEmptyKeyName(ILogger logger, string serializedId);
+	private static partial void LogEmptyKeyName(ILogger logger, string commandId);
 
 	[LoggerMessage(
 		EventId = 4003,
 		EventName = "InvalidKeyName",
 		Level = LogLevel.Warning,
-		Message = "Key binding override for '{SerializedId}' has invalid key name '{KeyName}'. Skipping."
+		Message = "Key binding override for '{CommandId}' has invalid key name '{KeyName}'. Skipping."
 	)]
-	private static partial void LogInvalidKeyName(ILogger logger, string serializedId, string keyName);
+	private static partial void LogInvalidKeyName(ILogger logger, string commandId, string keyName);
 
 	[LoggerMessage(
 		EventId = 4004,
 		EventName = "UnknownModifierBits",
 		Level = LogLevel.Warning,
-		Message = "Key binding override for '{SerializedId}' has unknown modifier bits '{Modifiers}'. Skipping."
+		Message = "Key binding override for '{CommandId}' has unknown modifier bits '{Modifiers}'. Skipping."
 	)]
-	private static partial void LogUnknownModifierBits(ILogger logger, string serializedId, string modifiers);
+	private static partial void LogUnknownModifierBits(ILogger logger, string commandId, string modifiers);
 
 	private readonly ILogger _logger;
 
 	/// <param name="logger">The logger for override diagnostics.</param>
 	internal KeyBindingOverrideCodec(ILogger logger) => _logger = logger;
 
-	internal static KeyBindingOverrideEntry CreateEntry(string serializedId, IEnumerable<KeyChord> bindings)
+	internal static KeyBindingOverrideEntry CreateEntry(string commandId, IEnumerable<KeyChord> bindings)
 	{
-		var entry = new KeyBindingOverrideEntry { SerializedId = serializedId };
+		var entry = new KeyBindingOverrideEntry { CommandId = commandId };
 
 		foreach (KeyChord binding in bindings)
 			entry.Bindings.Add(CreateBinding(binding));
@@ -67,17 +67,17 @@ internal sealed partial class KeyBindingOverrideCodec
 	/// or contain a stroke that cannot be parsed.
 	/// </summary>
 	/// <param name="entry">The entry to parse.</param>
-	/// <param name="serializedId">The command the entry belongs to, for diagnostics.</param>
+	/// <param name="commandId">The command the entry belongs to, for diagnostics.</param>
 	/// <param name="logDiagnostics"><see langword="true"/> to log an offending stroke; <see langword="false"/> to parse silently.</param>
 	/// <returns>The chords the entry declares, in stored order.</returns>
-	internal List<KeyChord> ParseEntryBindings(KeyBindingOverrideEntry entry, string serializedId, bool logDiagnostics)
+	internal List<KeyChord> ParseEntryBindings(KeyBindingOverrideEntry entry, string commandId, bool logDiagnostics)
 	{
 		var parsed = new List<KeyChord>();
 		var seen = new HashSet<KeyChord>();
 
 		foreach (KeyBindingOverrideChord binding in entry.Bindings)
 		{
-			KeyChord? chord = ParseBinding(binding, serializedId, logDiagnostics);
+			KeyChord? chord = ParseBinding(binding, commandId, logDiagnostics);
 
 			if (chord is not null && seen.Add(chord.Value))
 				parsed.Add(chord.Value);
@@ -88,9 +88,9 @@ internal sealed partial class KeyBindingOverrideCodec
 
 	/// <summary>Parses a binding entry into the chord it declares, or <see langword="null"/> when the entry does not declare a valid chord.</summary>
 	/// <param name="binding">The binding entry to parse.</param>
-	/// <param name="serializedId">The command the entry belongs to, for diagnostics.</param>
+	/// <param name="commandId">The command the entry belongs to, for diagnostics.</param>
 	/// <param name="logDiagnostics"><see langword="true"/> to log the offending stroke; <see langword="false"/> to parse silently.</param>
-	internal KeyChord? ParseBinding(KeyBindingOverrideChord binding, string serializedId, bool logDiagnostics)
+	internal KeyChord? ParseBinding(KeyBindingOverrideChord binding, string commandId, bool logDiagnostics)
 	{
 		if (binding.Strokes.Count == 0)
 			return null;
@@ -99,7 +99,7 @@ internal sealed partial class KeyBindingOverrideCodec
 
 		foreach (KeyBindingOverrideStroke stroke in binding.Strokes)
 		{
-			KeyStroke? parsed = ParseStroke(stroke, serializedId, logDiagnostics);
+			KeyStroke? parsed = ParseStroke(stroke, commandId, logDiagnostics);
 
 			if (parsed is null || strokes.Contains(parsed.Value))
 				return null;
@@ -114,14 +114,14 @@ internal sealed partial class KeyBindingOverrideCodec
 	/// Parses one stroke of a binding entry, or returns <see langword="null"/> when it is not a valid canonical key and modifier combination.
 	/// </summary>
 	/// <param name="stroke">The stroke to parse.</param>
-	/// <param name="serializedId">The command the entry belongs to, for diagnostics.</param>
+	/// <param name="commandId">The command the entry belongs to, for diagnostics.</param>
 	/// <param name="logDiagnostics"><see langword="true"/> to log the offending value; <see langword="false"/> to parse silently.</param>
-	private KeyStroke? ParseStroke(KeyBindingOverrideStroke stroke, string serializedId, bool logDiagnostics)
+	private KeyStroke? ParseStroke(KeyBindingOverrideStroke stroke, string commandId, bool logDiagnostics)
 	{
 		if (string.IsNullOrEmpty(stroke.KeyName))
 		{
 			if (logDiagnostics)
-				LogEmptyKeyName(_logger, serializedId);
+				LogEmptyKeyName(_logger, commandId);
 
 			return null;
 		}
@@ -134,7 +134,7 @@ internal sealed partial class KeyBindingOverrideCodec
 		)
 		{
 			if (logDiagnostics)
-				LogInvalidKeyName(_logger, serializedId, stroke.KeyName);
+				LogInvalidKeyName(_logger, commandId, stroke.KeyName);
 
 			return null;
 		}
@@ -142,7 +142,7 @@ internal sealed partial class KeyBindingOverrideCodec
 		if (((KeyModifiers)stroke.Modifiers).HasUndefinedFlags())
 		{
 			if (logDiagnostics)
-				LogUnknownModifierBits(_logger, serializedId, stroke.Modifiers.ToString(CultureInfo.InvariantCulture));
+				LogUnknownModifierBits(_logger, commandId, stroke.Modifiers.ToString(CultureInfo.InvariantCulture));
 
 			return null;
 		}

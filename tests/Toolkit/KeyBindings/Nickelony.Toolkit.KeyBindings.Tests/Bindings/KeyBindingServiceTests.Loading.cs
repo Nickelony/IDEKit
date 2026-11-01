@@ -115,7 +115,7 @@ public partial class KeyBindingServiceTests
 		var logger = new RecordingLogger();
 		var overrides = new KeyBindingOverrides();
 
-		overrides.Entries.Add(new KeyBindingOverrideEntry { SerializedId = nameof(TestCommand.Save), Bindings = [new KeyBindingOverrideChord()] });
+		overrides.Entries.Add(new KeyBindingOverrideEntry { CommandId = nameof(TestCommand.Save), Bindings = [new KeyBindingOverrideChord()] });
 
 		KeyBindingService service = CreateService(overrides, logger: logger);
 
@@ -161,7 +161,7 @@ public partial class KeyBindingServiceTests
 		KeyBindingOverrides overrides = CreateOverrides(nameof(TestCommand.Save), ("X", (int)KeyModifiers.Control));
 
 		overrides.Entries.Add(
-			new KeyBindingOverrideEntry { SerializedId = nameof(TestCommand.Save), Bindings = [SingleStroke("Q", KeyModifiers.Control)] }
+			new KeyBindingOverrideEntry { CommandId = nameof(TestCommand.Save), Bindings = [SingleStroke("Q", KeyModifiers.Control)] }
 		);
 
 		Assert.ThrowsExactly<InvalidOperationException>(() => CreateService(overrides));
@@ -173,14 +173,14 @@ public partial class KeyBindingServiceTests
 		KeyBindingOverrides overrides = CreateOverrides(nameof(TestCommand.Save), ("X", (int)KeyModifiers.Control));
 
 		overrides.Entries.Add(
-			new KeyBindingOverrideEntry { SerializedId = nameof(TestCommand.Undo), Bindings = [SingleStroke("X", KeyModifiers.Control)] }
+			new KeyBindingOverrideEntry { CommandId = nameof(TestCommand.Undo), Bindings = [SingleStroke("X", KeyModifiers.Control)] }
 		);
 
 		Assert.ThrowsExactly<InvalidOperationException>(() => CreateService(overrides));
 	}
 
 	[TestMethod]
-	public void Constructor_UnknownSerializedId_LogsAndPreservesTheEntry()
+	public void Constructor_UnknownCommandId_LogsAndPreservesTheEntry()
 	{
 		var logger = new RecordingLogger();
 
@@ -205,7 +205,7 @@ public partial class KeyBindingServiceTests
 
 		Assert.IsNotNull(saved);
 		Assert.HasCount(2, saved.Entries);
-		Assert.Contains(entry => entry.SerializedId == "editor.unknown", saved.Entries);
+		Assert.Contains(entry => entry.CommandId == "editor.unknown", saved.Entries);
 	}
 
 	[TestMethod]
@@ -242,17 +242,17 @@ public partial class KeyBindingServiceTests
 
 		nullEntry.Entries.Add(null!);
 		var nullBindings = new KeyBindingOverrides();
-		nullBindings.Entries.Add(new KeyBindingOverrideEntry { SerializedId = "Save", Bindings = null! });
+		nullBindings.Entries.Add(new KeyBindingOverrideEntry { CommandId = "Save", Bindings = null! });
 		var nullBindingEntry = new KeyBindingOverrides();
-		nullBindingEntry.Entries.Add(new KeyBindingOverrideEntry { SerializedId = "Save", Bindings = [null!] });
-		var nullSerializedId = new KeyBindingOverrides();
-		nullSerializedId.Entries.Add(new KeyBindingOverrideEntry { SerializedId = null!, Bindings = [] });
+		nullBindingEntry.Entries.Add(new KeyBindingOverrideEntry { CommandId = "Save", Bindings = [null!] });
+		var nullCommandId = new KeyBindingOverrides();
+		nullCommandId.Entries.Add(new KeyBindingOverrideEntry { CommandId = null!, Bindings = [] });
 
 		Assert.ThrowsExactly<ArgumentException>(() => CreateService(nullList));
 		Assert.ThrowsExactly<ArgumentException>(() => CreateService(nullEntry));
 		Assert.ThrowsExactly<ArgumentException>(() => CreateService(nullBindings));
 		Assert.ThrowsExactly<ArgumentException>(() => CreateService(nullBindingEntry));
-		Assert.ThrowsExactly<ArgumentException>(() => CreateService(nullSerializedId));
+		Assert.ThrowsExactly<ArgumentException>(() => CreateService(nullCommandId));
 	}
 
 	[TestMethod]

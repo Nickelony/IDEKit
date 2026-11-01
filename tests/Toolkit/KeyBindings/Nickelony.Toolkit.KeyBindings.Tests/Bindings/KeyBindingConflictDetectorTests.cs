@@ -236,7 +236,7 @@ public sealed class KeyBindingConflictDetectorTests
 		Subject subject = CreateSubject(CreateCatalog(), logger);
 		PublishedSnapshot candidate = BuildMaps(subject.Catalog, OverridesOf(Entry(nameof(TestCommand.Save), s_controlQ)));
 
-		var preserved = new KeyBindingOverrideEntry { SerializedId = PreservedId };
+		var preserved = new KeyBindingOverrideEntry { CommandId = PreservedId };
 
 		preserved.Bindings.Add(new KeyBindingOverrideChord { Strokes = [new KeyBindingOverrideStroke { KeyName = "NotAKey", Modifiers = 0 }] });
 		preserved.Bindings.Add(KeyBindingOverrideCodec.CreateBinding(s_controlW));
@@ -247,7 +247,7 @@ public sealed class KeyBindingConflictDetectorTests
 
 	private sealed record Subject(
 		KeyBindingConflictDetector Detector,
-		CommandCatalog Catalog,
+		KeyBindingCatalog Catalog,
 		PublishedSnapshot Published
 	);
 
@@ -255,25 +255,25 @@ public sealed class KeyBindingConflictDetectorTests
 
 	private static KeyChord Chord(KeyCode key, KeyModifiers modifiers = KeyModifiers.Control) => new(new KeyStroke(key, modifiers));
 
-	private static KeyBindingOverrideEntry Entry(string serializedId, params KeyChord[] chords) =>
-		KeyBindingOverrideCodec.CreateEntry(serializedId, chords);
+	private static KeyBindingOverrideEntry Entry(string commandId, params KeyChord[] chords) =>
+		KeyBindingOverrideCodec.CreateEntry(commandId, chords);
 
 	private static KeyBindingOverrides OverridesOf(params KeyBindingOverrideEntry[] entries) => new() { Entries = [.. entries] };
 
-	private static Subject CreateSubject(CommandCatalog catalog, ILogger? logger = null)
+	private static Subject CreateSubject(KeyBindingCatalog catalog, ILogger? logger = null)
 	{
-		HashSet<string> serializedIds = [.. catalog.Descriptors.Select(descriptor => descriptor.CommandId)];
+		HashSet<string> commandIds = [.. catalog.Descriptors.Select(descriptor => descriptor.CommandId)];
 
 		var detector = new KeyBindingConflictDetector(
 			catalog,
-			serializedIds,
+			commandIds,
 			new KeyBindingOverrideCodec(logger ?? NullLogger.Instance)
 		);
 
 		return new Subject(detector, catalog, BuildMaps(catalog, new KeyBindingOverrides()));
 	}
 
-	private static PublishedSnapshot BuildMaps(CommandCatalog catalog, KeyBindingOverrides overrides)
+	private static PublishedSnapshot BuildMaps(KeyBindingCatalog catalog, KeyBindingOverrides overrides)
 	{
 		var builder = new KeyBindingMapBuilder(catalog, NullLogger.Instance, KeyDisplayTextFormatter.Default);
 
@@ -293,7 +293,7 @@ public sealed class KeyBindingConflictDetectorTests
 
 	private static Analysis Analyze(Subject subject, string command, IReadOnlyList<KeyChord> bindings, KeyBindingConflictPolicy policy)
 	{
-		if (!subject.Catalog.TryGetDescriptor(command, out CommandDescriptor? descriptor))
+		if (!subject.Catalog.TryGetDescriptor(command, out KeyBindingDescriptor? descriptor))
 			Assert.Fail($"{command} is not cataloged.");
 
 		KeyBindingOutcome outcome = subject.Detector.Analyze(
@@ -307,21 +307,21 @@ public sealed class KeyBindingConflictDetectorTests
 		return new Analysis(outcome, conflictsByOwner);
 	}
 
-	private static CommandCatalog CreateTwoContextCatalog()
+	private static KeyBindingCatalog CreateTwoContextCatalog()
 	{
-		return new CommandCatalog([
-			new CommandDescriptor(
+		return new KeyBindingCatalog([
+			new KeyBindingDescriptor(
 				TestCommand.Build,
-				CommandRemappingPolicy.Remappable,
+				KeyBindingRemappingPolicy.Remappable,
 				new KeyStroke(KeyCode.E, KeyModifiers.Control)
 			)
 			{
 				Context = GeometryContext,
 			},
 
-			new CommandDescriptor(
+			new KeyBindingDescriptor(
 				TestCommand.Find,
-				CommandRemappingPolicy.Remappable,
+				KeyBindingRemappingPolicy.Remappable,
 				new KeyStroke(KeyCode.W, KeyModifiers.Control)
 			)
 			{

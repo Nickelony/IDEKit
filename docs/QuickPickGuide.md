@@ -219,10 +219,10 @@ thread that created the controller.
 
 ## The command palette recipe
 
-The command mode maps the `CommandCatalog` of the key bindings to items. A host that takes `Nickelony.Toolkit.KeyBindings`,
-`Nickelony.Toolkit.QuickPick` and one toolkit window needs no `CodeKit` package for it. A descriptor carries the `Title` and the
-`Category` of its command, and the service of the bindings supplies the shortcut text. A command without a title
-shows its command id.
+The command mode maps the `KeyBindingCatalog` of the key bindings to items. A host that takes
+`Nickelony.Toolkit.KeyBindings`, `Nickelony.Toolkit.QuickPick` and one toolkit window needs no `CodeKit` package for
+it. The catalog supplies the id of each command, the host supplies its title and category by id from a table of its
+own, and the service of the bindings supplies the shortcut text. A command without a title shows its command id.
 
 The item carries the command id in `Tag`, so the accept runs it without a lookup. The provider needs the host's own
 predicate for the commands that apply now and the host's own way to run a command, and the controller calls both on the
@@ -234,14 +234,18 @@ public Task<IReadOnlyList<QuickPickItem>> GetItemsAsync(QuickPickRequest request
     var otherCommands = new QuickPickGroup("other", "other commands");
 
     IEnumerable<QuickPickItem> items = catalog.Descriptors.Select(descriptor =>
-        new QuickPickItem(descriptor.CommandId, descriptor.Title ?? descriptor.CommandId)
+    {
+        labels.TryGetValue(descriptor.CommandId, out (string? Title, string? Category) label);
+
+        return new QuickPickItem(descriptor.CommandId, label.Title ?? descriptor.CommandId)
         {
-            Description = descriptor.Category,
+            Description = label.Category,
             TrailingText = service.GetDisplayText(descriptor.CommandId),
             IsEnabled = canRunNow(descriptor.CommandId),
             Group = otherCommands,
             Tag = descriptor.CommandId,
-        });
+        };
+    });
 
     return Task.FromResult<IReadOnlyList<QuickPickItem>>([.. items.OrderBy(item => item.Label, StringComparer.OrdinalIgnoreCase)]);
 }

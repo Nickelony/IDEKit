@@ -10,17 +10,17 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// </remarks>
 internal sealed class KeyBindingConflictDetector
 {
-	private readonly CommandCatalog _catalog;
+	private readonly KeyBindingCatalog _catalog;
 	private readonly IReadOnlySet<string> _catalogCommandIds;
 	private readonly KeyBindingOverrideCodec _overrideCodec;
 
-	/// <param name="catalog">The command catalog that supplies the descriptor of a command that owns a colliding chord.</param>
+	/// <param name="catalog">The catalog that supplies the descriptor of a command that owns a colliding chord.</param>
 	/// <param name="catalogCommandIds">
 	/// The ids of every cataloged command; an override entry outside this set is preserved.
 	/// </param>
 	/// <param name="overrideCodec">The codec that parses the bindings of a preserved entry.</param>
 	internal KeyBindingConflictDetector(
-		CommandCatalog catalog,
+		KeyBindingCatalog catalog,
 		IReadOnlySet<string> catalogCommandIds,
 		KeyBindingOverrideCodec overrideCodec
 	)
@@ -48,7 +48,7 @@ internal sealed class KeyBindingConflictDetector
 	/// the whole analysis.
 	/// </remarks>
 	internal KeyBindingOutcome Analyze(
-		CommandDescriptor descriptor,
+		KeyBindingDescriptor descriptor,
 		IReadOnlyList<KeyChord> bindings,
 		KeyBindingConflictPolicy conflictPolicy,
 		PublishedSnapshot published,
@@ -96,8 +96,8 @@ internal sealed class KeyBindingConflictDetector
 
 			if (
 				conflictPolicy == KeyBindingConflictPolicy.Reject
-				|| !_catalog.TryGetDescriptor(owner, out CommandDescriptor? ownerDescriptor)
-				|| ownerDescriptor.RemappingPolicy != CommandRemappingPolicy.Remappable
+				|| !_catalog.TryGetDescriptor(owner, out KeyBindingDescriptor? ownerDescriptor)
+				|| ownerDescriptor.RemappingPolicy != KeyBindingRemappingPolicy.Remappable
 			)
 			{
 				return KeyBindingOutcome.Conflict;
@@ -136,12 +136,12 @@ internal sealed class KeyBindingConflictDetector
 	{
 		foreach (KeyBindingOverrideEntry entry in appliedOverrides.Entries)
 		{
-			if (_catalogCommandIds.Contains(entry.SerializedId))
+			if (_catalogCommandIds.Contains(entry.CommandId))
 				continue;
 
 			foreach (KeyBindingOverrideChord binding in entry.Bindings)
 			{
-				if (_overrideCodec.ParseBinding(binding, entry.SerializedId, logDiagnostics: false) is not KeyChord preserved)
+				if (_overrideCodec.ParseBinding(binding, entry.CommandId, logDiagnostics: false) is not KeyChord preserved)
 					continue;
 
 				foreach (ContextChord claim in candidate.CommandsByChord.Keys)

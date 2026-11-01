@@ -43,7 +43,7 @@ public partial class KeyBindingServiceTests
 		Assert.IsNotNull(saved);
 		Assert.AreEqual(KeyBindingOverrides.CurrentVersion, saved.Version);
 		Assert.HasCount(1, saved.Entries);
-		Assert.AreEqual(nameof(TestCommand.Save), saved.Entries[0].SerializedId);
+		Assert.AreEqual(nameof(TestCommand.Save), saved.Entries[0].CommandId);
 		Assert.AreEqual("X", saved.Entries[0].Bindings[0].Strokes[0].KeyName);
 		Assert.AreEqual((int)KeyModifiers.Control, saved.Entries[0].Bindings[0].Strokes[0].Modifiers);
 
@@ -251,7 +251,7 @@ public partial class KeyBindingServiceTests
 		// Only the target command is persisted; the owner's catalog default is shadowed, not rewritten.
 		Assert.IsNotNull(saved);
 		Assert.HasCount(1, saved.Entries);
-		Assert.AreEqual(nameof(TestCommand.Save), saved.Entries[0].SerializedId);
+		Assert.AreEqual(nameof(TestCommand.Save), saved.Entries[0].CommandId);
 	}
 
 	[TestMethod]
@@ -355,7 +355,7 @@ public partial class KeyBindingServiceTests
 		Assert.IsNotNull(saved);
 		Assert.HasCount(2, saved.Entries);
 
-		KeyBindingOverrideEntry undoEntry = saved.Entries.Single(entry => entry.SerializedId == nameof(TestCommand.Undo));
+		KeyBindingOverrideEntry undoEntry = saved.Entries.Single(entry => entry.CommandId == nameof(TestCommand.Undo));
 		Assert.AreEqual("U", undoEntry.Bindings[0].Strokes[0].KeyName);
 	}
 
@@ -388,7 +388,7 @@ public partial class KeyBindingServiceTests
 
 		Assert.IsNotNull(saved);
 
-		KeyBindingOverrideEntry undoEntry = saved.Entries.Single(entry => entry.SerializedId == nameof(TestCommand.Undo));
+		KeyBindingOverrideEntry undoEntry = saved.Entries.Single(entry => entry.CommandId == nameof(TestCommand.Undo));
 
 		Assert.AreSequenceEqual(["NotAKey", "U"], [.. undoEntry.Bindings.Select(binding => binding.Strokes[0].KeyName)]);
 	}
@@ -418,7 +418,7 @@ public partial class KeyBindingServiceTests
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, outcome);
 		Assert.IsNotNull(saved);
 		Assert.HasCount(1, saved.Entries);
-		Assert.AreEqual(nameof(TestCommand.Save), saved.Entries[0].SerializedId);
+		Assert.AreEqual(nameof(TestCommand.Save), saved.Entries[0].CommandId);
 
 		// The owner falls back to its catalog defaults, whose conflicting stroke stays shadowed.
 		Assert.AreEqual(new KeyStroke(KeyCode.U, KeyModifiers.Control), service.GetBindings(TestCommand.Undo)[0]);
@@ -430,7 +430,7 @@ public partial class KeyBindingServiceTests
 		KeyBindingOverrides overrides = CreateOverrides(nameof(TestCommand.Undo), ("Z", (int)KeyModifiers.Control));
 
 		overrides.Entries.Add(
-			new KeyBindingOverrideEntry { SerializedId = nameof(TestCommand.Redo), Bindings = [SingleStroke("Y", KeyModifiers.Control)] }
+			new KeyBindingOverrideEntry { CommandId = nameof(TestCommand.Redo), Bindings = [SingleStroke("Y", KeyModifiers.Control)] }
 		);
 
 		KeyBindingService service = CreateReplacementService(overrides);

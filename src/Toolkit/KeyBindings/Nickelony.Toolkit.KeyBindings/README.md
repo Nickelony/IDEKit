@@ -1,7 +1,7 @@
 # Nickelony.Toolkit.KeyBindings
 
 UI-framework-neutral (WPF/Avalonia-independent) command and keyboard shortcut system for desktop
-applications with a command surface: command catalog, key bindings, persisted overrides,
+applications with a command surface: key binding catalog, key bindings, persisted overrides,
 validation, rebinding, and key dispatch.
 
 ## Getting started
@@ -10,17 +10,17 @@ validation, rebinding, and key dispatch.
 dotnet add package Nickelony.Toolkit.KeyBindings --prerelease
 ```
 
-A host registers a command catalog, builds a `KeyBindingService` from an
+A host registers a key binding catalog, builds a `KeyBindingService` from an
 overrides store, and dispatches strokes through `KeyBindingDispatcher`:
 
 ```csharp
 using Nickelony.Toolkit.KeyBindings;
 
-var catalog = new CommandCatalog(
+var catalog = new KeyBindingCatalog(
 [
-    new CommandDescriptor(
+    new KeyBindingDescriptor(
         "file.save",
-        CommandRemappingPolicy.Remappable,
+        KeyBindingRemappingPolicy.Remappable,
         new KeyStroke(KeyCode.S, KeyModifiers.Control)),
 ]);
 

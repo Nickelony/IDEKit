@@ -21,13 +21,13 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		EventId = 4005,
 		EventName = "UnknownOverrideCommand",
 		Level = LogLevel.Warning,
-		Message = "Key binding override for command '{SerializedId}' ignored because the catalog does not contain it. The entry is preserved."
+		Message = "Key binding override for command '{CommandId}' ignored because the catalog does not contain it. The entry is preserved."
 	)]
-	private static partial void LogUnknownOverrideCommand(ILogger logger, string serializedId);
+	private static partial void LogUnknownOverrideCommand(ILogger logger, string commandId);
 
 	private readonly ILogger _logger;
 	private readonly IKeyDisplayTextFormatter _displayTextFormatter;
-	private readonly CommandCatalog _catalog;
+	private readonly KeyBindingCatalog _catalog;
 	private readonly IKeyBindingOverrideStore _overridesStore;
 	private readonly KeyBindingMapBuilder _mapBuilder;
 	private readonly KeyBindingConflictDetector _conflictDetector;
@@ -42,7 +42,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 
 	private volatile PublishedSnapshot _published;
 
-	/// <param name="catalog">The command catalog that supplies descriptors and default bindings.</param>
+	/// <param name="catalog">The catalog that supplies descriptors and default bindings.</param>
 	/// <param name="overridesStore">
 	/// The store that supplies the initial overrides and persists every committed mutation.
 	/// Its <see cref="IKeyBindingOverrideStore.Load"/> is called once, in the constructor.
@@ -69,7 +69,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	/// Malformed overrides are reported before an unsupported schema version.
 	/// </remarks>
 	public KeyBindingService(
-		CommandCatalog catalog,
+		KeyBindingCatalog catalog,
 		IKeyBindingOverrideStore overridesStore,
 		KeyBindingServiceOptions? options = null,
 		ILogger? logger = null
@@ -249,7 +249,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		out KeyBindingOutcome outcome
 	)
 	{
-		if (!TryValidateCommandState(commandId, bindings, out CommandDescriptor? descriptor, failure: out outcome))
+		if (!TryValidateCommandState(commandId, bindings, out KeyBindingDescriptor? descriptor, failure: out outcome))
 			return null;
 
 		outcome = _conflictDetector.Analyze(
@@ -268,7 +268,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 
 		foreach ((string owner, List<KeyChord> ownerConflicts) in conflictsByOwner)
 		{
-			if (_catalog.TryGetDescriptor(owner, out CommandDescriptor? ownerDescriptor))
+			if (_catalog.TryGetDescriptor(owner, out KeyBindingDescriptor? ownerDescriptor))
 				candidate.RemoveChords(ownerDescriptor.CommandId, ownerConflicts, _overrideCodec);
 		}
 
@@ -282,7 +282,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	{
 		ArgumentNullException.ThrowIfNull(commandId);
 
-		if (!_catalog.TryGetDescriptor(commandId, out CommandDescriptor? descriptor))
+		if (!_catalog.TryGetDescriptor(commandId, out KeyBindingDescriptor? descriptor))
 			return KeyBindingOutcome.UnknownCommand;
 
 		if (_appliedOverrides.Find(descriptor.CommandId) is null)
@@ -296,12 +296,12 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	{
 		// Every cataloged override is already cleared when only preserved entries remain, so nothing is
 		// persisted and the notification is not raised.
-		if (!_appliedOverrides.Entries.Exists(entry => _catalogCommandIds.Contains(entry.SerializedId)))
+		if (!_appliedOverrides.Entries.Exists(entry => _catalogCommandIds.Contains(entry.CommandId)))
 			return KeyBindingOutcome.Succeeded;
 
 		// Every cataloged override is dropped while entries for commands the catalog does not contain are preserved, as
 		// IKeyBindingService guarantees for every written snapshot.
-		KeyBindingOverrides snapshot = _appliedOverrides.CloneWhere(entry => !_catalogCommandIds.Contains(entry.SerializedId));
+		KeyBindingOverrides snapshot = _appliedOverrides.CloneWhere(entry => !_catalogCommandIds.Contains(entry.CommandId));
 
 		return Commit(snapshot, commandId: null, targetsAllCommands: true);
 	}
@@ -324,7 +324,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	private bool TryValidateCommandState(
 		string commandId,
 		IReadOnlyList<KeyChord> bindings,
-		[NotNullWhen(true)] out CommandDescriptor? descriptor,
+		[NotNullWhen(true)] out KeyBindingDescriptor? descriptor,
 		out KeyBindingOutcome failure
 	)
 	{
@@ -336,13 +336,13 @@ public sealed partial class KeyBindingService : IKeyBindingService
 			return false;
 		}
 
-		if (descriptor.RemappingPolicy == CommandRemappingPolicy.HostReserved)
+		if (descriptor.RemappingPolicy == KeyBindingRemappingPolicy.HostReserved)
 		{
 			failure = KeyBindingOutcome.HostReserved;
 			return false;
 		}
 
-		if (descriptor.RemappingPolicy != CommandRemappingPolicy.Remappable)
+		if (descriptor.RemappingPolicy != KeyBindingRemappingPolicy.Remappable)
 		{
 			failure = KeyBindingOutcome.HostManaged;
 			return false;
@@ -367,8 +367,8 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	{
 		foreach (KeyBindingOverrideEntry entry in overrides.Entries)
 		{
-			if (!_catalogCommandIds.Contains(entry.SerializedId))
-				LogUnknownOverrideCommand(_logger, entry.SerializedId);
+			if (!_catalogCommandIds.Contains(entry.CommandId))
+				LogUnknownOverrideCommand(_logger, entry.CommandId);
 		}
 	}
 

@@ -20,20 +20,20 @@ public sealed class KeyBindingContextScenarioTests
 	/// Builds a catalog in which the <c>geometry</c> and <c>texture</c> commands are not co-active, so they may claim the same chord,
 	/// while the always-active command competes with both.
 	/// </summary>
-	private static CommandCatalog CreateTwoContextCatalog()
+	private static KeyBindingCatalog CreateTwoContextCatalog()
 	{
-		return new CommandCatalog([
-			new CommandDescriptor(TestCommand.Build, CommandRemappingPolicy.Remappable, ExtrudeOrPaint)
+		return new KeyBindingCatalog([
+			new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, ExtrudeOrPaint)
 			{
 				Context = GeometryContext,
 			},
 
-			new CommandDescriptor(TestCommand.Find, CommandRemappingPolicy.Remappable, FindStroke)
+			new KeyBindingDescriptor(TestCommand.Find, KeyBindingRemappingPolicy.Remappable, FindStroke)
 			{
 				Context = TextureContext,
 			},
 
-			new CommandDescriptor(TestCommand.Undo, CommandRemappingPolicy.Remappable, UndoStroke),
+			new KeyBindingDescriptor(TestCommand.Undo, KeyBindingRemappingPolicy.Remappable, UndoStroke),
 		]);
 	}
 
@@ -57,19 +57,19 @@ public sealed class KeyBindingContextScenarioTests
 	public void Contexts_SharedTokenAcrossCommands_IsListedOnce()
 	{
 		KeyBindingService service = CreateService(
-			catalog: new CommandCatalog([
-				new CommandDescriptor(
+			catalog: new KeyBindingCatalog([
+				new KeyBindingDescriptor(
 					TestCommand.Build,
-					CommandRemappingPolicy.Remappable,
+					KeyBindingRemappingPolicy.Remappable,
 					new KeyStroke(KeyCode.E, KeyModifiers.None)
 				)
 				{
 					Context = GeometryContext,
 				},
 
-				new CommandDescriptor(
+				new KeyBindingDescriptor(
 					TestCommand.Save,
-					CommandRemappingPolicy.Remappable,
+					KeyBindingRemappingPolicy.Remappable,
 					new KeyStroke(KeyCode.S, KeyModifiers.Control)
 				)
 				{
@@ -132,10 +132,10 @@ public sealed class KeyBindingContextScenarioTests
 	public void IsChordPrefix_PrefixDeclaredInAnotherContext_IsNotReported()
 	{
 		KeyBindingService service = CreateService(
-			catalog: new CommandCatalog([
-				new CommandDescriptor(
+			catalog: new KeyBindingCatalog([
+				new KeyBindingDescriptor(
 					TestCommand.SaveAll,
-					CommandRemappingPolicy.Remappable,
+					KeyBindingRemappingPolicy.Remappable,
 					new KeyChord(ChordPrefix, SaveStroke)
 				)
 				{
@@ -153,10 +153,10 @@ public sealed class KeyBindingContextScenarioTests
 	public void IsChordPrefix_AlwaysActivePrefix_IsReportedInEveryContext()
 	{
 		KeyBindingService service = CreateService(
-			catalog: new CommandCatalog([
-				new CommandDescriptor(
+			catalog: new KeyBindingCatalog([
+				new KeyBindingDescriptor(
 					TestCommand.SaveAll,
-					CommandRemappingPolicy.Remappable,
+					KeyBindingRemappingPolicy.Remappable,
 					new KeyChord(ChordPrefix, SaveStroke)
 				),
 			])
@@ -195,13 +195,13 @@ public sealed class KeyBindingContextScenarioTests
 	public void Validate_ChordUsedByAnotherCommandInTheSameContext_ReturnsConflict()
 	{
 		KeyBindingService service = CreateService(
-			catalog: new CommandCatalog([
-				new CommandDescriptor(TestCommand.Build, CommandRemappingPolicy.Remappable, ExtrudeOrPaint)
+			catalog: new KeyBindingCatalog([
+				new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, ExtrudeOrPaint)
 				{
 					Context = GeometryContext,
 				},
 
-				new CommandDescriptor(TestCommand.Undo, CommandRemappingPolicy.Remappable, UndoStroke)
+				new KeyBindingDescriptor(TestCommand.Undo, KeyBindingRemappingPolicy.Remappable, UndoStroke)
 				{
 					Context = GeometryContext,
 				},
@@ -215,17 +215,17 @@ public sealed class KeyBindingContextScenarioTests
 	public void Validate_PrefixOfAChordInAnotherContext_IsAccepted()
 	{
 		KeyBindingService service = CreateService(
-			catalog: new CommandCatalog([
-				new CommandDescriptor(
+			catalog: new KeyBindingCatalog([
+				new KeyBindingDescriptor(
 					TestCommand.SaveAll,
-					CommandRemappingPolicy.Remappable,
+					KeyBindingRemappingPolicy.Remappable,
 					new KeyChord(ChordPrefix, SaveStroke)
 				)
 				{
 					Context = GeometryContext,
 				},
 
-				new CommandDescriptor(TestCommand.Undo, CommandRemappingPolicy.Remappable, UndoStroke)
+				new KeyBindingDescriptor(TestCommand.Undo, KeyBindingRemappingPolicy.Remappable, UndoStroke)
 				{
 					Context = TextureContext,
 				},
@@ -241,14 +241,14 @@ public sealed class KeyBindingContextScenarioTests
 	public void Validate_PrefixOfAnAlwaysActiveChord_ReturnsPrefixConflict()
 	{
 		KeyBindingService service = CreateService(
-			catalog: new CommandCatalog([
-				new CommandDescriptor(
+			catalog: new KeyBindingCatalog([
+				new KeyBindingDescriptor(
 					TestCommand.SaveAll,
-					CommandRemappingPolicy.Remappable,
+					KeyBindingRemappingPolicy.Remappable,
 					new KeyChord(ChordPrefix, SaveStroke)
 				),
 
-				new CommandDescriptor(TestCommand.Undo, CommandRemappingPolicy.Remappable, UndoStroke)
+				new KeyBindingDescriptor(TestCommand.Undo, KeyBindingRemappingPolicy.Remappable, UndoStroke)
 				{
 					Context = GeometryContext,
 				},
@@ -275,13 +275,13 @@ public sealed class KeyBindingContextScenarioTests
 	public void Validate_AlwaysActiveProposalWithAContextScopedPrefix_ReturnsPrefixConflict()
 	{
 		KeyBindingService service = CreateService(
-			catalog: new CommandCatalog([
-				new CommandDescriptor(TestCommand.Build, CommandRemappingPolicy.Remappable, ChordPrefix)
+			catalog: new KeyBindingCatalog([
+				new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, ChordPrefix)
 				{
 					Context = GeometryContext,
 				},
 
-				new CommandDescriptor(TestCommand.Undo, CommandRemappingPolicy.Remappable, UndoStroke),
+				new KeyBindingDescriptor(TestCommand.Undo, KeyBindingRemappingPolicy.Remappable, UndoStroke),
 			])
 		);
 

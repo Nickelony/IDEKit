@@ -114,11 +114,15 @@ public sealed class SampleQuickPickTests
 			{
 				Assert.IsTrue(
 					workbench.KeyBindings.Descriptors.All(descriptor =>
-						!string.IsNullOrWhiteSpace(descriptor.Title) && !string.IsNullOrWhiteSpace(descriptor.Category)
+						!string.IsNullOrWhiteSpace(workbench.KeyBindings.GetTitle(descriptor.CommandId))
+						&& !string.IsNullOrWhiteSpace(workbench.KeyBindings.GetCategory(descriptor.CommandId))
 					)
 				);
 
-				Assert.DoesNotContain(descriptor => descriptor.Title!.Contains('_', StringComparison.Ordinal), workbench.KeyBindings.Descriptors);
+				Assert.DoesNotContain(
+					descriptor => workbench.KeyBindings.GetTitle(descriptor.CommandId).Contains('_', StringComparison.Ordinal),
+					workbench.KeyBindings.Descriptors
+				);
 
 				return Task.CompletedTask;
 			}

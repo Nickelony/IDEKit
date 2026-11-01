@@ -37,7 +37,7 @@ public partial class KeyBindingServiceTests
 
 		Assert.IsNotNull(persisted);
 		Assert.HasCount(1, persisted.Entries);
-		Assert.AreEqual(nameof(TestCommand.Save), persisted.Entries[0].SerializedId);
+		Assert.AreEqual(nameof(TestCommand.Save), persisted.Entries[0].CommandId);
 
 		// The persisted state must load into a fresh service without a collision.
 		KeyBindingService reloaded = CreateService(persisted.Clone(), catalog: CreateCatalog());
@@ -167,11 +167,11 @@ public partial class KeyBindingServiceTests
 		var overrides = new KeyBindingOverrides();
 
 		overrides.Entries.Add(
-			new KeyBindingOverrideEntry { SerializedId = nameof(TestCommand.Save), Bindings = [SingleStroke("X", KeyModifiers.Control)] }
+			new KeyBindingOverrideEntry { CommandId = nameof(TestCommand.Save), Bindings = [SingleStroke("X", KeyModifiers.Control)] }
 		);
 
 		overrides.Entries.Add(
-			new KeyBindingOverrideEntry { SerializedId = nameof(TestCommand.Undo), Bindings = [SingleStroke("U", KeyModifiers.Control)] }
+			new KeyBindingOverrideEntry { CommandId = nameof(TestCommand.Undo), Bindings = [SingleStroke("U", KeyModifiers.Control)] }
 		);
 
 		KeyBindingOverrides? saved = null;
@@ -193,7 +193,7 @@ public partial class KeyBindingServiceTests
 		Assert.AreEqual(new KeyStroke(KeyCode.U, KeyModifiers.Control), service.GetBindings(TestCommand.Undo)[0]);
 		Assert.IsNotNull(saved);
 		Assert.HasCount(1, saved.Entries);
-		Assert.AreEqual(nameof(TestCommand.Undo), saved.Entries[0].SerializedId);
+		Assert.AreEqual(nameof(TestCommand.Undo), saved.Entries[0].CommandId);
 		Assert.AreEqual("U", saved.Entries[0].Bindings[0].Strokes[0].KeyName);
 
 		// The store document is owned by the host and is never mutated by the service.
@@ -246,7 +246,7 @@ public partial class KeyBindingServiceTests
 		Assert.AreEqual(KeyBindingOutcome.UnknownCommand, outcome);
 		Assert.AreEqual(0, callbackCount);
 		Assert.HasCount(1, overrides.Entries);
-		Assert.AreEqual(nameof(TestCommand.None), overrides.Entries[0].SerializedId);
+		Assert.AreEqual(nameof(TestCommand.None), overrides.Entries[0].CommandId);
 	}
 
 	[TestMethod]
@@ -255,11 +255,11 @@ public partial class KeyBindingServiceTests
 		var overrides = new KeyBindingOverrides { Version = KeyBindingOverrides.CurrentVersion };
 
 		overrides.Entries.Add(
-			new KeyBindingOverrideEntry { SerializedId = nameof(TestCommand.Save), Bindings = [SingleStroke("X", KeyModifiers.Control)] }
+			new KeyBindingOverrideEntry { CommandId = nameof(TestCommand.Save), Bindings = [SingleStroke("X", KeyModifiers.Control)] }
 		);
 
 		overrides.Entries.Add(
-			new KeyBindingOverrideEntry { SerializedId = nameof(TestCommand.Undo), Bindings = [SingleStroke("U", KeyModifiers.Control)] }
+			new KeyBindingOverrideEntry { CommandId = nameof(TestCommand.Undo), Bindings = [SingleStroke("U", KeyModifiers.Control)] }
 		);
 
 		KeyBindingOverrides? saved = null;
@@ -323,11 +323,11 @@ public partial class KeyBindingServiceTests
 		var overrides = new KeyBindingOverrides();
 
 		overrides.Entries.Add(
-			new KeyBindingOverrideEntry { SerializedId = nameof(TestCommand.Save), Bindings = [SingleStroke("X", KeyModifiers.Control)] }
+			new KeyBindingOverrideEntry { CommandId = nameof(TestCommand.Save), Bindings = [SingleStroke("X", KeyModifiers.Control)] }
 		);
 
 		overrides.Entries.Add(
-			new KeyBindingOverrideEntry { SerializedId = nameof(TestCommand.None), Bindings = [SingleStroke("U", KeyModifiers.Control)] }
+			new KeyBindingOverrideEntry { CommandId = nameof(TestCommand.None), Bindings = [SingleStroke("U", KeyModifiers.Control)] }
 		);
 
 		KeyBindingOverrides? saved = null;
@@ -355,7 +355,7 @@ public partial class KeyBindingServiceTests
 		// written snapshot, matching the documented preservation guarantee.
 		Assert.IsNotNull(saved);
 		Assert.HasCount(1, saved.Entries);
-		Assert.AreEqual(nameof(TestCommand.None), saved.Entries[0].SerializedId);
+		Assert.AreEqual(nameof(TestCommand.None), saved.Entries[0].CommandId);
 		Assert.AreEqual("U", saved.Entries[0].Bindings[0].Strokes[0].KeyName);
 
 		// The store document is owned by the host and is never mutated by the service.
@@ -395,13 +395,13 @@ public partial class KeyBindingServiceTests
 		var overrides = new KeyBindingOverrides();
 
 		overrides.Entries.Add(
-			new KeyBindingOverrideEntry { SerializedId = nameof(TestCommand.None), Bindings = [SingleStroke("U", KeyModifiers.Control)] }
+			new KeyBindingOverrideEntry { CommandId = nameof(TestCommand.None), Bindings = [SingleStroke("U", KeyModifiers.Control)] }
 		);
 
-		overrides.Entries.Add(new KeyBindingOverrideEntry { SerializedId = "Vendor.Other", Bindings = [SingleStroke("I", KeyModifiers.Control)] });
+		overrides.Entries.Add(new KeyBindingOverrideEntry { CommandId = "Vendor.Other", Bindings = [SingleStroke("I", KeyModifiers.Control)] });
 
 		overrides.Entries.Add(
-			new KeyBindingOverrideEntry { SerializedId = nameof(TestCommand.Save), Bindings = [SingleStroke("X", KeyModifiers.Control)] }
+			new KeyBindingOverrideEntry { CommandId = nameof(TestCommand.Save), Bindings = [SingleStroke("X", KeyModifiers.Control)] }
 		);
 
 		KeyBindingOverrides? saved = null;
@@ -423,7 +423,7 @@ public partial class KeyBindingServiceTests
 
 		Assert.AreEqual(1, fired);
 		Assert.IsNotNull(saved);
-		Assert.AreSequenceEqual([nameof(TestCommand.None), "Vendor.Other"], saved.Entries.Select(entry => entry.SerializedId));
+		Assert.AreSequenceEqual([nameof(TestCommand.None), "Vendor.Other"], saved.Entries.Select(entry => entry.CommandId));
 		Assert.AreEqual(new KeyStroke(KeyCode.S, KeyModifiers.Control), service.GetBindings(TestCommand.Save)[0]);
 	}
 
@@ -432,17 +432,17 @@ public partial class KeyBindingServiceTests
 	{
 		const string CommandId = "editor.save";
 
-		var catalog = new CommandCatalog([
-			new CommandDescriptor(
+		var catalog = new KeyBindingCatalog([
+			new KeyBindingDescriptor(
 				CommandId,
-				CommandRemappingPolicy.Remappable,
+				KeyBindingRemappingPolicy.Remappable,
 				new KeyStroke(KeyCode.S, KeyModifiers.Control)
 			),
 		]);
 
 		var overrides = new KeyBindingOverrides();
 
-		overrides.Entries.Add(new KeyBindingOverrideEntry { SerializedId = CommandId, Bindings = [SingleStroke("X", KeyModifiers.Control)] });
+		overrides.Entries.Add(new KeyBindingOverrideEntry { CommandId = CommandId, Bindings = [SingleStroke("X", KeyModifiers.Control)] });
 
 		KeyBindingOverrides? saved = null;
 

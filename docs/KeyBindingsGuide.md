@@ -1,7 +1,7 @@
 # Key bindings guide
 
 `Nickelony.Toolkit.KeyBindings` is the UI-framework-neutral command and keyboard shortcut system for desktop
-applications with a command surface. It owns the command catalog, key bindings, persisted overrides,
+applications with a command surface. It owns the key binding catalog, key bindings, persisted overrides,
 validation, rebinding, and key dispatch, and it references no UI toolkit. Its only operating-system check is
 `KeyBindingPlatformProfile.ForCurrentPlatform`, which a host may skip.
 
@@ -48,10 +48,11 @@ parser, so tolerating typed input does not loosen what a stored document may con
 
 ## Commands and platform defaults
 
-A command is described by a `CommandDescriptor`: its `CommandId`, a `CommandRemappingPolicy`, its default
-bindings, an optional context token, and an optional `Title` and `Category` that a command palette, a menu or a
-tooltip shows. A command without a title shows its `CommandId`. The catalog rejects an empty title or category and
-a `CommandId` that two descriptors share, and the descriptor rejects an empty or whitespace-only id.
+The key bindings of a command are described by a `KeyBindingDescriptor`: its `CommandId`, a
+`KeyBindingRemappingPolicy`, its default bindings, and an optional context token. The descriptor carries no display
+text: a command palette, a menu or a tooltip shows the title and the category that the host keeps for the command,
+joined to the descriptor by `CommandId`. The catalog rejects a `CommandId` that two descriptors share, and the
+descriptor rejects an empty or whitespace-only id.
 
 A host authors a primary default binding once and resolves it against the platform's primary shortcut modifier -
 Control on Windows and Linux, Command (`Meta`) on macOS - through a `KeyBindingPlatformProfile`. The host picks the
@@ -60,15 +61,15 @@ profile once and hands it to both the catalog and the display formatter:
 ```csharp
 KeyBindingPlatformProfile platform = KeyBindingPlatformProfile.ForCurrentPlatform;
 
-var catalog = new CommandCatalog(
+var catalog = new KeyBindingCatalog(
 [
-	new CommandDescriptor(
+	new KeyBindingDescriptor(
 		"Save",
-		CommandRemappingPolicy.Remappable,
+		KeyBindingRemappingPolicy.Remappable,
 		platform.PrimaryStroke(KeyCode.S)),
-	new CommandDescriptor(
+	new KeyBindingDescriptor(
 		"SaveAll",
-		CommandRemappingPolicy.Remappable,
+		KeyBindingRemappingPolicy.Remappable,
 		platform.PrimaryStroke(KeyCode.S, KeyModifiers.Shift))
 ]);
 
@@ -87,22 +88,28 @@ platform names its preset.
 A binding that is not primary-relative is declared with an ordinary `KeyStroke` or `KeyChord`, so a genuine
 Control shortcut on macOS is expressed unambiguously.
 
-The command types (`CommandCatalog`, `CommandDescriptor` and `CommandRemappingPolicy`)
+The command types (`KeyBindingCatalog`, `KeyBindingDescriptor` and `KeyBindingRemappingPolicy`)
 stay in this package for good, because a later package could forward them only under the
-`Nickelony.Toolkit.KeyBindings` namespace. A command palette therefore reads its commands from the `CommandCatalog` of
+`Nickelony.Toolkit.KeyBindings` namespace. A command palette therefore reads its commands from the `KeyBindingCatalog` of
 this package, and a host that adds `Nickelony.Toolkit.QuickPick` for the palette takes no `CodeKit` package:
 
 ```csharp
 using Nickelony.Toolkit.KeyBindings;
 using Nickelony.Toolkit.QuickPick;
 
+// labels is the host's own table of the title and the category of each command, by command id.
 QuickPickItem[] items =
 [
-    .. catalog.Descriptors.Select(descriptor => new QuickPickItem(descriptor.CommandId, descriptor.Title ?? descriptor.CommandId)
+    .. catalog.Descriptors.Select(descriptor =>
     {
-        Description = descriptor.Category,
-        TrailingText = service.GetDisplayText(descriptor.CommandId),
-        Tag = descriptor.CommandId,
+        labels.TryGetValue(descriptor.CommandId, out (string? Title, string? Category) label);
+
+        return new QuickPickItem(descriptor.CommandId, label.Title ?? descriptor.CommandId)
+        {
+            Description = label.Category,
+            TrailingText = service.GetDisplayText(descriptor.CommandId),
+            Tag = descriptor.CommandId,
+        };
     }),
 ];
 ```
@@ -363,7 +370,7 @@ private void HandleBindingsChanged(object? sender, BindingsChangedEventArgs e)
 
 The pieces connect in this order, and each one takes the one before it:
 
-1. A `CommandCatalog` holds one `CommandDescriptor` per command, with its default
+1. A `KeyBindingCatalog` holds one `KeyBindingDescriptor` per command, with its default
    bindings.
 2. An `IKeyBindingOverrideStore` supplies the saved overrides. The service calls `Load` once, in its
    constructor, and calls `Save` for each committed change.
@@ -382,10 +389,10 @@ sealed class EditorHost
 	private readonly KeyBindingDispatcher _dispatcher;
 
 	public EditorHost(
-		IReadOnlyList<CommandDescriptor> descriptors,
+		IReadOnlyList<KeyBindingDescriptor> descriptors,
 		IKeyBindingOverrideStore overridesStore)
 	{
-		var catalog = new CommandCatalog(descriptors);
+		var catalog = new KeyBindingCatalog(descriptors);
 		var service = new KeyBindingService(catalog, overridesStore);
 
 		_dispatcher = new KeyBindingDispatcher(

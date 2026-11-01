@@ -11,7 +11,7 @@ public sealed class KeyBindingOverrideValidationTests
 		var overrides = new KeyBindingOverrides();
 
 		overrides.Entries.Add(KeyBindingOverrideCodec.CreateEntry("Save", [new KeyChord(new KeyStroke(KeyCode.S, KeyModifiers.Control))]));
-		overrides.Entries.Add(new KeyBindingOverrideEntry { SerializedId = "Unbound" });
+		overrides.Entries.Add(new KeyBindingOverrideEntry { CommandId = "Unbound" });
 
 		KeyBindingOverrideValidation.ThrowIfMalformed(new KeyBindingOverrides(), "overrides");
 		KeyBindingOverrideValidation.ThrowIfMalformed(overrides, "overrides");
@@ -34,11 +34,11 @@ public sealed class KeyBindingOverrideValidationTests
 	{
 		yield return new KeyBindingOverrides { Entries = null! };
 		yield return WithEntry(null!);
-		yield return WithEntry(new KeyBindingOverrideEntry { SerializedId = null!, Bindings = [] });
-		yield return WithEntry(new KeyBindingOverrideEntry { SerializedId = "Save", Bindings = null! });
-		yield return WithEntry(new KeyBindingOverrideEntry { SerializedId = "Save", Bindings = [null!] });
-		yield return WithEntry(new KeyBindingOverrideEntry { SerializedId = "Save", Bindings = [new KeyBindingOverrideChord { Strokes = null! }] });
-		yield return WithEntry(new KeyBindingOverrideEntry { SerializedId = "Save", Bindings = [new KeyBindingOverrideChord { Strokes = [null!] }] });
+		yield return WithEntry(new KeyBindingOverrideEntry { CommandId = null!, Bindings = [] });
+		yield return WithEntry(new KeyBindingOverrideEntry { CommandId = "Save", Bindings = null! });
+		yield return WithEntry(new KeyBindingOverrideEntry { CommandId = "Save", Bindings = [null!] });
+		yield return WithEntry(new KeyBindingOverrideEntry { CommandId = "Save", Bindings = [new KeyBindingOverrideChord { Strokes = null! }] });
+		yield return WithEntry(new KeyBindingOverrideEntry { CommandId = "Save", Bindings = [new KeyBindingOverrideChord { Strokes = [null!] }] });
 	}
 
 	private static KeyBindingOverrides WithEntry(KeyBindingOverrideEntry entry)

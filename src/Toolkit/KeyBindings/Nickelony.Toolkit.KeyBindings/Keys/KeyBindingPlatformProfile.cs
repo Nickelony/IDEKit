@@ -7,7 +7,7 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// <remarks>
 /// <para>
 /// A host picks one preset - <see cref="Windows"/>, <see cref="Linux"/> or <see cref="MacOS"/> - and passes it to <see cref="PrimaryStroke"/>
-/// while it builds its command catalog and to a desktop display formatter for the text. The presets carry no operating-system check, so the host
+/// while it builds its key binding catalog and to a desktop display formatter for the text. The presets carry no operating-system check, so the host
 /// decides which platform it targets; <see cref="ForCurrentPlatform"/> picks the preset of the running system.
 /// </para>
 /// <para>
