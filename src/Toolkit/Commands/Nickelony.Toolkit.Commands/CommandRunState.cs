@@ -5,9 +5,16 @@ namespace Nickelony.Toolkit.Commands;
 /// <summary>The state of one run between the start of its handler and the close of its undo step.</summary>
 /// <remarks>
 /// <see cref="Start"/> runs on the dispatcher thread when there is one, and <see cref="FinishAsync"/> closes the run on that thread again, so a
-/// thread-affine undo step ends where it began. A handler that completes inside <see cref="Start"/> needs no second visit.
+/// thread-affine undo step ends where it began. A handler that completes inside <see cref="Start"/> needs no second visit. The run hands its
+/// result to <c>onFinished</c> once, in the same visit that closes the undo step, so the subscribers of the runner hear it on that thread too.
 /// </remarks>
-internal sealed class CommandRunState(CommandDescriptor descriptor, object? arguments, CommandRunnerOptions options, CancellationToken cancellationToken)
+internal sealed class CommandRunState(
+	CommandDescriptor descriptor,
+	object? arguments,
+	CommandRunnerOptions options,
+	Action<CommandRunResult> onFinished,
+	CancellationToken cancellationToken
+)
 {
 	private readonly CommandContext _context = new();
 
@@ -19,13 +26,16 @@ internal sealed class CommandRunState(CommandDescriptor descriptor, object? argu
 	/// <summary>Whether the dispatcher ran <see cref="Start"/>, so a failure of the dispatcher after that point does not mean the run never began.</summary>
 	internal bool HasStarted => Volatile.Read(ref _hasStarted);
 
+	/// <summary>The result, or <see langword="null"/> while the run is still going.</summary>
+	internal CommandRunResult? Result => _result;
+
 	internal void Start()
 	{
 		Volatile.Write(ref _hasStarted, true);
 
 		if (cancellationToken.IsCancellationRequested)
 		{
-			_result = Canceled();
+			Publish(Canceled());
 			return;
 		}
 
@@ -36,14 +46,14 @@ internal sealed class CommandRunState(CommandDescriptor descriptor, object? argu
 		}
 		catch (Exception exception)
 		{
-			_result = Failed($"The undo step could not start: {exception.Message}", exception);
+			Publish(Failed($"The undo step could not start: {exception.Message}", exception));
 			return;
 		}
 
 		_handler = descriptor.InvokeAsync(arguments, _context, cancellationToken);
 
 		if (_handler.IsCompleted)
-			_result = Complete();
+			Publish(Complete());
 	}
 
 	internal async Task<CommandRunResult> FinishAsync()
@@ -52,7 +62,7 @@ internal sealed class CommandRunState(CommandDescriptor descriptor, object? argu
 			return _result;
 
 		if (_handler is null)
-			return Failed("The run did not start.", exception: null);
+			return Publish(Failed("The run did not start.", exception: null));
 
 		// Complete reads the outcome of the handler, so waiting for it here must not throw. The option is not valid for Task<T>.
 		Task handler = _handler;
@@ -60,11 +70,11 @@ internal sealed class CommandRunState(CommandDescriptor descriptor, object? argu
 		await handler.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
 
 		if (options.Dispatcher is not { } dispatcher)
-			return Complete();
+			return Publish(Complete());
 
 		try
 		{
-			await dispatcher.InvokeAsync(() => _result ??= Complete()).ConfigureAwait(false);
+			await dispatcher.InvokeAsync(PublishOnce).ConfigureAwait(false);
 		}
 		catch (Exception)
 		{
@@ -72,7 +82,23 @@ internal sealed class CommandRunState(CommandDescriptor descriptor, object? argu
 			// leaving it open would hold the undo history of the host.
 		}
 
-		return _result ??= Complete();
+		PublishOnce();
+
+		return _result!;
+	}
+
+	private void PublishOnce()
+	{
+		if (_result is null)
+			Publish(Complete());
+	}
+
+	private CommandRunResult Publish(CommandRunResult result)
+	{
+		_result = result;
+		onFinished(result);
+
+		return result;
 	}
 
 	// The handler is complete here, so reading it does not block.

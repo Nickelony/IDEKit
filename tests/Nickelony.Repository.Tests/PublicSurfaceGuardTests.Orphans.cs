@@ -32,6 +32,7 @@ public sealed partial class PublicSurfaceGuardTests
 		("Toolkit.Commands: CommandRunOutcome", "scenario: A host switches on how a run ended."),
 		("Toolkit.Commands: CommandRunRequest", "scenario: A key handler, a script or a bridge starts a run with it."),
 		("Toolkit.Commands: CommandRunResult", "scenario: A host reads the answer and the reason of a run from it."),
+		("Toolkit.Commands: RanEventArgs", "scenario: A host log panel, macro recorder or audit trail reads the request and the result from it."),
 		("Toolkit.Commands: CommandUnavailableException", "scenario: A host handler throws it when the state its command needs is missing."),
 		("Toolkit.Commands: ICommandCatalog", "scenario: A host whose commands change while it runs implements it."),
 

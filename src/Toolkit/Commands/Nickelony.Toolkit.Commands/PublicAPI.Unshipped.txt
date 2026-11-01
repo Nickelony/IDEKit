@@ -61,6 +61,7 @@ Nickelony.Toolkit.Commands.CommandRunResult.Value.get -> System.Text.Json.JsonEl
 Nickelony.Toolkit.Commands.CommandRunResult.Value.init -> void
 Nickelony.Toolkit.Commands.CommandRunner
 Nickelony.Toolkit.Commands.CommandRunner.CommandRunner(Nickelony.Toolkit.Commands.ICommandCatalog! catalog, Nickelony.Toolkit.Commands.CommandRunnerOptions? options = null) -> void
+Nickelony.Toolkit.Commands.CommandRunner.Ran -> System.EventHandler<Nickelony.Toolkit.Commands.RanEventArgs!>?
 Nickelony.Toolkit.Commands.CommandRunner.Run(Nickelony.Toolkit.Commands.CommandRunRequest! request) -> void
 Nickelony.Toolkit.Commands.CommandRunner.RunAsync(Nickelony.Toolkit.Commands.CommandRunRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Commands.CommandRunResult!>!
 Nickelony.Toolkit.Commands.CommandRunnerOptions
@@ -76,6 +77,10 @@ Nickelony.Toolkit.Commands.CommandUnavailableException.CommandUnavailableExcepti
 Nickelony.Toolkit.Commands.ICommandCatalog
 Nickelony.Toolkit.Commands.ICommandCatalog.Descriptors.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.CommandDescriptor!>!
 Nickelony.Toolkit.Commands.ICommandCatalog.TryGetDescriptor(string! id, out Nickelony.Toolkit.Commands.CommandDescriptor? descriptor) -> bool
+Nickelony.Toolkit.Commands.RanEventArgs
+Nickelony.Toolkit.Commands.RanEventArgs.RanEventArgs(Nickelony.Toolkit.Commands.CommandRunRequest! request, Nickelony.Toolkit.Commands.CommandRunResult! result) -> void
+Nickelony.Toolkit.Commands.RanEventArgs.Request.get -> Nickelony.Toolkit.Commands.CommandRunRequest!
+Nickelony.Toolkit.Commands.RanEventArgs.Result.get -> Nickelony.Toolkit.Commands.CommandRunResult!
 override Nickelony.Toolkit.Commands.CommandAttachment.Equals(object? obj) -> bool
 override Nickelony.Toolkit.Commands.CommandAttachment.GetHashCode() -> int
 override Nickelony.Toolkit.Commands.CommandAttachment.ToString() -> string!
@@ -95,6 +100,7 @@ static Nickelony.Toolkit.Commands.CommandDescriptor.Create<TResult>(string! id, 
 static Nickelony.Toolkit.Commands.CommandDescriptor.CreateWithoutResult(string! id, Nickelony.Toolkit.Commands.CommandKind kind, System.Func<Nickelony.Toolkit.Commands.CommandContext!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! handler) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 static Nickelony.Toolkit.Commands.CommandDescriptor.Preset<TArguments>(string! id, Nickelony.Toolkit.Commands.CommandDescriptor! target, TArguments arguments) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 static Nickelony.Toolkit.Commands.CommandRunRequest.Create<TArguments>(string! commandId, TArguments arguments) -> Nickelony.Toolkit.Commands.CommandRunRequest!
+static Nickelony.Toolkit.Commands.CommandRunRequest.TryParse(string? text, out Nickelony.Toolkit.Commands.CommandRunRequest? request, out string? error) -> bool
 static Nickelony.Toolkit.Commands.CommandRunRequest.operator !=(Nickelony.Toolkit.Commands.CommandRunRequest? left, Nickelony.Toolkit.Commands.CommandRunRequest? right) -> bool
 static Nickelony.Toolkit.Commands.CommandRunRequest.operator ==(Nickelony.Toolkit.Commands.CommandRunRequest? left, Nickelony.Toolkit.Commands.CommandRunRequest? right) -> bool
 static Nickelony.Toolkit.Commands.CommandRunResult.operator !=(Nickelony.Toolkit.Commands.CommandRunResult? left, Nickelony.Toolkit.Commands.CommandRunResult? right) -> bool

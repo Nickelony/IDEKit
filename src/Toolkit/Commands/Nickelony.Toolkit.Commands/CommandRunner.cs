@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 namespace Nickelony.Toolkit.Commands;
 
 /// <summary>Runs the commands of a catalog for a request and reports how each run ended.</summary>
@@ -29,6 +31,25 @@ public sealed class CommandRunner
 		_options = options ?? CommandRunnerOptions.Default;
 	}
 
+	/// <summary>Raised once for every run of <see cref="Run"/> and <see cref="RunAsync"/>, after its result is final, whatever the outcome.</summary>
+	/// <remarks>
+	/// <para>
+	/// The event is the log panel, the macro recorder and the audit trail of the host: it carries the request, which prints to the text form and
+	/// parses back, and the result. It also reports the failure of a key press, which has no other way to observe one.
+	/// </para>
+	/// <para>
+	/// With a dispatcher, the event is raised on the dispatcher thread, after the undo step has closed, for every outcome, including a request that
+	/// ends before its handler starts. A dispatcher that refuses the visit makes the runner raise it on the thread that finished the run, and so
+	/// does a runner with no dispatcher. The event is raised before the task of <see cref="RunAsync"/> completes.
+	/// </para>
+	/// <para>
+	/// A subscriber that throws changes no result and reaches no caller. The runner contains the exception, writes it to
+	/// <see cref="Trace.TraceError(string)"/>, and goes on to the next subscriber. Runs overlap, so subscribers may be called from several threads
+	/// at once when there is no dispatcher.
+	/// </para>
+	/// </remarks>
+	public event EventHandler<RanEventArgs>? Ran;
+
 	/// <summary>Runs a command and reports how the run ended.</summary>
 	/// <param name="request">The command id and its arguments.</param>
 	/// <param name="cancellationToken">A token that can cancel the run.</param>
@@ -48,8 +69,8 @@ public sealed class CommandRunner
 	/// <param name="request">The command id and its arguments.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A failure of the command never reaches the caller, whether the handler throws at once or after an await, because the run reports it as a
-	/// result that nothing here reads. A handler that completes without awaiting has finished when the method returns.
+	/// A failure of the command never reaches the caller, whether the handler throws at once or after an await. The run reports it through
+	/// <see cref="Ran"/>. A handler that completes without awaiting has finished, and <see cref="Ran"/> has been raised, when the method returns.
 	/// </remarks>
 	public void Run(CommandRunRequest request)
 	{
@@ -60,18 +81,27 @@ public sealed class CommandRunner
 
 	private async Task<CommandRunResult> RunCoreAsync(CommandRunRequest request, CancellationToken cancellationToken)
 	{
+		CommandRunState? run = null;
+
 		try
 		{
 			if (cancellationToken.IsCancellationRequested)
-				return new CommandRunResult(CommandRunOutcome.Canceled, Message: "The run was canceled before it started.");
+				return await EndAsync(request, new CommandRunResult(CommandRunOutcome.Canceled, Message: "The run was canceled before it started."), viaDispatcher: true).ConfigureAwait(false);
 
 			if (!_catalog.TryGetDescriptor(request.CommandId, out CommandDescriptor? descriptor))
-				return new CommandRunResult(CommandRunOutcome.NotFound, Message: $"No command has the id '{request.CommandId}'.");
+			{
+				return await EndAsync(
+						request,
+						new CommandRunResult(CommandRunOutcome.NotFound, Message: $"No command has the id '{request.CommandId}'."),
+						viaDispatcher: true
+					)
+					.ConfigureAwait(false);
+			}
 
 			if (!descriptor.TryBindArguments(request.Arguments, out object? arguments, out string? invalid))
-				return new CommandRunResult(CommandRunOutcome.InvalidArguments, Message: invalid);
+				return await EndAsync(request, new CommandRunResult(CommandRunOutcome.InvalidArguments, Message: invalid), viaDispatcher: true).ConfigureAwait(false);
 
-			var run = new CommandRunState(descriptor, arguments, _options, cancellationToken);
+			run = new CommandRunState(descriptor, arguments, _options, result => RaiseRan(request, result), cancellationToken);
 
 			try
 			{
@@ -82,11 +112,14 @@ public sealed class CommandRunner
 			}
 			catch (Exception exception) when (!run.HasStarted)
 			{
-				// Only the dispatcher can fail before the run starts, as it does while it shuts down, and then no handler has run.
-				return new CommandRunResult(
+				// Only the dispatcher can fail before the run starts, as it does while it shuts down, and then no handler has run. The dispatcher
+				// has refused already, so the event is raised without asking it again.
+				var refused = new CommandRunResult(
 					CommandRunOutcome.Unavailable,
 					Message: $"The dispatcher refused the work, so the command did not start: {exception.Message}"
 				);
+
+				return await EndAsync(request, refused, viaDispatcher: false).ConfigureAwait(false);
 			}
 
 			return await run.FinishAsync().ConfigureAwait(false);
@@ -94,7 +127,53 @@ public sealed class CommandRunner
 		catch (Exception exception)
 		{
 			// The run contains every fault, so a key press that started it has nothing to catch.
-			return new CommandRunResult(CommandRunOutcome.Failed, Message: exception.Message, Exception: exception);
+			return run?.Result ?? await EndAsync(request, new CommandRunResult(CommandRunOutcome.Failed, Message: exception.Message, Exception: exception), viaDispatcher: false).ConfigureAwait(false);
+		}
+	}
+
+	// Ends a run that never reached its handler. The event still fires on the dispatcher thread, so a subscriber sees one thread for every outcome.
+	private async Task<CommandRunResult> EndAsync(CommandRunRequest request, CommandRunResult result, bool viaDispatcher)
+	{
+		if (!viaDispatcher || _options.Dispatcher is not { } dispatcher)
+		{
+			RaiseRan(request, result);
+			return result;
+		}
+
+		bool raised = false;
+
+		try
+		{
+			await dispatcher
+				.InvokeAsync(() =>
+				{
+					raised = true;
+					RaiseRan(request, result);
+				})
+				.ConfigureAwait(false);
+		}
+		catch (Exception) when (!raised)
+		{
+			// A dispatcher that refuses the visit leaves the event to the thread that finished the run.
+			RaiseRan(request, result);
+		}
+
+		return result;
+	}
+
+	// Each subscriber is contained on its own, so one that throws neither changes the result nor hides the run from the next subscriber.
+	private void RaiseRan(CommandRunRequest request, CommandRunResult result)
+	{
+		if (Ran is not { } subscribers)
+			return;
+
+		var args = new RanEventArgs(request, result);
+
+		foreach (Delegate subscriber in subscribers.GetInvocationList())
+		{
+			var handler = (EventHandler<RanEventArgs>)subscriber;
+
+			CallbackContainment.TryRun(() => handler(this, args), static exception => Trace.TraceError($"A subscriber of CommandRunner.Ran threw: {exception}"));
 		}
 	}
 }

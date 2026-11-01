@@ -91,14 +91,20 @@ internal static class CommandJson
 		return node;
 	}
 
+	/// <summary>The message of a serializer failure without the position it ends in, which names a path and a byte offset.</summary>
+	internal static string WithoutPosition(string message)
+	{
+		int path = message.IndexOf(" Path: ", StringComparison.Ordinal);
+		int line = message.IndexOf(" LineNumber: ", StringComparison.Ordinal);
+		int position = path >= 0 && line >= 0 ? Math.Min(path, line) : Math.Max(path, line);
+
+		return position >= 0 ? message[..position] : message;
+	}
+
 	// The message of the serializer ends in the position of the failure, which names a byte offset and no field, so it is cut and the path is used.
 	private static string DescribeBindingFailure(JsonException exception)
 	{
-		string message = exception.Message;
-		int position = message.IndexOf(" Path: ", StringComparison.Ordinal);
-
-		if (position >= 0)
-			message = message[..position];
+		string message = WithoutPosition(exception.Message);
 
 		string? field = exception.Path is { Length: > 2 } path && path.StartsWith("$.", StringComparison.Ordinal) ? path[2..] : null;
 

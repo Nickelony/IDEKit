@@ -20,10 +20,18 @@ public sealed partial class CommandRunnerTests
 			)
 		);
 
+		var log = new RecordingRanLog(runner);
+
 		runner.Run(TestCommands.Request("view.reset"));
 		runner.Run(TestCommands.Request("view.reset"));
 
 		Assert.AreEqual(2, attempts, "The first failure must not stop the runner from starting the next command.");
+
+		// The key path has no result of its own, so the event is where it learns that both runs failed.
+		Assert.HasCount(2, log.Entries);
+		Assert.IsTrue(log.Entries.All(entry => entry.Result.Outcome == CommandRunOutcome.Failed));
+		Assert.IsTrue(log.Entries.All(entry => entry.Result.Message == "The view is gone."));
+		Assert.IsTrue(log.Entries.All(entry => entry.Result.Exception is InvalidOperationException));
 	}
 
 	[TestMethod]
@@ -47,6 +55,7 @@ public sealed partial class CommandRunnerTests
 			)
 		);
 
+		var log = new RecordingRanLog(runner);
 		SynchronizationContext? previous = SynchronizationContext.Current;
 		SynchronizationContext.SetSynchronizationContext(new CapturingSynchronizationContext(posted));
 
@@ -62,6 +71,10 @@ public sealed partial class CommandRunnerTests
 		release.SetResult();
 
 		await thrown.Task;
+		await log.WaitForAsync(1);
+
+		Assert.AreEqual(CommandRunOutcome.Failed, log.Entries[0].Result.Outcome);
+		Assert.AreEqual("Late failure.", log.Entries[0].Result.Message);
 
 		// A fault that leaked as an unhandled exception would be posted to the context that started the run, right after the handler threw.
 		await Task.Delay(TestPolling.AbsenceWindow);
@@ -152,10 +165,16 @@ public sealed partial class CommandRunnerTests
 	public void Run_AnUnknownCommandOrBadArguments_NeverReachesTheCaller()
 	{
 		CommandRunner runner = CreateRunner(null, TestCommands.Rotate(() => s_noSelection));
+		var log = new RecordingRanLog(runner);
 
 		runner.Run(TestCommands.Request("missing"));
 		runner.Run(TestCommands.Request("rooms.rotate", """{"quarterTurns":"x"}"""));
 		runner.Run(TestCommands.Request("rooms.rotate", """{"quarterTurns":1}"""));
+
+		Assert.AreSequenceEqual(
+			[CommandRunOutcome.NotFound, CommandRunOutcome.InvalidArguments, CommandRunOutcome.Unavailable],
+			log.Entries.Select(entry => entry.Result.Outcome)
+		);
 	}
 
 	private sealed class CapturingSynchronizationContext(List<Exception> posted) : SynchronizationContext
