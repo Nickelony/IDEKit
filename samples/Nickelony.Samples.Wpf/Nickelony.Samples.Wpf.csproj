@@ -10,10 +10,14 @@
 		<IsPackable>false</IsPackable>
 		<RootNamespace>Nickelony.Samples.Wpf</RootNamespace>
 		<AssemblyName>Nickelony.Samples.Wpf</AssemblyName>
+		<!-- The agent bridge needs a newer logging abstraction than the central pin holds, so a project that references it turns transitive pinning off. -->
+		<CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
 	</PropertyGroup>
 
 	<ItemGroup>
 		<PackageReference Include="TextMateSharp.Grammars" />
+		<!-- With transitive pinning off, the language server client would bring the MessagePack release that the central pin exists to replace. -->
+		<PackageReference Include="MessagePack" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -32,6 +36,7 @@
 		<ProjectReference Include="..\..\src\Toolkit\QuickPick\Nickelony.Toolkit.QuickPick.Wpf\Nickelony.Toolkit.QuickPick.Wpf.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\QuickPick\Nickelony.Toolkit.QuickPick.Commands\Nickelony.Toolkit.QuickPick.Commands.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\Commands\Nickelony.Toolkit.Commands\Nickelony.Toolkit.Commands.csproj" />
+		<ProjectReference Include="..\..\src\Toolkit\Commands\Nickelony.Toolkit.Commands.Mcp\Nickelony.Toolkit.Commands.Mcp.csproj" />
 		<ProjectReference Include="..\..\src\Lsp\Nickelony.Lsp.Provider.Abstractions\Nickelony.Lsp.Provider.Abstractions.csproj" />
 		<ProjectReference Include="..\..\src\Lsp\Nickelony.Lsp.Lua\Nickelony.Lsp.Lua.csproj" />
 		<ProjectReference Include="..\..\src\Lsp\Nickelony.Lsp.Roslyn\Nickelony.Lsp.Roslyn.csproj" />

@@ -1,3 +1,6 @@
+using System.Text;
+using System.Text.Encodings.Web;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 
@@ -8,6 +11,8 @@ internal static class CommandMcpToolResultFactory
 {
 	/// <summary>The label of a call that names a command an agent may not run, which no <see cref="CommandRunOutcome"/> covers.</summary>
 	internal const string Refused = "Refused";
+
+	private static readonly JsonWriterOptions s_writerOptions = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
 	/// <summary>Creates a successful result that holds one text block.</summary>
 	internal static CallToolResult CreateText(string text) => new() { Content = [new TextContentBlock { Text = text }] };
@@ -25,12 +30,23 @@ internal static class CommandMcpToolResultFactory
 		if (result.Outcome != CommandRunOutcome.Completed)
 			return CreateError(result.Outcome.ToString(), $"{result.Message ?? "The run ended without a reason."}{HintAfter(result.Outcome)}");
 
-		var content = new List<ContentBlock> { new TextContentBlock { Text = result.Value?.GetRawText() ?? "Completed." } };
+		var content = new List<ContentBlock> { new TextContentBlock { Text = result.Value is { } value ? ToJson(value.WriteTo) : "Completed." } };
 
 		foreach (CommandAttachment attachment in result.Attachments)
 			content.Add(ToBlock(attachment));
 
 		return new CallToolResult { Content = content };
+	}
+
+	/// <summary>Writes JSON for an agent, which reads a quote or a plus as itself and not as a six-character escape that costs it context.</summary>
+	internal static string ToJson(Action<Utf8JsonWriter> write)
+	{
+		using var buffer = new MemoryStream();
+
+		using (var writer = new Utf8JsonWriter(buffer, s_writerOptions))
+			write(writer);
+
+		return Encoding.UTF8.GetString(buffer.GetBuffer(), 0, (int)buffer.Length);
 	}
 
 	private static string HintAfter(CommandRunOutcome outcome) =>

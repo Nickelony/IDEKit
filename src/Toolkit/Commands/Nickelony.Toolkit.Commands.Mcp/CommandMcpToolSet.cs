@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text;
-using System.Text.Encodings.Web;
 using System.Text.Json;
 using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
@@ -37,8 +36,6 @@ internal sealed class CommandMcpToolSet(ICommandCatalog catalog, CommandRunner r
 	private const string RunSchema = """
 		{"type":"object","properties":{"id":{"type":"string","description":"The id of the command, from list_commands."},"arguments":{"type":"object","description":"The arguments of the command, matching the schema from describe_command. Omit to send none."}},"required":["id"],"additionalProperties":false}
 		""";
-
-	private static readonly JsonWriterOptions s_writerOptions = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
 	/// <summary>Creates the definitions of the three tools, which are the whole contract an agent reads.</summary>
 	private static IList<Tool> CreateTools() =>
@@ -150,26 +147,24 @@ internal sealed class CommandMcpToolSet(ICommandCatalog catalog, CommandRunner r
 		if (RefusalReason(descriptor) is { } reason)
 			return Refuse(descriptor, reason);
 
-		using var buffer = new MemoryStream();
+		return CommandMcpToolResultFactory.CreateText(
+			CommandMcpToolResultFactory.ToJson(writer =>
+			{
+				writer.WriteStartObject();
+				writer.WriteString("id", descriptor.Id);
+				writer.WriteString("kind", KindName(descriptor.Kind));
 
-		using (var writer = new Utf8JsonWriter(buffer, s_writerOptions))
-		{
-			writer.WriteStartObject();
-			writer.WriteString("id", descriptor.Id);
-			writer.WriteString("kind", KindName(descriptor.Kind));
+				if (descriptor.Title is not null)
+					writer.WriteString("title", descriptor.Title);
 
-			if (descriptor.Title is not null)
-				writer.WriteString("title", descriptor.Title);
+				if (descriptor.Category is not null)
+					writer.WriteString("category", descriptor.Category);
 
-			if (descriptor.Category is not null)
-				writer.WriteString("category", descriptor.Category);
-
-			writer.WritePropertyName("arguments");
-			descriptor.ParameterSchema.WriteTo(writer);
-			writer.WriteEndObject();
-		}
-
-		return CommandMcpToolResultFactory.CreateText(Encoding.UTF8.GetString(buffer.GetBuffer(), 0, (int)buffer.Length));
+				writer.WritePropertyName("arguments");
+				descriptor.ParameterSchema.WriteTo(writer);
+				writer.WriteEndObject();
+			})
+		);
 	}
 
 	private async ValueTask<CallToolResult> RunCommandAsync(IDictionary<string, JsonElement> arguments, CancellationToken cancellationToken)

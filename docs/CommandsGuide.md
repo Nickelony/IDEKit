@@ -473,6 +473,11 @@ its own, up to eight at once, and an agent that disconnects cancels the commands
 instance of the application needs its own name and flag, such as `my-app-2`, because `Start` throws an `IOException`
 for a name that another process serves.
 
+An agent reads text better than it counts it, and an offset that is wrong but in range damages a file with no error.
+Give a command that edits a document a text to find that must occur exactly once, as
+[`edit.replaceText`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleWorkbench.Agent.cs)
+of the samples does, and take an optional version so an edit fails when the document changed after the agent read it.
+
 ### Threat model
 
 - **Who can connect.** Processes that run as the current user. On Windows the pipe allows the security identifier

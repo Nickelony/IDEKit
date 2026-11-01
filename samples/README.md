@@ -95,11 +95,29 @@ Split views and previews open in a second editor group beside the first, so an e
 | Symbols in the quick pick: the symbols of the active file, grouped by kind, and the symbols of the workspace from the running language servers | Press Ctrl+Shift+O and type `greet`, move through the list and press Esc to put the caret back, then type `:` after the `@` to group by kind; choose **Language > Start the Lua language server** or **Start the Roslyn language server**, press Ctrl+T and type a name to search the whole folder (the first search starts a server that is not running and waits for it, so type the name again if the list stays empty); type `?` to list every mode | [`QuickPick/SampleQuickPick`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/QuickPick/SampleQuickPick.cs) | `DocumentSymbolQuickPickProvider`, `WorkspaceSymbolQuickPickProvider`, `IWorkspaceSymbolProvider` |
 | Commands that a key, a menu item and the palette all run through one runner, with the log of every run in the **Output** tab; a command that opens a window is `Interactive`, a command with an argument (`file.open`, `edit.renameTo`) is run by a window or a preset, and a run that cannot proceed says why | Choose **File > Open settings**, press Ctrl+K then Ctrl+T, or run **Toggle theme** from the palette, and read the **Output** tab; choose **File > Close tab** until no tab is open, then **Edit > Trim trailing whitespace** | [`Workbench/SampleWorkbench`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleWorkbench.cs), [`Workbench/SampleCommand`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleCommand.cs) | `CommandCatalog`, `CommandDescriptor`, `CommandRunner`, `CommandRunnerOptions`, `CommandKind`, `CommandUnavailableException` |
 | Query commands that let a caller with no screen read the state: the text of a document, its selection and its diagnostics as JSON, each bounded and each naming its coordinates | Run `document.read`, `selection.read` and `diagnostics.read` through the command runner, as the tests of the sample do; the palette hides them because it shows no answer | [`Workbench/SampleWorkbench.Queries`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleWorkbench.Queries.cs) | `CommandKind.Query`, `CommandDescriptor.ParameterSchema`, `CommandRunResult` |
+| Commands that take their document as an argument, so a caller edits a file that is not the active one and reads what happened: replacing a text, replacing a range, undoing, selecting and saving | Connect an agent as the next section shows, or run them through the command runner | [`Workbench/SampleWorkbench.Agent`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SampleWorkbench.Agent.cs) | `CommandRunRequest`, `CommandUnavailableException`, `CommandMcpServer`, `CommandMcpRelay` |
 | The rows of the outline, problems, references and search results lists | The lists of the window | [`Workbench/SamplePanels`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Workbench/SamplePanels.cs) | `NavigationLocation` |
 | The Lua and Roslyn language server providers | See the next section | [`LanguageServers`](https://github.com/Nickelony/Toolkit/tree/main/shared/Samples/LanguageServers) | `LanguageServerFeatureProvider` |
 
 A command of the window tier, such as **File > Save** or **View > Split editor**, runs wherever the focus is; a
 command of the editor tier runs only while an editor has the focus.
+
+## Connecting an agent
+
+An MCP-capable agent can drive a running sample. Choose **Run > Start the agent bridge**, or set
+`NICKELONY_SAMPLE_AGENT_BRIDGE` to any value to start it with the window, then give the agent the sample's own
+executable as a server. The agent starts a second copy with `--mcp-relay`, which connects to the running window:
+
+```json
+{ "mcpServers": { "sample": { "command": "C:\\path\\to\\Nickelony.Samples.Wpf.exe", "args": ["--mcp-relay"] } } }
+```
+
+One window serves the bridge at a time, and a second one says so in the status line. The agent reads and edits through
+the commands of `SampleWorkbench.AgentCatalog`, which holds the catalog of the window without **Run > Run command**,
+because that command starts the program named in the settings, and an agent can edit the settings. Each run shows in
+the **Output** tab, so you can watch what the agent does. The
+[commands guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#the-agent-bridge) describes the
+bridge.
 
 ## Language servers
 

@@ -127,7 +127,8 @@ internal sealed partial class SampleWorkbench
 		return new DiagnosticsReading(pane.FilePath, ordered.Length, ordered.Length > arguments.MaxCount, [.. ordered.Take(arguments.MaxCount)]);
 	}
 
-	// A path names an open document, and no path means the active one. A document that is not open has no editor text to read.
+	// A path names an open document, and no path means the active one. A document that is not open has no editor text to read. A relative path
+	// starts at the open folder, because the working folder of the process means nothing to a caller.
 	private SamplePane RequireDocument(string? path)
 	{
 		if (string.IsNullOrWhiteSpace(path))
@@ -137,7 +138,7 @@ internal sealed partial class SampleWorkbench
 
 		try
 		{
-			fullPath = Path.GetFullPath(path);
+			fullPath = Path.GetFullPath(path, Files.Root);
 		}
 		catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
 		{

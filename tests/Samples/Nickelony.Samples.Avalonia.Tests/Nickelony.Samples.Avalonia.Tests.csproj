@@ -4,6 +4,8 @@
 		<IsPackable>false</IsPackable>
 		<IsTestProject>true</IsTestProject>
 		<EditorEngine>Avalonia</EditorEngine>
+		<!-- The agent bridge needs a newer logging abstraction than the central pin holds, so a project that references it turns transitive pinning off. -->
+		<CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
 	</PropertyGroup>
 
 	<ItemGroup>

@@ -192,6 +192,8 @@ internal sealed class SampleKeyBindings
 			Descriptor(SampleCommandIds.StartRoslynServer),
 			Descriptor(SampleCommandIds.StopRoslynServer),
 			Descriptor(SampleCommandIds.Run, new KeyStroke(KeyCode.F5, KeyModifiers.None)),
+			Descriptor(SampleCommandIds.StartAgentBridge),
+			Descriptor(SampleCommandIds.StopAgentBridge),
 		];
 	}
 }

@@ -2,17 +2,19 @@ using System.IO;
 
 namespace Nickelony.Samples;
 
-/// <summary>The language servers the sample starts, each named by an environment variable so that the build and the tests never need one.</summary>
+/// <summary>The servers the sample starts, each named by an environment variable so that the build and the tests never need one.</summary>
 /// <param name="LuaServerPath">
 /// The path of the Lua language server executable or of a LuaLS <c>.zip</c> archive, or <see langword="null"/> to use the in-process providers.
 /// </param>
 /// <param name="RoslynServerPath">
 /// The path of the Roslyn language server executable, or <see langword="null"/> to leave the C# and Visual Basic files without language features.
 /// </param>
-internal sealed record SampleServerOptions(string? LuaServerPath, string? RoslynServerPath)
+/// <param name="StartsAgentBridge">Whether the agent bridge starts with the window.</param>
+internal sealed record SampleServerOptions(string? LuaServerPath, string? RoslynServerPath, bool StartsAgentBridge = false)
 {
 	internal const string LuaVariable = "NICKELONY_SAMPLE_LUA_SERVER";
 	internal const string RoslynVariable = "NICKELONY_SAMPLE_ROSLYN_SERVER";
+	internal const string AgentBridgeVariable = "NICKELONY_SAMPLE_AGENT_BRIDGE";
 
 	// The Lua integration tests read their archive from this variable, so one setting serves both.
 	internal const string LuaArchiveVariable = "NICKELONY_LUA_LANGUAGE_SERVER_ARCHIVE";
@@ -23,8 +25,9 @@ internal sealed record SampleServerOptions(string? LuaServerPath, string? Roslyn
 	/// <summary>No language server: the in-process providers answer.</summary>
 	internal static SampleServerOptions Default { get; } = new(null, null);
 
-	/// <summary>Reads the server paths from the environment, treating an unset or blank variable as no server.</summary>
-	internal static SampleServerOptions FromEnvironment() => new(Read(LuaVariable) ?? Read(LuaArchiveVariable), Read(RoslynVariable));
+	/// <summary>Reads the options from the environment, treating an unset or blank variable as no server.</summary>
+	internal static SampleServerOptions FromEnvironment() =>
+		new(Read(LuaVariable) ?? Read(LuaArchiveVariable), Read(RoslynVariable), Read(AgentBridgeVariable) is not null);
 
 	/// <summary>Finds the Roslyn language server that the C# extension of Visual Studio Code installs, or returns <see langword="null"/>.</summary>
 	/// <remarks>

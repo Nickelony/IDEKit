@@ -2031,20 +2031,23 @@ Done when a test keeps one hunk and undoes another in a change set over two file
 restores both files byte for byte, an external write to an open saved document shows as a reviewable change, and a
 P12 drive reviews a change in both sample heads.
 
-### AGENT-3 - MCP bridge for agents
+### AGENT-3 - Code editor commands for the agent bridge
 **P3 · feature**
 
-Depends on AGENT-1 and AGENT-2. Add a package `Nickelony.CodeKit.Mcp` over the official C# MCP SDK that runs a local
-MCP server exposing the IDE as tools: the context of AGENT-1, the diagnostics of a file or of the workspace, opening
-a file at a range, the document and workspace symbols, and proposing a change for review through AGENT-2 (the call
-returns when the user keeps or undoes it). The host chooses the tools it exposes and starts and stops the server. The
-server listens on loopback only, requires a token per session, and refuses a path outside the workspace roots.
-Discovery follows the agent's own convention through a host hook (for example a lock file the agent reads), so the
-package names no agent.
+Depends on AGENT-1 and AGENT-2. `Nickelony.Toolkit.Commands.Mcp` serves a catalog, and nothing supplies the commands
+of a code editor, so each host writes its own, as the samples do. Add a `CodeKit` command set: the context of
+AGENT-1, the diagnostics of a file or of the workspace, opening a file at a range, the document and workspace symbols,
+and proposing a change for review through AGENT-2 (the call returns when the user keeps or undoes it). A handler
+refuses a path outside the workspace roots.
 
-Done when an MCP client test lists the tools, reads the context and the diagnostics, opens a file, and proposes a
-change that a fake review accepts; a request with a wrong token or a path outside the roots is refused; and a live
-drive connects an MCP-capable agent CLI to the sample.
+An edit names its target by a text that must occur once, as `edit.replaceText` of the samples does, because an agent
+miscounts offsets and an offset that is wrong but in range damages the file with no error. A diagnostics answer names
+the document version it was computed for, because an empty list otherwise reads the same before and after the analysis
+of an edit has finished.
+
+Done when an MCP client test lists the commands, reads the context and the diagnostics, opens a file, and proposes a
+change that a fake review accepts; a path outside the roots is refused; and a live drive connects an MCP-capable agent
+CLI to both sample heads.
 
 ### AGENT-4 - Streaming chat transcript
 **P3 · feature**
@@ -2056,3 +2059,25 @@ AGENT-2), in both bindings. The panel, the agent connection and the conversation
 
 Done when appending 2,000 chunks to a transcript renders only the open block again (measured), the code-block hooks
 fire in both bindings, and the sample shows a scripted transcript.
+
+### AGENT-5 - Sample commands that answer only in a panel
+**P3 · consistency**
+
+A command returns data, but many sample commands report through the status line or a list of the window, so a caller
+with no screen reads only `Completed`. `find.inFiles` takes its search from a window and answers nothing, and
+`find.all`, `find.replaceAll`, `edit.trimWhitespace`, `edit.format` and `file.revert` do not say what they changed. Give
+each one its target as arguments and its result as an answer.
+
+Done when a test of the sample reads the matches of `find.inFiles` from its answer with no window open, and no action
+of the sample's agent catalog leaves a failure only in the status line.
+
+### AGENT-6 - Sample rename of a dotted name
+**P3 · bug**
+
+`IdentifierRenameProvider` matches the whole dotted name at the caret in one document, so renaming `shout` in
+`function util.shout(text)` writes `function yell(text)`, and a call in another open document keeps the old name. Its
+answer, `{"documents":1}`, does not show either result. Rename the segment at the caret, and look in every open
+document of the sample language.
+
+Done when a test renames `shout` in that declaration, the qualifier stays, and the call in a second open document
+follows.

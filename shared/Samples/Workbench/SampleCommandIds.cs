@@ -48,4 +48,10 @@ internal static class SampleCommandIds
 	internal const string ReadDocument = "document.read";
 	internal const string ReadSelection = "selection.read";
 	internal const string ReadDiagnostics = "diagnostics.read";
+	internal const string ReplaceText = "edit.replaceText";
+	internal const string ReplaceRange = "edit.replaceRange";
+	internal const string Undo = "edit.undo";
+	internal const string SetSelection = "selection.set";
+	internal const string StartAgentBridge = "agent.startBridge";
+	internal const string StopAgentBridge = "agent.stopBridge";
 }

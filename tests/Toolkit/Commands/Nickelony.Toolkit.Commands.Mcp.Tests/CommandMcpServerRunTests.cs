@@ -7,6 +7,21 @@ namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 [TestClass]
 public sealed class CommandMcpServerRunTests
 {
+	private sealed record QuotedAnswer(string Text);
+
+	[TestMethod]
+	public async Task RunCommand_WithAnAnswerThatHoldsMarkup_ReturnsItUnescaped()
+	{
+		CommandDescriptor command = CommandDescriptor.Create<QuotedAnswer>("text.read", CommandKind.Query, (_, _) => Task.FromResult(new QuotedAnswer("a<b>+'c'&d")));
+
+		await using McpTestHost host = McpTestHost.Start([command]);
+		McpClient client = await host.ConnectAsync();
+
+		CallToolResult result = await client.CallAsync("run_command", """{"id":"text.read"}""");
+
+		Assert.AreEqual("""{"text":"a<b>+'c'&d"}""", result.Text());
+	}
+
 	private static readonly TimeSpan s_timeout = TimeSpan.FromSeconds(10);
 
 	[TestMethod]

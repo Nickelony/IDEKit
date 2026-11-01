@@ -4,6 +4,7 @@ using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
+using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.KeyBindings;
 using Nickelony.Toolkit.QuickPick;
 #if AVALONIAEDIT
@@ -47,7 +48,14 @@ public sealed class SampleQuickPickTests
 				Assert.IsNotEmpty(save.TrailingText!);
 
 				Assert.AreEqual("Command palette...", ItemOf(workbench, SampleCommandIds.CommandPalette).Label);
-				Assert.AreEqual(workbench.Commands.Count, workbench.QuickPick.Controller.State.Rows.Count(row => row.Item is not null));
+
+				Assert.AreEqual(
+					workbench.Catalog.Descriptors.Count(command => command.RunsWithoutArguments && command.Kind != CommandKind.Query),
+					workbench.QuickPick.Controller.State.Rows.Count(row => row.Item is not null)
+				);
+
+				foreach (SampleCommand command in workbench.Commands)
+					Assert.AreEqual(command.Id, ItemOf(workbench, command.Id).Key);
 
 				return Task.CompletedTask;
 			}

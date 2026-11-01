@@ -95,9 +95,14 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 
 		// One catalog and one runner serve the keys, the menus, the palette and the dialogs. The runner starts every handler on the UI thread and
 		// raises Ran there, so the output panel is written from the thread it belongs to.
-		Catalog = new CommandCatalog([.. Commands.Select(command => command.Descriptor), openFile, CreateRenameToCommand(), .. CreateQueryCommands()]);
+		Catalog = new CommandCatalog(
+			[.. Commands.Select(command => command.Descriptor), openFile, CreateRenameToCommand(), .. CreateTargetedCommands(), .. CreateQueryCommands()]
+		);
+
 		Runner = new CommandRunner(Catalog, new CommandRunnerOptions { Dispatcher = _dispatcher });
 		Runner.Ran += (_, e) => HandleCommandRan(e);
+
+		AgentCatalog = new CommandCatalog([.. Catalog.Descriptors.Where(command => !s_keptFromAgents.Contains(command.Id))]);
 
 		KeyBindings = CreateKeyBindings(files);
 		ThrowForUnknownCommands();
@@ -396,6 +401,9 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 			// The project check has no analysis until the folder is reported once.
 			workbench._projectDiagnostics.HandleProjectChanged();
 
+			if (options.StartsAgentBridge)
+				workbench.StartAgentBridge();
+
 			return workbench;
 		}
 		catch
@@ -595,6 +603,17 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 		if (pane is null)
 			return false;
 
+		if (await WriteAsync(pane, format) is not { } failure)
+			return true;
+
+		Report(failure);
+
+		return false;
+	}
+
+	// Answers why the file was not written, or null when it was, so a caller chooses how the failure reaches the user.
+	private async Task<string?> WriteAsync(SamplePane pane, TextFileFormat? format = null)
+	{
 		// A Markdown line that ends in two spaces breaks, so the trimming leaves Markdown alone.
 		if (_settings.TrimTrailingWhitespace && pane.Session.Kind != SampleDocumentKind.Markdown)
 			pane.Session.Editing.TrimTrailingWhitespace();
@@ -605,15 +624,11 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 		{
 			string reason = Describe(committed?.Outcome, committed?.Failure);
 
-			Report(
-				format is { } failedFormat
-					? $"Could not save {pane.Title} as {failedFormat.EncodingDisplayName}: {reason}"
-					: $"Could not save {pane.Title}: {reason}"
-			);
-
 			FormatChanged?.Invoke(this, EventArgs.Empty);
 
-			return false;
+			return format is { } failedFormat
+				? $"Could not save {pane.Title} as {failedFormat.EncodingDisplayName}: {reason}"
+				: $"Could not save {pane.Title}: {reason}";
 		}
 
 		string text = written.Content;
@@ -631,7 +646,7 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 		Report(format is { } savedFormat ? $"Saved {pane.Title} as {savedFormat.EncodingDisplayName}" : $"Saved {pane.Title}");
 		FormatChanged?.Invoke(this, EventArgs.Empty);
 
-		return true;
+		return null;
 	}
 
 	/// <summary>Converts the line terminators of the active pane to one style as one undo step, and has the document record the style.</summary>
@@ -666,11 +681,22 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 	internal bool UsesFormat(TextFileFormat format) =>
 		TryGetActiveFormat(out TextFileFormat active) && active.Encoding == format.Encoding && active.HasBom == format.HasBom;
 
-	/// <summary>Saves every document with unsaved changes.</summary>
-	internal async Task SaveAllAsync()
+	/// <summary>Saves every document with unsaved changes, and answers the files it wrote.</summary>
+	/// <exception cref="CommandUnavailableException">A file was not written. The others were, and the message names each failure.</exception>
+	internal async Task<IReadOnlyList<string>> SaveAllAsync()
 	{
+		List<string> written = [];
+		List<string> failures = [];
+
 		foreach (SamplePane pane in _panes.Where(pane => pane.View.IsDirty).DistinctBy(pane => pane.FilePath, SampleDocuments.PathComparer).ToList())
-			await SaveAsync(pane);
+		{
+			if (await WriteAsync(pane) is { } failure)
+				failures.Add(failure);
+			else
+				written.Add(pane.FilePath);
+		}
+
+		return failures.Count == 0 ? written : throw new CommandUnavailableException(string.Join(" ", failures));
 	}
 
 	/// <summary>Drops the unsaved changes of a pane's document, in every tab that shows it.</summary>
@@ -994,6 +1020,10 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 		// The project check and the palette stop on the UI thread, which this call runs on until its first await.
 		_projectDiagnostics.Dispose();
 		QuickPick.Dispose();
+
+		// The bridge stops before the documents, so no command of an agent reaches a closed store.
+		if (_agentBridge is { } bridge)
+			await bridge.DisposeAsync();
 
 		// The document store stops first, so no reload can touch an editor that is already disposed.
 		await _documents.DisposeAsync();
@@ -1400,7 +1430,7 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 
 				async (arguments, _, _) =>
 				{
-					string path = Path.GetFullPath(arguments.Path);
+					string path = Path.GetFullPath(arguments.Path, Files.Root);
 
 					if (!File.Exists(path))
 						throw new CommandUnavailableException($"{Path.GetFileName(path)} does not exist.");
@@ -1515,8 +1545,8 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 				RunsAnywhere: true
 			),
 
-			Command(SampleCommandIds.Save, "_Save", "_File", () => SaveAsync(ActivePane), beginsGroup: true, runsAnywhere: true),
-			Command(SampleCommandIds.SaveAll, "Save _all", "_File", SaveAllAsync, runsAnywhere: true),
+			new SampleCommand(CreateSaveCommand(), "_Save", "_File", BeginsGroup: true, RunsAnywhere: true),
+			new SampleCommand(CreateSaveAllCommand(), "Save _all", "_File", RunsAnywhere: true),
 			Command(SampleCommandIds.Revert, "_Revert", "_File", () => RevertAsync(ActivePane), runsAnywhere: true),
 			Command(SampleCommandIds.CloseTab, "_Close tab", "_File", CloseActiveAsync, beginsGroup: true, runsAnywhere: true),
 
@@ -1718,6 +1748,8 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 			),
 
 			Command(SampleCommandIds.Run, "_Run command", "_Run", RunAsync, runsAnywhere: true),
+			Command(SampleCommandIds.StartAgentBridge, "Start the _agent bridge", "_Run", () => StartAgentBridge(), beginsGroup: true, runsAnywhere: true),
+			Command(SampleCommandIds.StopAgentBridge, "Sto_p the agent bridge", "_Run", StopAgentBridgeAsync, runsAnywhere: true),
 		];
 #pragma warning restore IDE0200
 	}
