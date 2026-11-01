@@ -1,4 +1,6 @@
-namespace Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text;
+
+namespace Nickelony.IDEKit.Core.Highlighting;
 
 /// <summary>Caches a per-line parser continuation state so line-oriented scans stay fast after document edits.</summary>
 /// <typeparam name="TState">The parser continuation state type carried across lines.</typeparam>

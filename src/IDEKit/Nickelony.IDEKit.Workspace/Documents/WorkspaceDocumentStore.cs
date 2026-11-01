@@ -1,5 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
-using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Requests;
 using Nickelony.IDEKit.Workspace.FileSystem;
 
 namespace Nickelony.IDEKit.Workspace.Documents;

@@ -1,4 +1,4 @@
-namespace Nickelony.CodeKit.Text;
+namespace Nickelony.CodeKit.Text.Validation;
 
 /// <summary>Applies the shared normalization for optional text payload values.</summary>
 /// <remarks>

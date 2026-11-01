@@ -41,6 +41,16 @@ Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome.Completed = 1 -> Nic
 Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome.RejectedByCurrentState = 4 -> Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome
 Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome.Superseded = 3 -> Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome
 Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome.Unknown = 0 -> Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome
+Nickelony.Toolkit.AsyncCoordination.Requests.StopGate<TOperation>
+Nickelony.Toolkit.AsyncCoordination.Requests.StopGate<TOperation>.Admit(TOperation! operation, object! owner) -> void
+Nickelony.Toolkit.AsyncCoordination.Requests.StopGate<TOperation>.Carry(System.Action! action) -> System.Action!
+Nickelony.Toolkit.AsyncCoordination.Requests.StopGate<TOperation>.Complete(TOperation! operation) -> void
+Nickelony.Toolkit.AsyncCoordination.Requests.StopGate<TOperation>.IsStopping.get -> bool
+Nickelony.Toolkit.AsyncCoordination.Requests.StopGate<TOperation>.RecordStopTask(System.Threading.Tasks.Task! stopTask) -> void
+Nickelony.Toolkit.AsyncCoordination.Requests.StopGate<TOperation>.StopGate(object! syncRoot) -> void
+Nickelony.Toolkit.AsyncCoordination.Requests.StopGate<TOperation>.StopGate(object! syncRoot, bool stopWaitsForOperations) -> void
+Nickelony.Toolkit.AsyncCoordination.Requests.StopGate<TOperation>.ThrowIfStopping(object! owner) -> void
+Nickelony.Toolkit.AsyncCoordination.Requests.StopGate<TOperation>.TryBeginStop(out System.Threading.Tasks.Task? stopTask, out System.Collections.Generic.IReadOnlyList<TOperation!>! operations) -> bool
 Nickelony.Toolkit.AsyncCoordination.Threading.DispatcherDebouncer
 Nickelony.Toolkit.AsyncCoordination.Threading.DispatcherDebouncer.Arm(System.Action! callback) -> void
 Nickelony.Toolkit.AsyncCoordination.Threading.DispatcherDebouncer.Arm(System.Action! callback, System.TimeSpan delay) -> void
@@ -56,16 +66,6 @@ Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher.InvokeAsync(System.A
 Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher.Post(System.Action! callback, Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority priority = Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority.Normal) -> void
 Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher.Schedule(System.TimeSpan delay, System.Action! callback) -> System.IDisposable!
 Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher.VerifyAccess() -> void
-Nickelony.Toolkit.AsyncCoordination.Threading.StopGate<TOperation>
-Nickelony.Toolkit.AsyncCoordination.Threading.StopGate<TOperation>.Admit(TOperation! operation, object! owner) -> void
-Nickelony.Toolkit.AsyncCoordination.Threading.StopGate<TOperation>.Carry(System.Action! action) -> System.Action!
-Nickelony.Toolkit.AsyncCoordination.Threading.StopGate<TOperation>.Complete(TOperation! operation) -> void
-Nickelony.Toolkit.AsyncCoordination.Threading.StopGate<TOperation>.IsStopping.get -> bool
-Nickelony.Toolkit.AsyncCoordination.Threading.StopGate<TOperation>.RecordStopTask(System.Threading.Tasks.Task! stopTask) -> void
-Nickelony.Toolkit.AsyncCoordination.Threading.StopGate<TOperation>.StopGate(object! syncRoot) -> void
-Nickelony.Toolkit.AsyncCoordination.Threading.StopGate<TOperation>.StopGate(object! syncRoot, bool stopWaitsForOperations) -> void
-Nickelony.Toolkit.AsyncCoordination.Threading.StopGate<TOperation>.ThrowIfStopping(object! owner) -> void
-Nickelony.Toolkit.AsyncCoordination.Threading.StopGate<TOperation>.TryBeginStop(out System.Threading.Tasks.Task? stopTask, out System.Collections.Generic.IReadOnlyList<TOperation!>! operations) -> bool
 Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority
 Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority.Background = 0 -> Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority
 Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority.ContextIdle = 1 -> Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority

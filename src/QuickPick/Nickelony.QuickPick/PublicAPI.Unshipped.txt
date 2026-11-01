@@ -16,6 +16,24 @@ Nickelony.QuickPick.IQuickPickProvider.RecentGroup.get -> Nickelony.QuickPick.Qu
 Nickelony.QuickPick.IQuickPickRecentStore
 Nickelony.QuickPick.IQuickPickRecentStore.Load() -> System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<string!>!>!
 Nickelony.QuickPick.IQuickPickRecentStore.Save(System.Collections.Generic.IReadOnlyDictionary<string!, System.Collections.Generic.IReadOnlyList<string!>!>! keysByPrefix) -> bool
+Nickelony.QuickPick.LineColumnQuery
+Nickelony.QuickPick.LineColumnQuery.Column.get -> int?
+Nickelony.QuickPick.LineColumnQuery.Column.init -> void
+Nickelony.QuickPick.LineColumnQuery.Deconstruct(out int Line, out int? Column) -> void
+Nickelony.QuickPick.LineColumnQuery.Equals(Nickelony.QuickPick.LineColumnQuery other) -> bool
+Nickelony.QuickPick.LineColumnQuery.Line.get -> int
+Nickelony.QuickPick.LineColumnQuery.Line.init -> void
+Nickelony.QuickPick.LineColumnQuery.LineColumnQuery() -> void
+Nickelony.QuickPick.LineColumnQuery.LineColumnQuery(int Line, int? Column) -> void
+Nickelony.QuickPick.OpenTabDescriptor
+Nickelony.QuickPick.OpenTabDescriptor.<Clone>$() -> Nickelony.QuickPick.OpenTabDescriptor!
+Nickelony.QuickPick.OpenTabDescriptor.DocumentId.get -> string!
+Nickelony.QuickPick.OpenTabDescriptor.Equals(Nickelony.QuickPick.OpenTabDescriptor? other) -> bool
+Nickelony.QuickPick.OpenTabDescriptor.IsUnsaved.get -> bool
+Nickelony.QuickPick.OpenTabDescriptor.OpenTabDescriptor(string! title, string! documentId, bool isUnsaved) -> void
+Nickelony.QuickPick.OpenTabDescriptor.Tag.get -> object?
+Nickelony.QuickPick.OpenTabDescriptor.Tag.init -> void
+Nickelony.QuickPick.OpenTabDescriptor.Title.get -> string!
 Nickelony.QuickPick.QuickPickAcceptRequest
 Nickelony.QuickPick.QuickPickAcceptRequest.<Clone>$() -> Nickelony.QuickPick.QuickPickAcceptRequest!
 Nickelony.QuickPick.QuickPickAcceptRequest.Equals(Nickelony.QuickPick.QuickPickAcceptRequest? other) -> bool
@@ -126,6 +144,11 @@ Nickelony.QuickPick.QuickPickRow.IsSelectable.get -> bool
 Nickelony.QuickPick.QuickPickRow.Item.get -> Nickelony.QuickPick.QuickPickItem?
 Nickelony.QuickPick.QuickPickRow.Message.get -> string?
 Nickelony.QuickPick.QuickPickRow.SeparatorLabel.get -> string?
+const Nickelony.QuickPick.OpenTabDescriptor.UnsavedIconKey = "unsaved" -> string!
+override Nickelony.QuickPick.LineColumnQuery.GetHashCode() -> int
+override Nickelony.QuickPick.OpenTabDescriptor.Equals(object? obj) -> bool
+override Nickelony.QuickPick.OpenTabDescriptor.GetHashCode() -> int
+override Nickelony.QuickPick.OpenTabDescriptor.ToString() -> string!
 override Nickelony.QuickPick.QuickPickAcceptRequest.Equals(object? obj) -> bool
 override Nickelony.QuickPick.QuickPickAcceptRequest.GetHashCode() -> int
 override Nickelony.QuickPick.QuickPickAcceptRequest.ToString() -> string!
@@ -150,6 +173,11 @@ override Nickelony.QuickPick.QuickPickRequest.ToString() -> string!
 override Nickelony.QuickPick.QuickPickRow.Equals(object? obj) -> bool
 override Nickelony.QuickPick.QuickPickRow.GetHashCode() -> int
 override Nickelony.QuickPick.QuickPickRow.ToString() -> string!
+static Nickelony.QuickPick.LineColumnQuery.TryParse(string? text, out Nickelony.QuickPick.LineColumnQuery query) -> bool
+static Nickelony.QuickPick.LineColumnQuery.operator !=(Nickelony.QuickPick.LineColumnQuery left, Nickelony.QuickPick.LineColumnQuery right) -> bool
+static Nickelony.QuickPick.LineColumnQuery.operator ==(Nickelony.QuickPick.LineColumnQuery left, Nickelony.QuickPick.LineColumnQuery right) -> bool
+static Nickelony.QuickPick.OpenTabDescriptor.operator !=(Nickelony.QuickPick.OpenTabDescriptor? left, Nickelony.QuickPick.OpenTabDescriptor? right) -> bool
+static Nickelony.QuickPick.OpenTabDescriptor.operator ==(Nickelony.QuickPick.OpenTabDescriptor? left, Nickelony.QuickPick.OpenTabDescriptor? right) -> bool
 static Nickelony.QuickPick.QuickPickAcceptRequest.operator !=(Nickelony.QuickPick.QuickPickAcceptRequest? left, Nickelony.QuickPick.QuickPickAcceptRequest? right) -> bool
 static Nickelony.QuickPick.QuickPickAcceptRequest.operator ==(Nickelony.QuickPick.QuickPickAcceptRequest? left, Nickelony.QuickPick.QuickPickAcceptRequest? right) -> bool
 static Nickelony.QuickPick.QuickPickControllerOptions.Default.get -> Nickelony.QuickPick.QuickPickControllerOptions!
@@ -171,3 +199,5 @@ static Nickelony.QuickPick.QuickPickRow.ForMessage(string! text) -> Nickelony.Qu
 static Nickelony.QuickPick.QuickPickRow.ForSeparator(string! label) -> Nickelony.QuickPick.QuickPickRow!
 static Nickelony.QuickPick.QuickPickRow.operator !=(Nickelony.QuickPick.QuickPickRow? left, Nickelony.QuickPick.QuickPickRow? right) -> bool
 static Nickelony.QuickPick.QuickPickRow.operator ==(Nickelony.QuickPick.QuickPickRow? left, Nickelony.QuickPick.QuickPickRow? right) -> bool
+~override Nickelony.QuickPick.LineColumnQuery.Equals(object obj) -> bool
+~override Nickelony.QuickPick.LineColumnQuery.ToString() -> string

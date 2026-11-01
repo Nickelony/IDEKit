@@ -1,5 +1,6 @@
 using System.Text;
 using Nickelony.CodeKit.Text;
+using Nickelony.IDEKit.Core.Indentation;
 
 namespace Nickelony.IDEKit.Core.Scanning;
 

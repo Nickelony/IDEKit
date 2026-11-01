@@ -150,6 +150,10 @@ Nickelony.IDEKit.Core.Formatting.IDocumentFormatter
 Nickelony.IDEKit.Core.Formatting.IDocumentFormatter.FormatDocument(string! content) -> string?
 Nickelony.IDEKit.Core.Formatting.TrimTrailingWhitespaceFormatter
 Nickelony.IDEKit.Core.Formatting.TrimTrailingWhitespaceFormatter.FormatDocument(string! content) -> string!
+Nickelony.IDEKit.Core.Highlighting.IncrementalLineStateCache<TState>
+Nickelony.IDEKit.Core.Highlighting.IncrementalLineStateCache<TState>.ApplyEdit(Nickelony.CodeKit.Text.ITextSnapshot! newSnapshot, int firstChangedOffset) -> void
+Nickelony.IDEKit.Core.Highlighting.IncrementalLineStateCache<TState>.GetLineStartState(int lineNumber) -> TState
+Nickelony.IDEKit.Core.Highlighting.IncrementalLineStateCache<TState>.IncrementalLineStateCache(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, System.Func<string!, TState, TState>! transition) -> void
 Nickelony.IDEKit.Core.Highlighting.RegexHighlightingDefinitionOptions
 Nickelony.IDEKit.Core.Highlighting.RegexHighlightingDefinitionOptions.<Clone>$() -> Nickelony.IDEKit.Core.Highlighting.RegexHighlightingDefinitionOptions!
 Nickelony.IDEKit.Core.Highlighting.RegexHighlightingDefinitionOptions.CacheVersion.get -> System.Func<int>?
@@ -222,6 +226,7 @@ Nickelony.IDEKit.Core.Indentation.IndentationRequest.PreviousLineText.get -> str
 Nickelony.IDEKit.Core.Indentation.IndentationRequest.PreviousLineText.init -> void
 Nickelony.IDEKit.Core.Indentation.IndentationRequest.UseSmartIndent.get -> bool
 Nickelony.IDEKit.Core.Indentation.IndentationRequest.UseSmartIndent.init -> void
+Nickelony.IDEKit.Core.Indentation.LineTextOperations
 Nickelony.IDEKit.Core.Indentation.WhitespaceOperations
 Nickelony.IDEKit.Core.LineStatus.ILineStatusSource
 Nickelony.IDEKit.Core.LineStatus.ILineStatusSource.GetMarkedLineNumbers() -> System.Collections.Generic.IReadOnlyList<int>!
@@ -273,15 +278,6 @@ Nickelony.IDEKit.Core.Navigation.IEditorNavigationTarget.MoveCaret(int lineNumbe
 Nickelony.IDEKit.Core.Navigation.IEditorNavigationTarget.RestoreView() -> void
 Nickelony.IDEKit.Core.Navigation.IEditorNavigationTarget.SaveView() -> void
 Nickelony.IDEKit.Core.Navigation.IEditorNavigationTarget.SelectRange(Nickelony.CodeKit.Text.TextPositionRange range) -> void
-Nickelony.IDEKit.Core.Navigation.LineColumnQuery
-Nickelony.IDEKit.Core.Navigation.LineColumnQuery.Column.get -> int?
-Nickelony.IDEKit.Core.Navigation.LineColumnQuery.Column.init -> void
-Nickelony.IDEKit.Core.Navigation.LineColumnQuery.Deconstruct(out int Line, out int? Column) -> void
-Nickelony.IDEKit.Core.Navigation.LineColumnQuery.Equals(Nickelony.IDEKit.Core.Navigation.LineColumnQuery other) -> bool
-Nickelony.IDEKit.Core.Navigation.LineColumnQuery.Line.get -> int
-Nickelony.IDEKit.Core.Navigation.LineColumnQuery.Line.init -> void
-Nickelony.IDEKit.Core.Navigation.LineColumnQuery.LineColumnQuery() -> void
-Nickelony.IDEKit.Core.Navigation.LineColumnQuery.LineColumnQuery(int Line, int? Column) -> void
 Nickelony.IDEKit.Core.Navigation.NavigationLocation
 Nickelony.IDEKit.Core.Navigation.NavigationLocation.CaretOffset.get -> int
 Nickelony.IDEKit.Core.Navigation.NavigationLocation.CaretOffset.init -> void
@@ -308,15 +304,6 @@ Nickelony.IDEKit.Core.Navigation.NavigationLocationPlan.ScrollLine.init -> void
 Nickelony.IDEKit.Core.Navigation.NavigationLocationPlan.Selection.get -> Nickelony.CodeKit.Text.TextRange
 Nickelony.IDEKit.Core.Navigation.NavigationLocationPlan.Selection.init -> void
 Nickelony.IDEKit.Core.Navigation.NavigationLocationPlanner
-Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor
-Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor.<Clone>$() -> Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor!
-Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor.DocumentId.get -> string!
-Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor.Equals(Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor? other) -> bool
-Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor.IsUnsaved.get -> bool
-Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor.OpenEditorDescriptor(string! title, string! documentId, bool isUnsaved) -> void
-Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor.Tag.get -> object?
-Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor.Tag.init -> void
-Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor.Title.get -> string!
 Nickelony.IDEKit.Core.Notifications.ActionSubscription
 Nickelony.IDEKit.Core.Notifications.ActionSubscription.ActionSubscription(System.Action! unsubscribe) -> void
 Nickelony.IDEKit.Core.Notifications.ActionSubscription.Dispose() -> void
@@ -382,7 +369,6 @@ const Nickelony.IDEKit.Core.AutoClosing.AutoClosingOptions.DefaultBracketAutoClo
 const Nickelony.IDEKit.Core.AutoClosing.AutoClosingOptions.DefaultQuoteAutoCloseBefore = ";:.,=}])>" -> string!
 const Nickelony.IDEKit.Core.Indentation.IndentationDetector.MaximumScannedLineCount = 10000 -> int
 const Nickelony.IDEKit.Core.Indentation.IndentationOperations.MaximumSize = 1000 -> int
-const Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor.UnsavedIconKey = "unsaved" -> string!
 override Nickelony.IDEKit.Core.AutoClosing.AutoClosingAction.GetHashCode() -> int
 override Nickelony.IDEKit.Core.AutoClosing.AutoClosingDeletionRequest.GetHashCode() -> int
 override Nickelony.IDEKit.Core.AutoClosing.AutoClosingOptions.Equals(object? obj) -> bool
@@ -406,12 +392,8 @@ override Nickelony.IDEKit.Core.Indentation.IndentationDetection.GetHashCode() ->
 override Nickelony.IDEKit.Core.Indentation.IndentationRequest.GetHashCode() -> int
 override Nickelony.IDEKit.Core.LineStatus.LineStatusIconPlacement.GetHashCode() -> int
 override Nickelony.IDEKit.Core.Media.ArgbColor.GetHashCode() -> int
-override Nickelony.IDEKit.Core.Navigation.LineColumnQuery.GetHashCode() -> int
 override Nickelony.IDEKit.Core.Navigation.NavigationLocation.GetHashCode() -> int
 override Nickelony.IDEKit.Core.Navigation.NavigationLocationPlan.GetHashCode() -> int
-override Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor.Equals(object? obj) -> bool
-override Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor.GetHashCode() -> int
-override Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor.ToString() -> string!
 override Nickelony.IDEKit.Core.Scanning.BlockCommentSyntax.GetHashCode() -> int
 override Nickelony.IDEKit.Core.Scanning.CommentSpan.GetHashCode() -> int
 override Nickelony.IDEKit.Core.Scanning.CommentSpan.ToString() -> string!
@@ -475,6 +457,8 @@ static Nickelony.IDEKit.Core.Indentation.IndentationPlanner.PlanToSpaces(Nickelo
 static Nickelony.IDEKit.Core.Indentation.IndentationPlanner.PlanToTabs(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int tabSize) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>!
 static Nickelony.IDEKit.Core.Indentation.IndentationRequest.operator !=(Nickelony.IDEKit.Core.Indentation.IndentationRequest left, Nickelony.IDEKit.Core.Indentation.IndentationRequest right) -> bool
 static Nickelony.IDEKit.Core.Indentation.IndentationRequest.operator ==(Nickelony.IDEKit.Core.Indentation.IndentationRequest left, Nickelony.IDEKit.Core.Indentation.IndentationRequest right) -> bool
+static Nickelony.IDEKit.Core.Indentation.LineTextOperations.GetLeadingWhitespace(string! lineText) -> string!
+static Nickelony.IDEKit.Core.Indentation.LineTextOperations.GetLeadingWhitespaceLength(string! lineText) -> int
 static Nickelony.IDEKit.Core.Indentation.WhitespaceOperations.ConvertIndentationToSpaces(string! text, int tabSize) -> string!
 static Nickelony.IDEKit.Core.Indentation.WhitespaceOperations.ConvertIndentationToTabs(string! text, int tabSize) -> string!
 static Nickelony.IDEKit.Core.Indentation.WhitespaceOperations.ExpandTabs(string! text, int tabSize) -> string!
@@ -490,16 +474,11 @@ static Nickelony.IDEKit.Core.Media.ArgbColor.TryParse(string? text, out Nickelon
 static Nickelony.IDEKit.Core.Media.ArgbColor.White.get -> Nickelony.IDEKit.Core.Media.ArgbColor
 static Nickelony.IDEKit.Core.Media.ArgbColor.operator !=(Nickelony.IDEKit.Core.Media.ArgbColor left, Nickelony.IDEKit.Core.Media.ArgbColor right) -> bool
 static Nickelony.IDEKit.Core.Media.ArgbColor.operator ==(Nickelony.IDEKit.Core.Media.ArgbColor left, Nickelony.IDEKit.Core.Media.ArgbColor right) -> bool
-static Nickelony.IDEKit.Core.Navigation.LineColumnQuery.TryParse(string? text, out Nickelony.IDEKit.Core.Navigation.LineColumnQuery query) -> bool
-static Nickelony.IDEKit.Core.Navigation.LineColumnQuery.operator !=(Nickelony.IDEKit.Core.Navigation.LineColumnQuery left, Nickelony.IDEKit.Core.Navigation.LineColumnQuery right) -> bool
-static Nickelony.IDEKit.Core.Navigation.LineColumnQuery.operator ==(Nickelony.IDEKit.Core.Navigation.LineColumnQuery left, Nickelony.IDEKit.Core.Navigation.LineColumnQuery right) -> bool
 static Nickelony.IDEKit.Core.Navigation.NavigationLocation.operator !=(Nickelony.IDEKit.Core.Navigation.NavigationLocation left, Nickelony.IDEKit.Core.Navigation.NavigationLocation right) -> bool
 static Nickelony.IDEKit.Core.Navigation.NavigationLocation.operator ==(Nickelony.IDEKit.Core.Navigation.NavigationLocation left, Nickelony.IDEKit.Core.Navigation.NavigationLocation right) -> bool
 static Nickelony.IDEKit.Core.Navigation.NavigationLocationPlan.operator !=(Nickelony.IDEKit.Core.Navigation.NavigationLocationPlan left, Nickelony.IDEKit.Core.Navigation.NavigationLocationPlan right) -> bool
 static Nickelony.IDEKit.Core.Navigation.NavigationLocationPlan.operator ==(Nickelony.IDEKit.Core.Navigation.NavigationLocationPlan left, Nickelony.IDEKit.Core.Navigation.NavigationLocationPlan right) -> bool
 static Nickelony.IDEKit.Core.Navigation.NavigationLocationPlanner.Plan<TSource>(TSource text, int lineCount, Nickelony.IDEKit.Core.Navigation.NavigationLocation location) -> Nickelony.IDEKit.Core.Navigation.NavigationLocationPlan
-static Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor.operator !=(Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor? left, Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor? right) -> bool
-static Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor.operator ==(Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor? left, Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor? right) -> bool
 static Nickelony.IDEKit.Core.Scanning.BlockCommentSyntax.operator !=(Nickelony.IDEKit.Core.Scanning.BlockCommentSyntax left, Nickelony.IDEKit.Core.Scanning.BlockCommentSyntax right) -> bool
 static Nickelony.IDEKit.Core.Scanning.BlockCommentSyntax.operator ==(Nickelony.IDEKit.Core.Scanning.BlockCommentSyntax left, Nickelony.IDEKit.Core.Scanning.BlockCommentSyntax right) -> bool
 static Nickelony.IDEKit.Core.Scanning.CommentOperations.EnumerateComments(System.ReadOnlySpan<char> text, Nickelony.IDEKit.Core.Scanning.CommentSyntax syntax) -> Nickelony.IDEKit.Core.Scanning.CommentSpanEnumerator
@@ -544,8 +523,6 @@ static Nickelony.IDEKit.Core.Scanning.ContinuationMarkerProbe.EndsWithContinuati
 ~override Nickelony.IDEKit.Core.LineStatus.LineStatusIconPlacement.ToString() -> string
 ~override Nickelony.IDEKit.Core.Media.ArgbColor.Equals(object obj) -> bool
 ~override Nickelony.IDEKit.Core.Media.ArgbColor.ToString() -> string
-~override Nickelony.IDEKit.Core.Navigation.LineColumnQuery.Equals(object obj) -> bool
-~override Nickelony.IDEKit.Core.Navigation.LineColumnQuery.ToString() -> string
 ~override Nickelony.IDEKit.Core.Navigation.NavigationLocation.Equals(object obj) -> bool
 ~override Nickelony.IDEKit.Core.Navigation.NavigationLocation.ToString() -> string
 ~override Nickelony.IDEKit.Core.Navigation.NavigationLocationPlan.Equals(object obj) -> bool

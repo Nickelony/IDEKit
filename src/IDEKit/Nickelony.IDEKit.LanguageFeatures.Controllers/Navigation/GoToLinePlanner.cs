@@ -1,4 +1,4 @@
-using Nickelony.IDEKit.Core.Navigation;
+using Nickelony.QuickPick;
 
 namespace Nickelony.IDEKit.LanguageFeatures.Controllers.Navigation;
 

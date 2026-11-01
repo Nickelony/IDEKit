@@ -1,4 +1,6 @@
-namespace Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text;
+
+namespace Nickelony.IDEKit.Core.Indentation;
 
 /// <summary>Provides language-independent helpers over the text of one line and over text that holds several lines.</summary>
 /// <remarks>

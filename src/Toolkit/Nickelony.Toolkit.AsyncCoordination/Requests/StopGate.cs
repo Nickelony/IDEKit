@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 
-namespace Nickelony.Toolkit.AsyncCoordination.Threading;
+namespace Nickelony.Toolkit.AsyncCoordination.Requests;
 
 /// <summary>
 /// Admits operations until its owner stops, tracks the operations in flight, memoizes the owner's stop task, and, unless the owner's stop

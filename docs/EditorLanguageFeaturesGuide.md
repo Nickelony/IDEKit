@@ -356,7 +356,7 @@ orientation, not the contract.
     superseded, canceled, dismissed, or failed.
   - `SignatureHelpControllerOptions` configures navigation and timing.
 
-Each controller owns one internal request lifetime over the core `LatestRequestGate`. The
+Each controller owns one internal request lifetime over `LatestRequestGate` of `Nickelony.Toolkit.AsyncCoordination`. The
 gate cancels the superseded request's token and rejects its result, so a provider that ignores
 cancellation cannot publish a canceled decision. A request that starts after disposal calls no provider,
 and disposal cancels the request in flight without superseding it.

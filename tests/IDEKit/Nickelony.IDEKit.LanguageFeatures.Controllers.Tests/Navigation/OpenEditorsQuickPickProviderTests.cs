@@ -1,4 +1,3 @@
-using Nickelony.IDEKit.Core.Navigation;
 using Nickelony.IDEKit.LanguageFeatures.Controllers.Navigation;
 using Nickelony.QuickPick;
 
@@ -12,7 +11,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 {
 	private static readonly string s_folder = Path.Combine(Path.GetTempPath(), "work", "src");
 
-	private static OpenEditorDescriptor Editor(string name, bool isUnsaved = false, string? title = null) =>
+	private static OpenTabDescriptor Editor(string name, bool isUnsaved = false, string? title = null) =>
 		new(title ?? name, Path.Combine(s_folder, name), isUnsaved);
 
 	[TestMethod]
@@ -25,14 +24,14 @@ public sealed class OpenEditorsQuickPickProviderTests
 	[TestMethod]
 	public void Descriptor_NullArguments_Throw()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => new OpenEditorDescriptor(null!, "a", false));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new OpenEditorDescriptor("a", null!, false));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new OpenTabDescriptor(null!, "a", false));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new OpenTabDescriptor("a", null!, false));
 	}
 
 	[TestMethod]
 	public void Open_ListsTheTabsInTheOrderOfTheHost()
 	{
-		OpenEditorDescriptor[] editors = [Editor("b.cs"), Editor("a.cs"), Editor("c.lua")];
+		OpenTabDescriptor[] editors = [Editor("b.cs"), Editor("a.cs"), Editor("c.lua")];
 		using var host = new QuickPickTestHost(new OpenEditorsQuickPickProvider(() => editors, _ => { }));
 
 		host.Controller.Open("edt ");
@@ -44,7 +43,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 	[TestMethod]
 	public void Open_ShowsTheFolderOfTheDocumentAsTheDescriptionAndMarksAnUnsavedOne()
 	{
-		OpenEditorDescriptor[] editors = [Editor("a.cs"), Editor("b.cs", isUnsaved: true)];
+		OpenTabDescriptor[] editors = [Editor("a.cs"), Editor("b.cs", isUnsaved: true)];
 		using var host = new QuickPickTestHost(new OpenEditorsQuickPickProvider(() => editors, _ => { }));
 
 		host.Controller.Open("edt ");
@@ -55,13 +54,13 @@ public sealed class OpenEditorsQuickPickProviderTests
 		Assert.IsNull(items[0].TrailingText);
 		Assert.IsNull(items[0].IconKey);
 		Assert.AreEqual(OpenEditorsQuickPickOptions.Default.UnsavedText, items[1].TrailingText);
-		Assert.AreEqual(OpenEditorDescriptor.UnsavedIconKey, items[1].IconKey);
+		Assert.AreEqual(OpenTabDescriptor.UnsavedIconKey, items[1].IconKey);
 	}
 
 	[TestMethod]
 	public void Texts_DefaultToEnglishAndFollowTheOptions()
 	{
-		OpenEditorDescriptor[] editors = [Editor("a.cs")];
+		OpenTabDescriptor[] editors = [Editor("a.cs")];
 		IQuickPickProvider english = new OpenEditorsQuickPickProvider(() => editors, _ => { });
 
 		Assert.AreEqual("Open editors", english.Name);
@@ -96,7 +95,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 	[TestMethod]
 	public void Open_TheUnsavedTextOfTheOptions_ReplacesTheDefaultAndNullHidesIt()
 	{
-		OpenEditorDescriptor[] editors = [Editor("b.cs", isUnsaved: true)];
+		OpenTabDescriptor[] editors = [Editor("b.cs", isUnsaved: true)];
 
 		using (
 			var localized = new QuickPickTestHost(
@@ -115,7 +114,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 		hidden.Controller.Open("edt ");
 
 		Assert.IsNull(hidden.Controller.State.ActiveItem!.TrailingText);
-		Assert.AreEqual(OpenEditorDescriptor.UnsavedIconKey, hidden.Controller.State.ActiveItem.IconKey);
+		Assert.AreEqual(OpenTabDescriptor.UnsavedIconKey, hidden.Controller.State.ActiveItem.IconKey);
 	}
 
 	[TestMethod]
@@ -123,7 +122,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 	{
 		string root = Path.Combine(Path.GetTempPath(), "work");
 
-		OpenEditorDescriptor[] editors =
+		OpenTabDescriptor[] editors =
 		[
 			Editor("a.cs"),
 			new("top.cs", Path.Combine(root, "top.cs"), false),
@@ -148,7 +147,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 		string first = Path.Combine(Path.GetTempPath(), "work");
 		string second = Path.Combine(Path.GetTempPath(), "lib");
 
-		OpenEditorDescriptor[] editors = [Editor("a.cs"), new("b.cs", Path.Combine(second, "b.cs"), false)];
+		OpenTabDescriptor[] editors = [Editor("a.cs"), new("b.cs", Path.Combine(second, "b.cs"), false)];
 
 		var options = new OpenEditorsQuickPickOptions { RootPaths = [first, second] };
 		using var host = new QuickPickTestHost(new OpenEditorsQuickPickProvider(() => editors, _ => { }, options));
@@ -161,7 +160,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 	[TestMethod]
 	public void Open_ATabWhoseDocumentIdHasNoFolder_ShowsNoDescription()
 	{
-		OpenEditorDescriptor[] editors = [new("Untitled-1", "untitled-1", true)];
+		OpenTabDescriptor[] editors = [new("Untitled-1", "untitled-1", true)];
 		using var host = new QuickPickTestHost(new OpenEditorsQuickPickProvider(() => editors, _ => { }));
 
 		host.Controller.Open("edt ");
@@ -172,7 +171,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 	[TestMethod]
 	public void Open_TwoTabsOfOneDocument_GetDistinctKeys()
 	{
-		OpenEditorDescriptor[] editors = [Editor("a.cs"), Editor("a.cs", title: "a.cs (2)")];
+		OpenTabDescriptor[] editors = [Editor("a.cs"), Editor("a.cs", title: "a.cs (2)")];
 		using var host = new QuickPickTestHost(new OpenEditorsQuickPickProvider(() => editors, _ => { }));
 
 		host.Controller.Open("edt ");
@@ -184,7 +183,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 	[TestMethod]
 	public void Open_AQuery_FiltersByTitleAndByFolderAsAPath()
 	{
-		OpenEditorDescriptor[] editors =
+		OpenTabDescriptor[] editors =
 		[
 			Editor("Alpha.cs"),
 			Editor("Beta.cs"),
@@ -217,8 +216,8 @@ public sealed class OpenEditorsQuickPickProviderTests
 	public void AcceptAsync_ActivatesTheTabOfTheItemWithTheTagTheHostAttached()
 	{
 		object tag = new();
-		List<OpenEditorDescriptor> activated = [];
-		OpenEditorDescriptor[] editors = [Editor("a.cs"), new("b.cs", Path.Combine(s_folder, "b.cs"), false) { Tag = tag }];
+		List<OpenTabDescriptor> activated = [];
+		OpenTabDescriptor[] editors = [Editor("a.cs"), new("b.cs", Path.Combine(s_folder, "b.cs"), false) { Tag = tag }];
 
 		using var host = new QuickPickTestHost(new OpenEditorsQuickPickProvider(() => editors, activated.Add));
 

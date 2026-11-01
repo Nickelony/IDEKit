@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Nickelony.CodeKit.Text.Validation;
 using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Completion;
 using Nickelony.IDEKit.LanguageFeatures.Markup;

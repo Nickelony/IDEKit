@@ -270,7 +270,7 @@ IDEKit foundations and leaves:
   IDEKit.TextMate                      -> IDEKit.Core, Logging
   IDEKit.FileWatching                  -> Toolkit.LocalPaths, Logging
   IDEKit.Workspace                     -> CodeKit.Text, IDEKit.Core, Toolkit.AsyncCoordination, Toolkit.LocalPaths
-  IDEKit.Workspace.QuickPick           -> IDEKit.Core, IDEKit.FileWatching, QuickPick, Toolkit.AsyncCoordination, Toolkit.LocalPaths
+  IDEKit.Workspace.QuickPick           -> IDEKit.FileWatching, QuickPick, Toolkit.AsyncCoordination, Toolkit.LocalPaths
   IDEKit.Workspace.Views               -> CodeKit.Text, IDEKit.Core, IDEKit.LanguageFeatures, IDEKit.Workspace, Toolkit.AsyncCoordination, Toolkit.LocalPaths
   IDEKit.Processes                     no references
 

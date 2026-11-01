@@ -101,8 +101,7 @@ The neutral packages are the reusable half of every feature, consumed as-is by a
 The dependency-free leaf: the neutral text model and edit kernel, and the identifier, diff and diagnostic
 primitives over them. The package README and `PublicAPI.*.txt` list the full surface; one exemplar per slice:
 
-- **Text model** (`CodeKit.Text`): the snapshot/line/range primitives, the line helpers and the line-state cache -
-  `ITextSnapshot`, `LineTextOperations`, `IncrementalLineStateCache`.
+- **Text model** (`CodeKit.Text`): the snapshot, line and range primitives - `ITextSnapshot`.
 - **Edit kernel and boundary** (`CodeKit.Text.Editing`): `TextEditKernel`.
 - **Diagnostics vocabulary** (`CodeKit.Text.Diagnostics`): `DiagnosticSegment`.
 - **Identifiers** (`CodeKit.Text.Identifiers`): `IdentifierOperations`.
@@ -121,9 +120,9 @@ comments, formatting, indentation) and the contracts a binding implements. The p
 - **Line-status contracts** (`Core.LineStatus`): `ILineStatusSource`.
 - **Change notifications** (`Core.Notifications`): `IChangeNotificationSource`.
 - **Formatting** (`Core.Formatting`): `IDocumentFormatter`.
-- **Indentation** (`Core.Indentation`): `IIndentationPolicy`.
+- **Indentation** (`Core.Indentation`): `IIndentationPolicy`, with the measure of a line's indentation in `LineTextOperations`.
 - **Bookmarks** (`Core.Bookmarks`): `IBookmarkSource`, with the sidecar persistence behind `BookmarkSidecarStore`.
-- **Highlighting** (`Core.Highlighting`): `RegexHighlightingDefinitionOptions`.
+- **Highlighting** (`Core.Highlighting`): `RegexHighlightingDefinitionOptions`, and `IncrementalLineStateCache` for the per-line state of a tokenizer.
 - **Supporting primitives**: find/replace and theming helpers.
 
 ### `Nickelony.IDEKit.LanguageFeatures` (Text + Core)

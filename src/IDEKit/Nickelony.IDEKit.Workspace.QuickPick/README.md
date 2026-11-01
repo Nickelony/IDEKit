@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/LanguageServer/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The package references `Nickelony.IDEKit.Core`, `Nickelony.IDEKit.FileWatching` and `Nickelony.QuickPick`, and not the document authority
+The package references `Nickelony.IDEKit.FileWatching` and `Nickelony.QuickPick`, and not the document authority
 `Nickelony.IDEKit.Workspace`, so a host takes the quick open without the document store.
 
 ## Getting started

@@ -3,7 +3,7 @@ namespace Nickelony.IDEKit.Workspace.QuickPick;
 /// <summary>The input of one open of a file from the files mode: the file, and the line and column the user typed after its name.</summary>
 /// <remarks>
 /// The line and the column are what the user typed, one-based and not checked against the file, because the provider has not read the file.
-/// A host clamps them to the document it opens, as <c>IEditorNavigationTarget.MoveCaret</c> does.
+/// A host clamps them to the document it opens.
 /// </remarks>
 public sealed record WorkspaceFileOpenRequest
 {

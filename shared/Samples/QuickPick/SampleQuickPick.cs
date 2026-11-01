@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Logging;
 using Nickelony.IDEKit.Core.Media;
-using Nickelony.IDEKit.Core.Navigation;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.IDEKit.LanguageFeatures.Controllers.DocumentSymbols;
@@ -80,7 +79,7 @@ internal sealed partial class SampleQuickPick : IDisposable
 			rootPaths: [root],
 			pathComparison: SampleDocuments.Options.PathComparison,
 			openFileAsync: (request, _) => OpenFileAsync(workbench, request),
-			listOpenEditors: () => ListOpenEditors(workbench),
+			listOpenTabs: () => ListOpenEditors(workbench),
 			options: new WorkspaceFileQuickPickOptions { ExcludeGlobs = ["bin", "obj", ".git"] },
 			reportFault: exception => LogContainedFailure(logger, exception)
 		);
@@ -233,10 +232,10 @@ internal sealed partial class SampleQuickPick : IDisposable
 		}
 	}
 
-	private static IReadOnlyList<OpenEditorDescriptor> ListOpenEditors(SampleWorkbench workbench) =>
-		[.. workbench.Panes.Select(pane => new OpenEditorDescriptor(pane.Title, pane.FilePath, pane.View.IsDirty) { Tag = pane })];
+	private static IReadOnlyList<OpenTabDescriptor> ListOpenEditors(SampleWorkbench workbench) =>
+		[.. workbench.Panes.Select(pane => new OpenTabDescriptor(pane.Title, pane.FilePath, pane.View.IsDirty) { Tag = pane })];
 
-	private static void ActivateEditor(SampleWorkbench workbench, OpenEditorDescriptor editor)
+	private static void ActivateEditor(SampleWorkbench workbench, OpenTabDescriptor editor)
 	{
 		if (editor.Tag is SamplePane pane && workbench.Panes.Contains(pane))
 			workbench.ActivePane = pane;
@@ -300,7 +299,7 @@ internal sealed partial class SampleQuickPick : IDisposable
 		if (!_icons.TryGetValue(category, out IconImage? icon))
 		{
 			ArgbColor color =
-				category == OpenEditorDescriptor.UnsavedIconKey ? ArgbColor.FromRgb(0xE6, 0x7E, 0x22)
+				category == OpenTabDescriptor.UnsavedIconKey ? ArgbColor.FromRgb(0xE6, 0x7E, 0x22)
 				: s_symbolColors.TryGetValue(category, out ArgbColor symbolColor) ? symbolColor
 				: s_categoryColors[category.Sum(character => character) % s_categoryColors.Length];
 

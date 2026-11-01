@@ -1,5 +1,6 @@
 using Nickelony.IDEKit.Workspace.Documents;
 using Nickelony.IDEKit.Workspace.FileSystem;
+using Nickelony.Toolkit.AsyncCoordination.Requests;
 
 namespace Nickelony.IDEKit.Workspace.Tests;
 

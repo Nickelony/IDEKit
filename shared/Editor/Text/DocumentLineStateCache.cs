@@ -1,4 +1,4 @@
-using Nickelony.CodeKit.Text;
+using Nickelony.IDEKit.Core.Highlighting;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
 #else

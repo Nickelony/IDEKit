@@ -1,4 +1,4 @@
-namespace Nickelony.IDEKit.Core.Navigation;
+namespace Nickelony.QuickPick;
 
 /// <summary>A one-based line, and optionally a one-based column, that a user typed as <c>line</c> or <c>line:column</c>.</summary>
 /// <param name="Line">The line, which is at least zero as typed; a mode clamps it to its document.</param>

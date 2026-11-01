@@ -307,8 +307,8 @@ var controller = new QuickPickController(
 
 files.FilesChanged += (_, _) => context.Post(_ => controller.Refresh(), null);
 
-IReadOnlyList<OpenEditorDescriptor> ListTabs() =>
-    [.. tabs.Select(tab => new OpenEditorDescriptor(tab.Title, tab.Path, tab.HasUnsavedChanges) { Tag = tab })];
+IReadOnlyList<OpenTabDescriptor> ListTabs() =>
+    [.. tabs.Select(tab => new OpenTabDescriptor(tab.Title, tab.Path, tab.HasUnsavedChanges) { Tag = tab })];
 ```
 
 The host opens the files mode with Ctrl+P and the go to line mode with Ctrl+G by calling `controller.Open()` and
@@ -328,7 +328,7 @@ which paths are one file and on the casing of a glob.
 - **The match.** The mode matches a query as a path, so `lib/ut` finds `lib/util.lua`, and a query without a
   separator prefers the file name.
 - **The groups.** The `recently opened` group holds the files the user accepted before and the open documents
-  that `listOpenEditors` returns. The `file results` group holds the other files.
+  that `listOpenTabs` returns. The `file results` group holds the other files.
 - **The recent group comes first** under every query, even when a file of the other group scores higher.
 - **An empty query** lists the recent files in the order of use, then the open documents in the order of the host,
   and then the other files by folder and name; a query ranks the files inside each group.
@@ -336,10 +336,10 @@ which paths are one file and on the casing of a glob.
 - **A position after the name.** A query that ends in `:line` or `:line:column`, such as `file.cs:12:5`, ranks by
   the text before the colon, and accepting the file passes the typed numbers in the `WorkspaceFileOpenRequest`.
 - **The host clamps the position.** The provider does not read the file, so the host clamps the position to the
-  document it opens, as `IEditorNavigationTarget.MoveCaret` does.
+  document it opens.
 - **A trailing colon is ignored**, and a text after a colon that is no number stays part of the name.
 - **Open documents.** A document with unsaved changes shows `WorkspaceFileQuickPickOptions.UnsavedText` at the
-  right edge and carries `OpenEditorDescriptor.UnsavedIconKey`, which `ResolveIcon` of the window maps to an image.
+  right edge and carries `OpenTabDescriptor.UnsavedIconKey`, which `ResolveIcon` of the window maps to an image.
   A `null` text hides the label and keeps the icon key.
 - **A document outside the roots** is listed by its own path, and an id that is no path, such as the synthetic id
   of an untitled document, reaches `openFileAsync` unchanged.
@@ -373,7 +373,7 @@ canceled. `reportFault` receives each failure the provider contained, such as a 
 
 ### Open editors
 
-`OpenEditorsQuickPickProvider` in `Nickelony.IDEKit.LanguageFeatures.Controllers.Navigation` lists the tabs that `listOpenEditors` returns,
+`OpenEditorsQuickPickProvider` in `Nickelony.IDEKit.LanguageFeatures.Controllers.Navigation` lists the tabs that `listOpenTabs` returns,
 in that order, so a host that orders its tabs by recent use gets the order of VS Code. A row shows the title, the
 folder of the document and the unsaved text, and a query matches the title and the folder as a path.
 
@@ -381,13 +381,14 @@ The folder is shown below the workspace root that holds the document, with the n
 are several roots, as the files mode shows it: `OpenEditorsQuickPickOptions.RootPaths` names the roots, and a
 document outside them shows the folder of its own path. `UnsavedText` and the icon key work as in the files mode.
 
-Accepting a row calls `activate` with the descriptor of the tab, whose `Tag` the host set to find the tab again.
+Accepting a row calls `activate` with the `OpenTabDescriptor` of the tab, whose `Tag` the host set to find the tab again.
+The descriptor is a type of `Nickelony.QuickPick`, so the files mode takes the same list of tabs.
 Two tabs of one document, such as the views of a split, share a `DocumentId` and get distinct keys.
 
 ### Go to line
 
 `GoToLineQuickPickProvider` in `Nickelony.IDEKit.LanguageFeatures.Controllers.Navigation` reads the text after `:` as `line` or
-`line:column`, the way `LineColumnQuery.TryParse` does. The numbers are one-based, the whitespace around them is
+`line:column`, the way `LineColumnQuery.TryParse` of `Nickelony.QuickPick` does, which the files mode uses for the `:12` after a name. The numbers are one-based, the whitespace around them is
 ignored, and a column after the colon is optional. A line past the end of the document clamps to the last line, a
 column past the end of the line clamps to the position after its last character, and a number too large for an
 integer counts as the end.

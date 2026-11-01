@@ -1,4 +1,4 @@
-namespace Nickelony.CodeKit.Text.Tests;
+namespace Nickelony.IDEKit.Core.Tests;
 
 [TestClass]
 public sealed class IncrementalLineStateCacheTests

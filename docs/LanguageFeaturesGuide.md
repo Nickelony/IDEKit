@@ -92,8 +92,8 @@ per-feature notes that do not belong on a signature.
   the underlying protocol marked the list incomplete.
 - Incompleteness, caching, and retriggering are host policy. `GetDirectiveAsync` passes its cancellation token to the
   provider and throws `OperationCanceledException` for a canceled token even when the provider ignores it, and a host
-  that supersedes in-flight work cancels the token and discards stale results with a Core `LatestRequestGate` or the
-  item stamps.
+  that supersedes in-flight work cancels the token and discards stale results with a `LatestRequestGate` of
+  `Nickelony.Toolkit.AsyncCoordination` or the item stamps.
 - Building the request materializes the snapshot as a string, so a call may allocate a document-sized copy. The
   caret is validated before the snapshot text is materialized, and an invalid word or replacement range is
   rejected before the copy, so neither pays for the string.
@@ -176,7 +176,7 @@ async Task<CompletionItem> ResolveDetailAsync(CancellationToken cancellationToke
 
 The merged item carries no resolve callback, so a second `ResolveAsync` returns it unchanged.
 
-- A host that supersedes in-flight pipeline runs admits them on the core `LatestRequestGate`.
+- A host that supersedes in-flight pipeline runs admits them on a `LatestRequestGate` of `Nickelony.Toolkit.AsyncCoordination`.
 - Item stamps (`RequestDocumentVersion`, `RequestGeneration`) keep items that outlive the pipeline, such as
   entries of an open completion session resolved asynchronously, attributable to the document state they
   were produced for. `WithRequestContext` rebases the stamps, and `WithoutTextEdit` drops a resolved edit

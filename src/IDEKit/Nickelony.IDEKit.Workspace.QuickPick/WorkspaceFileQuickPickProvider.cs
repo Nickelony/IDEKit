@@ -1,5 +1,4 @@
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
-using Nickelony.IDEKit.Core.Navigation;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.IDEKit.FileWatching;
 using Nickelony.QuickPick;
@@ -13,7 +12,7 @@ namespace Nickelony.IDEKit.Workspace.QuickPick;
 /// as a path: a query without a separator prefers the file name. Two groups are listed, whatever the query: <c>recently opened</c> holds the files
 /// the user picked before, in the order of use, and the open documents of the host, and <c>file results</c> holds
 /// the other files. A document with unsaved changes shows <see cref="WorkspaceFileQuickPickOptions.UnsavedText"/> at the right
-/// edge and carries <see cref="OpenEditorDescriptor.UnsavedIconKey"/>. An open document outside the roots is listed too. A file that was picked
+/// edge and carries <see cref="OpenTabDescriptor.UnsavedIconKey"/>. An open document outside the roots is listed too. A file that was picked
 /// before drops out of the group once it is deleted or excluded.
 /// </para>
 /// <para>
@@ -37,7 +36,7 @@ public sealed class WorkspaceFileQuickPickProvider : IQuickPickProvider, IDispos
 {
 	private readonly WorkspaceFileTracker _tracker;
 	private readonly Func<WorkspaceFileOpenRequest, CancellationToken, Task> _openFileAsync;
-	private readonly Func<IReadOnlyList<OpenEditorDescriptor>>? _listOpenEditors;
+	private readonly Func<IReadOnlyList<OpenTabDescriptor>>? _listOpenTabs;
 	private readonly WorkspaceFileQuickPickOptions _options;
 	private readonly Action<Exception> _reportFault;
 
@@ -49,15 +48,15 @@ public sealed class WorkspaceFileQuickPickProvider : IQuickPickProvider, IDispos
 	/// <param name="openFileAsync">
 	/// Opens a file, with the line and column typed after its name, when the user accepts it. It runs on the dispatcher thread.
 	/// </param>
-	/// <param name="listOpenEditors">
+	/// <param name="listOpenTabs">
 	/// Lists the open documents of the host, which the mode shows first and marks when they have unsaved changes,
 	/// or <see langword="null"/> for a host that lists none. It runs on the dispatcher thread.
 	/// </param>
 	/// <param name="options">The options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="reportFault">
 	/// Receives each failure the provider contained: a watcher that failed or could not start, a folder walk that threw,
-	/// a handler of <see cref="FilesChanged"/>, or <paramref name="listOpenEditors"/>. It must not throw, and it runs on the thread
-	/// that met the failure: a pool thread for a watcher, a walk or a handler, and the dispatcher thread for <paramref name="listOpenEditors"/>,
+	/// a handler of <see cref="FilesChanged"/>, or <paramref name="listOpenTabs"/>. It must not throw, and it runs on the thread
+	/// that met the failure: a pool thread for a watcher, a walk or a handler, and the dispatcher thread for <paramref name="listOpenTabs"/>,
 	/// so it touches no UI. A <see langword="null"/> value drops the failures.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
@@ -68,7 +67,7 @@ public sealed class WorkspaceFileQuickPickProvider : IQuickPickProvider, IDispos
 		IReadOnlyList<string> rootPaths,
 		LocalPathComparisonPolicy pathComparison,
 		Func<WorkspaceFileOpenRequest, CancellationToken, Task> openFileAsync,
-		Func<IReadOnlyList<OpenEditorDescriptor>>? listOpenEditors = null,
+		Func<IReadOnlyList<OpenTabDescriptor>>? listOpenTabs = null,
 		WorkspaceFileQuickPickOptions? options = null,
 		Action<Exception>? reportFault = null
 	)
@@ -81,20 +80,20 @@ public sealed class WorkspaceFileQuickPickProvider : IQuickPickProvider, IDispos
 			),
 
 			openFileAsync: openFileAsync ?? throw new ArgumentNullException(nameof(openFileAsync)),
-			listOpenEditors,
+			listOpenTabs,
 			options: options ?? WorkspaceFileQuickPickOptions.Default,
 			reportFault: reportFault ?? Ignore
 		) { }
 
 	/// <param name="tracker">The list of files, which a test builds over a substituted file system and watcher.</param>
 	/// <param name="openFileAsync">Opens a file.</param>
-	/// <param name="listOpenEditors">Lists the open documents of the host, or <see langword="null"/> for none.</param>
+	/// <param name="listOpenTabs">Lists the open documents of the host, or <see langword="null"/> for none.</param>
 	/// <param name="options">The options.</param>
 	/// <param name="reportFault">Receives each failure the provider contained.</param>
 	internal WorkspaceFileQuickPickProvider(
 		WorkspaceFileTracker tracker,
 		Func<WorkspaceFileOpenRequest, CancellationToken, Task> openFileAsync,
-		Func<IReadOnlyList<OpenEditorDescriptor>>? listOpenEditors,
+		Func<IReadOnlyList<OpenTabDescriptor>>? listOpenTabs,
 		WorkspaceFileQuickPickOptions options,
 		Action<Exception> reportFault
 	)
@@ -102,7 +101,7 @@ public sealed class WorkspaceFileQuickPickProvider : IQuickPickProvider, IDispos
 		RecentGroup = new QuickPickGroup("recent", options.RecentGroupLabel, order: 0);
 		_tracker = tracker;
 		_openFileAsync = openFileAsync;
-		_listOpenEditors = listOpenEditors;
+		_listOpenTabs = listOpenTabs;
 		_options = options;
 		_reportFault = reportFault;
 
@@ -149,11 +148,11 @@ public sealed class WorkspaceFileQuickPickProvider : IQuickPickProvider, IDispos
 		ArgumentNullException.ThrowIfNull(request);
 
 		// The open documents belong to the UI thread, so they are read here, before the work moves to a pool thread.
-		IReadOnlyList<OpenEditorDescriptor> editors = _listOpenEditors is null
+		IReadOnlyList<OpenTabDescriptor> tabs = _listOpenTabs is null
 			? []
-			: CallbackContainment.Invoke<IReadOnlyList<OpenEditorDescriptor>>(_listOpenEditors, [], _reportFault) ?? [];
+			: CallbackContainment.Invoke<IReadOnlyList<OpenTabDescriptor>>(_listOpenTabs, [], _reportFault) ?? [];
 
-		return GetItemsCoreAsync(request.RecentKeys, editors, cancellationToken);
+		return GetItemsCoreAsync(request.RecentKeys, tabs, cancellationToken);
 	}
 
 	/// <inheritdoc/>
@@ -248,7 +247,7 @@ public sealed class WorkspaceFileQuickPickProvider : IQuickPickProvider, IDispos
 
 	private async Task<IReadOnlyList<QuickPickItem>> GetItemsCoreAsync(
 		IReadOnlyList<string> recentKeys,
-		IReadOnlyList<OpenEditorDescriptor> editors,
+		IReadOnlyList<OpenTabDescriptor> tabs,
 		CancellationToken cancellationToken
 	)
 	{
@@ -256,7 +255,7 @@ public sealed class WorkspaceFileQuickPickProvider : IQuickPickProvider, IDispos
 
 		// The wait ends on the dispatcher thread when the first walk is over already, so the work on the whole list moves to a pool thread.
 		IReadOnlyList<QuickPickItem> items = await Task.Run(
-				() => Arrange(snapshot: _tracker.Capture(), recentKeys, editors, cancellationToken),
+				() => Arrange(snapshot: _tracker.Capture(), recentKeys, tabs, cancellationToken),
 				cancellationToken
 			)
 			.ConfigureAwait(false);
@@ -270,20 +269,20 @@ public sealed class WorkspaceFileQuickPickProvider : IQuickPickProvider, IDispos
 	private IReadOnlyList<QuickPickItem> Arrange(
 		WorkspaceFileSnapshot snapshot,
 		IReadOnlyList<string> recentKeys,
-		IReadOnlyList<OpenEditorDescriptor> editors,
+		IReadOnlyList<OpenTabDescriptor> tabs,
 		CancellationToken cancellationToken
 	)
 	{
 		StringComparer comparer = _tracker.PathComparison.Comparer;
-		Dictionary<string, OpenEditorDescriptor> openByPath = new(comparer);
+		Dictionary<string, OpenTabDescriptor> openByPath = new(comparer);
 		HashSet<string> seen = new(comparer);
 		HashSet<int> recentIndexes = [];
 		List<QuickPickItem> recent = [];
 
-		foreach (OpenEditorDescriptor editor in editors)
+		foreach (OpenTabDescriptor tab in tabs)
 		{
-			if (editor is not null)
-				openByPath.TryAdd(Normalize(editor.DocumentId), editor);
+			if (tab is not null)
+				openByPath.TryAdd(Normalize(tab.DocumentId), tab);
 		}
 
 		void AddRecent(string path)
@@ -291,31 +290,31 @@ public sealed class WorkspaceFileQuickPickProvider : IQuickPickProvider, IDispos
 			if (!seen.Add(path))
 				return;
 
-			openByPath.TryGetValue(path, out OpenEditorDescriptor? editor);
+			openByPath.TryGetValue(path, out OpenTabDescriptor? tab);
 
-			bool isUnsaved = editor?.IsUnsaved == true;
+			bool isUnsaved = tab?.IsUnsaved == true;
 
 			string? unsavedText = isUnsaved ? _options.UnsavedText : null;
-			string? iconKey = isUnsaved ? OpenEditorDescriptor.UnsavedIconKey : null;
+			string? iconKey = isUnsaved ? OpenTabDescriptor.UnsavedIconKey : null;
 
 			if (snapshot.IndexByPath.TryGetValue(path, out int index))
 			{
 				recentIndexes.Add(index);
 				recent.Add(snapshot.Items[index] with { Group = RecentGroup, TrailingText = unsavedText, IconKey = iconKey });
 			}
-			else if (editor is not null)
+			else if (tab is not null)
 			{
-				recent.Add(ItemOfOpenEditor(path, editor, unsavedText, iconKey));
+				recent.Add(ItemOfOpenTab(path, tab, unsavedText, iconKey));
 			}
 		}
 
 		foreach (string key in recentKeys)
 			AddRecent(Normalize(key));
 
-		foreach (OpenEditorDescriptor editor in editors)
+		foreach (OpenTabDescriptor tab in tabs)
 		{
-			if (editor is not null)
-				AddRecent(Normalize(editor.DocumentId));
+			if (tab is not null)
+				AddRecent(Normalize(tab.DocumentId));
 		}
 
 		if (recent.Count == 0)
@@ -338,12 +337,12 @@ public sealed class WorkspaceFileQuickPickProvider : IQuickPickProvider, IDispos
 	}
 
 	// A document outside the roots, or one that no walk met, is listed by its own path.
-	private QuickPickItem ItemOfOpenEditor(string path, OpenEditorDescriptor editor, string? unsavedText, string? iconKey)
+	private QuickPickItem ItemOfOpenTab(string path, OpenTabDescriptor tab, string? unsavedText, string? iconKey)
 	{
 		string name = Path.GetFileName(path);
 		string folder = Path.GetDirectoryName(path) ?? string.Empty;
 
-		return new QuickPickItem(path, name.Length == 0 ? editor.Title : name)
+		return new QuickPickItem(path, name.Length == 0 ? tab.Title : name)
 		{
 			Description = folder.Length == 0 ? null : folder,
 			Group = RecentGroup,

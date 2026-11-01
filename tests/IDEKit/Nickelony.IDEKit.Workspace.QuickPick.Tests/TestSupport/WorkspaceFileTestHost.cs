@@ -1,4 +1,3 @@
-using Nickelony.IDEKit.Core.Navigation;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.IDEKit.FileWatching;
 using Nickelony.QuickPick;
@@ -81,13 +80,13 @@ internal sealed class WorkspaceFileTestHost : IDisposable
 
 	/// <summary>Creates a provider over a new tracker, with the given hooks.</summary>
 	/// <param name="openFileAsync">Opens a file; defaults to doing nothing.</param>
-	/// <param name="listOpenEditors">Lists the open documents, or <see langword="null"/> for none.</param>
+	/// <param name="listOpenTabs">Lists the open documents, or <see langword="null"/> for none.</param>
 	/// <param name="excludeGlobs">The globs of the options, unless <paramref name="options"/> is given.</param>
 	/// <param name="maxFileCount">The bound of the options, unless <paramref name="options"/> is given.</param>
 	/// <param name="options">The options, whose globs and bound the tracker takes.</param>
 	public WorkspaceFileQuickPickProvider CreateProvider(
 		Func<WorkspaceFileOpenRequest, CancellationToken, Task>? openFileAsync = null,
-		Func<IReadOnlyList<OpenEditorDescriptor>>? listOpenEditors = null,
+		Func<IReadOnlyList<OpenTabDescriptor>>? listOpenTabs = null,
 		IReadOnlyList<string>? excludeGlobs = null,
 		int maxFileCount = 50_000,
 		WorkspaceFileQuickPickOptions? options = null
@@ -103,7 +102,7 @@ internal sealed class WorkspaceFileTestHost : IDisposable
 			),
 
 			openFileAsync: openFileAsync ?? ((_, _) => Task.CompletedTask),
-			listOpenEditors,
+			listOpenTabs,
 			options,
 			reportFault: Faults.Add
 		);

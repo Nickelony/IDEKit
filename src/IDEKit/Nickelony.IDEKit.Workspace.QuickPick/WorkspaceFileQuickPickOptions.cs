@@ -1,4 +1,3 @@
-using Nickelony.IDEKit.Core.Navigation;
 using Nickelony.QuickPick;
 
 namespace Nickelony.IDEKit.Workspace.QuickPick;
@@ -80,8 +79,8 @@ public sealed record WorkspaceFileQuickPickOptions
 
 	/// <summary>The text shown at the right edge of a row whose document has unsaved changes, or <see langword="null"/> to show none.</summary>
 	/// <remarks>
-	/// The default is "unsaved", the text of the open editors mode, so the two modes agree.
-	/// The row also carries <see cref="OpenEditorDescriptor.UnsavedIconKey"/>, which a host maps to an image.
+	/// The default is "unsaved", the text of the mode that lists open tabs, so the two modes agree.
+	/// The row also carries <see cref="OpenTabDescriptor.UnsavedIconKey"/>, which a host maps to an image.
 	/// </remarks>
 	public string? UnsavedText { get; init; } = "unsaved";
 

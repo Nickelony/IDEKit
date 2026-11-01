@@ -1,4 +1,4 @@
-namespace Nickelony.IDEKit.Core.Tests;
+namespace Nickelony.QuickPick.Tests;
 
 /// <summary>Covers how the text a user types for a line, or a line and a column, is read.</summary>
 [TestClass]

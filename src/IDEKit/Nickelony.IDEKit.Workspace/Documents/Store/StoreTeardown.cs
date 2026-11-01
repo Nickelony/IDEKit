@@ -1,4 +1,4 @@
-using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Requests;
 
 namespace Nickelony.IDEKit.Workspace.Documents;
 

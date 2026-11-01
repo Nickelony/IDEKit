@@ -439,7 +439,7 @@ Two kinds of gate admit work until they close, and they differ in what a close d
 - A **close** never waits for work in flight. `KeyedLatestRequestGate` cancels its requests, and
   `ProviderEvents` checks the disposal before each handler of a raise in flight, so a close requested from
   inside a callback completes. The keyed gate closes through the stop of a `StopGate` that admits no operation.
-- A **drain** waits for every operation in flight. `StopGate` of `Nickelony.Toolkit.AsyncCoordination.Threading` is the shared drain gate: it
+- A **drain** waits for every operation in flight. `StopGate` of `Nickelony.Toolkit.AsyncCoordination.Requests` is the shared drain gate: it
   tracks the admitted operations, so a stop refuses to run from inside one of them.
 - `WorkspaceChangeForwarder` builds its gate for a stop that does not wait: its disposal returns at once, also when
   an operation requests it, and releases the synchronization gate when the last operation in flight leaves, which

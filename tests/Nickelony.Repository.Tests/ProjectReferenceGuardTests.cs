@@ -47,7 +47,7 @@ public sealed partial class ProjectReferenceGuardTests
 		("IDEKit.Markdown", ["CodeKit.Text", "IDEKit.Core"]),
 		("IDEKit.TextMate", ["IDEKit.Core"]),
 		("IDEKit.Workspace", ["CodeKit.Text", "IDEKit.Core", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
-		("IDEKit.Workspace.QuickPick", ["IDEKit.Core", "IDEKit.FileWatching", "QuickPick", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
+		("IDEKit.Workspace.QuickPick", ["IDEKit.FileWatching", "QuickPick", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
 		("IDEKit.Workspace.Views", ["CodeKit.Text", "IDEKit.Core", "IDEKit.LanguageFeatures", "IDEKit.Workspace", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
 		("IDEKit.Processes", []),
 		("IDEKit.FileWatching", ["Toolkit.LocalPaths"]),

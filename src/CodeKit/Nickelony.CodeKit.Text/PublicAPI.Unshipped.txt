@@ -143,10 +143,6 @@ Nickelony.CodeKit.Text.Identifiers.IdentifierSpanMode
 Nickelony.CodeKit.Text.Identifiers.IdentifierSpanMode.AtOffset = 2 -> Nickelony.CodeKit.Text.Identifiers.IdentifierSpanMode
 Nickelony.CodeKit.Text.Identifiers.IdentifierSpanMode.Containing = 0 -> Nickelony.CodeKit.Text.Identifiers.IdentifierSpanMode
 Nickelony.CodeKit.Text.Identifiers.IdentifierSpanMode.EndingAtOffset = 1 -> Nickelony.CodeKit.Text.Identifiers.IdentifierSpanMode
-Nickelony.CodeKit.Text.IncrementalLineStateCache<TState>
-Nickelony.CodeKit.Text.IncrementalLineStateCache<TState>.ApplyEdit(Nickelony.CodeKit.Text.ITextSnapshot! newSnapshot, int firstChangedOffset) -> void
-Nickelony.CodeKit.Text.IncrementalLineStateCache<TState>.GetLineStartState(int lineNumber) -> TState
-Nickelony.CodeKit.Text.IncrementalLineStateCache<TState>.IncrementalLineStateCache(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, System.Func<string!, TState, TState>! transition) -> void
 Nickelony.CodeKit.Text.LineTerminatorDetector
 Nickelony.CodeKit.Text.LineTerminatorNormalizer
 Nickelony.CodeKit.Text.LineTerminatorStyle
@@ -157,8 +153,6 @@ Nickelony.CodeKit.Text.LineTerminatorStyle.Mixed = 3 -> Nickelony.CodeKit.Text.L
 Nickelony.CodeKit.Text.LineTerminatorStyle.None = 4 -> Nickelony.CodeKit.Text.LineTerminatorStyle
 Nickelony.CodeKit.Text.LineTerminatorStyleExtensions
 Nickelony.CodeKit.Text.LineTerminators
-Nickelony.CodeKit.Text.LineTextOperations
-Nickelony.CodeKit.Text.OptionalTextNormalizer
 Nickelony.CodeKit.Text.StringTextSnapshot
 Nickelony.CodeKit.Text.StringTextSnapshot.DocumentId.get -> string?
 Nickelony.CodeKit.Text.StringTextSnapshot.GetCharAt(int offset) -> char
@@ -226,6 +220,7 @@ Nickelony.CodeKit.Text.TextRange.Offset.get -> int
 Nickelony.CodeKit.Text.TextRange.TextRange() -> void
 Nickelony.CodeKit.Text.TextRange.TextRange(int offset, int length) -> void
 Nickelony.CodeKit.Text.Validation.NumericValidation
+Nickelony.CodeKit.Text.Validation.OptionalTextNormalizer
 Nickelony.CodeKit.Text.WhitespaceScan
 const Nickelony.CodeKit.Text.Editing.TextIncrementalEditCalculator.MaximumDiffLineCount = 100000 -> int
 override Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.GetHashCode() -> int
@@ -287,9 +282,6 @@ static Nickelony.CodeKit.Text.LineTerminatorStyleExtensions.GetDisplayName(this 
 static Nickelony.CodeKit.Text.LineTerminators.GetTerminatorLength(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int offset) -> int
 static Nickelony.CodeKit.Text.LineTerminators.IsCrLfPair(char before, char after) -> bool
 static Nickelony.CodeKit.Text.LineTerminators.IsTerminator(char character) -> bool
-static Nickelony.CodeKit.Text.LineTextOperations.GetLeadingWhitespace(string! lineText) -> string!
-static Nickelony.CodeKit.Text.LineTextOperations.GetLeadingWhitespaceLength(string! lineText) -> int
-static Nickelony.CodeKit.Text.OptionalTextNormalizer.Normalize(string? text) -> string?
 static Nickelony.CodeKit.Text.TextLineMap.Build(string? text) -> Nickelony.CodeKit.Text.TextLineMap!
 static Nickelony.CodeKit.Text.TextLineMap.GetPositionRange(System.ReadOnlySpan<char> text, Nickelony.CodeKit.Text.TextRange range) -> Nickelony.CodeKit.Text.TextPositionRange
 static Nickelony.CodeKit.Text.TextLineSplitter.Split(string? text) -> string![]!
@@ -317,6 +309,7 @@ static Nickelony.CodeKit.Text.Validation.NumericValidation.IsFiniteNonNegative(d
 static Nickelony.CodeKit.Text.Validation.NumericValidation.IsFinitePositive(double value) -> bool
 static Nickelony.CodeKit.Text.Validation.NumericValidation.NonNegative(System.TimeSpan delay, string! parameterName) -> System.TimeSpan
 static Nickelony.CodeKit.Text.Validation.NumericValidation.Positive(double value, string! parameterName) -> double
+static Nickelony.CodeKit.Text.Validation.OptionalTextNormalizer.Normalize(string? text) -> string?
 static Nickelony.CodeKit.Text.WhitespaceScan.IsSpaceOrTab(char character) -> bool
 ~override Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.ToString() -> string

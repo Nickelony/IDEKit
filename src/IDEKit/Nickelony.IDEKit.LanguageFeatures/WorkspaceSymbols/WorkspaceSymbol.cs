@@ -1,4 +1,4 @@
-using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Validation;
 using Nickelony.IDEKit.LanguageFeatures.DocumentSymbols;
 
 namespace Nickelony.IDEKit.LanguageFeatures.WorkspaceSymbols;

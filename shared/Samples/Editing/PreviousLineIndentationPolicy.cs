@@ -1,5 +1,4 @@
 using Nickelony.IDEKit.Core.Indentation;
-using Nickelony.CodeKit.Text;
 
 namespace Nickelony.Samples;
 

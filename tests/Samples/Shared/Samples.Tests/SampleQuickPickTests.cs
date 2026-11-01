@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.IO;
-using Nickelony.IDEKit.Core.Navigation;
 using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Controllers.Navigation;
 using Nickelony.IDEKit.LanguageFeatures.DocumentSymbols;
@@ -339,7 +338,7 @@ public sealed class SampleQuickPickTests
 				Assert.IsNull(items[0].TrailingText);
 				Assert.AreEqual(OpenEditorsQuickPickOptions.Default.UnsavedText, items[1].TrailingText);
 				Assert.IsNull(items[0].IconKey);
-				Assert.AreEqual(OpenEditorDescriptor.UnsavedIconKey, items[1].IconKey);
+				Assert.AreEqual(OpenTabDescriptor.UnsavedIconKey, items[1].IconKey);
 			}
 		);
 	}
