@@ -1,0 +1,342 @@
+namespace Nickelony.Toolkit.Commands.Tests;
+
+public sealed partial class CommandRunnerTests
+{
+	[TestMethod]
+	public async Task RunAsync_FromABackgroundThread_StartsTheHandlerOnTheDispatcherThread()
+	{
+		using var dispatcher = new FakeThreadDispatcher();
+		var history = new RecordingUndoHistory();
+		int callerThread = 0;
+		int handlerThread = 0;
+
+		CommandRunner runner = CreateRunner(
+			new CommandRunnerOptions { Dispatcher = dispatcher, UndoScopeFactory = history.Factory },
+			TestCommands.Parameterless(
+				"view.reset",
+				(_, _) =>
+				{
+					handlerThread = Environment.CurrentManagedThreadId;
+
+					return Task.FromResult(1);
+				}
+			)
+		);
+
+		CommandRunResult result = await Task.Run(() =>
+		{
+			callerThread = Environment.CurrentManagedThreadId;
+
+			return runner.RunAsync(TestCommands.Request("view.reset"));
+		});
+
+		Assert.AreEqual(CommandRunOutcome.Completed, result.Outcome);
+		Assert.AreEqual(dispatcher.ThreadId, handlerThread);
+		Assert.AreNotEqual(dispatcher.ThreadId, callerThread);
+		Assert.AreEqual(dispatcher.ThreadId, history.Scopes[0].OpenedOnThread);
+		Assert.AreEqual(dispatcher.ThreadId, history.Scopes[0].ClosedOnThread);
+		Assert.AreEqual(1, dispatcher.MarshaledCalls, "A handler that completes at once needs one visit to the dispatcher thread, which also closes the undo step.");
+	}
+
+	[TestMethod]
+	public async Task RunAsync_AHandlerThatResumesOffTheDispatcherThread_StillClosesTheUndoStepOnIt()
+	{
+		using var dispatcher = new FakeThreadDispatcher();
+		var history = new RecordingUndoHistory();
+		int handlerEndedOn = 0;
+
+		CommandRunner runner = CreateRunner(
+			new CommandRunnerOptions { Dispatcher = dispatcher, UndoScopeFactory = history.Factory },
+			TestCommands.Parameterless(
+				"view.reset",
+				async (_, _) =>
+				{
+					await Task.Delay(10).ConfigureAwait(false);
+
+					handlerEndedOn = Environment.CurrentManagedThreadId;
+
+					return 1;
+				}
+			)
+		);
+
+		CommandRunResult result = await Task.Run(() => runner.RunAsync(TestCommands.Request("view.reset")));
+
+		Assert.AreEqual(CommandRunOutcome.Completed, result.Outcome);
+		Assert.AreNotEqual(dispatcher.ThreadId, handlerEndedOn);
+		Assert.AreEqual(dispatcher.ThreadId, history.Scopes[0].OpenedOnThread);
+		Assert.AreEqual(dispatcher.ThreadId, history.Scopes[0].ClosedOnThread);
+		Assert.AreEqual(2, dispatcher.MarshaledCalls, "A handler that ends elsewhere needs a second visit to close the undo step where it opened.");
+	}
+
+	[TestMethod]
+	public async Task RunAsync_AHandlerThatAwaitsOnTheCapturedContext_ResumesOnTheDispatcherThread()
+	{
+		using var dispatcher = new FakeThreadDispatcher();
+		int resumedOn = 0;
+
+		CommandRunner runner = CreateRunner(
+			new CommandRunnerOptions { Dispatcher = dispatcher },
+			TestCommands.Parameterless(
+				"view.reset",
+				async (_, _) =>
+				{
+					await Task.Yield();
+
+					resumedOn = Environment.CurrentManagedThreadId;
+
+					return 1;
+				}
+			)
+		);
+
+		CommandRunResult result = await Task.Run(() => runner.RunAsync(TestCommands.Request("view.reset")));
+
+		Assert.AreEqual(CommandRunOutcome.Completed, result.Outcome);
+		Assert.AreEqual(dispatcher.ThreadId, resumedOn);
+	}
+
+	[TestMethod]
+	public async Task RunAsync_WithNoDispatcher_StartsTheHandlerOnTheCallingThread()
+	{
+		int handlerThread = 0;
+
+		CommandRunner runner = CreateRunner(
+			null,
+			TestCommands.Parameterless(
+				"view.reset",
+				(_, _) =>
+				{
+					handlerThread = Environment.CurrentManagedThreadId;
+
+					return Task.FromResult(1);
+				}
+			)
+		);
+
+		int callerThread = Environment.CurrentManagedThreadId;
+
+		await runner.RunAsync(TestCommands.Request("view.reset"));
+
+		Assert.AreEqual(callerThread, handlerThread);
+	}
+
+	[TestMethod]
+	public async Task RunAsync_FromTheDispatcherThread_RunsInlineWithoutMarshalingOrBlocking()
+	{
+		using var dispatcher = new FakeThreadDispatcher();
+		var history = new RecordingUndoHistory();
+		int handlerThread = 0;
+
+		CommandRunner runner = CreateRunner(
+			new CommandRunnerOptions { Dispatcher = dispatcher, UndoScopeFactory = history.Factory },
+			TestCommands.Parameterless(
+				"view.reset",
+				(_, _) =>
+				{
+					handlerThread = Environment.CurrentManagedThreadId;
+
+					return Task.FromResult(1);
+				}
+			)
+		);
+
+		// A caller that blocks the dispatcher thread on a run that completes inline would deadlock if the runner marshaled to the thread it is on.
+		Task<CommandRunResult> blocking = dispatcher.StartAsync(() => Task.FromResult(runner.RunAsync(TestCommands.Request("view.reset")).GetAwaiter().GetResult()));
+
+		CommandRunResult result = await blocking.WaitAsync(TestPolling.DefaultTimeout);
+
+		Assert.AreEqual(CommandRunOutcome.Completed, result.Outcome);
+		Assert.AreEqual(dispatcher.ThreadId, handlerThread);
+		Assert.AreEqual(1, dispatcher.MarshaledCalls, "Only the operation that started the run was marshaled, and the run itself was not.");
+		Assert.AreSequenceEqual(["open view.reset", "close view.reset"], history.Log);
+	}
+
+	[TestMethod]
+	public async Task RunAsync_AnAsyncRunStartedOnTheDispatcherThread_EndsThereWithoutDeadlock()
+	{
+		using var dispatcher = new FakeThreadDispatcher();
+		var history = new RecordingUndoHistory();
+		var release = new TaskCompletionSource();
+		int callerResumedOn = 0;
+
+		CommandRunner runner = CreateRunner(
+			new CommandRunnerOptions { Dispatcher = dispatcher, UndoScopeFactory = history.Factory },
+			TestCommands.Parameterless(
+				"view.reset",
+				async (_, _) =>
+				{
+					await release.Task;
+
+					return 1;
+				}
+			)
+		);
+
+		Task<CommandRunResult> run = dispatcher.StartAsync(async () =>
+		{
+			CommandRunResult result = await runner.RunAsync(TestCommands.Request("view.reset"));
+
+			callerResumedOn = Environment.CurrentManagedThreadId;
+
+			return result;
+		});
+
+		release.SetResult();
+
+		CommandRunResult completed = await run.WaitAsync(TestPolling.DefaultTimeout);
+
+		Assert.AreEqual(CommandRunOutcome.Completed, completed.Outcome);
+		Assert.AreEqual(dispatcher.ThreadId, callerResumedOn);
+		Assert.AreEqual(dispatcher.ThreadId, history.Scopes[0].ClosedOnThread);
+	}
+
+	[TestMethod]
+	public async Task RunAsync_ADispatcherThatRefusesTheWork_ReportsUnavailableAndStartsNothing()
+	{
+		using var dispatcher = new FakeThreadDispatcher { RefusesWork = true };
+		var history = new RecordingUndoHistory();
+		int started = 0;
+
+		CommandRunner runner = CreateRunner(
+			new CommandRunnerOptions { Dispatcher = dispatcher, UndoScopeFactory = history.Factory },
+			TestCommands.Parameterless(
+				"view.reset",
+				(_, _) =>
+				{
+					started++;
+
+					return Task.FromResult(1);
+				}
+			)
+		);
+
+		CommandRunResult result = await Task.Run(() => runner.RunAsync(TestCommands.Request("view.reset")));
+
+		Assert.AreEqual(CommandRunOutcome.Unavailable, result.Outcome);
+		Assert.IsNotNull(result.Message);
+		Assert.Contains("dispatcher", result.Message);
+		Assert.AreEqual(0, started);
+		Assert.IsEmpty(history.Log);
+	}
+
+	[TestMethod]
+	public async Task RunAsync_ADispatcherThatRefusesTheClosingVisit_ReportsTheResultAndStillClosesTheUndoStep()
+	{
+		using var dispatcher = new FakeThreadDispatcher();
+		var history = new RecordingUndoHistory();
+		var running = new TaskCompletionSource();
+		var release = new TaskCompletionSource();
+
+		CommandRunner runner = CreateRunner(
+			new CommandRunnerOptions { Dispatcher = dispatcher, UndoScopeFactory = history.Factory },
+			TestCommands.Parameterless(
+				"view.reset",
+				async (_, _) =>
+				{
+					running.SetResult();
+					await release.Task.ConfigureAwait(false);
+
+					return 6;
+				}
+			)
+		);
+
+		Task<CommandRunResult> pending = Task.Run(() => runner.RunAsync(TestCommands.Request("view.reset")));
+
+		await running.Task;
+
+		// The handler began on the dispatcher thread; the dispatcher shuts down before the handler ends.
+		dispatcher.RefusesWork = true;
+		release.SetResult();
+
+		CommandRunResult result = await pending;
+
+		Assert.AreEqual(CommandRunOutcome.Completed, result.Outcome);
+		Assert.AreEqual(6, result.Value?.GetInt32());
+		Assert.AreSequenceEqual(["open view.reset", "close view.reset"], history.Log);
+		Assert.AreEqual(1, history.Scopes[0].Disposals);
+	}
+
+	[TestMethod]
+	public async Task RunAsync_ConcurrentRuns_EachGetTheirOwnAnswerAndTheirOwnUndoStepOnTheDispatcherThread()
+	{
+		using var dispatcher = new FakeThreadDispatcher();
+		var history = new RecordingUndoHistory();
+		var release = new TaskCompletionSource();
+
+		CommandRunner runner = CreateRunner(
+			new CommandRunnerOptions { Dispatcher = dispatcher, UndoScopeFactory = history.Factory },
+			TestCommands.WithHandler(
+				"rooms.rotate",
+				async (arguments, _, _) =>
+				{
+					await release.Task.ConfigureAwait(false);
+
+					return new TestCommands.RoomList([arguments.QuarterTurns]);
+				}
+			)
+		);
+
+		Task<CommandRunResult>[] runs =
+		[
+			.. Enumerable
+				.Range(0, 24)
+				.Select(turn => Task.Run(() => runner.RunAsync(TestCommands.Request("rooms.rotate", $$"""{"quarterTurns":{{turn}}}""")))),
+		];
+
+		// Every run has opened its undo step before any handler ends, so the steps overlap.
+		await TestPolling.UntilAsync(() => history.Scopes.Count == runs.Length, TestPolling.DefaultTimeout, "Not every run opened its undo step.");
+
+		release.SetResult();
+
+		CommandRunResult[] results = await Task.WhenAll(runs);
+
+		for (int turn = 0; turn < results.Length; turn++)
+		{
+			Assert.AreEqual(CommandRunOutcome.Completed, results[turn].Outcome);
+			Assert.AreEqual($$"""{"rooms":[{{turn}}]}""", results[turn].Value?.GetRawText());
+		}
+
+		Assert.HasCount(runs.Length, history.Scopes);
+		Assert.IsTrue(history.Scopes.All(scope => scope.Disposals == 1 && scope.OpenedOnThread == dispatcher.ThreadId && scope.ClosedOnThread == dispatcher.ThreadId));
+	}
+
+	[TestMethod]
+	public async Task RunAsync_ConcurrentRunsWithNoDispatcher_DoNotInterfere()
+	{
+		var release = new TaskCompletionSource();
+		var history = new RecordingUndoHistory();
+
+		CommandRunner runner = CreateRunner(
+			new CommandRunnerOptions { UndoScopeFactory = history.Factory },
+			TestCommands.WithHandler(
+				"rooms.rotate",
+				async (arguments, _, _) =>
+				{
+					await release.Task.ConfigureAwait(false);
+
+					return new TestCommands.RoomList([arguments.QuarterTurns]);
+				}
+			)
+		);
+
+		Task<CommandRunResult>[] runs =
+		[
+			.. Enumerable
+				.Range(0, 24)
+				.Select(turn => Task.Run(() => runner.RunAsync(TestCommands.Request("rooms.rotate", $$"""{"quarterTurns":{{turn}}}""")))),
+		];
+
+		await TestPolling.UntilAsync(() => history.Scopes.Count == runs.Length, TestPolling.DefaultTimeout, "Not every run opened its undo step.");
+
+		release.SetResult();
+
+		CommandRunResult[] results = await Task.WhenAll(runs);
+
+		for (int turn = 0; turn < results.Length; turn++)
+			Assert.AreEqual($$"""{"rooms":[{{turn}}]}""", results[turn].Value?.GetRawText());
+
+		Assert.IsTrue(history.Scopes.All(scope => scope.Disposals == 1));
+	}
+}

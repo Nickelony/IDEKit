@@ -56,6 +56,7 @@ public sealed partial class ProjectReferenceGuardTests
 		("Toolkit.QuickPick.Files", ["Toolkit.FileWatching", "Toolkit.QuickPick", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
 		("CodeKit.Documents.Views", ["CodeKit.Text", "CodeKit.LanguageFeatures", "CodeKit.Documents", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
 		("Toolkit.Subprocess", []),
+		("Toolkit.Commands", ["Toolkit.AsyncCoordination"]),
 		("Toolkit.FileWatching", ["Toolkit.LocalPaths"]),
 		("CodeKit.Editor.{Engine}", ["CodeKit.Text", "CodeKit.Editor", "Toolkit.AsyncCoordination"]),
 
@@ -152,6 +153,82 @@ public sealed partial class ProjectReferenceGuardTests
 	[TestMethod]
 	public void ACodeKitPackageReferencesNoLspPackage() =>
 		AssertNoReferencesFrom("CodeKit", forbidden: ["Lsp"], "A CodeKit package is useful without a language server, which a host adds through the provider.");
+
+	[TestMethod]
+	public void TheCommandsAndKeyBindingsPackagesReachEachOtherInNeitherDirection()
+	{
+		const string commandsGroup = "Nickelony.Toolkit.Commands";
+		const string keyBindingsGroup = "Nickelony.Toolkit.KeyBindings";
+
+		ProjectFile[] commands = [.. RepositoryModel.SourceProjects.Where(project => IsFamily(project.Name, commandsGroup))];
+		ProjectFile[] keyBindings = [.. RepositoryModel.SourceProjects.Where(project => IsFamily(project.Name, keyBindingsGroup))];
+
+		Assert.IsNotEmpty(commands, $"No library belongs to the {commandsGroup} group, so the guard checks nothing.");
+		Assert.IsNotEmpty(keyBindings, $"No library belongs to the {keyBindingsGroup} group, so the guard checks nothing.");
+
+		Assert.Contains(
+			"Nickelony.Toolkit.AsyncCoordination",
+			ClosureOf(commandsGroup),
+			$"The closure of {commandsGroup} lacks the leaf it builds on, so the walk over the references checks nothing."
+		);
+
+		List<string> violations =
+		[
+			.. commands.SelectMany(project =>
+				ClosureOf(project.Name)
+					.Where(reference => IsFamily(reference, keyBindingsGroup))
+					.Order(StringComparer.Ordinal)
+					.Select(reference => $"{project.Name}: reaches '{reference}'.")
+			),
+
+			.. keyBindings.SelectMany(project =>
+				ClosureOf(project.Name)
+					.Where(reference => IsFamily(reference, commandsGroup))
+					.Order(StringComparer.Ordinal)
+					.Select(reference => $"{project.Name}: reaches '{reference}'.")
+			),
+		];
+
+		Assert.IsEmpty(
+			violations,
+
+			"References between the command and key-binding packages:"
+				+ Environment.NewLine
+				+ string.Join(Environment.NewLine, violations)
+				+ Environment.NewLine
+				+ "Agents and scripts have no keyboard, and a host may run commands of its own, so neither package takes the other. The host connects them through the delegates of the key dispatcher."
+		);
+	}
+
+	[TestMethod]
+	public void OnlyTheCommandsPackageReferencesSystemTextJson()
+	{
+		const string commandsPackage = "Nickelony.Toolkit.Commands";
+
+		ProjectFile commands = RepositoryModel.Project(commandsPackage);
+
+		Assert.IsTrue(
+			References(commands, "System.Text.Json"),
+			$"{commands.RelativePath} no longer references System.Text.Json, so this guard checks nothing. Rewrite it or delete it."
+		);
+
+		string[] violations =
+		[
+			.. RepositoryModel
+				.SourceProjects.Where(project => project.Name != commandsPackage && References(project, "System.Text.Json"))
+				.Select(project => $"{project.RelativePath}: references System.Text.Json."),
+		];
+
+		Assert.IsEmpty(
+			violations,
+
+			"System.Text.Json references outside the commands package:"
+				+ Environment.NewLine
+				+ string.Join(Environment.NewLine, violations)
+				+ Environment.NewLine
+				+ "The runtime of net8.0 lacks the schema exporter, so a host gets the package through the commands package alone, and the central version of Directory.Packages.props reaches no other package."
+		);
+	}
 
 	[TestMethod]
 	public void TheClosureOfTheProtocolAndClientPackagesHoldsNoCodeKitPackage()
@@ -647,6 +724,10 @@ public sealed partial class ProjectReferenceGuardTests
 			$"{family} references that cross a family rule:" + Environment.NewLine + string.Join(Environment.NewLine, violations) + Environment.NewLine + reason
 		);
 	}
+
+	/// <summary>Reports whether a project file declares a package reference to a NuGet package.</summary>
+	private static bool References(ProjectFile project, string package) =>
+		project.Document.Descendants("PackageReference").Any(reference => (string?)reference.Attribute("Include") == package);
 
 	/// <summary>Every project that a project references, directly or through another reference.</summary>
 	private static IReadOnlyCollection<string> ClosureOf(string projectName)

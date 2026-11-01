@@ -1,0 +1,145 @@
+using System.Collections.Concurrent;
+
+namespace Nickelony.Toolkit.Commands.Tests;
+
+/// <summary>
+/// A dispatcher over one dedicated thread that installs a synchronization context, as a UI thread does: work queued from another thread runs on
+/// that thread, and a continuation that captured the context resumes there.
+/// </summary>
+/// <remarks>
+/// <see cref="RefusesWork"/> makes every later marshaled call fail the way a dispatcher that is shutting down does, so a test can refuse the
+/// work of a run at a chosen point.
+/// </remarks>
+internal sealed class FakeThreadDispatcher : IUiDispatcher, IDisposable
+{
+	private readonly BlockingCollection<Action> _queue = [];
+	private readonly Thread _thread;
+
+	private int _marshaledCalls;
+
+	public FakeThreadDispatcher()
+	{
+		_thread = new Thread(Pump) { IsBackground = true, Name = nameof(FakeThreadDispatcher) };
+		_thread.Start();
+	}
+
+	/// <summary>The managed thread identifier of the dispatcher thread.</summary>
+	public int ThreadId => _thread.ManagedThreadId;
+
+	/// <summary>Whether a marshaled call fails with an <see cref="InvalidOperationException"/>, the way a dispatcher does while it shuts down.</summary>
+	public bool RefusesWork { get; set; }
+
+	/// <summary>The number of calls that were queued to the dispatcher thread, which excludes the calls that ran inline on it.</summary>
+	public int MarshaledCalls => Volatile.Read(ref _marshaledCalls);
+
+	public bool CheckAccess() => Environment.CurrentManagedThreadId == ThreadId;
+
+	public void VerifyAccess()
+	{
+		if (!CheckAccess())
+			throw new InvalidOperationException("The caller is not on the dispatcher thread.");
+	}
+
+	public void Invoke(Action callback) => InvokeAsync(callback).GetAwaiter().GetResult();
+
+	public TResult Invoke<TResult>(Func<TResult> callback)
+	{
+		TResult result = default!;
+
+		Invoke(() => result = callback());
+
+		return result;
+	}
+
+	public Task InvokeAsync(Action callback)
+	{
+		ArgumentNullException.ThrowIfNull(callback);
+
+		if (CheckAccess())
+		{
+			try
+			{
+				callback();
+				return Task.CompletedTask;
+			}
+			catch (Exception exception)
+			{
+				return Task.FromException(exception);
+			}
+		}
+
+		return Enqueue(callback);
+	}
+
+	public void Post(Action callback, UiDispatcherPriority priority = UiDispatcherPriority.Normal) => _ = Enqueue(callback);
+
+	public IDisposable Schedule(TimeSpan delay, Action callback) => throw new NotSupportedException("The fake dispatcher keeps no timers.");
+
+	/// <summary>Starts an asynchronous operation on the dispatcher thread and returns its task, which completes wherever the operation ends.</summary>
+	/// <typeparam name="TResult">The result of the operation.</typeparam>
+	/// <param name="operation">The operation to start on the dispatcher thread.</param>
+	public Task<TResult> StartAsync<TResult>(Func<Task<TResult>> operation)
+	{
+		var completion = new TaskCompletionSource<TResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		Post(async () =>
+		{
+			try
+			{
+				completion.SetResult(await operation());
+			}
+			catch (Exception exception)
+			{
+				completion.SetException(exception);
+			}
+		});
+
+		return completion.Task;
+	}
+
+	public void Dispose()
+	{
+		_queue.CompleteAdding();
+		_thread.Join(TimeSpan.FromSeconds(5.0));
+	}
+
+	private Task Enqueue(Action callback)
+	{
+		if (RefusesWork)
+			throw new InvalidOperationException("The dispatcher is shutting down.");
+
+		Interlocked.Increment(ref _marshaledCalls);
+
+		var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		_queue.Add(() =>
+		{
+			try
+			{
+				callback();
+				completion.SetResult();
+			}
+			catch (Exception exception)
+			{
+				completion.SetException(exception);
+			}
+		});
+
+		return completion.Task;
+	}
+
+	private void Pump()
+	{
+		SynchronizationContext.SetSynchronizationContext(new QueueSynchronizationContext(this));
+
+		foreach (Action work in _queue.GetConsumingEnumerable())
+			work();
+	}
+
+	private sealed class QueueSynchronizationContext(FakeThreadDispatcher owner) : SynchronizationContext
+	{
+		public override void Post(SendOrPostCallback d, object? state) => owner._queue.Add(() => d(state));
+
+		public override SynchronizationContext CreateCopy() => this;
+	}
+}

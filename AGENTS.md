@@ -33,7 +33,7 @@
 - `src/Lsp/` - the packages that speak the Language Server Protocol (`Nickelony.Lsp.*`): the message types, the
   client, the provider framework and the language packages.
 - `src/Toolkit/` - the packages that any application can take, with or without a code editor
-  (`Nickelony.Toolkit.*`). A group of several packages has a folder of its own, `KeyBindings/` or `QuickPick/`, and a
+  (`Nickelony.Toolkit.*`). A group of several packages has a folder of its own, `Commands/`, `KeyBindings/` or `QuickPick/`, and a
   host without an editor can take either. A package that stands alone sits directly below `src/Toolkit/`.
 - `samples/` - the runnable sample hosts, one per editor engine, over the source they share in `shared/Samples/`. A sample
   is neither packed nor referenced by a library.

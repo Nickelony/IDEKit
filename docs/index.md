@@ -9,8 +9,8 @@ Nickelony Toolkit is a set of .NET libraries in three families, and each family 
 - `Nickelony.Lsp.*` speaks the Language Server Protocol. `Nickelony.Lsp.Protocol` holds the message types and the
   serializer options that read and write them, for a client or a server. The client, the provider framework and the
   ready language packages implement the language-feature contracts over a real language server.
-- `Nickelony.Toolkit.*` is useful to an application with no code editor, such as a 3D map editor. It holds a
-  command and keyboard-shortcut system, a quick pick for a command palette or a quick open, fuzzy matching, file
+- `Nickelony.Toolkit.*` is useful to an application with no code editor, such as a 3D map editor. It holds
+  typed commands, a keyboard-shortcut system, a quick pick for a command palette or a quick open, fuzzy matching, file
   watching, async coordination, local-path rules and a process runner.
 
 No family has a meta-package: a host references the top package of a feature and NuGet brings the rest. The

@@ -29,6 +29,11 @@
 		<PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.3" />
 		<PackageVersion Include="StreamJsonRpc" Version="2.25.29" />
 		<!--
+			Nickelony.Toolkit.Commands generates parameter schemas with JsonSchemaExporter, which the net8.0 runtime lacks, and
+			the version agrees with the MCP SDK. Only that package references it, so a host takes it with the package.
+		-->
+		<PackageVersion Include="System.Text.Json" Version="10.0.13" />
+		<!--
 			Re-run the TextMate contract tests before a TextMateSharp bump. The read order, listener attach and detach,
 			invalidation and disposal depend on the pinned version's behavior, so a consumer on another TextMateSharp
 			version does not get the behavior those tests pin.

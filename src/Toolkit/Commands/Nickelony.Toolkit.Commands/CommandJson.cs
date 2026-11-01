@@ -1,0 +1,116 @@
+using System.ComponentModel;
+using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.Json.Schema;
+using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
+
+namespace Nickelony.Toolkit.Commands;
+
+/// <summary>
+/// The one set of JSON rules of the package: it binds arguments, serializes answers and generates parameter schemas, so the schema an agent reads
+/// describes exactly what binding accepts.
+/// </summary>
+/// <remarks>
+/// Names are camelCase and matched without regard to case. Numbers must be JSON numbers, enums are strings, a member the record lacks is an error,
+/// and a non-nullable member rejects <c>null</c>, so a misspelled optional name fails instead of falling back to its default.
+/// </remarks>
+internal static class CommandJson
+{
+	private static readonly JsonSerializerOptions s_options = CreateOptions();
+
+	private static readonly JsonSchemaExporterOptions s_schemaOptions = new() { TreatNullObliviousAsNonNullable = true, TransformSchemaNode = AddDescription };
+
+	private static readonly JsonElement s_emptyObject = JsonDocument.Parse("{}").RootElement.Clone();
+
+	internal static JsonElement ToElement<TValue>(TValue value) => JsonSerializer.SerializeToElement(value, s_options);
+
+	internal static JsonElement CreateSchema(Type argumentsType) => JsonSerializer.SerializeToElement(s_options.GetJsonSchemaAsNode(argumentsType, s_schemaOptions));
+
+	/// <summary>Binds a JSON object to the arguments record; a failure names the field at fault.</summary>
+	internal static bool TryBind<TArguments>(JsonElement? json, out TArguments? arguments, out string? error)
+	{
+		arguments = default;
+		error = null;
+
+		JsonElement element = json is { ValueKind: not (JsonValueKind.Null or JsonValueKind.Undefined) } given ? given : s_emptyObject;
+
+		if (element.ValueKind != JsonValueKind.Object)
+		{
+			error = $"Invalid arguments: the arguments must be a JSON object, and this is {DescribeKind(element.ValueKind)}.";
+			return false;
+		}
+
+		try
+		{
+			arguments = element.Deserialize<TArguments>(s_options);
+			return true;
+		}
+		catch (JsonException exception)
+		{
+			error = DescribeBindingFailure(exception);
+			return false;
+		}
+	}
+
+	private static JsonSerializerOptions CreateOptions()
+	{
+		var options = new JsonSerializerOptions
+		{
+			PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+			PropertyNameCaseInsensitive = true,
+			NumberHandling = JsonNumberHandling.Strict,
+			UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+			RespectNullableAnnotations = true,
+			RespectRequiredConstructorParameters = true,
+			TypeInfoResolver = new DefaultJsonTypeInfoResolver(),
+			Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false) },
+		};
+
+		options.MakeReadOnly();
+
+		return options;
+	}
+
+	// A description on a member describes the property node, and one on a type describes the root or a nested object.
+	private static JsonNode AddDescription(JsonSchemaExporterContext context, JsonNode schema)
+	{
+		DescriptionAttribute? description = context.PropertyInfo is { } property
+			? property.AttributeProvider?.GetCustomAttributes(typeof(DescriptionAttribute), inherit: false).OfType<DescriptionAttribute>().FirstOrDefault()
+			: context.TypeInfo.Type.GetCustomAttribute<DescriptionAttribute>(inherit: false);
+
+		if (description is null)
+			return schema;
+
+		// A member with a converter of its own reads as the boolean schema true, which holds no description, so the description becomes the schema.
+		JsonObject node = schema as JsonObject ?? new JsonObject();
+
+		node["description"] = description.Description;
+
+		return node;
+	}
+
+	// The message of the serializer ends in the position of the failure, which names a byte offset and no field, so it is cut and the path is used.
+	private static string DescribeBindingFailure(JsonException exception)
+	{
+		string message = exception.Message;
+		int position = message.IndexOf(" Path: ", StringComparison.Ordinal);
+
+		if (position >= 0)
+			message = message[..position];
+
+		string? field = exception.Path is { Length: > 2 } path && path.StartsWith("$.", StringComparison.Ordinal) ? path[2..] : null;
+
+		return field is null ? $"Invalid arguments: {message}" : $"Invalid argument '{field}': {message}";
+	}
+
+	private static string DescribeKind(JsonValueKind kind) =>
+		kind switch
+		{
+			JsonValueKind.Array => "an array",
+			JsonValueKind.String => "a string",
+			JsonValueKind.Number => "a number",
+			_ => "a boolean",
+		};
+}

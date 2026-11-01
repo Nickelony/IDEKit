@@ -43,6 +43,10 @@
 		<Project Path="src/Toolkit/Nickelony.Toolkit.Subprocess/Nickelony.Toolkit.Subprocess.csproj" />
 	</Folder>
 
+	<Folder Name="/src/Toolkit/Commands/">
+		<Project Path="src/Toolkit/Commands/Nickelony.Toolkit.Commands/Nickelony.Toolkit.Commands.csproj" />
+	</Folder>
+
 	<Folder Name="/src/Toolkit/KeyBindings/">
 		<Project Path="src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Avalonia/Nickelony.Toolkit.KeyBindings.Avalonia.csproj" />
 		<Project Path="src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Wpf/Nickelony.Toolkit.KeyBindings.Wpf.csproj" />
@@ -106,6 +110,10 @@
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.FuzzyMatching.Tests/Nickelony.Toolkit.FuzzyMatching.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.LocalPaths.Tests/Nickelony.Toolkit.LocalPaths.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.Subprocess.Tests/Nickelony.Toolkit.Subprocess.Tests.csproj" />
+	</Folder>
+
+	<Folder Name="/tests/Toolkit/Commands/">
+		<Project Path="tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Tests/Nickelony.Toolkit.Commands.Tests.csproj" />
 	</Folder>
 
 	<Folder Name="/tests/Toolkit/KeyBindings/">

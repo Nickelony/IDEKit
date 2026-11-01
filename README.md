@@ -7,7 +7,7 @@ so a package is placed by what it is for, and a host takes only the families it 
 | --- | --- | --- |
 | `Nickelony.CodeKit` | it only means something next to a code editor | The text model, the engine-free editor logic, the language-feature contracts and controllers, Markdown and TextMate support, the document store, and the WPF and Avalonia editor bindings. |
 | `Nickelony.Lsp` | it speaks the Language Server Protocol | The message types, a client, a provider framework, and ready Lua and Roslyn language packages. |
-| `Nickelony.Toolkit` | it is useful to an application with no code editor, such as a 3D map editor | Key bindings, a quick pick for a command palette or a quick open, fuzzy matching, file watching, async coordination, local-path rules and a process runner. |
+| `Nickelony.Toolkit` | it is useful to an application with no code editor, such as a 3D map editor | Typed commands, key bindings, a quick pick for a command palette or a quick open, fuzzy matching, file watching, async coordination, local-path rules and a process runner. |
 
 No family has a meta-package. Reference the top package of the feature you use and NuGet brings the rest: for
 example, `Nickelony.CodeKit.LanguageFeatures.Wpf` alone brings the editor stack. The
@@ -229,7 +229,7 @@ names the package a common host references. Each package name links to its folde
 
 | Group | Packages | Purpose |
 |---|---|---|
-| **Command surface** (UI-framework-neutral) | [`Nickelony.Toolkit.KeyBindings`](src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/), [`Nickelony.Toolkit.KeyBindings.Wpf`](src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Wpf/), [`Nickelony.Toolkit.KeyBindings.Avalonia`](src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Avalonia/) | Command catalog, key bindings, persisted overrides, validation, rebinding, and key dispatch for any application with a command surface. |
+| **Command surface** (UI-framework-neutral) | [`Nickelony.Toolkit.Commands`](src/Toolkit/Commands/Nickelony.Toolkit.Commands/), [`Nickelony.Toolkit.KeyBindings`](src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/), [`Nickelony.Toolkit.KeyBindings.Wpf`](src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Wpf/), [`Nickelony.Toolkit.KeyBindings.Avalonia`](src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Avalonia/) | Typed commands with JSON arguments, a generated parameter schema and a runner, and key bindings with a command catalog, persisted overrides, validation, rebinding, and key dispatch, for any application with a command surface. |
 | **Quick pick** (UI-framework-neutral) | [`Nickelony.Toolkit.QuickPick`](src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick/), [`Nickelony.Toolkit.QuickPick.Wpf`](src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Wpf/), [`Nickelony.Toolkit.QuickPick.Avalonia`](src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Avalonia/), [`Nickelony.Toolkit.QuickPick.Files`](src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Files/), [`Nickelony.Toolkit.FuzzyMatching`](src/Toolkit/Nickelony.Toolkit.FuzzyMatching/) | A command palette or a quick open for any application: the controller, its WPF and Avalonia windows, the file list of a quick open, and the fuzzy matching it ranks with. |
 | **Leaves** (no editor) | [`Nickelony.Toolkit.AsyncCoordination`](src/Toolkit/Nickelony.Toolkit.AsyncCoordination/), [`Nickelony.Toolkit.LocalPaths`](src/Toolkit/Nickelony.Toolkit.LocalPaths/), [`Nickelony.Toolkit.FileWatching`](src/Toolkit/Nickelony.Toolkit.FileWatching/), [`Nickelony.Toolkit.Subprocess`](src/Toolkit/Nickelony.Toolkit.Subprocess/) | Latest-wins request gates, debouncing and a UI-dispatcher contract, path normalization with case-aware path comparison, debounced file watching, and a batch process runner, for any application. |
 
@@ -301,6 +301,7 @@ Toolkit packages:
   Toolkit.AsyncCoordination             no references
   Toolkit.FuzzyMatching                 no references
   Toolkit.Subprocess                    no references
+  Toolkit.Commands                      -> Toolkit.AsyncCoordination, System.Text.Json
   Toolkit.FileWatching                  -> Toolkit.LocalPaths, Logging
 
 Toolkit key-binding packages:

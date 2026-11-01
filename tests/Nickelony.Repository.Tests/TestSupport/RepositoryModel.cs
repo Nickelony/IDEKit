@@ -18,6 +18,7 @@ internal static class RepositoryModel
 	private static readonly string[] s_flatNamespaceFolders =
 	[
 		"src/Lsp/",
+		"src/Toolkit/Commands/",
 		"src/Toolkit/KeyBindings/",
 		"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick/",
 		"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Wpf/",
