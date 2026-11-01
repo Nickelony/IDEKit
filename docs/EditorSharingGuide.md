@@ -22,7 +22,7 @@ Prefer A, then B, then C. Lever A removes the duplicate type entirely; lever B r
 file; lever C leaves both files and removes only the repeated text.
 
 A type moves down a tier when it names no engine type. The [one-home
-rule](ArchitectureGuide.md#one-home-for-a-rule) says when engine-free source stays linked instead.
+rule](ArchitectureGuide.md#one-home-for-a-rule) says where a rule that a standalone family needs lives.
 
 Lever A extends to shared helpers:
 
@@ -30,14 +30,11 @@ Lever A extends to shared helpers:
   hold it; `Nickelony.IDEKit.Markdown` is the worked example
   ([tier model](EditorBindingGuide.md#1-the-tier-model-and-dependency-direction)).
 - An engine-free helper that several packages need becomes public API of the lowest package they reference,
-  with a direct test: `NumericValidation` is `Core.Validation`, `TextMatchProbe` is `Core.Text`,
-  `CallbackContainment` is `Core.Callbacks`, `ActionSubscription` is `Core.Notifications`, and `DispatcherDebouncer` and
-  `StopGate` are `Core.Threading`.
-- A Core primitive that a standalone family needs as well keeps its public type in Core and compiles from
-  `shared/Primitives/`.
-- The `#if QUICKPICKFAMILY` header of such a primitive selects the slice namespace and `public` for Core, and the
-  flat `Nickelony.QuickPick` namespace and `internal` for the family; the tests of Core cover the one body
-  ([one home for a rule](ArchitectureGuide.md#one-home-for-a-rule)).
+  with a direct test: `NumericValidation` is `Core.Validation`, `TextMatchProbe` is `Core.Text`, and
+  `ActionSubscription` is `Core.Notifications`.
+- A helper that a package outside IDEKit needs as well lives in a leaf package of `Nickelony.Toolkit.*` that both
+  reference, with its own tests: `CallbackContainment`, `DispatcherDebouncer` and `StopGate` are in
+  `Nickelony.Toolkit.AsyncCoordination` ([one home for a rule](ArchitectureGuide.md#one-home-for-a-rule)).
 - A helper that only the language-features bindings use, such as `CompletionWindowSizing`, is editor source of its
   slice: it sits in `shared/Editor.LanguageFeatures/Completion/` and declares the binding namespace in its `#if`
   header.
@@ -74,7 +71,7 @@ Placement rules a new binding follows:
   parameter (the show action of `CompletionWindowPresenter`), and a click that a test cannot position goes
   through `LineStatusIconMarginBase.TryHandleClickAt`, which the press handler calls too.
 - Shared controller code holds the dispatcher only as the neutral `IUiDispatcher` and debounces through
-  `DispatcherDebouncer` of `Core.Threading`. A controller that serves a text area, or the factory of a neutral
+  `DispatcherDebouncer` of `Nickelony.Toolkit.AsyncCoordination.Threading`. A controller that serves a text area, or the factory of a neutral
   one, adapts the text area's dispatcher once, with `UiDispatcher.From`, so no controller field or parameter
   names a toolkit dispatcher type.
 - `BrushAndPenFactory` is a fork per base binding (step 7 of section 2): its body diverges throughout, so each

@@ -2,7 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Nickelony.IDEKit.Core.Text;
-using Nickelony.IDEKit.Core.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.IDEKit.LanguageFeatures.Completion;
 using Nickelony.IDEKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.IDEKit.LanguageFeatures.Controllers.Completion.Commit;

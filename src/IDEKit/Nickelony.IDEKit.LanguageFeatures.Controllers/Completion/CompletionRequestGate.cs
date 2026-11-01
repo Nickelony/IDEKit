@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using Nickelony.IDEKit.Core.Requests;
-using Nickelony.IDEKit.Core.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Requests;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.IDEKit.LanguageFeatures.Controllers.Completion;
 

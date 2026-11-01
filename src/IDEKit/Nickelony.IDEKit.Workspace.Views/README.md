@@ -11,7 +11,7 @@ dotnet add package Nickelony.IDEKit.Workspace.Views --prerelease
 ```
 
 ```csharp
-using Nickelony.IDEKit.Core.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.IDEKit.Workspace.Documents;
 using Nickelony.IDEKit.Workspace.FileSystem;
 using Nickelony.IDEKit.Workspace.Views;
@@ -53,7 +53,7 @@ A host derives its editor view from `WorkspaceDocumentTextViewBase`, calls `Hand
 the editor text, and implements its abstract members:
 
 ```csharp
-using Nickelony.IDEKit.Core.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.IDEKit.Workspace.Views;
 
 public sealed class MyDocumentView : WorkspaceDocumentTextViewBase

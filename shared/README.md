@@ -11,7 +11,7 @@ gives the reason.
 ## Homes
 
 Each folder below is one home. A file that differs by engine or family reads the define of its row in an `#if`
-header, which selects the toolkit `using`, the namespace and, for `Primitives/`, the visibility.
+header, which selects the toolkit `using` and the namespace.
 
 | Home | Compiled by | Define |
 | --- | --- | --- |
@@ -20,7 +20,6 @@ header, which selects the toolkit `using`, the namespace and, for `Primitives/`,
 | `Editor.Markdown/` | `Nickelony.IDEKit.AvalonEdit.Markdown`, `Nickelony.IDEKit.AvaloniaEdit.Markdown` | `AVALONIAEDIT` |
 | `Editor.TextMate/` | `Nickelony.IDEKit.AvalonEdit.TextMate`, `Nickelony.IDEKit.AvaloniaEdit.TextMate` | `AVALONIAEDIT` |
 | `KeyBindings/` | `Nickelony.KeyBindings.Wpf`, `Nickelony.KeyBindings.Avalonia` | `AVALONIAKEYBINDINGS` |
-| `Primitives/` | `Nickelony.IDEKit.Core`, `Nickelony.QuickPick` | `QUICKPICKFAMILY` |
 | `QuickPick/` | `Nickelony.QuickPick.Wpf`, `Nickelony.QuickPick.Avalonia` | `AVALONIAQUICKPICK` |
 | `Samples/` | `Nickelony.Samples.Wpf`, `Nickelony.Samples.Avalonia` | `AVALONIAEDIT` |
 | `docs/` | no project | none |
@@ -35,6 +34,3 @@ so the prose that two bindings repeat has one home. No project compiles the fold
 - **`AVALONIAKEYBINDINGS`** and **`AVALONIAQUICKPICK`** are defined by the project file of
   `Nickelony.KeyBindings.Avalonia` and of `Nickelony.QuickPick.Avalonia`. Their families state no editor engine,
   because they reference no editor.
-- **`QUICKPICKFAMILY`** is defined by the project file of `Nickelony.QuickPick`, which references no Core package.
-  With it, a file of `Primitives/` declares the flat `Nickelony.QuickPick` namespace and its types are `internal`.
-  Without it, in Core, the types are public and sit in the slice namespace that their folder spells.

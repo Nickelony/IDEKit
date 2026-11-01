@@ -1,5 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
-using Nickelony.IDEKit.Core.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.LanguageServer.Provider;
 

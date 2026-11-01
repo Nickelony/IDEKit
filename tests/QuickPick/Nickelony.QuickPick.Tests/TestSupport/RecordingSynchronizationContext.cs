@@ -1,9 +1,15 @@
 namespace Nickelony.QuickPick.Tests;
 
 /// <summary>A synchronization context that queues a post for the test to run, so a test states when work reaches the owner thread.</summary>
+/// <remarks>A sent call runs inline on the calling thread, and the context counts it.</remarks>
 internal sealed class RecordingSynchronizationContext : SynchronizationContext
 {
 	private readonly List<Action> _posted = [];
+
+	private int _sentCount;
+
+	/// <summary>The number of sent calls, which run inline on the sending thread.</summary>
+	public int SentCount => Volatile.Read(ref _sentCount);
 
 	/// <summary>The exception a post throws, or <see langword="null"/> to queue the post.</summary>
 	public Exception? PostFault { get; set; }
@@ -25,6 +31,12 @@ internal sealed class RecordingSynchronizationContext : SynchronizationContext
 
 		lock (_posted)
 			_posted.Add(() => d(state));
+	}
+
+	public override void Send(SendOrPostCallback d, object? state)
+	{
+		Interlocked.Increment(ref _sentCount);
+		d(state);
 	}
 
 	/// <summary>Runs the queued posts on the calling thread, in order.</summary>

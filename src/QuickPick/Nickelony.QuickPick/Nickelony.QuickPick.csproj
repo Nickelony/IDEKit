@@ -7,7 +7,6 @@
 		<PackageTags>quick-pick;command-palette;quick-open;fuzzy-matching;nickelony</PackageTags>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<WarningsAsErrors>RS0016;RS0017</WarningsAsErrors>
-		<DefineConstants>$(DefineConstants);QUICKPICKFAMILY</DefineConstants>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -16,11 +15,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\Matching\Nickelony.Matching\Nickelony.Matching.csproj" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<!-- QUICKPICKFAMILY makes these files declare the family's namespace and internal types, because the family references no Core package. -->
-		<Compile Include="..\..\..\shared\Primitives\**\*.cs" LinkBase="." />
+		<ProjectReference Include="..\..\Toolkit\Nickelony.Toolkit.AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

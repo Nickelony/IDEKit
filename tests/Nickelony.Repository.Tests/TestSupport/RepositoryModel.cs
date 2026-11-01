@@ -16,6 +16,9 @@ internal static class RepositoryModel
 	// The folders of the families whose packages declare one flat namespace each.
 	private static readonly string[] s_flatNamespaceFolders = ["src/LanguageServer/", "src/KeyBindings/", "src/QuickPick/", "src/Matching/", "src/Toolkit/"];
 
+	// The packages inside those folders that declare one namespace per slice instead, each slice mirroring a folder.
+	private static readonly string[] s_sliceNamespacePackages = ["src/Toolkit/Nickelony.Toolkit.AsyncCoordination/"];
+
 	private static readonly Lazy<IReadOnlyList<ProjectFile>> s_projects = new(LoadProjects);
 
 	private static readonly Lazy<IReadOnlyList<ProjectFile>> s_languagePackages = new(FindLanguagePackages);
@@ -51,7 +54,6 @@ internal static class RepositoryModel
 		new(Folder: "shared/Editor.TextMate", Kind: SharedHomeKind.Editor, Suffix: ".TextMate", FolderDerived: true),
 
 		new(Folder: "shared/KeyBindings", Kind: SharedHomeKind.KeyBindings, Suffix: "", FolderDerived: true),
-		new(Folder: "shared/Primitives", Kind: SharedHomeKind.Primitive, Suffix: "", FolderDerived: true, SelectsVisibility: true),
 		new(Folder: "shared/QuickPick", Kind: SharedHomeKind.QuickPick, Suffix: "", FolderDerived: true),
 		new(Folder: "shared/Samples", Kind: SharedHomeKind.Neutral, Suffix: "Nickelony.Samples", FolderDerived: false),
 		new(Folder: $"{SharedTreesFolder}/Editor.Tests", Kind: SharedHomeKind.Editor, Suffix: ".Tests", FolderDerived: false),
@@ -138,14 +140,15 @@ internal static class RepositoryModel
 	internal static IReadOnlyList<ProjectFile> LanguagePackages => s_languagePackages.Value;
 
 	/// <summary>
-	/// The libraries that declare one flat namespace per package: the LanguageServer, KeyBindings, QuickPick, Matching and Toolkit families.
+	/// The libraries that declare one flat namespace per package: the LanguageServer, KeyBindings, QuickPick, Matching and Toolkit families, except a package that declares one namespace per slice.
 	/// </summary>
 	/// <remarks>Reading the list fails when the folder of a family holds no library.</remarks>
 	internal static IReadOnlyList<ProjectFile> FlatNamespacePackages => s_flatNamespacePackages.Value;
 
-	/// <summary>Reports whether a repository path lies in a family whose packages declare one flat namespace each.</summary>
+	/// <summary>Reports whether a repository path lies in a package that declares one flat namespace.</summary>
 	internal static bool IsFlatNamespacePath(string relativePath) =>
-		s_flatNamespaceFolders.Any(folder => relativePath.StartsWith(folder, StringComparison.Ordinal));
+		s_flatNamespaceFolders.Any(folder => relativePath.StartsWith(folder, StringComparison.Ordinal))
+		&& !s_sliceNamespacePackages.Any(package => relativePath.StartsWith(package, StringComparison.Ordinal));
 
 	/// <summary>The namespaces that the sources of a project declare, under the project's own symbols.</summary>
 	internal static IReadOnlyList<string> DeclaredNamespaces(ProjectFile project)

@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/LanguageServer/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The package references only `Nickelony.Matching` and draws nothing, so a host with no editor, such as a 3D view, takes a command palette with `Nickelony.KeyBindings` and a window package: `Nickelony.QuickPick.Wpf` or `Nickelony.QuickPick.Avalonia`.
+The package references only `Nickelony.Matching` and `Nickelony.Toolkit.AsyncCoordination`, and it draws nothing, so a host with no editor, such as a 3D view, takes a command palette with `Nickelony.KeyBindings` and a window package: `Nickelony.QuickPick.Wpf` or `Nickelony.QuickPick.Avalonia`.
 
 ## Getting started
 

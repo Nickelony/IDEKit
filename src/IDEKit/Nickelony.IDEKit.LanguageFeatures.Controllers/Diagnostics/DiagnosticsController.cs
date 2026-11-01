@@ -1,9 +1,9 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using Nickelony.IDEKit.Core.Callbacks;
-using Nickelony.IDEKit.Core.Requests;
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
+using Nickelony.Toolkit.AsyncCoordination.Requests;
 using Nickelony.IDEKit.Core.Text;
-using Nickelony.IDEKit.Core.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.IDEKit.LanguageFeatures.Diagnostics;
 
 namespace Nickelony.IDEKit.LanguageFeatures.Controllers.Diagnostics;

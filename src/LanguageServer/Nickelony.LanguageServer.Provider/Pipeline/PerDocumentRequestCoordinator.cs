@@ -1,4 +1,4 @@
-using Nickelony.IDEKit.Core.Requests;
+using Nickelony.Toolkit.AsyncCoordination.Requests;
 
 namespace Nickelony.LanguageServer.Provider;
 

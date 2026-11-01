@@ -94,6 +94,8 @@ The same editor feature exists in every editor binding, so keep it single-source
 
 - Engine-free logic lives in `Nickelony.IDEKit.Core` / `Nickelony.IDEKit.LanguageFeatures`, or - when it needs
   a dependency `Core` must not take - in a Core-adjacent neutral package such as `Nickelony.IDEKit.Markdown`.
+  Logic that a package outside IDEKit needs as well lives in a `Nickelony.Toolkit.*` leaf that both reference, such
+  as `Nickelony.Toolkit.AsyncCoordination`, and never in source that both compile.
 - A file that is identical modulo the engine namespace is shared, not copied: one body under `shared/Editor/`
   (or `shared/Editor.LanguageFeatures/`, `shared/Editor.Markdown/`, `shared/Editor.TextMate/`) is linked into
   each binding, with an `#if AVALONIAEDIT` header selecting the engine `using` and the file-scoped namespace.
@@ -101,8 +103,7 @@ The same editor feature exists in every editor binding, so keep it single-source
   `<EditorEngine>Avalonia</EditorEngine>`, and `Directory.Build.targets` defines `AVALONIAEDIT` for Avalonia, so
   no project defines it by hand. The Avalonia key-binding adapter defines `AVALONIAKEYBINDINGS`, which selects the
   namespace of `shared/KeyBindings` the same way, and the Avalonia quick-pick package defines `AVALONIAQUICKPICK`
-  for `shared/QuickPick`. `Nickelony.QuickPick` defines `QUICKPICKFAMILY`, which compiles `shared/Primitives` as
-  internal types of that family, because the family references no Core package.
+  for `shared/QuickPick`.
 - Where the presentation layer genuinely differs (Avalonia has no `FlowDocument`), share the engine-neutral
   half behind an internal model and let each binding keep a thin emitter.
 - Documentation that repeats across bindings is shared from one home: `<inheritdoc/>` from a

@@ -62,8 +62,13 @@ public sealed class MemberModifierGuardTests
 		"null guards in non-public members",
 
 		(
-			"shared/Primitives/Requests/LatestRequestGate.cs: LatestRequestGate.RunCoreAsync",
+			"src/Toolkit/Nickelony.Toolkit.AsyncCoordination/Requests/LatestRequestGate.cs: LatestRequestGate.RunCoreAsync",
 			"The public entry points forward to this asynchronous member, so the guard faults the task they return."
+		),
+
+		(
+			"src/QuickPick/Nickelony.QuickPick/Threading/QuickPickDispatcher.cs: QuickPickDispatcher.*",
+			"The internal class implements IUiDispatcher, whose contract rejects a null callback."
 		),
 
 		(
@@ -185,12 +190,7 @@ public sealed class MemberModifierGuardTests
 		{
 			SourceFile source = RepositoryModel.Source(path);
 
-			// A type of a visibility-selecting home is public where it is published, and the internal copy in the family keeps the same member
-			// modifiers, so only the public variant is read.
-			IEnumerable<SyntaxTree> trees =
-				RepositoryModel.SharedHomeOf(path)?.SelectsVisibility == true ? [source.Tree()] : source.TreesOfEveryBranch([]);
-
-			foreach (SyntaxTree tree in trees)
+			foreach (SyntaxTree tree in source.TreesOfEveryBranch([]))
 				roots.Add((path, tree.GetRoot()));
 		}
 

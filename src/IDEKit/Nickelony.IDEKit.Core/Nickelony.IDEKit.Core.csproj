@@ -19,11 +19,6 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<!-- The primitives live in shared/Primitives, where the standalone quick-pick family compiles them as internal types of its own. -->
-		<Compile Include="..\..\..\shared\Primitives\**\*.cs" LinkBase="." />
-	</ItemGroup>
-
-	<ItemGroup>
 		<None Include="README.md" Pack="true" PackagePath="\" />
 		<None Include="..\..\..\icons\$(PackageIcon)" Pack="true" PackagePath="\" />
 	</ItemGroup>

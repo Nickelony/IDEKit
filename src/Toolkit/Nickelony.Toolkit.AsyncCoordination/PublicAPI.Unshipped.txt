@@ -1,0 +1,82 @@
+#nullable enable
+Nickelony.Toolkit.AsyncCoordination.Callbacks.CallbackContainment
+Nickelony.Toolkit.AsyncCoordination.Requests.KeyedLatestRequestGate<TKey>
+Nickelony.Toolkit.AsyncCoordination.Requests.KeyedLatestRequestGate<TKey>.Begin(TKey key, System.Threading.CancellationToken cancellationToken) -> Nickelony.Toolkit.AsyncCoordination.Requests.KeyedRequestLease<TKey>
+Nickelony.Toolkit.AsyncCoordination.Requests.KeyedLatestRequestGate<TKey>.Cancel(TKey key) -> void
+Nickelony.Toolkit.AsyncCoordination.Requests.KeyedLatestRequestGate<TKey>.CancelAll() -> void
+Nickelony.Toolkit.AsyncCoordination.Requests.KeyedLatestRequestGate<TKey>.KeyedLatestRequestGate(System.Collections.Generic.IEqualityComparer<TKey>! comparer) -> void
+Nickelony.Toolkit.AsyncCoordination.Requests.KeyedRequestLease<TKey>
+Nickelony.Toolkit.AsyncCoordination.Requests.KeyedRequestLease<TKey>.CancellationToken.get -> System.Threading.CancellationToken
+Nickelony.Toolkit.AsyncCoordination.Requests.KeyedRequestLease<TKey>.Dispose() -> void
+Nickelony.Toolkit.AsyncCoordination.Requests.KeyedRequestLease<TKey>.KeyedRequestLease() -> void
+Nickelony.Toolkit.AsyncCoordination.Requests.LatestRequestGate
+Nickelony.Toolkit.AsyncCoordination.Requests.LatestRequestGate.BeginRequest() -> Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle
+Nickelony.Toolkit.AsyncCoordination.Requests.LatestRequestGate.CanPublish(Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle request) -> bool
+Nickelony.Toolkit.AsyncCoordination.Requests.LatestRequestGate.CancelPendingRequest() -> void
+Nickelony.Toolkit.AsyncCoordination.Requests.LatestRequestGate.Invalidate() -> void
+Nickelony.Toolkit.AsyncCoordination.Requests.LatestRequestGate.InvalidateIf(System.Func<bool>! canInvalidate) -> void
+Nickelony.Toolkit.AsyncCoordination.Requests.LatestRequestGate.IsCurrent(Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle request) -> bool
+Nickelony.Toolkit.AsyncCoordination.Requests.LatestRequestGate.LatestRequestGate() -> void
+Nickelony.Toolkit.AsyncCoordination.Requests.LatestRequestGate.RunAsync<TState, TResult>(TState state, System.Func<TState, System.Threading.CancellationToken, System.Threading.Tasks.Task<TResult>!>! computeAsync, System.Func<TState, TResult, bool>! canApply, System.Action<TResult>! apply, bool continueOnCapturedContext = true, System.Action<System.Exception!>? onFailure = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome>!
+Nickelony.Toolkit.AsyncCoordination.Requests.LatestRequestGate.RunIfAsync<TState, TResult>(System.Func<bool>! canAdmit, TState state, System.Func<TState, System.Threading.CancellationToken, System.Threading.Tasks.Task<TResult>!>! computeAsync, System.Func<TState, TResult, bool>! canApply, System.Action<TResult>! apply, bool continueOnCapturedContext = true, System.Action<System.Exception!>? onFailure = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome>!
+Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle
+Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle.CancellationToken.get -> System.Threading.CancellationToken
+Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle.Equals(Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle other) -> bool
+Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle.RequestHandle() -> void
+Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle.RequestId.get -> long
+Nickelony.Toolkit.AsyncCoordination.Requests.RequestLifetime
+Nickelony.Toolkit.AsyncCoordination.Requests.RequestLifetime.AdvanceGeneration() -> int
+Nickelony.Toolkit.AsyncCoordination.Requests.RequestLifetime.CancelAndInvalidate() -> void
+Nickelony.Toolkit.AsyncCoordination.Requests.RequestLifetime.CancelInFlightRequest() -> void
+Nickelony.Toolkit.AsyncCoordination.Requests.RequestLifetime.Dispose() -> void
+Nickelony.Toolkit.AsyncCoordination.Requests.RequestLifetime.InvalidateRequests() -> void
+Nickelony.Toolkit.AsyncCoordination.Requests.RequestLifetime.IsCurrent(int generation) -> bool
+Nickelony.Toolkit.AsyncCoordination.Requests.RequestLifetime.IsDisposed.get -> bool
+Nickelony.Toolkit.AsyncCoordination.Requests.RequestLifetime.LifetimeToken.get -> System.Threading.CancellationToken
+Nickelony.Toolkit.AsyncCoordination.Requests.RequestLifetime.RequestLifetime() -> void
+Nickelony.Toolkit.AsyncCoordination.Requests.RequestLifetime.RunAsync<TState, TResult>(TState state, System.Func<TState, System.Threading.CancellationToken, System.Threading.Tasks.Task<TResult>!>! computeAsync, System.Action<TResult>! apply, System.Action<System.Exception!>? onFailure = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome>!
+Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome
+Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome.Canceled = 2 -> Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome
+Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome.Completed = 1 -> Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome
+Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome.RejectedByCurrentState = 4 -> Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome
+Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome.Superseded = 3 -> Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome
+Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome.Unknown = 0 -> Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome
+Nickelony.Toolkit.AsyncCoordination.Threading.DispatcherDebouncer
+Nickelony.Toolkit.AsyncCoordination.Threading.DispatcherDebouncer.Arm(System.Action! callback) -> void
+Nickelony.Toolkit.AsyncCoordination.Threading.DispatcherDebouncer.Arm(System.Action! callback, System.TimeSpan delay) -> void
+Nickelony.Toolkit.AsyncCoordination.Threading.DispatcherDebouncer.Cancel() -> void
+Nickelony.Toolkit.AsyncCoordination.Threading.DispatcherDebouncer.DispatcherDebouncer(System.TimeSpan delay, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher) -> void
+Nickelony.Toolkit.AsyncCoordination.Threading.DispatcherDebouncer.Dispose() -> void
+Nickelony.Toolkit.AsyncCoordination.Threading.DispatcherDebouncer.IsPending.get -> bool
+Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher
+Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher.CheckAccess() -> bool
+Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher.Invoke(System.Action! callback) -> void
+Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher.Invoke<TResult>(System.Func<TResult>! callback) -> TResult
+Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher.InvokeAsync(System.Action! callback) -> System.Threading.Tasks.Task!
+Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher.Post(System.Action! callback, Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority priority = Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority.Normal) -> void
+Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher.Schedule(System.TimeSpan delay, System.Action! callback) -> System.IDisposable!
+Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher.VerifyAccess() -> void
+Nickelony.Toolkit.AsyncCoordination.Threading.StopGate<TOperation>
+Nickelony.Toolkit.AsyncCoordination.Threading.StopGate<TOperation>.Admit(TOperation! operation, object! owner) -> void
+Nickelony.Toolkit.AsyncCoordination.Threading.StopGate<TOperation>.Carry(System.Action! action) -> System.Action!
+Nickelony.Toolkit.AsyncCoordination.Threading.StopGate<TOperation>.Complete(TOperation! operation) -> void
+Nickelony.Toolkit.AsyncCoordination.Threading.StopGate<TOperation>.IsStopping.get -> bool
+Nickelony.Toolkit.AsyncCoordination.Threading.StopGate<TOperation>.RecordStopTask(System.Threading.Tasks.Task! stopTask) -> void
+Nickelony.Toolkit.AsyncCoordination.Threading.StopGate<TOperation>.StopGate(object! syncRoot) -> void
+Nickelony.Toolkit.AsyncCoordination.Threading.StopGate<TOperation>.StopGate(object! syncRoot, bool stopWaitsForOperations) -> void
+Nickelony.Toolkit.AsyncCoordination.Threading.StopGate<TOperation>.ThrowIfStopping(object! owner) -> void
+Nickelony.Toolkit.AsyncCoordination.Threading.StopGate<TOperation>.TryBeginStop(out System.Threading.Tasks.Task? stopTask, out System.Collections.Generic.IReadOnlyList<TOperation!>! operations) -> bool
+Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority
+Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority.Background = 0 -> Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority
+Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority.ContextIdle = 1 -> Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority
+Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority.Normal = 2 -> Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority
+Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority.Render = 3 -> Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority
+override Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle.GetHashCode() -> int
+static Nickelony.Toolkit.AsyncCoordination.Callbacks.CallbackContainment.Invoke<TResult>(System.Func<TResult>! callback, TResult fallbackValue, System.Action<System.Exception!>! reportFault) -> TResult
+static Nickelony.Toolkit.AsyncCoordination.Callbacks.CallbackContainment.TryRun(System.Action! callback, System.Action<System.Exception!>! reportFault) -> bool
+static Nickelony.Toolkit.AsyncCoordination.Callbacks.CallbackContainment.TryRun<TResult>(System.Func<TResult>! callback, System.Action<System.Exception!>! reportFault, out TResult result) -> bool
+static Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle.None.get -> Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle
+static Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle.operator !=(Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle left, Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle right) -> bool
+static Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle.operator ==(Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle left, Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle right) -> bool
+~override Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle.Equals(object obj) -> bool
+~override Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle.ToString() -> string

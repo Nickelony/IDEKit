@@ -1,6 +1,6 @@
 using System.Runtime.ExceptionServices;
 using Nickelony.Toolkit.LocalPaths;
-using Nickelony.IDEKit.Core.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.IDEKit.Workspace.Documents;
 using Nickelony.IDEKit.Workspace.FileSystem;
 

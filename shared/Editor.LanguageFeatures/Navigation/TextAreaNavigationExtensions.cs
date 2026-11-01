@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Nickelony.IDEKit.Core.Navigation;
 using Nickelony.IDEKit.Core.Text;
-using Nickelony.IDEKit.Core.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.IDEKit.LanguageFeatures.Controllers.Hover;
 using Nickelony.IDEKit.LanguageFeatures.Controllers.Navigation;
 using Nickelony.IDEKit.LanguageFeatures.Hover;

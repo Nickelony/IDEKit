@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
+
 namespace Nickelony.QuickPick;
 
 /// <summary>Keeps the recently accepted keys of each mode: the latest first, each key once, at most a fixed number per mode.</summary>

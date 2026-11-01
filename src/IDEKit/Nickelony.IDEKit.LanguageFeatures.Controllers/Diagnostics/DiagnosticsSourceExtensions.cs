@@ -1,4 +1,4 @@
-using Nickelony.IDEKit.Core.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.IDEKit.LanguageFeatures.Diagnostics;
 
 namespace Nickelony.IDEKit.LanguageFeatures.Controllers.Diagnostics;

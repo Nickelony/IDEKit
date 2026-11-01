@@ -54,6 +54,7 @@
 	</Folder>
 
 	<Folder Name="/src/Toolkit/">
+		<Project Path="src/Toolkit/Nickelony.Toolkit.AsyncCoordination/Nickelony.Toolkit.AsyncCoordination.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.LocalPaths/Nickelony.Toolkit.LocalPaths.csproj" />
 	</Folder>
 
@@ -126,6 +127,7 @@
 	</Folder>
 
 	<Folder Name="/tests/Toolkit/">
+		<Project Path="tests/Toolkit/Nickelony.Toolkit.AsyncCoordination.Tests/Nickelony.Toolkit.AsyncCoordination.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.LocalPaths.Tests/Nickelony.Toolkit.LocalPaths.Tests.csproj" />
 	</Folder>
 </Solution>

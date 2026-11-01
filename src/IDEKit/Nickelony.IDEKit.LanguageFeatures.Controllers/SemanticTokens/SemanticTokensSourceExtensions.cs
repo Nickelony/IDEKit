@@ -1,4 +1,4 @@
-using Nickelony.IDEKit.Core.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.IDEKit.LanguageFeatures.SemanticTokens;
 
 namespace Nickelony.IDEKit.LanguageFeatures.Controllers.SemanticTokens;

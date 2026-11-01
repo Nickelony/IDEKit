@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
+
 namespace Nickelony.QuickPick;
 
 /// <summary>Tracks which provider previewed which item, so a session pairs every preview with one cancel or one accept.</summary>

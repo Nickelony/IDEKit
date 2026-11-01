@@ -1,5 +1,5 @@
 using System.IO;
-using Nickelony.IDEKit.Core.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.IDEKit.FileWatching;
 using Nickelony.IDEKit.LanguageFeatures.Editing;
 using Nickelony.IDEKit.LanguageFeatures.Synchronization;

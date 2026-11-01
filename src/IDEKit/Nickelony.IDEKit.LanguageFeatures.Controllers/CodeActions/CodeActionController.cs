@@ -1,10 +1,10 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using Nickelony.IDEKit.Core.Callbacks;
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.IDEKit.Core.LineStatus;
 using Nickelony.IDEKit.Core.Notifications;
-using Nickelony.IDEKit.Core.Requests;
-using Nickelony.IDEKit.Core.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Requests;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.IDEKit.LanguageFeatures.CodeActions;
 
 namespace Nickelony.IDEKit.LanguageFeatures.Controllers.CodeActions;

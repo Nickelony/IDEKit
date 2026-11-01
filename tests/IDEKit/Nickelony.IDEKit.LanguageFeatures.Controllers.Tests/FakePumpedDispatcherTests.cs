@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using Nickelony.IDEKit.Core.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.IDEKit.LanguageFeatures.Controllers.Tests;
 

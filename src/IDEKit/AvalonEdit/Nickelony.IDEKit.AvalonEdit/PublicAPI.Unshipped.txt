@@ -152,7 +152,7 @@ Nickelony.IDEKit.AvalonEdit.Threading.UiDispatcher.CheckAccess() -> bool
 Nickelony.IDEKit.AvalonEdit.Threading.UiDispatcher.Invoke(System.Action! callback) -> void
 Nickelony.IDEKit.AvalonEdit.Threading.UiDispatcher.Invoke<TResult>(System.Func<TResult>! callback) -> TResult
 Nickelony.IDEKit.AvalonEdit.Threading.UiDispatcher.InvokeAsync(System.Action! callback) -> System.Threading.Tasks.Task!
-Nickelony.IDEKit.AvalonEdit.Threading.UiDispatcher.Post(System.Action! callback, Nickelony.IDEKit.Core.Threading.UiDispatcherPriority priority = Nickelony.IDEKit.Core.Threading.UiDispatcherPriority.Normal) -> void
+Nickelony.IDEKit.AvalonEdit.Threading.UiDispatcher.Post(System.Action! callback, Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority priority = Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority.Normal) -> void
 Nickelony.IDEKit.AvalonEdit.Threading.UiDispatcher.Schedule(System.TimeSpan delay, System.Action! callback) -> System.IDisposable!
 Nickelony.IDEKit.AvalonEdit.Threading.UiDispatcher.UiDispatcher(System.Windows.Threading.Dispatcher! dispatcher) -> void
 Nickelony.IDEKit.AvalonEdit.Threading.UiDispatcher.VerifyAccess() -> void

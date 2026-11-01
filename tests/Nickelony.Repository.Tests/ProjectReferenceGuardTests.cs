@@ -42,33 +42,34 @@ public sealed partial class ProjectReferenceGuardTests
 	[
 		("IDEKit.Core", []),
 		("IDEKit.LanguageFeatures", ["IDEKit.Core"]),
-		("IDEKit.LanguageFeatures.Controllers", ["IDEKit.Core", "IDEKit.LanguageFeatures", "Matching", "QuickPick", "Toolkit.LocalPaths"]),
+		("IDEKit.LanguageFeatures.Controllers", ["IDEKit.Core", "IDEKit.LanguageFeatures", "Matching", "QuickPick", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
 		("IDEKit.Markdown", ["IDEKit.Core"]),
 		("IDEKit.TextMate", ["IDEKit.Core"]),
-		("IDEKit.Workspace", ["IDEKit.Core", "Toolkit.LocalPaths"]),
-		("IDEKit.Workspace.QuickPick", ["IDEKit.Core", "IDEKit.FileWatching", "QuickPick", "Toolkit.LocalPaths"]),
-		("IDEKit.Workspace.Views", ["IDEKit.Core", "IDEKit.LanguageFeatures", "IDEKit.Workspace", "Toolkit.LocalPaths"]),
+		("IDEKit.Workspace", ["IDEKit.Core", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
+		("IDEKit.Workspace.QuickPick", ["IDEKit.Core", "IDEKit.FileWatching", "QuickPick", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
+		("IDEKit.Workspace.Views", ["IDEKit.Core", "IDEKit.LanguageFeatures", "IDEKit.Workspace", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
 		("IDEKit.Processes", []),
 		("IDEKit.FileWatching", ["Toolkit.LocalPaths"]),
 		("IDEKit.JsonSchema", []),
-		("IDEKit.{Engine}", ["IDEKit.Core"]),
-		("IDEKit.{Engine}.LanguageFeatures", ["IDEKit.Core", "IDEKit.{Engine}", "IDEKit.LanguageFeatures", "IDEKit.LanguageFeatures.Controllers"]),
+		("IDEKit.{Engine}", ["IDEKit.Core", "Toolkit.AsyncCoordination"]),
+		("IDEKit.{Engine}.LanguageFeatures", ["IDEKit.Core", "IDEKit.{Engine}", "IDEKit.LanguageFeatures", "IDEKit.LanguageFeatures.Controllers", "Toolkit.AsyncCoordination"]),
 		("IDEKit.{Engine}.Markdown", ["IDEKit.Core", "IDEKit.{Engine}", "IDEKit.Markdown"]),
 		("IDEKit.{Engine}.TextMate", ["IDEKit.Core", "IDEKit.{Engine}", "IDEKit.TextMate"]),
 		("KeyBindings", []),
 		("KeyBindings.Wpf", ["KeyBindings"]),
 		("KeyBindings.Avalonia", ["KeyBindings"]),
 		("Matching", []),
-		("QuickPick", ["Matching"]),
+		("QuickPick", ["Matching", "Toolkit.AsyncCoordination"]),
 		("QuickPick.Wpf", ["QuickPick", "Matching"]),
 		("QuickPick.Avalonia", ["QuickPick", "Matching"]),
+		("Toolkit.AsyncCoordination", []),
 		("Toolkit.LocalPaths", []),
 		("LanguageServer.Provider.Abstractions", ["IDEKit.Core", "IDEKit.LanguageFeatures"]),
 		("LanguageServer.Client", ["Toolkit.LocalPaths"]),
 
 		(
 			"LanguageServer.Provider",
-			["LanguageServer.Provider.Abstractions", "LanguageServer.Client", "IDEKit.Core", "IDEKit.FileWatching", "IDEKit.LanguageFeatures", "Toolkit.LocalPaths"]
+			["LanguageServer.Provider.Abstractions", "LanguageServer.Client", "IDEKit.Core", "IDEKit.FileWatching", "IDEKit.LanguageFeatures", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]
 		),
 	];
 

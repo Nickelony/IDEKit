@@ -1,5 +1,5 @@
 using Nickelony.IDEKit.Core.Text;
-using Nickelony.IDEKit.Core.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.IDEKit.LanguageFeatures.CodeActions;
 using Nickelony.IDEKit.LanguageFeatures.Controllers.CodeActions;
 using Nickelony.Testing;

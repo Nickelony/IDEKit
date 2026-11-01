@@ -307,7 +307,7 @@ setting is off. To change only the characters, it wraps its provider in one that
 `TriggerCharacters`. A host whose completion items come from its own catalog rather than a provider implements
 `ICompletionProvider` over that catalog, or computes a `CompletionSessionDirective` itself and applies it with
 `CompletionPresenter.ApplyDirective`, which applies it as the newest state, so the host discards a stale one itself.
-A `RequestLifetime` of `Nickelony.IDEKit.Core.Requests` does that: `RunAsync` admits a computation as the newest one,
+A `RequestLifetime` of `Nickelony.Toolkit.AsyncCoordination.Requests` does that: `RunAsync` admits a computation as the newest one,
 and the host applies its directive only while `IsCurrent` accepts the generation `AdvanceGeneration` returned.
 
 The controller's document identifier is fixed, so a document replacement retires it, as

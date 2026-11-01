@@ -1,4 +1,4 @@
-using Nickelony.IDEKit.Core.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.IDEKit.Workspace.Views.Tests;
 

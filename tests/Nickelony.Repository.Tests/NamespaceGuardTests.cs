@@ -225,10 +225,7 @@ public sealed class NamespaceGuardTests
 
 		foreach ((bool isDefined, string root) in new[] { (true, defined), (false, undefined) })
 		{
-			// The namespace of the quick-pick family is flat, so the folder of a primitive names a slice only in the Core variant.
-			bool addsSubfolder = folderDerived && subfolder.Length > 0 && !(kind == SharedHomeKind.Primitive && isDefined);
-
-			string expected = addsSubfolder ? root + "." + subfolder : root;
+			string expected = folderDerived && subfolder.Length > 0 ? root + "." + subfolder : root;
 
 			string[] symbols = isDefined && symbol is not null ? [symbol] : [];
 
@@ -255,7 +252,6 @@ public sealed class NamespaceGuardTests
 			SharedHomeKind.KeyBindings => ("AVALONIAKEYBINDINGS", "Nickelony.KeyBindings.Avalonia" + suffix, "Nickelony.KeyBindings.Wpf" + suffix),
 			SharedHomeKind.QuickPick => ("AVALONIAQUICKPICK", "Nickelony.QuickPick.Avalonia" + suffix, "Nickelony.QuickPick.Wpf" + suffix),
 			SharedHomeKind.Sample => ("AVALONIAEDIT", "Nickelony.Samples.Avalonia" + suffix, "Nickelony.Samples.Wpf" + suffix),
-			SharedHomeKind.Primitive => ("QUICKPICKFAMILY", "Nickelony.QuickPick" + suffix, "Nickelony.IDEKit.Core" + suffix),
 			_ => (null, suffix, suffix),
 		};
 	}

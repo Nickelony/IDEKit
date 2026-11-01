@@ -1,4 +1,4 @@
-using Nickelony.IDEKit.Core.Requests;
+using Nickelony.Toolkit.AsyncCoordination.Requests;
 using Nickelony.IDEKit.LanguageFeatures.DocumentSymbols;
 #if AVALONIAEDIT
 using AvaloniaEdit;

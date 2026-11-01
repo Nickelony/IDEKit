@@ -26,7 +26,8 @@ public sealed class SliceGuardTests
 	// A namespace directly below an editor binding root that Core and LanguageFeatures do not name, keyed by its last segment.
 	private static readonly AllowList s_bindingOnlySlices = new(
 		"binding-only slices",
-		("Rendering", "Text-run styling types that exist only against an engine's rendering types.")
+		("Rendering", "Text-run styling types that exist only against an engine's rendering types."),
+		("Threading", "The adapter of the dispatcher contract in the Threading slice of Nickelony.Toolkit.AsyncCoordination.")
 	);
 
 	// A slice name that Core and LanguageFeatures both declare as a namespace directly below their own root, keyed by the slice name.

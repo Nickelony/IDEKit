@@ -19,10 +19,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<Compile Include="..\TestSupport\FakeUiDispatcher.cs" Link="TestSupport\FakeUiDispatcher.cs" />
 		<Compile Include="..\TestSupport\RecordingSoakLog.cs" Link="TestSupport\RecordingSoakLog.cs" />
 		<Compile Include="..\TestSupport\TestSnapshots.cs" Link="TestSupport\TestSnapshots.cs" />
 		<Compile Include="..\TestSupport\TestSoak.cs" Link="TestSupport\TestSoak.cs" />
+		<Compile Include="..\..\TestSupport\FakeUiDispatcher.cs" Link="TestSupport\FakeUiDispatcher.cs" />
 		<Compile Include="..\..\TestSupport\TemporaryDirectory.cs" Link="TestSupport\TemporaryDirectory.cs" />
 		<Compile Include="..\..\TestSupport\TestPolling.cs" Link="TestSupport\TestPolling.cs" />
 	</ItemGroup>

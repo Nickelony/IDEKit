@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using Nickelony.IDEKit.Core.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 #if AVALONIAEDIT
 using Avalonia.Threading;
 using Nickelony.IDEKit.AvaloniaEdit.Threading;

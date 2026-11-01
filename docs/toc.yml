@@ -10,6 +10,8 @@
       href: LuaGuide.md
     - name: Core
       href: CoreGuide.md
+    - name: Async coordination
+      href: AsyncCoordinationGuide.md
     - name: Workspace
       href: WorkspaceGuide.md
     - name: Workspace views

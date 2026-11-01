@@ -1,6 +1,5 @@
 global using Nickelony.IDEKit.Core.AutoClosing;
 global using Nickelony.IDEKit.Core.Bookmarks;
-global using Nickelony.IDEKit.Core.Callbacks;
 global using Nickelony.IDEKit.Core.Comments;
 global using Nickelony.IDEKit.Core.Diagnostics;
 global using Nickelony.IDEKit.Core.Diffing;
@@ -14,9 +13,7 @@ global using Nickelony.IDEKit.Core.LineStatus;
 global using Nickelony.IDEKit.Core.Media;
 global using Nickelony.IDEKit.Core.Navigation;
 global using Nickelony.IDEKit.Core.Notifications;
-global using Nickelony.IDEKit.Core.Requests;
 global using Nickelony.IDEKit.Core.Scanning;
 global using Nickelony.IDEKit.Core.Text;
 global using Nickelony.IDEKit.Core.Themes;
-global using Nickelony.IDEKit.Core.Threading;
 global using Nickelony.IDEKit.Core.Validation;

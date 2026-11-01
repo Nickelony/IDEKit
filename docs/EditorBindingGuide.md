@@ -110,8 +110,6 @@ exemplar per slice:
 - **Comment and string scanning** (`Core.Scanning`): `CommentOperations`.
 - **Line comments** (`Core.Comments`): `LineCommentPlanner`.
 - **Diagnostics vocabulary** (`Core.Diagnostics`): `DiagnosticSegment`.
-- **Request coordination** (`Core.Requests`): `LatestRequestGate`, and `KeyedLatestRequestGate` for a host that
-  supersedes requests per key.
 - **Navigation identity** (`Core.Navigation`): `NavigationLocation`.
 - **Line-status contracts** (`Core.LineStatus`): `ILineStatusSource`.
 - **Change notifications** (`Core.Notifications`): `IChangeNotificationSource`.
@@ -207,7 +205,7 @@ binding is free to arrange them differently.
 | Diagnostics renderer | `DiagnosticsRenderer` (base) | `Core.Diagnostics` segment and severity, fed by `DiagnosticSegmentConversion` (`LanguageFeatures.Diagnostics`) |
 | Text run styling | `TextRunStyle` (base) | none - toolkit styling |
 | Regex highlighting | `RegexHighlightingDefinition` adapter (base) | `Core.Highlighting` rule/span/style model |
-| Dispatcher adapter | `UiDispatcher` adapter (base, public) | `IUiDispatcher` (`Core.Threading`) |
+| Dispatcher adapter | `UiDispatcher` adapter (base, public) | `IUiDispatcher` (`Nickelony.Toolkit.AsyncCoordination.Threading`) |
 | Completion controller factory | `CompletionControllerFactory` and `CompletionPresenter` (language features) | `CompletionController`, `ICompletionPresenter`, `CompletionEditorContext` and the shared session kernel (`Controllers.Completion`), with the `LanguageFeatures.Completion` contracts |
 | Hover controller factory | `HoverControllerFactory` (language features) | `HoverController`, `IHoverPointerSource`, `HoverPointerOptions` (`Controllers.Hover`) and the `LanguageFeatures.Hover` provider and request contracts |
 | Signature-help controller factory | `SignatureHelpControllerFactory` (language features) | `SignatureHelpController` and its options (`Controllers.SignatureHelp`), with the `LanguageFeatures.SignatureHelp` provider and payload family |
@@ -329,7 +327,7 @@ supplies the sidecar extension).
 
 ### 6.5 Request lifecycle and dispatcher marshaling
 
-Controllers run each request through `RequestLifetime` of `Core.Requests`, which owns one `LatestRequestGate`
+Controllers run each request through `RequestLifetime` of `Nickelony.Toolkit.AsyncCoordination.Requests`, which owns one `LatestRequestGate`
 and gates it on the controller's disposal. Its `RunAsync` admits the request only while the controller is alive,
 awaits the work, and applies the result only while the controller is still alive. The controller's apply step
 then runs on its dispatcher and checks the generation that `RequestLifetime` counts, so a result that a newer
@@ -338,10 +336,10 @@ request, a cancellation, an invalidation or a context change made stale is dropp
 A host that completes a request itself, outside a controller, admits it with the gate's `BeginRequest` and
 validates it with `CanPublish`, using the `RequestHandle` that admission returns; `IsCurrent` alone also accepts a
 canceled request. The [request coordination semantics](EditorLanguageFeaturesGuide.md#request-coordination-semantics) section
-defines how each controller cancels and rejects requests, and the [core guide](CoreGuide.md#request-coordination)
+defines how each controller cancels and rejects requests, and the [async coordination guide](AsyncCoordinationGuide.md#request-coordination)
 defines the continuation context and cancellation-source ownership of `RunAsync`.
 
-Debounce input through `DispatcherDebouncer` (`Core.Threading`), marshal results to the UI thread explicitly
+Debounce input through `DispatcherDebouncer` (`Nickelony.Toolkit.AsyncCoordination.Threading`), marshal results to the UI thread explicitly
 through the `IUiDispatcher` (`Invoke`/`InvokeAsync`), and expose state through the controller's state records
 (`CompletionPresentationState`, `SignatureHelpPresentationState`). The hover controller exposes no
 state, for the reason the [language-features guide](EditorLanguageFeaturesGuide.md#feature-slices) gives.

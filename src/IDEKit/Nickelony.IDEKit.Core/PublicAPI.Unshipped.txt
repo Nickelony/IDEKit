@@ -100,7 +100,6 @@ Nickelony.IDEKit.Core.Bookmarks.IBookmarkSource.ToggleBookmark(int documentOffse
 Nickelony.IDEKit.Core.Bookmarks.IBookmarkStore
 Nickelony.IDEKit.Core.Bookmarks.IBookmarkStore.TryLoad(string! documentId, out System.Collections.Generic.IReadOnlyList<int>! bookmarkLineNumbers) -> bool
 Nickelony.IDEKit.Core.Bookmarks.IBookmarkStore.TrySave(string! documentId, System.Collections.Generic.IReadOnlyList<int>! bookmarkLineNumbers) -> bool
-Nickelony.IDEKit.Core.Callbacks.CallbackContainment
 Nickelony.IDEKit.Core.Comments.LineCommentActionKind
 Nickelony.IDEKit.Core.Comments.LineCommentActionKind.Comment = 0 -> Nickelony.IDEKit.Core.Comments.LineCommentActionKind
 Nickelony.IDEKit.Core.Comments.LineCommentActionKind.Toggle = 2 -> Nickelony.IDEKit.Core.Comments.LineCommentActionKind
@@ -447,47 +446,6 @@ Nickelony.IDEKit.Core.Notifications.ActionSubscription.ActionSubscription(System
 Nickelony.IDEKit.Core.Notifications.ActionSubscription.Dispose() -> void
 Nickelony.IDEKit.Core.Notifications.IChangeNotificationSource
 Nickelony.IDEKit.Core.Notifications.IChangeNotificationSource.Changed -> System.EventHandler?
-Nickelony.IDEKit.Core.Requests.KeyedLatestRequestGate<TKey>
-Nickelony.IDEKit.Core.Requests.KeyedLatestRequestGate<TKey>.Begin(TKey key, System.Threading.CancellationToken cancellationToken) -> Nickelony.IDEKit.Core.Requests.KeyedRequestLease<TKey>
-Nickelony.IDEKit.Core.Requests.KeyedLatestRequestGate<TKey>.Cancel(TKey key) -> void
-Nickelony.IDEKit.Core.Requests.KeyedLatestRequestGate<TKey>.CancelAll() -> void
-Nickelony.IDEKit.Core.Requests.KeyedLatestRequestGate<TKey>.KeyedLatestRequestGate(System.Collections.Generic.IEqualityComparer<TKey>! comparer) -> void
-Nickelony.IDEKit.Core.Requests.KeyedRequestLease<TKey>
-Nickelony.IDEKit.Core.Requests.KeyedRequestLease<TKey>.CancellationToken.get -> System.Threading.CancellationToken
-Nickelony.IDEKit.Core.Requests.KeyedRequestLease<TKey>.Dispose() -> void
-Nickelony.IDEKit.Core.Requests.KeyedRequestLease<TKey>.KeyedRequestLease() -> void
-Nickelony.IDEKit.Core.Requests.LatestRequestGate
-Nickelony.IDEKit.Core.Requests.LatestRequestGate.BeginRequest() -> Nickelony.IDEKit.Core.Requests.RequestHandle
-Nickelony.IDEKit.Core.Requests.LatestRequestGate.CanPublish(Nickelony.IDEKit.Core.Requests.RequestHandle request) -> bool
-Nickelony.IDEKit.Core.Requests.LatestRequestGate.CancelPendingRequest() -> void
-Nickelony.IDEKit.Core.Requests.LatestRequestGate.Invalidate() -> void
-Nickelony.IDEKit.Core.Requests.LatestRequestGate.InvalidateIf(System.Func<bool>! canInvalidate) -> void
-Nickelony.IDEKit.Core.Requests.LatestRequestGate.IsCurrent(Nickelony.IDEKit.Core.Requests.RequestHandle request) -> bool
-Nickelony.IDEKit.Core.Requests.LatestRequestGate.LatestRequestGate() -> void
-Nickelony.IDEKit.Core.Requests.LatestRequestGate.RunAsync<TState, TResult>(TState state, System.Func<TState, System.Threading.CancellationToken, System.Threading.Tasks.Task<TResult>!>! computeAsync, System.Func<TState, TResult, bool>! canApply, System.Action<TResult>! apply, bool continueOnCapturedContext = true, System.Action<System.Exception!>? onFailure = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.IDEKit.Core.Requests.RequestOutcome>!
-Nickelony.IDEKit.Core.Requests.LatestRequestGate.RunIfAsync<TState, TResult>(System.Func<bool>! canAdmit, TState state, System.Func<TState, System.Threading.CancellationToken, System.Threading.Tasks.Task<TResult>!>! computeAsync, System.Func<TState, TResult, bool>! canApply, System.Action<TResult>! apply, bool continueOnCapturedContext = true, System.Action<System.Exception!>? onFailure = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.IDEKit.Core.Requests.RequestOutcome>!
-Nickelony.IDEKit.Core.Requests.RequestHandle
-Nickelony.IDEKit.Core.Requests.RequestHandle.CancellationToken.get -> System.Threading.CancellationToken
-Nickelony.IDEKit.Core.Requests.RequestHandle.Equals(Nickelony.IDEKit.Core.Requests.RequestHandle other) -> bool
-Nickelony.IDEKit.Core.Requests.RequestHandle.RequestHandle() -> void
-Nickelony.IDEKit.Core.Requests.RequestHandle.RequestId.get -> long
-Nickelony.IDEKit.Core.Requests.RequestLifetime
-Nickelony.IDEKit.Core.Requests.RequestLifetime.AdvanceGeneration() -> int
-Nickelony.IDEKit.Core.Requests.RequestLifetime.CancelAndInvalidate() -> void
-Nickelony.IDEKit.Core.Requests.RequestLifetime.CancelInFlightRequest() -> void
-Nickelony.IDEKit.Core.Requests.RequestLifetime.Dispose() -> void
-Nickelony.IDEKit.Core.Requests.RequestLifetime.InvalidateRequests() -> void
-Nickelony.IDEKit.Core.Requests.RequestLifetime.IsCurrent(int generation) -> bool
-Nickelony.IDEKit.Core.Requests.RequestLifetime.IsDisposed.get -> bool
-Nickelony.IDEKit.Core.Requests.RequestLifetime.LifetimeToken.get -> System.Threading.CancellationToken
-Nickelony.IDEKit.Core.Requests.RequestLifetime.RequestLifetime() -> void
-Nickelony.IDEKit.Core.Requests.RequestLifetime.RunAsync<TState, TResult>(TState state, System.Func<TState, System.Threading.CancellationToken, System.Threading.Tasks.Task<TResult>!>! computeAsync, System.Action<TResult>! apply, System.Action<System.Exception!>? onFailure = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.IDEKit.Core.Requests.RequestOutcome>!
-Nickelony.IDEKit.Core.Requests.RequestOutcome
-Nickelony.IDEKit.Core.Requests.RequestOutcome.Canceled = 2 -> Nickelony.IDEKit.Core.Requests.RequestOutcome
-Nickelony.IDEKit.Core.Requests.RequestOutcome.Completed = 1 -> Nickelony.IDEKit.Core.Requests.RequestOutcome
-Nickelony.IDEKit.Core.Requests.RequestOutcome.RejectedByCurrentState = 4 -> Nickelony.IDEKit.Core.Requests.RequestOutcome
-Nickelony.IDEKit.Core.Requests.RequestOutcome.Superseded = 3 -> Nickelony.IDEKit.Core.Requests.RequestOutcome
-Nickelony.IDEKit.Core.Requests.RequestOutcome.Unknown = 0 -> Nickelony.IDEKit.Core.Requests.RequestOutcome
 Nickelony.IDEKit.Core.Scanning.BlockCommentSyntax
 Nickelony.IDEKit.Core.Scanning.BlockCommentSyntax.AllowNesting.get -> bool
 Nickelony.IDEKit.Core.Scanning.BlockCommentSyntax.BlockCommentSyntax() -> void
@@ -633,36 +591,6 @@ Nickelony.IDEKit.Core.Themes.ThemeCatalogHooks<TTheme>.GetName.get -> System.Fun
 Nickelony.IDEKit.Core.Themes.ThemeCatalogHooks<TTheme>.GetName.init -> void
 Nickelony.IDEKit.Core.Themes.ThemeCatalogHooks<TTheme>.ThemeCatalogHooks() -> void
 Nickelony.IDEKit.Core.Themes.ThemeCatalogHooks<TTheme>.ThemeCatalogHooks(System.Func<TTheme!, string!>! GetName, System.Func<TTheme!, System.Collections.Generic.IReadOnlyList<string!>?>? GetAliases = null) -> void
-Nickelony.IDEKit.Core.Threading.DispatcherDebouncer
-Nickelony.IDEKit.Core.Threading.DispatcherDebouncer.Arm(System.Action! callback) -> void
-Nickelony.IDEKit.Core.Threading.DispatcherDebouncer.Arm(System.Action! callback, System.TimeSpan delay) -> void
-Nickelony.IDEKit.Core.Threading.DispatcherDebouncer.Cancel() -> void
-Nickelony.IDEKit.Core.Threading.DispatcherDebouncer.DispatcherDebouncer(System.TimeSpan delay, Nickelony.IDEKit.Core.Threading.IUiDispatcher! dispatcher) -> void
-Nickelony.IDEKit.Core.Threading.DispatcherDebouncer.Dispose() -> void
-Nickelony.IDEKit.Core.Threading.DispatcherDebouncer.IsPending.get -> bool
-Nickelony.IDEKit.Core.Threading.IUiDispatcher
-Nickelony.IDEKit.Core.Threading.IUiDispatcher.CheckAccess() -> bool
-Nickelony.IDEKit.Core.Threading.IUiDispatcher.Invoke(System.Action! callback) -> void
-Nickelony.IDEKit.Core.Threading.IUiDispatcher.Invoke<TResult>(System.Func<TResult>! callback) -> TResult
-Nickelony.IDEKit.Core.Threading.IUiDispatcher.InvokeAsync(System.Action! callback) -> System.Threading.Tasks.Task!
-Nickelony.IDEKit.Core.Threading.IUiDispatcher.Post(System.Action! callback, Nickelony.IDEKit.Core.Threading.UiDispatcherPriority priority = Nickelony.IDEKit.Core.Threading.UiDispatcherPriority.Normal) -> void
-Nickelony.IDEKit.Core.Threading.IUiDispatcher.Schedule(System.TimeSpan delay, System.Action! callback) -> System.IDisposable!
-Nickelony.IDEKit.Core.Threading.IUiDispatcher.VerifyAccess() -> void
-Nickelony.IDEKit.Core.Threading.StopGate<TOperation>
-Nickelony.IDEKit.Core.Threading.StopGate<TOperation>.Admit(TOperation! operation, object! owner) -> void
-Nickelony.IDEKit.Core.Threading.StopGate<TOperation>.Carry(System.Action! action) -> System.Action!
-Nickelony.IDEKit.Core.Threading.StopGate<TOperation>.Complete(TOperation! operation) -> void
-Nickelony.IDEKit.Core.Threading.StopGate<TOperation>.IsStopping.get -> bool
-Nickelony.IDEKit.Core.Threading.StopGate<TOperation>.RecordStopTask(System.Threading.Tasks.Task! stopTask) -> void
-Nickelony.IDEKit.Core.Threading.StopGate<TOperation>.StopGate(object! syncRoot) -> void
-Nickelony.IDEKit.Core.Threading.StopGate<TOperation>.StopGate(object! syncRoot, bool stopWaitsForOperations) -> void
-Nickelony.IDEKit.Core.Threading.StopGate<TOperation>.ThrowIfStopping(object! owner) -> void
-Nickelony.IDEKit.Core.Threading.StopGate<TOperation>.TryBeginStop(out System.Threading.Tasks.Task? stopTask, out System.Collections.Generic.IReadOnlyList<TOperation!>! operations) -> bool
-Nickelony.IDEKit.Core.Threading.UiDispatcherPriority
-Nickelony.IDEKit.Core.Threading.UiDispatcherPriority.Background = 0 -> Nickelony.IDEKit.Core.Threading.UiDispatcherPriority
-Nickelony.IDEKit.Core.Threading.UiDispatcherPriority.ContextIdle = 1 -> Nickelony.IDEKit.Core.Threading.UiDispatcherPriority
-Nickelony.IDEKit.Core.Threading.UiDispatcherPriority.Normal = 2 -> Nickelony.IDEKit.Core.Threading.UiDispatcherPriority
-Nickelony.IDEKit.Core.Threading.UiDispatcherPriority.Render = 3 -> Nickelony.IDEKit.Core.Threading.UiDispatcherPriority
 Nickelony.IDEKit.Core.Validation.NumericValidation
 const Nickelony.IDEKit.Core.AutoClosing.AutoClosingOptions.DefaultBracketAutoCloseBefore = "\"'`;:.,=}])>" -> string!
 const Nickelony.IDEKit.Core.AutoClosing.AutoClosingOptions.DefaultQuoteAutoCloseBefore = ";:.,=}])>" -> string!
@@ -713,7 +641,6 @@ override Nickelony.IDEKit.Core.Navigation.NavigationLocationPlan.GetHashCode() -
 override Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor.Equals(object? obj) -> bool
 override Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor.GetHashCode() -> int
 override Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor.ToString() -> string!
-override Nickelony.IDEKit.Core.Requests.RequestHandle.GetHashCode() -> int
 override Nickelony.IDEKit.Core.Scanning.BlockCommentSyntax.GetHashCode() -> int
 override Nickelony.IDEKit.Core.Scanning.CommentSpan.GetHashCode() -> int
 override Nickelony.IDEKit.Core.Scanning.CommentSpan.ToString() -> string!
@@ -749,9 +676,6 @@ static Nickelony.IDEKit.Core.AutoClosing.AutoClosingResult.None.get -> Nickelony
 static Nickelony.IDEKit.Core.AutoClosing.AutoClosingResult.operator !=(Nickelony.IDEKit.Core.AutoClosing.AutoClosingResult left, Nickelony.IDEKit.Core.AutoClosing.AutoClosingResult right) -> bool
 static Nickelony.IDEKit.Core.AutoClosing.AutoClosingResult.operator ==(Nickelony.IDEKit.Core.AutoClosing.AutoClosingResult left, Nickelony.IDEKit.Core.AutoClosing.AutoClosingResult right) -> bool
 static Nickelony.IDEKit.Core.Bookmarks.AdjacentBookmarkLineResolver.Resolve(System.Collections.Generic.IReadOnlyList<int>! bookmarkedLineNumbers, int currentLineNumber, bool searchForward) -> int?
-static Nickelony.IDEKit.Core.Callbacks.CallbackContainment.Invoke<TResult>(System.Func<TResult>! callback, TResult fallbackValue, System.Action<System.Exception!>! reportFault) -> TResult
-static Nickelony.IDEKit.Core.Callbacks.CallbackContainment.TryRun(System.Action! callback, System.Action<System.Exception!>! reportFault) -> bool
-static Nickelony.IDEKit.Core.Callbacks.CallbackContainment.TryRun<TResult>(System.Func<TResult>! callback, System.Action<System.Exception!>! reportFault, out TResult result) -> bool
 static Nickelony.IDEKit.Core.Comments.LineCommentEdit.operator !=(Nickelony.IDEKit.Core.Comments.LineCommentEdit left, Nickelony.IDEKit.Core.Comments.LineCommentEdit right) -> bool
 static Nickelony.IDEKit.Core.Comments.LineCommentEdit.operator ==(Nickelony.IDEKit.Core.Comments.LineCommentEdit left, Nickelony.IDEKit.Core.Comments.LineCommentEdit right) -> bool
 static Nickelony.IDEKit.Core.Comments.LineCommentPlanner.TryCreateEdit(in Nickelony.IDEKit.Core.Comments.LineCommentRequest request, out Nickelony.IDEKit.Core.Comments.LineCommentEdit edit) -> bool
@@ -844,9 +768,6 @@ static Nickelony.IDEKit.Core.Navigation.NavigationLocationPlan.operator ==(Nicke
 static Nickelony.IDEKit.Core.Navigation.NavigationLocationPlanner.Plan<TSource>(TSource text, int lineCount, Nickelony.IDEKit.Core.Navigation.NavigationLocation location) -> Nickelony.IDEKit.Core.Navigation.NavigationLocationPlan
 static Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor.operator !=(Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor? left, Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor? right) -> bool
 static Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor.operator ==(Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor? left, Nickelony.IDEKit.Core.Navigation.OpenEditorDescriptor? right) -> bool
-static Nickelony.IDEKit.Core.Requests.RequestHandle.None.get -> Nickelony.IDEKit.Core.Requests.RequestHandle
-static Nickelony.IDEKit.Core.Requests.RequestHandle.operator !=(Nickelony.IDEKit.Core.Requests.RequestHandle left, Nickelony.IDEKit.Core.Requests.RequestHandle right) -> bool
-static Nickelony.IDEKit.Core.Requests.RequestHandle.operator ==(Nickelony.IDEKit.Core.Requests.RequestHandle left, Nickelony.IDEKit.Core.Requests.RequestHandle right) -> bool
 static Nickelony.IDEKit.Core.Scanning.BlockCommentSyntax.operator !=(Nickelony.IDEKit.Core.Scanning.BlockCommentSyntax left, Nickelony.IDEKit.Core.Scanning.BlockCommentSyntax right) -> bool
 static Nickelony.IDEKit.Core.Scanning.BlockCommentSyntax.operator ==(Nickelony.IDEKit.Core.Scanning.BlockCommentSyntax left, Nickelony.IDEKit.Core.Scanning.BlockCommentSyntax right) -> bool
 static Nickelony.IDEKit.Core.Scanning.CommentOperations.EnumerateComments(System.ReadOnlySpan<char> text, Nickelony.IDEKit.Core.Scanning.CommentSyntax syntax) -> Nickelony.IDEKit.Core.Scanning.CommentSpanEnumerator
@@ -940,8 +861,6 @@ static Nickelony.IDEKit.Core.Validation.NumericValidation.Positive(double value,
 ~override Nickelony.IDEKit.Core.Navigation.NavigationLocation.ToString() -> string
 ~override Nickelony.IDEKit.Core.Navigation.NavigationLocationPlan.Equals(object obj) -> bool
 ~override Nickelony.IDEKit.Core.Navigation.NavigationLocationPlan.ToString() -> string
-~override Nickelony.IDEKit.Core.Requests.RequestHandle.Equals(object obj) -> bool
-~override Nickelony.IDEKit.Core.Requests.RequestHandle.ToString() -> string
 ~override Nickelony.IDEKit.Core.Scanning.BlockCommentSyntax.Equals(object obj) -> bool
 ~override Nickelony.IDEKit.Core.Scanning.BlockCommentSyntax.ToString() -> string
 ~override Nickelony.IDEKit.Core.Scanning.CommentSpan.Equals(object obj) -> bool

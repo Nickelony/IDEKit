@@ -535,7 +535,7 @@ member while it holds that lock. The coordinator validates its arguments and han
 - **`PublicationRunner`** applies the edit that a view publishes without blocking the view, and runs the
   publication that a host asks for. It tracks the applies in flight, so that publication completes once the store
   applied what the views published, and it reports a view that cannot publish as `Blocked`.
-- **`CoordinatorOperationRunner`** registers each operation with the `StopGate` of `Core.Threading` under the same
+- **`CoordinatorOperationRunner`** registers each operation with the `StopGate` of `Nickelony.Toolkit.AsyncCoordination.Threading` under the same
   lock, so a stop waits for it, and raises the attached-document changes the operation queued before it completes.
   The gate memoizes the stop task and rejects a stop requested from inside an active operation.
 - **`CoordinatorTeardown`** runs the stop: it waits for the active operations, closes the registered views and

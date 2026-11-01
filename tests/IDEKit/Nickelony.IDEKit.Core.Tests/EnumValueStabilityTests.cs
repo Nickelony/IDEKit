@@ -41,16 +41,8 @@ public sealed class EnumValueStabilityTests
 	}
 
 	[TestMethod]
-	public void RequestAndDiagnosticVocabularyValues_AreStable()
+	public void DiagnosticVocabularyValues_AreStable()
 	{
-		AssertPinnedValues(
-			(RequestOutcome.Unknown, 0),
-			(RequestOutcome.Completed, 1),
-			(RequestOutcome.Canceled, 2),
-			(RequestOutcome.Superseded, 3),
-			(RequestOutcome.RejectedByCurrentState, 4)
-		);
-
 		AssertPinnedValues(
 			(DiagnosticSeverity.None, 0),
 			(DiagnosticSeverity.Error, 1),

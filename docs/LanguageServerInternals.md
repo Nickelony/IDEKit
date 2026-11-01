@@ -425,9 +425,9 @@ A newer request replaces an older one in several places, and the older one meets
 - `DocumentOperationScheduler` keeps the latest update of a document path in its task queue. The older update
   is not canceled: it stays in the path's lane and is skipped when its turn comes, so the work around it
   keeps its order.
-- `KeyedLatestRequestGate` in `Core.Requests` keeps one cancellation source per key, and the provider keys it by
+- `KeyedLatestRequestGate` in `Nickelony.Toolkit.AsyncCoordination.Requests` keeps one cancellation source per key, and the provider keys it by
   document path through `PerDocumentRequestCoordinator`. A newer request cancels the older one while it runs.
-- `LatestRequestGate` in `Core.Requests` keeps one slot with no key. A newer request cancels the older one, and
+- `LatestRequestGate` in `Nickelony.Toolkit.AsyncCoordination.Requests` keeps one slot with no key. A newer request cancels the older one, and
   only the newest request may publish. It has no per-path ordering, path exclusivity or coalescing, so it is
   not a substitute for the scheduler.
 
@@ -439,7 +439,7 @@ Two kinds of gate admit work until they close, and they differ in what a close d
 - A **close** never waits for work in flight. `KeyedLatestRequestGate` cancels its requests, and
   `ProviderEvents` checks the disposal before each handler of a raise in flight, so a close requested from
   inside a callback completes. The keyed gate closes through the stop of a `StopGate` that admits no operation.
-- A **drain** waits for every operation in flight. `StopGate` of `Core.Threading` is the shared drain gate: it
+- A **drain** waits for every operation in flight. `StopGate` of `Nickelony.Toolkit.AsyncCoordination.Threading` is the shared drain gate: it
   tracks the admitted operations, so a stop refuses to run from inside one of them.
 - `WorkspaceChangeForwarder` builds its gate for a stop that does not wait: its disposal returns at once, also when
   an operation requests it, and releases the synchronization gate when the last operation in flight leaves, which
@@ -480,7 +480,7 @@ connection boundary, `RequestAttemptRunner` sends one attempt under its own time
   generation finishes starting. A settlement from a superseded generation is ignored, so a late success cannot
   mask consecutive timeouts on the active one.
 
-The `Provider/Pipeline` folder sends requests to the server under that policy, and `Core.Requests` decides
+The `Provider/Pipeline` folder sends requests to the server under that policy, and `Nickelony.Toolkit.AsyncCoordination.Requests` decides
 which of an editor's own requests may publish. The per-document coordinator of the folder supersedes through the
 Core keyed gate, and the two share no other code.
 

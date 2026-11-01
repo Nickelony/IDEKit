@@ -655,7 +655,7 @@ Add the span overload when the host expansion loop grows or profiling justifies 
 
 A console host or a test host that drives a library controller or `ProjectDiagnosticsSource` writes its own `IUiDispatcher` over a
 background thread: a queue, a thread-affinity check and a timer that posts to the queue. The engine adapters cover the editors only.
-Add one public implementation to `Nickelony.IDEKit.Core.Threading` that owns a thread, runs the posted work and the scheduled callbacks on
+Add one public implementation to `Nickelony.Toolkit.AsyncCoordination.Threading` that owns a thread, runs the posted work and the scheduled callbacks on
 it, and stops with `Dispose`. Additive: no contract changes.
 
 Done when a test posts, schedules and cancels a schedule on it, a call from another thread fails `VerifyAccess`, and disposal stops the

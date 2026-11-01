@@ -16,13 +16,11 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<Compile Include="..\TestSupport\FakeUiDispatcher.cs" Link="TestSupport\FakeUiDispatcher.cs" />
 		<Compile Include="..\..\TestSupport\TemporaryDirectory.cs" Link="TestSupport\TemporaryDirectory.cs" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
-		<Using Include="Nickelony.IDEKit.Testing" />
 		<Using Include="Nickelony.Testing" />
 	</ItemGroup>
 </Project>

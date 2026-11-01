@@ -1,4 +1,4 @@
-using Nickelony.IDEKit.Core.Callbacks;
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.IDEKit.Core.Navigation;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.IDEKit.FileWatching;

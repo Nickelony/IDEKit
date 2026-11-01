@@ -1,6 +1,6 @@
 using System.Windows.Controls;
 using ICSharpCode.AvalonEdit.CodeCompletion;
-using Nickelony.IDEKit.Core.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Completion;
 

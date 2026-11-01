@@ -66,7 +66,7 @@ jobs:
           dotnet build tests/LanguageServer/Nickelony.LanguageServer.Provider.Abstractions.Tests
           dotnet build tests/LanguageServer/Nickelony.LanguageServer.Provider.Tests
           dotnet build tests/LanguageServer/Nickelony.LanguageServer.Roslyn.Tests
-          dotnet build tests/IDEKit/Nickelony.IDEKit.Core.Tests
+          dotnet build tests/Toolkit/Nickelony.Toolkit.LocalPaths.Tests
 
       # A test that needs Windows carries [OSCondition], so this run excludes it (tests/TestSupport/README.md, "Windows-only coverage").
       - name: Test Client
@@ -76,7 +76,6 @@ jobs:
         if: success() || failure()
         run: dotnet test tests/LanguageServer/Nickelony.LanguageServer.Lua.Tests --no-build --filter "$TEST_FILTER"
 
-      # The pathing suite is the LocalPath classes of the Core tests; the rest of that project runs on the Windows job.
       - name: Test pathing
         if: success() || failure()
-        run: dotnet test tests/IDEKit/Nickelony.IDEKit.Core.Tests --no-build --filter "$TEST_FILTER&FullyQualifiedName~LocalPath"
+        run: dotnet test tests/Toolkit/Nickelony.Toolkit.LocalPaths.Tests --no-build --filter "$TEST_FILTER"

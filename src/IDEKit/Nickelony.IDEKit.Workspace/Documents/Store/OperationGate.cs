@@ -1,4 +1,4 @@
-using Nickelony.IDEKit.Core.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 using static Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentResultFactory;
 
 namespace Nickelony.IDEKit.Workspace.Documents;
