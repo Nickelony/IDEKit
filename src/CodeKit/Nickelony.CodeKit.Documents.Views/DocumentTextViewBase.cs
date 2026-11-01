@@ -96,7 +96,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// reports a conflict when it moves onto text another writer changed while it held pending edits, and a line hunk of each change overlaps
 	/// with different lines. The typed text then stays pending and unpublished until <see cref="KeepViewText"/>, <see cref="TakeStoreText"/>,
 	/// an adopted snapshot such as a discard, or <see cref="Close"/> ends the conflict. The
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/WorkspaceViewsGuide.md#merging-another-writers-change">document views guide</see>
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#merging-another-writers-change">document views guide</see>
 	/// owns the merge rule.
 	/// </remarks>
 	public bool HasConflict => _conflictBaseText is not null;

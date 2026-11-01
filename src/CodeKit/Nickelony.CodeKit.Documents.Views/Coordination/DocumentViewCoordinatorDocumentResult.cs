@@ -4,7 +4,7 @@ using Nickelony.CodeKit.Documents;
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>Contains the outcome of a coordinator operation on one document.</summary>
-/// <typeparam name="TStoreResult">The document-authority result type of the operation.</typeparam>
+/// <typeparam name="TStoreResult">The store result type of the operation.</typeparam>
 /// <remarks>
 /// When attached views blocked the operation before the store was reached,
 /// <see cref="DocumentViewCoordinatorResult{TStoreResult}.StoreResult"/> is <see langword="null"/> and <see cref="BlockedSnapshot"/>
@@ -36,7 +36,7 @@ public sealed class DocumentViewCoordinatorDocumentResult<TStoreResult> : Docume
 	public DocumentSnapshot? BlockedSnapshot { get; }
 
 	/// <summary>Creates the result of an operation that reached the document store.</summary>
-	/// <param name="storeResult">The document-authority result.</param>
+	/// <param name="storeResult">The store result.</param>
 	/// <param name="viewSynchronization">
 	/// The view-synchronization outcome, which is never <see cref="DocumentViewSynchronizationOutcome.Blocked"/> for an operation
 	/// that reached the store.

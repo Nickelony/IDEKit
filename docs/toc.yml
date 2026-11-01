@@ -14,10 +14,10 @@
       href: EditorGuide.md
     - name: Async coordination
       href: AsyncCoordinationGuide.md
-    - name: Workspace
-      href: WorkspaceGuide.md
-    - name: Workspace views
-      href: WorkspaceViewsGuide.md
+    - name: Document store
+      href: DocumentStoreGuide.md
+    - name: Document views
+      href: DocumentViewsGuide.md
     - name: Language features
       href: LanguageFeaturesGuide.md
     - name: File watching

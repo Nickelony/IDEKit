@@ -26,7 +26,7 @@ example, `Nickelony.CodeKit.LanguageFeatures.Wpf` alone brings the editor stack.
   find/replace over the text model.
 - **Language-feature contracts** - completion, hover, signature help, code actions, diagnostics,
   document and workspace symbols, and snippet payloads as plain editor types.
-- **Document authority** - open, reload, rename, delete, and edit application over a file system,
+- **Document store** - open, reload, rename, delete, and edit application over a file system,
   with reservations that serialize conflicting operations; an optional view-coordination layer
   keeps attached document views in sync.
 - **Editor bindings** - the WPF AvalonEdit binding (editing, language-feature controllers, Markdown
@@ -214,7 +214,7 @@ names the package a common host references. Each package name links to its folde
 | Group | Packages | Purpose |
 |---|---|---|
 | **Text model** (no references) | [`Nickelony.CodeKit.Text`](src/CodeKit/Nickelony.CodeKit.Text/) | Text snapshots, ranges and positions, the offset-based edit kernel, line diffing, identifier boundaries, and diagnostic spans, for any code editor. |
-| **Foundations** (UI-framework-free) | [`Nickelony.CodeKit.Editor`](src/CodeKit/Nickelony.CodeKit.Editor/), [`Nickelony.CodeKit.LanguageFeatures`](src/CodeKit/Nickelony.CodeKit.LanguageFeatures/), [`Nickelony.CodeKit.LanguageFeatures.Controllers`](src/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers/), [`Nickelony.CodeKit.Markdown`](src/CodeKit/Nickelony.CodeKit.Markdown/), [`Nickelony.CodeKit.TextMate`](src/CodeKit/Nickelony.CodeKit.TextMate/), [`Nickelony.CodeKit.Documents`](src/CodeKit/Nickelony.CodeKit.Documents/), [`Nickelony.CodeKit.Documents.Views`](src/CodeKit/Nickelony.CodeKit.Documents.Views/) | Editor primitives, editor contracts, document authority, and optional document-view coordination. Reusable from any UI toolkit. |
+| **Foundations** (UI-framework-free) | [`Nickelony.CodeKit.Editor`](src/CodeKit/Nickelony.CodeKit.Editor/), [`Nickelony.CodeKit.LanguageFeatures`](src/CodeKit/Nickelony.CodeKit.LanguageFeatures/), [`Nickelony.CodeKit.LanguageFeatures.Controllers`](src/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers/), [`Nickelony.CodeKit.Markdown`](src/CodeKit/Nickelony.CodeKit.Markdown/), [`Nickelony.CodeKit.TextMate`](src/CodeKit/Nickelony.CodeKit.TextMate/), [`Nickelony.CodeKit.Documents`](src/CodeKit/Nickelony.CodeKit.Documents/), [`Nickelony.CodeKit.Documents.Views`](src/CodeKit/Nickelony.CodeKit.Documents.Views/) | Editor primitives, editor contracts, document store, and optional document-view coordination. Reusable from any UI toolkit. |
 | **Editor bindings** | [`Nickelony.CodeKit.Editor.Wpf`](src/CodeKit/Wpf/Nickelony.CodeKit.Editor.Wpf/), [`Nickelony.CodeKit.LanguageFeatures.Wpf`](src/CodeKit/Wpf/Nickelony.CodeKit.LanguageFeatures.Wpf/), [`Nickelony.CodeKit.Editor.Avalonia`](src/CodeKit/Avalonia/Nickelony.CodeKit.Editor.Avalonia/), [`Nickelony.CodeKit.LanguageFeatures.Avalonia`](src/CodeKit/Avalonia/Nickelony.CodeKit.LanguageFeatures.Avalonia/) | Editor UI bindings: editing, documents, status, and the language-feature controllers, for WPF (AvalonEdit) and cross-platform Avalonia (AvaloniaEdit). |
 | **Optional integrations** | [`Nickelony.CodeKit.Markdown.Wpf`](src/CodeKit/Wpf/Nickelony.CodeKit.Markdown.Wpf/), [`Nickelony.CodeKit.TextMate.Wpf`](src/CodeKit/Wpf/Nickelony.CodeKit.TextMate.Wpf/), [`Nickelony.CodeKit.Markdown.Avalonia`](src/CodeKit/Avalonia/Nickelony.CodeKit.Markdown.Avalonia/), [`Nickelony.CodeKit.TextMate.Avalonia`](src/CodeKit/Avalonia/Nickelony.CodeKit.TextMate.Avalonia/) | Leaf packages for a specific feature; each is optional. |
 
@@ -245,9 +245,9 @@ names the package a common host references. Each package name links to its folde
   editor takes `Nickelony.Toolkit.KeyBindings*` and `Nickelony.Toolkit.QuickPick*` and nothing from `CodeKit`. The
   files mode lives in `Nickelony.Toolkit.QuickPick.Files`, and the open editors, go to line and symbol modes live in
   the `CodeKit` packages that own what they list.
-- **Document views are optional.** The document packages split document authority
+- **Document views are optional.** The document packages split the document store
   (`Nickelony.CodeKit.Documents`, usable headless) from view coordination
-  (`Nickelony.CodeKit.Documents.Views`). A host that only needs document authority never takes
+  (`Nickelony.CodeKit.Documents.Views`). A host that only needs the document store never takes
   the view contracts.
 - **Base `Nickelony.CodeKit.Editor.Wpf` does not depend on the document packages**
   (see the diagram below). The document packages ship the document-view coordination and the engine-free

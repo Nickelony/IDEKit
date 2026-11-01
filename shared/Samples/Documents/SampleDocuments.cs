@@ -13,7 +13,7 @@ using Nickelony.CodeKit.Documents.Views.Coordination;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Keeps the document authority of the sample: it opens, saves, reloads, edits, moves and deletes the files
+/// Keeps the document store of the sample: it opens, saves, reloads, edits, moves and deletes the files
 /// through a <see cref="DocumentViewCoordinator"/> over a <see cref="DocumentStore"/>.
 /// </summary>
 /// <remarks>

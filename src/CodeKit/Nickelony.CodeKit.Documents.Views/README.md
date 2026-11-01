@@ -1,8 +1,8 @@
 # Nickelony.CodeKit.Documents.Views
 
-UI-framework-free document-view coordination for the `Nickelony.CodeKit.Documents` document authority, with nullable reference types. It owns the document-view contract (`IDocumentView`), the editor view base that implements it (`DocumentTextViewBase`) and the coordinator (`DocumentViewCoordinator`, in the `Coordination` namespace) that synchronizes attached views with tracked documents.
+UI-framework-free document-view coordination for the `Nickelony.CodeKit.Documents` document store, with nullable reference types. It owns the document-view contract (`IDocumentView`), the editor view base that implements it (`DocumentTextViewBase`) and the coordinator (`DocumentViewCoordinator`, in the `Coordination` namespace) that synchronizes attached views with tracked documents.
 
-It is the view slice of the document store, split out so a host that only needs document authority (a headless server, a tool, a service) can adopt the [document authority](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.Documents/README.md) without the view contracts. It depends on that package, on [Text](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.Text/README.md) for the text primitives the snapshot content uses, and on the [language-feature contracts](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.LanguageFeatures/README.md) for the `WorkspaceEdit` that `WorkspaceEditApplier` applies and the `IDocumentSynchronizationTarget` that `DocumentSynchronizer` mirrors documents to.
+It is the view slice of the document store, split out so a host that only needs the document store (a headless server, a tool, a service) can adopt the [document store](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.Documents/README.md) without the view contracts. It depends on that package, on [Text](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.Text/README.md) for the text primitives the snapshot content uses, and on the [language-feature contracts](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.LanguageFeatures/README.md) for the `WorkspaceEdit` that `WorkspaceEditApplier` applies and the `IDocumentSynchronizationTarget` that `DocumentSynchronizer` mirrors documents to.
 
 ## Getting started
 
@@ -25,7 +25,7 @@ string scriptDirectory = Path.Combine(Path.GetTempPath(), "document-store", "scr
 string scriptPath = Path.Combine(scriptDirectory, "main.lua");
 
 // Create the destination directory first; the store stages every commit through a temporary file
-// beside the target (https://github.com/Nickelony/Toolkit/blob/main/docs/WorkspaceGuide.md#the-atomic-write).
+// beside the target (https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#the-atomic-write).
 Directory.CreateDirectory(scriptDirectory);
 
 IDocumentFileSystem fileSystem = new LocalDocumentFileSystem();
@@ -81,7 +81,7 @@ public sealed class MyDocumentView : DocumentTextViewBase
 }
 ```
 
-The [document views guide](https://github.com/Nickelony/Toolkit/blob/main/docs/WorkspaceViewsGuide.md#an-editor-view)
+The [document views guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#an-editor-view)
 shows a complete editor view and its publish delay.
 
 ## Remarks
@@ -91,7 +91,7 @@ shows a complete editor view and its publish delay.
   returned task completes and let the action's exceptions propagate, but the task itself may complete
   asynchronously.
 - **The dispatcher must serialize view access.** The dispatcher can be entered from arbitrary threads, concurrently, and again from inside a dispatched action, so a dispatcher whose views are not thread-safe or reentrancy-safe must serialize or queue the actions itself.
-- **The document authority owns the draft.** A view owns only the interactive buffer it renders and its relationship members (`DocumentKey`, `HasPendingEdits`, `HasConflict`), and it publishes edits by raising `ApplyRequested`.
+- **The document store owns the draft.** A view owns only the interactive buffer it renders and its relationship members (`DocumentKey`, `HasPendingEdits`, `HasConflict`), and it publishes edits by raising `ApplyRequested`.
 - **Blocking is per operation.** The document-destroying operations and a host replacement report `Blocked` while a view holds state the operation would lose; the recovery operations ignore a prior synchronization failure so they can be retried; the identity-only operations never block on view state.
 - **A file or directory delete closes and detaches the views it captured.**
   A view that implements `IDocumentDeleteLeaseView` gets a barrier around a delete or directory move,
@@ -100,11 +100,11 @@ shows a complete editor view and its publish delay.
   opens a document on its target when the first view attaches and closes it when the last view detaches, so the
   host never calls the provider's document members itself.
 
-The [document views guide](https://github.com/Nickelony/Toolkit/blob/main/docs/WorkspaceViewsGuide.md)
+The [document views guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md)
 owns implementing a view, the dispatcher, the result shape, the blocking policy, delete leases,
 identity changes, reuse and closure, reading documents, applying a language-server edit and mirroring documents
 to a language server. The [document store
-guide](https://github.com/Nickelony/Toolkit/blob/main/docs/WorkspaceGuide.md) owns the document
+guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md) owns the document
 authority itself.
 
 ## License

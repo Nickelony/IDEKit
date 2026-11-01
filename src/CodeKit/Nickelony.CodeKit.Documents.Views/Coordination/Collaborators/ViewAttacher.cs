@@ -26,7 +26,7 @@ internal sealed class ViewAttacher
 
 	/// <param name="views">The tracker of the attached views.</param>
 	/// <param name="dispatchViewAction">The delegate that runs actions where view access is legal.</param>
-	/// <param name="documents">The document authority that resolves the snapshot of a registered view's document.</param>
+	/// <param name="documents">The document store that resolves the snapshot of a registered view's document.</param>
 	internal ViewAttacher(ViewTracker views, Func<Action, Task> dispatchViewAction, IDocumentReader documents)
 	{
 		_views = views;
@@ -558,7 +558,7 @@ internal sealed class ViewAttacher
 
 	// Resolves the current snapshot of the document a registered view is attached to, or null when
 	// the view is not registered or its document is not tracked. The document id is read from the
-	// tracker; the snapshot is resolved through the document authority.
+	// tracker; the snapshot is resolved through the document store.
 	private DocumentSnapshot? GetRegisteredViewSnapshot(IDocumentView view)
 	{
 		string? documentId = _views.GetDocumentId(view);

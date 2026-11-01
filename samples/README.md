@@ -121,7 +121,7 @@ passes to its provider:
 - The status line shows a message of the server, and the progress of its work, such as Roslyn loading the projects.
 - A quick fix that the server offers without an edit, such as the missing `using` of a Roslyn project, is resolved
   when you choose it. A quick fix that is a command, such as LuaLS's **Remove all trailing spaces**, runs on the
-  server, and the edit it asks for goes to the document authority like a rename's edit. The sample refuses an edit
+  server, and the edit it asks for goes to the document store like a rename's edit. The sample refuses an edit
   that names a file outside its folder.
 - The starter folder holds `Sample.csproj`, the project that lets Roslyn report compiler errors in `Sample.cs`.
 

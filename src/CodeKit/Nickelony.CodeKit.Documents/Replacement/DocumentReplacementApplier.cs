@@ -21,7 +21,7 @@ public sealed class DocumentReplacementApplier
 	private readonly bool _continueOnFailure;
 
 	/// <param name="replaceAsync">
-	/// Replaces the logical content of one tracked document and returns the document authority's result, such as the result
+	/// Replaces the logical content of one tracked document and returns the store's result, such as the result
 	/// of <see cref="IDocumentStore.Replace"/> in a completed task, or refuses before it reaches the document. It receives the token
 	/// passed to <see cref="ApplyAsync"/>, and it throws an <see cref="OperationCanceledException"/> of that token only before it reaches
 	/// the document.
@@ -231,7 +231,7 @@ public sealed class DocumentReplacementApplier
 				}
 				else
 				{
-					// The outcome is outside the document authority's vocabulary, so whether the document was
+					// The outcome is outside the store's vocabulary, so whether the document was
 					// mutated cannot be established: the outcome is unknown, not "not changed".
 					failure = new DocumentOperationFailure(
 						DocumentReplacementFailureCodes.TargetOutcomeUnknown,

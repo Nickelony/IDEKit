@@ -5,7 +5,7 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// <summary>Lists the stable failure codes produced by view-coordinator operations and by the views they reach.</summary>
 /// <remarks>
 /// A <see cref="DocumentOperationFailure.Code"/> on a coordinator result carries one of these values for a failure the coordinator
-/// or an attached view produced, such as <see cref="DocumentTextViewBase"/>. Document-authority failures keep the codes listed
+/// or an attached view produced, such as <see cref="DocumentTextViewBase"/>. store failures keep the codes listed
 /// by <see cref="DocumentOperationFailureCodes"/> and pass through the coordinator unchanged, so each slice owns its vocabulary and a host matches
 /// a failure against the list of the slice it called.
 /// </remarks>

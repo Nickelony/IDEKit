@@ -125,9 +125,9 @@ A walk follows the watch specifications and applies these rules:
 - An entry records the last write time, the length, and a content fingerprint.
 - A file larger than twice the sample length is fingerprinted from a bounded head and tail sample, so the cost
   stays constant, and a same-length rewrite of only its middle that keeps the same timestamp goes unnoticed.
-- Workspace's `FileStamp` hashes the whole file instead of a sample, because the store compares stamps before it
-  overwrites a file and a missed change would lose data, whereas a missed rewrite here costs one notification and
-  no data.
+- The `FileStamp` of `Nickelony.CodeKit.Documents.FileSystem` hashes the whole file instead of a sample, because the
+  document store compares stamps before it overwrites a file and a missed change would lose data, whereas a missed
+  rewrite here costs one notification and no data.
 
 ## Substituting the engine
 

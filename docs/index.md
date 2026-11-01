@@ -41,7 +41,7 @@ page. The README of a package that a host uses directly gives its install comman
   [KeyBindings package README](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/README.md).
 - To add a command palette, quick open or another quick pick, read the [quick pick guide](QuickPickGuide.md).
 - To rank a list of names by a typed query, read the [fuzzy matching guide](FuzzyMatchingGuide.md).
-- To track documents and their files without an editor, read the [workspace guide](WorkspaceGuide.md) and the
+- To track documents and their files without an editor, read the [document store guide](DocumentStoreGuide.md) and the
   [Documents package README](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.Documents/README.md).
 - To speak LSP to a server directly, read the [client guide](ClientGuide.md) and the
   [Client package README](https://github.com/Nickelony/Toolkit/blob/main/src/Lsp/Nickelony.Lsp.Client/README.md).
@@ -69,7 +69,7 @@ page. The README of a package that a host uses directly gives its install comman
 - The [TextMate guide](TextMateGuide.md) covers TextMate grammar highlighting in the editor bindings.
 - The [file watching guide](FileWatchingGuide.md) covers debounced file watching with snapshot-based recovery.
 - The [subprocess guide](SubprocessGuide.md) covers running an external process to completion.
-- The [workspace views guide](WorkspaceViewsGuide.md) covers the document-view contract and the view-aware document
+- The [document views guide](DocumentViewsGuide.md) covers the document-view contract and the view-aware document
   coordinator.
 - The [provider guide](ProviderGuide.md) covers the public surface and conventions of the Provider package.
 - The [language server internals](LanguageServerInternals.md) covers the connection and provider machinery behind the Client

@@ -27,7 +27,7 @@ The family decides which packages a package may reference. The `Repository` guar
 | A `Toolkit` package references no `CodeKit` and no `Lsp` package. | `AToolkitPackageReferencesNoCodeKitOrLspPackage` | A `Toolkit` package serves an application with no code editor and no language server, so a host takes any of them without the editor stack. A reference upward would make the name false. |
 | A `CodeKit` package references no `Lsp` package. | `ACodeKitPackageReferencesNoLspPackage` | An editor is useful without a language server, which a host adds through the provider contract. The `Lsp` packages take the text model and the language-feature contracts of `CodeKit`, so the reference runs the other way. |
 | `Nickelony.Lsp.Protocol` and `Nickelony.Lsp.Client` reach no `CodeKit` package, directly or through another reference. | `TheClosureOfTheProtocolAndClientPackagesHoldsNoCodeKitPackage` | A host takes the language-server client with no code editor, and a server takes the message types with no editor. |
-| Only `Nickelony.CodeKit.Documents.Views` references `Nickelony.CodeKit.Documents`. | `OnlyTheViewsPackageMayReferenceTheDocumentsPackage`, and the `GuardNoDocumentsPackageReferences` target of `Directory.Build.targets` | An editor binding takes no document authority, so the code that connects an editor to the document store is host code. The target also stops a reference that a project file hides from the test. |
+| Only `Nickelony.CodeKit.Documents.Views` references `Nickelony.CodeKit.Documents`. | `OnlyTheViewsPackageMayReferenceTheDocumentsPackage`, and the `GuardNoDocumentsPackageReferences` target of `Directory.Build.targets` | An editor binding takes no document store, so the code that connects an editor to the document store is host code. The target also stops a reference that a project file hides from the test. |
 | A project of one editor engine references that engine only, and a language package builds on the provider framework, never on another language package. | `NoProjectReferencesAProjectOfAnUnrelatedFamily` | A host chooses an engine once, and a shared rule lives in a package both sides reference instead of in a cross reference. |
 
 `ProjectReferenceGuardTests` also holds the table of references that each library may take, so a new reference is
@@ -74,7 +74,7 @@ The package is named for its controllers because each feature centers on one, as
 Code's `src/vs/editor/contrib/` centers on a controller (`SuggestController`, `CodeActionController`) with its
 sessions and models beside it.
 
-`Documents` holds the document authority, and `Nickelony.Toolkit.QuickPick.Files` holds the quick-open file list,
+`Documents` holds the document store, and `Nickelony.Toolkit.QuickPick.Files` holds the quick-open file list,
 which follows the file system through `Nickelony.Toolkit.FileWatching`. The two are separate packages because a
 leaf such as `FileWatching` holds one job: a host that only stores documents takes no quick-pick or file-watching
 package. The tiers keep a host from taking more than it uses, and they keep a lower package from changing because
@@ -374,6 +374,8 @@ because a host chooses by UI framework. An editor binding project states its eng
 
 ### Workspace
 
-A **workspace** is the files a host edits, rooted in the folders it opens, as in VS Code's `workspace` and the LSP's
-workspace folders. `Nickelony.CodeKit.Documents` is the authority over its documents, the provider reports its folders
-and file changes to the server, and a workspace edit changes several of its files.
+A **workspace** is the folders a host opens and the files below them, as in VS Code's `workspace` and the LSP's
+workspace folders. The provider reports its folders and file changes to the server, and a workspace edit changes
+several of its files. The text of the documents a host has open is not the workspace: the `Documents` package keeps
+it in a [document store](DocumentStoreGuide.md), and the open editor panes that show it are
+[views](DocumentViewsGuide.md).

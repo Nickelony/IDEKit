@@ -172,7 +172,7 @@ public sealed class DocumentReplacementResult
 
 	/// <summary>The document ids for which a content change was confirmed.</summary>
 	/// <remarks>
-	/// A target the document authority accepted as <see cref="DocumentMutationOutcome.NoChange"/> is not listed, because the applier
+	/// A target the document store accepted as <see cref="DocumentMutationOutcome.NoChange"/> is not listed, because the applier
 	/// did not transform the document. The ids are derived from <see cref="ChangeSet"/> and de-duplicated with the configured comparison.
 	/// </remarks>
 	public IReadOnlyList<string> ChangedDocumentIds { get; }

@@ -79,7 +79,7 @@ internal static class SampleLanguageServers
 	}
 
 	/// <summary>
-	/// Creates the hooks of one language server: its messages and progress go to the status line, and its edits go to the document authority.
+	/// Creates the hooks of one language server: its messages and progress go to the status line, and its edits go to the document store.
 	/// </summary>
 	/// <param name="serverName">The name that prefixes each status line, for example <c>Roslyn</c>.</param>
 	/// <param name="report">Shows a status line; the hooks run on a connection thread, so it takes any thread.</param>

@@ -10,7 +10,7 @@ namespace Nickelony.Samples;
 
 /// <summary>Asks a rename provider for the edits that rename the symbol at the caret of one editor.</summary>
 /// <remarks>
-/// The edits can name several documents, so they go to the document authority, which applies them through the view coordinator;
+/// The edits can name several documents, so they go to the document store, which applies them through the view coordinator;
 /// see <see cref="SampleDocuments.ApplyEditAsync"/>.
 /// </remarks>
 internal sealed class SampleRename

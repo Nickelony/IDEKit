@@ -1,18 +1,25 @@
-# Workspace views guide
+# Document views guide
 
-`Nickelony.CodeKit.Documents.Views` is the view slice of the document store. Its
-`Nickelony.CodeKit.Documents.Views` namespace holds the document-view contract (`IDocumentView`), and its
+`Nickelony.CodeKit.Documents.Views` keeps the views of a host in step with its document store. A **view** is an open
+editor pane that shows one document, whether a text editor or a read-only preview, and it owns only the buffer it
+renders. The **document store** (`IDocumentStore`) holds the text of the open documents and owns their identity,
+version and on-disk stamp; it is headless, and the [document store guide](DocumentStoreGuide.md) describes it. The
+store owns the text, so a view shows a copy of it and publishes its edits back.
+
+Its `Nickelony.CodeKit.Documents.Views` namespace holds the view contract (`IDocumentView`), and its
 `Nickelony.CodeKit.Documents.Views.Coordination` namespace holds the coordinator (`DocumentViewCoordinator`) that
 synchronizes attached views with the tracked documents of `Nickelony.CodeKit.Documents`. A view author imports the
 first namespace and a host that runs the coordinator imports both.
 
-It is UI-framework-free and depends on `Nickelony.CodeKit.Documents`, `Nickelony.CodeKit.LanguageFeatures` and Text.
-It is optional: a host that needs only document authority (a headless server, a tool, a service) adopts
-`Nickelony.CodeKit.Documents` without it.
+The package is UI-framework-free: it depends on `Nickelony.CodeKit.Documents`, `Nickelony.CodeKit.LanguageFeatures`,
+`Nickelony.CodeKit.Text`, `Nickelony.Toolkit.LocalPaths` and `Nickelony.Toolkit.AsyncCoordination`, and it does not
+reference `Nickelony.CodeKit.Editor`. A view reaches an editor through host code, such as a class derived from
+`DocumentTextViewBase`. The package is optional: a host that needs only a document store (a headless server, a tool,
+a service) adopts `Nickelony.CodeKit.Documents` without it.
 
 This guide covers implementing a view, the result shape, the dispatcher, the blocking policy, delete leases,
 identity changes, reuse and closure, reading documents, applying a language-server edit and mirroring documents to
-a language server; the document authority itself is in the [workspace guide](WorkspaceGuide.md). The editor view of the samples,
+a language server. The editor view of the samples,
 [`SampleDocumentView`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleDocumentView.cs),
 derives from the base that [an editor view](#an-editor-view) describes.
 
@@ -26,23 +33,20 @@ await using var coordinator = new DocumentViewCoordinator(store, dispatcher);
 
 ## Concepts
 
-- **View** - the interactive buffer a host renders, implementing `IDocumentView`. A view owns only
-  the buffer it renders. It also reports its relationship to the document through `DocumentKey`,
-  `HasPendingEdits`, and `HasConflict`.
+- **View** - an open editor pane that implements `IDocumentView`. It owns only the buffer it renders, and it
+  reports its relationship to the document through `DocumentKey`, `HasPendingEdits`, and `HasConflict`.
 - **Registration** - the coordinator's record of one view attached to one tracked document, identified by the
   view's `ViewId`. The coordinator tracks membership with the store's own path-comparison policy
-  (`IDocumentReader.Options`), so both slices agree on which paths are the same document.
+  (`IDocumentReader.Options`), so the coordinator and the store agree on which paths are the same document.
 - **Attach and detach** - `OpenWithViewAsync` opens the document when it is not tracked yet and attaches the view to
   it, which creates the registration. `DetachView` removes the registration and the event subscription, and it
   does not close the view.
 - **Draft** - the unsaved logical content of a document, which the store keeps beside the persisted baseline.
-- **Draft ownership** - the document authority owns the draft: `DocumentSnapshot` reports the content
+- **Draft ownership** - the document store owns the draft: `DocumentSnapshot` reports the content
   with the dirty flag and the version pair, and a view publishes edits by raising `ApplyRequested`. The coordinator
   never treats a view as the source of truth for content.
 - **Publication point** - a view is where edits originate, not where the draft lives. The view chooses when to
   publish, and the coordinator applies the edit to the store. The store stays free of editor-frequency traffic.
-- **The view contracts stay in this optional package**, so a host that needs only document authority does not take
-  them.
 - **Synchronization outcome** - `DocumentViewSynchronizationOutcome` is `Synchronized`, `Blocked` (an
   attached view prevented the operation before the store was reached), or `Unsynchronized` (the document
   operation completed but a view stayed unsynchronized).
@@ -197,7 +201,7 @@ history, so undoing the other writer's change in one view publishes that undo to
 ## Result shape
 
 Every operation result except the open result derives from `DocumentViewCoordinatorResult<TStoreResult>`, which
-composes the document-authority outcome (`StoreResult`) with the view-synchronization outcome
+composes the document-store outcome (`StoreResult`) with the view-synchronization outcome
 (`ViewSynchronization`). `StoreResult` is `null` exactly when attached views blocked the operation before the
 store was reached, and then `ViewSynchronization` is `Blocked`; a result rejects any other combination when it
 is created. These sealed results cover the operations:
@@ -345,7 +349,7 @@ if (published.Snapshot is { } snapshot)
 - **A commit that fails keeps the new encoding on the document.** A character the encoding cannot represent fails
   the commit with the `InvalidEncoding` failure code, so the host replaces the previous format back or discards.
 - **A reload with another encoding needs a clean document.** The coordinator's `ReloadAsync` takes the request that
-  the [workspace guide](WorkspaceGuide.md#encoding) describes, and a document with unsaved changes answers
+  the [document store guide](DocumentStoreGuide.md#encoding) describes, and a document with unsaved changes answers
   `UnsavedChanges`, so the host saves or discards before it asks again.
 
 ## Unsynchronized state
@@ -403,7 +407,7 @@ document by its document key.
 `IDocumentViewCoordinator.Documents` returns the coordinator's own store as an `IDocumentReader`, so a
 consumer that only inspects document state reads snapshots through the coordinator's reader without taking the full
 store. Its `Options` carry the path comparison the coordinator uses to match views to documents; the
-[workspace guide](WorkspaceGuide.md#read-side-slice) describes the reader.
+[document store guide](DocumentStoreGuide.md#read-side-slice) describes the reader.
 
 ## Language-server edits
 
@@ -447,7 +451,7 @@ so a document keeps the user's text in two cases:
 
 `ViewSynchronization` maps each document the replacements
 reached or the views blocked to its view synchronization, so a host sees a view that held edits or did not follow.
-Either way an earlier document keeps its confirmed change. The [change-set applier](WorkspaceGuide.md#the-document-change-set-applier)
+Either way an earlier document keeps its confirmed change. The [change-set applier](DocumentStoreGuide.md#the-document-change-set-applier)
 owns the replacement rules, from version chaining to cancellation.
 
 A cancellation or a stop of the coordinator before the plan throws `OperationCanceledException` or

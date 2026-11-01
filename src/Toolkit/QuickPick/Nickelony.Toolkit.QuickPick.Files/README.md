@@ -7,7 +7,7 @@
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
 The package references `Nickelony.Toolkit.FileWatching`, `Nickelony.Toolkit.QuickPick`, `Nickelony.Toolkit.AsyncCoordination` and
-`Nickelony.Toolkit.LocalPaths`, and not the document authority `Nickelony.CodeKit.Documents`, so a host takes the quick open
+`Nickelony.Toolkit.LocalPaths`, and not the document store `Nickelony.CodeKit.Documents`, so a host takes the quick open
 without the document store.
 
 ## Getting started

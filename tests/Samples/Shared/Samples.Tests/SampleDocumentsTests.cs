@@ -13,7 +13,7 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers the document authority of the sample without a window: an edit to a file that no tab shows.</summary>
+/// <summary>Covers the document store of the sample without a window: an edit to a file that no tab shows.</summary>
 [STATestClass]
 public sealed class SampleDocumentsTests
 {

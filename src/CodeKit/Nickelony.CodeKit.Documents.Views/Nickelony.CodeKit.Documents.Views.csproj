@@ -3,7 +3,7 @@
 		<RootNamespace>Nickelony.CodeKit.Documents.Views</RootNamespace>
 		<AssemblyName>Nickelony.CodeKit.Documents.Views</AssemblyName>
 		<PackageId>Nickelony.CodeKit.Documents.Views</PackageId>
-		<Description>UI-framework-free document-view coordination for the Nickelony.CodeKit.Documents document authority: the document-view contract and the coordinator that synchronizes attached views with tracked documents. It has no UI-framework dependency and takes an injectable dispatcher, so any UI-toolkit binding can host it.</Description>
+		<Description>UI-framework-free document-view coordination for the Nickelony.CodeKit.Documents document store: the document-view contract and the coordinator that synchronizes attached views with tracked documents. It has no UI-framework dependency and takes an injectable dispatcher, so any UI-toolkit binding can host it.</Description>
 		<PackageTags>documents;views;text-editor;host-agnostic;nickelony</PackageTags>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<WarningsAsErrors>RS0016;RS0017</WarningsAsErrors>

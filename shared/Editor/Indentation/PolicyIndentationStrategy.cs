@@ -28,7 +28,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Indentation;
 /// </para>
 /// <para>
 /// Indentation writes through the document directly, because the editor's indentation strategy has no hook for the optional edit target
-/// the other editing helpers accept. A host that owns document authority must observe <see cref="TextDocument.Changed"/> or reapply its own tracking
+/// the other editing helpers accept. A host that owns its documents must observe <see cref="TextDocument.Changed"/> or reapply its own tracking
 /// after an Enter or Tab triggers this strategy. Replacements use <see cref="OffsetChangeMappingType.RemoveAndInsert"/>, the mapping the editor's
 /// own strategies use, so the caret ends up behind the applied indentation.
 /// </para>

@@ -46,7 +46,7 @@ bookmarks.RestoreFrom(store, filePath);                // on load, for the new d
 ## Remarks
 
 - The binding depends only on `Nickelony.CodeKit.Editor`, `Nickelony.CodeKit.Text` and `Nickelony.Toolkit.AsyncCoordination` (plus AvalonEdit), so it takes no logging dependency
-  and never pulls in the workspace document authority.
+  and never pulls in the document store.
 - The language-feature controllers ship separately as `Nickelony.CodeKit.LanguageFeatures.Wpf`.
 - The [editor usage guide](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorUsageGuide.md)
   owns thread affinity, lifecycle, the edit-target contract and its no-document exception, bookmarks,

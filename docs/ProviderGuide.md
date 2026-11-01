@@ -59,7 +59,7 @@ mirror a document to the server, and a host pairs every open with one close beca
 
 An editor host that keeps its documents in a `DocumentViewCoordinator` does not call these members itself: it
 hands the provider to a `DocumentSynchronizer`, which opens each document once however many views show
-it, as the [workspace views guide](WorkspaceViewsGuide.md#mirroring-documents-to-a-language-server) describes.
+it, as the [document views guide](DocumentViewsGuide.md#mirroring-documents-to-a-language-server) describes.
 
 ## Internal machinery
 

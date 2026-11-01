@@ -7,7 +7,7 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// Operations that coordinate
 /// views report the document store's result and the view-synchronization result separately: the store result describes the document,
 /// and <see cref="DocumentViewSynchronizationResult"/> reports whether attached views blocked the operation or stayed unsynchronized.
-/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/WorkspaceViewsGuide.md">document views guide</see> owns the result
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md">document views guide</see> owns the result
 /// shape and the blocking rule of each operation.
 /// </remarks>
 public interface IDocumentViewCoordinator : IAsyncDisposable
@@ -34,7 +34,7 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 		CancellationToken cancellationToken = default
 	);
 
-	/// <summary>The read-side view of the document authority this coordinator coordinates.</summary>
+	/// <summary>The read-side view of the document store this coordinator coordinates.</summary>
 	/// <remarks>
 	/// Read-only consumers query tracked documents through this reader, which is the coordinator's underlying store.
 	/// </remarks>

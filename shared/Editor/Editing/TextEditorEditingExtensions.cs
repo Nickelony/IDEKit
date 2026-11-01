@@ -31,7 +31,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Editing;
 /// <para>
 /// The line replacement operations edit the editor's document directly by default; pass a host-owned
 /// <see cref="ITextEditTarget"/> to route the replacement through it instead, under the contract that type describes. The selection and caret
-/// helpers never use an edit target, so a host that owns document authority must observe those calls and keep its own content in sync.
+/// helpers never use an edit target, so a host that owns its documents must observe those calls and keep its own content in sync.
 /// <see cref="TryReplaceFirstMatchingLine"/> is the selector-driven member: it scans the document one line at a time and edits only the first line
 /// the caller's selector accepts.
 /// </para>

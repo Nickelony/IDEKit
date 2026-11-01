@@ -1,8 +1,13 @@
-# Workspace guide
+# Document store guide
 
-`Nickelony.CodeKit.Documents` is the UI-framework-free document authority of `CodeKit`. It owns
-logical document content, its persistence state, and the file operations behind it, and contains no view
-or editor types. It is the authority over the documents of a [workspace](ArchitectureGuide.md#workspace).
+`Nickelony.CodeKit.Documents` is a headless **document store**: it holds the text of the open documents and owns
+each document's identity (a `DocumentKey` and a normalized path), its `Version`, and the `FileStamp` of its file on
+disk, together with the file operations behind them. It references no UI framework and contains no view or editor
+types, so a service or a tool can use it alone. `Nickelony.CodeKit.Documents.Views` adds the **views**, the open
+editor panes that show these documents, as the [document views guide](DocumentViewsGuide.md) describes.
+
+A VS Code workspace is the folders a host opens, which is a different thing. The store tracks documents by path and
+holds no folder set, and this guide uses the word only for the language-server terms, such as `WorkspaceEdit`.
 
 This guide covers the [layers](#layers) of the package, the [concurrency model](#concurrency-and-locking),
 the path and stamp identity rules, the custom file-system seam, the reload coordinator, and the
@@ -28,8 +33,11 @@ nothing of this one, so a host that only stores documents takes no quick-pick or
 
 ## Concepts
 
-- **Document authority.** The store that owns logical document content and its persistence state; it is the
-  single point that decides whether a change is written, reloaded, or reported as a conflict.
+- **Document store.** `DocumentStore`, the one owner of the logical content of the open documents and their
+  persistence state; it is the single point that decides whether a change is written, reloaded, or reported as a
+  conflict.
+- **View.** An open editor pane that shows one document. A view lives in `Nickelony.CodeKit.Documents.Views`,
+  and the store neither knows nor references it.
 - **Document id.** The normalized full path that identifies a document; comparison follows the configured
   `LocalPathComparisonPolicy`.
 - **Stamp (`FileStamp`).** The captured disk state - existence, length, last-write time, and a SHA-256
@@ -78,8 +86,17 @@ the process current directory would bind document identity to ambient process st
 The platform value is an operating-system assumption, not a probe of the volume. On a case-sensitive macOS
 volume, set `PathComparison` to `LocalPathComparisonPolicy.CaseSensitive`; on a case-insensitive Linux
 volume, set it to `LocalPathComparisonPolicy.CaseInsensitive`. Pass that one `DocumentStoreOptions` value to the
-store and the file system, give its `PathComparison` to the quick-pick file list, and give the reload coordinator
-the store, so the comparison cannot drift between them.
+store, pass its `PathComparison` to the file system and to the quick-pick file list, and give the reload coordinator
+the store, so the comparison cannot drift between them:
+
+```csharp
+var options = new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseSensitive };
+
+await using var store = new DocumentStore(new LocalDocumentFileSystem(options.PathComparison), options);
+```
+
+`LocalDocumentFileSystem` takes the policy alone and follows the operating system when it gets `null`. A reload
+coordinator, a view coordinator and the other consumers of a store read `store.Options` instead.
 
 ### Document scope
 
@@ -494,7 +511,7 @@ var committed = await store.CommitAsync(new(changed.Identity, changed.OnDiskStam
 - A character the encoding cannot represent fails the commit with `WriteFailed` and the `InvalidEncoding` failure
   code. The file stays as it was and the document keeps the new format as an unsaved change, so the host replaces
   the previous format back or discards.
-- A host with views publishes their pending edits first, as the [views guide](WorkspaceViewsGuide.md#changing-the-encoding-of-a-document-with-views)
+- A host with views publishes their pending edits first, as the [views guide](DocumentViewsGuide.md#changing-the-encoding-of-a-document-with-views)
   shows.
 
 `TextFileFormat.EncodingDisplayName` names a format for a status bar: "UTF-8", "UTF-8 with BOM", "UTF-16 LE" and
@@ -526,7 +543,7 @@ store.Replace(new(snapshot.Identity, converted, format));
   `Discard` restores both. A replacement with the content and the style the document already has changes
   nothing.
 - A view publishes the style of the text it holds, so a host with an editor converts the editor text and calls
-  nothing else; the [views guide](WorkspaceViewsGuide.md#an-editor-view) describes the publication.
+  nothing else; the [views guide](DocumentViewsGuide.md#an-editor-view) describes the publication.
 - `GetDisplayName` of `LineTerminatorStyle` names a style for a status bar: "LF", "CRLF", "CR" and "Mixed". A text
   without a line terminator reads as the terminator that the editors insert for its first new line, which is
   the platform's.
@@ -647,9 +664,9 @@ DocumentReplacementResult result = await applier.ApplyAsync(targets);
 
 A delegate that refuses before it reaches the document returns `DocumentReplacementAttemptResult.Refused` with a
 failure whose code its own package owns, and the target is not applied with that failure. A host whose documents
-have views applies a language-server edit through the
-[workspace views](WorkspaceViewsGuide.md#language-server-edits) package instead, whose applier replaces through
-the view coordinator so the views follow each replacement.
+have views applies a language-server edit through the `Nickelony.CodeKit.Documents.Views` package instead, as the
+[document views guide](DocumentViewsGuide.md#language-server-edits) shows. Its applier replaces through the view
+coordinator, so the views follow each replacement.
 
 A prepared target names its document once, through the store's `Identity`, so a result reports each document
 by the id the store gave it, and the target carries the content and format before and after the
@@ -674,7 +691,7 @@ no-op target of that document is still applied, because it never reaches the sto
 A store outcome that proves the replacement did not touch the document (a deterministic rejection, returned
 before any mutation) is reported as not applied; any other unrecognized outcome leaves mutation undetermined
 and is reported as `Unknown`. A target failure carries a code from `DocumentReplacementFailureCodes`; the codes
-of the document authority stay in `DocumentOperationFailureCodes`.
+of the document store stay in `DocumentOperationFailureCodes`.
 
 ### Cancellation and validation
 
@@ -700,6 +717,6 @@ A producer that applies changes without format knowledge leaves both format valu
 No editor binding package references the document store, so an editor-only host does not take this package.
 A host that also wants an editor view kept in sync with the store adds `Nickelony.CodeKit.Documents.Views` and
 derives the view from its `DocumentTextViewBase`, which the
-[workspace views guide](WorkspaceViewsGuide.md#an-editor-view) covers. The
+[document views guide](DocumentViewsGuide.md#an-editor-view) covers. The
 [root README](https://github.com/Nickelony/Toolkit/blob/main/README.md#package-notes-and-non-goals)
 states the package boundary.

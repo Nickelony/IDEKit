@@ -4,7 +4,7 @@ namespace Nickelony.CodeKit.Documents.Replacement;
 
 /// <summary>Lists the stable failure codes that <see cref="DocumentReplacementApplier"/> reports for a target.</summary>
 /// <remarks>
-/// <see cref="DocumentOperationFailure.Code"/> carries one of these values for a target failure. The codes of the document authority
+/// <see cref="DocumentOperationFailure.Code"/> carries one of these values for a target failure. The codes of the document store
 /// are in <see cref="DocumentOperationFailureCodes"/>.
 /// </remarks>
 public static class DocumentReplacementFailureCodes
@@ -16,7 +16,7 @@ public static class DocumentReplacementFailureCodes
 	public const string TargetSkipped = "TargetSkipped";
 
 	/// <summary>
-	/// A prepared target returned a replacement outcome outside the document authority's vocabulary, so its final state is unknown.
+	/// A prepared target returned a replacement outcome outside the store's vocabulary, so its final state is unknown.
 	/// </summary>
 	public const string TargetOutcomeUnknown = "TargetOutcomeUnknown";
 

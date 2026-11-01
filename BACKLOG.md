@@ -913,7 +913,7 @@ Done when the test fails with the guard removed.
 ### WS-60 - Pin the symlink policy of writes and moves
 **P3 · test**
 
-`docs/WorkspaceGuide.md` says that writes and moves do not follow symlinks, and no test in `Nickelony.CodeKit.Documents.Tests`
+`docs/DocumentStoreGuide.md` says that writes and moves do not follow symlinks, and no test in `Nickelony.CodeKit.Documents.Tests`
 creates one. Add tests that write through and move a path that is a symlink, for a file and a directory link, and skip them
 where the process may not create a link.
 

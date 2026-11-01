@@ -48,7 +48,7 @@ the calling thread's dispatcher on WPF and `Dispatcher.UIThread` on Avalonia.
 ## Programmatic edits and the edit-target contract
 
 The editing operations apply through an optional `ITextEditTarget` (the Text interface for targets that own
-document authority), so the generic helpers stay reusable while a host wires the target where it needs
+document store), so the generic helpers stay reusable while a host wires the target where it needs
 it. With no target, edits apply directly to the editor's document through the built-in
 `TextEditorEditTarget`; with a target, the edit goes through it.
 
@@ -83,7 +83,7 @@ The same optional target is exposed by the other editing surfaces:
   `FormatDocument` throws `InvalidOperationException` before it runs the formatter when the target's content
   differs from the editor's document.
 - `TextEditorEditingExtensions` exposes it on its replacement operations; its selection and caret helpers
-  act on the editor directly, so a host that owns document authority must observe those calls and keep
+  act on the editor directly, so a host that owns its documents must observe those calls and keep
   its own content in sync.
 - `AutoClosingService.ApplyTextEntering` and `TryDeletePair` apply the typed pair (or the pair
   deletion) through it as one batch, so a single undo removes or restores the whole pair. `TryDeletePair` belongs
@@ -227,7 +227,7 @@ editor.ConvertLineTerminators(LineTerminatorStyle.Lf);
 - The engine inserts the terminator of the caret's line when the user presses Enter, or of the line before it on the
   last line, so a converted document gets the new style for its new lines. A document without any line
   terminator gets `Environment.NewLine` for its first new line, whichever style the host recorded for it.
-- The conversion changes the text only. A host with a [workspace view](WorkspaceViewsGuide.md#an-editor-view) needs
+- The conversion changes the text only. A host with a [document view](DocumentViewsGuide.md#an-editor-view) needs
   no other call, because the view publishes the style of the text it holds; `GetDisplayName` of
   `LineTerminatorStyle` gives the label for a status bar.
 - An optional `ITextEditTarget` routes the batch through a host-owned target that holds the same content as the

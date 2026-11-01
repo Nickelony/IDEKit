@@ -41,7 +41,7 @@ public sealed record DocumentViewSynchronizationIssue(string ViewId, DocumentOpe
 /// <summary>Contains the view-synchronization outcome of a coordinator operation.</summary>
 /// <remarks>
 /// <para>
-/// A coordinator operation reports the document-authority outcome and the view-synchronization outcome separately: the store result describes
+/// A coordinator operation reports the store outcome and the view-synchronization outcome separately: the store result describes
 /// what happened to the document, while this value describes whether attached views blocked the operation or stayed unsynchronized after it.
 /// </para>
 /// <para>

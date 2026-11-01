@@ -9,7 +9,7 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// The loaded snapshot, or the current snapshot of the document the view is attached to; otherwise, <see langword="null"/>.
 /// </param>
 /// <param name="Failure">Explains a load or attachment failure, when one occurred.</param>
-/// <param name="StoreResult">The document-authority outcome the open path reached; <see langword="null"/> when no store call happened.</param>
+/// <param name="StoreResult">The store outcome the open path reached; <see langword="null"/> when no store call happened.</param>
 /// <remarks>
 /// <para>
 /// <see cref="Snapshot"/> is present when a document was loaded and when an already-registered view made the open a no-op
@@ -26,7 +26,7 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// </item>
 /// </list>
 /// <para>
-/// <see cref="StoreResult"/> carries the full document-authority outcome when the open path reached the store, so a host
+/// <see cref="StoreResult"/> carries the full store outcome when the open path reached the store, so a host
 /// can distinguish a fresh load from a document that was already open and merely received the view; it is <see langword="null"/> when the view
 /// validation answered first. <see cref="Outcome"/> uses the coordinator vocabulary and can differ from the store outcome for the same operation:
 /// a view attached to an already-open document reports <see cref="DocumentViewCoordinatorOpenOutcome.Opened"/> while the store

@@ -186,7 +186,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.Editor.Wpf: TextEditorEditTarget",
-			"scenario: The default edit target of the editing extensions; a host with document authority passes its own ITextEditTarget."
+			"scenario: The default edit target of the editing extensions; a host with a document store passes its own ITextEditTarget."
 		),
 
 		(
@@ -223,7 +223,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.Editor.Avalonia: TextEditorEditTarget",
-			"scenario: The default edit target of the editing extensions; a host with document authority passes its own ITextEditTarget."
+			"scenario: The default edit target of the editing extensions; a host with a document store passes its own ITextEditTarget."
 		),
 
 		("CodeKit.Editor: AutoClosingPairKind", "adopter: tomb-gate4 TextEditorBase sets it on the quote pairs it configures."),
@@ -360,22 +360,22 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.Documents: DocumentReplacementChangeSet",
-			"scenario: A host that applies a computed change to several tracked documents uses the change-set applier (WorkspaceGuide)."
+			"scenario: A host that applies a computed change to several tracked documents uses the change-set applier (DocumentStoreGuide)."
 		),
 
 		(
 			"CodeKit.Documents: DocumentReplacementFailureCodes",
-			"scenario: A host that applies a computed change to several tracked documents uses the change-set applier (WorkspaceGuide)."
+			"scenario: A host that applies a computed change to several tracked documents uses the change-set applier (DocumentStoreGuide)."
 		),
 
 		(
 			"CodeKit.Documents: DocumentReplacementTargetOutcome",
-			"scenario: A host that applies a computed change to several tracked documents uses the change-set applier (WorkspaceGuide)."
+			"scenario: A host that applies a computed change to several tracked documents uses the change-set applier (DocumentStoreGuide)."
 		),
 
 		(
 			"CodeKit.Documents: DocumentReplacementTargetResult",
-			"scenario: A host that applies a computed change to several tracked documents uses the change-set applier (WorkspaceGuide)."
+			"scenario: A host that applies a computed change to several tracked documents uses the change-set applier (DocumentStoreGuide)."
 		),
 
 		("CodeKit.Documents: DocumentReplacementChange", "adopter: tomb-gate4 TextWorkspaceEditApplier builds a list of them."),

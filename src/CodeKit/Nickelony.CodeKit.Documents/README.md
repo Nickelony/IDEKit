@@ -35,7 +35,7 @@ if (opened.Outcome is DocumentOpenOutcome.Opened or DocumentOpenOutcome.AlreadyO
 }
 ```
 
-The view-coordination quick start lives in the [views guide](https://github.com/Nickelony/Toolkit/blob/main/docs/WorkspaceViewsGuide.md).
+The view-coordination quick start lives in the [views guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md).
 
 ## Remarks
 
@@ -50,7 +50,7 @@ The view-coordination quick start lives in the [views guide](https://github.com/
 - The file list of a quick open is the separate
   [`Nickelony.Toolkit.QuickPick.Files`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Files/README.md)
   package, so a host that only needs the store takes no quick-pick or file-watching package.
-- The [document store guide](https://github.com/Nickelony/Toolkit/blob/main/docs/WorkspaceGuide.md) owns
+- The [document store guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md) owns
   the concurrency model, the path and stamp identity rules, the custom file system seam, and the
   change-set applier.
 

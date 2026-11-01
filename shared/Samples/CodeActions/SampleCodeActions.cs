@@ -18,7 +18,7 @@ namespace Nickelony.Samples;
 /// Offers the code actions of the selection of one editor in a light-bulb margin and its menu, and applies the chosen action's edits.
 /// </summary>
 /// <remarks>
-/// An action's edit can name other documents, so it goes to the document authority,
+/// An action's edit can name other documents, so it goes to the document store,
 /// as a rename's does; see <see cref="SampleDocuments.ApplyEditAsync"/>. The controller resolves an action that a language server offered
 /// without an edit before the hook sees it, and refuses an action when the editor's text differs from the text it was requested for, so the hook
 /// applies the edit as it is. The language server runs the action's command after the hook returned, so an action with a command only has no edit

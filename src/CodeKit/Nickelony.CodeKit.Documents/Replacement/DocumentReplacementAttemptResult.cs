@@ -4,7 +4,7 @@ using Nickelony.CodeKit.Documents;
 namespace Nickelony.CodeKit.Documents.Replacement;
 
 /// <summary>
-/// Contains what one replacement of a <see cref="DocumentReplacementApplier"/> delegate produced: the document authority's result, or the reason
+/// Contains what one replacement of a <see cref="DocumentReplacementApplier"/> delegate produced: the store's result, or the reason
 /// the delegate refused before it reached the document.
 /// </summary>
 /// <remarks>
@@ -18,14 +18,14 @@ public sealed class DocumentReplacementAttemptResult
 		Failure = failure;
 	}
 
-	/// <summary>The document authority's result, or <see langword="null"/> when the delegate refused.</summary>
+	/// <summary>The store's result, or <see langword="null"/> when the delegate refused.</summary>
 	public DocumentMutationResult? StoreResult { get; }
 
 	/// <summary>Why the delegate refused, or <see langword="null"/> when it reached the document.</summary>
 	public DocumentOperationFailure? Failure { get; }
 
-	/// <summary>Creates the result of a replacement that reached the document authority.</summary>
-	/// <param name="storeResult">The document authority's result.</param>
+	/// <summary>Creates the result of a replacement that reached the document store.</summary>
+	/// <param name="storeResult">The store's result.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="storeResult"/> is <see langword="null"/>.</exception>
 	public static DocumentReplacementAttemptResult Reached(DocumentMutationResult storeResult)
 	{
