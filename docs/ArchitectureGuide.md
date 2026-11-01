@@ -52,7 +52,7 @@ the file system through the `FileWatching` leaf. The two are separate packages b
 holds one job: a host that only stores documents takes no quick-pick or file-watching package. The tiers keep a host
 from taking more than it uses, and they keep a lower package from changing because a higher one does:
 
-- A LanguageServer package reaches the editor packages only through Text, Core, LanguageFeatures and a neutral leaf
+- A LanguageServer package reaches the editor packages only through Text, LanguageFeatures and a neutral leaf
   that references no editor package (`FileWatching`), so a language-server host takes no editor engine and no
   controller.
 - An editor binding never references a LanguageServer package, so a host that wants an editor control takes no

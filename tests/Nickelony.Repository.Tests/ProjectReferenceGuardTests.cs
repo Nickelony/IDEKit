@@ -42,13 +42,13 @@ public sealed partial class ProjectReferenceGuardTests
 	[
 		("CodeKit.Text", []),
 		("IDEKit.Core", ["CodeKit.Text"]),
-		("IDEKit.LanguageFeatures", ["CodeKit.Text", "IDEKit.Core"]),
+		("IDEKit.LanguageFeatures", ["CodeKit.Text"]),
 		("IDEKit.LanguageFeatures.Controllers", ["CodeKit.Text", "IDEKit.Core", "IDEKit.LanguageFeatures", "Matching", "QuickPick", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
 		("IDEKit.Markdown", ["CodeKit.Text", "IDEKit.Core"]),
 		("IDEKit.TextMate", ["IDEKit.Core"]),
-		("IDEKit.Workspace", ["CodeKit.Text", "IDEKit.Core", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
+		("IDEKit.Workspace", ["CodeKit.Text", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
 		("IDEKit.Workspace.QuickPick", ["IDEKit.FileWatching", "QuickPick", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
-		("IDEKit.Workspace.Views", ["CodeKit.Text", "IDEKit.Core", "IDEKit.LanguageFeatures", "IDEKit.Workspace", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
+		("IDEKit.Workspace.Views", ["CodeKit.Text", "IDEKit.LanguageFeatures", "IDEKit.Workspace", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
 		("IDEKit.Processes", []),
 		("IDEKit.FileWatching", ["Toolkit.LocalPaths"]),
 		("IDEKit.{Engine}", ["CodeKit.Text", "IDEKit.Core", "Toolkit.AsyncCoordination"]),
@@ -64,12 +64,12 @@ public sealed partial class ProjectReferenceGuardTests
 		("QuickPick.Avalonia", ["QuickPick", "Matching"]),
 		("Toolkit.AsyncCoordination", []),
 		("Toolkit.LocalPaths", []),
-		("LanguageServer.Provider.Abstractions", ["IDEKit.Core", "IDEKit.LanguageFeatures"]),
+		("LanguageServer.Provider.Abstractions", ["IDEKit.LanguageFeatures"]),
 		("LanguageServer.Client", ["Toolkit.LocalPaths"]),
 
 		(
 			"LanguageServer.Provider",
-			["LanguageServer.Provider.Abstractions", "LanguageServer.Client", "CodeKit.Text", "IDEKit.Core", "IDEKit.FileWatching", "IDEKit.LanguageFeatures", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]
+			["LanguageServer.Provider.Abstractions", "LanguageServer.Client", "CodeKit.Text", "IDEKit.FileWatching", "IDEKit.LanguageFeatures", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]
 		),
 	];
 
@@ -80,7 +80,6 @@ public sealed partial class ProjectReferenceGuardTests
 		"LanguageServer.Client",
 		"LanguageServer.Provider",
 		"CodeKit.Text",
-		"IDEKit.Core",
 		"IDEKit.FileWatching",
 		"IDEKit.LanguageFeatures",
 		"Toolkit.LocalPaths",

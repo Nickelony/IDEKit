@@ -16,7 +16,6 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\CodeKit\Nickelony.CodeKit.Text\Nickelony.CodeKit.Text.csproj" />
-		<ProjectReference Include="..\Nickelony.IDEKit.Core\Nickelony.IDEKit.Core.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

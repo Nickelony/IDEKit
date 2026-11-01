@@ -125,7 +125,7 @@ comments, formatting, indentation) and the contracts a binding implements. The p
 - **Highlighting** (`Core.Highlighting`): `RegexHighlightingDefinitionOptions`, and `IncrementalLineStateCache` for the per-line state of a tokenizer.
 - **Supporting primitives**: find/replace and theming helpers.
 
-### `Nickelony.IDEKit.LanguageFeatures` (Text + Core)
+### `Nickelony.IDEKit.LanguageFeatures` (Text only)
 
 The neutral feature contracts, one namespace per feature. Each namespace holds its provider contract (or its
 source, for a push-model feature) and its request and payload records. A feature has one contract, and a controller

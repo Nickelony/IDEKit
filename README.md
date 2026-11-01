@@ -264,14 +264,14 @@ CodeKit packages:
 
 IDEKit foundations and leaves:
   IDEKit.Core                          -> CodeKit.Text (UI-framework-free)
-  IDEKit.LanguageFeatures              -> CodeKit.Text, IDEKit.Core
+  IDEKit.LanguageFeatures              -> CodeKit.Text
   IDEKit.LanguageFeatures.Controllers  -> CodeKit.Text, IDEKit.Core, IDEKit.LanguageFeatures, Matching, QuickPick, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Logging
   IDEKit.Markdown                      -> CodeKit.Text, IDEKit.Core, Markdig, Logging
   IDEKit.TextMate                      -> IDEKit.Core, Logging
   IDEKit.FileWatching                  -> Toolkit.LocalPaths, Logging
-  IDEKit.Workspace                     -> CodeKit.Text, IDEKit.Core, Toolkit.AsyncCoordination, Toolkit.LocalPaths
+  IDEKit.Workspace                     -> CodeKit.Text, Toolkit.AsyncCoordination, Toolkit.LocalPaths
   IDEKit.Workspace.QuickPick           -> IDEKit.FileWatching, QuickPick, Toolkit.AsyncCoordination, Toolkit.LocalPaths
-  IDEKit.Workspace.Views               -> CodeKit.Text, IDEKit.Core, IDEKit.LanguageFeatures, IDEKit.Workspace, Toolkit.AsyncCoordination, Toolkit.LocalPaths
+  IDEKit.Workspace.Views               -> CodeKit.Text, IDEKit.LanguageFeatures, IDEKit.Workspace, Toolkit.AsyncCoordination, Toolkit.LocalPaths
   IDEKit.Processes                     no references
 
 IDEKit editor packages, per engine (<Engine> is AvalonEdit or AvaloniaEdit):
@@ -299,9 +299,9 @@ Toolkit packages:
 Language-server packages:
   Provider.Abstractions                -> IDEKit.LanguageFeatures
   Client                               -> Toolkit.LocalPaths, StreamJsonRpc, Logging (no editor dependency)
-  Provider                             -> Provider.Abstractions, Client, CodeKit.Text, IDEKit.Core, IDEKit.FileWatching, IDEKit.LanguageFeatures, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Logging
-  Lua                                  -> Provider, CodeKit.Text, IDEKit.Core, IDEKit.FileWatching, Toolkit.LocalPaths
-  Roslyn                               -> Provider, Client, CodeKit.Text, IDEKit.Core, IDEKit.FileWatching
+  Provider                             -> Provider.Abstractions, Client, CodeKit.Text, IDEKit.FileWatching, IDEKit.LanguageFeatures, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Logging
+  Lua                                  -> Provider, CodeKit.Text, IDEKit.FileWatching, Toolkit.LocalPaths
+  Roslyn                               -> Provider, Client, CodeKit.Text, IDEKit.FileWatching
 ```
 
 ## Building and testing
