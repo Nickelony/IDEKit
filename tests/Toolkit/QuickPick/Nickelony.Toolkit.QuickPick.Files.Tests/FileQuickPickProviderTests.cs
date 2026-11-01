@@ -9,12 +9,12 @@ namespace Nickelony.Toolkit.QuickPick.Files.Tests;
 /// the unsaved mark, the accept, and the way it works through a controller with a path query and a refresh.
 /// </summary>
 [TestClass]
-public sealed class WorkspaceFileQuickPickProviderTests
+public sealed class FileQuickPickProviderTests
 {
 	private static readonly TimeSpan s_wait = TimeSpan.FromSeconds(10);
 
 	private static async Task<IReadOnlyList<QuickPickItem>> ItemsAsync(
-		WorkspaceFileQuickPickProvider provider,
+		FileQuickPickProvider provider,
 		string query = "",
 		params string[] recentKeys
 	) => await provider.GetItemsAsync(new QuickPickRequest(query, recentKeys), CancellationToken.None);
@@ -23,11 +23,11 @@ public sealed class WorkspaceFileQuickPickProviderTests
 	public void Constructor_NullRootsOrNullOpenCallback_Throw()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new WorkspaceFileQuickPickProvider(null!, LocalPathComparisonPolicy.ForCurrentPlatform, (_, _) => Task.CompletedTask)
+			new FileQuickPickProvider(null!, LocalPathComparisonPolicy.ForCurrentPlatform, (_, _) => Task.CompletedTask)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new WorkspaceFileQuickPickProvider([Path.GetTempPath()], LocalPathComparisonPolicy.ForCurrentPlatform, null!)
+			new FileQuickPickProvider([Path.GetTempPath()], LocalPathComparisonPolicy.ForCurrentPlatform, null!)
 		);
 	}
 
@@ -35,11 +35,11 @@ public sealed class WorkspaceFileQuickPickProviderTests
 	public void Constructor_ARootThatIsNullOrRelative_Throws()
 	{
 		Assert.ThrowsExactly<ArgumentException>(() =>
-			new WorkspaceFileQuickPickProvider([null!], LocalPathComparisonPolicy.ForCurrentPlatform, (_, _) => Task.CompletedTask)
+			new FileQuickPickProvider([null!], LocalPathComparisonPolicy.ForCurrentPlatform, (_, _) => Task.CompletedTask)
 		);
 
 		Assert.ThrowsExactly<ArgumentException>(() =>
-			new WorkspaceFileQuickPickProvider(
+			new FileQuickPickProvider(
 				[Path.Combine("relative", "folder")],
 				LocalPathComparisonPolicy.ForCurrentPlatform,
 				(_, _) => Task.CompletedTask
@@ -50,8 +50,8 @@ public sealed class WorkspaceFileQuickPickProviderTests
 	[TestMethod]
 	public void TheMode_HasNoPrefixAndMatchesPathsAndKeepsRecentFiles()
 	{
-		using var host = new WorkspaceFileTestHost();
-		using WorkspaceFileQuickPickProvider provider = host.CreateProvider();
+		using var host = new FileListTestHost();
+		using FileQuickPickProvider provider = host.CreateProvider();
 
 		Assert.AreEqual(string.Empty, provider.Prefix);
 		Assert.AreEqual(QuickPickFilterMode.Path, provider.FilterMode);
@@ -63,10 +63,10 @@ public sealed class WorkspaceFileQuickPickProviderTests
 	[TestMethod]
 	public async Task Texts_FollowTheOptions()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		host.Write("a.txt");
 
-		var options = new WorkspaceFileQuickPickOptions
+		var options = new FileQuickPickOptions
 		{
 			Name = "Dateien",
 			Placeholder = "Dateiname eingeben",
@@ -75,7 +75,7 @@ public sealed class WorkspaceFileQuickPickProviderTests
 			FileGroupLabel = "Dateien",
 		};
 
-		using WorkspaceFileQuickPickProvider provider = host.CreateProvider(options: options);
+		using FileQuickPickProvider provider = host.CreateProvider(options: options);
 		IReadOnlyList<QuickPickItem> items = await ItemsAsync(provider, "", host.PathOf("a.txt"));
 
 		Assert.AreEqual("Dateien", provider.Name);
@@ -88,10 +88,10 @@ public sealed class WorkspaceFileQuickPickProviderTests
 	[TestMethod]
 	public async Task Texts_ANullGroupLabelDrawsNoSeparator()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		host.Write("a.txt");
 
-		using WorkspaceFileQuickPickProvider provider = host.CreateProvider(options: new WorkspaceFileQuickPickOptions { FileGroupLabel = null });
+		using FileQuickPickProvider provider = host.CreateProvider(options: new FileQuickPickOptions { FileGroupLabel = null });
 		IReadOnlyList<QuickPickItem> items = await ItemsAsync(provider);
 
 		Assert.IsNull(items.Single().Group!.Label);
@@ -100,12 +100,12 @@ public sealed class WorkspaceFileQuickPickProviderTests
 	[TestMethod]
 	public async Task GetItemsAsync_ShowsEachFileByNameWithItsFolderBelowTheRoot()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		string path = host.Write("src/lib/util.lua");
 
 		host.Write("readme.md");
 
-		using WorkspaceFileQuickPickProvider provider = host.CreateProvider();
+		using FileQuickPickProvider provider = host.CreateProvider();
 		IReadOnlyList<QuickPickItem> items = await ItemsAsync(provider);
 		QuickPickItem util = items.Single(item => item.Label == "util.lua");
 
@@ -119,14 +119,14 @@ public sealed class WorkspaceFileQuickPickProviderTests
 	[TestMethod]
 	public async Task GetItemsAsync_RecentKeys_ListTheirFilesFirstInTheOrderOfUse()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		string a = host.Write("a.txt");
 		string c = host.Write("c.txt");
 
 		host.Write("b.txt");
 
-		using WorkspaceFileQuickPickProvider provider = host.CreateProvider();
+		using FileQuickPickProvider provider = host.CreateProvider();
 		IReadOnlyList<QuickPickItem> items = await ItemsAsync(provider, recentKeys: [c, a]);
 
 		Assert.AreSequenceEqual(["c.txt", "a.txt", "b.txt"], items.Select(item => item.Label));
@@ -136,7 +136,7 @@ public sealed class WorkspaceFileQuickPickProviderTests
 	[TestMethod]
 	public async Task GetItemsAsync_ARecentKeyOfAFileThatIsGoneOrExcluded_IsDropped()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		string kept = host.Write("kept.txt");
 		string excluded = host.Write("bin/out.dll");
@@ -144,7 +144,7 @@ public sealed class WorkspaceFileQuickPickProviderTests
 
 		File.Delete(deleted);
 
-		using WorkspaceFileQuickPickProvider provider = host.CreateProvider(excludeGlobs: ["bin"]);
+		using FileQuickPickProvider provider = host.CreateProvider(excludeGlobs: ["bin"]);
 		IReadOnlyList<QuickPickItem> items = await ItemsAsync(provider, recentKeys: [deleted, excluded, kept, "not a path"]);
 
 		Assert.AreSequenceEqual(["kept.txt"], items.Select(item => item.Label));
@@ -154,7 +154,7 @@ public sealed class WorkspaceFileQuickPickProviderTests
 	[TestMethod]
 	public async Task GetItemsAsync_OpenDocuments_FollowTheRecentFilesInTheOrderOfTheHostAndShareTheirGroup()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		string recent = host.Write("recent.txt");
 		string first = host.Write("sub/first.txt");
@@ -162,8 +162,8 @@ public sealed class WorkspaceFileQuickPickProviderTests
 
 		host.Write("other.txt");
 
-		OpenTabDescriptor[] editors = [new("second.txt", second, false), new("first.txt", first, false)];
-		using WorkspaceFileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () => editors);
+		OpenTabDescriptor[] tabs = [new("second.txt", second, false), new("first.txt", first, false)];
+		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () => tabs);
 		IReadOnlyList<QuickPickItem> items = await ItemsAsync(provider, recentKeys: [recent]);
 
 		Assert.AreSequenceEqual(["recent.txt", "second.txt", "first.txt", "other.txt"], items.Select(item => item.Label));
@@ -174,16 +174,16 @@ public sealed class WorkspaceFileQuickPickProviderTests
 	[TestMethod]
 	public async Task GetItemsAsync_ADocumentWithUnsavedChanges_ShowsTheUnsavedText()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		string dirty = host.Write("dirty.txt");
 		string clean = host.Write("clean.txt");
 
-		OpenTabDescriptor[] editors = [new("dirty.txt", dirty, true), new("clean.txt", clean, false)];
-		using WorkspaceFileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () => editors);
+		OpenTabDescriptor[] tabs = [new("dirty.txt", dirty, true), new("clean.txt", clean, false)];
+		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () => tabs);
 		IReadOnlyList<QuickPickItem> items = await ItemsAsync(provider);
 
-		Assert.AreEqual(WorkspaceFileQuickPickOptions.Default.UnsavedText, items.Single(item => item.Label == "dirty.txt").TrailingText);
+		Assert.AreEqual(FileQuickPickOptions.Default.UnsavedText, items.Single(item => item.Label == "dirty.txt").TrailingText);
 		Assert.AreEqual(OpenTabDescriptor.UnsavedIconKey, items.Single(item => item.Label == "dirty.txt").IconKey);
 		Assert.IsNull(items.Single(item => item.Label == "clean.txt").IconKey);
 		Assert.IsNull(items.Single(item => item.Label == "clean.txt").TrailingText);
@@ -192,19 +192,19 @@ public sealed class WorkspaceFileQuickPickProviderTests
 	[TestMethod]
 	public async Task GetItemsAsync_TheUnsavedTextOfTheOptions_ReplacesTheDefaultAndNullHidesIt()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		string dirty = host.Write("dirty.txt");
 
-		OpenTabDescriptor[] editors = [new("dirty.txt", dirty, true)];
+		OpenTabDescriptor[] tabs = [new("dirty.txt", dirty, true)];
 
-		using WorkspaceFileQuickPickProvider localized = host.CreateProvider(
-			listOpenTabs: () => editors,
-			options: new WorkspaceFileQuickPickOptions { UnsavedText = "ungespeichert" }
+		using FileQuickPickProvider localized = host.CreateProvider(
+			listOpenTabs: () => tabs,
+			options: new FileQuickPickOptions { UnsavedText = "ungespeichert" }
 		);
 
-		using WorkspaceFileQuickPickProvider hidden = host.CreateProvider(
-			listOpenTabs: () => editors,
-			options: new WorkspaceFileQuickPickOptions { UnsavedText = null }
+		using FileQuickPickProvider hidden = host.CreateProvider(
+			listOpenTabs: () => tabs,
+			options: new FileQuickPickOptions { UnsavedText = null }
 		);
 
 		Assert.AreEqual("ungespeichert", (await ItemsAsync(localized)).Single().TrailingText);
@@ -218,20 +218,20 @@ public sealed class WorkspaceFileQuickPickProviderTests
 	[TestMethod]
 	public async Task GetItemsAsync_AnUnsavedDocumentThatHasNoFileInTheList_TakesTheUnsavedTextAndTheIconKeyToo()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		host.Write("a.txt");
 
-		OpenTabDescriptor[] editors = [new("Untitled-1", "untitled-1", true)];
+		OpenTabDescriptor[] tabs = [new("Untitled-1", "untitled-1", true)];
 
-		using WorkspaceFileQuickPickProvider localized = host.CreateProvider(
-			listOpenTabs: () => editors,
-			options: new WorkspaceFileQuickPickOptions { UnsavedText = "ungespeichert" }
+		using FileQuickPickProvider localized = host.CreateProvider(
+			listOpenTabs: () => tabs,
+			options: new FileQuickPickOptions { UnsavedText = "ungespeichert" }
 		);
 
-		using WorkspaceFileQuickPickProvider hidden = host.CreateProvider(
-			listOpenTabs: () => editors,
-			options: new WorkspaceFileQuickPickOptions { UnsavedText = null }
+		using FileQuickPickProvider hidden = host.CreateProvider(
+			listOpenTabs: () => tabs,
+			options: new FileQuickPickOptions { UnsavedText = null }
 		);
 
 		QuickPickItem shown = (await ItemsAsync(localized)).Single(item => item.Key == "untitled-1");
@@ -246,12 +246,12 @@ public sealed class WorkspaceFileQuickPickProviderTests
 	[TestMethod]
 	public async Task GetItemsAsync_TheMaxFileCountOfTheOptions_BoundsTheList()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		for (int index = 0; index < 5; index++)
 			host.Write($"f{index}.txt");
 
-		using WorkspaceFileQuickPickProvider provider = host.CreateProvider(options: new WorkspaceFileQuickPickOptions { MaxFileCount = 2 });
+		using FileQuickPickProvider provider = host.CreateProvider(options: new FileQuickPickOptions { MaxFileCount = 2 });
 
 		Assert.HasCount(2, await ItemsAsync(provider));
 	}
@@ -259,7 +259,7 @@ public sealed class WorkspaceFileQuickPickProviderTests
 	[TestMethod]
 	public async Task GetItemsAsync_TheProviderDisposedWhileAQueryRuns_EndsTheQueryAsCanceled()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		using var started = new ManualResetEventSlim();
 		using var release = new ManualResetEventSlim();
 
@@ -270,10 +270,10 @@ public sealed class WorkspaceFileQuickPickProviderTests
 			started.Set();
 			release.Wait(s_wait, token);
 
-			return WorkspaceFileWalker.List(directory, root, filter, cancellationToken: token);
+			return FileWalker.List(directory, root, filter, cancellationToken: token);
 		};
 
-		WorkspaceFileQuickPickProvider provider = host.CreateProvider();
+		FileQuickPickProvider provider = host.CreateProvider();
 		Task<IReadOnlyList<QuickPickItem>> query = ItemsAsync(provider);
 
 		Assert.IsTrue(await Task.Run(() => started.Wait(s_wait)));
@@ -287,34 +287,34 @@ public sealed class WorkspaceFileQuickPickProviderTests
 	[TestMethod]
 	public async Task GetItemsAsync_ADocumentThatIsRecentAndOpen_IsListedOnceWithTheUnsavedText()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		string path = host.Write("both.txt");
 
 		host.Write("other.txt");
 
-		using WorkspaceFileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () =>
+		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () =>
 			[new OpenTabDescriptor("both.txt", path, true)]
 		);
 
 		IReadOnlyList<QuickPickItem> items = await ItemsAsync(provider, recentKeys: [path]);
 
 		Assert.AreSequenceEqual(["both.txt", "other.txt"], items.Select(item => item.Label));
-		Assert.AreEqual(WorkspaceFileQuickPickOptions.Default.UnsavedText, items[0].TrailingText);
+		Assert.AreEqual(FileQuickPickOptions.Default.UnsavedText, items[0].TrailingText);
 		Assert.AreEqual(OpenTabDescriptor.UnsavedIconKey, items[0].IconKey);
 	}
 
 	[TestMethod]
 	public async Task GetItemsAsync_AnOpenDocumentOutsideTheRoots_IsListedByItsOwnPath()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		using var elsewhere = new TemporaryDirectory("quickpick-elsewhere-");
 
 		string outside = Path.Combine(elsewhere.Path, "outside.txt");
 
 		host.Write("a.txt");
 
-		OpenTabDescriptor[] editors = [new("outside.txt", outside, true), new("Untitled-1", "untitled-1", true)];
-		using WorkspaceFileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () => editors);
+		OpenTabDescriptor[] tabs = [new("outside.txt", outside, true), new("Untitled-1", "untitled-1", true)];
+		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () => tabs);
 		IReadOnlyList<QuickPickItem> items = await ItemsAsync(provider);
 
 		Assert.AreSequenceEqual(["outside.txt", "untitled-1", "a.txt"], items.Select(item => item.Label));
@@ -328,7 +328,7 @@ public sealed class WorkspaceFileQuickPickProviderTests
 				.Take(2)
 				.All(item =>
 					item.Group!.Id == "recent"
-					&& item.TrailingText == WorkspaceFileQuickPickOptions.Default.UnsavedText
+					&& item.TrailingText == FileQuickPickOptions.Default.UnsavedText
 					&& item.IconKey == OpenTabDescriptor.UnsavedIconKey
 				)
 		);
@@ -337,15 +337,15 @@ public sealed class WorkspaceFileQuickPickProviderTests
 	[TestMethod]
 	public async Task GetItemsAsync_ADocumentIdSpelledWithAnotherCase_IsTheSameFileWhenThePolicyIgnoresCase()
 	{
-		if (!WorkspaceFileTestHost.Comparison.IgnoreCase)
+		if (!FileListTestHost.Comparison.IgnoreCase)
 			Assert.Inconclusive("The paths of this platform compare by case.");
 
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		string path = host.Write("Sub/File.txt");
 
 		host.Write("other.txt");
 
-		using WorkspaceFileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () =>
+		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () =>
 			[new OpenTabDescriptor("File.txt", path.ToUpperInvariant(), false)]
 		);
 
@@ -358,11 +358,11 @@ public sealed class WorkspaceFileQuickPickProviderTests
 	[TestMethod]
 	public async Task GetItemsAsync_TheCallbackOfTheOpenDocumentsThrows_IsReportedAndTheFilesStillList()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		host.Write("a.txt");
 
-		using WorkspaceFileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () => throw new InvalidOperationException("tabs"));
+		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () => throw new InvalidOperationException("tabs"));
 		IReadOnlyList<QuickPickItem> items = await ItemsAsync(provider);
 
 		Assert.AreSequenceEqual(["a.txt"], items.Select(item => item.Label));
@@ -372,12 +372,12 @@ public sealed class WorkspaceFileQuickPickProviderTests
 	[TestMethod]
 	public async Task GetItemsAsync_ReadsTheOpenDocumentsOnTheCallingThreadBeforeItAwaits()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		int thread = -1;
 
 		host.Write("a.txt");
 
-		using WorkspaceFileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () =>
+		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () =>
 		{
 			thread = Environment.CurrentManagedThreadId;
 			return [];
@@ -393,11 +393,11 @@ public sealed class WorkspaceFileQuickPickProviderTests
 	[TestMethod]
 	public async Task GetItemsAsync_WithoutRecentFilesOrDocuments_ReturnsTheListItself()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		host.Write("a.txt");
 
-		using WorkspaceFileQuickPickProvider provider = host.CreateProvider();
+		using FileQuickPickProvider provider = host.CreateProvider();
 
 		IReadOnlyList<QuickPickItem> first = await ItemsAsync(provider);
 		IReadOnlyList<QuickPickItem> second = await ItemsAsync(provider);
@@ -408,15 +408,15 @@ public sealed class WorkspaceFileQuickPickProviderTests
 	[TestMethod]
 	public async Task AcceptAsync_OpensTheFileThroughTheHostCallbackWithTheTokenOfTheCall()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		string path = host.Write("a.txt");
-		WorkspaceFileOpenRequest? opened = null;
+		FileOpenRequest? opened = null;
 		CancellationToken seen = default;
 
 		using var source = new CancellationTokenSource();
 
-		using WorkspaceFileQuickPickProvider provider = host.CreateProvider(
+		using FileQuickPickProvider provider = host.CreateProvider(
 			openFileAsync: (request, token) =>
 			{
 				opened = request;
@@ -429,7 +429,7 @@ public sealed class WorkspaceFileQuickPickProviderTests
 
 		await provider.AcceptAsync(new QuickPickAcceptRequest(item, "a"), source.Token);
 
-		Assert.AreEqual(new WorkspaceFileOpenRequest(path), opened);
+		Assert.AreEqual(new FileOpenRequest(path), opened);
 		Assert.AreEqual(source.Token, seen);
 	}
 
@@ -455,12 +455,12 @@ public sealed class WorkspaceFileQuickPickProviderTests
 		int? expectedColumn
 	)
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		string path = host.Write("a.txt");
-		WorkspaceFileOpenRequest? opened = null;
+		FileOpenRequest? opened = null;
 
-		using WorkspaceFileQuickPickProvider provider = host.CreateProvider(
+		using FileQuickPickProvider provider = host.CreateProvider(
 			openFileAsync: (request, _) =>
 			{
 				opened = request;
@@ -473,21 +473,21 @@ public sealed class WorkspaceFileQuickPickProviderTests
 		await provider.AcceptAsync(new QuickPickAcceptRequest(item, query));
 
 		Assert.AreEqual(expectedFilter, provider.GetFilterText(query));
-		Assert.AreEqual(new WorkspaceFileOpenRequest(path, expectedLine, expectedColumn), opened);
+		Assert.AreEqual(new FileOpenRequest(path, expectedLine, expectedColumn), opened);
 	}
 
 	[TestMethod]
 	public void OpenRequest_ABadArgument_Throws()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => new WorkspaceFileOpenRequest(null!));
-		Assert.ThrowsExactly<ArgumentException>(() => new WorkspaceFileOpenRequest("a.txt", line: null, column: 3));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new FileOpenRequest(null!));
+		Assert.ThrowsExactly<ArgumentException>(() => new FileOpenRequest("a.txt", line: null, column: 3));
 	}
 
 	[TestMethod]
 	public async Task GetItemsAsync_AfterDispose_Throws()
 	{
-		using var host = new WorkspaceFileTestHost();
-		WorkspaceFileQuickPickProvider provider = host.CreateProvider();
+		using var host = new FileListTestHost();
+		FileQuickPickProvider provider = host.CreateProvider();
 
 		await ItemsAsync(provider);
 
@@ -501,10 +501,10 @@ public sealed class WorkspaceFileQuickPickProviderTests
 	[TestMethod]
 	public async Task FilesChanged_IsRaisedAfterAFileIsCreated()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		int raised = 0;
 
-		using WorkspaceFileQuickPickProvider provider = host.CreateProvider();
+		using FileQuickPickProvider provider = host.CreateProvider();
 
 		provider.FilesChanged += (sender, _) =>
 		{
@@ -521,13 +521,13 @@ public sealed class WorkspaceFileQuickPickProviderTests
 	[TestMethod]
 	public void Open_TheRecentFilesComeFirstUnderAnyQueryEvenWhenAnotherFileScoresHigher()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		string recent = host.Write("lib/my_alpha_helper.cs");
 
 		host.Write("alpha.cs");
 		host.Write("beta.cs");
 
-		using WorkspaceFileQuickPickProvider provider = host.CreateProvider();
+		using FileQuickPickProvider provider = host.CreateProvider();
 		using var controller = new QuickPickTestHost(provider);
 
 		controller.CreateController(recentStore: new StubRecentStore(recent));
@@ -544,12 +544,12 @@ public sealed class WorkspaceFileQuickPickProviderTests
 	[TestMethod]
 	public void Open_AnOpenDocumentComesFirstUnderAnyQueryToo()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		string open = host.Write("deep/my_alpha_helper.cs");
 
 		host.Write("alpha.cs");
 
-		using WorkspaceFileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () =>
+		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () =>
 			[new OpenTabDescriptor("my_alpha_helper.cs", open, true)]
 		);
 
@@ -564,13 +564,13 @@ public sealed class WorkspaceFileQuickPickProviderTests
 	[TestMethod]
 	public void Open_APathQuery_MatchesTheFolderAndPrefersTheFileNameWithoutASeparator()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		host.Write("lib/util.lua");
 		host.Write("util/readme.md");
 		host.Write("src/main.lua");
 
-		using WorkspaceFileQuickPickProvider provider = host.CreateProvider();
+		using FileQuickPickProvider provider = host.CreateProvider();
 		using var controller = new QuickPickTestHost(provider);
 
 		controller.Open();
@@ -587,11 +587,11 @@ public sealed class WorkspaceFileQuickPickProviderTests
 	[TestMethod]
 	public void Open_AQueryWithoutAMatch_SaysSo()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		host.Write("a.txt");
 
-		using WorkspaceFileQuickPickProvider provider = host.CreateProvider();
+		using FileQuickPickProvider provider = host.CreateProvider();
 		using var controller = new QuickPickTestHost(provider);
 
 		controller.Open();
@@ -603,12 +603,12 @@ public sealed class WorkspaceFileQuickPickProviderTests
 	[TestMethod]
 	public void Refresh_AfterAFileWasCreatedAndDeleted_ShowsTheNewListAndKeepsTheActiveFile()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		string doomed = host.Write("a_doomed.txt");
 
 		host.Write("b_kept.txt");
 
-		using WorkspaceFileQuickPickProvider provider = host.CreateProvider();
+		using FileQuickPickProvider provider = host.CreateProvider();
 		using var controller = new QuickPickTestHost(provider);
 
 		controller.Open();
@@ -630,14 +630,14 @@ public sealed class WorkspaceFileQuickPickProviderTests
 	[TestMethod]
 	public void AcceptAsync_ThroughTheController_OpensTheFileAndListsItFirstTheNextTime()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		List<string> opened = [];
 		string wanted = host.Write("zzz/wanted.txt");
 
 		host.Write("a.txt");
 
-		using WorkspaceFileQuickPickProvider provider = host.CreateProvider(
+		using FileQuickPickProvider provider = host.CreateProvider(
 			openFileAsync: (request, _) =>
 			{
 				opened.Add(request.Path);
@@ -661,14 +661,14 @@ public sealed class WorkspaceFileQuickPickProviderTests
 	[TestMethod]
 	public void AcceptAsync_AFileNameWithALineAndAColumn_RanksByTheNameAndOpensAtThePosition()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
-		List<WorkspaceFileOpenRequest> opened = [];
+		List<FileOpenRequest> opened = [];
 		string wanted = host.Write("zzz/wanted.txt");
 
 		host.Write("a.txt");
 
-		using WorkspaceFileQuickPickProvider provider = host.CreateProvider(
+		using FileQuickPickProvider provider = host.CreateProvider(
 			openFileAsync: (request, _) =>
 			{
 				opened.Add(request);
@@ -683,18 +683,18 @@ public sealed class WorkspaceFileQuickPickProviderTests
 
 		Assert.AreSequenceEqual(["--file results--", "wanted.txt"], controller.RowTexts);
 		Assert.IsTrue(controller.Accept());
-		Assert.AreSequenceEqual([new WorkspaceFileOpenRequest(wanted, 12, 5)], opened);
+		Assert.AreSequenceEqual([new FileOpenRequest(wanted, 12, 5)], opened);
 	}
 
 	[TestMethod]
 	public void Open_AFileNameAndAColonWithoutADigit_StillRanksByTheName()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		host.Write("wanted.txt");
 		host.Write("a.txt");
 
-		using WorkspaceFileQuickPickProvider provider = host.CreateProvider();
+		using FileQuickPickProvider provider = host.CreateProvider();
 		using var controller = new QuickPickTestHost(provider);
 
 		controller.Open();
@@ -706,7 +706,7 @@ public sealed class WorkspaceFileQuickPickProviderTests
 	[TestMethod]
 	public void Open_TheFirstWalk_DoesNotBlockTheDispatcherAndRunsOnAnotherThread()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		using var started = new ManualResetEventSlim();
 		using var release = new ManualResetEventSlim();
 
@@ -720,10 +720,10 @@ public sealed class WorkspaceFileQuickPickProviderTests
 			started.Set();
 			release.Wait(s_wait, token);
 
-			return WorkspaceFileWalker.List(directory, root, filter, cancellationToken: token);
+			return FileWalker.List(directory, root, filter, cancellationToken: token);
 		};
 
-		using WorkspaceFileQuickPickProvider provider = host.CreateProvider();
+		using FileQuickPickProvider provider = host.CreateProvider();
 		using var controller = new QuickPickTestHost(provider);
 
 		controller.Controller.Open();
@@ -751,7 +751,7 @@ public sealed class WorkspaceFileQuickPickProviderTests
 
 		File.WriteAllText(Path.Combine(folder.Path, "first.txt"), "text");
 
-		using var provider = new WorkspaceFileQuickPickProvider([folder.Path], LocalPathComparisonPolicy.ForCurrentPlatform, (_, _) => Task.CompletedTask);
+		using var provider = new FileQuickPickProvider([folder.Path], LocalPathComparisonPolicy.ForCurrentPlatform, (_, _) => Task.CompletedTask);
 		using var changed = new ManualResetEventSlim();
 
 		provider.FilesChanged += (_, _) => changed.Set();
@@ -783,11 +783,11 @@ public sealed class WorkspaceFileQuickPickProviderTests
 		File.WriteAllText(Path.Combine(folder.Path, "bin", "inner.txt"), "text");
 		File.WriteAllText(Path.Combine(folder.Path, "keep.txt"), "text");
 
-		using var provider = new WorkspaceFileQuickPickProvider(
+		using var provider = new FileQuickPickProvider(
 			rootPaths: [folder.Path],
 			pathComparison: new LocalPathComparisonPolicy(ignoreCase),
 			openFileAsync: (_, _) => Task.CompletedTask,
-			options: new WorkspaceFileQuickPickOptions { ExcludeGlobs = ["BIN"] }
+			options: new FileQuickPickOptions { ExcludeGlobs = ["BIN"] }
 		);
 
 		Assert.HasCount(expectedFileCount, await ItemsAsync(provider));
@@ -807,7 +807,7 @@ public sealed class WorkspaceFileQuickPickProviderTests
 
 		File.WriteAllText(path, "text");
 
-		using var provider = new WorkspaceFileQuickPickProvider(
+		using var provider = new FileQuickPickProvider(
 			rootPaths: [folder.Path],
 			pathComparison: new LocalPathComparisonPolicy(ignoreCase),
 			openFileAsync: (_, _) => Task.CompletedTask,

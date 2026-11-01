@@ -3,13 +3,13 @@ using Nickelony.Toolkit.QuickPick;
 namespace Nickelony.Toolkit.QuickPick.Files;
 
 /// <summary>
-/// Carries the choices of a <see cref="WorkspaceFileQuickPickProvider"/>: which files stay out of the list, how many it holds,
+/// Carries the choices of a <see cref="FileQuickPickProvider"/>: which files stay out of the list, how many it holds,
 /// and what the mode shows.
 /// </summary>
 /// <remarks>
 /// Start from <see cref="Default"/> and override only the options needed with a <c>with</c> expression; each option validates itself when assigned.
 /// </remarks>
-public sealed record WorkspaceFileQuickPickOptions
+public sealed record FileQuickPickOptions
 {
 	private IReadOnlyList<string> _excludeGlobs = [];
 	private readonly int _maxFileCount = 50_000;
@@ -19,7 +19,7 @@ public sealed record WorkspaceFileQuickPickOptions
 	private string _emptyText = "No matching files";
 
 	/// <summary>The options with the default of every option.</summary>
-	public static WorkspaceFileQuickPickOptions Default { get; } = new();
+	public static FileQuickPickOptions Default { get; } = new();
 
 	/// <summary>
 	/// The globs of the files and folders that stay out of the list, such as <c>bin</c>, <c>.git</c>, <c>*.tmp</c> or <c>**/docs/build</c>.

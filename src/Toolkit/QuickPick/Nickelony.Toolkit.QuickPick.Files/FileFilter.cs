@@ -3,7 +3,7 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Toolkit.QuickPick.Files;
 
-/// <summary>Decides which files and folders below a workspace root stay out of the file list, by the globs of the options.</summary>
+/// <summary>Decides which files and folders below a root folder stay out of the file list, by the globs of the options.</summary>
 /// <remarks>
 /// <para>
 /// A glob without a slash is matched against the name of an entry at any depth.
@@ -15,7 +15,7 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// The filter is immutable, so any thread can call it.
 /// </para>
 /// </remarks>
-internal sealed class WorkspaceFileFilter
+internal sealed class FileFilter
 {
 	private const string AnyDepthSegment = "**";
 
@@ -25,7 +25,7 @@ internal sealed class WorkspaceFileFilter
 
 	/// <param name="globs">The globs of the options.</param>
 	/// <param name="pathComparison">The comparison that decides whether casing matters.</param>
-	internal WorkspaceFileFilter(IReadOnlyList<string> globs, LocalPathComparisonPolicy pathComparison)
+	internal FileFilter(IReadOnlyList<string> globs, LocalPathComparisonPolicy pathComparison)
 	{
 		List<string> names = [];
 		List<string[]> paths = [];

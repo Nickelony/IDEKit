@@ -284,12 +284,12 @@ using Nickelony.Toolkit.QuickPick;
 
 SynchronizationContext context = SynchronizationContext.Current!;   // on the UI thread
 
-var files = new WorkspaceFileQuickPickProvider(
-    [workspaceRoot],
+var files = new FileQuickPickProvider(
+    [rootFolder],
     store.Options.PathComparison,
     (request, cancellationToken) => OpenInTabAsync(request.Path, request.Line, request.Column),
     ListTabs,
-    new WorkspaceFileQuickPickOptions { ExcludeGlobs = ["bin", "obj", ".git"] },
+    new FileQuickPickOptions { ExcludeGlobs = ["bin", "obj", ".git"] },
     reportFault: exception => logger.LogWarning(exception, "The file list contained a failure."));
 
 var controller = new QuickPickController(
@@ -300,7 +300,7 @@ var controller = new QuickPickController(
             new OpenEditorsQuickPickProvider(
                 ListTabs,
                 tab => Activate(tab),
-                new OpenEditorsQuickPickOptions { RootPaths = [workspaceRoot] })),
+                new OpenEditorsQuickPickOptions { RootPaths = [rootFolder] })),
         new QuickPickMode(new GoToLineQuickPickProvider(() => activeEditor is null ? null : new TextEditorNavigationTarget(activeEditor))),
     ],
     recentStore);
@@ -317,14 +317,14 @@ The host opens the files mode with Ctrl+P and the go to line mode with Ctrl+G by
 
 ### Files
 
-`WorkspaceFileQuickPickProvider` in the `Nickelony.Toolkit.QuickPick.Files` package lists the files below the
-workspace roots and opens the one the user accepts through `openFileAsync`, which receives a
-`WorkspaceFileOpenRequest`. The package references no document store. The `LocalPathComparisonPolicy` argument is
+`FileQuickPickProvider` in the `Nickelony.Toolkit.QuickPick.Files` package lists the files below the
+root folders and opens the one the user accepts through `openFileAsync`, which receives a
+`FileOpenRequest`. The package references no document store. The `LocalPathComparisonPolicy` argument is
 the one that the store of the host uses (`store.Options.PathComparison`), so the list and the documents agree on
 which paths are one file and on the casing of a glob.
 
 - **The row.** A file shows by its name, with its folder below its root, written with slashes, as the description.
-  A workspace with several roots puts the name of the root in front of the folder.
+  Several root folders put the name of the root folder in front of the folder.
 - **The match.** The mode matches a query as a path, so `lib/ut` finds `lib/util.lua`, and a query without a
   separator prefers the file name.
 - **The groups.** The `recently opened` group holds the files the user accepted before and the open documents
@@ -334,11 +334,11 @@ which paths are one file and on the casing of a glob.
   and then the other files by folder and name; a query ranks the files inside each group.
 - **A file that was accepted before** drops out of the group once it is deleted or excluded.
 - **A position after the name.** A query that ends in `:line` or `:line:column`, such as `file.cs:12:5`, ranks by
-  the text before the colon, and accepting the file passes the typed numbers in the `WorkspaceFileOpenRequest`.
+  the text before the colon, and accepting the file passes the typed numbers in the `FileOpenRequest`.
 - **The host clamps the position.** The provider does not read the file, so the host clamps the position to the
   document it opens.
 - **A trailing colon is ignored**, and a text after a colon that is no number stays part of the name.
-- **Open documents.** A document with unsaved changes shows `WorkspaceFileQuickPickOptions.UnsavedText` at the
+- **Open documents.** A document with unsaved changes shows `FileQuickPickOptions.UnsavedText` at the
   right edge and carries `OpenTabDescriptor.UnsavedIconKey`, which `ResolveIcon` of the window maps to an image.
   A `null` text hides the label and keeps the icon key.
 - **A document outside the roots** is listed by its own path, and an id that is no path, such as the synthetic id
@@ -356,7 +356,7 @@ which paths are one file and on the casing of a glob.
 - **A root whose watcher cannot start** keeps its last list, and a later query tries again after a pause, so a
   failing root costs one attempt per pause and reports one fault for the same failure.
 - **A root that does not exist** loses its files.
-- **The bound.** `WorkspaceFileQuickPickOptions.MaxFileCount` bounds the list across all roots. Each root takes
+- **The bound.** `FileQuickPickOptions.MaxFileCount` bounds the list across all roots. Each root takes
   what the roots before it left, so an earlier root can fill the list and leave none for a later one. A file
   created while the list is full is ignored.
 - **The refresh.** `FilesChanged` is raised on a pool thread. A host marshals to its dispatcher and calls
@@ -365,7 +365,7 @@ which paths are one file and on the casing of a glob.
   - A glob without a slash, such as `bin` or `*.tmp`, matches the name of a file or a folder at any depth.
   - A glob with a slash, such as `docs/build`, matches the path below the root from its start, segment by segment,
     and its `**` segment spans folders, as in `src/**/obj` and `**/bin/**`. The remarks of
-    `WorkspaceFileQuickPickOptions.ExcludeGlobs` give the grammar.
+    `FileQuickPickOptions.ExcludeGlobs` give the grammar.
   - A folder that matches is skipped with everything below it.
 
 Dispose the provider with the quick pick, which stops its watchers. A query that is still running then ends as
@@ -377,8 +377,8 @@ canceled. `reportFault` receives each failure the provider contained, such as a 
 in that order, so a host that orders its tabs by recent use gets the order of VS Code. A row shows the title, the
 folder of the document and the unsaved text, and a query matches the title and the folder as a path.
 
-The folder is shown below the workspace root that holds the document, with the name of the root in front when there
-are several roots, as the files mode shows it: `OpenEditorsQuickPickOptions.RootPaths` names the roots, and a
+The folder is shown below the root folder that holds the document, with the name of the root folder in front when there
+are several root folders, as the files mode shows it: `OpenEditorsQuickPickOptions.RootPaths` names the roots, and a
 document outside them shows the folder of its own path. `UnsavedText` and the icon key work as in the files mode.
 
 Accepting a row calls `activate` with the `OpenTabDescriptor` of the tab, whose `Tag` the host set to find the tab again.
@@ -434,7 +434,7 @@ var controller = new QuickPickController(
             new WorkspaceSymbolQuickPickProvider(
                 () => runningServers,
                 (symbol, cancellationToken) => OpenAtAsync(symbol.Location.DocumentId, symbol.Location.Range?.Start),
-                new WorkspaceSymbolQuickPickOptions { RootPaths = [workspaceRoot] },
+                new WorkspaceSymbolQuickPickOptions { RootPaths = [rootFolder] },
                 LogFailure)),
     ],
     recentStore);

@@ -3,7 +3,7 @@ using Nickelony.Toolkit.FileWatching;
 namespace Nickelony.Toolkit.QuickPick.Files;
 
 /// <summary>
-/// Owns the file watcher of each workspace root: it starts them, replaces one that fails, and starts again one that could not start.
+/// Owns the file watcher of each root folder: it starts them, replaces one that fails, and starts again one that could not start.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -17,7 +17,7 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// The supervisor holds one lock for its own state and calls its owner only outside it. The owner's callbacks may run on any thread.
 /// </para>
 /// </remarks>
-internal sealed class WorkspaceRootWatchSupervisor : IDisposable
+internal sealed class RootFolderWatchSupervisor : IDisposable
 {
 	/// <summary>The shortest time between two attempts to start the watcher of one root from a query.</summary>
 	internal static readonly TimeSpan RetryInterval = TimeSpan.FromSeconds(5.0);
@@ -37,14 +37,14 @@ internal sealed class WorkspaceRootWatchSupervisor : IDisposable
 
 	private bool _isDisposed;
 
-	/// <param name="roots">The normalized workspace roots.</param>
+	/// <param name="roots">The normalized root folders.</param>
 	/// <param name="createWatcher">Creates the watcher of a root.</param>
 	/// <param name="timeProvider">The clock that measures the retry interval.</param>
 	/// <param name="handleBatch">Receives the batches of changes that the watchers report.</param>
 	/// <param name="rescan">Walks the roots again after a replacement watcher started.</param>
 	/// <param name="rootMissing">Receives the index of a root that does not exist and has no watcher.</param>
 	/// <param name="reportFault">Receives each failure the supervisor contained.</param>
-	internal WorkspaceRootWatchSupervisor(
+	internal RootFolderWatchSupervisor(
 		IReadOnlyList<string> roots,
 		FileWatcherFactory createWatcher,
 		TimeProvider timeProvider,

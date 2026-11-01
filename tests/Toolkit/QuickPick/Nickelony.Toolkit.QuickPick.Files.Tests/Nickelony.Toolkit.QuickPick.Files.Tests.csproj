@@ -12,7 +12,6 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\..\..\src\CodeKit\Nickelony.CodeKit.Editor\Nickelony.CodeKit.Editor.csproj" />
 		<ProjectReference Include="..\..\..\..\src\Toolkit\QuickPick\Nickelony.Toolkit.QuickPick.Files\Nickelony.Toolkit.QuickPick.Files.csproj" />
 	</ItemGroup>
 

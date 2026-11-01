@@ -2,13 +2,13 @@ using System.IO.Enumeration;
 
 namespace Nickelony.Toolkit.QuickPick.Files;
 
-/// <summary>Enumerates the files below a folder of a workspace root, skipping the folders and files that the filter excludes.</summary>
+/// <summary>Enumerates the files below a folder of a root folder, skipping the folders and files that the filter excludes.</summary>
 /// <remarks>
 /// The walk includes hidden and system files, and skips reparse points (symbolic links and junctions), so it cannot leave the root or loop.
 /// A folder that cannot be read, or that vanishes while the walk runs, contributes no files and does not stop the walk. Each folder is read whole
 /// before its files are returned, and its subfolders are walked afterwards, so the files of one folder come out together.
 /// </remarks>
-internal static class WorkspaceFileWalker
+internal static class FileWalker
 {
 	private static readonly EnumerationOptions s_options = new()
 	{
@@ -19,11 +19,11 @@ internal static class WorkspaceFileWalker
 
 	/// <summary>Lists the files below a folder.</summary>
 	/// <param name="directory">The folder to list.</param>
-	/// <param name="root">The workspace root that the filter measures paths from.</param>
+	/// <param name="root">The root folder that the filter measures paths from.</param>
 	/// <param name="filter">Decides which files and folders stay out of the list.</param>
 	/// <param name="cancellationToken">A token that stops the enumeration.</param>
 	/// <returns>The full paths of the files, folder by folder.</returns>
-	internal static IEnumerable<string> List(string directory, string root, WorkspaceFileFilter filter, CancellationToken cancellationToken)
+	internal static IEnumerable<string> List(string directory, string root, FileFilter filter, CancellationToken cancellationToken)
 	{
 		Stack<string> folders = new();
 

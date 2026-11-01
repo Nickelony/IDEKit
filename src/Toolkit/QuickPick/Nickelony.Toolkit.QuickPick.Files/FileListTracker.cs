@@ -5,13 +5,13 @@ using Nickelony.Toolkit.QuickPick;
 
 namespace Nickelony.Toolkit.QuickPick.Files;
 
-/// <summary>Keeps the list of files below the workspace roots, walking each root once and then applying what its file watcher reports.</summary>
+/// <summary>Keeps the list of files below the root folders, walking each root once and then applying what its file watcher reports.</summary>
 /// <remarks>
 /// <para>
 /// The first query starts the work: a watcher per root, then one walk of every root on a pool thread. A change that a watcher
 /// reports while the walk runs is held back and re-checked after the walk is installed. After that, the tracker never walks to answer a query,
 /// because every created, deleted or moved file or folder is applied to the list as it is reported. The watchers, their replacement and their retry
-/// belong to a <see cref="WorkspaceRootWatchSupervisor"/>, which asks this tracker to walk again after a replacement and to drop the files of a root
+/// belong to a <see cref="RootFolderWatchSupervisor"/>, which asks this tracker to walk again after a replacement and to drop the files of a root
 /// that is gone.
 /// </para>
 /// <para>
@@ -24,12 +24,12 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// of changes with the installation of a walk. The state lock guards the list and is never held while the file system is read.
 /// </para>
 /// </remarks>
-internal sealed class WorkspaceFileTracker : IDisposable
+internal sealed class FileListTracker : IDisposable
 {
 	private readonly string[] _roots;
-	private readonly WorkspaceFileFilter _filter;
+	private readonly FileFilter _filter;
 	private readonly int _maxFileCount;
-	private readonly WorkspaceFileEnumerator _enumerate;
+	private readonly FileEnumerator _enumerate;
 	private readonly QuickPickGroup _fileGroup;
 	private readonly Action<Exception> _reportFault;
 	private readonly CancellationTokenSource _lifetime = new();
@@ -39,17 +39,17 @@ internal sealed class WorkspaceFileTracker : IDisposable
 	private readonly object _reconcileLock = new();
 	private readonly object _stateLock = new();
 
-	private readonly WorkspaceRootWatchSupervisor _watchers;
+	private readonly RootFolderWatchSupervisor _watchers;
 
 	private Dictionary<string, QuickPickItem> _items;
 	private HashSet<string> _folders;
 	private HashSet<string>? _pending;
-	private WorkspaceFileSnapshot? _snapshot;
+	private FileListSnapshot? _snapshot;
 	private Task? _ready;
 	private bool _isDisposed;
 	private int _walkCount;
 
-	/// <param name="rootPaths">The workspace roots, as absolute paths.</param>
+	/// <param name="rootPaths">The root folders, as absolute paths.</param>
 	/// <param name="filter">Decides which files and folders stay out of the list.</param>
 	/// <param name="maxFileCount">The largest number of files the list holds.</param>
 	/// <param name="createWatcher">Creates the watcher of a root.</param>
@@ -59,12 +59,12 @@ internal sealed class WorkspaceFileTracker : IDisposable
 	/// <param name="timeProvider">The clock that measures the retry interval of a watcher.</param>
 	/// <param name="reportFault">Receives each failure the tracker contained.</param>
 	/// <exception cref="ArgumentException">A root is <see langword="null"/>, empty, relative or listed twice.</exception>
-	internal WorkspaceFileTracker(
+	internal FileListTracker(
 		IReadOnlyList<string> rootPaths,
-		WorkspaceFileFilter filter,
+		FileFilter filter,
 		int maxFileCount,
 		FileWatcherFactory createWatcher,
-		WorkspaceFileEnumerator enumerate,
+		FileEnumerator enumerate,
 		LocalPathComparisonPolicy pathComparison,
 		QuickPickGroup fileGroup,
 		TimeProvider timeProvider,
@@ -80,7 +80,7 @@ internal sealed class WorkspaceFileTracker : IDisposable
 		_reportFault = reportFault;
 		_lifetimeToken = _lifetime.Token;
 
-		_watchers = new WorkspaceRootWatchSupervisor(
+		_watchers = new RootFolderWatchSupervisor(
 			roots: _roots,
 			createWatcher,
 			timeProvider,
@@ -135,7 +135,7 @@ internal sealed class WorkspaceFileTracker : IDisposable
 
 	/// <summary>Gets the list as it is now.</summary>
 	/// <returns>The files in list order; an empty list after disposal.</returns>
-	internal WorkspaceFileSnapshot Capture()
+	internal FileListSnapshot Capture()
 	{
 		lock (_stateLock)
 		{
@@ -151,7 +151,7 @@ internal sealed class WorkspaceFileTracker : IDisposable
 			for (int index = 0; index < items.Length; index++)
 				indexByPath[items[index].Key] = index;
 
-			return _snapshot = new WorkspaceFileSnapshot(items, indexByPath);
+			return _snapshot = new FileListSnapshot(items, indexByPath);
 		}
 	}
 

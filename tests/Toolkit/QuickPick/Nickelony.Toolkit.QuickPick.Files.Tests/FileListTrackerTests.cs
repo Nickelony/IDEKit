@@ -5,26 +5,26 @@ using Nickelony.Toolkit.QuickPick;
 namespace Nickelony.Toolkit.QuickPick.Files.Tests;
 
 /// <summary>
-/// Covers the list of files below the workspace roots: the first walk, the exclusions, the bound, the changes a watcher reports,
+/// Covers the list of files below the root folders: the first walk, the exclusions, the bound, the changes a watcher reports,
 /// the reports that arrive during a walk, the recovery of a failed watcher, and the thread the walk runs on.
 /// </summary>
 [TestClass]
-public sealed class WorkspaceFileTrackerTests
+public sealed class FileListTrackerTests
 {
 	private static readonly TimeSpan s_wait = TimeSpan.FromSeconds(10);
 
-	private static string[] LabelsOf(WorkspaceFileTracker tracker) => [.. tracker.Capture().Items.Select(item => item.Label)];
+	private static string[] LabelsOf(FileListTracker tracker) => [.. tracker.Capture().Items.Select(item => item.Label)];
 
 	[TestMethod]
 	public async Task EnsureStartedAsync_WalksTheRootOnceAndListsItsFilesByFolderAndName()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		string top = host.Write("b.txt");
 
 		host.Write("sub/a.txt");
 		host.Write("a.txt");
 
-		WorkspaceFileTracker tracker = host.CreateTracker();
+		FileListTracker tracker = host.CreateTracker();
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 		await tracker.EnsureStartedAsync(CancellationToken.None);
@@ -36,13 +36,13 @@ public sealed class WorkspaceFileTrackerTests
 		Assert.IsNull(items[0].Description);
 		Assert.AreEqual("sub", items[2].Description);
 		Assert.AreEqual(top, items[1].Key);
-		Assert.IsTrue(items.All(item => ReferenceEquals(item.Group, WorkspaceFileTestHost.FileGroup)));
+		Assert.IsTrue(items.All(item => ReferenceEquals(item.Group, FileListTestHost.FileGroup)));
 	}
 
 	[TestMethod]
 	public async Task EnsureStartedAsync_StartsTheWatcherBeforeTheWalk()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		int startsWhenWalking = -1;
 
 		host.Write("a.txt");
@@ -53,10 +53,10 @@ public sealed class WorkspaceFileTrackerTests
 
 			startsWhenWalking = creations.Count == 0 ? 0 : ((StubFileWatcher)creations[0].Watcher!).StartCount;
 
-			return WorkspaceFileWalker.List(directory, root, filter, cancellationToken: token);
+			return FileWalker.List(directory, root, filter, cancellationToken: token);
 		};
 
-		WorkspaceFileTracker tracker = host.CreateTracker();
+		FileListTracker tracker = host.CreateTracker();
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 
@@ -66,15 +66,15 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task Capture_AfterTheFirstWalk_ReturnsTheSameListUntilAFileChanges()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		host.Write("a.txt");
 
-		WorkspaceFileTracker tracker = host.CreateTracker();
+		FileListTracker tracker = host.CreateTracker();
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 
-		WorkspaceFileSnapshot first = tracker.Capture();
+		FileListSnapshot first = tracker.Capture();
 
 		Assert.AreSame(first, tracker.Capture());
 
@@ -89,7 +89,7 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task EnsureStartedAsync_SeveralRoots_NameTheRootInTheFolderOfAFile()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		using var second = new TemporaryDirectory("quickpick-second-");
 
 		host.Write("a.txt");
@@ -97,7 +97,7 @@ public sealed class WorkspaceFileTrackerTests
 
 		File.WriteAllText(Path.Combine(second.Path, "c.txt"), "text");
 
-		WorkspaceFileTracker tracker = host.CreateTracker([host.Root, second.Path]);
+		FileListTracker tracker = host.CreateTracker([host.Root, second.Path]);
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 
@@ -115,8 +115,8 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task EnsureStartedAsync_ARootThatDoesNotExist_ListsNothingAndReportsNoFault()
 	{
-		using var host = new WorkspaceFileTestHost();
-		WorkspaceFileTracker tracker = host.CreateTracker([host.PathOf("missing")]);
+		using var host = new FileListTestHost();
+		FileListTracker tracker = host.CreateTracker([host.PathOf("missing")]);
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 
@@ -127,7 +127,7 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task EnsureStartedAsync_ExcludedFolders_AreNeitherWalkedNorListed()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		var walked = new List<string>();
 
 		host.Write("bin/a.dll");
@@ -138,10 +138,10 @@ public sealed class WorkspaceFileTrackerTests
 		host.Enumerator = (directory, root, filter, token) =>
 		{
 			walked.Add(directory);
-			return WorkspaceFileWalker.List(directory, root, filter, cancellationToken: token);
+			return FileWalker.List(directory, root, filter, cancellationToken: token);
 		};
 
-		WorkspaceFileTracker tracker = host.CreateTracker(excludeGlobs: ["bin", "obj", "*.tmp"]);
+		FileListTracker tracker = host.CreateTracker(excludeGlobs: ["bin", "obj", "*.tmp"]);
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 
@@ -152,11 +152,11 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task DeliverAsync_ACreatedFileInAnExcludedFolder_IsNotListed()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		host.Write("src/a.cs");
 
-		WorkspaceFileTracker tracker = host.CreateTracker(excludeGlobs: ["bin", "docs/build"]);
+		FileListTracker tracker = host.CreateTracker(excludeGlobs: ["bin", "docs/build"]);
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 
@@ -172,14 +172,14 @@ public sealed class WorkspaceFileTrackerTests
 
 		Assert.AreSequenceEqual(
 			new[] { host.PathOf("src/a.cs"), allowed }.Order(StringComparer.Ordinal),
-			WorkspaceFileTestHost.PathsOf(tracker).Order(StringComparer.Ordinal)
+			FileListTestHost.PathsOf(tracker).Order(StringComparer.Ordinal)
 		);
 	}
 
 	[TestMethod]
 	public async Task DeliverAsync_ACreatedFile_ShowsUpWithoutAWalk()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		var walked = new List<string>();
 
 		host.Write("a.txt");
@@ -187,10 +187,10 @@ public sealed class WorkspaceFileTrackerTests
 		host.Enumerator = (directory, root, filter, token) =>
 		{
 			walked.Add(directory);
-			return WorkspaceFileWalker.List(directory, root, filter, cancellationToken: token);
+			return FileWalker.List(directory, root, filter, cancellationToken: token);
 		};
 
-		WorkspaceFileTracker tracker = host.CreateTracker();
+		FileListTracker tracker = host.CreateTracker();
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 
@@ -198,7 +198,7 @@ public sealed class WorkspaceFileTrackerTests
 
 		await host.DeliverAsync(new FileChange(created, FileChangeKind.Created));
 
-		Assert.Contains(created, WorkspaceFileTestHost.PathsOf(tracker));
+		Assert.Contains(created, FileListTestHost.PathsOf(tracker));
 		Assert.AreEqual("sub", tracker.Capture().Items.Single(item => item.Key == created).Description);
 		Assert.AreEqual(1, tracker.WalkCount);
 		Assert.AreSequenceEqual([host.Root], walked);
@@ -207,12 +207,12 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task DeliverAsync_ADeletedFile_GoesAwayWithoutAWalk()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		string doomed = host.Write("sub/doomed.txt");
 
 		host.Write("a.txt");
 
-		WorkspaceFileTracker tracker = host.CreateTracker();
+		FileListTracker tracker = host.CreateTracker();
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 
@@ -226,11 +226,11 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task DeliverAsync_ACreatedFolder_ListsTheFilesInIt()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		host.Write("a.txt");
 
-		WorkspaceFileTracker tracker = host.CreateTracker();
+		FileListTracker tracker = host.CreateTracker();
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 
@@ -246,13 +246,13 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task DeliverAsync_ADeletedFolder_RemovesTheFilesBelowIt()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		host.Write("keep/a.txt");
 		host.Write("gone/b.txt");
 		host.Write("gone/deep/c.txt");
 
-		WorkspaceFileTracker tracker = host.CreateTracker();
+		FileListTracker tracker = host.CreateTracker();
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 
@@ -265,7 +265,7 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task DeliverAsync_ADeletedFolderUnderADriveRoot_RemovesTheFilesBelowItAndNotThoseOfASiblingWithTheSamePrefix()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		// The roots end in a separator here, so the walk is a stub that lists paths no folder holds, and the report names a folder that is gone.
 		string driveRoot = Path.GetPathRoot(host.Root)!;
@@ -275,7 +275,7 @@ public sealed class WorkspaceFileTrackerTests
 		host.Enumerator = (_, _, _, _) =>
 			[Path.Combine(gone, "a.txt"), Path.Combine(gone, "deep", "b.txt"), Path.Combine(sibling, "c.txt"), Path.Combine(driveRoot, "d.txt")];
 
-		WorkspaceFileTracker tracker = host.CreateTracker([driveRoot]);
+		FileListTracker tracker = host.CreateTracker([driveRoot]);
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 
@@ -289,12 +289,12 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task DeliverAsync_AMovedFolder_ListsItsFilesAtTheNewPathOnly()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		host.Write("old/a.txt");
 		host.Write("old/deep/b.txt");
 
-		WorkspaceFileTracker tracker = host.CreateTracker();
+		FileListTracker tracker = host.CreateTracker();
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 
@@ -307,7 +307,7 @@ public sealed class WorkspaceFileTrackerTests
 
 		Assert.AreSequenceEqual(
 			new[] { host.PathOf("renamed/a.txt"), host.PathOf("renamed/deep/b.txt") }.Order(StringComparer.Ordinal),
-			WorkspaceFileTestHost.PathsOf(tracker).Order(StringComparer.Ordinal)
+			FileListTestHost.PathsOf(tracker).Order(StringComparer.Ordinal)
 		);
 
 		Assert.AreEqual(1, tracker.WalkCount);
@@ -316,11 +316,11 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task DeliverAsync_AReportThatArrivesAfterTheFileWasDeleted_ListsNothing()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		host.Write("a.txt");
 
-		WorkspaceFileTracker tracker = host.CreateTracker();
+		FileListTracker tracker = host.CreateTracker();
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 
@@ -335,29 +335,29 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task DeliverAsync_ADeleteReportForAFileThatIsBack_KeepsTheFile()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		string path = host.Write("a.txt");
-		WorkspaceFileTracker tracker = host.CreateTracker();
+		FileListTracker tracker = host.CreateTracker();
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 		await host.DeliverAsync(new FileChange(path, FileChangeKind.Deleted));
 
-		Assert.AreSequenceEqual([path], WorkspaceFileTestHost.PathsOf(tracker));
+		Assert.AreSequenceEqual([path], FileListTestHost.PathsOf(tracker));
 	}
 
 	[TestMethod]
 	public async Task DeliverAsync_AChangeOfContent_ChangesNothing()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		host.Write("a.txt");
 
-		WorkspaceFileTracker tracker = host.CreateTracker();
+		FileListTracker tracker = host.CreateTracker();
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 
-		WorkspaceFileSnapshot before = tracker.Capture();
+		FileListSnapshot before = tracker.Capture();
 		string untracked = host.Write("b.txt");
 
 		await host.DeliverAsync(new FileChange(host.PathOf("a.txt"), FileChangeKind.Changed), new FileChange(untracked, FileChangeKind.Changed));
@@ -368,14 +368,14 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task DeliverAsync_APathOutsideTheRoots_IsIgnored()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		using var elsewhere = new TemporaryDirectory("quickpick-elsewhere-");
 
 		string outside = Path.Combine(elsewhere.Path, "x.txt");
 
 		File.WriteAllText(outside, "text");
 
-		WorkspaceFileTracker tracker = host.CreateTracker();
+		FileListTracker tracker = host.CreateTracker();
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 		await host.DeliverAsync(new FileChange(outside, FileChangeKind.Created));
@@ -386,13 +386,13 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task DeliverAsync_ThePathSpelledWithAnotherCase_FollowsThePathComparison()
 	{
-		if (!WorkspaceFileTestHost.Comparison.IgnoreCase)
+		if (!FileListTestHost.Comparison.IgnoreCase)
 			Assert.Inconclusive("The paths of this platform compare by case.");
 
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		string path = host.Write("Sub/A.txt");
-		WorkspaceFileTracker tracker = host.CreateTracker();
+		FileListTracker tracker = host.CreateTracker();
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 
@@ -405,11 +405,11 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task Changed_IsRaisedWhenABatchChangesTheListAndNotWhenItDoesNot()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		host.Write("a.txt");
 
-		WorkspaceFileTracker tracker = host.CreateTracker();
+		FileListTracker tracker = host.CreateTracker();
 		int raised = 0;
 
 		tracker.Changed += (_, _) => Interlocked.Increment(ref raised);
@@ -429,8 +429,8 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task Changed_AHandlerThatThrows_IsContainedAndReported()
 	{
-		using var host = new WorkspaceFileTestHost();
-		WorkspaceFileTracker tracker = host.CreateTracker();
+		using var host = new FileListTestHost();
+		FileListTracker tracker = host.CreateTracker();
 
 		tracker.Changed += (_, _) => throw new InvalidOperationException("handler");
 
@@ -444,7 +444,7 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task DeliverAsync_ABatchDuringTheWalk_WaitsForTheWalkAndIsCheckedAgainAfterIt()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		using var walked = new ManualResetEventSlim();
 		using var release = new ManualResetEventSlim();
 
@@ -453,9 +453,9 @@ public sealed class WorkspaceFileTrackerTests
 		host.Write("kept.txt");
 
 		host.Enumerator = (directory, root, filter, token) =>
-			HoldAfterListing(WorkspaceFileWalker.List(directory, root, filter, cancellationToken: token), walked, release);
+			HoldAfterListing(FileWalker.List(directory, root, filter, cancellationToken: token), walked, release);
 
-		WorkspaceFileTracker tracker = host.CreateTracker();
+		FileListTracker tracker = host.CreateTracker();
 		Task ready = tracker.EnsureStartedAsync(CancellationToken.None);
 
 		Assert.IsTrue(await Task.Run(() => walked.Wait(s_wait)));
@@ -478,7 +478,7 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task EnsureStartedAsync_TheWalkRunsOnAnotherThreadAndTheCallDoesNotWaitForIt()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		using var started = new ManualResetEventSlim();
 		using var release = new ManualResetEventSlim();
 
@@ -492,10 +492,10 @@ public sealed class WorkspaceFileTrackerTests
 			started.Set();
 			release.Wait(s_wait, token);
 
-			return WorkspaceFileWalker.List(directory, root, filter, cancellationToken: token);
+			return FileWalker.List(directory, root, filter, cancellationToken: token);
 		};
 
-		WorkspaceFileTracker tracker = host.CreateTracker();
+		FileListTracker tracker = host.CreateTracker();
 		Task ready = tracker.EnsureStartedAsync(CancellationToken.None);
 
 		Assert.IsFalse(ready.IsCompleted);
@@ -512,7 +512,7 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task EnsureStartedAsync_ACanceledQuery_StopsWaitingAndLeavesTheWalkRunning()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		using var started = new ManualResetEventSlim();
 		using var release = new ManualResetEventSlim();
 		using var query = new CancellationTokenSource();
@@ -520,9 +520,9 @@ public sealed class WorkspaceFileTrackerTests
 		host.Write("a.txt");
 
 		host.Enumerator = (directory, root, filter, token) =>
-			HoldAfterListing(WorkspaceFileWalker.List(directory, root, filter, cancellationToken: token), started, release);
+			HoldAfterListing(FileWalker.List(directory, root, filter, cancellationToken: token), started, release);
 
-		WorkspaceFileTracker tracker = host.CreateTracker();
+		FileListTracker tracker = host.CreateTracker();
 		Task canceled = tracker.EnsureStartedAsync(query.Token);
 
 		Assert.IsTrue(await Task.Run(() => started.Wait(s_wait)));
@@ -540,12 +540,12 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task EnsureStartedAsync_TheBound_StopsTheWalkAndIgnoresFurtherFilesUntilRoomIsFree()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		for (int index = 0; index < 6; index++)
 			host.Write($"f{index}.txt");
 
-		WorkspaceFileTracker tracker = host.CreateTracker(maxFileCount: 3);
+		FileListTracker tracker = host.CreateTracker(maxFileCount: 3);
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 
@@ -556,9 +556,9 @@ public sealed class WorkspaceFileTrackerTests
 		await host.DeliverAsync(new FileChange(beyond, FileChangeKind.Created));
 
 		Assert.HasCount(3, tracker.Capture().Items);
-		Assert.DoesNotContain(beyond, WorkspaceFileTestHost.PathsOf(tracker));
+		Assert.DoesNotContain(beyond, FileListTestHost.PathsOf(tracker));
 
-		string listed = WorkspaceFileTestHost.PathsOf(tracker)[0];
+		string listed = FileListTestHost.PathsOf(tracker)[0];
 
 		File.Delete(listed);
 		await host.DeliverAsync(new FileChange(listed, FileChangeKind.Deleted));
@@ -568,13 +568,13 @@ public sealed class WorkspaceFileTrackerTests
 		await host.DeliverAsync(new FileChange(beyond, FileChangeKind.Created));
 
 		Assert.HasCount(3, tracker.Capture().Items);
-		Assert.Contains(beyond, WorkspaceFileTestHost.PathsOf(tracker));
+		Assert.Contains(beyond, FileListTestHost.PathsOf(tracker));
 	}
 
 	[TestMethod]
 	public async Task EnsureStartedAsync_TheBoundIsSharedByTheRootsInTheOrderTheyAreGiven()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		using var second = new TemporaryDirectory("quickpick-second-");
 
 		for (int index = 0; index < 3; index++)
@@ -583,11 +583,11 @@ public sealed class WorkspaceFileTrackerTests
 			File.WriteAllText(Path.Combine(second.Path, $"b{index}.txt"), "text");
 		}
 
-		WorkspaceFileTracker tracker = host.CreateTracker([host.Root, second.Path], maxFileCount: 4);
+		FileListTracker tracker = host.CreateTracker([host.Root, second.Path], maxFileCount: 4);
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 
-		string[] paths = WorkspaceFileTestHost.PathsOf(tracker);
+		string[] paths = FileListTestHost.PathsOf(tracker);
 
 		// The first root takes its three files, and the second gets what is left.
 		Assert.HasCount(4, paths);
@@ -598,11 +598,11 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task HandleWatcherFailure_ReplacesTheWatcherAndWalksAgainForTheFilesMissedMeanwhile()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		host.Write("a.txt");
 
-		WorkspaceFileTracker tracker = host.CreateTracker();
+		FileListTracker tracker = host.CreateTracker();
 		int raised = 0;
 
 		tracker.Changed += (_, _) => Interlocked.Increment(ref raised);
@@ -618,7 +618,7 @@ public sealed class WorkspaceFileTrackerTests
 
 		Assert.IsTrue(((StubFileWatcher)first.Watcher!).IsDisposed);
 		Assert.HasCount(2, host.Watchers.CreationsFor(host.Root));
-		Assert.Contains(missed, WorkspaceFileTestHost.PathsOf(tracker));
+		Assert.Contains(missed, FileListTestHost.PathsOf(tracker));
 		Assert.AreEqual("buffer overflow", host.Faults.Single().Message);
 
 		await TestPolling.UntilAsync(() => Volatile.Read(ref raised) == 1, s_wait);
@@ -627,8 +627,8 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task HandleWatcherFailure_AReportOfAWatcherThatWasReplaced_IsIgnored()
 	{
-		using var host = new WorkspaceFileTestHost();
-		WorkspaceFileTracker tracker = host.CreateTracker();
+		using var host = new FileListTestHost();
+		FileListTracker tracker = host.CreateTracker();
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 
@@ -653,7 +653,7 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task EnsureStartedAsync_AWatcherThatCannotStart_KeepsTheWalkedFilesAndTriesAgainWithTheNextQuery()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		var broken = new StubFileWatcher
 		{
@@ -663,7 +663,7 @@ public sealed class WorkspaceFileTrackerTests
 		host.Write("a.txt");
 		host.Watchers.Enqueue(host.Root, broken);
 
-		WorkspaceFileTracker tracker = host.CreateTracker();
+		FileListTracker tracker = host.CreateTracker();
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 
@@ -677,7 +677,7 @@ public sealed class WorkspaceFileTrackerTests
 		// A query before the retry interval has passed does not try again.
 		Assert.IsFalse(await TestPolling.ForConditionAsync(() => host.Watchers.CreationsFor(host.Root).Count > 1, TestPolling.AbsenceWindow));
 
-		host.Clock.Advance(WorkspaceRootWatchSupervisor.RetryInterval);
+		host.Clock.Advance(RootFolderWatchSupervisor.RetryInterval);
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 		await TestPolling.UntilAsync(() => tracker.WalkCount == 2, s_wait);
 
@@ -688,7 +688,7 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task EnsureStartedAsync_AWatcherThatFailsToStartAgainTheSameWay_IsReportedOnce()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		for (int attempt = 0; attempt < 3; attempt++)
 		{
@@ -707,7 +707,7 @@ public sealed class WorkspaceFileTrackerTests
 			}
 		);
 
-		WorkspaceFileTracker tracker = host.CreateTracker();
+		FileListTracker tracker = host.CreateTracker();
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 
@@ -725,14 +725,14 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task EnsureStartedAsync_AWatcherFactoryThatThrows_IsHeldToTheRetryIntervalAndReportedOnce()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		host.Write("a.txt");
 
 		host.Watchers.EnqueueFailure(host.Root, new IOException("no handles"));
 		host.Watchers.EnqueueFailure(host.Root, new IOException("no handles"));
 
-		WorkspaceFileTracker tracker = host.CreateTracker();
+		FileListTracker tracker = host.CreateTracker();
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 
@@ -750,14 +750,14 @@ public sealed class WorkspaceFileTrackerTests
 	}
 
 	// A retry runs on a pool thread, and a root takes no new one while the last still runs, so the query repeats until the attempt shows.
-	private static Task UntilAttemptedAsync(WorkspaceFileTestHost host, WorkspaceFileTracker tracker, int creations)
+	private static Task UntilAttemptedAsync(FileListTestHost host, FileListTracker tracker, int creations)
 	{
 		return TestPolling.UntilAsync(
 			() =>
 			{
 				if (host.Watchers.CreationsFor(host.Root).Count < creations)
 				{
-					host.Clock.Advance(WorkspaceRootWatchSupervisor.RetryInterval);
+					host.Clock.Advance(RootFolderWatchSupervisor.RetryInterval);
 					tracker.EnsureStartedAsync(CancellationToken.None).GetAwaiter().GetResult();
 				}
 
@@ -771,7 +771,7 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task EnsureStartedAsync_ARootWithoutAWatcher_IsTriedAfterTheIntervalAndNotWalkedAgainWhileItStaysUnwatched()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		var missing = new StubFileWatcher { StartResult = new FileWatcherStartResult(FileWatcherStartOutcome.WorkspaceRootMissing, null) };
 
 		host.Watchers.Enqueue(host.Root, missing);
@@ -781,14 +781,14 @@ public sealed class WorkspaceFileTrackerTests
 			new StubFileWatcher { StartResult = new FileWatcherStartResult(FileWatcherStartOutcome.WorkspaceRootMissing, null) }
 		);
 
-		WorkspaceFileTracker tracker = host.CreateTracker();
+		FileListTracker tracker = host.CreateTracker();
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 
 		Assert.HasCount(1, host.Watchers.CreationsFor(host.Root));
 
-		host.Clock.Advance(WorkspaceRootWatchSupervisor.RetryInterval);
+		host.Clock.Advance(RootFolderWatchSupervisor.RetryInterval);
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 		await TestPolling.UntilAsync(() => host.Watchers.CreationsFor(host.Root).Count == 2, s_wait);
 
@@ -799,7 +799,7 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task EnsureStartedAsync_AnEnumeratorThatThrows_IsReportedAndTheOtherRootsStillList()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		using var second = new TemporaryDirectory("quickpick-second-");
 
 		File.WriteAllText(Path.Combine(second.Path, "ok.txt"), "text");
@@ -807,9 +807,9 @@ public sealed class WorkspaceFileTrackerTests
 		host.Enumerator = (directory, root, filter, token) =>
 			root == host.Root
 				? throw new InvalidOperationException("walk")
-				: WorkspaceFileWalker.List(directory, root, filter, cancellationToken: token);
+				: FileWalker.List(directory, root, filter, cancellationToken: token);
 
-		WorkspaceFileTracker tracker = host.CreateTracker([host.Root, second.Path]);
+		FileListTracker tracker = host.CreateTracker([host.Root, second.Path]);
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 
@@ -820,11 +820,11 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task Dispose_StopsTheWatchersAndEmptiesTheList()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		host.Write("a.txt");
 
-		WorkspaceFileTracker tracker = host.CreateTracker();
+		FileListTracker tracker = host.CreateTracker();
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 
@@ -839,13 +839,13 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task Dispose_DuringTheWalk_EndsItWithoutAList()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		using var started = new ManualResetEventSlim();
 
 		host.Write("a.txt");
 		host.Enumerator = (directory, root, filter, token) => WaitForCancellation(started, token);
 
-		WorkspaceFileTracker tracker = host.CreateTracker();
+		FileListTracker tracker = host.CreateTracker();
 		Task ready = tracker.EnsureStartedAsync(CancellationToken.None);
 
 		Assert.IsTrue(await Task.Run(() => started.Wait(s_wait)));
@@ -862,8 +862,8 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task DeliverAsync_AfterDispose_ChangesNothing()
 	{
-		using var host = new WorkspaceFileTestHost();
-		WorkspaceFileTracker tracker = host.CreateTracker();
+		using var host = new FileListTestHost();
+		FileListTracker tracker = host.CreateTracker();
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 
@@ -878,13 +878,13 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task EnsureStartedAsync_ARootThatVanishes_LosesItsFilesWhileAnotherRootKeepsItsOwn()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		var second = new TemporaryDirectory("quickpick-second-");
 
 		host.Write("kept.txt");
 		File.WriteAllText(Path.Combine(second.Path, "gone.txt"), "text");
 
-		WorkspaceFileTracker tracker = host.CreateTracker([host.Root, second.Path]);
+		FileListTracker tracker = host.CreateTracker([host.Root, second.Path]);
 		int raised = 0;
 
 		tracker.Changed += (_, _) => Interlocked.Increment(ref raised);
@@ -910,13 +910,13 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task EnsureStartedAsync_ARootThatComesBack_ListsItsFilesAgainWithTheNextQueryAfterTheInterval()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		string root = host.PathOf("ws");
 
 		Directory.CreateDirectory(root);
 		File.WriteAllText(Path.Combine(root, "first.txt"), "text");
 
-		WorkspaceFileTracker tracker = host.CreateTracker([root]);
+		FileListTracker tracker = host.CreateTracker([root]);
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 
@@ -930,7 +930,7 @@ public sealed class WorkspaceFileTrackerTests
 
 		Directory.CreateDirectory(root);
 		File.WriteAllText(Path.Combine(root, "second.txt"), "text");
-		host.Clock.Advance(WorkspaceRootWatchSupervisor.RetryInterval);
+		host.Clock.Advance(RootFolderWatchSupervisor.RetryInterval);
 
 		// The recovery that dropped the files may still hold its flag for a moment, so the query is repeated until the retry starts.
 		await TestPolling.UntilAsync(
@@ -949,11 +949,11 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task EnsureStartedAsync_AWatcherThatFailsOnARootThatStillExists_KeepsTheFiles()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		host.Write("a.txt");
 
-		WorkspaceFileTracker tracker = host.CreateTracker();
+		FileListTracker tracker = host.CreateTracker();
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 
@@ -975,15 +975,15 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task DeliverAsync_ACaseOnlyRenameOfAFile_UpdatesTheSpellingOfTheEntry()
 	{
-		if (!WorkspaceFileTestHost.Comparison.IgnoreCase)
+		if (!FileListTestHost.Comparison.IgnoreCase)
 			Assert.Inconclusive("The paths of this platform compare by case, so a case-only rename is a move.");
 
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		string old = host.Write("sub/Foo.cs");
 
 		host.Write("other.cs");
 
-		WorkspaceFileTracker tracker = host.CreateTracker();
+		FileListTracker tracker = host.CreateTracker();
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 
@@ -1002,13 +1002,13 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task DeliverAsync_ACaseOnlyRenameReportedByTheOldSpellingOnly_StillUpdatesTheEntry()
 	{
-		if (!WorkspaceFileTestHost.Comparison.IgnoreCase)
+		if (!FileListTestHost.Comparison.IgnoreCase)
 			Assert.Inconclusive("The paths of this platform compare by case, so a case-only rename is a move.");
 
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		string old = host.Write("Foo.cs");
-		WorkspaceFileTracker tracker = host.CreateTracker();
+		FileListTracker tracker = host.CreateTracker();
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 
@@ -1017,20 +1017,20 @@ public sealed class WorkspaceFileTrackerTests
 		File.Move(old, renamed);
 		await host.DeliverAsync(new FileChange(old, FileChangeKind.Deleted));
 
-		Assert.AreSequenceEqual([renamed], WorkspaceFileTestHost.PathsOf(tracker));
+		Assert.AreSequenceEqual([renamed], FileListTestHost.PathsOf(tracker));
 	}
 
 	[TestMethod]
 	public async Task DeliverAsync_ACaseOnlyRenameOfAFolder_UpdatesTheSpellingOfItsFiles()
 	{
-		if (!WorkspaceFileTestHost.Comparison.IgnoreCase)
+		if (!FileListTestHost.Comparison.IgnoreCase)
 			Assert.Inconclusive("The paths of this platform compare by case, so a case-only rename is a move.");
 
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		host.Write("Dir/a.cs");
 
-		WorkspaceFileTracker tracker = host.CreateTracker();
+		FileListTracker tracker = host.CreateTracker();
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 
@@ -1053,16 +1053,16 @@ public sealed class WorkspaceFileTrackerTests
 	[TestMethod]
 	public async Task EnsureStartedAsync_TheTrackerDisposedWhileAQueryWaits_EndsTheWaitAsCanceled()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		using var started = new ManualResetEventSlim();
 		using var release = new ManualResetEventSlim();
 
 		host.Write("a.txt");
 
 		host.Enumerator = (directory, root, filter, token) =>
-			HoldAfterListing(WorkspaceFileWalker.List(directory, root, filter, cancellationToken: token), started, release);
+			HoldAfterListing(FileWalker.List(directory, root, filter, cancellationToken: token), started, release);
 
-		WorkspaceFileTracker tracker = host.CreateTracker();
+		FileListTracker tracker = host.CreateTracker();
 		Task waiting = tracker.EnsureStartedAsync(CancellationToken.None);
 
 		Assert.IsTrue(await Task.Run(() => started.Wait(s_wait)));

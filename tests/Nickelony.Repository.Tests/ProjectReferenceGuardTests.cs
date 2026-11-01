@@ -212,6 +212,27 @@ public sealed partial class ProjectReferenceGuardTests
 	}
 
 	[TestMethod]
+	public void TheClosureOfTheFileListTestsHoldsNoCodeKitPackage()
+	{
+		const string project = "Nickelony.Toolkit.QuickPick.Files.Tests";
+
+		Assert.Contains(
+			"Nickelony.Toolkit.QuickPick.Files",
+			ClosureOf(project),
+			$"The closure of {project} lacks the file list, so the walk over the references checks nothing."
+		);
+
+		string[] codeKit = [.. ClosureOf(project).Where(reference => IsOfFamily(reference, "CodeKit")).Order(StringComparer.Ordinal)];
+
+		Assert.IsEmpty(
+			codeKit,
+
+			$"{project} proves that a host runs the file list with no CodeKit assembly loaded, so it references no CodeKit package, and it reaches: "
+				+ string.Join(", ", codeKit)
+		);
+	}
+
+	[TestMethod]
 	public void TheReadmeDiagramListsTheReferencesOfEveryLibrary()
 	{
 		string[] lines = ReadFence(File.ReadAllText(RepositoryPaths.Below("README.md")), "### Dependency diagram");

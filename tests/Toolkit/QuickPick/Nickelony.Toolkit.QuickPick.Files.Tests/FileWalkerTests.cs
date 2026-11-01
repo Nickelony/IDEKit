@@ -4,17 +4,17 @@ namespace Nickelony.Toolkit.QuickPick.Files.Tests;
 
 /// <summary>Covers the walk of a root: which files it returns, what it skips, and how it ends on a missing folder or a canceled token.</summary>
 [TestClass]
-public sealed class WorkspaceFileWalkerTests
+public sealed class FileWalkerTests
 {
-	private static string[] Walk(WorkspaceFileTestHost host, params string[] excludeGlobs)
+	private static string[] Walk(FileListTestHost host, params string[] excludeGlobs)
 	{
 		return
 		[
-			.. WorkspaceFileWalker
+			.. FileWalker
 				.List(
 					directory: host.Root,
 					root: host.Root,
-					filter: new WorkspaceFileFilter(excludeGlobs, WorkspaceFileTestHost.Comparison),
+					filter: new FileFilter(excludeGlobs, FileListTestHost.Comparison),
 					cancellationToken: CancellationToken.None
 				)
 				.Order(StringComparer.Ordinal),
@@ -24,7 +24,7 @@ public sealed class WorkspaceFileWalkerTests
 	[TestMethod]
 	public void List_ReturnsEveryFileBelowTheFolder()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		string[] expected = [host.Write("a.txt"), host.Write("sub/b.txt"), host.Write("sub/deep/c.txt")];
 
@@ -34,7 +34,7 @@ public sealed class WorkspaceFileWalkerTests
 	[TestMethod]
 	public void List_IncludesHiddenFiles()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		string path = host.Write(".hidden");
 
 		File.SetAttributes(path, FileAttributes.Hidden);
@@ -45,7 +45,7 @@ public sealed class WorkspaceFileWalkerTests
 	[TestMethod]
 	public void List_ANameGlob_SkipsTheFolderAndEverythingBelowIt()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		host.Write("bin/a.dll");
 		host.Write("src/bin/deep/b.dll");
@@ -58,7 +58,7 @@ public sealed class WorkspaceFileWalkerTests
 	[TestMethod]
 	public void List_AFileGlob_SkipsMatchingFilesOnly()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		host.Write("a.tmp");
 		host.Write("sub/b.tmp");
@@ -71,7 +71,7 @@ public sealed class WorkspaceFileWalkerTests
 	[TestMethod]
 	public void List_APathGlob_SkipsThatFolderOnly()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		host.Write("docs/build/a.html");
 		string[] kept = [host.Write("build/b.html"), host.Write("docs/c.md")];
@@ -86,7 +86,7 @@ public sealed class WorkspaceFileWalkerTests
 	[DataRow("bin", "keep.cs|obj/d.dll|src/docs/build/e.html|src/obj/c.dll|docs/build/f.html")]
 	public void List_AGlobWithTheAnyDepthSegment_SkipsTheFoldersItNames(string glob, string expectedList)
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		string[] files = ["bin/a.dll", "src/bin/b.dll", "src/obj/c.dll", "obj/d.dll", "src/docs/build/e.html", "docs/build/f.html", "keep.cs"];
 
 		foreach (string file in files)
@@ -100,17 +100,17 @@ public sealed class WorkspaceFileWalkerTests
 	[TestMethod]
 	public void List_AFolderBelowTheRoot_ListsOnlyItsFiles()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		host.Write("a.txt");
 		string inner = host.Write("sub/b.txt");
 
 		string[] files =
 		[
-			.. WorkspaceFileWalker.List(
+			.. FileWalker.List(
 				directory: host.PathOf("sub"),
 				root: host.Root,
-				filter: new WorkspaceFileFilter([], WorkspaceFileTestHost.Comparison),
+				filter: new FileFilter([], FileListTestHost.Comparison),
 				cancellationToken: CancellationToken.None
 			),
 		];
@@ -121,13 +121,13 @@ public sealed class WorkspaceFileWalkerTests
 	[TestMethod]
 	public void List_AFolderThatDoesNotExist_ListsNothing()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 
 		Assert.IsEmpty(
-			WorkspaceFileWalker.List(
+			FileWalker.List(
 				directory: host.PathOf("missing"),
 				root: host.Root,
-				filter: new WorkspaceFileFilter([], WorkspaceFileTestHost.Comparison),
+				filter: new FileFilter([], FileListTestHost.Comparison),
 				cancellationToken: CancellationToken.None
 			)
 		);
@@ -136,18 +136,18 @@ public sealed class WorkspaceFileWalkerTests
 	[TestMethod]
 	public void List_ACanceledToken_Throws()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		using var source = new CancellationTokenSource();
 
 		host.Write("a.txt");
 		source.Cancel();
 
 		Assert.ThrowsExactly<OperationCanceledException>(() =>
-			WorkspaceFileWalker
+			FileWalker
 				.List(
 					directory: host.Root,
 					root: host.Root,
-					filter: new WorkspaceFileFilter([], WorkspaceFileTestHost.Comparison),
+					filter: new FileFilter([], FileListTestHost.Comparison),
 					cancellationToken: source.Token
 				)
 				.ToList()
@@ -157,7 +157,7 @@ public sealed class WorkspaceFileWalkerTests
 	[TestMethod]
 	public void List_ALinkToAFolder_IsNotEntered()
 	{
-		using var host = new WorkspaceFileTestHost();
+		using var host = new FileListTestHost();
 		string target = host.Write("real/a.txt");
 
 		if (!TryCreateFolderLink(host.PathOf("link"), Path.GetDirectoryName(target)!))

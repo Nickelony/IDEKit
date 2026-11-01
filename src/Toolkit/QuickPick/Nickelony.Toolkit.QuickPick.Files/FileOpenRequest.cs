@@ -5,14 +5,14 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// The line and the column are what the user typed, one-based and not checked against the file, because the provider has not read the file.
 /// A host clamps them to the document it opens.
 /// </remarks>
-public sealed record WorkspaceFileOpenRequest
+public sealed record FileOpenRequest
 {
 	/// <param name="path">The full path of the file, or the id of an open document that has no file.</param>
 	/// <param name="line">The line typed after the file name, or <see langword="null"/> when the user typed none.</param>
 	/// <param name="column">The column typed after the line, or <see langword="null"/> when the user typed none.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="column"/> is set without <paramref name="line"/>.</exception>
-	public WorkspaceFileOpenRequest(string path, int? line = null, int? column = null)
+	public FileOpenRequest(string path, int? line = null, int? column = null)
 	{
 		ArgumentNullException.ThrowIfNull(path);
 

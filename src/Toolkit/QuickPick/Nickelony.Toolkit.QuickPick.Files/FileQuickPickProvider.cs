@@ -5,13 +5,13 @@ using Nickelony.Toolkit.QuickPick;
 
 namespace Nickelony.Toolkit.QuickPick.Files;
 
-/// <summary>Lists the files below the workspace roots in the quick-pick mode that has no prefix, and opens the file the user picks.</summary>
+/// <summary>Lists the files below the root folders in the quick-pick mode that has no prefix, and opens the file the user picks.</summary>
 /// <remarks>
 /// <para>
 /// Each file shows by its name, with its folder below its root as the description, and the mode matches a query
 /// as a path: a query without a separator prefers the file name. Two groups are listed, whatever the query: <c>recently opened</c> holds the files
 /// the user picked before, in the order of use, and the open documents of the host, and <c>file results</c> holds
-/// the other files. A document with unsaved changes shows <see cref="WorkspaceFileQuickPickOptions.UnsavedText"/> at the right
+/// the other files. A document with unsaved changes shows <see cref="FileQuickPickOptions.UnsavedText"/> at the right
 /// edge and carries <see cref="OpenTabDescriptor.UnsavedIconKey"/>. An open document outside the roots is listed too. A file that was picked
 /// before drops out of the group once it is deleted or excluded.
 /// </para>
@@ -23,7 +23,7 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// The first query walks the roots on a pool thread, so the first
 /// list can take a moment and the query reports a busy state meanwhile. After that, the list follows a file watcher per root and a query never walks:
 /// a file or folder that is created, deleted or moved shows up or goes away when the watcher reports it, and <see cref="FilesChanged"/> tells
-/// the host to call <c>QuickPickController.Refresh</c>. The list holds at most <see cref="WorkspaceFileQuickPickOptions.MaxFileCount"/> files.
+/// the host to call <c>QuickPickController.Refresh</c>. The list holds at most <see cref="FileQuickPickOptions.MaxFileCount"/> files.
 /// A root that does not exist loses its files. A root whose watcher cannot start keeps the files it had, and a later query tries
 /// to watch it again, after a pause.
 /// </para>
@@ -32,15 +32,15 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// when the provider is disposed ends as canceled. Dispose the provider when the host closes the quick pick for good, which stops the watchers.
 /// </para>
 /// </remarks>
-public sealed class WorkspaceFileQuickPickProvider : IQuickPickProvider, IDisposable
+public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 {
-	private readonly WorkspaceFileTracker _tracker;
-	private readonly Func<WorkspaceFileOpenRequest, CancellationToken, Task> _openFileAsync;
+	private readonly FileListTracker _tracker;
+	private readonly Func<FileOpenRequest, CancellationToken, Task> _openFileAsync;
 	private readonly Func<IReadOnlyList<OpenTabDescriptor>>? _listOpenTabs;
-	private readonly WorkspaceFileQuickPickOptions _options;
+	private readonly FileQuickPickOptions _options;
 	private readonly Action<Exception> _reportFault;
 
-	/// <param name="rootPaths">The workspace roots, as absolute paths. A path that is not a folder lists no files.</param>
+	/// <param name="rootPaths">The root folders, as absolute paths. A path that is not a folder lists no files.</param>
 	/// <param name="pathComparison">
 	/// The comparison that decides which paths are one file and how the casing of a glob reads. Pass the one the document store of the host
 	/// uses, so the file list and the documents cannot disagree about which paths are one file.
@@ -63,25 +63,25 @@ public sealed class WorkspaceFileQuickPickProvider : IQuickPickProvider, IDispos
 	/// <paramref name="rootPaths"/> or <paramref name="openFileAsync"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">A root is <see langword="null"/>, empty, not an absolute path, or listed twice.</exception>
-	public WorkspaceFileQuickPickProvider(
+	public FileQuickPickProvider(
 		IReadOnlyList<string> rootPaths,
 		LocalPathComparisonPolicy pathComparison,
-		Func<WorkspaceFileOpenRequest, CancellationToken, Task> openFileAsync,
+		Func<FileOpenRequest, CancellationToken, Task> openFileAsync,
 		Func<IReadOnlyList<OpenTabDescriptor>>? listOpenTabs = null,
-		WorkspaceFileQuickPickOptions? options = null,
+		FileQuickPickOptions? options = null,
 		Action<Exception>? reportFault = null
 	)
 		: this(
 			tracker: CreateTracker(
 				rootPaths: rootPaths ?? throw new ArgumentNullException(nameof(rootPaths)),
 				pathComparison,
-				options: options ?? WorkspaceFileQuickPickOptions.Default,
+				options: options ?? FileQuickPickOptions.Default,
 				reportFault: reportFault ?? Ignore
 			),
 
 			openFileAsync: openFileAsync ?? throw new ArgumentNullException(nameof(openFileAsync)),
 			listOpenTabs,
-			options: options ?? WorkspaceFileQuickPickOptions.Default,
+			options: options ?? FileQuickPickOptions.Default,
 			reportFault: reportFault ?? Ignore
 		) { }
 
@@ -90,11 +90,11 @@ public sealed class WorkspaceFileQuickPickProvider : IQuickPickProvider, IDispos
 	/// <param name="listOpenTabs">Lists the open documents of the host, or <see langword="null"/> for none.</param>
 	/// <param name="options">The options.</param>
 	/// <param name="reportFault">Receives each failure the provider contained.</param>
-	internal WorkspaceFileQuickPickProvider(
-		WorkspaceFileTracker tracker,
-		Func<WorkspaceFileOpenRequest, CancellationToken, Task> openFileAsync,
+	internal FileQuickPickProvider(
+		FileListTracker tracker,
+		Func<FileOpenRequest, CancellationToken, Task> openFileAsync,
 		Func<IReadOnlyList<OpenTabDescriptor>>? listOpenTabs,
-		WorkspaceFileQuickPickOptions options,
+		FileQuickPickOptions options,
 		Action<Exception> reportFault
 	)
 	{
@@ -162,7 +162,7 @@ public sealed class WorkspaceFileQuickPickProvider : IQuickPickProvider, IDispos
 
 		(_, LineColumnQuery? position) = SplitQuery(request.Query);
 
-		return _openFileAsync(new WorkspaceFileOpenRequest(request.Item.Key, position?.Line, position?.Column), cancellationToken);
+		return _openFileAsync(new FileOpenRequest(request.Item.Key, position?.Line, position?.Column), cancellationToken);
 	}
 
 	/// <summary>Stops the file watchers and empties the list.</summary>
@@ -170,16 +170,16 @@ public sealed class WorkspaceFileQuickPickProvider : IQuickPickProvider, IDispos
 
 	private static void Ignore(Exception exception) { }
 
-	private static WorkspaceFileTracker CreateTracker(
+	private static FileListTracker CreateTracker(
 		IReadOnlyList<string> rootPaths,
 		LocalPathComparisonPolicy pathComparison,
-		WorkspaceFileQuickPickOptions options,
+		FileQuickPickOptions options,
 		Action<Exception> reportFault
 	)
 	{
-		return new WorkspaceFileTracker(
+		return new FileListTracker(
 			rootPaths,
-			filter: new WorkspaceFileFilter(options.ExcludeGlobs, pathComparison),
+			filter: new FileFilter(options.ExcludeGlobs, pathComparison),
 			maxFileCount: options.MaxFileCount,
 
 			createWatcher: (root, dispatchAsync, onWatcherFailed) =>
@@ -191,7 +191,7 @@ public sealed class WorkspaceFileQuickPickProvider : IQuickPickProvider, IDispos
 					pathComparison
 				),
 
-			enumerate: WorkspaceFileWalker.List,
+			enumerate: FileWalker.List,
 			pathComparison,
 			fileGroup: new QuickPickGroup("files", options.FileGroupLabel, order: 1),
 			timeProvider: TimeProvider.System,
@@ -267,7 +267,7 @@ public sealed class WorkspaceFileQuickPickProvider : IQuickPickProvider, IDispos
 
 	// Puts the recently picked files and the open documents first, as their own group, and leaves the other files in the order of the list.
 	private IReadOnlyList<QuickPickItem> Arrange(
-		WorkspaceFileSnapshot snapshot,
+		FileListSnapshot snapshot,
 		IReadOnlyList<string> recentKeys,
 		IReadOnlyList<OpenTabDescriptor> tabs,
 		CancellationToken cancellationToken

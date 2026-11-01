@@ -61,7 +61,7 @@ internal sealed partial class SampleQuickPick : IDisposable
 
 	private readonly Dictionary<string, IconImage> _icons = [];
 
-	private readonly WorkspaceFileQuickPickProvider _files;
+	private readonly FileQuickPickProvider _files;
 
 	private QuickPickPresenter? _presenter;
 
@@ -75,12 +75,12 @@ internal sealed partial class SampleQuickPick : IDisposable
 	{
 		string root = LocalPath.Normalize(workbench.Files.Root);
 
-		_files = new WorkspaceFileQuickPickProvider(
+		_files = new FileQuickPickProvider(
 			rootPaths: [root],
 			pathComparison: SampleDocuments.Options.PathComparison,
 			openFileAsync: (request, _) => OpenFileAsync(workbench, request),
 			listOpenTabs: () => ListOpenEditors(workbench),
-			options: new WorkspaceFileQuickPickOptions { ExcludeGlobs = ["bin", "obj", ".git"] },
+			options: new FileQuickPickOptions { ExcludeGlobs = ["bin", "obj", ".git"] },
 			reportFault: exception => LogContainedFailure(logger, exception)
 		);
 
@@ -188,7 +188,7 @@ internal sealed partial class SampleQuickPick : IDisposable
 	}
 
 	// The file opens in a tab like one chosen in the explorer, and a line and column typed after its name place the caret, clamped to the file.
-	private static async Task OpenFileAsync(SampleWorkbench workbench, WorkspaceFileOpenRequest request)
+	private static async Task OpenFileAsync(SampleWorkbench workbench, FileOpenRequest request)
 	{
 		await workbench.OpenFromExplorerAsync(request.Path);
 

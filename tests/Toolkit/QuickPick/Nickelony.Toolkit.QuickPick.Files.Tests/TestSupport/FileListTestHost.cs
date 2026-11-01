@@ -12,11 +12,11 @@ namespace Nickelony.Toolkit.QuickPick.Files.Tests;
 /// A test writes and deletes files on disk and then delivers the report a watcher would have made, so the list changes without a timer
 /// and without the real watcher.
 /// </remarks>
-internal sealed class WorkspaceFileTestHost : IDisposable
+internal sealed class FileListTestHost : IDisposable
 {
-	private readonly List<WorkspaceFileTracker> _trackers = [];
+	private readonly List<FileListTracker> _trackers = [];
 
-	public WorkspaceFileTestHost() => Root = Folder.Path;
+	public FileListTestHost() => Root = Folder.Path;
 
 	public static LocalPathComparisonPolicy Comparison { get; } = LocalPathComparisonPolicy.ForCurrentPlatform;
 
@@ -37,7 +37,7 @@ internal sealed class WorkspaceFileTestHost : IDisposable
 	public List<Exception> Faults { get; } = [];
 
 	/// <summary>Enumerates the files below a folder; defaults to the real walk, and a test wraps it to count or hold the walk.</summary>
-	public WorkspaceFileEnumerator Enumerator { get; set; } = WorkspaceFileWalker.List;
+	public FileEnumerator Enumerator { get; set; } = FileWalker.List;
 
 	/// <summary>Gets the full path of a path below the folder, written with slashes.</summary>
 	public string PathOf(string relativePath) => System.IO.Path.GetFullPath(System.IO.Path.Combine(Root, relativePath));
@@ -54,16 +54,16 @@ internal sealed class WorkspaceFileTestHost : IDisposable
 	}
 
 	/// <summary>Creates a tracker over the folder, or over the given roots, that disposal of the host disposes.</summary>
-	public WorkspaceFileTracker CreateTracker(
+	public FileListTracker CreateTracker(
 		IReadOnlyList<string>? roots = null,
 		IReadOnlyList<string>? excludeGlobs = null,
 		int maxFileCount = 50_000,
 		QuickPickGroup? fileGroup = null
 	)
 	{
-		var tracker = new WorkspaceFileTracker(
+		var tracker = new FileListTracker(
 			rootPaths: roots ?? [Root],
-			filter: new WorkspaceFileFilter(excludeGlobs ?? [], Comparison),
+			filter: new FileFilter(excludeGlobs ?? [], Comparison),
 			maxFileCount,
 			createWatcher: Watchers.Factory,
 			enumerate: (directory, root, filter, cancellationToken) => Enumerator(directory, root, filter, cancellationToken),
@@ -84,15 +84,15 @@ internal sealed class WorkspaceFileTestHost : IDisposable
 	/// <param name="excludeGlobs">The globs of the options, unless <paramref name="options"/> is given.</param>
 	/// <param name="maxFileCount">The bound of the options, unless <paramref name="options"/> is given.</param>
 	/// <param name="options">The options, whose globs and bound the tracker takes.</param>
-	public WorkspaceFileQuickPickProvider CreateProvider(
-		Func<WorkspaceFileOpenRequest, CancellationToken, Task>? openFileAsync = null,
+	public FileQuickPickProvider CreateProvider(
+		Func<FileOpenRequest, CancellationToken, Task>? openFileAsync = null,
 		Func<IReadOnlyList<OpenTabDescriptor>>? listOpenTabs = null,
 		IReadOnlyList<string>? excludeGlobs = null,
 		int maxFileCount = 50_000,
-		WorkspaceFileQuickPickOptions? options = null
+		FileQuickPickOptions? options = null
 	)
 	{
-		options ??= new WorkspaceFileQuickPickOptions { ExcludeGlobs = excludeGlobs ?? [], MaxFileCount = maxFileCount };
+		options ??= new FileQuickPickOptions { ExcludeGlobs = excludeGlobs ?? [], MaxFileCount = maxFileCount };
 
 		return new(
 			tracker: CreateTracker(
@@ -120,11 +120,11 @@ internal sealed class WorkspaceFileTestHost : IDisposable
 	public Task DeliverAsync(params FileChange[] changes) => DeliverAsync(Root, changes);
 
 	/// <summary>Gets the full paths of the files in the list.</summary>
-	public static string[] PathsOf(WorkspaceFileTracker tracker) => [.. tracker.Capture().Items.Select(item => item.Key)];
+	public static string[] PathsOf(FileListTracker tracker) => [.. tracker.Capture().Items.Select(item => item.Key)];
 
 	public void Dispose()
 	{
-		foreach (WorkspaceFileTracker tracker in _trackers)
+		foreach (FileListTracker tracker in _trackers)
 			tracker.Dispose();
 
 		Folder.Dispose();

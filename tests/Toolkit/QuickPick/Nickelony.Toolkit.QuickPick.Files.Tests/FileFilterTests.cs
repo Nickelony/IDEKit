@@ -6,9 +6,9 @@ namespace Nickelony.Toolkit.QuickPick.Files.Tests;
 /// Covers the globs that keep files and folders out of the file list: what a glob with and without a slash matches, and the casing.
 /// </summary>
 [TestClass]
-public sealed class WorkspaceFileFilterTests
+public sealed class FileFilterTests
 {
-	private static WorkspaceFileFilter FilterOf(string[] globs, bool ignoreCase = true) => new(globs, new LocalPathComparisonPolicy(ignoreCase));
+	private static FileFilter FilterOf(string[] globs, bool ignoreCase = true) => new(globs, new LocalPathComparisonPolicy(ignoreCase));
 
 	[TestMethod]
 	public void ExcludesPath_NoGlobs_ExcludesNothing() => Assert.IsFalse(FilterOf([]).ExcludesPath("bin/debug/a.dll"));
@@ -16,7 +16,7 @@ public sealed class WorkspaceFileFilterTests
 	[TestMethod]
 	public void ExcludesPath_AGlobWithoutASlash_MatchesTheNameOfAFolderOrAFileAtAnyDepth()
 	{
-		WorkspaceFileFilter filter = FilterOf(["bin", "*.tmp"]);
+		FileFilter filter = FilterOf(["bin", "*.tmp"]);
 
 		Assert.IsTrue(filter.ExcludesPath("bin"));
 		Assert.IsTrue(filter.ExcludesPath("bin/a.dll"));
@@ -29,7 +29,7 @@ public sealed class WorkspaceFileFilterTests
 	[TestMethod]
 	public void ExcludesPath_AGlobWithASlash_MatchesThePathFromTheRootAndEverythingBelowIt()
 	{
-		WorkspaceFileFilter filter = FilterOf(["docs/build", "src/*/generated"]);
+		FileFilter filter = FilterOf(["docs/build", "src/*/generated"]);
 
 		Assert.IsTrue(filter.ExcludesPath("docs/build"));
 		Assert.IsTrue(filter.ExcludesPath("docs/build/a.html"));
@@ -41,7 +41,7 @@ public sealed class WorkspaceFileFilterTests
 	[TestMethod]
 	public void ExcludesPath_ALeadingAnyDepthMark_IsTheSameAsTheGlobWithoutIt()
 	{
-		WorkspaceFileFilter filter = FilterOf(["**/obj", "**/**/.git/"]);
+		FileFilter filter = FilterOf(["**/obj", "**/**/.git/"]);
 
 		Assert.IsTrue(filter.ExcludesPath("obj/a.cs"));
 		Assert.IsTrue(filter.ExcludesPath("src/obj/a.cs"));
@@ -82,7 +82,7 @@ public sealed class WorkspaceFileFilterTests
 	[TestMethod]
 	public void ExcludesPath_AStarInAPathGlob_StaysInsideOneSegment()
 	{
-		WorkspaceFileFilter filter = FilterOf(["src/*/generated"]);
+		FileFilter filter = FilterOf(["src/*/generated"]);
 
 		Assert.IsTrue(filter.ExcludesPath("src/app/generated/a.cs"));
 		Assert.IsFalse(filter.ExcludesPath("src/app/deep/generated/a.cs"));
@@ -103,7 +103,7 @@ public sealed class WorkspaceFileFilterTests
 	[TestMethod]
 	public void Excludes_ChecksOnlyTheEntryItself()
 	{
-		WorkspaceFileFilter filter = FilterOf(["bin"]);
+		FileFilter filter = FilterOf(["bin"]);
 
 		Assert.IsTrue(filter.Excludes("bin", "src/bin"));
 		Assert.IsFalse(filter.Excludes("a.dll", "src/bin/a.dll"));
@@ -112,7 +112,7 @@ public sealed class WorkspaceFileFilterTests
 	[TestMethod]
 	public void Constructor_BlankAndSlashOnlyGlobs_AreIgnored()
 	{
-		WorkspaceFileFilter filter = FilterOf(["  ", "/", " \\ "]);
+		FileFilter filter = FilterOf(["  ", "/", " \\ "]);
 		Assert.IsFalse(filter.ExcludesPath("a/b.cs"));
 	}
 }

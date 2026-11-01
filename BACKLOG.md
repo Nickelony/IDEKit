@@ -666,7 +666,7 @@ thread and rejects later posts the way the contract allows.
 
 The go to line of VS Code counts a negative line from the end of the document (`-1` is the last line) and accepts `12,5` and `12#5` beside
 `12:5`. `LineColumnQuery.TryParse` reads digits and the colon only, so each of those texts lists the hint instead of a position, and
-`WorkspaceFileQuickPickProvider` splits `file.cs:12` on the colon alone. `TryParse` documents a sign as no position and `Line` as at
+`FileQuickPickProvider` splits `file.cs:12` on the colon alone. `TryParse` documents a sign as no position and `Line` as at
 least zero, so it stays as it is: add a parse entry beside it whose result carries the from-end flag as an init-only property, and let the
 go to line and quick-open providers call it. Keep the clamps: a negative line past the start clamps to the first line.
 
@@ -861,7 +861,7 @@ one, and lists nothing extra when the hook is `null`.
 **P3 · diagnosability**
 
 The tracker creates its `FileWatcher` without a logger, so an overflow, a dropped event or a restart of a watcher leaves only the fault that
-reaches `reportFault`. Take an `ILoggerFactory` as an init-only property of `WorkspaceFileQuickPickOptions`, hand it to each watcher, and
+reaches `reportFault`. Take an `ILoggerFactory` as an init-only property of `FileQuickPickOptions`, hand it to each watcher, and
 keep `reportFault` for the failures the provider contains itself.
 
 Done when a test with a recording logger sees the watcher start and the failure of a watcher that cannot start, and a provider without a
@@ -874,7 +874,7 @@ The file list reads the local disk through `Directory.Enumerate` and a `FileWatc
 `IDocumentFileSystem`. A host with a virtual or remote file system lists nothing. `IDocumentFileSystem` has no enumeration or watch
 member and a host implements it, and `Nickelony.Toolkit.QuickPick.Files` may not reference `Nickelony.CodeKit.Documents`. So define
 enumeration and watching as interfaces in a package both can take, such as a `Toolkit` leaf, which a host's `IDocumentFileSystem`
-implementation also implements. Let the provider take one through an init-only property of `WorkspaceFileQuickPickOptions`, use it for the
+implementation also implements. Let the provider take one through an init-only property of `FileQuickPickOptions`, use it for the
 enumeration, the existence checks and the watcher, and keep the local disk as the default.
 
 Done when a test lists, follows and opens files of an in-memory `IDocumentFileSystem`, and the default behavior is unchanged.
@@ -882,7 +882,7 @@ Done when a test lists, follows and opens files of an in-memory `IDocumentFileSy
 ### WS-55 - One watch supervisor for the quick-open file list
 **P3 · refactor**
 
-`WorkspaceRootWatchSupervisor` starts a watcher per root, replaces one that failed and reconciles by walking the root again,
+`RootFolderWatchSupervisor` starts a watcher per root, replaces one that failed and reconciles by walking the root again,
 which is the job of the public `FileWatchSupervisor`, with a different retry rule. Build the file list on
 `FileWatchSupervisor` with a reconcile that walks the root, or state on the type why the list needs its own retry on the
 next query.

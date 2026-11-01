@@ -62,15 +62,29 @@ public sealed class SampleFileReloaderTests
 			await documents.OpenAsync(path);
 			await documents.Reloader.WatchFolderAsync(directory.Path);
 
-			await File.WriteAllTextAsync(path, "two");
+			await SampleTestHost.WaitUntilAsync(() => TryWrite(path, "two"), "The file could not be written.");
 			await SampleTestHost.WaitUntilAsync(() => texts.Contains("two"), "The change before the error was not reloaded.");
 
 			Assert.IsNotNull(firstWatcher);
 			Assert.IsNotNull(reportFailure);
 			reportFailure(firstWatcher, new IOException("Internal buffer overflow."));
 
-			await File.WriteAllTextAsync(path, "three");
+			await SampleTestHost.WaitUntilAsync(() => TryWrite(path, "three"), "The file could not be written.");
 			await SampleTestHost.WaitUntilAsync(() => texts.Contains("three"), "The change after the error was not reloaded.");
 		});
+	}
+
+	// The reloader can still hold the file open from the change before, and on Windows that refuses the write.
+	private static bool TryWrite(string path, string text)
+	{
+		try
+		{
+			File.WriteAllText(path, text);
+			return true;
+		}
+		catch (IOException)
+		{
+			return false;
+		}
 	}
 }
