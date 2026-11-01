@@ -280,8 +280,10 @@ gives one of them a target with its arguments filled in:
   arguments, are refused when the descriptor is created.
 - The preset keeps the arguments out of key bindings, so a saved binding names an id and nothing else.
 
-A key bound to a command that needs arguments gets `InvalidArguments` on every press. The key path is `runner.Run`,
-which starts the command and returns:
+`RunsWithoutArguments` tells whether a request without arguments binds. It is `true` for a preset, for a command that
+takes no arguments and for one whose record gives every member a default, and a palette lists exactly those commands. A
+key bound to a command that needs arguments gets `InvalidArguments` on every press. The key path is `runner.Run`, which
+starts the command and returns:
 
 ```csharp
 selection.Add(8);
@@ -400,7 +402,9 @@ media type of each attachment match, and the instance and the bytes do not.
   repository guard keeps it, as the [architecture guide](ArchitectureGuide.md#families) lists. Agents and scripts have
   no keyboard, and a host may run commands of its own. The
   [key bindings guide](KeyBindingsGuide.md#connecting-to-the-commands) shows the one line that connects them.
-- The package ships no agent bridge, no command palette, no script binding and no undo history. The dispatcher and the
-  undo factory of `CommandRunnerOptions` are the seams where the host supplies them.
+- The package ships no agent bridge, no script binding and no undo history. The dispatcher and the undo factory of
+  `CommandRunnerOptions` are the seams where the host supplies them.
+- The package ships no command palette. `Nickelony.Toolkit.QuickPick.Commands` lists a catalog in a quick pick, and the
+  [quick pick guide](QuickPickGuide.md#the-command-palette) describes it.
 - A catalog is immutable. A host whose commands change while it runs implements `ICommandCatalog`, and the runner
   looks the command up once per run.

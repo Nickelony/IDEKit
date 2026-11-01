@@ -10,6 +10,8 @@ internal sealed class PresetCommandInvoker(CommandInvoker target, object presetA
 
 	internal override Type ArgumentsType => typeof(NoArguments);
 
+	internal override bool BindsWithoutArguments => true;
+
 	internal override JsonElement ParameterSchema => s_schema.Value;
 
 	internal override bool TryBindArguments(JsonElement? json, out object? arguments, out string? error)

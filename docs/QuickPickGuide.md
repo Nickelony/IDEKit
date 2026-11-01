@@ -5,8 +5,8 @@ the controller filters them, previews the active one and accepts it. The command
 mode of a quick pick, and quick open is another mode of the same widget.
 
 The quick pick is a `Toolkit` package, `Nickelony.Toolkit.QuickPick` with a window per UI toolkit, and it references no editor, so a host with no editor, such as a
-3D view, takes a command palette with `Nickelony.Toolkit.KeyBindings` and nothing from `CodeKit`. This guide covers the mode
-contract, the controller, the window of each toolkit, the recipe for a command palette, the modes for files, open
+3D view, takes a command palette with `Nickelony.Toolkit.QuickPick.Commands` and nothing from `CodeKit`. This guide covers the mode
+contract, the controller, the window of each toolkit, the command palette, the modes for files, open
 editors and lines, and the modes for symbols.
 
 ## Show a command palette
@@ -36,7 +36,7 @@ controller.Dispose();
 ```
 
 The window opens when the session opens and closes when it ends. `commandProvider` is the provider that
-[the recipe](#the-command-palette-recipe) builds, and `recentStore` is optional: without one, the controller
+[the command palette](#the-command-palette) builds, and `recentStore` is optional: without one, the controller
 keeps the recently used commands for its own life. The thread that creates the controller owns it, and a member that
 another thread calls throws, except `Dispose`, which hands its teardown to that thread, as
 [Drive the controller](#drive-the-controller) describes.
@@ -217,59 +217,51 @@ thread that created the controller.
   - Two disposals tear down once.
   - A dispatcher thread that is gone drops the posted part, and the fault callback hears nothing of it.
 
-## The command palette recipe
+## The command palette
 
-The command mode maps the `KeyBindingCatalog` of the key bindings to items. A host that takes
-`Nickelony.Toolkit.KeyBindings`, `Nickelony.Toolkit.QuickPick` and one toolkit window needs no `CodeKit` package for
-it. The catalog supplies the id of each command, the host supplies its title and category by id from a table of its
-own, and the service of the bindings supplies the shortcut text. A command without a title shows its command id.
-
-The item carries the command id in `Tag`, so the accept runs it without a lookup. The provider needs the host's own
-predicate for the commands that apply now and the host's own way to run a command, and the controller calls both on the
-dispatcher thread:
+`CommandQuickPickProvider` in `Nickelony.Toolkit.QuickPick.Commands` lists the commands of an `ICommandCatalog` as the
+command mode, and runs the command the user accepts through a `CommandRunner`. The package references the quick pick and
+the commands, and no key-binding package, so the shortcut text and the title arrive as delegates:
 
 ```csharp
-public Task<IReadOnlyList<QuickPickItem>> GetItemsAsync(QuickPickRequest request, CancellationToken cancellationToken = default)
-{
-    var otherCommands = new QuickPickGroup("other", "other commands");
+using Nickelony.Toolkit.Commands;
+using Nickelony.Toolkit.QuickPick.Commands;
 
-    IEnumerable<QuickPickItem> items = catalog.Descriptors.Select(descriptor =>
-    {
-        labels.TryGetValue(descriptor.CommandId, out (string? Title, string? Category) label);
+// commands is the ICommandCatalog of the host, and keyBindings is its KeyBindingService.
+var runner = new CommandRunner(commands);
 
-        return new QuickPickItem(descriptor.CommandId, label.Title ?? descriptor.CommandId)
-        {
-            Description = label.Category,
-            TrailingText = service.GetDisplayText(descriptor.CommandId),
-            IsEnabled = canRunNow(descriptor.CommandId),
-            Group = otherCommands,
-            Tag = descriptor.CommandId,
-        };
-    });
-
-    return Task.FromResult<IReadOnlyList<QuickPickItem>>([.. items.OrderBy(item => item.Label, StringComparer.OrdinalIgnoreCase)]);
-}
-
-public Task AcceptAsync(QuickPickAcceptRequest request, CancellationToken cancellationToken = default)
-{
-    if (request.Item.Tag is string commandId)
-        run(commandId);
-
-    return Task.CompletedTask;
-}
+var commandProvider = new CommandQuickPickProvider(
+    commands,
+    runner,
+    getTitle: descriptor => translations.TitleOf(descriptor),
+    getShortcutText: id => keyBindings.GetDisplayText(id),
+    isEnabled: descriptor => state.CanRun(descriptor.Id));
 ```
 
-The provider also declares `Prefix => ">"`, the default prefix of its mode, a `Name`, a `Placeholder`,
-`FilterMode => QuickPickFilterMode.Words`, `EmptyText => "No matching commands"` and
-`RecentGroup => new QuickPickGroup("recent", "recently used")`. It returns the commands in the order of their
-titles, and `Words` keeps that order, so the recently used commands come first in the order of use, under any
-query, and the other commands follow by title.
+Each delegate is optional. The palette reads the catalog and every delegate again on each listing, so a language switch, a
+rebound key and a command added to a catalog that changes show the next time the palette lists. The controller starts a
+listing on its dispatcher thread, and the provider calls the delegates before it returns, so they run on that thread.
 
-A command that opens the palette gets a default binding such as
-Ctrl+Shift+P and F1, and its handler calls `controller.Open(">")`, or `controller.Open()` when the commands are the
-only mode. The sample wires all of this in
-[`CommandQuickPickProvider`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/QuickPick/CommandQuickPickProvider.cs)
-and
+- **Which commands are listed.** A command appears when a request without arguments binds, which
+  `CommandDescriptor.RunsWithoutArguments` answers, because a palette cannot ask for an argument. A
+  [preset](CommandsGuide.md#presets) of a command that needs arguments appears and its target does not.
+- **Queries stay out by default.** A command of kind `Query` answers with data that the palette does not show. Set
+  `CommandQuickPickOptions.IncludeQueries` for a host that reads the answer from `Ran`. A command of kind `Interactive`
+  appears, because a person is present.
+- **Items.** The label is the title from `getTitle`, else the `Title` of the descriptor, else the id. The category is
+  the description and the icon key, the shortcut is the trailing text, and the key is the command id. The items come
+  ordered by label, and the `Words` filter keeps that order, so the recently run commands come first and the others follow by
+  title.
+- **Availability.** `isEnabled` dims a command that does not apply now. The controller never accepts a dimmed item.
+- **Accepting.** The controller has closed the palette when it calls `AcceptAsync`. The provider starts the command with
+  `CommandRunner.Run` and returns a completed task, because a command of kind `Interactive` can wait for a person, and the
+  controller accepts nothing until the task completes. A command that fails, is unavailable or left the catalog is
+  reported by `CommandRunner.Ran`, which is where the host learns of it.
+- **Texts.** `CommandQuickPickOptions` holds the name, the placeholder, the empty row and the group labels, so a host
+  localizes them or draws no separator with `null`.
+
+A command that opens the palette gets a default binding such as Ctrl+Shift+P and F1, and its handler calls
+`controller.Open(">")`, or `controller.Open()` when the commands are the only mode. The sample wires all of this in
 [`SampleQuickPick`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/QuickPick/SampleQuickPick.cs).
 
 ## Quick open, open editors and go to line

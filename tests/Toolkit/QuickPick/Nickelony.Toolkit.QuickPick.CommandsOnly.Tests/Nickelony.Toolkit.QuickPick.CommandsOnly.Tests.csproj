@@ -14,8 +14,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<!-- A command palette host takes the WPF window and, through it, the controller, and the key bindings for its commands; this project references nothing else of the repository. -->
+		<!-- A command palette host takes the WPF window and, through it, the controller, the palette of a command catalog and the key bindings for the shortcuts; this project references nothing else of the repository. -->
 		<ProjectReference Include="..\..\..\..\src\Toolkit\QuickPick\Nickelony.Toolkit.QuickPick.Wpf\Nickelony.Toolkit.QuickPick.Wpf.csproj" />
+		<ProjectReference Include="..\..\..\..\src\Toolkit\QuickPick\Nickelony.Toolkit.QuickPick.Commands\Nickelony.Toolkit.QuickPick.Commands.csproj" />
+		<ProjectReference Include="..\..\..\..\src\Toolkit\Commands\Nickelony.Toolkit.Commands\Nickelony.Toolkit.Commands.csproj" />
 		<ProjectReference Include="..\..\..\..\src\Toolkit\KeyBindings\Nickelony.Toolkit.KeyBindings\Nickelony.Toolkit.KeyBindings.csproj" />
 	</ItemGroup>
 

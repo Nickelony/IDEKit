@@ -42,7 +42,7 @@ public sealed class SampleQuickPickTests
 				Assert.AreEqual("Save", save.Label);
 				Assert.AreEqual("File", save.Description);
 				Assert.AreEqual("File", save.IconKey);
-				Assert.AreEqual(SampleCommandIds.Save, save.Tag);
+				Assert.AreEqual(SampleCommandIds.Save, save.Key);
 				Assert.AreEqual(workbench.KeyBindings.GetDisplayText(SampleCommandIds.Save), save.TrailingText);
 				Assert.IsNotEmpty(save.TrailingText!);
 

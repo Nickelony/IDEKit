@@ -9,6 +9,9 @@ internal abstract class CommandInvoker
 
 	internal abstract Type ArgumentsType { get; }
 
+	/// <summary>Whether a request with no arguments binds, which is the case when the arguments type has no required member.</summary>
+	internal abstract bool BindsWithoutArguments { get; }
+
 	internal abstract JsonElement ParameterSchema { get; }
 
 	internal abstract bool TryBindArguments(JsonElement? json, out object? arguments, out string? error);

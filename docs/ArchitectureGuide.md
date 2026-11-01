@@ -118,7 +118,8 @@ creates it and nothing else, and its window is drawn against any element of a ho
 host with no editor, such as a 3D view, takes a command palette without a `CodeKit` package.
 
 The modes that list what a `CodeKit` package owns implement the provider contract of `Toolkit.QuickPick` in that
-package. The files mode sits in `Toolkit.QuickPick.Files`, which owns the file list, and the go to line, open
+package. The files mode sits in `Toolkit.QuickPick.Files`, which owns the file list, the command mode sits in
+`Toolkit.QuickPick.Commands`, which lists a `Toolkit.Commands` catalog, and the go to line, open
 editors and symbol modes sit in `LanguageFeatures.Controllers`, which drives `IDocumentSymbolProvider` and
 `IWorkspaceSymbolProvider`. `Toolkit.QuickPick` cannot hold them, because it would then reference `CodeKit` and
 break the family rule.

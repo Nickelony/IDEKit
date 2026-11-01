@@ -54,6 +54,7 @@ public sealed partial class ProjectReferenceGuardTests
 		("CodeKit.TextMate", ["CodeKit.Editor"]),
 		("CodeKit.Documents", ["CodeKit.Text", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
 		("Toolkit.QuickPick.Files", ["Toolkit.FileWatching", "Toolkit.QuickPick", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
+		("Toolkit.QuickPick.Commands", ["Toolkit.Commands", "Toolkit.QuickPick"]),
 		("CodeKit.Documents.Views", ["CodeKit.Text", "CodeKit.LanguageFeatures", "CodeKit.Documents", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
 		("Toolkit.Subprocess", []),
 		("Toolkit.Commands", ["Toolkit.AsyncCoordination"]),
@@ -158,12 +159,19 @@ public sealed partial class ProjectReferenceGuardTests
 	public void TheCommandsAndKeyBindingsPackagesReachEachOtherInNeitherDirection()
 	{
 		const string commandsGroup = "Nickelony.Toolkit.Commands";
+		const string commandPalette = "Nickelony.Toolkit.QuickPick.Commands";
 		const string keyBindingsGroup = "Nickelony.Toolkit.KeyBindings";
 
-		ProjectFile[] commands = [.. RepositoryModel.SourceProjects.Where(project => IsFamily(project.Name, commandsGroup))];
+		// The palette runs commands, so it sits on the commands side of the line: a host connects it to the key bindings by a delegate.
+		ProjectFile[] commands =
+		[
+			.. RepositoryModel.SourceProjects.Where(project => IsFamily(project.Name, commandsGroup) || IsFamily(project.Name, commandPalette)),
+		];
+
 		ProjectFile[] keyBindings = [.. RepositoryModel.SourceProjects.Where(project => IsFamily(project.Name, keyBindingsGroup))];
 
 		Assert.IsNotEmpty(commands, $"No library belongs to the {commandsGroup} group, so the guard checks nothing.");
+		Assert.Contains(commandPalette, commands.Select(project => project.Name), $"{commandPalette} is no library, so the guard does not read the palette.");
 		Assert.IsNotEmpty(keyBindings, $"No library belongs to the {keyBindingsGroup} group, so the guard checks nothing.");
 
 		Assert.Contains(
@@ -183,7 +191,7 @@ public sealed partial class ProjectReferenceGuardTests
 
 			.. keyBindings.SelectMany(project =>
 				ClosureOf(project.Name)
-					.Where(reference => IsFamily(reference, commandsGroup))
+					.Where(reference => IsFamily(reference, commandsGroup) || IsFamily(reference, commandPalette))
 					.Order(StringComparer.Ordinal)
 					.Select(reference => $"{project.Name}: reaches '{reference}'.")
 			),
@@ -259,14 +267,17 @@ public sealed partial class ProjectReferenceGuardTests
 	}
 
 	[TestMethod]
-	public void TheCommandsOnlyHostReferencesOnlyTheQuickPickAndKeyBindingsFamilies()
+	public void TheCommandsOnlyHostReferencesOnlyTheCommandPaletteFamilies()
 	{
-		ProjectFile host = RepositoryModel.Project("Nickelony.Toolkit.QuickPick.CommandsOnly.Tests");
+		const string project = "Nickelony.Toolkit.QuickPick.CommandsOnly.Tests";
+
+		ProjectFile host = RepositoryModel.Project(project);
 
 		string[] outsiders =
 		[
 			.. host.ProjectReferences.Where(reference =>
 				reference != "Nickelony.Toolkit.FuzzyMatching"
+				&& reference != "Nickelony.Toolkit.Commands"
 				&& !reference.StartsWith("Nickelony.Toolkit.QuickPick", StringComparison.Ordinal)
 				&& !reference.StartsWith("Nickelony.Toolkit.KeyBindings", StringComparison.Ordinal)
 			),
@@ -274,20 +285,29 @@ public sealed partial class ProjectReferenceGuardTests
 
 		Assert.IsNotEmpty(host.ProjectReferences, "The commands-only host references no project, so it exercises nothing.");
 
-		Assert.Contains(
-			reference => reference == "Nickelony.Toolkit.KeyBindings",
-			host.ProjectReferences,
-			$"{host.RelativePath} proves the command palette recipe of the guides, which builds the items from a key binding catalog, so it references the key bindings."
-		);
+		foreach (string required in new[] { "Nickelony.Toolkit.QuickPick.Commands", "Nickelony.Toolkit.KeyBindings", "Nickelony.Toolkit.QuickPick.Wpf" })
+		{
+			Assert.Contains(
+				required,
+				host.ProjectReferences,
+				$"{host.RelativePath} proves the command palette of the guides, which lists a command catalog, shows the shortcuts of the key bindings and sits in a window, so it references {required}."
+			);
+		}
 
 		Assert.IsEmpty(
 			outsiders,
 
-			$"{host.RelativePath} proves that a host takes the quick pick and the key bindings without a CodeKit package, so it may reference only the quick-pick packages, the key-binding packages and the matcher, and it references: "
+			$"{host.RelativePath} proves that a host takes the command palette, the commands and the key bindings without a CodeKit package, so it may reference only the quick-pick packages, the commands package, the key-binding packages and the matcher, and it references: "
 				+ string.Join(", ", outsiders)
 		);
-	}
 
+		string[] reached = [.. ClosureOf(project).Where(reference => IsOfFamily(reference, "CodeKit") || IsOfFamily(reference, "Lsp")).Order(StringComparer.Ordinal)];
+
+		Assert.IsEmpty(
+			reached,
+			$"{project} proves that a host runs the command palette with no CodeKit and no Lsp assembly loaded, and it reaches: " + string.Join(", ", reached)
+		);
+	}
 	[TestMethod]
 	public void TheClosureOfTheFileListTestsHoldsNoCodeKitPackage()
 	{

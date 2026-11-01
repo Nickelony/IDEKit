@@ -36,6 +36,13 @@ public sealed class CommandDescriptor
 	/// <summary>Whether the command is a preset of another command, with its arguments filled in.</summary>
 	public bool IsPreset => _invoker.IsPreset;
 
+	/// <summary>Whether a request that sends no arguments binds, so a key, a menu or a palette entry can run the command.</summary>
+	/// <remarks>
+	/// It is <see langword="true"/> for a preset, for a command that takes no arguments and for one whose arguments record gives every member a default.
+	/// A command can still end as <see cref="CommandRunOutcome.Unavailable"/>, because binding is not availability.
+	/// </remarks>
+	public bool RunsWithoutArguments => _invoker.BindsWithoutArguments;
+
 	/// <summary>The JSON schema of the arguments, generated from the arguments record on first use.</summary>
 	/// <remarks>
 	/// A member without a default is listed under <c>required</c>, and a <see cref="System.ComponentModel.DescriptionAttribute"/> becomes a

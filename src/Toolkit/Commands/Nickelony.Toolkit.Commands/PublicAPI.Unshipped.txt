@@ -24,6 +24,7 @@ Nickelony.Toolkit.Commands.CommandDescriptor.Id.get -> string!
 Nickelony.Toolkit.Commands.CommandDescriptor.IsPreset.get -> bool
 Nickelony.Toolkit.Commands.CommandDescriptor.Kind.get -> Nickelony.Toolkit.Commands.CommandKind
 Nickelony.Toolkit.Commands.CommandDescriptor.ParameterSchema.get -> System.Text.Json.JsonElement
+Nickelony.Toolkit.Commands.CommandDescriptor.RunsWithoutArguments.get -> bool
 Nickelony.Toolkit.Commands.CommandDescriptor.Title.get -> string?
 Nickelony.Toolkit.Commands.CommandDescriptor.WithCategory(string! category) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandDescriptor.WithTitle(string! title) -> Nickelony.Toolkit.Commands.CommandDescriptor!

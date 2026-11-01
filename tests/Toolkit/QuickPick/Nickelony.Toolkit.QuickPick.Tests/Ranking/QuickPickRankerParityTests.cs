@@ -114,7 +114,7 @@ public sealed class QuickPickRankerParityTests
 		"shared/Editor.LanguageFeatures/Completion/CompletionWindowPresenter.cs",
 		"shared/Editor.LanguageFeatures/Hover/HoverControllerFactory.cs",
 		"shared/docs/QuickPickSeam.xml",
-		"shared/Samples/QuickPick/CommandQuickPickProvider.cs",
+		"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Commands/CommandQuickPickProvider.cs",
 		"shared/Samples/QuickPick/SampleQuickPick.cs",
 		"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Wpf/QuickPickSeam.cs",
 		"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Avalonia/QuickPickSeam.cs",

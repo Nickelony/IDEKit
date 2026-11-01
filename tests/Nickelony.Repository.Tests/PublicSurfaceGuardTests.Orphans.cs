@@ -23,18 +23,12 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		("Toolkit.Commands: CommandAttachment", "scenario: A host that answers with a viewport capture reads it from CommandRunResult.Attachments."),
-		("Toolkit.Commands: CommandCatalog", "scenario: A host registers its commands in it and gives it to a CommandRunner."),
 		("Toolkit.Commands: CommandContext", "scenario: A host handler attaches a binary answer through the context it receives."),
-		("Toolkit.Commands: CommandDescriptor", "scenario: A host describes each of its commands with it."),
-		("Toolkit.Commands: CommandKind", "scenario: A host declares what each command does to it, and a bridge for agents hides the interactive ones."),
-		("Toolkit.Commands: CommandRunner", "scenario: A host runs its commands through it from keys, menus, scripts and agents."),
 		("Toolkit.Commands: CommandRunnerOptions", "scenario: A host gives its dispatcher and its undo history to the runner through it."),
-		("Toolkit.Commands: CommandRunOutcome", "scenario: A host switches on how a run ended."),
-		("Toolkit.Commands: CommandRunRequest", "scenario: A key handler, a script or a bridge starts a run with it."),
 		("Toolkit.Commands: CommandRunResult", "scenario: A host reads the answer and the reason of a run from it."),
 		("Toolkit.Commands: RanEventArgs", "scenario: A host log panel, macro recorder or audit trail reads the request and the result from it."),
 		("Toolkit.Commands: CommandUnavailableException", "scenario: A host handler throws it when the state its command needs is missing."),
-		("Toolkit.Commands: ICommandCatalog", "scenario: A host whose commands change while it runs implements it."),
+		("Toolkit.QuickPick.Commands: CommandQuickPickOptions", "scenario: A host translates the texts of the palette, or lists the query commands, through it."),
 
 		(
 			"Lsp.Provider: LanguageServerClientCapabilitiesBuilder",

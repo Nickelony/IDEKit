@@ -1,0 +1,70 @@
+# Nickelony.Toolkit.QuickPick.Commands
+
+**The command palette of a quick pick** in the [`Nickelony.Toolkit`](https://github.com/Nickelony/Toolkit) family. It lists the commands of a `Nickelony.Toolkit.Commands` catalog as the command mode of a `Nickelony.Toolkit.QuickPick` controller, and runs the command the user accepts.
+
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.QuickPick.Commands.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.QuickPick.Commands)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+The package references `Nickelony.Toolkit.QuickPick` and `Nickelony.Toolkit.Commands`, and no key-binding, UI-toolkit or `CodeKit` package. The shortcut text and the title are delegates, so a host joins the palette to its key bindings and its translations in one line each.
+
+## Getting started
+
+```sh
+dotnet add package Nickelony.Toolkit.QuickPick.Commands --prerelease
+```
+
+```csharp
+using Nickelony.Toolkit.Commands;
+using Nickelony.Toolkit.QuickPick;
+using Nickelony.Toolkit.QuickPick.Commands;
+
+CommandDescriptor save = CommandDescriptor
+    .CreateWithoutResult(
+        "file.save",
+        CommandKind.Action,
+        (context, cancellationToken) =>
+        {
+            Console.WriteLine("Saved.");
+            return Task.CompletedTask;
+        }
+    )
+    .WithTitle("Save")
+    .WithCategory("File");
+
+var catalog = new CommandCatalog([save]);
+var runner = new CommandRunner(catalog);
+
+runner.Ran += (_, e) => Console.WriteLine($"{e.Request} -> {e.Result.Outcome}");
+
+Dictionary<string, string> german = new() { ["file.save"] = "Speichern" };
+Dictionary<string, string> shortcuts = new() { ["file.save"] = "Ctrl+S" };
+
+var palette = new CommandQuickPickProvider(
+    catalog,
+    runner,
+    getTitle: descriptor => german.GetValueOrDefault(descriptor.Id) ?? descriptor.Title ?? descriptor.Id,
+    getShortcutText: id => shortcuts.GetValueOrDefault(id)
+);
+
+// A UI host offers it to its controller: new QuickPickController([new QuickPickMode(palette)]).
+IReadOnlyList<QuickPickItem> items = await palette.GetItemsAsync(new QuickPickRequest(string.Empty, []));
+
+Console.WriteLine($"{items[0].Label} {items[0].TrailingText}"); // Speichern Ctrl+S
+
+await palette.AcceptAsync(new QuickPickAcceptRequest(items[0], string.Empty)); // file.save -> Completed
+```
+
+## Remarks
+
+- **The palette lists only what a person can run.** A command whose arguments have a required member stays out, because a palette cannot ask for one. A preset of such a command is listed.
+- **Queries stay out by default.** A query answers with data that the palette does not show. Set `CommandQuickPickOptions.IncludeQueries` for a host that reads the answer from `Ran`.
+- **Titles, shortcuts and availability are read on every listing.** A language switch or a rebound key shows the next time the palette lists, and the delegates run on the thread of the controller.
+- **Accepting starts the command and returns.** The palette has closed by then, and `CommandRunner.Ran` reports a command that failed or was unavailable.
+- **A delegate that returns no title shows the command id.**
+
+The [quick pick guide](https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#the-command-palette) owns the rows, the modes and the controller, and the [commands guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md) owns the commands.
+
+## License
+
+MIT © 2026 Kewin Kupilas.

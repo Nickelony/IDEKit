@@ -55,6 +55,7 @@
 
 	<Folder Name="/src/Toolkit/QuickPick/">
 		<Project Path="src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Avalonia/Nickelony.Toolkit.QuickPick.Avalonia.csproj" />
+		<Project Path="src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Commands/Nickelony.Toolkit.QuickPick.Commands.csproj" />
 		<Project Path="src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Files/Nickelony.Toolkit.QuickPick.Files.csproj" />
 		<Project Path="src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Wpf/Nickelony.Toolkit.QuickPick.Wpf.csproj" />
 		<Project Path="src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick/Nickelony.Toolkit.QuickPick.csproj" />
@@ -124,6 +125,7 @@
 
 	<Folder Name="/tests/Toolkit/QuickPick/">
 		<Project Path="tests/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Avalonia.Tests/Nickelony.Toolkit.QuickPick.Avalonia.Tests.csproj" />
+		<Project Path="tests/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Commands.Tests/Nickelony.Toolkit.QuickPick.Commands.Tests.csproj" />
 		<Project Path="tests/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.CommandsOnly.Tests/Nickelony.Toolkit.QuickPick.CommandsOnly.Tests.csproj" />
 		<Project Path="tests/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Files.Tests/Nickelony.Toolkit.QuickPick.Files.Tests.csproj" />
 		<Project Path="tests/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Tests/Nickelony.Toolkit.QuickPick.Tests.csproj" />

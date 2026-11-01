@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<RootNamespace>Nickelony.Toolkit.QuickPick.Commands</RootNamespace>
+		<AssemblyName>Nickelony.Toolkit.QuickPick.Commands</AssemblyName>
+		<PackageId>Nickelony.Toolkit.QuickPick.Commands</PackageId>
+		<Description>UI-framework-free command palette: the commands of a catalog as the command mode of a Nickelony quick pick, with translatable titles, shortcut text from the host, and a run through a command runner when the user accepts one.</Description>
+		<PackageTags>command-palette;quick-pick;commands;nickelony</PackageTags>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<WarningsAsErrors>RS0016;RS0017</WarningsAsErrors>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\Commands\Nickelony.Toolkit.Commands\Nickelony.Toolkit.Commands.csproj" />
+		<ProjectReference Include="..\Nickelony.Toolkit.QuickPick\Nickelony.Toolkit.QuickPick.csproj" />
+		<None Include="README.md" Pack="true" PackagePath="\" />
+		<None Include="..\..\..\..\icons\$(PackageIcon)" Pack="true" PackagePath="\" />
+	</ItemGroup>
+</Project>

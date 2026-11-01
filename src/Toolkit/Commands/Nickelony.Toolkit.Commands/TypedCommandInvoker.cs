@@ -7,9 +7,14 @@ internal sealed class TypedCommandInvoker<TArguments, TResult>(Func<TArguments, 
 	// The schema is generated on first use, so registering a catalog of hundreds of commands pays for none of it.
 	private readonly Lazy<JsonElement> _schema = new(static () => CommandJson.CreateSchema(typeof(TArguments)));
 
+	// The runner binds a request with no arguments as an empty object, so binding that object answers the question exactly.
+	private readonly Lazy<bool> _bindsWithoutArguments = new(static () => CommandJson.TryBind<TArguments>(null, out _, out _));
+
 	internal override bool IsPreset => false;
 
 	internal override Type ArgumentsType => typeof(TArguments);
+
+	internal override bool BindsWithoutArguments => _bindsWithoutArguments.Value;
 
 	internal override JsonElement ParameterSchema => _schema.Value;
 

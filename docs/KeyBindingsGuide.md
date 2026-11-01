@@ -88,31 +88,22 @@ platform names its preset.
 A binding that is not primary-relative is declared with an ordinary `KeyStroke` or `KeyChord`, so a genuine
 Control shortcut on macOS is expressed unambiguously.
 
-A command palette can list the commands from the `KeyBindingCatalog` alone. A host that adds
-`Nickelony.Toolkit.QuickPick` for it takes no `CodeKit` package:
+A command palette lists the commands of a `Nickelony.Toolkit.Commands` catalog and shows the shortcut of each one that
+this service holds. The palette package references no key-binding package, so the host passes the shortcut as a
+delegate by command id, and a command with no binding shows none:
 
 ```csharp
-using Nickelony.Toolkit.KeyBindings;
-using Nickelony.Toolkit.QuickPick;
+using Nickelony.Toolkit.Commands;
+using Nickelony.Toolkit.QuickPick.Commands;
 
-// labels is the host's own table of the title and the category of each command, by command id.
-QuickPickItem[] items =
-[
-    .. catalog.Descriptors.Select(descriptor =>
-    {
-        labels.TryGetValue(descriptor.CommandId, out (string? Title, string? Category) label);
-
-        return new QuickPickItem(descriptor.CommandId, label.Title ?? descriptor.CommandId)
-        {
-            Description = label.Category,
-            TrailingText = service.GetDisplayText(descriptor.CommandId),
-            Tag = descriptor.CommandId,
-        };
-    }),
-];
+// commands is the ICommandCatalog of the host, and service is the KeyBindingService built above.
+var palette = new CommandQuickPickProvider(
+    commands,
+    new CommandRunner(commands),
+    getShortcutText: id => service.GetDisplayText(id));
 ```
 
-The [quick pick guide](QuickPickGuide.md#the-command-palette-recipe) shows the provider around these items.
+The [quick pick guide](QuickPickGuide.md#the-command-palette) says which commands the palette lists and how it runs one.
 
 ## Overrides, precedence, and contexts
 

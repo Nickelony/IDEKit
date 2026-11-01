@@ -172,4 +172,58 @@ public sealed class CommandDescriptorTests
 	{
 		Assert.ThrowsExactly<ArgumentException>(() => CommandDescriptor.Preset("rooms x", s_rotate, new TestCommands.RotateRoomsArguments(1)));
 	}
+
+	[TestMethod]
+	public void RunsWithoutArguments_IsFalseWhenAMemberIsRequiredWhateverItsType()
+	{
+		CommandDescriptor required = CommandDescriptor.Create<TestCommands.NullableWithoutDefaultArguments, int>("rooms.count", CommandKind.Action, (_, _, _) => Task.FromResult(1));
+		CommandDescriptor requiredProperty = CommandDescriptor.Create<TestCommands.ClassArguments, int>("rooms.title", CommandKind.Action, (_, _, _) => Task.FromResult(1));
+
+		Assert.IsFalse(s_rotate.RunsWithoutArguments);
+		Assert.IsFalse(required.RunsWithoutArguments);
+		Assert.IsFalse(requiredProperty.RunsWithoutArguments);
+	}
+
+	[TestMethod]
+	public void RunsWithoutArguments_IsTrueForNoArgumentsForDefaultedArgumentsAndForAPreset()
+	{
+		CommandDescriptor none = TestCommands.Parameterless("view.reset", (_, _) => Task.FromResult(1));
+		CommandDescriptor withoutResult = CommandDescriptor.CreateWithoutResult("view.close", CommandKind.Action, (_, _) => Task.CompletedTask);
+		CommandDescriptor defaulted = CommandDescriptor.Create<TestCommands.AllOptionalArguments, int>("view.margin", CommandKind.Action, (_, _, _) => Task.FromResult(1));
+		CommandDescriptor preset = CommandDescriptor.Preset("rooms.rotateClockwise", s_rotate, new TestCommands.RotateRoomsArguments(-1));
+
+		Assert.IsTrue(none.RunsWithoutArguments);
+		Assert.IsTrue(withoutResult.RunsWithoutArguments);
+		Assert.IsTrue(defaulted.RunsWithoutArguments);
+		Assert.IsTrue(preset.RunsWithoutArguments);
+	}
+
+	[TestMethod]
+	public void RunsWithoutArguments_SurvivesACopyWithATitleAndACategory()
+	{
+		Assert.IsFalse(s_rotate.WithTitle("Rotate").WithCategory("Rooms").RunsWithoutArguments);
+		Assert.IsTrue(TestCommands.Parameterless("view.reset", (_, _) => Task.FromResult(1)).WithTitle("Reset").RunsWithoutArguments);
+	}
+
+	[TestMethod]
+	public async Task RunsWithoutArguments_AgreesWithWhetherARequestWithoutArgumentsBinds()
+	{
+		CommandDescriptor[] commands =
+		[
+			s_rotate,
+			CommandDescriptor.Create<TestCommands.NullableWithoutDefaultArguments, int>("rooms.count", CommandKind.Action, (_, _, _) => Task.FromResult(1)),
+			CommandDescriptor.Create<TestCommands.AllOptionalArguments, int>("view.margin", CommandKind.Action, (_, _, _) => Task.FromResult(1)),
+			TestCommands.Parameterless("view.reset", (_, _) => Task.FromResult(1)),
+			CommandDescriptor.Preset("rooms.rotateClockwise", s_rotate, new TestCommands.RotateRoomsArguments(-1)),
+		];
+
+		var runner = new CommandRunner(new CommandCatalog(commands));
+
+		foreach (CommandDescriptor command in commands)
+		{
+			CommandRunResult result = await runner.RunAsync(new CommandRunRequest(command.Id));
+
+			Assert.AreEqual(command.RunsWithoutArguments, result.Outcome != CommandRunOutcome.InvalidArguments, command.Id);
+		}
+	}
 }
