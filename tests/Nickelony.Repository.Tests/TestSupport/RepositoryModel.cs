@@ -84,7 +84,7 @@ internal static class RepositoryModel
 	];
 
 	/// <summary>
-	/// The IDEKit folders and the folders of a shared editor home, as repository paths, whose files declare internal types only and so keep
+	/// The CodeKit and IDEKit folders and the folders of a shared editor home, as repository paths, whose files declare internal types only and so keep
 	/// the namespace of their parent folder. A folder joins this list in the change that makes all its types internal.
 	/// </summary>
 	internal static IReadOnlyList<string> InternalOnlyFolders { get; } =

@@ -1,5 +1,5 @@
 using Nickelony.Toolkit.AsyncCoordination.Threading;
-using Nickelony.IDEKit.Core.Validation;
+using Nickelony.CodeKit.Text.Validation;
 using Nickelony.Testing;
 
 namespace Nickelony.IDEKit.LanguageFeatures.Controllers.Tests;

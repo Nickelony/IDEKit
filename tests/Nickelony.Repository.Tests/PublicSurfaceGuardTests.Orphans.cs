@@ -237,15 +237,15 @@ public sealed partial class PublicSurfaceGuardTests
 		("IDEKit.Core: ContinuationMarkerProbe", "adopter: tomb-gate4 ErrorDetector calls EndsWithContinuationMarker."),
 
 		(
-			"IDEKit.Core: ITextEditVersionSource",
+			"CodeKit.Text: ITextEditVersionSource",
 			"adopter: tomb-gate4 TextEditorWorkspaceView implements it so a prepared batch can detect a stale document."
 		),
 
-		("IDEKit.Core: LineDiffResult", "scenario: LineDiffer returns it to a host that marks the lines changed against a baseline."),
-		("IDEKit.Core: TextEditPreparationIssueKind", "scenario: A host reads it from an issue that TextEditKernel reports for an invalid edit."),
+		("CodeKit.Text: LineDiffResult", "scenario: LineDiffer returns it to a host that marks the lines changed against a baseline."),
+		("CodeKit.Text: TextEditPreparationIssueKind", "scenario: A host reads it from an issue that TextEditKernel reports for an invalid edit."),
 
 		(
-			"IDEKit.Core: TextEditSkipResult",
+			"CodeKit.Text: TextEditSkipResult",
 			"scenario: TextEditKernel returns it to a host that applies the valid edits of a batch and reports the rest."
 		),
 

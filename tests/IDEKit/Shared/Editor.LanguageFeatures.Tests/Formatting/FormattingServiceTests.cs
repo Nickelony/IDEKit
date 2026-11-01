@@ -1,7 +1,7 @@
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Formatting;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Editing;
 using Nickelony.IDEKit.LanguageFeatures.Formatting;
 
@@ -10,7 +10,7 @@ namespace Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Tests;
 #else
 using ICSharpCode.AvalonEdit;
 using Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Formatting;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Editing;
 using Nickelony.IDEKit.LanguageFeatures.Formatting;
 

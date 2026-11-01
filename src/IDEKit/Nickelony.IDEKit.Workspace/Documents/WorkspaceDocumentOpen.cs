@@ -1,5 +1,5 @@
 using System.Collections.ObjectModel;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.Workspace.FileSystem;
 
 namespace Nickelony.IDEKit.Workspace.Documents;

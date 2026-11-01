@@ -1,6 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.IDEKit.LanguageFeatures.DocumentSymbols;
 

@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Logging;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Controllers.Diagnostics;
 using Nickelony.IDEKit.LanguageFeatures.Diagnostics;
 #if AVALONIAEDIT

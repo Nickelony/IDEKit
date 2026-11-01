@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
-using Nickelony.IDEKit.Core.Validation;
+using Nickelony.CodeKit.Text.Validation;
 using Brush = System.Windows.Media.Brush;
 
 namespace Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Completion;

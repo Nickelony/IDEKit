@@ -1,7 +1,7 @@
 using System.Windows.Controls;
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Completion;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Controllers.Completion;
 using static Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Tests.CompletionTestHelpers;
 

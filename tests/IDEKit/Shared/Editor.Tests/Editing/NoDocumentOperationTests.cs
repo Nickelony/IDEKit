@@ -7,9 +7,9 @@ using Nickelony.IDEKit.AvaloniaEdit.Editing;
 using Nickelony.IDEKit.AvaloniaEdit.Formatting;
 using Nickelony.IDEKit.Core.AutoClosing;
 using Nickelony.IDEKit.Core.Comments;
-using Nickelony.IDEKit.Core.Editing;
+using Nickelony.CodeKit.Text.Editing;
 using Nickelony.IDEKit.Core.Scanning;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using static Nickelony.IDEKit.AvaloniaEdit.Tests.EditingTestHelpers;
 
 namespace Nickelony.IDEKit.AvaloniaEdit.Tests;
@@ -23,9 +23,9 @@ using Nickelony.IDEKit.AvalonEdit.Editing;
 using Nickelony.IDEKit.AvalonEdit.Formatting;
 using Nickelony.IDEKit.Core.AutoClosing;
 using Nickelony.IDEKit.Core.Comments;
-using Nickelony.IDEKit.Core.Editing;
+using Nickelony.CodeKit.Text.Editing;
 using Nickelony.IDEKit.Core.Scanning;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using static Nickelony.IDEKit.AvalonEdit.Tests.EditingTestHelpers;
 
 namespace Nickelony.IDEKit.AvalonEdit.Tests;

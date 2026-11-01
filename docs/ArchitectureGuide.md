@@ -5,6 +5,8 @@ each. Read it before you add a project, a project reference, a namespace, a `sha
 `InternalsVisibleTo` grant. The [home page](index.md) describes the package families; each sits in the architecture
 as follows:
 
+- `Nickelony.CodeKit.*` holds the packages that only mean something next to a code editor and that other editor
+  packages share. `Nickelony.CodeKit.Text` is the text model, and it references nothing.
 - `Nickelony.IDEKit.*` holds the editor-side tiers, from the engine-free primitives to the editor bindings.
 - `Nickelony.LanguageServer.*` holds the language-server client, the provider framework and the language packages.
 - `Nickelony.KeyBindings.*` holds a command and shortcut system that references nothing outside its own family.
@@ -28,7 +30,11 @@ A **tier** is a level of the package graph, and a package references only packag
               |                  |
               v                  v
  Core (engine-free,       QuickPick family
- references nothing)      (references only leaves)
+ references only Text)    (references only leaves)
+              |
+              v
+ CodeKit.Text (the text model,
+ references nothing)
 ```
 
 The neutral tier holds the packages over Core that name no editor engine and no language server.
@@ -46,8 +52,9 @@ the file system through the `FileWatching` leaf. The two are separate packages b
 holds one job: a host that only stores documents takes no quick-pick or file-watching package. The tiers keep a host
 from taking more than it uses, and they keep a lower package from changing because a higher one does:
 
-- A LanguageServer package reaches IDEKit only through Core, LanguageFeatures and a neutral leaf that
-  references no editor package (`FileWatching`), so a language-server host takes no editor engine and no controller.
+- A LanguageServer package reaches the editor packages only through Text, Core, LanguageFeatures and a neutral leaf
+  that references no editor package (`FileWatching`), so a language-server host takes no editor engine and no
+  controller.
 - An editor binding never references a LanguageServer package, so a host that wants an editor control takes no
   language server.
 - A KeyBindings package references KeyBindings packages only, so the command system works in any application.
@@ -71,15 +78,16 @@ diagram of the root
 [README](https://github.com/Nickelony/LanguageServer/blob/main/README.md#dependency-diagram) must match the
 project files. A library that references the provider framework is a language package and needs no row.
 
-`Core` references nothing, and its types group by their reader. The [Core guide](CoreGuide.md) owns the rules
+`Nickelony.CodeKit.Text` references nothing and holds the text model that every package reads: snapshots, ranges,
+positions, line maps, the edit kernel, identifier boundaries, line diffs, diagnostic spans and the numeric
+argument checks. The [Text guide](TextGuide.md) owns the rules of each area, and the namespaces are the inventory.
+
+`Core` references only Text, and its types group by their reader. The [Core guide](CoreGuide.md) owns the rules
 of each area, and the namespaces are the inventory:
 
-- The text model that every package reads: snapshots, ranges, positions, line maps and the edit kernel.
 - The host-facing engines that bindings and hosts call, such as comment scanning and planning, auto-closing,
-  formatting and indentation, identifiers, find and replace, diffing, highlighting rules, bookmarks, line
-  status and navigation.
-- The engine-free primitives that several editor packages share, such as color, validation and change
-  notifications.
+  formatting and indentation, find and replace, highlighting rules, bookmarks, line status and navigation.
+- The engine-free primitives that several editor packages share, such as color and change notifications.
 
 The quick pick is not an editor feature: its controller needs the synchronization context of the thread that
 creates it and nothing else, and its window is drawn against any element of a host. It is a family of its own, so
@@ -88,14 +96,15 @@ a host with no editor, such as a 3D view, takes a command palette without a pack
 The modes that list what an IDEKit package owns implement the provider contract of the family in that package. The files mode sits
 in `Workspace.QuickPick`, which owns the file list, and the go to line, open editors and symbol modes sit in
 `LanguageFeatures.Controllers`, which drives `IDocumentSymbolProvider` and `IWorkspaceSymbolProvider`. Core
-cannot hold them, because it would then reference the family and lose its place at the bottom of the tiers.
+cannot hold them, because it would then reference the family and lose its place near the bottom of the tiers.
 
 `Core.Bookmarks` holds the one file-persistence seam of `Core` (`IBookmarkStore`, with the sidecar file system
 behind it), because a bookmark set is the only `Core` data that outlives its document session, and the document
 authority in `Workspace` stores text, not annotations. Every other `Core` type works on text it is given.
 
 A type belongs in `Core` when it names no engine type, needs no dependency that `Core` lacks, and is either
-about editor text or used by two or more packages. A job that is not about editor text and that one family
+about editor text or used by two or more packages. A type that every editor package reads and that needs nothing
+from `Core` belongs in `Nickelony.CodeKit.Text`. A job that is not about editor text and that one family
 needs, such as process running, stays a leaf package under the product name
 (`Nickelony.IDEKit.Processes`), so a host takes it without taking the editor packages. The package groups of
 the root [README](https://github.com/Nickelony/LanguageServer/blob/main/README.md#package-groups) are a
@@ -123,21 +132,22 @@ the feature changes one word.
   `LanguageFeatures` and in each of those binding packages.
 - `Bookmarks` has no language-server half: it is a folder and a namespace in Core and in each base binding.
 
-A slice name can exist in both Core and LanguageFeatures with different meanings, because they model the same
-feature at different levels:
+A slice name can exist in Text or Core and in LanguageFeatures with different meanings, because they model the
+same feature at different levels:
 
-- `Diagnostics` is the render primitive of a diagnostic span in Core and the diagnostic payload in LanguageFeatures.
-- `Editing` is the offset-based edit kernel in Core and the LSP edit payloads in LanguageFeatures.
+- `Diagnostics` is the render primitive of a diagnostic span in Text and the diagnostic payload in LanguageFeatures.
+- `Editing` is the offset-based edit kernel in Text and the LSP edit payloads in LanguageFeatures.
 - `Formatting` is a synchronous text-to-text formatter in Core and an asynchronous provider of edits in
   LanguageFeatures.
 - `Navigation` is caret history and the navigation target of an editor in Core and definition and reference
   locations in LanguageFeatures.
 
-Core is offset-based, local and synchronous, and LanguageFeatures is shaped by providers: its requests and most
-of its payloads address offsets, and the locations that name a place in another document use positions.
+Text and Core are offset-based, local and synchronous, and LanguageFeatures is shaped by providers: its
+requests and most of its payloads address offsets, and the locations that name a place in another document use
+positions.
 `SliceGuardTests` lists these four names, so a fifth shared name fails until it carries a reason there.
 
-A span of text is an offset range (`TextRange`) in Core's edit kernel and a line and character range
+A span of text is an offset range (`TextRange`) in the edit kernel of Text and a line and character range
 (`TextPositionRange`) in the payloads of LanguageFeatures that address a position, because the edit kernel works on
 offsets and a language server speaks positions.
 `TextLineMap` converts between them, and a binding or a provider converts at its own boundary.
@@ -154,13 +164,16 @@ mocks it alone.
 A namespace holds what a consumer imports together, and a folder serves the maintainer. The rule has two outcomes,
 which follow from how a consumer uses a package:
 
-- An IDEKit package that holds several features has one namespace per slice, and each namespace mirrors a
-  folder. The slice name is the same in every tier, and a host that uses a feature imports that feature's
+- A CodeKit or IDEKit package that holds several features has one namespace per slice, and each namespace
+  mirrors a folder. The slice name is the same in every tier, and a host that uses a feature imports that feature's
   namespaces from each package it takes. `Nickelony.Toolkit.AsyncCoordination` does the same for its request,
   threading and callback features.
 - A LanguageServer, KeyBindings, QuickPick or Matching package, or a Toolkit package that holds one feature, has one
   namespace, because a host uses it as a whole. Its folders express slice ownership and layering only, apart from
   the two second namespaces named below.
+
+`Nickelony.CodeKit.Text` keeps its text model in its root namespace and the features built on it in the
+namespaces below.
 
 A narrow IDEKit package with one concept, such as TextMate or Processes, keeps all its files in one
 folder, so its folder and its namespace agree. A narrow package takes feature namespaces instead when it
@@ -226,12 +239,13 @@ them to each file. The two editor bindings share their identical source through 
 A primitive that several slices share sits in a slice of its own, even when that slice holds one type:
 `Core.Media` holds the color that highlighting and the Markdown themes both use. Folding it into one
 consumer's slice would make every other consumer depend on that slice, and a one-type namespace costs a host
-one `using`; `Core.Validation` is the same case for the numeric checks that the options records of several
-packages share.
+one `using`; `Nickelony.CodeKit.Text.Validation` is the same case for the numeric checks that the options
+records of several packages share.
 
 `Core.Notifications` is the same case for `IChangeNotificationSource`, which line status, bookmarks and the
 code-action controller each implement and no one of them owns. A public type sits in the root namespace of a package
-with feature namespaces only when every namespace of the package uses it and its name carries the package concept.
+with feature namespaces only when every namespace of the package uses it and its name carries the package concept;
+the root namespace of `Nickelony.CodeKit.Text` is the exception, because it is the text model itself.
 
 `Core.Media` and `Nickelony.Toolkit.AsyncCoordination.Threading` mirror the toolkit namespaces of the same name on
 purpose, because they hold the neutral counterparts of toolkit types (`ArgbColor`, `IUiDispatcher`), and the

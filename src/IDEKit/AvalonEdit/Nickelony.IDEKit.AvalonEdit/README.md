@@ -4,7 +4,7 @@ A WPF editor binding in the Nickelony IDEKit family: it binds the dependency-fre
 `Nickelony.IDEKit.Core` contracts to an AvalonEdit `TextEditor`. The binding provides programmatic edits, line
 operations, configurable auto-closing, navigation, line comments, bookmarks, change markers, offset clamping,
 diagnostic underlines, and the navigation target that lets a quick-pick mode move the caret of the editor. It
-targets `net8.0-windows` (WPF) and depends on AvalonEdit and `Nickelony.IDEKit.Core`.
+targets `net8.0-windows` (WPF) and depends on AvalonEdit, `Nickelony.IDEKit.Core` and `Nickelony.CodeKit.Text`.
 
 ## Getting started
 
@@ -45,7 +45,7 @@ bookmarks.RestoreFrom(store, filePath);                // on load, for the new d
 
 ## Remarks
 
-- The binding depends only on `Nickelony.IDEKit.Core` (plus AvalonEdit), so it takes no logging dependency
+- The binding depends only on `Nickelony.IDEKit.Core`, `Nickelony.CodeKit.Text` and `Nickelony.Toolkit.AsyncCoordination` (plus AvalonEdit), so it takes no logging dependency
   and never pulls in the workspace document authority.
 - The language-feature controllers ship separately as `Nickelony.IDEKit.AvalonEdit.LanguageFeatures`.
 - The [editor usage guide](https://github.com/Nickelony/LanguageServer/blob/main/docs/EditorUsageGuide.md)

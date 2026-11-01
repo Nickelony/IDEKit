@@ -1,5 +1,5 @@
-using Nickelony.IDEKit.Core.Editing;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text.Editing;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Completion;
 
 namespace Nickelony.IDEKit.LanguageFeatures.Controllers.Completion.Commit;

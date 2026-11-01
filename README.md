@@ -8,10 +8,15 @@ a key-binding command surface, a quick pick for a command palette or a quick ope
 
 ## Features
 
+### CodeKit text model (`Nickelony.CodeKit.*`)
+
+- **Text model** - snapshots, ranges and positions, the offset-based edit kernel, line diffing, identifier
+  boundaries, and diagnostic spans, with nothing else referenced.
+
 ### IDEKit editor toolkit (`Nickelony.IDEKit.*`)
 
-- **Dependency-free text primitives** - comment and string scanning, auto-closing, diffing, editing,
-  find/replace, and diagnostics.
+- **Dependency-free editor primitives** - comment and string scanning, auto-closing, indentation, and
+  find/replace over the text model.
 - **Language-feature contracts** - completion, hover, signature help, code actions, diagnostics,
   document and workspace symbols, and snippet payloads as plain editor types.
 - **Document authority** - open, reload, rename, delete, and edit application over a file system,
@@ -75,7 +80,7 @@ dotnet add package Nickelony.LanguageServer.Lua --prerelease
 ```
 
 ```csharp
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Completion;
 using Nickelony.LanguageServer.Lua;
 using Nickelony.LanguageServer.Provider;
@@ -201,7 +206,8 @@ diagram](#dependency-diagram) lists each package's references.
 
 | Group | Packages | Purpose |
 |---|---|---|
-| **Foundations** (UI-framework-free) | [`Nickelony.IDEKit.Core`](src/IDEKit/Nickelony.IDEKit.Core/), [`Nickelony.IDEKit.LanguageFeatures`](src/IDEKit/Nickelony.IDEKit.LanguageFeatures/), [`Nickelony.IDEKit.LanguageFeatures.Controllers`](src/IDEKit/Nickelony.IDEKit.LanguageFeatures.Controllers/), [`Nickelony.IDEKit.Markdown`](src/IDEKit/Nickelony.IDEKit.Markdown/), [`Nickelony.IDEKit.TextMate`](src/IDEKit/Nickelony.IDEKit.TextMate/), [`Nickelony.IDEKit.FileWatching`](src/IDEKit/Nickelony.IDEKit.FileWatching/), [`Nickelony.IDEKit.Workspace`](src/IDEKit/Nickelony.IDEKit.Workspace/), [`Nickelony.IDEKit.Workspace.QuickPick`](src/IDEKit/Nickelony.IDEKit.Workspace.QuickPick/), [`Nickelony.IDEKit.Workspace.Views`](src/IDEKit/Nickelony.IDEKit.Workspace.Views/) | Text primitives, editor contracts, file watching, document authority, the file list of a quick open, and optional document-view coordination. Reusable from any UI toolkit. |
+| **Text model** (separate family, no references) | [`Nickelony.CodeKit.Text`](src/CodeKit/Nickelony.CodeKit.Text/) | Text snapshots, ranges and positions, the offset-based edit kernel, line diffing, identifier boundaries, and diagnostic spans, for any code editor. |
+| **Foundations** (UI-framework-free) | [`Nickelony.IDEKit.Core`](src/IDEKit/Nickelony.IDEKit.Core/), [`Nickelony.IDEKit.LanguageFeatures`](src/IDEKit/Nickelony.IDEKit.LanguageFeatures/), [`Nickelony.IDEKit.LanguageFeatures.Controllers`](src/IDEKit/Nickelony.IDEKit.LanguageFeatures.Controllers/), [`Nickelony.IDEKit.Markdown`](src/IDEKit/Nickelony.IDEKit.Markdown/), [`Nickelony.IDEKit.TextMate`](src/IDEKit/Nickelony.IDEKit.TextMate/), [`Nickelony.IDEKit.FileWatching`](src/IDEKit/Nickelony.IDEKit.FileWatching/), [`Nickelony.IDEKit.Workspace`](src/IDEKit/Nickelony.IDEKit.Workspace/), [`Nickelony.IDEKit.Workspace.QuickPick`](src/IDEKit/Nickelony.IDEKit.Workspace.QuickPick/), [`Nickelony.IDEKit.Workspace.Views`](src/IDEKit/Nickelony.IDEKit.Workspace.Views/) | Editor primitives, editor contracts, file watching, document authority, the file list of a quick open, and optional document-view coordination. Reusable from any UI toolkit. |
 | **Editor bindings** | [`Nickelony.IDEKit.AvalonEdit`](src/IDEKit/AvalonEdit/Nickelony.IDEKit.AvalonEdit/), [`Nickelony.IDEKit.AvalonEdit.LanguageFeatures`](src/IDEKit/AvalonEdit/Nickelony.IDEKit.AvalonEdit.LanguageFeatures/), [`Nickelony.IDEKit.AvaloniaEdit`](src/IDEKit/AvaloniaEdit/Nickelony.IDEKit.AvaloniaEdit/), [`Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures`](src/IDEKit/AvaloniaEdit/Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures/) | Editor UI bindings: editing, documents, status, and the language-feature controllers, for WPF (AvalonEdit) and cross-platform Avalonia (AvaloniaEdit). |
 | **Optional integrations** | [`Nickelony.IDEKit.AvalonEdit.Markdown`](src/IDEKit/AvalonEdit/Nickelony.IDEKit.AvalonEdit.Markdown/), [`Nickelony.IDEKit.AvalonEdit.TextMate`](src/IDEKit/AvalonEdit/Nickelony.IDEKit.AvalonEdit.TextMate/), [`Nickelony.IDEKit.AvaloniaEdit.Markdown`](src/IDEKit/AvaloniaEdit/Nickelony.IDEKit.AvaloniaEdit.Markdown/), [`Nickelony.IDEKit.AvaloniaEdit.TextMate`](src/IDEKit/AvaloniaEdit/Nickelony.IDEKit.AvaloniaEdit.TextMate/), [`Nickelony.IDEKit.Processes`](src/IDEKit/Nickelony.IDEKit.Processes/) | Leaf packages for a specific feature; each is optional. `Nickelony.IDEKit.Processes` has no editor dependency. |
 | **Command surface** (separate family, toolkit-neutral) | [`Nickelony.KeyBindings`](src/KeyBindings/Nickelony.KeyBindings/), [`Nickelony.KeyBindings.Wpf`](src/KeyBindings/Nickelony.KeyBindings.Wpf/), [`Nickelony.KeyBindings.Avalonia`](src/KeyBindings/Nickelony.KeyBindings.Avalonia/) | Command catalog, key bindings, persisted overrides, validation, rebinding, and key dispatch for any application with a command surface. |
@@ -253,22 +259,25 @@ prefix, and the language-server group also drops `LanguageServer.`; any other na
 `Logging` stands for `Microsoft.Extensions.Logging.Abstractions`.
 
 ```
+CodeKit packages:
+  CodeKit.Text                         no references
+
 IDEKit foundations and leaves:
-  IDEKit.Core                          no references (UI-framework-free leaf)
-  IDEKit.LanguageFeatures              -> IDEKit.Core
-  IDEKit.LanguageFeatures.Controllers  -> IDEKit.Core, IDEKit.LanguageFeatures, Matching, QuickPick, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Logging
-  IDEKit.Markdown                      -> IDEKit.Core, Markdig, Logging
+  IDEKit.Core                          -> CodeKit.Text (UI-framework-free)
+  IDEKit.LanguageFeatures              -> CodeKit.Text, IDEKit.Core
+  IDEKit.LanguageFeatures.Controllers  -> CodeKit.Text, IDEKit.Core, IDEKit.LanguageFeatures, Matching, QuickPick, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Logging
+  IDEKit.Markdown                      -> CodeKit.Text, IDEKit.Core, Markdig, Logging
   IDEKit.TextMate                      -> IDEKit.Core, Logging
   IDEKit.FileWatching                  -> Toolkit.LocalPaths, Logging
-  IDEKit.Workspace                     -> IDEKit.Core, Toolkit.AsyncCoordination, Toolkit.LocalPaths
+  IDEKit.Workspace                     -> CodeKit.Text, IDEKit.Core, Toolkit.AsyncCoordination, Toolkit.LocalPaths
   IDEKit.Workspace.QuickPick           -> IDEKit.Core, IDEKit.FileWatching, QuickPick, Toolkit.AsyncCoordination, Toolkit.LocalPaths
-  IDEKit.Workspace.Views               -> IDEKit.Core, IDEKit.LanguageFeatures, IDEKit.Workspace, Toolkit.AsyncCoordination, Toolkit.LocalPaths
+  IDEKit.Workspace.Views               -> CodeKit.Text, IDEKit.Core, IDEKit.LanguageFeatures, IDEKit.Workspace, Toolkit.AsyncCoordination, Toolkit.LocalPaths
   IDEKit.Processes                     no references
 
 IDEKit editor packages, per engine (<Engine> is AvalonEdit or AvaloniaEdit):
-  IDEKit.<Engine>                      -> IDEKit.Core, Toolkit.AsyncCoordination, engine (no Workspace)
-  IDEKit.<Engine>.LanguageFeatures     -> IDEKit.<Engine>, IDEKit.Core, IDEKit.LanguageFeatures, IDEKit.LanguageFeatures.Controllers, Toolkit.AsyncCoordination, engine, Logging
-  IDEKit.<Engine>.Markdown             -> IDEKit.<Engine>, IDEKit.Core, IDEKit.Markdown, engine, Logging
+  IDEKit.<Engine>                      -> CodeKit.Text, IDEKit.Core, Toolkit.AsyncCoordination, engine (no Workspace)
+  IDEKit.<Engine>.LanguageFeatures     -> IDEKit.<Engine>, CodeKit.Text, IDEKit.Core, IDEKit.LanguageFeatures, IDEKit.LanguageFeatures.Controllers, Toolkit.AsyncCoordination, engine, Logging
+  IDEKit.<Engine>.Markdown             -> IDEKit.<Engine>, CodeKit.Text, IDEKit.Core, IDEKit.Markdown, engine, Logging
   IDEKit.<Engine>.TextMate             -> IDEKit.<Engine>, IDEKit.Core, IDEKit.TextMate, TextMateSharp, engine, Logging
   engine: AvalonEdit for WPF, or Avalonia and Avalonia.AvaloniaEdit for Avalonia
 
@@ -290,9 +299,9 @@ Toolkit packages:
 Language-server packages:
   Provider.Abstractions                -> IDEKit.LanguageFeatures
   Client                               -> Toolkit.LocalPaths, StreamJsonRpc, Logging (no editor dependency)
-  Provider                             -> Provider.Abstractions, Client, IDEKit.Core, IDEKit.FileWatching, IDEKit.LanguageFeatures, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Logging
-  Lua                                  -> Provider, IDEKit.Core, IDEKit.FileWatching, Toolkit.LocalPaths
-  Roslyn                               -> Provider, Client, IDEKit.Core, IDEKit.FileWatching
+  Provider                             -> Provider.Abstractions, Client, CodeKit.Text, IDEKit.Core, IDEKit.FileWatching, IDEKit.LanguageFeatures, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Logging
+  Lua                                  -> Provider, CodeKit.Text, IDEKit.Core, IDEKit.FileWatching, Toolkit.LocalPaths
+  Roslyn                               -> Provider, Client, CodeKit.Text, IDEKit.Core, IDEKit.FileWatching
 ```
 
 ## Building and testing

@@ -1,6 +1,6 @@
 using Nickelony.IDEKit.Core.AutoClosing;
-using Nickelony.IDEKit.Core.Editing;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text.Editing;
+using Nickelony.CodeKit.Text;
 #if AVALONIAEDIT
 using Avalonia.Input;
 using AvaloniaEdit;

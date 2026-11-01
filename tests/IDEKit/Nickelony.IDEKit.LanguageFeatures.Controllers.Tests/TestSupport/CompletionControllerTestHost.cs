@@ -1,4 +1,4 @@
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Completion;
 using Nickelony.IDEKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.Testing;

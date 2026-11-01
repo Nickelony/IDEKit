@@ -1,5 +1,5 @@
 global using Nickelony.Toolkit.LocalPaths;
-global using Nickelony.IDEKit.Core.Text;
+global using Nickelony.CodeKit.Text;
 global using Nickelony.IDEKit.FileWatching;
 global using Nickelony.IDEKit.LanguageFeatures.Editing;
 global using Nickelony.IDEKit.LanguageFeatures.SemanticTokens;

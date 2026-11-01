@@ -2,7 +2,7 @@
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using Nickelony.IDEKit.AvaloniaEdit.Editing;
-using Nickelony.IDEKit.Core.Editing;
+using Nickelony.CodeKit.Text.Editing;
 using static Nickelony.IDEKit.AvaloniaEdit.Tests.DocumentTestHelpers;
 
 namespace Nickelony.IDEKit.AvaloniaEdit.Tests;
@@ -11,7 +11,7 @@ namespace Nickelony.IDEKit.AvaloniaEdit.Tests;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using Nickelony.IDEKit.AvalonEdit.Editing;
-using Nickelony.IDEKit.Core.Editing;
+using Nickelony.CodeKit.Text.Editing;
 using static Nickelony.IDEKit.AvalonEdit.Tests.DocumentTestHelpers;
 
 namespace Nickelony.IDEKit.AvalonEdit.Tests;

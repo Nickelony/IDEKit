@@ -1,6 +1,10 @@
 <Solution>
 	<Folder Name="/src/" />
 
+	<Folder Name="/src/CodeKit/">
+		<Project Path="src/CodeKit/Nickelony.CodeKit.Text/Nickelony.CodeKit.Text.csproj" />
+	</Folder>
+
 	<Folder Name="/src/IDEKit/">
 		<Project Path="src/IDEKit/Nickelony.IDEKit.Core/Nickelony.IDEKit.Core.csproj" />
 		<Project Path="src/IDEKit/Nickelony.IDEKit.LanguageFeatures/Nickelony.IDEKit.LanguageFeatures.csproj" />
@@ -64,6 +68,10 @@
 
 	<Folder Name="/tests/">
 		<Project Path="tests/Nickelony.Repository.Tests/Nickelony.Repository.Tests.csproj" />
+	</Folder>
+
+	<Folder Name="/tests/CodeKit/">
+		<Project Path="tests/CodeKit/Nickelony.CodeKit.Text.Tests/Nickelony.CodeKit.Text.Tests.csproj" />
 	</Folder>
 
 	<Folder Name="/tests/IDEKit/">

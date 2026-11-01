@@ -1,7 +1,7 @@
 #if AVALONIAEDIT
 using AvaloniaEdit.CodeCompletion;
 using Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Completion;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Completion;
 using Nickelony.IDEKit.LanguageFeatures.Controllers.Completion;
 using static Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Tests.CompletionTestHelpers;
@@ -12,7 +12,7 @@ namespace Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Tests;
 #else
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Completion;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Completion;
 using Nickelony.IDEKit.LanguageFeatures.Controllers.Completion;
 using static Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Tests.CompletionTestHelpers;

@@ -3,9 +3,9 @@ using AvaloniaEdit.Document;
 using Nickelony.IDEKit.AvaloniaEdit.Comments;
 using Nickelony.IDEKit.AvaloniaEdit.Editing;
 using Nickelony.IDEKit.Core.Comments;
-using Nickelony.IDEKit.Core.Editing;
+using Nickelony.CodeKit.Text.Editing;
 using Nickelony.IDEKit.Core.Scanning;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.IDEKit.AvaloniaEdit.Tests;
 
@@ -14,9 +14,9 @@ using ICSharpCode.AvalonEdit.Document;
 using Nickelony.IDEKit.AvalonEdit.Comments;
 using Nickelony.IDEKit.AvalonEdit.Editing;
 using Nickelony.IDEKit.Core.Comments;
-using Nickelony.IDEKit.Core.Editing;
+using Nickelony.CodeKit.Text.Editing;
 using Nickelony.IDEKit.Core.Scanning;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.IDEKit.AvalonEdit.Tests;
 

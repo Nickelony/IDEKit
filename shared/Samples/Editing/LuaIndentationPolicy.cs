@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 using Nickelony.IDEKit.Core.Indentation;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.Samples;
 

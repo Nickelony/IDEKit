@@ -1,4 +1,4 @@
-using Nickelony.IDEKit.Core.Editing;
+using Nickelony.CodeKit.Text.Editing;
 using Nickelony.IDEKit.Workspace.Documents;
 
 namespace Nickelony.IDEKit.Workspace.Replacement;

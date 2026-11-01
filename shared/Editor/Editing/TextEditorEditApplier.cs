@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
-using Nickelony.IDEKit.Core.Editing;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text.Editing;
+using Nickelony.CodeKit.Text;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using AvaloniaEdit.Document;

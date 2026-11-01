@@ -3,7 +3,7 @@ using Avalonia.Media;
 using AvaloniaEdit;
 using AvaloniaEdit.Rendering;
 using Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.SemanticTokens;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.SemanticTokens;
 
 namespace Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Tests;
@@ -13,7 +13,7 @@ using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.IDEKit.AvalonEdit.LanguageFeatures.SemanticTokens;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.SemanticTokens;
 
 namespace Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Tests;

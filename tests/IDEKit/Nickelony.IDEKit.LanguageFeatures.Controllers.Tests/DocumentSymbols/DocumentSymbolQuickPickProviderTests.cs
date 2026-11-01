@@ -1,5 +1,5 @@
 using Nickelony.IDEKit.Core.Navigation;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Controllers.DocumentSymbols;
 using Nickelony.IDEKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.QuickPick;

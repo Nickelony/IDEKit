@@ -6,8 +6,8 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A feature has one name in every tier, so a reader finds it by that name in Core, LanguageFeatures and each editor binding, and a slice name
-/// that Core and LanguageFeatures both declare is listed with the half of the feature that each holds.
+/// A feature has one name in every tier, so a reader finds it by that name in Text, Core, LanguageFeatures and each editor binding, and a slice name
+/// that Text or Core and LanguageFeatures both declare is listed with the half of the feature that each holds.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -23,18 +23,21 @@ public sealed class SliceGuardTests
 		"Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures",
 	];
 
-	// A namespace directly below an editor binding root that Core and LanguageFeatures do not name, keyed by its last segment.
+	// The package whose root namespace is a slice of its own: the types of Nickelony.CodeKit.Text sit in the namespace that names the package.
+	private const string TextPackage = "Nickelony.CodeKit.Text";
+
+	// A namespace directly below an editor binding root that Text, Core and LanguageFeatures do not name, keyed by its last segment.
 	private static readonly AllowList s_bindingOnlySlices = new(
 		"binding-only slices",
 		("Rendering", "Text-run styling types that exist only against an engine's rendering types."),
 		("Threading", "The adapter of the dispatcher contract in the Threading slice of Nickelony.Toolkit.AsyncCoordination.")
 	);
 
-	// A slice name that Core and LanguageFeatures both declare as a namespace directly below their own root, keyed by the slice name.
+	// A slice name that Text or Core and LanguageFeatures both declare as a namespace directly below their own root, keyed by the slice name.
 	private static readonly AllowList s_homonymSlices = new(
 		"homonym slices",
-		("Diagnostics", "Core holds the render primitive of a diagnostic span, and LanguageFeatures holds the diagnostic payload."),
-		("Editing", "Core holds the offset-based edit kernel, and LanguageFeatures holds the LSP edit payloads."),
+		("Diagnostics", "Text holds the render primitive of a diagnostic span, and LanguageFeatures holds the diagnostic payload."),
+		("Editing", "Text holds the offset-based edit kernel, and LanguageFeatures holds the LSP edit payloads."),
 		("Formatting", "Core holds the synchronous text-to-text formatter, and LanguageFeatures holds the asynchronous provider of edits."),
 
 		(
@@ -70,9 +73,9 @@ public sealed class SliceGuardTests
 	);
 
 	[TestMethod]
-	public void EditorBindingNamespacesNameASliceOfCoreOrLanguageFeatures()
+	public void EditorBindingNamespacesNameASliceOfTextCoreOrLanguageFeatures()
 	{
-		HashSet<string> sliceNames = CoreAndLanguageFeaturesSliceNames();
+		HashSet<string> sliceNames = EditorSliceNames();
 		List<string> violations = [];
 
 		foreach (string root in s_bindingRoots)
@@ -89,7 +92,7 @@ public sealed class SliceGuardTests
 				string slice = LastSegment(child);
 
 				if (!sliceNames.Contains(slice) && !s_bindingOnlySlices.Allows(slice))
-					violations.Add(s_bindingOnlySlices.Rejection($"{child} names no slice of Core or LanguageFeatures.", Guard));
+					violations.Add(s_bindingOnlySlices.Rejection($"{child} names no slice of Text, Core or LanguageFeatures.", Guard));
 			}
 		}
 
@@ -99,9 +102,9 @@ public sealed class SliceGuardTests
 	}
 
 	[TestMethod]
-	public void LanguageServerFoldersNameASliceOfCoreOrLanguageFeaturesOrAreListed()
+	public void LanguageServerFoldersNameASliceOfTextCoreOrLanguageFeaturesOrAreListed()
 	{
-		HashSet<string> sliceNames = CoreAndLanguageFeaturesSliceNames();
+		HashSet<string> sliceNames = EditorSliceNames();
 		List<string> violations = [];
 
 		// The provider framework and each language package keep their folders at the root; the client keeps the folders of its wire model.
@@ -130,7 +133,7 @@ public sealed class SliceGuardTests
 				string key = folder.Length == 0 ? $"{package}/{child}" : $"{package}/{folder}/{child}";
 
 				if (!sliceNames.Contains(child) && !s_roleFolders.Allows(key))
-					violations.Add(s_roleFolders.Rejection($"{key} names no slice of Core or LanguageFeatures.", Guard));
+					violations.Add(s_roleFolders.Rejection($"{key} names no slice of Text, Core or LanguageFeatures.", Guard));
 			}
 
 			Assert.IsGreaterThan(0, folders, $"The folder '{directory}' holds no feature folder, so the guard checks none of its folders.");
@@ -142,21 +145,27 @@ public sealed class SliceGuardTests
 	}
 
 	[TestMethod]
-	public void ASliceNameThatCoreAndLanguageFeaturesShareIsListed()
+	public void ASliceNameThatTextOrCoreAndLanguageFeaturesShareIsListed()
 	{
 		List<string> violations = [];
 
-		foreach (
-			string slice in DirectSliceNames("Nickelony.IDEKit.Core")
-				.Intersect(DirectSliceNames("Nickelony.IDEKit.LanguageFeatures"), StringComparer.Ordinal)
-				.Order(StringComparer.Ordinal)
-		)
+		foreach (string package in new[] { TextPackage, "Nickelony.IDEKit.Core" })
 		{
-			if (!s_homonymSlices.Allows(slice))
+			foreach (
+				string slice in DirectSliceNames(package)
+					.Intersect(DirectSliceNames("Nickelony.IDEKit.LanguageFeatures"), StringComparer.Ordinal)
+					.Order(StringComparer.Ordinal)
+			)
 			{
-				violations.Add(
-					s_homonymSlices.Rejection($"Core and LanguageFeatures both declare the slice {slice}. Give one of them another name.", Guard)
-				);
+				if (!s_homonymSlices.Allows(slice))
+				{
+					violations.Add(
+						s_homonymSlices.Rejection(
+							$"{LastSegment(package)} and LanguageFeatures both declare the slice {slice}. Give one of them another name.",
+							Guard
+						)
+					);
+				}
 			}
 		}
 
@@ -164,7 +173,7 @@ public sealed class SliceGuardTests
 
 		Assert.IsEmpty(
 			violations,
-			"Slices that share a name across Core and LanguageFeatures:" + Environment.NewLine + string.Join(Environment.NewLine, violations)
+			"Slices that share a name across Text, Core and LanguageFeatures:" + Environment.NewLine + string.Join(Environment.NewLine, violations)
 		);
 	}
 
@@ -190,11 +199,14 @@ public sealed class SliceGuardTests
 		return slices;
 	}
 
-	private static HashSet<string> CoreAndLanguageFeaturesSliceNames()
+	private static HashSet<string> EditorSliceNames()
 	{
 		HashSet<string> sliceNames = new(StringComparer.Ordinal);
 
-		foreach (string package in new[] { "Nickelony.IDEKit.Core", "Nickelony.IDEKit.LanguageFeatures" })
+		// The root namespace of the Text package is the slice that its name gives.
+		sliceNames.Add(LastSegment(TextPackage));
+
+		foreach (string package in new[] { TextPackage, "Nickelony.IDEKit.Core", "Nickelony.IDEKit.LanguageFeatures" })
 		{
 			string[] declaredBelow =
 			[

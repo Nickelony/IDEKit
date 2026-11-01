@@ -1,4 +1,4 @@
-using Nickelony.IDEKit.Core.Validation;
+using Nickelony.CodeKit.Text.Validation;
 
 namespace Nickelony.IDEKit.LanguageFeatures.Controllers.SignatureHelp;
 

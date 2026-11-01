@@ -1,6 +1,6 @@
 using System.Text;
-using Nickelony.IDEKit.Core.Editing;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text.Editing;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Editing;
 using Nickelony.IDEKit.Workspace.Documents;
 using Nickelony.IDEKit.Workspace.Replacement;

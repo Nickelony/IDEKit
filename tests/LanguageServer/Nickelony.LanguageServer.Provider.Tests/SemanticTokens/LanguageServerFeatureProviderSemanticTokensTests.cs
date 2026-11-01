@@ -1,5 +1,5 @@
 using System.Text.Json;
-using Nickelony.IDEKit.Core.Diagnostics;
+using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.IDEKit.LanguageFeatures.Diagnostics;
 using Nickelony.IDEKit.LanguageFeatures.Hover;
 

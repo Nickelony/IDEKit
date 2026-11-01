@@ -8,6 +8,8 @@
       href: ClientGuide.md
     - name: Lua provider
       href: LuaGuide.md
+    - name: Text
+      href: TextGuide.md
     - name: Core
       href: CoreGuide.md
     - name: Async coordination

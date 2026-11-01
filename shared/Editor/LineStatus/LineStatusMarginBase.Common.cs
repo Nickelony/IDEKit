@@ -1,6 +1,6 @@
 using Nickelony.IDEKit.Core.LineStatus;
 using Nickelony.IDEKit.Core.Notifications;
-using Nickelony.IDEKit.Core.Validation;
+using Nickelony.CodeKit.Text.Validation;
 #if AVALONIAEDIT
 using Avalonia;
 using Avalonia.Media;

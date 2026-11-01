@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
-using Nickelony.IDEKit.Core.Diagnostics;
+using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.IDEKit.LanguageFeatures.Diagnostics;
 using Nickelony.LanguageServer.Client.Protocol;
 

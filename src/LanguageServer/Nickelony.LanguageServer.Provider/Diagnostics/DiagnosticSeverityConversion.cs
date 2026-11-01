@@ -1,4 +1,4 @@
-using Nickelony.IDEKit.Core.Diagnostics;
+using Nickelony.CodeKit.Text.Diagnostics;
 using Lsp = Nickelony.LanguageServer.Client.Protocol;
 
 namespace Nickelony.LanguageServer.Provider;

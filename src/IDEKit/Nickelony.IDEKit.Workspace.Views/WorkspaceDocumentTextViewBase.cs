@@ -1,6 +1,6 @@
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
-using Nickelony.IDEKit.Core.Validation;
+using Nickelony.CodeKit.Text.Validation;
 using Nickelony.IDEKit.Workspace.Documents;
 using Nickelony.IDEKit.Workspace.FileSystem;
 

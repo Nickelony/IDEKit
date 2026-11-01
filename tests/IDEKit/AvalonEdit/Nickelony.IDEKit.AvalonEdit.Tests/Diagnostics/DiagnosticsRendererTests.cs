@@ -3,8 +3,8 @@ using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.IDEKit.AvalonEdit.Diagnostics;
-using Nickelony.IDEKit.Core.Diagnostics;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text.Diagnostics;
+using Nickelony.CodeKit.Text;
 using Pen = System.Windows.Media.Pen;
 
 namespace Nickelony.IDEKit.AvalonEdit.Tests;

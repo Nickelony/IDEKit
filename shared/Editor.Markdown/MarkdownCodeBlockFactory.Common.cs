@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Logging;
-using Nickelony.IDEKit.Core.Validation;
+using Nickelony.CodeKit.Text.Validation;
 using Nickelony.IDEKit.Markdown;
 using Nickelony.IDEKit.Markdown.Model;
 using Nickelony.IDEKit.Markdown.Planning;

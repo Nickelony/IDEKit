@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using Nickelony.IDEKit.Core.Diagnostics;
+using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.IDEKit.LanguageFeatures.Diagnostics;
 
 namespace Nickelony.LanguageServer.Provider.Tests;

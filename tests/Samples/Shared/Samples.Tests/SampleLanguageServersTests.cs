@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using System.IO;
 using System.IO.Compression;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Editing;
 using Nickelony.LanguageServer.Provider;
 

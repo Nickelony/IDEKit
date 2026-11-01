@@ -26,6 +26,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\Nickelony.IDEKit.AvaloniaEdit\Nickelony.IDEKit.AvaloniaEdit.csproj" />
+		<ProjectReference Include="..\..\..\CodeKit\Nickelony.CodeKit.Text\Nickelony.CodeKit.Text.csproj" />
 		<ProjectReference Include="..\..\Nickelony.IDEKit.Core\Nickelony.IDEKit.Core.csproj" />
 		<ProjectReference Include="..\..\Nickelony.IDEKit.Markdown\Nickelony.IDEKit.Markdown.csproj" />
 	</ItemGroup>

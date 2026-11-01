@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.IO.Compression;
 using System.Text.Json;
-using Nickelony.IDEKit.Core.Diagnostics;
+using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.IDEKit.LanguageFeatures.CodeActions;
 using Nickelony.IDEKit.LanguageFeatures.Completion;
 using Nickelony.IDEKit.LanguageFeatures.Diagnostics;

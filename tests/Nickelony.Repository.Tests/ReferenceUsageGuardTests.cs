@@ -20,7 +20,15 @@ public sealed class ReferenceUsageGuardTests
 
 	// A reference that a library declares and its source does not use, or a project whose namespace it names without a reference, keyed
 	// "{project} references {project}" or "{project} names {project}", both below the Nickelony. prefix.
-	private static readonly AllowList s_knownMismatches = new("reference mismatches");
+	private static readonly AllowList s_knownMismatches = new(
+		"reference mismatches",
+		("IDEKit.LanguageFeatures references IDEKit.Core", "The package names the namespaces of Nickelony.CodeKit.Text only, which it references directly."),
+		("IDEKit.Workspace references IDEKit.Core", "The package names the namespaces of Nickelony.CodeKit.Text only, which it references directly."),
+		("IDEKit.Workspace.Views references IDEKit.Core", "The package names the namespaces of Nickelony.CodeKit.Text only, which it references directly."),
+		("LanguageServer.Lua references IDEKit.Core", "The package names the namespaces of Nickelony.CodeKit.Text only, which it references directly."),
+		("LanguageServer.Provider references IDEKit.Core", "The package names the namespaces of Nickelony.CodeKit.Text only, which it references directly."),
+		("LanguageServer.Roslyn references IDEKit.Core", "The package names the namespaces of Nickelony.CodeKit.Text only, which it references directly.")
+	);
 
 	[TestMethod]
 	public void ALibraryReferencesEachProjectWhoseNamespaceItNamesAndNoOther()

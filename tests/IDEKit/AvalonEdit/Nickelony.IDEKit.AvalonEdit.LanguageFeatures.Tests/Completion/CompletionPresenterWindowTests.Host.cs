@@ -12,7 +12,7 @@ using Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Completion;
 using Nickelony.IDEKit.LanguageFeatures.Completion;
 using Nickelony.IDEKit.LanguageFeatures.Controllers.Completion;
 using static Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Tests.CompletionTestHelpers;
-using TextRange = Nickelony.IDEKit.Core.Text.TextRange;
+using TextRange = Nickelony.CodeKit.Text.TextRange;
 
 namespace Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Tests;
 

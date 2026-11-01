@@ -20,7 +20,7 @@ It sits on `Nickelony.LanguageServer.Provider.Abstractions` (the editor-facing c
 `Nickelony.LanguageServer.Client` (the LSP client and shared primitives), and references the
 `Nickelony.IDEKit.LanguageFeatures` model the language packages implement against.
 
-`Nickelony.IDEKit.Core` is referenced directly for the text primitives the document machinery needs: the
+`Nickelony.CodeKit.Text` is referenced directly for the text primitives the document machinery needs: the
 document tracker computes incremental edits through `TextIncrementalEditCalculator` and converts their ranges
 with `TextLineMap.GetPositionRange`, and the semantic-token decoder resolves line and character coordinates
 through the line map. The client package carries no editor dependency, so the code that converts protocol

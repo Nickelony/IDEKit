@@ -3,7 +3,7 @@ using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using Nickelony.IDEKit.AvaloniaEdit.Indentation;
 using Nickelony.IDEKit.Core.Indentation;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.IDEKit.AvaloniaEdit.Tests;
 
@@ -12,7 +12,7 @@ using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using Nickelony.IDEKit.AvalonEdit.Indentation;
 using Nickelony.IDEKit.Core.Indentation;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.IDEKit.AvalonEdit.Tests;
 

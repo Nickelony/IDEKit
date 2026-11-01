@@ -1,5 +1,5 @@
 using Nickelony.IDEKit.Core.Scanning;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.IDEKit.Core.Comments;
 

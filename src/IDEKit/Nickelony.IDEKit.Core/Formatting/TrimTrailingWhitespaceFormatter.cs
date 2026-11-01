@@ -1,5 +1,5 @@
 using System.Text;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.IDEKit.Core.Formatting;
 

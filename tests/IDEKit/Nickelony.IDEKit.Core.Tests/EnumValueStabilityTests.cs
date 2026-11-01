@@ -36,20 +36,6 @@ public sealed class EnumValueStabilityTests
 		AssertPinnedValues((AutoClosingPairKind.Bracket, 0), (AutoClosingPairKind.Quote, 1));
 
 		AssertPinnedValues((AutoClosingTrackingMode.TrackedOnly, 0), (AutoClosingTrackingMode.Always, 1), (AutoClosingTrackingMode.Never, 2));
-
-		AssertPinnedValues((IdentifierSpanMode.Containing, 0), (IdentifierSpanMode.EndingAtOffset, 1), (IdentifierSpanMode.AtOffset, 2));
-	}
-
-	[TestMethod]
-	public void DiagnosticVocabularyValues_AreStable()
-	{
-		AssertPinnedValues(
-			(DiagnosticSeverity.None, 0),
-			(DiagnosticSeverity.Error, 1),
-			(DiagnosticSeverity.Warning, 2),
-			(DiagnosticSeverity.Information, 3),
-			(DiagnosticSeverity.Hint, 4)
-		);
 	}
 
 	/// <summary>

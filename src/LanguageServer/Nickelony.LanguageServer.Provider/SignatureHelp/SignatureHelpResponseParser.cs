@@ -1,5 +1,5 @@
 using System.Text.Json;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Markup;
 using Nickelony.IDEKit.LanguageFeatures.SignatureHelp;
 using Nickelony.LanguageServer.Client.Protocol;

@@ -3,7 +3,7 @@ using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Navigation;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Navigation;
 using PointerModifiers = Avalonia.Input.KeyModifiers;
 
@@ -14,7 +14,7 @@ using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Navigation;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Navigation;
 using PointerModifiers = System.Windows.Input.ModifierKeys;
 

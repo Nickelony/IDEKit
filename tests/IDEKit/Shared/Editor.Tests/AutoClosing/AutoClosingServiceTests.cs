@@ -8,7 +8,7 @@ using Nickelony.IDEKit.AvaloniaEdit.AutoClosing;
 using Nickelony.IDEKit.AvaloniaEdit.Editing;
 using Nickelony.IDEKit.AvaloniaEdit.Text;
 using Nickelony.IDEKit.Core.AutoClosing;
-using Nickelony.IDEKit.Core.Editing;
+using Nickelony.CodeKit.Text.Editing;
 using static Nickelony.IDEKit.AvaloniaEdit.Tests.EditingTestHelpers;
 
 namespace Nickelony.IDEKit.AvaloniaEdit.Tests;
@@ -23,7 +23,7 @@ using Nickelony.IDEKit.AvalonEdit.AutoClosing;
 using Nickelony.IDEKit.AvalonEdit.Editing;
 using Nickelony.IDEKit.AvalonEdit.Text;
 using Nickelony.IDEKit.Core.AutoClosing;
-using Nickelony.IDEKit.Core.Editing;
+using Nickelony.CodeKit.Text.Editing;
 using static Nickelony.IDEKit.AvalonEdit.Tests.EditingTestHelpers;
 using KeyModifiers = System.Windows.Input.ModifierKeys;
 

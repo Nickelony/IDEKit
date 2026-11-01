@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
-using Nickelony.IDEKit.Core.Diagnostics;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text.Diagnostics;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Diagnostics;
 
 namespace Nickelony.Samples;

@@ -7,8 +7,8 @@ using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
 using Nickelony.IDEKit.AvaloniaEdit.Diagnostics;
-using Nickelony.IDEKit.Core.Diagnostics;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text.Diagnostics;
+using Nickelony.CodeKit.Text;
 using Pen = Avalonia.Media.IPen;
 
 namespace Nickelony.IDEKit.AvaloniaEdit.Tests;
@@ -22,8 +22,8 @@ using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.IDEKit.AvalonEdit.Diagnostics;
-using Nickelony.IDEKit.Core.Diagnostics;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text.Diagnostics;
+using Nickelony.CodeKit.Text;
 using Pen = System.Windows.Media.Pen;
 
 namespace Nickelony.IDEKit.AvalonEdit.Tests;

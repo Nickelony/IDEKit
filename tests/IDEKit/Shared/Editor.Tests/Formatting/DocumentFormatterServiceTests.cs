@@ -6,7 +6,7 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Nickelony.IDEKit.AvaloniaEdit.Editing;
 using Nickelony.IDEKit.AvaloniaEdit.Formatting;
-using Nickelony.IDEKit.Core.Editing;
+using Nickelony.CodeKit.Text.Editing;
 using Nickelony.IDEKit.Core.Formatting;
 using static Nickelony.IDEKit.AvaloniaEdit.Tests.EditingTestHelpers;
 
@@ -20,7 +20,7 @@ using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.IDEKit.AvalonEdit.Editing;
 using Nickelony.IDEKit.AvalonEdit.Formatting;
-using Nickelony.IDEKit.Core.Editing;
+using Nickelony.CodeKit.Text.Editing;
 using Nickelony.IDEKit.Core.Formatting;
 using static Nickelony.IDEKit.AvalonEdit.Tests.EditingTestHelpers;
 

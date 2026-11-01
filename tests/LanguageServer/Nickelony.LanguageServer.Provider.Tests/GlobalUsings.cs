@@ -1,7 +1,7 @@
-global using Nickelony.IDEKit.Core.Diagnostics;
-global using Nickelony.IDEKit.Core.Identifiers;
+global using Nickelony.CodeKit.Text.Diagnostics;
+global using Nickelony.CodeKit.Text.Identifiers;
 global using Nickelony.Toolkit.LocalPaths;
-global using Nickelony.IDEKit.Core.Text;
+global using Nickelony.CodeKit.Text;
 global using Nickelony.IDEKit.LanguageFeatures.CodeActions;
 global using Nickelony.IDEKit.LanguageFeatures.Completion;
 global using Nickelony.IDEKit.LanguageFeatures.Editing;

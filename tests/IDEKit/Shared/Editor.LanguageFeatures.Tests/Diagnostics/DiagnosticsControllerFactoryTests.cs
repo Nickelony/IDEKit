@@ -3,8 +3,8 @@ using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using Nickelony.IDEKit.AvaloniaEdit.Diagnostics;
 using Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Diagnostics;
-using Nickelony.IDEKit.Core.Diagnostics;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text.Diagnostics;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Controllers.Diagnostics;
 using Nickelony.IDEKit.LanguageFeatures.Diagnostics;
 
@@ -15,8 +15,8 @@ using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using Nickelony.IDEKit.AvalonEdit.Diagnostics;
 using Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Diagnostics;
-using Nickelony.IDEKit.Core.Diagnostics;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text.Diagnostics;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Controllers.Diagnostics;
 using Nickelony.IDEKit.LanguageFeatures.Diagnostics;
 

@@ -20,14 +20,14 @@
 	</ItemGroup>
 
 	<!--
-		Package-boundary guard: no Nickelony.IDEKit.*, Nickelony.KeyBindings.*, Nickelony.QuickPick.*, Nickelony.Toolkit.* or
+		Package-boundary guard: no Nickelony.CodeKit.*, Nickelony.IDEKit.*, Nickelony.KeyBindings.*, Nickelony.QuickPick.*, Nickelony.Toolkit.* or
 		Nickelony.Matching package may reference the workspace document-authority package, because the AvalonEdit-to-Workspace bridge is host-owned code.
 		Nickelony.IDEKit.Workspace.Views references it by design, and test projects are exempt.
 	-->
 	<Target
 		Name="GuardNoWorkspacePackageReferences"
 		AfterTargets="ResolveProjectReferences"
-		Condition="($(MSBuildProjectName.StartsWith('Nickelony.IDEKit.')) or $(MSBuildProjectName.StartsWith('Nickelony.KeyBindings')) or $(MSBuildProjectName.StartsWith('Nickelony.QuickPick')) or $(MSBuildProjectName.StartsWith('Nickelony.Toolkit.')) or $(MSBuildProjectName.StartsWith('Nickelony.Matching'))) and !$(MSBuildProjectName.EndsWith('.Tests')) and '$(MSBuildProjectName)' != 'Nickelony.IDEKit.Workspace.Views'"
+		Condition="($(MSBuildProjectName.StartsWith('Nickelony.CodeKit.')) or $(MSBuildProjectName.StartsWith('Nickelony.IDEKit.')) or $(MSBuildProjectName.StartsWith('Nickelony.KeyBindings')) or $(MSBuildProjectName.StartsWith('Nickelony.QuickPick')) or $(MSBuildProjectName.StartsWith('Nickelony.Toolkit.')) or $(MSBuildProjectName.StartsWith('Nickelony.Matching'))) and !$(MSBuildProjectName.EndsWith('.Tests')) and '$(MSBuildProjectName)' != 'Nickelony.IDEKit.Workspace.Views'"
 	>
 		<Error
 			Condition="'%(ProjectReference.Filename)' == 'Nickelony.IDEKit.Workspace'"
@@ -55,7 +55,7 @@
 	-->
 	<PropertyGroup>
 		<!-- Each list is wrapped in separators so a Contains(';name;') test matches every entry, including the first. -->
-		<HostAgnosticPackageNames>;Nickelony.IDEKit.Core;Nickelony.IDEKit.LanguageFeatures;Nickelony.IDEKit.LanguageFeatures.Controllers;Nickelony.IDEKit.Markdown;Nickelony.IDEKit.TextMate;Nickelony.KeyBindings;Nickelony.QuickPick;Nickelony.Matching;Nickelony.Toolkit.LocalPaths;Nickelony.Toolkit.AsyncCoordination;Nickelony.IDEKit.Processes;Nickelony.IDEKit.FileWatching;Nickelony.IDEKit.Workspace;Nickelony.IDEKit.Workspace.QuickPick;Nickelony.IDEKit.Workspace.Views;Nickelony.LanguageServer.Provider.Abstractions;Nickelony.LanguageServer.Client;Nickelony.LanguageServer.Provider;Nickelony.LanguageServer.Lua;Nickelony.LanguageServer.Roslyn;</HostAgnosticPackageNames>
+		<HostAgnosticPackageNames>;Nickelony.CodeKit.Text;Nickelony.IDEKit.Core;Nickelony.IDEKit.LanguageFeatures;Nickelony.IDEKit.LanguageFeatures.Controllers;Nickelony.IDEKit.Markdown;Nickelony.IDEKit.TextMate;Nickelony.KeyBindings;Nickelony.QuickPick;Nickelony.Matching;Nickelony.Toolkit.LocalPaths;Nickelony.Toolkit.AsyncCoordination;Nickelony.IDEKit.Processes;Nickelony.IDEKit.FileWatching;Nickelony.IDEKit.Workspace;Nickelony.IDEKit.Workspace.QuickPick;Nickelony.IDEKit.Workspace.Views;Nickelony.LanguageServer.Provider.Abstractions;Nickelony.LanguageServer.Client;Nickelony.LanguageServer.Provider;Nickelony.LanguageServer.Lua;Nickelony.LanguageServer.Roslyn;</HostAgnosticPackageNames>
 		<WpfTypedPackageNames>;Nickelony.IDEKit.AvalonEdit;Nickelony.IDEKit.AvalonEdit.LanguageFeatures;Nickelony.IDEKit.AvalonEdit.Markdown;Nickelony.IDEKit.AvalonEdit.TextMate;Nickelony.KeyBindings.Wpf;Nickelony.QuickPick.Wpf;</WpfTypedPackageNames>
 		<AvaloniaTypedPackageNames>;Nickelony.IDEKit.AvaloniaEdit;Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures;Nickelony.IDEKit.AvaloniaEdit.Markdown;Nickelony.IDEKit.AvaloniaEdit.TextMate;Nickelony.KeyBindings.Avalonia;Nickelony.QuickPick.Avalonia;</AvaloniaTypedPackageNames>
 		<UiFrameworkPackageNames>;AvalonEdit;Avalonia;Avalonia.AvaloniaEdit;Avalonia.Headless;Avalonia.Skia;Avalonia.Themes.Fluent;</UiFrameworkPackageNames>

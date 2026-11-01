@@ -593,7 +593,7 @@ caller-supplied regex factory seam and delete the cache.
 The allocation fixes are covered by behavioral tests and identity assertions, but there is no benchmark
 evidence for typing-path budgets. A small BenchmarkDotNet project (whitespace conversion, resolver, edit
 preparation, line diff) would make future hot-path claims measurable. It also takes over the complexity probes
-in `tests/IDEKit/Nickelony.IDEKit.Core.Tests/TestSupport/TestMeasurements.cs`.
+in `tests/TestSupport/TestMeasurements.cs`.
 
 Done when the listed hot paths have benchmarks and no complexity probe remains in `TestMeasurements.cs`.
 

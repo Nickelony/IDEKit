@@ -30,8 +30,9 @@ Lever A extends to shared helpers:
   hold it; `Nickelony.IDEKit.Markdown` is the worked example
   ([tier model](EditorBindingGuide.md#1-the-tier-model-and-dependency-direction)).
 - An engine-free helper that several packages need becomes public API of the lowest package they reference,
-  with a direct test: `NumericValidation` is `Core.Validation`, `TextMatchProbe` is `Core.Text`, and
-  `ActionSubscription` is `Core.Notifications`.
+  with a direct test: `NumericValidation` is `CodeKit.Text.Validation`, `TextMatchProbe` is `CodeKit.Text`, and
+  `ActionSubscription` is `Core.Notifications`. The internal helpers that `Core` reads from the text model,
+  such as `LineTerminators` and `TextLineEnumerator`, are public API of `Nickelony.CodeKit.Text` for the same reason.
 - A helper that a package outside IDEKit needs as well lives in a leaf package of `Nickelony.Toolkit.*` that both
   reference, with its own tests: `CallbackContainment`, `DispatcherDebouncer` and `StopGate` are in
   `Nickelony.Toolkit.AsyncCoordination` ([one home for a rule](ArchitectureGuide.md#one-home-for-a-rule)).
@@ -94,7 +95,7 @@ project states its engine once, as `<EditorEngine>Wpf</EditorEngine>` or `<Edito
 `AVALONIAEDIT` for an Avalonia project, so the AvalonEdit projects compile the `#else` branch.
 
 ```csharp
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
 #else
@@ -196,7 +197,7 @@ Rules for a shared file:
 
 | Doc location | Engine-free type | Engine-typed, implements a neutral contract | Engine-typed, no contract |
 |---|---|---|---|
-| Type `<summary>`/`<remarks>` | Lives once in `Core`/`LanguageFeatures` | `/// <inheritdoc/>` inherits the contract's type doc | Lever B, or an `<include>` fragment |
+| Type `<summary>`/`<remarks>` | Lives once in `Text`/`Core`/`LanguageFeatures` | `/// <inheritdoc/>` inherits the contract's type doc | Lever B, or an `<include>` fragment |
 | Interface member | n/a | `/// <inheritdoc/>` | n/a |
 | Own member (ctor, static, internal) | Lever A | `<inheritdoc cref="Neutral.Member"/>` when a neutral twin exists | Lever B, or `<include>` |
 | Engine-specific behavior | n/a | Per-binding `<remarks>` after the `<inheritdoc/>` | Per-binding `<remarks>` |
@@ -204,7 +205,7 @@ Rules for a shared file:
 Rules:
 
 - **Never** cref from one binding into the other (`Nickelony.IDEKit.AvalonEdit...` from AvaloniaEdit, or the
-  reverse). Only `Core`/`LanguageFeatures` members are valid `cref` targets from both bindings.
+  reverse). Only `Text`/`Core`/`LanguageFeatures` members are valid `cref` targets from both bindings.
 - `<inheritdoc/>` first, then a per-binding `<remarks>` for the divergence - the existing convention.
 - Measured behavior (Roslyn): `<inheritdoc/>` satisfies CS1591 but is emitted into the
   XML **verbatim** as `<inheritdoc />`; documentation tools and the IDE expand it, the compiler does

@@ -11,7 +11,7 @@ The package sits on
 (the editor-facing contracts) and
 [`Nickelony.LanguageServer.Client`](https://github.com/Nickelony/LanguageServer/blob/main/src/LanguageServer/Nickelony.LanguageServer.Client/README.md)
 (the LSP client and shared primitives). It also references `Nickelony.IDEKit.LanguageFeatures`, the model
-the language packages implement against, and `Nickelony.IDEKit.Core`, for the text primitives the document
+the language packages implement against, and `Nickelony.CodeKit.Text`, for the text primitives the document
 machinery uses; StreamJsonRpc arrives transitively through the client. The client carries no editor
 dependency, so the document tracker, the forwarding of workspace changes, and the mapping of server responses into
 editor models live here. The file watcher itself is in `Nickelony.IDEKit.FileWatching`.

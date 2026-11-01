@@ -13,7 +13,7 @@ using Avalonia.VisualTree;
 using AvaloniaEdit;
 using AvaloniaEdit.Editing;
 using Nickelony.IDEKit.AvaloniaEdit.Navigation;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.Workspace.FileSystem;
 using Nickelony.KeyBindings.Avalonia;
 

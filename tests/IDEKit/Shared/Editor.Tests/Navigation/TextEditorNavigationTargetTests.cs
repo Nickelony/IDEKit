@@ -3,7 +3,7 @@ using Avalonia.Threading;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using Nickelony.IDEKit.AvaloniaEdit.Navigation;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using static Nickelony.IDEKit.AvaloniaEdit.Tests.DocumentTestHelpers;
 
 namespace Nickelony.IDEKit.AvaloniaEdit.Tests;
@@ -13,7 +13,7 @@ using System.Windows.Threading;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using Nickelony.IDEKit.AvalonEdit.Navigation;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using static Nickelony.IDEKit.AvalonEdit.Tests.DocumentTestHelpers;
 
 namespace Nickelony.IDEKit.AvalonEdit.Tests;

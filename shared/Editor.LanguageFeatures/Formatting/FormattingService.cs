@@ -1,5 +1,5 @@
-using Nickelony.IDEKit.Core.Editing;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text.Editing;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Controllers.Formatting;
 using Nickelony.IDEKit.LanguageFeatures.Editing;
 using Nickelony.IDEKit.LanguageFeatures.Formatting;

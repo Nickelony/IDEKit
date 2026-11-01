@@ -1,5 +1,5 @@
 using System.IO;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Controllers.Diagnostics;
 using Nickelony.KeyBindings;
 

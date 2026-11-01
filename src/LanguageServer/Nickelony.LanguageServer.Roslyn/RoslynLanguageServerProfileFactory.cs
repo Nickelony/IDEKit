@@ -1,4 +1,4 @@
-using Nickelony.IDEKit.Core.Identifiers;
+using Nickelony.CodeKit.Text.Identifiers;
 
 namespace Nickelony.LanguageServer.Roslyn;
 

@@ -5,7 +5,7 @@ using Avalonia.Threading;
 using AvaloniaEdit;
 using AvaloniaEdit.CodeCompletion;
 using Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Completion;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using static Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Tests.CompletionTestHelpers;
 
 namespace Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Tests;
@@ -15,7 +15,7 @@ using System.Windows.Threading;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Completion;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using static Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Tests.CompletionTestHelpers;
 
 namespace Nickelony.IDEKit.AvalonEdit.LanguageFeatures.Tests;

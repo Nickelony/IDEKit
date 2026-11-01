@@ -2,7 +2,7 @@ using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using AvaloniaEdit.Rendering;
 using Nickelony.IDEKit.AvaloniaEdit.Diagnostics;
-using Nickelony.IDEKit.Core.Diagnostics;
+using Nickelony.CodeKit.Text.Diagnostics;
 using Pen = Avalonia.Media.IPen;
 
 namespace Nickelony.IDEKit.AvaloniaEdit.Tests;

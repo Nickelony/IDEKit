@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
-using Nickelony.IDEKit.Core.Diagnostics;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text.Diagnostics;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Diagnostics;
 using Lsp = Nickelony.LanguageServer.Client.Protocol;
 

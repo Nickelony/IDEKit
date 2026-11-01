@@ -1,4 +1,4 @@
-using Nickelony.IDEKit.Core.Editing;
+using Nickelony.CodeKit.Text.Editing;
 using Nickelony.IDEKit.Core.Formatting;
 #if AVALONIAEDIT
 using AvaloniaEdit;

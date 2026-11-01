@@ -6,7 +6,7 @@ using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
 using Nickelony.IDEKit.Core.LineStatus;
 using Nickelony.IDEKit.Core.Notifications;
-using Nickelony.IDEKit.Core.Validation;
+using Nickelony.CodeKit.Text.Validation;
 
 namespace Nickelony.IDEKit.AvaloniaEdit.LineStatus;
 

@@ -1,6 +1,6 @@
-using Nickelony.IDEKit.Core.Identifiers;
+using Nickelony.CodeKit.Text.Identifiers;
 using Nickelony.IDEKit.Core.Navigation;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 #if AVALONIAEDIT
 using Avalonia;
 using AvaloniaEdit;

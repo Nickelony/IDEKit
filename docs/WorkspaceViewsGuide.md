@@ -6,7 +6,7 @@
 synchronizes attached views with the tracked documents of `Nickelony.IDEKit.Workspace`. A view author imports the
 first namespace and a host that runs the coordinator imports both.
 
-It is UI-framework-free and depends on `Nickelony.IDEKit.Workspace`, `Nickelony.IDEKit.LanguageFeatures` and Core.
+It is UI-framework-free and depends on `Nickelony.IDEKit.Workspace`, `Nickelony.IDEKit.LanguageFeatures`, Core and Text.
 It is optional: a host that needs only document authority (a headless server, a tool, a service) adopts
 `Nickelony.IDEKit.Workspace` without it.
 

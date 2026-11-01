@@ -1,7 +1,7 @@
 using Nickelony.IDEKit.Core.Comments;
-using Nickelony.IDEKit.Core.Editing;
+using Nickelony.CodeKit.Text.Editing;
 using Nickelony.IDEKit.Core.Scanning;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using AvaloniaEdit.Document;

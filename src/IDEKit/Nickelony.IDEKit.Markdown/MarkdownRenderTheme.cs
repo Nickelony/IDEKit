@@ -1,5 +1,5 @@
 using Nickelony.IDEKit.Core.Media;
-using Nickelony.IDEKit.Core.Validation;
+using Nickelony.CodeKit.Text.Validation;
 
 namespace Nickelony.IDEKit.Markdown;
 

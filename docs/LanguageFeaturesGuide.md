@@ -35,7 +35,7 @@ per-feature notes that do not belong on a signature.
   materialized, so the host converts when it opens the target.
 - A `DefinitionLocation` line counts LF, CRLF and a lone CR as line terminators, as `TextLineMap` does, so
   `TextLineMap.GetOffset` over the target document's text converts its positions.
-- A request always travels with the exact text its offsets index. Core's `TextLineMap` (`GetOffset` and
+- A request always travels with the exact text its offsets index. The Text package's `TextLineMap` (`GetOffset` and
   `GetPosition`) converts between offsets and positions, so hosts convert at their boundary in one place.
 
 ## Vocabulary policy
@@ -485,5 +485,5 @@ between shows the set shifted by that edit until the next analysis replaces it.
   for the request contracts and the shared payload values, and never on the controllers package.
 - **LSP protocol and connection** types live in `Nickelony.LanguageServer.Client` and stay at the protocol
   boundary as DTOs; the protocol kind bridges live in `Nickelony.LanguageServer.Provider`.
-- **Text primitives** (snapshots, ranges, line maps, edit kernels) live in `Nickelony.IDEKit.Core`; these packages
+- **Text primitives** (snapshots, ranges, line maps, edit kernels) live in `Nickelony.CodeKit.Text`; these packages
   depend on it for `TextRange` and related primitives.

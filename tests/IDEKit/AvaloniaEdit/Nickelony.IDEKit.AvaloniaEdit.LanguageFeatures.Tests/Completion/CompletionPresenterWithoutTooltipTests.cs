@@ -1,6 +1,6 @@
 using AvaloniaEdit;
 using Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Completion;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Controllers.Completion;
 using static Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.Tests.CompletionTestHelpers;
 

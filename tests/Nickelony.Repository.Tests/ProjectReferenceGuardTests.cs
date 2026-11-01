@@ -40,19 +40,20 @@ public sealed partial class ProjectReferenceGuardTests
 	// and {Engine} stands for each editor engine in turn. A reference outside a library's row fails, so a new reference is a decision made here.
 	private static readonly (string Library, string[] MayReference)[] s_allowedReferences =
 	[
-		("IDEKit.Core", []),
-		("IDEKit.LanguageFeatures", ["IDEKit.Core"]),
-		("IDEKit.LanguageFeatures.Controllers", ["IDEKit.Core", "IDEKit.LanguageFeatures", "Matching", "QuickPick", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
-		("IDEKit.Markdown", ["IDEKit.Core"]),
+		("CodeKit.Text", []),
+		("IDEKit.Core", ["CodeKit.Text"]),
+		("IDEKit.LanguageFeatures", ["CodeKit.Text", "IDEKit.Core"]),
+		("IDEKit.LanguageFeatures.Controllers", ["CodeKit.Text", "IDEKit.Core", "IDEKit.LanguageFeatures", "Matching", "QuickPick", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
+		("IDEKit.Markdown", ["CodeKit.Text", "IDEKit.Core"]),
 		("IDEKit.TextMate", ["IDEKit.Core"]),
-		("IDEKit.Workspace", ["IDEKit.Core", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
+		("IDEKit.Workspace", ["CodeKit.Text", "IDEKit.Core", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
 		("IDEKit.Workspace.QuickPick", ["IDEKit.Core", "IDEKit.FileWatching", "QuickPick", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
-		("IDEKit.Workspace.Views", ["IDEKit.Core", "IDEKit.LanguageFeatures", "IDEKit.Workspace", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
+		("IDEKit.Workspace.Views", ["CodeKit.Text", "IDEKit.Core", "IDEKit.LanguageFeatures", "IDEKit.Workspace", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
 		("IDEKit.Processes", []),
 		("IDEKit.FileWatching", ["Toolkit.LocalPaths"]),
-		("IDEKit.{Engine}", ["IDEKit.Core", "Toolkit.AsyncCoordination"]),
-		("IDEKit.{Engine}.LanguageFeatures", ["IDEKit.Core", "IDEKit.{Engine}", "IDEKit.LanguageFeatures", "IDEKit.LanguageFeatures.Controllers", "Toolkit.AsyncCoordination"]),
-		("IDEKit.{Engine}.Markdown", ["IDEKit.Core", "IDEKit.{Engine}", "IDEKit.Markdown"]),
+		("IDEKit.{Engine}", ["CodeKit.Text", "IDEKit.Core", "Toolkit.AsyncCoordination"]),
+		("IDEKit.{Engine}.LanguageFeatures", ["CodeKit.Text", "IDEKit.Core", "IDEKit.{Engine}", "IDEKit.LanguageFeatures", "IDEKit.LanguageFeatures.Controllers", "Toolkit.AsyncCoordination"]),
+		("IDEKit.{Engine}.Markdown", ["CodeKit.Text", "IDEKit.Core", "IDEKit.{Engine}", "IDEKit.Markdown"]),
 		("IDEKit.{Engine}.TextMate", ["IDEKit.Core", "IDEKit.{Engine}", "IDEKit.TextMate"]),
 		("KeyBindings", []),
 		("KeyBindings.Wpf", ["KeyBindings"]),
@@ -68,7 +69,7 @@ public sealed partial class ProjectReferenceGuardTests
 
 		(
 			"LanguageServer.Provider",
-			["LanguageServer.Provider.Abstractions", "LanguageServer.Client", "IDEKit.Core", "IDEKit.FileWatching", "IDEKit.LanguageFeatures", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]
+			["LanguageServer.Provider.Abstractions", "LanguageServer.Client", "CodeKit.Text", "IDEKit.Core", "IDEKit.FileWatching", "IDEKit.LanguageFeatures", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]
 		),
 	];
 
@@ -78,6 +79,7 @@ public sealed partial class ProjectReferenceGuardTests
 		"LanguageServer.Provider.Abstractions",
 		"LanguageServer.Client",
 		"LanguageServer.Provider",
+		"CodeKit.Text",
 		"IDEKit.Core",
 		"IDEKit.FileWatching",
 		"IDEKit.LanguageFeatures",

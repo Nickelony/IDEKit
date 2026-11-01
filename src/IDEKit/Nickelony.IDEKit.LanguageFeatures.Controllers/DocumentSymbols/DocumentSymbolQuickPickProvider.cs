@@ -1,6 +1,6 @@
 using System.Globalization;
 using Nickelony.IDEKit.Core.Navigation;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.Matching;
 using Nickelony.QuickPick;

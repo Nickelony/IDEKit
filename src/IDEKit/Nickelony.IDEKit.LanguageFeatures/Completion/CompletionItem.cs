@@ -1,7 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
-using Nickelony.IDEKit.Core.Text;
-using Nickelony.IDEKit.Core.Validation;
+using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Validation;
 using Nickelony.IDEKit.LanguageFeatures.Markup;
 
 namespace Nickelony.IDEKit.LanguageFeatures.Completion;

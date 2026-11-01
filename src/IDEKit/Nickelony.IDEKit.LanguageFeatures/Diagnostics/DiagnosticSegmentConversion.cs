@@ -1,4 +1,4 @@
-using Nickelony.IDEKit.Core.Diagnostics;
+using Nickelony.CodeKit.Text.Diagnostics;
 
 namespace Nickelony.IDEKit.LanguageFeatures.Diagnostics;
 

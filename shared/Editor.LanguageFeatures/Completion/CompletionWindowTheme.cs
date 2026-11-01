@@ -1,4 +1,4 @@
-using Nickelony.IDEKit.Core.Validation;
+using Nickelony.CodeKit.Text.Validation;
 #if AVALONIAEDIT
 using Avalonia.Media;
 using Nickelony.IDEKit.AvaloniaEdit.Media;

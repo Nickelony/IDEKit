@@ -8,12 +8,15 @@ using Nickelony.Testing;
 
 namespace Nickelony.Repository.Tests;
 
-/// <summary>The namespaces of one IDEKit package depend on each other in one direction, so a package can be read from the bottom up.</summary>
+/// <summary>The namespaces of one package depend on each other in one direction, so a package can be read from the bottom up.</summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
 public sealed class NamespaceCycleGuardTests
 {
-	private const string PackagePrefix = "Nickelony.IDEKit.";
+	private const string PackagePrefix = "Nickelony.";
+
+	// The folders of the families whose packages may declare a namespace per feature folder.
+	private static readonly string[] s_familyFolders = ["src/CodeKit", "src/IDEKit", "src/Toolkit"];
 
 	// A package has at least this many namespaces, so a graph that found none fails instead of passing empty.
 	private const int MinimumNamespaces = 1;
@@ -27,7 +30,7 @@ public sealed class NamespaceCycleGuardTests
 	{
 		List<string> violations = [];
 
-		foreach (ProjectFile project in RepositoryModel.SourceProjectsUnder("src/IDEKit"))
+		foreach (ProjectFile project in s_familyFolders.SelectMany(RepositoryModel.SourceProjectsUnder).Distinct())
 		{
 			(DependencyGraph graph, int namespaces) = NamespaceGraph.Build(project);
 

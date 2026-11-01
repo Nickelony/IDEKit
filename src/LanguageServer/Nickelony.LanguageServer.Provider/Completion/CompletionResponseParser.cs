@@ -1,5 +1,5 @@
 using System.Text.Json;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Completion;
 using Nickelony.IDEKit.LanguageFeatures.Markup;
 using Lsp = Nickelony.LanguageServer.Client.Protocol;

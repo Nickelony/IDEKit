@@ -2,7 +2,7 @@
 
 Markdown rendering for AvalonEdit editors, built on AvalonEdit and Markdig: it parses a narrow
 CommonMark pipeline and emits tooltip-shaped WPF content or a `FlowDocument`. It targets
-`net8.0-windows` (WPF) and depends on `Nickelony.IDEKit.AvalonEdit`, `Nickelony.IDEKit.Core` and the neutral
+`net8.0-windows` (WPF) and depends on `Nickelony.IDEKit.AvalonEdit`, `Nickelony.IDEKit.Core`, `Nickelony.CodeKit.Text` and the neutral
 `Nickelony.IDEKit.Markdown` package (the Markdig parse, the toolkit-free content model, and the render theme
 and options). It references `Microsoft.Extensions.Logging.Abstractions` for the optional logger.
 

@@ -4,7 +4,7 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Nickelony.IDEKit.AvaloniaEdit.Indentation;
 using Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.CodeActions;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.CodeActions;
 using Nickelony.IDEKit.LanguageFeatures.Controllers.CodeActions;
 
@@ -16,7 +16,7 @@ using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.IDEKit.AvalonEdit.Indentation;
 using Nickelony.IDEKit.AvalonEdit.LanguageFeatures.CodeActions;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.CodeActions;
 using Nickelony.IDEKit.LanguageFeatures.Controllers.CodeActions;
 

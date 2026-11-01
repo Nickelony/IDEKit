@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using Nickelony.IDEKit.LanguageFeatures.Diagnostics;
-using EditorDiagnosticSeverity = Nickelony.IDEKit.Core.Diagnostics.DiagnosticSeverity;
+using EditorDiagnosticSeverity = Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity;
 
 namespace Nickelony.LanguageServer.Roslyn.Tests;
 

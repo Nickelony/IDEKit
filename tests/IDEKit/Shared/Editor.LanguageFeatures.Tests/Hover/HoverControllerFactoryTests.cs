@@ -53,9 +53,9 @@ public sealed class HoverControllerFactoryTests
 		var displays = new List<(HoverInformation?, Diagnostic?)>();
 
 		var diagnostic = new Diagnostic(
-			Nickelony.IDEKit.Core.Diagnostics.DiagnosticSeverity.Information,
+			Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity.Information,
 			"marker",
-			new Nickelony.IDEKit.Core.Text.TextRange(0, 6)
+			new Nickelony.CodeKit.Text.TextRange(0, 6)
 		);
 
 		using HoverController controller = HoverControllerFactory.Create(

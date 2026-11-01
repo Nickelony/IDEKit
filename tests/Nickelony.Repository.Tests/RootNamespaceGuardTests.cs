@@ -9,7 +9,7 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A public type sits in the root namespace of an IDEKit package with feature namespaces only when the whole package uses it and its name carries
+/// A public type sits in the root namespace of a package with feature namespaces only when the whole package uses it and its name carries
 /// the package concept, or when it belongs to the host-facing surface that the package's main audience imports.
 /// </summary>
 [TestClass]
@@ -18,10 +18,18 @@ public sealed class RootNamespaceGuardTests
 {
 	private const string Guard = nameof(RootNamespaceGuardTests);
 
+	// The folders of the families whose packages may declare a namespace per feature folder.
+	private static readonly string[] s_familyFolders = ["src/CodeKit", "src/IDEKit", "src/Toolkit"];
+
 	// A public type in the root namespace of a package that also has feature namespaces, keyed by its qualified name. An entry that ends in *
 	// covers every type whose qualified name starts with the text before the star.
 	private static readonly AllowList s_rootTypes = new(
 		"root-namespace types",
+
+		(
+			"Nickelony.CodeKit.Text.*",
+			"The root namespace is the text model of the package: the snapshots, positions, ranges, line rules and scanners that every namespace below it builds on."
+		),
 
 		(
 			"Nickelony.IDEKit.Markdown.MarkdownRenderTheme",
@@ -109,7 +117,7 @@ public sealed class RootNamespaceGuardTests
 	{
 		List<string> violations = [];
 
-		foreach (ProjectFile project in RepositoryModel.SourceProjectsUnder("src/IDEKit"))
+		foreach (ProjectFile project in s_familyFolders.SelectMany(RepositoryModel.SourceProjectsUnder).Distinct())
 		{
 			bool hasFeatureNamespaces = false;
 			List<string> rootTypes = [];

@@ -1,0 +1,335 @@
+#nullable enable
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticAnchorResolver
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.Deconstruct(out Nickelony.CodeKit.Text.TextRange Range, out Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity Severity) -> void
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.DiagnosticSegment() -> void
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.DiagnosticSegment(Nickelony.CodeKit.Text.TextRange Range, Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity Severity) -> void
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.Equals(Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment other) -> bool
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.Range.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.Range.init -> void
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.Severity.get -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.Severity.init -> void
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity.Error = 1 -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity.Hint = 4 -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity.Information = 3 -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity.None = 0 -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity.Warning = 2 -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity
+Nickelony.CodeKit.Text.Diffing.LineDiffHunk
+Nickelony.CodeKit.Text.Diffing.LineDiffHunk.BaselineCount.get -> int
+Nickelony.CodeKit.Text.Diffing.LineDiffHunk.BaselineCount.init -> void
+Nickelony.CodeKit.Text.Diffing.LineDiffHunk.BaselineStart.get -> int
+Nickelony.CodeKit.Text.Diffing.LineDiffHunk.BaselineStart.init -> void
+Nickelony.CodeKit.Text.Diffing.LineDiffHunk.CurrentCount.get -> int
+Nickelony.CodeKit.Text.Diffing.LineDiffHunk.CurrentCount.init -> void
+Nickelony.CodeKit.Text.Diffing.LineDiffHunk.CurrentStart.get -> int
+Nickelony.CodeKit.Text.Diffing.LineDiffHunk.CurrentStart.init -> void
+Nickelony.CodeKit.Text.Diffing.LineDiffHunk.Deconstruct(out int BaselineStart, out int BaselineCount, out int CurrentStart, out int CurrentCount) -> void
+Nickelony.CodeKit.Text.Diffing.LineDiffHunk.Equals(Nickelony.CodeKit.Text.Diffing.LineDiffHunk other) -> bool
+Nickelony.CodeKit.Text.Diffing.LineDiffHunk.LineDiffHunk() -> void
+Nickelony.CodeKit.Text.Diffing.LineDiffHunk.LineDiffHunk(int BaselineStart, int BaselineCount, int CurrentStart, int CurrentCount) -> void
+Nickelony.CodeKit.Text.Diffing.LineDiffResult
+Nickelony.CodeKit.Text.Diffing.LineDiffResult.<Clone>$() -> Nickelony.CodeKit.Text.Diffing.LineDiffResult!
+Nickelony.CodeKit.Text.Diffing.LineDiffResult.ChangedLineNumbers.get -> System.Collections.Generic.IReadOnlySet<int>!
+Nickelony.CodeKit.Text.Diffing.LineDiffResult.Equals(Nickelony.CodeKit.Text.Diffing.LineDiffResult? other) -> bool
+Nickelony.CodeKit.Text.Diffing.LineDiffResult.IsApproximate.get -> bool
+Nickelony.CodeKit.Text.Diffing.LineDiffer
+Nickelony.CodeKit.Text.Editing.EditorSelection
+Nickelony.CodeKit.Text.Editing.EditorSelection.CaretOffset.get -> int
+Nickelony.CodeKit.Text.Editing.EditorSelection.CaretOffset.init -> void
+Nickelony.CodeKit.Text.Editing.EditorSelection.Deconstruct(out int CaretOffset, out Nickelony.CodeKit.Text.TextRange Selection) -> void
+Nickelony.CodeKit.Text.Editing.EditorSelection.EditorSelection() -> void
+Nickelony.CodeKit.Text.Editing.EditorSelection.EditorSelection(int CaretOffset, Nickelony.CodeKit.Text.TextRange Selection) -> void
+Nickelony.CodeKit.Text.Editing.EditorSelection.Equals(Nickelony.CodeKit.Text.Editing.EditorSelection other) -> bool
+Nickelony.CodeKit.Text.Editing.EditorSelection.Selection.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.Text.Editing.EditorSelection.Selection.init -> void
+Nickelony.CodeKit.Text.Editing.EditorSelectionMapper
+Nickelony.CodeKit.Text.Editing.ITextEditTarget
+Nickelony.CodeKit.Text.Editing.ITextEditTarget.Apply(Nickelony.CodeKit.Text.Editing.PreparedTextEdits! edits) -> void
+Nickelony.CodeKit.Text.Editing.ITextEditTarget.Text.get -> string!
+Nickelony.CodeKit.Text.Editing.ITextEditVersionSource
+Nickelony.CodeKit.Text.Editing.ITextEditVersionSource.CaptureVersion() -> long
+Nickelony.CodeKit.Text.Editing.ITextEditVersionSource.Version.get -> long
+Nickelony.CodeKit.Text.Editing.ITextEditVersionTarget
+Nickelony.CodeKit.Text.Editing.ITextEditVersionTarget.TryApply(Nickelony.CodeKit.Text.Editing.PreparedTextEdits! edits, long expectedVersion) -> bool
+Nickelony.CodeKit.Text.Editing.LineReplacementSelectionMode
+Nickelony.CodeKit.Text.Editing.LineReplacementSelectionMode.Collapse = 0 -> Nickelony.CodeKit.Text.Editing.LineReplacementSelectionMode
+Nickelony.CodeKit.Text.Editing.LineReplacementSelectionMode.Select = 1 -> Nickelony.CodeKit.Text.Editing.LineReplacementSelectionMode
+Nickelony.CodeKit.Text.Editing.LineScrollingMode
+Nickelony.CodeKit.Text.Editing.LineScrollingMode.LeaveUnchanged = 1 -> Nickelony.CodeKit.Text.Editing.LineScrollingMode
+Nickelony.CodeKit.Text.Editing.LineScrollingMode.ScrollToLine = 0 -> Nickelony.CodeKit.Text.Editing.LineScrollingMode
+Nickelony.CodeKit.Text.Editing.LineTerminatorPlanner
+Nickelony.CodeKit.Text.Editing.PreparedTextEdits
+Nickelony.CodeKit.Text.Editing.PreparedTextEdits.ApplyTo(string! text) -> string!
+Nickelony.CodeKit.Text.Editing.PreparedTextEdits.MapOffset(int offset) -> int
+Nickelony.CodeKit.Text.Editing.PreparedTextEdits.MapOffsets(System.ReadOnlySpan<int> offsets) -> int[]!
+Nickelony.CodeKit.Text.Editing.PreparedTextEdits.Operations.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextEditOperation!>!
+Nickelony.CodeKit.Text.Editing.TextEditKernel
+Nickelony.CodeKit.Text.Editing.TextEditOperation
+Nickelony.CodeKit.Text.Editing.TextEditOperation.<Clone>$() -> Nickelony.CodeKit.Text.Editing.TextEditOperation!
+Nickelony.CodeKit.Text.Editing.TextEditOperation.Deconstruct(out Nickelony.CodeKit.Text.TextRange range, out string! newText, out int editIndex) -> void
+Nickelony.CodeKit.Text.Editing.TextEditOperation.EditIndex.get -> int
+Nickelony.CodeKit.Text.Editing.TextEditOperation.Equals(Nickelony.CodeKit.Text.Editing.TextEditOperation? other) -> bool
+Nickelony.CodeKit.Text.Editing.TextEditOperation.IsNoOp.get -> bool
+Nickelony.CodeKit.Text.Editing.TextEditOperation.NewText.get -> string!
+Nickelony.CodeKit.Text.Editing.TextEditOperation.Range.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.Text.Editing.TextEditOperation.TextEditOperation(Nickelony.CodeKit.Text.TextRange range, string! newText, int editIndex) -> void
+Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue
+Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue.<Clone>$() -> Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue!
+Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue.EditIndex.get -> int
+Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue.Equals(Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue? other) -> bool
+Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue.Kind.get -> Nickelony.CodeKit.Text.Editing.TextEditPreparationIssueKind
+Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue.Message.get -> string!
+Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue.RelatedEditIndex.get -> int?
+Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue.TextEditPreparationIssue(Nickelony.CodeKit.Text.Editing.TextEditPreparationIssueKind kind, int editIndex, int? relatedEditIndex, string! message) -> void
+Nickelony.CodeKit.Text.Editing.TextEditPreparationIssueKind
+Nickelony.CodeKit.Text.Editing.TextEditPreparationIssueKind.InsertionInsideReplacement = 3 -> Nickelony.CodeKit.Text.Editing.TextEditPreparationIssueKind
+Nickelony.CodeKit.Text.Editing.TextEditPreparationIssueKind.NullEdit = 0 -> Nickelony.CodeKit.Text.Editing.TextEditPreparationIssueKind
+Nickelony.CodeKit.Text.Editing.TextEditPreparationIssueKind.NullReplacementText = 1 -> Nickelony.CodeKit.Text.Editing.TextEditPreparationIssueKind
+Nickelony.CodeKit.Text.Editing.TextEditPreparationIssueKind.RangeOutOfBounds = 2 -> Nickelony.CodeKit.Text.Editing.TextEditPreparationIssueKind
+Nickelony.CodeKit.Text.Editing.TextEditPreparationIssueKind.ReplacementOverlap = 4 -> Nickelony.CodeKit.Text.Editing.TextEditPreparationIssueKind
+Nickelony.CodeKit.Text.Editing.TextEditPreparationResult
+Nickelony.CodeKit.Text.Editing.TextEditPreparationResult.Edits.get -> Nickelony.CodeKit.Text.Editing.PreparedTextEdits!
+Nickelony.CodeKit.Text.Editing.TextEditPreparationResult.Issues.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue!>!
+Nickelony.CodeKit.Text.Editing.TextEditPreparationResult.Succeeded.get -> bool
+Nickelony.CodeKit.Text.Editing.TextEditRequest
+Nickelony.CodeKit.Text.Editing.TextEditRequest.CaretOffsetAfterEdit.get -> int?
+Nickelony.CodeKit.Text.Editing.TextEditRequest.CaretOffsetAfterEdit.init -> void
+Nickelony.CodeKit.Text.Editing.TextEditRequest.Equals(Nickelony.CodeKit.Text.Editing.TextEditRequest other) -> bool
+Nickelony.CodeKit.Text.Editing.TextEditRequest.NewText.get -> string!
+Nickelony.CodeKit.Text.Editing.TextEditRequest.Range.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.Text.Editing.TextEditRequest.TextEditRequest() -> void
+Nickelony.CodeKit.Text.Editing.TextEditRequest.TextEditRequest(Nickelony.CodeKit.Text.TextRange range, string! newText) -> void
+Nickelony.CodeKit.Text.Editing.TextEditSkipResult
+Nickelony.CodeKit.Text.Editing.TextEditSkipResult.Edits.get -> Nickelony.CodeKit.Text.Editing.PreparedTextEdits!
+Nickelony.CodeKit.Text.Editing.TextEditSkipResult.HasSkippedEntries.get -> bool
+Nickelony.CodeKit.Text.Editing.TextEditSkipResult.SkippedIssues.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue!>!
+Nickelony.CodeKit.Text.Editing.TextIncrementalEdit
+Nickelony.CodeKit.Text.Editing.TextIncrementalEdit.Deconstruct(out Nickelony.CodeKit.Text.TextRange Range, out string! NewText) -> void
+Nickelony.CodeKit.Text.Editing.TextIncrementalEdit.Equals(Nickelony.CodeKit.Text.Editing.TextIncrementalEdit other) -> bool
+Nickelony.CodeKit.Text.Editing.TextIncrementalEdit.IsNoOp.get -> bool
+Nickelony.CodeKit.Text.Editing.TextIncrementalEdit.NewText.get -> string!
+Nickelony.CodeKit.Text.Editing.TextIncrementalEdit.NewText.init -> void
+Nickelony.CodeKit.Text.Editing.TextIncrementalEdit.Range.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.Text.Editing.TextIncrementalEdit.Range.init -> void
+Nickelony.CodeKit.Text.Editing.TextIncrementalEdit.TextIncrementalEdit() -> void
+Nickelony.CodeKit.Text.Editing.TextIncrementalEdit.TextIncrementalEdit(Nickelony.CodeKit.Text.TextRange Range, string! NewText) -> void
+Nickelony.CodeKit.Text.Editing.TextIncrementalEditCalculator
+Nickelony.CodeKit.Text.EscapeRunProbe
+Nickelony.CodeKit.Text.EscapeRunProbe.Consume(char character) -> bool
+Nickelony.CodeKit.Text.EscapeRunProbe.EscapeRunProbe() -> void
+Nickelony.CodeKit.Text.EscapeRunProbe.EscapeRunProbe(char escapeCharacter) -> void
+Nickelony.CodeKit.Text.EscapeRunProbe.IsEscaped.get -> bool
+Nickelony.CodeKit.Text.ITextCharSource
+Nickelony.CodeKit.Text.ITextCharSource.GetCharAt(int offset) -> char
+Nickelony.CodeKit.Text.ITextCharSource.TextLength.get -> int
+Nickelony.CodeKit.Text.ITextLine
+Nickelony.CodeKit.Text.ITextLine.EndOffset.get -> int
+Nickelony.CodeKit.Text.ITextLine.Length.get -> int
+Nickelony.CodeKit.Text.ITextLine.LineNumber.get -> int
+Nickelony.CodeKit.Text.ITextLine.Offset.get -> int
+Nickelony.CodeKit.Text.ITextSnapshot
+Nickelony.CodeKit.Text.ITextSnapshot.DocumentId.get -> string?
+Nickelony.CodeKit.Text.ITextSnapshot.GetLineByNumber(int lineNumber) -> Nickelony.CodeKit.Text.ITextLine!
+Nickelony.CodeKit.Text.ITextSnapshot.GetLineByOffset(int offset) -> Nickelony.CodeKit.Text.ITextLine!
+Nickelony.CodeKit.Text.ITextSnapshot.GetText(int offset, int length) -> string!
+Nickelony.CodeKit.Text.ITextSnapshot.LineCount.get -> int
+Nickelony.CodeKit.Text.ITextSnapshot.Lines.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.ITextLine!>!
+Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy
+Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy.IsPartCharacter(char character) -> bool
+Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy.IsStartCharacter(char character) -> bool
+Nickelony.CodeKit.Text.Identifiers.IdentifierOperations
+Nickelony.CodeKit.Text.Identifiers.IdentifierSpanMode
+Nickelony.CodeKit.Text.Identifiers.IdentifierSpanMode.AtOffset = 2 -> Nickelony.CodeKit.Text.Identifiers.IdentifierSpanMode
+Nickelony.CodeKit.Text.Identifiers.IdentifierSpanMode.Containing = 0 -> Nickelony.CodeKit.Text.Identifiers.IdentifierSpanMode
+Nickelony.CodeKit.Text.Identifiers.IdentifierSpanMode.EndingAtOffset = 1 -> Nickelony.CodeKit.Text.Identifiers.IdentifierSpanMode
+Nickelony.CodeKit.Text.IncrementalLineStateCache<TState>
+Nickelony.CodeKit.Text.IncrementalLineStateCache<TState>.ApplyEdit(Nickelony.CodeKit.Text.ITextSnapshot! newSnapshot, int firstChangedOffset) -> void
+Nickelony.CodeKit.Text.IncrementalLineStateCache<TState>.GetLineStartState(int lineNumber) -> TState
+Nickelony.CodeKit.Text.IncrementalLineStateCache<TState>.IncrementalLineStateCache(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, System.Func<string!, TState, TState>! transition) -> void
+Nickelony.CodeKit.Text.LineTerminatorDetector
+Nickelony.CodeKit.Text.LineTerminatorNormalizer
+Nickelony.CodeKit.Text.LineTerminatorStyle
+Nickelony.CodeKit.Text.LineTerminatorStyle.Cr = 2 -> Nickelony.CodeKit.Text.LineTerminatorStyle
+Nickelony.CodeKit.Text.LineTerminatorStyle.CrLf = 0 -> Nickelony.CodeKit.Text.LineTerminatorStyle
+Nickelony.CodeKit.Text.LineTerminatorStyle.Lf = 1 -> Nickelony.CodeKit.Text.LineTerminatorStyle
+Nickelony.CodeKit.Text.LineTerminatorStyle.Mixed = 3 -> Nickelony.CodeKit.Text.LineTerminatorStyle
+Nickelony.CodeKit.Text.LineTerminatorStyle.None = 4 -> Nickelony.CodeKit.Text.LineTerminatorStyle
+Nickelony.CodeKit.Text.LineTerminatorStyleExtensions
+Nickelony.CodeKit.Text.LineTerminators
+Nickelony.CodeKit.Text.LineTextOperations
+Nickelony.CodeKit.Text.OptionalTextNormalizer
+Nickelony.CodeKit.Text.StringTextSnapshot
+Nickelony.CodeKit.Text.StringTextSnapshot.DocumentId.get -> string?
+Nickelony.CodeKit.Text.StringTextSnapshot.GetCharAt(int offset) -> char
+Nickelony.CodeKit.Text.StringTextSnapshot.GetLineByNumber(int lineNumber) -> Nickelony.CodeKit.Text.ITextLine!
+Nickelony.CodeKit.Text.StringTextSnapshot.GetLineByOffset(int offset) -> Nickelony.CodeKit.Text.ITextLine!
+Nickelony.CodeKit.Text.StringTextSnapshot.GetText(int offset, int length) -> string!
+Nickelony.CodeKit.Text.StringTextSnapshot.LineCount.get -> int
+Nickelony.CodeKit.Text.StringTextSnapshot.Lines.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.ITextLine!>!
+Nickelony.CodeKit.Text.StringTextSnapshot.StringTextSnapshot(string? text, string? documentId = null) -> void
+Nickelony.CodeKit.Text.StringTextSnapshot.TextLength.get -> int
+Nickelony.CodeKit.Text.TextLineEnumerator
+Nickelony.CodeKit.Text.TextLineEnumerator.Content.get -> System.ReadOnlySpan<char>
+Nickelony.CodeKit.Text.TextLineEnumerator.MoveNext() -> bool
+Nickelony.CodeKit.Text.TextLineEnumerator.StartOffset.get -> int
+Nickelony.CodeKit.Text.TextLineEnumerator.Terminator.get -> System.ReadOnlySpan<char>
+Nickelony.CodeKit.Text.TextLineEnumerator.TextLineEnumerator() -> void
+Nickelony.CodeKit.Text.TextLineEnumerator.TextLineEnumerator(System.ReadOnlySpan<char> text) -> void
+Nickelony.CodeKit.Text.TextLineMap
+Nickelony.CodeKit.Text.TextLineMap.GetLineLength(int lineIndex) -> int
+Nickelony.CodeKit.Text.TextLineMap.GetLineStartOffset(int lineIndex) -> int
+Nickelony.CodeKit.Text.TextLineMap.GetLineText(int lineIndex) -> string!
+Nickelony.CodeKit.Text.TextLineMap.GetOffset(Nickelony.CodeKit.Text.TextPosition position) -> int
+Nickelony.CodeKit.Text.TextLineMap.GetOffset(int lineIndex, int character) -> int
+Nickelony.CodeKit.Text.TextLineMap.GetPosition(int offset) -> Nickelony.CodeKit.Text.TextPosition
+Nickelony.CodeKit.Text.TextLineMap.GetPositionRange(Nickelony.CodeKit.Text.TextRange range) -> Nickelony.CodeKit.Text.TextPositionRange
+Nickelony.CodeKit.Text.TextLineMap.LineCount.get -> int
+Nickelony.CodeKit.Text.TextLineMap.TextLength.get -> int
+Nickelony.CodeKit.Text.TextLineMap.TryGetOffsets(Nickelony.CodeKit.Text.TextPositionRange range, out Nickelony.CodeKit.Text.TextRange offsetRange) -> bool
+Nickelony.CodeKit.Text.TextLineSplitter
+Nickelony.CodeKit.Text.TextMatchProbe
+Nickelony.CodeKit.Text.TextOffsetValidation
+Nickelony.CodeKit.Text.TextPosition
+Nickelony.CodeKit.Text.TextPosition.Character.get -> int
+Nickelony.CodeKit.Text.TextPosition.Character.init -> void
+Nickelony.CodeKit.Text.TextPosition.ClampNegativeToZero() -> Nickelony.CodeKit.Text.TextPosition
+Nickelony.CodeKit.Text.TextPosition.CompareTo(Nickelony.CodeKit.Text.TextPosition other) -> int
+Nickelony.CodeKit.Text.TextPosition.Deconstruct(out int Line, out int Character) -> void
+Nickelony.CodeKit.Text.TextPosition.Equals(Nickelony.CodeKit.Text.TextPosition other) -> bool
+Nickelony.CodeKit.Text.TextPosition.Line.get -> int
+Nickelony.CodeKit.Text.TextPosition.Line.init -> void
+Nickelony.CodeKit.Text.TextPosition.TextPosition() -> void
+Nickelony.CodeKit.Text.TextPosition.TextPosition(int Line, int Character) -> void
+Nickelony.CodeKit.Text.TextPositionRange
+Nickelony.CodeKit.Text.TextPositionRange.Contains(Nickelony.CodeKit.Text.TextPosition position) -> bool
+Nickelony.CodeKit.Text.TextPositionRange.Deconstruct(out Nickelony.CodeKit.Text.TextPosition Start, out Nickelony.CodeKit.Text.TextPosition End) -> void
+Nickelony.CodeKit.Text.TextPositionRange.End.get -> Nickelony.CodeKit.Text.TextPosition
+Nickelony.CodeKit.Text.TextPositionRange.End.init -> void
+Nickelony.CodeKit.Text.TextPositionRange.Equals(Nickelony.CodeKit.Text.TextPositionRange other) -> bool
+Nickelony.CodeKit.Text.TextPositionRange.IsEmpty.get -> bool
+Nickelony.CodeKit.Text.TextPositionRange.IsReversed.get -> bool
+Nickelony.CodeKit.Text.TextPositionRange.Start.get -> Nickelony.CodeKit.Text.TextPosition
+Nickelony.CodeKit.Text.TextPositionRange.Start.init -> void
+Nickelony.CodeKit.Text.TextPositionRange.TextPositionRange() -> void
+Nickelony.CodeKit.Text.TextPositionRange.TextPositionRange(Nickelony.CodeKit.Text.TextPosition Start, Nickelony.CodeKit.Text.TextPosition End) -> void
+Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.Text.TextRange.EndOffset.get -> int
+Nickelony.CodeKit.Text.TextRange.Equals(Nickelony.CodeKit.Text.TextRange other) -> bool
+Nickelony.CodeKit.Text.TextRange.FitsWithin(int textLength) -> bool
+Nickelony.CodeKit.Text.TextRange.GetText(string! text) -> string!
+Nickelony.CodeKit.Text.TextRange.GetTextFrom(Nickelony.CodeKit.Text.ITextSnapshot! snapshot) -> string!
+Nickelony.CodeKit.Text.TextRange.Intersects(Nickelony.CodeKit.Text.TextRange other) -> bool
+Nickelony.CodeKit.Text.TextRange.IsEmpty.get -> bool
+Nickelony.CodeKit.Text.TextRange.Length.get -> int
+Nickelony.CodeKit.Text.TextRange.Offset.get -> int
+Nickelony.CodeKit.Text.TextRange.TextRange() -> void
+Nickelony.CodeKit.Text.TextRange.TextRange(int offset, int length) -> void
+Nickelony.CodeKit.Text.Validation.NumericValidation
+Nickelony.CodeKit.Text.WhitespaceScan
+const Nickelony.CodeKit.Text.Editing.TextIncrementalEditCalculator.MaximumDiffLineCount = 100000 -> int
+override Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.GetHashCode() -> int
+override Nickelony.CodeKit.Text.Diffing.LineDiffHunk.GetHashCode() -> int
+override Nickelony.CodeKit.Text.Diffing.LineDiffResult.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Text.Diffing.LineDiffResult.GetHashCode() -> int
+override Nickelony.CodeKit.Text.Diffing.LineDiffResult.ToString() -> string!
+override Nickelony.CodeKit.Text.Editing.EditorSelection.GetHashCode() -> int
+override Nickelony.CodeKit.Text.Editing.TextEditOperation.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Text.Editing.TextEditOperation.GetHashCode() -> int
+override Nickelony.CodeKit.Text.Editing.TextEditOperation.ToString() -> string!
+override Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue.GetHashCode() -> int
+override Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue.ToString() -> string!
+override Nickelony.CodeKit.Text.Editing.TextEditRequest.GetHashCode() -> int
+override Nickelony.CodeKit.Text.Editing.TextIncrementalEdit.GetHashCode() -> int
+override Nickelony.CodeKit.Text.TextPosition.GetHashCode() -> int
+override Nickelony.CodeKit.Text.TextPositionRange.GetHashCode() -> int
+override Nickelony.CodeKit.Text.TextRange.GetHashCode() -> int
+override Nickelony.CodeKit.Text.TextRange.ToString() -> string!
+static Nickelony.CodeKit.Text.Diagnostics.DiagnosticAnchorResolver.TryResolveOffsets(Nickelony.CodeKit.Text.TextLineMap! lineMap, Nickelony.CodeKit.Text.TextPositionRange range, Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy! wordCharacters, out Nickelony.CodeKit.Text.TextRange resolvedRange) -> bool
+static Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.operator !=(Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment left, Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment right) -> bool
+static Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.operator ==(Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment left, Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment right) -> bool
+static Nickelony.CodeKit.Text.Diffing.LineDiffHunk.operator !=(Nickelony.CodeKit.Text.Diffing.LineDiffHunk left, Nickelony.CodeKit.Text.Diffing.LineDiffHunk right) -> bool
+static Nickelony.CodeKit.Text.Diffing.LineDiffHunk.operator ==(Nickelony.CodeKit.Text.Diffing.LineDiffHunk left, Nickelony.CodeKit.Text.Diffing.LineDiffHunk right) -> bool
+static Nickelony.CodeKit.Text.Diffing.LineDiffResult.Create(System.Collections.Generic.IReadOnlySet<int>! changedLineNumbers, bool isApproximate) -> Nickelony.CodeKit.Text.Diffing.LineDiffResult!
+static Nickelony.CodeKit.Text.Diffing.LineDiffResult.operator !=(Nickelony.CodeKit.Text.Diffing.LineDiffResult? left, Nickelony.CodeKit.Text.Diffing.LineDiffResult? right) -> bool
+static Nickelony.CodeKit.Text.Diffing.LineDiffResult.operator ==(Nickelony.CodeKit.Text.Diffing.LineDiffResult? left, Nickelony.CodeKit.Text.Diffing.LineDiffResult? right) -> bool
+static Nickelony.CodeKit.Text.Diffing.LineDiffer.GetChangedLineNumbers(System.Collections.Generic.IReadOnlyList<string!>! baseline, System.Collections.Generic.IReadOnlyList<string!>! current) -> Nickelony.CodeKit.Text.Diffing.LineDiffResult!
+static Nickelony.CodeKit.Text.Diffing.LineDiffer.GetHunks(System.Collections.Generic.IReadOnlyList<string!>! baseline, System.Collections.Generic.IReadOnlyList<string!>! current) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Diffing.LineDiffHunk>!
+static Nickelony.CodeKit.Text.Editing.EditorSelection.operator !=(Nickelony.CodeKit.Text.Editing.EditorSelection left, Nickelony.CodeKit.Text.Editing.EditorSelection right) -> bool
+static Nickelony.CodeKit.Text.Editing.EditorSelection.operator ==(Nickelony.CodeKit.Text.Editing.EditorSelection left, Nickelony.CodeKit.Text.Editing.EditorSelection right) -> bool
+static Nickelony.CodeKit.Text.Editing.EditorSelectionMapper.Map(Nickelony.CodeKit.Text.Editing.PreparedTextEdits! edits, Nickelony.CodeKit.Text.Editing.EditorSelection before, int caretLineNumber, Nickelony.CodeKit.Text.ITextSnapshot! editedText) -> Nickelony.CodeKit.Text.Editing.EditorSelection
+static Nickelony.CodeKit.Text.Editing.LineTerminatorPlanner.PlanConversion(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, Nickelony.CodeKit.Text.LineTerminatorStyle style) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>!
+static Nickelony.CodeKit.Text.Editing.TextEditKernel.Prepare(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>! edits) -> Nickelony.CodeKit.Text.Editing.TextEditPreparationResult!
+static Nickelony.CodeKit.Text.Editing.TextEditKernel.Prepare(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextEditOperation!>! operations) -> Nickelony.CodeKit.Text.Editing.TextEditPreparationResult!
+static Nickelony.CodeKit.Text.Editing.TextEditKernel.PrepareSkippingInvalidEntries(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>! edits) -> Nickelony.CodeKit.Text.Editing.TextEditSkipResult!
+static Nickelony.CodeKit.Text.Editing.TextEditOperation.operator !=(Nickelony.CodeKit.Text.Editing.TextEditOperation? left, Nickelony.CodeKit.Text.Editing.TextEditOperation? right) -> bool
+static Nickelony.CodeKit.Text.Editing.TextEditOperation.operator ==(Nickelony.CodeKit.Text.Editing.TextEditOperation? left, Nickelony.CodeKit.Text.Editing.TextEditOperation? right) -> bool
+static Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue.operator !=(Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue? left, Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue? right) -> bool
+static Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue.operator ==(Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue? left, Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue? right) -> bool
+static Nickelony.CodeKit.Text.Editing.TextEditPreparationResult.Failure(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue!>! issues) -> Nickelony.CodeKit.Text.Editing.TextEditPreparationResult!
+static Nickelony.CodeKit.Text.Editing.TextEditPreparationResult.Success(Nickelony.CodeKit.Text.Editing.PreparedTextEdits! edits) -> Nickelony.CodeKit.Text.Editing.TextEditPreparationResult!
+static Nickelony.CodeKit.Text.Editing.TextEditRequest.operator !=(Nickelony.CodeKit.Text.Editing.TextEditRequest left, Nickelony.CodeKit.Text.Editing.TextEditRequest right) -> bool
+static Nickelony.CodeKit.Text.Editing.TextEditRequest.operator ==(Nickelony.CodeKit.Text.Editing.TextEditRequest left, Nickelony.CodeKit.Text.Editing.TextEditRequest right) -> bool
+static Nickelony.CodeKit.Text.Editing.TextEditSkipResult.Success(Nickelony.CodeKit.Text.Editing.PreparedTextEdits! edits, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue!>! skippedIssues) -> Nickelony.CodeKit.Text.Editing.TextEditSkipResult!
+static Nickelony.CodeKit.Text.Editing.TextIncrementalEdit.operator !=(Nickelony.CodeKit.Text.Editing.TextIncrementalEdit left, Nickelony.CodeKit.Text.Editing.TextIncrementalEdit right) -> bool
+static Nickelony.CodeKit.Text.Editing.TextIncrementalEdit.operator ==(Nickelony.CodeKit.Text.Editing.TextIncrementalEdit left, Nickelony.CodeKit.Text.Editing.TextIncrementalEdit right) -> bool
+static Nickelony.CodeKit.Text.Editing.TextIncrementalEditCalculator.Compute(string? oldText, string? newText) -> Nickelony.CodeKit.Text.Editing.TextIncrementalEdit
+static Nickelony.CodeKit.Text.Editing.TextIncrementalEditCalculator.ComputeHunkEdits(string? oldText, string? newText) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>!
+static Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy.Create(System.Func<char, bool>! isPartCharacter, System.Func<char, bool>? isStartCharacter = null) -> Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy!
+static Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy.Default.get -> Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy!
+static Nickelony.CodeKit.Text.Identifiers.IdentifierOperations.FindTokenSpan(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int offset, Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy! policy, Nickelony.CodeKit.Text.Identifiers.IdentifierSpanMode mode = Nickelony.CodeKit.Text.Identifiers.IdentifierSpanMode.Containing) -> Nickelony.CodeKit.Text.TextRange?
+static Nickelony.CodeKit.Text.Identifiers.IdentifierOperations.GetWordEndingAt(string! text, int offset) -> string!
+static Nickelony.CodeKit.Text.Identifiers.IdentifierOperations.GetWordEndingAt(string! text, int offset, Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy! policy) -> string!
+static Nickelony.CodeKit.Text.LineTerminatorDetector.Detect(string! text) -> Nickelony.CodeKit.Text.LineTerminatorStyle
+static Nickelony.CodeKit.Text.LineTerminatorNormalizer.NormalizeToLineFeeds(string! text) -> string!
+static Nickelony.CodeKit.Text.LineTerminatorStyleExtensions.GetDisplayName(this Nickelony.CodeKit.Text.LineTerminatorStyle style) -> string!
+static Nickelony.CodeKit.Text.LineTerminators.GetTerminatorLength(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int offset) -> int
+static Nickelony.CodeKit.Text.LineTerminators.IsCrLfPair(char before, char after) -> bool
+static Nickelony.CodeKit.Text.LineTerminators.IsTerminator(char character) -> bool
+static Nickelony.CodeKit.Text.LineTextOperations.GetLeadingWhitespace(string! lineText) -> string!
+static Nickelony.CodeKit.Text.LineTextOperations.GetLeadingWhitespaceLength(string! lineText) -> int
+static Nickelony.CodeKit.Text.OptionalTextNormalizer.Normalize(string? text) -> string?
+static Nickelony.CodeKit.Text.TextLineMap.Build(string? text) -> Nickelony.CodeKit.Text.TextLineMap!
+static Nickelony.CodeKit.Text.TextLineMap.GetPositionRange(System.ReadOnlySpan<char> text, Nickelony.CodeKit.Text.TextRange range) -> Nickelony.CodeKit.Text.TextPositionRange
+static Nickelony.CodeKit.Text.TextLineSplitter.Split(string? text) -> string![]!
+static Nickelony.CodeKit.Text.TextLineSplitter.SplitIncludingTerminators(string? text) -> string![]!
+static Nickelony.CodeKit.Text.TextMatchProbe.MatchesAt<TCharSource>(TCharSource source, int offset, string! expectedText) -> bool
+static Nickelony.CodeKit.Text.TextOffsetValidation.ValidateOffset(int textLength, int offset, string! parameterName, string! offsetDescription) -> void
+static Nickelony.CodeKit.Text.TextOffsetValidation.ValidateOffset(string! documentText, int offset, string! parameterName, string! offsetDescription) -> void
+static Nickelony.CodeKit.Text.TextOffsetValidation.ValidateRange(int textLength, Nickelony.CodeKit.Text.TextRange range, string! parameterName, string! rangeDescription) -> void
+static Nickelony.CodeKit.Text.TextPosition.operator !=(Nickelony.CodeKit.Text.TextPosition left, Nickelony.CodeKit.Text.TextPosition right) -> bool
+static Nickelony.CodeKit.Text.TextPosition.operator <(Nickelony.CodeKit.Text.TextPosition left, Nickelony.CodeKit.Text.TextPosition right) -> bool
+static Nickelony.CodeKit.Text.TextPosition.operator <=(Nickelony.CodeKit.Text.TextPosition left, Nickelony.CodeKit.Text.TextPosition right) -> bool
+static Nickelony.CodeKit.Text.TextPosition.operator ==(Nickelony.CodeKit.Text.TextPosition left, Nickelony.CodeKit.Text.TextPosition right) -> bool
+static Nickelony.CodeKit.Text.TextPosition.operator >(Nickelony.CodeKit.Text.TextPosition left, Nickelony.CodeKit.Text.TextPosition right) -> bool
+static Nickelony.CodeKit.Text.TextPosition.operator >=(Nickelony.CodeKit.Text.TextPosition left, Nickelony.CodeKit.Text.TextPosition right) -> bool
+static Nickelony.CodeKit.Text.TextPositionRange.operator !=(Nickelony.CodeKit.Text.TextPositionRange left, Nickelony.CodeKit.Text.TextPositionRange right) -> bool
+static Nickelony.CodeKit.Text.TextPositionRange.operator ==(Nickelony.CodeKit.Text.TextPositionRange left, Nickelony.CodeKit.Text.TextPositionRange right) -> bool
+static Nickelony.CodeKit.Text.TextRange.FromBounds(int startOffset, int endOffset) -> Nickelony.CodeKit.Text.TextRange
+static Nickelony.CodeKit.Text.TextRange.Normalize(Nickelony.CodeKit.Text.TextRange range, int textLength) -> Nickelony.CodeKit.Text.TextRange?
+static Nickelony.CodeKit.Text.TextRange.operator !=(Nickelony.CodeKit.Text.TextRange left, Nickelony.CodeKit.Text.TextRange right) -> bool
+static Nickelony.CodeKit.Text.TextRange.operator ==(Nickelony.CodeKit.Text.TextRange left, Nickelony.CodeKit.Text.TextRange right) -> bool
+static Nickelony.CodeKit.Text.Validation.NumericValidation.Finite(double value, string! parameterName) -> double
+static Nickelony.CodeKit.Text.Validation.NumericValidation.FiniteNonNegative(double value, string! parameterName) -> double
+static Nickelony.CodeKit.Text.Validation.NumericValidation.FinitePositive(double value, string! parameterName) -> double
+static Nickelony.CodeKit.Text.Validation.NumericValidation.IsFiniteNonNegative(double value) -> bool
+static Nickelony.CodeKit.Text.Validation.NumericValidation.IsFinitePositive(double value) -> bool
+static Nickelony.CodeKit.Text.Validation.NumericValidation.NonNegative(System.TimeSpan delay, string! parameterName) -> System.TimeSpan
+static Nickelony.CodeKit.Text.Validation.NumericValidation.Positive(double value, string! parameterName) -> double
+static Nickelony.CodeKit.Text.WhitespaceScan.IsSpaceOrTab(char character) -> bool
+~override Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.ToString() -> string
+~override Nickelony.CodeKit.Text.Diffing.LineDiffHunk.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Text.Diffing.LineDiffHunk.ToString() -> string
+~override Nickelony.CodeKit.Text.Editing.EditorSelection.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Text.Editing.EditorSelection.ToString() -> string
+~override Nickelony.CodeKit.Text.Editing.TextEditRequest.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Text.Editing.TextEditRequest.ToString() -> string
+~override Nickelony.CodeKit.Text.Editing.TextIncrementalEdit.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Text.Editing.TextIncrementalEdit.ToString() -> string
+~override Nickelony.CodeKit.Text.TextPosition.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Text.TextPosition.ToString() -> string
+~override Nickelony.CodeKit.Text.TextPositionRange.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Text.TextPositionRange.ToString() -> string
+~override Nickelony.CodeKit.Text.TextRange.Equals(object obj) -> bool

@@ -8,7 +8,7 @@ using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Editing;
 using Microsoft.Win32;
 using Nickelony.IDEKit.AvalonEdit.Navigation;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.Workspace.FileSystem;
 
 namespace Nickelony.Samples.Wpf;

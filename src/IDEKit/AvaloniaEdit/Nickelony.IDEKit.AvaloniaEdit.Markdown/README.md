@@ -2,7 +2,7 @@
 
 Markdown rendering for AvaloniaEdit editors, built on AvaloniaEdit and Markdig: it parses a narrow
 CommonMark pipeline and emits tooltip-shaped Avalonia controls or a plain block panel. It targets
-`net8.0` and depends on `Nickelony.IDEKit.AvaloniaEdit`, `Nickelony.IDEKit.Core` and the neutral
+`net8.0` and depends on `Nickelony.IDEKit.AvaloniaEdit`, `Nickelony.IDEKit.Core`, `Nickelony.CodeKit.Text` and the neutral
 `Nickelony.IDEKit.Markdown` package (the Markdig parse, the toolkit-free content model, and the render theme
 and options). It references `Microsoft.Extensions.Logging.Abstractions` for the optional logger.
 

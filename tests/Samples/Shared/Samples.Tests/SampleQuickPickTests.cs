@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using Nickelony.IDEKit.Core.Navigation;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Controllers.Navigation;
 using Nickelony.IDEKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.IDEKit.LanguageFeatures.WorkspaceSymbols;

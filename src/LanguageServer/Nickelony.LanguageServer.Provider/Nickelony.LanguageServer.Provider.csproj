@@ -28,9 +28,10 @@
 		<ProjectReference Include="..\Nickelony.LanguageServer.Provider.Abstractions\Nickelony.LanguageServer.Provider.Abstractions.csproj" />
 		<ProjectReference Include="..\Nickelony.LanguageServer.Client\Nickelony.LanguageServer.Client.csproj" />
 		<!-- IDEKit.FileWatching supplies the watcher, the snapshot tracker and the change batches that the workspace watching builds on;
-		     IDEKit.Core supplies the text primitives this package needs (incremental text edits for
+		     CodeKit.Text supplies the text primitives this package needs (incremental text edits for
 		     DocumentTracker, the line map the response parsers and the semantic-token decoder use);
 		     IDEKit.LanguageFeatures supplies the editor payloads the response mapping converts protocol results into. -->
+		<ProjectReference Include="..\..\CodeKit\Nickelony.CodeKit.Text\Nickelony.CodeKit.Text.csproj" />
 		<ProjectReference Include="..\..\IDEKit\Nickelony.IDEKit.Core\Nickelony.IDEKit.Core.csproj" />
 		<ProjectReference Include="..\..\Toolkit\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
 		<ProjectReference Include="..\..\Toolkit\Nickelony.Toolkit.AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.csproj" />

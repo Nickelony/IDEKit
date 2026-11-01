@@ -1,7 +1,7 @@
-using Nickelony.IDEKit.Core.Diffing;
+using Nickelony.CodeKit.Text.Diffing;
 using Nickelony.IDEKit.Core.LineStatus;
 using Nickelony.IDEKit.Core.Notifications;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
 using Nickelony.IDEKit.AvaloniaEdit.Text;

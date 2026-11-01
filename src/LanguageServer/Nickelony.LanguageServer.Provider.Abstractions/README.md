@@ -9,7 +9,7 @@ Server](https://github.com/Nickelony/LanguageServer) family.
 
 The editor-facing lifecycle contract of the family - the seam a text editor binds to and every language
 provider implements. The aggregate provider interface inherits the language-feature contracts and sources, and
-the editor-model payloads they carry are owned by `Nickelony.IDEKit.Core` and
+the editor-model payloads they carry are owned by `Nickelony.CodeKit.Text` and
 `Nickelony.IDEKit.LanguageFeatures`, so this package reuses that model instead of defining a parallel one; a
 consumer that wants only the shared values takes the IDEKit packages alone.
 
@@ -22,7 +22,7 @@ dotnet add package Nickelony.LanguageServer.Provider.Abstractions --prerelease
 A host consumes the contract, whatever provider backs it:
 
 ```csharp
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Completion;
 using Nickelony.LanguageServer.Provider.Abstractions;
 

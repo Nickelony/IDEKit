@@ -1,6 +1,6 @@
 using System.Collections.ObjectModel;
-using Nickelony.IDEKit.Core.Identifiers;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text.Identifiers;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.IDEKit.Core.AutoClosing;
 

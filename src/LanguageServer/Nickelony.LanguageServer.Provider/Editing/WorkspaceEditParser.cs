@@ -1,5 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using Nickelony.LanguageServer.Client.Protocol;
 
 namespace Nickelony.LanguageServer.Provider;

@@ -8,9 +8,9 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
 using Nickelony.IDEKit.AvaloniaEdit.Navigation;
-using Nickelony.IDEKit.Core.Identifiers;
+using Nickelony.CodeKit.Text.Identifiers;
 using Nickelony.IDEKit.Core.Navigation;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using static Nickelony.IDEKit.AvaloniaEdit.Tests.DocumentTestHelpers;
 
 namespace Nickelony.IDEKit.AvaloniaEdit.Tests;
@@ -24,9 +24,9 @@ using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.IDEKit.AvalonEdit.Navigation;
-using Nickelony.IDEKit.Core.Identifiers;
+using Nickelony.CodeKit.Text.Identifiers;
 using Nickelony.IDEKit.Core.Navigation;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using static Nickelony.IDEKit.AvalonEdit.Tests.DocumentTestHelpers;
 
 namespace Nickelony.IDEKit.AvalonEdit.Tests;

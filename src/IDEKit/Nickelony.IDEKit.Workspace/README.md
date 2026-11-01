@@ -1,7 +1,7 @@
 # Nickelony.IDEKit.Workspace
 
 UI-framework-free workspace document authority and file-system coordination built on
-`Nickelony.IDEKit.Core`, with nullable reference types. The package owns logical
+`Nickelony.CodeKit.Text`, with nullable reference types. The package owns logical
 document content, its persistence state, and the file operations behind it; it contains no view, editor, or
 UI types.
 

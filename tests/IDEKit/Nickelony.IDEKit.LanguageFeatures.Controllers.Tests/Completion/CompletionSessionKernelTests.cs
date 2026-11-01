@@ -1,6 +1,6 @@
 using System.Reflection;
-using Nickelony.IDEKit.Core.Identifiers;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text.Identifiers;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Completion;
 using Nickelony.IDEKit.LanguageFeatures.Controllers.Completion;
 

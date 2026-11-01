@@ -1,5 +1,5 @@
 using System.Collections.ObjectModel;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.IDEKit.LanguageFeatures.SemanticTokens;
 

@@ -47,7 +47,7 @@ the calling thread's dispatcher on WPF and `Dispatcher.UIThread` on Avalonia.
 
 ## Programmatic edits and the edit-target contract
 
-The editing operations apply through an optional `ITextEditTarget` (the Core interface for targets that own
+The editing operations apply through an optional `ITextEditTarget` (the Text interface for targets that own
 document authority), so the generic helpers stay reusable while a host wires the target where it needs
 it. With no target, edits apply directly to the editor's document through the built-in
 `TextEditorEditTarget`; with a target, the edit goes through it.

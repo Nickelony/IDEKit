@@ -1,7 +1,7 @@
 # Nickelony.IDEKit.LanguageFeatures
 
 Editor- and protocol-agnostic language-feature contracts and payload records for editor hosts and language
-tooling. It depends on `Nickelony.IDEKit.Core` for snapshots, ranges, and text primitives, and targets `net8.0`
+tooling. It depends on `Nickelony.CodeKit.Text` for snapshots, ranges, and text primitives, and targets `net8.0`
 with nullable reference types. The behavior that drives these contracts in an editor lives in
 `Nickelony.IDEKit.LanguageFeatures.Controllers`, and the language-server provider lifecycle lives in
 `Nickelony.LanguageServer.Provider.Abstractions`.
@@ -42,7 +42,7 @@ public sealed class KeywordCompletionProvider : ICompletionProvider
   required `DocumentId` beside the document text.
 - **Requests and payloads address text by zero-based UTF-16 offsets.** `DefinitionLocation`,
   `ReferenceLocation`, `WorkspaceSymbolLocation`, and `TextEdit` are the exceptions, with zero-based line and
-  character positions; Core's `TextLineMap` converts between the families.
+  character positions; `TextLineMap` of `Nickelony.CodeKit.Text` converts between the families.
 - **Vocabularies are closed or open by design.** Completion kinds mirror the protocol's `CompletionItemKind`
   one-to-one, except members such as `Namespace` that have no protocol value. A host defines additional
   categories with `CompletionItemKind.CreateCustom`.

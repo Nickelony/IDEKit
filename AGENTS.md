@@ -27,6 +27,8 @@
 
 ## Layout
 
+- `src/CodeKit/` - the packages that only mean something next to a code editor (`Nickelony.CodeKit.*`), such as the
+  engine-free text model `Nickelony.CodeKit.Text`.
 - `src/IDEKit/` - the editor-intelligence packages (`Nickelony.IDEKit.*`), including the WPF (`AvalonEdit/`)
   and cross-platform (`AvaloniaEdit/`) editor bindings.
 - `src/LanguageServer/` - the language-server packages (`Nickelony.LanguageServer.*`).
@@ -92,8 +94,9 @@ the evolution rules of `docs/ArchitectureGuide.md`, which say which changes are 
 
 The same editor feature exists in every editor binding, so keep it single-source:
 
-- Engine-free logic lives in `Nickelony.IDEKit.Core` / `Nickelony.IDEKit.LanguageFeatures`, or - when it needs
-  a dependency `Core` must not take - in a Core-adjacent neutral package such as `Nickelony.IDEKit.Markdown`.
+- Engine-free logic lives in `Nickelony.CodeKit.Text` / `Nickelony.IDEKit.Core` /
+  `Nickelony.IDEKit.LanguageFeatures`, or - when it needs a dependency `Core` must not take - in a Core-adjacent
+  neutral package such as `Nickelony.IDEKit.Markdown`.
   Logic that a package outside IDEKit needs as well lives in a `Nickelony.Toolkit.*` leaf that both reference, such
   as `Nickelony.Toolkit.AsyncCoordination`, and never in source that both compile.
 - A file that is identical modulo the engine namespace is shared, not copied: one body under `shared/Editor/`
@@ -107,7 +110,7 @@ The same editor feature exists in every editor binding, so keep it single-source
 - Where the presentation layer genuinely differs (Avalonia has no `FlowDocument`), share the engine-neutral
   half behind an internal model and let each binding keep a thin emitter.
 - Documentation that repeats across bindings is shared from one home: `<inheritdoc/>` from a
-  `Core`/`LanguageFeatures` contract, or a fragment from `shared/docs/` when no contract exists. Never `cref`
+  `Text`/`Core`/`LanguageFeatures` contract, or a fragment from `shared/docs/` when no contract exists. Never `cref`
   from one binding into another.
 - A file of an engine binding or adapter never qualifies a name from the engine's root namespace
   (`AvaloniaEdit.TextEditor`), because the product namespace shadows it. It imports the engine namespace, or

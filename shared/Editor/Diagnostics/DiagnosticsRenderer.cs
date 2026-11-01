@@ -1,6 +1,6 @@
 using System.Collections.ObjectModel;
-using Nickelony.IDEKit.Core.Diagnostics;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text.Diagnostics;
+using Nickelony.CodeKit.Text;
 #if AVALONIAEDIT
 using Avalonia;
 using Avalonia.Media;

@@ -392,7 +392,7 @@ Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentSaveAsResult.WorkspaceDocu
 Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentSnapshot
 Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentSnapshot.<Clone>$() -> Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentSnapshot!
 Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentSnapshot.Content.get -> string!
-Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentSnapshot.Deconstruct(out Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentKey DocumentKey, out string! DocumentId, out string! DisplayPath, out long Version, out long PersistedVersion, out bool IsDirty, out Nickelony.IDEKit.Core.Text.ITextSnapshot! Text, out Nickelony.IDEKit.Workspace.FileSystem.TextFileFormat FileFormat, out Nickelony.IDEKit.Workspace.FileSystem.FileStamp OnDiskStamp) -> void
+Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentSnapshot.Deconstruct(out Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentKey DocumentKey, out string! DocumentId, out string! DisplayPath, out long Version, out long PersistedVersion, out bool IsDirty, out Nickelony.CodeKit.Text.ITextSnapshot! Text, out Nickelony.IDEKit.Workspace.FileSystem.TextFileFormat FileFormat, out Nickelony.IDEKit.Workspace.FileSystem.FileStamp OnDiskStamp) -> void
 Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentSnapshot.DisplayPath.get -> string!
 Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentSnapshot.DisplayPath.init -> void
 Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentSnapshot.DocumentId.get -> string!
@@ -410,11 +410,11 @@ Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentSnapshot.OnDiskStamp.get -
 Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentSnapshot.OnDiskStamp.init -> void
 Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentSnapshot.PersistedVersion.get -> long
 Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentSnapshot.PersistedVersion.init -> void
-Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentSnapshot.Text.get -> Nickelony.IDEKit.Core.Text.ITextSnapshot!
+Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentSnapshot.Text.get -> Nickelony.CodeKit.Text.ITextSnapshot!
 Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentSnapshot.Text.init -> void
 Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentSnapshot.Version.get -> long
 Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentSnapshot.Version.init -> void
-Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentSnapshot.WorkspaceDocumentSnapshot(Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentKey DocumentKey, string! DocumentId, string! DisplayPath, long Version, long PersistedVersion, bool IsDirty, Nickelony.IDEKit.Core.Text.ITextSnapshot! Text, Nickelony.IDEKit.Workspace.FileSystem.TextFileFormat FileFormat, Nickelony.IDEKit.Workspace.FileSystem.FileStamp OnDiskStamp) -> void
+Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentSnapshot.WorkspaceDocumentSnapshot(Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentKey DocumentKey, string! DocumentId, string! DisplayPath, long Version, long PersistedVersion, bool IsDirty, Nickelony.CodeKit.Text.ITextSnapshot! Text, Nickelony.IDEKit.Workspace.FileSystem.TextFileFormat FileFormat, Nickelony.IDEKit.Workspace.FileSystem.FileStamp OnDiskStamp) -> void
 Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentStore
 Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentStore.CommitAsync(Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentCommitRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentCommitResult!>!
 Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentStore.DeleteAsync(Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentDeleteRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.IDEKit.Workspace.Documents.WorkspaceDocumentDeleteResult!>!
@@ -470,17 +470,17 @@ Nickelony.IDEKit.Workspace.FileSystem.TextEncoding.DisplayName.get -> string!
 Nickelony.IDEKit.Workspace.FileSystem.TextEncoding.Equals(Nickelony.IDEKit.Workspace.FileSystem.TextEncoding other) -> bool
 Nickelony.IDEKit.Workspace.FileSystem.TextEncoding.TextEncoding() -> void
 Nickelony.IDEKit.Workspace.FileSystem.TextFileFormat
-Nickelony.IDEKit.Workspace.FileSystem.TextFileFormat.Deconstruct(out Nickelony.IDEKit.Workspace.FileSystem.TextEncoding Encoding, out bool HasBom, out Nickelony.IDEKit.Core.Text.LineTerminatorStyle LineTerminatorStyle) -> void
+Nickelony.IDEKit.Workspace.FileSystem.TextFileFormat.Deconstruct(out Nickelony.IDEKit.Workspace.FileSystem.TextEncoding Encoding, out bool HasBom, out Nickelony.CodeKit.Text.LineTerminatorStyle LineTerminatorStyle) -> void
 Nickelony.IDEKit.Workspace.FileSystem.TextFileFormat.Encoding.get -> Nickelony.IDEKit.Workspace.FileSystem.TextEncoding
 Nickelony.IDEKit.Workspace.FileSystem.TextFileFormat.Encoding.init -> void
 Nickelony.IDEKit.Workspace.FileSystem.TextFileFormat.EncodingDisplayName.get -> string!
 Nickelony.IDEKit.Workspace.FileSystem.TextFileFormat.Equals(Nickelony.IDEKit.Workspace.FileSystem.TextFileFormat other) -> bool
 Nickelony.IDEKit.Workspace.FileSystem.TextFileFormat.HasBom.get -> bool
 Nickelony.IDEKit.Workspace.FileSystem.TextFileFormat.HasBom.init -> void
-Nickelony.IDEKit.Workspace.FileSystem.TextFileFormat.LineTerminatorStyle.get -> Nickelony.IDEKit.Core.Text.LineTerminatorStyle
+Nickelony.IDEKit.Workspace.FileSystem.TextFileFormat.LineTerminatorStyle.get -> Nickelony.CodeKit.Text.LineTerminatorStyle
 Nickelony.IDEKit.Workspace.FileSystem.TextFileFormat.LineTerminatorStyle.init -> void
 Nickelony.IDEKit.Workspace.FileSystem.TextFileFormat.TextFileFormat() -> void
-Nickelony.IDEKit.Workspace.FileSystem.TextFileFormat.TextFileFormat(Nickelony.IDEKit.Workspace.FileSystem.TextEncoding Encoding, bool HasBom, Nickelony.IDEKit.Core.Text.LineTerminatorStyle LineTerminatorStyle) -> void
+Nickelony.IDEKit.Workspace.FileSystem.TextFileFormat.TextFileFormat(Nickelony.IDEKit.Workspace.FileSystem.TextEncoding Encoding, bool HasBom, Nickelony.CodeKit.Text.LineTerminatorStyle LineTerminatorStyle) -> void
 Nickelony.IDEKit.Workspace.FileSystem.WorkspaceFileDeleteOutcome
 Nickelony.IDEKit.Workspace.FileSystem.WorkspaceFileDeleteOutcome.Canceled = 4 -> Nickelony.IDEKit.Workspace.FileSystem.WorkspaceFileDeleteOutcome
 Nickelony.IDEKit.Workspace.FileSystem.WorkspaceFileDeleteOutcome.DeleteFailed = 3 -> Nickelony.IDEKit.Workspace.FileSystem.WorkspaceFileDeleteOutcome
@@ -603,7 +603,7 @@ Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementResult
 Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementResult.ChangeSet.get -> Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementChangeSet!
 Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementResult.ChangedDocumentIds.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementResult.Failure.get -> Nickelony.IDEKit.Workspace.WorkspaceOperationFailure?
-Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementResult.Issues.get -> System.Collections.Generic.IReadOnlyList<Nickelony.IDEKit.Core.Editing.TextEditPreparationIssue!>!
+Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementResult.Issues.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue!>!
 Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementResult.Outcome.get -> Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementOutcome
 Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementResult.PreparedOperationCount.get -> int
 Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementResult.TargetResults.get -> System.Collections.Generic.IReadOnlyList<Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementTargetResult!>!
@@ -864,7 +864,7 @@ static Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementChange.operator
 static Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementResult.Canceled(System.Collections.Generic.IReadOnlyList<Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementTargetResult!>! targetResults, Nickelony.IDEKit.Workspace.WorkspaceOperationFailure? failure = null, Nickelony.IDEKit.Workspace.WorkspaceOptions? options = null) -> Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementResult!
 static Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementResult.Completed(System.Collections.Generic.IReadOnlyList<Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementTargetResult!>! targetResults, Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementChangeSet! changeSet, Nickelony.IDEKit.Workspace.WorkspaceOptions? options = null) -> Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementResult!
 static Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementResult.PartiallyApplied(System.Collections.Generic.IReadOnlyList<Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementTargetResult!>! targetResults, System.Collections.Generic.IReadOnlyList<string!>! unknownDocumentIds, Nickelony.IDEKit.Workspace.WorkspaceOperationFailure! failure, Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementChangeSet! changeSet, Nickelony.IDEKit.Workspace.WorkspaceOptions? options = null) -> Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementResult!
-static Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementResult.ValidationFailed(System.Collections.Generic.IReadOnlyList<Nickelony.IDEKit.Core.Editing.TextEditPreparationIssue!>! issues, Nickelony.IDEKit.Workspace.WorkspaceOperationFailure? failure = null, Nickelony.IDEKit.Workspace.WorkspaceOptions? options = null) -> Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementResult!
+static Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementResult.ValidationFailed(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue!>! issues, Nickelony.IDEKit.Workspace.WorkspaceOperationFailure? failure = null, Nickelony.IDEKit.Workspace.WorkspaceOptions? options = null) -> Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementResult!
 static Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementTarget.operator !=(Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementTarget? left, Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementTarget? right) -> bool
 static Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementTarget.operator ==(Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementTarget? left, Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementTarget? right) -> bool
 static Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementTargetResult.operator !=(Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementTargetResult? left, Nickelony.IDEKit.Workspace.Replacement.DocumentReplacementTargetResult? right) -> bool

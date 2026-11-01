@@ -5,7 +5,7 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
 using Nickelony.IDEKit.AvaloniaEdit.LanguageFeatures.SemanticTokens;
 using Nickelony.IDEKit.AvaloniaEdit.Rendering;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.SemanticTokens;
 using Brush = Avalonia.Media.IBrush;
 
@@ -18,7 +18,7 @@ using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.IDEKit.AvalonEdit.LanguageFeatures.SemanticTokens;
 using Nickelony.IDEKit.AvalonEdit.Rendering;
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.SemanticTokens;
 using Brush = System.Windows.Media.Brush;
 

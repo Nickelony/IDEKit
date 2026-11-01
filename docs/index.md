@@ -1,9 +1,13 @@
 # Nickelony IDE and language tooling
 
-Documentation for the `Nickelony.IDEKit.*`, `Nickelony.LanguageServer.*`, `Nickelony.KeyBindings.*`,
-`Nickelony.QuickPick.*`, and `Nickelony.Toolkit.*` package families, and for `Nickelony.Matching`:
+Documentation for the `Nickelony.CodeKit.*`, `Nickelony.IDEKit.*`, `Nickelony.LanguageServer.*`,
+`Nickelony.KeyBindings.*`, `Nickelony.QuickPick.*`, and `Nickelony.Toolkit.*` package families, and for
+`Nickelony.Matching`:
 
-- `Nickelony.IDEKit.*` supplies the editor-neutral text and language-feature contracts, document authority,
+- `Nickelony.CodeKit.*` supplies the text model that code editors share: `Nickelony.CodeKit.Text` holds snapshots,
+  ranges, positions, the edit kernel, line diffing, identifier boundaries and diagnostic spans, and references
+  nothing.
+- `Nickelony.IDEKit.*` supplies the editor-neutral engines and language-feature contracts, document authority,
   and the WPF and Avalonia editor bindings.
 - `Nickelony.LanguageServer.*` supplies an LSP client, a provider framework, and ready language packages that
   implement the language-feature contracts over a real language server.
@@ -47,9 +51,10 @@ page. The README of a package that a host uses directly gives its install comman
 
 ## Reference
 
-- The [core guide](CoreGuide.md) covers the editor-neutral text model, comment and string scanning, the
-  text-edit kernel, and the behavior rules of auto-closing, find and replace, line
-  diffing, indentation, and bookmarks.
+- The [text guide](TextGuide.md) covers the editor-neutral text model and the text-edit kernel, with diagnostic
+  anchoring and line diffing.
+- The [core guide](CoreGuide.md) covers comment and string scanning, and the behavior rules of auto-closing, find
+  and replace, indentation, and bookmarks.
 - The [async coordination guide](AsyncCoordinationGuide.md) covers the latest-request gates that keep an older answer
   from replacing a newer one.
 - The [language features guide](LanguageFeaturesGuide.md) covers the editor-agnostic language-feature

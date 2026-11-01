@@ -4,7 +4,7 @@ The editor-side behavior of the language features, independent of any editor eng
 hover, signature help, completion, code actions and diagnostics for one editor, and the engine-free machinery the
 controllers drive, such as the completion session kernel and commit planner, the snippet expander, and the
 definition resolvers. The completion window names engine types, so it ships in the binding packages as
-`CompletionPresenter`. It depends on `Nickelony.IDEKit.Core`, `Nickelony.IDEKit.LanguageFeatures` for the contracts
+`CompletionPresenter`. It depends on `Nickelony.CodeKit.Text`, `Nickelony.IDEKit.Core`, `Nickelony.IDEKit.LanguageFeatures` for the contracts
 it drives, `Nickelony.Matching` and `Nickelony.QuickPick` for the quick-pick modes, and
 `Microsoft.Extensions.Logging.Abstractions` for the logger a host supplies, and targets `net8.0` with nullable
 reference types.
@@ -16,7 +16,7 @@ dotnet add package Nickelony.IDEKit.LanguageFeatures.Controllers --prerelease
 ```
 
 ```csharp
-using Nickelony.IDEKit.Core.Text;              // StringTextSnapshot
+using Nickelony.CodeKit.Text;              // StringTextSnapshot
 using Nickelony.IDEKit.LanguageFeatures.Completion;
 using Nickelony.IDEKit.LanguageFeatures.Controllers.Completion;
 

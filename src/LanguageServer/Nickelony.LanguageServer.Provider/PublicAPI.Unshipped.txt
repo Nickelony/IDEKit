@@ -5,7 +5,7 @@ Nickelony.LanguageServer.Provider.DiagnosticMappingPolicy.DiagnosticMappingPolic
 Nickelony.LanguageServer.Provider.DiagnosticMappingPolicy.Equals(Nickelony.LanguageServer.Provider.DiagnosticMappingPolicy? other) -> bool
 Nickelony.LanguageServer.Provider.DiagnosticMappingPolicy.UnknownMessage.get -> string!
 Nickelony.LanguageServer.Provider.DiagnosticMappingPolicy.UnknownMessage.init -> void
-Nickelony.LanguageServer.Provider.DiagnosticMappingPolicy.WordCharacters.get -> Nickelony.IDEKit.Core.Identifiers.IdentifierCharacterPolicy!
+Nickelony.LanguageServer.Provider.DiagnosticMappingPolicy.WordCharacters.get -> Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy!
 Nickelony.LanguageServer.Provider.DiagnosticMappingPolicy.WordCharacters.init -> void
 Nickelony.LanguageServer.Provider.LanguageServerClientCapabilitiesBuilder
 Nickelony.LanguageServer.Provider.LanguageServerClientCapabilitiesOptions

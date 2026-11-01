@@ -95,22 +95,22 @@ public sealed class PublicArgumentGuardTests
 		),
 
 		(
-			"src/IDEKit/Nickelony.IDEKit.Core/Text/TextOffsetValidation.cs: TextOffsetValidation.ValidateOffset(offsetDescription)",
+			"src/CodeKit/Nickelony.CodeKit.Text/TextOffsetValidation.cs: TextOffsetValidation.ValidateOffset(offsetDescription)",
 			"The text only fills the message of the exception that the method throws."
 		),
 
 		(
-			"src/IDEKit/Nickelony.IDEKit.Core/Text/TextOffsetValidation.cs: TextOffsetValidation.ValidateOffset(parameterName)",
+			"src/CodeKit/Nickelony.CodeKit.Text/TextOffsetValidation.cs: TextOffsetValidation.ValidateOffset(parameterName)",
 			"The text only names the parameter in the exception that the method throws, and the exception accepts a null name."
 		),
 
 		(
-			"src/IDEKit/Nickelony.IDEKit.Core/Text/TextOffsetValidation.cs: TextOffsetValidation.ValidateRange(parameterName)",
+			"src/CodeKit/Nickelony.CodeKit.Text/TextOffsetValidation.cs: TextOffsetValidation.ValidateRange(parameterName)",
 			"The text only names the parameter in the exception that the method throws, and the exception accepts a null name."
 		),
 
 		(
-			"src/IDEKit/Nickelony.IDEKit.Core/Text/TextOffsetValidation.cs: TextOffsetValidation.ValidateRange(rangeDescription)",
+			"src/CodeKit/Nickelony.CodeKit.Text/TextOffsetValidation.cs: TextOffsetValidation.ValidateRange(rangeDescription)",
 			"The text only fills the message of the exception that the method throws."
 		),
 

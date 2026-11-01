@@ -1,5 +1,5 @@
-using Nickelony.IDEKit.Core.Diagnostics;
-using Nickelony.IDEKit.Core.Identifiers;
+using Nickelony.CodeKit.Text.Diagnostics;
+using Nickelony.CodeKit.Text.Identifiers;
 using Nickelony.IDEKit.LanguageFeatures.Diagnostics;
 using Nickelony.LanguageServer.Client.Protocol;
 

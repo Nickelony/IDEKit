@@ -1,4 +1,4 @@
-using Nickelony.IDEKit.Core.Editing;
+using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.IDEKit.Testing;
 

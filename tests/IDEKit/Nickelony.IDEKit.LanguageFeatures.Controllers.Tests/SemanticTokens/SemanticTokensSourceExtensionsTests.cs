@@ -1,4 +1,4 @@
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.LanguageFeatures.Controllers.SemanticTokens;
 using Nickelony.IDEKit.LanguageFeatures.SemanticTokens;
 

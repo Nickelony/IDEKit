@@ -1,4 +1,4 @@
-using Nickelony.IDEKit.Core.Text;
+using Nickelony.CodeKit.Text;
 using Nickelony.IDEKit.Markdown.Model;
 
 namespace Nickelony.IDEKit.Markdown;
