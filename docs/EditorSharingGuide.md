@@ -85,7 +85,8 @@ Placement rules a new binding follows:
 - `TextEditorNavigationExtensions.TryMoveCaretToMousePosition` has a different signature in each binding, so each
   binding keeps its overload in an own file, a `partial` half of the shared static class, rather than behind
   `#if AVALONIAEDIT` in the shared file. WPF reads the ambient mouse position; Avalonia exposes none, so its
-  overload takes the `PointerEventArgs` that carries the position.
+  overload takes the `PointerEventArgs` that carries the position. Both overloads call the shared
+  `TryMoveCaretToPointInTextView`, which holds the rule that the position must lie in the text view.
 
 ## 2. The shared-source shape (lever B)
 

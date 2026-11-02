@@ -1,9 +1,11 @@
 #if AVALONIAEDIT
 using Avalonia;
 using AvaloniaEdit;
+using AvaloniaEdit.Rendering;
 #else
 using System.Windows;
 using ICSharpCode.AvalonEdit;
+using ICSharpCode.AvalonEdit.Rendering;
 #endif
 
 #if AVALONIAEDIT
@@ -61,5 +63,31 @@ public static partial class TextEditorNavigationExtensions
 
 		textEditor.Select(offset, 0);
 		return true;
+	}
+
+	/// <summary>Moves the caret to <paramref name="point"/> when the point lies inside the bounds of the editor's text view.</summary>
+	/// <param name="textEditor">The editor to update.</param>
+	/// <param name="point">The point, in the editor's coordinate space, to map to a caret position.</param>
+	/// <returns>
+	/// <see langword="true"/> when the point lies in the text view and maps to a document position; otherwise, <see langword="false"/>.
+	/// </returns>
+	/// <remarks>
+	/// A point over a margin, a scroll bar or outside the editor is ignored, and so is any point when the text view is not part of the
+	/// editor's visual tree. Both pointer overloads of <see cref="TextEditorNavigationExtensions"/> apply this rule, so a press on a
+	/// margin never moves the caret in either binding.
+	/// </remarks>
+	internal static bool TryMoveCaretToPointInTextView(TextEditor textEditor, Point point)
+	{
+		TextView textView = textEditor.TextArea.TextView;
+
+#if AVALONIAEDIT
+		if (textEditor.TranslatePoint(point, textView) is not Point textViewPoint || !new Rect(textView.Bounds.Size).Contains(textViewPoint))
+			return false;
+#else
+		if (!textView.IsDescendantOf(textEditor) || !new Rect(textView.RenderSize).Contains(textEditor.TranslatePoint(point, textView)))
+			return false;
+#endif
+
+		return textEditor.TryMoveCaretToPoint(point);
 	}
 }

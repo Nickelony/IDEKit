@@ -1,7 +1,5 @@
-using Avalonia;
 using Avalonia.Input;
 using AvaloniaEdit;
-using AvaloniaEdit.Rendering;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Navigation;
 
@@ -27,11 +25,6 @@ public static partial class TextEditorNavigationExtensions
 		ArgumentNullException.ThrowIfNull(textEditor);
 		ArgumentNullException.ThrowIfNull(e);
 
-		TextView textView = textEditor.TextArea.TextView;
-
-		if (!new Rect(textView.Bounds.Size).Contains(e.GetPosition(textView)))
-			return false;
-
-		return textEditor.TryMoveCaretToPoint(e.GetPosition(textEditor));
+		return TryMoveCaretToPointInTextView(textEditor, e.GetPosition(textEditor));
 	}
 }

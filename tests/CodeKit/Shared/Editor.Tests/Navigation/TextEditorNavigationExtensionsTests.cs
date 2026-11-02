@@ -299,6 +299,59 @@ public sealed class TextEditorNavigationExtensionsTests
 	}
 
 	[TestMethod]
+	public void TryMoveCaretToPointInTextView_PointInTextView_MovesTheCaretAndCollapsesTheSelection()
+	{
+		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
+		editor.ShowLineNumbers = true;
+		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
+
+		editor.Select(0, 3);
+		_ = TestBitmapRendering.PumpAndRender(editor);
+
+		bool moved = TextEditorNavigationExtensions.TryMoveCaretToPointInTextView(editor, PointOverLine(editor, lineNumber: 2, offsetX: 2.0));
+
+		Assert.IsTrue(moved);
+		Assert.AreEqual(0, editor.SelectionLength);
+		Assert.AreEqual(2, editor.Document.GetLineByOffset(editor.CaretOffset).LineNumber);
+	}
+
+	[TestMethod]
+	public void TryMoveCaretToPointInTextView_PointOverAMargin_ReturnsFalseAndLeavesTheCaret()
+	{
+		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
+		editor.ShowLineNumbers = true;
+		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
+
+		bool moved = TextEditorNavigationExtensions.TryMoveCaretToPointInTextView(editor, PointOverLine(editor, lineNumber: 2, offsetX: -4.0));
+
+		Assert.IsFalse(moved);
+		Assert.AreEqual(0, editor.CaretOffset);
+	}
+
+	[TestMethod]
+	public void TryMoveCaretToPointInTextView_PointOutsideTheEditor_ReturnsFalseAndLeavesTheCaret()
+	{
+		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
+		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
+
+		bool moved = TextEditorNavigationExtensions.TryMoveCaretToPointInTextView(editor, new Point(-50.0, -50.0));
+
+		Assert.IsFalse(moved);
+		Assert.AreEqual(0, editor.CaretOffset);
+	}
+
+	[TestMethod]
+	public void TryMoveCaretToPointInTextView_UnhostedEditor_ReturnsFalse()
+	{
+		TextEditor editor = TestHost.CreateEditor("abc");
+
+		bool moved = TextEditorNavigationExtensions.TryMoveCaretToPointInTextView(editor, new Point(2.0, 2.0));
+
+		Assert.IsFalse(moved);
+		Assert.AreEqual(0, editor.CaretOffset);
+	}
+
+	[TestMethod]
 	public void TryGetOffsetFromPoint_UnhostedEditor_ReturnsFalse()
 	{
 		// An editor that was never laid out has no visual lines to map against; the documented
@@ -320,5 +373,20 @@ public sealed class TextEditorNavigationExtensionsTests
 		bool moved = editor.TryMoveCaretToPoint(new Point(0.0, 0.0));
 
 		Assert.IsFalse(moved);
+	}
+
+	/// <summary>
+	/// The point of the editor <paramref name="offsetX"/> units right of the left edge of the text view, two units inside the first row of
+	/// a line. A negative offset lies over the margins left of the text view.
+	/// </summary>
+	private static Point PointOverLine(TextEditor editor, int lineNumber, double offsetX)
+	{
+		Assert.IsNotEmpty(editor.TextArea.TextView.VisualLines);
+
+		VisualLine line = editor.TextArea.TextView.VisualLines.First(visualLine => visualLine.FirstDocumentLine.LineNumber == lineNumber);
+		Point textViewOrigin = TestHost.TranslatePointTo(editor.TextArea.TextView, new Point(0.0, 0.0), editor);
+		double lineTop = line.GetTextLineVisualYPosition(line.TextLines[0], VisualYPosition.TextTop);
+
+		return new Point(textViewOrigin.X + offsetX, textViewOrigin.Y + lineTop + 2.0);
 	}
 }

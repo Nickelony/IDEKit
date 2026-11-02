@@ -61,6 +61,29 @@ public sealed class TextEditorNavigationExtensionsPointerTests
 	}
 
 	[TestMethod]
+	public void TryMoveCaretToPointerPosition_PointerOverAMargin_ReturnsFalseAndLeavesTheCaret()
+	{
+		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
+		editor.ShowLineNumbers = true;
+		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
+
+		Assert.IsNotEmpty(editor.TextArea.TextView.VisualLines);
+
+		VisualLine secondLine = editor.TextArea.TextView.VisualLines.First(line => line.FirstDocumentLine.LineNumber == 2);
+
+		Point textViewOrigin = TestHost.TranslatePointTo(editor.TextArea.TextView, new Point(0.0, 0.0), editor);
+		double lineTop = secondLine.GetTextLineVisualYPosition(secondLine.TextLines[0], VisualYPosition.TextTop);
+
+		bool moved = TextEditorNavigationExtensions.TryMoveCaretToPointerPosition(
+			editor,
+			_ => new Point(textViewOrigin.X - 4.0, textViewOrigin.Y + lineTop + 2.0)
+		);
+
+		Assert.IsFalse(moved);
+		Assert.AreEqual(0, editor.CaretOffset);
+	}
+
+	[TestMethod]
 	public void TryMoveCaretToPointerPosition_ResolverReportsNoPointer_ReturnsFalse()
 	{
 		TextEditor editor = TestHost.CreateEditor("abc");

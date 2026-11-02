@@ -7,7 +7,8 @@ Two examples are the completion tooltip, which only the WPF binding exposes (que
 `CompletionPresenter.IsTooltipSupported`; see
 [tooltip availability](EditorLanguageFeaturesGuide.md#tooltip-availability)), and
 `TextEditorNavigationExtensions.TryMoveCaretToMousePosition`, which reads the ambient mouse position in WPF and takes
-the `PointerEventArgs` that carries the position in Avalonia. The wiring below reads the same in either.
+the `PointerEventArgs` that carries the position in Avalonia. Both move the caret only for a position inside the text
+view, so a pointer over a margin or a scroll bar leaves it. The wiring below reads the same in either.
 
 The sample hosts wire these services to a running editor: see
 [`SampleEditingFeatures`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Editing/SampleEditingFeatures.cs) for typing assistance and
