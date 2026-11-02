@@ -110,7 +110,7 @@ internal sealed class ProtocolSender
 			_tryMarkConnectionUnhealthy(session.ConnectionGeneration);
 			LogConnectionOperationFailure(operationKind: "request", method, connectionGeneration: session.ConnectionGeneration, exception);
 
-			throw new LanguageServerConnectionUnavailableException(innerException: exception, message: null);
+			throw new LanguageServerConnectionUnavailableException(innerException: session.ServerOutputFailure ?? exception, message: null);
 		}
 		catch (RemoteInvocationException exception)
 		{
@@ -286,7 +286,7 @@ internal sealed class ProtocolSender
 			_tryMarkConnectionUnhealthy(session.ConnectionGeneration);
 			LogConnectionOperationFailure(operationKind: "notification", method, connectionGeneration: session.ConnectionGeneration, exception);
 
-			throw new LanguageServerConnectionUnavailableException(innerException: exception, message: null);
+			throw new LanguageServerConnectionUnavailableException(innerException: session.ServerOutputFailure ?? exception, message: null);
 		}
 		catch (Exception exception)
 		{

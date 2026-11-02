@@ -463,7 +463,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		if (string.IsNullOrWhiteSpace(serverExecutablePath))
 			return (null, null);
 
-		var specification = ClientSpecification.From(profile);
+		var specification = ClientSpecification.From(profile, providerOptions);
 
 		LanguageServerClientHooks? clientHooks = hooks is null
 			? null

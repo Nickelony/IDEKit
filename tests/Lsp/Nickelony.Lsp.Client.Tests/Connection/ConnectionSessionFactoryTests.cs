@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
@@ -19,9 +20,15 @@ public sealed class ConnectionSessionFactoryTests
 			settingsSnapshotCache: host.SettingsCache,
 			standardErrorReader: host.StandardErrorReader,
 			handleProcessExited: failures.HandleProcessExited,
-			handleJsonRpcDisconnected: failures.HandleJsonRpcDisconnected
+			handleJsonRpcDisconnected: failures.HandleJsonRpcDisconnected,
+			handleServerOutputLimit: failures.HandleServerOutputLimit
 		);
 	}
+
+	private static ServerOutputOptions StandardErrorBound(int maximum) => ServerOutputOptions.Default with { StandardErrorLineCharactersMaximum = maximum };
+
+	private static ClientCollaboratorTestHost HostWithStandardErrorBound(int maximum) =>
+		new(options: LanguageServerClientOptions.Default with { ServerOutput = StandardErrorBound(maximum) });
 
 	private static async Task AssertDisposedAsync(ConnectionSession session) =>
 		await ((RecordingLanguageServerConnection)session.Connection).Disposed.WaitAsync(TestPolling.DefaultTimeout).ConfigureAwait(false);
@@ -153,6 +160,80 @@ public sealed class ConnectionSessionFactoryTests
 	}
 
 	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public async Task Start_WhenAStandardErrorLineOutgrowsItsBound_HandsTheFailureToTheLimitHandler()
+	{
+		using Process process = ProcessTestHelpers.StartProcessThatWritesToStandardError(new string('e', 64));
+
+		var failures = new RecordingFailureHandlers();
+
+		ConnectionSessionFactory factory = CreateFactory(HostWithStandardErrorBound(20), failures);
+		ConnectionSession session = factory.Create(new RecordingLanguageServerConnection(new MemoryStream(), Stream.Null, process));
+
+		factory.Configure(session);
+		factory.Start(session);
+
+		(ConnectionSession limitedSession, ServerOutputLimitException failure) = await failures
+			.ServerOutputLimit.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)
+			.ConfigureAwait(false);
+
+		Assert.AreSame(session, limitedSession);
+		Assert.Contains(nameof(ServerOutputOptions.StandardErrorLineCharactersMaximum), failure.Message);
+
+		session.JsonRpc?.Dispose();
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public async Task Start_WhenAStandardErrorLineOutgrowsItsBoundUnderTheComposition_DetachesRaisesUnavailableAndDisposes()
+	{
+		using Process process = ProcessTestHelpers.StartProcessThatWritesToStandardError(new string('e', 64));
+		using var logger = new RecordingLogger(LogLevel.Warning);
+
+		var host = new ClientCollaboratorTestHost(logger, options: LanguageServerClientOptions.Default with { ServerOutput = StandardErrorBound(20) });
+		using var serverOutput = new GatedReadStream();
+		ConnectionSession session = host.SessionFactory.Create(new RecordingLanguageServerConnection(serverOutput, Stream.Null, process));
+
+		host.SessionFactory.Configure(session);
+		host.MakeReady(session);
+		host.SessionFactory.Start(session);
+
+		await TestPolling
+			.UntilAsync(() => host.UnavailableRaises.Count == 1, TestPolling.DefaultTimeout, "The supervisor never saw the standard-error bound.")
+			.ConfigureAwait(false);
+
+		Assert.IsNull(host.State.ActiveSession);
+
+		Assert.Contains(
+			log => log.StartsWith("Error|", StringComparison.Ordinal) && log.Contains(nameof(ServerOutputOptions.StandardErrorLineCharactersMaximum), StringComparison.Ordinal),
+			logger.Logs,
+			string.Join(Environment.NewLine, logger.Logs)
+		);
+
+		await AssertDisposedAsync(session).ConfigureAwait(false);
+	}
+
+	[TestMethod]
+	public async Task CreateMessageHandler_ForAFrameThatAnnouncesMoreBytesThanTheBound_FailsTheReadWithTheBoundNamed()
+	{
+		var host = new ClientCollaboratorTestHost(
+			options: LanguageServerClientOptions.Default with
+			{
+				ServerOutput = ServerOutputOptions.Default with { FrameBytesMaximum = 100 },
+			}
+		);
+
+		using var announcement = new MemoryStream(Encoding.ASCII.GetBytes("Content-Length: 1000\r\n\r\n"));
+		using HeaderDelimitedMessageHandler handler = host.SessionFactory.CreateMessageHandler(Stream.Null, announcement, connectionGeneration: 1);
+
+		ServerOutputLimitException failure = await Assert
+			.ThrowsExactlyAsync<ServerOutputLimitException>(async () => await handler.ReadAsync(TestContext.CancellationToken).ConfigureAwait(false))
+			.ConfigureAwait(false);
+
+		Assert.Contains(nameof(ServerOutputOptions.FrameBytesMaximum), failure.Message);
+	}
+
+	[TestMethod]
 	public void Start_WithoutAJsonRpcInstance_ThrowsInvalidOperationException()
 	{
 		var host = new ClientCollaboratorTestHost();
@@ -276,13 +357,22 @@ public sealed class ConnectionSessionFactoryTests
 			TaskCreationOptions.RunContinuationsAsynchronously
 		);
 
+		private readonly TaskCompletionSource<(ConnectionSession Session, ServerOutputLimitException Failure)> _serverOutputLimit = new(
+			TaskCreationOptions.RunContinuationsAsynchronously
+		);
+
 		public Task<ConnectionSession> ProcessExited => _processExited.Task;
 
 		public Task<(ConnectionSession Session, JsonRpcDisconnectedEventArgs EventArgs)> Disconnected => _disconnected.Task;
+
+		public Task<(ConnectionSession Session, ServerOutputLimitException Failure)> ServerOutputLimit => _serverOutputLimit.Task;
 
 		public void HandleProcessExited(ConnectionSession session) => _processExited.TrySetResult(session);
 
 		public void HandleJsonRpcDisconnected(ConnectionSession session, JsonRpcDisconnectedEventArgs eventArgs) =>
 			_disconnected.TrySetResult((session, eventArgs));
+
+		public void HandleServerOutputLimit(ConnectionSession session, ServerOutputLimitException failure) =>
+			_serverOutputLimit.TrySetResult((session, failure));
 	}
 }

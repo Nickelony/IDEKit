@@ -51,8 +51,11 @@ runtime attaches to the pipe consumes the mark and decodes with the encoding the
 UTF-16 mark wins over the configured `StandardOutputEncoding` or `StandardErrorEncoding`, and the text never
 starts with U+FEFF.
 
-A configured capture bound is applied while the process runs: the excess is discarded, the pipe keeps being
-drained, and a truncation flag reports that the text may be incomplete.
+Each stream is bounded by default, so a tool that floods its output cannot grow the capture without limit.
+`MaxCapturedCharactersPerStream` sets the bound and `null` removes it. The bound applies while the process
+runs: the excess is discarded, the pipe keeps being drained, the process keeps running, and
+`StandardOutputTruncated` or `StandardErrorTruncated` reports that the text is incomplete. A host that runs a tool
+whose output can pass the default and needs all of it removes the bound.
 
 Each redirected stream is drained until the child closes it, so a quiet child keeps its drain pending while the process runs.
 The runtime's redirected pipes are synchronous, so each pending drain parks one thread-pool thread for as long

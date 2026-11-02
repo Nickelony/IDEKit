@@ -252,7 +252,9 @@ internal sealed class StartupCoordinator
 				await _sessionTeardown.DisposeSessionAsync(startedSession).ConfigureAwait(false);
 
 			await _sessionSupervisor.DisposeActiveSessionAsync().ConfigureAwait(false);
-			return LanguageServerStartupResult.Failed(exception);
+
+			// A server that exceeded a bound ended its own session, so the loss the handshake met is the symptom and the bound is the cause.
+			return LanguageServerStartupResult.Failed(startedSession?.ServerOutputFailure ?? exception);
 		}
 		finally
 		{

@@ -144,6 +144,93 @@ public sealed class ConnectionSessionSupervisorTests
 	}
 
 	[TestMethod]
+	public void HandleJsonRpcDisconnected_AfterTheServerExceededABound_LogsAnErrorThatNamesTheBound()
+	{
+		using var logger = new RecordingLogger(LogLevel.Warning);
+		var host = new ClientCollaboratorTestHost(logger);
+
+		ConnectionSession session = ConnectionSessionTestHelpers.CreateSessionWithoutJsonRpc(generation: 1, process: null);
+		host.MakeReady(session);
+
+		host.Supervisor.HandleJsonRpcDisconnected(
+			session,
+			new JsonRpcDisconnectedEventArgs(
+				"The read failed.",
+				DisconnectedReason.StreamError,
+				new ServerOutputLimitException("The frame passed the FrameBytesMaximum of 100 bytes.")
+			)
+		);
+
+		Assert.AreSequenceEqual([1], [.. host.UnavailableRaises]);
+
+		Assert.Contains(
+			static log => log.StartsWith("Error|", StringComparison.Ordinal) && log.Contains("passed the FrameBytesMaximum of 100 bytes", StringComparison.Ordinal),
+			logger.Logs
+		);
+
+		Assert.DoesNotContain(static log => log.StartsWith("Warn|", StringComparison.Ordinal), logger.Logs);
+	}
+
+	[TestMethod]
+	public async Task HandleServerOutputLimit_ForTheReadyActiveSession_RecordsTheFailureDetachesRaisesUnavailableAndDisposes()
+	{
+		using var logger = new RecordingLogger(LogLevel.Warning);
+		var host = new ClientCollaboratorTestHost(logger);
+
+		ConnectionSession session = ConnectionSessionTestHelpers.CreateSessionWithoutJsonRpc(generation: 1, process: null);
+		var failure = new ServerOutputLimitException("A standard-error line passed the StandardErrorLineCharactersMaximum of 20.");
+
+		host.MakeReady(session);
+		host.Supervisor.HandleServerOutputLimit(session, failure);
+
+		Assert.AreSame(failure, session.ServerOutputFailure);
+		Assert.IsNull(host.State.ActiveSession);
+		Assert.AreSequenceEqual([1], [.. host.UnavailableRaises]);
+
+		Assert.Contains(
+			static log => log.StartsWith("Error|", StringComparison.Ordinal) && log.Contains("StandardErrorLineCharactersMaximum", StringComparison.Ordinal),
+			logger.Logs
+		);
+
+		await AssertDisposedAsync(session).ConfigureAwait(false);
+	}
+
+	[TestMethod]
+	public void HandleServerOutputLimit_ForASessionThatIsNotActive_ChangesNothingButKeepsTheFailure()
+	{
+		var host = new ClientCollaboratorTestHost();
+
+		ConnectionSession stale = ConnectionSessionTestHelpers.CreateSessionWithoutJsonRpc(generation: 1, process: null);
+		ConnectionSession current = ConnectionSessionTestHelpers.CreateSessionWithoutJsonRpc(generation: 2, process: null);
+
+		host.MakeReady(current);
+
+		host.Supervisor.HandleServerOutputLimit(stale, new ServerOutputLimitException("A line passed its bound."));
+
+		Assert.AreSame(current, host.State.ActiveSession);
+		Assert.IsTrue(host.State.IsReady);
+		Assert.IsEmpty(host.UnavailableRaises);
+		Assert.IsNotNull(stale.ServerOutputFailure);
+		Assert.IsNull(current.ServerOutputFailure);
+	}
+
+	[TestMethod]
+	public void HandleServerOutputLimit_DuringClientDisposal_DetachesQuietly()
+	{
+		using var logger = new RecordingLogger(LogLevel.Warning);
+		var host = new ClientCollaboratorTestHost(logger);
+
+		ConnectionSession session = ConnectionSessionTestHelpers.CreateSessionWithoutJsonRpc(generation: 1, process: null);
+		host.MakeReady(session);
+		_ = host.Lifetime.BeginDisposeAsync(static () => Task.CompletedTask);
+
+		host.Supervisor.HandleServerOutputLimit(session, new ServerOutputLimitException("A line passed its bound."));
+
+		Assert.IsNull(host.State.ActiveSession);
+		Assert.IsEmpty(logger.Logs);
+	}
+
+	[TestMethod]
 	public async Task HandleProcessExited_ForTheReadyActiveSession_DetachesRaisesUnavailableAndDisposesInTheBackground()
 	{
 		using var logger = new RecordingLogger(LogLevel.Warning);

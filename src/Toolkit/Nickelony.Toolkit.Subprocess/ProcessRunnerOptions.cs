@@ -7,8 +7,8 @@ namespace Nickelony.Toolkit.Subprocess;
 /// <remarks>
 /// <para>
 /// A host can shorten a grace period to keep a tool integration responsive; the run then reports more exits as unobserved
-/// and more output as unavailable, because the runner never waits past the configured period. A host can also bound the capture so a flooding tool
-/// cannot exhaust memory while it runs.
+/// and more output as unavailable, because the runner never waits past the configured period. The capture is bounded by default so a flooding tool
+/// cannot exhaust memory while it runs, and a host raises the bound or removes it.
 /// </para>
 /// <para>
 /// The options type carries no diagnostic callback or logging dependency. A difficulty the runner
@@ -45,10 +45,13 @@ public sealed record ProcessRunnerOptions
 		init => _outputDrainGracePeriod = ValidateGracePeriod(value, nameof(OutputDrainGracePeriod));
 	}
 
-	private readonly int? _maxCapturedCharactersPerStream;
+	private const int DefaultMaxCapturedCharactersPerStream = 100_000_000;
+
+	private readonly int? _maxCapturedCharactersPerStream = DefaultMaxCapturedCharactersPerStream;
 
 	/// <summary>
-	/// The maximum number of characters captured from each redirected stream, or <see langword="null"/> when the capture is unbounded.
+	/// The maximum number of characters captured from each redirected stream; defaults to 100 million, and <see langword="null"/> captures
+	/// without a bound.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
 	/// <remarks>
@@ -58,8 +61,9 @@ public sealed record ProcessRunnerOptions
 	/// at most the bound, and output of exactly the bound length is not truncated.
 	/// </para>
 	/// <para>
-	/// The default is <see langword="null"/>, so a host that does not set the bound keeps the whole capture. Zero captures nothing and reports
-	/// any output as truncated.
+	/// A capture at the default holds about 200 MB of text per stream, and about twice that while the run builds its result, so a host that
+	/// wants less memory sets a smaller bound, and a host that runs a tool with larger output and needs all of it sets <see langword="null"/>.
+	/// Zero captures nothing and reports any output as truncated.
 	/// </para>
 	/// </remarks>
 	public int? MaxCapturedCharactersPerStream

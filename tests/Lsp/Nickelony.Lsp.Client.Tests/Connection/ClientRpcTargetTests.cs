@@ -17,14 +17,15 @@ public sealed class ClientRpcTargetTests
 	{
 		private bool _gateOpen = true;
 
-		internal TestHost(LogLevel logLevel = LogLevel.Debug)
+		internal TestHost(LogLevel logLevel = LogLevel.Debug, ServerOutputOptions? serverOutput = null)
 		{
 			Logger = new RecordingLogger(logLevel);
 
 			Host = new ClientCollaboratorTestHost(
 				Logger,
 				canAcceptServerMessagesForGeneration: generation => _gateOpen && generation == Generation,
-				settingsFactory: static () => s_settings.DeepClone()
+				settingsFactory: static () => s_settings.DeepClone(),
+				options: LanguageServerClientOptions.Default with { ServerOutput = serverOutput ?? ServerOutputOptions.Default }
 			);
 
 			Target = new ClientRpcTarget(
@@ -361,6 +362,52 @@ public sealed class ClientRpcTargetTests
 		fixture.Target.LogMessage(new WindowMessageParams(Type: null, "from the server"));
 
 		Assert.Contains("Debug|[LS window/logMessage] from the server|", fixture.Logger.Logs);
+	}
+
+	[TestMethod]
+	public void LogMessage_PastTheLoggedTextBound_LogsTheCutTextAndStatesTheCut()
+	{
+		using var fixture = new TestHost(serverOutput: ServerOutputOptions.Default with { LoggedTextCharactersMaximum = 10 });
+
+		fixture.Target.LogMessage(new WindowMessageParams(MessageType.Information, "0123456789-and-the-rest"));
+
+		Assert.Contains(
+			log =>
+				log.StartsWith("Info|[LS window/logMessage] 0123456789 [cut: 23 characters, ", StringComparison.Ordinal)
+				&& log.Contains(nameof(ServerOutputOptions.LoggedTextCharactersMaximum) + " is 10]", StringComparison.Ordinal)
+				&& !log.Contains("and-the-rest", StringComparison.Ordinal),
+
+			fixture.Logger.Logs,
+			string.Join(Environment.NewLine, fixture.Logger.Logs)
+		);
+	}
+
+	[TestMethod]
+	public void LogMessage_WithNoLoggedTextBound_LogsTheWholeText()
+	{
+		using var fixture = new TestHost(serverOutput: ServerOutputOptions.Default with { LoggedTextCharactersMaximum = null });
+
+		string text = new('m', 200_000);
+
+		fixture.Target.LogMessage(new WindowMessageParams(MessageType.Warning, text));
+
+		Assert.Contains($"Warn|[LS window/logMessage] {text}|", fixture.Logger.Logs);
+	}
+
+	[TestMethod]
+	public void RegisterCapability_PastTheLoggedTextBound_CutsTheNamesTheServerSent()
+	{
+		using var fixture = new TestHost(serverOutput: ServerOutputOptions.Default with { LoggedTextCharactersMaximum = 8 });
+
+		fixture.Target.RegisterCapability(
+			new CapabilityRegistrationParams([new CapabilityRegistrationPayload("reg-1", "textDocument/some-very-long-method-name")])
+		);
+
+		Assert.Contains(
+			log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("textDocu [cut: 39 characters", StringComparison.Ordinal),
+			fixture.Logger.Logs,
+			string.Join(Environment.NewLine, fixture.Logger.Logs)
+		);
 	}
 
 	[TestMethod]

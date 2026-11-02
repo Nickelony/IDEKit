@@ -75,9 +75,15 @@ public sealed partial class LanguageServerClientTests
 		var session = new ConnectionSession(connectionGeneration: generation, process, readStream: serverOutputStream, writeStream: serverInputStream)
 		{
 			Connection = connection ?? new RecordingLanguageServerConnection(serverOutputStream, serverInputStream, process),
-			MessageHandler = client.Composition.SessionFactory.CreateMessageHandler(serverInputStream, serverOutputStream, generation),
 			RpcTarget = client.Composition.SessionFactory.CreateRpcTarget(generation),
 		};
+
+		session.MessageHandler = client.Composition.SessionFactory.CreateMessageHandler(
+			serverInputStream,
+			serverOutputStream,
+			generation,
+			limitExceeded: session.RecordServerOutputFailure
+		);
 
 		JsonRpc jsonRpc = client.Composition.SessionFactory.CreateJsonRpc(session);
 		session.JsonRpc = jsonRpc;

@@ -95,6 +95,33 @@ internal sealed class ConnectionSessionSupervisor
 		}
 	}
 
+	/// <summary>Ends the session of a server whose standard error outgrew its line bound.</summary>
+	/// <param name="session">The session whose standard-error line exceeded the bound.</param>
+	/// <param name="exception">The failure, whose message names the bound.</param>
+	internal void HandleServerOutputLimit(ConnectionSession session, ServerOutputLimitException exception)
+	{
+		session.RecordServerOutputFailure(exception);
+
+		if (!_connectionState.TryDetachSpecificActiveSession(session, out bool wasReady))
+		{
+			_logger.LogDebug(
+				exception,
+				"Ignoring the output bound failure of stale language server connection generation {Generation}.",
+				session.ConnectionGeneration
+			);
+
+			return;
+		}
+
+		if (wasReady)
+			_raiseConnectionUnavailable(session.ConnectionGeneration);
+
+		_failedSessionDispatcher.Dispatch(session, "output bound");
+
+		if (!_lifetime.IsDisposed)
+			LogServerOutputLimit(session, exception);
+	}
+
 	/// <summary>Handles the disconnection of the active session's JSON-RPC instance.</summary>
 	/// <param name="session">The disconnected session.</param>
 	/// <param name="eventArgs">The disconnect event arguments.</param>
@@ -144,6 +171,12 @@ internal sealed class ConnectionSessionSupervisor
 
 		Exception? exception = eventArgs.Exception;
 
+		if (exception is ServerOutputLimitException limitException)
+		{
+			LogServerOutputLimit(session, limitException);
+			return;
+		}
+
 		if (exception is not null)
 		{
 			_logger.LogWarning(
@@ -169,6 +202,22 @@ internal sealed class ConnectionSessionSupervisor
 		);
 
 		_standardErrorReader.LogRecentContext(session, "Unexpected JSON-RPC disconnect");
+	}
+
+	/// <summary>Logs the end of a session whose server exceeded a bound, with the message that names the bound.</summary>
+	/// <param name="session">The ended session.</param>
+	/// <param name="exception">The failure.</param>
+	private void LogServerOutputLimit(ConnectionSession session, ServerOutputLimitException exception)
+	{
+		_logger.LogError(
+			exception,
+			"Language server connection generation {Generation} for workspace '{Workspace}' ended: {Failure} The host will recreate the session on the next startup attempt.",
+			session.ConnectionGeneration,
+			_workspaceRootsDisplayText,
+			exception.Message
+		);
+
+		_standardErrorReader.LogRecentContext(session, "Server output bound");
 	}
 
 	/// <summary>Tries to read the exit code for a process that may already be disposed.</summary>

@@ -23,6 +23,8 @@ internal sealed class ConnectionSessionFactory
 	private readonly ILogger _logger;
 	private readonly Action<ConnectionSession> _handleProcessExited;
 	private readonly Action<ConnectionSession, JsonRpcDisconnectedEventArgs> _handleJsonRpcDisconnected;
+	private readonly Action<ConnectionSession, ServerOutputLimitException> _handleServerOutputLimit;
+	private readonly int? _frameBytesMaximum;
 
 	private readonly Lazy<JsonSerializerOptions> _serializerOptions;
 
@@ -32,13 +34,15 @@ internal sealed class ConnectionSessionFactory
 	/// <param name="standardErrorReader">Reads the standard error of the started sessions.</param>
 	/// <param name="handleProcessExited">Handles the exit of the server process of a configured session.</param>
 	/// <param name="handleJsonRpcDisconnected">Handles the disconnection of the JSON-RPC instance of a configured session.</param>
+	/// <param name="handleServerOutputLimit">Handles a server of a started session that exceeds a bound while the standard-error reader reads it.</param>
 	internal ConnectionSessionFactory(
 		ConnectionCollaboratorContext context,
 		ServerMessageRouter serverMessageRouter,
 		SettingsSnapshotCache settingsSnapshotCache,
 		StandardErrorReader standardErrorReader,
 		Action<ConnectionSession> handleProcessExited,
-		Action<ConnectionSession, JsonRpcDisconnectedEventArgs> handleJsonRpcDisconnected
+		Action<ConnectionSession, JsonRpcDisconnectedEventArgs> handleJsonRpcDisconnected,
+		Action<ConnectionSession, ServerOutputLimitException> handleServerOutputLimit
 	)
 	{
 		_context = context;
@@ -49,6 +53,8 @@ internal sealed class ConnectionSessionFactory
 		_logger = context.Logger;
 		_handleProcessExited = handleProcessExited;
 		_handleJsonRpcDisconnected = handleJsonRpcDisconnected;
+		_handleServerOutputLimit = handleServerOutputLimit;
+		_frameBytesMaximum = context.ServerOutput.FrameBytesMaximum;
 		_serializerOptions = new Lazy<JsonSerializerOptions>(() => LspSerialization.ForMessages(_logger));
 	}
 
@@ -75,7 +81,12 @@ internal sealed class ConnectionSessionFactory
 	{
 		Process? process = session.Process;
 
-		session.MessageHandler = CreateMessageHandler(session.WriteStream, session.ReadStream, session.ConnectionGeneration);
+		session.MessageHandler = CreateMessageHandler(
+			session.WriteStream,
+			session.ReadStream,
+			session.ConnectionGeneration,
+			limitExceeded: session.RecordServerOutputFailure
+		);
 		session.RpcTarget = CreateRpcTarget(session.ConnectionGeneration);
 		session.JsonRpc = CreateJsonRpc(session);
 		session.RpcCompletionTask = session.JsonRpc.Completion;
@@ -106,24 +117,33 @@ internal sealed class ConnectionSessionFactory
 			session.JsonRpc ?? throw new InvalidOperationException("The language server connection session is missing a JSON-RPC instance.");
 
 		jsonRpc.StartListening();
-		session.StandardErrorLoopTask = _standardErrorReader.Start(session);
+		session.StandardErrorLoopTask = _standardErrorReader.Start(session, limitExceeded: exception => _handleServerOutputLimit(session, exception));
 	}
 
 	/// <summary>Creates the JSON-RPC message handler for the connection streams.</summary>
 	/// <param name="writeStream">The writable stream carrying host requests to the server.</param>
 	/// <param name="readStream">The readable stream carrying server responses back to the host.</param>
 	/// <param name="connectionGeneration">The connection generation that the handler's failure logs name.</param>
+	/// <param name="limitExceeded">Receives the failure of a frame past the bound before the read fails with it, or <see langword="null"/> for none.</param>
 	/// <remarks>
 	/// A single undecodable server frame cannot fault the connection, and the handler leaves both streams open for the connection to release.
-	/// The options are built once per client by <see cref="LspSerialization.ForMessages"/> and reused for every session.
+	/// The options are built once per client by <see cref="LspSerialization.ForMessages"/> and reused for every session. A frame past
+	/// <see cref="ServerOutputOptions.FrameBytesMaximum"/> faults the connection before the handler buffers its content.
 	/// </remarks>
-	internal TolerantHeaderDelimitedMessageHandler CreateMessageHandler(Stream writeStream, Stream readStream, long connectionGeneration)
+	internal TolerantHeaderDelimitedMessageHandler CreateMessageHandler(
+		Stream writeStream,
+		Stream readStream,
+		long connectionGeneration,
+		Action<ServerOutputLimitException>? limitExceeded = null
+	)
 	{
 		var formatter = new TolerantSystemTextJsonFormatter { JsonSerializerOptions = _serializerOptions.Value };
 
+		Stream boundedReadStream = _frameBytesMaximum is { } maximum ? new FrameBoundedReadStream(readStream, maximum, limitExceeded) : readStream;
+
 		// The tolerant handler keeps one undecodable server frame (for example a "params" string) from faulting the
 		// whole connection; see its documentation for the exact recovery scope.
-		return new TolerantHeaderDelimitedMessageHandler(writeStream, readStream, formatter, connectionGeneration, logger: _logger);
+		return new TolerantHeaderDelimitedMessageHandler(writeStream, boundedReadStream, formatter, connectionGeneration, logger: _logger);
 	}
 
 	/// <summary>Creates the JSON-RPC instance bound to the supplied session.</summary>

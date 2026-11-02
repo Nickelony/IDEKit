@@ -29,6 +29,76 @@ public sealed class StandardErrorReaderTests
 
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
+	public async Task Start_PastTheLoggedTextBound_LogsTheCutLineAndKeepsTheSessionRunning()
+	{
+		using var logger = new RecordingLogger(LogLevel.Debug);
+
+		using Process process = ProcessTestHelpers.StartProcessThatWritesToStandardError("0123456789abcdefghij");
+
+		await process.WaitForExitAsync().ConfigureAwait(false);
+
+		var fixture = new SessionTeardownTestHost(logger, serverOutput: ServerOutputOptions.Default with { LoggedTextCharactersMaximum = 10 });
+		ConnectionSession session = ConnectionSessionTestHelpers.CreateSessionWithoutJsonRpc(generation: 1, process);
+
+		await fixture.StandardErrorReader.Start(session).WaitAsync(TestPolling.DefaultTimeout).ConfigureAwait(false);
+
+		Assert.Contains(
+			log =>
+				log.StartsWith("Debug|[LS stderr] 0123456789 [cut: ", StringComparison.Ordinal)
+				&& log.Contains(nameof(ServerOutputOptions.LoggedTextCharactersMaximum) + " is 10]", StringComparison.Ordinal),
+
+			logger.Logs,
+			string.Join(Environment.NewLine, logger.Logs)
+		);
+
+		Assert.DoesNotContain(log => log.Contains("abcdefghij", StringComparison.Ordinal), logger.Logs);
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public async Task Start_WhenALineOutgrowsItsBound_HandsTheFailureToTheCallerAndStopsReading()
+	{
+		using var logger = new RecordingLogger(LogLevel.Debug);
+
+		using Process process = ProcessTestHelpers.StartProcessThatWritesToStandardError("short", new string('x', 64), "after");
+
+		await process.WaitForExitAsync().ConfigureAwait(false);
+
+		var fixture = new SessionTeardownTestHost(logger, serverOutput: ServerOutputOptions.Default with { StandardErrorLineCharactersMaximum = 20 });
+		ConnectionSession session = ConnectionSessionTestHelpers.CreateSessionWithoutJsonRpc(generation: 1, process);
+
+		ServerOutputLimitException? failure = null;
+
+		await fixture.StandardErrorReader.Start(session, limitExceeded: exception => failure = exception).WaitAsync(TestPolling.DefaultTimeout).ConfigureAwait(false);
+
+		Assert.IsNotNull(failure);
+		Assert.Contains(nameof(ServerOutputOptions.StandardErrorLineCharactersMaximum), failure.Message);
+		Assert.AreEqual("short", session.GetRecentStandardErrorSummary());
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public async Task Start_WithNoLineBound_ReadsALineOfAnyLength()
+	{
+		using var logger = new RecordingLogger(LogLevel.Debug);
+
+		// The line is longer than the pipe buffer, so the process finishes writing only while the reader drains it.
+		using Process process = ProcessTestHelpers.StartProcessThatWritesToStandardError(new string('x', 5000));
+
+		var fixture = new SessionTeardownTestHost(
+			logger,
+			serverOutput: ServerOutputOptions.Default with { StandardErrorLineCharactersMaximum = null, LoggedTextCharactersMaximum = null }
+		);
+
+		ConnectionSession session = ConnectionSessionTestHelpers.CreateSessionWithoutJsonRpc(generation: 1, process);
+
+		await fixture.StandardErrorReader.Start(session).WaitAsync(TestPolling.DefaultTimeout).ConfigureAwait(false);
+
+		Assert.Contains(log => log.Contains(new string('x', 5000), StringComparison.Ordinal), logger.Logs);
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
 	public async Task Start_WhenTheClientWasDisposed_ReadsNothing()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);

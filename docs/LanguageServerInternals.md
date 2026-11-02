@@ -101,6 +101,23 @@ exit or disconnect failure logs the kept lines in one warning, joined with ` | `
 
 No public member returns these lines. `ConnectionSession` is internal, so a host reads them only in its logs.
 
+### Bounds on server output
+
+`BoundedLineReader` reads the standard error, so a line that passes `StandardErrorLineCharactersMaximum` without a
+line break fails the read instead of growing one string. `ConnectionSessionFactory.CreateMessageHandler` wraps the
+read stream of the connection in a `FrameBoundedReadStream`, which tracks the header lines of each frame as the
+bytes pass and throws as soon as the announced size, header block included, passes `FrameBytesMaximum`. The message
+handler has buffered the header block and one read by then, and no content. Both failures are a
+`ServerOutputLimitException`, an `IOException` whose message names the option.
+
+`ConnectionSession.ServerOutputFailure` keeps the first such failure, and the stream records it before it throws,
+so a request or a startup attempt that fails with the loss of the connection reports the bound as its cause:
+`ProtocolSender` passes it as the inner exception of the `LanguageServerConnectionUnavailableException`, and
+`StartupCoordinator` returns it as the `Failure` of the start. A frame failure arrives at the supervisor as the
+JSON-RPC disconnect that carries it, and a line failure as `HandleServerOutputLimit`, which detaches and disposes
+the session as a disconnect does. Both log at error level. `LoggedServerText.Cut` cuts the server text of a log line
+to `LoggedTextCharactersMaximum` and appends the length it cut.
+
 ### `ConnectionState`
 
 `ConnectionState` publishes the immutable capability snapshot the public surface reads. The snapshot carries a

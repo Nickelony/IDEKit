@@ -65,6 +65,29 @@ public sealed class ProcessRunnerRealProcessTests
 
 	[TestMethod]
 	[Timeout(30_000, CooperativeCancellation = true)]
+	public void Run_RealProcessWithTheBoundRemoved_CapturesEveryCharacterWithoutTruncation()
+	{
+		var runner = new ProcessRunner(new ProcessRunnerOptions { MaxCapturedCharactersPerStream = null });
+
+		ProcessRunResult result = runner.Run(
+			TestRequests.Default with
+			{
+				FileName = TestCommands.ShellFileName,
+				RawArguments = TestCommands.Echo("0123456789"),
+				RedirectStandardOutput = true,
+				Timeout = TimeSpan.FromSeconds(30),
+			},
+
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(ProcessRunOutcome.Exited, result.Outcome);
+		Assert.AreEqual("0123456789", result.StandardOutput?.Trim());
+		Assert.IsFalse(result.StandardOutputTruncated);
+	}
+
+	[TestMethod]
+	[Timeout(30_000, CooperativeCancellation = true)]
 	public void Run_RealProcessTimeout_TerminatesAndConfirmsTheExit()
 	{
 		var runner = new ProcessRunner();

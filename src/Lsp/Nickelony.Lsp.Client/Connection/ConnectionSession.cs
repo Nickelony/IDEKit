@@ -12,6 +12,8 @@ internal sealed class ConnectionSession
 	private readonly object _recentStandardErrorSyncRoot = new();
 	private readonly Queue<string> _recentStandardErrorLines = [];
 
+	private ServerOutputLimitException? _serverOutputFailure;
+
 	/// <param name="connectionGeneration">The monotonically increasing connection generation.</param>
 	/// <param name="process">The owned language-server process, when available.</param>
 	/// <param name="readStream">The stream the client reads server output from.</param>
@@ -63,6 +65,17 @@ internal sealed class ConnectionSession
 
 	/// <summary>The standard-error read loop task for orderly shutdown.</summary>
 	internal Task? StandardErrorLoopTask { get; set; }
+
+	/// <summary>The bound that the server exceeded to end this session, or <see langword="null"/> when it exceeded none.</summary>
+	/// <remarks>
+	/// The failure is recorded before the connection reports its loss, so a request or startup attempt that fails with the loss reads it as the cause.
+	/// </remarks>
+	internal ServerOutputLimitException? ServerOutputFailure => Volatile.Read(ref _serverOutputFailure);
+
+	/// <summary>Records the bound that the server exceeded; the first failure stays.</summary>
+	/// <param name="failure">The failure, whose message names the bound.</param>
+	internal void RecordServerOutputFailure(ServerOutputLimitException failure) =>
+		Interlocked.CompareExchange(ref _serverOutputFailure, failure, comparand: null);
 
 	/// <summary>Records one recent non-empty standard-error line for failure diagnostics.</summary>
 	/// <param name="line">The standard-error line.</param>

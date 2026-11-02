@@ -16,6 +16,7 @@ namespace Nickelony.Lsp.Client;
 /// <param name="WorkspaceRootsDisplayText">The comma-joined normalized workspace root paths used in diagnostics.</param>
 /// <param name="Lifetime">The lifetime of the owning client: its disposed state, its token and its disposal budget.</param>
 /// <param name="Hooks">The host delegates that receive the server messages the client does not surface by itself.</param>
+/// <param name="ServerOutput">The bounds on the lines, frames and log text that a server can make the client buffer or log.</param>
 /// <remarks>
 /// The hosting client builds one instance in its constructor and passes it to the connection collaborators; a collaborator adds
 /// only the pieces unique to it (for example the connection timeouts, the settings factory, or the per-generation RPC target). This is distinct
@@ -30,5 +31,6 @@ internal sealed record ConnectionCollaboratorContext(
 	IReadOnlyList<WorkspaceFolder> WorkspaceFolders,
 	string WorkspaceRootsDisplayText,
 	ClientLifetime Lifetime,
-	LanguageServerClientHooks Hooks
+	LanguageServerClientHooks Hooks,
+	ServerOutputOptions ServerOutput
 );

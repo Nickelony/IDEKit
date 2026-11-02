@@ -15,6 +15,20 @@ public sealed class ConnectionSessionTests
 	private static ConnectionSession CreateSession() => ConnectionSessionTestHelpers.CreateSessionWithoutJsonRpc(generation: 1, process: null);
 
 	[TestMethod]
+	public void RecordServerOutputFailure_KeepsTheFirstFailure()
+	{
+		ConnectionSession session = CreateSession();
+		var first = new ServerOutputLimitException("first");
+
+		Assert.IsNull(session.ServerOutputFailure);
+
+		session.RecordServerOutputFailure(first);
+		session.RecordServerOutputFailure(new ServerOutputLimitException("second"));
+
+		Assert.AreSame(first, session.ServerOutputFailure);
+	}
+
+	[TestMethod]
 	public void GetRecentStandardErrorSummary_WithoutRecordedLines_ReturnsNull()
 	{
 		ConnectionSession session = CreateSession();

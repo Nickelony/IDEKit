@@ -111,6 +111,29 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	}
 
 	[TestMethod]
+	public void Constructor_HandsTheServerOutputBoundsOfTheProviderOptionsToTheClient()
+	{
+		ServerOutputOptions bounds = ServerOutputOptions.Default with { FrameBytesMaximum = null, LoggedTextCharactersMaximum = 123 };
+
+		using var provider = new LanguageServerFeatureProvider(
+			TestProviders.Profile,
+			[TestPaths.Root],
+			Path.Combine(TestPaths.Root, "server.exe"),
+			options: LanguageServerFeatureProviderOptions.Default with { ServerOutput = bounds }
+		);
+
+		Assert.AreSame(bounds, RequireSpecification(provider).Options.ServerOutput);
+	}
+
+	[TestMethod]
+	public void Constructor_WithoutProviderOptions_HandsTheDefaultServerOutputBoundsToTheClient()
+	{
+		using LanguageServerFeatureProvider provider = CreateProvider(TestProviders.Profile);
+
+		Assert.AreSame(ServerOutputOptions.Default, RequireSpecification(provider).Options.ServerOutput);
+	}
+
+	[TestMethod]
 	public void Constructor_WithNonDefaultClientCapabilities_HandsTheCapabilitiesPayloadToTheClient()
 	{
 		var capabilities = new LanguageServerClientCapabilitiesOptions { SupportsPullDiagnostics = true };

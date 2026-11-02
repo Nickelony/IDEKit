@@ -285,6 +285,10 @@ workspace, which executable and which answers to trust. The agent bridge of `Nic
   one place, among them `PATH` and the current directory of the process, and a name with no directory part also makes
   that directory the working directory of the server unless the launch settings name one. The provider rejects only a null or blank path and never checks that the file exists, who wrote it or what
   it is. Pass a fully qualified path that the host chose or its user installed, never one a workspace file names.
+- **A server chooses how much it sends.** A frame, a line of standard error and a message to log have no length
+  of their own, so the client bounds each one and ends the session of a server that passes the bound of a frame or
+  a line. The [client guide](ClientGuide.md#bounds-on-server-output) names the options, which a host raises
+  for a server that needs more.
 - **A server names the files.** A `file://` URI with a remote authority, such as `file://server/share/a.lua`, becomes
   the UNC path `\server\share\a.lua` on Windows, and a UNC path can make Windows authenticate to the machine the
   server named. The URI is rejected on other platforms. A host that wants no path on another machine sets

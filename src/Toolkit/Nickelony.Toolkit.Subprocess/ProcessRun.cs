@@ -340,14 +340,14 @@ public sealed record ProcessRunResult
 	/// The output is unavailable when standard output was not redirected, when the exit could not be observed, when a descendant kept the redirected
 	/// pipe open beyond the output-drain grace period, or when its capture failed (for example, the pipe failed while it was read or the configured
 	/// encoding rejected a captured byte sequence). The text holds at most <see cref="ProcessRunnerOptions.MaxCapturedCharactersPerStream"/>
-	/// characters when a bound is configured; <see cref="StandardOutputTruncated"/> reports whether output beyond the bound was discarded.
+	/// characters unless the bound is removed; <see cref="StandardOutputTruncated"/> reports whether output beyond the bound was discarded.
 	/// </remarks>
 	public string? StandardOutput { get; init; }
 
-	/// <summary>Indicates whether the captured standard output was truncated at the configured capture bound.</summary>
+	/// <summary>Indicates whether the captured standard output was truncated at the capture bound.</summary>
 	/// <remarks>
-	/// The flag is <see langword="true"/> only when <see cref="StandardOutput"/> is reported and output beyond the configured
-	/// <see cref="ProcessRunnerOptions.MaxCapturedCharactersPerStream"/> bound was discarded; the reported text then holds at most the bound,
+	/// The flag is <see langword="true"/> only when <see cref="StandardOutput"/> is reported and output beyond
+	/// <see cref="ProcessRunnerOptions.MaxCapturedCharactersPerStream"/> was discarded; the reported text then holds at most the bound,
 	/// and output of exactly the bound length is not truncated.
 	/// </remarks>
 	public bool StandardOutputTruncated { get; init; }
@@ -357,12 +357,12 @@ public sealed record ProcessRunResult
 	/// The error output is unavailable when standard error
 	/// was not redirected, when the exit could not be observed, when a descendant kept the redirected pipe open beyond the output-drain grace period,
 	/// or when its capture failed (for example, the pipe failed while it was read or the configured encoding rejected a captured byte sequence).
-	/// The text holds at most <see cref="ProcessRunnerOptions.MaxCapturedCharactersPerStream"/> characters when a bound is configured;
+	/// The text holds at most <see cref="ProcessRunnerOptions.MaxCapturedCharactersPerStream"/> characters unless the bound is removed;
 	/// <see cref="StandardErrorTruncated"/> reports whether output beyond the bound was discarded.
 	/// </remarks>
 	public string? StandardError { get; init; }
 
-	/// <summary>Indicates whether the captured standard error was truncated at the configured capture bound.</summary>
+	/// <summary>Indicates whether the captured standard error was truncated at the capture bound.</summary>
 	/// <remarks>
 	/// See <see cref="StandardOutputTruncated"/>; the flag describes the error stream the same way.
 	/// </remarks>

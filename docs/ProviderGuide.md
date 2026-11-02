@@ -46,6 +46,10 @@ into a UNC path on Windows, and `LocalOnly` drops the definition, reference, wor
 names it, so a host never receives a path on another machine. The
 [threat model](ConsumerIntegration.md#threat-model-of-the-language-server-side) says when to choose it.
 
+`ServerOutput` holds the bounds on the lines, frames and log text that the server of the client can make it buffer
+or log. The provider hands it to the client it creates, and the
+[client guide](ClientGuide.md#bounds-on-server-output) owns the rules.
+
 `RefreshDebounceDelay` is how long the provider waits after the last change of a document before it requests the
 semantic tokens and pulls the diagnostics of that document. A burst of edits then starts one request per feature,
 where each request in the middle of the burst would be superseded by the next edit before the server answered it.

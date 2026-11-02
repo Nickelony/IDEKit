@@ -451,21 +451,18 @@ Done when the claim of a disposal has one implementation, or the guide and both 
 and no reference rule, and `ClientRpcTarget` contains its host callbacks through `CallbackContainment` or states why it
 does not.
 
-### CLIENT-45 - Bound the server text that the client reads and logs
-**P3 · bug**
+### CLIENT-45 - Bound the server text that CodeKit logs
+**P4 · bug**
 
-The client trusts the size of what a server sends. `StandardErrorReader` reads standard error with `ReadLineAsync`, so a
-server that writes no line break grows one string without limit, and the `Content-Length` frame of the JSON-RPC stream
-has no cap. `ClientRpcTarget.LogServerMessage`, `MarkdownHyperlinkActivator` and `CodeActionController` write
-server-supplied text to the log whole. The threat model of `docs/ConsumerIntegration.md` covers the paths a server names
-and none of this.
+`MarkdownHyperlinkActivator` logs the target of a hyperlink that failed to open, and `CodeActionController` logs the
+title and the command name of a code action that it did not apply, each whole. The text comes from a server answer, so
+only `ServerOutputOptions.FrameBytesMaximum` of the client limits its length, while the log lines of the client are
+cut at `ServerOutputOptions.LoggedTextCharactersMaximum`. The CodeKit packages cannot read the client options, so the
+bound needs an init-only option on `MarkdownRenderOptions` and on `CodeActionControllerOptions`, and the cut itself
+needs one home that `Nickelony.CodeKit.Markdown` and `Nickelony.CodeKit.LanguageFeatures.Controllers` reference.
 
-Add init-only options for the longest line of standard error, the largest frame and the longest server text in a log line,
-each defaulting to no bound, so a host that wants a bound opts in. A session that exceeds the first two ends with a
-failure that names the bound and never truncates in silence. Additive.
-
-Done when a test with a server that writes an over-long line and an over-large frame ends the session with that failure,
-a logged server message past its bound is cut, and the guide states the options.
+Done when a hyperlink target and a code-action title past the bound are logged cut with a note of the cut, a host can
+raise the bound or set it to `null`, and the guide states the options.
 
 ### CLIENT-46 - Client and protocol internals that differ for no reason
 **P4 · refactor**
@@ -2250,13 +2247,14 @@ child tree changes what a run does, so the binding is an opt-in option whose def
 Done when a grandchild process started by a run with the option set ends with that run, and a run without it
 is unchanged, covered by a test on Windows.
 
-### PROC-2 - Captured-output policy
+### PROC-2 - Streaming seam for captured output
 **P3 · feature**
 
-Captured output is unbounded unless `ProcessRunnerOptions.MaxCapturedCharactersPerStream` is set, and the
-default leaves it unset. The capture has no streaming or callback seam, so a host cannot read output while the
-process runs. Add a streaming or callback seam when a host runs tools with unpredictable output volume. A
-streaming seam changes what a run does, so it is an opt-in option whose default keeps today's capture.
+The runner captures each stream as text and returns it once the process has exited, and
+`ProcessRunnerOptions.MaxCapturedCharactersPerStream` cuts what a run reports, so a host cannot read the output of a
+long run while it runs and cannot see what the bound discarded. Add a streaming or callback seam when a host runs tools
+with unpredictable output volume. A streaming seam changes what a run does, so it is an opt-in option, and a run that
+does not set it captures as before.
 
 Done when a host that opts in can read output while the process runs, and a run without the option captures as
 before, covered by a test.

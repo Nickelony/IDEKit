@@ -293,7 +293,8 @@ public sealed class ProtocolSenderTests
 		JsonElement?[] answered = ConfigurationResponseBuilder.Build(
 			new WorkspaceConfigurationParams([new WorkspaceConfigurationItemPayload("editor.fontSize")]),
 			host.SettingsCache,
-			NullLogger.Instance
+			NullLogger.Instance,
+			static section => section
 		);
 
 		Assert.AreEqual(

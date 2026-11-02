@@ -10,11 +10,17 @@ internal static class ConfigurationResponseBuilder
 	/// <param name="parameters">The requested configuration sections.</param>
 	/// <param name="settings">The cache whose snapshot answers the sections; a request without items does not read it.</param>
 	/// <param name="logger">The logger for the sections that cannot be answered.</param>
+	/// <param name="describeSection">Writes the section name that a log line carries, which may cut a name the server supplied.</param>
 	/// <returns>
 	/// The configuration response elements in request order, one per requested entry; a <see langword="null"/> or malformed request entry is answered
 	/// with <see langword="null"/>.
 	/// </returns>
-	internal static JsonElement?[] Build(WorkspaceConfigurationParams parameters, SettingsSnapshotCache settings, ILogger logger)
+	internal static JsonElement?[] Build(
+		WorkspaceConfigurationParams parameters,
+		SettingsSnapshotCache settings,
+		ILogger logger,
+		Func<string, string?> describeSection
+	)
 	{
 		WorkspaceConfigurationItemPayload[] items = parameters.Items ?? [];
 
@@ -45,7 +51,7 @@ internal static class ConfigurationResponseBuilder
 					logger.LogWarning(
 						exception,
 						"Failed to extract workspace/configuration section '{Section}'; returning null for that section.",
-						string.IsNullOrWhiteSpace(items[i].Section) ? "<root>" : items[i].Section
+						string.IsNullOrWhiteSpace(items[i].Section) ? "<root>" : describeSection(items[i].Section)
 					);
 
 					results[i] = null;

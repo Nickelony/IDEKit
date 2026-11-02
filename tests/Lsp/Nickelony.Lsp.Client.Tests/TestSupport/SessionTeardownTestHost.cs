@@ -16,7 +16,13 @@ internal sealed class SessionTeardownTestHost
 	/// How long the teardown waits for the shutdown request and the exit notification; 1.5 seconds when omitted.
 	/// </param>
 	/// <param name="disposeWaitTimeout">How long the teardown waits for the background loops; 0.5 seconds when omitted.</param>
-	internal SessionTeardownTestHost(ILogger logger, TimeSpan? shutdownRequestTimeout = null, TimeSpan? disposeWaitTimeout = null)
+	/// <param name="serverOutput">The bounds on server output the collaborators read; the defaults when omitted.</param>
+	internal SessionTeardownTestHost(
+		ILogger logger,
+		TimeSpan? shutdownRequestTimeout = null,
+		TimeSpan? disposeWaitTimeout = null,
+		ServerOutputOptions? serverOutput = null
+	)
 	{
 		Lifetime = new ClientLifetime(disposeWaitTimeout ?? TimeSpan.FromMilliseconds(500), TestPaths.Root, logger);
 
@@ -29,7 +35,8 @@ internal sealed class SessionTeardownTestHost
 			WorkspaceFolders: [],
 			WorkspaceRootsDisplayText: TestPaths.Root,
 			Lifetime,
-			Hooks: new LanguageServerClientHooks()
+			Hooks: new LanguageServerClientHooks(),
+			ServerOutput: serverOutput ?? ServerOutputOptions.Default
 		);
 
 		var backgroundTaskObserver = new BackgroundTaskObserver(Lifetime, markConnectionUnhealthy: static () => { }, logger);

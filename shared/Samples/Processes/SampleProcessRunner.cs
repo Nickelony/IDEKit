@@ -35,10 +35,18 @@ internal sealed class SampleProcessRunner
 
 		return result.Outcome switch
 		{
-			ProcessRunOutcome.Exited => $"{result.StandardOutput}{result.StandardError}{Environment.NewLine}Exit code {result.ExitCode}",
+			ProcessRunOutcome.Exited =>
+				$"{result.StandardOutput}{result.StandardError}{DescribeTruncation(result)}{Environment.NewLine}Exit code {result.ExitCode}",
+
 			ProcessRunOutcome.TimedOut => "The command did not finish within 10 seconds.",
 			ProcessRunOutcome.Canceled or ProcessRunOutcome.CanceledBeforeStart => "The command was canceled.",
 			_ => $"The command produced no process: {result.Outcome}.",
 		};
 	}
+
+	// A capture that reached its bound holds part of the output, so the text says so instead of ending as if the command had finished writing.
+	private static string DescribeTruncation(ProcessRunResult result) =>
+		result.StandardOutputTruncated || result.StandardErrorTruncated
+			? $"{Environment.NewLine}[The output was cut at the capture bound.]"
+			: string.Empty;
 }

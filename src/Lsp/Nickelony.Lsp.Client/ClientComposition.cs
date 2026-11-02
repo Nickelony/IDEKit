@@ -52,7 +52,8 @@ internal sealed class ClientComposition
 			WorkspaceFolders: workspaceRoots.Folders,
 			WorkspaceRootsDisplayText: workspaceRoots.DisplayText,
 			Lifetime,
-			hooks
+			hooks,
+			options.ServerOutput
 		);
 
 		Observer = new BackgroundTaskObserver(
@@ -94,7 +95,8 @@ internal sealed class ClientComposition
 			settingsSnapshotCache: SettingsCache,
 			StandardErrorReader,
 			handleProcessExited: Supervisor.HandleProcessExited,
-			handleJsonRpcDisconnected: Supervisor.HandleJsonRpcDisconnected
+			handleJsonRpcDisconnected: Supervisor.HandleJsonRpcDisconnected,
+			handleServerOutputLimit: Supervisor.HandleServerOutputLimit
 		);
 
 		Handshake = new HandshakeRunner(

@@ -11,7 +11,12 @@ public sealed class ConfigurationResponseBuilderTests
 	private static SettingsSnapshotCache CreateCache(Func<JsonNode> settingsFactory) => new(settingsFactory, NullLogger.Instance);
 
 	private static JsonElement?[] Answer(SettingsSnapshotCache cache, WorkspaceConfigurationParams parameters, ILogger? logger = null) =>
-		ConfigurationResponseBuilder.Build(parameters, cache, logger ?? NullLogger.Instance);
+		ConfigurationResponseBuilder.Build(
+			parameters,
+			cache,
+			logger ?? NullLogger.Instance,
+			static section => section
+		);
 
 	private static JsonNode Parse(string json) => JsonNode.Parse(json)!;
 

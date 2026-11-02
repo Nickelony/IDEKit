@@ -14,6 +14,7 @@ internal sealed class ClientRpcTarget
 	private readonly IReadOnlyList<WorkspaceFolder> _workspaceFolders;
 	private readonly LanguageServerClientHooks _hooks;
 	private readonly CancellationToken _lifetimeToken;
+	private readonly int? _loggedTextMaximum;
 	private readonly long _connectionGeneration;
 
 	/// <param name="context">
@@ -36,6 +37,7 @@ internal sealed class ClientRpcTarget
 		_workspaceFolders = context.WorkspaceFolders;
 		_hooks = context.Hooks;
 		_lifetimeToken = context.Lifetime.Token;
+		_loggedTextMaximum = context.ServerOutput.LoggedTextCharactersMaximum;
 		_connectionGeneration = connectionGeneration;
 	}
 
@@ -54,7 +56,7 @@ internal sealed class ClientRpcTarget
 		if (!_canAcceptServerMessagesForGeneration(_connectionGeneration))
 			return new JsonElement?[(parameters.Items ?? []).Length];
 
-		return ConfigurationResponseBuilder.Build(parameters, _settingsSnapshotCache, _logger);
+		return ConfigurationResponseBuilder.Build(parameters, _settingsSnapshotCache, _logger, DescribeLoggedText);
 	}
 
 	/// <summary>Returns the workspace folders advertised to the language server.</summary>
@@ -146,7 +148,7 @@ internal sealed class ClientRpcTarget
 					"Ignoring unsupported dynamic capability request '{Method}' from stale language server connection generation {Generation}. Requested capabilities: {Capabilities}",
 					method,
 					_connectionGeneration,
-					describeCapabilities(payloads)
+					LoggedServerText.Cut(describeCapabilities(payloads), _loggedTextMaximum)
 				);
 			}
 
@@ -159,7 +161,7 @@ internal sealed class ClientRpcTarget
 				"Ignoring unsupported dynamic capability request '{Method}' on connection generation {Generation} because the client advertises dynamicRegistration = false. Requested capabilities: {Capabilities}",
 				method,
 				_connectionGeneration,
-				describeCapabilities(payloads)
+				LoggedServerText.Cut(describeCapabilities(payloads), _loggedTextMaximum)
 			);
 		}
 
@@ -236,7 +238,7 @@ internal sealed class ClientRpcTarget
 		{
 			_logger.LogWarning(
 				"Dropping malformed textDocument/publishDiagnostics notification for URI '{Uri}' on connection generation {Generation}; stored diagnostics are left unchanged.",
-				parameters.Uri ?? "<none>",
+				LoggedServerText.Cut(parameters.Uri, _loggedTextMaximum) ?? "<none>",
 				_connectionGeneration
 			);
 
@@ -461,6 +463,11 @@ internal sealed class ClientRpcTarget
 		);
 	}
 
+	/// <summary>Cuts a text the server supplied to the length that one log line carries.</summary>
+	/// <param name="text">The text to log.</param>
+	/// <returns>The text, or its cut form with a note of the cut.</returns>
+	private string? DescribeLoggedText(string text) => LoggedServerText.Cut(text, _loggedTextMaximum);
+
 	/// <summary>Logs a window message or log message notification from the language server.</summary>
 	/// <param name="method">The originating method name.</param>
 	/// <param name="parameters">The message payload.</param>
@@ -470,6 +477,8 @@ internal sealed class ClientRpcTarget
 
 		if (string.IsNullOrWhiteSpace(messageText))
 			return;
+
+		messageText = LoggedServerText.Cut(messageText, _loggedTextMaximum);
 
 		// A missing severity is a log message (the least intrusive protocol level); an unknown numeric
 		// value falls through to the same case.

@@ -15,6 +15,7 @@ public sealed record LanguageServerFeatureProviderOptions
 	private int _maxTrackedIdleDocuments = 16;
 	private TimeSpan _refreshDebounceDelay = TimeSpan.FromMilliseconds(150);
 	private FileUriAuthorityPolicy _fileUriAuthority = FileUriAuthorityPolicy.AllowRemote;
+	private ServerOutputOptions _serverOutput = ServerOutputOptions.Default;
 
 	public static LanguageServerFeatureProviderOptions Default { get; } = new();
 
@@ -187,6 +188,17 @@ public sealed record LanguageServerFeatureProviderOptions
 
 			_fileUriAuthority = value;
 		}
+	}
+
+	/// <summary>
+	/// The bounds on what the language server can make the client that the provider creates buffer or log; defaults to
+	/// <see cref="ServerOutputOptions.Default"/>.
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public ServerOutputOptions ServerOutput
+	{
+		get => _serverOutput;
+		init => _serverOutput = value ?? throw new ArgumentNullException(nameof(ServerOutput));
 	}
 
 	/// <summary>Resolves the path comparison of a collaborator that takes the options as an optional argument.</summary>

@@ -16,7 +16,12 @@ public sealed class LanguageServerFeatureProviderOptionsTests
 		Assert.AreEqual(TimeSpan.FromMilliseconds(150), options.RefreshDebounceDelay);
 		Assert.AreEqual(LocalPathComparisonPolicy.ForCurrentPlatform, options.PathComparison);
 		Assert.AreEqual(FileUriAuthorityPolicy.AllowRemote, options.FileUriAuthority);
+		Assert.AreSame(ServerOutputOptions.Default, options.ServerOutput);
 	}
+
+	[TestMethod]
+	public void ServerOutput_Null_ThrowsArgumentNullException() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new LanguageServerFeatureProviderOptions { ServerOutput = null! });
 
 	[TestMethod]
 	public void FileUriAuthority_UndefinedValue_ThrowsArgumentOutOfRangeException() =>

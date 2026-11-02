@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 namespace Nickelony.Lsp.Client;
 
 /// <summary>
-/// Describes the payload factories and lifecycle timeouts for a language-server client.
+/// Describes the payload factories, lifecycle timeouts and bounds on server output for a language-server client.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -44,6 +44,8 @@ public sealed record LanguageServerClientOptions
 	private TimeSpan _disposeWaitTimeout = TimeSpan.FromSeconds(5.0);
 
 	private Func<JsonNode> _settingsFactory = s_defaultSettingsFactory;
+
+	private ServerOutputOptions _serverOutput = ServerOutputOptions.Default;
 
 	private Func<IReadOnlyList<string>, object?> _clientCapabilitiesFactory = static _ => new { };
 	private Func<IReadOnlyList<string>, object?> _initializationOptionsFactory = static _ => new { };
@@ -215,6 +217,18 @@ public sealed record LanguageServerClientOptions
 	/// at all.
 	/// </remarks>
 	public bool RequireTextDocumentSynchronization { get; init; } = true;
+
+	/// <summary>The bounds on what the server can make the client buffer or log; defaults to <see cref="ServerOutputOptions.Default"/>.</summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A host that runs a server with unusually large answers raises <see cref="ServerOutputOptions.FrameBytesMaximum"/> here, or sets it to
+	/// <see langword="null"/>.
+	/// </remarks>
+	public ServerOutputOptions ServerOutput
+	{
+		get => _serverOutput;
+		init => _serverOutput = value ?? throw new ArgumentNullException(nameof(ServerOutput));
+	}
 
 	private static TimeSpan ValidateTimeout(TimeSpan value, string propertyName)
 	{

@@ -246,6 +246,31 @@ await using var client = new LanguageServerClient(
 - The provider framework offers the same hooks as shared models in `LanguageServerFeatureProviderHooks`, so a
   host that drives a provider never sees the wire types.
 
+## Bounds on server output
+
+A server decides how long its lines and its frames are, so `ServerOutputOptions`, which
+`LanguageServerClientOptions.ServerOutput` holds, bounds what the client buffers or logs for it:
+
+| Option | Bounds | Past the bound |
+| --- | --- | --- |
+| `StandardErrorLineCharactersMaximum` | One line of standard error | The session ends. |
+| `FrameBytesMaximum` | One frame of the protocol stream, header block and content together | The session ends. |
+| `LoggedTextCharactersMaximum` | The server text of one log line | The line is cut and states the length it cut. |
+
+- Each option states its default, which is far above what the supported servers send, and `null` removes
+  the bound.
+- The client reads the header block of a frame as its bytes arrive and compares the announced size with the bound
+  before it buffers the content, so a frame past the bound costs the header block and one read, not its content.
+- A session that a bound ends fails with a message that names the option and its value. The failure reaches the
+  host in the error log, as the inner exception of each request the loss fails (a
+  `LanguageServerConnectionUnavailableException`), and as the `Failure` of a start it ends.
+- The client truncates no line and no frame in silence: it never answers a request with half of a frame, and it
+  keeps no half of a line.
+- The next startup attempt creates a new session, so a server that always exceeds a bound ends each one. A host
+  that runs such a server raises the option, as the example of `ServerOutputOptions` shows.
+- A host that drives a provider sets the same bounds in `LanguageServerFeatureProviderOptions.ServerOutput`, which
+  the provider hands to the client it creates.
+
 ## Malformed-payload tolerance
 
 A malformed protocol payload follows a per-feature tolerance policy:
