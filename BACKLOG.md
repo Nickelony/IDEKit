@@ -2150,16 +2150,6 @@ add or remove aliases without a package change once a shortcut editor needs it.
 A prefix probe is a frozen-set hit, but `BindingClaimRules.HasPrefixRelationship` scans every bound chord per
 proposed binding; a trie would make it O(key length). Measure before changing.
 
-### KEYS-14 - Avalonia AltGr filtering
-**P3 · feature · blocked**
-
-The Avalonia adapter offers no AltGr filter. The filter needs a check of how Avalonia reports the left Ctrl
-and right Alt pair that Windows sends; that check has not been made. A filter changes which strokes reach the
-dispatcher, so it is an opt-in option of the adapter whose default keeps today's strokes.
-
-Done when the check is made and, for a host that opts in, an AltGr press dispatches no Ctrl+Alt stroke,
-covered by a test.
-
 ### KEYS-17 - Allocation-free dispatch
 **P4 · perf**
 

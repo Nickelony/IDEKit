@@ -56,11 +56,9 @@ public sealed class BindingParityGuardTests
 		),
 
 		(
-			"KeyBindings: Wpf only: KeyDownHandlingOptions",
-			"Only the WPF adapter filters AltGr, and it ignores auto-repeat through these options; the Avalonia adapter ignores repeats through KeyRepeatGate and has no AltGr filter."
+			"KeyBindings: Wpf only: KeyDownHandlingOptions.IgnoreAutoRepeat",
+			"WPF reports an auto-repeat flag and ignores repeats through this option; the Avalonia adapter ignores repeats through KeyRepeatGate."
 		),
-
-		("KeyBindings: Wpf only: KeyEventArgsExtensions.IsAltGr", "The AltGr check serves the WPF filter; the Avalonia adapter has no filter."),
 
 		(
 			"KeyBindings: Wpf only: KeyGestureDisplayTextFormatter",

@@ -433,11 +433,22 @@ sealed class EditorHost
 is a running version of this wiring.
 
 The WPF `HandleKeyDown` takes an optional `KeyDownHandlingOptions`, which ignores auto-repeat and AltGr
-strokes by default. The Avalonia overload takes an optional `KeyRepeatGate` instead, because Avalonia reports no
-auto-repeat flag: the gate admits a press once, forgets the key on its release, and forgets every key when focus
-leaves its scope or its window is deactivated. A call without a gate dispatches every repeat, and the Avalonia
-adapter has no AltGr filter; the [Avalonia adapter readme](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Avalonia/README.md)
-gives the reason.
+strokes by default. The Avalonia overload takes an optional `KeyRepeatGate` for auto-repeat, because Avalonia
+reports no repeat flag: the gate admits a press once, forgets the key on its release, and forgets every key when
+focus leaves its scope or its window is deactivated. A call without a gate dispatches every repeat. The Avalonia
+`KeyDownHandlingOptions` carries the AltGr filter alone, which is on by default.
+
+AltGr types a character on a layout that has one, so its stroke must not run a Ctrl+Alt binding. Each adapter
+detects AltGr from what its toolkit reports, and `IgnoreAltGr = false` lets every AltGr press through:
+
+- **WPF** drops a character key pressed while the left Ctrl and the right Alt are down.
+- **Avalonia on Windows** drops a press that reports Control and Alt together with a printable `KeySymbol`, which is
+  the character the layout types for it.
+- **Avalonia on Linux and macOS** drops nothing, because the X11 and Wayland backends do not report AltGr as Control
+  and Alt, and the macOS symbol ignores the Control key, so a symbol would mark a genuine Ctrl+Option chord as AltGr.
+
+A Ctrl+Alt binding on a key that types no character, such as an F-key, reaches the dispatcher on either adapter. The
+statement about Linux and macOS follows the Avalonia sources of those backends and has not been run on those systems.
 
 A held key repeats its stroke, and a chord may repeat a stroke, so a held key can complete a chord such as
 `Control+K, Control+K`:

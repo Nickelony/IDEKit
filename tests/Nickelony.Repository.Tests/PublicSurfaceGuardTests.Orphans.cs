@@ -400,6 +400,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.KeyBindings.Avalonia: KeyDownHandlingOptions",
+			"scenario: A host passes it to HandleKeyDown to dispatch AltGr strokes on Windows (KeyBindingsGuide)."
+		),
+
+		(
 			"Toolkit.KeyBindings.Wpf: KeyCodeConversion",
 			"scenario: A host that converts a toolkit key itself calls it, as the extension methods of the adapter do (KeyBindingsGuide)."
 		),

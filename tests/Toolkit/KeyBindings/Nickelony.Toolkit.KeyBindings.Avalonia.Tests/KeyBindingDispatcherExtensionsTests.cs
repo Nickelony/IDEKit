@@ -1,4 +1,7 @@
+using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Nickelony.Toolkit.KeyBindings.Testing;
 using static Nickelony.Toolkit.KeyBindings.Testing.KeyBindingTestHelpers;
 using AvaloniaKeyModifiers = Avalonia.Input.KeyModifiers;
@@ -176,5 +179,139 @@ public sealed class KeyBindingDispatcherExtensionsTests
 	{
 		(KeyBindingDispatcher dispatcher, List<string> _, List<string> _) = CreateDispatcher();
 		Assert.ThrowsExactly<ArgumentNullException>(() => dispatcher.HandleKeyDown(null!, null));
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public void HandleKeyDown_AltGr_IsIgnoredByDefaultAndDispatchesWhenOptedOut()
+	{
+		// Ctrl+Alt is the stroke that AltGr produces on a layout that has one, so the fixture binds Save to it.
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateCtrlAltService("S"));
+
+		// The Polish programmer layout types the letter below for AltGr+S.
+		KeyEventArgs altGr = TestKeyEvents.CreateKeyDown(Key.S, AvaloniaKeyModifiers.Control | AvaloniaKeyModifiers.Alt, "ś");
+
+		Assert.IsTrue(altGr.IsAltGr());
+		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(altGr, null));
+		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(altGr, null, options: KeyDownHandlingOptions.Default));
+		Assert.IsEmpty(ran);
+
+		Assert.AreEqual(
+			KeyStrokeDispatchOutcome.Dispatched,
+			dispatcher.HandleKeyDown(altGr, null, options: new KeyDownHandlingOptions { IgnoreAltGr = false })
+		);
+
+		Assert.AreSequenceEqual([TestCommand.Save], ran);
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public void HandleKeyDown_CtrlAltOnAKeyThatTypesNothing_IsNotTreatedAsAltGr()
+	{
+		// Neither an F-key nor a letter without an AltGr character carries a symbol, so a Ctrl+Alt binding on one of them stays a binding.
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateCtrlAltService("F5"));
+
+		KeyEventArgs chord = TestKeyEvents.CreateKeyDown(Key.F5, AvaloniaKeyModifiers.Control | AvaloniaKeyModifiers.Alt);
+
+		Assert.IsFalse(chord.IsAltGr());
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.HandleKeyDown(chord, null));
+		Assert.AreSequenceEqual([TestCommand.Save], ran);
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public void HandleKeyDown_ARaisedAltGrPress_DispatchesNoCtrlAltStroke()
+	{
+		AvaloniaToolkitTestHost.Run(() =>
+		{
+			(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateCtrlAltService("S"));
+			using var rig = new RaisedKeyRig(dispatcher);
+
+			// The platform raises AltGr+S as Control and Alt with the letter of the layout; the handler sees the event the window routes.
+			rig.Press(Key.S, RawInputModifiers.Control | RawInputModifiers.Alt, PhysicalKey.S, "ś");
+
+			Assert.IsEmpty(ran);
+			Assert.AreSequenceEqual([KeyStrokeDispatchOutcome.NotHandled], rig.Outcomes);
+		});
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public void HandleKeyDown_ARaisedCtrlAltPressWithoutASymbol_DispatchesTheBoundCommand()
+	{
+		AvaloniaToolkitTestHost.Run(() =>
+		{
+			(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateCtrlAltService("S"));
+			using var rig = new RaisedKeyRig(dispatcher);
+
+			rig.Press(Key.S, RawInputModifiers.Control | RawInputModifiers.Alt, PhysicalKey.S, keySymbol: null);
+
+			Assert.AreSequenceEqual([TestCommand.Save], ran);
+			Assert.AreSequenceEqual([KeyStrokeDispatchOutcome.Dispatched], rig.Outcomes);
+		});
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Linux | OperatingSystems.OSX)]
+	public void HandleKeyDown_CtrlAltWithASymbolOnLinuxAndMacOS_DispatchesTheBoundCommand()
+	{
+		// The symbol of these platforms ignores Control, so the pair marks a genuine chord and the default options let it through.
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateCtrlAltService("S"));
+
+		KeyEventArgs chord = TestKeyEvents.CreateKeyDown(Key.S, AvaloniaKeyModifiers.Control | AvaloniaKeyModifiers.Alt, "s");
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.HandleKeyDown(chord, null));
+		Assert.AreSequenceEqual([TestCommand.Save], ran);
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public void HandleKeyDown_AnAltGrPressWithAGate_StillRecordsTheKeyAsHeld()
+	{
+		AvaloniaToolkitTestHost.Run(() =>
+		{
+			(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateCtrlAltService("S"));
+			var window = new Window();
+			window.Show();
+			using var gate = new KeyRepeatGate(window);
+
+			KeyEventArgs altGr = TestKeyEvents.CreateKeyDown(Key.S, AvaloniaKeyModifiers.Control | AvaloniaKeyModifiers.Alt, "ś");
+
+			Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(altGr, null, gate));
+
+			// The gate sees the press before the AltGr filter does, so the repeats of the held key stay repeats after AltGr is released.
+			Assert.IsFalse(gate.Admit(TestKeyEvents.CreateKeyDown(Key.S)));
+			Assert.IsEmpty(ran);
+
+			window.Close();
+		});
+	}
+
+	private static KeyBindingService CreateCtrlAltService(string keyName) =>
+		CreateService(CreateOverrides(nameof(TestCommand.Save), (keyName, (int)(KeyModifiers.Control | KeyModifiers.Alt))));
+
+	/// <summary>A shown window whose key-down event reaches the dispatcher the way the sample window routes it.</summary>
+	private sealed class RaisedKeyRig : IDisposable
+	{
+		private readonly Window _window = new() { Content = new TextBox() };
+
+		internal RaisedKeyRig(KeyBindingDispatcher dispatcher)
+		{
+			_window.AddHandler(
+				InputElement.KeyDownEvent,
+				(_, e) => Outcomes.Add(dispatcher.HandleKeyDown(e, null)),
+				RoutingStrategies.Tunnel
+			);
+
+			_window.Show();
+		}
+
+		internal List<KeyStrokeDispatchOutcome> Outcomes { get; } = [];
+
+		/// <summary>Raises a key press as the platform does, through the keyboard device of the window.</summary>
+		internal void Press(Key key, RawInputModifiers modifiers, PhysicalKey physicalKey, string? keySymbol) =>
+			_window.KeyPress(key, modifiers, physicalKey, keySymbol);
+
+		public void Dispose() => _window.Close();
 	}
 }
