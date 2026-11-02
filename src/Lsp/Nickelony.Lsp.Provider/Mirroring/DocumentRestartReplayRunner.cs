@@ -70,7 +70,7 @@ internal sealed class DocumentRestartReplayRunner : IDocumentReopener
 							try
 							{
 								await _notificationSender.SendAsync(pendingRequest, token).ConfigureAwait(false);
-								_signals.Synchronized(pendingRequest.Document);
+								_signals.Synchronized(pendingRequest.Document, pendingRequest.Kind);
 							}
 							catch (Exception replayException)
 								when (replayException is IOException or ObjectDisposedException or OperationCanceledException)

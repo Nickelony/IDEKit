@@ -8,6 +8,7 @@ internal sealed class SynchronizerTestHost : IDisposable
 {
 	private readonly object _syncRoot = new();
 	private readonly List<string> _signals = [];
+	private readonly List<DocumentSynchronizationKind> _synchronizedKinds = [];
 
 	internal SynchronizerTestHost(
 		FakeLanguageServerClient? client = null,
@@ -74,7 +75,14 @@ internal sealed class SynchronizerTestHost : IDisposable
 		Context = new ProviderContext(Client, Documents, Disposal, providerDisplayName: "Test", options, logger: logger ?? NullLogger.Instance);
 
 		var signals = new DocumentSignals(
-			Synchronized: document => Record($"synchronized:{Path.GetFileName(document.FilePath)}:v{document.Version}"),
+			Synchronized: (document, kind) =>
+			{
+				Record($"synchronized:{Path.GetFileName(document.FilePath)}:v{document.Version}");
+
+				lock (_syncRoot)
+					_synchronizedKinds.Add(kind);
+			},
+
 			Invalidated: filePath => Record($"invalidated:{Path.GetFileName(filePath)}"),
 			Renamed: filePath => Record($"moved:{Path.GetFileName(filePath)}")
 		);
@@ -131,6 +139,16 @@ internal sealed class SynchronizerTestHost : IDisposable
 		{
 			lock (_syncRoot)
 				return [.. _signals];
+		}
+	}
+
+	/// <summary>The kind each synchronized signal carried, in the order the signals were raised.</summary>
+	internal IReadOnlyList<DocumentSynchronizationKind> SynchronizedKinds
+	{
+		get
+		{
+			lock (_syncRoot)
+				return [.. _synchronizedKinds];
 		}
 	}
 

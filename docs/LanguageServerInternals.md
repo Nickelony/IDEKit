@@ -218,6 +218,8 @@ passes the call on.
   `IServerPayloadRefresher` contract, and each runs its refreshes through a `PerDocumentRequestCoordinator`. The
   diagnostics source keeps the mapping of a published payload and hands its pull side to a
   `DiagnosticsPullCoordinator`, which also threads each document's last result id.
+- `DocumentRefreshDebouncer` decides when the sources start the refresh of a synchronized document, as
+  [its section](#documentrefreshdebouncer) describes.
 
 The composition drives the sources in one order per signal: a synchronized document refreshes its semantic tokens
 before it pulls its diagnostics, an invalidated document cancels both in that order, and a renamed document announces
@@ -357,6 +359,30 @@ again after each wait of `PerDocumentRequestCoordinator.RetryDelays` while the d
 was requested for. LuaLS, for one, rejects every pending semantic-token request with `ContentModified` when
 any workspace file changes, so without the retry a change to another document would leave the cached tokens
 describing older text until the next edit.
+
+### `DocumentRefreshDebouncer`
+
+`DocumentRefreshDebouncer` holds the refresh of a changed document until its edits settle, so a burst of changes
+starts one semantic-token request and one diagnostics pull instead of one per change, each of which the next
+change would supersede. It sits between the synchronized signal and the sources, which it drives in the order of
+the composition. The signal carries the kind of notification the server received: only a change waits, and every
+document of a provider shares one debouncer.
+
+A changed document keeps its latest snapshot and one timer, and the timer re-arms itself for the rest of
+`LanguageServerFeatureProviderOptions.RefreshDebounceDelay` when it fires while a later change has moved the
+deadline. A zero delay turns the debouncer off, so every change refreshes at once.
+
+| What happens to the document while its refresh is held | Effect on the held refresh |
+| --- | --- |
+| A later change | The deadline moves, and the refresh keeps the snapshot of the last change. |
+| An open, a restart replay or a rename | The new refresh starts at once and replaces the held one unless the held snapshot is newer. |
+| A close, a trim, a rename of its path or a failed send | The refresh is dropped with the in-flight work of the sources. |
+| An update whose text the server already holds | Nothing is signaled, so the refresh stays held. |
+| A refresh request from the server | Every open document refreshes at once, and the held refresh still starts, so the last change of a burst always gets its request. |
+| Disposal of the provider | Every timer is disposed before anything else, so no timer outlives the provider. |
+
+A timer that fires for a document the tracker has dropped, or after disposal, starts nothing. A fault of the
+start is logged and contained, because the timer callback is the top of its thread.
 
 ### Provider state
 

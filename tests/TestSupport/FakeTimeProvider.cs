@@ -29,6 +29,9 @@ internal sealed class FakeTimeProvider : TimeProvider
 	public long ElapsedMilliseconds =>
 		(GetTimestamp() / TimestampFrequency * 1000) + (GetTimestamp() % TimestampFrequency * 1000 / TimestampFrequency);
 
+	/// <summary>The number of timers that are neither disposed nor idle, so a test shows that a component left no timer running.</summary>
+	public int ArmedTimerCount => _timers.Count(timer => timer.IsArmed);
+
 	/// <inheritdoc/>
 	public override long GetTimestamp() => _timestamp;
 
@@ -69,6 +72,9 @@ internal sealed class FakeTimeProvider : TimeProvider
 
 		/// <summary>The timestamp when the timer is due, or <see cref="long.MaxValue"/> while it is unscheduled.</summary>
 		public long DueTimestamp { get; private set; } = long.MaxValue;
+
+		/// <summary>Whether the timer is not disposed and has a due time.</summary>
+		public bool IsArmed => !_disposed && DueTimestamp != long.MaxValue;
 
 		/// <summary>Invokes the timer callback and reschedules the timer for a repeating period.</summary>
 		public void Fire()

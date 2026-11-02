@@ -25,6 +25,7 @@ public sealed class DocumentSynchronizerTests
 		Assert.IsTrue(await WaitForSignalAsync(fixture, "synchronized:a.lua:v1"));
 
 		Assert.AreSequenceEqual(["synchronized:a.lua:v1"], fixture.Signals);
+		Assert.AreSequenceEqual([DocumentSynchronizationKind.Open], fixture.SynchronizedKinds);
 		Assert.IsTrue(fixture.Documents.IsTrackedNormalized(filePath));
 	}
 
@@ -42,6 +43,20 @@ public sealed class DocumentSynchronizerTests
 		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync("textDocument/didChange", 1, s_waitTimeout));
 		Assert.IsTrue(await WaitForSignalAsync(fixture, "synchronized:a.lua:v2"));
 		Assert.AreSequenceEqual(["synchronized:a.lua:v1", "synchronized:a.lua:v2"], fixture.Signals);
+		Assert.AreSequenceEqual([DocumentSynchronizationKind.Open, DocumentSynchronizationKind.Change], fixture.SynchronizedKinds);
+	}
+
+	[TestMethod]
+	public async Task Update_ForADocumentTheServerDoesNotHold_SignalsItAsAnOpen()
+	{
+		using var fixture = new SynchronizerTestHost();
+		string filePath = TestPaths.Script("a.lua");
+
+		fixture.Synchronizer.Update(filePath, "local a = 1");
+
+		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
+		Assert.IsTrue(await WaitForSignalAsync(fixture, "synchronized:a.lua:v1"));
+		Assert.AreSequenceEqual([DocumentSynchronizationKind.Open], fixture.SynchronizedKinds);
 	}
 
 	[TestMethod]

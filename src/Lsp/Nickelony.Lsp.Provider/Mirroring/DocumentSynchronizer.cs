@@ -519,10 +519,11 @@ internal sealed class DocumentSynchronizer
 		if (
 			result.Outcome == DocumentMirrorOutcome.SucceededAndNotified
 			&& result.Document is { } synchronizedDocument
-			&& (mode.RefreshesAfterOpen || result.NotifiedKind == DocumentSynchronizationKind.Change)
+			&& result.NotifiedKind is { } notifiedKind
+			&& (mode.RefreshesAfterOpen || notifiedKind == DocumentSynchronizationKind.Change)
 		)
 		{
-			_signals.Synchronized(synchronizedDocument);
+			_signals.Synchronized(synchronizedDocument, notifiedKind);
 		}
 
 		return result;

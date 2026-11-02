@@ -87,7 +87,7 @@ internal sealed class DocumentRenameCoordinator
 			// the renamed document, after the renamed or cleared state has been announced. A record the server did not
 			// hold open sent no open, so a request for its new path would ask about a document the server lacks.
 			if (ContentChangedByRename(renameRequest))
-				_signals.Synchronized(renameRequest.RenamedDocument);
+				_signals.Synchronized(renameRequest.RenamedDocument, DocumentSynchronizationKind.Open);
 
 			return true;
 		}

@@ -46,6 +46,13 @@ into a UNC path on Windows, and `LocalOnly` drops the definition, reference, wor
 names it, so a host never receives a path on another machine. The
 [threat model](ConsumerIntegration.md#threat-model-of-the-language-server-side) says when to choose it.
 
+`RefreshDebounceDelay` is how long the provider waits after the last change of a document before it requests the
+semantic tokens and pulls the diagnostics of that document. A burst of edits then starts one request per feature,
+where each request in the middle of the burst would be superseded by the next edit before the server answered it.
+An open, a restart replay, a rename and a refresh request from the server start at once, and `didChange` never
+waits. A host that wants a request at every change sets the delay to zero, and
+[the debouncer](LanguageServerInternals.md#documentrefreshdebouncer) owns the rules.
+
 ## Host hooks
 
 `LanguageServerFeatureProviderHooks` carries the delegates for the messages a server sends besides the answers to

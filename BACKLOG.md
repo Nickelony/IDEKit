@@ -541,20 +541,6 @@ CLIENT-18. Revisit when a provider needs them (the Lua provider documents the cu
 diagnostics for a never-opened document changes what a host receives, so it is an opt-in option of
 `LanguageServerFeatureProviderOptions` whose default keeps dropping them.
 
-### PROVIDER-27 - Opt-in debounce of the per-change semantic-token refresh and diagnostics pull
-**P2 · perf**
-
-`SemanticTokensSource` and `DiagnosticsSource` each start one server round-trip
-per synchronized keystroke, and the next keystroke cancels a request still in flight. On a 1,642-line Lua file
-LuaLS answers a full semantic-token request in about 100 ms, so at a 100 ms typing gap up to 15 of 20 requests
-are computed and thrown away, and at 30 ms almost all of them; Roslyn's diagnostics pull on an 825-line file
-behaves the same. Add an opt-in trailing debounce of the two refresh triggers, not of `didChange`, as a
-`LanguageServerFeatureProviderOptions` member whose default keeps today's immediate refresh. The measurement
-suggests about 150 ms.
-
-Done when the option exists, a test shows a burst under the option starting one request per feature, and the
-default sends one per keystroke as today.
-
 ### PROVIDER-29 - Bound the diagnostics fan-out allocations
 **P4 · perf**
 

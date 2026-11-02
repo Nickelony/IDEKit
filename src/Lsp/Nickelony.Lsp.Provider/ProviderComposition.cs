@@ -27,6 +27,7 @@ internal sealed class ProviderComposition
 	/// The factory that replaces the snapshot tracker of every root, or <see langword="null"/> for the default.
 	/// </param>
 	/// <param name="logger">The logger instance.</param>
+	/// <param name="timeProvider">The time provider of the refresh debounce timers, or <see langword="null"/> for the system provider.</param>
 	internal ProviderComposition(
 		object owner,
 		ILanguageServerClient? client,
@@ -36,7 +37,8 @@ internal sealed class ProviderComposition
 		LanguageServerFeatureProviderTestHooks testHooks,
 		FileWatcherFactory? workspaceFileWatcherFactory,
 		FileSnapshotTrackerFactory? workspaceSnapshotTrackerFactory,
-		ILogger logger
+		ILogger logger,
+		TimeProvider? timeProvider = null
 	)
 	{
 		string providerDisplayName = profile.LanguageDisplayName;
@@ -104,17 +106,31 @@ internal sealed class ProviderComposition
 		IServerPayloadRefresher[] refreshOrder = [SemanticTokensSource, DiagnosticsSource];
 		IServerPayloadRefresher[] announceOrder = [DiagnosticsSource, SemanticTokensSource];
 
-		var signals = new DocumentSignals(
-			Synchronized: document =>
+		// One debouncer serves both features, so a burst of changes holds one timer per document, and the refresh that it releases keeps the order.
+		Refreshes = new DocumentRefreshDebouncer(
+			Context,
+
+			startRefresh: document =>
 			{
 				foreach (IServerPayloadRefresher source in refreshOrder)
 					source.Trigger(document);
+			},
+
+			timeProvider
+		);
+
+		var signals = new DocumentSignals(
+			Synchronized: (document, kind) =>
+			{
+				Refreshes.Refresh(document, kind);
 
 				testHooks.DocumentSynchronizedObserver?.Invoke(document);
 			},
 
 			Invalidated: filePath =>
 			{
+				Refreshes.Cancel(filePath);
+
 				foreach (IServerPayloadRefresher source in refreshOrder)
 					source.Cancel(filePath);
 
@@ -225,6 +241,9 @@ internal sealed class ProviderComposition
 
 	/// <summary>The source of the semantic tokens.</summary>
 	internal SemanticTokensSource SemanticTokensSource { get; }
+
+	/// <summary>The debouncer that holds the refresh of a changed document until its edits settle.</summary>
+	internal DocumentRefreshDebouncer Refreshes { get; }
 
 	/// <summary>The synchronizer that mirrors documents to the server.</summary>
 	internal DocumentSynchronizer Synchronizer { get; }

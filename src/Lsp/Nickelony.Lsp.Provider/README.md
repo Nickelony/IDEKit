@@ -94,6 +94,9 @@ The reference implementation is [`Nickelony.Lsp.Lua`](https://github.com/Nickelo
   message to show, a question with actions, work-done progress and an edit that the server asks the host to apply,
   as shared models; an unset hook keeps the default of its message. See the
   [consumer integration guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ConsumerIntegration.md#server-messages).
+- **A burst of edits refreshes semantic tokens and diagnostics once.** The provider waits `RefreshDebounceDelay`
+  after the last change of a document, then requests both; an open refreshes at once, and a zero delay requests
+  at every change.
 - **The framework tunables are in `LanguageServerFeatureProviderOptions`.** A server that indexes a workspace
   while it starts can exceed the request timeout on a slow-but-healthy run. Consecutive request timeouts
   restart the connection, which discards the server's warm-up work. Raise `RequestTimeout`, or set

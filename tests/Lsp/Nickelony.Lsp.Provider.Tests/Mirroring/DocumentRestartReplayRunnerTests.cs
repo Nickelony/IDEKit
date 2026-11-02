@@ -29,6 +29,7 @@ public sealed class DocumentRestartReplayRunnerTests
 		Assert.IsNull(unfinished);
 		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync("textDocument/didOpen", 2, s_waitTimeout));
 		Assert.AreSequenceEqual(["synchronized:a.lua:v1", "synchronized:a.lua:v2"], fixture.Signals);
+		Assert.AreSequenceEqual([DocumentSynchronizationKind.Open, DocumentSynchronizationKind.Open], fixture.SynchronizedKinds);
 	}
 
 	[TestMethod]

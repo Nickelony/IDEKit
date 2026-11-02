@@ -103,9 +103,10 @@ like `.luarc.json~` does not trigger a reload.
 - **Signature help** supplies parameter info for function calls.
 - **Semantic tokens** are shared `SemanticToken` values decoded from the server's full token stream and
   announced through `SemanticTokensUpdated`, with `GetSemanticTokens` as the pull-side read of the same cache. A
-  refresh runs after every successful open or edit synchronization and whenever LuaLS requests one; a failed
-  refresh keeps the last cached tokens. LuaLS does not serve delta requests, so the provider always requests full
-  payloads.
+  refresh runs after a successful open, once a run of edits settles, and whenever LuaLS requests one; a failed
+  refresh keeps the last cached tokens. The option `LanguageServerFeatureProviderOptions.RefreshDebounceDelay`
+  sets how long a run of edits must stay quiet. LuaLS does not serve delta requests, so the provider always
+  requests full payloads.
 - **Workspace coordination** tracks open documents, watches every configured workspace root for external changes,
   and re-opens tracked documents when the server restarts.
 

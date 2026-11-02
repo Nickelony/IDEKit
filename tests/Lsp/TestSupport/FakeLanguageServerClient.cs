@@ -198,6 +198,11 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 
 	private EventHandler? _semanticTokensRefreshRequested;
 
+	/// <summary>
+	/// Raises <see cref="SemanticTokensRefreshRequested"/>, so a provider test can drive the semantic-token refresh fan-out the way a server would.
+	/// </summary>
+	public void RaiseSemanticTokensRefreshRequested() => _semanticTokensRefreshRequested?.Invoke(this, EventArgs.Empty);
+
 	/// <inheritdoc/>
 	public event EventHandler? DiagnosticRefreshRequested
 	{

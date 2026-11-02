@@ -62,6 +62,10 @@ internal static class TestProviders
 	/// <param name="logger">The logger instance, or <see langword="null"/> for a no-op logger.</param>
 	/// <param name="profile">The profile, or <see langword="null"/> for <see cref="Profile"/>.</param>
 	/// <param name="testHooks">The observers of the interleaving points, or <see langword="null"/> for none.</param>
+	/// <param name="timeProvider">
+	/// The clock of the refresh debounce timers. A test that passes none runs with the debounce off, so a change refreshes at once and no test waits
+	/// on the delay; a test that passes a clock keeps the delay of <paramref name="options"/>, which is the default delay for <see langword="null"/>.
+	/// </param>
 	/// <returns>The provider, which owns <paramref name="client"/>.</returns>
 	internal static LanguageServerFeatureProvider Create(
 		IReadOnlyList<string> workspaceRootDirectoryPaths,
@@ -71,18 +75,25 @@ internal static class TestProviders
 		FileSnapshotTrackerFactory? workspaceSnapshotTrackerFactory = null,
 		ILogger? logger = null,
 		LanguageServerProfile? profile = null,
-		LanguageServerFeatureProviderTestHooks? testHooks = null
+		LanguageServerFeatureProviderTestHooks? testHooks = null,
+		TimeProvider? timeProvider = null
 	)
 	{
+		LanguageServerFeatureProviderOptions providerOptions = options ?? LanguageServerFeatureProviderOptions.Default;
+
+		if (timeProvider is null)
+			providerOptions = providerOptions with { RefreshDebounceDelay = TimeSpan.Zero };
+
 		return new LanguageServerFeatureProvider(
 			profile: profile ?? Profile,
 			workspaceRootDirectoryPaths,
 			client,
-			options,
+			providerOptions,
 			logger,
 			workspaceFileWatcherFactory,
 			workspaceSnapshotTrackerFactory,
-			testHooks
+			testHooks,
+			timeProvider
 		);
 	}
 

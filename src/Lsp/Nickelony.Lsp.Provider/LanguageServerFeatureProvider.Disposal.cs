@@ -80,6 +80,9 @@ public sealed partial class LanguageServerFeatureProvider
 	/// <summary>Performs the provider-owned teardown steps shared by <see cref="Dispose"/> and <see cref="DisposeAsync"/>.</summary>
 	private void DisposeCore()
 	{
+		// First, so that no step below can leave a held refresh and its timer behind.
+		Composition.Refreshes.Dispose();
+
 		Composition.Disposal.Signal();
 		Composition.Events.Close();
 		Composition.Lifecycle.SetProviderState(LanguageServerFeatureProviderState.Disposed);

@@ -18,6 +18,7 @@ internal sealed class LanguageServerFeatureProviderTestHost : IDisposable
 	/// <param name="workspaceSnapshotTrackerFactory">A workspace snapshot tracker factory that replaces the default.</param>
 	/// <param name="logger">The logger instance, or <see langword="null"/> for a no-op logger.</param>
 	/// <param name="profile">The profile, or <see langword="null"/> for <see cref="TestProviders.Profile"/>.</param>
+	/// <param name="timeProvider">The clock of the refresh debounce timers; see <see cref="TestProviders.Create"/>.</param>
 	public LanguageServerFeatureProviderTestHost(
 		IReadOnlyList<string> workspaceRootDirectoryPaths,
 		ILanguageServerClient? client,
@@ -25,7 +26,8 @@ internal sealed class LanguageServerFeatureProviderTestHost : IDisposable
 		FileWatcherFactory? workspaceFileWatcherFactory = null,
 		FileSnapshotTrackerFactory? workspaceSnapshotTrackerFactory = null,
 		ILogger? logger = null,
-		LanguageServerProfile? profile = null
+		LanguageServerProfile? profile = null,
+		TimeProvider? timeProvider = null
 	)
 	{
 		Provider = TestProviders.Create(
@@ -42,7 +44,9 @@ internal sealed class LanguageServerFeatureProviderTestHost : IDisposable
 				DocumentSynchronizedObserver = document => SynchronizedDocumentVersions.Enqueue(document.Version),
 				DocumentInvalidatedObserver = InvalidatedPaths.Enqueue,
 				DocumentRenamedObserver = RenamedPaths.Enqueue,
-			}
+			},
+
+			timeProvider
 		);
 	}
 

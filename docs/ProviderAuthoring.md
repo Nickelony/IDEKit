@@ -264,6 +264,11 @@ host's update with the same text then has nothing to send, and the request's tem
 host did not open refreshes nothing. A change that the negotiated synchronization mode cannot express skips
 the send and the refresh, because the server's copy still describes the previous content.
 
+An open, a restart replay and a rename start their refresh at once. A change holds it until
+`LanguageServerFeatureProviderOptions.RefreshDebounceDelay` passes without a later change, so a burst of edits
+starts one request per feature, and the `didChange` notifications themselves never wait. The
+[debouncer](LanguageServerInternals.md#documentrefreshdebouncer) owns the rules.
+
 The provider's code-action request sends the cached diagnostics as the context for the requested range, so a
 profile with a policy gets the server's quick fixes. A profile without one sends an empty context, and a
 server that derives its quick fixes from that context offers none.
@@ -368,8 +373,9 @@ admission closes. Raises run the handlers serially, check admission again before
 throwing handler (logged; later subscribers still run). Fire-and-forget work runs under a background observer,
 so a fault is logged instead of surfacing as an unobserved task exception.
 
-Disposal cancels the disposal token first, which closes callback admission and stops every collaborator from
-admitting work. It then drops the event subscribers, unsubscribes from the client, disposes the workspace
+Disposal drops the refreshes that the debounce holds, so no timer outlives the provider. It then cancels the
+disposal token, which closes callback admission and stops every collaborator from admitting work, drops the
+event subscribers, unsubscribes from the client, disposes the workspace
 coordinator (watchers and forwarding buffer), cancels queued document work, and disposes the client,
 idempotently. The language package adds nothing to it: Lua and Roslyn need no teardown of their own, because
 the provider removes the refresh-notification subscriptions and cancels the in-flight token and diagnostics

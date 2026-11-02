@@ -107,6 +107,9 @@ public sealed class DocumentRenameCoordinatorTests
 		Assert.HasCount(4, afterOpen);
 		Assert.AreEqual("moved:new.lua", afterOpen[2]);
 		Assert.StartsWith("synchronized:new.lua:", afterOpen[3]);
+
+		// The renamed document reaches the server as an open, so its refresh does not wait for a burst of edits to settle.
+		Assert.AreSequenceEqual([DocumentSynchronizationKind.Open, DocumentSynchronizationKind.Open], fixture.SynchronizedKinds);
 	}
 
 	[TestMethod]

@@ -13,6 +13,7 @@ public sealed record LanguageServerFeatureProviderOptions
 	private int _requestTimeoutRestartThreshold = 2;
 	private int _hardStartupFailureThreshold = 3;
 	private int _maxTrackedIdleDocuments = 16;
+	private TimeSpan _refreshDebounceDelay = TimeSpan.FromMilliseconds(150);
 	private FileUriAuthorityPolicy _fileUriAuthority = FileUriAuthorityPolicy.AllowRemote;
 
 	public static LanguageServerFeatureProviderOptions Default { get; } = new();
@@ -119,6 +120,37 @@ public sealed record LanguageServerFeatureProviderOptions
 				throw new ArgumentOutOfRangeException(nameof(value), value, "The tracked idle document limit must not be negative.");
 
 			_maxTrackedIdleDocuments = value;
+		}
+	}
+
+	/// <summary>
+	/// How long the provider waits after the last change of a document before it refreshes that document's semantic tokens and pulls its diagnostics;
+	/// defaults to 150 milliseconds.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// The value is negative, or exceeds <see cref="int.MaxValue"/> milliseconds.
+	/// </exception>
+	/// <remarks>
+	/// A burst of changes starts one semantic-token request and one diagnostics pull once the burst ends, because each request in the middle of
+	/// a burst would be superseded by the next change before the server answered it. Zero starts both requests at every change. The delay applies
+	/// to a change only: an open, a restart replay, a rename and a refresh request from the server start at once, and
+	/// <c>textDocument/didChange</c> never waits.
+	/// </remarks>
+	public TimeSpan RefreshDebounceDelay
+	{
+		get => _refreshDebounceDelay;
+		init
+		{
+			if (value < TimeSpan.Zero || value.TotalMilliseconds > int.MaxValue)
+			{
+				throw new ArgumentOutOfRangeException(
+					nameof(value),
+					value,
+					"The refresh debounce delay must not be negative and must be at most Int32.MaxValue milliseconds; zero disables the debounce."
+				);
+			}
+
+			_refreshDebounceDelay = value;
 		}
 	}
 

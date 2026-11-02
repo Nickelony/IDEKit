@@ -13,6 +13,7 @@ public sealed class LanguageServerFeatureProviderOptionsTests
 		Assert.AreEqual(2, options.RequestTimeoutRestartThreshold);
 		Assert.AreEqual(3, options.HardStartupFailureThreshold);
 		Assert.AreEqual(16, options.MaxTrackedIdleDocuments);
+		Assert.AreEqual(TimeSpan.FromMilliseconds(150), options.RefreshDebounceDelay);
 		Assert.AreEqual(LocalPathComparisonPolicy.ForCurrentPlatform, options.PathComparison);
 		Assert.AreEqual(FileUriAuthorityPolicy.AllowRemote, options.FileUriAuthority);
 	}
@@ -77,6 +78,35 @@ public sealed class LanguageServerFeatureProviderOptionsTests
 	[TestMethod]
 	public void MaxTrackedIdleDocuments_Zero_IsAcceptedAndDisablesIdleRetention() =>
 		Assert.AreEqual(0, new LanguageServerFeatureProviderOptions { MaxTrackedIdleDocuments = 0 }.MaxTrackedIdleDocuments);
+
+	[TestMethod]
+	public void RefreshDebounceDelay_Negative_ThrowsArgumentOutOfRangeException()
+	{
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			_ = new LanguageServerFeatureProviderOptions { RefreshDebounceDelay = TimeSpan.FromMilliseconds(-1) }
+		);
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			_ = new LanguageServerFeatureProviderOptions { RefreshDebounceDelay = Timeout.InfiniteTimeSpan }
+		);
+	}
+
+	[TestMethod]
+	public void RefreshDebounceDelay_BeyondInt32Milliseconds_ThrowsArgumentOutOfRangeException() =>
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			_ = new LanguageServerFeatureProviderOptions { RefreshDebounceDelay = TimeSpan.FromMilliseconds((double)int.MaxValue + 1) }
+		);
+
+	[TestMethod]
+	public void RefreshDebounceDelay_AtItsBounds_IsAccepted()
+	{
+		Assert.AreEqual(TimeSpan.Zero, new LanguageServerFeatureProviderOptions { RefreshDebounceDelay = TimeSpan.Zero }.RefreshDebounceDelay);
+
+		Assert.AreEqual(
+			TimeSpan.FromMilliseconds(int.MaxValue),
+			new LanguageServerFeatureProviderOptions { RefreshDebounceDelay = TimeSpan.FromMilliseconds(int.MaxValue) }.RefreshDebounceDelay
+		);
+	}
 
 	[TestMethod]
 	public void With_AnOutOfRangeValue_ThrowsArgumentOutOfRangeException()

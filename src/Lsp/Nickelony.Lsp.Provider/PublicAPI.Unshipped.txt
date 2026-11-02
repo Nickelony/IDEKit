@@ -67,6 +67,8 @@ Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.MaxTrackedIdleDocume
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.MaxTrackedIdleDocuments.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.PathComparison.get -> Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.PathComparison.init -> void
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.RefreshDebounceDelay.get -> System.TimeSpan
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.RefreshDebounceDelay.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.RequestTimeout.get -> System.TimeSpan
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.RequestTimeout.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.RequestTimeoutRestartThreshold.get -> int

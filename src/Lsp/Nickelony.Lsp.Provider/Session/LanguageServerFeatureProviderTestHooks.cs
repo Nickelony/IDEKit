@@ -32,6 +32,8 @@ internal sealed class LanguageServerFeatureProviderTestHooks
 	/// </summary>
 	/// <remarks>
 	/// The features learn of the same moment through the synchronized signal; the observer lets a test see which versions were announced.
+	/// The refresh of a changed document may still be held back by <see cref="LanguageServerFeatureProviderOptions.RefreshDebounceDelay"/>
+	/// when the observer runs.
 	/// </remarks>
 	internal Action<DocumentSnapshot>? DocumentSynchronizedObserver { get; set; }
 

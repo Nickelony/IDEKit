@@ -343,8 +343,8 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 
 The slice ships payloads, well-known name constants, and the `ISemanticTokensSource` contract, because tokens
 reach a host as a push: the source raises an event when the tokens of a document change. The language-server
-provider also requests `textDocument/semanticTokens/full` after each synchronization and when the server asks
-for a refresh. Hosts convert their own token models, and `Nickelony.Lsp.Provider` ships the shared
+provider also requests `textDocument/semanticTokens/full` after an open, once a run of changes settles and when
+the server asks for a refresh. Hosts convert their own token models, and `Nickelony.Lsp.Provider` ships the shared
 protocol-token conversion.
 
 ## Providers and sources
