@@ -49,7 +49,7 @@ public static class FileSnapshotDiffer
 				changes.Add(new FileChange(path, FileChangeKind.Created));
 		}
 
-		changes.Sort((left, right) => pathComparison.Comparer.Compare(left.Path, right.Path));
+		changes.Sort((left, right) => pathComparison.Comparer.Compare(left.FilePath, right.FilePath));
 		return new(changes);
 	}
 }

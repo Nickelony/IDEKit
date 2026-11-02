@@ -222,7 +222,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 		client.SendRequestHandler = static (method, _, _) =>
 			Task.FromResult<object?>(
 				string.Equals(method, DocumentDiagnosticMethod, StringComparison.Ordinal)
-					? new DocumentDiagnosticReportResponse("bogus", "r1", [])
+					? new DocumentDiagnosticReportPayload("bogus", "r1", [])
 					: null
 			);
 
@@ -252,15 +252,15 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 				return Task.FromResult<object?>(null);
 			}
 
-			var relatedDocuments = new Dictionary<string, DocumentDiagnosticReportResponse>
+			var relatedDocuments = new Dictionary<string, DocumentDiagnosticReportPayload>
 			{
 				// The related document reports a different count so the assertion proves which document received which report.
-				[new Uri(s_relatedFilePath).AbsoluteUri] = new(DocumentDiagnosticReportResponse.FullKind, "r-related", CreateDiagnostics(4)),
+				[new Uri(s_relatedFilePath).AbsoluteUri] = new(DocumentDiagnosticReportPayload.FullKind, "r-related", CreateDiagnostics(4)),
 			};
 
 			return Task.FromResult<object?>(
-				new DocumentDiagnosticReportResponse(
-					Kind: DocumentDiagnosticReportResponse.FullKind,
+				new DocumentDiagnosticReportPayload(
+					Kind: DocumentDiagnosticReportPayload.FullKind,
 					ResultId: "r-primary",
 					Items: [CreateDiagnostic()],
 					relatedDocuments
@@ -432,11 +432,11 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 		);
 	}
 
-	private static DocumentDiagnosticReportResponse CreateFullReport(string resultId, int diagnosticCount = 1) =>
-		new(DocumentDiagnosticReportResponse.FullKind, resultId, CreateDiagnostics(diagnosticCount));
+	private static DocumentDiagnosticReportPayload CreateFullReport(string resultId, int diagnosticCount = 1) =>
+		new(DocumentDiagnosticReportPayload.FullKind, resultId, CreateDiagnostics(diagnosticCount));
 
-	private static DocumentDiagnosticReportResponse CreateUnchangedReport(string resultId) =>
-		new(DocumentDiagnosticReportResponse.UnchangedKind, resultId, null);
+	private static DocumentDiagnosticReportPayload CreateUnchangedReport(string resultId) =>
+		new(DocumentDiagnosticReportPayload.UnchangedKind, resultId, null);
 
 	public required TestContext TestContext { get; set; }
 }

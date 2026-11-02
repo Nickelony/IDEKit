@@ -249,7 +249,7 @@ public sealed class CodeActionResponseTests
 				Kind = "quickfix",
 				IsPreferred = true,
 
-				Edit = new WorkspaceEditResponse(
+				Edit = new WorkspaceEditPayload(
 					changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?>
 					{
 						["file:///C:/Workspace/Scripts/test.lua"] =

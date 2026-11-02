@@ -104,7 +104,7 @@ public sealed class TolerantCollectionJsonConverterTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Warning);
 
-		WorkspaceEditResponse? response = JsonSerializer.Deserialize<WorkspaceEditResponse>(
+		WorkspaceEditPayload? response = JsonSerializer.Deserialize<WorkspaceEditPayload>(
 			"""
 			{
 			  "documentChanges": [
@@ -141,7 +141,7 @@ public sealed class TolerantCollectionJsonConverterTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Warning);
 
-		WorkspaceEditResponse? response = JsonSerializer.Deserialize<WorkspaceEditResponse>(
+		WorkspaceEditPayload? response = JsonSerializer.Deserialize<WorkspaceEditPayload>(
 			"""
 			{
 			  "documentChanges": [

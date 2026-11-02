@@ -200,11 +200,11 @@ internal sealed partial class SampleQuickPick : IDisposable
 	// The file opens in a tab like one chosen in the explorer, and a line and column typed after its name place the caret, clamped to the file.
 	private static async Task OpenFileAsync(SampleWorkbench workbench, FileOpenRequest request)
 	{
-		await workbench.OpenFromExplorerAsync(request.Path);
+		await workbench.OpenFromExplorerAsync(request.DocumentId);
 
 		if (
 			request.Line is { } line
-			&& workbench.Panes.FirstOrDefault(pane => SampleDocuments.PathComparer.Equals(pane.FilePath, request.Path)) is { } opened
+			&& workbench.Panes.FirstOrDefault(pane => SampleDocuments.PathComparer.Equals(pane.FilePath, request.DocumentId)) is { } opened
 		)
 		{
 			workbench.ActivePane = opened;

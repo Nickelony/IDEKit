@@ -36,7 +36,7 @@ string request = JsonSerializer.Serialize(
 
 ## Remarks
 
-- **A wire type takes the specification's name and one suffix.** `...Params` holds the parameters of a request or notification, `...Response` what a request returns, `...Capability` a server capability record and `...Payload` any other structure. `LspMethodNames` holds the method strings.
+- **A wire type takes the specification's name and one suffix.** `...Params` holds the parameters of a request or notification, `...Response` what a request returns when no other structure carries it, `...Capability` the value of a `ServerCapabilities` member and `...Payload` any other structure. `LspMethodNames` holds the method strings.
 - **Reading is tolerant.** A malformed element of a list is skipped with a warning instead of failing the message, and a non-array root of an edit-bearing collection is rejected, because an empty edit list would turn a broken payload into a successful no-op.
 - **`ForMessages` builds a new instance on every call, and `ForPayloads` returns one shared, read-only instance** with lower-camel member names, for the payloads a peer builds itself. Copy it with `new JsonSerializerOptions(options)` before changing it. The converters are internal.
 - **A few records keep an array member**, such as `SemanticTokensResponse.Data`. The array is not copied, so treat it as read-only.

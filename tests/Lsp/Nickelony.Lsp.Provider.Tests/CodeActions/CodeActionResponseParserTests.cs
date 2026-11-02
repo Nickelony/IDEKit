@@ -239,7 +239,7 @@ public sealed class CodeActionResponseParserTests
 				Title = "   ",
 				Kind = "quickfix",
 
-				Edit = new WorkspaceEditResponse(
+				Edit = new WorkspaceEditPayload(
 					changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?>
 					{
 						[new Uri(TestPaths.Script("test.lua")).AbsoluteUri] =
@@ -369,7 +369,7 @@ public sealed class CodeActionResponseParserTests
 				Title = "Fix and configure",
 				Command = new CommandPayload("Set config", "lua.setConfig", null),
 
-				Edit = new WorkspaceEditResponse(
+				Edit = new WorkspaceEditPayload(
 					changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?>
 					{
 						[new Uri(targetPath).AbsoluteUri] =
@@ -406,7 +406,7 @@ public sealed class CodeActionResponseParserTests
 
 		CodeActionPayload resolved = offered with
 		{
-			Edit = new WorkspaceEditResponse(
+			Edit = new WorkspaceEditPayload(
 				changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?>
 				{
 					[new Uri(targetPath).AbsoluteUri] =
@@ -446,7 +446,7 @@ public sealed class CodeActionResponseParserTests
 
 		var resolved = new CodeActionPayload
 		{
-			Edit = new WorkspaceEditResponse(
+			Edit = new WorkspaceEditPayload(
 				changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?>
 				{
 					[new Uri(targetPath).AbsoluteUri] =

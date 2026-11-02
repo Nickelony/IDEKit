@@ -69,10 +69,10 @@ internal sealed class WorkspaceChangeSender
 			// The containment hook is an extension point, so it runs only until the batch has proven to
 			// contain a configuration path instead of once per remaining path.
 			if (!shouldRefreshConfiguration)
-				shouldRefreshConfiguration = RequiresConfigurationRefresh(change.Path);
+				shouldRefreshConfiguration = RequiresConfigurationRefresh(change.FilePath);
 
 			payloads.Add(
-				new FileEventPayload(DocumentUriConversion.CreateFileUri(change.Path), ProtocolFileChangeConversion.ToProtocol(change.Kind))
+				new FileEventPayload(DocumentUriConversion.CreateFileUri(change.FilePath), ProtocolFileChangeConversion.ToProtocol(change.Kind))
 			);
 		}
 

@@ -6,7 +6,7 @@ namespace Nickelony.Lsp.Protocol;
 /// <remarks>
 /// The token type and modifier arrays are not copied, so treat them as read-only.
 /// </remarks>
-public readonly record struct SemanticTokensLegendCapability
+public readonly record struct SemanticTokensLegendPayload
 {
 	[JsonPropertyName("tokenTypes")]
 	public string[]? TokenTypes { get; init; }

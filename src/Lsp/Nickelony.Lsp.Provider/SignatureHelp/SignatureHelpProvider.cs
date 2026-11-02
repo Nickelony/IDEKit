@@ -14,13 +14,13 @@ internal sealed class SignatureHelpProvider(IDocumentRequestPipeline pipeline) :
 			filePath: request.DocumentId,
 			documentText: request.DocumentText,
 
-			request: new DocumentRequestDescriptor<SignatureHelpResponse?, SignatureHelpInformation?>(
+			request: new DocumentRequestDescriptor<SignatureHelpPayload?, SignatureHelpInformation?>(
 				method: LspMethodNames.SignatureHelp,
 
 				buildParameters: (textDocument, position) =>
 					new SignatureHelpParams(textDocument, position, SignatureHelpContextConversion.ToProtocol(request.Context)),
 
-				parseResponse: static (response, _) => SignatureHelpResponseParser.Parse(response),
+				parseResponse: static (response, _) => SignatureHelpPayloadParser.Parse(response),
 				fallbackValue: null,
 				offset: request.CaretOffset
 			),

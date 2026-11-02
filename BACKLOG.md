@@ -133,56 +133,6 @@ the package does. Keep the existing prose and move no fact.
 Done when every package README below `src/` starts with the same summary line and badge block, which a
 `RepositoryReadmeGuardTests` check keeps.
 
-### REPO-29 - Give each role word in use a row of the vocabulary table
-**P4 · docs**
-
-`VocabularyReportTests` lists the last words of product types that the vocabulary table of `CONVENTIONS.md` does not
-name, and some rows that exist cover more than they say:
-
-- `Offer` ends `CodeActionOffer` and `WorkspaceSymbolOffer`, which pair a server payload with the connection generation
-  that offered it, and `View`, `Characters` and `Query` end public contracts and records (`IDocumentView`,
-  `ICompletionTriggerCharacters`, `LineColumnQuery`), so each of the four takes a row.
-- `Signals`, `Restoration` and `Replay` end the internal provider types `DocumentSignals`, `IWorkspaceWatchRestoration`
-  and `IDocumentRestartReplay`, so each takes a row, or the type takes the name of its concept.
-- The Dispatcher and Descriptor rows join jobs that differ, and the Conversion row does not say when a conversion takes
-  the `Protocol` stem, as `ProtocolRangeConversion` does and `CompletionContextConversion` does not.
-- The Set row gives `DocumentReplacementChangeSet` as its example, but that type records the changes an applier made and
-  is not a collection that its owner acts on.
-- N9 keeps `...Capability` for a server capability record, yet `SemanticTokensLegendCapability` and
-  `SemanticTokensFullCapability` are parts of one, and `WorkspaceEditResponse`, `SignatureHelpResponse` and
-  `DocumentDiagnosticReportResponse` sit inside other payloads, so the rule names neither case.
-- N4 reserves the `Sample` prefix for types that wire a library feature into the sample host, yet the data of the sample
-  (`SampleFunction`, `SampleLocation`, `SamplePane`, `SampleSettings`, `SampleExplorerNode`, `SampleCommandIds`) carries
-  it, so N4 says which name such data takes.
-
-Done when each word above has a row or a concept name, and N4 and N9 name their cases.
-
-### REPO-30 - Write the rules that CONVENTIONS and REVIEWING leave open
-**P4 · docs**
-
-Each gap below is a case that the tree shows and no rule decides:
-
-- C7 lists the outcome and the `ObjectDisposedException` of a disposed owner, but `Nickelony.Lsp.Client` throws
-  `LanguageServerConnectionUnavailableException` when a request finds its connection gone, so C7 names the client.
-- No rule says how an operation reports that its caller canceled it, by an `OperationCanceledException`, by a `Canceled`
-  outcome or by a `bool`, or whether C6 covers the `bool` form.
-- P1 names a document's identity `DocumentId` and a value that is a file-system path `FilePath`, while `FileChange.Path`
-  of the file watcher is neither, so P1 says what a watcher's path is.
-- C9 gives the request, result and outcome of one operation a file, yet `FileWatcherStartOutcome` and its result,
-  `DocumentCloseOutcome` and `DocumentCloseResult`, and `DocumentReplacementOutcome` and `DocumentReplacementResult` sit
-  in files of their own, so those pairs merge or C9 narrows.
-- C10 names the partial files by contract and by engine half, but the order of the sharing steps is written in
-  `docs/EditorSharingGuide.md` alone and the aim for conditional blocks in a shared file is read by `StructureReportTests`
-  alone, so each becomes a rule or goes.
-- T1 names a constructor as the place of an injected seam, yet `TextEditorNavigationExtensions.TryMoveCaretToPointerPosition`
-  takes a resolver delegate as a static method, so T1 names static methods too.
-- T2 sets no size at which a suite splits, though `AutoClosingServiceTests` is one very large file, and it names three
-  suite shapes where the tree also has `...ContractTests`, `...EnumValueStabilityTests` and `...ParityTests`.
-- The verdict table of `REVIEWING.md` makes a false sentence on a page **Needs work**, while its release section files
-  every Low finding in `BACKLOG.md`, so a Low false sentence has two fates.
-
-Done when each gap above is a rule, a row or a deletion, and the guards that read `CONVENTIONS.md` pass.
-
 ### REPO-31 - Name the internal types that their role word misreads
 **P4 · naming**
 
@@ -362,7 +312,7 @@ Not modeled yet: completion `labelDetails` and `insertTextMode`; a typed signatu
 `codeActionProvider.codeActionKinds`, `CodeActionContext.only` and `triggerKind`; and a typed document-change
 union. Each lands as a new member or a new type on top of the existing tolerant readers: the typed
 `activeParameter` is a new init-only member beside the raw `JsonElement` `ActiveParameter` of
-`SignatureHelpResponse` and `SignatureInformationPayload`, which keep their type, and the union is a set of
+`SignatureHelpPayload` and `SignatureInformationPayload`, which keep their type, and the union is a set of
 new types beside `WorkspaceDocumentChangePayload`, which keeps its members. Decide model-versus-document per
 field when a consumer needs it (LuaLS and the Roslyn language server are the supported servers today).
 

@@ -53,11 +53,10 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 	/// <exception cref="InvalidOperationException">
 	/// The editor has no document assigned, or a supplied target's content does not match the editor's document.
 	/// </exception>
-	/// <exception cref="OperationCanceledException">The token was canceled before the provider answered.</exception>
 	/// <remarks>
 	/// The provider's edits for <paramref name="documentId"/> are the only ones applied, and the document text is compared with the text
 	/// of the request after the provider answers, so an edit the user made in the meantime reports <see cref="FormattingOutcome.Stale"/>
-	/// instead of being overwritten.
+	/// instead of being overwritten. A token canceled before the edits are applied reports <see cref="FormattingOutcome.Canceled"/>.
 	/// </remarks>
 	public async Task<FormattingOutcome> FormatDocumentAsync(
 		TextEditor editor,
@@ -77,11 +76,25 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 		if (editor.Document is null)
 			throw new InvalidOperationException("The editor has no document assigned.");
 
-		string requestedText = editor.Text;
+		if (cancellationToken.IsCancellationRequested)
+			return FormattingOutcome.Canceled;
 
-		WorkspaceEdit? response = await provider
-			.GetFormattingEditsAsync(new FormattingRequest(documentId, requestedText, options), cancellationToken)
-			.ConfigureAwait(true);
+		string requestedText = editor.Text;
+		WorkspaceEdit? response;
+
+		try
+		{
+			response = await provider
+				.GetFormattingEditsAsync(new FormattingRequest(documentId, requestedText, options), cancellationToken)
+				.ConfigureAwait(true);
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			return FormattingOutcome.Canceled;
+		}
+
+		if (cancellationToken.IsCancellationRequested)
+			return FormattingOutcome.Canceled;
 
 		if (editor.Document is null || !string.Equals(editor.Text, requestedText, StringComparison.Ordinal))
 			return FormattingOutcome.Stale;

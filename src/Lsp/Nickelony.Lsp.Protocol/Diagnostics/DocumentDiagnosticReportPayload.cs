@@ -16,7 +16,7 @@ namespace Nickelony.Lsp.Protocol;
 /// One type serves a full report (<see cref="IsFull"/>) and an unchanged report (<see cref="IsUnchanged"/>) at the top level
 /// and in <see cref="RelatedDocuments"/>.
 /// </remarks>
-public sealed record DocumentDiagnosticReportResponse(
+public sealed record DocumentDiagnosticReportPayload(
 	[property: JsonPropertyName("kind")] string? Kind,
 	[property: JsonPropertyName("resultId")] [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ResultId,
 
@@ -26,7 +26,7 @@ public sealed record DocumentDiagnosticReportResponse(
 
 	[property: JsonPropertyName("relatedDocuments")]
 	[property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-		IReadOnlyDictionary<string, DocumentDiagnosticReportResponse>? RelatedDocuments = null
+		IReadOnlyDictionary<string, DocumentDiagnosticReportPayload>? RelatedDocuments = null
 )
 {
 	/// <summary>The report kind of a full report, which carries the document's diagnostics in <see cref="Items"/>.</summary>

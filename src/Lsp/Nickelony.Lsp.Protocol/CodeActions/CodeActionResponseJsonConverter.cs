@@ -79,13 +79,13 @@ internal sealed class CodeActionResponseJsonConverter : TolerantPayloadJsonConve
 			return;
 		}
 
-		WorkspaceEditResponse? edit = null;
+		WorkspaceEditPayload? edit = null;
 
 		if (JsonElementReader.TryGetProperty(actionElement, "edit", out JsonElement editElement) && editElement.ValueKind == JsonValueKind.Object)
 		{
 			try
 			{
-				edit = editElement.Deserialize<WorkspaceEditResponse>(options);
+				edit = editElement.Deserialize<WorkspaceEditPayload>(options);
 			}
 			catch (Exception exception) when (exception is JsonException or InvalidOperationException)
 			{

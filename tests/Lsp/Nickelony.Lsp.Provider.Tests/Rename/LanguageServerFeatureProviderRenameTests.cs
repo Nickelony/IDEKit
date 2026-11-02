@@ -254,9 +254,9 @@ public sealed class LanguageServerFeatureProviderRenameTests
 	private static FakeLanguageServerClient CreateVersionedClient() => new() { IsReady = false, SupportsRename = true };
 
 	// The rename answer of a server that edited the version of the document it states.
-	private static WorkspaceEditResponse Answer(int? serverVersion)
+	private static WorkspaceEditPayload Answer(int? serverVersion)
 	{
-		return TestPayloads.Deserialize<WorkspaceEditResponse>(
+		return TestPayloads.Deserialize<WorkspaceEditPayload>(
 			new
 			{
 				documentChanges = new[]

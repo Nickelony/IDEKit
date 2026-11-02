@@ -8,7 +8,7 @@ public sealed class ClientRpcTargetHooksTests
 {
 	private const long Generation = 3;
 
-	private static readonly ApplyWorkspaceEditParams s_edit = new("Fix", new WorkspaceEditResponse(changes: null, documentChanges: null));
+	private static readonly ApplyWorkspaceEditParams s_edit = new("Fix", new WorkspaceEditPayload(changes: null, documentChanges: null));
 
 	/// <summary>A target over the real collaborators and the given hooks, whose server-message gate the test flips.</summary>
 	private sealed class TestHost : IDisposable

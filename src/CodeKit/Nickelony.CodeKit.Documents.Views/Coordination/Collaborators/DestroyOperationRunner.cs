@@ -52,7 +52,8 @@ internal sealed class DestroyOperationRunner
 		return _operations.RunAsync(
 			async () =>
 			{
-				cancellationToken.ThrowIfCancellationRequested();
+				if (cancellationToken.IsCancellationRequested)
+					return CanceledReplacement(request);
 
 				DocumentMutationResult? result = null;
 				List<DocumentViewSynchronizationIssue>? blockingIssues = null;
@@ -236,6 +237,15 @@ internal sealed class DestroyOperationRunner
 
 	private DocumentSnapshot? GetCurrentSnapshot(string documentId) =>
 		_store.TryGetSnapshot(documentId, out DocumentSnapshot? snapshot) ? snapshot : null;
+
+	// A replacement whose token was canceled before the store was reached changed nothing, and no view needs to follow.
+	private DocumentViewCoordinatorDocumentResult<DocumentMutationResult> CanceledReplacement(DocumentReplaceRequest request)
+	{
+		return DocumentViewCoordinatorDocumentResult<DocumentMutationResult>.FromStore(
+			new DocumentMutationResult(DocumentMutationOutcome.Canceled, request.Identity, GetCurrentSnapshot(request.Identity.DocumentId)),
+			Synchronized
+		);
+	}
 
 	// Reads the views of the document each time it is enumerated, so a leased operation sees the views registered when its action runs.
 	private IEnumerable<IDocumentView> GetPeerViews(string documentId)

@@ -14,9 +14,9 @@ public sealed class FileChangeCoalescerTests
 		IReadOnlyList<FileChange> drainedChanges = coalescer.DrainBatch().Entries;
 
 		Assert.HasCount(2, drainedChanges);
-		Assert.AreEqual(TestPaths.Script("test.ext"), drainedChanges[0].Path);
+		Assert.AreEqual(TestPaths.Script("test.ext"), drainedChanges[0].FilePath);
 		Assert.AreEqual(FileChangeKind.Deleted, drainedChanges[0].Kind);
-		Assert.AreEqual(TestPaths.Script("test.ext"), drainedChanges[1].Path);
+		Assert.AreEqual(TestPaths.Script("test.ext"), drainedChanges[1].FilePath);
 		Assert.AreEqual(FileChangeKind.Created, drainedChanges[1].Kind);
 		Assert.IsTrue(coalescer.IsEmpty);
 	}
@@ -75,9 +75,9 @@ public sealed class FileChangeCoalescerTests
 		IReadOnlyList<FileChange> drainedChanges = coalescer.DrainBatch().Entries;
 
 		Assert.HasCount(2, drainedChanges);
-		Assert.AreEqual(TestPaths.Script("Test.ext"), drainedChanges[0].Path);
+		Assert.AreEqual(TestPaths.Script("Test.ext"), drainedChanges[0].FilePath);
 		Assert.AreEqual(FileChangeKind.Deleted, drainedChanges[0].Kind);
-		Assert.AreEqual(TestPaths.Script("test.ext").ToLowerInvariant(), drainedChanges[1].Path);
+		Assert.AreEqual(TestPaths.Script("test.ext").ToLowerInvariant(), drainedChanges[1].FilePath);
 		Assert.AreEqual(FileChangeKind.Created, drainedChanges[1].Kind);
 	}
 
@@ -92,7 +92,7 @@ public sealed class FileChangeCoalescerTests
 		IReadOnlyList<FileChange> drainedChanges = coalescer.DrainBatch().Entries;
 
 		Assert.HasCount(1, drainedChanges);
-		Assert.AreEqual(TestPaths.Script("Test.ext"), drainedChanges[0].Path);
+		Assert.AreEqual(TestPaths.Script("Test.ext"), drainedChanges[0].FilePath);
 		Assert.AreEqual(FileChangeKind.Created, drainedChanges[0].Kind);
 	}
 
@@ -107,9 +107,9 @@ public sealed class FileChangeCoalescerTests
 		IReadOnlyList<FileChange> drainedChanges = coalescer.DrainBatch().Entries;
 
 		Assert.HasCount(2, drainedChanges);
-		Assert.AreEqual(TestPaths.Script("test.ext"), drainedChanges[0].Path);
+		Assert.AreEqual(TestPaths.Script("test.ext"), drainedChanges[0].FilePath);
 		Assert.AreEqual(FileChangeKind.Created, drainedChanges[0].Kind);
-		Assert.AreEqual(TestPaths.Script("Test.ext"), drainedChanges[1].Path);
+		Assert.AreEqual(TestPaths.Script("Test.ext"), drainedChanges[1].FilePath);
 		Assert.AreEqual(FileChangeKind.Changed, drainedChanges[1].Kind);
 	}
 
@@ -126,9 +126,9 @@ public sealed class FileChangeCoalescerTests
 		IReadOnlyList<FileChange> drainedChanges = coalescer.DrainBatch().Entries;
 
 		Assert.HasCount(2, drainedChanges);
-		Assert.AreEqual(TestPaths.Script("test.ext"), drainedChanges[0].Path);
+		Assert.AreEqual(TestPaths.Script("test.ext"), drainedChanges[0].FilePath);
 		Assert.AreEqual(FileChangeKind.Created, drainedChanges[0].Kind);
-		Assert.AreEqual(TestPaths.Script("Test.ext"), drainedChanges[1].Path);
+		Assert.AreEqual(TestPaths.Script("Test.ext"), drainedChanges[1].FilePath);
 		Assert.AreEqual(FileChangeKind.Deleted, drainedChanges[1].Kind);
 	}
 
@@ -146,7 +146,7 @@ public sealed class FileChangeCoalescerTests
 		IReadOnlyList<FileChange> drainedChanges = coalescer.DrainBatch().Entries;
 
 		Assert.HasCount(1, drainedChanges);
-		Assert.AreEqual(TestPaths.Script("Test.ext"), drainedChanges[0].Path);
+		Assert.AreEqual(TestPaths.Script("Test.ext"), drainedChanges[0].FilePath);
 		Assert.AreEqual(FileChangeKind.Created, drainedChanges[0].Kind);
 	}
 
@@ -193,7 +193,7 @@ public sealed class FileChangeCoalescerTests
 
 		Assert.AreSequenceEqual(
 			[TestPaths.Script("first.ext"), TestPaths.Script("second.ext"), TestPaths.Script("third.ext")],
-			[.. drainedChanges.Select(change => change.Path)]
+			[.. drainedChanges.Select(change => change.FilePath)]
 		);
 
 		Assert.AreSequenceEqual(
@@ -216,7 +216,7 @@ public sealed class FileChangeCoalescerTests
 
 		Assert.AreSequenceEqual(
 			[TestPaths.Script("second.ext"), TestPaths.Script("first.ext")],
-			[.. drainedChanges.Select(change => change.Path)]
+			[.. drainedChanges.Select(change => change.FilePath)]
 		);
 	}
 }

@@ -41,8 +41,8 @@ internal sealed class ProviderLifecycleCoordinator
 
 	// The collaborators that bring state back after a start. They depend on this coordinator, so the composition attaches them once, after it
 	// built them and before any caller can start the provider.
-	private IDocumentRestartReplay? _replay;
-	private IWorkspaceWatchRestoration? _watchRestoration;
+	private IDocumentReopener? _reopener;
+	private IWorkspaceWatchRestorer? _watchRestorer;
 
 	/// <param name="context">The collaborators the coordinator runs against.</param>
 	internal ProviderLifecycleCoordinator(ProviderLifecycleContext context)
@@ -67,22 +67,22 @@ internal sealed class ProviderLifecycleCoordinator
 	/// </remarks>
 	internal LanguageServerFeatureProviderState State => _startupState.State;
 
-	private IDocumentRestartReplay Replay => _replay ?? throw new InvalidOperationException("The restart participants are not attached.");
+	private IDocumentReopener Reopener => _reopener ?? throw new InvalidOperationException("The restart participants are not attached.");
 
-	private IWorkspaceWatchRestoration WatchRestoration =>
-		_watchRestoration ?? throw new InvalidOperationException("The restart participants are not attached.");
+	private IWorkspaceWatchRestorer WatchRestorer =>
+		_watchRestorer ?? throw new InvalidOperationException("The restart participants are not attached.");
 
 	/// <summary>Attaches the collaborators that bring state back after a start succeeded.</summary>
-	/// <param name="replay">Reopens the documents that a restart captured.</param>
-	/// <param name="watchRestoration">Brings workspace watching back.</param>
+	/// <param name="reopener">Reopens the documents that a restart captured.</param>
+	/// <param name="watchRestorer">Brings workspace watching back.</param>
 	/// <remarks>
 	/// Both collaborators call back into this coordinator, so the composition builds them after it and attaches them before the provider
 	/// is handed out.
 	/// </remarks>
-	internal void Attach(IDocumentRestartReplay replay, IWorkspaceWatchRestoration watchRestoration)
+	internal void Attach(IDocumentReopener reopener, IWorkspaceWatchRestorer watchRestorer)
 	{
-		_replay = replay;
-		_watchRestoration = watchRestoration;
+		_reopener = reopener;
+		_watchRestorer = watchRestorer;
 	}
 
 	/// <summary>Indicates whether the connection is ready to carry a document operation, as a lock-free snapshot.</summary>
@@ -408,7 +408,7 @@ internal sealed class ProviderLifecycleCoordinator
 		if (!IsStartReady(client))
 			return false;
 
-		await WatchRestoration.RestoreWorkspaceWatchingAsync(cancellationToken).ConfigureAwait(false);
+		await WatchRestorer.RestoreWorkspaceWatchingAsync(cancellationToken).ConfigureAwait(false);
 
 		return true;
 	}
@@ -435,7 +435,7 @@ internal sealed class ProviderLifecycleCoordinator
 		if (!IsStartReady(client))
 			return false;
 
-		await WatchRestoration.RestoreWorkspaceWatchingAsync(cancellationToken).ConfigureAwait(false);
+		await WatchRestorer.RestoreWorkspaceWatchingAsync(cancellationToken).ConfigureAwait(false);
 
 		return true;
 	}
@@ -550,7 +550,7 @@ internal sealed class ProviderLifecycleCoordinator
 			return true;
 		}
 
-		IReadOnlyList<DocumentSnapshot>? unfinishedDocuments = await Replay
+		IReadOnlyList<DocumentSnapshot>? unfinishedDocuments = await Reopener
 			.ReopenTrackedDocumentsAsync(documentsToReopen, cancellationToken)
 			.ConfigureAwait(false);
 
@@ -583,7 +583,7 @@ internal sealed class ProviderLifecycleCoordinator
 		if (startupSucceeded)
 		{
 			_timeouts.Reset(startedConnectionGeneration);
-			await WatchRestoration.RestoreWorkspaceWatchingAsync(cancellationToken).ConfigureAwait(false);
+			await WatchRestorer.RestoreWorkspaceWatchingAsync(cancellationToken).ConfigureAwait(false);
 		}
 		else
 		{

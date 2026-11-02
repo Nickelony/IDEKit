@@ -9,16 +9,16 @@ namespace Nickelony.Lsp.Protocol;
 /// is not invoked for JSON <see langword="null"/>. A malformed element inside a signature list becomes an empty placeholder instead of being dropped:
 /// the <c>activeSignature</c> value is a position in the server's array, so removing an element would silently re-target the active signature.
 /// </remarks>
-internal sealed class SignatureHelpResponseJsonConverter : TolerantPayloadJsonConverter<SignatureHelpResponse>
+internal sealed class SignatureHelpPayloadJsonConverter : TolerantPayloadJsonConverter<SignatureHelpPayload>
 {
-	public SignatureHelpResponseJsonConverter() { }
+	public SignatureHelpPayloadJsonConverter() { }
 
 	/// <param name="logger">The logger used for malformed-payload diagnostics.</param>
-	public SignatureHelpResponseJsonConverter(ILogger? logger)
+	public SignatureHelpPayloadJsonConverter(ILogger? logger)
 		: base(logger) { }
 
 	/// <inheritdoc/>
-	public override SignatureHelpResponse? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+	public override SignatureHelpPayload? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
 	{
 		using var document = JsonDocument.ParseValue(ref reader);
 		JsonElement root = document.RootElement;
@@ -26,7 +26,7 @@ internal sealed class SignatureHelpResponseJsonConverter : TolerantPayloadJsonCo
 		if (root.ValueKind != JsonValueKind.Object)
 		{
 			Logger.LogWarning("Ignoring malformed signature-help payload because its JSON kind {Kind} is not an object.", root.ValueKind);
-			return new SignatureHelpResponse();
+			return new SignatureHelpPayload();
 		}
 
 		int? activeSignature = null;
@@ -69,7 +69,7 @@ internal sealed class SignatureHelpResponseJsonConverter : TolerantPayloadJsonCo
 			}
 		}
 
-		return new SignatureHelpResponse
+		return new SignatureHelpPayload
 		{
 			ActiveSignature = activeSignature,
 			ActiveParameter = activeParameter,
@@ -78,7 +78,7 @@ internal sealed class SignatureHelpResponseJsonConverter : TolerantPayloadJsonCo
 	}
 
 	/// <inheritdoc/>
-	public override void Write(Utf8JsonWriter writer, SignatureHelpResponse value, JsonSerializerOptions options)
+	public override void Write(Utf8JsonWriter writer, SignatureHelpPayload value, JsonSerializerOptions options)
 	{
 		writer.WriteStartObject();
 

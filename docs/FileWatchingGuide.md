@@ -22,7 +22,7 @@ using var watcher = new FileWatcher(
     dispatchAsync: (batch, cancellationToken) =>
     {
         foreach (FileChange change in batch.Entries)
-            Console.WriteLine($"{change.Kind}: {change.Path}");
+            Console.WriteLine($"{change.Kind}: {change.FilePath}");
 
         return Task.CompletedTask;
     },
@@ -173,7 +173,7 @@ var supervisor = new FileWatchSupervisor(
         ReportFailure = failure => ShowStatus($"{failure.Code}: changes on disk are not reloaded."),
         DispatchAsync = (owner, batch, _) =>
         {
-            reloads.QueueFiles(batch.Entries.Where(change => change.Kind != FileChangeKind.Deleted).Select(change => change.Path));
+            reloads.QueueFiles(batch.Entries.Where(change => change.Kind != FileChangeKind.Deleted).Select(change => change.FilePath));
             _ = reloads.ProcessQueuedFilesAsync(lifetime);
             owner.ApplyTrackedChanges(batch.Entries);
 

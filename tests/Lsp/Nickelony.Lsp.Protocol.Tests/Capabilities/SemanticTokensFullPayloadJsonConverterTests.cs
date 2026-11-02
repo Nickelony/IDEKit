@@ -1,7 +1,7 @@
 namespace Nickelony.Lsp.Protocol.Tests;
 
 [TestClass]
-public sealed class SemanticTokensFullCapabilityJsonConverterTests
+public sealed class SemanticTokensFullPayloadJsonConverterTests
 {
 	[TestMethod]
 	[DataRow("true", true, DisplayName = "A boolean true")]
@@ -13,13 +13,13 @@ public sealed class SemanticTokensFullCapabilityJsonConverterTests
 	[DataRow("5", false, DisplayName = "A number")]
 	[DataRow("\"full\"", false, DisplayName = "A string")]
 	public void Read_ReportsWhetherFullRequestsAreSupported(string json, bool expectedSupport) =>
-		Assert.AreEqual(expectedSupport, WireJsonTestHelpers.Deserialize<SemanticTokensFullCapability>(json).IsSupported);
+		Assert.AreEqual(expectedSupport, WireJsonTestHelpers.Deserialize<SemanticTokensFullPayload>(json).IsSupported);
 
 	[TestMethod]
 	[DataRow(true, "true")]
 	[DataRow(false, "false")]
 	public void Write_NormalizesTheCapabilityToABoolean(bool isSupported, string expectedJson) =>
-		Assert.AreEqual(expectedJson, WireJsonTestHelpers.Serialize(new SemanticTokensFullCapability(isSupported)));
+		Assert.AreEqual(expectedJson, WireJsonTestHelpers.Serialize(new SemanticTokensFullPayload(isSupported)));
 
 	[TestMethod]
 	public void Read_InsideTheProvider_KeepsTheLegendThatFollowsAMalformedFullMember()

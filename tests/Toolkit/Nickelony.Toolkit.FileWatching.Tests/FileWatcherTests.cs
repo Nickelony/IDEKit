@@ -35,9 +35,9 @@ public sealed class FileWatcherTests
 
 		Assert.IsNotNull(dispatchedBatch);
 		Assert.AreEqual(2, dispatchedBatch.Count);
-		Assert.AreEqual(filePath, dispatchedBatch.Entries[0].Path);
+		Assert.AreEqual(filePath, dispatchedBatch.Entries[0].FilePath);
 		Assert.AreEqual(FileChangeKind.Deleted, dispatchedBatch.Entries[0].Kind);
-		Assert.AreEqual(filePath, dispatchedBatch.Entries[1].Path);
+		Assert.AreEqual(filePath, dispatchedBatch.Entries[1].FilePath);
 		Assert.AreEqual(FileChangeKind.Created, dispatchedBatch.Entries[1].Kind);
 	}
 
@@ -74,7 +74,7 @@ public sealed class FileWatcherTests
 
 		Assert.IsNotNull(dispatchedBatch);
 		Assert.AreEqual(1, dispatchedBatch.Count);
-		Assert.AreEqual(LocalPath.Normalize(normalizedPath), dispatchedBatch.Entries[0].Path);
+		Assert.AreEqual(LocalPath.Normalize(normalizedPath), dispatchedBatch.Entries[0].FilePath);
 		Assert.AreEqual(FileChangeKind.Changed, dispatchedBatch.Entries[0].Kind);
 	}
 
@@ -302,7 +302,7 @@ public sealed class FileWatcherTests
 		Assert.AreEqual(2, dispatchAttemptCount);
 		Assert.IsNotNull(dispatchedBatch);
 		Assert.AreEqual(1, dispatchedBatch.Count);
-		Assert.AreEqual(filePath, dispatchedBatch.Entries[0].Path);
+		Assert.AreEqual(filePath, dispatchedBatch.Entries[0].FilePath);
 		Assert.AreEqual(FileChangeKind.Changed, dispatchedBatch.Entries[0].Kind);
 
 		Assert.Contains(
@@ -357,7 +357,7 @@ public sealed class FileWatcherTests
 		Assert.AreEqual(2, dispatchAttemptCount);
 		Assert.IsNotNull(dispatchedBatch);
 		Assert.AreEqual(1, dispatchedBatch.Count);
-		Assert.AreEqual(filePath, dispatchedBatch.Entries[0].Path);
+		Assert.AreEqual(filePath, dispatchedBatch.Entries[0].FilePath);
 		Assert.AreEqual(FileChangeKind.Changed, dispatchedBatch.Entries[0].Kind);
 
 		Assert.Contains(
@@ -1135,9 +1135,9 @@ public sealed class FileWatcherTests
 		string normalizedFilePath = LocalPath.Normalize(filePath);
 
 		Assert.Contains(
-			entry => string.Equals(entry.Path, normalizedFilePath, StringComparison.OrdinalIgnoreCase),
+			entry => string.Equals(entry.FilePath, normalizedFilePath, StringComparison.OrdinalIgnoreCase),
 			batch.Entries,
-			string.Join(Environment.NewLine, batch.Entries.Select(entry => entry.Path))
+			string.Join(Environment.NewLine, batch.Entries.Select(entry => entry.FilePath))
 		);
 	}
 
@@ -1160,7 +1160,7 @@ public sealed class FileWatcherTests
 
 			(batch, _) =>
 			{
-				if (batch.Entries.Any(entry => string.Equals(entry.Path, normalizedRenamedPath, StringComparison.OrdinalIgnoreCase)))
+				if (batch.Entries.Any(entry => string.Equals(entry.FilePath, normalizedRenamedPath, StringComparison.OrdinalIgnoreCase)))
 					renamedEndpointDispatched.TrySetResult(true);
 
 				return Task.CompletedTask;
@@ -1205,7 +1205,7 @@ public sealed class FileWatcherTests
 			{
 				if (
 					batch.Entries.Any(entry =>
-						string.Equals(entry.Path, normalizedRenamedPath, StringComparison.OrdinalIgnoreCase) && entry.Kind == FileChangeKind.Created
+						string.Equals(entry.FilePath, normalizedRenamedPath, StringComparison.OrdinalIgnoreCase) && entry.Kind == FileChangeKind.Created
 					)
 				)
 				{
@@ -1235,14 +1235,14 @@ public sealed class FileWatcherTests
 			.ConfigureAwait(false);
 
 		Assert.Contains(
-			entry => string.Equals(entry.Path, normalizedRenamedPath, StringComparison.OrdinalIgnoreCase) && entry.Kind == FileChangeKind.Created,
+			entry => string.Equals(entry.FilePath, normalizedRenamedPath, StringComparison.OrdinalIgnoreCase) && entry.Kind == FileChangeKind.Created,
 			batch.Entries
 		);
 
 		Assert.DoesNotContain(
-			entry => string.Equals(entry.Path, normalizedOriginalPath, StringComparison.OrdinalIgnoreCase),
+			entry => string.Equals(entry.FilePath, normalizedOriginalPath, StringComparison.OrdinalIgnoreCase),
 			batch.Entries,
-			string.Join(Environment.NewLine, batch.Entries.Select(entry => entry.Path))
+			string.Join(Environment.NewLine, batch.Entries.Select(entry => entry.FilePath))
 		);
 	}
 

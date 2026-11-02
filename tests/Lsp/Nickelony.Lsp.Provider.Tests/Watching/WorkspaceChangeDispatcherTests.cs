@@ -123,7 +123,7 @@ public sealed class WorkspaceChangeDispatcherTests
 	private static FileChange Change(string root, string fileName, FileChangeKind kind = FileChangeKind.Changed) =>
 		new(Path.Combine(root, fileName), kind);
 
-	private static string Uri(FileChange change) => DocumentUriConversion.CreateFileUri(change.Path);
+	private static string Uri(FileChange change) => DocumentUriConversion.CreateFileUri(change.FilePath);
 
 	[TestMethod]
 	public async Task EnsureWorkspaceFileWatcherStartedAsync_StartsTheWatcherOfEveryRootInOrderAndCapturesEachBaseline()
@@ -324,7 +324,7 @@ public sealed class WorkspaceChangeDispatcherTests
 		RecordingLogger.LogEntry warning = Assert.ContainsSingle(entry => entry.Level == LogLevel.Warning, fixture.Logger.Entries);
 
 		Assert.Contains("Dropped 1 Test workspace change(s)", warning.Message);
-		Assert.Contains(change.Path, warning.Message);
+		Assert.Contains(change.FilePath, warning.Message);
 		Assert.AreEqual("The protocol was violated.", warning.ExceptionMessage);
 		Assert.AreEqual(0, fixture.ForwardedBatchCount);
 		Assert.AreEqual(0, fixture.TrackerFor(s_rootA).ApplyCount);
@@ -420,8 +420,8 @@ public sealed class WorkspaceChangeDispatcherTests
 		FileChange rescannedA = Change(s_rootA, "a0.test", FileChangeKind.Created);
 		FileChange rescannedB = Change(s_rootB, "b.test", FileChangeKind.Created);
 
-		fixture.TrackerFor(s_rootA).CurrentSnapshot = new Dictionary<string, FileSnapshotEntry> { [rescannedA.Path] = entry };
-		fixture.TrackerFor(s_rootB).CurrentSnapshot = new Dictionary<string, FileSnapshotEntry> { [rescannedB.Path] = entry };
+		fixture.TrackerFor(s_rootA).CurrentSnapshot = new Dictionary<string, FileSnapshotEntry> { [rescannedA.FilePath] = entry };
+		fixture.TrackerFor(s_rootB).CurrentSnapshot = new Dictionary<string, FileSnapshotEntry> { [rescannedB.FilePath] = entry };
 		fixture.EnsureConnectionStarted = static _ => Task.FromResult(true);
 
 		await fixture.Dispatcher.ReplayBufferedWorkspaceChangesAsync(CancellationToken.None).ConfigureAwait(false);

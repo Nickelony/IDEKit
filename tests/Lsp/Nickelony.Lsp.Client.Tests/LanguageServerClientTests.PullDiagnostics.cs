@@ -61,11 +61,11 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void DocumentDiagnosticReportResponse_DeserializesFullUnchangedAndRelatedReports()
+	public void DocumentDiagnosticReportPayload_DeserializesFullUnchangedAndRelatedReports()
 	{
 		JsonSerializerOptions options = LspSerialization.ForPayloads();
 
-		DocumentDiagnosticReportResponse full = JsonSerializer.Deserialize<DocumentDiagnosticReportResponse>(
+		DocumentDiagnosticReportPayload full = JsonSerializer.Deserialize<DocumentDiagnosticReportPayload>(
 			"""
 			{
 			  "kind": "full",
@@ -97,7 +97,7 @@ public sealed partial class LanguageServerClientTests
 		Assert.AreEqual("BC0001", full.Items[0].Code?.GetString());
 		Assert.IsNull(full.RelatedDocuments);
 
-		DocumentDiagnosticReportResponse unchanged = JsonSerializer.Deserialize<DocumentDiagnosticReportResponse>(
+		DocumentDiagnosticReportPayload unchanged = JsonSerializer.Deserialize<DocumentDiagnosticReportPayload>(
 			"""{ "kind": "unchanged", "resultId": "result-2" }""",
 			options
 		)!;
@@ -107,7 +107,7 @@ public sealed partial class LanguageServerClientTests
 		Assert.AreEqual("result-2", unchanged.ResultId);
 		Assert.IsNull(unchanged.Items);
 
-		DocumentDiagnosticReportResponse related = JsonSerializer.Deserialize<DocumentDiagnosticReportResponse>(
+		DocumentDiagnosticReportPayload related = JsonSerializer.Deserialize<DocumentDiagnosticReportPayload>(
 			"""
 			{
 			  "kind": "full",
@@ -127,13 +127,13 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void DocumentDiagnosticReportResponse_SkipsMalformedItemAndKeepsValidOnes()
+	public void DocumentDiagnosticReportPayload_SkipsMalformedItemAndKeepsValidOnes()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
 		JsonSerializerOptions options = LspSerialization.ForMessages(logger);
 
-		DocumentDiagnosticReportResponse report = JsonSerializer.Deserialize<DocumentDiagnosticReportResponse>(
+		DocumentDiagnosticReportPayload report = JsonSerializer.Deserialize<DocumentDiagnosticReportPayload>(
 			"""
 			{
 			  "kind": "full",
@@ -155,12 +155,12 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void DocumentDiagnosticReportResponse_WithNonArrayItemsRoot_FailsDeserialization()
+	public void DocumentDiagnosticReportPayload_WithNonArrayItemsRoot_FailsDeserialization()
 	{
 		JsonSerializerOptions options = LspSerialization.ForMessages(NullLogger.Instance);
 
 		Assert.ThrowsExactly<JsonException>(() =>
-			JsonSerializer.Deserialize<DocumentDiagnosticReportResponse>("""{ "kind": "full", "items": { "not": "an array" } }""", options)
+			JsonSerializer.Deserialize<DocumentDiagnosticReportPayload>("""{ "kind": "full", "items": { "not": "an array" } }""", options)
 		);
 	}
 

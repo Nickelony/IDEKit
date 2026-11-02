@@ -95,7 +95,7 @@ The same optional target is exposed by the other editing surfaces:
 `IFormattingProvider` to format the document, converts the answer's line and character edits to offsets, validates
 them as one batch, and hands the batch to `IDocumentFormatterService.ApplyEdits`. It reports the result as a
 `FormattingOutcome` instead of throwing, and an edit the user makes while the provider works makes the
-outcome `Stale`, so the answer never overwrites it.
+outcome `Stale`, so the answer never overwrites it. A token canceled before the edits are applied makes it `Canceled`.
 
 A line handle passed to the line operations is resolved against the editor's document first, so a
 deleted line or a line from another document fails fast instead of editing an unrelated range.

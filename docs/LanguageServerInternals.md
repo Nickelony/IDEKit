@@ -272,9 +272,9 @@ replayed. The slot only tries the lock and never waits on it.
 The startup lock is never disposed. The semaphore allocates a kernel handle only when its wait handle is
 requested, so skipping the disposal avoids racing a start that still releases it.
 
-A start replays the documents that were tracked before it through `IDocumentRestartReplay` (the replay runner),
+A start replays the documents that were tracked before it through `IDocumentReopener` (the replay runner),
 then completes on the generation it started, resets the request timeout tracker for that generation and restores
-workspace watching through `IWorkspaceWatchRestoration` (the workspace change dispatcher). Both call back into
+workspace watching through `IWorkspaceWatchRestorer` (the workspace change dispatcher). Both call back into
 the coordinator, so the composition attaches them once, after it built them and before it hands the provider out.
 
 A start runs these phases in order, and each member documents the state it fences:

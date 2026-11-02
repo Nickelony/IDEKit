@@ -3,13 +3,13 @@ using System.Text.Json.Serialization;
 namespace Nickelony.Lsp.Protocol;
 
 /// <summary>Represents the typed workspace edit returned by rename and carried by code actions.</summary>
-public readonly record struct WorkspaceEditResponse
+public readonly record struct WorkspaceEditPayload
 {
 	/// <param name="changes">The simple URI-to-edit map returned by the server.</param>
 	/// <param name="documentChanges">The structured document-change payload returned by the server.</param>
 	/// <param name="changeAnnotations">The change annotations referenced by the returned edits.</param>
 	[JsonConstructor]
-	public WorkspaceEditResponse(
+	public WorkspaceEditPayload(
 		IReadOnlyDictionary<string, IReadOnlyList<TextEditPayload>?>? changes,
 		IReadOnlyList<WorkspaceDocumentChangePayload>? documentChanges,
 		IReadOnlyDictionary<string, WorkspaceEditChangeAnnotationPayload>? changeAnnotations = null

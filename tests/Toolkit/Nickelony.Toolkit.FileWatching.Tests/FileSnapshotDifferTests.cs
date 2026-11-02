@@ -105,8 +105,8 @@ public sealed class FileSnapshotDifferTests
 		);
 
 		Assert.AreEqual(2, batch.Count);
-		Assert.AreEqual(TestPaths.Script(expectedFirstName), batch.Entries[0].Path);
-		Assert.AreEqual(TestPaths.Script(expectedSecondName), batch.Entries[1].Path);
+		Assert.AreEqual(TestPaths.Script(expectedFirstName), batch.Entries[0].FilePath);
+		Assert.AreEqual(TestPaths.Script(expectedSecondName), batch.Entries[1].FilePath);
 	}
 
 	[TestMethod]

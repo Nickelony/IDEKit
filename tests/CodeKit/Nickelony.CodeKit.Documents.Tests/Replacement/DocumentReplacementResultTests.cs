@@ -8,7 +8,7 @@ using Nickelony.CodeKit.Documents.Replacement;
 namespace Nickelony.CodeKit.Documents.Tests;
 
 [TestClass]
-public sealed class DocumentReplacementChangeSetResultTests
+public sealed class DocumentReplacementResultTests
 {
 	private static DocumentReplacementResult CreateResult(
 		IReadOnlyList<string> changedDocumentIds,
@@ -17,19 +17,19 @@ public sealed class DocumentReplacementChangeSetResultTests
 	)
 	{
 		return unknownDocumentIds.Count == 0
-			? DocumentReplacementResult.Completed(targetResults: [], CreateChangeSet(changedDocumentIds), options)
+			? DocumentReplacementResult.Completed(targetResults: [], CreateChanges(changedDocumentIds), options)
 			: DocumentReplacementResult.PartiallyApplied(
 				targetResults: [],
 				unknownDocumentIds,
 				failure: new DocumentOperationFailure(DocumentReplacementFailureCodes.TargetNotChanged, "The target did not change."),
-				changeSet: CreateChangeSet(changedDocumentIds),
+				changes: CreateChanges(changedDocumentIds),
 				options
 			);
 	}
 
-	// The changed target ids are derived from the change set, so a requested id list is expressed
-	// as a change set carrying one change per id.
-	private static DocumentReplacementChangeSet CreateChangeSet(IReadOnlyList<string> changedDocumentIds)
+	// The changed target ids are derived from the changes, so a requested id list is expressed
+	// as changes carrying one change per id.
+	private static DocumentReplacementChanges CreateChanges(IReadOnlyList<string> changedDocumentIds)
 	{
 		return new([
 			.. changedDocumentIds.Select(documentId => new DocumentReplacementChange
@@ -158,8 +158,8 @@ public sealed class DocumentReplacementChangeSetResultTests
 		Assert.IsEmpty(result.UnknownDocumentIds);
 		Assert.HasCount(1, result.Issues);
 		Assert.IsNull(result.Failure);
-		Assert.IsFalse(result.ChangeSet.HasChanges);
-		Assert.IsEmpty(result.ChangeSet.DocumentChanges);
+		Assert.IsFalse(result.Changes.HasChanges);
+		Assert.IsEmpty(result.Changes.DocumentChanges);
 	}
 
 	[TestMethod]
@@ -183,9 +183,9 @@ public sealed class DocumentReplacementChangeSetResultTests
 			Outcome = DocumentReplacementTargetOutcome.Applied,
 		};
 
-		DocumentReplacementChangeSet changeSet = CreateChangeSet(["first.lua", "second.lua"]);
+		DocumentReplacementChanges changes = CreateChanges(["first.lua", "second.lua"]);
 
-		var result = DocumentReplacementResult.Completed(targetResults: [first, second], changeSet);
+		var result = DocumentReplacementResult.Completed(targetResults: [first, second], changes);
 
 		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Outcome);
 
@@ -196,8 +196,8 @@ public sealed class DocumentReplacementChangeSetResultTests
 		Assert.IsEmpty(result.UnknownDocumentIds);
 		Assert.IsEmpty(result.Issues);
 		Assert.IsNull(result.Failure);
-		Assert.AreSame(changeSet, result.ChangeSet);
-		Assert.IsTrue(result.ChangeSet.HasChanges);
+		Assert.AreSame(changes, result.Changes);
+		Assert.IsTrue(result.Changes.HasChanges);
 	}
 
 	[TestMethod]
@@ -215,13 +215,13 @@ public sealed class DocumentReplacementChangeSetResultTests
 			Failure = failure,
 		};
 
-		DocumentReplacementChangeSet changeSet = CreateChangeSet(["second.lua"]);
+		DocumentReplacementChanges changes = CreateChanges(["second.lua"]);
 
 		var result = DocumentReplacementResult.PartiallyApplied(
 			targetResults: [target],
 			unknownDocumentIds: ["first.lua", "FIRST.LUA"],
 			failure,
-			changeSet,
+			changes,
 			options: new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseSensitive }
 		);
 
@@ -238,8 +238,8 @@ public sealed class DocumentReplacementChangeSetResultTests
 
 		Assert.IsEmpty(result.Issues);
 		Assert.AreSame(failure, result.Failure);
-		Assert.AreSame(changeSet, result.ChangeSet);
-		Assert.IsTrue(result.ChangeSet.HasChanges);
+		Assert.AreSame(changes, result.Changes);
+		Assert.IsTrue(result.Changes.HasChanges);
 	}
 
 	[TestMethod]
@@ -263,11 +263,11 @@ public sealed class DocumentReplacementChangeSetResultTests
 		Assert.IsEmpty(result.UnknownDocumentIds);
 		Assert.IsEmpty(result.Issues);
 		Assert.IsNull(result.Failure);
-		Assert.IsFalse(result.ChangeSet.HasChanges);
+		Assert.IsFalse(result.Changes.HasChanges);
 	}
 
 	[TestMethod]
-	public void ChangeSet_HasChangesReflectsCapturedDocumentChanges()
+	public void Changes_HasChangesReflectsCapturedDocumentChanges()
 	{
 		var change = new DocumentReplacementChange
 		{
@@ -278,15 +278,15 @@ public sealed class DocumentReplacementChangeSetResultTests
 			AfterFileFormat = TestSnapshots.FileFormat,
 		};
 
-		var emptyTransaction = new DocumentReplacementChangeSet([]);
+		var emptyTransaction = new DocumentReplacementChanges([]);
 
 		Assert.IsFalse(emptyTransaction.HasChanges);
 
-		var result = DocumentReplacementResult.Completed(targetResults: [], new DocumentReplacementChangeSet([change]));
+		var result = DocumentReplacementResult.Completed(targetResults: [], new DocumentReplacementChanges([change]));
 
-		Assert.IsTrue(result.ChangeSet.HasChanges);
-		Assert.HasCount(1, result.ChangeSet.DocumentChanges);
-		Assert.AreEqual("doc.lua", result.ChangeSet.DocumentChanges[0].DocumentId);
+		Assert.IsTrue(result.Changes.HasChanges);
+		Assert.HasCount(1, result.Changes.DocumentChanges);
+		Assert.AreEqual("doc.lua", result.Changes.DocumentChanges[0].DocumentId);
 	}
 
 	[TestMethod]
@@ -427,17 +427,17 @@ public sealed class DocumentReplacementChangeSetResultTests
 	public void ApplicationResultFactories_NullCollectionsAndFailureAreRejected()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			DocumentReplacementResult.Completed(targetResults: null!, changeSet: new DocumentReplacementChangeSet([]))
+			DocumentReplacementResult.Completed(targetResults: null!, changes: new DocumentReplacementChanges([]))
 		);
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentReplacementResult.Completed(targetResults: [], changeSet: null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentReplacementResult.Completed(targetResults: [], changes: null!));
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			DocumentReplacementResult.PartiallyApplied(
 				targetResults: [],
 				unknownDocumentIds: [],
 				failure: null!,
-				changeSet: new DocumentReplacementChangeSet([])
+				changes: new DocumentReplacementChanges([])
 			)
 		);
 
@@ -446,7 +446,7 @@ public sealed class DocumentReplacementChangeSetResultTests
 				targetResults: [],
 				unknownDocumentIds: null!,
 				failure: new DocumentOperationFailure(DocumentReplacementFailureCodes.TargetNotChanged, "The target did not change."),
-				changeSet: new DocumentReplacementChangeSet([])
+				changes: new DocumentReplacementChanges([])
 			)
 		);
 
@@ -472,13 +472,13 @@ public sealed class DocumentReplacementChangeSetResultTests
 			Outcome = DocumentReplacementTargetOutcome.NotApplied,
 		};
 
-		var result = DocumentReplacementResult.Completed(targetResults: [first, second], new DocumentReplacementChangeSet([]));
+		var result = DocumentReplacementResult.Completed(targetResults: [first, second], new DocumentReplacementChanges([]));
 
 		Assert.AreEqual(1, result.PreparedOperationCount);
 	}
 
 	[TestMethod]
-	public void ChangeSet_CopiesCallerCollection()
+	public void Changes_CopiesCallerCollection()
 	{
 		var changes = new List<DocumentReplacementChange>
 		{
@@ -492,7 +492,7 @@ public sealed class DocumentReplacementChangeSetResultTests
 			},
 		};
 
-		var changeSet = new DocumentReplacementChangeSet(changes);
+		var captured = new DocumentReplacementChanges(changes);
 
 		changes.Add(
 			new DocumentReplacementChange
@@ -505,8 +505,8 @@ public sealed class DocumentReplacementChangeSetResultTests
 			}
 		);
 
-		Assert.HasCount(1, changeSet.DocumentChanges);
-		Assert.AreEqual("doc.lua", changeSet.DocumentChanges[0].DocumentId);
+		Assert.HasCount(1, captured.DocumentChanges);
+		Assert.AreEqual("doc.lua", captured.DocumentChanges[0].DocumentId);
 	}
 
 	private static DocumentReplacementTarget CreateTarget()

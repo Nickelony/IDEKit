@@ -57,7 +57,7 @@ public sealed class FileChangeBuffer(LocalPathComparisonPolicy? pathComparison =
 		ArgumentNullException.ThrowIfNull(batch);
 
 		for (int i = 0; i < batch.Count; i++)
-			_replayedChanges.Add(batch.Entries[i].Path, batch.Entries[i].Kind);
+			_replayedChanges.Add(batch.Entries[i].FilePath, batch.Entries[i].Kind);
 	}
 
 	/// <summary>Adds or merges a sequence of changes into the replay buffer.</summary>

@@ -38,7 +38,7 @@ internal static class WorkspaceEditParser
 	/// operation or an unresolvable URI.
 	/// </returns>
 	internal static WorkspaceEdit? Parse(
-		WorkspaceEditResponse? response,
+		WorkspaceEditPayload? response,
 		LocalPathComparisonPolicy pathComparison,
 		ILogger? logger = null,
 		Func<string, int, long?>? hostVersionOf = null

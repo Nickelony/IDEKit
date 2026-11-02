@@ -66,7 +66,7 @@ public sealed class SignatureHelpParamsSerializationTests
 	[TestMethod]
 	public void Serialize_WithActiveSignatureHelp_RoundTripsTheNestedPayload()
 	{
-		var activeSignatureHelp = new SignatureHelpResponse
+		var activeSignatureHelp = new SignatureHelpPayload
 		{
 			ActiveSignature = 1,
 			ActiveParameter = JsonSerializer.SerializeToElement(0),
@@ -113,7 +113,7 @@ public sealed class SignatureHelpParamsSerializationTests
 		Assert.AreEqual("(", context.Value.TriggerCharacter);
 		Assert.IsTrue(context.Value.IsRetrigger);
 
-		SignatureHelpResponse? activeHelp = context.Value.ActiveSignatureHelp;
+		SignatureHelpPayload? activeHelp = context.Value.ActiveSignatureHelp;
 
 		Assert.IsNotNull(activeHelp);
 		Assert.AreEqual(1, activeHelp.ActiveSignature);

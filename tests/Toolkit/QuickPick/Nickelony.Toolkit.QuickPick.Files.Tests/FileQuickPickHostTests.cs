@@ -30,7 +30,7 @@ public sealed class FileQuickPickHostTests
 			LocalPathComparisonPolicy.ForCurrentPlatform,
 			openFileAsync: (request, _) =>
 			{
-				opened.Add(request.Path);
+				opened.Add(request.DocumentId);
 				return Task.CompletedTask;
 			}
 		);

@@ -76,7 +76,7 @@ public sealed class RenameProviderTests
 
 		var pipeline = new RecordingDocumentRequestPipeline
 		{
-			Response = TestPayloads.Deserialize<WorkspaceEditResponse>(
+			Response = TestPayloads.Deserialize<WorkspaceEditPayload>(
 				new
 				{
 					changes = new Dictionary<string, object[]>
@@ -119,7 +119,7 @@ public sealed class RenameProviderTests
 
 		var pipeline = new RecordingDocumentRequestPipeline
 		{
-			Response = TestPayloads.Deserialize<WorkspaceEditResponse>(
+			Response = TestPayloads.Deserialize<WorkspaceEditPayload>(
 				new
 				{
 					documentChanges = new[]

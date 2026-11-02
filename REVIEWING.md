@@ -9,7 +9,7 @@ no score.
 | --- | --- |
 | **Ship** | No rule is broken, and no defect reaches a host or a user. |
 | **Ship and file** | Each break is one that `BACKLOG.md` already records, and each new finding is a suggestion the review files there. |
-| **Needs work** | A finding cites a broken rule, or a defect that ordinary use reaches: wrong behavior, a fix that breaks code or does not settle, a page that states something false, or a test that cannot fail. |
+| **Needs work** | A finding cites a broken rule, or a defect that ordinary use reaches: wrong behavior, a fix that breaks code or does not settle, a page that states something false to a host or a user, or a test that cannot fail. A false sentence that only a maintainer reads, such as a comment on an internal member, is **Low**, and a release review files it as "Closing a release" says. |
 
 A rule is a rule of [CONVENTIONS.md](CONVENTIONS.md) cited by its id, a documentation rule of [AGENTS.md](AGENTS.md),
 or a rule of the [architecture guide](docs/ArchitectureGuide.md) cited by its section. A Critical or High finding is

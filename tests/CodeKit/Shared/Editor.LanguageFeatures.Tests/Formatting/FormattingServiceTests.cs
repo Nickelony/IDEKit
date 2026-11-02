@@ -105,6 +105,95 @@ public sealed class FormattingServiceTests
 	}
 
 	[TestMethod]
+	public async Task FormatDocumentAsync_TokenCanceledBeforeTheCall_IsCanceledAndAsksNoProvider()
+	{
+		TextEditor editor = TestHost.CreateEditor("print(1)");
+		bool asked = false;
+
+		var provider = new ScriptedFormattingProvider(_ =>
+		{
+			asked = true;
+			return null;
+		});
+
+		using var cancellation = new CancellationTokenSource();
+		await cancellation.CancelAsync();
+
+		FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(
+			editor,
+			provider,
+			DocumentId,
+			options: s_options,
+			cancellationToken: cancellation.Token
+		);
+
+		Assert.AreEqual(FormattingOutcome.Canceled, outcome);
+		Assert.IsFalse(asked);
+		Assert.AreEqual("print(1)", editor.Text);
+	}
+
+	[TestMethod]
+	public async Task FormatDocumentAsync_ProviderThrowsForTheCanceledToken_IsCanceledAndKeepsTheText()
+	{
+		TextEditor editor = TestHost.CreateEditor("print(1)");
+		using var cancellation = new CancellationTokenSource();
+
+		var provider = new ScriptedFormattingProvider(_ =>
+		{
+			cancellation.Cancel();
+			throw new OperationCanceledException(cancellation.Token);
+		});
+
+		FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(
+			editor,
+			provider,
+			DocumentId,
+			options: s_options,
+			cancellationToken: cancellation.Token
+		);
+
+		Assert.AreEqual(FormattingOutcome.Canceled, outcome);
+		Assert.AreEqual("print(1)", editor.Text);
+	}
+
+	[TestMethod]
+	public async Task FormatDocumentAsync_TokenCanceledWhileAProviderIgnoredIt_IsCanceledAndAppliesNothing()
+	{
+		TextEditor editor = TestHost.CreateEditor("print(1)");
+		using var cancellation = new CancellationTokenSource();
+
+		var provider = new ScriptedFormattingProvider(_ =>
+		{
+			cancellation.Cancel();
+			return CreateEdit(new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 5)), "PRINT"));
+		});
+
+		FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(
+			editor,
+			provider,
+			DocumentId,
+			options: s_options,
+			cancellationToken: cancellation.Token
+		);
+
+		Assert.AreEqual(FormattingOutcome.Canceled, outcome);
+		Assert.AreEqual("print(1)", editor.Text);
+	}
+
+	[TestMethod]
+	public async Task FormatDocumentAsync_ProviderThrowsForAnotherToken_Propagates()
+	{
+		TextEditor editor = TestHost.CreateEditor("print(1)");
+		using var foreign = new CancellationTokenSource();
+		await foreign.CancelAsync();
+		var provider = new ScriptedFormattingProvider(_ => throw new OperationCanceledException(foreign.Token));
+
+		await Assert.ThrowsExactlyAsync<OperationCanceledException>(() =>
+			new FormattingService().FormatDocumentAsync(editor, provider, DocumentId, options: s_options)
+		);
+	}
+
+	[TestMethod]
 	public async Task FormatDocumentAsync_NullArguments_Throw()
 	{
 		TextEditor editor = TestHost.CreateEditor("print(1)");

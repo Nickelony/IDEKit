@@ -21,7 +21,7 @@ public sealed class ProtocolCultureScenarioTests
 		new("RangePayload", static () => RoundTrip<RangePayload>(s_range), s_range),
 		new("PublishDiagnosticsParams", static () => RoundTrip<PublishDiagnosticsParams>(PublishDiagnosticsJson), PublishDiagnosticsJson),
 		new("DocumentSymbolResponse", static () => RoundTrip<DocumentSymbolResponse>(DocumentSymbolJson), DocumentSymbolJson),
-		new("SignatureHelpResponse", static () => RoundTrip<SignatureHelpResponse>(SignatureHelpJson), SignatureHelpJson),
+		new("SignatureHelpPayload", static () => RoundTrip<SignatureHelpPayload>(SignatureHelpJson), SignatureHelpJson),
 
 		new(
 			"TextDocumentSyncCapability",

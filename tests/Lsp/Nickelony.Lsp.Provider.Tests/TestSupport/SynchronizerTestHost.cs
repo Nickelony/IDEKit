@@ -91,7 +91,7 @@ internal sealed class SynchronizerTestHost : IDisposable
 			new DocumentSynchronizerContext(Provider: Context, Scheduler, PendingCloses, Lifecycle, notificationSender, Closer, signals, Renamer)
 		);
 
-		Lifecycle.Attach(Replay, new StubWorkspaceWatchRestoration());
+		Lifecycle.Attach(Replay, new StubWorkspaceWatchRestorer());
 	}
 
 	internal FakeLanguageServerClient Client { get; }
@@ -142,7 +142,7 @@ internal sealed class SynchronizerTestHost : IDisposable
 
 	public void Dispose() => Client.Dispose();
 
-	private sealed class StubWorkspaceWatchRestoration : IWorkspaceWatchRestoration
+	private sealed class StubWorkspaceWatchRestorer : IWorkspaceWatchRestorer
 	{
 		public Task RestoreWorkspaceWatchingAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 	}

@@ -314,7 +314,7 @@ public sealed class DiagnosticsSourceTests
 		client.SendRequestHandler = (method, _, _) =>
 			Task.FromResult<object?>(
 				string.Equals(method, LspMethodNames.DocumentDiagnostic, StringComparison.Ordinal)
-					? new DocumentDiagnosticReportResponse(DocumentDiagnosticReportResponse.FullKind, "r1", [])
+					? new DocumentDiagnosticReportPayload(DocumentDiagnosticReportPayload.FullKind, "r1", [])
 					: null
 			);
 

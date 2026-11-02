@@ -346,13 +346,13 @@ internal sealed class FileListTracker : IDisposable
 				if (_pending is not null)
 				{
 					foreach (FileChange change in batch.Entries.Where(static change => change.Kind != FileChangeKind.Changed))
-						_pending.Add(change.Path);
+						_pending.Add(change.FilePath);
 
 					return Task.CompletedTask;
 				}
 			}
 
-			changed = Reconcile(batch.Entries.Where(static change => change.Kind != FileChangeKind.Changed).Select(static change => change.Path));
+			changed = Reconcile(batch.Entries.Where(static change => change.Kind != FileChangeKind.Changed).Select(static change => change.FilePath));
 		}
 
 		if (changed)

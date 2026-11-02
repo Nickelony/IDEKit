@@ -137,7 +137,7 @@ internal sealed class DiagnosticsPullCoordinator
 
 				async effectiveToken =>
 				{
-					DocumentDiagnosticReportResponse? report = await SendRequestAsync(document, effectiveToken).ConfigureAwait(false);
+					DocumentDiagnosticReportPayload? report = await SendRequestAsync(document, effectiveToken).ConfigureAwait(false);
 
 					if (_context.Disposal.IsDisposed || effectiveToken.IsCancellationRequested)
 						return true;
@@ -155,9 +155,9 @@ internal sealed class DiagnosticsPullCoordinator
 			.ConfigureAwait(false);
 	}
 
-	private Task<DocumentDiagnosticReportResponse?> SendRequestAsync(DocumentSnapshot document, CancellationToken cancellationToken)
+	private Task<DocumentDiagnosticReportPayload?> SendRequestAsync(DocumentSnapshot document, CancellationToken cancellationToken)
 	{
-		return _requestRunner.SendAsync<DocumentDiagnosticReportResponse?>(
+		return _requestRunner.SendAsync<DocumentDiagnosticReportPayload?>(
 			method: LspMethodNames.DocumentDiagnostic,
 			parameters: new DocumentDiagnosticParams(new TextDocumentIdentifier(document.Uri), GetResultId(document.FilePath)),
 			fallbackValue: null,
@@ -174,14 +174,14 @@ internal sealed class DiagnosticsPullCoordinator
 	/// is fenced out by the same version check the push path relies on. Related reports name documents the server resolved on this request's behalf;
 	/// each is applied when it maps to a tracked document.
 	/// </remarks>
-	private void ApplyReport(DocumentSnapshot document, DocumentDiagnosticReportResponse report)
+	private void ApplyReport(DocumentSnapshot document, DocumentDiagnosticReportPayload report)
 	{
 		ApplyReportCore(document, report);
 
 		if (report.RelatedDocuments is not { Count: > 0 } relatedDocuments)
 			return;
 
-		foreach (KeyValuePair<string, DocumentDiagnosticReportResponse> related in relatedDocuments)
+		foreach (KeyValuePair<string, DocumentDiagnosticReportPayload> related in relatedDocuments)
 		{
 			if (!DocumentUriConversion.TryGetLocalPath(related.Key, out string relatedFilePath))
 				continue;
@@ -198,7 +198,7 @@ internal sealed class DiagnosticsPullCoordinator
 	/// <summary>Applies one report to its own document without following the related documents.</summary>
 	/// <param name="document">The tracked document snapshot the report was requested for.</param>
 	/// <param name="report">The report the server returned.</param>
-	internal void ApplyReportCore(DocumentSnapshot document, DocumentDiagnosticReportResponse report)
+	internal void ApplyReportCore(DocumentSnapshot document, DocumentDiagnosticReportPayload report)
 	{
 		string filePath = document.FilePath;
 

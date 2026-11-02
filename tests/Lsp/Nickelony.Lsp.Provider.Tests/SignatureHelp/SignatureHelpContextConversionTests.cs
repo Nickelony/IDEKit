@@ -41,7 +41,7 @@ public sealed class SignatureHelpContextConversionTests
 
 		Assert.IsNotNull(payload);
 
-		Protocol.SignatureHelpResponse response =
+		Protocol.SignatureHelpPayload response =
 			payload.Value.ActiveSignatureHelp ?? throw new AssertFailedException("The active signature help should be carried.");
 
 		Assert.AreEqual(1, response.ActiveSignature);
@@ -62,7 +62,7 @@ public sealed class SignatureHelpContextConversionTests
 
 		Assert.IsNotNull(payload);
 
-		Protocol.SignatureHelpResponse response =
+		Protocol.SignatureHelpPayload response =
 			payload.Value.ActiveSignatureHelp ?? throw new AssertFailedException("The active signature help should be carried.");
 
 		Assert.AreEqual(System.Text.Json.JsonValueKind.Null, response.ActiveParameter.ValueKind);

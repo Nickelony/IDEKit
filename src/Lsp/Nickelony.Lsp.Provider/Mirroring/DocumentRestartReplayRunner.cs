@@ -6,7 +6,7 @@ namespace Nickelony.Lsp.Provider;
 /// server-open record behind. A reopen that fails invalidates the tracked server copy, and the unfinished documents are handed back so a later
 /// start resumes.
 /// </remarks>
-internal sealed class DocumentRestartReplayRunner : IDocumentRestartReplay
+internal sealed class DocumentRestartReplayRunner : IDocumentReopener
 {
 	private readonly ProviderContext _context;
 	private readonly DocumentTracker _documents;

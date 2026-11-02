@@ -10,7 +10,7 @@ namespace Nickelony.Lsp.Provider;
 /// connection or startup gaps after a client exists, and an empty watch-specification list disables workspace watching entirely. The rationale lives
 /// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/LanguageServerInternals.md">language-server internals guide</see>.
 /// </remarks>
-internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRestoration
+internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRestorer
 {
 	private readonly ILogger _logger;
 
@@ -240,7 +240,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 		for (int i = 0; i < changes.Count; i++)
 		{
 			FileChange change = changes[i];
-			FileWatchSupervisor? owningSupervisor = FindOwningSupervisor(change.Path);
+			FileWatchSupervisor? owningSupervisor = FindOwningSupervisor(change.FilePath);
 
 			if (owningSupervisor is null)
 				continue;
@@ -275,7 +275,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 
 		for (int i = 0; i < changes.Count; i++)
 		{
-			int index = FindOwningSupervisor(changes[i].Path) is { } owningSupervisor ? Array.IndexOf(_watchSupervisors, owningSupervisor) : -1;
+			int index = FindOwningSupervisor(changes[i].FilePath) is { } owningSupervisor ? Array.IndexOf(_watchSupervisors, owningSupervisor) : -1;
 
 			if (index < 0)
 				droppedCount++;

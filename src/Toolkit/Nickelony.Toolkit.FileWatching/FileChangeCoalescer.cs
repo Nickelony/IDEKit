@@ -87,7 +87,7 @@ internal sealed class FileChangeCoalescer(LocalPathComparisonPolicy? pathCompari
 	internal void AddRange(IReadOnlyList<FileChange> changes)
 	{
 		for (int i = 0; i < changes.Count; i++)
-			Add(changes[i].Path, changes[i].Kind);
+			Add(changes[i].FilePath, changes[i].Kind);
 	}
 
 	/// <summary>Drains all pending changes into a batch ready for forwarding.</summary>

@@ -16,4 +16,7 @@ public enum FormattingOutcome
 	/// The provider's edits could not be applied together, because one lies outside the document or two conflict, so none were applied.
 	/// </summary>
 	Rejected,
+
+	/// <summary>The caller's token was canceled before the edits were applied, so none were applied.</summary>
+	Canceled,
 }

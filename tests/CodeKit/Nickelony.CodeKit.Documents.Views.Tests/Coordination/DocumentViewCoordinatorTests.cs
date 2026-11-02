@@ -506,7 +506,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task ReplaceAndDiscard_WithACanceledToken_CancelTheTaskBeforeTheStoreIsReached()
+	public async Task ReplaceAndDiscard_WithACanceledToken_ReportCanceledBeforeTheStoreIsReached()
 	{
 		await using var fixture = new CoordinatorTestHost();
 
@@ -517,16 +517,25 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		await cancellation.CancelAsync();
 
-		await Assert.ThrowsExactlyAsync<OperationCanceledException>(() =>
-			fixture.Coordinator.ReplaceAsync(new DocumentReplaceRequest(identity, "edited", snapshot.FileFormat), cancellation.Token)
+		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await fixture.Coordinator.ReplaceAsync(
+			new DocumentReplaceRequest(identity, "edited", snapshot.FileFormat),
+			cancellation.Token
 		);
 
-		await Assert.ThrowsExactlyAsync<OperationCanceledException>(() =>
-			fixture.Coordinator.DiscardAsync(new DocumentDiscardRequest(identity), cancellation.Token)
+		DocumentViewCoordinatorUnblockedResult<DocumentMutationResult> discarded = await fixture.Coordinator.DiscardAsync(
+			new DocumentDiscardRequest(identity),
+			cancellation.Token
 		);
 
+		Assert.AreEqual(DocumentMutationOutcome.Canceled, replaced.StoreResult?.Outcome);
+		Assert.AreEqual(snapshot.Version, replaced.StoreResult?.Snapshot?.Version);
+		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, replaced.ViewSynchronization.Outcome);
+		Assert.AreEqual(DocumentMutationOutcome.Canceled, discarded.StoreResult.Outcome);
+		Assert.AreEqual(snapshot.Version, discarded.StoreResult.Snapshot?.Version);
+		Assert.IsFalse(discarded.StoreResult.Applied);
 		Assert.IsTrue(fixture.Store.TryGetSnapshot(snapshot.DocumentId, out DocumentSnapshot? current));
 		Assert.AreEqual(snapshot.Version, current?.Version);
+		Assert.AreEqual(snapshot.Content, current?.Content);
 	}
 
 	[TestMethod]

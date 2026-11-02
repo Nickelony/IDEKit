@@ -161,8 +161,8 @@ public sealed class FileChangeDebouncerTests
 		FileChangeBatch retriedBatch = debouncer.DrainBatch();
 
 		Assert.AreEqual(2, retriedBatch.Count);
-		Assert.AreEqual(TestPaths.Script("a.ext"), retriedBatch.Entries[0].Path);
-		Assert.AreEqual(TestPaths.Script("b.ext"), retriedBatch.Entries[1].Path);
+		Assert.AreEqual(TestPaths.Script("a.ext"), retriedBatch.Entries[0].FilePath);
+		Assert.AreEqual(TestPaths.Script("b.ext"), retriedBatch.Entries[1].FilePath);
 	}
 
 	[TestMethod]

@@ -20,7 +20,7 @@ public sealed record DocumentReplaceRequest(DocumentRequestIdentity Identity, st
 /// </remarks>
 public sealed record DocumentDiscardRequest(DocumentRequestIdentity Identity);
 
-/// <summary>Describes the outcome of a synchronous logical document mutation.</summary>
+/// <summary>Describes how a logical document mutation ended.</summary>
 /// <remarks>
 /// These outcomes describe logical mutations; none of them writes to disk.
 /// </remarks>
@@ -38,9 +38,15 @@ public enum DocumentMutationOutcome
 	DocumentNotFound,
 
 	OperationInProgress,
+
+	/// <summary>The caller's token was canceled before the mutation reached the store, so the document did not change.</summary>
+	/// <remarks>
+	/// Only the asynchronous members of the view coordinator report it; the synchronous members of the store never do.
+	/// </remarks>
+	Canceled,
 }
 
-/// <summary>Contains the outcome of a synchronous logical document mutation.</summary>
+/// <summary>Contains the outcome of a logical document mutation.</summary>
 /// <param name="Outcome">The mutation outcome.</param>
 /// <param name="RequestedIdentity">The document instance, id, and version supplied with the request.</param>
 /// <param name="Snapshot">The current tracked state; <see langword="null"/> when the document was not found.</param>

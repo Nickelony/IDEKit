@@ -13,7 +13,7 @@ public sealed class WorkspaceEditParserTests
 	[TestMethod]
 	public void Parse_ResponseWithoutChangesOrDocumentChanges_ReturnsNull()
 	{
-		var response = new WorkspaceEditResponse(changes: null, documentChanges: null);
+		var response = new WorkspaceEditPayload(changes: null, documentChanges: null);
 		Assert.IsNull(WorkspaceEditParser.Parse(response, TestPaths.PathComparison));
 	}
 
@@ -22,7 +22,7 @@ public sealed class WorkspaceEditParserTests
 	{
 		(string uri, string filePath) = CreateTarget("precedence.lua");
 
-		var response = new WorkspaceEditResponse(
+		var response = new WorkspaceEditPayload(
 			changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?>
 			{
 				[uri] = [CreateEdit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 0, newText: "from-changes")],
@@ -47,7 +47,7 @@ public sealed class WorkspaceEditParserTests
 	{
 		(string uri, string filePath) = CreateTarget("fallback-empty.lua");
 
-		var response = new WorkspaceEditResponse(
+		var response = new WorkspaceEditPayload(
 			changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?>
 			{
 				[uri] = [CreateEdit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 0, newText: "from-changes")],
@@ -69,7 +69,7 @@ public sealed class WorkspaceEditParserTests
 	{
 		(string uri, string filePath) = CreateTarget("fallback-skipped.lua");
 
-		var response = new WorkspaceEditResponse(
+		var response = new WorkspaceEditPayload(
 			changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?>
 			{
 				[uri] = [CreateEdit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 0, newText: "from-changes")],
@@ -95,7 +95,7 @@ public sealed class WorkspaceEditParserTests
 		(string changesUri, string changesPath) = CreateTarget("fallback-changes.lua");
 		(string documentUri, _) = CreateTarget("fallback-null-edits.lua");
 
-		var response = new WorkspaceEditResponse(
+		var response = new WorkspaceEditPayload(
 			changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?>
 			{
 				[changesUri] = [CreateEdit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 5, newText: "renamed")],
@@ -125,7 +125,7 @@ public sealed class WorkspaceEditParserTests
 	[TestMethod]
 	public void Parse_UnresolvableDocumentChangeUri_FailsClosed()
 	{
-		var response = new WorkspaceEditResponse(
+		var response = new WorkspaceEditPayload(
 			changes: null,
 
 			documentChanges:
@@ -147,7 +147,7 @@ public sealed class WorkspaceEditParserTests
 	[TestMethod]
 	public void Parse_UnresolvableChangeMapUri_FailsClosed()
 	{
-		var response = new WorkspaceEditResponse(
+		var response = new WorkspaceEditPayload(
 			changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?>
 			{
 				["untitled:Untitled-1"] = [CreateEdit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 0, newText: "untitled")],
@@ -168,7 +168,7 @@ public sealed class WorkspaceEditParserTests
 	{
 		(string uri, _) = CreateTarget("null-entry.lua");
 
-		var response = new WorkspaceEditResponse(
+		var response = new WorkspaceEditPayload(
 			changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?> { [uri] = null },
 			documentChanges: null
 		);
@@ -184,7 +184,7 @@ public sealed class WorkspaceEditParserTests
 		string firstPath = Path.Combine(Path.GetTempPath(), "Scripts", "case.lua");
 		string secondPath = Path.Combine(Path.GetTempPath(), "Scripts", "CASE.lua");
 
-		var response = new WorkspaceEditResponse(
+		var response = new WorkspaceEditPayload(
 			changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?>
 			{
 				[DocumentUriConversion.CreateFileUri(firstPath)] =
@@ -217,7 +217,7 @@ public sealed class WorkspaceEditParserTests
 	{
 		(string uri, _) = CreateTarget("resource.lua");
 
-		var response = new WorkspaceEditResponse(
+		var response = new WorkspaceEditPayload(
 			changes: null,
 			documentChanges: [new WorkspaceDocumentChangePayload(textDocument: null, edits: null, kind, uri, oldUri: null, newUri: null)]
 		);
@@ -231,7 +231,7 @@ public sealed class WorkspaceEditParserTests
 		(string firstUri, _) = CreateTarget("first.lua");
 		(string secondUri, _) = CreateTarget("second.lua");
 
-		var response = new WorkspaceEditResponse(
+		var response = new WorkspaceEditPayload(
 			changes: null,
 
 			documentChanges:
@@ -250,7 +250,7 @@ public sealed class WorkspaceEditParserTests
 		(string firstUri, _) = CreateTarget("first.lua");
 		(string secondUri, _) = CreateTarget("second.lua");
 
-		var response = new WorkspaceEditResponse(
+		var response = new WorkspaceEditPayload(
 			changes: null,
 
 			documentChanges:
@@ -274,7 +274,7 @@ public sealed class WorkspaceEditParserTests
 	{
 		(string uri, string filePath) = CreateTarget("mixed-edits.lua");
 
-		var response = new WorkspaceEditResponse(
+		var response = new WorkspaceEditPayload(
 			changes: null,
 
 			documentChanges:
@@ -306,7 +306,7 @@ public sealed class WorkspaceEditParserTests
 	{
 		(string uri, _) = CreateTarget("all-malformed.lua");
 
-		var response = new WorkspaceEditResponse(
+		var response = new WorkspaceEditPayload(
 			changes: null,
 
 			documentChanges:
@@ -327,7 +327,7 @@ public sealed class WorkspaceEditParserTests
 	{
 		(string uri, string filePath) = CreateTarget("grouped.lua");
 
-		var response = new WorkspaceEditResponse(
+		var response = new WorkspaceEditPayload(
 			changes: null,
 
 			documentChanges:
@@ -421,7 +421,7 @@ public sealed class WorkspaceEditParserTests
 		var tracker = new DocumentTracker();
 		tracker.Synchronize(filePath, "local a = 1", leases: DocumentLeaseKinds.Open, hostVersion: 40);
 
-		var response = new WorkspaceEditResponse(
+		var response = new WorkspaceEditPayload(
 			changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?>
 			{
 				[uri] = [CreateEdit(startLine: 0, startCharacter: 6, endLine: 0, endCharacter: 7, newText: "b")],
@@ -445,7 +445,7 @@ public sealed class WorkspaceEditParserTests
 		tracker.Synchronize(filePath, "local a = 1", leases: DocumentLeaseKinds.Open, hostVersion: 40);
 		tracker.Synchronize(filePath, "local a = 2", hostVersion: 41);
 
-		var response = new WorkspaceEditResponse(
+		var response = new WorkspaceEditPayload(
 			changes: null,
 
 			documentChanges:
@@ -464,7 +464,7 @@ public sealed class WorkspaceEditParserTests
 		Assert.AreEqual(40L, documentEdit.Version);
 	}
 
-	private static WorkspaceEditResponse Versioned(string uri, int? serverVersion) =>
+	private static WorkspaceEditPayload Versioned(string uri, int? serverVersion) =>
 		new(
 			changes: null,
 

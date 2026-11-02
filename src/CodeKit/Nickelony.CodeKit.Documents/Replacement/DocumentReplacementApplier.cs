@@ -23,8 +23,8 @@ public sealed class DocumentReplacementApplier
 	/// <param name="replaceAsync">
 	/// Replaces the logical content of one tracked document and returns the store's result, such as the result
 	/// of <see cref="IDocumentStore.Replace"/> in a completed task, or refuses before it reaches the document. It receives the token
-	/// passed to <see cref="ApplyAsync"/>, and it throws an <see cref="OperationCanceledException"/> of that token only before it reaches
-	/// the document.
+	/// passed to <see cref="ApplyAsync"/>, and it reports that token as canceled, with <see cref="DocumentMutationOutcome.Canceled"/> or an
+	/// <see cref="OperationCanceledException"/> of that token, only before it reaches the document.
 	/// </param>
 	/// <param name="options">
 	/// The document store options whose path comparison is used for the target and document ids. It de-duplicates the changed
@@ -53,7 +53,7 @@ public sealed class DocumentReplacementApplier
 	/// </summary>
 	/// <param name="targets">The prepared replacements to apply.</param>
 	/// <param name="cancellationToken">A token that can cancel the application before the next target is attempted.</param>
-	/// <returns>The application result with the per-target outcomes and the confirmed change set.</returns>
+	/// <returns>The application result with the per-target outcomes and the confirmed changes.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="targets"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="targets"/> contains a <see langword="null"/> entry, an entry whose document id or identity document id is empty or whitespace,
@@ -203,6 +203,14 @@ public sealed class DocumentReplacementApplier
 							actualVersion: null
 						)
 					);
+				}
+				else if (result.Outcome == DocumentMutationOutcome.Canceled)
+				{
+					// The delegate found the applier's token canceled before the document was reached, so the application ends as a
+					// cancellation between targets does.
+					AddNotAppliedTargetResults(targets, targetResults, targetIndex);
+
+					return CreateCanceledOrPartialResult(documentChanges, targetResults, unknownDocumentIds, firstFailure, options: _options);
 				}
 				else if (RecordSuccessfulReplacement(target, result, documentChanges, observedVersions, targetResults))
 				{
@@ -443,7 +451,7 @@ public sealed class DocumentReplacementApplier
 		IReadOnlyList<DocumentReplacementChange> documentChanges,
 		IReadOnlyList<DocumentReplacementTargetResult> targetResults,
 		DocumentStoreOptions options
-	) => DocumentReplacementResult.Completed(targetResults, new DocumentReplacementChangeSet(documentChanges), options);
+	) => DocumentReplacementResult.Completed(targetResults, new DocumentReplacementChanges(documentChanges), options);
 
 	// Nothing was applied when no failure occurred and no change was recorded: the processed targets were removed by the no-op check or
 	// already held the requested content, so there is no partial application to report.
@@ -506,7 +514,7 @@ public sealed class DocumentReplacementApplier
 			targetResults,
 			unknownDocumentIds,
 			failure,
-			changeSet: new DocumentReplacementChangeSet(documentChanges),
+			changes: new DocumentReplacementChanges(documentChanges),
 			options
 		);
 	}

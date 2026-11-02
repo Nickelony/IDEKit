@@ -640,7 +640,7 @@ public sealed class FileQuickPickProviderTests
 		using FileQuickPickProvider provider = host.CreateProvider(
 			openFileAsync: (request, _) =>
 			{
-				opened.Add(request.Path);
+				opened.Add(request.DocumentId);
 				return Task.CompletedTask;
 			}
 		);

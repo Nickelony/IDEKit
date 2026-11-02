@@ -3,12 +3,12 @@ using System.Text.Json;
 namespace Nickelony.Lsp.Protocol.Tests;
 
 [TestClass]
-public sealed class SignatureHelpResponseTests
+public sealed class SignatureHelpPayloadTests
 {
 	[TestMethod]
 	public void Deserialize_FullPayload_ParsesSignaturesAndParameters()
 	{
-		SignatureHelpResponse? response = JsonSerializer.Deserialize<SignatureHelpResponse>(
+		SignatureHelpPayload? response = JsonSerializer.Deserialize<SignatureHelpPayload>(
 			"""
 			{
 			  "activeSignature": 0,
@@ -54,7 +54,7 @@ public sealed class SignatureHelpResponseTests
 	[TestMethod]
 	public void Deserialize_MinimalPayload_LeavesOptionalMembersNull()
 	{
-		SignatureHelpResponse? response = JsonSerializer.Deserialize<SignatureHelpResponse>(
+		SignatureHelpPayload? response = JsonSerializer.Deserialize<SignatureHelpPayload>(
 			"""
 			{ }
 			"""
@@ -69,7 +69,7 @@ public sealed class SignatureHelpResponseTests
 	[TestMethod]
 	public void Deserialize_ExplicitNullActiveParameter_ReportsTheNullState()
 	{
-		SignatureHelpResponse? response = JsonSerializer.Deserialize<SignatureHelpResponse>(
+		SignatureHelpPayload? response = JsonSerializer.Deserialize<SignatureHelpPayload>(
 			"""
 			{
 			  "activeParameter": null,

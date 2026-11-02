@@ -26,7 +26,7 @@ using var watcher = new FileWatcher(
     dispatchAsync: (batch, cancellationToken) =>
     {
         foreach (FileChange change in batch.Entries)
-            Console.WriteLine($"{change.Kind}: {change.Path}");
+            Console.WriteLine($"{change.Kind}: {change.FilePath}");
 
         return Task.CompletedTask;
     },

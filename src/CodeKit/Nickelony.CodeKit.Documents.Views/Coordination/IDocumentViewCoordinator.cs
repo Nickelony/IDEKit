@@ -128,12 +128,10 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// <param name="request">The replacement request.</param>
 	/// <param name="cancellationToken">A token that can cancel the replacement before it reaches the store.</param>
 	/// <returns>
-	/// The mutation outcome with the view-synchronization result and the current snapshot, or a blocked result that names the views that hold edits.
+	/// The mutation outcome with the view-synchronization result and the current snapshot, which is <see cref="DocumentMutationOutcome.Canceled"/> when
+	/// <paramref name="cancellationToken"/> was canceled before the replacement reached the store; or a blocked result that names the views that hold edits.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
-	/// <exception cref="OperationCanceledException">
-	/// <paramref name="cancellationToken"/> was canceled before the replacement reached the store.
-	/// </exception>
 	/// <exception cref="ObjectDisposedException">
 	/// The coordinator or its store has been stopped or disposed, before the store changed the document.
 	/// </exception>
@@ -159,11 +157,11 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// <summary>Discards unsaved logical changes and asks attached views to acknowledge the restored snapshot.</summary>
 	/// <param name="request">The discard request.</param>
 	/// <param name="cancellationToken">A token that can cancel the discard before it reaches the store.</param>
-	/// <returns>The mutation outcome with the view-synchronization result and the restored snapshot.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
-	/// <exception cref="OperationCanceledException">
+	/// <returns>
+	/// The mutation outcome with the view-synchronization result and the restored snapshot, which is <see cref="DocumentMutationOutcome.Canceled"/> when
 	/// <paramref name="cancellationToken"/> was canceled before the discard reached the store.
-	/// </exception>
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The coordinator has been stopped or disposed.</exception>
 	/// <remarks>
 	/// Discard deliberately overrides attached view state, including pending edits and conflicts, because the caller already decided

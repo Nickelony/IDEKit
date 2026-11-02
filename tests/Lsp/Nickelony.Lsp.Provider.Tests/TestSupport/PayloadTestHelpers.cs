@@ -39,8 +39,8 @@ internal static class PayloadTestHelpers
 			?? throw new InvalidOperationException("Failed to deserialize the hover response test payload.");
 	}
 
-	internal static SignatureHelpResponse? DeserializeSignatureHelpResponse(object payload) =>
-		JsonSerializer.Deserialize<SignatureHelpResponse>(JsonSerializer.Serialize(payload));
+	internal static SignatureHelpPayload? DeserializeSignatureHelpPayload(object payload) =>
+		JsonSerializer.Deserialize<SignatureHelpPayload>(JsonSerializer.Serialize(payload));
 
 	internal static TextEditPayload[]? DeserializeTextEdits(object payload) =>
 		JsonSerializer.Deserialize<TextEditPayload[]>(JsonSerializer.Serialize(payload));

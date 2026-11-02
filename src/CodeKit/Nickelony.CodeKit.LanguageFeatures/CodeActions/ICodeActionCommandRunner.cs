@@ -16,5 +16,6 @@ public interface ICodeActionCommandRunner
 	/// is not one of its own, the server is unavailable, or the server rejected the command.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="command"/> is <see langword="null"/>.</exception>
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
 	Task<bool> TryRunAsync(CodeActionCommand command, CancellationToken cancellationToken = default);
 }

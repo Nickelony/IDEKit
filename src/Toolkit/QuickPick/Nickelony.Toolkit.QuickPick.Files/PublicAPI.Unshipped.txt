@@ -2,10 +2,10 @@
 Nickelony.Toolkit.QuickPick.Files.FileOpenRequest
 Nickelony.Toolkit.QuickPick.Files.FileOpenRequest.<Clone>$() -> Nickelony.Toolkit.QuickPick.Files.FileOpenRequest!
 Nickelony.Toolkit.QuickPick.Files.FileOpenRequest.Column.get -> int?
+Nickelony.Toolkit.QuickPick.Files.FileOpenRequest.DocumentId.get -> string!
 Nickelony.Toolkit.QuickPick.Files.FileOpenRequest.Equals(Nickelony.Toolkit.QuickPick.Files.FileOpenRequest? other) -> bool
-Nickelony.Toolkit.QuickPick.Files.FileOpenRequest.FileOpenRequest(string! path, int? line = null, int? column = null) -> void
+Nickelony.Toolkit.QuickPick.Files.FileOpenRequest.FileOpenRequest(string! documentId, int? line = null, int? column = null) -> void
 Nickelony.Toolkit.QuickPick.Files.FileOpenRequest.Line.get -> int?
-Nickelony.Toolkit.QuickPick.Files.FileOpenRequest.Path.get -> string!
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.<Clone>$() -> Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions!
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.EmptyText.get -> string!

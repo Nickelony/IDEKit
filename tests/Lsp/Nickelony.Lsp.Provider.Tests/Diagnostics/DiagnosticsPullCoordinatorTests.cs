@@ -60,7 +60,7 @@ public sealed class DiagnosticsPullCoordinatorTests
 		public void Dispose() => Client.Dispose();
 	}
 
-	private static DocumentDiagnosticReportResponse FullReport(string? resultId) => new(DocumentDiagnosticReportResponse.FullKind, resultId, []);
+	private static DocumentDiagnosticReportPayload FullReport(string? resultId) => new(DocumentDiagnosticReportPayload.FullKind, resultId, []);
 
 	[TestMethod]
 	public async Task Trigger_WithoutAPriorReport_SendsNoPreviousResultId()

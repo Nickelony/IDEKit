@@ -4,11 +4,39 @@ using Nickelony.CodeKit.Documents;
 
 namespace Nickelony.CodeKit.Documents.Replacement;
 
+/// <summary>Identifies the outcome of multi-file workspace-edit application.</summary>
+/// <remarks>
+/// <see cref="ValidationFailed"/> comes from the host's edit-preparation layer before any mutation, together with the preparation issues;
+/// the library's <see cref="DocumentReplacementApplier"/> produces only the remaining outcomes.
+/// </remarks>
+public enum DocumentReplacementOutcome
+{
+	/// <summary>
+	/// Target resolution or edit preparation failed before mutation; the host populates <see cref="DocumentReplacementResult.Issues"/>
+	/// for this outcome.
+	/// </summary>
+	ValidationFailed,
+
+	/// <summary>Every prepared target applied successfully or was a no-op.</summary>
+	Completed,
+
+	/// <summary>
+	/// The application was canceled before any target changed a document; a target already satisfied as a no-op may still be listed as applied.
+	/// </summary>
+	Canceled,
+
+	/// <summary>
+	/// A runtime target failure occurred after preflight, or the application was canceled after a confirmed change, so not all targets were applied
+	/// or confirmed.
+	/// </summary>
+	PartiallyApplied,
+}
+
 /// <summary>Describes the outcome of applying prepared whole-content replacements to several documents.</summary>
 /// <remarks>
 /// The changed and unknown document ids are de-duplicated with the path comparison of the options supplied
 /// to the factory, preserving first-occurrence order; supply the options that the store uses so the comparison cannot drift from document identity.
-/// The static factories produce well-formed outcomes, so the outcome, failure, and change-set members cannot contradict each other.
+/// The static factories produce well-formed outcomes, so the outcome, failure, and changes members cannot contradict each other.
 /// </remarks>
 public sealed class DocumentReplacementResult
 {
@@ -18,7 +46,7 @@ public sealed class DocumentReplacementResult
 		IReadOnlyList<string> unknownDocumentIds,
 		IReadOnlyList<TextEditPreparationIssue> issues,
 		DocumentOperationFailure? failure,
-		DocumentReplacementChangeSet changeSet,
+		DocumentReplacementChanges changes,
 		DocumentStoreOptions? options = null
 	)
 	{
@@ -27,11 +55,11 @@ public sealed class DocumentReplacementResult
 		Outcome = outcome;
 		TargetResults = Array.AsReadOnly([.. targetResults]);
 		PreparedOperationCount = SumPreparedOperationCounts(TargetResults);
-		ChangedDocumentIds = Array.AsReadOnly([.. changeSet.DocumentChanges.Select(change => change.DocumentId).Distinct(comparer)]);
+		ChangedDocumentIds = Array.AsReadOnly([.. changes.DocumentChanges.Select(change => change.DocumentId).Distinct(comparer)]);
 		UnknownDocumentIds = Array.AsReadOnly([.. unknownDocumentIds.Distinct(comparer)]);
 		Issues = Array.AsReadOnly([.. issues]);
 		Failure = failure;
-		ChangeSet = changeSet;
+		Changes = changes;
 	}
 
 	// The result's prepared-operation count is the sum over the per-target results, which every
@@ -47,22 +75,22 @@ public sealed class DocumentReplacementResult
 	}
 
 	/// <param name="targetResults">The per-target outcomes in application order.</param>
-	/// <param name="changeSet">The before-and-after content captured for confirmed target transformations.</param>
+	/// <param name="changes">The before-and-after content captured for confirmed target transformations.</param>
 	/// <param name="options">
 	/// The options whose path comparison de-duplicates <see cref="ChangedDocumentIds"/>; the default follows the operating system. Supply the options
 	/// that the store uses so the comparison cannot drift from document identity.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="targetResults"/> or <paramref name="changeSet"/> is <see langword="null"/>.
+	/// <paramref name="targetResults"/> or <paramref name="changes"/> is <see langword="null"/>.
 	/// </exception>
 	public static DocumentReplacementResult Completed(
 		IReadOnlyList<DocumentReplacementTargetResult> targetResults,
-		DocumentReplacementChangeSet changeSet,
+		DocumentReplacementChanges changes,
 		DocumentStoreOptions? options = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(targetResults);
-		ArgumentNullException.ThrowIfNull(changeSet);
+		ArgumentNullException.ThrowIfNull(changes);
 
 		return new(
 			outcome: DocumentReplacementOutcome.Completed,
@@ -70,7 +98,7 @@ public sealed class DocumentReplacementResult
 			unknownDocumentIds: [],
 			issues: [],
 			failure: null,
-			changeSet,
+			changes,
 			options
 		);
 	}
@@ -78,29 +106,29 @@ public sealed class DocumentReplacementResult
 	/// <param name="targetResults">The per-target outcomes in application order.</param>
 	/// <param name="unknownDocumentIds">The targets whose final content could not be confirmed.</param>
 	/// <param name="failure">The failure detail that stopped the application.</param>
-	/// <param name="changeSet">The before-and-after content captured for confirmed target transformations.</param>
+	/// <param name="changes">The before-and-after content captured for confirmed target transformations.</param>
 	/// <param name="options">
 	/// The options whose path comparison de-duplicates <see cref="ChangedDocumentIds"/> and <see cref="UnknownDocumentIds"/>; the default follows
 	/// the operating system. Supply the options that the store uses so the comparison cannot drift from document identity.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="targetResults"/>, <paramref name="unknownDocumentIds"/>, <paramref name="failure"/>,
-	/// or <paramref name="changeSet"/> is <see langword="null"/>.
+	/// or <paramref name="changes"/> is <see langword="null"/>.
 	/// </exception>
 	public static DocumentReplacementResult PartiallyApplied(
 		IReadOnlyList<DocumentReplacementTargetResult> targetResults,
 		IReadOnlyList<string> unknownDocumentIds,
 		DocumentOperationFailure failure,
-		DocumentReplacementChangeSet changeSet,
+		DocumentReplacementChanges changes,
 		DocumentStoreOptions? options = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(targetResults);
 		ArgumentNullException.ThrowIfNull(unknownDocumentIds);
 		ArgumentNullException.ThrowIfNull(failure);
-		ArgumentNullException.ThrowIfNull(changeSet);
+		ArgumentNullException.ThrowIfNull(changes);
 
-		return new(outcome: DocumentReplacementOutcome.PartiallyApplied, targetResults, unknownDocumentIds, issues: [], failure, changeSet, options);
+		return new(outcome: DocumentReplacementOutcome.PartiallyApplied, targetResults, unknownDocumentIds, issues: [], failure, changes, options);
 	}
 
 	/// <param name="targetResults">The per-target outcomes in application order.</param>
@@ -108,7 +136,7 @@ public sealed class DocumentReplacementResult
 	/// <param name="options">The options whose path comparison is used for the document id lists; the default follows the operating system.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="targetResults"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The change set and the document id lists are always empty for this outcome.
+	/// The changes and the document id lists are always empty for this outcome.
 	/// </remarks>
 	public static DocumentReplacementResult Canceled(
 		IReadOnlyList<DocumentReplacementTargetResult> targetResults,
@@ -124,7 +152,7 @@ public sealed class DocumentReplacementResult
 			unknownDocumentIds: [],
 			issues: [],
 			failure,
-			changeSet: new DocumentReplacementChangeSet([]),
+			changes: new DocumentReplacementChanges([]),
 			options
 		);
 	}
@@ -134,7 +162,7 @@ public sealed class DocumentReplacementResult
 	/// <param name="options">The options whose path comparison is used for the document id lists; the default follows the operating system.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="issues"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The change set and the document id lists are always empty for this outcome.
+	/// The changes and the document id lists are always empty for this outcome.
 	/// </remarks>
 	public static DocumentReplacementResult ValidationFailed(
 		IReadOnlyList<TextEditPreparationIssue> issues,
@@ -150,7 +178,7 @@ public sealed class DocumentReplacementResult
 			unknownDocumentIds: [],
 			issues,
 			failure,
-			changeSet: new DocumentReplacementChangeSet([]),
+			changes: new DocumentReplacementChanges([]),
 			options
 		);
 	}
@@ -173,7 +201,7 @@ public sealed class DocumentReplacementResult
 	/// <summary>The document ids for which a content change was confirmed.</summary>
 	/// <remarks>
 	/// A target the document store accepted as <see cref="DocumentMutationOutcome.NoChange"/> is not listed, because the applier
-	/// did not transform the document. The ids are derived from <see cref="ChangeSet"/> and de-duplicated with the configured comparison.
+	/// did not transform the document. The ids are derived from <see cref="Changes"/> and de-duplicated with the configured comparison.
 	/// </remarks>
 	public IReadOnlyList<string> ChangedDocumentIds { get; }
 
@@ -186,6 +214,6 @@ public sealed class DocumentReplacementResult
 	/// <summary>The failure detail for a failed or canceled application, when a detail is available.</summary>
 	public DocumentOperationFailure? Failure { get; }
 
-	/// <summary>The non-atomic before-and-after change set for confirmed target transformations.</summary>
-	public DocumentReplacementChangeSet ChangeSet { get; }
+	/// <summary>The non-atomic before-and-after changes for confirmed target transformations.</summary>
+	public DocumentReplacementChanges Changes { get; }
 }

@@ -123,7 +123,7 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 		FilesChanged?.Invoke(this, EventArgs.Empty);
 
 		// A deleted file has no content to reload; the coordinator drops a path the store does not track.
-		_reloads.QueueFiles(batch.Entries.Where(change => change.Kind != FileChangeKind.Deleted).Select(change => change.Path));
+		_reloads.QueueFiles(batch.Entries.Where(change => change.Kind != FileChangeKind.Deleted).Select(change => change.FilePath));
 		_lastPass = RunPassAsync();
 
 		// The supervisor reconciles a restart against the changes applied to its snapshot.

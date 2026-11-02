@@ -95,7 +95,7 @@ provider's internal constructor.
   without a generation check. `LanguageServerClient` reports a startup failure by returning a result that is not
   ready and never throws one, so only a custom client reaches that path.
 - Hover reads its response through the tolerant `HoverResponseJsonConverter`, but rename reads
-  `WorkspaceEditResponse` without a root converter, so a workspace-edit shape that the strict payload type
+  `WorkspaceEditPayload` without a root converter, so a workspace-edit shape that the strict payload type
   rejects yields the fallback `null`. A tolerant root converter waits for a real server that sends such a
   shape.
 

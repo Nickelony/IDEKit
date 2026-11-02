@@ -1,7 +1,7 @@
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>Reopens the documents that a restart captured, on the session the restart started.</summary>
-internal interface IDocumentRestartReplay
+internal interface IDocumentReopener
 {
 	/// <summary>Reopens the captured documents on the new session.</summary>
 	/// <param name="documents">The snapshots captured by the document tracker before the restart.</param>

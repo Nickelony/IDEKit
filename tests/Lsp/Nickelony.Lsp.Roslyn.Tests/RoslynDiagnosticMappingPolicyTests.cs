@@ -80,8 +80,8 @@ public sealed class RoslynDiagnosticMappingPolicyTests
 		client.SendRequestHandler = (method, _, _) =>
 			Task.FromResult<object?>(
 				string.Equals(method, DocumentDiagnosticMethod, StringComparison.Ordinal)
-					? new DocumentDiagnosticReportResponse(
-						DocumentDiagnosticReportResponse.FullKind,
+					? new DocumentDiagnosticReportPayload(
+						DocumentDiagnosticReportPayload.FullKind,
 						"r1",
 						[new DiagnosticPayload(range, Severity: DiagnosticSeverity.Warning, message, Source: null, Code: null)]
 					)

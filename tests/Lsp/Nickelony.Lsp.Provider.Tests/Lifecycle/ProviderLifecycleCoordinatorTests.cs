@@ -7,7 +7,7 @@ namespace Nickelony.Lsp.Provider.Tests;
 [TestClass]
 public sealed partial class ProviderLifecycleCoordinatorTests
 {
-	private sealed class TestHost : IDisposable, IDocumentRestartReplay, IWorkspaceWatchRestoration
+	private sealed class TestHost : IDisposable, IDocumentReopener, IWorkspaceWatchRestorer
 	{
 		private readonly object _syncRoot = new();
 

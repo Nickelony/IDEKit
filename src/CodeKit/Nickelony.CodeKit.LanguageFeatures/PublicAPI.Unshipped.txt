@@ -220,6 +220,7 @@ Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.TabSize.get -> i
 Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.TabSize.init -> void
 Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOutcome
 Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOutcome.Applied = 0 -> Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOutcome
+Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOutcome.Canceled = 4 -> Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOutcome
 Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOutcome.NothingToApply = 1 -> Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOutcome
 Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOutcome.Rejected = 3 -> Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOutcome
 Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOutcome.Stale = 2 -> Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOutcome

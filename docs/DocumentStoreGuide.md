@@ -694,16 +694,16 @@ and is reported as `Unknown`. A target failure carries a code from `DocumentRepl
 of the document store stay in `DocumentOperationFailureCodes`.
 
 `TargetResults` holds one `DocumentReplacementTargetResult` per target, in application order, and its `Outcome` is a
-`DocumentReplacementTargetOutcome`: `Applied` (a confirmed no-op too), `NotApplied` or `Unknown`. `ChangeSet` is a
-`DocumentReplacementChangeSet` of the confirmed before-and-after changes. It is not atomic and offers no rollback, so
+`DocumentReplacementTargetOutcome`: `Applied` (a confirmed no-op too), `NotApplied` or `Unknown`. `Changes` is a
+`DocumentReplacementChanges` of the confirmed before-and-after changes. It is not atomic and offers no rollback, so
 a host that persists or undoes the changes does so from it.
 
 ### Cancellation and validation
 
 The applier passes its token to each replacement and checks it before each target, so a cancellation between
-two targets ends the application with a canceled or partial result. A delegate that throws an
-`OperationCanceledException` of that token after it was canceled reports that it did not reach the document: the
-target is not applied, and the application ends the same way. An `OperationCanceledException` of another token
+two targets ends the application with a canceled or partial result. A delegate that reports that token as canceled,
+with an `OperationCanceledException` of that token or a `DocumentMutationOutcome.Canceled` result, did not reach the
+document: the target is not applied, and the application ends the same way. An `OperationCanceledException` of another token
 propagates to the caller rather than becoming a per-target outcome, so the caller can stop the session.
 
 Targets are validated before any application: a null entry would otherwise surface as a

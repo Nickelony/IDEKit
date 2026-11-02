@@ -6,7 +6,7 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider;
 
-internal static class SignatureHelpResponseParser
+internal static class SignatureHelpPayloadParser
 {
 	/// <summary>Parses a signature-help payload from an LSP signature-help response.</summary>
 	/// <param name="response">The signature help response payload, or <see langword="null"/> when unavailable.</param>
@@ -17,7 +17,7 @@ internal static class SignatureHelpResponseParser
 	/// LSP defaults an omitted, negative, or out-of-range <c>activeSignature</c> to the first signature; the index maps across unusable payload
 	/// entries so a skipped entry does not shift the server's intended choice.
 	/// </remarks>
-	internal static SignatureHelpInformation? Parse(SignatureHelpResponse? response)
+	internal static SignatureHelpInformation? Parse(SignatureHelpPayload? response)
 	{
 		if (response?.Signatures is not { Count: > 0 } signaturePayloads)
 			return null;

@@ -30,7 +30,7 @@ internal static class SignatureHelpContextConversion
 	/// The editor model is a plain-text projection, so labels are forwarded as label text and documentation as plain-text markup,
 	/// and the signature-level active parameter is left to the payload-level index, which carries the effective selection.
 	/// </remarks>
-	private static SignatureHelpResponse? ToProtocolResponse(SignatureHelpInformation? activeSignatureHelp)
+	private static SignatureHelpPayload? ToProtocolResponse(SignatureHelpInformation? activeSignatureHelp)
 	{
 		if (activeSignatureHelp is null)
 			return null;
@@ -81,7 +81,7 @@ internal static class SignatureHelpContextConversion
 			};
 		}
 
-		return new SignatureHelpResponse
+		return new SignatureHelpPayload
 		{
 			ActiveSignature = activeSignatureHelp.ActiveSignatureIndex,
 

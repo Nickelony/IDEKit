@@ -430,7 +430,7 @@ internal sealed class WorkspaceChangeForwarder : IDisposable
 
 	private void LogForwardingFailure(string code, Exception exception, IReadOnlyList<FileChange> changes, bool wasDropped)
 	{
-		string? firstPath = changes.Count > 0 ? changes[0].Path : null;
+		string? firstPath = changes.Count > 0 ? changes[0].FilePath : null;
 		_logForwardingFailure?.Invoke(new WorkspaceChangeForwardingFailure(code, exception, BatchCount: changes.Count, firstPath, wasDropped));
 	}
 }

@@ -42,8 +42,8 @@ public sealed class RoslynProfilePullDiagnosticsTests
 		Assert.AreEqual(1, updates[0]);
 	}
 
-	private static DocumentDiagnosticReportResponse CreateFullReport(string resultId) =>
-		new(DocumentDiagnosticReportResponse.FullKind, resultId, [CreateDiagnostic()]);
+	private static DocumentDiagnosticReportPayload CreateFullReport(string resultId) =>
+		new(DocumentDiagnosticReportPayload.FullKind, resultId, [CreateDiagnostic()]);
 
 	private static DiagnosticPayload CreateDiagnostic()
 	{

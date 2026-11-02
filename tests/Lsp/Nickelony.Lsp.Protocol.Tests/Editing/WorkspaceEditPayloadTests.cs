@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace Nickelony.Lsp.Protocol.Tests;
 
 [TestClass]
-public sealed class WorkspaceEditResponseTests
+public sealed class WorkspaceEditPayloadTests
 {
 	[TestMethod]
 	public void Constructor_DefensivelyClonesNestedEditCollections()
@@ -24,7 +24,7 @@ public sealed class WorkspaceEditResponseTests
 			),
 		];
 
-		var response = new WorkspaceEditResponse(changes, documentChanges);
+		var response = new WorkspaceEditPayload(changes, documentChanges);
 
 		changes.Clear();
 
@@ -51,7 +51,7 @@ public sealed class WorkspaceEditResponseTests
 		string firstPath = TestPaths.Script("first.ext");
 		string secondPath = TestPaths.Script("second.ext");
 
-		WorkspaceEditResponse? response = DeserializeWorkspaceEditResponse(
+		WorkspaceEditPayload? response = DeserializeWorkspaceEditPayload(
 			new
 			{
 				documentChanges = new object[]
@@ -91,7 +91,7 @@ public sealed class WorkspaceEditResponseTests
 	{
 		string filePath = TestPaths.Script("first.ext");
 
-		WorkspaceEditResponse? response = DeserializeWorkspaceEditResponse(
+		WorkspaceEditPayload? response = DeserializeWorkspaceEditPayload(
 			new
 			{
 				documentChanges = new object[]
@@ -128,7 +128,7 @@ public sealed class WorkspaceEditResponseTests
 	{
 		string filePath = TestPaths.Script("first.ext");
 
-		WorkspaceEditResponse? response = DeserializeWorkspaceEditResponse(
+		WorkspaceEditPayload? response = DeserializeWorkspaceEditPayload(
 			new
 			{
 				changes = new Dictionary<string, object[]>
@@ -154,7 +154,7 @@ public sealed class WorkspaceEditResponseTests
 	[TestMethod]
 	public void Deserialize_PayloadWithoutCollections_LeavesTheCollectionsNull()
 	{
-		WorkspaceEditResponse? response = DeserializeWorkspaceEditResponse(new { });
+		WorkspaceEditPayload? response = DeserializeWorkspaceEditPayload(new { });
 
 		Assert.IsNotNull(response);
 		Assert.IsNull(response.Value.Changes);
@@ -165,7 +165,7 @@ public sealed class WorkspaceEditResponseTests
 	[TestMethod]
 	public void Deserialize_ChangeAnnotations_ParsesTheMap()
 	{
-		WorkspaceEditResponse? response = DeserializeWorkspaceEditResponse(
+		WorkspaceEditPayload? response = DeserializeWorkspaceEditPayload(
 			new
 			{
 				changeAnnotations = new Dictionary<string, object>
@@ -199,7 +199,7 @@ public sealed class WorkspaceEditResponseTests
 			["rename-1"] = new("Rename symbol", NeedsConfirmation: true, Description: "Applies to every reference."),
 		};
 
-		var response = new WorkspaceEditResponse(null, null, source);
+		var response = new WorkspaceEditPayload(null, null, source);
 
 		source["delete-1"] = new("Delete file", NeedsConfirmation: null, Description: null);
 		source["rename-1"] = new("Replaced", NeedsConfirmation: null, Description: null);
@@ -214,7 +214,7 @@ public sealed class WorkspaceEditResponseTests
 	{
 		string filePath = TestPaths.Script("first.ext");
 
-		WorkspaceEditResponse? response = DeserializeWorkspaceEditResponse(
+		WorkspaceEditPayload? response = DeserializeWorkspaceEditPayload(
 			new
 			{
 				documentChanges = new object[]
@@ -255,7 +255,7 @@ public sealed class WorkspaceEditResponseTests
 		string firstPath = TestPaths.Script("first.ext");
 		string secondPath = TestPaths.Script("second.ext");
 
-		WorkspaceEditResponse? response = DeserializeWorkspaceEditResponse(
+		WorkspaceEditPayload? response = DeserializeWorkspaceEditPayload(
 			new
 			{
 				documentChanges = new object[]
@@ -322,6 +322,6 @@ public sealed class WorkspaceEditResponseTests
 		Assert.IsFalse(serialized.Contains("\"edits\"", StringComparison.Ordinal), serialized);
 	}
 
-	private static WorkspaceEditResponse? DeserializeWorkspaceEditResponse(object payload) =>
-		JsonSerializer.Deserialize<WorkspaceEditResponse>(JsonSerializer.SerializeToElement(payload));
+	private static WorkspaceEditPayload? DeserializeWorkspaceEditPayload(object payload) =>
+		JsonSerializer.Deserialize<WorkspaceEditPayload>(JsonSerializer.SerializeToElement(payload));
 }

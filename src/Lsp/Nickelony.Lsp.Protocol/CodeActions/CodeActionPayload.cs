@@ -28,7 +28,7 @@ public sealed record CodeActionPayload
 	/// <summary>The workspace edit the action applies, or <see langword="null"/> when the action carries only a command.</summary>
 	[JsonPropertyName("edit")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-	public WorkspaceEditResponse? Edit { get; init; }
+	public WorkspaceEditPayload? Edit { get; init; }
 
 	/// <summary>The command the server attached to the action, or <see langword="null"/> when the action carries no command.</summary>
 	/// <remarks>

@@ -144,7 +144,7 @@ public sealed class ClientHooksFactoryTests
 			new ApplyWorkspaceEditParams(
 				"Fix",
 
-				new WorkspaceEditResponse(
+				new WorkspaceEditPayload(
 					changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?>
 					{
 						[new Uri(path).AbsoluteUri] =
@@ -178,7 +178,7 @@ public sealed class ClientHooksFactoryTests
 			new ApplyWorkspaceEditParams(
 				Label: null,
 
-				new WorkspaceEditResponse(
+				new WorkspaceEditPayload(
 					changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?>
 					{
 						[new Uri(TestPaths.Script("a.test")).AbsoluteUri] =
@@ -214,7 +214,7 @@ public sealed class ClientHooksFactoryTests
 			}
 		);
 
-		WorkspaceEditResponse rename = PayloadTestHelpers
+		WorkspaceEditPayload rename = PayloadTestHelpers
 			.DeserializeCodeActionResponse(
 				new object[]
 				{

@@ -32,7 +32,7 @@ public sealed class TextEditorNavigationTarget : IEditorNavigationTarget
 {
 	private readonly TextEditor _editor;
 
-	private SavedView? _saved;
+	private SavedViewport? _saved;
 
 	/// <param name="editor">The editor whose caret the mode moves.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="editor"/> is <see langword="null"/>.</exception>
@@ -102,7 +102,7 @@ public sealed class TextEditorNavigationTarget : IEditorNavigationTarget
 	{
 		_saved = _editor.Document is null
 			? null
-			: new SavedView(
+			: new SavedViewport(
 				new NavigationLocation(
 					DocumentId: null,
 					CaretOffset: _editor.TextArea.Caret.Offset,
@@ -133,5 +133,5 @@ public sealed class TextEditorNavigationTarget : IEditorNavigationTarget
 	private static int OffsetOf(TextDocument document, TextPosition position) =>
 		document.GetOffset(Math.Clamp(position.Line, 0, document.LineCount - 1) + 1, Math.Max(0, position.Character) + 1);
 
-	private readonly record struct SavedView(NavigationLocation Location, double HorizontalOffset, double VerticalOffset);
+	private readonly record struct SavedViewport(NavigationLocation Location, double HorizontalOffset, double VerticalOffset);
 }

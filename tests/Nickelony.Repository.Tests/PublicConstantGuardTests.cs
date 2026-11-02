@@ -48,12 +48,12 @@ public sealed class PublicConstantGuardTests
 		),
 
 		(
-			"src/Lsp/Nickelony.Lsp.Protocol/Diagnostics/DocumentDiagnosticReportResponse.cs: DocumentDiagnosticReportResponse.FullKind",
+			"src/Lsp/Nickelony.Lsp.Protocol/Diagnostics/DocumentDiagnosticReportPayload.cs: DocumentDiagnosticReportPayload.FullKind",
 			"The protocol fixes the value of the report kind on the wire."
 		),
 
 		(
-			"src/Lsp/Nickelony.Lsp.Protocol/Diagnostics/DocumentDiagnosticReportResponse.cs: DocumentDiagnosticReportResponse.UnchangedKind",
+			"src/Lsp/Nickelony.Lsp.Protocol/Diagnostics/DocumentDiagnosticReportPayload.cs: DocumentDiagnosticReportPayload.UnchangedKind",
 			"The protocol fixes the value of the report kind on the wire."
 		),
 

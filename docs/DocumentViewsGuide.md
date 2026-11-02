@@ -266,7 +266,7 @@ Members that return a task validate their own arguments before any work is dispa
 throws from the call itself instead of faulting the returned task. A request is otherwise forwarded unchanged, so
 the store's argument errors (an empty document id, an unencodable replacement format, an undefined conflict-resolution
 choice) surface as failures of the returned task. `ReplaceAsync` and `DiscardAsync` take a cancellation token like
-the other operations; a token canceled before the store is reached cancels the returned task.
+the other operations; a token canceled before the store is reached ends the operation with `DocumentMutationOutcome.Canceled`.
 
 ## Blocking policy
 

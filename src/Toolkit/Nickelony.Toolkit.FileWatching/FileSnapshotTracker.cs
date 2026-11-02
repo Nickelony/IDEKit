@@ -217,7 +217,7 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 			{
 				FileChange change = changes[i];
 
-				if (string.IsNullOrWhiteSpace(change.Path))
+				if (string.IsNullOrWhiteSpace(change.FilePath))
 				{
 					_logger.LogDebug("Ignored a {Kind} file change without a usable path.", change.Kind);
 					continue;
@@ -225,14 +225,14 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 
 				if (change.Kind == FileChangeKind.Deleted)
 				{
-					updates.Add((change.Path, null));
+					updates.Add((change.FilePath, null));
 					continue;
 				}
 
-				if (FileSnapshotWalker.TryCreateEntry(change.Path, out FileSnapshotEntry entry, _logger))
-					updates.Add((change.Path, entry));
-				else if (FileSnapshotWalker.TryDeterminePathMissing(change.Path, out bool isMissing, _logger) && isMissing)
-					updates.Add((change.Path, null));
+				if (FileSnapshotWalker.TryCreateEntry(change.FilePath, out FileSnapshotEntry entry, _logger))
+					updates.Add((change.FilePath, entry));
+				else if (FileSnapshotWalker.TryDeterminePathMissing(change.FilePath, out bool isMissing, _logger) && isMissing)
+					updates.Add((change.FilePath, null));
 			}
 
 			TestHooks.BeforeApplyCommit?.Invoke();

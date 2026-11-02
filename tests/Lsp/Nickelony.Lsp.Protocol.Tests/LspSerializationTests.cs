@@ -80,10 +80,10 @@ public sealed class LspSerializationTests
 		DisplayName = nameof(DocumentSymbolResponse)
 	)]
 	[DataRow(
-		typeof(SignatureHelpResponse),
+		typeof(SignatureHelpPayload),
 		"""{ "signatures": [ { "label": "print(value)" } ] }""",
 		"print(value)",
-		DisplayName = nameof(SignatureHelpResponse)
+		DisplayName = nameof(SignatureHelpPayload)
 	)]
 	[DataRow(
 		typeof(SignatureInformationPayload),
@@ -124,7 +124,7 @@ public sealed class LspSerializationTests
 	[DataRow(typeof(CapabilityUnregistrationPayload[]), "5", DisplayName = nameof(CapabilityUnregistrationPayload) + "[]")]
 	[DataRow(typeof(CodeActionResponse), "[ 42 ]", DisplayName = nameof(CodeActionResponse))]
 	[DataRow(typeof(DocumentSymbolResponse), "[ 42 ]", DisplayName = nameof(DocumentSymbolResponse))]
-	[DataRow(typeof(SignatureHelpResponse), """{ "signatures": [ 42 ] }""", DisplayName = nameof(SignatureHelpResponse))]
+	[DataRow(typeof(SignatureHelpPayload), """{ "signatures": [ 42 ] }""", DisplayName = nameof(SignatureHelpPayload))]
 	[DataRow(typeof(SignatureInformationPayload), "42", DisplayName = nameof(SignatureInformationPayload))]
 	[DataRow(typeof(MarkupContentPayload), """{ "kind": "markdown" }""", DisplayName = nameof(MarkupContentPayload))]
 	public void ForMessages_ReportsAMalformedPayloadToTheGivenLogger(Type payloadType, string malformedJson)

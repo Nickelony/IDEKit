@@ -10,15 +10,15 @@ namespace Nickelony.Lsp.Protocol;
 /// The object form only signals that full requests are supported; delta refreshes are never requested. Any non-boolean, non-object JSON kind counts
 /// as not supported.
 /// </remarks>
-internal sealed class SemanticTokensFullCapabilityJsonConverter : JsonConverter<SemanticTokensFullCapability>
+internal sealed class SemanticTokensFullPayloadJsonConverter : JsonConverter<SemanticTokensFullPayload>
 {
 	/// <inheritdoc/>
-	public override SemanticTokensFullCapability Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+	public override SemanticTokensFullPayload Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
 	{
 		return reader.TokenType switch
 		{
-			JsonTokenType.True => new SemanticTokensFullCapability(true),
-			JsonTokenType.False => new SemanticTokensFullCapability(false),
+			JsonTokenType.True => new SemanticTokensFullPayload(true),
+			JsonTokenType.False => new SemanticTokensFullPayload(false),
 			JsonTokenType.StartObject => ReadObject(ref reader),
 			JsonTokenType.Null => default,
 			_ => ReadUnsupported(ref reader),
@@ -26,20 +26,20 @@ internal sealed class SemanticTokensFullCapabilityJsonConverter : JsonConverter<
 	}
 
 	/// <inheritdoc/>
-	public override void Write(Utf8JsonWriter writer, SemanticTokensFullCapability value, JsonSerializerOptions options) =>
+	public override void Write(Utf8JsonWriter writer, SemanticTokensFullPayload value, JsonSerializerOptions options) =>
 		writer.WriteBooleanValue(value.IsSupported);
 
-	private static SemanticTokensFullCapability ReadObject(ref Utf8JsonReader reader)
+	private static SemanticTokensFullPayload ReadObject(ref Utf8JsonReader reader)
 	{
 		// The object form carries only an optional `delta` flag, which this client ignores; its presence means
 		// full requests are supported.
 		using var ignored = JsonDocument.ParseValue(ref reader);
-		return new SemanticTokensFullCapability(true);
+		return new SemanticTokensFullPayload(true);
 	}
 
-	private static SemanticTokensFullCapability ReadUnsupported(ref Utf8JsonReader reader)
+	private static SemanticTokensFullPayload ReadUnsupported(ref Utf8JsonReader reader)
 	{
 		using var ignored = JsonDocument.ParseValue(ref reader);
-		return new SemanticTokensFullCapability(false);
+		return new SemanticTokensFullPayload(false);
 	}
 }

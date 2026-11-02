@@ -30,7 +30,7 @@ internal sealed class RenameProvider(
 				filePath: request.DocumentId,
 				documentText: request.DocumentText,
 
-				request: new DocumentRequestDescriptor<WorkspaceEditResponse?, WorkspaceEdit?>(
+				request: new DocumentRequestDescriptor<WorkspaceEditPayload?, WorkspaceEdit?>(
 					method: LspMethodNames.Rename,
 					buildParameters: (textDocument, position) => new RenameParams(textDocument, position, request.NewName),
 

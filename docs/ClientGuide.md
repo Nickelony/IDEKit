@@ -103,8 +103,10 @@ without taking the client. The converters are internal: `LspSerialization` is th
 builds the serializer options that read and write the messages. The conventions:
 
 - A wire type takes the specification's name as its stem and one suffix: `<Feature>Params` for the parameters
-  of a request or notification, `<Feature>Response` for what a request returns, `...Capability` for a server
-  capability record, and `...Payload` for any other structure.
+  of a request or notification, `<Feature>Response` for what a request returns when no other structure carries
+  it, `...Capability` for the value of a `ServerCapabilities` member, and `...Payload` for any other structure,
+  including a part of a capability (`SemanticTokensLegendPayload`) and a structure that a request returns and
+  another structure also carries.
 - Every enum, the identifier structures (`TextDocumentIdentifier`) and the specification's root names
   (`ServerCapabilities`, `WorkspaceFolder`) keep the bare specification name. In the suffixed names,
   `Reference` is the find-references request (`ReferenceParams`), not a .NET reference.
@@ -113,10 +115,11 @@ builds the serializer options that read and write the messages. The conventions:
   serves `window/showMessage` and `window/logMessage`, which share one structure, and a capability record takes
   the name of the `ServerCapabilities` member that advertises it (`CompletionProviderCapability`).
 - The references and formatting results are not a `<Feature>Response`: they are bare arrays of
-  `LocationPayload` and `TextEditPayload`. `DocumentDiagnosticReportResponse` also names the embedded entries
-  of its `RelatedDocuments`, which map a document URI to the same report type, so a single name serves the
-  top-level result and its embedded entries. `SignatureHelpResponse` is likewise the embedded
-  `activeSignatureHelp` of `SignatureHelpContextPayload`, the `context` of `SignatureHelpParams`.
+  `LocationPayload` and `TextEditPayload`.
+- Three results are `...Payload`, because another structure carries them as well: `DocumentDiagnosticReportPayload`
+  is also the type of the `RelatedDocuments` entries of a report, `SignatureHelpPayload` is also the embedded
+  `activeSignatureHelp` of `SignatureHelpContextPayload`, the `context` of `SignatureHelpParams`, and
+  `WorkspaceEditPayload` is also the `edit` of a code action and of `ApplyWorkspaceEditParams`.
 - A wire type's shape follows what the type must guarantee:
   - A `readonly record struct` is the default for requests, params, positions, ranges, identifiers, and flat
     payloads. `default` is a harmless empty value there, so a member the specification requires stays nullable
@@ -129,7 +132,7 @@ builds the serializer options that read and write the messages. The conventions:
     `DocumentSymbolPayload`), and so is a response root whose `null` result the client reports as a failure
     instead of reading it as an empty value (`InitializeResponse`).
   - A `readonly record struct` whose every member is nullable by design may copy its collections in its
-    constructor, because `default` (every member `null`) is the valid empty value: `WorkspaceEditResponse`.
+    constructor, because `default` (every member `null`) is the valid empty value: `WorkspaceEditPayload`.
   - A `sealed class` is a response root that a converter builds around a list or a few optional members
     (`CompletionResponse`, `DefinitionResponse`, `HoverResponse`).
   - A union is an `abstract record` with one `sealed record` per case (`CompletionTextEditPayload`).
@@ -178,7 +181,6 @@ names no structure for the shape:
 | `WorkspaceResourceOperationOptionsPayload` | `CreateFileOptions`, `RenameFileOptions`, `DeleteFileOptions` | one record for the options of the three operations |
 | `WorkspaceEditChangeAnnotationPayload` | `ChangeAnnotation` | the slice prefix |
 | `SignatureHelpParameterLabelPayload` | the `label` of `ParameterInformation` | the specification names no structure for the string or offsets union |
-| `WorkspaceEditResponse` | `WorkspaceEdit` | `Response`, because rename returns it and a code action embeds it |
 | `ApplyWorkspaceEditResponse` | `ApplyWorkspaceEditResult` | `Response` is the suffix of what a request returns |
 | `WorkDoneProgressPayload` | the `WorkDoneProgressBegin`, `WorkDoneProgressReport` and `WorkDoneProgressEnd` values of `$/progress` | one record serves the three reports, told apart by `Kind` |
 

@@ -10,8 +10,8 @@ namespace Nickelony.Lsp.Protocol;
 /// the whole response. That keeps the <c>activeSignature</c> and <c>activeParameter</c> indexes aligned with the entries the server sent.
 /// A signature element that is not an object, and a parameter element that is neither an object nor a JSON <see langword="null"/>, log a warning.
 /// </remarks>
-[JsonConverter(typeof(SignatureHelpResponseJsonConverter))]
-public sealed class SignatureHelpResponse
+[JsonConverter(typeof(SignatureHelpPayloadJsonConverter))]
+public sealed class SignatureHelpPayload
 {
 	/// <summary>The index of the active signature.</summary>
 	[JsonPropertyName("activeSignature")]

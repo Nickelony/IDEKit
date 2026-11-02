@@ -363,7 +363,7 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"CodeKit.Documents: DocumentReplacementChangeSet",
+			"CodeKit.Documents: DocumentReplacementChanges",
 			"scenario: A host that applies a computed change to several tracked documents uses the change-set applier (DocumentStoreGuide)."
 		),
 
@@ -463,8 +463,8 @@ public sealed partial class PublicSurfaceGuardTests
 		("Lsp.Protocol: DiagnosticTag", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: ExecuteCommandProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
 		("Lsp.Protocol: OptionalVersionedTextDocumentIdentifier", "wire: A host reads the wire record through a Client event or a request result."),
-		("Lsp.Protocol: SemanticTokensFullCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
-		("Lsp.Protocol: SemanticTokensLegendCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
+		("Lsp.Protocol: SemanticTokensFullPayload", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
+		("Lsp.Protocol: SemanticTokensLegendPayload", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
 		("Lsp.Protocol: SemanticTokensProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
 		("Lsp.Protocol: SignatureHelpProviderCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),
 		("Lsp.Protocol: SupportedCapability", "wire: A server writes the record as part of ServerCapabilities, and a client reads it."),

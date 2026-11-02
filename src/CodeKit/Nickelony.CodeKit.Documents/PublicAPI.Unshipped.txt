@@ -187,6 +187,7 @@ Nickelony.CodeKit.Documents.DocumentKey.Equals(Nickelony.CodeKit.Documents.Docum
 Nickelony.CodeKit.Documents.DocumentKey.Value.get -> System.Guid
 Nickelony.CodeKit.Documents.DocumentKey.Value.init -> void
 Nickelony.CodeKit.Documents.DocumentMutationOutcome
+Nickelony.CodeKit.Documents.DocumentMutationOutcome.Canceled = 6 -> Nickelony.CodeKit.Documents.DocumentMutationOutcome
 Nickelony.CodeKit.Documents.DocumentMutationOutcome.Changed = 0 -> Nickelony.CodeKit.Documents.DocumentMutationOutcome
 Nickelony.CodeKit.Documents.DocumentMutationOutcome.DocumentNotFound = 4 -> Nickelony.CodeKit.Documents.DocumentMutationOutcome
 Nickelony.CodeKit.Documents.DocumentMutationOutcome.NoChange = 1 -> Nickelony.CodeKit.Documents.DocumentMutationOutcome
@@ -606,10 +607,10 @@ Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange.DocumentId.get
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange.DocumentId.init -> void
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange.DocumentReplacementChange() -> void
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange.Equals(Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange? other) -> bool
-Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChangeSet
-Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChangeSet.DocumentChanges.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange!>!
-Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChangeSet.DocumentReplacementChangeSet(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange!>! documentChanges) -> void
-Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChangeSet.HasChanges.get -> bool
+Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChanges
+Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChanges.DocumentChanges.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange!>!
+Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChanges.DocumentReplacementChanges(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange!>! documentChanges) -> void
+Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChanges.HasChanges.get -> bool
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementFailureCodes
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome.Canceled = 2 -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome
@@ -617,8 +618,8 @@ Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome.Completed = 1
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome.PartiallyApplied = 3 -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome.ValidationFailed = 0 -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult
-Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult.ChangeSet.get -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChangeSet!
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult.ChangedDocumentIds.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult.Changes.get -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChanges!
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult.Failure.get -> Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure?
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult.Issues.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue!>!
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult.Outcome.get -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementOutcome
@@ -866,8 +867,8 @@ static Nickelony.CodeKit.Documents.Replacement.DocumentReplacementAttemptResult.
 static Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange.operator !=(Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange? left, Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange? right) -> bool
 static Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange.operator ==(Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange? left, Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange? right) -> bool
 static Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult.Canceled(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult!>! targetResults, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? failure = null, Nickelony.CodeKit.Documents.DocumentStoreOptions? options = null) -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult!
-static Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult.Completed(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult!>! targetResults, Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChangeSet! changeSet, Nickelony.CodeKit.Documents.DocumentStoreOptions? options = null) -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult!
-static Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult.PartiallyApplied(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult!>! targetResults, System.Collections.Generic.IReadOnlyList<string!>! unknownDocumentIds, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure! failure, Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChangeSet! changeSet, Nickelony.CodeKit.Documents.DocumentStoreOptions? options = null) -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult!
+static Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult.Completed(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult!>! targetResults, Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChanges! changes, Nickelony.CodeKit.Documents.DocumentStoreOptions? options = null) -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult!
+static Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult.PartiallyApplied(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult!>! targetResults, System.Collections.Generic.IReadOnlyList<string!>! unknownDocumentIds, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure! failure, Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChanges! changes, Nickelony.CodeKit.Documents.DocumentStoreOptions? options = null) -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult!
 static Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult.ValidationFailed(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue!>! issues, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? failure = null, Nickelony.CodeKit.Documents.DocumentStoreOptions? options = null) -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementResult!
 static Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTarget.operator !=(Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTarget? left, Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTarget? right) -> bool
 static Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTarget.operator ==(Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTarget? left, Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTarget? right) -> bool

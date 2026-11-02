@@ -4,12 +4,12 @@ using Microsoft.Extensions.Logging;
 namespace Nickelony.Lsp.Protocol.Tests;
 
 [TestClass]
-public sealed class SignatureHelpResponseJsonConverterTests
+public sealed class SignatureHelpPayloadJsonConverterTests
 {
 	[TestMethod]
 	public void Deserialize_MalformedSignatureListElements_BecomePlaceholdersAndKeepIndexAlignment()
 	{
-		SignatureHelpResponse? response = JsonSerializer.Deserialize<SignatureHelpResponse>(
+		SignatureHelpPayload? response = JsonSerializer.Deserialize<SignatureHelpPayload>(
 			"""
 			{
 			  "activeSignature": 2,
@@ -38,7 +38,7 @@ public sealed class SignatureHelpResponseJsonConverterTests
 	[TestMethod]
 	public void Deserialize_MalformedParameterElements_BecomePlaceholdersAndKeepIndexAlignment()
 	{
-		SignatureHelpResponse? response = JsonSerializer.Deserialize<SignatureHelpResponse>(
+		SignatureHelpPayload? response = JsonSerializer.Deserialize<SignatureHelpPayload>(
 			"""
 			{
 			  "signatures": [
@@ -75,7 +75,7 @@ public sealed class SignatureHelpResponseJsonConverterTests
 	[TestMethod]
 	public void Deserialize_UnsupportedSignatureListKind_LeavesSignaturesNull()
 	{
-		SignatureHelpResponse? response = JsonSerializer.Deserialize<SignatureHelpResponse>(
+		SignatureHelpPayload? response = JsonSerializer.Deserialize<SignatureHelpPayload>(
 			"""
 			{ "signatures": "not-an-array" }
 			"""
@@ -88,7 +88,7 @@ public sealed class SignatureHelpResponseJsonConverterTests
 	[TestMethod]
 	public void Deserialize_NonObjectPayload_ReturnsAnEmptyResponse()
 	{
-		SignatureHelpResponse? response = JsonSerializer.Deserialize<SignatureHelpResponse>("42");
+		SignatureHelpPayload? response = JsonSerializer.Deserialize<SignatureHelpPayload>("42");
 
 		Assert.IsNotNull(response);
 		Assert.IsNull(response.ActiveSignature);
@@ -111,7 +111,7 @@ public sealed class SignatureHelpResponseJsonConverterTests
 	[TestMethod]
 	public void Serialize_ThenDeserialize_RoundTripsTheTypedShape()
 	{
-		var response = new SignatureHelpResponse
+		var response = new SignatureHelpPayload
 		{
 			ActiveSignature = 1,
 			ActiveParameter = JsonSerializer.SerializeToElement(0),
@@ -127,7 +127,7 @@ public sealed class SignatureHelpResponseJsonConverterTests
 			],
 		};
 
-		SignatureHelpResponse? roundTrip = JsonSerializer.Deserialize<SignatureHelpResponse>(JsonSerializer.Serialize(response));
+		SignatureHelpPayload? roundTrip = JsonSerializer.Deserialize<SignatureHelpPayload>(JsonSerializer.Serialize(response));
 
 		Assert.IsNotNull(roundTrip);
 		Assert.AreEqual(1, roundTrip.ActiveSignature);
@@ -142,7 +142,7 @@ public sealed class SignatureHelpResponseJsonConverterTests
 	[TestMethod]
 	public void Serialize_AfterDeserializingParameterPlaceholders_RoundTripsWithoutThrowing()
 	{
-		SignatureHelpResponse? response = JsonSerializer.Deserialize<SignatureHelpResponse>(
+		SignatureHelpPayload? response = JsonSerializer.Deserialize<SignatureHelpPayload>(
 			"""
 			{
 			  "signatures": [
@@ -178,10 +178,10 @@ public sealed class SignatureHelpResponseJsonConverterTests
 	public void Deserialize_MalformedElements_LogWarnings()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
-		var converter = new SignatureHelpResponseJsonConverter(logger.CreateLogger<SignatureHelpResponseJsonConverter>());
+		var converter = new SignatureHelpPayloadJsonConverter(logger.CreateLogger<SignatureHelpPayloadJsonConverter>());
 		var options = new JsonSerializerOptions { Converters = { converter } };
 
-		SignatureHelpResponse? response = JsonSerializer.Deserialize<SignatureHelpResponse>(
+		SignatureHelpPayload? response = JsonSerializer.Deserialize<SignatureHelpPayload>(
 			"""
 			{ "signatures": [ 42 ] }
 			""",

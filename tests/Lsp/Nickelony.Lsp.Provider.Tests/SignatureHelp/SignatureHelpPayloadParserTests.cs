@@ -4,13 +4,13 @@ using static Nickelony.Lsp.Provider.Tests.PayloadTestHelpers;
 namespace Nickelony.Lsp.Provider.Tests;
 
 [TestClass]
-public sealed class SignatureHelpResponseParserTests
+public sealed class SignatureHelpPayloadParserTests
 {
 	[TestMethod]
 	public void Parse_UsesParameterLabelOffsetsAndActiveParameter()
 	{
-		SignatureHelpInformation? signatureInfo = SignatureHelpResponseParser.Parse(
-			DeserializeSignatureHelpResponse(
+		SignatureHelpInformation? signatureInfo = SignatureHelpPayloadParser.Parse(
+			DeserializeSignatureHelpPayload(
 				new
 				{
 					activeSignature = 0,
@@ -54,8 +54,8 @@ public sealed class SignatureHelpResponseParserTests
 	[TestMethod]
 	public void Parse_RepeatingParameterLabel_CarriesTheDistinctRangeOfEachParameter()
 	{
-		SignatureHelpInformation? signatureInfo = SignatureHelpResponseParser.Parse(
-			DeserializeSignatureHelpResponse(
+		SignatureHelpInformation? signatureInfo = SignatureHelpPayloadParser.Parse(
+			DeserializeSignatureHelpPayload(
 				new
 				{
 					activeSignature = 0,
@@ -80,8 +80,8 @@ public sealed class SignatureHelpResponseParserTests
 	[TestMethod]
 	public void Parse_MalformedMiddleSignature_DoesNotShiftTheActiveSignature()
 	{
-		SignatureHelpInformation? signatureInfo = SignatureHelpResponseParser.Parse(
-			DeserializeSignatureHelpResponse(
+		SignatureHelpInformation? signatureInfo = SignatureHelpPayloadParser.Parse(
+			DeserializeSignatureHelpPayload(
 				new
 				{
 					activeSignature = 2,
@@ -106,8 +106,8 @@ public sealed class SignatureHelpResponseParserTests
 	{
 		const string documentation = "Summary\n```lua\nlocal value = 1\n```";
 
-		SignatureHelpInformation? signatureInfo = SignatureHelpResponseParser.Parse(
-			DeserializeSignatureHelpResponse(
+		SignatureHelpInformation? signatureInfo = SignatureHelpPayloadParser.Parse(
+			DeserializeSignatureHelpPayload(
 				new { signatures = new[] { new { label = "spawn()", documentation = new { kind = "markdown", value = documentation } } } }
 			)
 		);
@@ -120,8 +120,8 @@ public sealed class SignatureHelpResponseParserTests
 	[TestMethod]
 	public void Parse_BareStringDocumentation_IsTrimmedPlainText()
 	{
-		SignatureHelpInformation? signatureInfo = SignatureHelpResponseParser.Parse(
-			DeserializeSignatureHelpResponse(
+		SignatureHelpInformation? signatureInfo = SignatureHelpPayloadParser.Parse(
+			DeserializeSignatureHelpPayload(
 				new
 				{
 					signatures = new[]
@@ -145,8 +145,8 @@ public sealed class SignatureHelpResponseParserTests
 	[TestMethod]
 	public void Parse_ExplicitNullActiveParameter_PreservesTheNoActiveParameterState()
 	{
-		SignatureHelpInformation? signatureInfo = SignatureHelpResponseParser.Parse(
-			DeserializeSignatureHelpResponse(
+		SignatureHelpInformation? signatureInfo = SignatureHelpPayloadParser.Parse(
+			DeserializeSignatureHelpPayload(
 				new
 				{
 					activeSignature = 0,
@@ -168,8 +168,8 @@ public sealed class SignatureHelpResponseParserTests
 	[TestMethod]
 	public void Parse_NegativeActiveParameter_MapsToNoActiveParameter()
 	{
-		SignatureHelpInformation? signatureInfo = SignatureHelpResponseParser.Parse(
-			DeserializeSignatureHelpResponse(
+		SignatureHelpInformation? signatureInfo = SignatureHelpPayloadParser.Parse(
+			DeserializeSignatureHelpPayload(
 				new
 				{
 					activeSignature = 0,
@@ -192,8 +192,8 @@ public sealed class SignatureHelpResponseParserTests
 	[TestMethod]
 	public void Parse_ExplicitNullSignatureActiveParameter_KeepsPayloadFromApplying()
 	{
-		SignatureHelpInformation? signatureInfo = SignatureHelpResponseParser.Parse(
-			DeserializeSignatureHelpResponse(
+		SignatureHelpInformation? signatureInfo = SignatureHelpPayloadParser.Parse(
+			DeserializeSignatureHelpPayload(
 				new
 				{
 					activeSignature = 0,
@@ -220,8 +220,8 @@ public sealed class SignatureHelpResponseParserTests
 	[TestMethod]
 	public void Parse_UsesSignatureLevelActiveParameterWhenResponseOmitsIt()
 	{
-		SignatureHelpInformation? signatureInfo = SignatureHelpResponseParser.Parse(
-			DeserializeSignatureHelpResponse(
+		SignatureHelpInformation? signatureInfo = SignatureHelpPayloadParser.Parse(
+			DeserializeSignatureHelpPayload(
 				new
 				{
 					signatures = new[]
@@ -245,8 +245,8 @@ public sealed class SignatureHelpResponseParserTests
 	[TestMethod]
 	public void Parse_OutOfRangeActiveParameter_FallsBackToFirstParameter()
 	{
-		SignatureHelpInformation? signatureInfo = SignatureHelpResponseParser.Parse(
-			DeserializeSignatureHelpResponse(
+		SignatureHelpInformation? signatureInfo = SignatureHelpPayloadParser.Parse(
+			DeserializeSignatureHelpPayload(
 				new
 				{
 					activeSignature = 0,
@@ -270,8 +270,8 @@ public sealed class SignatureHelpResponseParserTests
 	[TestMethod]
 	public void Parse_PreservesAllSignaturesAndActiveSelection()
 	{
-		SignatureHelpInformation? signatureInfo = SignatureHelpResponseParser.Parse(
-			DeserializeSignatureHelpResponse(
+		SignatureHelpInformation? signatureInfo = SignatureHelpPayloadParser.Parse(
+			DeserializeSignatureHelpPayload(
 				new { activeSignature = 1, signatures = new[] { new { label = "spawn(room)" }, new { label = "spawn(room, objectName)" } } }
 			)
 		);
@@ -285,8 +285,8 @@ public sealed class SignatureHelpResponseParserTests
 	[TestMethod]
 	public void Parse_SignatureLevelActiveParameterOverridesResponseLevel()
 	{
-		SignatureHelpInformation? signatureInfo = SignatureHelpResponseParser.Parse(
-			DeserializeSignatureHelpResponse(
+		SignatureHelpInformation? signatureInfo = SignatureHelpPayloadParser.Parse(
+			DeserializeSignatureHelpPayload(
 				new
 				{
 					activeSignature = 0,
@@ -313,8 +313,8 @@ public sealed class SignatureHelpResponseParserTests
 	[TestMethod]
 	public void Parse_SkipsSignaturesWithoutLabels()
 	{
-		SignatureHelpInformation? signatureInfo = SignatureHelpResponseParser.Parse(
-			DeserializeSignatureHelpResponse(new { activeSignature = 0, signatures = new[] { new { label = "   " }, new { label = "spawn(room)" } } })
+		SignatureHelpInformation? signatureInfo = SignatureHelpPayloadParser.Parse(
+			DeserializeSignatureHelpPayload(new { activeSignature = 0, signatures = new[] { new { label = "   " }, new { label = "spawn(room)" } } })
 		);
 
 		Assert.IsNotNull(signatureInfo);
@@ -326,8 +326,8 @@ public sealed class SignatureHelpResponseParserTests
 	[TestMethod]
 	public void Parse_NegativeActiveSignature_SelectsTheFirstSignature()
 	{
-		SignatureHelpInformation? signatureInfo = SignatureHelpResponseParser.Parse(
-			DeserializeSignatureHelpResponse(
+		SignatureHelpInformation? signatureInfo = SignatureHelpPayloadParser.Parse(
+			DeserializeSignatureHelpPayload(
 				new { activeSignature = -3, signatures = new[] { new { label = "spawn(room)" }, new { label = "spawn(room, objectName)" } } }
 			)
 		);
@@ -340,8 +340,8 @@ public sealed class SignatureHelpResponseParserTests
 	[TestMethod]
 	public void Parse_OutOfRangePositiveActiveSignature_SelectsTheFirstSignature()
 	{
-		SignatureHelpInformation? signatureInfo = SignatureHelpResponseParser.Parse(
-			DeserializeSignatureHelpResponse(
+		SignatureHelpInformation? signatureInfo = SignatureHelpPayloadParser.Parse(
+			DeserializeSignatureHelpPayload(
 				new { activeSignature = 99, signatures = new[] { new { label = "spawn(room)" }, new { label = "spawn(room, objectName)" } } }
 			)
 		);
@@ -355,8 +355,8 @@ public sealed class SignatureHelpResponseParserTests
 	[TestMethod]
 	public void Parse_ActiveSignatureAtPayloadLength_SelectsTheFirstSignature()
 	{
-		SignatureHelpInformation? signatureInfo = SignatureHelpResponseParser.Parse(
-			DeserializeSignatureHelpResponse(
+		SignatureHelpInformation? signatureInfo = SignatureHelpPayloadParser.Parse(
+			DeserializeSignatureHelpPayload(
 				new { activeSignature = 2, signatures = new[] { new { label = "spawn(room)" }, new { label = "spawn(room, objectName)" } } }
 			)
 		);
@@ -372,12 +372,12 @@ public sealed class SignatureHelpResponseParserTests
 	{
 		object signature = new { label = "move(x, y)", parameters = new object[] { new { label = "x" }, new { label = "y" } } };
 
-		SignatureHelpInformation? absent = SignatureHelpResponseParser.Parse(
-			DeserializeSignatureHelpResponse(new { activeSignature = 0, signatures = new[] { signature } })
+		SignatureHelpInformation? absent = SignatureHelpPayloadParser.Parse(
+			DeserializeSignatureHelpPayload(new { activeSignature = 0, signatures = new[] { signature } })
 		);
 
-		SignatureHelpInformation? fractional = SignatureHelpResponseParser.Parse(
-			DeserializeSignatureHelpResponse(
+		SignatureHelpInformation? fractional = SignatureHelpPayloadParser.Parse(
+			DeserializeSignatureHelpPayload(
 				new
 				{
 					activeSignature = 0,
@@ -398,14 +398,14 @@ public sealed class SignatureHelpResponseParserTests
 	public void Parse_NullResponse_ReturnsNull()
 	{
 		// A missing response has no signatures to build from.
-		Assert.IsNull(SignatureHelpResponseParser.Parse(null));
+		Assert.IsNull(SignatureHelpPayloadParser.Parse(null));
 	}
 
 	[TestMethod]
 	public void Parse_EmptySignatureList_ReturnsNull()
 	{
-		SignatureHelpInformation? signatureInfo = SignatureHelpResponseParser.Parse(
-			DeserializeSignatureHelpResponse(new { signatures = Array.Empty<object>() })
+		SignatureHelpInformation? signatureInfo = SignatureHelpPayloadParser.Parse(
+			DeserializeSignatureHelpPayload(new { signatures = Array.Empty<object>() })
 		);
 
 		// An empty list has no usable signature, so the payload is absent rather than an empty model.
@@ -415,8 +415,8 @@ public sealed class SignatureHelpResponseParserTests
 	[TestMethod]
 	public void Parse_OverflowingActiveParameter_FallsBackToTheFirstParameter()
 	{
-		SignatureHelpInformation? signatureInfo = SignatureHelpResponseParser.Parse(
-			DeserializeSignatureHelpResponse(
+		SignatureHelpInformation? signatureInfo = SignatureHelpPayloadParser.Parse(
+			DeserializeSignatureHelpPayload(
 				new
 				{
 					activeSignature = 0,

@@ -45,7 +45,15 @@ internal sealed class FollowOperationRunner
 		// acknowledgment failure is retained as unsynchronized view state and reported on the result.
 		return _operations.RunAsync(async () =>
 		{
-			cancellationToken.ThrowIfCancellationRequested();
+			if (cancellationToken.IsCancellationRequested)
+			{
+				_store.TryGetSnapshot(request.Identity.DocumentId, out DocumentSnapshot? current);
+
+				return DocumentViewCoordinatorUnblockedResult<DocumentMutationResult>.FromStore(
+					new DocumentMutationResult(DocumentMutationOutcome.Canceled, request.Identity, current),
+					DocumentViewSynchronizationResult.Synchronized
+				);
+			}
 
 			DocumentMutationResult result = _store.Discard(request);
 			_views.ObserveSnapshot(result.Snapshot);

@@ -19,7 +19,7 @@ public readonly record struct SignatureHelpContextPayload(
 
 	[property: JsonPropertyName("activeSignatureHelp")]
 	[property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-		SignatureHelpResponse? ActiveSignatureHelp = null
+		SignatureHelpPayload? ActiveSignatureHelp = null
 );
 
 /// <summary>Represents a signature-help request payload.</summary>

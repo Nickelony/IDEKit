@@ -134,7 +134,7 @@ public sealed class WorkspaceChangeForwarderTests
 
 		Assert.IsNotNull(replayedChanges);
 		Assert.HasCount(1, replayedChanges);
-		Assert.AreEqual(changes[0].Path, replayedChanges[0].Path);
+		Assert.AreEqual(changes[0].FilePath, replayedChanges[0].FilePath);
 		Assert.AreEqual(changes[0].Kind, replayedChanges[0].Kind);
 	}
 
@@ -184,7 +184,7 @@ public sealed class WorkspaceChangeForwarderTests
 
 		Assert.AreSequenceEqual(
 			expected: [.. Enumerable.Range(0, 25).Select(i => TestPaths.Script($"file{i}.ext"))],
-			actual: [.. collapsed.Concat(forwarded).Select(change => change.Path)],
+			actual: [.. collapsed.Concat(forwarded).Select(change => change.FilePath)],
 			order: Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder,
 			message: "Every changed path reaches either the overflow hook or the replay."
 		);
@@ -240,7 +240,7 @@ public sealed class WorkspaceChangeForwarderTests
 		Assert.IsNotNull(reportedFailure);
 		Assert.AreEqual(WorkspaceChangeForwardingFailureCodes.EnsureStartFailed, reportedFailure.Value.Code);
 		Assert.IsFalse(reportedFailure.Value.WasDropped);
-		Assert.AreEqual(changes[0].Path, reportedFailure.Value.FirstPath);
+		Assert.AreEqual(changes[0].FilePath, reportedFailure.Value.FirstPath);
 
 		await forwarder
 			.ReplayBufferedAsync(
@@ -256,7 +256,7 @@ public sealed class WorkspaceChangeForwarderTests
 
 		Assert.IsNotNull(replayedChanges);
 		Assert.HasCount(1, replayedChanges);
-		Assert.AreEqual(changes[0].Path, replayedChanges[0].Path);
+		Assert.AreEqual(changes[0].FilePath, replayedChanges[0].FilePath);
 	}
 
 	[TestMethod]
@@ -297,7 +297,7 @@ public sealed class WorkspaceChangeForwarderTests
 
 		Assert.IsNotNull(replayedChanges);
 		Assert.HasCount(1, replayedChanges);
-		Assert.AreEqual(changes[0].Path, replayedChanges[0].Path);
+		Assert.AreEqual(changes[0].FilePath, replayedChanges[0].FilePath);
 	}
 
 	[TestMethod]
@@ -369,7 +369,7 @@ public sealed class WorkspaceChangeForwarderTests
 		Assert.IsNotNull(loggedFailure);
 		Assert.IsInstanceOfType(loggedFailure.Value.Exception, typeof(IOException));
 		Assert.AreEqual(1, loggedFailure.Value.BatchCount);
-		Assert.AreEqual(changes[0].Path, loggedFailure.Value.FirstPath);
+		Assert.AreEqual(changes[0].FilePath, loggedFailure.Value.FirstPath);
 		Assert.AreEqual(WorkspaceChangeForwardingFailureCodes.ConnectionFailed, loggedFailure.Value.Code);
 		Assert.IsFalse(loggedFailure.Value.WasDropped);
 		Assert.IsNotNull(replayedChanges);
@@ -438,9 +438,9 @@ public sealed class WorkspaceChangeForwarderTests
 			.ConfigureAwait(false);
 
 		Assert.HasCount(2, forwardedBatches);
-		Assert.AreEqual(bufferedChanges[0].Path, forwardedBatches[0][0].Path);
+		Assert.AreEqual(bufferedChanges[0].FilePath, forwardedBatches[0][0].FilePath);
 		Assert.AreEqual(bufferedChanges[0].Kind, forwardedBatches[0][0].Kind);
-		Assert.AreEqual(currentChanges[0].Path, forwardedBatches[1][0].Path);
+		Assert.AreEqual(currentChanges[0].FilePath, forwardedBatches[1][0].FilePath);
 		Assert.AreEqual(currentChanges[0].Kind, forwardedBatches[1][0].Kind);
 	}
 
@@ -511,7 +511,7 @@ public sealed class WorkspaceChangeForwarderTests
 		Assert.IsNotNull(loggedFailure);
 		Assert.IsInstanceOfType(loggedFailure.Value.Exception, typeof(InvalidOperationException));
 		Assert.AreEqual(1, loggedFailure.Value.BatchCount);
-		Assert.AreEqual(changes[0].Path, loggedFailure.Value.FirstPath);
+		Assert.AreEqual(changes[0].FilePath, loggedFailure.Value.FirstPath);
 		Assert.AreEqual(WorkspaceChangeForwardingFailureCodes.Unexpected, loggedFailure.Value.Code);
 		Assert.IsTrue(loggedFailure.Value.WasDropped);
 	}
@@ -574,7 +574,7 @@ public sealed class WorkspaceChangeForwarderTests
 			.ReplayBufferedAsync((_, _) => Task.CompletedTask, CancellationToken.None)
 			.ConfigureAwait(false);
 
-		Assert.AreSequenceEqual([changes[0].Path], replayedChanges.Select(static change => change.Path));
+		Assert.AreSequenceEqual([changes[0].FilePath], replayedChanges.Select(static change => change.FilePath));
 	}
 
 	[TestMethod]
@@ -638,7 +638,7 @@ public sealed class WorkspaceChangeForwarderTests
 				.ReplayBufferedAsync((_, _) => Task.CompletedTask, CancellationToken.None)
 				.ConfigureAwait(false);
 
-			Assert.AreSequenceEqual([changes[0].Path], replayedChanges.Select(static change => change.Path));
+			Assert.AreSequenceEqual([changes[0].FilePath], replayedChanges.Select(static change => change.FilePath));
 		}
 		finally
 		{
@@ -681,7 +681,7 @@ public sealed class WorkspaceChangeForwarderTests
 			.ReplayBufferedAsync((_, _) => Task.CompletedTask, CancellationToken.None)
 			.ConfigureAwait(false);
 
-		Assert.AreSequenceEqual([changes[0].Path], replayedChanges.Select(static change => change.Path));
+		Assert.AreSequenceEqual([changes[0].FilePath], replayedChanges.Select(static change => change.FilePath));
 	}
 
 	[TestMethod]
@@ -767,7 +767,7 @@ public sealed class WorkspaceChangeForwarderTests
 
 		Assert.IsNotNull(replayedChanges);
 		Assert.HasCount(1, replayedChanges);
-		Assert.AreEqual(changes[0].Path, replayedChanges[0].Path);
+		Assert.AreEqual(changes[0].FilePath, replayedChanges[0].FilePath);
 		Assert.AreEqual(changes[0].Kind, replayedChanges[0].Kind);
 	}
 
@@ -839,8 +839,8 @@ public sealed class WorkspaceChangeForwarderTests
 		await dispatchTask.ConfigureAwait(false);
 
 		Assert.HasCount(2, forwardedBatches);
-		Assert.AreEqual(bufferedChanges[0].Path, forwardedBatches[0][0].Path);
-		Assert.AreEqual(liveChanges[0].Path, forwardedBatches[1][0].Path);
+		Assert.AreEqual(bufferedChanges[0].FilePath, forwardedBatches[0][0].FilePath);
+		Assert.AreEqual(liveChanges[0].FilePath, forwardedBatches[1][0].FilePath);
 	}
 
 	[TestMethod]
@@ -897,7 +897,7 @@ public sealed class WorkspaceChangeForwarderTests
 
 		Assert.AreSequenceEqual(
 			[TestPaths.Script("first.ext"), TestPaths.Script("second.ext")],
-			[.. replayedChanges.Select(change => change.Path)]
+			[.. replayedChanges.Select(change => change.FilePath)]
 		);
 
 		Assert.AreSequenceEqual([FileChangeKind.Created, FileChangeKind.Changed], [.. replayedChanges.Select(change => change.Kind)]);
@@ -1074,7 +1074,7 @@ public sealed class WorkspaceChangeForwarderTests
 		await replayTask.ConfigureAwait(false);
 
 		Assert.HasCount(1, forwardedBatches);
-		Assert.AreEqual(bufferedChanges[0].Path, forwardedBatches[0][0].Path);
+		Assert.AreEqual(bufferedChanges[0].FilePath, forwardedBatches[0][0].FilePath);
 	}
 
 	[TestMethod]

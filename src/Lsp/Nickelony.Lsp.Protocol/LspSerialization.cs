@@ -85,7 +85,7 @@ public static class LspSerialization
 		serializerOptions.Converters.Add(new CodeActionResponseJsonConverter(logger));
 		serializerOptions.Converters.Add(new DocumentSymbolResponseJsonConverter(logger));
 		serializerOptions.Converters.Add(new WorkspaceSymbolResponseJsonConverter(logger));
-		serializerOptions.Converters.Add(new SignatureHelpResponseJsonConverter(logger));
+		serializerOptions.Converters.Add(new SignatureHelpPayloadJsonConverter(logger));
 		serializerOptions.Converters.Add(new SignatureInformationPayloadJsonConverter(logger));
 
 		// The markup payload is a member of several payloads, so its converter carries the logger for all of them.

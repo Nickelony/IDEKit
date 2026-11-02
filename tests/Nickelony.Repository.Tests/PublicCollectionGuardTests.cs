@@ -137,12 +137,12 @@ public sealed class PublicCollectionGuardTests
 		),
 
 		(
-			"src/Lsp/Nickelony.Lsp.Protocol/Capabilities/SemanticTokensLegendCapability.cs: SemanticTokensLegendCapability.TokenModifiers",
+			"src/Lsp/Nickelony.Lsp.Protocol/Capabilities/SemanticTokensLegendPayload.cs: SemanticTokensLegendPayload.TokenModifiers",
 			"A serializer DTO keeps the array members that its remarks say are not copied."
 		),
 
 		(
-			"src/Lsp/Nickelony.Lsp.Protocol/Capabilities/SemanticTokensLegendCapability.cs: SemanticTokensLegendCapability.TokenTypes",
+			"src/Lsp/Nickelony.Lsp.Protocol/Capabilities/SemanticTokensLegendPayload.cs: SemanticTokensLegendPayload.TokenTypes",
 			"A serializer DTO keeps the array members that its remarks say are not copied."
 		),
 

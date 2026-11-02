@@ -42,10 +42,10 @@ The view-coordination quick start lives in the [views guide](https://github.com/
 - The change-set applier applies whole-content replacements to existing tracked documents and does not create,
   rename, or delete resources; those operations stay with the store.
 - A target names its document through the store's `Identity`, and a result reports the document by that id.
-- Use the `DocumentReplacementResult` factories so the outcome, failure, and change-set members cannot
+- Use the `DocumentReplacementResult` factories so the outcome, failure, and changes members cannot
   contradict each other, and supply the store's `DocumentStoreOptions` to the factory so document-id de-duplication
   cannot drift.
-- A cancellation of the applier's own token, thrown by the replacement delegate too, ends the application with a
+- A cancellation of the applier's own token, reported by the replacement delegate too, ends the application with a
   canceled or partial result; an `OperationCanceledException` of another token propagates to the caller.
 - The file list of a quick open is the separate
   [`Nickelony.Toolkit.QuickPick.Files`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Files/README.md)

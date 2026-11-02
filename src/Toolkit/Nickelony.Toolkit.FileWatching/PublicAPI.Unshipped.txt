@@ -1,13 +1,13 @@
 #nullable enable
 Nickelony.Toolkit.FileWatching.FileChange
-Nickelony.Toolkit.FileWatching.FileChange.Deconstruct(out string! Path, out Nickelony.Toolkit.FileWatching.FileChangeKind Kind) -> void
+Nickelony.Toolkit.FileWatching.FileChange.Deconstruct(out string! FilePath, out Nickelony.Toolkit.FileWatching.FileChangeKind Kind) -> void
 Nickelony.Toolkit.FileWatching.FileChange.Equals(Nickelony.Toolkit.FileWatching.FileChange other) -> bool
 Nickelony.Toolkit.FileWatching.FileChange.FileChange() -> void
-Nickelony.Toolkit.FileWatching.FileChange.FileChange(string! Path, Nickelony.Toolkit.FileWatching.FileChangeKind Kind) -> void
+Nickelony.Toolkit.FileWatching.FileChange.FileChange(string! FilePath, Nickelony.Toolkit.FileWatching.FileChangeKind Kind) -> void
+Nickelony.Toolkit.FileWatching.FileChange.FilePath.get -> string!
+Nickelony.Toolkit.FileWatching.FileChange.FilePath.init -> void
 Nickelony.Toolkit.FileWatching.FileChange.Kind.get -> Nickelony.Toolkit.FileWatching.FileChangeKind
 Nickelony.Toolkit.FileWatching.FileChange.Kind.init -> void
-Nickelony.Toolkit.FileWatching.FileChange.Path.get -> string!
-Nickelony.Toolkit.FileWatching.FileChange.Path.init -> void
 Nickelony.Toolkit.FileWatching.FileChangeBatch
 Nickelony.Toolkit.FileWatching.FileChangeBatch.Count.get -> int
 Nickelony.Toolkit.FileWatching.FileChangeBatch.Entries.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileWatching.FileChange>!

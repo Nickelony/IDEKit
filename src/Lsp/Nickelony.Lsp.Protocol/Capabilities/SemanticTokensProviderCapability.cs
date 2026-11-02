@@ -6,8 +6,8 @@ namespace Nickelony.Lsp.Protocol;
 public readonly record struct SemanticTokensProviderCapability
 {
 	[JsonPropertyName("full")]
-	public SemanticTokensFullCapability? Full { get; init; }
+	public SemanticTokensFullPayload? Full { get; init; }
 
 	[JsonPropertyName("legend")]
-	public SemanticTokensLegendCapability? Legend { get; init; }
+	public SemanticTokensLegendPayload? Legend { get; init; }
 }

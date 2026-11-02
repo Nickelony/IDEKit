@@ -205,7 +205,7 @@ public sealed class FileSnapshotTrackerTests
 
 			Assert.AreEqual(1, batch.Count);
 			Assert.AreEqual(FileChangeKind.Deleted, batch.Entries[0].Kind);
-			Assert.AreEqual(normalizedCreatedFilePath, batch.Entries[0].Path);
+			Assert.AreEqual(normalizedCreatedFilePath, batch.Entries[0].FilePath);
 		}
 		finally
 		{
@@ -858,7 +858,7 @@ public sealed class FileSnapshotTrackerTests
 	}
 
 	private static FileChange GetChange(FileChangeBatch batch, string filePath) =>
-		batch.Entries.First(change => string.Equals(change.Path, filePath, StringComparison.OrdinalIgnoreCase));
+		batch.Entries.First(change => string.Equals(change.FilePath, filePath, StringComparison.OrdinalIgnoreCase));
 
 	public required TestContext TestContext { get; set; }
 }

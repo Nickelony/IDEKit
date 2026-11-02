@@ -632,7 +632,7 @@ public sealed class LanguageServerFeatureProviderCodeActionResolveTests
 						new ApplyWorkspaceEditParams(
 							"Remove trailing spaces",
 
-							new WorkspaceEditResponse(
+							new WorkspaceEditPayload(
 								changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?>
 								{
 									[FileUri] = [new TextEditPayload(new RangePayload(new PositionPayload(0, 5), new PositionPayload(0, 6)), "")],

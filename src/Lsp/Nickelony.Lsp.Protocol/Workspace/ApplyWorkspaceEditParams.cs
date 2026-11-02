@@ -7,7 +7,7 @@ namespace Nickelony.Lsp.Protocol;
 /// <param name="Edit">The edit to apply.</param>
 public readonly record struct ApplyWorkspaceEditParams(
 	[property: JsonPropertyName("label")] string? Label,
-	[property: JsonPropertyName("edit")] WorkspaceEditResponse Edit
+	[property: JsonPropertyName("edit")] WorkspaceEditPayload Edit
 );
 
 /// <summary>Represents the answer to a <c>workspace/applyEdit</c> request.</summary>
