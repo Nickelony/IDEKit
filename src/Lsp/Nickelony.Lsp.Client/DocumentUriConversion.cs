@@ -121,7 +121,7 @@ public static class DocumentUriConversion
 	/// </exception>
 	/// <remarks>
 	/// Internal so the authority policy can be tested with POSIX and UNC inputs on every platform; the production entry point
-	/// is <see cref="TryGetLocalPath"/>.
+	/// is <see cref="TryGetLocalPath(string?, FileUriAuthorityPolicy, out string)"/>.
 	/// </remarks>
 	internal static string NormalizeLocalPath(Uri uri, bool supportsUncAuthority)
 	{

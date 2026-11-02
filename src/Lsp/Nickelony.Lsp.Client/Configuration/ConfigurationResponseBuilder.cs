@@ -42,16 +42,18 @@ internal static class ConfigurationResponseBuilder
 					continue;
 				}
 
+				string? section = items[i].Section;
+
 				try
 				{
-					results[i] = JsonConfigurationSectionReader.GetSection(settingsElement, items[i].Section);
+					results[i] = JsonConfigurationSectionReader.GetSection(settingsElement, section);
 				}
 				catch (Exception exception)
 				{
 					logger.LogWarning(
 						exception,
 						"Failed to extract workspace/configuration section '{Section}'; returning null for that section.",
-						string.IsNullOrWhiteSpace(items[i].Section) ? "<root>" : describeSection(items[i].Section)
+						string.IsNullOrWhiteSpace(section) ? "<root>" : describeSection(section)
 					);
 
 					results[i] = null;
