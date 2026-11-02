@@ -8,9 +8,9 @@ public sealed class DesktopKeyDisplayTextFormatterTests
 	{
 		return platform switch
 		{
-			"Windows" => new DesktopKeyDisplayTextFormatter(KeyBindingPlatformProfile.Windows),
-			"Linux" => new DesktopKeyDisplayTextFormatter(KeyBindingPlatformProfile.Linux),
-			"MacOS" => new DesktopKeyDisplayTextFormatter(KeyBindingPlatformProfile.MacOS),
+			"Windows" => new DesktopKeyDisplayTextFormatter(KeyDisplayProfile.Windows),
+			"Linux" => new DesktopKeyDisplayTextFormatter(KeyDisplayProfile.Linux),
+			"MacOS" => new DesktopKeyDisplayTextFormatter(KeyDisplayProfile.MacOS),
 			_ => throw new ArgumentOutOfRangeException(nameof(platform), platform, "Unknown platform."),
 		};
 	}
@@ -20,7 +20,7 @@ public sealed class DesktopKeyDisplayTextFormatterTests
 	[TestMethod]
 	public void GetDisplayText_DefaultProfile_RendersTheCanonicalLabels()
 	{
-		var formatter = new DesktopKeyDisplayTextFormatter(KeyBindingPlatformProfile.Default);
+		var formatter = new DesktopKeyDisplayTextFormatter(KeyDisplayProfile.Default);
 
 		Assert.AreEqual("Control+S", formatter.GetDisplayText(new KeyStroke(KeyCode.S, KeyModifiers.Control)));
 		Assert.AreEqual("Meta+Enter", formatter.GetDisplayText(new KeyStroke(KeyCode.Enter, KeyModifiers.Meta)));
@@ -145,14 +145,14 @@ public sealed class DesktopKeyDisplayTextFormatterTests
 	[TestMethod]
 	public void Profile_ReturnsTheSuppliedValue()
 	{
-		KeyBindingPlatformProfile profile = KeyBindingPlatformProfile.Linux;
+		KeyDisplayProfile profile = KeyDisplayProfile.Linux;
 		Assert.AreSame(profile, new DesktopKeyDisplayTextFormatter(profile).Profile);
 	}
 
 	[TestMethod]
 	public void Profile_WithConfiguration_ChangesOnlyTheEditedLabel()
 	{
-		KeyBindingPlatformProfile custom = KeyBindingPlatformProfile.Windows with { MetaLabel = "Cmd" };
+		KeyDisplayProfile custom = KeyDisplayProfile.Windows with { MetaLabel = "Cmd" };
 
 		var formatter = new DesktopKeyDisplayTextFormatter(custom);
 

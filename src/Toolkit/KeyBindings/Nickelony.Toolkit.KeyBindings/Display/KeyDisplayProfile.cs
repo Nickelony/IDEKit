@@ -3,21 +3,20 @@ using System.Numerics;
 
 namespace Nickelony.Toolkit.KeyBindings;
 
-/// <summary>Describes what varies by desktop platform: the primary shortcut modifier and the text a key renders as.</summary>
+/// <summary>Describes what varies by desktop platform in the text of a key stroke: the modifier labels, their order and the key text.</summary>
 /// <remarks>
 /// <para>
-/// A host picks one preset - <see cref="Windows"/>, <see cref="Linux"/> or <see cref="MacOS"/> - and passes it to <see cref="PrimaryStroke"/>
-/// while it builds its key binding catalog and to a desktop display formatter for the text. The presets carry no operating-system check, so the host
-/// decides which platform it targets; <see cref="ForCurrentPlatform"/> picks the preset of the running system.
+/// A host picks one preset - <see cref="Windows"/>, <see cref="Linux"/> or <see cref="MacOS"/> - and passes it to a desktop display formatter.
+/// The presets carry no operating-system check, so the host decides which platform it targets; <see cref="ForCurrentPlatform"/> picks the preset
+/// of the running system.
 /// </para>
 /// <para>
-/// A default instance carries Control as the primary modifier
-/// and the canonical neutral labels (<c>Control</c>, <c>Meta</c>, <c>NumPad </c>), and a preset is adjusted with the <c>with</c>-configuration idiom,
-/// for example <c>KeyBindingPlatformProfile.Windows with { MetaLabel = "Cmd" }</c>. Equality compares every member,
+/// A default instance carries the canonical neutral labels (<c>Control</c>, <c>Meta</c>, <c>NumPad </c>), and a preset is adjusted with the
+/// <c>with</c>-configuration idiom, for example <c>KeyDisplayProfile.Windows with { MetaLabel = "Cmd" }</c>. Equality compares every member,
 /// including the <see cref="ModifierOrder"/> sequence and the <see cref="KeyTextOverrides"/> entries.
 /// </para>
 /// </remarks>
-public sealed record KeyBindingPlatformProfile
+public sealed record KeyDisplayProfile
 {
 	/// <summary>The text overrides shared by the Windows and Linux presets: the US-layout punctuation glyphs and <c>Esc</c>.</summary>
 	/// <remarks>
@@ -54,22 +53,21 @@ public sealed record KeyBindingPlatformProfile
 		[KeyCode.Down] = "↓",
 	}.ToFrozenDictionary();
 
-	private KeyModifiers _primaryModifier = KeyModifiers.Control;
 	private IReadOnlyList<KeyModifiers> _modifierOrder = [KeyModifiers.Control, KeyModifiers.Shift, KeyModifiers.Alt, KeyModifiers.Meta];
 
-	/// <summary>The neutral profile: Control is the primary modifier and every label is the canonical name.</summary>
-	public static KeyBindingPlatformProfile Default { get; } = new();
+	/// <summary>The neutral profile: every label is the canonical name.</summary>
+	public static KeyDisplayProfile Default { get; } = new();
 
 	/// <summary>
 	/// The preset of the operating system the process runs on: <see cref="MacOS"/>, <see cref="Windows"/>, or <see cref="Linux"/> for any other.
 	/// </summary>
-	public static KeyBindingPlatformProfile ForCurrentPlatform =>
+	public static KeyDisplayProfile ForCurrentPlatform =>
 		OperatingSystem.IsMacOS() ? MacOS
 		: OperatingSystem.IsWindows() ? Windows
 		: Linux;
 
-	/// <summary>The Windows preset: Control is the primary modifier, and the labels are <c>Ctrl</c>, <c>Shift</c>, <c>Alt</c>, <c>Win</c>.</summary>
-	public static KeyBindingPlatformProfile Windows { get; } =
+	/// <summary>The Windows preset: the labels are <c>Ctrl</c>, <c>Shift</c>, <c>Alt</c>, <c>Win</c>.</summary>
+	public static KeyDisplayProfile Windows { get; } =
 		new()
 		{
 			ControlLabel = "Ctrl",
@@ -78,8 +76,8 @@ public sealed record KeyBindingPlatformProfile
 			KeyTextOverrides = s_desktopKeyText,
 		};
 
-	/// <summary>The Linux preset: Control is the primary modifier, and the labels are <c>Ctrl</c>, <c>Shift</c>, <c>Alt</c>, <c>Super</c>.</summary>
-	public static KeyBindingPlatformProfile Linux { get; } =
+	/// <summary>The Linux preset: the labels are <c>Ctrl</c>, <c>Shift</c>, <c>Alt</c>, <c>Super</c>.</summary>
+	public static KeyDisplayProfile Linux { get; } =
 		new()
 		{
 			ControlLabel = "Ctrl",
@@ -89,17 +87,16 @@ public sealed record KeyBindingPlatformProfile
 		};
 
 	/// <summary>
-	/// The macOS preset: Meta (Command) is the primary modifier, and the glyph modifiers are Control <c>⌃</c>, Option <c>⌥</c> (the Alt key),
-	/// Shift <c>⇧</c> and Command <c>⌘</c> (the Meta key), rendered in the Control, Option, Shift, Command order with no separator between them.
+	/// The macOS preset: the glyph modifiers are Control <c>⌃</c>, Option <c>⌥</c> (the Alt key), Shift <c>⇧</c> and Command <c>⌘</c>
+	/// (the Meta key), rendered in the Control, Option, Shift, Command order with no separator between them.
 	/// </summary>
 	/// <remarks>
 	/// The macOS keyboard labels its Backspace key <c>Delete</c>, so <see cref="KeyCode.Backspace"/> renders as <c>Delete</c>
 	/// and <see cref="KeyCode.Delete"/> as <c>Forward Delete</c>.
 	/// </remarks>
-	public static KeyBindingPlatformProfile MacOS { get; } =
+	public static KeyDisplayProfile MacOS { get; } =
 		new()
 		{
-			PrimaryModifier = KeyModifiers.Meta,
 			ControlLabel = "⌃",
 			ShiftLabel = "⇧",
 			AltLabel = "⌥",
@@ -110,20 +107,6 @@ public sealed record KeyBindingPlatformProfile
 			StrokeSeparator = " ",
 			KeyTextOverrides = s_macOSKeyText,
 		};
-
-	/// <summary>The modifier a primary shortcut uses on the platform: Control on Windows and Linux, Meta (Command) on macOS.</summary>
-	/// <exception cref="ArgumentException">The assigned value is not exactly one defined modifier.</exception>
-	public KeyModifiers PrimaryModifier
-	{
-		get => _primaryModifier;
-		init
-		{
-			if (value == KeyModifiers.None || value.HasUndefinedFlags() || !BitOperations.IsPow2((uint)value))
-				throw new ArgumentException("The primary modifier must be exactly one defined modifier.", nameof(PrimaryModifier));
-
-			_primaryModifier = value;
-		}
-	}
 
 	/// <summary>The label the Control modifier renders as.</summary>
 	public string ControlLabel { get; init; } = "Control";
@@ -171,29 +154,13 @@ public sealed record KeyBindingPlatformProfile
 	/// </remarks>
 	public IReadOnlyDictionary<KeyCode, string> KeyTextOverrides { get; init; } = FrozenDictionary<KeyCode, string>.Empty;
 
-	/// <summary>Builds a stroke whose key carries the profile's primary modifier together with any additional modifiers.</summary>
-	/// <param name="key">The stroke's primary key.</param>
-	/// <param name="additionalModifiers">Any further modifiers to hold with the primary modifier.</param>
-	/// <returns>The stroke, which converts implicitly to a one-stroke <see cref="KeyChord"/>.</returns>
-	/// <exception cref="ArgumentException">
-	/// <paramref name="key"/> is not a defined <see cref="KeyCode"/> member, or <paramref name="additionalModifiers"/> sets bits outside the defined
-	/// <see cref="KeyModifiers"/> flags.
-	/// </exception>
-	public KeyStroke PrimaryStroke(KeyCode key, KeyModifiers additionalModifiers = KeyModifiers.None)
-	{
-		if (additionalModifiers.HasUndefinedFlags())
-			throw new ArgumentException("The additional modifiers must use only defined KeyModifiers flags.", nameof(additionalModifiers));
-
-		return new(key, PrimaryModifier | additionalModifiers);
-	}
-
 	/// <summary>Determines whether two profiles describe the same platform.</summary>
 	/// <param name="other">The profile to compare with.</param>
 	/// <returns>
 	/// <see langword="true"/> when every member is equal, including the <see cref="ModifierOrder"/> sequence
 	/// and the <see cref="KeyTextOverrides"/> entries; otherwise, <see langword="false"/>.
 	/// </returns>
-	public bool Equals(KeyBindingPlatformProfile? other)
+	public bool Equals(KeyDisplayProfile? other)
 	{
 		if (other is null)
 			return false;
@@ -201,8 +168,7 @@ public sealed record KeyBindingPlatformProfile
 		if (ReferenceEquals(this, other))
 			return true;
 
-		return PrimaryModifier == other.PrimaryModifier
-			&& ControlLabel == other.ControlLabel
+		return ControlLabel == other.ControlLabel
 			&& ShiftLabel == other.ShiftLabel
 			&& AltLabel == other.AltLabel
 			&& MetaLabel == other.MetaLabel
@@ -218,7 +184,6 @@ public sealed record KeyBindingPlatformProfile
 	{
 		var hash = new HashCode();
 
-		hash.Add(PrimaryModifier);
 		hash.Add(ControlLabel);
 		hash.Add(ShiftLabel);
 		hash.Add(AltLabel);
@@ -246,7 +211,7 @@ public sealed record KeyBindingPlatformProfile
 	/// <returns>The summary of this profile.</returns>
 	public override string ToString()
 	{
-		return $"KeyBindingPlatformProfile {{ PrimaryModifier = {PrimaryModifier}, ControlLabel = {ControlLabel}, ShiftLabel = {ShiftLabel}, "
+		return $"KeyDisplayProfile {{ ControlLabel = {ControlLabel}, ShiftLabel = {ShiftLabel}, "
 			+ $"AltLabel = {AltLabel}, MetaLabel = {MetaLabel}, ModifierOrder = [{string.Join(", ", ModifierOrder)}], "
 			+ $"ModifierSeparator = {ModifierSeparator}, StrokeSeparator = {StrokeSeparator}, "
 			+ $"NumPadPrefix = {NumPadPrefix}, KeyTextOverrides = {KeyTextOverrides.Count} }}";

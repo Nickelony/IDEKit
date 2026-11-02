@@ -13,21 +13,21 @@ using Brush = System.Windows.Media.Brush;
 
 #if AVALONIAEDIT
 
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
+namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Popups;
 
 #else
 
-namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
+namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Popups;
 
 #endif
 
-/// <summary>Describes the frame a <see cref="HoverPresenter"/> draws around the content of its popup.</summary>
+/// <summary>Describes the frame that the hover and signature-help presenters draw around the content of their popups.</summary>
 /// <remarks>
 /// The theme supplies the frame only; the content the host builds keeps its own styling. Every value validates itself when it is assigned,
 /// so a <see langword="null"/> brush or a negative measure is rejected at the offending object initializer. The brushes are expected
 /// not to be mutated after the theme is applied.
 /// </remarks>
-public sealed record HoverPopupTheme
+public sealed record FeaturePopupTheme
 {
 #if AVALONIAEDIT
 	private static readonly Brush s_defaultBorderBrush = ArgbColor.FromRgb(0x80, 0x80, 0x80).ToBrush();
@@ -93,5 +93,5 @@ public sealed record HoverPopupTheme
 	}
 
 	/// <summary>The default theme: the binding's default window chrome with a one-unit border.</summary>
-	public static HoverPopupTheme Default { get; } = new();
+	public static FeaturePopupTheme Default { get; } = new();
 }

@@ -117,7 +117,7 @@ as a test-double prefix, so a role word is written with its dots (`...Set`).
 | `...Teardown` | runs an ordered shutdown protocol | `SessionTeardown` |
 | `...Lease`, `...Reservation`, `...Subscription`, `...Entry` | holds a claim until released; holds a key for one operation; delivers to one subscriber until disposed, or removes its registration when disposed; one record of a table, an index or a document that its owner keys or orders | `DocumentRequestLease`, `DeleteReservation`, `ActionSubscription`, `KeyBindingOverrideEntry` |
 | `...Guard` | the operating-system guard that ends child processes with their parent, the no-op guard of a platform that has none, and the selector between them, and nothing else | `IChildProcessLifetimeGuard`, `PlatformChildProcessGuard` |
-| `...Profile` | the data and rules that vary by platform or language, bundled for one generic component | `KeyBindingPlatformProfile` |
+| `...Profile` | the data and rules that vary by platform or language, bundled for one generic component | `PrimaryModifierProfile`, `KeyDisplayProfile` |
 | `...Conventions` | the fixed patterns, paths and labels that one language or platform follows, held as data with the few lookups that read them | `WorkspaceConventions` |
 | `...Containment` | runs a host callback so that its fault is reported and never escapes | `CallbackContainment` |
 | `...Cache` | holds computed values for reuse and drops them when they go stale | `IncrementalLineStateCache`, `SettingsSnapshotCache` |

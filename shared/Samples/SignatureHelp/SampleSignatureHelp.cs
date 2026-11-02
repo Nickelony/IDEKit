@@ -4,11 +4,13 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 #if AVALONIAEDIT
 using AvaloniaEdit;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.Popups;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.SignatureHelp;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using PopupContent = Avalonia.Controls.Control;
 #else
 using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Popups;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using PopupContent = System.Windows.FrameworkElement;
@@ -73,9 +75,9 @@ internal sealed class SampleSignatureHelp : IDisposable
 		_presenter.Dispose();
 	}
 
-	private static SignatureHelpPopupTheme PopupTheme(SampleTheme theme)
+	private static FeaturePopupTheme PopupTheme(SampleTheme theme)
 	{
-		return SignatureHelpPopupTheme.Default with { Background = theme.Surface.ToBrush(), BorderBrush = theme.Border.ToBrush() };
+		return FeaturePopupTheme.Default with { Background = theme.Surface.ToBrush(), BorderBrush = theme.Border.ToBrush() };
 	}
 
 	private PopupContent BuildContent(SignatureHelpInformation information)

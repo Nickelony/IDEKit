@@ -6,11 +6,13 @@ using Nickelony.CodeKit.LanguageFeatures.Hover;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.Popups;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using PopupContent = Avalonia.Controls.Control;
 #else
 using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Popups;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using PopupContent = System.Windows.FrameworkElement;
 #endif
@@ -81,9 +83,9 @@ internal sealed class SampleHover : IDisposable
 		_presenter.Dispose();
 	}
 
-	private static HoverPopupTheme PopupTheme(SampleTheme theme)
+	private static FeaturePopupTheme PopupTheme(SampleTheme theme)
 	{
-		return HoverPopupTheme.Default with { Background = theme.Surface.ToBrush(), BorderBrush = theme.Border.ToBrush() };
+		return FeaturePopupTheme.Default with { Background = theme.Surface.ToBrush(), BorderBrush = theme.Border.ToBrush() };
 	}
 
 	// The diagnostic travels with the decision, so the controller can show it when the provider has no hover for the offset.

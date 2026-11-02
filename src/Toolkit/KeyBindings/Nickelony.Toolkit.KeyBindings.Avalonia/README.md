@@ -43,7 +43,7 @@ void OnEditorKeyDown(IKeyBindingDispatcher dispatcher, KeyRepeatGate repeatGate,
   Windows sends, and a Ctrl+Alt heuristic would silently drop genuine Ctrl+Alt bindings. WPF's `KeyDownHandlingOptions`
   has no counterpart here.
 - **No display formatter.** Display text is toolkit-free: use the neutral `KeyDisplayTextFormatter`, or a
-  `DesktopKeyDisplayTextFormatter` over a `KeyBindingPlatformProfile` preset, through `KeyBindingServiceOptions.DisplayTextFormatter`.
+  `DesktopKeyDisplayTextFormatter` over a `KeyDisplayProfile` preset, through `KeyBindingServiceOptions.DisplayTextFormatter`.
 
 The [key bindings guide](https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md) owns
 the dispatch and hosting contracts, the pending-chord cancel triggers, and the display text conventions.

@@ -44,22 +44,22 @@ public sealed class CommandPaletteRecipeTests
 		]);
 
 	// The key bindings name the commands by id and know nothing of the commands, so the host joins them by the id.
-	private static KeyBindingService CreateKeyBindings(KeyBindingPlatformProfile platform) =>
+	private static KeyBindingService CreateKeyBindings(PrimaryModifierProfile primary, KeyDisplayProfile display) =>
 		new(
 			new KeyBindingCatalog([
 				new KeyBindingDescriptor(
 					PaletteCommand.FormatDocument,
 					KeyBindingRemappingPolicy.Remappable,
-					platform.PrimaryStroke(KeyCode.F, KeyModifiers.Shift)
+					primary.Stroke(KeyCode.F, KeyModifiers.Shift)
 				),
 
-				new KeyBindingDescriptor(PaletteCommand.SaveFile, KeyBindingRemappingPolicy.Remappable, platform.PrimaryStroke(KeyCode.S)),
+				new KeyBindingDescriptor(PaletteCommand.SaveFile, KeyBindingRemappingPolicy.Remappable, primary.Stroke(KeyCode.S)),
 
 				new KeyBindingDescriptor(PaletteCommand.CloseAll, KeyBindingRemappingPolicy.Remappable),
 			]),
 
 			new FakeKeyBindingOverrideStore(),
-			new KeyBindingServiceOptions { DisplayTextFormatter = new DesktopKeyDisplayTextFormatter(platform) }
+			new KeyBindingServiceOptions { DisplayTextFormatter = new DesktopKeyDisplayTextFormatter(display) }
 		);
 
 	[TestMethod]
@@ -67,7 +67,7 @@ public sealed class CommandPaletteRecipeTests
 	{
 		List<string> ran = [];
 		CommandCatalog catalog = CreateCommands(ran);
-		KeyBindingService keyBindings = CreateKeyBindings(KeyBindingPlatformProfile.Windows);
+		KeyBindingService keyBindings = CreateKeyBindings(PrimaryModifierProfile.Default, KeyDisplayProfile.Windows);
 
 		var provider = new CommandQuickPickProvider(
 			new CommandRunner(catalog),

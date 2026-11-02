@@ -2,9 +2,11 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 #if AVALONIAEDIT
 using AvaloniaEdit.Editing;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.Popups;
 using PopupContent = Avalonia.Controls.Control;
 #else
 using ICSharpCode.AvalonEdit.Editing;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Popups;
 using PopupContent = System.Windows.UIElement;
 #endif
 
@@ -36,7 +38,7 @@ public sealed class SignatureHelpPresenter : IDisposable
 	private readonly TextArea _textArea;
 	private readonly Func<SignatureHelpInformation, PopupContent?> _buildContent;
 
-	private SignatureHelpPopupTheme _theme;
+	private FeaturePopupTheme _theme;
 
 	// The controller that the factory wired to the presenter, which the latest wiring replaces, so a recreated controller does not leave the
 	// disposed one reachable from the presenter.
@@ -84,7 +86,7 @@ public sealed class SignatureHelpPresenter : IDisposable
 	/// The frame of the popup; it starts as <see cref="SignatureHelpPresentationOptions.Theme"/>, and an assignment restyles an open popup at once.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	public SignatureHelpPopupTheme Theme
+	public FeaturePopupTheme Theme
 	{
 		get => _theme;
 		set

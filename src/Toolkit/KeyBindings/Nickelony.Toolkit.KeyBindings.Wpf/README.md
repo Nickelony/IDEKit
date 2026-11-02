@@ -57,7 +57,7 @@ void OnEditorKeyDown(IKeyBindingDispatcher dispatcher, KeyEventArgs e)
   `OemQuestion`), and a chord's strokes joined with a comma.
 - **Unsupported gestures.** WPF rejects a letter or main-row digit without Ctrl, Alt, or Windows, such as
   `Shift+S`, as a gesture, so the formatter renders the modifier-and-key text instead of throwing.
-- **Not the Windows profile.** A `DesktopKeyDisplayTextFormatter` over `KeyBindingPlatformProfile.Windows` is
+- **Not the Windows profile.** A `DesktopKeyDisplayTextFormatter` over `KeyDisplayProfile.Windows` is
   toolkit-free and renders different text: it labels `Meta` as `Win` and renders `Slash` as `/`.
 
 The [key bindings guide](https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md) owns

@@ -172,8 +172,9 @@ using var signatures = SignatureHelpControllerFactory.Create(
 ```
 
 The popups take their look as the `presentation` argument, a `HoverPresentationOptions` or a
-`SignatureHelpPresentationOptions` that holds the popup theme, so a host restyles a popup with
-`new HoverPresentationOptions { Theme = HoverPopupTheme.Default with { MaxWidth = 480 } }`.
+`SignatureHelpPresentationOptions` that holds a `FeaturePopupTheme`, one frame theme for both popups, so a host
+restyles a popup with
+`new HoverPresentationOptions { Theme = FeaturePopupTheme.Default with { MaxWidth = 480 } }`.
 `CompletionPresenter` and `CodeActionPresenter` take a `presentation` argument with their own bag, and the theme property of a presenter restyles it later. The options that time or steer requests stay in the
 options records of `Nickelony.CodeKit.LanguageFeatures.Controllers`.
 

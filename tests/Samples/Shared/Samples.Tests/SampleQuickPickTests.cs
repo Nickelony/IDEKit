@@ -256,10 +256,10 @@ public sealed class SampleQuickPickTests
 
 			workbench =>
 			{
-				KeyBindingPlatformProfile platform = KeyBindingPlatformProfile.ForCurrentPlatform;
+				PrimaryModifierProfile primary = PrimaryModifierProfile.ForCurrentPlatform;
 
 				foreach (
-					KeyStroke stroke in new[] { platform.PrimaryStroke(KeyCode.P, KeyModifiers.Shift), new KeyStroke(KeyCode.F1, KeyModifiers.None) }
+					KeyStroke stroke in new[] { primary.Stroke(KeyCode.P, KeyModifiers.Shift), new KeyStroke(KeyCode.F1, KeyModifiers.None) }
 				)
 				{
 					Assert.AreNotEqual(KeyStrokeDispatchOutcome.NotHandled, workbench.KeyBindings.Dispatch(stroke));
@@ -805,9 +805,9 @@ public sealed class SampleQuickPickTests
 
 			workbench =>
 			{
-				KeyBindingPlatformProfile platform = KeyBindingPlatformProfile.ForCurrentPlatform;
+				PrimaryModifierProfile primary = PrimaryModifierProfile.ForCurrentPlatform;
 
-				Assert.AreNotEqual(KeyStrokeDispatchOutcome.NotHandled, workbench.KeyBindings.Dispatch(platform.PrimaryStroke(KeyCode.P)));
+				Assert.AreNotEqual(KeyStrokeDispatchOutcome.NotHandled, workbench.KeyBindings.Dispatch(primary.Stroke(KeyCode.P)));
 				Assert.IsTrue(workbench.QuickPick.Controller.State.IsOpen);
 				Assert.AreEqual(string.Empty, workbench.QuickPick.Controller.State.Text);
 

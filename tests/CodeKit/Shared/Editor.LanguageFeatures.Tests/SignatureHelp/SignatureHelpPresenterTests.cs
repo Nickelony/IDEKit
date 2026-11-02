@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.LogicalTree;
 using AvaloniaEdit;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.Popups;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.SignatureHelp;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 
@@ -12,6 +13,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 using System.Windows;
 using System.Windows.Controls;
 using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Popups;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 
@@ -139,7 +141,7 @@ public sealed class SignatureHelpPresenterTests
 	[TestMethod]
 	public void Constructor_WithPresentation_StartsTheThemeAndFramesThePopupWithIt()
 	{
-		SignatureHelpPopupTheme theme = SignatureHelpPopupTheme.Default with { MaxWidth = 432.0 };
+		FeaturePopupTheme theme = FeaturePopupTheme.Default with { MaxWidth = 432.0 };
 
 		using var host = new PresenterHost(presentation: new SignatureHelpPresentationOptions { Theme = theme });
 
@@ -166,7 +168,7 @@ public sealed class SignatureHelpPresenterTests
 		using var host = new PresenterHost();
 
 		host.Presenter.Show(s_answer, 6);
-		host.Presenter.Theme = SignatureHelpPopupTheme.Default with { MaxWidth = 321.0 };
+		host.Presenter.Theme = FeaturePopupTheme.Default with { MaxWidth = 321.0 };
 
 		Assert.AreEqual(321.0, ((Border)host.Presenter.Popup.Popup.Child!).MaxWidth);
 	}
@@ -218,9 +220,9 @@ public sealed class SignatureHelpPresenterTests
 	[TestMethod]
 	public void Theme_InvalidValues_ThrowAtAssignment()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => new SignatureHelpPopupTheme { BorderBrush = null! });
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new SignatureHelpPopupTheme { CornerRadius = double.NaN });
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new SignatureHelpPopupTheme { Padding = new Thickness(-1) });
+		Assert.ThrowsExactly<ArgumentNullException>(() => new FeaturePopupTheme { BorderBrush = null! });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new FeaturePopupTheme { CornerRadius = double.NaN });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new FeaturePopupTheme { Padding = new Thickness(-1) });
 	}
 
 	/// <summary>A signature-help presenter over the editor of a popup host, which counts the presenter's dismissals.</summary>

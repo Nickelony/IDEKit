@@ -59,8 +59,8 @@ sealed class MemoryOverridesStore : IKeyBindingOverrideStore
 ## Remarks
 
 - The core references no UI toolkit. Its `Display/` slice is opt-in desktop convention data with neutral
-  defaults, so a host selects the convention it targets: the presets of `KeyBindingPlatformProfile` carry no
-  operating-system check, and `KeyBindingPlatformProfile.ForCurrentPlatform` picks one.
+  defaults, so a host selects the convention it targets: the presets of `PrimaryModifierProfile` and
+  `KeyDisplayProfile` carry no operating-system check, and their `ForCurrentPlatform` properties pick one.
 - A WPF host adds `Nickelony.Toolkit.KeyBindings.Wpf` for `KeyEventArgs` conversion, key-down dispatch, and the WPF
   gesture display formatter. An Avalonia host adds `Nickelony.Toolkit.KeyBindings.Avalonia` for key-down conversion and
   dispatch on Avalonia's input model.

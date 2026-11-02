@@ -37,12 +37,12 @@ internal sealed class SampleKeyBindings
 		Action<string> run
 	)
 	{
-		KeyBindingPlatformProfile platform = KeyBindingPlatformProfile.ForCurrentPlatform;
+		PrimaryModifierProfile primary = PrimaryModifierProfile.ForCurrentPlatform;
 
 		// WPF's gesture converter names the punctuation keys (OemPeriod), so both heads render the platform's labels instead.
-		_formatter = new DesktopKeyDisplayTextFormatter(platform);
+		_formatter = new DesktopKeyDisplayTextFormatter(KeyDisplayProfile.ForCurrentPlatform);
 
-		_catalog = new KeyBindingCatalog(CreateDescriptors(platform));
+		_catalog = new KeyBindingCatalog(CreateDescriptors(primary));
 		_service = new KeyBindingService(_catalog, overridesStore, new KeyBindingServiceOptions { DisplayTextFormatter = _formatter });
 
 		// A tier consumes a stroke only for the commands that can run, which the dispatcher also asks for the first stroke of a chord. A command that
@@ -135,7 +135,7 @@ internal sealed class SampleKeyBindings
 	private static string Describe(KeyBindingOutcome outcome, string success) =>
 		outcome == KeyBindingOutcome.Succeeded ? success : $"The shortcuts were not reset: {outcome}";
 
-	private static IReadOnlyList<KeyBindingDescriptor> CreateDescriptors(KeyBindingPlatformProfile platform)
+	private static IReadOnlyList<KeyBindingDescriptor> CreateDescriptors(PrimaryModifierProfile primary)
 	{
 		static KeyBindingDescriptor Descriptor(string commandId, params KeyChord[] defaultBindings) =>
 			new(commandId, KeyBindingRemappingPolicy.Remappable, defaultBindings);
@@ -143,43 +143,43 @@ internal sealed class SampleKeyBindings
 		// A command without a default binding is still in the catalog, so the key bindings window can give it one.
 		return
 		[
-			Descriptor(SampleCommandIds.NewFile, platform.PrimaryStroke(KeyCode.N)),
+			Descriptor(SampleCommandIds.NewFile, primary.Stroke(KeyCode.N)),
 			Descriptor(SampleCommandIds.NewFolder),
 			Descriptor(SampleCommandIds.OpenSettings),
-			Descriptor(SampleCommandIds.Save, platform.PrimaryStroke(KeyCode.S)),
-			Descriptor(SampleCommandIds.SaveAll, platform.PrimaryStroke(KeyCode.S, KeyModifiers.Shift)),
+			Descriptor(SampleCommandIds.Save, primary.Stroke(KeyCode.S)),
+			Descriptor(SampleCommandIds.SaveAll, primary.Stroke(KeyCode.S, KeyModifiers.Shift)),
 			Descriptor(SampleCommandIds.Revert),
-			Descriptor(SampleCommandIds.CloseTab, platform.PrimaryStroke(KeyCode.W)),
-			Descriptor(SampleCommandIds.Complete, platform.PrimaryStroke(KeyCode.Space)),
-			Descriptor(SampleCommandIds.CodeActions, platform.PrimaryStroke(KeyCode.Period)),
-			Descriptor(SampleCommandIds.ToggleComment, platform.PrimaryStroke(KeyCode.Slash)),
-			Descriptor(SampleCommandIds.TrimWhitespace, platform.PrimaryStroke(KeyCode.W, KeyModifiers.Shift)),
-			Descriptor(SampleCommandIds.Format, platform.PrimaryStroke(KeyCode.F, KeyModifiers.Shift)),
+			Descriptor(SampleCommandIds.CloseTab, primary.Stroke(KeyCode.W)),
+			Descriptor(SampleCommandIds.Complete, primary.Stroke(KeyCode.Space)),
+			Descriptor(SampleCommandIds.CodeActions, primary.Stroke(KeyCode.Period)),
+			Descriptor(SampleCommandIds.ToggleComment, primary.Stroke(KeyCode.Slash)),
+			Descriptor(SampleCommandIds.TrimWhitespace, primary.Stroke(KeyCode.W, KeyModifiers.Shift)),
+			Descriptor(SampleCommandIds.Format, primary.Stroke(KeyCode.F, KeyModifiers.Shift)),
 			Descriptor(SampleCommandIds.ConvertIndentationToSpaces),
 			Descriptor(SampleCommandIds.ConvertIndentationToTabs),
 			Descriptor(SampleCommandIds.ReindentSpaces),
 			Descriptor(SampleCommandIds.Rename, new KeyStroke(KeyCode.F6, KeyModifiers.None)),
 			Descriptor(SampleCommandIds.ToggleBookmark, new KeyStroke(KeyCode.F2, KeyModifiers.None)),
-			Descriptor(SampleCommandIds.FindAndReplace, platform.PrimaryStroke(KeyCode.F), platform.PrimaryStroke(KeyCode.H)),
+			Descriptor(SampleCommandIds.FindAndReplace, primary.Stroke(KeyCode.F), primary.Stroke(KeyCode.H)),
 			Descriptor(SampleCommandIds.FindNext, new KeyStroke(KeyCode.F3, KeyModifiers.None)),
 			Descriptor(SampleCommandIds.FindPrevious, new KeyStroke(KeyCode.F3, KeyModifiers.Shift)),
 			Descriptor(SampleCommandIds.FindAll),
-			Descriptor(SampleCommandIds.FindInFiles, platform.PrimaryStroke(KeyCode.F, KeyModifiers.Alt)),
+			Descriptor(SampleCommandIds.FindInFiles, primary.Stroke(KeyCode.F, KeyModifiers.Alt)),
 			Descriptor(SampleCommandIds.ReplaceAll),
-			Descriptor(SampleCommandIds.QuickOpen, platform.PrimaryStroke(KeyCode.P)),
-			Descriptor(SampleCommandIds.GoToLine, platform.PrimaryStroke(KeyCode.G)),
-			Descriptor(SampleCommandIds.GoToSymbol, platform.PrimaryStroke(KeyCode.O, KeyModifiers.Shift)),
-			Descriptor(SampleCommandIds.GoToWorkspaceSymbol, platform.PrimaryStroke(KeyCode.T)),
+			Descriptor(SampleCommandIds.QuickOpen, primary.Stroke(KeyCode.P)),
+			Descriptor(SampleCommandIds.GoToLine, primary.Stroke(KeyCode.G)),
+			Descriptor(SampleCommandIds.GoToSymbol, primary.Stroke(KeyCode.O, KeyModifiers.Shift)),
+			Descriptor(SampleCommandIds.GoToWorkspaceSymbol, primary.Stroke(KeyCode.T)),
 			Descriptor(SampleCommandIds.GoToDefinition, new KeyStroke(KeyCode.F12, KeyModifiers.None)),
 			Descriptor(SampleCommandIds.FindReferences, new KeyStroke(KeyCode.F12, KeyModifiers.Shift)),
 			Descriptor(SampleCommandIds.NextProblem, new KeyStroke(KeyCode.F8, KeyModifiers.None)),
-			Descriptor(SampleCommandIds.Split, platform.PrimaryStroke(KeyCode.Backslash)),
-			Descriptor(SampleCommandIds.Preview, new KeyChord(platform.PrimaryStroke(KeyCode.K), new KeyStroke(KeyCode.V, KeyModifiers.None))),
-			Descriptor(SampleCommandIds.ToggleTheme, new KeyChord(platform.PrimaryStroke(KeyCode.K), platform.PrimaryStroke(KeyCode.T))),
+			Descriptor(SampleCommandIds.Split, primary.Stroke(KeyCode.Backslash)),
+			Descriptor(SampleCommandIds.Preview, new KeyChord(primary.Stroke(KeyCode.K), new KeyStroke(KeyCode.V, KeyModifiers.None))),
+			Descriptor(SampleCommandIds.ToggleTheme, new KeyChord(primary.Stroke(KeyCode.K), primary.Stroke(KeyCode.T))),
 
 			Descriptor(
 				SampleCommandIds.CommandPalette,
-				platform.PrimaryStroke(KeyCode.P, KeyModifiers.Shift),
+				primary.Stroke(KeyCode.P, KeyModifiers.Shift),
 				new KeyStroke(KeyCode.F1, KeyModifiers.None)
 			),
 

@@ -40,12 +40,12 @@ public sealed class SampleCommandTests
 				string theme = workbench.Theme.Name;
 
 				// The key: the chord Control+K, Control+T, whose second stroke runs the command.
-				KeyBindingPlatformProfile platform = KeyBindingPlatformProfile.ForCurrentPlatform;
+				PrimaryModifierProfile primary = PrimaryModifierProfile.ForCurrentPlatform;
 
-				workbench.KeyBindings.Dispatch(platform.PrimaryStroke(KeyCode.K));
+				workbench.KeyBindings.Dispatch(primary.Stroke(KeyCode.K));
 				Assert.IsEmpty(ran);
 
-				workbench.KeyBindings.Dispatch(platform.PrimaryStroke(KeyCode.T));
+				workbench.KeyBindings.Dispatch(primary.Stroke(KeyCode.T));
 				Assert.HasCount(1, ran);
 
 				// The menu: a click on an item starts the command of the item with this call.

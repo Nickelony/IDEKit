@@ -1920,7 +1920,7 @@ the common "the chord is free" case.
 **P3 · feature**
 
 The desktop formatter is explicitly US-layout and non-localized, so a host that needs localized text supplies
-its own `IKeyDisplayTextFormatter` until the core offers localization. `KeyBindingPlatformProfile` already
+its own `IKeyDisplayTextFormatter` until the core offers localization. `KeyDisplayProfile` already
 relabels single keys through `KeyTextOverrides` and the modifiers through its label properties, so the open
 item is localizing the built-in labels. Localized labels change the text a host shows, so they come behind an
 opt-in option, and the default keeps the US-layout labels.
@@ -1983,15 +1983,6 @@ it without a box. Measure a hot caller first.
 chord with the neutral display formatter, as `Control+K, S`.
 
 Done when a chord's `ToString` returns its strokes, pinned by a test.
-
-### KEYS-43 - Place `KeyBindingPlatformProfile` by its job
-**P4 · refactor**
-
-`KeyBindingPlatformProfile` sits in `Keys/`, but all of its properties except `PrimaryStroke` are display labels. Move it to
-`Display/`, or split it into a primary-modifier record and a labels record. Only the move is additive, because the
-split removes members from the profile and so lands before publication.
-
-Done when the profile, or each half of it, sits in the folder of its job.
 
 ### KEYS-44 - Chords that repeat a stroke
 **P4 · feature**

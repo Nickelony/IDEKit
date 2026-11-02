@@ -3,9 +3,11 @@ using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 #if AVALONIAEDIT
 using AvaloniaEdit.Editing;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.Popups;
 using PopupContent = Avalonia.Controls.Control;
 #else
 using ICSharpCode.AvalonEdit.Editing;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Popups;
 using PopupContent = System.Windows.UIElement;
 #endif
 
@@ -35,7 +37,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 public sealed class HoverPresenter : IDisposable
 {
 	private readonly Func<HoverInformation?, Diagnostic?, PopupContent?> _buildContent;
-	private HoverPopupTheme _theme;
+	private FeaturePopupTheme _theme;
 
 	/// <param name="textArea">The text area whose hovers the popup shows.</param>
 	/// <param name="buildContent">
@@ -63,7 +65,7 @@ public sealed class HoverPresenter : IDisposable
 	/// The frame of the popup; it starts as <see cref="HoverPresentationOptions.Theme"/>, and an assignment restyles an open popup at once.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	public HoverPopupTheme Theme
+	public FeaturePopupTheme Theme
 	{
 		get => _theme;
 		set

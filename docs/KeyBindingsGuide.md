@@ -3,7 +3,7 @@
 `Nickelony.Toolkit.KeyBindings` is the UI-framework-neutral keyboard shortcut system that binds keys to
 command ids. It owns the key binding catalog, key bindings, persisted overrides,
 validation, rebinding, and key dispatch, and it references no UI toolkit. Its only operating-system check is
-`KeyBindingPlatformProfile.ForCurrentPlatform`, which a host may skip.
+`PrimaryModifierProfile.ForCurrentPlatform` and `KeyDisplayProfile.ForCurrentPlatform`, which a host may skip.
 
 ## The key model
 
@@ -55,35 +55,35 @@ joined to the descriptor by `CommandId`. The catalog rejects a `CommandId` that 
 descriptor rejects an empty or whitespace-only id.
 
 A host authors a primary default binding once and resolves it against the platform's primary shortcut modifier -
-Control on Windows and Linux, Command (`Meta`) on macOS - through a `KeyBindingPlatformProfile`. The host picks the
-profile once and hands it to both the catalog and the display formatter:
+Control on Windows and Linux, Command (`Meta`) on macOS - through a `PrimaryModifierProfile`. The host picks that
+profile for the catalog and a `KeyDisplayProfile` of the same platform for the display formatter:
 
 ```csharp
-KeyBindingPlatformProfile platform = KeyBindingPlatformProfile.ForCurrentPlatform;
+PrimaryModifierProfile primary = PrimaryModifierProfile.ForCurrentPlatform;
 
 var catalog = new KeyBindingCatalog(
 [
 	new KeyBindingDescriptor(
 		"Save",
 		KeyBindingRemappingPolicy.Remappable,
-		platform.PrimaryStroke(KeyCode.S)),
+		primary.Stroke(KeyCode.S)),
 	new KeyBindingDescriptor(
 		"SaveAll",
 		KeyBindingRemappingPolicy.Remappable,
-		platform.PrimaryStroke(KeyCode.S, KeyModifiers.Shift))
+		primary.Stroke(KeyCode.S, KeyModifiers.Shift))
 ]);
 
 var service = new KeyBindingService(
 	catalog,
 	overridesStore,
-	new KeyBindingServiceOptions { DisplayTextFormatter = new DesktopKeyDisplayTextFormatter(platform) });
+	new KeyBindingServiceOptions { DisplayTextFormatter = new DesktopKeyDisplayTextFormatter(KeyDisplayProfile.ForCurrentPlatform) });
 ```
 
-The `Windows`, `Linux` and `MacOS` presets carry the primary modifier and the display text of their platform, and
-`Default` carries Control with the canonical neutral labels. `PrimaryStroke` builds a `<primary>+<key>` stroke with
-any additional modifiers combined in. The presets carry no operating-system check, so the platform choice stays
-with the host: `ForCurrentPlatform` picks the preset of the running system, and a host that targets another
-platform names its preset.
+`PrimaryModifierProfile.Default` names Control and `PrimaryModifierProfile.MacOS` names Meta. `Stroke` builds a
+`<primary>+<key>` stroke with any additional modifiers combined in. The `Windows`, `Linux` and `MacOS` presets of
+`KeyDisplayProfile` carry the display text of their platform, and its `Default` carries the canonical neutral labels.
+The presets carry no operating-system check, so the platform choice stays with the host: `ForCurrentPlatform` picks the
+preset of the running system, and a host that targets another platform names its preset.
 
 A binding that is not primary-relative is declared with an ordinary `KeyStroke` or `KeyChord`, so a genuine
 Control shortcut on macOS is expressed unambiguously.
@@ -272,13 +272,13 @@ in.
 It renders the modifier order `Control`, `Shift`, `Alt`, `Meta` with `+` between modifiers, joins a chord's
 stroke texts with `, `, and joins a command's several bindings with ` / ` in stored order.
 
-`DesktopKeyDisplayTextFormatter` renders the text of a `KeyBindingPlatformProfile` and carries no toolkit
-dependency. A host assigns `new DesktopKeyDisplayTextFormatter(platform)` to
-`KeyBindingServiceOptions.DisplayTextFormatter`, with the profile it already picked for its catalog. The presets
-carry no operating-system check, because the host chooses the platform.
+`DesktopKeyDisplayTextFormatter` renders the text of a `KeyDisplayProfile` and carries no toolkit
+dependency. A host assigns `new DesktopKeyDisplayTextFormatter(profile)` to
+`KeyBindingServiceOptions.DisplayTextFormatter`, with the display profile of the platform it picked for its catalog. The
+presets carry no operating-system check, because the host chooses the platform.
 
-`KeyBindingPlatformProfile.Default` renders the neutral labels (`Control`, `Meta`, `NumPad `), and a host can adjust
-one label from a preset (`KeyBindingPlatformProfile.Windows with { MetaLabel = "Cmd" }`). A profile compares by
+`KeyDisplayProfile.Default` renders the neutral labels (`Control`, `Meta`, `NumPad `), and a host can adjust
+one label from a preset (`KeyDisplayProfile.Windows with { MetaLabel = "Cmd" }`). A profile compares by
 value over every member, so it can be a cache key. The numeric keypad is where `Default` and
 `KeyDisplayTextFormatter` differ: the formatter renders the member name (`NumPad0`, `Add`), and a profile renders its
 `NumPadPrefix` and the symbol (`NumPad 0`, `NumPad +`).
@@ -294,7 +294,7 @@ The same modifiers are named differently by each platform:
 
 The numeric keypad's digit and operator keys render as the profile's `NumPadPrefix` followed by the
 symbol, so one value relabels them all, for example
-`KeyBindingPlatformProfile.Windows with { NumPadPrefix = "Keypad " }`. A `KeyTextOverrides` entry replaces
+`KeyDisplayProfile.Windows with { NumPadPrefix = "Keypad " }`. A `KeyTextOverrides` entry replaces
 one key's whole text. macOS uses glyph labels with no modifier separator and a single space between a chord's
 strokes.
 

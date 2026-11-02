@@ -1,4 +1,10 @@
 #if AVALONIAEDIT
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.Popups;
+#else
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Popups;
+#endif
+
+#if AVALONIAEDIT
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.SignatureHelp;
 
@@ -14,14 +20,14 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp;
 /// </remarks>
 public sealed record SignatureHelpPresentationOptions
 {
-	private readonly SignatureHelpPopupTheme _theme = SignatureHelpPopupTheme.Default;
+	private readonly FeaturePopupTheme _theme = FeaturePopupTheme.Default;
 
 	/// <summary>The presentation with the default popup theme.</summary>
 	public static SignatureHelpPresentationOptions Default { get; } = new();
 
-	/// <summary>The frame of the popup; defaults to <see cref="SignatureHelpPopupTheme.Default"/>.</summary>
+	/// <summary>The frame of the popup; defaults to <see cref="FeaturePopupTheme.Default"/>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	public SignatureHelpPopupTheme Theme
+	public FeaturePopupTheme Theme
 	{
 		get => _theme;
 		init => _theme = value ?? throw new ArgumentNullException(nameof(Theme));

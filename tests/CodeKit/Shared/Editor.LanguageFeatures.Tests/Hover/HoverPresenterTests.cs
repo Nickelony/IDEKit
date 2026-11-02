@@ -7,6 +7,7 @@ using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.Popups;
 using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
@@ -23,6 +24,7 @@ using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Popups;
 using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
@@ -323,7 +325,7 @@ public sealed class HoverPresenterTests
 	[TestMethod]
 	public void Constructor_WithPresentation_StartsTheThemeAndFramesThePopupWithIt()
 	{
-		HoverPopupTheme theme = HoverPopupTheme.Default with { MaxWidth = 222.0 };
+		FeaturePopupTheme theme = FeaturePopupTheme.Default with { MaxWidth = 222.0 };
 
 		using var host = new PresenterHost(presentation: new HoverPresentationOptions { Theme = theme });
 
@@ -350,7 +352,7 @@ public sealed class HoverPresenterTests
 		using var host = new PresenterHost();
 
 		host.Presenter.Show(new HoverInformation("hover"), null, 0);
-		host.Presenter.Theme = HoverPopupTheme.Default with { MaxWidth = 123.0 };
+		host.Presenter.Theme = FeaturePopupTheme.Default with { MaxWidth = 123.0 };
 
 		Assert.AreEqual(123.0, ((Border)host.Presenter.Popup.Popup.Child!).MaxWidth);
 	}
@@ -358,14 +360,14 @@ public sealed class HoverPresenterTests
 	[TestMethod]
 	public void Theme_InvalidValues_ThrowAtAssignment()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => new HoverPopupTheme { Background = null! });
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new HoverPopupTheme { BorderThickness = -1.0 });
+		Assert.ThrowsExactly<ArgumentNullException>(() => new FeaturePopupTheme { Background = null! });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new FeaturePopupTheme { BorderThickness = -1.0 });
 
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			new HoverPopupTheme { Padding = new Thickness(left: 1, top: -1, right: 1, bottom: 1) }
+			new FeaturePopupTheme { Padding = new Thickness(left: 1, top: -1, right: 1, bottom: 1) }
 		);
 
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new HoverPopupTheme { MaxWidth = 0.0 });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new FeaturePopupTheme { MaxWidth = 0.0 });
 	}
 
 	[TestMethod]

@@ -5,21 +5,21 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// </summary>
 /// <remarks>
 /// The text is not localized: the key labels follow the standard US layout and the modifiers follow the <see cref="Profile"/> value.
-/// <see cref="KeyDisplayTextFormatter.Default"/> stays platform-neutral; a host opts in by assigning a formatter over a platform profile
+/// <see cref="KeyDisplayTextFormatter.Default"/> stays platform-neutral; a host opts in by assigning a formatter over a display profile
 /// to <c>KeyBindingServiceOptions.DisplayTextFormatter</c>.
 /// </remarks>
 public sealed class DesktopKeyDisplayTextFormatter : KeyDisplayTextFormatter
 {
-	/// <param name="profile">The platform profile whose text conventions the formatter renders.</param>
+	/// <param name="profile">The display profile whose text conventions the formatter renders.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="profile"/> is <see langword="null"/>.</exception>
-	public DesktopKeyDisplayTextFormatter(KeyBindingPlatformProfile profile)
+	public DesktopKeyDisplayTextFormatter(KeyDisplayProfile profile)
 	{
 		ArgumentNullException.ThrowIfNull(profile);
 		Profile = profile;
 	}
 
-	/// <summary>The platform profile whose text conventions the formatter renders.</summary>
-	public KeyBindingPlatformProfile Profile { get; }
+	/// <summary>The display profile whose text conventions the formatter renders.</summary>
+	public KeyDisplayProfile Profile { get; }
 
 	/// <inheritdoc/>
 	protected override IReadOnlyList<KeyModifiers> GetModifierOrder() => Profile.ModifierOrder;
