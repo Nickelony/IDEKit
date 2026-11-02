@@ -205,7 +205,7 @@ public sealed partial class CompletionController : IDisposable
 	/// <para>
 	/// A provider failure is logged as a warning and the task reports <see langword="false"/>, so timer, dispatcher, and event-handler callers
 	/// never observe it, and a cancellation reports <see langword="false"/> too. A canceled or failed request leaves an open window
-	/// as it is, and so does an answer without items.
+	/// as it is. An answer without items closes it unless <see cref="CompletionControllerOptions.ClosesOnEmptyAnswer"/> is <see langword="false"/>.
 	/// </para>
 	/// </remarks>
 	public Task<bool> RequestAsync(CompletionContext? context = null)
@@ -312,6 +312,16 @@ public sealed partial class CompletionController : IDisposable
 	// An answer can arrive after the user typed on, so it is moved onto the word at the caret now, or discarded when the caret left that word.
 	private bool ApplyRequestedDirective(CompletionSessionDirective decision)
 	{
+		// An answer without items closes the window only while one is shown, so a dismissal with nothing to close does not cancel a request that
+		// newer typing scheduled.
+		if (decision == CompletionSessionDirective.None && _options.ClosesOnEmptyAnswer)
+		{
+			if (_presenter.IsListVisible)
+				_presenter.Dismiss();
+
+			return false;
+		}
+
 		if (_requestSnapshot is not { } requestSnapshot || _captureContext() is not { } editor)
 			return _presenter.ApplyDirective(decision);
 

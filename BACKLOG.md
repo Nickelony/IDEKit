@@ -1806,19 +1806,6 @@ the caret, since a host that calls it asked for that. The change removes request
 Done when a test sees no request after a letter and a space within the debounce, none after a letter and a character
 after which `ScopeAt` answers a comment, and one request for the grown word after a letter and a digit.
 
-### INTEL-38 - Close the completion window when the provider answers with no items
-**P3 · feature**
-
-When the provider returns no items, `CompletionSessionKernel` returns `CompletionSessionDirective.None`, and
-`CompletionPresenter.ApplyDirective` leaves the window as it is, as the controller documents. A window that an earlier
-answer opened keeps its old items when a later request at another position, such as after a trigger character, finds
-nothing, and a commit then inserts an item that does not apply there. Add an init-only
-`CompletionControllerOptions.ClosesOnEmptyAnswer`, default `false`, that dismisses the presenter for an accepted
-decision that is `None`; a failure, a cancellation, a superseded answer and `NoMatches` still leave the window.
-
-Done when a controller test with the option set dismisses the presenter for an empty answer and leaves it in the other
-four cases, and the default behaves as before.
-
 ### INTEL-39 - Replace or drop the additional edits of a completion item
 **P3 · feature**
 

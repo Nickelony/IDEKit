@@ -119,6 +119,8 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerHo
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerHooks.ScopeAt.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions.ClosesOnEmptyAnswer.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions.ClosesOnEmptyAnswer.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions.CompletionControllerOptions() -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions? other) -> bool
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerOptions.RequestDebounceDelay.get -> System.TimeSpan

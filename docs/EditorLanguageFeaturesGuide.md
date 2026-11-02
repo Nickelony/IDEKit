@@ -61,7 +61,7 @@ and display-text selectors.
 
 `CompletionControllerFactory.Create` takes the text area, the document identifier, the provider, that presenter, a
 `CompletionControllerHooks` bag (the scope at the caret and the host context version), a
-`CompletionControllerOptions` record (the request delay and the trigger rule) and an optional kernel. It supplies the
+`CompletionControllerOptions` record (the request delay, the trigger rule and whether an empty answer closes the window) and an optional kernel. It supplies the
 engine facts (the caret and the typed characters) and the dispatcher.
 
 The controller it returns owns the triggers, the debounce, the rule that the newest request wins, the move of a late
@@ -496,8 +496,10 @@ failure is also logged.
 
 A host that runs its own request steps, such as extra provider round trips or several sources, puts them in
 its `ICompletionProvider`, which receives the request's token, or passes a kernel with its own
-`CompletionWordLocator` and `CompletionItemFilter`. A failed request and an answer without items leave an open
-window as it is.
+`CompletionWordLocator` and `CompletionItemFilter`. A failed request leaves an open window as it is. An answer
+without items closes it, because a window that keeps the items of an earlier position commits the wrong text; set
+`CompletionControllerOptions.ClosesOnEmptyAnswer` to `false` to keep the window. An answer whose items the word
+filtered out leaves the window as it is under either setting.
 
 `ApplyDirective` maps the decision's items through the `CompletionItemFactory` hook when it is set, and
 through the built-in `CompletionItemAdapter` otherwise, so plain label/description/insert-text items

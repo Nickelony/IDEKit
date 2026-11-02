@@ -15,6 +15,7 @@ public sealed class CompletionControllerOptionsTests
 
 		Assert.AreEqual(TimeSpan.FromMilliseconds(120.0), options.RequestDebounceDelay);
 		Assert.AreSame(CompletionTriggerPolicy.Default, options.Triggers);
+		Assert.IsTrue(options.ClosesOnEmptyAnswer);
 	}
 
 	[TestMethod]
