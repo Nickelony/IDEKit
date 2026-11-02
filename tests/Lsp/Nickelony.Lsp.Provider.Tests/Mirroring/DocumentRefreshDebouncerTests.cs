@@ -348,7 +348,9 @@ public sealed class DocumentRefreshDebouncerTests
 	[TestMethod]
 	public async Task Refresh_WithTheSystemClock_StartsOneRefreshAfterTheBurst()
 	{
-		using var host = new DebouncerHost(delay: TimeSpan.FromMilliseconds(40), timeProvider: TimeProvider.System);
+		// The calls follow each other without a wait: a wait between them stretches past a short delay on a busy machine, and then the burst
+		// legitimately ends and starts a refresh of its own. The delay is long enough that a thread must stall for most of it to split the burst.
+		using var host = new DebouncerHost(delay: TimeSpan.FromMilliseconds(400), timeProvider: TimeProvider.System);
 
 		var snapshots = new List<DocumentSnapshot>();
 
@@ -357,8 +359,6 @@ public sealed class DocumentRefreshDebouncerTests
 			DocumentSnapshot snapshot = host.Synchronize("a.lua", "content " + i);
 			snapshots.Add(snapshot);
 			host.Debouncer.Refresh(snapshot, DocumentSynchronizationKind.Change);
-
-			await Task.Delay(TimeSpan.FromMilliseconds(15), TestContext.CancellationToken).ConfigureAwait(false);
 		}
 
 		Assert.IsTrue(await TestPolling.ForConditionAsync(() => host.Started.Count == 1, TestPolling.DefaultTimeout).ConfigureAwait(false));

@@ -109,16 +109,6 @@ whose event or delegate type differs per engine, or a divergence at three or mor
 
 Done when the guide states the triggers and each seam in the bindings meets one of them or is folded into its caller.
 
-### REPO-27 - Two client and provider tests that fail under full-run load
-**P4 · test hygiene**
-
-`DocumentOperations_ConcurrentOpenUpdateCloseOnDistinctDocuments_StayConsistent` in `Nickelony.Lsp.Provider.Tests` and
-`DiagnosticsCoalescer_DoesNotCoalesceNonFileUrisThatDifferOnlyByCase` in `Nickelony.Lsp.Client.Tests` fail now and
-then in a full run and pass alone, so each failure costs a rerun before it can be judged.
-
-Done when a full run on a loaded machine repeats both tests with no failure, or each failure is traced to a defect and
-fixed.
-
 ### REPO-28 - Give every package README the same header
 **P4 · docs**
 

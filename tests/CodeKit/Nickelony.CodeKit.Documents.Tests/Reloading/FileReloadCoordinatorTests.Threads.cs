@@ -4,6 +4,9 @@ using Nickelony.CodeKit.Documents.Reloading;
 namespace Nickelony.CodeKit.Documents.Tests;
 
 // A dedicated thread stands for the dispatcher thread of a host: the pass starts there, and each hook runs where its documentation says.
+// An earlier hook that completes asynchronously waits for a release that opens only once the starting thread has returned from the call that
+// started the pass, so the coordinator is certain to be waiting for it. A hook that completes by itself, as one that yields to the thread pool
+// does, can finish before the coordinator awaits it, and then the pass never leaves the starting thread.
 public sealed partial class FileReloadCoordinatorTests
 {
 	[TestMethod]
@@ -12,6 +15,7 @@ public sealed partial class FileReloadCoordinatorTests
 	public async Task ReloadDocument_RunsOnTheStartingThread_UntilAHookCompletesAsynchronously(bool earlierHookIsAsynchronous)
 	{
 		var hookThreads = new List<Thread>();
+		TaskCompletionSource release = CreateRelease();
 
 		FileReloadCoordinator<string> coordinator = CreateCoordinator(
 			new FileReloadHooks<string>
@@ -22,14 +26,14 @@ public sealed partial class FileReloadCoordinatorTests
 						hookThreads.Add(Thread.CurrentThread);
 
 					if (earlierHookIsAsynchronous)
-						await Task.Yield();
+						await release.Task;
 
 					return CreateReloadResult(filePath, DocumentReloadOutcome.Reloaded);
 				},
 			}
 		);
 
-		Thread starter = await StartPassOnADedicatedThreadAsync(coordinator, @"documents/scripts/one.txt", @"documents/scripts/two.txt");
+		Thread starter = await StartPassOnADedicatedThreadAsync(coordinator, release, @"documents/scripts/one.txt", @"documents/scripts/two.txt");
 
 		Assert.AreSame(starter, hookThreads[0]);
 		AssertRanAfter(hookThreads[1], starter, earlierHookIsAsynchronous);
@@ -41,6 +45,7 @@ public sealed partial class FileReloadCoordinatorTests
 	public async Task DecideReload_RunsOnTheStartingThread_UntilAHookCompletesAsynchronously(bool earlierHookIsAsynchronous)
 	{
 		Thread? hookThread = null;
+		TaskCompletionSource release = CreateRelease();
 
 		FileReloadCoordinator<string> coordinator = CreateCoordinator(
 			new FileReloadHooks<string>
@@ -48,7 +53,7 @@ public sealed partial class FileReloadCoordinatorTests
 				ReloadDocument = async (filePath, _) =>
 				{
 					if (earlierHookIsAsynchronous)
-						await Task.Yield();
+						await release.Task;
 
 					return CreateReloadResult(filePath, DocumentReloadOutcome.ExternalFileConflict);
 				},
@@ -63,7 +68,7 @@ public sealed partial class FileReloadCoordinatorTests
 			}
 		);
 
-		Thread starter = await StartPassOnADedicatedThreadAsync(coordinator, @"documents/scripts/conflict.txt");
+		Thread starter = await StartPassOnADedicatedThreadAsync(coordinator, release, @"documents/scripts/conflict.txt");
 
 		AssertRanAfter(hookThread, starter, earlierHookIsAsynchronous);
 	}
@@ -74,6 +79,7 @@ public sealed partial class FileReloadCoordinatorTests
 	public async Task ResolveConflict_RunsOnTheStartingThread_UntilAHookCompletesAsynchronously(bool earlierHookIsAsynchronous)
 	{
 		Thread? hookThread = null;
+		TaskCompletionSource release = CreateRelease();
 
 		FileReloadCoordinator<string> coordinator = CreateCoordinator(
 			new FileReloadHooks<string>
@@ -83,7 +89,7 @@ public sealed partial class FileReloadCoordinatorTests
 				DecideReload = async (_, _) =>
 				{
 					if (earlierHookIsAsynchronous)
-						await Task.Yield();
+						await release.Task;
 
 					return KeepPromptResult;
 				},
@@ -96,7 +102,7 @@ public sealed partial class FileReloadCoordinatorTests
 			}
 		);
 
-		Thread starter = await StartPassOnADedicatedThreadAsync(coordinator, @"documents/scripts/conflict.txt");
+		Thread starter = await StartPassOnADedicatedThreadAsync(coordinator, release, @"documents/scripts/conflict.txt");
 
 		AssertRanAfter(hookThread, starter, earlierHookIsAsynchronous);
 	}
@@ -107,6 +113,7 @@ public sealed partial class FileReloadCoordinatorTests
 	public async Task ReportReloadFailure_RunsOnTheStartingThread_UntilAHookCompletesAsynchronously(bool earlierHookIsAsynchronous)
 	{
 		Thread? hookThread = null;
+		TaskCompletionSource release = CreateRelease();
 
 		FileReloadCoordinator<string> coordinator = CreateCoordinator(
 			new FileReloadHooks<string>
@@ -114,7 +121,7 @@ public sealed partial class FileReloadCoordinatorTests
 				ReloadDocument = async (filePath, _) =>
 				{
 					if (earlierHookIsAsynchronous)
-						await Task.Yield();
+						await release.Task;
 
 					return CreateReloadResult(filePath, DocumentReloadOutcome.ReadFailed);
 				},
@@ -127,12 +134,19 @@ public sealed partial class FileReloadCoordinatorTests
 			}
 		);
 
-		Thread starter = await StartPassOnADedicatedThreadAsync(coordinator, @"documents/scripts/failed.txt");
+		Thread starter = await StartPassOnADedicatedThreadAsync(coordinator, release, @"documents/scripts/failed.txt");
 
 		AssertRanAfter(hookThread, starter, earlierHookIsAsynchronous);
 	}
 
-	private async Task<Thread> StartPassOnADedicatedThreadAsync(FileReloadCoordinator<string> coordinator, params string[] filePaths)
+	// Continues the hooks that wait for it on the thread pool, whichever thread opens it.
+	private static TaskCompletionSource CreateRelease() => new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+	private async Task<Thread> StartPassOnADedicatedThreadAsync(
+		FileReloadCoordinator<string> coordinator,
+		TaskCompletionSource release,
+		params string[] filePaths
+	)
 	{
 		Thread? starter = null;
 		Task? pass = null;
@@ -144,6 +158,9 @@ public sealed partial class FileReloadCoordinatorTests
 			starter = Thread.CurrentThread;
 			pass = coordinator.ProcessQueuedFilesAsync(TestContext.CancellationToken);
 		});
+
+		// The starting thread has ended, so the pass is either complete or waiting on the hook that holds the release.
+		release.SetResult();
 
 		await pass!;
 

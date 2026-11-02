@@ -652,11 +652,12 @@ async Task<DocumentConflictResolutionResult?> ReloadAndResolveAsync(
   unsaved changes.
 - `ResolveWithLogical` ends in `ResolvedWithLogical`: the text of the document is written over the file.
 
-A hook runs on the thread that started the pass until one hook completes asynchronously, and the hooks after
-that run on the thread pool, so a hook that touches the UI marshals itself. A host with a view coordinator
-takes its hooks from `DocumentViewReloadHooksFactory` of `Nickelony.CodeKit.Documents.Views`: they have the
-views publish their held-back edits, reload through the coordinator, resolve a conflict with the host's answer,
-and start the host's decision and failure callbacks on the dispatcher thread.
+A hook runs on the thread that started the pass until the pass has to wait for a hook that has not completed,
+and the hooks after that run on the thread that completes it, usually a thread-pool thread, so a hook that
+touches the UI marshals itself. A host with a view coordinator takes its hooks from
+`DocumentViewReloadHooksFactory` of `Nickelony.CodeKit.Documents.Views`: they have the views publish their
+held-back edits, reload through the coordinator, resolve a conflict with the host's answer, and start the
+host's decision and failure callbacks on the dispatcher thread.
 
 A host that watches files with `Nickelony.Toolkit.FileWatching` queues the created and the changed files of each
 `FileChangeBatch` (see the [file watching guide](FileWatchingGuide.md#reloading-changed-files)). The decision

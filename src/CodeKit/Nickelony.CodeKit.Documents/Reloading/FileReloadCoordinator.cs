@@ -15,7 +15,8 @@ namespace Nickelony.CodeKit.Documents.Reloading;
 /// <see cref="QueueFiles"/> is safe on any thread, such as the dispatch of a file watcher, and <see cref="ProcessQueuedFilesAsync"/> starts
 /// a pass on the caller's thread or joins the pass that runs. A pass drains every path queued before it ends, including a path
 /// queued again while it was being reloaded, so a caller needs no loop of its own. A path the store does not track when its turn comes is dropped.
-/// A hook runs on the thread that started the pass until one hook completes asynchronously, and the hooks after that run on the thread pool.
+/// A hook runs on the thread that started the pass until the pass has to wait for a hook that has not completed, and the hooks after that run on
+/// the thread that completes it, which is a thread-pool thread unless the hook completes its task elsewhere.
 /// </para>
 /// <para>
 /// A watcher that awaits a pass inside its dispatch stalls while a conflict prompt is open, and counts a throwing hook as a failed dispatch,

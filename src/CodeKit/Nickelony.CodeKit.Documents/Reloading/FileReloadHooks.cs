@@ -15,8 +15,8 @@ public sealed class FileReloadHooks<TDecision>
 {
 	/// <summary>Reloads a tracked document and returns its result.</summary>
 	/// <remarks>
-	/// It runs on the thread that started the pass until a hook of the pass completes asynchronously, and on the thread
-	/// pool after that, so it reaches a UI member only through a dispatcher.
+	/// It runs on the thread that started the pass until the pass has to wait for a hook that has not completed, and on the thread
+	/// that completes that hook after that, usually a thread-pool thread, so it reaches a UI member only through a dispatcher.
 	/// </remarks>
 	public required Func<string, CancellationToken, Task<DocumentReloadResult>> ReloadDocument { get; init; }
 

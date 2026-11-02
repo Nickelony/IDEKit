@@ -162,8 +162,8 @@ public sealed class LanguageServerFeatureProviderTests
 		provider.OpenDocument(s_filePath, Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
 
-		// Two skipped changes on the same connection generation. The hover queues behind each change, so its
-		// completion proves the skipped change's slot finished before the next one is queued.
+		// Two skipped changes on the same connection generation. A request does not wait for the calls the host made before it, so the hover can
+		// return while the change before it still waits for its slot; the test waits for the log entry of the second skip instead.
 		provider.UpdateDocument(s_filePath, UpdatedContent);
 
 		Assert.IsNull(
@@ -190,11 +190,22 @@ public sealed class LanguageServerFeatureProviderTests
 				.ConfigureAwait(false)
 		);
 
-		Assert.AreEqual(0, client.GetSentMethodCount("textDocument/didChange"));
-
 		// The first skip warns; later skips on the same generation drop to debug, so a session that negotiated
 		// no synchronization mode cannot warn once per keystroke. The wording match is deliberate: both entries
 		// share one message and the level prefix is the only thing that distinguishes them.
+		Assert.IsTrue(
+			await TestPolling
+				.ForConditionAsync(
+					() =>
+						logger.Logs.Any(static entry =>
+							entry.StartsWith("Debug|", StringComparison.Ordinal) && entry.Contains("skipped a document change", StringComparison.Ordinal)
+						),
+
+					TestPolling.DefaultTimeout
+				)
+				.ConfigureAwait(false)
+		);
+
 		Assert.ContainsSingle(
 			static entry =>
 				entry.StartsWith("Warn|", StringComparison.Ordinal) && entry.Contains("skipped a document change", StringComparison.Ordinal),
@@ -202,12 +213,7 @@ public sealed class LanguageServerFeatureProviderTests
 			logger.Logs
 		);
 
-		Assert.Contains(
-			static entry =>
-				entry.StartsWith("Debug|", StringComparison.Ordinal) && entry.Contains("skipped a document change", StringComparison.Ordinal),
-
-			logger.Logs
-		);
+		Assert.AreEqual(0, client.GetSentMethodCount("textDocument/didChange"));
 	}
 
 	[TestMethod]
