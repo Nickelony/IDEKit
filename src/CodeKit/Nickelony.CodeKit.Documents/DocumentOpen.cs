@@ -37,38 +37,28 @@ public enum DocumentOpenOutcome
 }
 
 /// <summary>Specifies format defaults used when opening or creating a document.</summary>
-/// <param name="NoBomEncodings">The candidate encodings, in order of preference, for an existing file that has no byte-order mark.</param>
-/// <param name="NewFileFormat">The format to use when the requested path does not exist.</param>
-/// <param name="CreateIfMissing">
-/// <see langword="true"/> (the default) to open a missing path as a new empty document;
-/// <see langword="false"/> to report <see cref="DocumentOpenOutcome.NotFound"/> instead, which hosts that require an existing
-/// file (build tools, servers) use to surface a missing file as an error rather than as new content.
-/// </param>
 /// <remarks>
-/// The candidate list and the new-file format are validated where they are set, by the constructor or a <see langword="with"/> expression:
+/// The candidate list and the new-file format are validated where they are set, by an object initializer or a <see langword="with"/> expression:
 /// an empty or duplicated candidate list, or a new-file format that asks for a byte-order mark its encoding has none of, is an argument error
 /// rather than a failure at the first open or commit. Options are not re-applied when the path is already tracked.
 /// </remarks>
-public sealed record DocumentOpenOptions(
-	IReadOnlyList<TextEncoding> NoBomEncodings,
-	TextFileFormat NewFileFormat,
-	bool CreateIfMissing = true
-)
+public sealed record DocumentOpenOptions
 {
-	private readonly IReadOnlyList<TextEncoding> _noBomEncodings = ValidateNoBomEncodings(
-		NoBomEncodings ?? throw new ArgumentNullException(nameof(NoBomEncodings))
-	);
+	private static readonly TextEncoding[] s_defaultNoBomEncodings = [TextEncoding.Utf8];
 
-	private readonly TextFileFormat _newFileFormat = ValidateNewFileFormat(NewFileFormat);
+	private static readonly TextFileFormat s_defaultNewFileFormat = new(TextEncoding.Utf8, HasBom: false, LineTerminatorStyle.Lf);
+
+	private readonly IReadOnlyList<TextEncoding> _noBomEncodings = ValidateNoBomEncodings(s_defaultNoBomEncodings);
+
+	private readonly TextFileFormat _newFileFormat = s_defaultNewFileFormat;
 
 	/// <summary>
 	/// The open options a host uses when it has no more specific requirement: UTF-8 for a file without a byte-order mark, and a missing path opens
 	/// as a new document in UTF-8 without a byte-order mark and with LF line terminators.
 	/// </summary>
-	public static DocumentOpenOptions Default { get; } =
-		new([TextEncoding.Utf8], new TextFileFormat(TextEncoding.Utf8, HasBom: false, LineTerminatorStyle.Lf));
+	public static DocumentOpenOptions Default { get; } = new();
 
-	/// <summary>The candidate encodings, in order of preference, for an existing file that has no byte-order mark.</summary>
+	/// <summary>The candidate encodings, in order of preference, for an existing file that has no byte-order mark. The default is UTF-8.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The list is empty or lists an encoding twice.</exception>
 	/// <remarks>
@@ -82,13 +72,20 @@ public sealed record DocumentOpenOptions(
 		init => _noBomEncodings = ValidateNoBomEncodings(value ?? throw new ArgumentNullException(nameof(NoBomEncodings)));
 	}
 
-	/// <summary>The format to use when the requested path does not exist.</summary>
+	/// <summary>The format to use when the requested path does not exist. The default is UTF-8 without a byte-order mark and with LF line terminators.</summary>
 	/// <exception cref="ArgumentException">The format asks for a byte-order mark that its encoding has none of.</exception>
 	public TextFileFormat NewFileFormat
 	{
 		get => _newFileFormat;
 		init => _newFileFormat = ValidateNewFileFormat(value);
 	}
+
+	/// <summary>
+	/// <see langword="true"/> (the default) to open a missing path as a new empty document;
+	/// <see langword="false"/> to report <see cref="DocumentOpenOutcome.NotFound"/> instead, which hosts that require an existing
+	/// file (build tools, servers) use to surface a missing file as an error rather than as new content.
+	/// </summary>
+	public bool CreateIfMissing { get; init; } = true;
 
 	private static ReadOnlyCollection<TextEncoding> ValidateNoBomEncodings(IReadOnlyList<TextEncoding> value)
 	{

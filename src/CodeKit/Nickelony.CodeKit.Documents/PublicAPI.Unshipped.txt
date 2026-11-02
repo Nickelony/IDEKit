@@ -209,8 +209,7 @@ Nickelony.CodeKit.Documents.DocumentOpenOptions
 Nickelony.CodeKit.Documents.DocumentOpenOptions.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentOpenOptions!
 Nickelony.CodeKit.Documents.DocumentOpenOptions.CreateIfMissing.get -> bool
 Nickelony.CodeKit.Documents.DocumentOpenOptions.CreateIfMissing.init -> void
-Nickelony.CodeKit.Documents.DocumentOpenOptions.Deconstruct(out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.FileSystem.TextEncoding>! NoBomEncodings, out Nickelony.CodeKit.Documents.FileSystem.TextFileFormat NewFileFormat, out bool CreateIfMissing) -> void
-Nickelony.CodeKit.Documents.DocumentOpenOptions.DocumentOpenOptions(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.FileSystem.TextEncoding>! NoBomEncodings, Nickelony.CodeKit.Documents.FileSystem.TextFileFormat NewFileFormat, bool CreateIfMissing = true) -> void
+Nickelony.CodeKit.Documents.DocumentOpenOptions.DocumentOpenOptions() -> void
 Nickelony.CodeKit.Documents.DocumentOpenOptions.Equals(Nickelony.CodeKit.Documents.DocumentOpenOptions? other) -> bool
 Nickelony.CodeKit.Documents.DocumentOpenOptions.NewFileFormat.get -> Nickelony.CodeKit.Documents.FileSystem.TextFileFormat
 Nickelony.CodeKit.Documents.DocumentOpenOptions.NewFileFormat.init -> void

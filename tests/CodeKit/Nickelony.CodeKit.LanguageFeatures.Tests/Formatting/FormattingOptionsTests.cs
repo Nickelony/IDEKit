@@ -8,9 +8,9 @@ public sealed class FormattingOptionsTests
 	[TestMethod]
 	[DataRow(1, DisplayName = "Smallest positive width is preserved")]
 	[DataRow(8, DisplayName = "Positive width is preserved")]
-	public void Constructor_PositiveTabSize_IsPreserved(int tabSize)
+	public void TabSize_Positive_IsPreserved(int tabSize)
 	{
-		var options = new FormattingOptions(tabSize, insertSpaces: true);
+		var options = new FormattingOptions { TabSize = tabSize, InsertSpaces = true };
 
 		Assert.AreEqual(tabSize, options.TabSize);
 		Assert.IsTrue(options.InsertSpaces);
@@ -20,11 +20,19 @@ public sealed class FormattingOptionsTests
 	[DataRow(0, DisplayName = "Zero width uses DefaultTabSize")]
 	[DataRow(-6, DisplayName = "Negative width uses DefaultTabSize")]
 	[DataRow(int.MinValue, DisplayName = "Int32.MinValue uses DefaultTabSize")]
-	public void Constructor_NonPositiveTabSize_UsesDefaultTabSize(int tabSize)
+	public void TabSize_NonPositive_UsesDefaultTabSize(int tabSize)
 	{
-		var options = new FormattingOptions(tabSize, insertSpaces: false);
+		var options = new FormattingOptions { TabSize = tabSize, InsertSpaces = false };
 
 		Assert.AreEqual(FormattingOptions.DefaultTabSize, options.TabSize);
 		Assert.IsFalse(options.InsertSpaces);
+	}
+
+	[TestMethod]
+	public void Default_IndentsWithSpacesAtTheDefaultTabSize()
+	{
+		Assert.AreEqual(FormattingOptions.DefaultTabSize, FormattingOptions.Default.TabSize);
+		Assert.IsTrue(FormattingOptions.Default.InsertSpaces);
+		Assert.AreEqual(FormattingOptions.Default, new FormattingOptions());
 	}
 }

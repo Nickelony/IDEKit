@@ -28,7 +28,7 @@ public sealed class RequestDocumentIdTests
 		yield return Factory(static id => new SignatureHelpRequest(id, "text", 1));
 		yield return Factory(static id => new ReferenceRequest(id, "text", 1));
 		yield return Factory(static id => new RenameRequest(documentId: id, documentText: "text", symbolOffset: 1, newName: "renamed"));
-		yield return Factory(static id => new FormattingRequest(id, "text", new FormattingOptions(tabSize: 4, insertSpaces: true)));
+		yield return Factory(static id => new FormattingRequest(id, "text", new FormattingOptions { TabSize = 4, InsertSpaces = true }));
 	}
 
 	[TestMethod]

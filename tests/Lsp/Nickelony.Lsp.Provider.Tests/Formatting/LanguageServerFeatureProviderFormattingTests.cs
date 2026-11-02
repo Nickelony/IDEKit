@@ -38,7 +38,7 @@ public sealed class LanguageServerFeatureProviderFormattingTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		WorkspaceEdit? workspaceEdit = await provider.GetFormattingEditsAsync(
-			new FormattingRequest(requestedFilePath, content, new FormattingOptions(tabSize: 3, insertSpaces: false)),
+			new FormattingRequest(requestedFilePath, content, new FormattingOptions { TabSize = 3, InsertSpaces = false }),
 			TestContext.CancellationToken
 		);
 
@@ -74,7 +74,7 @@ public sealed class LanguageServerFeatureProviderFormattingTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		await provider.GetFormattingEditsAsync(
-			new FormattingRequest(filePath, "local value=1", new FormattingOptions(tabSize: 0, insertSpaces: true)),
+			new FormattingRequest(filePath, "local value=1", new FormattingOptions { TabSize = 0, InsertSpaces = true }),
 			TestContext.CancellationToken
 		);
 
@@ -94,7 +94,7 @@ public sealed class LanguageServerFeatureProviderFormattingTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		WorkspaceEdit? workspaceEdit = await provider.GetFormattingEditsAsync(
-			new FormattingRequest(TestPaths.InvalidFile, "local value = 1", new FormattingOptions(tabSize: 4, insertSpaces: true)),
+			new FormattingRequest(TestPaths.InvalidFile, "local value = 1", new FormattingOptions { TabSize = 4, InsertSpaces = true }),
 			TestContext.CancellationToken
 		);
 
@@ -119,7 +119,7 @@ public sealed class LanguageServerFeatureProviderFormattingTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		WorkspaceEdit? workspaceEdit = await provider.GetFormattingEditsAsync(
-			new FormattingRequest(filePath, content, new FormattingOptions(tabSize: 4, insertSpaces: true)),
+			new FormattingRequest(filePath, content, new FormattingOptions { TabSize = 4, InsertSpaces = true }),
 			TestContext.CancellationToken
 		);
 
@@ -141,7 +141,7 @@ public sealed class LanguageServerFeatureProviderFormattingTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		WorkspaceEdit? workspaceEdit = await provider.GetFormattingEditsAsync(
-			new FormattingRequest(filePath, "local value=1", new FormattingOptions(tabSize: 4, insertSpaces: true)),
+			new FormattingRequest(filePath, "local value=1", new FormattingOptions { TabSize = 4, InsertSpaces = true }),
 			TestContext.CancellationToken
 		);
 

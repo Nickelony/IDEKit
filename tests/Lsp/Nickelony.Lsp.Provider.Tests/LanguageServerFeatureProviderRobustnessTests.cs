@@ -68,7 +68,7 @@ public sealed class LanguageServerFeatureProviderRobustnessTests
 				cancellationTokenSource.Token
 			),
 
-			provider.GetFormattingEditsAsync(new FormattingRequest(filePath, content, new FormattingOptions(4, true)), cancellationTokenSource.Token),
+			provider.GetFormattingEditsAsync(new FormattingRequest(filePath, content, new FormattingOptions { TabSize = 4, InsertSpaces = true }), cancellationTokenSource.Token),
 			provider.GetDocumentSymbolsAsync(filePath, content, cancellationTokenSource.Token),
 		];
 

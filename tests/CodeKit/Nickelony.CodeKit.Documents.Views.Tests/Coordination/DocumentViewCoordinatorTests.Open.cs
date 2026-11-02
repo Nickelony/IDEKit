@@ -277,11 +277,12 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		string missingPath = Path.Combine(fixture.DirectoryPath, "missing.txt");
 
-		DocumentOpenOptions options = new(
-			[TextEncoding.Utf8],
-			new TextFileFormat(TextEncoding.Utf8, false, LineTerminatorStyle.Lf),
-			CreateIfMissing: false
-		);
+		DocumentOpenOptions options = new()
+		{
+			NoBomEncodings = [TextEncoding.Utf8],
+			NewFileFormat = new TextFileFormat(TextEncoding.Utf8, false, LineTerminatorStyle.Lf),
+			CreateIfMissing = false,
+		};
 
 		DocumentViewCoordinatorOpenResult result = await fixture.Coordinator.OpenWithViewAsync(
 			filePath: missingPath,
@@ -597,11 +598,12 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		string missingPath = Path.Combine(fixture.DirectoryPath, "missing.txt");
 
-		DocumentOpenOptions withoutCreate = new(
-			[TextEncoding.Utf8],
-			new TextFileFormat(TextEncoding.Utf8, false, LineTerminatorStyle.Lf),
-			CreateIfMissing: false
-		);
+		DocumentOpenOptions withoutCreate = new()
+		{
+			NoBomEncodings = [TextEncoding.Utf8],
+			NewFileFormat = new TextFileFormat(TextEncoding.Utf8, false, LineTerminatorStyle.Lf),
+			CreateIfMissing = false,
+		};
 
 		DocumentViewCoordinatorOpenResult notFound = await fixture.Coordinator.OpenAsync(missingPath, withoutCreate, TestContext.CancellationToken);
 

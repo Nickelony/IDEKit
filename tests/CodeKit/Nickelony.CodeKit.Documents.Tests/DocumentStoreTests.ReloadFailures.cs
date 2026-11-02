@@ -105,7 +105,7 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
-		var utf16Options = new DocumentOpenOptions([TextEncoding.Utf16LittleEndian], s_defaultFormat);
+		var utf16Options = new DocumentOpenOptions { NoBomEncodings = [TextEncoding.Utf16LittleEndian], NewFileFormat = s_defaultFormat };
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), utf16Options, TestContext.CancellationToken)).Snapshot!;
 
 		// "ab" as UTF-16 little endian without a byte-order mark: the document's own no-BOM encoding decodes it, where UTF-8 reads four characters.

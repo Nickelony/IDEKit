@@ -26,7 +26,11 @@ internal static class SampleEncodings
 	/// A new file is UTF-8 without a byte-order mark and has no line terminator yet, so the editor inserts its platform's for the first new line.
 	/// </remarks>
 	internal static DocumentOpenOptions OpenOptions { get; } =
-		new(Candidates, new TextFileFormat(TextEncoding.Utf8, HasBom: false, LineTerminatorStyle.None));
+		new()
+		{
+			NoBomEncodings = Candidates,
+			NewFileFormat = new TextFileFormat(TextEncoding.Utf8, HasBom: false, LineTerminatorStyle.None),
+		};
 
 	/// <summary>
 	/// The formats that the status bar lists, which carry the encoding and the byte-order mark and leave the line terminator style open.

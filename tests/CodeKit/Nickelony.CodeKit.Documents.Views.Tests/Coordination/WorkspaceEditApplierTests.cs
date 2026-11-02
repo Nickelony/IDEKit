@@ -14,7 +14,7 @@ public sealed class WorkspaceEditApplierTests
 	private const string FirstText = "local value = 1\nprint(value)";
 	private const string SecondText = "return value";
 
-	private static readonly DocumentOpenOptions s_openOptions = new([TextEncoding.Utf8], TestSnapshots.FileFormat);
+	private static readonly DocumentOpenOptions s_openOptions = new() { NoBomEncodings = [TextEncoding.Utf8], NewFileFormat = TestSnapshots.FileFormat };
 
 	public required TestContext TestContext { get; set; }
 

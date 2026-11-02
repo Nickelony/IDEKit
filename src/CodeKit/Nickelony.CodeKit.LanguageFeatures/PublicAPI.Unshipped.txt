@@ -211,9 +211,11 @@ Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit.WorkspaceEdit(System.Co
 Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions
 Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions!
 Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions? other) -> bool
-Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.FormattingOptions(int tabSize, bool insertSpaces) -> void
+Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.FormattingOptions() -> void
 Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.InsertSpaces.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.InsertSpaces.init -> void
 Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.TabSize.get -> int
+Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.TabSize.init -> void
 Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOutcome
 Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOutcome.Applied = 0 -> Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOutcome
 Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOutcome.NothingToApply = 1 -> Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOutcome
@@ -583,6 +585,7 @@ static Nickelony.CodeKit.LanguageFeatures.Editing.TextEdit.operator ==(Nickelony
 static Nickelony.CodeKit.LanguageFeatures.Editing.TextEditConversion.Convert(string! text, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Editing.TextEdit!>! edits, out Nickelony.CodeKit.Text.Editing.PreparedTextEdits! prepared) -> Nickelony.CodeKit.LanguageFeatures.Editing.TextEditConversionOutcome
 static Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit.operator !=(Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit? left, Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit.operator ==(Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit? left, Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions!
 static Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions? left, Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions? left, Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingRequest.operator !=(Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingRequest? left, Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingRequest? right) -> bool

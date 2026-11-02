@@ -583,8 +583,7 @@ them without it, and applying one changes the documents, covered by a Roslyn tes
 
 `FormattingOptions` carries the same options as the wire payload (`TabSize`, `InsertSpaces`). Adding LSP's
 `trimTrailingWhitespace`/`insertFinalNewline`/`trimFinalNewlines` needs the Client payload and a server that
-consumes them. They come as new init-only properties of `FormattingOptions` and `FormattingOptionsPayload`,
-not as positional parameters, because a new positional parameter breaks a compiled caller.
+consumes them. They come as new init-only properties of `FormattingOptions` and `FormattingOptionsPayload`.
 
 ### ABS-3 - Rename validation seam
 **P3 · feature**

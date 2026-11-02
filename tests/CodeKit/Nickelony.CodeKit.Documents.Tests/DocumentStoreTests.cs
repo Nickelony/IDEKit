@@ -10,7 +10,7 @@ public sealed partial class DocumentStoreTests
 {
 	private static readonly TextFileFormat s_defaultFormat = TestSnapshots.FileFormat;
 
-	private static readonly DocumentOpenOptions s_openOptions = new([TextEncoding.Utf8], s_defaultFormat);
+	private static readonly DocumentOpenOptions s_openOptions = new() { NoBomEncodings = [TextEncoding.Utf8], NewFileFormat = s_defaultFormat };
 
 	// Store paths must be fully qualified; the scripted file-system double never touches disk, so a
 	// stable per-run root is enough to give every test an absolute identity path.
@@ -50,10 +50,10 @@ public sealed partial class DocumentStoreTests
 	{
 		var unencodable = new TextFileFormat(TextEncoding.Windows1252, true, LineTerminatorStyle.None);
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentOpenOptions(null!, s_defaultFormat));
-		Assert.ThrowsExactly<ArgumentException>(() => new DocumentOpenOptions([], s_defaultFormat));
-		Assert.ThrowsExactly<ArgumentException>(() => new DocumentOpenOptions([TextEncoding.Utf8, TextEncoding.Utf8], s_defaultFormat));
-		Assert.ThrowsExactly<ArgumentException>(() => new DocumentOpenOptions([TextEncoding.Utf8], unencodable));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentOpenOptions { NoBomEncodings = null! });
+		Assert.ThrowsExactly<ArgumentException>(() => new DocumentOpenOptions { NoBomEncodings = [] });
+		Assert.ThrowsExactly<ArgumentException>(() => new DocumentOpenOptions { NoBomEncodings = [TextEncoding.Utf8, TextEncoding.Utf8] });
+		Assert.ThrowsExactly<ArgumentException>(() => new DocumentOpenOptions { NoBomEncodings = [TextEncoding.Utf8], NewFileFormat = unencodable });
 		Assert.ThrowsExactly<ArgumentException>(() => DocumentOpenOptions.Default with { NoBomEncodings = [] });
 		Assert.ThrowsExactly<ArgumentException>(() => DocumentOpenOptions.Default with { NewFileFormat = unencodable });
 
@@ -67,10 +67,22 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
+	public void OpenOptions_WithNothingSet_EqualDefaultAndCreateMissingFiles()
+	{
+		var options = new DocumentOpenOptions();
+
+		Assert.AreSequenceEqual([TextEncoding.Utf8], [.. options.NoBomEncodings]);
+		Assert.AreEqual(new TextFileFormat(TextEncoding.Utf8, false, LineTerminatorStyle.Lf), options.NewFileFormat);
+		Assert.IsTrue(options.CreateIfMissing);
+		Assert.AreSequenceEqual([.. DocumentOpenOptions.Default.NoBomEncodings], [.. options.NoBomEncodings]);
+		Assert.AreEqual(DocumentOpenOptions.Default.NewFileFormat, options.NewFileFormat);
+	}
+
+	[TestMethod]
 	public void OpenOptions_HoldACopyOfTheCandidateList()
 	{
 		List<TextEncoding> candidates = [TextEncoding.Utf8];
-		var options = new DocumentOpenOptions(candidates, s_defaultFormat);
+		var options = new DocumentOpenOptions { NoBomEncodings = candidates, NewFileFormat = s_defaultFormat };
 
 		candidates.Add(TextEncoding.Utf16LittleEndian);
 

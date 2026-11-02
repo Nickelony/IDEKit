@@ -37,7 +37,11 @@ internal sealed class SampleFormatting
 		if (_provider is not { } provider)
 			return Task.FromResult(FormattingOutcome.NothingToApply);
 
-		var options = new FormattingOptions(_editor.Options.IndentationSize, _editor.Options.ConvertTabsToSpaces);
+		var options = new FormattingOptions
+		{
+			TabSize = _editor.Options.IndentationSize,
+			InsertSpaces = _editor.Options.ConvertTabsToSpaces,
+		};
 
 		return _service.FormatDocumentAsync(editor: _editor, provider, documentId: _documentId, options);
 	}

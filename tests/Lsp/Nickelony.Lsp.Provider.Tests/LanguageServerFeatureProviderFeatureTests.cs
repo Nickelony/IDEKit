@@ -81,7 +81,7 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 	[TestMethod]
 	public async Task GetFormattingEditsAsync_SendsAFormattingRequest()
 	{
-		var request = new FormattingRequest(s_filePath, Content, new FormattingOptions(tabSize: 4, insertSpaces: true));
+		var request = new FormattingRequest(s_filePath, Content, new FormattingOptions { TabSize = 4, InsertSpaces = true });
 		await AssertReachesTheServerAsync(provider => provider.GetFormattingEditsAsync(request), LspMethodNames.Formatting);
 	}
 

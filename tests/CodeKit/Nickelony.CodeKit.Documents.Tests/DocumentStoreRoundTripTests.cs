@@ -19,7 +19,7 @@ public sealed class DocumentStoreRoundTripTests
 
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
-		DocumentOpenOptions options = new([TextEncoding.Utf8], format);
+		DocumentOpenOptions options = new() { NoBomEncodings = [TextEncoding.Utf8], NewFileFormat = format };
 		DocumentSnapshot opened = (await store.OpenAsync(filePath, options, TestContext.CancellationToken)).Snapshot!;
 
 		// The byte-order mark is detected from the bytes even though the options describe a bomless
@@ -67,7 +67,7 @@ public sealed class DocumentStoreRoundTripTests
 
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
-		DocumentOpenOptions options = new([TextEncoding.Utf8], TestSnapshots.FileFormat);
+		DocumentOpenOptions options = new() { NoBomEncodings = [TextEncoding.Utf8], NewFileFormat = TestSnapshots.FileFormat };
 
 		DocumentSnapshot first = (await store.OpenAsync(firstPath, options, TestContext.CancellationToken)).Snapshot!;
 		DocumentSnapshot second = (await store.OpenAsync(secondPath, options, TestContext.CancellationToken)).Snapshot!;

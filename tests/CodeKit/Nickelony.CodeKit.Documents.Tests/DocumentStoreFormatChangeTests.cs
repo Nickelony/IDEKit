@@ -11,10 +11,11 @@ namespace Nickelony.CodeKit.Documents.Tests;
 [TestClass]
 public sealed class DocumentStoreFormatChangeTests
 {
-	private static readonly DocumentOpenOptions s_options = new(
-		[TextEncoding.Utf8],
-		new TextFileFormat(TextEncoding.Utf8, false, LineTerminatorStyle.Lf)
-	);
+	private static readonly DocumentOpenOptions s_options = new()
+	{
+		NoBomEncodings = [TextEncoding.Utf8],
+		NewFileFormat = new TextFileFormat(TextEncoding.Utf8, false, LineTerminatorStyle.Lf),
+	};
 
 	public TestContext? TestContext { get; set; }
 

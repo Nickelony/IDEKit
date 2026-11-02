@@ -27,7 +27,7 @@ public sealed class FormattingServiceTests
 {
 	private const string DocumentId = "formatting-test.lua";
 
-	private static readonly FormattingOptions s_options = new(tabSize: 4, insertSpaces: true);
+	private static readonly FormattingOptions s_options = new() { TabSize = 4, InsertSpaces = true };
 
 	[TestMethod]
 	public async Task FormatDocumentAsync_ProviderEdits_AreAppliedAsOneUndoStep()

@@ -11,7 +11,7 @@ public sealed partial class DocumentTextViewBaseTests
 {
 	private const string DocumentId = "view-test.lua";
 
-	private static readonly DocumentOpenOptions s_openOptions = new([TextEncoding.Utf8], TestSnapshots.FileFormat);
+	private static readonly DocumentOpenOptions s_openOptions = new() { NoBomEncodings = [TextEncoding.Utf8], NewFileFormat = TestSnapshots.FileFormat };
 
 	public required TestContext TestContext { get; set; }
 

@@ -198,7 +198,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 		WorkspaceEdit? formatting = await TestPolling.WaitForAsync(
 			action: () =>
 				script.Provider.GetFormattingEditsAsync(
-					new FormattingRequest(script.FilePath, content, new FormattingOptions(tabSize, insertSpaces)),
+					new FormattingRequest(script.FilePath, content, new FormattingOptions { TabSize = tabSize, InsertSpaces = insertSpaces }),
 					TestContext.CancellationToken
 				),
 

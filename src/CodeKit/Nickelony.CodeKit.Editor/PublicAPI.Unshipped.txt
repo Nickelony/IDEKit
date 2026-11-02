@@ -158,9 +158,8 @@ Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions
 Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions.<Clone>$() -> Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions!
 Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions.CacheVersion.get -> System.Func<int>?
 Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions.CacheVersion.init -> void
-Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions.Deconstruct(out System.Func<int>? CacheVersion) -> void
 Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions.Equals(Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions? other) -> bool
-Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions.RegexHighlightingDefinitionOptions(System.Func<int>? CacheVersion = null) -> void
+Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions.RegexHighlightingDefinitionOptions() -> void
 Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRule
 Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRule.Pattern.get -> System.Text.RegularExpressions.Regex!
 Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRule.RegexHighlightingRule(System.Text.RegularExpressions.Regex! pattern, Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle! style) -> void

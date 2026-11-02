@@ -788,7 +788,7 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("original", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
-		var utf16Options = new DocumentOpenOptions([TextEncoding.Utf16LittleEndian], s_defaultFormat);
+		var utf16Options = new DocumentOpenOptions { NoBomEncodings = [TextEncoding.Utf16LittleEndian], NewFileFormat = s_defaultFormat };
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), utf16Options, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentMutationResult edited = store.Replace(

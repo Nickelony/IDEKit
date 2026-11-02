@@ -117,7 +117,7 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		fileSystem.ReadResults.Enqueue(Task.FromResult(FileReadResult.FromContent(string.Empty, s_defaultFormat, FileStamp.Missing)));
 		await using var store = new DocumentStore(fileSystem);
-		DocumentOpenOptions options = new([TextEncoding.Utf8], s_defaultFormat, CreateIfMissing: false);
+		DocumentOpenOptions options = new() { NoBomEncodings = [TextEncoding.Utf8], NewFileFormat = s_defaultFormat, CreateIfMissing = false };
 
 		DocumentOpenResult result = await store.OpenAsync(TestPath("missing.lua"), options, TestContext.CancellationToken);
 
@@ -456,10 +456,11 @@ public sealed partial class DocumentStoreTests
 
 		File.WriteAllBytes(path, [0x81]);
 
-		DocumentOpenOptions options = new(
-			[TextEncoding.Windows1252],
-			new TextFileFormat(TextEncoding.Windows1252, false, LineTerminatorStyle.None)
-		);
+		DocumentOpenOptions options = new()
+		{
+			NoBomEncodings = [TextEncoding.Windows1252],
+			NewFileFormat = new TextFileFormat(TextEncoding.Windows1252, false, LineTerminatorStyle.None),
+		};
 
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
@@ -479,7 +480,7 @@ public sealed partial class DocumentStoreTests
 		string path = Path.Combine(directory, "new.lua");
 
 		TextFileFormat newFileFormat = new(TextEncoding.Utf16LittleEndian, true, LineTerminatorStyle.CrLf);
-		DocumentOpenOptions options = new([TextEncoding.Utf8], newFileFormat);
+		DocumentOpenOptions options = new() { NoBomEncodings = [TextEncoding.Utf8], NewFileFormat = newFileFormat };
 
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
@@ -512,7 +513,7 @@ public sealed partial class DocumentStoreTests
 		File.WriteAllBytes(path, [0x6E, 0x61, 0x6D, 0x65]);
 
 		TextFileFormat classicScriptFormat = new(TextEncoding.Windows1252, false, LineTerminatorStyle.None);
-		DocumentOpenOptions options = new([TextEncoding.Windows1252], classicScriptFormat);
+		DocumentOpenOptions options = new() { NoBomEncodings = [TextEncoding.Windows1252], NewFileFormat = classicScriptFormat };
 
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 

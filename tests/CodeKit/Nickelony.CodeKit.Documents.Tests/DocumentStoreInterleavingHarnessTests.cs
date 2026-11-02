@@ -18,7 +18,7 @@ public sealed class DocumentStoreInterleavingHarnessTests
 {
 	private const int StepCount = 40;
 
-	private static readonly DocumentOpenOptions s_openOptions = new([TextEncoding.Utf8], TestSnapshots.FileFormat);
+	private static readonly DocumentOpenOptions s_openOptions = new() { NoBomEncodings = [TextEncoding.Utf8], NewFileFormat = TestSnapshots.FileFormat };
 
 	/// <summary>Runs one seeded operation sequence over a temporary directory and re-checks the store's invariants after every step.</summary>
 	/// <param name="seed">The sequence seed; it selects the operations and the paths they act on.</param>

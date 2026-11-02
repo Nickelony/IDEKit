@@ -11,7 +11,7 @@ namespace Nickelony.CodeKit.Documents.Views.Tests;
 [TestClass]
 public sealed partial class DocumentViewCoordinatorTests
 {
-	private static readonly DocumentOpenOptions s_openOptions = new([TextEncoding.Utf8], TestSnapshots.FileFormat);
+	private static readonly DocumentOpenOptions s_openOptions = new() { NoBomEncodings = [TextEncoding.Utf8], NewFileFormat = TestSnapshots.FileFormat };
 
 	private static string[] ViewIdsOf(DocumentViewSynchronizationResult synchronization) =>
 		[.. synchronization.Issues.Select(issue => issue.ViewId)];

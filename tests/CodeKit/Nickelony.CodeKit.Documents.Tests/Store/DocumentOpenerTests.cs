@@ -11,7 +11,7 @@ public sealed class DocumentOpenerTests
 {
 	private static readonly string s_path = Path.Combine(Path.GetTempPath(), "opener-tests", "a.txt");
 
-	private static readonly DocumentOpenOptions s_options = new([TextEncoding.Utf8], TestSnapshots.FileFormat);
+	private static readonly DocumentOpenOptions s_options = new() { NoBomEncodings = [TextEncoding.Utf8], NewFileFormat = TestSnapshots.FileFormat };
 
 	public required TestContext TestContext { get; set; }
 

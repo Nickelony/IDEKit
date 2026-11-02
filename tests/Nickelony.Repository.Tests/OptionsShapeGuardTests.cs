@@ -9,8 +9,9 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// An options bag is a sealed record whose members a host sets through <c>init</c> and never through a public setter or a public field,
-/// and it declares a static <c>Default</c> that a consumer substitutes for the all-defaults instance, so no consumer re-derives a default.
+/// An options bag is a sealed record with no positional parameter list, whose members a host sets through <c>init</c> and never through a
+/// public setter or a public field, and it declares a static <c>Default</c> that a consumer substitutes for the all-defaults instance, so
+/// no consumer re-derives a default.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -25,14 +26,7 @@ public sealed class OptionsShapeGuardTests
 	private static readonly AllowList s_mutableMembers = new("options members that a host can assign after construction");
 
 	// An options record that declares no static Default, keyed "{path}: {type}".
-	private static readonly AllowList s_withoutDefault = new(
-		"options records without a Default",
-
-		(
-			"src/CodeKit/Nickelony.CodeKit.LanguageFeatures/Formatting/FormattingOptions.cs: FormattingOptions",
-			"The record keeps the LSP name, and its tab size and indentation choice are required constructor arguments, so no all-defaults instance exists."
-		)
-	);
+	private static readonly AllowList s_withoutDefault = new("options records without a Default");
 
 	[TestMethod]
 	public void AnOptionsTypeIsASealedRecord()
@@ -54,6 +48,26 @@ public sealed class OptionsShapeGuardTests
 		violations.AddRange(s_otherShapes.UnmatchedMessages(Guard));
 
 		Assert.IsEmpty(violations, "Options types:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
+	}
+
+	[TestMethod]
+	public void AnOptionsRecordHasNoPositionalParameterList()
+	{
+		List<string> violations = [];
+
+		foreach (
+			string offender in OptionsTypes()
+				.Where(type => IsSealedRecord(type.Type) && ((RecordDeclarationSyntax)type.Type).ParameterList is not null)
+				.Select(type => type.Key)
+				.Order(StringComparer.Ordinal)
+		)
+		{
+			violations.Add(
+				$"{offender} declares a positional parameter list. Declare init-only properties instead, because a parameter added later breaks a compiled caller. [{Guard}]"
+			);
+		}
+
+		Assert.IsEmpty(violations, "Options records:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
 	}
 
 	[TestMethod]

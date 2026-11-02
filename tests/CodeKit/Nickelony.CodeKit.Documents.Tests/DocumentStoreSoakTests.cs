@@ -26,7 +26,7 @@ public sealed class DocumentStoreSoakTests
 	private static readonly TimeSpan s_stepBudget = TimeSpan.FromSeconds(3);
 	private static readonly TimeSpan s_hangBound = TimeSpan.FromSeconds(30);
 
-	private static readonly DocumentOpenOptions s_openOptions = new([TextEncoding.Utf8], TestSnapshots.FileFormat);
+	private static readonly DocumentOpenOptions s_openOptions = new() { NoBomEncodings = [TextEncoding.Utf8], NewFileFormat = TestSnapshots.FileFormat };
 
 	public required TestContext TestContext { get; set; }
 

@@ -698,7 +698,8 @@ public sealed class DocumentStoreEncodingTests
 		Assert.IsFalse(File.Exists(destination));
 	}
 
-	private static DocumentOpenOptions OptionsOf(params TextEncoding[] candidates) => new(candidates, s_newFileFormat);
+	private static DocumentOpenOptions OptionsOf(params TextEncoding[] candidates) =>
+		new() { NoBomEncodings = candidates, NewFileFormat = s_newFileFormat };
 
 	private static DocumentReplaceRequest ReplaceRequest(DocumentSnapshot snapshot, string content) =>
 		new(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), content, snapshot.FileFormat);

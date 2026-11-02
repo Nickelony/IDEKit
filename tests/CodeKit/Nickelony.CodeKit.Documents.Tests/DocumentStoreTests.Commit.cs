@@ -631,7 +631,7 @@ public sealed partial class DocumentStoreTests
 
 		DocumentOpenResult opened = await store.OpenAsync(
 			documentPath,
-			new DocumentOpenOptions([TextEncoding.Utf8], new TextFileFormat(TextEncoding.Utf8, false, LineTerminatorStyle.Lf)),
+			new DocumentOpenOptions { NewFileFormat = new TextFileFormat(TextEncoding.Utf8, false, LineTerminatorStyle.Lf) },
 			TestContext.CancellationToken
 		);
 

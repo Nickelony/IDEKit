@@ -10,7 +10,7 @@ namespace Nickelony.CodeKit.Documents.Tests;
 [TestClass]
 public sealed class DocumentStoreReloadRaceTests
 {
-	private static readonly DocumentOpenOptions s_openOptions = new([TextEncoding.Utf8], TestSnapshots.FileFormat);
+	private static readonly DocumentOpenOptions s_openOptions = new() { NoBomEncodings = [TextEncoding.Utf8], NewFileFormat = TestSnapshots.FileFormat };
 
 	public required TestContext TestContext { get; set; }
 

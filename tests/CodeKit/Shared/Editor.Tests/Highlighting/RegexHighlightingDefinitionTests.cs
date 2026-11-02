@@ -35,7 +35,7 @@ public sealed partial class RegexHighlightingDefinitionTests
 		private readonly Func<IEnumerable<RegexHighlightingRule>> _buildRules;
 
 		public TestDefinition(string name, Func<IEnumerable<RegexHighlightingRule>> buildRules, Func<int>? cacheVersion = null)
-			: base(name, new RegexHighlightingDefinitionOptions(cacheVersion))
+			: base(name, new RegexHighlightingDefinitionOptions { CacheVersion = cacheVersion })
 		{
 			_buildRules = buildRules;
 		}
