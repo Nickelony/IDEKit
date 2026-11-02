@@ -119,9 +119,6 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 
 	public int StartCallCount => Volatile.Read(ref _startCallCount);
 
-	/// <inheritdoc/>
-	public Exception? LastStartupException { get; set; }
-
 	public int DisposeCallCount => Volatile.Read(ref _disposeCallCount);
 
 	/// <summary>
@@ -258,7 +255,7 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 	}
 
 	/// <inheritdoc/>
-	public async Task<bool> EnsureStartedAsync(CancellationToken cancellationToken)
+	public async Task<LanguageServerStartupResult> EnsureStartedAsync(CancellationToken cancellationToken)
 	{
 		cancellationToken.ThrowIfCancellationRequested();
 		ObjectDisposedException.ThrowIf(IsDisposed, this);
@@ -269,16 +266,16 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 		// While a handler is set, the attempt always runs it and activates a fresh generation when it succeeds,
 		// so a test can model an attempt that replaces the session even though the client reports ready.
 		if (IsReady && EnsureStartedAsyncHandler is null)
-			return true;
+			return LanguageServerStartupResult.Ready;
 
 		bool started = EnsureStartedAsyncHandler is null ? StartResult : await EnsureStartedAsyncHandler(cancellationToken).ConfigureAwait(false);
 
 		if (!started)
-			return false;
+			return LanguageServerStartupResult.NotReady;
 
 		ConnectionGeneration++;
 		IsReady = true;
-		return true;
+		return LanguageServerStartupResult.Ready;
 	}
 
 	/// <inheritdoc/>

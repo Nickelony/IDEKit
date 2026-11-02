@@ -92,8 +92,8 @@ provider's internal constructor.
   `workspace/didChangeWatchedFiles` are idempotent, and per-notification progress would need a new forwarding
   callback surface.
 - An `IOException` thrown by `ILanguageServerClient.EnsureStartedAsync` marks the connection unavailable
-  without a generation check. `LanguageServerClient` reports a startup failure by returning `false` and never
-  throws one, so only a custom client reaches that path.
+  without a generation check. `LanguageServerClient` reports a startup failure by returning a result that is not
+  ready and never throws one, so only a custom client reaches that path.
 - Hover reads its response through the tolerant `HoverResponseJsonConverter`, but rename reads
   `WorkspaceEditResponse` without a root converter, so a workspace-edit shape that the strict payload type
   rejects yields the fallback `null`. A tolerant root converter waits for a real server that sends such a

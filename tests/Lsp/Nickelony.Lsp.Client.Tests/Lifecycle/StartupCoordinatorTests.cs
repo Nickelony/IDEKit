@@ -17,19 +17,17 @@ public sealed class StartupCoordinatorTests
 		new(static (_, _) => Task.FromResult<ILanguageServerConnection>(null!));
 
 	/// <summary>
-	/// A coordinator whose gate another attempt holds, whose last attempt failed, and whose state has an active session that is not ready,
-	/// so a caller that waits at the gate can show what it leaves alone.
+	/// A coordinator whose gate another attempt holds and whose state has an active session that is not ready, so a caller that waits at the gate
+	/// can show what it leaves alone.
 	/// </summary>
 	private sealed class WaitingCallerScenario
 	{
 		public required ClientCollaboratorTestHost Host { get; init; }
 		public required RecordingLanguageServerTransport Transport { get; init; }
-		public required Exception FailureBeforeWait { get; init; }
 		public required ConnectionSession ActiveSession { get; init; }
 
 		public void AssertStartStateUntouched()
 		{
-			Assert.AreSame(FailureBeforeWait, Host.Startup.LastStartupException, "The failure of the attempt the caller waited behind is kept.");
 			Assert.AreSame(ActiveSession, Host.State.ActiveSession, "The active session is kept.");
 			Assert.AreEqual(0, ((RecordingLanguageServerConnection)ActiveSession.Connection).DisposeCount, "The active session is not disposed.");
 			Assert.AreEqual(1, Transport.ConnectCount, "A caller that waited at the gate opens no connection.");
@@ -41,9 +39,8 @@ public sealed class StartupCoordinatorTests
 		RecordingLanguageServerTransport transport = CreateTransportWithoutConnection();
 		ClientCollaboratorTestHost host = CreateHost(transport);
 
-		Assert.IsFalse(await host.Startup.EnsureStartedAsync(TestContext.CancellationToken).ConfigureAwait(false));
+		Assert.IsFalse((await host.Startup.EnsureStartedAsync(TestContext.CancellationToken).ConfigureAwait(false)).Succeeded);
 
-		Exception failure = host.Startup.LastStartupException ?? throw new AssertFailedException("The first attempt must fail.");
 		ConnectionSession activeSession = ConnectionSessionTestHelpers.CreateSessionWithoutJsonRpc(generation: 1, process: null);
 
 		host.State.SetActiveSession(activeSession);
@@ -54,20 +51,22 @@ public sealed class StartupCoordinatorTests
 		{
 			Host = host,
 			Transport = transport,
-			FailureBeforeWait = failure,
 			ActiveSession = activeSession,
 		};
 	}
 
 	[TestMethod]
-	public async Task EnsureStartedAsync_WhenTheClientIsReady_ReturnsTrueWithoutConnecting()
+	public async Task EnsureStartedAsync_WhenTheClientIsReady_ReturnsAReadyResultWithoutConnecting()
 	{
 		RecordingLanguageServerTransport transport = CreateTransportWithoutConnection();
 		ClientCollaboratorTestHost host = CreateHost(transport);
 
 		host.MakeReady(ConnectionSessionTestHelpers.CreateSessionWithoutJsonRpc(generation: 1, process: null));
 
-		Assert.IsTrue(await host.Startup.EnsureStartedAsync(TestContext.CancellationToken).ConfigureAwait(false));
+		LanguageServerStartupResult result = await host.Startup.EnsureStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.IsTrue(result.Succeeded);
+		Assert.IsNull(result.Failure);
 		Assert.AreEqual(0, transport.ConnectCount);
 	}
 
@@ -87,22 +86,23 @@ public sealed class StartupCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task EnsureStartedAsync_WhenTheTransportReturnsNoConnection_ReturnsFalseAndKeepsTheCause()
+	public async Task EnsureStartedAsync_WhenTheTransportReturnsNoConnection_ReturnsANotReadyResultWithTheCause()
 	{
 		ClientCollaboratorTestHost host = CreateHost(CreateTransportWithoutConnection());
 
-		Assert.IsFalse(await host.Startup.EnsureStartedAsync(TestContext.CancellationToken).ConfigureAwait(false));
+		LanguageServerStartupResult result = await host.Startup.EnsureStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
+		Assert.IsFalse(result.Succeeded);
 		Assert.IsFalse(host.State.IsReady);
 		Assert.IsNull(host.State.ActiveSession);
 
-		InvalidOperationException cause = Assert.IsInstanceOfType<InvalidOperationException>(host.Startup.LastStartupException);
+		InvalidOperationException cause = Assert.IsInstanceOfType<InvalidOperationException>(result.Failure);
 
 		Assert.Contains("returned no connection", cause.Message);
 	}
 
 	[TestMethod]
-	public async Task EnsureStartedAsync_WhenTheCallerCancelsWhileConnecting_ThrowsAndKeepsTheCancellation()
+	public async Task EnsureStartedAsync_WhenTheCallerCancelsWhileConnecting_ThrowsAndLeavesTheClientNotReady()
 	{
 		using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.CancellationToken);
 		var connectReached = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -117,14 +117,42 @@ public sealed class StartupCoordinatorTests
 		);
 
 		ClientCollaboratorTestHost host = CreateHost(transport);
-		Task<bool> startTask = host.Startup.EnsureStartedAsync(cancellation.Token);
+		Task<LanguageServerStartupResult> startTask = host.Startup.EnsureStartedAsync(cancellation.Token);
 
 		await connectReached.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 		await cancellation.CancelAsync().ConfigureAwait(false);
 
 		await Assert.ThrowsAsync<OperationCanceledException>(() => startTask).ConfigureAwait(false);
 
-		Assert.IsInstanceOfType<OperationCanceledException>(host.Startup.LastStartupException);
+		Assert.IsFalse(host.State.IsReady);
+	}
+
+	[TestMethod]
+	public async Task EnsureStartedAsync_WhenDisposalCancelsTheConnect_ReturnsANotReadyResultWithoutAFailure()
+	{
+		var connectReached = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		var transport = new RecordingLanguageServerTransport(
+			async (_, cancellationToken) =>
+			{
+				connectReached.SetResult();
+				await Task.Delay(Timeout.Infinite, cancellationToken).ConfigureAwait(false);
+				return null!;
+			}
+		);
+
+		ClientCollaboratorTestHost host = CreateHost(transport);
+		Task<LanguageServerStartupResult> startTask = host.Startup.EnsureStartedAsync(TestContext.CancellationToken);
+
+		await connectReached.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+
+		_ = host.Lifetime.BeginDisposeAsync(static () => Task.CompletedTask);
+		host.Lifetime.Cancel();
+
+		LanguageServerStartupResult result = await startTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.IsFalse(result.Succeeded);
+		Assert.IsNull(result.Failure, "A disposal that cancels the connect is no startup failure.");
 		Assert.IsFalse(host.State.IsReady);
 	}
 
@@ -134,7 +162,7 @@ public sealed class StartupCoordinatorTests
 		WaitingCallerScenario scenario = await CreateWaitingCallerScenarioAsync().ConfigureAwait(false);
 
 		using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.CancellationToken);
-		Task<bool> waitingTask = scenario.Host.Startup.EnsureStartedAsync(cancellation.Token);
+		Task<LanguageServerStartupResult> waitingTask = scenario.Host.Startup.EnsureStartedAsync(cancellation.Token);
 
 		Assert.IsFalse(waitingTask.IsCompleted, "The caller must be waiting at the gate.");
 
@@ -146,35 +174,39 @@ public sealed class StartupCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task EnsureStartedAsync_WhenTheLifetimeIsCanceledWhileWaitingForTheGate_ReturnsFalseAndLeavesTheStartStateAlone()
+	public async Task EnsureStartedAsync_WhenTheLifetimeIsCanceledWhileWaitingForTheGate_ReturnsANotReadyResultAndLeavesTheStartStateAlone()
 	{
 		WaitingCallerScenario scenario = await CreateWaitingCallerScenarioAsync().ConfigureAwait(false);
 
-		Task<bool> waitingTask = scenario.Host.Startup.EnsureStartedAsync(TestContext.CancellationToken);
+		Task<LanguageServerStartupResult> waitingTask = scenario.Host.Startup.EnsureStartedAsync(TestContext.CancellationToken);
 
 		Assert.IsFalse(waitingTask.IsCompleted, "The caller must be waiting at the gate.");
 
 		scenario.Host.Lifetime.Cancel();
 
-		Assert.IsFalse(await waitingTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false));
+		LanguageServerStartupResult result = await waitingTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.IsFalse(result.Succeeded);
+		Assert.IsNull(result.Failure, "A caller that waited at the gate has no attempt whose failure it could report.");
 
 		scenario.AssertStartStateUntouched();
 	}
 
 	[TestMethod]
-	public async Task EnsureStartedAsync_WhenTheGateIsDisposedAfterTheLifetimeIsCanceled_ReturnsFalseAndLeavesTheStartStateAlone()
+	public async Task EnsureStartedAsync_WhenTheGateIsDisposedAfterTheLifetimeIsCanceled_ReturnsANotReadyResultAndLeavesTheStartStateAlone()
 	{
 		WaitingCallerScenario scenario = await CreateWaitingCallerScenarioAsync().ConfigureAwait(false);
 
 		scenario.Host.Lifetime.Cancel();
 		scenario.Host.StartLock.Dispose();
 
-		Assert.IsFalse(
-			await scenario
-				.Host.Startup.EnsureStartedAsync(TestContext.CancellationToken)
-				.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)
-				.ConfigureAwait(false)
-		);
+		LanguageServerStartupResult result = await scenario
+			.Host.Startup.EnsureStartedAsync(TestContext.CancellationToken)
+			.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)
+			.ConfigureAwait(false);
+
+		Assert.IsFalse(result.Succeeded);
+		Assert.IsNull(result.Failure);
 
 		scenario.AssertStartStateUntouched();
 	}
@@ -253,7 +285,7 @@ public sealed class StartupCoordinatorTests
 			}
 		);
 
-		Assert.IsFalse(await host.Startup.EnsureStartedAsync(TestContext.CancellationToken).ConfigureAwait(false));
+		Assert.IsFalse((await host.Startup.EnsureStartedAsync(TestContext.CancellationToken).ConfigureAwait(false)).Succeeded);
 
 		Assert.IsFalse(activated, "A session created after the lifetime was canceled is never activated.");
 		Assert.IsNull(host.State.ActiveSession);
@@ -264,7 +296,7 @@ public sealed class StartupCoordinatorTests
 
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
-	public async Task EnsureStartedAsync_WhenTheServerProcessAlreadyExited_ReturnsFalseBeforeTheHandshake()
+	public async Task EnsureStartedAsync_WhenTheServerProcessAlreadyExited_ReturnsANotReadyResultBeforeTheHandshake()
 	{
 		using Process process = ProcessTestHelpers.StartProcessThatWritesToStandardError("exited");
 
@@ -286,7 +318,7 @@ public sealed class StartupCoordinatorTests
 			}
 		);
 
-		Assert.IsFalse(await host.Startup.EnsureStartedAsync(TestContext.CancellationToken).ConfigureAwait(false));
+		Assert.IsFalse((await host.Startup.EnsureStartedAsync(TestContext.CancellationToken).ConfigureAwait(false)).Succeeded);
 
 		Assert.IsFalse(handshakeStarted, "A server that exited during startup is reported before the handshake begins.");
 		Assert.IsNull(host.State.ActiveSession);

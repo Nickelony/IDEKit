@@ -25,7 +25,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceSymbolTests
 
 		LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
 
-		Assert.IsTrue(await client.EnsureStartedAsync(TestContext.CancellationToken));
+		Assert.IsTrue((await client.EnsureStartedAsync(TestContext.CancellationToken)).Succeeded);
 
 		return (client, provider);
 	}
@@ -716,7 +716,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceSymbolTests
 				// The server restarts: the new connection never minted the data of the symbol.
 				client.IsReady = false;
 
-				Assert.IsTrue(await client.EnsureStartedAsync(TestContext.CancellationToken));
+				Assert.IsTrue((await client.EnsureStartedAsync(TestContext.CancellationToken)).Succeeded);
 				Assert.IsGreaterThan(generation, client.ConnectionGeneration);
 
 				WorkspaceSymbol resolved = await ((IWorkspaceSymbolResolver)provider).ResolveAsync(listed, TestContext.CancellationToken);

@@ -13,15 +13,6 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// <summary>Indicates whether the language server finished initialization and can accept requests.</summary>
 	bool IsReady { get; }
 
-	/// <summary>
-	/// The exception observed by the most recent startup attempt, or <see langword="null"/> when that attempt succeeded or failed
-	/// without an exception.
-	/// </summary>
-	/// <remarks>
-	/// The value is cleared when a new startup attempt begins.
-	/// </remarks>
-	Exception? LastStartupException { get; }
-
 	/// <summary>The current connection generation for the active language-server session.</summary>
 	/// <remarks>
 	/// The value is <c>0</c> when no connection session is active. A session whose connection was marked unhealthy keeps its generation
@@ -92,12 +83,18 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// </summary>
 	/// <param name="cancellationToken">A token that can cancel startup.</param>
 	/// <returns>
-	/// <see langword="true"/> when the client is ready; otherwise, <see langword="false"/> when startup failed, was canceled by disposal,
-	/// or disposal completed while startup was in flight.
+	/// A ready result when the client is ready. Otherwise, a result that is not ready, which carries the exception of the attempt this call ran
+	/// and carries none when no exception ended the call, as when disposal ended it.
 	/// </returns>
-	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled before startup completes.</exception>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> is canceled before startup completes, whether the caller is waiting for another start or running its own.
+	/// </exception>
 	/// <exception cref="ObjectDisposedException">The client has been disposed.</exception>
-	Task<bool> EnsureStartedAsync(CancellationToken cancellationToken);
+	/// <remarks>
+	/// Concurrent calls take turns. A caller that waited behind a start that succeeded gets a ready result. A caller that waited behind a failed
+	/// start makes its own attempt and gets that attempt's result, so it never reports the failure of another caller's attempt.
+	/// </remarks>
+	Task<LanguageServerStartupResult> EnsureStartedAsync(CancellationToken cancellationToken);
 
 	/// <summary>Marks one specific connection generation unhealthy only when it is still the active generation.</summary>
 	/// <param name="connectionGeneration">The observed connection generation to invalidate.</param>

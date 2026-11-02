@@ -43,7 +43,7 @@ internal sealed class StartupFailureReporter
 	}
 
 	/// <summary>Logs one failed startup attempt and reports it to the host unless that persistence was reported already.</summary>
-	/// <param name="exception">The unexpected startup exception, or <see langword="null"/> for a reported false start result.</param>
+	/// <param name="exception">The unexpected startup exception, or <see langword="null"/> for a start that the client reported as not ready.</param>
 	/// <param name="consecutiveStartupFailures">The number of consecutive failed startup attempts, this one included.</param>
 	/// <param name="isPersistentFailure">Whether the failure is persistent for this provider instance.</param>
 	internal void ReportStartupFailure(Exception? exception, int consecutiveStartupFailures, bool isPersistentFailure)

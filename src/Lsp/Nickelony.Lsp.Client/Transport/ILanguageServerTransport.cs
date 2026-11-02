@@ -12,9 +12,9 @@ namespace Nickelony.Lsp.Client;
 /// it must release whatever it already created. After it returns, the client owns the connection and disposes it during teardown.
 /// </para>
 /// <para>
-/// A connection attempt that fails is reported by the client as a failed startup with the thrown
-/// exception exposed through <c>ILanguageServerClient.LastStartupException</c>, and the client's startup-failure log names the transport
-/// through its <see cref="object.ToString"/>. Implementations may run on a background thread during startup and must be thread-safe when one instance
+/// A connection attempt that fails is reported by the client as a failed startup, and the thrown exception is the
+/// <c>Failure</c> of the <c>LanguageServerStartupResult</c> that <c>ILanguageServerClient.EnsureStartedAsync</c> returns to the caller whose
+/// attempt it was. The client's startup-failure log names the transport through its <see cref="object.ToString"/>. Implementations may run on a background thread during startup and must be thread-safe when one instance
 /// is shared by several clients.
 /// </para>
 /// </remarks>

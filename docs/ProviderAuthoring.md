@@ -232,7 +232,7 @@ open/update, first workspace-change forwarding) through one serialized startup p
   it is `Starting` or `Failed`, or while an interrupted replay is pending, and the open is retried as the
   previous bullet describes. An update skipped this way is dropped, and the next update carries the content.
 - Consecutive-failure counting uses the hard failure threshold from `LanguageServerFeatureProviderOptions`,
-  where a false start result and an unexpected startup exception both count; once the latch engages, the
+  where a start that the client reports as not ready and an unexpected startup exception both count; once the latch engages, the
   reported failed state holds until the provider is recreated and is not downgraded by a later connection
   fault.
 

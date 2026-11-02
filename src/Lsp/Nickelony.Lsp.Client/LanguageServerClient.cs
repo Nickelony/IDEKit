@@ -21,14 +21,6 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 	public NegotiatedServerCapabilities NegotiatedCapabilities => Composition.State.Capabilities;
 
 	/// <inheritdoc/>
-	/// <remarks>
-	/// <see cref="EnsureStartedAsync"/> reports a startup failure by returning <see langword="false"/>; this property exposes
-	/// the cause for diagnostics instead of requiring a log scrape. It is cleared when a new startup attempt begins, so a later successful attempt
-	/// does not keep reporting an older failure.
-	/// </remarks>
-	public Exception? LastStartupException => Composition.Startup.LastStartupException;
-
-	/// <inheritdoc/>
 	public event EventHandler<ConnectionUnavailableEventArgs>? ConnectionUnavailable;
 
 	/// <inheritdoc/>
@@ -53,7 +45,8 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 	}
 
 	/// <inheritdoc/>
-	public Task<bool> EnsureStartedAsync(CancellationToken cancellationToken) => Composition.Startup.EnsureStartedAsync(cancellationToken);
+	public Task<LanguageServerStartupResult> EnsureStartedAsync(CancellationToken cancellationToken) =>
+		Composition.Startup.EnsureStartedAsync(cancellationToken);
 
 	/// <summary>Marks one specific connection generation unhealthy only when it is still the active generation.</summary>
 	/// <param name="connectionGeneration">

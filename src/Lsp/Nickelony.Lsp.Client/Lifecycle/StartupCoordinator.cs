@@ -7,10 +7,11 @@ namespace Nickelony.Lsp.Client;
 /// An attempt that is canceled, interrupted by disposal, times out or fails disposes the session it created and leaves the client not ready.
 /// </para>
 /// <para>
-/// A caller that waits at the gate has no attempt, so cancellation or disposal ends its wait and leaves the session and the recorded failure to the attempt that holds the gate.
+/// A caller that waits at the gate has no attempt, so cancellation or disposal ends its wait and leaves the session to the attempt that holds the gate.
 /// </para>
 /// <para>
-/// The coordinator keeps the failure of the most recent attempt for the diagnostic surface, and clears it when the next attempt begins.
+/// Each call returns the result of its own attempt: a caller that waited behind a start that succeeded gets a ready result, a caller that waited behind a failed start makes its own attempt,
+/// and the failure a result carries is never the failure of another caller's attempt.
 /// </para>
 /// </remarks>
 internal sealed class StartupCoordinator
@@ -30,9 +31,6 @@ internal sealed class StartupCoordinator
 	private readonly SessionTeardown _sessionTeardown;
 	private readonly StandardErrorReader _standardErrorReader;
 	private readonly HandshakeRunner _handshake;
-
-	// Written by startup attempts and read by the diagnostic surface.
-	private Exception? _lastStartupException;
 
 	/// <param name="context">The shared connection-collaborator context (state, logger, lifetime and workspace display text).</param>
 	/// <param name="options">The client options, which supply the initialize timeout.</param>
@@ -78,18 +76,15 @@ internal sealed class StartupCoordinator
 		_handshake = handshake;
 	}
 
-	/// <summary>The failure of the most recent startup attempt, or <see langword="null"/> when that attempt did not fail.</summary>
-	internal Exception? LastStartupException => Volatile.Read(ref _lastStartupException);
-
 	/// <summary>Starts the connection session when the client is not ready, and reports whether the client is ready afterwards.</summary>
 	/// <param name="cancellationToken">A token that can cancel the startup attempt.</param>
-	/// <returns><see langword="true"/> when the client is ready; otherwise, <see langword="false"/>.</returns>
-	internal async Task<bool> EnsureStartedAsync(CancellationToken cancellationToken)
+	/// <returns>The result of this call: ready, or not ready with the failure of the attempt this call ran.</returns>
+	internal async Task<LanguageServerStartupResult> EnsureStartedAsync(CancellationToken cancellationToken)
 	{
 		_throwIfDisposed(false);
 
 		if (_state.IsReady)
-			return true;
+			return LanguageServerStartupResult.Ready;
 
 		// Start the server-message dispatcher with the first startup attempt instead of from the constructor, so merely
 		// constructing a client does not leave a background loop running until disposal.
@@ -99,19 +94,19 @@ internal sealed class StartupCoordinator
 
 		CancellationToken effectiveCancellationToken = disposeAwareStartupCts.Token;
 
-		// A caller that waits here owns no attempt, so an interrupted wait leaves the active session and the recorded failure to
-		// the attempt that holds the gate. Disposal returns false because the teardown owns every session by then.
+		// A caller that waits here owns no attempt, so an interrupted wait leaves the active session to the attempt that
+		// holds the gate. Disposal returns a result that is not ready because the teardown owns every session by then.
 		try
 		{
 			await _startLock.WaitAsync(effectiveCancellationToken).ConfigureAwait(false);
 		}
 		catch (OperationCanceledException) when (_lifetime.Token.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
 		{
-			return false;
+			return LanguageServerStartupResult.NotReady;
 		}
 		catch (ObjectDisposedException) when (_lifetime.Token.IsCancellationRequested)
 		{
-			return false;
+			return LanguageServerStartupResult.NotReady;
 		}
 
 		// Everything from here on runs with the gate held, so the finally block releases it exactly once.
@@ -123,12 +118,9 @@ internal sealed class StartupCoordinator
 		{
 			_throwIfDisposed(false);
 
+			// A caller that waited behind a start that succeeded reports that session instead of replacing it.
 			if (_state.IsReady)
-				return true;
-
-			// The diagnostic surface reports only the most recent attempt; clear it under the start lock so a
-			// concurrent pair cannot leave an earlier attempt's failure in place after a later attempt succeeds.
-			Volatile.Write(ref _lastStartupException, null);
+				return LanguageServerStartupResult.Ready;
 
 			ConnectionSession? previousSession = _state.DetachActiveSession();
 
@@ -168,7 +160,7 @@ internal sealed class StartupCoordinator
 			if (_lifetime.IsDisposed || _lifetime.Token.IsCancellationRequested)
 			{
 				await _sessionTeardown.DisposeSessionAsync(session).ConfigureAwait(false);
-				return false;
+				return LanguageServerStartupResult.NotReady;
 			}
 
 			_sessionFactory.Configure(session);
@@ -181,7 +173,7 @@ internal sealed class StartupCoordinator
 			{
 				_sessionSupervisor.HandleProcessExited(session);
 				await _sessionSupervisor.DisposeActiveSessionAsync().ConfigureAwait(false);
-				return false;
+				return LanguageServerStartupResult.NotReady;
 			}
 
 			_sessionFactory.Start(session);
@@ -207,16 +199,14 @@ internal sealed class StartupCoordinator
 			if (!await _handshake.RunAsync(session, initializeTimeoutSource.Token, effectiveCancellationToken).ConfigureAwait(false))
 			{
 				await _sessionSupervisor.DisposeActiveSessionAsync().ConfigureAwait(false);
-				return false;
+				return LanguageServerStartupResult.NotReady;
 			}
 
-			return true;
+			return LanguageServerStartupResult.Ready;
 		}
 		catch (OperationCanceledException exception)
 			when (sessionActivated && initializeTimeout is { IsCancellationRequested: true } && !effectiveCancellationToken.IsCancellationRequested)
 		{
-			Volatile.Write(ref _lastStartupException, exception);
-
 			_logger.LogWarning(
 				"Language server connection generation {Generation} did not complete initialization within {TimeoutMs} ms for workspace '{Workspace}'; tearing down the session and leaving the client not ready.",
 				startedSession?.ConnectionGeneration ?? 0,
@@ -227,32 +217,26 @@ internal sealed class StartupCoordinator
 			_standardErrorReader.LogRecentContext(startedSession, "Initialization timeout");
 
 			await _sessionSupervisor.DisposeActiveSessionAsync().ConfigureAwait(false);
-			return false;
+			return LanguageServerStartupResult.Failed(exception);
 		}
-		catch (OperationCanceledException exception) when (cancellationToken.IsCancellationRequested)
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
-			Volatile.Write(ref _lastStartupException, exception);
-
 			if (!sessionActivated && startedSession is not null)
 				await _sessionTeardown.DisposeSessionAsync(startedSession).ConfigureAwait(false);
 
 			await _sessionSupervisor.DisposeActiveSessionAsync().ConfigureAwait(false);
 			throw;
 		}
-		catch (OperationCanceledException exception) when (_lifetime.IsDisposed)
+		catch (OperationCanceledException) when (_lifetime.IsDisposed)
 		{
-			Volatile.Write(ref _lastStartupException, exception);
-
 			if (!sessionActivated && startedSession is not null)
 				await _sessionTeardown.DisposeSessionAsync(startedSession).ConfigureAwait(false);
 
 			await _sessionSupervisor.DisposeActiveSessionAsync().ConfigureAwait(false);
-			return false;
+			return LanguageServerStartupResult.NotReady;
 		}
 		catch (Exception exception)
 		{
-			Volatile.Write(ref _lastStartupException, exception);
-
 			_logger.LogWarning(
 				exception,
 				"Failed to start the language server (transport={Transport}, workspace='{Workspace}', generation={Generation}, stage='{Stage}').",
@@ -268,7 +252,7 @@ internal sealed class StartupCoordinator
 				await _sessionTeardown.DisposeSessionAsync(startedSession).ConfigureAwait(false);
 
 			await _sessionSupervisor.DisposeActiveSessionAsync().ConfigureAwait(false);
-			return false;
+			return LanguageServerStartupResult.Failed(exception);
 		}
 		finally
 		{

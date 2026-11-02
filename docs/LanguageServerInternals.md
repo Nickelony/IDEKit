@@ -18,13 +18,14 @@ validated, and the client reaches them through it. A collaborator test builds th
 owner callbacks, so the wiring exists once. The collaborators call back into the client through delegates that read the
 client when they run, not while the composition is built.
 
-`StartupCoordinator` sequences one startup attempt. `EnsureStartedAsync` returns `true` at once for a ready client and
-starts no process. Otherwise it takes the single-permit start lock, and a caller that waits for the lock checks
-readiness again. When an earlier start succeeded, the waiting caller reuses that session. When the earlier start
-failed, the waiting caller starts its own attempt. An attempt that fails, is canceled or times out disposes the session
-it created, and the failure of the most recent attempt is `LastStartupException`. A caller that is canceled while it
-waits for the lock has no attempt, so it throws `OperationCanceledException` and leaves the active session and
-`LastStartupException` alone, and disposal ends such a wait with `false`.
+`StartupCoordinator` sequences one startup attempt. `EnsureStartedAsync` returns a ready `LanguageServerStartupResult`
+at once for a ready client and starts no process. Otherwise it takes the single-permit start lock, and a caller that
+waits for the lock checks readiness again. When an earlier start succeeded, the waiting caller reuses that session and
+gets a ready result. When the earlier start failed, the waiting caller starts its own attempt and gets that attempt's
+result, so a result never carries the failure of another caller's attempt. An attempt that fails, is canceled or times
+out disposes the session it created, and an attempt that failed with an exception returns it as the `Failure` of its
+result. A caller that is canceled while it waits for the lock has no attempt, so it throws `OperationCanceledException`
+and leaves the active session alone, and disposal ends such a wait with a result that is not ready and has no failure.
 
 `HandshakeRunner` completes the handshake of an activated session: the initialize request, the capability
 capture, the `initialized` notification, the host's session-start notifications, the settings push and the

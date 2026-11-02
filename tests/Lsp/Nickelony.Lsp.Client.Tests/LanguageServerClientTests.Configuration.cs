@@ -415,7 +415,7 @@ public sealed partial class LanguageServerClientTests
 
 		await using LanguageServerClient client = CreateScriptedStartupClient(attempts);
 
-		Task<bool> startTask = client.EnsureStartedAsync(CancellationToken.None);
+		Task<LanguageServerStartupResult> startTask = client.EnsureStartedAsync(CancellationToken.None);
 
 		ScriptedStartupAttempt attempt = await CompleteScriptedStartupAsync(
 				startTask,
@@ -446,7 +446,7 @@ public sealed partial class LanguageServerClientTests
 			new LanguageServerClientOptions { SettingsProvider = static () => null! }
 		);
 
-		Task<bool> startTask = client.EnsureStartedAsync(CancellationToken.None);
+		Task<LanguageServerStartupResult> startTask = client.EnsureStartedAsync(CancellationToken.None);
 
 		await TestPolling
 			.UntilAsync(() => attempts.Count > 0, TestPolling.DefaultTimeout, "Timed out waiting for the scripted startup attempt to begin.")
@@ -459,8 +459,10 @@ public sealed partial class LanguageServerClientTests
 
 		// The settings push is part of the handshake, so a provider that violates its non-null contract must fail
 		// the startup attempt with the contract exception instead of publishing readiness with a null payload.
-		Assert.IsFalse(await startTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false));
-		Assert.IsInstanceOfType<ArgumentNullException>(client.LastStartupException);
+		LanguageServerStartupResult result = await startTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.IsFalse(result.Succeeded);
+		Assert.IsInstanceOfType<ArgumentNullException>(result.Failure);
 		Assert.IsFalse(client.IsReady);
 	}
 }

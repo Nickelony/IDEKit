@@ -41,16 +41,16 @@ public sealed class LanguageServerClientRealProcessTests
 		{
 			// The dotnet host runs the compiled fake server, so process spawning, stream wiring, framing, and
 			// standard-error reader all run on real pipes in this test.
-			bool ready = await client
+			LanguageServerStartupResult result = await client
 				.EnsureStartedAsync(CancellationToken.None)
 				.WaitAsync(TimeSpan.FromSeconds(60), TestContext.CancellationToken)
 				.ConfigureAwait(false);
 
-			Assert.IsTrue(ready, $"The real process handshake should complete. Logs: {string.Join("; ", logger.Logs)}");
+			Assert.IsTrue(result.Succeeded, $"The real process handshake should complete. Logs: {string.Join("; ", logger.Logs)}");
 			Assert.IsTrue(client.IsReady);
 			Assert.AreEqual(1L, client.ConnectionGeneration);
 			Assert.AreEqual(TextDocumentSyncKind.None, client.NegotiatedCapabilities.TextDocumentSyncKind);
-			Assert.IsNull(client.LastStartupException);
+			Assert.IsNull(result.Failure);
 
 			await WaitForLogAsync(logger, "fake-server stderr marker", TimeSpan.FromSeconds(10)).ConfigureAwait(false);
 		}
@@ -94,15 +94,15 @@ public sealed class LanguageServerClientRealProcessTests
 		{
 			// The default options require text-document synchronization, so the server-advertised capability payload
 			// is what lets a default-options handshake succeed against the compiled fake server.
-			bool ready = await client
+			LanguageServerStartupResult result = await client
 				.EnsureStartedAsync(CancellationToken.None)
 				.WaitAsync(TimeSpan.FromSeconds(60), TestContext.CancellationToken)
 				.ConfigureAwait(false);
 
-			Assert.IsTrue(ready, $"The scripted-capability handshake should complete. Logs: {string.Join("; ", logger.Logs)}");
+			Assert.IsTrue(result.Succeeded, $"The scripted-capability handshake should complete. Logs: {string.Join("; ", logger.Logs)}");
 			Assert.IsTrue(client.IsReady);
 			Assert.AreEqual(TextDocumentSyncKind.Incremental, client.NegotiatedCapabilities.TextDocumentSyncKind);
-			Assert.IsNull(client.LastStartupException);
+			Assert.IsNull(result.Failure);
 		}
 		finally
 		{
@@ -139,14 +139,12 @@ public sealed class LanguageServerClientRealProcessTests
 
 		try
 		{
-			Assert.IsTrue(
-				await client
-					.EnsureStartedAsync(CancellationToken.None)
-					.WaitAsync(TimeSpan.FromSeconds(60), TestContext.CancellationToken)
-					.ConfigureAwait(false),
+			LanguageServerStartupResult startResult = await client
+				.EnsureStartedAsync(CancellationToken.None)
+				.WaitAsync(TimeSpan.FromSeconds(60), TestContext.CancellationToken)
+				.ConfigureAwait(false);
 
-				$"The handshake should complete before the round trip. Logs: {string.Join("; ", logger.Logs)}"
-			);
+			Assert.IsTrue(startResult.Succeeded, $"The handshake should complete before the round trip. Logs: {string.Join("; ", logger.Logs)}");
 
 			// The fake server answers this request over the real stdio pipes, so this proves a request/response round
 			// trip beyond the initialize handshake on the actual transport rather than a scripted one.
@@ -165,7 +163,7 @@ public sealed class LanguageServerClientRealProcessTests
 
 	[TestMethod]
 	[Timeout(180000, CooperativeCancellation = true)]
-	public async Task EnsureStartedAsync_WhenTheServerExitsBeforeTheHandshake_ReturnsFalseAndKeepsTheStandardErrorContext()
+	public async Task EnsureStartedAsync_WhenTheServerExitsBeforeTheHandshake_ReturnsANotReadyResultAndKeepsTheStandardErrorContext()
 	{
 		string fakeServerAssemblyPath = GetFakeServerAssemblyPath();
 
@@ -192,14 +190,14 @@ public sealed class LanguageServerClientRealProcessTests
 
 		try
 		{
-			bool ready = await client
+			LanguageServerStartupResult result = await client
 				.EnsureStartedAsync(CancellationToken.None)
 				.WaitAsync(TimeSpan.FromSeconds(60), TestContext.CancellationToken)
 				.ConfigureAwait(false);
 
-			Assert.IsFalse(ready);
+			Assert.IsFalse(result.Succeeded);
 			Assert.IsFalse(client.IsReady);
-			Assert.IsNotNull(client.LastStartupException);
+			Assert.IsNotNull(result.Failure);
 
 			// The crash output written before the exit must still be captured for diagnostics.
 			await WaitForLogAsync(logger, "fake-server exiting immediately by request", TimeSpan.FromSeconds(10)).ConfigureAwait(false);
@@ -211,7 +209,7 @@ public sealed class LanguageServerClientRealProcessTests
 	}
 
 	[TestMethod]
-	public async Task EnsureStartedAsync_WithMissingExecutable_ReturnsFalseAndReportsTheFailure()
+	public async Task EnsureStartedAsync_WithMissingExecutable_ReturnsANotReadyResultWithTheFailure()
 	{
 		string missingExecutablePath = Path.Combine(Path.GetTempPath(), $"missing-language-server-{Guid.NewGuid():N}.exe");
 		using var logger = new RecordingLogger(LogLevel.Debug);
@@ -225,14 +223,14 @@ public sealed class LanguageServerClientRealProcessTests
 
 		try
 		{
-			bool ready = await client
+			LanguageServerStartupResult result = await client
 				.EnsureStartedAsync(CancellationToken.None)
 				.WaitAsync(TimeSpan.FromSeconds(30), TestContext.CancellationToken)
 				.ConfigureAwait(false);
 
-			Assert.IsFalse(ready);
+			Assert.IsFalse(result.Succeeded);
 			Assert.IsFalse(client.IsReady);
-			Assert.IsNotNull(client.LastStartupException);
+			Assert.IsNotNull(result.Failure);
 		}
 		finally
 		{

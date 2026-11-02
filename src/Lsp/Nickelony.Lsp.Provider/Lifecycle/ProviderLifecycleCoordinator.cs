@@ -196,7 +196,7 @@ internal sealed class ProviderLifecycleCoordinator
 		}
 		catch (Exception exception)
 		{
-			// An unexpected startup exception counts like a false start result, so repeated failures still reach
+			// An unexpected startup exception counts like a start that the client reports as not ready, so repeated failures still reach
 			// the hard-failure latch instead of retrying forever; caller cancellation and disposal are handled
 			// above, and a fault observed while disposing is not a startup failure.
 			if (!_disposal.IsDisposed)
@@ -500,8 +500,8 @@ internal sealed class ProviderLifecycleCoordinator
 		CancellationToken cancellationToken
 	)
 	{
-		bool succeeded = await client.EnsureStartedAsync(cancellationToken).ConfigureAwait(false);
-		return (succeeded, succeeded ? client.ConnectionGeneration : 0);
+		LanguageServerStartupResult result = await client.EnsureStartedAsync(cancellationToken).ConfigureAwait(false);
+		return (result.Succeeded, result.Succeeded ? client.ConnectionGeneration : 0);
 	}
 
 	/// <summary>Replaces a resumed partial list with a complete capture when the start replaced the session the list was captured for.</summary>
@@ -607,7 +607,7 @@ internal sealed class ProviderLifecycleCoordinator
 	/// <summary>
 	/// Records one failed startup attempt: increments the consecutive-failure counter, transitions the provider state, and reports the failure.
 	/// </summary>
-	/// <param name="exception">The unexpected startup exception, or <see langword="null"/> for a reported false start result.</param>
+	/// <param name="exception">The unexpected startup exception, or <see langword="null"/> for a start that the client reported as not ready.</param>
 	/// <remarks>
 	/// A failed tracked-document replay is recorded
 	/// here as well, so a start that succeeds but cannot reopen the documents the replay still owes reaches the latch instead of reporting ready.

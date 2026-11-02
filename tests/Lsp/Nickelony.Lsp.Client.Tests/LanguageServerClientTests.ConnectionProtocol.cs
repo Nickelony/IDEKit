@@ -351,7 +351,7 @@ public sealed partial class LanguageServerClientTests
 			}
 		);
 
-		Task<bool> startTask = client.EnsureStartedAsync(startupCancellation.Token);
+		Task<LanguageServerStartupResult> startTask = client.EnsureStartedAsync(startupCancellation.Token);
 
 		await sessionActivated.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
 
@@ -388,7 +388,7 @@ public sealed partial class LanguageServerClientTests
 			}
 		);
 
-		Task<bool> startTask = client.EnsureStartedAsync(startupCancellation.Token);
+		Task<LanguageServerStartupResult> startTask = client.EnsureStartedAsync(startupCancellation.Token);
 
 		await sessionActivated.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
 

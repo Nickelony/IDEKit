@@ -63,7 +63,7 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	private static async Task<ScriptedStartupAttempt> CompleteScriptedStartupAsync(
-		Task<bool> startTask,
+		Task<LanguageServerStartupResult> startTask,
 		List<ScriptedStartupAttempt> attempts,
 		int attemptIndex,
 		string initializeResultJson
@@ -82,7 +82,7 @@ public sealed partial class LanguageServerClientTests
 
 		attempt.Responses.SetPayload(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, initializeResultJson));
 
-		Assert.IsTrue(await startTask.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false));
+		Assert.IsTrue((await startTask.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false)).Succeeded);
 
 		return attempt;
 	}
@@ -96,7 +96,7 @@ public sealed partial class LanguageServerClientTests
 	/// <param name="attemptIndex">The zero-based index of the attempt that must fail.</param>
 	/// <returns>The failed attempt.</returns>
 	private static async Task<ScriptedStartupAttempt> FailScriptedStartupAsync(
-		Task<bool> startTask,
+		Task<LanguageServerStartupResult> startTask,
 		List<ScriptedStartupAttempt> attempts,
 		int attemptIndex
 	)
@@ -112,7 +112,7 @@ public sealed partial class LanguageServerClientTests
 		// fails the handshake.
 		attempt.Responses.SetPayload(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, """{ "capabilities": { } }"""));
 
-		Assert.IsFalse(await startTask.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false));
+		Assert.IsFalse((await startTask.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false)).Succeeded);
 
 		return attempt;
 	}
@@ -124,7 +124,7 @@ public sealed partial class LanguageServerClientTests
 
 		using LanguageServerClient client = CreateScriptedStartupClient(attempts);
 
-		Task<bool> startTask = client.EnsureStartedAsync(CancellationToken.None);
+		Task<LanguageServerStartupResult> startTask = client.EnsureStartedAsync(CancellationToken.None);
 
 		ScriptedStartupAttempt attempt = await CompleteScriptedStartupAsync(
 				startTask,
@@ -179,7 +179,7 @@ public sealed partial class LanguageServerClientTests
 				}
 			);
 
-			Task<bool> startTask = client.EnsureStartedAsync(CancellationToken.None);
+			Task<LanguageServerStartupResult> startTask = client.EnsureStartedAsync(CancellationToken.None);
 
 			await TestPolling
 				.UntilAsync(() => attempts.Count > 0, TestPolling.DefaultTimeout, "Timed out waiting for the scripted startup attempt to begin.")
@@ -190,7 +190,7 @@ public sealed partial class LanguageServerClientTests
 
 			attempt.Responses.SetPayload(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, ReadyCapabilitiesJson));
 
-			Assert.IsFalse(await startTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false));
+			Assert.IsFalse((await startTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false)).Succeeded);
 			Assert.IsTrue(invalidated);
 			Assert.IsFalse(client.IsReady);
 			Assert.AreEqual(0L, client.ConnectionGeneration);
@@ -208,7 +208,7 @@ public sealed partial class LanguageServerClientTests
 
 		using LanguageServerClient client = CreateScriptedStartupClient(attempts);
 
-		Task<bool> firstStartTask = client.EnsureStartedAsync(CancellationToken.None);
+		Task<LanguageServerStartupResult> firstStartTask = client.EnsureStartedAsync(CancellationToken.None);
 
 		await CompleteScriptedStartupAsync(startTask: firstStartTask, attempts, attemptIndex: 0, initializeResultJson: ReadyCapabilitiesJson)
 			.ConfigureAwait(false);
@@ -219,7 +219,7 @@ public sealed partial class LanguageServerClientTests
 		Assert.IsTrue(client.TryMarkConnectionUnhealthy(client.ConnectionGeneration));
 		Assert.IsFalse(client.IsReady);
 
-		Task<bool> restartTask = client.EnsureStartedAsync(CancellationToken.None);
+		Task<LanguageServerStartupResult> restartTask = client.EnsureStartedAsync(CancellationToken.None);
 
 		await CompleteScriptedStartupAsync(startTask: restartTask, attempts, attemptIndex: 1, initializeResultJson: ReadyCapabilitiesJson)
 			.ConfigureAwait(false);
@@ -247,7 +247,7 @@ public sealed partial class LanguageServerClientTests
 
 		using LanguageServerClient client = CreateScriptedStartupClient(attempts, options);
 
-		Task<bool> startTask = client.EnsureStartedAsync(CancellationToken.None);
+		Task<LanguageServerStartupResult> startTask = client.EnsureStartedAsync(CancellationToken.None);
 
 		await CompleteScriptedStartupAsync(startTask, attempts, attemptIndex: 0, initializeResultJson: """{ "capabilities": { } }""")
 			.ConfigureAwait(false);
@@ -263,7 +263,7 @@ public sealed partial class LanguageServerClientTests
 
 		using LanguageServerClient client = CreateScriptedStartupClient(attempts);
 
-		Task<bool> startTask = client.EnsureStartedAsync(CancellationToken.None);
+		Task<LanguageServerStartupResult> startTask = client.EnsureStartedAsync(CancellationToken.None);
 
 		await TestPolling
 			.UntilAsync(() => attempts.Count > 0, TimeSpan.FromSeconds(5), "The scripted startup attempt should begin.")
@@ -274,7 +274,7 @@ public sealed partial class LanguageServerClientTests
 
 		attempt.Responses.SetPayload(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, """{ "capabilities": { "textDocumentSync": 0 } }"""));
 
-		Assert.IsFalse(await startTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false));
+		Assert.IsFalse((await startTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false)).Succeeded);
 		Assert.IsFalse(client.IsReady);
 		Assert.IsNull(client.Composition.State.ActiveSession);
 	}
@@ -392,14 +392,16 @@ public sealed partial class LanguageServerClientTests
 			}
 		);
 
-		Task<bool> startTask = client.EnsureStartedAsync(CancellationToken.None);
+		Task<LanguageServerStartupResult> startTask = client.EnsureStartedAsync(CancellationToken.None);
 
 		// The scripted server answers nothing, so the configured initialization timeout is the only bound on the
 		// startup attempt; the bounded wait fails red with a timeout instead of blocking forever when the
 		// initialize request stops honoring it.
-		Assert.IsFalse(await startTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false));
+		LanguageServerStartupResult result = await startTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.IsFalse(result.Succeeded);
 		Assert.IsFalse(client.IsReady);
-		Assert.IsNotNull(client.LastStartupException);
+		Assert.IsInstanceOfType<OperationCanceledException>(result.Failure);
 	}
 
 	[TestMethod]
@@ -409,7 +411,7 @@ public sealed partial class LanguageServerClientTests
 
 		using LanguageServerClient client = CreateScriptedStartupClient(attempts);
 
-		Task<bool> firstStartTask = client.EnsureStartedAsync(CancellationToken.None);
+		Task<LanguageServerStartupResult> firstStartTask = client.EnsureStartedAsync(CancellationToken.None);
 
 		// The first caller holds the startup gate by the time the scripted attempt exists, so the second caller is
 		// deterministically queued behind it rather than racing the transport connect.
@@ -417,14 +419,19 @@ public sealed partial class LanguageServerClientTests
 			.UntilAsync(() => attempts.Count == 1, TimeSpan.FromSeconds(5), "The first scripted attempt should begin.")
 			.ConfigureAwait(false);
 
-		Task<bool> secondStartTask = client.EnsureStartedAsync(CancellationToken.None);
+		Task<LanguageServerStartupResult> secondStartTask = client.EnsureStartedAsync(CancellationToken.None);
 
 		await CompleteScriptedStartupAsync(startTask: firstStartTask, attempts, attemptIndex: 0, initializeResultJson: ReadyCapabilitiesJson)
 			.ConfigureAwait(false);
 
 		// The queued caller observes the ready session the first caller published instead of opening a second
 		// connection, so exactly one initialize request reaches the server.
-		Assert.IsTrue(await secondStartTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false));
+		LanguageServerStartupResult secondResult = await secondStartTask
+			.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken)
+			.ConfigureAwait(false);
+
+		Assert.IsTrue(secondResult.Succeeded);
+		Assert.IsNull(secondResult.Failure);
 		Assert.HasCount(1, attempts);
 		Assert.AreEqual(1L, client.ConnectionGeneration);
 		Assert.AreEqual(1, CountSentMethods(attempts[0].Recording.GetWrittenText(), "initialize"));
@@ -448,14 +455,14 @@ public sealed partial class LanguageServerClientTests
 		);
 
 		// The first caller holds the startup gate and is parked before the initialize request, with its session already active.
-		Task<bool> firstStartTask = client.EnsureStartedAsync(CancellationToken.None);
+		Task<LanguageServerStartupResult> firstStartTask = client.EnsureStartedAsync(CancellationToken.None);
 
 		await gateReached.Task.WaitAsync(TestPolling.DefaultTimeout).ConfigureAwait(false);
 
-		Task<bool> keptWaiterStartTask = client.EnsureStartedAsync(CancellationToken.None);
+		Task<LanguageServerStartupResult> keptWaiterStartTask = client.EnsureStartedAsync(CancellationToken.None);
 
 		using var cancelWaiter = new CancellationTokenSource();
-		Task<bool> canceledWaiterStartTask = client.EnsureStartedAsync(cancelWaiter.Token);
+		Task<LanguageServerStartupResult> canceledWaiterStartTask = client.EnsureStartedAsync(cancelWaiter.Token);
 
 		Assert.IsFalse(canceledWaiterStartTask.IsCompleted, "The second caller must be waiting at the startup gate.");
 
@@ -463,16 +470,16 @@ public sealed partial class LanguageServerClientTests
 
 		await Assert.ThrowsAsync<OperationCanceledException>(() => canceledWaiterStartTask).ConfigureAwait(false);
 
-		Assert.IsNull(client.LastStartupException, "A caller that never held the gate has no attempt to report.");
-
 		releaseGate.SetResult();
 
 		await CompleteScriptedStartupAsync(startTask: firstStartTask, attempts, attemptIndex: 0, initializeResultJson: ReadyCapabilitiesJson)
 			.ConfigureAwait(false);
 
-		Assert.IsTrue(await keptWaiterStartTask.WaitAsync(TestPolling.DefaultTimeout).ConfigureAwait(false));
+		LanguageServerStartupResult keptResult = await keptWaiterStartTask.WaitAsync(TestPolling.DefaultTimeout).ConfigureAwait(false);
+
+		Assert.IsTrue(keptResult.Succeeded);
+		Assert.IsNull(keptResult.Failure);
 		Assert.IsTrue(client.IsReady);
-		Assert.IsNull(client.LastStartupException);
 		Assert.HasCount(1, attempts);
 		Assert.AreEqual(1L, client.ConnectionGeneration);
 	}
@@ -505,26 +512,79 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public async Task EnsureStartedAsync_AfterAFailedAttempt_ClearsTheLastStartupExceptionOnTheNextSuccessfulAttempt()
+	public async Task EnsureStartedAsync_AfterAFailedAttempt_ReportsNoFailureForTheNextSuccessfulAttempt()
 	{
 		List<ScriptedStartupAttempt> attempts = [];
 
 		using LanguageServerClient client = CreateScriptedStartupClient(attempts);
 
-		await FailScriptedStartupAsync(client.EnsureStartedAsync(CancellationToken.None), attempts, 0).ConfigureAwait(false);
+		Task<LanguageServerStartupResult> failedStartTask = client.EnsureStartedAsync(CancellationToken.None);
 
-		Assert.IsNotNull(client.LastStartupException);
+		await FailScriptedStartupAsync(failedStartTask, attempts, 0).ConfigureAwait(false);
 
-		await CompleteScriptedStartupAsync(
-				startTask: client.EnsureStartedAsync(CancellationToken.None),
-				attempts,
-				attemptIndex: 1,
-				initializeResultJson: ReadyCapabilitiesJson
-			)
+		LanguageServerStartupResult failedResult = await failedStartTask.ConfigureAwait(false);
+
+		Assert.IsNotNull(failedResult.Failure);
+
+		Task<LanguageServerStartupResult> retryStartTask = client.EnsureStartedAsync(CancellationToken.None);
+
+		await CompleteScriptedStartupAsync(startTask: retryStartTask, attempts, attemptIndex: 1, initializeResultJson: ReadyCapabilitiesJson)
 			.ConfigureAwait(false);
 
-		// The diagnostic surface reports only the most recent attempt, so a successful retry clears the failure.
-		Assert.IsNull(client.LastStartupException);
+		// A result reports its own call, so the successful retry carries no failure and the failed result keeps its own.
+		Assert.IsNull((await retryStartTask.ConfigureAwait(false)).Failure);
+		Assert.IsNotNull(failedResult.Failure);
+	}
+
+	[TestMethod]
+	public async Task EnsureStartedAsync_WhenTwoCallersStartsFailDifferently_EachCallerSeesItsOwnFailure()
+	{
+		var firstFailure = new InvalidOperationException("The first attempt failed.");
+		var secondFailure = new IOException("The second attempt failed.");
+		var firstConnectReached = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var releaseFirstConnect = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		int connectCount = 0;
+
+		var transport = new RecordingLanguageServerTransport(
+			async (_, _) =>
+			{
+				if (Interlocked.Increment(ref connectCount) != 1)
+					throw secondFailure;
+
+				firstConnectReached.SetResult();
+				await releaseFirstConnect.Task.ConfigureAwait(false);
+
+				throw firstFailure;
+			}
+		);
+
+		using var client = new LanguageServerClient(
+			workspaceRootDirectoryPaths: [TestPaths.Root],
+			transport,
+			hooks: null,
+			options: s_defaultClientOptions
+		);
+
+		Task<LanguageServerStartupResult> firstStartTask = client.EnsureStartedAsync(CancellationToken.None);
+
+		await firstConnectReached.Task.WaitAsync(TestPolling.DefaultTimeout).ConfigureAwait(false);
+
+		// The first caller holds the startup gate while it connects, so the second caller queues behind it.
+		Task<LanguageServerStartupResult> secondStartTask = client.EnsureStartedAsync(CancellationToken.None);
+
+		Assert.IsFalse(secondStartTask.IsCompleted, "The second caller must be waiting at the startup gate.");
+
+		releaseFirstConnect.SetResult();
+
+		LanguageServerStartupResult firstResult = await firstStartTask.WaitAsync(TestPolling.DefaultTimeout).ConfigureAwait(false);
+		LanguageServerStartupResult secondResult = await secondStartTask.WaitAsync(TestPolling.DefaultTimeout).ConfigureAwait(false);
+
+		// A caller that waited behind a failed start makes its own attempt and reports that attempt's failure, not the earlier one.
+		Assert.IsFalse(firstResult.Succeeded);
+		Assert.AreSame(firstFailure, firstResult.Failure);
+		Assert.IsFalse(secondResult.Succeeded);
+		Assert.AreSame(secondFailure, secondResult.Failure);
+		Assert.AreEqual(2, transport.ConnectCount);
 	}
 
 	[TestMethod]

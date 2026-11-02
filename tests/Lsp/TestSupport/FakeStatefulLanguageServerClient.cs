@@ -70,12 +70,6 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	public long ConnectionGeneration { get; private set; }
 	public bool StartResult { get; set; } = true;
 
-	/// <summary>
-	/// The exception observed by the most recent startup attempt, or <see langword="null"/> when that attempt succeeded, returned a failed result,
-	/// or has not run yet. The value is cleared when a new startup attempt begins, mirroring the real client contract.
-	/// </summary>
-	public Exception? LastStartupException { get; private set; }
-
 	public JsonElement CodeActionResponse { get; set; }
 	public JsonElement CodeActionResolveResponse { get; set; }
 
@@ -213,43 +207,31 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 
 	public event EventHandler<ConnectionUnavailableEventArgs>? ConnectionUnavailable;
 
-	public async Task<bool> EnsureStartedAsync(CancellationToken cancellationToken)
+	public async Task<LanguageServerStartupResult> EnsureStartedAsync(CancellationToken cancellationToken)
 	{
 		ThrowIfDisposed();
 		StartCallCount++;
 		StartCancellationTokenCanBeCanceled.Add(cancellationToken.CanBeCanceled);
 
-		// Mirrors the real client contract: each attempt clears the previous diagnostic, and a throwing
-		// attempt records the exception it observed; a plain failed result leaves it null.
-		LastStartupException = null;
+		TaskCompletionSource<bool>? startGate = _startGate;
 
-		try
+		if (startGate is not null)
+			await startGate.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
+
+		if (FailStartWhenCancellationRequested && cancellationToken.IsCancellationRequested)
+			throw new OperationCanceledException(cancellationToken);
+
+		IsReady = StartResult;
+
+		if (StartResult)
 		{
-			TaskCompletionSource<bool>? startGate = _startGate;
-
-			if (startGate is not null)
-				await startGate.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
-
-			if (FailStartWhenCancellationRequested && cancellationToken.IsCancellationRequested)
-				throw new OperationCanceledException(cancellationToken);
-
-			IsReady = StartResult;
-
-			if (StartResult)
-			{
-				ConnectionGeneration = ++_lastIssuedConnectionGeneration;
-				_capabilitySnapshotPublished = true;
-			}
-
-			BeforeReturningStartResult?.Invoke();
-
-			return StartResult;
+			ConnectionGeneration = ++_lastIssuedConnectionGeneration;
+			_capabilitySnapshotPublished = true;
 		}
-		catch (Exception exception)
-		{
-			LastStartupException = exception;
-			throw;
-		}
+
+		BeforeReturningStartResult?.Invoke();
+
+		return StartResult ? LanguageServerStartupResult.Ready : LanguageServerStartupResult.NotReady;
 	}
 
 	private void MarkConnectionUnhealthy()

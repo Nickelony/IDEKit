@@ -225,7 +225,9 @@ the shape differs.
     distinguish an unknown capability from an unsupported one.
 - **Sends are concurrent.**
   - `SendRequestAsync`, `SendNotificationAsync` and `PushSettingsAsync` may be called concurrently.
-  - `EnsureStartedAsync` serializes concurrent startup attempts.
+  - `EnsureStartedAsync` serializes concurrent startup attempts, and each caller gets the
+    `LanguageServerStartupResult` of its own call. A caller that waited behind a start that succeeded gets a ready
+    result, and one that waited behind a failed start makes its own attempt and reads that attempt's `Failure`.
 - **The client never restarts itself.**
   - A connection failure marks the current connection unhealthy and raises `ConnectionUnavailable`
     (reporting the generation that was active immediately before the loss).
@@ -246,7 +248,7 @@ the shape differs.
     because the connection stays usable, so the connection `catch` does not cover it.
   - A send that races disposal either throws `ObjectDisposedException` or surfaces as
     `LanguageServerConnectionUnavailableException` when the connection is torn down mid-send;
-    `EnsureStartedAsync` returns `false` when disposal wins after its entry check.
+    `EnsureStartedAsync` returns a result that is not ready when disposal wins after its entry check.
 - **Disposal and event delivery.**
   - `Dispose` and `DisposeAsync` share one teardown driven by a single `DisposeWaitTimeout` budget
     (later stages are skipped once it is exhausted); only the first caller performs it and every

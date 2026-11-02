@@ -219,13 +219,13 @@ public sealed partial class LanguageServerClientTests
 
 		try
 		{
-			Task<bool> startTask = client.EnsureStartedAsync(CancellationToken.None);
+			Task<LanguageServerStartupResult> startTask = client.EnsureStartedAsync(CancellationToken.None);
 
 			// EnsureStartedAsync runs synchronously up to the startup-gate wait, so disposal here deterministically races a
 			// blocked startup attempt without an extra delay.
 			client.Dispose();
 
-			Assert.IsFalse(await startTask.ConfigureAwait(false));
+			Assert.IsFalse((await startTask.ConfigureAwait(false)).Succeeded);
 		}
 		finally
 		{
@@ -314,7 +314,7 @@ public sealed partial class LanguageServerClientTests
 			logger: logger.CreateLogger<LanguageServerClient>()
 		);
 
-		Task<bool> startTask = client.EnsureStartedAsync(CancellationToken.None);
+		Task<LanguageServerStartupResult> startTask = client.EnsureStartedAsync(CancellationToken.None);
 
 		await processStarted.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
 
@@ -323,7 +323,7 @@ public sealed partial class LanguageServerClientTests
 		Task disposeTask = client.DisposeAsync().AsTask();
 		allowStartupToContinue.TrySetResult(true);
 
-		Assert.IsFalse(await startTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false));
+		Assert.IsFalse((await startTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false)).Succeeded);
 		Assert.IsNotNull(startedProcessId);
 		Assert.IsTrue(await ProcessTestHelpers.WaitForProcessExitAsync(startedProcessId.Value).ConfigureAwait(false));
 
@@ -351,12 +351,12 @@ public sealed partial class LanguageServerClientTests
 			logger: logger.CreateLogger<LanguageServerClient>()
 		);
 
-		bool started = await client.EnsureStartedAsync(CancellationToken.None).ConfigureAwait(false);
+		LanguageServerStartupResult result = await client.EnsureStartedAsync(CancellationToken.None).ConfigureAwait(false);
 
-		Assert.IsFalse(started);
+		Assert.IsFalse(result.Succeeded);
 		Assert.IsFalse(client.IsReady);
 		Assert.IsNull(client.Composition.State.ActiveSession);
-		Assert.AreSame(expectedException, client.LastStartupException);
+		Assert.AreSame(expectedException, result.Failure);
 
 		Assert.Contains(
 			log =>
@@ -400,7 +400,7 @@ public sealed partial class LanguageServerClientTests
 			logger: logger.CreateLogger<LanguageServerClient>()
 		);
 
-		Task<bool> startTask = client.EnsureStartedAsync(startupCancellation.Token);
+		Task<LanguageServerStartupResult> startTask = client.EnsureStartedAsync(startupCancellation.Token);
 
 		await processStarted.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
 
@@ -451,13 +451,13 @@ public sealed partial class LanguageServerClientTests
 			logger: logger.CreateLogger<LanguageServerClient>()
 		);
 
-		Task<bool> startTask = client.EnsureStartedAsync(CancellationToken.None);
+		Task<LanguageServerStartupResult> startTask = client.EnsureStartedAsync(CancellationToken.None);
 
 		await processStarted.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
 
 		client.Dispose();
 
-		Assert.IsFalse(await startTask.ConfigureAwait(false));
+		Assert.IsFalse((await startTask.ConfigureAwait(false)).Succeeded);
 		Assert.IsNotNull(startedProcessId);
 		Assert.IsTrue(await ProcessTestHelpers.WaitForProcessExitAsync(startedProcessId.Value).ConfigureAwait(false));
 		Assert.IsFalse(client.IsReady);
@@ -786,7 +786,7 @@ public sealed partial class LanguageServerClientTests
 			}
 		);
 
-		Task<bool> startTask = client.EnsureStartedAsync(startupCancellation.Token);
+		Task<LanguageServerStartupResult> startTask = client.EnsureStartedAsync(startupCancellation.Token);
 
 		await sessionActivated.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
 
@@ -827,13 +827,13 @@ public sealed partial class LanguageServerClientTests
 			}
 		);
 
-		Task<bool> startTask = client.EnsureStartedAsync(CancellationToken.None);
+		Task<LanguageServerStartupResult> startTask = client.EnsureStartedAsync(CancellationToken.None);
 
 		await initializeStarted.Task.WaitAsync(TimeSpan.FromSeconds(1), TestContext.CancellationToken).ConfigureAwait(false);
 
-		bool started = await startTask.ConfigureAwait(false);
+		LanguageServerStartupResult result = await startTask.ConfigureAwait(false);
 
-		Assert.IsFalse(started);
+		Assert.IsFalse(result.Succeeded);
 		Assert.IsFalse(client.IsReady);
 
 		Assert.Contains(
@@ -1070,13 +1070,13 @@ public sealed partial class LanguageServerClientTests
 				}
 			);
 
-			Task<bool> startTask = client.EnsureStartedAsync(CancellationToken.None);
+			Task<LanguageServerStartupResult> startTask = client.EnsureStartedAsync(CancellationToken.None);
 
 			await sessionActivated.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
 
 			await client.DisposeAsync().ConfigureAwait(false);
 
-			Assert.IsFalse(await startTask.ConfigureAwait(false));
+			Assert.IsFalse((await startTask.ConfigureAwait(false)).Succeeded);
 			Assert.IsFalse(client.IsReady);
 			Assert.ThrowsExactly<ObjectDisposedException>(() => client.Composition.StartLock.Wait(0, TestContext.CancellationToken));
 

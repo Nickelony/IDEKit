@@ -181,7 +181,7 @@ code shares, and any other verb keeps its plain English meaning.
 | `Classify` | maps a failure or an input to its code or its kind | the code or the kind |
 | `Describe` | writes the text of a message about its input | a string, or `null` when there is nothing to describe |
 | `Report` | reports a failure or a status to its log, event or status surface, as a `...Reporter` does | nothing, or the task that completes once it is reported |
-| `Ensure` | makes a condition hold when it does not yet, or throws when it does not hold, as the BCL's `EnsureSuccessStatusCode` does, and is safe to call again; `Ensure...StartedAsync` starts a run if needed and is safe when it is running | nothing, the ensured value, or whether the condition holds |
+| `Ensure` | makes a condition hold when it does not yet, or throws when it does not hold, as the BCL's `EnsureSuccessStatusCode` does, and is safe to call again; `Ensure...StartedAsync` starts a run if needed and is safe when it is running | nothing, the ensured value, whether the condition holds, or a result that says so and carries the failure of the attempt (`LanguageServerStartupResult`) |
 | `ThrowIf` | throws when the condition holds, as the BCL's `ObjectDisposedException.ThrowIf` does | nothing |
 | `Start` | starts a run once; a caller that may find it running calls `Ensure...StartedAsync` instead | nothing, or what it started: a handle, a session, a result or the task of its background work |
 | `Try` | does work that can decline, and says whether it did | `bool`, or `Task<bool>` or `ValueTask<bool>` when it is asynchronous; a synchronous one passes any value through `out` |

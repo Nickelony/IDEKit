@@ -13,9 +13,8 @@ Nickelony.Lsp.Client.ILanguageServerClient.ConnectionGeneration.get -> long
 Nickelony.Lsp.Client.ILanguageServerClient.ConnectionUnavailable -> System.EventHandler<Nickelony.Lsp.Client.ConnectionUnavailableEventArgs!>?
 Nickelony.Lsp.Client.ILanguageServerClient.DiagnosticRefreshRequested -> System.EventHandler?
 Nickelony.Lsp.Client.ILanguageServerClient.DiagnosticsPublished -> System.EventHandler<Nickelony.Lsp.Client.DiagnosticsPublishedEventArgs!>?
-Nickelony.Lsp.Client.ILanguageServerClient.EnsureStartedAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Nickelony.Lsp.Client.ILanguageServerClient.EnsureStartedAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Client.LanguageServerStartupResult!>!
 Nickelony.Lsp.Client.ILanguageServerClient.IsReady.get -> bool
-Nickelony.Lsp.Client.ILanguageServerClient.LastStartupException.get -> System.Exception?
 Nickelony.Lsp.Client.ILanguageServerClient.NegotiatedCapabilities.get -> Nickelony.Lsp.Client.NegotiatedServerCapabilities!
 Nickelony.Lsp.Client.ILanguageServerClient.PushSettingsAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Nickelony.Lsp.Client.ILanguageServerClient.SemanticTokensRefreshRequested -> System.EventHandler?
@@ -35,10 +34,9 @@ Nickelony.Lsp.Client.LanguageServerClient.DiagnosticRefreshRequested -> System.E
 Nickelony.Lsp.Client.LanguageServerClient.DiagnosticsPublished -> System.EventHandler<Nickelony.Lsp.Client.DiagnosticsPublishedEventArgs!>?
 Nickelony.Lsp.Client.LanguageServerClient.Dispose() -> void
 Nickelony.Lsp.Client.LanguageServerClient.DisposeAsync() -> System.Threading.Tasks.ValueTask
-Nickelony.Lsp.Client.LanguageServerClient.EnsureStartedAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Nickelony.Lsp.Client.LanguageServerClient.EnsureStartedAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Client.LanguageServerStartupResult!>!
 Nickelony.Lsp.Client.LanguageServerClient.IsReady.get -> bool
 Nickelony.Lsp.Client.LanguageServerClient.LanguageServerClient(System.Collections.Generic.IReadOnlyList<string!>! workspaceRootDirectoryPaths, Nickelony.Lsp.Client.ILanguageServerTransport! transport, Nickelony.Lsp.Client.LanguageServerClientHooks? hooks = null, Nickelony.Lsp.Client.LanguageServerClientOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
-Nickelony.Lsp.Client.LanguageServerClient.LastStartupException.get -> System.Exception?
 Nickelony.Lsp.Client.LanguageServerClient.NegotiatedCapabilities.get -> Nickelony.Lsp.Client.NegotiatedServerCapabilities!
 Nickelony.Lsp.Client.LanguageServerClient.PushSettingsAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Nickelony.Lsp.Client.LanguageServerClient.SemanticTokensRefreshRequested -> System.EventHandler?
@@ -96,6 +94,9 @@ Nickelony.Lsp.Client.LanguageServerConnectionUnavailableException.LanguageServer
 Nickelony.Lsp.Client.LanguageServerRequestRejectedException
 Nickelony.Lsp.Client.LanguageServerRequestRejectedException.ErrorCode.get -> int
 Nickelony.Lsp.Client.LanguageServerRequestRejectedException.LanguageServerRequestRejectedException(int errorCode, string? message, System.Exception? innerException) -> void
+Nickelony.Lsp.Client.LanguageServerStartupResult
+Nickelony.Lsp.Client.LanguageServerStartupResult.Failure.get -> System.Exception?
+Nickelony.Lsp.Client.LanguageServerStartupResult.Succeeded.get -> bool
 Nickelony.Lsp.Client.NegotiatedServerCapabilities
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.<Clone>$() -> Nickelony.Lsp.Client.NegotiatedServerCapabilities!
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.CompletionTriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<string!>!
@@ -188,6 +189,9 @@ static Nickelony.Lsp.Client.LanguageServerClientOptions.operator !=(Nickelony.Ls
 static Nickelony.Lsp.Client.LanguageServerClientOptions.operator ==(Nickelony.Lsp.Client.LanguageServerClientOptions? left, Nickelony.Lsp.Client.LanguageServerClientOptions? right) -> bool
 static Nickelony.Lsp.Client.LanguageServerConnectRequest.operator !=(Nickelony.Lsp.Client.LanguageServerConnectRequest? left, Nickelony.Lsp.Client.LanguageServerConnectRequest? right) -> bool
 static Nickelony.Lsp.Client.LanguageServerConnectRequest.operator ==(Nickelony.Lsp.Client.LanguageServerConnectRequest? left, Nickelony.Lsp.Client.LanguageServerConnectRequest? right) -> bool
+static Nickelony.Lsp.Client.LanguageServerStartupResult.Failed(System.Exception! failure) -> Nickelony.Lsp.Client.LanguageServerStartupResult!
+static Nickelony.Lsp.Client.LanguageServerStartupResult.NotReady.get -> Nickelony.Lsp.Client.LanguageServerStartupResult!
+static Nickelony.Lsp.Client.LanguageServerStartupResult.Ready.get -> Nickelony.Lsp.Client.LanguageServerStartupResult!
 static Nickelony.Lsp.Client.NegotiatedServerCapabilities.None.get -> Nickelony.Lsp.Client.NegotiatedServerCapabilities!
 static Nickelony.Lsp.Client.NegotiatedServerCapabilities.operator !=(Nickelony.Lsp.Client.NegotiatedServerCapabilities? left, Nickelony.Lsp.Client.NegotiatedServerCapabilities? right) -> bool
 static Nickelony.Lsp.Client.NegotiatedServerCapabilities.operator ==(Nickelony.Lsp.Client.NegotiatedServerCapabilities? left, Nickelony.Lsp.Client.NegotiatedServerCapabilities? right) -> bool

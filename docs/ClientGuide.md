@@ -300,5 +300,6 @@ A malformed protocol payload follows a per-feature tolerance policy:
 - **Completion snippets stay raw.** The client forwards `insertTextFormat` and the snippet text untouched, so
   tabstop expansion stays the consuming host's commit-time concern.
 - **`ConnectionUnavailable` reports only the lost generation.** A runtime connection loss exposes no cause. A
-  startup failure is exposed through `LastStartupException`.
+  startup failure is the `Failure` of the `LanguageServerStartupResult` that `EnsureStartedAsync` returns to the
+  caller whose attempt failed.
 - **`EnsureStartedAsync` requires a cancellation token.** No overload without one exists.

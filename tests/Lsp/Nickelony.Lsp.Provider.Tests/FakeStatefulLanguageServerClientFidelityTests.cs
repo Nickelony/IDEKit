@@ -12,7 +12,7 @@ public sealed class FakeStatefulLanguageServerClientFidelityTests
 	{
 		using var client = new FakeStatefulLanguageServerClient { SupportsSemanticTokensFull = true };
 
-		Assert.IsTrue(await client.EnsureStartedAsync(CancellationToken.None));
+		Assert.IsTrue((await client.EnsureStartedAsync(CancellationToken.None)).Succeeded);
 		Assert.IsTrue(client.IsReady);
 		Assert.IsTrue(client.NegotiatedCapabilities.SupportsSemanticTokensFull);
 		Assert.AreEqual(TextDocumentSyncKind.Incremental, client.NegotiatedCapabilities.TextDocumentSyncKind);
@@ -31,7 +31,7 @@ public sealed class FakeStatefulLanguageServerClientFidelityTests
 	{
 		using var client = new FakeStatefulLanguageServerClient { ThrowIOExceptionOnNextDidChange = true };
 
-		Assert.IsTrue(await client.EnsureStartedAsync(CancellationToken.None));
+		Assert.IsTrue((await client.EnsureStartedAsync(CancellationToken.None)).Succeeded);
 		Assert.IsTrue(client.IsReady);
 
 		bool threw = false;
@@ -66,7 +66,7 @@ public sealed class FakeStatefulLanguageServerClientFidelityTests
 
 		Assert.IsEmpty(client.GetSentMethodNames());
 
-		Assert.IsTrue(await client.EnsureStartedAsync(CancellationToken.None));
+		Assert.IsTrue((await client.EnsureStartedAsync(CancellationToken.None)).Succeeded);
 
 		await client.PushSettingsAsync(CancellationToken.None);
 
@@ -80,7 +80,7 @@ public sealed class FakeStatefulLanguageServerClientFidelityTests
 	{
 		using var client = new FakeStatefulLanguageServerClient { ThrowIOExceptionOnNextRequestMethod = "textDocument/hover" };
 
-		Assert.IsTrue(await client.EnsureStartedAsync(CancellationToken.None));
+		Assert.IsTrue((await client.EnsureStartedAsync(CancellationToken.None)).Succeeded);
 
 		long generation = client.ConnectionGeneration;
 		int unavailableCount = 0;
@@ -115,7 +115,7 @@ public sealed class FakeStatefulLanguageServerClientFidelityTests
 	{
 		using var client = new FakeStatefulLanguageServerClient();
 
-		Assert.IsTrue(await client.EnsureStartedAsync(CancellationToken.None));
+		Assert.IsTrue((await client.EnsureStartedAsync(CancellationToken.None)).Succeeded);
 
 		// No JSON payload is configured for this method, so the fake must fail loudly instead of fabricating an
 		// empty JsonElement response that would silently look like a valid server answer.

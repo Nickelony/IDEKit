@@ -22,12 +22,12 @@ public sealed partial class LanguageServerClientTests
 
 		try
 		{
-			Task<bool> startTask = client.EnsureStartedAsync(CancellationToken.None);
+			Task<LanguageServerStartupResult> startTask = client.EnsureStartedAsync(CancellationToken.None);
 
 			int requestId = await WaitForRequestIdAsync(serverInputStream).ConfigureAwait(false);
 			serverOutputStream.SetPayload(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, ReadyCapabilitiesJson));
 
-			Assert.IsTrue(await startTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false));
+			Assert.IsTrue((await startTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false)).Succeeded);
 			Assert.IsTrue(client.IsReady);
 			Assert.AreEqual(1L, client.ConnectionGeneration);
 
@@ -107,7 +107,7 @@ public sealed partial class LanguageServerClientTests
 			logger: logger.CreateLogger<LanguageServerClient>()
 		);
 
-		Assert.IsFalse(await client.EnsureStartedAsync(CancellationToken.None).ConfigureAwait(false));
+		Assert.IsFalse((await client.EnsureStartedAsync(CancellationToken.None).ConfigureAwait(false)).Succeeded);
 
 		// The client knows no executable; the stdio transport names its own, so the failure log still says which server failed.
 		Assert.Contains(
