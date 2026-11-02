@@ -223,6 +223,17 @@ public sealed class KeyBindingContextScenarioTests
 	}
 
 	[TestMethod]
+	public void IsChordPrefix_AlwaysActiveRepeatingChordThatAContextOverrideShadows_IsNotOfferedThatCommandInThatContext()
+	{
+		KeyBindingService service = CreateShadowedChordService(repeatsTheStroke: true);
+
+		Assert.IsFalse(service.IsChordPrefix(ChordPrefix, GeometryContext, command => command == TestCommand.SaveAll));
+		Assert.IsTrue(service.IsChordPrefix(ChordPrefix, GeometryContext, command => command == TestCommand.Find));
+		Assert.IsTrue(service.IsChordPrefix(ChordPrefix, TextureContext, command => command == TestCommand.SaveAll));
+		Assert.IsTrue(service.IsChordPrefix(ChordPrefix, null, command => command == TestCommand.SaveAll));
+	}
+
+	[TestMethod]
 	public void IsChordPrefix_ShadowedCommandWithAnotherChordUnderThePrefix_IsStillOffered()
 	{
 		KeyBindingService service = CreateShadowedChordService(saveAllKeepsASecondChord: true);

@@ -133,6 +133,39 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
+	public void Validate_StrokeThatIsTheStartOfARepeatingChord_ReturnsPrefixConflict()
+	{
+		KeyBindingService service = CreateRepeatedStrokeService();
+		KeyChord prefix = new(new KeyStroke(KeyCode.K, KeyModifiers.Control));
+
+		Assert.AreEqual(KeyBindingOutcome.PrefixConflict, service.Validate(TestCommand.Undo, [prefix]));
+		Assert.AreEqual(KeyBindingOutcome.PrefixConflict, service.Validate(TestCommand.Undo, [prefix], KeyBindingConflictPolicy.Replace));
+	}
+
+	[TestMethod]
+	public void Validate_ChordsOfOneToFourIdenticalStrokes_ReturnPrefixConflictAgainstTheChordOfThree()
+	{
+		KeyBindingService service = CreateRepeatedStrokeService();
+		var a = new KeyStroke(KeyCode.A, KeyModifiers.None);
+
+		Assert.AreEqual(KeyBindingOutcome.PrefixConflict, service.Validate(TestCommand.Undo, [new KeyChord(a)]));
+		Assert.AreEqual(KeyBindingOutcome.PrefixConflict, service.Validate(TestCommand.Undo, [new KeyChord(a, a)]));
+
+		// The owner of A, A, A may rebind the chord itself, and a fourth stroke would be unreachable behind it.
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Validate(TestCommand.Build, [new KeyChord(a, a, a)]));
+		Assert.AreEqual(KeyBindingOutcome.PrefixConflict, service.Validate(TestCommand.Undo, [new KeyChord(a, a, a, a)]));
+	}
+
+	[TestMethod]
+	public void Validate_RepeatingChordProposedToAnotherCommand_ReturnsConflict()
+	{
+		KeyBindingService service = CreateRepeatedStrokeService();
+		var control = new KeyStroke(KeyCode.K, KeyModifiers.Control);
+
+		Assert.AreEqual(KeyBindingOutcome.Conflict, service.Validate(TestCommand.Build, [new KeyChord(control, control)]));
+	}
+
+	[TestMethod]
 	public void Validate_ChordBuiltFromAnotherPrefixInsideTheSet_ReturnsPrefixConflict()
 	{
 		KeyBindingService service = CreateChordService();

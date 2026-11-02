@@ -5,8 +5,9 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// <summary>Represents an ordered sequence of one or more <see cref="KeyStroke"/> values, typed in succession.</summary>
 /// <remarks>
 /// A chord is the unit a binding is declared in: <c>Control+K, S</c> is two strokes, each carrying its own modifiers. A single stroke
-/// is the one-stroke chord <see cref="KeyStroke"/> converts to implicitly; a chord holds at least one initialized stroke and never repeats a stroke.
-/// The <see langword="default"/> value has no strokes and reports <see cref="IsInitialized"/> as <see langword="false"/>.
+/// is the one-stroke chord <see cref="KeyStroke"/> converts to implicitly; a chord holds at least one initialized stroke. A stroke may
+/// repeat, so <c>Control+K, Control+K</c> and <c>A, A, A</c> are chords. The <see langword="default"/> value has no strokes and reports
+/// <see cref="IsInitialized"/> as <see langword="false"/>.
 /// </remarks>
 public readonly partial struct KeyChord : IEquatable<KeyChord>
 {
@@ -26,9 +27,9 @@ public readonly partial struct KeyChord : IEquatable<KeyChord>
 	[GeneratedRegex(@"\s+\+\s*|\s*\+\s+", RegexOptions.CultureInvariant)]
 	private static partial Regex WhitespaceAroundPlus();
 
-	/// <param name="strokes">The strokes in press order; must contain at least one initialized stroke and must not repeat a stroke.</param>
+	/// <param name="strokes">The strokes in press order; must contain at least one initialized stroke.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="strokes"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException"><paramref name="strokes"/> is empty, contains an uninitialized stroke, or repeats a stroke.</exception>
+	/// <exception cref="ArgumentException"><paramref name="strokes"/> is empty or contains an uninitialized stroke.</exception>
 	public KeyChord(params KeyStroke[] strokes)
 	{
 		ArgumentNullException.ThrowIfNull(strokes);
@@ -41,7 +42,7 @@ public readonly partial struct KeyChord : IEquatable<KeyChord>
 	}
 
 	/// <param name="strokes">The strokes in press order; validated exactly like the public constructor.</param>
-	/// <exception cref="ArgumentException"><paramref name="strokes"/> is empty, contains an uninitialized stroke, or repeats a stroke.</exception>
+	/// <exception cref="ArgumentException"><paramref name="strokes"/> is empty or contains an uninitialized stroke.</exception>
 	internal KeyChord(ReadOnlySpan<KeyStroke> strokes)
 	{
 		ValidateStrokes(strokes);
@@ -77,8 +78,8 @@ public readonly partial struct KeyChord : IEquatable<KeyChord>
 	/// <remarks>
 	/// <para>
 	/// This is an input grammar for typed text, not the persisted override format. Strokes are separated by a space, a tab, or a comma,
-	/// and each one is parsed by <see cref="KeyStroke.TryParse(string?, out KeyStroke)"/>. A run of separators is tolerated, and a chord that repeats
-	/// a stroke is rejected. The text is what <c>KeyDisplayTextFormatter</c> renders, so a chord round-trips through that display text.
+	/// and each one is parsed by <see cref="KeyStroke.TryParse(string?, out KeyStroke)"/>. A run of separators is tolerated, and a stroke may repeat,
+	/// as in <c>Ctrl+K Ctrl+K</c>. The text is what <c>KeyDisplayTextFormatter</c> renders, so a chord round-trips through that display text.
 	/// </para>
 	/// </remarks>
 	public static bool TryParse(string? text, out KeyChord keyChord)
@@ -99,9 +100,7 @@ public readonly partial struct KeyChord : IEquatable<KeyChord>
 
 		foreach (string strokeText in strokeTexts)
 		{
-			// The repetition check runs before the constructor, so a repeated stroke is rejected as invalid
-			// text instead of throwing from the constructor.
-			if (!KeyStroke.TryParse(strokeText, out KeyStroke stroke) || strokes.Contains(stroke))
+			if (!KeyStroke.TryParse(strokeText, out KeyStroke stroke))
 				return false;
 
 			strokes.Add(stroke);
@@ -141,16 +140,10 @@ public readonly partial struct KeyChord : IEquatable<KeyChord>
 		if (strokes.IsEmpty)
 			throw new ArgumentException("A key chord must contain at least one stroke.", nameof(strokes));
 
-		for (int index = 0; index < strokes.Length; index++)
+		foreach (KeyStroke stroke in strokes)
 		{
-			if (!strokes[index].IsInitialized)
+			if (!stroke.IsInitialized)
 				throw new ArgumentException("A key chord must not contain an uninitialized stroke.", nameof(strokes));
-
-			for (int previous = 0; previous < index; previous++)
-			{
-				if (strokes[previous] == strokes[index])
-					throw new ArgumentException("A key chord must not repeat a stroke.", nameof(strokes));
-			}
 		}
 	}
 }

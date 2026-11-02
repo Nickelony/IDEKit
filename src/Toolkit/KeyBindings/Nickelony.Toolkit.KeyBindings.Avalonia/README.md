@@ -39,7 +39,9 @@ void OnEditorKeyDown(IKeyBindingDispatcher dispatcher, KeyRepeatGate repeatGate,
   in a `KeyRepeatGate`, which you create over the element that routes the key events (`new KeyRepeatGate(window)`) and
   dispose with it.
 - **The gate admits a press once**, forgets a key on its release (handled releases included), and forgets
-  every key when focus leaves its scope or its window is deactivated. A call without a gate dispatches every repeat.
+  every key when focus leaves its scope or its window is deactivated. A call without a gate dispatches every repeat,
+  so a held key completes a chord that repeats its stroke, such as `Ctrl+K Ctrl+K`, and runs the command on every
+  second event.
 - **No AltGr filter.** An AltGr filter would depend on how Avalonia reports the left Ctrl and right Alt pair that
   Windows sends, and a Ctrl+Alt heuristic would silently drop genuine Ctrl+Alt bindings. WPF's `KeyDownHandlingOptions`
   has no counterpart here.

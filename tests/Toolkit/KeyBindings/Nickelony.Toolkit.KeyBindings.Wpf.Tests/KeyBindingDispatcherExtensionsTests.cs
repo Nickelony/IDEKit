@@ -124,6 +124,32 @@ public sealed class KeyBindingDispatcherExtensionsTests
 	}
 
 	[TestMethod]
+	public void HandleKeyDown_HeldKeyOfARepeatingChord_WaitsForASecondPressUnlessAutoRepeatIsNotIgnored()
+	{
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateRepeatedStrokeService());
+
+		KeyEventArgs press = TestKeyEvents.CreateKeyDown(Key.K, Key.LeftCtrl);
+		KeyEventArgs repeat = TestKeyEvents.CreateKeyDown(Key.K, Key.LeftCtrl);
+
+		WpfInternalsTestHelpers.MarkRepeat(repeat);
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.HandleKeyDown(press, null));
+
+		// The repeats of the held key are dropped without touching the buffered stroke ...
+		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.HandleKeyDown(repeat, null));
+		Assert.IsTrue(dispatcher.HasPendingChord);
+		Assert.IsEmpty(ran);
+
+		// ... unless the host lets them through, and then the first repeat completes the chord.
+		Assert.AreEqual(
+			KeyStrokeDispatchOutcome.Dispatched,
+			dispatcher.HandleKeyDown(repeat, null, new KeyDownHandlingOptions { IgnoreAutoRepeat = false })
+		);
+
+		Assert.AreSequenceEqual([TestCommand.Find], ran);
+	}
+
+	[TestMethod]
 	public void HandleKeyDown_AltGr_IsIgnoredByDefaultAndDispatchesWhenOptedIn()
 	{
 		// Ctrl+Alt is the stroke shape AltGr produces on a layout that has one, so the fixture binds Save to it.

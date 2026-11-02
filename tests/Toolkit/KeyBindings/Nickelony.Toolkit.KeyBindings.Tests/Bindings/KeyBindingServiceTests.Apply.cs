@@ -777,6 +777,33 @@ public partial class KeyBindingServiceTests
 		Assert.AreEqual(TestCommand.Undo, undo);
 	}
 
+	[TestMethod]
+	public void Apply_ChordThatRepeatsAStroke_RoundTripsThroughTheSnapshotAndShowsItsDisplayText()
+	{
+		KeyBindingOverrides? saved = null;
+
+		KeyBindingService service = CreateService(saveOverrides: snapshot =>
+		{
+			saved = snapshot;
+			return true;
+		});
+
+		var stroke = new KeyStroke(KeyCode.K, KeyModifiers.Control);
+		var chord = new KeyChord(stroke, stroke);
+
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Undo, [chord]));
+		Assert.AreEqual("Control+K, Control+K", service.GetDisplayText(TestCommand.Undo));
+
+		Assert.IsNotNull(saved);
+		Assert.HasCount(2, saved.Entries[0].Bindings[0].Strokes);
+
+		KeyBindingService reloaded = CreateService(saved.Clone());
+
+		Assert.IsTrue(reloaded.TryGetCommandId(chord, null, out string? undo));
+		Assert.AreEqual(TestCommand.Undo, undo);
+		Assert.IsTrue(reloaded.IsChordPrefix(stroke, null, _ => true));
+	}
+
 	/// <summary>A formatter that throws for one key, so the commit path can be exercised with a formatter failure.</summary>
 	private sealed class ThrowingFormatter : IKeyDisplayTextFormatter
 	{

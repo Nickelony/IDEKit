@@ -32,7 +32,8 @@ public static class KeyBindingDispatcherExtensions
 	/// </para>
 	/// <para>
 	/// Avalonia's <see cref="KeyEventArgs"/> exposes no auto-repeat flag, so the adapter ignores repeats only through <paramref name="repeatGate"/>.
-	/// It does not detect AltGr and applies no AltGr filter; a host that needs one applies it before it calls the adapter.
+	/// Without a gate, a held key completes a chord that repeats its stroke, such as <c>Ctrl+K Ctrl+K</c>, and runs its command on every
+	/// second event. It does not detect AltGr and applies no AltGr filter; a host that needs one applies it before it calls the adapter.
 	/// <include file="../../../../shared/docs/KeyBindingDispatcherExtensions.xml" path="doc/members/member[@name='KeyBindingDispatcherExtensions.HandleKeyDown.Remarks.Handled']/*"/>
 	/// </para>
 	/// </remarks>

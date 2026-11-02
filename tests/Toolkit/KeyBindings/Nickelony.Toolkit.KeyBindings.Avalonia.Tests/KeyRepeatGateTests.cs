@@ -39,6 +39,39 @@ public sealed class KeyRepeatGateTests
 	}
 
 	[TestMethod]
+	public void HandleKeyDown_HeldKeyOfARepeatingChordWithAGate_WaitsForASecondPress()
+	{
+		AvaloniaToolkitTestHost.Run(() =>
+		{
+			using var rig = new GateRig();
+			(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateRepeatedStrokeService());
+
+			Assert.AreEqual(
+				KeyStrokeDispatchOutcome.Pending,
+				dispatcher.HandleKeyDown(TestKeyEvents.CreateKeyDown(Key.K, AvaloniaKeyModifiers.Control), null, rig.Gate)
+			);
+
+			// The repeats of the held key are dropped by the gate, so the buffered stroke waits.
+			Assert.AreEqual(
+				KeyStrokeDispatchOutcome.NotHandled,
+				dispatcher.HandleKeyDown(TestKeyEvents.CreateKeyDown(Key.K, AvaloniaKeyModifiers.Control), null, rig.Gate)
+			);
+
+			Assert.IsTrue(dispatcher.HasPendingChord);
+			Assert.IsEmpty(ran);
+
+			rig.Release(Key.K);
+
+			Assert.AreEqual(
+				KeyStrokeDispatchOutcome.Dispatched,
+				dispatcher.HandleKeyDown(TestKeyEvents.CreateKeyDown(Key.K, AvaloniaKeyModifiers.Control), null, rig.Gate)
+			);
+
+			Assert.AreSequenceEqual([TestCommand.Find], ran);
+		});
+	}
+
+	[TestMethod]
 	public void Admit_APressAfterTheRelease_IsAdmitted()
 	{
 		AvaloniaToolkitTestHost.Run(() =>

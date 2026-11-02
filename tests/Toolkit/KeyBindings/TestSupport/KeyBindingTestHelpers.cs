@@ -165,6 +165,37 @@ internal static class KeyBindingTestHelpers
 		]);
 	}
 
+	/// <summary>
+	/// Builds a catalog whose chords repeat a stroke: <c>Control+K, Control+K</c> (Find) beside <c>Control+K, Control+S</c> (SaveAll), which
+	/// share the <c>Control+K</c> prefix, and <c>A, A, A</c> (Build), plus the single stroke <c>Control+Z</c> (Undo).
+	/// </summary>
+	internal static KeyBindingCatalog CreateRepeatedStrokeCatalog()
+	{
+		var control = new KeyStroke(KeyCode.K, KeyModifiers.Control);
+		var a = new KeyStroke(KeyCode.A, KeyModifiers.None);
+
+		return new KeyBindingCatalog([
+			new KeyBindingDescriptor(TestCommand.Find, KeyBindingRemappingPolicy.Remappable, new KeyChord(control, control)),
+
+			new KeyBindingDescriptor(
+				TestCommand.SaveAll,
+				KeyBindingRemappingPolicy.Remappable,
+				new KeyChord(control, new KeyStroke(KeyCode.S, KeyModifiers.Control))
+			),
+
+			new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, new KeyChord(a, a, a)),
+
+			new KeyBindingDescriptor(
+				TestCommand.Undo,
+				KeyBindingRemappingPolicy.Remappable,
+				new KeyStroke(KeyCode.Z, KeyModifiers.Control)
+			),
+		]);
+	}
+
+	internal static KeyBindingService CreateRepeatedStrokeService(KeyBindingOverrides? overrides = null) =>
+		CreateService(overrides, catalog: CreateRepeatedStrokeCatalog());
+
 	internal static KeyBindingService CreateChordService(
 		KeyBindingOverrides? overrides = null,
 		Func<KeyBindingOverrides, bool>? saveOverrides = null,
@@ -253,12 +284,14 @@ internal static class KeyBindingTestHelpers
 	/// <summary>
 	/// Builds a service in which <c>Control+K, Control+S</c> is the always-active chord of SaveAll, and the override of Find, a geometry command,
 	/// takes the same chord, so the chord resolves to Find in geometry and to SaveAll in every other context. SaveAll also owns
-	/// <c>Control+K, Control+T</c> when <paramref name="saveAllKeepsASecondChord"/> is <see langword="true"/>.
+	/// <c>Control+K, Control+T</c> when <paramref name="saveAllKeepsASecondChord"/> is <see langword="true"/>. When
+	/// <paramref name="repeatsTheStroke"/> is <see langword="true"/>, the shadowed chord is <c>Control+K, Control+K</c>.
 	/// </summary>
-	internal static KeyBindingService CreateShadowedChordService(bool saveAllKeepsASecondChord = false)
+	internal static KeyBindingService CreateShadowedChordService(bool saveAllKeepsASecondChord = false, bool repeatsTheStroke = false)
 	{
 		var prefix = new KeyStroke(KeyCode.K, KeyModifiers.Control);
-		var shadowedChord = new KeyChord(prefix, new KeyStroke(KeyCode.S, KeyModifiers.Control));
+		KeyStroke second = repeatsTheStroke ? prefix : new KeyStroke(KeyCode.S, KeyModifiers.Control);
+		var shadowedChord = new KeyChord(prefix, second);
 		var control = (int)KeyModifiers.Control;
 
 		KeyChord[] saveAllChords = saveAllKeepsASecondChord
@@ -287,7 +320,7 @@ internal static class KeyBindingTestHelpers
 			},
 		]);
 
-		return CreateService(CreateChordOverrides(TestCommand.Find, [("K", control), ("S", control)]), catalog: catalog);
+		return CreateService(CreateChordOverrides(TestCommand.Find, [("K", control), (second.Key.ToString(), control)]), catalog: catalog);
 	}
 
 	/// <summary>

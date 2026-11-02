@@ -48,7 +48,36 @@ public sealed class KeyChordTests
 	public void Constructor_UninitializedStroke_Throws() => Assert.ThrowsExactly<ArgumentException>(() => new KeyChord(Ctrl(KeyCode.K), default));
 
 	[TestMethod]
-	public void Constructor_RepeatedStroke_Throws() => Assert.ThrowsExactly<ArgumentException>(() => new KeyChord(Ctrl(KeyCode.K), Ctrl(KeyCode.K)));
+	public void Constructor_RepeatedStroke_BuildsTheChord()
+	{
+		var chord = new KeyChord(Ctrl(KeyCode.K), Ctrl(KeyCode.K));
+
+		Assert.AreEqual(2, chord.StrokeCount);
+		Assert.AreEqual(Ctrl(KeyCode.K), chord.Strokes[0]);
+		Assert.AreEqual(Ctrl(KeyCode.K), chord.Strokes[1]);
+	}
+
+	[TestMethod]
+	public void Constructor_SameStrokeThreeTimes_BuildsAChordOfThreeStrokes()
+	{
+		var stroke = new KeyStroke(KeyCode.A, KeyModifiers.None);
+
+		var chord = new KeyChord(stroke, stroke, stroke);
+
+		Assert.AreEqual(3, chord.StrokeCount);
+		Assert.AreNotEqual(new KeyChord(stroke, stroke), chord);
+	}
+
+	[TestMethod]
+	public void Equals_ChordsThatRepeatAStrokeDifferInLength()
+	{
+		var single = new KeyChord(Ctrl(KeyCode.K));
+		var twice = new KeyChord(Ctrl(KeyCode.K), Ctrl(KeyCode.K));
+
+		Assert.AreNotEqual(single, twice);
+		Assert.AreEqual(twice, new KeyChord(Ctrl(KeyCode.K), Ctrl(KeyCode.K)));
+		Assert.AreEqual(twice.GetHashCode(), new KeyChord(Ctrl(KeyCode.K), Ctrl(KeyCode.K)).GetHashCode());
+	}
 
 	[TestMethod]
 	public void Constructor_CopiesTheStrokeArray()
@@ -159,6 +188,15 @@ public sealed class KeyChordTests
 	}
 
 	[TestMethod]
+	[DataRow("Ctrl+K Ctrl+K", 2)]
+	[DataRow("Ctrl+K, Ctrl+K", 2)]
+	[DataRow("A A A", 3)]
+	public void TryParse_RepeatedStroke_ReturnsTheChordWithEveryStroke(string text, int expectedStrokeCount)
+	{
+		Assert.IsTrue(KeyChord.TryParse(text, out KeyChord chord), $"'{text}' does not parse.");
+		Assert.AreEqual(expectedStrokeCount, chord.StrokeCount);
+	}
+	[TestMethod]
 	[DataRow("Ctrl+K,", 1)]
 	[DataRow("Ctrl+K,, Ctrl+S", 2)]
 	[DataRow("Ctrl+K  Ctrl+S", 2)]
@@ -176,7 +214,6 @@ public sealed class KeyChordTests
 	[DataRow("   ")]
 	[DataRow(",,,")]
 	[DataRow("Ctrl")]
-	[DataRow("Ctrl+K Ctrl+K")]
 	public void TryParse_InvalidChordText_ReturnsFalseAndDefault(string? text)
 	{
 		Assert.IsFalse(KeyChord.TryParse(text, out KeyChord chord), $"'{text}' must not parse.");
@@ -209,6 +246,8 @@ public sealed class KeyChordTests
 	{
 		KeyChord[] chords =
 		[
+			new(Ctrl(KeyCode.K), Ctrl(KeyCode.K)),
+			new(new KeyStroke(KeyCode.A, KeyModifiers.None), new KeyStroke(KeyCode.A, KeyModifiers.None), new KeyStroke(KeyCode.A, KeyModifiers.None)),
 			new(Ctrl(KeyCode.K), Ctrl(KeyCode.S)),
 			new(Ctrl(KeyCode.K), new KeyStroke(KeyCode.F, KeyModifiers.None)),
 			new(new KeyStroke(KeyCode.F4, KeyModifiers.Alt)),

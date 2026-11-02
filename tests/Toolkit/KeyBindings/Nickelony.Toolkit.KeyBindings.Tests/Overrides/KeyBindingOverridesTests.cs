@@ -104,6 +104,42 @@ public sealed class KeyBindingOverridesTests
 	}
 
 	[TestMethod]
+	public void Deserialize_XmlWithARepeatedStroke_LoadsTheRepeatingChord()
+	{
+		const string xml = """
+			<?xml version="1.0" encoding="utf-8"?>
+			<KeyBindingOverrides Version="3">
+			  <Command Id="Save">
+			    <Binding>
+			      <Stroke Key="K" Modifiers="2" />
+			      <Stroke Key="K" Modifiers="2" />
+			    </Binding>
+			  </Command>
+			</KeyBindingOverrides>
+			""";
+
+		var serializer = new XmlSerializer(typeof(KeyBindingOverrides));
+		using var reader = new StringReader(xml);
+
+		AssertRepeatingChordAppliesToService((KeyBindingOverrides)serializer.Deserialize(reader)!);
+	}
+
+	[TestMethod]
+	public void Deserialize_JsonWithARepeatedStroke_LoadsTheRepeatingChord()
+	{
+		const string json = """
+			{
+			  "version": 3,
+			  "commands": [
+			    { "id": "Save", "bindings": [ { "strokes": [ { "key": "K", "modifiers": 2 }, { "key": "K", "modifiers": 2 } ] } ] }
+			  ]
+			}
+			""";
+
+		AssertRepeatingChordAppliesToService(JsonSerializer.Deserialize<KeyBindingOverrides>(json)!);
+	}
+
+	[TestMethod]
 	public void Deserialize_ExampleJson_AppliesToService()
 	{
 		KeyBindingOverrides loaded = JsonSerializer.Deserialize<KeyBindingOverrides>(ExampleJson)!;
@@ -182,6 +218,23 @@ public sealed class KeyBindingOverridesTests
 		Assert.AreEqual((int)KeyModifiers.Control, loaded.Entries[0].Bindings[0].Strokes[1].Modifiers);
 		Assert.AreEqual("editor.undo", loaded.Entries[1].CommandId);
 		Assert.IsEmpty(loaded.Entries[1].Bindings);
+	}
+
+	private static void AssertRepeatingChordAppliesToService(KeyBindingOverrides loaded)
+	{
+		var catalog = new KeyBindingCatalog([
+			new KeyBindingDescriptor(
+				TestCommand.Save,
+				KeyBindingRemappingPolicy.Remappable,
+				new KeyStroke(KeyCode.F5, KeyModifiers.None)
+			),
+		]);
+
+		var service = new KeyBindingService(catalog, new RecordingOverrideStore(loaded));
+		var stroke = new KeyStroke(KeyCode.K, KeyModifiers.Control);
+
+		Assert.HasCount(1, service.GetBindings(TestCommand.Save));
+		Assert.AreEqual(new KeyChord(stroke, stroke), service.GetBindings(TestCommand.Save)[0]);
 	}
 
 	private static void AssertExampleAppliesToService(KeyBindingOverrides loaded)

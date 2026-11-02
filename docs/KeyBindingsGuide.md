@@ -14,6 +14,7 @@ validation, rebinding, and key dispatch, and it references no UI toolkit. Its on
 - Construction requires at least one initialized stroke, so an empty chord is never built; the `default`
   value is the model's reserved "no chord" chord, and `IsInitialized` reports whether a chord carries
   strokes.
+- A chord may repeat a stroke: `Control+K, Control+K` and `A, A, A` are chords, as in editors that bind them.
 - `KeyCode` owns its own dense numbering, starting at `1`; the `0` default is not a defined member. The
   numbering is part of the package contract, so a toolkit adapter translates through an explicit table rather
   than an integer cast.
@@ -40,8 +41,8 @@ input into a chord and render it back with the configured formatter.
 - The modifiers accept the member names, the `ctrl` alias for `Control`, and the aliases `cmd`, `command`,
   `super`, `win`, and `windows` for `Meta`. The main-row digits are accepted as `0`-`9` and `D0`-`D9`. Aliases
   are accepted for typed input only and are never emitted.
-- Text that names no key, names two keys in one stroke, or orders a modifier after the key, and a chord that
-  repeats a stroke, are invalid.
+- Text that names no key, names two keys in one stroke, or orders a modifier after the key is invalid. A chord
+  may repeat a stroke, so `Ctrl+K Ctrl+K` and `A A A` parse.
 
 The grammar is a superset of the default formatter's output, so `Control+K, S` round-trips through
 `GetDisplayText` and back. It is an input grammar only: the persisted override format keeps its own strict
@@ -148,7 +149,10 @@ the shorter chord always resolves first, so the longer one could never dispatch.
 `KeyBindingOutcome.PrefixConflict`, and `Replace` deliberately does not resolve it - silently removing the
 other command's binding to "fix" it would be wrong.
 
-An unbound stroke shared as the prefix of several chords is legal: that is the point of chords.
+An unbound stroke shared as the prefix of several chords is legal: that is the point of chords. A repeated
+stroke follows the same rules by position: with `Control+K, Control+K` bound, `Control+K` alone is a
+prefix of it, so binding `Control+K` to a command is a `PrefixConflict`, while `Control+K, S` beside it is legal.
+`A, A` and `A, A, A` conflict for the same reason.
 
 ### Contexts
 
@@ -247,6 +251,9 @@ Loading accepts only exact canonical `KeyCode` member names: numeric strings and
 binding with a skipped stroke is skipped whole, because a chord with a missing stroke is not the declared
 chord. An entry whose bindings are all skipped falls back to its command's catalog defaults,
 unlike an entry with an empty binding list, which unbinds the command.
+
+A binding may repeat a stroke: two identical `<Stroke>` elements, or two identical entries of `strokes`, load as
+the chord `Control+K, Control+K`. The document keeps the same version, because the shape is unchanged.
 
 Entries whose command id is not cataloged are ignored with a log entry and are preserved in the
 snapshots the service writes. A mutation is refused when it would introduce a claim that collides with a
@@ -431,6 +438,16 @@ auto-repeat flag: the gate admits a press once, forgets the key on its release, 
 leaves its scope or its window is deactivated. A call without a gate dispatches every repeat, and the Avalonia
 adapter has no AltGr filter; the [Avalonia adapter readme](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Avalonia/README.md)
 gives the reason.
+
+A held key repeats its stroke, and a chord may repeat a stroke, so a held key can complete a chord such as
+`Control+K, Control+K`:
+
+- **WPF by default** ignores the repeats, so the first press buffers `Control+K` and the chord waits for a second
+  press; `IgnoreAutoRepeat = false` lets the first repeat complete it.
+- **Avalonia with a `KeyRepeatGate`** behaves like the WPF default, because the gate admits the press once.
+- **Avalonia without a gate** dispatches every repeat, so holding the key runs the command on the first repeat.
+  The next repeat starts the chord again, so the command runs on every second event while the key stays down
+  (every third for `A, A, A`). Create the gate to avoid it.
 
 `Apply`, `Reset`, and `ResetAll` call `Save` before they publish the rebuilt maps, so the next key-down uses
 the new bindings. When `Save` returns `false`, the call returns `KeyBindingOutcome.PersistenceFailed` and

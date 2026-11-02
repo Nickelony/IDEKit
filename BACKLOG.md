@@ -2243,14 +2243,6 @@ formatter, as `Control+K, S`, and leave `ToString` as it is.
 
 Done when `ToDisplayString()` returns the strokes of a chord and a `[DebuggerDisplay]` names it, pinned by a test.
 
-### KEYS-44 - Chords that repeat a stroke
-**P4 · feature**
-
-VS Code binds chords such as `Ctrl+K Ctrl+K`, but `KeyChord` and `KeyBindingDispatcher.Dispatch` reject a chord that repeats a
-stroke. Decide whether a host needs it; then support it or state the rule and its reason on `KeyChord`.
-
-Done when `KeyChord` either accepts a repeated stroke, covered by a dispatch test, or documents why it refuses one.
-
 ### KEYS-47 - Tell the sample user when `keybindings.json` is rejected
 **P3 · feature**
 

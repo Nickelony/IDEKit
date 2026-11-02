@@ -26,6 +26,20 @@ public sealed class KeyBindingDispatcherExtensionsTests
 	}
 
 	[TestMethod]
+	public void HandleKeyDown_HeldKeyOfARepeatingChordWithoutAGate_CompletesTheChordOnTheFirstRepeat()
+	{
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateRepeatedStrokeService());
+
+		KeyEventArgs press = TestKeyEvents.CreateKeyDown(Key.K, AvaloniaKeyModifiers.Control);
+		KeyEventArgs repeat = TestKeyEvents.CreateKeyDown(Key.K, AvaloniaKeyModifiers.Control);
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.HandleKeyDown(press, null));
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.HandleKeyDown(repeat, null));
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.HandleKeyDown(repeat, null));
+		Assert.AreSequenceEqual([TestCommand.Find], ran);
+	}
+
+	[TestMethod]
 	public void HandleKeyDown_OnADispatcherChain_DispatchesToTheFirstContextThatHandlesTheStroke()
 	{
 		(KeyBindingDispatcher editorDispatcher, List<string> editorRan, List<string> _) = CreateDispatcher();

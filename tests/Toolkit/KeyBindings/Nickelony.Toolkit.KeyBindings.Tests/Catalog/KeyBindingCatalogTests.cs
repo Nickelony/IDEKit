@@ -105,6 +105,34 @@ public sealed class KeyBindingCatalogTests
 	}
 
 	[TestMethod]
+	public void Constructor_RepeatingChordsThatShareAnUnboundPrefix_AreAccepted()
+	{
+		var catalog = KeyBindingTestHelpers.CreateRepeatedStrokeCatalog();
+
+		Assert.HasCount(4, catalog.Descriptors);
+	}
+
+	[TestMethod]
+	public void Constructor_StrokeThatStartsARepeatingChord_Throws()
+	{
+		var a = new KeyStroke(KeyCode.A, KeyModifiers.None);
+
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			new KeyBindingCatalog([
+				new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable, new KeyChord(a)),
+				new KeyBindingDescriptor(TestCommand.SaveAll, KeyBindingRemappingPolicy.Remappable, new KeyChord(a, a)),
+			])
+		);
+
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			new KeyBindingCatalog([
+				new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable, new KeyChord(a, a)),
+				new KeyBindingDescriptor(TestCommand.SaveAll, KeyBindingRemappingPolicy.Remappable, new KeyChord(a, a, a)),
+			])
+		);
+	}
+
+	[TestMethod]
 	public void Constructor_ChordsSharingAnUnboundPrefix_AreAccepted()
 	{
 		// Control+K is bound to nobody, so both chords can dispatch; sharing an unbound prefix is the

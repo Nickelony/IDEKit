@@ -101,7 +101,7 @@ internal sealed partial class KeyBindingOverrideCodec
 		{
 			KeyStroke? parsed = ParseStroke(stroke, commandId, logDiagnostics);
 
-			if (parsed is null || strokes.Contains(parsed.Value))
+			if (parsed is null)
 				return null;
 
 			strokes.Add(parsed.Value);

@@ -106,7 +106,7 @@ public sealed class KeyBindingDispatcherChordTests
 	}
 
 	[TestMethod]
-	public void Dispatch_RepeatingThePendingStroke_DropsThePendingChord()
+	public void Dispatch_RepeatingThePendingStrokeWhereNoChordRepeatsIt_DropsThePendingChord()
 	{
 		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateChordService());
 
@@ -354,5 +354,103 @@ public sealed class KeyBindingDispatcherChordTests
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.Dispatch(Ctrl(KeyCode.K), GeometryContext));
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.Dispatch(Ctrl(KeyCode.S), GeometryContext));
 		Assert.AreEqual(TestCommand.Find, ran[0]);
+	}
+
+	[TestMethod]
+	public void Dispatch_ChordThatRepeatsItsFirstStroke_BuffersTheFirstAndRunsOnTheSecond()
+	{
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateRepeatedStrokeService());
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.Dispatch(Ctrl(KeyCode.K), null));
+		Assert.AreEqual(new KeyChord(Ctrl(KeyCode.K)), dispatcher.PendingChord);
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.Dispatch(Ctrl(KeyCode.K), null));
+		Assert.IsFalse(dispatcher.HasPendingChord);
+		Assert.AreSequenceEqual([TestCommand.Find], ran);
+	}
+
+	[TestMethod]
+	public void Dispatch_ChordThatSharesItsPrefixWithARepeatingChord_StillResolvesToItsOwnCommand()
+	{
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateRepeatedStrokeService());
+
+		dispatcher.Dispatch(Ctrl(KeyCode.K), null);
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.Dispatch(Ctrl(KeyCode.S), null));
+		Assert.AreSequenceEqual([TestCommand.SaveAll], ran);
+	}
+
+	[TestMethod]
+	public void Dispatch_ChordOfThreeIdenticalStrokes_BuffersTwoAndRunsOnTheThird()
+	{
+		var a = new KeyStroke(KeyCode.A, KeyModifiers.None);
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateRepeatedStrokeService());
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.Dispatch(a, null));
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.Dispatch(a, null));
+		Assert.AreEqual(new KeyChord(a, a), dispatcher.PendingChord);
+		Assert.IsEmpty(ran);
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.Dispatch(a, null));
+		Assert.IsFalse(dispatcher.HasPendingChord);
+		Assert.AreSequenceEqual([TestCommand.Build], ran);
+	}
+
+	[TestMethod]
+	public void Dispatch_AHeldStrokeOfARepeatingChord_RunsTheCommandOnEverySecondEvent()
+	{
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateRepeatedStrokeService());
+
+		KeyStrokeDispatchOutcome[] outcomes = [.. Enumerable.Range(0, 5).Select(_ => dispatcher.Dispatch(Ctrl(KeyCode.K), null))];
+
+		Assert.AreSequenceEqual(
+			[
+				KeyStrokeDispatchOutcome.Pending,
+				KeyStrokeDispatchOutcome.Dispatched,
+				KeyStrokeDispatchOutcome.Pending,
+				KeyStrokeDispatchOutcome.Dispatched,
+				KeyStrokeDispatchOutcome.Pending,
+			],
+			outcomes
+		);
+
+		Assert.AreSequenceEqual([TestCommand.Find, TestCommand.Find], ran);
+	}
+
+	[TestMethod]
+	public void CancelPendingChord_AfterTheFirstStrokeOfARepeatingChord_MakesTheNextStrokeStartAFreshChord()
+	{
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateRepeatedStrokeService());
+
+		dispatcher.Dispatch(Ctrl(KeyCode.K), null);
+		dispatcher.CancelPendingChord();
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.Dispatch(Ctrl(KeyCode.K), null));
+		Assert.AreEqual(new KeyChord(Ctrl(KeyCode.K)), dispatcher.PendingChord);
+		Assert.IsEmpty(ran);
+	}
+
+	[TestMethod]
+	public void Dispatch_RepeatingTheStrokeOfAShadowedRepeatingChord_RunsTheOverridingCommandInItsContext()
+	{
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(
+			CreateShadowedChordService(repeatsTheStroke: true)
+		);
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.Dispatch(Ctrl(KeyCode.K), GeometryContext));
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.Dispatch(Ctrl(KeyCode.K), GeometryContext));
+		Assert.AreSequenceEqual([TestCommand.Find], ran);
+	}
+
+	[TestMethod]
+	public void Dispatch_RepeatingTheStrokeOfAShadowedRepeatingChord_WhenTheOverridingCommandCannotRun_ReportsNotHandled()
+	{
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(
+			CreateShadowedChordService(repeatsTheStroke: true),
+			canRun: command => command == TestCommand.SaveAll
+		);
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.Dispatch(Ctrl(KeyCode.K), GeometryContext));
+		Assert.IsEmpty(ran);
 	}
 }

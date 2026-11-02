@@ -283,11 +283,11 @@ public partial class KeyBindingServiceTests
 	}
 
 	/// <summary>
-	/// Pins that a binding which repeats a stroke is dropped as a whole: a chord never repeats a stroke, so the binding is not de-duplicated
-	/// into a one-stroke chord that would silently rebind the command.
+	/// Pins that a binding which repeats a stroke loads as the chord it declares, with both strokes, and does not collapse into a
+	/// one-stroke chord that would silently rebind the command.
 	/// </summary>
 	[TestMethod]
-	public void Constructor_RepeatedStrokeInsideOneBinding_RejectsTheWholeBinding()
+	public void Constructor_RepeatedStrokeInsideOneBinding_LoadsTheRepeatingChord()
 	{
 		KeyBindingOverrides overrides = CreateChordOverrides(
 			nameof(TestCommand.Save),
@@ -295,8 +295,37 @@ public partial class KeyBindingServiceTests
 		);
 
 		KeyBindingService service = CreateService(overrides);
+		var expected = new KeyChord(new KeyStroke(KeyCode.K, KeyModifiers.Control), new KeyStroke(KeyCode.K, KeyModifiers.Control));
 
 		Assert.HasCount(1, service.GetBindings(TestCommand.Save));
-		Assert.AreEqual(new KeyStroke(KeyCode.S, KeyModifiers.Control), service.GetBindings(TestCommand.Save)[0]);
+		Assert.AreEqual(expected, service.GetBindings(TestCommand.Save)[0]);
+		Assert.IsTrue(service.TryGetCommandId(expected, null, out string? commandId));
+		Assert.AreEqual(TestCommand.Save, commandId);
+	}
+
+	[TestMethod]
+	public void Constructor_RepeatingChordOverrideBesideAChordThatSharesItsPrefix_LoadsBoth()
+	{
+		var control = (int)KeyModifiers.Control;
+		KeyBindingOverrides overrides = CreateChordOverrides(nameof(TestCommand.Save), [("K", control), ("K", control)]);
+
+		overrides.Entries.AddRange(CreateChordOverrides(nameof(TestCommand.Undo), [("K", control), ("Z", control)]).Entries);
+
+		KeyBindingService service = CreateService(overrides);
+
+		Assert.HasCount(1, service.GetBindings(TestCommand.Save));
+		Assert.HasCount(1, service.GetBindings(TestCommand.Undo));
+		Assert.IsTrue(service.IsChordPrefix(new KeyStroke(KeyCode.K, KeyModifiers.Control), null, _ => true));
+	}
+
+	[TestMethod]
+	public void Constructor_OverrideThatMakesAChordTheStrictPrefixOfARepeatingChord_IsRejected()
+	{
+		var control = (int)KeyModifiers.Control;
+		KeyBindingOverrides overrides = CreateChordOverrides(nameof(TestCommand.Save), [("K", control), ("K", control)]);
+
+		overrides.Entries.AddRange(CreateOverrides(nameof(TestCommand.Undo), ("K", control)).Entries);
+
+		Assert.ThrowsExactly<InvalidOperationException>(() => CreateService(overrides));
 	}
 }

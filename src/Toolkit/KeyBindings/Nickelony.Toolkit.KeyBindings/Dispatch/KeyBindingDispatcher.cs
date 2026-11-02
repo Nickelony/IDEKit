@@ -74,14 +74,6 @@ public sealed class KeyBindingDispatcher : IKeyBindingDispatcher
 		if (_pendingStrokes.Count > 0 && !string.Equals(PendingContext, context, StringComparison.Ordinal))
 			CancelPendingChord();
 
-		// A stroke that repeats one already buffered cannot extend a chord, because a chord never
-		// repeats a stroke; the attempt drops the buffered chord instead of failing to build one.
-		if (_pendingStrokes.Contains(keyStroke))
-		{
-			CancelPendingChord();
-			return KeyStrokeDispatchOutcome.NotHandled;
-		}
-
 		// Build the candidate from a stack buffer so no throwaway array is materialized, and extend the
 		// buffer only once the stroke is known to continue a chord.
 		int bufferedCount = _pendingStrokes.Count;

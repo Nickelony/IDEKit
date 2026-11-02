@@ -65,14 +65,41 @@ public sealed class KeyBindingOverrideCodecTests
 	public void EmptyStrokeList_DropsTheWholeBinding() =>
 		Assert.IsNull(s_codec.ParseBinding(new KeyBindingOverrideChord(), "Save", logDiagnostics: false));
 
-	/// <summary>Pins that a binding that repeats a stroke is dropped as a whole, because a chord never presses the same stroke twice.</summary>
+	/// <summary>Pins that a binding that repeats a stroke declares the chord that presses the same stroke twice.</summary>
 	[TestMethod]
-	public void RepeatedStroke_DropsTheWholeBinding()
+	public void RepeatedStroke_ParsesToTheRepeatingChord()
 	{
 		var binding = new KeyBindingOverrideChord();
 
 		binding.Strokes.Add(new KeyBindingOverrideStroke { KeyName = "S", Modifiers = 2 });
 		binding.Strokes.Add(new KeyBindingOverrideStroke { KeyName = "S", Modifiers = 2 });
+
+		var stroke = new KeyStroke(KeyCode.S, KeyModifiers.Control);
+
+		Assert.AreEqual(new KeyChord(stroke, stroke), s_codec.ParseBinding(binding, "Save", logDiagnostics: false));
+	}
+
+	[TestMethod]
+	public void RepeatingChord_RoundTripsInOrder()
+	{
+		var stroke = new KeyStroke(KeyCode.A, KeyModifiers.None);
+		var chord = new KeyChord(stroke, stroke, stroke);
+
+		KeyBindingOverrideChord binding = KeyBindingOverrideCodec.CreateBinding(chord);
+
+		Assert.HasCount(3, binding.Strokes);
+		Assert.AreEqual(chord, s_codec.ParseBinding(binding, "Save", logDiagnostics: false));
+	}
+
+	/// <summary>Pins that a repeated stroke keeps the bad stroke rule: a binding with an unparsable stroke is still dropped whole.</summary>
+	[TestMethod]
+	public void RepeatedStrokeFollowedByAnUnparsableStroke_DropsTheWholeBinding()
+	{
+		var binding = new KeyBindingOverrideChord();
+
+		binding.Strokes.Add(new KeyBindingOverrideStroke { KeyName = "S", Modifiers = 2 });
+		binding.Strokes.Add(new KeyBindingOverrideStroke { KeyName = "S", Modifiers = 2 });
+		binding.Strokes.Add(new KeyBindingOverrideStroke { KeyName = "62", Modifiers = 2 });
 
 		Assert.IsNull(s_codec.ParseBinding(binding, "Save", logDiagnostics: false));
 	}
