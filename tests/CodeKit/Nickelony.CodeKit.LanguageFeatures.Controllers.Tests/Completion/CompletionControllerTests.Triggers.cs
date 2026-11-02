@@ -26,6 +26,101 @@ public sealed partial class CompletionControllerTests
 	}
 
 	[TestMethod]
+	public void HandleCharacterTyped_LetterThenSpaceWithinTheDebounce_RequestsNothing()
+	{
+		using var host = new CompletionControllerTestHost(text: "pr");
+		using CompletionController controller = host.CreateController();
+
+		host.Type("i");
+		controller.HandleCharacterTyped('i', host.CaretOffset);
+		host.Type(" ");
+		controller.HandleCharacterTyped(' ', host.CaretOffset);
+
+		// The space resolves to no trigger, so it cancels nothing; the word request runs and finds no word at the caret.
+		Assert.IsTrue(controller.CurrentPresentation.IsRequestScheduled);
+
+		host.Dispatcher.Advance(CompletionControllerTestHost.s_debounceDelay);
+
+		Assert.IsEmpty(host.Provider.Requests);
+		Assert.IsFalse(controller.CurrentPresentation.IsRequestScheduled);
+	}
+
+	[TestMethod]
+	public void HandleCharacterTyped_LetterThenACharacterTheScopeHookAnswersAsComment_RequestsNothing()
+	{
+		using var host = new CompletionControllerTestHost(text: "pr") { ScopeAt = offset => offset > 3 ? CompletionScopes.Comment : CompletionScopes.Code };
+		using CompletionController controller = host.CreateController();
+
+		host.Type("i");
+		controller.HandleCharacterTyped('i', host.CaretOffset);
+		host.Type("1");
+		controller.HandleCharacterTyped('1', host.CaretOffset);
+
+		host.Dispatcher.Advance(CompletionControllerTestHost.s_debounceDelay);
+
+		// The caret still ends the word "pri1", so only the scope can stop the request.
+		Assert.IsEmpty(host.Provider.Requests);
+	}
+
+	[TestMethod]
+	public void HandleCharacterTyped_LetterThenADigit_RequestsOnceForTheGrownWord()
+	{
+		using var host = new CompletionControllerTestHost(text: "pr");
+		using CompletionController controller = host.CreateController();
+
+		host.Type("i");
+		controller.HandleCharacterTyped('i', host.CaretOffset);
+		host.Type("1");
+		controller.HandleCharacterTyped('1', host.CaretOffset);
+
+		host.Dispatcher.Advance(CompletionControllerTestHost.s_debounceDelay);
+
+		// A digit inside an identifier resolves to no trigger, and the word request still finds the word at the caret.
+		Assert.AreEqual("pri1", host.Provider.Requests.Single().DocumentText);
+		Assert.AreEqual(4, host.Provider.Requests[0].CaretOffset);
+	}
+
+	[TestMethod]
+	public void ScheduleRequest_AfterALetterAndASpace_StillRequestsAtTheCaret()
+	{
+		using var host = new CompletionControllerTestHost(text: "pr");
+		using CompletionController controller = host.CreateController();
+
+		host.Type("i");
+		controller.HandleCharacterTyped('i', host.CaretOffset);
+		host.Type(" ");
+		controller.ScheduleRequest();
+
+		host.Dispatcher.Advance(CompletionControllerTestHost.s_debounceDelay);
+
+		// A host that schedules the request itself asked for a request at the caret, whatever stands before it.
+		Assert.AreEqual("pri ", host.Provider.Requests.Single().DocumentText);
+		Assert.AreEqual(4, host.Provider.Requests[0].CaretOffset);
+	}
+
+	[TestMethod]
+	public void HandleCharacterTyped_FailingScopeHookWhenTheScheduledRequestRuns_IsContainedAndLogged()
+	{
+		bool isFailing = false;
+
+		using var host = new CompletionControllerTestHost(text: "pr")
+		{
+			ScopeAt = _ => isFailing ? throw new InvalidOperationException("The scope hook failed.") : CompletionScopes.Code,
+		};
+
+		using CompletionController controller = host.CreateController();
+
+		host.Type("i");
+		controller.HandleCharacterTyped('i', host.CaretOffset);
+
+		isFailing = true;
+		host.Dispatcher.Advance(CompletionControllerTestHost.s_debounceDelay);
+
+		Assert.IsEmpty(host.Provider.Requests);
+		Assert.AreEqual(1003, host.Logger.Entries.Single().EventId.Id);
+	}
+
+	[TestMethod]
 	public void HandleCharacterTyped_LetterInAComment_SchedulesNothingUnderTheDefaultPolicy()
 	{
 		List<int> scopeOffsets = [];

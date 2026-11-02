@@ -6,10 +6,35 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>
 /// Verifies how the kernel carries a decision over to the caret of a later snapshot: onto the grown word, or not at all once the caret left it.
+/// It also verifies the check for a word at the caret that the scheduled word request makes.
 /// </summary>
 public sealed partial class CompletionSessionKernelTests
 {
 	private static readonly IReadOnlyList<CompletionItem> s_retargetItems = [new CompletionItem("byte"), new CompletionItem("rep")];
+
+	[TestMethod]
+	[DataRow("pri", 3, true)]
+	[DataRow("pri1", 4, true)]
+	[DataRow("pri ", 4, false)]
+	[DataRow("", 0, false)]
+	[DataRow("pri", 0, false)]
+	public void IsCaretInWord_DefaultLocator_RequiresAWordEndingAtTheCaret(string text, int caretOffset, bool expected) =>
+		Assert.AreEqual(expected, new CompletionSessionKernel().IsCaretInWord(new StringTextSnapshot(text), caretOffset));
+
+	[TestMethod]
+	public void IsCaretInWord_LocatorWordReachingPastTheCaret_AcceptsTheCaretInsideIt()
+	{
+		var kernel = new CompletionSessionKernel(wordLocator: (_, _) => new CompletionWordSpan("print", new TextRange(0, 5)));
+
+		Assert.IsTrue(kernel.IsCaretInWord(new StringTextSnapshot("print"), 2));
+		Assert.IsFalse(kernel.IsCaretInWord(new StringTextSnapshot("print"), 0));
+	}
+
+	[TestMethod]
+	public void IsCaretInWord_LocatorRangeOutsideTheSnapshot_Throws() =>
+		Assert.ThrowsExactly<InvalidOperationException>(() =>
+			new CompletionSessionKernel(wordLocator: (_, _) => new CompletionWordSpan("x", new TextRange(0, 9))).IsCaretInWord(new StringTextSnapshot("x"), 1)
+		);
 
 	[TestMethod]
 	public void TryRetarget_WordGrewByTyping_MovesTheDecisionToTheGrownWord()

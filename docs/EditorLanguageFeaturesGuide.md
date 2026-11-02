@@ -278,7 +278,9 @@ Completion and signature help open on typed characters by default:
 
 - `CompletionControllerOptions.Triggers` holds a `CompletionTriggerPolicy`. Under `Default`, a letter or an
   underscore typed in code schedules a request after `RequestDebounceDelay`, and a trigger character requests at
-  once in every scope, with the character in its `CompletionContext`.
+  once in every scope, with the character in its `CompletionContext`. The scheduled request checks when it runs
+  that the caret is still inside a word in a word scope, so a letter followed by a space within the delay
+  requests nothing. `ScheduleRequest` requests at the caret without that check.
 - The trigger characters come from a provider that implements `ICompletionTriggerCharacters`.
   `LanguageServerFeatureProvider` implements it from the server's negotiated capabilities, so the list is empty
   until the session starts. A server can announce characters that should not request, such as a space, a

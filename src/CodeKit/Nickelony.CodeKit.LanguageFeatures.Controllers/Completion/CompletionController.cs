@@ -54,6 +54,10 @@ public sealed partial class CompletionController : IDisposable
 
 	private bool _isRequestScheduled;
 
+	// Set when the pending scheduled request came from a typed word character, which asks again when it runs whether the user is still typing a
+	// word. The request of ScheduleRequest runs unconditionally, because the host that calls it asked for it.
+	private bool _isScheduledRequestForTypedWord;
+
 	/// <param name="captureContext">
 	/// Captures the document text and the caret of the editor on the dispatcher's thread, or returns <see langword="null"/> when the editor
 	/// has no document. The controller calls it when a request starts and again when the answer arrives, to move the answer onto the word
@@ -118,7 +122,7 @@ public sealed partial class CompletionController : IDisposable
 		_gate = new CompletionRequestGate(
 			dispatcher,
 			applyDecision: ApplyRequestedDirective,
-			scheduledRequestAsync: _ => RequestAsync(),
+			scheduledRequestAsync: _ => RunScheduledRequestAsync(),
 			contextVersionProvider: hooks?.ContextVersionProvider,
 			setRequestScheduled: isRequestScheduled => _isRequestScheduled = isRequestScheduled,
 			options: _options,
@@ -146,16 +150,11 @@ public sealed partial class CompletionController : IDisposable
 	/// <summary>Schedules a <see cref="RequestAsync"/> at the caret to run after the configured debounce delay.</summary>
 	/// <remarks>
 	/// Arming again while a request is scheduled restarts the debounce delay with the newest schedule call. The request runs on the dispatcher
-	/// and reads the editor when it runs, and a typed word character schedules it by the <see cref="CompletionControllerOptions.Triggers"/> rule.
-	/// After the editor replaced its document, the call does nothing.
+	/// and reads the editor when it runs, and it requests at the caret then whatever the caret stands in. A typed word character schedules a
+	/// request by the <see cref="CompletionControllerOptions.Triggers"/> rule instead, and that request runs only while the caret still ends a word
+	/// in one of the policy's word scopes. After the editor replaced its document, the call does nothing.
 	/// </remarks>
-	public void ScheduleRequest()
-	{
-		if (_isDocumentReplaced)
-			return;
-
-		_gate.ScheduleRequest();
-	}
+	public void ScheduleRequest() => ScheduleRequest(isForTypedWord: false);
 
 	/// <summary>
 	/// Cancels the debounced completion request scheduled by <see cref="ScheduleRequest"/>, if one is pending; the in-flight provider request
@@ -259,7 +258,7 @@ public sealed partial class CompletionController : IDisposable
 			switch (CompletionTriggerResolver.Resolve(typed, scope, triggerCharacters, policy: _options.Triggers))
 			{
 				case CompletionTriggerMode.Scheduled:
-					ScheduleRequest();
+					ScheduleRequest(isForTypedWord: true);
 					break;
 
 				case CompletionTriggerMode.Immediate:
@@ -307,6 +306,39 @@ public sealed partial class CompletionController : IDisposable
 		// The gate reports the cleared flag only while it is live, so the flag is cleared before the gate stops.
 		_gate.CancelScheduledRequest();
 		_gate.Dispose();
+	}
+
+	private void ScheduleRequest(bool isForTypedWord)
+	{
+		if (_isDocumentReplaced)
+			return;
+
+		_isScheduledRequestForTypedWord = isForTypedWord;
+		_gate.ScheduleRequest();
+	}
+
+	// A typed word character scheduled the request, and the editor can change before it runs: a space or a comment opener typed since then leaves
+	// no word at the caret, and a request there would open an unfiltered list.
+	private Task<bool> RunScheduledRequestAsync() =>
+		!_isScheduledRequestForTypedWord || IsTypingWordAtCaret() ? RequestAsync() : Task.FromResult(false);
+
+	private bool IsTypingWordAtCaret()
+	{
+		// The scope hook and the word locator are host code, so a failure of either is logged instead of escaping.
+		try
+		{
+			if (_captureContext() is not { } editor)
+				return false;
+
+			CompletionScopes scope = _scopeAt?.Invoke(editor.CaretOffset) ?? CompletionScopes.Code;
+
+			return (_options.Triggers.WordScopes & scope) != 0 && _kernel.IsCaretInWord(editor.Snapshot, editor.CaretOffset);
+		}
+		catch (Exception exception)
+		{
+			LogCompletionTriggerFailed(_logger, exception);
+			return false;
+		}
 	}
 
 	// An answer can arrive after the user typed on, so it is moved onto the word at the caret now, or discarded when the caret left that word.

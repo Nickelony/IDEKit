@@ -217,6 +217,31 @@ public sealed class CompletionSessionKernel
 		return true;
 	}
 
+	/// <summary>Reports whether the configured word locator finds a non-empty word that the caret has moved into and has not left.</summary>
+	/// <param name="snapshot">The snapshot of the document.</param>
+	/// <param name="caretOffset">The zero-based caret offset within <paramref name="snapshot"/>.</param>
+	/// <returns>
+	/// <see langword="true"/> when the word starts before the caret and ends at or after it; otherwise, <see langword="false"/>.
+	/// </returns>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="caretOffset"/> is negative or greater than the snapshot text length.</exception>
+	/// <exception cref="InvalidOperationException">The configured word locator returned a range that lies outside the snapshot.</exception>
+	internal bool IsCaretInWord(ITextSnapshot snapshot, int caretOffset)
+	{
+		TextOffsetValidation.ValidateOffset(
+			textLength: snapshot.TextLength,
+			offset: caretOffset,
+			parameterName: nameof(caretOffset),
+			offsetDescription: "caret"
+		);
+
+		TextRange word = _wordLocator(snapshot, caretOffset).Range;
+
+		if (!word.FitsWithin(snapshot.TextLength))
+			throw new InvalidOperationException("The completion word locator returned a range outside the snapshot.");
+
+		return word.Offset < caretOffset && caretOffset <= word.EndOffset;
+	}
+
 	private async Task<CompletionSessionDirective> GetDecisionCoreAsync(
 		ICompletionProvider provider,
 		CompletionRequest request,

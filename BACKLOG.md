@@ -1777,21 +1777,6 @@ engine-free decisions compile in shared binding source once per engine. Move the
 
 Done when the planner is tested once in `LanguageFeatures.Controllers.Tests` and the builder only emits elements.
 
-### INTEL-37 - Check the word at the caret when a scheduled word request runs
-**P2 · bug**
-
-A letter typed in code arms a request in `CompletionController.HandleCharacterTyped`, and the debounce callback runs
-`RequestAsync()` without asking `ScopeAt` again; the request reads the caret when it runs. A character that resolves to
-`None`, such as a space or the first character of a comment opener, cancels nothing, so a letter followed by a space
-within `RequestDebounceDelay` requests at the caret after the space, with an empty word, and opens an unfiltered list.
-Make the request that `HandleCharacterTyped` schedules check, when it runs, that `ScopeAt(caret)` is still one of the
-policy's `WordScopes` and that a non-empty word ends at the caret, and request nothing otherwise. Canceling on `None`
-is no fix, because a digit inside an identifier resolves to `None` too. The public `ScheduleRequest` keeps requesting at
-the caret, since a host that calls it asked for that. The change removes requests that only a typing race produces.
-
-Done when a test sees no request after a letter and a space within the debounce, none after a letter and a character
-after which `ScopeAt` answers a comment, and one request for the grown word after a letter and a digit.
-
 ### INTEL-39 - Replace or drop the additional edits of a completion item
 **P3 · feature**
 
