@@ -6,6 +6,9 @@ Nickelony.Lsp.Client.DiagnosticsPublishedEventArgs
 Nickelony.Lsp.Client.DiagnosticsPublishedEventArgs.DiagnosticsPublishedEventArgs(Nickelony.Lsp.Protocol.PublishDiagnosticsParams! parameters) -> void
 Nickelony.Lsp.Client.DiagnosticsPublishedEventArgs.Parameters.get -> Nickelony.Lsp.Protocol.PublishDiagnosticsParams!
 Nickelony.Lsp.Client.DocumentUriConversion
+Nickelony.Lsp.Client.FileUriAuthorityPolicy
+Nickelony.Lsp.Client.FileUriAuthorityPolicy.AllowRemote = 0 -> Nickelony.Lsp.Client.FileUriAuthorityPolicy
+Nickelony.Lsp.Client.FileUriAuthorityPolicy.LocalOnly = 1 -> Nickelony.Lsp.Client.FileUriAuthorityPolicy
 Nickelony.Lsp.Client.IChildProcessLifetimeGuard
 Nickelony.Lsp.Client.IChildProcessLifetimeGuard.Bind(System.Diagnostics.Process! process, Microsoft.Extensions.Logging.ILogger? logger) -> void
 Nickelony.Lsp.Client.ILanguageServerClient
@@ -183,6 +186,7 @@ override Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.Equals(object?
 override Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.GetHashCode() -> int
 override Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.ToString() -> string!
 static Nickelony.Lsp.Client.DocumentUriConversion.CreateFileUri(string! filePath) -> string!
+static Nickelony.Lsp.Client.DocumentUriConversion.TryGetLocalPath(string? uriText, Nickelony.Lsp.Client.FileUriAuthorityPolicy authority, out string! normalizedFilePath) -> bool
 static Nickelony.Lsp.Client.DocumentUriConversion.TryGetLocalPath(string? uriText, out string! normalizedFilePath) -> bool
 static Nickelony.Lsp.Client.LanguageServerClientOptions.Default.get -> Nickelony.Lsp.Client.LanguageServerClientOptions!
 static Nickelony.Lsp.Client.LanguageServerClientOptions.operator !=(Nickelony.Lsp.Client.LanguageServerClientOptions? left, Nickelony.Lsp.Client.LanguageServerClientOptions? right) -> bool

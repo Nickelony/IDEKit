@@ -16,6 +16,7 @@ internal static class CodeActionResponseParser
 	/// Maps a document path and the version the server states for it to the host's version of that text, or <see langword="null"/> for edits that
 	/// state no version.
 	/// </param>
+	/// <param name="authority">What an edit target URI with a remote authority becomes, where the action is dropped when the URI is rejected.</param>
 	/// <returns>The parsed actions in response order, or an empty list when no usable action is present.</returns>
 	/// <remarks>
 	/// <para>
@@ -36,7 +37,8 @@ internal static class CodeActionResponseParser
 		NegotiatedServerCapabilities capabilities,
 		LocalPathComparisonPolicy pathComparison,
 		ILogger? logger = null,
-		Func<string, int, long?>? hostVersionOf = null
+		Func<string, int, long?>? hostVersionOf = null,
+		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.AllowRemote
 	)
 	{
 		if (response is null || response.CodeActions.Count == 0)
@@ -49,7 +51,7 @@ internal static class CodeActionResponseParser
 			CodeActionPayload payload = response.CodeActions[i];
 			var offer = new CodeActionOffer(payload, request.DocumentId, request.DocumentText, connectionGeneration);
 
-			if (ParseAction(payload, offer, capabilities, pathComparison, logger, hostVersionOf) is not { } action)
+			if (ParseAction(payload, offer, capabilities, pathComparison, logger, hostVersionOf, authority) is not { } action)
 				continue;
 
 			bool canBeResolved = payload.Data is not null && capabilities.SupportsCodeActionResolve;
@@ -71,6 +73,7 @@ internal static class CodeActionResponseParser
 	/// Maps a document path and the version the server states for it to the host's version of that text, or <see langword="null"/> for edits that
 	/// state no version.
 	/// </param>
+	/// <param name="authority">What an edit target URI with a remote authority becomes, where the action is dropped when the URI is rejected.</param>
 	/// <returns>
 	/// The resolved action, or <see langword="null"/> when the answer carries neither an edit nor a command that the server executes.
 	/// </returns>
@@ -83,7 +86,8 @@ internal static class CodeActionResponseParser
 		NegotiatedServerCapabilities capabilities,
 		LocalPathComparisonPolicy pathComparison,
 		ILogger? logger = null,
-		Func<string, int, long?>? hostVersionOf = null
+		Func<string, int, long?>? hostVersionOf = null,
+		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.AllowRemote
 	)
 	{
 		CodeActionPayload payload = resolved with
@@ -93,7 +97,7 @@ internal static class CodeActionResponseParser
 			IsPreferred = resolved.IsPreferred ?? offer.Payload.IsPreferred,
 		};
 
-		CodeAction? action = ParseAction(payload, offer, capabilities, pathComparison, logger, hostVersionOf);
+		CodeAction? action = ParseAction(payload, offer, capabilities, pathComparison, logger, hostVersionOf, authority);
 
 		return action is { Edit: not null } or { Command: not null } ? action : null;
 	}
@@ -104,7 +108,8 @@ internal static class CodeActionResponseParser
 		NegotiatedServerCapabilities capabilities,
 		LocalPathComparisonPolicy pathComparison,
 		ILogger? logger,
-		Func<string, int, long?>? hostVersionOf
+		Func<string, int, long?>? hostVersionOf,
+		FileUriAuthorityPolicy authority
 	)
 	{
 		if (string.IsNullOrWhiteSpace(payload.Title))
@@ -114,7 +119,7 @@ internal static class CodeActionResponseParser
 
 		if (payload.Edit is { } editPayload)
 		{
-			edit = WorkspaceEditParser.Parse(editPayload, pathComparison, logger, hostVersionOf);
+			edit = WorkspaceEditParser.Parse(editPayload, pathComparison, logger, hostVersionOf, authority);
 
 			if (edit is null)
 			{

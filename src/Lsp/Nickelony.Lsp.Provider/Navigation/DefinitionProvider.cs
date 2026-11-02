@@ -24,7 +24,7 @@ internal sealed class DefinitionProvider(IDocumentRequestPipeline pipeline, Lang
 
 				parseResponse: (response, document) =>
 					RequestedDocumentNormalizer.Normalize(
-						DefinitionResponseParser.Parse(response),
+						DefinitionResponseParser.Parse(response, options.FileUriAuthority),
 						document.NormalizedFilePath,
 						options.PathComparison
 					),

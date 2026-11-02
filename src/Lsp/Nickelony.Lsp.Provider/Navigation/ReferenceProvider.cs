@@ -24,7 +24,7 @@ internal sealed class ReferenceProvider(IDocumentRequestPipeline pipeline, Langu
 
 					parseResponse: (response, document) =>
 						RequestedDocumentNormalizer.Normalize(
-							locations: ReferenceResponseParser.Parse(response),
+							locations: ReferenceResponseParser.Parse(response, options.FileUriAuthority),
 							requestDocumentId: request.DocumentId,
 							requestFilePath: document.NormalizedFilePath,
 							pathComparison: options.PathComparison

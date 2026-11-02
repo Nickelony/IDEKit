@@ -286,12 +286,18 @@ workspace, which executable and which answers to trust. The agent bridge of `Nic
   that directory the working directory of the server unless the launch settings name one. The provider rejects only a null or blank path and never checks that the file exists, who wrote it or what
   it is. Pass a fully qualified path that the host chose or its user installed, never one a workspace file names.
 - **A server names the files.** A `file://` URI with a remote authority, such as `file://server/share/a.lua`, becomes
-  the UNC path `\\server\share\a.lua` on Windows and is rejected on other platforms. Nothing screens the path after
-  that: it goes through `Path.GetFullPath` and no further, so a UNC path, a reserved device name such as `CON` and a
-  stream name such as `a.lua:stream` reach the host as ordinary local paths. A host that opens a navigated location
-  or applies an edit to such a path touches that file, and a UNC path can make Windows authenticate to the host the
-  server named. A host that confines the server to its workspace tests each path with
-  `LocalPath.IsDirectoryOrDescendant` before it opens the path or applies an edit, as the
+  the UNC path `\server\share\a.lua` on Windows, and a UNC path can make Windows authenticate to the machine the
+  server named. The URI is rejected on other platforms. A host that wants no path on another machine sets
+  `LanguageServerFeatureProviderOptions.FileUriAuthority` to `FileUriAuthorityPolicy.LocalOnly`, or passes that policy
+  to `DocumentUriConversion.TryGetLocalPath`. The empty and `localhost` authorities are local under either policy.
+- **A stream or a device is rejected, and nothing else is screened.** On Windows, `LocalPath.Normalize` throws
+  `NotSupportedException` for a colon after the volume identifier (`a.lua:stream`) and for a path that the operating
+  system resolves into the device namespace (`c:\NUL`). `DocumentUriConversion.TryGetLocalPath` returns `false` for
+  such a URI, so the provider drops that location, symbol or edit as it drops any URI it cannot map. The library keeps
+  no list of reserved device names, because which names are devices depends on the Windows version: a name that the
+  running version treats as an ordinary file name, such as `CON` on a recent one, reaches the host as a local path.
+  A host that opens or edits a navigated path touches that file, so it confines the server to its workspace by
+  testing each path with `LocalPath.IsDirectoryOrDescendant` before it opens the path or applies an edit, as the
   [server messages](#server-messages) say for edits.
 
 ## Packages and imports by feature

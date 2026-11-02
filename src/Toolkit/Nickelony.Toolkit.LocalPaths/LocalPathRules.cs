@@ -32,11 +32,20 @@ internal static class LocalPathRules
 	/// <paramref name="path"/> is empty, whitespace-only, not fully qualified, or invalid on the current platform.
 	/// </exception>
 	/// <exception cref="PathTooLongException">The resolved path exceeds the platform-specific maximum length.</exception>
-	/// <exception cref="NotSupportedException">The path contains a colon that is not part of a volume identifier.</exception>
+	/// <exception cref="NotSupportedException">
+	/// <paramref name="path"/> contains a colon that is not part of a volume identifier, or names a device on Windows.
+	/// </exception>
 	/// <remarks>
+	/// <para>
 	/// The result preserves the input casing, so it is a display and protocol value, not a case-insensitive identity key: compare normalized paths
 	/// with a comparer that applies the host's case policy. The path is not Unicode-normalized, so the NFC and NFD spellings of one macOS file
 	/// are two paths.
+	/// </para>
+	/// <para>
+	/// On Windows a colon after the volume identifier names an alternate data stream, and a path that the operating system resolves into the
+	/// device namespace (<c>\\.\NUL</c>) names a device, so neither is a file path. The rule asks the operating system and keeps no list of device
+	/// names: a name that this Windows version treats as an ordinary file name, such as <c>CON</c> on a recent version, normalizes like any other.
+	/// </para>
 	/// </remarks>
 	internal static string Normalize(string path, [CallerArgumentExpression(nameof(path))] string? paramName = null)
 	{
@@ -53,7 +62,26 @@ internal static class LocalPathRules
 				? path
 				: path.Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar);
 
-		return Path.TrimEndingDirectorySeparator(Path.GetFullPath(unifiedPath));
+		string fullPath = Path.GetFullPath(unifiedPath);
+
+		if (OperatingSystem.IsWindows())
+			ThrowIfNotAFilePathOnWindows(fullPath);
+
+		return Path.TrimEndingDirectorySeparator(fullPath);
+	}
+
+	/// <summary>Rejects a Windows full path that names a device or an alternate data stream.</summary>
+	/// <param name="fullPath">The full path that <see cref="Path.GetFullPath(string)"/> returned.</param>
+	/// <exception cref="NotSupportedException">The path is in the device namespace, or has a colon after its volume identifier.</exception>
+	private static void ThrowIfNotAFilePathOnWindows(string fullPath)
+	{
+		// GetFullPath resolves a reserved name such as c:\NUL to \\.\NUL, so the prefix tells a device from a file.
+		if (fullPath.StartsWith(@"\\.\", StringComparison.Ordinal))
+			throw new NotSupportedException("The path names a device, which is not a file path.");
+
+		// The root holds the volume identifier, so a colon after it separates a stream name.
+		if (fullPath.AsSpan(Path.GetPathRoot(fullPath)?.Length ?? 0).Contains(':'))
+			throw new NotSupportedException("The path contains a colon that is not part of a volume identifier.");
 	}
 
 	/// <summary>Tries to normalize a local path without throwing for invalid input.</summary>
@@ -90,6 +118,7 @@ internal static class LocalPathRules
 	/// <exception cref="ArgumentException">
 	/// <paramref name="rootPaths"/> contains a <see langword="null"/>, empty, whitespace-only, relative, or duplicate entry.
 	/// </exception>
+	/// <exception cref="NotSupportedException">An entry names a stream or a device on Windows, as <see cref="Normalize"/> rejects.</exception>
 	/// <remarks>
 	/// An empty list is valid and names no root folder. The returned paths preserve the caller's casing.
 	/// </remarks>

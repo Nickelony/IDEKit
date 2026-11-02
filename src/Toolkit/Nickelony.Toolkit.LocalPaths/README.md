@@ -30,6 +30,7 @@ string? where = LocalPath.DescribeFolder([@"C:\Maps"], @"C:\Maps\Rooms", policy)
 ## Remarks
 
 - **A path must be fully qualified.** A relative path resolves against the current directory of the process, which would make its identity depend on ambient state, so `Normalize` throws for it and `TryNormalize` returns `false`.
+- **A stream or a device is not a file path.** On Windows `Normalize` throws `NotSupportedException` for a colon after the volume identifier (`c:\a.lua:stream`) and for a path that the operating system resolves to a device (`c:\NUL`), and `TryNormalize` returns `false`. The package keeps no list of reserved names, because which names are devices depends on the Windows version.
 - **Normalizing keeps the casing.** The result has unified separators and no trailing separator, and it keeps the input casing, so compare normalized paths with a `LocalPathComparisonPolicy` and never with `==`.
 - **The case rule is an assumption.** `ForCurrentPlatform` ignores case on Windows and macOS and compares ordinally elsewhere. It never probes the volume, and it does not normalize Unicode, so the NFC and NFD spellings of one macOS file are two paths.
 - **Every component that compares paths needs the same policy.** Pass one `LocalPathComparisonPolicy` to all of them.

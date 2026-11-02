@@ -18,7 +18,9 @@ payload machinery. It references no editor or IDE package, so a protocol-only ho
 StreamJsonRpc, the logging abstractions and `Nickelony.Toolkit.LocalPaths`.
 
 The client takes the local-path rules of `LocalPath` from `Nickelony.Toolkit.LocalPaths`, which references
-nothing, and `DocumentUriConversion` converts between those paths and file URIs.
+nothing, and `DocumentUriConversion` converts between those paths and file URIs. `TryGetLocalPath` returns `false`
+instead of throwing for a URI whose path the rules reject, and takes a `FileUriAuthorityPolicy` for a host that
+accepts no remote authority.
 
 The stateful provider machinery - tracked documents, the operation scheduler, workspace watching, response
 mapping, and semantic-token decoding - lives in `Nickelony.Lsp.Provider`.

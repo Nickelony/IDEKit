@@ -54,8 +54,10 @@ public sealed class DocumentUriConversionTests
 	[TestMethod]
 	public void NormalizeLocalPath_Uri_WithLocalAuthority_IsAcceptedWhenUncAuthorityIsUnsupported()
 	{
-		string normalizedPath = DocumentUriConversion.NormalizeLocalPath(new Uri("file://localhost/folder/test.ext"), supportsUncAuthority: false);
-		Assert.IsFalse(string.IsNullOrWhiteSpace(normalizedPath));
+		string path = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "Path Helper", "test.ext"));
+		string uri = DocumentUriConversion.CreateFileUri(path).Replace("file:///", "file://localhost/", StringComparison.Ordinal);
+
+		Assert.AreEqual(path, DocumentUriConversion.NormalizeLocalPath(new Uri(uri), supportsUncAuthority: false));
 	}
 
 	[TestMethod]
@@ -186,7 +188,6 @@ public sealed class DocumentUriConversionTests
 			"a<b>.txt",
 			"a\"b.txt",
 			"a|b.txt",
-			"a:b.txt",
 		];
 
 		foreach (string fileName in fileNames)
@@ -199,6 +200,105 @@ public sealed class DocumentUriConversionTests
 			Assert.AreEqual(expectedPath, filePath, $"'{fileName}' did not round-trip through '{uri}'.");
 		}
 	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Linux | OperatingSystems.OSX)]
+	public void CreateFileUri_OnUnix_WithAColonInTheFileName_RoundTripsThroughTryGetLocalPath()
+	{
+		string expectedPath = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "Path Helper", "a:b.txt"));
+
+		string uri = DocumentUriConversion.CreateFileUri(expectedPath);
+
+		Assert.IsTrue(DocumentUriConversion.TryGetLocalPath(uri, out string filePath), uri);
+		Assert.AreEqual(expectedPath, filePath);
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[DataRow(@"c:\a.lua:stream")]
+	[DataRow(@"c:\NUL")]
+	public void CreateFileUri_OnWindows_ForAStreamOrADevice_ThrowsNotSupportedException(string path) =>
+		Assert.ThrowsExactly<NotSupportedException>(() => DocumentUriConversion.CreateFileUri(path));
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[DataRow("file:///c:/a.lua:stream")]
+	[DataRow("file:///c%3A/a.lua:stream")]
+	[DataRow("file:///c:/a.lua::$DATA")]
+	[DataRow("file:///c:/NUL")]
+	[DataRow("file:///c:/folder/NUL")]
+	[DataRow("file://localhost/c:/a.lua:stream")]
+	[DataRow("file://server/share/a.lua:stream")]
+	public void TryGetLocalPath_OnWindows_ForAStreamOrADevice_ReturnsFalseInsteadOfThrowing(string uri)
+	{
+		Assert.IsFalse(DocumentUriConversion.TryGetLocalPath(uri, out string filePath));
+		Assert.AreEqual(string.Empty, filePath);
+
+		Assert.IsFalse(DocumentUriConversion.TryGetLocalPath(uri, FileUriAuthorityPolicy.LocalOnly, out filePath));
+		Assert.AreEqual(string.Empty, filePath);
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[DataRow("file://localhost/c:/a.lua")]
+	[DataRow("file://LOCALHOST/c:/a.lua")]
+	[DataRow("file://localhost/c%3A/a.lua")]
+	[DataRow("file:///c:/a.lua")]
+	public void TryGetLocalPath_OnWindows_TreatsTheEmptyAndLocalhostAuthoritiesAsLocal(string uri)
+	{
+		Assert.IsTrue(DocumentUriConversion.TryGetLocalPath(uri, out string filePath));
+		Assert.AreEqual(@"c:\a.lua", filePath, ignoreCase: true);
+
+		Assert.IsTrue(DocumentUriConversion.TryGetLocalPath(uri, FileUriAuthorityPolicy.LocalOnly, out filePath));
+		Assert.AreEqual(@"c:\a.lua", filePath, ignoreCase: true);
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public void NormalizeLocalPath_OnWindows_ForLocalhostWithUncSupport_ReturnsTheDrivePath() =>
+		Assert.AreEqual(
+			@"c:\a.lua",
+			DocumentUriConversion.NormalizeLocalPath(new Uri("file://localhost/c:/a.lua"), supportsUncAuthority: true),
+			ignoreCase: true
+		);
+
+	[TestMethod]
+	[DataRow("file://server/share/a.lua")]
+	[DataRow("file:////server/share/a.lua")]
+	[DataRow("file://localhost//server/share/a.lua")]
+	public void TryGetLocalPath_WithLocalOnly_RejectsARemoteAuthority(string uri)
+	{
+		Assert.IsFalse(DocumentUriConversion.TryGetLocalPath(uri, FileUriAuthorityPolicy.LocalOnly, out string filePath));
+		Assert.AreEqual(string.Empty, filePath);
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[DataRow("file://server/share/a.lua")]
+	[DataRow("file:////server/share/a.lua")]
+	public void TryGetLocalPath_OnWindows_WithAllowRemote_ReturnsTheUncPath(string uri)
+	{
+		Assert.IsTrue(DocumentUriConversion.TryGetLocalPath(uri, FileUriAuthorityPolicy.AllowRemote, out string filePath));
+		Assert.AreEqual(@"\\server\share\a.lua", filePath);
+	}
+
+	[TestMethod]
+	public void TryGetLocalPath_WithLocalOnly_AcceptsTheEmptyAndLocalhostAuthorities()
+	{
+		string path = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "Path Helper", "a.lua"));
+		string emptyAuthority = DocumentUriConversion.CreateFileUri(path);
+		string localhostAuthority = emptyAuthority.Replace("file:///", "file://localhost/", StringComparison.Ordinal);
+
+		Assert.IsTrue(DocumentUriConversion.TryGetLocalPath(emptyAuthority, FileUriAuthorityPolicy.LocalOnly, out string fromEmpty));
+		Assert.IsTrue(DocumentUriConversion.TryGetLocalPath(localhostAuthority, FileUriAuthorityPolicy.LocalOnly, out string fromLocalhost));
+		Assert.AreEqual(path, fromEmpty);
+		Assert.AreEqual(path, fromLocalhost);
+	}
+
+	[TestMethod]
+	public void TryGetLocalPath_WithAnUndefinedPolicy_RejectsARemoteAuthority() =>
+		// Only AllowRemote opts in to the UNC form, so a value outside the enum never widens what a server can name.
+		Assert.IsFalse(DocumentUriConversion.TryGetLocalPath("file://server/share/a.lua", (FileUriAuthorityPolicy)99, out _));
 
 	[TestMethod]
 	[DataRow("relative/file.lua")]

@@ -13,6 +13,7 @@ public sealed record LanguageServerFeatureProviderOptions
 	private int _requestTimeoutRestartThreshold = 2;
 	private int _hardStartupFailureThreshold = 3;
 	private int _maxTrackedIdleDocuments = 16;
+	private FileUriAuthorityPolicy _fileUriAuthority = FileUriAuthorityPolicy.AllowRemote;
 
 	public static LanguageServerFeatureProviderOptions Default { get; } = new();
 
@@ -133,6 +134,28 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// callbacks and checks its workspace roots with the platform default, whatever this value is.
 	/// </remarks>
 	public LocalPathComparisonPolicy PathComparison { get; init; } = LocalPathComparisonPolicy.ForCurrentPlatform;
+
+	/// <summary>
+	/// What a file URI with a remote authority in a server answer becomes; defaults to <see cref="FileUriAuthorityPolicy.AllowRemote"/>.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">The value is not a defined <see cref="FileUriAuthorityPolicy"/>.</exception>
+	/// <remarks>
+	/// <see cref="FileUriAuthorityPolicy.LocalOnly"/> drops a definition, a reference, a workspace symbol or an edit target whose URI names another
+	/// machine, as the provider drops any other URI it cannot map to a local file. Diagnostics and outlines only match documents the provider
+	/// tracks, so they hand the host no path. Leave the default for a workspace on a network share, whose server answers with
+	/// <c>file://server/share/...</c> URIs.
+	/// </remarks>
+	public FileUriAuthorityPolicy FileUriAuthority
+	{
+		get => _fileUriAuthority;
+		init
+		{
+			if (!Enum.IsDefined(value))
+				throw new ArgumentOutOfRangeException(nameof(value), value, "The file URI authority policy must be a defined value.");
+
+			_fileUriAuthority = value;
+		}
+	}
 
 	/// <summary>Resolves the path comparison of a collaborator that takes the options as an optional argument.</summary>
 	/// <param name="options">The provider options, or <see langword="null"/> for <see cref="Default"/>.</param>

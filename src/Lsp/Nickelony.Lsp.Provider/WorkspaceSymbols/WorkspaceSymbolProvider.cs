@@ -44,7 +44,15 @@ internal sealed class WorkspaceSymbolProvider(ProviderContext context, RequestRu
 			.SendOutcomeAsync<WorkspaceSymbolResponse?>(LspMethodNames.WorkspaceSymbol, new WorkspaceSymbolParams(request.Query), cancellationToken)
 			.ConfigureAwait(false);
 
-		return succeeded ? WorkspaceSymbolResponseParser.Parse(response, owner: this, connectionGeneration, logger: context.Logger) : [];
+		return succeeded
+			? WorkspaceSymbolResponseParser.Parse(
+				response,
+				owner: this,
+				connectionGeneration,
+				logger: context.Logger,
+				authority: context.Options.FileUriAuthority
+			)
+			: [];
 	}
 
 	/// <inheritdoc/>
@@ -74,7 +82,8 @@ internal sealed class WorkspaceSymbolProvider(ProviderContext context, RequestRu
 				return symbol;
 
 			// An answer without a range gains the host nothing, so the symbol the user chose stays as it was.
-			return WorkspaceSymbolResponseParser.ParseResolved(resolved, offer, context.Logger) is { Location.Range: not null } resolvedSymbol
+			return WorkspaceSymbolResponseParser.ParseResolved(resolved, offer, context.Logger, context.Options.FileUriAuthority) is
+				{ Location.Range: not null } resolvedSymbol
 				? resolvedSymbol
 				: symbol;
 		}

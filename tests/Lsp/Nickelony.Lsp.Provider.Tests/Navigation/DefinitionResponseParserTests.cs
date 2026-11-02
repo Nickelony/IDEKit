@@ -85,6 +85,66 @@ public sealed class DefinitionResponseParserTests
 	}
 
 	[TestMethod]
+	public void Parse_WithLocalOnly_SkipsATargetOnAnotherMachineForTheNextLocalTarget()
+	{
+		string localPath = TestPaths.Script("local.lua");
+
+		DefinitionLocation? location = DefinitionResponseParser.Parse(
+			DeserializeDefinitionResponse(
+				new object[]
+				{
+					new
+					{
+						uri = "file://server/share/remote.lua",
+						range = new { start = new { line = 1, character = 0 }, end = new { line = 1, character = 1 } },
+					},
+
+					new
+					{
+						uri = new Uri(localPath).AbsoluteUri,
+						range = new { start = new { line = 2, character = 0 }, end = new { line = 2, character = 1 } },
+					},
+				}
+			),
+			FileUriAuthorityPolicy.LocalOnly
+		);
+
+		Assert.IsNotNull(location);
+		Assert.AreEqual(localPath, location.DocumentId);
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[DataRow("file:///c:/a.lua:stream")]
+	[DataRow("file:///c:/NUL")]
+	public void Parse_OnWindows_SkipsATargetOnAStreamOrADeviceInsteadOfThrowing(string uri)
+	{
+		string localPath = TestPaths.Script("local.lua");
+
+		DefinitionLocation? location = DefinitionResponseParser.Parse(
+			DeserializeDefinitionResponse(
+				new object[]
+				{
+					new
+					{
+						uri,
+						range = new { start = new { line = 1, character = 0 }, end = new { line = 1, character = 1 } },
+					},
+
+					new
+					{
+						uri = new Uri(localPath).AbsoluteUri,
+						range = new { start = new { line = 2, character = 0 }, end = new { line = 2, character = 1 } },
+					},
+				}
+			)
+		);
+
+		Assert.IsNotNull(location);
+		Assert.AreEqual(localPath, location.DocumentId);
+	}
+
+	[TestMethod]
 	public void Parse_ReturnsNullForNegativeTargetPosition()
 	{
 		string targetPath = TestPaths.Script("linked.lua");

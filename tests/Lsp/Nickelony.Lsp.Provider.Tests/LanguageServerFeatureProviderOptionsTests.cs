@@ -14,7 +14,12 @@ public sealed class LanguageServerFeatureProviderOptionsTests
 		Assert.AreEqual(3, options.HardStartupFailureThreshold);
 		Assert.AreEqual(16, options.MaxTrackedIdleDocuments);
 		Assert.AreEqual(LocalPathComparisonPolicy.ForCurrentPlatform, options.PathComparison);
+		Assert.AreEqual(FileUriAuthorityPolicy.AllowRemote, options.FileUriAuthority);
 	}
+
+	[TestMethod]
+	public void FileUriAuthority_UndefinedValue_ThrowsArgumentOutOfRangeException() =>
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new LanguageServerFeatureProviderOptions { FileUriAuthority = (FileUriAuthorityPolicy)99 });
 
 	[TestMethod]
 	public void RequestTimeout_NotGreaterThanZero_ThrowsArgumentOutOfRangeException()

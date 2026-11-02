@@ -36,7 +36,7 @@ internal sealed class RenameProvider(
 
 					parseResponse: (response, document) =>
 						RequestedDocumentNormalizer.Normalize(
-							edit: WorkspaceEditParser.Parse(response, options.PathComparison, logger, hostVersionOf),
+							edit: WorkspaceEditParser.Parse(response, options.PathComparison, logger, hostVersionOf, options.FileUriAuthority),
 							requestDocumentId: request.DocumentId,
 							requestFilePath: document.NormalizedFilePath,
 							pathComparison: options.PathComparison

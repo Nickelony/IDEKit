@@ -16,14 +16,15 @@ public sealed class LanguageServerFeatureProviderWorkspaceSymbolTests
 	private static JsonElement Json(object value) => JsonSerializer.SerializeToElement(value);
 
 	private async Task<(FakeStatefulLanguageServerClient Client, LanguageServerFeatureProvider Provider)> StartAsync(
-		Action<FakeStatefulLanguageServerClient> configure
+		Action<FakeStatefulLanguageServerClient> configure,
+		LanguageServerFeatureProviderOptions? options = null
 	)
 	{
 		var client = new FakeStatefulLanguageServerClient();
 
 		configure(client);
 
-		LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+		LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, options);
 
 		Assert.IsTrue((await client.EnsureStartedAsync(TestContext.CancellationToken)).Succeeded);
 
@@ -64,6 +65,98 @@ public sealed class LanguageServerFeatureProviderWorkspaceSymbolTests
 				Assert.AreEqual("world", symbols[0].ContainerName);
 				Assert.AreEqual(TestPaths.Script("world.test"), symbols[0].Location.DocumentId);
 				Assert.AreEqual(new TextPositionRange(new TextPosition(4, 9), new TextPosition(4, 14)), symbols[0].Location.Range);
+			}
+		}
+	}
+
+	[TestMethod]
+	public async Task GetWorkspaceSymbolsAsync_WithLocalOnly_DropsASymbolOnAnotherMachineAndKeepsTheLocalOne()
+	{
+		(FakeStatefulLanguageServerClient client, LanguageServerFeatureProvider provider) = await StartAsync(
+			client =>
+				client.WorkspaceSymbolResponse = Json(
+					new object[]
+					{
+						new
+						{
+							name = "remote",
+							kind = 12,
+							location = new { uri = "file://server/share/remote.test", range = RangeOf(1, 0, 3) },
+						},
+
+						new
+						{
+							name = "local",
+							kind = 12,
+							location = new { uri = UriOf("local.test"), range = RangeOf(2, 0, 3) },
+						},
+					}
+				),
+
+			LanguageServerFeatureProviderOptions.Default with
+			{
+				FileUriAuthority = FileUriAuthorityPolicy.LocalOnly,
+			}
+		);
+
+		using (client)
+		{
+			using (provider)
+			{
+				IReadOnlyList<WorkspaceSymbol> symbols = await provider.GetWorkspaceSymbolsAsync(
+					new WorkspaceSymbolRequest("l"),
+					TestContext.CancellationToken
+				);
+
+				Assert.HasCount(1, symbols);
+				Assert.AreEqual("local", symbols[0].Name);
+			}
+		}
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public async Task GetWorkspaceSymbolsAsync_OnWindows_DropsASymbolOnAStreamOrADeviceInsteadOfThrowing()
+	{
+		(FakeStatefulLanguageServerClient client, LanguageServerFeatureProvider provider) = await StartAsync(client =>
+			client.WorkspaceSymbolResponse = Json(
+				new object[]
+				{
+					new
+					{
+						name = "stream",
+						kind = 12,
+						location = new { uri = UriOf("stream.test") + ":hidden", range = RangeOf(1, 0, 3) },
+					},
+
+					new
+					{
+						name = "device",
+						kind = 12,
+						location = new { uri = "file:///c:/NUL", range = RangeOf(1, 0, 3) },
+					},
+
+					new
+					{
+						name = "local",
+						kind = 12,
+						location = new { uri = UriOf("local.test"), range = RangeOf(2, 0, 3) },
+					},
+				}
+			)
+		);
+
+		using (client)
+		{
+			using (provider)
+			{
+				IReadOnlyList<WorkspaceSymbol> symbols = await provider.GetWorkspaceSymbolsAsync(
+					new WorkspaceSymbolRequest("l"),
+					TestContext.CancellationToken
+				);
+
+				Assert.HasCount(1, symbols);
+				Assert.AreEqual("local", symbols[0].Name);
 			}
 		}
 	}

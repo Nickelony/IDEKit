@@ -464,7 +464,12 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 
 		LanguageServerClientHooks? clientHooks = hooks is null
 			? null
-			: ClientHooksFactory.Create(hooks, LanguageServerFeatureProviderOptions.PathComparisonOf(providerOptions), logger ?? NullLogger.Instance);
+			: ClientHooksFactory.Create(
+				hooks,
+				LanguageServerFeatureProviderOptions.PathComparisonOf(providerOptions),
+				logger ?? NullLogger.Instance,
+				(providerOptions ?? LanguageServerFeatureProviderOptions.Default).FileUriAuthority
+			);
 
 		var client = new LanguageServerClient(
 			workspaceRootDirectoryPaths: normalizedRoots,

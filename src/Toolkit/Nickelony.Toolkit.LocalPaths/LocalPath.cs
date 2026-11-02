@@ -19,7 +19,13 @@ public static class LocalPath
 	/// <paramref name="path"/> is empty, whitespace-only, relative, or invalid on the current platform.
 	/// </exception>
 	/// <exception cref="PathTooLongException">The resolved path exceeds the platform-specific maximum length.</exception>
-	/// <exception cref="NotSupportedException">The path contains a colon that is not part of a volume identifier.</exception>
+	/// <exception cref="NotSupportedException">
+	/// <paramref name="path"/> contains a colon that is not part of a volume identifier, or names a device on Windows.
+	/// </exception>
+	/// <remarks>
+	/// On Windows the colon of an alternate data stream (<c>c:\a.lua:stream</c>) and a path that the operating system resolves to a device
+	/// (<c>c:\NUL</c>) throw. The check asks the operating system and keeps no list of device names.
+	/// </remarks>
 	public static string Normalize(string path) => LocalPathRules.Normalize(path);
 
 	/// <summary>Tries to normalize a local path without throwing for invalid input.</summary>
@@ -44,6 +50,7 @@ public static class LocalPath
 	/// <paramref name="rootPaths"/> contains a <see langword="null"/>, empty, whitespace-only, relative, or duplicate entry,
 	/// where duplicates follow <paramref name="comparison"/>.
 	/// </exception>
+	/// <exception cref="NotSupportedException">An entry names a stream or a device on Windows, as <see cref="Normalize(string)"/> rejects.</exception>
 	/// <remarks>
 	/// An empty list is valid and names no root folder.
 	/// </remarks>

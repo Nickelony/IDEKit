@@ -40,6 +40,52 @@ public sealed class LocalPathTests
 		Assert.ThrowsExactly<ArgumentException>(() => LocalPath.Normalize(blankPath));
 
 	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[DataRow(@"c:\a.lua:stream")]
+	[DataRow(@"c:\a.lua::$DATA")]
+	[DataRow(@"c:\folder\a:b:c")]
+	[DataRow(@"c:/folder/a.lua:stream")]
+	[DataRow(@"\\server\share\a.lua:stream")]
+	[DataRow(@"\\?\c:\a.lua:stream")]
+	public void Normalize_OnWindows_ForAStreamName_ThrowsNotSupportedException(string path) =>
+		Assert.ThrowsExactly<NotSupportedException>(() => LocalPath.Normalize(path));
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[DataRow(@"c:\NUL")]
+	[DataRow(@"c:\folder\NUL")]
+	[DataRow(@"c:\folder\..\NUL")]
+	[DataRow(@"\\.\NUL")]
+	[DataRow(@"\\.\COM1")]
+	public void Normalize_OnWindows_ForAPathInTheDeviceNamespace_ThrowsNotSupportedException(string path) =>
+		Assert.ThrowsExactly<NotSupportedException>(() => LocalPath.Normalize(path));
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[DataRow(@"c:\a.lua", @"c:\a.lua")]
+	[DataRow(@"c:/folder/a.lua", @"c:\folder\a.lua")]
+	[DataRow(@"\\server\share\folder\a.lua", @"\\server\share\folder\a.lua")]
+	[DataRow(@"\\?\c:\a.lua", @"\\?\c:\a.lua")]
+	[DataRow(@"\\?\UNC\server\share\a.lua", @"\\?\UNC\server\share\a.lua")]
+	public void Normalize_OnWindows_ForTheVolumeFormsOfAFile_KeepsTheColonOfTheVolumeIdentifier(string path, string expected) =>
+		Assert.AreEqual(expected, LocalPath.Normalize(path));
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[DataRow(@"c:\a.lua:stream")]
+	[DataRow(@"c:\NUL")]
+	public void TryNormalize_OnWindows_ForAStreamOrADevice_ReturnsFalse(string path)
+	{
+		Assert.IsFalse(LocalPath.TryNormalize(path, out string normalizedPath));
+		Assert.AreEqual(string.Empty, normalizedPath);
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Linux | OperatingSystems.OSX)]
+	public void Normalize_OnUnix_TreatsAColonAsAnOrdinaryNameCharacter() =>
+		Assert.AreEqual("/folder/a.lua:stream", LocalPath.Normalize("/folder/a.lua:stream"));
+
+	[TestMethod]
 	[DataRow(null)]
 	[DataRow("")]
 	[DataRow("   ")]

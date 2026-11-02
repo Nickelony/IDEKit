@@ -451,22 +451,6 @@ Done when the claim of a disposal has one implementation, or the guide and both 
 and no reference rule, and `ClientRpcTarget` contains its host callbacks through `CallbackContainment` or states why it
 does not.
 
-### CLIENT-40 - A `localhost` file URI becomes a UNC path on Windows
-**P3 · bug**
-
-`DocumentUriConversion.TryGetLocalPath` documents the `localhost` authority as local on every platform, but
-`NormalizeLocalPath` tests the authority only when `supportsUncAuthority` is `false`, which is every platform but
-Windows. On Windows `file://localhost/c:/a.lua` therefore converts to `\\localhost\c:\a.lua`, a UNC path that names no
-local file, so the host cannot open a location the server sends in that form. The test of the `localhost` case runs with
-`supportsUncAuthority: false` only. The same conversion also turns any other remote authority into a UNC path with no
-screen and no opt-out, which `docs/ConsumerIntegration.md` states as a host duty.
-
-Treat the empty and `localhost` authorities as local on Windows as well, and add an option on the client that rejects
-a remote authority for a host that wants none. Additive.
-
-Done when a test converts `file://localhost/c:/a.lua` and `file://LOCALHOST/c:/a.lua` to `c:\a.lua` with the Windows
-policy, and a test shows the option rejecting `file://server/share/a.lua`.
-
 ### CLIENT-45 - Bound the server text that the client reads and logs
 **P3 · bug**
 
@@ -2340,21 +2324,6 @@ base library covers them. Additive.
 
 Done when the resolver and its ported tests run in the LocalPaths test project, a test resolves a path written in
 another casing to its spelling on disk, and `FileListTracker` picks the entry that the resolver picks.
-
-### PATH-2 - `Normalize` accepts a stream name that its remarks reject
-**P3 · bug**
-
-`LocalPath.Normalize` documents a `NotSupportedException` for "a colon that is not part of a volume identifier", but
-it ends in `Path.GetFullPath`, which on .NET 8 accepts `c:\a.lua:stream` on Windows, so the alternate data stream of a
-file normalizes to a path of its own. A reserved device name such as `c:\CON` is accepted too. A path that a language
-server names through a file URI reaches `Normalize` in `DocumentUriConversion`, so both pass as ordinary local paths.
-
-Reject a colon after the volume identifier in `LocalPathRules.Normalize` on Windows, with a test per spelling. The remarks
-promise that exception already, so this brings the code to its contract and ships as a fix. A reserved device name is not
-in that contract, so it is rejected only behind an opt-in option, or left to the host. The signature does not change.
-
-Done when a test pins that `c:\a.lua:stream` throws `NotSupportedException` on Windows, and the remarks and the
-`docs/ConsumerIntegration.md` threat model say what the code rejects.
 
 ## Nickelony.Toolkit.FuzzyMatching
 

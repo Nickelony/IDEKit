@@ -41,6 +41,11 @@ change buffers all take it from the options. A host with a case-sensitive store 
 a probe of the volume. The client the provider drives keys its diagnostics payloads and checks its workspace
 roots with the platform default, whatever the option says.
 
+`FileUriAuthority` decides what a server's `file://server/share/...` URI becomes: the default `AllowRemote` turns it
+into a UNC path on Windows, and `LocalOnly` drops the definition, reference, workspace symbol or edit target that
+names it, so a host never receives a path on another machine. The
+[threat model](ConsumerIntegration.md#threat-model-of-the-language-server-side) says when to choose it.
+
 ## Host hooks
 
 `LanguageServerFeatureProviderHooks` carries the delegates for the messages a server sends besides the answers to

@@ -33,6 +33,7 @@ internal static class WorkspaceEditParser
 	/// Maps a document path and the version the server states for it to the host's version of that text, or to <see langword="null"/> when
 	/// there is none; <see langword="null"/> itself states no version.
 	/// </param>
+	/// <param name="authority">What a document URI with a remote authority becomes, where the edit fails closed when the URI is rejected.</param>
 	/// <returns>
 	/// The parsed workspace edit, or <see langword="null"/> when no valid edits are present or the response contains an unsupported resource
 	/// operation or an unresolvable URI.
@@ -41,7 +42,8 @@ internal static class WorkspaceEditParser
 		WorkspaceEditPayload? response,
 		LocalPathComparisonPolicy pathComparison,
 		ILogger? logger = null,
-		Func<string, int, long?>? hostVersionOf = null
+		Func<string, int, long?>? hostVersionOf = null,
+		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.AllowRemote
 	)
 	{
 		if (response is null)
@@ -51,12 +53,17 @@ internal static class WorkspaceEditParser
 		var statedVersions = new Dictionary<string, int>(pathComparison.Comparer);
 
 		// documentChanges takes precedence; it fails closed for resource operations and unresolvable URIs.
-		if (response.Value.DocumentChanges is not null && !ParseDocumentChanges(response.Value.DocumentChanges, editsByFile, statedVersions, logger))
+		if (
+			response.Value.DocumentChanges is not null
+			&& !ParseDocumentChanges(response.Value.DocumentChanges, editsByFile, statedVersions, logger, authority)
+		)
+		{
 			return null;
+		}
 
 		// A documentChanges list that produced no usable edit - because it is absent, empty, or every
 		// edit was skipped - is treated as absent so it cannot silently discard a populated changes map.
-		if (!HasUsableEdit(editsByFile) && (!ParseChangeMap(response.Value.Changes, editsByFile, logger) || !HasUsableEdit(editsByFile)))
+		if (!HasUsableEdit(editsByFile) && (!ParseChangeMap(response.Value.Changes, editsByFile, logger, authority) || !HasUsableEdit(editsByFile)))
 			return null;
 
 		var documentEdits = new List<TextDocumentEdit>(editsByFile.Count);
@@ -112,7 +119,8 @@ internal static class WorkspaceEditParser
 	private static bool ParseChangeMap(
 		IReadOnlyDictionary<string, IReadOnlyList<TextEditPayload>?>? changes,
 		Dictionary<string, List<TextEdit>> editsByFile,
-		ILogger? logger
+		ILogger? logger,
+		FileUriAuthorityPolicy authority
 	)
 	{
 		// A null map is an absent representation, not a failure.
@@ -121,7 +129,7 @@ internal static class WorkspaceEditParser
 
 		foreach ((string uri, IReadOnlyList<TextEditPayload>? edits) in changes)
 		{
-			if (!DocumentUriConversion.TryGetLocalPath(uri, out string filePath))
+			if (!DocumentUriConversion.TryGetLocalPath(uri, authority, out string filePath))
 			{
 				logger?.LogWarning(
 					"Ignoring workspace edit because a change-map URI could not be resolved to a local file path (uri: '{Uri}').",
@@ -142,7 +150,8 @@ internal static class WorkspaceEditParser
 		IReadOnlyList<WorkspaceDocumentChangePayload>? documentChanges,
 		Dictionary<string, List<TextEdit>> editsByFile,
 		Dictionary<string, int> statedVersions,
-		ILogger? logger
+		ILogger? logger,
+		FileUriAuthorityPolicy authority
 	)
 	{
 		if (documentChanges is null)
@@ -165,7 +174,7 @@ internal static class WorkspaceEditParser
 				return false; // Resource operations cannot be represented by the shared edit model (see WorkspaceEdit), so fail closed.
 			}
 
-			if (!DocumentUriConversion.TryGetLocalPath(documentChange.TextDocument?.Uri, out string filePath))
+			if (!DocumentUriConversion.TryGetLocalPath(documentChange.TextDocument?.Uri, authority, out string filePath))
 			{
 				logger?.LogWarning(
 					"Ignoring workspace edit because a document-change URI could not be resolved to a local file path (uri: '{Uri}').",

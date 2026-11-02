@@ -58,6 +58,8 @@ Nickelony.Lsp.Provider.LanguageServerFeatureProviderHooks.ShowMessageRequest.ini
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.<Clone>$() -> Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions!
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.Equals(Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions? other) -> bool
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.FileUriAuthority.get -> Nickelony.Lsp.Client.FileUriAuthorityPolicy
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.FileUriAuthority.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.HardStartupFailureThreshold.get -> int
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.HardStartupFailureThreshold.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.LanguageServerFeatureProviderOptions() -> void

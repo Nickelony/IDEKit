@@ -36,6 +36,66 @@ public sealed class ReferenceResponseParserTests
 	}
 
 	[TestMethod]
+	public void Parse_WithLocalOnly_DropsALocationOnAnotherMachine()
+	{
+		string localPath = TestPaths.Script("references.lua");
+
+		IReadOnlyList<ReferenceLocation> locations = ReferenceResponseParser.Parse(
+			DeserializeReferenceLocations(
+				new object[]
+				{
+					new
+					{
+						uri = "file://server/share/remote.lua",
+						range = new { start = new { line = 1, character = 0 }, end = new { line = 1, character = 1 } },
+					},
+
+					new
+					{
+						uri = new Uri(localPath).AbsoluteUri,
+						range = new { start = new { line = 2, character = 0 }, end = new { line = 2, character = 1 } },
+					},
+				}
+			),
+			FileUriAuthorityPolicy.LocalOnly
+		);
+
+		Assert.HasCount(1, locations);
+		Assert.AreEqual(localPath, locations[0].DocumentId);
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[DataRow("file:///c:/a.lua:stream")]
+	[DataRow("file:///c:/NUL")]
+	public void Parse_OnWindows_DropsALocationOnAStreamOrADeviceInsteadOfThrowing(string uri)
+	{
+		string localPath = TestPaths.Script("references.lua");
+
+		IReadOnlyList<ReferenceLocation> locations = ReferenceResponseParser.Parse(
+			DeserializeReferenceLocations(
+				new object[]
+				{
+					new
+					{
+						uri,
+						range = new { start = new { line = 1, character = 0 }, end = new { line = 1, character = 1 } },
+					},
+
+					new
+					{
+						uri = new Uri(localPath).AbsoluteUri,
+						range = new { start = new { line = 2, character = 0 }, end = new { line = 2, character = 1 } },
+					},
+				}
+			)
+		);
+
+		Assert.HasCount(1, locations);
+		Assert.AreEqual(localPath, locations[0].DocumentId);
+	}
+
+	[TestMethod]
 	public void Parse_IgnoresNegativeProtocolRanges()
 	{
 		string targetPath = TestPaths.Script("references.lua");

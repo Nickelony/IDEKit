@@ -7,12 +7,16 @@ internal static class ReferenceResponseParser
 {
 	/// <summary>Parses reference locations from an LSP references response.</summary>
 	/// <param name="response">The references response payload, or <see langword="null"/> when unavailable.</param>
+	/// <param name="authority">What a location URI with a remote authority becomes.</param>
 	/// <returns>The resolved reference locations, or an empty list when none are available.</returns>
 	/// <remarks>
 	/// Entries with an unresolvable URI or an unusable range are dropped individually; the remaining references stay usable, so a malformed entry
 	/// under-reports the reference list instead of failing it.
 	/// </remarks>
-	internal static IReadOnlyList<ReferenceLocation> Parse(IReadOnlyList<LocationPayload>? response)
+	internal static IReadOnlyList<ReferenceLocation> Parse(
+		IReadOnlyList<LocationPayload>? response,
+		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.AllowRemote
+	)
 	{
 		if (response is not { Count: > 0 })
 			return [];
@@ -24,7 +28,7 @@ internal static class ReferenceResponseParser
 			LocationPayload referenceLocation = response[i];
 
 			if (
-				!DocumentUriConversion.TryGetLocalPath(referenceLocation.Uri, out string filePath)
+				!DocumentUriConversion.TryGetLocalPath(referenceLocation.Uri, authority, out string filePath)
 				|| !ProtocolRangeConversion.TryGetTextPositionRange(referenceLocation.Range, out TextPositionRange range)
 			)
 			{

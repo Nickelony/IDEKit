@@ -18,6 +18,54 @@ public sealed class WorkspaceEditParserTests
 	}
 
 	[TestMethod]
+	public void Parse_WithLocalOnly_FailsClosedForATargetOnAnotherMachine()
+	{
+		(string localUri, _) = CreateTarget("local.lua");
+		TextEditPayload edit = CreateEdit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 0, newText: "x");
+
+		var byChanges = new WorkspaceEditPayload(
+			changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?>
+			{
+				[localUri] = [edit],
+				["file://server/share/remote.lua"] = [edit],
+			},
+
+			documentChanges: null
+		);
+
+		var byDocumentChanges = new WorkspaceEditPayload(
+			changes: null,
+			documentChanges: [CreateDocumentChange(localUri, edit), CreateDocumentChange("file://server/share/remote.lua", edit)]
+		);
+
+		Assert.IsNull(WorkspaceEditParser.Parse(byChanges, TestPaths.PathComparison, authority: FileUriAuthorityPolicy.LocalOnly));
+		Assert.IsNull(WorkspaceEditParser.Parse(byDocumentChanges, TestPaths.PathComparison, authority: FileUriAuthorityPolicy.LocalOnly));
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[DataRow("file:///c:/a.lua:stream")]
+	[DataRow("file:///c:/NUL")]
+	public void Parse_OnWindows_FailsClosedForATargetOnAStreamOrADeviceInsteadOfThrowing(string uri)
+	{
+		(string localUri, _) = CreateTarget("local.lua");
+		TextEditPayload edit = CreateEdit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 0, newText: "x");
+
+		var byChanges = new WorkspaceEditPayload(
+			changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?> { [localUri] = [edit], [uri] = [edit] },
+			documentChanges: null
+		);
+
+		var byDocumentChanges = new WorkspaceEditPayload(
+			changes: null,
+			documentChanges: [CreateDocumentChange(localUri, edit), CreateDocumentChange(uri, edit)]
+		);
+
+		Assert.IsNull(WorkspaceEditParser.Parse(byChanges, TestPaths.PathComparison));
+		Assert.IsNull(WorkspaceEditParser.Parse(byDocumentChanges, TestPaths.PathComparison));
+	}
+
+	[TestMethod]
 	public void Parse_PrefersDocumentChangesOverChanges()
 	{
 		(string uri, string filePath) = CreateTarget("precedence.lua");

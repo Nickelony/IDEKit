@@ -17,7 +17,9 @@ public static class DocumentUriConversion
 	/// <paramref name="filePath"/> is empty, whitespace-only, relative, or invalid on the current platform.
 	/// </exception>
 	/// <exception cref="PathTooLongException">The resolved absolute path exceeds the platform-specific maximum length.</exception>
-	/// <exception cref="NotSupportedException">The path contains a colon that is not part of a volume identifier.</exception>
+	/// <exception cref="NotSupportedException">
+	/// <paramref name="filePath"/> contains a colon that is not part of a volume identifier, or names a device on Windows.
+	/// </exception>
 	/// <exception cref="UriFormatException">The resolved path cannot be represented as a file URI.</exception>
 	/// <remarks>
 	/// <para>
@@ -44,8 +46,22 @@ public static class DocumentUriConversion
 	/// A file URI with a remote authority (<c>file://server/share/...</c>) becomes a UNC path on Windows. On other hosts the authority
 	/// cannot be represented as a local path, so the URI is rejected instead of silently producing a colliding local path. An empty authority
 	/// and the <c>localhost</c> authority are local on every platform.
+	/// A URI whose path <see cref="LocalPath.Normalize(string)"/> rejects, such as a stream name or a device on Windows, is not a local path
+	/// either, so the method returns <see langword="false"/> and never throws.
 	/// </remarks>
-	public static bool TryGetLocalPath(string? uriText, out string normalizedFilePath)
+	public static bool TryGetLocalPath(string? uriText, out string normalizedFilePath) =>
+		TryGetLocalPath(uriText, FileUriAuthorityPolicy.AllowRemote, out normalizedFilePath);
+
+	/// <summary>Tries to extract and normalize a local file path from a file URI under a policy for its authority.</summary>
+	/// <param name="uriText">The file URI text.</param>
+	/// <param name="authority">Whether a remote authority may become a UNC path on Windows.</param>
+	/// <param name="normalizedFilePath">The normalized local file path when successful.</param>
+	/// <returns><see langword="true"/> when a local file path was resolved; otherwise, <see langword="false"/>.</returns>
+	/// <remarks>
+	/// <see cref="FileUriAuthorityPolicy.LocalOnly"/> rejects <c>file://server/share/a.lua</c> on every platform, so a host that wants no path
+	/// on another machine never receives one. The empty and <c>localhost</c> authorities are local under either policy.
+	/// </remarks>
+	public static bool TryGetLocalPath(string? uriText, FileUriAuthorityPolicy authority, out string normalizedFilePath)
 	{
 		normalizedFilePath = string.Empty;
 
@@ -54,7 +70,11 @@ public static class DocumentUriConversion
 
 		try
 		{
-			normalizedFilePath = NormalizeLocalPath(uri, supportsUncAuthority: OperatingSystem.IsWindows());
+			normalizedFilePath = NormalizeLocalPath(
+				uri,
+				supportsUncAuthority: OperatingSystem.IsWindows() && authority == FileUriAuthorityPolicy.AllowRemote
+			);
+
 			return true;
 		}
 		catch (Exception exception) when (exception is ArgumentException or IOException or NotSupportedException or UriFormatException)
@@ -97,7 +117,7 @@ public static class DocumentUriConversion
 	/// <param name="supportsUncAuthority">Whether a remote file-URI authority can be represented as a local path.</param>
 	/// <returns>The normalized absolute local path.</returns>
 	/// <exception cref="ArgumentException">
-	/// The URI is not an absolute file URI, or it carries a remote authority that cannot be represented as a local path on the current platform.
+	/// The URI is not an absolute file URI, or it carries a remote authority that cannot be represented as a local path under the current policy.
 	/// </exception>
 	/// <remarks>
 	/// Internal so the authority policy can be tested with POSIX and UNC inputs on every platform; the production entry point
@@ -108,10 +128,15 @@ public static class DocumentUriConversion
 		if (!uri.IsAbsoluteUri || !uri.IsFile)
 			throw new ArgumentException("The URI must be an absolute file URI.", nameof(uri));
 
+		// Uri.LocalPath turns any authority into a UNC prefix, the local name included, so a local authority is dropped before the path is read.
+		// A path that starts with a second separator then names a remote authority of its own, which the check below sees.
+		if (uri.Host.Length != 0 && IsLocalFileUriHost(uri.Host))
+			uri = new Uri("file://" + uri.AbsolutePath);
+
 		if (!supportsUncAuthority && !IsLocalFileUriHost(uri.Host))
 		{
 			throw new ArgumentException(
-				"The file URI names a remote authority that cannot be represented as a local path on this platform.",
+				"The file URI names a remote authority that cannot be represented as a local path under the current policy.",
 				nameof(uri)
 			);
 		}
