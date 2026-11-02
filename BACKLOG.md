@@ -133,6 +133,190 @@ the package does. Keep the existing prose and move no fact.
 Done when every package README below `src/` starts with the same summary line and badge block, which a
 `RepositoryReadmeGuardTests` check keeps.
 
+### REPO-29 - Give each role word in use a row of the vocabulary table
+**P4 · docs**
+
+`VocabularyReportTests` lists the last words of product types that the vocabulary table of `CONVENTIONS.md` does not
+name, and some rows that exist cover more than they say:
+
+- `Offer` ends `CodeActionOffer` and `WorkspaceSymbolOffer`, which pair a server payload with the connection generation
+  that offered it, and `View`, `Characters` and `Query` end public contracts and records (`IDocumentView`,
+  `ICompletionTriggerCharacters`, `LineColumnQuery`), so each of the four takes a row.
+- `Signals`, `Restoration` and `Replay` end the internal provider types `DocumentSignals`, `IWorkspaceWatchRestoration`
+  and `IDocumentRestartReplay`, so each takes a row, or the type takes the name of its concept.
+- The Dispatcher and Descriptor rows join jobs that differ, and the Conversion row does not say when a conversion takes
+  the `Protocol` stem, as `ProtocolRangeConversion` does and `CompletionContextConversion` does not.
+- The Set row gives `DocumentReplacementChangeSet` as its example, but that type records the changes an applier made and
+  is not a collection that its owner acts on.
+- N9 keeps `...Capability` for a server capability record, yet `SemanticTokensLegendCapability` and
+  `SemanticTokensFullCapability` are parts of one, and `WorkspaceEditResponse`, `SignatureHelpResponse` and
+  `DocumentDiagnosticReportResponse` sit inside other payloads, so the rule names neither case.
+- N4 reserves the `Sample` prefix for types that wire a library feature into the sample host, yet the data of the sample
+  (`SampleFunction`, `SampleLocation`, `SamplePane`, `SampleSettings`, `SampleExplorerNode`, `SampleCommandIds`) carries
+  it, so N4 says which name such data takes.
+
+Done when each word above has a row or a concept name, and N4 and N9 name their cases.
+
+### REPO-30 - Write the rules that CONVENTIONS and REVIEWING leave open
+**P4 · docs**
+
+Each gap below is a case that the tree shows and no rule decides:
+
+- C7 lists the outcome and the `ObjectDisposedException` of a disposed owner, but `Nickelony.Lsp.Client` throws
+  `LanguageServerConnectionUnavailableException` when a request finds its connection gone, so C7 names the client.
+- No rule says how an operation reports that its caller canceled it, by an `OperationCanceledException`, by a `Canceled`
+  outcome or by a `bool`, or whether C6 covers the `bool` form.
+- P1 names a document's identity `DocumentId` and a value that is a file-system path `FilePath`, while `FileChange.Path`
+  of the file watcher is neither, so P1 says what a watcher's path is.
+- C9 gives the request, result and outcome of one operation a file, yet `FileWatcherStartOutcome` and its result,
+  `DocumentCloseOutcome` and `DocumentCloseResult`, and `DocumentReplacementOutcome` and `DocumentReplacementResult` sit
+  in files of their own, so those pairs merge or C9 narrows.
+- C10 names the partial files by contract and by engine half, but the order of the sharing steps is written in
+  `docs/EditorSharingGuide.md` alone and the aim for conditional blocks in a shared file is read by `StructureReportTests`
+  alone, so each becomes a rule or goes.
+- T1 names a constructor as the place of an injected seam, yet `TextEditorNavigationExtensions.TryMoveCaretToPointerPosition`
+  takes a resolver delegate as a static method, so T1 names static methods too.
+- T2 sets no size at which a suite splits, though `AutoClosingServiceTests` is one very large file, and it names three
+  suite shapes where the tree also has `...ContractTests`, `...EnumValueStabilityTests` and `...ParityTests`.
+- The verdict table of `REVIEWING.md` makes a false sentence on a page **Needs work**, while its release section files
+  every Low finding in `BACKLOG.md`, so a Low false sentence has two fates.
+
+Done when each gap above is a rule, a row or a deletion, and the guards that read `CONVENTIONS.md` pass.
+
+### REPO-31 - Name the internal types that their role word misreads
+**P4 · naming**
+
+An internal rename breaks no host and ships in any release. These internal types carry a role word whose row says
+something else:
+
+- `DocumentChangeRange` in the provider's tracking folder holds a range and the new text, so it is an edit and takes the
+  name `DocumentChangeEdit`.
+- `IServerPayloadRefresher.AnnounceRenamed`, which `DiagnosticsSource` and `SemanticTokensSource` implement, raises the
+  update event with the cached payload of a renamed document, so it takes the `Raise` verb of the member table.
+- `FailedSessionDispatcher` in the client disposes the failed sessions one at a time, and no Dispatcher row says so, so it
+  takes the name of that disposal.
+- `RequestedDocumentNormalizer` in the provider's pipeline writes the identifier of the request into a parsed response and
+  returns no canonical form, so it takes a Replacer name.
+- `ConnectionSessionSupervisor` in the client detaches the session that failed and hands it to the disposal, but the
+  Supervisor row says that it replaces failed children, so the type is renamed or the row widens.
+- `QuickPickPreviewTracker` holds one provider and one item key, and the sample's `CodeScopeTracker` keeps the open comment
+  at each line start, so each takes a name for its job or the Tracker row widens.
+
+Done when no type above carries a role word that its row contradicts, and the guides that name a renamed type follow.
+
+### REPO-32 - Put each test in the folder and under the name of the type it tests
+**P4 · test hygiene**
+
+- `TextEditingIntegrationTests` and `AutoClosingIntegrationTests` drive several types, so T2 gives them the
+  `ScenarioTests` ending.
+- `Nickelony.CodeKit.Markdown.Tests` keeps its suites flat while the source keeps `Model/` and `Planning/` folders;
+  mirror them.
+- `TestPaths.cs` has one copy in `Lsp.Client.Tests`, one in `Lsp.Protocol.Tests`, one in `tests/Lsp/TestSupport` and one
+  in `Toolkit.FileWatching.Tests`; keep the shared one that T4 names.
+- The `ReloadHooks_*` tests of `DocumentViewCoordinatorTests.Publication.cs` test `DocumentViewReloadHooksFactory`; move
+  them to a suite of that type.
+- `AvaloniaTestHostTests` tests a test-support type inside the Avalonia editor test project; move it to the project that
+  owns the type, or delete it.
+- `StubQuickPickProvider` and `ScriptedQuickPickProvider` overlap, and so do `FakeKeyBindingOverrideStore` and
+  `RecordingOverrideStore`; keep one of each in the nearest shared `TestSupport` folder.
+- `MarkdownRendererTests.Helpers.cs` and `CompletionPresenterWindowTests.Host.cs` keep helpers in test partials in both
+  bindings, where T2 sends support code to `TestSupport`.
+- `Nickelony.Lsp.Client.Tests.csproj` writes the `bin\$(Configuration)` folder of the FakeServer by hand; read the output
+  of the project reference instead.
+- `NavigationLocationTests.Equals_FilePathCase_IsOrdinal` names a file path where the type compares a `DocumentId`; rename
+  it.
+- `LineStatusSourceContractTests`, `BookmarkStoreContractTests`, `ChangeNotificationSourceContractTests` and
+  `IndentationPolicyContractTests` run against a double declared in the test, so they prove nothing about a product type;
+  make each an abstract suite that the product implementations inherit, or delete it.
+- `OpenTabDescriptor` has no suite of its own for its guards and its unsaved-icon key.
+- The `LanguageServerFeatureProvider{Aspect}Tests` suites sit at the root of `Provider.Tests` while the other suites sit in
+  folders, and several suites there are very large (`WorkspaceChangeForwarderTests`,
+  `LanguageServerFeatureProviderLifecycleTests`, `DocumentOperationSchedulerTests`); move the aspect suites to aspect
+  folders and split the large ones into `{Type}Tests.{Aspect}.cs`.
+
+Done when each suite and helper above sits where its type sits, the layout guards of `Nickelony.Repository.Tests` pass,
+and the contract suites test product types.
+
+### REPO-33 - Make the repository guards read what they claim to check
+**P4 · test hygiene**
+
+- `VocabularyReportTests` has no failing assertion, so a new last word that the vocabulary table lacks passes; fail on a
+  word that is neither in the table nor on an allow-list with its reason.
+- `PublicTypeBoundGuardTests` counts a type line of a baseline by the absence of a space; count by shape, with no ` -> ` and
+  no `(`, so a member line cannot count as a type.
+- `SliceGuardTests.LspFoldersNameASliceOfTextEditorOrLanguageFeaturesOrAreListed` reads the provider, the language packages
+  and the protocol package and not `Nickelony.Lsp.Provider.Abstractions`, so its `Failures` folder is unchecked.
+- `TestClassGuardTests` matches a base class by its simple name, so a class of that name in another project can excuse an
+  open test class; match by the qualified name that the guard computes already.
+- `TestOrganizationGuardTests` keys its allow-list of test vocabulary by the path of a file, so a second type in an
+  allowed file goes unchecked; key by path and type.
+- No guard reads the target frameworks of the packages, the test half of C11, the `!` sites of C12 or the files that hold
+  more than one top-level type under C9; add one for each, with the allow-list rows that today's tree needs.
+
+Done when each guard above fails on a planted violation and passes on the tree.
+
+### REPO-34 - Document the release steps and decide the external dependency ranges
+**P4 · docs**
+
+- No page lists the steps of a release: the version, the move of each `PublicAPI.Unshipped.txt` into its shipped file,
+  the repack of the feed and the spot-check. Write them on one page of `docs/`.
+- The guard of `PinProjectReferenceVersions` reads the build target and never a package, so the exact in-repo range of a
+  packed package is unproven. Pack one package in a test and read the dependency ranges of its nuspec.
+- The packages state a floor-only range for `TextMateSharp`, `Markdig` and `Avalonia`, so a restore may pick a later major
+  whose types differ. Decide a bounded range for each before the first release, because narrowing a range later turns away
+  the hosts that already took a newer major.
+- `PackageProjectUrl` names the repository and no package metadata links the documentation site. Link the site, and run
+  `.github/workflows/docs.yml` on a change of `icons/**`, which `docs/docfx.json` copies, and of `Directory.Build.props`.
+
+Done when the release page exists, a test reads the ranges of a packed package, each external range is decided and
+stated once, and the package metadata links the site.
+
+### REPO-35 - Add the pointers, checklists and sub-headings that the guides lack
+**P4 · docs**
+
+- `docs/EditorLanguageFeaturesGuide.md` keeps its host wiring under one heading that holds a quarter of the page; give each
+  feature its own sub-heading.
+- `docs/ConsumerIntegration.md` never names `DocumentSynchronizer`, the type that mirrors the tracked documents to the
+  server; link `docs/DocumentViewsGuide.md` where the host connects them.
+- `docs/EditorBindingGuide.md` says that most shared files port as they are, but the `#if AVALONIAEDIT` header takes two
+  values, so a third engine needs a third header; say that and list the steps of a third engine.
+- `docs/ProviderAuthoring.md` lists the payload, the parser and the provider of a new feature and not the aggregate member,
+  the composition or the baseline, and it has no checklist of what a new package touches: the `HostAgnosticPackageNames`
+  list, the README diagram, the import map of `docs/ConsumerIntegration.md`, `FolderCycleGuardTests` and the rows of
+  `PublicSurfaceGuardTests`.
+- `docs/LanguageServerInternals.md` gives the folder order of the provider and none for the client; add the client's.
+- `docs/DocumentViewsGuide.md` does not say when to use `TextEditorWorkspaceEditExtensions.ApplyDocumentEdits` and when
+  `WorkspaceEditApplier`; add the choice rule.
+- `RangeReplacementRequest` is internal and uses no engine type, yet it sits under `shared/Editor`, and
+  `docs/EditorSharingGuide.md` is silent on it; say why it stays there.
+- `docs/EditorUsageGuide.md` shows no `global using` block for a host.
+- The READMEs of `Nickelony.CodeKit.LanguageFeatures.Wpf` and `.Avalonia` call `CreateCompletionProvider()`, which no page
+  defines; show one recipe from an editor to the Lua or Roslyn provider, and let the READMEs link it.
+- The remarks of `FileWatchSupervisorSpecification` do not say that it carries two factories beside the inputs of one
+  root.
+
+Done when each page above holds its sentence or section and the Repository guards pass.
+
+### REPO-36 - One cancel-and-absorb helper and one stop sequence
+**P4 · refactor**
+
+- `ClientLifetime`, `FileWatcher`, `StoreLifetime`, `LatestRequestGate`, `KeyedLatestRequestGate` and `LatestUpdateTracker`
+  each cancel a token source and absorb what a throwing callback or a disposed source raises, with a copy of their own,
+  and `ProviderLifetime.Signal` absorbs nothing, so a throwing callback stops `LanguageServerFeatureProvider.DisposeCore`
+  before its later steps.
+- `StoreTeardown` and `CoordinatorTeardown` write the same stop sequence, which `StopGate` can hold once.
+- `DirectoryOperationRunner` completes its operation after the release of its reservations, without the nested `finally`
+  that `AdmittedOperationRunner` uses, so a release that throws skips the completion.
+- `WorkspaceChangeForwarder` keeps an admission count, a drain and a deferred disposal for its own gate
+  (`ForwardingGateDisposals`) where a stop flag would do.
+
+Move the cancel-and-absorb step into one helper of `Nickelony.Toolkit.AsyncCoordination` that the other packages take
+(CLIENT-39 settles whether the client references that package), and give `DisposeCore` a guard for each step.
+
+Done when one helper holds the cancel-and-absorb step, a test shows that a throwing cancellation callback does not skip a
+later step of the provider's disposal, a release that throws does not skip the completion in the directory runner, and the
+lifetime and teardown suites pass unchanged.
+
 ## Nickelony.Lsp.Client
 
 ### CLIENT-1 - Host seams for show-document, telemetry and dynamic registration
@@ -326,10 +510,12 @@ already references `Nickelony.Toolkit.LocalPaths`, so the family rule does not f
 
 Move the shared flag and completion source to `Nickelony.Toolkit.AsyncCoordination` and let both lifetimes use
 them, or state the behavioral difference between the two (who runs the teardown, who releases the token source) as the
-only reason for two copies.
+only reason for two copies. `ClientRpcTarget` writes its own try and catch blocks around the host callbacks for the same
+reason, where `CallbackContainment` of that package would serve.
 
 Done when the claim of a disposal has one implementation, or the guide and both remarks name a behavioral difference
-and no reference rule.
+and no reference rule, and `ClientRpcTarget` contains its host callbacks through `CallbackContainment` or states why it
+does not.
 
 ### CLIENT-40 - A `localhost` file URI becomes a UNC path on Windows
 **P3 · bug**
@@ -346,6 +532,35 @@ a remote authority for a host that wants none. Additive.
 
 Done when a test converts `file://localhost/c:/a.lua` and `file://LOCALHOST/c:/a.lua` to `c:\a.lua` with the Windows
 policy, and a test shows the option rejecting `file://server/share/a.lua`.
+
+### CLIENT-45 - Bound the server text that the client reads and logs
+**P3 · bug**
+
+The client trusts the size of what a server sends. `StandardErrorReader` reads standard error with `ReadLineAsync`, so a
+server that writes no line break grows one string without limit, and the `Content-Length` frame of the JSON-RPC stream
+has no cap. `ClientRpcTarget.LogServerMessage`, `MarkdownHyperlinkActivator` and `CodeActionController` write
+server-supplied text to the log whole. The threat model of `docs/ConsumerIntegration.md` covers the paths a server names
+and none of this.
+
+Add init-only options for the longest line of standard error, the largest frame and the longest server text in a log line,
+each defaulting to no bound, so a host that wants a bound opts in. A session that exceeds the first two ends with a
+failure that names the bound and never truncates in silence. Additive.
+
+Done when a test with a server that writes an over-long line and an over-large frame ends the session with that failure,
+a logged server message past its bound is cut, and the guide states the options.
+
+### CLIENT-46 - Client and protocol internals that differ for no reason
+**P4 · refactor**
+
+- `ServerMessageRouter` holds a run of one-line forwarders to the dispatcher, the coalescer and the subscriber sets, and
+  `LanguageServerClient` keeps a second path to the same subscribers; move the subscriber sets to a collaborator, so the
+  router only routes.
+- `ConnectionSessionFactory` has `Configure` and `Start` beside `Create`, where the Factory row creates through `Create`
+  or `Create{Product}`; name the two for the step they perform.
+- `ApplyWorkspaceEditParams.cs` also declares `ApplyWorkspaceEditResponse`, which is no nested part of the params; give it
+  a file of its own.
+
+Done when each item above is done and the client and protocol suites pass unchanged.
 
 ## Nickelony.Lsp.Provider
 
@@ -447,6 +662,8 @@ compares whole entries, so the fingerprint is part of every comparison
 compares timestamp and length and falls back to them when no fingerprint is present. This is an accuracy and cost
 trade-off: files over 16 KiB are hashed from an 8 KiB head sample and an 8 KiB tail sample (`FingerprintSampleLength`), so
 a same-length rewrite that changes only the middle of such a file can go unseen within one file-system timestamp tick.
+A weaker comparison changes which rewrites a host sees, so the cheaper delta is an opt-in option of the tracker, taken
+through a new constructor overload, and the default keeps today's comparison.
 
 A timestamp-and-length comparison is sound only when the captured and applied entries stay comparable. An
 entry the apply path stored without a fingerprint compares unequal to a later full capture of unchanged
@@ -454,7 +671,8 @@ content, which reports a spurious `didChangeWatchedFiles`. The delta must theref
 comparable, either by reusing verified hashes or by giving each path a capture generation
 alongside its fingerprint.
 
-Done when the delta compares timestamp and length for an entry without a fingerprint, covered by a test.
+Done when the delta under the option compares timestamp and length for an entry without a fingerprint, and the default
+comparison is unchanged, covered by a test.
 
 ### PROVIDER-37 - One Roslyn provider for a mixed C# and Visual Basic workspace
 **P3 · feature**
@@ -559,6 +777,48 @@ Rename those provider types with a prefix that names what they mirror, for examp
 Done when no internal type of `Nickelony.Lsp.Provider` shares a simple name with a type of `Nickelony.CodeKit.Documents`
 or `Nickelony.CodeKit.Documents.Views`.
 
+### PROVIDER-56 - Provider internals that differ for no reason
+**P4 · refactor**
+
+- `ProviderComposition` builds the feature providers in several constructor shapes (the pipeline alone, the pipeline with
+  the options, the context with the runner and the lifecycle, a logger); settle on one shape for the providers that differ
+  only in what they take.
+- `ProviderComposition` passes `ClientAccessor: () => client` to the workspace owner although the client never changes;
+  pass the client.
+- `DocumentOperationScheduler` writes the tail of each lane that `OperationLaneTracker` owns and asserts the shared lock
+  in debug builds only; let the tracker change its lanes.
+- `StartupFailure` and `WorkspaceFileWatchFailure` in `Provider.Abstractions` validate their code, message and exception
+  alike; share one internal helper, because a shared base type would break both public types.
+- `GlobalUsings.cs` of the provider holds namespaces that `RequestedDocumentNormalizer` and `FormattingProvider` repeat as
+  local usings; drop the repeats, and state in S12 whether a file may repeat a global using.
+
+Done when each item above is done and the provider suites pass unchanged.
+
+### PROVIDER-57 - Direct suites for the workspace-symbol slice, the contract list and the disposal callbacks
+**P4 · test**
+
+- `Provider.Tests/WorkspaceSymbols` holds two suites over the feature provider and none for `WorkspaceSymbolResponseParser`,
+  `WorkspaceSymbolProvider` or `WorkspaceSymbolOffer`; add one for each.
+- `LanguageServerFeatureProviderContractTests` lists the contracts that the aggregate inherits without
+  `IWorkspaceSymbolProvider`, and `Equality_ComparesEveryFlag` of the capabilities suite compares the flags and not the
+  trigger-character lists; add both.
+- No test makes a cancellation callback throw during `LanguageServerFeatureProvider.DisposeCore`; add it with the guard
+  that REPO-36 gives each step.
+
+Done when each suite and case above exists and fails with its guarded behavior removed.
+
+### PROVIDER-58 - A declarative configuration-file rule on the profile
+**P3 · feature**
+
+`LanguageServerProfileHooks.IsConfigurationPath` is a required delegate, so each language package writes the file-name
+test as code, and the Lua package compares names under `LocalPathComparisonPolicy.ForCurrentPlatform` instead of the
+`PathComparison` of the provider's options. Add an optional init-only property of `LanguageServerProfile` that names the
+configuration files and takes the comparison from the provider, and keep the hook for a rule that code must decide.
+Additive.
+
+Done when a profile with the declarative rule makes the client push its settings on a change of a named file under the
+comparison of the provider's options, and the Lua profile uses it.
+
 ## Nickelony.Lsp.Lua
 
 ### LUA-1 - Workspace-edit resource operations
@@ -580,6 +840,21 @@ opts in, and is still dropped for one that does not, covered by a Lua test.
 The default startup-failure messages of the provider and the `Unknown Lua diagnostic.` fallback are
 English strings authored by the library and surfaced through its events and diagnostics. Carry structured
 failure data (or host-supplied copy) when a host needs to localize or restyle them.
+
+### LUA-16 - Align the Lua and Roslyn handshake builders and their tests
+**P4 · test hygiene**
+
+- `LuaHandshakePayloadTests`, `LuaDiagnosticMappingPolicyTests`, `RoslynHandshakePayloadTests`,
+  `RoslynDiagnosticMappingPolicyTests` and `RoslynProfilePullDiagnosticsTests` are named for types that do not exist, and
+  most handshake tests pin the baseline capabilities that the provider builds for every language. Keep only what a language
+  adds, move the baseline to `Provider.Tests`, and name each suite for the type or the factory it tests.
+- The two diagnostic-mapping suites each carry a `MapAsync` helper; share it.
+- `Nickelony.Lsp.Lua.Tests.csproj` references `System.Diagnostics.DiagnosticSource`, which no Lua test uses, and the two
+  language test projects differ in the doubles they link.
+- `InitializationOptionsBuilder.Build()` of the Lua package takes no input where its Roslyn namesake takes the server
+  options; inline it, or say why it is a builder.
+
+Done when each item above is done and the Lua and Roslyn suites pass with the same coverage.
 
 ## Nickelony.Lsp.Roslyn
 
@@ -987,10 +1262,56 @@ link.
 replace or a move, so the destination is always whole. TombLib's `Prj2Writer` and `Wad2Writer` delete the original and
 then move a `.tmp` file in, so a crash between the two leaves no file under that name. The writer is internal, so it can
 move into a `Nickelony.Toolkit.*` package that Documents references with no break, but it needs a result type free of
-`FileStamp` first. Additive.
+`FileStamp` first. `SidecarLineFile` in `Nickelony.CodeKit.Editor` stages the bookmark sidecar in a temporary file and moves
+it into place with its own code, a second copy of the same publish that the Toolkit package should serve. Additive.
 
 Done when an application with no code editor can write a file through the Toolkit package, `Nickelony.CodeKit.Documents`
-uses it, and a test shows that a write which fails before the publish leaves the old file whole.
+and the bookmark sidecar use it, and a test shows that a write which fails before the publish leaves the old file whole.
+
+### WS-63 - Split the large collaborators of the document store and group its folder
+**P4 · refactor**
+
+- `DocumentPersister` holds the reload flow beside the save flow, and `DocumentRelocator` holds the delete beside the rename
+  and the save-as; extract a `DocumentReloader` and a `DocumentDeleter`.
+- `DocumentReplacementApplier.ApplyCoreAsync` and `DirectoryOperationRunner.RenameAsync` each run every step of every target
+  in one method; extract the step of one target.
+- The `Store/` folder keeps its collaborators flat; group them in internal sub-folders, which S1 lets keep the namespace.
+- `DocumentStoreTestHooks` carries `IsStateLockHeldByCurrentThread`, a state probe, on the hook type, where T1 allows an
+  internal read-only state property of the store.
+- `FileStampReader` and `FileSnapshotWalker.TryCreateEntry` of the file-watching package both read the stamp of a file; keep
+  one, or state why they differ (WS-30 covers speed only).
+
+Done when each item above is done and the store suites pass unchanged.
+
+### WS-64 - Group the collaborators of the view coordinator and give its dispatch delegate a name
+**P4 · refactor**
+
+- `Nickelony.CodeKit.Documents.Views` keeps a few files in a `Collaborators/` folder at its root and most of its
+  collaborators in `Coordination/Collaborators/`; merge the two folders, or name them so they tell apart.
+- `Func<Action, Task>`, the delegate that runs a view action on the dispatcher, is passed to the collaborators of
+  `DocumentViewCoordinator` that run a view action; give it an internal type, such as `ViewActionDispatcher`.
+
+Done when each item above is done and the view suites pass unchanged.
+
+### WS-65 - Measure the pending-edits check that runs on each keystroke
+**P4 · perf · measurement-gated**
+
+`DocumentTextViewBase.HasPendingEdits` reads the whole text of the editor and compares it with the synchronized text, and
+the typing path asks it for each change. Measure the cost on a large document, and keep a dirty flag, or compare the
+lengths first, if it shows.
+
+Done when a measurement on a large document decides whether the check needs a dirty flag.
+
+### WS-66 - A helper that connects a file-change batch to the reload coordinator
+**P3 · feature**
+
+The reload coordinator of `Nickelony.CodeKit.Documents` takes paths and no batch, so every host that watches files writes
+the same loop from a `FileChangeBatch` to the coordinator, as `docs/FileWatchingGuide.md` shows. Add an optional helper in
+a package that references both, and decide which, that takes the batch and the coordinator and reloads each changed path.
+Additive: the coordinator keeps its members.
+
+Done when a test drives a batch through the helper into a coordinator over an in-memory file system, and the sample uses it
+in place of its own loop.
 
 ## Nickelony.CodeKit editor bindings (Wpf and Avalonia)
 
@@ -1528,6 +1849,41 @@ code-action menu of the binding uses the standard `MenuItem` container and needs
 Done when a test reads the automation name of each menu item of the Avalonia sample and of a code-action menu, and the
 name is the caption without its access key.
 
+### EDITOR-142 - Line-status and icon internals of the bindings
+**P4 · refactor**
+
+- `LineStatusInvalidationGate` is described as owning the change-source subscription and the coalesced invalidation state
+  machine, which K6 reads as two jobs; split the subscription from the state machine, or describe the one job.
+- `LineStatusMarginBase.GetEffectiveMarginWidth` reads `GetArrangedWidth()` twice; read it once into a local.
+- `DiagnosticsGeometrySeam` carries the squiggle geometry across the bindings, while `BookmarkMargin` in both bindings and
+  the Avalonia `CodeActionMargin` each build their own icon geometry in a private `CreateIconGeometry`; take the icon
+  geometry through a seam too, or say why each stays.
+
+Done when each item above is done, the binding parity guards pass, and the line-status suites pass unchanged.
+
+### EDITOR-143 - The sample host: split the workbench and name its types for their concepts
+**P4 · refactor**
+
+- `SampleWorkbench` is one very large file beside a partial for the agent commands; split the rest by the contract it
+  serves, as C10 says.
+- `SampleDocumentView`, `SampleMarkdownPreview` and `SampleTrashFileSystem` implement library contracts, so N4 names each
+  for its concept.
+- `SampleLineStatus` calls `SetBaseline` after each save, and `SampleDocuments.ObserveReloads` tells the editors when disk
+  text replaced theirs, so every host that shows change markers writes the same wiring. Add a way for the unsaved-changes
+  tracker to follow the saved text of a document snapshot, and use it in the sample. Additive.
+- The Markdown content-model types are public for a host with its own emitter, yet no sample has one, so their rows in
+  `PublicSurfaceGuardTests` stand on a scenario alone; add a sample emitter, or re-justify the rows.
+
+Done when each item above is done and the sample suites pass unchanged.
+
+### EDITOR-144 - The placeholder text of a Markdown image is an option
+**P4 · feature**
+
+`MarkdownDocumentModelBuilder` uses the literal `image` as the text of an image that has no URL, so a host cannot localize
+or restyle it. Add an init-only member of the render options that holds the text and defaults to `image`. Additive.
+
+Done when a test renders an image with no URL under the default and under the option.
+
 ## Nickelony.CodeKit.LanguageFeatures and Nickelony.CodeKit.LanguageFeatures.Controllers
 
 ### INTEL-1 - Snippet parser linearization
@@ -1770,6 +2126,24 @@ only remedy is a wrapper provider that forwards every other member. Add an init-
 Done when a test with a predicate that rejects the space and the parenthesis requests for a dot only, and the default
 requests for every announced character.
 
+### INTEL-41 - Hover and signature help: keep the decisions in the controller and let a host build less
+**P3 · refactor**
+
+- `SignatureHelpControllerFactory` decides in a private method which typed character opens or refreshes the popup, where
+  `CompletionController.HandleCharacterTyped` holds the same kind of decision for completion; add `HandleCharacterTyped` to
+  `SignatureHelpController`, so a binding only forwards the engine event. Additive.
+- `HoverControllerFactory` copies `HoverControllerHooks` member by member to add the context version; give the hooks type
+  an internal copy method that the factory calls.
+- A host builds `HoverDecision` from five properties by hand, as `SampleHover.BuildDecision` does; add a factory for the
+  common case of asking the provider at an offset with the diagnostic as the fallback. Additive.
+- `HoverPointerOptions.RestDelay` is read once, when the factory creates the pointer source; read it at each rest, or say
+  that a change after creation has no effect.
+- The init accessor of `RestDelay` names `value` in its exception where the sibling options name the property; use
+  `nameof(RestDelay)`.
+
+Done when each item above is done, a test pins the typed-character decision of the signature-help controller without an
+editor, and the hover and signature-help suites pass unchanged.
+
 ## Nickelony.Toolkit.QuickPick and Nickelony.Toolkit.QuickPick.Files
 
 ### CORE-25 - Go to line: negative lines and the `,` and `#` separators
@@ -1793,6 +2167,18 @@ sets from Ctrl+Enter and the request carries to the provider, and let the files 
 
 Done when a presenter test in each binding presses Ctrl+Enter and the provider sees the flag, the sample opens the file in its second group,
 and a live drive of both sample heads does it.
+
+### CORE-27 - Quick-pick internals: group the trackers, take the matcher through a seam and normalize one path
+**P4 · refactor**
+
+- `QuickPickPreviewTracker` and `QuickPickRecentTracker` sit at the root of the package beside its public types; move them
+  to a `Tracking/` folder, which S2 lets keep the namespace.
+- `QuickPickRanker` creates a `FuzzyMatcher` for each query; add an optional member of the quick pick's options that
+  supplies another matcher, and keep `FuzzyMatcher` as the default. Additive.
+- `FileQuickPickProvider` calls `Path.GetFullPath` on a rooted id itself; route it through `LocalPath.Normalize`, the one
+  home of path normalization, and keep its catch for an id that is not a path.
+
+Done when each item above is done, a test supplies a matcher and sees it ranked, and the quick-pick suites pass unchanged.
 
 ## Nickelony.Toolkit.KeyBindings
 
@@ -1921,10 +2307,12 @@ it without a box. Measure a hot caller first.
 ### KEYS-41 - Print a chord as its strokes
 **P4 · feature**
 
-`KeyStroke` is a record struct with a readable `ToString`, but `KeyChord` prints its type name in logs and the debugger. Render a
-chord with the neutral display formatter, as `Control+K, S`.
+`KeyStroke` is a record struct with a readable `ToString`, but `KeyChord` prints its type name in the debugger and in a log
+line that formats it. A changed `ToString` is output that a host can observe, so it is not additive. Give `KeyChord` a
+`[DebuggerDisplay]` that shows its strokes and a `ToDisplayString()` that renders them with the neutral display
+formatter, as `Control+K, S`, and leave `ToString` as it is.
 
-Done when a chord's `ToString` returns its strokes, pinned by a test.
+Done when `ToDisplayString()` returns the strokes of a chord and a `[DebuggerDisplay]` names it, pinned by a test.
 
 ### KEYS-44 - Chords that repeat a stroke
 **P4 · feature**
@@ -1942,6 +2330,15 @@ The samples start with the default bindings when the key-binding service rejects
 file. Show the rejection in the window's status line, and leave the file alone until the user rebinds on purpose.
 
 Done when a sample window test sees the status line after a rejected file.
+
+### KEYS-48 - Split `KeyBindingMapBuilder.Build`
+**P4 · refactor**
+
+`KeyBindingMapBuilder.Build` indexes the override entries, resolves the bindings of each command, claims the chords and
+checks the prefix relations in one long method. Split it into steps that each read as one sentence (K6) and that a test can
+reach one at a time, as `FindShadowedAlwaysActiveCommands` already is.
+
+Done when no step of the build needs a screen to read and `KeyBindingMapBuilderTests` pass unchanged.
 
 ## Nickelony.Toolkit.Subprocess
 
@@ -2007,8 +2404,9 @@ it ends in `Path.GetFullPath`, which on .NET 8 accepts `c:\a.lua:stream` on Wind
 file normalizes to a path of its own. A reserved device name such as `c:\CON` is accepted too. A path that a language
 server names through a file URI reaches `Normalize` in `DocumentUriConversion`, so both pass as ordinary local paths.
 
-Reject a colon after the volume identifier in `LocalPathRules.Normalize` on Windows, with a test per spelling, and
-decide whether a reserved device name is rejected there or left to the host. The signature does not change.
+Reject a colon after the volume identifier in `LocalPathRules.Normalize` on Windows, with a test per spelling. The remarks
+promise that exception already, so this brings the code to its contract and ships as a fix. A reserved device name is not
+in that contract, so it is rejected only behind an opt-in option, or left to the host. The signature does not change.
 
 Done when a test pins that `c:\a.lua:stream` throws `NotSupportedException` on Windows, and the remarks and the
 `docs/ConsumerIntegration.md` threat model say what the code rejects.
@@ -2212,7 +2610,8 @@ hiding the other.
 
 A handler that rejects an argument after it bound, such as a room id that does not exist, can only throw, and the runner
 ends the run as `Failed`, which reads as a defect of the host. Let a handler-side exception end a run as
-`InvalidArguments` with its message as the reason, as `CommandUnavailableException` does for `Unavailable`.
+`InvalidArguments` with its message as the reason, as `CommandUnavailableException` does for `Unavailable`. A new exception
+type does it, so a handler that throws any other exception still ends as `Failed`.
 
 The bridge refuses a preset with "Run that command", because the descriptor does not expose the command that the preset
 fills in. Add a public `CommandDescriptor.PresetTargetId`, `null` for a command that is not a preset, and name the id in
