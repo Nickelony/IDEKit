@@ -2694,5 +2694,5 @@ the call from it, and one of them gave up instead of describing the command. Rew
 member so that it says the command has no such argument and lists the names it takes, and leave the type out.
 Additive.
 
-Done when a test sends an unknown member to a command that takes three arguments and reads a message that names all
-three and no type.
+Done when a test sends an unknown member to a command that takes three arguments and reads a message that names each
+of them and no type.
