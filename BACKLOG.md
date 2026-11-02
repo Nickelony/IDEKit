@@ -986,14 +986,6 @@ create-directory member would let a headless non-local file system provision roo
 the first such consumer appears. The member takes a default implementation on `IDocumentFileSystem`, or goes
 on a sibling interface a file system opts into, so an existing implementer compiles unchanged.
 
-### WS-18 - Workspace enumeration API
-**P3 · feature**
-
-`IDocumentReader.GetSnapshotsUnderDirectory` enumerates documents only under one directory. Add a
-member that returns every tracked document when a host flow needs it (close-all, multi-volume workspaces). The
-member takes a default implementation on `IDocumentReader`, or goes on a sibling interface, so an
-existing implementer compiles unchanged.
-
 ### WS-23 - View-issue reason vocabulary
 **P3 · decision**
 
@@ -1015,14 +1007,6 @@ considered if such a host adopts the package.
 
 `ViewTracker.GetPeers` still copies for each phase of delete, directory delete and directory rename (blocking
 check, guard capture, sweep, report). Capture once per operation if a hot host profile shows it.
-
-### WS-27 - View enumeration API
-**P3 · feature**
-
-There is no way to ask the coordinator which views are attached to a document (`GetAttachedViews(documentId)`
-/ `IsViewRegistered(view)`); only the internal `ViewTracker` answers it. Add it when a multi-window host
-needs it, as `IDocumentViewCoordinator` members with default implementations or on a sibling interface, so an
-existing implementer compiles unchanged.
 
 ### WS-29 - Async-capable view contract
 **P3 · feature**
@@ -1054,26 +1038,15 @@ an internal collaborator that the tracker calls under the same lock, so each typ
 
 Done when `ViewTracker` holds no attached-document state, and the attached-document tests pass unchanged.
 
-### WS-48 - Release a tracked document
-**P2 · feature**
-
-`IDocumentStore` opens a document on demand and has no member that stops tracking it, so a document that
-`WorkspaceEditApplier` opened for an edit, because no view showed it, stays tracked with its text in memory until the store
-is disposed. A host that applies many edits grows the store with every document they touched. Add a release that stops
-tracking a document no view is attached to, and that refuses a document with unsaved changes through its outcome. A host
-can implement the interface, so the release is a sibling interface that `DocumentStore` implements, and the
-applier releases only through a store that implements it.
-
-Done when a document an apply opened can be released, a release of an attached or a dirty document is refused with its
-own outcome, and each case has a test.
-
 ### WS-49 - Commit the unattached documents an apply changed
 **P3 · feature**
 
 An edit that `WorkspaceEditApplier` applies to a document no view shows leaves the change in the store and nowhere a user
 sees it, so every host saves those documents itself, as the sample's `SampleDocuments.ApplyEditAsync` does. Add an
 option of `WorkspaceEditApplierOptions` that commits each unattached document the apply changed, and a member of
-`WorkspaceEditApplyResult` that lists the documents it committed, apart from the ones it changed.
+`WorkspaceEditApplyResult` that lists the documents it committed, apart from the ones it changed. A committed document
+is clean, so the host releases it through `IDocumentViewCoordinator.ReleaseAsync`, which takes the identity in the
+snapshot that the list carries.
 
 Done when the option commits only the unattached documents the apply changed, the result names them, a failed commit is
 reported without undoing the other replacements, and each case has a test.

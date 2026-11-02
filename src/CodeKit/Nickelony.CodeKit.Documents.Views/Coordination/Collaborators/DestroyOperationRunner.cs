@@ -5,11 +5,12 @@ using static Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchron
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
-/// <summary>Runs the operations that destroy the document behind a view: a host replacement, a delete and a directory delete.</summary>
+/// <summary>Runs the operations that destroy the document behind a view: a host replacement, a release, a delete and a directory delete.</summary>
 /// <remarks>
 /// Each operation reads the state of the attached views first and reports <c>Blocked</c> when a view holds pending edits or a conflict,
-/// or its state probe throws, because the operation would overwrite or remove that text. A delete also blocks on an unsynchronized failure.
-/// The check runs in the dispatched action that holds the store call (a replacement) or enters the delete leases (a delete), so typing on the views'
+/// or its state probe throws, because the operation would overwrite or remove that text. A delete also blocks on an unsynchronized failure,
+/// and a release blocks on any attached view, because the store would stop tracking the document the view shows.
+/// The check runs in the dispatched action that holds the store call (a replacement or a release) or enters the delete leases (a delete), so typing on the views'
 /// own thread cannot land between the check and the step it protects.
 /// </remarks>
 internal sealed class DestroyOperationRunner
@@ -120,6 +121,48 @@ internal sealed class DestroyOperationRunner
 
 			containRaiseFault: true
 		);
+	}
+
+	internal Task<DocumentViewCoordinatorDocumentResult<DocumentReleaseResult>> ReleaseAsync(
+		DocumentReleaseRequest request,
+		CancellationToken cancellationToken
+	)
+	{
+		// Any view of the document instance blocks the release, whatever its state, because the view shows the document. The check and the store
+		// release run in one dispatched action, so a registration, which is a dispatched action too, cannot land between them.
+		return _operations.RunAsync(async () =>
+		{
+			if (cancellationToken.IsCancellationRequested)
+				return CanceledRelease(request);
+
+			DocumentReleaseResult? result = null;
+			DocumentViewSynchronizationIssue[]? attachedIssues = null;
+
+			await _dispatchViewAction(() =>
+				{
+					IDocumentView[] attached = _views.GetPeersByDocumentKey(request.Identity.DocumentKey);
+
+					if (attached.Length > 0)
+					{
+						attachedIssues = [.. attached.Select(view => new DocumentViewSynchronizationIssue(ViewIdReader.Read(view)))];
+						return;
+					}
+
+					result = _store.Release(request);
+				})
+				.ConfigureAwait(false);
+
+			if (result is not null)
+				return DocumentViewCoordinatorDocumentResult<DocumentReleaseResult>.FromStore(result, Synchronized);
+
+			if (attachedIssues is null)
+				throw new InvalidOperationException("The dispatcher completed the release without running it.");
+
+			return DocumentViewCoordinatorDocumentResult<DocumentReleaseResult>.Blocked(
+				GetCurrentSnapshot(request.Identity.DocumentId),
+				Blocked(attachedIssues)
+			);
+		});
 	}
 
 	internal Task<DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>> DeleteAsync(
@@ -243,6 +286,15 @@ internal sealed class DestroyOperationRunner
 	{
 		return DocumentViewCoordinatorDocumentResult<DocumentMutationResult>.FromStore(
 			new DocumentMutationResult(DocumentMutationOutcome.Canceled, request.Identity, GetCurrentSnapshot(request.Identity.DocumentId)),
+			Synchronized
+		);
+	}
+
+	// A release whose token was canceled before the store was reached changed nothing, and no view needs to follow.
+	private DocumentViewCoordinatorDocumentResult<DocumentReleaseResult> CanceledRelease(DocumentReleaseRequest request)
+	{
+		return DocumentViewCoordinatorDocumentResult<DocumentReleaseResult>.FromStore(
+			new DocumentReleaseResult(DocumentReleaseOutcome.Canceled, request.Identity, GetCurrentSnapshot(request.Identity.DocumentId)),
 			Synchronized
 		);
 	}

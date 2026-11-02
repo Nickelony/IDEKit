@@ -17,6 +17,14 @@ public interface IDocumentReader
 	/// </remarks>
 	DocumentStoreOptions Options { get; }
 
+	/// <summary>The snapshots of every tracked document, whatever its directory or volume.</summary>
+	/// <returns>The tracked snapshots ordered by normalized document id; otherwise, an empty list.</returns>
+	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
+	/// <remarks>
+	/// The list is a point-in-time copy, so a document that opens or closes afterwards is not in it.
+	/// </remarks>
+	IReadOnlyList<DocumentSnapshot> GetSnapshots();
+
 	/// <summary>The tracked document snapshots at or below a directory.</summary>
 	/// <param name="directoryPath">
 	/// The directory path to inspect; a <see langword="null"/>, blank, or unnormalizable path returns an empty list.

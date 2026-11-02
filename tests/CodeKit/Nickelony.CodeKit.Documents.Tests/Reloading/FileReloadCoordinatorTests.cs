@@ -540,6 +540,8 @@ public sealed partial class FileReloadCoordinatorTests
 	{
 		public DocumentStoreOptions Options => options;
 
+		public IReadOnlyList<DocumentSnapshot> GetSnapshots() => [];
+
 		public IReadOnlyList<DocumentSnapshot> GetSnapshotsUnderDirectory(string? directoryPath) => [];
 
 		public bool TryGetSnapshot(string? filePath, [NotNullWhen(true)] out DocumentSnapshot? snapshot)

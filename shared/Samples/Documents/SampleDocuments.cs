@@ -282,8 +282,9 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// <exception cref="InvalidOperationException">The edit cannot be applied as asked, or the store refused a replacement.</exception>
 	/// <remarks>
 	/// The applier opens a document that no tab shows, and the sample saves
-	/// each one the edit changed, so the edit does not leave a change nobody can see. An edit with a plan issue, such as an invalid range or a view
-	/// that did not publish its text, changes nothing; a replacement that fails keeps the documents replaced before it.
+	/// each one the edit changed, so the edit does not leave a change nobody can see, and then releases it, so the store does not keep its text.
+	/// An edit with a plan issue, such as an invalid range or a view that did not publish its text, changes nothing; a replacement that fails
+	/// keeps the documents replaced before it.
 	/// </remarks>
 	internal async Task<int> ApplyEditAsync(WorkspaceEdit edit, Func<string, bool> isShown)
 	{
@@ -297,7 +298,11 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		}
 
 		foreach (string path in replaced.ChangedDocumentIds.Where(path => !isShown(path)))
-			await SaveAsync(path);
+		{
+			// A document whose save failed keeps its text, so the release happens only after a write.
+			if (await SaveAsync(path) is not null)
+				await ReleaseAsync(path);
+		}
 
 		if (replaced.Outcome != DocumentReplacementOutcome.Completed)
 		{
@@ -307,6 +312,13 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		}
 
 		return replaced.ChangedDocumentIds.Count;
+	}
+
+	// Stops tracking a saved file; a file that a view shows or that has unsaved changes stays tracked, and so does one that is not tracked.
+	private async Task ReleaseAsync(string path)
+	{
+		if (_store.TryGetSnapshot(path, out DocumentSnapshot? current))
+			await _coordinator.ReleaseAsync(new DocumentReleaseRequest(current.Identity));
 	}
 
 	/// <summary>

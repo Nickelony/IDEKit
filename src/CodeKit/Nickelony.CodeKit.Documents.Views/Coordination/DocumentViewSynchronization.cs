@@ -27,8 +27,9 @@ public enum DocumentViewSynchronizationOutcome
 /// <remarks>
 /// <see cref="Failure"/> is populated when one was reported: a refresh, acknowledgment, identity update, delete-lease, close, or state-probe failure
 /// returned or thrown by the view, including a synchronization failure recorded earlier. It is <see langword="null"/> when the view blocked
-/// the operation through its state - pending edits or a conflict - which the host can inspect on the view itself. It is also <see langword="null"/>
-/// when no detail exists, such as a failed member call that returned a failure outcome without one.
+/// the operation through its state - pending edits or a conflict - which the host can inspect on the view itself, or through being attached to
+/// a document that a release would stop tracking. It is also <see langword="null"/> when no detail exists, such as a failed member call that
+/// returned a failure outcome without one.
 /// </remarks>
 public sealed record DocumentViewSynchronizationIssue(string ViewId, DocumentOperationFailure? Failure = null)
 {

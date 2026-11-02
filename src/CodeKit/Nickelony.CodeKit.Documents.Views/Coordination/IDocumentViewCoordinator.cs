@@ -66,6 +66,24 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// </remarks>
 	IReadOnlyList<DocumentSnapshot> AttachedDocuments { get; }
 
+	/// <summary>The views attached to the document tracked at a path, in the order they attached.</summary>
+	/// <param name="filePath">
+	/// The path of the document; any spelling of a tracked document's path reaches its views. A <see langword="null"/>, blank, or
+	/// unnormalizable path returns an empty list.
+	/// </param>
+	/// <returns>The attached views, or an empty list when the path is untracked or no view is attached to it.</returns>
+	/// <remarks>
+	/// The list is a point-in-time copy, and no view member is read to build it. A coordinator that was stopped holds no views, so it returns an
+	/// empty list.
+	/// </remarks>
+	IReadOnlyList<IDocumentView> GetAttachedViews(string? filePath);
+
+	/// <summary>Determines whether a view is attached to a document of this coordinator.</summary>
+	/// <param name="view">The view to look for; the lookup compares instances.</param>
+	/// <returns><see langword="true"/> when the view is attached; otherwise, <see langword="false"/>, as after <see cref="DetachView"/> or a stop.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="view"/> is <see langword="null"/>.</exception>
+	bool IsViewAttached(IDocumentView view);
+
 	/// <summary>Opens a document and attaches a view to it.</summary>
 	/// <param name="filePath">The path to open.</param>
 	/// <param name="options">The encoding and new-file format defaults for the load.</param>
@@ -249,6 +267,32 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// </remarks>
 	Task<DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult>> DeleteDirectoryAsync(
 		DocumentDirectoryDeleteRequest request,
+		CancellationToken cancellationToken = default
+	);
+
+	/// <summary>Stops tracking a document that no view is attached to and that has no unsaved changes.</summary>
+	/// <param name="request">The release request.</param>
+	/// <param name="cancellationToken">A token that can cancel the release before it reaches the store.</param>
+	/// <returns>
+	/// The release outcome with the view-synchronization result and the snapshot, which is <see cref="DocumentReleaseOutcome.Canceled"/> when
+	/// <paramref name="cancellationToken"/> was canceled before the release reached the store; or a blocked result that names the attached views.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ObjectDisposedException">The coordinator has been stopped or disposed.</exception>
+	/// <remarks>
+	/// <para>
+	/// Any attached view blocks the release, whatever its state, because the view shows the document: the issues name each such view, and the
+	/// host detaches or closes them first. The check and the store release run in one dispatched action, so a view that registers through a
+	/// dispatcher that serializes its actions either blocks the release or attaches after it. The store refuses a document with unsaved changes
+	/// as <see cref="DocumentReleaseOutcome.UnsavedChanges"/>.
+	/// </para>
+	/// <para>
+	/// A view whose attach loaded the document before the release and registers after it attaches to a document that the store stopped tracking,
+	/// and the next operation on that document reports it as not found.
+	/// </para>
+	/// </remarks>
+	Task<DocumentViewCoordinatorDocumentResult<DocumentReleaseResult>> ReleaseAsync(
+		DocumentReleaseRequest request,
 		CancellationToken cancellationToken = default
 	);
 

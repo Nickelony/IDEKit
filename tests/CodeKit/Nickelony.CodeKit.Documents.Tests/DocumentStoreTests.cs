@@ -110,6 +110,7 @@ public sealed partial class DocumentStoreTests
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => store.Replace(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => store.Discard(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => store.Release(null!));
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => store.CommitAsync(null!, TestContext.CancellationToken));
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => store.ReloadAsync(null!, TestContext.CancellationToken));
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => store.ResolveExternalConflictAsync(null!, TestContext.CancellationToken));
@@ -204,11 +205,16 @@ public sealed partial class DocumentStoreTests
 			store.Discard(new DocumentDiscardRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version)))
 		);
 
+		Assert.ThrowsExactly<ObjectDisposedException>(() =>
+			store.Release(new DocumentReleaseRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version)))
+		);
+
 		await Assert.ThrowsExactlyAsync<ObjectDisposedException>(() =>
 			store.OpenAsync(TestPath("other.lua"), s_openOptions, TestContext.CancellationToken)
 		);
 
 		// Every reader member follows the disposed contract regardless of the supplied path.
+		Assert.ThrowsExactly<ObjectDisposedException>(() => store.GetSnapshots());
 		Assert.ThrowsExactly<ObjectDisposedException>(() => store.TryGetSnapshot(null, out _));
 		Assert.ThrowsExactly<ObjectDisposedException>(() => store.GetSnapshotsUnderDirectory("   "));
 	}
@@ -364,6 +370,10 @@ public sealed partial class DocumentStoreTests
 
 		Assert.ThrowsExactly<ArgumentException>(() =>
 			store.Discard(new DocumentDiscardRequest(new(initial.DocumentKey, "   ", initial.Version)))
+		);
+
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			store.Release(new DocumentReleaseRequest(new(initial.DocumentKey, "   ", initial.Version)))
 		);
 
 		// The identity is validated before the destination path, so the argument error is reported even

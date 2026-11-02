@@ -159,6 +159,15 @@ internal static class DocumentResultFactory
 		return new DocumentDeleteResult(outcome, RequestedIdentity: request.Identity, snapshot, observedOnDiskStamp, failure);
 	}
 
+	internal static DocumentReleaseResult CreateReleaseResult(
+		DocumentReleaseRequest request,
+		DocumentReleaseOutcome outcome,
+		DocumentSnapshot? snapshot
+	)
+	{
+		return new DocumentReleaseResult(outcome, RequestedIdentity: request.Identity, snapshot);
+	}
+
 	internal static DocumentDirectoryRenameResult CreateDirectoryRenameResult(
 		DocumentDirectoryRenameRequest request,
 		DocumentDirectoryRenameOutcome outcome,

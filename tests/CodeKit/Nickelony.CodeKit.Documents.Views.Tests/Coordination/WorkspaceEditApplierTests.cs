@@ -536,6 +536,119 @@ public sealed class WorkspaceEditApplierTests
 	}
 
 	[TestMethod]
+	public async Task ApplyAsync_TheDocumentsItOpenedAndChanged_AreReleasedOnceTheHostCommitsThem()
+	{
+		await using var host = new TestHost();
+		var applier = new WorkspaceEditApplier(host.Coordinator, new WorkspaceEditApplierOptions { OpenOptions = s_openOptions });
+
+		WorkspaceEditApplyResult result = await applier.ApplyAsync(Rename(host), TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
+
+		// The apply leaves the documents tracked with their changes unsaved, and no view shows them.
+		IReadOnlyList<DocumentSnapshot> opened = host.Coordinator.Documents.GetSnapshots();
+
+		Assert.HasCount(2, opened);
+		Assert.IsEmpty(host.Coordinator.AttachedDocuments);
+
+		foreach (DocumentSnapshot document in opened)
+		{
+			DocumentViewCoordinatorDocumentResult<DocumentReleaseResult> refused = await host.Coordinator.ReleaseAsync(
+				new DocumentReleaseRequest(document.Identity),
+				TestContext.CancellationToken
+			);
+
+			Assert.AreEqual(DocumentReleaseOutcome.UnsavedChanges, refused.StoreResult?.Outcome);
+
+			DocumentViewCoordinatorDocumentResult<DocumentCommitResult> committed = await host.Coordinator.CommitAsync(
+				new DocumentCommitRequest(document.Identity, document.OnDiskStamp),
+				TestContext.CancellationToken
+			);
+
+			DocumentViewCoordinatorDocumentResult<DocumentReleaseResult> released = await host.Coordinator.ReleaseAsync(
+				new DocumentReleaseRequest(committed.StoreResult!.Snapshot!.Identity),
+				TestContext.CancellationToken
+			);
+
+			Assert.AreEqual(DocumentReleaseOutcome.Released, released.StoreResult?.Outcome);
+		}
+
+		Assert.IsEmpty(host.Coordinator.Documents.GetSnapshots());
+		Assert.AreEqual("local renamed = 1\nprint(renamed)", File.ReadAllText(host.First));
+		Assert.AreEqual("return renamed", File.ReadAllText(host.Second));
+	}
+
+	[TestMethod]
+	public async Task ApplyAsync_AFailedPlanAfterTheOpens_LeavesCleanDocumentsTheHostReleases()
+	{
+		await using var host = new TestHost();
+		var applier = new WorkspaceEditApplier(host.Coordinator, new WorkspaceEditApplierOptions { OpenOptions = s_openOptions });
+
+		WorkspaceEditApplyResult result = await applier.ApplyAsync(
+			new WorkspaceEdit([
+				new TextDocumentEdit(host.First, [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")]),
+				new TextDocumentEdit(host.Second, [new TextEdit(new TextPositionRange(new TextPosition(0, 5), new TextPosition(0, 2)), "x")]),
+			]),
+
+			TestContext.CancellationToken
+		);
+
+		Assert.IsFalse(result.Plan.Succeeded);
+
+		foreach (DocumentSnapshot document in host.Coordinator.Documents.GetSnapshots())
+		{
+			DocumentViewCoordinatorDocumentResult<DocumentReleaseResult> released = await host.Coordinator.ReleaseAsync(
+				new DocumentReleaseRequest(document.Identity),
+				TestContext.CancellationToken
+			);
+
+			Assert.AreEqual(DocumentReleaseOutcome.Released, released.StoreResult?.Outcome);
+		}
+
+		Assert.IsEmpty(host.Coordinator.Documents.GetSnapshots());
+	}
+
+	[TestMethod]
+	public async Task ApplyAsync_ADocumentAViewShows_IsNotReleasedBeforeTheViewDetaches()
+	{
+		await using var host = new TestHost();
+		TextView view = await host.AttachAsync(host.First, "shown");
+
+		WorkspaceEditApplyResult result = await new WorkspaceEditApplier(host.Coordinator).ApplyAsync(
+			new WorkspaceEdit([new TextDocumentEdit(host.First, [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")])]),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
+
+		DocumentSnapshot edited = host.Coordinator.AttachedDocuments.Single();
+
+		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> committed = await host.Coordinator.CommitAsync(
+			new DocumentCommitRequest(edited.Identity, edited.OnDiskStamp),
+			TestContext.CancellationToken
+		);
+
+		DocumentSnapshot saved = committed.StoreResult!.Snapshot!;
+
+		DocumentViewCoordinatorDocumentResult<DocumentReleaseResult> blocked = await host.Coordinator.ReleaseAsync(
+			new DocumentReleaseRequest(saved.Identity),
+			TestContext.CancellationToken
+		);
+
+		Assert.IsNull(blocked.StoreResult);
+		Assert.AreSequenceEqual(["shown"], blocked.ViewSynchronization.Issues.Select(issue => issue.ViewId));
+
+		host.Coordinator.DetachView(view);
+
+		DocumentViewCoordinatorDocumentResult<DocumentReleaseResult> released = await host.Coordinator.ReleaseAsync(
+			new DocumentReleaseRequest(saved.Identity),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentReleaseOutcome.Released, released.StoreResult?.Outcome);
+	}
+
+	[TestMethod]
 	public async Task ApplyAsync_WithoutOpenOptions_AnUntrackedDocumentIsAPlanIssue()
 	{
 		await using var host = new TestHost();

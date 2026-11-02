@@ -24,6 +24,7 @@ public sealed class DocumentStore : IDocumentStore
 	private readonly DocumentRelocator _relocator;
 	private readonly DirectoryOperationRunner _directories;
 	private readonly LogicalContentReplacer _replacer;
+	private readonly DocumentReleaser _releaser;
 	private readonly DocumentSnapshotReader _reader;
 	private readonly StoreTeardown _teardown;
 
@@ -67,6 +68,7 @@ public sealed class DocumentStore : IDocumentStore
 		);
 
 		_replacer = new LogicalContentReplacer(stateLock, tracker, _operationGate);
+		_releaser = new DocumentReleaser(stateLock, tracker, _operationGate);
 		_reader = new DocumentSnapshotReader(syncRoot: stateLock, tracker, operationGate: _operationGate, Options);
 		_teardown = new StoreTeardown(syncRoot: stateLock, tracker, stopGate, lifetime);
 	}
@@ -209,8 +211,21 @@ public sealed class DocumentStore : IDocumentStore
 	}
 
 	/// <inheritdoc/>
+	public DocumentReleaseResult Release(DocumentReleaseRequest request)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		_operationGate.EnsureNotStopping();
+		ArgumentException.ThrowIfNullOrWhiteSpace(request.Identity.DocumentId);
+
+		return _releaser.Release(request);
+	}
+
+	/// <inheritdoc/>
 	public bool TryGetSnapshot(string? filePath, [NotNullWhen(true)] out DocumentSnapshot? snapshot) =>
 		_reader.TryGetSnapshot(filePath, out snapshot);
+
+	/// <inheritdoc/>
+	public IReadOnlyList<DocumentSnapshot> GetSnapshots() => _reader.GetSnapshots();
 
 	/// <inheritdoc/>
 	public IReadOnlyList<DocumentSnapshot> GetSnapshotsUnderDirectory(string? directoryPath) =>

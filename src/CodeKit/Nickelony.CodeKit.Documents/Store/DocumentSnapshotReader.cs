@@ -62,6 +62,25 @@ internal sealed class DocumentSnapshotReader
 		return false;
 	}
 
+	/// <summary>Collects the snapshots of every tracked document.</summary>
+	/// <returns>The snapshots sorted by document id under the path comparison.</returns>
+	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
+	internal IReadOnlyList<DocumentSnapshot> GetSnapshots()
+	{
+		List<DocumentSnapshot> snapshots = [];
+
+		lock (_syncRoot)
+		{
+			_operationGate.ThrowIfStopping();
+
+			foreach (LogicalDocument document in _tracker.Documents)
+				snapshots.Add(CreateSnapshot(document));
+		}
+
+		snapshots.Sort((left, right) => _pathComparison.Comparer.Compare(left.DocumentId, right.DocumentId));
+		return snapshots;
+	}
+
 	/// <summary>Collects the snapshots of the documents at a directory path and below it.</summary>
 	/// <param name="directoryPath">The directory path, in the caller's spelling.</param>
 	/// <returns>The snapshots sorted by document id under the path comparison; empty for a blank or unnormalizable path.</returns>

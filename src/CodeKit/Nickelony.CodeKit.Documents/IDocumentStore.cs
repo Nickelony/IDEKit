@@ -122,6 +122,27 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// </remarks>
 	DocumentMutationResult Discard(DocumentDiscardRequest request);
 
+	/// <summary>Stops tracking a document that has no unsaved changes, and drops its text from memory.</summary>
+	/// <returns>The release outcome; a released document's result carries the snapshot captured before the removal.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">The request's document id is empty or whitespace.</exception>
+	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
+	/// <remarks>
+	/// <para>
+	/// This is a synchronous logical operation; it does not write to disk. A document with unsaved changes stays tracked and reports
+	/// <see cref="DocumentReleaseOutcome.UnsavedChanges"/>, so the caller commits or discards first. A document that a file operation holds
+	/// - a commit, a reload, a rename, a save-as, a delete, or a directory operation that covers it - reports
+	/// <see cref="DocumentReleaseOutcome.OperationInProgress"/>. A replacement that ran first has made the document dirty or advanced its version,
+	/// and a request that carries the identity of an earlier version reports <see cref="DocumentReleaseOutcome.StaleDocument"/>.
+	/// </para>
+	/// <para>
+	/// After the release, a request that carries the released identity reports <c>DocumentNotFound</c>, and an open of the path reads the file
+	/// again as a new document with a new <see cref="DocumentKey"/>. The store does not know the views of a document: a host that attaches
+	/// views through a view coordinator releases through the coordinator, which refuses a document that has a view attached.
+	/// </para>
+	/// </remarks>
+	DocumentReleaseResult Release(DocumentReleaseRequest request);
+
 	/// <summary>Renames a tracked document: moves its file to a new path and updates its document identity path.</summary>
 	/// <param name="request">The rename request; its destination path is normalized for document identity.</param>
 	/// <param name="cancellationToken">A token that can cancel the rename.</param>

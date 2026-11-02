@@ -113,8 +113,7 @@ A change of a document's identity is a rename in this package and in the languag
 The package has no untitled or read-only document model, and documents are always text: a file whose bytes
 do not decode in any candidate encoding fails to open or reload with the `InvalidEncoding` failure code. A
 host with untitled documents supplies a unique synthetic path per document. `Discard` keeps the document
-tracked, so the host removes it with `DeleteAsync` and an expected `FileStamp.Missing`, which the local file
-system reports as deleted when no file exists at the path.
+tracked, so the host stops tracking it with [`Release`](#release).
 
 Opening an already tracked path returns `AlreadyOpen` without reading again. When a delete of that document
 is in flight, the call waits and then re-evaluates: a failed delete reports `AlreadyOpen`, and a completed
@@ -221,6 +220,34 @@ one was observed.
 
 The stale-version, stale-instance, and not-found outcomes read as they do for `Replace`.
 
+### Release
+
+`Release` stops tracking a document and drops its text from memory, so a host that opens many documents, such as
+one that applies language-server edits, does not keep them all until the store is disposed. It writes nothing:
+
+```csharp
+DocumentReleaseResult released = store.Release(new DocumentReleaseRequest(snapshot.Identity));
+```
+
+| Call and outcome | Meaning |
+| --- | --- |
+| `Release`: `Released` | The store stopped tracking the document, and `Snapshot` is its state before the removal. |
+| `Release`: `UnsavedChanges` | The document has unsaved changes and stays tracked, so the host commits or discards first. |
+| `Release`: `OperationInProgress` | A commit, reload, rename, save-as, delete, or directory operation holds the document. |
+
+The stale-version, stale-instance, and not-found outcomes read as they do for `Replace`. A release runs under the
+state lock and takes no disk gate, and it reports `OperationInProgress` while any operation holds the document's gate,
+so it never removes a document from under an operation. A replacement that ran first has made the document dirty or
+advanced its version, and the release reports `UnsavedChanges` or `StaleDocument` accordingly.
+
+After a release, a request that carries the released identity reports `DocumentNotFound`, and `OpenAsync` of the
+path reads the file again as a new document with a new `DocumentKey`. The reload coordinator drops a file change
+for the path, because the store tracks nothing at that path.
+
+The store does not know the views of a document. A host with a view coordinator releases through
+[`ReleaseAsync`](DocumentViewsGuide.md#releasing-documents), which refuses a document that has a view, and finds the
+documents to release with `GetSnapshots` of the reader, which lists every tracked document.
+
 ### Cancellation and disposal
 
 Cancellation is observed before a file-system mutation starts, so a `Canceled` result means the file was not
@@ -244,7 +271,8 @@ one of a file that another operation of the store is replacing.
 `IDocumentReader` exposes the read-only surface, so a consumer that only inspects document state can
 depend on a smaller contract than the full store. The store composes the reader with its logical-mutation and
 disk-persistence members; they stay together because they share the store's version, disk gate, and
-conflict state. The store is the public facade: it checks its arguments and disposal and hands each member to an
+conflict state. The reader lists every tracked document with `GetSnapshots`, the documents under one directory with
+`GetSnapshotsUnderDirectory`, and one document with `TryGetSnapshot`. The store is the public facade: it checks its arguments and disposal and hands each member to an
 internal collaborator, described under [Store collaborators](#store-collaborators).
 
 ### Deletion policy
@@ -264,6 +292,7 @@ The internal types of `DocumentStore` sit in the `Documents/Store` folder, which
 - **`DocumentRelocator`** renames a document, saves it to another path and deletes it.
 - **`DirectoryOperationRunner`** renames or deletes a directory with every tracked document under it.
 - **`LogicalContentReplacer`** replaces or discards the logical content without touching the disk.
+- **`DocumentReleaser`** stops tracking a document that has no unsaved changes and that no operation holds.
 - **`DocumentSnapshotReader`** answers the read-only questions about the tracked documents.
 - **`StoreTeardown`** runs the ordered shutdown behind `DisposeAsync`.
 

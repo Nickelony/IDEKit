@@ -21,6 +21,12 @@ internal sealed class RecordingDocumentStore(IDocumentStore inner) : IDocumentSt
 		return inner.GetSnapshotsUnderDirectory(directoryPath);
 	}
 
+	public IReadOnlyList<DocumentSnapshot> GetSnapshots()
+	{
+		Visit(nameof(GetSnapshots));
+		return inner.GetSnapshots();
+	}
+
 	public bool TryGetSnapshot(string? filePath, [NotNullWhen(true)] out DocumentSnapshot? snapshot)
 	{
 		Visit(nameof(TryGetSnapshot));
@@ -68,6 +74,12 @@ internal sealed class RecordingDocumentStore(IDocumentStore inner) : IDocumentSt
 	{
 		Visit(nameof(Discard));
 		return inner.Discard(request);
+	}
+
+	public DocumentReleaseResult Release(DocumentReleaseRequest request)
+	{
+		Visit(nameof(Release));
+		return inner.Release(request);
 	}
 
 	public Task<DocumentRenameResult> RenameAsync(DocumentRenameRequest request, CancellationToken cancellationToken = default)

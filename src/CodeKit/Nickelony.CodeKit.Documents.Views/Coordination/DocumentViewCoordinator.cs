@@ -1,5 +1,6 @@
 using Nickelony.Toolkit.AsyncCoordination.Requests;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.CodeKit.Documents;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
@@ -128,6 +129,20 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	public IReadOnlyList<DocumentSnapshot> AttachedDocuments => _views.GetAttachedDocuments();
 
 	/// <inheritdoc/>
+	public IReadOnlyList<IDocumentView> GetAttachedViews(string? filePath)
+	{
+		// The views are registered under the normalized id of the document, so another spelling of the path reaches them too.
+		return LocalPath.TryNormalize(filePath, out string documentId) ? _views.GetPeers(documentId, sourceView: null) : [];
+	}
+
+	/// <inheritdoc/>
+	public bool IsViewAttached(IDocumentView view)
+	{
+		ArgumentNullException.ThrowIfNull(view);
+		return _views.Contains(view);
+	}
+
+	/// <inheritdoc/>
 	public async Task<DocumentViewCoordinatorOpenResult> OpenAsync(
 		string? filePath,
 		DocumentOpenOptions options,
@@ -237,6 +252,16 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	{
 		ArgumentNullException.ThrowIfNull(request);
 		return _destroy.DeleteDirectoryAsync(request, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	public Task<DocumentViewCoordinatorDocumentResult<DocumentReleaseResult>> ReleaseAsync(
+		DocumentReleaseRequest request,
+		CancellationToken cancellationToken = default
+	)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		return _destroy.ReleaseAsync(request, cancellationToken);
 	}
 
 	/// <inheritdoc/>

@@ -206,8 +206,8 @@ composes the document-store outcome (`StoreResult`) with the view-synchronizatio
 store was reached, and then `ViewSynchronization` is `Blocked`; a result rejects any other combination when it
 is created. These sealed results cover the operations:
 
-- **`DocumentViewCoordinatorDocumentResult<TStoreResult>`** is the result of a host replacement, commit, reload,
-  conflict resolution and delete, which views can block. A blocked result carries the current snapshot as
+- **`DocumentViewCoordinatorDocumentResult<TStoreResult>`** is the result of a host replacement, release, commit,
+  reload, conflict resolution and delete, which views can block. A blocked result carries the current snapshot as
   `BlockedSnapshot`.
 - **`DocumentViewCoordinatorDirectoryResult<TStoreResult>`** is the result of a directory rename and a directory
   delete. A blocked result carries the source snapshots as `BlockedSnapshots`.
@@ -231,7 +231,7 @@ kept.
 An issue's `Failure` is populated when the view reported one: a refresh, acknowledgment, identity update,
 delete-lease, close, or state-probe failure, returned or thrown by the view. It is `null` when the view
 blocked the operation through its state (pending edits or a conflict), which the host can inspect on the view
-itself.
+itself, or through being attached to a document that a [release](#releasing-documents) would stop tracking.
 
 ## Dispatcher
 
@@ -281,6 +281,8 @@ Operations that destroy the document behind a view consult attached view state f
   afterwards, and it reports the views it could not refresh as `Unsynchronized`.
 - Delete and delete-directory report `Blocked` while a view has pending edits, a conflict, or an unsynchronized
   failure.
+- A release reports `Blocked` while any view is attached to the document instance, whatever the view's state,
+  because the view shows the document that the store would stop tracking.
 - The check of a delete runs in the dispatched action that enters the delete leases, after they are entered, so
   typing cannot land between the check and the leases, and a blocked delete releases the leases again.
 - That action reads the views again, so a view that detached since the delete started is neither leased nor
@@ -422,6 +424,36 @@ consumer that only inspects document state reads snapshots through the coordinat
 store. Its `Options` carry the path comparison the coordinator uses to match views to documents; the
 [document store guide](DocumentStoreGuide.md#read-side-slice) describes the reader.
 
+`GetAttachedViews` lists the views attached to the document at a path, in the order they attached, for any spelling
+of the path, and `IsViewAttached` tells whether the coordinator tracks a view. Both read the coordinator's records
+and no view member, and they return an empty list and `false` after a stop.
+
+## Releasing documents
+
+The store keeps a document tracked until the host stops it, so a document that `OpenAsync` or a
+[language-server edit](#language-server-edits) opened stays in memory with its text. `ReleaseAsync` stops tracking
+a document that no view shows and that has no unsaved changes:
+
+```csharp
+DocumentViewCoordinatorDocumentResult<DocumentReleaseResult> released =
+    await coordinator.ReleaseAsync(new DocumentReleaseRequest(snapshot.Identity));
+
+if (released.StoreResult is null)
+    Console.WriteLine($"{released.ViewSynchronization.Issues.Count} view(s) show the document.");
+```
+
+- A view attached to the document instance blocks the release, whatever its state, and the issues name the views.
+  The host detaches or closes them first.
+- A document with unsaved changes reports `UnsavedChanges` in `StoreResult`, so the host commits or discards first.
+- The check of the views and the store release run in one dispatched action, so a registration cannot land between
+  them. A view whose attach loaded the document before the release and registers after it attaches to a document
+  that the store stopped tracking, and its next operation reports the document as not found.
+- A release raises no `AttachedDocumentChanged`, because that event covers the documents that have a view.
+- A canceled token ends the release with `Canceled` before it reaches the store, and the document stays tracked.
+
+A release changes neither a view nor the file. A later `OpenAsync` of the path reads the file again as a new
+document, and a request that carries the released identity reports `DocumentNotFound`.
+
 ## Language-server edits
 
 A language server answers a rename or a code action with a `WorkspaceEdit` of line and character edits.
@@ -477,7 +509,8 @@ A cancellation or a stop of the coordinator before the plan throws `OperationCan
 `ObjectDisposedException`, and no document changed. From the first replacement on, a cancellation, a stop or a
 dispatcher that rejects a replacement ends the apply with a `Canceled` or `PartiallyApplied` replacement result
 instead, whose failure carries the fault, so the host learns which documents changed. What
-follows an apply is host code, such as saving the documents that no view shows.
+follows an apply is host code, such as saving the documents that no view shows and then
+[releasing](#releasing-documents) them, because the apply leaves every document it opened tracked.
 
 ## Mirroring documents to a language server
 
@@ -557,7 +590,8 @@ member while it holds that lock. The coordinator validates its arguments and han
   dispatched action, runs the store operation, and releases the leases in the dispatched action that updates the
   views. The set of entered leases is `IAsyncDisposable`, so an exit path that left a lease held still releases it.
 - **`DestroyOperationRunner`** runs the operations that destroy the document behind a view. It checks the views
-  before the store changes anything and reports `Blocked` when a view would lose state.
+  before the store changes anything and reports `Blocked` when a view would lose state, or, for a release, when
+  any view is attached.
 - **`RecoverOperationRunner`** runs the recovery operations. It blocks only on pending edits and conflicts, and
   its refresh retries a failed synchronization.
 - **`FollowOperationRunner`** runs the operations that no view state blocks, so the views follow the store.

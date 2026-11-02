@@ -57,7 +57,8 @@ public sealed class WorkspaceEditApplier
 	/// <remarks>
 	/// From the first replacement on, a cancellation or a stop of the coordinator ends the apply with a canceled or partial
 	/// <see cref="WorkspaceEditApplyResult.Replacement"/> instead of throwing, so the host learns which documents changed. A document the apply
-	/// opened stays open when the plan fails.
+	/// opened stays tracked, with the changes the apply made unsaved, until the host commits or discards them and releases the document through
+	/// <see cref="IDocumentViewCoordinator.ReleaseAsync"/>, which refuses one that has a view attached.
 	/// </remarks>
 	public Task<WorkspaceEditApplyResult> ApplyAsync(WorkspaceEdit edit, CancellationToken cancellationToken = default)
 	{

@@ -235,6 +235,32 @@ Nickelony.CodeKit.Documents.DocumentOpenResult.Outcome.get -> Nickelony.CodeKit.
 Nickelony.CodeKit.Documents.DocumentOpenResult.Outcome.init -> void
 Nickelony.CodeKit.Documents.DocumentOpenResult.Snapshot.get -> Nickelony.CodeKit.Documents.DocumentSnapshot?
 Nickelony.CodeKit.Documents.DocumentOpenResult.Snapshot.init -> void
+Nickelony.CodeKit.Documents.DocumentReleaseOutcome
+Nickelony.CodeKit.Documents.DocumentReleaseOutcome.Canceled = 6 -> Nickelony.CodeKit.Documents.DocumentReleaseOutcome
+Nickelony.CodeKit.Documents.DocumentReleaseOutcome.DocumentNotFound = 4 -> Nickelony.CodeKit.Documents.DocumentReleaseOutcome
+Nickelony.CodeKit.Documents.DocumentReleaseOutcome.OperationInProgress = 5 -> Nickelony.CodeKit.Documents.DocumentReleaseOutcome
+Nickelony.CodeKit.Documents.DocumentReleaseOutcome.Released = 0 -> Nickelony.CodeKit.Documents.DocumentReleaseOutcome
+Nickelony.CodeKit.Documents.DocumentReleaseOutcome.StaleDocument = 2 -> Nickelony.CodeKit.Documents.DocumentReleaseOutcome
+Nickelony.CodeKit.Documents.DocumentReleaseOutcome.StaleDocumentInstance = 3 -> Nickelony.CodeKit.Documents.DocumentReleaseOutcome
+Nickelony.CodeKit.Documents.DocumentReleaseOutcome.UnsavedChanges = 1 -> Nickelony.CodeKit.Documents.DocumentReleaseOutcome
+Nickelony.CodeKit.Documents.DocumentReleaseRequest
+Nickelony.CodeKit.Documents.DocumentReleaseRequest.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentReleaseRequest!
+Nickelony.CodeKit.Documents.DocumentReleaseRequest.Deconstruct(out Nickelony.CodeKit.Documents.DocumentRequestIdentity Identity) -> void
+Nickelony.CodeKit.Documents.DocumentReleaseRequest.DocumentReleaseRequest(Nickelony.CodeKit.Documents.DocumentRequestIdentity Identity) -> void
+Nickelony.CodeKit.Documents.DocumentReleaseRequest.Equals(Nickelony.CodeKit.Documents.DocumentReleaseRequest? other) -> bool
+Nickelony.CodeKit.Documents.DocumentReleaseRequest.Identity.get -> Nickelony.CodeKit.Documents.DocumentRequestIdentity
+Nickelony.CodeKit.Documents.DocumentReleaseRequest.Identity.init -> void
+Nickelony.CodeKit.Documents.DocumentReleaseResult
+Nickelony.CodeKit.Documents.DocumentReleaseResult.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentReleaseResult!
+Nickelony.CodeKit.Documents.DocumentReleaseResult.Deconstruct(out Nickelony.CodeKit.Documents.DocumentReleaseOutcome Outcome, out Nickelony.CodeKit.Documents.DocumentRequestIdentity RequestedIdentity, out Nickelony.CodeKit.Documents.DocumentSnapshot? Snapshot) -> void
+Nickelony.CodeKit.Documents.DocumentReleaseResult.DocumentReleaseResult(Nickelony.CodeKit.Documents.DocumentReleaseOutcome Outcome, Nickelony.CodeKit.Documents.DocumentRequestIdentity RequestedIdentity, Nickelony.CodeKit.Documents.DocumentSnapshot? Snapshot) -> void
+Nickelony.CodeKit.Documents.DocumentReleaseResult.Equals(Nickelony.CodeKit.Documents.DocumentReleaseResult? other) -> bool
+Nickelony.CodeKit.Documents.DocumentReleaseResult.Outcome.get -> Nickelony.CodeKit.Documents.DocumentReleaseOutcome
+Nickelony.CodeKit.Documents.DocumentReleaseResult.Outcome.init -> void
+Nickelony.CodeKit.Documents.DocumentReleaseResult.RequestedIdentity.get -> Nickelony.CodeKit.Documents.DocumentRequestIdentity
+Nickelony.CodeKit.Documents.DocumentReleaseResult.RequestedIdentity.init -> void
+Nickelony.CodeKit.Documents.DocumentReleaseResult.Snapshot.get -> Nickelony.CodeKit.Documents.DocumentSnapshot?
+Nickelony.CodeKit.Documents.DocumentReleaseResult.Snapshot.init -> void
 Nickelony.CodeKit.Documents.DocumentReloadOutcome
 Nickelony.CodeKit.Documents.DocumentReloadOutcome.Canceled = 8 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
 Nickelony.CodeKit.Documents.DocumentReloadOutcome.DocumentNotFound = 4 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
@@ -406,9 +432,11 @@ Nickelony.CodeKit.Documents.DocumentStore.DeleteDirectoryAsync(Nickelony.CodeKit
 Nickelony.CodeKit.Documents.DocumentStore.Discard(Nickelony.CodeKit.Documents.DocumentDiscardRequest! request) -> Nickelony.CodeKit.Documents.DocumentMutationResult!
 Nickelony.CodeKit.Documents.DocumentStore.DisposeAsync() -> System.Threading.Tasks.ValueTask
 Nickelony.CodeKit.Documents.DocumentStore.DocumentStore(Nickelony.CodeKit.Documents.FileSystem.IDocumentFileSystem! fileSystem, Nickelony.CodeKit.Documents.DocumentStoreOptions? options = null) -> void
+Nickelony.CodeKit.Documents.DocumentStore.GetSnapshots() -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
 Nickelony.CodeKit.Documents.DocumentStore.GetSnapshotsUnderDirectory(string? directoryPath) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
 Nickelony.CodeKit.Documents.DocumentStore.OpenAsync(string? filePath, Nickelony.CodeKit.Documents.DocumentOpenOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentOpenResult!>!
 Nickelony.CodeKit.Documents.DocumentStore.Options.get -> Nickelony.CodeKit.Documents.DocumentStoreOptions!
+Nickelony.CodeKit.Documents.DocumentStore.Release(Nickelony.CodeKit.Documents.DocumentReleaseRequest! request) -> Nickelony.CodeKit.Documents.DocumentReleaseResult!
 Nickelony.CodeKit.Documents.DocumentStore.ReloadAsync(Nickelony.CodeKit.Documents.DocumentReloadRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentReloadResult!>!
 Nickelony.CodeKit.Documents.DocumentStore.RenameAsync(Nickelony.CodeKit.Documents.DocumentRenameRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentRenameResult!>!
 Nickelony.CodeKit.Documents.DocumentStore.RenameDirectoryAsync(Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult!>!
@@ -550,6 +578,7 @@ Nickelony.CodeKit.Documents.FileSystem.TextFileFormat.LineTerminatorStyle.init -
 Nickelony.CodeKit.Documents.FileSystem.TextFileFormat.TextFileFormat() -> void
 Nickelony.CodeKit.Documents.FileSystem.TextFileFormat.TextFileFormat(Nickelony.CodeKit.Documents.FileSystem.TextEncoding Encoding, bool HasBom, Nickelony.CodeKit.Text.LineTerminatorStyle LineTerminatorStyle) -> void
 Nickelony.CodeKit.Documents.IDocumentReader
+Nickelony.CodeKit.Documents.IDocumentReader.GetSnapshots() -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
 Nickelony.CodeKit.Documents.IDocumentReader.GetSnapshotsUnderDirectory(string? directoryPath) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
 Nickelony.CodeKit.Documents.IDocumentReader.Options.get -> Nickelony.CodeKit.Documents.DocumentStoreOptions!
 Nickelony.CodeKit.Documents.IDocumentReader.TryGetSnapshot(string? filePath, out Nickelony.CodeKit.Documents.DocumentSnapshot? snapshot) -> bool
@@ -559,6 +588,7 @@ Nickelony.CodeKit.Documents.IDocumentStore.DeleteAsync(Nickelony.CodeKit.Documen
 Nickelony.CodeKit.Documents.IDocumentStore.DeleteDirectoryAsync(Nickelony.CodeKit.Documents.DocumentDirectoryDeleteRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentDirectoryDeleteResult!>!
 Nickelony.CodeKit.Documents.IDocumentStore.Discard(Nickelony.CodeKit.Documents.DocumentDiscardRequest! request) -> Nickelony.CodeKit.Documents.DocumentMutationResult!
 Nickelony.CodeKit.Documents.IDocumentStore.OpenAsync(string? filePath, Nickelony.CodeKit.Documents.DocumentOpenOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentOpenResult!>!
+Nickelony.CodeKit.Documents.IDocumentStore.Release(Nickelony.CodeKit.Documents.DocumentReleaseRequest! request) -> Nickelony.CodeKit.Documents.DocumentReleaseResult!
 Nickelony.CodeKit.Documents.IDocumentStore.ReloadAsync(Nickelony.CodeKit.Documents.DocumentReloadRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentReloadResult!>!
 Nickelony.CodeKit.Documents.IDocumentStore.RenameAsync(Nickelony.CodeKit.Documents.DocumentRenameRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentRenameResult!>!
 Nickelony.CodeKit.Documents.IDocumentStore.RenameDirectoryAsync(Nickelony.CodeKit.Documents.DocumentDirectoryRenameRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentDirectoryRenameResult!>!
@@ -723,6 +753,12 @@ override Nickelony.CodeKit.Documents.DocumentOpenOptions.ToString() -> string!
 override Nickelony.CodeKit.Documents.DocumentOpenResult.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Documents.DocumentOpenResult.GetHashCode() -> int
 override Nickelony.CodeKit.Documents.DocumentOpenResult.ToString() -> string!
+override Nickelony.CodeKit.Documents.DocumentReleaseRequest.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Documents.DocumentReleaseRequest.GetHashCode() -> int
+override Nickelony.CodeKit.Documents.DocumentReleaseRequest.ToString() -> string!
+override Nickelony.CodeKit.Documents.DocumentReleaseResult.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Documents.DocumentReleaseResult.GetHashCode() -> int
+override Nickelony.CodeKit.Documents.DocumentReleaseResult.ToString() -> string!
 override Nickelony.CodeKit.Documents.DocumentReloadRequest.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Documents.DocumentReloadRequest.GetHashCode() -> int
 override Nickelony.CodeKit.Documents.DocumentReloadRequest.ToString() -> string!
@@ -811,6 +847,10 @@ static Nickelony.CodeKit.Documents.DocumentOpenOptions.operator !=(Nickelony.Cod
 static Nickelony.CodeKit.Documents.DocumentOpenOptions.operator ==(Nickelony.CodeKit.Documents.DocumentOpenOptions? left, Nickelony.CodeKit.Documents.DocumentOpenOptions? right) -> bool
 static Nickelony.CodeKit.Documents.DocumentOpenResult.operator !=(Nickelony.CodeKit.Documents.DocumentOpenResult? left, Nickelony.CodeKit.Documents.DocumentOpenResult? right) -> bool
 static Nickelony.CodeKit.Documents.DocumentOpenResult.operator ==(Nickelony.CodeKit.Documents.DocumentOpenResult? left, Nickelony.CodeKit.Documents.DocumentOpenResult? right) -> bool
+static Nickelony.CodeKit.Documents.DocumentReleaseRequest.operator !=(Nickelony.CodeKit.Documents.DocumentReleaseRequest? left, Nickelony.CodeKit.Documents.DocumentReleaseRequest? right) -> bool
+static Nickelony.CodeKit.Documents.DocumentReleaseRequest.operator ==(Nickelony.CodeKit.Documents.DocumentReleaseRequest? left, Nickelony.CodeKit.Documents.DocumentReleaseRequest? right) -> bool
+static Nickelony.CodeKit.Documents.DocumentReleaseResult.operator !=(Nickelony.CodeKit.Documents.DocumentReleaseResult? left, Nickelony.CodeKit.Documents.DocumentReleaseResult? right) -> bool
+static Nickelony.CodeKit.Documents.DocumentReleaseResult.operator ==(Nickelony.CodeKit.Documents.DocumentReleaseResult? left, Nickelony.CodeKit.Documents.DocumentReleaseResult? right) -> bool
 static Nickelony.CodeKit.Documents.DocumentReloadRequest.operator !=(Nickelony.CodeKit.Documents.DocumentReloadRequest? left, Nickelony.CodeKit.Documents.DocumentReloadRequest? right) -> bool
 static Nickelony.CodeKit.Documents.DocumentReloadRequest.operator ==(Nickelony.CodeKit.Documents.DocumentReloadRequest? left, Nickelony.CodeKit.Documents.DocumentReloadRequest? right) -> bool
 static Nickelony.CodeKit.Documents.DocumentReloadResult.operator !=(Nickelony.CodeKit.Documents.DocumentReloadResult? left, Nickelony.CodeKit.Documents.DocumentReloadResult? right) -> bool

@@ -19,6 +19,7 @@ internal class StoreCollaboratorsTestHost : StoreTestHost
 		Persister = new DocumentPersister(SyncRoot, OperationGate, Runner, FileSystem, Io, Lifetime);
 		Relocator = new DocumentRelocator(SyncRoot, Tracker, OperationGate, Runner, FileSystem, Io);
 		Replacer = new LogicalContentReplacer(SyncRoot, Tracker, OperationGate);
+		Releaser = new DocumentReleaser(SyncRoot, Tracker, OperationGate);
 		Reader = new DocumentSnapshotReader(SyncRoot, Tracker, OperationGate, Options);
 		Teardown = new StoreTeardown(SyncRoot, Tracker, stopGate: Gate, Lifetime);
 	}
@@ -40,6 +41,8 @@ internal class StoreCollaboratorsTestHost : StoreTestHost
 	internal DocumentRelocator Relocator { get; }
 
 	internal LogicalContentReplacer Replacer { get; }
+
+	internal DocumentReleaser Releaser { get; }
 
 	internal DocumentSnapshotReader Reader { get; }
 

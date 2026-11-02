@@ -2,7 +2,7 @@ using Nickelony.CodeKit.Documents;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
-/// <summary>Covers the snapshot reader directly: the lookup by path, the subtree listing and its order.</summary>
+/// <summary>Covers the snapshot reader directly: the lookup by path, the full and the subtree listing and their order.</summary>
 [TestClass]
 public sealed class DocumentSnapshotReaderTests
 {
@@ -52,6 +52,31 @@ public sealed class DocumentSnapshotReaderTests
 	}
 
 	[TestMethod]
+	public void GetSnapshots_ReturnsEveryTrackedDocumentInIdOrderWhateverItsDirectory()
+	{
+		var host = new StoreCollaboratorsTestHost();
+
+		host.AddDocument(PathOf("src", "b.txt"));
+		host.AddDocument(PathOf("other", "c.txt"));
+		host.AddDocument(PathOf("a.txt"));
+
+		IReadOnlyList<DocumentSnapshot> snapshots = host.Reader.GetSnapshots();
+
+		Assert.AreSequenceEqual(
+			[PathOf("a.txt"), PathOf("other", "c.txt"), PathOf("src", "b.txt")],
+			snapshots.Select(snapshot => snapshot.DocumentId)
+		);
+	}
+
+	[TestMethod]
+	public void GetSnapshots_WithoutATrackedDocument_ReturnsNothing()
+	{
+		var host = new StoreCollaboratorsTestHost();
+
+		Assert.IsEmpty(host.Reader.GetSnapshots());
+	}
+
+	[TestMethod]
 	public void GetSnapshotsUnderDirectory_ForABlankPath_ReturnsNothing()
 	{
 		var host = new StoreCollaboratorsTestHost();
@@ -68,6 +93,7 @@ public sealed class DocumentSnapshotReaderTests
 		host.Stop();
 
 		Assert.ThrowsExactly<ObjectDisposedException>(() => host.Reader.TryGetSnapshot(" ", out _));
+		Assert.ThrowsExactly<ObjectDisposedException>(() => host.Reader.GetSnapshots());
 		Assert.ThrowsExactly<ObjectDisposedException>(() => host.Reader.GetSnapshotsUnderDirectory(" "));
 	}
 }
