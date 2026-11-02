@@ -2660,3 +2660,39 @@ it.
 
 Done when the owner has decided; if the tool is added, an MCP client test lists it as read-only, runs a `Query`
 through it, and sees an `Action` refused.
+
+### AGENT-13 - A bound on the bytes of an attachment
+**P3 · feature**
+
+`CommandMcpToolResultFactory` copies each attachment of a run into the answer whole, and the library bounds
+nothing. A host that attaches a large image sends it, and the model services refuse an image above a few megabytes,
+so every host has to bound its own bytes, as the viewport capture of Tomb Editor does. Add a limit to
+`CommandMcpServerOptions` with a default, and answer a run that attaches more with a tool error that names the
+limit. Additive.
+
+Done when a test attaches more bytes than the limit and reads the tool error, and attaches fewer and reads the
+block.
+
+### AGENT-14 - Progress of a long-running command
+**P3 · feature**
+
+A command that runs long, such as the compile of a large level in Tomb Editor, answers only when it ends. The agent
+and the person who watches see no sign that it works, and an MCP client may give up on a call that stays silent.
+Let a handler report progress through `CommandContext`, and send it to the client as an MCP progress notification
+when the request carries a progress token. Additive.
+
+Done when a test runs a handler that reports three steps through the relay and reads three notifications before the
+answer.
+
+### AGENT-15 - Name the arguments of a command when one is unknown
+**P3 · feature**
+
+A run that sends a member the arguments record lacks ends as `InvalidArguments` with the wording of the serializer.
+That text names the .NET type of the host, such as `TombEditor.Features.LevelBuilding.ListItemsArguments`, and
+says nothing of the members the command takes. An agent that guesses a name, as `name` for `filter`, cannot fix
+the call from it, and one of them gave up instead of describing the command. Rewrite the message for an unknown
+member so that it says the command has no such argument and lists the names it takes, and leave the type out.
+Additive.
+
+Done when a test sends an unknown member to a command that takes three arguments and reads a message that names all
+three and no type.
