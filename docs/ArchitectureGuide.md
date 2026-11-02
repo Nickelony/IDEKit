@@ -73,6 +73,10 @@ language-feature contracts:
  CodeKit.Text (the text model, references nothing)
 ```
 
+`CodeKit.Editor` is engine-free, so the theme catalog (`ThemeCatalog<TTheme>`, in `Nickelony.CodeKit.Editor.Themes`)
+lives there, and a host that loads its own themes takes it with no editor engine. The catalog is generic over the host's
+theme type.
+
 The neutral tier holds the packages above `Text` that name no editor engine and no language server.
 `LanguageFeatures` holds the feature contracts, their request and payload records, and the vocabularies they
 share. `LanguageFeatures.Controllers` holds the editor-side behavior that drives those contracts: the

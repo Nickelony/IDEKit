@@ -290,9 +290,9 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
   modeled. Providers should keep `SelectionRange` contained in `Range` when both are known, but the library
   stores ranges as supplied and does not validate containment, because a provider may supply partial range
   data.
-- `DocumentSymbolOutlineBuilder` produces one grouping level; a caller that needs deeper nesting constructs
-  `DocumentSymbol` instances directly. `DocumentSymbolOutlineHooks` holds the selectors
-  of one item type; the name and kind selectors are required.
+- `DocumentSymbolOutlineBuilder` serves editor hosts that show a document outline. It produces one grouping level;
+  a caller that needs deeper nesting constructs `DocumentSymbol` instances directly. `DocumentSymbolOutlineHooks`
+  holds the selectors of one item type; the name and kind selectors are required.
 
 ### Workspace symbols
 

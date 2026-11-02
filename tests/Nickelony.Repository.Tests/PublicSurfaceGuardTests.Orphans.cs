@@ -190,7 +190,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.Editor.Wpf: TextEditorEditTarget",
-			"scenario: The default edit target of the editing extensions; a host with a document store passes its own ITextEditTarget."
+			"adopter: tomb-gate4 TextEditorWorkspaceView builds one over its AvalonEdit editor, and ITextEditorHost.GetTextEditTarget builds one for an editor with no workspace target."
 		),
 
 		(
@@ -227,7 +227,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.Editor.Avalonia: TextEditorEditTarget",
-			"scenario: The default edit target of the editing extensions; a host with a document store passes its own ITextEditTarget."
+			"scenario: An Avalonia host that edits an AvaloniaEdit document with no document store uses it as its ITextEditTarget, as the editing extensions do by default."
 		),
 
 		("CodeKit.Editor: AutoClosingPairKind", "adopter: tomb-gate4 TextEditorBase sets it on the quote pairs it configures."),
