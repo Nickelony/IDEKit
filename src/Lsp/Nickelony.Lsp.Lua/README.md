@@ -69,7 +69,8 @@ may fire on background threads; marshal to the owning thread before touching thr
   normalized to a local file makes the call a no-op, and a query returns its empty or `null` fallback (a `null`
   argument throws).
 - **Untitled and purely virtual documents are not supported.** LuaLS operates on files on disk.
-- **Two LuaLS settings are fixed, not host-settable.** Third-party checks stay disabled because a library cannot answer interactive prompts, and completion call snippets stay enabled so snippet insert texts are consumed end to end.
+- **Two LuaLS settings are fixed, not options.** Third-party checks stay disabled because a library cannot answer interactive prompts, and completion call snippets stay enabled so snippet insert texts are consumed end to end.
+- **LuaLS keeps its plugin trust check.** A workspace's `.luarc.json` can name a plugin that runs in the server, and the package never tells LuaLS to trust the client, so see the [Lua guide](https://github.com/Nickelony/Toolkit/blob/main/docs/LuaGuide.md#trust) before opening a workspace you do not trust.
 - **The provider owns its client and watcher.** Capability-gated requests start the server lazily; construct
   with `LanguageServerFeatureProvider.Create(profile, ...)` to drive a client the host already owns instead, which
   then carries its own settings.

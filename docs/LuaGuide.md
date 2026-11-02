@@ -40,7 +40,20 @@ default and the setting it writes. A host starts from `LuaLanguageServerOptions.
 it needs, or omits `options` entirely to keep the defaults.
 
 Two LuaLS settings are fixed: `workspace.checkThirdParty` is always `Disable` (a library cannot answer LuaLS's prompts),
-and `completion.callSnippet` is always `Replace` (the provider consumes snippet insert texts end to end).
+and `completion.callSnippet` is always `Replace` (the provider consumes snippet insert texts end to end). Neither is a
+member of `LuaLanguageServerOptions`. Both live in the hooks of the profile, `BuildSettings` and
+`BuildInitializationOptions`, so a host that needs another value replaces the whole hook of the profile.
+
+### Trust
+
+A workspace can make LuaLS run code: the `runtime.plugin` setting of its `.luarc.json` names a Lua file that the server
+loads as a plugin, with the rights of the user. The package sends the initialization option `trustByClient` as `false`,
+so LuaLS decides itself. It loads a plugin only when the `trusted` file in its log folder lists the path, or when the
+user answers its `window/showMessageRequest` question with yes, and then it records the path in that file.
+
+Without a `ShowMessageRequest` hook the provider answers that the user chose no action, so a plugin that the server has
+not recorded does not run. A host that sets the hook decides for its user, so it shows the question and does not
+answer yes by itself. A host-supplied client sends the initialization options it was built with.
 
 ## Library folders and `.luarc.json`
 

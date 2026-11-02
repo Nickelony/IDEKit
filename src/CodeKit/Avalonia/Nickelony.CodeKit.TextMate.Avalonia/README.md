@@ -31,6 +31,7 @@ session.Dispose();
 
 ## Remarks
 
+- The package needs Avalonia 12 and `Avalonia.AvaloniaEdit` 12, as the [requirements](https://github.com/Nickelony/Toolkit/blob/main/README.md#requirements) say.
 - The package does not reference the `TextMateSharp.Grammars` package, so a host chooses its own grammar data,
   for example from that package.
 - The session inserts its colorizer first among the view's `LineTransformers`, so semantic tokens paint over

@@ -47,6 +47,7 @@ bool opened = await completion.RequestAsync();
 
 ## Remarks
 
+- The package needs Avalonia 12 and `Avalonia.AvaloniaEdit` 12, as the [requirements](https://github.com/Nickelony/Toolkit/blob/main/README.md#requirements) say.
 - The controllers are hook-driven and created and used on the editor's UI thread; host hooks are grouped
   in dedicated hook types.
 - Completion and the presenter overload of `SignatureHelpControllerFactory` open on typed characters, and key

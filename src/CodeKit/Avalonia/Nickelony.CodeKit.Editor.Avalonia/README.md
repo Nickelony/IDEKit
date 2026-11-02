@@ -48,6 +48,7 @@ bookmarks.RestoreFrom(store, filePath);                // on load, for the new d
 
 ## Remarks
 
+- The package needs Avalonia 12 and `Avalonia.AvaloniaEdit` 12, as the [requirements](https://github.com/Nickelony/Toolkit/blob/main/README.md#requirements) say.
 - The binding depends only on `Nickelony.CodeKit.Editor`, `Nickelony.CodeKit.Text` and `Nickelony.Toolkit.AsyncCoordination` (plus AvaloniaEdit), so it takes no logging dependency
   and never pulls in the document store.
 - The language-feature controllers ship separately as `Nickelony.CodeKit.LanguageFeatures.Avalonia`.

@@ -269,6 +269,31 @@ the shape differs.
   - Unlike the payload events, `ConnectionUnavailable` handlers run synchronously on the thread that reports the
     loss.
 
+## Threat model of the language-server side
+
+A language server is a process that reads the workspace and answers with paths and edits, so the host decides which
+workspace, which executable and which answers to trust. The agent bridge of `Nickelony.Toolkit.Commands.Mcp` has
+[its own threat model](CommandsGuide.md#threat-model).
+
+- **A workspace can supply code that runs.** Roslyn loads the projects it finds, and their analyzers and source
+  generators run in the server, so the host passes only roots its user trusts and sets `AutoLoadProjectsMaximum` to `0`
+  for the rest ([Roslyn trust](RoslynGuide.md#trust)). LuaLS can load a plugin that the workspace's `.luarc.json`
+  names, and the package leaves that decision to LuaLS and the user ([Lua trust](LuaGuide.md#trust)). Neither package
+  can tell whether a root is trusted, so the host asks its user before it passes the root.
+- **The server executable is code the host picks.** `serverExecutablePath` becomes the file name of the process start
+  as given, with no shell. A bare name is resolved by the operating system and the runtime, which search more than
+  one place, among them `PATH` and the current directory of the process, and a name with no directory part also makes
+  that directory the working directory of the server unless the launch settings name one. The provider rejects only a null or blank path and never checks that the file exists, who wrote it or what
+  it is. Pass a fully qualified path that the host chose or its user installed, never one a workspace file names.
+- **A server names the files.** A `file://` URI with a remote authority, such as `file://server/share/a.lua`, becomes
+  the UNC path `\\server\share\a.lua` on Windows and is rejected on other platforms. Nothing screens the path after
+  that: it goes through `Path.GetFullPath` and no further, so a UNC path, a reserved device name such as `CON` and a
+  stream name such as `a.lua:stream` reach the host as ordinary local paths. A host that opens a navigated location
+  or applies an edit to such a path touches that file, and a UNC path can make Windows authenticate to the host the
+  server named. A host that confines the server to its workspace tests each path with
+  `LocalPath.IsDirectoryOrDescendant` before it opens the path or applies an edit, as the
+  [server messages](#server-messages) say for edits.
+
 ## Packages and imports by feature
 
 No family has a meta-package. A host references the top package of the feature it uses, and NuGet brings the
