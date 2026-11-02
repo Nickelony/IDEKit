@@ -53,7 +53,7 @@ internal static class RequestedDocumentNormalizer
 		return new WorkspaceEdit([
 			.. edit.DocumentEdits.Select(documentEdit =>
 				IsRequested(documentEdit.DocumentId, requestFilePath, pathComparison)
-					? new TextDocumentEdit(requestDocumentId, documentEdit.TextEdits)
+					? new TextDocumentEdit(requestDocumentId, documentEdit.TextEdits) { Version = documentEdit.Version }
 					: documentEdit
 			),
 		]);

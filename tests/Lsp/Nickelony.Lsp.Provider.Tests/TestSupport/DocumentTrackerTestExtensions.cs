@@ -9,10 +9,20 @@ internal static class DocumentTrackerTestExtensions
 		string content,
 		DocumentLeaseKinds leases = DocumentLeaseKinds.None,
 		bool includeChangeRange = true,
-		DocumentRequestLease? requestLease = null
+		DocumentRequestLease? requestLease = null,
+		long? hostVersion = null
 	)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
-		return tracker.SynchronizeNormalized(normalizedFilePath: LocalPath.Normalize(filePath), content, leases, includeChangeRange, requestLease);
+
+		return tracker.SynchronizeNormalized(
+			normalizedFilePath: LocalPath.Normalize(filePath),
+			content,
+			leases,
+			includeChangeRange,
+			requestLease,
+			documentId: null,
+			hostVersion
+		);
 	}
 }

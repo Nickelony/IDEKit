@@ -42,4 +42,28 @@ public sealed class TextDocumentEditTests
 
 		Assert.AreNotEqual(first, second);
 	}
+
+	[TestMethod]
+	public void Version_StatesNoneByDefault() => Assert.IsNull(new TextDocumentEdit("doc.lua", []).Version);
+
+	[TestMethod]
+	public void Equals_SameEditsAndVersion_AreEqual()
+	{
+		var first = new TextDocumentEdit("doc.lua", [new TextEdit(default, "replacement")]) { Version = 3 };
+		var second = new TextDocumentEdit("doc.lua", [new TextEdit(default, "replacement")]) { Version = 3 };
+
+		Assert.AreEqual(first, second);
+		Assert.AreEqual(first.GetHashCode(), second.GetHashCode());
+	}
+
+	[TestMethod]
+	public void Equals_SameEditsOtherVersion_AreNotEqual()
+	{
+		var versioned = new TextDocumentEdit("doc.lua", [new TextEdit(default, "replacement")]) { Version = 3 };
+		var other = new TextDocumentEdit("doc.lua", [new TextEdit(default, "replacement")]) { Version = 4 };
+		var unversioned = new TextDocumentEdit("doc.lua", [new TextEdit(default, "replacement")]);
+
+		Assert.AreNotEqual(versioned, other);
+		Assert.AreNotEqual(versioned, unversioned);
+	}
 }

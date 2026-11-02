@@ -2,9 +2,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Editing;
 
 /// <summary>Represents the text edits for one document.</summary>
 /// <remarks>
-/// The constructor copies the supplied edits into an immutable snapshot. Record equality compares the document identifier and the edits element-wise
-/// rather than by collection reference, so two independently constructed snapshots with equal values are equal. Equality visits every edit, so a host
-/// that compares a large edit set repeatedly should store the result instead of comparing again.
+/// The constructor copies the supplied edits into an immutable snapshot. Record equality compares the document identifier, the version and the
+/// edits element-wise rather than by collection reference, so two independently constructed snapshots with equal values are equal. Equality visits
+/// every edit, so a host that compares a large edit set repeatedly should store the result instead of comparing again.
 /// </remarks>
 public sealed record TextDocumentEdit
 {
@@ -27,7 +27,19 @@ public sealed record TextDocumentEdit
 	/// <summary>The immutable snapshot of edits to apply to the document.</summary>
 	public IReadOnlyList<TextEdit> TextEdits { get; }
 
-	/// <summary>Determines whether the supplied document edit has the same document identifier and the same edits.</summary>
+	/// <summary>
+	/// The version of the document text the edits address, in the numbering the host gave that text when it synchronized it, or
+	/// <see langword="null"/> when the edit states none.
+	/// </summary>
+	/// <remarks>
+	/// A provider that answers for the text of a <see cref="Synchronization.IDocumentSynchronizationTarget"/> states the version the host passed for
+	/// the text the edits were computed for. An applier that tracks versions applies the edits only to that version of the document. The version is
+	/// <see langword="null"/> for text the host passed no version for, such as a file that is not open, so the edits apply to whatever text the
+	/// document holds.
+	/// </remarks>
+	public long? Version { get; init; }
+
+	/// <summary>Determines whether the supplied document edit has the same document identifier, the same version and the same edits.</summary>
 	/// <param name="other">The document edit to compare with.</param>
 	/// <returns><see langword="true"/> when the values are equal; otherwise, <see langword="false"/>.</returns>
 	public bool Equals(TextDocumentEdit? other)
@@ -38,8 +50,14 @@ public sealed record TextDocumentEdit
 		if (ReferenceEquals(this, other))
 			return true;
 
-		if (!string.Equals(DocumentId, other.DocumentId, StringComparison.Ordinal) || TextEdits.Count != other.TextEdits.Count)
+		if (
+			!string.Equals(DocumentId, other.DocumentId, StringComparison.Ordinal)
+			|| Version != other.Version
+			|| TextEdits.Count != other.TextEdits.Count
+		)
+		{
 			return false;
+		}
 
 		for (int i = 0; i < TextEdits.Count; i++)
 		{
@@ -51,11 +69,12 @@ public sealed record TextDocumentEdit
 	}
 
 	/// <summary>Serves as the hash function for <see cref="TextDocumentEdit"/>.</summary>
-	/// <returns>A hash code over the document identifier and the edits.</returns>
+	/// <returns>A hash code over the document identifier, the version and the edits.</returns>
 	public override int GetHashCode()
 	{
 		var hashCode = new HashCode();
 		hashCode.Add(DocumentId, StringComparer.Ordinal);
+		hashCode.Add(Version);
 
 		for (int i = 0; i < TextEdits.Count; i++)
 			hashCode.Add(TextEdits[i]);

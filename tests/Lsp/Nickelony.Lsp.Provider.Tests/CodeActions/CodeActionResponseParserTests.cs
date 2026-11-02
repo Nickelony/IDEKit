@@ -18,6 +18,54 @@ public sealed class CodeActionResponseParserTests
 	}
 
 	[TestMethod]
+	public void Parse_AnEditThatStatesAVersion_CarriesTheHostVersionOfThatText()
+	{
+		string targetPath = TestPaths.Script("test.lua");
+
+		var tracker = new DocumentTracker();
+		tracker.Synchronize(targetPath, "local a = 1", leases: DocumentLeaseKinds.Open, hostVersion: 21);
+
+		IReadOnlyList<CodeAction> actions = CodeActionResponseParser.Parse(
+			DeserializeCodeActionResponse(
+				new object[]
+				{
+					new
+					{
+						title = "Swap parameters",
+
+						edit = new
+						{
+							documentChanges = new object[]
+							{
+								new
+								{
+									textDocument = new { uri = new Uri(targetPath).AbsoluteUri, version = 1 },
+
+									edits = new object[]
+									{
+										new
+										{
+											range = new { start = new { line = 0, character = 6 }, end = new { line = 0, character = 7 } },
+											newText = "b",
+										},
+									},
+								},
+							},
+						},
+					},
+				}
+			),
+
+			request: new CodeActionRequest(targetPath, "local a = 1", new TextRange(0, 0)),
+			capabilities: NegotiatedServerCapabilities.None,
+			pathComparison: TestPaths.PathComparison,
+			hostVersionOf: tracker.GetHostVersion
+		);
+
+		Assert.AreEqual(21L, Assert.ContainsSingle(Assert.ContainsSingle(actions).Edit?.DocumentEdits ?? []).Version);
+	}
+
+	[TestMethod]
 	public void Parse_MapsEditActionsToTitlesKindsAndWorkspaceEdits()
 	{
 		string targetPath = TestPaths.Script("test.lua");

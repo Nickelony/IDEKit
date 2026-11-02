@@ -507,6 +507,8 @@ server did not send.
   shared rule differs here on purpose: a stale or malformed diagnostic must still be shown.
 - A workspace edit prefers `documentChanges` over `changes`, and falls back to `changes` when the list yields no
   usable edit.
+- A `documentChanges` entry that states a version becomes the host's version of that text through the
+  [tracker](#documenttracker), and an entry that states none, or whose text the host numbered nothing for, states none.
 - An unresolvable URI or a resource operation (create, rename, or delete) fails the whole edit closed, because a
   partial rename must not be applied. A text edit that cannot be mapped or has no `newText` is skipped, never
   turned into a deletion.
@@ -545,6 +547,13 @@ in a debug build, and never blocks inside it on work that needs another thread t
 A rename runs under the same lock. It replaces the path and URI of a record, and when the content differs it also
 replaces the content and clears the payload caches, so no reader sees the new path beside the payloads of the old
 text.
+
+A record also keeps the version the host stated for each recent text, because a server names the version the
+provider sent it and a host numbers its documents on its own. `WorkspaceEditParser` asks the tracker for the host's
+version of the tracked version that a server states, so an edit that the server computed for older text still names
+the older text after the host moved on. A synchronization that a request makes states no host version. When the
+host's own update for the same text follows, the tracker restates the version for the version the request created,
+without advancing it.
 
 ### Diagnostics version fence
 

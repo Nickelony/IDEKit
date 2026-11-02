@@ -150,7 +150,7 @@ internal sealed class ProviderComposition
 		Hover = new HoverProvider(RequestPipeline);
 		Definition = new DefinitionProvider(RequestPipeline, options);
 		References = new ReferenceProvider(RequestPipeline, options);
-		Rename = new RenameProvider(RequestPipeline, options, logger);
+		Rename = new RenameProvider(RequestPipeline, options, logger, Context.Documents.GetHostVersion);
 		Formatting = new FormattingProvider(RequestPipeline);
 		SignatureHelp = new SignatureHelpProvider(RequestPipeline);
 		DocumentSymbols = new DocumentSymbolProvider(RequestPipeline, options, logger);

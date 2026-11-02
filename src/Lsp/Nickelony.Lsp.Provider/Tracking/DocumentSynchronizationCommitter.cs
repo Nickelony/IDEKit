@@ -42,6 +42,10 @@ internal sealed class DocumentSynchronizationCommitter(object syncRoot, TrackedD
 	/// The id the host supplied for the document, or <see langword="null"/> when it equals <paramref name="normalizedFilePath"/>.
 	/// A new record takes it, and an existing record takes it when the synchronization acquires an open lease.
 	/// </param>
+	/// <param name="hostVersion">
+	/// The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none, as a request does. The record keeps it
+	/// beside the version it tracks for the text, and a synchronization that finds the text already tracked restates it for that text.
+	/// </param>
 	/// <returns>
 	/// A synchronization directive when the server copy must be updated; otherwise, <see langword="null"/> - a <see langword="null"/> result
 	/// still records the requested open/request leases and refreshes the access stamp.
@@ -61,7 +65,8 @@ internal sealed class DocumentSynchronizationCommitter(object syncRoot, TrackedD
 		DocumentLeaseKinds leases,
 		bool includeChangeRange,
 		DocumentRequestLease? requestLease,
-		string? documentId = null
+		string? documentId = null,
+		long? hostVersion = null
 	)
 	{
 		// The flags are translated once here; the rest of the method only needs the acquisition decisions.
@@ -111,7 +116,8 @@ internal sealed class DocumentSynchronizationCommitter(object syncRoot, TrackedD
 						OpenLeaseCount: acquireOpenLease ? 1 : 0,
 						RequestLeaseCount: acquireRequestLease ? 1 : 0,
 						LastAccessStamp: documents.NextAccessStamp(),
-						documentId
+						documentId,
+						hostVersion
 					)
 				);
 
@@ -140,13 +146,13 @@ internal sealed class DocumentSynchronizationCommitter(object syncRoot, TrackedD
 
 			if (!state.IsOpen)
 			{
-				state.ReopenDocument(content);
+				state.ReopenDocument(content, hostVersion);
 				return new(DocumentSynchronizationKind.Open, state.CreateSnapshot());
 			}
 
 			if (!string.Equals(state.Content, content, StringComparison.Ordinal))
 			{
-				previousContent = state.ReplaceContent(content);
+				previousContent = state.ReplaceContent(content, hostVersion);
 				changeSnapshot = state.CreateSnapshot();
 
 				if (!includeChangeRange)
@@ -154,6 +160,9 @@ internal sealed class DocumentSynchronizationCommitter(object syncRoot, TrackedD
 			}
 			else
 			{
+				if (hostVersion is { } restatedVersion)
+					state.SetHostVersion(restatedVersion);
+
 				return null;
 			}
 		}

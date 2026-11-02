@@ -285,6 +285,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 
 	/// <inheritdoc/>
 	/// <remarks>
+	/// <para>
 	/// Each call acquires one open lease, so repeated opens of a document need as many <see cref="CloseDocument"/> calls, and the document
 	/// is tracked until its last open lease is closed. The current content is synchronized through the language-server document lifecycle.
 	/// An open whose synchronization would land while the connection is starting or a restart replay owns the tracked records is deferred:
@@ -292,8 +293,14 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// the open stays unapplied like every other failed-startup operation. Compare <see cref="UpdateDocument"/> for the update behavior,
 	/// where a skipped change is re-established by the next operation that supplies document content. The call applies after every earlier call
 	/// on the same document, also while one of them waits for the connection to start, and it ends an update of the document that still waits.
+	/// </para>
+	/// <para>
+	/// The provider remembers the version a host states for each recent text of a document. A rename or code action edit for a version the server
+	/// computed it for carries the host's version of that text as <see cref="TextDocumentEdit.Version"/>. A text that a request synchronized, such as
+	/// typing the host has not published yet, has no host version until an update states one for the same text.
+	/// </para>
 	/// </remarks>
-	public void OpenDocument(string documentId, string documentText)
+	public void OpenDocument(string documentId, string documentText, long? documentVersion = null)
 	{
 		ArgumentNullException.ThrowIfNull(documentId);
 		ArgumentNullException.ThrowIfNull(documentText);
@@ -304,7 +311,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		if (!Composition.Context.TryNormalizeDocumentEntryPath(documentId, "Document open", out string? normalizedFilePath))
 			return;
 
-		Composition.Synchronizer.Open(normalizedFilePath, documentText, documentId);
+		Composition.Synchronizer.Open(normalizedFilePath, documentText, documentId, documentVersion);
 	}
 
 	/// <inheritdoc/>
@@ -322,7 +329,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// and nothing is sent, so the change is re-established by the next operation that supplies document content (every request does).
 	/// </para>
 	/// </remarks>
-	public void UpdateDocument(string documentId, string documentText)
+	public void UpdateDocument(string documentId, string documentText, long? documentVersion = null)
 	{
 		ArgumentNullException.ThrowIfNull(documentId);
 		ArgumentNullException.ThrowIfNull(documentText);
@@ -333,7 +340,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		if (!Composition.Context.TryNormalizeDocumentEntryPath(documentId, "Document update", out string? normalizedFilePath))
 			return;
 
-		Composition.Synchronizer.Update(normalizedFilePath, documentText, documentId);
+		Composition.Synchronizer.Update(normalizedFilePath, documentText, documentId, documentVersion);
 	}
 
 	/// <inheritdoc/>
@@ -379,7 +386,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// after every earlier call on either document, also while one of them waits for the connection to start.
 	/// </para>
 	/// </remarks>
-	public void RenameDocument(string oldDocumentId, string newDocumentId, string documentText)
+	public void RenameDocument(string oldDocumentId, string newDocumentId, string documentText, long? documentVersion = null)
 	{
 		ArgumentNullException.ThrowIfNull(oldDocumentId);
 		ArgumentNullException.ThrowIfNull(newDocumentId);
@@ -399,7 +406,13 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		if (Composition.Context.Options.PathComparison.Comparer.Equals(normalizedOldFilePath, normalizedNewFilePath))
 			return;
 
-		Composition.Synchronizer.Rename(oldFilePath: normalizedOldFilePath, newFilePath: normalizedNewFilePath, content: documentText, newDocumentId);
+		Composition.Synchronizer.Rename(
+			oldFilePath: normalizedOldFilePath,
+			newFilePath: normalizedNewFilePath,
+			content: documentText,
+			newDocumentId,
+			documentVersion
+		);
 	}
 
 	/// <summary>Creates the client of a provider that launches its server, or <see langword="null"/> when no executable is configured.</summary>

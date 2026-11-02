@@ -120,6 +120,8 @@ Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplier.ApplyAsync(N
 Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplier.WorkspaceEditApplier(Nickelony.CodeKit.Documents.Views.Coordination.IDocumentViewCoordinator! coordinator, Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions? options = null) -> void
 Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions
 Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions!
+Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.ChecksDocumentVersions.get -> bool
+Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.ChecksDocumentVersions.init -> void
 Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.Equals(Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions? other) -> bool
 Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.OpenOptions.get -> Nickelony.CodeKit.Documents.DocumentOpenOptions?
 Nickelony.CodeKit.Documents.Views.Coordination.WorkspaceEditApplierOptions.OpenOptions.init -> void

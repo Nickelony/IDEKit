@@ -19,25 +19,28 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// </para>
 /// <para>
 /// Several entries for one document are validated together, because their edits address the same text. A document whose edits change nothing yields
-/// no target.
+/// no target. An entry that states the version of its document, as <see cref="TextDocumentEdit.Version"/> says, plans only while the store holds
+/// that version, because the language server computed the entry against that text.
 /// </para>
 /// </remarks>
 internal static class WorkspaceEditPlanner
 {
 	// Plans the replacements that apply a language-server edit to the documents the store tracks. A document with an issue the applier found while
 	// it opened and published the documents keeps that issue instead of a plan, and a tracked document whose version moved past the one its
-	// publication left is DocumentChanged, because the edit would address text the language server did not see.
+	// publication left is DocumentChanged, because the edit would address text the language server did not see. With checksDocumentVersions, an
+	// edit that states the version of its document is DocumentChanged too unless the document still has that version.
 	internal static WorkspaceEditPlan Plan(
 		WorkspaceEdit edit,
 		IDocumentReader documents,
 		IReadOnlyDictionary<string, WorkspaceEditPlanIssue>? preparationIssues = null,
-		IReadOnlyDictionary<string, long>? publishedVersions = null
+		IReadOnlyDictionary<string, long>? publishedVersions = null,
+		bool checksDocumentVersions = true
 	)
 	{
 		List<DocumentReplacementTarget> targets = [];
 		List<WorkspaceEditPlanIssue> issues = [];
 
-		foreach ((string documentId, List<TextEdit> textEdits) in GroupByDocument(edit, documents.Options.PathComparison.Comparer))
+		foreach ((string documentId, List<TextEdit> textEdits, List<long> statedVersions) in GroupByDocument(edit, documents.Options.PathComparison.Comparer))
 		{
 			if (preparationIssues is not null && preparationIssues.TryGetValue(documentId, out WorkspaceEditPlanIssue? preparationIssue))
 			{
@@ -55,6 +58,12 @@ internal static class WorkspaceEditPlanner
 				publishedVersions is not null
 				&& (!publishedVersions.TryGetValue(documentId, out long publishedVersion) || publishedVersion != snapshot.Version)
 			)
+			{
+				issues.Add(new WorkspaceEditPlanIssue(documentId, WorkspaceEditPlanIssueKind.DocumentChanged));
+				continue;
+			}
+
+			if (checksDocumentVersions && statedVersions.Exists(statedVersion => statedVersion != snapshot.Version))
 			{
 				issues.Add(new WorkspaceEditPlanIssue(documentId, WorkspaceEditPlanIssueKind.DocumentChanged));
 				continue;
@@ -87,10 +96,14 @@ internal static class WorkspaceEditPlanner
 	}
 
 	// Gathers the entries that name one document, in the order the edit first names each document, so the edits
-	// of a document are validated against the same text.
-	private static List<(string DocumentId, List<TextEdit> TextEdits)> GroupByDocument(WorkspaceEdit edit, StringComparer comparer)
+	// of a document are validated against the same text. The versions the entries state are kept apart, because entries that state different
+	// versions cannot all address the text the document holds.
+	private static List<(string DocumentId, List<TextEdit> TextEdits, List<long> StatedVersions)> GroupByDocument(
+		WorkspaceEdit edit,
+		StringComparer comparer
+	)
 	{
-		List<(string DocumentId, List<TextEdit> TextEdits)> groups = [];
+		List<(string DocumentId, List<TextEdit> TextEdits, List<long> StatedVersions)> groups = [];
 		Dictionary<string, int> indexByDocument = new(comparer);
 
 		foreach (TextDocumentEdit documentEdit in edit.DocumentEdits)
@@ -100,10 +113,13 @@ internal static class WorkspaceEditPlanner
 				index = groups.Count;
 
 				indexByDocument.Add(documentEdit.DocumentId, index);
-				groups.Add((documentEdit.DocumentId, []));
+				groups.Add((documentEdit.DocumentId, [], []));
 			}
 
 			groups[index].TextEdits.AddRange(documentEdit.TextEdits);
+
+			if (documentEdit.Version is { } statedVersion)
+				groups[index].StatedVersions.Add(statedVersion);
 		}
 
 		return groups;

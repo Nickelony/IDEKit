@@ -433,6 +433,26 @@ public sealed class ViewTrackerTests
 	}
 
 	[TestMethod]
+	public void ObserveSnapshot_ANewerVersionWithAnotherFileFormatAndTheSameText_QueuesAContentChange()
+	{
+		var fixture = new TestHost();
+		DocumentSnapshot snapshot = TestSnapshots.Create("doc", "one", version: 1);
+
+		fixture.Register(new FakeDocumentView("a"), snapshot);
+
+		fixture.Tracker.ObserveSnapshot(
+			snapshot with
+			{
+				Version = 2,
+				PersistedVersion = 2,
+				FileFormat = snapshot.FileFormat with { HasBom = true },
+			}
+		);
+
+		Assert.AreSequenceEqual(["Opened doc", "ContentChanged doc"], TakeChanges(fixture.Tracker));
+	}
+
+	[TestMethod]
 	public void ObserveSnapshot_AVersionNoNewerThanTheTrackedOne_QueuesNothing()
 	{
 		var fixture = new TestHost();

@@ -1670,20 +1670,6 @@ Add optional comparer helpers that derive ordering from `SortText`, so a host ca
 
 Done when a comparer derives ordering from `SortText`, covered by a test.
 
-### INTEL-27 - Versioned workspace edits
-**P3 · feature**
-
-`TextDocumentEdit` carries no document version, and the provider's `WorkspaceEditParser` drops the
-`textDocument.version` of each `documentChanges` entry, so typing that reaches the store between the server request
-and the apply goes undetected: `WorkspaceEditApplier` plans the server's line and character edits against the newer
-text. Carry the version the server edited through `TextDocumentEdit`, map it to the store version the request
-synchronized, and report a moved version as a plan issue. The additive form is an optional init-only `Version` on
-`TextDocumentEdit` and an opt-in property on `WorkspaceEditApplierOptions` that turns the check on, so a host that
-does not set it sees today's behavior; the plan issue reuses `WorkspaceEditPlanIssueKind.DocumentChanged`, which
-avoids a new member of that closed enum.
-
-Done when a rename whose document changed after the request is a plan issue in a test over the provider.
-
 ### INTEL-28 - Snippet placeholders through `AdjustInsertion`
 **P3 · feature**
 

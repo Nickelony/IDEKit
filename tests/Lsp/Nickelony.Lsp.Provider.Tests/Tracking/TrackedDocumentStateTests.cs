@@ -40,6 +40,32 @@ public sealed class TrackedDocumentStateTests
 	}
 
 	[TestMethod]
+	public void GetHostVersion_ForAVersionFarOlderThanTheCurrentOne_ReturnsNullAndKeepsTheRecentOnes()
+	{
+		var state = new TrackedDocumentState(
+			new TrackedDocumentDescriptor(
+				FilePath: @"C:\Workspace\Scripts\history.ext",
+				Uri: "file:///C:/Workspace/Scripts/history.ext",
+				Content: "return 1",
+				Version: 1,
+				IsOpen: true,
+				OpenLeaseCount: 1,
+				RequestLeaseCount: 0,
+				LastAccessStamp: 0,
+				HostVersion: 1000
+			)
+		);
+
+		// The host numbers each text one above the tracked version, so a mapped version tells which tracked version it belongs to.
+		for (int version = 2; version <= 500; version++)
+			state.ReplaceContent($"return {version}", hostVersion: 1000 + version - 1);
+
+		Assert.IsNull(state.GetHostVersion(1));
+		Assert.AreEqual(1000L + 498, state.GetHostVersion(499));
+		Assert.AreEqual(1000L + 499, state.GetHostVersion(500));
+	}
+
+	[TestMethod]
 	public async Task CreateSnapshot_DoesNotMixPathAndUriDuringConcurrentMove()
 	{
 		var state = new TrackedDocumentState(

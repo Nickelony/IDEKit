@@ -10,6 +10,7 @@ namespace Nickelony.Lsp.Provider;
 /// <param name="RequestLeaseCount">The initial number of request-driven leases.</param>
 /// <param name="LastAccessStamp">The initial access stamp used for LRU-style trimming.</param>
 /// <param name="DocumentId">The id the host supplied for the document, or <see langword="null"/> when it equals <paramref name="FilePath"/>.</param>
+/// <param name="HostVersion">The host's version of <paramref name="Content"/>, or <see langword="null"/> when the host stated none.</param>
 internal readonly record struct TrackedDocumentDescriptor(
 	string FilePath,
 	string Uri,
@@ -19,5 +20,6 @@ internal readonly record struct TrackedDocumentDescriptor(
 	int OpenLeaseCount,
 	int RequestLeaseCount,
 	long LastAccessStamp,
-	string? DocumentId = null
+	string? DocumentId = null,
+	long? HostVersion = null
 );

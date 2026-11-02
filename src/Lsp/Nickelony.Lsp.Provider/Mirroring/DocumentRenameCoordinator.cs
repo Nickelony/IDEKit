@@ -50,13 +50,15 @@ internal sealed class DocumentRenameCoordinator
 	/// The id the host renamed the document to, which the renamed record takes,
 	/// or <see langword="null"/> when it equals <paramref name="newFilePath"/>.
 	/// </param>
+	/// <param name="hostVersion">The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none.</param>
 	/// <returns><see langword="true"/> when the document's path is renamed; otherwise, <see langword="false"/>.</returns>
 	internal async Task<bool> RenameAsync(
 		string oldFilePath,
 		string newFilePath,
 		string content,
 		CancellationToken cancellationToken,
-		string? newDocumentId = null
+		string? newDocumentId = null,
+		long? hostVersion = null
 	)
 	{
 		if (_context.Disposal.IsDisposed || _client is null)
@@ -68,7 +70,7 @@ internal sealed class DocumentRenameCoordinator
 				.EnqueueExclusivePerDocumentAsync(
 					firstFilePath: oldFilePath,
 					secondFilePath: newFilePath,
-					operation: token => RenameCoreAsync(oldFilePath, newFilePath, content, newDocumentId, cancellationToken: token),
+					operation: token => RenameCoreAsync(oldFilePath, newFilePath, content, newDocumentId, hostVersion, cancellationToken: token),
 					cancellationToken
 				)
 				.ConfigureAwait(false);
@@ -111,6 +113,7 @@ internal sealed class DocumentRenameCoordinator
 	/// <param name="newDocumentId">
 	/// The id the host renamed the document to, or <see langword="null"/> when it equals <paramref name="newFilePath"/>.
 	/// </param>
+	/// <param name="hostVersion">The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none.</param>
 	/// <param name="cancellationToken">A token that can cancel the sends.</param>
 	/// <returns>The rename request when the document's path is renamed; otherwise, <see langword="null"/>.</returns>
 	/// <remarks>
@@ -121,13 +124,14 @@ internal sealed class DocumentRenameCoordinator
 		string newFilePath,
 		string content,
 		string? newDocumentId,
+		long? hostVersion,
 		CancellationToken cancellationToken
 	)
 	{
 		if (_client is null)
 			return null;
 
-		DocumentRenameResult result = _documents.Rename(oldFilePath, newFilePath, content, newDocumentId);
+		DocumentRenameResult result = _documents.Rename(oldFilePath, newFilePath, content, newDocumentId, hostVersion);
 
 		if (result.Directive is not { } renameRequest)
 			return null;

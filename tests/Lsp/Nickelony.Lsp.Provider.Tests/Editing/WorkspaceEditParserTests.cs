@@ -345,6 +345,147 @@ public sealed class WorkspaceEditParserTests
 		Assert.HasCount(2, workspaceEdit.DocumentEdits[0].TextEdits);
 	}
 
+	[TestMethod]
+	public void Parse_AVersionTheServerStates_BecomesTheHostsVersionOfThatText()
+	{
+		(string uri, string filePath) = CreateTarget("versioned.lua");
+
+		var tracker = new DocumentTracker();
+
+		tracker.Synchronize(filePath, "local a = 1", leases: DocumentLeaseKinds.Open, hostVersion: 40);
+		tracker.Synchronize(filePath, "local a = 2", hostVersion: 41);
+
+		// The server computed the edit for the first text, and the host's text moved on while it worked.
+		WorkspaceEdit? earlier = WorkspaceEditParser.Parse(Versioned(uri, serverVersion: 1), TestPaths.PathComparison, hostVersionOf: tracker.GetHostVersion);
+		WorkspaceEdit? latest = WorkspaceEditParser.Parse(Versioned(uri, serverVersion: 2), TestPaths.PathComparison, hostVersionOf: tracker.GetHostVersion);
+
+		Assert.AreEqual(40L, Assert.ContainsSingle(earlier?.DocumentEdits ?? []).Version);
+		Assert.AreEqual(41L, Assert.ContainsSingle(latest?.DocumentEdits ?? []).Version);
+	}
+
+	[TestMethod]
+	public void Parse_AVersionTheServerStatesNone_StatesNoVersion()
+	{
+		(string uri, string filePath) = CreateTarget("versioned-none.lua");
+
+		var tracker = new DocumentTracker();
+		tracker.Synchronize(filePath, "local a = 1", leases: DocumentLeaseKinds.Open, hostVersion: 40);
+
+		WorkspaceEdit? edit = WorkspaceEditParser.Parse(Versioned(uri, serverVersion: null), TestPaths.PathComparison, hostVersionOf: tracker.GetHostVersion);
+
+		Assert.IsNull(Assert.ContainsSingle(edit?.DocumentEdits ?? []).Version);
+	}
+
+	[TestMethod]
+	public void Parse_AVersionOfATextTheHostStatedNoVersionFor_StatesNoVersion()
+	{
+		(string uri, string filePath) = CreateTarget("versioned-unnumbered.lua");
+
+		var tracker = new DocumentTracker();
+		tracker.Synchronize(filePath, "local a = 1", leases: DocumentLeaseKinds.Open);
+
+		WorkspaceEdit? edit = WorkspaceEditParser.Parse(Versioned(uri, serverVersion: 1), TestPaths.PathComparison, hostVersionOf: tracker.GetHostVersion);
+
+		Assert.IsNull(Assert.ContainsSingle(edit?.DocumentEdits ?? []).Version);
+	}
+
+	[TestMethod]
+	public void Parse_ADocumentTheTrackerDoesNotHold_StatesNoVersion()
+	{
+		(string uri, _) = CreateTarget("versioned-untracked.lua");
+
+		WorkspaceEdit? edit = WorkspaceEditParser.Parse(
+			Versioned(uri, serverVersion: 1),
+			TestPaths.PathComparison,
+			hostVersionOf: new DocumentTracker().GetHostVersion
+		);
+
+		Assert.IsNull(Assert.ContainsSingle(edit?.DocumentEdits ?? []).Version);
+	}
+
+	[TestMethod]
+	public void Parse_WithoutATracker_StatesNoVersion()
+	{
+		(string uri, _) = CreateTarget("versioned-no-tracker.lua");
+
+		WorkspaceEdit? edit = WorkspaceEditParser.Parse(Versioned(uri, serverVersion: 1), TestPaths.PathComparison);
+
+		Assert.IsNull(Assert.ContainsSingle(edit?.DocumentEdits ?? []).Version);
+	}
+
+	[TestMethod]
+	public void Parse_TheChangesMapOfAnEdit_StatesNoVersion()
+	{
+		(string uri, string filePath) = CreateTarget("versioned-changes.lua");
+
+		var tracker = new DocumentTracker();
+		tracker.Synchronize(filePath, "local a = 1", leases: DocumentLeaseKinds.Open, hostVersion: 40);
+
+		var response = new WorkspaceEditResponse(
+			changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?>
+			{
+				[uri] = [CreateEdit(startLine: 0, startCharacter: 6, endLine: 0, endCharacter: 7, newText: "b")],
+			},
+
+			documentChanges: null
+		);
+
+		WorkspaceEdit? edit = WorkspaceEditParser.Parse(response, TestPaths.PathComparison, hostVersionOf: tracker.GetHostVersion);
+
+		Assert.IsNull(Assert.ContainsSingle(edit?.DocumentEdits ?? []).Version);
+	}
+
+	[TestMethod]
+	public void Parse_EntriesOfOneDocumentThatStateDifferentVersions_KeepTheLowestHostVersion()
+	{
+		(string uri, string filePath) = CreateTarget("versioned-mixed.lua");
+
+		var tracker = new DocumentTracker();
+
+		tracker.Synchronize(filePath, "local a = 1", leases: DocumentLeaseKinds.Open, hostVersion: 40);
+		tracker.Synchronize(filePath, "local a = 2", hostVersion: 41);
+
+		var response = new WorkspaceEditResponse(
+			changes: null,
+
+			documentChanges:
+			[
+				CreateVersionedDocumentChange(uri, 2, CreateEdit(startLine: 0, startCharacter: 6, endLine: 0, endCharacter: 7, newText: "b")),
+				CreateVersionedDocumentChange(uri, 1, CreateEdit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 0, newText: "-- ")),
+				CreateVersionedDocumentChange(uri, null, CreateEdit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 0, newText: "--")),
+			]
+		);
+
+		WorkspaceEdit? edit = WorkspaceEditParser.Parse(response, TestPaths.PathComparison, hostVersionOf: tracker.GetHostVersion);
+
+		TextDocumentEdit documentEdit = Assert.ContainsSingle(edit?.DocumentEdits ?? []);
+
+		Assert.HasCount(3, documentEdit.TextEdits);
+		Assert.AreEqual(40L, documentEdit.Version);
+	}
+
+	private static WorkspaceEditResponse Versioned(string uri, int? serverVersion) =>
+		new(
+			changes: null,
+
+			documentChanges:
+			[
+				CreateVersionedDocumentChange(uri, serverVersion, CreateEdit(startLine: 0, startCharacter: 6, endLine: 0, endCharacter: 7, newText: "b")),
+			]
+		);
+
+	private static WorkspaceDocumentChangePayload CreateVersionedDocumentChange(string uri, int? version, params TextEditPayload[] edits)
+	{
+		return new(
+			textDocument: new OptionalVersionedTextDocumentIdentifier(uri, version),
+			edits,
+			kind: null,
+			uri: null,
+			oldUri: null,
+			newUri: null
+		);
+	}
+
 	private static (string Uri, string FilePath) CreateTarget(string fileName)
 	{
 		string filePath = Path.Combine(Path.GetTempPath(), fileName);

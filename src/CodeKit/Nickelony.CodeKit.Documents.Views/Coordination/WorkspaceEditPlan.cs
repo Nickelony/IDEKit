@@ -59,8 +59,8 @@ public enum WorkspaceEditPlanIssueKind
 	PendingEditsNotPublished,
 
 	/// <summary>
-	/// The document changed after its views published and before the plan read it, such as by a publication that typing scheduled, so the edit
-	/// would address text the language server did not see.
+	/// The document changed after its views published and before the plan read it, such as by a publication that typing scheduled, or its version
+	/// differs from the one the edit states, so the edit would address text the language server did not see.
 	/// </summary>
 	DocumentChanged,
 }

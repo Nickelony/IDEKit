@@ -15,6 +15,9 @@ namespace Nickelony.Lsp.Provider;
 /// </remarks>
 internal sealed class TrackedDocumentState
 {
+	// The number of tracked versions back from the current one that keep the host's number for their text.
+	private const int HostVersionHistoryLength = 64;
+
 	private readonly object _stateSyncRoot = new();
 
 	private string _filePath;
@@ -29,6 +32,10 @@ internal sealed class TrackedDocumentState
 	// One cache per feature slot, created on first use.
 	private readonly Dictionary<object, IPayloadCache> _payloadCaches = [];
 
+	// The host's version of the text each recent tracked version holds, so an edit the server computed for an earlier version still maps to the
+	// host's number for that text. A version without an entry carries text the host stated no version for.
+	private readonly Dictionary<int, long> _hostVersions = [];
+
 	/// <summary>Initializes a new instance of the <see cref="TrackedDocumentState"/> class from an initial-state payload.</summary>
 	/// <param name="initialState">The initial tracked-document state.</param>
 	internal TrackedDocumentState(TrackedDocumentDescriptor initialState)
@@ -42,6 +49,9 @@ internal sealed class TrackedDocumentState
 		_lastAccessStamp = initialState.LastAccessStamp;
 
 		Leases = new DocumentLeaseCounts(initialState.OpenLeaseCount, initialState.RequestLeaseCount);
+
+		if (initialState.HostVersion is { } hostVersion)
+			_hostVersions[_version] = hostVersion;
 	}
 
 	/// <summary>The normalized file path.</summary>
@@ -176,20 +186,30 @@ internal sealed class TrackedDocumentState
 
 	/// <summary>Reopens the tracked server document with fresh content and a new version.</summary>
 	/// <param name="content">The reopened content.</param>
-	internal void ReopenDocument(string content)
+	/// <param name="hostVersion">
+	/// The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none; the reopened text keeps the host
+	/// version of the tracked text when the content is the same.
+	/// </param>
+	internal void ReopenDocument(string content, long? hostVersion = null)
 	{
 		lock (_stateSyncRoot)
 		{
+			if (hostVersion is null && string.Equals(_content, content, StringComparison.Ordinal) && _hostVersions.TryGetValue(_version, out long kept))
+				hostVersion = kept;
+
 			_content = content;
 			_version++;
 			_isOpen = true;
+
+			RecordHostVersion(hostVersion);
 		}
 	}
 
 	/// <summary>Replaces the tracked content and advances the version.</summary>
 	/// <param name="content">The replacement content.</param>
+	/// <param name="hostVersion">The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none.</param>
 	/// <returns>The content tracked before the replacement.</returns>
-	internal string ReplaceContent(string content)
+	internal string ReplaceContent(string content, long? hostVersion = null)
 	{
 		lock (_stateSyncRoot)
 		{
@@ -197,8 +217,46 @@ internal sealed class TrackedDocumentState
 			_content = content;
 			_version++;
 
+			RecordHostVersion(hostVersion);
+
 			return previousContent;
 		}
+	}
+
+	/// <summary>Records the host's version of the text the tracked version holds now.</summary>
+	/// <param name="hostVersion">The host's version of the tracked content.</param>
+	/// <remarks>
+	/// The host states a version for the text it already synchronized when its own numbering moved without the text, so the tracked version
+	/// is not advanced.
+	/// </remarks>
+	internal void SetHostVersion(long hostVersion)
+	{
+		lock (_stateSyncRoot)
+			RecordHostVersion(hostVersion);
+	}
+
+	/// <summary>Returns the host's version of the text that a tracked version held.</summary>
+	/// <param name="version">The tracked version, as the server states it.</param>
+	/// <returns>The host's version, or <see langword="null"/> when the host stated none for it or the version is older than the record remembers.</returns>
+	internal long? GetHostVersion(int version)
+	{
+		lock (_stateSyncRoot)
+			return _hostVersions.TryGetValue(version, out long hostVersion) ? hostVersion : null;
+	}
+
+	// Called under _stateSyncRoot after the version advanced or when the host restates the current one.
+	private void RecordHostVersion(long? hostVersion)
+	{
+		if (hostVersion is not { } value)
+			return;
+
+		_hostVersions[_version] = value;
+
+		if (_hostVersions.Count <= HostVersionHistoryLength)
+			return;
+
+		foreach (int staleVersion in _hostVersions.Keys.Where(tracked => tracked <= _version - HostVersionHistoryLength).ToList())
+			_hostVersions.Remove(staleVersion);
 	}
 
 	/// <summary>Replaces the tracked path, URI and host id after a rename.</summary>

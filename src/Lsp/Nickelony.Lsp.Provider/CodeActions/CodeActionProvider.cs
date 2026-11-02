@@ -58,7 +58,8 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 							request,
 							capabilities: context.Client?.NegotiatedCapabilities ?? NegotiatedServerCapabilities.None,
 							pathComparison: context.Options.PathComparison,
-							logger: context.Logger
+							logger: context.Logger,
+							hostVersionOf: context.Documents.GetHostVersion
 						),
 
 						requestDocumentId: request.DocumentId,
@@ -123,7 +124,8 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 				offer,
 				capabilities: client.NegotiatedCapabilities,
 				pathComparison: context.Options.PathComparison,
-				logger: context.Logger
+				logger: context.Logger,
+				hostVersionOf: context.Documents.GetHostVersion
 			);
 
 			if (resolvedAction is null)

@@ -6,7 +6,7 @@ public enum AttachedDocumentChangeKind
 	/// <summary>The first view of the document attached.</summary>
 	Opened,
 
-	/// <summary>An operation changed the text of the document.</summary>
+	/// <summary>An operation changed the text or the file format of the document.</summary>
 	ContentChanged,
 
 	/// <summary>A rename, a save-as or a directory rename gave the document another id.</summary>

@@ -7,12 +7,26 @@ internal sealed class RecordingSynchronizationTarget : IDocumentSynchronizationT
 {
 	public List<string> Calls { get; } = [];
 
-	public void OpenDocument(string documentId, string documentText) => Calls.Add($"open {Path.GetFileName(documentId)}: {documentText}");
+	/// <summary>The version each open, update and rename passed, in call order.</summary>
+	public List<long?> Versions { get; } = [];
 
-	public void UpdateDocument(string documentId, string documentText) => Calls.Add($"update {Path.GetFileName(documentId)}: {documentText}");
+	public void OpenDocument(string documentId, string documentText, long? documentVersion = null)
+	{
+		Calls.Add($"open {Path.GetFileName(documentId)}: {documentText}");
+		Versions.Add(documentVersion);
+	}
 
-	public void RenameDocument(string oldDocumentId, string newDocumentId, string documentText) =>
+	public void UpdateDocument(string documentId, string documentText, long? documentVersion = null)
+	{
+		Calls.Add($"update {Path.GetFileName(documentId)}: {documentText}");
+		Versions.Add(documentVersion);
+	}
+
+	public void RenameDocument(string oldDocumentId, string newDocumentId, string documentText, long? documentVersion = null)
+	{
 		Calls.Add($"rename {Path.GetFileName(oldDocumentId)} to {Path.GetFileName(newDocumentId)}: {documentText}");
+		Versions.Add(documentVersion);
+	}
 
 	public void CloseDocument(string documentId) => Calls.Add($"close {Path.GetFileName(documentId)}");
 }

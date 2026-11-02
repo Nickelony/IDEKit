@@ -81,6 +81,51 @@ public sealed class DocumentSynchronizerTests
 	}
 
 	[TestMethod]
+	public async Task EachOpenUpdateAndRename_PassesTheStoreVersionOfTheText()
+	{
+		await using var host = new TestHost();
+		using DocumentSynchronizer synchronizer = host.Synchronize();
+
+		FakeDocumentView view = await host.AttachAsync("a.lua");
+		long opened = host.Snapshot("a.lua").Version;
+
+		await host.ReplaceAsync("a.lua", "edited");
+		long edited = host.Snapshot("a.lua").Version;
+
+		await host.RenameAsync("a.lua", "b.lua");
+		long renamed = host.Snapshot("b.lua").Version;
+
+		host.Coordinator.DetachView(view);
+
+		Assert.AreSequenceEqual(["open a.lua: text", "update a.lua: edited", "rename a.lua to b.lua: edited", "close b.lua"], host.Target.Calls);
+		Assert.AreSequenceEqual([opened, edited, renamed], host.Target.Versions);
+		Assert.IsTrue(opened < edited && edited < renamed);
+	}
+
+	[TestMethod]
+	public async Task AReplacementThatChangesOnlyTheFileFormat_RestatesTheStoreVersionOnTheTarget()
+	{
+		await using var host = new TestHost();
+		using DocumentSynchronizer synchronizer = host.Synchronize();
+
+		await host.AttachAsync("a.lua");
+		DocumentSnapshot opened = host.Snapshot("a.lua");
+
+		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await host.Coordinator.ReplaceAsync(
+			new DocumentReplaceRequest(opened.Identity, opened.Content, opened.FileFormat with { HasBom = !opened.FileFormat.HasBom })
+		);
+
+		Assert.AreEqual(DocumentMutationOutcome.Changed, replaced.StoreResult.Outcome);
+
+		// The text is the same, so the target keeps it, and the new version names that text for an edit the target answers with.
+		long current = host.Snapshot("a.lua").Version;
+
+		Assert.IsTrue(current > opened.Version);
+		Assert.AreSequenceEqual(["open a.lua: text", "update a.lua: text"], host.Target.Calls);
+		Assert.AreSequenceEqual<long?>([opened.Version, current], host.Target.Versions);
+	}
+
+	[TestMethod]
 	public async Task ADelete_ClosesTheDocument()
 	{
 		await using var host = new TestHost();
@@ -218,11 +263,13 @@ public sealed class DocumentSynchronizerTests
 
 	private sealed class ThrowingSynchronizationTarget : IDocumentSynchronizationTarget
 	{
-		public void OpenDocument(string documentId, string documentText) => throw new InvalidOperationException("The target is down.");
+		public void OpenDocument(string documentId, string documentText, long? documentVersion = null) =>
+			throw new InvalidOperationException("The target is down.");
 
-		public void UpdateDocument(string documentId, string documentText) => throw new InvalidOperationException("The target is down.");
+		public void UpdateDocument(string documentId, string documentText, long? documentVersion = null) =>
+			throw new InvalidOperationException("The target is down.");
 
-		public void RenameDocument(string oldDocumentId, string newDocumentId, string documentText) =>
+		public void RenameDocument(string oldDocumentId, string newDocumentId, string documentText, long? documentVersion = null) =>
 			throw new InvalidOperationException("The target is down.");
 
 		public void CloseDocument(string documentId) => throw new InvalidOperationException("The target is down.");

@@ -132,8 +132,9 @@ using var provider = new LanguageServerFeatureProvider(profile, [workspaceRoot],
 - `ShowMessageRequest` and `ApplyWorkspaceEdit` return a task, so no server message waits for them, and they may
   take as long as the answer needs.
 - `ApplyWorkspaceEdit` receives a `WorkspaceEdit` that names its documents by local file path, and a host that
-  tracks its documents applies it with `WorkspaceEditApplier`. An edit with a file operation is answered as not
-  applied without reaching the hook.
+  tracks its documents applies it with `WorkspaceEditApplier`. The edit states no document version, so the applier
+  plans it against the text its documents hold. An edit with a file operation is answered as not applied without
+  reaching the hook.
 - A server's edit can name any file the user can write, whatever the workspace roots are, so a host that confines
   the server to its workspace refuses an edit outside it in the `ApplyWorkspaceEdit` hook.
 - When the `ApplyWorkspaceEdit` hook throws, the server hears only that the host did not apply the edit.

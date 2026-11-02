@@ -16,6 +16,12 @@ namespace Nickelony.Lsp.Provider;
 /// Individual text edits that cannot be mapped to a document range, or whose <c>newText</c> is missing, are skipped rather than approximated:
 /// a malformed payload must not silently turn into a deletion.
 /// </para>
+/// <para>
+/// A <c>documentChanges</c> entry that states the version of its document, as the server numbered the texts the provider synchronized, becomes
+/// the host's version of that text, so <see cref="TextDocumentEdit.Version"/> is in the host's numbering. An entry whose version is
+/// <see langword="null"/>, whose document the provider does not track, or whose text the host stated no version for, states none. Entries of one
+/// document that state different versions keep the lowest, because they cannot all address the text the document holds.
+/// </para>
 /// </remarks>
 internal static class WorkspaceEditParser
 {
@@ -23,19 +29,29 @@ internal static class WorkspaceEditParser
 	/// <param name="response">The workspace edit response payload, or <see langword="null"/> when unavailable.</param>
 	/// <param name="pathComparison">The comparison that decides whether two edited paths are one document.</param>
 	/// <param name="logger">The logger instance, or <see langword="null"/> for no logging.</param>
+	/// <param name="hostVersionOf">
+	/// Maps a document path and the version the server states for it to the host's version of that text, or to <see langword="null"/> when
+	/// there is none; <see langword="null"/> itself states no version.
+	/// </param>
 	/// <returns>
 	/// The parsed workspace edit, or <see langword="null"/> when no valid edits are present or the response contains an unsupported resource
 	/// operation or an unresolvable URI.
 	/// </returns>
-	internal static WorkspaceEdit? Parse(WorkspaceEditResponse? response, LocalPathComparisonPolicy pathComparison, ILogger? logger = null)
+	internal static WorkspaceEdit? Parse(
+		WorkspaceEditResponse? response,
+		LocalPathComparisonPolicy pathComparison,
+		ILogger? logger = null,
+		Func<string, int, long?>? hostVersionOf = null
+	)
 	{
 		if (response is null)
 			return null;
 
 		var editsByFile = new Dictionary<string, List<TextEdit>>(pathComparison.Comparer);
+		var statedVersions = new Dictionary<string, int>(pathComparison.Comparer);
 
 		// documentChanges takes precedence; it fails closed for resource operations and unresolvable URIs.
-		if (response.Value.DocumentChanges is not null && !ParseDocumentChanges(response.Value.DocumentChanges, editsByFile, logger))
+		if (response.Value.DocumentChanges is not null && !ParseDocumentChanges(response.Value.DocumentChanges, editsByFile, statedVersions, logger))
 			return null;
 
 		// A documentChanges list that produced no usable edit - because it is absent, empty, or every
@@ -50,7 +66,7 @@ internal static class WorkspaceEditParser
 			if (textEdits.Count == 0)
 				continue;
 
-			documentEdits.Add(new TextDocumentEdit(filePath, textEdits));
+			documentEdits.Add(new TextDocumentEdit(filePath, textEdits) { Version = GetHostVersion(hostVersionOf, filePath, statedVersions) });
 		}
 
 		return documentEdits.Count == 0 ? null : new WorkspaceEdit(documentEdits);
@@ -125,6 +141,7 @@ internal static class WorkspaceEditParser
 	private static bool ParseDocumentChanges(
 		IReadOnlyList<WorkspaceDocumentChangePayload>? documentChanges,
 		Dictionary<string, List<TextEdit>> editsByFile,
+		Dictionary<string, int> statedVersions,
 		ILogger? logger
 	)
 	{
@@ -160,10 +177,21 @@ internal static class WorkspaceEditParser
 
 			List<TextEdit> textEdits = GetOrCreateTextEditBucket(editsByFile, filePath);
 			AppendTextEdits(documentChange.Edits, textEdits);
+
+			if (documentChange.TextDocument?.Version is { } statedVersion)
+			{
+				statedVersions[filePath] = statedVersions.TryGetValue(filePath, out int earlierVersion)
+					? Math.Min(earlierVersion, statedVersion)
+					: statedVersion;
+			}
 		}
 
 		return true;
 	}
+
+	// The server states a version in the numbering of the texts the provider sent it, and the host states its own for each of them.
+	private static long? GetHostVersion(Func<string, int, long?>? hostVersionOf, string filePath, Dictionary<string, int> statedVersions) =>
+		hostVersionOf is not null && statedVersions.TryGetValue(filePath, out int statedVersion) ? hostVersionOf(filePath, statedVersion) : null;
 
 	/// <summary>Tries to convert a single protocol edit into a shared text edit.</summary>
 	/// <param name="edit">The protocol edit to convert.</param>

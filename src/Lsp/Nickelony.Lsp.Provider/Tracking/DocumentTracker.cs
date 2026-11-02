@@ -122,8 +122,23 @@ internal sealed class DocumentTracker
 		DocumentLeaseKinds leases,
 		bool includeChangeRange,
 		DocumentRequestLease? requestLease,
-		string? documentId = null
-	) => _committer.Synchronize(normalizedFilePath, content, leases, includeChangeRange, requestLease, documentId);
+		string? documentId = null,
+		long? hostVersion = null
+	) => _committer.Synchronize(normalizedFilePath, content, leases, includeChangeRange, requestLease, documentId, hostVersion);
+
+	/// <summary>Returns the host's version of the text that a tracked version of a document held.</summary>
+	/// <param name="filePath">The local file path of the document.</param>
+	/// <param name="version">The tracked version, which is the version the server states for the text it computed an answer for.</param>
+	/// <returns>
+	/// The version the host stated for that text, or <see langword="null"/> when the document is not tracked, the host stated none for that text,
+	/// or the version is older than the tracker remembers.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="filePath"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="filePath"/> is empty or whitespace-only, or the path is invalid on the current platform.
+	/// </exception>
+	internal long? GetHostVersion(string filePath, int version) =>
+		WithTrackedDocument(filePath, state => state.GetHostVersion(version), fallbackValue: (long?)null);
 
 	/// <summary>
 	/// Releases one temporary request-driven lease acquired through <c>SynchronizeNormalized</c> by identity, so the release also finds the record
@@ -218,6 +233,7 @@ internal sealed class DocumentTracker
 	/// <param name="newDocumentId">
 	/// The id the host renamed the document to, or <see langword="null"/> when it equals the normalized <paramref name="newFilePath"/>.
 	/// </param>
+	/// <param name="hostVersion">The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none.</param>
 	/// <returns>
 	/// The rename outcome and, when the rename landed, the request that should be mirrored to the server. Paths that identify the same file
 	/// on the current host, an untracked source, and an already-tracked destination each leave every record untouched and carry no request.
@@ -234,7 +250,13 @@ internal sealed class DocumentTracker
 	/// and no request could carry the change. Deliver content changes through <see cref="SynchronizeNormalized"/> instead, so the tracked content
 	/// stays equal to what the server received and incremental change ranges remain valid.
 	/// </remarks>
-	internal DocumentRenameResult Rename(string oldFilePath, string newFilePath, string? content = null, string? newDocumentId = null)
+	internal DocumentRenameResult Rename(
+		string oldFilePath,
+		string newFilePath,
+		string? content = null,
+		string? newDocumentId = null,
+		long? hostVersion = null
+	)
 	{
 		string normalizedOldFilePath = LocalPath.Normalize(oldFilePath);
 		string normalizedNewFilePath = LocalPath.Normalize(newFilePath);
@@ -267,10 +289,14 @@ internal sealed class DocumentTracker
 
 			if (contentChanged)
 			{
-				state.ReplaceContent(safeContent);
+				state.ReplaceContent(safeContent, hostVersion);
 
 				// The cached payloads were produced for the previous content, so they would describe text that is gone.
 				state.ClearPayloadCaches();
+			}
+			else if (hostVersion is { } restatedVersion)
+			{
+				state.SetHostVersion(restatedVersion);
 			}
 
 			_documents.Set(normalizedNewFilePath, state);

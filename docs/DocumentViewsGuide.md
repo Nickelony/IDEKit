@@ -440,7 +440,12 @@ The plan is all or nothing, and a plan with an issue changes no document. These 
 | `InvalidRange` | has an edit whose range ends before it starts. |
 | `EditsConflict` | has edits that overlap. |
 | `PendingEditsNotPublished` | has a view that kept edits it could not publish, a conflict or a failed synchronization. |
-| `DocumentChanged` | changed after its views published and before the plan, such as by a publication that typing scheduled. |
+| `DocumentChanged` | changed after its views published and before the plan, such as by a publication that typing scheduled, or has another store version than the edit states. |
+
+An edit states the version of the text it addresses in `TextDocumentEdit.Version`, as the store numbers it. The plan
+refuses a document whose store version differs, because the language server computed the edit for older text and its
+line and character positions would land in the wrong place. An edit that states no version is planned against the
+text the document holds, and `ChecksDocumentVersions = false` makes the plan ignore a stated version too.
 
 The replacements are not atomic, and `Replacement` reports each document. Each one goes through `ReplaceAsync`,
 so a document keeps the user's text in two cases:
@@ -468,7 +473,7 @@ coordinator's `AttachedDocumentChanged` event therefore reports documents, not v
 | Kind | Raised when |
 | --- | --- |
 | `Opened` | The first view of the document attaches. |
-| `ContentChanged` | An operation changes the text of the document, such as a publication, a reload or a discard. |
+| `ContentChanged` | An operation changes the text or the file format of the document, such as a publication, a reload, a discard or a new encoding. |
 | `Renamed` | A rename, a save-as or a directory rename gives the document another id; `OldDocumentId` names the old one, and the snapshot carries the current text, which can be new. |
 | `Closed` | The last view of the document detaches, or a delete or a stop closes it. |
 
@@ -496,6 +501,11 @@ using var luaMirror = new DocumentSynchronizer(
   synchronizer opened, so a host that swaps servers disposes the old synchronizer before the old server.
 - The target receives the text the store holds, so typed text that a view holds back reaches it when the view
   publishes; a language-feature request carries the editor text, and the provider synchronizes it first.
+- The target also receives the store version of each text, and a language-server provider returns it as
+  `TextDocumentEdit.Version` on a rename or code action edit that the server computed for that text. A text that
+  a request synchronized before the store held it, such as typing a view holds back, has no store version until
+  the view publishes the same text, and neither has an edit that the server asks the host to apply, so the
+  [applier](#language-server-edits) plans those against the text the document holds.
 - Create and dispose the synchronizer on the dispatcher thread, because it handles the changes there.
 
 A host that mirrors the documents to something else, such as a search index, subscribes first and then reads

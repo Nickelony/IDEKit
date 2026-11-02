@@ -24,10 +24,14 @@ public sealed class WorkspaceEditApplier
 {
 	private readonly IDocumentViewCoordinator _coordinator;
 	private readonly DocumentOpenOptions? _openOptions;
+	private readonly bool _checksDocumentVersions;
 	private readonly DocumentReplacementApplierOptions _replacementOptions;
 
 	/// <param name="coordinator">The coordinator whose store holds the documents and whose views follow the replacements.</param>
-	/// <param name="options">The open and replacement choices; the default plans only the documents the store tracks.</param>
+	/// <param name="options">
+	/// The open, version and replacement choices; the default plans only the documents the store tracks and refuses an edit that addresses
+	/// an older version of its document.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="coordinator"/> is <see langword="null"/>.</exception>
 	public WorkspaceEditApplier(IDocumentViewCoordinator coordinator, WorkspaceEditApplierOptions? options = null)
 	{
@@ -37,6 +41,7 @@ public sealed class WorkspaceEditApplier
 
 		_coordinator = coordinator;
 		_openOptions = options.OpenOptions;
+		_checksDocumentVersions = options.ChecksDocumentVersions;
 		_replacementOptions = options.Replacement;
 	}
 
@@ -107,7 +112,13 @@ public sealed class WorkspaceEditApplier
 
 		cancellationToken.ThrowIfCancellationRequested();
 
-		WorkspaceEditPlan plan = WorkspaceEditPlanner.Plan(edit, documents, preparationIssues: issues, publishedVersions);
+		WorkspaceEditPlan plan = WorkspaceEditPlanner.Plan(
+			edit,
+			documents,
+			preparationIssues: issues,
+			publishedVersions,
+			checksDocumentVersions: _checksDocumentVersions
+		);
 
 		Dictionary<string, DocumentViewSynchronizationResult> viewSynchronization = new(comparer);
 

@@ -545,7 +545,9 @@ internal sealed class ViewTracker
 		_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Closed, document.Snapshot, oldDocumentId: null));
 	}
 
-	// The store raises the version of a document on every change of its text or its id, so the newest version always carries both.
+	// The store raises the version of a document on every change of its text, its file format or its id, so the newest version always carries
+	// each of them. A change of the file format alone is a content change with the same text, because a consumer that numbers the text by
+	// version needs the new version.
 	private void Observe(AttachedDocumentEntry document, DocumentSnapshot snapshot)
 	{
 		DocumentSnapshot previous = document.Snapshot;
@@ -557,7 +559,7 @@ internal sealed class ViewTracker
 
 		if (!string.Equals(previous.DocumentId, snapshot.DocumentId, StringComparison.Ordinal))
 			_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Renamed, snapshot, previous.DocumentId));
-		else if (!string.Equals(previous.Content, snapshot.Content, StringComparison.Ordinal))
+		else if (previous.FileFormat != snapshot.FileFormat || !string.Equals(previous.Content, snapshot.Content, StringComparison.Ordinal))
 			_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.ContentChanged, snapshot, oldDocumentId: null));
 	}
 

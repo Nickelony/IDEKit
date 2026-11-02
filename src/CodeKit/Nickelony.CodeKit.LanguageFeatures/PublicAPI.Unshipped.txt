@@ -191,6 +191,8 @@ Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit.DocumentId.get -> st
 Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit.Equals(Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit? other) -> bool
 Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit.TextDocumentEdit(string! documentId, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Editing.TextEdit!>! textEdits) -> void
 Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit.TextEdits.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Editing.TextEdit!>!
+Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit.Version.get -> long?
+Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit.Version.init -> void
 Nickelony.CodeKit.LanguageFeatures.Editing.TextEdit
 Nickelony.CodeKit.LanguageFeatures.Editing.TextEdit.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Editing.TextEdit!
 Nickelony.CodeKit.LanguageFeatures.Editing.TextEdit.Equals(Nickelony.CodeKit.LanguageFeatures.Editing.TextEdit? other) -> bool
@@ -373,9 +375,9 @@ Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureInformation.Parameters
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureInformation.SignatureInformation(string! label, Nickelony.CodeKit.LanguageFeatures.Markup.MarkupContent? documentation = null, Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureActiveParameterSelection activeParameter = default(Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureActiveParameterSelection), System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.SignatureHelp.ParameterInformation!>? parameters = null) -> void
 Nickelony.CodeKit.LanguageFeatures.Synchronization.IDocumentSynchronizationTarget
 Nickelony.CodeKit.LanguageFeatures.Synchronization.IDocumentSynchronizationTarget.CloseDocument(string! documentId) -> void
-Nickelony.CodeKit.LanguageFeatures.Synchronization.IDocumentSynchronizationTarget.OpenDocument(string! documentId, string! documentText) -> void
-Nickelony.CodeKit.LanguageFeatures.Synchronization.IDocumentSynchronizationTarget.RenameDocument(string! oldDocumentId, string! newDocumentId, string! documentText) -> void
-Nickelony.CodeKit.LanguageFeatures.Synchronization.IDocumentSynchronizationTarget.UpdateDocument(string! documentId, string! documentText) -> void
+Nickelony.CodeKit.LanguageFeatures.Synchronization.IDocumentSynchronizationTarget.OpenDocument(string! documentId, string! documentText, long? documentVersion = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Synchronization.IDocumentSynchronizationTarget.RenameDocument(string! oldDocumentId, string! newDocumentId, string! documentText, long? documentVersion = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Synchronization.IDocumentSynchronizationTarget.UpdateDocument(string! documentId, string! documentText, long? documentVersion = null) -> void
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.IWorkspaceSymbolProvider
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.IWorkspaceSymbolProvider.GetWorkspaceSymbolsAsync(Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol!>!>!
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.IWorkspaceSymbolResolver

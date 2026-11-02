@@ -8,7 +8,8 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <para>
 /// A document opens on the target when its first view attaches, updates on each change of its text, renames when its id changes, and closes when its last
 /// view detaches or a delete or a stop closes it, so the target holds one copy however many views show the document. A rename from an included id
-/// to an excluded one closes the document, and the reverse opens it.
+/// to an excluded one closes the document, and the reverse opens it. Each open, update and rename passes the store version of the text, so an
+/// edit the target answers with names the version <see cref="WorkspaceEditApplier"/> compares.
 /// </para>
 /// <para>
 /// The synchronizer handles <see cref="IDocumentViewCoordinator.AttachedDocumentChanged"/>, which the coordinator raises on its dispatcher,
@@ -101,7 +102,7 @@ public sealed class DocumentSynchronizer : IDisposable
 		if (_opened.ContainsKey(snapshot.DocumentKey) || !Includes(snapshot.DocumentId))
 			return;
 
-		_target.OpenDocument(snapshot.DocumentId, snapshot.Content);
+		_target.OpenDocument(snapshot.DocumentId, snapshot.Content, snapshot.Version);
 		_opened.Add(snapshot.DocumentKey, (snapshot.DocumentId, snapshot.Version));
 	}
 
@@ -111,7 +112,7 @@ public sealed class DocumentSynchronizer : IDisposable
 		if (!_opened.TryGetValue(snapshot.DocumentKey, out (string DocumentId, long Version) opened) || snapshot.Version <= opened.Version)
 			return;
 
-		_target.UpdateDocument(opened.DocumentId, snapshot.Content);
+		_target.UpdateDocument(opened.DocumentId, snapshot.Content, snapshot.Version);
 		_opened[snapshot.DocumentKey] = (opened.DocumentId, snapshot.Version);
 	}
 
@@ -128,7 +129,7 @@ public sealed class DocumentSynchronizer : IDisposable
 
 		if (Includes(snapshot.DocumentId))
 		{
-			_target.RenameDocument(opened.DocumentId, snapshot.DocumentId, snapshot.Content);
+			_target.RenameDocument(opened.DocumentId, snapshot.DocumentId, snapshot.Content, snapshot.Version);
 			_opened[snapshot.DocumentKey] = (snapshot.DocumentId, snapshot.Version);
 		}
 		else

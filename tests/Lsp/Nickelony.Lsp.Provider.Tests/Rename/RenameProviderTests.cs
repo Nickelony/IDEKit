@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging.Abstractions;
+using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
 using Nickelony.Lsp.Protocol;
 
@@ -105,6 +106,56 @@ public sealed class RenameProviderTests
 		// The pipeline hands the normalized path of the request, so the edit of the requested document carries the identifier the host used.
 		Assert.IsNotNull(edit);
 		Assert.AreEqual(unnormalizedPath, Assert.ContainsSingle(edit.DocumentEdits).DocumentId);
+	}
+
+	[TestMethod]
+	public async Task GetRenameEditsAsync_WhenTheRequestNamesTheDocumentThroughAnUnnormalizedPath_KeepsTheHostVersionOfTheEdit()
+	{
+		string path = TestPaths.Script("a.lua");
+		string unnormalizedPath = Path.Combine(TestPaths.Root, "Scripts", "..", "Scripts", "a.lua");
+
+		var tracker = new DocumentTracker();
+		tracker.Synchronize(path, Document, leases: DocumentLeaseKinds.Open, hostVersion: 12);
+
+		var pipeline = new RecordingDocumentRequestPipeline
+		{
+			Response = TestPayloads.Deserialize<WorkspaceEditResponse>(
+				new
+				{
+					documentChanges = new[]
+					{
+						new
+						{
+							textDocument = new { uri = new Uri(path).AbsoluteUri, version = 1 },
+
+							edits = new[]
+							{
+								new
+								{
+									range = new { start = new { line = 0, character = 6 }, end = new { line = 0, character = 7 } },
+									newText = "renamed",
+								},
+							},
+						},
+					},
+				}
+			),
+		};
+
+		WorkspaceEdit? edit = await new RenameProvider(
+			pipeline,
+			LanguageServerFeatureProviderOptions.Default,
+			NullLogger.Instance,
+			tracker.GetHostVersion
+		).GetRenameEditsAsync(
+			new RenameRequest(documentId: unnormalizedPath, documentText: Document, symbolOffset: 6, newName: "renamed"),
+			CancellationToken.None
+		);
+
+		TextDocumentEdit documentEdit = Assert.ContainsSingle(edit?.DocumentEdits ?? []);
+
+		Assert.AreEqual(unnormalizedPath, documentEdit.DocumentId);
+		Assert.AreEqual(12L, documentEdit.Version);
 	}
 
 	[TestMethod]

@@ -58,12 +58,17 @@ internal sealed class DocumentSynchronizer
 	/// The id the host opened the document with, which the tracked record takes,
 	/// or <see langword="null"/> when it equals <paramref name="filePath"/>.
 	/// </param>
-	internal void Open(string filePath, string content, string? documentId = null)
+	/// <param name="hostVersion">The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none.</param>
+	internal void Open(string filePath, string content, string? documentId = null, long? hostVersion = null)
 	{
 		_scheduler.CancelLatestUpdate(filePath);
 
 		CallOrderTracker.CallReservation reservation = _scheduler.ReserveCall(filePath);
-		_context.ObserveBackgroundTask(OpenDocumentAsync(reservation, documentId, filePath, content), $"Document open '{filePath}'");
+
+		_context.ObserveBackgroundTask(
+			OpenDocumentAsync(reservation, documentId, hostVersion, filePath, content),
+			$"Document open '{filePath}'"
+		);
 	}
 
 	/// <summary>Synchronizes the latest content of a document in the background, coalescing it with the updates still pending for the path.</summary>
@@ -72,10 +77,15 @@ internal sealed class DocumentSynchronizer
 	/// <param name="documentId">
 	/// The id the host supplied, which a record this update creates takes, or <see langword="null"/> when it equals <paramref name="filePath"/>.
 	/// </param>
-	internal void Update(string filePath, string content, string? documentId = null)
+	/// <param name="hostVersion">The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none.</param>
+	internal void Update(string filePath, string content, string? documentId = null, long? hostVersion = null)
 	{
 		CallOrderTracker.CallReservation reservation = _scheduler.ReserveCall(filePath);
-		_context.ObserveBackgroundTask(UpdateDocumentAsync(reservation, documentId, filePath, content), $"Document change '{filePath}'");
+
+		_context.ObserveBackgroundTask(
+			UpdateDocumentAsync(reservation, documentId, hostVersion, filePath, content),
+			$"Document change '{filePath}'"
+		);
 	}
 
 	/// <summary>Closes a document: cancels its pending update, then releases one open lease in the background.</summary>
@@ -96,12 +106,13 @@ internal sealed class DocumentSynchronizer
 	/// The id the host renamed the document to, which the renamed record takes,
 	/// or <see langword="null"/> when it equals <paramref name="newFilePath"/>.
 	/// </param>
-	internal void Rename(string oldFilePath, string newFilePath, string content, string? newDocumentId = null)
+	/// <param name="hostVersion">The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none.</param>
+	internal void Rename(string oldFilePath, string newFilePath, string content, string? newDocumentId = null, long? hostVersion = null)
 	{
 		CallOrderTracker.CallReservation reservation = _scheduler.ReserveCall(oldFilePath, newFilePath);
 
 		_context.ObserveBackgroundTask(
-			RenameDocumentAsync(reservation, oldFilePath, newFilePath, content, newDocumentId),
+			RenameDocumentAsync(reservation, oldFilePath, newFilePath, content, newDocumentId, hostVersion),
 			$"Document rename '{oldFilePath}' to '{newFilePath}'"
 		);
 	}
@@ -126,6 +137,7 @@ internal sealed class DocumentSynchronizer
 	{
 		DocumentSynchronizationResult result = await SynchronizeDocumentAsync(
 				documentId,
+				hostVersion: null,
 				filePath,
 				content,
 				mode: DocumentSynchronizationMode.Request,
@@ -140,6 +152,7 @@ internal sealed class DocumentSynchronizer
 	/// <summary>Ensures the connection outside the document's scheduler slot and then opens the document.</summary>
 	/// <param name="reservation">The place of the call among the calls on the document, which this method completes on every exit path.</param>
 	/// <param name="documentId">The id the host supplied, or <see langword="null"/> when it equals <paramref name="filePath"/>.</param>
+	/// <param name="hostVersion">The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none.</param>
 	/// <param name="filePath">The normalized document path.</param>
 	/// <param name="content">The initial document content.</param>
 	/// <remarks>
@@ -157,7 +170,13 @@ internal sealed class DocumentSynchronizer
 	/// is ready or a replay is pending, and a connection that keeps failing leaves the open unapplied like every other failed-startup operation.
 	/// </para>
 	/// </remarks>
-	private async Task OpenDocumentAsync(CallOrderTracker.CallReservation reservation, string? documentId, string filePath, string content)
+	private async Task OpenDocumentAsync(
+		CallOrderTracker.CallReservation reservation,
+		string? documentId,
+		long? hostVersion,
+		string filePath,
+		string content
+	)
 	{
 		try
 		{
@@ -168,6 +187,7 @@ internal sealed class DocumentSynchronizer
 
 			DocumentSynchronizationResult result = await SynchronizeDocumentAsync(
 					documentId,
+					hostVersion,
 					filePath,
 					content,
 					mode: DocumentSynchronizationMode.Open,
@@ -185,6 +205,7 @@ internal sealed class DocumentSynchronizer
 				// start that made the previous attempt skip has settled, and the next replay carries the record.
 				result = await SynchronizeDocumentAsync(
 						documentId,
+						hostVersion,
 						filePath,
 						content,
 						mode: DocumentSynchronizationMode.Open,
@@ -206,13 +227,20 @@ internal sealed class DocumentSynchronizer
 	/// <summary>Ensures the connection outside the document's scheduler slot and then synchronizes the latest update.</summary>
 	/// <param name="reservation">The place of the call among the calls on the document, which this method completes on every exit path.</param>
 	/// <param name="documentId">The id the host supplied, or <see langword="null"/> when it equals <paramref name="filePath"/>.</param>
+	/// <param name="hostVersion">The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none.</param>
 	/// <param name="filePath">The normalized document path.</param>
 	/// <param name="content">The latest content of the document.</param>
 	/// <remarks>
-	/// See <see cref="OpenDocumentAsync(CallOrderTracker.CallReservation, string?, string, string)"/> for why the connection is ensured
+	/// See <see cref="OpenDocumentAsync(CallOrderTracker.CallReservation, string?, long?, string, string)"/> for why the connection is ensured
 	/// outside the slot.
 	/// </remarks>
-	private async Task UpdateDocumentAsync(CallOrderTracker.CallReservation reservation, string? documentId, string filePath, string content)
+	private async Task UpdateDocumentAsync(
+		CallOrderTracker.CallReservation reservation,
+		string? documentId,
+		long? hostVersion,
+		string filePath,
+		string content
+	)
 	{
 		try
 		{
@@ -221,7 +249,7 @@ internal sealed class DocumentSynchronizer
 			if (!await WaitForTurnAsync(reservation).ConfigureAwait(false))
 				return;
 
-			await SynchronizeLatestDocumentAsync(reservation, documentId, filePath, content).ConfigureAwait(false);
+			await SynchronizeLatestDocumentAsync(reservation, documentId, hostVersion, filePath, content).ConfigureAwait(false);
 		}
 		finally
 		{
@@ -255,12 +283,14 @@ internal sealed class DocumentSynchronizer
 	/// <param name="newDocumentId">
 	/// The id the host renamed the document to, or <see langword="null"/> when it equals <paramref name="newFilePath"/>.
 	/// </param>
+	/// <param name="hostVersion">The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none.</param>
 	private async Task RenameDocumentAsync(
 		CallOrderTracker.CallReservation reservation,
 		string oldFilePath,
 		string newFilePath,
 		string content,
-		string? newDocumentId
+		string? newDocumentId,
+		long? hostVersion
 	)
 	{
 		try
@@ -269,7 +299,7 @@ internal sealed class DocumentSynchronizer
 				return;
 
 			await _renamer
-				.RenameAsync(oldFilePath, newFilePath, content, cancellationToken: CancellationToken.None, newDocumentId)
+				.RenameAsync(oldFilePath, newFilePath, content, cancellationToken: CancellationToken.None, newDocumentId, hostVersion)
 				.ConfigureAwait(false);
 		}
 		finally
@@ -305,6 +335,7 @@ internal sealed class DocumentSynchronizer
 	/// The place of the update among the calls on the document, which completes when the update has joined the scheduler.
 	/// </param>
 	/// <param name="documentId">The id the host supplied, or <see langword="null"/> when it equals <paramref name="filePath"/>.</param>
+	/// <param name="hostVersion">The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none.</param>
 	/// <param name="filePath">The normalized document path.</param>
 	/// <param name="content">The latest content of the document.</param>
 	/// <returns>
@@ -315,6 +346,7 @@ internal sealed class DocumentSynchronizer
 	private async Task<bool> SynchronizeLatestDocumentAsync(
 		CallOrderTracker.CallReservation reservation,
 		string? documentId,
+		long? hostVersion,
 		string filePath,
 		string content
 	)
@@ -339,6 +371,7 @@ internal sealed class DocumentSynchronizer
 				token =>
 					SynchronizeDocumentInSlotAsync(
 						documentId,
+						hostVersion,
 						filePath,
 						content,
 						mode: DocumentSynchronizationMode.Update,
@@ -377,6 +410,7 @@ internal sealed class DocumentSynchronizer
 
 	private async Task<DocumentSynchronizationResult> SynchronizeDocumentAsync(
 		string? documentId,
+		long? hostVersion,
 		string filePath,
 		string content,
 		DocumentSynchronizationMode mode,
@@ -400,7 +434,7 @@ internal sealed class DocumentSynchronizer
 			return await _scheduler
 				.EnqueuePerDocumentAsync(
 					filePath,
-					token => SynchronizeDocumentInSlotAsync(documentId, filePath, content, mode, requestLease, cancellationToken: token),
+					token => SynchronizeDocumentInSlotAsync(documentId, hostVersion, filePath, content, mode, requestLease, cancellationToken: token),
 					cancellationToken
 				)
 				.ConfigureAwait(false);
@@ -436,6 +470,7 @@ internal sealed class DocumentSynchronizer
 	/// that the mode refreshes.
 	/// </summary>
 	/// <param name="documentId">The id the host supplied, or <see langword="null"/> when it equals <paramref name="filePath"/>.</param>
+	/// <param name="hostVersion">The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none.</param>
 	/// <param name="filePath">The normalized document path.</param>
 	/// <param name="content">The content to synchronize.</param>
 	/// <param name="mode">The lease acquisition and refresh behavior of this synchronization.</param>
@@ -447,10 +482,11 @@ internal sealed class DocumentSynchronizer
 	/// <returns>The synchronization result: how far the synchronization got, and the tracked document when one remains.</returns>
 	/// <remarks>
 	/// The slot must not start or restart the connection; the entry points ensure it before the slot runs
-	/// (see <see cref="OpenDocumentAsync(CallOrderTracker.CallReservation, string?, string, string)"/>).
+	/// (see <see cref="OpenDocumentAsync(CallOrderTracker.CallReservation, string?, long?, string, string)"/>).
 	/// </remarks>
 	private async Task<DocumentSynchronizationResult> SynchronizeDocumentInSlotAsync(
 		string? documentId,
+		long? hostVersion,
 		string filePath,
 		string content,
 		DocumentSynchronizationMode mode,
@@ -462,7 +498,8 @@ internal sealed class DocumentSynchronizer
 
 		try
 		{
-			result = await SynchronizeDocumentCoreAsync(documentId, filePath, content, mode, requestLease, cancellationToken).ConfigureAwait(false);
+			result = await SynchronizeDocumentCoreAsync(documentId, hostVersion, filePath, content, mode, requestLease, cancellationToken)
+				.ConfigureAwait(false);
 		}
 		finally
 		{
@@ -493,6 +530,7 @@ internal sealed class DocumentSynchronizer
 
 	/// <summary>Synchronizes one document and classifies the final synchronization result for the caller.</summary>
 	/// <param name="documentId">The id the host supplied, or <see langword="null"/> when it equals <paramref name="filePath"/>.</param>
+	/// <param name="hostVersion">The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none.</param>
 	/// <param name="filePath">The normalized document path.</param>
 	/// <param name="content">The content to synchronize.</param>
 	/// <param name="mode">The lease acquisition and refresh behavior of this synchronization.</param>
@@ -517,6 +555,7 @@ internal sealed class DocumentSynchronizer
 	/// </remarks>
 	private async Task<DocumentSynchronizationResult> SynchronizeDocumentCoreAsync(
 		string? documentId,
+		long? hostVersion,
 		string filePath,
 		string content,
 		DocumentSynchronizationMode mode,
@@ -547,7 +586,8 @@ internal sealed class DocumentSynchronizer
 						leases: mode.Leases & DocumentLeaseKinds.Open,
 						includeChangeRange,
 						requestLease: null,
-						documentId
+						documentId,
+						hostVersion
 					)
 				);
 
@@ -564,7 +604,8 @@ internal sealed class DocumentSynchronizer
 			leases: mode.Leases,
 			includeChangeRange,
 			requestLease,
-			documentId
+			documentId,
+			hostVersion
 		);
 
 		// A null request means the tracker already mirrors the document: nothing was sent and no refresh runs.

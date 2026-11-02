@@ -282,6 +282,130 @@ public sealed class WorkspaceEditApplierTests
 		Assert.AreEqual("return value + 1", host.ContentOf(host.Second));
 	}
 
+	// Renames "value" in the first file only, with the version the language server states for that file.
+	private static WorkspaceEdit RenameFirst(TestHost host, long? version) =>
+		new([
+			new TextDocumentEdit(
+				host.First,
+
+				[
+					Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed"),
+					Edit(line: 1, startCharacter: 6, endCharacter: 11, newText: "renamed"),
+				]
+			)
+			{
+				Version = version,
+			},
+		]);
+
+	[TestMethod]
+	public async Task ApplyAsync_AnEditThatStatesAnOlderVersionThanTheDocument_IsADocumentChangedIssue_AndNothingApplies()
+	{
+		await using var host = new TestHost();
+
+		await host.AttachAsync(host.First, "first");
+		await host.AttachAsync(host.Second, "second");
+
+		long statedVersion = host.VersionOf(host.First);
+
+		// The user's typing reaches the first document after the language server computed the edit for its text.
+		host.Type(host.First, "local value = 2\nprint(value)");
+
+		var edit = new WorkspaceEdit([
+			.. RenameFirst(host, statedVersion).DocumentEdits,
+			new TextDocumentEdit(host.Second, [Edit(line: 0, startCharacter: 7, endCharacter: 12, newText: "renamed")])
+			{
+				Version = host.VersionOf(host.Second),
+			},
+		]);
+
+		WorkspaceEditApplyResult result = await new WorkspaceEditApplier(host.Coordinator).ApplyAsync(edit, TestContext.CancellationToken);
+
+		WorkspaceEditPlanIssue issue = Assert.ContainsSingle(result.Plan.Issues);
+
+		Assert.AreEqual(host.First, issue.DocumentId);
+		Assert.AreEqual(WorkspaceEditPlanIssueKind.DocumentChanged, issue.Kind);
+		Assert.IsNull(result.Replacement);
+		Assert.AreEqual("local value = 2\nprint(value)", host.ContentOf(host.First));
+		Assert.AreEqual(SecondText, host.ContentOf(host.Second));
+	}
+
+	[TestMethod]
+	public async Task ApplyAsync_AnEditThatStatesTheVersionOfTheDocument_Applies()
+	{
+		await using var host = new TestHost();
+		await host.AttachAsync(host.First, "first");
+
+		WorkspaceEditApplyResult result = await new WorkspaceEditApplier(host.Coordinator).ApplyAsync(
+			RenameFirst(host, host.VersionOf(host.First)),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
+		Assert.AreEqual("local renamed = 1\nprint(renamed)", host.ContentOf(host.First));
+	}
+
+	[TestMethod]
+	public async Task ApplyAsync_AnEditThatStatesNoVersion_AppliesToTheTextTheDocumentHolds()
+	{
+		await using var host = new TestHost();
+		await host.AttachAsync(host.First, "first");
+
+		host.Type(host.First, "local value = 2\nprint(value)");
+
+		WorkspaceEditApplyResult result = await new WorkspaceEditApplier(host.Coordinator).ApplyAsync(
+			RenameFirst(host, version: null),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
+		Assert.AreEqual("local renamed = 2\nprint(renamed)", host.ContentOf(host.First));
+	}
+
+	[TestMethod]
+	public async Task ApplyAsync_WithTheVersionCheckOff_AppliesAnEditThatStatesAnOlderVersion()
+	{
+		await using var host = new TestHost();
+		await host.AttachAsync(host.First, "first");
+
+		long statedVersion = host.VersionOf(host.First);
+		host.Type(host.First, "local value = 2\nprint(value)");
+
+		var applier = new WorkspaceEditApplier(host.Coordinator, new WorkspaceEditApplierOptions { ChecksDocumentVersions = false });
+
+		WorkspaceEditApplyResult result = await applier.ApplyAsync(RenameFirst(host, statedVersion), TestContext.CancellationToken);
+
+		Assert.IsTrue(result.Plan.Succeeded);
+		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
+		Assert.AreEqual("local renamed = 2\nprint(renamed)", host.ContentOf(host.First));
+	}
+
+	[TestMethod]
+	public async Task ApplyAsync_EntriesOfOneDocumentThatStateDifferentVersions_AreADocumentChangedIssue()
+	{
+		await using var host = new TestHost();
+		await host.AttachAsync(host.First, "first");
+
+		long current = host.VersionOf(host.First);
+
+		var edit = new WorkspaceEdit([
+			new TextDocumentEdit(host.First, [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")]) { Version = current },
+			new TextDocumentEdit(host.First, [Edit(line: 1, startCharacter: 6, endCharacter: 11, newText: "renamed")]) { Version = current - 1 },
+		]);
+
+		WorkspaceEditApplyResult result = await new WorkspaceEditApplier(host.Coordinator).ApplyAsync(edit, TestContext.CancellationToken);
+
+		Assert.AreEqual(WorkspaceEditPlanIssueKind.DocumentChanged, Assert.ContainsSingle(result.Plan.Issues).Kind);
+		Assert.AreEqual(FirstText, host.ContentOf(host.First));
+	}
+
+	[TestMethod]
+	public void ApplierOptions_Default_ChecksTheVersionsAnEditStates()
+	{
+		Assert.IsTrue(WorkspaceEditApplierOptions.Default.ChecksDocumentVersions);
+		Assert.IsFalse((WorkspaceEditApplierOptions.Default with { ChecksDocumentVersions = false }).ChecksDocumentVersions);
+	}
+
 	[TestMethod]
 	public async Task ApplyAsync_ACoordinatorStopWhileTheDocumentsPublish_ThrowsAndChangesNothing()
 	{
@@ -538,6 +662,13 @@ public sealed class WorkspaceEditApplierTests
 		{
 			return Store.TryGetSnapshot(path, out DocumentSnapshot? snapshot)
 				? snapshot.Content
+				: throw new AssertFailedException($"{path} is not open.");
+		}
+
+		internal long VersionOf(string path)
+		{
+			return Store.TryGetSnapshot(path, out DocumentSnapshot? snapshot)
+				? snapshot.Version
 				: throw new AssertFailedException($"{path} is not open.");
 		}
 

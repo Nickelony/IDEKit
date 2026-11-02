@@ -11,6 +11,10 @@ internal static class CodeActionResponseParser
 	/// <param name="capabilities">What the server negotiated, which decides whether an action without an edit can be resolved or run.</param>
 	/// <param name="pathComparison">The comparison that decides whether two edited paths are one document.</param>
 	/// <param name="logger">The logger instance, or <see langword="null"/> for no logging.</param>
+	/// <param name="hostVersionOf">
+	/// Maps a document path and the version the server states for it to the host's version of that text, or <see langword="null"/> for edits that
+	/// state no version.
+	/// </param>
 	/// <returns>The parsed actions in response order, or an empty list when no usable action is present.</returns>
 	/// <remarks>
 	/// <para>
@@ -29,7 +33,8 @@ internal static class CodeActionResponseParser
 		CodeActionRequest request,
 		NegotiatedServerCapabilities capabilities,
 		LocalPathComparisonPolicy pathComparison,
-		ILogger? logger = null
+		ILogger? logger = null,
+		Func<string, int, long?>? hostVersionOf = null
 	)
 	{
 		if (response is null || response.CodeActions.Count == 0)
@@ -42,7 +47,7 @@ internal static class CodeActionResponseParser
 			CodeActionPayload payload = response.CodeActions[i];
 			var offer = new CodeActionOffer(payload, request.DocumentId, request.DocumentText);
 
-			if (ParseAction(payload, offer, capabilities, pathComparison, logger) is not { } action)
+			if (ParseAction(payload, offer, capabilities, pathComparison, logger, hostVersionOf) is not { } action)
 				continue;
 
 			bool canBeResolved = payload.Data is not null && capabilities.SupportsCodeActionResolve;
@@ -60,6 +65,10 @@ internal static class CodeActionResponseParser
 	/// <param name="capabilities">What the server negotiated.</param>
 	/// <param name="pathComparison">The comparison that decides whether two edited paths are one document.</param>
 	/// <param name="logger">The logger instance, or <see langword="null"/> for no logging.</param>
+	/// <param name="hostVersionOf">
+	/// Maps a document path and the version the server states for it to the host's version of that text, or <see langword="null"/> for edits that
+	/// state no version.
+	/// </param>
 	/// <returns>
 	/// The resolved action, or <see langword="null"/> when the answer carries neither an edit nor a command that the server executes.
 	/// </returns>
@@ -71,7 +80,8 @@ internal static class CodeActionResponseParser
 		CodeActionOffer offer,
 		NegotiatedServerCapabilities capabilities,
 		LocalPathComparisonPolicy pathComparison,
-		ILogger? logger = null
+		ILogger? logger = null,
+		Func<string, int, long?>? hostVersionOf = null
 	)
 	{
 		CodeActionPayload payload = resolved with
@@ -81,7 +91,7 @@ internal static class CodeActionResponseParser
 			IsPreferred = resolved.IsPreferred ?? offer.Payload.IsPreferred,
 		};
 
-		CodeAction? action = ParseAction(payload, offer, capabilities, pathComparison, logger);
+		CodeAction? action = ParseAction(payload, offer, capabilities, pathComparison, logger, hostVersionOf);
 
 		return action is { Edit: not null } or { Command: not null } ? action : null;
 	}
@@ -91,7 +101,8 @@ internal static class CodeActionResponseParser
 		CodeActionOffer offer,
 		NegotiatedServerCapabilities capabilities,
 		LocalPathComparisonPolicy pathComparison,
-		ILogger? logger
+		ILogger? logger,
+		Func<string, int, long?>? hostVersionOf
 	)
 	{
 		if (string.IsNullOrWhiteSpace(payload.Title))
@@ -101,7 +112,7 @@ internal static class CodeActionResponseParser
 
 		if (payload.Edit is { } editPayload)
 		{
-			edit = WorkspaceEditParser.Parse(editPayload, pathComparison, logger);
+			edit = WorkspaceEditParser.Parse(editPayload, pathComparison, logger, hostVersionOf);
 
 			if (edit is null)
 			{
