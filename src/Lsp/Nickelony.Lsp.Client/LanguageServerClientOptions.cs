@@ -48,7 +48,8 @@ public sealed record LanguageServerClientOptions
 	private Func<IReadOnlyList<string>, object?> _clientCapabilitiesFactory = static _ => new { };
 	private Func<IReadOnlyList<string>, object?> _initializationOptionsFactory = static _ => new { };
 
-	private Func<IReadOnlyList<string>, IReadOnlyList<SessionStartNotification>> _sessionStartNotificationsFactory = static _ => [];
+	private Func<IReadOnlyList<string>, CancellationToken, IReadOnlyList<SessionStartNotification>> _sessionStartNotificationsFactory =
+		static (_, _) => [];
 
 	/// <summary>
 	/// The settings document factory for <c>workspace/didChangeConfiguration</c>; defaults to a factory that returns an empty settings object.
@@ -194,8 +195,12 @@ public sealed record LanguageServerClientOptions
 	/// of that start, and the start still completes. A <see langword="null"/> list or entry sends nothing for it. The factory runs on a background
 	/// connection thread during startup.
 	/// </para>
+	/// <para>
+	/// The token is canceled when the start is canceled. A factory that walks the disk observes it and throws <see cref="OperationCanceledException"/>,
+	/// which ends the start without a warning.
+	/// </para>
 	/// </remarks>
-	public Func<IReadOnlyList<string>, IReadOnlyList<SessionStartNotification>> SessionStartNotificationsFactory
+	public Func<IReadOnlyList<string>, CancellationToken, IReadOnlyList<SessionStartNotification>> SessionStartNotificationsFactory
 	{
 		get => _sessionStartNotificationsFactory;
 		init => _sessionStartNotificationsFactory = value ?? throw new ArgumentNullException(nameof(SessionStartNotificationsFactory));

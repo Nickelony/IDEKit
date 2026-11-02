@@ -46,7 +46,8 @@ The provider launches the `roslyn-language-server` executable at `serverExecutab
 - **The provider asks the server to load the workspace's projects.** Each session start sends `solution/open`
   for a root that holds exactly one solution at its top level, and otherwise `project/open` with the language's
   project files under the roots; the [Roslyn guide](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#project-loading)
-  owns the rules.
+  owns the rules. The walk is bounded by default, and loading a project can run code that the folder supplies, so
+  pass only [trusted](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#trust) roots.
 - **One profile serves one language.** A workspace that holds both languages uses two providers, one per profile, and each starts its own server process.
 - **Diagnostics are pull-oriented.** The server answers `textDocument/diagnostic` requests and asks the client
   to re-query through `workspace/diagnostic/refresh`; the framework's pull loop feeds the same cache and

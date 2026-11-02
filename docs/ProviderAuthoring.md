@@ -205,7 +205,8 @@ apply only to a client that the provider creates.
   client caches it for `workspace/configuration` answers, pushes it through `workspace/didChangeConfiguration`
   at startup, and pushes it again when the provider calls `PushSettingsAsync`).
   `Hooks.BuildInitializationOptions` is the initialization options, and `Hooks.BuildSessionStartNotifications`,
-  when set, is the `SessionStartNotificationsFactory`. A host that needs the
+  when set, is the `SessionStartNotificationsFactory`, which also receives a token that is canceled when the
+  start is canceled, so a hook that walks the disk observes it. A host that needs the
   `InitializeRequestTimeout`/`ShutdownRequestTimeout`/`DisposeWaitTimeout` budgets builds the client itself.
 - The `logger` goes to the client, so its connection and server-message diagnostics reach the host's logger.
 - Declare the capability delta as a `LanguageServerClientCapabilitiesOptions.Default with { ... }` value, and

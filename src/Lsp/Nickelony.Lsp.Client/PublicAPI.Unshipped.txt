@@ -67,7 +67,7 @@ Nickelony.Lsp.Client.LanguageServerClientOptions.InitializeRequestTimeout.init -
 Nickelony.Lsp.Client.LanguageServerClientOptions.LanguageServerClientOptions() -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.RequireTextDocumentSynchronization.get -> bool
 Nickelony.Lsp.Client.LanguageServerClientOptions.RequireTextDocumentSynchronization.init -> void
-Nickelony.Lsp.Client.LanguageServerClientOptions.SessionStartNotificationsFactory.get -> System.Func<System.Collections.Generic.IReadOnlyList<string!>!, System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Client.SessionStartNotification!>!>!
+Nickelony.Lsp.Client.LanguageServerClientOptions.SessionStartNotificationsFactory.get -> System.Func<System.Collections.Generic.IReadOnlyList<string!>!, System.Threading.CancellationToken, System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Client.SessionStartNotification!>!>!
 Nickelony.Lsp.Client.LanguageServerClientOptions.SessionStartNotificationsFactory.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.SettingsFactory.get -> System.Func<System.Text.Json.Nodes.JsonNode!>!
 Nickelony.Lsp.Client.LanguageServerClientOptions.SettingsFactory.init -> void

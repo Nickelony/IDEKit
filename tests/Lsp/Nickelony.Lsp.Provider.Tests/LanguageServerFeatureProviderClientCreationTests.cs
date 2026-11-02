@@ -70,7 +70,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 					return null;
 				},
 
-				BuildSessionStartNotifications = _ =>
+				BuildSessionStartNotifications = (_, _) =>
 				{
 					delegateRuns++;
 					return [];
@@ -149,27 +149,31 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	public void Constructor_WithASessionStartNotificationsHook_HandsTheNotificationsToTheClient()
 	{
 		IReadOnlyList<string>? receivedRoots = null;
+		CancellationToken receivedToken = default;
 		IReadOnlyList<SessionStartNotification> notifications = [new("probe/open", null)];
 
 		using LanguageServerFeatureProvider provider = CreateProvider(
-			CreateProfileWithHooks(buildSessionStartNotifications: roots =>
+			CreateProfileWithHooks(buildSessionStartNotifications: (roots, cancellationToken) =>
 			{
 				receivedRoots = roots;
+				receivedToken = cancellationToken;
 				return notifications;
 			})
 		);
 
 		IReadOnlyList<string> clientRoots = [TestPaths.Root];
+		using var cancellation = new CancellationTokenSource();
 
-		Assert.AreSame(notifications, RequireSpecification(provider).Options.SessionStartNotificationsFactory(clientRoots));
+		Assert.AreSame(notifications, RequireSpecification(provider).Options.SessionStartNotificationsFactory(clientRoots, cancellation.Token));
 		Assert.AreSame(clientRoots, receivedRoots);
+		Assert.AreEqual(cancellation.Token, receivedToken);
 	}
 
 	[TestMethod]
 	public void Constructor_WithoutASessionStartNotificationsHook_SendsNoNotifications()
 	{
 		using LanguageServerFeatureProvider provider = CreateProvider(TestProviders.CreateProfile());
-		Assert.IsEmpty(RequireSpecification(provider).Options.SessionStartNotificationsFactory([TestPaths.Root]));
+		Assert.IsEmpty(RequireSpecification(provider).Options.SessionStartNotificationsFactory([TestPaths.Root], CancellationToken.None));
 	}
 
 	[TestMethod]
@@ -264,7 +268,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	private static LanguageServerProfile CreateProfileWithHooks(
 		Func<JsonNode>? buildSettings = null,
 		Func<object?>? buildInitializationOptions = null,
-		Func<IReadOnlyList<string>, IReadOnlyList<SessionStartNotification>>? buildSessionStartNotifications = null
+		Func<IReadOnlyList<string>, CancellationToken, IReadOnlyList<SessionStartNotification>>? buildSessionStartNotifications = null
 	)
 	{
 		LanguageServerProfileHooks defaults = TestProviders.Profile.Hooks;

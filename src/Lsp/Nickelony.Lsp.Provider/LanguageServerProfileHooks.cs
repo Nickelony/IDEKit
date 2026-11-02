@@ -64,12 +64,12 @@ public sealed class LanguageServerProfileHooks
 	}
 
 	/// <summary>
-	/// Builds the notifications sent right after <c>initialized</c> on every session start, from the normalized workspace roots;
-	/// <see langword="null"/> sends none.
+	/// Builds the notifications sent right after <c>initialized</c> on every session start, from the normalized workspace roots and a token
+	/// that is canceled when the start is canceled; <see langword="null"/> sends none.
 	/// </summary>
 	/// <remarks>
 	/// It runs only for a client that the provider creates, on each start of its session, a restart included. The client contains a throw,
 	/// as <see cref="LanguageServerClientOptions.SessionStartNotificationsFactory"/> describes.
 	/// </remarks>
-	public Func<IReadOnlyList<string>, IReadOnlyList<SessionStartNotification>>? BuildSessionStartNotifications { get; init; }
+	public Func<IReadOnlyList<string>, CancellationToken, IReadOnlyList<SessionStartNotification>>? BuildSessionStartNotifications { get; init; }
 }

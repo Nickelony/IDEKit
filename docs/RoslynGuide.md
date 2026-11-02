@@ -77,7 +77,8 @@ the server measured ignores that value.
 The server is launched with `--stdio --autoLoadProjects [<n>] --telemetryLevel off`. Only the automatic
 project-loading maximum varies: a `null` maximum emits the bare `--autoLoadProjects` switch (the server's own
 default cap), a positive maximum appends its value, and `0` omits the switch entirely, because the server
-rejects a zero maximum. An absent switch means automatic loading is off.
+rejects a zero maximum. An absent switch means automatic loading is off. The default maximum is positive, so
+the default launch carries its value.
 
 Measured against the server of the C# extension 2.160.4 for Visual Studio Code, the switch makes the server
 discover the projects below the workspace folders and log how many it found, and a numeric value trims that
@@ -105,9 +106,36 @@ server to load them with the notifications the C# extension of Visual Studio Cod
   folders whose name starts with a dot, and it visits shallower folders first.
 - `AutoLoadProjectsMaximum` caps the project files across the roots: `null` opens every one found, and `0`
   sends nothing, as it omits the switch.
+- `AutoLoadFoldersMaximum` caps the folders the walk visits across the roots, shallower folders first, and `null`
+  walks every folder. The project cap counts project files only, so without the folder cap a tree that holds few
+  of them is walked in full. A walk that stops at the folder cap sends the projects it found, and a root that
+  holds exactly one solution is not walked.
 
-The server then restores and loads the projects and reports `workspace/projectInitializationComplete`. A source
-file in no loaded project stays in the server's miscellaneous-files mode.
+The walk reads the disk on a connection thread before the session reports ready, and a canceled start stops it
+between two folders. The server then restores and loads the projects and reports
+`workspace/projectInitializationComplete`. A source file in no loaded project stays in the server's
+miscellaneous-files mode.
+
+### Bounds of the walk
+
+Each default sits above what an ordinary repository needs and below the cost of an arbitrary tree. Walking real
+trees on one Windows machine with the algorithm of the profile gave these numbers:
+
+- A folder costs 0.07 to 0.1 ms with a warm file cache and about 0.2 ms on the first, cold read. A walk of
+  5,000 folders takes about 0.4 s warm and 1 s cold, while a walk of 245,000 folders (a user's `AppData`) took
+  20 s warm and 39 s cold.
+- The largest of 15 repositories holds 3,284 folders, and its last project file sits in the 1,229th folder. The
+  repository with the most projects holds 128 of them in 787 folders.
+- A folder of repositories (212 projects in 7,708 folders) and a package cache (12,073 folders, no project) are
+  trees that are not workspaces, and the caps cut them short.
+
+### Trust
+
+Loading a project makes the server evaluate its MSBuild files and restore its packages, and the analyzers and
+source generators of a loaded project run in the server, so a folder can supply code that runs on load. The
+bounds limit what a folder costs, not whether it can run code. Pass only workspace roots the user has chosen to
+trust, as an editor does when it opens a folder, and set `AutoLoadProjectsMaximum` to `0` for a root that is not
+trusted: the profile then asks the server to open no solution or project and omits the launch switch.
 
 ## Settings and watch set
 

@@ -76,7 +76,7 @@ internal sealed class HandshakeRunner
 			)
 			.ConfigureAwait(false);
 
-		IReadOnlyList<(string Method, JsonNode? Parameters)> sessionStartNotifications = _sessionStartNotificationBuilder.Build();
+		IReadOnlyList<(string Method, JsonNode? Parameters)> sessionStartNotifications = _sessionStartNotificationBuilder.Build(cancellationToken);
 
 		for (int i = 0; i < sessionStartNotifications.Count; i++)
 		{

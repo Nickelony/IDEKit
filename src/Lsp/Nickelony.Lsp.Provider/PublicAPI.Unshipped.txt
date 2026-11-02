@@ -98,7 +98,7 @@ Nickelony.Lsp.Provider.LanguageServerProfile.WatchSpecifications.init -> void
 Nickelony.Lsp.Provider.LanguageServerProfileHooks
 Nickelony.Lsp.Provider.LanguageServerProfileHooks.BuildInitializationOptions.get -> System.Func<object?>!
 Nickelony.Lsp.Provider.LanguageServerProfileHooks.BuildInitializationOptions.init -> void
-Nickelony.Lsp.Provider.LanguageServerProfileHooks.BuildSessionStartNotifications.get -> System.Func<System.Collections.Generic.IReadOnlyList<string!>!, System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Client.SessionStartNotification!>!>?
+Nickelony.Lsp.Provider.LanguageServerProfileHooks.BuildSessionStartNotifications.get -> System.Func<System.Collections.Generic.IReadOnlyList<string!>!, System.Threading.CancellationToken, System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Client.SessionStartNotification!>!>?
 Nickelony.Lsp.Provider.LanguageServerProfileHooks.BuildSessionStartNotifications.init -> void
 Nickelony.Lsp.Provider.LanguageServerProfileHooks.BuildSettings.get -> System.Func<System.Text.Json.Nodes.JsonNode!>!
 Nickelony.Lsp.Provider.LanguageServerProfileHooks.BuildSettings.init -> void

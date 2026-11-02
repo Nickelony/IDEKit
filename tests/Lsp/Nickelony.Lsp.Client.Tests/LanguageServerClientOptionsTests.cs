@@ -65,7 +65,7 @@ public sealed class LanguageServerClientOptionsTests
 
 		Assert.AreEqual(TimeSpan.FromSeconds(20), defaults.InitializeRequestTimeout);
 		Assert.IsTrue(defaults.RequireTextDocumentSynchronization);
-		Assert.IsEmpty(defaults.SessionStartNotificationsFactory([TestPaths.Root]));
+		Assert.IsEmpty(defaults.SessionStartNotificationsFactory([TestPaths.Root], CancellationToken.None));
 	}
 
 	[TestMethod]

@@ -5,12 +5,31 @@ namespace Nickelony.Lsp.Roslyn.Tests;
 public sealed class RoslynLanguageServerOptionsTests
 {
 	[TestMethod]
-	public void Default_UsesTheServerDefaults()
+	public void Default_BoundsTheProjectsAndTheFoldersOfTheWalk()
 	{
 		RoslynLanguageServerOptions options = RoslynLanguageServerOptions.Default;
 
-		Assert.IsNull(options.AutoLoadProjectsMaximum);
+		Assert.AreEqual(200, options.AutoLoadProjectsMaximum);
+		Assert.AreEqual(5000, options.AutoLoadFoldersMaximum);
 		Assert.IsTrue(options.ShowCompletionItemsFromUnimportedNamespaces);
+	}
+
+	[TestMethod]
+	public void AutoLoadProjectsMaximum_AcceptsNullForNoCap() =>
+		Assert.IsNull(new RoslynLanguageServerOptions { AutoLoadProjectsMaximum = null }.AutoLoadProjectsMaximum);
+
+	[TestMethod]
+	public void AutoLoadFoldersMaximum_RejectsZeroAndNegativeValues()
+	{
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new RoslynLanguageServerOptions { AutoLoadFoldersMaximum = 0 });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new RoslynLanguageServerOptions { AutoLoadFoldersMaximum = -1 });
+	}
+
+	[TestMethod]
+	public void AutoLoadFoldersMaximum_AcceptsAPositiveValueAndNull()
+	{
+		Assert.AreEqual(1, new RoslynLanguageServerOptions { AutoLoadFoldersMaximum = 1 }.AutoLoadFoldersMaximum);
+		Assert.IsNull(new RoslynLanguageServerOptions { AutoLoadFoldersMaximum = null }.AutoLoadFoldersMaximum);
 	}
 
 	[TestMethod]

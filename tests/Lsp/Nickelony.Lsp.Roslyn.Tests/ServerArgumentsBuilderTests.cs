@@ -5,9 +5,16 @@ namespace Nickelony.Lsp.Roslyn.Tests;
 public sealed class ServerArgumentsBuilderTests
 {
 	[TestMethod]
-	public void DefaultOptions_LaunchWithStdioAutoLoadAndTelemetryOff()
+	public void DefaultOptions_LaunchWithStdioTheBoundedAutoLoadAndTelemetryOff()
 	{
 		IReadOnlyList<string> arguments = ServerArgumentsBuilder.Build(RoslynLanguageServerOptions.Default);
+		Assert.AreSequenceEqual(["--stdio", "--autoLoadProjects", "200", "--telemetryLevel", "off"], [.. arguments]);
+	}
+
+	[TestMethod]
+	public void NullMaximum_EmitsTheBareAutoLoadSwitch()
+	{
+		IReadOnlyList<string> arguments = ServerArgumentsBuilder.Build(new RoslynLanguageServerOptions { AutoLoadProjectsMaximum = null });
 		Assert.AreSequenceEqual(["--stdio", "--autoLoadProjects", "--telemetryLevel", "off"], [.. arguments]);
 	}
 

@@ -14,7 +14,7 @@ public sealed partial class LanguageServerClientTests
 
 		LanguageServerClientOptions options = s_defaultClientOptions with
 		{
-			SessionStartNotificationsFactory = roots =>
+			SessionStartNotificationsFactory = (roots, _) =>
 			{
 				receivedRoots.Add(roots);
 
@@ -72,7 +72,7 @@ public sealed partial class LanguageServerClientTests
 
 		LanguageServerClientOptions options = s_defaultClientOptions with
 		{
-			SessionStartNotificationsFactory = _ =>
+			SessionStartNotificationsFactory = (_, _) =>
 			{
 				providerCalls++;
 				return [new SessionStartNotification("solution/open", new { Solution = "file:///C:/Workspace/App.sln" })];
@@ -115,7 +115,7 @@ public sealed partial class LanguageServerClientTests
 
 		LanguageServerClientOptions options = s_defaultClientOptions with
 		{
-			SessionStartNotificationsFactory = _ => throw new InvalidOperationException("Simulated factory failure."),
+			SessionStartNotificationsFactory = (_, _) => throw new InvalidOperationException("Simulated factory failure."),
 		};
 
 		using LanguageServerClient client = CreateScriptedStartupClient(attempts, options, logger: logger.CreateLogger<LanguageServerClient>());
@@ -140,6 +140,75 @@ public sealed partial class LanguageServerClientTests
 
 		Assert.Contains(
 			log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("session-start notifications", StringComparison.Ordinal),
+			logger.Logs,
+			string.Join(Environment.NewLine, logger.Logs)
+		);
+	}
+
+	[TestMethod]
+	public async Task EnsureStartedAsync_HandsTheSessionStartNotificationsFactoryATokenOfTheStart()
+	{
+		List<ScriptedStartupAttempt> attempts = [];
+		bool? tokenCanBeCanceled = null;
+
+		LanguageServerClientOptions options = s_defaultClientOptions with
+		{
+			SessionStartNotificationsFactory = (_, cancellationToken) =>
+			{
+				tokenCanBeCanceled = cancellationToken.CanBeCanceled;
+				return [];
+			},
+		};
+
+		using var startCancellation = new CancellationTokenSource();
+		using LanguageServerClient client = CreateScriptedStartupClient(attempts, options);
+
+		await CompleteScriptedStartupAsync(
+				startTask: client.EnsureStartedAsync(startCancellation.Token),
+				attempts,
+				attemptIndex: 0,
+				initializeResultJson: ReadyCapabilitiesJson
+			)
+			.ConfigureAwait(false);
+
+		Assert.IsTrue(tokenCanBeCanceled);
+	}
+
+	[TestMethod]
+	public async Task EnsureStartedAsync_WhenTheStartIsCanceledWhileTheFactoryRuns_EndsTheStartWithoutAWarning()
+	{
+		List<ScriptedStartupAttempt> attempts = [];
+		using var logger = new RecordingLogger(LogLevel.Debug);
+		using var startCancellation = new CancellationTokenSource();
+
+		LanguageServerClientOptions options = s_defaultClientOptions with
+		{
+			SessionStartNotificationsFactory = (_, cancellationToken) =>
+			{
+				startCancellation.Cancel();
+				cancellationToken.ThrowIfCancellationRequested();
+
+				return [];
+			},
+		};
+
+		using LanguageServerClient client = CreateScriptedStartupClient(attempts, options, logger: logger.CreateLogger<LanguageServerClient>());
+
+		Task<LanguageServerStartupResult> startTask = client.EnsureStartedAsync(startCancellation.Token);
+
+		await TestPolling
+			.UntilAsync(() => attempts.Count > 0, TestPolling.DefaultTimeout, "Timed out waiting for the scripted startup attempt to begin.")
+			.ConfigureAwait(false);
+
+		ScriptedStartupAttempt attempt = attempts[0];
+		int requestId = await WaitForRequestIdAsync(attempt.Recording).ConfigureAwait(false);
+
+		attempt.Responses.SetPayload(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, ReadyCapabilitiesJson));
+
+		await Assert.ThrowsAsync<OperationCanceledException>(() => startTask).ConfigureAwait(false);
+
+		Assert.DoesNotContain(
+			log => log.Contains("session-start notifications", StringComparison.Ordinal),
 			logger.Logs,
 			string.Join(Environment.NewLine, logger.Logs)
 		);

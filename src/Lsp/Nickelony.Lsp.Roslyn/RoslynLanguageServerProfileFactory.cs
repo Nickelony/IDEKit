@@ -88,7 +88,8 @@ public static class RoslynLanguageServerProfileFactory
 				IsConfigurationPath = s_isConfigurationPath,
 				BuildSettings = () => SettingsBuilder.Build(serverOptions),
 				BuildInitializationOptions = () => InitializationOptionsBuilder.Build(serverOptions),
-				BuildSessionStartNotifications = roots => ProjectLoadNotificationBuilder.Build(descriptor, serverOptions, roots),
+				BuildSessionStartNotifications = (roots, cancellationToken) =>
+					ProjectLoadNotificationBuilder.Build(descriptor, serverOptions, roots, cancellationToken),
 			},
 		};
 	}
