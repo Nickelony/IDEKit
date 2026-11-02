@@ -22,9 +22,9 @@ public sealed partial class PublicSurfaceGuardTests
 			"scenario: A host that implements IFileWatcher classifies its start with it (FileWatchingGuide)."
 		),
 
-		("Toolkit.Commands: CommandContext", "scenario: A host handler attaches a binary answer through the context it receives."),
+		("Toolkit.Commands: CommandContext", "scenario: A host handler attaches a binary answer through the context it receives (CommandsGuide)."),
 		("Toolkit.Commands: ICommandCatalog", "scenario: A host whose commands change while it runs, such as one that loads scripts, implements it (CommandsGuide)."),
-		("Toolkit.QuickPick.Commands: CommandQuickPickOptions", "scenario: A host translates the texts of the palette, or lists the query commands, through it."),
+		("Toolkit.QuickPick.Commands: CommandQuickPickOptions", "scenario: A host translates the texts of the palette, or lists the query commands, through it (QuickPickGuide)."),
 
 		(
 			"Lsp.Provider: LanguageServerClientCapabilitiesBuilder",
@@ -158,22 +158,22 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.LanguageFeatures.Wpf: CodeActionMargin",
-			"scenario: A host that owns the left-press gesture sets OpensOnLeftClick on the margin of the presenter."
+			"scenario: A host that owns the left-press gesture sets OpensOnLeftClick on the margin of the presenter (EditorLanguageFeaturesGuide)."
 		),
 
 		(
 			"CodeKit.LanguageFeatures.Wpf: CodeActionMenuHooks",
-			"scenario: A host that restyles the menu or its items passes the hooks to the presenter."
+			"scenario: A host that restyles the menu or its items passes the hooks to the presenter (EditorLanguageFeaturesGuide)."
 		),
 
 		(
 			"CodeKit.LanguageFeatures.Wpf: CompletionItemAdapter",
-			"scenario: A host that maps its own items wraps the shared item with the adapter in CompletionItemFactory."
+			"scenario: A host that maps its own items wraps the shared item with the adapter in CompletionItemFactory (EditorLanguageFeaturesGuide)."
 		),
 
 		(
 			"CodeKit.LanguageFeatures.Wpf: CompletionItemAdapterHooks",
-			"scenario: A host that draws item icons, checks staleness or adjusts the insertion passes it."
+			"scenario: A host that draws item icons, checks staleness or adjusts the insertion passes it (EditorLanguageFeaturesGuide)."
 		),
 
 		(
@@ -186,7 +186,7 @@ public sealed partial class PublicSurfaceGuardTests
 			"extension: A host that applies the document edits of a language-server workspace edit to an editor calls ApplyDocumentEdits."
 		),
 
-		("CodeKit.Editor.Wpf: LineStatusMarginBase", "scenario: A host that draws its own margin derives from it."),
+		("CodeKit.Editor.Wpf: LineStatusMarginBase", "scenario: A host that draws its own margin derives from it (EditorBindingGuide)."),
 
 		(
 			"CodeKit.Editor.Wpf: TextEditorEditTarget",
@@ -195,27 +195,27 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.LanguageFeatures.Avalonia: CodeActionMargin",
-			"scenario: A host that owns the left-press gesture sets OpensOnLeftClick on the margin of the presenter."
+			"scenario: A host that owns the left-press gesture sets OpensOnLeftClick on the margin of the presenter (EditorLanguageFeaturesGuide)."
 		),
 
 		(
 			"CodeKit.LanguageFeatures.Avalonia: CodeActionMenuHooks",
-			"scenario: A host that restyles the menu or its items passes the hooks to the presenter."
+			"scenario: A host that restyles the menu or its items passes the hooks to the presenter (EditorLanguageFeaturesGuide)."
 		),
 
 		(
 			"CodeKit.LanguageFeatures.Avalonia: CompletionItemAdapter",
-			"scenario: A host that maps its own items wraps the shared item with the adapter in CompletionItemFactory."
+			"scenario: A host that maps its own items wraps the shared item with the adapter in CompletionItemFactory (EditorLanguageFeaturesGuide)."
 		),
 
 		(
 			"CodeKit.LanguageFeatures.Avalonia: CompletionItemAdapterHooks",
-			"scenario: A host that draws item icons, checks staleness or adjusts the insertion passes it."
+			"scenario: A host that draws item icons, checks staleness or adjusts the insertion passes it (EditorLanguageFeaturesGuide)."
 		),
 
 		(
 			"CodeKit.LanguageFeatures.Avalonia: CompletionWindowPresenter",
-			"scenario: An Avalonia host shows the completion window with it as the WPF twin does for tomb-gate4, and the binding parity guard keeps the surfaces equal."
+			"scenario: An Avalonia host shows the completion window with it as the WPF twin does for tomb-gate4, and the binding parity guard keeps the surfaces equal (EditorLanguageFeaturesGuide)."
 		),
 
 		(
@@ -223,19 +223,19 @@ public sealed partial class PublicSurfaceGuardTests
 			"extension: A host that applies the document edits of a language-server workspace edit to an editor calls ApplyDocumentEdits."
 		),
 
-		("CodeKit.Editor.Avalonia: LineStatusMarginBase", "scenario: A host that draws its own margin derives from it."),
+		("CodeKit.Editor.Avalonia: LineStatusMarginBase", "scenario: A host that draws its own margin derives from it (EditorBindingGuide)."),
 
 		(
 			"CodeKit.Editor.Avalonia: TextEditorEditTarget",
-			"scenario: An Avalonia host that edits an AvaloniaEdit document with no document store uses it as its ITextEditTarget, as the editing extensions do by default."
+			"scenario: An Avalonia host that edits an AvaloniaEdit document with no document store uses it as its ITextEditTarget, as the editing extensions do by default (EditorUsageGuide)."
 		),
 
 		("CodeKit.Editor: AutoClosingPairKind", "adopter: tomb-gate4 TextEditorBase sets it on the quote pairs it configures."),
-		("CodeKit.Editor: CommentKind", "scenario: A host that scans comments reads it from a CommentSpan."),
+		("CodeKit.Editor: CommentKind", "scenario: A host that scans comments reads it from a CommentSpan (EditorGuide)."),
 
 		(
 			"CodeKit.Editor: CommentSpanEnumerator",
-			"scenario: CommentOperations.EnumerateComments returns it to a host that scans comments in one forward pass."
+			"scenario: CommentOperations.EnumerateComments returns it to a host that scans comments in one forward pass (EditorGuide)."
 		),
 
 		("CodeKit.Editor: ContinuationMarkerProbe", "adopter: tomb-gate4 ErrorDetector calls EndsWithContinuationMarker."),
@@ -245,12 +245,12 @@ public sealed partial class PublicSurfaceGuardTests
 			"adopter: tomb-gate4 TextEditorWorkspaceView implements it so a prepared batch can detect a stale document."
 		),
 
-		("CodeKit.Text: LineDiff", "scenario: LineDiffer returns it to a host that marks the lines changed against a baseline."),
-		("CodeKit.Text: TextEditPreparationIssueKind", "scenario: A host reads it from an issue that TextEditKernel reports for an invalid edit."),
+		("CodeKit.Text: LineDiff", "scenario: LineDiffer returns it to a host that marks the lines changed against a baseline (TextGuide)."),
+		("CodeKit.Text: TextEditPreparationIssueKind", "scenario: A host reads it from an issue that TextEditKernel reports for an invalid edit (TextGuide)."),
 
 		(
 			"CodeKit.Text: LenientTextEditPreparation",
-			"scenario: TextEditKernel returns it to a host that applies the valid edits of a batch and reports the rest."
+			"scenario: TextEditKernel returns it to a host that applies the valid edits of a batch and reports the rest (TextGuide)."
 		),
 
 		(
@@ -260,7 +260,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.LanguageFeatures.Controllers: CodeActionExecutionOutcome",
-			"scenario: A host with its own menu or key command reads the outcome of ExecuteActionAsync to tell the user why nothing changed."
+			"scenario: A host with its own menu or key command reads the outcome of ExecuteActionAsync to tell the user why nothing changed (EditorLanguageFeaturesGuide)."
 		),
 
 		(
@@ -270,12 +270,12 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.LanguageFeatures.Controllers: CompletionPresentationState",
-			"scenario: A host reads it from the controller to learn whether a list or a tooltip is showing."
+			"scenario: A host reads it from the controller to learn whether a list or a tooltip is showing (EditorBindingGuide)."
 		),
 
 		(
 			"CodeKit.LanguageFeatures.Controllers: CompletionTriggerPolicy",
-			"scenario: A host with its own typing rules sets one on CompletionControllerOptions.Triggers."
+			"scenario: A host with its own typing rules sets one on CompletionControllerOptions.Triggers (EditorLanguageFeaturesGuide)."
 		),
 
 		(
@@ -290,29 +290,29 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.LanguageFeatures.Controllers: SignatureHelpPresentationState",
-			"scenario: A host reads it from the controller to learn whether a popup is showing."
+			"scenario: A host reads it from the controller to learn whether a popup is showing (EditorBindingGuide)."
 		),
 
 		(
 			"CodeKit.LanguageFeatures.Controllers: SnippetExpander",
-			"scenario: A host that commits its own completion data instead of the default adapter expands a snippet with it."
+			"scenario: A host that commits its own completion data instead of the default adapter expands a snippet with it (LanguageFeaturesGuide)."
 		),
 
 		("Toolkit.Subprocess: IProcessHandle", "adopter: tomb-gate4 tests return it from their fake process launcher."),
 
 		(
 			"Toolkit.Subprocess: IProcessLauncher",
-			"scenario: A host that drives a started process itself takes this seam, and ProcessRunner implements it beside IProcessRunner."
+			"scenario: A host that drives a started process itself takes this seam, and ProcessRunner implements it beside IProcessRunner (SubprocessGuide)."
 		),
 
 		(
 			"CodeKit.Documents.Views: AttachedDocumentChangeKind",
-			"scenario: A host that handles AttachedDocumentChanged itself, instead of through DocumentSynchronizer, switches on it."
+			"scenario: A host that handles AttachedDocumentChanged itself, instead of through DocumentSynchronizer, switches on it (DocumentViewsGuide)."
 		),
 
 		(
 			"CodeKit.Documents.Views: AttachedDocumentChangedEventArgs",
-			"scenario: A host that handles AttachedDocumentChanged itself, instead of through DocumentSynchronizer, reads it."
+			"scenario: A host that handles AttachedDocumentChanged itself, instead of through DocumentSynchronizer, reads it (DocumentViewsGuide)."
 		),
 
 		(
@@ -322,7 +322,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.Documents.Views: IDocumentPublishingView",
-			"scenario: DocumentTextViewBase implements it, and a host view of its own that holds typed text back implements it too."
+			"scenario: DocumentTextViewBase implements it, and a host view of its own that holds typed text back implements it too (DocumentViewsGuide)."
 		),
 
 		("CodeKit.Documents.Views: IDocumentViewCoordinator", "adopter: tomb-gate4 composes its shell and document controllers over it."),
@@ -339,22 +339,22 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.Documents.Views: DocumentViewSynchronizationIssue",
-			"scenario: A host adapter for IDocumentView implements or reads the type."
+			"scenario: A host adapter for IDocumentView implements or reads the type (DocumentViewsGuide)."
 		),
 
 		(
 			"CodeKit.Documents.Views: WorkspaceEditPlan",
-			"scenario: WorkspaceEditApplyResult carries it to a host that reads why a language-server edit did not apply."
+			"scenario: WorkspaceEditApplyResult carries it to a host that reads why a language-server edit did not apply (DocumentViewsGuide)."
 		),
 
 		(
 			"CodeKit.Documents.Views: WorkspaceEditPlanIssueKind",
-			"scenario: A host that reports why a language-server edit cannot be applied reads the type."
+			"scenario: A host that reports why a language-server edit cannot be applied reads the type (DocumentViewsGuide)."
 		),
 
 		(
 			"CodeKit.Documents.Views: DocumentViewCoordinatorResult",
-			"scenario: The coordinator returns it to a host that reads the common part of its operation results."
+			"scenario: The coordinator returns it to a host that reads the common part of its operation results (DocumentViewsGuide)."
 		),
 
 		(
@@ -396,62 +396,62 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"Toolkit.KeyBindings.Avalonia: KeyCodeConversion",
-			"scenario: A host that converts a toolkit key itself calls it, as the extension methods of the adapter do."
+			"scenario: A host that converts a toolkit key itself calls it, as the extension methods of the adapter do (KeyBindingsGuide)."
 		),
 
 		(
 			"Toolkit.KeyBindings.Wpf: KeyCodeConversion",
-			"scenario: A host that converts a toolkit key itself calls it, as the extension methods of the adapter do."
+			"scenario: A host that converts a toolkit key itself calls it, as the extension methods of the adapter do (KeyBindingsGuide)."
 		),
 
-		("Toolkit.KeyBindings.Wpf: KeyDownHandlingOptions", "scenario: A host passes it to HandleKeyDown to dispatch auto-repeat or AltGr strokes."),
+		("Toolkit.KeyBindings.Wpf: KeyDownHandlingOptions", "scenario: A host passes it to HandleKeyDown to dispatch auto-repeat or AltGr strokes (KeyBindingsGuide)."),
 
 		(
 			"Toolkit.KeyBindings.Wpf: KeyGestureDisplayTextFormatter",
-			"scenario: A WPF host whose menus show the text of WPF's own KeyGesture assigns it, so the two texts match."
+			"scenario: A WPF host whose menus show the text of WPF's own KeyGesture assigns it, so the two texts match (KeyBindingsGuide)."
 		),
 
-		("Toolkit.KeyBindings: IKeyBindingResolver", "scenario: A host that dispatches against its own binding source implements it alone."),
+		("Toolkit.KeyBindings: IKeyBindingResolver", "scenario: A host that dispatches against its own binding source implements it alone (KeyBindingsGuide)."),
 		("Toolkit.KeyBindings: IKeyBindingService", "adopter: tomb-gate4 MenuService and the studio lifecycle coordinator take it."),
 
 		(
 			"Toolkit.KeyBindings: IKeyDisplayTextFormatter",
-			"scenario: KeyBindingServiceOptions takes it, the adapters implement it, and a host with its own display format implements it too."
+			"scenario: KeyBindingServiceOptions takes it, the adapters implement it, and a host with its own display format implements it too (KeyBindingsGuide)."
 		),
 
-		("Toolkit.KeyBindings: KeyBindingOverrideChord", "scenario: A host reads or edits it in the override document that its store round-trips."),
-		("Toolkit.KeyBindings: KeyBindingOverrideEntry", "scenario: A host reads or edits it in the override document that its store round-trips."),
-		("Toolkit.KeyBindings: KeyBindingOverrideStroke", "scenario: A host reads or edits it in the override document that its store round-trips."),
+		("Toolkit.KeyBindings: KeyBindingOverrideChord", "scenario: A host reads or edits it in the override document that its store round-trips (KeyBindingsGuide)."),
+		("Toolkit.KeyBindings: KeyBindingOverrideEntry", "scenario: A host reads or edits it in the override document that its store round-trips (KeyBindingsGuide)."),
+		("Toolkit.KeyBindings: KeyBindingOverrideStroke", "scenario: A host reads or edits it in the override document that its store round-trips (KeyBindingsGuide)."),
 		(
 			"Lsp.Client: IChildProcessLifetimeGuard",
-			"scenario: A host replaces the platform guard through the guard factory of StdioLanguageServerTransportOptions, as ClientGuide documents."
+			"scenario: A host that owns a container or job for the server process replaces the platform guard through the guard factory of StdioLanguageServerTransportOptions (ClientGuide)."
 		),
 
 		(
 			"Lsp.Client: ILanguageServerConnection",
-			"scenario: A host with its own transport or connection uses the seam that ClientGuide documents."
+			"scenario: A host with its own transport or connection uses the seam (ClientGuide)."
 		),
 
 		(
 			"Lsp.Client: ILanguageServerTransport",
-			"scenario: A host with its own transport or connection uses the seam that ClientGuide documents."
+			"scenario: A host with its own transport or connection uses the seam (ClientGuide)."
 		),
 
 		(
 			"Lsp.Client: LanguageServerConnectRequest",
-			"scenario: A host with its own transport or connection uses the seam that ClientGuide documents."
+			"scenario: A host with its own transport or connection uses the seam (ClientGuide)."
 		),
 
 		(
 			"Lsp.Client: LanguageServerConnectionException",
-			"scenario: A host with its own transport or connection uses the seam that ClientGuide documents."
+			"scenario: A host catches it to cover every connection failure of the client, and a host with a client-shaped boundary of its own throws it to report the same family (ConsumerIntegration)."
 		),
 
 		("Lsp.Lua: LuaLanguageServerOptions", "adopter: tomb-gate4 creates it to configure the Lua language server profile."),
 
 		(
 			"Lsp.Provider.Abstractions: ILanguageServerCapabilitiesSource",
-			"scenario: A host reads the capabilities of a provider through it after CapabilitiesChanged."
+			"scenario: A host reads the capabilities of a provider through it after CapabilitiesChanged (ProviderAuthoring)."
 		),
 
 		("Lsp.Protocol: CodeActionDisabledPayload", "wire: A host reads the wire record through a Client event or a request result."),

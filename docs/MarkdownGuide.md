@@ -52,6 +52,16 @@ foreach (MarkdownBlock block in model.Blocks)
 }
 ```
 
+A host emitter walks block nodes and inline nodes. The list item, the table row and the table cell are records of
+their own and not blocks:
+
+- **Blocks.** `MarkdownParagraph`, `MarkdownHeading`, `MarkdownCodeBlock`, `MarkdownQuote`, `MarkdownThematicBreak`,
+  `MarkdownList` and `MarkdownTable`. A list holds `MarkdownListItem` records, a table holds `MarkdownTableRow` records of
+  `MarkdownTableCell` records, and an item or a cell holds blocks again.
+- **Inlines.** `MarkdownText`, `MarkdownCodeSpan`, `MarkdownLineBreak` for a hard break, `MarkdownEmphasis` for bold,
+  italic or strikethrough, `MarkdownLink`, `MarkdownSpan` for a plain container such as the alt content of an image, and
+  `MarkdownImagePlaceholder` for an image whose alt text is empty.
+
 A code block's `NormalizedCode` is the text to show: it has line feeds only and no final line feed, whereas
 `Code` holds the source text.
 

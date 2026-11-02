@@ -75,7 +75,11 @@ ranges.
 `PreparedTextEdits` takes operations ordered from highest to lowest source offset and validates them once at
 construction, so a target applies the list in order without sorting. `TextEditKernel.Prepare` resolves the
 caller's edits against the document and reports the invalid edits and conflicts it finds as
-`TextEditPreparationIssue` values on the returned `TextEditPreparationResult`.
+`TextEditPreparationIssue` values on the returned `TextEditPreparationResult`. Each issue names its rule as a
+`TextEditPreparationIssueKind` and the index of the edit it concerns. `TextEditKernel.PrepareSkippingInvalidEntries`
+is the lenient form: it skips each invalid edit and each edit that conflicts with an earlier accepted one, and it
+returns a `LenientTextEditPreparation` that holds the accepted `Edits` and one skipped issue per skipped edit, so a
+caller applies the valid edits of a batch and reports the rest.
 
 `MapOffset` maps an offset from the prepared content to the text after the batch. An offset that coincides with an
 insertion stays before the inserted text, so an insertion at the end of the text leaves the old end offset before it.

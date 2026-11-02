@@ -296,7 +296,7 @@ CodeKit editor packages, per engine (<Engine> is Wpf or Avalonia):
   CodeKit.Editor.<Engine>               -> CodeKit.Text, CodeKit.Editor, Toolkit.AsyncCoordination, engine (no Documents)
   CodeKit.LanguageFeatures.<Engine>     -> CodeKit.Editor.<Engine>, CodeKit.Text, CodeKit.Editor, CodeKit.LanguageFeatures, CodeKit.LanguageFeatures.Controllers, Toolkit.AsyncCoordination, engine, Logging
   CodeKit.Markdown.<Engine>             -> CodeKit.Editor.<Engine>, CodeKit.Text, CodeKit.Editor, CodeKit.Markdown, engine, Logging
-  CodeKit.TextMate.<Engine>             -> CodeKit.Editor.<Engine>, CodeKit.Editor, CodeKit.TextMate, TextMateSharp, engine, Logging
+  CodeKit.TextMate.<Engine>             -> CodeKit.Editor.<Engine>, CodeKit.TextMate, TextMateSharp, engine, Logging
   engine: AvalonEdit for WPF, or Avalonia and Avalonia.AvaloniaEdit for Avalonia
 
 Toolkit packages:

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -27,7 +29,8 @@ public sealed partial class PublicSurfaceGuardTests
 	// adopter - a host outside the repository names the type in code, which a grep of that host confirms;
 	// extension - the type holds extension methods that no library or sample of the repository calls;
 	// wire - the type is a record of the protocol wire model that a host reads through a Client event or a request result, or that a server writes;
-	// scenario - a host that does the thing the reason names needs the type.
+	// scenario - a host that does the thing the reason names needs the type, and the reason ends with the page of docs/ that names the type,
+	// written in parentheses.
 	private static readonly string[] s_reasonKeys = [AdopterKey, ExtensionKey, WireKey, ScenarioKey];
 
 	[TestMethod]
@@ -110,6 +113,60 @@ public sealed partial class PublicSurfaceGuardTests
 		}
 
 		Assert.IsEmpty(violations, "Reasons without a supported key:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
+	}
+
+	[TestMethod]
+	public void EveryScenarioReasonEndsWithAPageOfTheDocsThatNamesTheType()
+	{
+		List<string> violations = [];
+		Dictionary<string, string> pages = new(StringComparer.Ordinal);
+		int scenarios = 0;
+
+		foreach ((string entry, string reason) in s_unconsumedTypes.Reasons.OrderBy(row => row.Key, StringComparer.Ordinal))
+		{
+			if (!reason.StartsWith(ScenarioKey, StringComparison.Ordinal))
+				continue;
+
+			scenarios++;
+
+			string type = entry[(entry.IndexOf(": ", StringComparison.Ordinal) + 2)..];
+			Match closing = ClosingPage().Match(reason);
+
+			if (!closing.Success)
+			{
+				violations.Add(
+					$"The reason of '{entry}' starts with {ScenarioKey} and does not end with the page of docs/ that names the type. End it with the page in parentheses, such as (ClientGuide)."
+				);
+
+				continue;
+			}
+
+			string page = closing.Groups["page"].Value;
+			string path = RepositoryPaths.Below("docs", page + ".md");
+
+			if (!File.Exists(path))
+			{
+				violations.Add($"The reason of '{entry}' ends with ({page}), and docs/{page}.md does not exist.");
+				continue;
+			}
+
+			if (!pages.TryGetValue(page, out string? text))
+			{
+				text = File.ReadAllText(path);
+				pages[page] = text;
+			}
+
+			if (!Regex.IsMatch(text, $@"(?<![A-Za-z0-9_]){Regex.Escape(type)}(?![A-Za-z0-9_])", RegexOptions.CultureInvariant))
+			{
+				violations.Add(
+					$"The reason of '{entry}' ends with ({page}), and docs/{page}.md does not name {type}. Describe the scenario on that page, or end the reason with the page that does."
+				);
+			}
+		}
+
+		Assert.IsGreaterThan(0, scenarios, "No unconsumed type carries a scenario reason, so the guard checks nothing.");
+
+		Assert.IsEmpty(violations, "Scenario reasons without a page that names the type:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
 	}
 
 	private static string Short(string project) => project["Nickelony.".Length..];
@@ -291,6 +348,10 @@ public sealed partial class PublicSurfaceGuardTests
 		HashSet<string> Visible,
 		HashSet<string> Enclosing
 	);
+
+	// The page of docs/ that a scenario reason closes with: "(ClientGuide)." names docs/ClientGuide.md.
+	[GeneratedRegex(@"\((?<page>[A-Za-z0-9]+)\)\.$", RegexOptions.CultureInvariant)]
+	private static partial Regex ClosingPage();
 
 	private sealed record ProjectUse(List<FileUse> Files, HashSet<string> Imports)
 	{

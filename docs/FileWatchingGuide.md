@@ -126,7 +126,7 @@ A walk follows the watch specifications and applies these rules:
   file.
 - A file-system fault such as a directory that vanishes mid-walk is logged at debug level and does not fail the
   capture.
-- An entry records the last write time, the length, and a content fingerprint.
+- A `FileSnapshotEntry` records the last write time, the length, and a content fingerprint.
 - A file larger than twice the sample length is fingerprinted from a bounded head and tail sample, so the cost
   stays constant, and a same-length rewrite of only its middle that keeps the same timestamp goes unnoticed.
 - The `FileStamp` of `Nickelony.CodeKit.Documents.FileSystem` hashes the whole file instead of a sample, because the
@@ -139,6 +139,11 @@ A walk follows the watch specifications and applies these rules:
 file system, such as a virtual folder, returns its own implementations from a `FileWatcherFactory` and a
 `FileSnapshotTrackerFactory`. The two must agree on the file view: a tracker that captures from the real file system
 produces a delta that does not match the changes of a substituted watcher.
+
+A substituted watcher answers `IFileWatcher.Start` with a `FileWatcherStartResult`, whose `FileWatcherStartOutcome` is
+`Started` or `AlreadyRunning` for a watcher that runs, and `Disposed`, `RootFolderMissing` or `StartupFailed` for one
+that does not. A substituted tracker keeps its snapshots as `FileSnapshotEntry` values keyed by normalized path, and
+`FileSnapshotDiffer.Build` turns two such snapshots into the changes that reconcile them.
 
 ## Reloading changed files
 

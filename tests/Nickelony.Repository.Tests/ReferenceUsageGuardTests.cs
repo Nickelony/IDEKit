@@ -3,92 +3,95 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Xml.Linq;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Nickelony.Testing;
 
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A library references the projects whose namespaces it names and no others, so a reference list shows what a package builds on and a package
+/// A library references the projects whose types its code uses and no others, so a reference list shows what a package builds on and a package
 /// that stops using a dependency drops it.
 /// </summary>
+/// <remarks>
+/// A <c>using</c> directive, a global using and a project <c>Using</c> item make a namespace visible and count as no use: a type of the namespace
+/// has to appear in code, qualified by its namespace or found through a namespace that the file sees.
+/// </remarks>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
 public sealed class ReferenceUsageGuardTests
 {
 	private const string Guard = nameof(ReferenceUsageGuardTests);
 
-	// A reference that a library declares and its source does not use, or a project whose namespace it names without a reference, keyed
+	// A reference that a library declares and its source does not use, or a project whose type it uses without a reference, keyed
 	// "{project} references {project}" or "{project} names {project}", both below the Nickelony. prefix.
 	private static readonly AllowList s_knownMismatches = new("reference mismatches");
 
 	[TestMethod]
-	public void ALibraryReferencesEachProjectWhoseNamespaceItNamesAndNoOther()
+	public void ALibraryReferencesEachProjectWhoseTypeItUsesAndNoOther()
 	{
+		ILookup<string, ProductFile> files = ProductSyntax.Files().ToLookup(file => file.Project.Name, StringComparer.Ordinal);
 		IReadOnlyList<ProjectFile> libraries = [.. RepositoryModel.SourceProjects];
-		Dictionary<string, HashSet<string>> owners = new(StringComparer.Ordinal);
 
-		foreach (ProjectFile library in libraries)
-		{
-			foreach (string declared in RepositoryModel.DeclaredNamespaces(library))
-			{
-				if (!owners.TryGetValue(declared, out HashSet<string>? projects))
-				{
-					projects = new HashSet<string>(StringComparer.Ordinal);
-					owners[declared] = projects;
-				}
+		PublicType[] publicTypes = [.. libraries.SelectMany(library => PublicTypes(library, files[library.Name]))];
+		ILookup<string, PublicType> typesByName = publicTypes.ToLookup(type => type.Name, StringComparer.Ordinal);
 
-				projects.Add(library.Name);
-			}
-		}
+		ILookup<string, PublicType> typesByExtensionMethod = publicTypes
+			.SelectMany(type => type.ExtensionMethods.Select(method => (Method: method, Type: type)))
+			.ToLookup(pair => pair.Method, pair => pair.Type, StringComparer.Ordinal);
 
 		List<string> violations = [];
-		int namedNamespaces = 0;
+		int usedTypes = 0;
 		int declaredReferences = 0;
 
 		foreach (ProjectFile library in libraries)
 		{
-			// A namespace the library declares itself needs no reference, and a name found only there does not count as use.
-			HashSet<string> named = [.. NamedNamespaces(library, owners.Keys).Where(name => !owners[name].Contains(library.Name))];
+			HashSet<PublicType> used = UsedTypes(library, files[library.Name], typesByName, typesByExtensionMethod);
+			HashSet<string> usedProjects = new(StringComparer.Ordinal);
 
-			namedNamespaces += named.Count;
+			usedTypes += used.Count;
 			declaredReferences += library.ProjectReferences.Count;
 
-			// A type of an enclosing namespace needs no using, so an enclosing namespace is a use that requires nothing.
-			HashSet<string> used =
-			[
-				.. EnclosingNamespaces(library, owners.Keys).Where(name => !owners[name].Contains(library.Name)).SelectMany(name => owners[name]),
-			];
+			// Two projects may declare the same type name in one namespace, such as the twins of two engines, and a reference to either serves.
+			var declaring = used
+				.GroupBy(type => (type.Namespace, type.Name))
+				.Select(group => (Name: group.Key.Name, Projects: group.Select(type => type.Project).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray()))
+				.ToList();
 
-			foreach (string name in named.Order(StringComparer.Ordinal))
+			foreach (var group in declaring.GroupBy(item => string.Join(" or ", item.Projects), StringComparer.Ordinal))
 			{
-				string[] declaring = [.. owners[name].Order(StringComparer.Ordinal)];
-				used.UnionWith(declaring);
+				string[] projects = group.First().Projects;
+				string[] referenced = [.. projects.Where(project => library.ProjectReferences.Contains(project, StringComparer.Ordinal))];
 
-				if (declaring.Any(project => library.ProjectReferences.Contains(project, StringComparer.Ordinal)))
+				if (referenced.Length > 0)
+				{
+					usedProjects.UnionWith(referenced);
 					continue;
+				}
 
-				string key = $"{Short(library.Name)} names {string.Join(" or ", declaring.Select(Short))}";
+				string key = $"{Short(library.Name)} names {string.Join(" or ", projects.Select(Short))}";
 
 				if (!s_knownMismatches.Allows(key))
 				{
+					string names = string.Join(", ", group.Select(item => item.Name).Order(StringComparer.Ordinal).Take(3));
+
 					violations.Add(
 						s_knownMismatches.Rejection(
-							$"{library.RelativePath}: names the namespace '{name}' of {string.Join(" or ", declaring)} without referencing it.",
+							$"{library.RelativePath}: uses {names} of {group.Key} without referencing it.",
 							Guard
 						)
 					);
 				}
 			}
 
-			foreach (string reference in library.ProjectReferences.Where(reference => !used.Contains(reference)))
+			foreach (string reference in library.ProjectReferences.Where(reference => !usedProjects.Contains(reference)))
 			{
 				string key = $"{Short(library.Name)} references {Short(reference)}";
 
 				if (!s_knownMismatches.Allows(key))
 				{
 					violations.Add(
-						s_knownMismatches.Rejection($"{library.RelativePath}: references '{reference}' and names none of its namespaces.", Guard)
+						s_knownMismatches.Rejection($"{library.RelativePath}: references '{reference}' and uses none of its types.", Guard)
 					);
 				}
 			}
@@ -96,7 +99,7 @@ public sealed class ReferenceUsageGuardTests
 
 		violations.AddRange(s_knownMismatches.UnmatchedMessages(Guard));
 
-		Assert.IsGreaterThan(0, namedNamespaces, "The guard found no namespace of another project named in code, so it checks nothing.");
+		Assert.IsGreaterThan(0, usedTypes, "The guard found no type of another project used in code, so it checks nothing.");
 		Assert.IsGreaterThan(0, declaredReferences, "The guard found no project reference of a library, so it checks nothing.");
 
 		Assert.IsEmpty(violations, "Declared and used references differ:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
@@ -105,78 +108,215 @@ public sealed class ReferenceUsageGuardTests
 	private static string Short(string project) => project["Nickelony.".Length..];
 
 	/// <summary>
-	/// The namespaces that enclose the ones a library declares. A type of an enclosing namespace needs no <c>using</c>, so a library that declares
-	/// <c>A.B.C</c> uses a project that declares <c>A.B</c> by name.
+	/// The public types of other libraries that the files of a library use: a name that resolves through a namespace the file sees, or one that a
+	/// qualifier makes explicit, and a call of an extension method that a visible namespace holds.
 	/// </summary>
-	private static IEnumerable<string> EnclosingNamespaces(ProjectFile library, ICollection<string> declaredNamespaces)
+	private static HashSet<PublicType> UsedTypes(
+		ProjectFile library,
+		IEnumerable<ProductFile> files,
+		ILookup<string, PublicType> typesByName,
+		ILookup<string, PublicType> typesByExtensionMethod
+	)
 	{
-		foreach (string declared in RepositoryModel.DeclaredNamespaces(library))
-		{
-			for (int dot = declared.LastIndexOf('.'); dot > 0; dot = declared.LastIndexOf('.', dot - 1))
-			{
-				if (declaredNamespaces.Contains(declared[..dot]))
-					yield return declared[..dot];
-			}
-		}
-	}
+		ProductFile[] sources = [.. files];
+		HashSet<string> projectImports = ProjectImports(library, sources);
 
-	/// <summary>
-	/// The declared namespaces of other projects that a library names, in a <c>using</c> directive, a project <c>Using</c> item, a qualified name
-	/// or a documentation reference, found at the longest prefix that some project declares.
-	/// </summary>
-	private static IEnumerable<string> NamedNamespaces(ProjectFile library, IEnumerable<string> declaredNamespaces)
-	{
-		HashSet<string> declared = [.. declaredNamespaces];
-		HashSet<string> named = new(StringComparer.Ordinal);
+		// A name the library declares itself resolves to its own type through an enclosing namespace, so an unqualified match is no use of another project.
+		HashSet<string> ownNames = new(
+			sources.SelectMany(source =>
+				source
+					.Root.DescendantNodes()
+					.Select(node =>
+						node switch
+						{
+							BaseTypeDeclarationSyntax type => type.Identifier.ValueText,
+							DelegateDeclarationSyntax @delegate => @delegate.Identifier.ValueText,
+							_ => null,
+						}
+					)
+					.OfType<string>()
+			),
 
-		foreach (string chain in QualifiedChains(library))
+			StringComparer.Ordinal
+		);
+
+		HashSet<PublicType> used = [];
+
+		foreach (ProductFile source in sources)
 		{
-			for (
-				string prefix = chain;
-				prefix.Length > 0;
-				prefix = prefix.Contains('.', StringComparison.Ordinal) ? prefix[..prefix.LastIndexOf('.')] : string.Empty
-			)
+			HashSet<string> enclosing = EnclosingNamespaces(source.Root);
+
+			HashSet<string> visible =
+			[
+				.. enclosing,
+				.. projectImports,
+				.. source
+					.Root.DescendantNodes()
+					.OfType<UsingDirectiveSyntax>()
+					.Where(directive => directive.StaticKeyword.IsKind(SyntaxKind.None) && directive.Alias is null && directive.Name is not null)
+					.Select(directive => directive.Name!.ToString()),
+			];
+
+			// A using directive only makes a namespace visible, so the walk leaves the names inside it out.
+			foreach (SyntaxToken token in source.Root.DescendantTokens(node => node is not UsingDirectiveSyntax))
 			{
-				if (declared.Contains(prefix))
+				// A declaration names a member of the library itself, so only a name written where a type or a namespace is used counts.
+				if (!token.IsKind(SyntaxKind.IdentifierToken) || token.Parent is not SimpleNameSyntax node)
+					continue;
+
+				string? qualifier = QualifierOf(node);
+
+				foreach (PublicType type in typesByName[token.ValueText].Concat(typesByName[token.ValueText + "Attribute"]))
 				{
-					named.Add(prefix);
-					break;
+					if (type.Project == library.Name)
+						continue;
+
+					bool resolved = qualifier is null
+						? visible.Contains(type.Namespace) && !ownNames.Contains(token.ValueText)
+						: type.Namespace == qualifier || enclosing.Any(name => type.Namespace == $"{name}.{qualifier}");
+
+					if (resolved)
+						used.Add(type);
+				}
+			}
+
+			foreach (InvocationExpressionSyntax call in source.Root.DescendantNodes().OfType<InvocationExpressionSyntax>())
+			{
+				string? method = call.Expression switch
+				{
+					MemberAccessExpressionSyntax access => access.Name.Identifier.ValueText,
+					MemberBindingExpressionSyntax binding => binding.Name.Identifier.ValueText,
+					_ => null,
+				};
+
+				if (method is null)
+					continue;
+
+				// An extension method is called as a member of its first argument, so the call never names the static class that holds it.
+				foreach (PublicType type in typesByExtensionMethod[method])
+				{
+					if (type.Project != library.Name && visible.Contains(type.Namespace))
+						used.Add(type);
 				}
 			}
 		}
 
-		return named;
+		return used;
 	}
 
-	private static IEnumerable<string> QualifiedChains(ProjectFile library)
+	/// <summary>
+	/// The namespaces that every file of a library sees: its global usings and the <c>Using</c> items of its project file.
+	/// </summary>
+	private static HashSet<string> ProjectImports(ProjectFile library, IEnumerable<ProductFile> sources)
 	{
-		string[] symbols = [.. library.DefineConstants];
+		HashSet<string> imports = new(StringComparer.Ordinal);
 
-		foreach (string path in library.Sources)
+		foreach (ProductFile source in sources)
 		{
-			SyntaxNode root = RepositoryModel.Source(path).Tree(symbols).GetRoot();
-
-			foreach (SyntaxNode node in root.DescendantNodes(descendIntoTrivia: true))
+			foreach (UsingDirectiveSyntax directive in source.Root.DescendantNodes().OfType<UsingDirectiveSyntax>())
 			{
-				bool isChain = node is QualifiedNameSyntax or MemberAccessExpressionSyntax;
-
-				bool isInner =
-					(node.Parent is QualifiedNameSyntax outer && outer.Left == node)
-					|| (node.Parent is MemberAccessExpressionSyntax access && access.Expression == node);
-
-				if (!isChain || isInner)
-					continue;
-
-				string text = node.ToString().Replace(" ", string.Empty, StringComparison.Ordinal);
-
-				if (text.StartsWith("Nickelony.", StringComparison.Ordinal))
-					yield return text;
+				if (
+					!directive.GlobalKeyword.IsKind(SyntaxKind.None)
+					&& directive.StaticKeyword.IsKind(SyntaxKind.None)
+					&& directive.Alias is null
+					&& directive.Name is not null
+				)
+				{
+					imports.Add(directive.Name.ToString());
+				}
 			}
 		}
 
-		var project = XDocument.Load(RepositoryPaths.Below(library.RelativePath.Split('/')));
+		foreach (XElement item in library.Document.Descendants("Using"))
+		{
+			if (item.Attribute("Include")?.Value is { } include && item.Attribute("Static") is null && item.Attribute("Alias") is null)
+				imports.Add(include);
+		}
 
-		foreach (string include in project.Descendants("Using").Select(item => (string?)item.Attribute("Include")).OfType<string>())
-			yield return include;
+		return imports;
 	}
+
+	/// <summary>The namespaces a file declares and the ones around them, because a file sees the types of every enclosing namespace without a using.</summary>
+	private static HashSet<string> EnclosingNamespaces(SyntaxNode root)
+	{
+		HashSet<string> names = new(StringComparer.Ordinal);
+
+		foreach (BaseNamespaceDeclarationSyntax declaration in root.DescendantNodes().OfType<BaseNamespaceDeclarationSyntax>())
+		{
+			for (
+				string name = declaration.Name.ToString();
+				name.Length > 0;
+				name = name.Contains('.', StringComparison.Ordinal) ? name[..name.LastIndexOf('.')] : string.Empty
+			)
+			{
+				names.Add(name);
+			}
+		}
+
+		return names;
+	}
+
+	/// <summary>The text left of a name written as <c>A.B.Name</c>, or <see langword="null"/> for a name that stands alone.</summary>
+	private static string? QualifierOf(SyntaxNode name)
+	{
+		SyntaxNode? left = name.Parent switch
+		{
+			QualifiedNameSyntax qualified when qualified.Right == name => qualified.Left,
+			MemberAccessExpressionSyntax access when access.Name == name => access.Expression,
+			_ => null,
+		};
+
+		return left?.ToString().Replace(" ", string.Empty, StringComparison.Ordinal).Replace("global::", string.Empty, StringComparison.Ordinal);
+	}
+
+	/// <summary>The public types that a library declares at the top level of a namespace, once each, with the extension methods of all their parts.</summary>
+	private static IEnumerable<PublicType> PublicTypes(ProjectFile library, IEnumerable<ProductFile> files)
+	{
+		Dictionary<(string Namespace, string Name), PublicType> types = [];
+
+		foreach (ProductFile file in files)
+		{
+			foreach (BaseNamespaceDeclarationSyntax declaration in file.Root.DescendantNodes().OfType<BaseNamespaceDeclarationSyntax>())
+			{
+				foreach (MemberDeclarationSyntax member in declaration.Members.Where(member => member.Modifiers.Any(SyntaxKind.PublicKeyword)))
+				{
+					string? name = member switch
+					{
+						BaseTypeDeclarationSyntax declared => declared.Identifier.ValueText,
+						DelegateDeclarationSyntax @delegate => @delegate.Identifier.ValueText,
+						_ => null,
+					};
+
+					if (name is null)
+						continue;
+
+					string @namespace = declaration.Name.ToString();
+
+					if (!types.TryGetValue((@namespace, name), out PublicType? type))
+					{
+						type = new PublicType(@namespace, name, library.Name, []);
+						types.Add((@namespace, name), type);
+					}
+
+					type.ExtensionMethods.UnionWith(ExtensionMethodNames(member));
+				}
+			}
+		}
+
+		return types.Values;
+	}
+
+	/// <summary>The names of the extension methods that a static class declares, or none for any other member.</summary>
+	private static IEnumerable<string> ExtensionMethodNames(MemberDeclarationSyntax member)
+	{
+		if (member is not ClassDeclarationSyntax declaration || !declaration.Modifiers.Any(SyntaxKind.StaticKeyword))
+			return [];
+
+		return declaration
+			.Members.OfType<MethodDeclarationSyntax>()
+			.Where(method => method.ParameterList.Parameters.FirstOrDefault()?.Modifiers.Any(SyntaxKind.ThisKeyword) == true)
+			.Select(method => method.Identifier.ValueText);
+	}
+
+	private sealed record PublicType(string Namespace, string Name, string Project, HashSet<string> ExtensionMethods);
 }

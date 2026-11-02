@@ -50,11 +50,12 @@ int start = CommentOperations.FindComment(
 ```
 
 `CommentOperations` offers one-shot helpers (`FindComment`, `RemoveComments`, `MaskComments`, `GetCodeRange`,
-`GetCodeEnd`) and `EnumerateComments`, which returns a `ref struct` enumerator over every comment span in one
+`GetCodeEnd`) and `EnumerateComments`, which returns a `CommentSpanEnumerator`, a `ref struct` over every comment span in one
 forward pass. A `ref struct` cannot cross an `await` boundary or be stored in a field, so keep its lifetime
 local to a synchronous method, and prefer the one-shot helpers unless iterating the spans in order is needed.
 
-A line comment's `CommentSpan` starts at the whitespace before its delimiter on the same line. When only
+A `CommentSpan` reports its `CommentKind`, `Line` or `Block`, and the offset of its delimiter. A line comment's
+`CommentSpan` starts at the whitespace before its delimiter on the same line. When only
 whitespace precedes the comment on its line, the span also absorbs the one line terminator before that line,
 and a CRLF counts as one terminator. The span ends before the comment's own terminator, and it never starts
 before the previous comment's end. A block comment's span runs from its opener through its closer, or to the

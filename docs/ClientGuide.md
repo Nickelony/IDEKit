@@ -32,7 +32,9 @@ The client takes its transport as a constructor argument and asks it for a new c
 start. `StdioLanguageServerTransport` launches an executable as a child process and runs the protocol over its
 standard streams. Its `StdioLanguageServerTransportOptions` hold the launch settings: the arguments, the working
 directory (the executable's directory unless set), the environment variables, and the child-process lifetime
-guard. Supply a custom `ILanguageServerTransport` to reach a server over another channel, for example one the
+guard. The guard is an `IChildProcessLifetimeGuard` that `ChildProcessLifetimeGuardFactory` returns once per connect:
+on Windows the default joins the child to a shared kill-on-close job object and every other platform uses a no-op, so a
+host that owns a container or job of its own supplies a factory that binds the child to it. Supply a custom `ILanguageServerTransport` to reach a server over another channel, for example one the
 host already spawned, a local socket, or an in-memory pair; such a client names no executable at all.
 
 A transport receives a `LanguageServerConnectRequest`, which carries the client's logger, and returns an

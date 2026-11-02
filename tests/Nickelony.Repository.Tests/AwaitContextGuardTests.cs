@@ -89,15 +89,15 @@ public sealed partial class AwaitContextGuardTests
 		violations.AddRange(s_contextProjects.UnmatchedMessages(Guard));
 		violations.AddRange(s_mixedProjects.UnmatchedMessages(Guard));
 
-		string targets = File.ReadAllText(RepositoryPaths.Below("Directory.Build.targets"));
+		bool addsConfig = BuildTargets
+			.Load()
+			.Descendants("ItemGroup")
+			.Where(group => BuildTargets.ConditionHolds(group, "'$(RequireConfigureAwait)' == 'true'"))
+			.SelectMany(group => group.Elements("EditorConfigFiles"))
+			.Any(item => ((string?)item.Attribute("Include"))?.EndsWith("ConfigureAwait.globalconfig", StringComparison.Ordinal) == true);
 
-		if (
-			!targets.Contains("RequireConfigureAwait", StringComparison.Ordinal)
-			|| !targets.Contains("ConfigureAwait.globalconfig", StringComparison.Ordinal)
-		)
-		{
+		if (!addsConfig)
 			violations.Add("Directory.Build.targets does not add ConfigureAwait.globalconfig for a project that sets RequireConfigureAwait.");
-		}
 
 		string config = File.ReadAllText(RepositoryPaths.Below("ConfigureAwait.globalconfig"));
 

@@ -693,6 +693,11 @@ before any mutation) is reported as not applied; any other unrecognized outcome 
 and is reported as `Unknown`. A target failure carries a code from `DocumentReplacementFailureCodes`; the codes
 of the document store stay in `DocumentOperationFailureCodes`.
 
+`TargetResults` holds one `DocumentReplacementTargetResult` per target, in application order, and its `Outcome` is a
+`DocumentReplacementTargetOutcome`: `Applied` (a confirmed no-op too), `NotApplied` or `Unknown`. `ChangeSet` is a
+`DocumentReplacementChangeSet` of the confirmed before-and-after changes. It is not atomic and offers no rollback, so
+a host that persists or undoes the changes does so from it.
+
 ### Cancellation and validation
 
 The applier passes its token to each replacement and checks it before each target, so a cancellation between

@@ -18,7 +18,8 @@ validation, rebinding, and key dispatch, and it references no UI toolkit. Its on
   numbering is part of the package contract, so a toolkit adapter translates through an explicit table rather
   than an integer cast.
 - An adapter maps the keys its toolkit exposes and drops keys outside the model, such as modifier keys, lock
-  keys, processing pseudo-keys, and double-byte IME keys.
+  keys, processing pseudo-keys, and double-byte IME keys. The `KeyCodeConversion` of each adapter does the mapping,
+  and its `ToKeyCode` returns `null` for a dropped key, so a host that reads keys itself converts them the same way.
 - Member names are the canonical serialized names: the physical key by its unshifted US character or
   position (`Slash`, `LeftBracket`, `IntlBackslash`), not the active layout's label.
 - `KeyModifiers` is a flags enum. Its modifiers are `Control`, `Shift`, `Alt`, and `Meta`, each a single
@@ -254,8 +255,10 @@ therefore never produces a document the loader refuses.
 
 `Entries` and its nested collections are mutable `List<T>` properties with public setters so the model can
 round-trip through `System.Xml.Serialization` and `System.Text.Json`; this is the deliberate exception to
-the package rule that a public payload collection is typed `IReadOnlyList<T>`. The entry types live in the
-`Nickelony.Toolkit.KeyBindings.OverrideEntries` namespace, which code that reads or edits an entry imports.
+the package rule that a public payload collection is typed `IReadOnlyList<T>`. A `KeyBindingOverrideEntry` holds
+`KeyBindingOverrideChord` bindings, and a chord holds `KeyBindingOverrideStroke` strokes, each with a `KeyName` and a
+numeric `Modifiers`. The entry types live in the `Nickelony.Toolkit.KeyBindings.OverrideEntries` namespace, which code
+that reads or edits an entry imports.
 
 The service persists before it publishes, so a store that writes the snapshot and then throws leaves the
 persisted document ahead of the runtime state; that divergence is not repaired and is reconciled the next

@@ -68,7 +68,7 @@ public sealed partial class ProjectReferenceGuardTests
 		),
 
 		("CodeKit.Markdown.{Engine}", ["CodeKit.Text", "CodeKit.Editor", "CodeKit.Editor.{Engine}", "CodeKit.Markdown"]),
-		("CodeKit.TextMate.{Engine}", ["CodeKit.Editor", "CodeKit.Editor.{Engine}", "CodeKit.TextMate"]),
+		("CodeKit.TextMate.{Engine}", ["CodeKit.Editor.{Engine}", "CodeKit.TextMate"]),
 		("Toolkit.KeyBindings", []),
 		("Toolkit.KeyBindings.{Engine}", ["Toolkit.KeyBindings"]),
 		("Toolkit.FuzzyMatching", []),
@@ -249,9 +249,12 @@ public sealed partial class ProjectReferenceGuardTests
 
 		Assert.Contains(bridgePackage, changed.Select(project => project.Name), $"{bridgePackage} no longer changes transitive pinning, so this guard checks nothing. Rewrite it or delete it.");
 
-		string packages = File.ReadAllText(RepositoryPaths.Below("Directory.Packages.props"));
+		var packages = XDocument.Load(RepositoryPaths.Below("Directory.Packages.props"));
 
-		Assert.Contains($"<{pinning}>true</{pinning}>", packages, "Directory.Packages.props no longer turns transitive pinning on, so there is nothing to turn off.");
+		Assert.IsTrue(
+			packages.Descendants(pinning).Any(element => element.Value.Trim() == "true"),
+			"Directory.Packages.props no longer turns transitive pinning on, so there is nothing to turn off."
+		);
 
 		List<string> violations =
 		[
@@ -578,12 +581,126 @@ public sealed partial class ProjectReferenceGuardTests
 	{
 		// The target fails the build of a package that references the documents package, so a reference the project files hide
 		// from the guard above (a conditional item, a package reference) still stops the build.
-		string targets = File.ReadAllText(RepositoryPaths.Below("Directory.Build.targets"));
+		XElement target = BuildTargets.Target("GuardNoDocumentsPackageReferences", "AfterTargets", "ResolveProjectReferences");
 
-		string message =
-			"Directory.Build.targets defines no GuardNoDocumentsPackageReferences target, which keeps every package except Documents.Views from referencing Documents.";
+		string[] scope =
+		[
+			"$(MSBuildProjectName.StartsWith('Nickelony.CodeKit.'))",
+			"$(MSBuildProjectName.StartsWith('Nickelony.Lsp.'))",
+			"$(MSBuildProjectName.StartsWith('Nickelony.Toolkit.'))",
+			"!$(MSBuildProjectName.EndsWith('.Tests'))",
+			$"'$(MSBuildProjectName)' != '{ViewsPackage}'",
+		];
 
-		Assert.Contains("Name=\"GuardNoDocumentsPackageReferences\"", targets, message);
+		Assert.IsTrue(
+			BuildTargets.ConditionHolds(target, scope),
+			$"The condition of the GuardNoDocumentsPackageReferences target lacks one of {string.Join(", ", scope)}, so the target guards the wrong projects."
+		);
+
+		foreach (string reference in new[] { "'%(ProjectReference.Filename)'", "'%(PackageReference.Identity)'" })
+		{
+			Assert.IsTrue(
+				target.Elements("Error").Any(error => BuildTargets.ConditionHolds(error, $"{reference} == '{DocumentsPackage}'")),
+				$"The GuardNoDocumentsPackageReferences target holds no Error whose condition compares {reference} with {DocumentsPackage}, so that kind of reference passes the build."
+			);
+		}
+	}
+
+	[TestMethod]
+	public void TheBuildHoldsATargetThatFailsAHostAgnosticPackageWithAUiFramework()
+	{
+		XElement target = BuildTargets.Target("GuardHostAgnosticPackages", "BeforeTargets", "CoreCompile");
+
+		Assert.IsTrue(
+			BuildTargets.ConditionHolds(target, "$(HostAgnosticPackageNames.Contains(';$(MSBuildProjectName);'))"),
+			"The condition of the GuardHostAgnosticPackages target does not test the project name against the HostAgnosticPackageNames list, so the target guards no package."
+		);
+
+		string[] checks =
+		[
+			"'$(UseWPF)' == 'true'",
+			"'$(UseWindowsForms)' == 'true'",
+			"$(TargetFramework.Contains('-windows'))",
+			"$(WpfTypedPackageNames.Contains(';%(ProjectReference.Filename);'))",
+			"$(AvaloniaTypedPackageNames.Contains(';%(ProjectReference.Filename);'))",
+			"$(UiFrameworkPackageNames.Contains(';%(PackageReference.Identity);'))",
+		];
+
+		foreach (string check in checks)
+		{
+			Assert.IsTrue(
+				target.Elements("Error").Any(error => BuildTargets.ConditionHolds(error, check)),
+				$"The GuardHostAgnosticPackages target holds no Error whose condition is {check}, so a host-agnostic package can break that part of the rule."
+			);
+		}
+	}
+
+	[TestMethod]
+	public void AHostAgnosticLibraryEnablesNoUiFrameworkAndReferencesNoEnginePackage()
+	{
+		var targets = BuildTargets.Load();
+
+		string[] agnostic = [.. ReadList(targets, "HostAgnosticPackageNames")];
+		HashSet<string> enginePackages = [.. ReadList(targets, "WpfTypedPackageNames"), .. ReadList(targets, "AvaloniaTypedPackageNames")];
+		HashSet<string> uiFrameworks = [.. ReadList(targets, "UiFrameworkPackageNames")];
+
+		Assert.IsNotEmpty(agnostic, "Directory.Build.targets lists no host-agnostic package, so the guard checks nothing.");
+		Assert.IsNotEmpty(enginePackages, "Directory.Build.targets lists no engine-typed package, so the guard checks nothing.");
+		Assert.IsNotEmpty(uiFrameworks, "Directory.Build.targets lists no UI-framework package, so the guard checks nothing.");
+
+		List<string> violations = [];
+
+		foreach (string name in agnostic)
+		{
+			ProjectFile project = RepositoryModel.Project(name);
+
+			foreach (string property in new[] { "UseWPF", "UseWindowsForms" })
+			{
+				if (project.Document.Descendants(property).Any(element => element.Value.Trim() == "true"))
+					violations.Add($"{project.RelativePath}: sets {property} to true.");
+			}
+
+			foreach (XElement framework in project.Document.Descendants().Where(element => element.Name.LocalName is "TargetFramework" or "TargetFrameworks"))
+			{
+				if (framework.Value.Contains("-windows", StringComparison.Ordinal))
+					violations.Add($"{project.RelativePath}: targets '{framework.Value.Trim()}', a -windows framework.");
+			}
+
+			foreach (string reference in project.ProjectReferences.Where(enginePackages.Contains))
+				violations.Add($"{project.RelativePath}: references '{reference}', a package typed to one editor engine.");
+
+			foreach (string package in project.Document.Descendants("PackageReference").Select(item => (string?)item.Attribute("Include")).OfType<string>())
+			{
+				if (uiFrameworks.Contains(package))
+					violations.Add($"{project.RelativePath}: references the UI-framework package '{package}'.");
+			}
+		}
+
+		Assert.IsEmpty(
+			violations,
+
+			"Host-agnostic libraries that take a UI framework:"
+				+ Environment.NewLine
+				+ string.Join(Environment.NewLine, violations)
+				+ Environment.NewLine
+				+ "A package on the host-agnostic list of Directory.Build.targets runs on any host and operating system, so a UI framework belongs in an engine package."
+		);
+	}
+
+	[TestMethod]
+	public void TheBuildPinsEveryProjectReferenceToItsExactVersion()
+	{
+		XElement target = BuildTargets.Target("PinProjectReferenceVersions", "AfterTargets", "_GetProjectReferenceVersions");
+
+		XElement? pin = target.Descendants("_ProjectReferencesWithVersions").FirstOrDefault();
+
+		Assert.IsNotNull(pin, "The PinProjectReferenceVersions target changes no _ProjectReferencesWithVersions item, so a pack writes an open version range.");
+
+		Assert.AreEqual(
+			"[%(ProjectVersion)]",
+			pin.Element("ProjectVersion")?.Value.Trim(),
+			"The PinProjectReferenceVersions target does not write the version of a project reference as the exact range [version], so a host can mix package versions."
+		);
 	}
 
 	[TestMethod]
@@ -749,14 +866,27 @@ public sealed partial class ProjectReferenceGuardTests
 	[TestMethod]
 	public void TheBuildFileDerivesTheEditorEngineGroups()
 	{
-		string targets = File.ReadAllText(RepositoryPaths.Below("Directory.Build.targets"));
+		const string avalonia = "'$(EditorEngine)' == 'Avalonia'";
 
-		foreach (string required in new[] { "'$(EditorEngine)' == 'Avalonia'", "AVALONIAEDIT", "Avalonia.Headless" })
+		XElement[] groups = [.. BuildTargets.Load().Root!.Elements().Where(group => BuildTargets.ConditionHolds(group, avalonia))];
+
+		Assert.IsTrue(
+			groups.Any(group =>
+				group.Name.LocalName == "PropertyGroup"
+				&& group.Elements("DefineConstants").Any(define => define.Value.Split(';', StringSplitOptions.TrimEntries).Contains("AVALONIAEDIT", StringComparer.Ordinal))
+			),
+			$"Directory.Build.targets holds no property group with the condition {avalonia} that defines AVALONIAEDIT, which the project model of the guards mirrors."
+		);
+
+		foreach (string package in new[] { "Avalonia.Headless", "Avalonia.Skia", "Avalonia.Themes.Fluent" })
 		{
-			Assert.Contains(
-				required,
-				targets,
-				$"Directory.Build.targets no longer holds '{required}', which the project model of the guards mirrors."
+			Assert.IsTrue(
+				groups.Any(group =>
+					group.Name.LocalName == "ItemGroup"
+					&& BuildTargets.ConditionHolds(group, "'$(IsTestProject)' == 'true'")
+					&& group.Elements("PackageReference").Any(item => (string?)item.Attribute("Include") == package)
+				),
+				$"Directory.Build.targets gives no Avalonia test project the package {package}, which the project model of the guards mirrors."
 			);
 		}
 	}

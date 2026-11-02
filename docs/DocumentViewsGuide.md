@@ -223,9 +223,10 @@ the coordinator vocabulary, which can differ from the store outcome. Its `StoreR
 validation answered before the store was reached.
 
 `DocumentViewSynchronizationResult` has no public constructor: `Synchronized`, `Blocked(issues)` and
-`Unsynchronized(issues)` create it, and its `Issues` are de-duplicated by view id with an ordinal comparison and
-sorted ordinally, so the reported order does not depend on registration or enumeration order. When a view is
-reported more than once, the entry that carries a `Failure` is kept.
+`Unsynchronized(issues)` create it, and its `Issues`, one `DocumentViewSynchronizationIssue` per view, are
+de-duplicated by view id with an ordinal comparison and sorted ordinally, so the reported order does not depend on
+registration or enumeration order. When a view is reported more than once, the entry that carries a `Failure` is
+kept.
 
 An issue's `Failure` is populated when the view reported one: a refresh, acknowledgment, identity update,
 delete-lease, close, or state-probe failure, returned or thrown by the view. It is `null` when the view
@@ -444,7 +445,8 @@ file from opening it as a new empty document. An apply runs in four steps:
    the edit changes.
 4. When the plan succeeded, it replaces the documents one at a time.
 
-The plan is all or nothing, and a plan with an issue changes no document. These are its issues:
+The `WorkspaceEditPlan` that the result carries as `Plan` is all or nothing, and a plan with an issue changes no
+document. Each `WorkspaceEditPlanIssue` names a document and a `WorkspaceEditPlanIssueKind`:
 
 | Kind | The document |
 | --- | --- |
@@ -480,7 +482,8 @@ follows an apply is host code, such as saving the documents that no view shows.
 ## Mirroring documents to a language server
 
 A language server tracks each document once, while a host can show one document in several views. The
-coordinator's `AttachedDocumentChanged` event therefore reports documents, not views:
+coordinator's `AttachedDocumentChanged` event therefore reports documents, not views. Its
+`AttachedDocumentChangedEventArgs` carry the `Snapshot` of the document and an `AttachedDocumentChangeKind`:
 
 | Kind | Raised when |
 | --- | --- |

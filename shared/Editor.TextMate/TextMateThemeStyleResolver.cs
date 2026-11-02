@@ -1,6 +1,5 @@
 using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
-using Nickelony.CodeKit.Editor.Media;
 using Nickelony.CodeKit.TextMate;
 #if AVALONIAEDIT
 using Avalonia.Media;

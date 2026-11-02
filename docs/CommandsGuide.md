@@ -143,7 +143,7 @@ type of the handler. A `null` answer gives a `Value` of JSON kind null, while a 
 
 A command with nothing to say, such as one that opens a window for a person, uses `CreateWithoutResult`, which refuses
 the kind `Query` because a query answers with data. A command that produces binary output attaches it through the
-context, so a viewport capture can return an image:
+`CommandContext` that its handler receives, so a viewport capture can return an image:
 
 ```csharp
 byte[] png = [0x89, 0x50, 0x4E, 0x47];
