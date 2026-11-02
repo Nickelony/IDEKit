@@ -23,7 +23,22 @@ public sealed class FileSnapshotWalkerTests
 		FileSnapshotWalker walker = CreateWalker(missingRoot, new FileWatchSpecification("*.txt", IncludeSubdirectories: true));
 
 		Assert.IsFalse(walker.RootExists());
-		Assert.IsEmpty(walker.Walk());
+		Assert.IsEmpty(walker.Walk(CancellationToken.None));
+	}
+
+	[TestMethod]
+	public void Walk_WithACanceledToken_Throws()
+	{
+		using var folder = new TemporaryDirectory("SnapshotWalker_");
+		using var source = new CancellationTokenSource();
+
+		File.WriteAllText(Path.Combine(folder.Path, "root.txt"), "one");
+
+		FileSnapshotWalker walker = CreateWalker(folder.Path, new FileWatchSpecification("*.txt", IncludeSubdirectories: true));
+
+		source.Cancel();
+
+		Assert.ThrowsExactly<OperationCanceledException>(() => walker.Walk(source.Token));
 	}
 
 	[TestMethod]
@@ -40,7 +55,7 @@ public sealed class FileSnapshotWalkerTests
 
 		FileSnapshotWalker walker = CreateWalker(folder.Path, new FileWatchSpecification("*.txt", IncludeSubdirectories: true));
 
-		Dictionary<string, FileSnapshotEntry> snapshot = walker.Walk();
+		Dictionary<string, FileSnapshotEntry> snapshot = walker.Walk(CancellationToken.None);
 
 		Assert.HasCount(2, snapshot);
 		Assert.IsTrue(snapshot.ContainsKey(LocalPath.Normalize(Path.Combine(folder.Path, "root.txt"))));
@@ -60,7 +75,7 @@ public sealed class FileSnapshotWalkerTests
 
 		FileSnapshotWalker walker = CreateWalker(folder.Path, new FileWatchSpecification("*.txt", IncludeSubdirectories: false));
 
-		Dictionary<string, FileSnapshotEntry> snapshot = walker.Walk();
+		Dictionary<string, FileSnapshotEntry> snapshot = walker.Walk(CancellationToken.None);
 
 		Assert.AreEqual(LocalPath.Normalize(Path.Combine(folder.Path, "root.txt")), Assert.ContainsSingle(snapshot.Keys));
 	}

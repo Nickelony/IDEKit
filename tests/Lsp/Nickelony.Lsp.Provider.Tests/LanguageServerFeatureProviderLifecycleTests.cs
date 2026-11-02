@@ -1065,17 +1065,25 @@ public sealed class LanguageServerFeatureProviderLifecycleTests
 		}
 	}
 
-	/// <summary>A snapshot tracker whose first capture blocks until it is released, standing in for a slow capture of a large workspace.</summary>
+	/// <summary>
+	/// A snapshot tracker whose first capture blocks until it is released or canceled, standing in for a slow capture of a large workspace.
+	/// Later captures return at once.
+	/// </summary>
 	private sealed class CaptureGatedSnapshotTracker : IFileSnapshotTracker, IDisposable
 	{
+		private int _captureCount;
+
 		public ManualResetEventSlim CaptureStarted { get; } = new(false);
 
 		public ManualResetEventSlim ReleaseCapture { get; } = new(false);
 
-		public void CaptureTrackedSnapshot()
+		public void CaptureTrackedSnapshot(CancellationToken cancellationToken)
 		{
+			if (Interlocked.Increment(ref _captureCount) > 1)
+				return;
+
 			CaptureStarted.Set();
-			ReleaseCapture.Wait(TimeSpan.FromSeconds(30));
+			ReleaseCapture.Wait(TimeSpan.FromSeconds(30), cancellationToken);
 		}
 
 		public Dictionary<string, FileSnapshotEntry> CloneTrackedSnapshot() => new(LocalPathComparisonPolicy.ForCurrentPlatform.Comparer);
@@ -1093,6 +1101,96 @@ public sealed class LanguageServerFeatureProviderLifecycleTests
 		{
 			CaptureStarted.Dispose();
 			ReleaseCapture.Dispose();
+		}
+	}
+
+	[TestMethod]
+	public async Task StartCanceledWhileItRestoresWatching_ReleasesTheStartupLockToTheRequestQueuedBehindIt()
+	{
+		string queuedFilePath = Path.Combine(s_workspaceRoot, "Scripts", "queued.test");
+		var position = new TextPosition(0, 0);
+
+		using var client = new FakeLanguageServerClient { IsReady = false, SupportsHover = true };
+		using var tracker = new CaptureGatedSnapshotTracker();
+		using var startingSource = new CancellationTokenSource();
+
+		var startEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var startGate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var requestQueued = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		int lockWaits = 0;
+
+		client.EnsureStartedAsyncHandler = async _ =>
+		{
+			startEntered.TrySetResult();
+			return await startGate.Task.ConfigureAwait(false);
+		};
+
+		var watcherFactory = new RecordingFileWatcherFactory();
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create(
+			workspaceRootDirectoryPaths: [s_workspaceRoot],
+			client,
+			workspaceFileWatcherFactory: watcherFactory.Factory,
+			workspaceSnapshotTrackerFactory: (_, _) => tracker,
+
+			testHooks: new LanguageServerFeatureProviderTestHooks
+			{
+				StartupLockWaitObserver = () =>
+				{
+					if (Interlocked.Increment(ref lockWaits) >= 2)
+						requestQueued.TrySetResult();
+				},
+			}
+		);
+
+		try
+		{
+			// The first request owns the start, and its token is the one that is canceled; the second one queues behind it on the startup lock.
+			Task<HoverInformation?> startingRequest = provider.GetHoverAsync(
+				filePath: s_filePath,
+				documentText: Content,
+				position,
+				cancellationToken: startingSource.Token
+			);
+
+			await startEntered.Task.WaitAsync(s_longWaitTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+
+			Task<HoverInformation?> queuedRequest = provider.GetHoverAsync(
+				filePath: queuedFilePath,
+				documentText: Content,
+				position,
+				cancellationToken: CancellationToken.None
+			);
+
+			await requestQueued.Task.WaitAsync(s_longWaitTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+
+			startGate.SetResult(true);
+
+			Assert.IsTrue(
+				await TestPolling.ForConditionAsync(() => tracker.CaptureStarted.IsSet, s_longWaitTimeout).ConfigureAwait(false),
+				"The start never reached the workspace snapshot capture."
+			);
+
+			startingSource.Cancel();
+
+			// The capture observes the token, so the owner leaves the startup lock without waiting for the capture to be released.
+			await Assert
+				.ThrowsAsync<OperationCanceledException>(() => startingRequest.WaitAsync(s_longWaitTimeout, TestContext.CancellationToken))
+				.ConfigureAwait(false);
+
+			await queuedRequest.WaitAsync(s_longWaitTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+
+			Assert.AreEqual(LanguageServerFeatureProviderState.Ready, provider.State);
+			Assert.AreEqual(1, client.StartCallCount);
+
+			// The canceled capture left no watcher without a baseline: the queued request started the watcher again.
+			Assert.HasCount(2, watcherFactory.Creations);
+		}
+		finally
+		{
+			startGate.TrySetResult(true);
+			tracker.ReleaseCapture.Set();
 		}
 	}
 

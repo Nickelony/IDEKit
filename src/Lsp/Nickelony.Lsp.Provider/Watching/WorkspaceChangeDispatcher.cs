@@ -129,7 +129,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 	/// <inheritdoc/>
 	public async Task RestoreWorkspaceWatchingAsync(CancellationToken cancellationToken)
 	{
-		await EnsureWorkspaceFileWatcherStartedAsync().ConfigureAwait(false);
+		await EnsureWorkspaceFileWatcherStartedAsync(cancellationToken).ConfigureAwait(false);
 		await ReplayBufferedWorkspaceChangesAsync(cancellationToken).ConfigureAwait(false);
 	}
 
@@ -137,10 +137,14 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 	/// Starts the external workspace watcher of every root when the language-server client is available and captures each root's recovery
 	/// baseline snapshot.
 	/// </summary>
-	internal async Task EnsureWorkspaceFileWatcherStartedAsync()
+	/// <param name="cancellationToken">A token that can cancel the baseline captures.</param>
+	/// <remarks>
+	/// A canceled token stops at the root being captured, and a later call starts the roots that were not reached.
+	/// </remarks>
+	internal async Task EnsureWorkspaceFileWatcherStartedAsync(CancellationToken cancellationToken)
 	{
 		for (int i = 0; i < _watchSupervisors.Length; i++)
-			await _watchSupervisors[i].EnsureWatcherStartedAsync().ConfigureAwait(false);
+			await _watchSupervisors[i].EnsureWatcherStartedAsync(cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <summary>Forwards a coalesced batch of already-normalized external workspace changes to the language server.</summary>
@@ -291,14 +295,14 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 	/// <summary>Starts a rescan of each root whose buffered changes were collapsed, so the server learns what the collapse dropped.</summary>
 	/// <remarks>
 	/// A rescan dispatches through the forwarder, which ensures the connection is started; the replay can run under the startup lock, so each rescan
-	/// runs in the background instead of being awaited there.
+	/// runs in the background instead of being awaited there. A rescan outlives the replay that started it, so only disposal cancels it.
 	/// </remarks>
 	private void StartRequestedRescans()
 	{
 		for (int i = 0; i < _watchSupervisors.Length; i++)
 		{
 			if (Interlocked.Exchange(ref _rescanRequested[i], 0) != 0)
-				_observeBackgroundTask(_watchSupervisors[i].RescanAsync(), $"{_providerDisplayName} workspace rescan");
+				_observeBackgroundTask(_watchSupervisors[i].RescanAsync(_disposal.Token), $"{_providerDisplayName} workspace rescan");
 		}
 	}
 

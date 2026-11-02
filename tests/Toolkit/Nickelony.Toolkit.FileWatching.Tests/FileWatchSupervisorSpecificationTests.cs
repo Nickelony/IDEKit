@@ -53,7 +53,7 @@ public sealed class FileWatchSupervisorSpecificationTests
 
 		using var supervisor = new FileWatchSupervisor(CreateSpecification() with { FileWatcherFactory = watchers.Factory }, hooks);
 
-		await supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
+		await supervisor.EnsureWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
 
 		Assert.AreEqual(FileWatchFailureCodes.StartFailed, Assert.ContainsSingle(failures).Code);
 	}

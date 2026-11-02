@@ -102,18 +102,24 @@ public sealed class FileWatchSupervisor : IDisposable
 	}
 
 	/// <summary>Starts this root's file watcher when the owner enables watching and captures the recovery baseline snapshot.</summary>
+	/// <param name="cancellationToken">A token that can cancel the baseline capture.</param>
 	/// <remarks>
 	/// The initial snapshot capture (a full enumeration of the root folder with file fingerprints)
 	/// is awaited by the caller, so the recovery baseline is in place before the first change can be tracked. It runs on a thread-pool thread
 	/// and outside the supervisor lock, so disposal, failure handling, and the owner's watcher-activity checks stay responsive while it runs.
+	/// A canceled capture disposes the watcher it was started for and leaves the supervisor without one, so the next call starts over and
+	/// captures the baseline.
 	/// </remarks>
-	public async Task EnsureWatcherStartedAsync()
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+	public async Task EnsureWatcherStartedAsync(CancellationToken cancellationToken)
 	{
+		cancellationToken.ThrowIfCancellationRequested();
+
 		IFileWatcher? watcherToDispose = null;
+		IFileWatcher? startedWatcher = null;
 		Exception? startupException = null;
 
 		bool shouldReportFailure = false;
-		bool captureTrackedSnapshot = false;
 
 		lock (_watcherSyncRoot)
 		{
@@ -137,7 +143,7 @@ public sealed class FileWatchSupervisor : IDisposable
 				else
 				{
 					_fileWatcher = watcher;
-					captureTrackedSnapshot = true;
+					startedWatcher = watcher;
 					Interlocked.Exchange(ref _fileWatchFailureReported, 0);
 				}
 			}
@@ -150,8 +156,18 @@ public sealed class FileWatchSupervisor : IDisposable
 		// The capture runs outside the supervisor lock so disposal, failure handling, and the owner's
 		// watcher-activity checks stay responsive, and on a background thread because it enumerates the whole
 		// root folder and fingerprints every watched file.
-		if (captureTrackedSnapshot)
-			await Task.Run(_snapshotTracker.Value.CaptureTrackedSnapshot).ConfigureAwait(false);
+		if (startedWatcher is not null)
+		{
+			try
+			{
+				await Task.Run(() => _snapshotTracker.Value.CaptureTrackedSnapshot(cancellationToken), cancellationToken).ConfigureAwait(false);
+			}
+			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+			{
+				ReleaseWatcherWithoutBaseline(startedWatcher);
+				throw;
+			}
+		}
 
 		DisposeWatcher(watcherToDispose, $"Failed to dispose an unstarted {_displayName} file watcher.");
 
@@ -234,13 +250,14 @@ public sealed class FileWatchSupervisor : IDisposable
 	}
 
 	/// <summary>Captures this root again and dispatches the difference between the tracked snapshot and the files on disk.</summary>
+	/// <param name="cancellationToken">A token that can cancel the capture and is passed to the dispatch of the difference.</param>
 	/// <returns>A task that completes when the difference was dispatched.</returns>
 	/// <remarks>
 	/// The tracked snapshot holds the changes the owner applied after forwarding them, so the difference is what the receiver missed,
 	/// as after a watcher recovery. An owner calls it when it had to drop buffered changes of this root. A supervisor whose watcher
 	/// is not running does nothing, because its recovery or its next start captures the root itself.
 	/// </remarks>
-	public Task RescanAsync()
+	public Task RescanAsync(CancellationToken cancellationToken)
 	{
 		Dictionary<string, FileSnapshotEntry> previousSnapshot;
 
@@ -252,7 +269,7 @@ public sealed class FileWatchSupervisor : IDisposable
 			previousSnapshot = _snapshotTracker.Value.CloneTrackedSnapshot();
 		}
 
-		return RecoverTrackedSnapshotAndReconcileAsync(previousSnapshot);
+		return RecoverTrackedSnapshotAndReconcileAsync(previousSnapshot, cancellationToken);
 	}
 
 	/// <summary>Disposes this root's active watcher.</summary>
@@ -354,7 +371,7 @@ public sealed class FileWatchSupervisor : IDisposable
 			if (replacementWatcherStarted && previousSnapshot is not null)
 			{
 				_observeBackgroundTask(
-					RecoverTrackedSnapshotAndReconcileAsync(previousSnapshot),
+					RecoverTrackedSnapshotAndReconcileAsync(previousSnapshot, CancellationToken.None),
 					$"{_displayName} file watcher recovery reconciliation"
 				);
 			}
@@ -412,29 +429,38 @@ public sealed class FileWatchSupervisor : IDisposable
 	/// recovery or a rescan.
 	/// </summary>
 	/// <param name="previousSnapshot">The tracked snapshot captured before the watcher was replaced or the rescan began.</param>
+	/// <param name="cancellationToken">A token that can cancel the capture and is passed to the dispatch.</param>
 	/// <remarks>
 	/// The capture enumerates the whole root folder and fingerprints every watched file, so it must not run
 	/// on the watcher's failure-notification thread, which also serializes disposal. It runs on a thread-pool thread, mirroring the initial
 	/// capture in <see cref="EnsureWatcherStartedAsync"/>. An owner that was disposed while the recovery was scheduled skips the capture,
 	/// because the tracked snapshot has no readers then.
 	/// </remarks>
-	private async Task RecoverTrackedSnapshotAndReconcileAsync(Dictionary<string, FileSnapshotEntry> previousSnapshot)
+	private async Task RecoverTrackedSnapshotAndReconcileAsync(
+		Dictionary<string, FileSnapshotEntry> previousSnapshot,
+		CancellationToken cancellationToken
+	)
 	{
 		if (_isDisposed())
 			return;
 
-		Dictionary<string, FileSnapshotEntry> currentSnapshot = await Task.Run(_snapshotTracker.Value.ReplaceTrackedSnapshotWithCurrent)
+		Dictionary<string, FileSnapshotEntry> currentSnapshot = await Task.Run(
+				_snapshotTracker.Value.ReplaceTrackedSnapshotWithCurrent,
+				cancellationToken
+			)
 			.ConfigureAwait(false);
 
-		await ReconcileSnapshotAsync(previousSnapshot, currentSnapshot).ConfigureAwait(false);
+		await ReconcileSnapshotAsync(previousSnapshot, currentSnapshot, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <summary>Replays the tracked file delta between an earlier tracked snapshot and a fresh capture.</summary>
 	/// <param name="previousSnapshot">The tracked snapshot captured before the watcher was replaced or the rescan began.</param>
 	/// <param name="currentSnapshot">The fresh snapshot captured afterwards.</param>
+	/// <param name="cancellationToken">A token that is passed to the dispatch.</param>
 	private async Task ReconcileSnapshotAsync(
 		Dictionary<string, FileSnapshotEntry> previousSnapshot,
-		Dictionary<string, FileSnapshotEntry> currentSnapshot
+		Dictionary<string, FileSnapshotEntry> currentSnapshot,
+		CancellationToken cancellationToken
 	)
 	{
 		if (_isDisposed())
@@ -452,7 +478,7 @@ public sealed class FileWatchSupervisor : IDisposable
 			RootFolderPath
 		);
 
-		await _dispatchAsync(this, batch, CancellationToken.None).ConfigureAwait(false);
+		await _dispatchAsync(this, batch, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <summary>
@@ -486,6 +512,24 @@ public sealed class FileWatchSupervisor : IDisposable
 		}
 
 		return startResult.Succeeded;
+	}
+
+	/// <summary>Disposes a watcher whose baseline capture was canceled, unless a recovery already replaced it.</summary>
+	/// <param name="watcher">The watcher the canceled start created.</param>
+	private void ReleaseWatcherWithoutBaseline(IFileWatcher watcher)
+	{
+		IFileWatcher? watcherToDispose = null;
+
+		lock (_watcherSyncRoot)
+		{
+			if (ReferenceEquals(_fileWatcher, watcher))
+			{
+				_fileWatcher = null;
+				watcherToDispose = watcher;
+			}
+		}
+
+		DisposeWatcher(watcherToDispose, $"Failed to dispose a {_displayName} file watcher after its start was canceled.");
 	}
 
 	private void DisposeWatcher(IFileWatcher? watcher, string message)

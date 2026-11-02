@@ -70,7 +70,8 @@ A `FileWatchSupervisor` owns the watcher and the tracked snapshot of one root fo
 watcher stays inside the root.
 
 1. `EnsureWatcherStartedAsync` starts the watcher when the owner enables watching, and captures the baseline
-   snapshot outside the supervisor lock, so disposal and failure handling stay responsive.
+   snapshot outside the supervisor lock, so disposal and failure handling stay responsive. A canceled token stops
+   the capture and disposes the watcher it started, so the next call starts over and captures the baseline.
 2. `HandleWatcherFailure` replaces a failed watcher: it clones the tracked snapshot, starts a replacement, and then
    captures a fresh snapshot on a background thread and dispatches the delta between the two. A failure callback
    for a watcher that was already replaced is stale and ignored.
@@ -94,7 +95,7 @@ The owner also keeps the recovery baseline current:
 - **`ApplyTrackedChanges`.** The owner passes each forwarded batch to it. Without the call, a recovery replays every
   change since the start, because the tracked snapshot never moves.
 - **`RescanAsync`.** The owner calls it after it dropped buffered changes of the root, and the supervisor dispatches
-  what the tracked snapshot lacks.
+  what the tracked snapshot lacks. Its token cancels the capture and reaches the dispatch.
 - **`IsWatcherActive`.** An owner with nested roots reads it to forward a subtree through the outer watcher while the
   root's own watcher is inactive.
 
@@ -173,7 +174,7 @@ var supervisor = new FileWatchSupervisor(
         ObserveBackgroundTask = (task, description) => _ = LogFaultAsync(task, description),
     });
 
-await supervisor.EnsureWatcherStartedAsync();
+await supervisor.EnsureWatcherStartedAsync(lifetime);
 ```
 
 ## Limitations

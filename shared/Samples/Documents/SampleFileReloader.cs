@@ -81,7 +81,7 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 		);
 
 		_supervisors.Add(supervisor);
-		await supervisor.EnsureWatcherStartedAsync();
+		await supervisor.EnsureWatcherStartedAsync(_lifetime.Token);
 
 		if (!supervisor.IsWatcherActive)
 			throw new IOException($"{folder} could not be watched: {startFailure?.Code ?? "the folder is missing"}.", startFailure?.Exception);

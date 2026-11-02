@@ -296,6 +296,8 @@ A start runs these phases in order, and each member documents the state it fence
 A caller writes provider state only for an attempt it owns, which begins after the join check, where the caller
 enters the `Starting` state. A caller canceled earlier writes nothing, so a start that completed while it waited
 stays ready. A canceled owner marks the provider unavailable unless its own start had already completed.
+Restoring workspace watching observes the start's token, so an owner canceled during the baseline snapshot capture
+releases the lock, and the next restore starts the watcher and the capture again.
 
 A restart reopens every tracked document itself instead of waiting for each document's next request, because
 the server pushes diagnostics for open documents that no request touches. The next start resumes an interrupted

@@ -40,7 +40,7 @@ public sealed class FileSnapshotTrackerTests
 			File.WriteAllText(deletedFilePath, "return 2");
 
 			FileSnapshotTracker tracker = CreateTracker(rootFolder);
-			tracker.CaptureTrackedSnapshot();
+			tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
 			Dictionary<string, FileSnapshotEntry> previousSnapshot = tracker.CloneTrackedSnapshot();
 
 			File.WriteAllText(changedFilePath, "return 123456");
@@ -80,7 +80,7 @@ public sealed class FileSnapshotTrackerTests
 			File.WriteAllText(existingFilePath, "return 1");
 
 			FileSnapshotTracker tracker = CreateTracker(rootFolder);
-			tracker.CaptureTrackedSnapshot();
+			tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
 			Dictionary<string, FileSnapshotEntry> previousSnapshot = tracker.CloneTrackedSnapshot();
 			var currentSnapshot = new Dictionary<string, FileSnapshotEntry>(StringComparer.OrdinalIgnoreCase);
 
@@ -110,7 +110,7 @@ public sealed class FileSnapshotTrackerTests
 			DateTime baselineWriteTime = File.GetLastWriteTimeUtc(changedFilePath);
 
 			FileSnapshotTracker tracker = CreateTracker(rootFolder);
-			tracker.CaptureTrackedSnapshot();
+			tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
 			Dictionary<string, FileSnapshotEntry> previousSnapshot = tracker.CloneTrackedSnapshot();
 
 			File.WriteAllText(changedFilePath, "return 2");
@@ -156,7 +156,7 @@ public sealed class FileSnapshotTrackerTests
 			DateTime baselineWriteTime = File.GetLastWriteTimeUtc(changedFilePath);
 
 			FileSnapshotTracker tracker = CreateTracker(rootFolder);
-			tracker.CaptureTrackedSnapshot();
+			tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
 			Dictionary<string, FileSnapshotEntry> previousSnapshot = tracker.CloneTrackedSnapshot();
 
 			File.WriteAllText(changedFilePath, new string(changedContent));
@@ -190,7 +190,7 @@ public sealed class FileSnapshotTrackerTests
 			Directory.CreateDirectory(scriptsDirectoryPath);
 
 			FileSnapshotTracker tracker = CreateTracker(rootFolder);
-			tracker.CaptureTrackedSnapshot();
+			tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
 
 			File.WriteAllText(createdFilePath, "return 1");
 			string normalizedCreatedFilePath = LocalPath.Normalize(createdFilePath);
@@ -258,7 +258,7 @@ public sealed class FileSnapshotTrackerTests
 				}
 			);
 
-			tracker.CaptureTrackedSnapshot();
+			tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
 
 			File.WriteAllText(firstFilePath, "return 2");
 			File.WriteAllText(secondFilePath, "return 2");
@@ -318,7 +318,7 @@ public sealed class FileSnapshotTrackerTests
 			File.WriteAllText(secondFilePath, "return 2");
 
 			FileSnapshotTracker tracker = CreateTracker(rootFolder);
-			tracker.CaptureTrackedSnapshot();
+			tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
 
 			Dictionary<string, FileSnapshotEntry> snapshot = tracker.CloneTrackedSnapshot();
 
@@ -348,7 +348,7 @@ public sealed class FileSnapshotTrackerTests
 			File.SetAttributes(hiddenFilePath, File.GetAttributes(hiddenFilePath) | FileAttributes.Hidden);
 
 			FileSnapshotTracker tracker = CreateTracker(rootFolder);
-			tracker.CaptureTrackedSnapshot();
+			tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
 
 			// The file-system watcher observes hidden files, so capture must include them or recovery could never
 			// reconcile a hidden watched file after an outage.
@@ -376,7 +376,7 @@ public sealed class FileSnapshotTrackerTests
 			File.CreateSymbolicLink(linkFilePath, targetFilePath);
 
 			FileSnapshotTracker tracker = CreateTracker(rootFolder);
-			tracker.CaptureTrackedSnapshot();
+			tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
 
 			Dictionary<string, FileSnapshotEntry> snapshot = tracker.CloneTrackedSnapshot();
 
@@ -405,7 +405,7 @@ public sealed class FileSnapshotTrackerTests
 		string rootFolder = Path.Combine(Path.GetTempPath(), "SnapshotMissingRoot_" + Guid.NewGuid().ToString("N"));
 
 		FileSnapshotTracker tracker = CreateTracker(rootFolder);
-		tracker.CaptureTrackedSnapshot();
+		tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
 
 		Assert.IsEmpty(tracker.CloneTrackedSnapshot());
 	}
@@ -437,13 +437,13 @@ public sealed class FileSnapshotTrackerTests
 				{
 					BeforeSnapshotVersionRead = () =>
 					{
-						tracker.CaptureTrackedSnapshot();
+						tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
 						File.WriteAllText(changedFilePath, "return 22222");
 					},
 				}
 			);
 
-			tracker.CaptureTrackedSnapshot();
+			tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
 
 			tracker.ApplyChanges([new FileChange(normalizedChangedFilePath, FileChangeKind.Changed)]);
 
@@ -491,12 +491,12 @@ public sealed class FileSnapshotTrackerTests
 				}
 			);
 
-			tracker.CaptureTrackedSnapshot();
+			tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
 
 			// While the capture walks, the file changes and an apply commits the newer observation. The capture
 			// read the older state; the apply's commit is newer by ticket order and must survive the replacement.
 			Volatile.Write(ref captureHookEnabled, true);
-			tracker.CaptureTrackedSnapshot();
+			tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
 
 			Assert.AreEqual(12, tracker.CloneTrackedSnapshot()[normalizedChangedFilePath].Length);
 		}
@@ -522,7 +522,7 @@ public sealed class FileSnapshotTrackerTests
 			File.CreateSymbolicLink(linkFilePath, targetFilePath);
 
 			FileSnapshotTracker tracker = CreateTracker(rootFolder);
-			tracker.CaptureTrackedSnapshot();
+			tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
 
 			string normalizedLinkPath = LocalPath.Normalize(linkFilePath);
 			tracker.ApplyChanges([new FileChange(normalizedLinkPath, FileChangeKind.Changed)]);
@@ -588,7 +588,7 @@ public sealed class FileSnapshotTrackerTests
 				File.WriteAllText(Path.Combine(scriptsDirectoryPath, "file" + i + ".txt"), "return " + i);
 
 			FileSnapshotTracker tracker = CreateTracker(rootFolder);
-			tracker.CaptureTrackedSnapshot();
+			tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
 
 			using var startGate = new ManualResetEventSlim(false);
 
@@ -714,6 +714,60 @@ public sealed class FileSnapshotTrackerTests
 	}
 
 	[TestMethod]
+	public void CaptureTrackedSnapshot_WithACanceledToken_ThrowsAndKeepsTheTrackedSnapshot()
+	{
+		using var folder = new TemporaryDirectory("SnapshotCanceledCapture_");
+		using var source = new CancellationTokenSource();
+
+		File.WriteAllText(Path.Combine(folder.Path, "first.txt"), "return 1");
+
+		FileSnapshotTracker tracker = CreateTracker(folder.Path);
+
+		tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
+
+		File.WriteAllText(Path.Combine(folder.Path, "second.txt"), "return 2");
+		source.Cancel();
+
+		Assert.ThrowsExactly<OperationCanceledException>(() => tracker.CaptureTrackedSnapshot(source.Token));
+
+		Assert.AreEqual(LocalPath.Normalize(Path.Combine(folder.Path, "first.txt")), Assert.ContainsSingle(tracker.CloneTrackedSnapshot().Keys));
+	}
+
+	[TestMethod]
+	public void CaptureTrackedSnapshot_WhenTheWalkIsCanceled_DoesNotLeakTheInFlightTicket()
+	{
+		using var folder = new TemporaryDirectory("SnapshotCaptureTicketLeak_");
+
+		string filePath = Path.Combine(folder.Path, "tracked.txt");
+		File.WriteAllText(filePath, "return 1");
+
+		string normalizedFilePath = LocalPath.Normalize(filePath);
+		int captureAttempts = 0;
+
+		// A capture that ends after it claimed its ticket must release it: a leaked low ticket keeps the in-flight floor
+		// from ever draining, so the per-path commit markers would never be pruned.
+		FileSnapshotTracker tracker = CreateTracker(
+			folder.Path,
+
+			new FileSnapshotTrackerTestHooks
+			{
+				BeforeCapturePublish = () =>
+				{
+					if (Interlocked.Increment(ref captureAttempts) == 1)
+						throw new OperationCanceledException();
+				},
+			}
+		);
+
+		Assert.ThrowsExactly<OperationCanceledException>(() => tracker.CaptureTrackedSnapshot(TestContext.CancellationToken));
+
+		File.WriteAllText(filePath, "return 2");
+		tracker.ApplyChanges([new FileChange(normalizedFilePath, FileChangeKind.Created)]);
+
+		Assert.AreEqual(0, tracker.LastCommittedApplyTicketCount);
+	}
+
+	[TestMethod]
 	public void CaptureTrackedSnapshot_WhenRootIsAbsent_KeepsThePreviousSnapshot()
 	{
 		var folder = new TemporaryDirectory("SnapshotMissingRoot_");
@@ -728,7 +782,7 @@ public sealed class FileSnapshotTrackerTests
 			File.WriteAllText(trackedFilePath, "return 1");
 
 			FileSnapshotTracker tracker = CreateTracker(rootFolder);
-			tracker.CaptureTrackedSnapshot();
+			tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
 
 			// A capture against a briefly-missing root must not install an empty snapshot; the previous capture
 			// survives, so the later delta does not report every file as created.
@@ -772,7 +826,7 @@ public sealed class FileSnapshotTrackerTests
 				[new FileWatchSpecification("myconfig.json", IncludeSubdirectories: true)]
 			);
 
-			tracker.CaptureTrackedSnapshot();
+			tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
 
 			Dictionary<string, FileSnapshotEntry> snapshot = tracker.CloneTrackedSnapshot();
 

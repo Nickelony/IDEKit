@@ -127,8 +127,8 @@ public sealed class FileWatchSupervisorTests
 
 		StubFileWatcher watcher = fixture.EnqueueWatcher();
 
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.AreEqual(fixture.Root, Assert.ContainsSingle(fixture.Watchers.Creations).RootFolderPath);
 		Assert.AreEqual(1, watcher.StartCount);
@@ -141,7 +141,7 @@ public sealed class FileWatchSupervisorTests
 	{
 		using var fixture = new TestHost();
 
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		(string root, IReadOnlyList<FileWatchSpecification> specifications) = Assert.ContainsSingle(fixture.TrackerCreations);
 
@@ -154,7 +154,7 @@ public sealed class FileWatchSupervisorTests
 	{
 		using var fixture = new TestHost(isEnabled: false);
 
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.IsEmpty(fixture.Watchers.Creations);
 		Assert.IsFalse(fixture.Supervisor.IsWatcherActive);
@@ -166,7 +166,7 @@ public sealed class FileWatchSupervisorTests
 	{
 		using var fixture = new TestHost(root: string.Empty);
 
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.IsEmpty(fixture.Watchers.Creations);
 		Assert.IsFalse(fixture.Supervisor.IsWatcherActive);
@@ -179,7 +179,7 @@ public sealed class FileWatchSupervisorTests
 
 		fixture.IsDisposed = true;
 
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.IsEmpty(fixture.Watchers.Creations);
 		Assert.IsFalse(fixture.Supervisor.IsWatcherActive);
@@ -192,7 +192,7 @@ public sealed class FileWatchSupervisorTests
 
 		StubFileWatcher watcher = fixture.EnqueueWatcher(TestHost.FailingWatcher());
 
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		FileWatchFailure failure = Assert.ContainsSingle(fixture.Failures);
 
@@ -215,7 +215,7 @@ public sealed class FileWatchSupervisorTests
 
 		fixture.Watchers.EnqueueFailure(fixture.Root, new InvalidOperationException("The factory failed."));
 
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.AreEqual(FileWatchFailureCodes.StartFailed, Assert.ContainsSingle(fixture.Failures).Code);
 		Assert.AreEqual("The factory failed.", Assert.ContainsSingle(fixture.Logger.Entries).ExceptionMessage);
@@ -229,7 +229,7 @@ public sealed class FileWatchSupervisorTests
 
 		StubFileWatcher watcher = fixture.EnqueueWatcher(TestHost.FailingWatcher(FileWatcherStartOutcome.RootFolderMissing));
 
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.IsEmpty(fixture.Failures);
 		Assert.IsEmpty(fixture.Logger.Entries);
@@ -247,7 +247,7 @@ public sealed class FileWatchSupervisorTests
 		watcher.DisposeException = new IOException("The dispose failed.");
 		fixture.EnqueueWatcher(watcher);
 
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		RecordingLogger.LogEntry entry = Assert.ContainsSingle(fixture.Logger.Entries);
 
@@ -264,8 +264,8 @@ public sealed class FileWatchSupervisorTests
 		fixture.EnqueueWatcher(TestHost.FailingWatcher());
 		fixture.EnqueueWatcher(TestHost.FailingWatcher());
 
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.HasCount(2, fixture.Watchers.Creations);
 		Assert.ContainsSingle(fixture.Failures);
@@ -282,8 +282,8 @@ public sealed class FileWatchSupervisorTests
 
 		fixture.EnqueueWatcher(TestHost.FailingWatcher());
 
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.ContainsSingle(fixture.Failures);
 
@@ -302,7 +302,7 @@ public sealed class FileWatchSupervisorTests
 		fixture.EnqueueWatcher(watcher);
 		fixture.EnqueueWatcher();
 
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.ContainsSingle(fixture.Watchers.Creations);
 		Assert.ContainsSingle(fixture.Failures);
@@ -323,7 +323,7 @@ public sealed class FileWatchSupervisorTests
 			releaseCapture.Wait(TestContext.CancellationToken);
 		};
 
-		Task ensure = fixture.Supervisor.EnsureWatcherStartedAsync();
+		Task ensure = fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken);
 
 		Assert.IsTrue(captureEntered.Wait(TestPolling.DefaultTimeout, TestContext.CancellationToken));
 
@@ -339,12 +339,67 @@ public sealed class FileWatchSupervisorTests
 	}
 
 	[TestMethod]
+	public async Task EnsureWatcherStartedAsync_WhenTheTokenIsCanceledDuringTheCapture_DisposesTheWatcherAndTheNextCallStartsOver()
+	{
+		using var fixture = new TestHost();
+		using var captureEntered = new ManualResetEventSlim();
+		using var source = new CancellationTokenSource();
+
+		StubFileWatcher canceledWatcher = fixture.EnqueueWatcher();
+		StubFileWatcher replacementWatcher = fixture.EnqueueWatcher();
+
+		fixture.Tracker.OnCapture = () =>
+		{
+			captureEntered.Set();
+
+			// A capture that observes its token ends as soon as the token is canceled.
+			fixture.Tracker.CaptureToken.WaitHandle.WaitOne(TestPolling.DefaultTimeout);
+			fixture.Tracker.CaptureToken.ThrowIfCancellationRequested();
+		};
+
+		Task canceledStart = fixture.Supervisor.EnsureWatcherStartedAsync(source.Token);
+
+		Assert.IsTrue(captureEntered.Wait(TestPolling.DefaultTimeout, TestContext.CancellationToken));
+
+		await source.CancelAsync().ConfigureAwait(false);
+
+		await Assert.ThrowsAsync<OperationCanceledException>(() => canceledStart.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken));
+
+		Assert.AreEqual(1, canceledWatcher.DisposeCount);
+		Assert.IsFalse(fixture.Supervisor.IsWatcherActive);
+
+		fixture.Tracker.OnCapture = null;
+
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.IsTrue(fixture.Supervisor.IsWatcherActive);
+		Assert.AreEqual(1, replacementWatcher.StartCount);
+		Assert.AreEqual(2, fixture.Tracker.CaptureCount);
+		Assert.IsEmpty(fixture.Failures);
+	}
+
+	[TestMethod]
+	public async Task EnsureWatcherStartedAsync_WithACanceledToken_StartsNothing()
+	{
+		using var fixture = new TestHost();
+		using var source = new CancellationTokenSource();
+
+		await source.CancelAsync().ConfigureAwait(false);
+
+		await Assert.ThrowsAsync<OperationCanceledException>(() => fixture.Supervisor.EnsureWatcherStartedAsync(source.Token));
+
+		Assert.IsEmpty(fixture.Watchers.Creations);
+		Assert.AreEqual(0, fixture.Tracker.CaptureCount);
+		Assert.IsFalse(fixture.Supervisor.IsWatcherActive);
+	}
+
+	[TestMethod]
 	public async Task Watcher_ForwardsItsBatchesToTheDispatchCallbackNamingTheSupervisor()
 	{
 		using var fixture = new TestHost();
 		using var cancellation = new CancellationTokenSource();
 
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		var batch = new FileChangeBatch([new FileChange(TestPaths.Script("a.test"), FileChangeKind.Changed)]);
 
@@ -365,7 +420,7 @@ public sealed class FileWatchSupervisorTests
 		StubFileWatcher failed = fixture.EnqueueWatcher();
 		StubFileWatcher replacement = fixture.EnqueueWatcher();
 
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		fixture.Supervisor.HandleWatcherFailure(failed, new IOException("The watcher died."));
 
@@ -389,7 +444,7 @@ public sealed class FileWatchSupervisorTests
 
 		fixture.EnqueueWatcher();
 
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.ContainsSingle(fixture.Watchers.Creations).OnWatcherFailed(failed, null);
 
@@ -413,7 +468,7 @@ public sealed class FileWatchSupervisorTests
 
 		StubFileWatcher failed = fixture.EnqueueWatcher();
 
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		fixture.Supervisor.HandleWatcherFailure(failed, new IOException("The watcher died."));
 
@@ -456,8 +511,8 @@ public sealed class FileWatchSupervisorTests
 
 		StubFileWatcher watcher = fixture.EnqueueWatcher();
 
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
-		await fixture.Supervisor.RescanAsync().ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
+		await fixture.Supervisor.RescanAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		DispatchCall call = Assert.ContainsSingle(fixture.Dispatches);
 
@@ -474,13 +529,31 @@ public sealed class FileWatchSupervisorTests
 	}
 
 	[TestMethod]
+	public async Task RescanAsync_PassesItsTokenToTheDispatch()
+	{
+		using var fixture = new TestHost();
+		using var source = new CancellationTokenSource();
+
+		fixture.Tracker.CurrentSnapshot = new Dictionary<string, FileSnapshotEntry> { [TestPaths.Script("created.test")] = s_entry };
+
+		fixture.EnqueueWatcher();
+
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
+		await fixture.Supervisor.RescanAsync(source.Token).ConfigureAwait(false);
+
+		DispatchCall call = Assert.ContainsSingle(fixture.Dispatches);
+
+		Assert.AreEqual(source.Token, call.CancellationToken);
+	}
+
+	[TestMethod]
 	public async Task RescanAsync_WithoutARunningWatcher_DoesNothing()
 	{
 		using var fixture = new TestHost();
 
 		fixture.Tracker.CurrentSnapshot = new Dictionary<string, FileSnapshotEntry> { [TestPaths.Script("created.test")] = s_entry };
 
-		await fixture.Supervisor.RescanAsync().ConfigureAwait(false);
+		await fixture.Supervisor.RescanAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.IsEmpty(fixture.Dispatches);
 		Assert.AreEqual(0, fixture.Tracker.CloneCount);
@@ -502,7 +575,7 @@ public sealed class FileWatchSupervisorTests
 
 		StubFileWatcher failed = fixture.EnqueueWatcher();
 
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		fixture.Supervisor.HandleWatcherFailure(failed, new IOException("The watcher died."));
 
@@ -526,7 +599,7 @@ public sealed class FileWatchSupervisorTests
 
 		StubFileWatcher failed = fixture.EnqueueWatcher();
 
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		fixture.Supervisor.HandleWatcherFailure(failed, new IOException("The watcher died."));
 
@@ -548,7 +621,7 @@ public sealed class FileWatchSupervisorTests
 
 		StubFileWatcher failed = fixture.EnqueueWatcher();
 
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		fixture.Supervisor.HandleWatcherFailure(failed, new IOException("The watcher died."));
 
@@ -576,7 +649,7 @@ public sealed class FileWatchSupervisorTests
 
 		StubFileWatcher failed = fixture.EnqueueWatcher();
 
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		fixture.Supervisor.HandleWatcherFailure(failed, new IOException("The watcher died."));
 
@@ -597,7 +670,7 @@ public sealed class FileWatchSupervisorTests
 		StubFileWatcher failed = fixture.EnqueueWatcher();
 		StubFileWatcher replacement = fixture.EnqueueWatcher();
 
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		fixture.Supervisor.HandleWatcherFailure(failed, new IOException("The watcher died."));
 		fixture.Supervisor.HandleWatcherFailure(failed, new IOException("The watcher died again."));
@@ -615,7 +688,7 @@ public sealed class FileWatchSupervisorTests
 
 		StubFileWatcher watcher = fixture.EnqueueWatcher();
 
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		fixture.IsDisposed = true;
 		fixture.Supervisor.HandleWatcherFailure(watcher, new IOException("The watcher died."));
@@ -636,7 +709,7 @@ public sealed class FileWatchSupervisorTests
 
 		fixture.EnqueueWatcher(TestHost.FailingWatcher());
 
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		fixture.Supervisor.HandleWatcherFailure(failed, new IOException("The watcher died."));
 
@@ -662,7 +735,7 @@ public sealed class FileWatchSupervisorTests
 
 		StubFileWatcher failed = fixture.EnqueueWatcher();
 
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		fixture.Watchers.EnqueueFailure(fixture.Root, new InvalidOperationException("The factory failed."));
 		fixture.Supervisor.HandleWatcherFailure(failed, new IOException("The watcher died."));
@@ -681,7 +754,7 @@ public sealed class FileWatchSupervisorTests
 		StubFileWatcher failed = fixture.EnqueueWatcher();
 		StubFileWatcher replacement = fixture.EnqueueWatcher(TestHost.FailingWatcher(FileWatcherStartOutcome.RootFolderMissing));
 
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		fixture.Supervisor.HandleWatcherFailure(failed, new IOException("The watcher died."));
 
@@ -703,7 +776,7 @@ public sealed class FileWatchSupervisorTests
 		fixture.EnqueueWatcher(replacement);
 		fixture.EnqueueWatcher();
 
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		fixture.Supervisor.HandleWatcherFailure(failed, new IOException("The watcher died."));
 
@@ -726,7 +799,7 @@ public sealed class FileWatchSupervisorTests
 
 		fixture.EnqueueWatcher(TestHost.FailingWatcher());
 
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		fixture.Supervisor.HandleWatcherFailure(first, new IOException("The watcher died."));
 
@@ -774,7 +847,7 @@ public sealed class FileWatchSupervisorTests
 
 		StubFileWatcher watcher = fixture.EnqueueWatcher();
 
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		fixture.Supervisor.Dispose();
 		fixture.Supervisor.Dispose();
@@ -790,7 +863,7 @@ public sealed class FileWatchSupervisorTests
 
 		StubFileWatcher watcher = fixture.EnqueueWatcher(new StubFileWatcher { DisposeException = new IOException("The dispose failed.") });
 
-		await fixture.Supervisor.EnsureWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		fixture.Supervisor.Dispose();
 

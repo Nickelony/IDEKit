@@ -833,7 +833,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceWatchingTests
 
 		public ManualResetEventSlim ReleaseCapture { get; } = new(false);
 
-		public void CaptureTrackedSnapshot() { }
+		public void CaptureTrackedSnapshot(CancellationToken cancellationToken) { }
 
 		public Dictionary<string, FileSnapshotEntry> CloneTrackedSnapshot() => new(LocalPathComparisonPolicy.ForCurrentPlatform.Comparer);
 

@@ -130,7 +130,7 @@ public sealed class WorkspaceChangeDispatcherTests
 	{
 		using var fixture = new TestHost([s_rootA, s_rootB]);
 
-		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
 
 		Assert.AreSequenceEqual([s_rootA, s_rootB], [.. fixture.Watchers.Creations.Select(creation => creation.RootFolderPath)]);
 		Assert.AreEqual(1, fixture.TrackerFor(s_rootA).CaptureCount);
@@ -142,7 +142,7 @@ public sealed class WorkspaceChangeDispatcherTests
 	{
 		using var fixture = new TestHost([s_rootA, s_rootB], hasWatchSpecifications: false);
 
-		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
 
 		Assert.IsEmpty(fixture.Watchers.Creations);
 	}
@@ -154,7 +154,7 @@ public sealed class WorkspaceChangeDispatcherTests
 
 		FileChange change = Change(s_rootA, "a.test", FileChangeKind.Created);
 
-		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
 		await fixture.DeliverAsync(s_rootA, change).ConfigureAwait(false);
 
 		Assert.AreEqual(1, fixture.ForwardedBatchCount);
@@ -170,7 +170,7 @@ public sealed class WorkspaceChangeDispatcherTests
 		FileChange own = Change(s_rootA, "own.test");
 		FileChange foreign = Change(s_rootB, "foreign.test");
 
-		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
 		await fixture.DeliverAsync(s_rootA, own, foreign).ConfigureAwait(false);
 
 		Assert.AreSequenceEqual([Uri(own)], [.. fixture.ForwardedUris()]);
@@ -187,7 +187,7 @@ public sealed class WorkspaceChangeDispatcherTests
 
 		FileChange nestedChange = Change(s_nestedRoot, "nested.test");
 
-		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
 		await fixture.DeliverAsync(s_rootA, nestedChange).ConfigureAwait(false);
 
 		Assert.AreEqual(0, fixture.ForwardedBatchCount);
@@ -213,7 +213,7 @@ public sealed class WorkspaceChangeDispatcherTests
 			new StubFileWatcher { StartResult = new FileWatcherStartResult(FileWatcherStartOutcome.StartupFailed, null) }
 		);
 
-		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
 		await fixture.DeliverAsync(s_rootA, nestedChange).ConfigureAwait(false);
 
 		Assert.AreSequenceEqual([Uri(nestedChange)], [.. fixture.ForwardedUris()]);
@@ -228,7 +228,7 @@ public sealed class WorkspaceChangeDispatcherTests
 
 		FileChange outside = Change(s_rootB, "outside.test");
 
-		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
 		await fixture.DeliverAsync(s_rootA, outside).ConfigureAwait(false);
 
 		Assert.AreSequenceEqual([Uri(outside)], [.. fixture.ForwardedUris()]);
@@ -240,7 +240,7 @@ public sealed class WorkspaceChangeDispatcherTests
 	{
 		using var fixture = new TestHost();
 
-		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
 
 		fixture.HasClient = false;
 
@@ -255,7 +255,7 @@ public sealed class WorkspaceChangeDispatcherTests
 	{
 		using var fixture = new TestHost();
 
-		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
 
 		fixture.Disposal.Signal();
 
@@ -270,7 +270,7 @@ public sealed class WorkspaceChangeDispatcherTests
 	{
 		using var fixture = new TestHost();
 
-		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
 		await fixture.DeliverAsync(s_rootA).ConfigureAwait(false);
 
 		Assert.AreEqual(0, fixture.ForwardedBatchCount);
@@ -285,7 +285,7 @@ public sealed class WorkspaceChangeDispatcherTests
 
 		fixture.Client.SendNotificationHandler = static (_, _, _) => Task.FromException(new IOException("The connection is down."));
 
-		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
 		await fixture.DeliverAsync(s_rootA, change).ConfigureAwait(false);
 
 		Assert.AreEqual(0, fixture.ForwardedBatchCount);
@@ -314,7 +314,7 @@ public sealed class WorkspaceChangeDispatcherTests
 
 		fixture.Client.SendNotificationHandler = static (_, _, _) => Task.FromException(new InvalidOperationException("The protocol was violated."));
 
-		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
 		await fixture.DeliverAsync(s_rootA, change).ConfigureAwait(false);
 
 		fixture.Client.SendNotificationHandler = null;
@@ -339,7 +339,7 @@ public sealed class WorkspaceChangeDispatcherTests
 
 		fixture.EnsureConnectionStarted = static _ => Task.FromResult(false);
 
-		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
 		await fixture.DeliverAsync(s_rootA, change).ConfigureAwait(false);
 
 		Assert.AreEqual(0, fixture.ForwardedBatchCount);
@@ -361,7 +361,7 @@ public sealed class WorkspaceChangeDispatcherTests
 
 		fixture.EnsureConnectionStarted = static _ => Task.FromResult(false);
 
-		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
 		await fixture.DeliverAsync(s_rootA, change).ConfigureAwait(false);
 
 		fixture.HasClient = false;
@@ -387,7 +387,7 @@ public sealed class WorkspaceChangeDispatcherTests
 
 		fixture.EnsureConnectionStarted = static _ => Task.FromResult(false);
 
-		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
 		await fixture.DeliverAsync(s_rootA, inA).ConfigureAwait(false);
 		await fixture.DeliverAsync(s_rootB, inB).ConfigureAwait(false);
 
@@ -412,7 +412,7 @@ public sealed class WorkspaceChangeDispatcherTests
 
 		fixture.EnsureConnectionStarted = static _ => Task.FromResult(false);
 
-		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
 		await fixture.DeliverAsync(s_rootB, inB).ConfigureAwait(false);
 		await fixture.DeliverAsync(s_rootA, inA).ConfigureAwait(false);
 
@@ -438,7 +438,7 @@ public sealed class WorkspaceChangeDispatcherTests
 	{
 		using var fixture = new TestHost();
 
-		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
 		await fixture.Dispatcher.ReplayBufferedWorkspaceChangesAsync(CancellationToken.None).ConfigureAwait(false);
 
 		Assert.AreEqual(0, fixture.ForwardedBatchCount);
@@ -452,7 +452,7 @@ public sealed class WorkspaceChangeDispatcherTests
 		StubFileWatcher watcherA = fixture.Watchers.Enqueue(s_rootA, new StubFileWatcher());
 		StubFileWatcher watcherB = fixture.Watchers.Enqueue(s_rootB, new StubFileWatcher());
 
-		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync().ConfigureAwait(false);
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
 
 		fixture.Dispatcher.Dispose();
 

@@ -37,6 +37,9 @@ internal sealed class RecordingFileSnapshotTracker : IFileSnapshotTracker
 	/// <summary>An action that runs inside <see cref="ReplaceTrackedSnapshotWithCurrent"/>, so a test can hold the recovery capture open.</summary>
 	public Action? OnReplace { get; set; }
 
+	/// <summary>The token of the latest <see cref="CaptureTrackedSnapshot"/> call, so <see cref="OnCapture"/> can observe it.</summary>
+	public CancellationToken CaptureToken { get; private set; }
+
 	/// <summary>A stable snapshot of the changes passed to <see cref="ApplyChanges"/>, in call order.</summary>
 	public IReadOnlyList<FileChange> AppliedChanges
 	{
@@ -48,9 +51,10 @@ internal sealed class RecordingFileSnapshotTracker : IFileSnapshotTracker
 	}
 
 	/// <inheritdoc/>
-	public void CaptureTrackedSnapshot()
+	public void CaptureTrackedSnapshot(CancellationToken cancellationToken)
 	{
 		Interlocked.Increment(ref CaptureCount);
+		CaptureToken = cancellationToken;
 		OnCapture?.Invoke();
 	}
 

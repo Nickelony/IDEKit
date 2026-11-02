@@ -90,8 +90,10 @@ internal sealed class FileSnapshotWalker
 	internal bool RootExists() => Directory.Exists(_rootFolderPath);
 
 	/// <summary>Walks the root folder and reads every file that a watch specification selects.</summary>
+	/// <param name="cancellationToken">A token that can cancel the walk. It is observed before each file is read.</param>
 	/// <returns>A new snapshot, keyed by normalized path; empty when the root does not exist.</returns>
-	internal Dictionary<string, FileSnapshotEntry> Walk()
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+	internal Dictionary<string, FileSnapshotEntry> Walk(CancellationToken cancellationToken)
 	{
 		var snapshot = new Dictionary<string, FileSnapshotEntry>(_pathComparison.Comparer);
 
@@ -99,7 +101,7 @@ internal sealed class FileSnapshotWalker
 			return snapshot;
 
 		for (int i = 0; i < _watchSpecifications.Count; i++)
-			WalkSpecification(snapshot, _watchSpecifications[i], _enumerationOptions[i]);
+			WalkSpecification(snapshot, _watchSpecifications[i], _enumerationOptions[i], cancellationToken);
 
 		return snapshot;
 	}
@@ -197,9 +199,12 @@ internal sealed class FileSnapshotWalker
 	private void WalkSpecification(
 		Dictionary<string, FileSnapshotEntry> snapshot,
 		FileWatchSpecification watchSpecification,
-		EnumerationOptions? enumerationOptions
+		EnumerationOptions? enumerationOptions,
+		CancellationToken cancellationToken
 	)
 	{
+		cancellationToken.ThrowIfCancellationRequested();
+
 		try
 		{
 			if (enumerationOptions is null)
@@ -216,6 +221,8 @@ internal sealed class FileSnapshotWalker
 				// report the subdirectory copies as deleted.
 				foreach (string filePath in Directory.EnumerateFiles(_rootFolderPath, "*", s_recursiveLiteralEnumerationOptions))
 				{
+					cancellationToken.ThrowIfCancellationRequested();
+
 					if (watchSpecification.MatchesFileName(filePath, _pathComparison))
 						AddSnapshotPath(snapshot, filePath);
 				}
@@ -224,9 +231,12 @@ internal sealed class FileSnapshotWalker
 			}
 
 			foreach (string filePath in Directory.EnumerateFiles(_rootFolderPath, watchSpecification.Filter, enumerationOptions))
+			{
+				cancellationToken.ThrowIfCancellationRequested();
 				AddSnapshotPath(snapshot, filePath);
+			}
 		}
-		catch (Exception exception)
+		catch (Exception exception) when (exception is not OperationCanceledException)
 		{
 			// Enumeration races (a directory removed mid-walk) and access failures are contained here so watcher
 			// start and recovery never fail because of file-system churn; the next walk picks the state up.

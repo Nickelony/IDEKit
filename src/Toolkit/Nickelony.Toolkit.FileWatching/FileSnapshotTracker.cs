@@ -92,7 +92,9 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 	}
 
 	/// <summary>Replaces the tracked snapshot with a fresh capture of the current folder state.</summary>
-	public void CaptureTrackedSnapshot() => PublishCapturedSnapshot(clone: false);
+	/// <param name="cancellationToken">A token that can cancel the walk. A canceled capture leaves the tracked snapshot as it was.</param>
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+	public void CaptureTrackedSnapshot(CancellationToken cancellationToken) => PublishCapturedSnapshot(clone: false, cancellationToken);
 
 	/// <summary>Creates a stable clone of the currently tracked snapshot.</summary>
 	public Dictionary<string, FileSnapshotEntry> CloneTrackedSnapshot()
@@ -103,14 +105,16 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 
 	/// <summary>Captures the current folder state, replaces the tracked snapshot, and returns a stable clone of the fresh snapshot.</summary>
 	/// <returns>The newly captured snapshot as a caller-owned clone that later tracked changes cannot mutate.</returns>
-	public Dictionary<string, FileSnapshotEntry> ReplaceTrackedSnapshotWithCurrent() => PublishCapturedSnapshot(clone: true);
+	public Dictionary<string, FileSnapshotEntry> ReplaceTrackedSnapshotWithCurrent() => PublishCapturedSnapshot(clone: true, CancellationToken.None);
 
 	// Publishes a fresh capture as the tracked snapshot. The capture claims an ordering ticket before the walk so
 	// that observations an apply committed while the walk was running survive the replacement: by the same ticket
 	// rule two applies use, an apply that claimed a later slot is newer than the walk result the capture read
 	// earlier. Without that merge a capture could resurrect stale entries over a concurrent apply's commit.
-	private Dictionary<string, FileSnapshotEntry> PublishCapturedSnapshot(bool clone)
+	private Dictionary<string, FileSnapshotEntry> PublishCapturedSnapshot(bool clone, CancellationToken cancellationToken)
 	{
+		cancellationToken.ThrowIfCancellationRequested();
+
 		long captureTicket;
 
 		lock (_snapshotSyncRoot)
@@ -130,9 +134,23 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 			}
 		}
 
-		Dictionary<string, FileSnapshotEntry> snapshot = _walker.Walk();
+		Dictionary<string, FileSnapshotEntry> snapshot;
 
-		TestHooks.BeforeCapturePublish?.Invoke();
+		try
+		{
+			snapshot = _walker.Walk(cancellationToken);
+
+			TestHooks.BeforeCapturePublish?.Invoke();
+		}
+		catch
+		{
+			// A canceled or failed walk must still release the capture's ticket, or the leaked low ticket would pin the
+			// in-flight floor and stop the per-path commit markers from being pruned.
+			lock (_snapshotSyncRoot)
+				EndTicketOperation(captureTicket);
+
+			throw;
+		}
 
 		lock (_snapshotSyncRoot)
 		{
