@@ -15,7 +15,7 @@ public sealed record AutoClosingOptions
 	/// <summary>
 	/// The built-in auto-close-before preset for bracket-like pairs, used when <see cref="AutoCloseBefore"/> is <see langword="null"/>.
 	/// </summary>
-	public const string DefaultBracketAutoCloseBefore = "\"'`;:.,=}])>";
+	public static string DefaultBracketAutoCloseBefore => "\"'`;:.,=}])>";
 
 	/// <summary>
 	/// The built-in auto-close-before preset for quote-like pairs, used when <see cref="AutoCloseBefore"/> is <see langword="null"/>.
@@ -23,7 +23,7 @@ public sealed record AutoClosingOptions
 	/// <remarks>
 	/// Excludes the quote characters, so a quote typed in front of a quote is either a skip or a normal insertion.
 	/// </remarks>
-	public const string DefaultQuoteAutoCloseBefore = ";:.,=}])>";
+	public static string DefaultQuoteAutoCloseBefore => ";:.,=}])>";
 
 	private static readonly ReadOnlyCollection<AutoClosingPair> s_defaultPairs = Array.AsReadOnly<AutoClosingPair>([
 		AutoClosingPair.Parentheses,

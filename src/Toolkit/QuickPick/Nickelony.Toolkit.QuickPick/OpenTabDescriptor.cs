@@ -8,7 +8,7 @@ namespace Nickelony.Toolkit.QuickPick;
 public sealed record OpenTabDescriptor
 {
 	/// <summary>The icon key of an item whose document has unsaved changes, which a host maps to an image, such as a dot.</summary>
-	public const string UnsavedIconKey = "unsaved";
+	public static string UnsavedIconKey => "unsaved";
 
 	/// <param name="title">The text of the tab, which a mode that lists tabs shows as the label.</param>
 	/// <param name="documentId">

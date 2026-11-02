@@ -159,7 +159,6 @@ Nickelony.CodeKit.Editor.Wpf.Threading.UiDispatcher.VerifyAccess() -> void
 abstract Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.BuildRules() -> System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRule!>!
 abstract Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.DrawMarker(System.Windows.Media.DrawingContext! drawingContext, ICSharpCode.AvalonEdit.Rendering.VisualLine! visualLine, double visualTop) -> void
 abstract Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.GetMarkedLineNumbers() -> System.Collections.Generic.IReadOnlyList<int>!
-const Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.DesignFontSize = 12 -> double
 override Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkMargin.GetMarkedLineNumbers() -> System.Collections.Generic.IReadOnlyList<int>!
 override Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkMargin.OnIconClicked(ICSharpCode.AvalonEdit.Rendering.VisualLine! visualLine, System.Windows.Point position) -> bool
 override Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusIconMarginBase.DrawMarker(System.Windows.Media.DrawingContext! drawingContext, ICSharpCode.AvalonEdit.Rendering.VisualLine! visualLine, double visualTop) -> void
@@ -189,6 +188,7 @@ static Nickelony.CodeKit.Editor.Wpf.Indentation.TextEditorIndentationExtensions.
 static Nickelony.CodeKit.Editor.Wpf.Indentation.TextEditorIndentationExtensions.DetectIndentation(this ICSharpCode.AvalonEdit.TextEditor! textEditor, bool defaultInsertSpaces, int defaultSize) -> Nickelony.CodeKit.Editor.Indentation.IndentationDetection
 static Nickelony.CodeKit.Editor.Wpf.Indentation.TextEditorIndentationExtensions.ResizeIndentation(this ICSharpCode.AvalonEdit.TextEditor! textEditor, int currentSize, int newSize, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
 static Nickelony.CodeKit.Editor.Wpf.LineStatus.ChangeMarkerMargin.SampleMarkerBrush.get -> System.Windows.Media.Brush!
+static Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.DesignFontSize.get -> double
 static Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.RejectNullValue(object? value) -> bool
 static Nickelony.CodeKit.Editor.Wpf.Media.ArgbColorExtensions.ToBrush(this Nickelony.CodeKit.Editor.Media.ArgbColor color) -> System.Windows.Media.SolidColorBrush!
 static Nickelony.CodeKit.Editor.Wpf.Media.ArgbColorExtensions.ToColor(this Nickelony.CodeKit.Editor.Media.ArgbColor color) -> System.Windows.Media.Color

@@ -364,10 +364,6 @@ Nickelony.CodeKit.Editor.Themes.ThemeCatalogHooks<TTheme>.GetName.get -> System.
 Nickelony.CodeKit.Editor.Themes.ThemeCatalogHooks<TTheme>.GetName.init -> void
 Nickelony.CodeKit.Editor.Themes.ThemeCatalogHooks<TTheme>.ThemeCatalogHooks() -> void
 Nickelony.CodeKit.Editor.Themes.ThemeCatalogHooks<TTheme>.ThemeCatalogHooks(System.Func<TTheme!, string!>! GetName, System.Func<TTheme!, System.Collections.Generic.IReadOnlyList<string!>?>? GetAliases = null) -> void
-const Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.DefaultBracketAutoCloseBefore = "\"'`;:.,=}])>" -> string!
-const Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.DefaultQuoteAutoCloseBefore = ";:.,=}])>" -> string!
-const Nickelony.CodeKit.Editor.Indentation.IndentationDetector.MaximumScannedLineCount = 10000 -> int
-const Nickelony.CodeKit.Editor.Indentation.IndentationOperations.MaximumSize = 1000 -> int
 override Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.Equals(object? obj) -> bool
@@ -405,6 +401,8 @@ static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction.operator ==(Nickel
 static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest.operator !=(Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest left, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest right) -> bool
 static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest.operator ==(Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest left, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest right) -> bool
 static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.Default.get -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions!
+static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.DefaultBracketAutoCloseBefore.get -> string!
+static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.DefaultQuoteAutoCloseBefore.get -> string!
 static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.operator !=(Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions? left, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions? right) -> bool
 static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions.operator ==(Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions? left, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions? right) -> bool
 static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair.AngleBrackets.get -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingPair!
@@ -448,8 +446,10 @@ static Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.operator ==(
 static Nickelony.CodeKit.Editor.Indentation.IndentationDetection.operator !=(Nickelony.CodeKit.Editor.Indentation.IndentationDetection left, Nickelony.CodeKit.Editor.Indentation.IndentationDetection right) -> bool
 static Nickelony.CodeKit.Editor.Indentation.IndentationDetection.operator ==(Nickelony.CodeKit.Editor.Indentation.IndentationDetection left, Nickelony.CodeKit.Editor.Indentation.IndentationDetection right) -> bool
 static Nickelony.CodeKit.Editor.Indentation.IndentationDetector.Detect(System.ReadOnlySpan<char> text, bool defaultInsertSpaces, int defaultSize) -> Nickelony.CodeKit.Editor.Indentation.IndentationDetection
+static Nickelony.CodeKit.Editor.Indentation.IndentationDetector.MaximumScannedLineCount.get -> int
 static Nickelony.CodeKit.Editor.Indentation.IndentationOperations.BuildIndentation(string! currentLineIndentation, string! indentationUnit, int indentLevel) -> string!
 static Nickelony.CodeKit.Editor.Indentation.IndentationOperations.CreateIndentationUnit(bool convertTabsToSpaces, int indentationSize) -> string!
+static Nickelony.CodeKit.Editor.Indentation.IndentationOperations.MaximumSize.get -> int
 static Nickelony.CodeKit.Editor.Indentation.IndentationOperations.TruncateIndentationByUnitLength(string! indentation, string! indentationUnit) -> string!
 static Nickelony.CodeKit.Editor.Indentation.IndentationPlanner.PlanResize(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int currentSize, int newSize) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>!
 static Nickelony.CodeKit.Editor.Indentation.IndentationPlanner.PlanToSpaces(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int tabSize) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>!

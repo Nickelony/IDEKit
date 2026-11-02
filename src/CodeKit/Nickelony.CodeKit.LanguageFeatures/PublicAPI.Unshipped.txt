@@ -401,7 +401,6 @@ Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolRequest.Equal
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolRequest.Query.get -> string!
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolRequest.WorkspaceSymbolRequest(string! query) -> void
 abstract Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionDiscriminator.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionDiscriminator!
-const Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.DefaultTabSize = 4 -> int
 const Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticTokenModifiers.Abstract = "abstract" -> string!
 const Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticTokenModifiers.Async = "async" -> string!
 const Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticTokenModifiers.Declaration = "declaration" -> string!
@@ -586,6 +585,7 @@ static Nickelony.CodeKit.LanguageFeatures.Editing.TextEditConversion.Convert(str
 static Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit.operator !=(Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit? left, Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit.operator ==(Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit? left, Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions!
+static Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.DefaultTabSize.get -> int
 static Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.operator !=(Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions? left, Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions.operator ==(Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions? left, Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingRequest.operator !=(Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingRequest? left, Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingRequest? right) -> bool

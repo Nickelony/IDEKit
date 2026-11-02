@@ -25,13 +25,13 @@ public sealed record MarkdownRenderTheme
 	/// The inclusive upper bound applied to every font size: the largest font size WPF accepts, shared by the bindings so one theme stays valid
 	/// on either engine; a larger assigned font size is rejected and a larger computed heading size is capped.
 	/// </summary>
-	public const double FontSizeUpperBound = 160000.0;
+	public static double FontSizeUpperBound => 160000.0;
 
 	/// <summary>
 	/// The default source of the code font: concrete faces rather than a generic family, so a host with a reduced font set still renders code
 	/// with a fixed-width face. A <see langword="null"/> or blank <see cref="CodeFontFamily"/> falls back to it.
 	/// </summary>
-	public const string DefaultCodeFontFamily = "Consolas, Courier New";
+	public static string DefaultCodeFontFamily => "Consolas, Courier New";
 
 	private IReadOnlyList<double> _headingFontSizeScales = [1.30, 1.20, 1.12, 1.06, 1.03, 1.0];
 

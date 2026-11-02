@@ -9,7 +9,7 @@ public static class TextIncrementalEditCalculator
 	/// The largest number of lines, on either side, that <see cref="ComputeHunkEdits"/> compares; a text whose changed lines exceed it gets
 	/// the single range of <see cref="Compute"/> instead.
 	/// </summary>
-	public const int MaximumDiffLineCount = 100_000;
+	public static int MaximumDiffLineCount => 100_000;
 
 	/// <summary>Computes the minimal edits that transform the old content into the new content, one per changed run of lines.</summary>
 	/// <param name="oldText">The old document content; <see langword="null"/> is treated as empty.</param>

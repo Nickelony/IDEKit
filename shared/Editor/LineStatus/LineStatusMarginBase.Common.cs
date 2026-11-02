@@ -24,7 +24,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.LineStatus;
 public abstract partial class LineStatusMarginBase
 {
 	/// <include file="../../docs/LineStatusMarginBase.xml" path="doc/members/member[@name='DesignFontSize']/*"/>
-	protected const double DesignFontSize = 12.0;
+	protected static double DesignFontSize => 12.0;
 
 	private readonly LineStatusInvalidationGate _invalidationGate;
 

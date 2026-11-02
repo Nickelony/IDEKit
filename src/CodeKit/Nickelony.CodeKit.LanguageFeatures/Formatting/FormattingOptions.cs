@@ -8,7 +8,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Formatting;
 public sealed record FormattingOptions
 {
 	/// <summary>The default indentation width, used when a supplied width is less than one.</summary>
-	public const int DefaultTabSize = 4;
+	public static int DefaultTabSize => 4;
 
 	private readonly int _tabSize = DefaultTabSize;
 

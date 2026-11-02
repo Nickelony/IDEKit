@@ -10,7 +10,7 @@ public static class IndentationOperations
 	/// It is the limit of the <c>IndentationSize</c> option of both editor engines, so a size within it is always applicable
 	/// to an editor. <see cref="WhitespaceOperations"/>, <see cref="IndentationPlanner"/> and <see cref="IndentationDetector"/> reject a larger size.
 	/// </remarks>
-	public const int MaximumSize = 1000;
+	public static int MaximumSize => 1000;
 
 	/// <summary>The number of spaces used when spaces are requested and the indentation size is not positive.</summary>
 	private const int DefaultIndentationSize = 4;

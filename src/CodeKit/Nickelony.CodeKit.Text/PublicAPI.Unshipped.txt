@@ -222,7 +222,6 @@ Nickelony.CodeKit.Text.TextRange.TextRange(int offset, int length) -> void
 Nickelony.CodeKit.Text.Validation.NumericValidation
 Nickelony.CodeKit.Text.Validation.OptionalTextNormalizer
 Nickelony.CodeKit.Text.WhitespaceScan
-const Nickelony.CodeKit.Text.Editing.TextIncrementalEditCalculator.MaximumDiffLineCount = 100000 -> int
 override Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.GetHashCode() -> int
 override Nickelony.CodeKit.Text.Diffing.LineDiffHunk.GetHashCode() -> int
 override Nickelony.CodeKit.Text.Diffing.LineDiffResult.Equals(object? obj) -> bool
@@ -271,6 +270,7 @@ static Nickelony.CodeKit.Text.Editing.TextIncrementalEdit.operator !=(Nickelony.
 static Nickelony.CodeKit.Text.Editing.TextIncrementalEdit.operator ==(Nickelony.CodeKit.Text.Editing.TextIncrementalEdit left, Nickelony.CodeKit.Text.Editing.TextIncrementalEdit right) -> bool
 static Nickelony.CodeKit.Text.Editing.TextIncrementalEditCalculator.Compute(string? oldText, string? newText) -> Nickelony.CodeKit.Text.Editing.TextIncrementalEdit
 static Nickelony.CodeKit.Text.Editing.TextIncrementalEditCalculator.ComputeHunkEdits(string? oldText, string? newText) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>!
+static Nickelony.CodeKit.Text.Editing.TextIncrementalEditCalculator.MaximumDiffLineCount.get -> int
 static Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy.Create(System.Func<char, bool>! isPartCharacter, System.Func<char, bool>? isStartCharacter = null) -> Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy!
 static Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy.Default.get -> Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy!
 static Nickelony.CodeKit.Text.Identifiers.IdentifierOperations.FindTokenSpan(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int offset, Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy! policy, Nickelony.CodeKit.Text.Identifiers.IdentifierSpanMode mode = Nickelony.CodeKit.Text.Identifiers.IdentifierSpanMode.Containing) -> Nickelony.CodeKit.Text.TextRange?

@@ -22,7 +22,7 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 public static class IndentationDetector
 {
 	/// <summary>The number of lines at the start of a text that the detector reads.</summary>
-	public const int MaximumScannedLineCount = 10_000;
+	public static int MaximumScannedLineCount => 10_000;
 
 	private const int MinimumEvidenceCount = 2;
 	private const int MaximumSize = 8;
