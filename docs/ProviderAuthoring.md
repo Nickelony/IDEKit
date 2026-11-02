@@ -201,11 +201,11 @@ apply only to a client that the provider creates.
   provider creates over the executable path: the arguments, the working directory, the environment variables
   and the child-process guard. `ClientCapabilities` feeds the client capabilities through
   `LanguageServerClientCapabilitiesBuilder`.
-  `Hooks.BuildSettings` is the `SettingsProvider` (a `Func<JsonNode>` that returns the settings document: the
+  `Hooks.BuildSettings` is the `SettingsFactory` (a `Func<JsonNode>` that returns the settings document: the
   client caches it for `workspace/configuration` answers, pushes it through `workspace/didChangeConfiguration`
   at startup, and pushes it again when the provider calls `PushSettingsAsync`).
   `Hooks.BuildInitializationOptions` is the initialization options, and `Hooks.BuildSessionStartNotifications`,
-  when set, is the `SessionStartNotificationsProvider`. A host that needs the
+  when set, is the `SessionStartNotificationsFactory`. A host that needs the
   `InitializeRequestTimeout`/`ShutdownRequestTimeout`/`DisposeWaitTimeout` budgets builds the client itself.
 - The `logger` goes to the client, so its connection and server-message diagnostics reach the host's logger.
 - Declare the capability delta as a `LanguageServerClientCapabilitiesOptions.Default with { ... }` value, and
@@ -303,7 +303,7 @@ The profile supplies:
     without faking a pattern.
 - `Hooks.IsConfigurationPath` is the configuration-file predicate that triggers a settings push before the
   watched-files notification is forwarded: the provider calls `ILanguageServerClient.PushSettingsAsync`, and the
-  client sends the document its `SettingsProvider` returns, the same one that answers `workspace/configuration`.
+  client sends the document its `SettingsFactory` returns, the same one that answers `workspace/configuration`.
   A language whose settings do not come from a workspace file returns `false` unconditionally (Roslyn, for C# and
   Visual Basic: its options drive the settings, while a watched build-file change is still forwarded so the
   server reloads the affected projects).
@@ -425,7 +425,7 @@ encoding.
 
 - The framework contains the profile delegates it calls around its own work (the configuration-path probe) and
   the word rule of the diagnostic mapping policy: the fault is logged as contained and the operation still
-  reports its documented result. The client contains a fault of its settings provider the same way: the push is
+  reports its documented result. The client contains a fault of its settings factory the same way: the push is
   skipped and logged, so the watched-files notification still goes out.
 - Failure text: the profile supplies the startup-failure and missing-client messages, which default to sentences
   built from the display names, and a language package sets them when its wording carries installation

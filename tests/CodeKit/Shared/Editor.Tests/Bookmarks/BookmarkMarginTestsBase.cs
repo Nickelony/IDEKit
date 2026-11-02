@@ -42,7 +42,9 @@ public abstract class BookmarkMarginTestsBase : LineStatusMarginContractTestsBas
 	protected override string MarkerDescription => "bookmark icon";
 
 	protected override LineStatusMarginBase CreateMargin(TextDocument document, IReadOnlyList<int> markedLines) =>
-		new BookmarkMargin(new StubLineStatusSource(() => document, markedLines));
+		CreateStubMargin(new StubLineStatusSource(() => document, markedLines));
+
+	private static BookmarkMargin CreateStubMargin(StubLineStatusSource source) => new(source, source);
 
 	/// <summary>Returns the margin's arranged width after the host laid it out.</summary>
 	/// <param name="margin">The margin to read.</param>
@@ -54,6 +56,15 @@ public abstract class BookmarkMarginTestsBase : LineStatusMarginContractTestsBas
 	/// <param name="visualLine">The visual line to draw the marker for.</param>
 	/// <returns>The bounds of the recorded drawing.</returns>
 	protected abstract Rect CaptureMarkerBounds(LineStatusMarginBase margin, VisualLine visualLine);
+
+	[TestMethod]
+	public void Constructor_NullSourceOrToggler_IsRejected()
+	{
+		var tracker = new BookmarkTracker(() => new TextDocument("one"));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => new BookmarkMargin(null!, tracker));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new BookmarkMargin(tracker, null!));
+	}
 
 	[TestMethod]
 	public void IconBrushAndGeometry_NullAssignments_AreRejected()
@@ -73,7 +84,7 @@ public abstract class BookmarkMarginTestsBase : LineStatusMarginContractTestsBas
 	{
 		var document = new TextDocument("one\r\ntwo\r\nthree");
 		var tracker = new BookmarkTracker(() => document);
-		var margin = new BookmarkMargin(tracker);
+		var margin = new BookmarkMargin(tracker, tracker);
 		var editor = new TextEditor { Document = document };
 
 		using var host = new HostedMarginTestHost(editor, margin);
@@ -100,7 +111,7 @@ public abstract class BookmarkMarginTestsBase : LineStatusMarginContractTestsBas
 	{
 		var document = new TextDocument("one\r\ntwo\r\nthree");
 		var tracker = new BookmarkTracker(() => document);
-		var margin = new BookmarkMargin(tracker);
+		var margin = new BookmarkMargin(tracker, tracker);
 		var editor = new TextEditor { Document = document };
 
 		using var host = new HostedMarginTestHost(editor, margin);
@@ -118,7 +129,7 @@ public abstract class BookmarkMarginTestsBase : LineStatusMarginContractTestsBas
 		{
 			var document = new TextDocument(string.Join("\r\n", Enumerable.Repeat("line", 20)));
 			var tracker = new BookmarkTracker(() => document);
-			var margin = new BookmarkMargin(tracker);
+			var margin = new BookmarkMargin(tracker, tracker);
 			var editor = new TextEditor { Document = document, FontSize = fontSize };
 
 			tracker.ToggleBookmark(document.GetLineByNumber(1).Offset);
@@ -163,7 +174,7 @@ public abstract class BookmarkMarginTestsBase : LineStatusMarginContractTestsBas
 	{
 		var document = new TextDocument(string.Join("\r\n", Enumerable.Repeat("line", 20)));
 		var tracker = new BookmarkTracker(() => document);
-		var margin = new BookmarkMargin(tracker);
+		var margin = new BookmarkMargin(tracker, tracker);
 		var editor = new TextEditor { Document = document, FontSize = 5.0 };
 
 		tracker.ToggleBookmark(document.GetLineByNumber(1).Offset);
@@ -195,7 +206,7 @@ public abstract class BookmarkMarginTestsBase : LineStatusMarginContractTestsBas
 		// A single document line long enough to wrap several times at the hosted width.
 		var document = new TextDocument(string.Join(" ", Enumerable.Repeat("word", 300)));
 		var tracker = new BookmarkTracker(() => document);
-		var margin = new BookmarkMargin(tracker);
+		var margin = new BookmarkMargin(tracker, tracker);
 
 		var editor = new TextEditor
 		{
@@ -232,7 +243,7 @@ public abstract class BookmarkMarginTestsBase : LineStatusMarginContractTestsBas
 	{
 		var document = new TextDocument(string.Join("\r\n", Enumerable.Repeat("line", 20)));
 		var tracker = new BookmarkTracker(() => document);
-		var margin = new BookmarkMargin(tracker);
+		var margin = new BookmarkMargin(tracker, tracker);
 		var editor = new TextEditor { Document = document, FontSize = 12.0 };
 
 		using var host = new HostedMarginTestHost(editor, margin);
@@ -254,7 +265,7 @@ public abstract class BookmarkMarginTestsBase : LineStatusMarginContractTestsBas
 	{
 		var document = new TextDocument(string.Join("\r\n", Enumerable.Repeat("line", 20)));
 		var source = new StubLineStatusSource(() => document, [1]);
-		var margin = new BookmarkMargin(source);
+		var margin = new BookmarkMargin(source, source);
 		var editor = new TextEditor { Document = document, FontSize = 12.0 };
 
 		using var host = new HostedMarginTestHost(editor, margin);
@@ -272,7 +283,7 @@ public abstract class BookmarkMarginTestsBase : LineStatusMarginContractTestsBas
 	{
 		var document = new TextDocument("one\r\ntwo\r\nthree");
 		var source = new StubLineStatusSource(() => document, []);
-		var margin = new BookmarkMargin(source);
+		var margin = new BookmarkMargin(source, source);
 		var editor = new TextEditor { Document = document };
 
 		using var host = new HostedMarginTestHost(editor, margin);
@@ -294,7 +305,7 @@ public abstract class BookmarkMarginTestsBase : LineStatusMarginContractTestsBas
 		var document = new TextDocument(string.Join("\r\n", Enumerable.Repeat("line", 20)));
 		var tracker = new BookmarkTracker(() => document);
 
-		var margin = new BookmarkMargin(tracker)
+		var margin = new BookmarkMargin(tracker, tracker)
 		{
 			IconBrush = new SolidColorBrush(Colors.Red),
 			IconGeometry = new RectangleGeometry(new Rect(x: 0.0, y: 0.0, width: 10.0, height: 9.0)),
@@ -324,7 +335,7 @@ public abstract class BookmarkMarginTestsBase : LineStatusMarginContractTestsBas
 	{
 		var document = new TextDocument("one\r\ntwo");
 		var tracker = new BookmarkTracker(() => document);
-		var margin = new BookmarkMargin(tracker);
+		var margin = new BookmarkMargin(tracker, tracker);
 
 		// An unattached margin resolves no line, so the click is not handled and nothing is toggled.
 		bool toggled = margin.TryHandleClickAt(new Point(4.0, 4.0));
@@ -338,7 +349,7 @@ public abstract class BookmarkMarginTestsBase : LineStatusMarginContractTestsBas
 	{
 		var document = new TextDocument("one\r\ntwo");
 		var tracker = new BookmarkTracker(() => document);
-		var margin = new BookmarkMargin(tracker);
+		var margin = new BookmarkMargin(tracker, tracker);
 		var editor = new TextEditor { Document = document };
 
 		// The editor is never hosted or laid out, so the text view has no valid visual lines yet.
@@ -354,7 +365,8 @@ public abstract class BookmarkMarginTestsBase : LineStatusMarginContractTestsBas
 	public void DrawMarker_UnarrangedMargin_CentersTheIconInTheAuthoredWidth()
 	{
 		var document = new TextDocument(string.Join("\r\n", Enumerable.Repeat("line", 20)));
-		var margin = new BookmarkMargin(new BookmarkTracker(() => document));
+		var tracker = new BookmarkTracker(() => document);
+		var margin = new BookmarkMargin(tracker, tracker);
 
 		TestHost.PinDesignFontSize(margin);
 
@@ -381,7 +393,7 @@ public abstract class BookmarkMarginTestsBase : LineStatusMarginContractTestsBas
 	{
 		var document = new TextDocument("one\r\ntwo\r\nthree");
 		var tracker = new BookmarkTracker(() => document);
-		var margin = new HookMargin(tracker);
+		var margin = new HookMargin(tracker, tracker);
 		var editor = new TextEditor { Document = document };
 
 		using var host = new HostedMarginTestHost(editor, margin);
@@ -410,7 +422,12 @@ public abstract class BookmarkMarginTestsBase : LineStatusMarginContractTestsBas
 		Assert.AreEqual(2, tracker.GetMarkedLineNumbers()[0]);
 	}
 
-	protected static BookmarkMargin CreateMargin(TextDocument document) => new(new BookmarkTracker(() => document));
+	protected static BookmarkMargin CreateMargin(TextDocument document)
+	{
+		var tracker = new BookmarkTracker(() => document);
+
+		return new BookmarkMargin(tracker, tracker);
+	}
 
 	/// <summary>
 	/// A bookmark margin whose toggle hook records the requested line offset and can veto the toggle without calling the default implementation.
@@ -418,9 +435,10 @@ public abstract class BookmarkMarginTestsBase : LineStatusMarginContractTestsBas
 	private sealed class HookMargin : BookmarkMargin
 	{
 		/// <summary>Initializes a new instance of the <see cref="HookMargin"/> class.</summary>
-		/// <param name="bookmarkSource">The source that queries and toggles bookmarks.</param>
-		public HookMargin(IBookmarkSource bookmarkSource)
-			: base(bookmarkSource) { }
+		/// <param name="bookmarkSource">The source that supplies the bookmarked lines.</param>
+		/// <param name="bookmarkToggler">The toggler that adds or removes the bookmark of a clicked line.</param>
+		public HookMargin(IBookmarkSource bookmarkSource, IBookmarkToggler bookmarkToggler)
+			: base(bookmarkSource, bookmarkToggler) { }
 
 		/// <summary>Indicates whether the override delegates to the default toggle.</summary>
 		public bool HookResult { get; set; } = true;

@@ -121,7 +121,7 @@ comments, formatting, indentation) and the contracts a binding implements. The p
 - **Change notifications** (`Editor.Notifications`): `IChangeNotificationSource`.
 - **Formatting** (`Editor.Formatting`): `IDocumentFormatter`.
 - **Indentation** (`Editor.Indentation`): `IIndentationPolicy`, with the measure of a line's indentation in `LineTextOperations`.
-- **Bookmarks** (`Editor.Bookmarks`): `IBookmarkSource`, with the sidecar persistence behind `BookmarkSidecarStore`.
+- **Bookmarks** (`Editor.Bookmarks`): `IBookmarkSource` and `IBookmarkToggler`, with the sidecar persistence behind `BookmarkSidecarStore`.
 - **Highlighting** (`Editor.Highlighting`): `RegexHighlightingDefinitionOptions`, and `IncrementalLineStateCache` for the per-line state of a tokenizer.
 - **Supporting primitives**: find/replace and theming helpers.
 
@@ -339,7 +339,7 @@ awaits the work, and applies the result only while the controller is still alive
 then runs on its dispatcher and checks the generation that `RequestLifetime` counts, so a result that a newer
 request, a cancellation, an invalidation or a context change made stale is dropped.
 
-A host that completes a request itself, outside a controller, admits it with the gate's `BeginRequest` and
+A host that completes a request itself, outside a controller, admits it with the gate's `Begin` and
 validates it with `CanPublish`, using the `RequestHandle` that admission returns; `IsCurrent` alone also accepts a
 canceled request. The [request coordination semantics](EditorLanguageFeaturesGuide.md#request-coordination-semantics) section
 defines how each controller cancels and rejects requests, and the [async coordination guide](AsyncCoordinationGuide.md#request-coordination)

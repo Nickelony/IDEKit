@@ -16,7 +16,7 @@ internal sealed class ClientCollaboratorTestHost
 
 	/// <param name="logger">The logger that every collaborator receives; none when omitted.</param>
 	/// <param name="canAcceptServerMessagesForGeneration">Replaces the server-message gate of the context; the connection state when omitted.</param>
-	/// <param name="settingsProvider">The host settings; an empty object when omitted.</param>
+	/// <param name="settingsFactory">The host settings; an empty object when omitted.</param>
 	/// <param name="disposeWaitTimeout">The disposal budget of the lifetime; five seconds when omitted.</param>
 	/// <param name="requireTextDocumentSynchronization">Whether capture of the server capabilities requires text synchronization.</param>
 	/// <param name="testHooks">The client test hooks; none when omitted.</param>
@@ -26,7 +26,7 @@ internal sealed class ClientCollaboratorTestHost
 	internal ClientCollaboratorTestHost(
 		ILogger? logger = null,
 		Func<long, bool>? canAcceptServerMessagesForGeneration = null,
-		Func<JsonNode>? settingsProvider = null,
+		Func<JsonNode>? settingsFactory = null,
 		TimeSpan? disposeWaitTimeout = null,
 		bool requireTextDocumentSynchronization = false,
 		LanguageServerClientTestHooks? testHooks = null,
@@ -41,7 +41,7 @@ internal sealed class ClientCollaboratorTestHost
 		{
 			DisposeWaitTimeout = disposeWaitTimeout ?? TimeSpan.FromSeconds(5),
 			RequireTextDocumentSynchronization = requireTextDocumentSynchronization,
-			SettingsProvider = settingsProvider ?? (static () => new JsonObject()),
+			SettingsFactory = settingsFactory ?? (static () => new JsonObject()),
 			ShutdownRequestTimeout = TimeSpan.FromMilliseconds(1500),
 		};
 

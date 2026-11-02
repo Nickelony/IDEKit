@@ -89,7 +89,7 @@ public sealed class BookmarkMarginTests : BookmarkMarginTestsBase
 	{
 		var document = new TextDocument("one\r\ntwo\r\nthree");
 		var tracker = new BookmarkTracker(() => document);
-		var margin = new BookmarkMargin(tracker);
+		var margin = new BookmarkMargin(tracker, tracker);
 		var editor = new TextEditor { Document = document };
 
 		using var host = new HostedMarginTestHost(editor, margin);
@@ -105,7 +105,7 @@ public sealed class BookmarkMarginTests : BookmarkMarginTestsBase
 	{
 		var document = new TextDocument("one\r\ntwo\r\nthree");
 		var tracker = new BookmarkTracker(() => document);
-		var margin = new BookmarkMargin(tracker);
+		var margin = new BookmarkMargin(tracker, tracker);
 		var editor = new TextEditor { Document = document };
 
 		using var host = new HostedMarginTestHost(editor, margin);

@@ -234,7 +234,7 @@ the shape differs.
   - The host calls `EnsureStartedAsync` again and re-synchronizes workspace state, so restart policy,
     backoff, and workspace re-sync stay with the host.
   - Every start, a restart included, sends the notifications of
-    `LanguageServerClientOptions.SessionStartNotificationsProvider` right after `initialized`, so a host does
+    `LanguageServerClientOptions.SessionStartNotificationsFactory` right after `initialized`, so a host does
     not resend them after a restart.
   - A caller that detects a failure on a captured generation invalidates it with
     `TryMarkConnectionUnhealthy` so it cannot invalidate a newer connection; a generation already

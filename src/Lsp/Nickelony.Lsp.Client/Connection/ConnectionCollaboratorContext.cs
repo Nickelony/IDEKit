@@ -18,7 +18,7 @@ namespace Nickelony.Lsp.Client;
 /// <param name="Hooks">The host delegates that receive the server messages the client does not surface by itself.</param>
 /// <remarks>
 /// The hosting client builds one instance in its constructor and passes it to the connection collaborators; a collaborator adds
-/// only the pieces unique to it (for example the connection timeouts, the settings provider, or the per-generation RPC target). This is distinct
+/// only the pieces unique to it (for example the connection timeouts, the settings factory, or the per-generation RPC target). This is distinct
 /// from the public <see cref="LanguageServerConnectRequest"/>, which carries the complete input of one connect call to a transport.
 /// </remarks>
 internal sealed record ConnectionCollaboratorContext(

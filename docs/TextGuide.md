@@ -91,13 +91,13 @@ character of a preceding line.
 
 ## Line diffing
 
-`LineDiffer.GetChangedLineNumbers` compares two line lists and returns a `LineDiffResult` that holds the one-based
+`LineDiffer.GetChangedLineNumbers` compares two line lists and returns a `LineDiff` that holds the one-based
 numbers of the current lines that are not part of a longest common subsequence with the baseline.
 
 - **It is a marker diff.** The result names inserted or modified current lines, so a deletion-only edit marks no
   line, and it carries no hunks.
 - **The search is bounded.** When it exhausts its work budget or recursion depth, it marks the whole affected
-  section and sets `LineDiffResult.IsApproximate`, so an approximate result is a superset of the changed lines.
+  section and sets `LineDiff.IsApproximate`, so an approximate result is a superset of the changed lines.
 - **The caller's splitter decides what a line contains.** Lines compare ordinally as supplied; the
   [deliberate trade-offs](#deliberate-trade-offs) show how terminators take part.
 

@@ -309,7 +309,7 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 	// UpdateAsync contains every failure, and the discarded task never faults.
 	private void ScheduleUpdate(CompletionWindow completionWindow, ToolTip tooltip)
 	{
-		RequestHandle update = _updates.BeginRequest();
+		RequestHandle update = _updates.Begin();
 		_updateDebouncer.Arm(() => _ = UpdateAsync(completionWindow, tooltip, update));
 	}
 

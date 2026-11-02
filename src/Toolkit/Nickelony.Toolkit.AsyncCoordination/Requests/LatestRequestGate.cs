@@ -3,7 +3,7 @@ namespace Nickelony.Toolkit.AsyncCoordination.Requests;
 /// <summary>Coordinates asynchronous operations so that a result is published only while its request is still the newest.</summary>
 /// <remarks>
 /// A superseded result is discarded even when its compute delegate ignores cancellation. A run (<see cref="RunAsync"/>) and a host-driven
-/// request (<see cref="BeginRequest()"/>) share one request lifetime, so only the newest request stays current. The continuation runs on the caller's
+/// request (<see cref="Begin()"/>) share one request lifetime, so only the newest request stays current. The continuation runs on the caller's
 /// captured synchronization context by default, and blocking on the returned task can deadlock.
 /// </remarks>
 public sealed class LatestRequestGate
@@ -21,7 +21,7 @@ public sealed class LatestRequestGate
 	/// supersedes any outstanding request, whether that request is host-driven or a run: the superseded request's token is canceled first,
 	/// and its result is discarded.
 	/// </remarks>
-	public RequestHandle BeginRequest()
+	public RequestHandle Begin()
 	{
 		AdmitResult admission;
 

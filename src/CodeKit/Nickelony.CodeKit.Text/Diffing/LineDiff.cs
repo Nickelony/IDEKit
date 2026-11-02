@@ -8,9 +8,9 @@ namespace Nickelony.CodeKit.Text.Diffing;
 /// Equality has value semantics, so a host can cache the last result and skip re-rendering when a diff repeats. The result is a marker diff:
 /// it reports which current lines changed, not hunks with added/removed classification.
 /// </remarks>
-public sealed record LineDiffResult
+public sealed record LineDiff
 {
-	private LineDiffResult(IReadOnlySet<int> changedLineNumbers, bool isApproximate)
+	private LineDiff(IReadOnlySet<int> changedLineNumbers, bool isApproximate)
 	{
 		ChangedLineNumbers = changedLineNumbers;
 		IsApproximate = isApproximate;
@@ -25,10 +25,10 @@ public sealed record LineDiffResult
 	/// every changed line (it is a superset), and can additionally contain lines that did not change.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="changedLineNumbers"/> is <see langword="null"/>.</exception>
-	public static LineDiffResult Create(IReadOnlySet<int> changedLineNumbers, bool isApproximate)
+	public static LineDiff Create(IReadOnlySet<int> changedLineNumbers, bool isApproximate)
 	{
 		ArgumentNullException.ThrowIfNull(changedLineNumbers);
-		return new LineDiffResult(changedLineNumbers.ToFrozenSet(), isApproximate);
+		return new LineDiff(changedLineNumbers.ToFrozenSet(), isApproximate);
 	}
 
 	/// <summary>The one-based line numbers in the current text that were inserted or modified relative to the baseline.</summary>
@@ -43,7 +43,7 @@ public sealed record LineDiffResult
 	/// because <see cref="System.Collections.Frozen.FrozenSet{T}"/> (the production representation) does not implement value equality,
 	/// so the record's compiler-generated comparison would compare by reference.
 	/// </remarks>
-	public bool Equals(LineDiffResult? other)
+	public bool Equals(LineDiff? other)
 	{
 		return other is not null
 			&& IsApproximate == other.IsApproximate

@@ -12,7 +12,7 @@ public sealed class TextEditKernelSkipTests
 	[TestMethod]
 	public void PrepareSkippingInvalidEntries_AllValidEntries_ReturnsEveryOperationInDescendingOrder()
 	{
-		TextEditSkipResult result = TextEditKernel.PrepareSkippingInvalidEntries(
+		LenientTextEditPreparation result = TextEditKernel.PrepareSkippingInvalidEntries(
 			new StringTextSnapshot("abcdef"),
 			[CreateEdit(1, 1, "B"), CreateEdit(4, 1, "E")]
 		);
@@ -25,7 +25,7 @@ public sealed class TextEditKernelSkipTests
 	[TestMethod]
 	public void PrepareSkippingInvalidEntries_NullReplacementText_IsSkipped()
 	{
-		TextEditSkipResult result = TextEditKernel.PrepareSkippingInvalidEntries(
+		LenientTextEditPreparation result = TextEditKernel.PrepareSkippingInvalidEntries(
 			new StringTextSnapshot("abcd"),
 			[new TextIncrementalEdit(new TextRange(0, 1), null!), CreateEdit(2, 1, "C")]
 		);
@@ -39,7 +39,7 @@ public sealed class TextEditKernelSkipTests
 	[TestMethod]
 	public void PrepareSkippingInvalidEntries_RangeOutsideTheDocument_IsSkipped()
 	{
-		TextEditSkipResult result = TextEditKernel.PrepareSkippingInvalidEntries(
+		LenientTextEditPreparation result = TextEditKernel.PrepareSkippingInvalidEntries(
 			new StringTextSnapshot("abcd"),
 			[CreateEdit(0, 1, "A"), CreateEdit(50, 1, "X")]
 		);
@@ -54,7 +54,7 @@ public sealed class TextEditKernelSkipTests
 	{
 		// The range is validated before the no-op check, so an out-of-range no-op is reported instead of
 		// being silently ignored.
-		TextEditSkipResult result = TextEditKernel.PrepareSkippingInvalidEntries(new StringTextSnapshot("abc"), [CreateEdit(4, 0, string.Empty)]);
+		LenientTextEditPreparation result = TextEditKernel.PrepareSkippingInvalidEntries(new StringTextSnapshot("abc"), [CreateEdit(4, 0, string.Empty)]);
 
 		Assert.IsEmpty(result.Edits.Operations);
 		Assert.AreEqual(TextEditPreparationIssueKind.RangeOutOfBounds, result.SkippedIssues[0].Kind);
@@ -63,7 +63,7 @@ public sealed class TextEditKernelSkipTests
 	[TestMethod]
 	public void PrepareSkippingInvalidEntries_InsertionInsideReplacement_IsSkipped()
 	{
-		TextEditSkipResult result = TextEditKernel.PrepareSkippingInvalidEntries(
+		LenientTextEditPreparation result = TextEditKernel.PrepareSkippingInvalidEntries(
 			new StringTextSnapshot("abcdef"),
 			[CreateEdit(1, 3, "x"), CreateEdit(2, 0, "y")]
 		);
@@ -79,7 +79,7 @@ public sealed class TextEditKernelSkipTests
 	[TestMethod]
 	public void PrepareSkippingInvalidEntries_InsertionAtReplacementBoundary_IsAccepted()
 	{
-		TextEditSkipResult result = TextEditKernel.PrepareSkippingInvalidEntries(
+		LenientTextEditPreparation result = TextEditKernel.PrepareSkippingInvalidEntries(
 			new StringTextSnapshot("abcdef"),
 			[CreateEdit(1, 2, "x"), CreateEdit(1, 0, "y"), CreateEdit(3, 0, "z")]
 		);
@@ -92,7 +92,7 @@ public sealed class TextEditKernelSkipTests
 	[TestMethod]
 	public void PrepareSkippingInvalidEntries_OverlappingReplacements_KeepTheFirstEntryEvenWhenItStartsLater()
 	{
-		TextEditSkipResult result = TextEditKernel.PrepareSkippingInvalidEntries(
+		LenientTextEditPreparation result = TextEditKernel.PrepareSkippingInvalidEntries(
 			new StringTextSnapshot("abcdefgh"),
 			[CreateEdit(5, 2, "A"), CreateEdit(2, 4, "B")]
 		);
@@ -110,7 +110,7 @@ public sealed class TextEditKernelSkipTests
 	[TestMethod]
 	public void PrepareSkippingInvalidEntries_SkippedEntryDoesNotShadowALaterCompatibleEntry()
 	{
-		TextEditSkipResult result = TextEditKernel.PrepareSkippingInvalidEntries(
+		LenientTextEditPreparation result = TextEditKernel.PrepareSkippingInvalidEntries(
 			new StringTextSnapshot("abcdef"),
 			[CreateEdit(0, 2, "A"), CreateEdit(1, 2, "B"), CreateEdit(2, 2, "C")]
 		);
@@ -128,7 +128,7 @@ public sealed class TextEditKernelSkipTests
 	[TestMethod]
 	public void PrepareSkippingInvalidEntries_NoOpEntry_ProducesNeitherOperationNorIssue()
 	{
-		TextEditSkipResult result = TextEditKernel.PrepareSkippingInvalidEntries(
+		LenientTextEditPreparation result = TextEditKernel.PrepareSkippingInvalidEntries(
 			new StringTextSnapshot("abc"),
 			[CreateEdit(1, 0, string.Empty), CreateEdit(1, 1, "B")]
 		);
@@ -141,7 +141,7 @@ public sealed class TextEditKernelSkipTests
 	[TestMethod]
 	public void PrepareSkippingInvalidEntries_SameOffsetInsertions_KeepEditOrder()
 	{
-		TextEditSkipResult result = TextEditKernel.PrepareSkippingInvalidEntries(
+		LenientTextEditPreparation result = TextEditKernel.PrepareSkippingInvalidEntries(
 			new StringTextSnapshot("abcd"),
 			[CreateEdit(1, 0, "x"), CreateEdit(1, 0, "y")]
 		);
@@ -157,7 +157,7 @@ public sealed class TextEditKernelSkipTests
 	[TestMethod]
 	public void PrepareSkippingInvalidEntries_EveryEntrySkipped_ReturnsAnEmptyBatch()
 	{
-		TextEditSkipResult result = TextEditKernel.PrepareSkippingInvalidEntries(new StringTextSnapshot("abc"), [default, CreateEdit(50, 1, "X")]);
+		LenientTextEditPreparation result = TextEditKernel.PrepareSkippingInvalidEntries(new StringTextSnapshot("abc"), [default, CreateEdit(50, 1, "X")]);
 
 		Assert.IsEmpty(result.Edits.Operations);
 		Assert.IsTrue(result.HasSkippedEntries);
@@ -167,7 +167,7 @@ public sealed class TextEditKernelSkipTests
 	[TestMethod]
 	public void PrepareSkippingInvalidEntries_EmptyBatch_IsEmptyAndSkippedNothing()
 	{
-		TextEditSkipResult result = TextEditKernel.PrepareSkippingInvalidEntries(new StringTextSnapshot("abc"), []);
+		LenientTextEditPreparation result = TextEditKernel.PrepareSkippingInvalidEntries(new StringTextSnapshot("abc"), []);
 
 		Assert.IsEmpty(result.Edits.Operations);
 		Assert.IsFalse(result.HasSkippedEntries);
@@ -180,7 +180,7 @@ public sealed class TextEditKernelSkipTests
 		// reports the same rule for the same pair and keeps the earlier entry.
 		TextEditPreparationResult strict = TextEditKernel.Prepare(new StringTextSnapshot("abcdef"), [CreateEdit(1, 3, "x"), CreateEdit(2, 2, "y")]);
 
-		TextEditSkipResult lenient = TextEditKernel.PrepareSkippingInvalidEntries(
+		LenientTextEditPreparation lenient = TextEditKernel.PrepareSkippingInvalidEntries(
 			new StringTextSnapshot("abcdef"),
 			[CreateEdit(1, 3, "x"), CreateEdit(2, 2, "y")]
 		);

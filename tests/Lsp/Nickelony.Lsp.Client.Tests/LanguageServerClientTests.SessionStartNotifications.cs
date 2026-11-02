@@ -14,7 +14,7 @@ public sealed partial class LanguageServerClientTests
 
 		LanguageServerClientOptions options = s_defaultClientOptions with
 		{
-			SessionStartNotificationsProvider = roots =>
+			SessionStartNotificationsFactory = roots =>
 			{
 				receivedRoots.Add(roots);
 
@@ -72,7 +72,7 @@ public sealed partial class LanguageServerClientTests
 
 		LanguageServerClientOptions options = s_defaultClientOptions with
 		{
-			SessionStartNotificationsProvider = _ =>
+			SessionStartNotificationsFactory = _ =>
 			{
 				providerCalls++;
 				return [new SessionStartNotification("solution/open", new { Solution = "file:///C:/Workspace/App.sln" })];
@@ -115,7 +115,7 @@ public sealed partial class LanguageServerClientTests
 
 		LanguageServerClientOptions options = s_defaultClientOptions with
 		{
-			SessionStartNotificationsProvider = _ => throw new InvalidOperationException("Simulated factory failure."),
+			SessionStartNotificationsFactory = _ => throw new InvalidOperationException("Simulated factory failure."),
 		};
 
 		using LanguageServerClient client = CreateScriptedStartupClient(attempts, options, logger: logger.CreateLogger<LanguageServerClient>());

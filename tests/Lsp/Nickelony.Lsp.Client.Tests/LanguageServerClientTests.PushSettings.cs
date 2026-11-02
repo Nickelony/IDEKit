@@ -17,7 +17,7 @@ public sealed partial class LanguageServerClientTests
 			workspaceRootDirectoryPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
-			options: new LanguageServerClientOptions { SettingsProvider = () => CreateExampleSettings(version) }
+			options: new LanguageServerClientOptions { SettingsFactory = () => CreateExampleSettings(version) }
 		);
 
 		using var recordingStream = new RecordingStream();
@@ -53,14 +53,14 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public async Task PushSettingsAsync_WhenTheSettingsProviderThrows_LogsAWarningAndSendsNothing()
+	public async Task PushSettingsAsync_WhenTheSettingsFactoryThrows_LogsAWarningAndSendsNothing()
 	{
 		using var logger = new RecordingLogger(LogLevel.Warning);
 
 		using var client = new LanguageServerClient(
 			workspaceRootDirectoryPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
-			options: new LanguageServerClientOptions { SettingsProvider = static () => throw new InvalidOperationException("settings failure") },
+			options: new LanguageServerClientOptions { SettingsFactory = static () => throw new InvalidOperationException("settings failure") },
 			logger: logger.CreateLogger<LanguageServerClient>()
 		);
 
@@ -92,16 +92,16 @@ public sealed partial class LanguageServerClientTests
 		Assert.IsTrue(client.IsReady);
 
 		Assert.Contains(
-			log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("settings provider failed", StringComparison.Ordinal),
+			log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("settings factory failed", StringComparison.Ordinal),
 			logger.Logs,
 			string.Join(Environment.NewLine, logger.Logs)
 		);
 	}
 
 	[TestMethod]
-	public async Task PushSettingsAsync_WhenClientIsNotReady_ThrowsConnectionUnavailableWithoutRunningTheSettingsProvider()
+	public async Task PushSettingsAsync_WhenClientIsNotReady_ThrowsConnectionUnavailableWithoutRunningTheSettingsFactory()
 	{
-		int settingsProviderCallCount = 0;
+		int settingsFactoryCallCount = 0;
 
 		using var client = new LanguageServerClient(
 			workspaceRootDirectoryPaths: [TestPaths.Root],
@@ -110,9 +110,9 @@ public sealed partial class LanguageServerClientTests
 
 			options: new LanguageServerClientOptions
 			{
-				SettingsProvider = () =>
+				SettingsFactory = () =>
 				{
-					Interlocked.Increment(ref settingsProviderCallCount);
+					Interlocked.Increment(ref settingsFactoryCallCount);
 					return new JsonObject();
 				},
 			}
@@ -136,7 +136,7 @@ public sealed partial class LanguageServerClientTests
 			)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(0, settingsProviderCallCount);
+		Assert.AreEqual(0, settingsFactoryCallCount);
 	}
 
 	[TestMethod]

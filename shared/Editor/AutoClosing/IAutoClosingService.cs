@@ -60,12 +60,12 @@ public interface IAutoClosingService
 	/// The host-owned target to which the applied pair is routed, or <see langword="null"/> to edit the editor's document directly. A supplied target
 	/// must satisfy the edit-target contract described by <see cref="ITextEditTarget"/>.
 	/// </param>
-	/// <returns>The applied action and whether it wrapped the selection; <see cref="AutoClosingResult.None"/> when no action applied.</returns>
+	/// <returns>The applied action and whether it wrapped the selection; <see cref="AppliedAutoClosing.None"/> when no action applied.</returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="editor"/>, <paramref name="e"/>, or <paramref name="options"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// An event that is already handled, or an editor without a document, is ignored and reports <see cref="AutoClosingResult.None"/>.
+	/// An event that is already handled, or an editor without a document, is ignored and reports <see cref="AppliedAutoClosing.None"/>.
 	/// An insert action applies the typed text and the closing text as one edit through <paramref name="editTarget"/>
 	/// when one is supplied, and marks the event handled. A refused insertion at the caret, which the editor's read-only section provider decides,
 	/// leaves the event unhandled. Over a non-empty selection, the action wraps the selected text and keeps it selected. A whitespace-only selection,
@@ -74,7 +74,7 @@ public interface IAutoClosingService
 	/// and it is ignored when a selection is active. Because a handled event raises no <c>TextEntered</c>, a host that reacts to typed characters,
 	/// such as a completion or signature-help trigger, also reacts to a result whose action is not <see cref="AutoClosingActionKind.None"/>.
 	/// </remarks>
-	AutoClosingResult ApplyTextEntering(TextEditor editor, TextInputEventArgs e, AutoClosingOptions options, ITextEditTarget? editTarget = null);
+	AppliedAutoClosing ApplyTextEntering(TextEditor editor, TextInputEventArgs e, AutoClosingOptions options, ITextEditTarget? editTarget = null);
 
 	/// <summary>Deletes the auto-closing pair around the caret for a plain Backspace press.</summary>
 	/// <param name="editor">The editor receiving the deletion.</param>

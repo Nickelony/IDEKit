@@ -117,7 +117,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 
 		using LanguageServerFeatureProvider provider = CreateProvider(TestProviders.CreateProfile() with { ClientCapabilities = capabilities });
 
-		var payload = RequireSpecification(provider).Options.ClientCapabilitiesProvider([TestPaths.Root]) as JsonNode;
+		var payload = RequireSpecification(provider).Options.ClientCapabilitiesFactory([TestPaths.Root]) as JsonNode;
 
 		Assert.IsTrue(JsonNode.DeepEquals(LanguageServerClientCapabilitiesBuilder.Build(capabilities), payload));
 		Assert.IsFalse(JsonNode.DeepEquals(LanguageServerClientCapabilitiesBuilder.Build(LanguageServerClientCapabilitiesOptions.Default), payload));
@@ -130,7 +130,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 
 		using LanguageServerFeatureProvider provider = CreateProvider(CreateProfileWithHooks(buildSettings: () => settings));
 
-		Assert.AreSame(settings, RequireSpecification(provider).Options.SettingsProvider());
+		Assert.AreSame(settings, RequireSpecification(provider).Options.SettingsFactory());
 	}
 
 	[TestMethod]
@@ -142,7 +142,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 			CreateProfileWithHooks(buildInitializationOptions: () => initializationOptions)
 		);
 
-		Assert.AreSame(initializationOptions, RequireSpecification(provider).Options.InitializationOptionsProvider([TestPaths.Root]));
+		Assert.AreSame(initializationOptions, RequireSpecification(provider).Options.InitializationOptionsFactory([TestPaths.Root]));
 	}
 
 	[TestMethod]
@@ -161,7 +161,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 
 		IReadOnlyList<string> clientRoots = [TestPaths.Root];
 
-		Assert.AreSame(notifications, RequireSpecification(provider).Options.SessionStartNotificationsProvider(clientRoots));
+		Assert.AreSame(notifications, RequireSpecification(provider).Options.SessionStartNotificationsFactory(clientRoots));
 		Assert.AreSame(clientRoots, receivedRoots);
 	}
 
@@ -169,7 +169,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	public void Constructor_WithoutASessionStartNotificationsHook_SendsNoNotifications()
 	{
 		using LanguageServerFeatureProvider provider = CreateProvider(TestProviders.CreateProfile());
-		Assert.IsEmpty(RequireSpecification(provider).Options.SessionStartNotificationsProvider([TestPaths.Root]));
+		Assert.IsEmpty(RequireSpecification(provider).Options.SessionStartNotificationsFactory([TestPaths.Root]));
 	}
 
 	[TestMethod]

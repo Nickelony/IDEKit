@@ -8,20 +8,20 @@ namespace Nickelony.Lsp.Client;
 internal sealed class SessionStartNotificationBuilder
 {
 	private readonly WorkspaceRoots _roots;
-	private readonly Func<IReadOnlyList<string>, IReadOnlyList<SessionStartNotification>> _sessionStartNotificationsProvider;
+	private readonly Func<IReadOnlyList<string>, IReadOnlyList<SessionStartNotification>> _sessionStartNotificationsFactory;
 	private readonly ILogger _logger;
 
 	/// <param name="roots">The workspace roots that the factory receives.</param>
-	/// <param name="sessionStartNotificationsProvider">Supplies the host's notifications for the roots.</param>
+	/// <param name="sessionStartNotificationsFactory">Supplies the host's notifications for the roots.</param>
 	/// <param name="logger">The logger for a factory that fails.</param>
 	internal SessionStartNotificationBuilder(
 		WorkspaceRoots roots,
-		Func<IReadOnlyList<string>, IReadOnlyList<SessionStartNotification>> sessionStartNotificationsProvider,
+		Func<IReadOnlyList<string>, IReadOnlyList<SessionStartNotification>> sessionStartNotificationsFactory,
 		ILogger logger
 	)
 	{
 		_roots = roots;
-		_sessionStartNotificationsProvider = sessionStartNotificationsProvider;
+		_sessionStartNotificationsFactory = sessionStartNotificationsFactory;
 		_logger = logger;
 	}
 
@@ -38,7 +38,7 @@ internal sealed class SessionStartNotificationBuilder
 	{
 		try
 		{
-			IReadOnlyList<SessionStartNotification>? notifications = _sessionStartNotificationsProvider(_roots.Paths);
+			IReadOnlyList<SessionStartNotification>? notifications = _sessionStartNotificationsFactory(_roots.Paths);
 
 			if (notifications is null || notifications.Count == 0)
 				return [];

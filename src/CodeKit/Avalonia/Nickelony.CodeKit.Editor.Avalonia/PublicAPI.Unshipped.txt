@@ -1,15 +1,15 @@
 #nullable enable
 Nickelony.CodeKit.Editor.Avalonia.AutoClosing.AutoClosingService
-Nickelony.CodeKit.Editor.Avalonia.AutoClosing.AutoClosingService.ApplyTextEntering(AvaloniaEdit.TextEditor! editor, Avalonia.Input.TextInputEventArgs! e, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! options, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingResult
+Nickelony.CodeKit.Editor.Avalonia.AutoClosing.AutoClosingService.ApplyTextEntering(AvaloniaEdit.TextEditor! editor, Avalonia.Input.TextInputEventArgs! e, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! options, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> Nickelony.CodeKit.Editor.AutoClosing.AppliedAutoClosing
 Nickelony.CodeKit.Editor.Avalonia.AutoClosing.AutoClosingService.AutoClosingService() -> void
 Nickelony.CodeKit.Editor.Avalonia.AutoClosing.AutoClosingService.TryDeletePair(AvaloniaEdit.TextEditor! editor, Avalonia.Input.KeyEventArgs! e, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! options, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
 Nickelony.CodeKit.Editor.Avalonia.AutoClosing.AutoClosingService.TryPlanAction(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int caretOffset, string! inputText, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! options, out Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction action) -> bool
 Nickelony.CodeKit.Editor.Avalonia.AutoClosing.IAutoClosingService
-Nickelony.CodeKit.Editor.Avalonia.AutoClosing.IAutoClosingService.ApplyTextEntering(AvaloniaEdit.TextEditor! editor, Avalonia.Input.TextInputEventArgs! e, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! options, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingResult
+Nickelony.CodeKit.Editor.Avalonia.AutoClosing.IAutoClosingService.ApplyTextEntering(AvaloniaEdit.TextEditor! editor, Avalonia.Input.TextInputEventArgs! e, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! options, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> Nickelony.CodeKit.Editor.AutoClosing.AppliedAutoClosing
 Nickelony.CodeKit.Editor.Avalonia.AutoClosing.IAutoClosingService.TryDeletePair(AvaloniaEdit.TextEditor! editor, Avalonia.Input.KeyEventArgs! e, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! options, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
 Nickelony.CodeKit.Editor.Avalonia.AutoClosing.IAutoClosingService.TryPlanAction(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int caretOffset, string! inputText, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! options, out Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction action) -> bool
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkMargin
-Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkMargin.BookmarkMargin(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkSource! bookmarkSource) -> void
+Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkMargin.BookmarkMargin(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkSource! bookmarkSource, Nickelony.CodeKit.Editor.Bookmarks.IBookmarkToggler! bookmarkToggler) -> void
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.BookmarkTracker(System.Func<AvaloniaEdit.Document.TextDocument?>! documentProvider) -> void
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.Changed -> System.EventHandler?

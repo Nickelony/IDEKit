@@ -15,7 +15,7 @@ public sealed partial class LanguageServerClientTests
 
 			options: new LanguageServerClientOptions
 			{
-				SettingsProvider = static () => CreateExampleSettings("4.0"),
+				SettingsFactory = static () => CreateExampleSettings("4.0"),
 				ShutdownRequestTimeout = s_briefShutdownRequestTimeout,
 			}
 		);
@@ -117,7 +117,7 @@ public sealed partial class LanguageServerClientTests
 
 			options: new LanguageServerClientOptions
 			{
-				SettingsProvider = static () =>
+				SettingsFactory = static () =>
 					new JsonObject { ["Example"] = new JsonObject { ["Runtime"] = new JsonObject { ["Version"] = "4.0" } } },
 
 				ShutdownRequestTimeout = s_briefShutdownRequestTimeout,

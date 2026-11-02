@@ -48,7 +48,7 @@ Lever A extends to shared helpers:
 
 Placement rules a new binding follows:
 
-- `IBookmarkSource` is an `Editor.Bookmarks` contract, because it names only `Editor` types.
+- `IBookmarkSource` and `IBookmarkToggler` are `Editor.Bookmarks` contracts, because they name only `Editor` types.
 - The engine-free completion contracts and the `RegexHighlightingDefinitionOptions` record are neutral types
   (lever A), so a binding declares neither and their surface stays symmetric in both builds. A binding that
   maps items to custom completion data implements the completion contracts, and its regex-highlighting

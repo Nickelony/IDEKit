@@ -5,8 +5,8 @@ namespace Nickelony.CodeKit.Editor.AutoClosing;
 /// The action that was applied, or the default action (kind <see cref="AutoClosingActionKind.None"/>) when nothing was applied.
 /// </param>
 /// <param name="DidWrapSelection">Whether the applied insert wrapped a non-empty selection instead of inserting at the caret.</param>
-public readonly record struct AutoClosingResult(AutoClosingAction Action, bool DidWrapSelection)
+public readonly record struct AppliedAutoClosing(AutoClosingAction Action, bool DidWrapSelection)
 {
 	/// <summary>The result for no applied action.</summary>
-	public static AutoClosingResult None => default;
+	public static AppliedAutoClosing None => default;
 }

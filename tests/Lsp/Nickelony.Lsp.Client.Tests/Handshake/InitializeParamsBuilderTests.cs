@@ -15,8 +15,8 @@ public sealed class InitializeParamsBuilderTests
 
 		var builder = new InitializeParamsBuilder(
 			roots: WorkspaceRoots.Create(workspaceRootDirectoryPaths),
-			initializationOptionsProvider: effectiveOptions.InitializationOptionsProvider,
-			clientCapabilitiesProvider: effectiveOptions.ClientCapabilitiesProvider,
+			initializationOptionsFactory: effectiveOptions.InitializationOptionsFactory,
+			clientCapabilitiesFactory: effectiveOptions.ClientCapabilitiesFactory,
 			hooks: new LanguageServerClientHooks(),
 			logger: logger ?? NullLogger.Instance
 		);
@@ -34,9 +34,9 @@ public sealed class InitializeParamsBuilderTests
 
 			LanguageServerClientOptions.Default with
 			{
-				ClientCapabilitiesProvider = static _ => new { },
+				ClientCapabilitiesFactory = static _ => new { },
 
-				InitializationOptionsProvider = static workspaceRoots => new
+				InitializationOptionsFactory = static workspaceRoots => new
 				{
 					workspace = workspaceRoots[0],
 					rootCount = workspaceRoots.Count,
@@ -60,7 +60,7 @@ public sealed class InitializeParamsBuilderTests
 
 			LanguageServerClientOptions.Default with
 			{
-				ClientCapabilitiesProvider = static workspaceRoots => new
+				ClientCapabilitiesFactory = static workspaceRoots => new
 				{
 					workspace = new
 					{
@@ -87,7 +87,7 @@ public sealed class InitializeParamsBuilderTests
 
 			LanguageServerClientOptions.Default with
 			{
-				ClientCapabilitiesProvider = static _ => new
+				ClientCapabilitiesFactory = static _ => new
 				{
 					workspace = new
 					{
@@ -148,8 +148,8 @@ public sealed class InitializeParamsBuilderTests
 
 			LanguageServerClientOptions.Default with
 			{
-				ClientCapabilitiesProvider = static _ => new { },
-				InitializationOptionsProvider = static workspaceRoots => new { workspace = workspaceRoots[0], rootCount = workspaceRoots.Count },
+				ClientCapabilitiesFactory = static _ => new { },
+				InitializationOptionsFactory = static workspaceRoots => new { workspace = workspaceRoots[0], rootCount = workspaceRoots.Count },
 			}
 		);
 
@@ -198,13 +198,13 @@ public sealed class InitializeParamsBuilderTests
 
 			LanguageServerClientOptions.Default with
 			{
-				ClientCapabilitiesProvider = workspaceRoots =>
+				ClientCapabilitiesFactory = workspaceRoots =>
 				{
 					capabilityRoots = [.. workspaceRoots];
 					return new { };
 				},
 
-				InitializationOptionsProvider = workspaceRoots =>
+				InitializationOptionsFactory = workspaceRoots =>
 				{
 					initializationRoots = [.. workspaceRoots];
 					return new { };
@@ -236,7 +236,7 @@ public sealed class InitializeParamsBuilderTests
 	[TestMethod]
 	public void Build_WhenCapabilitiesProviderReturnsNonObject_SendsEmptyCapabilities()
 	{
-		LanguageServerClientOptions options = LanguageServerClientOptions.Default with { ClientCapabilitiesProvider = static _ => new[] { 1 } };
+		LanguageServerClientOptions options = LanguageServerClientOptions.Default with { ClientCapabilitiesFactory = static _ => new[] { 1 } };
 
 		JsonElement capabilities = ToElement(Build([TestPaths.Root], options).Capabilities);
 
@@ -249,7 +249,7 @@ public sealed class InitializeParamsBuilderTests
 	[TestMethod]
 	public void Build_WhenCapabilitiesProviderReturnsNull_SendsEmptyCapabilities()
 	{
-		LanguageServerClientOptions options = LanguageServerClientOptions.Default with { ClientCapabilitiesProvider = static _ => null };
+		LanguageServerClientOptions options = LanguageServerClientOptions.Default with { ClientCapabilitiesFactory = static _ => null };
 
 		JsonElement capabilities = ToElement(Build([TestPaths.Root], options).Capabilities);
 
@@ -274,7 +274,7 @@ public sealed class InitializeParamsBuilderTests
 	{
 		var options = new LanguageServerClientOptions
 		{
-			ClientCapabilitiesProvider = _ => new
+			ClientCapabilitiesFactory = _ => new
 			{
 				General = new { PositionEncodings = new[] { "utf-8" } },
 				Window = new { WorkDoneProgress = true },
@@ -295,7 +295,7 @@ public sealed class InitializeParamsBuilderTests
 		// letting a server rely on a feature this client cannot honor.
 		var options = new LanguageServerClientOptions
 		{
-			ClientCapabilitiesProvider = _ => new
+			ClientCapabilitiesFactory = _ => new
 			{
 				workspace = new { applyEdit = true },
 				textDocument = new { semanticTokens = new { multilineTokenSupport = true, overlappingTokenSupport = true } },
@@ -317,7 +317,7 @@ public sealed class InitializeParamsBuilderTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Warning);
 
-		LanguageServerClientOptions options = LanguageServerClientOptions.Default with { ClientCapabilitiesProvider = static _ => 42 };
+		LanguageServerClientOptions options = LanguageServerClientOptions.Default with { ClientCapabilitiesFactory = static _ => 42 };
 
 		_ = Build([TestPaths.Root], options, logger);
 
@@ -325,9 +325,9 @@ public sealed class InitializeParamsBuilderTests
 	}
 
 	[TestMethod]
-	public void Build_WhenInitializationOptionsProviderReturnsNull_SendsNullInitializationOptions()
+	public void Build_WhenInitializationOptionsFactoryReturnsNull_SendsNullInitializationOptions()
 	{
-		LanguageServerClientOptions options = LanguageServerClientOptions.Default with { InitializationOptionsProvider = static _ => null };
+		LanguageServerClientOptions options = LanguageServerClientOptions.Default with { InitializationOptionsFactory = static _ => null };
 		Assert.IsNull(Build([TestPaths.Root], options).InitializationOptions);
 	}
 
@@ -336,7 +336,7 @@ public sealed class InitializeParamsBuilderTests
 	{
 		LanguageServerClientOptions options = LanguageServerClientOptions.Default with
 		{
-			InitializationOptionsProvider = static _ => new { ExampleSetting = true },
+			InitializationOptionsFactory = static _ => new { ExampleSetting = true },
 		};
 
 		JsonElement initializationOptions = ToElement(Build([TestPaths.Root], options).InitializationOptions);

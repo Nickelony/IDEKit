@@ -15,13 +15,13 @@ internal sealed record ClientSpecification(LanguageServerClientOptions Options, 
 	{
 		var options = new LanguageServerClientOptions
 		{
-			SettingsProvider = profile.Hooks.BuildSettings,
-			ClientCapabilitiesProvider = _ => LanguageServerClientCapabilitiesBuilder.Build(profile.ClientCapabilities),
-			InitializationOptionsProvider = _ => profile.Hooks.BuildInitializationOptions(),
+			SettingsFactory = profile.Hooks.BuildSettings,
+			ClientCapabilitiesFactory = _ => LanguageServerClientCapabilitiesBuilder.Build(profile.ClientCapabilities),
+			InitializationOptionsFactory = _ => profile.Hooks.BuildInitializationOptions(),
 		};
 
 		if (profile.Hooks.BuildSessionStartNotifications is { } buildSessionStartNotifications)
-			options = options with { SessionStartNotificationsProvider = buildSessionStartNotifications };
+			options = options with { SessionStartNotificationsFactory = buildSessionStartNotifications };
 
 		return new ClientSpecification(options, profile.Launch);
 	}

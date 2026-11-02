@@ -2,7 +2,7 @@ namespace Nickelony.Lsp.Client;
 
 /// <summary>A notification the client sends to the language server right after <c>initialized</c> on each session start.</summary>
 /// <remarks>
-/// <see cref="LanguageServerClientOptions.SessionStartNotificationsProvider"/> supplies them, for example the <c>solution/open</c> notification
+/// <see cref="LanguageServerClientOptions.SessionStartNotificationsFactory"/> supplies them, for example the <c>solution/open</c> notification
 /// that asks the Roslyn language server to load a solution.
 /// </remarks>
 public sealed record SessionStartNotification

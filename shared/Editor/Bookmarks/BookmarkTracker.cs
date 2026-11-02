@@ -27,7 +27,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Bookmarks;
 /// A host must restore bookmarks for a new document. A bookmark follows the marked line's content, so a line break inserted at the start
 /// of a bookmarked line moves the bookmark down with that content.
 /// </remarks>
-public sealed class BookmarkTracker : IBookmarkSource, IChangeNotificationSource
+public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChangeNotificationSource
 {
 	private readonly Func<TextDocument?> _documentProvider;
 	private readonly List<TextAnchor> _bookmarkAnchors = [];

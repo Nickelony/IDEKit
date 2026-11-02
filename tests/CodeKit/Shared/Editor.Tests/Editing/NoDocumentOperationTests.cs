@@ -132,7 +132,7 @@ public sealed class NoDocumentOperationTests
 		var service = new AutoClosingService();
 		var e = CreateTextArgs(editor, "(");
 
-		AutoClosingResult result = service.ApplyTextEntering(editor, e, AutoClosingOptions.Default);
+		AppliedAutoClosing result = service.ApplyTextEntering(editor, e, AutoClosingOptions.Default);
 
 		// There is nothing to resolve against or to insert into, so the input stays unhandled and
 		// normal text input applies.

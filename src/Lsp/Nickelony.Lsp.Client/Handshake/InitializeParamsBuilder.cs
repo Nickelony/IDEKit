@@ -9,29 +9,29 @@ internal sealed class InitializeParamsBuilder
 {
 	private readonly WorkspaceRoots _roots;
 
-	private readonly Func<IReadOnlyList<string>, object?> _initializationOptionsProvider;
-	private readonly Func<IReadOnlyList<string>, object?> _clientCapabilitiesProvider;
+	private readonly Func<IReadOnlyList<string>, object?> _initializationOptionsFactory;
+	private readonly Func<IReadOnlyList<string>, object?> _clientCapabilitiesFactory;
 
 	private readonly LanguageServerClientHooks _hooks;
 
 	private readonly ILogger _logger;
 
 	/// <param name="roots">The workspace roots that the request advertises and that the providers receive.</param>
-	/// <param name="initializationOptionsProvider">Supplies the host's initialization options for the roots.</param>
-	/// <param name="clientCapabilitiesProvider">Supplies the host's client capabilities for the roots.</param>
+	/// <param name="initializationOptionsFactory">Supplies the host's initialization options for the roots.</param>
+	/// <param name="clientCapabilitiesFactory">Supplies the host's client capabilities for the roots.</param>
 	/// <param name="hooks">The host hooks, whose presence decides the capabilities that the client handles itself.</param>
 	/// <param name="logger">The logger for the payloads that cannot be sent as supplied.</param>
 	internal InitializeParamsBuilder(
 		WorkspaceRoots roots,
-		Func<IReadOnlyList<string>, object?> initializationOptionsProvider,
-		Func<IReadOnlyList<string>, object?> clientCapabilitiesProvider,
+		Func<IReadOnlyList<string>, object?> initializationOptionsFactory,
+		Func<IReadOnlyList<string>, object?> clientCapabilitiesFactory,
 		LanguageServerClientHooks hooks,
 		ILogger logger
 	)
 	{
 		_roots = roots;
-		_initializationOptionsProvider = initializationOptionsProvider;
-		_clientCapabilitiesProvider = clientCapabilitiesProvider;
+		_initializationOptionsFactory = initializationOptionsFactory;
+		_clientCapabilitiesFactory = clientCapabilitiesFactory;
 		_hooks = hooks;
 		_logger = logger;
 	}
@@ -48,7 +48,7 @@ internal sealed class InitializeParamsBuilder
 			InitializationOptions: BuildInitializationOptionsPayload(),
 			RootUri: _roots.Folders.Count > 0 ? _roots.Folders[0].Uri : null,
 			WorkspaceFolders: _roots.Folders.Count > 0 ? _roots.Folders : null,
-			Capabilities: ClientCapabilitiesBuilder.Build(_clientCapabilitiesProvider(_roots.Paths), _hooks, _logger)
+			Capabilities: ClientCapabilitiesBuilder.Build(_clientCapabilitiesFactory(_roots.Paths), _hooks, _logger)
 		);
 	}
 
@@ -56,7 +56,7 @@ internal sealed class InitializeParamsBuilder
 	/// <returns>The normalized initialization options, or <see langword="null"/> when the host supplied none.</returns>
 	private JsonNode? BuildInitializationOptionsPayload()
 	{
-		object? initializationOptions = _initializationOptionsProvider(_roots.Paths);
+		object? initializationOptions = _initializationOptionsFactory(_roots.Paths);
 		return initializationOptions is null ? null : JsonSerializer.SerializeToNode(initializationOptions, LspSerialization.ForPayloads());
 	}
 }

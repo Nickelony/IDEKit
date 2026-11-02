@@ -22,7 +22,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 /// A line-status source test double with fixed line numbers that also supports bookmark toggling and optional change notifications, so the bookmark
 /// and change-marker margin tests share one double.
 /// </summary>
-internal sealed class StubLineStatusSource : IBookmarkSource, IChangeNotificationSource
+internal sealed class StubLineStatusSource : IBookmarkSource, IBookmarkToggler, IChangeNotificationSource
 {
 	private readonly Func<TextDocument?> _documentProvider;
 	private readonly List<int> _lineNumbers;

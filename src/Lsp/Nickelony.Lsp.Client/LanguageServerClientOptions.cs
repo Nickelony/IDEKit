@@ -19,15 +19,15 @@ namespace Nickelony.Lsp.Client;
 /// <code>
 /// var options = LanguageServerClientOptions.Default with
 /// {
-///     SettingsProvider = () =&gt; new JsonObject { ["maxPreload"] = 10 },
+///     SettingsFactory = () =&gt; new JsonObject { ["maxPreload"] = 10 },
 ///     InitializeRequestTimeout = TimeSpan.FromSeconds(20)
 /// };
 /// </code>
 /// </example>
 public sealed record LanguageServerClientOptions
 {
-	/// <summary>The settings provider used when the host passes none: an empty settings object.</summary>
-	private static readonly Func<JsonNode> s_defaultSettingsProvider = static () => new JsonObject();
+	/// <summary>The settings factory used when the host passes none: an empty settings object.</summary>
+	private static readonly Func<JsonNode> s_defaultSettingsFactory = static () => new JsonObject();
 
 	/// <summary>The largest timeout that timer-based cancellation accepts (the <see cref="CancellationTokenSource"/> limit).</summary>
 	private static readonly TimeSpan s_maximumTimeout = TimeSpan.FromMilliseconds(uint.MaxValue - 1);
@@ -43,12 +43,12 @@ public sealed record LanguageServerClientOptions
 	private TimeSpan _shutdownRequestTimeout = TimeSpan.FromSeconds(3.0);
 	private TimeSpan _disposeWaitTimeout = TimeSpan.FromSeconds(5.0);
 
-	private Func<JsonNode> _settingsProvider = s_defaultSettingsProvider;
+	private Func<JsonNode> _settingsFactory = s_defaultSettingsFactory;
 
-	private Func<IReadOnlyList<string>, object?> _clientCapabilitiesProvider = static _ => new { };
-	private Func<IReadOnlyList<string>, object?> _initializationOptionsProvider = static _ => new { };
+	private Func<IReadOnlyList<string>, object?> _clientCapabilitiesFactory = static _ => new { };
+	private Func<IReadOnlyList<string>, object?> _initializationOptionsFactory = static _ => new { };
 
-	private Func<IReadOnlyList<string>, IReadOnlyList<SessionStartNotification>> _sessionStartNotificationsProvider = static _ => [];
+	private Func<IReadOnlyList<string>, IReadOnlyList<SessionStartNotification>> _sessionStartNotificationsFactory = static _ => [];
 
 	/// <summary>
 	/// The settings document factory for <c>workspace/didChangeConfiguration</c>; defaults to a factory that returns an empty settings object.
@@ -70,10 +70,10 @@ public sealed record LanguageServerClientOptions
 	/// provider delays them. Responses to requests the client sent are not delayed.
 	/// </para>
 	/// </remarks>
-	public Func<JsonNode> SettingsProvider
+	public Func<JsonNode> SettingsFactory
 	{
-		get => _settingsProvider;
-		init => _settingsProvider = value ?? throw new ArgumentNullException(nameof(SettingsProvider));
+		get => _settingsFactory;
+		init => _settingsFactory = value ?? throw new ArgumentNullException(nameof(SettingsFactory));
 	}
 
 	/// <summary>The time startup waits for the server to answer the <c>initialize</c> request; defaults to 20 seconds.</summary>
@@ -158,10 +158,10 @@ public sealed record LanguageServerClientOptions
 	/// object is replaced by an empty one with a logged warning.
 	/// </para>
 	/// </remarks>
-	public Func<IReadOnlyList<string>, object?> ClientCapabilitiesProvider
+	public Func<IReadOnlyList<string>, object?> ClientCapabilitiesFactory
 	{
-		get => _clientCapabilitiesProvider;
-		init => _clientCapabilitiesProvider = value ?? throw new ArgumentNullException(nameof(ClientCapabilitiesProvider));
+		get => _clientCapabilitiesFactory;
+		init => _clientCapabilitiesFactory = value ?? throw new ArgumentNullException(nameof(ClientCapabilitiesFactory));
 	}
 
 	/// <summary>
@@ -172,10 +172,10 @@ public sealed record LanguageServerClientOptions
 	/// The argument holds the normalized workspace root directory paths in caller order; the first entry is the primary root. This delegate may run
 	/// on a background connection thread during startup.
 	/// </remarks>
-	public Func<IReadOnlyList<string>, object?> InitializationOptionsProvider
+	public Func<IReadOnlyList<string>, object?> InitializationOptionsFactory
 	{
-		get => _initializationOptionsProvider;
-		init => _initializationOptionsProvider = value ?? throw new ArgumentNullException(nameof(InitializationOptionsProvider));
+		get => _initializationOptionsFactory;
+		init => _initializationOptionsFactory = value ?? throw new ArgumentNullException(nameof(InitializationOptionsFactory));
 	}
 
 	/// <summary>
@@ -195,10 +195,10 @@ public sealed record LanguageServerClientOptions
 	/// connection thread during startup.
 	/// </para>
 	/// </remarks>
-	public Func<IReadOnlyList<string>, IReadOnlyList<SessionStartNotification>> SessionStartNotificationsProvider
+	public Func<IReadOnlyList<string>, IReadOnlyList<SessionStartNotification>> SessionStartNotificationsFactory
 	{
-		get => _sessionStartNotificationsProvider;
-		init => _sessionStartNotificationsProvider = value ?? throw new ArgumentNullException(nameof(SessionStartNotificationsProvider));
+		get => _sessionStartNotificationsFactory;
+		init => _sessionStartNotificationsFactory = value ?? throw new ArgumentNullException(nameof(SessionStartNotificationsFactory));
 	}
 
 	/// <summary>

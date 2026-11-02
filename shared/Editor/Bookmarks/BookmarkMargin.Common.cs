@@ -28,12 +28,15 @@ public partial class BookmarkMargin
 	private const byte SampleIconBlue = 0x3C;
 
 	private readonly IBookmarkSource _bookmarkSource;
+	private readonly IBookmarkToggler _bookmarkToggler;
 
 	/// <include file="../../docs/BookmarkMargin.xml" path="doc/members/member[@name='BookmarkMargin']/*"/>
-	public BookmarkMargin(IBookmarkSource bookmarkSource)
+	public BookmarkMargin(IBookmarkSource bookmarkSource, IBookmarkToggler bookmarkToggler)
 	{
 		ArgumentNullException.ThrowIfNull(bookmarkSource);
+		ArgumentNullException.ThrowIfNull(bookmarkToggler);
 		_bookmarkSource = bookmarkSource;
+		_bookmarkToggler = bookmarkToggler;
 
 		FollowSourceNotifications(bookmarkSource);
 	}
@@ -60,7 +63,7 @@ public partial class BookmarkMargin
 	/// <include file="../../docs/BookmarkMargin.xml" path="doc/members/member[@name='OnBookmarkToggleRequested']/*"/>
 	protected virtual bool OnBookmarkToggleRequested(int documentOffset)
 	{
-		_bookmarkSource.ToggleBookmark(documentOffset);
+		_bookmarkToggler.ToggleBookmark(documentOffset);
 		return true;
 	}
 }

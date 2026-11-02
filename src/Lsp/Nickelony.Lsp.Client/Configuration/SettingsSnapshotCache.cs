@@ -16,15 +16,15 @@ internal sealed class SettingsSnapshotCache
 	private readonly object _settingsSnapshotSyncRoot = new();
 
 	private readonly ILogger _logger;
-	private readonly Func<JsonNode> _settingsProvider;
+	private readonly Func<JsonNode> _settingsFactory;
 
 	private CachedSettingsSnapshot? _cachedSettingsSnapshot;
 
-	/// <param name="settingsProvider">Produces the current settings document.</param>
+	/// <param name="settingsFactory">Produces the current settings document.</param>
 	/// <param name="logger">The logger for the faults of the host's settings factory and of an outgoing settings notification.</param>
-	internal SettingsSnapshotCache(Func<JsonNode> settingsProvider, ILogger logger)
+	internal SettingsSnapshotCache(Func<JsonNode> settingsFactory, ILogger logger)
 	{
-		_settingsProvider = settingsProvider;
+		_settingsFactory = settingsFactory;
 		_logger = logger;
 	}
 
@@ -49,7 +49,7 @@ internal sealed class SettingsSnapshotCache
 
 	private CachedSettingsSnapshot CreateCachedSettingsSnapshotFromProvider()
 	{
-		JsonNode settingsPayload = _settingsProvider();
+		JsonNode settingsPayload = _settingsFactory();
 		ArgumentNullException.ThrowIfNull(settingsPayload);
 
 		return CreateCachedSettingsSnapshot(settingsPayload);
@@ -73,7 +73,7 @@ internal sealed class SettingsSnapshotCache
 		}
 		catch (Exception exception)
 		{
-			_logger.LogWarning(exception, "The settings provider failed; the workspace/didChangeConfiguration push was skipped.");
+			_logger.LogWarning(exception, "The settings factory failed; the workspace/didChangeConfiguration push was skipped.");
 
 			settingsElement = default;
 			return false;

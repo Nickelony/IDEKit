@@ -61,7 +61,7 @@ internal sealed class ClientComposition
 			logger
 		);
 
-		SettingsCache = new SettingsSnapshotCache(options.SettingsProvider, logger);
+		SettingsCache = new SettingsSnapshotCache(options.SettingsFactory, logger);
 
 		Router = new ServerMessageRouter(
 			eventSender: owner,
@@ -104,13 +104,13 @@ internal sealed class ClientComposition
 
 			initializeParamsBuilder: new InitializeParamsBuilder(
 				roots: workspaceRoots,
-				initializationOptionsProvider: options.InitializationOptionsProvider,
-				clientCapabilitiesProvider: options.ClientCapabilitiesProvider,
+				initializationOptionsFactory: options.InitializationOptionsFactory,
+				clientCapabilitiesFactory: options.ClientCapabilitiesFactory,
 				hooks,
 				logger
 			),
 
-			sessionStartNotificationBuilder: new SessionStartNotificationBuilder(workspaceRoots, options.SessionStartNotificationsProvider, logger)
+			sessionStartNotificationBuilder: new SessionStartNotificationBuilder(workspaceRoots, options.SessionStartNotificationsFactory, logger)
 		);
 
 		StartLock = new SemaphoreSlim(1, 1);

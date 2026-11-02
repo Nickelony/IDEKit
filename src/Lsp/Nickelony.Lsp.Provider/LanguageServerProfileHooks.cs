@@ -69,7 +69,7 @@ public sealed class LanguageServerProfileHooks
 	/// </summary>
 	/// <remarks>
 	/// It runs only for a client that the provider creates, on each start of its session, a restart included. The client contains a throw,
-	/// as <see cref="LanguageServerClientOptions.SessionStartNotificationsProvider"/> describes.
+	/// as <see cref="LanguageServerClientOptions.SessionStartNotificationsFactory"/> describes.
 	/// </remarks>
 	public Func<IReadOnlyList<string>, IReadOnlyList<SessionStartNotification>>? BuildSessionStartNotifications { get; init; }
 }

@@ -10,7 +10,7 @@ callback containment and the UI-dispatcher contract document themselves.
 call has discarded it:
 
 - A superseded result is discarded even when its compute delegate ignored cancellation.
-- A run (`RunAsync`) and a host-driven request (`BeginRequest`) share one request lifetime, so only the newest
+- A run (`RunAsync`) and a host-driven request (`Begin`) share one request lifetime, so only the newest
   request stays current. The continuation runs on the caller's captured synchronization context by default,
   and blocking on the returned task can deadlock.
 - The gate knows nothing about the work it guards: the host supplies the operation state and a `canApply`
@@ -18,7 +18,7 @@ call has discarded it:
 - `RunIfAsync` takes an admission predicate that runs under the gate's lock, so an owner can refuse a
   run atomically with its own state, such as a disposal flag. A refused run reports `Canceled`, calls no
   delegate, and leaves the outstanding request alone.
-- A host that awaits its own work begins a request with `BeginRequest`, then publishes only while `IsCurrent`
+- A host that awaits its own work begins a request with `Begin`, then publishes only while `IsCurrent`
   or `CanPublish` accepts the handle; `CanPublish` also rejects a handle whose token a newer request or
   `CancelPendingRequest` canceled.
 - Cancellation-source ownership belongs to the gate on both paths. A run's source is canceled

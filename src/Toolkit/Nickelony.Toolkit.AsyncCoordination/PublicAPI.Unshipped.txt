@@ -10,7 +10,7 @@ Nickelony.Toolkit.AsyncCoordination.Requests.KeyedRequestLease<TKey>.Cancellatio
 Nickelony.Toolkit.AsyncCoordination.Requests.KeyedRequestLease<TKey>.Dispose() -> void
 Nickelony.Toolkit.AsyncCoordination.Requests.KeyedRequestLease<TKey>.KeyedRequestLease() -> void
 Nickelony.Toolkit.AsyncCoordination.Requests.LatestRequestGate
-Nickelony.Toolkit.AsyncCoordination.Requests.LatestRequestGate.BeginRequest() -> Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle
+Nickelony.Toolkit.AsyncCoordination.Requests.LatestRequestGate.Begin() -> Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle
 Nickelony.Toolkit.AsyncCoordination.Requests.LatestRequestGate.CanPublish(Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle request) -> bool
 Nickelony.Toolkit.AsyncCoordination.Requests.LatestRequestGate.CancelPendingRequest() -> void
 Nickelony.Toolkit.AsyncCoordination.Requests.LatestRequestGate.Invalidate() -> void

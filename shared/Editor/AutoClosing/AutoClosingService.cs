@@ -70,7 +70,7 @@ public sealed class AutoClosingService : IAutoClosingService
 	}
 
 	/// <inheritdoc/>
-	public AutoClosingResult ApplyTextEntering(
+	public AppliedAutoClosing ApplyTextEntering(
 		TextEditor editor,
 		TextInputEventArgs e,
 		AutoClosingOptions options,
@@ -83,17 +83,17 @@ public sealed class AutoClosingService : IAutoClosingService
 
 		// Another TextEntering subscriber (for example a completion list) already handled the input.
 		if (e.Handled)
-			return AutoClosingResult.None;
+			return AppliedAutoClosing.None;
 
 		// An editor without a document has nothing to resolve against or to insert into, so the input
 		// stays unhandled and normal text input applies.
 		if (editor.Document is not { } document)
-			return AutoClosingResult.None;
+			return AppliedAutoClosing.None;
 
 		// The editor carries the entered text on a nullable property, so a null value resolves no action.
 #if AVALONIAEDIT
 		if (e.Text is not { } inputText)
-			return AutoClosingResult.None;
+			return AppliedAutoClosing.None;
 #else
 		string inputText = e.Text;
 #endif
@@ -112,7 +112,7 @@ public sealed class AutoClosingService : IAutoClosingService
 			)
 		)
 		{
-			return AutoClosingResult.None;
+			return AppliedAutoClosing.None;
 		}
 
 		return wrappingSelection
@@ -193,8 +193,8 @@ public sealed class AutoClosingService : IAutoClosingService
 	/// <param name="editTarget">
 	/// The host-owned target to which an applied pair is routed, or <see langword="null"/> to edit the editor's document directly.
 	/// </param>
-	/// <returns>The applied result; <see cref="AutoClosingResult.None"/> when the action cannot be applied.</returns>
-	private AutoClosingResult ApplyAction(
+	/// <returns>The applied result; <see cref="AppliedAutoClosing.None"/> when the action cannot be applied.</returns>
+	private AppliedAutoClosing ApplyAction(
 		TextEditor editor,
 		TextInputEventArgs e,
 		string inputText,
@@ -216,13 +216,13 @@ public sealed class AutoClosingService : IAutoClosingService
 				if (action.ClosingText is string skippedText)
 				{
 					ApplySkipAction(editor, e, skippedText);
-					return new AutoClosingResult(action, DidWrapSelection: false);
+					return new AppliedAutoClosing(action, DidWrapSelection: false);
 				}
 
 				break;
 		}
 
-		return AutoClosingResult.None;
+		return AppliedAutoClosing.None;
 	}
 
 	/// <summary>
@@ -230,7 +230,7 @@ public sealed class AutoClosingService : IAutoClosingService
 	/// keeping the caret between them; with the built-in target the pair travels as one undo step, so a single undo removes or restores
 	/// the whole pair.
 	/// </summary>
-	private AutoClosingResult ApplyInsertAction(
+	private AppliedAutoClosing ApplyInsertAction(
 		TextEditor editor,
 		TextInputEventArgs e,
 		string inputText,
@@ -245,7 +245,7 @@ public sealed class AutoClosingService : IAutoClosingService
 		// The editor refuses edits inside a read-only section; let normal text input apply the same
 		// policy instead of inserting the pair through a direct document edit.
 		if (!editor.TextArea.ReadOnlySectionProvider.CanInsert(caretOffset))
-			return AutoClosingResult.None;
+			return AppliedAutoClosing.None;
 
 		// The typed text and the closing text are applied as one edit, so a single undo removes the pair.
 		TextEditorEditApplier.ApplySingleOperation(
@@ -267,7 +267,7 @@ public sealed class AutoClosingService : IAutoClosingService
 
 		e.Handled = true;
 
-		return new AutoClosingResult(AutoClosingAction.CreateInsert(closingText), DidWrapSelection: false);
+		return new AppliedAutoClosing(AutoClosingAction.CreateInsert(closingText), DidWrapSelection: false);
 	}
 
 	/// <summary>Moves the caret past existing closing text and marks the event handled.</summary>
@@ -291,7 +291,7 @@ public sealed class AutoClosingService : IAutoClosingService
 	/// Wrapping replaces the whole selection, so it applies only when the editor's read-only section provider allows replacing the whole range,
 	/// and the wrap travels as one edit through the supplied target, so a single undo removes it.
 	/// </remarks>
-	private AutoClosingResult ApplySelectionAction(
+	private AppliedAutoClosing ApplySelectionAction(
 		TextEditor editor,
 		TextInputEventArgs e,
 		string inputText,
@@ -300,7 +300,7 @@ public sealed class AutoClosingService : IAutoClosingService
 	)
 	{
 		if (action.Kind != AutoClosingActionKind.InsertClosingText || action.ClosingText is not string closingText)
-			return AutoClosingResult.None;
+			return AppliedAutoClosing.None;
 
 		string selectedText = editor.SelectedText;
 
@@ -309,14 +309,14 @@ public sealed class AutoClosingService : IAutoClosingService
 			|| (string.Equals(selectedText, inputText, StringComparison.Ordinal) && string.Equals(closingText, inputText, StringComparison.Ordinal))
 		)
 		{
-			return AutoClosingResult.None;
+			return AppliedAutoClosing.None;
 		}
 
 		int selectionStart = editor.SelectionStart;
 		int selectionLength = editor.SelectionLength;
 
 		if (!IsRangeEditable(editor, selectionStart, selectionLength))
-			return AutoClosingResult.None;
+			return AppliedAutoClosing.None;
 
 		// The enclosed text stays selected, so consecutive wraps nest around it.
 		TextEditorEditApplier.ApplySingleOperation(
@@ -344,7 +344,7 @@ public sealed class AutoClosingService : IAutoClosingService
 
 		e.Handled = true;
 
-		return new AutoClosingResult(AutoClosingAction.CreateInsert(closingText), DidWrapSelection: true);
+		return new AppliedAutoClosing(AutoClosingAction.CreateInsert(closingText), DidWrapSelection: true);
 	}
 
 	/// <summary>Returns the number of closing texts currently tracked for <paramref name="document"/>.</summary>

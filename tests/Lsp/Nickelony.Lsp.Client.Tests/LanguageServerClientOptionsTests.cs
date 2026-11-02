@@ -4,18 +4,18 @@ namespace Nickelony.Lsp.Client.Tests;
 public sealed class LanguageServerClientOptionsTests
 {
 	[TestMethod]
-	public void WithNullSettingsProvider_ThrowsArgumentNullException()
+	public void WithNullSettingsFactory_ThrowsArgumentNullException()
 	{
-		// A settings provider is always required: the default pushes an empty payload, so an explicit null is a
+		// A settings factory is always required: the default pushes an empty payload, so an explicit null is a
 		// contract violation the options reject at assignment instead of failing the later handshake.
 		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() =>
 			LanguageServerClientOptions.Default with
 			{
-				SettingsProvider = null!,
+				SettingsFactory = null!,
 			}
 		);
 
-		Assert.AreEqual("SettingsProvider", exception.ParamName);
+		Assert.AreEqual("SettingsFactory", exception.ParamName);
 	}
 
 	[TestMethod]
@@ -65,45 +65,45 @@ public sealed class LanguageServerClientOptionsTests
 
 		Assert.AreEqual(TimeSpan.FromSeconds(20), defaults.InitializeRequestTimeout);
 		Assert.IsTrue(defaults.RequireTextDocumentSynchronization);
-		Assert.IsEmpty(defaults.SessionStartNotificationsProvider([TestPaths.Root]));
+		Assert.IsEmpty(defaults.SessionStartNotificationsFactory([TestPaths.Root]));
 	}
 
 	[TestMethod]
-	public void SessionStartNotificationsProvider_RejectsNull()
+	public void SessionStartNotificationsFactory_RejectsNull()
 	{
 		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() =>
 			LanguageServerClientOptions.Default with
 			{
-				SessionStartNotificationsProvider = null!,
+				SessionStartNotificationsFactory = null!,
 			}
 		);
 
-		Assert.AreEqual("SessionStartNotificationsProvider", exception.ParamName);
+		Assert.AreEqual("SessionStartNotificationsFactory", exception.ParamName);
 	}
 
 	[TestMethod]
-	public void ClientCapabilitiesProvider_RejectsNull()
+	public void ClientCapabilitiesFactory_RejectsNull()
 	{
 		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() =>
 			LanguageServerClientOptions.Default with
 			{
-				ClientCapabilitiesProvider = null!,
+				ClientCapabilitiesFactory = null!,
 			}
 		);
 
-		Assert.AreEqual("ClientCapabilitiesProvider", exception.ParamName);
+		Assert.AreEqual("ClientCapabilitiesFactory", exception.ParamName);
 	}
 
 	[TestMethod]
-	public void InitializationOptionsProvider_RejectsNull()
+	public void InitializationOptionsFactory_RejectsNull()
 	{
 		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() =>
 			LanguageServerClientOptions.Default with
 			{
-				InitializationOptionsProvider = null!,
+				InitializationOptionsFactory = null!,
 			}
 		);
 
-		Assert.AreEqual("InitializationOptionsProvider", exception.ParamName);
+		Assert.AreEqual("InitializationOptionsFactory", exception.ParamName);
 	}
 }

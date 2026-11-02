@@ -38,7 +38,7 @@ public sealed class FakeLanguageServerClientFidelityTests
 
 		await client.PushSettingsAsync(CancellationToken.None).ConfigureAwait(false);
 
-		// The double has no settings provider, so the push stands in for the real client's: the settings document the test
+		// The double has no settings factory, so the push stands in for the real client's: the settings document the test
 		// assigned (empty by default) in the notification the provider's request produces.
 		Assert.AreEqual(1, client.GetSentMethodCount("workspace/didChangeConfiguration"));
 	}

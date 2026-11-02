@@ -55,22 +55,22 @@ Nickelony.Lsp.Client.LanguageServerClientHooks.ShowMessageRequest.get -> System.
 Nickelony.Lsp.Client.LanguageServerClientHooks.ShowMessageRequest.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions
 Nickelony.Lsp.Client.LanguageServerClientOptions.<Clone>$() -> Nickelony.Lsp.Client.LanguageServerClientOptions!
-Nickelony.Lsp.Client.LanguageServerClientOptions.ClientCapabilitiesProvider.get -> System.Func<System.Collections.Generic.IReadOnlyList<string!>!, object?>!
-Nickelony.Lsp.Client.LanguageServerClientOptions.ClientCapabilitiesProvider.init -> void
+Nickelony.Lsp.Client.LanguageServerClientOptions.ClientCapabilitiesFactory.get -> System.Func<System.Collections.Generic.IReadOnlyList<string!>!, object?>!
+Nickelony.Lsp.Client.LanguageServerClientOptions.ClientCapabilitiesFactory.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.DisposeWaitTimeout.get -> System.TimeSpan
 Nickelony.Lsp.Client.LanguageServerClientOptions.DisposeWaitTimeout.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.Equals(Nickelony.Lsp.Client.LanguageServerClientOptions? other) -> bool
-Nickelony.Lsp.Client.LanguageServerClientOptions.InitializationOptionsProvider.get -> System.Func<System.Collections.Generic.IReadOnlyList<string!>!, object?>!
-Nickelony.Lsp.Client.LanguageServerClientOptions.InitializationOptionsProvider.init -> void
+Nickelony.Lsp.Client.LanguageServerClientOptions.InitializationOptionsFactory.get -> System.Func<System.Collections.Generic.IReadOnlyList<string!>!, object?>!
+Nickelony.Lsp.Client.LanguageServerClientOptions.InitializationOptionsFactory.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.InitializeRequestTimeout.get -> System.TimeSpan
 Nickelony.Lsp.Client.LanguageServerClientOptions.InitializeRequestTimeout.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.LanguageServerClientOptions() -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.RequireTextDocumentSynchronization.get -> bool
 Nickelony.Lsp.Client.LanguageServerClientOptions.RequireTextDocumentSynchronization.init -> void
-Nickelony.Lsp.Client.LanguageServerClientOptions.SessionStartNotificationsProvider.get -> System.Func<System.Collections.Generic.IReadOnlyList<string!>!, System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Client.SessionStartNotification!>!>!
-Nickelony.Lsp.Client.LanguageServerClientOptions.SessionStartNotificationsProvider.init -> void
-Nickelony.Lsp.Client.LanguageServerClientOptions.SettingsProvider.get -> System.Func<System.Text.Json.Nodes.JsonNode!>!
-Nickelony.Lsp.Client.LanguageServerClientOptions.SettingsProvider.init -> void
+Nickelony.Lsp.Client.LanguageServerClientOptions.SessionStartNotificationsFactory.get -> System.Func<System.Collections.Generic.IReadOnlyList<string!>!, System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Client.SessionStartNotification!>!>!
+Nickelony.Lsp.Client.LanguageServerClientOptions.SessionStartNotificationsFactory.init -> void
+Nickelony.Lsp.Client.LanguageServerClientOptions.SettingsFactory.get -> System.Func<System.Text.Json.Nodes.JsonNode!>!
+Nickelony.Lsp.Client.LanguageServerClientOptions.SettingsFactory.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.ShutdownRequestTimeout.get -> System.TimeSpan
 Nickelony.Lsp.Client.LanguageServerClientOptions.ShutdownRequestTimeout.init -> void
 Nickelony.Lsp.Client.LanguageServerConnectRequest

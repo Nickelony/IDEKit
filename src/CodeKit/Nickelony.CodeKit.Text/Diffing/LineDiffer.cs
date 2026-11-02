@@ -22,7 +22,7 @@ public static class LineDiffer
 	/// and a deletion-only edit marks no line. The search uses memory proportional to the compared slices; a work budget, a depth cap,
 	/// or a non-progressing split yields the whole affected section marked approximate.
 	/// </remarks>
-	public static LineDiffResult GetChangedLineNumbers(IReadOnlyList<string> baseline, IReadOnlyList<string> current)
+	public static LineDiff GetChangedLineNumbers(IReadOnlyList<string> baseline, IReadOnlyList<string> current)
 	{
 		ArgumentNullException.ThrowIfNull(baseline);
 		ArgumentNullException.ThrowIfNull(current);
@@ -70,7 +70,7 @@ public static class LineDiffer
 			}
 		}
 
-		return LineDiffResult.Create(changed, isApproximate);
+		return LineDiff.Create(changed, isApproximate);
 	}
 
 	/// <summary>Returns the runs of lines that differ between <paramref name="baseline"/> and <paramref name="current"/>, in line order.</summary>

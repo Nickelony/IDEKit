@@ -158,7 +158,7 @@ public sealed class LineDifferTests
 		string[] baseline = [.. Enumerable.Range(0, 3000).Select(index => $"baseline {index}")];
 		string[] current = [.. Enumerable.Range(0, 3000).Select(index => $"current {index}")];
 
-		LineDiffResult result = LineDiffer.GetChangedLineNumbers(baseline, current);
+		LineDiff result = LineDiffer.GetChangedLineNumbers(baseline, current);
 
 		Assert.IsTrue(result.ChangedLineNumbers.SetEquals(Enumerable.Range(1, current.Length)));
 	}
@@ -178,7 +178,7 @@ public sealed class LineDifferTests
 		current[100_000] = "changed one";
 		current[500_000] = "changed two";
 
-		LineDiffResult result = LineDiffer.GetChangedLineNumbers(baseline, current);
+		LineDiff result = LineDiffer.GetChangedLineNumbers(baseline, current);
 
 		Assert.IsFalse(result.IsApproximate);
 		Assert.AreSequenceEqual([100_001, 500_001], [.. result.ChangedLineNumbers.OrderBy(line => line)]);
@@ -201,7 +201,7 @@ public sealed class LineDifferTests
 		string[] baseline = [.. prefix, .. middleBaseline, .. suffix];
 		string[] current = [.. prefix, .. middleCurrent, .. suffix];
 
-		LineDiffResult result = LineDiffer.GetChangedLineNumbers(baseline, current);
+		LineDiff result = LineDiffer.GetChangedLineNumbers(baseline, current);
 
 		Assert.IsTrue(result.IsApproximate);
 		Assert.HasCount(20_000, result.ChangedLineNumbers);
@@ -216,7 +216,7 @@ public sealed class LineDifferTests
 		string[] baseline = ["a", string.Empty, "a"];
 		string[] current = ["a", string.Empty, string.Empty, "a"];
 
-		LineDiffResult result = LineDiffer.GetChangedLineNumbers(baseline, current);
+		LineDiff result = LineDiffer.GetChangedLineNumbers(baseline, current);
 
 		Assert.IsFalse(result.IsApproximate);
 		Assert.HasCount(1, result.ChangedLineNumbers);
@@ -225,7 +225,7 @@ public sealed class LineDifferTests
 		AssertChangedSetFormsCommonSubsequence(baseline, current, result.ChangedLineNumbers);
 
 		// The reverse direction is a deletion-only edit, which marks no current line.
-		LineDiffResult deletion = LineDiffer.GetChangedLineNumbers(current, baseline);
+		LineDiff deletion = LineDiffer.GetChangedLineNumbers(current, baseline);
 
 		Assert.IsFalse(deletion.IsApproximate);
 		Assert.IsEmpty(deletion.ChangedLineNumbers);
@@ -270,7 +270,7 @@ public sealed class LineDifferTests
 			string[] baseline = [.. Enumerable.Range(0, random.Next(0, 9)).Select(_ => alphabet[random.Next(alphabet.Length)])];
 			string[] current = [.. Enumerable.Range(0, random.Next(0, 9)).Select(_ => alphabet[random.Next(alphabet.Length)])];
 
-			LineDiffResult result = LineDiffer.GetChangedLineNumbers(baseline, current);
+			LineDiff result = LineDiffer.GetChangedLineNumbers(baseline, current);
 
 			Assert.IsFalse(result.IsApproximate);
 
@@ -312,8 +312,8 @@ public sealed class LineDifferTests
 		string[] baseline = ["a", "b", "c", "d"];
 		string[] current = ["a", "x", "c", "y"];
 
-		LineDiffResult first = LineDiffer.GetChangedLineNumbers(baseline, current);
-		LineDiffResult second = LineDiffer.GetChangedLineNumbers(baseline, current);
+		LineDiff first = LineDiffer.GetChangedLineNumbers(baseline, current);
+		LineDiff second = LineDiffer.GetChangedLineNumbers(baseline, current);
 
 		Assert.AreEqual(first, second);
 		Assert.AreEqual(first.GetHashCode(), second.GetHashCode());

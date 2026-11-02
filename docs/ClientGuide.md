@@ -190,8 +190,8 @@ stateful tracker of the documents, with its request leases and close outcomes, i
 
 The client raises `DiagnosticsPublished`, `SemanticTokensRefreshRequested`, `DiagnosticRefreshRequested`, and
 `ConnectionUnavailable`. It pushes `workspace/didChangeConfiguration` once during initialization with the
-document that `SettingsProvider` returns, and `PushSettingsAsync` pushes the current document again after the
-host's settings change. `SettingsProvider` returns a `JsonNode`, so the server receives every member name as
+document that `SettingsFactory` returns, and `PushSettingsAsync` pushes the current document again after the
+host's settings change. `SettingsFactory` returns a `JsonNode`, so the server receives every member name as
 the document spells it.
 
 Diagnostics coalesce per document URI: a file URI by its normalized local path, and any other URI by its exact
@@ -280,7 +280,7 @@ A malformed protocol payload follows a per-feature tolerance policy:
   graceful `shutdown`/`exit` teardown, which waits a short grace period for the process to exit on its own after
   `exit` before forcing termination.
 - **`workspace/configuration` request items are answered from the single global settings snapshot.** A
-  server-requested per-resource `scopeUri` is not honored, and without a settings provider the client answers from
+  server-requested per-resource `scopeUri` is not honored, and without a settings factory the client answers from
   an empty snapshot and pushes an empty `workspace/didChangeConfiguration` payload.
 - **Pull diagnostics is modeled at the wire level only.** The client ships the `textDocument/diagnostic` request
   payload, the full and unchanged report shapes, and raises `DiagnosticRefreshRequested`. The request-and-apply

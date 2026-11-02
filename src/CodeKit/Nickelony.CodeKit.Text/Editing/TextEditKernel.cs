@@ -87,7 +87,7 @@ public static class TextEditKernel
 	/// is skipped with an issue instead of throwing.
 	/// </param>
 	/// <returns>
-	/// A result carrying the accepted operations and one issue per skipped entry; the batch may be empty when every entry was skipped.
+	/// A preparation carrying the accepted operations and one issue per skipped entry; the batch may be empty when every entry was skipped.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> or <paramref name="edits"/> is <see langword="null"/>.</exception>
 	/// <remarks>
@@ -97,7 +97,7 @@ public static class TextEditKernel
 	/// entry is ignored. The acceptance walk compares each entry with those accepted before it, so the cost is quadratic in the batch size.
 	/// Use <see cref="Prepare(ITextSnapshot, IEnumerable{TextIncrementalEdit})"/> when a batch must be all-or-nothing.
 	/// </remarks>
-	public static TextEditSkipResult PrepareSkippingInvalidEntries(ITextSnapshot snapshot, IEnumerable<TextIncrementalEdit> edits)
+	public static LenientTextEditPreparation PrepareSkippingInvalidEntries(ITextSnapshot snapshot, IEnumerable<TextIncrementalEdit> edits)
 	{
 		ArgumentNullException.ThrowIfNull(snapshot);
 		ArgumentNullException.ThrowIfNull(edits);
@@ -135,7 +135,7 @@ public static class TextEditKernel
 		// index first (the order key is total while edit indexes are unique per batch).
 		accepted.Sort(static (left, right) => TextEditOrderKey.From(right).CompareTo(TextEditOrderKey.From(left)));
 
-		return TextEditSkipResult.Success(PreparedTextEdits.CreateKernelValidated([.. accepted]), skippedIssues ?? []);
+		return LenientTextEditPreparation.Create(PreparedTextEdits.CreateKernelValidated([.. accepted]), skippedIssues ?? []);
 	}
 
 	/// <summary>Validates a hand-built batch of operations and returns the operations in application order.</summary>

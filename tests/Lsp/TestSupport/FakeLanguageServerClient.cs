@@ -61,7 +61,7 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 	/// </summary>
 	public Func<string, object?, CancellationToken, Task>? SendNotificationHandler { get; set; }
 
-	/// <summary>The settings document <see cref="PushSettingsAsync"/> sends, standing in for the real client's settings provider.</summary>
+	/// <summary>The settings document <see cref="PushSettingsAsync"/> sends, standing in for the real client's settings factory.</summary>
 	public object PushedSettings { get; set; } = new { };
 
 	/// <summary>

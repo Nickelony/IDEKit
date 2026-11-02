@@ -24,7 +24,7 @@ public sealed class ClientRpcTargetTests
 			Host = new ClientCollaboratorTestHost(
 				Logger,
 				canAcceptServerMessagesForGeneration: generation => _gateOpen && generation == Generation,
-				settingsProvider: static () => s_settings.DeepClone()
+				settingsFactory: static () => s_settings.DeepClone()
 			);
 
 			Target = new ClientRpcTarget(

@@ -1,13 +1,13 @@
 namespace Nickelony.CodeKit.Editor.Tests;
 
-/// <summary>Pins the no-action value of <see cref="AutoClosingResult"/>.</summary>
+/// <summary>Pins the no-action value of <see cref="AppliedAutoClosing"/>.</summary>
 [TestClass]
-public sealed class AutoClosingResultTests
+public sealed class AppliedAutoClosingTests
 {
 	[TestMethod]
 	public void None_ReportsNoAction()
 	{
-		AutoClosingResult none = AutoClosingResult.None;
+		AppliedAutoClosing none = AppliedAutoClosing.None;
 
 		Assert.AreEqual(AutoClosingActionKind.None, none.Action.Kind);
 		Assert.IsNull(none.Action.ClosingText);

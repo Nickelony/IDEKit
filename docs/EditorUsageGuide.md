@@ -137,7 +137,7 @@ bookmarks.Changed += (_, _) =>
     if (bookmarks.IsBoundToCurrentDocument)
         bookmarks.SaveTo(store, filePath);
 };
-editor.TextArea.LeftMargins.Add(new BookmarkMargin(bookmarks));
+editor.TextArea.LeftMargins.Add(new BookmarkMargin(bookmarks, bookmarks));
 ```
 
 ## Change markers

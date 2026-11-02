@@ -3,11 +3,11 @@ namespace Nickelony.Toolkit.AsyncCoordination.Tests;
 public sealed partial class LatestRequestGateTests
 {
 	[TestMethod]
-	public void BeginRequest_MintsACurrentRequestWithAnUncanceledToken()
+	public void Begin_MintsACurrentRequestWithAnUncanceledToken()
 	{
 		var gate = new LatestRequestGate();
 
-		RequestHandle request = gate.BeginRequest();
+		RequestHandle request = gate.Begin();
 
 		Assert.AreNotEqual(RequestHandle.None, request);
 		Assert.IsTrue(gate.IsCurrent(request));
@@ -21,7 +21,7 @@ public sealed partial class LatestRequestGateTests
 
 		// Neither the handle of no request nor an identifier the gate never minted can pass the
 		// check, even after a request was admitted.
-		gate.BeginRequest();
+		gate.Begin();
 
 		Assert.IsFalse(gate.IsCurrent(RequestHandle.None));
 		Assert.IsFalse(gate.IsCurrent(new RequestHandle(12345, CancellationToken.None)));
@@ -35,7 +35,7 @@ public sealed partial class LatestRequestGateTests
 		Assert.IsFalse(gate.CanPublish(RequestHandle.None));
 		Assert.IsFalse(gate.CanPublish(new RequestHandle(12345, CancellationToken.None)));
 
-		RequestHandle request = gate.BeginRequest();
+		RequestHandle request = gate.Begin();
 
 		Assert.IsTrue(gate.CanPublish(request));
 
@@ -43,7 +43,7 @@ public sealed partial class LatestRequestGateTests
 
 		Assert.IsFalse(gate.CanPublish(request), "A canceled request must not be publishable.");
 
-		RequestHandle newer = gate.BeginRequest();
+		RequestHandle newer = gate.Begin();
 
 		Assert.IsFalse(gate.CanPublish(request));
 		Assert.IsTrue(gate.CanPublish(newer));
@@ -54,8 +54,8 @@ public sealed partial class LatestRequestGateTests
 	{
 		var gate = new LatestRequestGate();
 
-		RequestHandle first = gate.BeginRequest();
-		RequestHandle second = gate.BeginRequest();
+		RequestHandle first = gate.Begin();
+		RequestHandle second = gate.Begin();
 
 		Assert.IsTrue(first.CancellationToken.IsCancellationRequested, "Superseding cancels the superseded request's own token.");
 		Assert.IsFalse(second.CancellationToken.IsCancellationRequested);
@@ -68,7 +68,7 @@ public sealed partial class LatestRequestGateTests
 	{
 		var gate = new LatestRequestGate();
 
-		RequestHandle request = gate.BeginRequest();
+		RequestHandle request = gate.Begin();
 
 		gate.InvalidateIf(static () => false);
 
@@ -82,7 +82,7 @@ public sealed partial class LatestRequestGateTests
 	{
 		var gate = new LatestRequestGate();
 
-		RequestHandle request = gate.BeginRequest();
+		RequestHandle request = gate.Begin();
 
 		gate.InvalidateIf(static () => true);
 
@@ -98,12 +98,12 @@ public sealed partial class LatestRequestGateTests
 	}
 
 	[TestMethod]
-	public void BeginRequest_SupersedesThePreviousRequestAndCancelsItsToken()
+	public void Begin_SupersedesThePreviousRequestAndCancelsItsToken()
 	{
 		var gate = new LatestRequestGate();
 
-		RequestHandle first = gate.BeginRequest();
-		RequestHandle second = gate.BeginRequest();
+		RequestHandle first = gate.Begin();
+		RequestHandle second = gate.Begin();
 
 		Assert.IsTrue(first.CancellationToken.IsCancellationRequested);
 		Assert.IsFalse(gate.IsCurrent(first));
@@ -116,7 +116,7 @@ public sealed partial class LatestRequestGateTests
 	{
 		var gate = new LatestRequestGate();
 
-		RequestHandle request = gate.BeginRequest();
+		RequestHandle request = gate.Begin();
 
 		gate.CancelPendingRequest();
 
@@ -131,7 +131,7 @@ public sealed partial class LatestRequestGateTests
 	{
 		var gate = new LatestRequestGate();
 
-		RequestHandle request = gate.BeginRequest();
+		RequestHandle request = gate.Begin();
 
 		gate.Invalidate();
 
@@ -141,7 +141,7 @@ public sealed partial class LatestRequestGateTests
 
 	[TestMethod]
 	[Timeout(30_000, CooperativeCancellation = true)]
-	public async Task BeginRequest_SupersedesAnOutstandingRun()
+	public async Task Begin_SupersedesAnOutstandingRun()
 	{
 		var gate = new LatestRequestGate();
 		var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -169,7 +169,7 @@ public sealed partial class LatestRequestGateTests
 		await runStarted.Task;
 
 		// A host-driven request supersedes the run: its token is canceled and its result is discarded.
-		RequestHandle request = gate.BeginRequest();
+		RequestHandle request = gate.Begin();
 
 		release.SetResult();
 
@@ -184,7 +184,7 @@ public sealed partial class LatestRequestGateTests
 	{
 		var gate = new LatestRequestGate();
 
-		RequestHandle request = gate.BeginRequest();
+		RequestHandle request = gate.Begin();
 		int appliedCount = 0;
 
 		RequestOutcome outcome = await gate.RunAsync(

@@ -324,11 +324,11 @@ public sealed class ProtocolSenderTests
 	}
 
 	[TestMethod]
-	public async Task PushSettingsAsync_BeforeAnySessionIsReady_ThrowsBeforeRunningTheSettingsProvider()
+	public async Task PushSettingsAsync_BeforeAnySessionIsReady_ThrowsBeforeRunningTheSettingsFactory()
 	{
 		int providerCalls = 0;
 
-		var host = new ClientCollaboratorTestHost(settingsProvider: () =>
+		var host = new ClientCollaboratorTestHost(settingsFactory: () =>
 		{
 			providerCalls++;
 			return new JsonObject();
@@ -344,7 +344,7 @@ public sealed class ProtocolSenderTests
 	[TestMethod]
 	public async Task PushSettingsAsync_WhenReady_SendsTheSettingsOfTheProvider()
 	{
-		var host = new ClientCollaboratorTestHost(settingsProvider: static () => new JsonObject { ["editor"] = new JsonObject { ["tabSize"] = 4 } });
+		var host = new ClientCollaboratorTestHost(settingsFactory: static () => new JsonObject { ["editor"] = new JsonObject { ["tabSize"] = 4 } });
 		using var link = new FakeServerLink();
 
 		host.MakeReady(link.Session);

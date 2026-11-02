@@ -18,7 +18,7 @@ public sealed partial class LanguageServerClientTests
 			workspaceRootDirectoryPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
-			options: new LanguageServerClientOptions { SettingsProvider = static () => CreateExampleSettings("4.0") }
+			options: new LanguageServerClientOptions { SettingsFactory = static () => CreateExampleSettings("4.0") }
 		);
 
 		using var cancellationSource = new CancellationTokenSource();
@@ -71,7 +71,7 @@ public sealed partial class LanguageServerClientTests
 			workspaceRootDirectoryPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
-			options: new LanguageServerClientOptions { SettingsProvider = static () => CreateExampleSettings("4.0") }
+			options: new LanguageServerClientOptions { SettingsFactory = static () => CreateExampleSettings("4.0") }
 		);
 
 		using var recordingStream = new RecordingStream();
@@ -116,14 +116,14 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void WorkspaceConfiguration_WhenTheSettingsProviderThrows_ReturnsNullValuesAndLogsWarning()
+	public void WorkspaceConfiguration_WhenTheSettingsFactoryThrows_ReturnsNullValuesAndLogsWarning()
 	{
 		using var logger = new RecordingLogger(LogLevel.Warning);
 
 		using var client = new LanguageServerClient(
 			workspaceRootDirectoryPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
-			options: new LanguageServerClientOptions { SettingsProvider = static () => throw new InvalidOperationException("settings failure") },
+			options: new LanguageServerClientOptions { SettingsFactory = static () => throw new InvalidOperationException("settings failure") },
 			logger: logger.CreateLogger<LanguageServerClient>()
 		);
 
@@ -260,7 +260,7 @@ public sealed partial class LanguageServerClientTests
 			workspaceRootDirectoryPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
-			options: new LanguageServerClientOptions { SettingsProvider = static () => CreateExampleSettings("5.4") }
+			options: new LanguageServerClientOptions { SettingsFactory = static () => CreateExampleSettings("5.4") }
 		);
 
 		ConnectionSession staleSession = CreateConnectionSession(
@@ -409,7 +409,7 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public async Task EnsureStartedAsync_WithTheDefaultSettingsProvider_PushesAnEmptyConfigurationPayload()
+	public async Task EnsureStartedAsync_WithTheDefaultSettingsFactory_PushesAnEmptyConfigurationPayload()
 	{
 		List<ScriptedStartupAttempt> attempts = [];
 
@@ -437,13 +437,13 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public async Task EnsureStartedAsync_WithASettingsProviderThatReturnsNull_FailsStartupWithArgumentNullException()
+	public async Task EnsureStartedAsync_WithASettingsFactoryThatReturnsNull_FailsStartupWithArgumentNullException()
 	{
 		List<ScriptedStartupAttempt> attempts = [];
 
 		await using LanguageServerClient client = CreateScriptedStartupClient(
 			attempts,
-			new LanguageServerClientOptions { SettingsProvider = static () => null! }
+			new LanguageServerClientOptions { SettingsFactory = static () => null! }
 		);
 
 		Task<LanguageServerStartupResult> startTask = client.EnsureStartedAsync(CancellationToken.None);

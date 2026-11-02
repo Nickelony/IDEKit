@@ -28,7 +28,7 @@ internal sealed class SampleLineStatus : IDisposable
 		_bookmarks = new BookmarkTracker(() => editor.Document);
 		_unsavedChanges = new UnsavedChangesTracker(() => editor.Document);
 
-		editor.TextArea.LeftMargins.Add(new BookmarkMargin(_bookmarks));
+		editor.TextArea.LeftMargins.Add(new BookmarkMargin(_bookmarks, _bookmarks));
 		editor.TextArea.LeftMargins.Add(new ChangeMarkerMargin(_unsavedChanges));
 
 		_bookmarks.Changed += (_, _) => SaveBookmarks();

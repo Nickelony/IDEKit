@@ -8,7 +8,7 @@ namespace Nickelony.Lsp.Client.Tests;
 [TestClass]
 public sealed class ConfigurationResponseBuilderTests
 {
-	private static SettingsSnapshotCache CreateCache(Func<JsonNode> settingsProvider) => new(settingsProvider, NullLogger.Instance);
+	private static SettingsSnapshotCache CreateCache(Func<JsonNode> settingsFactory) => new(settingsFactory, NullLogger.Instance);
 
 	private static JsonElement?[] Answer(SettingsSnapshotCache cache, WorkspaceConfigurationParams parameters, ILogger? logger = null) =>
 		ConfigurationResponseBuilder.Build(parameters, cache, logger ?? NullLogger.Instance);
@@ -56,18 +56,18 @@ public sealed class ConfigurationResponseBuilderTests
 	[TestMethod]
 	public void Build_ReusesCachedSettingsSnapshotAcrossRepeatedRequests()
 	{
-		int settingsProviderCallCount = 0;
+		int settingsFactoryCallCount = 0;
 
 		SettingsSnapshotCache cache = CreateCache(() =>
 		{
-			settingsProviderCallCount++;
+			settingsFactoryCallCount++;
 			return Parse("""{ "Example": { "runtime": { "version": "4.0" } } }""");
 		});
 
 		JsonElement?[] firstResponse = Answer(cache, Sections("Example.runtime"));
 		JsonElement?[] secondResponse = Answer(cache, Sections("Example.runtime"));
 
-		Assert.AreEqual(1, settingsProviderCallCount);
+		Assert.AreEqual(1, settingsFactoryCallCount);
 		Assert.AreEqual("4.0", JsonSerializer.SerializeToElement(firstResponse[0]).GetProperty("version").GetString());
 		Assert.AreEqual("4.0", JsonSerializer.SerializeToElement(secondResponse[0]).GetProperty("version").GetString());
 	}
@@ -111,16 +111,16 @@ public sealed class ConfigurationResponseBuilderTests
 	[TestMethod]
 	public void Build_WithoutItems_ReturnsNothingAndDoesNotCallTheProvider()
 	{
-		int settingsProviderCallCount = 0;
+		int settingsFactoryCallCount = 0;
 
 		SettingsSnapshotCache cache = CreateCache(() =>
 		{
-			settingsProviderCallCount++;
+			settingsFactoryCallCount++;
 			return new JsonObject();
 		});
 
 		Assert.IsEmpty(Answer(cache, new WorkspaceConfigurationParams([])));
-		Assert.AreEqual(0, settingsProviderCallCount);
+		Assert.AreEqual(0, settingsFactoryCallCount);
 	}
 
 	[TestMethod]

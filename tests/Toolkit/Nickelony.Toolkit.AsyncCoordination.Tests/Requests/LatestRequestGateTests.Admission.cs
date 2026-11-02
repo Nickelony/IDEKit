@@ -54,7 +54,7 @@ public sealed partial class LatestRequestGateTests
 	{
 		var gate = new LatestRequestGate();
 
-		RequestHandle outstanding = gate.BeginRequest();
+		RequestHandle outstanding = gate.Begin();
 
 		RequestOutcome outcome = await gate.RunIfAsync(
 			canAdmit: static () => false,
@@ -115,7 +115,7 @@ public sealed partial class LatestRequestGateTests
 	{
 		var gate = new LatestRequestGate();
 
-		RequestHandle outstanding = gate.BeginRequest();
+		RequestHandle outstanding = gate.Begin();
 
 		RequestOutcome outcome = await gate.RunIfAsync(
 			canAdmit: static () => true,
@@ -135,7 +135,7 @@ public sealed partial class LatestRequestGateTests
 	{
 		var gate = new LatestRequestGate();
 
-		RequestHandle outstanding = gate.BeginRequest();
+		RequestHandle outstanding = gate.Begin();
 		Task<bool>? probe = null;
 		bool probeBlockedDuringPredicate = false;
 

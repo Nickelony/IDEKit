@@ -245,11 +245,11 @@ public sealed partial class PublicSurfaceGuardTests
 			"adopter: tomb-gate4 TextEditorWorkspaceView implements it so a prepared batch can detect a stale document."
 		),
 
-		("CodeKit.Text: LineDiffResult", "scenario: LineDiffer returns it to a host that marks the lines changed against a baseline."),
+		("CodeKit.Text: LineDiff", "scenario: LineDiffer returns it to a host that marks the lines changed against a baseline."),
 		("CodeKit.Text: TextEditPreparationIssueKind", "scenario: A host reads it from an issue that TextEditKernel reports for an invalid edit."),
 
 		(
-			"CodeKit.Text: TextEditSkipResult",
+			"CodeKit.Text: LenientTextEditPreparation",
 			"scenario: TextEditKernel returns it to a host that applies the valid edits of a batch and reports the rest."
 		),
 

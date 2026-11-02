@@ -8,8 +8,8 @@ namespace Nickelony.Lsp.Client.Tests;
 [TestClass]
 public sealed class SettingsSnapshotCacheTests
 {
-	private static SettingsSnapshotCache CreateCache(Func<JsonNode> settingsProvider, ILogger? logger = null) =>
-		new(settingsProvider, logger ?? NullLogger.Instance);
+	private static SettingsSnapshotCache CreateCache(Func<JsonNode> settingsFactory, ILogger? logger = null) =>
+		new(settingsFactory, logger ?? NullLogger.Instance);
 
 	private static JsonNode Parse(string json) => JsonNode.Parse(json)!;
 
@@ -76,7 +76,7 @@ public sealed class SettingsSnapshotCacheTests
 		Assert.IsFalse(refreshed);
 		Assert.AreEqual(JsonValueKind.Undefined, settings.ValueKind);
 		Assert.AreEqual("4.0", JsonSerializer.SerializeToElement(JsonConfigurationSectionReader.GetSection(cache.Current, "version")).GetString());
-		Assert.Contains(log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("settings provider failed"), logger.Logs);
+		Assert.Contains(log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("settings factory failed"), logger.Logs);
 	}
 
 	[TestMethod]
@@ -87,7 +87,7 @@ public sealed class SettingsSnapshotCacheTests
 		SettingsSnapshotCache cache = CreateCache(static () => null!, logger);
 
 		Assert.IsFalse(cache.TryRefreshFromProvider(out _));
-		Assert.Contains(log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("settings provider failed"), logger.Logs);
+		Assert.Contains(log => log.StartsWith("Warn|", StringComparison.Ordinal) && log.Contains("settings factory failed"), logger.Logs);
 	}
 
 	[TestMethod]
@@ -141,11 +141,11 @@ public sealed class SettingsSnapshotCacheTests
 	[TestMethod]
 	public void RefreshFromNotification_StoresTheNotifiedSettingsWithoutCallingTheProviderAgain()
 	{
-		int settingsProviderCallCount = 0;
+		int settingsFactoryCallCount = 0;
 
 		SettingsSnapshotCache cache = CreateCache(() =>
 		{
-			settingsProviderCallCount++;
+			settingsFactoryCallCount++;
 			return Parse("""{ "Example": { "version": "4.0" } }""");
 		});
 
@@ -158,7 +158,7 @@ public sealed class SettingsSnapshotCacheTests
 
 		JsonElement? section = JsonConfigurationSectionReader.GetSection(cache.Current, "Example.version");
 
-		Assert.AreEqual(1, settingsProviderCallCount);
+		Assert.AreEqual(1, settingsFactoryCallCount);
 		Assert.AreEqual("4.1", JsonSerializer.SerializeToElement(section).GetString());
 	}
 
