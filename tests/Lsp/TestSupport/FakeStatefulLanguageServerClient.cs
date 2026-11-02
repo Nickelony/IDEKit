@@ -80,6 +80,12 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	public Func<JsonElement, CancellationToken, Task<JsonElement>>? CodeActionResolveHandler { get; set; }
 	public JsonElement CompletionResponse { get; set; }
 	public JsonElement CompletionResolveResponse { get; set; }
+
+	/// <summary>
+	/// Answers a <c>completionItem/resolve</c> request with the result of the handler, which receives the request parameters,
+	/// instead of the fixed <see cref="CompletionResolveResponse"/>; a handler can restart the connection while the server computes.
+	/// </summary>
+	public Func<JsonElement, CancellationToken, Task<JsonElement>>? CompletionResolveHandler { get; set; }
 	public JsonElement DefinitionResponse { get; set; }
 	public JsonElement DocumentSymbolResponse { get; set; }
 	public JsonElement WorkspaceSymbolResponse { get; set; }
@@ -401,6 +407,9 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 
 		if (method == "textDocument/completion" && CompletionResponse.ValueKind != JsonValueKind.Undefined)
 			return DeserializeResponseAsync<TResult>(CompletionResponse);
+
+		if (method == "completionItem/resolve" && CompletionResolveHandler is not null)
+			return AnswerWithHandlerAsync<TResult>(CompletionResolveHandler, parameters, cancellationToken);
 
 		if (method == "completionItem/resolve" && CompletionResolveResponse.ValueKind != JsonValueKind.Undefined)
 			return DeserializeResponseAsync<TResult>(CompletionResolveResponse);

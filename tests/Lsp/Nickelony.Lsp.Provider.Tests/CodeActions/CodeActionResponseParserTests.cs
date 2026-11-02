@@ -12,6 +12,7 @@ public sealed class CodeActionResponseParserTests
 		return CodeActionResponseParser.Parse(
 			response,
 			request: new CodeActionRequest(TestPaths.Script("test.lua"), "local a = 1", new TextRange(0, 0)),
+			connectionGeneration: 1,
 			capabilities: capabilities ?? NegotiatedServerCapabilities.None,
 			pathComparison: TestPaths.PathComparison
 		);
@@ -57,6 +58,7 @@ public sealed class CodeActionResponseParserTests
 			),
 
 			request: new CodeActionRequest(targetPath, "local a = 1", new TextRange(0, 0)),
+			connectionGeneration: 1,
 			capabilities: NegotiatedServerCapabilities.None,
 			pathComparison: TestPaths.PathComparison,
 			hostVersionOf: tracker.GetHostVersion
@@ -398,7 +400,7 @@ public sealed class CodeActionResponseParserTests
 			Data = Element("""{ "id": 1 }"""),
 		};
 
-		var offer = new CodeActionOffer(offered, targetPath, "local a = 1");
+		var offer = new CodeActionOffer(offered, targetPath, "local a = 1", ConnectionGeneration: 1);
 
 		CodeActionPayload resolved = offered with
 		{
@@ -457,7 +459,7 @@ public sealed class CodeActionResponseParserTests
 
 		CodeAction? action = CodeActionResponseParser.ParseResolved(
 			resolved,
-			offer: new CodeActionOffer(offered, targetPath, "text"),
+			offer: new CodeActionOffer(offered, targetPath, "text", ConnectionGeneration: 1),
 			capabilities: s_resolvingServer,
 			pathComparison: TestPaths.PathComparison
 		);
@@ -471,7 +473,7 @@ public sealed class CodeActionResponseParserTests
 	public void ParseResolved_AnswerWithoutAnEditOrACommandTheServerExecutes_ReturnsNull()
 	{
 		var offered = new CodeActionPayload { Title = "Add using", Data = Element("{}") };
-		var offer = new CodeActionOffer(offered, TestPaths.Script("test.lua"), "text");
+		var offer = new CodeActionOffer(offered, TestPaths.Script("test.lua"), "text", ConnectionGeneration: 1);
 
 		Assert.IsNull(
 			CodeActionResponseParser.ParseResolved(

@@ -8,6 +8,7 @@ internal static class CodeActionResponseParser
 	/// <summary>Parses code actions from an LSP code-action response into the shared action model.</summary>
 	/// <param name="response">The code-action response payload, or <see langword="null"/> when unavailable.</param>
 	/// <param name="request">The request that asked for the actions, whose document each action is offered for.</param>
+		/// <param name="connectionGeneration">The connection generation that answered the request, which each action remembers as its source.</param>
 	/// <param name="capabilities">What the server negotiated, which decides whether an action without an edit can be resolved or run.</param>
 	/// <param name="pathComparison">The comparison that decides whether two edited paths are one document.</param>
 	/// <param name="logger">The logger instance, or <see langword="null"/> for no logging.</param>
@@ -31,6 +32,7 @@ internal static class CodeActionResponseParser
 	internal static IReadOnlyList<CodeAction> Parse(
 		CodeActionResponse? response,
 		CodeActionRequest request,
+		long connectionGeneration,
 		NegotiatedServerCapabilities capabilities,
 		LocalPathComparisonPolicy pathComparison,
 		ILogger? logger = null,
@@ -45,7 +47,7 @@ internal static class CodeActionResponseParser
 		for (int i = 0; i < response.CodeActions.Count; i++)
 		{
 			CodeActionPayload payload = response.CodeActions[i];
-			var offer = new CodeActionOffer(payload, request.DocumentId, request.DocumentText);
+			var offer = new CodeActionOffer(payload, request.DocumentId, request.DocumentText, connectionGeneration);
 
 			if (ParseAction(payload, offer, capabilities, pathComparison, logger, hostVersionOf) is not { } action)
 				continue;

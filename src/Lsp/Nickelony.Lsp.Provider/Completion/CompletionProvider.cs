@@ -35,12 +35,16 @@ internal sealed class CompletionProvider(IDocumentRequestPipeline pipeline, Prov
 
 						ILanguageServerClient? client = context.Client;
 
+						// The connection that is active as the pipeline hands over the response answered it, and the data of each item means something only to it.
+						long connectionGeneration = client?.ConnectionGeneration ?? 0;
+
 						CompletionResolveFactory? resolveFactory =
 							client is not null && client.NegotiatedCapabilities.SupportsCompletionResolve
 								? (unresolvedItem, itemPayload, priorityRank) =>
 									resolveCancellationToken =>
 										ResolveCompletionItemAsync(
 											client,
+											connectionGeneration,
 											unresolvedItem,
 											itemPayload,
 											priorityRank,
@@ -64,6 +68,7 @@ internal sealed class CompletionProvider(IDocumentRequestPipeline pipeline, Prov
 
 	private async Task<CompletionItem> ResolveCompletionItemAsync(
 		ILanguageServerClient client,
+		long connectionGeneration,
 		CompletionItem unresolvedItem,
 		CompletionItemPayload itemPayload,
 		int priorityRank,
@@ -72,9 +77,9 @@ internal sealed class CompletionProvider(IDocumentRequestPipeline pipeline, Prov
 		CancellationToken cancellationToken
 	)
 	{
-		// The callback captures the client instance that negotiated resolve support, and the instance
-		// never changes; the re-check below still covers a capability reset since the capture.
-		if (!client.NegotiatedCapabilities.SupportsCompletionResolve)
+		// The callback captures the client instance that negotiated resolve support, and the instance never changes. A capability reset
+		// or a restart since the capture ends the connection that listed the item, whose server minted the data of the payload.
+		if (!client.NegotiatedCapabilities.SupportsCompletionResolve || client.ConnectionGeneration != connectionGeneration)
 			return unresolvedItem;
 
 		try
@@ -88,7 +93,8 @@ internal sealed class CompletionProvider(IDocumentRequestPipeline pipeline, Prov
 				)
 				.ConfigureAwait(false);
 
-			if (resolvedItem is not null)
+			// A connection that changed while the server computed the answer, or that the request was retried on, never saw the data it was listed by.
+			if (resolvedItem is not null && client.ConnectionGeneration == connectionGeneration)
 			{
 				// The resolved payload's text edits are offset-mapped against the content the completion request
 				// captured. If the tracked document has moved on since, those offsets do not describe the current

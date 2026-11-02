@@ -368,6 +368,61 @@ public sealed class LanguageServerFeatureProviderCodeActionResolveTests
 	}
 
 	[TestMethod]
+	public async Task ResolveAsync_AfterTheServerRestarted_SendsNothingAndReturnsTheActionUnchanged()
+	{
+		(FakeStatefulLanguageServerClient client, LanguageServerFeatureProvider provider, IReadOnlyList<CodeAction> actions) = await OfferAsync([
+			UsingAction(),
+		]);
+
+		using (client)
+		{
+			using (provider)
+			{
+				client.CodeActionResolveResponse = ResolvedUsingAction();
+
+				long generation = client.ConnectionGeneration;
+
+				// The new server never minted the data of the action.
+				client.IsReady = false;
+
+				Assert.IsTrue((await client.EnsureStartedAsync(TestContext.CancellationToken)).Succeeded);
+				Assert.IsGreaterThan(generation, client.ConnectionGeneration);
+
+				Assert.AreSame(actions[0], await ((ICodeActionResolver)provider).ResolveAsync(actions[0], TestContext.CancellationToken));
+				Assert.AreEqual(0, client.GetSentMethodCount("codeAction/resolve"));
+			}
+		}
+	}
+
+	[TestMethod]
+	public async Task ResolveAsync_WhenTheServerRestartsWhileItResolves_ReturnsTheActionUnchanged()
+	{
+		(FakeStatefulLanguageServerClient client, LanguageServerFeatureProvider provider, IReadOnlyList<CodeAction> actions) = await OfferAsync([
+			UsingAction(),
+		]);
+
+		using (client)
+		{
+			using (provider)
+			{
+				int restarts = 0;
+
+				client.CodeActionResolveHandler = async (_, _) =>
+				{
+					restarts++;
+					client.IsReady = false;
+					await client.EnsureStartedAsync(CancellationToken.None);
+
+					return ResolvedUsingAction();
+				};
+
+				Assert.AreSame(actions[0], await ((ICodeActionResolver)provider).ResolveAsync(actions[0], TestContext.CancellationToken));
+				Assert.AreEqual(1, restarts);
+			}
+		}
+	}
+
+	[TestMethod]
 	public async Task TryRunAsync_SendsTheCommandWithItsArgumentsAndReportsThatItRan()
 	{
 		(FakeStatefulLanguageServerClient client, LanguageServerFeatureProvider provider, IReadOnlyList<CodeAction> actions) = await OfferAsync(

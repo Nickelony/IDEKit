@@ -56,6 +56,10 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 						actions: CodeActionResponseParser.Parse(
 							response,
 							request,
+
+							// The connection that is active as the pipeline hands over the response answered it, and the data of each action means something only to it.
+							connectionGeneration: context.Client?.ConnectionGeneration ?? 0,
+
 							capabilities: context.Client?.NegotiatedCapabilities ?? NegotiatedServerCapabilities.None,
 							pathComparison: context.Options.PathComparison,
 							logger: context.Logger,
@@ -93,6 +97,17 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 			return action;
 		}
 
+		// The data of an action means something to the server that offered it, on the connection that offered it, and to no other.
+		if (offer.ConnectionGeneration != client.ConnectionGeneration)
+		{
+			context.Logger.LogDebug(
+				"Not resolving code action '{Title}' because the connection that offered it ended.",
+				action.Title
+			);
+
+			return action;
+		}
+
 		try
 		{
 			CodeActionPayload? resolved = await requestRunner
@@ -106,6 +121,17 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 
 			if (resolved is null)
 				return action;
+
+			// A connection that changed while the server computed the answer, or that the request was retried on, never saw the data it was offered by.
+			if (offer.ConnectionGeneration != client.ConnectionGeneration)
+			{
+				context.Logger.LogDebug(
+					"Discarding the resolution of code action '{Title}' because the connection changed while the server computed it.",
+					action.Title
+				);
+
+				return action;
+			}
 
 			// The edit of the answer addresses the offered text, and the document can change while the server computes it.
 			if (!DocumentHolds(offer))

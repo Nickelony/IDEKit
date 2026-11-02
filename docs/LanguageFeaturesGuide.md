@@ -148,7 +148,8 @@ A host runs the completion calls in this order:
    `CompletionSessionKernel.TryRetarget`, which moves it onto the grown word or reports that the caret left the
    word, so the host discards the answer ([late answers](EditorLanguageFeaturesGuide.md#answers-that-arrive-after-typing)).
 2. `CompletionItem.ResolveAsync` runs the item's resolve callback when the host needs richer content. It
-   returns the item unchanged when no callback is attached.
+   returns the item unchanged when no callback is attached. The callback of the language-server provider also
+   returns it unchanged, without a request, once the server restarted since it listed the item.
 3. `CompletionItem.WithResolvedContent` merges the resolved item into the current one, by the table above.
    Skip this step when the callback already returned a merged item, as the language-server providers do.
 4. The commit path uses `TextEdit?.NewText` when it is non-null, and `InsertText` otherwise (the label when
@@ -241,7 +242,9 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 - The controller of the editor tier calls the resolver and the command runner only for the action the user chose,
   as the [editor language-features guide](EditorLanguageFeaturesGuide.md#code-actions) says.
 - A resolver returns the action unchanged when the document text differs from the text it was offered for, whether
-  the document changed before the call or while the provider computed the edit.
+  the document changed before the call or while the provider computed the edit. The language-server provider also
+  returns it unchanged when the server restarted since it offered the action, because the opaque data of an action
+  means something to one server on one connection.
 - The language-server provider sends a command once, without a request timeout and without a retry across a
   connection boundary, because a second send could repeat the command's change.
 - `CodeActionRequest.Diagnostics` names the diagnostics the host reports for the range, and `Only` filters the

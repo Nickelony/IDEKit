@@ -453,7 +453,7 @@ public sealed class LanguageServerFeatureProviderCompletionTests
 	}
 
 	[TestMethod]
-	public async Task ResolveAsync_AfterConnectionChangeFailure_RetriesOnceAndAdoptsTheResolvedContent()
+	public async Task ResolveAsync_AfterConnectionChangeFailure_RetriesOnceAndDiscardsTheAnswerOfTheNewConnection()
 	{
 		string workspaceRoot = TestPaths.Root;
 		string filePath = TestPaths.Script("test.test");
@@ -489,9 +489,9 @@ public sealed class LanguageServerFeatureProviderCompletionTests
 
 		CompletionItem resolvedItem = await items[0].ResolveAsync(TestContext.CancellationToken);
 
-		// The connection change is retried once and the resolved content is adopted.
-		Assert.AreEqual("function spawn(room, objectName)", resolvedItem.Detail);
-		Assert.AreEqual("Spawns an object.", resolvedItem.Documentation?.Value);
+		// The runner retries the connection change once, and the new connection never saw the data the item was listed by, so its answer is discarded.
+		Assert.IsNull(resolvedItem.Detail);
+		Assert.IsNull(resolvedItem.Documentation);
 		Assert.AreEqual(2, client.GetSentMethodCount("completionItem/resolve"));
 	}
 
@@ -642,6 +642,76 @@ public sealed class LanguageServerFeatureProviderCompletionTests
 		Assert.AreEqual("function spawn(room, objectName)", resolvedItem.Detail);
 		Assert.AreEqual("Spawns an object.", resolvedItem.Documentation?.Value);
 		Assert.IsEmpty(resolvedItem.AdditionalTextEdits);
+	}
+
+	[TestMethod]
+	public async Task ResolveAsync_AfterTheServerRestarted_SendsNothingAndReturnsTheUnresolvedItem()
+	{
+		using var client = new FakeStatefulLanguageServerClient
+		{
+			SupportsCompletionResolve = true,
+			CompletionResponse = JsonSerializer.SerializeToElement(new { items = new object[] { new { label = "spawn", kind = 3, data = new { completionId = 7 } } } }),
+			CompletionResolveResponse = JsonSerializer.SerializeToElement(new { label = "spawn", kind = 3, detail = "function", documentation = "Spawn docs." }),
+		};
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+
+		IReadOnlyList<CompletionItem> items = await provider.GetCompletionItemsAsync(
+			new CompletionRequest(TestPaths.Script("test.test"), "spa", 3),
+			TestContext!.CancellationToken
+		);
+
+		Assert.IsTrue(items[0].CanResolve);
+
+		long generation = client.ConnectionGeneration;
+
+		// The new server never minted the data of the item.
+		client.IsReady = false;
+
+		Assert.IsTrue((await client.EnsureStartedAsync(TestContext.CancellationToken)).Succeeded);
+		Assert.IsGreaterThan(generation, client.ConnectionGeneration);
+
+		CompletionItem resolvedItem = await items[0].ResolveAsync(TestContext.CancellationToken);
+
+		Assert.IsNull(resolvedItem.Detail);
+		Assert.IsNull(resolvedItem.Documentation);
+		Assert.AreEqual(0, client.GetSentMethodCount("completionItem/resolve"));
+	}
+
+	[TestMethod]
+	public async Task ResolveAsync_WhenTheServerRestartsWhileItResolves_ReturnsTheUnresolvedItem()
+	{
+		using var client = new FakeStatefulLanguageServerClient
+		{
+			SupportsCompletionResolve = true,
+			CompletionResponse = JsonSerializer.SerializeToElement(new { items = new object[] { new { label = "spawn", kind = 3, data = new { completionId = 7 } } } }),
+		};
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+
+		IReadOnlyList<CompletionItem> items = await provider.GetCompletionItemsAsync(
+			new CompletionRequest(TestPaths.Script("test.test"), "spa", 3),
+			TestContext!.CancellationToken
+		);
+
+		Assert.IsTrue(items[0].CanResolve);
+
+		int restarts = 0;
+
+		client.CompletionResolveHandler = async (_, _) =>
+		{
+			restarts++;
+			client.IsReady = false;
+			await client.EnsureStartedAsync(CancellationToken.None);
+
+			return JsonSerializer.SerializeToElement(new { label = "spawn", kind = 3, detail = "function", documentation = "Spawn docs." });
+		};
+
+		CompletionItem resolvedItem = await items[0].ResolveAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(1, restarts);
+		Assert.IsNull(resolvedItem.Detail);
+		Assert.IsNull(resolvedItem.Documentation);
 	}
 
 	public TestContext? TestContext { get; set; }
