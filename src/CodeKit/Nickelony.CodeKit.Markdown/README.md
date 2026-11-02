@@ -35,8 +35,12 @@ foreach (MarkdownBlock block in model.Blocks)
 
 ## Remarks
 
-- The pipeline is deliberately narrow: CommonMark plus pipe tables, strikethrough, and autolinks. Raw HTML and
-  every extension the pipeline leaves disabled appear as literal text.
+- The pipeline is deliberately narrow: CommonMark plus pipe tables, strikethrough, autolinks, task lists, and
+  footnotes. Raw HTML and every extension the pipeline leaves disabled appear as literal text.
+- A task-list checkbox is a `MarkdownTaskCheckbox` inline, and a footnote reference is a `MarkdownFootnoteReference`.
+  The definitions of the footnotes become a thematic break and an ordered list at the end of the document.
+- A block carries the `SourceText` it was parsed from, which an emitter shows as plain text when that block alone
+  fails; `MarkdownBlockFallback.Emit` does this for every emitter.
 - A link carries an absolute `OpenableUri` only when its scheme is in `supportedSchemes`; any other link keeps
   its text and has no target.
 - A code block's `NormalizedCode` is the text to show, with line feeds only and no final line feed, whereas

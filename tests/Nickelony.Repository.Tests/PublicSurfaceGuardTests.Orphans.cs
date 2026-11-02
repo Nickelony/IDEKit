@@ -57,6 +57,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.Markdown: MarkdownFootnoteReference",
+			"scenario: A node of the content model that MarkdownRenderPlanner plans from and a host with its own emitter walks (MarkdownGuide)."
+		),
+
+		(
 			"CodeKit.Markdown: MarkdownHeading",
 			"scenario: A node of the content model that MarkdownRenderPlanner plans from and a host with its own emitter walks (MarkdownGuide)."
 		),
@@ -118,6 +123,11 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.Markdown: MarkdownTableRow",
+			"scenario: A node of the content model that MarkdownRenderPlanner plans from and a host with its own emitter walks (MarkdownGuide)."
+		),
+
+		(
+			"CodeKit.Markdown: MarkdownTaskCheckbox",
 			"scenario: A node of the content model that MarkdownRenderPlanner plans from and a host with its own emitter walks (MarkdownGuide)."
 		),
 

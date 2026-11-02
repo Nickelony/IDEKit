@@ -7,7 +7,15 @@ namespace Nickelony.CodeKit.Markdown.Model;
 /// brushes or font sizes; a binding's emitter resolves those from its own theme while it walks the model. The nodes are records, but their list
 /// members compare by reference, so two separately built models are never equal.
 /// </remarks>
-public abstract record MarkdownBlock;
+public abstract record MarkdownBlock
+{
+	/// <summary>The Markdown the block was parsed from, or <see langword="null"/> when the block did not come from one source range.</summary>
+	/// <remarks>
+	/// An emitter that fails to render the block shows this text as plain text, so the blocks around it stay rendered. A block built without a source
+	/// range, such as the list that holds a document's footnotes, has none, and its failure falls to the block that contains it.
+	/// </remarks>
+	public string? SourceText { get; init; }
+}
 
 /// <summary>A paragraph: inline content rendered with the theme's body style and a trailing block spacing.</summary>
 /// <param name="Inlines">The paragraph's inline content.</param>

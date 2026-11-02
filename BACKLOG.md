@@ -1474,18 +1474,6 @@ surfaces.
 
 Done when a test covers the fallback, or the fallback is removed.
 
-### EDITOR-37 - Per-block rendering resilience
-**P3 · bug**
-
-`MarkdownRenderer.CreateContent` and `CreateContentTree` catch a rendering failure for the whole document in
-the shared render pipeline and replace it with plain text, so one unsupported or throwing node costs the
-entire tooltip. When a host reports content that degrades, add per-block rendering with a per-block fallback
-as an opt-in `MarkdownRenderOptions` member whose default keeps the whole-document fallback, or report a
-structured failure through a new member; `CreateContent` and `CreateContentTree` keep their results.
-
-Done when a host that opts in keeps the blocks around a throwing node, and a host that does not still gets the
-plain-text fallback, covered by a test.
-
 ### EDITOR-38 - Inline-code selection fidelity
 **P3 · bug**
 
@@ -1572,16 +1560,6 @@ color is themable today), defaulting to today's values. `MarkdownFlowDocumentEmi
 
 Done when the link underline, cursor and focusability are `MarkdownRenderOptions` members, with today's values
 as the defaults.
-
-### EDITOR-59 - Enable Markdown task lists and footnotes
-**P3 · feature**
-
-The narrow Markdig pipeline renders task-list items and footnotes as literal text. Enabling the extensions
-changes what a host sees, so each is an opt-in `MarkdownRenderOptions` member whose default keeps today's
-literal text.
-
-Done when a Markdown test shows task-list items and footnotes rendered with the options set, and as literal
-text without them.
 
 ### EDITOR-60 - Lighter Markdown code-block presenter
 **P4 · perf · watch**

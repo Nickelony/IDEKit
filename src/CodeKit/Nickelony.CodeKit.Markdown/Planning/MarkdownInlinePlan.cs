@@ -47,6 +47,19 @@ public sealed record MarkdownLineBreakPlan : MarkdownInlinePlan;
 /// <param name="Text">The placeholder text: the image target, or a generic marker when the image has none.</param>
 public sealed record MarkdownImagePlaceholderPlan(string Text) : MarkdownInlinePlan;
 
+/// <summary>A task-list checkbox, drawn as a text glyph in the surrounding block's style.</summary>
+/// <param name="IsChecked">Whether the task is done.</param>
+/// <param name="Glyph">The ballot box character for the state, which a toolkit shows as text.</param>
+/// <remarks>
+/// A host emitter that draws a control of its own reads <see cref="IsChecked"/>. The checkbox is display only in every case.
+/// </remarks>
+public sealed record MarkdownTaskCheckboxPlan(bool IsChecked, string Glyph) : MarkdownInlinePlan;
+
+/// <summary>A footnote reference, shown as superscript digits in the surrounding block's style.</summary>
+/// <param name="Number">The footnote's number.</param>
+/// <param name="Text">The number written in superscript digits, which a toolkit shows as text.</param>
+public sealed record MarkdownFootnoteReferencePlan(int Number, string Text) : MarkdownInlinePlan;
+
 /// <summary>A container that adds no style of its own to the inlines it groups.</summary>
 /// <param name="Inlines">The grouped content.</param>
 public sealed record MarkdownSpanPlan(IReadOnlyList<MarkdownInlinePlan> Inlines) : MarkdownInlinePlan;

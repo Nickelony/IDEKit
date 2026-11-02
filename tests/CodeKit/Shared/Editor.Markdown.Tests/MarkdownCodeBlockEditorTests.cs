@@ -19,7 +19,7 @@ namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
 /// <summary>
 /// Pins the toolkit-neutral code-block editor scenarios: the scrolling policy a standalone editor follows, the line-ending normalization,
-/// the alias resolution against the engine's highlighting manager, and the plain-text fallback that a throwing highlighting hook produces.
+/// and the alias resolution against the engine's highlighting manager.
 /// </summary>
 [STATestClass]
 public sealed class MarkdownCodeBlockEditorTests
@@ -63,44 +63,5 @@ public sealed class MarkdownCodeBlockEditorTests
 
 		Assert.IsNotNull(editor.SyntaxHighlighting);
 		Assert.AreSame(HighlightingManager.Instance.GetDefinitionByExtension(".cs"), editor.SyntaxHighlighting);
-	}
-
-	[TestMethod]
-	public void CreateContent_HighlightingHookThrows_ReturnsPlainTextAndLogsWarning()
-	{
-		var logger = new RecordingLogger();
-
-		var options = new MarkdownRenderOptions { Logger = logger };
-
-		object element = MarkdownRenderer.CreateContent(
-			content: "```lua\nx = 1\n```",
-			theme: null,
-			options,
-			customHighlightingInstaller: (_, _) => throw new InvalidOperationException("highlighting failure")
-		);
-
-		Assert.IsInstanceOfType<ScrollViewer>(element);
-		Assert.AreEqual("```lua\nx = 1\n```", ((TextBlock)((ScrollViewer)element).Content!).Text);
-
-		RecordingLogger.LogEntry entry = logger.Entries.Single();
-
-		Assert.AreEqual(2000, entry.EventId.Id);
-		Assert.AreEqual(LogLevel.Warning, entry.Level);
-		Assert.IsTrue(entry.Message.Contains("Markdown rendering failed", StringComparison.Ordinal));
-	}
-
-	[TestMethod]
-	public void CreateContent_HighlightingHookThrowsWithoutALogger_ReturnsPlainText()
-	{
-		// A throwing highlighting hook is the reproducible failure path; without a logger nothing is recorded.
-		object element = MarkdownRenderer.CreateContent(
-			content: "```lua\nx = 1\n```",
-			theme: null,
-			options: null,
-			customHighlightingInstaller: (_, _) => throw new InvalidOperationException("highlighting failure")
-		);
-
-		Assert.IsInstanceOfType<ScrollViewer>(element);
-		Assert.AreEqual("```lua\nx = 1\n```", ((TextBlock)((ScrollViewer)element).Content!).Text);
 	}
 }

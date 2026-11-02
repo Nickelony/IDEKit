@@ -335,7 +335,7 @@ are disjoint, so an id identifies one event across these packages:
 | Packages | Block |
 | --- | --- |
 | The LanguageFeatures controllers package and its binding packages | 1000-1059 |
-| The Markdown package and its binding packages | 2000-2002 |
+| The Markdown package and its binding packages | 2000-2003 |
 | The TextMate package | 3000-3004 |
 | `Nickelony.Toolkit.KeyBindings` | 4000-4005 |
 

@@ -49,15 +49,16 @@ activation into the host.
 
 ## Remarks
 
-- The parser is a deliberately narrow Markdig pipeline - CommonMark plus pipe tables, strikethrough, and
-  autolinks; raw HTML and unenabled extensions render as literal text, so authored content is never
-  dropped.
+- The parser is a deliberately narrow Markdig pipeline - CommonMark plus pipe tables, strikethrough,
+  autolinks, task lists, and footnotes; raw HTML and unenabled extensions render as literal text, so authored
+  content is never dropped.
 - Rendering is passive by default; `AllowContentInteraction` opts content into text selection and
   keyboard-reachable hyperlinks, and `AllowCodeBlockSelection` opts code blocks into mouse selection.
 - Markdig is confined to the Markdown packages, so a host that does not use Markdown rendering never
   receives it.
-- A parse or render failure falls back to plain text, and a rendering or hyperlink failure is reported
-  through the optional `ILogger`.
+- A block that fails to render shows its Markdown source as plain text and leaves the blocks around it; a parse
+  failure falls back to plain text for the whole document. A rendering or hyperlink failure is reported through
+  the optional `ILogger`.
 - The [Markdown guide](https://github.com/Nickelony/Toolkit/blob/main/docs/MarkdownGuide.md) owns
   the rendering support, the code-block resolution order, the theme and options, hyperlink activation,
   wheel chaining, and the per-binding presentation.

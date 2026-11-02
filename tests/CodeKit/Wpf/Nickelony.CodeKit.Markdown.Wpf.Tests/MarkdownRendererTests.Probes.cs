@@ -41,6 +41,12 @@ public sealed partial class MarkdownRendererTests
 
 	protected override int CountTopLevelBlocks(FrameworkElement content) => GetDocument(content).Blocks.Count;
 
+	protected override IReadOnlyList<string> GetParagraphTexts(FrameworkElement content) =>
+		[.. FindAll<Paragraph>(GetDocument(content)).Select(GetParagraphText)];
+
+	protected override IReadOnlyList<string> GetTreeParagraphTexts(string markdown, MarkdownRenderOptions options, CodeBlockHighlightingInstaller? installer) =>
+		[.. FindAll<Paragraph>(MarkdownRenderer.CreateContentTree(markdown, theme: null, options, installer)).Select(GetParagraphText)];
+
 	protected override Border FindInlineCodeBorder(FrameworkElement content) => GetInlineCodeBorder(GetDocument(content));
 
 	protected override Border FindCodeBlockBorder(FrameworkElement content) => GetCodeBlockBorder(GetDocument(content));
@@ -66,6 +72,7 @@ public sealed partial class MarkdownRendererTests
 			markers.Add(
 				list.MarkerStyle switch
 				{
+					TextMarkerStyle.None => string.Empty,
 					TextMarkerStyle.Disc => "\u2022",
 					TextMarkerStyle.Decimal => (list.StartIndex + index).ToString(CultureInfo.InvariantCulture) + ".",
 					_ => throw new InvalidOperationException($"The list uses the unexpected marker style {list.MarkerStyle}."),

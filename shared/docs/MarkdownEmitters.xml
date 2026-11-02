@@ -11,7 +11,9 @@
 			</para>
 			<para>
 			  All members create and touch the toolkit's elements and must run on the UI thread that owns the target elements. The caller normalizes
-			  line endings and owns the plain-text fallback behavior; a parsing or rendering failure propagates to the caller.
+			  line endings and owns the plain-text fallback of the whole document. Each block passes through
+			  <see cref="MarkdownBlockFallback.Emit{TElement}" />, which shows the source of a block that fails to emit as plain text,
+			  so only a failure that no block can absorb propagates to the caller.
 			</para>
 		</member>
 	</members>

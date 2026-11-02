@@ -518,7 +518,8 @@ The optional-integration packages follow the same levers, with new shared trees:
 - The facade and the scroller keep forked code - their public surface and mechanism genuinely differ - but
   share their common prose through `shared/docs/` fragments (for example `MarkdownRenderer.xml`).
 - The facade's common steps (line-terminator normalization, the whitespace test, the guarded render, and the
-  plain-text fallback) run in the shared `MarkdownRenderPipeline`.
+  plain-text fallback) run in the shared `MarkdownRenderPipeline`, and the fallback of a single failing block
+  runs in `MarkdownBlockFallback`, which each emitter calls for every block.
 - `Nickelony.CodeKit.Markdown.Tests/` runs the toolkit-free tests (the model mapping, the block-text
   normalization, the render planner and its layout, and the theme and options) once in the neutral project.
 - `tests/CodeKit/Shared/Editor.Markdown.Tests/` holds the tests of the toolkit-typed render helpers,

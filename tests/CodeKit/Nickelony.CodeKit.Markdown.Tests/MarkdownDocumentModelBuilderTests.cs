@@ -360,4 +360,109 @@ public sealed class MarkdownDocumentModelBuilderTests
 
 		Assert.AreEqual("local x = 1", codeBlock.Code.TrimEnd('\n'));
 	}
+
+	[TestMethod]
+	public void Build_TaskListItems_StartTheirParagraphWithTheCheckbox()
+	{
+		var list = (MarkdownList)SingleBlock(Build("- [ ] open\n- [x] done\n- [X] done too\n- plain"));
+
+		bool?[] states = [.. list.Items.Select(item => ((MarkdownParagraph)item.Blocks[0]).Inlines[0] is MarkdownTaskCheckbox checkbox ? checkbox.IsChecked : (bool?)null)];
+
+		Assert.AreSequenceEqual([false, true, true, null], states);
+	}
+
+	[TestMethod]
+	public void Build_TaskCheckbox_LeavesTheItemTextAfterIt()
+	{
+		var list = (MarkdownList)SingleBlock(Build("1. [x] done"));
+
+		IReadOnlyList<MarkdownInline> inlines = ((MarkdownParagraph)list.Items.Single().Blocks.Single()).Inlines;
+
+		Assert.AreEqual(new MarkdownTaskCheckbox(true), inlines[0]);
+		Assert.AreEqual(" done", ((MarkdownText)inlines[1]).Text);
+	}
+
+	[TestMethod]
+	public void Build_BracketsOutsideTheStartOfAListItem_StayLiteralText() =>
+		Assert.AreEqual("[ ] not a task and - [x] neither", GetText(Build("[ ] not a task and - [x] neither")));
+
+	[TestMethod]
+	public void Build_FootnoteReferences_AreNumberedInTheOrderTheyAppear()
+	{
+		MarkdownDocumentModel model = Build("Second[^b] first[^a] again[^b].\n\n[^a]: A.\n\n[^b]: B.");
+
+		IReadOnlyList<MarkdownInline> inlines = ((MarkdownParagraph)model.Blocks[0]).Inlines;
+		int[] numbers = [.. inlines.OfType<MarkdownFootnoteReference>().Select(reference => reference.Number)];
+
+		Assert.AreSequenceEqual([1, 2, 1], numbers);
+	}
+
+	[TestMethod]
+	public void Build_FootnoteDefinitions_FollowARuleAsAnOrderedListInReferenceOrder()
+	{
+		MarkdownDocumentModel model = Build("One[^a] two[^b].\n\n[^b]: Bee.\n\n[^a]: Ay.");
+
+		Assert.HasCount(3, model.Blocks);
+		Assert.IsInstanceOfType<MarkdownThematicBreak>(model.Blocks[1]);
+
+		var list = (MarkdownList)model.Blocks[2];
+
+		Assert.IsTrue(list.IsOrdered);
+		Assert.AreEqual(1, list.StartIndex);
+		Assert.IsFalse(list.IsLoose);
+
+		string[] notes = [.. list.Items.Select(item => GetText(((MarkdownParagraph)item.Blocks.Single()).Inlines))];
+
+		Assert.AreSequenceEqual(["Ay.", "Bee."], notes);
+	}
+
+	[TestMethod]
+	public void Build_FootnoteDefinition_DropsTheBackReferenceMarkdigAppends()
+	{
+		var list = (MarkdownList)Build("One[^a].\n\n[^a]: Ay.").Blocks[2];
+
+		IReadOnlyList<MarkdownInline> inlines = ((MarkdownParagraph)list.Items.Single().Blocks.Single()).Inlines;
+
+		Assert.IsFalse(inlines.Any(inline => inline is MarkdownFootnoteReference));
+		Assert.AreEqual("Ay.", GetText(inlines));
+	}
+
+	[TestMethod]
+	public void Build_FootnoteWithSeveralBlocks_MakesTheListLoose()
+	{
+		var list = (MarkdownList)Build("One[^a].\n\n[^a]: First.\n\n    Second.").Blocks[2];
+
+		Assert.IsTrue(list.IsLoose);
+		Assert.HasCount(2, list.Items.Single().Blocks);
+	}
+
+	[TestMethod]
+	public void Build_FootnoteNoReferenceUses_IsLeftOut() =>
+		Assert.IsInstanceOfType<MarkdownParagraph>(Build("Plain.\n\n[^unused]: Nobody points here.").Blocks.Single());
+
+	[TestMethod]
+	public void Build_Blocks_CarryTheirSourceText()
+	{
+		MarkdownDocumentModel model = Build("# Title\n\ntext line one\ntext line two\n\n```lua\nx = 1\n```\n\n- item\n  ```sh\n  ls\n  ```");
+
+		Assert.AreEqual("# Title", model.Blocks[0].SourceText);
+		Assert.AreEqual("text line one\ntext line two", model.Blocks[1].SourceText);
+		Assert.AreEqual("```lua\nx = 1\n```", model.Blocks[2].SourceText);
+
+		var list = (MarkdownList)model.Blocks[3];
+
+		Assert.IsNotNull(list.SourceText);
+		Assert.AreEqual("item", ((MarkdownParagraph)list.Items.Single().Blocks[0]).SourceText);
+		Assert.Contains("```sh", list.Items.Single().Blocks[1].SourceText!);
+	}
+
+	[TestMethod]
+	public void Build_FootnoteList_HasNoSourceText()
+	{
+		MarkdownDocumentModel model = Build("One[^a].\n\n[^a]: Ay.");
+
+		Assert.IsNull(model.Blocks[1].SourceText);
+		Assert.IsNull(model.Blocks[2].SourceText);
+		Assert.AreEqual("Ay.", ((MarkdownParagraph)((MarkdownList)model.Blocks[2]).Items.Single().Blocks.Single()).SourceText);
+	}
 }

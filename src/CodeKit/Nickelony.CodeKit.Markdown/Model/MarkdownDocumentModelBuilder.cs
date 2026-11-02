@@ -1,7 +1,9 @@
 using System.Globalization;
 using Markdig;
 using Markdig.Extensions.EmphasisExtras;
+using Markdig.Extensions.Footnotes;
 using Markdig.Extensions.Tables;
+using Markdig.Extensions.TaskLists;
 using Markdig.Helpers;
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
@@ -17,7 +19,8 @@ namespace Nickelony.CodeKit.Markdown.Model;
 /// <summary>Parses Markdown and walks the Markdig AST into the engine-neutral <see cref="MarkdownDocumentModel"/>.</summary>
 /// <remarks>
 /// The pipeline is deliberately narrow so unsupported Markdig constructs render as literal text instead of an approximation with the wrong style.
-/// Raw HTML is shown literally rather than interpreted.
+/// Raw HTML is shown literally rather than interpreted. A footnote definition becomes an item of the ordered list that follows a thematic break at the end
+/// of the document, and a footnote reference becomes a <see cref="MarkdownFootnoteReference"/>.
 /// </remarks>
 public static class MarkdownDocumentModelBuilder
 {
@@ -25,6 +28,8 @@ public static class MarkdownDocumentModelBuilder
 		.UsePipeTables()
 		.UseAutoLinks()
 		.UseEmphasisExtras(EmphasisExtraOptions.Strikethrough)
+		.UseTaskLists()
+		.UseFootnotes()
 		.Build();
 
 	/// <summary>Parses the given Markdown and walks it into the neutral document model.</summary>
@@ -45,20 +50,10 @@ public static class MarkdownDocumentModelBuilder
 
 		MarkdownDocument document = MarkdigMarkdown.Parse(markdown, s_pipeline);
 
-		var blocks = new List<MarkdownBlock>(document.Count);
-
-		foreach (MarkdigBlock block in document)
-		{
-			MarkdownBlock? modelBlock = BuildBlock(block, supportedSchemes);
-
-			if (modelBlock is not null)
-				blocks.Add(modelBlock);
-		}
-
-		return new MarkdownDocumentModel(blocks);
+		return new MarkdownDocumentModel(BuildChildren(document, markdown, supportedSchemes));
 	}
 
-	private static MarkdownBlock? BuildBlock(MarkdigBlock block, IReadOnlySet<string> supportedSchemes)
+	private static MarkdownBlock? BuildBlock(MarkdigBlock block, string markdown, IReadOnlySet<string> supportedSchemes)
 	{
 		return block switch
 		{
@@ -66,10 +61,10 @@ public static class MarkdownDocumentModelBuilder
 			HeadingBlock headingBlock => new MarkdownHeading(headingBlock.Level, BuildInlines(headingBlock.Inline, supportedSchemes)),
 			FencedCodeBlock fencedCodeBlock => new MarkdownCodeBlock(fencedCodeBlock.Info?.Trim() ?? string.Empty, LineGroupText(fencedCodeBlock)),
 			CodeBlock codeBlock => new MarkdownCodeBlock(null, LineGroupText(codeBlock)),
-			QuoteBlock quoteBlock => new MarkdownQuote(BuildChildren(quoteBlock, supportedSchemes)),
-			ListBlock listBlock => BuildList(listBlock, supportedSchemes),
+			QuoteBlock quoteBlock => new MarkdownQuote(BuildChildren(quoteBlock, markdown, supportedSchemes)),
+			ListBlock listBlock => BuildList(listBlock, markdown, supportedSchemes),
 			ThematicBreakBlock => new MarkdownThematicBreak(),
-			MarkdigTable tableBlock => BuildTable(tableBlock, supportedSchemes),
+			MarkdigTable tableBlock => BuildTable(tableBlock, markdown, supportedSchemes),
 
 			// Raw HTML is not interpreted; the documented contract is that unsupported constructs render as literal text, and dropping
 			// the block would also merge the surrounding paragraphs visually. The line group is normalized (line feeds, terminator
@@ -82,19 +77,59 @@ public static class MarkdownDocumentModelBuilder
 		};
 	}
 
-	private static List<MarkdownBlock> BuildChildren(ContainerBlock container, IReadOnlySet<string> supportedSchemes)
+	private static List<MarkdownBlock> BuildChildren(ContainerBlock container, string markdown, IReadOnlySet<string> supportedSchemes)
 	{
 		var blocks = new List<MarkdownBlock>(container.Count);
 
 		foreach (MarkdigBlock child in container)
 		{
-			MarkdownBlock? modelBlock = BuildBlock(child, supportedSchemes);
+			if (child is FootnoteGroup footnoteGroup)
+			{
+				AddFootnotes(blocks, footnoteGroup, markdown, supportedSchemes);
+				continue;
+			}
+
+			MarkdownBlock? modelBlock = BuildBlock(child, markdown, supportedSchemes);
 
 			if (modelBlock is not null)
-				blocks.Add(modelBlock);
+				blocks.Add(modelBlock with { SourceText = GetSourceText(child, markdown) });
 		}
 
 		return blocks;
+	}
+
+	// Markdig puts every footnote definition into one group at the end of the document and drops the ones no reference uses, and the span it gives
+	// the group covers the whole document. The group becomes a rule and an ordered list without a source range of their own, whose items keep the
+	// numbers the references show.
+	private static void AddFootnotes(List<MarkdownBlock> blocks, FootnoteGroup group, string markdown, IReadOnlySet<string> supportedSchemes)
+	{
+		var items = new List<MarkdownListItem>(group.Count);
+		int startIndex = 1;
+		bool isLoose = false;
+
+		foreach (Footnote footnote in group.OfType<Footnote>())
+		{
+			if (items.Count == 0)
+				startIndex = Math.Max(1, footnote.Order);
+
+			List<MarkdownBlock> footnoteBlocks = BuildChildren(footnote, markdown, supportedSchemes);
+
+			isLoose |= footnoteBlocks.Count > 1;
+			items.Add(new MarkdownListItem(footnoteBlocks));
+		}
+
+		if (items.Count == 0)
+			return;
+
+		blocks.Add(new MarkdownThematicBreak());
+		blocks.Add(new MarkdownList(IsOrdered: true, startIndex, IsLoose: isLoose, items));
+	}
+
+	private static string? GetSourceText(MarkdigBlock block, string markdown)
+	{
+		SourceSpan span = block.Span;
+
+		return span.Start >= 0 && span.End >= span.Start && span.End < markdown.Length ? markdown.Substring(span.Start, span.Length) : null;
 	}
 
 	// Markdig's line group ends without the terminator of its last line. Restoring it keeps an authored trailing blank line, because the
@@ -108,14 +143,14 @@ public static class MarkdownDocumentModelBuilder
 	private static MarkdownParagraph BuildParagraph(ContainerInline? inline, IReadOnlySet<string> supportedSchemes) =>
 		new(BuildInlines(inline, supportedSchemes));
 
-	private static MarkdownList BuildList(ListBlock listBlock, IReadOnlySet<string> supportedSchemes)
+	private static MarkdownList BuildList(ListBlock listBlock, string markdown, IReadOnlySet<string> supportedSchemes)
 	{
 		var items = new List<MarkdownListItem>(listBlock.Count);
 
 		foreach (MarkdigBlock item in listBlock)
 		{
 			if (item is ListItemBlock listItemBlock)
-				items.Add(new MarkdownListItem(BuildChildren(listItemBlock, supportedSchemes)));
+				items.Add(new MarkdownListItem(BuildChildren(listItemBlock, markdown, supportedSchemes)));
 		}
 
 		// The text marker styles reject a start index below one, while CommonMark allows an ordered list to
@@ -133,7 +168,7 @@ public static class MarkdownDocumentModelBuilder
 		return new MarkdownList(IsOrdered: listBlock.IsOrdered, startIndex, IsLoose: listBlock.IsLoose, items);
 	}
 
-	private static MarkdownTable BuildTable(MarkdigTable tableBlock, IReadOnlySet<string> supportedSchemes)
+	private static MarkdownTable BuildTable(MarkdigTable tableBlock, string markdown, IReadOnlySet<string> supportedSchemes)
 	{
 		var columnAlignments = new List<MarkdownColumnAlignment?>(tableBlock.ColumnDefinitions.Count);
 
@@ -149,7 +184,7 @@ public static class MarkdownDocumentModelBuilder
 
 			foreach (MarkdigTableCell markdownCell in markdownRow.Cast<MarkdigTableCell>())
 			{
-				cells.Add(new MarkdownTableCell(BuildChildren(markdownCell, supportedSchemes), GetColumnAlignment(tableBlock, columnIndex)));
+				cells.Add(new MarkdownTableCell(BuildChildren(markdownCell, markdown, supportedSchemes), GetColumnAlignment(tableBlock, columnIndex)));
 
 				// GFM column alignment is carried by the table's column definitions, not by the cells, and a
 				// pipe table has no spanning cells, so each cell advances exactly one column.
@@ -213,6 +248,11 @@ public static class MarkdownDocumentModelBuilder
 			// CommonMark decodes entity references to their characters; an unhandled node would delete the character
 			// from the rendered text instead of showing it.
 			HtmlEntityInline htmlEntityInline => new MarkdownText(htmlEntityInline.Transcoded.ToString()),
+			TaskList taskList => new MarkdownTaskCheckbox(taskList.Checked),
+
+			// The back reference that Markdig appends to the last paragraph of a footnote has no counterpart in a display-only reference.
+			FootnoteLink { IsBackLink: true } => null,
+			FootnoteLink footnoteLink => new MarkdownFootnoteReference(footnoteLink.Footnote.Order),
 			LinkInline linkInline => BuildLink(linkInline, supportedSchemes),
 			AutolinkInline autolinkInline => BuildAutolink(autolinkInline, supportedSchemes),
 			EmphasisInline emphasisInline => new MarkdownEmphasis(GetEmphasisKind(emphasisInline), BuildInlines(emphasisInline, supportedSchemes)),

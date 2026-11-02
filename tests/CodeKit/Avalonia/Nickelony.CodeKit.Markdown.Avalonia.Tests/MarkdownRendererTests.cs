@@ -238,27 +238,4 @@ public sealed partial class MarkdownRendererTests : MarkdownRendererTestsBase
 		Control tree = MarkdownRenderer.CreateContentTree("plain text");
 		Assert.IsInstanceOfType<StackPanel>(tree);
 	}
-
-	[TestMethod]
-	public void CreateContentTree_HighlightingHookThrows_ReturnsPlainTextPanelAndLogsWarning()
-	{
-		var logger = new RecordingLogger();
-		var options = new MarkdownRenderOptions { Logger = logger };
-
-		Control tree = MarkdownRenderer.CreateContentTree(
-			content: "```lua\nx = 1\n```",
-			theme: MarkdownRenderTheme.Default,
-			options,
-			customHighlightingInstaller: (_, _) => throw new InvalidOperationException("highlighting failure")
-		);
-
-		TextBlock text = ((StackPanel)tree).Children.OfType<TextBlock>().Single();
-		Assert.Contains("x = 1", text.Text!);
-
-		RecordingLogger.LogEntry entry = logger.Entries.Single();
-
-		Assert.AreEqual(2000, entry.EventId.Id);
-		Assert.AreEqual(LogLevel.Warning, entry.Level);
-		Assert.IsTrue(entry.Message.Contains("Markdown rendering failed", StringComparison.Ordinal));
-	}
 }

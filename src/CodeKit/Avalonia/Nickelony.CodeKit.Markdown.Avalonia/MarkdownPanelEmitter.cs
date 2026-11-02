@@ -67,7 +67,23 @@ internal static class MarkdownPanelEmitter
 		return panel;
 	}
 
+	// Every block, nested ones included, passes through the shared fallback, so a block that fails to emit costs only itself.
 	private static Control EmitBlock(
+		MarkdownBlockPlan plan,
+		MarkdownThemeResources resources,
+		MarkdownRenderOptions options,
+		CodeBlockHighlightingInstaller? customHighlightingInstaller
+	)
+	{
+		return MarkdownBlockFallback.Emit(
+			plan,
+			resources.Theme,
+			options,
+			emit: current => CreateBlock(current, resources, options, customHighlightingInstaller)
+		);
+	}
+
+	private static Control CreateBlock(
 		MarkdownBlockPlan plan,
 		MarkdownThemeResources resources,
 		MarkdownRenderOptions options,
@@ -339,6 +355,8 @@ internal static class MarkdownPanelEmitter
 			MarkdownLinkPlan link => new InlineUIContainer(CreateLink(link, resources, options)),
 			MarkdownEmphasisPlan emphasis => CreateEmphasis(emphasis, resources, options),
 			MarkdownLineBreakPlan => new LineBreak(),
+			MarkdownTaskCheckboxPlan checkbox => new Run(checkbox.Glyph),
+			MarkdownFootnoteReferencePlan reference => new Run(reference.Text),
 
 			MarkdownImagePlaceholderPlan placeholder => new Run(placeholder.Text)
 			{

@@ -49,6 +49,23 @@ public sealed record MarkdownSpan(IReadOnlyList<MarkdownInline> Inlines) : Markd
 /// <param name="Text">The placeholder text.</param>
 public sealed record MarkdownImagePlaceholder(string Text) : MarkdownInline;
 
+/// <summary>A task-list checkbox at the start of a list item's first paragraph.</summary>
+/// <param name="IsChecked">Whether the source marks the task done (<c>[x]</c> or <c>[X]</c>).</param>
+/// <remarks>
+/// The checkbox shows the state the source holds. A renderer draws it as display only, so it takes no input and raises no event.
+/// </remarks>
+public sealed record MarkdownTaskCheckbox(bool IsChecked) : MarkdownInline;
+
+/// <summary>A reference to a footnote, written <c>[^label]</c> in the source.</summary>
+/// <param name="Number">
+/// The footnote's number, counted in the order the references appear in the document, so it is also the number of the footnote's item in the
+/// list that closes the document.
+/// </param>
+/// <remarks>
+/// A reference is display text and not a link: it does not move the view to its footnote.
+/// </remarks>
+public sealed record MarkdownFootnoteReference(int Number) : MarkdownInline;
+
 /// <summary>The kind of emphasis a <see cref="MarkdownEmphasis"/> node applies.</summary>
 public enum MarkdownEmphasisKind
 {

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using Nickelony.CodeKit.Markdown.Model;
 
 namespace Nickelony.CodeKit.Markdown.Planning;
@@ -6,13 +7,30 @@ namespace Nickelony.CodeKit.Markdown.Planning;
 /// <summary>Turns the Markdown content model into the render plan that an emitter creates toolkit elements from.</summary>
 /// <remarks>
 /// The planner walks the model once and makes every decision that does not depend on a toolkit: which blocks and inlines render, the block spacing,
-/// the heading size, the list markers and indent, which blocks of a tight list or a table cell lose their vertical spacing, the table cell structure,
+/// the heading size, the list markers (none for a bulleted list of tasks) and indent, which blocks of a tight list or a table cell lose their vertical spacing, the table cell structure,
 /// and which links are keyboard stops. It never touches a toolkit type, so an emitter resolves brushes and fonts from the theme and decides
 /// only how its elements are created.
 /// </remarks>
 public static class MarkdownRenderPlanner
 {
 	private const string BulletMarker = "\u2022";
+	private const string UncheckedGlyph = "\u2610";
+	private const string CheckedGlyph = "\u2611";
+
+	// The superscript digits of Unicode are not contiguous (one, two and three sit in Latin-1), so the digit is looked up.
+	private static readonly string[] s_superscriptDigits =
+	[
+		"\u2070",
+		"\u00b9",
+		"\u00b2",
+		"\u00b3",
+		"\u2074",
+		"\u2075",
+		"\u2076",
+		"\u2077",
+		"\u2078",
+		"\u2079",
+	];
 
 	/// <summary>Plans the top-level blocks of a document.</summary>
 	/// <param name="model">The document model to plan.</param>
@@ -45,7 +63,7 @@ public static class MarkdownRenderPlanner
 			MarkdownBlockPlan? plan = PlanBlock(block, theme, options);
 
 			if (plan is not null)
-				plans.Add(suppressVerticalSpacing ? plan with { SuppressVerticalSpacing = true } : plan);
+				plans.Add(plan with { SourceText = block.SourceText, SuppressVerticalSpacing = suppressVerticalSpacing });
 		}
 
 		return plans;
@@ -126,10 +144,16 @@ public static class MarkdownRenderPlanner
 	{
 		List<MarkdownListItemPlan> items = new(list.Items.Count);
 
+		// A checkbox stands where the bullet would, so a bulleted list of tasks shows no bullet; an ordered list keeps its numbers.
+		bool hasMarkers = list.IsOrdered || !list.Items.All(IsTaskItem);
+
 		for (int index = 0; index < list.Items.Count; index++)
 		{
 			MarkdownListItem item = list.Items[index];
-			string marker = list.IsOrdered ? (list.StartIndex + index).ToString(CultureInfo.InvariantCulture) + "." : BulletMarker;
+
+			string marker = !hasMarkers ? string.Empty
+				: list.IsOrdered ? (list.StartIndex + index).ToString(CultureInfo.InvariantCulture) + "."
+				: BulletMarker;
 
 			// A tight list suppresses the spacing that separates its items; a loose list keeps it.
 			items.Add(new MarkdownListItemPlan(marker, PlanBlocks(blocks: item.Blocks, theme, options, suppressVerticalSpacing: !list.IsLoose)));
@@ -139,10 +163,14 @@ public static class MarkdownRenderPlanner
 			Margin: new MarkdownThickness(Left: MarkdownLayout.ListIndent, Top: 0.0, Right: 0.0, Bottom: theme.BlockSpacing),
 			IsOrdered: list.IsOrdered,
 			StartIndex: list.StartIndex,
+			HasMarkers: hasMarkers,
 			MarkerGap: MarkdownLayout.ListMarkerGap,
 			items
 		);
 	}
+
+	private static bool IsTaskItem(MarkdownListItem item) =>
+		item.Blocks.Count > 0 && item.Blocks[0] is MarkdownParagraph paragraph && paragraph.Inlines.Count > 0 && paragraph.Inlines[0] is MarkdownTaskCheckbox;
 
 	private static MarkdownTablePlan PlanTable(MarkdownTable table, MarkdownRenderTheme theme, MarkdownRenderOptions options)
 	{
@@ -211,10 +239,22 @@ public static class MarkdownRenderPlanner
 
 			MarkdownEmphasis emphasis => new MarkdownEmphasisPlan(emphasis.Kind, PlanInlines(emphasis.Inlines, theme, options)),
 			MarkdownLineBreak => new MarkdownLineBreakPlan(),
+			MarkdownTaskCheckbox checkbox => new MarkdownTaskCheckboxPlan(checkbox.IsChecked, checkbox.IsChecked ? CheckedGlyph : UncheckedGlyph),
+			MarkdownFootnoteReference reference => new MarkdownFootnoteReferencePlan(reference.Number, ToSuperscript(reference.Number)),
 			MarkdownImagePlaceholder placeholder => new MarkdownImagePlaceholderPlan(placeholder.Text),
 			MarkdownSpan span => new MarkdownSpanPlan(PlanInlines(span.Inlines, theme, options)),
 			_ => null,
 		};
+	}
+
+	private static string ToSuperscript(int number)
+	{
+		var text = new StringBuilder();
+
+		foreach (char digit in number.ToString(CultureInfo.InvariantCulture))
+			text.Append(digit is >= '0' and <= '9' ? s_superscriptDigits[digit - '0'] : digit.ToString());
+
+		return text.ToString();
 	}
 
 	private static MarkdownCodeSpanPlan PlanCodeSpan(MarkdownCodeSpan codeSpan, MarkdownRenderTheme theme)

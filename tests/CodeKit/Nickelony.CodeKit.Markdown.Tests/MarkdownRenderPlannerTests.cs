@@ -387,6 +387,89 @@ public sealed class MarkdownRenderPlannerTests
 		Assert.HasCount(4, plans);
 	}
 
+	[TestMethod]
+	public void Plan_TaskCheckbox_IsAGlyphOfItsState()
+	{
+		var plan = (MarkdownParagraphPlan)Plan(new MarkdownParagraph([new MarkdownTaskCheckbox(false), new MarkdownTaskCheckbox(true)])).Single();
+
+		Assert.AreEqual(new MarkdownTaskCheckboxPlan(IsChecked: false, Glyph: "\u2610"), plan.Inlines[0]);
+		Assert.AreEqual(new MarkdownTaskCheckboxPlan(IsChecked: true, Glyph: "\u2611"), plan.Inlines[1]);
+	}
+
+	[TestMethod]
+	public void Plan_FootnoteReference_IsWrittenInSuperscriptDigits()
+	{
+		var plan = (MarkdownParagraphPlan)Plan(
+			new MarkdownParagraph([new MarkdownFootnoteReference(1), new MarkdownFootnoteReference(23), new MarkdownFootnoteReference(4056789)])
+		).Single();
+
+		Assert.AreEqual(new MarkdownFootnoteReferencePlan(Number: 1, Text: "\u00B9"), plan.Inlines[0]);
+		Assert.AreEqual(new MarkdownFootnoteReferencePlan(Number: 23, Text: "\u00B2\u00B3"), plan.Inlines[1]);
+		Assert.AreEqual("\u2074\u2070\u2075\u2076\u2077\u2078\u2079", ((MarkdownFootnoteReferencePlan)plan.Inlines[2]).Text);
+	}
+
+	[TestMethod]
+	public void Plan_BulletedListOfTasks_HasNoMarkers()
+	{
+		MarkdownListPlan plan = Single<MarkdownListPlan>(TaskList(isOrdered: false, taskItemCount: 2, plainItemCount: 0));
+
+		Assert.IsFalse(plan.HasMarkers);
+		Assert.AreSequenceEqual([string.Empty, string.Empty], [.. plan.Items.Select(item => item.Marker)]);
+	}
+
+	[TestMethod]
+	public void Plan_BulletedListMixingTasksAndPlainItems_KeepsItsBullets()
+	{
+		MarkdownListPlan plan = Single<MarkdownListPlan>(TaskList(isOrdered: false, taskItemCount: 1, plainItemCount: 1));
+
+		Assert.IsTrue(plan.HasMarkers);
+		Assert.AreSequenceEqual(["\u2022", "\u2022"], [.. plan.Items.Select(item => item.Marker)]);
+	}
+
+	[TestMethod]
+	public void Plan_OrderedListOfTasks_KeepsItsNumbers()
+	{
+		MarkdownListPlan plan = Single<MarkdownListPlan>(TaskList(isOrdered: true, taskItemCount: 2, plainItemCount: 0));
+
+		Assert.IsTrue(plan.HasMarkers);
+		Assert.AreSequenceEqual(["1.", "2."], [.. plan.Items.Select(item => item.Marker)]);
+	}
+
+	[TestMethod]
+	public void Plan_ListOfPlainItems_HasMarkers() => Assert.IsTrue(Single<MarkdownListPlan>(List(isOrdered: false, startIndex: 1, isLoose: false, itemCount: 2)).HasMarkers);
+
+	[TestMethod]
+	public void Plan_BlockWithSourceText_CarriesItToItsPlanInsideAContainer()
+	{
+		var quote = new MarkdownQuote([new MarkdownParagraph([]) { SourceText = "inner" }]) { SourceText = "> inner" };
+
+		var plan = (MarkdownQuotePlan)Plan(quote).Single();
+
+		Assert.AreEqual("> inner", plan.SourceText);
+		Assert.AreEqual("inner", plan.Blocks.Single().SourceText);
+	}
+
+	[TestMethod]
+	public void Plan_TightListItem_KeepsTheSourceTextBesideTheSuppressedSpacing()
+	{
+		var list = new MarkdownList(false, 1, false, [new MarkdownListItem([new MarkdownParagraph([]) { SourceText = "item" }])]);
+
+		MarkdownBlockPlan item = Single<MarkdownListPlan>(list).Items.Single().Blocks.Single();
+
+		Assert.IsTrue(item.SuppressVerticalSpacing);
+		Assert.AreEqual("item", item.SourceText);
+	}
+
+	private static MarkdownList TaskList(bool isOrdered, int taskItemCount, int plainItemCount)
+	{
+		MarkdownListItem Task() => new([new MarkdownParagraph([new MarkdownTaskCheckbox(false), new MarkdownText(" task")])]);
+		MarkdownListItem Plain() => new([new MarkdownParagraph([new MarkdownText("plain")])]);
+
+		MarkdownListItem[] items = [.. Enumerable.Range(0, taskItemCount).Select(_ => Task()), .. Enumerable.Range(0, plainItemCount).Select(_ => Plain())];
+
+		return new MarkdownList(isOrdered, 1, false, items);
+	}
+
 	private static IReadOnlyList<MarkdownBlockPlan> Plan(params MarkdownBlock[] blocks) => Plan(s_theme, blocks);
 
 	private static IReadOnlyList<MarkdownBlockPlan> Plan(MarkdownRenderTheme theme, params MarkdownBlock[] blocks) =>

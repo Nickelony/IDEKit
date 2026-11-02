@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Markdown.Model;
+using Nickelony.CodeKit.Markdown.Planning;
 
 namespace Nickelony.CodeKit.Markdown.Tests;
 
@@ -110,6 +111,35 @@ public sealed class MarkdownRenderPipelineTests
 		string result = MarkdownRenderPipeline.CreatePlainTextContent("# not a heading\r\nsecond\rthird", text => "fallback:" + text);
 		Assert.AreEqual("fallback:# not a heading\nsecond\nthird", result);
 	}
+
+	[TestMethod]
+	public void CreateContent_EmitterThatFallsBackPerBlock_KeepsTheBlocksAroundTheFailedOne()
+	{
+		var logger = new RecordingLogger();
+
+		string result = RenderContent(
+			"before\n\n```lua\nx = 1\n```\n\nafter",
+			model => string.Join(
+				"+",
+				MarkdownRenderPlanner
+					.Plan(model, MarkdownRenderTheme.Default, MarkdownRenderOptions.Default)
+					.Select(plan => MarkdownBlockFallback.Emit(
+						plan,
+						MarkdownRenderTheme.Default,
+						new MarkdownRenderOptions { Logger = logger },
+						current => current is MarkdownCodeBlockPlan ? throw new InvalidOperationException("emit failure") : EmitText(current)
+					))
+			)
+		);
+
+		Assert.AreEqual("viewer:p:before+p:```lua|x = 1|```+p:after", result);
+		Assert.AreEqual(2003, logger.Entries.Single().EventId.Id);
+	}
+
+	private static string EmitText(MarkdownBlockPlan plan) =>
+		plan is MarkdownParagraphPlan paragraph
+			? "p:" + string.Concat(paragraph.Inlines.Select(inline => inline is MarkdownTextPlan text ? text.Text : "|"))
+			: "other";
 
 	private static string RecordModel(List<MarkdownDocumentModel> models, MarkdownDocumentModel model)
 	{

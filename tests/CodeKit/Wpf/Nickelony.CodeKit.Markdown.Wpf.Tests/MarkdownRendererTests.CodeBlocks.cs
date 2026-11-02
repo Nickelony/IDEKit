@@ -41,28 +41,4 @@ public sealed partial class MarkdownRendererTests
 		Assert.IsFalse(KeyboardNavigation.GetIsTabStop(editor));
 		Assert.IsFalse(KeyboardNavigation.GetIsTabStop(editor.TextArea));
 	}
-
-	[TestMethod]
-	public void CreateContentTree_HighlightingHookThrows_ReturnsPlainTextDocumentAndLogsWarning()
-	{
-		var logger = new RecordingLogger();
-
-		var options = new MarkdownRenderOptions { Logger = logger };
-
-		FlowDocument document = MarkdownRenderer.CreateContentTree(
-			content: "```lua\nx = 1\n```",
-			theme: MarkdownRenderTheme.Default,
-			options,
-			customHighlightingInstaller: (_, _) => throw new InvalidOperationException("highlighting failure")
-		);
-
-		Paragraph paragraph = document.Blocks.OfType<Paragraph>().Single();
-		Assert.Contains("x = 1", GetParagraphText(paragraph));
-
-		RecordingLogger.LogEntry entry = logger.Entries.Single();
-
-		Assert.AreEqual(2000, entry.EventId.Id);
-		Assert.AreEqual(LogLevel.Warning, entry.Level);
-		Assert.IsTrue(entry.Message.Contains("Markdown rendering failed", StringComparison.Ordinal));
-	}
 }

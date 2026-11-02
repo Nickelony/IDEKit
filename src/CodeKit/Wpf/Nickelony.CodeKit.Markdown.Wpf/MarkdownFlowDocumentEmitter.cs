@@ -83,7 +83,23 @@ internal static class MarkdownFlowDocumentEmitter
 		return flowDocument;
 	}
 
+	// Every block, nested ones included, passes through the shared fallback, so a block that fails to emit costs only itself.
 	private static Block EmitBlock(
+		MarkdownBlockPlan plan,
+		MarkdownThemeResources resources,
+		MarkdownRenderOptions options,
+		CodeBlockHighlightingInstaller? customHighlightingInstaller
+	)
+	{
+		return MarkdownBlockFallback.Emit(
+			plan,
+			resources.Theme,
+			options,
+			emit: current => CreateBlock(current, resources, options, customHighlightingInstaller)
+		);
+	}
+
+	private static Block CreateBlock(
 		MarkdownBlockPlan plan,
 		MarkdownThemeResources resources,
 		MarkdownRenderOptions options,
@@ -166,7 +182,9 @@ internal static class MarkdownFlowDocumentEmitter
 		var list = new List
 		{
 			Margin = MarkdownThicknessConversion.ToEngine(plan.Margin),
-			MarkerStyle = plan.IsOrdered ? TextMarkerStyle.Decimal : TextMarkerStyle.Disc,
+			MarkerStyle = !plan.HasMarkers ? TextMarkerStyle.None
+				: plan.IsOrdered ? TextMarkerStyle.Decimal
+				: TextMarkerStyle.Disc,
 			StartIndex = plan.StartIndex,
 			MarkerOffset = plan.MarkerGap,
 			Padding = new Thickness(left: MeasureWidestMarker(plan, resources) + plan.MarkerGap, top: 0.0, right: 0.0, bottom: 0.0),
@@ -343,6 +361,8 @@ internal static class MarkdownFlowDocumentEmitter
 			MarkdownLinkPlan link => CreateLink(link, resources, options),
 			MarkdownEmphasisPlan emphasis => CreateEmphasis(emphasis, resources, options),
 			MarkdownLineBreakPlan => new LineBreak(),
+			MarkdownTaskCheckboxPlan checkbox => new Run(checkbox.Glyph),
+			MarkdownFootnoteReferencePlan reference => new Run(reference.Text),
 			MarkdownImagePlaceholderPlan placeholder => CreateImagePlaceholder(placeholder, resources),
 			MarkdownSpanPlan spanPlan => CreateSpan(spanPlan, resources, options),
 			_ => throw new UnreachableException($"The render plan holds an inline of the unknown kind {plan.GetType().Name}."),

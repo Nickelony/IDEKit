@@ -24,8 +24,10 @@
 
 		<member name="MarkdownRenderer.Remarks.Failures">
 			<para>
-			  A parsing or rendering exception makes the renderer fall back to the content as plain text, and the exception is reported
-			  as a warning through <see cref="MarkdownRenderOptions.Logger" /> when one is configured; without a logger it is not reported.
+			  An exception while a block is rendered makes the renderer show the Markdown source of that block as plain text and keep the
+			  blocks around it, nested blocks included. A parsing exception, or one that no block with a source can absorb, makes the renderer
+			  fall back to the whole content as plain text. Each exception is reported as a warning through
+			  <see cref="MarkdownRenderOptions.Logger" /> when one is configured, and the block failure names the block; without a logger it is not reported.
 			  A hyperlink-open exception is also reported as a warning and falls through to the next opener, but it does not affect
 			  the rendered content. Neither path absorbs an out-of-memory or cancellation exception, which propagates. A code-block language
 			  that is left to built-in resolution and finds no highlighting is reported through the logger at debug level when a logger is configured.
@@ -44,8 +46,10 @@
 		<member name="MarkdownRenderer.CreateContent.Remarks.Pipeline">
 			<para>
 			  The rendering pipeline is deliberately narrow: CommonMark plus pipe tables with GFM column alignment, strikethrough,
-			  and autolinks; HTML entity references such as <c>&amp;amp;</c> are decoded to their characters. Markdown constructs
-			  outside that set, including most other Markdig extensions, are not enabled and render as literal text.
+			  autolinks, task lists, and footnotes; HTML entity references such as <c>&amp;amp;</c> are decoded to their characters. Markdown constructs
+			  outside that set, including most other Markdig extensions, are not enabled and render as literal text. A task-list checkbox
+			  is a text glyph shown in place of the bullet, and a footnote reference is superscript digits; both are display only, so neither takes
+			  focus or input, and a reference does not move to its footnote.
 			</para>
 		</member>
 

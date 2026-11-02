@@ -16,14 +16,24 @@ and so does the completion tooltip of
 ## What renders
 
 The parser is a deliberately narrow Markdig pipeline: CommonMark plus pipe tables (with GFM column
-alignment), strikethrough, and autolinks. HTML entity references are decoded to their characters.
+alignment), strikethrough, autolinks, task lists, and footnotes. HTML entity references are decoded to their
+characters.
 CommonMark soft line breaks render as spaces and hard breaks as line breaks. Raw HTML (block and inline, for
 example `<br>`) is not interpreted and renders as literal text, so authored content is never dropped.
 
-Extensions left disabled render as literal text: footnotes, mathematics, definition lists, task lists,
-custom containers, and the subscript, superscript, marked, and inserted emphasis variants. An image whose alt
-text is empty renders a muted placeholder showing the image target (or the literal word `image` when the
-target is also empty) instead of nothing.
+A task-list item shows a ballot box glyph (checked or unchecked) at the start of its first paragraph. A
+bulleted list whose items are all tasks shows no bullet, because the glyph is the marker, and any other list
+keeps its markers. The glyph is display only: it takes no focus and no input, and clicking it changes nothing.
+
+A footnote reference shows its number in superscript digits, numbered in the order the references appear. The
+definitions follow a thematic break at the end of the document as an ordered list with the same numbers. A
+reference is display text and does not move to its footnote, a definition has no back reference, and a
+definition that no reference uses is left out.
+
+Extensions left disabled render as literal text: mathematics, definition lists, custom containers, and the
+subscript, superscript, marked, and inserted emphasis variants. An image whose alt text is empty renders a
+muted placeholder showing the image target (or the literal word `image` when the target is also empty)
+instead of nothing.
 
 ## The content model
 
@@ -59,11 +69,13 @@ their own and not blocks:
   `MarkdownList` and `MarkdownTable`. A list holds `MarkdownListItem` records, a table holds `MarkdownTableRow` records of
   `MarkdownTableCell` records, and an item or a cell holds blocks again.
 - **Inlines.** `MarkdownText`, `MarkdownCodeSpan`, `MarkdownLineBreak` for a hard break, `MarkdownEmphasis` for bold,
-  italic or strikethrough, `MarkdownLink`, `MarkdownSpan` for a plain container such as the alt content of an image, and
-  `MarkdownImagePlaceholder` for an image whose alt text is empty.
+  italic or strikethrough, `MarkdownLink`, `MarkdownSpan` for a plain container such as the alt content of an image,
+  `MarkdownImagePlaceholder` for an image whose alt text is empty, `MarkdownTaskCheckbox` at the start of a task item's
+  first paragraph, and `MarkdownFootnoteReference`.
 
 A code block's `NormalizedCode` is the text to show: it has line feeds only and no final line feed, whereas
-`Code` holds the source text.
+`Code` holds the source text. Every block also carries the `SourceText` it was parsed from, except the thematic
+break and the list that hold a document's footnotes.
 
 The model carries no brush, font size, or layout value, so the host's renderer resolves those from its own
 theme. A link's `OpenableUri` is set only when its scheme is in `supportedSchemes`. The measurements the
@@ -247,12 +259,21 @@ instead.
 
 ## Failure handling and logging
 
-Whitespace-only content renders an empty document. A parsing or rendering failure falls back to plain-text
-rendering.
+Whitespace-only content renders an empty document. A parsing failure falls back to plain-text rendering
+of the whole content.
+
+A block that fails while it is rendered, such as a code block whose highlighting installer throws, shows its
+`SourceText` as plain text, and the blocks around it and the blocks that contain it stay rendered. Both
+`CreateContent` and `CreateContentTree` do this in both bindings, because each emitter passes every block through
+`MarkdownBlockFallback.Emit`; a host emitter of its own calls it the same way. A block with no
+`SourceText` cannot show anything, so its failure falls to the block that contains it and, from the outermost
+block, to the plain-text rendering of the whole content.
 
 The renderer accepts an optional `ILogger` through `MarkdownRenderOptions.Logger`: rendering failures and
 hyperlink-open failures are reported as warnings, and a code-block language left to built-in resolution that
-finds no highlighting is reported at debug level.
+finds no highlighting is reported at debug level. A failed block is reported once, with the block kind in the
+message and the exception attached, so a host learns which block degraded; a failure of the whole content has an
+event of its own.
 
 Without a logger these failures are not reported, and a rendering failure still falls back to plain text.
 Event ids follow the [log event ids](ArchitectureGuide.md#log-event-ids) registry.

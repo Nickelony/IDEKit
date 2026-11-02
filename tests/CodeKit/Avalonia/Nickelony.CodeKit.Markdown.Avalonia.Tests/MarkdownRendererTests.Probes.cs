@@ -40,6 +40,11 @@ public sealed partial class MarkdownRendererTests
 
 	protected override int CountTopLevelBlocks(Control content) => GetBlockPanel(content).Children.Count;
 
+	protected override IReadOnlyList<string> GetParagraphTexts(Control content) => GetParagraphTextsUnder(content);
+
+	protected override IReadOnlyList<string> GetTreeParagraphTexts(string markdown, MarkdownRenderOptions options, CodeBlockHighlightingInstaller? installer) =>
+		GetParagraphTextsUnder(MarkdownRenderer.CreateContentTree(markdown, theme: null, options, installer));
+
 	protected override Border FindInlineCodeBorder(Control content) => GetInlineCodeBorder(content);
 
 	protected override Border FindCodeBlockBorder(Control content) => GetCodeBlockBorder(content);
@@ -141,6 +146,14 @@ public sealed partial class MarkdownRendererTests
 	protected override bool PressPrimaryButtonOn(EditorControl editor) => RaisePointerPressed(editor, PointerUpdateKind.LeftButtonPressed).Handled;
 
 	private static ArgbColor ToArgbColor(Color color) => new(A: color.A, R: color.R, G: color.G, B: color.B);
+
+	// A grid holds a text block directly only for the marker of a list item; a table grid holds borders.
+	private static List<string> GetParagraphTextsUnder(Control root)
+	{
+		var markers = new HashSet<TextBlock>(FindControls(root).OfType<Grid>().SelectMany(grid => grid.Children.OfType<TextBlock>()));
+
+		return [.. FindControls(root).OfType<TextBlock>().Where(block => !markers.Contains(block)).Select(block => GetText(block.Inlines))];
+	}
 
 	private static IEnumerable<TextBlock> GetListMarkerBlocks(Control content)
 	{
