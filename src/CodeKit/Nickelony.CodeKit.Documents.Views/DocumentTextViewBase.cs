@@ -296,7 +296,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	{
 		_publishDebouncer?.Cancel();
 
-		if (!_isDisposed && !HasConflict && HasPendingEdits)
+		if (!HasConflict && HasPendingEdits)
 			Publish();
 	}
 
@@ -523,7 +523,8 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 		Publish();
 	}
 
-	// Raises the editor text against the synchronized snapshot, unless an earlier publication awaits its acknowledgment.
+	// Raises the editor text against the synchronized snapshot, unless the view is disposed or an earlier publication awaits its acknowledgment.
+	// Every publication passes here, so a disposal during an earlier step of its path stops it.
 	private void Publish()
 	{
 		if (_isDisposed || _synchronized is not { } snapshot || ApplyRequested is not { } handler || _publication.TryHoldBack())

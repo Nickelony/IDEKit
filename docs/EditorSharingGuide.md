@@ -446,13 +446,15 @@ Each base follows the same shape (one per fork, for example `LineStatus/LineStat
 the bodies that are the same modulo the hooks, plus the operation-named hooks the twins override - a draw
 pass (`RunDrawPass`), an arrange-width read, marker-bounds capture, and the engine-specific assertions.
 
-The engine-divergence facts the hooks encode stay load-bearing: Avalonia reports the arrange-invalidation
-case inconclusive, its `Typeface` is a value type that cannot represent the null case, and WPF needs the
-COM single-threaded apartment where Avalonia does not.
+The engine-divergence facts the hooks encode stay load-bearing: WPF needs the COM single-threaded apartment
+where Avalonia does not.
 
 A scenario whose body genuinely differs stays as its own test in the subclass: a WPF
 `FrameworkPropertyMetadata` flag read against an Avalonia behavioral check, or an Avalonia-only value-type
-case.
+case. A scenario that observes a behavior only one engine has, such as the null-typeface checks (Avalonia's
+`Typeface` is a value type) or the arrange invalidation of a margin (Avalonia's `InvalidateVisual` schedules a
+render only), is compiled for that engine behind `#if !AVALONIAEDIT`, with a comment that states the divergence.
+The other binding holds no placeholder test, because a test that reports inconclusive in every run pins nothing.
 
 The base carries only the bodies that are the same modulo the hooks, and the header aliases (`Brush`,
 `FontWeights`/`FontStyles`/`FontStretches`, `Pen`, `TestHost`) live in its `#if AVALONIAEDIT` header exactly

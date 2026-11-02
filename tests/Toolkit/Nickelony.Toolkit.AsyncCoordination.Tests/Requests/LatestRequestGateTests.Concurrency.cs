@@ -89,7 +89,7 @@ public sealed partial class LatestRequestGateTests
 	}
 
 	[TestMethod]
-	public void RunAsync_ConcurrentAdmissions_NeverApplyMoreThanOneWinner()
+	public void RunAsync_ConcurrentAdmissions_ApplyExactlyOneWinner()
 	{
 		const int runCount = 16;
 
@@ -97,6 +97,8 @@ public sealed partial class LatestRequestGateTests
 		var applied = new List<int>();
 		var outcomesByRun = new RequestOutcome[runCount];
 		var barrier = new Barrier(runCount);
+		var admitted = new CountdownEvent(runCount);
+		var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		var threads = new Thread[runCount];
 
 		for (int i = 0; i < runCount; i++)
@@ -105,24 +107,33 @@ public sealed partial class LatestRequestGateTests
 
 			threads[runIndex] = new Thread(() =>
 			{
-				// Every run is admitted concurrently, so the latest-request check races across threads.
+				// Every run is admitted concurrently, so the admissions race across threads.
 				barrier.SignalAndWait(TestContext.CancellationToken);
 
-				outcomesByRun[runIndex] = gate.RunAsync(
-						state: runIndex,
-						computeAsync: static (state, token) => Task.FromResult(state),
-						canApply: static (state, result) => true,
+				// RunAsync admits its run before it returns the task, and the compute delegate holds its result until every run is admitted.
+				// Without that hold a run could finish before the next one arrives, and each of them would be the latest at its turn.
+				Task<RequestOutcome> run = gate.RunAsync(
+					state: runIndex,
 
-						apply: value =>
-						{
-							lock (applied)
-								applied.Add(value);
-						},
+					computeAsync: async (state, token) =>
+					{
+						await release.Task.ConfigureAwait(false);
+						return state;
+					},
 
-						cancellationToken: TestContext.CancellationToken
-					)
-					.GetAwaiter()
-					.GetResult();
+					canApply: static (state, result) => true,
+
+					apply: value =>
+					{
+						lock (applied)
+							applied.Add(value);
+					},
+
+					cancellationToken: TestContext.CancellationToken
+				);
+
+				admitted.Signal();
+				outcomesByRun[runIndex] = run.GetAwaiter().GetResult();
 			})
 			{
 				IsBackground = true,
@@ -132,30 +143,20 @@ public sealed partial class LatestRequestGateTests
 			threads[runIndex].Start();
 		}
 
+		Assert.IsTrue(admitted.Wait(TimeSpan.FromSeconds(30.0), TestContext.CancellationToken), "Not every run was admitted in time.");
+		release.SetResult();
+
 		foreach (Thread thread in threads)
 			Assert.IsTrue(thread.Join(TimeSpan.FromSeconds(30.0)), "A concurrent request thread did not finish in time.");
 
-		// The last admitted run is always eligible, so at least one run completes; every other run is
-		// superseded without applying its result.
-		Assert.Contains(RequestOutcome.Completed, outcomesByRun, "Expected at least one completed run.");
+		// Only the newest admission is current once every run is admitted, so it alone completes and applies its own state.
+		int[] winners = [.. Enumerable.Range(0, runCount).Where(runIndex => outcomesByRun[runIndex] == RequestOutcome.Completed)];
 
-		for (int runIndex = 0; runIndex < runCount; runIndex++)
-		{
-			bool appliedByRun;
+		Assert.HasCount(1, winners);
+		Assert.AreSequenceEqual(winners, applied);
 
-			lock (applied)
-				appliedByRun = applied.Contains(runIndex);
-
-			if (outcomesByRun[runIndex] == RequestOutcome.Completed)
-			{
-				Assert.IsTrue(appliedByRun, $"Run {runIndex} reported Completed without applying its result.");
-			}
-			else
-			{
-				Assert.AreEqual(RequestOutcome.Superseded, outcomesByRun[runIndex], $"Unexpected outcome for run {runIndex}.");
-				Assert.IsFalse(appliedByRun, $"Run {runIndex} applied its result despite not completing.");
-			}
-		}
+		foreach (int runIndex in Enumerable.Range(0, runCount).Except(winners))
+			Assert.AreEqual(RequestOutcome.Superseded, outcomesByRun[runIndex], $"Unexpected outcome for run {runIndex}.");
 	}
 
 	[TestMethod]

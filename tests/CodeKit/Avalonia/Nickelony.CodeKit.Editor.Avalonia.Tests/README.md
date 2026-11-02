@@ -19,7 +19,7 @@ The tests in `AvaloniaTestHostTests.cs` are an infrastructure guard for the shar
 itself (hosted layout, a document-only body, and an async body's continuation all running on the UI
 thread, plus a disposed host window closing).
 
-## Inconclusive coverage
+## Scenarios without an Avalonia counterpart
 
-Tests that assert a WPF behavior with no Avalonia counterpart report `Assert.Inconclusive` with a recorded
-reason. The policy for inconclusive results is in the [test-support README](https://github.com/Nickelony/Toolkit/blob/main/tests/TestSupport/README.md).
+A shared scenario that observes a WPF-only behavior is compiled behind `#if !AVALONIAEDIT`, with a comment that states
+the divergence, because a placeholder that reports inconclusive is skipped in every run and pins nothing.

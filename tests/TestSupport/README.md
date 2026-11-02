@@ -115,9 +115,9 @@ instead: its app builder (`AvaloniaTestApp.BuildAvaloniaApp`) enables the Skia r
 `UseHeadlessDrawing = false`, so the shared bitmap helpers (`TestBitmapRendering.Avalonia`) render an element into
 a `RenderTargetBitmap` and scan real pixels.
 
-The AvaloniaEdit render tests therefore assert like the WPF ones instead of reporting inconclusive. A render test
-that still reports inconclusive does so for a recorded engine divergence, not for a missing renderer. The Skia
-package is a test-only dependency and never flows into a shipped package.
+The AvaloniaEdit render tests therefore assert like the WPF ones instead of reporting inconclusive. A scenario that
+observes a behavior only WPF has is compiled for WPF alone behind `#if !AVALONIAEDIT`, with the divergence stated in a
+comment. The Skia package is a test-only dependency and never flows into a shipped package.
 
 ## Log assertions
 

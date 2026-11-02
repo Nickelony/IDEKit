@@ -7,7 +7,7 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 /// <summary>
 /// The AvaloniaEdit binding of the shared <see cref="LineStatusMarginBaseTestsBase"/> margin scenarios;
-/// it supplies the draw pass, arranged-width, dispatcher-pump, and arrange-assertion hooks.
+/// it supplies the draw pass, arranged-width, and dispatcher-pump hooks.
 /// </summary>
 [AvaloniaTestClass]
 public sealed class LineStatusMarginBaseTests : LineStatusMarginBaseTestsBase
@@ -17,14 +17,6 @@ public sealed class LineStatusMarginBaseTests : LineStatusMarginBaseTestsBase
 	protected override double GetArrangedWidth(LineStatusMarginBase margin) => margin.Bounds.Width;
 
 	protected override void PumpRenderFrame() => AvaloniaTestHost.PumpDispatcher(Dispatcher.UIThread, DispatcherPriority.Render);
-
-	protected override void AssertArrangeInvalidated(bool arrangeValidInHandler, string message)
-	{
-		Assert.Inconclusive(
-			$"Avalonia's InvalidateVisual does not invalidate arrange (IsArrangeValid stayed {arrangeValidInHandler}), "
-				+ "so the margin's arrange-invalidation assertion cannot be expressed here."
-		);
-	}
 
 	/// <summary>
 	/// Runs the margin's draw pass into a captured drawing, so the base forward walk is exercised without the bitmap tier.

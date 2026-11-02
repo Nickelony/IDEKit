@@ -29,10 +29,11 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 /// <summary>The shared <see cref="TextRunStyleApplier"/> scenarios that run identically across the editor bindings.</summary>
 /// <remarks>
-/// A binding supplies the engine-specific operations through the hooks below: reading a font family's display name,
-/// creating a typeface from a family name, and the two <see langword="null"/>-argument assertions that depend on whether the engine's <c>Typeface</c>
-/// is a value type. The typeface overload call itself is split by the <c>AVALONIAEDIT</c> define, because Avalonia passes the typeface
-/// as a <c>Typeface?</c> value. The <c>FontWeights</c>/<c>FontStyles</c>/<c>FontStretches</c> aliases map the named font values onto Avalonia's
+/// A binding supplies the engine-specific operations through the hooks below: reading a font family's display name and
+/// creating a typeface from a family name. The typeface overload call itself is split by the <c>AVALONIAEDIT</c> define, because Avalonia
+/// passes the typeface as a <c>Typeface?</c> value. The two <see langword="null"/>-typeface scenarios are compiled for WPF only, because
+/// Avalonia's <c>Typeface</c> is a value type that its overloads take by value without a null check. The
+/// <c>FontWeights</c>/<c>FontStyles</c>/<c>FontStretches</c> aliases map the named font values onto Avalonia's
 /// <c>FontWeight</c>/<c>FontStyle</c>/<c>FontStretch</c> enums, so the assertions read the same in both bindings.
 /// </remarks>
 public abstract class TextRunStyleApplierTestsBase
@@ -46,25 +47,6 @@ public abstract class TextRunStyleApplierTestsBase
 	/// <param name="fontFamilyName">The family name.</param>
 	/// <returns>The created typeface.</returns>
 	protected abstract Typeface CreateNamedTypeface(string fontFamilyName);
-
-	/// <summary>Asserts that the typeface overload rejects a <see langword="null"/> typeface.</summary>
-	/// <param name="element">The element to apply the style to.</param>
-	/// <remarks>
-	/// Avalonia's <c>Typeface</c> is a value type, so the overload takes it by value and cannot represent a <see langword="null"/> argument;
-	/// the test reports this case inconclusive.
-	/// </remarks>
-	protected abstract void AssertNullTypefaceRejected(VisualLineElement element);
-
-	/// <summary>Asserts that <see cref="TextRunStyleApplier.CreateTypeface"/> rejects a <see langword="null"/> base typeface.</summary>
-	/// <remarks>
-	/// Avalonia's <c>Typeface</c> is a value type, so <c>CreateTypeface</c> takes it by value and cannot represent a <see langword="null"/> argument;
-	/// the test reports this case inconclusive.
-	/// </remarks>
-	protected abstract void AssertNullBaseTypefaceRejected();
-
-	/// <summary>Creates a red test style for the <see langword="null"/>-argument guard scenarios.</summary>
-	/// <returns>The test style.</returns>
-	protected static TextRunStyle CreateRedStyle() => new(Foreground: Brushes.Red, IsBold: false, IsItalic: false, TextDecorations: null);
 
 	[TestMethod]
 	public void Apply_WithStructStyle_AppliesForegroundAndFontTraits()
@@ -295,6 +277,8 @@ public abstract class TextRunStyleApplierTestsBase
 		);
 	}
 
+#if !AVALONIAEDIT
+	// Avalonia's Typeface is a value type, so its Apply overload takes the typeface by value and has no null check to pin.
 	[TestMethod]
 	public void Apply_WithNullTypeface_Throws()
 	{
@@ -303,8 +287,15 @@ public abstract class TextRunStyleApplierTestsBase
 
 		VisualLineElement element = GetFirstElement(editor);
 
-		AssertNullTypefaceRejected(element);
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			TextRunStyleApplier.Apply(
+				element,
+				new TextRunStyle(Foreground: Brushes.Red, IsBold: false, IsItalic: false, TextDecorations: null),
+				null!
+			)
+		);
 	}
+#endif
 
 	[TestMethod]
 	public void CreateTypeface_WithBoldAndItalic_AppliesTraitsAndPreservesBaseFamilyAndStretch()
@@ -355,8 +346,19 @@ public abstract class TextRunStyleApplierTestsBase
 		Assert.AreEqual(baseTypeface.Stretch, derived.Stretch);
 	}
 
+#if !AVALONIAEDIT
+	// Avalonia's Typeface is a value type, so its CreateTypeface takes the base typeface by value and has no null check to pin.
 	[TestMethod]
-	public void CreateTypeface_WithNullBaseTypeface_Throws() => AssertNullBaseTypefaceRejected();
+	public void CreateTypeface_WithNullBaseTypeface_Throws()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			TextRunStyleApplier.CreateTypeface(
+				null!,
+				new TextRunStyle(Foreground: Brushes.Red, IsBold: false, IsItalic: false, TextDecorations: null)
+			)
+		);
+	}
+#endif
 
 	private sealed class StructStyleApplyingTransformer(TextRunStyle style) : DocumentColorizingTransformer
 	{

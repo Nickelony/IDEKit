@@ -967,16 +967,6 @@ guide decide whether that is an optional adapter package or a folder of the bind
 Done when both bindings ship the view under the tier rules, the samples use it, and the shared editor test tree pins a
 typed edit, a replacement and the read-only state.
 
-### WS-59 - A publication test that cannot fail
-**P3 · test**
-
-`DocumentTextViewBaseTests.PositivePublishDelay_ATickWithNothingPendingOrAfterDisposal_PublishesNothing` stays green
-when the `!_isDisposed` guard of `DocumentTextViewBase` is removed and when the fake dispatcher ignores
-`RunsCanceledCallbacks`, because nothing is pending to publish in either case. Give the tick after disposal a pending change,
-so the guard is the only thing that stops the publication.
-
-Done when the test fails with the guard removed.
-
 ### WS-60 - Pin the symlink policy of writes and moves
 **P3 · test**
 

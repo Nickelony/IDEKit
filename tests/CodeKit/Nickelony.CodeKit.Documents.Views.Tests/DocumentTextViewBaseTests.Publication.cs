@@ -282,8 +282,30 @@ public sealed partial class DocumentTextViewBaseTests
 	}
 
 	[TestMethod]
-	public void PositivePublishDelay_ATickWithNothingPendingOrAfterDisposal_PublishesNothing()
+	public void PositivePublishDelay_ATickWithNothingPending_PublishesNothing()
 	{
+		var dispatcher = new FakeUiDispatcher();
+		var view = new TestTextView(dispatcher: dispatcher, publishDelay: TimeSpan.FromMilliseconds(300));
+
+		view.Open(Snapshot("print(1)"));
+		List<DocumentReplaceRequest> published = CapturePublications(view);
+
+		// The tick is armed by the first change, and the second change restores the synchronized text before the tick runs.
+		view.Type("print(2)");
+		view.Type("print(1)");
+
+		Assert.AreEqual(1, dispatcher.PendingCount);
+		Assert.IsFalse(view.HasPendingEdits);
+
+		dispatcher.RunPending();
+
+		Assert.IsEmpty(published);
+	}
+
+	[TestMethod]
+	public void PositivePublishDelay_ATickAfterDisposal_PublishesNothing()
+	{
+		// The tick stands for a timer that fired before the disposal canceled it, so it still runs.
 		var dispatcher = new FakeUiDispatcher { RunsCanceledCallbacks = true };
 		var view = new TestTextView(dispatcher: dispatcher, publishDelay: TimeSpan.FromMilliseconds(300));
 
@@ -291,12 +313,13 @@ public sealed partial class DocumentTextViewBaseTests
 		List<DocumentReplaceRequest> published = CapturePublications(view);
 
 		view.Type("print(2)");
-		view.Type("print(1)");
 
-		dispatcher.RunPending();
+		Assert.AreEqual(1, dispatcher.PendingCount);
 
-		view.Type("print(3)");
 		view.Dispose();
+
+		Assert.IsTrue(view.HasPendingEdits, "The premise: the edit is still pending, so only the disposal stops its publication.");
+
 		dispatcher.RunPending();
 
 		Assert.IsEmpty(published);

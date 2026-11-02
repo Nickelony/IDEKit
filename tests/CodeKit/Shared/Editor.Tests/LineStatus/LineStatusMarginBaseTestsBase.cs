@@ -27,8 +27,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 /// <summary>The shared <see cref="LineStatusMarginBase"/> scenarios that run identically across the editor bindings.</summary>
 /// <remarks>
 /// A binding supplies the engine-specific operations through the hooks below: running the margin's draw pass, reading the arranged width,
-/// pumping a render-priority dispatcher frame, and the arrange-invalidation assertion (Avalonia's <c>InvalidateVisual</c> does not invalidate
-/// the arrange pass, so the test reports that assertion inconclusive instead).
+/// and pumping a render-priority dispatcher frame. The two arrange-invalidation scenarios are compiled for WPF only, because Avalonia's
+/// <c>InvalidateVisual</c> schedules a render and does not invalidate the arrange pass those scenarios observe. The handlers they exercise are
+/// one body in the shared margin source, so the WPF run covers their wiring for both bindings.
 /// </remarks>
 public abstract class LineStatusMarginBaseTestsBase
 {
@@ -44,11 +45,6 @@ public abstract class LineStatusMarginBaseTestsBase
 
 	/// <summary>Pumps the dispatcher so the margin's queued render-priority invalidation runs.</summary>
 	protected abstract void PumpRenderFrame();
-
-	/// <summary>Asserts that the margin invalidated its arrange when the given view change ran.</summary>
-	/// <param name="arrangeValidInHandler">Whether the margin was still arrange-valid inside the handler.</param>
-	/// <param name="message">The failure message.</param>
-	protected virtual void AssertArrangeInvalidated(bool arrangeValidInHandler, string message) => Assert.IsFalse(arrangeValidInHandler, message);
 
 	[TestMethod]
 	public void MeasureOverride_ZeroMarginWidth_ReservesNoWidth()
@@ -330,6 +326,9 @@ public abstract class LineStatusMarginBaseTestsBase
 		Assert.IsTrue(margin.IsInvalidationQueued);
 	}
 
+#if !AVALONIAEDIT
+	// WPF's InvalidateVisual invalidates the arrange pass of the element, so IsArrangeValid shows that the margin reacted. Avalonia's schedules a
+	// render only, and the arrange pass stays valid whether or not the margin reacted.
 	[TestMethod]
 	public void VisualLinesChanged_InvalidatesTheMarginArrange()
 	{
@@ -360,7 +359,7 @@ public abstract class LineStatusMarginBaseTestsBase
 		editor.UpdateLayout();
 
 		Assert.IsGreaterThan(0, raisedCount, "The premise: the edit must raise VisualLinesChanged.");
-		AssertArrangeInvalidated(arrangeValidInHandler, "The margin must invalidate its arrange when the visual lines change.");
+		Assert.IsFalse(arrangeValidInHandler, "The margin must invalidate its arrange when the visual lines change.");
 	}
 
 	[TestMethod]
@@ -392,8 +391,9 @@ public abstract class LineStatusMarginBaseTestsBase
 		editor.UpdateLayout();
 
 		Assert.IsGreaterThan(0, raisedCount, "The premise: the scroll must raise ScrollOffsetChanged.");
-		AssertArrangeInvalidated(arrangeValidInHandler, "The margin must invalidate its arrange when the scroll offset changes.");
+		Assert.IsFalse(arrangeValidInHandler, "The margin must invalidate its arrange when the scroll offset changes.");
 	}
+#endif
 
 	private static TextDocument CreateDocument(int lineCount) => new(string.Join("\r\n", Enumerable.Repeat("line", lineCount)));
 

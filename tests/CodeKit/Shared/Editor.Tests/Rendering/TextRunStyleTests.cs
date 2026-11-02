@@ -72,18 +72,10 @@ public sealed class TextRunStyleTests
 		Assert.AreEqual(FontStyles.Italic, italic.Style);
 	}
 
+#if !AVALONIAEDIT
+	// Avalonia's Typeface is a value type, so its CreateTypeface takes the base typeface by value and has no null check to pin.
 	[TestMethod]
-	public void CreateTypeface_NullBaseTypeface_Throws()
-	{
-#if AVALONIAEDIT
-		// Avalonia's Typeface is a value type, so the typeface overloads carry no null check and a
-		// null base typeface cannot be represented; the case is reported inconclusive instead.
-		Assert.Inconclusive(
-			"Avalonia.Media.Typeface is a value type, so there is no null base-typeface argument to reject; "
-				+ "CreateTypeface takes the base typeface by value and carries no null check."
-		);
-#else
+	public void CreateTypeface_NullBaseTypeface_Throws() =>
 		Assert.ThrowsExactly<ArgumentNullException>(() => TextRunStyle.Empty.CreateTypeface(null!));
 #endif
-	}
 }
