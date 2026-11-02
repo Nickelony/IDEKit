@@ -689,6 +689,12 @@ Nickelony.Lsp.Protocol.ShowMessageRequestParams.ShowMessageRequestParams() -> vo
 Nickelony.Lsp.Protocol.ShowMessageRequestParams.ShowMessageRequestParams(Nickelony.Lsp.Protocol.MessageType? Type, string? Message, System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.MessageActionItemPayload>? Actions) -> void
 Nickelony.Lsp.Protocol.ShowMessageRequestParams.Type.get -> Nickelony.Lsp.Protocol.MessageType?
 Nickelony.Lsp.Protocol.ShowMessageRequestParams.Type.init -> void
+Nickelony.Lsp.Protocol.SignatureHelpActiveParameterPayload
+Nickelony.Lsp.Protocol.SignatureHelpActiveParameterPayload.Equals(Nickelony.Lsp.Protocol.SignatureHelpActiveParameterPayload other) -> bool
+Nickelony.Lsp.Protocol.SignatureHelpActiveParameterPayload.Index.get -> int?
+Nickelony.Lsp.Protocol.SignatureHelpActiveParameterPayload.IsAbsent.get -> bool
+Nickelony.Lsp.Protocol.SignatureHelpActiveParameterPayload.IsNull.get -> bool
+Nickelony.Lsp.Protocol.SignatureHelpActiveParameterPayload.SignatureHelpActiveParameterPayload() -> void
 Nickelony.Lsp.Protocol.SignatureHelpContextPayload
 Nickelony.Lsp.Protocol.SignatureHelpContextPayload.ActiveSignatureHelp.get -> Nickelony.Lsp.Protocol.SignatureHelpPayload?
 Nickelony.Lsp.Protocol.SignatureHelpContextPayload.ActiveSignatureHelp.init -> void
@@ -720,7 +726,7 @@ Nickelony.Lsp.Protocol.SignatureHelpParams.SignatureHelpParams(Nickelony.Lsp.Pro
 Nickelony.Lsp.Protocol.SignatureHelpParams.TextDocument.get -> Nickelony.Lsp.Protocol.TextDocumentIdentifier
 Nickelony.Lsp.Protocol.SignatureHelpParams.TextDocument.init -> void
 Nickelony.Lsp.Protocol.SignatureHelpPayload
-Nickelony.Lsp.Protocol.SignatureHelpPayload.ActiveParameter.get -> System.Text.Json.JsonElement
+Nickelony.Lsp.Protocol.SignatureHelpPayload.ActiveParameter.get -> Nickelony.Lsp.Protocol.SignatureHelpActiveParameterPayload
 Nickelony.Lsp.Protocol.SignatureHelpPayload.ActiveParameter.init -> void
 Nickelony.Lsp.Protocol.SignatureHelpPayload.ActiveSignature.get -> int?
 Nickelony.Lsp.Protocol.SignatureHelpPayload.ActiveSignature.init -> void
@@ -744,7 +750,7 @@ Nickelony.Lsp.Protocol.SignatureHelpTriggerKind.Invoked = 1 -> Nickelony.Lsp.Pro
 Nickelony.Lsp.Protocol.SignatureHelpTriggerKind.TriggerCharacter = 2 -> Nickelony.Lsp.Protocol.SignatureHelpTriggerKind
 Nickelony.Lsp.Protocol.SignatureInformationPayload
 Nickelony.Lsp.Protocol.SignatureInformationPayload.<Clone>$() -> Nickelony.Lsp.Protocol.SignatureInformationPayload!
-Nickelony.Lsp.Protocol.SignatureInformationPayload.ActiveParameter.get -> System.Text.Json.JsonElement
+Nickelony.Lsp.Protocol.SignatureInformationPayload.ActiveParameter.get -> Nickelony.Lsp.Protocol.SignatureHelpActiveParameterPayload
 Nickelony.Lsp.Protocol.SignatureInformationPayload.ActiveParameter.init -> void
 Nickelony.Lsp.Protocol.SignatureInformationPayload.Documentation.get -> Nickelony.Lsp.Protocol.MarkupContentPayload?
 Nickelony.Lsp.Protocol.SignatureInformationPayload.Documentation.init -> void
@@ -1142,6 +1148,7 @@ override Nickelony.Lsp.Protocol.ServerCapabilities.Equals(object? obj) -> bool
 override Nickelony.Lsp.Protocol.ServerCapabilities.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.ServerCapabilities.ToString() -> string!
 override Nickelony.Lsp.Protocol.ShowMessageRequestParams.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.SignatureHelpActiveParameterPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.SignatureHelpContextPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.SignatureHelpParameterLabelPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.SignatureHelpParams.GetHashCode() -> int
@@ -1311,6 +1318,11 @@ static Nickelony.Lsp.Protocol.ServerCapabilities.operator !=(Nickelony.Lsp.Proto
 static Nickelony.Lsp.Protocol.ServerCapabilities.operator ==(Nickelony.Lsp.Protocol.ServerCapabilities? left, Nickelony.Lsp.Protocol.ServerCapabilities? right) -> bool
 static Nickelony.Lsp.Protocol.ShowMessageRequestParams.operator !=(Nickelony.Lsp.Protocol.ShowMessageRequestParams left, Nickelony.Lsp.Protocol.ShowMessageRequestParams right) -> bool
 static Nickelony.Lsp.Protocol.ShowMessageRequestParams.operator ==(Nickelony.Lsp.Protocol.ShowMessageRequestParams left, Nickelony.Lsp.Protocol.ShowMessageRequestParams right) -> bool
+static Nickelony.Lsp.Protocol.SignatureHelpActiveParameterPayload.Absent.get -> Nickelony.Lsp.Protocol.SignatureHelpActiveParameterPayload
+static Nickelony.Lsp.Protocol.SignatureHelpActiveParameterPayload.FromIndex(int index) -> Nickelony.Lsp.Protocol.SignatureHelpActiveParameterPayload
+static Nickelony.Lsp.Protocol.SignatureHelpActiveParameterPayload.Null.get -> Nickelony.Lsp.Protocol.SignatureHelpActiveParameterPayload
+static Nickelony.Lsp.Protocol.SignatureHelpActiveParameterPayload.operator !=(Nickelony.Lsp.Protocol.SignatureHelpActiveParameterPayload left, Nickelony.Lsp.Protocol.SignatureHelpActiveParameterPayload right) -> bool
+static Nickelony.Lsp.Protocol.SignatureHelpActiveParameterPayload.operator ==(Nickelony.Lsp.Protocol.SignatureHelpActiveParameterPayload left, Nickelony.Lsp.Protocol.SignatureHelpActiveParameterPayload right) -> bool
 static Nickelony.Lsp.Protocol.SignatureHelpContextPayload.operator !=(Nickelony.Lsp.Protocol.SignatureHelpContextPayload left, Nickelony.Lsp.Protocol.SignatureHelpContextPayload right) -> bool
 static Nickelony.Lsp.Protocol.SignatureHelpContextPayload.operator ==(Nickelony.Lsp.Protocol.SignatureHelpContextPayload left, Nickelony.Lsp.Protocol.SignatureHelpContextPayload right) -> bool
 static Nickelony.Lsp.Protocol.SignatureHelpParameterLabelPayload.FromOffsets(int startOffset, int endOffset) -> Nickelony.Lsp.Protocol.SignatureHelpParameterLabelPayload
@@ -1462,6 +1474,8 @@ virtual Nickelony.Lsp.Protocol.CompletionTextEditPayload.PrintMembers(System.Tex
 ~override Nickelony.Lsp.Protocol.SemanticTokensResponse.ToString() -> string
 ~override Nickelony.Lsp.Protocol.ShowMessageRequestParams.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.ShowMessageRequestParams.ToString() -> string
+~override Nickelony.Lsp.Protocol.SignatureHelpActiveParameterPayload.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.SignatureHelpActiveParameterPayload.ToString() -> string
 ~override Nickelony.Lsp.Protocol.SignatureHelpContextPayload.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.SignatureHelpContextPayload.ToString() -> string
 ~override Nickelony.Lsp.Protocol.SignatureHelpParameterLabelPayload.Equals(object obj) -> bool

@@ -1,4 +1,3 @@
-using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace Nickelony.Lsp.Protocol;
@@ -17,13 +16,9 @@ public sealed class SignatureHelpPayload
 	[JsonPropertyName("activeSignature")]
 	public int? ActiveSignature { get; init; }
 
-	/// <summary>The raw <c>activeParameter</c> payload value.</summary>
-	/// <remarks>
-	/// <see cref="JsonValueKind.Undefined"/> means the property was absent, <see cref="JsonValueKind.Null"/> means the server reported
-	/// no active parameter, and a number carries the supplied index.
-	/// </remarks>
+	/// <summary>The index of the active parameter of the active signature, which a signature without its own value inherits.</summary>
 	[JsonPropertyName("activeParameter")]
-	public JsonElement ActiveParameter { get; init; }
+	public SignatureHelpActiveParameterPayload ActiveParameter { get; init; }
 
 	[JsonPropertyName("signatures")]
 	public IReadOnlyList<SignatureInformationPayload>? Signatures { get; init; }

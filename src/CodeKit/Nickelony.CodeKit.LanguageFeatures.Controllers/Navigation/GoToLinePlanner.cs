@@ -5,7 +5,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 /// <summary>Reads the text of the go to line mode, <c>line</c> or <c>line:column</c>, and clamps it to a document.</summary>
 /// <remarks>
 /// <para>
-/// <see cref="LineColumnQuery.TryParse"/> defines what the text may hold. The line clamps to the document. A column clamps to the line,
+/// <see cref="LineColumnQuery.TryParse"/> defines what the text may hold. <see cref="LineColumnQuery.ResolveLine"/> resolves the line, which
+/// counts from the end when negative, and clamps it to the document. A column clamps to the line,
 /// from the column before its first character to the column after its last one, and a query without a column puts the caret at the start of the line.
 /// </para>
 /// <para>
@@ -24,7 +25,7 @@ internal static class GoToLinePlanner
 		if (!LineColumnQuery.TryParse(query, out LineColumnQuery parsed))
 			return null;
 
-		int clampedLine = Math.Clamp(parsed.Line, 1, Math.Max(1, lineCount));
+		int clampedLine = LineColumnQuery.ResolveLine(parsed.Line, lineCount);
 
 		if (parsed.Column is not { } requestedColumn)
 			return new GoToLinePlan(clampedLine, Column: 1, HasColumn: false);

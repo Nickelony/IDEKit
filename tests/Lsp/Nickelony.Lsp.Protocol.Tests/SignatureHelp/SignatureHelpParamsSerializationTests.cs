@@ -69,7 +69,7 @@ public sealed class SignatureHelpParamsSerializationTests
 		var activeSignatureHelp = new SignatureHelpPayload
 		{
 			ActiveSignature = 1,
-			ActiveParameter = JsonSerializer.SerializeToElement(0),
+			ActiveParameter = SignatureHelpActiveParameterPayload.FromIndex(0),
 
 			Signatures =
 			[
@@ -117,12 +117,11 @@ public sealed class SignatureHelpParamsSerializationTests
 
 		Assert.IsNotNull(activeHelp);
 		Assert.AreEqual(1, activeHelp.ActiveSignature);
-		Assert.AreEqual(JsonValueKind.Number, activeHelp.ActiveParameter.ValueKind);
-		Assert.AreEqual(0, activeHelp.ActiveParameter.GetInt32());
+		Assert.AreEqual(SignatureHelpActiveParameterPayload.FromIndex(0), activeHelp.ActiveParameter);
 		Assert.IsNotNull(activeHelp.Signatures);
 		Assert.HasCount(2, activeHelp.Signatures);
 		Assert.AreEqual("spawn(room, objectName)", activeHelp.Signatures[1].Label);
-		Assert.AreEqual(JsonValueKind.Undefined, activeHelp.Signatures[1].ActiveParameter.ValueKind);
+		Assert.IsTrue(activeHelp.Signatures[1].ActiveParameter.IsAbsent);
 
 		SignatureInformationPayload signature = activeHelp.Signatures[0];
 

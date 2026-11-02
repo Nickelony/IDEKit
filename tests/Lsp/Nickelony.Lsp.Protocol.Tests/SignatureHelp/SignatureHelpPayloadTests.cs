@@ -30,16 +30,14 @@ public sealed class SignatureHelpPayloadTests
 
 		Assert.IsNotNull(response);
 		Assert.AreEqual(0, response.ActiveSignature);
-		Assert.AreEqual(JsonValueKind.Number, response.ActiveParameter.ValueKind);
-		Assert.AreEqual(1, response.ActiveParameter.GetInt32());
+		Assert.AreEqual(SignatureHelpActiveParameterPayload.FromIndex(1), response.ActiveParameter);
 		Assert.IsNotNull(response.Signatures);
 
 		SignatureInformationPayload signature = response.Signatures![0];
 
 		Assert.HasCount(1, response.Signatures);
 		Assert.AreEqual("print(value)", signature.Label);
-		Assert.AreEqual(JsonValueKind.Number, signature.ActiveParameter.ValueKind);
-		Assert.AreEqual(1, signature.ActiveParameter.GetInt32());
+		Assert.AreEqual(SignatureHelpActiveParameterPayload.FromIndex(1), signature.ActiveParameter);
 		Assert.AreEqual(new MarkupContentPayload { Kind = MarkupKind.Markdown, Value = "Prints a value." }, signature.Documentation);
 		Assert.IsNotNull(signature.Parameters);
 
@@ -62,7 +60,7 @@ public sealed class SignatureHelpPayloadTests
 
 		Assert.IsNotNull(response);
 		Assert.IsNull(response.ActiveSignature);
-		Assert.AreEqual(JsonValueKind.Undefined, response.ActiveParameter.ValueKind);
+		Assert.IsTrue(response.ActiveParameter.IsAbsent);
 		Assert.IsNull(response.Signatures);
 	}
 
@@ -84,10 +82,11 @@ public sealed class SignatureHelpPayloadTests
 		);
 
 		// An explicit null is the LSP 3.18 "no active parameter" state and must stay distinguishable
-		// from an absent property, which the JsonElement value kind preserves.
+		// from an absent property.
 		Assert.IsNotNull(response);
-		Assert.AreEqual(JsonValueKind.Null, response.ActiveParameter.ValueKind);
+		Assert.AreEqual(SignatureHelpActiveParameterPayload.Null, response.ActiveParameter);
+		Assert.IsFalse(response.ActiveParameter.IsAbsent);
 		Assert.IsNotNull(response.Signatures);
-		Assert.AreEqual(JsonValueKind.Null, response.Signatures![0].ActiveParameter.ValueKind);
+		Assert.AreEqual(SignatureHelpActiveParameterPayload.Null, response.Signatures![0].ActiveParameter);
 	}
 }

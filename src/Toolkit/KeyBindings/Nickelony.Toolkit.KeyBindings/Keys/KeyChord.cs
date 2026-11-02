@@ -125,6 +125,14 @@ public readonly partial struct KeyChord : IEquatable<KeyChord>
 	/// <inheritdoc/>
 	public override int GetHashCode() => _hashCode;
 
+	/// <summary>Renders the strokes with the canonical names, joined by a comma and a space, such as <c>Control+K, S</c>.</summary>
+	/// <returns>The text <see cref="TryParse(string?, out KeyChord)"/> reads back, or an empty string for the <see langword="default"/> value.</returns>
+	/// <remarks>
+	/// The text is for a log line or a debugger and equals what <c>KeyDisplayTextFormatter.Default</c> renders; each stroke renders as
+	/// <see cref="KeyStroke.ToString"/> does. It ignores the host's platform profile, so a window shows a chord through the host's own formatter.
+	/// </remarks>
+	public override string ToString() => _strokes is null ? string.Empty : string.Join(", ", _strokes);
+
 	private static int ComputeHashCode(ReadOnlySpan<KeyStroke> strokes)
 	{
 		var hash = new HashCode();

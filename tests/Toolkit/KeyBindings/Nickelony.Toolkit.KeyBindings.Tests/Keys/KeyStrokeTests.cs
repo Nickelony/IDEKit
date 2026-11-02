@@ -152,4 +152,29 @@ public sealed class KeyStrokeTests
 		Assert.IsFalse(KeyStroke.TryParse(text, out KeyStroke stroke), $"'{text}' must not parse.");
 		Assert.AreEqual(default, stroke);
 	}
+
+	[TestMethod]
+	[DataRow(KeyCode.S, KeyModifiers.None, "S")]
+	[DataRow(KeyCode.S, KeyModifiers.Control | KeyModifiers.Shift, "Control+Shift+S")]
+	[DataRow(KeyCode.Enter, KeyModifiers.Meta | KeyModifiers.Alt, "Alt+Meta+Enter")]
+	[DataRow(KeyCode.D0, KeyModifiers.Control, "Control+0")]
+	[DataRow(KeyCode.D9, KeyModifiers.None, "9")]
+	[DataRow(KeyCode.Slash, KeyModifiers.Control, "Control+Slash")]
+	public void ToString_RendersTheCanonicalNames(KeyCode key, KeyModifiers modifiers, string expected) =>
+		Assert.AreEqual(expected, new KeyStroke(key, modifiers).ToString());
+
+	[TestMethod]
+	public void ToString_OfTheDefaultValue_IsEmpty() => Assert.AreEqual(string.Empty, default(KeyStroke).ToString());
+
+	[TestMethod]
+	public void ToString_ReadsBackThroughTryParseForEveryStroke()
+	{
+		foreach (KeyCode key in Enum.GetValues<KeyCode>())
+		{
+			var stroke = new KeyStroke(key, KeyModifiers.Control | KeyModifiers.Alt);
+
+			Assert.IsTrue(KeyStroke.TryParse(stroke.ToString(), out KeyStroke readBack), stroke.ToString());
+			Assert.AreEqual(stroke, readBack);
+		}
+	}
 }

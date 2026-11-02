@@ -291,12 +291,10 @@ client test.
 ### CLIENT-4 - Protocol optional-member retention
 **P2 · feature**
 
-Not modeled yet: completion `labelDetails` and `insertTextMode`; a typed signature-help `activeParameter`; the
+Not modeled yet: completion `labelDetails` and `insertTextMode`; the
 `codeAction/resolve` request (the client reads only the `resolveProvider` flag),
 `codeActionProvider.codeActionKinds`, `CodeActionContext.only` and `triggerKind`; and a typed document-change
-union. Each lands as a new member or a new type on top of the existing tolerant readers: the typed
-`activeParameter` is a new init-only member beside the raw `JsonElement` `ActiveParameter` of
-`SignatureHelpPayload` and `SignatureInformationPayload`, which keep their type, and the union is a set of
+union. Each lands as a new member or a new type on top of the existing tolerant readers: the union is a set of
 new types beside `WorkspaceDocumentChangePayload`, which keeps its members. Decide model-versus-document per
 field when a consumer needs it (LuaLS and the Roslyn language server are the supported servers today).
 
@@ -2000,25 +1998,11 @@ requests for every announced character.
   common case of asking the provider at an offset with the diagnostic as the fallback. Additive.
 - `HoverPointerOptions.RestDelay` is read once, when the factory creates the pointer source; read it at each rest, or say
   that a change after creation has no effect.
-- The init accessor of `RestDelay` names `value` in its exception where the sibling options name the property; use
-  `nameof(RestDelay)`.
 
 Done when each item above is done, a test pins the typed-character decision of the signature-help controller without an
 editor, and the hover and signature-help suites pass unchanged.
 
 ## Nickelony.Toolkit.QuickPick and Nickelony.Toolkit.QuickPick.Files
-
-### CORE-25 - Go to line: negative lines and the `,` and `#` separators
-**P3 · feature**
-
-The go to line of VS Code counts a negative line from the end of the document (`-1` is the last line) and accepts `12,5` and `12#5` beside
-`12:5`. `LineColumnQuery.TryParse` reads digits and the colon only, so each of those texts lists the hint instead of a position, and
-`FileQuickPickProvider` splits `file.cs:12` on the colon alone. `TryParse` documents a sign as no position and `Line` as at
-least zero, so it stays as it is: add a parse entry beside it whose result carries the from-end flag as an init-only property, and let the
-go to line and quick-open providers call it. Keep the clamps: a negative line past the start clamps to the first line.
-
-Done when the new parse entry reads `-3` as the third line from the end, `12,5` and `12#5` as line 12, column 5, `TryParse` still answers
-`false` for `-3`, a test pins the clamps of each form, and the go to line mode previews each form in a sample drive.
 
 ### CORE-26 - An "open to the side" accept
 **P3 · feature**
@@ -2155,16 +2139,6 @@ Carry the previous snapshot's texts forward and recompute only the changed comma
 `GetBindings` returns the published `ImmutableArray<KeyChord>` as an `IReadOnlyList<KeyChord>`, which boxes
 the struct on every call. Store the list view in the published map when the map is built, so each call returns
 it without a box. Measure a hot caller first.
-
-### KEYS-41 - Print a chord as its strokes
-**P4 · feature**
-
-`KeyStroke` is a record struct with a readable `ToString`, but `KeyChord` prints its type name in the debugger and in a log
-line that formats it. A changed `ToString` is output that a host can observe, so it is not additive. Give `KeyChord` a
-`[DebuggerDisplay]` that shows its strokes and a `ToDisplayString()` that renders them with the neutral display
-formatter, as `Control+K, S`, and leave `ToString` as it is.
-
-Done when `ToDisplayString()` returns the strokes of a chord and a `[DebuggerDisplay]` names it, pinned by a test.
 
 ### KEYS-47 - Tell the sample user when `keybindings.json` is rejected
 **P3 · feature**

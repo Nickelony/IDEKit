@@ -448,6 +448,18 @@ public sealed class FileQuickPickProviderTests
 	[DataRow("c:\\dir\\file.cs", "c:\\dir\\file.cs", null, null)]
 	[DataRow("c:\\dir\\file.cs:3", "c:\\dir\\file.cs", 3, null)]
 	[DataRow("99999999999:1", "99999999999", 1, null)]
+	[DataRow("file.cs:-3", "file.cs", -3, null)]
+	[DataRow("file.cs:-3:5", "file.cs", -3, 5)]
+	[DataRow("file.cs:12,5", "file.cs", 12, 5)]
+	[DataRow("file.cs:12#5", "file.cs", 12, 5)]
+	[DataRow("file.cs#12", "file.cs", 12, null)]
+	[DataRow("file.cs#12,5", "file.cs", 12, 5)]
+	[DataRow("file.cs#12:5", "file.cs", 12, 5)]
+	[DataRow("file.cs:12,", "file.cs", 12, null)]
+	[DataRow("file.cs#", "file.cs", null, null)]
+	[DataRow("file.cs,12", "file.cs,12", null, null)]
+	[DataRow("file.cs:+3", "file.cs:+3", null, null)]
+	[DataRow("c:\\dir\\file.cs:-1", "c:\\dir\\file.cs", -1, null)]
 	public async Task AcceptAsync_ALineAndColumnTypedAfterTheName_ReachTheHostCallbackAndLeaveTheFilterPart(
 		string query,
 		string expectedFilter,

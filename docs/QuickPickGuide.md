@@ -336,11 +336,12 @@ which paths are one file and on the casing of a glob.
 - **An empty query** lists the recent files in the order of use, then the open documents in the order of the host,
   and then the other files by folder and name; a query ranks the files inside each group.
 - **A file that was accepted before** drops out of the group once it is deleted or excluded.
-- **A position after the name.** A query that ends in `:line` or `:line:column`, such as `file.cs:12:5`, ranks by
-  the text before the colon, and accepting the file passes the typed numbers in the `FileOpenRequest`.
-- **The host clamps the position.** The provider does not read the file, so the host clamps the position to the
-  document it opens.
-- **A trailing colon is ignored**, and a text after a colon that is no number stays part of the name.
+- **A position after the name.** A query that ends in a position after a `:` or a `#`, such as `file.cs:12:5`,
+  `file.cs#12,5` or `file.cs:-3`, ranks by the text before the separator, and accepting the file passes the typed
+  numbers in the `FileOpenRequest`. The position reads as the go to line mode reads it.
+- **The host resolves the position.** The provider does not read the file, so the host resolves a negative line
+  with `LineColumnQuery.ResolveLine` and clamps the position to the document it opens.
+- **A trailing separator is ignored**, and a text after a separator that is no position stays part of the name.
 - **Open documents.** A document with unsaved changes shows `FileQuickPickOptions.UnsavedText` at the
   right edge and carries `OpenTabDescriptor.UnsavedIconKey`, which `ResolveIcon` of the window maps to an image.
   A `null` text hides the label and keeps the icon key.
@@ -391,10 +392,13 @@ Two tabs of one document, such as the views of a split, share a `DocumentId` and
 ### Go to line
 
 `GoToLineQuickPickProvider` in `Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation` reads the text after `:` as `line` or
-`line:column`, the way `LineColumnQuery.TryParse` of `Nickelony.Toolkit.QuickPick` does, which the files mode uses for the `:12` after a name. The numbers are one-based, the whitespace around them is
-ignored, and a column after the colon is optional. A line past the end of the document clamps to the last line, a
-column past the end of the line clamps to the position after its last character, and a number too large for an
-integer counts as the end.
+`line:column`, the way `LineColumnQuery.TryParse` of `Nickelony.Toolkit.QuickPick` does, which the files mode uses for the position
+after a name. The separator between the line and the column is `:`, `,` or `#`, so `12:5`, `12,5` and `12#5` name one position.
+The numbers are one-based, the whitespace around them is ignored, and a column is optional. A negative line counts from the end of
+the document, so `-1` is the last line and `-3` the third from the end. A line past the end of the document clamps to the last line,
+a negative line past the start clamps to the first line, a column past the end of the line clamps to the position after its last
+character, and a number too large for an integer counts as the end. `LineColumnQuery.ResolveLine` holds the line rule for a host
+that reads the typed line itself.
 
 - **The preview.** The mode lists one row, such as `Go to line 12, column 5`, that is the clamped position, and it
   moves the caret and scrolls the caret into view, vertically and horizontally, while the user types.

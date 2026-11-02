@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Markup;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
@@ -56,28 +55,22 @@ internal static class SignatureHelpPayloadParser
 	}
 
 	/// <summary>Interprets an LSP <c>activeParameter</c> value into the active parameter selection model.</summary>
-	/// <param name="activeParameterElement">The raw payload value.</param>
+	/// <param name="activeParameter">The payload value.</param>
 	/// <returns>The parsed active parameter selection.</returns>
 	/// <remarks>
 	/// An absent property maps to <see cref="SignatureActiveParameterSelection.NotSpecified"/> so the next
 	/// fallback level applies; an explicit <see langword="null"/> maps to the LSP 3.18 <see cref="SignatureActiveParameterSelection.None"/> state;
-	/// a non-negative integer that fits <see cref="int"/> is used verbatim. A negative number follows the pre-3.18 convention in which servers
-	/// signaled "no active parameter" with <c>-1</c>, so it maps to <see cref="SignatureActiveParameterSelection.None"/> as well; any other number
-	/// (fractional or out of range) maps to <see cref="SignatureActiveParameterSelection.NotSpecified"/> like an unknown value.
+	/// a non-negative index is used verbatim. A negative index follows the pre-3.18 convention in which servers
+	/// signaled "no active parameter" with <c>-1</c>, so it maps to <see cref="SignatureActiveParameterSelection.None"/> as well.
 	/// </remarks>
-	private static SignatureActiveParameterSelection GetActiveParameter(JsonElement activeParameterElement)
+	private static SignatureActiveParameterSelection GetActiveParameter(SignatureHelpActiveParameterPayload activeParameter)
 	{
-		return activeParameterElement.ValueKind switch
+		if (activeParameter.Index is int index)
 		{
-			JsonValueKind.Undefined => SignatureActiveParameterSelection.NotSpecified,
-			JsonValueKind.Null => SignatureActiveParameterSelection.None,
+			return index < 0 ? SignatureActiveParameterSelection.None : SignatureActiveParameterSelection.At(index);
+		}
 
-			JsonValueKind.Number when activeParameterElement.TryGetInt32(out int index) => index < 0
-				? SignatureActiveParameterSelection.None
-				: SignatureActiveParameterSelection.At(index),
-
-			_ => SignatureActiveParameterSelection.NotSpecified,
-		};
+		return activeParameter.IsNull ? SignatureActiveParameterSelection.None : SignatureActiveParameterSelection.NotSpecified;
 	}
 
 	private static SignatureInformation CreateSignatureInformation(SignatureInformationPayload signaturePayload, string label)

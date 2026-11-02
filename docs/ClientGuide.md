@@ -155,6 +155,9 @@ builds the serializer options that read and write the messages. The conventions:
   code block becomes a fenced Markdown block. A markup payload always writes back as `MarkupContent`.
 - A signature-help parameter's `label` is a `SignatureHelpParameterLabelPayload`: the label text, or the offsets of
   the label inside the signature label.
+- A signature-help `activeParameter` is a `SignatureHelpActiveParameterPayload`: absent, an explicit `null` (no
+  parameter is active) or an index as sent. The states stay apart because an absent value on a signature
+  defers to the response's value, and `null` does not.
 - Public payload collections are `IReadOnlyList<T>`, and a few serializer DTOs keep an array member instead, such
   as `SemanticTokensResponse.Data`. `WorkspaceConfigurationParams.Items` stays an array because its converter is
   declared for `WorkspaceConfigurationItemPayload[]`, so retyping it as `IReadOnlyList<T>` would bypass the converter
@@ -185,6 +188,7 @@ names no structure for the shape:
 | `WorkspaceResourceOperationOptionsPayload` | `CreateFileOptions`, `RenameFileOptions`, `DeleteFileOptions` | one record for the options of the three operations |
 | `WorkspaceEditChangeAnnotationPayload` | `ChangeAnnotation` | the slice prefix |
 | `SignatureHelpParameterLabelPayload` | the `label` of `ParameterInformation` | the specification names no structure for the string or offsets union |
+| `SignatureHelpActiveParameterPayload` | the `activeParameter` of `SignatureHelp` and `SignatureInformation` | the specification names no structure for the value, which is a `uinteger` or `null` |
 | `ApplyWorkspaceEditResponse` | `ApplyWorkspaceEditResult` | `Response` is the suffix of what a request returns |
 | `WorkDoneProgressPayload` | the `WorkDoneProgressBegin`, `WorkDoneProgressReport` and `WorkDoneProgressEnd` values of `$/progress` | one record serves the three reports, told apart by `Kind` |
 

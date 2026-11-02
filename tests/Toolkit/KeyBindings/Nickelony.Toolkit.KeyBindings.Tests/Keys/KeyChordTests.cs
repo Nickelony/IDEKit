@@ -141,6 +141,32 @@ public sealed class KeyChordTests
 		Assert.HasCount(3, chords);
 	}
 
+	[TestMethod]
+	public void ToString_RendersTheStrokesWithTheNeutralFormatter()
+	{
+		Assert.AreEqual("Control+K, S", new KeyChord(Ctrl(KeyCode.K), new KeyStroke(KeyCode.S, KeyModifiers.None)).ToString());
+		Assert.AreEqual("Control+Shift+S", new KeyChord(new KeyStroke(KeyCode.S, KeyModifiers.Control | KeyModifiers.Shift)).ToString());
+		Assert.AreEqual("A, A, A", new KeyChord(new KeyStroke(KeyCode.A, KeyModifiers.None), new KeyStroke(KeyCode.A, KeyModifiers.None), new KeyStroke(KeyCode.A, KeyModifiers.None)).ToString());
+		Assert.AreEqual("Control+1", new KeyChord(Ctrl(KeyCode.D1)).ToString());
+		Assert.AreEqual("Control+K", ((KeyChord)Ctrl(KeyCode.K)).ToString());
+	}
+
+	[TestMethod]
+	public void ToString_OfTheDefaultValue_IsEmpty() => Assert.AreEqual(string.Empty, default(KeyChord).ToString());
+
+	[TestMethod]
+	[DataRow("Ctrl+K, S")]
+	[DataRow("Ctrl+K, Ctrl+K")]
+	[DataRow("Alt+Shift+F12")]
+	[DataRow("Meta+Enter")]
+	[DataRow("Ctrl+0, 9")]
+	public void ToString_ReadsBackThroughTryParse(string typed)
+	{
+		Assert.IsTrue(KeyChord.TryParse(typed, out KeyChord chord));
+		Assert.IsTrue(KeyChord.TryParse(chord.ToString(), out KeyChord readBack));
+		Assert.AreEqual(chord, readBack);
+	}
+
 	// ---- Typed-text parse ----
 
 	[TestMethod]

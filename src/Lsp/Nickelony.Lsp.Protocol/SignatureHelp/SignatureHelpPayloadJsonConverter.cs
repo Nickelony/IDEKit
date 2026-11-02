@@ -46,12 +46,6 @@ internal sealed class SignatureHelpPayloadJsonConverter : TolerantPayloadJsonCon
 			}
 		}
 
-		// The raw value is preserved so an absent property (Undefined) stays distinguishable from an explicit null
-		// (no active parameter).
-		JsonElement activeParameter = JsonElementReader.TryGetProperty(root, "activeParameter", out JsonElement activeParameterElement)
-			? activeParameterElement.Clone()
-			: default;
-
 		IReadOnlyList<SignatureInformationPayload>? signatures = null;
 
 		if (JsonElementReader.TryGetProperty(root, "signatures", out JsonElement signaturesElement))
@@ -72,7 +66,7 @@ internal sealed class SignatureHelpPayloadJsonConverter : TolerantPayloadJsonCon
 		return new SignatureHelpPayload
 		{
 			ActiveSignature = activeSignature,
-			ActiveParameter = activeParameter,
+			ActiveParameter = SignatureHelpActiveParameterPayload.ReadFrom(root, Logger),
 			Signatures = signatures,
 		};
 	}
@@ -85,11 +79,7 @@ internal sealed class SignatureHelpPayloadJsonConverter : TolerantPayloadJsonCon
 		if (value.ActiveSignature is int activeSignature)
 			writer.WriteNumber("activeSignature", activeSignature);
 
-		if (value.ActiveParameter.ValueKind != JsonValueKind.Undefined)
-		{
-			writer.WritePropertyName("activeParameter");
-			value.ActiveParameter.WriteTo(writer);
-		}
+		value.ActiveParameter.WriteTo(writer);
 
 		if (value.Signatures is not null)
 		{

@@ -35,11 +35,49 @@ public sealed class GoToLinePlannerTests
 	[DataRow("1:2:3")]
 	[DataRow(":5")]
 	[DataRow("12:x")]
-	[DataRow("-3")]
 	[DataRow("+3")]
+	[DataRow("-")]
+	[DataRow("3:-1")]
 	[DataRow("1.5")]
 	[DataRow("1 2")]
 	public void Plan_TextThatIsNoPosition_ReturnsNull(string query) => Assert.IsNull(Plan(query));
+
+	[TestMethod]
+	[DataRow("12,5")]
+	[DataRow("12#5")]
+	[DataRow("12 , 5")]
+	public void Plan_ACommaOrAHashBetweenTheNumbers_ReadsAsTheColonDoes(string query) =>
+		Assert.AreEqual(new GoToLinePlan(12, Column: 5, HasColumn: true), Plan(query));
+
+	[TestMethod]
+	[DataRow("-1", 50)]
+	[DataRow("-3", 48)]
+	[DataRow("-50", 1)]
+	[DataRow("-51", 1)]
+	[DataRow("-99999999999999999999", 1)]
+	[DataRow("-0", 1)]
+	public void Plan_ANegativeLine_CountsFromTheEndAndClampsToTheFirstLine(string query, int expectedLine) =>
+		Assert.AreEqual(expectedLine, Plan(query)!.Value.LineNumber);
+
+	[TestMethod]
+	public void Plan_ANegativeLineAndAColumn_ClampsTheColumnToTheResolvedLine()
+	{
+		List<int> asked = [];
+
+		GoToLinePlan plan = GoToLinePlanner.Plan(
+			"-2:99",
+			lineCount: 50,
+
+			getLineLength: line =>
+			{
+				asked.Add(line);
+				return 6;
+			}
+		)!.Value;
+
+		Assert.AreEqual(new GoToLinePlan(49, Column: 7, HasColumn: true), plan);
+		Assert.AreSequenceEqual([49], asked);
+	}
 
 	[TestMethod]
 	public void Plan_ALineBeyondTheDocument_ClampsToTheLastLine()

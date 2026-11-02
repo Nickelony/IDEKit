@@ -16,6 +16,21 @@ public sealed class KeyDisplayTextFormatterTests
 		Assert.AreEqual(expected, KeyDisplayTextFormatter.Default.GetDisplayText(new KeyStroke(key, modifiers)));
 
 	[TestMethod]
+	public void GetDisplayText_Stroke_EqualsTheToStringOfEveryStroke()
+	{
+		// KeyStroke.ToString renders the neutral text in Keys, which the Display folder cannot be named from, so this pins the two against drift.
+		for (int modifierBits = 0; modifierBits <= 15; modifierBits++)
+		{
+			foreach (KeyCode key in Enum.GetValues<KeyCode>())
+			{
+				var stroke = new KeyStroke(key, (KeyModifiers)modifierBits);
+
+				Assert.AreEqual(KeyDisplayTextFormatter.Default.GetDisplayText(stroke), stroke.ToString(), $"{key} with modifier bits {modifierBits}");
+			}
+		}
+	}
+
+	[TestMethod]
 	public void GetDisplayText_UninitializedStroke_Throws() =>
 		Assert.ThrowsExactly<ArgumentException>(() => KeyDisplayTextFormatter.Default.GetDisplayText(default));
 

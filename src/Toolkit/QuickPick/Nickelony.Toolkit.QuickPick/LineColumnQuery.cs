@@ -1,22 +1,27 @@
 namespace Nickelony.Toolkit.QuickPick;
 
-/// <summary>A one-based line, and optionally a one-based column, that a user typed as <c>line</c> or <c>line:column</c>.</summary>
-/// <param name="Line">The line, which is at least zero as typed; a mode clamps it to its document.</param>
+/// <summary>A line, and optionally a one-based column, that a user typed as <c>line</c> or <c>line:column</c>.</summary>
+/// <param name="Line">
+/// The line as typed: a positive line is one-based from the start of the document, and a negative line counts from its end, so <c>-1</c> is the
+/// last line. A mode resolves it with <see cref="ResolveLine"/>.
+/// </param>
 /// <param name="Column">The column, or <see langword="null"/> when the text named none.</param>
 /// <remarks>
-/// The go to line mode reads its query with <see cref="TryParse"/>, and a files mode reads the <c>:12</c> after a file name with it, so both accept
+/// The go to line mode reads its query with <see cref="TryParse"/>, and a files mode reads the position after a file name with it, so both accept
 /// the same text.
 /// </remarks>
 public readonly record struct LineColumnQuery(int Line, int? Column)
 {
-	/// <summary>Reads <c>line</c> or <c>line:column</c>.</summary>
+	private static readonly char[] s_separators = [':', ',', '#'];
+
+	/// <summary>Reads <c>line</c> or <c>line:column</c>, where the separator is <c>:</c>, <c>,</c> or <c>#</c>.</summary>
 	/// <param name="text">The text to read.</param>
 	/// <param name="query">The line and column when the method returns <see langword="true"/>; otherwise, <see langword="default"/>.</param>
 	/// <returns><see langword="true"/> when the text is a line, or a line and a column; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
-	/// A line or a column is a run of decimal digits, and the whitespace around a number is ignored. A number past the largest <see cref="int"/>
-	/// counts as that largest value. An empty column, as in <c>12:</c>, is no column. Anything else, such as a sign, a third number or a letter,
-	/// is no position.
+	/// A line is a run of decimal digits that a minus sign may precede, and a column is a run of decimal digits. The whitespace around a number
+	/// is ignored. A number whose magnitude is past the largest <see cref="int"/> counts as that largest magnitude. An empty column, as in <c>12:</c>, is no column. Anything else, such as a plus sign, a minus sign on a column, a third number
+	/// or a letter, is no position.
 	/// </remarks>
 	public static bool TryParse(string? text, out LineColumnQuery query)
 	{
@@ -25,9 +30,9 @@ public readonly record struct LineColumnQuery(int Line, int? Column)
 		if (text is null)
 			return false;
 
-		string[] parts = text.Split(':');
+		string[] parts = text.Split(s_separators);
 
-		if (parts.Length > 2 || !TryParseNumber(parts[0], out int line))
+		if (parts.Length > 2 || !TryParseNumber(parts[0], allowSign: true, out int line))
 			return false;
 
 		if (parts.Length == 1 || parts[1].Trim().Length == 0)
@@ -36,7 +41,7 @@ public readonly record struct LineColumnQuery(int Line, int? Column)
 			return true;
 		}
 
-		if (!TryParseNumber(parts[1], out int column))
+		if (!TryParseNumber(parts[1], allowSign: false, out int column))
 			return false;
 
 		query = new LineColumnQuery(line, column);
@@ -44,12 +49,31 @@ public readonly record struct LineColumnQuery(int Line, int? Column)
 		return true;
 	}
 
-	// Digits only, saturating at the largest int, so a number that does not fit still means "the end".
-	private static bool TryParseNumber(string text, out int value)
+	/// <summary>Resolves a typed line to a one-based line of a document, clamped to the document.</summary>
+	/// <param name="line">The line as typed, as <see cref="Line"/> holds it.</param>
+	/// <param name="lineCount">The number of lines of the document; a smaller count than one counts as one.</param>
+	/// <returns>
+	/// The line from <c>1</c> to <paramref name="lineCount"/>: a line past the end resolves to the last line, a line of zero to the first, and a
+	/// negative line to the line that many from the end, or to the first line when it reaches past the start.
+	/// </returns>
+	public static int ResolveLine(int line, int lineCount)
+	{
+		long count = Math.Max(1, lineCount);
+		long fromStart = line < 0 ? count + 1 + line : line;
+
+		return (int)Math.Clamp(fromStart, 1L, count);
+	}
+
+	// Digits only, saturating at the largest int in magnitude, so a number that does not fit still means "the end".
+	private static bool TryParseNumber(string text, bool allowSign, out int value)
 	{
 		value = 0;
 
 		ReadOnlySpan<char> digits = text.AsSpan().Trim();
+		bool negative = allowSign && !digits.IsEmpty && digits[0] == '-';
+
+		if (negative)
+			digits = digits[1..];
 
 		if (digits.IsEmpty)
 			return false;
@@ -64,7 +88,7 @@ public readonly record struct LineColumnQuery(int Line, int? Column)
 			accumulated = Math.Min(int.MaxValue, (accumulated * 10) + (digit - '0'));
 		}
 
-		value = (int)accumulated;
+		value = negative ? -(int)accumulated : (int)accumulated;
 
 		return true;
 	}

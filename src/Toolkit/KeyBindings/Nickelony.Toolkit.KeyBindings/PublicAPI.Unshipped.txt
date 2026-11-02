@@ -327,10 +327,12 @@ override Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions.GetHashCode() ->
 override Nickelony.Toolkit.KeyBindings.KeyBindingServiceOptions.ToString() -> string!
 override Nickelony.Toolkit.KeyBindings.KeyChord.Equals(object? obj) -> bool
 override Nickelony.Toolkit.KeyBindings.KeyChord.GetHashCode() -> int
+override Nickelony.Toolkit.KeyBindings.KeyChord.ToString() -> string!
 override Nickelony.Toolkit.KeyBindings.KeyDisplayProfile.Equals(object? obj) -> bool
 override Nickelony.Toolkit.KeyBindings.KeyDisplayProfile.GetHashCode() -> int
 override Nickelony.Toolkit.KeyBindings.KeyDisplayProfile.ToString() -> string!
 override Nickelony.Toolkit.KeyBindings.KeyStroke.GetHashCode() -> int
+override Nickelony.Toolkit.KeyBindings.KeyStroke.ToString() -> string!
 override Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile.Equals(object? obj) -> bool
 override Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile.GetHashCode() -> int
 override Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile.ToString() -> string!
@@ -370,4 +372,3 @@ virtual Nickelony.Toolkit.KeyBindings.KeyDisplayTextFormatter.GetStrokeText(Nick
 ~override Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks.Equals(object obj) -> bool
 ~override Nickelony.Toolkit.KeyBindings.KeyBindingDispatcherHooks.ToString() -> string
 ~override Nickelony.Toolkit.KeyBindings.KeyStroke.Equals(object obj) -> bool
-~override Nickelony.Toolkit.KeyBindings.KeyStroke.ToString() -> string

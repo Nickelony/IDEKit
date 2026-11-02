@@ -7,7 +7,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 /// <summary>Moves the caret of the active editor to a line, and a column, in the mode that the prefix <c>:</c> selects.</summary>
 /// <remarks>
 /// <para>
-/// The text after the prefix is <c>line</c> or <c>line:column</c>, as <see cref="LineColumnQuery.TryParse"/> reads it. The mode lists one item
+/// The text after the prefix is <c>line</c> or <c>line:column</c>, as <see cref="LineColumnQuery.TryParse"/> reads it, so a negative line
+/// counts from the end of the document. The mode lists one item
 /// that names the position, clamped to the document, and previews it: the caret moves and the position scrolls into view while the user types,
 /// and the view returns to where it was when the session ends without an accept. Text that is no position lists one dimmed item that tells
 /// the position of the caret before the preview and the range of lines, and it moves nothing, so a preview that an earlier valid text started

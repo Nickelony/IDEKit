@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 using Nickelony.Lsp.Protocol;
 
@@ -90,8 +89,8 @@ internal static class SignatureHelpContextConversion
 			// back to the first parameter. A pre-3.18 schema that types the property as uinteger
 			// would treat the explicit null as absent.
 			ActiveParameter = activeSignatureHelp.ActiveParameterIndex is int activeParameter
-				? JsonSerializer.SerializeToElement(activeParameter)
-				: JsonSerializer.SerializeToElement<int?>(null),
+				? SignatureHelpActiveParameterPayload.FromIndex(activeParameter)
+				: SignatureHelpActiveParameterPayload.Null,
 
 			Signatures = signaturePayloads,
 		};

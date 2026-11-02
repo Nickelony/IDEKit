@@ -92,7 +92,7 @@ public sealed class SignatureHelpPayloadJsonConverterTests
 
 		Assert.IsNotNull(response);
 		Assert.IsNull(response.ActiveSignature);
-		Assert.AreEqual(JsonValueKind.Undefined, response.ActiveParameter.ValueKind);
+		Assert.IsTrue(response.ActiveParameter.IsAbsent);
 		Assert.IsNull(response.Signatures);
 	}
 
@@ -105,7 +105,7 @@ public sealed class SignatureHelpPayloadJsonConverterTests
 		Assert.IsNull(payload.Label);
 		Assert.IsNull(payload.Documentation);
 		Assert.IsNull(payload.Parameters);
-		Assert.AreEqual(JsonValueKind.Undefined, payload.ActiveParameter.ValueKind);
+		Assert.IsTrue(payload.ActiveParameter.IsAbsent);
 	}
 
 	[TestMethod]
@@ -114,14 +114,14 @@ public sealed class SignatureHelpPayloadJsonConverterTests
 		var response = new SignatureHelpPayload
 		{
 			ActiveSignature = 1,
-			ActiveParameter = JsonSerializer.SerializeToElement(0),
+			ActiveParameter = SignatureHelpActiveParameterPayload.FromIndex(0),
 
 			Signatures =
 			[
 				new SignatureInformationPayload
 				{
 					Label = "print(value)",
-					ActiveParameter = JsonSerializer.SerializeToElement(0),
+					ActiveParameter = SignatureHelpActiveParameterPayload.Null,
 					Parameters = [new ParameterInformationPayload { Label = SignatureHelpParameterLabelPayload.FromText("value") }],
 				},
 			],
@@ -131,10 +131,10 @@ public sealed class SignatureHelpPayloadJsonConverterTests
 
 		Assert.IsNotNull(roundTrip);
 		Assert.AreEqual(1, roundTrip.ActiveSignature);
-		Assert.AreEqual(JsonValueKind.Number, roundTrip.ActiveParameter.ValueKind);
+		Assert.AreEqual(SignatureHelpActiveParameterPayload.FromIndex(0), roundTrip.ActiveParameter);
 		Assert.IsNotNull(roundTrip.Signatures);
 		Assert.AreEqual("print(value)", roundTrip.Signatures[0].Label);
-		Assert.AreEqual(JsonValueKind.Number, roundTrip.Signatures[0].ActiveParameter.ValueKind);
+		Assert.AreEqual(SignatureHelpActiveParameterPayload.Null, roundTrip.Signatures[0].ActiveParameter);
 		Assert.IsNotNull(roundTrip.Signatures[0].Parameters);
 		Assert.AreEqual("value", roundTrip.Signatures[0].Parameters![0].Label.Text);
 	}

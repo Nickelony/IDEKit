@@ -15,6 +15,9 @@ validation, rebinding, and key dispatch, and it references no UI toolkit. Its on
   value is the model's reserved "no chord" chord, and `IsInitialized` reports whether a chord carries
   strokes.
 - A chord may repeat a stroke: `Control+K, Control+K` and `A, A, A` are chords, as in editors that bind them.
+- `KeyStroke.ToString()` and `KeyChord.ToString()` render the canonical names (`Control+K, S`) that the default
+  formatter renders, for a log line or a debugger, and they are empty for the `default` value. A window shows a
+  chord through the host's own formatter.
 - `KeyCode` owns its own dense numbering, starting at `1`; the `0` default is not a defined member. The
   numbering is part of the package contract, so a toolkit adapter translates through an explicit table rather
   than an integer cast.

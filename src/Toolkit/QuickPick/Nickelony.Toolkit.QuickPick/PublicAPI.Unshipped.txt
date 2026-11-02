@@ -172,6 +172,7 @@ override Nickelony.Toolkit.QuickPick.QuickPickRequest.ToString() -> string!
 override Nickelony.Toolkit.QuickPick.QuickPickRow.Equals(object? obj) -> bool
 override Nickelony.Toolkit.QuickPick.QuickPickRow.GetHashCode() -> int
 override Nickelony.Toolkit.QuickPick.QuickPickRow.ToString() -> string!
+static Nickelony.Toolkit.QuickPick.LineColumnQuery.ResolveLine(int line, int lineCount) -> int
 static Nickelony.Toolkit.QuickPick.LineColumnQuery.TryParse(string? text, out Nickelony.Toolkit.QuickPick.LineColumnQuery query) -> bool
 static Nickelony.Toolkit.QuickPick.LineColumnQuery.operator !=(Nickelony.Toolkit.QuickPick.LineColumnQuery left, Nickelony.Toolkit.QuickPick.LineColumnQuery right) -> bool
 static Nickelony.Toolkit.QuickPick.LineColumnQuery.operator ==(Nickelony.Toolkit.QuickPick.LineColumnQuery left, Nickelony.Toolkit.QuickPick.LineColumnQuery right) -> bool

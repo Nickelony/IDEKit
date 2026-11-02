@@ -45,7 +45,7 @@ public sealed class SignatureHelpContextConversionTests
 			payload.Value.ActiveSignatureHelp ?? throw new AssertFailedException("The active signature help should be carried.");
 
 		Assert.AreEqual(1, response.ActiveSignature);
-		Assert.AreEqual(1, response.ActiveParameter.GetInt32());
+		Assert.AreEqual(Protocol.SignatureHelpActiveParameterPayload.FromIndex(1), response.ActiveParameter);
 		Assert.HasCount(2, response.Signatures ?? []);
 		Assert.AreEqual("f(a, b)", response.Signatures?[1].Label);
 		Assert.HasCount(2, response.Signatures?[1].Parameters ?? []);
@@ -65,6 +65,6 @@ public sealed class SignatureHelpContextConversionTests
 		Protocol.SignatureHelpPayload response =
 			payload.Value.ActiveSignatureHelp ?? throw new AssertFailedException("The active signature help should be carried.");
 
-		Assert.AreEqual(System.Text.Json.JsonValueKind.Null, response.ActiveParameter.ValueKind);
+		Assert.AreEqual(Protocol.SignatureHelpActiveParameterPayload.Null, response.ActiveParameter);
 	}
 }

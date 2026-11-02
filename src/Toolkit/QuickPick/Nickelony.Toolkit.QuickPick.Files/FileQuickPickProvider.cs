@@ -16,8 +16,9 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// before drops out of the group once it is deleted or excluded.
 /// </para>
 /// <para>
-/// A query may end in <c>:line</c> or <c>:line:column</c>, as in <c>file.cs:12</c>. The mode ranks by the text before the colon,
-/// and accepting the file passes the line and the column to the open callback, which clamps them to the document it opens.
+/// A query may end in a position that <see cref="LineColumnQuery.TryParse"/> reads after a <c>:</c> or a <c>#</c>, as in <c>file.cs:12</c>,
+/// <c>file.cs:12:5</c> or <c>file.cs#12,5</c>. The mode ranks by the text before the separator, and accepting the file passes the line and the
+/// column to the open callback, which resolves them against the document it opens with <see cref="LineColumnQuery.ResolveLine"/>.
 /// </para>
 /// <para>
 /// The first query walks the roots on a pool thread, so the first
@@ -34,6 +35,8 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// </remarks>
 public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 {
+	private static readonly char[] s_nameSeparators = [':', '#'];
+
 	private readonly FileListTracker _tracker;
 	private readonly Func<FileOpenRequest, CancellationToken, Task> _openFileAsync;
 	private readonly Func<IReadOnlyList<OpenTabDescriptor>>? _listOpenTabs;
@@ -199,50 +202,23 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 		);
 	}
 
-	// Splits a query into the file name part and the line and column typed after it, as in file.cs:12 or file.cs:12:5.
+	// Splits a query into the file name part and the position typed after it, as in file.cs:12, file.cs:12:5, file.cs#12,5 or file.cs:-3.
+	// The name ends at the first ':' or '#' whose tail LineColumnQuery reads as a position, so a path with a drive letter keeps its colon.
 	private static (string Name, LineColumnQuery? Position) SplitQuery(string query)
 	{
 		string trimmed = query.TrimEnd();
-		int last = trimmed.LastIndexOf(':');
 
-		if (last < 0)
-			return (query, null);
+		// A trailing separator is a position that is still being typed, so the text before it is read as it is.
+		if (trimmed.Length > 0 && trimmed[^1] is ':' or '#')
+			return SplitQuery(trimmed[..^1]);
 
-		string tail = trimmed[(last + 1)..].Trim();
-
-		// A trailing colon is a position that is still being typed, so the text before it is read as it is.
-		if (tail.Length == 0)
-			return SplitQuery(trimmed[..last]);
-
-		if (!IsDigits(tail))
-			return (query, null);
-
-		int previous = last > 0 ? trimmed.LastIndexOf(':', last - 1) : -1;
-
-		if (
-			previous >= 0
-			&& IsDigits(trimmed.AsSpan(previous + 1, last - previous - 1).Trim())
-			&& LineColumnQuery.TryParse(trimmed[(previous + 1)..], out LineColumnQuery withColumn)
-		)
+		for (int separator = trimmed.IndexOfAny(s_nameSeparators); separator >= 0; separator = trimmed.IndexOfAny(s_nameSeparators, separator + 1))
 		{
-			return (trimmed[..previous], withColumn);
+			if (LineColumnQuery.TryParse(trimmed[(separator + 1)..], out LineColumnQuery position))
+				return (trimmed[..separator], position);
 		}
 
-		return LineColumnQuery.TryParse(tail, out LineColumnQuery lineOnly) ? (trimmed[..last], lineOnly) : (query, null);
-	}
-
-	private static bool IsDigits(ReadOnlySpan<char> text)
-	{
-		if (text.IsEmpty)
-			return false;
-
-		foreach (char character in text)
-		{
-			if (character is < '0' or > '9')
-				return false;
-		}
-
-		return true;
+		return (query, null);
 	}
 
 	private async Task<IReadOnlyList<QuickPickItem>> GetItemsCoreAsync(

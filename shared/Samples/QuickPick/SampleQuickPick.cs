@@ -198,6 +198,7 @@ internal sealed partial class SampleQuickPick : IDisposable
 	}
 
 	// The file opens in a tab like one chosen in the explorer, and a line and column typed after its name place the caret, clamped to the file.
+	// A negative line counts from the end of the file.
 	private static async Task OpenFileAsync(SampleWorkbench workbench, FileOpenRequest request)
 	{
 		await workbench.OpenFromExplorerAsync(request.DocumentId);
@@ -208,7 +209,9 @@ internal sealed partial class SampleQuickPick : IDisposable
 		)
 		{
 			workbench.ActivePane = opened;
-			new TextEditorNavigationTarget(opened.Editor).MoveCaret(line, request.Column ?? 1);
+
+			var target = new TextEditorNavigationTarget(opened.Editor);
+			target.MoveCaret(LineColumnQuery.ResolveLine(line, target.LineCount), request.Column ?? 1);
 		}
 	}
 

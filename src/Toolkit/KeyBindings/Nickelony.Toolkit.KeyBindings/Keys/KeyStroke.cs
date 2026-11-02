@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using System.Text;
 
 namespace Nickelony.Toolkit.KeyBindings;
 
@@ -28,6 +29,9 @@ public readonly record struct KeyStroke
 		["win"] = KeyModifiers.Meta,
 		["windows"] = KeyModifiers.Meta,
 	}.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
+
+	/// <summary>The order <see cref="ToString"/> renders the modifiers in.</summary>
+	private static readonly KeyModifiers[] s_renderedModifiers = [KeyModifiers.Control, KeyModifiers.Shift, KeyModifiers.Alt, KeyModifiers.Meta];
 
 	/// <summary>
 	/// The key names the typed-text grammar accepts: every <see cref="KeyCode"/> member name plus the main-row digit characters the default
@@ -81,6 +85,34 @@ public readonly record struct KeyStroke
 	public KeyModifiers Modifiers { get; }
 
 	public bool IsInitialized => Key != default;
+
+	/// <summary>Renders the stroke with the canonical names, such as <c>Control+Shift+S</c> or <c>Meta+Enter</c>.</summary>
+	/// <returns>The text <see cref="TryParse(string?, out KeyStroke)"/> reads back, or an empty string for the <see langword="default"/> value.</returns>
+	/// <remarks>
+	/// The modifiers come in the order Control, Shift, Alt, Meta, and a main-row digit renders as its character. The text is for a log line or
+	/// a debugger and equals what <c>KeyDisplayTextFormatter.Default</c> renders. It ignores the host's platform profile, so a window
+	/// shows a stroke through the host's own formatter.
+	/// </remarks>
+	public override string ToString()
+	{
+		if (!IsInitialized)
+			return string.Empty;
+
+		var text = new StringBuilder();
+
+		foreach (KeyModifiers modifier in s_renderedModifiers)
+		{
+			if ((Modifiers & modifier) != KeyModifiers.None)
+				text.Append(modifier).Append('+');
+		}
+
+		if (Key is >= KeyCode.D0 and <= KeyCode.D9)
+			text.Append((char)('0' + (Key - KeyCode.D0)));
+		else
+			text.Append(Key);
+
+		return text.ToString();
+	}
 
 	/// <summary>Tries to parse a single stroke from text a user typed, such as <c>Ctrl+S</c> or <c>ctrl + s</c>.</summary>
 	/// <param name="text">The text to parse.</param>
