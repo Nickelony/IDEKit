@@ -198,8 +198,9 @@ internal sealed class ProviderLifecycleCoordinator
 		{
 			// An unexpected startup exception counts like a start that the client reports as not ready, so repeated failures still reach
 			// the hard-failure latch instead of retrying forever; caller cancellation and disposal are handled
-			// above, and a fault observed while disposing is not a startup failure.
-			if (!_disposal.IsDisposed)
+			// above, and a fault observed while disposing is not a startup failure. A caller that owns no attempt, such as a joiner whose
+			// workspace watching restore faults, started nothing, so it counts nothing.
+			if (ownsAttempt && !_disposal.IsDisposed)
 				RegisterFailedStartupAttempt(exception);
 
 			throw;

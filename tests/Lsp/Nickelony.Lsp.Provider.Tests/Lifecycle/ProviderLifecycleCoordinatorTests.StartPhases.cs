@@ -58,6 +58,45 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 	}
 
 	[TestMethod]
+	public async Task EnsureConnectionStartedAsync_WhenAJoinersWatchRestoreThrows_CountsNoFailedStart()
+	{
+		using var fixture = new TestHost();
+
+		var startGate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var joinerWaiting = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		int lockWaits = 0;
+
+		fixture.RequiredClient.EnsureStartedAsyncHandler = _ => startGate.Task;
+
+		// The owner's restore is the first call and the joiner's restore is the second.
+		fixture.RestoreHandler = _ =>
+			fixture.RestoreCount == 2 ? Task.FromException(new InvalidOperationException("restore failed")) : Task.CompletedTask;
+
+		fixture.TestHooks.StartupLockWaitObserver = () =>
+		{
+			if (Interlocked.Increment(ref lockWaits) >= 2)
+				joinerWaiting.TrySetResult();
+		};
+
+		Task<bool> owner = fixture.Coordinator.EnsureConnectionStartedAsync(CancellationToken.None);
+		Task<bool> joiner = fixture.Coordinator.EnsureConnectionStartedAsync(CancellationToken.None);
+
+		await joinerWaiting.Task.ConfigureAwait(false);
+
+		startGate.SetResult(true);
+
+		Assert.IsTrue(await owner.ConfigureAwait(false));
+
+		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => joiner).ConfigureAwait(false);
+
+		Assert.AreEqual(2, fixture.RestoreCount);
+		Assert.AreEqual(0, fixture.StartupState.ConsecutiveStartupFailures);
+		Assert.AreEqual(LanguageServerFeatureProviderState.Ready, fixture.StartupState.State);
+		Assert.IsEmpty(fixture.StartupFailures);
+	}
+
+	[TestMethod]
 	public async Task EnsureConnectionStartedAsync_WhenTheLatchIsReachedWhileTheCallerQueues_ReportsTheFailedState()
 	{
 		using var fixture = new TestHost(hardStartupFailureThreshold: 1);
