@@ -1026,6 +1026,17 @@ it, and stops with `Dispose`. Additive: no contract changes.
 Done when a test posts, schedules and cancels a schedule on it, a call from another thread fails `VerifyAccess`, and disposal stops the
 thread and rejects later posts the way the contract allows.
 
+### CORE-28 - An `IUiDispatcher` for the toolkit dispatchers, without the editor packages
+**P3 · feature**
+
+The adapter from a WPF `Dispatcher` to `IUiDispatcher` ships inside the editor binding, so a host that takes
+`Nickelony.Toolkit.Commands` and `Nickelony.Toolkit.Commands.Mcp` but has no code editor writes its own. A level editor did, to put the
+handlers of an agent on its UI thread. Add one public adapter for WPF and one for Avalonia to a package that needs only
+`Nickelony.Toolkit.AsyncCoordination` and the toolkit, and let the editor bindings use it so the code lives once. Additive.
+
+Done when a test runs a command through a `CommandRunner` with each adapter on a thread that pumps its dispatcher, the handler runs
+on that thread, a posted callback keeps its priority, and the editor bindings carry no copy.
+
 ## Nickelony.CodeKit.Documents, Nickelony.CodeKit.Documents.Views and Nickelony.Toolkit.QuickPick.Files
 
 ### WS-2 - Windows/macOS alias canonicalization
