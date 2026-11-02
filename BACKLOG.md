@@ -1534,18 +1534,6 @@ code-action menu of the binding uses the standard `MenuItem` container and needs
 Done when a test reads the automation name of each menu item of the Avalonia sample and of a code-action menu, and the
 name is the caption without its access key.
 
-### EDITOR-141 - A signature popup on the last line opens at the corner of the text area
-**P3 · bug**
-
-In the Avalonia sample, a signature popup for a caret on the last line of the document opens at the top left of the
-text area, over the tab strip, instead of below the caret. The same popup on any other line, including a line at the
-bottom of the viewport, opens below the caret, and the WPF head places both correctly. A drive typed `greet(` on a new
-last line and at the end of the last line, and the corner took the popup each time. The cause has not been found; the
-anchor that `FeaturePopupPresenter` computes for the last line is the first suspect.
-
-Done when a test of the Avalonia suite anchors a popup for an offset on the last line at the line of that offset, and
-a drive of the Avalonia head shows the popup below the caret there.
-
 ## Nickelony.CodeKit.LanguageFeatures and Nickelony.CodeKit.LanguageFeatures.Controllers
 
 ### INTEL-1 - Snippet parser linearization

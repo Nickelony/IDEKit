@@ -182,7 +182,8 @@ The presenters own the details every host gets wrong:
 
 - The hover popup anchors at the start of the hover's range, else at the start of the diagnostic's range, else at
   the offset the controller targets, and the signature popup anchors at the offset of its request. The anchor
-  follows an edit before it and the view's scrolling.
+  follows an edit before it and the view's scrolling, and an Avalonia popup whose line scrolls out of view stays
+  against the nearest edge of the text area.
 - A popup closes on Esc, when the text area loses keyboard focus, when its window deactivates and when the text
   area replaces its document, and a show while the window is inactive shows nothing.
 - Any change of the text, typed, deleted, pasted or applied from another view, closes the hover popup and leaves
