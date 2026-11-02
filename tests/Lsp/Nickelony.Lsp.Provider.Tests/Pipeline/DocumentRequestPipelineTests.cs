@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Text;
 using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
@@ -160,7 +161,9 @@ public sealed class DocumentRequestPipelineTests
 		Assert.AreEqual(LocalPath.Normalize(s_filePath), handed.NormalizedFilePath);
 		Assert.AreEqual(text.Length, handed.LineMap.TextLength);
 		Assert.AreEqual(2, handed.LineMap.LineCount);
-		Assert.AreSame(handed.LineMap, handed.LineMap);
+		TextLineMap lineMap = handed.LineMap;
+
+		Assert.AreSame(lineMap, handed.LineMap);
 	}
 
 	[TestMethod]

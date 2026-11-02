@@ -117,7 +117,7 @@ public sealed class LanguageServerFeatureProviderRobustnessTests
 		Assert.AreEqual(0, client.MarkConnectionUnhealthyCallCount);
 	}
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	[TestMethod]
 	public async Task GetHoverAsync_UnicodeContent_RoundTripsThroughTheConnectionUnchanged()

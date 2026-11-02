@@ -1147,7 +1147,7 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 
 	// An editor allows its text only on the UI thread, which the project check's hook runs on, so the check reads the text of each open
 	// editor of a covered file from here and the files on disk by itself.
-	private IReadOnlyDictionary<string, string> CaptureEditorTexts()
+	private Dictionary<string, string> CaptureEditorTexts()
 	{
 		var texts = new Dictionary<string, string>(SampleDocuments.PathComparer);
 

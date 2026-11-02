@@ -85,6 +85,7 @@ public sealed class CompletionSessionDirectiveTests
 		};
 
 		Assert.IsTrue(decision.ShouldClose);
+		Assert.IsNotNull(decision.Items);
 		Assert.HasCount(1, decision.Items);
 		Assert.AreEqual(new TextRange(0, 5), decision.ReplacementRange);
 	}

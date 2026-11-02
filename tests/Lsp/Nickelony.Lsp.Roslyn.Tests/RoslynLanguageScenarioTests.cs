@@ -111,7 +111,7 @@ public sealed class RoslynLanguageScenarioTests
 		Assert.AreEqual(0, diagnostics.Count);
 	}
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	private static string GetFilePath(RoslynLanguage language) =>
 		Path.Combine(s_workspaceRoot, "Document" + RoslynLanguageDescriptor.For(language).WatchSpecifications[0].Filter.TrimStart('*'));

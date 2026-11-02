@@ -19,7 +19,10 @@ public sealed class WorkspaceEditPayloadClonerTests
 		source["file:///workspace/second.ext"] = null;
 
 		Assert.HasCount(1, clone);
-		Assert.HasCount(1, clone["file:///workspace/first.ext"]);
+		IReadOnlyList<TextEditPayload>? clonedEdits = clone["file:///workspace/first.ext"];
+
+		Assert.IsNotNull(clonedEdits);
+		Assert.HasCount(1, clonedEdits);
 	}
 
 	[TestMethod]

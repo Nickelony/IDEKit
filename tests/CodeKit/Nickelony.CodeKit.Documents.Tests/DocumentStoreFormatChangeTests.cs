@@ -17,7 +17,7 @@ public sealed class DocumentStoreFormatChangeTests
 		NewFileFormat = new TextFileFormat(TextEncoding.Utf8, false, LineTerminatorStyle.Lf),
 	};
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	private static DocumentReplaceRequest ReplaceRequest(DocumentSnapshot snapshot, string content, TextFileFormat format) =>
 		new(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), content, format);
@@ -32,7 +32,7 @@ public sealed class DocumentStoreFormatChangeTests
 		DocumentStore store,
 		string path,
 		DocumentOpenOptions? options = null
-	) => (await store.OpenAsync(path, options ?? s_options, TestContext!.CancellationToken)).Snapshot!;
+	) => (await store.OpenAsync(path, options ?? s_options, TestContext.CancellationToken)).Snapshot!;
 
 	[TestMethod]
 	public async Task Commit_AfterAReplacementWithNewTerminatorsAndTheirStyle_WritesTheNewTerminators()
@@ -54,7 +54,7 @@ public sealed class DocumentStoreFormatChangeTests
 
 		Assert.IsTrue(converted.IsDirty);
 
-		DocumentCommitResult committed = await store.CommitAsync(CommitRequest(converted), TestContext!.CancellationToken);
+		DocumentCommitResult committed = await store.CommitAsync(CommitRequest(converted), TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentCommitOutcome.Committed, committed.Outcome);
 		Assert.AreSequenceEqual("one\ntwo\nthree\n"u8.ToArray(), File.ReadAllBytes(path));
@@ -106,7 +106,7 @@ public sealed class DocumentStoreFormatChangeTests
 		Assert.AreEqual(DocumentMutationOutcome.Changed, chosen.Outcome);
 		Assert.IsTrue(chosen.Snapshot!.IsDirty);
 
-		DocumentCommitResult committed = await store.CommitAsync(CommitRequest(chosen.Snapshot), TestContext!.CancellationToken);
+		DocumentCommitResult committed = await store.CommitAsync(CommitRequest(chosen.Snapshot), TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentCommitOutcome.Committed, committed.Outcome);
 		Assert.AreSequenceEqual("one line"u8.ToArray(), File.ReadAllBytes(path));
@@ -166,7 +166,7 @@ public sealed class DocumentStoreFormatChangeTests
 
 			Assert.IsTrue(reencoded.IsDirty, label);
 
-			DocumentCommitResult committed = await store.CommitAsync(CommitRequest(reencoded), TestContext!.CancellationToken);
+			DocumentCommitResult committed = await store.CommitAsync(CommitRequest(reencoded), TestContext.CancellationToken);
 
 			Assert.AreEqual(DocumentCommitOutcome.Committed, committed.Outcome, label);
 			Assert.AreSequenceEqual(expected, File.ReadAllBytes(path), label);
@@ -193,7 +193,7 @@ public sealed class DocumentStoreFormatChangeTests
 			.Replace(ReplaceRequest(opened, opened.Content, opened.FileFormat with { Encoding = TextEncoding.Windows1252 }))
 			.Snapshot!;
 
-		DocumentCommitResult committed = await store.CommitAsync(CommitRequest(reencoded), TestContext!.CancellationToken);
+		DocumentCommitResult committed = await store.CommitAsync(CommitRequest(reencoded), TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentCommitOutcome.WriteFailed, committed.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.InvalidEncoding, committed.Failure!.Code);
@@ -227,7 +227,7 @@ public sealed class DocumentStoreFormatChangeTests
 
 		DocumentReloadResult refused = await store.ReloadAsync(
 			new DocumentReloadRequest(new(edited.DocumentKey, edited.DocumentId, edited.Version), windows1250),
-			TestContext!.CancellationToken
+			TestContext.CancellationToken
 		);
 
 		Assert.AreEqual(DocumentReloadOutcome.UnsavedChanges, refused.Outcome);

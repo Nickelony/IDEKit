@@ -288,11 +288,13 @@ public sealed class DocumentViewCoordinatorResultTests
 		var blockedRename = DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult>.Blocked([s_blockedSnapshot], s_blocked);
 		var blockedDelete = DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult>.Blocked([s_blockedSnapshot], s_blocked);
 
-		Assert.AreSame(s_snapshot, Assert.ContainsSingle(renamed.StoreResult?.Snapshots));
-		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, renamed.StoreResult?.Outcome);
+		Assert.IsNotNull(renamed.StoreResult);
+		Assert.IsNotNull(deleted.StoreResult);
+		Assert.AreSame(s_snapshot, Assert.ContainsSingle(renamed.StoreResult.Snapshots));
+		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, renamed.StoreResult.Outcome);
 		Assert.IsEmpty(renamed.BlockedSnapshots);
-		Assert.AreSame(s_snapshot, Assert.ContainsSingle(deleted.StoreResult?.Snapshots));
-		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Deleted, deleted.StoreResult?.Outcome);
+		Assert.AreSame(s_snapshot, Assert.ContainsSingle(deleted.StoreResult.Snapshots));
+		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Deleted, deleted.StoreResult.Outcome);
 		Assert.IsEmpty(deleted.BlockedSnapshots);
 		Assert.AreSame(s_blockedSnapshot, Assert.ContainsSingle(blockedRename.BlockedSnapshots));
 		Assert.IsNull(blockedRename.StoreResult);

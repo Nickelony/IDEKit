@@ -24,7 +24,7 @@ public sealed class FileChangeDispatcherTests
 			Debouncer = new FileChangeDebouncer(
 				debounceDelay: s_retryBase,
 				maxDispatchDelay: TimeSpan.FromSeconds(30),
-				dispatchPendingChanges: () => _ = Dispatcher.DispatchPendingAsync(),
+				dispatchPendingChanges: DispatchPending,
 				timeProvider: Time
 			);
 
@@ -86,6 +86,8 @@ public sealed class FileChangeDispatcherTests
 			Logger.Dispose();
 			_lifetime.Dispose();
 		}
+
+		private void DispatchPending() => _ = Dispatcher.DispatchPendingAsync();
 
 		private Task DispatchAsync(FileChangeBatch batch, CancellationToken cancellationToken)
 		{

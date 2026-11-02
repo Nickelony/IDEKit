@@ -301,5 +301,5 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 			Assert.AreSequenceEqual([trackedFilePath], [.. updates.Select(update => update.FilePath)]);
 	}
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

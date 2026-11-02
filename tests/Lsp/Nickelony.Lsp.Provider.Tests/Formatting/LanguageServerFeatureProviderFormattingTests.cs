@@ -151,5 +151,5 @@ public sealed class LanguageServerFeatureProviderFormattingTests
 		Assert.IsEmpty(client.GetSentMethodNames());
 	}
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

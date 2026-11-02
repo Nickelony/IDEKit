@@ -299,5 +299,5 @@ public sealed class LanguageServerFeatureProviderDocumentRenameTests
 		Assert.AreEqual(0, renamedDiagnosticsUpdatedCount);
 	}
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

@@ -46,7 +46,8 @@ public sealed class ServerRequestPayloadScenarioTests
 		);
 
 		Assert.AreEqual("Remove trailing spaces", parameters.Label);
-		Assert.HasCount(1, parameters.Edit.DocumentChanges!);
+		Assert.IsNotNull(parameters.Edit.DocumentChanges);
+		Assert.HasCount(1, parameters.Edit.DocumentChanges);
 		Assert.AreEqual("file:///C:/Workspace/a.lua", parameters.Edit.DocumentChanges[0].TextDocument?.Uri);
 	}
 

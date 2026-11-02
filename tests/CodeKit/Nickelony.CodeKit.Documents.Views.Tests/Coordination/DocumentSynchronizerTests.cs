@@ -115,6 +115,7 @@ public sealed class DocumentSynchronizerTests
 			new DocumentReplaceRequest(opened.Identity, opened.Content, opened.FileFormat with { HasBom = !opened.FileFormat.HasBom })
 		);
 
+		Assert.IsNotNull(replaced.StoreResult);
 		Assert.AreEqual(DocumentMutationOutcome.Changed, replaced.StoreResult.Outcome);
 
 		// The text is the same, so the target keeps it, and the new version names that text for an edit the target answers with.
@@ -330,6 +331,7 @@ public sealed class DocumentSynchronizerTests
 				new DocumentReplaceRequest(snapshot.Identity, text, snapshot.FileFormat)
 			);
 
+			Assert.IsNotNull(replaced.StoreResult);
 			Assert.AreEqual(DocumentMutationOutcome.Changed, replaced.StoreResult.Outcome);
 		}
 

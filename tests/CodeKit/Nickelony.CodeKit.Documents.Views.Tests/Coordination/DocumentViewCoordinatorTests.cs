@@ -498,6 +498,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			new DocumentReplaceRequest(new(first.DocumentKey, first.DocumentId, first.Version), "edited", first.FileFormat)
 		);
 
+		Assert.IsNotNull(replaced.StoreResult);
 		Assert.AreEqual(DocumentMutationOutcome.Changed, replaced.StoreResult.Outcome);
 		Assert.AreEqual(1, fixture.View.RefreshCount);
 		Assert.AreEqual(0, secondView.RefreshCount);
@@ -562,6 +563,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			)
 		);
 
+		Assert.IsNotNull(replaced.StoreResult);
 		Assert.AreEqual(DocumentMutationOutcome.Changed, replaced.StoreResult.Outcome);
 		Assert.AreEqual(refreshBefore + 1, fixture.View.RefreshCount);
 		Assert.AreEqual("after rename", fixture.View.Text);
@@ -610,6 +612,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			)
 		);
 
+		Assert.IsNotNull(replaced.StoreResult);
 		Assert.AreEqual(DocumentMutationOutcome.Changed, replaced.StoreResult.Outcome);
 		Assert.AreEqual(refreshBefore + 1, fixture.View.RefreshCount);
 		Assert.AreEqual("after move", fixture.View.Text);

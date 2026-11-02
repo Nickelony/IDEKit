@@ -63,10 +63,14 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 		Assert.AreEqual(0, parameters.GetProperty("context").GetProperty("diagnostics").GetArrayLength());
 
 		Assert.HasCount(1, actions);
-		Assert.AreEqual("Add semicolon", actions[0].Title);
-		Assert.AreEqual("quickfix", actions[0].Kind);
-		Assert.IsFalse(actions[0].IsPreferred);
-		Assert.AreEqual("local!", actions[0].Edit.DocumentEdits[0].TextEdits[0].NewText);
+
+		CodeAction action = actions[0];
+
+		Assert.AreEqual("Add semicolon", action.Title);
+		Assert.AreEqual("quickfix", action.Kind);
+		Assert.IsFalse(action.IsPreferred);
+		Assert.IsNotNull(action.Edit);
+		Assert.AreEqual("local!", action.Edit.DocumentEdits[0].TextEdits[0].NewText);
 	}
 
 	[TestMethod]
@@ -556,5 +560,5 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 		Assert.AreEqual(211, diagnostic.GetProperty("code").GetInt32());
 	}
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

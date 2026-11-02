@@ -67,5 +67,5 @@ public sealed class AvaloniaTestHostTests
 		Assert.IsFalse(window.IsVisible, "a disposed host window must be closed");
 	}
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

@@ -747,5 +747,5 @@ public sealed class ProcessRunnerTests
 
 	public static string FaultDisplayName(MethodInfo methodInfo, object[] values) => $"{methodInfo.Name} ({values[0].GetType().Name})";
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

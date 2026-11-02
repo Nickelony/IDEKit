@@ -59,6 +59,7 @@ public sealed class CodeActionResponseTests
 		Assert.AreEqual("refactor.rewrite", refactor.Kind);
 		Assert.IsNull(refactor.IsPreferred);
 		Assert.IsNotNull(refactor.Edit);
+		Assert.IsNotNull(refactor.Edit.Value.Changes);
 		Assert.IsEmpty(refactor.Edit.Value.Changes);
 	}
 
@@ -331,8 +332,11 @@ public sealed class CodeActionResponseTests
 		);
 
 		Assert.HasCount(1, response.CodeActions);
-		Assert.IsNotNull(response.CodeActions[0].Diagnostics);
-		Assert.IsEmpty(response.CodeActions[0].Diagnostics);
+
+		CodeActionPayload action = response.CodeActions[0];
+
+		Assert.IsNotNull(action.Diagnostics);
+		Assert.IsEmpty(action.Diagnostics);
 	}
 
 	[TestMethod]

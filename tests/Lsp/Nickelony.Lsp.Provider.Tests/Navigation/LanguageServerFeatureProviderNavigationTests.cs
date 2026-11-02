@@ -164,5 +164,5 @@ public sealed class LanguageServerFeatureProviderNavigationTests
 		Assert.IsFalse(parameters.GetProperty("context").GetProperty("includeDeclaration").GetBoolean());
 	}
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

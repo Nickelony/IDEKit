@@ -322,6 +322,7 @@ public sealed partial class DocumentStoreTests
 			)
 		);
 
+		Assert.IsNotNull(commitError.ParamName);
 		Assert.Contains("DocumentId", commitError.ParamName);
 
 		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>

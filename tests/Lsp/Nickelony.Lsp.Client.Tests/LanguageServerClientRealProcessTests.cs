@@ -278,5 +278,5 @@ public sealed class LanguageServerClientRealProcessTests
 	/// <returns>The dotnet host command name.</returns>
 	private static string GetDotnetExecutableName() => "dotnet";
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

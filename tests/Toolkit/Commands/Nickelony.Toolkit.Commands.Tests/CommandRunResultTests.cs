@@ -34,7 +34,7 @@ public sealed class CommandRunResultTests
 		var second = new CommandRunResult(CommandRunOutcome.Completed, Parse("""{"rooms":[1]}"""));
 
 		Assert.AreNotEqual(first, second);
-		Assert.AreEqual(first, first);
+		Assert.IsTrue(first.Equals(first));
 		Assert.AreEqual(first.Value?.GetRawText(), second.Value?.GetRawText());
 	}
 

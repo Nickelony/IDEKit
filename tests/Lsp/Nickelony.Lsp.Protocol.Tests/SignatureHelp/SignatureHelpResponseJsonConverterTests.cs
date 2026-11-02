@@ -59,14 +59,17 @@ public sealed class SignatureHelpResponseJsonConverterTests
 		Assert.IsNotNull(response);
 		Assert.IsNotNull(response.Signatures);
 		Assert.HasCount(1, response.Signatures);
-		Assert.IsNotNull(response.Signatures[0].Parameters);
+
+		IReadOnlyList<ParameterInformationPayload>? parameters = response.Signatures[0].Parameters;
+
+		Assert.IsNotNull(parameters);
 
 		// The active-parameter index must keep pointing at the same parameter the server meant.
-		Assert.HasCount(4, response.Signatures[0].Parameters);
-		Assert.AreEqual(default, response.Signatures[0].Parameters![0].Label);
-		Assert.AreEqual(default, response.Signatures[0].Parameters![1].Label);
-		Assert.AreEqual(default, response.Signatures[0].Parameters![2].Label);
-		Assert.AreEqual("value", response.Signatures[0].Parameters![3].Label.Text);
+		Assert.HasCount(4, parameters);
+		Assert.AreEqual(default, parameters[0].Label);
+		Assert.AreEqual(default, parameters[1].Label);
+		Assert.AreEqual(default, parameters[2].Label);
+		Assert.AreEqual("value", parameters[3].Label.Text);
 	}
 
 	[TestMethod]

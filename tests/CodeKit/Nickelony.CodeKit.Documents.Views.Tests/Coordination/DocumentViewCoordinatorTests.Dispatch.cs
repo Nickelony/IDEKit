@@ -17,6 +17,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), "edited", snapshot.FileFormat)
 		);
 
+		Assert.IsNotNull(replaced.StoreResult);
 		Assert.AreEqual(DocumentMutationOutcome.Changed, replaced.StoreResult.Outcome);
 
 		await fixture.Coordinator.StopAsync();
@@ -170,6 +171,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), "outer edit", snapshot.FileFormat)
 		);
 
+		Assert.IsNotNull(replaced.StoreResult);
 		Assert.AreEqual(DocumentMutationOutcome.Changed, replaced.StoreResult.Outcome);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, replaced.ViewSynchronization.Outcome);
 		Assert.AreEqual("outer edit", fixture.View.Text);

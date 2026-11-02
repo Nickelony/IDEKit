@@ -158,5 +158,5 @@ public sealed class LanguageServerFeatureProviderEventDocumentIdTests
 		Assert.HasCount(1, diagnostics);
 	}
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

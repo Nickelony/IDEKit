@@ -417,5 +417,5 @@ public sealed class LanguageServerFeatureProviderDocumentSynchronizationTests
 		Assert.AreEqual(didCloseCountBeforeReopen + 1, client.GetSentMethodCount("textDocument/didClose"));
 	}
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

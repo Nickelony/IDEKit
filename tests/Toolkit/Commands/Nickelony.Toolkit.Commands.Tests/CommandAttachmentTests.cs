@@ -44,6 +44,6 @@ public sealed class CommandAttachmentTests
 		var second = new CommandAttachment("a.bin", "application/octet-stream", data);
 
 		Assert.AreNotEqual(first, second);
-		Assert.AreEqual(first, first);
+		Assert.IsTrue(first.Equals(first));
 	}
 }

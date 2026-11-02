@@ -117,5 +117,5 @@ public sealed class LanguageServerFeatureProviderConstructionTests
 		Assert.AreEqual(content, textDocument.GetProperty("text").GetString());
 	}
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

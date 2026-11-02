@@ -998,5 +998,5 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 		Assert.AreEqual(LanguageServerFeatureProviderState.Ready, provider.State);
 	}
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

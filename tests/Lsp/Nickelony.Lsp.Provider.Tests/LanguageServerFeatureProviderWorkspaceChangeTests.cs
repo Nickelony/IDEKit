@@ -338,5 +338,5 @@ public sealed class LanguageServerFeatureProviderWorkspaceChangeTests
 		}
 	}
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

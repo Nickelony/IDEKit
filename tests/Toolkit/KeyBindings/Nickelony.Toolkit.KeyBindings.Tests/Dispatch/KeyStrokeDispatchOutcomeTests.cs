@@ -7,9 +7,16 @@ public sealed class KeyStrokeDispatchOutcomeTests
 	[TestMethod]
 	public void Values_AreNotHandledPendingAndDispatchedFromZero()
 	{
-		Assert.AreEqual(0, (int)KeyStrokeDispatchOutcome.NotHandled);
-		Assert.AreEqual(1, (int)KeyStrokeDispatchOutcome.Pending);
-		Assert.AreEqual(2, (int)KeyStrokeDispatchOutcome.Dispatched);
-		Assert.HasCount(3, Enum.GetValues<KeyStrokeDispatchOutcome>());
+		(KeyStrokeDispatchOutcome Outcome, int Value)[] expected =
+		[
+			(KeyStrokeDispatchOutcome.NotHandled, 0),
+			(KeyStrokeDispatchOutcome.Pending, 1),
+			(KeyStrokeDispatchOutcome.Dispatched, 2),
+		];
+
+		foreach ((KeyStrokeDispatchOutcome outcome, int value) in expected)
+			Assert.AreEqual(value, (int)outcome);
+
+		Assert.HasCount(3, Enum.GetNames<KeyStrokeDispatchOutcome>());
 	}
 }

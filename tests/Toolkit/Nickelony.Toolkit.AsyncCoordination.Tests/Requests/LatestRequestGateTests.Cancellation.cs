@@ -218,5 +218,5 @@ public sealed partial class LatestRequestGateTests
 		Assert.IsTrue(firstTokenObservedCancellation);
 	}
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

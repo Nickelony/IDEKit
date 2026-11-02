@@ -1083,5 +1083,5 @@ public sealed class DocumentOperationSchedulerTests
 		return (scheduler.EnqueueLatestUpdateAsync(path, _ => Task.CompletedTask), new WeakReference(path));
 	}
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

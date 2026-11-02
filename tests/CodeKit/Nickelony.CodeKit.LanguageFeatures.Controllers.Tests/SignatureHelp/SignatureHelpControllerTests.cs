@@ -107,12 +107,14 @@ public sealed partial class SignatureHelpControllerTests
 			new SignatureHelpControllerHooks(BuildRequest: null!, ShowSignatureHelp: static (_, _) => { }, DismissSignatureHelp: static () => { })
 		);
 
+		Assert.IsNotNull(requestNull.ParamName);
 		Assert.Contains("BuildRequest", requestNull.ParamName);
 
 		ArgumentNullException showNull = Reject(
 			new SignatureHelpControllerHooks(BuildRequest: static (_, _) => null, ShowSignatureHelp: null!, DismissSignatureHelp: static () => { })
 		);
 
+		Assert.IsNotNull(showNull.ParamName);
 		Assert.Contains("ShowSignatureHelp", showNull.ParamName);
 
 		ArgumentNullException dismissNull = Reject(
@@ -123,6 +125,7 @@ public sealed partial class SignatureHelpControllerTests
 			)
 		);
 
+		Assert.IsNotNull(dismissNull.ParamName);
 		Assert.Contains("DismissSignatureHelp", dismissNull.ParamName);
 
 		string? defaultParamName = Reject(default).ParamName;

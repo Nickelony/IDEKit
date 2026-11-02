@@ -251,5 +251,5 @@ public sealed class LanguageServerFeatureProviderSignatureHelpTests
 		Assert.AreSequenceEqual(["textDocument/didOpen", "textDocument/signatureHelp"], client.GetSentMethodNames());
 	}
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

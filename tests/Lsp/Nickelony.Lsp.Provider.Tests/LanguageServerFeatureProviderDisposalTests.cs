@@ -208,5 +208,5 @@ public sealed class LanguageServerFeatureProviderDisposalTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => provider.GetSemanticTokens(null!));
 	}
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

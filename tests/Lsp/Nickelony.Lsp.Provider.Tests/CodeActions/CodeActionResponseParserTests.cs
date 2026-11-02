@@ -134,6 +134,7 @@ public sealed class CodeActionResponseParserTests
 		Assert.AreEqual("Add semicolon", quickFix.Title);
 		Assert.AreEqual("quickfix", quickFix.Kind);
 		Assert.IsTrue(quickFix.IsPreferred);
+		Assert.IsNotNull(quickFix.Edit);
 		Assert.HasCount(1, quickFix.Edit.DocumentEdits);
 		Assert.AreEqual(targetPath, quickFix.Edit.DocumentEdits[0].DocumentId);
 		Assert.AreEqual(new TextPositionRange(new TextPosition(4, 0), new TextPosition(4, 0)), quickFix.Edit.DocumentEdits[0].TextEdits[0].Range);
@@ -144,6 +145,7 @@ public sealed class CodeActionResponseParserTests
 		Assert.AreEqual("Swap parameters", refactor.Title);
 		Assert.AreEqual("refactor.rewrite", refactor.Kind);
 		Assert.IsFalse(refactor.IsPreferred);
+		Assert.IsNotNull(refactor.Edit);
 		Assert.AreEqual("second", refactor.Edit.DocumentEdits[0].TextEdits[0].NewText);
 	}
 

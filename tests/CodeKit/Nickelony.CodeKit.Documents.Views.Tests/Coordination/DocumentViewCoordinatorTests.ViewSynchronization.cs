@@ -127,6 +127,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			)
 		);
 
+		Assert.IsNotNull(result.StoreResult);
 		Assert.AreEqual(DocumentMutationOutcome.Changed, result.StoreResult.Outcome);
 		Assert.AreEqual(refreshBefore + 1, fixture.View.RefreshCount);
 		Assert.AreEqual("coordinator edit", fixture.View.Text);
@@ -170,6 +171,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			)
 		);
 
+		Assert.IsNotNull(result.StoreResult);
 		Assert.AreEqual(DocumentMutationOutcome.Changed, result.StoreResult.Outcome);
 
 		// A refresh result that is not Refreshed marks the view unsynchronized even when the view
@@ -488,6 +490,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			)
 		);
 
+		Assert.IsNotNull(replaced.StoreResult);
 		Assert.AreEqual(DocumentMutationOutcome.Changed, replaced.StoreResult.Outcome);
 		Assert.AreEqual(refreshBefore + 1, fixture.View.RefreshCount);
 		Assert.AreEqual("after save-as", fixture.View.Text);
@@ -805,6 +808,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			)
 		);
 
+		Assert.IsNotNull(replaced.StoreResult);
 		Assert.AreEqual(DocumentMutationOutcome.Changed, replaced.StoreResult.Outcome);
 		Assert.AreEqual(firstRefreshBefore + 1, fixture.View.RefreshCount);
 		Assert.AreEqual(secondRefreshBefore + 1, secondView.RefreshCount);

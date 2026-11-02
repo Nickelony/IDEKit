@@ -1204,5 +1204,5 @@ public sealed class LanguageServerFeatureProviderLifecycleTests
 		return new WeakReference(target);
 	}
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

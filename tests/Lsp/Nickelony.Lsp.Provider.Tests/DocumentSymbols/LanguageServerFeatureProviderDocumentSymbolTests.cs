@@ -117,5 +117,5 @@ public sealed class LanguageServerFeatureProviderDocumentSymbolTests
 		);
 	}
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

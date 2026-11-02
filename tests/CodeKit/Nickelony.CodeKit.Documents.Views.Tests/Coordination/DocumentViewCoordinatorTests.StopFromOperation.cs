@@ -21,6 +21,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await ReplaceAsync(fixture, snapshot);
 
+		Assert.IsNotNull(replaced.StoreResult);
 		Assert.AreEqual(DocumentMutationOutcome.Changed, replaced.StoreResult.Outcome);
 		Assert.IsNotNull(thrown);
 		Assert.Contains("inside an operation", thrown.Message);
@@ -51,6 +52,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		// The pump thread started before the operation, so the mark reaches it only through the coordinator's dispatch.
 		Assert.AreEqual(fixture.PumpThreadId, actionThreadId);
+		Assert.IsNotNull(replaced.StoreResult);
 		Assert.AreEqual(DocumentMutationOutcome.Changed, replaced.StoreResult.Outcome);
 		Assert.IsNotNull(thrown);
 
@@ -82,6 +84,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		// The call would not deadlock, but the mark follows the work an operation starts, and the contract is never to
 		// request the stop from there.
 		Assert.IsNotNull(thrown);
+		Assert.IsNotNull(replaced.StoreResult);
 		Assert.AreEqual(DocumentMutationOutcome.Changed, replaced.StoreResult.Outcome);
 
 		await fixture.Coordinator.StopAsync();

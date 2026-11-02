@@ -1518,5 +1518,5 @@ public sealed class FileWatcherTests
 		public override void Send(SendOrPostCallback d, object? state) => d(state);
 	}
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

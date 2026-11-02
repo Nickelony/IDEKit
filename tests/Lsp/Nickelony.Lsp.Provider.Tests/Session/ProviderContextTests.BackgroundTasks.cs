@@ -154,5 +154,5 @@ public sealed partial class ProviderContextTests
 			Assert.Fail($"Expected a log entry for '{operationName}'. Captured: {string.Join(Environment.NewLine, logger.Logs)}");
 	}
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

@@ -78,10 +78,10 @@ internal sealed partial class SampleProjectDiagnostics : IDisposable
 	private Task<IReadOnlyDictionary<string, IReadOnlyList<Diagnostic>>> AnalyzeAsync(CancellationToken cancellationToken)
 	{
 		IReadOnlyDictionary<string, string> editorTexts = _captureEditorTexts();
-		return Task.Run(() => Scan(editorTexts, cancellationToken), cancellationToken);
+		return Task.Run<IReadOnlyDictionary<string, IReadOnlyList<Diagnostic>>>(() => Scan(editorTexts, cancellationToken), cancellationToken);
 	}
 
-	private IReadOnlyDictionary<string, IReadOnlyList<Diagnostic>> Scan(
+	private Dictionary<string, IReadOnlyList<Diagnostic>> Scan(
 		IReadOnlyDictionary<string, string> editorTexts,
 		CancellationToken cancellationToken
 	)
@@ -95,7 +95,7 @@ internal sealed partial class SampleProjectDiagnostics : IDisposable
 			if ((editorTexts.TryGetValue(path, out string? text) ? text : ReadFile(path)) is not { } content)
 				continue;
 
-			IReadOnlyList<Diagnostic> markers = FindMarkers(content);
+			List<Diagnostic> markers = FindMarkers(content);
 
 			if (markers.Count > 0)
 				result[path] = markers;

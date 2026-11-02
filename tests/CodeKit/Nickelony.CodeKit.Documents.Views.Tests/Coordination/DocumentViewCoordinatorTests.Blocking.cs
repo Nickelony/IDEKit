@@ -215,6 +215,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			)
 		);
 
+		Assert.IsNotNull(replaced.StoreResult);
 		Assert.AreEqual(DocumentMutationOutcome.Changed, replaced.StoreResult.Outcome);
 		Assert.AreEqual(1, lateView.RefreshCount);
 		Assert.AreEqual("after move", lateView.Text);
@@ -563,8 +564,9 @@ public sealed partial class DocumentViewCoordinatorTests
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Deleted, result.StoreResult?.Outcome);
-		Assert.HasCount(2, result.StoreResult?.Snapshots);
+		Assert.IsNotNull(result.StoreResult);
+		Assert.AreEqual(DocumentDirectoryDeleteOutcome.Deleted, result.StoreResult.Outcome);
+		Assert.HasCount(2, result.StoreResult.Snapshots);
 		Assert.AreEqual(1, fixture.View.CloseCount);
 		Assert.AreEqual(1, secondView.CloseCount);
 		Assert.IsFalse(Directory.Exists(fixture.DirectoryPath));
@@ -599,5 +601,5 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.AreEqual(1, fixture.View.CloseCount);
 	}
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

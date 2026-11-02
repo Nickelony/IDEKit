@@ -64,5 +64,5 @@ public sealed partial class CompletionItemTests
 		Assert.IsTrue(stampedItem.IsPreselected);
 	}
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

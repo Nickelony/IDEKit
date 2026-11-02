@@ -687,6 +687,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			)
 		);
 
+		Assert.IsNotNull(replaced.StoreResult);
 		Assert.AreEqual(DocumentMutationOutcome.Changed, replaced.StoreResult.Outcome);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, replaced.ViewSynchronization.Outcome);
 		Assert.AreEqual("deferred edit", fixture.View.Text);

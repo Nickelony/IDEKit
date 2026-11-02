@@ -42,6 +42,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			new DocumentReplaceRequest(opened.Identity, "edited", opened.FileFormat)
 		);
 
+		Assert.IsNotNull(replaced.StoreResult);
 		DocumentSnapshot edited = replaced.StoreResult.Snapshot!;
 
 		DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> renamed = await fixture.Coordinator.RenameAsync(
@@ -74,6 +75,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			new DocumentReplaceRequest(opened.Identity, "initial", opened.FileFormat)
 		);
 
+		Assert.IsNotNull(replaced.StoreResult);
 		DocumentSnapshot current = replaced.StoreResult.Snapshot!;
 
 		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> committed = await fixture.Coordinator.CommitAsync(
@@ -259,6 +261,8 @@ public sealed partial class DocumentViewCoordinatorTests
 		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await fixture.Coordinator.ReplaceAsync(
 			new DocumentReplaceRequest(opened.Identity, "edited", opened.FileFormat)
 		);
+
+		Assert.IsNotNull(replaced.StoreResult);
 
 		List<string> changes = RecordChanges(fixture.Coordinator);
 

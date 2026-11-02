@@ -660,5 +660,5 @@ public sealed class LanguageServerFeatureProviderCodeActionResolveTests
 		}
 	}
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

@@ -455,7 +455,7 @@ public sealed class TextMateColorizerTests
 #if AVALONIAEDIT
 		=> Dispatcher.UIThread.InvokeAsync(static () => { }, DispatcherPriority.Background);
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 #else
 		=>
 		Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => { }));

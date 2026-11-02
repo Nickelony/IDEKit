@@ -860,5 +860,5 @@ public sealed class FileSnapshotTrackerTests
 	private static FileChange GetChange(FileChangeBatch batch, string filePath) =>
 		batch.Entries.First(change => string.Equals(change.Path, filePath, StringComparison.OrdinalIgnoreCase));
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

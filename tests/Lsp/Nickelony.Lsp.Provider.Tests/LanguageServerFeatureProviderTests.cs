@@ -913,5 +913,5 @@ public sealed class LanguageServerFeatureProviderTests
 	private static DiagnosticPayload CreateDiagnosticPayload(Protocol.DiagnosticSeverity severity, string message) =>
 		new(Range: new RangePayload(new PositionPayload(0, 0), new PositionPayload(0, 1)), severity, message, Source: "test", Code: null);
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

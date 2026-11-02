@@ -533,7 +533,7 @@ public sealed partial class FileReloadCoordinatorTests
 	private static DocumentReloadResult CreateReloadResult(string filePath, DocumentReloadOutcome outcome) =>
 		new(outcome, new(new DocumentKey(Guid.NewGuid()), filePath, 0), null);
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	// Tracks every path except the one named untracked, so the coordinator reloads what a test queues.
 	private sealed class TrackingReader(DocumentStoreOptions options, string? untracked = null) : IDocumentReader

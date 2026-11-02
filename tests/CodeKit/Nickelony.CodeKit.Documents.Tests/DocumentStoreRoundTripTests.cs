@@ -97,5 +97,5 @@ public sealed class DocumentStoreRoundTripTests
 		Assert.AreEqual(second.DocumentKey, movedSecond!.DocumentKey);
 	}
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

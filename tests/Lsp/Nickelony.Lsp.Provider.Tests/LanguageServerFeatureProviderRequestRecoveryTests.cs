@@ -223,5 +223,5 @@ public sealed class LanguageServerFeatureProviderRequestRecoveryTests
 		Assert.AreEqual(3, client.StartCallCount);
 	}
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

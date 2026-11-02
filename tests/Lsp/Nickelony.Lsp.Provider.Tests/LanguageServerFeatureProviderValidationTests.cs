@@ -216,5 +216,5 @@ public sealed class LanguageServerFeatureProviderValidationTests
 		Assert.IsEmpty(client.GetSentMethodNames());
 	}
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

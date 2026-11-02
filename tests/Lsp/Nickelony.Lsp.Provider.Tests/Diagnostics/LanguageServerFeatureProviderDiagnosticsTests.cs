@@ -438,5 +438,5 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 	private static DocumentDiagnosticReportResponse CreateUnchangedReport(string resultId) =>
 		new(DocumentDiagnosticReportResponse.UnchangedKind, resultId, null);
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

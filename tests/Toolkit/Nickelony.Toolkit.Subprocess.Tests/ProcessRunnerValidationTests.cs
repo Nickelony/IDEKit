@@ -136,5 +136,5 @@ public sealed class ProcessRunnerValidationTests
 		Assert.AreEqual(0, handleFactory.CreateCalls, "The request was rejected only after the process was launched.");
 	}
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

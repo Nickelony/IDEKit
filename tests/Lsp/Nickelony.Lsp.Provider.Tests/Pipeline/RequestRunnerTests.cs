@@ -887,5 +887,5 @@ public sealed class RequestRunnerTests
 		return (Exception)Activator.CreateInstance(failure)!;
 	}
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

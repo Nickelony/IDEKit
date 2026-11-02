@@ -40,8 +40,8 @@ public sealed class AutoClosingOptionsTests
 		string expectedBracketPreset = new(['"', '\'', '`', ';', ':', '.', ',', '=', '}', ']', ')', '>']);
 		string expectedQuotePreset = new([';', ':', '.', ',', '=', '}', ']', ')', '>']);
 
-		Assert.AreEqual(AutoClosingOptions.DefaultBracketAutoCloseBefore, expectedBracketPreset);
-		Assert.AreEqual(AutoClosingOptions.DefaultQuoteAutoCloseBefore, expectedQuotePreset);
+		Assert.AreEqual(expectedBracketPreset, AutoClosingOptions.DefaultBracketAutoCloseBefore);
+		Assert.AreEqual(expectedQuotePreset, AutoClosingOptions.DefaultQuoteAutoCloseBefore);
 	}
 
 	[TestMethod]

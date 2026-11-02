@@ -478,5 +478,5 @@ public sealed class ProcessRunnerRealProcessTests
 		return filePath;
 	}
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

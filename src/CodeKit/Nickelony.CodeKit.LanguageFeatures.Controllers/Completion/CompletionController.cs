@@ -157,7 +157,7 @@ public sealed partial class CompletionController : IDisposable
 	public void ScheduleRequest() => ScheduleRequest(isForTypedWord: false);
 
 	/// <summary>
-	/// Cancels the debounced completion request scheduled by <see cref="ScheduleRequest"/>, if one is pending; the in-flight provider request
+	/// Cancels the debounced completion request scheduled by <see cref="ScheduleRequest()"/>, if one is pending; the in-flight provider request
 	/// is not affected, so use <see cref="CancelInFlightRequest"/> or <see cref="InvalidateRequests"/> for that.
 	/// </summary>
 	public void CancelScheduledRequest() => _gate.CancelScheduledRequest();
@@ -192,7 +192,7 @@ public sealed partial class CompletionController : IDisposable
 	/// <remarks>
 	/// <para>
 	/// The request carries a snapshot of the document and the caret taken when the call starts. Starting a request cancels the previous request's
-	/// token and the request <see cref="ScheduleRequest"/> armed, so a scheduled word request never supersedes it later. A result that completes
+	/// token and the request <see cref="ScheduleRequest()"/> armed, so a scheduled word request never supersedes it later. A result that completes
 	/// after a newer request started, after <see cref="CancelInFlightRequest"/> or <see cref="InvalidateRequests"/> was called, or after the host
 	/// context version changed, is discarded even when the provider ignored the token.
 	/// </para>

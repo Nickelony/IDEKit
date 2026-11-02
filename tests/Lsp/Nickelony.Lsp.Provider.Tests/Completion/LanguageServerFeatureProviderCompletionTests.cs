@@ -658,7 +658,7 @@ public sealed class LanguageServerFeatureProviderCompletionTests
 
 		IReadOnlyList<CompletionItem> items = await provider.GetCompletionItemsAsync(
 			new CompletionRequest(TestPaths.Script("test.test"), "spa", 3),
-			TestContext!.CancellationToken
+			TestContext.CancellationToken
 		);
 
 		Assert.IsTrue(items[0].CanResolve);
@@ -691,7 +691,7 @@ public sealed class LanguageServerFeatureProviderCompletionTests
 
 		IReadOnlyList<CompletionItem> items = await provider.GetCompletionItemsAsync(
 			new CompletionRequest(TestPaths.Script("test.test"), "spa", 3),
-			TestContext!.CancellationToken
+			TestContext.CancellationToken
 		);
 
 		Assert.IsTrue(items[0].CanResolve);
@@ -714,5 +714,5 @@ public sealed class LanguageServerFeatureProviderCompletionTests
 		Assert.IsNull(resolvedItem.Documentation);
 	}
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

@@ -289,5 +289,5 @@ public sealed class LanguageServerFeatureProviderRenameTests
 		Assert.IsTrue(await client.WaitForMethodCountAsync(LspMethodNames.DidOpen, expectedCount: 1, s_waitTimeout));
 	}
 
-	public TestContext? TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }
