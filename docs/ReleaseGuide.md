@@ -1,0 +1,33 @@
+# Releasing the packages
+
+A release gives every package one version, moves the public API baselines into their shipped files, packs the
+packages into a local feed and checks what the packs contain. The steps run in this order, because each one reads the
+result of the step before it.
+
+1. **Choose the version.** Set `VersionPrefix` and `VersionSuffix` in
+   [`Directory.Build.props`](https://github.com/Nickelony/Toolkit/blob/main/Directory.Build.props). Every package
+   takes that one version and depends on the others at exactly that version, as the
+   [versions section](ArchitectureGuide.md#versions) says. The classes of the
+   [evolution table](ArchitectureGuide.md#evolution-after-publication) decide whether the number is a major, a
+   minor or a patch.
+2. **Ship the baselines.** In each library project, move the entries of `PublicAPI.Unshipped.txt` into
+   `PublicAPI.Shipped.txt` and leave the unshipped file with only its `#nullable enable` header. From then on, a
+   removed or changed member shows as a `*REMOVED*` line in review, and the build reports an unlisted public member
+   as RS0016 or RS0017.
+3. **Build and test.** Run `dotnet build .\Nickelony.slnx` and `dotnet test .\Nickelony.slnx`. The restore must
+   report no NU1901 to NU1904 finding, because `Directory.Build.props` audits the transitive graph at every level.
+4. **Repack the feed.** Delete the `.nupkg` and `.snupkg` files of `artifacts\packages`, then pack the solution into
+   it. A file of an older version left in the folder stays a candidate for a host that restores from the feed.
+
+   ```powershell
+   dotnet pack .\Nickelony.slnx -c Release -o artifacts\packages
+   ```
+
+5. **Spot-check the packs.** Open the nuspec of one package of each family and one package of each editor engine.
+   Each in-repo dependency is the exact range `[version]`, each editor engine, Markdig and TextMateSharp is
+   a range that stops below the next major, and the README and the icon are in the package. Then add the feed as a
+   package source of a host, restore and build it.
+
+`PackedDependencyGuardTests` packs three packages into a temporary folder on every run and reads the same ranges, so
+step 5 repeats that check on the packages that ship. The documentation site rebuilds when a push to `main` changes
+`docs/`, `src/`, `shared/`, `icons/` or `Directory.Build.props`.

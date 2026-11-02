@@ -198,8 +198,9 @@ framework and the LSP client. Both speak the message types of `Nickelony.Lsp.Pro
 - .NET 8. The packages whose id ends in `.Wpf` target `net8.0-windows`, and every other package, the `.Avalonia`
   ones included, targets `net8.0`.
 - The `.Avalonia` packages need Avalonia 12, and the `Nickelony.CodeKit.*.Avalonia` ones also need
-  `Avalonia.AvaloniaEdit` 12. [`Directory.Packages.props`](Directory.Packages.props) holds the minimum versions they are
-  built and tested against, and a host on another Avalonia major is not supported.
+  `Avalonia.AvaloniaEdit` 12. [`Directory.Packages.props`](Directory.Packages.props) holds the range of each: the lowest
+  version they are built and tested against, up to but not including the next major, so a host on another Avalonia major
+  is not supported.
 - The **Lua** package additionally needs the `lua-language-server` executable at runtime
   (download from the [LuaLS releases](https://github.com/LuaLS/lua-language-server/releases)).
 - The **Roslyn** package needs the `roslyn-language-server`

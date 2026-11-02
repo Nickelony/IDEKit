@@ -17,7 +17,7 @@
 		<Authors Condition="'$(Authors)' == ''">Kewin Kupilas</Authors>
 		<RepositoryUrl Condition="'$(RepositoryUrl)' == ''">https://github.com/Nickelony/Toolkit</RepositoryUrl>
 		<RepositoryType Condition="'$(RepositoryType)' == ''">git</RepositoryType>
-		<PackageProjectUrl Condition="'$(PackageProjectUrl)' == ''">https://github.com/Nickelony/Toolkit</PackageProjectUrl>
+		<PackageProjectUrl Condition="'$(PackageProjectUrl)' == ''">https://nickelony.github.io/Toolkit/</PackageProjectUrl>
 		<DebugType Condition="'$(DebugType)' == ''">portable</DebugType>
 		<DebugSymbols Condition="'$(DebugSymbols)' == ''">true</DebugSymbols>
 		<IncludeSymbols Condition="'$(IncludeSymbols)' == ''">true</IncludeSymbols>

@@ -7,6 +7,8 @@ on:
       - 'docs/**'
       - 'src/**'
       - 'shared/**'
+      - 'icons/**'
+      - 'Directory.Build.props'
       - '.config/dotnet-tools.json'
       - '.github/workflows/docs.yml'
   workflow_dispatch:

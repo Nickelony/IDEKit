@@ -420,7 +420,11 @@ additive ones, and a patch version holds the fixes that the table classes as a p
   takes an unused id of the block of its package.
 - **Dependencies.** A dependency whose types appear in the public surface of a package, such as an editor engine,
   the logging abstractions or `System.Text.Json`, moves to a new major version only with a major version of the
-  package, because a host compiled against the old types fails to bind.
+  package, because a host compiled against the old types fails to bind. The editor engines, Markdig and
+  TextMateSharp state a range that stops below the next major, so a restore never picks one for a host; the
+  logging abstractions and `System.Text.Json` state a floor only, because they follow the runtime of the host and
+  a cap would turn away a host on a newer one. `Directory.Packages.props` states each range once, and
+  `PackedDependencyGuardTests` reads them back from the nuspec of packed packages.
 - **Retirement.** A member leaves the surface in two steps: a minor release marks it `[Obsolete]` and names its
   replacement, and the next major release deletes it.
 

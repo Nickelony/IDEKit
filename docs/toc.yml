@@ -50,6 +50,8 @@
   items:
     - name: Overview
       href: ArchitectureGuide.md
+    - name: Releasing
+      href: ReleaseGuide.md
     - name: Editor bindings
       href: EditorBindingGuide.md
     - name: Editor sharing

@@ -205,22 +205,6 @@ and the contract suites test product types.
 
 Done when each guard above fails on a planted violation and passes on the tree.
 
-### REPO-34 - Document the release steps and decide the external dependency ranges
-**P4 · docs**
-
-- No page lists the steps of a release: the version, the move of each `PublicAPI.Unshipped.txt` into its shipped file,
-  the repack of the feed and the spot-check. Write them on one page of `docs/`.
-- The guard of `PinProjectReferenceVersions` reads the build target and never a package, so the exact in-repo range of a
-  packed package is unproven. Pack one package in a test and read the dependency ranges of its nuspec.
-- The packages state a floor-only range for `TextMateSharp`, `Markdig` and `Avalonia`, so a restore may pick a later major
-  whose types differ. Decide a bounded range for each before the first release, because narrowing a range later turns away
-  the hosts that already took a newer major.
-- `PackageProjectUrl` names the repository and no package metadata links the documentation site. Link the site, and run
-  `.github/workflows/docs.yml` on a change of `icons/**`, which `docs/docfx.json` copies, and of `Directory.Build.props`.
-
-Done when the release page exists, a test reads the ranges of a packed package, each external range is decided and
-stated once, and the package metadata links the site.
-
 ### REPO-35 - Add the pointers, checklists and sub-headings that the guides lack
 **P4 · docs**
 
