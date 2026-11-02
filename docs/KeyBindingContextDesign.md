@@ -75,7 +75,9 @@ Both claims stay in the map: the token probe finds the override in its own conte
 dispatches in every other context. The reverse is refused: an always-active override never displaces a context-scoped binding,
 because that binding's command would become unreachable in its own context.
 
-`IsChordPrefix(chord, token, predicate)` uses the same two buckets.
+`IsChordPrefix(chord, token, predicate)` uses the same two buckets, except that it does not offer the
+predicate an always-active command whose every chord under the prefix the token's context claims, because
+that chord resolves to the command of the context.
 
 ## 3. API surface
 
@@ -236,6 +238,9 @@ internal `BindingClaimRules` helper. These internal pieces carry the rule:
   keyed by `(declaringContext, prefix)` for every strict prefix of every dispatching chord, and its value
   lists each command that owns a chord under the prefix once, so `IsChordPrefix(chord, token, predicate)` is
   the same two probes as the lookup, each followed by a walk of the bucket.
+- `PublishedSnapshot.ShadowedCommandsByChordPrefix` has the same key and lists, per context and prefix, the
+  always-active commands whose every chord under the prefix that context claims. The walk of the
+  always-active bucket skips them.
 - `KeyBindingConflictDetector.Analyze` compares only co-active bindings: exact collisions are probed in the
   proposal's own context and in the always-active context, and `HasPrefixRelationship` considers only
   chords whose context is co-active with the proposal's.

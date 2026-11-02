@@ -18,17 +18,20 @@ internal sealed class PublishedSnapshot
 	/// <param name="bindingsByCommand">The bindings that dispatch per command, in stored order.</param>
 	/// <param name="commandsByChord">The command a context-and-chord resolves to.</param>
 	/// <param name="commandsByChordPrefix">The commands whose dispatching chords start with each strict prefix, per context.</param>
+	/// <param name="shadowedCommandsByChordPrefix">The always-active commands that a context cannot reach under each strict prefix.</param>
 	/// <param name="contextScopedChords">Every chord bound in a context other than the always-active one.</param>
 	internal PublishedSnapshot(
 		FrozenDictionary<string, ImmutableArray<KeyChord>> bindingsByCommand,
 		FrozenDictionary<ContextChord, string> commandsByChord,
 		FrozenDictionary<ContextChord, ImmutableArray<string>> commandsByChordPrefix,
+		FrozenDictionary<ContextChord, ImmutableArray<string>> shadowedCommandsByChordPrefix,
 		FrozenSet<KeyChord> contextScopedChords
 	)
 	{
 		BindingsByCommand = bindingsByCommand;
 		CommandsByChord = commandsByChord;
 		CommandsByChordPrefix = commandsByChordPrefix;
+		ShadowedCommandsByChordPrefix = shadowedCommandsByChordPrefix;
 		ContextScopedChords = contextScopedChords;
 		DisplayTextByCommand = FrozenDictionary<string, string>.Empty;
 	}
@@ -56,17 +59,45 @@ internal sealed class PublishedSnapshot
 	/// </remarks>
 	internal FrozenDictionary<string, string> DisplayTextByCommand { get; private init; }
 
-	/// <summary>Determines whether a predicate accepts a command whose dispatching chord starts with a prefix in one context.</summary>
-	/// <param name="prefix">The strict prefix and the context of the chords that start with it.</param>
+	/// <summary>The always-active commands that a context cannot reach under a prefix, per context and prefix.</summary>
+	/// <remarks>
+	/// A key is a strict prefix together with a context. Its value lists each always-active command whose every chord under the prefix is
+	/// claimed in that context by another command, so a probe in that context leaves the command out of the always-active bucket.
+	/// </remarks>
+	internal FrozenDictionary<ContextChord, ImmutableArray<string>> ShadowedCommandsByChordPrefix { get; }
+
+	/// <summary>Determines whether a predicate accepts a command that can complete a prefix in a context.</summary>
+	/// <param name="context">The active context token, or <see langword="null"/> for the always-active context.</param>
+	/// <param name="prefix">The strict prefix to complete.</param>
 	/// <param name="commandPredicate">Decides whether a command counts, from its id; it is called once per command, until it accepts one.</param>
 	/// <returns><see langword="true"/> when the predicate accepts such a command; otherwise, <see langword="false"/>.</returns>
-	internal bool AcceptsCommandUnderPrefix(ContextChord prefix, Func<string, bool> commandPredicate)
+	/// <remarks>
+	/// The commands of the context are offered first, then the always-active commands that the context does not shadow, because a shadowed
+	/// chord resolves to the command of the context and no stroke completes it for the always-active one.
+	/// </remarks>
+	internal bool AcceptsCommandUnderPrefix(string? context, KeyChord prefix, Func<string, bool> commandPredicate)
+	{
+		if (AcceptsCommand(new ContextChord(context, prefix), shadowed: default, commandPredicate))
+			return true;
+
+		if (context is null)
+			return false;
+
+		ShadowedCommandsByChordPrefix.TryGetValue(new ContextChord(context, prefix), out ImmutableArray<string> shadowed);
+
+		return AcceptsCommand(new ContextChord(ContextChord.Always, prefix), shadowed, commandPredicate);
+	}
+
+	private bool AcceptsCommand(ContextChord prefix, ImmutableArray<string> shadowed, Func<string, bool> commandPredicate)
 	{
 		if (!CommandsByChordPrefix.TryGetValue(prefix, out ImmutableArray<string> commands))
 			return false;
 
 		foreach (string commandId in commands)
 		{
+			if (!shadowed.IsDefaultOrEmpty && shadowed.Contains(commandId, StringComparer.Ordinal))
+				continue;
+
 			if (commandPredicate(commandId))
 				return true;
 		}
@@ -118,7 +149,7 @@ internal sealed class PublishedSnapshot
 				displayTextByCommand[entry.Key] = string.Join(" / ", entry.Value.Select(binding => formatter.GetDisplayText(binding)));
 		}
 
-		return new PublishedSnapshot(BindingsByCommand, CommandsByChord, CommandsByChordPrefix, ContextScopedChords)
+		return new PublishedSnapshot(BindingsByCommand, CommandsByChord, CommandsByChordPrefix, ShadowedCommandsByChordPrefix, ContextScopedChords)
 		{
 			DisplayTextByCommand = displayTextByCommand.ToFrozenDictionary(StringComparer.Ordinal),
 		};

@@ -142,8 +142,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 
 		PublishedSnapshot published = _published;
 
-		return published.AcceptsCommandUnderPrefix(new ContextChord(context, keyChord), commandPredicate)
-			|| (context is not null && published.AcceptsCommandUnderPrefix(new ContextChord(ContextChord.Always, keyChord), commandPredicate));
+		return published.AcceptsCommandUnderPrefix(context, keyChord, commandPredicate);
 	}
 
 	/// <inheritdoc cref="IKeyBindingService.Contexts"/>

@@ -250,9 +250,69 @@ internal sealed partial class KeyBindingMapBuilder
 				bindingsByCommand: bindingsByCommand.ToFrozenDictionary(StringComparer.Ordinal),
 				commandsByChord: commandsByChord.ToFrozenDictionary(),
 				commandsByChordPrefix: commandsByChordPrefix.ToFrozenDictionary(entry => entry.Key, entry => entry.Value.ToImmutableArray()),
+				shadowedCommandsByChordPrefix: FindShadowedAlwaysActiveCommands(commandsByChord),
 				contextScopedChords: contextScopedChords.ToFrozenSet()
 			)
 		);
+	}
+
+	/// <summary>Finds, per context and strict prefix, the always-active commands whose every chord under the prefix a context claims.</summary>
+	/// <param name="commandsByChord">The command each context-and-chord resolves to.</param>
+	/// <returns>The shadowed commands, keyed by the context and the prefix.</returns>
+	/// <remarks>
+	/// A chord that a context claims resolves to the command of the context, so the always-active command that owns the same chord cannot
+	/// complete a prefix there. A command with another chord under the prefix that the context leaves alone stays reachable.
+	/// </remarks>
+	private static FrozenDictionary<ContextChord, ImmutableArray<string>> FindShadowedAlwaysActiveCommands(
+		Dictionary<ContextChord, string> commandsByChord
+	)
+	{
+		var shadowingContexts = new Dictionary<KeyChord, List<string>>();
+		var contexts = new HashSet<string>(StringComparer.Ordinal);
+
+		foreach (ContextChord claim in commandsByChord.Keys)
+		{
+			if (claim.Context is null || !commandsByChord.ContainsKey(new ContextChord(ContextChord.Always, claim.Chord)))
+				continue;
+
+			if (!shadowingContexts.TryGetValue(claim.Chord, out List<string>? chordContexts))
+			{
+				chordContexts = [];
+				shadowingContexts.Add(claim.Chord, chordContexts);
+			}
+
+			chordContexts.Add(claim.Context);
+			contexts.Add(claim.Context);
+		}
+
+		if (contexts.Count == 0)
+			return FrozenDictionary<ContextChord, ImmutableArray<string>>.Empty;
+
+		var shadowed = new HashSet<(ContextChord Prefix, string Owner)>();
+		var reachable = new HashSet<(ContextChord Prefix, string Owner)>();
+
+		foreach ((ContextChord claim, string owner) in commandsByChord)
+		{
+			if (claim.Context is not null)
+				continue;
+
+			shadowingContexts.TryGetValue(claim.Chord, out List<string>? chordContexts);
+
+			foreach (KeyChord prefix in BindingClaimRules.GetStrictPrefixes(claim.Chord))
+			{
+				foreach (string context in contexts)
+				{
+					bool isShadowedHere = chordContexts is not null && chordContexts.Contains(context, StringComparer.Ordinal);
+
+					(isShadowedHere ? shadowed : reachable).Add((new ContextChord(context, prefix), owner));
+				}
+			}
+		}
+
+		return shadowed
+			.Where(entry => !reachable.Contains(entry))
+			.GroupBy(entry => entry.Prefix)
+			.ToFrozenDictionary(group => group.Key, group => group.Select(entry => entry.Owner).ToImmutableArray());
 	}
 
 	private string DescribeChord(KeyChord chord) => _displayTextFormatter.GetDisplayText(chord);

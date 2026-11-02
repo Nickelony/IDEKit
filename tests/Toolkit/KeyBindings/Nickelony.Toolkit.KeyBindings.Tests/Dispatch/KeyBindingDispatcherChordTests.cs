@@ -317,4 +317,42 @@ public sealed class KeyBindingDispatcherChordTests
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.Dispatch(Ctrl(KeyCode.K), TextureContext));
 		Assert.IsTrue(dispatcher.HasPendingChord);
 	}
+
+	[TestMethod]
+	public void Dispatch_FirstStrokeOfAChordThatAContextOverrideShadows_WhenTheOverridingCommandCannotRun_ReportsNotHandled()
+	{
+		// The geometry override takes the always-active chord of SaveAll, so SaveAll is unreachable in geometry
+		// and cannot keep the first stroke pending for a completion that resolves to Find.
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(
+			CreateShadowedChordService(),
+			canRun: command => command == TestCommand.SaveAll
+		);
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, dispatcher.Dispatch(Ctrl(KeyCode.K), GeometryContext));
+		Assert.IsFalse(dispatcher.HasPendingChord);
+		Assert.IsEmpty(ran);
+	}
+
+	[TestMethod]
+	public void Dispatch_ChordThatAContextOverrideShadows_InAnotherContext_StillRunsTheAlwaysActiveCommand()
+	{
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(
+			CreateShadowedChordService(),
+			canRun: command => command == TestCommand.SaveAll
+		);
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.Dispatch(Ctrl(KeyCode.K), TextureContext));
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.Dispatch(Ctrl(KeyCode.S), TextureContext));
+		Assert.AreEqual(TestCommand.SaveAll, ran[0]);
+	}
+
+	[TestMethod]
+	public void Dispatch_ChordThatAContextOverrideShadows_WhenTheOverridingCommandCanRun_RunsIt()
+	{
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateShadowedChordService());
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.Dispatch(Ctrl(KeyCode.K), GeometryContext));
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.Dispatch(Ctrl(KeyCode.S), GeometryContext));
+		Assert.AreEqual(TestCommand.Find, ran[0]);
+	}
 }

@@ -1950,17 +1950,6 @@ stroke. Decide whether a host needs it; then support it or state the rule and it
 
 Done when `KeyChord` either accepts a repeated stroke, covered by a dispatch test, or documents why it refuses one.
 
-### KEYS-45 - A shadowed always-active command keeps a chord prefix pending
-**P3 · bug**
-
-A context-scoped override can shadow a remappable always-active default of the same multi-stroke chord. The always-active
-bucket of `PublishedSnapshot.CommandsByChordPrefix` still lists the shadowed command, so in that context `IsChordPrefix`
-reports the first stroke as a prefix when the shadowed command can execute, while the completed chord resolves to the
-override, which may not. The first stroke is then buffered and the completing stroke reports `NotHandled`. Leave out of
-the always-active bucket a command whose chord the probed context shadows, or state the limit on `IsChordPrefix`.
-
-Done when a dispatch test with a shadowing override whose command cannot execute leaves the first stroke unconsumed.
-
 ### KEYS-46 - Pin the prefix probe across buckets and overrides
 **P3 · test**
 

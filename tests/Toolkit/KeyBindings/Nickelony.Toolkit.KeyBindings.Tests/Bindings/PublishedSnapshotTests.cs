@@ -20,6 +20,7 @@ public sealed class PublishedSnapshotTests
 		Assert.AreSame(source.CommandsByChord, copy.CommandsByChord);
 		Assert.IsNotEmpty(source.CommandsByChordPrefix);
 		Assert.AreSame(source.CommandsByChordPrefix, copy.CommandsByChordPrefix);
+		Assert.AreSame(source.ShadowedCommandsByChordPrefix, copy.ShadowedCommandsByChordPrefix);
 		Assert.AreSame(source.ContextScopedChords, copy.ContextScopedChords);
 	}
 

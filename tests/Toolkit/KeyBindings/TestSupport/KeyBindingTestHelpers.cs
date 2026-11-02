@@ -251,6 +251,46 @@ internal static class KeyBindingTestHelpers
 	}
 
 	/// <summary>
+	/// Builds a service in which <c>Control+K, Control+S</c> is the always-active chord of SaveAll, and the override of Find, a geometry command,
+	/// takes the same chord, so the chord resolves to Find in geometry and to SaveAll in every other context. SaveAll also owns
+	/// <c>Control+K, Control+T</c> when <paramref name="saveAllKeepsASecondChord"/> is <see langword="true"/>.
+	/// </summary>
+	internal static KeyBindingService CreateShadowedChordService(bool saveAllKeepsASecondChord = false)
+	{
+		var prefix = new KeyStroke(KeyCode.K, KeyModifiers.Control);
+		var shadowedChord = new KeyChord(prefix, new KeyStroke(KeyCode.S, KeyModifiers.Control));
+		var control = (int)KeyModifiers.Control;
+
+		KeyChord[] saveAllChords = saveAllKeepsASecondChord
+			? [shadowedChord, new KeyChord(prefix, new KeyStroke(KeyCode.T, KeyModifiers.Control))]
+			: [shadowedChord];
+
+		var catalog = new KeyBindingCatalog([
+			new KeyBindingDescriptor(TestCommand.SaveAll, KeyBindingRemappingPolicy.Remappable, saveAllChords),
+
+			new KeyBindingDescriptor(
+				TestCommand.Find,
+				KeyBindingRemappingPolicy.Remappable,
+				new KeyStroke(KeyCode.F, KeyModifiers.Control)
+			)
+			{
+				Context = GeometryContext,
+			},
+
+			new KeyBindingDescriptor(
+				TestCommand.Build,
+				KeyBindingRemappingPolicy.Remappable,
+				new KeyStroke(KeyCode.B, KeyModifiers.Control)
+			)
+			{
+				Context = TextureContext,
+			},
+		]);
+
+		return CreateService(CreateChordOverrides(TestCommand.Find, [("K", control), ("S", control)]), catalog: catalog);
+	}
+
+	/// <summary>
 	/// Builds a service that binds a single <c>Control</c>-modified stroke to <see cref="TestCommand.Build"/> in one context, so a context
 	/// that must not steal a chord continuation has something of its own to run.
 	/// </summary>

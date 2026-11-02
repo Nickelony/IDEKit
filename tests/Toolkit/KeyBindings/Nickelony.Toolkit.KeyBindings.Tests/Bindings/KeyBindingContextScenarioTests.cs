@@ -170,6 +170,46 @@ public sealed class KeyBindingContextScenarioTests
 		Assert.IsFalse(service.IsChordPrefix(new KeyChord(ChordPrefix, SaveStroke), GeometryContext, _ => true));
 	}
 
+	[TestMethod]
+	public void IsChordPrefix_AlwaysActiveChordThatAContextOverrideShadows_IsNotOfferedThatCommandInThatContext()
+	{
+		KeyBindingService service = CreateShadowedChordService();
+
+		// SaveAll owns the chord everywhere except geometry, where the override of Find resolves it.
+		Assert.IsFalse(service.IsChordPrefix(ChordPrefix, GeometryContext, command => command == TestCommand.SaveAll));
+		Assert.IsTrue(service.IsChordPrefix(ChordPrefix, GeometryContext, command => command == TestCommand.Find));
+		Assert.IsTrue(service.IsChordPrefix(ChordPrefix, TextureContext, command => command == TestCommand.SaveAll));
+		Assert.IsTrue(service.IsChordPrefix(ChordPrefix, null, command => command == TestCommand.SaveAll));
+	}
+
+	[TestMethod]
+	public void IsChordPrefix_ShadowedCommandWithAnotherChordUnderThePrefix_IsStillOffered()
+	{
+		KeyBindingService service = CreateShadowedChordService(saveAllKeepsASecondChord: true);
+
+		Assert.IsTrue(service.IsChordPrefix(ChordPrefix, GeometryContext, command => command == TestCommand.SaveAll));
+	}
+
+	[TestMethod]
+	public void IsChordPrefix_ShadowedCommand_IsNotOfferedToThePredicate()
+	{
+		KeyBindingService service = CreateShadowedChordService();
+		var offered = new List<string>();
+
+		service.IsChordPrefix(
+			ChordPrefix,
+			GeometryContext,
+
+			command =>
+			{
+				offered.Add(command);
+				return false;
+			}
+		);
+
+		Assert.AreSequenceEqual([TestCommand.Find], offered);
+	}
+
 	// ---- Validation ----
 
 	[TestMethod]

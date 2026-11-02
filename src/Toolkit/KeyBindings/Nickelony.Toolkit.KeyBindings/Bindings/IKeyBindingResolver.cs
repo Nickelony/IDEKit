@@ -42,8 +42,10 @@ public interface IKeyBindingResolver
 	/// <remarks>
 	/// A dispatcher passes the predicate that tells whether a command can run, so a stroke starts or continues a chord only while a command that
 	/// can run is still reachable from it, and a predicate that accepts every command asks about the bindings alone. The probe is scoped exactly like
-	/// <see cref="TryGetCommandId"/>, so a prefix declared only in another context is not reported; a bound chord is never itself reported
-	/// as a prefix, because the catalog and the override validation reject a bound chord that is a strict prefix of a co-active bound chord.
+	/// <see cref="TryGetCommandId"/>, so a prefix declared only in another context is not reported, and an always-active command is not offered
+	/// when <paramref name="context"/> claims every chord of it under the prefix, because those chords resolve to the command of the context.
+	/// A bound chord is never itself reported as a prefix, because the catalog and the override validation reject a bound chord that is a strict
+	/// prefix of a co-active bound chord.
 	/// </remarks>
 	bool IsChordPrefix(KeyChord keyChord, string? context, Func<string, bool> commandPredicate);
 }
