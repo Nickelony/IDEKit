@@ -72,6 +72,10 @@ public sealed class CommandRunner
 	/// handler starts or while it runs.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// Without a dispatcher, the task is already complete when the call returns if the handler never awaits, so a caller that cannot await reads the
+	/// result at once.
+	/// </remarks>
 	public Task<CommandRunResult> RunAsync(CommandRunRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);

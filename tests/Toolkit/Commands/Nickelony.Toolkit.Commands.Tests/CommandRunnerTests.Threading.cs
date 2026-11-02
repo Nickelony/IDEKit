@@ -122,6 +122,46 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
+	public void RunAsync_WithNoDispatcherAndAHandlerThatNeverAwaits_ReturnsACompletedTaskBeforeTheCallEnds()
+	{
+		int runs = 0;
+
+		CommandRunner runner = CreateRunner(
+			null,
+			TestCommands.Parameterless(
+				"view.reset",
+				(_, _) =>
+				{
+					runs++;
+
+					return Task.FromResult(7);
+				}
+			)
+		);
+
+		Task<CommandRunResult> run = runner.RunAsync(TestCommands.Request("view.reset"));
+
+		Assert.IsTrue(run.IsCompleted, "A caller that cannot await reads the result of the run at once.");
+		Assert.AreEqual(1, runs);
+		Assert.AreEqual(CommandRunOutcome.Completed, run.Result.Outcome);
+		Assert.AreEqual("7", run.Result.Value?.GetRawText());
+	}
+
+	[TestMethod]
+	public void RunAsync_WithNoDispatcherAndAHandlerThatThrowsAtOnce_ReturnsACompletedTaskThatHoldsTheException()
+	{
+		var thrown = new InvalidOperationException("The view is gone.");
+
+		CommandRunner runner = CreateRunner(null, TestCommands.Parameterless("view.reset", (_, _) => throw thrown));
+
+		Task<CommandRunResult> run = runner.RunAsync(TestCommands.Request("view.reset"));
+
+		Assert.IsTrue(run.IsCompleted);
+		Assert.AreEqual(CommandRunOutcome.Failed, run.Result.Outcome);
+		Assert.AreSame(thrown, run.Result.Exception);
+	}
+
+	[TestMethod]
 	public async Task RunAsync_FromTheDispatcherThread_RunsInlineWithoutMarshalingOrBlocking()
 	{
 		using var dispatcher = new FakeThreadDispatcher();

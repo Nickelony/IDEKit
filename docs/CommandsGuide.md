@@ -384,7 +384,8 @@ package of the repository takes the dependency.
 - With a dispatcher, the handler starts on the dispatcher thread whichever thread calls, so a bridge can call from
   any thread. The answer is serialized and the undo step closed on that thread too, while the arguments bind on the
   calling thread.
-- Without one, the handler starts on the calling thread.
+- Without one, the handler starts on the calling thread, and the task of `RunAsync` is already complete when a handler
+  that never awaits returns, so a caller that cannot await reads the result at once.
 - A handler continues wherever its own awaits resume.
 - A caller on the dispatcher thread runs inline and must not block that thread on the returned task, because the run may
   need the thread again to close its undo step.
