@@ -367,6 +367,11 @@ fails to build, fails to bind at run time, or sees different behavior, so the cl
 | A new member of a closed enum, which [the growth routes](#growth-routes) define | Breaking |
 | A reordered or renumbered enum member | Breaking |
 | A stricter validation, or a new exception from an existing member | Breaking |
+| A fix that brings behavior to what its documentation states | Patch |
+| A fix of behavior that no documentation states | Breaking |
+
+The fix rows outrank the others, so a fix that throws the exception a member documents is a patch. A contract is what
+the documentation of a member or a guide states, and a test alone does not make one.
 
 A new interface member takes a default implementation, which every target framework of the repository supports;
 where a default cannot be written, the new member goes on a sibling interface that a host opts into.
@@ -403,7 +408,7 @@ decorator or a fake that lacks it stays valid.
 ### Versions
 
 The version number carries the classes of the table: a major version holds breaking changes, a minor version
-additive ones, and a patch version fixes that fall in no class of the table.
+additive ones, and a patch version holds the fixes that the table classes as a patch.
 
 - **Prerelease.** A version with a prerelease suffix carries no compatibility promise.
 - **Lockstep.** Every package ships at one version, and a package depends on another package of the repository at
