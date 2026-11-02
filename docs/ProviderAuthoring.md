@@ -337,8 +337,8 @@ A feature the framework lacks is added to the framework as a slice of the same s
    build a `DocumentRequestDescriptor` (the capability gate and the request), send it through
    `IDocumentRequestPipeline`, and map the response with the parser. The provider exposes it as a public
    member that guards its arguments and passes the call on. A request-to-wire mapping of one
-   statement stays inline in the provider; a longer one is a static `{Feature}RequestConversion` beside the
-   response parser, so the provider reads as a descriptor, a send and a parse.
+   statement stays inline in the provider; a longer one is a static `{Feature}ContextConversion` beside the
+   response parser, as `CompletionContextConversion` is, so the provider reads as a descriptor, a send and a parse.
 
 The pipeline accepts a reference-type or value-type `TResponse`. It classifies the outcome from the
 request rather than the response value, so a value-type response needs no null check. A reference-type

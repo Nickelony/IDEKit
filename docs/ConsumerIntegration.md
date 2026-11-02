@@ -62,7 +62,9 @@ finally
 
 Subscribe and unsubscribe symmetrically when a host owns a longer-lived provider. After
 disposal begins, no new provider callback is admitted; a callback already in progress may
-finish.
+finish. The teardown waits for a running diagnostics or semantic-token handler, because those run on the client's
+server-message dispatcher, until the `DisposeWaitTimeout` budget of the client ends, so a handler that disposes the
+provider posts the disposal to another thread.
 
 ## Events and UI-thread marshaling
 
@@ -75,7 +77,8 @@ A handler can also run on the caller's thread, inside the call. The first reques
 server process before it returns, and a start that fails raises `CapabilitiesChanged` and `StartupFailed` there.
 
 The handlers of one invocation run serially, and a failing handler does not prevent later subscribers
-from running. Marshal to the editor UI dispatcher before touching controls, and treat each payload as
+from running. Two invocations of one event can overlap on different threads, so a handler that shares state
+guards it. Marshal to the editor UI dispatcher before touching controls, and treat each payload as
 an owned immutable snapshot.
 
 Each payload event follows the .NET event pattern (the provider is the sender) and carries one `EventArgs`
@@ -285,7 +288,7 @@ imports the namespaces of the features it uses. `{Engine}` is `Wpf` for WPF or `
 | Fuzzy matching and word matching | `Nickelony.Toolkit.FuzzyMatching` | `Nickelony.Toolkit.FuzzyMatching` |
 | Latest-wins request gates, request lifetimes, debouncing, the stop gate, callback containment and the UI-dispatcher contract | `Nickelony.Toolkit.AsyncCoordination` | `Nickelony.Toolkit.AsyncCoordination.Requests`, `Nickelony.Toolkit.AsyncCoordination.Threading`, `Nickelony.Toolkit.AsyncCoordination.Callbacks` |
 | Local path normalization and comparison | `Nickelony.Toolkit.LocalPaths` | `Nickelony.Toolkit.LocalPaths` |
-| Quick pick, command palette and quick open | `Nickelony.Toolkit.QuickPick`, and `Nickelony.Toolkit.QuickPick.Wpf` or `Nickelony.Toolkit.QuickPick.Avalonia`; `Nickelony.Toolkit.QuickPick.Files` for the file list, `Nickelony.Toolkit.QuickPick.Commands` for the command mode and `Nickelony.CodeKit.LanguageFeatures.Controllers` for the go to line, open editors and symbol modes | `Nickelony.Toolkit.QuickPick`, `Nickelony.Toolkit.QuickPick.Wpf` or `Nickelony.Toolkit.QuickPick.Avalonia`, `Nickelony.Toolkit.QuickPick.Files`, `Nickelony.Toolkit.QuickPick.Commands` |
+| Quick pick, command palette and quick open | `Nickelony.Toolkit.QuickPick`, and `Nickelony.Toolkit.QuickPick.Wpf` or `Nickelony.Toolkit.QuickPick.Avalonia`; `Nickelony.Toolkit.QuickPick.Files` for the file list, `Nickelony.Toolkit.QuickPick.Commands` for the command mode and `Nickelony.CodeKit.LanguageFeatures.Controllers` for the go to line, open editors and symbol modes | `Nickelony.Toolkit.QuickPick`, `Nickelony.Toolkit.QuickPick.Wpf` or `Nickelony.Toolkit.QuickPick.Avalonia`, `Nickelony.Toolkit.QuickPick.Files`, `Nickelony.Toolkit.QuickPick.Commands`, `Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation`, `Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols` and `Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols` |
 | Editor services, margins and renderers for one control | `Nickelony.CodeKit.Editor.{Engine}` | `Nickelony.CodeKit.Editor.{Engine}.AutoClosing`, `Nickelony.CodeKit.Editor.{Engine}.Bookmarks`, `Nickelony.CodeKit.Editor.{Engine}.Comments`, `Nickelony.CodeKit.Editor.{Engine}.Diagnostics`, `Nickelony.CodeKit.Editor.{Engine}.Editing`, `Nickelony.CodeKit.Editor.{Engine}.Formatting`, `Nickelony.CodeKit.Editor.{Engine}.Highlighting`, `Nickelony.CodeKit.Editor.{Engine}.Media`, `Nickelony.CodeKit.Editor.{Engine}.Indentation`, `Nickelony.CodeKit.Editor.{Engine}.LineStatus`, `Nickelony.CodeKit.Editor.{Engine}.Navigation`, `Nickelony.CodeKit.Editor.{Engine}.Rendering`, `Nickelony.CodeKit.Editor.{Engine}.Text`, `Nickelony.CodeKit.Editor.{Engine}.Threading` |
 | Language-feature contracts and records | `Nickelony.CodeKit.LanguageFeatures` | `Nickelony.CodeKit.LanguageFeatures.Completion`, `Nickelony.CodeKit.LanguageFeatures.Hover`, `Nickelony.CodeKit.LanguageFeatures.SignatureHelp`, `Nickelony.CodeKit.LanguageFeatures.CodeActions`, `Nickelony.CodeKit.LanguageFeatures.Diagnostics`, `Nickelony.CodeKit.LanguageFeatures.DocumentSymbols`, `Nickelony.CodeKit.LanguageFeatures.Editing`, `Nickelony.CodeKit.LanguageFeatures.Formatting`, `Nickelony.CodeKit.LanguageFeatures.Markup`, `Nickelony.CodeKit.LanguageFeatures.Navigation`, `Nickelony.CodeKit.LanguageFeatures.Rename`, `Nickelony.CodeKit.LanguageFeatures.SemanticTokens`, `Nickelony.CodeKit.LanguageFeatures.Synchronization`, `Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols` |
 | Language-feature controllers, completion sessions and snippets | `Nickelony.CodeKit.LanguageFeatures.Controllers` | `Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions`, `Nickelony.CodeKit.LanguageFeatures.Controllers.Completion`, `Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit`, `Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets`, `Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics`, `Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols`, `Nickelony.CodeKit.LanguageFeatures.Controllers.Formatting`, `Nickelony.CodeKit.LanguageFeatures.Controllers.Hover`, `Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation`, `Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens`, `Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp`, `Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols` |

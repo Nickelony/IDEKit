@@ -13,7 +13,8 @@ namespace Nickelony.Repository.Tests;
 /// <summary>
 /// The folders of a package with one namespace depend on each other in one direction, so a package can be read
 /// from the bottom up. The namespace shows no such direction, so the folder graph is the only structure to keep. The package root holds the facade
-/// and the types that several folders share, so it is no node and an edge into or out of it is not checked.
+/// and the types that several folders share, so it is two nodes, the types and the composition, and an edge into or out of either is checked
+/// like one between folders.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]

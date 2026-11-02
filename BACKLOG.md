@@ -1792,16 +1792,6 @@ Done when `Reload()` re-reads the store, publishes atomically and raises `Bindin
 VS Code-style "define keybinding" capture (ignore modifier-only/repeat/IME, Escape cancels, live draft chord) is host UI. Provide a tested
 WPF helper or a documented recipe when the first remap surface is built.
 
-### KEYS-40 - A chord-cancel helper with the idle timer the guide prescribes
-**P3 · feature**
-
-The key-bindings guide has a host wire `CancelPendingChord` to Escape, to focus loss and to an idle timer of one to two
-seconds, and the sample wires Escape and focus loss but no timer. Every host writes the same three triggers. Add a helper
-in each adapter that attaches the three to a control and a dispatcher chain, with the idle delay as an option, or align
-the guide with what the sample does.
-
-Done when the guide and the sample agree, and, with the helper, a test pins each of the three triggers on both adapters.
-
 ### KEYS-10 - KeyBindingOutcome.Conflict owner data
 **P3 · feature**
 

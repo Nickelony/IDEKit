@@ -21,7 +21,8 @@
 
 	<!--
 		Package-boundary guard: no package of the CodeKit, Lsp or Toolkit family may reference the document store package,
-		because the code that connects an editor to the store is host-owned. Nickelony.CodeKit.Documents.Views references
+		because Nickelony.CodeKit.Documents.Views is the one package that connects an editor to the store, and only the
+		engine class derived from its DocumentTextViewBase is the host's. Nickelony.CodeKit.Documents.Views references
 		it by design, and test projects are exempt.
 	-->
 	<Target
@@ -31,11 +32,11 @@
 	>
 		<Error
 			Condition="'%(ProjectReference.Filename)' == 'Nickelony.CodeKit.Documents'"
-			Text="'$(MSBuildProjectName)' must not reference Nickelony.CodeKit.Documents. The code that connects an editor to the document store is host-owned, not a package dependency."
+			Text="'$(MSBuildProjectName)' must not reference Nickelony.CodeKit.Documents. Only Nickelony.CodeKit.Documents.Views connects an editor to the document store, and the host derives its editor view from DocumentTextViewBase."
 		/>
 		<Error
 			Condition="'%(PackageReference.Identity)' == 'Nickelony.CodeKit.Documents'"
-			Text="'$(MSBuildProjectName)' must not reference Nickelony.CodeKit.Documents. The code that connects an editor to the document store is host-owned, not a package dependency."
+			Text="'$(MSBuildProjectName)' must not reference Nickelony.CodeKit.Documents. Only Nickelony.CodeKit.Documents.Views connects an editor to the document store, and the host derives its editor view from DocumentTextViewBase."
 		/>
 	</Target>
 
@@ -85,10 +86,11 @@
 	</Target>
 
 	<!--
-		Every package ships at one version, and the packages change their public surface between
-		previews, so a host that mixes versions should fail at restore and not at run time with a
-		MissingMethodException or a TypeLoadException. Pack writes a dependency on another in-repo package as
-		an exact range, [version], where NuGet's default is the open range from that version up. A
+		Every package ships at one version, and a host that mixes versions should learn it at restore and not
+		at run time with a MissingMethodException or a TypeLoadException. Pack writes a dependency on another
+		in-repo package as an exact range, [version], where NuGet's default is the open range from that version up.
+		Restore reports a mismatch as the warning NU1608, and a host that wants it to fail lists NU1608 in its
+		WarningsAsErrors. A
 		third-party dependency keeps the range its PackageReference item states.
 	-->
 	<Target Name="PinProjectReferenceVersions" AfterTargets="_GetProjectReferenceVersions">

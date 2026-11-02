@@ -560,8 +560,9 @@ of the host that walks `Enum.GetValues<EditorCommand>()` keeps the table complet
 - `KeyBindingDispatcher` owns the pending-chord state but not the clock; its own remarks are the
   authoritative outcome contract. The package never times a chord out, so a host that never calls
   `CancelPendingChord` leaves the chord armed until the next stroke.
-- A host wires `CancelPendingChord` to Escape, to focus loss, and to an idle timer in the range of one to
-  two seconds. The host owns the timing policy because it belongs to the toolkit that raises the key events.
+- A host calls `CancelPendingChord` on Escape and on focus loss, and may add an idle timer of its own, because
+  the package never times a chord out. The host owns the timing policy because it belongs to the toolkit that
+  raises the key events.
   `HasPendingChord` and `PendingChord` of a dispatcher or of a chain expose the buffer for a status-bar hint.
 - One chord resolves to at most one command per active context.
 - A host that needs context-specific routing combines the mechanisms. Mutually exclusive modes inside one

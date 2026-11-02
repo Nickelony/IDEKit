@@ -334,7 +334,7 @@ catalogs, and no host-side re-ordering.
   file change dispatch semantics.
 - **No context-specific outcome or policy.** A collision between co-active contexts reports
   `KeyBindingOutcome.Conflict` or `PrefixConflict` under the ordinary `KeyBindingConflictPolicy` values.
-- **No context-specific cancel trigger.** The host owns Escape, focus loss, and the idle timeout whatever the
+- **No context-specific cancel trigger.** The host owns Escape, focus loss, and any idle timeout whatever the
   active token; the only token-driven cancellation is the mode-change drop in sections 3.4 and 3.5.
 
 ## 8. How this composes with the priority chain

@@ -148,11 +148,12 @@ The package README and `PublicAPI.*.txt` list the full surface; one exemplar per
 
 The `Toolkit` packages it takes are in the [dependency
 diagram](https://github.com/Nickelony/Toolkit/blob/main/README.md#dependency-diagram) of the root README.
-The engine-free behavior that drives those contracts, in one namespace per feature: the completion, hover,
-signature-help, code-action and diagnostics controllers with their options, hooks and presentation state, the
-shared `CompletionSessionKernel` and `SnippetExpander`, the definition resolvers (`DefinitionResolver`,
-`HoverDefinitionResolver`), the `DocumentSymbolOutlineBuilder` projection, and the quick-pick modes that list
-document and workspace symbols, open editors and lines. A language-server package never references it.
+The engine-free behavior that drives those contracts, in one namespace per feature: a controller for each
+feature with its options, hooks and presentation state, the `CompletionSessionKernel` and `SnippetExpander` that
+completion shares, the definition resolvers (`DefinitionResolver`, `HoverDefinitionResolver`), the
+`DocumentSymbolOutlineBuilder` projection, and the quick-pick modes that read the editor or the language server.
+The [import map](ConsumerIntegration.md#packages-and-imports-by-feature) names each namespace. A language-server
+package never references it.
 
 ### `Nickelony.CodeKit.Markdown` (Text + Editor + Markdig + logging)
 
@@ -255,10 +256,9 @@ binding owns. A piece identical modulo the engine namespace is single-sourced in
 - **An options record that names no engine type is a `LanguageFeatures.Controllers` type instead.** A controller
   options record holds request timing and trigger policy, such as a debounce delay, the pointer rest delay or the
   trigger rule.
-- **The controller options records** are `CompletionControllerOptions` (`Controllers.Completion`),
-  `SignatureHelpControllerOptions` (`Controllers.SignatureHelp`), `CodeActionControllerOptions`
-  (`Controllers.CodeActions`) and `HoverPointerOptions` (`Controllers.Hover`), which the binding's pointer source
-  reads, so a host that targets both bindings names one type.
+- **A controller options record serves both bindings.** `HoverPointerOptions` (`Controllers.Hover`) is read by the
+  binding's pointer source, so a host that targets both bindings names one type; `CompletionControllerOptions`
+  (`Controllers.Completion`) is another.
 - **Window and menu options are plain numbers and flags.** `CompletionWindowOptions` and `CodeActionMenuOptions`
   hold geometry as plain numbers and the activation policy as a flag, and the binding applies them with its own
   toolkit.

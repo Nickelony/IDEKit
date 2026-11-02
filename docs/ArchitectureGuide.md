@@ -32,7 +32,7 @@ The family decides which packages a package may reference. The `Repository` guar
 | A `Toolkit` package references no `CodeKit` and no `Lsp` package. | `AToolkitPackageReferencesNoCodeKitOrLspPackage` | A `Toolkit` package serves an application with no code editor and no language server, so a host takes any of them without the editor stack. A reference upward would make the name false. |
 | A `CodeKit` package references no `Lsp` package. | `ACodeKitPackageReferencesNoLspPackage` | An editor is useful without a language server, which a host adds through the provider contract. The `Lsp` packages take the text model and the language-feature contracts of `CodeKit`, so the reference runs the other way. |
 | `Nickelony.Lsp.Protocol` and `Nickelony.Lsp.Client` reach no `CodeKit` package, directly or through another reference. | `TheClosureOfTheProtocolAndClientPackagesHoldsNoCodeKitPackage` | A host takes the language-server client with no code editor, and a server takes the message types with no editor. |
-| Only `Nickelony.CodeKit.Documents.Views` references `Nickelony.CodeKit.Documents`. | `OnlyTheViewsPackageMayReferenceTheDocumentsPackage`, and the `GuardNoDocumentsPackageReferences` target of `Directory.Build.targets` | An editor binding takes no document store, so the code that connects an editor to the document store is host code. The target also stops a reference that a project file hides from the test. |
+| Only `Nickelony.CodeKit.Documents.Views` references `Nickelony.CodeKit.Documents`. | `OnlyTheViewsPackageMayReferenceTheDocumentsPackage`, and the `GuardNoDocumentsPackageReferences` target of `Directory.Build.targets` | An editor binding takes no document store, so the engine-free `DocumentTextViewBase` of `Documents.Views` connects an editor to it and the host derives the view class. The target also stops a reference that a project file hides from the test. |
 | A host-agnostic library, one on the `HostAgnosticPackageNames` list of `Directory.Build.targets`, enables no WPF or Windows Forms, targets no `-windows` framework, and references no UI-framework package and no package typed to one editor engine. | `AHostAgnosticLibraryEnablesNoUiFrameworkAndReferencesNoEnginePackage`, `TheBuildPackageListsNameEveryLibraryOnTheListOfItsEngine`, and the `GuardHostAgnosticPackages` target of `Directory.Build.targets` | A host-agnostic library loads on every operating system that runs .NET 8 and under every UI framework, so the engine stays in the `Wpf` and `Avalonia` packages. The target reads the evaluated properties, which include the ones that another imported file sets, and the list guard keeps the list complete. |
 | `Nickelony.Toolkit.Commands` and `Nickelony.Toolkit.KeyBindings` reach each other in neither direction. | `TheCommandsAndKeyBindingsPackagesReachEachOtherInNeitherDirection` | An agent or a script has no keyboard, and a host may run commands of its own, so neither package takes the other. |
 | Only `Nickelony.Toolkit.Commands` references `System.Text.Json`. | `OnlyTheCommandsPackageReferencesSystemTextJson` | The runtime of `net8.0` lacks the schema generator, and the cost of the newer package stays on the hosts that run commands. |
@@ -233,9 +233,9 @@ folder is internal.
 `Nickelony.Lsp.Client` is the facade that a host driving a provider imports. The LSP wire model lives in
 its own package, `Nickelony.Lsp.Protocol`, which only protocol-level code imports. Outside Client, a file therefore
 names a wire type only when it imports the wire namespace. A host that drives a provider imports the facade alone,
-and the facade exposes a wire type through `DiagnosticsPublishedEventArgs.Parameters` and
-`NegotiatedServerCapabilities.TextDocumentSyncKind`, so a host that names either type imports the wire namespace as
-well.
+and the facade exposes a wire type through `DiagnosticsPublishedEventArgs.Parameters`,
+`NegotiatedServerCapabilities.TextDocumentSyncKind` and the delegates of `LanguageServerClientHooks`, so a host that
+names one of those types imports the wire namespace as well.
 
 `Nickelony.Toolkit.KeyBindings` has a second namespace for the entries of its override document. A host names
 `KeyBindingOverrides` and `IKeyBindingOverrideStore`, because it persists the document through a store of its
@@ -257,8 +257,9 @@ not keep that direction, and a `Repository` guard test fails a cycle.
 
 The folders of a package with one namespace depend on each other in one direction too, for the same reason.
 The namespace cannot show that direction, so the folder graph is the only structure to keep, and a
-`Repository` guard test fails a cycle between folders. Files at the package root stand outside the graph: the
-package root holds the facade and the types that several folders share.
+`Repository` guard test fails a cycle between folders. The files at the package root are two nodes of the same
+graph: the types that several folders share, and the composition (the facade, controller, provider or teardown)
+that builds the folders' collaborators. An edge into or out of either counts like one between folders.
 
 No consumer imports a test type, so the folders of a test project organize files without adding namespaces:
 each test file declares the name of its project, and a `Repository` guard test checks it.

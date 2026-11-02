@@ -572,7 +572,7 @@ public sealed partial class ProjectReferenceGuardTests
 				+ Environment.NewLine
 				+ string.Join(Environment.NewLine, violations)
 				+ Environment.NewLine
-				+ "An editor binding takes no document store, so the code that connects an editor to the document store is host code."
+				+ $"An editor binding takes no document store, so the engine-free DocumentTextViewBase of {ViewsPackage} connects an editor to it and the host derives the view class."
 		);
 	}
 
