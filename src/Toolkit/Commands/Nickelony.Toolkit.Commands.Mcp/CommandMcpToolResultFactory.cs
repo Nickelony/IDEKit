@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -12,6 +13,9 @@ internal static class CommandMcpToolResultFactory
 	/// <summary>The label of a call that names a command an agent may not run, which no <see cref="CommandRunOutcome"/> covers.</summary>
 	internal const string Refused = "Refused";
 
+	/// <summary>The label of a run whose attachment holds more bytes than the bridge sends, which no <see cref="CommandRunOutcome"/> covers.</summary>
+	internal const string TooLarge = "TooLarge";
+
 	private static readonly JsonWriterOptions s_writerOptions = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
 	/// <summary>Creates a successful result that holds one text block.</summary>
@@ -22,13 +26,31 @@ internal static class CommandMcpToolResultFactory
 
 	/// <summary>Creates the result of the call that ran a command.</summary>
 	/// <remarks>
-	/// A completed run returns its answer as JSON followed by one content block for each attachment. Every other outcome is an error that
-	/// names the outcome, so an agent tells a missing command from an unavailable one and from arguments that do not bind.
+	/// A completed run returns its answer as JSON followed by one content block for each attachment, unless an attachment holds more bytes than
+	/// <paramref name="attachmentBytesMaximum"/>, which is an error that names the limit. Every other outcome is an error that names the outcome,
+	/// so an agent tells a missing command from an unavailable one and from arguments that do not bind.
 	/// </remarks>
-	internal static CallToolResult CreateFromRun(CommandRunResult result)
+	internal static CallToolResult CreateFromRun(CommandRunResult result, int? attachmentBytesMaximum)
 	{
 		if (result.Outcome != CommandRunOutcome.Completed)
 			return CreateError(result.Outcome.ToString(), $"{result.Message ?? "The run ended without a reason."}{HintAfter(result.Outcome)}");
+
+		if (attachmentBytesMaximum is { } maximum)
+		{
+			foreach (CommandAttachment attachment in result.Attachments)
+			{
+				if (attachment.Data.Length > maximum)
+				{
+					return CreateError(
+						TooLarge,
+						string.Create(
+							CultureInfo.InvariantCulture,
+							$"The command ran, but its attachment '{attachment.Name}' holds {attachment.Data.Length:N0} bytes and the bridge sends at most {maximum:N0} bytes for one attachment, so it sent none. Ask for less data, for example a smaller image."
+						)
+					);
+				}
+			}
+		}
 
 		var content = new List<ContentBlock> { new TextContentBlock { Text = result.Value is { } value ? ToJson(value.WriteTo) : "Completed." } };
 

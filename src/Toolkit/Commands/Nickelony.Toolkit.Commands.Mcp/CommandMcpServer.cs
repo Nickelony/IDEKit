@@ -31,17 +31,17 @@ public sealed class CommandMcpServer : IAsyncDisposable
 	private long _lastSessionId;
 	private int _isDisposed;
 
-	private CommandMcpServer(string name, CommandRunner runner, Func<CommandDescriptor, bool> isExposed, string? instructions, ILogger? logger)
+	private CommandMcpServer(string name, CommandRunner runner, Func<CommandDescriptor, bool> isExposed, CommandMcpServerOptions options, ILogger? logger)
 	{
 		_lifetimeToken = _lifetime.Token;
 		_name = name;
 		_pipeName = CommandMcpPipe.PipeName(name);
 		_logger = logger ?? NullLogger.Instance;
-		_tools = new CommandMcpToolSet(runner, isExposed, _logger);
+		_tools = new CommandMcpToolSet(runner, isExposed, options, _logger);
 
-		_instructions = string.IsNullOrWhiteSpace(instructions)
+		_instructions = string.IsNullOrWhiteSpace(options.Instructions)
 			? CommandMcpToolSet.Instructions
-			: $"{CommandMcpToolSet.Instructions}\n\n{instructions}";
+			: $"{CommandMcpToolSet.Instructions}\n\n{options.Instructions}";
 	}
 
 	/// <summary>Starts serving the commands of a runner that a rule exposes and returns at once, while a background loop accepts the agents.</summary>
@@ -77,7 +77,7 @@ public sealed class CommandMcpServer : IAsyncDisposable
 		ArgumentNullException.ThrowIfNull(isExposed);
 		CommandMcpPipe.ValidateName(name, nameof(name));
 
-		var server = new CommandMcpServer(name, runner, isExposed, (options ?? CommandMcpServerOptions.Default).Instructions, logger);
+		var server = new CommandMcpServer(name, runner, isExposed, options ?? CommandMcpServerOptions.Default, logger);
 
 		try
 		{

@@ -4,6 +4,8 @@ Nickelony.Toolkit.Commands.Mcp.CommandMcpServer
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServer.DisposeAsync() -> System.Threading.Tasks.ValueTask
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.<Clone>$() -> Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions!
+Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.AttachmentBytesMaximum.get -> int?
+Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.AttachmentBytesMaximum.init -> void
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.CommandMcpServerOptions() -> void
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.Equals(Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions? other) -> bool
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.Instructions.get -> string?

@@ -17,7 +17,7 @@ namespace Nickelony.Toolkit.Commands.Mcp;
 /// runs beside it. The runner holds no queue, since a queue would deadlock an interactive handler that waits for a dialog which runs an action.
 /// </para>
 /// </remarks>
-internal sealed class CommandMcpToolSet(CommandRunner runner, Func<CommandDescriptor, bool> isExposed, ILogger logger) : IDisposable
+internal sealed class CommandMcpToolSet(CommandRunner runner, Func<CommandDescriptor, bool> isExposed, CommandMcpServerOptions options, ILogger logger) : IDisposable
 {
 	/// <summary>The number of commands one <c>list_commands</c> call returns, so the answer stays small whatever the size of the catalog.</summary>
 	internal const int PageSize = 100;
@@ -70,7 +70,7 @@ internal sealed class CommandMcpToolSet(CommandRunner runner, Func<CommandDescri
 			Define(
 				RunCommandName,
 				"Runs one command and returns its answer as JSON. The application runs one action at a time, so a call that changes state waits for the one before it. "
-					+ "A failure comes back as an error that starts with its outcome: NotFound, InvalidArguments, Unavailable, Canceled, Failed or Refused.",
+					+ "A failure comes back as an error that starts with its outcome: NotFound, InvalidArguments, Unavailable, Canceled, Failed, Refused or TooLarge.",
 				RunSchema,
 				readOnly: false
 			),
@@ -216,7 +216,7 @@ internal sealed class CommandMcpToolSet(CommandRunner runner, Func<CommandDescri
 
 		// A query changes nothing, so it needs no turn.
 		if (descriptor.Kind == CommandKind.Query)
-			return CommandMcpToolResultFactory.CreateFromRun(await runner.RunAsync(request, cancellationToken).ConfigureAwait(false));
+			return CommandMcpToolResultFactory.CreateFromRun(await runner.RunAsync(request, cancellationToken).ConfigureAwait(false), options.AttachmentBytesMaximum);
 
 		try
 		{
@@ -229,7 +229,7 @@ internal sealed class CommandMcpToolSet(CommandRunner runner, Func<CommandDescri
 
 		try
 		{
-			return CommandMcpToolResultFactory.CreateFromRun(await runner.RunAsync(request, cancellationToken).ConfigureAwait(false));
+			return CommandMcpToolResultFactory.CreateFromRun(await runner.RunAsync(request, cancellationToken).ConfigureAwait(false), options.AttachmentBytesMaximum);
 		}
 		finally
 		{

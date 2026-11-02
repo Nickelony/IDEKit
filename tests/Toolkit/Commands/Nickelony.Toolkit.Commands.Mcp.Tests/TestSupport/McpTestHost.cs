@@ -50,6 +50,7 @@ internal sealed class McpTestHost : IAsyncDisposable
 	/// <param name="logger">The logger of the server, or <see langword="null"/> for none.</param>
 	/// <param name="name">The name of the bridge, or <see langword="null"/> for a name no other test uses.</param>
 	/// <param name="catalog">A catalog of its own for the runner in place of one over <paramref name="commands"/>, such as one that changes while the server runs.</param>
+	/// <param name="serverOptions">The options of the server in place of ones that carry <paramref name="instructions"/>.</param>
 	public static McpTestHost Start(
 		IReadOnlyList<CommandDescriptor> commands,
 		CommandRunnerOptions? options = null,
@@ -57,13 +58,20 @@ internal sealed class McpTestHost : IAsyncDisposable
 		string? instructions = null,
 		ILogger? logger = null,
 		string? name = null,
-		ICommandCatalog? catalog = null
+		ICommandCatalog? catalog = null,
+		CommandMcpServerOptions? serverOptions = null
 	)
 	{
 		name ??= UniqueName();
 
 		var runner = new CommandRunner(catalog ?? new CommandCatalog(commands), options);
-		CommandMcpServer server = CommandMcpServer.Start(name, runner, isExposed ?? (_ => true), new CommandMcpServerOptions { Instructions = instructions }, logger);
+		CommandMcpServer server = CommandMcpServer.Start(
+			name,
+			runner,
+			isExposed ?? (_ => true),
+			serverOptions ?? new CommandMcpServerOptions { Instructions = instructions },
+			logger
+		);
 
 		return new McpTestHost(name, runner, server);
 	}

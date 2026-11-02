@@ -97,7 +97,7 @@ public sealed class CommandMcpServerActionGateTests
 		var commands = new RecordingMcpCommands();
 		var runner = new CommandRunner(new CommandCatalog(commands.All()));
 
-		using var tools = new CommandMcpToolSet(runner, _ => true, NullLogger.Instance);
+		using var tools = new CommandMcpToolSet(runner, _ => true, CommandMcpServerOptions.Default, NullLogger.Instance);
 
 		Task<CallToolResult> holder = RunAsync(tools, "test.hold", CancellationToken.None);
 

@@ -59,7 +59,7 @@ The configuration of the agent names the executable and the flag, and it holds n
 - **The rule is the whole reach.** `Start` takes a required rule, so reaching every command is a visible `_ => true`. An agent runs only the commands of the catalog of the runner that the rule exposes, through that runner, so the dispatcher, the undo step and `Ran` apply to it. A command the rule rejects is `NotFound`, and a rule that throws exposes nothing.
 - **A command that changes state runs alone.** The bridge runs one action at a time across all sessions, and a query runs beside it.
 - **A command carries a description.** `list_commands` shows `description` beside the title, so a command an agent can reach says what it does and when to prefer it.
-- **A run that does not complete is a tool error** that starts with its outcome, such as `NotFound`, `InvalidArguments` or `Unavailable`, and a refused command answers `Refused` with the reason.
+- **A run that does not complete is a tool error** that starts with its outcome, such as `NotFound`, `InvalidArguments` or `Unavailable`, a refused command answers `Refused` with the reason, and a run whose attachment holds more bytes than `CommandMcpServerOptions.AttachmentBytesMaximum` answers `TooLarge`.
 - **One name serves one running instance.** `Start` throws an `IOException` for a name that another process of the user serves.
 - **The MCP SDK needs `Microsoft.Extensions.Logging.Abstractions` 10.0.13 or later.** A host that pins an older release centrally raises the pin.
 

@@ -507,7 +507,11 @@ A cell of the list holds the text of the host on one line: line breaks and runs 
 
 A completed run returns its `Value` as text, or `Completed.` for a command that answers nothing, and then one content
 block for each attachment: an image or audio block for an `image/` or `audio/` media type, and an embedded blob for
-any other. Every other outcome is a tool error whose text starts with the outcome, so an agent tells a missing command
+any other. An attachment goes out as base64, a third larger than its bytes, and a model service refuses an image above 5
+MB of base64, so `CommandMcpServerOptions.AttachmentBytesMaximum` bounds one attachment, below that limit by default (`null`
+sets no bound). A run with a larger attachment has already run, and the agent gets a `TooLarge` error that names the
+limit and none of its attachments, so a command that captures an image takes a size argument and keeps below the bound
+itself. Every other outcome is a tool error whose text starts with the outcome, so an agent tells a missing command
 from an unavailable one and from arguments that do not bind:
 
 ```text
@@ -516,7 +520,7 @@ Unavailable: No rooms are selected. Pass 'rooms' or select a room.
 ```
 
 The text of an answer is written for an agent and may change in a minor release. The first word of an error is the
-stable part: `NotFound`, `InvalidArguments`, `Unavailable`, `Canceled`, `Failed` or `Refused`.
+stable part: `NotFound`, `InvalidArguments`, `Unavailable`, `Canceled`, `Failed`, `Refused` or `TooLarge`.
 
 The bridge refuses `Interactive` commands and presets even when the rule exposes them. `list_commands` omits them, and
 `describe_command` and `run_command` answer `Refused` with the reason, without starting the command. An interactive

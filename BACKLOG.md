@@ -2564,18 +2564,6 @@ it.
 Done when the owner has decided; if the tool is added, an MCP client test lists it as read-only, runs a `Query`
 through it, and sees an `Action` refused.
 
-### AGENT-13 - A bound on the bytes of an attachment
-**P3 · feature**
-
-`CommandMcpToolResultFactory` copies each attachment of a run into the answer whole, and the library bounds
-nothing. A host that attaches a large image sends it, and the model services refuse an image above a few megabytes,
-so every host has to bound its own bytes, as the viewport capture of Tomb Editor does. Add a limit to
-`CommandMcpServerOptions` with a default, and answer a run that attaches more with a tool error that names the
-limit. Additive.
-
-Done when a test attaches more bytes than the limit and reads the tool error, and attaches fewer and reads the
-block.
-
 ### AGENT-14 - Progress of a long-running command
 **P3 · feature**
 

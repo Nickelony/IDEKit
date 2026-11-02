@@ -172,7 +172,7 @@ public sealed class CommandMcpServerDescriptionTests
 		Assert.Contains("id | kind | title | category | description", list);
 		Assert.Contains("description", tools.Tools.Single(tool => tool.Name == "describe_command").Description!);
 
-		foreach (string label in new[] { "NotFound", "InvalidArguments", "Unavailable", "Canceled", "Failed", "Refused" })
+		foreach (string label in new[] { "NotFound", "InvalidArguments", "Unavailable", "Canceled", "Failed", "Refused", "TooLarge" })
 			Assert.Contains(label, run);
 	}
 }
