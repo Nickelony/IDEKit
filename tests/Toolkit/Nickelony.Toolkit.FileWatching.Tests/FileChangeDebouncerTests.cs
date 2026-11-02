@@ -17,9 +17,9 @@ public sealed class FileChangeDebouncerTests
 			timeProvider
 		);
 
-		debouncer.Queue(@"C:\Folder\a.ext", FileChangeKind.Created);
-		debouncer.Queue(@"C:\Folder\a.ext", FileChangeKind.Changed);
-		debouncer.Queue(@"C:\Folder\b.ext", FileChangeKind.Created);
+		debouncer.Queue(TestPaths.Script("a.ext"), FileChangeKind.Created);
+		debouncer.Queue(TestPaths.Script("a.ext"), FileChangeKind.Changed);
+		debouncer.Queue(TestPaths.Script("b.ext"), FileChangeKind.Created);
 
 		// The dispatch must not run before the debounce delay elapses.
 		timeProvider.Advance(TimeSpan.FromMilliseconds(49));
@@ -54,7 +54,7 @@ public sealed class FileChangeDebouncerTests
 			timeProvider
 		);
 
-		debouncer.Queue(@"C:\Folder\a.ext", FileChangeKind.Changed);
+		debouncer.Queue(TestPaths.Script("a.ext"), FileChangeKind.Changed);
 
 		timeProvider.Advance(TimeSpan.FromMilliseconds(100));
 
@@ -78,10 +78,10 @@ public sealed class FileChangeDebouncerTests
 			timeProvider
 		);
 
-		debouncer.Queue(@"C:\Folder\a.ext", FileChangeKind.Changed);
+		debouncer.Queue(TestPaths.Script("a.ext"), FileChangeKind.Changed);
 
 		timeProvider.Advance(TimeSpan.FromMilliseconds(40));
-		debouncer.Queue(@"C:\Folder\b.ext", FileChangeKind.Changed);
+		debouncer.Queue(TestPaths.Script("b.ext"), FileChangeKind.Changed);
 
 		// The maximum dispatch delay (45 ms) is measured from the first change at t=0, so the dispatch must have
 		// happened by t=46; an anchor reset by the second change would postpone it past the bound.
@@ -116,7 +116,7 @@ public sealed class FileChangeDebouncerTests
 		// only bound that still guarantees delivery within 120 ms of the first queued change.
 		for (int i = 0; i < 8; i++)
 		{
-			debouncer.Queue(@"C:\Folder\a.ext", FileChangeKind.Changed);
+			debouncer.Queue(TestPaths.Script("a.ext"), FileChangeKind.Changed);
 			timeProvider.Advance(TimeSpan.FromMilliseconds(20));
 		}
 
@@ -143,13 +143,13 @@ public sealed class FileChangeDebouncerTests
 			timeProvider
 		);
 
-		debouncer.Queue(@"C:\Folder\a.ext", FileChangeKind.Changed);
+		debouncer.Queue(TestPaths.Script("a.ext"), FileChangeKind.Changed);
 		FileChangeBatch batch = debouncer.DrainBatch();
 
 		debouncer.Requeue(batch, TimeSpan.FromMilliseconds(2000));
 
 		// A new change must not turn the pending retry backoff into a fresh (shorter) debounce window.
-		debouncer.Queue(@"C:\Folder\b.ext", FileChangeKind.Changed);
+		debouncer.Queue(TestPaths.Script("b.ext"), FileChangeKind.Changed);
 
 		timeProvider.Advance(TimeSpan.FromMilliseconds(1999));
 		Assert.AreEqual(0, dispatchCount);
@@ -161,8 +161,8 @@ public sealed class FileChangeDebouncerTests
 		FileChangeBatch retriedBatch = debouncer.DrainBatch();
 
 		Assert.AreEqual(2, retriedBatch.Count);
-		Assert.AreEqual(@"C:\Folder\a.ext", retriedBatch.Entries[0].Path);
-		Assert.AreEqual(@"C:\Folder\b.ext", retriedBatch.Entries[1].Path);
+		Assert.AreEqual(TestPaths.Script("a.ext"), retriedBatch.Entries[0].Path);
+		Assert.AreEqual(TestPaths.Script("b.ext"), retriedBatch.Entries[1].Path);
 	}
 
 	[TestMethod]
@@ -179,7 +179,7 @@ public sealed class FileChangeDebouncerTests
 			timeProvider
 		);
 
-		debouncer.Queue(@"C:\Folder\a.ext", FileChangeKind.Changed);
+		debouncer.Queue(TestPaths.Script("a.ext"), FileChangeKind.Changed);
 		FileChangeBatch batch = debouncer.DrainBatch();
 
 		Assert.AreEqual(1, batch.Count);
@@ -207,7 +207,7 @@ public sealed class FileChangeDebouncerTests
 			timeProvider
 		);
 
-		debouncer.Queue(@"C:\Folder\a.ext", FileChangeKind.Changed);
+		debouncer.Queue(TestPaths.Script("a.ext"), FileChangeKind.Changed);
 		debouncer.Stop();
 
 		timeProvider.Advance(TimeSpan.FromSeconds(5));
@@ -231,7 +231,7 @@ public sealed class FileChangeDebouncerTests
 		);
 
 		debouncer.Dispose();
-		debouncer.Queue(@"C:\Folder\a.ext", FileChangeKind.Changed);
+		debouncer.Queue(TestPaths.Script("a.ext"), FileChangeKind.Changed);
 
 		timeProvider.Advance(TimeSpan.FromSeconds(5));
 
@@ -250,7 +250,7 @@ public sealed class FileChangeDebouncerTests
 			() => Interlocked.Increment(ref dispatchCount)
 		);
 
-		debouncer.Queue(@"C:\Folder\a.ext", FileChangeKind.Created);
+		debouncer.Queue(TestPaths.Script("a.ext"), FileChangeKind.Created);
 
 		await TestPolling.UntilAsync(() => Volatile.Read(ref dispatchCount) == 1, TimeSpan.FromSeconds(5)).ConfigureAwait(false);
 	}

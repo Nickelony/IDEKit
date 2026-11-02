@@ -64,15 +64,10 @@ public sealed class CommandMcpPipeTests
 	}
 
 	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
 	public async Task CreateServer_AFirstInstanceOfAPipeThatExists_IsRefusedOnWindowsAndLaterInstancesJoin()
 	{
-		if (!OperatingSystem.IsWindows())
-		{
-			Assert.Inconclusive("The first-instance flag is a Windows feature. Elsewhere the probe before the start finds a server that listens.");
-
-			return;
-		}
-
+		// The first-instance flag is a Windows feature. Elsewhere the probe before the start finds a server that listens.
 		string pipeName = CommandMcpPipe.PipeName(McpTestHost.UniqueName());
 
 		await using NamedPipeServerStream first = CommandMcpPipe.CreateServer(pipeName, isFirstInstance: true);
@@ -83,15 +78,11 @@ public sealed class CommandMcpPipeTests
 	}
 
 	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[SupportedOSPlatform("windows")]
 	public async Task ThePipe_OnWindows_AllowsOnlyTheCurrentUserAndDeniesNetworkLogons()
 	{
-		if (!OperatingSystem.IsWindows())
-		{
-			Assert.Inconclusive("The security descriptor of the pipe is a Windows feature. Elsewhere the runtime checks the user of each connection.");
-
-			return;
-		}
-
+		// The security descriptor of the pipe is a Windows feature. Elsewhere the runtime checks the user of each connection.
 		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
 
 		await using NamedPipeClientStream pipe = McpTestHost.ConnectPipe(host.Name);

@@ -6,7 +6,7 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void Synchronize_RepeatedOpenCallsRequireMatchingCloseCalls()
 	{
-		const string filePath = @"C:\Workspace\Scripts\repeated-open.ext";
+		string filePath = TestPaths.Script("repeated-open.ext");
 
 		var tracker = new DocumentTracker();
 
@@ -34,11 +34,11 @@ public sealed partial class DocumentTrackerTests
 	{
 		var tracker = new DocumentTracker(TestOptions.CaseSensitive);
 
-		tracker.Synchronize(@"C:\Workspace\Scripts\Case.ext", "return 1");
-		tracker.Synchronize(@"C:\Workspace\Scripts\CASE.ext", "return 2");
+		tracker.Synchronize(TestPaths.Script("Case.ext"), "return 1");
+		tracker.Synchronize(TestPaths.Script("CASE.ext"), "return 2");
 
-		Assert.AreEqual("return 1", tracker.GetDocumentSnapshot(@"C:\Workspace\Scripts\Case.ext")?.Content);
-		Assert.AreEqual("return 2", tracker.GetDocumentSnapshot(@"C:\Workspace\Scripts\CASE.ext")?.Content);
+		Assert.AreEqual("return 1", tracker.GetDocumentSnapshot(TestPaths.Script("Case.ext"))?.Content);
+		Assert.AreEqual("return 2", tracker.GetDocumentSnapshot(TestPaths.Script("CASE.ext"))?.Content);
 	}
 
 	[TestMethod]
@@ -46,16 +46,16 @@ public sealed partial class DocumentTrackerTests
 	{
 		var tracker = new DocumentTracker(TestOptions.CaseInsensitive);
 
-		tracker.Synchronize(@"C:\Workspace\Scripts\Case.ext", "return 1");
-		tracker.Synchronize(@"C:\Workspace\Scripts\CASE.ext", "return 2");
+		tracker.Synchronize(TestPaths.Script("Case.ext"), "return 1");
+		tracker.Synchronize(TestPaths.Script("CASE.ext"), "return 2");
 
-		Assert.AreEqual("return 2", tracker.GetDocumentSnapshot(@"C:\Workspace\Scripts\case.ext")?.Content);
+		Assert.AreEqual("return 2", tracker.GetDocumentSnapshot(TestPaths.Script("case.ext"))?.Content);
 	}
 
 	[TestMethod]
 	public void Synchronize_WithoutLeasesCreatesTrackedDocument()
 	{
-		const string filePath = @"C:\Workspace\Scripts\idle.ext";
+		string filePath = TestPaths.Script("idle.ext");
 
 		var tracker = new DocumentTracker();
 
@@ -75,7 +75,7 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void Synchronize_AfterCloseCreatesFreshStateWithNewContent()
 	{
-		const string filePath = @"C:\Workspace\Scripts\after-close.ext";
+		string filePath = TestPaths.Script("after-close.ext");
 
 		var tracker = new DocumentTracker();
 		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open);
@@ -93,7 +93,7 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void Synchronize_WithChangedContent_ReportsIncrementalChangeRange()
 	{
-		const string filePath = @"C:\Workspace\Scripts\incremental.ext";
+		string filePath = TestPaths.Script("incremental.ext");
 
 		var tracker = new DocumentTracker();
 		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open);
@@ -125,7 +125,7 @@ public sealed partial class DocumentTrackerTests
 		string expectedText
 	)
 	{
-		const string filePath = @"C:\Workspace\Scripts\incremental-positions.ext";
+		string filePath = TestPaths.Script("incremental-positions.ext");
 
 		var tracker = new DocumentTracker();
 		tracker.Synchronize(filePath, previousContent, leases: DocumentLeaseKinds.Open);
@@ -148,7 +148,7 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void Synchronize_WithoutChangeRange_ReportsChangeWithoutRange()
 	{
-		const string filePath = @"C:\Workspace\Scripts\no-range.ext";
+		string filePath = TestPaths.Script("no-range.ext");
 
 		var tracker = new DocumentTracker();
 		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open);
@@ -164,8 +164,8 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void Rename_UnknownSourceDoesNotCreateDestinationState()
 	{
-		const string oldFilePath = @"C:\Workspace\Scripts\missing.ext";
-		const string newFilePath = @"C:\Workspace\Scripts\created.ext";
+		string oldFilePath = TestPaths.Script("missing.ext");
+		string newFilePath = TestPaths.Script("created.ext");
 
 		var tracker = new DocumentTracker();
 
@@ -177,8 +177,8 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void Rename_PreservesTrackedContentAndLeases()
 	{
-		const string oldFilePath = @"C:\Workspace\Scripts\before.ext";
-		const string newFilePath = @"C:\Workspace\Scripts\after.ext";
+		string oldFilePath = TestPaths.Script("before.ext");
+		string newFilePath = TestPaths.Script("after.ext");
 
 		var tracker = new DocumentTracker();
 		var requestLease = new DocumentRequestLease();
@@ -222,8 +222,8 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void ReleaseRequestByLease_FindsTheRecordAfterAMove()
 	{
-		const string oldFilePath = @"C:\Workspace\Scripts\before-release.ext";
-		const string newFilePath = @"C:\Workspace\Scripts\after-release.ext";
+		string oldFilePath = TestPaths.Script("before-release.ext");
+		string newFilePath = TestPaths.Script("after-release.ext");
 
 		var tracker = new DocumentTracker();
 		var requestLease = new DocumentRequestLease();
@@ -260,7 +260,7 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void Synchronize_WithAReusedRequestLease_ThrowsInsteadOfLosingTheReleaseHandle()
 	{
-		const string filePath = @"C:\Workspace\Scripts\reused-lease.ext";
+		string filePath = TestPaths.Script("reused-lease.ext");
 
 		var tracker = new DocumentTracker();
 		var requestLease = new DocumentRequestLease();
@@ -280,7 +280,7 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void Synchronize_WithALeaseButNoAcquisition_Throws()
 	{
-		const string filePath = @"C:\Workspace\Scripts\lease-without-acquisition.ext";
+		string filePath = TestPaths.Script("lease-without-acquisition.ext");
 
 		var tracker = new DocumentTracker();
 		var requestLease = new DocumentRequestLease();
@@ -292,7 +292,7 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void Synchronize_WithRequestLeasePolicyButNoLeaseObject_Throws()
 	{
-		const string filePath = @"C:\Workspace\Scripts\request-lease-without-object.ext";
+		string filePath = TestPaths.Script("request-lease-without-object.ext");
 
 		var tracker = new DocumentTracker();
 
@@ -304,8 +304,8 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void Rename_WhenDestinationIsAlreadyTracked_ReportsDestinationTrackedAndPreservesTrackedDocuments()
 	{
-		const string oldFilePath = @"C:\Workspace\Scripts\source.ext";
-		const string newFilePath = @"C:\Workspace\Scripts\target.ext";
+		string oldFilePath = TestPaths.Script("source.ext");
+		string newFilePath = TestPaths.Script("target.ext");
 
 		var tracker = new DocumentTracker();
 
@@ -336,7 +336,7 @@ public sealed partial class DocumentTrackerTests
 	[OSCondition(OperatingSystems.Windows)]
 	public void Rename_WhenTheDestinationCannotBecomeAFileUri_ThrowsAndKeepsTheRecordUnderItsOldPath()
 	{
-		const string oldFilePath = @"C:\Workspace\Scripts\uri-before.ext";
+		string oldFilePath = TestPaths.Script("uri-before.ext");
 
 		// A UNC host with a space is a valid local path that has no file URI.
 		const string newFilePath = @"\\bad host\share\uri-after.ext";
@@ -439,7 +439,7 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void Close_RemovesTrackedDocumentWhileRestartReplayIsPending()
 	{
-		const string filePath = @"C:\Workspace\Scripts\pending.ext";
+		string filePath = TestPaths.Script("pending.ext");
 
 		var tracker = new DocumentTracker();
 		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open);
@@ -458,7 +458,7 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void Close_PreservesRequestOwnedTrackedDocumentUntilRequestRelease()
 	{
-		const string filePath = @"C:\Workspace\Scripts\request-owned.ext";
+		string filePath = TestPaths.Script("request-owned.ext");
 
 		var tracker = new DocumentTracker();
 		var requestLease = new DocumentRequestLease();
@@ -484,7 +484,7 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void Synchronize_ReopensTrackedDocumentAfterRestartPreparation()
 	{
-		const string filePath = @"C:\Workspace\Scripts\reopen.ext";
+		string filePath = TestPaths.Script("reopen.ext");
 
 		var tracker = new DocumentTracker();
 
@@ -520,9 +520,9 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void TrimIdleDocuments_RemovesOldestIdleDocuments()
 	{
-		const string firstFilePath = @"C:\Workspace\Scripts\first.ext";
-		const string secondFilePath = @"C:\Workspace\Scripts\second.ext";
-		const string thirdFilePath = @"C:\Workspace\Scripts\third.ext";
+		string firstFilePath = TestPaths.Script("first.ext");
+		string secondFilePath = TestPaths.Script("second.ext");
+		string thirdFilePath = TestPaths.Script("third.ext");
 
 		var tracker = new DocumentTracker();
 
@@ -551,9 +551,9 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void TrimIdleDocuments_KeepsTheDocumentThatWasSynchronizedMostRecently()
 	{
-		const string firstFilePath = @"C:\Workspace\Scripts\first-recent.ext";
-		const string secondFilePath = @"C:\Workspace\Scripts\second-recent.ext";
-		const string thirdFilePath = @"C:\Workspace\Scripts\third-recent.ext";
+		string firstFilePath = TestPaths.Script("first-recent.ext");
+		string secondFilePath = TestPaths.Script("second-recent.ext");
+		string thirdFilePath = TestPaths.Script("third-recent.ext");
 
 		var tracker = new DocumentTracker();
 
@@ -573,9 +573,9 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void TrimIdleDocuments_TreatsAReleasedRequestLeaseAsRecentUse()
 	{
-		const string firstFilePath = @"C:\Workspace\Scripts\first-released.ext";
-		const string secondFilePath = @"C:\Workspace\Scripts\second-released.ext";
-		const string thirdFilePath = @"C:\Workspace\Scripts\third-released.ext";
+		string firstFilePath = TestPaths.Script("first-released.ext");
+		string secondFilePath = TestPaths.Script("second-released.ext");
+		string thirdFilePath = TestPaths.Script("third-released.ext");
 
 		var tracker = new DocumentTracker();
 		var requestLease = new DocumentRequestLease();
@@ -595,8 +595,8 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void TrimIdleDocuments_RemovesAClosedRecordWithoutReturningItsSnapshot()
 	{
-		const string firstFilePath = @"C:\Workspace\Scripts\first-closed.ext";
-		const string secondFilePath = @"C:\Workspace\Scripts\second-closed.ext";
+		string firstFilePath = TestPaths.Script("first-closed.ext");
+		string secondFilePath = TestPaths.Script("second-closed.ext");
 
 		var tracker = new DocumentTracker();
 
@@ -658,7 +658,7 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void ReopenAfterRestart_ReopensTrackedDocumentAfterRestartPreparation()
 	{
-		const string filePath = @"C:\Workspace\Scripts\guarded-reopen.ext";
+		string filePath = TestPaths.Script("guarded-reopen.ext");
 
 		var tracker = new DocumentTracker();
 		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open);
@@ -678,7 +678,7 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void ReopenAfterRestart_WhenDocumentWasClosedDuringRestart_ReturnsNullAndKeepsItUntracked()
 	{
-		const string filePath = @"C:\Workspace\Scripts\closed-during-restart.ext";
+		string filePath = TestPaths.Script("closed-during-restart.ext");
 
 		var tracker = new DocumentTracker();
 		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open);
@@ -693,7 +693,7 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void ReopenAfterRestart_WhenDocumentWasAlreadyReopenedDuringRestart_ReturnsNull()
 	{
-		const string filePath = @"C:\Workspace\Scripts\already-reopened.ext";
+		string filePath = TestPaths.Script("already-reopened.ext");
 
 		var tracker = new DocumentTracker();
 		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open);
@@ -715,7 +715,7 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void ReopenAfterRestart_WhenOnlyRequestLeasesRemain_ReturnsNullAndKeepsTheRecordClosed()
 	{
-		const string filePath = @"C:\Workspace\Scripts\request-only.ext";
+		string filePath = TestPaths.Script("request-only.ext");
 
 		var tracker = new DocumentTracker();
 		var requestLease = new DocumentRequestLease();
@@ -735,8 +735,8 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void ReopenAfterRestart_WhenDocumentIsUntracked_DoesNotCreateRecord()
 	{
-		const string trackedFilePath = @"C:\Workspace\Scripts\tracked.ext";
-		const string untrackedFilePath = @"C:\Workspace\Scripts\untracked.ext";
+		string trackedFilePath = TestPaths.Script("tracked.ext");
+		string untrackedFilePath = TestPaths.Script("untracked.ext");
 
 		var tracker = new DocumentTracker();
 		tracker.Synchronize(trackedFilePath, "return 1", leases: DocumentLeaseKinds.Open);

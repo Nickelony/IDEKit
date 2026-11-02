@@ -564,10 +564,9 @@ public sealed partial class LocalDocumentFileSystemTests
 	}
 
 	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
 	public async Task LocalDocumentFileSystem_WriteFileAsync_ExclusiveHolderOutlastsTheRetries_ReportsWriteFailed()
 	{
-		RequireWindows();
-
 		using var temp = new TemporaryDirectory();
 		string destinationPath = Path.Combine(temp.Path, "destination.txt");
 		File.WriteAllText(destinationPath, "original");
@@ -596,10 +595,9 @@ public sealed partial class LocalDocumentFileSystemTests
 	}
 
 	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
 	public async Task LocalDocumentFileSystem_WriteFileAsync_PreconditionCaptureMeetsASharingViolation_ReportsWriteFailed()
 	{
-		RequireWindows();
-
 		using var temp = new TemporaryDirectory();
 		string destinationPath = Path.Combine(temp.Path, "destination.txt");
 		File.WriteAllText(destinationPath, "original");
@@ -815,10 +813,9 @@ public sealed partial class LocalDocumentFileSystemTests
 	}
 
 	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
 	public async Task LocalDocumentFileSystem_MoveAsync_CaseOnlyMoveWhoseSourceCannotBeRead_ReportsMoveFailed()
 	{
-		RequireWindows();
-
 		using var temp = new TemporaryDirectory();
 
 		string sourcePath = Path.Combine(temp.Path, "Script.lua");
@@ -1016,12 +1013,6 @@ public sealed partial class LocalDocumentFileSystemTests
 				DeleteFile: deleteFile ?? File.Delete
 			)
 		);
-	}
-
-	private static void RequireWindows()
-	{
-		if (!OperatingSystem.IsWindows())
-			Assert.Inconclusive("The test needs the Windows sharing modes, which other hosts do not enforce.");
 	}
 
 	private static async Task<FileReplacementResult> WriteAsync(

@@ -5,7 +5,7 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void GetHostVersion_ReturnsTheVersionTheHostStatedForEachTrackedVersion()
 	{
-		const string filePath = @"C:\Workspace\Scripts\host-versions.ext";
+		string filePath = TestPaths.Script("host-versions.ext");
 
 		var tracker = new DocumentTracker();
 
@@ -21,7 +21,7 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void GetHostVersion_ForATextTheHostStatedNoVersionFor_ReturnsNull()
 	{
-		const string filePath = @"C:\Workspace\Scripts\host-versions-none.ext";
+		string filePath = TestPaths.Script("host-versions-none.ext");
 
 		var tracker = new DocumentTracker();
 
@@ -37,7 +37,7 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void GetHostVersion_ForAVersionTheTrackerNeverHeldOrADocumentItDoesNotTrack_ReturnsNull()
 	{
-		const string filePath = @"C:\Workspace\Scripts\host-versions-unknown.ext";
+		string filePath = TestPaths.Script("host-versions-unknown.ext");
 
 		var tracker = new DocumentTracker();
 
@@ -51,7 +51,7 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void Synchronize_TheTextTheTrackerAlreadyHolds_RestatesTheHostVersionWithoutAdvancingTheVersion()
 	{
-		const string filePath = @"C:\Workspace\Scripts\host-versions-restated.ext";
+		string filePath = TestPaths.Script("host-versions-restated.ext");
 
 		var tracker = new DocumentTracker();
 
@@ -69,7 +69,7 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void Synchronize_AHostThatStatesNoVersionForTheHeldText_KeepsTheVersionItStated()
 	{
-		const string filePath = @"C:\Workspace\Scripts\host-versions-kept.ext";
+		string filePath = TestPaths.Script("host-versions-kept.ext");
 
 		var tracker = new DocumentTracker();
 
@@ -82,7 +82,7 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void ReopenAfterRestart_KeepsTheHostVersionOfTheTrackedText()
 	{
-		const string filePath = @"C:\Workspace\Scripts\host-versions-restart.ext";
+		string filePath = TestPaths.Script("host-versions-restart.ext");
 
 		var tracker = new DocumentTracker();
 
@@ -99,7 +99,7 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void Synchronize_AClosedDocumentTheHostReopensWithOtherText_StatesTheVersionOfTheNewText()
 	{
-		const string filePath = @"C:\Workspace\Scripts\host-versions-reopened.ext";
+		string filePath = TestPaths.Script("host-versions-reopened.ext");
 
 		var tracker = new DocumentTracker();
 
@@ -116,8 +116,8 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void Rename_CarriesTheHostVersionsAndStatesTheVersionOfChangedContent()
 	{
-		const string oldPath = @"C:\Workspace\Scripts\host-versions-old.ext";
-		const string newPath = @"C:\Workspace\Scripts\host-versions-new.ext";
+		string oldPath = TestPaths.Script("host-versions-old.ext");
+		string newPath = TestPaths.Script("host-versions-new.ext");
 
 		var tracker = new DocumentTracker();
 
@@ -132,8 +132,8 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void Rename_WithUnchangedContent_RestatesTheHostVersionOfTheCurrentText()
 	{
-		const string oldPath = @"C:\Workspace\Scripts\host-versions-restate-old.ext";
-		const string newPath = @"C:\Workspace\Scripts\host-versions-restate-new.ext";
+		string oldPath = TestPaths.Script("host-versions-restate-old.ext");
+		string newPath = TestPaths.Script("host-versions-restate-new.ext");
 
 		var tracker = new DocumentTracker();
 

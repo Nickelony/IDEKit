@@ -23,7 +23,7 @@ internal static class TestProviderContext
 
 		var runner = new RequestRunner(
 			new RequestRunnerContext(
-				WorkspaceRootsDisplayText: @"C:\Workspace",
+				WorkspaceRootsDisplayText: TestPaths.Root,
 				client,
 				Options: LanguageServerFeatureProviderOptions.Default,
 				disposal,

@@ -30,7 +30,7 @@ public sealed class WorkspaceChangeForwarderTests
 			}
 		);
 
-		FileChange[] changes = [new(@"C:\Workspace\Scripts\test.ext", FileChangeKind.Changed)];
+		FileChange[] changes = [new(TestPaths.Script("test.ext"), FileChangeKind.Changed)];
 
 		await forwarder
 			.DispatchAsync(
@@ -73,7 +73,7 @@ public sealed class WorkspaceChangeForwarderTests
 			}
 		);
 
-		FileChange[] changes = [new(@"C:\Workspace\Scripts\test.ext", FileChangeKind.Changed)];
+		FileChange[] changes = [new(TestPaths.Script("test.ext"), FileChangeKind.Changed)];
 
 		await forwarder
 			.DispatchAsync(
@@ -110,7 +110,7 @@ public sealed class WorkspaceChangeForwarderTests
 			ensureConnectionStartedAsync: _ => Task.FromResult(startResult)
 		);
 
-		FileChange[] changes = [new(@"C:\Workspace\Scripts\test.ext", FileChangeKind.Changed)];
+		FileChange[] changes = [new(TestPaths.Script("test.ext"), FileChangeKind.Changed)];
 
 		var dispatchRecorder = new CallbackRecorder();
 
@@ -160,7 +160,7 @@ public sealed class WorkspaceChangeForwarderTests
 
 		for (int i = 0; i < 25; i++)
 		{
-			FileChange[] change = [new($@"C:\Workspace\Scripts\file{i}.ext", FileChangeKind.Changed)];
+			FileChange[] change = [new(TestPaths.Script($"file{i}.ext"), FileChangeKind.Changed)];
 			await forwarder.DispatchAsync(change, dispatchRecorder.Invoke, CancellationToken.None).ConfigureAwait(false);
 		}
 
@@ -183,7 +183,7 @@ public sealed class WorkspaceChangeForwarderTests
 		Assert.HasCount(22, collapsed, "The buffer collapses each time it holds eleven paths, so twice.");
 
 		Assert.AreSequenceEqual(
-			expected: [.. Enumerable.Range(0, 25).Select(i => $@"C:\Workspace\Scripts\file{i}.ext")],
+			expected: [.. Enumerable.Range(0, 25).Select(i => TestPaths.Script($"file{i}.ext"))],
 			actual: [.. collapsed.Concat(forwarded).Select(change => change.Path)],
 			order: Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder,
 			message: "Every changed path reaches either the overflow hook or the replay."
@@ -204,7 +204,7 @@ public sealed class WorkspaceChangeForwarderTests
 
 		for (int i = 0; i < 5; i++)
 		{
-			FileChange[] change = [new($@"C:\Workspace\Scripts\file{i}.ext", FileChangeKind.Changed)];
+			FileChange[] change = [new(TestPaths.Script($"file{i}.ext"), FileChangeKind.Changed)];
 			await forwarder.DispatchAsync(change, dispatchRecorder.Invoke, CancellationToken.None).ConfigureAwait(false);
 		}
 
@@ -228,7 +228,7 @@ public sealed class WorkspaceChangeForwarderTests
 			logForwardingFailure: failure => reportedFailure = failure
 		);
 
-		FileChange[] changes = [new(@"C:\Workspace\Scripts\test.ext", FileChangeKind.Changed)];
+		FileChange[] changes = [new(TestPaths.Script("test.ext"), FileChangeKind.Changed)];
 		var dispatchRecorder = new CallbackRecorder();
 
 		// A throwing ensure-start must not escape into the watcher that dispatched the batch, and the batch must be
@@ -272,7 +272,7 @@ public sealed class WorkspaceChangeForwarderTests
 			logForwardingFailure: _ => logForwardingFailureCallCount++
 		);
 
-		FileChange[] changes = [new(@"C:\Workspace\Scripts\test.ext", FileChangeKind.Changed)];
+		FileChange[] changes = [new(TestPaths.Script("test.ext"), FileChangeKind.Changed)];
 		var dispatchRecorder = new CallbackRecorder();
 
 		// A connection that is already disposed cannot start; the batch is buffered for a later replay, and the
@@ -312,7 +312,7 @@ public sealed class WorkspaceChangeForwarderTests
 			logForwardingFailure: _ => logForwardingFailureCallCount++
 		);
 
-		FileChange[] changes = [new(@"C:\Workspace\Scripts\test.ext", FileChangeKind.Changed)];
+		FileChange[] changes = [new(TestPaths.Script("test.ext"), FileChangeKind.Changed)];
 		var dispatchRecorder = new CallbackRecorder();
 
 		bool forwarded = await forwarder.DispatchAsync(changes, dispatchRecorder.Invoke, CancellationToken.None).ConfigureAwait(false);
@@ -347,7 +347,7 @@ public sealed class WorkspaceChangeForwarderTests
 			}
 		);
 
-		FileChange[] changes = [new(@"C:\Workspace\Scripts\test.ext", FileChangeKind.Changed)];
+		FileChange[] changes = [new(TestPaths.Script("test.ext"), FileChangeKind.Changed)];
 
 		await forwarder
 			.DispatchAsync(changes, (_, _) => throw new IOException("Simulated forwarding failure."), CancellationToken.None)
@@ -411,8 +411,8 @@ public sealed class WorkspaceChangeForwarderTests
 			}
 		);
 
-		FileChange[] bufferedChanges = [new(@"C:\Workspace\Scripts\buffered.ext", FileChangeKind.Changed)];
-		FileChange[] currentChanges = [new(@"C:\Workspace\Scripts\current.ext", FileChangeKind.Changed)];
+		FileChange[] bufferedChanges = [new(TestPaths.Script("buffered.ext"), FileChangeKind.Changed)];
+		FileChange[] currentChanges = [new(TestPaths.Script("current.ext"), FileChangeKind.Changed)];
 
 		var dispatchRecorder = new CallbackRecorder();
 
@@ -455,7 +455,7 @@ public sealed class WorkspaceChangeForwarderTests
 			ensureConnectionStartedAsync: _ => Task.FromResult(true)
 		);
 
-		FileChange[] changes = [new(@"C:\Workspace\Scripts\test.ext", FileChangeKind.Changed)];
+		FileChange[] changes = [new(TestPaths.Script("test.ext"), FileChangeKind.Changed)];
 
 		await forwarder
 			.DispatchAsync(changes, (_, _) => throw new ObjectDisposedException("connection"), CancellationToken.None)
@@ -496,7 +496,7 @@ public sealed class WorkspaceChangeForwarderTests
 			}
 		);
 
-		FileChange[] changes = [new(@"C:\Workspace\Scripts\test.ext", FileChangeKind.Changed)];
+		FileChange[] changes = [new(TestPaths.Script("test.ext"), FileChangeKind.Changed)];
 
 		await forwarder
 			.DispatchAsync(changes, (_, _) => throw new InvalidOperationException("Simulated unexpected forwarding failure."), CancellationToken.None)
@@ -525,7 +525,7 @@ public sealed class WorkspaceChangeForwarderTests
 			ensureConnectionStartedAsync: _ => Task.FromResult(true)
 		);
 
-		FileChange[] changes = [new(@"C:\Workspace\Scripts\test.ext", FileChangeKind.Changed)];
+		FileChange[] changes = [new(TestPaths.Script("test.ext"), FileChangeKind.Changed)];
 
 		await forwarder
 			.DispatchAsync(changes, (_, _) => throw new ObjectDisposedException("connection"), CancellationToken.None)
@@ -560,7 +560,7 @@ public sealed class WorkspaceChangeForwarderTests
 			logForwardingFailure: failure => reportedFailure = failure
 		);
 
-		FileChange[] changes = [new(@"C:\Workspace\Scripts\test.ext", FileChangeKind.Changed)];
+		FileChange[] changes = [new(TestPaths.Script("test.ext"), FileChangeKind.Changed)];
 		var dispatchRecorder = new CallbackRecorder();
 
 		await Assert
@@ -591,7 +591,7 @@ public sealed class WorkspaceChangeForwarderTests
 		// A change buffered while the connection is down lets a replay hold the forwarding gate.
 		await forwarder
 			.DispatchAsync(
-				[new FileChange(@"C:\Workspace\Scripts\old.ext", FileChangeKind.Created)],
+				[new FileChange(TestPaths.Script("old.ext"), FileChangeKind.Created)],
 				(_, _) => Task.CompletedTask,
 				CancellationToken.None
 			)
@@ -618,7 +618,7 @@ public sealed class WorkspaceChangeForwarderTests
 
 			using var callerSource = new CancellationTokenSource();
 
-			FileChange[] changes = [new(@"C:\Workspace\Scripts\test.ext", FileChangeKind.Changed)];
+			FileChange[] changes = [new(TestPaths.Script("test.ext"), FileChangeKind.Changed)];
 			var dispatchRecorder = new CallbackRecorder();
 
 			// The dispatch queues on the forwarding gate that the replay holds.
@@ -657,7 +657,7 @@ public sealed class WorkspaceChangeForwarderTests
 			ensureConnectionStartedAsync: _ => Task.FromResult(true)
 		);
 
-		FileChange[] changes = [new(@"C:\Workspace\Scripts\test.ext", FileChangeKind.Changed)];
+		FileChange[] changes = [new(TestPaths.Script("test.ext"), FileChangeKind.Changed)];
 
 		await Assert
 			.ThrowsAsync<OperationCanceledException>(() =>
@@ -696,7 +696,7 @@ public sealed class WorkspaceChangeForwarderTests
 			ensureConnectionStartedAsync: _ => Task.FromResult(startResult)
 		);
 
-		FileChange[] changes = [new(@"C:\Workspace\Scripts\test.ext", FileChangeKind.Changed)];
+		FileChange[] changes = [new(TestPaths.Script("test.ext"), FileChangeKind.Changed)];
 
 		await forwarder.DispatchAsync(changes, (_, _) => Task.CompletedTask, CancellationToken.None).ConfigureAwait(false);
 
@@ -738,7 +738,7 @@ public sealed class WorkspaceChangeForwarderTests
 			ensureConnectionStartedAsync: _ => Task.FromResult(startResult)
 		);
 
-		FileChange[] changes = [new(@"C:\Workspace\Scripts\test.ext", FileChangeKind.Changed)];
+		FileChange[] changes = [new(TestPaths.Script("test.ext"), FileChangeKind.Changed)];
 
 		await forwarder.DispatchAsync(changes, (_, _) => Task.CompletedTask, CancellationToken.None).ConfigureAwait(false);
 
@@ -787,8 +787,8 @@ public sealed class WorkspaceChangeForwarderTests
 			ensureConnectionStartedAsync: _ => Task.FromResult(startResult)
 		);
 
-		FileChange[] bufferedChanges = [new(@"C:\Workspace\Scripts\buffered.ext", FileChangeKind.Changed)];
-		FileChange[] liveChanges = [new(@"C:\Workspace\Scripts\live.ext", FileChangeKind.Created)];
+		FileChange[] bufferedChanges = [new(TestPaths.Script("buffered.ext"), FileChangeKind.Changed)];
+		FileChange[] liveChanges = [new(TestPaths.Script("live.ext"), FileChangeKind.Created)];
 
 		var dispatchRecorder = new CallbackRecorder();
 
@@ -860,8 +860,8 @@ public sealed class WorkspaceChangeForwarderTests
 		await forwarder
 			.DispatchAsync(
 				[
-					new FileChange(@"C:\Workspace\Scripts\first.ext", FileChangeKind.Created),
-					new FileChange(@"C:\Workspace\Scripts\second.ext", FileChangeKind.Changed),
+					new FileChange(TestPaths.Script("first.ext"), FileChangeKind.Created),
+					new FileChange(TestPaths.Script("second.ext"), FileChangeKind.Changed),
 				],
 
 				dispatchRecorder.Invoke,
@@ -871,7 +871,7 @@ public sealed class WorkspaceChangeForwarderTests
 
 		await forwarder
 			.DispatchAsync(
-				[new FileChange(@"C:\Workspace\Scripts\first.ext", FileChangeKind.Changed)],
+				[new FileChange(TestPaths.Script("first.ext"), FileChangeKind.Changed)],
 				dispatchRecorder.Invoke,
 				CancellationToken.None
 			)
@@ -896,7 +896,7 @@ public sealed class WorkspaceChangeForwarderTests
 		Assert.IsNotNull(replayedChanges);
 
 		Assert.AreSequenceEqual(
-			[@"C:\Workspace\Scripts\first.ext", @"C:\Workspace\Scripts\second.ext"],
+			[TestPaths.Script("first.ext"), TestPaths.Script("second.ext")],
 			[.. replayedChanges.Select(change => change.Path)]
 		);
 
@@ -906,7 +906,7 @@ public sealed class WorkspaceChangeForwarderTests
 	[TestMethod]
 	public async Task ReplayBufferedAsync_WhenTheRetriedBatchFails_PreservesDeleteCreateOrderAcrossBothBuffers()
 	{
-		string path = @"C:\Workspace\Scripts\test.ext";
+		string path = TestPaths.Script("test.ext");
 		bool startResult = true;
 
 		var forwardedBatches = new List<IReadOnlyList<FileChange>>();
@@ -983,7 +983,7 @@ public sealed class WorkspaceChangeForwarderTests
 
 		forwarder.Dispose();
 
-		FileChange[] changes = [new(@"C:\Workspace\Scripts\test.ext", FileChangeKind.Changed)];
+		FileChange[] changes = [new(TestPaths.Script("test.ext"), FileChangeKind.Changed)];
 
 		await forwarder
 			.DispatchAsync(
@@ -1030,8 +1030,8 @@ public sealed class WorkspaceChangeForwarderTests
 			ensureConnectionStartedAsync: _ => Task.FromResult(startResult)
 		);
 
-		FileChange[] bufferedChanges = [new(@"C:\Workspace\Scripts\buffered.ext", FileChangeKind.Changed)];
-		FileChange[] liveChanges = [new(@"C:\Workspace\Scripts\live.ext", FileChangeKind.Created)];
+		FileChange[] bufferedChanges = [new(TestPaths.Script("buffered.ext"), FileChangeKind.Changed)];
+		FileChange[] liveChanges = [new(TestPaths.Script("live.ext"), FileChangeKind.Created)];
 
 		var dispatchRecorder = new CallbackRecorder();
 
@@ -1098,7 +1098,7 @@ public sealed class WorkspaceChangeForwarderTests
 		);
 
 		Task firstDispatchTask = forwarder.DispatchAsync(
-			[new FileChange(@"C:\Workspace\Scripts\first.ext", FileChangeKind.Changed)],
+			[new FileChange(TestPaths.Script("first.ext"), FileChangeKind.Changed)],
 
 			async (_, _) =>
 			{
@@ -1112,7 +1112,7 @@ public sealed class WorkspaceChangeForwarderTests
 		await firstForwardEntered.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
 
 		Task blockedDispatchTask = forwarder.DispatchAsync(
-			[new FileChange(@"C:\Workspace\Scripts\blocked.ext", FileChangeKind.Created)],
+			[new FileChange(TestPaths.Script("blocked.ext"), FileChangeKind.Created)],
 
 			(_, _) =>
 			{
@@ -1162,7 +1162,7 @@ public sealed class WorkspaceChangeForwarderTests
 		);
 
 		Task dispatch = forwarder.DispatchAsync(
-			[new FileChange(@"C:\Workspace\Scripts\first.ext", FileChangeKind.Changed)],
+			[new FileChange(TestPaths.Script("first.ext"), FileChangeKind.Changed)],
 
 			async (_, _) =>
 			{
@@ -1207,7 +1207,7 @@ public sealed class WorkspaceChangeForwarderTests
 			ensureConnectionStartedAsync: _ => Task.FromResult(true)
 		);
 
-		FileChange[] changes = [new(@"C:\Workspace\Scripts\test.ext", FileChangeKind.Changed)];
+		FileChange[] changes = [new(TestPaths.Script("test.ext"), FileChangeKind.Changed)];
 
 		bool forwarded = await forwarder
 			.DispatchAsync(
@@ -1294,7 +1294,7 @@ public sealed class WorkspaceChangeForwarderTests
 
 								await forwarder
 									.DispatchAsync(
-										[new FileChange($@"C:\Workspace\Scripts\{worker}.ext", FileChangeKind.Changed)],
+										[new FileChange(TestPaths.Script($"{worker}.ext"), FileChangeKind.Changed)],
 										async (_, _) => await Task.Yield(),
 										CancellationToken.None
 									)

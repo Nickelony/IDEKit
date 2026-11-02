@@ -139,8 +139,11 @@ public sealed class CommandMcpServerLifetimeTests
 	}
 
 	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
 	public async Task AnAgentBeyondTheLimit_WaitsUntilASessionEnds()
 	{
+		// A Windows client cannot connect while every instance is busy. A Unix domain socket accepts the connection into the kernel backlog first,
+		// so the client end connects at once and only the session waits.
 		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
 		List<NamedPipeClientStream> pipes = [];
 

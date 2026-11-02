@@ -36,9 +36,9 @@ jobs:
       - name: Test
         run: dotnet test .\Nickelony.slnx --no-build --filter "TestCategory!=Integration&TestCategory!=InteractiveWindow&TestCategory!=Performance"
 
-  # The platform-neutral packages target net8.0 and run on Linux. This job builds the Client, Lua and provider projects with their test
-  # projects, and runs the suites whose path, file-URI and process rules differ by operating system. The WPF and AvalonEdit projects target
-  # net8.0-windows, so they stay on the Windows job.
+  # The platform-neutral packages target net8.0 and run on Linux. This job builds the test projects of the Client, Lua, Provider, Roslyn,
+  # Protocol, LocalPaths, FileWatching, Commands and document-store packages, and runs the suites whose path, file-URI, file-system, pipe and
+  # process rules differ by operating system. The WPF and AvalonEdit projects target net8.0-windows, so they stay on the Windows job.
   linux:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -56,9 +56,9 @@ jobs:
             8.0.x
             10.0.x
 
-      # A test project builds the product projects it references, so these lines cover the Protocol, Client, Lua, Roslyn, Provider and Provider.Abstractions
-      # packages. The provider test projects compile here, and their suites run on the Windows job. The runner has no sibling Stanza checkout,
-      # so the ZA rules do not run, as on the Windows job.
+      # A test project builds the product projects it references, so these lines cover the Protocol, Client, Lua, Roslyn, Provider,
+      # Provider.Abstractions, LocalPaths, FileWatching, Commands, Commands.Mcp and Documents packages. The Roslyn test project compiles here
+      # and its suites run on the Windows job. The runner has no sibling Stanza checkout, so the ZA rules do not run, as on the Windows job.
       - name: Build
         run: |
           dotnet build tests/Lsp/Nickelony.Lsp.Client.Tests
@@ -68,6 +68,10 @@ jobs:
           dotnet build tests/Lsp/Nickelony.Lsp.Roslyn.Tests
           dotnet build tests/Lsp/Nickelony.Lsp.Protocol.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.LocalPaths.Tests
+          dotnet build tests/Toolkit/Nickelony.Toolkit.FileWatching.Tests
+          dotnet build tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Tests
+          dotnet build tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Mcp.Tests
+          dotnet build tests/CodeKit/Nickelony.CodeKit.Documents.Tests
 
       # A test that needs Windows carries [OSCondition], so this run excludes it (tests/TestSupport/README.md, "Windows-only coverage").
       - name: Test Client
@@ -84,3 +88,29 @@ jobs:
       - name: Test pathing
         if: success() || failure()
         run: dotnet test tests/Toolkit/Nickelony.Toolkit.LocalPaths.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test Provider.Abstractions
+        if: success() || failure()
+        run: dotnet test tests/Lsp/Nickelony.Lsp.Provider.Abstractions.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test Provider
+        if: success() || failure()
+        run: dotnet test tests/Lsp/Nickelony.Lsp.Provider.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test FileWatching
+        if: success() || failure()
+        run: dotnet test tests/Toolkit/Nickelony.Toolkit.FileWatching.Tests --no-build --filter "$TEST_FILTER"
+
+      # The bridge tests open a pipe, which is a Unix domain socket under the temporary folder here, and start the test assembly as the relay process.
+      - name: Test Commands
+        if: success() || failure()
+        run: dotnet test tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test Commands.Mcp
+        if: success() || failure()
+        run: dotnet test tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Mcp.Tests --no-build --filter "$TEST_FILTER"
+
+      # The file-link tests of this suite skip where the process may not create a link, which a Linux runner may.
+      - name: Test Documents
+        if: success() || failure()
+        run: dotnet test tests/CodeKit/Nickelony.CodeKit.Documents.Tests --no-build --filter "$TEST_FILTER"

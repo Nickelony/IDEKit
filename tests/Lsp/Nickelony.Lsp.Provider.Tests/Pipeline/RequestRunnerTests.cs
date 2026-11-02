@@ -19,7 +19,7 @@ public sealed class RequestRunnerTests
 	{
 		return new(
 			new RequestRunnerContext(
-				WorkspaceRootsDisplayText: @"C:\Workspace",
+				WorkspaceRootsDisplayText: TestPaths.Root,
 				client,
 
 				Options: new LanguageServerFeatureProviderOptions

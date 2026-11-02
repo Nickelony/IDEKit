@@ -6,7 +6,7 @@ namespace Nickelony.Lsp.Provider.Tests;
 
 /// <summary>
 /// Reads the answers that the real servers gave to <c>workspace/symbol</c>: one of LuaLS and one of the Roslyn language server.
-/// The entries and their order are as captured; only the folder of each document URI was rewritten to a fixed workspace folder.
+/// The entries and their order are as captured; only the folder of each document URI was rewritten to the placeholder <c>WORKSPACE_URI</c>, which each test replaces with the file URI of the workspace root.
 /// </summary>
 /// <remarks>
 /// Both servers answer the flat <c>SymbolInformation</c> shape with a range, and neither advertises <c>workspaceSymbol/resolve</c>.
@@ -19,30 +19,30 @@ public sealed class LanguageServerFeatureProviderCapturedWorkspaceSymbolTests
 	// LuaLS, query "spawn", over main.lua and util.lua of a folder. It lists the global function spawnGlobal twice.
 	private const string LuaAnswer = """
 		[
-		  {"kind":13,"location":{"range":{"end":{"character":30,"line":8},"start":{"character":9,"line":8}},"uri":"file:///c%3A/Workspace/luaws/main.lua"},"name":"GlobalTable.spawnBoss"},
-		  {"kind":13,"location":{"range":{"end":{"character":20,"line":5},"start":{"character":9,"line":5}},"uri":"file:///c%3A/Workspace/luaws/util.lua"},"name":"spawnGlobal"},
-		  {"kind":13,"location":{"range":{"end":{"character":25,"line":0},"start":{"character":15,"line":0}},"uri":"file:///c%3A/Workspace/luaws/main.lua"},"name":"spawnEnemy"},
-		  {"kind":8,"location":{"range":{"end":{"character":30,"line":8},"start":{"character":21,"line":8}},"uri":"file:///c%3A/Workspace/luaws/main.lua"},"name":"spawnBoss"},
-		  {"kind":8,"location":{"range":{"end":{"character":22,"line":1},"start":{"character":11,"line":1}},"uri":"file:///c%3A/Workspace/luaws/util.lua"},"name":"spawnMinion"},
-		  {"kind":13,"location":{"range":{"end":{"character":20,"line":5},"start":{"character":9,"line":5}},"uri":"file:///c%3A/Workspace/luaws/util.lua"},"name":"spawnGlobal"}
+		  {"kind":13,"location":{"range":{"end":{"character":30,"line":8},"start":{"character":9,"line":8}},"uri":"WORKSPACE_URI/luaws/main.lua"},"name":"GlobalTable.spawnBoss"},
+		  {"kind":13,"location":{"range":{"end":{"character":20,"line":5},"start":{"character":9,"line":5}},"uri":"WORKSPACE_URI/luaws/util.lua"},"name":"spawnGlobal"},
+		  {"kind":13,"location":{"range":{"end":{"character":25,"line":0},"start":{"character":15,"line":0}},"uri":"WORKSPACE_URI/luaws/main.lua"},"name":"spawnEnemy"},
+		  {"kind":8,"location":{"range":{"end":{"character":30,"line":8},"start":{"character":21,"line":8}},"uri":"WORKSPACE_URI/luaws/main.lua"},"name":"spawnBoss"},
+		  {"kind":8,"location":{"range":{"end":{"character":22,"line":1},"start":{"character":11,"line":1}},"uri":"WORKSPACE_URI/luaws/util.lua"},"name":"spawnMinion"},
+		  {"kind":13,"location":{"range":{"end":{"character":20,"line":5},"start":{"character":9,"line":5}},"uri":"WORKSPACE_URI/luaws/util.lua"},"name":"spawnGlobal"}
 		]
 		""";
 
 	// Roslyn, query "Spawn", over Program.cs and Widget.cs of a project. The container is a description and not a symbol name.
 	private const string RoslynAnswer = """
 		[
-		  {"name":"SpawnWidget","kind":6,"location":{"uri":"file:///C:/Workspace/csws/Widget.cs","range":{"start":{"line":6,"character":16},"end":{"line":6,"character":27}}},"containerName":"in Widget (project Probe (net8.0))"},
-		  {"name":"SpawnEnemy","kind":6,"location":{"uri":"file:///C:/Workspace/csws/Program.cs","range":{"start":{"line":6,"character":16},"end":{"line":6,"character":26}}},"containerName":"in Program (project Probe (net8.0))"},
-		  {"name":"SpawnOld","kind":6,"location":{"uri":"file:///C:/Workspace/csws/Program.cs","range":{"start":{"line":8,"character":34},"end":{"line":8,"character":42}}},"containerName":"in Program (project Probe (net8.0))"},
-		  {"name":"SpawnPart","kind":6,"location":{"uri":"file:///C:/Workspace/csws/Widget.cs","range":{"start":{"line":8,"character":42},"end":{"line":8,"character":51}}},"containerName":"in Widget (project Probe (net8.0))"}
+		  {"name":"SpawnWidget","kind":6,"location":{"uri":"WORKSPACE_URI/csws/Widget.cs","range":{"start":{"line":6,"character":16},"end":{"line":6,"character":27}}},"containerName":"in Widget (project Probe (net8.0))"},
+		  {"name":"SpawnEnemy","kind":6,"location":{"uri":"WORKSPACE_URI/csws/Program.cs","range":{"start":{"line":6,"character":16},"end":{"line":6,"character":26}}},"containerName":"in Program (project Probe (net8.0))"},
+		  {"name":"SpawnOld","kind":6,"location":{"uri":"WORKSPACE_URI/csws/Program.cs","range":{"start":{"line":8,"character":34},"end":{"line":8,"character":42}}},"containerName":"in Program (project Probe (net8.0))"},
+		  {"name":"SpawnPart","kind":6,"location":{"uri":"WORKSPACE_URI/csws/Widget.cs","range":{"start":{"line":8,"character":42},"end":{"line":8,"character":51}}},"containerName":"in Widget (project Probe (net8.0))"}
 		]
 		""";
 
-	private static string PathOf(string folder, string name) => Path.GetFullPath(Path.Combine("C:\\Workspace", folder, name));
+	private static string PathOf(string folder, string name) => Path.GetFullPath(Path.Combine(TestPaths.Root, folder, name));
 
 	private async Task<IReadOnlyList<WorkspaceSymbol>> ListAsync(string answer)
 	{
-		using var client = new FakeStatefulLanguageServerClient { WorkspaceSymbolResponse = JsonDocument.Parse(answer).RootElement.Clone() };
+		using var client = new FakeStatefulLanguageServerClient { WorkspaceSymbolResponse = JsonDocument.Parse(answer.Replace("WORKSPACE_URI", DocumentUriConversion.CreateFileUri(TestPaths.Root), StringComparison.Ordinal)).RootElement.Clone() };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
 
 		return await provider.GetWorkspaceSymbolsAsync(new WorkspaceSymbolRequest("spawn"), TestContext.CancellationToken);

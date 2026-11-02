@@ -12,15 +12,15 @@ the additive form, such as an overload, an init-only option or a sibling interfa
 **P2 · platform**
 
 The `linux` job of `.github/workflows/build.yml` builds the test projects of Client, Lua, Provider.Abstractions,
-Provider, Roslyn, Protocol and LocalPaths on `ubuntu-latest`, and runs the Client, Lua and Protocol suites and the
-whole LocalPaths test project. No runner has executed it, so only a push can show that it passes.
-The Provider and Provider.Abstractions suites name `C:\Workspace` paths and the FileWatching suite names
-`C:\Folder\...` paths, which the path rules reject as relative off Windows, so the job leaves them out. Root those
-suites at a temporary path, as the Client tests do with `TestPaths.Root`, and add them to the job. A macOS leg does
-not exist yet.
+Provider, Roslyn, Protocol, LocalPaths, FileWatching, Commands, Commands.Mcp and Documents on `ubuntu-latest`, and
+runs every one of them except Roslyn, whose suites run on the Windows job. The suites were read for Windows
+assumptions, such as drive-letter paths and sharing violations, but no Linux runner has executed them, so only a
+push can show that the job passes. A macOS leg does not exist yet. `docs/CommandsGuide.md` says that a relay exits
+when every connection is in use, which holds for a Windows pipe; a Unix socket queues the connection, so a ninth relay
+there may wait for a session instead, and `AnAgentBeyondTheLimit_WaitsUntilASessionEnds` runs on Windows only for that
+reason.
 
-Done when the `linux` job passes on a push and also runs the FileWatching, Provider and Provider.Abstractions
-suites.
+Done when the `linux` job passes on a push and the guide states what a ninth relay does on Unix.
 
 ### REPO-9 - Work the runs past the documentation aims down
 **P3 · docs**
@@ -971,9 +971,10 @@ typed edit, a replacement and the read-only state.
 **P3 · test**
 
 `LocalDocumentFileSystemTests.Links.cs` writes onto and moves a file symlink, and those tests skip where the process
-may not create a link, so no run has executed them. If `File.Replace` follows a symlink at its destination on Windows,
-the write test fails there, and the sentence of `docs/DocumentStoreGuide.md` that says writes do not follow symlinks
-needs a platform qualifier.
+may not create a link, so no run has executed them. The `linux` job runs the Documents suite, and a Linux runner may
+create links, so its first run is the first that can pass or fail them. If `File.Replace` follows a symlink at its
+destination on Windows, the write test fails there, and the sentence of `docs/DocumentStoreGuide.md` that says writes
+do not follow symlinks needs a platform qualifier.
 
 Done when a run that may create links passes those tests, and a test fails if a file write or a file move follows the
 link.

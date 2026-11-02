@@ -3,13 +3,19 @@ namespace Nickelony.Lsp.Provider.Tests;
 [TestClass]
 public sealed class TrackedDocumentStateTests
 {
+	// The concurrent-move test reads these in a tight loop, so each is built once.
+	private static readonly string s_pathA = TestPaths.Script("a.ext");
+	private static readonly string s_uriA = FileUri("a.ext");
+	private static readonly string s_pathB = TestPaths.Script("b.ext");
+	private static readonly string s_uriB = FileUri("b.ext");
+
 	[TestMethod]
 	public void CreateSnapshot_CapturesCurrentDocumentState()
 	{
 		var state = new TrackedDocumentState(
 			new TrackedDocumentDescriptor(
-				FilePath: @"C:\Workspace\Scripts\start.ext",
-				Uri: "file:///C:/Workspace/Scripts/start.ext",
+				FilePath: TestPaths.Script("start.ext"),
+				Uri: FileUri("start.ext"),
 				Content: "return 1",
 				Version: 4,
 				IsOpen: true,
@@ -21,19 +27,19 @@ public sealed class TrackedDocumentStateTests
 
 		DocumentSnapshot initialSnapshot = state.CreateSnapshot();
 
-		state.RenameDocument(@"C:\Workspace\Scripts\renamed.ext", "file:///C:/Workspace/Scripts/renamed.ext");
+		state.RenameDocument(TestPaths.Script("renamed.ext"), FileUri("renamed.ext"));
 		string previousContent = state.ReplaceContent("return 2");
 		state.MarkDocumentClosed();
 
 		DocumentSnapshot updatedSnapshot = state.CreateSnapshot();
 
-		Assert.AreEqual(@"C:\Workspace\Scripts\start.ext", initialSnapshot.FilePath);
-		Assert.AreEqual("file:///C:/Workspace/Scripts/start.ext", initialSnapshot.Uri);
+		Assert.AreEqual(TestPaths.Script("start.ext"), initialSnapshot.FilePath);
+		Assert.AreEqual(FileUri("start.ext"), initialSnapshot.Uri);
 		Assert.AreEqual("return 1", initialSnapshot.Content);
 		Assert.AreEqual(4, initialSnapshot.Version);
 		Assert.AreEqual("return 1", previousContent);
-		Assert.AreEqual(@"C:\Workspace\Scripts\renamed.ext", updatedSnapshot.FilePath);
-		Assert.AreEqual("file:///C:/Workspace/Scripts/renamed.ext", updatedSnapshot.Uri);
+		Assert.AreEqual(TestPaths.Script("renamed.ext"), updatedSnapshot.FilePath);
+		Assert.AreEqual(FileUri("renamed.ext"), updatedSnapshot.Uri);
 		Assert.AreEqual("return 2", updatedSnapshot.Content);
 		Assert.AreEqual(5, updatedSnapshot.Version);
 		Assert.IsFalse(state.IsOpen);
@@ -44,8 +50,8 @@ public sealed class TrackedDocumentStateTests
 	{
 		var state = new TrackedDocumentState(
 			new TrackedDocumentDescriptor(
-				FilePath: @"C:\Workspace\Scripts\history.ext",
-				Uri: "file:///C:/Workspace/Scripts/history.ext",
+				FilePath: TestPaths.Script("history.ext"),
+				Uri: FileUri("history.ext"),
 				Content: "return 1",
 				Version: 1,
 				IsOpen: true,
@@ -70,8 +76,8 @@ public sealed class TrackedDocumentStateTests
 	{
 		var state = new TrackedDocumentState(
 			new TrackedDocumentDescriptor(
-				FilePath: @"C:\Workspace\Scripts\a.ext",
-				Uri: "file:///C:/Workspace/Scripts/a.ext",
+				FilePath: s_pathA,
+				Uri: s_uriA,
 				Content: "return 'a'",
 				Version: 1,
 				IsOpen: true,
@@ -90,9 +96,9 @@ public sealed class TrackedDocumentStateTests
 			{
 				for (int i = 0; i < 10_000; i++)
 				{
-					state.RenameDocument(@"C:\Workspace\Scripts\a.ext", "file:///C:/Workspace/Scripts/a.ext");
+					state.RenameDocument(s_pathA, s_uriA);
 					state.ReplaceContent("return 'a'");
-					state.RenameDocument(@"C:\Workspace\Scripts\b.ext", "file:///C:/Workspace/Scripts/b.ext");
+					state.RenameDocument(s_pathB, s_uriB);
 					state.ReplaceContent("return 'b'");
 				}
 
@@ -124,12 +130,12 @@ public sealed class TrackedDocumentStateTests
 		DocumentSnapshot snapshot = state.CreateSnapshot();
 
 		bool isA =
-			string.Equals(snapshot.FilePath, @"C:\Workspace\Scripts\a.ext", StringComparison.Ordinal)
-			&& string.Equals(snapshot.Uri, "file:///C:/Workspace/Scripts/a.ext", StringComparison.Ordinal);
+			string.Equals(snapshot.FilePath, s_pathA, StringComparison.Ordinal)
+			&& string.Equals(snapshot.Uri, s_uriA, StringComparison.Ordinal);
 
 		bool isB =
-			string.Equals(snapshot.FilePath, @"C:\Workspace\Scripts\b.ext", StringComparison.Ordinal)
-			&& string.Equals(snapshot.Uri, "file:///C:/Workspace/Scripts/b.ext", StringComparison.Ordinal);
+			string.Equals(snapshot.FilePath, s_pathB, StringComparison.Ordinal)
+			&& string.Equals(snapshot.Uri, s_uriB, StringComparison.Ordinal);
 
 		if (!isA && !isB)
 		{
@@ -137,6 +143,8 @@ public sealed class TrackedDocumentStateTests
 				mismatchMessages.Add(snapshot.FilePath + " | " + snapshot.Uri);
 		}
 	}
+
+	private static string FileUri(string fileName) => DocumentUriConversion.CreateFileUri(TestPaths.Script(fileName));
 
 	public required TestContext TestContext { get; set; }
 }

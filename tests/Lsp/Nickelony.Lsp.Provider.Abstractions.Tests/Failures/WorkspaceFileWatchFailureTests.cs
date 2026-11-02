@@ -54,8 +54,10 @@ public sealed class WorkspaceFileWatchFailureTests
 	[TestMethod]
 	public void Constructor_StoresWorkspaceRootDirectoryPath()
 	{
-		var failure = new WorkspaceFileWatchFailure(ProviderFailureCodes.FileWatchStartFailed, "message", @"C:\Workspace\scripts");
-		Assert.AreEqual(@"C:\Workspace\scripts", failure.WorkspaceRootDirectoryPath);
+		string workspaceRoot = Path.Combine(Path.GetTempPath(), "Workspace", "scripts");
+
+		var failure = new WorkspaceFileWatchFailure(ProviderFailureCodes.FileWatchStartFailed, "message", workspaceRoot);
+		Assert.AreEqual(workspaceRoot, failure.WorkspaceRootDirectoryPath);
 	}
 
 	[TestMethod]
@@ -77,7 +79,7 @@ public sealed class WorkspaceFileWatchFailureTests
 		var failure = new WorkspaceFileWatchFailure(
 			code: ProviderFailureCodes.FileWatchRecoveryFailed,
 			message: "message",
-			workspaceRootDirectoryPath: @"C:\Workspace",
+			workspaceRootDirectoryPath: Path.Combine(Path.GetTempPath(), "Workspace"),
 			exception
 		);
 

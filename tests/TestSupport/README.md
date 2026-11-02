@@ -145,11 +145,14 @@ The policy for the category:
 - Windows-only coverage is asserted from a Windows session; the release verification numbers include it.
 - The same OS condition gates the Windows-only `FileWatcherTests` cases in `FileWatching.Tests` (real
   `FileSystemWatcher` error raising) and the `FileSnapshotTrackerTests` cases that need a Windows path
-  identity.
+  identity, the pipe-descriptor and connection-limit cases of `Commands.Mcp.Tests`, and the sharing-mode retry cases of
+  `Documents.Tests`.
 - A non-Windows run reports the cases as excluded, so the gap is visible in the test count instead of being
   inferred. `docs/LanguageServerInternals.md` records the platform split for the lifetime guard.
-- The `linux` job of `.github/workflows/build.yml` runs the Client suite on every push, so its test count shows
-  the excluded cases.
+- A test that needs Windows carries the attribute and not an `Assert.Inconclusive` guard in its body, because the
+  attribute excludes the test before it runs.
+- The `linux` job of `.github/workflows/build.yml` runs the suites that carry these cases on every push, so its
+  test count shows the excluded cases.
 - Closing the gap needs a Linux/macOS crash guard (`prctl(PR_SET_PDEATHSIG)`). It is open work in the
   non-Windows child-process lifetime guard entry of [BACKLOG.md](https://github.com/Nickelony/Toolkit/blob/main/BACKLOG.md);
   until then the non-Windows guard is the documented no-op.
