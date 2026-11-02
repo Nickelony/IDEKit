@@ -14,6 +14,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
 /// Display is a single decision, so the controller exposes one display callback instead of separate diagnostic, hover, and combined callbacks:
 /// it calls <see cref="ShowHover"/> with the hover content, the diagnostic, both, or neither, and the host renders or hides in one place.
 /// </para>
+/// <para>
+/// A hook added later is an optional init-only property, never a <see langword="required"/> one, so an initializer compiled against these hooks
+/// still builds.
+/// </para>
 /// </remarks>
 public sealed class HoverControllerHooks
 {

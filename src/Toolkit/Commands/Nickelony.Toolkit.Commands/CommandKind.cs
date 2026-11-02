@@ -2,7 +2,8 @@ namespace Nickelony.Toolkit.Commands;
 
 /// <summary>Says what a command does to the host and whether it needs a person.</summary>
 /// <remarks>
-/// The set is closed, so a host that hides or shows commands by kind needs no default branch. A bridge for agents refuses
+/// The set is closed because a kind gives one of three answers: the command only reads, it changes state and needs no person, or it needs a person.
+/// A host that hides or shows commands by kind needs no default branch. A bridge for agents refuses
 /// <see cref="Interactive"/> commands and presets whatever the host lets it reach.
 /// </remarks>
 public enum CommandKind

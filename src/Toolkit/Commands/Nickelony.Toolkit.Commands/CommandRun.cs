@@ -99,7 +99,7 @@ public sealed record CommandRunRequest
 
 /// <summary>Describes how a command run ended.</summary>
 /// <remarks>
-/// The set can grow, so a <see langword="switch"/> over it keeps a default branch. Only <see cref="Completed"/> means the handler returned.
+/// Only <see cref="Completed"/> means the handler returned.
 /// </remarks>
 public enum CommandRunOutcome
 {

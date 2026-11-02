@@ -4,7 +4,7 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// <remarks>
 /// A mutation reports the outcome of the binding set it produces, not only of the set it was asked to store:
 /// a <see cref="Conflict"/> or <see cref="PrefixConflict"/> can describe a binding another command keeps, or regains, when the operation removes
-/// or restores an entry. The set can grow, so a <see langword="switch"/> over it keeps a default branch.
+/// or restores an entry.
 /// </remarks>
 public enum KeyBindingOutcome
 {

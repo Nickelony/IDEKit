@@ -6,6 +6,8 @@ namespace Nickelony.Toolkit.FileWatching;
 /// <see cref="IsDisposed"/> run under the supervisor's lock, so they must return without blocking; <see cref="ReportFailure"/> and
 /// <see cref="ObserveBackgroundTask"/> can run inside the watcher's failure callback, so they must return promptly. The
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FileWatchingGuide.md#the-supervisor">file-watching guide</see> lists the rules.
+/// A callback added later is an optional init-only property, never a <see langword="required"/> one, so an initializer compiled against these
+/// hooks still builds.
 /// </remarks>
 public sealed class FileWatchSupervisorHooks
 {

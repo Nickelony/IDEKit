@@ -33,9 +33,6 @@ namespace Nickelony.CodeKit.Documents;
 public sealed record DocumentReloadRequest(DocumentRequestIdentity Identity, TextEncoding? Encoding = null);
 
 /// <summary>Describes the outcome of reloading a document.</summary>
-/// <remarks>
-/// The set can grow, so a host that switches over it keeps a default branch.
-/// </remarks>
 public enum DocumentReloadOutcome
 {
 	/// <summary>The logical content and persisted baseline were replaced with the current disk content.</summary>

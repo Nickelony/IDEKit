@@ -12,6 +12,10 @@ namespace Nickelony.CodeKit.Documents.Views;
 public sealed record DocumentViewApplyResult(DocumentViewApplyOutcome Outcome, DocumentOperationFailure? Failure = null);
 
 /// <summary>Describes the outcome of a view acknowledging an applied document mutation.</summary>
+/// <remarks>
+/// The set is closed because an acknowledgment either succeeds or fails, and <see cref="DocumentViewApplyResult.Failure"/> carries the detail
+/// of a failure, so a <see langword="switch"/> over the outcome needs no default branch.
+/// </remarks>
 public enum DocumentViewApplyOutcome
 {
 	/// <summary>The view adopted the applied document state and is synchronized.</summary>

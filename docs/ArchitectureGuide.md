@@ -348,27 +348,72 @@ fails to build, fails to bind at run time, or sees different behavior, so the cl
 | Change | Class |
 | --- | --- |
 | A new type, or a new overload of a method | Additive |
-| A new optional, init-only property on a record or class (not `required`) | Additive |
+| A new optional, init-only property on a record, record struct or class (not `required`) | Additive |
 | A new virtual member on a public base type | Additive |
-| A new member of an enum whose documentation says it can grow | Additive |
+| A new member of an `...Outcome` enum, or of another enum whose remarks say it can grow | Additive |
+| A new string in a `...FailureCodes` set | Additive |
 | A new interface member with a default implementation | Additive |
 | A new sibling interface that a type implements beside the one it has | Additive |
+| A changed text of an answer of the agent bridge, with the first word of an error kept | Additive |
 | A rename, removal or move of a type or member to another namespace or package, a parameter rename included, because a named argument binds to it | Breaking |
-| A changed default value or default behavior, output a host can observe included | Breaking |
+| A changed default value or default behavior, output a host can observe included but the text of a bridge answer excepted | Breaking |
 | A new positional record parameter, or a new `required` member | Breaking |
 | A new optional parameter on an existing method, because a compiled caller binds to the old signature | Breaking |
 | A new abstract member on a public base type, or a new interface member without a default implementation | Breaking |
+| A new member of a closed enum, which [the growth routes](#growth-routes) define | Breaking |
 | A reordered or renumbered enum member | Breaking |
 | A stricter validation, or a new exception from an existing member | Breaking |
 
 A new interface member takes a default implementation, which every target framework of the repository supports;
-where a default cannot be written, the new member goes on a sibling interface that a host opts into. An enum
-states in its documentation when it can grow, so a host knows to keep a default branch in a `switch` over it.
+where a default cannot be written, the new member goes on a sibling interface that a host opts into.
+
+### Growth routes
+
+Each kind of public type has one route for new members. The remarks of a type state a rule of its own only where
+the type differs from the route below.
+
+- **Outcome enums.** Every public `...Outcome` enum can grow, so a host `switch` over one keeps a default branch,
+  unless the remarks of the enum say its set is closed by definition, as those of `KeyStrokeDispatchOutcome` do. A
+  `switch` with no default branch is the failure that costs a host most, because a new member then reaches it
+  as an unhandled value.
+- **Other enums.** Every other enum is closed unless its remarks say it can grow, as those of `QuickPickFilterMode`
+  do, so a host that switches over a closed enum needs no default branch.
+- **Failure codes.** A `...FailureCodes` string set is open, so a host that branches on a code keeps a default branch,
+  and a failure mode that the operation's result had no word for arrives as a new code.
+- **Interfaces.** An interface that a host can implement, whether as an adapter, a decorator or a fake, grows by a
+  default member or by an interface that the library reads with a type test, as the coordinator reads
+  `IDocumentPublishingView` on a view that implements it beside `IDocumentView`.
+- **Hooks and profiles.** A hooks type and `LanguageServerProfile` grow by an optional init-only property, never
+  by a positional parameter and never by a `required` member.
+- **Wire records.** A record of `Nickelony.Lsp.Protocol` grows the same way, because most of its public types are
+  positional records.
+- **Bridge text.** The text of an answer of the agent bridge is written for an agent and may change in a minor
+  release, while the first word of an error is stable, as the [commands guide](CommandsGuide.md#the-agent-bridge)
+  says.
 
 An aggregate interface that a host implements, such as `ILanguageServerFeatureProvider`, never gains a base
 interface, because that adds abstract members to every implementer. A feature added after publication arrives as a
 sibling interface that the provider also implements, and a consumer reads it with a type test (`as` or `is`), so a
 decorator or a fake that lacks it stays valid.
+
+### Versions
+
+The version number carries the classes of the table: a major version holds breaking changes, a minor version
+additive ones, and a patch version fixes that fall in no class of the table.
+
+- **Prerelease.** A version with a prerelease suffix carries no compatibility promise.
+- **Lockstep.** Every package ships at one version, and a package depends on another package of the repository at
+  exactly that version, so a host that mixes versions fails at restore and not at run time.
+- **Persisted formats.** A document that a release writes loads in every later release of the same major version.
+  The key binding overrides document carries a schema version and reads only the current one, so a release that
+  raises the version reads the one it replaces too, or waits for a major version.
+- **Log event ids.** An event id of the [table above](#log-event-ids) keeps its event and its name, and a new event
+  takes an unused id of the block of its package.
+- **Dependencies.** A dependency whose types appear in the public surface of a package, such as an editor engine,
+  the logging abstractions or `System.Text.Json`, moves to a new major version only with a major version of the
+  package, because a host compiled against the old types fails to bind.
+- **Retirement.** A member leaves the surface in two steps: a minor release marks it `[Obsolete]` and names its
+  replacement, and the next major release deletes it.
 
 Every entry of [BACKLOG.md](https://github.com/Nickelony/Toolkit/blob/main/BACKLOG.md) is additive by
 this table.

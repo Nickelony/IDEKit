@@ -41,6 +41,9 @@ public sealed record WorkspaceEditPlanIssue(
 );
 
 /// <summary>Classifies why a document's part of a language-server edit cannot be applied.</summary>
+/// <remarks>
+/// The set can grow as the applier learns another reason to refuse an edit, so a <see langword="switch"/> over it keeps a default branch.
+/// </remarks>
 public enum WorkspaceEditPlanIssueKind
 {
 	/// <summary>The store tracks no document for the id, so there is no text to change.</summary>

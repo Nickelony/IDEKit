@@ -30,7 +30,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp;
 /// and an object initializer that omits a hook all produce one. A <c>BuildRequest</c> that captures a document identifier serves that one document,
 /// as the
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
-/// says.
+/// says. A hook added later is an optional init-only property, never a positional parameter, so a caller compiled against this constructor
+/// still binds.
 /// </remarks>
 public readonly record struct SignatureHelpControllerHooks(
 	Func<int, SignatureHelpContext, SignatureHelpRequest?> BuildRequest,

@@ -7,6 +7,10 @@ namespace Nickelony.CodeKit.Documents.Reloading;
 /// The host-neutral value produced by <see cref="DecideReload"/> and passed back to <see cref="ResolveConflict"/>; one hooks value serves
 /// one decision type.
 /// </typeparam>
+/// <remarks>
+/// A hook added later is an optional init-only property, never a <see langword="required"/> one, so an initializer compiled against these hooks
+/// still builds.
+/// </remarks>
 public sealed class FileReloadHooks<TDecision>
 {
 	/// <summary>Reloads a tracked document and returns its result.</summary>

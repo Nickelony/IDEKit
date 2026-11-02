@@ -5,8 +5,7 @@ namespace Nickelony.CodeKit.Documents.Failures;
 /// <summary>Lists the stable failure codes produced by document operations.</summary>
 /// <remarks>
 /// <see cref="DocumentOperationFailure.Code"/> carries one of these values for store failures. A custom file-system implementation
-/// reports its own failures with the codes that describe its operation, reusing these spellings where they fit. The set can grow, so a host
-/// that branches on a code keeps a default branch.
+/// reports its own failures with the codes that describe its operation, reusing these spellings where they fit.
 /// </remarks>
 public static class DocumentOperationFailureCodes
 {

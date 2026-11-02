@@ -10,6 +10,10 @@ namespace Nickelony.Lsp.Provider;
 /// <para>
 /// The profile validates its values as they are assigned and copies its lists. The provider checks each watch specification when it is constructed.
 /// </para>
+/// <para>
+/// A member added later is an optional init-only property with a default, never a <see langword="required"/> one, so a profile factory compiled
+/// against the profile still builds.
+/// </para>
 /// </remarks>
 public sealed record LanguageServerProfile
 {

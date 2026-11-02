@@ -27,6 +27,10 @@ public sealed record DocumentViewIdentityChange(
 public sealed record DocumentViewIdentityResult(DocumentViewIdentityOutcome Outcome, DocumentOperationFailure? Failure = null);
 
 /// <summary>Describes the outcome of updating a view's document identity.</summary>
+/// <remarks>
+/// The set is closed because an identity update either succeeds or fails, and <see cref="DocumentViewIdentityResult.Failure"/> carries the detail
+/// of a failure, so a <see langword="switch"/> over the outcome needs no default branch.
+/// </remarks>
 public enum DocumentViewIdentityOutcome
 {
 	Updated,
