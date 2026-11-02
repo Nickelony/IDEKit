@@ -334,6 +334,15 @@ Nickelony.Lsp.Protocol.DidOpenTextDocumentParams.DidOpenTextDocumentParams(Nicke
 Nickelony.Lsp.Protocol.DidOpenTextDocumentParams.Equals(Nickelony.Lsp.Protocol.DidOpenTextDocumentParams other) -> bool
 Nickelony.Lsp.Protocol.DidOpenTextDocumentParams.TextDocument.get -> Nickelony.Lsp.Protocol.TextDocumentItemPayload
 Nickelony.Lsp.Protocol.DidOpenTextDocumentParams.TextDocument.init -> void
+Nickelony.Lsp.Protocol.DidSaveTextDocumentParams
+Nickelony.Lsp.Protocol.DidSaveTextDocumentParams.Deconstruct(out Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, out string? Text) -> void
+Nickelony.Lsp.Protocol.DidSaveTextDocumentParams.DidSaveTextDocumentParams() -> void
+Nickelony.Lsp.Protocol.DidSaveTextDocumentParams.DidSaveTextDocumentParams(Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, string? Text = null) -> void
+Nickelony.Lsp.Protocol.DidSaveTextDocumentParams.Equals(Nickelony.Lsp.Protocol.DidSaveTextDocumentParams other) -> bool
+Nickelony.Lsp.Protocol.DidSaveTextDocumentParams.Text.get -> string?
+Nickelony.Lsp.Protocol.DidSaveTextDocumentParams.Text.init -> void
+Nickelony.Lsp.Protocol.DidSaveTextDocumentParams.TextDocument.get -> Nickelony.Lsp.Protocol.TextDocumentIdentifier
+Nickelony.Lsp.Protocol.DidSaveTextDocumentParams.TextDocument.init -> void
 Nickelony.Lsp.Protocol.DocumentDiagnosticParams
 Nickelony.Lsp.Protocol.DocumentDiagnosticParams.Deconstruct(out Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, out string? PreviousResultId) -> void
 Nickelony.Lsp.Protocol.DocumentDiagnosticParams.DocumentDiagnosticParams() -> void
@@ -595,6 +604,11 @@ Nickelony.Lsp.Protocol.RenameParams.RenameParams() -> void
 Nickelony.Lsp.Protocol.RenameParams.RenameParams(Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, Nickelony.Lsp.Protocol.PositionPayload Position, string! NewName) -> void
 Nickelony.Lsp.Protocol.RenameParams.TextDocument.get -> Nickelony.Lsp.Protocol.TextDocumentIdentifier
 Nickelony.Lsp.Protocol.RenameParams.TextDocument.init -> void
+Nickelony.Lsp.Protocol.SaveOptionsPayload
+Nickelony.Lsp.Protocol.SaveOptionsPayload.Equals(Nickelony.Lsp.Protocol.SaveOptionsPayload other) -> bool
+Nickelony.Lsp.Protocol.SaveOptionsPayload.IncludeText.get -> bool
+Nickelony.Lsp.Protocol.SaveOptionsPayload.IncludeText.init -> void
+Nickelony.Lsp.Protocol.SaveOptionsPayload.SaveOptionsPayload() -> void
 Nickelony.Lsp.Protocol.SemanticTokensFullPayload
 Nickelony.Lsp.Protocol.SemanticTokensFullPayload.Deconstruct(out bool IsSupported) -> void
 Nickelony.Lsp.Protocol.SemanticTokensFullPayload.Equals(Nickelony.Lsp.Protocol.SemanticTokensFullPayload other) -> bool
@@ -828,6 +842,8 @@ Nickelony.Lsp.Protocol.TextDocumentSyncCapability.Deconstruct(out Nickelony.Lsp.
 Nickelony.Lsp.Protocol.TextDocumentSyncCapability.Equals(Nickelony.Lsp.Protocol.TextDocumentSyncCapability other) -> bool
 Nickelony.Lsp.Protocol.TextDocumentSyncCapability.Kind.get -> Nickelony.Lsp.Protocol.TextDocumentSyncKind
 Nickelony.Lsp.Protocol.TextDocumentSyncCapability.Kind.init -> void
+Nickelony.Lsp.Protocol.TextDocumentSyncCapability.Save.get -> Nickelony.Lsp.Protocol.SaveOptionsPayload?
+Nickelony.Lsp.Protocol.TextDocumentSyncCapability.Save.init -> void
 Nickelony.Lsp.Protocol.TextDocumentSyncCapability.TextDocumentSyncCapability() -> void
 Nickelony.Lsp.Protocol.TextDocumentSyncCapability.TextDocumentSyncCapability(Nickelony.Lsp.Protocol.TextDocumentSyncKind Kind) -> void
 Nickelony.Lsp.Protocol.TextDocumentSyncKind
@@ -1005,6 +1021,7 @@ const Nickelony.Lsp.Protocol.LspMethodNames.DidChangeConfiguration = "workspace/
 const Nickelony.Lsp.Protocol.LspMethodNames.DidChangeWatchedFiles = "workspace/didChangeWatchedFiles" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.DidClose = "textDocument/didClose" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.DidOpen = "textDocument/didOpen" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.DidSave = "textDocument/didSave" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.DocumentDiagnostic = "textDocument/diagnostic" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.DocumentSymbol = "textDocument/documentSymbol" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.ExecuteCommand = "workspace/executeCommand" -> string!
@@ -1076,6 +1093,7 @@ override Nickelony.Lsp.Protocol.DidChangeTextDocumentParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.DidChangeWatchedFilesParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.DidCloseTextDocumentParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.DidOpenTextDocumentParams.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.DidSaveTextDocumentParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.DocumentDiagnosticParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.DocumentDiagnosticReportPayload.Equals(object? obj) -> bool
 override Nickelony.Lsp.Protocol.DocumentDiagnosticReportPayload.GetHashCode() -> int
@@ -1114,6 +1132,7 @@ override Nickelony.Lsp.Protocol.RangePayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.ReferenceContextPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.ReferenceParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.RenameParams.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.SaveOptionsPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.SemanticTokensFullPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.SemanticTokensLegendPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.SemanticTokensParams.GetHashCode() -> int
@@ -1218,6 +1237,8 @@ static Nickelony.Lsp.Protocol.DidCloseTextDocumentParams.operator !=(Nickelony.L
 static Nickelony.Lsp.Protocol.DidCloseTextDocumentParams.operator ==(Nickelony.Lsp.Protocol.DidCloseTextDocumentParams left, Nickelony.Lsp.Protocol.DidCloseTextDocumentParams right) -> bool
 static Nickelony.Lsp.Protocol.DidOpenTextDocumentParams.operator !=(Nickelony.Lsp.Protocol.DidOpenTextDocumentParams left, Nickelony.Lsp.Protocol.DidOpenTextDocumentParams right) -> bool
 static Nickelony.Lsp.Protocol.DidOpenTextDocumentParams.operator ==(Nickelony.Lsp.Protocol.DidOpenTextDocumentParams left, Nickelony.Lsp.Protocol.DidOpenTextDocumentParams right) -> bool
+static Nickelony.Lsp.Protocol.DidSaveTextDocumentParams.operator !=(Nickelony.Lsp.Protocol.DidSaveTextDocumentParams left, Nickelony.Lsp.Protocol.DidSaveTextDocumentParams right) -> bool
+static Nickelony.Lsp.Protocol.DidSaveTextDocumentParams.operator ==(Nickelony.Lsp.Protocol.DidSaveTextDocumentParams left, Nickelony.Lsp.Protocol.DidSaveTextDocumentParams right) -> bool
 static Nickelony.Lsp.Protocol.DocumentDiagnosticParams.operator !=(Nickelony.Lsp.Protocol.DocumentDiagnosticParams left, Nickelony.Lsp.Protocol.DocumentDiagnosticParams right) -> bool
 static Nickelony.Lsp.Protocol.DocumentDiagnosticParams.operator ==(Nickelony.Lsp.Protocol.DocumentDiagnosticParams left, Nickelony.Lsp.Protocol.DocumentDiagnosticParams right) -> bool
 static Nickelony.Lsp.Protocol.DocumentDiagnosticReportPayload.operator !=(Nickelony.Lsp.Protocol.DocumentDiagnosticReportPayload? left, Nickelony.Lsp.Protocol.DocumentDiagnosticReportPayload? right) -> bool
@@ -1274,6 +1295,8 @@ static Nickelony.Lsp.Protocol.ReferenceParams.operator !=(Nickelony.Lsp.Protocol
 static Nickelony.Lsp.Protocol.ReferenceParams.operator ==(Nickelony.Lsp.Protocol.ReferenceParams left, Nickelony.Lsp.Protocol.ReferenceParams right) -> bool
 static Nickelony.Lsp.Protocol.RenameParams.operator !=(Nickelony.Lsp.Protocol.RenameParams left, Nickelony.Lsp.Protocol.RenameParams right) -> bool
 static Nickelony.Lsp.Protocol.RenameParams.operator ==(Nickelony.Lsp.Protocol.RenameParams left, Nickelony.Lsp.Protocol.RenameParams right) -> bool
+static Nickelony.Lsp.Protocol.SaveOptionsPayload.operator !=(Nickelony.Lsp.Protocol.SaveOptionsPayload left, Nickelony.Lsp.Protocol.SaveOptionsPayload right) -> bool
+static Nickelony.Lsp.Protocol.SaveOptionsPayload.operator ==(Nickelony.Lsp.Protocol.SaveOptionsPayload left, Nickelony.Lsp.Protocol.SaveOptionsPayload right) -> bool
 static Nickelony.Lsp.Protocol.SemanticTokensFullPayload.operator !=(Nickelony.Lsp.Protocol.SemanticTokensFullPayload left, Nickelony.Lsp.Protocol.SemanticTokensFullPayload right) -> bool
 static Nickelony.Lsp.Protocol.SemanticTokensFullPayload.operator ==(Nickelony.Lsp.Protocol.SemanticTokensFullPayload left, Nickelony.Lsp.Protocol.SemanticTokensFullPayload right) -> bool
 static Nickelony.Lsp.Protocol.SemanticTokensLegendPayload.operator !=(Nickelony.Lsp.Protocol.SemanticTokensLegendPayload left, Nickelony.Lsp.Protocol.SemanticTokensLegendPayload right) -> bool
@@ -1389,6 +1412,8 @@ virtual Nickelony.Lsp.Protocol.CompletionTextEditPayload.PrintMembers(System.Tex
 ~override Nickelony.Lsp.Protocol.DidCloseTextDocumentParams.ToString() -> string
 ~override Nickelony.Lsp.Protocol.DidOpenTextDocumentParams.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.DidOpenTextDocumentParams.ToString() -> string
+~override Nickelony.Lsp.Protocol.DidSaveTextDocumentParams.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.DidSaveTextDocumentParams.ToString() -> string
 ~override Nickelony.Lsp.Protocol.DocumentDiagnosticParams.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.DocumentDiagnosticParams.ToString() -> string
 ~override Nickelony.Lsp.Protocol.DocumentFormattingParams.Equals(object obj) -> bool
@@ -1423,6 +1448,8 @@ virtual Nickelony.Lsp.Protocol.CompletionTextEditPayload.PrintMembers(System.Tex
 ~override Nickelony.Lsp.Protocol.ReferenceParams.ToString() -> string
 ~override Nickelony.Lsp.Protocol.RenameParams.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.RenameParams.ToString() -> string
+~override Nickelony.Lsp.Protocol.SaveOptionsPayload.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.SaveOptionsPayload.ToString() -> string
 ~override Nickelony.Lsp.Protocol.SemanticTokensFullPayload.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.SemanticTokensFullPayload.ToString() -> string
 ~override Nickelony.Lsp.Protocol.SemanticTokensLegendPayload.Equals(object obj) -> bool

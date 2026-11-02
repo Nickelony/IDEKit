@@ -29,4 +29,6 @@ internal sealed class RecordingSynchronizationTarget : IDocumentSynchronizationT
 	}
 
 	public void CloseDocument(string documentId) => Calls.Add($"close {Path.GetFileName(documentId)}");
+
+	public void SaveDocument(string documentId) => Calls.Add($"save {Path.GetFileName(documentId)}");
 }

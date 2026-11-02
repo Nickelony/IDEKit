@@ -2,12 +2,18 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Sends the open, change, or close notification that a document-synchronization directive stands for.</summary>
+/// <summary>Sends the open, change, close, or save notification that a document-synchronization directive stands for.</summary>
 /// <remarks>
+/// <para>
 /// A session that negotiated <see cref="TextDocumentSyncKind.None"/> still receives the open and the close: the server holds the document so requests
 /// that do not depend on incremental synchronization can be served against it, and only the change is skipped because it cannot be expressed
 /// without a synchronization mode. The first skipped change of a connection generation is logged at warning level and the later ones at debug level,
 /// so a session without a mode does not emit one warning per keystroke.
+/// </para>
+/// <para>
+/// A save reaches only a server that asked for it through the <c>save</c> option of <c>textDocumentSync</c>, and it carries the text only when
+/// the option asks for the text.
+/// </para>
 /// </remarks>
 internal sealed class DocumentNotificationSender
 {
@@ -29,14 +35,14 @@ internal sealed class DocumentNotificationSender
 	}
 
 	/// <summary>
-	/// Sends the open, change, or close notification for one synchronization directive; a change for a session without a negotiated synchronization
-	/// mode is skipped and logged.
+	/// Sends the open, change, close, or save notification for one synchronization directive; a change for a session without a negotiated
+	/// synchronization mode is skipped and logged.
 	/// </summary>
 	/// <param name="request">The synchronization directive to deliver.</param>
 	/// <param name="cancellationToken">A token that can cancel the send.</param>
 	/// <returns>
-	/// <see langword="true"/> when a notification was delivered; otherwise, <see langword="false"/> (no client is configured, or a change
-	/// cannot be expressed by the negotiated synchronization mode).
+	/// <see langword="true"/> when a notification was delivered; otherwise, <see langword="false"/> (no client is configured, a change
+	/// cannot be expressed by the negotiated synchronization mode, or the server asked for no save).
 	/// </returns>
 	internal async Task<bool> SendAsync(DocumentSynchronizationDirective request, CancellationToken cancellationToken)
 	{
@@ -69,6 +75,29 @@ internal sealed class DocumentNotificationSender
 							Version: request.Document.Version,
 							Text: request.Document.Content
 						)
+					),
+
+					cancellationToken
+				)
+				.ConfigureAwait(false);
+
+			return true;
+		}
+
+		if (request.Kind == DocumentSynchronizationKind.Save)
+		{
+			NegotiatedServerCapabilities negotiated = _client.NegotiatedCapabilities;
+
+			if (!negotiated.SupportsDidSave)
+				return false;
+
+			await _client
+				.SendNotificationAsync(
+					LspMethodNames.DidSave,
+
+					new DidSaveTextDocumentParams(
+						new TextDocumentIdentifier(request.Document.Uri),
+						negotiated.DidSaveIncludesText ? request.Document.Content : null
 					),
 
 					cancellationToken

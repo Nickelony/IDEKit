@@ -98,6 +98,18 @@ internal sealed class DocumentSynchronizer
 		_context.ObserveBackgroundTask(CloseDocumentAsync(reservation, filePath), $"Document close '{filePath}'");
 	}
 
+	/// <summary>Tells the server in the background that the file of a tracked document was written.</summary>
+	/// <param name="filePath">The normalized document path.</param>
+	/// <remarks>
+	/// The save takes its place among the calls on the document when the host makes it, and it runs in the document's slot, so it reaches the
+	/// server after every change the host made before it. It never starts the connection and does not refresh the document, because it changes no text.
+	/// </remarks>
+	internal void Save(string filePath)
+	{
+		CallOrderTracker.CallReservation reservation = _scheduler.ReserveCall(filePath);
+		_context.ObserveBackgroundTask(SaveDocumentAsync(reservation, filePath), $"Document save '{filePath}'");
+	}
+
 	/// <summary>Renames a tracked document to a new path in the background.</summary>
 	/// <param name="oldFilePath">The normalized path of the tracked document.</param>
 	/// <param name="newFilePath">The normalized replacement path.</param>
@@ -268,6 +280,44 @@ internal sealed class DocumentSynchronizer
 				return;
 
 			await _closer.CloseDocumentAsync(filePath, CancellationToken.None).ConfigureAwait(false);
+		}
+		finally
+		{
+			reservation.Complete();
+		}
+	}
+
+	/// <summary>Sends the save once the calls the host made before it have joined the scheduler.</summary>
+	/// <param name="reservation">The place of the call among the calls on the document, which this method completes on every exit path.</param>
+	/// <param name="filePath">The normalized document path.</param>
+	/// <remarks>
+	/// The slot sends nothing unless the tracker holds the document open on the server, so a save of a document the server does not hold, or of one a
+	/// restart has not reopened yet, sends nothing. The notification carries the tracked text, which is the text of the last change the slot sent.
+	/// </remarks>
+	private async Task SaveDocumentAsync(CallOrderTracker.CallReservation reservation, string filePath)
+	{
+		try
+		{
+			if (!await WaitForTurnAsync(reservation).ConfigureAwait(false))
+				return;
+
+			await _scheduler
+				.EnqueuePerDocumentAsync(
+					filePath,
+
+					async token =>
+					{
+						if (_documents.GetOpenDocumentSnapshot(filePath) is not { } document)
+							return false;
+
+						return await _notificationSender
+							.SendAsync(new DocumentSynchronizationDirective(DocumentSynchronizationKind.Save, document), token)
+							.ConfigureAwait(false);
+					},
+
+					CancellationToken.None
+				)
+				.ConfigureAwait(false);
 		}
 		finally
 		{

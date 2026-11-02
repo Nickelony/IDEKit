@@ -160,7 +160,7 @@ semantic-token sources:
 - The payload events cover `DiagnosticsUpdated`, `SemanticTokensUpdated`, `CapabilitiesChanged`,
   `StartupFailed`, `WorkspaceFileWatchFailed`.
 - The document lifecycle of `IDocumentSynchronizationTarget` covers `OpenDocument`, `UpdateDocument`, `CloseDocument`,
-  `RenameDocument`.
+  `RenameDocument`, `SaveDocument`.
 - The provider publishes the `Capabilities` snapshot (step 7).
 
 It also exposes the standard LSP implementation of the feature members, each handed to an internal provider of
@@ -245,8 +245,8 @@ through `LanguageServerFeatureProviderOptions.HardStartupFailureThreshold`.
 
 ### 4. Document synchronization
 
-The provider maps the document lifecycle onto `textDocument/didOpen`, `textDocument/didChange`, and
-`textDocument/didClose`, driven through the framework's internal `DocumentOperationScheduler`
+The provider maps the document lifecycle onto `textDocument/didOpen`, `textDocument/didChange`,
+`textDocument/didClose`, and `textDocument/didSave`, driven through the framework's internal `DocumentOperationScheduler`
 (per-document serialization, latest-update coalescing, and exclusive operations on one or two document
 paths, as a rename uses) and the framework's document tracker.
 
@@ -268,6 +268,11 @@ An open, a restart replay and a rename start their refresh at once. A change hol
 `LanguageServerFeatureProviderOptions.RefreshDebounceDelay` passes without a later change, so a burst of edits
 starts one request per feature, and the `didChange` notifications themselves never wait. The
 [debouncer](LanguageServerInternals.md#documentrefreshdebouncer) owns the rules.
+
+A host reports a written file with `SaveDocument`. The provider sends `textDocument/didSave` only when the server asked
+for it through the `save` option of `textDocumentSync`, with the tracked text when the option asks for the text, and
+only for a document the server holds open. The save changes no text, so it starts no refresh and does not move the
+deadline of a held one.
 
 The provider's code-action request sends the cached diagnostics as the context for the requested range, so a
 profile with a policy gets the server's quick fixes. A profile without one sends an empty context, and a
@@ -499,7 +504,8 @@ one, and never let an event for generation N affect generation N+1.
 - The calls on one document reach its scheduler slot in the order the host made them, also while an earlier call
   waits for the connection to start. A close made after an open therefore closes the document that open opened,
   and a close or an open ends the updates of its document that still wait for the connection, so an update made
-  before a close cannot recreate the record the close removed. A call on another document never waits for it.
+  before a close cannot recreate the record the close removed. A save likewise reaches the server after every change
+  the host made before it. A call on another document never waits for it.
 
 ### Test strategy
 

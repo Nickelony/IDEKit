@@ -127,6 +127,104 @@ public sealed class DocumentSynchronizerTests
 	}
 
 	[TestMethod]
+	public async Task ACommitOfEditedText_UpdatesTheTargetThenSavesIt()
+	{
+		await using var host = new TestHost();
+		using DocumentSynchronizer synchronizer = host.Synchronize();
+
+		await host.AttachAsync("a.lua");
+		await host.ReplaceAsync("a.lua", "edited");
+		await host.CommitAsync("a.lua");
+
+		Assert.AreSequenceEqual(["open a.lua: text", "update a.lua: edited", "save a.lua"], host.Target.Calls);
+	}
+
+	[TestMethod]
+	public async Task ACommitOfACleanDocument_SavesNothing()
+	{
+		await using var host = new TestHost();
+		using DocumentSynchronizer synchronizer = host.Synchronize();
+
+		await host.AttachAsync("a.lua");
+		await host.CommitAsync("a.lua");
+
+		Assert.AreSequenceEqual(["open a.lua: text"], host.Target.Calls);
+	}
+
+	[TestMethod]
+	public async Task ASecondCommitOfTheSameText_SavesOnce()
+	{
+		await using var host = new TestHost();
+		using DocumentSynchronizer synchronizer = host.Synchronize();
+
+		await host.AttachAsync("a.lua");
+		await host.ReplaceAsync("a.lua", "edited");
+		await host.CommitAsync("a.lua");
+		await host.CommitAsync("a.lua");
+
+		Assert.AreSequenceEqual(["open a.lua: text", "update a.lua: edited", "save a.lua"], host.Target.Calls);
+	}
+
+	[TestMethod]
+	public async Task EachCommitAfterAnEdit_SavesTheNewText()
+	{
+		await using var host = new TestHost();
+		using DocumentSynchronizer synchronizer = host.Synchronize();
+
+		await host.AttachAsync("a.lua");
+		await host.ReplaceAsync("a.lua", "first");
+		await host.CommitAsync("a.lua");
+		await host.ReplaceAsync("a.lua", "second");
+		await host.CommitAsync("a.lua");
+
+		Assert.AreSequenceEqual(
+			["open a.lua: text", "update a.lua: first", "save a.lua", "update a.lua: second", "save a.lua"],
+			host.Target.Calls
+		);
+	}
+
+	[TestMethod]
+	public async Task ASaveOfAnExcludedDocument_NeverReachesTheTarget()
+	{
+		await using var host = new TestHost();
+		using DocumentSynchronizer synchronizer = host.Synchronize(IsLua);
+
+		await host.AttachAsync("notes.txt");
+		await host.ReplaceAsync("notes.txt", "edited");
+		await host.CommitAsync("notes.txt");
+
+		Assert.IsEmpty(host.Target.Calls);
+	}
+
+	[TestMethod]
+	public async Task ASaveAfterARename_NamesTheNewId()
+	{
+		await using var host = new TestHost();
+		using DocumentSynchronizer synchronizer = host.Synchronize();
+
+		await host.AttachAsync("a.lua");
+		await host.ReplaceAsync("a.lua", "edited");
+		await host.RenameAsync("a.lua", "b.lua");
+		await host.CommitAsync("b.lua");
+
+		Assert.AreSequenceEqual(["open a.lua: text", "update a.lua: edited", "rename a.lua to b.lua: edited", "save b.lua"], host.Target.Calls);
+	}
+
+	[TestMethod]
+	public async Task AThrowingTarget_CostsASecondSynchronizerNoSave()
+	{
+		await using var host = new TestHost();
+		using var failing = new DocumentSynchronizer(host.Coordinator, new ThrowingSynchronizationTarget());
+		using DocumentSynchronizer synchronizer = host.Synchronize();
+
+		await host.AttachAsync("a.lua");
+		await host.ReplaceAsync("a.lua", "edited");
+		await host.CommitAsync("a.lua");
+
+		Assert.AreSequenceEqual(["open a.lua: text", "update a.lua: edited", "save a.lua"], host.Target.Calls);
+	}
+
+	[TestMethod]
 	public async Task ADelete_ClosesTheDocument()
 	{
 		await using var host = new TestHost();
@@ -274,6 +372,8 @@ public sealed class DocumentSynchronizerTests
 			throw new InvalidOperationException("The target is down.");
 
 		public void CloseDocument(string documentId) => throw new InvalidOperationException("The target is down.");
+
+		public void SaveDocument(string documentId) => throw new InvalidOperationException("The target is down.");
 	}
 
 	private sealed class TestHost : IAsyncDisposable
@@ -333,6 +433,17 @@ public sealed class DocumentSynchronizerTests
 
 			Assert.IsNotNull(replaced.StoreResult);
 			Assert.AreEqual(DocumentMutationOutcome.Changed, replaced.StoreResult.Outcome);
+		}
+
+		internal async Task CommitAsync(string name)
+		{
+			DocumentSnapshot snapshot = Snapshot(name);
+
+			DocumentViewCoordinatorDocumentResult<DocumentCommitResult> committed = await Coordinator.CommitAsync(
+				new DocumentCommitRequest(snapshot.Identity, snapshot.OnDiskStamp)
+			);
+
+			Assert.AreEqual(DocumentCommitOutcome.Committed, committed.StoreResult?.Outcome);
 		}
 
 		internal async Task RenameAsync(string name, string newName)

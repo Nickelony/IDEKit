@@ -71,9 +71,13 @@ internal static class NegotiatedServerCapabilitiesConversion
 			}
 		}
 
+		SaveOptionsPayload? save = capabilities.TextDocumentSync?.Save;
+
 		return new NegotiatedServerCapabilities
 		{
 			TextDocumentSyncKind = capabilities.TextDocumentSync?.Kind ?? TextDocumentSyncKind.None,
+			SupportsDidSave = save is not null,
+			DidSaveIncludesText = save?.IncludeText == true,
 			SemanticTokenTypes = semanticTokenTypes,
 			SemanticTokenModifiers = semanticTokenModifiers,
 			SupportsCompletionResolve = capabilities.CompletionProvider?.ResolveProvider == true,

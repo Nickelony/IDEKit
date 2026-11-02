@@ -44,6 +44,7 @@ public static class LspMethodNames
 	public const string DidOpen = "textDocument/didOpen";
 	public const string DidChange = "textDocument/didChange";
 	public const string DidClose = "textDocument/didClose";
+	public const string DidSave = "textDocument/didSave";
 	public const string DidChangeConfiguration = "workspace/didChangeConfiguration";
 	public const string DidChangeWatchedFiles = "workspace/didChangeWatchedFiles";
 

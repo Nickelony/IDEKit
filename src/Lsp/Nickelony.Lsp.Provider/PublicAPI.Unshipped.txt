@@ -41,6 +41,7 @@ Nickelony.Lsp.Provider.LanguageServerFeatureProvider.IsAvailable.get -> bool
 Nickelony.Lsp.Provider.LanguageServerFeatureProvider.LanguageServerFeatureProvider(Nickelony.Lsp.Provider.LanguageServerProfile! profile, System.Collections.Generic.IReadOnlyList<string!>! workspaceRootDirectoryPaths, string? serverExecutablePath, Nickelony.Lsp.Provider.LanguageServerFeatureProviderHooks? hooks = null, Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProvider.OpenDocument(string! documentId, string! documentText, long? documentVersion = null) -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProvider.RenameDocument(string! oldDocumentId, string! newDocumentId, string! documentText, long? documentVersion = null) -> void
+Nickelony.Lsp.Provider.LanguageServerFeatureProvider.SaveDocument(string! documentId) -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProvider.SemanticTokensUpdated -> System.EventHandler<Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticTokensUpdatedEventArgs!>?
 Nickelony.Lsp.Provider.LanguageServerFeatureProvider.StartupFailed -> System.EventHandler<Nickelony.Lsp.Provider.Abstractions.StartupFailedEventArgs!>?
 Nickelony.Lsp.Provider.LanguageServerFeatureProvider.UpdateDocument(string! documentId, string! documentText, long? documentVersion = null) -> void

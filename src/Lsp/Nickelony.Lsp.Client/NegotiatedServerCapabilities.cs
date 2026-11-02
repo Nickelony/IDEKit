@@ -26,6 +26,15 @@ public sealed record NegotiatedServerCapabilities
 	/// </remarks>
 	public TextDocumentSyncKind TextDocumentSyncKind { get; init; }
 
+	/// <summary>Indicates whether the server asked for <c>textDocument/didSave</c> notifications through the <c>save</c> option of <c>textDocumentSync</c>.</summary>
+	public bool SupportsDidSave { get; init; }
+
+	/// <summary>Indicates whether the server asked for the saved text in the <c>textDocument/didSave</c> notification.</summary>
+	/// <remarks>
+	/// It is <see langword="false"/> whenever <see cref="SupportsDidSave"/> is.
+	/// </remarks>
+	public bool DidSaveIncludesText { get; init; }
+
 	/// <summary>The semantic token types of the server's legend.</summary>
 	public IReadOnlyList<string> SemanticTokenTypes { get; init; } = [];
 

@@ -38,6 +38,17 @@ public sealed class LanguageServerClientCapabilitiesBuilderTests
 	}
 
 	[TestMethod]
+	public void Create_DefaultOptions_AdvertiseDidSaveAndNoWillSave()
+	{
+		JsonElement synchronization = Build(LanguageServerClientCapabilitiesOptions.Default).GetProperty("textDocument").GetProperty("synchronization");
+
+		Assert.IsFalse(synchronization.GetProperty("dynamicRegistration").GetBoolean());
+		Assert.IsTrue(synchronization.GetProperty("didSave").GetBoolean());
+		Assert.IsFalse(synchronization.TryGetProperty("willSave", out _));
+		Assert.IsFalse(synchronization.TryGetProperty("willSaveWaitUntil", out _));
+	}
+
+	[TestMethod]
 	public void Create_DefaultOptions_AdvertiseCodeActionDataAndResolveOfEditAndCommand()
 	{
 		JsonElement codeAction = Build(LanguageServerClientCapabilitiesOptions.Default).GetProperty("textDocument").GetProperty("codeAction");

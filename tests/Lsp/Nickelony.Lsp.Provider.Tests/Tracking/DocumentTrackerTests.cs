@@ -30,6 +30,29 @@ public sealed partial class DocumentTrackerTests
 	}
 
 	[TestMethod]
+	public void GetOpenDocumentSnapshot_ReturnsOnlyADocumentTheServerHoldsOpen()
+	{
+		string openPath = TestPaths.Script("open-snapshot.ext");
+		string idlePath = TestPaths.Script("idle-snapshot.ext");
+
+		var tracker = new DocumentTracker();
+
+		tracker.Synchronize(openPath, "return 1", leases: DocumentLeaseKinds.Open);
+
+		// An idle record is open on the server too, because an update sends the open that creates it.
+		tracker.Synchronize(idlePath, "return 2");
+
+		Assert.AreEqual("return 1", tracker.GetOpenDocumentSnapshot(LocalPath.Normalize(openPath))?.Content);
+		Assert.AreEqual("return 2", tracker.GetOpenDocumentSnapshot(LocalPath.Normalize(idlePath))?.Content);
+		Assert.IsNull(tracker.GetOpenDocumentSnapshot(LocalPath.Normalize(TestPaths.Script("untracked-snapshot.ext"))));
+
+		tracker.InvalidateServerSynchronization(openPath);
+
+		Assert.IsNull(tracker.GetOpenDocumentSnapshot(LocalPath.Normalize(openPath)));
+		Assert.IsNotNull(tracker.GetDocumentSnapshot(openPath));
+	}
+
+	[TestMethod]
 	public void Synchronize_CaseSensitivePathComparison_TracksPathsThatDifferOnlyByCaseSeparately()
 	{
 		var tracker = new DocumentTracker(TestOptions.CaseSensitive);

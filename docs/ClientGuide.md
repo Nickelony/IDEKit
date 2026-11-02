@@ -77,6 +77,8 @@ After `initialize` completes, the client publishes one immutable capability snap
 through `ILanguageServerClient.NegotiatedCapabilities`. It carries:
 
 - `TextDocumentSyncKind`, `SemanticTokenTypes`, and `SemanticTokenModifiers`.
+- `SupportsDidSave` and `DidSaveIncludesText`, which read the `save` option of `textDocumentSync`: the server asks for
+  `textDocument/didSave` with `true` or an options object, and for the saved text with `includeText`.
 - A `Supports*` flag per negotiated request, documented on the snapshot type with the request it covers.
 
 The snapshot reads `NegotiatedServerCapabilities.None` until initialization completes and after the active connection is
@@ -304,9 +306,10 @@ A malformed protocol payload follows a per-feature tolerance policy:
   capability object already has it (see [Capability negotiation](#capability-negotiation)).
 - **`window/showDocument` and `telemetry/event` have no hook.** The client logs the telemetry event at debug level and
   does not handle `window/showDocument`, which a server then sees as an unknown method.
-- **The `textDocumentSync` options `openClose`, `save`, `willSave`, and `willSaveWaitUntil` are not modeled.** The
+- **The `textDocumentSync` options `openClose`, `willSave`, and `willSaveWaitUntil` are not modeled.** The
   client sends no document notification itself: `Nickelony.Lsp.Provider` sends `didOpen`/`didClose`
-  even when the server advertises `openClose: false`, and `save: true` never triggers a `didSave`.
+  even when the server advertises `openClose: false`, and it sends no `willSave` notification and no
+  `willSaveWaitUntil` request. It sends `didSave` only for a server that asks for it through `save`.
 - **Child-process lifetime binding uses a Windows job object.** On other platforms the client relies on the
   graceful `shutdown`/`exit` teardown, which waits a short grace period for the process to exit on its own after
   `exit` before forcing termination.

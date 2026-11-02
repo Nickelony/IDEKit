@@ -40,12 +40,12 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// </remarks>
 	IDocumentReader Documents { get; }
 
-	/// <summary>Raised when a document gains its first attached view, changes its text or its id, or loses its last attached view.</summary>
+	/// <summary>Raised when a document gains its first attached view, changes its text or its id, is saved, or loses its last attached view.</summary>
 	/// <remarks>
 	/// <para>
 	/// The coordinator raises the changes on its dispatcher,
 	/// one at a time and in the order the operations made them. Each document therefore reports one <see cref="AttachedDocumentChangeKind.Opened"/>,
-	/// then its content changes and renames, then one <see cref="AttachedDocumentChangeKind.Closed"/>; a delete and a stop close the documents
+	/// then its content changes, renames and saves, then one <see cref="AttachedDocumentChangeKind.Closed"/>; a delete and a stop close the documents
 	/// of the views they close. When the dispatcher serializes its actions, an operation raises its changes before it completes, unless it runs
 	/// inside a handler; otherwise, the raise that is running delivers them, possibly after the operation completed.
 	/// </para>
@@ -133,7 +133,8 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// <remarks>
 	/// A view with pending edits or a conflict blocks the resolution, because the resolution replaces the state the view holds.
 	/// A view whose only outstanding state is a prior synchronization failure does not block; the post-resolution refresh retries it and reports
-	/// <see cref="DocumentViewSynchronizationOutcome.Unsynchronized"/> when it fails again.
+	/// <see cref="DocumentViewSynchronizationOutcome.Unsynchronized"/> when it fails again. A resolution in favor of the logical text writes it over the
+	/// file, and raises <see cref="AttachedDocumentChangeKind.Saved"/> for an attached document.
 	/// </remarks>
 	Task<DocumentViewCoordinatorDocumentResult<DocumentConflictResolutionResult>> ResolveExternalConflictAsync(
 		DocumentConflictResolutionRequest request,
@@ -306,7 +307,7 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// Views with pending edits or conflicts block the commit and report <see cref="DocumentViewSynchronizationOutcome.Blocked"/>.
 	/// A view whose only outstanding state is a prior synchronization failure does not block the commit: the coordinator performs the commit,
 	/// retries the view synchronization, and reports <see cref="DocumentViewSynchronizationOutcome.Unsynchronized"/> when that retry
-	/// fails again.
+	/// fails again. A commit that writes the file of an attached document raises <see cref="AttachedDocumentChangeKind.Saved"/>.
 	/// </remarks>
 	Task<DocumentViewCoordinatorDocumentResult<DocumentCommitResult>> CommitAsync(
 		DocumentCommitRequest request,

@@ -23,7 +23,7 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <para>
 /// An attached document is keyed by its document key, which a rename keeps. The registration that first attaches a key queues its open, and the removal
 /// of its last registration queues its close, under the lock that changes the registrations, so the queue holds one open, then the content
-/// changes and renames, then one close for each attachment of a document. A snapshot changes an attached document only when its version is newer
+/// changes, renames and saves, then one close for each attachment of a document. A snapshot changes an attached document only when its version is newer
 /// than the one the tracker holds, so a late operation cannot move the document backwards.
 /// </para>
 /// </remarks>
@@ -515,6 +515,40 @@ internal sealed class ViewTracker
 		{
 			if (_attachedDocuments.TryGetValue(snapshot.DocumentKey, out AttachedDocumentEntry? document))
 				Observe(document, snapshot);
+		}
+	}
+
+	/// <summary>Moves an attached document to a snapshot an operation produced after it wrote the logical text to the file, and queues the save.</summary>
+	/// <param name="snapshot">A snapshot the store returned, or <see langword="null"/> when the operation returned none.</param>
+	/// <param name="forcedWrite">
+	/// Whether the operation wrote the file even though the persisted version did not move, as a conflict resolution in favor of the logical text does.
+	/// </param>
+	/// <remarks>
+	/// A commit that wrote moves the persisted version past the one the tracker holds, or brings a file into existence, whereas a commit of a clean
+	/// document writes nothing and queues no save. A write that leaves unsaved changes, or whose snapshot is older than the tracked one, queues no save
+	/// either, because the file then holds a text other than the one the document carries.
+	/// </remarks>
+	internal void ObserveWrite(DocumentSnapshot? snapshot, bool forcedWrite)
+	{
+		if (snapshot is null)
+			return;
+
+		lock (_syncRoot)
+		{
+			if (!_attachedDocuments.TryGetValue(snapshot.DocumentKey, out AttachedDocumentEntry? document))
+				return;
+
+			DocumentSnapshot previous = document.Snapshot;
+			bool wroteFile = forcedWrite || snapshot.PersistedVersion > previous.PersistedVersion || (!previous.ExistsOnDisk && snapshot.ExistsOnDisk);
+
+			Observe(document, snapshot);
+
+			// A commit moves the persisted version and leaves the version of the text, so the observation above kept the older snapshot.
+			if (!wroteFile || snapshot.IsDirty || snapshot.Version != document.Snapshot.Version)
+				return;
+
+			document.Snapshot = snapshot;
+			_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Saved, snapshot, oldDocumentId: null));
 		}
 	}
 

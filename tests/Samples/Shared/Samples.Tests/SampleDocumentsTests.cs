@@ -1,12 +1,15 @@
 using System.IO;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
+using Nickelony.CodeKit.LanguageFeatures.Synchronization;
 #if AVALONIAEDIT
+using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia.Threading;
 
 namespace Nickelony.Samples.Avalonia.Tests;
 
 #else
+using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.Editor.Wpf.Threading;
 
 namespace Nickelony.Samples.Wpf.Tests;
@@ -40,6 +43,35 @@ public sealed class SampleDocumentsTests
 	}
 
 	[TestMethod]
+	public async Task Save_OfADocumentThatAViewShows_TellsTheMirroredServerThatTheFileWasWritten()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+		string path = Path.Combine(directory.Path, "shown.lua");
+		File.WriteAllText(path, "local old = 1");
+
+		await SampleTestHost.RunAsync(async () =>
+		{
+			var dispatcher = UiDispatcher.FromCurrent();
+			await using var documents = new SampleDocuments($"{directory.Path}.Trash", dispatcher, action => dispatcher.Post(action));
+			var server = new RecordingServer();
+
+			using var mirror = documents.SynchronizeServer(server, _ => true);
+
+			var editor = new TextEditor();
+			await documents.AttachAsync(path, new SampleDocumentView("view", editor));
+
+			editor.Text = "local new = 1";
+
+			Assert.AreEqual("local new = 1", await documents.SaveAsync(path));
+			Assert.AreSequenceEqual(["open", "update", "save"], server.Calls);
+
+			// A save that writes nothing, because no change followed, is not a save for the server.
+			Assert.AreEqual("local new = 1", await documents.SaveAsync(path));
+			Assert.AreSequenceEqual(["open", "update", "save"], server.Calls);
+		});
+	}
+
+	[TestMethod]
 	public async Task ApplyEdit_ToAFileThatATabShows_LeavesItTrackedAndUnsaved()
 	{
 		using var directory = new TemporaryDirectory("sample-");
@@ -59,5 +91,22 @@ public sealed class SampleDocumentsTests
 			Assert.IsTrue(documents.TryGetVersion(path, out _));
 			Assert.IsTrue(documents.IsDirty(path));
 		});
+	}
+
+	/// <summary>A language server stand-in that records the kind of each call and ignores its arguments.</summary>
+	private sealed class RecordingServer : IDocumentSynchronizationTarget
+	{
+		public List<string> Calls { get; } = [];
+
+		public void OpenDocument(string documentId, string documentText, long? documentVersion = null) => Calls.Add("open");
+
+		public void UpdateDocument(string documentId, string documentText, long? documentVersion = null) => Calls.Add("update");
+
+		public void RenameDocument(string oldDocumentId, string newDocumentId, string documentText, long? documentVersion = null) =>
+			Calls.Add("rename");
+
+		public void CloseDocument(string documentId) => Calls.Add("close");
+
+		public void SaveDocument(string documentId) => Calls.Add("save");
 	}
 }

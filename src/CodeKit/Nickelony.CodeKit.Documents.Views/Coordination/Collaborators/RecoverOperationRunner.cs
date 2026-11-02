@@ -41,7 +41,8 @@ internal sealed class RecoverOperationRunner
 		return RunRecoveryAsync(
 			request.Identity.DocumentId,
 			() => _store.CommitAsync(request, cancellationToken),
-			result => result.Outcome == DocumentCommitOutcome.Committed ? result.Snapshot : null
+			result => result.Outcome == DocumentCommitOutcome.Committed ? result.Snapshot : null,
+			_ => FileWriteKind.Possible
 		);
 	}
 
@@ -57,7 +58,8 @@ internal sealed class RecoverOperationRunner
 		return RunRecoveryAsync(
 			request.Identity.DocumentId,
 			() => _store.ReloadAsync(request, cancellationToken),
-			result => result.Outcome == DocumentReloadOutcome.Reloaded ? result.Snapshot : null
+			result => result.Outcome == DocumentReloadOutcome.Reloaded ? result.Snapshot : null,
+			_ => FileWriteKind.None
 		);
 	}
 
@@ -78,17 +80,35 @@ internal sealed class RecoverOperationRunner
 					is DocumentConflictResolutionOutcome.ResolvedWithDisk
 						or DocumentConflictResolutionOutcome.ResolvedWithLogical
 					? result.Snapshot
-					: null
+					: null,
+
+			// Resolving in favor of the logical text writes it over the file even when the document had no unsaved changes.
+			result => result.Outcome == DocumentConflictResolutionOutcome.ResolvedWithLogical ? FileWriteKind.Certain : FileWriteKind.None
 		);
+	}
+
+	// What an operation did to the file, as far as its result tells.
+	private enum FileWriteKind
+	{
+		// The operation did not write the logical text.
+		None,
+
+		// The operation wrote the logical text unless the document was clean, which the persisted version of the snapshot tells.
+		Possible,
+
+		// The operation wrote the logical text.
+		Certain,
 	}
 
 	// Runs a store operation that recovers the document from a conflict with its file. The operation is blocked
 	// only by pending edits and conflicts. When it took effect, the views are refreshed from its snapshot; otherwise,
-	// the report is composed from the current view state instead of claiming a clean result.
+	// the report is composed from the current view state instead of claiming a clean result. An operation that wrote the
+	// logical text also queues the save of the attached document.
 	private Task<DocumentViewCoordinatorDocumentResult<TStoreResult>> RunRecoveryAsync<TStoreResult>(
 		string documentId,
 		Func<Task<TStoreResult>> executeStoreAsync,
-		Func<TStoreResult, DocumentSnapshot?> getRefreshSnapshot
+		Func<TStoreResult, DocumentSnapshot?> getRefreshSnapshot,
+		Func<TStoreResult, FileWriteKind> getFileWrite
 	)
 		where TStoreResult : class
 	{
@@ -104,7 +124,12 @@ internal sealed class RecoverOperationRunner
 			TStoreResult result = await executeStoreAsync().ConfigureAwait(false);
 			DocumentSnapshot? refreshSnapshot = getRefreshSnapshot(result);
 
-			_views.ObserveSnapshot(refreshSnapshot);
+			FileWriteKind write = refreshSnapshot is null ? FileWriteKind.None : getFileWrite(result);
+
+			if (write == FileWriteKind.None)
+				_views.ObserveSnapshot(refreshSnapshot);
+			else
+				_views.ObserveWrite(refreshSnapshot, forcedWrite: write == FileWriteKind.Certain);
 
 			IReadOnlyList<DocumentViewSynchronizationIssue> unsynchronizedIssues = refreshSnapshot is { } snapshot
 				? await _synchronizer.RefreshViewsAndCollectUnsynchronizedAsync(documentId, snapshot).ConfigureAwait(false)

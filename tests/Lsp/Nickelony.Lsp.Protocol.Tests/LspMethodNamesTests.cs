@@ -38,6 +38,7 @@ public sealed class LspMethodNamesTests
 			(LspMethodNames.DidOpen, "textDocument/didOpen"),
 			(LspMethodNames.DidChange, "textDocument/didChange"),
 			(LspMethodNames.DidClose, "textDocument/didClose"),
+			(LspMethodNames.DidSave, "textDocument/didSave"),
 			(LspMethodNames.DidChangeConfiguration, "workspace/didChangeConfiguration"),
 			(LspMethodNames.DidChangeWatchedFiles, "workspace/didChangeWatchedFiles"),
 

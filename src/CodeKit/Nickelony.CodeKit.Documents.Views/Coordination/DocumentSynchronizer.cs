@@ -6,10 +6,10 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <summary>Mirrors the documents that have an attached view to a synchronization target, such as a language server.</summary>
 /// <remarks>
 /// <para>
-/// A document opens on the target when its first view attaches, updates on each change of its text, renames when its id changes, and closes when its last
-/// view detaches or a delete or a stop closes it, so the target holds one copy however many views show the document. A rename from an included id
-/// to an excluded one closes the document, and the reverse opens it. Each open, update and rename passes the store version of the text, so an
-/// edit the target answers with names the version <see cref="WorkspaceEditApplier"/> compares.
+/// A document opens on the target when its first view attaches, updates on each change of its text, renames when its id changes, saves when a commit
+/// writes its text to the file, and closes when its last view detaches or a delete or a stop closes it, so the target holds one copy however many
+/// views show the document. A rename from an included id to an excluded one closes the document, and the reverse opens it. Each open, update and
+/// rename passes the store version of the text, so an edit the target answers with names the version <see cref="WorkspaceEditApplier"/> compares.
 /// </para>
 /// <para>
 /// The synchronizer handles <see cref="IDocumentViewCoordinator.AttachedDocumentChanged"/>, which the coordinator raises on its dispatcher,
@@ -89,6 +89,10 @@ public sealed class DocumentSynchronizer : IDisposable
 				Rename(eventArgs.Snapshot);
 				break;
 
+			case AttachedDocumentChangeKind.Saved:
+				Save(eventArgs.Snapshot);
+				break;
+
 			case AttachedDocumentChangeKind.Closed:
 				Close(eventArgs.Snapshot.DocumentKey);
 				break;
@@ -114,6 +118,13 @@ public sealed class DocumentSynchronizer : IDisposable
 
 		_target.UpdateDocument(opened.DocumentId, snapshot.Content, snapshot.Version);
 		_opened[snapshot.DocumentKey] = (opened.DocumentId, snapshot.Version);
+	}
+
+	// The content change that announced the saved text came before the save, so the target holds that text.
+	private void Save(DocumentSnapshot snapshot)
+	{
+		if (_opened.TryGetValue(snapshot.DocumentKey, out (string DocumentId, long Version) opened))
+			_target.SaveDocument(opened.DocumentId);
 	}
 
 	private void Rename(DocumentSnapshot snapshot)

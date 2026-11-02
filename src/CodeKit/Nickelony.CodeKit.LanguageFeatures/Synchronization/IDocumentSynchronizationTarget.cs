@@ -49,4 +49,13 @@ public interface IDocumentSynchronizationTarget
 	/// <param name="documentId">The identity of the document.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="documentId"/> is <see langword="null"/>.</exception>
 	void CloseDocument(string documentId);
+
+	/// <summary>Tells the target that the file of a document was written with the text the target holds.</summary>
+	/// <param name="documentId">The identity of the document.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="documentId"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A save of a document the target does not hold changes nothing. A caller that changed the text before it wrote the file passes that text to
+	/// <see cref="UpdateDocument"/> first, and the target then applies the save after that update.
+	/// </remarks>
+	void SaveDocument(string documentId);
 }

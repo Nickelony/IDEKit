@@ -106,6 +106,8 @@ Nickelony.Lsp.Client.NegotiatedServerCapabilities
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.<Clone>$() -> Nickelony.Lsp.Client.NegotiatedServerCapabilities!
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.CompletionTriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.CompletionTriggerCharacters.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.DidSaveIncludesText.get -> bool
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.DidSaveIncludesText.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.Equals(Nickelony.Lsp.Client.NegotiatedServerCapabilities? other) -> bool
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.ExecuteCommands.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.ExecuteCommands.init -> void
@@ -126,6 +128,8 @@ Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsCompletionResolve.get 
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsCompletionResolve.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsDefinition.get -> bool
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsDefinition.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsDidSave.get -> bool
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsDidSave.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsDocumentSymbols.get -> bool
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsDocumentSymbols.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SupportsFormatting.get -> bool

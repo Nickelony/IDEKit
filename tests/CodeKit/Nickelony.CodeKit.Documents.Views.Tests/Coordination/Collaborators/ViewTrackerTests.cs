@@ -2,6 +2,7 @@ using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Views.Coordination;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
@@ -489,6 +490,127 @@ public sealed class ViewTrackerTests
 		var fixture = new TestHost();
 
 		fixture.Tracker.ObserveSnapshot(TestSnapshots.Create("doc", "one", version: 1));
+
+		Assert.IsFalse(fixture.Tracker.HasPendingChanges);
+	}
+
+	[TestMethod]
+	public void ObserveWrite_AWriteThatMovesThePersistedVersion_QueuesASave()
+	{
+		var fixture = new TestHost();
+		DocumentSnapshot dirty = TestSnapshots.Create("doc", "one", version: 2) with { PersistedVersion = 1, IsDirty = true };
+
+		fixture.Register(new FakeDocumentView("a"), dirty);
+		_ = TakeChanges(fixture.Tracker);
+
+		fixture.Tracker.ObserveWrite(dirty with { PersistedVersion = 2, IsDirty = false }, forcedWrite: false);
+
+		Assert.AreSequenceEqual(["Saved doc"], TakeChanges(fixture.Tracker));
+		Assert.AreEqual(2, fixture.Tracker.GetAttachedDocuments().Single().PersistedVersion);
+	}
+
+	[TestMethod]
+	public void ObserveWrite_ASnapshotThatMovedTheTextAndThePersistedVersion_QueuesTheContentChangeThenTheSave()
+	{
+		var fixture = new TestHost();
+		DocumentSnapshot opened = TestSnapshots.Create("doc", "one", version: 1);
+
+		fixture.Register(new FakeDocumentView("a"), opened);
+		_ = TakeChanges(fixture.Tracker);
+
+		fixture.Tracker.ObserveWrite(TestSnapshots.Create("doc", "two", version: 2, documentKey: opened.DocumentKey), forcedWrite: false);
+
+		Assert.AreSequenceEqual(["ContentChanged doc", "Saved doc"], TakeChanges(fixture.Tracker));
+	}
+
+	[TestMethod]
+	public void ObserveWrite_ASnapshotWhosePersistedVersionDidNotMove_QueuesNothing()
+	{
+		var fixture = new TestHost();
+		DocumentSnapshot clean = TestSnapshots.Create("doc", "one", version: 2);
+
+		fixture.Register(new FakeDocumentView("a"), clean);
+		_ = TakeChanges(fixture.Tracker);
+
+		fixture.Tracker.ObserveWrite(clean, forcedWrite: false);
+
+		Assert.IsEmpty(TakeChanges(fixture.Tracker));
+	}
+
+	[TestMethod]
+	public void ObserveWrite_AForcedWriteThatLeftThePersistedVersionAlone_QueuesASave()
+	{
+		var fixture = new TestHost();
+		DocumentSnapshot clean = TestSnapshots.Create("doc", "one", version: 2);
+
+		fixture.Register(new FakeDocumentView("a"), clean);
+		_ = TakeChanges(fixture.Tracker);
+
+		fixture.Tracker.ObserveWrite(clean, forcedWrite: true);
+
+		Assert.AreSequenceEqual(["Saved doc"], TakeChanges(fixture.Tracker));
+	}
+
+	[TestMethod]
+	public void ObserveWrite_TheFirstWriteOfAFileThatDidNotExist_QueuesASave()
+	{
+		var fixture = new TestHost();
+		DocumentSnapshot created = TestSnapshots.Create("doc", string.Empty, version: 0);
+
+		fixture.Register(new FakeDocumentView("a"), created);
+		_ = TakeChanges(fixture.Tracker);
+
+		fixture.Tracker.ObserveWrite(
+			created with
+			{
+				OnDiskStamp = new FileStamp(Exists: true, Length: 0, LastWriteTimeUtc: DateTime.UtcNow, ContentHash: null),
+			},
+			forcedWrite: false
+		);
+
+		Assert.AreSequenceEqual(["Saved doc"], TakeChanges(fixture.Tracker));
+	}
+
+	[TestMethod]
+	public void ObserveWrite_AWriteThatLeftUnsavedChanges_QueuesNoSave()
+	{
+		var fixture = new TestHost();
+		DocumentSnapshot dirty = TestSnapshots.Create("doc", "one", version: 2) with { PersistedVersion = 1, IsDirty = true };
+
+		fixture.Register(new FakeDocumentView("a"), dirty);
+		_ = TakeChanges(fixture.Tracker);
+
+		// An edit that landed during the write leaves the file with older text than the document carries.
+		fixture.Tracker.ObserveWrite(dirty with { PersistedVersion = 1, IsDirty = true }, forcedWrite: true);
+		fixture.Tracker.ObserveWrite(dirty with { PersistedVersion = 2, IsDirty = true }, forcedWrite: false);
+
+		Assert.IsEmpty(TakeChanges(fixture.Tracker));
+	}
+
+	[TestMethod]
+	public void ObserveWrite_ASnapshotOlderThanTheTrackedOne_QueuesNothing()
+	{
+		var fixture = new TestHost();
+		DocumentSnapshot current = TestSnapshots.Create("doc", "two", version: 3) with { PersistedVersion = 1, IsDirty = true };
+
+		fixture.Register(new FakeDocumentView("a"), current);
+		_ = TakeChanges(fixture.Tracker);
+
+		fixture.Tracker.ObserveWrite(
+			TestSnapshots.Create("doc", "one", version: 2, documentKey: current.DocumentKey) with { PersistedVersion = 2 },
+			forcedWrite: true
+		);
+
+		Assert.IsEmpty(TakeChanges(fixture.Tracker));
+		Assert.AreEqual(3, fixture.Tracker.GetAttachedDocuments().Single().Version);
+	}
+
+	[TestMethod]
+	public void ObserveWrite_ADocumentWithoutAView_QueuesNothing()
+	{
+		var fixture = new TestHost();
+
+		fixture.Tracker.ObserveWrite(TestSnapshots.Create("doc", "one", version: 1), forcedWrite: true);
 
 		Assert.IsFalse(fixture.Tracker.HasPendingChanges);
 	}

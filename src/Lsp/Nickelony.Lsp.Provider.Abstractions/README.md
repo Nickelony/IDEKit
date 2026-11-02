@@ -59,7 +59,7 @@ A language provider implements the same contract; see the
 - **The supplied text is authoritative.** A request synchronizes the tracked document to the text on the
   request, so it works without a prior `OpenDocument`.
 - **The document members belong to `IDocumentSynchronizationTarget`.** The provider inherits `OpenDocument`,
-  `UpdateDocument`, `RenameDocument` and `CloseDocument` from that contract of `Nickelony.CodeKit.LanguageFeatures`,
+  `UpdateDocument`, `RenameDocument`, `CloseDocument` and `SaveDocument` from that contract of `Nickelony.CodeKit.LanguageFeatures`,
   so an editor host that keeps its documents in a `DocumentViewCoordinator` hands the provider to a
   `DocumentSynchronizer` instead of calling them.
 - **Payloads are owned snapshots.** The edit collections, the event-args lists, and each token's modifier

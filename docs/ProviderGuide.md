@@ -73,9 +73,11 @@ advertise the capability. The
 mirror a document to the server, and a host pairs every open with one close because an open holds a lease. The
 [lease semantics](ProviderAuthoring.md#document-lease-semantics) of the authoring guide own the rules.
 
-An editor host that keeps its documents in a `DocumentViewCoordinator` does not call these members itself: it
-hands the provider to a `DocumentSynchronizer`, which opens each document once however many views show
-it, as the [document views guide](DocumentViewsGuide.md#mirroring-documents-to-a-language-server) describes.
+A host that writes a file calls `SaveDocument` after the write, so a server that asked for `textDocument/didSave`
+learns of it. An editor host that keeps its documents in a `DocumentViewCoordinator` does not call these members
+itself: it hands the provider to a `DocumentSynchronizer`, which opens each document once however many views show
+it and reports each commit as a save, as the
+[document views guide](DocumentViewsGuide.md#mirroring-documents-to-a-language-server) describes.
 
 ## Internal machinery
 

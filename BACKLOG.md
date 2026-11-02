@@ -350,18 +350,18 @@ Done when a profile of a 10k-diagnostic burst decides between incremental delive
 ### CLIENT-18 - `textDocumentSync` options modeling
 **P3 · feature**
 
-`openClose`, `save`, `willSave` and `willSaveWaitUntil` are parsed away; the Provider sends `didOpen`/`didClose`
-regardless, and nothing in the `Lsp` packages sends `didSave`. Implement when a server actually depends on it; the gap is
-listed in the limitation list of `docs/ClientGuide.md`.
+`openClose`, `willSave` and `willSaveWaitUntil` are parsed away: the Provider sends `didOpen` and `didClose` whatever
+`openClose` says, and it sends no `willSave` notification and no `willSaveWaitUntil` request. Implement when a server
+actually depends on one of them; the gap is listed in the limitation list of `docs/ClientGuide.md`. The `save` option is
+modeled, and `IDocumentSynchronizationTarget.SaveDocument` carries the save to the Provider.
 
-A host reaches the Provider only through `IDocumentSynchronizationTarget`, whose members open, update, rename and close a
-document, and the Provider turns each call into an open, change or close notification. No call tells the Provider that a file
-was written, so a `didSave` has no path to the server. The additive form is a separate interface beside
-`IDocumentSynchronizationTarget` with a save member, which the Provider implements and a host calls after it writes the file:
-a member added to the existing interface breaks every implementer. The Provider sends the notification only when the
-server's `save` option asks for it, which needs the options modeled first.
+`willSave` and `willSaveWaitUntil` need a host to say that a document is about to be written, and `willSaveWaitUntil`
+answers edits that the host applies first. Each arrives as a default member of `IDocumentSynchronizationTarget` or on a
+sibling interface, so an existing implementer compiles unchanged.
 
-Done when a server that requests save notifications receives `textDocument/didSave`, covered by a client test.
+Done when a server that sets `openClose` to `false` receives no `didOpen` or `didClose`, and a host that reports a
+document about to be written sends `willSave` and applies the edits that `willSaveWaitUntil` answers, each covered by a
+client test.
 
 ### CLIENT-25 - Semantic-token deltas
 **P3 · feature**
@@ -530,13 +530,12 @@ that needs one of those identities, or a case-policy incident. The work spans th
 language packages), and the new identities come as new members and types beside the local-path identity, so a
 document identified by its local path keeps that identity and its behavior.
 
-### PROVIDER-19 - Provider feature gaps
+### PROVIDER-19 - Diagnostics for never-opened documents
 **P3 · feature**
 
-Server diagnostics for never-opened documents are dropped. The missing `textDocument/didSave` is the client gap in
-CLIENT-18. Revisit when a provider needs them (the Lua provider documents the current boundary). Delivering
-diagnostics for a never-opened document changes what a host receives, so it is an opt-in option of
-`LanguageServerFeatureProviderOptions` whose default keeps dropping them.
+Server diagnostics for never-opened documents are dropped. Revisit when a provider needs them (the Lua provider
+documents the current boundary). Delivering diagnostics for a never-opened document changes what a host receives, so it
+is an opt-in option of `LanguageServerFeatureProviderOptions` whose default keeps dropping them.
 
 ### PROVIDER-29 - Bound the diagnostics fan-out allocations
 **P4 · perf**

@@ -128,6 +128,12 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	/// </summary>
 	public TextDocumentSyncKind TextDocumentSyncKind { get; set; } = TextDocumentSyncKind.Incremental;
 
+	/// <summary>Whether the published capabilities say that the server asked for <c>textDocument/didSave</c>.</summary>
+	public bool SupportsDidSave { get; set; }
+
+	/// <summary>Whether the published capabilities say that the server asked for the saved text.</summary>
+	public bool DidSaveIncludesText { get; set; }
+
 	public IReadOnlyList<string> SemanticTokenTypes { get; set; } = [];
 	public IReadOnlyList<string> SemanticTokenModifiers { get; set; } = [];
 
@@ -156,6 +162,8 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 			? new()
 			{
 				TextDocumentSyncKind = TextDocumentSyncKind,
+				SupportsDidSave = SupportsDidSave,
+				DidSaveIncludesText = DidSaveIncludesText,
 				SemanticTokenTypes = SemanticTokenTypes,
 				SemanticTokenModifiers = SemanticTokenModifiers,
 				SupportsCompletionResolve = SupportsCompletionResolve,

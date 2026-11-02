@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Views.Coordination;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
@@ -84,6 +85,148 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		Assert.IsNotNull(committed.StoreResult);
 		Assert.IsEmpty(changes);
+	}
+
+	[TestMethod]
+	public async Task AttachedDocumentChanged_ACommitOfEditedText_RaisesTheSaveAfterTheContentChange()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		DocumentSnapshot opened = await fixture.OpenViewAsync();
+
+		List<AttachedDocumentChangedEventArgs> raised = [];
+		fixture.Coordinator.AttachedDocumentChanged += (_, change) => raised.Add(change);
+
+		DocumentSnapshot edited = await ReplaceAsync(fixture, opened, "edited");
+		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> committed = await CommitAsync(fixture, edited);
+
+		Assert.AreEqual(DocumentCommitOutcome.Committed, committed.StoreResult?.Outcome);
+		Assert.AreSequenceEqual([AttachedDocumentChangeKind.ContentChanged, AttachedDocumentChangeKind.Saved], raised.Select(change => change.Kind));
+
+		DocumentSnapshot saved = raised[1].Snapshot;
+
+		Assert.IsFalse(saved.IsDirty);
+		Assert.AreEqual("edited", saved.Content);
+		Assert.AreEqual(saved.Version, saved.PersistedVersion);
+		Assert.AreEqual("edited", File.ReadAllText(fixture.DocumentPath));
+	}
+
+	[TestMethod]
+	public async Task AttachedDocumentChanged_ACommitOfACleanDocument_RaisesNoSave()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		DocumentSnapshot opened = await fixture.OpenViewAsync();
+		List<string> changes = RecordChanges(fixture.Coordinator);
+
+		await CommitAsync(fixture, opened);
+
+		Assert.IsEmpty(changes);
+	}
+
+	[TestMethod]
+	public async Task AttachedDocumentChanged_ASecondCommitOfTheSameText_RaisesNoSecondSave()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		DocumentSnapshot opened = await fixture.OpenViewAsync();
+		List<string> changes = RecordChanges(fixture.Coordinator);
+
+		DocumentSnapshot edited = await ReplaceAsync(fixture, opened, "edited");
+		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> first = await CommitAsync(fixture, edited);
+		await CommitAsync(fixture, first.StoreResult?.Snapshot ?? throw new AssertFailedException("The commit returned no snapshot."));
+
+		Assert.AreSequenceEqual(["ContentChanged document.txt: edited", "Saved document.txt"], changes);
+	}
+
+	[TestMethod]
+	public async Task AttachedDocumentChanged_ACommitRefusedForAnExternalChange_RaisesNoSave()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		DocumentSnapshot opened = await fixture.OpenViewAsync();
+		DocumentSnapshot edited = await ReplaceAsync(fixture, opened, "edited");
+
+		File.WriteAllText(fixture.DocumentPath, "external");
+		List<string> changes = RecordChanges(fixture.Coordinator);
+
+		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> committed = await CommitAsync(fixture, edited);
+
+		Assert.AreEqual(DocumentCommitOutcome.ExternalFileConflict, committed.StoreResult?.Outcome);
+		Assert.IsEmpty(changes);
+	}
+
+	[TestMethod]
+	public async Task AttachedDocumentChanged_AConflictResolvedWithTheEditorText_RaisesTheSave()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		DocumentSnapshot opened = await fixture.OpenViewAsync();
+		DocumentSnapshot edited = await ReplaceAsync(fixture, opened, "edited");
+
+		File.WriteAllText(fixture.DocumentPath, "external");
+
+		DocumentViewCoordinatorDocumentResult<DocumentReloadResult> conflict = await fixture.Coordinator.ReloadAsync(
+			new DocumentReloadRequest(edited.Identity),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentReloadOutcome.ExternalFileConflict, conflict.StoreResult?.Outcome);
+
+		List<string> changes = RecordChanges(fixture.Coordinator);
+
+		DocumentViewCoordinatorDocumentResult<DocumentConflictResolutionResult> resolved = await fixture.Coordinator.ResolveExternalConflictAsync(
+			new DocumentConflictResolutionRequest(
+				edited.Identity,
+				ObservedStampOf(conflict),
+				DocumentConflictResolutionMode.ResolveWithLogical
+			),
+
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentConflictResolutionOutcome.ResolvedWithLogical, resolved.StoreResult?.Outcome);
+		Assert.AreSequenceEqual(["Saved document.txt"], changes);
+	}
+
+	[TestMethod]
+	public async Task AttachedDocumentChanged_AConflictResolvedWithTheDiskText_RaisesNoSave()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		DocumentSnapshot opened = await fixture.OpenViewAsync();
+		DocumentSnapshot edited = await ReplaceAsync(fixture, opened, "edited");
+
+		File.WriteAllText(fixture.DocumentPath, "external");
+
+		DocumentViewCoordinatorDocumentResult<DocumentReloadResult> conflict = await fixture.Coordinator.ReloadAsync(
+			new DocumentReloadRequest(edited.Identity),
+			TestContext.CancellationToken
+		);
+
+		List<string> changes = RecordChanges(fixture.Coordinator);
+
+		DocumentViewCoordinatorDocumentResult<DocumentConflictResolutionResult> resolved = await fixture.Coordinator.ResolveExternalConflictAsync(
+			new DocumentConflictResolutionRequest(
+				edited.Identity,
+				ObservedStampOf(conflict),
+				DocumentConflictResolutionMode.ResolveWithDisk
+			),
+
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentConflictResolutionOutcome.ResolvedWithDisk, resolved.StoreResult?.Outcome);
+		Assert.AreSequenceEqual(["ContentChanged document.txt: external"], changes);
+	}
+
+	[TestMethod]
+	public async Task AttachedDocumentChanged_ACommitOfTwoViewsDocument_RaisesOneSave()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		DocumentSnapshot opened = await fixture.OpenViewAsync();
+		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, new FakeCoordinatorView(fixture, "second-view"));
+
+		List<string> changes = RecordChanges(fixture.Coordinator);
+
+		DocumentSnapshot edited = await ReplaceAsync(fixture, opened, "edited");
+		await CommitAsync(fixture, edited);
+
+		Assert.AreSequenceEqual(["ContentChanged document.txt: edited", "Saved document.txt"], changes);
 	}
 
 	[TestMethod]
@@ -304,6 +447,26 @@ public sealed partial class DocumentViewCoordinatorTests
 			new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Closed, null!, oldDocumentId: null)
 		);
 	}
+
+	private static FileStamp ObservedStampOf(DocumentViewCoordinatorDocumentResult<DocumentReloadResult> conflict) =>
+		conflict.StoreResult?.ObservedOnDiskStamp ?? throw new AssertFailedException("The reload observed no on-disk stamp.");
+
+	private static async Task<DocumentSnapshot> ReplaceAsync(CoordinatorTestHost fixture, DocumentSnapshot current, string text)
+	{
+		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await fixture.Coordinator.ReplaceAsync(
+			new DocumentReplaceRequest(current.Identity, text, current.FileFormat)
+		);
+
+		Assert.AreEqual(DocumentMutationOutcome.Changed, replaced.StoreResult?.Outcome);
+
+		DocumentSnapshot? snapshot = replaced.StoreResult?.Snapshot;
+		Assert.IsNotNull(snapshot);
+
+		return snapshot;
+	}
+
+	private static Task<DocumentViewCoordinatorDocumentResult<DocumentCommitResult>> CommitAsync(CoordinatorTestHost fixture, DocumentSnapshot current) =>
+		fixture.Coordinator.CommitAsync(new DocumentCommitRequest(current.Identity, current.OnDiskStamp));
 
 	// Records each change as its kind and file name, with the old file name of a rename and the text of a change that carries new text.
 	private static List<string> RecordChanges(IDocumentViewCoordinator coordinator)

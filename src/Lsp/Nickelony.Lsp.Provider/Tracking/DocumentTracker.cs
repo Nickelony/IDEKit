@@ -103,6 +103,15 @@ internal sealed class DocumentTracker
 			return _documents.Contains(normalizedFilePath);
 	}
 
+	/// <summary>Returns the snapshot of a tracked document whose server copy is open.</summary>
+	/// <param name="normalizedFilePath">The normalized local file path of the document.</param>
+	/// <returns>The current snapshot, or <see langword="null"/> when the document is not tracked or the server does not hold it open.</returns>
+	internal DocumentSnapshot? GetOpenDocumentSnapshot(string normalizedFilePath)
+	{
+		lock (_syncRoot)
+			return _documents.TryGet(normalizedFilePath, out TrackedDocumentState? state) && state.IsOpen ? state.CreateSnapshot() : null;
+	}
+
 	/// <summary>Returns snapshots for all documents that are currently considered open, ordered by file path.</summary>
 	/// <returns>The open-document snapshots in ascending ordinal file-path order.</returns>
 	/// <remarks>

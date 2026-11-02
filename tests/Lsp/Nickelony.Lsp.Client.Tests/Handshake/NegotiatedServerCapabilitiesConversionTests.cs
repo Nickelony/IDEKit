@@ -70,6 +70,38 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 	}
 
 	[TestMethod]
+	[DataRow("""{ "textDocumentSync": 2 }""", false, false, DisplayName = "A number form")]
+	[DataRow("""{ "textDocumentSync": { "change": 2, "openClose": true } }""", false, false, DisplayName = "An object without save")]
+	[DataRow("""{ "textDocumentSync": { "change": 2, "save": false } }""", false, false, DisplayName = "Declined")]
+	[DataRow("""{ "textDocumentSync": { "change": 2, "save": true } }""", true, false, DisplayName = "Asked for as a boolean")]
+	[DataRow("""{ "textDocumentSync": { "change": 2, "save": {} } }""", true, false, DisplayName = "Asked for without the text")]
+	[DataRow("""{ "textDocumentSync": { "change": 2, "save": { "includeText": false } } }""", true, false, DisplayName = "Asked for with the text left out")]
+	[DataRow("""{ "textDocumentSync": { "change": 2, "save": { "includeText": true } } }""", true, true, DisplayName = "Asked for with the text")]
+	public void FromInitializeResponse_TheSaveOption_SetsTheSaveFlags(string capabilitiesJson, bool expectedSupportsDidSave, bool expectedIncludesText)
+	{
+		NegotiatedServerCapabilities negotiated = NegotiatedServerCapabilitiesConversion.FromInitializeResponse(
+			Response(capabilitiesJson),
+			requireTextDocumentSynchronization: true
+		);
+
+		Assert.AreEqual(TextDocumentSyncKind.Incremental, negotiated.TextDocumentSyncKind);
+		Assert.AreEqual(expectedSupportsDidSave, negotiated.SupportsDidSave);
+		Assert.AreEqual(expectedIncludesText, negotiated.DidSaveIncludesText);
+	}
+
+	[TestMethod]
+	public void FromInitializeResponse_NoTextSynchronization_AsksForNoSave()
+	{
+		NegotiatedServerCapabilities negotiated = NegotiatedServerCapabilitiesConversion.FromInitializeResponse(
+			Response("{ }"),
+			requireTextDocumentSynchronization: false
+		);
+
+		Assert.IsFalse(negotiated.SupportsDidSave);
+		Assert.IsFalse(negotiated.DidSaveIncludesText);
+	}
+
+	[TestMethod]
 	public void FromInitializeResponse_AdvertisedProviders_SetTheirFlags()
 	{
 		NegotiatedServerCapabilities negotiated = NegotiatedServerCapabilitiesConversion.FromInitializeResponse(

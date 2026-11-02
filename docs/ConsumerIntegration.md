@@ -179,7 +179,8 @@ provider.CapabilitiesChanged += (_, _) =>
 ## Document leases and cancellation
 
 Pair each `OpenDocument` call with one `CloseDocument` call, because an open holds a lease until its close and an
-update holds none; the [document lease semantics](ProviderAuthoring.md#document-lease-semantics) own the rules.
+update holds none; the [document lease semantics](ProviderAuthoring.md#document-lease-semantics) own the rules. Call
+`SaveDocument` after the host wrote the file, so a server that asked for `textDocument/didSave` learns of it.
 
 Each request record carries the document identifier (a local file path for the providers of `Nickelony.Lsp`) and the
 current document text, and each request method accepts a `CancellationToken`. The supplied text is authoritative for the call: the provider synchronizes its tracked

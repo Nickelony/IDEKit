@@ -378,6 +378,7 @@ Nickelony.CodeKit.LanguageFeatures.Synchronization.IDocumentSynchronizationTarge
 Nickelony.CodeKit.LanguageFeatures.Synchronization.IDocumentSynchronizationTarget.CloseDocument(string! documentId) -> void
 Nickelony.CodeKit.LanguageFeatures.Synchronization.IDocumentSynchronizationTarget.OpenDocument(string! documentId, string! documentText, long? documentVersion = null) -> void
 Nickelony.CodeKit.LanguageFeatures.Synchronization.IDocumentSynchronizationTarget.RenameDocument(string! oldDocumentId, string! newDocumentId, string! documentText, long? documentVersion = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Synchronization.IDocumentSynchronizationTarget.SaveDocument(string! documentId) -> void
 Nickelony.CodeKit.LanguageFeatures.Synchronization.IDocumentSynchronizationTarget.UpdateDocument(string! documentId, string! documentText, long? documentVersion = null) -> void
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.IWorkspaceSymbolProvider
 Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.IWorkspaceSymbolProvider.GetWorkspaceSymbolsAsync(Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol!>!>!

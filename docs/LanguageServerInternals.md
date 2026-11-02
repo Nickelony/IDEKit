@@ -223,8 +223,8 @@ passes the call on.
 - A position-scoped descriptor carries the caret offset, which the pipeline clamps to the document and converts to
   the protocol position, and the response parser receives the `RequestedDocument`: its normalized path and its
   line map, built once for the request.
-- `DocumentSynchronizer` mirrors the tracked documents to the server: open, change and close. It
-  reports what it did to a document through `DocumentSignals` and calls no feature.
+- `DocumentSynchronizer` mirrors the tracked documents to the server: open, change, close and save. It
+  reports what it did to a document through `DocumentSignals`, which a save does not raise, and calls no feature.
 - `DocumentNotificationSender` sends its notifications, `DocumentCloser` completes its closes, and
   `DocumentRequestReleaseRunner` releases the request leases. `DocumentRenameCoordinator` renames a tracked
   document and its server copy to a new path, and `DocumentRestartReplayRunner` reopens the tracked documents
@@ -395,8 +395,13 @@ deadline. A zero delay turns the debouncer off, so every change refreshes at onc
 | An open, a restart replay or a rename | The new refresh starts at once and replaces the held one unless the held snapshot is newer. |
 | A close, a trim, a rename of its path or a failed send | The refresh is dropped with the in-flight work of the sources. |
 | An update whose text the server already holds | Nothing is signaled, so the refresh stays held. |
+| A save | Nothing is signaled, so the refresh keeps its snapshot and its deadline. |
 | A refresh request from the server | Every open document refreshes at once, and the held refresh still starts, so the last change of a burst always gets its request. |
 | Disposal of the provider | Every timer is disposed before anything else, so no timer outlives the provider. |
+
+A save changes no text, so it does not flush a held refresh: a host that saves after every change would otherwise
+start a request per change and defeat the delay, and a server that reacts to a save publishes its diagnostics or asks
+for a refresh itself.
 
 A timer that fires for a document the tracker has dropped, or after disposal, starts nothing. A fault of the
 start is logged and contained, because the timer callback is the top of its thread.

@@ -50,6 +50,69 @@ public sealed class DocumentNotificationSenderTests
 	}
 
 	[TestMethod]
+	public async Task SendAsync_ForASaveTheServerAskedFor_SendsDidSaveForTheDocumentUri()
+	{
+		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1, SupportsDidSave = true };
+
+		DocumentNotificationSender sender = CreateSender(client);
+		DocumentSnapshot document = CreateDocument();
+
+		bool delivered = await sender.SendAsync(new DocumentSynchronizationDirective(DocumentSynchronizationKind.Save, document), CancellationToken.None);
+
+		Assert.IsTrue(delivered);
+		Assert.AreSequenceEqual(["textDocument/didSave"], client.GetSentMethodNames());
+
+		JsonElement parameters = client.GetLastNotificationParameters("textDocument/didSave");
+
+		Assert.AreEqual(document.Uri, parameters.GetProperty("textDocument").GetProperty("uri").GetString());
+		Assert.IsFalse(parameters.TryGetProperty("text", out _));
+	}
+
+	[TestMethod]
+	public async Task SendAsync_ForASaveTheServerAskedToCarryTheText_SendsTheContent()
+	{
+		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1, SupportsDidSave = true, DidSaveIncludesText = true };
+
+		DocumentNotificationSender sender = CreateSender(client);
+
+		bool delivered = await sender.SendAsync(
+			new DocumentSynchronizationDirective(DocumentSynchronizationKind.Save, CreateDocument("local a = 3")),
+			CancellationToken.None
+		);
+
+		Assert.IsTrue(delivered);
+		Assert.AreEqual("local a = 3", client.GetLastNotificationParameters("textDocument/didSave").GetProperty("text").GetString());
+	}
+
+	[TestMethod]
+	public async Task SendAsync_ForASaveTheServerDidNotAskFor_SendsNothing()
+	{
+		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1, SupportsDidSave = false, DidSaveIncludesText = true };
+
+		DocumentNotificationSender sender = CreateSender(client);
+
+		bool delivered = await sender.SendAsync(
+			new DocumentSynchronizationDirective(DocumentSynchronizationKind.Save, CreateDocument()),
+			CancellationToken.None
+		);
+
+		Assert.IsFalse(delivered);
+		Assert.IsEmpty(client.GetSentMethodNames());
+	}
+
+	[TestMethod]
+	public async Task SendAsync_ForASaveWithoutASynchronizationMode_StillSendsItWhenTheServerAskedFor()
+	{
+		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1, TextDocumentSyncKind = TextDocumentSyncKind.None, SupportsDidSave = true };
+
+		DocumentNotificationSender sender = CreateSender(client);
+
+		Assert.IsTrue(
+			await sender.SendAsync(new DocumentSynchronizationDirective(DocumentSynchronizationKind.Save, CreateDocument()), CancellationToken.None)
+		);
+	}
+
+	[TestMethod]
 	public async Task SendAsync_ForAnOpen_SendsTheCurrentLanguageIdVersionAndContent()
 	{
 		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1 };

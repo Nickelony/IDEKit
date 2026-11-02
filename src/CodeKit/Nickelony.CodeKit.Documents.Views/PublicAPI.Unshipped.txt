@@ -7,6 +7,7 @@ Nickelony.CodeKit.Documents.Views.Coordination.AttachedDocumentChangeKind.Closed
 Nickelony.CodeKit.Documents.Views.Coordination.AttachedDocumentChangeKind.ContentChanged = 1 -> Nickelony.CodeKit.Documents.Views.Coordination.AttachedDocumentChangeKind
 Nickelony.CodeKit.Documents.Views.Coordination.AttachedDocumentChangeKind.Opened = 0 -> Nickelony.CodeKit.Documents.Views.Coordination.AttachedDocumentChangeKind
 Nickelony.CodeKit.Documents.Views.Coordination.AttachedDocumentChangeKind.Renamed = 2 -> Nickelony.CodeKit.Documents.Views.Coordination.AttachedDocumentChangeKind
+Nickelony.CodeKit.Documents.Views.Coordination.AttachedDocumentChangeKind.Saved = 4 -> Nickelony.CodeKit.Documents.Views.Coordination.AttachedDocumentChangeKind
 Nickelony.CodeKit.Documents.Views.Coordination.AttachedDocumentChangedEventArgs
 Nickelony.CodeKit.Documents.Views.Coordination.AttachedDocumentChangedEventArgs.AttachedDocumentChangedEventArgs(Nickelony.CodeKit.Documents.Views.Coordination.AttachedDocumentChangeKind kind, Nickelony.CodeKit.Documents.DocumentSnapshot! snapshot, string? oldDocumentId) -> void
 Nickelony.CodeKit.Documents.Views.Coordination.AttachedDocumentChangedEventArgs.Kind.get -> Nickelony.CodeKit.Documents.Views.Coordination.AttachedDocumentChangeKind

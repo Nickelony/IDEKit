@@ -376,6 +376,32 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// <inheritdoc/>
 	/// <remarks>
 	/// <para>
+	/// The save takes its place among the calls on the document when the host makes it, so it reaches the server after every change the host
+	/// made before it, also while one of them waits for the connection to start. It sends <c>textDocument/didSave</c> only when the server asked for
+	/// it through the <c>save</c> option of <c>textDocumentSync</c>, with the tracked text when the option asks for the text, and only for a
+	/// document the server holds open: a save of an untracked document, of one that is not open on the server yet, or while no session is ready
+	/// sends nothing.
+	/// </para>
+	/// <para>
+	/// A save never starts the connection and does not refresh semantic tokens or diagnostics, because it changes no text.
+	/// </para>
+	/// </remarks>
+	public void SaveDocument(string documentId)
+	{
+		ArgumentNullException.ThrowIfNull(documentId);
+
+		if (IsDisposed || _client is null)
+			return;
+
+		if (!Composition.Context.TryNormalizeDocumentEntryPath(documentId, "Document save", out string? normalizedFilePath))
+			return;
+
+		Composition.Synchronizer.Save(normalizedFilePath);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// <para>
 	/// A case-only rename refers to the same document under this provider's path comparison (by default on Windows and macOS)
 	/// and is therefore a deliberate no-op. Because path identity is case-insensitive under that comparison, a directory rename that only changes
 	/// casing cannot be expressed through this member.

@@ -30,6 +30,9 @@ public sealed class LuaLanguageServerRealIntegrationTests
 	private static readonly TimeSpan s_integrationTimeout = TimeSpan.FromSeconds(20);
 	private static readonly TimeSpan s_pollInterval = TimeSpan.FromMilliseconds(150);
 
+	// LuaLS waits 3 seconds by default (Lua.diagnostics.workspaceDelay) before it diagnoses the workspace after an event.
+	private static readonly TimeSpan s_workspaceDiagnosticsWindow = TimeSpan.FromSeconds(5);
+
 	[TestMethod]
 	public async Task Provider_WithRealLuaLanguageServer_ReportsASyntaxErrorOfTheOpenedDocumentAsAnError()
 	{
@@ -183,6 +186,56 @@ public sealed class LuaLanguageServerRealIntegrationTests
 			processId,
 			s_integrationTimeout,
 			"Expected disposing the provider to stop the live Lua language-server process."
+		);
+	}
+
+	[TestMethod]
+	public async Task Provider_WithRealLuaLanguageServer_ASaveMakesTheServerDiagnoseTheWorkspaceAgain()
+	{
+		const string definingContent = "function saved_global() end\r\n";
+		const string redefiningContent = "function other_global() end\r\n";
+		const string usingContent = "saved_global()\r\n";
+
+		using var session = new RealLuaLanguageServerTestSession();
+
+		string definingPath = Path.Combine(session.WorkspaceRoot, "Scripts", "defining.lua");
+		string usingPath = Path.Combine(session.WorkspaceRoot, "Scripts", "using.lua");
+
+		Directory.CreateDirectory(Path.GetDirectoryName(definingPath) ?? session.WorkspaceRoot);
+		File.WriteAllText(definingPath, definingContent);
+		File.WriteAllText(usingPath, usingContent);
+
+		using var provider = new LanguageServerFeatureProvider(LuaLanguageServerProfileFactory.Create(), [session.WorkspaceRoot], session.ExecutablePath);
+
+		provider.OpenDocument(definingPath, definingContent);
+		provider.OpenDocument(usingPath, usingContent);
+
+		await WaitForConditionAsync(() => provider.IsAvailable, s_integrationTimeout, "Expected the live Lua language server to start.");
+
+		await WaitForConditionAsync(
+			() => provider.GetSemanticTokens(usingPath).Count > 0,
+			s_integrationTimeout,
+			"Expected LuaLS to analyze the document that uses the global."
+		);
+
+		Assert.IsFalse(HasUndefinedGlobal(provider, usingPath), "The global is defined while the defining document is unchanged.");
+
+		// LuaLS diagnoses the other documents of the workspace on a save, after its workspace delay, and not on a change.
+		provider.UpdateDocument(definingPath, redefiningContent);
+
+		await Task.Delay(s_workspaceDiagnosticsWindow, TestContext.CancellationToken);
+
+		Assert.IsFalse(HasUndefinedGlobal(provider, usingPath), "A change alone must not make LuaLS diagnose the other documents.");
+
+		File.WriteAllText(definingPath, redefiningContent);
+		provider.SaveDocument(definingPath);
+
+		await TestPolling.WaitForAsync(
+			action: () => Task.FromResult(HasUndefinedGlobal(provider, usingPath)),
+			isSatisfied: reported => reported,
+			timeout: s_integrationTimeout,
+			failureMessage: "Expected the save to make LuaLS diagnose the document that uses the global the saved document no longer defines.",
+			describeLastResult: _ => "Last diagnostic codes: " + string.Join(", ", provider.GetDiagnostics(usingPath).Select(diagnostic => diagnostic.Code))
 		);
 	}
 
@@ -570,6 +623,9 @@ public sealed class LuaLanguageServerRealIntegrationTests
 			return null;
 		}
 	}
+
+	private static bool HasUndefinedGlobal(LanguageServerFeatureProvider provider, string filePath) =>
+		provider.GetDiagnostics(filePath).Any(diagnostic => string.Equals(diagnostic.Code, "undefined-global", StringComparison.Ordinal));
 
 	private static async Task WaitForConditionAsync(Func<bool> predicate, TimeSpan timeout, string failureMessage)
 	{

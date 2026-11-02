@@ -145,6 +145,25 @@ public sealed class RequestPayloadSerializationTests
 	}
 
 	[TestMethod]
+	public void Serialize_DidSaveTextDocumentParams_WithText_UsesSpecPropertyNames()
+	{
+		JsonElement element = JsonSerializer.SerializeToElement(
+			new DidSaveTextDocumentParams(new TextDocumentIdentifier("file:///workspace/test.ext"), "saved text")
+		);
+
+		Assert.AreEqual("file:///workspace/test.ext", element.GetProperty("textDocument").GetProperty("uri").GetString());
+		Assert.AreEqual("saved text", element.GetProperty("text").GetString());
+	}
+
+	[TestMethod]
+	public void Serialize_DidSaveTextDocumentParams_WithoutText_OmitsTheTextMember()
+	{
+		JsonElement element = JsonSerializer.SerializeToElement(new DidSaveTextDocumentParams(new TextDocumentIdentifier("file:///workspace/test.ext")));
+
+		Assert.IsFalse(element.TryGetProperty("text", out _));
+	}
+
+	[TestMethod]
 	public void Serialize_DidChangeWatchedFilesParams_UsesSpecPropertyNames()
 	{
 		JsonElement element = JsonSerializer.SerializeToElement(

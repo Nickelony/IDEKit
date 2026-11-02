@@ -13,6 +13,7 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 	private const string DiagnosticMethod = "textDocument/diagnostic";
 	private const string DidOpenMethod = "textDocument/didOpen";
 	private const string DidChangeMethod = "textDocument/didChange";
+	private const string DidSaveMethod = "textDocument/didSave";
 
 	private static readonly TimeSpan s_delay = LanguageServerFeatureProviderOptions.Default.RefreshDebounceDelay;
 	private static readonly TimeSpan s_waitTimeout = TestPolling.DefaultTimeout;
@@ -262,6 +263,50 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 
 		Assert.IsTrue(await rig.WaitForRequestsAsync(tokens: 2, diagnostics: 2));
 		await rig.AssertNoFurtherRequestsAsync(tokens: 2, diagnostics: 2);
+	}
+
+	[TestMethod]
+	public async Task ASave_InsideTheDelay_KeepsTheHeldRefreshAndItsDeadline()
+	{
+		using var rig = new Rig();
+		rig.Client.SupportsDidSave = true;
+
+		rig.Provider.OpenDocument(s_filePath, "local a = 0");
+		Assert.IsTrue(await rig.WaitForRequestsAsync(tokens: 1, diagnostics: 1));
+
+		rig.Provider.UpdateDocument(s_filePath, "local a = 1");
+		Assert.IsTrue(await rig.WaitForSynchronizedAsync(2));
+
+		rig.Provider.SaveDocument(s_filePath);
+		Assert.IsTrue(await rig.Client.WaitForMethodCountAsync(DidSaveMethod, 1, s_waitTimeout));
+
+		// The save changes no text, so it neither starts the refresh the change owes nor moves its deadline.
+		await rig.AssertNoFurtherRequestsAsync(tokens: 1, diagnostics: 1);
+		Assert.AreEqual(1, rig.Provider.Composition.Refreshes.HeldCount);
+		Assert.AreEqual(2, rig.Host.SynchronizedDocumentVersions.Count);
+
+		rig.Time.Advance(s_delay);
+
+		Assert.IsTrue(await rig.WaitForRequestsAsync(tokens: 2, diagnostics: 2));
+		await rig.AssertNoFurtherRequestsAsync(tokens: 2, diagnostics: 2);
+	}
+
+	[TestMethod]
+	public async Task ASave_WithNoChangeHeld_StartsNoRequest()
+	{
+		using var rig = new Rig();
+		rig.Client.SupportsDidSave = true;
+
+		rig.Provider.OpenDocument(s_filePath, "local a = 0");
+		Assert.IsTrue(await rig.WaitForRequestsAsync(tokens: 1, diagnostics: 1));
+
+		rig.Provider.SaveDocument(s_filePath);
+		Assert.IsTrue(await rig.Client.WaitForMethodCountAsync(DidSaveMethod, 1, s_waitTimeout));
+
+		rig.Time.Advance(s_delay * 4);
+
+		await rig.AssertNoFurtherRequestsAsync(tokens: 1, diagnostics: 1);
+		Assert.AreEqual(0, rig.Provider.Composition.Refreshes.HeldCount);
 	}
 
 	[TestMethod]
