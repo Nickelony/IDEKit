@@ -195,6 +195,40 @@ public sealed class KeyBindingMapBuilderTests
 	}
 
 	[TestMethod]
+	public void Build_AnOverrideThatMovesAChordAway_DropsItsCommandFromThePrefix()
+	{
+		// SaveAll leaves Control+K, Control+S for Control+N, so only Find still completes the Control+K prefix.
+		PublishedSnapshot maps = Succeed(KeyBindingTestHelpers.CreateChordCatalog(), Overrides(Entry(TestCommand.SaveAll, s_controlN)));
+
+		Assert.AreSequenceEqual([TestCommand.Find], maps.CommandsByChordPrefix[new ContextChord(null, s_controlK)]);
+	}
+
+	[TestMethod]
+	public void Build_AnOverrideThatUnbindsEveryChordUnderAPrefix_PublishesNoBucketForIt()
+	{
+		PublishedSnapshot maps = Succeed(
+			KeyBindingTestHelpers.CreateChordCatalog(),
+			Overrides(Entry(TestCommand.SaveAll), Entry(TestCommand.Find))
+		);
+
+		Assert.IsFalse(maps.CommandsByChordPrefix.ContainsKey(new ContextChord(null, s_controlK)));
+	}
+
+	[TestMethod]
+	public void Build_AnOverrideThatTakesAChordOver_PublishesTheNewOwnerUnderThePrefix()
+	{
+		// Undo takes Control+K, Control+S from SaveAll, which is remappable and so keeps no chord under the prefix.
+		PublishedSnapshot maps = Succeed(KeyBindingTestHelpers.CreateChordCatalog(), Overrides(Entry(TestCommand.Undo, s_controlKThenS)));
+
+		IReadOnlyList<string> commands = maps.CommandsByChordPrefix[new ContextChord(null, s_controlK)];
+
+		Assert.HasCount(2, commands);
+		Assert.Contains(TestCommand.Undo, commands);
+		Assert.Contains(TestCommand.Find, commands);
+		Assert.DoesNotContain(TestCommand.SaveAll, commands);
+	}
+
+	[TestMethod]
 	public void Build_ScopedClaims_PublishTheirChordsAsContextScopedAndTheAlwaysActiveOnesNot()
 	{
 		PublishedSnapshot maps = Succeed(KeyBindingTestHelpers.CreateContextCatalog(), new KeyBindingOverrides());

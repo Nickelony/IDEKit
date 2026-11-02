@@ -171,6 +171,46 @@ public sealed class KeyBindingContextScenarioTests
 	}
 
 	[TestMethod]
+	public void IsChordPrefix_ContextBucketRejectsEveryCommand_StillOffersTheAlwaysActiveOnes()
+	{
+		KeyBindingService service = CreateService(
+			catalog: new KeyBindingCatalog([
+				new KeyBindingDescriptor(
+					TestCommand.SaveAll,
+					KeyBindingRemappingPolicy.Remappable,
+					new KeyChord(ChordPrefix, SaveStroke)
+				),
+
+				new KeyBindingDescriptor(
+					TestCommand.Find,
+					KeyBindingRemappingPolicy.Remappable,
+					new KeyChord(ChordPrefix, FindStroke)
+				)
+				{
+					Context = GeometryContext,
+				},
+			])
+		);
+
+		var offered = new List<string>();
+
+		bool result = service.IsChordPrefix(
+			ChordPrefix,
+			GeometryContext,
+
+			command =>
+			{
+				offered.Add(command);
+				return command == TestCommand.SaveAll;
+			}
+		);
+
+		// The geometry bucket holds only Find, which the predicate rejects, so the probe goes on to the always-active bucket.
+		Assert.IsTrue(result);
+		Assert.AreSequenceEqual([TestCommand.Find, TestCommand.SaveAll], offered);
+	}
+
+	[TestMethod]
 	public void IsChordPrefix_AlwaysActiveChordThatAContextOverrideShadows_IsNotOfferedThatCommandInThatContext()
 	{
 		KeyBindingService service = CreateShadowedChordService();

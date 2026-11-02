@@ -967,14 +967,16 @@ guide decide whether that is an optional adapter package or a folder of the bind
 Done when both bindings ship the view under the tier rules, the samples use it, and the shared editor test tree pins a
 typed edit, a replacement and the read-only state.
 
-### WS-60 - Pin the symlink policy of writes and moves
+### WS-60 - Run the file-link tests of the document store
 **P3 · test**
 
-`docs/DocumentStoreGuide.md` says that writes and moves do not follow symlinks, and no test in `Nickelony.CodeKit.Documents.Tests`
-creates one. Add tests that write through and move a path that is a symlink, for a file and a directory link, and skip them
-where the process may not create a link.
+`LocalDocumentFileSystemTests.Links.cs` writes onto and moves a file symlink, and those tests skip where the process
+may not create a link, so no run has executed them. If `File.Replace` follows a symlink at its destination on Windows,
+the write test fails there, and the sentence of `docs/DocumentStoreGuide.md` that says writes do not follow symlinks
+needs a platform qualifier.
 
-Done when a test fails if a write or a move follows the link.
+Done when a run that may create links passes those tests, and a test fails if a file write or a file move follows the
+link.
 
 ### WS-61 - An atomic file writer outside the document store
 **P3 · feature**
@@ -1915,15 +1917,6 @@ VS Code binds chords such as `Ctrl+K Ctrl+K`, but `KeyChord` and `KeyBindingDisp
 stroke. Decide whether a host needs it; then support it or state the rule and its reason on `KeyChord`.
 
 Done when `KeyChord` either accepts a repeated stroke, covered by a dispatch test, or documents why it refuses one.
-
-### KEYS-46 - Pin the prefix probe across buckets and overrides
-**P3 · test**
-
-`IsChordPrefix_PredicateSeesOnlyTheCommandsOfTheContextAndTheAlwaysActiveOnes` runs on a service with no always-active
-chord, so no test covers a context bucket that rejects every command followed by an always-active bucket that accepts
-one. No `KeyBindingMapBuilderTests` case pins the prefix buckets after an override takes a chord over or unbinds it.
-
-Done when both cases have a test.
 
 ### KEYS-47 - Tell the sample user when `keybindings.json` is rejected
 **P3 · feature**
