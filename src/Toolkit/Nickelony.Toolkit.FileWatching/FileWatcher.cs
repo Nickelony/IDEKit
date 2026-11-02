@@ -413,20 +413,15 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 	/// <summary>Cancels the lifetime token so in-flight dispatch operations can observe disposal.</summary>
 	private void CancelLifetimeToken()
 	{
-		try
-		{
-			_lifetimeCts.Cancel();
-		}
-		catch (ObjectDisposedException) { }
-		catch (Exception exception)
-		{
-			// CancellationTokenSource.Cancel wraps throwing cancellation callbacks in an AggregateException;
-			// cancellation failures must not keep disposal from completing.
-			_logger.LogDebug(
-				exception,
-				"File watcher lifetime cancellation for '{RootFolder}' reported one or more callback failures.",
-				_rootFolderPath
-			);
-		}
+		// A cancellation failure must not keep disposal from completing.
+		CallbackContainment.TryCancel(
+			_lifetimeCts,
+			exception =>
+				_logger.LogDebug(
+					exception,
+					"File watcher lifetime cancellation for '{RootFolder}' reported one or more callback failures.",
+					_rootFolderPath
+				)
+		);
 	}
 }

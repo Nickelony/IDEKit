@@ -358,7 +358,8 @@ at once. A rename or save-as into a path that a claim covers returns `Destinatio
 Releases run under the state lock, and completions resume waiters asynchronously. A file rename or save-as
 completes its destination reservation before it releases its gate. A directory operation completes its
 destination reservations, releases its gates in reverse acquisition order, and removes its directory
-reservation last. A delete completes its reservation before it releases its gate.
+reservation last, and a release that throws does not skip the ones after it. A delete completes its reservation
+before it releases its gate.
 
 ## Custom file systems
 

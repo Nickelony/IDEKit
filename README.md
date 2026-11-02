@@ -310,7 +310,7 @@ Toolkit packages:
   Toolkit.Subprocess                    no references
   Toolkit.Commands                      -> Toolkit.AsyncCoordination, System.Text.Json
   Toolkit.Commands.Mcp                  -> Toolkit.Commands, ModelContextProtocol.Core
-  Toolkit.FileWatching                  -> Toolkit.LocalPaths, Logging
+  Toolkit.FileWatching                  -> Toolkit.AsyncCoordination, Toolkit.LocalPaths, Logging
 
 Toolkit key-binding packages:
   Toolkit.KeyBindings                   -> Logging (UI-framework-free)
@@ -327,7 +327,7 @@ Toolkit quick-pick packages:
 Lsp packages:
   Lsp.Protocol                          -> Logging (no editor dependency)
   Lsp.Provider.Abstractions             -> CodeKit.LanguageFeatures
-  Lsp.Client                            -> Lsp.Protocol, Toolkit.LocalPaths, StreamJsonRpc, Logging (no editor dependency)
+  Lsp.Client                            -> Lsp.Protocol, Toolkit.AsyncCoordination, Toolkit.LocalPaths, StreamJsonRpc, Logging (no editor dependency)
   Lsp.Provider                          -> Lsp.Provider.Abstractions, Lsp.Client, Lsp.Protocol, CodeKit.Text, Toolkit.FileWatching, CodeKit.LanguageFeatures, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Logging
   Lsp.Lua                               -> Lsp.Provider, CodeKit.Text, Toolkit.FileWatching, Toolkit.LocalPaths
   Lsp.Roslyn                            -> Lsp.Provider, Lsp.Client, CodeKit.Text, Toolkit.FileWatching

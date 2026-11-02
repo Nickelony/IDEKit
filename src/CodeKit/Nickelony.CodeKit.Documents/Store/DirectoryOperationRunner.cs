@@ -15,7 +15,7 @@ namespace Nickelony.CodeKit.Documents;
 /// </para>
 /// <para>
 /// Every exit releases what the operation published, in the order the gates require: the plan's own reservations, then the operation and its gates,
-/// then the directory reservation.
+/// then the directory reservation. A release that throws does not skip the ones after it.
 /// </para>
 /// </remarks>
 internal sealed class DirectoryOperationRunner
@@ -483,12 +483,24 @@ internal sealed class DirectoryOperationRunner
 		}
 		finally
 		{
-			plan.ReleaseReservations?.Invoke();
-
-			if (operation is not null)
-				_operationGate.Complete(operation);
-
-			_operationGate.CompleteDirectoryOperation(directoryOperation);
+			// Each release runs even when an earlier one throws, because an operation registration or a directory reservation that stays
+			// published would make a later open wait for the subtree and a later disposal wait for the operation forever.
+			try
+			{
+				plan.ReleaseReservations?.Invoke();
+			}
+			finally
+			{
+				try
+				{
+					if (operation is not null)
+						_operationGate.Complete(operation);
+				}
+				finally
+				{
+					_operationGate.CompleteDirectoryOperation(directoryOperation);
+				}
+			}
 		}
 	}
 

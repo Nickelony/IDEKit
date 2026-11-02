@@ -340,8 +340,10 @@ provider signals first in its teardown, so every collaborator stops admitting wo
 
 The token source is never disposed: a request that links its timeout token against a disposed source would throw
 `ObjectDisposedException` where the documented disposal fallback belongs. `ClientLifetime` claims a client's
-disposal the same way, and the two stay separate copies, because the Client package references no `CodeKit` project and not `Nickelony.Toolkit.AsyncCoordination`;
-the remarks of both types give the rest of the reason.
+disposal the same way, and the two stay separate copies, because `ClientLifetime` runs the teardown and releases its
+source afterwards, whereas `ProviderLifetime` leaves the teardown to its caller and never releases its source. Both
+cancel their token through `CallbackContainment.TryCancel`, so a callback registered on it that throws is logged and
+never skips the teardown that follows.
 
 `ProviderEvents` holds the provider's event subscribers, and one lock orders subscribing, raising and closing.
 After disposal began, it drops a handler that is added later, and a raise stops at the next handler boundary. A

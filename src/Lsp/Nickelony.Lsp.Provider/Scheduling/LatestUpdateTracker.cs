@@ -181,22 +181,10 @@ internal sealed class LatestUpdateTracker(object syncRoot, LocalPathComparisonPo
 			lock (_stateLock)
 				source = _source;
 
-			if (source is null)
-				return;
-
-			try
-			{
-				source.Cancel();
-			}
-			catch (ObjectDisposedException)
-			{
-				// The update completed and disposed its source while the cancel was in flight.
-			}
-			catch (AggregateException)
-			{
-				// Cancellation callbacks registered on the running update's token source can throw arbitrary exceptions;
-				// a callback failure must not escape the public cancel surface.
-			}
+			// The update may have completed and disposed its source while the cancel was in flight, and a callback registered on the running
+			// update's token can throw an arbitrary exception that must not escape the public cancel surface.
+			if (source is not null)
+				CallbackContainment.TryCancel(source, static _ => { });
 		}
 
 		/// <summary>Releases the cancellation source once the update settled.</summary>

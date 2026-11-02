@@ -5,6 +5,10 @@ using StreamJsonRpc;
 namespace Nickelony.Lsp.Client;
 
 /// <summary>Answers the requests and notifications that the language server sends over JSON-RPC.</summary>
+/// <remarks>
+/// A synchronous host hook runs through <see cref="CallbackContainment"/>. An asynchronous hook keeps its own catch blocks, because each maps
+/// a cancellation or a fault of the hook to the answer the server expects, which the synchronous containment cannot return.
+/// </remarks>
 internal sealed class ClientRpcTarget
 {
 	private readonly Func<long, bool> _canAcceptServerMessagesForGeneration;
@@ -271,14 +275,7 @@ internal sealed class ClientRpcTarget
 		if (string.IsNullOrWhiteSpace(parameters.Message) || !CanAcceptMessage(LspMethodNames.ShowMessage))
 			return;
 
-		try
-		{
-			hook(parameters);
-		}
-		catch (Exception exception)
-		{
-			LogHookFailure(LspMethodNames.ShowMessage, exception);
-		}
+		CallbackContainment.TryRun(() => hook(parameters), exception => LogHookFailure(LspMethodNames.ShowMessage, exception));
 	}
 
 	/// <summary>
@@ -398,14 +395,7 @@ internal sealed class ClientRpcTarget
 			return;
 		}
 
-		try
-		{
-			hook(progress);
-		}
-		catch (Exception exception)
-		{
-			LogHookFailure(LspMethodNames.Progress, exception);
-		}
+		CallbackContainment.TryRun(() => hook(progress), exception => LogHookFailure(LspMethodNames.Progress, exception));
 	}
 
 	/// <summary>Ignores nonstandard hello notifications that some language servers emit during startup.</summary>

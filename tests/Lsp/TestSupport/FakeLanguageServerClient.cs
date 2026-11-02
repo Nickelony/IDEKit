@@ -201,10 +201,23 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 	public event EventHandler? SemanticTokensRefreshRequested
 	{
 		add => _semanticTokensRefreshRequested += value;
-		remove => _semanticTokensRefreshRequested -= value;
+
+		remove
+		{
+			if (ThrowOnSemanticTokensRefreshRequestedRemoval)
+				throw new InvalidOperationException("Removing a handler of SemanticTokensRefreshRequested failed.");
+
+			_semanticTokensRefreshRequested -= value;
+		}
 	}
 
 	private EventHandler? _semanticTokensRefreshRequested;
+
+	/// <summary>
+	/// Whether removing a handler of <see cref="SemanticTokensRefreshRequested"/> throws, simulating a host client whose event accessor fails
+	/// while the provider detaches from it.
+	/// </summary>
+	public bool ThrowOnSemanticTokensRefreshRequestedRemoval { get; set; }
 
 	/// <summary>
 	/// Raises <see cref="SemanticTokensRefreshRequested"/>, so a provider test can drive the semantic-token refresh fan-out the way a server would.

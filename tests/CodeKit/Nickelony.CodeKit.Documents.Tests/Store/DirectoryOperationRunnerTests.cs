@@ -683,6 +683,26 @@ public sealed class DirectoryOperationRunnerTests
 	}
 
 	[TestMethod]
+	public async Task RenameAsync_WhenReleasingTheOperationThrows_StillCompletesTheDirectoryReservation()
+	{
+		var fixture = new TestHost();
+		LogicalDocument document = fixture.Add("src", "a.txt");
+
+		// A gate released twice makes the release of the operation's registration throw SemaphoreFullException, which no caller can cause.
+		fixture.FileSystem.OnMoveDirectory = (_, _, _) =>
+		{
+			document.DiskOperationGate.Release();
+			return Task.FromResult(new FileMoveResult(FileMoveOutcome.Moved));
+		};
+
+		await Assert.ThrowsExactlyAsync<SemaphoreFullException>(() => RenameAsync(fixture, "src", "dest")).ConfigureAwait(false);
+
+		Assert.IsNull(fixture.Locked(tracker => tracker.FindDirectoryOperationUnder(PathOf("src"))));
+		Assert.IsFalse(fixture.Locked(tracker => tracker.IsDestinationUnavailable(PathOf("dest", "a.txt"))));
+		Assert.IsEmpty(fixture.Stop());
+	}
+
+	[TestMethod]
 	public async Task RenameAsync_PublishesNoDestinationReservationUntilEveryGateIsHeld()
 	{
 		var fixture = new TestHost();
@@ -1074,6 +1094,26 @@ public sealed class DirectoryOperationRunnerTests
 		Assert.IsFalse(fixture.Locked(tracker => tracker.TryGetDocument(document.DocumentId, out _)));
 
 		fixture.AssertReleased(PathOf("src"), document);
+	}
+
+	[TestMethod]
+	public async Task DeleteAsync_WhenReleasingTheOperationThrows_StillCompletesTheDirectoryReservation()
+	{
+		var fixture = new TestHost();
+		LogicalDocument document = fixture.Add("src", "a.txt");
+
+		// A gate released twice makes the release of the operation's registration throw SemaphoreFullException, which no caller can cause.
+		fixture.FileSystem.OnDeleteDirectory = (_, _) =>
+		{
+			document.DiskOperationGate.Release();
+			return Task.FromResult(new FileDeleteResult(FileDeleteOutcome.Deleted));
+		};
+
+		await Assert.ThrowsExactlyAsync<SemaphoreFullException>(() => DeleteAsync(fixture, "src")).ConfigureAwait(false);
+
+		Assert.IsNull(fixture.Locked(tracker => tracker.FindDirectoryOperationUnder(PathOf("src"))));
+		Assert.IsFalse(fixture.Locked(tracker => tracker.IsDeleteActive(document)));
+		Assert.IsEmpty(fixture.Stop());
 	}
 
 	[TestMethod]

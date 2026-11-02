@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
+
 namespace Nickelony.CodeKit.Documents;
 
 /// <summary>Owns the cancellation that every operation of a store observes until the store is disposed.</summary>
@@ -41,15 +43,11 @@ internal sealed class StoreLifetime : IDisposable
 	/// </remarks>
 	internal void Cancel()
 	{
-		try
-		{
-			_source.Cancel();
-		}
-		catch (AggregateException)
-		{
-			// A cancellation callback registered on the lifetime token threw. The token is canceled either
-			// way, and a host callback failure must not fault the store's disposal.
-		}
+		// A cancellation callback registered on the lifetime token that throws leaves the token canceled, and a host callback failure must
+		// not fault the store's disposal. A disposed source is no failure to absorb, because the owner cancels before it disposes.
+		bool canceled = CallbackContainment.TryCancel(_source, static _ => { });
+
+		ObjectDisposedException.ThrowIf(!canceled, this);
 	}
 
 	/// <summary>Releases the source; a later link attempt fails.</summary>

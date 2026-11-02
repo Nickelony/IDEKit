@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.Lsp.Protocol;
 
@@ -113,6 +114,61 @@ public sealed class LanguageServerFeatureProviderLifecycleTests
 		await provider.DisposeAsync().ConfigureAwait(false);
 
 		observation.AssertProviderWasTornDown();
+	}
+
+	[TestMethod]
+	public void Dispose_WhenACancellationCallbackOnTheDisposalTokenThrows_StillTearsTheProviderDownBeforeItDisposesTheClient()
+	{
+		using var client = new FakeLanguageServerClient { IsReady = false };
+		LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
+
+		var observation = ClientDisposalObservation.Attach(provider, client);
+
+		using CancellationTokenRegistration registration = provider.Composition.Disposal.Token.Register(() =>
+			throw new InvalidOperationException("The cancellation callback failed.")
+		);
+
+		provider.Dispose();
+
+		observation.AssertProviderWasTornDown();
+	}
+
+	[TestMethod]
+	public async Task DisposeAsync_WhenACancellationCallbackOnTheDisposalTokenThrows_StillTearsTheProviderDownBeforeItDisposesTheClient()
+	{
+		using var client = new FakeLanguageServerClient { IsReady = false };
+		LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
+
+		var observation = ClientDisposalObservation.Attach(provider, client);
+
+		using CancellationTokenRegistration registration = provider.Composition.Disposal.Token.Register(() =>
+			throw new InvalidOperationException("The cancellation callback failed.")
+		);
+
+		await provider.DisposeAsync().ConfigureAwait(false);
+
+		observation.AssertProviderWasTornDown();
+	}
+
+	[TestMethod]
+	public void Dispose_WhenADetachFromTheClientThrows_LogsItAndStillRunsTheStepsAfterIt()
+	{
+		using var logger = new RecordingLogger(LogLevel.Warning);
+		using var client = new FakeLanguageServerClient { IsReady = false, ThrowOnSemanticTokensRefreshRequestedRemoval = true };
+		LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client, logger: logger);
+
+		provider.Dispose();
+
+		Assert.AreEqual(LanguageServerFeatureProviderState.Disposed, provider.State);
+		Assert.AreEqual(1, client.DisposeCallCount);
+
+		// The throwing step is the second of the four detaches, so the first and the two after it show that each step has its own guard.
+		Assert.AreEqual(0, client.DiagnosticsPublishedSubscriberCount);
+		Assert.AreEqual(1, client.SemanticTokensRefreshRequestedSubscriberCount);
+		Assert.AreEqual(0, client.DiagnosticRefreshRequestedSubscriberCount);
+		Assert.AreEqual(0, client.ConnectionUnavailableSubscriberCount);
+
+		Assert.Contains(message => message.Contains("semantic tokens refresh subscription", StringComparison.Ordinal), logger.Messages);
 	}
 
 	[TestMethod]

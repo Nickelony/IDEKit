@@ -21,7 +21,7 @@ public sealed partial class LanguageServerFeatureProvider
 
 		try
 		{
-			RunDisposeCoreContained();
+			DisposeCore();
 			_client?.Dispose();
 		}
 		finally
@@ -49,7 +49,7 @@ public sealed partial class LanguageServerFeatureProvider
 
 		try
 		{
-			RunDisposeCoreContained();
+			DisposeCore();
 
 			if (_client is not null)
 				await _client.DisposeAsync().ConfigureAwait(false);
@@ -60,46 +60,53 @@ public sealed partial class LanguageServerFeatureProvider
 		}
 	}
 
-	/// <summary>Runs the provider-owned teardown steps, containing a failure so it cannot skip the client disposal that follows.</summary>
-	private void RunDisposeCoreContained()
-	{
-		try
-		{
-			DisposeCore();
-		}
-		catch (Exception exception)
-		{
-			Logger.LogWarning(
-				exception,
-				"{DisplayName} disposal reported a failure while tearing down provider-owned state; continuing with client disposal.",
-				ProviderDisplayName
-			);
-		}
-	}
-
 	/// <summary>Performs the provider-owned teardown steps shared by <see cref="Dispose"/> and <see cref="DisposeAsync"/>.</summary>
+	/// <remarks>
+	/// Each step runs under its own guard: a step that throws is logged, and the steps after it still run, so the client is disposed after
+	/// the provider has stopped listening to it. The disposal signal contains the failures of its cancellation callbacks itself.
+	/// </remarks>
 	private void DisposeCore()
 	{
 		// First, so that no step below can leave a held refresh and its timer behind.
-		Composition.Refreshes.Dispose();
+		RunDisposeStep("held refreshes", Composition.Refreshes.Dispose);
 
 		Composition.Disposal.Signal();
-		Composition.Events.Close();
-		Composition.Lifecycle.SetProviderState(LanguageServerFeatureProviderState.Disposed);
 
-		if (_client is not null)
+		RunDisposeStep("provider events", Composition.Events.Close);
+		RunDisposeStep("provider state", () => Composition.Lifecycle.SetProviderState(LanguageServerFeatureProviderState.Disposed));
+
+		if (_client is { } client)
 		{
-			_client.DiagnosticsPublished -= Composition.DiagnosticsSource.HandlePublished;
-			_client.SemanticTokensRefreshRequested -= Composition.SemanticTokensSource.HandleRefreshRequested;
-			_client.DiagnosticRefreshRequested -= Composition.DiagnosticsSource.HandleRefreshRequested;
-			_client.ConnectionUnavailable -= HandleConnectionUnavailable;
+			RunDisposeStep("diagnostics subscription", () => client.DiagnosticsPublished -= Composition.DiagnosticsSource.HandlePublished);
+
+			RunDisposeStep(
+				"semantic tokens refresh subscription",
+				() => client.SemanticTokensRefreshRequested -= Composition.SemanticTokensSource.HandleRefreshRequested
+			);
+
+			RunDisposeStep(
+				"diagnostics refresh subscription",
+				() => client.DiagnosticRefreshRequested -= Composition.DiagnosticsSource.HandleRefreshRequested
+			);
+
+			RunDisposeStep("connection subscription", () => client.ConnectionUnavailable -= HandleConnectionUnavailable);
 		}
 
-		Composition.WorkspaceChanges.Dispose();
-
-		Composition.Scheduler.CancelAllLatestUpdates();
-
-		Composition.SemanticTokensSource.CancelAll();
-		Composition.DiagnosticsSource.CancelAll();
+		RunDisposeStep("workspace changes", Composition.WorkspaceChanges.Dispose);
+		RunDisposeStep("latest updates", Composition.Scheduler.CancelAllLatestUpdates);
+		RunDisposeStep("semantic tokens requests", Composition.SemanticTokensSource.CancelAll);
+		RunDisposeStep("diagnostics requests", Composition.DiagnosticsSource.CancelAll);
 	}
+
+	private void RunDisposeStep(string step, Action action) =>
+		CallbackContainment.TryRun(
+			action,
+			exception =>
+				Logger.LogWarning(
+					exception,
+					"{DisplayName} disposal failed in the step '{Step}'; continuing with the remaining steps.",
+					ProviderDisplayName,
+					step
+				)
+		);
 }

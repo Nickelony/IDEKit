@@ -4,7 +4,8 @@
 and reconciles the changes missed while a watcher was unavailable. This guide owns the debounce and retry
 policy, the supervisor and its recovery, the snapshot tracker, and the seams that substitute the engine.
 
-The package references only `Nickelony.Toolkit.LocalPaths`, for the local-path comparison, so a host adopts file
+The package references only `Nickelony.Toolkit.LocalPaths`, for the local-path comparison, and
+`Nickelony.Toolkit.AsyncCoordination`, for the cancellation of its lifetime, so a host adopts file
 watching without an editor or UI-framework dependency. `Nickelony.Lsp.Provider` builds its workspace
 watching on it, and `Nickelony.Toolkit.QuickPick.Files` builds the file list of its quick open on it. The reload coordinator of
 `Nickelony.CodeKit.Documents` takes paths and no batch, so a host connects a batch to it itself, as

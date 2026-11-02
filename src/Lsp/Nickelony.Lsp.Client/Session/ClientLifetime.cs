@@ -15,10 +15,9 @@ namespace Nickelony.Lsp.Client;
 /// shared by every teardown stage, measured by a stopwatch that the teardown starts.
 /// </para>
 /// <para>
-/// <c>ProviderLifetime</c> of the Provider package claims a disposal the same way, and the two stay separate copies on purpose:
-/// they differ in who runs the teardown and who releases the token source, and this package references no CodeKit project and not
-/// <c>Nickelony.Toolkit.AsyncCoordination</c>, as the remarks
-/// of <c>ProviderLifetime</c> describe.
+/// <c>ProviderLifetime</c> of the Provider package claims a disposal the same way, and the two stay separate copies on purpose: this type runs
+/// the teardown and releases its token source afterwards, whereas <c>ProviderLifetime</c> leaves the teardown to its caller and never
+/// releases its source.
 /// </para>
 /// </remarks>
 [SuppressMessage(
@@ -71,24 +70,20 @@ internal sealed class ClientLifetime
 	}
 
 	/// <summary>Cancels the token without starting teardown, stopping background loops that observe it.</summary>
-	internal void Cancel()
-	{
-		try
-		{
-			_cancellation.Cancel();
-		}
-		catch (ObjectDisposedException) { }
-		catch (Exception exception)
-		{
-			// CancellationTokenSource.Cancel wraps throwing cancellation callbacks in an AggregateException;
-			// a callback failure must not abort disposal before the process and session are torn down.
-			_logger.LogDebug(
-				exception,
-				"Language server lifetime cancellation for workspace '{Workspace}' reported one or more callback failures.",
-				_workspaceDisplayText
-			);
-		}
-	}
+	/// <remarks>
+	/// A callback failure is logged and never aborts disposal before the process and session are torn down, and a released source has nothing
+	/// left to cancel.
+	/// </remarks>
+	internal void Cancel() =>
+		CallbackContainment.TryCancel(
+			_cancellation,
+			exception =>
+				_logger.LogDebug(
+					exception,
+					"Language server lifetime cancellation for workspace '{Workspace}' reported one or more callback failures.",
+					_workspaceDisplayText
+				)
+		);
 
 	/// <summary>Releases the cancellation source once the teardown stages have finished consulting the token.</summary>
 	internal void Release() => _cancellation.Dispose();

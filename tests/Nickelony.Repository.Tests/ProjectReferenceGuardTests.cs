@@ -59,7 +59,7 @@ public sealed partial class ProjectReferenceGuardTests
 		("Toolkit.Subprocess", []),
 		("Toolkit.Commands", ["Toolkit.AsyncCoordination"]),
 		("Toolkit.Commands.Mcp", ["Toolkit.Commands"]),
-		("Toolkit.FileWatching", ["Toolkit.LocalPaths"]),
+		("Toolkit.FileWatching", ["Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
 		("CodeKit.Editor.{Engine}", ["CodeKit.Text", "CodeKit.Editor", "Toolkit.AsyncCoordination"]),
 
 		(
@@ -78,7 +78,7 @@ public sealed partial class ProjectReferenceGuardTests
 		("Toolkit.LocalPaths", []),
 		("Lsp.Protocol", []),
 		("Lsp.Provider.Abstractions", ["CodeKit.LanguageFeatures"]),
-		("Lsp.Client", ["Lsp.Protocol", "Toolkit.LocalPaths"]),
+		("Lsp.Client", ["Lsp.Protocol", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
 
 		(
 			"Lsp.Provider",

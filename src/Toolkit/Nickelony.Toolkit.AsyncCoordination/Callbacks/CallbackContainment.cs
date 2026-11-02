@@ -83,4 +83,37 @@ public static class CallbackContainment
 			return fallbackValue;
 		}
 	}
+
+	/// <summary>Cancels a source so that a fault of a callback registered on its token is reported and never escapes.</summary>
+	/// <param name="source">The source to cancel.</param>
+	/// <param name="reportFault">Reports the <see cref="AggregateException"/> that holds the faults of the callbacks that threw.</param>
+	/// <returns>
+	/// <see langword="true"/> when the source is canceled, whether or not a callback threw; otherwise, <see langword="false"/> because the source
+	/// was already disposed.
+	/// </returns>
+	/// <remarks>
+	/// Every registered callback runs even when an earlier one throws, so the token is canceled and the later callbacks have run when this call
+	/// returns. A callback can run inline on the calling thread, so a caller that holds a lock a callback may need cancels after it releases the
+	/// lock. A source that is already canceled runs nothing again and returns <see langword="true"/>.
+	/// </remarks>
+	public static bool TryCancel(CancellationTokenSource source, Action<Exception> reportFault)
+	{
+		ArgumentNullException.ThrowIfNull(source);
+		ArgumentNullException.ThrowIfNull(reportFault);
+
+		try
+		{
+			source.Cancel();
+			return true;
+		}
+		catch (ObjectDisposedException)
+		{
+			return false;
+		}
+		catch (AggregateException exception)
+		{
+			reportFault(exception);
+			return true;
+		}
+	}
 }

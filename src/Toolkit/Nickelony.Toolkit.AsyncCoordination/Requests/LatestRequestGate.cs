@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
+
 namespace Nickelony.Toolkit.AsyncCoordination.Requests;
 
 /// <summary>Coordinates asynchronous operations so that a result is published only while its request is still the newest.</summary>
@@ -170,30 +172,18 @@ public sealed class LatestRequestGate
 
 	/// <summary>
 	/// Requests cancellation and absorbs the benign races: the source was already disposed by the run that owned it, or a cancellation callback
-	/// faulted so <see cref="CancellationTokenSource.Cancel()"/> threw an <see cref="AggregateException"/>.
+	/// faulted.
 	/// </summary>
 	/// <param name="cancellation">The source to cancel, or <see langword="null"/> when no request is outstanding.</param>
+	/// <remarks>
+	/// A run disposes its own source when it completes, and a superseding or canceling call can capture that source immediately before it is
+	/// disposed, so the cancel has nothing left to stop. A faulting callback belongs to the run whose token it watches, not to this call, so
+	/// neither case escapes an unrelated call.
+	/// </remarks>
 	private static void CancelSafely(CancellationTokenSource? cancellation)
 	{
-		if (cancellation is null)
-			return;
-
-		try
-		{
-			cancellation.Cancel();
-		}
-		catch (ObjectDisposedException)
-		{
-			// A run disposes its own source when it completes, and a superseding or canceling call can
-			// capture that source immediately before it is disposed. The run it belonged to is finished either
-			// way, so the cancel has nothing left to stop and must not escape this unrelated call.
-		}
-		catch (AggregateException)
-		{
-			// Cancel runs the callbacks registered on the run's token. A faulting callback belongs
-			// to that run, not to this cancel, so the aggregate is swallowed instead of escaping an
-			// unrelated call.
-		}
+		if (cancellation is not null)
+			CallbackContainment.TryCancel(cancellation, static _ => { });
 	}
 
 	/// <summary>

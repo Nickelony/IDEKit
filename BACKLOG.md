@@ -231,25 +231,15 @@ Done when each guard above fails on a planted violation and passes on the tree.
 
 Done when each page above holds its sentence or section and the Repository guards pass.
 
-### REPO-36 - One cancel-and-absorb helper and one stop sequence
+### REPO-36 - One stop sequence and a plain stop flag
 **P4 · refactor**
 
-- `ClientLifetime`, `FileWatcher`, `StoreLifetime`, `LatestRequestGate`, `KeyedLatestRequestGate` and `LatestUpdateTracker`
-  each cancel a token source and absorb what a throwing callback or a disposed source raises, with a copy of their own,
-  and `ProviderLifetime.Signal` absorbs nothing, so a throwing callback stops `LanguageServerFeatureProvider.DisposeCore`
-  before its later steps.
 - `StoreTeardown` and `CoordinatorTeardown` write the same stop sequence, which `StopGate` can hold once.
-- `DirectoryOperationRunner` completes its operation after the release of its reservations, without the nested `finally`
-  that `AdmittedOperationRunner` uses, so a release that throws skips the completion.
 - `WorkspaceChangeForwarder` keeps an admission count, a drain and a deferred disposal for its own gate
   (`ForwardingGateDisposals`) where a stop flag would do.
 
-Move the cancel-and-absorb step into one helper of `Nickelony.Toolkit.AsyncCoordination` that the other packages take
-(CLIENT-39 settles whether the client references that package), and give `DisposeCore` a guard for each step.
-
-Done when one helper holds the cancel-and-absorb step, a test shows that a throwing cancellation callback does not skip a
-later step of the provider's disposal, a release that throws does not skip the completion in the directory runner, and the
-lifetime and teardown suites pass unchanged.
+Done when `StopGate` holds the stop sequence that both teardowns write, the forwarder disposes its gate through a stop flag,
+and the teardown and forwarder suites pass unchanged.
 
 ## Nickelony.Lsp.Client
 
@@ -431,23 +421,6 @@ Done when a test drives a request timeout with a fake `TimeProvider` without rea
 defaults read for every entry. Read the defaults once per list.
 
 Done when a large completion list is deserialized with one defaults read, covered by a test.
-
-### CLIENT-39 - One copy of the disposal claim
-**P4 · internals**
-
-`ClientLifetime` and `ProviderLifetime` each keep a disposed flag, a cancellation token source and a completion
-source that claim a teardown for the first caller. `docs/LanguageServerInternals.md` and the remarks of `ClientLifetime` give
-the reason for two copies as the Client package referencing no `Nickelony.Toolkit.AsyncCoordination`, yet the Client
-already references `Nickelony.Toolkit.LocalPaths`, so the family rule does not forbid the reference.
-
-Move the shared flag and completion source to `Nickelony.Toolkit.AsyncCoordination` and let both lifetimes use
-them, or state the behavioral difference between the two (who runs the teardown, who releases the token source) as the
-only reason for two copies. `ClientRpcTarget` writes its own try and catch blocks around the host callbacks for the same
-reason, where `CallbackContainment` of that package would serve.
-
-Done when the claim of a disposal has one implementation, or the guide and both remarks name a behavioral difference
-and no reference rule, and `ClientRpcTarget` contains its host callbacks through `CallbackContainment` or states why it
-does not.
 
 ### CLIENT-45 - Bound the server text that CodeKit logs
 **P4 · bug**
@@ -692,7 +665,7 @@ or `Nickelony.CodeKit.Documents.Views`.
 
 Done when each item above is done and the provider suites pass unchanged.
 
-### PROVIDER-57 - Direct suites for the workspace-symbol slice, the contract list and the disposal callbacks
+### PROVIDER-57 - Direct suites for the workspace-symbol slice and the contract list
 **P4 · test**
 
 - `Provider.Tests/WorkspaceSymbols` holds two suites over the feature provider and none for `WorkspaceSymbolResponseParser`,
@@ -700,8 +673,6 @@ Done when each item above is done and the provider suites pass unchanged.
 - `LanguageServerFeatureProviderContractTests` lists the contracts that the aggregate inherits without
   `IWorkspaceSymbolProvider`, and `Equality_ComparesEveryFlag` of the capabilities suite compares the flags and not the
   trigger-character lists; add both.
-- No test makes a cancellation callback throw during `LanguageServerFeatureProvider.DisposeCore`; add it with the guard
-  that REPO-36 gives each step.
 
 Done when each suite and case above exists and fails with its guarded behavior removed.
 

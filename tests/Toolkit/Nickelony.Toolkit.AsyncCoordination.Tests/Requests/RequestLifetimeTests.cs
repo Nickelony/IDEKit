@@ -199,6 +199,19 @@ public sealed class RequestLifetimeTests
 	}
 
 	[TestMethod]
+	public void Dispose_WhenACallbackOnTheLifetimeTokenThrows_DoesNotThrow()
+	{
+		var lifetime = new RequestLifetime();
+
+		using CancellationTokenRegistration registration = lifetime.LifetimeToken.Register(() => throw new InvalidOperationException("host failure"));
+
+		lifetime.Dispose();
+
+		Assert.IsTrue(lifetime.IsDisposed);
+		Assert.IsTrue(lifetime.LifetimeToken.IsCancellationRequested);
+	}
+
+	[TestMethod]
 	public void RunAsync_AfterDispose_ReportsCanceledAndRunsNoDelegate()
 	{
 		var lifetime = new RequestLifetime();

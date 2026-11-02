@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The package references only `Nickelony.Toolkit.LocalPaths`, for the local-path comparison, so a host takes it without the editor packages. The language-server
+The package references only `Nickelony.Toolkit.LocalPaths`, for the local-path comparison, and `Nickelony.Toolkit.AsyncCoordination`, for the cancellation of its lifetime, so a host takes it without the editor packages. The language-server
 provider framework builds its workspace watching on it, and a host that owns its own watcher glue can use it directly.
 
 ## Getting started

@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
+
 namespace Nickelony.Toolkit.AsyncCoordination.Requests;
 
 /// <summary>
@@ -124,8 +126,9 @@ public sealed class RequestLifetime : IDisposable
 		if (Interlocked.Exchange(ref _isDisposed, 1) != 0)
 			return;
 
+		// A callback a host registered on the lifetime token that throws must not keep the owner's disposal from finishing.
 		_gate.CancelPendingRequest();
-		_lifetimeCancellation.Cancel();
+		CallbackContainment.TryCancel(_lifetimeCancellation, static _ => { });
 		_lifetimeCancellation.Dispose();
 	}
 

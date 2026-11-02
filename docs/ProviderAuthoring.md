@@ -386,6 +386,10 @@ idempotently. The language package adds nothing to it: Lua and Roslyn need no te
 the provider removes the refresh-notification subscriptions and cancels the in-flight token and diagnostics
 requests in its own disposal path.
 
+A step of that sequence that throws is logged at warning level and does not stop the steps after it, and a callback
+registered on the disposal token that throws is logged without ending the cancellation, so the client is always
+disposed after the provider stopped listening to it.
+
 ## Traps
 
 ### Path normalization contract

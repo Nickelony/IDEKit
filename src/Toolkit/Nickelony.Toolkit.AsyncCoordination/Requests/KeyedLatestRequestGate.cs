@@ -1,3 +1,4 @@
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 
 namespace Nickelony.Toolkit.AsyncCoordination.Requests;
 
@@ -131,15 +132,8 @@ public sealed class KeyedLatestRequestGate<TKey>
 		if (source is null)
 			return;
 
-		try
-		{
-			source.Cancel();
-		}
-		catch (Exception exception) when (exception is ObjectDisposedException or AggregateException)
-		{
-			// A cancellation callback must not escape the gate's cleanup: AggregateException surfaces a throwing
-			// callback, and ObjectDisposedException a source that its request already released.
-		}
+		// A cancellation callback must not escape the gate's cleanup, and a source that its request already released has nothing left to cancel.
+		CallbackContainment.TryCancel(source, static _ => { });
 
 		source.Dispose();
 	}

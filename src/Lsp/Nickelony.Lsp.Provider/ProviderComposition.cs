@@ -44,7 +44,7 @@ internal sealed class ProviderComposition
 		string providerDisplayName = profile.LanguageDisplayName;
 		IReadOnlyList<FileWatchSpecification> watchSpecifications = profile.WatchSpecifications;
 
-		Disposal = new ProviderLifetime();
+		Disposal = new ProviderLifetime(logger);
 		Events = new ProviderEvents(owner, Disposal, logger);
 		Scheduler = new DocumentOperationScheduler(options);
 		Documents = new DocumentTracker(options);

@@ -73,6 +73,7 @@ Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority.Normal = 2 ->
 Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority.Render = 3 -> Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority
 override Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle.GetHashCode() -> int
 static Nickelony.Toolkit.AsyncCoordination.Callbacks.CallbackContainment.Invoke<TResult>(System.Func<TResult>! callback, TResult fallbackValue, System.Action<System.Exception!>! reportFault) -> TResult
+static Nickelony.Toolkit.AsyncCoordination.Callbacks.CallbackContainment.TryCancel(System.Threading.CancellationTokenSource! source, System.Action<System.Exception!>! reportFault) -> bool
 static Nickelony.Toolkit.AsyncCoordination.Callbacks.CallbackContainment.TryRun(System.Action! callback, System.Action<System.Exception!>! reportFault) -> bool
 static Nickelony.Toolkit.AsyncCoordination.Callbacks.CallbackContainment.TryRun<TResult>(System.Func<TResult>! callback, System.Action<System.Exception!>! reportFault, out TResult result) -> bool
 static Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle.None.get -> Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle

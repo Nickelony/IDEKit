@@ -106,7 +106,7 @@ a higher one does:
   any application with no editor and no `CodeKit` package.
 - A package that serves one narrow job, such as the process runner, the fuzzy matcher, the async coordination, the
   local-path rules or the LSP message types, references nothing. The language-server client takes the protocol
-  package and the local-path rules and no other package.
+  package, the async coordination and the local-path rules, and no other package.
 - `Documents.Views` is the one package that references `Documents`: an editor binding takes no document
   store, so the engine-free `DocumentTextViewBase` of `Documents.Views` connects an editor to the
   store, and a host derives its editor view from it.
@@ -303,8 +303,9 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
 
 - The local-path identity rules are in `Nickelony.Toolkit.LocalPaths`, and `DocumentUriConversion` in the client
   presents their file-URI side.
-- The latest-request gates, the debouncer, the stop gate, the containment of host callbacks and the UI-dispatcher
-  contract are in `Nickelony.Toolkit.AsyncCoordination`, which the quick pick and the editor packages reference alike.
+- The latest-request gates, the debouncer, the stop gate, the containment of host callbacks, the cancellation of a
+  source whose callbacks may throw, and the UI-dispatcher contract are in `Nickelony.Toolkit.AsyncCoordination`, which
+  the quick pick, the editor packages, the file watcher and the language-server client and provider reference alike.
 
 A leaf holds one job, so a host takes it without the packages around it, and a package that needs the rule takes
 one more reference. The source of a rule is not linked into two assemblies, because each assembly would then declare

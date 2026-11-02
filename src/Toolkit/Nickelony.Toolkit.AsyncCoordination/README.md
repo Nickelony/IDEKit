@@ -46,7 +46,7 @@ debouncer.Arm(() => _ = SearchAsync(box.Text)); // arming again within 200 ms re
 - **`RequestLifetime` gives one owner a gate and a disposal flag.** A request that starts after disposal reports `Canceled` and runs no delegate. `KeyedLatestRequestGate<TKey>` applies the same rule per key.
 - **`IUiDispatcher` has no implementation in this package.** A host implements it over its UI scheduler, and an editor binding supplies one for its toolkit. `DispatcherDebouncer` calls `Schedule` and nothing else.
 - **`StopGate<TOperation>` tracks the operations in flight until its owner stops**, and it refuses a stop requested from inside one of them, because that stop would wait for itself.
-- **`CallbackContainment` runs a host callback and reports its exception to a delegate of the caller**, so the package needs no logger and every host keeps its own log text.
+- **`CallbackContainment` runs a host callback and reports its exception to a delegate of the caller**, so the package needs no logger and every host keeps its own log text. `CallbackContainment.TryCancel` cancels a `CancellationTokenSource` the same way, so a callback registered on its token that throws is reported and the later callbacks still run.
 
 See the [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/AsyncCoordinationGuide.md) for the request rules, and the [architecture guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ArchitectureGuide.md#one-home-for-a-rule) for why the package stands alone.
 
