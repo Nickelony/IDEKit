@@ -394,6 +394,317 @@ public sealed class FileWatchSupervisorTests
 	}
 
 	[TestMethod]
+	public async Task EnsureWatcherStartedAsync_AFailureReportedFromAnotherThreadDuringAFailingStart_DoesNotDeadlockAndIsReportedOnce()
+	{
+		using var fixture = new TestHost();
+
+		StubFileWatcher watcher = TestHost.FailingWatcher();
+
+		bool absorbedDuringStart = false;
+
+		watcher.OnStart = () => absorbedDuringStart = ReportFromAnotherThread(fixture.Supervisor, watcher);
+
+		fixture.EnqueueWatcher(watcher);
+		fixture.EnqueueWatcher();
+
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.IsTrue(absorbedDuringStart, "The failure callback of another thread must return while the start is still running.");
+		Assert.ContainsSingle(fixture.Watchers.Creations);
+		Assert.AreEqual(FileWatchFailureCodes.StartFailed, Assert.ContainsSingle(fixture.Failures).Code);
+		Assert.AreEqual(1, watcher.DisposeCount);
+		Assert.IsFalse(fixture.Supervisor.IsWatcherActive);
+	}
+
+	[TestMethod]
+	public async Task EnsureWatcherStartedAsync_AFailureReportedFromAnotherThreadDuringASuccessfulStart_IsRecoveredAfterTheBaseline()
+	{
+		using var fixture = new TestHost();
+
+		StubFileWatcher failed = fixture.EnqueueWatcher();
+
+		bool absorbedDuringStart = false;
+
+		failed.OnStart = () => absorbedDuringStart = ReportFromAnotherThread(fixture.Supervisor, failed);
+
+		StubFileWatcher replacement = fixture.EnqueueWatcher();
+
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.IsTrue(absorbedDuringStart, "The failure callback of another thread must return while the start is still running.");
+		Assert.HasCount(2, fixture.Watchers.Creations);
+		Assert.AreEqual(1, failed.DisposeCount);
+		Assert.AreEqual(0, replacement.DisposeCount);
+		Assert.AreEqual(1, replacement.StartCount);
+		Assert.AreEqual(1, fixture.Tracker.CaptureCount);
+		Assert.IsTrue(fixture.Supervisor.IsWatcherActive);
+		Assert.IsEmpty(fixture.Failures);
+	}
+
+	[TestMethod]
+	public async Task EnsureWatcherStartedAsync_AFailureRacingTheStartInAnyOrder_AlwaysEndsWithTheReplacementActive()
+	{
+		const int Iterations = 200;
+
+		for (int iteration = 0; iteration < Iterations; iteration++)
+		{
+			using var fixture = new TestHost();
+
+			StubFileWatcher failed = fixture.EnqueueWatcher();
+			StubFileWatcher replacement = fixture.EnqueueWatcher();
+
+			Task? failureReport = null;
+			int iterationOffset = iteration;
+
+			// The report starts on another thread and the start goes on for a varying time, so the report lands before the
+			// start returns, between its return and the install, during the capture, or after the call.
+			failed.OnStart = () =>
+			{
+				failureReport = Task.Run(
+					() =>
+					{
+						Thread.SpinWait(iterationOffset % 5 * 2000);
+						fixture.Supervisor.HandleWatcherFailure(failed, new IOException("The watcher died."));
+					},
+					TestContext.CancellationToken
+				);
+
+				Thread.SpinWait(iterationOffset % 7 * 2000);
+			};
+
+			await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
+
+			Assert.IsNotNull(failureReport);
+
+			await failureReport.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+
+			Assert.HasCount(2, fixture.Watchers.Creations, $"Iteration {iteration} lost the failure or recovered twice.");
+			Assert.AreEqual(1, failed.DisposeCount, $"Iteration {iteration}.");
+			Assert.AreEqual(0, replacement.DisposeCount, $"Iteration {iteration}.");
+			Assert.IsTrue(fixture.Supervisor.IsWatcherActive, $"Iteration {iteration}.");
+			Assert.IsEmpty(fixture.Failures, $"Iteration {iteration}.");
+		}
+	}
+
+	[TestMethod]
+	public async Task EnsureWatcherStartedAsync_WhenTheSupervisorIsDisposedDuringTheStart_DisposesTheStartedWatcherAndCapturesNothing()
+	{
+		using var fixture = new TestHost();
+		using var startEntered = new ManualResetEventSlim();
+		using var releaseStart = new ManualResetEventSlim();
+
+		StubFileWatcher watcher = fixture.EnqueueWatcher();
+
+		watcher.OnStart = () =>
+		{
+			startEntered.Set();
+			releaseStart.Wait(TestPolling.DefaultTimeout, TestContext.CancellationToken);
+		};
+
+		Task ensure = Task.Run(() => fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken), TestContext.CancellationToken);
+
+		Assert.IsTrue(startEntered.Wait(TestPolling.DefaultTimeout, TestContext.CancellationToken));
+
+		// Disposal returns while the start is still running, because the start holds no supervisor lock.
+		await Task.Run(fixture.Supervisor.Dispose, TestContext.CancellationToken)
+			.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)
+			.ConfigureAwait(false);
+
+		releaseStart.Set();
+
+		await ensure.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.AreEqual(1, watcher.DisposeCount);
+		Assert.AreEqual(0, fixture.Tracker.CaptureCount);
+		Assert.IsFalse(fixture.Supervisor.IsWatcherActive);
+		Assert.IsEmpty(fixture.Failures);
+
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.ContainsSingle(fixture.Watchers.Creations);
+	}
+
+	[TestMethod]
+	public async Task EnsureWatcherStartedAsync_WhenTheSupervisorIsDisposedDuringAFailingStart_ReportsNothing()
+	{
+		using var fixture = new TestHost();
+		using var startEntered = new ManualResetEventSlim();
+		using var releaseStart = new ManualResetEventSlim();
+
+		StubFileWatcher watcher = TestHost.FailingWatcher();
+
+		watcher.OnStart = () =>
+		{
+			startEntered.Set();
+			releaseStart.Wait(TestPolling.DefaultTimeout, TestContext.CancellationToken);
+		};
+
+		fixture.EnqueueWatcher(watcher);
+
+		Task ensure = Task.Run(() => fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken), TestContext.CancellationToken);
+
+		Assert.IsTrue(startEntered.Wait(TestPolling.DefaultTimeout, TestContext.CancellationToken));
+
+		fixture.Supervisor.Dispose();
+		releaseStart.Set();
+
+		await ensure.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.AreEqual(1, watcher.DisposeCount);
+		Assert.IsEmpty(fixture.Failures);
+		Assert.IsEmpty(fixture.Logger.Entries);
+	}
+
+	[TestMethod]
+	public async Task EnsureWatcherStartedAsync_ASecondCallDuringTheStart_WaitsForItAndStartsNoSecondWatcher()
+	{
+		using var fixture = new TestHost();
+		using var startEntered = new ManualResetEventSlim();
+		using var releaseStart = new ManualResetEventSlim();
+
+		StubFileWatcher watcher = fixture.EnqueueWatcher();
+
+		watcher.OnStart = () =>
+		{
+			startEntered.Set();
+			releaseStart.Wait(TestPolling.DefaultTimeout, TestContext.CancellationToken);
+		};
+
+		fixture.EnqueueWatcher();
+
+		Task first = Task.Run(() => fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken), TestContext.CancellationToken);
+
+		Assert.IsTrue(startEntered.Wait(TestPolling.DefaultTimeout, TestContext.CancellationToken));
+
+		Task second = Task.Run(() => fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken), TestContext.CancellationToken);
+
+		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.IsFalse(second.IsCompleted, "The second call returns only once the running start has settled.");
+
+		releaseStart.Set();
+
+		await Task.WhenAll(first, second).WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.ContainsSingle(fixture.Watchers.Creations);
+		Assert.AreEqual(1, watcher.StartCount);
+		Assert.AreEqual(1, fixture.Tracker.CaptureCount);
+		Assert.IsTrue(fixture.Supervisor.IsWatcherActive);
+	}
+
+	[TestMethod]
+	public async Task EnsureWatcherStartedAsync_ASecondCallThatFollowsAFailedStart_StartsAgain()
+	{
+		using var fixture = new TestHost();
+		using var startEntered = new ManualResetEventSlim();
+		using var releaseStart = new ManualResetEventSlim();
+
+		StubFileWatcher failing = TestHost.FailingWatcher();
+
+		failing.OnStart = () =>
+		{
+			startEntered.Set();
+			releaseStart.Wait(TestPolling.DefaultTimeout, TestContext.CancellationToken);
+		};
+
+		fixture.EnqueueWatcher(failing);
+
+		StubFileWatcher retried = fixture.EnqueueWatcher();
+
+		Task first = Task.Run(() => fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken), TestContext.CancellationToken);
+
+		Assert.IsTrue(startEntered.Wait(TestPolling.DefaultTimeout, TestContext.CancellationToken));
+
+		Task second = Task.Run(() => fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken), TestContext.CancellationToken);
+
+		releaseStart.Set();
+
+		await Task.WhenAll(first, second).WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.HasCount(2, fixture.Watchers.Creations);
+		Assert.AreEqual(1, retried.StartCount);
+		Assert.ContainsSingle(fixture.Failures);
+		Assert.IsTrue(fixture.Supervisor.IsWatcherActive);
+	}
+
+	[TestMethod]
+	public async Task EnsureWatcherStartedAsync_ASecondCallCanceledWhileItWaits_ThrowsAndLeavesTheStartAlone()
+	{
+		using var fixture = new TestHost();
+		using var startEntered = new ManualResetEventSlim();
+		using var releaseStart = new ManualResetEventSlim();
+		using var secondSource = new CancellationTokenSource();
+
+		StubFileWatcher watcher = fixture.EnqueueWatcher();
+
+		watcher.OnStart = () =>
+		{
+			startEntered.Set();
+			releaseStart.Wait(TestPolling.DefaultTimeout, TestContext.CancellationToken);
+		};
+
+		Task first = Task.Run(() => fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken), TestContext.CancellationToken);
+
+		Assert.IsTrue(startEntered.Wait(TestPolling.DefaultTimeout, TestContext.CancellationToken));
+
+		Task second = Task.Run(() => fixture.Supervisor.EnsureWatcherStartedAsync(secondSource.Token), TestContext.CancellationToken);
+
+		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
+		await secondSource.CancelAsync().ConfigureAwait(false);
+
+		await Assert.ThrowsAsync<OperationCanceledException>(() => second.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken));
+
+		releaseStart.Set();
+
+		await first.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.IsTrue(fixture.Supervisor.IsWatcherActive);
+		Assert.AreEqual(1, watcher.StartCount);
+		Assert.AreEqual(0, watcher.DisposeCount);
+	}
+
+	[TestMethod]
+	public async Task EnsureWatcherStartedAsync_WhenTheCaptureIsCanceledAfterAFailureRacedTheStart_DisposesTheWatcherWithoutRecovering()
+	{
+		using var fixture = new TestHost();
+		using var captureEntered = new ManualResetEventSlim();
+		using var source = new CancellationTokenSource();
+
+		StubFileWatcher canceledWatcher = fixture.EnqueueWatcher();
+		StubFileWatcher retriedWatcher = fixture.EnqueueWatcher();
+
+		canceledWatcher.OnStart = () => ReportFromAnotherThread(fixture.Supervisor, canceledWatcher);
+
+		fixture.Tracker.OnCapture = () =>
+		{
+			captureEntered.Set();
+
+			fixture.Tracker.CaptureToken.WaitHandle.WaitOne(TestPolling.DefaultTimeout);
+			fixture.Tracker.CaptureToken.ThrowIfCancellationRequested();
+		};
+
+		Task canceledStart = fixture.Supervisor.EnsureWatcherStartedAsync(source.Token);
+
+		Assert.IsTrue(captureEntered.Wait(TestPolling.DefaultTimeout, TestContext.CancellationToken));
+
+		await source.CancelAsync().ConfigureAwait(false);
+
+		await Assert.ThrowsAsync<OperationCanceledException>(() => canceledStart.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken));
+
+		Assert.AreEqual(1, canceledWatcher.DisposeCount);
+		Assert.ContainsSingle(fixture.Watchers.Creations);
+		Assert.IsFalse(fixture.Supervisor.IsWatcherActive);
+
+		fixture.Tracker.OnCapture = null;
+
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.AreEqual(1, retriedWatcher.StartCount);
+		Assert.IsTrue(fixture.Supervisor.IsWatcherActive);
+		Assert.IsEmpty(fixture.Failures);
+	}
+
+	[TestMethod]
 	public async Task Watcher_ForwardsItsBatchesToTheDispatchCallbackNamingTheSupervisor()
 	{
 		using var fixture = new TestHost();
@@ -787,6 +1098,78 @@ public sealed class FileWatchSupervisorTests
 	}
 
 	[TestMethod]
+	public async Task HandleWatcherFailure_WhileTheReplacementStarts_DoesNotHoldTheSupervisorLock()
+	{
+		using var fixture = new TestHost();
+		using var startEntered = new ManualResetEventSlim();
+		using var releaseStart = new ManualResetEventSlim();
+
+		StubFileWatcher failed = fixture.EnqueueWatcher();
+		StubFileWatcher replacement = fixture.EnqueueWatcher();
+
+		replacement.OnStart = () =>
+		{
+			startEntered.Set();
+			releaseStart.Wait(TestPolling.DefaultTimeout, TestContext.CancellationToken);
+		};
+
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
+
+		Task recovery = Task.Run(
+			() => fixture.Supervisor.HandleWatcherFailure(failed, new IOException("The watcher died.")),
+			TestContext.CancellationToken
+		);
+
+		Assert.IsTrue(startEntered.Wait(TestPolling.DefaultTimeout, TestContext.CancellationToken));
+
+		bool isActive = await Task.Run(() => fixture.Supervisor.IsWatcherActive, TestContext.CancellationToken)
+			.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)
+			.ConfigureAwait(false);
+
+		Assert.IsFalse(isActive);
+
+		await Task.Run(fixture.Supervisor.Dispose, TestContext.CancellationToken)
+			.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)
+			.ConfigureAwait(false);
+
+		releaseStart.Set();
+
+		await recovery.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.AreEqual(1, replacement.DisposeCount);
+		Assert.IsTrue(failed.IsDisposed);
+		Assert.IsFalse(fixture.Supervisor.IsWatcherActive);
+		Assert.IsEmpty(fixture.Failures);
+	}
+
+	[TestMethod]
+	public async Task HandleWatcherFailure_AFailureOfTheReplacementReportedFromAnotherThreadDuringItsStart_IsRecoveredAgain()
+	{
+		using var fixture = new TestHost();
+
+		StubFileWatcher failed = fixture.EnqueueWatcher();
+		StubFileWatcher replacement = fixture.EnqueueWatcher();
+
+		bool absorbedDuringStart = false;
+
+		replacement.OnStart = () => absorbedDuringStart = ReportFromAnotherThread(fixture.Supervisor, replacement);
+
+		StubFileWatcher third = fixture.EnqueueWatcher();
+
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
+
+		fixture.Supervisor.HandleWatcherFailure(failed, new IOException("The watcher died."));
+
+		Assert.IsTrue(absorbedDuringStart, "The failure callback of another thread must return while the start is still running.");
+		Assert.HasCount(3, fixture.Watchers.Creations);
+		Assert.IsTrue(failed.IsDisposed);
+		Assert.IsTrue(replacement.IsDisposed);
+		Assert.IsFalse(third.IsDisposed);
+		Assert.IsTrue(fixture.Supervisor.IsWatcherActive);
+		Assert.IsEmpty(fixture.Failures);
+	}
+
+	[TestMethod]
 	public async Task HandleWatcherFailure_ASuccessfulRecoveryRearmsTheFailureReport()
 	{
 		using var fixture = new TestHost();
@@ -873,6 +1256,14 @@ public sealed class FileWatchSupervisorTests
 		Assert.AreEqual(LogLevel.Debug, entry.Level);
 		Assert.Contains("Failed to dispose the Test file watcher.", entry.Message);
 		Assert.AreEqual("The dispose failed.", entry.ExceptionMessage);
+	}
+
+	/// <summary>Reports a failure of the watcher from a pool thread and waits for the callback to return, as the error thread of a native watcher does.</summary>
+	/// <returns><see langword="true"/> when the callback returned within the default timeout; otherwise, <see langword="false"/>.</returns>
+	private bool ReportFromAnotherThread(FileWatchSupervisor supervisor, IFileWatcher watcher)
+	{
+		return Task.Run(() => supervisor.HandleWatcherFailure(watcher, new IOException("The watcher died.")), TestContext.CancellationToken)
+			.Wait(TestPolling.DefaultTimeout, TestContext.CancellationToken);
 	}
 
 	public required TestContext TestContext { get; set; }

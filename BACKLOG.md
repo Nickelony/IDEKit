@@ -1968,21 +1968,6 @@ file. Show the rejection in the window's status line, and leave the file alone u
 
 Done when a sample window test sees the status line after a rejected file.
 
-## Nickelony.Toolkit.FileWatching
-
-### WATCH-1 - Lock-order inversion when a multi-spec start fails
-**P3 · bug**
-
-`FileWatchSupervisor` starts its `FileWatcher` while it holds `_watcherSyncRoot`. When that start fails part way, the
-watcher disposes the native watchers it already started and waits for its notification lock, which an error thread of
-one of them can hold while its failure callback waits for `_watcherSyncRoot`, so the two threads deadlock. It is a race with no deterministic
-test. Starting outside the lock needs a disposed flag on the supervisor and a rule for a failure that another thread
-reports during the start, which `_isStartingWorkspaceFileWatcher` absorbs today; without that rule the failure is dropped
-and watching stops silently.
-
-Done when the supervisor starts its watcher outside `_watcherSyncRoot`, and a test with a fake watcher that reports a
-failure from another thread during a failing start shows no deadlock and no lost failure.
-
 ## Nickelony.Toolkit.Subprocess
 
 ### PROC-1 - Descendant lifetime binding

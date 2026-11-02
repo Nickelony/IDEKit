@@ -70,8 +70,11 @@ A `FileWatchSupervisor` owns the watcher and the tracked snapshot of one root fo
 watcher stays inside the root.
 
 1. `EnsureWatcherStartedAsync` starts the watcher when the owner enables watching, and captures the baseline
-   snapshot outside the supervisor lock, so disposal and failure handling stay responsive. A canceled token stops
-   the capture and disposes the watcher it started, so the next call starts over and captures the baseline.
+   snapshot. The start and the capture run outside the supervisor lock, so disposal and failure handling stay
+   responsive. A call that arrives during a start waits for it to settle and then decides again. A failure that the
+   watcher reports before its start settles is recovered after the capture, and disposal during a start disposes the
+   watcher without a failure report. A canceled token stops the capture and disposes the watcher it started, so the
+   next call starts over and captures the baseline.
 2. `HandleWatcherFailure` replaces a failed watcher: it clones the tracked snapshot, starts a replacement, and then
    captures a fresh snapshot on a background thread and dispatches the delta between the two. A failure callback
    for a watcher that was already replaced is stale and ignored.
@@ -84,11 +87,11 @@ coalesced batches (which names the delivering supervisor, so a nested root's own
 for its subtree) and the observation of the supervisor's background tasks. The supervisor never reads the owner's
 state itself, so a host decides when watching is wanted and when the owner is gone.
 
-The supervisor runs `IsEnabled`, `IsDisposed` and the watcher factory under its own lock, so they must return
-without blocking and never call back into the supervisor. `ReportFailure` and `ObserveBackgroundTask` can run inside
-the watcher's failure callback, which holds the watcher's notification lock, so they must return promptly and leave long
-work to a background task. `DispatchAsync` runs on a thread of the watcher or the thread pool, never under the
-supervisor's lock.
+The supervisor runs `IsEnabled` and `IsDisposed` under its own lock, so they must return without blocking and
+never call back into the supervisor. The watcher factory and the start of the watcher run outside the lock.
+`ReportFailure` and `ObserveBackgroundTask` can run inside the watcher's failure callback, which holds the
+watcher's notification lock, so they must return promptly and leave long work to a background task.
+`DispatchAsync` runs on a thread of the watcher or the thread pool, never under the supervisor's lock.
 
 The owner also keeps the recovery baseline current:
 
