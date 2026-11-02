@@ -283,9 +283,9 @@ Completion and signature help open on typed characters by default:
   requests nothing. `ScheduleRequest` requests at the caret without that check.
 - The trigger characters come from a provider that implements `ICompletionTriggerCharacters`.
   `LanguageServerFeatureProvider` implements it from the server's negotiated capabilities, so the list is empty
-  until the session starts. A server can announce characters that should not request, such as a space, a
-  parenthesis or a quote, and the default policy requests at once on each of them, so such a host wraps the provider
-  as the next paragraph shows.
+  until the session starts, and a character typed before then opens nothing. A server can announce characters that
+  should not request, such as a space, a parenthesis or a quote, and the default policy requests at once on each of
+  them, so such a host wraps the provider as the next paragraph shows.
 - `CompletionControllerHooks.ScopeAt` answers the `CompletionScopes` value at the caret. Telling a comment from
   code is language work, so it stays a host hook, and without it every offset counts as code. An answer of
   `None` opens nothing, trigger characters included, so the hook also turns typing triggers off at run time.
@@ -293,7 +293,8 @@ Completion and signature help open on typed characters by default:
   scheduled, and the next keystroke's request supersedes it.
 - The presenter overload of `SignatureHelpControllerFactory.Create` schedules a `TriggerCharacter` request on a
   character of an `ISignatureHelpTriggerCharacters` provider: a trigger character opens or refreshes the popup,
-  and a retrigger character refreshes an open one.
+  and a retrigger character refreshes an open one. A popup that cannot show because the window is inactive when
+  the answer arrives drops the answer, so the next trigger character asks again.
 
 Both evaluate a typed character after its input applied, whichever input handler applied it. The completion
 window's commit on a commit character runs first, so a character that both commits and triggers inserts the

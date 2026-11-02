@@ -6,7 +6,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 /// <remarks>
 /// The editor signature help wiring reads the characters from its provider
 /// each time a character is typed, so a provider whose characters arrive later, such as a language server that names them once its session starts,
-/// answers empty lists until then. An entry is compared verbatim with the one typed character, so an entry longer than one character never matches.
+/// answers empty lists until then, and a character typed before then opens nothing. An entry is compared verbatim with the one typed character,
+/// so an entry longer than one character never matches.
 /// </remarks>
 public interface ISignatureHelpTriggerCharacters
 {

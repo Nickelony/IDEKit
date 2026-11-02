@@ -1514,18 +1514,6 @@ the real cursor over a topmost host window and send the press, without a test ho
 Done when a WPF test presses the left button over a line of a hosted margin and asserts that the event is
 handled, and that a press the click action declines stays unhandled.
 
-### EDITOR-128 - A signature trigger that opened no popup
-**P3 · bug · watch**
-
-In a sample drive against LuaLS, the first `(` typed after a completion list had been open in a session opened no
-signature popup in both heads, while every later `(` did. A cold session that typed `greet(` first opened the popup,
-the sample's output logged no failure, and the server's trigger list was already set, because completion had
-answered its own trigger characters. The remaining suspects are the server's first answer and a show that the
-inactive-window rule refused while the completion window held the foreground.
-
-Done when a drive reproduces it with the provider's log and the presenter's refusals recorded, and the cause is
-fixed or documented.
-
 ### EDITOR-138 - Group the binding `Completion/` folder as Controllers does
 **P4 · refactor**
 
@@ -1557,6 +1545,18 @@ code-action menu of the binding uses the standard `MenuItem` container and needs
 
 Done when a test reads the automation name of each menu item of the Avalonia sample and of a code-action menu, and the
 name is the caption without its access key.
+
+### EDITOR-141 - A signature popup on the last line opens at the corner of the text area
+**P3 · bug**
+
+In the Avalonia sample, a signature popup for a caret on the last line of the document opens at the top left of the
+text area, over the tab strip, instead of below the caret. The same popup on any other line, including a line at the
+bottom of the viewport, opens below the caret, and the WPF head places both correctly. A drive typed `greet(` on a new
+last line and at the end of the last line, and the corner took the popup each time. The cause has not been found; the
+anchor that `FeaturePopupPresenter` computes for the last line is the first suspect.
+
+Done when a test of the Avalonia suite anchors a popup for an offset on the last line at the line of that offset, and
+a drive of the Avalonia head shows the popup below the caret there.
 
 ## Nickelony.CodeKit.LanguageFeatures and Nickelony.CodeKit.LanguageFeatures.Controllers
 

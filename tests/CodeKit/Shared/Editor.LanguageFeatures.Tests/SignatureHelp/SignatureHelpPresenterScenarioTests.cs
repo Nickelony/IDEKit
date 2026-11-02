@@ -272,6 +272,86 @@ public sealed class SignatureHelpPresenterScenarioTests
 	}
 
 	[TestMethod]
+	public void TypedTriggerCharacter_BeforeTheProviderNamesItsCharacters_OpensNothingAndTheNextOneOpensThePopup()
+	{
+		using var scenario = new Scenario();
+		scenario.Editor.TextArea.Caret.Offset = OpenOffset - 1;
+
+		// A provider over a language server that is still starting names no characters, so the typed parenthesis is not a trigger yet.
+		TypeThroughInputRoute(scenario.Editor, "(");
+		DispatcherTestHelpers.PumpFrames(TimeSpan.FromMilliseconds(50));
+
+		Assert.IsEmpty(scenario.Provider.Contexts);
+		Assert.IsFalse(scenario.Presenter.IsOpen);
+
+		// The factory reads the list when a character is typed, so the parenthesis typed after the server started opens the popup.
+		scenario.Provider.TriggerCharacters = ["("];
+		TypeThroughInputRoute(scenario.Editor, "(");
+		DispatcherTestHelpers.PumpUntil(() => scenario.Presenter.IsOpen);
+
+		Assert.HasCount(1, scenario.Provider.Contexts);
+		Assert.AreEqual("(", scenario.Provider.Contexts[0].TriggerCharacter);
+	}
+
+	[TestMethod]
+	public void TypedTriggerCharacter_WhileTheCompletionWindowIsOpen_OpensThePopup()
+	{
+		var hosted = CompletionTestHelpers.CreateHostedEditorController(text: "call", provider: ScriptedCompletionProvider.Answering("callee"));
+
+		using (hosted.HostWindow)
+		{
+			using (hosted.Completion)
+			{
+				using (hosted.Controller)
+				{
+					TestWindowActivation.Activate(hosted.HostWindow);
+					hosted.Editor.TextArea.Caret.Offset = 4;
+
+					using var presenter = new SignatureHelpPresenter(hosted.Editor.TextArea, static _ => new TextBlock { Text = "content" });
+					var provider = new ScriptedSignatureHelpProvider { TriggerCharacters = ["("] };
+					using SignatureHelpController controller = CreateController(hosted.Editor.TextArea, presenter, provider);
+
+					Task<bool> completion = hosted.Controller.RequestAsync();
+					DispatcherTestHelpers.PumpUntil(() => completion.IsCompleted);
+
+					Assert.IsTrue(hosted.Presenter.IsWindowOpen);
+
+					TypeThroughInputRoute(hosted.Editor, "(");
+					DispatcherTestHelpers.PumpUntil(() => presenter.IsOpen);
+
+					Assert.AreEqual("(", provider.Contexts[^1].TriggerCharacter);
+				}
+			}
+		}
+	}
+
+	[TestMethod]
+	public void AnswerRefusedByAnInactiveWindow_IsNotShownOnActivation_AndTheNextTriggerCharacterOpensThePopup()
+	{
+		using var scenario = new Scenario(activate: false);
+		scenario.Provider.TriggerCharacters = ["("];
+		scenario.Editor.TextArea.Caret.Offset = OpenOffset - 1;
+
+		TypeThroughInputRoute(scenario.Editor, "(");
+		DispatcherTestHelpers.PumpUntil(() => scenario.Provider.Contexts.Count > 0);
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.IsFalse(scenario.Presenter.IsOpen);
+
+		// The refusal dropped the answer, so the window that activates afterwards shows nothing until a trigger asks again.
+		TestWindowActivation.Activate(scenario.Window);
+		DispatcherTestHelpers.PumpFrames(TimeSpan.FromMilliseconds(50));
+
+		Assert.IsFalse(scenario.Presenter.IsOpen);
+		Assert.HasCount(1, scenario.Provider.Contexts);
+
+		TypeThroughInputRoute(scenario.Editor, "(");
+		DispatcherTestHelpers.PumpUntil(() => scenario.Presenter.IsOpen);
+
+		Assert.HasCount(2, scenario.Provider.Contexts);
+	}
+
+	[TestMethod]
 	public void TypedSpaceThatIsATriggerCharacter_ReachesTheProviderVerbatim()
 	{
 		using var scenario = new Scenario();

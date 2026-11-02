@@ -135,8 +135,10 @@ files have highlighting only until Roslyn starts. The status line names what ans
 - `NICKELONY_SAMPLE_ROSLYN_SERVER` names a Roslyn server to start with.
 
 An archive extracts once into the `Nickelony.Samples.LuaLS` folder of the temporary directory, outside the
-workspace the server indexes. A server starts on its first request, and one that fails to start reports it in the
-status line. The build and the tests never need a server.
+workspace the server indexes. A server starts when its provider first receives a document or a request, and one that
+fails to start reports it in the status line. The characters that open completion and signature help come from the
+server, so a `(` typed while it is still starting opens no signature popup, and the next one does. The build and the
+tests never need a server.
 
 A server also talks to the window besides its answers, through the `LanguageServerFeatureProviderHooks` that
 [`SampleLanguageServers`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/LanguageServers/SampleLanguageServers.cs)

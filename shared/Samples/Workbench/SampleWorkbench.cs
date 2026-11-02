@@ -903,7 +903,7 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 		Report(
 			server is null
 				? "The in-process providers answer the Lua files"
-				: "The Lua language server answers the Lua files; it starts on the first request"
+				: "The Lua language server answers the Lua files; it starts with its first document or request"
 		);
 	}
 
@@ -927,7 +927,7 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 			serverPath is null ? "The C# and Visual Basic files have highlighting only"
 			: _visualBasicServer is null
 				? "Roslyn answers the C# files; this build of the server carries no Visual Basic, so the VB files keep highlighting only"
-			: "Roslyn answers the C# and Visual Basic files; a server starts on the first request"
+			: "Roslyn answers the C# and Visual Basic files; a server starts with its first document or request"
 		);
 	}
 
