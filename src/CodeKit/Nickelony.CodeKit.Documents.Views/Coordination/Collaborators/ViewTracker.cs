@@ -340,6 +340,19 @@ internal sealed class ViewTracker
 		}
 	}
 
+	/// <summary>Determines whether the snapshot a view last acknowledged is newer than <paramref name="snapshot"/>.</summary>
+	/// <param name="view">The view instance.</param>
+	/// <param name="snapshot">The document snapshot to compare against.</param>
+	/// <remarks>
+	/// An operation hands a view the snapshot it read from the store, and another operation can hand the view a newer one before that
+	/// acknowledgment arrives. The view keeps its content then, so a late acknowledgment cannot move it back.
+	/// </remarks>
+	internal bool IsAhead(IDocumentView view, DocumentSnapshot snapshot)
+	{
+		lock (_syncRoot)
+			return _registrations.TryGetValue(view, out ViewEntry? registration) && registration.Version > snapshot.Version;
+	}
+
 	/// <summary>Records the outcome of synchronizing a view.</summary>
 	/// <param name="view">The view instance.</param>
 	/// <param name="synchronized">Whether the view synchronized.</param>

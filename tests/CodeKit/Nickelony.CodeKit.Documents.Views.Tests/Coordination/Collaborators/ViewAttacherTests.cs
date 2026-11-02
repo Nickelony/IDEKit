@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
 using Nickelony.Toolkit.LocalPaths;
@@ -12,27 +11,6 @@ namespace Nickelony.CodeKit.Documents.Views.Tests;
 public sealed class ViewAttacherTests
 {
 	private const string UnreportedIdMessage = "The view did not report a view id.";
-
-	private sealed class StubDocumentReader : IDocumentReader
-	{
-		internal Dictionary<string, DocumentSnapshot> Snapshots { get; } = new(StringComparer.Ordinal);
-
-		public DocumentStoreOptions Options { get; } = new() { PathComparison = LocalPathComparisonPolicy.CaseSensitive };
-
-		public bool TryGetSnapshot(string? filePath, [NotNullWhen(true)] out DocumentSnapshot? snapshot)
-		{
-			snapshot = null;
-			return filePath is not null && Snapshots.TryGetValue(filePath, out snapshot);
-		}
-
-		public Task<DocumentOpenResult> OpenAsync(
-			string? filePath,
-			DocumentOpenOptions options,
-			CancellationToken cancellationToken = default
-		) => throw new NotSupportedException();
-
-		public IReadOnlyList<DocumentSnapshot> GetSnapshotsUnderDirectory(string? directoryPath) => throw new NotSupportedException();
-	}
 
 	private sealed class TestHost
 	{
@@ -263,6 +241,45 @@ public sealed class ViewAttacherTests
 		Assert.AreEqual(0, view.CloseCount);
 		Assert.AreEqual(1, fixture.Probe.DispatchCount);
 		Assert.IsEmpty(fixture.Probe.MembersOutsideDispatch);
+	}
+
+	[TestMethod]
+	public async Task AttachAsync_WhenTheStoreMovedOnSinceTheOpen_OpensAndRegistersTheViewOnTheNewestSnapshot()
+	{
+		var fixture = new TestHost();
+		var view = new FakeDocumentView("a");
+
+		DocumentSnapshot loaded = fixture.Document(version: 1);
+
+		// A replacement reached the store after the open returned its snapshot, and found no view of this document to refresh.
+		DocumentSnapshot newest = TestSnapshots.Create(loaded.DocumentId, content: "edited", version: 2, loaded.DocumentKey);
+
+		fixture.Documents.Snapshots[loaded.DocumentId] = newest;
+
+		DocumentViewCoordinatorOpenResult result = await fixture.Attacher.AttachAsync(view, TestHost.Opened(loaded)).ConfigureAwait(false);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, result.Outcome);
+		Assert.AreSame(newest, result.Snapshot);
+		Assert.AreSame(newest, view.LastOpenSnapshot);
+		Assert.IsFalse(fixture.Tracker.IsBehind(view, newest));
+	}
+
+	[TestMethod]
+	public async Task AttachAsync_WhenTheStoreHoldsAnotherDocumentInstanceAtThePath_OpensTheViewOnTheLoadedSnapshot()
+	{
+		var fixture = new TestHost();
+		var view = new FakeDocumentView("a");
+
+		DocumentSnapshot loaded = fixture.Document(version: 1);
+
+		// The loaded document closed and another one was opened at its path.
+		fixture.Documents.Snapshots[loaded.DocumentId] = TestSnapshots.Create(loaded.DocumentId, content: "other", version: 5);
+
+		DocumentViewCoordinatorOpenResult result = await fixture.Attacher.AttachAsync(view, TestHost.Opened(loaded)).ConfigureAwait(false);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, result.Outcome);
+		Assert.AreSame(loaded, result.Snapshot);
+		Assert.AreSame(loaded, view.LastOpenSnapshot);
 	}
 
 	[TestMethod]

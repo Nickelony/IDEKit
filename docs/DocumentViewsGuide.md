@@ -385,6 +385,18 @@ is retained as [unsynchronized](#unsynchronized-state).
 A view that attached while a directory move was in flight is acknowledged as well, matched to its moved
 document by its document key.
 
+## Concurrent operations
+
+Operations on one document can overlap, and the coordinator promises no order between them. These rules keep an
+overlap from leaving a view on older text, provided the [dispatcher](#dispatcher) serializes its actions:
+
+- A view that attaches while a replacement runs opens on the newest snapshot of the document, and
+  `OpenWithViewAsync` returns that snapshot instead of the one the open loaded.
+- A discard whose acknowledgment arrives after a newer snapshot reached a view leaves that view alone, so the
+  restore cannot move it back.
+- A view that acknowledges a rename, a save-as or a directory rename follows the newest snapshot of the moved
+  document afterwards, so a replacement that ran before the acknowledgment still reaches it.
+
 ## Reuse and closure
 
 - A view that is already registered is reported as `AlreadyOpen` with the snapshot of the document it is attached

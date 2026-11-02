@@ -73,7 +73,7 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 		_views = new ViewTracker(owner: this, syncRoot: stateLock, stopGate, options: _store.Options, onApplyRequested: HandleApplyRequested);
 
 		var deleteLeases = new DeleteLeaseCoordinator(_views, dispatchViewActionAsync);
-		var synchronizer = new ViewSynchronizer(_views, dispatchViewActionAsync);
+		var synchronizer = new ViewSynchronizer(_views, dispatchViewActionAsync, _store);
 
 		_attacher = new ViewAttacher(_views, dispatchViewActionAsync, _store);
 

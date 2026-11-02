@@ -6,7 +6,8 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <summary>Contains the result of opening a document and attaching a view.</summary>
 /// <param name="Outcome">The open-and-attach outcome.</param>
 /// <param name="Snapshot">
-/// The loaded snapshot, or the current snapshot of the document the view is attached to; otherwise, <see langword="null"/>.
+/// The snapshot the view opened on, which is newer than the loaded one when a replacement reached the store before the view attached, or the
+/// current snapshot of the document the view is attached to; otherwise, <see langword="null"/>.
 /// </param>
 /// <param name="Failure">Explains a load or attachment failure, when one occurred.</param>
 /// <param name="StoreResult">The store outcome the open path reached; <see langword="null"/> when no store call happened.</param>

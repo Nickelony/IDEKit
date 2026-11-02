@@ -24,10 +24,12 @@ public sealed class ViewSynchronizerTests
 				onApplyRequested: static (_, _) => { }
 			);
 
-			Synchronizer = new ViewSynchronizer(Tracker, dispatch ?? Probe.Dispatch);
+			Synchronizer = new ViewSynchronizer(Tracker, dispatch ?? Probe.Dispatch, Documents);
 		}
 
 		internal object SyncRoot { get; } = new();
+
+		internal StubDocumentReader Documents { get; } = new();
 
 		internal StopGate<Task> Gate { get; }
 
@@ -407,6 +409,28 @@ public sealed class ViewSynchronizerTests
 	}
 
 	[TestMethod]
+	public async Task AcknowledgeDocumentViewsAsync_LeavesAPeerThatFollowsANewerSnapshotAlone()
+	{
+		var fixture = new TestHost();
+
+		FakeDocumentView ahead = fixture.Register(new FakeDocumentView("ahead"), version: 7);
+		FakeDocumentView level = fixture.Register(new FakeDocumentView("level"), version: 5);
+		FakeDocumentView behind = fixture.Register(new FakeDocumentView("behind"), version: 3);
+
+		DocumentMutationResult mutation = TestHost.MutationOf(TestHost.Snapshot(version: 5));
+
+		List<DocumentViewSynchronizationIssue> issues = await fixture
+			.Synchronizer.AcknowledgeDocumentViewsAsync(mutation)
+			.ConfigureAwait(false);
+
+		Assert.IsEmpty(issues);
+		Assert.IsNull(ahead.LastApplyResult);
+		Assert.AreSame(mutation, level.LastApplyResult);
+		Assert.AreSame(mutation, behind.LastApplyResult);
+		Assert.IsTrue(fixture.Tracker.IsAhead(ahead, TestHost.Snapshot(version: 5)));
+	}
+
+	[TestMethod]
 	public async Task AcknowledgeDocumentViewsAsync_WhenAViewFails_ReportsItAndMarksItUnsynchronized()
 	{
 		var fixture = new TestHost();
@@ -554,6 +578,70 @@ public sealed class ViewSynchronizerTests
 		Assert.IsEmpty(issues);
 		Assert.IsFalse(fixture.Tracker.IsMarkedUnsynchronized(view));
 		Assert.IsFalse(fixture.Tracker.IsBehind(view, TestHost.Snapshot(version: 2)));
+	}
+
+	[TestMethod]
+	public void AcknowledgeIdentity_WhenTheStoreHoldsANewerSnapshotOfTheMovedDocument_RefreshesTheViewToIt()
+	{
+		var fixture = new TestHost();
+
+		DocumentKey key = new(Guid.NewGuid());
+		FakeDocumentView view = fixture.Register(new FakeDocumentView("a"), documentId: "old", key: key);
+
+		// A replacement landed after the rename and found no view under the new id.
+		DocumentSnapshot renamed = TestHost.Snapshot("new", version: 2, key);
+		DocumentSnapshot edited = TestHost.Snapshot("new", version: 3, key);
+
+		fixture.Documents.Snapshots["new"] = edited;
+		List<DocumentViewSynchronizationIssue> issues = [];
+
+		fixture.Synchronizer.AcknowledgeIdentity(view, new DocumentViewIdentityChange(key, "old", renamed), issues);
+
+		Assert.IsEmpty(issues);
+		Assert.AreSame(renamed, view.LastIdentityChange?.Snapshot);
+		Assert.AreSame(edited, view.LastRefreshSnapshot);
+		Assert.IsFalse(fixture.Tracker.IsBehind(view, edited));
+	}
+
+	[TestMethod]
+	public void AcknowledgeIdentity_WhenTheStoreHoldsTheAcknowledgedSnapshot_RefreshesNoView()
+	{
+		var fixture = new TestHost();
+
+		DocumentKey key = new(Guid.NewGuid());
+		FakeDocumentView view = fixture.Register(new FakeDocumentView("a"), documentId: "old", key: key);
+
+		DocumentSnapshot renamed = TestHost.Snapshot("new", version: 2, key);
+		List<DocumentViewSynchronizationIssue> issues = [];
+
+		fixture.Documents.Snapshots["new"] = renamed;
+
+		fixture.Synchronizer.AcknowledgeIdentity(view, new DocumentViewIdentityChange(key, "old", renamed), issues);
+
+		Assert.IsEmpty(issues);
+		Assert.AreEqual(0, view.RefreshCount);
+	}
+
+	[TestMethod]
+	public void AcknowledgeIdentity_WhenTheStoreHoldsAnotherDocumentInstanceAtTheNewPath_RefreshesNoView()
+	{
+		var fixture = new TestHost();
+
+		DocumentKey key = new(Guid.NewGuid());
+		FakeDocumentView view = fixture.Register(new FakeDocumentView("a"), documentId: "old", key: key);
+
+		List<DocumentViewSynchronizationIssue> issues = [];
+
+		fixture.Documents.Snapshots["new"] = TestHost.Snapshot("new", version: 9, key: new DocumentKey(Guid.NewGuid()));
+
+		fixture.Synchronizer.AcknowledgeIdentity(
+			view,
+			new DocumentViewIdentityChange(key, "old", TestHost.Snapshot("new", version: 2, key)),
+			issues
+		);
+
+		Assert.IsEmpty(issues);
+		Assert.AreEqual(0, view.RefreshCount);
 	}
 
 	[TestMethod]

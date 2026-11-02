@@ -14,13 +14,16 @@ internal sealed class ViewSynchronizer
 {
 	private readonly ViewTracker _views;
 	private readonly Func<Action, Task> _dispatchViewAction;
+	private readonly IDocumentReader _documents;
 
 	/// <param name="views">The tracker of the attached views.</param>
 	/// <param name="dispatchViewAction">The delegate that runs actions where view access is legal.</param>
-	internal ViewSynchronizer(ViewTracker views, Func<Action, Task> dispatchViewAction)
+	/// <param name="documents">The reader of the store whose newest snapshot a view follows after it acknowledges an identity change.</param>
+	internal ViewSynchronizer(ViewTracker views, Func<Action, Task> dispatchViewAction, IDocumentReader documents)
 	{
 		_views = views;
 		_dispatchViewAction = dispatchViewAction;
+		_documents = documents;
 	}
 
 	// Runs inside a dispatched action.
@@ -211,7 +214,9 @@ internal sealed class ViewSynchronizer
 
 	// Asks every peer view attached to the document to acknowledge the mutation through the dispatch
 	// delegate and returns the views that did not apply it, with the failure each reported. A failed
-	// acknowledgment is also recorded as unsynchronized view state.
+	// acknowledgment is also recorded as unsynchronized view state. A peer that already follows a newer
+	// snapshot is left alone, because another operation refreshed it between the store call of the mutation and
+	// this action.
 	internal async Task<List<DocumentViewSynchronizationIssue>> AcknowledgeDocumentViewsAsync(DocumentMutationResult result)
 	{
 		List<DocumentViewSynchronizationIssue> failedViewIssues = [];
@@ -223,6 +228,9 @@ internal sealed class ViewSynchronizer
 			{
 				foreach (IDocumentView view in _views.GetPeers(result.Snapshot.DocumentId, sourceView: null))
 				{
+					if (_views.IsAhead(view, result.Snapshot))
+						continue;
+
 					DocumentViewApplyResult acknowledgment = AcknowledgeApply(view, result);
 					bool applied = acknowledgment.Outcome == DocumentViewApplyOutcome.Applied;
 
@@ -438,11 +446,20 @@ internal sealed class ViewSynchronizer
 		if (acknowledgment.Outcome == DocumentViewIdentityOutcome.Updated)
 		{
 			_views.UpdateIdentity(view, change.Snapshot);
+			FollowStore(view, change.Snapshot, failedViewIssues);
 		}
 		else
 		{
 			_views.RecordFailure(view, acknowledgment.Failure);
 			failedViewIssues.Add(new DocumentViewSynchronizationIssue(ViewIdReader.Read(view), acknowledgment.Failure));
 		}
+	}
+
+	// A replacement that reached the store between an identity change and its acknowledgment found the view under the vacated id, so the view
+	// follows the newest snapshot of the moved document now. Runs inside a dispatched action.
+	private void FollowStore(IDocumentView view, DocumentSnapshot acknowledged, List<DocumentViewSynchronizationIssue> failedViewIssues)
+	{
+		if (_documents.TryGetSnapshot(acknowledged.DocumentId, out DocumentSnapshot? current) && current.DocumentKey == acknowledged.DocumentKey)
+			RefreshPeerViews([view], current, failedViewIssues);
 	}
 }

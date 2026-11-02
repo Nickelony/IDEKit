@@ -117,6 +117,8 @@ internal class FakeDocumentView(string viewId = "view") : IDocumentView
 
 	public int CloseCount { get; private set; }
 
+	public DocumentSnapshot? LastOpenSnapshot { get; private set; }
+
 	public DocumentSnapshot? LastRefreshSnapshot { get; private set; }
 
 	public DocumentViewIdentityChange? LastIdentityChange { get; private set; }
@@ -129,6 +131,7 @@ internal class FakeDocumentView(string viewId = "view") : IDocumentView
 	{
 		Visit(nameof(Open));
 		OpenCount++;
+		LastOpenSnapshot = snapshot;
 
 		if (ThrowOnOpen)
 			throw new InvalidOperationException("The open failed.");

@@ -998,18 +998,6 @@ move into a `Nickelony.Toolkit.*` package that Documents references with no brea
 Done when an application with no code editor can write a file through the Toolkit package, `Nickelony.CodeKit.Documents`
 uses it, and a test shows that a write which fails before the publish leaves the old file whole.
 
-### WS-62 - The view coordinator soak test shows empty views
-**P3 · bug**
-
-`Soak_ConcurrentOperationsOnOwnAndSharedDocuments_UpholdTheCoordinatorInvariants` in `Nickelony.CodeKit.Documents.Views.Tests`
-fails now and then in a full run under load, and passes when it runs alone. Its failure with seed 11775539 had the views
-`shared-1-b` and `shared-2-a` showing `''` where the document held `shared0-342`. It has failed in two separate
-sessions of full runs. The cause may be a real ordering defect in `DocumentViewCoordinator`, in which a view misses the
-last text of its document, and not only the load on the test.
-
-Done when the seed reproduces the failure, or a stress run of the test fails no more under load, and the cause is fixed
-in the coordinator or named as a limit of the fake view, with a test that pins it.
-
 ## Nickelony.CodeKit editor bindings (Wpf and Avalonia)
 
 ### EDITOR-1 - Code-action document text copy

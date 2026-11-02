@@ -280,7 +280,7 @@ internal sealed class ViewAttacher
 			}
 
 			// The dispatched action that opened the view with a usable id also registered it.
-			if (registration.Entry is not { } attachRegistration)
+			if (registration.Entry is not { } attachRegistration || registration.Snapshot is not { } attached)
 				throw new InvalidOperationException("The view opened without being registered.");
 
 			// The subscription and the registration must end in the same state; a concurrent
@@ -291,12 +291,13 @@ internal sealed class ViewAttacher
 			if (superseded is not null)
 				return superseded;
 
-			// A replacement that reached the store between its open and this registration found the document without a view, so the tracker
-			// learns the current snapshot now, outside its lock, and the operation raises the content change after the open.
+			// An operation whose store call runs outside the dispatcher, such as a reload, can reach the store between the read of the
+			// registration action and the registration. It found the document without a view, so the tracker learns the current snapshot now,
+			// outside its lock, and the operation raises the content change after the open.
 			if (_documents.TryGetSnapshot(snapshot.DocumentId, out DocumentSnapshot? current) && current.DocumentKey == snapshot.DocumentKey)
 				_views.ObserveSnapshot(current);
 
-			return new DocumentViewCoordinatorOpenResult(DocumentViewCoordinatorOpenOutcome.Opened, snapshot, StoreResult: openResult);
+			return new DocumentViewCoordinatorOpenResult(DocumentViewCoordinatorOpenOutcome.Opened, attached, StoreResult: openResult);
 		}
 		catch
 		{
@@ -324,7 +325,8 @@ internal sealed class ViewAttacher
 					return;
 				}
 
-				DocumentViewOpenResult openResult = view.Open(snapshot);
+				DocumentSnapshot attached = GetNewestSnapshot(snapshot);
+				DocumentViewOpenResult openResult = view.Open(attached);
 				string? viewId = view.ViewId;
 
 				if (openResult.Outcome != DocumentViewOpenOutcome.Opened || string.IsNullOrWhiteSpace(viewId))
@@ -335,15 +337,27 @@ internal sealed class ViewAttacher
 
 				// A concurrent second open of the same instance must not close the registration the first call
 				// created; only a different instance duplicating an existing ViewId is detached as a failed attach.
-				ViewTracker.RegisterResult registration = _views.Register(view, viewId, snapshot);
+				ViewTracker.RegisterResult registration = _views.Register(view, viewId, attached);
 
 				result = registration.Entry is { } entry
-					? ViewAttachResult.Created(openResult, viewId, entry)
+					? ViewAttachResult.Created(openResult, viewId, entry, attached)
 					: ViewAttachResult.Duplicate(openResult, viewId, registration.CloseDuplicateAttachment);
 			})
 			.ConfigureAwait(false);
 
 		return result;
+	}
+
+	// A replacement that reached the store after the open returned its snapshot found the document without this view to refresh, so the view
+	// opens on the snapshot the store holds when the registration action runs. A dispatched replacement runs its store call and its refresh
+	// in one action, so none can fall between this read and the registration. Runs inside a dispatched action.
+	private DocumentSnapshot GetNewestSnapshot(DocumentSnapshot opened)
+	{
+		return _documents.TryGetSnapshot(opened.DocumentId, out DocumentSnapshot? current)
+			&& current.DocumentKey == opened.DocumentKey
+			&& (current.Version != opened.Version || current.PersistedVersion != opened.PersistedVersion)
+			? current
+			: opened;
 	}
 
 	// Subscribes a registered view to its apply requests through the registration's own forwarder
@@ -418,7 +432,8 @@ internal sealed class ViewAttacher
 			string? viewId,
 			bool alreadyRegistered,
 			bool closeDuplicateAttachment,
-			ViewEntry? entry
+			ViewEntry? entry,
+			DocumentSnapshot? snapshot
 		)
 		{
 			OpenResult = openResult;
@@ -426,6 +441,7 @@ internal sealed class ViewAttacher
 			AlreadyRegistered = alreadyRegistered;
 			CloseDuplicateAttachment = closeDuplicateAttachment;
 			Entry = entry;
+			Snapshot = snapshot;
 		}
 
 		// The result of the view's own open, which is null exactly when the attach was not admitted.
@@ -440,22 +456,25 @@ internal sealed class ViewAttacher
 		// The entry this attach created, which is null unless the view was registered.
 		internal ViewEntry? Entry { get; }
 
+		// The snapshot the view opened with, which is null unless the view was registered.
+		internal DocumentSnapshot? Snapshot { get; }
+
 		internal bool Registered => Entry is not null;
 
 		// The view was already registered, so its open never ran.
 		internal static ViewAttachResult NotAdmitted() =>
-			new(openResult: null, viewId: null, alreadyRegistered: true, closeDuplicateAttachment: false, entry: null);
+			new(openResult: null, viewId: null, alreadyRegistered: true, closeDuplicateAttachment: false, entry: null, snapshot: null);
 
 		// The view opened but the attach stops before registration, because the view rejected the document or reported no usable id.
 		internal static ViewAttachResult Unregistered(DocumentViewOpenResult openResult, string? viewId) =>
-			new(openResult, viewId, alreadyRegistered: false, closeDuplicateAttachment: false, entry: null);
+			new(openResult, viewId, alreadyRegistered: false, closeDuplicateAttachment: false, entry: null, snapshot: null);
 
 		// The view opened, and the same instance or the same id was registered meanwhile.
 		internal static ViewAttachResult Duplicate(DocumentViewOpenResult openResult, string viewId, bool closeDuplicateAttachment) =>
-			new(openResult, viewId, alreadyRegistered: true, closeDuplicateAttachment, entry: null);
+			new(openResult, viewId, alreadyRegistered: true, closeDuplicateAttachment, entry: null, snapshot: null);
 
-		internal static ViewAttachResult Created(DocumentViewOpenResult openResult, string viewId, ViewEntry entry) =>
-			new(openResult, viewId, alreadyRegistered: false, closeDuplicateAttachment: false, entry);
+		internal static ViewAttachResult Created(DocumentViewOpenResult openResult, string viewId, ViewEntry entry, DocumentSnapshot snapshot) =>
+			new(openResult, viewId, alreadyRegistered: false, closeDuplicateAttachment: false, entry, snapshot);
 	}
 
 	/// <summary>Removes a view's registration and unsubscribes from its apply requests.</summary>

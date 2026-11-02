@@ -323,6 +323,20 @@ public sealed class ViewTrackerTests
 	}
 
 	[TestMethod]
+	public void IsAhead_OnlyForALogicalVersionOlderThanTheRecordedOne()
+	{
+		var fixture = new TestHost();
+		var view = new FakeDocumentView("a");
+
+		fixture.Register(view, TestHost.Snapshot("doc", version: 5));
+
+		Assert.IsTrue(fixture.Tracker.IsAhead(view, TestHost.Snapshot("doc", version: 4)));
+		Assert.IsFalse(fixture.Tracker.IsAhead(view, TestHost.Snapshot("doc", version: 5)));
+		Assert.IsFalse(fixture.Tracker.IsAhead(view, TestHost.Snapshot("doc", version: 6)));
+		Assert.IsFalse(fixture.Tracker.IsAhead(new FakeDocumentView("unregistered"), TestHost.Snapshot("doc", version: 1)));
+	}
+
+	[TestMethod]
 	public void RecordResult_KeepsTheRecordedVersionFromMovingBackwards()
 	{
 		var fixture = new TestHost();
