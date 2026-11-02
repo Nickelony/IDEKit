@@ -236,6 +236,13 @@ Done when a profile of a 10k-diagnostic burst decides between incremental delive
 regardless, and nothing in the `Lsp` packages sends `didSave`. Implement when a server actually depends on it; the gap is
 listed in the limitation list of `docs/ClientGuide.md`.
 
+A host reaches the Provider only through `IDocumentSynchronizationTarget`, whose members open, update, rename and close a
+document, and the Provider turns each call into an open, change or close notification. No call tells the Provider that a file
+was written, so a `didSave` has no path to the server. The additive form is a separate interface beside
+`IDocumentSynchronizationTarget` with a save member, which the Provider implements and a host calls after it writes the file:
+a member added to the existing interface breaks every implementer. The Provider sends the notification only when the
+server's `save` option asks for it, which needs the options modeled first.
+
 Done when a server that requests save notifications receives `textDocument/didSave`, covered by a client test.
 
 ### CLIENT-25 - Semantic-token deltas
@@ -744,28 +751,6 @@ it, and stops with `Dispose`. Additive: no contract changes.
 Done when a test posts, schedules and cancels a schedule on it, a call from another thread fails `VerifyAccess`, and disposal stops the
 thread and rejects later posts the way the contract allows.
 
-### CORE-25 - Go to line: negative lines and the `,` and `#` separators
-**P3 · feature**
-
-The go to line of VS Code counts a negative line from the end of the document (`-1` is the last line) and accepts `12,5` and `12#5` beside
-`12:5`. `LineColumnQuery.TryParse` reads digits and the colon only, so each of those texts lists the hint instead of a position, and
-`FileQuickPickProvider` splits `file.cs:12` on the colon alone. `TryParse` documents a sign as no position and `Line` as at
-least zero, so it stays as it is: add a parse entry beside it whose result carries the from-end flag as an init-only property, and let the
-go to line and quick-open providers call it. Keep the clamps: a negative line past the start clamps to the first line.
-
-Done when the new parse entry reads `-3` as the third line from the end, `12,5` and `12#5` as line 12, column 5, `TryParse` still answers
-`false` for `-3`, a test pins the clamps of each form, and the go to line mode previews each form in a sample drive.
-
-### CORE-26 - An "open to the side" accept
-**P3 · feature**
-
-The quick open of VS Code opens a result beside the current editor with Ctrl+Enter. `QuickPickAcceptRequest` carries the item and the typed
-text, and the controller and the presenter know one way to accept, so a host cannot tell the two apart. Add an accept flag that the presenter
-sets from Ctrl+Enter and the request carries to the provider, and let the files provider pass it to the open callback. Additive.
-
-Done when a presenter test in each binding presses Ctrl+Enter and the provider sees the flag, the sample opens the file in its second group,
-and a P12 drive does it in both sample heads.
-
 ## Nickelony.CodeKit.Documents, Nickelony.CodeKit.Documents.Views and Nickelony.Toolkit.QuickPick.Files
 
 ### WS-2 - Windows/macOS alias canonicalization
@@ -916,8 +901,8 @@ that applies through the view coordinator as one change per file (reviewable thr
 Agents bring their own search, so this serves the user's panel.
 
 Done when a test searches a folder with an unsaved open document, an excluded folder and a binary file, streams the
-results, cancels a long search, and replaces across two files, and a P12 drive searches the sample folder in both
-sample heads.
+results, cancels a long search, and replaces across two files, and a live drive of both sample heads searches the
+sample folder.
 
 ### WS-51 - Honor `.gitignore` in the quick-open file list
 **P3 · feature**
@@ -1705,7 +1690,7 @@ completion window takes Tab first. The additive form of the provider side is a s
 
 Done when the controller is tested without UI (debounce, supersession, a stale answer dropped), the presenter is
 tested in both bindings (draw, accept, accept a word, dismiss, undo), a fake server answers
-`textDocument/inlineCompletion`, and a P12 drive shows a suggestion from a scripted provider in both sample heads.
+`textDocument/inlineCompletion`, and a live drive of both sample heads shows a suggestion from a scripted provider.
 
 ### INTEL-32 - Symbol modes: the symbol at the caret and streamed workspace results
 **P3 · feature**
@@ -1718,7 +1703,7 @@ interface member of `IQuickPickProvider` that names none, and let the controller
 which lists them before the final answer, through a sibling interface of `IWorkspaceSymbolProvider` that a provider opts into.
 
 Done when a test starts `@` on the symbol that contains the caret, a fake server streams partial results that list before the final answer,
-and a P12 drive shows both in both sample heads.
+and a live drive of both sample heads shows both.
 
 ### INTEL-33 - Tags and the deprecated flag of workspace symbols
 **P3 · feature**
@@ -1784,6 +1769,30 @@ only remedy is a wrapper provider that forwards every other member. Add an init-
 
 Done when a test with a predicate that rejects the space and the parenthesis requests for a dot only, and the default
 requests for every announced character.
+
+## Nickelony.Toolkit.QuickPick and Nickelony.Toolkit.QuickPick.Files
+
+### CORE-25 - Go to line: negative lines and the `,` and `#` separators
+**P3 · feature**
+
+The go to line of VS Code counts a negative line from the end of the document (`-1` is the last line) and accepts `12,5` and `12#5` beside
+`12:5`. `LineColumnQuery.TryParse` reads digits and the colon only, so each of those texts lists the hint instead of a position, and
+`FileQuickPickProvider` splits `file.cs:12` on the colon alone. `TryParse` documents a sign as no position and `Line` as at
+least zero, so it stays as it is: add a parse entry beside it whose result carries the from-end flag as an init-only property, and let the
+go to line and quick-open providers call it. Keep the clamps: a negative line past the start clamps to the first line.
+
+Done when the new parse entry reads `-3` as the third line from the end, `12,5` and `12#5` as line 12, column 5, `TryParse` still answers
+`false` for `-3`, a test pins the clamps of each form, and the go to line mode previews each form in a sample drive.
+
+### CORE-26 - An "open to the side" accept
+**P3 · feature**
+
+The quick open of VS Code opens a result beside the current editor with Ctrl+Enter. `QuickPickAcceptRequest` carries the item and the typed
+text, and the controller and the presenter know one way to accept, so a host cannot tell the two apart. Add an accept flag that the presenter
+sets from Ctrl+Enter and the request carries to the provider, and let the files provider pass it to the open callback. Additive.
+
+Done when a presenter test in each binding presses Ctrl+Enter and the provider sees the flag, the sample opens the file in its second group,
+and a live drive of both sample heads does it.
 
 ## Nickelony.Toolkit.KeyBindings
 
@@ -2123,7 +2132,7 @@ with unsaved changes keeps the existing conflict path.
 
 Done when a test keeps one hunk and undoes another in a change set over two files, a revert of the whole set
 restores both files byte for byte, an external write to an open saved document shows as a reviewable change, and a
-P12 drive reviews a change in both sample heads.
+live drive of both sample heads reviews a change.
 
 ### AGENT-3 - Code editor commands for the agent bridge
 **P3 · feature**
