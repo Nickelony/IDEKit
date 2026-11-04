@@ -1020,5 +1020,102 @@ public sealed class AutoClosingServiceTests
 		Assert.AreEqual(0, _service.GetTrackedClosingTextCount(document));
 	}
 
+	[TestMethod]
+	public void ApplyTextEntering_SuccessiveWraps_OfferEachSelectionToTheReadOnlySectionProvider()
+	{
+		var editor = new TextEditor { Document = new TextDocument("abcdefgh") };
+		var provider = new RecordingReadOnlySectionProvider();
+
+		editor.TextArea.ReadOnlySectionProvider = provider;
+
+		// The second selection is shorter and starts earlier than the first, so a probe that keeps the previous
+		// range's bounds would offer the wrong one.
+		editor.Select(1, 5);
+		_service.ApplyTextEntering(editor, CreateTextArgs(editor, "("), s_options);
+
+		Assert.AreEqual("a(bcdef)gh", editor.Text);
+
+		editor.Select(0, 1);
+		_service.ApplyTextEntering(editor, CreateTextArgs(editor, "["), s_options);
+
+		Assert.AreEqual("[a](bcdef)gh", editor.Text);
+		Assert.AreSequenceEqual([(1, 6), (0, 1)], provider.OfferedRanges);
+	}
+
+	[TestMethod]
+	public void ApplyTextEntering_ProviderThatRefusesAPartOfTheSelection_LeavesInputToNormalHandlingEachTime()
+	{
+		var editor = new TextEditor { Document = new TextDocument("abcdef") };
+		var provider = new RecordingReadOnlySectionProvider { DeletableLength = 1 };
+
+		editor.TextArea.ReadOnlySectionProvider = provider;
+
+		// The provider offers one character of whatever range it is asked about, so no selection of two characters is editable
+		// as a whole, and the answer must not carry over between the probes.
+		for (int attempt = 0; attempt < 3; attempt++)
+		{
+			editor.Select(1, 2);
+
+			Assert.AreEqual(AppliedAutoClosing.None, _service.ApplyTextEntering(editor, CreateTextArgs(editor, "("), s_options));
+			Assert.AreEqual("abcdef", editor.Text);
+		}
+
+		editor.Select(2, 1);
+
+		Assert.IsTrue(_service.ApplyTextEntering(editor, CreateTextArgs(editor, "("), s_options).DidWrapSelection);
+		Assert.AreEqual("ab(c)def", editor.Text);
+		Assert.AreSequenceEqual([(1, 3), (1, 3), (1, 3), (2, 3)], provider.OfferedRanges);
+	}
+
+	[TestMethod]
+	public void ApplyTextEntering_ProviderThatTriggersAnotherProbe_StillSeesItsOwnRangeAfterwards()
+	{
+		var inner = new TextEditor { Document = new TextDocument("wxyz") };
+		var outer = new TextEditor { Document = new TextDocument("abcdef") };
+
+		inner.Select(0, 4);
+		outer.Select(1, 2);
+
+		// The outer provider wraps a selection of another editor through the same service while the outer probe is in flight.
+		var provider = new RecordingReadOnlySectionProvider
+		{
+			DuringProbe = () => _service.ApplyTextEntering(inner, CreateTextArgs(inner, "["), s_options),
+		};
+
+		outer.TextArea.ReadOnlySectionProvider = provider;
+
+		Assert.IsTrue(_service.ApplyTextEntering(outer, CreateTextArgs(outer, "("), s_options).DidWrapSelection);
+		Assert.AreEqual("[wxyz]", inner.Text);
+		Assert.AreEqual("a(bc)def", outer.Text);
+		Assert.AreSequenceEqual([(1, 3)], provider.OfferedRanges);
+		Assert.AreSequenceEqual([(1, 3)], provider.RangesAfterDuringProbe);
+	}
+
 	private static AutoClosingOptions CreateOptions(params AutoClosingPair[] pairs) => new() { Pairs = pairs };
+
+	/// <summary>Records the range of each probe and answers with the offered range, or with its first <see cref="DeletableLength"/> characters.</summary>
+	private sealed class RecordingReadOnlySectionProvider : IReadOnlySectionProvider
+	{
+		public List<(int Start, int End)> OfferedRanges { get; } = [];
+
+		public List<(int Start, int End)> RangesAfterDuringProbe { get; } = [];
+
+		public int? DeletableLength { get; init; }
+
+		public Action? DuringProbe { get; init; }
+
+		public bool CanInsert(int offset) => true;
+
+		public IEnumerable<ISegment> GetDeletableSegments(ISegment segment)
+		{
+			OfferedRanges.Add((segment.Offset, segment.EndOffset));
+			DuringProbe?.Invoke();
+			RangesAfterDuringProbe.Add((segment.Offset, segment.EndOffset));
+
+			if (DeletableLength is not int length || length >= segment.Length)
+				return [segment];
+
+			return [new TextSegment { StartOffset = segment.Offset, Length = length }];
+		}
+	}
 }

@@ -59,7 +59,7 @@ public sealed class KeyBindingMapBuilderTests
 	{
 		PublishedSnapshot maps = Succeed(KeyBindingTestHelpers.CreateCatalog(), Overrides(Entry(TestCommand.Save)));
 
-		Assert.IsTrue(maps.BindingsByCommand[TestCommand.Save].IsEmpty);
+		Assert.IsEmpty(maps.BindingsByCommand[TestCommand.Save]);
 		Assert.IsFalse(maps.CommandsByChord.ContainsKey(new ContextChord(null, s_controlS)));
 	}
 
@@ -124,7 +124,7 @@ public sealed class KeyBindingMapBuilderTests
 		PublishedSnapshot maps = Succeed(KeyBindingTestHelpers.CreateCatalog(), Overrides(Entry(TestCommand.Save, s_controlN)));
 
 		Assert.AreEqual(TestCommand.Save, maps.CommandsByChord[new ContextChord(null, s_controlN)]);
-		Assert.IsTrue(maps.BindingsByCommand[TestCommand.NewFile].IsEmpty);
+		Assert.IsEmpty(maps.BindingsByCommand[TestCommand.NewFile]);
 	}
 
 	[TestMethod]

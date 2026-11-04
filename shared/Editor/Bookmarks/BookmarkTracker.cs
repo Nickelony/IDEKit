@@ -32,6 +32,9 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	private readonly Func<TextDocument?> _documentProvider;
 	private readonly List<TextAnchor> _bookmarkAnchors = [];
 
+	// Reused by every prune, which runs on each toggle, so the pass allocates no set.
+	private readonly HashSet<int> _prunedLineNumbers = [];
+
 	private TextDocument? _bookmarkDocument;
 
 	private readonly DocumentVersionCache<IReadOnlyList<int>> _bookmarkedLinesCache = new();
@@ -185,17 +188,14 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 
 		_bookmarkAnchors.Clear();
 
+		// Each anchor created here sits at the start of its own line and the document does not change meanwhile,
+		// so the line numbers already restored are exactly the lines the anchors resolve to.
+		var restoredLineNumbers = new HashSet<int>();
+
 		foreach (int lineNumber in lineNumbers)
 		{
-			if (lineNumber >= 1 && lineNumber <= document.LineCount)
-			{
-				DocumentLine documentLine = document.GetLineByNumber(lineNumber);
-
-				// Matching each line number against the current anchors is linear in the bookmark count,
-				// which is adequate for the counts an editor typically holds.
-				if (FindBookmarkAnchor(document, documentLine) is null)
-					AddBookmark(document, documentLine);
-			}
+			if (lineNumber >= 1 && lineNumber <= document.LineCount && restoredLineNumbers.Add(lineNumber))
+				AddBookmark(document, document.GetLineByNumber(lineNumber));
 		}
 
 		RaiseChanged();
@@ -381,8 +381,21 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	/// </summary>
 	private void PruneInvalidAnchors(TextDocument document)
 	{
-		var seenLineNumbers = new HashSet<int>();
-		_bookmarkAnchors.RemoveAll(anchor => !seenLineNumbers.Add(GetBookmarkedLine(document, anchor).LineNumber));
+		// The first anchor of each line stays. The set is reused and the anchors are compacted in place, so a toggle
+		// allocates neither a set nor a delegate.
+		_prunedLineNumbers.Clear();
+
+		int keptCount = 0;
+
+		for (int index = 0; index < _bookmarkAnchors.Count; index++)
+		{
+			TextAnchor anchor = _bookmarkAnchors[index];
+
+			if (_prunedLineNumbers.Add(GetBookmarkedLine(document, anchor).LineNumber))
+				_bookmarkAnchors[keptCount++] = anchor;
+		}
+
+		_bookmarkAnchors.RemoveRange(keptCount, _bookmarkAnchors.Count - keptCount);
 	}
 
 	/// <summary>Creates a bookmark anchor for the supplied line and binds the tracker to that line's document.</summary>

@@ -318,15 +318,6 @@ gives is exposed on the stdio transport's options, and the default guard is unch
 
 Done when a test drives a request timeout with a fake `TimeProvider` without real waiting.
 
-### CLIENT-38 - Parse completion `itemDefaults` once per list
-**P4 · perf**
-
-`CompletionResponseJsonConverter` applies a list's `itemDefaults` once for each item
-(`ApplyCompletionItemDefaults`, called from `DeserializeItems`), so a large completion list repeats the
-defaults read for every entry. Read the defaults once per list.
-
-Done when a large completion list is deserialized with one defaults read, covered by a test.
-
 ## Nickelony.Lsp.Provider
 
 ### PROVIDER-13 - Generation fence for watch-supervisor snapshot captures
@@ -1235,12 +1226,6 @@ stays the default.
 Done when a host that selects the measured mode gets a window sized from its item containers, and the default
 sizing is unchanged, covered by a test.
 
-### EDITOR-77 - `BookmarkTracker` O(n^2) restore + per-toggle allocation
-**P3 · perf**
-
-Replace the per-line linear `FindBookmarkAnchor` with a single pass/sorted set, and drop the per-toggle `HashSet<int>` allocation in
-`PruneInvalidAnchors`.
-
 ### EDITOR-79 - `DocumentLineStateCache` incremental line map
 **P3 · perf · watch**
 
@@ -1256,11 +1241,6 @@ The AvaloniaEdit viewer sets `IsTabStop` from `AllowContentInteraction`
 never take a tab stop. `MarkdownCodeBlockFactory` (`shared/Editor.Markdown/MarkdownCodeBlockFactory.Common.cs`) sets
 `IsTabStop = false` on the editor and its text area. Decide whether a host needs code-block editors in the tab
 order; if it does, add an option on `MarkdownRenderOptions`.
-
-### EDITOR-103 - Avoid the per-probe `TextSegment` allocation in `AutoClosingService.IsRangeEditable`
-**P3 · perf**
-
-A `TextSegment` is allocated per probe; reuse one or probe without materializing a segment.
 
 ### EDITOR-110 - Re-enable the completion tooltip when AvaloniaEdit exposes it
 **P3 · feature · trigger-gated**
@@ -1726,18 +1706,6 @@ bindings guide tells a host to catch it and rebuild from an empty document; a fa
 detail (or the outcome) would remove the catch-and-retry recipe.
 
 Done when a factory returns the failure detail for a document that cannot be applied, covered by a test.
-
-### KEYS-35 - `WithDisplayText` incremental recompute
-**P3 · perf**
-
-Carry the previous snapshot's texts forward and recompute only the changed command. Measurement-gated.
-
-### KEYS-36 - Avoid boxing `ImmutableArray<KeyChord>` in `GetBindings`
-**P3 · perf**
-
-`GetBindings` returns the published `ImmutableArray<KeyChord>` as an `IReadOnlyList<KeyChord>`, which boxes
-the struct on every call. Store the list view in the published map when the map is built, so each call returns
-it without a box. Measure a hot caller first.
 
 ## Nickelony.Toolkit.Subprocess
 

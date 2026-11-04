@@ -68,6 +68,69 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
+	public void GetBindings_RepeatedReads_ReturnTheSameListWithoutCopyingIt()
+	{
+		KeyBindingService service = CreateService();
+
+		IReadOnlyList<KeyChord> first = service.GetBindings(TestCommand.Find);
+
+		Assert.AreSequenceEqual([new KeyStroke(KeyCode.F, KeyModifiers.Control), new KeyStroke(KeyCode.H, KeyModifiers.Control)], first);
+		Assert.AreSame(first, service.GetBindings(TestCommand.Find));
+		Assert.AreSame(service.GetBindings(TestCommand.Undo), service.GetBindings(TestCommand.Undo));
+	}
+
+	[TestMethod]
+	public void GetBindings_ReturnsAListThatCannotBeChangedThroughItsInterfaces()
+	{
+		KeyBindingService service = CreateService();
+
+		var bindings = (IList<KeyChord>)service.GetBindings(TestCommand.Find);
+
+		Assert.IsTrue(bindings.IsReadOnly);
+		Assert.ThrowsExactly<NotSupportedException>(() => bindings.Add(new KeyStroke(KeyCode.Q, KeyModifiers.None)));
+		Assert.ThrowsExactly<NotSupportedException>(() => bindings[0] = new KeyStroke(KeyCode.Q, KeyModifiers.None));
+	}
+
+	[TestMethod]
+	public void GetBindings_AfterAnApply_ReturnsTheNewBindingsAndLeavesAnEarlierListUnchanged()
+	{
+		KeyBindingService service = CreateService();
+		IReadOnlyList<KeyChord> before = service.GetBindings(TestCommand.Save);
+		var replacement = new KeyStroke(KeyCode.X, KeyModifiers.Control);
+
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Save, [replacement]));
+
+		IReadOnlyList<KeyChord> after = service.GetBindings(TestCommand.Save);
+
+		Assert.AreSequenceEqual([new KeyStroke(KeyCode.S, KeyModifiers.Control)], before);
+		Assert.AreSequenceEqual([replacement], after);
+		Assert.AreSame(after, service.GetBindings(TestCommand.Save));
+
+		// A command the change did not touch keeps answering with its own list.
+		Assert.AreSequenceEqual([new KeyStroke(KeyCode.Z, KeyModifiers.Control)], service.GetBindings(TestCommand.Undo));
+	}
+
+	[TestMethod]
+	public void GetDisplayText_FormatterStateReachesEveryCommandAtTheNextCommitOnly()
+	{
+		var formatter = new SuffixFormatter();
+		KeyBindingService service = CreateService(displayTextFormatter: formatter);
+
+		Assert.AreEqual("Control+Z", service.GetDisplayText(TestCommand.Undo));
+
+		// A read never runs the formatter again.
+		formatter.Suffix = "!";
+
+		Assert.AreEqual("Control+Z", service.GetDisplayText(TestCommand.Undo));
+
+		// A commit that touches another command formats every command, so the formatter's outside state reaches them all.
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Save, [new KeyStroke(KeyCode.X, KeyModifiers.Control)]));
+
+		Assert.AreEqual("Control+Z!", service.GetDisplayText(TestCommand.Undo));
+		Assert.AreEqual("Control+X!", service.GetDisplayText(TestCommand.Save));
+	}
+
+	[TestMethod]
 	public void GetDisplayText_ReturnsExactTexts()
 	{
 		KeyBindingService service = CreateService(CreateOverrides(nameof(TestCommand.Save)));

@@ -79,7 +79,7 @@ internal sealed partial class KeyBindingMapBuilder
 
 		return MapBuildResult.Ok(
 			new PublishedSnapshot(
-				bindingsByCommand: bindingsByCommand.ToFrozenDictionary(StringComparer.Ordinal),
+				bindingsByCommand: bindingsByCommand.ToFrozenDictionary(entry => entry.Key, entry => (IReadOnlyList<KeyChord>)entry.Value, StringComparer.Ordinal),
 				commandsByChord: commandsByChord.ToFrozenDictionary(),
 				commandsByChordPrefix: commandsByChordPrefix.ToFrozenDictionary(entry => entry.Key, entry => entry.Value.ToImmutableArray()),
 				shadowedCommandsByChordPrefix: FindShadowedAlwaysActiveCommands(commandsByChord),

@@ -814,4 +814,72 @@ public sealed class BookmarkTrackerTests
 		Assert.HasCount(1, tracker.GetMarkedLineNumbers());
 		Assert.AreEqual(1, tracker.GetMarkedLineNumbers()[0]);
 	}
+
+	[TestMethod]
+	public void RestoreBookmarks_UnorderedRepeatedAndOutOfRangeLines_BookmarksEachValidLineOnce()
+	{
+		const int lineCount = 500;
+
+		var document = new TextDocument(string.Join("\r\n", Enumerable.Range(1, lineCount)));
+		var tracker = new BookmarkTracker(() => document);
+
+		// Every number twice in descending order, with entries on both sides of the document.
+		int[] lineNumbers = [0, .. Enumerable.Range(1, lineCount).Reverse().SelectMany(number => new[] { number, number }), lineCount + 1];
+
+		tracker.RestoreBookmarks(lineNumbers);
+
+		Assert.AreSequenceEqual([.. Enumerable.Range(1, lineCount)], [.. tracker.GetMarkedLineNumbers()]);
+
+		// A single toggle clears a restored line, however often its number repeated.
+		tracker.ToggleBookmark(GetLineOffset(document, 250));
+
+		Assert.HasCount(lineCount - 1, tracker.GetMarkedLineNumbers());
+		Assert.IsFalse(tracker.GetMarkedLineNumbers().Contains(250));
+	}
+
+	[TestMethod]
+	public void RestoreBookmarks_ThousandsOfLines_RestoresInLinearTime()
+	{
+		// Matching each restored line against the anchors already created resolves every anchor once per line,
+		// which takes tens of seconds at this size; one pass takes milliseconds.
+		const int lineCount = 16_000;
+
+		var document = new TextDocument(string.Join("\r\n", Enumerable.Range(1, lineCount)));
+		var tracker = new BookmarkTracker(() => document);
+
+		var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+		tracker.RestoreBookmarks(Enumerable.Range(1, lineCount));
+		stopwatch.Stop();
+
+		Assert.HasCount(lineCount, tracker.GetMarkedLineNumbers());
+
+		// Far above the cost of a linear pass, so a loaded machine does not fail it, and far below the cost of a scan per line.
+		Assert.IsLessThan(TimeSpan.FromSeconds(5), stopwatch.Elapsed);
+	}
+
+	[TestMethod]
+	public void ToggleBookmark_SeveralGroupsOfCollapsedAnchors_PrunesEveryDuplicate()
+	{
+		var document = new TextDocument("a\r\nb\r\nc\r\nd\r\ne\r\nf");
+		var tracker = new BookmarkTracker(() => document);
+
+		for (int lineNumber = 1; lineNumber <= 5; lineNumber++)
+			tracker.ToggleBookmark(GetLineOffset(document, lineNumber));
+
+		// Joining lines 1 and 2, then lines 3 and 4, leaves two anchors on each joined line and one on the fifth.
+		document.Remove(document.GetLineByNumber(3).EndOffset, document.GetLineByNumber(3).DelimiterLength);
+		document.Remove(document.GetLineByNumber(1).EndOffset, document.GetLineByNumber(1).DelimiterLength);
+
+		Assert.AreSequenceEqual([1, 2, 3], [.. tracker.GetMarkedLineNumbers()]);
+
+		// Removing the bookmark of the third line prunes the duplicates of the other two lines in the same toggle.
+		tracker.ToggleBookmark(GetLineOffset(document, 3));
+
+		Assert.AreSequenceEqual([1, 2], [.. tracker.GetMarkedLineNumbers()]);
+
+		// With no duplicate left, one toggle clears the first joined line.
+		tracker.ToggleBookmark(GetLineOffset(document, 1));
+
+		Assert.AreSequenceEqual([2], [.. tracker.GetMarkedLineNumbers()]);
+	}
 }

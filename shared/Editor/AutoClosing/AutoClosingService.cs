@@ -52,6 +52,10 @@ public sealed class AutoClosingService : IAutoClosingService
 	// with its document.
 	private readonly AutoClosingInsertionTracker _tracking = new();
 
+	// The range that a read-only section probe offers to the editor's provider. A provider sees it only for the
+	// duration of the call, and does not keep it.
+	private TextSegment? _probeSegment;
+
 	/// <inheritdoc/>
 	public bool TryPlanAction(ITextSnapshot snapshot, int caretOffset, string inputText, AutoClosingOptions options, out AutoClosingAction action)
 	{
@@ -359,16 +363,28 @@ public sealed class AutoClosingService : IAutoClosingService
 	/// Determines whether the read-only section provider allows replacing the whole range, so pair deletion and selection wrapping never apply
 	/// to a partially or fully read-only range.
 	/// </summary>
-	private static bool IsRangeEditable(TextEditor editor, int startOffset, int length)
+	private bool IsRangeEditable(TextEditor editor, int startOffset, int length)
 	{
-		ISegment rangeSegment = new TextSegment { StartOffset = startOffset, EndOffset = startOffset + length };
+		// The probe segment is taken out of the field for the call and put back afterwards, so a probe allocates no segment,
+		// and a provider that re-enters the service, or a second thread, gets a segment of its own.
+		TextSegment rangeSegment = Interlocked.Exchange(ref _probeSegment, null) ?? new TextSegment();
 
-		foreach (ISegment deletable in editor.TextArea.ReadOnlySectionProvider.GetDeletableSegments(rangeSegment))
+		try
 		{
-			if (deletable.Offset == startOffset && deletable.EndOffset == startOffset + length)
-				return true;
-		}
+			rangeSegment.StartOffset = startOffset;
+			rangeSegment.EndOffset = startOffset + length;
 
-		return false;
+			foreach (ISegment deletable in editor.TextArea.ReadOnlySectionProvider.GetDeletableSegments(rangeSegment))
+			{
+				if (deletable.Offset == startOffset && deletable.EndOffset == startOffset + length)
+					return true;
+			}
+
+			return false;
+		}
+		finally
+		{
+			_probeSegment = rangeSegment;
+		}
 	}
 }

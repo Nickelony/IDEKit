@@ -47,6 +47,7 @@ public sealed class TypeNameGuardTests
 		("LspSerialization", "Creates the serializer options of the wire model, which is no wire structure."),
 		("MarkupContentReader", "A wire helper that the converters call, and no wire structure."),
 		("WorkspaceEditPayloadCloner", "A wire helper that the converters call, and no wire structure."),
+		("CompletionItemDefaultsApplier", "A wire helper that the completion response converter calls, and no wire structure."),
 		("OptionalVersionedTextDocumentIdentifier", "An identifier structure, which keeps the bare name of the specification."),
 		("ServerCapabilities", "A root name of the specification, which keeps the bare name."),
 		("TextDocumentIdentifier", "An identifier structure, which keeps the bare name of the specification."),

@@ -1,5 +1,4 @@
 using System.Collections.Frozen;
-using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -154,10 +153,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	{
 		ArgumentNullException.ThrowIfNull(commandId);
 
-		if (_published.BindingsByCommand.TryGetValue(commandId, out ImmutableArray<KeyChord> bindings))
-			return bindings;
-
-		return [];
+		return _published.BindingsByCommand.TryGetValue(commandId, out IReadOnlyList<KeyChord>? bindings) ? bindings : [];
 	}
 
 	/// <inheritdoc cref="IKeyBindingService.GetDisplayText"/>

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
 
 namespace Nickelony.Lsp.Protocol.Tests;
@@ -586,5 +587,209 @@ public sealed class CompletionResponseJsonConverterTests
 		Assert.IsTrue(json.Contains("\"commitCharacters\":[\"(\"]", StringComparison.Ordinal), json);
 		Assert.IsTrue(json.Contains("\"additionalTextEdits\":", StringComparison.Ordinal), json);
 		Assert.IsTrue(json.Contains("\"newText\":\"local print = print\"", StringComparison.Ordinal), json);
+	}
+
+	[TestMethod]
+	public void Deserialize_ItemDefaults_AreReadOnceForTheWholeList()
+	{
+		const int itemCount = 50;
+
+		string items = string.Join(",", Enumerable.Range(0, itemCount).Select(index => $$"""{ "label": "item{{index}}" }"""));
+
+		var rangeReads = new RecordingRangeConverter();
+		var options = new JsonSerializerOptions { Converters = { rangeReads } };
+
+		CompletionResponse? response = JsonSerializer.Deserialize<CompletionResponse>(
+			$$"""
+			{
+			  "itemDefaults": {
+			    "editRange": {
+			      "start": { "line": 3, "character": 1 },
+			      "end": { "line": 3, "character": 6 }
+			    },
+			    "commitCharacters": [".", ":"],
+			    "insertTextFormat": 2,
+			    "data": { "origin": "defaults" }
+			  },
+			  "items": [ {{items}} ]
+			}
+			""",
+
+			options
+		);
+
+		Assert.IsNotNull(response);
+		Assert.IsNotNull(response.Items);
+		Assert.HasCount(itemCount, response.Items);
+
+		for (int index = 0; index < itemCount; index++)
+		{
+			CompletionItemPayload item = response.Items[index];
+
+			Assert.AreEqual("item" + index, item.Label);
+			Assert.AreSequenceEqual([".", ":"], [.. item.CommitCharacters!]);
+			Assert.AreEqual(InsertTextFormat.Snippet, item.InsertTextFormat);
+
+			var edit = (CompletionRangeTextEditPayload)item.TextEdit!;
+
+			Assert.AreEqual("item" + index, edit.NewText);
+			Assert.AreEqual(new RangePayload(new PositionPayload(3, 1), new PositionPayload(3, 6)), edit.Range);
+			Assert.AreEqual("defaults", item.ExtensionData!["data"].GetProperty("origin").GetString());
+		}
+
+		// The list-level values are shared, not parsed again for each item.
+		Assert.AreSame(response.Items[0].CommitCharacters, response.Items[itemCount - 1].CommitCharacters);
+		Assert.AreEqual(1, rangeReads.ReadCount);
+	}
+
+	[TestMethod]
+	public void Deserialize_ItemMembers_WinOverTheListDefaultsOneMemberAtATime()
+	{
+		CompletionResponse? response = JsonSerializer.Deserialize<CompletionResponse>(
+			"""
+			{
+			  "itemDefaults": {
+			    "editRange": {
+			      "start": { "line": 0, "character": 0 },
+			      "end": { "line": 0, "character": 2 }
+			    },
+			    "commitCharacters": ["."],
+			    "insertTextFormat": 2,
+			    "data": "default-data"
+			  },
+			  "items": [
+			    { "label": "own-format", "insertTextFormat": 1 },
+			    { "label": "null-members", "commitCharacters": null, "insertTextFormat": null, "data": null },
+			    {
+			      "label": "own-edit",
+			      "textEdit": {
+			        "newText": "own",
+			        "range": {
+			          "start": { "line": 5, "character": 0 },
+			          "end": { "line": 5, "character": 1 }
+			        }
+			      }
+			    },
+			    { "label": "own-data", "data": "item-data", "textEditText": "synthesized" }
+			  ]
+			}
+			"""
+		);
+
+		Assert.IsNotNull(response);
+		Assert.IsNotNull(response.Items);
+		Assert.HasCount(4, response.Items);
+
+		CompletionItemPayload ownFormat = response.Items[0];
+
+		Assert.AreEqual(InsertTextFormat.PlainText, ownFormat.InsertTextFormat);
+		Assert.AreSequenceEqual(["."], [.. ownFormat.CommitCharacters!]);
+		Assert.AreEqual("own-format", ownFormat.TextEdit!.NewText);
+		Assert.AreEqual("default-data", ownFormat.ExtensionData!["data"].GetString());
+
+		CompletionItemPayload nullMembers = response.Items[1];
+
+		Assert.AreEqual(InsertTextFormat.Snippet, nullMembers.InsertTextFormat);
+		Assert.AreSequenceEqual(["."], [.. nullMembers.CommitCharacters!]);
+		Assert.AreEqual("default-data", nullMembers.ExtensionData!["data"].GetString());
+
+		CompletionItemPayload ownEdit = response.Items[2];
+
+		Assert.AreEqual("own", ownEdit.TextEdit!.NewText);
+		Assert.AreEqual(5, ((CompletionRangeTextEditPayload)ownEdit.TextEdit).Range.Start.Line);
+		Assert.AreEqual(InsertTextFormat.Snippet, ownEdit.InsertTextFormat);
+
+		CompletionItemPayload ownData = response.Items[3];
+
+		Assert.AreEqual("synthesized", ownData.TextEdit!.NewText);
+		Assert.AreEqual("item-data", ownData.ExtensionData!["data"].GetString());
+	}
+
+	[TestMethod]
+	public void Deserialize_ItemsThatCarryTheirOwnMembers_NeverReadAMalformedDefault()
+	{
+		CompletionResponse? response = JsonSerializer.Deserialize<CompletionResponse>(
+			"""
+			{
+			  "itemDefaults": {
+			    "editRange": { "start": { "line": 0 }, "end": { "line": 0, "character": 2 } },
+			    "commitCharacters": { "not": "a list" },
+			    "insertTextFormat": "snippet"
+			  },
+			  "items": [
+			    {
+			      "label": "complete",
+			      "commitCharacters": ["("],
+			      "insertTextFormat": 1,
+			      "textEdit": {
+			        "newText": "complete",
+			        "range": { "start": { "line": 1, "character": 0 }, "end": { "line": 1, "character": 1 } }
+			      }
+			    }
+			  ]
+			}
+			"""
+		);
+
+		Assert.IsNotNull(response);
+		Assert.IsNotNull(response.Items);
+		Assert.HasCount(1, response.Items);
+		Assert.AreSequenceEqual(["("], [.. response.Items[0].CommitCharacters!]);
+		Assert.AreEqual(InsertTextFormat.PlainText, response.Items[0].InsertTextFormat);
+		Assert.AreEqual(1, ((CompletionRangeTextEditPayload)response.Items[0].TextEdit!).Range.Start.Line);
+	}
+
+	[TestMethod]
+	[DataRow("""{ "not": "a list" }""", "commitCharacters")]
+	[DataRow("\"snippet\"", "insertTextFormat")]
+	[DataRow("""{ "start": { "line": 0 }, "end": { "line": 0, "character": 2 } }""", "editRange")]
+	public void Deserialize_ItemThatNeedsAMalformedDefault_FailsTheList(string malformedDefault, string member)
+	{
+		string json = $$"""
+			{
+			  "itemDefaults": { "{{member}}": {{malformedDefault}} },
+			  "items": [ { "label": "needs-the-default" } ]
+			}
+			""";
+
+		Assert.ThrowsExactly<JsonException>(() => JsonSerializer.Deserialize<CompletionResponse>(json));
+	}
+
+	[TestMethod]
+	public void Deserialize_DefaultEditRangeOfUnknownShape_LeavesTheTextEditEmpty()
+	{
+		CompletionResponse? response = JsonSerializer.Deserialize<CompletionResponse>(
+			"""
+			{
+			  "itemDefaults": { "editRange": { "unexpected": true } },
+			  "items": [ { "label": "first" }, { "label": "second" } ]
+			}
+			"""
+		);
+
+		Assert.IsNotNull(response);
+		Assert.IsNotNull(response.Items);
+		Assert.HasCount(2, response.Items);
+		Assert.IsNull(response.Items[0].TextEdit);
+		Assert.IsNull(response.Items[1].TextEdit);
+	}
+
+	/// <summary>Counts the ranges that the serializer reads and binds them by hand, so a test sees how often a list default is read.</summary>
+	private sealed class RecordingRangeConverter : JsonConverter<RangePayload>
+	{
+		public int ReadCount { get; private set; }
+
+		public override RangePayload Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+		{
+			ReadCount++;
+
+			using var document = JsonDocument.ParseValue(ref reader);
+
+			return new RangePayload(ReadPosition(document.RootElement.GetProperty("start")), ReadPosition(document.RootElement.GetProperty("end")));
+		}
+
+		public override void Write(Utf8JsonWriter writer, RangePayload value, JsonSerializerOptions options) => throw new NotSupportedException();
+
+		private static PositionPayload ReadPosition(JsonElement element) => new(element.GetProperty("line").GetInt32(), element.GetProperty("character").GetInt32());
 	}
 }

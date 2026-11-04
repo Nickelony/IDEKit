@@ -21,7 +21,7 @@ internal sealed class PublishedSnapshot
 	/// <param name="shadowedCommandsByChordPrefix">The always-active commands that a context cannot reach under each strict prefix.</param>
 	/// <param name="contextScopedChords">Every chord bound in a context other than the always-active one.</param>
 	internal PublishedSnapshot(
-		FrozenDictionary<string, ImmutableArray<KeyChord>> bindingsByCommand,
+		FrozenDictionary<string, IReadOnlyList<KeyChord>> bindingsByCommand,
 		FrozenDictionary<ContextChord, string> commandsByChord,
 		FrozenDictionary<ContextChord, ImmutableArray<string>> commandsByChordPrefix,
 		FrozenDictionary<ContextChord, ImmutableArray<string>> shadowedCommandsByChordPrefix,
@@ -37,7 +37,10 @@ internal sealed class PublishedSnapshot
 	}
 
 	/// <summary>The bindings that dispatch per command, in stored order.</summary>
-	internal FrozenDictionary<string, ImmutableArray<KeyChord>> BindingsByCommand { get; }
+	/// <remarks>
+	/// Each list is immutable and boxed once when the maps are built, so a read returns the same instance every time instead of boxing a copy.
+	/// </remarks>
+	internal FrozenDictionary<string, IReadOnlyList<KeyChord>> BindingsByCommand { get; }
 
 	/// <summary>The id of the command a context-and-chord resolves to.</summary>
 	internal FrozenDictionary<ContextChord, string> CommandsByChord { get; }
@@ -117,35 +120,46 @@ internal sealed class PublishedSnapshot
 	/// </remarks>
 	internal bool DiffersForCommandsOtherThan(PublishedSnapshot later, string excluded)
 	{
-		foreach ((string commandId, ImmutableArray<KeyChord> bindings) in BindingsByCommand)
+		foreach ((string commandId, IReadOnlyList<KeyChord> bindings) in BindingsByCommand)
 		{
 			if (string.Equals(commandId, excluded, StringComparison.Ordinal))
 				continue;
 
-			if (
-				!later.BindingsByCommand.TryGetValue(commandId, out ImmutableArray<KeyChord> laterBindings)
-				|| !bindings.AsSpan().SequenceEqual(laterBindings.AsSpan())
-			)
-			{
+			if (!later.BindingsByCommand.TryGetValue(commandId, out IReadOnlyList<KeyChord>? laterBindings) || !HaveSameChords(bindings, laterBindings))
 				return true;
-			}
 		}
 
 		return false;
+	}
+
+	private static bool HaveSameChords(IReadOnlyList<KeyChord> first, IReadOnlyList<KeyChord> second)
+	{
+		if (first.Count != second.Count)
+			return false;
+
+		for (int index = 0; index < first.Count; index++)
+		{
+			if (!first[index].Equals(second[index]))
+				return false;
+		}
+
+		return true;
 	}
 
 	/// <summary>Returns a copy of the maps that carries the display text of each command with a dispatching binding.</summary>
 	/// <param name="formatter">The formatter that renders each chord.</param>
 	/// <remarks>
 	/// The display text of a command is fixed by its bindings, so it is computed once when the maps are published instead of on every read.
+	/// Each publish formats every command again instead of carrying the previous texts forward, so a formatter that reads state outside the
+	/// chord, such as a culture, is current after the next publish.
 	/// </remarks>
 	internal PublishedSnapshot WithDisplayText(IKeyDisplayTextFormatter formatter)
 	{
 		var displayTextByCommand = new Dictionary<string, string>(BindingsByCommand.Count, StringComparer.Ordinal);
 
-		foreach (KeyValuePair<string, ImmutableArray<KeyChord>> entry in BindingsByCommand)
+		foreach (KeyValuePair<string, IReadOnlyList<KeyChord>> entry in BindingsByCommand)
 		{
-			if (entry.Value.Length > 0)
+			if (entry.Value.Count > 0)
 				displayTextByCommand[entry.Key] = string.Join(" / ", entry.Value.Select(binding => formatter.GetDisplayText(binding)));
 		}
 

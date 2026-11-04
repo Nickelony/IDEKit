@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using Microsoft.Extensions.Logging.Abstractions;
 using Nickelony.Toolkit.KeyBindings.Testing;
 
@@ -32,9 +31,9 @@ public sealed class PublishedSnapshotTests
 
 		PublishedSnapshot copy = source.WithDisplayText(formatter);
 
-		foreach ((string command, ImmutableArray<KeyChord> bindings) in copy.BindingsByCommand)
+		foreach ((string command, IReadOnlyList<KeyChord> bindings) in copy.BindingsByCommand)
 		{
-			if (bindings.Length == 0)
+			if (bindings.Count == 0)
 			{
 				Assert.IsFalse(copy.DisplayTextByCommand.ContainsKey(command));
 			}
@@ -47,7 +46,7 @@ public sealed class PublishedSnapshotTests
 			}
 		}
 
-		Assert.IsFalse(copy.BindingsByCommand.TryGetValue(TestCommand.Undo, out ImmutableArray<KeyChord> undo) && !undo.IsEmpty);
+		Assert.IsFalse(copy.BindingsByCommand.TryGetValue(TestCommand.Undo, out IReadOnlyList<KeyChord>? undo) && undo.Count > 0);
 		Assert.IsFalse(copy.DisplayTextByCommand.ContainsKey(TestCommand.Undo));
 		Assert.IsNotEmpty(copy.DisplayTextByCommand);
 	}

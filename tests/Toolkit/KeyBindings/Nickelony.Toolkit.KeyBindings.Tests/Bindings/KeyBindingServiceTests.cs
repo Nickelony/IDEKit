@@ -40,6 +40,15 @@ public sealed partial class KeyBindingServiceTests
 	private static KeyBindingOverrideChord SingleStroke(string keyName, KeyModifiers modifiers) =>
 		new() { Strokes = [new KeyBindingOverrideStroke { KeyName = keyName, Modifiers = (int)modifiers }] };
 
+	private sealed class SuffixFormatter : IKeyDisplayTextFormatter
+	{
+		public string Suffix { get; set; } = string.Empty;
+
+		public string GetDisplayText(KeyStroke keyStroke) => KeyDisplayTextFormatter.Default.GetDisplayText(keyStroke) + Suffix;
+
+		public string GetDisplayText(KeyChord keyChord) => KeyDisplayTextFormatter.Default.GetDisplayText(keyChord) + Suffix;
+	}
+
 	private sealed class BracketFormatter : IKeyDisplayTextFormatter
 	{
 		public string GetDisplayText(KeyStroke keyStroke) => $"[{keyStroke.Key}]";
