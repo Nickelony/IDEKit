@@ -75,7 +75,12 @@ public abstract partial class LineStatusMarginBase
 	}
 
 	/// <include file="../../docs/LineStatusMarginBase.xml" path="doc/members/member[@name='GetEffectiveMarginWidth']/*"/>
-	protected double GetEffectiveMarginWidth() => GetArrangedWidth() > 0.0 ? GetArrangedWidth() : MarginWidth * GetFontScale();
+	protected double GetEffectiveMarginWidth()
+	{
+		double arrangedWidth = GetArrangedWidth();
+
+		return arrangedWidth > 0.0 ? arrangedWidth : MarginWidth * GetFontScale();
+	}
 
 	/// <inheritdoc/>
 	protected override Size MeasureOverride(Size availableSize) => new(MarginWidth * GetFontScale(), 0.0);

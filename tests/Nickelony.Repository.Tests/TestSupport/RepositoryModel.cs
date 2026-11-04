@@ -156,6 +156,8 @@ internal static class RepositoryModel
 	/// </summary>
 	internal static IReadOnlyList<string> InternalOnlyFolders { get; } =
 	[
+		"shared/Editor.LanguageFeatures/Completion/Commit",
+		"shared/Editor.LanguageFeatures/Completion/Snippets",
 		"shared/Editor.LanguageFeatures/Presentation",
 		"src/CodeKit/Wpf/Nickelony.CodeKit.LanguageFeatures.Wpf/Presentation",
 		"src/CodeKit/Avalonia/Nickelony.CodeKit.LanguageFeatures.Avalonia/Presentation",

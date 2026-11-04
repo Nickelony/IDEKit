@@ -1,15 +1,41 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
+using ICSharpCode.AvalonEdit.Rendering;
 using EditorControl = ICSharpCode.AvalonEdit.TextEditor;
 
 namespace Nickelony.CodeKit.Markdown.Wpf;
 
 internal static partial class MarkdownCodeBlockFactory
 {
+	// A text view inherits its font from the editor only once the editor is templated, so one in an editor that no window shows
+	// yet still has the default font and reports that font's line height and extent.
+	private static partial void ApplyEditorFontToTextView(EditorControl editor)
+	{
+		TextView textView = editor.TextArea.TextView;
+
+		TextElement.SetFontFamily(textView, editor.FontFamily);
+		TextElement.SetFontSize(textView, editor.FontSize);
+		TextElement.SetFontStyle(textView, editor.FontStyle);
+		TextElement.SetFontWeight(textView, editor.FontWeight);
+		TextElement.SetFontStretch(textView, editor.FontStretch);
+	}
+
+	private static partial void ClearTextViewFont(EditorControl editor)
+	{
+		TextView textView = editor.TextArea.TextView;
+
+		textView.ClearValue(TextElement.FontFamilyProperty);
+		textView.ClearValue(TextElement.FontSizeProperty);
+		textView.ClearValue(TextElement.FontStyleProperty);
+		textView.ClearValue(TextElement.FontWeightProperty);
+		textView.ClearValue(TextElement.FontStretchProperty);
+	}
+
 	private static double GetFallbackLineHeight(EditorControl editor)
 	{
 		var typeface = new Typeface(fontFamily: editor.FontFamily, style: editor.FontStyle, weight: editor.FontWeight, stretch: editor.FontStretch);

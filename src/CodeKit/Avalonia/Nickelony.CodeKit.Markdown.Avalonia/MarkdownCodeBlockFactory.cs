@@ -13,6 +13,11 @@ internal static partial class MarkdownCodeBlockFactory
 	// report a line height yet.
 	private const double FallbackLineHeightRatio = 1.4;
 
+	// The text view of an Avalonia editor follows the editor's font before any window shows it.
+	private static partial void ApplyEditorFontToTextView(EditorControl editor) { }
+
+	private static partial void ClearTextViewFont(EditorControl editor) { }
+
 	private static double GetFallbackLineHeight(EditorControl editor) => Math.Ceiling(Math.Max(1.0, editor.FontSize * FallbackLineHeightRatio));
 
 	private static void SuppressPassiveSelection(EditorControl editor) =>

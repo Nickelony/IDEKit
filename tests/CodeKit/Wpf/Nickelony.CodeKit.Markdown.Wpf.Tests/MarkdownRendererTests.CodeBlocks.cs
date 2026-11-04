@@ -35,6 +35,34 @@ public sealed partial class MarkdownRendererTests
 	}
 
 	[TestMethod]
+	public void CreateContent_CodeBlock_LeavesTheFontOfItsTextViewToTheEditor()
+	{
+		MarkdownRenderTheme theme = MarkdownRenderTheme.Default with { CodeFontSize = 30.0 };
+
+		var viewer = (FlowDocumentScrollViewer)MarkdownRenderer.CreateContent("```lua\nlocal value = 1\n```", theme);
+		var editor = (EditorControl)GetCodeBlockBorder(viewer.Document).Child;
+
+		DependencyProperty[] fontProperties =
+		[
+			TextElement.FontFamilyProperty,
+			TextElement.FontSizeProperty,
+			TextElement.FontStyleProperty,
+			TextElement.FontWeightProperty,
+			TextElement.FontStretchProperty,
+		];
+
+		// A local value would stop the text view from following a later change of the editor's font.
+		foreach (DependencyProperty property in fontProperties)
+		{
+			Assert.AreEqual(
+				DependencyProperty.UnsetValue,
+				editor.TextArea.TextView.ReadLocalValue(property),
+				$"The text view must inherit {property.Name} from the editor after the block is measured."
+			);
+		}
+	}
+
+	[TestMethod]
 	public void CreateCodeBlockEditor_DefaultOptions_AreNoKeyboardNavigationTabStop()
 	{
 		EditorControl editor = MarkdownRenderer.CreateCodeBlockEditor("lua", "local value = 1", MarkdownRenderTheme.Default);

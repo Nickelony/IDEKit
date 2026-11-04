@@ -105,33 +105,34 @@ public abstract partial class MarkdownRendererTestsBase
 		Assert.IsGreaterThan(0.0, editor.MaxHeight, "A short block still carries the visible-line clamp.");
 	}
 
+	[DataRow(13.0, DisplayName = "DefaultCodeFontSize")]
+	[DataRow(30.0, DisplayName = "LargeCodeFontSize")]
 	[TestMethod]
-	public void CreateContent_LongCodeBlock_IsClampedToTheVisibleLineLimit()
+	public void CreateContent_LongCodeBlock_ShowsTheVisibleLineLimitOfTheShownEditor(double codeFontSize)
 	{
+		const int visibleLines = 3;
+
 		string code = string.Join("\n", Enumerable.Range(1, 40).Select(index => $"local value{index} = {index}"));
-		MarkdownRenderTheme theme = MarkdownRenderTheme.Default with { MaxVisibleCodeBlockLines = 5 };
 
-		EditorControl editor = FindCodeBlockEditor(MarkdownRenderer.CreateContent($"```lua\n{code}\n```", theme));
+		MarkdownRenderTheme theme = MarkdownRenderTheme.Default with { CodeFontSize = codeFontSize, MaxVisibleCodeBlockLines = visibleLines };
 
-		// Measure a real line height when the text view reports one, and fall back to the font size otherwise,
-		// so the asserted band is grounded in the actual layout rather than the factory's private padding.
-		double measuredLineHeight = editor.TextArea.TextView.DefaultLineHeight;
+		SharedControl content = MarkdownRenderer.CreateContent($"```lua\n{code}\n```", theme);
+		using IDisposable window = ShowInHostWindow(content);
 
-		double lineHeight =
-			double.IsFinite(measuredLineHeight) && measuredLineHeight > 0.0
-				? Math.Ceiling(measuredLineHeight)
-				: Math.Ceiling(Math.Max(1.0, editor.FontSize * 1.4));
+		EditorControl editor = FindCodeBlockEditor(content);
 
-		double fiveLineHeight = Math.Ceiling(5 * lineHeight);
+		// Only a shown editor reports the line height of the font it renders with, so the block is judged against that height
+		// rather than against the factory's own measure.
+		double lineHeight = editor.TextArea.TextView.DefaultLineHeight;
 
 		Assert.AreEqual(ScrollBarVisibility.Auto, editor.VerticalScrollBarVisibility);
-
-		Assert.IsTrue(
-			editor.MaxHeight >= fiveLineHeight && editor.MaxHeight <= 6.0 * lineHeight,
-			$"The clamp {editor.MaxHeight} must sit in the 5-6 visible-line band."
-		);
-
 		Assert.AreEqual(editor.MaxHeight, editor.Height, "The editor height must be the visible-line clamp.");
+
+		Assert.AreEqual(
+			visibleLines,
+			(int)Math.Floor(editor.Height / lineHeight),
+			$"A block of {editor.Height} must show {visibleLines} lines of the shown editor, which are {lineHeight} high at a code font size of {codeFontSize}."
+		);
 	}
 
 	[TestMethod]

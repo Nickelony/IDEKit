@@ -20,7 +20,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
 /// <remarks>
 /// The key holds every input of the derivation: the bold and italic flags, and the base typeface with its family, style, weight, and stretch,
 /// so a style that differs from another one only in foreground or decorations shares its entry. The cache is cleared when it reaches its entry limit,
-/// because a derived typeface is cheap to rebuild. It is confined to the thread that paints and is not thread-safe.
+/// because a derived typeface is cheap to rebuild and the limit is small, so choosing the entries to keep would cost more than a refill.
+/// It is confined to the thread that paints and is not thread-safe.
 /// </remarks>
 internal sealed class DerivedTypefaceCache
 {

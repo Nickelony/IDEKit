@@ -2,10 +2,11 @@ using Nickelony.CodeKit.Editor.Notifications;
 
 namespace Nickelony.CodeKit.Editor.LineStatus;
 
-/// <summary>Owns the change-source subscription and the coalesced visual-invalidation state machine of a line-status margin.</summary>
+/// <summary>Coalesces the visual invalidations that a line-status margin and its notifying source request into one queued invalidation at a time.</summary>
 /// <remarks>
-/// The editor bindings share it across engines: a margin keeps its text-view wiring, measuring and painting, and this type owns the source
-/// subscription and the connection stamp that discards stale invalidations. The engine-specific parts are supplied as delegates.
+/// A change of the source requests an invalidation only while the margin is connected to a text view, and a connection stamp discards an
+/// invalidation that was queued for an earlier connection. The editor bindings share the gate across engines: a margin keeps its text-view wiring,
+/// measuring and painting, and supplies the engine-specific parts as delegates.
 /// </remarks>
 public sealed class LineStatusInvalidationGate
 {

@@ -1110,20 +1110,6 @@ clamped height, and a single extremely long wrapped line is fully formatted by t
 keeping the clamped height a host sees, if a host feeds pathological single-line code; a cap on the measured
 height changes that height, so it would be an opt-in option whose default keeps today's measure.
 
-### EDITOR-146 - The WPF code-block clamp ignores the code font size
-**P3 · defect**
-
-`MarkdownCodeBlockFactory.CreateCodeBlockElement` reads `TextView.DefaultLineHeight` of an editor that no window shows
-yet, and a WPF text view outside a templated editor reports the line height of the default font whatever the editor's
-`FontSize` is. The clamp to `MaxVisibleCodeBlockLines` then counts lines of the wrong height: with a `CodeFontSize` of
-30 and three visible lines, the block is about as tall as one and a half lines of the shown editor. The AvaloniaEdit
-text view scales with the font, so only the WPF binding is affected. `GetFallbackLineHeight` of the WPF binding measures
-the editor's own font and is the likely source of the line height. The `MaxVisibleCodeBlockLines` remarks already state
-the clamp, so the fix is a patch under the evolution policy.
-
-Done when a WPF test shows a block at two code font sizes and asserts that its height is the height of the visible lines
-of the shown editor within one line, and the AvaloniaEdit suite passes the same test.
-
 ### EDITOR-44 - Snapshot through a document snapshot plus line ranges
 **P3 · perf**
 
@@ -1143,8 +1129,9 @@ a host reports visible latency on large freshly opened documents.
 
 `TextMateTypefaceCache` (the TextMate binding packages) and `DerivedTypefaceCache` (the LanguageFeatures binding packages) are two internal
 copies of one cache of the typeface that a style's bold and italic settings derive from a base typeface, because a shipped package reads no
-other package's internals. Make it one public type next to `TextRunStyleApplier` in `Nickelony.CodeKit.Editor.Wpf.Rendering` and
-`Nickelony.CodeKit.Editor.Avalonia.Rendering`, with a direct test, and delete both copies.
+other package's internals. A single copy has to be public, so the entry waits on the decision to add one public type next to
+`TextRunStyleApplier` in `Nickelony.CodeKit.Editor.Wpf.Rendering` and `Nickelony.CodeKit.Editor.Avalonia.Rendering`, with a direct test.
+The type is an additive member, and both internal copies go with it.
 
 Done when one cache serves both colorizers and neither internal copy remains.
 
@@ -1261,14 +1248,6 @@ Avoid re-splitting snapshot text by maintaining an incremental line map (as `Uns
 snapshot line read forces a full text copy once per recomputing burst) is documented on the type and pinned with a deletion-burst test, but
 the incremental line map stays open here.
 
-### EDITOR-89 - Unify the two TextMate cache eviction policies
-**P4 · refactor**
-
-`TextMateTypefaceCache` clears wholesale at its 64-entry bound, while `TextMateScopeResolver` trims to a
-low-water mark under a 4096-entry bound. Unify the two, or document why they differ. The resolver's trim
-evicts in dictionary enumeration order, so the evicted set is not deterministic; make eviction deterministic
-only if a consumer needs it. The bounds become configurable only when a consumer needs configurable limits.
-
 ### EDITOR-97 - Code-block editors in the tab order
 **P4 · feature**
 
@@ -1307,15 +1286,6 @@ Done when the Avalonia binding shows a completion tooltip through the members ab
 renders as the built element in it, and the opt-in single-owner mode leaves `Description` unchanged for a
 host that does not select it, covered in both bindings.
 
-### EDITOR-138 - Group the binding `Completion/` folder as Controllers does
-**P4 · refactor**
-
-The `Completion/` folder of each language-features binding holds about twenty files flat, while `LanguageFeatures.Controllers`
-keeps its commit and snippet files in the `Commit/` and `Snippets/` subfolders of its `Completion/` folder. Mirror those
-subfolders as internal-only folders of the bindings.
-
-Done when the binding's commit and snippet files sit in the subfolders that Controllers names.
-
 ### EDITOR-139 - A hover popup the pointer can enter, and a pointer anchor
 **P3 · feature**
 
@@ -1327,19 +1297,6 @@ both sample heads decides first whether moving the pointer onto the popup counts
 
 Done when a drive of both sample heads moves the pointer from a hover target onto the popup and reads it, the popup
 closes once the pointer leaves both, and a test pins each default.
-
-### EDITOR-142 - Line-status and icon internals of the bindings
-**P4 · refactor**
-
-- `LineStatusInvalidationGate` is described as owning the change-source subscription and the coalesced invalidation state
-  machine, which K6 reads as two jobs; split the subscription from the state machine into internal collaborators that the
-  public gate keeps delegating to, or describe the one job. The gate keeps its public members.
-- `LineStatusMarginBase.GetEffectiveMarginWidth` reads `GetArrangedWidth()` twice; read it once into a local.
-- `DiagnosticsGeometrySeam` carries the squiggle geometry across the bindings, while `BookmarkMargin` and `CodeActionMargin`
-  in both bindings each build their own icon geometry in a private `CreateIconGeometry`; take the icon
-  geometry through a seam too, or say why each stays.
-
-Done when each item above is done, the binding parity guards pass, and the line-status suites pass unchanged.
 
 ### EDITOR-143 - The sample host: split the workbench and name its types for their concepts
 **P4 · refactor**

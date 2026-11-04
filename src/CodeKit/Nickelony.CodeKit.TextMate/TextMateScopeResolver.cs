@@ -218,8 +218,10 @@ public sealed class TextMateScopeResolver
 	/// <param name="count">The entry count observed before the trim.</param>
 	/// <remarks>
 	/// The eviction removes an arbitrary subset rather than tracking recency, so it is an approximate trim; removing a fraction
-	/// keeps the hit rate for the sequences that stay resident, and an evicted sequence is rebuilt on its next resolve. It runs only when the entry
-	/// count reaches <see cref="MaxCacheEntryCount"/>, so the walk's cost is amortized over the inserts between trims.
+	/// keeps the hit rate for the sequences that stay resident, and an evicted sequence is rebuilt on its next resolve. A wholesale clear would
+	/// send every resident sequence back through the rule walk of a resolve, which repeats for each scope of a token's stack. No caller depends on which
+	/// sequences stay, so the dictionary's enumeration order picks them. The trim runs only when the entry count reaches
+	/// <see cref="MaxCacheEntryCount"/>, so the walk's cost is amortized over the inserts between trims.
 	/// </remarks>
 	private void TrimCache(int count)
 	{

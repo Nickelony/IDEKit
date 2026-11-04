@@ -171,19 +171,7 @@ internal static partial class MarkdownCodeBlockFactory
 		// The plan's wrap width is the border's own content width. The width is measured without reserving
 		// space for the vertical scroll bar that appears when the measured content overflows: the block
 		// scrolls in that case, so wrapped lines stay reachable and the drift is accepted.
-		double codeBlockWrapWidth = plan.WrapWidth;
-
-		double lineHeight = GetEditorLineHeight(editor);
-
-		double maxVisibleHeight = Math.Max(
-			lineHeight + CodeBlockMinimumHeightTolerance,
-			Math.Ceiling(resources.Theme.MaxVisibleCodeBlockLines * lineHeight) + CodeBlockMeasuredHeightTolerance
-		);
-
-		double measuredHeight = Math.Max(
-			lineHeight + CodeBlockMinimumHeightTolerance,
-			MeasureEditorHeight(editor, codeBlockWrapWidth, maxVisibleHeight)
-		);
+		(double maxVisibleHeight, double measuredHeight) = MeasureCodeBlock(editor, resources.Theme.MaxVisibleCodeBlockLines, plan.WrapWidth);
 
 		// The block is clamped to the visible-line limit; below the limit the editor keeps an automatic
 		// height so the layout that hosts it reports the exact height for the width it is given. The
@@ -211,6 +199,46 @@ internal static partial class MarkdownCodeBlockFactory
 			Child = editor,
 		};
 	}
+
+	/// <summary>Measures the height that clamps a code block to its visible lines and the height that its text needs at the wrap width.</summary>
+	/// <param name="editor">The editor whose text view is measured.</param>
+	/// <param name="maxVisibleLines">The number of lines the block shows before it scrolls.</param>
+	/// <param name="wrapWidth">The width the text wraps at.</param>
+	/// <returns>The clamp height and the measured text height, in device-independent units.</returns>
+	/// <remarks>
+	/// The text view of an editor that no window shows yet may not follow the editor's font, so it carries that font for the measure and
+	/// reports the line height and the extent of the shown editor.
+	/// </remarks>
+	private static (double MaxVisibleHeight, double MeasuredHeight) MeasureCodeBlock(EditorControl editor, int maxVisibleLines, double wrapWidth)
+	{
+		ApplyEditorFontToTextView(editor);
+
+		try
+		{
+			double lineHeight = GetEditorLineHeight(editor);
+
+			double maxVisibleHeight = Math.Max(
+				lineHeight + CodeBlockMinimumHeightTolerance,
+				Math.Ceiling(maxVisibleLines * lineHeight) + CodeBlockMeasuredHeightTolerance
+			);
+
+			double measuredHeight = Math.Max(lineHeight + CodeBlockMinimumHeightTolerance, MeasureEditorHeight(editor, wrapWidth, maxVisibleHeight));
+
+			return (maxVisibleHeight, measuredHeight);
+		}
+		finally
+		{
+			ClearTextViewFont(editor);
+		}
+	}
+
+	/// <summary>Gives the text view of an editor the editor's font where the text view does not follow it yet.</summary>
+	/// <param name="editor">The editor whose font the text view takes.</param>
+	private static partial void ApplyEditorFontToTextView(EditorControl editor);
+
+	/// <summary>Takes back what <see cref="ApplyEditorFontToTextView"/> gave the text view, so it follows the editor's font again.</summary>
+	/// <param name="editor">The editor whose text view is released.</param>
+	private static partial void ClearTextViewFont(EditorControl editor);
 
 	private static double GetEditorLineHeight(EditorControl editor) => GetEditorLineHeight(editor, editor.TextArea.TextView.DefaultLineHeight);
 

@@ -264,6 +264,10 @@ causes:
 - Their `*Property` fields are a `DependencyProperty` on WPF and a `StyledProperty<T>` on Avalonia, so the
   declaration site, its invalidation metadata, and the figure geometry all differ. Whatever reads the same in
   both engines sits in a shared partial half, `X.Common.cs`, in the margin's folder under `shared/Editor/`.
+- The icon geometry of `BookmarkMargin` and `CodeActionMargin` also stays in each binding's half and does not
+  go through `DiagnosticsGeometrySeam`: that seam draws the renderer's open polylines, the margins fill and
+  close their figures, and the bulb of `CodeActionMargin` sits in the `LanguageFeatures` assembly, which cannot
+  reach an internal seam of `Editor`, so a second seam would repeat the figure calls for one use.
 - **An engine window access model** (`CompletionSeam`): the code *is* the difference - WPF installs a Win32
   activation hook through `CompletionWindowInterop`, while Avalonia does nothing for activation, because the
   engine owns the popup.
