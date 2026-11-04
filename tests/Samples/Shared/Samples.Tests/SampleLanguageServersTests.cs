@@ -175,4 +175,59 @@ public sealed class SampleLanguageServersTests
 
 		Assert.AreEqual("server.exe", LuaServerArchive.Resolve("server.exe", extractionRoot));
 	}
+
+	[TestMethod]
+	public void LuaServerArchive_AfterTheFolderLosesAFolderOfFiles_RestoresThemAndKeepsTheFilesBesideThem()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		string archive = Path.Combine(directory.Path, "LuaLS.zip");
+		WriteServerArchive(archive);
+
+		string extractionRoot = Path.Combine(directory.Path, "extracted");
+		LuaServerArchive.Resolve(archive, extractionRoot);
+
+		string marker = Path.Combine(extractionRoot, "marker.txt");
+		File.WriteAllText(marker, "kept");
+
+		// A cleanup of the temporary directory removes files while the stamp stays.
+		Directory.Delete(Path.Combine(extractionRoot, "script"), recursive: true);
+
+		LuaServerArchive.Resolve(archive, extractionRoot);
+
+		Assert.AreEqual("return 'signature'", File.ReadAllText(Path.Combine(extractionRoot, "script", "core", "signature.lua")));
+		Assert.IsTrue(File.Exists(marker));
+	}
+
+	[TestMethod]
+	public void LuaServerArchive_AfterAFileOfTheFolderChangesSize_RestoresItFromTheArchive()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		string archive = Path.Combine(directory.Path, "LuaLS.zip");
+		WriteServerArchive(archive);
+
+		string extractionRoot = Path.Combine(directory.Path, "extracted");
+		LuaServerArchive.Resolve(archive, extractionRoot);
+
+		string signature = Path.Combine(extractionRoot, "script", "core", "signature.lua");
+		File.WriteAllText(signature, "cut");
+
+		LuaServerArchive.Resolve(archive, extractionRoot);
+
+		Assert.AreEqual("return 'signature'", File.ReadAllText(signature));
+	}
+
+	private static void WriteServerArchive(string archivePath)
+	{
+		string executableName = OperatingSystem.IsWindows() ? "lua-language-server.exe" : "lua-language-server";
+
+		using ZipArchive zip = ZipFile.Open(archivePath, ZipArchiveMode.Create);
+
+		foreach ((string name, string content) in new[] { ($"bin/{executableName}", "not a real server"), ("script/core/signature.lua", "return 'signature'") })
+		{
+			using StreamWriter writer = new(zip.CreateEntry(name).Open());
+			writer.Write(content);
+		}
+	}
 }

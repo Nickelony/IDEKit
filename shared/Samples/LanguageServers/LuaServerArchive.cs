@@ -6,7 +6,10 @@ namespace Nickelony.Samples;
 /// <summary>Turns the path of a LuaLS archive into the path of its executable, extracting the archive once.</summary>
 /// <remarks>
 /// The archive extracts outside the folder of the sample files, because the server indexes its workspace folder and would otherwise read
-/// its own scripts. A stamp file records which archive the folder holds, so a changed archive extracts again.
+/// its own scripts. A stamp file records which archive the folder holds, so a changed archive extracts again. The stamp cannot show that the
+/// folder is whole, because a cleanup of the temporary directory can remove files of it while the stamp stays, and a server that lacks one
+/// script rejects every request that needs it. So each call also restores the files that the archive holds and the folder lacks or holds at
+/// another size, and leaves every other file alone.
 /// </remarks>
 internal static class LuaServerArchive
 {
@@ -17,6 +20,7 @@ internal static class LuaServerArchive
 	/// <param name="path">The path of a <c>.zip</c> archive or of a server executable.</param>
 	/// <param name="extractionRoot">The folder the archive extracts into.</param>
 	/// <exception cref="FileNotFoundException">The archive holds no <c>lua-language-server</c> executable.</exception>
+	/// <exception cref="IOException">An entry of the archive names a file outside the extraction folder.</exception>
 	internal static string Resolve(string path, string extractionRoot)
 	{
 		if (!path.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
@@ -35,10 +39,41 @@ internal static class LuaServerArchive
 			ZipFile.ExtractToDirectory(archive.FullName, extractionRoot);
 			File.WriteAllText(stamp, version);
 		}
+		else
+		{
+			RestoreMissingFiles(archive.FullName, extractionRoot);
+		}
 
 		string name = OperatingSystem.IsWindows() ? "lua-language-server.exe" : "lua-language-server";
 
 		return Directory.EnumerateFiles(extractionRoot, name, SearchOption.AllDirectories).FirstOrDefault()
 			?? throw new FileNotFoundException($"The archive holds no {name}.", path);
+	}
+
+	private static void RestoreMissingFiles(string archivePath, string extractionRoot)
+	{
+		using ZipArchive archive = ZipFile.OpenRead(archivePath);
+
+		string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(extractionRoot));
+
+		foreach (ZipArchiveEntry entry in archive.Entries)
+		{
+			// An entry without a name is a folder, which exists once a file below it does.
+			if (entry.Name.Length == 0)
+				continue;
+
+			string target = Path.GetFullPath(Path.Combine(root, entry.FullName));
+
+			if (!target.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+				throw new IOException($"The archive entry {entry.FullName} names a file outside the extraction folder.");
+
+			var file = new FileInfo(target);
+
+			if (file.Exists && file.Length == entry.Length)
+				continue;
+
+			file.Directory?.Create();
+			entry.ExtractToFile(target, overwrite: true);
+		}
 	}
 }

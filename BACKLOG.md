@@ -1705,6 +1705,16 @@ or restyle it. Add an init-only member of the render options that holds the text
 
 Done when a test renders an image with no URL under the default and under the option.
 
+### EDITOR-145 - Show what the libraries log in the sample
+**P3 · feature**
+
+`SampleWorkbench.CreateAsync` takes an `ILogger` that neither sample head passes, so the warning that the provider logs when
+a language server rejects a request, such as `textDocument/signatureHelp` answered with JSON-RPC error -32603 and the
+server's traceback, reaches nobody. A user who sees no signature popup cannot tell a server fault from a slow server. Pass
+the workbench a logger that writes the warnings and errors of the libraries to the **Output** tab.
+
+Done when a sample window test finds the warning of a rejected server request in the **Output** tab.
+
 ## Nickelony.CodeKit.LanguageFeatures and Nickelony.CodeKit.LanguageFeatures.Controllers
 
 ### INTEL-1 - Snippet parser linearization
