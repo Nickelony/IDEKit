@@ -159,13 +159,13 @@ Nickelony.Lsp.Client.NegotiatedServerCapabilities.TextDocumentSyncKind.init -> v
 Nickelony.Lsp.Client.ServerOutputOptions
 Nickelony.Lsp.Client.ServerOutputOptions.<Clone>$() -> Nickelony.Lsp.Client.ServerOutputOptions!
 Nickelony.Lsp.Client.ServerOutputOptions.Equals(Nickelony.Lsp.Client.ServerOutputOptions? other) -> bool
-Nickelony.Lsp.Client.ServerOutputOptions.FrameBytesMaximum.get -> int?
-Nickelony.Lsp.Client.ServerOutputOptions.FrameBytesMaximum.init -> void
-Nickelony.Lsp.Client.ServerOutputOptions.LoggedTextCharactersMaximum.get -> int?
-Nickelony.Lsp.Client.ServerOutputOptions.LoggedTextCharactersMaximum.init -> void
+Nickelony.Lsp.Client.ServerOutputOptions.MaxFrameBytes.get -> int?
+Nickelony.Lsp.Client.ServerOutputOptions.MaxFrameBytes.init -> void
+Nickelony.Lsp.Client.ServerOutputOptions.MaxLoggedTextCharacters.get -> int?
+Nickelony.Lsp.Client.ServerOutputOptions.MaxLoggedTextCharacters.init -> void
+Nickelony.Lsp.Client.ServerOutputOptions.MaxStandardErrorLineCharacters.get -> int?
+Nickelony.Lsp.Client.ServerOutputOptions.MaxStandardErrorLineCharacters.init -> void
 Nickelony.Lsp.Client.ServerOutputOptions.ServerOutputOptions() -> void
-Nickelony.Lsp.Client.ServerOutputOptions.StandardErrorLineCharactersMaximum.get -> int?
-Nickelony.Lsp.Client.ServerOutputOptions.StandardErrorLineCharactersMaximum.init -> void
 Nickelony.Lsp.Client.SessionStartNotification
 Nickelony.Lsp.Client.SessionStartNotification.<Clone>$() -> Nickelony.Lsp.Client.SessionStartNotification!
 Nickelony.Lsp.Client.SessionStartNotification.Equals(Nickelony.Lsp.Client.SessionStartNotification? other) -> bool

@@ -418,8 +418,8 @@ Done when a large completion list is deserialized with one defaults read, covere
 
 `MarkdownHyperlinkActivator` logs the target of a hyperlink that failed to open, and `CodeActionController` logs the
 title and the command name of a code action that it did not apply, each whole. The text comes from a server answer, so
-only `ServerOutputOptions.FrameBytesMaximum` of the client limits its length, while the log lines of the client are
-cut at `ServerOutputOptions.LoggedTextCharactersMaximum`. The CodeKit packages cannot read the client options, so the
+only `ServerOutputOptions.MaxFrameBytes` of the client limits its length, while the log lines of the client are
+cut at `ServerOutputOptions.MaxLoggedTextCharacters`. The CodeKit packages cannot read the client options, so the
 bound needs an init-only option on `MarkdownRenderOptions` and on `CodeActionControllerOptions`, and the cut itself
 needs one home that `Nickelony.CodeKit.Markdown` and `Nickelony.CodeKit.LanguageFeatures.Controllers` reference.
 

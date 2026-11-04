@@ -264,9 +264,9 @@ A server decides how long its lines and its frames are, so `ServerOutputOptions`
 
 | Option | Bounds | Past the bound |
 | --- | --- | --- |
-| `StandardErrorLineCharactersMaximum` | One line of standard error | The session ends. |
-| `FrameBytesMaximum` | One frame of the protocol stream, header block and content together | The session ends. |
-| `LoggedTextCharactersMaximum` | The server text of one log line | The line is cut and states the length it cut. |
+| `MaxStandardErrorLineCharacters` | One line of standard error | The session ends. |
+| `MaxFrameBytes` | One frame of the protocol stream, header block and content together | The session ends. |
+| `MaxLoggedTextCharacters` | The server text of one log line | The line is cut and states the length it cut. |
 
 - Each option states its default, which is far above what the supported servers send, and `null` removes
   the bound.

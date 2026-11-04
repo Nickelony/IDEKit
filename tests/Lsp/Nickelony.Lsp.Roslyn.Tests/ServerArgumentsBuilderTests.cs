@@ -14,14 +14,14 @@ public sealed class ServerArgumentsBuilderTests
 	[TestMethod]
 	public void NullMaximum_EmitsTheBareAutoLoadSwitch()
 	{
-		IReadOnlyList<string> arguments = ServerArgumentsBuilder.Build(new RoslynLanguageServerOptions { AutoLoadProjectsMaximum = null });
+		IReadOnlyList<string> arguments = ServerArgumentsBuilder.Build(new RoslynLanguageServerOptions { MaxAutoLoadProjects = null });
 		Assert.AreSequenceEqual(["--stdio", "--autoLoadProjects", "--telemetryLevel", "off"], [.. arguments]);
 	}
 
 	[TestMethod]
 	public void ConfiguredMaximum_IsPassedToTheAutoLoadSwitch()
 	{
-		IReadOnlyList<string> arguments = ServerArgumentsBuilder.Build(new RoslynLanguageServerOptions { AutoLoadProjectsMaximum = 200 });
+		IReadOnlyList<string> arguments = ServerArgumentsBuilder.Build(new RoslynLanguageServerOptions { MaxAutoLoadProjects = 200 });
 		Assert.AreSequenceEqual(["--stdio", "--autoLoadProjects", "200", "--telemetryLevel", "off"], [.. arguments]);
 	}
 
@@ -30,7 +30,7 @@ public sealed class ServerArgumentsBuilderTests
 	{
 		// A zero command-line maximum is invalid (the server requires a positive value), so disabling automatic
 		// loading is expressed by omitting the switch; the initialization options then carry the explicit zero.
-		IReadOnlyList<string> arguments = ServerArgumentsBuilder.Build(new RoslynLanguageServerOptions { AutoLoadProjectsMaximum = 0 });
+		IReadOnlyList<string> arguments = ServerArgumentsBuilder.Build(new RoslynLanguageServerOptions { MaxAutoLoadProjects = 0 });
 		Assert.AreSequenceEqual(["--stdio", "--telemetryLevel", "off"], [.. arguments]);
 	}
 }

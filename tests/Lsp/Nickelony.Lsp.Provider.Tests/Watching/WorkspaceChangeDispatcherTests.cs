@@ -407,7 +407,7 @@ public sealed class WorkspaceChangeDispatcherTests
 		using var fixture = new TestHost([s_rootA, s_rootB]);
 
 		FileChange inB = Change(s_rootB, "b.test");
-		FileChange[] inA = [.. Enumerable.Range(0, WorkspaceChangeForwarder.DefaultBufferedPathLimit).Select(i => Change(s_rootA, $"a{i}.test"))];
+		FileChange[] inA = [.. Enumerable.Range(0, WorkspaceChangeForwarder.DefaultMaxBufferedPaths).Select(i => Change(s_rootA, $"a{i}.test"))];
 		FileSnapshotEntry entry = new(IsDirectory: false, LastWriteUtcTicks: 1, Length: 10, ContentFingerprint: 100);
 
 		fixture.EnsureConnectionStarted = static _ => Task.FromResult(false);

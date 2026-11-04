@@ -4,7 +4,7 @@ namespace Nickelony.Lsp.Client;
 
 /// <summary>
 /// Passes the server's output through unchanged and throws a <see cref="ServerOutputLimitException"/> as soon as a frame announces more bytes
-/// than <see cref="ServerOutputOptions.FrameBytesMaximum"/> allows, or announces its length in a form the stream cannot compare with the bound.
+/// than <see cref="ServerOutputOptions.MaxFrameBytes"/> allows, or announces its length in a form the stream cannot compare with the bound.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -16,7 +16,7 @@ namespace Nickelony.Lsp.Client;
 /// <para>
 /// The stream reads a <c>Content-Length</c> line only in the plain form of the base protocol: the name in any letter case, then digits, with
 /// spaces or tabs around them. The message handler also reads a sign and other whitespace, matches the name in one letter case only, and keeps
-/// the last of several lines. A sign, a value that is not digits, more than <see cref="LengthDigitsMaximum"/> digits after the leading zeros, a
+/// the last of several lines. A sign, a value that is not digits, more than <see cref="MaxLengthDigits"/> digits after the leading zeros, a
 /// line longer than <see cref="TrackedLineBytes"/> bytes and a second line in one header block therefore fail the session, because the stream
 /// and the handler could otherwise read two different lengths and let a larger frame through.
 /// </para>
@@ -28,12 +28,12 @@ internal sealed class FrameBoundedReadStream : Stream
 {
 	private const int TrackedLineBytes = 64;
 
-	private const int LengthDigitsMaximum = 18;
+	private const int MaxLengthDigits = 18;
 
 	private static ReadOnlySpan<byte> ContentLengthName => "content-length:"u8;
 
 	private readonly Stream _inner;
-	private readonly long _maximum;
+	private readonly long _maxFrameBytes;
 	private readonly Action<ServerOutputLimitException>? _limitExceeded;
 	private readonly byte[] _line = new byte[TrackedLineBytes];
 
@@ -50,7 +50,7 @@ internal sealed class FrameBoundedReadStream : Stream
 	internal FrameBoundedReadStream(Stream inner, int maximum, Action<ServerOutputLimitException>? limitExceeded = null)
 	{
 		_inner = inner;
-		_maximum = maximum;
+		_maxFrameBytes = maximum;
 		_limitExceeded = limitExceeded;
 	}
 
@@ -128,12 +128,12 @@ internal sealed class FrameBoundedReadStream : Stream
 			bytes = bytes[1..];
 			_headerBytes++;
 
-			if (_headerBytes > _maximum)
+			if (_headerBytes > _maxFrameBytes)
 			{
 				throw Fail(
 					string.Create(
 						CultureInfo.InvariantCulture,
-						$"The header block of a language server frame passed {_maximum} bytes without ending, which is the {nameof(ServerOutputOptions.FrameBytesMaximum)} of {nameof(ServerOutputOptions)}; the session ended. Raise the bound, or set it to null to remove it."
+						$"The header block of a language server frame passed {_maxFrameBytes} bytes without ending, which is the {nameof(ServerOutputOptions.MaxFrameBytes)} of {nameof(ServerOutputOptions)}; the session ended. Raise the bound, or set it to null to remove it."
 					)
 				);
 			}
@@ -198,13 +198,13 @@ internal sealed class FrameBoundedReadStream : Stream
 
 	private void EnsureWithinBound(long frameBytes)
 	{
-		if (frameBytes <= _maximum)
+		if (frameBytes <= _maxFrameBytes)
 			return;
 
 		throw Fail(
 			string.Create(
 				CultureInfo.InvariantCulture,
-				$"The language server announced a frame of {frameBytes} bytes, past the {nameof(ServerOutputOptions.FrameBytesMaximum)} of {_maximum} bytes in {nameof(ServerOutputOptions)}; the session ended. Raise the bound, or set it to null to remove it."
+				$"The language server announced a frame of {frameBytes} bytes, past the {nameof(ServerOutputOptions.MaxFrameBytes)} of {_maxFrameBytes} bytes in {nameof(ServerOutputOptions)}; the session ended. Raise the bound, or set it to null to remove it."
 			)
 		);
 	}
@@ -213,7 +213,7 @@ internal sealed class FrameBoundedReadStream : Stream
 		Fail(
 			string.Create(
 				CultureInfo.InvariantCulture,
-				$"The language server sent a Content-Length header {problem}, so the client cannot compare its frame with the {nameof(ServerOutputOptions.FrameBytesMaximum)} of {_maximum} bytes in {nameof(ServerOutputOptions)}; the session ended."
+				$"The language server sent a Content-Length header {problem}, so the client cannot compare its frame with the {nameof(ServerOutputOptions.MaxFrameBytes)} of {_maxFrameBytes} bytes in {nameof(ServerOutputOptions)}; the session ended."
 			)
 		);
 
@@ -250,8 +250,8 @@ internal sealed class FrameBoundedReadStream : Stream
 
 		ReadOnlySpan<byte> significant = value.TrimStart((byte)'0');
 
-		if (significant.Length > LengthDigitsMaximum)
-			throw UnreadableLength($"with more than {LengthDigitsMaximum} digits after its leading zeros");
+		if (significant.Length > MaxLengthDigits)
+			throw UnreadableLength($"with more than {MaxLengthDigits} digits after its leading zeros");
 
 		long length = 0;
 

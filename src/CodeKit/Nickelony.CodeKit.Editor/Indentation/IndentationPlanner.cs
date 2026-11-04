@@ -11,7 +11,7 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 /// without copying its text, so a binding applies them to an editor document as one batch.
 /// </para>
 /// <para>
-/// A size above <see cref="IndentationOperations.MaximumSize"/> is rejected. A plan for a snapshot that needs no change is empty.
+/// A size above <see cref="IndentationOperations.MaxSize"/> is rejected. A plan for a snapshot that needs no change is empty.
 /// </para>
 /// </remarks>
 public static class IndentationPlanner
@@ -22,7 +22,7 @@ public static class IndentationPlanner
 	/// <returns>One edit per line that has a tab in its leading whitespace, in line order.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="tabSize"/> is less than or equal to zero or greater than <see cref="IndentationOperations.MaximumSize"/>.
+	/// <paramref name="tabSize"/> is less than or equal to zero or greater than <see cref="IndentationOperations.MaxSize"/>.
 	/// </exception>
 	public static IReadOnlyList<TextIncrementalEdit> PlanToSpaces(ITextSnapshot snapshot, int tabSize)
 	{
@@ -38,7 +38,7 @@ public static class IndentationPlanner
 	/// <returns>One edit per line whose leading spaces reach a tab stop, in line order.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="tabSize"/> is less than or equal to zero or greater than <see cref="IndentationOperations.MaximumSize"/>.
+	/// <paramref name="tabSize"/> is less than or equal to zero or greater than <see cref="IndentationOperations.MaxSize"/>.
 	/// </exception>
 	public static IReadOnlyList<TextIncrementalEdit> PlanToTabs(ITextSnapshot snapshot, int tabSize)
 	{
@@ -56,7 +56,7 @@ public static class IndentationPlanner
 	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <paramref name="currentSize"/> or <paramref name="newSize"/> is less than or equal to zero or greater
-	/// than <see cref="IndentationOperations.MaximumSize"/>.
+	/// than <see cref="IndentationOperations.MaxSize"/>.
 	/// </exception>
 	/// <remarks>
 	/// A line whose leading whitespace holds a tab has no edit, and a remainder that is not a whole level is kept,

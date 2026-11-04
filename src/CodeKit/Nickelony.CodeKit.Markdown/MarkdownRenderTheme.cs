@@ -25,7 +25,7 @@ public sealed record MarkdownRenderTheme
 	/// The inclusive upper bound applied to every font size: the largest font size WPF accepts, shared by the bindings so one theme stays valid
 	/// on either engine; a larger assigned font size is rejected and a larger computed heading size is capped.
 	/// </summary>
-	public static double FontSizeUpperBound => 160000.0;
+	public static double MaxFontSize => 160000.0;
 
 	/// <summary>
 	/// The default source of the code font: concrete faces rather than a generic family, so a host with a reduced font set still renders code
@@ -232,12 +232,12 @@ public sealed record MarkdownRenderTheme
 	{
 		double fontSize = NumericValidation.FinitePositive(value, propertyName);
 
-		if (fontSize > FontSizeUpperBound)
+		if (fontSize > MaxFontSize)
 		{
 			throw new ArgumentOutOfRangeException(
 				propertyName,
 				value,
-				$"The value must not exceed {FontSizeUpperBound} (a conservative cap on the font size)."
+				$"The value must not exceed {MaxFontSize} (a conservative cap on the font size)."
 			);
 		}
 

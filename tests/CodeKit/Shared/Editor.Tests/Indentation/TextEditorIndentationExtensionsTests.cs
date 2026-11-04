@@ -495,7 +495,7 @@ public sealed class TextEditorIndentationExtensionsTests
 	[TestMethod]
 	public void DetectIndentation_ReadsOnlyTheLinesTheDetectorCaps_AndLeavesTheText()
 	{
-		string unindented = string.Concat(Enumerable.Repeat("x\n", IndentationDetector.MaximumScannedLineCount));
+		string unindented = string.Concat(Enumerable.Repeat("x\n", IndentationDetector.MaxScannedLineCount));
 		string indented = "a\n    b\n    c\n        d\n    e\n";
 
 		TextEditor late = CreateEditor(unindented + indented);

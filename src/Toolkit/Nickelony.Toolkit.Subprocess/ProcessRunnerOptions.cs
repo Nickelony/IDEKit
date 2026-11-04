@@ -45,12 +45,12 @@ public sealed record ProcessRunnerOptions
 		init => _outputDrainGracePeriod = ValidateGracePeriod(value, nameof(OutputDrainGracePeriod));
 	}
 
-	private const int DefaultMaxCapturedCharactersPerStream = 100_000_000;
+	private const int DefaultMaxCapturedCharactersPerStream = 10_000_000;
 
 	private readonly int? _maxCapturedCharactersPerStream = DefaultMaxCapturedCharactersPerStream;
 
 	/// <summary>
-	/// The maximum number of characters captured from each redirected stream; defaults to 100 million, and <see langword="null"/> captures
+	/// The maximum number of characters captured from each redirected stream; defaults to 10 million, and <see langword="null"/> captures
 	/// without a bound.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
@@ -61,7 +61,7 @@ public sealed record ProcessRunnerOptions
 	/// at most the bound, and output of exactly the bound length is not truncated.
 	/// </para>
 	/// <para>
-	/// A capture at the default holds about 200 MB of text per stream, and about twice that while the run builds its result, so a host that
+	/// A capture at the default holds about 20 MB of text per stream, and about twice that while the run builds its result, so a host that
 	/// wants less memory sets a smaller bound, and a host that runs a tool with larger output and needs all of it sets <see langword="null"/>.
 	/// Zero captures nothing and reports any output as truncated.
 	/// </para>

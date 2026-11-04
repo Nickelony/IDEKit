@@ -5,12 +5,12 @@ namespace Nickelony.Lsp.Client.Tests;
 
 public sealed partial class LanguageServerClientTests
 {
-	private const int SmallFrameBytesMaximum = 4096;
+	private const int SmallMaxFrameBytes = 4096;
 
-	private static LanguageServerClientOptions FrameBoundedOptions(int? frameBytesMaximum) =>
+	private static LanguageServerClientOptions FrameBoundedOptions(int? maxFrameBytes) =>
 		s_briefTeardownClientOptions with
 		{
-			ServerOutput = ServerOutputOptions.Default with { FrameBytesMaximum = frameBytesMaximum },
+			ServerOutput = ServerOutputOptions.Default with { MaxFrameBytes = maxFrameBytes },
 		};
 
 	[TestMethod]
@@ -23,7 +23,7 @@ public sealed partial class LanguageServerClientTests
 		await using var client = new LanguageServerClient(
 			workspaceRootDirectoryPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
-			options: FrameBoundedOptions(SmallFrameBytesMaximum),
+			options: FrameBoundedOptions(SmallMaxFrameBytes),
 			logger: logger.CreateLogger<LanguageServerClient>()
 		);
 
@@ -47,7 +47,7 @@ public sealed partial class LanguageServerClientTests
 		await WaitForRequestIdAsync(hostOutputStream).ConfigureAwait(false);
 
 		serverFrameStream.Push(
-			JsonRpcFrameTestHelpers.BuildNotification("$/hello", "{\"text\":\"" + new string('x', SmallFrameBytesMaximum) + "\"}")
+			JsonRpcFrameTestHelpers.BuildNotification("$/hello", "{\"text\":\"" + new string('x', SmallMaxFrameBytes) + "\"}")
 		);
 
 		await unavailable.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
@@ -57,10 +57,10 @@ public sealed partial class LanguageServerClientTests
 			.ConfigureAwait(false);
 
 		Assert.IsFalse(client.IsReady);
-		Assert.Contains(nameof(ServerOutputOptions.FrameBytesMaximum), DescribeChain(failure), DescribeChain(failure));
+		Assert.Contains(nameof(ServerOutputOptions.MaxFrameBytes), DescribeChain(failure), DescribeChain(failure));
 
 		Assert.Contains(
-			log => log.StartsWith("Error|", StringComparison.Ordinal) && log.Contains(nameof(ServerOutputOptions.FrameBytesMaximum), StringComparison.Ordinal),
+			log => log.StartsWith("Error|", StringComparison.Ordinal) && log.Contains(nameof(ServerOutputOptions.MaxFrameBytes), StringComparison.Ordinal),
 			logger.Logs,
 			string.Join(Environment.NewLine, logger.Logs)
 		);
@@ -71,7 +71,7 @@ public sealed partial class LanguageServerClientTests
 	{
 		var attempts = new List<ScriptedStartupAttempt>();
 
-		await using LanguageServerClient client = CreateScriptedStartupClient(attempts, FrameBoundedOptions(SmallFrameBytesMaximum));
+		await using LanguageServerClient client = CreateScriptedStartupClient(attempts, FrameBoundedOptions(SmallMaxFrameBytes));
 
 		Task<LanguageServerStartupResult> start = client.EnsureStartedAsync(CancellationToken.None);
 
@@ -83,14 +83,14 @@ public sealed partial class LanguageServerClientTests
 		int requestId = await WaitForRequestIdAsync(attempt.Recording).ConfigureAwait(false);
 
 		attempt.Responses.SetPayload(
-			JsonRpcFrameTestHelpers.BuildResultResponse(requestId, "{\"capabilities\":{},\"padding\":\"" + new string('p', 2 * SmallFrameBytesMaximum) + "\"}")
+			JsonRpcFrameTestHelpers.BuildResultResponse(requestId, "{\"capabilities\":{},\"padding\":\"" + new string('p', 2 * SmallMaxFrameBytes) + "\"}")
 		);
 
 		LanguageServerStartupResult result = await start.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.IsFalse(result.Succeeded);
 		Assert.IsInstanceOfType<ServerOutputLimitException>(result.Failure);
-		Assert.Contains(nameof(ServerOutputOptions.FrameBytesMaximum), result.Failure.Message);
+		Assert.Contains(nameof(ServerOutputOptions.MaxFrameBytes), result.Failure.Message);
 	}
 
 	[TestMethod]
@@ -105,7 +105,7 @@ public sealed partial class LanguageServerClientTests
 		await using var client = new LanguageServerClient(
 			workspaceRootDirectoryPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
-			options: FrameBoundedOptions(frameBytesMaximum: System.Text.Encoding.UTF8.GetByteCount(frame)),
+			options: FrameBoundedOptions(maxFrameBytes: System.Text.Encoding.UTF8.GetByteCount(frame)),
 			logger: logger.CreateLogger<LanguageServerClient>()
 		);
 
@@ -147,7 +147,7 @@ public sealed partial class LanguageServerClientTests
 			transport: s_exampleTransport,
 			options: s_briefTeardownClientOptions with
 			{
-				ServerOutput = ServerOutputOptions.Default with { FrameBytesMaximum = null, LoggedTextCharactersMaximum = null },
+				ServerOutput = ServerOutputOptions.Default with { MaxFrameBytes = null, MaxLoggedTextCharacters = null },
 			},
 
 			logger: logger.CreateLogger<LanguageServerClient>()
@@ -168,13 +168,13 @@ public sealed partial class LanguageServerClientTests
 		serverFrameStream.Push(
 			JsonRpcFrameTestHelpers.BuildNotification(
 				"window/logMessage",
-				"{\"type\":3,\"message\":\"" + new string('y', 3 * SmallFrameBytesMaximum) + "\"}"
+				"{\"type\":3,\"message\":\"" + new string('y', 3 * SmallMaxFrameBytes) + "\"}"
 			)
 		);
 
 		await TestPolling
 			.UntilAsync(
-				() => logger.Logs.Any(log => log.Contains(new string('y', 3 * SmallFrameBytesMaximum), StringComparison.Ordinal)),
+				() => logger.Logs.Any(log => log.Contains(new string('y', 3 * SmallMaxFrameBytes), StringComparison.Ordinal)),
 				TestPolling.DefaultTimeout,
 				"A client with no bound should read and log the whole message."
 			)

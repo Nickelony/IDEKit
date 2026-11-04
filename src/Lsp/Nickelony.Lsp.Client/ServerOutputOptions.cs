@@ -14,23 +14,23 @@ namespace Nickelony.Lsp.Client;
 /// <code>
 /// var options = LanguageServerClientOptions.Default with
 /// {
-///     ServerOutput = ServerOutputOptions.Default with { FrameBytesMaximum = 256 * 1024 * 1024 }
+///     ServerOutput = ServerOutputOptions.Default with { MaxFrameBytes = 256 * 1024 * 1024 }
 /// };
 /// </code>
 /// </example>
 public sealed record ServerOutputOptions
 {
-	private const int DefaultStandardErrorLineCharactersMaximum = 1024 * 1024;
+	private const int DefaultMaxStandardErrorLineCharacters = 1024 * 1024;
 
-	private const int DefaultFrameBytesMaximum = 64 * 1024 * 1024;
+	private const int DefaultMaxFrameBytes = 64 * 1024 * 1024;
 
-	private const int DefaultLoggedTextCharactersMaximum = 64 * 1024;
+	private const int DefaultMaxLoggedTextCharacters = 64 * 1024;
 
-	private int? _standardErrorLineCharactersMaximum = DefaultStandardErrorLineCharactersMaximum;
+	private int? _maxStandardErrorLineCharacters = DefaultMaxStandardErrorLineCharacters;
 
-	private int? _frameBytesMaximum = DefaultFrameBytesMaximum;
+	private int? _maxFrameBytes = DefaultMaxFrameBytes;
 
-	private int? _loggedTextCharactersMaximum = DefaultLoggedTextCharactersMaximum;
+	private int? _maxLoggedTextCharacters = DefaultMaxLoggedTextCharacters;
 
 	/// <summary>The options with every member at its default.</summary>
 	public static ServerOutputOptions Default { get; } = new();
@@ -41,10 +41,10 @@ public sealed record ServerOutputOptions
 	/// A server that writes more characters than this without a line break ends its session. The reader holds the line while it grows, so the
 	/// bound limits the memory one line can take.
 	/// </remarks>
-	public int? StandardErrorLineCharactersMaximum
+	public int? MaxStandardErrorLineCharacters
 	{
-		get => _standardErrorLineCharactersMaximum;
-		init => _standardErrorLineCharactersMaximum = Positive(value, nameof(StandardErrorLineCharactersMaximum));
+		get => _maxStandardErrorLineCharacters;
+		init => _maxStandardErrorLineCharacters = Positive(value, nameof(MaxStandardErrorLineCharacters));
 	}
 
 	/// <summary>The most bytes one frame of the protocol stream may hold, header block and content together; defaults to 64 MiB, and <see langword="null"/> sets no bound.</summary>
@@ -55,10 +55,10 @@ public sealed record ServerOutputOptions
 	/// ends its session too, because the client could not tell how many bytes the message handler reads. The message handler buffers a frame
 	/// whole, so the bound limits the memory one answer can take.
 	/// </remarks>
-	public int? FrameBytesMaximum
+	public int? MaxFrameBytes
 	{
-		get => _frameBytesMaximum;
-		init => _frameBytesMaximum = Positive(value, nameof(FrameBytesMaximum));
+		get => _maxFrameBytes;
+		init => _maxFrameBytes = Positive(value, nameof(MaxFrameBytes));
 	}
 
 	/// <summary>The most characters of server text one log line carries; defaults to 65,536, and <see langword="null"/> sets no bound.</summary>
@@ -67,10 +67,10 @@ public sealed record ServerOutputOptions
 	/// The server text is the message of a <c>window/logMessage</c> or <c>window/showMessage</c> notification, a line of standard error, and the
 	/// names and URIs from the server that a warning repeats. The client cuts the text at the bound and the line states the length that it cut.
 	/// </remarks>
-	public int? LoggedTextCharactersMaximum
+	public int? MaxLoggedTextCharacters
 	{
-		get => _loggedTextCharactersMaximum;
-		init => _loggedTextCharactersMaximum = Positive(value, nameof(LoggedTextCharactersMaximum));
+		get => _maxLoggedTextCharacters;
+		init => _maxLoggedTextCharacters = Positive(value, nameof(MaxLoggedTextCharacters));
 	}
 
 	private static int? Positive(int? value, string propertyName) =>

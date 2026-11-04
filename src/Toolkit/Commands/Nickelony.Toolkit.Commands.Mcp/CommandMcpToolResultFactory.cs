@@ -27,15 +27,15 @@ internal static class CommandMcpToolResultFactory
 	/// <summary>Creates the result of the call that ran a command.</summary>
 	/// <remarks>
 	/// A completed run returns its answer as JSON followed by one content block for each attachment, unless an attachment holds more bytes than
-	/// <paramref name="attachmentBytesMaximum"/>, which is an error that names the limit. Every other outcome is an error that names the outcome,
+	/// <paramref name="maxAttachmentBytes"/>, which is an error that names the limit. Every other outcome is an error that names the outcome,
 	/// so an agent tells a missing command from an unavailable one and from arguments that do not bind.
 	/// </remarks>
-	internal static CallToolResult CreateFromRun(CommandRunResult result, int? attachmentBytesMaximum)
+	internal static CallToolResult CreateFromRun(CommandRunResult result, int? maxAttachmentBytes)
 	{
 		if (result.Outcome != CommandRunOutcome.Completed)
 			return CreateError(result.Outcome.ToString(), $"{result.Message ?? "The run ended without a reason."}{HintAfter(result.Outcome)}");
 
-		if (attachmentBytesMaximum is { } maximum)
+		if (maxAttachmentBytes is { } maximum)
 		{
 			foreach (CommandAttachment attachment in result.Attachments)
 			{

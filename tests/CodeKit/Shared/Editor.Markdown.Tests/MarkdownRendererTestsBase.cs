@@ -340,7 +340,7 @@ public abstract partial class MarkdownRendererTestsBase
 
 		(double fontSize, _) = GetSingleParagraphFont(MarkdownRenderer.CreateContent("# Heading", theme));
 
-		Assert.AreEqual(MarkdownRenderTheme.FontSizeUpperBound, fontSize);
+		Assert.AreEqual(MarkdownRenderTheme.MaxFontSize, fontSize);
 	}
 
 	[TestMethod]

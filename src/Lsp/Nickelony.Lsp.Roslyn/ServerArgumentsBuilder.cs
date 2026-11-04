@@ -22,7 +22,7 @@ internal static class ServerArgumentsBuilder
 	{
 		var arguments = new List<string>(5) { StdioArgument };
 
-		int? maximum = options.AutoLoadProjectsMaximum;
+		int? maximum = options.MaxAutoLoadProjects;
 
 		if (maximum is not 0)
 		{

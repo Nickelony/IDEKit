@@ -9,7 +9,7 @@ public static class TextIncrementalEditCalculator
 	/// The largest number of lines, on either side, that <see cref="ComputeHunkEdits"/> compares; a text whose changed lines exceed it gets
 	/// the single range of <see cref="Compute"/> instead.
 	/// </summary>
-	public static int MaximumDiffLineCount => 100_000;
+	public static int MaxDiffLineCount => 100_000;
 
 	/// <summary>Computes the minimal edits that transform the old content into the new content, one per changed run of lines.</summary>
 	/// <param name="oldText">The old document content; <see langword="null"/> is treated as empty.</param>
@@ -25,7 +25,7 @@ public static class TextIncrementalEditCalculator
 	/// the edits as one batch keeps every position outside them on its text, which one edit over the whole region cannot do.
 	/// </para>
 	/// <para>
-	/// The line comparison is the bounded search of <see cref="LineDiffer"/>, and a region of more than <see cref="MaximumDiffLineCount"/> lines
+	/// The line comparison is the bounded search of <see cref="LineDiffer"/>, and a region of more than <see cref="MaxDiffLineCount"/> lines
 	/// on either side is not compared at all: it is the single range of <see cref="Compute"/>. A range never splits a CRLF or a surrogate pair.
 	/// </para>
 	/// </remarks>
@@ -58,7 +58,7 @@ public static class TextIncrementalEditCalculator
 		var oldLines = LineLayout.Create(oldRegion);
 		var newLines = LineLayout.Create(newRegion);
 
-		if (oldLines.Count > MaximumDiffLineCount || newLines.Count > MaximumDiffLineCount)
+		if (oldLines.Count > MaxDiffLineCount || newLines.Count > MaxDiffLineCount)
 			return [span];
 
 		List<TextIncrementalEdit> edits = [];

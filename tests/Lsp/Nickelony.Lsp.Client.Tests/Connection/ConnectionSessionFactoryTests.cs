@@ -25,7 +25,7 @@ public sealed class ConnectionSessionFactoryTests
 		);
 	}
 
-	private static ServerOutputOptions StandardErrorBound(int maximum) => ServerOutputOptions.Default with { StandardErrorLineCharactersMaximum = maximum };
+	private static ServerOutputOptions StandardErrorBound(int maximum) => ServerOutputOptions.Default with { MaxStandardErrorLineCharacters = maximum };
 
 	private static ClientCollaboratorTestHost HostWithStandardErrorBound(int maximum) =>
 		new(options: LanguageServerClientOptions.Default with { ServerOutput = StandardErrorBound(maximum) });
@@ -178,7 +178,7 @@ public sealed class ConnectionSessionFactoryTests
 			.ConfigureAwait(false);
 
 		Assert.AreSame(session, limitedSession);
-		Assert.Contains(nameof(ServerOutputOptions.StandardErrorLineCharactersMaximum), failure.Message);
+		Assert.Contains(nameof(ServerOutputOptions.MaxStandardErrorLineCharacters), failure.Message);
 
 		session.JsonRpc?.Dispose();
 	}
@@ -205,7 +205,7 @@ public sealed class ConnectionSessionFactoryTests
 		Assert.IsNull(host.State.ActiveSession);
 
 		Assert.Contains(
-			log => log.StartsWith("Error|", StringComparison.Ordinal) && log.Contains(nameof(ServerOutputOptions.StandardErrorLineCharactersMaximum), StringComparison.Ordinal),
+			log => log.StartsWith("Error|", StringComparison.Ordinal) && log.Contains(nameof(ServerOutputOptions.MaxStandardErrorLineCharacters), StringComparison.Ordinal),
 			logger.Logs,
 			string.Join(Environment.NewLine, logger.Logs)
 		);
@@ -219,7 +219,7 @@ public sealed class ConnectionSessionFactoryTests
 		var host = new ClientCollaboratorTestHost(
 			options: LanguageServerClientOptions.Default with
 			{
-				ServerOutput = ServerOutputOptions.Default with { FrameBytesMaximum = 100 },
+				ServerOutput = ServerOutputOptions.Default with { MaxFrameBytes = 100 },
 			}
 		);
 
@@ -230,7 +230,7 @@ public sealed class ConnectionSessionFactoryTests
 			.ThrowsExactlyAsync<ServerOutputLimitException>(async () => await handler.ReadAsync(TestContext.CancellationToken).ConfigureAwait(false))
 			.ConfigureAwait(false);
 
-		Assert.Contains(nameof(ServerOutputOptions.FrameBytesMaximum), failure.Message);
+		Assert.Contains(nameof(ServerOutputOptions.MaxFrameBytes), failure.Message);
 	}
 
 	[TestMethod]

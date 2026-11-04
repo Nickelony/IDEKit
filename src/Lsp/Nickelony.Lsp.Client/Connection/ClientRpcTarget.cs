@@ -18,7 +18,7 @@ internal sealed class ClientRpcTarget
 	private readonly IReadOnlyList<WorkspaceFolder> _workspaceFolders;
 	private readonly LanguageServerClientHooks _hooks;
 	private readonly CancellationToken _lifetimeToken;
-	private readonly int? _loggedTextMaximum;
+	private readonly int? _maxLoggedTextCharacters;
 	private readonly long _connectionGeneration;
 
 	/// <param name="context">
@@ -41,7 +41,7 @@ internal sealed class ClientRpcTarget
 		_workspaceFolders = context.WorkspaceFolders;
 		_hooks = context.Hooks;
 		_lifetimeToken = context.Lifetime.Token;
-		_loggedTextMaximum = context.ServerOutput.LoggedTextCharactersMaximum;
+		_maxLoggedTextCharacters = context.ServerOutput.MaxLoggedTextCharacters;
 		_connectionGeneration = connectionGeneration;
 	}
 
@@ -152,7 +152,7 @@ internal sealed class ClientRpcTarget
 					"Ignoring unsupported dynamic capability request '{Method}' from stale language server connection generation {Generation}. Requested capabilities: {Capabilities}",
 					method,
 					_connectionGeneration,
-					LoggedServerText.Cut(describeCapabilities(payloads), _loggedTextMaximum)
+					LoggedServerText.Cut(describeCapabilities(payloads), _maxLoggedTextCharacters)
 				);
 			}
 
@@ -165,7 +165,7 @@ internal sealed class ClientRpcTarget
 				"Ignoring unsupported dynamic capability request '{Method}' on connection generation {Generation} because the client advertises dynamicRegistration = false. Requested capabilities: {Capabilities}",
 				method,
 				_connectionGeneration,
-				LoggedServerText.Cut(describeCapabilities(payloads), _loggedTextMaximum)
+				LoggedServerText.Cut(describeCapabilities(payloads), _maxLoggedTextCharacters)
 			);
 		}
 
@@ -242,7 +242,7 @@ internal sealed class ClientRpcTarget
 		{
 			_logger.LogWarning(
 				"Dropping malformed textDocument/publishDiagnostics notification for URI '{Uri}' on connection generation {Generation}; stored diagnostics are left unchanged.",
-				LoggedServerText.Cut(parameters.Uri, _loggedTextMaximum) ?? "<none>",
+				LoggedServerText.Cut(parameters.Uri, _maxLoggedTextCharacters) ?? "<none>",
 				_connectionGeneration
 			);
 
@@ -456,7 +456,7 @@ internal sealed class ClientRpcTarget
 	/// <summary>Cuts a text the server supplied to the length that one log line carries.</summary>
 	/// <param name="text">The text to log.</param>
 	/// <returns>The text, or its cut form with a note of the cut.</returns>
-	private string? DescribeLoggedText(string text) => LoggedServerText.Cut(text, _loggedTextMaximum);
+	private string? DescribeLoggedText(string text) => LoggedServerText.Cut(text, _maxLoggedTextCharacters);
 
 	/// <summary>Logs a window message or log message notification from the language server.</summary>
 	/// <param name="method">The originating method name.</param>
@@ -468,7 +468,7 @@ internal sealed class ClientRpcTarget
 		if (string.IsNullOrWhiteSpace(messageText))
 			return;
 
-		messageText = LoggedServerText.Cut(messageText, _loggedTextMaximum);
+		messageText = LoggedServerText.Cut(messageText, _maxLoggedTextCharacters);
 
 		// A missing severity is a log message (the least intrusive protocol level); an unknown numeric
 		// value falls through to the same case.

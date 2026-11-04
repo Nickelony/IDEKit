@@ -179,10 +179,11 @@ async Task<CompletionItem> ResolveDetailAsync(CancellationToken cancellationToke
 The merged item carries no resolve callback, so a second `ResolveAsync` returns it unchanged.
 
 - A host that supersedes in-flight pipeline runs admits them on a `LatestRequestGate` of `Nickelony.Toolkit.AsyncCoordination`.
-- Item stamps (`RequestDocumentVersion`, `RequestGeneration`) keep items that outlive the pipeline, such as
-  entries of an open completion session resolved asynchronously, attributable to the document state they
-  were produced for. `WithRequestContext` rebases the stamps, and `WithoutTextEdit` drops a resolved edit
-  payload.
+- Item stamps (`RequestDocumentVersion`, a `long`, and `RequestGeneration`) are a carrier that the host owns: the
+  library never stamps or reads them. A host sets them so an item that outlives the pipeline, such as an entry
+  of an open completion session resolved asynchronously, stays attributable to the document state it was
+  produced for. `WithRequestContext` sets the stamps again on a copy, and `WithoutTextEdit` drops a resolved
+  edit payload.
 - A host that rebases an open item onto a newer document version applies both, so the commit uses the plain
   insertion text instead of an edit range captured against older text. `AdditionalTextEdits` stay on the item with
   their ranges of the older text, so the host drops such an item instead of committing it.

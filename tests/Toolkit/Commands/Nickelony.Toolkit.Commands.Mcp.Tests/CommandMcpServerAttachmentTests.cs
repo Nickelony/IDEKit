@@ -29,25 +29,25 @@ public sealed class CommandMcpServerAttachmentTests
 		);
 
 	[TestMethod]
-	public void AttachmentBytesMaximum_DefaultsToThreeMebibytes_AndAcceptsNullForNoBound()
+	public void MaxAttachmentBytes_DefaultsToThreeMebibytes_AndAcceptsNullForNoBound()
 	{
-		Assert.AreEqual(3 * Mebibyte, new CommandMcpServerOptions().AttachmentBytesMaximum);
-		Assert.IsNull(new CommandMcpServerOptions { AttachmentBytesMaximum = null }.AttachmentBytesMaximum);
-		Assert.AreEqual(1, new CommandMcpServerOptions { AttachmentBytesMaximum = 1 }.AttachmentBytesMaximum);
+		Assert.AreEqual(3 * Mebibyte, new CommandMcpServerOptions().MaxAttachmentBytes);
+		Assert.IsNull(new CommandMcpServerOptions { MaxAttachmentBytes = null }.MaxAttachmentBytes);
+		Assert.AreEqual(1, new CommandMcpServerOptions { MaxAttachmentBytes = 1 }.MaxAttachmentBytes);
 	}
 
 	[TestMethod]
 	[DataRow(0)]
 	[DataRow(-1)]
-	public void AttachmentBytesMaximum_ZeroOrNegative_Throws(int value) =>
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new CommandMcpServerOptions { AttachmentBytesMaximum = value });
+	public void MaxAttachmentBytes_ZeroOrNegative_Throws(int value) =>
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new CommandMcpServerOptions { MaxAttachmentBytes = value });
 
 	[TestMethod]
 	public async Task RunCommand_AnAttachmentOfExactlyTheLimit_IsSentAndOneByteMoreIsAToolErrorThatNamesTheLimit()
 	{
 		await using McpTestHost host = McpTestHost.Start(
 			[Attaching("at.limit", 1000), Attaching("over.limit", 1001)],
-			serverOptions: new CommandMcpServerOptions { AttachmentBytesMaximum = 1000 }
+			serverOptions: new CommandMcpServerOptions { MaxAttachmentBytes = 1000 }
 		);
 
 		McpClient client = await host.ConnectAsync();
@@ -71,7 +71,7 @@ public sealed class CommandMcpServerAttachmentTests
 	{
 		await using McpTestHost host = McpTestHost.Start(
 			[Attaching("mixed", 10, 2000, 10)],
-			serverOptions: new CommandMcpServerOptions { AttachmentBytesMaximum = 1000 }
+			serverOptions: new CommandMcpServerOptions { MaxAttachmentBytes = 1000 }
 		);
 
 		McpClient client = await host.ConnectAsync();
@@ -88,7 +88,7 @@ public sealed class CommandMcpServerAttachmentTests
 	{
 		await using McpTestHost host = McpTestHost.Start(
 			[Attaching("large", (3 * Mebibyte) + 1)],
-			serverOptions: new CommandMcpServerOptions { AttachmentBytesMaximum = null }
+			serverOptions: new CommandMcpServerOptions { MaxAttachmentBytes = null }
 		);
 
 		McpClient client = await host.ConnectAsync();
@@ -137,7 +137,7 @@ public sealed class CommandMcpServerAttachmentTests
 			}
 		);
 
-		await using McpTestHost host = McpTestHost.Start([action], serverOptions: new CommandMcpServerOptions { AttachmentBytesMaximum = 10 });
+		await using McpTestHost host = McpTestHost.Start([action], serverOptions: new CommandMcpServerOptions { MaxAttachmentBytes = 10 });
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult result = await client.CallAsync("run_command", """{"id":"big.action"}""");

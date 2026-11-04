@@ -68,7 +68,7 @@ projects without host code. A factory fault is logged and never fails the start,
 projects still serves loose files.
 
 `--autoLoadProjects` stays on the command line next to the notifications. The two share
-`AutoLoadProjectsMaximum`, the server accepts both in one session, and the switch keeps project discovery for a
+`MaxAutoLoadProjects`, the server accepts both in one session, and the switch keeps project discovery for a
 server that loads what it discovers. The [Project loading](RoslynGuide.md#project-loading) section of the guide
 owns the rules, and a file in no project keeps the reduced cross-file fidelity that the guide lists under
 [Limitations](RoslynGuide.md#limitations).

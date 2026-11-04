@@ -94,7 +94,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 		CreateFile(first.Path, "deep", "Deep.csproj");
 		CreateFile(second.Path, "Other.csproj");
 
-		var options = new RoslynLanguageServerOptions { AutoLoadProjectsMaximum = 1 };
+		var options = new RoslynLanguageServerOptions { MaxAutoLoadProjects = 1 };
 
 		SessionStartNotification notification = Assert.ContainsSingle(
 			ProjectLoadNotificationBuilder.Build(s_csharp, options, [first.Path, second.Path], CancellationToken.None)
@@ -109,7 +109,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 		using var root = new TemporaryDirectory("roslyn-disabled-");
 		CreateFile(root.Path, "App.sln");
 
-		var options = new RoslynLanguageServerOptions { AutoLoadProjectsMaximum = 0 };
+		var options = new RoslynLanguageServerOptions { MaxAutoLoadProjects = 0 };
 
 		Assert.IsEmpty(ProjectLoadNotificationBuilder.Build(s_csharp, options, [root.Path], CancellationToken.None));
 	}
@@ -137,7 +137,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 		CreateFile(root.Path, "c", "C.csproj");
 		CreateFile(root.Path, "a", "deep", "Deep.csproj");
 
-		var options = new RoslynLanguageServerOptions { AutoLoadFoldersMaximum = 3 };
+		var options = new RoslynLanguageServerOptions { MaxAutoLoadFolders = 3 };
 
 		SessionStartNotification notification = Assert.ContainsSingle(
 			ProjectLoadNotificationBuilder.Build(s_csharp, options, [root.Path], CancellationToken.None)
@@ -152,7 +152,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 		using var root = new TemporaryDirectory("roslyn-folder-cap-deep-");
 		CreateFile(root.Path, "one", "two", "three", "Deep.csproj");
 
-		var options = new RoslynLanguageServerOptions { AutoLoadFoldersMaximum = 3 };
+		var options = new RoslynLanguageServerOptions { MaxAutoLoadFolders = 3 };
 
 		Assert.IsEmpty(ProjectLoadNotificationBuilder.Build(s_csharp, options, [root.Path], CancellationToken.None));
 	}
@@ -163,7 +163,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 		using var root = new TemporaryDirectory("roslyn-folder-uncapped-");
 		string deep = CreateFile(root.Path, "one", "two", "three", "Deep.csproj");
 
-		var options = new RoslynLanguageServerOptions { AutoLoadFoldersMaximum = null };
+		var options = new RoslynLanguageServerOptions { MaxAutoLoadFolders = null };
 
 		SessionStartNotification notification = Assert.ContainsSingle(
 			ProjectLoadNotificationBuilder.Build(s_csharp, options, [root.Path], CancellationToken.None)
@@ -182,7 +182,7 @@ public sealed class ProjectLoadNotificationBuilderTests
 
 		CreateFile(second.Path, "Second.csproj");
 
-		var options = new RoslynLanguageServerOptions { AutoLoadFoldersMaximum = 1 };
+		var options = new RoslynLanguageServerOptions { MaxAutoLoadFolders = 1 };
 
 		SessionStartNotification notification = Assert.ContainsSingle(
 			ProjectLoadNotificationBuilder.Build(s_csharp, options, [first.Path, second.Path], CancellationToken.None)

@@ -25,7 +25,7 @@ namespace Nickelony.Lsp.Provider;
 /// that an operation invokes may dispose the forwarder: the release then follows the exit of that operation.
 /// </para>
 /// <para>
-/// With an overflow hook, the buffer holds at most <see cref="DefaultBufferedPathLimit"/> distinct paths. Past the limit it hands every buffered
+/// With an overflow hook, the buffer holds at most <see cref="DefaultMaxBufferedPaths"/> distinct paths. Past the limit it hands every buffered
 /// change to the hook and empties, so a prolonged outage costs one rescan of the roots that own the paths instead of a buffer that grows
 /// with every changed path.
 /// </para>
@@ -33,7 +33,7 @@ namespace Nickelony.Lsp.Provider;
 internal sealed class WorkspaceChangeForwarder : IDisposable
 {
 	/// <summary>The number of distinct buffered paths past which the buffer collapses into the overflow hook.</summary>
-	internal const int DefaultBufferedPathLimit = 10_000;
+	internal const int DefaultMaxBufferedPaths = 10_000;
 
 	// Forwarding prerequisites.
 	private readonly Func<bool> _canForwardAccessor;
@@ -42,7 +42,7 @@ internal sealed class WorkspaceChangeForwarder : IDisposable
 	private readonly Func<CancellationToken, Task<bool>> _ensureConnectionStartedAsync;
 	private readonly Action<WorkspaceChangeForwardingFailure>? _logForwardingFailure;
 	private readonly Action<IReadOnlyList<FileChange>>? _reportOverflow;
-	private readonly int _bufferedPathLimit;
+	private readonly int _maxBufferedPaths;
 
 	// Buffered changes use the shared two-coalescer component: the replay buffer holds batches that failed a
 	// dispatch attempt (they keep their original order and stay ahead of changes that arrived while the attempt was
@@ -69,7 +69,7 @@ internal sealed class WorkspaceChangeForwarder : IDisposable
 	/// <param name="options">
 	/// The provider options whose path comparison decides which paths coalesce into one change, or <see langword="null"/> for the defaults.
 	/// </param>
-	/// <param name="bufferedPathLimit">The number of distinct buffered paths past which the buffer collapses into the overflow hook.</param>
+	/// <param name="maxBufferedPaths">The number of distinct buffered paths past which the buffer collapses into the overflow hook.</param>
 	internal WorkspaceChangeForwarder(
 		Func<bool> canForwardAccessor,
 		ProviderLifetime disposal,
@@ -77,7 +77,7 @@ internal sealed class WorkspaceChangeForwarder : IDisposable
 		Action<WorkspaceChangeForwardingFailure>? logForwardingFailure = null,
 		Action<IReadOnlyList<FileChange>>? reportOverflow = null,
 		LanguageServerFeatureProviderOptions? options = null,
-		int bufferedPathLimit = DefaultBufferedPathLimit
+		int maxBufferedPaths = DefaultMaxBufferedPaths
 	)
 	{
 		_canForwardAccessor = canForwardAccessor;
@@ -85,7 +85,7 @@ internal sealed class WorkspaceChangeForwarder : IDisposable
 		_ensureConnectionStartedAsync = ensureConnectionStartedAsync;
 		_logForwardingFailure = logForwardingFailure;
 		_reportOverflow = reportOverflow;
-		_bufferedPathLimit = bufferedPathLimit;
+		_maxBufferedPaths = maxBufferedPaths;
 		_bufferedChanges = new FileChangeBuffer(options?.PathComparison);
 		_operations = new StopGate<TaskCompletionSource>(_operationsLock, stopWaitsForOperations: false);
 	}
@@ -418,7 +418,7 @@ internal sealed class WorkspaceChangeForwarder : IDisposable
 
 	private void CollapseOverLimit()
 	{
-		if (_reportOverflow is null || _bufferedChanges.Count <= _bufferedPathLimit)
+		if (_reportOverflow is null || _bufferedChanges.Count <= _maxBufferedPaths)
 			return;
 
 		// Two callers past the limit each drain a part, and the hook receives both parts, so no path escapes it.

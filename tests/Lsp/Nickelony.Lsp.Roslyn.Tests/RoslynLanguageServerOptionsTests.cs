@@ -9,51 +9,51 @@ public sealed class RoslynLanguageServerOptionsTests
 	{
 		RoslynLanguageServerOptions options = RoslynLanguageServerOptions.Default;
 
-		Assert.AreEqual(200, options.AutoLoadProjectsMaximum);
-		Assert.AreEqual(5000, options.AutoLoadFoldersMaximum);
+		Assert.AreEqual(200, options.MaxAutoLoadProjects);
+		Assert.AreEqual(5000, options.MaxAutoLoadFolders);
 		Assert.IsTrue(options.ShowCompletionItemsFromUnimportedNamespaces);
 	}
 
 	[TestMethod]
-	public void AutoLoadProjectsMaximum_AcceptsNullForNoCap() =>
-		Assert.IsNull(new RoslynLanguageServerOptions { AutoLoadProjectsMaximum = null }.AutoLoadProjectsMaximum);
+	public void MaxAutoLoadProjects_AcceptsNullForNoCap() =>
+		Assert.IsNull(new RoslynLanguageServerOptions { MaxAutoLoadProjects = null }.MaxAutoLoadProjects);
 
 	[TestMethod]
-	public void AutoLoadFoldersMaximum_RejectsZeroAndNegativeValues()
+	public void MaxAutoLoadFolders_RejectsZeroAndNegativeValues()
 	{
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new RoslynLanguageServerOptions { AutoLoadFoldersMaximum = 0 });
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new RoslynLanguageServerOptions { AutoLoadFoldersMaximum = -1 });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new RoslynLanguageServerOptions { MaxAutoLoadFolders = 0 });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new RoslynLanguageServerOptions { MaxAutoLoadFolders = -1 });
 	}
 
 	[TestMethod]
-	public void AutoLoadFoldersMaximum_AcceptsAPositiveValueAndNull()
+	public void MaxAutoLoadFolders_AcceptsAPositiveValueAndNull()
 	{
-		Assert.AreEqual(1, new RoslynLanguageServerOptions { AutoLoadFoldersMaximum = 1 }.AutoLoadFoldersMaximum);
-		Assert.IsNull(new RoslynLanguageServerOptions { AutoLoadFoldersMaximum = null }.AutoLoadFoldersMaximum);
+		Assert.AreEqual(1, new RoslynLanguageServerOptions { MaxAutoLoadFolders = 1 }.MaxAutoLoadFolders);
+		Assert.IsNull(new RoslynLanguageServerOptions { MaxAutoLoadFolders = null }.MaxAutoLoadFolders);
 	}
 
 	[TestMethod]
-	public void AutoLoadProjectsMaximum_RejectsANegativeValue() =>
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new RoslynLanguageServerOptions { AutoLoadProjectsMaximum = -1 });
+	public void MaxAutoLoadProjects_RejectsANegativeValue() =>
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new RoslynLanguageServerOptions { MaxAutoLoadProjects = -1 });
 
 	[TestMethod]
-	public void AutoLoadProjectsMaximum_AcceptsZeroAndPositiveValues()
+	public void MaxAutoLoadProjects_AcceptsZeroAndPositiveValues()
 	{
-		Assert.AreEqual(0, new RoslynLanguageServerOptions { AutoLoadProjectsMaximum = 0 }.AutoLoadProjectsMaximum);
-		Assert.AreEqual(500, new RoslynLanguageServerOptions { AutoLoadProjectsMaximum = 500 }.AutoLoadProjectsMaximum);
+		Assert.AreEqual(0, new RoslynLanguageServerOptions { MaxAutoLoadProjects = 0 }.MaxAutoLoadProjects);
+		Assert.AreEqual(500, new RoslynLanguageServerOptions { MaxAutoLoadProjects = 500 }.MaxAutoLoadProjects);
 	}
 
 	[TestMethod]
 	public void Options_CompareByValue()
 	{
 		Assert.AreEqual(
-			new RoslynLanguageServerOptions { AutoLoadProjectsMaximum = 10 },
-			new RoslynLanguageServerOptions { AutoLoadProjectsMaximum = 10 }
+			new RoslynLanguageServerOptions { MaxAutoLoadProjects = 10 },
+			new RoslynLanguageServerOptions { MaxAutoLoadProjects = 10 }
 		);
 
 		Assert.AreNotEqual(
-			new RoslynLanguageServerOptions { AutoLoadProjectsMaximum = 10 },
-			new RoslynLanguageServerOptions { AutoLoadProjectsMaximum = 11 }
+			new RoslynLanguageServerOptions { MaxAutoLoadProjects = 10 },
+			new RoslynLanguageServerOptions { MaxAutoLoadProjects = 11 }
 		);
 	}
 }

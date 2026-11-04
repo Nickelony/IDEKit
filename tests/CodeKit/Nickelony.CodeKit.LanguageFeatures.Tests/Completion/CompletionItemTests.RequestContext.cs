@@ -33,6 +33,19 @@ public sealed partial class CompletionItemTests
 	}
 
 	[TestMethod]
+	public void RequestDocumentVersion_PastTheInt32Range_IsKeptByTheInitializerAndWithRequestContext()
+	{
+		const long version = (long)int.MaxValue + 7;
+
+		var initialized = new CompletionItem("label") { RequestDocumentVersion = version };
+		CompletionItem stamped = new CompletionItem("label").WithRequestContext(version, requestGeneration: 1);
+
+		Assert.AreEqual(version, initialized.RequestDocumentVersion);
+		Assert.AreEqual(version, stamped.RequestDocumentVersion);
+		Assert.AreSame(stamped, stamped.WithRequestContext(version, requestGeneration: 1));
+	}
+
+	[TestMethod]
 	public void RequestDocumentVersion_NegativeValue_Throws() =>
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new CompletionItem("label") { RequestDocumentVersion = -1 });
 

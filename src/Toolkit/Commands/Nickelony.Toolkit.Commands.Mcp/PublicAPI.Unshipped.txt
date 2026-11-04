@@ -4,12 +4,12 @@ Nickelony.Toolkit.Commands.Mcp.CommandMcpServer
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServer.DisposeAsync() -> System.Threading.Tasks.ValueTask
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.<Clone>$() -> Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions!
-Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.AttachmentBytesMaximum.get -> int?
-Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.AttachmentBytesMaximum.init -> void
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.CommandMcpServerOptions() -> void
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.Equals(Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions? other) -> bool
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.Instructions.get -> string?
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.Instructions.init -> void
+Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.MaxAttachmentBytes.get -> int?
+Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.MaxAttachmentBytes.init -> void
 override Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.Equals(object? obj) -> bool
 override Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.GetHashCode() -> int
 override Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.ToString() -> string!

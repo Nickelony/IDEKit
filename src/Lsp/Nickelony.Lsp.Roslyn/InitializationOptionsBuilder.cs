@@ -15,11 +15,11 @@ internal static class InitializationOptionsBuilder
 	/// <returns>An anonymous or record object serialized into the initialize request's initialization options.</returns>
 	internal static object Build(RoslynLanguageServerOptions options)
 	{
-		int? maximum = options.AutoLoadProjectsMaximum;
+		int? maximum = options.MaxAutoLoadProjects;
 		return maximum is null ? new { } : new AutoLoadProjectsInitializationOptions(maximum.Value);
 	}
 
 	/// <summary>The initialization-options document that carries the automatic-project-loading maximum.</summary>
-	/// <param name="Maximum">The maximum number of auto-discovered projects, or zero to disable automatic loading.</param>
-	private sealed record AutoLoadProjectsInitializationOptions([property: JsonPropertyName("autoLoadProjects")] int Maximum);
+	/// <param name="MaxProjects">The maximum number of auto-discovered projects, or zero to disable automatic loading.</param>
+	private sealed record AutoLoadProjectsInitializationOptions([property: JsonPropertyName("autoLoadProjects")] int MaxProjects);
 }

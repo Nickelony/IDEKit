@@ -182,10 +182,10 @@ public static class LineDiffer
 	/// <summary>
 	/// Bounds the total number of search steps, line comparisons, and trimmed lines so a pathological comparison cannot run without bound.
 	/// </summary>
-	private const int MaximumWorkUnitCount = 32 * 1024 * 1024;
+	private const int MaxWorkUnitCount = 32 * 1024 * 1024;
 
 	/// <summary>Bounds the recursion depth of the refinement, keeping it within the default thread stack.</summary>
-	private const int MaximumRecursionDepth = 2048;
+	private const int MaxRecursionDepth = 2048;
 
 	// A pair of aligned slice ranges into the baseline and current line lists, so a subproblem
 	// carries the aligned ranges as one value instead of as separate parameters.
@@ -293,7 +293,7 @@ public static class LineDiffer
 		int depth
 	)
 	{
-		if (state.Work > MaximumWorkUnitCount || depth > MaximumRecursionDepth)
+		if (state.Work > MaxWorkUnitCount || depth > MaxRecursionDepth)
 			return false;
 
 		int baselineStart = slice.BaselineStart;
@@ -340,7 +340,7 @@ public static class LineDiffer
 		baselineCount -= suffix;
 		currentCount -= suffix;
 
-		if (state.Work > MaximumWorkUnitCount)
+		if (state.Work > MaxWorkUnitCount)
 			return false;
 
 		if (baselineCount == 0)
@@ -427,7 +427,7 @@ public static class LineDiffer
 		{
 			state.Work += d + 1;
 
-			if (state.Work > MaximumWorkUnitCount)
+			if (state.Work > MaxWorkUnitCount)
 			{
 				splitBaseline = 0;
 				splitCurrent = 0;

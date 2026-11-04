@@ -43,10 +43,10 @@ public sealed class ProcessRunnerOptionsTests
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new ProcessRunnerOptions { OutputDrainGracePeriod = TimeSpan.FromDays(30) });
 
 	[TestMethod]
-	public void MaxCapturedCharactersPerStream_Defaults_AreOneHundredMillionCharacters()
+	public void MaxCapturedCharactersPerStream_Defaults_AreTenMillionCharacters()
 	{
-		Assert.AreEqual(100_000_000, new ProcessRunnerOptions().MaxCapturedCharactersPerStream);
-		Assert.AreEqual(100_000_000, ProcessRunnerOptions.Default.MaxCapturedCharactersPerStream);
+		Assert.AreEqual(10_000_000, new ProcessRunnerOptions().MaxCapturedCharactersPerStream);
+		Assert.AreEqual(10_000_000, ProcessRunnerOptions.Default.MaxCapturedCharactersPerStream);
 	}
 
 	[TestMethod]

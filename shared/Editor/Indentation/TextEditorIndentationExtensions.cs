@@ -111,7 +111,7 @@ public static class TextEditorIndentationExtensions
 	/// <exception cref="ArgumentNullException"><paramref name="textEditor"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <paramref name="currentSize"/> or <paramref name="newSize"/> is less than or equal to zero or greater
-	/// than <see cref="IndentationOperations.MaximumSize"/>.
+	/// than <see cref="IndentationOperations.MaxSize"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
 	/// The editor has no document assigned, or a supplied target's content does not match the editor's document.
@@ -143,11 +143,11 @@ public static class TextEditorIndentationExtensions
 	/// <returns>What the document showed, with a flag for each half that it did not show and the default supplied.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="textEditor"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="defaultSize"/> is less than or equal to zero or greater than <see cref="IndentationOperations.MaximumSize"/>.
+	/// <paramref name="defaultSize"/> is less than or equal to zero or greater than <see cref="IndentationOperations.MaxSize"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">The editor has no document assigned.</exception>
 	/// <remarks>
-	/// The call copies the lines that <see cref="IndentationDetector"/> reads, up to <see cref="IndentationDetector.MaximumScannedLineCount"/>,
+	/// The call copies the lines that <see cref="IndentationDetector"/> reads, up to <see cref="IndentationDetector.MaxScannedLineCount"/>,
 	/// and not the rest of the document. It sets <see cref="TextEditorOptions.ConvertTabsToSpaces"/>
 	/// and <see cref="TextEditorOptions.IndentationSize"/> and leaves the text alone.
 	/// </remarks>
@@ -158,8 +158,8 @@ public static class TextEditorIndentationExtensions
 		TextDocument document = TextEditorValidation.RequireDocument(textEditor);
 
 		int end =
-			document.LineCount > IndentationDetector.MaximumScannedLineCount
-				? document.GetLineByNumber(IndentationDetector.MaximumScannedLineCount + 1).Offset
+			document.LineCount > IndentationDetector.MaxScannedLineCount
+				? document.GetLineByNumber(IndentationDetector.MaxScannedLineCount + 1).Offset
 				: document.TextLength;
 
 		IndentationDetection detection = IndentationDetector.Detect(document.GetText(0, end), defaultInsertSpaces, defaultSize);

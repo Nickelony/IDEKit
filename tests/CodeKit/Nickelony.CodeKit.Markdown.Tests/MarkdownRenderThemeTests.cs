@@ -50,7 +50,7 @@ public sealed class MarkdownRenderThemeTests
 	[TestMethod]
 	public void Theme_LargestFontSizeAtTheAcceptedLimit_IsAccepted()
 	{
-		double largestAcceptedSize = MarkdownRenderTheme.FontSizeUpperBound;
+		double largestAcceptedSize = MarkdownRenderTheme.MaxFontSize;
 
 		MarkdownRenderTheme theme = MarkdownRenderTheme.Default with { BodyFontSize = largestAcceptedSize };
 

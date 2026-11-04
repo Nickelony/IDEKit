@@ -174,7 +174,7 @@ public sealed class WhitespaceOperationsTests
 	public void ConvertIndentationToTabs_LargeTabSize_KeepsSpaces()
 	{
 		// Four spaces do not reach the largest tab stop.
-		Assert.AreEqual("    Legend= 42", WhitespaceOperations.ConvertIndentationToTabs("    Legend= 42", IndentationOperations.MaximumSize));
+		Assert.AreEqual("    Legend= 42", WhitespaceOperations.ConvertIndentationToTabs("    Legend= 42", IndentationOperations.MaxSize));
 	}
 
 	[TestMethod]
@@ -336,12 +336,12 @@ public sealed class WhitespaceOperationsTests
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => WhitespaceOperations.ResizeIndentation("code", currentSize, newSize));
 
 	[TestMethod]
-	public void MaximumSize_IsTheLimitOfTheEditorEnginesIndentationSize() => Assert.AreEqual(1000, IndentationOperations.MaximumSize);
+	public void MaxSize_IsTheLimitOfTheEditorEnginesIndentationSize() => Assert.AreEqual(1000, IndentationOperations.MaxSize);
 
 	[TestMethod]
 	public void EveryOperationWithATabSize_AcceptsTheMaximumAndRejectsOneMore()
 	{
-		int limit = IndentationOperations.MaximumSize;
+		int limit = IndentationOperations.MaxSize;
 
 		Assert.AreEqual("a", WhitespaceOperations.ConvertIndentationToTabs("a", limit));
 		Assert.AreEqual("a", WhitespaceOperations.ConvertIndentationToSpaces("a", limit));

@@ -216,7 +216,7 @@ internal sealed class CommandMcpToolSet(CommandRunner runner, Func<CommandDescri
 
 		// A query changes nothing, so it needs no turn.
 		if (descriptor.Kind == CommandKind.Query)
-			return CommandMcpToolResultFactory.CreateFromRun(await runner.RunAsync(request, cancellationToken).ConfigureAwait(false), options.AttachmentBytesMaximum);
+			return CommandMcpToolResultFactory.CreateFromRun(await runner.RunAsync(request, cancellationToken).ConfigureAwait(false), options.MaxAttachmentBytes);
 
 		try
 		{
@@ -229,7 +229,7 @@ internal sealed class CommandMcpToolSet(CommandRunner runner, Func<CommandDescri
 
 		try
 		{
-			return CommandMcpToolResultFactory.CreateFromRun(await runner.RunAsync(request, cancellationToken).ConfigureAwait(false), options.AttachmentBytesMaximum);
+			return CommandMcpToolResultFactory.CreateFromRun(await runner.RunAsync(request, cancellationToken).ConfigureAwait(false), options.MaxAttachmentBytes);
 		}
 		finally
 		{

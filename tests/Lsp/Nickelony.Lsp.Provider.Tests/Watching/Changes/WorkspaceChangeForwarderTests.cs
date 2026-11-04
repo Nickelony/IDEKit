@@ -153,7 +153,7 @@ public sealed class WorkspaceChangeForwarderTests
 			disposal: new ProviderLifetime(),
 			ensureConnectionStartedAsync: _ => Task.FromResult(startResult),
 			reportOverflow: collapsed.AddRange,
-			bufferedPathLimit: limit
+			maxBufferedPaths: limit
 		);
 
 		var dispatchRecorder = new CallbackRecorder();
@@ -197,7 +197,7 @@ public sealed class WorkspaceChangeForwarderTests
 			canForwardAccessor: () => true,
 			disposal: new ProviderLifetime(),
 			ensureConnectionStartedAsync: _ => Task.FromResult(false),
-			bufferedPathLimit: 2
+			maxBufferedPaths: 2
 		);
 
 		var dispatchRecorder = new CallbackRecorder();

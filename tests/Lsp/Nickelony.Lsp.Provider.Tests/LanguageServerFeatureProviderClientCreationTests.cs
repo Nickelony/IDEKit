@@ -113,7 +113,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	[TestMethod]
 	public void Constructor_HandsTheServerOutputBoundsOfTheProviderOptionsToTheClient()
 	{
-		ServerOutputOptions bounds = ServerOutputOptions.Default with { FrameBytesMaximum = null, LoggedTextCharactersMaximum = 123 };
+		ServerOutputOptions bounds = ServerOutputOptions.Default with { MaxFrameBytes = null, MaxLoggedTextCharacters = 123 };
 
 		using var provider = new LanguageServerFeatureProvider(
 			TestProviders.Profile,

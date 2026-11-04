@@ -23,7 +23,7 @@ namespace Nickelony.Lsp.Provider;
 internal sealed class DocumentSynchronizer
 {
 	// The number of extra attempts an open makes while a startup or restart-replay flow settles.
-	private const int OpenDeferralRetryLimit = 2;
+	private const int MaxOpenDeferralRetries = 2;
 
 	private readonly ProviderContext _context;
 	private readonly ILanguageServerClient? _client;
@@ -178,7 +178,7 @@ internal sealed class DocumentSynchronizer
 	/// Unlike an update, an open cannot be re-established by a later operation that supplies content:
 	/// the open lease the host acquired must not be dropped. When the open's slot ran while a startup or a restart replay owned the tracked records,
 	/// or while the provider had cleared its startup flag but the client was still ready, this flow retries the open while a new startup settles,
-	/// up to <see cref="OpenDeferralRetryLimit"/> retries. A retry whose start fails records the open locally for the next replay unless the client
+	/// up to <see cref="MaxOpenDeferralRetries"/> retries. A retry whose start fails records the open locally for the next replay unless the client
 	/// is ready or a replay is pending, and a connection that keeps failing leaves the open unapplied like every other failed-startup operation.
 	/// </para>
 	/// </remarks>
@@ -209,7 +209,7 @@ internal sealed class DocumentSynchronizer
 				.ConfigureAwait(false);
 
 			// The reservation stays until the last attempt, so a call the host made after this one cannot join the lane between two attempts.
-			for (int attempt = 0; attempt < OpenDeferralRetryLimit && result.Outcome == DocumentMirrorOutcome.SkippedWhileUnavailable; attempt++)
+			for (int attempt = 0; attempt < MaxOpenDeferralRetries && result.Outcome == DocumentMirrorOutcome.SkippedWhileUnavailable; attempt++)
 			{
 				bool started = await _lifecycle.TryEnsureStartedForOperationAsync(CancellationToken.None).ConfigureAwait(false);
 

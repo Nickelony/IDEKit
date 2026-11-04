@@ -6,7 +6,7 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 /// <summary>Converts between spaces and tabs in text while preserving the original line terminators.</summary>
 /// <remarks>
 /// Tab stops are computed from UTF-16 code units, so a surrogate pair counts as two columns and text containing wide or zero-width
-/// characters is approximated. When nothing converts, the original instance is returned. A size above <see cref="IndentationOperations.MaximumSize"/>
+/// characters is approximated. When nothing converts, the original instance is returned. A size above <see cref="IndentationOperations.MaxSize"/>
 /// is rejected.
 /// </remarks>
 public static class WhitespaceOperations
@@ -17,7 +17,7 @@ public static class WhitespaceOperations
 	/// <returns>The converted text.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="tabSize"/> is less than or equal to zero or greater than <see cref="IndentationOperations.MaximumSize"/>.
+	/// <paramref name="tabSize"/> is less than or equal to zero or greater than <see cref="IndentationOperations.MaxSize"/>.
 	/// </exception>
 	/// <remarks>
 	/// Only leading spaces and tabs are converted; other whitespace (a form feed, a non-breaking space) ends the indentation scan as content.
@@ -37,7 +37,7 @@ public static class WhitespaceOperations
 	/// <returns>The converted text.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="tabSize"/> is less than or equal to zero or greater than <see cref="IndentationOperations.MaximumSize"/>.
+	/// <paramref name="tabSize"/> is less than or equal to zero or greater than <see cref="IndentationOperations.MaxSize"/>.
 	/// </exception>
 	/// <remarks>
 	/// Each tab of a line's leading spaces and tabs advances to the next tab stop, so the indentation keeps its width. Whatever follows the first
@@ -60,7 +60,7 @@ public static class WhitespaceOperations
 	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <paramref name="currentSize"/> or <paramref name="newSize"/> is less than or equal to zero or greater
-	/// than <see cref="IndentationOperations.MaximumSize"/>.
+	/// than <see cref="IndentationOperations.MaxSize"/>.
 	/// </exception>
 	/// <remarks>
 	/// Only leading spaces change: a run of whole levels takes the new size, and a remainder that is not a whole level stays as it is, so an aligned
@@ -83,7 +83,7 @@ public static class WhitespaceOperations
 	/// <returns>The converted text.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="tabSize"/> is less than or equal to zero or greater than <see cref="IndentationOperations.MaximumSize"/>.
+	/// <paramref name="tabSize"/> is less than or equal to zero or greater than <see cref="IndentationOperations.MaxSize"/>.
 	/// </exception>
 	/// <remarks>
 	/// A tab after the first other character of a line expands too, including one inside a string literal, so a host that converts indentation calls

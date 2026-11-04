@@ -49,13 +49,13 @@ public sealed class MarkdownRenderPlannerTests
 	}
 
 	[TestMethod]
-	public void Plan_Heading_ExtremeScale_IsCappedAtTheFontSizeUpperBound()
+	public void Plan_Heading_ExtremeScale_IsCappedAtTheMaxFontSize()
 	{
 		MarkdownRenderTheme theme = s_theme with { HeadingFontSizeScales = [1e9] };
 
 		var plan = (MarkdownHeadingPlan)Plan(theme, new MarkdownHeading(Level: 1, Inlines: [])).Single();
 
-		Assert.AreEqual(MarkdownRenderTheme.FontSizeUpperBound, plan.FontSize);
+		Assert.AreEqual(MarkdownRenderTheme.MaxFontSize, plan.FontSize);
 	}
 
 	[TestMethod]

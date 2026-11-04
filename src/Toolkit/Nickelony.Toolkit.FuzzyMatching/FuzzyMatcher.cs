@@ -41,11 +41,11 @@ public sealed class FuzzyMatcher
 	private const int IdentityScore = 1 << 18;
 
 	// The working storage of one score lives on the stack up to these sizes and comes from the shared pool beyond them.
-	private const int StackIntLimit = 1024;
-	private const int StackCharLimit = 256;
+	private const int MaxStackInts = 1024;
+	private const int MaxStackChars = 256;
 
 	// A candidate whose score matrix would hold more cells than this does not match, so a pathological text cannot exhaust memory.
-	private const long MaximumCellCount = 1 << 22;
+	private const long MaxCellCount = 1 << 22;
 
 	private readonly FuzzyMatchMode _mode;
 	private readonly Piece[] _pieces;
@@ -370,7 +370,7 @@ public sealed class FuzzyMatcher
 		int length = labelStart + label.Length;
 
 		char[]? rented = null;
-		Span<char> text = length <= StackCharLimit ? stackalloc char[length] : (rented = ArrayPool<char>.Shared.Rent(length)).AsSpan(0, length);
+		Span<char> text = length <= MaxStackChars ? stackalloc char[length] : (rented = ArrayPool<char>.Shared.Rent(length)).AsSpan(0, length);
 
 		try
 		{
@@ -440,14 +440,14 @@ public sealed class FuzzyMatcher
 		int queryLength = piece.Text.Length;
 		int targetLength = target.Length;
 
-		if (targetLength < queryLength || (long)queryLength * targetLength > MaximumCellCount || !HoldsSubsequence(piece, target))
+		if (targetLength < queryLength || (long)queryLength * targetLength > MaxCellCount || !HoldsSubsequence(piece, target))
 			return 0;
 
 		int cellCount = queryLength * targetLength;
 		int[]? rented = null;
 
 		Span<int> storage =
-			cellCount * 2 <= StackIntLimit
+			cellCount * 2 <= MaxStackInts
 				? stackalloc int[cellCount * 2]
 				: (rented = ArrayPool<int>.Shared.Rent(cellCount * 2)).AsSpan(0, cellCount * 2);
 

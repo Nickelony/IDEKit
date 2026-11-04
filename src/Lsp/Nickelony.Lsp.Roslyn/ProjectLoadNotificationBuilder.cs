@@ -11,9 +11,9 @@ namespace Nickelony.Lsp.Roslyn;
 /// the shallower folders first.
 /// </para>
 /// <para>
-/// <see cref="RoslynLanguageServerOptions.AutoLoadProjectsMaximum"/> bounds the walk: <c>0</c> sends nothing, a positive value caps the number
+/// <see cref="RoslynLanguageServerOptions.MaxAutoLoadProjects"/> bounds the walk: <c>0</c> sends nothing, a positive value caps the number
 /// of project files across the roots, and <see langword="null"/> sends every project file found. A solution is opened whole.
-/// <see cref="RoslynLanguageServerOptions.AutoLoadFoldersMaximum"/> caps the folders the walk visits across the roots, and the walk stops at it
+/// <see cref="RoslynLanguageServerOptions.MaxAutoLoadFolders"/> caps the folders the walk visits across the roots, and the walk stops at it
 /// with the projects found so far.
 /// </para>
 /// <para>
@@ -53,7 +53,7 @@ internal static class ProjectLoadNotificationBuilder
 		CancellationToken cancellationToken
 	)
 	{
-		int? maximum = options.AutoLoadProjectsMaximum;
+		int? maximum = options.MaxAutoLoadProjects;
 
 		if (maximum is 0)
 			return [];
@@ -61,7 +61,7 @@ internal static class ProjectLoadNotificationBuilder
 		var notifications = new List<SessionStartNotification>();
 		var projectFilePaths = new List<string>();
 		var seenProjectFilePaths = new HashSet<string>(StringComparer.Ordinal);
-		var folderBudget = new FolderBudget(options.AutoLoadFoldersMaximum);
+		var folderBudget = new FolderBudget(options.MaxAutoLoadFolders);
 
 		for (int i = 0; i < workspaceRootDirectoryPaths.Count; i++)
 		{

@@ -16,7 +16,7 @@ public sealed class LoggedServerTextTests
 		string cut = LoggedServerText.Cut("abcdefghijkl", maximum: 5)!;
 
 		Assert.StartsWith("abcde [cut: 12 characters, ", cut);
-		Assert.Contains(nameof(ServerOutputOptions.LoggedTextCharactersMaximum) + " is 5]", cut);
+		Assert.Contains(nameof(ServerOutputOptions.MaxLoggedTextCharacters) + " is 5]", cut);
 		Assert.DoesNotContain("abcdef", cut);
 	}
 

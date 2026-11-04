@@ -198,7 +198,7 @@ public sealed class CommandMcpServerExposureTests
 	public void Options_TheDefaultCarriesNoInstructions()
 	{
 		Assert.IsNull(CommandMcpServerOptions.Default.Instructions);
-		Assert.AreEqual(3 * 1024 * 1024, CommandMcpServerOptions.Default.AttachmentBytesMaximum);
+		Assert.AreEqual(3 * 1024 * 1024, CommandMcpServerOptions.Default.MaxAttachmentBytes);
 		Assert.AreEqual("Room ids start at 1.", new CommandMcpServerOptions { Instructions = "Room ids start at 1." }.Instructions);
 	}
 }

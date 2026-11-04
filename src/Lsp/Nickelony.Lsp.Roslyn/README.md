@@ -31,7 +31,7 @@ string serverExecutablePath = "/home/user/.dotnet/tools/roslyn-language-server";
 
 var profile = RoslynLanguageServerProfileFactory.Create(
     RoslynLanguage.CSharp,                                   // or RoslynLanguage.VisualBasic
-    new RoslynLanguageServerOptions { AutoLoadProjectsMaximum = 20 });
+    new RoslynLanguageServerOptions { MaxAutoLoadProjects = 20 });
 
 using var provider = new LanguageServerFeatureProvider(profile, [workspaceRootDirectoryPath], serverExecutablePath);
 ```

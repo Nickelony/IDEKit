@@ -367,14 +367,14 @@ public sealed class ClientRpcTargetTests
 	[TestMethod]
 	public void LogMessage_PastTheLoggedTextBound_LogsTheCutTextAndStatesTheCut()
 	{
-		using var fixture = new TestHost(serverOutput: ServerOutputOptions.Default with { LoggedTextCharactersMaximum = 10 });
+		using var fixture = new TestHost(serverOutput: ServerOutputOptions.Default with { MaxLoggedTextCharacters = 10 });
 
 		fixture.Target.LogMessage(new WindowMessageParams(MessageType.Information, "0123456789-and-the-rest"));
 
 		Assert.Contains(
 			log =>
 				log.StartsWith("Info|[LS window/logMessage] 0123456789 [cut: 23 characters, ", StringComparison.Ordinal)
-				&& log.Contains(nameof(ServerOutputOptions.LoggedTextCharactersMaximum) + " is 10]", StringComparison.Ordinal)
+				&& log.Contains(nameof(ServerOutputOptions.MaxLoggedTextCharacters) + " is 10]", StringComparison.Ordinal)
 				&& !log.Contains("and-the-rest", StringComparison.Ordinal),
 
 			fixture.Logger.Logs,
@@ -385,7 +385,7 @@ public sealed class ClientRpcTargetTests
 	[TestMethod]
 	public void LogMessage_WithNoLoggedTextBound_LogsTheWholeText()
 	{
-		using var fixture = new TestHost(serverOutput: ServerOutputOptions.Default with { LoggedTextCharactersMaximum = null });
+		using var fixture = new TestHost(serverOutput: ServerOutputOptions.Default with { MaxLoggedTextCharacters = null });
 
 		string text = new('m', 200_000);
 
@@ -397,7 +397,7 @@ public sealed class ClientRpcTargetTests
 	[TestMethod]
 	public void RegisterCapability_PastTheLoggedTextBound_CutsTheNamesTheServerSent()
 	{
-		using var fixture = new TestHost(serverOutput: ServerOutputOptions.Default with { LoggedTextCharactersMaximum = 8 });
+		using var fixture = new TestHost(serverOutput: ServerOutputOptions.Default with { MaxLoggedTextCharacters = 8 });
 
 		fixture.Target.RegisterCapability(
 			new CapabilityRegistrationParams([new CapabilityRegistrationPayload("reg-1", "textDocument/some-very-long-method-name")])

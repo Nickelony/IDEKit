@@ -447,10 +447,10 @@ static Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingStyle.operator ==(
 static Nickelony.CodeKit.Editor.Indentation.IndentationDetection.operator !=(Nickelony.CodeKit.Editor.Indentation.IndentationDetection left, Nickelony.CodeKit.Editor.Indentation.IndentationDetection right) -> bool
 static Nickelony.CodeKit.Editor.Indentation.IndentationDetection.operator ==(Nickelony.CodeKit.Editor.Indentation.IndentationDetection left, Nickelony.CodeKit.Editor.Indentation.IndentationDetection right) -> bool
 static Nickelony.CodeKit.Editor.Indentation.IndentationDetector.Detect(System.ReadOnlySpan<char> text, bool defaultInsertSpaces, int defaultSize) -> Nickelony.CodeKit.Editor.Indentation.IndentationDetection
-static Nickelony.CodeKit.Editor.Indentation.IndentationDetector.MaximumScannedLineCount.get -> int
+static Nickelony.CodeKit.Editor.Indentation.IndentationDetector.MaxScannedLineCount.get -> int
 static Nickelony.CodeKit.Editor.Indentation.IndentationOperations.BuildIndentation(string! currentLineIndentation, string! indentationUnit, int indentLevel) -> string!
 static Nickelony.CodeKit.Editor.Indentation.IndentationOperations.CreateIndentationUnit(bool convertTabsToSpaces, int indentationSize) -> string!
-static Nickelony.CodeKit.Editor.Indentation.IndentationOperations.MaximumSize.get -> int
+static Nickelony.CodeKit.Editor.Indentation.IndentationOperations.MaxSize.get -> int
 static Nickelony.CodeKit.Editor.Indentation.IndentationOperations.TruncateIndentationByUnitLength(string! indentation, string! indentationUnit) -> string!
 static Nickelony.CodeKit.Editor.Indentation.IndentationPlanner.PlanResize(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int currentSize, int newSize) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>!
 static Nickelony.CodeKit.Editor.Indentation.IndentationPlanner.PlanToSpaces(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int tabSize) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>!

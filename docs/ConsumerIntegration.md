@@ -277,7 +277,7 @@ workspace, which executable and which answers to trust. The agent bridge of `Nic
 [its own threat model](CommandsGuide.md#threat-model).
 
 - **A workspace can supply code that runs.** Roslyn loads the projects it finds, and their analyzers and source
-  generators run in the server, so the host passes only roots its user trusts and sets `AutoLoadProjectsMaximum` to `0`
+  generators run in the server, so the host passes only roots its user trusts and sets `MaxAutoLoadProjects` to `0`
   for the rest ([Roslyn trust](RoslynGuide.md#trust)). LuaLS can load a plugin that the workspace's `.luarc.json`
   names, and the package leaves that decision to LuaLS and the user ([Lua trust](LuaGuide.md#trust)). Neither package
   can tell whether a root is trusted, so the host asks its user before it passes the root.

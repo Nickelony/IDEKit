@@ -658,7 +658,7 @@ static Nickelony.CodeKit.Markdown.MarkdownRenderPipeline.CreateContentTree<TTree
 static Nickelony.CodeKit.Markdown.MarkdownRenderPipeline.CreatePlainTextContent<TContent>(string! content, System.Func<string!, TContent>! createFallback) -> TContent
 static Nickelony.CodeKit.Markdown.MarkdownRenderTheme.Default.get -> Nickelony.CodeKit.Markdown.MarkdownRenderTheme!
 static Nickelony.CodeKit.Markdown.MarkdownRenderTheme.DefaultCodeFontFamily.get -> string!
-static Nickelony.CodeKit.Markdown.MarkdownRenderTheme.FontSizeUpperBound.get -> double
+static Nickelony.CodeKit.Markdown.MarkdownRenderTheme.MaxFontSize.get -> double
 static Nickelony.CodeKit.Markdown.MarkdownRenderTheme.operator !=(Nickelony.CodeKit.Markdown.MarkdownRenderTheme? left, Nickelony.CodeKit.Markdown.MarkdownRenderTheme? right) -> bool
 static Nickelony.CodeKit.Markdown.MarkdownRenderTheme.operator ==(Nickelony.CodeKit.Markdown.MarkdownRenderTheme? left, Nickelony.CodeKit.Markdown.MarkdownRenderTheme? right) -> bool
 static Nickelony.CodeKit.Markdown.MarkdownThickness.Below(double bottom) -> Nickelony.CodeKit.Markdown.MarkdownThickness

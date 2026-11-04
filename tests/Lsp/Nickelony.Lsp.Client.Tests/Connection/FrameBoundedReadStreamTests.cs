@@ -66,7 +66,7 @@ public sealed class FrameBoundedReadStreamTests
 			)
 			.ConfigureAwait(false);
 
-		Assert.Contains(nameof(ServerOutputOptions.FrameBytesMaximum), failure.Message);
+		Assert.Contains(nameof(ServerOutputOptions.MaxFrameBytes), failure.Message);
 		Assert.Contains((input.Length - 1).ToString(System.Globalization.CultureInfo.InvariantCulture), failure.Message);
 		Assert.AreEqual(headerLength, inner.Position, "The stream must stop at the end of the header block, before the content.");
 	}
@@ -147,7 +147,7 @@ public sealed class FrameBoundedReadStreamTests
 		ServerOutputLimitException failure = await ReadUntilItThrowsAsync(Raw(headerLine, contentBytes: 2000, filler: '\n'), maximum: 100).ConfigureAwait(false);
 
 		Assert.Contains("announced a frame of", failure.Message);
-		Assert.Contains(nameof(ServerOutputOptions.FrameBytesMaximum), failure.Message);
+		Assert.Contains(nameof(ServerOutputOptions.MaxFrameBytes), failure.Message);
 	}
 
 	[TestMethod]
@@ -167,7 +167,7 @@ public sealed class FrameBoundedReadStreamTests
 		ServerOutputLimitException failure = await ReadUntilItThrowsAsync(Raw(headerLine, contentBytes: 10, filler: '\n'), maximum: 100).ConfigureAwait(false);
 
 		Assert.Contains("not a plain run of digits", failure.Message);
-		Assert.Contains(nameof(ServerOutputOptions.FrameBytesMaximum), failure.Message);
+		Assert.Contains(nameof(ServerOutputOptions.MaxFrameBytes), failure.Message);
 		Assert.Contains("100 bytes", failure.Message);
 	}
 
@@ -180,7 +180,7 @@ public sealed class FrameBoundedReadStreamTests
 		ServerOutputLimitException failure = await ReadUntilItThrowsAsync(Raw(headerLine, contentBytes: 10, filler: '\n'), maximum: 100).ConfigureAwait(false);
 
 		Assert.Contains("more than 18 digits", failure.Message);
-		Assert.Contains(nameof(ServerOutputOptions.FrameBytesMaximum), failure.Message);
+		Assert.Contains(nameof(ServerOutputOptions.MaxFrameBytes), failure.Message);
 	}
 
 	[TestMethod]
@@ -206,7 +206,7 @@ public sealed class FrameBoundedReadStreamTests
 		ServerOutputLimitException failure = await ReadUntilItThrowsAsync(Raw(headerLine, contentBytes: 30, filler: '\n'), maximum: 1000).ConfigureAwait(false);
 
 		Assert.Contains("longer than 64 bytes", failure.Message);
-		Assert.Contains(nameof(ServerOutputOptions.FrameBytesMaximum), failure.Message);
+		Assert.Contains(nameof(ServerOutputOptions.MaxFrameBytes), failure.Message);
 	}
 
 	[TestMethod]
@@ -230,7 +230,7 @@ public sealed class FrameBoundedReadStreamTests
 		ServerOutputLimitException failure = await ReadUntilItThrowsAsync(Raw(headerLines, contentBytes: 5), maximum: 1000).ConfigureAwait(false);
 
 		Assert.Contains("repeats an earlier one", failure.Message);
-		Assert.Contains(nameof(ServerOutputOptions.FrameBytesMaximum), failure.Message);
+		Assert.Contains(nameof(ServerOutputOptions.MaxFrameBytes), failure.Message);
 	}
 
 	[TestMethod]
@@ -256,7 +256,7 @@ public sealed class FrameBoundedReadStreamTests
 		var host = new ClientCollaboratorTestHost(
 			options: LanguageServerClientOptions.Default with
 			{
-				ServerOutput = ServerOutputOptions.Default with { FrameBytesMaximum = 1000 },
+				ServerOutput = ServerOutputOptions.Default with { MaxFrameBytes = 1000 },
 			}
 		);
 
@@ -282,7 +282,7 @@ public sealed class FrameBoundedReadStreamTests
 			.ConfigureAwait(false);
 
 		Assert.Contains("header block", failure.Message);
-		Assert.Contains(nameof(ServerOutputOptions.FrameBytesMaximum), failure.Message);
+		Assert.Contains(nameof(ServerOutputOptions.MaxFrameBytes), failure.Message);
 	}
 
 	[TestMethod]

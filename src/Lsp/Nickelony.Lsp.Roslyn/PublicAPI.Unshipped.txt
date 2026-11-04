@@ -4,11 +4,11 @@ Nickelony.Lsp.Roslyn.RoslynLanguage.CSharp = 0 -> Nickelony.Lsp.Roslyn.RoslynLan
 Nickelony.Lsp.Roslyn.RoslynLanguage.VisualBasic = 1 -> Nickelony.Lsp.Roslyn.RoslynLanguage
 Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions
 Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.<Clone>$() -> Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions!
-Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.AutoLoadFoldersMaximum.get -> int?
-Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.AutoLoadFoldersMaximum.init -> void
-Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.AutoLoadProjectsMaximum.get -> int?
-Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.AutoLoadProjectsMaximum.init -> void
 Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.Equals(Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions? other) -> bool
+Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.MaxAutoLoadFolders.get -> int?
+Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.MaxAutoLoadFolders.init -> void
+Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.MaxAutoLoadProjects.get -> int?
+Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.MaxAutoLoadProjects.init -> void
 Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.RoslynLanguageServerOptions() -> void
 Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.ShowCompletionItemsFromUnimportedNamespaces.get -> bool
 Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.ShowCompletionItemsFromUnimportedNamespaces.init -> void

@@ -31,7 +31,7 @@ public sealed record LanguageServerClientOptions
 	private static readonly Func<JsonNode> s_defaultSettingsFactory = static () => new JsonObject();
 
 	/// <summary>The largest timeout that timer-based cancellation accepts (the <see cref="CancellationTokenSource"/> limit).</summary>
-	private static readonly TimeSpan s_maximumTimeout = TimeSpan.FromMilliseconds(uint.MaxValue - 1);
+	private static readonly TimeSpan s_maxTimeout = TimeSpan.FromMilliseconds(uint.MaxValue - 1);
 
 	/// <summary>The shared default options instance.</summary>
 	/// <remarks>
@@ -234,7 +234,7 @@ public sealed record LanguageServerClientOptions
 	/// <summary>The bounds on what the server can make the client buffer or log; defaults to <see cref="ServerOutputOptions.Default"/>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A host that runs a server with unusually large answers raises <see cref="ServerOutputOptions.FrameBytesMaximum"/> here, or sets it to
+	/// A host that runs a server with unusually large answers raises <see cref="ServerOutputOptions.MaxFrameBytes"/> here, or sets it to
 	/// <see langword="null"/>.
 	/// </remarks>
 	public ServerOutputOptions ServerOutput
@@ -253,12 +253,12 @@ public sealed record LanguageServerClientOptions
 
 		// Timer-based cancellation rejects delays above uint.MaxValue - 1 milliseconds; validating the same bound here
 		// keeps an oversized value from failing every startup or teardown at the platform limit instead.
-		if (value > s_maximumTimeout)
+		if (value > s_maxTimeout)
 		{
 			throw new ArgumentOutOfRangeException(
 				propertyName,
 				value,
-				$"The timeout must not exceed {s_maximumTimeout.TotalDays:F1} days, the platform limit for timer-based cancellation."
+				$"The timeout must not exceed {s_maxTimeout.TotalDays:F1} days, the platform limit for timer-based cancellation."
 			);
 		}
 

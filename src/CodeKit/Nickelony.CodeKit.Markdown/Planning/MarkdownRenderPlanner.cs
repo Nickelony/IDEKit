@@ -107,7 +107,7 @@ public static class MarkdownRenderPlanner
 			bodyFontSize: theme.BodyFontSize,
 			scales: theme.HeadingFontSizeScales,
 			level,
-			upperBound: MarkdownRenderTheme.FontSizeUpperBound
+			upperBound: MarkdownRenderTheme.MaxFontSize
 		);
 	}
 

@@ -16,7 +16,7 @@ internal sealed class DocumentRequestReleaseRunner
 {
 	// Upper bound for following a renamed record while completing its deferred close: each hop completes the close
 	// through the record's current path, and a rename beyond this bound leaves the close pending for a later release.
-	private const int PendingCloseRenameFollowLimit = 4;
+	private const int MaxPendingCloseRenameHops = 4;
 
 	private readonly ProviderContext _context;
 	private readonly DocumentTracker _documents;
@@ -104,13 +104,13 @@ internal sealed class DocumentRequestReleaseRunner
 	/// <param name="requestLease">The released lease bound to the record.</param>
 	/// <param name="releasePath">The document path whose scheduler slot the release already went through.</param>
 	/// <remarks>
-	/// The follow is bounded by <see cref="PendingCloseRenameFollowLimit"/> hops, so a record that is renamed more often than that during one release
+	/// The follow is bounded by <see cref="MaxPendingCloseRenameHops"/> hops, so a record that is renamed more often than that during one release
 	/// leaves its close pending. The pending marker is retained, so a later request release for the path completes the deferred close;
 	/// an open or an idle trim for the path clears the marker instead.
 	/// </remarks>
 	private async Task FollowRenamedDocumentCloseAsync(DocumentRequestLease requestLease, string releasePath)
 	{
-		for (int i = 0; i < PendingCloseRenameFollowLimit; i++)
+		for (int i = 0; i < MaxPendingCloseRenameHops; i++)
 		{
 			if (
 				requestLease.CurrentFilePath is not { } currentPath

@@ -101,7 +101,7 @@ public sealed class RoslynHandshakePayloadTests
 	{
 		// A null maximum defers to the launch command line, so the payload stays empty.
 		JsonElement unboundedOptions = JsonSerializer.SerializeToElement(
-			InitializationOptionsBuilder.Build(new RoslynLanguageServerOptions { AutoLoadProjectsMaximum = null })
+			InitializationOptionsBuilder.Build(new RoslynLanguageServerOptions { MaxAutoLoadProjects = null })
 		);
 
 		Assert.IsEmpty(unboundedOptions.EnumerateObject());
@@ -110,14 +110,14 @@ public sealed class RoslynHandshakePayloadTests
 		Assert.AreEqual(200, defaultOptions.GetProperty("autoLoadProjects").GetInt32());
 
 		JsonElement cappedOptions = JsonSerializer.SerializeToElement(
-			InitializationOptionsBuilder.Build(new RoslynLanguageServerOptions { AutoLoadProjectsMaximum = 20 })
+			InitializationOptionsBuilder.Build(new RoslynLanguageServerOptions { MaxAutoLoadProjects = 20 })
 		);
 
 		Assert.AreEqual(20, cappedOptions.GetProperty("autoLoadProjects").GetInt32());
 
 		// Zero disables automatic project loading for the session.
 		JsonElement disabledOptions = JsonSerializer.SerializeToElement(
-			InitializationOptionsBuilder.Build(new RoslynLanguageServerOptions { AutoLoadProjectsMaximum = 0 })
+			InitializationOptionsBuilder.Build(new RoslynLanguageServerOptions { MaxAutoLoadProjects = 0 })
 		);
 
 		Assert.AreEqual(0, disabledOptions.GetProperty("autoLoadProjects").GetInt32());
@@ -126,7 +126,7 @@ public sealed class RoslynHandshakePayloadTests
 	[TestMethod]
 	public void Profile_WiresTheLaunchArgumentsAndTheHandshakeHooksFromTheSessionOptions()
 	{
-		var sessionOptions = new RoslynLanguageServerOptions { AutoLoadProjectsMaximum = 200, ShowCompletionItemsFromUnimportedNamespaces = false };
+		var sessionOptions = new RoslynLanguageServerOptions { MaxAutoLoadProjects = 200, ShowCompletionItemsFromUnimportedNamespaces = false };
 
 		LanguageServerProfile profile = RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp, sessionOptions);
 

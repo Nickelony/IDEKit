@@ -15,13 +15,13 @@ namespace Nickelony.Lsp.Roslyn;
 /// </remarks>
 public sealed record RoslynLanguageServerOptions
 {
-	private const int DefaultAutoLoadProjectsMaximum = 200;
+	private const int DefaultMaxAutoLoadProjects = 200;
 
-	private const int DefaultAutoLoadFoldersMaximum = 5000;
+	private const int DefaultMaxAutoLoadFolders = 5000;
 
-	private int? _autoLoadProjectsMaximum = DefaultAutoLoadProjectsMaximum;
+	private int? _maxAutoLoadProjects = DefaultMaxAutoLoadProjects;
 
-	private int? _autoLoadFoldersMaximum = DefaultAutoLoadFoldersMaximum;
+	private int? _maxAutoLoadFolders = DefaultMaxAutoLoadFolders;
 
 	/// <summary>The shared default options instance.</summary>
 	/// <remarks>
@@ -38,9 +38,9 @@ public sealed record RoslynLanguageServerOptions
 	/// <c>0</c> disables automatic project loading for the session, so the profile asks the server to open no solution or project. A positive value
 	/// caps the project files across the workspace roots; a solution is opened whole. The value only applies to this session.
 	/// </remarks>
-	public int? AutoLoadProjectsMaximum
+	public int? MaxAutoLoadProjects
 	{
-		get => _autoLoadProjectsMaximum;
+		get => _maxAutoLoadProjects;
 		init
 		{
 			if (value is < 0)
@@ -52,7 +52,7 @@ public sealed record RoslynLanguageServerOptions
 				);
 			}
 
-			_autoLoadProjectsMaximum = value;
+			_maxAutoLoadProjects = value;
 		}
 	}
 
@@ -65,9 +65,9 @@ public sealed record RoslynLanguageServerOptions
 	/// The project maximum counts project files only, so without this cap a tree that holds few of them is walked in full. A walk that stops at the
 	/// cap has found the projects nearest the roots. A root that holds exactly one solution at its top level is not walked.
 	/// </remarks>
-	public int? AutoLoadFoldersMaximum
+	public int? MaxAutoLoadFolders
 	{
-		get => _autoLoadFoldersMaximum;
+		get => _maxAutoLoadFolders;
 		init
 		{
 			if (value is <= 0)
@@ -79,7 +79,7 @@ public sealed record RoslynLanguageServerOptions
 				);
 			}
 
-			_autoLoadFoldersMaximum = value;
+			_maxAutoLoadFolders = value;
 		}
 	}
 

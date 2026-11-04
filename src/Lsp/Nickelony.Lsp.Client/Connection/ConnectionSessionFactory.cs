@@ -24,7 +24,7 @@ internal sealed class ConnectionSessionFactory
 	private readonly Action<ConnectionSession> _handleProcessExited;
 	private readonly Action<ConnectionSession, JsonRpcDisconnectedEventArgs> _handleJsonRpcDisconnected;
 	private readonly Action<ConnectionSession, ServerOutputLimitException> _handleServerOutputLimit;
-	private readonly int? _frameBytesMaximum;
+	private readonly int? _maxFrameBytes;
 
 	private readonly Lazy<JsonSerializerOptions> _serializerOptions;
 
@@ -54,7 +54,7 @@ internal sealed class ConnectionSessionFactory
 		_handleProcessExited = handleProcessExited;
 		_handleJsonRpcDisconnected = handleJsonRpcDisconnected;
 		_handleServerOutputLimit = handleServerOutputLimit;
-		_frameBytesMaximum = context.ServerOutput.FrameBytesMaximum;
+		_maxFrameBytes = context.ServerOutput.MaxFrameBytes;
 		_serializerOptions = new Lazy<JsonSerializerOptions>(() => LspSerialization.ForMessages(_logger));
 	}
 
@@ -128,7 +128,7 @@ internal sealed class ConnectionSessionFactory
 	/// <remarks>
 	/// A single undecodable server frame cannot fault the connection, and the handler leaves both streams open for the connection to release.
 	/// The options are built once per client by <see cref="LspSerialization.ForMessages"/> and reused for every session. A frame past
-	/// <see cref="ServerOutputOptions.FrameBytesMaximum"/> faults the connection before the handler buffers its content.
+	/// <see cref="ServerOutputOptions.MaxFrameBytes"/> faults the connection before the handler buffers its content.
 	/// </remarks>
 	internal TolerantHeaderDelimitedMessageHandler CreateMessageHandler(
 		Stream writeStream,
@@ -139,7 +139,7 @@ internal sealed class ConnectionSessionFactory
 	{
 		var formatter = new TolerantSystemTextJsonFormatter { JsonSerializerOptions = _serializerOptions.Value };
 
-		Stream boundedReadStream = _frameBytesMaximum is { } maximum ? new FrameBoundedReadStream(readStream, maximum, limitExceeded) : readStream;
+		Stream boundedReadStream = _maxFrameBytes is { } maximum ? new FrameBoundedReadStream(readStream, maximum, limitExceeded) : readStream;
 
 		// The tolerant handler keeps one undecodable server frame (for example a "params" string) from faulting the
 		// whole connection; see its documentation for the exact recovery scope.

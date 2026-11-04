@@ -11,11 +11,11 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 /// </remarks>
 internal static class LeadingIndentation
 {
-	/// <summary>Throws when a tab size or a level size is not positive or exceeds <see cref="IndentationOperations.MaximumSize"/>.</summary>
+	/// <summary>Throws when a tab size or a level size is not positive or exceeds <see cref="IndentationOperations.MaxSize"/>.</summary>
 	internal static void ValidateSize(int size, [CallerArgumentExpression(nameof(size))] string? parameterName = null)
 	{
 		ArgumentOutOfRangeException.ThrowIfNegativeOrZero(size, parameterName);
-		ArgumentOutOfRangeException.ThrowIfGreaterThan(size, IndentationOperations.MaximumSize, parameterName);
+		ArgumentOutOfRangeException.ThrowIfGreaterThan(size, IndentationOperations.MaxSize, parameterName);
 	}
 
 	/// <summary>Returns the length of the run of spaces and tabs at the start of the line.</summary>

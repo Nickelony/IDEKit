@@ -5,7 +5,7 @@ namespace Nickelony.Lsp.Client;
 /// <summary>Reads the standard error of a language-server process into the debug log and the recent-line buffer of its session.</summary>
 /// <remarks>
 /// The session keeps the recent lines; this type only reads them and reports them when a connection failure path asks. A line past
-/// <see cref="ServerOutputOptions.StandardErrorLineCharactersMaximum"/> ends the read and is reported to the handler the caller passes.
+/// <see cref="ServerOutputOptions.MaxStandardErrorLineCharacters"/> ends the read and is reported to the handler the caller passes.
 /// </remarks>
 internal sealed class StandardErrorReader
 {
@@ -55,7 +55,7 @@ internal sealed class StandardErrorReader
 			if (process is null)
 				return;
 
-			var lines = new BoundedLineReader(process.StandardError, _serverOutput.StandardErrorLineCharactersMaximum);
+			var lines = new BoundedLineReader(process.StandardError, _serverOutput.MaxStandardErrorLineCharacters);
 
 			// Read to end-of-stream instead of checking HasExited between reads: when the process exits with lines
 			// still buffered in the pipe, those lines are the crash diagnostics the ring exists for. The loop stays
@@ -70,7 +70,7 @@ internal sealed class StandardErrorReader
 				if (!string.IsNullOrWhiteSpace(line))
 				{
 					session.RecordStandardErrorLine(line);
-					_logger.LogDebug("[LS stderr] {Line}", LoggedServerText.Cut(line, _serverOutput.LoggedTextCharactersMaximum));
+					_logger.LogDebug("[LS stderr] {Line}", LoggedServerText.Cut(line, _serverOutput.MaxLoggedTextCharacters));
 				}
 			}
 		}

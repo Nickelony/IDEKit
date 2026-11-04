@@ -157,14 +157,14 @@ public sealed class ConnectionSessionSupervisorTests
 			new JsonRpcDisconnectedEventArgs(
 				"The read failed.",
 				DisconnectedReason.StreamError,
-				new ServerOutputLimitException("The frame passed the FrameBytesMaximum of 100 bytes.")
+				new ServerOutputLimitException("The frame passed the MaxFrameBytes of 100 bytes.")
 			)
 		);
 
 		Assert.AreSequenceEqual([1], [.. host.UnavailableRaises]);
 
 		Assert.Contains(
-			static log => log.StartsWith("Error|", StringComparison.Ordinal) && log.Contains("passed the FrameBytesMaximum of 100 bytes", StringComparison.Ordinal),
+			static log => log.StartsWith("Error|", StringComparison.Ordinal) && log.Contains("passed the MaxFrameBytes of 100 bytes", StringComparison.Ordinal),
 			logger.Logs
 		);
 
@@ -178,7 +178,7 @@ public sealed class ConnectionSessionSupervisorTests
 		var host = new ClientCollaboratorTestHost(logger);
 
 		ConnectionSession session = ConnectionSessionTestHelpers.CreateSessionWithoutJsonRpc(generation: 1, process: null);
-		var failure = new ServerOutputLimitException("A standard-error line passed the StandardErrorLineCharactersMaximum of 20.");
+		var failure = new ServerOutputLimitException("A standard-error line passed the MaxStandardErrorLineCharacters of 20.");
 
 		host.MakeReady(session);
 		host.Supervisor.HandleServerOutputLimit(session, failure);
@@ -188,7 +188,7 @@ public sealed class ConnectionSessionSupervisorTests
 		Assert.AreSequenceEqual([1], [.. host.UnavailableRaises]);
 
 		Assert.Contains(
-			static log => log.StartsWith("Error|", StringComparison.Ordinal) && log.Contains("StandardErrorLineCharactersMaximum", StringComparison.Ordinal),
+			static log => log.StartsWith("Error|", StringComparison.Ordinal) && log.Contains("MaxStandardErrorLineCharacters", StringComparison.Ordinal),
 			logger.Logs
 		);
 

@@ -20,7 +20,7 @@ namespace Nickelony.Samples;
 internal sealed partial class SampleProjectDiagnostics : IDisposable
 {
 	// A file this long is not a note, so the check skips it instead of reading it on every change.
-	private const long MaximumFileLength = 1_000_000;
+	private const long MaxFileLength = 1_000_000;
 
 	// The check waits this long after the last change, so typing runs it once.
 	private static readonly TimeSpan s_settleDelay = TimeSpan.FromMilliseconds(300.0);
@@ -108,7 +108,7 @@ internal sealed partial class SampleProjectDiagnostics : IDisposable
 	{
 		try
 		{
-			return new FileInfo(path).Length <= MaximumFileLength ? File.ReadAllText(path) : null;
+			return new FileInfo(path).Length <= MaxFileLength ? File.ReadAllText(path) : null;
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{

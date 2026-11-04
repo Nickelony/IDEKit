@@ -103,10 +103,10 @@ No public member returns these lines. `ConnectionSession` is internal, so a host
 
 ### Bounds on server output
 
-`BoundedLineReader` reads the standard error, so a line that passes `StandardErrorLineCharactersMaximum` without a
+`BoundedLineReader` reads the standard error, so a line that passes `MaxStandardErrorLineCharacters` without a
 line break fails the read instead of growing one string. `ConnectionSessionFactory.CreateMessageHandler` wraps the
 read stream of the connection in a `FrameBoundedReadStream`, which tracks the header lines of each frame as the
-bytes pass and throws as soon as the announced size, header block included, passes `FrameBytesMaximum`. The message
+bytes pass and throws as soon as the announced size, header block included, passes `MaxFrameBytes`. The message
 handler has buffered the header block and one read by then, and no content. The stream reads one `Content-Length`
 line per frame, in its plain form: digits with optional spaces or tabs around them, under the name in any letter
 case. StreamJsonRpc also reads a sign and other whitespace, matches the name in one letter case only and keeps the
@@ -120,7 +120,7 @@ so a request or a startup attempt that fails with the loss of the connection rep
 `StartupCoordinator` returns it as the `Failure` of the start. A frame failure arrives at the supervisor as the
 JSON-RPC disconnect that carries it, and a line failure as `HandleServerOutputLimit`, which detaches and disposes
 the session as a disconnect does. Both log at error level. `LoggedServerText.Cut` cuts the server text of a log line
-to `LoggedTextCharactersMaximum` and appends the length it cut.
+to `MaxLoggedTextCharacters` and appends the length it cut.
 
 ### `ConnectionState`
 
@@ -709,7 +709,7 @@ provider adds the part that talks to the server:
 - A change set that arrives while forwarding is not allowed, which means no client exists or the provider is
   disposed, is dropped instead of buffered.
 - Buffered changes are replayed when the connection starts or is found healthy, never by a new dispatch.
-- A buffer that passes `WorkspaceChangeForwarder.DefaultBufferedPathLimit` distinct paths during a long outage
+- A buffer that passes `WorkspaceChangeForwarder.DefaultMaxBufferedPaths` distinct paths during a long outage
   empties into the dispatcher, which flags the root of each path.
 - The next replay starts a `RescanAsync` of each flagged root's supervisor, which forwards what the root's tracked
   snapshot lacks, so the collapse loses no change inside a root and the buffer stays bounded.

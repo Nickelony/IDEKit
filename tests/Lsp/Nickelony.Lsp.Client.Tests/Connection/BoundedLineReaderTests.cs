@@ -55,7 +55,7 @@ public sealed class BoundedLineReaderTests
 			)
 			.ConfigureAwait(false);
 
-		Assert.Contains(nameof(ServerOutputOptions.StandardErrorLineCharactersMaximum), failure.Message);
+		Assert.Contains(nameof(ServerOutputOptions.MaxStandardErrorLineCharacters), failure.Message);
 		Assert.Contains("5 characters", failure.Message);
 	}
 

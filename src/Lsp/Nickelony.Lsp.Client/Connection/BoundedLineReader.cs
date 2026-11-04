@@ -13,7 +13,7 @@ internal sealed class BoundedLineReader
 	private const int BufferLength = 4096;
 
 	private readonly TextReader _reader;
-	private readonly int? _maximum;
+	private readonly int? _maxLineCharacters;
 	private readonly char[] _buffer = new char[BufferLength];
 	private readonly StringBuilder _line = new();
 
@@ -26,7 +26,7 @@ internal sealed class BoundedLineReader
 	internal BoundedLineReader(TextReader reader, int? maximum)
 	{
 		_reader = reader;
-		_maximum = maximum;
+		_maxLineCharacters = maximum;
 	}
 
 	/// <summary>Reads the next line.</summary>
@@ -100,12 +100,12 @@ internal sealed class BoundedLineReader
 
 	private void Append(ReadOnlySpan<char> text)
 	{
-		if (_maximum is { } maximum && _line.Length + text.Length > maximum)
+		if (_maxLineCharacters is { } maximum && _line.Length + text.Length > maximum)
 		{
 			throw new ServerOutputLimitException(
 				string.Create(
 					CultureInfo.InvariantCulture,
-					$"The language server wrote more than {maximum} characters of standard error without a line break, which is the {nameof(ServerOutputOptions.StandardErrorLineCharactersMaximum)} of {nameof(ServerOutputOptions)}; the session ended. Raise the bound, or set it to null to remove it."
+					$"The language server wrote more than {maximum} characters of standard error without a line break, which is the {nameof(ServerOutputOptions.MaxStandardErrorLineCharacters)} of {nameof(ServerOutputOptions)}; the session ended. Raise the bound, or set it to null to remove it."
 				)
 			);
 		}

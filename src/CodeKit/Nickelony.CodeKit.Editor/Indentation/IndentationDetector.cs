@@ -7,7 +7,7 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 /// <para>
 /// The guess follows the one of VS Code: each line's leading whitespace is compared with the previous non-blank line's, the line pairs vote
 /// for the size of one level, and the lines indented with tabs are weighed against the lines indented with spaces. Blank lines and lines that hold
-/// only spaces and tabs are ignored, and only the first <see cref="MaximumScannedLineCount"/> lines are read.
+/// only spaces and tabs are ignored, and only the first <see cref="MaxScannedLineCount"/> lines are read.
 /// </para>
 /// <para>
 /// The style and the size are detected independently. A half the text does not show
@@ -22,10 +22,10 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 public static class IndentationDetector
 {
 	/// <summary>The number of lines at the start of a text that the detector reads.</summary>
-	public static int MaximumScannedLineCount => 10_000;
+	public static int MaxScannedLineCount => 10_000;
 
 	private const int MinimumEvidenceCount = 2;
-	private const int MaximumSize = 8;
+	private const int MaxDetectedSize = 8;
 
 	// Even sizes come first, so a tie between an even and an odd size goes to the even one.
 	private static readonly int[] s_candidateSizes = [2, 4, 6, 8, 3, 5, 7];
@@ -36,7 +36,7 @@ public static class IndentationDetector
 	/// <param name="defaultSize">The size to report when the text does not show one.</param>
 	/// <returns>The indentation of the text, with a flag for each half that the text showed.</returns>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="defaultSize"/> is less than or equal to zero or greater than <see cref="IndentationOperations.MaximumSize"/>.
+	/// <paramref name="defaultSize"/> is less than or equal to zero or greater than <see cref="IndentationOperations.MaxSize"/>.
 	/// </exception>
 	/// <remarks>
 	/// The scan reads the text in place, so it allocates nothing per line and a host can run it on every open.
@@ -48,7 +48,7 @@ public static class IndentationDetector
 		int tabIndentedLineCount = 0;
 		int spaceIndentedLineCount = 0;
 
-		Span<int> sizeVotes = stackalloc int[MaximumSize + 1];
+		Span<int> sizeVotes = stackalloc int[MaxDetectedSize + 1];
 
 		ReadOnlySpan<char> previousLine = default;
 
@@ -57,7 +57,7 @@ public static class IndentationDetector
 
 		var lines = new TextLineEnumerator(text);
 
-		while (scannedLineCount < MaximumScannedLineCount && lines.MoveNext())
+		while (scannedLineCount < MaxScannedLineCount && lines.MoveNext())
 		{
 			scannedLineCount++;
 
@@ -77,7 +77,7 @@ public static class IndentationDetector
 			if (looksLikeAlignment && !(defaultInsertSpaces && defaultSize == sizeDifference))
 				continue;
 
-			if (sizeDifference <= MaximumSize)
+			if (sizeDifference <= MaxDetectedSize)
 				sizeVotes[sizeDifference]++;
 
 			previousLine = line;

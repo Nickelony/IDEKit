@@ -256,10 +256,10 @@ public static class TextEditKernel
 	}
 
 	/// <summary>Caps the pairwise conflict issues for one batch; the cap only shapes the report, since any conflict rejects the batch.</summary>
-	private const int MaximumConflictIssueCount = 512;
+	private const int MaxConflictIssueCount = 512;
 
 	/// <summary>
-	/// Adds an issue for every conflict reported by the shared conflict detector, capped at <see cref="MaximumConflictIssueCount"/> so a pathological
+	/// Adds an issue for every conflict reported by the shared conflict detector, capped at <see cref="MaxConflictIssueCount"/> so a pathological
 	/// overlapping batch cannot produce a quadratic issue list.
 	/// </summary>
 	/// <remarks>
@@ -267,7 +267,7 @@ public static class TextEditKernel
 	/// </remarks>
 	private static void AddConflictIssues(IReadOnlyList<TextEditOperation> orderedOperations, List<TextEditPreparationIssue> issues)
 	{
-		foreach (TextEditConflict conflict in TextEditConflictDetector.FindConflictsInCandidateOrder(orderedOperations, MaximumConflictIssueCount))
+		foreach (TextEditConflict conflict in TextEditConflictDetector.FindConflictsInCandidateOrder(orderedOperations, MaxConflictIssueCount))
 		{
 			issues.Add(
 				new TextEditPreparationIssue(

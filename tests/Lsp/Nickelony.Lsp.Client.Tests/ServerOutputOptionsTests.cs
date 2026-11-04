@@ -8,9 +8,9 @@ public sealed class ServerOutputOptionsTests
 	{
 		ServerOutputOptions options = ServerOutputOptions.Default;
 
-		Assert.AreEqual(1_048_576, options.StandardErrorLineCharactersMaximum);
-		Assert.AreEqual(67_108_864, options.FrameBytesMaximum);
-		Assert.AreEqual(65_536, options.LoggedTextCharactersMaximum);
+		Assert.AreEqual(1_048_576, options.MaxStandardErrorLineCharacters);
+		Assert.AreEqual(67_108_864, options.MaxFrameBytes);
+		Assert.AreEqual(65_536, options.MaxLoggedTextCharacters);
 	}
 
 	[TestMethod]
@@ -29,14 +29,14 @@ public sealed class ServerOutputOptionsTests
 	{
 		ServerOutputOptions options = ServerOutputOptions.Default with
 		{
-			StandardErrorLineCharactersMaximum = null,
-			FrameBytesMaximum = null,
-			LoggedTextCharactersMaximum = null,
+			MaxStandardErrorLineCharacters = null,
+			MaxFrameBytes = null,
+			MaxLoggedTextCharacters = null,
 		};
 
-		Assert.IsNull(options.StandardErrorLineCharactersMaximum);
-		Assert.IsNull(options.FrameBytesMaximum);
-		Assert.IsNull(options.LoggedTextCharactersMaximum);
+		Assert.IsNull(options.MaxStandardErrorLineCharacters);
+		Assert.IsNull(options.MaxFrameBytes);
+		Assert.IsNull(options.MaxLoggedTextCharacters);
 	}
 
 	[TestMethod]
@@ -44,9 +44,9 @@ public sealed class ServerOutputOptionsTests
 	[DataRow(-1)]
 	public void EachBound_ZeroOrNegative_IsRejected(int value)
 	{
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new ServerOutputOptions { StandardErrorLineCharactersMaximum = value });
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new ServerOutputOptions { FrameBytesMaximum = value });
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new ServerOutputOptions { LoggedTextCharactersMaximum = value });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new ServerOutputOptions { MaxStandardErrorLineCharacters = value });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new ServerOutputOptions { MaxFrameBytes = value });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new ServerOutputOptions { MaxLoggedTextCharacters = value });
 	}
 
 	[TestMethod]
@@ -54,12 +54,12 @@ public sealed class ServerOutputOptionsTests
 	{
 		var options = new ServerOutputOptions
 		{
-			StandardErrorLineCharactersMaximum = 1,
-			FrameBytesMaximum = int.MaxValue,
-			LoggedTextCharactersMaximum = 1,
+			MaxStandardErrorLineCharacters = 1,
+			MaxFrameBytes = int.MaxValue,
+			MaxLoggedTextCharacters = 1,
 		};
 
-		Assert.AreEqual(1, options.StandardErrorLineCharactersMaximum);
-		Assert.AreEqual(int.MaxValue, options.FrameBytesMaximum);
+		Assert.AreEqual(1, options.MaxStandardErrorLineCharacters);
+		Assert.AreEqual(int.MaxValue, options.MaxFrameBytes);
 	}
 }

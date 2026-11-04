@@ -3,9 +3,9 @@ namespace Nickelony.Toolkit.Commands.Mcp;
 /// <summary>Carries the choices of a <see cref="CommandMcpServer"/> beyond the runner and the rule that picks the commands an agent reaches.</summary>
 public sealed record CommandMcpServerOptions
 {
-	private const int DefaultAttachmentBytesMaximum = 3 * 1024 * 1024;
+	private const int DefaultMaxAttachmentBytes = 3 * 1024 * 1024;
 
-	private int? _attachmentBytesMaximum = DefaultAttachmentBytesMaximum;
+	private int? _maxAttachmentBytes = DefaultMaxAttachmentBytes;
 
 	/// <summary>The options with every member at its default: no text of the host for the agent, and the default bound on an attachment.</summary>
 	public static CommandMcpServerOptions Default { get; } = new();
@@ -26,15 +26,15 @@ public sealed record CommandMcpServerOptions
 	/// names the limit and no attachment, and a host that bounds the bytes itself, as an image capture does, never reaches it.
 	/// </para>
 	/// </remarks>
-	public int? AttachmentBytesMaximum
+	public int? MaxAttachmentBytes
 	{
-		get => _attachmentBytesMaximum;
+		get => _maxAttachmentBytes;
 		init
 		{
 			if (value is <= 0)
 				throw new ArgumentOutOfRangeException(nameof(value), value, "The attachment maximum must be a positive byte count, or null for no bound.");
 
-			_attachmentBytesMaximum = value;
+			_maxAttachmentBytes = value;
 		}
 	}
 }

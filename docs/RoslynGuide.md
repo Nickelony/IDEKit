@@ -20,7 +20,7 @@ from one process. The handshake, the launch arguments, and the settings document
 ```csharp
 LanguageServerProfile profile = RoslynLanguageServerProfileFactory.Create(
     RoslynLanguage.CSharp,
-    new RoslynLanguageServerOptions { AutoLoadProjectsMaximum = 20 });
+    new RoslynLanguageServerOptions { MaxAutoLoadProjects = 20 });
 
 using var provider = new LanguageServerFeatureProvider(profile, [workspaceRootDirectoryPath], serverExecutablePath);
 ```
@@ -68,7 +68,7 @@ the server does not start.
 `ShowCompletionItemsFromUnimportedNamespaces` is sent as the
 `dotnet_show_completion_items_from_unimported_namespaces` setting.
 
-The initialization options carry `AutoLoadProjectsMaximum` as the `autoLoadProjects` value, and are empty
+The initialization options carry `MaxAutoLoadProjects` as the `autoLoadProjects` value, and are empty
 while it is `null`. The same maximum caps the [project loading](#project-loading). The [launch arguments](#launch-arguments) record that
 the server measured ignores that value.
 
@@ -104,9 +104,9 @@ server to load them with the notifications the C# extension of Visual Studio Cod
 - The project files of the language (`.csproj` for C#, `.vbproj` for Visual Basic) under the other roots go
   into one `project/open`. The walk skips the `bin`, `obj` and `node_modules` folders, hidden folders and
   folders whose name starts with a dot, and it visits shallower folders first.
-- `AutoLoadProjectsMaximum` caps the project files across the roots: `null` opens every one found, and `0`
+- `MaxAutoLoadProjects` caps the project files across the roots: `null` opens every one found, and `0`
   sends nothing, as it omits the switch.
-- `AutoLoadFoldersMaximum` caps the folders the walk visits across the roots, shallower folders first, and `null`
+- `MaxAutoLoadFolders` caps the folders the walk visits across the roots, shallower folders first, and `null`
   walks every folder. The project cap counts project files only, so without the folder cap a tree that holds few
   of them is walked in full. A walk that stops at the folder cap sends the projects it found, and a root that
   holds exactly one solution is not walked.
@@ -134,7 +134,7 @@ trees on one Windows machine with the algorithm of the profile gave these number
 Loading a project makes the server evaluate its MSBuild files and restore its packages, and the analyzers and
 source generators of a loaded project run in the server, so a folder can supply code that runs on load. The
 bounds limit what a folder costs, not whether it can run code. Pass only workspace roots the user has chosen to
-trust, as an editor does when it opens a folder, and set `AutoLoadProjectsMaximum` to `0` for a root that is not
+trust, as an editor does when it opens a folder, and set `MaxAutoLoadProjects` to `0` for a root that is not
 trusted: the profile then asks the server to open no solution or project and omits the launch switch.
 
 ## Settings and watch set

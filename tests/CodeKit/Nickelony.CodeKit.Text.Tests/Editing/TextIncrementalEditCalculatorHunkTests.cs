@@ -123,7 +123,7 @@ public sealed class TextIncrementalEditCalculatorHunkTests
 	[TestMethod]
 	public void ComputeHunkEdits_ARegionBeyondTheBound_IsTheSingleRangeOfCompute()
 	{
-		string oldText = string.Concat(Enumerable.Repeat("x\r\n", TextIncrementalEditCalculator.MaximumDiffLineCount + 1));
+		string oldText = string.Concat(Enumerable.Repeat("x\r\n", TextIncrementalEditCalculator.MaxDiffLineCount + 1));
 		string newText = oldText.Replace("\r\n", "\n", StringComparison.Ordinal);
 
 		IReadOnlyList<TextIncrementalEdit> edits = TextIncrementalEditCalculator.ComputeHunkEdits(oldText, newText);

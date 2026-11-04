@@ -67,7 +67,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 		string filePath = session.WriteSource(TypeAndSyntaxErrorSource);
 
 		// A zero maximum omits the switch, which the server rejects as a value, and sends no project to open.
-		var options = new RoslynLanguageServerOptions { AutoLoadProjectsMaximum = 0 };
+		var options = new RoslynLanguageServerOptions { MaxAutoLoadProjects = 0 };
 
 		using var provider = new LanguageServerFeatureProvider(
 			profile: RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp, options),

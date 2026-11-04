@@ -64,7 +64,7 @@ Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.Kind.init -> void
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.Label.get -> string!
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.Priority.get -> double
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.Priority.init -> void
-Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.RequestDocumentVersion.get -> int?
+Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.RequestDocumentVersion.get -> long?
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.RequestDocumentVersion.init -> void
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.RequestGeneration.get -> int?
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.RequestGeneration.init -> void
@@ -77,7 +77,7 @@ Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.Tags.get -> System.
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.Tags.init -> void
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.TextEdit.get -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionTextEdit?
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.TextEdit.init -> void
-Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.WithRequestContext(int requestDocumentVersion, int requestGeneration) -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!
+Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.WithRequestContext(long requestDocumentVersion, int requestGeneration) -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.WithResolveCallback(System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!>!>! resolveAsync) -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.WithResolvedContent(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem! resolvedItem) -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!
 Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem.WithoutTextEdit() -> Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!
