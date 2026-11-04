@@ -10,8 +10,12 @@ namespace Nickelony.Lsp.Client;
 /// </para>
 /// <para>
 /// <see cref="None"/> is the snapshot of a client with no negotiated session, before initialization completes and after the connection is detached
-/// or becomes unavailable. A capability the server did not advertise reads <see langword="false"/> like one that is not negotiated yet. The legend,
-/// trigger-character and command lists are read-only snapshots, and record equality compares them by reference.
+/// or becomes unavailable. A capability the server did not advertise reads <see langword="false"/> like one that is not negotiated yet.
+/// </para>
+/// <para>
+/// Equality compares every member by content, and the legend, trigger-character and command lists element by element in order, so the snapshots of
+/// two sessions that negotiated the same capabilities are equal. A reader that captured a snapshot compares it with a later read to learn
+/// whether the negotiated state changed.
 /// </para>
 /// </remarks>
 public sealed record NegotiatedServerCapabilities
@@ -121,4 +125,86 @@ public sealed record NegotiatedServerCapabilities
 
 	/// <summary>Indicates whether the server supports pull diagnostics (<c>textDocument/diagnostic</c>).</summary>
 	public bool SupportsPullDiagnostics { get; init; }
+
+	/// <summary>Determines whether the other snapshot holds the same negotiated state.</summary>
+	/// <param name="other">The snapshot to compare with.</param>
+	/// <returns>
+	/// <see langword="true"/> when every flag and the synchronization mode are equal and each list holds equal strings in the same order;
+	/// otherwise, <see langword="false"/>.
+	/// </returns>
+	public bool Equals(NegotiatedServerCapabilities? other)
+	{
+		if (other is null)
+			return false;
+
+		if (ReferenceEquals(this, other))
+			return true;
+
+		return TextDocumentSyncKind == other.TextDocumentSyncKind
+			&& SupportsDidOpenClose == other.SupportsDidOpenClose
+			&& SupportsDidSave == other.SupportsDidSave
+			&& DidSaveIncludesText == other.DidSaveIncludesText
+			&& SemanticTokenTypes.SequenceEqual(other.SemanticTokenTypes)
+			&& SemanticTokenModifiers.SequenceEqual(other.SemanticTokenModifiers)
+			&& SupportsCompletionResolve == other.SupportsCompletionResolve
+			&& CompletionTriggerCharacters.SequenceEqual(other.CompletionTriggerCharacters)
+			&& SupportsDocumentSymbols == other.SupportsDocumentSymbols
+			&& SupportsWorkspaceSymbols == other.SupportsWorkspaceSymbols
+			&& SupportsWorkspaceSymbolResolve == other.SupportsWorkspaceSymbolResolve
+			&& SupportsCodeActions == other.SupportsCodeActions
+			&& SupportsCodeActionResolve == other.SupportsCodeActionResolve
+			&& ExecuteCommands.SequenceEqual(other.ExecuteCommands)
+			&& SupportsReferences == other.SupportsReferences
+			&& SupportsRename == other.SupportsRename
+			&& SupportsFormatting == other.SupportsFormatting
+			&& SupportsHover == other.SupportsHover
+			&& SupportsDefinition == other.SupportsDefinition
+			&& SupportsSignatureHelp == other.SupportsSignatureHelp
+			&& SignatureHelpTriggerCharacters.SequenceEqual(other.SignatureHelpTriggerCharacters)
+			&& SignatureHelpRetriggerCharacters.SequenceEqual(other.SignatureHelpRetriggerCharacters)
+			&& SupportsSemanticTokensFull == other.SupportsSemanticTokensFull
+			&& SupportsPullDiagnostics == other.SupportsPullDiagnostics;
+	}
+
+	/// <inheritdoc/>
+	public override int GetHashCode()
+	{
+		var hash = new HashCode();
+
+		hash.Add(TextDocumentSyncKind);
+		hash.Add(SupportsDidOpenClose);
+		hash.Add(SupportsDidSave);
+		hash.Add(DidSaveIncludesText);
+		AddItems(ref hash, SemanticTokenTypes);
+		AddItems(ref hash, SemanticTokenModifiers);
+		hash.Add(SupportsCompletionResolve);
+		AddItems(ref hash, CompletionTriggerCharacters);
+		hash.Add(SupportsDocumentSymbols);
+		hash.Add(SupportsWorkspaceSymbols);
+		hash.Add(SupportsWorkspaceSymbolResolve);
+		hash.Add(SupportsCodeActions);
+		hash.Add(SupportsCodeActionResolve);
+		AddItems(ref hash, ExecuteCommands);
+		hash.Add(SupportsReferences);
+		hash.Add(SupportsRename);
+		hash.Add(SupportsFormatting);
+		hash.Add(SupportsHover);
+		hash.Add(SupportsDefinition);
+		hash.Add(SupportsSignatureHelp);
+		AddItems(ref hash, SignatureHelpTriggerCharacters);
+		AddItems(ref hash, SignatureHelpRetriggerCharacters);
+		hash.Add(SupportsSemanticTokensFull);
+		hash.Add(SupportsPullDiagnostics);
+
+		return hash.ToHashCode();
+	}
+
+	// The count goes in first so that the boundary between two lists changes the code.
+	private static void AddItems(ref HashCode hash, IReadOnlyList<string> items)
+	{
+		hash.Add(items.Count);
+
+		foreach (string item in items)
+			hash.Add(item);
+	}
 }

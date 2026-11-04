@@ -102,7 +102,8 @@ The
 [`Capabilities`](https://github.com/Nickelony/Toolkit/blob/main/src/Lsp/Nickelony.Lsp.Provider.Abstractions/ILanguageServerCapabilitiesSource.cs)
 snapshot reports the negotiated state of the current session, and every flag is `false` before the first
 successful lazy start. A read returns the whole snapshot, so a host that combines several flags never reads half
-of an update.
+of an update. Two snapshots compare equal when every flag and each trigger-character list match, so a host that kept
+the last snapshot compares it with the reread one to skip work when nothing changed.
 
 Do not make a flag check the only path to a request: issue the request when its documented fallback is
 acceptable, or trigger startup through a lifecycle member such as `OpenDocument`, then reread `Capabilities`

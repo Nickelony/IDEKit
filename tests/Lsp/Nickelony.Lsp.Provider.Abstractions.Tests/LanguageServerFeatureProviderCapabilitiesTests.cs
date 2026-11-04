@@ -75,4 +75,91 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 		Assert.AreNotEqual(withTriggers, withTriggers with { SignatureHelpRetriggerCharacters = [";"] });
 		Assert.AreNotEqual(withTriggers, s_everything);
 	}
+
+	[TestMethod]
+	public void Equality_ComparesTriggerCharacterListsByContent()
+	{
+		LanguageServerFeatureProviderCapabilities first = s_everything with
+		{
+			CompletionTriggerCharacters = [".", ":"],
+			SignatureHelpTriggerCharacters = ["("],
+			SignatureHelpRetriggerCharacters = [","],
+		};
+
+		LanguageServerFeatureProviderCapabilities second = new()
+		{
+			SupportsHover = true,
+			SupportsDefinition = true,
+			SupportsSignatureHelp = true,
+			SupportsReferences = true,
+			SupportsRename = true,
+			CompletionTriggerCharacters = new List<string> { ".", ":" },
+			SignatureHelpTriggerCharacters = new[] { "(" },
+			SignatureHelpRetriggerCharacters = new List<string> { "," },
+		};
+
+		Assert.AreNotSame(first.CompletionTriggerCharacters, second.CompletionTriggerCharacters);
+		Assert.AreEqual(first, second);
+		Assert.IsTrue(first == second);
+		Assert.IsFalse(first != second);
+		Assert.IsTrue(first.Equals((object)second));
+		Assert.AreEqual(first.GetHashCode(), second.GetHashCode());
+	}
+
+	[TestMethod]
+	public void Equality_ComparesTriggerCharacterListsInOrderAndByLength()
+	{
+		LanguageServerFeatureProviderCapabilities baseline = s_everything with { CompletionTriggerCharacters = [".", ":"] };
+
+		Assert.AreNotEqual(baseline, s_everything with { CompletionTriggerCharacters = [":", "."] });
+		Assert.AreNotEqual(baseline, s_everything with { CompletionTriggerCharacters = ["."] });
+		Assert.AreNotEqual(baseline, s_everything with { CompletionTriggerCharacters = [".", ":", ";"] });
+		Assert.AreNotEqual(baseline, s_everything with { CompletionTriggerCharacters = [".", "::"] });
+		Assert.AreNotEqual(baseline, s_everything);
+	}
+
+	[TestMethod]
+	public void Equality_DoesNotMoveACharacterFromOneListToAnother()
+	{
+		LanguageServerFeatureProviderCapabilities completion = LanguageServerFeatureProviderCapabilities.None with
+		{
+			CompletionTriggerCharacters = ["("],
+		};
+
+		LanguageServerFeatureProviderCapabilities signatureHelp = LanguageServerFeatureProviderCapabilities.None with
+		{
+			SignatureHelpTriggerCharacters = ["("],
+		};
+
+		LanguageServerFeatureProviderCapabilities retrigger = LanguageServerFeatureProviderCapabilities.None with
+		{
+			SignatureHelpRetriggerCharacters = ["("],
+		};
+
+		Assert.AreNotEqual(completion, signatureHelp);
+		Assert.AreNotEqual(signatureHelp, retrigger);
+		Assert.AreNotEqual(completion, retrigger);
+	}
+
+	[TestMethod]
+	public void Equality_OfSeparatelyBuiltEmptyLists_IsEqualToNone()
+	{
+		LanguageServerFeatureProviderCapabilities empty = new()
+		{
+			CompletionTriggerCharacters = new List<string>(),
+			SignatureHelpTriggerCharacters = new List<string>(),
+			SignatureHelpRetriggerCharacters = new List<string>(),
+		};
+
+		Assert.AreEqual(LanguageServerFeatureProviderCapabilities.None, empty);
+		Assert.AreEqual(LanguageServerFeatureProviderCapabilities.None.GetHashCode(), empty.GetHashCode());
+	}
+
+	[TestMethod]
+	public void Equality_AgainstNull_IsFalse()
+	{
+		Assert.IsFalse(s_everything.Equals(null));
+		Assert.IsFalse(s_everything.Equals((object?)null));
+		Assert.IsFalse(s_everything == null);
+	}
 }

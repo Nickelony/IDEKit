@@ -287,6 +287,49 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 	}
 
 	[TestMethod]
+	public async Task SemanticTokensRefreshResponse_AfterTheNegotiatedSnapshotWasPublishedAgainWithTheSameLegend_IsDecodedAndStored()
+	{
+		string workspaceRoot = TestPaths.Root;
+		string filePath = TestPaths.Script("test.test");
+
+		const string content = "local value = 1";
+
+		using var client = new FakeStatefulLanguageServerClient { SupportsSemanticTokensFull = true, SemanticTokenTypes = ["variable"] };
+
+		client.EnqueueSemanticTokensFullResponse(JsonSerializer.SerializeToElement(new { data = new[] { 0, 6, 5, 0, 0 }, resultId = "tokens-1" }));
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
+
+		var initialUpdate = new TaskCompletionSource<IReadOnlyList<SemanticToken>>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		provider.SemanticTokensUpdated += (_, eventArgs) =>
+		{
+			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentId, filePath))
+				initialUpdate.TrySetResult(eventArgs.SemanticTokens);
+		};
+
+		provider.OpenDocument(filePath, content);
+
+		Task completedTask = await Task.WhenAny(initialUpdate.Task, Task.Delay(TestPolling.DefaultTimeout)).ConfigureAwait(false);
+		Assert.AreSame(initialUpdate.Task, completedTask);
+
+		client.BlockNextSemanticTokensFullRequest(JsonSerializer.SerializeToElement(new { data = new[] { 0, 9, 3, 0, 0 }, resultId = "tokens-2" }));
+
+		client.RaiseSemanticTokensRefreshRequested();
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/semanticTokens/full", 2, TestPolling.DefaultTimeout).ConfigureAwait(false));
+
+		// A restart that negotiates the same legend publishes a new snapshot with new list instances, and the legend that decodes the response is
+		// the same one, so the response is not dropped.
+		client.SemanticTokenTypes = new List<string> { "variable" };
+		client.ReleaseSemanticTokensFullRequest();
+
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
+
+		Assert.HasCount(1, provider.GetSemanticTokens(filePath));
+		Assert.AreEqual(9, provider.GetSemanticTokens(filePath)[0].Range.Offset);
+	}
+
+	[TestMethod]
 	public async Task CloseDocument_CancelsInFlightSemanticTokensRequest_KeepsCachedTokens()
 	{
 		string workspaceRoot = TestPaths.Root;

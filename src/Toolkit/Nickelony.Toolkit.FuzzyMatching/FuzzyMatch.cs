@@ -4,6 +4,7 @@ namespace Nickelony.Toolkit.FuzzyMatching;
 /// <remarks>
 /// A range covers a run of consecutive matched characters, so a host highlights a range as one span. Both lists are empty when the query matched
 /// nothing in that part. The <see langword="default"/> value, which <see cref="FuzzyMatcher.TryMatch"/> returns for no match, holds no lists.
+/// Record equality compares the two lists by reference.
 /// </remarks>
 public readonly record struct FuzzyMatch
 {

@@ -38,20 +38,149 @@ public sealed class NegotiatedServerCapabilitiesTests
 		Assert.AreSame(first, second);
 	}
 
+	private static NegotiatedServerCapabilities Everything() =>
+		new()
+		{
+			TextDocumentSyncKind = TextDocumentSyncKind.Incremental,
+			SupportsDidOpenClose = true,
+			SupportsDidSave = true,
+			DidSaveIncludesText = true,
+			SemanticTokenTypes = ["variable", "function"],
+			SemanticTokenModifiers = ["declaration"],
+			SupportsCompletionResolve = true,
+			CompletionTriggerCharacters = [".", ":"],
+			SupportsDocumentSymbols = true,
+			SupportsWorkspaceSymbols = true,
+			SupportsWorkspaceSymbolResolve = true,
+			SupportsCodeActions = true,
+			SupportsCodeActionResolve = true,
+			ExecuteCommands = ["lua.run"],
+			SupportsReferences = true,
+			SupportsRename = true,
+			SupportsFormatting = true,
+			SupportsHover = true,
+			SupportsDefinition = true,
+			SupportsSignatureHelp = true,
+			SignatureHelpTriggerCharacters = ["("],
+			SignatureHelpRetriggerCharacters = [","],
+			SupportsSemanticTokensFull = true,
+			SupportsPullDiagnostics = true,
+		};
+
 	[TestMethod]
-	public void Equality_ComparesTheLegendListsByReference()
+	public void Equality_ComparesTheListsByContent()
 	{
-		IReadOnlyList<string> sharedLegend = ["variable"];
+		NegotiatedServerCapabilities first = Everything();
 
-		Assert.AreEqual(
-			new NegotiatedServerCapabilities { SemanticTokenTypes = sharedLegend },
-			new NegotiatedServerCapabilities { SemanticTokenTypes = sharedLegend }
-		);
+		NegotiatedServerCapabilities second = Everything() with
+		{
+			SemanticTokenTypes = new List<string> { "variable", "function" },
+			SemanticTokenModifiers = new[] { "declaration" },
+			CompletionTriggerCharacters = new List<string> { ".", ":" },
+			ExecuteCommands = new List<string> { "lua.run" },
+			SignatureHelpTriggerCharacters = new[] { "(" },
+			SignatureHelpRetriggerCharacters = new List<string> { "," },
+		};
 
-		Assert.AreNotEqual(
-			new NegotiatedServerCapabilities { SemanticTokenTypes = ["variable"] },
-			new NegotiatedServerCapabilities { SemanticTokenTypes = ["variable"] }
-		);
+		Assert.AreNotSame(first.SemanticTokenTypes, second.SemanticTokenTypes);
+		Assert.AreEqual(first, second);
+		Assert.IsTrue(first == second);
+		Assert.IsFalse(first != second);
+		Assert.AreEqual(first.GetHashCode(), second.GetHashCode());
+	}
+
+	[TestMethod]
+	public void Equality_ComparesTheLegendInOrder()
+	{
+		NegotiatedServerCapabilities baseline = Everything();
+
+		Assert.AreNotEqual(baseline, baseline with { SemanticTokenTypes = ["function", "variable"] });
+		Assert.AreNotEqual(baseline, baseline with { SemanticTokenTypes = ["variable"] });
+		Assert.AreNotEqual(baseline, baseline with { SemanticTokenTypes = ["variable", "function", "type"] });
+		Assert.AreNotEqual(baseline, baseline with { SemanticTokenModifiers = [] });
+	}
+
+	[TestMethod]
+	public void Equality_ComparesEveryList()
+	{
+		NegotiatedServerCapabilities baseline = Everything();
+
+		Assert.AreNotEqual(baseline, baseline with { CompletionTriggerCharacters = ["."] });
+		Assert.AreNotEqual(baseline, baseline with { ExecuteCommands = [] });
+		Assert.AreNotEqual(baseline, baseline with { SignatureHelpTriggerCharacters = ["[", "("] });
+		Assert.AreNotEqual(baseline, baseline with { SignatureHelpRetriggerCharacters = [";"] });
+	}
+
+	[TestMethod]
+	public void Equality_ComparesEveryScalarMember()
+	{
+		NegotiatedServerCapabilities baseline = Everything();
+
+		NegotiatedServerCapabilities[] changed =
+		[
+			baseline with { TextDocumentSyncKind = TextDocumentSyncKind.Full },
+			baseline with { SupportsDidOpenClose = false },
+			baseline with { SupportsDidOpenClose = null },
+			baseline with { SupportsDidSave = false },
+			baseline with { DidSaveIncludesText = false },
+			baseline with { SupportsCompletionResolve = false },
+			baseline with { SupportsDocumentSymbols = false },
+			baseline with { SupportsWorkspaceSymbols = false },
+			baseline with { SupportsWorkspaceSymbolResolve = false },
+			baseline with { SupportsCodeActions = false },
+			baseline with { SupportsCodeActionResolve = false },
+			baseline with { SupportsReferences = false },
+			baseline with { SupportsRename = false },
+			baseline with { SupportsFormatting = false },
+			baseline with { SupportsHover = false },
+			baseline with { SupportsDefinition = false },
+			baseline with { SupportsSignatureHelp = false },
+			baseline with { SupportsSemanticTokensFull = false },
+			baseline with { SupportsPullDiagnostics = false },
+		];
+
+		foreach (NegotiatedServerCapabilities member in changed)
+		{
+			Assert.AreNotEqual(baseline, member);
+			Assert.IsFalse(baseline == member);
+		}
+	}
+
+	[TestMethod]
+	public void Equality_DoesNotMoveAnEntryFromOneListToAnother()
+	{
+		NegotiatedServerCapabilities types = NegotiatedServerCapabilities.None with { SemanticTokenTypes = ["x"] };
+		NegotiatedServerCapabilities modifiers = NegotiatedServerCapabilities.None with { SemanticTokenModifiers = ["x"] };
+		NegotiatedServerCapabilities commands = NegotiatedServerCapabilities.None with { ExecuteCommands = ["x"] };
+
+		Assert.AreNotEqual(types, modifiers);
+		Assert.AreNotEqual(modifiers, commands);
+		Assert.AreNotEqual(types, commands);
+	}
+
+	[TestMethod]
+	public void Equality_OfSeparatelyBuiltEmptyLists_IsEqualToNone()
+	{
+		NegotiatedServerCapabilities empty = new()
+		{
+			SemanticTokenTypes = new List<string>(),
+			SemanticTokenModifiers = new List<string>(),
+			CompletionTriggerCharacters = new List<string>(),
+			ExecuteCommands = new List<string>(),
+			SignatureHelpTriggerCharacters = new List<string>(),
+			SignatureHelpRetriggerCharacters = new List<string>(),
+		};
+
+		Assert.AreEqual(NegotiatedServerCapabilities.None, empty);
+		Assert.AreEqual(NegotiatedServerCapabilities.None.GetHashCode(), empty.GetHashCode());
+	}
+
+	[TestMethod]
+	public void Equality_AgainstNull_IsFalse()
+	{
+		Assert.IsFalse(NegotiatedServerCapabilities.None.Equals(null));
+		Assert.IsFalse(NegotiatedServerCapabilities.None.Equals((object?)null));
+		Assert.IsFalse(NegotiatedServerCapabilities.None == null);
 	}
 
 	[TestMethod]

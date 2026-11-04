@@ -91,7 +91,9 @@ through `ILanguageServerClient.NegotiatedCapabilities`. It carries:
 
 The snapshot reads `NegotiatedServerCapabilities.None` until initialization completes and after the active connection is
 detached or becomes unavailable. `IsReady` and `ConnectionGeneration` stay separate members of the client, because
-they describe the session rather than the server.
+they describe the session rather than the server. Two snapshots compare equal when every member matches and each list
+holds the same strings in the same order, so the snapshots of two sessions that negotiated the same capabilities are
+equal.
 
 The rules for reading the snapshot are in the
 [consumer integration guide](ConsumerIntegration.md#using-the-client-directly).

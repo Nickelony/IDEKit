@@ -74,7 +74,8 @@ A language provider implements the same contract; see the
 - **Every document is named by a `DocumentId`.** Requests, location results and events use the same word. Each
   language package fills it with the local file path.
 - **The session starts lazily** on the first request or lifecycle operation, and the `Capabilities` flags are
-  `false` before the first successful start; read the snapshot again after `CapabilitiesChanged`, and decide on
+  `false` before the first successful start; read the snapshot again after `CapabilitiesChanged`, compare it
+  with the last one read (snapshots with the same content are equal), and decide on
   `IsAvailable` whether a request goes out. The
   [consumer integration guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ConsumerIntegration.md)
   owns the lifecycle, threading, and disposal contract.

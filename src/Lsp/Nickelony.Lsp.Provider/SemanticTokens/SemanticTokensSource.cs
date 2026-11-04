@@ -145,7 +145,8 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 
 		// RequestRunner retries once across a connection restart, so the response may come from a later generation than
 		// the one that negotiated this legend. A restart replays every tracked document, which refreshes its tokens, so a response
-		// is dropped, instead of decoded with another generation's legend, unless its snapshot is still the current one.
+		// is dropped, instead of decoded with another generation's legend, unless the negotiated state still equals the one the request started
+		// from. Equal snapshots hold the same legend, so a restart that negotiates the same state keeps the response.
 		if (capabilities != client.NegotiatedCapabilities)
 			return true;
 

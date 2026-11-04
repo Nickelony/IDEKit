@@ -17,6 +17,10 @@ namespace Nickelony.Lsp.Provider.Abstractions;
 /// A decorator or a fake of <see cref="ILanguageServerFeatureProvider"/> answers neither unless it implements them itself, so it opens no completion
 /// on the server's characters.
 /// </para>
+/// <para>
+/// Equality compares every flag and each trigger-character list by content, element by element in order, so a host that reads the snapshot
+/// again after a change event compares it with the one it kept to learn whether anything changed.
+/// </para>
 /// </remarks>
 public sealed record LanguageServerFeatureProviderCapabilities
 {
@@ -46,4 +50,52 @@ public sealed record LanguageServerFeatureProviderCapabilities
 
 	/// <summary>The characters that the server updates signature help on when it is already open.</summary>
 	public IReadOnlyList<string> SignatureHelpRetriggerCharacters { get; init; } = [];
+
+	/// <summary>Determines whether the other snapshot advertises the same features and the same trigger characters in the same order.</summary>
+	/// <param name="other">The snapshot to compare with.</param>
+	/// <returns><see langword="true"/> when every flag is equal and each list holds equal strings in the same order; otherwise, <see langword="false"/>.</returns>
+	public bool Equals(LanguageServerFeatureProviderCapabilities? other)
+	{
+		if (other is null)
+			return false;
+
+		if (ReferenceEquals(this, other))
+			return true;
+
+		return SupportsHover == other.SupportsHover
+			&& SupportsDefinition == other.SupportsDefinition
+			&& SupportsSignatureHelp == other.SupportsSignatureHelp
+			&& SupportsReferences == other.SupportsReferences
+			&& SupportsRename == other.SupportsRename
+			&& CompletionTriggerCharacters.SequenceEqual(other.CompletionTriggerCharacters)
+			&& SignatureHelpTriggerCharacters.SequenceEqual(other.SignatureHelpTriggerCharacters)
+			&& SignatureHelpRetriggerCharacters.SequenceEqual(other.SignatureHelpRetriggerCharacters);
+	}
+
+	/// <inheritdoc/>
+	public override int GetHashCode()
+	{
+		var hash = new HashCode();
+
+		hash.Add(SupportsHover);
+		hash.Add(SupportsDefinition);
+		hash.Add(SupportsSignatureHelp);
+		hash.Add(SupportsReferences);
+		hash.Add(SupportsRename);
+
+		AddItems(ref hash, CompletionTriggerCharacters);
+		AddItems(ref hash, SignatureHelpTriggerCharacters);
+		AddItems(ref hash, SignatureHelpRetriggerCharacters);
+
+		return hash.ToHashCode();
+	}
+
+	// The count goes in first so that the boundary between two lists changes the code.
+	private static void AddItems(ref HashCode hash, IReadOnlyList<string> items)
+	{
+		hash.Add(items.Count);
+
+		foreach (string item in items)
+			hash.Add(item);
+	}
 }
