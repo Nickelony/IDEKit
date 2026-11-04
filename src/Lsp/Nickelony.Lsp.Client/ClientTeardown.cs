@@ -14,7 +14,7 @@ internal sealed class ClientTeardown
 
 	private readonly ClientLifetime _lifetime;
 	private readonly ConnectionSessionSupervisor _sessionSupervisor;
-	private readonly FailedSessionDispatcher _failedSessionDispatcher;
+	private readonly FailedSessionDisposer _failedSessionDisposer;
 	private readonly ServerMessageRouter _serverMessageRouter;
 	private readonly ServerMessageSubscriberSet _subscribers;
 	private readonly BackgroundTaskObserver _backgroundTaskObserver;
@@ -24,7 +24,7 @@ internal sealed class ClientTeardown
 
 	/// <param name="lifetime">The lifetime that the teardown cancels, releases and measures its budget from.</param>
 	/// <param name="sessionSupervisor">Disposes the active session.</param>
-	/// <param name="failedSessionDispatcher">Holds the queued cleanup of failed sessions.</param>
+	/// <param name="failedSessionDisposer">Holds the queued cleanup of failed sessions.</param>
 	/// <param name="serverMessageRouter">The server-message loops that the teardown completes and awaits.</param>
 	/// <param name="subscribers">The subscribers whose queued deliveries the teardown drops.</param>
 	/// <param name="backgroundTaskObserver">Waits for each stage and observes the stages that are abandoned.</param>
@@ -34,7 +34,7 @@ internal sealed class ClientTeardown
 	internal ClientTeardown(
 		ClientLifetime lifetime,
 		ConnectionSessionSupervisor sessionSupervisor,
-		FailedSessionDispatcher failedSessionDispatcher,
+		FailedSessionDisposer failedSessionDisposer,
 		ServerMessageRouter serverMessageRouter,
 		ServerMessageSubscriberSet subscribers,
 		BackgroundTaskObserver backgroundTaskObserver,
@@ -45,7 +45,7 @@ internal sealed class ClientTeardown
 	{
 		_lifetime = lifetime;
 		_sessionSupervisor = sessionSupervisor;
-		_failedSessionDispatcher = failedSessionDispatcher;
+		_failedSessionDisposer = failedSessionDisposer;
 		_serverMessageRouter = serverMessageRouter;
 		_subscribers = subscribers;
 		_backgroundTaskObserver = backgroundTaskObserver;
@@ -151,16 +151,16 @@ internal sealed class ClientTeardown
 		// disposal task, and waiting for each replacement must not extend teardown indefinitely.
 		while (_lifetime.GetRemainingDisposeBudget(disposeStopwatch) > TimeSpan.Zero)
 		{
-			Task pendingDisposal = _failedSessionDispatcher.QueuedDisposalTask;
+			Task pendingDisposal = _failedSessionDisposer.QueuedDisposalTask;
 
 			await WaitForStageAsync(pendingDisposal, disposeStopwatch, "detached session cleanup").ConfigureAwait(false);
 
-			if (ReferenceEquals(pendingDisposal, _failedSessionDispatcher.QueuedDisposalTask))
+			if (ReferenceEquals(pendingDisposal, _failedSessionDisposer.QueuedDisposalTask))
 				return;
 		}
 
 		// The budget ran out while a replacement cleanup was queued: report it as a skipped stage and observe it.
-		await WaitForStageAsync(_failedSessionDispatcher.QueuedDisposalTask, disposeStopwatch, "detached session cleanup").ConfigureAwait(false);
+		await WaitForStageAsync(_failedSessionDisposer.QueuedDisposalTask, disposeStopwatch, "detached session cleanup").ConfigureAwait(false);
 	}
 
 	private Task WaitForStageAsync(Task task, Stopwatch disposeStopwatch, string stage) =>

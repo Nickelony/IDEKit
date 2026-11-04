@@ -10,7 +10,7 @@
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<WarningsAsErrors>RS0016;RS0017</WarningsAsErrors>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
-		<DefineConstants>$(DefineConstants);AVALONIAASYNCCOORDINATION</DefineConstants>
+		<AdapterEngine>Avalonia</AdapterEngine>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -26,7 +26,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<!-- Shared with the WPF package; the AVALONIAASYNCCOORDINATION define (set above) picks the Avalonia branch of each file (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
+		<!-- Shared with the WPF package; the AVALONIAASYNCCOORDINATION define that Directory.Build.targets derives from AdapterEngine picks the Avalonia branch of each file (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
 		<Compile Include="..\..\..\..\shared\AsyncCoordination\**\*.cs" LinkBase="." />
 	</ItemGroup>
 

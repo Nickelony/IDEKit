@@ -156,9 +156,9 @@ internal sealed class DocumentNotificationSender
 
 		TextDocumentContentChangeEventPayload contentChange = _client.NegotiatedCapabilities.TextDocumentSyncKind switch
 		{
-			TextDocumentSyncKind.Incremental when request.ChangeRange is { } changeRange => new(
-				changeRange.Text,
-				ProtocolRangeConversion.ToProtocolRange(changeRange.Range)
+			TextDocumentSyncKind.Incremental when request.ChangeEdit is { } changeEdit => new(
+				changeEdit.Text,
+				ProtocolRangeConversion.ToProtocolRange(changeEdit.Range)
 			),
 
 			// Full synchronization, and incremental requests without a computed range, send the whole content.

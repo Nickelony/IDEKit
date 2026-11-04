@@ -8,9 +8,9 @@ namespace Nickelony.Lsp.Provider;
 /// so a host that compares identifiers ordinally finds its own document. The caller passes the request's normalized path, which the request
 /// pipeline resolved once, so no location normalizes it again.
 /// </remarks>
-internal static class RequestedDocumentNormalizer
+internal static class RequestedDocumentIdReplacer
 {
-	internal static DefinitionLocation? Normalize(DefinitionLocation? location, string requestFilePath, LocalPathComparisonPolicy pathComparison)
+	internal static DefinitionLocation? Replace(DefinitionLocation? location, string requestFilePath, LocalPathComparisonPolicy pathComparison)
 	{
 		if (location?.DocumentId is not { } documentId || !IsRequested(documentId, requestFilePath, pathComparison))
 			return location;
@@ -18,7 +18,7 @@ internal static class RequestedDocumentNormalizer
 		return new DefinitionLocation(location.TargetRange, documentId: null, location.SelectionRange);
 	}
 
-	internal static IReadOnlyList<ReferenceLocation> Normalize(
+	internal static IReadOnlyList<ReferenceLocation> Replace(
 		IReadOnlyList<ReferenceLocation> locations,
 		string requestDocumentId,
 		string requestFilePath,
@@ -35,7 +35,7 @@ internal static class RequestedDocumentNormalizer
 		];
 	}
 
-	internal static WorkspaceEdit? Normalize(
+	internal static WorkspaceEdit? Replace(
 		WorkspaceEdit? edit,
 		string requestDocumentId,
 		string requestFilePath,
@@ -54,7 +54,7 @@ internal static class RequestedDocumentNormalizer
 		]);
 	}
 
-	internal static IReadOnlyList<CodeAction> Normalize(
+	internal static IReadOnlyList<CodeAction> Replace(
 		IReadOnlyList<CodeAction> actions,
 		string requestDocumentId,
 		string requestFilePath,
@@ -68,7 +68,7 @@ internal static class RequestedDocumentNormalizer
 					? action
 					: new CodeAction(
 						title: action.Title,
-						edit: Normalize(edit: action.Edit, requestDocumentId, requestFilePath, pathComparison),
+						edit: Replace(edit: action.Edit, requestDocumentId, requestFilePath, pathComparison),
 						kind: action.Kind,
 						isPreferred: action.IsPreferred,
 						data: action.Data,

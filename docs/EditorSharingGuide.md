@@ -112,14 +112,17 @@ namespace Nickelony.CodeKit.Editor.Wpf.Text;
 #endif
 ```
 
-The key-binding adapters use the same header with their own symbol: `Nickelony.Toolkit.KeyBindings.Avalonia` defines
-`AVALONIAKEYBINDINGS`, which selects the toolkit `using` and the namespace of a file under `shared/KeyBindings/`
-(`Nickelony.Toolkit.KeyBindings.Wpf` compiles the `#else` branch). The quick-pick windows do the same with
-`AVALONIAQUICKPICK`, which `Nickelony.Toolkit.QuickPick.Avalonia` defines: `shared/QuickPick/` holds the one source of the
-window that both toolkits compile, `Nickelony.Toolkit.QuickPick.Wpf` compiles the `#else` branch, and neither project states
-an editor engine, because the quick pick references no editor. The UI-dispatcher adapters do the same with
-`AVALONIAASYNCCOORDINATION`, which `Nickelony.Toolkit.AsyncCoordination.Avalonia` defines: `shared/AsyncCoordination/` holds the
-one source of `UiDispatcher`, and `Nickelony.Toolkit.AsyncCoordination.Wpf` compiles the `#else` branch.
+The toolkit adapters use the same header with symbols of their own. An adapter project and its test project state
+`<AdapterEngine>Wpf</AdapterEngine>` or `<AdapterEngine>Avalonia</AdapterEngine>` once, and `Directory.Build.targets`
+defines `AVALONIA` followed by the name of the group folder in capitals for an Avalonia project, so a new adapter group
+needs no define of its own. Each project links its home with one wildcard `<Compile>` item, and the WPF project
+compiles the `#else` branch:
+
+- `AVALONIAKEYBINDINGS` selects the toolkit `using` and the namespace of a file under `shared/KeyBindings/`.
+- `AVALONIAQUICKPICK` selects them for the window under `shared/QuickPick/`, which both toolkits compile.
+- `AVALONIAASYNCCOORDINATION` selects them for the one source of `UiDispatcher` under `shared/AsyncCoordination/`.
+
+None of these projects states an editor engine, because they reference no editor.
 
 The header is one of several mechanisms. Take the first of these that fits, in this order:
 

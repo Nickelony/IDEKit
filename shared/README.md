@@ -1,7 +1,8 @@
 # Shared source
 
 `shared/` holds the product source that more than one project compiles, so each body exists once. A project links
-a home into its build with a `<Compile>` item, and nothing here builds on its own. Test source that several test
+a home into its build with one `<Compile>` item over the whole home (`shared\Home\**\*.cs`, with `LinkBase="."`), so
+a new file needs no project edit, and nothing here builds on its own. Test source that several test
 projects compile lives under `tests/`, in its family's folder. The
 [editor sharing guide](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md) says when a
 piece belongs in a home and how a shared file is shaped, and the
@@ -32,6 +33,8 @@ so the prose that two bindings repeat has one home. No project compiles the fold
 
 - **`AVALONIAEDIT`** is derived. A project states `<EditorEngine>Avalonia</EditorEngine>`, and
   `Directory.Build.targets` defines the symbol for it. A project that states `Wpf` compiles the `#else` branch.
-- **`AVALONIAASYNCCOORDINATION`**, **`AVALONIAKEYBINDINGS`** and **`AVALONIAQUICKPICK`** are defined by the project file of
-  `Nickelony.Toolkit.AsyncCoordination.Avalonia`, of `Nickelony.Toolkit.KeyBindings.Avalonia` and of
-  `Nickelony.Toolkit.QuickPick.Avalonia`. Their projects state no editor engine, because they reference no editor.
+- **`AVALONIAASYNCCOORDINATION`**, **`AVALONIAKEYBINDINGS`** and **`AVALONIAQUICKPICK`** are derived too. An adapter
+  project and its test project state `<AdapterEngine>Avalonia</AdapterEngine>` or `<AdapterEngine>Wpf</AdapterEngine>`,
+  and `Directory.Build.targets` defines `AVALONIA` followed by the name of the folder that holds the project folder
+  in capitals (`QuickPick` for `src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Avalonia`) for an Avalonia
+  project. These projects state no editor engine, because they reference no editor.

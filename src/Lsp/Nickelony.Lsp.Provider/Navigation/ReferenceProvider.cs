@@ -22,7 +22,7 @@ internal sealed class ReferenceProvider(IDocumentRequestPipeline pipeline, Provi
 						new ReferenceParams(textDocument, position, new ReferenceContextPayload(IncludeDeclaration: request.IncludeDeclaration)),
 
 					parseResponse: (response, document) =>
-						RequestedDocumentNormalizer.Normalize(
+						RequestedDocumentIdReplacer.Replace(
 							locations: ReferenceResponseParser.Parse(response, context.Options.FileUriAuthority),
 							requestDocumentId: request.DocumentId,
 							requestFilePath: document.NormalizedFilePath,

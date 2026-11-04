@@ -9,7 +9,7 @@
 		<PackageTags>avalonia;quick-pick;command-palette;quick-open;nickelony</PackageTags>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<WarningsAsErrors>RS0016;RS0017</WarningsAsErrors>
-		<DefineConstants>$(DefineConstants);AVALONIAQUICKPICK</DefineConstants>
+		<AdapterEngine>Avalonia</AdapterEngine>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -26,7 +26,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<!-- Shared with the WPF adapter; the AVALONIAQUICKPICK define (set above) picks the Avalonia branch of each file (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
+		<!-- Shared with the WPF adapter; the AVALONIAQUICKPICK define that Directory.Build.targets derives from AdapterEngine picks the Avalonia branch of each file (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
 		<Compile Include="..\..\..\..\shared\QuickPick\**\*.cs" LinkBase="." />
 	</ItemGroup>
 

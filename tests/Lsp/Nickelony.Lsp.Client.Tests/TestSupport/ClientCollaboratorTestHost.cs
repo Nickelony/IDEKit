@@ -84,7 +84,7 @@ internal sealed class ClientCollaboratorTestHost
 
 	internal SessionTeardown SessionTeardown => Composition.SessionTeardown;
 
-	internal FailedSessionDispatcher FailedSessionDispatcher => Composition.FailedSessionDispatcher;
+	internal FailedSessionDisposer FailedSessionDisposer => Composition.FailedSessionDisposer;
 
 	internal ConnectionSessionSupervisor Supervisor => Composition.Supervisor;
 

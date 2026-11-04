@@ -23,8 +23,8 @@ public sealed class DocumentNotificationSenderTests
 	private static Task<bool> SendChangeAsync(
 		DocumentNotificationSender sender,
 		MirroredDocumentSnapshot document,
-		DocumentChangeRange? changeRange = null
-	) => sender.SendAsync(new DocumentSynchronizationDirective(DocumentSynchronizationKind.Change, document, changeRange), CancellationToken.None);
+		DocumentChangeEdit? changeEdit = null
+	) => sender.SendAsync(new DocumentSynchronizationDirective(DocumentSynchronizationKind.Change, document, changeEdit), CancellationToken.None);
 
 	private static int CountEntries(RecordingLogger logger, LogLevel level) => logger.Entries.Count(entry => entry.Level == level);
 
@@ -147,9 +147,9 @@ public sealed class DocumentNotificationSenderTests
 		DocumentNotificationSender sender = CreateSender(client);
 		MirroredDocumentSnapshot document = CreateDocument("local a = 2", version: 2);
 
-		var changeRange = new DocumentChangeRange(new TextPositionRange(new TextPosition(0, 10), new TextPosition(0, 11)), "2");
+		var changeEdit = new DocumentChangeEdit(new TextPositionRange(new TextPosition(0, 10), new TextPosition(0, 11)), "2");
 
-		Assert.IsTrue(await SendChangeAsync(sender, document, changeRange));
+		Assert.IsTrue(await SendChangeAsync(sender, document, changeEdit));
 
 		JsonElement parameters = client.GetLastNotificationParameters("textDocument/didChange");
 		JsonElement change = parameters.GetProperty("contentChanges")[0];
@@ -182,9 +182,9 @@ public sealed class DocumentNotificationSenderTests
 
 		DocumentNotificationSender sender = CreateSender(client);
 
-		var changeRange = new DocumentChangeRange(new TextPositionRange(new TextPosition(0, 10), new TextPosition(0, 11)), "2");
+		var changeEdit = new DocumentChangeEdit(new TextPositionRange(new TextPosition(0, 10), new TextPosition(0, 11)), "2");
 
-		Assert.IsTrue(await SendChangeAsync(sender, CreateDocument("local a = 2", version: 2), changeRange));
+		Assert.IsTrue(await SendChangeAsync(sender, CreateDocument("local a = 2", version: 2), changeEdit));
 
 		JsonElement change = client.GetLastNotificationParameters("textDocument/didChange").GetProperty("contentChanges")[0];
 

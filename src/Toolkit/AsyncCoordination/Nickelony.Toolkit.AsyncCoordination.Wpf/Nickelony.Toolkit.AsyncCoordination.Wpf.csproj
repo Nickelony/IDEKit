@@ -10,6 +10,7 @@
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<WarningsAsErrors>RS0016;RS0017</WarningsAsErrors>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
+		<AdapterEngine>Wpf</AdapterEngine>
 	</PropertyGroup>
 
 	<ItemGroup>

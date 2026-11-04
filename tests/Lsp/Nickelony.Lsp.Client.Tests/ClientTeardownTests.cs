@@ -118,7 +118,7 @@ public sealed class ClientTeardownTests
 		};
 
 		host.MakeReady(session);
-		FailedSessionTestHelpers.QueueBlockedDisposal(host.FailedSessionDispatcher, releaseCleanup.Task);
+		FailedSessionTestHelpers.QueueBlockedDisposal(host.FailedSessionDisposer, releaseCleanup.Task);
 
 		await host.Teardown.RunAsync().ConfigureAwait(false);
 

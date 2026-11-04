@@ -229,8 +229,32 @@ public sealed class BuildTargetsGuardTests
 		}
 	}
 
+	[TestMethod]
+	public void TheBuildFileDerivesTheAdapterEngineSymbol()
+	{
+		const string avalonia = "'$(AdapterEngine)' == 'Avalonia'";
+
+		XElement[] groups = [.. BuildTargets.Load().Root!.Elements().Where(group => BuildTargets.ConditionHolds(group, avalonia))];
+
+		Assert.IsTrue(
+			groups.Any(group =>
+				group.Name.LocalName == "PropertyGroup"
+				&& group.Elements("DefineConstants").Any(define => define.Value.Contains("AVALONIA$(AdapterGroup.ToUpperInvariant())", StringComparison.Ordinal))
+			),
+			$"Directory.Build.targets holds no property group with the condition {avalonia} that defines AVALONIA followed by the group in capitals, which the project model of the guards mirrors."
+		);
+
+		Assert.IsTrue(
+			groups.Any(group =>
+				group.Name.LocalName == "PropertyGroup"
+				&& group.Elements("AdapterGroup").Any(element => element.Value.Contains("GetDirectoryName($(MSBuildProjectDirectory))", StringComparison.Ordinal))
+			),
+			"Directory.Build.targets does not derive AdapterGroup from the folder that holds the project folder, which the project model of the guards mirrors."
+		);
+	}
+
 	/// <summary>
-	/// The engine of a library: an editor binding states it with <c>EditorEngine</c>, the key-binding adapters spell it in their names,
+	/// The engine of a library: an editor binding states it with <c>EditorEngine</c>, the toolkit adapters spell it in their names,
 	/// and every other library is host-agnostic.
 	/// </summary>
 	private static Engine EngineOf(ProjectFile project)

@@ -25,7 +25,7 @@ internal interface IServerPayloadRefresher
 
 	/// <summary>Raises the update event with the payload cached for a document that is renamed to a new path.</summary>
 	/// <param name="filePath">The normalized path the document is renamed to.</param>
-	void AnnounceRenamed(string filePath);
+	void RaiseUpdatedForRename(string filePath);
 
 	/// <summary>Cancels the in-flight work for one document path.</summary>
 	/// <param name="filePath">The normalized document path.</param>

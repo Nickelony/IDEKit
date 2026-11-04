@@ -52,7 +52,7 @@ public sealed class DocumentSynchronizationCommitterTests
 		Assert.AreEqual(1, directive.Value.Document.Version);
 		Assert.AreEqual("local a = 1", directive.Value.Document.Content);
 		Assert.AreEqual(s_path, directive.Value.Document.FilePath);
-		Assert.IsNull(directive.Value.ChangeRange);
+		Assert.IsNull(directive.Value.ChangeEdit);
 
 		TrackedDocumentState state = fixture.Find() ?? throw new AssertFailedException("The record should be tracked.");
 
@@ -127,8 +127,8 @@ public sealed class DocumentSynchronizationCommitterTests
 		Assert.AreEqual(DocumentSynchronizationKind.Change, directive.Value.Kind);
 		Assert.AreEqual(2, directive.Value.Document.Version);
 		Assert.AreEqual("local b = 1", directive.Value.Document.Content);
-		Assert.IsNotNull(directive.Value.ChangeRange);
-		Assert.AreEqual("b", directive.Value.ChangeRange.Value.Text);
+		Assert.IsNotNull(directive.Value.ChangeEdit);
+		Assert.AreEqual("b", directive.Value.ChangeEdit.Value.Text);
 		Assert.AreEqual("local b = 1", fixture.Find()?.Content);
 	}
 
@@ -143,7 +143,7 @@ public sealed class DocumentSynchronizationCommitterTests
 
 		Assert.IsNotNull(directive);
 		Assert.AreEqual(DocumentSynchronizationKind.Change, directive.Value.Kind);
-		Assert.IsNull(directive.Value.ChangeRange);
+		Assert.IsNull(directive.Value.ChangeEdit);
 		Assert.AreEqual(2, directive.Value.Document.Version);
 	}
 

@@ -81,7 +81,7 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 
 	/// <summary>Raises <see cref="SemanticTokensUpdated"/> with the tokens cached for a document that is renamed to a new path.</summary>
 	/// <param name="filePath">The normalized path the document is renamed to.</param>
-	public void AnnounceRenamed(string filePath) =>
+	public void RaiseUpdatedForRename(string filePath) =>
 		_events.RaiseSemanticTokensUpdated(_context.Documents.GetDocumentId(filePath), _context.Documents.GetSemanticTokens(filePath));
 
 	/// <summary>Cancels the in-flight refresh for one document path.</summary>

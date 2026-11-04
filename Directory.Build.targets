@@ -20,6 +20,17 @@
 	</ItemGroup>
 
 	<!--
+		Adapter engine: a toolkit adapter project (key bindings, quick pick, UI dispatcher) and its test project state their engine
+		once, as AdapterEngine (Wpf or Avalonia). The shared source of an adapter group selects its Avalonia branch with AVALONIA and
+		the name of the group in capitals, which is the name of the folder that holds the project folder (AVALONIAQUICKPICK below
+		src/Toolkit/QuickPick/), so a new adapter group needs no define of its own.
+	-->
+	<PropertyGroup Condition="'$(AdapterEngine)' == 'Avalonia'">
+		<AdapterGroup>$([System.IO.Path]::GetFileName('$([System.IO.Path]::GetDirectoryName($(MSBuildProjectDirectory)))'))</AdapterGroup>
+		<DefineConstants>$(DefineConstants);AVALONIA$(AdapterGroup.ToUpperInvariant())</DefineConstants>
+	</PropertyGroup>
+
+	<!--
 		Package-boundary guard: no package of the CodeKit, Lsp or Toolkit family may reference the document store package,
 		because Nickelony.CodeKit.Documents.Views is the one package that connects an editor to the store, and only the
 		engine class derived from its DocumentTextViewBase is the host's. Nickelony.CodeKit.Documents.Views references

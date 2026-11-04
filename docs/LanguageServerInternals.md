@@ -47,11 +47,11 @@ without those notifications.
 and for an early process exit after activating it.
 The factory reports a process exit or a disconnect only by calling the handler it receives for that event.
 
-### `ConnectionSessionSupervisor` and `FailedSessionDispatcher`
+### `ConnectionSessionSupervisor` and `FailedSessionDisposer`
 
 `ConnectionSessionSupervisor` handles the failure of the active connection session.
 It reports an unexpected process exit or JSON-RPC disconnect and detaches the affected session.
-`FailedSessionDispatcher` then disposes it in the background after every earlier disposal,
+`FailedSessionDisposer` then disposes it in the background after every earlier disposal,
 so a slow teardown cannot block the connection thread that reported the failure,
 and two failures never tear down their resources at the same time.
 A session that fails during startup is disposed before `EnsureStartedAsync` returns.
@@ -501,11 +501,10 @@ Two kinds of gate admit work until they close, and they differ in what a close d
 - A **close** never waits for work in flight. `KeyedLatestRequestGate` cancels its requests, and
   `ProviderEvents` checks the disposal before each handler of a raise in flight, so a close requested from
   inside a callback completes. The keyed gate closes through the stop of a `StopGate` that admits no operation.
+  `WorkspaceChangeForwarder` counts its operations in flight under a stop flag: its disposal returns at once, also
+  when an operation requests it, and releases the synchronization gate when the last operation in flight leaves.
 - A **drain** waits for every operation in flight. `StopGate` of `Nickelony.Toolkit.AsyncCoordination.Requests` is the shared drain gate: it
   tracks the admitted operations, so a stop refuses to run from inside one of them.
-- `WorkspaceChangeForwarder` builds its gate for a stop that does not wait: its disposal returns at once, also when
-  an operation requests it, and releases the synchronization gate when the last operation in flight leaves, which
-  it learns from a completion source per operation.
 
 `LatestRequestGate` decides which result may publish and `StopGate` decides whether new work is admitted at all,
 so a component that needs both holds one of each: the latest-wins gate supersedes and cancels the request, and the
@@ -721,9 +720,9 @@ provider adds the part that talks to the server:
 - The next replay starts a `RescanAsync` of each flagged root's supervisor, which forwards what the root's tracked
   snapshot lacks, so the collapse loses no change inside a root and the buffer stays bounded.
 
-The forwarder admits operations through a `StopGate` until its disposal begins, and it disposes its
-synchronization gate when the last operation in flight leaves, so a late operation never meets a disposed gate. A
-callback of an operation may dispose the forwarder: the release then follows the exit of that operation.
+The forwarder admits operations until its disposal begins, and it disposes its synchronization gate when the
+last operation in flight leaves, so a late operation never meets a disposed gate. A callback of an operation may
+dispose the forwarder: the release then follows the exit of that operation.
 
 ## Test seams
 

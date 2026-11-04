@@ -81,7 +81,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IServerPayloadRefr
 
 	/// <summary>Raises <see cref="DiagnosticsUpdated"/> with the diagnostics cached for a document that is renamed to a new path.</summary>
 	/// <param name="filePath">The normalized path the document is renamed to.</param>
-	public void AnnounceRenamed(string filePath) =>
+	public void RaiseUpdatedForRename(string filePath) =>
 		_events.RaiseDiagnosticsUpdated(_context.Documents.GetDocumentId(filePath), _context.Documents.GetDiagnostics(filePath));
 
 	/// <summary>Cancels the in-flight pull for one document path and drops the result id threaded for it.</summary>

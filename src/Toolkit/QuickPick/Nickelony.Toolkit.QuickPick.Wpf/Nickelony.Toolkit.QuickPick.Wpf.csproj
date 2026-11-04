@@ -9,6 +9,7 @@
 		<PackageTags>wpf;quick-pick;command-palette;quick-open;nickelony</PackageTags>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<WarningsAsErrors>RS0016;RS0017</WarningsAsErrors>
+		<AdapterEngine>Wpf</AdapterEngine>
 	</PropertyGroup>
 
 	<ItemGroup>

@@ -81,16 +81,6 @@ neither code fix is stable. The Stanza build reports each.
 
 Done when the build reports no `ZA0040` or `ZA0041`.
 
-### REPO-23 - One link and define scheme for the small adapters
-**P4 · refactor**
-
-`shared/KeyBindings` is linked file by file while `shared/QuickPick` is linked by a wildcard, and the Avalonia adapters set
-`AVALONIAKEYBINDINGS` and `AVALONIAQUICKPICK` by hand while `AVALONIAEDIT` follows from `EditorEngine` in
-`Directory.Build.targets`. A contributor who adds a third adapter group copies whichever project they open first. Derive the
-adapter define from one property, as `EditorEngine` does, and link each shared home by wildcard.
-
-Done when no adapter project defines its toolkit symbol by hand and every shared home is linked by a wildcard.
-
 ### REPO-26 - Tighten when a shared file takes a seam
 **P4 · docs**
 
@@ -113,27 +103,6 @@ the package does. Keep the existing prose and move no fact.
 
 Done when every package README below `src/` starts with the same summary line and badge block, which a
 `RepositoryReadmeGuardTests` check keeps.
-
-### REPO-31 - Name the internal types that their role word misreads
-**P4 · naming**
-
-An internal rename breaks no host and ships in any release. These internal types carry a role word whose row says
-something else:
-
-- `DocumentChangeRange` in the provider's tracking folder holds a range and the new text, so it is an edit and takes the
-  name `DocumentChangeEdit`.
-- `IServerPayloadRefresher.AnnounceRenamed`, which `DiagnosticsSource` and `SemanticTokensSource` implement, raises the
-  update event with the cached payload of a renamed document, so it takes the `Raise` verb of the member table.
-- `FailedSessionDispatcher` in the client disposes the failed sessions one at a time, and no Dispatcher row says so, so it
-  takes the name of that disposal.
-- `RequestedDocumentNormalizer` in the provider's pipeline writes the identifier of the request into a parsed response and
-  returns no canonical form, so it takes a Replacer name.
-- `ConnectionSessionSupervisor` in the client detaches the session that failed and hands it to the disposal, but the
-  Supervisor row says that it replaces failed children, so the type is renamed or the row widens.
-- `QuickPickPreviewTracker` holds one provider and one item key, and the sample's `CodeScopeTracker` keeps the open comment
-  at each line start, so each takes a name for its job or the Tracker row widens.
-
-Done when no type above carries a role word that its row contradicts, and the guides that name a renamed type follow.
 
 ### REPO-35 - Add the pointers, checklists and sub-headings that the guides lack
 **P4 · docs**
@@ -161,15 +130,17 @@ Done when no type above carries a role word that its row contradicts, and the gu
 
 Done when each page above holds its sentence or section and the Repository guards pass.
 
-### REPO-36 - One stop sequence and a plain stop flag
+### REPO-36 - One stop sequence in `StopGate`
 **P4 · refactor**
 
-- `StoreTeardown` and `CoordinatorTeardown` write the same stop sequence, which `StopGate` can hold once.
-- `WorkspaceChangeForwarder` admits its operations through a `StopGate`, and it still disposes its forwarding gate in a
-  continuation of the drain and counts the disposals for a test (`ForwardingGateDisposals`) where a stop flag would do.
+`StoreTeardown` and `CoordinatorTeardown` write the same stop sequence under the owner's lock: `TryBeginStop`, return the
+memoized task when a stop already began, build the stop task from the operations in flight, and `RecordStopTask`.
+`StopGate` can hold that sequence once, for example in a member that takes the function that builds the stop task from the
+operations in flight. `StopGate` is public, so the member is a public addition to `Nickelony.Toolkit.AsyncCoordination`, an
+additive change that ships in any minor release.
 
-Done when `StopGate` holds the stop sequence that both teardowns write, the forwarder disposes its gate through a stop flag,
-and the teardown and forwarder suites pass unchanged.
+Done when `StopGate` holds the stop sequence that both teardowns write and its own suite covers the new member, with the
+teardown suites passing unchanged.
 
 ## Nickelony.Lsp.Client
 
@@ -1719,10 +1690,10 @@ init-only property of `QuickPickAcceptRequest` and of `FileOpenRequest` and not 
 Done when a presenter test in each binding presses Ctrl+Enter and the provider sees the flag, the sample opens the file in its second group,
 and a live drive of both sample heads does it.
 
-### CORE-27 - Quick-pick internals: group the trackers, take the matcher through a seam and normalize one path
+### CORE-27 - Quick-pick internals: group the session state, take the matcher through a seam and normalize one path
 **P4 · refactor**
 
-- `QuickPickPreviewTracker` and `QuickPickRecentTracker` sit at the root of the package beside its public types; move them
+- `QuickPickPreviewer` and `QuickPickRecentTracker` sit at the root of the package beside its public types; move them
   to a `Tracking/` folder, which S2 lets keep the namespace.
 - `QuickPickRanker` creates a `FuzzyMatcher` for each query; add an optional member of the quick pick's options that
   supplies another matcher, and keep `FuzzyMatcher` as the default. Additive.

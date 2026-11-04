@@ -51,7 +51,7 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 				},
 
 				parseResponse: (response, document) =>
-					RequestedDocumentNormalizer.Normalize(
+					RequestedDocumentIdReplacer.Replace(
 						actions: CodeActionResponseParser.Parse(
 							response,
 							request,
@@ -162,7 +162,7 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 
 			// An offer whose document cannot be normalized names no requested document, so the resolved action stays as the server described it.
 			return LocalPath.TryNormalize(offer.DocumentId, out string offerFilePath)
-				? RequestedDocumentNormalizer.Normalize(
+				? RequestedDocumentIdReplacer.Replace(
 					actions: [resolvedAction],
 					requestDocumentId: offer.DocumentId,
 					requestFilePath: offerFilePath,

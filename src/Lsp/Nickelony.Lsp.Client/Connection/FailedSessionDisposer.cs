@@ -6,7 +6,7 @@ namespace Nickelony.Lsp.Client;
 /// so two failures in quick succession never tear down their resources concurrently. The session lifecycle and its rationale live
 /// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/LanguageServerInternals.md">language-server internals guide</see>.
 /// </remarks>
-internal sealed class FailedSessionDispatcher
+internal sealed class FailedSessionDisposer
 {
 	private readonly Func<ConnectionSession, Task> _disposeSession;
 	private readonly ILogger _logger;
@@ -16,7 +16,7 @@ internal sealed class FailedSessionDispatcher
 
 	/// <param name="disposeSession">Disposes one detached session.</param>
 	/// <param name="logger">The logger that receives the failures of a disposal.</param>
-	internal FailedSessionDispatcher(Func<ConnectionSession, Task> disposeSession, ILogger logger)
+	internal FailedSessionDisposer(Func<ConnectionSession, Task> disposeSession, ILogger logger)
 	{
 		_disposeSession = disposeSession;
 		_logger = logger;
@@ -35,7 +35,7 @@ internal sealed class FailedSessionDispatcher
 	/// <summary>Disposes a detached failed session without blocking the disconnect or process-exit callback thread.</summary>
 	/// <param name="session">The detached failed session.</param>
 	/// <param name="reason">The failure reason used for diagnostics when cleanup itself fails.</param>
-	internal void Dispatch(ConnectionSession session, string reason)
+	internal void DisposeInBackground(ConnectionSession session, string reason)
 	{
 		lock (_syncRoot)
 		{

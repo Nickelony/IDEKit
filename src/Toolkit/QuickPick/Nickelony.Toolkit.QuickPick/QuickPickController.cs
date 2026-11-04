@@ -46,7 +46,7 @@ public sealed class QuickPickController : IDisposable
 	private readonly QuickPickControllerOptions _options;
 	private readonly Action<Exception>? _reportFault;
 	private readonly QuickPickRecentTracker _recents;
-	private readonly QuickPickPreviewTracker _preview;
+	private readonly QuickPickPreviewer _preview;
 	private readonly QuickPickAcceptGate _acceptGate = new();
 	private readonly RequestLifetime _lifetime = new();
 	private readonly DispatcherDebouncer _queryDebouncer;
@@ -121,7 +121,7 @@ public sealed class QuickPickController : IDisposable
 		_dispatcher = new QuickPickDispatcher(timeProvider ?? TimeProvider.System);
 		_reportFault = reportFault;
 		_recents = new QuickPickRecentTracker(recentStore, _options.MaxRecentCount, ReportFault);
-		_preview = new QuickPickPreviewTracker(ReportFault);
+		_preview = new QuickPickPreviewer(ReportFault);
 		_queryDebouncer = new DispatcherDebouncer(_options.QueryDebounceDelay, _dispatcher);
 		_busyTimer = new QuickPickBusyTimer(_dispatcher, _options.BusyDelay);
 		_mode = _resolver.Default;

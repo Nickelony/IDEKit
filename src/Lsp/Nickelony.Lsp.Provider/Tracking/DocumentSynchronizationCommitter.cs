@@ -174,7 +174,7 @@ internal sealed class DocumentSynchronizationCommitter(object syncRoot, TrackedD
 		return new(
 			DocumentSynchronizationKind.Change,
 			changeSnapshot,
-			new DocumentChangeRange(TextLineMap.GetPositionRange(previousContent, change.Range), Text: change.NewText)
+			new DocumentChangeEdit(TextLineMap.GetPositionRange(previousContent, change.Range), Text: change.NewText)
 		);
 	}
 }

@@ -105,11 +105,6 @@ public sealed class NullForgivingGuardTests
 		),
 
 		(
-			"src/Lsp/Nickelony.Lsp.Provider/Watching/Changes/WorkspaceChangeForwarder.cs: WorkspaceChangeForwarder.Dispose: owner!",
-			"ContinueWith passes the forwarder itself as the state."
-		),
-
-		(
 			"src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination/Requests/LatestRequestGate.cs: LatestRequestGate.RunCoreAsync: onFailure!",
 			"The filter of the catch, ShouldReportFailure, returns false for a null handler."
 		),

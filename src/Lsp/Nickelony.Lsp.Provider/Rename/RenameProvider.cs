@@ -27,7 +27,7 @@ internal sealed class RenameProvider(IDocumentRequestPipeline pipeline, Provider
 					buildParameters: (textDocument, position) => new RenameParams(textDocument, position, request.NewName),
 
 					parseResponse: (response, document) =>
-						RequestedDocumentNormalizer.Normalize(
+						RequestedDocumentIdReplacer.Replace(
 							edit: WorkspaceEditParser.Parse(
 								response,
 								context.Options.PathComparison,

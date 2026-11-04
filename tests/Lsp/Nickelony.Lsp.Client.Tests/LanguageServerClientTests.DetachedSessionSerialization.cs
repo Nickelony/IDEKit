@@ -60,7 +60,7 @@ public sealed partial class LanguageServerClientTests
 		Assert.IsTrue(await secondDisposeStarted.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken));
 
 		await client
-			.Composition.FailedSessionDispatcher.QueuedDisposalTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken)
+			.Composition.FailedSessionDisposer.QueuedDisposalTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
 		Assert.AreEqual(1, firstConnection.DisposeCount);

@@ -14,7 +14,7 @@ internal sealed class ConnectionSessionSupervisor
 	private readonly ConnectionState _connectionState;
 	private readonly SessionTeardown _sessionTeardown;
 	private readonly StandardErrorReader _standardErrorReader;
-	private readonly FailedSessionDispatcher _failedSessionDispatcher;
+	private readonly FailedSessionDisposer _failedSessionDisposer;
 	private readonly ILogger _logger;
 	private readonly string _workspaceRootsDisplayText;
 	private readonly ClientLifetime _lifetime;
@@ -23,18 +23,18 @@ internal sealed class ConnectionSessionSupervisor
 	/// <param name="context">The shared connection-collaborator context.</param>
 	/// <param name="sessionTeardown">Disposes the active session.</param>
 	/// <param name="standardErrorReader">Reports the recent standard error of a session that fails.</param>
-	/// <param name="failedSessionDispatcher">Disposes a detached failed session in the background.</param>
+	/// <param name="failedSessionDisposer">Disposes a detached failed session in the background.</param>
 	internal ConnectionSessionSupervisor(
 		ConnectionCollaboratorContext context,
 		SessionTeardown sessionTeardown,
 		StandardErrorReader standardErrorReader,
-		FailedSessionDispatcher failedSessionDispatcher
+		FailedSessionDisposer failedSessionDisposer
 	)
 	{
 		_connectionState = context.State;
 		_sessionTeardown = sessionTeardown;
 		_standardErrorReader = standardErrorReader;
-		_failedSessionDispatcher = failedSessionDispatcher;
+		_failedSessionDisposer = failedSessionDisposer;
 		_logger = context.Logger;
 		_workspaceRootsDisplayText = context.WorkspaceRootsDisplayText;
 		_lifetime = context.Lifetime;
@@ -80,7 +80,7 @@ internal sealed class ConnectionSessionSupervisor
 		if (wasReady)
 			_raiseConnectionUnavailable(session.ConnectionGeneration);
 
-		_failedSessionDispatcher.Dispatch(session, "process exit");
+		_failedSessionDisposer.DisposeInBackground(session, "process exit");
 
 		if (!_lifetime.IsDisposed)
 		{
@@ -116,7 +116,7 @@ internal sealed class ConnectionSessionSupervisor
 		if (wasReady)
 			_raiseConnectionUnavailable(session.ConnectionGeneration);
 
-		_failedSessionDispatcher.Dispatch(session, "output bound");
+		_failedSessionDisposer.DisposeInBackground(session, "output bound");
 
 		if (!_lifetime.IsDisposed)
 			LogServerOutputLimit(session, exception);
@@ -138,7 +138,7 @@ internal sealed class ConnectionSessionSupervisor
 			return;
 		}
 
-		_failedSessionDispatcher.Dispatch(session, "JSON-RPC disconnect");
+		_failedSessionDisposer.DisposeInBackground(session, "JSON-RPC disconnect");
 
 		if (_lifetime.IsDisposed)
 		{

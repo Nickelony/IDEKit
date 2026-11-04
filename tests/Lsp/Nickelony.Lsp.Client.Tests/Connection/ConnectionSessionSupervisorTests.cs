@@ -300,7 +300,7 @@ public sealed class ConnectionSessionSupervisorTests
 		host.Supervisor.HandleProcessExited(second);
 
 		await host
-			.FailedSessionDispatcher.QueuedDisposalTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)
+			.FailedSessionDisposer.QueuedDisposalTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
 		Assert.AreEqual(1, ConnectionOf(first).DisposeCount);

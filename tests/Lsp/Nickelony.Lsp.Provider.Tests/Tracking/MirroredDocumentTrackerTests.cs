@@ -125,12 +125,12 @@ public sealed partial class MirroredDocumentTrackerTests
 
 		Assert.IsNotNull(changeRequest);
 		Assert.AreEqual(DocumentSynchronizationKind.Change, changeRequest.Value.Kind);
-		Assert.IsNotNull(changeRequest.Value.ChangeRange);
+		Assert.IsNotNull(changeRequest.Value.ChangeEdit);
 
-		DocumentChangeRange changeRange = changeRequest.Value.ChangeRange!.Value;
+		DocumentChangeEdit changeEdit = changeRequest.Value.ChangeEdit!.Value;
 
-		Assert.AreEqual("2", changeRange.Text);
-		Assert.AreEqual(new TextPositionRange(new TextPosition(0, 7), new TextPosition(0, 8)), changeRange.Range);
+		Assert.AreEqual("2", changeEdit.Text);
+		Assert.AreEqual(new TextPositionRange(new TextPosition(0, 7), new TextPosition(0, 8)), changeEdit.Range);
 		Assert.AreEqual("return 2", changeRequest.Value.Document.Content);
 	}
 
@@ -156,15 +156,15 @@ public sealed partial class MirroredDocumentTrackerTests
 		DocumentSynchronizationDirective? changeRequest = tracker.Synchronize(filePath, content, leases: DocumentLeaseKinds.Open);
 
 		Assert.IsNotNull(changeRequest);
-		Assert.IsNotNull(changeRequest.Value.ChangeRange);
+		Assert.IsNotNull(changeRequest.Value.ChangeEdit);
 
-		DocumentChangeRange changeRange = changeRequest.Value.ChangeRange!.Value;
+		DocumentChangeEdit changeEdit = changeRequest.Value.ChangeEdit!.Value;
 
-		Assert.AreEqual(expectedText, changeRange.Text);
+		Assert.AreEqual(expectedText, changeEdit.Text);
 
 		Assert.AreEqual(
 			new TextPositionRange(new TextPosition(startLine, startCharacter), new TextPosition(endLine, endCharacter)),
-			changeRange.Range
+			changeEdit.Range
 		);
 	}
 
@@ -180,7 +180,7 @@ public sealed partial class MirroredDocumentTrackerTests
 
 		Assert.IsNotNull(changeRequest);
 		Assert.AreEqual(DocumentSynchronizationKind.Change, changeRequest.Value.Kind);
-		Assert.IsNull(changeRequest.Value.ChangeRange);
+		Assert.IsNull(changeRequest.Value.ChangeEdit);
 		Assert.AreEqual("return 2", changeRequest.Value.Document.Content);
 	}
 
@@ -673,7 +673,7 @@ public sealed partial class MirroredDocumentTrackerTests
 
 		Assert.IsNotNull(changeRequest);
 		Assert.AreEqual(DocumentSynchronizationKind.Change, changeRequest.Value.Kind);
-		Assert.IsNotNull(changeRequest.Value.ChangeRange);
+		Assert.IsNotNull(changeRequest.Value.ChangeEdit);
 		Assert.AreEqual("return 2", changeRequest.Value.Document.Content);
 		Assert.AreEqual(2, changeRequest.Value.Document.Version);
 	}

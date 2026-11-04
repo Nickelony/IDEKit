@@ -141,7 +141,7 @@ internal sealed class ProviderComposition
 			Renamed: filePath =>
 			{
 				foreach (IServerPayloadRefresher source in announceOrder)
-					source.AnnounceRenamed(filePath);
+					source.RaiseUpdatedForRename(filePath);
 
 				testHooks.DocumentRenamedObserver?.Invoke(filePath);
 			}

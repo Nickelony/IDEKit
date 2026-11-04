@@ -108,7 +108,7 @@ public sealed class SemanticTokensSourceTests
 	}
 
 	[TestMethod]
-	public void AnnounceRenamed_RaisesTheTokensCachedForTheNewPath()
+	public void RaiseUpdatedForRename_RaisesTheTokensCachedForTheNewPath()
 	{
 		using var fixture = new SynchronizerTestHost();
 		SemanticTokensSource source = CreateSource(fixture);
@@ -118,7 +118,7 @@ public sealed class SemanticTokensSourceTests
 
 		string newPath = TestPaths.Script("new.lua");
 
-		source.AnnounceRenamed(newPath);
+		source.RaiseUpdatedForRename(newPath);
 
 		SemanticTokensUpdatedEventArgs eventArguments = Assert.ContainsSingle(raised);
 

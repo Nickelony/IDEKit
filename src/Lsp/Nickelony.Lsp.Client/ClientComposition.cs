@@ -88,9 +88,9 @@ internal sealed class ClientComposition
 			shutdownRequestTimeout: options.ShutdownRequestTimeout
 		);
 
-		FailedSessionDispatcher = new FailedSessionDispatcher(disposeSession: SessionTeardown.DisposeSessionAsync, logger);
+		FailedSessionDisposer = new FailedSessionDisposer(disposeSession: SessionTeardown.DisposeSessionAsync, logger);
 
-		Supervisor = new ConnectionSessionSupervisor(Context, SessionTeardown, StandardErrorReader, FailedSessionDispatcher);
+		Supervisor = new ConnectionSessionSupervisor(Context, SessionTeardown, StandardErrorReader, FailedSessionDisposer);
 
 		SessionFactory = new ConnectionSessionFactory(
 			Context,
@@ -138,7 +138,7 @@ internal sealed class ClientComposition
 		Teardown = new ClientTeardown(
 			Lifetime,
 			sessionSupervisor: Supervisor,
-			FailedSessionDispatcher,
+			FailedSessionDisposer,
 			serverMessageRouter: Router,
 			Subscribers,
 			backgroundTaskObserver: Observer,
@@ -179,7 +179,7 @@ internal sealed class ClientComposition
 	internal SessionTeardown SessionTeardown { get; }
 
 	/// <summary>The queue that disposes each failed connection session in the background.</summary>
-	internal FailedSessionDispatcher FailedSessionDispatcher { get; }
+	internal FailedSessionDisposer FailedSessionDisposer { get; }
 
 	/// <summary>The detacher of a failed connection session, which hands it to the failed-session queue.</summary>
 	internal ConnectionSessionSupervisor Supervisor { get; }

@@ -17,6 +17,7 @@ internal sealed class ProjectFile
 		IReadOnlyList<string> projectReferences,
 		IReadOnlyList<string> defineConstants,
 		string? editorEngine,
+		string? adapterEngine,
 		IReadOnlyList<string> sources,
 		XDocument document
 	)
@@ -27,6 +28,7 @@ internal sealed class ProjectFile
 		ProjectReferences = projectReferences;
 		DefineConstants = defineConstants;
 		EditorEngine = editorEngine;
+		AdapterEngine = adapterEngine;
 		Sources = sources;
 		Document = document;
 	}
@@ -47,8 +49,9 @@ internal sealed class ProjectFile
 	internal IReadOnlyList<string> ProjectReferences { get; }
 
 	/// <summary>
-	/// The conditional-compilation symbols of the project: the ones its file sets, and <c>AVALONIAEDIT</c> for an Avalonia editor project,
-	/// whose engine <c>Directory.Build.targets</c> turns into the symbol.
+	/// The conditional-compilation symbols of the project: the ones its file sets, <c>AVALONIAEDIT</c> for an Avalonia editor project, and
+	/// <c>AVALONIA</c> followed by the group folder in capitals for an Avalonia adapter project, whose engine <c>Directory.Build.targets</c>
+	/// turns into the symbol.
 	/// </summary>
 	internal IReadOnlyList<string> DefineConstants { get; }
 
@@ -57,6 +60,12 @@ internal sealed class ProjectFile
 	/// or <see langword="null"/> for a project that states none.
 	/// </summary>
 	internal string? EditorEngine { get; }
+
+	/// <summary>
+	/// The engine a toolkit adapter project or its test project states with <c>AdapterEngine</c> (<c>Wpf</c> or <c>Avalonia</c>),
+	/// or <see langword="null"/> for a project that states none.
+	/// </summary>
+	internal string? AdapterEngine { get; }
 
 	/// <summary>The C# files the project compiles, below the repository root, with forward slashes: its own folder and its linked files.</summary>
 	internal IReadOnlyList<string> Sources { get; }
@@ -92,8 +101,14 @@ internal sealed class ProjectFile
 				.Where(symbol => !symbol.StartsWith("$(", StringComparison.Ordinal)),
 		];
 
+		string? adapterEngine = document.Descendants("AdapterEngine").Select(item => item.Value.Trim()).FirstOrDefault(value => value.Length > 0);
+
 		if (editorEngine == "Avalonia")
 			defines.Add("AVALONIAEDIT");
+
+		// Directory.Build.targets names the symbol after the folder that holds the project folder, which is the adapter group.
+		if (adapterEngine == "Avalonia")
+			defines.Add("AVALONIA" + Path.GetFileName(Path.GetDirectoryName(directory))!.ToUpperInvariant());
 
 		HashSet<string> sources = new(StringComparer.Ordinal);
 
@@ -145,6 +160,7 @@ internal sealed class ProjectFile
 			projectReferences: references,
 			defineConstants: defines,
 			editorEngine,
+			adapterEngine,
 			sources: [.. sources.OrderBy(path => path, StringComparer.Ordinal)],
 			document
 		);

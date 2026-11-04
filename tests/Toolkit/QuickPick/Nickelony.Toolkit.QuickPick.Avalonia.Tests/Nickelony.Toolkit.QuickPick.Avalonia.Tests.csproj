@@ -3,7 +3,7 @@
 		<TargetFramework>net8.0</TargetFramework>
 		<IsPackable>false</IsPackable>
 		<IsTestProject>true</IsTestProject>
-		<DefineConstants>$(DefineConstants);AVALONIAQUICKPICK</DefineConstants>
+		<AdapterEngine>Avalonia</AdapterEngine>
 	</PropertyGroup>
 
 	<ItemGroup>

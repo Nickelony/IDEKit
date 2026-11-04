@@ -49,7 +49,7 @@ public sealed partial class LanguageServerClientTests
 
 		var queuedCleanup = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		FailedSessionTestHelpers.QueueBlockedDisposal(client.Composition.FailedSessionDispatcher, queuedCleanup.Task);
+		FailedSessionTestHelpers.QueueBlockedDisposal(client.Composition.FailedSessionDisposer, queuedCleanup.Task);
 
 		Task disposeTask = client.DisposeAsync().AsTask();
 

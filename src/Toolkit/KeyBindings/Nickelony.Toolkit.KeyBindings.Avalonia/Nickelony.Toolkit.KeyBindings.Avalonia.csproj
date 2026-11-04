@@ -8,7 +8,7 @@
 		<PackageTags>avalonia;shortcuts;key-bindings;nickelony</PackageTags>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<WarningsAsErrors>RS0016;RS0017</WarningsAsErrors>
-		<DefineConstants>$(DefineConstants);AVALONIAKEYBINDINGS</DefineConstants>
+		<AdapterEngine>Avalonia</AdapterEngine>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -26,8 +26,8 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<!-- Shared with the WPF adapter; the AVALONIAKEYBINDINGS define (set above) picks this table's Avalonia branch. -->
-		<Compile Include="..\..\..\..\shared\KeyBindings\KeyCodeConversionTable.cs" Link="KeyCodeConversionTable.cs" />
+		<!-- Shared with the WPF adapter; the AVALONIAKEYBINDINGS define that Directory.Build.targets derives from AdapterEngine picks the Avalonia branch of each file (see https://github.com/Nickelony/Toolkit/blob/main/docs/EditorSharingGuide.md). -->
+		<Compile Include="..\..\..\..\shared\KeyBindings\**\*.cs" LinkBase="." />
 	</ItemGroup>
 
 	<ItemGroup>

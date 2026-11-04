@@ -22,7 +22,7 @@ internal sealed class DefinitionProvider(IDocumentRequestPipeline pipeline, Prov
 				buildParameters: static (textDocument, position) => new TextDocumentPositionParams(textDocument, position),
 
 				parseResponse: (response, document) =>
-					RequestedDocumentNormalizer.Normalize(
+					RequestedDocumentIdReplacer.Replace(
 						DefinitionResponseParser.Parse(response, context.Options.FileUriAuthority),
 						document.NormalizedFilePath,
 						context.Options.PathComparison

@@ -303,6 +303,39 @@ public sealed class TestLayoutGuardTests
 	}
 
 	[TestMethod]
+	public void AProjectLinksAProductSharedHomeWithOneWildcardItem()
+	{
+		List<string> violations = [];
+		int links = 0;
+
+		foreach (ProjectFile project in RepositoryModel.Projects)
+		{
+			foreach (XElement item in project.Document.Descendants("Compile"))
+			{
+				string include = ((string?)item.Attribute("Include") ?? string.Empty).Replace('\\', '/');
+				int home = include.IndexOf("/shared/", StringComparison.Ordinal);
+
+				if (home < 0)
+					continue;
+
+				links++;
+				string[] segments = include[(home + 1)..].Split('/');
+
+				if (segments.Length != 4 || segments[2] != "**" || segments[3] != "*.cs")
+				{
+					violations.Add(
+						$"{project.RelativePath}: links '{include}'. Link a home of shared/ with one item over the whole home, as '..\\shared\\Home\\**\\*.cs', so a new file of the home needs no project edit."
+					);
+				}
+			}
+		}
+
+		Assert.IsGreaterThan(0, links, "No project links a home of shared/, so the guard checks nothing.");
+
+		Assert.IsEmpty(violations, "Shared links:" + Environment.NewLine + string.Join(Environment.NewLine, violations.Order(StringComparer.Ordinal)));
+	}
+
+	[TestMethod]
 	public void TheSharedReadmeNamesEachHomeTheProjectsThatCompileItAndItsDefine()
 	{
 		List<string> violations = [];

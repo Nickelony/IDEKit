@@ -291,7 +291,7 @@ public sealed class DiagnosticsSourceTests
 	}
 
 	[TestMethod]
-	public void AnnounceRenamed_RaisesTheTrackedDiagnosticsOfTheNewPath()
+	public void RaiseUpdatedForRename_RaisesTheTrackedDiagnosticsOfTheNewPath()
 	{
 		using var fixture = new SynchronizerTestHost();
 
@@ -304,7 +304,7 @@ public sealed class DiagnosticsSourceTests
 
 		source.DiagnosticsUpdated += (_, eventArgs) => raised.Add(eventArgs);
 
-		source.AnnounceRenamed(newPath);
+		source.RaiseUpdatedForRename(newPath);
 
 		DiagnosticsUpdatedEventArgs eventArguments = Assert.ContainsSingle(raised);
 

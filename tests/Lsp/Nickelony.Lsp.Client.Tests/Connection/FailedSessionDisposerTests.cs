@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace Nickelony.Lsp.Client.Tests;
 
 [TestClass]
-public sealed class FailedSessionDispatcherTests
+public sealed class FailedSessionDisposerTests
 {
 	public TestContext TestContext { get; set; } = null!;
 
@@ -13,18 +13,18 @@ public sealed class FailedSessionDispatcherTests
 		ConnectionSessionTestHelpers.CreateSessionWithoutJsonRpc(generation, process: null);
 
 	[TestMethod]
-	public void QueuedDisposalTask_BeforeAnyDispatch_IsCompleted()
+	public void QueuedDisposalTask_BeforeAnyDisposal_IsCompleted()
 	{
-		var dispatcher = new FailedSessionDispatcher(static _ => Task.CompletedTask, NullLogger.Instance);
-		Assert.IsTrue(dispatcher.QueuedDisposalTask.IsCompletedSuccessfully);
+		var disposer = new FailedSessionDisposer(static _ => Task.CompletedTask, NullLogger.Instance);
+		Assert.IsTrue(disposer.QueuedDisposalTask.IsCompletedSuccessfully);
 	}
 
 	[TestMethod]
-	public async Task Dispatch_DisposesEachDispatchedSessionOnceInDispatchOrder()
+	public async Task DisposeInBackground_DisposesEachSessionOnceInTheOrderItWasHandedIn()
 	{
 		var disposed = new ConcurrentQueue<long>();
 
-		var dispatcher = new FailedSessionDispatcher(
+		var disposer = new FailedSessionDisposer(
 			session =>
 			{
 				disposed.Enqueue(session.ConnectionGeneration);
@@ -34,22 +34,22 @@ public sealed class FailedSessionDispatcherTests
 			NullLogger.Instance
 		);
 
-		dispatcher.Dispatch(CreateSession(1), "first");
-		dispatcher.Dispatch(CreateSession(2), "second");
+		disposer.DisposeInBackground(CreateSession(1), "first");
+		disposer.DisposeInBackground(CreateSession(2), "second");
 
-		await dispatcher.QueuedDisposalTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+		await disposer.QueuedDisposalTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.AreSequenceEqual([1, 2], [.. disposed]);
 	}
 
 	[TestMethod]
-	public async Task Dispatch_WhileAnEarlierDisposalIsBlocked_ReturnsAndStartsTheLaterDisposalOnlyAfterTheEarlierOneFinishes()
+	public async Task DisposeInBackground_WhileAnEarlierDisposalIsBlocked_ReturnsAndStartsTheLaterDisposalOnlyAfterTheEarlierOneFinishes()
 	{
 		var releaseFirst = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		var firstStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		var secondStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		var dispatcher = new FailedSessionDispatcher(
+		var disposer = new FailedSessionDisposer(
 			session =>
 			{
 				if (session.ConnectionGeneration != 1)
@@ -65,30 +65,30 @@ public sealed class FailedSessionDispatcherTests
 			NullLogger.Instance
 		);
 
-		dispatcher.Dispatch(CreateSession(1), "first");
+		disposer.DisposeInBackground(CreateSession(1), "first");
 
 		await firstStarted.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 
-		dispatcher.Dispatch(CreateSession(2), "second");
+		disposer.DisposeInBackground(CreateSession(2), "second");
 
 		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.IsFalse(secondStarted.Task.IsCompleted, "The later disposal must wait for the earlier one.");
-		Assert.IsFalse(dispatcher.QueuedDisposalTask.IsCompleted);
+		Assert.IsFalse(disposer.QueuedDisposalTask.IsCompleted);
 
 		releaseFirst.SetResult();
 
 		await secondStarted.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
-		await dispatcher.QueuedDisposalTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+		await disposer.QueuedDisposalTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 	}
 
 	[TestMethod]
-	public async Task Dispatch_WhenADisposalThrows_LogsItAndStillDisposesTheLaterSession()
+	public async Task DisposeInBackground_WhenADisposalThrows_LogsItAndStillDisposesTheLaterSession()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 		var disposed = new ConcurrentQueue<long>();
 
-		var dispatcher = new FailedSessionDispatcher(
+		var disposer = new FailedSessionDisposer(
 			session =>
 			{
 				disposed.Enqueue(session.ConnectionGeneration);
@@ -98,12 +98,12 @@ public sealed class FailedSessionDispatcherTests
 			logger
 		);
 
-		dispatcher.Dispatch(CreateSession(1), "first failure");
-		Task firstDisposal = dispatcher.QueuedDisposalTask;
-		dispatcher.Dispatch(CreateSession(2), "second failure");
+		disposer.DisposeInBackground(CreateSession(1), "first failure");
+		Task firstDisposal = disposer.QueuedDisposalTask;
+		disposer.DisposeInBackground(CreateSession(2), "second failure");
 
 		await firstDisposal.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
-		await dispatcher.QueuedDisposalTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+		await disposer.QueuedDisposalTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.AreSequenceEqual([1, 2], [.. disposed]);
 

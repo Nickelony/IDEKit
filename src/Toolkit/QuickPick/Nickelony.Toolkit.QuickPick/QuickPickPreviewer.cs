@@ -2,12 +2,12 @@ using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 
 namespace Nickelony.Toolkit.QuickPick;
 
-/// <summary>Tracks which provider previewed which item, so a session pairs every preview with one cancel or one accept.</summary>
+/// <summary>Previews the active item through its provider, so a session pairs every preview with one cancel or one accept.</summary>
 /// <remarks>
 /// A preview of the item that is already previewed is not repeated. A preview in another provider cancels the earlier one first, so two providers
 /// never hold a change at once. The provider is called through containment, so a provider that throws does not stop the session.
 /// </remarks>
-internal sealed class QuickPickPreviewTracker
+internal sealed class QuickPickPreviewer
 {
 	private readonly Action<Exception> _reportFault;
 
@@ -15,7 +15,7 @@ internal sealed class QuickPickPreviewTracker
 	private string? _key;
 
 	/// <param name="reportFault">Reports a fault of a provider.</param>
-	internal QuickPickPreviewTracker(Action<Exception> reportFault) => _reportFault = reportFault;
+	internal QuickPickPreviewer(Action<Exception> reportFault) => _reportFault = reportFault;
 
 	/// <summary>Previews an item through its provider unless that item is already previewed.</summary>
 	/// <param name="provider">The provider that listed the item.</param>

@@ -93,4 +93,48 @@ public sealed class ProjectNamingGuardTests
 
 		Assert.IsEmpty(violations, "Editor engines:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
 	}
+
+	[TestMethod]
+	public void AnAdapterProjectStatesItsEngineOnceAndTheNameAgrees()
+	{
+		List<string> violations = [];
+		int adapters = 0;
+
+		foreach (ProjectFile project in RepositoryModel.Projects)
+		{
+			// A toolkit adapter or its test project is a Toolkit project that names its engine.
+			string? expected = project.Name.StartsWith("Nickelony.Toolkit.", StringComparison.Ordinal) ? ProjectGraph.EngineSegment(project.Name) : null;
+
+			XElement[] engineElements = [.. project.Document.Descendants("AdapterEngine")];
+
+			if (expected is not null)
+				adapters++;
+
+			if (
+				engineElements.Length != (expected is null ? 0 : 1)
+				|| engineElements.Any(element => element.Attribute("Condition") is not null || element.Parent?.Attribute("Condition") is not null)
+			)
+			{
+				violations.Add(
+					$"{project.RelativePath}: has {engineElements.Length} AdapterEngine element(s), some conditional. A toolkit adapter states AdapterEngine exactly once and without a condition, and no other project states it."
+				);
+			}
+
+			if (project.AdapterEngine != expected)
+			{
+				violations.Add(
+					$"{project.RelativePath}: states AdapterEngine '{project.AdapterEngine ?? "none"}' where its name puts it on '{expected ?? "none"}'. State <AdapterEngine>Wpf</AdapterEngine> or <AdapterEngine>Avalonia</AdapterEngine> once, because Directory.Build.targets derives the define from it."
+				);
+			}
+
+			foreach (string symbol in project.Document.Descendants("DefineConstants").SelectMany(item => item.Value.Split(';', StringSplitOptions.TrimEntries)))
+			{
+				if (symbol.StartsWith("AVALONIA", StringComparison.Ordinal))
+					violations.Add($"{project.RelativePath}: defines {symbol} itself. State <EditorEngine> or <AdapterEngine> instead.");
+			}
+		}
+
+		Assert.IsGreaterThan(0, adapters, "The guard found no toolkit adapter project, so it checks nothing.");
+		Assert.IsEmpty(violations, "Adapter engines:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
+	}
 }

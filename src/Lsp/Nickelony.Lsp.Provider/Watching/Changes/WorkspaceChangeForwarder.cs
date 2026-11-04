@@ -1,6 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-using Nickelony.Toolkit.AsyncCoordination.Requests;
-
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
@@ -20,8 +17,8 @@ namespace Nickelony.Lsp.Provider;
 /// instead of being buffered or forwarded, and buffered changes are not replayed.
 /// </para>
 /// <para>
-/// Disposal begins the stop of the operation gate first, so no operation is admitted afterwards, and releases the forwarding gate only after the last
-/// operation in flight has left, so a late operation never observes a disposed gate. Disposal does not wait for those operations, so a callback
+/// Disposal stops admitting operations first, so none starts afterwards, and releases the forwarding gate only after the last operation in
+/// flight has left, so a late operation never observes a disposed gate. Disposal does not wait for those operations, so a callback
 /// that an operation invokes may dispose the forwarder: the release then follows the exit of that operation.
 /// </para>
 /// <para>
@@ -51,11 +48,12 @@ internal sealed class WorkspaceChangeForwarder : IDisposable
 	private readonly FileChangeBuffer _bufferedChanges;
 	private readonly SemaphoreSlim _forwardingGate = new(1, 1);
 
-	// Admits forwarding operations until disposal begins; the last operation in flight to leave disposes the forwarding gate. Each operation
-	// is represented by a completion source, which tells the disposal when that operation has left. The disposal does not wait for the
-	// operations, so the gate allows it from inside one.
+	// Forwarding operations are admitted until disposal begins, and the lock orders the flag with the count of the operations in flight. The
+	// disposal does not wait for them, so a callback inside one may request it: whichever of the disposal and the last operation to leave
+	// comes second disposes the forwarding gate.
 	private readonly object _operationsLock = new();
-	private readonly StopGate<TaskCompletionSource> _operations;
+	private int _operationsInFlight;
+	private bool _isDisposeRequested;
 
 	private int _forwardingGateDisposals;
 
@@ -69,7 +67,6 @@ internal sealed class WorkspaceChangeForwarder : IDisposable
 		_reportOverflow = context.ReportOverflow;
 		_maxBufferedPaths = context.MaxBufferedPaths;
 		_bufferedChanges = new FileChangeBuffer(context.Options?.PathComparison);
-		_operations = new StopGate<TaskCompletionSource>(_operationsLock, stopWaitsForOperations: false);
 	}
 
 	/// <summary>The number of times the forwarding gate was disposed, which a test reads and production code never branches on.</summary>
@@ -77,35 +74,23 @@ internal sealed class WorkspaceChangeForwarder : IDisposable
 
 	/// <summary>Begins the disposal and releases the owned synchronization gate once no forwarding operations remain in flight.</summary>
 	/// <remarks>
-	/// The operation gate admits no new operation after the disposal began, and the gate of this forwarder is disposed only after the last operation
+	/// No operation is admitted after the disposal began, and the gate of this forwarder is disposed only after the last operation
 	/// in flight has left, so a late forwarding operation can never observe a disposed gate. The call returns without waiting for those operations.
 	/// </remarks>
 	public void Dispose()
 	{
-		Task drained;
-
 		lock (_operationsLock)
 		{
-			if (!_operations.TryBeginStop(out _, out IReadOnlyList<TaskCompletionSource> inFlight))
+			if (_isDisposeRequested)
 				return;
 
-			drained = inFlight.Count == 0 ? Task.CompletedTask : Task.WhenAll(inFlight.Select(static operation => operation.Task));
-			_operations.RecordStopTask(drained);
+			_isDisposeRequested = true;
+
+			if (_operationsInFlight > 0)
+				return;
 		}
 
-		if (drained.IsCompleted)
-		{
-			DisposeForwardingGate();
-			return;
-		}
-
-		_ = drained.ContinueWith(
-			continuationAction: static (_, owner) => ((WorkspaceChangeForwarder)owner!).DisposeForwardingGate(),
-			state: this,
-			cancellationToken: CancellationToken.None,
-			continuationOptions: TaskContinuationOptions.ExecuteSynchronously,
-			scheduler: TaskScheduler.Default
-		);
+		DisposeForwardingGate();
 	}
 
 	private void DisposeForwardingGate()
@@ -115,21 +100,15 @@ internal sealed class WorkspaceChangeForwarder : IDisposable
 	}
 
 	/// <summary>Registers one forwarding operation unless the disposal began.</summary>
-	/// <param name="operation">Receives the operation to pass to <see cref="ExitOperation"/> when it is admitted.</param>
-	/// <returns><see langword="true"/> when the operation is admitted; otherwise, <see langword="false"/>.</returns>
-	private bool TryEnterOperation([NotNullWhen(true)] out TaskCompletionSource? operation)
+	/// <returns><see langword="true"/> when the operation is admitted, and the caller then calls <see cref="ExitOperation"/>; otherwise, <see langword="false"/>.</returns>
+	private bool TryEnterOperation()
 	{
 		lock (_operationsLock)
 		{
-			if (_operations.IsStopping)
-			{
-				operation = null;
+			if (_isDisposeRequested)
 				return false;
-			}
 
-			operation = new TaskCompletionSource();
-
-			_operations.Admit(operation, owner: this);
+			_operationsInFlight++;
 			return true;
 		}
 	}
@@ -140,18 +119,20 @@ internal sealed class WorkspaceChangeForwarder : IDisposable
 		get
 		{
 			lock (_operationsLock)
-				return _operations.IsStopping;
+				return _isDisposeRequested;
 		}
 	}
 
 	/// <summary>Marks one forwarding operation finished, which lets a pending disposal release the synchronization gate.</summary>
-	/// <param name="operation">The operation <see cref="TryEnterOperation"/> returned.</param>
-	private void ExitOperation(TaskCompletionSource operation)
+	private void ExitOperation()
 	{
-		lock (_operationsLock)
-			_operations.Complete(operation);
+		bool releaseForwardingGate;
 
-		operation.SetResult();
+		lock (_operationsLock)
+			releaseForwardingGate = --_operationsInFlight == 0 && _isDisposeRequested;
+
+		if (releaseForwardingGate)
+			DisposeForwardingGate();
 	}
 
 	/// <summary>Attempts to forward a new change set immediately.</summary>
@@ -182,7 +163,7 @@ internal sealed class WorkspaceChangeForwarder : IDisposable
 		CancellationToken cancellationToken
 	)
 	{
-		if (!TryEnterOperation(out TaskCompletionSource? operation))
+		if (!TryEnterOperation())
 			return false;
 
 		bool forwardingGateHeld = false;
@@ -266,7 +247,7 @@ internal sealed class WorkspaceChangeForwarder : IDisposable
 			if (forwardingGateHeld)
 				_forwardingGate.Release();
 
-			ExitOperation(operation);
+			ExitOperation();
 		}
 	}
 
@@ -283,7 +264,7 @@ internal sealed class WorkspaceChangeForwarder : IDisposable
 		CancellationToken cancellationToken
 	)
 	{
-		if (!TryEnterOperation(out TaskCompletionSource? operation))
+		if (!TryEnterOperation())
 			return [];
 
 		bool forwardingGateHeld = false;
@@ -328,7 +309,7 @@ internal sealed class WorkspaceChangeForwarder : IDisposable
 			if (forwardingGateHeld)
 				_forwardingGate.Release();
 
-			ExitOperation(operation);
+			ExitOperation();
 		}
 	}
 

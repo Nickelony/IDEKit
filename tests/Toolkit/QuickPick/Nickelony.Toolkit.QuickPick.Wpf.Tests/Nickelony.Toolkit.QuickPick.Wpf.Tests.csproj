@@ -4,6 +4,7 @@
 		<UseWPF>true</UseWPF>
 		<IsPackable>false</IsPackable>
 		<IsTestProject>true</IsTestProject>
+		<AdapterEngine>Wpf</AdapterEngine>
 	</PropertyGroup>
 
 	<ItemGroup>

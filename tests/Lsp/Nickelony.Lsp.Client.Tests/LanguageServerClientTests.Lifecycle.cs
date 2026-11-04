@@ -149,7 +149,7 @@ public sealed partial class LanguageServerClientTests
 
 		var queuedCleanup = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		FailedSessionTestHelpers.QueueBlockedDisposal(client.Composition.FailedSessionDispatcher, queuedCleanup.Task);
+		FailedSessionTestHelpers.QueueBlockedDisposal(client.Composition.FailedSessionDisposer, queuedCleanup.Task);
 
 		// The first caller owns teardown and blocks on the queued cleanup until this test completes it.
 		Task firstDisposeTask = client.DisposeAsync().AsTask();
@@ -185,7 +185,7 @@ public sealed partial class LanguageServerClientTests
 
 		var queuedCleanup = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		FailedSessionTestHelpers.QueueBlockedDisposal(client.Composition.FailedSessionDispatcher, queuedCleanup.Task);
+		FailedSessionTestHelpers.QueueBlockedDisposal(client.Composition.FailedSessionDisposer, queuedCleanup.Task);
 
 		// The asynchronous caller becomes the teardown owner before the synchronous caller is started on the pool,
 		// so the synchronous caller is deterministically a later caller.
