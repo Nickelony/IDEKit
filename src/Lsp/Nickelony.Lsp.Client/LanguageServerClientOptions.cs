@@ -215,7 +215,8 @@ public sealed record LanguageServerClientOptions
 	/// <remarks>
 	/// A host that mirrors document contents to the server must not silently start against a server that will not accept
 	/// its synchronization notifications; set this option to <see langword="false"/> to accept servers that do not support text synchronization
-	/// at all.
+	/// at all. A server that advertises no <c>textDocumentSync</c> reads as asking for neither the open nor the close, so the Provider sends it
+	/// neither (<see cref="NegotiatedServerCapabilities.SupportsDidOpenClose"/>).
 	/// </remarks>
 	public bool RequireTextDocumentSynchronization { get; init; } = true;
 

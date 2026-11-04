@@ -73,10 +73,13 @@ internal static class NegotiatedServerCapabilitiesConversion
 
 		SaveOptionsPayload? save = capabilities.TextDocumentSync?.Save;
 
+		// An absent textDocumentSync is the specification's default, None, which asks for neither the open nor the close.
+		bool? openClose = capabilities.TextDocumentSync is { } sync ? sync.OpenClose : false;
+
 		return new NegotiatedServerCapabilities
 		{
 			TextDocumentSyncKind = capabilities.TextDocumentSync?.Kind ?? TextDocumentSyncKind.None,
-			OpenClose = capabilities.TextDocumentSync?.OpenClose,
+			SupportsDidOpenClose = openClose,
 			SupportsDidSave = save is not null,
 			DidSaveIncludesText = save?.IncludeText == true,
 			SemanticTokenTypes = semanticTokenTypes,

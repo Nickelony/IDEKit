@@ -28,7 +28,8 @@ internal sealed class DocumentSymbolProvider(IDocumentRequestPipeline pipeline, 
 							lineMap: document.LineMap,
 							normalizedFilePath: document.NormalizedFilePath,
 							pathComparison: options.PathComparison,
-							logger
+							logger,
+							maxLoggedTextCharacters: options.ServerOutput.MaxLoggedTextCharacters
 						),
 
 						request.FilterText

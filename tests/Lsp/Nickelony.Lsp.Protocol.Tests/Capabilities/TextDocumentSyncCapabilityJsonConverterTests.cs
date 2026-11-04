@@ -33,9 +33,9 @@ public sealed class TextDocumentSyncCapabilityJsonConverterTests
 	[DataRow("0", false, DisplayName = "The number 0 asks for no documents at all")]
 	[DataRow("1", true, DisplayName = "The number 1")]
 	[DataRow("2", true, DisplayName = "The number 2")]
-	[DataRow("3", null, DisplayName = "A number past the known kinds")]
-	[DataRow("-1", null, DisplayName = "A negative number")]
-	[DataRow("1.5", null, DisplayName = "A number that is not an integer")]
+	[DataRow("3", false, DisplayName = "A number past the known kinds")]
+	[DataRow("-1", false, DisplayName = "A negative number")]
+	[DataRow("1.5", false, DisplayName = "A number that is not an integer")]
 	[DataRow("""{ "change": 2, "openClose": true }""", true, DisplayName = "An options object that asks for the open and close")]
 	[DataRow("""{ "change": 2, "openClose": false }""", false, DisplayName = "An options object that declines the open and close")]
 	[DataRow("""{ "change": 2 }""", false, DisplayName = "An options object that leaves the member out")]
@@ -43,9 +43,10 @@ public sealed class TextDocumentSyncCapabilityJsonConverterTests
 	[DataRow("""{ "change": 2, "openClose": null }""", false, DisplayName = "An openClose member of null")]
 	[DataRow("""{ "change": 2, "openClose": 1 }""", false, DisplayName = "An openClose member that is a number")]
 	[DataRow("""{ "change": 2, "openClose": "true" }""", false, DisplayName = "An openClose member that is a string")]
-	[DataRow("true", null, DisplayName = "A boolean")]
-	[DataRow("\"full\"", null, DisplayName = "A string")]
-	[DataRow("[1]", null, DisplayName = "An array")]
+	[DataRow("true", false, DisplayName = "A boolean")]
+	[DataRow("\"full\"", false, DisplayName = "A string")]
+	[DataRow("[1]", false, DisplayName = "An array")]
+	[DataRow("null", false, DisplayName = "A JSON null")]
 	public void Read_ReadsTheOpenAndCloseFlagFromTheAdvertisedShape(string json, bool? expectedOpenClose) =>
 		Assert.AreEqual<bool?>(expectedOpenClose, WireJsonTestHelpers.Deserialize<TextDocumentSyncCapability>(json).OpenClose);
 

@@ -34,6 +34,7 @@ internal static class WorkspaceEditParser
 	/// there is none; <see langword="null"/> itself states no version.
 	/// </param>
 	/// <param name="authority">What a document URI with a remote authority becomes, where the edit fails closed when the URI is rejected.</param>
+	/// <param name="maxLoggedTextCharacters">The most characters of server text one log line carries, or <see langword="null"/> for no cut.</param>
 	/// <returns>
 	/// The parsed workspace edit, or <see langword="null"/> when no valid edits are present or the response contains an unsupported resource
 	/// operation or an unresolvable URI.
@@ -43,7 +44,8 @@ internal static class WorkspaceEditParser
 		LocalPathComparisonPolicy pathComparison,
 		ILogger? logger = null,
 		Func<string, int, long?>? hostVersionOf = null,
-		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly
+		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly,
+		int? maxLoggedTextCharacters = null
 	)
 	{
 		if (response is null)
@@ -55,7 +57,7 @@ internal static class WorkspaceEditParser
 		// documentChanges takes precedence; it fails closed for resource operations and unresolvable URIs.
 		if (
 			response.Value.DocumentChanges is not null
-			&& !ParseDocumentChanges(response.Value.DocumentChanges, editsByFile, statedVersions, logger, authority)
+			&& !ParseDocumentChanges(response.Value.DocumentChanges, editsByFile, statedVersions, logger, authority, maxLoggedTextCharacters)
 		)
 		{
 			return null;
@@ -63,7 +65,7 @@ internal static class WorkspaceEditParser
 
 		// A documentChanges list that produced no usable edit - because it is absent, empty, or every
 		// edit was skipped - is treated as absent so it cannot silently discard a populated changes map.
-		if (!HasUsableEdit(editsByFile) && (!ParseChangeMap(response.Value.Changes, editsByFile, logger, authority) || !HasUsableEdit(editsByFile)))
+		if (!HasUsableEdit(editsByFile) && (!ParseChangeMap(response.Value.Changes, editsByFile, logger, authority, maxLoggedTextCharacters) || !HasUsableEdit(editsByFile)))
 			return null;
 
 		var documentEdits = new List<TextDocumentEdit>(editsByFile.Count);
@@ -120,7 +122,8 @@ internal static class WorkspaceEditParser
 		IReadOnlyDictionary<string, IReadOnlyList<TextEditPayload>?>? changes,
 		Dictionary<string, List<TextEdit>> editsByFile,
 		ILogger? logger,
-		FileUriAuthorityPolicy authority
+		FileUriAuthorityPolicy authority,
+		int? maxLoggedTextCharacters
 	)
 	{
 		// A null map is an absent representation, not a failure.
@@ -133,7 +136,7 @@ internal static class WorkspaceEditParser
 			{
 				logger?.LogWarning(
 					"Ignoring workspace edit because a change-map URI could not be resolved to a local file path (uri: '{Uri}').",
-					uri
+					LoggedServerText.Cut(uri, maxLoggedTextCharacters)
 				);
 
 				return false; // Fail closed so an unresolvable target cannot produce a partial edit.
@@ -151,7 +154,8 @@ internal static class WorkspaceEditParser
 		Dictionary<string, List<TextEdit>> editsByFile,
 		Dictionary<string, int> statedVersions,
 		ILogger? logger,
-		FileUriAuthorityPolicy authority
+		FileUriAuthorityPolicy authority,
+		int? maxLoggedTextCharacters
 	)
 	{
 		if (documentChanges is null)
@@ -165,10 +169,10 @@ internal static class WorkspaceEditParser
 			{
 				logger?.LogWarning(
 					"Ignoring workspace edit because it contains unsupported resource operation '{Kind}' (uri: '{Uri}', oldUri: '{OldUri}', newUri: '{NewUri}').",
-					documentChange.Kind,
-					documentChange.Uri ?? string.Empty,
-					documentChange.OldUri ?? string.Empty,
-					documentChange.NewUri ?? string.Empty
+					LoggedServerText.Cut(documentChange.Kind, maxLoggedTextCharacters),
+					LoggedServerText.Cut(documentChange.Uri, maxLoggedTextCharacters) ?? string.Empty,
+					LoggedServerText.Cut(documentChange.OldUri, maxLoggedTextCharacters) ?? string.Empty,
+					LoggedServerText.Cut(documentChange.NewUri, maxLoggedTextCharacters) ?? string.Empty
 				);
 
 				return false; // Resource operations cannot be represented by the shared edit model (see WorkspaceEdit), so fail closed.
@@ -178,7 +182,7 @@ internal static class WorkspaceEditParser
 			{
 				logger?.LogWarning(
 					"Ignoring workspace edit because a document-change URI could not be resolved to a local file path (uri: '{Uri}').",
-					documentChange.TextDocument?.Uri ?? string.Empty
+					LoggedServerText.Cut(documentChange.TextDocument?.Uri, maxLoggedTextCharacters) ?? string.Empty
 				);
 
 				return false; // Fail closed so an unresolvable target cannot produce a partial edit.

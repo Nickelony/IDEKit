@@ -1143,8 +1143,13 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 			_ => null,
 		};
 
-		if (server is not null)
-			_serverMirrors.Add(kind, _documents.SynchronizeServer(server, path => SampleFiles.KindOf(path) == kind));
+		if (server is null)
+			return;
+
+		bool IsKind(string path) => SampleFiles.KindOf(path) == kind;
+
+		_serverMirrors.Add(kind, _documents.SynchronizeServer(server, IsKind));
+		Report($"The {kind} server received {_documents.CountViewedDocuments(IsKind)} open document(s)");
 	}
 
 	private SampleLanguageFeatures FeaturesFor(string path)

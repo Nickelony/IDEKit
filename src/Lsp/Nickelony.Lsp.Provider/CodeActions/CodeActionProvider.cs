@@ -64,7 +64,8 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 							pathComparison: context.Options.PathComparison,
 							logger: context.Logger,
 							hostVersionOf: context.Documents.GetHostVersion,
-							authority: context.Options.FileUriAuthority
+							authority: context.Options.FileUriAuthority,
+							maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters
 						),
 
 						requestDocumentId: request.DocumentId,
@@ -91,7 +92,7 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 		{
 			context.Logger.LogDebug(
 				"Not resolving code action '{Title}' because '{DocumentId}' changed since the action was offered.",
-				action.Title,
+				context.CutServerText(action.Title),
 				offer.DocumentId
 			);
 
@@ -103,7 +104,7 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 		{
 			context.Logger.LogDebug(
 				"Not resolving code action '{Title}' because the connection that offered it ended.",
-				action.Title
+				context.CutServerText(action.Title)
 			);
 
 			return action;
@@ -128,7 +129,7 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 			{
 				context.Logger.LogDebug(
 					"Discarding the resolution of code action '{Title}' because the connection changed while the server computed it.",
-					action.Title
+					context.CutServerText(action.Title)
 				);
 
 				return action;
@@ -139,7 +140,7 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 			{
 				context.Logger.LogDebug(
 					"Discarding the resolution of code action '{Title}' because '{DocumentId}' changed while the server computed it.",
-					action.Title,
+					context.CutServerText(action.Title),
 					offer.DocumentId
 				);
 
@@ -153,7 +154,8 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 				pathComparison: context.Options.PathComparison,
 				logger: context.Logger,
 				hostVersionOf: context.Documents.GetHostVersion,
-				authority: context.Options.FileUriAuthority
+				authority: context.Options.FileUriAuthority,
+				maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters
 			);
 
 			if (resolvedAction is null)
@@ -179,7 +181,7 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 				exception,
 				"Failed to resolve {DisplayName} code action '{Title}'; falling back to the unresolved action.",
 				context.ProviderDisplayName,
-				action.Title
+				context.CutServerText(action.Title)
 			);
 
 			return action;
@@ -193,7 +195,7 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 		{
 			context.Logger.LogDebug(
 				"Not running command '{Command}' because the {DisplayName} server does not execute it.",
-				command.Name,
+				context.CutServerText(command.Name),
 				context.ProviderDisplayName
 			);
 

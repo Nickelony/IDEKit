@@ -267,8 +267,9 @@ the send and the refresh, because the server's copy still describes the previous
 The open and the close follow the `openClose` option of `textDocumentSync` alone. A server that asked for neither
 gets neither, and its requests still carry the document's URI; an open that is not sent still starts the refresh.
 The change follows the negotiated `TextDocumentSyncKind` alone, as it does in vscode-languageclient, so a server that
-asked for changes without the open gets changes for a document it was never told about. A server whose capabilities
-do not say, such as one that advertises no `textDocumentSync`, gets both the open and the close.
+asked for changes without the open gets changes for a document it was never told about. A server that advertises no
+`textDocumentSync` asked for neither, because the specification's default is `None`. A capability snapshot that states
+nothing, such as a host's test double, gets both the open and the close.
 
 An open, a restart replay and a rename start their refresh at once. A change holds it until
 `LanguageServerFeatureProviderOptions.RefreshDebounceDelay` passes without a later change, so a burst of edits

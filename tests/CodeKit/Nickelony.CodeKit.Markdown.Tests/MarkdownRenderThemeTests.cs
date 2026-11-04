@@ -15,7 +15,7 @@ public sealed class MarkdownRenderThemeTests
 			nameof(MarkdownRenderTheme.CodeFontSize) => MarkdownRenderTheme.Default with { CodeFontSize = value },
 			nameof(MarkdownRenderTheme.MaxWidth) => MarkdownRenderTheme.Default with { MaxWidth = value },
 			nameof(MarkdownRenderTheme.MaxHeight) => MarkdownRenderTheme.Default with { MaxHeight = value },
-			nameof(MarkdownRenderTheme.CodeMaxWidth) => MarkdownRenderTheme.Default with { CodeMaxWidth = value },
+			nameof(MarkdownRenderTheme.MaxCodeWidth) => MarkdownRenderTheme.Default with { MaxCodeWidth = value },
 			nameof(MarkdownRenderTheme.MaxVisibleCodeBlockLines) => MarkdownRenderTheme.Default with { MaxVisibleCodeBlockLines = (int)value },
 			nameof(MarkdownRenderTheme.BlockSpacing) => MarkdownRenderTheme.Default with { BlockSpacing = value },
 			nameof(MarkdownRenderTheme.HeadingFontSizeScales) => MarkdownRenderTheme.Default with { HeadingFontSizeScales = [1.0, value] },
@@ -31,7 +31,7 @@ public sealed class MarkdownRenderThemeTests
 	[DataRow(nameof(MarkdownRenderTheme.MaxWidth), 0.0, DisplayName = "MaxWidthZero")]
 	[DataRow(nameof(MarkdownRenderTheme.MaxWidth), double.NaN, DisplayName = "MaxWidthNaN")]
 	[DataRow(nameof(MarkdownRenderTheme.MaxHeight), 0.0, DisplayName = "MaxHeightZero")]
-	[DataRow(nameof(MarkdownRenderTheme.CodeMaxWidth), 0.0, DisplayName = "CodeMaxWidthZero")]
+	[DataRow(nameof(MarkdownRenderTheme.MaxCodeWidth), 0.0, DisplayName = "MaxCodeWidthZero")]
 	[DataRow(nameof(MarkdownRenderTheme.MaxVisibleCodeBlockLines), 0.0, DisplayName = "MaxVisibleCodeBlockLinesZero")]
 	[DataRow(nameof(MarkdownRenderTheme.BlockSpacing), -1.0, DisplayName = "BlockSpacingNegative")]
 	[DataRow(nameof(MarkdownRenderTheme.BlockSpacing), double.PositiveInfinity, DisplayName = "BlockSpacingInfinity")]
@@ -75,12 +75,12 @@ public sealed class MarkdownRenderThemeTests
 		{
 			MaxWidth = double.PositiveInfinity,
 			MaxHeight = double.PositiveInfinity,
-			CodeMaxWidth = double.PositiveInfinity,
+			MaxCodeWidth = double.PositiveInfinity,
 		};
 
 		Assert.IsTrue(double.IsPositiveInfinity(theme.MaxWidth));
 		Assert.IsTrue(double.IsPositiveInfinity(theme.MaxHeight));
-		Assert.IsTrue(double.IsPositiveInfinity(theme.CodeMaxWidth));
+		Assert.IsTrue(double.IsPositiveInfinity(theme.MaxCodeWidth));
 	}
 
 	[TestMethod]

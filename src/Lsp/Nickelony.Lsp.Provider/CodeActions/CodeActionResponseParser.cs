@@ -17,6 +17,7 @@ internal static class CodeActionResponseParser
 	/// state no version.
 	/// </param>
 	/// <param name="authority">What an edit target URI with a remote authority becomes, where the action is dropped when the URI is rejected.</param>
+	/// <param name="maxLoggedTextCharacters">The most characters of server text one log line carries, or <see langword="null"/> for no cut.</param>
 	/// <returns>The parsed actions in response order, or an empty list when no usable action is present.</returns>
 	/// <remarks>
 	/// <para>
@@ -38,7 +39,8 @@ internal static class CodeActionResponseParser
 		LocalPathComparisonPolicy pathComparison,
 		ILogger? logger = null,
 		Func<string, int, long?>? hostVersionOf = null,
-		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly
+		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly,
+		int? maxLoggedTextCharacters = null
 	)
 	{
 		if (response is null || response.CodeActions.Count == 0)
@@ -51,7 +53,7 @@ internal static class CodeActionResponseParser
 			CodeActionPayload payload = response.CodeActions[i];
 			var offer = new CodeActionOffer(payload, request.DocumentId, request.DocumentText, connectionGeneration);
 
-			if (ParseAction(payload, offer, capabilities, pathComparison, logger, hostVersionOf, authority) is not { } action)
+			if (ParseAction(payload, offer, capabilities, pathComparison, logger, hostVersionOf, authority, maxLoggedTextCharacters) is not { } action)
 				continue;
 
 			bool canBeResolved = payload.Data is not null && capabilities.SupportsCodeActionResolve;
@@ -74,6 +76,7 @@ internal static class CodeActionResponseParser
 	/// state no version.
 	/// </param>
 	/// <param name="authority">What an edit target URI with a remote authority becomes, where the action is dropped when the URI is rejected.</param>
+	/// <param name="maxLoggedTextCharacters">The most characters of server text one log line carries, or <see langword="null"/> for no cut.</param>
 	/// <returns>
 	/// The resolved action, or <see langword="null"/> when the answer carries neither an edit nor a command that the server executes.
 	/// </returns>
@@ -87,7 +90,8 @@ internal static class CodeActionResponseParser
 		LocalPathComparisonPolicy pathComparison,
 		ILogger? logger = null,
 		Func<string, int, long?>? hostVersionOf = null,
-		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly
+		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly,
+		int? maxLoggedTextCharacters = null
 	)
 	{
 		CodeActionPayload payload = resolved with
@@ -97,7 +101,7 @@ internal static class CodeActionResponseParser
 			IsPreferred = resolved.IsPreferred ?? offer.Payload.IsPreferred,
 		};
 
-		CodeAction? action = ParseAction(payload, offer, capabilities, pathComparison, logger, hostVersionOf, authority);
+		CodeAction? action = ParseAction(payload, offer, capabilities, pathComparison, logger, hostVersionOf, authority, maxLoggedTextCharacters);
 
 		return action is { Edit: not null } or { Command: not null } ? action : null;
 	}
@@ -109,7 +113,8 @@ internal static class CodeActionResponseParser
 		LocalPathComparisonPolicy pathComparison,
 		ILogger? logger,
 		Func<string, int, long?>? hostVersionOf,
-		FileUriAuthorityPolicy authority
+		FileUriAuthorityPolicy authority,
+		int? maxLoggedTextCharacters
 	)
 	{
 		if (string.IsNullOrWhiteSpace(payload.Title))
@@ -119,11 +124,11 @@ internal static class CodeActionResponseParser
 
 		if (payload.Edit is { } editPayload)
 		{
-			edit = WorkspaceEditParser.Parse(editPayload, pathComparison, logger, hostVersionOf, authority);
+			edit = WorkspaceEditParser.Parse(editPayload, pathComparison, logger, hostVersionOf, authority, maxLoggedTextCharacters);
 
 			if (edit is null)
 			{
-				logger?.LogWarning("Ignoring code action '{Title}' because its workspace edit could not be represented.", payload.Title);
+				logger?.LogWarning("Ignoring code action '{Title}' because its workspace edit could not be represented.", LoggedServerText.Cut(payload.Title, maxLoggedTextCharacters));
 				return null;
 			}
 		}
@@ -136,8 +141,8 @@ internal static class CodeActionResponseParser
 			{
 				logger?.LogDebug(
 					"Ignoring code action '{Title}' because the server does not execute its command '{Command}'.",
-					payload.Title,
-					commandPayload.Command
+					LoggedServerText.Cut(payload.Title, maxLoggedTextCharacters),
+					LoggedServerText.Cut(commandPayload.Command, maxLoggedTextCharacters)
 				);
 
 				return null;

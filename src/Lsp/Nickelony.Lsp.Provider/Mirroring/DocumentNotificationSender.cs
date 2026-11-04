@@ -5,8 +5,9 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Sends the open, change, close, or save notification that a document-synchronization directive stands for.</summary>
 /// <remarks>
 /// <para>
-/// The open and the close follow the <c>openClose</c> option of <c>textDocumentSync</c> alone: a server that asked for neither receives neither and
-/// answers requests for the document by its URI, and a server whose capabilities do not say receives both, whatever its synchronization mode. The
+/// The open and the close follow the <c>openClose</c> option of <c>textDocumentSync</c> alone: a server that asked for neither, which includes one
+/// that advertises no <c>textDocumentSync</c>, receives neither and answers requests for the document by its URI. A snapshot that states nothing,
+/// such as a host's test double, receives both, whatever its synchronization mode. The
 /// change follows the synchronization mode alone, as it does in vscode-languageclient, so a server that asked for changes but not for the open
 /// receives changes for a document it was never told about.
 /// </para>
@@ -39,7 +40,7 @@ internal sealed class DocumentNotificationSender
 	}
 
 	/// <summary>Indicates whether the server receives the open and the close notifications: it does unless it asked for neither.</summary>
-	internal bool SendsOpenAndClose => _client is null || _client.NegotiatedCapabilities.OpenClose != false;
+	internal bool SendsOpenAndClose => _client is null || _client.NegotiatedCapabilities.SupportsDidOpenClose != false;
 
 	/// <summary>
 	/// Sends the open, change, close, or save notification for one synchronization directive; a change for a session without a negotiated

@@ -58,6 +58,7 @@ public sealed class SliceGuardTests
 		("Protocol/Workspace", "The workspace configuration and watched-file payloads belong to no editor feature."),
 		("Provider/ClientCapabilities", "The client-capability payload of the initialize handshake belongs to no editor feature."),
 		("Provider/Lifecycle", "The startup and replay flows and the provider state."),
+		("Provider/Logging", "The cut of server text that every collaborator applies before it logs the text."),
 		("Provider/Mirroring", "The mirroring of tracked documents to the server serves every feature and belongs to none."),
 
 		(

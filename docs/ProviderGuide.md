@@ -49,7 +49,8 @@ on Windows. The [threat model](ConsumerIntegration.md#threat-model-of-the-langua
 is the default.
 
 `ServerOutput` holds the bounds on the lines, frames and log text that the server of the client can make it buffer
-or log. The provider hands it to the client it creates, and the
+or log. The provider hands it to the client it creates, cuts the server text that its own log lines carry, such as
+the title of a code action, at the same log-text bound, and the
 [client guide](ClientGuide.md#bounds-on-server-output) owns the rules.
 
 `RefreshDebounceDelay` is how long the provider waits after the last change of a document before it requests the

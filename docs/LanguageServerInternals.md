@@ -255,7 +255,7 @@ types that the folders name, and `(composition)` holds the facade, the provider 
 compose them. `Watching` stands for the files directly in that folder, and `Watching/Changes` is a folder of its own.
 
 ```text
-ClientCapabilities, Markup, Ranges
+ClientCapabilities, Logging, Markup, Ranges
 Editing
 (root)
 Scheduling, Tracking
@@ -662,7 +662,8 @@ level, so the session does not log one warning per keystroke.
 
 The open and the close follow the `openClose` option alone. The converter reads the number form of
 `textDocumentSync` as `false` for `None` and `true` for the other kinds, reads the object form as `false` when
-the member is absent, and leaves the option unset for a server that advertises no `textDocumentSync`. The sender
+the member is absent, and reads a server that advertises no `textDocumentSync` as `false` too, because the
+specification's default is `None`. The option is unset only in a snapshot that states nothing. The sender
 skips both notifications only for an explicit `false`. An open that the sender skips still starts the refresh of
 the document, because the server answers requests by its URI.
 

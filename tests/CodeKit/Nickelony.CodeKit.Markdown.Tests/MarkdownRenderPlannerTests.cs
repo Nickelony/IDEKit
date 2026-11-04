@@ -85,7 +85,7 @@ public sealed class MarkdownRenderPlannerTests
 	[TestMethod]
 	public void Plan_CodeBlock_CarriesTheSurfaceMetrics()
 	{
-		MarkdownRenderTheme theme = s_theme with { CodeMaxWidth = 300.0 };
+		MarkdownRenderTheme theme = s_theme with { MaxCodeWidth = 300.0 };
 		var plan = (MarkdownCodeBlockPlan)Plan(theme, new MarkdownCodeBlock(Language: null, Code: "x")).Single();
 
 		Assert.AreEqual(MarkdownThickness.Symmetric(horizontal: 0.0, vertical: 7.0), plan.Margin);
@@ -325,9 +325,9 @@ public sealed class MarkdownRenderPlannerTests
 	}
 
 	[TestMethod]
-	public void Plan_CodeSpan_SizesItsTextBySubtractingThePaddingAndBorderFromTheCodeMaxWidth()
+	public void Plan_CodeSpan_SizesItsTextBySubtractingThePaddingAndBorderFromTheMaxCodeWidth()
 	{
-		MarkdownRenderTheme theme = s_theme with { CodeMaxWidth = 300.0 };
+		MarkdownRenderTheme theme = s_theme with { MaxCodeWidth = 300.0 };
 
 		var paragraph = (MarkdownParagraphPlan)Plan(theme, new MarkdownParagraph([new MarkdownCodeSpan("x")])).Single();
 		var codeSpan = (MarkdownCodeSpanPlan)paragraph.Inlines.Single();

@@ -70,7 +70,7 @@ public sealed class DocumentRenameCoordinatorTests
 		string oldPath = TestPaths.Script("old.lua");
 		string newPath = TestPaths.Script("new.lua");
 
-		using var client = new FakeLanguageServerClient { IsReady = false, OpenClose = false };
+		using var client = new FakeLanguageServerClient { IsReady = false, SupportsDidOpenClose = false };
 		using var fixture = new SynchronizerTestHost(client);
 
 		fixture.Synchronizer.Open(oldPath, "local a = 1");

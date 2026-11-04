@@ -22,7 +22,7 @@ public sealed class LanguageServerFeatureProviderOpenCloseTests
 	{
 		using var client = new FakeStatefulLanguageServerClient
 		{
-			OpenClose = false,
+			SupportsDidOpenClose = false,
 			SupportsSemanticTokensFull = true,
 			SemanticTokenTypes = ["variable"],
 		};
@@ -45,7 +45,7 @@ public sealed class LanguageServerFeatureProviderOpenCloseTests
 	[DataRow(true, DisplayName = "A server that asked for the open and close")]
 	public async Task OpenDocument_AServerThatDidNotDeclineTheOpenAndClose_ReceivesDidOpenAndDidClose(bool? openClose)
 	{
-		using var client = new FakeStatefulLanguageServerClient { OpenClose = openClose };
+		using var client = new FakeStatefulLanguageServerClient { SupportsDidOpenClose = openClose };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
 		provider.OpenDocument(s_filePath, "local value = 1");
@@ -58,7 +58,7 @@ public sealed class LanguageServerFeatureProviderOpenCloseTests
 	[TestMethod]
 	public async Task CloseDocument_AServerThatDeclinedTheOpenAndClose_ReceivesNoDidClose()
 	{
-		using var client = new FakeStatefulLanguageServerClient { OpenClose = false, SupportsSemanticTokensFull = true, SemanticTokenTypes = ["variable"] };
+		using var client = new FakeStatefulLanguageServerClient { SupportsDidOpenClose = false, SupportsSemanticTokensFull = true, SemanticTokenTypes = ["variable"] };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
 		provider.OpenDocument(s_filePath, "local value = 1");
@@ -75,7 +75,7 @@ public sealed class LanguageServerFeatureProviderOpenCloseTests
 	[DataRow(TextDocumentSyncKind.Full)]
 	public async Task UpdateDocument_AServerThatDeclinedTheOpenAndClose_ReceivesTheChangeForTheDocument(TextDocumentSyncKind kind)
 	{
-		using var client = new FakeStatefulLanguageServerClient { OpenClose = false, TextDocumentSyncKind = kind };
+		using var client = new FakeStatefulLanguageServerClient { SupportsDidOpenClose = false, TextDocumentSyncKind = kind };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
 		provider.OpenDocument(s_filePath, "local value = 1");
@@ -92,7 +92,7 @@ public sealed class LanguageServerFeatureProviderOpenCloseTests
 	[TestMethod]
 	public async Task UpdateDocument_AServerThatDeclinedTheOpenAndTheChanges_ReceivesNoNotification()
 	{
-		using var client = new FakeStatefulLanguageServerClient { OpenClose = false, TextDocumentSyncKind = TextDocumentSyncKind.None };
+		using var client = new FakeStatefulLanguageServerClient { SupportsDidOpenClose = false, TextDocumentSyncKind = TextDocumentSyncKind.None };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
 		provider.OpenDocument(s_filePath, "local value = 1");
@@ -106,7 +106,7 @@ public sealed class LanguageServerFeatureProviderOpenCloseTests
 	[TestMethod]
 	public async Task GetHoverAsync_AServerThatDeclinedTheOpenAndClose_IsAskedAboutTheDocumentByItsUri()
 	{
-		using var client = new FakeStatefulLanguageServerClient { OpenClose = false };
+		using var client = new FakeStatefulLanguageServerClient { SupportsDidOpenClose = false };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
 		await provider.GetHoverAsync(s_filePath, "local value = 1", new TextPosition(0, 0));
@@ -123,7 +123,7 @@ public sealed class LanguageServerFeatureProviderOpenCloseTests
 	{
 		using var client = new FakeStatefulLanguageServerClient
 		{
-			OpenClose = false,
+			SupportsDidOpenClose = false,
 			SupportsDidSave = true,
 			SupportsSemanticTokensFull = true,
 			SemanticTokenTypes = ["variable"],

@@ -156,6 +156,14 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	internal DocumentSynchronizer SynchronizeServer(IDocumentSynchronizationTarget server, Func<string, bool> includes) =>
 		new(_coordinator, server, includes);
 
+	/// <summary>Counts the documents that at least one view shows and that a predicate takes, such as the documents a server mirrors.</summary>
+	/// <param name="includes">Decides by path whether a document counts.</param>
+	/// <remarks>
+	/// The count reads the list a host reads after it subscribes to the change event, so it includes a document whose open the event has not
+	/// raised yet.
+	/// </remarks>
+	internal int CountViewedDocuments(Func<string, bool> includes) => _coordinator.AttachedDocuments.Count(snapshot => includes(snapshot.DocumentId));
+
 	/// <summary>Whether the store has unsaved changes of a file.</summary>
 	internal bool IsDirty(string path) => _store.TryGetSnapshot(path, out DocumentSnapshot? snapshot) && snapshot.IsDirty;
 

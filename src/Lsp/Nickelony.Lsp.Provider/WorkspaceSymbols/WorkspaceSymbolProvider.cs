@@ -50,7 +50,8 @@ internal sealed class WorkspaceSymbolProvider(ProviderContext context, RequestRu
 				owner: this,
 				connectionGeneration,
 				logger: context.Logger,
-				authority: context.Options.FileUriAuthority
+				authority: context.Options.FileUriAuthority,
+				maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters
 			)
 			: [];
 	}
@@ -82,7 +83,7 @@ internal sealed class WorkspaceSymbolProvider(ProviderContext context, RequestRu
 				return symbol;
 
 			// An answer without a range gains the host nothing, so the symbol the user chose stays as it was.
-			return WorkspaceSymbolResponseParser.ParseResolved(resolved, offer, context.Logger, context.Options.FileUriAuthority) is
+			return WorkspaceSymbolResponseParser.ParseResolved(resolved, offer, context.Logger, context.Options.FileUriAuthority, context.Options.ServerOutput.MaxLoggedTextCharacters) is
 				{ Location.Range: not null } resolvedSymbol
 				? resolvedSymbol
 				: symbol;
@@ -97,7 +98,7 @@ internal sealed class WorkspaceSymbolProvider(ProviderContext context, RequestRu
 				exception,
 				"Failed to resolve {DisplayName} workspace symbol '{Name}'; falling back to the unresolved symbol.",
 				context.ProviderDisplayName,
-				symbol.Name
+				context.CutServerText(symbol.Name)
 			);
 
 			return symbol;

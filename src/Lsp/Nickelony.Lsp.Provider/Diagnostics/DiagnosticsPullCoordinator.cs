@@ -222,7 +222,7 @@ internal sealed class DiagnosticsPullCoordinator
 				"{DisplayName} pull diagnostics report for '{FilePath}' had an unrecognized kind '{Kind}' and was dropped.",
 				_context.ProviderDisplayName,
 				filePath,
-				report.Kind
+				_context.CutServerText(report.Kind)
 			);
 
 			return;

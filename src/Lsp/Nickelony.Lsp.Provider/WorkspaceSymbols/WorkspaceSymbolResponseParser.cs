@@ -13,6 +13,7 @@ internal static class WorkspaceSymbolResponseParser
 	/// <param name="connectionGeneration">The connection generation that was active when the provider sent the request.</param>
 	/// <param name="logger">The logger that records a symbol the parser had to drop.</param>
 	/// <param name="authority">What a symbol URI with a remote authority becomes.</param>
+	/// <param name="maxLoggedTextCharacters">The most characters of server text one log line carries, or <see langword="null"/> for no cut.</param>
 	/// <returns>The parsed symbols in response order, or an empty list when no usable symbol is present.</returns>
 	/// <remarks>
 	/// A symbol whose URI is no local file, such as a metadata document of the server, is dropped individually, because a host opens
@@ -23,7 +24,8 @@ internal static class WorkspaceSymbolResponseParser
 		object owner,
 		long connectionGeneration,
 		ILogger logger,
-		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly
+		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly,
+		int? maxLoggedTextCharacters = null
 	)
 	{
 		if (response is null || response.Symbols.Count == 0)
@@ -33,7 +35,7 @@ internal static class WorkspaceSymbolResponseParser
 
 		foreach (WorkspaceSymbolPayload payload in response.Symbols)
 		{
-			if (Create(payload, owner, connectionGeneration, logger, authority) is { } symbol)
+			if (Create(payload, owner, connectionGeneration, logger, authority, maxLoggedTextCharacters) is { } symbol)
 				result.Add(symbol);
 		}
 
@@ -45,20 +47,23 @@ internal static class WorkspaceSymbolResponseParser
 	/// <param name="offer">The offer of the symbol that was resolved, whose owner and generation the answer inherits.</param>
 	/// <param name="logger">The logger that records a symbol the parser had to drop.</param>
 	/// <param name="authority">What a symbol URI with a remote authority becomes.</param>
+	/// <param name="maxLoggedTextCharacters">The most characters of server text one log line carries, or <see langword="null"/> for no cut.</param>
 	/// <returns>The resolved symbol, or <see langword="null"/> when the payload is not usable.</returns>
 	internal static WorkspaceSymbol? ParseResolved(
 		WorkspaceSymbolPayload resolved,
 		WorkspaceSymbolOffer offer,
 		ILogger logger,
-		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly
-	) => Create(payload: resolved, owner: offer.Owner, connectionGeneration: offer.ConnectionGeneration, logger, authority);
+		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly,
+		int? maxLoggedTextCharacters = null
+	) => Create(payload: resolved, owner: offer.Owner, connectionGeneration: offer.ConnectionGeneration, logger, authority, maxLoggedTextCharacters);
 
 	private static WorkspaceSymbol? Create(
 		WorkspaceSymbolPayload payload,
 		object owner,
 		long connectionGeneration,
 		ILogger logger,
-		FileUriAuthorityPolicy authority
+		FileUriAuthorityPolicy authority,
+		int? maxLoggedTextCharacters
 	)
 	{
 		if (string.IsNullOrWhiteSpace(payload.Name) || payload.Location is not WorkspaceSymbolLocationPayload location)
@@ -66,7 +71,7 @@ internal static class WorkspaceSymbolResponseParser
 
 		if (!DocumentUriConversion.TryGetLocalPath(location.Uri, authority, out string filePath))
 		{
-			logger.LogDebug("Dropping workspace symbol '{Name}' because its URI '{Uri}' is no local file.", payload.Name, location.Uri);
+			logger.LogDebug("Dropping workspace symbol '{Name}' because its URI '{Uri}' is no local file.", LoggedServerText.Cut(payload.Name, maxLoggedTextCharacters), LoggedServerText.Cut(location.Uri, maxLoggedTextCharacters));
 			return null;
 		}
 

@@ -73,7 +73,9 @@ public sealed partial class DocumentViewCoordinatorTests
 			// The pending actions are the acknowledgment of the apply and the publication of the views; the dispatcher runs the second first.
 			await dispatch.WaitForCountAsync(2, deadline.Token);
 			dispatch.RunAt(1);
-			await Task.Delay(100, deadline.Token);
+
+			// Only a publication that bypassed the held dispatcher could complete here, and a loaded thread pool can delay such a bug, so the wait is long.
+			await Task.Delay(500, deadline.Token);
 
 			Assert.IsFalse(publishing.IsCompleted);
 

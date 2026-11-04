@@ -41,6 +41,11 @@ internal sealed class ProviderContext(
 	/// <summary>The provider display name used in log and diagnostic text.</summary>
 	internal string ProviderDisplayName { get; } = providerDisplayName;
 
+	/// <summary>Cuts server-supplied text to the length that one log line may carry, so a server cannot make the log grow without bound.</summary>
+	/// <param name="text">A title, label, name, URI or command that the server supplied, or <see langword="null"/>.</param>
+	/// <returns>The text to log; it ends with a note of the cut when the text passed <see cref="ServerOutputOptions.MaxLoggedTextCharacters"/>.</returns>
+	internal string? CutServerText(string? text) => LoggedServerText.Cut(text, Options.ServerOutput.MaxLoggedTextCharacters);
+
 	/// <summary>Tries to normalize a caller-supplied document path for one entry point, logging the rejection when the path cannot be used.</summary>
 	/// <param name="filePath">The caller-supplied path.</param>
 	/// <param name="operation">The operation description used in log text.</param>

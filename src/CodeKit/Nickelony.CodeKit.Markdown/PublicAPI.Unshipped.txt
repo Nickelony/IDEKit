@@ -48,8 +48,6 @@ Nickelony.CodeKit.Markdown.MarkdownRenderTheme.CodeFontFamily.get -> string?
 Nickelony.CodeKit.Markdown.MarkdownRenderTheme.CodeFontFamily.init -> void
 Nickelony.CodeKit.Markdown.MarkdownRenderTheme.CodeFontSize.get -> double
 Nickelony.CodeKit.Markdown.MarkdownRenderTheme.CodeFontSize.init -> void
-Nickelony.CodeKit.Markdown.MarkdownRenderTheme.CodeMaxWidth.get -> double
-Nickelony.CodeKit.Markdown.MarkdownRenderTheme.CodeMaxWidth.init -> void
 Nickelony.CodeKit.Markdown.MarkdownRenderTheme.Equals(Nickelony.CodeKit.Markdown.MarkdownRenderTheme? other) -> bool
 Nickelony.CodeKit.Markdown.MarkdownRenderTheme.FlowDirection.get -> Nickelony.CodeKit.Markdown.MarkdownFlowDirection
 Nickelony.CodeKit.Markdown.MarkdownRenderTheme.FlowDirection.init -> void
@@ -60,6 +58,8 @@ Nickelony.CodeKit.Markdown.MarkdownRenderTheme.HeadingFontSizeScales.init -> voi
 Nickelony.CodeKit.Markdown.MarkdownRenderTheme.LinkForeground.get -> Nickelony.CodeKit.Editor.Media.ArgbColor
 Nickelony.CodeKit.Markdown.MarkdownRenderTheme.LinkForeground.init -> void
 Nickelony.CodeKit.Markdown.MarkdownRenderTheme.MarkdownRenderTheme() -> void
+Nickelony.CodeKit.Markdown.MarkdownRenderTheme.MaxCodeWidth.get -> double
+Nickelony.CodeKit.Markdown.MarkdownRenderTheme.MaxCodeWidth.init -> void
 Nickelony.CodeKit.Markdown.MarkdownRenderTheme.MaxHeight.get -> double
 Nickelony.CodeKit.Markdown.MarkdownRenderTheme.MaxHeight.init -> void
 Nickelony.CodeKit.Markdown.MarkdownRenderTheme.MaxVisibleCodeBlockLines.get -> int

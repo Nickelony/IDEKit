@@ -79,9 +79,12 @@ After `initialize` completes, the client publishes one immutable capability snap
 through `ILanguageServerClient.NegotiatedCapabilities`. It carries:
 
 - `TextDocumentSyncKind`, `SemanticTokenTypes`, and `SemanticTokenModifiers`.
-- `OpenClose`, which reads the `openClose` option of `textDocumentSync`: it is `false` when the server asked for no
-  `textDocument/didOpen` and `didClose`, which includes an options object that leaves the member out and the number
-  `0`, and `null` when the capabilities do not say, as for a server that advertises no `textDocumentSync`.
+- `SupportsDidOpenClose`, which reads the `openClose` option of `textDocumentSync`: it is `false` when the server asked
+  for no `textDocument/didOpen` and `didClose`, which includes an options object that leaves the member out, the number
+  `0`, and a server that advertises no `textDocumentSync`, because the specification's default is `None` and
+  vscode-languageclient registers neither notification then either. It is `null` only for a snapshot that states
+  nothing, which is `NegotiatedServerCapabilities.None` and a snapshot that a host or a test double builds without
+  setting the member, and the provider sends both then.
 - `SupportsDidSave` and `DidSaveIncludesText`, which read the `save` option of `textDocumentSync`: the server asks for
   `textDocument/didSave` with `true` or an options object, and for the saved text with `includeText`.
 - A `Supports*` flag per negotiated request, documented on the snapshot type with the request it covers.
@@ -267,7 +270,7 @@ A server decides how long its lines and its frames are, so `ServerOutputOptions`
 | --- | --- | --- |
 | `MaxStandardErrorLineCharacters` | One line of standard error | The session ends. |
 | `MaxFrameBytes` | One frame of the protocol stream, header block and content together | The session ends. |
-| `MaxLoggedTextCharacters` | The server text of one log line | The line is cut and states the length it cut. |
+| `MaxLoggedTextCharacters` | The server text of one log line, in the client and in the provider that created it | The line is cut and states the length it cut. |
 
 - Each option states its default, which is far above what the supported servers send, and `null` removes
   the bound.
@@ -319,7 +322,8 @@ A malformed protocol payload follows a per-feature tolerance policy:
 - **Positions are UTF-16 code units.** The client advertises `general.positionEncodings: ["utf-16"]` and fails
   the startup when a server selects another encoding.
 - **Text-document synchronization is required by default.** `RequireTextDocumentSynchronization` rejects servers
-  that advertise neither full nor incremental `textDocumentSync`; set it to `false` to accept such servers.
+  that advertise neither full nor incremental `textDocumentSync`; set it to `false` to accept such servers. A server
+  that advertises no `textDocumentSync` is then sent no `didOpen` and no `didClose`.
 - **Dynamic registration is unsupported.** The RPC target logs and ignores `client/registerCapability`
   and `client/unregisterCapability`, and the `initialize` payload sets `dynamicRegistration` to `false` wherever a
   capability object already has it (see [Capability negotiation](#capability-negotiation)).

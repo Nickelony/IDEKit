@@ -99,7 +99,7 @@ public sealed class DocumentSynchronizerTests
 	[TestMethod]
 	public async Task Open_AServerThatDeclinedTheOpenAndClose_SendsNothingAndStillSignalsTheOpen()
 	{
-		using var client = new FakeLanguageServerClient { IsReady = false, OpenClose = false };
+		using var client = new FakeLanguageServerClient { IsReady = false, SupportsDidOpenClose = false };
 		using var fixture = new SynchronizerTestHost(client);
 
 		string filePath = TestPaths.Script("a.lua");
@@ -116,7 +116,7 @@ public sealed class DocumentSynchronizerTests
 	[TestMethod]
 	public async Task Update_AServerThatDeclinedTheOpenAndClose_SendsTheChangeAndSignalsIt()
 	{
-		using var client = new FakeLanguageServerClient { IsReady = false, OpenClose = false };
+		using var client = new FakeLanguageServerClient { IsReady = false, SupportsDidOpenClose = false };
 		using var fixture = new SynchronizerTestHost(client);
 
 		string filePath = TestPaths.Script("a.lua");
@@ -135,7 +135,7 @@ public sealed class DocumentSynchronizerTests
 	[TestMethod]
 	public async Task Close_AServerThatDeclinedTheOpenAndClose_SendsNothingAndSignalsTheDocumentInvalidated()
 	{
-		using var client = new FakeLanguageServerClient { IsReady = false, OpenClose = false };
+		using var client = new FakeLanguageServerClient { IsReady = false, SupportsDidOpenClose = false };
 		using var fixture = new SynchronizerTestHost(client);
 
 		string filePath = TestPaths.Script("a.lua");

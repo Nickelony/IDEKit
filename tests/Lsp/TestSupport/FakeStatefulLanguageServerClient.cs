@@ -129,7 +129,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	public TextDocumentSyncKind TextDocumentSyncKind { get; set; } = TextDocumentSyncKind.Incremental;
 
 	/// <summary>Whether the published capabilities say that the server asked for open and close notifications, or <see langword="null"/> for no statement.</summary>
-	public bool? OpenClose { get; set; }
+	public bool? SupportsDidOpenClose { get; set; }
 
 	/// <summary>Whether the published capabilities say that the server asked for <c>textDocument/didSave</c>.</summary>
 	public bool SupportsDidSave { get; set; }
@@ -165,7 +165,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 			? new()
 			{
 				TextDocumentSyncKind = TextDocumentSyncKind,
-				OpenClose = OpenClose,
+				SupportsDidOpenClose = SupportsDidOpenClose,
 				SupportsDidSave = SupportsDidSave,
 				DidSaveIncludesText = DidSaveIncludesText,
 				SemanticTokenTypes = SemanticTokenTypes,

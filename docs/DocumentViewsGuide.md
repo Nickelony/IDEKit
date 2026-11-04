@@ -523,7 +523,9 @@ which documents changed. A stop of the coordinator before the plan throws `Objec
 changed.
 
 What follows an apply is host code, such as saving the documents that no view shows and then
-[releasing](#releasing-documents) them, because the apply leaves every document it opened tracked.
+[releasing](#releasing-documents) them, because the apply leaves every document it opened tracked. A canceled apply
+leaves them tracked too and names none of them, so a host that releases what an apply opened lists the tracked
+documents with `GetSnapshots` of `coordinator.Documents` before the apply and after it.
 
 ## Mirroring documents to a language server
 

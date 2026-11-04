@@ -111,6 +111,29 @@ public sealed class DiagnosticsSourceTests
 	}
 
 	[TestMethod]
+	public void HandlePublished_ForAUriThatIsNoLocalFile_LogsTheUriCutAtTheServerOutputBound()
+	{
+		using var logger = new RecordingLogger(Microsoft.Extensions.Logging.LogLevel.Debug);
+
+		using var fixture = new SynchronizerTestHost(
+			providerOptions: LanguageServerFeatureProviderOptions.Default with
+			{
+				ServerOutput = ServerOutputOptions.Default with { MaxLoggedTextCharacters = 20 },
+			},
+			logger: logger
+		);
+
+		DiagnosticsSource source = CreateSource(fixture);
+
+		source.HandlePublished(sender: null, new DiagnosticsPublishedEventArgs(new PublishDiagnosticsParams("untitled:" + new string('u', 300), 1, [])));
+
+		string log = Assert.ContainsSingle(logger.Logs);
+
+		Assert.Contains("MaxLoggedTextCharacters is 20]", log);
+		Assert.DoesNotContain(new string('u', 100), log);
+	}
+
+	[TestMethod]
 	public async Task HandlePublished_WhenTheProfileSuppliesNoPolicy_RaisesNothing()
 	{
 		using var fixture = new SynchronizerTestHost();

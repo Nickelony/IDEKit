@@ -7,7 +7,8 @@ namespace Nickelony.Lsp.Protocol;
 /// <remarks>
 /// Reading keeps the <c>change</c> kind, the <c>openClose</c> flag and the <c>save</c> option; the other members of the object form
 /// (<c>willSave</c>, <c>willSaveWaitUntil</c>) are not retained. An unrecognized numeric kind (or a missing <c>change</c> member) maps to
-/// <see cref="TextDocumentSyncKind.None"/>. Writing emits the kind as its numeric form when the number says everything the capability states, and as an
+/// <see cref="TextDocumentSyncKind.None"/>, and so does a value of any other shape, which also reads as asking for neither the open nor the close.
+/// Writing emits the kind as its numeric form when the number says everything the capability states, and as an
 /// object with the kind, the open and close flag and the save option otherwise.
 /// </remarks>
 internal sealed class TextDocumentSyncCapabilityJsonConverter : JsonConverter<TextDocumentSyncCapability>
@@ -24,21 +25,24 @@ internal sealed class TextDocumentSyncCapabilityJsonConverter : JsonConverter<Te
 		switch (reader.TokenType)
 		{
 			case JsonTokenType.Number:
-				return reader.TryGetInt32(out int rawSyncKind) ? ReadNumber(rawSyncKind) : new TextDocumentSyncCapability(TextDocumentSyncKind.None);
+				return reader.TryGetInt32(out int rawSyncKind) ? ReadNumber(rawSyncKind) : NoSynchronization;
 
 			case JsonTokenType.StartObject:
 				return ReadObject(ref reader, options);
 
 			case JsonTokenType.Null:
-				return default;
+				return NoSynchronization;
 
 			default:
 				using (var ignored = JsonDocument.ParseValue(ref reader))
 				{ }
 
-				return new(TextDocumentSyncKind.None);
+				return NoSynchronization;
 		}
 	}
+
+	// The specification's default is None, which asks for neither the open nor the close.
+	private static TextDocumentSyncCapability NoSynchronization => new(TextDocumentSyncKind.None) { OpenClose = false };
 
 	/// <inheritdoc/>
 	public override void Write(Utf8JsonWriter writer, TextDocumentSyncCapability value, JsonSerializerOptions options)
@@ -75,7 +79,7 @@ internal sealed class TextDocumentSyncCapabilityJsonConverter : JsonConverter<Te
 			0 => new(TextDocumentSyncKind.None) { OpenClose = false },
 			1 => new(TextDocumentSyncKind.Full) { OpenClose = true },
 			2 => new(TextDocumentSyncKind.Incremental) { OpenClose = true },
-			_ => new(TextDocumentSyncKind.None),
+			_ => NoSynchronization,
 		};
 	}
 

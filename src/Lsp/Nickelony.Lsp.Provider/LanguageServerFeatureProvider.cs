@@ -497,7 +497,8 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 				hooks,
 				LanguageServerFeatureProviderOptions.PathComparisonOf(providerOptions),
 				logger ?? NullLogger.Instance,
-				(providerOptions ?? LanguageServerFeatureProviderOptions.Default).FileUriAuthority
+				(providerOptions ?? LanguageServerFeatureProviderOptions.Default).FileUriAuthority,
+				(providerOptions ?? LanguageServerFeatureProviderOptions.Default).ServerOutput.MaxLoggedTextCharacters
 			);
 
 		var client = new LanguageServerClient(

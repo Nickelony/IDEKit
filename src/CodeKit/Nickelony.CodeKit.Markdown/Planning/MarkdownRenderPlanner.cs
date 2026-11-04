@@ -119,11 +119,11 @@ public static class MarkdownRenderPlanner
 			Padding: MarkdownThickness.Symmetric(MarkdownLayout.CodeBlockHorizontalPadding, MarkdownLayout.CodeBlockVerticalPadding),
 			BorderThickness: MarkdownThickness.Uniform(MarkdownLayout.CodeBlockBorderThickness),
 			CornerRadius: MarkdownLayout.CodeBlockCornerRadius,
-			MaxWidth: theme.CodeMaxWidth,
+			MaxWidth: theme.MaxCodeWidth,
 
 			// The editor stretches inside the border, so the width the code wraps at is the border's own content width.
 			WrapWidth: MarkdownLayout.GetInnerContentWidth(
-				theme.CodeMaxWidth,
+				theme.MaxCodeWidth,
 				MarkdownLayout.CodeBlockHorizontalPadding,
 				MarkdownLayout.CodeBlockBorderThickness
 			)
@@ -270,7 +270,7 @@ public static class MarkdownRenderPlanner
 			CornerRadius: MarkdownLayout.InlineCodeCornerRadius,
 
 			MaxWidth: MarkdownLayout.GetInnerContentWidth(
-				theme.CodeMaxWidth,
+				theme.MaxCodeWidth,
 				MarkdownLayout.InlineCodeHorizontalPadding,
 				MarkdownLayout.InlineCodeBorderThickness
 			)

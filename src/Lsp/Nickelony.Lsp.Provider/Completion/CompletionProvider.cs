@@ -124,7 +124,7 @@ internal sealed class CompletionProvider(IDocumentRequestPipeline pipeline, Prov
 				exception,
 				"Failed to resolve {DisplayName} completion item '{Label}'; falling back to the unresolved item.",
 				context.ProviderDisplayName,
-				unresolvedItem.Label
+				context.CutServerText(unresolvedItem.Label)
 			);
 		}
 

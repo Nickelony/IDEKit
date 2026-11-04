@@ -8,14 +8,15 @@ namespace Nickelony.Lsp.Protocol;
 public readonly record struct TextDocumentSyncCapability(TextDocumentSyncKind Kind)
 {
 	/// <summary>
-	/// Whether the server asked for <c>textDocument/didOpen</c> and <c>textDocument/didClose</c>, or <see langword="null"/> when the capability
-	/// does not say.
+	/// Whether the server asked for <c>textDocument/didOpen</c> and <c>textDocument/didClose</c>, or <see langword="null"/> when the value was
+	/// built without stating it.
 	/// </summary>
 	/// <remarks>
 	/// The number form reads as <see langword="true"/> for <see cref="TextDocumentSyncKind.Full"/> and <see cref="TextDocumentSyncKind.Incremental"/>
 	/// and as <see langword="false"/> for <see cref="TextDocumentSyncKind.None"/>. The object form reads its <c>openClose</c> member, and a member
 	/// that is absent or not <see langword="true"/> reads as <see langword="false"/>, because the specification sends no open and close then. A
-	/// number the reader does not recognize and a shape that is neither a number nor an object read as <see langword="null"/>. Writing uses the
+	/// number the reader does not recognize and a shape that is neither a number nor an object read as <see cref="TextDocumentSyncKind.None"/>, so
+	/// as <see langword="false"/> too. A read therefore never produces <see langword="null"/>. Writing uses the
 	/// number form when the capability asks for no save and the number says what the member says. The object form writes the member only when it is
 	/// not <see langword="null"/>, so a reader takes an object that left it unset as <see langword="false"/>.
 	/// </remarks>

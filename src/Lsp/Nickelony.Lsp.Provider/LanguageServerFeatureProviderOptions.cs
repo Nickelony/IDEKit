@@ -197,6 +197,9 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// <see cref="ServerOutputOptions.Default"/>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The provider also cuts the server text of its own log lines at <see cref="ServerOutputOptions.MaxLoggedTextCharacters"/>.
+	/// </remarks>
 	public ServerOutputOptions ServerOutput
 	{
 		get => _serverOutput;

@@ -25,7 +25,7 @@ internal sealed class FileChangeDispatcher
 {
 	// Bounded dispatch retry policy: a failed dispatch is requeued with exponential backoff started at the retry base delay; when the
 	// attempt limit is reached the owner is told once and the batch is dropped.
-	private const int DispatchFailureMaxAttempts = 3;
+	private const int MaxDispatchFailureAttempts = 3;
 
 	private readonly FileChangeDebouncer _debouncer;
 	private readonly Func<FileChangeBatch, CancellationToken, Task> _dispatchAsync;
@@ -136,7 +136,7 @@ internal sealed class FileChangeDispatcher
 
 			int consecutiveDispatchFailures = Interlocked.Increment(ref _consecutiveDispatchFailures);
 
-			if (consecutiveDispatchFailures < DispatchFailureMaxAttempts)
+			if (consecutiveDispatchFailures < MaxDispatchFailureAttempts)
 			{
 				TimeSpan retryDelay = GetDispatchRetryDelay(consecutiveDispatchFailures);
 

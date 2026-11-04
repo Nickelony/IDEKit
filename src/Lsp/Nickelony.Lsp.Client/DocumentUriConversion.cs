@@ -60,7 +60,8 @@ public static class DocumentUriConversion
 	/// <returns><see langword="true"/> when a local file path was resolved; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
 	/// <see cref="FileUriAuthorityPolicy.LocalOnly"/> rejects <c>file://server/share/a.lua</c> on every platform, so a host that wants no path
-	/// on another machine never receives one. The empty and <c>localhost</c> authorities are local under either policy. A caller that only
+	/// on another machine never receives one, and that includes a URI whose escaped separators decode to a UNC or extended-length path
+	/// (<c>file:///%5C%5Cserver%5Cshare%5Ca.lua</c>). The empty and <c>localhost</c> authorities are local under either policy. A caller that only
 	/// matches the result against a document it already tracks, and never opens it, may accept a remote authority.
 	/// </remarks>
 	public static bool TryGetLocalPath(string? uriText, FileUriAuthorityPolicy authority, out string normalizedFilePath)
@@ -149,6 +150,16 @@ public static class DocumentUriConversion
 		// path arrives as /c:/... behind a separator that a drive path does not have.
 		if (localPath.Length >= 3 && localPath[0] is '/' or '\\' && char.IsAsciiLetter(localPath[1]) && localPath[2] == ':')
 			localPath = localPath[1..];
+
+		// An escaped separator (file:///%5C%5Cserver%5Cshare%5Ca.lua) hides a UNC or extended-length path from the host check above, because the
+		// decoded path is the only place its server shows. No local path starts with two separators, so the policy rejects the decoded path too.
+		if (!supportsUncAuthority && localPath.Length >= 2 && localPath[0] is '\\' or '/' && localPath[1] is '\\' or '/')
+		{
+			throw new ArgumentException(
+				"The file URI decodes to a path that names a remote authority, which cannot be represented as a local path under the current policy.",
+				nameof(uri)
+			);
+		}
 
 		return LocalPath.Normalize(localPath);
 	}

@@ -107,7 +107,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IServerPayloadRefr
 			_context.Logger.LogDebug(
 				"{DisplayName} diagnostics for URI '{Uri}' could not be matched to a local file path.",
 				_context.ProviderDisplayName,
-				parameters.Uri
+				_context.CutServerText(parameters.Uri)
 			);
 
 			return;

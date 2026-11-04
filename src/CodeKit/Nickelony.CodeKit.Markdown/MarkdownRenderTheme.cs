@@ -39,7 +39,7 @@ public sealed record MarkdownRenderTheme
 	private double _codeFontSize = 13.0;
 	private double _maxWidth = 540.0;
 	private double _maxHeight = 420.0;
-	private double _codeMaxWidth = 500.0;
+	private double _maxCodeWidth = 500.0;
 
 	private int _maxVisibleCodeBlockLines = 14;
 
@@ -125,10 +125,10 @@ public sealed record MarkdownRenderTheme
 	/// Body text is not constrained by this value: it wraps at the width the rendered content is given, up to <see cref="MaxWidth"/>.
 	/// Code is constrained because code wraps and scrolls as a block of its own, independently of the text around it.
 	/// </remarks>
-	public double CodeMaxWidth
+	public double MaxCodeWidth
 	{
-		get => _codeMaxWidth;
-		init => _codeMaxWidth = NumericValidation.Positive(value, nameof(CodeMaxWidth));
+		get => _maxCodeWidth;
+		init => _maxCodeWidth = NumericValidation.Positive(value, nameof(MaxCodeWidth));
 	}
 
 	/// <summary>The blend ratio that derives the code background from <see cref="SurfaceBackground"/>; defaults to <c>0.08</c>.</summary>

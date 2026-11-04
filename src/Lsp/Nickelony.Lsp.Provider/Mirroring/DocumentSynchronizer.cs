@@ -323,7 +323,9 @@ internal sealed class DocumentSynchronizer
 		}
 		catch (Exception exception) when (exception is IOException or ObjectDisposedException)
 		{
-			// A disposal race needs no unavailable transition.
+			// Nothing is logged: the failure is a lost connection, which the client logs when it detaches the session and the restart logs when
+			// it replays the documents, so a line here would repeat it for every save. The save changed no text, so no tracked copy needs
+			// invalidating. A disposal race needs no unavailable transition.
 			if (!_context.Disposal.IsDisposed)
 				_lifecycle.MarkConnectionUnavailable();
 		}

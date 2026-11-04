@@ -25,13 +25,13 @@ public sealed partial class MarkdownRendererTests : MarkdownRendererTestsBase
 	}
 
 	[TestMethod]
-	public void CreateContent_InlineCode_BoundsTheTextByTheCodeMaxWidth()
+	public void CreateContent_InlineCode_BoundsTheTextByTheMaxCodeWidth()
 	{
 		Border border = GetInlineCodeBorder(MarkdownRenderer.CreateContent("Use `TextEditor` here."));
 
 		var textBlock = (TextBlock)border.Child!;
 
-		Assert.IsLessThanOrEqualTo(MarkdownRenderTheme.Default.CodeMaxWidth, textBlock.MaxWidth);
+		Assert.IsLessThanOrEqualTo(MarkdownRenderTheme.Default.MaxCodeWidth, textBlock.MaxWidth);
 	}
 
 	[TestMethod]

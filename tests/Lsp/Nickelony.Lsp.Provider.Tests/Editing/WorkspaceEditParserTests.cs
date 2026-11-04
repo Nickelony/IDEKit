@@ -318,6 +318,55 @@ public sealed class WorkspaceEditParserTests
 	}
 
 	[TestMethod]
+	public void Parse_UnsupportedResourceOperation_CutsTheServerTextItLogsAtTheBound()
+	{
+		string longUri = "file:///server/" + new string('u', 300);
+
+		var response = new WorkspaceEditPayload(
+			changes: null,
+
+			documentChanges:
+			[
+				new WorkspaceDocumentChangePayload(textDocument: null, edits: null, kind: "rename", uri: null, oldUri: longUri, newUri: longUri),
+			]
+		);
+
+		using var logger = new RecordingLogger(LogLevel.Warning);
+
+		Assert.IsNull(WorkspaceEditParser.Parse(response, TestPaths.PathComparison, logger, maxLoggedTextCharacters: 20));
+		Assert.HasCount(1, logger.Logs);
+		Assert.Contains("MaxLoggedTextCharacters is 20]", logger.Logs[0]);
+		Assert.DoesNotContain(new string('u', 100), logger.Logs[0]);
+	}
+
+	[TestMethod]
+	public void Parse_UnresolvableChangeMapUri_CutsTheServerTextItLogsAtTheBound()
+	{
+		string longUri = "untitled:" + new string('u', 300);
+
+		var response = new WorkspaceEditPayload(
+			changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?>
+			{
+				[longUri] = [CreateEdit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 0, newText: "x")],
+			},
+
+			documentChanges: null
+		);
+
+		using var logger = new RecordingLogger(LogLevel.Warning);
+
+		Assert.IsNull(WorkspaceEditParser.Parse(response, TestPaths.PathComparison, logger, maxLoggedTextCharacters: 20));
+		Assert.HasCount(1, logger.Logs);
+		Assert.Contains("MaxLoggedTextCharacters is 20]", logger.Logs[0]);
+		Assert.DoesNotContain(new string('u', 100), logger.Logs[0]);
+
+		using var unboundedLogger = new RecordingLogger(LogLevel.Warning);
+
+		Assert.IsNull(WorkspaceEditParser.Parse(response, TestPaths.PathComparison, unboundedLogger, maxLoggedTextCharacters: null));
+		Assert.Contains(longUri, Assert.ContainsSingle(unboundedLogger.Logs));
+	}
+
+	[TestMethod]
 	public void Parse_SkipsMalformedEditsButKeepsValidOnes()
 	{
 		(string uri, string filePath) = CreateTarget("mixed-edits.lua");

@@ -220,7 +220,7 @@ public sealed class DocumentNotificationSenderTests
 	[DataRow(false, false, DisplayName = "A server that declined the open and close")]
 	public void SendsOpenAndClose_FollowsTheOpenCloseOption(bool? openClose, bool expected)
 	{
-		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1, OpenClose = openClose };
+		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1, SupportsDidOpenClose = openClose };
 
 		Assert.AreEqual(expected, CreateSender(client).SendsOpenAndClose);
 	}
@@ -234,7 +234,7 @@ public sealed class DocumentNotificationSenderTests
 	[DataRow(TextDocumentSyncKind.None)]
 	public async Task SendAsync_ForAnOpenAndACloseTheServerDeclined_SendsNothing(TextDocumentSyncKind kind)
 	{
-		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1, TextDocumentSyncKind = kind, OpenClose = false };
+		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1, TextDocumentSyncKind = kind, SupportsDidOpenClose = false };
 
 		DocumentNotificationSender sender = CreateSender(client);
 		DocumentSnapshot document = CreateDocument();
@@ -255,7 +255,7 @@ public sealed class DocumentNotificationSenderTests
 	[DataRow(TextDocumentSyncKind.None)]
 	public async Task SendAsync_ForAnOpenAndACloseTheServerAskedFor_SendsThemWhateverTheSynchronizationMode(TextDocumentSyncKind kind)
 	{
-		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1, TextDocumentSyncKind = kind, OpenClose = true };
+		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1, TextDocumentSyncKind = kind, SupportsDidOpenClose = true };
 
 		DocumentNotificationSender sender = CreateSender(client);
 		DocumentSnapshot document = CreateDocument();
@@ -280,7 +280,7 @@ public sealed class DocumentNotificationSenderTests
 		{
 			ConnectionGeneration = 1,
 			TextDocumentSyncKind = kind,
-			OpenClose = false,
+			SupportsDidOpenClose = false,
 			SupportsDidSave = true,
 		};
 
@@ -299,7 +299,7 @@ public sealed class DocumentNotificationSenderTests
 	[TestMethod]
 	public async Task SendAsync_ForAChangeToAServerWithoutASynchronizationModeThatDeclinedTheOpenAndClose_SkipsIt()
 	{
-		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1, TextDocumentSyncKind = TextDocumentSyncKind.None, OpenClose = false };
+		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1, TextDocumentSyncKind = TextDocumentSyncKind.None, SupportsDidOpenClose = false };
 
 		Assert.IsFalse(await SendChangeAsync(CreateSender(client), CreateDocument()));
 		Assert.IsEmpty(client.GetSentMethodNames());

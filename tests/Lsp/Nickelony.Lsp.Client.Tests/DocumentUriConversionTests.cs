@@ -274,6 +274,23 @@ public sealed class DocumentUriConversionTests
 
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
+	[DataRow("file:///%5C%5Cserver%5Cshare%5Ca.lua", DisplayName = "An escaped UNC path behind an empty authority")]
+	[DataRow("file://localhost/%5C%5Cserver%5Cshare%5Ca.lua", DisplayName = "An escaped UNC path behind the localhost authority")]
+	[DataRow("file:///%5C%5C%3F%5CUNC%5Cserver%5Cshare%5Ca.lua", DisplayName = "An escaped extended-length UNC path")]
+	[DataRow("file:///%5C%5C%3F%5Cserver%5Cshare%5Ca.lua", DisplayName = "An escaped extended-length path that names a server")]
+	[DataRow("file:///\\\\server\\share\\a.lua", DisplayName = "A UNC path with backslashes behind an empty authority")]
+	[DataRow("file:///\\\\?\\UNC\\server\\share\\a.lua", DisplayName = "An extended-length UNC path with backslashes")]
+	[DataRow("file:////?/UNC/server/share/a.lua", DisplayName = "An extended-length UNC path with slashes")]
+	[DataRow("file:////%3F/UNC/server/share/a.lua", DisplayName = "An extended-length UNC path with an escaped question mark")]
+	[DataRow("file:///%5C%3F%3F%5CUNC%5Cserver%5Cshare%5Ca.lua", DisplayName = "An NT-prefixed UNC path")]
+	public void TryGetLocalPath_OnWindows_WithLocalOnly_RejectsAnEscapedOrExtendedUncPath(string uri)
+	{
+		Assert.IsFalse(DocumentUriConversion.TryGetLocalPath(uri, FileUriAuthorityPolicy.LocalOnly, out string filePath), filePath);
+		Assert.AreEqual(string.Empty, filePath);
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
 	[DataRow("file://server/share/a.lua")]
 	[DataRow("file:////server/share/a.lua")]
 	public void TryGetLocalPath_OnWindows_WithAllowRemote_ReturnsTheUncPath(string uri)

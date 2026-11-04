@@ -284,7 +284,7 @@ public abstract partial class MarkdownRendererTestsBase
 		{
 			MaxWidth = double.PositiveInfinity,
 			MaxHeight = double.PositiveInfinity,
-			CodeMaxWidth = double.PositiveInfinity,
+			MaxCodeWidth = double.PositiveInfinity,
 		};
 
 		Border border = FindCodeBlockBorder(MarkdownRenderer.CreateContent("```lua\nx = 1\n```", theme));

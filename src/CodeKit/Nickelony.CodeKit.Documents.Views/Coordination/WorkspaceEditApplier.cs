@@ -63,7 +63,9 @@ public sealed class WorkspaceEditApplier
 	/// </para>
 	/// <para>
 	/// A document the apply opened stays tracked, with the changes the apply made unsaved, until the host commits or discards them and releases the
-	/// document through <see cref="IDocumentViewCoordinator.ReleaseAsync"/>, which refuses one that has a view attached.
+	/// document through <see cref="IDocumentViewCoordinator.ReleaseAsync"/>, which refuses one that has a view attached. A canceled apply leaves the
+	/// documents it opened tracked too, and its result names none of them, so a host that releases what an apply opened compares the tracked
+	/// documents of <see cref="IDocumentViewCoordinator.Documents"/> before and after the apply.
 	/// </para>
 	/// </remarks>
 	public Task<WorkspaceEditApplyResult> ApplyAsync(WorkspaceEdit edit, CancellationToken cancellationToken = default)

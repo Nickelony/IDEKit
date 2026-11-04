@@ -86,7 +86,7 @@ public sealed partial class MarkdownRendererTests : MarkdownRendererTestsBase
 		Assert.AreEqual(identifier, textBlock.Text);
 
 		Assert.IsLessThanOrEqualTo(
-			MarkdownRenderTheme.Default.CodeMaxWidth + 1.0,
+			MarkdownRenderTheme.Default.MaxCodeWidth + 1.0,
 			border.ActualWidth,
 			$"Inline code width {border.ActualWidth} must stay inside the code max width and the tooltip."
 		);

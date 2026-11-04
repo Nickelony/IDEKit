@@ -66,6 +66,8 @@ public sealed record ServerOutputOptions
 	/// <remarks>
 	/// The server text is the message of a <c>window/logMessage</c> or <c>window/showMessage</c> notification, a line of standard error, and the
 	/// names and URIs from the server that a warning repeats. The client cuts the text at the bound and the line states the length that it cut.
+	/// A provider cuts the titles, labels, names, URIs and commands from the server that its own log lines repeat at the bound of its
+	/// <c>ServerOutput</c> option.
 	/// </remarks>
 	public int? MaxLoggedTextCharacters
 	{

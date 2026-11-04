@@ -17,7 +17,7 @@ namespace Nickelony.Lsp.Client;
 public sealed record NegotiatedServerCapabilities
 {
 	/// <summary>
-	/// The snapshot of a client with no negotiated session: every flag is <see langword="false"/>, <see cref="OpenClose"/> is
+	/// The snapshot of a client with no negotiated session: every flag is <see langword="false"/>, <see cref="SupportsDidOpenClose"/> is
 	/// <see langword="null"/>, and the legend is empty.
 	/// </summary>
 	public static NegotiatedServerCapabilities None { get; } = new();
@@ -30,16 +30,17 @@ public sealed record NegotiatedServerCapabilities
 	public TextDocumentSyncKind TextDocumentSyncKind { get; init; }
 
 	/// <summary>
-	/// Whether the server asked for <c>textDocument/didOpen</c> and <c>textDocument/didClose</c>, or <see langword="null"/> when its capabilities
-	/// do not say.
+	/// Whether the server asked for <c>textDocument/didOpen</c> and <c>textDocument/didClose</c>, or <see langword="null"/> when nothing states
+	/// it.
 	/// </summary>
 	/// <remarks>
 	/// <see langword="false"/> means the server asked for neither, so the Provider sends neither and answers requests for the document by its URI.
-	/// A server that advertises no <c>textDocumentSync</c> reads <see langword="null"/>, as does a snapshot without a session and a snapshot that a
-	/// host or a test double builds without setting the member, and the Provider sends both then. The change notification follows
-	/// <see cref="TextDocumentSyncKind"/> alone.
+	/// A server that advertises no <c>textDocumentSync</c> reads <see langword="false"/>, because the specification's default is
+	/// <see cref="TextDocumentSyncKind.None"/>, and vscode-languageclient registers neither notification then either. Only a snapshot that states
+	/// nothing reads <see langword="null"/>: <see cref="None"/>, and a snapshot that a host or a test double builds without setting the member.
+	/// The Provider sends both then. The change notification follows <see cref="TextDocumentSyncKind"/> alone.
 	/// </remarks>
-	public bool? OpenClose { get; init; }
+	public bool? SupportsDidOpenClose { get; init; }
 
 	/// <summary>Indicates whether the server asked for <c>textDocument/didSave</c> notifications through the <c>save</c> option of <c>textDocumentSync</c>.</summary>
 	public bool SupportsDidSave { get; init; }

@@ -21,7 +21,8 @@ public interface IDocumentReader
 	/// <returns>The tracked snapshots ordered by normalized document id; otherwise, an empty list.</returns>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
-	/// The list is a point-in-time copy, so a document that opens or closes afterwards is not in it.
+	/// The list is a point-in-time copy, so a document that opens or closes afterwards is not in it. A host that sweeps the documents no view
+	/// shows, such as to release them after a batch edit, reads this list, because the view coordinator lists only the documents a view shows.
 	/// </remarks>
 	IReadOnlyList<DocumentSnapshot> GetSnapshots();
 
