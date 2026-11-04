@@ -20,7 +20,7 @@ a service) adopts `Nickelony.CodeKit.Documents` without it.
 This guide covers implementing a view, the result shape, the dispatcher, the blocking policy, delete leases,
 identity changes, reuse and closure, reading documents, applying a language-server edit and mirroring documents to
 a language server. The editor view of the samples,
-[`SampleDocumentView`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleDocumentView.cs),
+[`EditorDocumentView`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/EditorDocumentView.cs),
 derives from the base that [an editor view](#an-editor-view) describes.
 
 A host passes the coordinator the document store and the dispatcher of the thread that owns its views:

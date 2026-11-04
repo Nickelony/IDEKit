@@ -67,7 +67,7 @@ public sealed class SampleServerSaveTests
 
 				Assert.AreSequenceEqual(["undefined_global"], UndefinedGlobals(script), "A change alone must not make the server diagnose the other tab.");
 
-				await RunAsync(workbench, SampleCommandIds.Save, new SaveFileArguments(module.FilePath));
+				await RunAsync(workbench, SampleCommandIds.Save, new DocumentArguments(module.FilePath));
 
 				await SampleTestHost.WaitUntilAsync(
 					() => UndefinedGlobals(script).Contains("defined_global"),

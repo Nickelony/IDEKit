@@ -19,7 +19,7 @@ namespace Nickelony.Samples;
 /// <remarks>
 /// The coordinator keeps every view of a document in step with the store, so a reload, a language-server edit or the edit of another view
 /// reaches an editor through its <see cref="IDocumentView"/>. <see cref="Reloader"/> watches the folder and calls back into this type
-/// for each reload and conflict, and a deletion moves the file into the trash folder of <see cref="SampleTrashFileSystem"/>.
+/// for each reload and conflict, and a deletion moves the file into the trash folder of <see cref="TrashDocumentFileSystem"/>.
 /// </remarks>
 internal sealed class SampleDocuments : IAsyncDisposable
 {
@@ -41,7 +41,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		FileWatcherFactory? watcherFactory = null
 	)
 	{
-		_store = new DocumentStore(new SampleTrashFileSystem(new LocalDocumentFileSystem(Options.PathComparison), trashRoot), Options);
+		_store = new DocumentStore(new TrashDocumentFileSystem(new LocalDocumentFileSystem(Options.PathComparison), trashRoot), Options);
 		_coordinator = new DocumentViewCoordinator(_store, dispatcher);
 		_coordinator.AttachedDocumentChanged += (_, _) => DocumentChanged?.Invoke(this, EventArgs.Empty);
 

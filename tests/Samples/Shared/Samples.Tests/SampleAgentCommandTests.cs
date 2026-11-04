@@ -156,7 +156,7 @@ public sealed class SampleAgentCommandTests
 
 				Assert.AreEqual("print(1)\nprint(2)\n", pane.Editor.Text);
 
-				JsonElement undone = Answer(await RunAsync(workbench, SampleCommandIds.Undo, new UndoArguments(pane.FilePath)));
+				JsonElement undone = Answer(await RunAsync(workbench, SampleCommandIds.Undo, new DocumentArguments(pane.FilePath)));
 
 				Assert.AreEqual("prnt(1)\nprint(2)\n", pane.Editor.Text);
 				Assert.AreEqual(pane.Editor.Text.Length, undone.GetProperty("textLength").GetInt32());
@@ -224,7 +224,7 @@ public sealed class SampleAgentCommandTests
 			{
 				workbench.ActivePane = workbench.LuaPane;
 
-				CommandRunResult result = await RunAsync(workbench, SampleCommandIds.Undo, new UndoArguments());
+				CommandRunResult result = await RunAsync(workbench, SampleCommandIds.Undo, new DocumentArguments());
 
 				Assert.AreEqual(CommandRunOutcome.Unavailable, result.Outcome);
 			}
@@ -349,7 +349,7 @@ public sealed class SampleAgentCommandTests
 				settings.Editor.Text += " ";
 				workbench.ActivePane = settings;
 
-				JsonElement answer = Answer(await RunAsync(workbench, SampleCommandIds.Save, new SaveFileArguments(lua.FilePath)));
+				JsonElement answer = Answer(await RunAsync(workbench, SampleCommandIds.Save, new DocumentArguments(lua.FilePath)));
 
 				Assert.AreEqual(lua.FilePath, answer.GetProperty("path").GetString());
 				Assert.AreEqual("print('saved')\n", File.ReadAllText(lua.FilePath));
@@ -375,7 +375,7 @@ public sealed class SampleAgentCommandTests
 
 				try
 				{
-					CommandRunResult result = await RunAsync(workbench, SampleCommandIds.Save, new SaveFileArguments(pane.FilePath));
+					CommandRunResult result = await RunAsync(workbench, SampleCommandIds.Save, new DocumentArguments(pane.FilePath));
 
 					Assert.AreEqual(CommandRunOutcome.Unavailable, result.Outcome);
 					Assert.Contains("Could not save", result.Message!);

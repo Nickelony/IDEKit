@@ -100,7 +100,7 @@ internal sealed partial class SampleWorkbench
 				),
 
 			CommandDescriptor
-				.Create<UndoArguments, ChangedDocument>(SampleCommandIds.Undo, CommandKind.Action, (arguments, _, _) => UndoAsync(arguments))
+				.Create<DocumentArguments, ChangedDocument>(SampleCommandIds.Undo, CommandKind.Action, (arguments, _, _) => UndoAsync(arguments))
 				.WithTitle("Undo")
 				.WithCategory("Edit")
 				.WithDescription(
@@ -126,7 +126,7 @@ internal sealed partial class SampleWorkbench
 	private CommandDescriptor CreateSaveCommand()
 	{
 		return CommandDescriptor
-			.Create<SaveFileArguments, SavedFile>(
+			.Create<DocumentArguments, SavedFile>(
 				SampleCommandIds.Save,
 				CommandKind.Action,
 
@@ -192,7 +192,7 @@ internal sealed partial class SampleWorkbench
 		return await PublishChangeAsync(pane);
 	}
 
-	private Task<ChangedDocument> UndoAsync(UndoArguments arguments)
+	private Task<ChangedDocument> UndoAsync(DocumentArguments arguments)
 	{
 		SamplePane pane = RequireDocument(arguments.Path);
 

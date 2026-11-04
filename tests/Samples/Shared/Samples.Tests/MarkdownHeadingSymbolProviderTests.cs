@@ -1,0 +1,118 @@
+using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
+#if AVALONIAEDIT
+namespace Nickelony.Samples.Avalonia.Tests;
+
+#else
+namespace Nickelony.Samples.Wpf.Tests;
+
+#endif
+
+/// <summary>Covers the outline of a Markdown file, which the sample builds by walking the content model of the Markdown package.</summary>
+[STATestClass]
+public sealed class MarkdownHeadingSymbolProviderTests
+{
+	private static async Task<IReadOnlyList<DocumentSymbol>> OutlineOfAsync(string text, string filter = "") =>
+		await new MarkdownHeadingSymbolProvider().GetDocumentSymbolsAsync(new DocumentSymbolRequest("notes.md", text, filter));
+
+	private static string Describe(IReadOnlyList<DocumentSymbol> symbols, int depth = 0) =>
+		string.Concat(symbols.Select(symbol => $"{new string(' ', depth)}{symbol.Name}\n{Describe(symbol.Children, depth + 1)}"));
+
+	[TestMethod]
+	public async Task Headings_NestBelowTheNearestHeadingOfALowerLevel()
+	{
+		const string Text = "# One\n\ntext\n\n## One A\n\n### One A1\n\n## One B\n\n# Two\n\nSetext two\n----------\n";
+
+		IReadOnlyList<DocumentSymbol> outline = await OutlineOfAsync(Text);
+
+		Assert.AreEqual("One\n One A\n  One A1\n One B\nTwo\n Setext two\n", Describe(outline));
+
+		DocumentSymbol oneA = outline[0].Children[0];
+
+		Assert.AreEqual(DocumentSymbolKind.String, oneA.Kind);
+		Assert.AreEqual("## One A", oneA.Range?.GetText(Text));
+		Assert.AreEqual("## One A", oneA.SelectionRange?.GetText(Text));
+	}
+
+	[TestMethod]
+	public async Task ASetextHeading_IsSelectedByItsFirstLine_AndCoversBothLines()
+	{
+		const string Text = "Title\n=====\n\ntext";
+
+		DocumentSymbol heading = (await OutlineOfAsync(Text)).Single();
+
+		Assert.AreEqual("Title", heading.SelectionRange?.GetText(Text));
+		Assert.AreEqual("Title\n=====", heading.Range?.GetText(Text));
+	}
+
+	[TestMethod]
+	public async Task AHeadingThatARepeatingCodeBlockPrecedes_IsFoundAtItsOwnPlace()
+	{
+		const string Text = "Intro\n\n```md\n# Same\n```\n\n# Same\n";
+
+		DocumentSymbol heading = (await OutlineOfAsync(Text)).Single();
+
+		Assert.AreEqual(Text.LastIndexOf("# Same", StringComparison.Ordinal), heading.Range?.Offset);
+	}
+
+	[TestMethod]
+	public async Task Headings_InsideQuotesListsAndTables_AreListedToo()
+	{
+		const string Text = "> # Quoted\n\n- # Listed\n\n| A |\n| --- |\n| b |\n\n# Last\n";
+
+		IReadOnlyList<DocumentSymbol> outline = await OutlineOfAsync(Text);
+
+		Assert.AreEqual("Quoted\nListed\nLast\n", Describe(outline));
+		Assert.AreEqual("# Listed", outline[1].Range?.GetText(Text));
+	}
+
+	[TestMethod]
+	public async Task AHeadingName_ReadsTheTextOfItsInlinesWithoutTheirMarks()
+	{
+		const string Text = "# A **bold** `code` [link](https://example.com) ~~gone~~\n";
+
+		Assert.AreEqual("A bold code link gone", (await OutlineOfAsync(Text)).Single().Name);
+	}
+
+	[TestMethod]
+	public async Task OffsetsOfACrLfText_PointIntoThatText()
+	{
+		const string Text = "# One\r\n\r\ntext\r\n\r\n## Two\r\n";
+
+		DocumentSymbol two = (await OutlineOfAsync(Text)).Single().Children.Single();
+
+		Assert.AreEqual("## Two", two.Range?.GetText(Text));
+	}
+
+	[TestMethod]
+	public async Task TheFilter_NarrowsTheOutlineByName()
+	{
+		const string Text = "# Alpha\n\n## Beta\n\n# Gamma\n";
+
+		Assert.AreEqual("Alpha\n Beta\n", Describe(await OutlineOfAsync(Text, "bet")));
+	}
+
+	[TestMethod]
+	public async Task ATextWithoutHeadings_HasAnEmptyOutline()
+	{
+		Assert.IsEmpty(await OutlineOfAsync("just text\n\n- a list\n"));
+	}
+
+	[TestMethod]
+	public async Task TheOutlineOfTheReadme_ListsItsHeadings_InTheTabOfTheSample()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SamplePane readme = await workbench.OpenAsync(workbench.Files.ReadmePath);
+
+				await readme.Session.Language.Outline.RefreshAsync();
+
+				Assert.AreEqual("The sample folder\n What to try\n", Describe(readme.Session.Language.Outline.Symbols));
+			}
+		);
+	}
+}

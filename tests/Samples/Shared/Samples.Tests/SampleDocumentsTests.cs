@@ -58,7 +58,7 @@ public sealed class SampleDocumentsTests
 			using var mirror = documents.SynchronizeServer(server, _ => true);
 
 			var editor = new TextEditor();
-			await documents.AttachAsync(path, new SampleDocumentView("view", editor));
+			await documents.AttachAsync(path, new EditorDocumentView("view", editor));
 
 			editor.Text = "local new = 1";
 
@@ -82,7 +82,7 @@ public sealed class SampleDocumentsTests
 		{
 			var dispatcher = UiDispatcher.FromCurrent();
 			await using var documents = new SampleDocuments($"{directory.Path}.Trash", dispatcher, action => dispatcher.Post(action));
-			await documents.AttachAsync(path, new SampleDocumentView("view", new TextEditor()));
+			await documents.AttachAsync(path, new EditorDocumentView("view", new TextEditor()));
 
 			var edit = new WorkspaceEdit([
 				new TextDocumentEdit(path, [new TextEdit(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 9)), "new")]),

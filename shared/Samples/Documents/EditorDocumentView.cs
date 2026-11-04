@@ -14,7 +14,7 @@ namespace Nickelony.Samples;
 /// <summary>
 /// Shows one document in an editor and keeps the editor text in step with the document store through the view coordinator.
 /// </summary>
-internal sealed class SampleDocumentView : DocumentTextViewBase
+internal sealed class EditorDocumentView : DocumentTextViewBase
 {
 	private readonly TextEditor _editor;
 
@@ -23,7 +23,7 @@ internal sealed class SampleDocumentView : DocumentTextViewBase
 	/// <param name="publishDelay">
 	/// How long typing pauses before the view publishes the editor text, or <see langword="null"/> to publish only when asked.
 	/// </param>
-	internal SampleDocumentView(string viewId, TextEditor editor, TimeSpan? publishDelay = null)
+	internal EditorDocumentView(string viewId, TextEditor editor, TimeSpan? publishDelay = null)
 		: base(viewId, UiDispatcher.From(editor.Dispatcher), publishDelay)
 	{
 		_editor = editor;

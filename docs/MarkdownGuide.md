@@ -66,8 +66,10 @@ foreach (MarkdownBlock block in model.Blocks)
 }
 ```
 
-A host emitter walks block nodes and inline nodes. The list item, the table row and the table cell are records of
-their own and not blocks:
+A host emitter walks block nodes and inline nodes. The sample's
+[`MarkdownHeadingSymbolProvider`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/DocumentSymbols/MarkdownHeadingSymbolProvider.cs)
+is a walk of this kind: it lists the headings of a file as an outline. The list item, the table row and the table cell are
+records of their own and not blocks:
 
 - **Blocks.** `MarkdownParagraph`, `MarkdownHeading`, `MarkdownCodeBlock`, `MarkdownQuote`, `MarkdownThematicBreak`,
   `MarkdownList` and `MarkdownTable`. A list holds `MarkdownListItem` records, a table holds `MarkdownTableRow` records of

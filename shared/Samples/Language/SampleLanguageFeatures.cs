@@ -65,6 +65,9 @@ internal sealed record SampleLanguageFeatures(
 		);
 	}
 
+	/// <summary>The providers for a Markdown file: the outline of its headings.</summary>
+	internal static SampleLanguageFeatures CreateMarkdown() => new(DocumentSymbols: new MarkdownHeadingSymbolProvider());
+
 	/// <summary>The providers for the settings file, which is plain JSON: the regular-expression checks and the trailing-whitespace fix.</summary>
 	internal static SampleLanguageFeatures CreateSettings()
 	{

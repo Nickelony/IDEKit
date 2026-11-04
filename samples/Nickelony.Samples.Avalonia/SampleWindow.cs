@@ -508,7 +508,7 @@ internal sealed class SampleWindow : Window
 			// Both groups show a selected tab, so a click into the editor of the other group makes its pane the active one.
 			pane.Editor.TextArea.GotFocus += (_, _) => Workbench.ActivePane = pane;
 		}
-		else if (item is SampleMarkdownPreview preview)
+		else if (item is MarkdownPreviewView preview)
 		{
 			tab.Content = preview.Content;
 		}
@@ -521,7 +521,7 @@ internal sealed class SampleWindow : Window
 		(string title, bool isDirty) = tab.Tag switch
 		{
 			SamplePane pane => (pane.Title, pane.View.IsDirty),
-			SampleMarkdownPreview { DocumentId: { } id } => ($"Preview {Path.GetFileName(id)}", false),
+			MarkdownPreviewView preview => (preview.Title, false),
 			_ => ("Preview", false),
 		};
 
@@ -553,7 +553,7 @@ internal sealed class SampleWindow : Window
 	{
 		if (tab.Tag is SamplePane pane)
 			_ = Workbench.CloseAsync(pane);
-		else if (tab.Tag is SampleMarkdownPreview preview)
+		else if (tab.Tag is MarkdownPreviewView preview)
 			Workbench.ClosePreview(preview);
 	}
 

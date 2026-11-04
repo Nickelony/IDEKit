@@ -13,7 +13,7 @@ namespace Nickelony.Samples;
 /// The trash lives beside the sample folder, so the explorer and the language servers never see it. A file that changed since the store read
 /// it is not moved, which the stamp check of the inner file system reports as a conflict.
 /// </remarks>
-internal sealed class SampleTrashFileSystem(IDocumentFileSystem inner, string trashRoot) : DocumentFileSystemDecorator(inner)
+internal sealed class TrashDocumentFileSystem(IDocumentFileSystem inner, string trashRoot) : DocumentFileSystemDecorator(inner)
 {
 	/// <summary>The folder that receives the deleted files and folders.</summary>
 	internal string TrashRoot { get; } = trashRoot;

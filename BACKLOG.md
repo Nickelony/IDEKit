@@ -808,7 +808,7 @@ Done when a test lists, follows and opens files of an in-memory `IDocumentFileSy
 **P3 · feature**
 
 Every host writes the same `TextEditor`-backed subclass of `DocumentTextViewBase`: `IsReadOnly`, `Text`,
-`ReplaceContent`, and `TextChanged` forwarded to `HandleTextChanged`, as the samples' `SampleDocumentView` does. Ship
+`ReplaceContent`, and `TextChanged` forwarded to `HandleTextChanged`, as the samples' `EditorDocumentView` does. Ship
 it once per binding, which needs a binding package that references `Documents.Views`; the tier rules of the architecture
 guide decide whether that is an optional adapter package or a folder of the binding.
 
@@ -1278,20 +1278,16 @@ both sample heads decides first whether moving the pointer onto the popup counts
 Done when a drive of both sample heads moves the pointer from a hover target onto the popup and reads it, the popup
 closes once the pointer leaves both, and a test pins each default.
 
-### EDITOR-143 - The sample host: split the workbench and name its types for their concepts
-**P4 · refactor**
+### EDITOR-143 - The unsaved-changes tracker follows the saved text of a document snapshot
+**P4 · feature**
 
-- `SampleWorkbench` is one very large file beside partials for the agent commands and the queries; split the rest by the contract it
-  serves, as C10 says.
-- `SampleDocumentView`, `SampleMarkdownPreview` and `SampleTrashFileSystem` implement library contracts, so N4 names each
-  for its concept.
-- `SampleLineStatus` calls `SetBaseline` after each save, and `SampleDocuments.ObserveReloads` tells the editors when disk
-  text replaced theirs, so every host that shows change markers writes the same wiring. Add a way for the unsaved-changes
-  tracker to follow the saved text of a document snapshot, and use it in the sample. Additive.
-- The Markdown content-model types are public for a host with its own emitter, yet no sample has one, so their rows in
-  `PublicSurfaceGuardTests` stand on a scenario alone; add a sample emitter, or re-justify the rows.
+`SampleWorkbench` sets the baseline of the change markers by hand: it calls `SampleLineStatus.MarkSaved`, which calls
+`UnsavedChangesTracker.SetBaseline`, after each save and each reopen, and from the `DiskTextApplied` and `EditorTextWritten`
+events of `SampleDocuments`, which tell the editors when disk text replaced theirs. Every host that shows change markers
+writes the same wiring. Add a way for the tracker to follow the saved text of a document snapshot, and use it in the sample.
+It adds a public member of the editor bindings, so it waits for a change of the public surface. Additive.
 
-Done when each item above is done and the sample suites pass unchanged.
+Done when a test pins the tracker following the saved text of a document snapshot, and the sample sets no baseline by hand.
 
 ### EDITOR-144 - The placeholder text of a Markdown image is an option
 **P4 · feature**
@@ -1913,17 +1909,6 @@ AGENT-2), in both bindings. The panel, the agent connection and the conversation
 
 Done when appending 2,000 chunks to a transcript renders only the open block again (measured), the code-block hooks
 fire in both bindings, and the sample shows a scripted transcript.
-
-### AGENT-5 - Sample commands that answer only in a panel
-**P3 · consistency**
-
-A command returns data, but many sample commands report through the status line or a list of the window, so a caller
-with no screen reads only `Completed`. `find.inFiles` takes its search from a window and answers nothing, and
-`find.all`, `find.replaceAll`, `edit.trimWhitespace`, `edit.format` and `file.revert` do not say what they changed. Give
-each one its target as arguments and its result as an answer.
-
-Done when a test of the sample reads the matches of `find.inFiles` from its answer with no window open, and no action
-of the sample's agent catalog leaves a failure only in the status line.
 
 ### AGENT-7 - Lua over the command catalog
 **P3 · feature**

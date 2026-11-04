@@ -1,3 +1,4 @@
+using System.IO;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Views;
 #if AVALONIAEDIT
@@ -17,14 +18,14 @@ namespace Nickelony.Samples;
 /// The preview is read-only, so it never has pending edits and never publishes. The coordinator hands it every new snapshot of the document,
 /// whether an editor published it, a reload read it or a language-server edit made it, and the preview renders it again.
 /// </remarks>
-internal sealed class SampleMarkdownPreview : IDocumentView
+internal sealed class MarkdownPreviewView : IDocumentView
 {
 	private string _markdown = string.Empty;
 	private SampleTheme _theme;
 
 	/// <param name="viewId">The stable identifier of the view, which the coordinator reports in its results.</param>
 	/// <param name="theme">The look of the rendered document.</param>
-	internal SampleMarkdownPreview(string viewId, SampleTheme theme)
+	internal MarkdownPreviewView(string viewId, SampleTheme theme)
 	{
 		ViewId = viewId;
 		_theme = theme;
@@ -49,6 +50,9 @@ internal sealed class SampleMarkdownPreview : IDocumentView
 
 	/// <summary>The path of the document the preview shows, or <see langword="null"/> before it opens.</summary>
 	internal string? DocumentId { get; private set; }
+
+	/// <summary>The text of the tab of the preview: the name of the file it shows.</summary>
+	internal string Title => DocumentId is { } id ? $"Preview {Path.GetFileName(id)}" : "Preview";
 
 	/// <summary>The control the window shows in the tab of the preview.</summary>
 	internal Border Content { get; } = new() { Padding = new Thickness(left: 12, top: 8, right: 12, bottom: 8) };

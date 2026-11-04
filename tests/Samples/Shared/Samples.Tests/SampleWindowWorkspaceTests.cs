@@ -234,7 +234,7 @@ public sealed class SampleWindowWorkspaceTests
 				SamplePane pane = workbench.LuaPane;
 				SamplePane? split = await workbench.SplitAsync(pane);
 
-				SampleMarkdownPreview? preview = await workbench.OpenPreviewAsync(
+				MarkdownPreviewView? preview = await workbench.OpenPreviewAsync(
 					await workbench.OpenAsync(Path.Combine(directory.Path, "README.md"))
 				);
 
@@ -263,7 +263,7 @@ public sealed class SampleWindowWorkspaceTests
 			async window =>
 			{
 				SamplePane readme = await window.Workbench.OpenAsync(Path.Combine(directory.Path, "README.md"));
-				SampleMarkdownPreview? preview = await window.Workbench.OpenPreviewAsync(readme);
+				MarkdownPreviewView? preview = await window.Workbench.OpenPreviewAsync(readme);
 
 				Assert.IsNotNull(preview);
 				object? first = preview.Content.Child;

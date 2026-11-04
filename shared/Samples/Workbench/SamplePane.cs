@@ -14,7 +14,7 @@ namespace Nickelony.Samples;
 /// The view through which the document store keeps <paramref name="Editor"/> in step with the file and with every other view of it.
 /// </param>
 /// <param name="Instance">Which view of the document the pane is: the first one, or a later one that a split opened.</param>
-internal sealed record SamplePane(TextEditor Editor, SampleEditorSession Session, SampleDocumentView View, int Instance = 1)
+internal sealed record SamplePane(TextEditor Editor, SampleEditorSession Session, EditorDocumentView View, int Instance = 1)
 {
 	/// <summary>The local path of the file the editor shows, which follows a rename.</summary>
 	internal string FilePath => Session.DocumentId;

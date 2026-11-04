@@ -15,7 +15,7 @@ namespace Nickelony.Samples.Wpf.Tests;
 #endif
 
 [STATestClass]
-public sealed class SampleDocumentViewTests
+public sealed class EditorDocumentViewTests
 {
 	private static readonly TextFileFormat s_format = new(TextEncoding.Utf8, HasBom: false, LineTerminatorStyle.Lf);
 
@@ -40,7 +40,7 @@ public sealed class SampleDocumentViewTests
 		await SampleTestHost.RunAsync(() =>
 		{
 			var editor = new TextEditor();
-			var view = new SampleDocumentView("view", editor);
+			var view = new EditorDocumentView("view", editor);
 
 			Assert.AreEqual(DocumentViewOpenOutcome.Opened, view.Open(Snapshot("print(1)")).Outcome);
 			Assert.AreEqual("print(1)", editor.Text);
@@ -63,7 +63,7 @@ public sealed class SampleDocumentViewTests
 		await SampleTestHost.RunAsync(() =>
 		{
 			var editor = new TextEditor();
-			var view = new SampleDocumentView("view", editor);
+			var view = new EditorDocumentView("view", editor);
 
 			DocumentSnapshot opened = Snapshot("print(1)\nprint(2)");
 			view.Open(opened);
@@ -85,7 +85,7 @@ public sealed class SampleDocumentViewTests
 		await SampleTestHost.RunAsync(() =>
 		{
 			var editor = new TextEditor();
-			var view = new SampleDocumentView("view", editor);
+			var view = new EditorDocumentView("view", editor);
 
 			DocumentSnapshot opened = Snapshot("one\ntwo\nthree\n");
 			view.Open(opened);
@@ -114,7 +114,7 @@ public sealed class SampleDocumentViewTests
 		await SampleTestHost.RunAsync(() =>
 		{
 			var editor = new TextEditor();
-			var view = new SampleDocumentView("view", editor);
+			var view = new EditorDocumentView("view", editor);
 
 			view.Open(Snapshot("print(1)"));
 
