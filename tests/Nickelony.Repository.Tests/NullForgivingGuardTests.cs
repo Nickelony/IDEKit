@@ -140,11 +140,6 @@ public sealed class NullForgivingGuardTests
 		),
 
 		(
-			"src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/Bindings/KeyBindingMapBuilder.cs: KeyBindingMapBuilder.Build: entry!",
-			"The override is in use only when the entry is not null."
-		),
-
-		(
 			"src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/Keys/KeyStroke.cs: KeyStroke.CreateKeyNames: Enum.GetName(...)!",
 			"Every value that Enum.GetValues returns is a defined member, so it has a name."
 		),

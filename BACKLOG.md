@@ -1385,13 +1385,17 @@ public, because the builder is in `LanguageFeatures.Controllers`, `DocumentSymbo
 An unknown identifier allocates a fresh instance per call; the equality-based design makes this harmless, but a parse-heavy provider could
 intern non-well-known results if profiling justifies it.
 
-### INTEL-13 - Snippet grammar consolidation
-**P3 · refactor**
+### INTEL-13 - Snippet variables and transforms
+**P3 · feature · trigger-gated**
 
-The expander is a deliberately bounded, tolerant subset, pinned by corpus tests. Reusing an established parser
-(or extending the subset to variables and transforms) lands only when a host needs more than the
-documented grammar. A construct outside the subset expands literally today, so a wider grammar is an opt-in
-overload of `Expand` whose existing form keeps the documented subset.
+The expander is a deliberately bounded, tolerant subset, pinned by corpus tests: a variable (`$TM_FILENAME`), a named
+placeholder and a transform (`${1/regex/format/}`) keep their literal text. Reusing an established parser, or extending
+the subset to variables and transforms, waits for a host that needs more than the documented grammar. A wider grammar is
+an opt-in overload of `Expand` whose existing form keeps the documented subset, so the change adds public surface.
+`SnippetSyntaxProbe` is the one home of the grammar rules, which `SnippetExpander` and `SnippetConstructScanner` both read,
+so a wider grammar extends that home.
+
+Done when the overload expands a variable and a transform, `Expand(string)` is unchanged, and the corpus tests pass unchanged.
 
 ### INTEL-19 - Snapshot-typed completion request overload
 **P3 · perf**
@@ -1544,12 +1548,14 @@ the symbols without another keystroke, and a drive against Roslyn shows the same
 ### INTEL-36 - Plan snippet placeholders once
 **P4 · refactor**
 
-`CompletionSnippetBuilder` decides which placeholders are separate and which occurrence is each index's target, and these
-engine-free decisions compile in shared binding source once per engine. Move them into a public planner under
+`CompletionSnippetPlanner` decides which placeholders are separate, which occurrence is each index's target, which tabstops
+touch and where the caret lands, and `CompletionSnippetBuilder` only emits the engine's snippet elements from its plan. The
+planner and its plan types are internal source that `shared/Editor.LanguageFeatures` links into each binding, so these
+engine-free decisions compile once per engine and their tests run once per engine. Move them into a public planner under
 `Controllers.Completion.Snippets`, public because the bindings are other assemblies and `InternalsVisibleTo` names test
-assemblies only, so a binding only emits the engine's snippet elements from the plan.
+assemblies only. The move adds public types, so it is additive and ships in any minor release.
 
-Done when the planner is tested once in `LanguageFeatures.Controllers.Tests` and the builder only emits elements.
+Done when the planner is tested once in `LanguageFeatures.Controllers.Tests` and the binding folders hold no planner.
 
 ### INTEL-39 - Replace or drop the additional edits of a completion item
 **P3 · feature**
@@ -1732,15 +1738,6 @@ Carry the previous snapshot's texts forward and recompute only the changed comma
 `GetBindings` returns the published `ImmutableArray<KeyChord>` as an `IReadOnlyList<KeyChord>`, which boxes
 the struct on every call. Store the list view in the published map when the map is built, so each call returns
 it without a box. Measure a hot caller first.
-
-### KEYS-48 - Split `KeyBindingMapBuilder.Build`
-**P4 · refactor**
-
-`KeyBindingMapBuilder.Build` indexes the override entries, resolves the bindings of each command, claims the chords and
-checks the prefix relations in one long method. Split it into steps that each read as one sentence (K6) and that a test can
-reach one at a time, as the separate step `FindShadowedAlwaysActiveCommands` is, which stays private and unreached by a test today.
-
-Done when no step of the build needs a screen to read and `KeyBindingMapBuilderTests` pass unchanged.
 
 ## Nickelony.Toolkit.Subprocess
 

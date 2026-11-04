@@ -19,154 +19,46 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 /// <summary>Builds the editor's <see cref="Snippet"/> for an expanded completion snippet, so the commit can step through its tabstops.</summary>
 /// <remarks>
-/// <para>
-/// The snippet inserts the expansion's text. Each tabstop other than the final one becomes a replaceable element, and every other occurrence
-/// of its index becomes a bound element that mirrors it, so it inserts that element's text in place of its own. The replaceable element
-/// is the first occurrence that has text, or the first occurrence when none has. The final tabstop, or the end of the text
-/// when there is none, becomes a caret element, where the caret lands when the snippet ends with Enter.
-/// </para>
-/// <para>
-/// The editor visits the replaceable elements in text order, which is not the order of their indexes, and cannot step between two that touch,
-/// so an expansion with touching tabstops builds no snippet.
-/// </para>
+/// <see cref="CompletionSnippetPlanner"/> makes every decision about the tabstops, and this type creates the engine's element for each element
+/// of the plan.
 /// </remarks>
 internal static class CompletionSnippetBuilder
 {
 	/// <summary>Builds the snippet of an expansion.</summary>
 	/// <param name="expansion">The expansion of the snippet text that the commit inserts.</param>
-	/// <returns>
-	/// The snippet, or <see langword="null"/> when the expansion has no tabstop besides the final one, when two placeholders overlap,
-	/// because the editor's elements are flat and cannot hold a placeholder inside another, or when two tabstops touch, because the editor's Tab
-	/// selects the first tabstop that starts after the caret, which is never the one that starts where the previous one ends.
-	/// </returns>
+	/// <returns>The snippet, or <see langword="null"/> when <see cref="CompletionSnippetPlanner.Plan"/> makes no plan for the expansion.</returns>
 	internal static Snippet? Build(SnippetExpansion expansion)
 	{
-		string text = expansion.Text;
+		CompletionSnippetPlan? plan = CompletionSnippetPlanner.Plan(expansion);
 
-		List<SnippetPlaceholder> placeholders =
-		[
-			.. expansion.Placeholders.OrderBy(static placeholder => placeholder.Range.Offset).ThenBy(static placeholder => placeholder.Range.Length),
-		];
-
-		if (!placeholders.Exists(static placeholder => placeholder.Index != 0) || !AreSeparateWithin(placeholders, text.Length))
+		if (plan is null)
 			return null;
 
-		Dictionary<int, int> targetOf = FindTargets(placeholders);
-
-		var elements = targetOf.ToDictionary(
-			static pair => pair.Key,
-
-			pair => new SnippetReplaceableTextElement
-			{
-				Text = text.Substring(placeholders[pair.Value].Range.Offset, placeholders[pair.Value].Range.Length),
-			}
-		);
+		// A mirror may come before its replaceable element, so every replaceable element exists before the first mirror is emitted.
+		Dictionary<int, SnippetReplaceableTextElement> replaceables = plan
+			.Elements.OfType<CompletionSnippetReplaceablePlan>()
+			.ToDictionary(
+				static replaceable => replaceable.TabstopIndex,
+				static replaceable => new SnippetReplaceableTextElement { Text = replaceable.Text }
+			);
 
 		var snippet = new Snippet();
 
-		bool hasCaret = false;
-		int position = 0;
-
-		// The offsets below count the text the snippet has inserted so far, which a mirror lengthens, so they differ from the expansion's.
-		int inserted = 0;
-		int editableEnd = -1;
-		int placeholderEnd = -1;
-
-		for (int index = 0; index < placeholders.Count; index++)
+		foreach (CompletionSnippetElementPlan elementPlan in plan.Elements)
 		{
-			SnippetPlaceholder placeholder = placeholders[index];
-			string between = text[position..placeholder.Range.Offset];
-
-			AddText(snippet, between);
-			inserted += between.Length;
-
-			string placeholderText = text.Substring(placeholder.Range.Offset, placeholder.Range.Length);
-			position = placeholder.Range.EndOffset;
-
-			if (placeholder.Index == 0)
+			SnippetElement element = elementPlan switch
 			{
-				AddText(snippet, placeholderText);
-				inserted += placeholderText.Length;
+				CompletionSnippetTextPlan text => new SnippetTextElement { Text = text.Text },
+				CompletionSnippetReplaceablePlan replaceable => replaceables[replaceable.TabstopIndex],
+				CompletionSnippetMirrorPlan mirror => new SnippetBoundElement { TargetElement = replaceables[mirror.TabstopIndex] },
+				CompletionSnippetCaretPlan caret => new CaretElement(caret.MovesAfterInsertion),
+				_ => throw new InvalidOperationException($"The snippet plan holds an element of the unknown kind {elementPlan.GetType().Name}."),
+			};
 
-				if (!hasCaret)
-				{
-					snippet.Elements.Add(new CaretElement(movesAfterInsertion: inserted == placeholderEnd));
-					hasCaret = true;
-				}
-
-				continue;
-			}
-
-			SnippetReplaceableTextElement target = elements[placeholder.Index];
-
-			if (targetOf[placeholder.Index] == index)
-			{
-				// The editor's Tab selects the first tabstop that starts after the caret, so a tabstop that starts where the previous one ends is unreachable.
-				if (inserted == editableEnd)
-					return null;
-
-				snippet.Elements.Add(target);
-				inserted += target.Text.Length;
-				editableEnd = inserted;
-			}
-			else
-			{
-				// A mirror holds no text of its own: the editor inserts its target's text, and the target may come later in the snippet.
-				snippet.Elements.Add(new SnippetBoundElement { TargetElement = target });
-				inserted += target.Text.Length;
-			}
-
-			placeholderEnd = inserted;
+			snippet.Elements.Add(element);
 		}
-
-		AddText(snippet, text[position..]);
-		inserted += text.Length - position;
-
-		if (!hasCaret)
-			snippet.Elements.Add(new CaretElement(movesAfterInsertion: inserted == placeholderEnd));
 
 		return snippet;
-	}
-
-	// The index in the text-ordered list of each tabstop's replaceable occurrence: the first one that has text, or the first one without.
-	private static Dictionary<int, int> FindTargets(List<SnippetPlaceholder> placeholders)
-	{
-		var targetOf = new Dictionary<int, int>();
-
-		for (int index = 0; index < placeholders.Count; index++)
-		{
-			SnippetPlaceholder placeholder = placeholders[index];
-
-			if (placeholder.Index == 0)
-				continue;
-
-			if (!targetOf.TryGetValue(placeholder.Index, out int current) || (placeholders[current].Range.IsEmpty && !placeholder.Range.IsEmpty))
-				targetOf[placeholder.Index] = index;
-		}
-
-		return targetOf;
-	}
-
-	// Placeholders in text order are separate when each starts at or after the end of the one before and the last ends within the text.
-	private static bool AreSeparateWithin(List<SnippetPlaceholder> placeholders, int textLength)
-	{
-		int end = 0;
-
-		foreach (SnippetPlaceholder placeholder in placeholders)
-		{
-			if (placeholder.Range.Offset < end || !placeholder.Range.FitsWithin(textLength))
-				return false;
-
-			end = placeholder.Range.EndOffset;
-		}
-
-		return true;
-	}
-
-	private static void AddText(Snippet snippet, string text)
-	{
-		if (text.Length > 0)
-			snippet.Elements.Add(new SnippetTextElement { Text = text });
 	}
 
 	/// <summary>Marks where the caret lands when the snippet ends with Enter.</summary>
