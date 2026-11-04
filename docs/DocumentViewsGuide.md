@@ -391,10 +391,14 @@ document by its document key.
 ## Concurrent operations
 
 Operations on one document can overlap, and the coordinator promises no order between them. These rules keep an
-overlap from leaving a view on older text, provided the [dispatcher](#dispatcher) serializes its actions:
+overlap from leaving a view on older text or on a document the store stopped tracking, provided the
+[dispatcher](#dispatcher) serializes its actions:
 
 - A view that attaches while a replacement runs opens on the newest snapshot of the document, and
   `OpenWithViewAsync` returns that snapshot instead of the one the open loaded.
+- A view whose document a release, a delete or a move removed from the store after the open is refused:
+  `OpenWithViewAsync` returns `OpenFailed` without a snapshot, the view is neither opened nor registered, and the
+  host opens the path again to load the document anew.
 - A discard whose acknowledgment arrives after a newer snapshot reached a view leaves that view alone, so the
   restore cannot move it back.
 - A view that acknowledges a rename, a save-as or a directory rename follows the newest snapshot of the moved
@@ -446,8 +450,8 @@ if (released.StoreResult is null)
   The host detaches or closes them first.
 - A document with unsaved changes reports `UnsavedChanges` in `StoreResult`, so the host commits or discards first.
 - The check of the views and the store release run in one dispatched action, so a registration cannot land between
-  them. A view whose attach loaded the document before the release and registers after it attaches to a document
-  that the store stopped tracking, and its next operation reports the document as not found.
+  them. A registration before the check blocks the release, and one after it is
+  [refused](#concurrent-operations) because the document is gone.
 - A release raises no `AttachedDocumentChanged`, because that event covers the documents that have a view.
 - A canceled token ends the release with `Canceled` before it reaches the store, and the document stays tracked.
 

@@ -265,21 +265,80 @@ public sealed class ViewAttacherTests
 	}
 
 	[TestMethod]
-	public async Task AttachAsync_WhenTheStoreHoldsAnotherDocumentInstanceAtThePath_OpensTheViewOnTheLoadedSnapshot()
+	public async Task AttachAsync_WhenTheStoreHoldsAnotherDocumentInstanceAtThePath_RefusesTheAttachAndLeavesTheViewUntouched()
 	{
 		var fixture = new TestHost();
-		var view = new FakeDocumentView("a");
+		FakeDocumentView view = fixture.Probe.Watch(new FakeDocumentView("a"));
 
 		DocumentSnapshot loaded = fixture.Document(version: 1);
 
 		// The loaded document closed and another one was opened at its path.
 		fixture.Documents.Snapshots[loaded.DocumentId] = TestSnapshots.Create(loaded.DocumentId, content: "other", version: 5);
 
-		DocumentViewCoordinatorOpenResult result = await fixture.Attacher.AttachAsync(view, TestHost.Opened(loaded)).ConfigureAwait(false);
+		DocumentOpenResult openResult = TestHost.Opened(loaded);
 
-		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, result.Outcome);
-		Assert.AreSame(loaded, result.Snapshot);
-		Assert.AreSame(loaded, view.LastOpenSnapshot);
+		DocumentViewCoordinatorOpenResult result = await fixture.Attacher.AttachAsync(view, openResult).ConfigureAwait(false);
+
+		AssertRefusedAsUntracked(fixture, view, result, openResult);
+	}
+
+	[TestMethod]
+	public async Task AttachAsync_WhenTheStoreStoppedTrackingTheDocument_RefusesTheAttachAndLeavesTheViewUntouched()
+	{
+		var fixture = new TestHost();
+		FakeDocumentView view = fixture.Probe.Watch(new FakeDocumentView("a"));
+
+		DocumentSnapshot loaded = fixture.Document();
+
+		// A release ran between the store open and the registration.
+		fixture.Documents.Snapshots.Remove(loaded.DocumentId);
+
+		DocumentOpenResult openResult = TestHost.Opened(loaded);
+
+		DocumentViewCoordinatorOpenResult result = await fixture.Attacher.AttachAsync(view, openResult).ConfigureAwait(false);
+
+		AssertRefusedAsUntracked(fixture, view, result, openResult);
+	}
+
+	[TestMethod]
+	public async Task AttachAsync_AfterARefusedAttach_AttachesTheSameViewToTheReopenedDocument()
+	{
+		var fixture = new TestHost();
+		var view = new FakeDocumentView("a");
+
+		DocumentSnapshot released = fixture.Document();
+
+		fixture.Documents.Snapshots.Remove(released.DocumentId);
+
+		DocumentViewCoordinatorOpenResult refused = await fixture.Attacher.AttachAsync(view, TestHost.Opened(released)).ConfigureAwait(false);
+
+		DocumentSnapshot reopened = fixture.Document();
+		DocumentViewCoordinatorOpenResult attached = await fixture.Attacher.AttachAsync(view, TestHost.Opened(reopened)).ConfigureAwait(false);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.OpenFailed, refused.Outcome);
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, attached.Outcome);
+		Assert.AreSame(reopened, view.LastOpenSnapshot);
+		Assert.AreEqual(1, view.OpenCount);
+		Assert.AreEqual(1, view.SubscriberCount);
+	}
+
+	private static void AssertRefusedAsUntracked(
+		TestHost fixture,
+		FakeDocumentView view,
+		DocumentViewCoordinatorOpenResult result,
+		DocumentOpenResult openResult
+	)
+	{
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.OpenFailed, result.Outcome);
+		Assert.IsNull(result.Snapshot);
+		Assert.AreEqual(DocumentViewOperationFailureCodes.OpenFailed, result.Failure?.Code);
+		Assert.IsNull(result.Failure?.Exception);
+		Assert.AreSame(openResult, result.StoreResult);
+		Assert.AreEqual(0, view.OpenCount);
+		Assert.AreEqual(0, view.CloseCount);
+		Assert.AreEqual(0, view.SubscriberCount);
+		Assert.IsFalse(fixture.Tracker.Contains(view));
+		Assert.IsEmpty(fixture.Probe.MembersOutsideDispatch);
 	}
 
 	[TestMethod]

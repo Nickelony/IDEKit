@@ -6,8 +6,9 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <summary>Attaches a view to a document the store opened, so the coordinator tracks the view from then on.</summary>
 /// <remarks>
 /// <para>
-/// The registration check, the view's open and the registration itself run in one dispatched action, so a dispatcher that serializes its actions
-/// cannot interleave a concurrent open of the same view instance between them.
+/// The registration check, the check that the store still tracks the opened document instance, the view's open and the registration itself run
+/// in one dispatched action, so a dispatcher that serializes its actions cannot interleave a concurrent open of the same view instance, or a
+/// release of the document, between them. A document the store stopped tracking refuses the attach before the view opens.
 /// </para>
 /// <para>
 /// The apply subscription follows the registration outside the coordinator's lock. A detach that wins the race between the two is detected
@@ -19,6 +20,9 @@ internal sealed class ViewAttacher
 	// The detail reported when a view cannot supply a usable id, shared by attachment validation and
 	// the attach path.
 	private const string ViewIdUnreportedMessage = "The view did not report a view id.";
+
+	// The detail reported when the store stopped tracking the opened document instance before the registration.
+	private const string DocumentUntrackedMessage = "The store stopped tracking the document before the view attached.";
 
 	private readonly ViewTracker _views;
 	private readonly Func<Action, Task> _dispatchViewAction;
@@ -201,6 +205,17 @@ internal sealed class ViewAttacher
 
 			registered = registration.Registered;
 
+			if (registration.DocumentUntracked)
+			{
+				// The view was never opened and holds no subscription, so there is nothing to close or detach.
+				return new DocumentViewCoordinatorOpenResult(
+					Outcome: DocumentViewCoordinatorOpenOutcome.OpenFailed,
+					Snapshot: null,
+					Failure: new DocumentOperationFailure(DocumentViewOperationFailureCodes.OpenFailed, DocumentUntrackedMessage),
+					StoreResult: openResult
+				);
+			}
+
 			if (alreadyRegistered)
 			{
 				if (closeDuplicateAttachment)
@@ -309,9 +324,9 @@ internal sealed class ViewAttacher
 	}
 
 	// Performs the dispatched registration step for a successfully opened document: under one
-	// dispatched action it checks for an existing registration, invokes the view's open, and, when the
-	// view accepted the document with a usable id, registers the attachment. Returns the state the
-	// attach path branches on afterwards.
+	// dispatched action it checks for an existing registration, checks that the store still tracks the
+	// opened document instance, invokes the view's open, and, when the view accepted the document with a
+	// usable id, registers the attachment. Returns the state the attach path branches on afterwards.
 	private async Task<ViewAttachResult> RegisterAttachedViewAsync(IDocumentView view, DocumentSnapshot snapshot)
 	{
 		// A dispatcher that never runs the action leaves the default, which the attach path reports as a view without an attach result.
@@ -325,7 +340,15 @@ internal sealed class ViewAttacher
 					return;
 				}
 
-				DocumentSnapshot attached = GetNewestSnapshot(snapshot);
+				// A release, a delete or a move that ran after the store open removed the instance, and a release is a dispatched action
+				// too, so it either ran before this check or finds the registration below and is blocked. The view is not opened for a
+				// document that is gone.
+				if (FindNewestSnapshot(snapshot) is not { } attached)
+				{
+					result = ViewAttachResult.Untracked();
+					return;
+				}
+
 				DocumentViewOpenResult openResult = view.Open(attached);
 				string? viewId = view.ViewId;
 
@@ -350,14 +373,14 @@ internal sealed class ViewAttacher
 
 	// A replacement that reached the store after the open returned its snapshot found the document without this view to refresh, so the view
 	// opens on the snapshot the store holds when the registration action runs. A dispatched replacement runs its store call and its refresh
-	// in one action, so none can fall between this read and the registration. Runs inside a dispatched action.
-	private DocumentSnapshot GetNewestSnapshot(DocumentSnapshot opened)
+	// in one action, so none can fall between this read and the registration. Returns null when the store does not track the opened
+	// document instance at its id: a release, a delete, a move or a reopen at the path ran after the open. Runs inside a dispatched action.
+	private DocumentSnapshot? FindNewestSnapshot(DocumentSnapshot opened)
 	{
-		return _documents.TryGetSnapshot(opened.DocumentId, out DocumentSnapshot? current)
-			&& current.DocumentKey == opened.DocumentKey
-			&& (current.Version != opened.Version || current.PersistedVersion != opened.PersistedVersion)
-			? current
-			: opened;
+		if (!_documents.TryGetSnapshot(opened.DocumentId, out DocumentSnapshot? current) || current.DocumentKey != opened.DocumentKey)
+			return null;
+
+		return current.Version != opened.Version || current.PersistedVersion != opened.PersistedVersion ? current : opened;
 	}
 
 	// Subscribes a registered view to its apply requests through the registration's own forwarder
@@ -433,7 +456,8 @@ internal sealed class ViewAttacher
 			bool alreadyRegistered,
 			bool closeDuplicateAttachment,
 			ViewEntry? entry,
-			DocumentSnapshot? snapshot
+			DocumentSnapshot? snapshot,
+			bool documentUntracked = false
 		)
 		{
 			OpenResult = openResult;
@@ -442,9 +466,10 @@ internal sealed class ViewAttacher
 			CloseDuplicateAttachment = closeDuplicateAttachment;
 			Entry = entry;
 			Snapshot = snapshot;
+			DocumentUntracked = documentUntracked;
 		}
 
-		// The result of the view's own open, which is null exactly when the attach was not admitted.
+		// The result of the view's own open, which is null exactly when the attach was not admitted or the document was untracked.
 		internal DocumentViewOpenResult? OpenResult { get; }
 
 		internal string? ViewId { get; }
@@ -452,6 +477,9 @@ internal sealed class ViewAttacher
 		internal bool AlreadyRegistered { get; }
 
 		internal bool CloseDuplicateAttachment { get; }
+
+		// The store did not track the opened document instance at the registration, so the view was not opened.
+		internal bool DocumentUntracked { get; }
 
 		// The entry this attach created, which is null unless the view was registered.
 		internal ViewEntry? Entry { get; }
@@ -464,6 +492,18 @@ internal sealed class ViewAttacher
 		// The view was already registered, so its open never ran.
 		internal static ViewAttachResult NotAdmitted() =>
 			new(openResult: null, viewId: null, alreadyRegistered: true, closeDuplicateAttachment: false, entry: null, snapshot: null);
+
+		// The store stopped tracking the opened document instance before the registration, so the view was not opened.
+		internal static ViewAttachResult Untracked() =>
+			new(
+				openResult: null,
+				viewId: null,
+				alreadyRegistered: false,
+				closeDuplicateAttachment: false,
+				entry: null,
+				snapshot: null,
+				documentUntracked: true
+			);
 
 		// The view opened but the attach stops before registration, because the view rejected the document or reported no usable id.
 		internal static ViewAttachResult Unregistered(DocumentViewOpenResult openResult, string? viewId) =>

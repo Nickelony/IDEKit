@@ -12,8 +12,8 @@ namespace Nickelony.CodeKit.Documents.Views;
 public static class DocumentViewOperationFailureCodes
 {
 	/// <summary>
-	/// Opening a document failed: the view did not accept the attachment, a view member threw while the open path consulted it, or the open raised
-	/// an unexpected exception.
+	/// Opening a document failed: the view did not accept the attachment, a view member threw while the open path consulted it, the open raised
+	/// an unexpected exception, or the store stopped tracking the document before the view attached.
 	/// </summary>
 	public const string OpenFailed = "OpenFailed";
 

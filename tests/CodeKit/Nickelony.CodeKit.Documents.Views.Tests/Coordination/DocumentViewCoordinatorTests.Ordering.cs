@@ -45,6 +45,94 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
+	public async Task OpenWithView_ReleaseBetweenTheStoreOpenAndTheRegistration_RefusesTheAttachAndLeavesNothingBehind()
+	{
+		var dispatcher = new ParkingDispatcher();
+		await using var fixture = new CoordinatorTestHost(customDispatch: dispatcher.Dispatch);
+
+		DocumentSnapshot tracked = await OpenUnattachedAsync(fixture);
+
+		// The rejection check passes and the store reports the document open, and the registration waits.
+		dispatcher.ParkAfter(1);
+
+		Task<DocumentViewCoordinatorOpenResult> opening = fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, fixture.View);
+
+		try
+		{
+			await TestPolling.UntilAsync(() => dispatcher.IsParked, TimeSpan.FromSeconds(10));
+
+			DocumentViewCoordinatorDocumentResult<DocumentReleaseResult> released = await fixture.Coordinator.ReleaseAsync(
+				new DocumentReleaseRequest(tracked.Identity)
+			);
+
+			Assert.AreEqual(DocumentReleaseOutcome.Released, released.StoreResult?.Outcome);
+		}
+		finally
+		{
+			dispatcher.ReleaseParked();
+		}
+
+		DocumentViewCoordinatorOpenResult refused = await opening;
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.OpenFailed, refused.Outcome);
+		Assert.IsNull(refused.Snapshot);
+		Assert.AreEqual(DocumentViewOperationFailureCodes.OpenFailed, refused.Failure?.Code);
+		Assert.AreEqual(DocumentOpenOutcome.AlreadyOpen, refused.StoreResult?.Outcome);
+		Assert.AreEqual(0, fixture.View.OpenCount);
+		Assert.AreEqual(0, fixture.View.CloseCount);
+		Assert.AreEqual(0, fixture.View.ApplySubscriberCount);
+		Assert.IsFalse(fixture.Coordinator.IsViewAttached(fixture.View));
+		Assert.IsEmpty(fixture.Coordinator.AttachedDocuments);
+		Assert.IsFalse(fixture.Store.TryGetSnapshot(fixture.DocumentPath, out _));
+
+		// Nothing the refused attach did holds the view back: it attaches to the document that the next open loads.
+		DocumentSnapshot reopened = await fixture.OpenViewAsync();
+
+		Assert.AreNotEqual(tracked.DocumentKey, reopened.DocumentKey);
+		Assert.AreEqual(1, fixture.View.OpenCount);
+		Assert.AreEqual(1, fixture.View.ApplySubscriberCount);
+		Assert.AreSequenceEqual([fixture.View], fixture.Coordinator.GetAttachedViews(fixture.DocumentPath));
+	}
+
+	[TestMethod]
+	public async Task ReleaseAsync_RegistrationBeforeTheCheck_IsBlockedByTheNewView()
+	{
+		var dispatcher = new ParkingDispatcher();
+		await using var fixture = new CoordinatorTestHost(customDispatch: dispatcher.Dispatch);
+
+		DocumentSnapshot tracked = await OpenUnattachedAsync(fixture);
+
+		// The release is requested and its dispatched check waits, so the attach registers first.
+		dispatcher.ParkAfter(0);
+
+		Task<DocumentViewCoordinatorDocumentResult<DocumentReleaseResult>> releasing = fixture.Coordinator.ReleaseAsync(
+			new DocumentReleaseRequest(tracked.Identity)
+		);
+
+		DocumentViewCoordinatorOpenResult opened;
+
+		try
+		{
+			await TestPolling.UntilAsync(() => dispatcher.IsParked, TimeSpan.FromSeconds(10));
+
+			opened = await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, fixture.View);
+		}
+		finally
+		{
+			dispatcher.ReleaseParked();
+		}
+
+		DocumentViewCoordinatorDocumentResult<DocumentReleaseResult> blocked = await releasing;
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, opened.Outcome);
+		Assert.IsNull(blocked.StoreResult);
+		Assert.AreEqual(DocumentViewSynchronizationOutcome.Blocked, blocked.ViewSynchronization.Outcome);
+		Assert.AreSequenceEqual([fixture.View.ViewId], ViewIdsOf(blocked.ViewSynchronization));
+		Assert.IsTrue(fixture.Store.TryGetSnapshot(fixture.DocumentPath, out _));
+		Assert.IsTrue(fixture.Coordinator.IsViewAttached(fixture.View));
+	}
+
+	[TestMethod]
 	public async Task Discard_ReplacementBetweenTheStoreDiscardAndTheAcknowledgment_LeavesTheViewsOnTheNewerText()
 	{
 		var dispatcher = new ParkingDispatcher();

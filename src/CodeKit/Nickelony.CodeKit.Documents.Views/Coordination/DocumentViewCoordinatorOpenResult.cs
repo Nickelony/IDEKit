@@ -22,7 +22,8 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <item><description>The view was unavailable for attachment, or its id was already claimed before the load.</description></item>
 /// <item>
 /// <description>
-/// An unexpected exception interrupted the open or attach (reported as <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/>).
+/// An unexpected exception interrupted the open or attach, or the store stopped tracking the document before the view attached (both reported as
+/// <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/>).
 /// </description>
 /// </item>
 /// </list>
@@ -95,13 +96,14 @@ public enum DocumentViewCoordinatorOpenOutcome
 	LoadFailed,
 
 	/// <summary>
-	/// Opening the document and attaching the view threw an unexpected exception;
-	/// <see cref="DocumentViewCoordinatorOpenResult.Failure"/> carries the detail.
+	/// Opening the document and attaching the view threw an unexpected exception, or the store stopped tracking the document before the view
+	/// attached; <see cref="DocumentViewCoordinatorOpenResult.Failure"/> carries the detail.
 	/// </summary>
 	/// <remarks>
 	/// Only <see cref="IDocumentViewCoordinator.OpenWithViewAsync"/> produces this outcome:
 	/// <see cref="IDocumentViewCoordinator.OpenAsync"/> lets an unexpected store exception fault its task, and missing options are argument errors
-	/// that throw instead.
+	/// that throw instead. A document that a release, a delete or a move removed between the store open and the attach leaves the view unopened
+	/// and unregistered, and a new open of the path loads the document again.
 	/// </remarks>
 	OpenFailed,
 

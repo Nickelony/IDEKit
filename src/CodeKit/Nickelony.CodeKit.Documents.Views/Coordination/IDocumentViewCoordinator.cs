@@ -112,6 +112,11 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// because a member threw, the result failure carries that exception.
 	/// </para>
 	/// <para>
+	/// A document that <see cref="ReleaseAsync"/>, a delete or a move removed from the store after the open and before the view attached refuses
+	/// the attach: the result is <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/> without a snapshot, its failure says the store stopped
+	/// tracking the document, and the view stays unopened and unregistered, so the host opens the path again.
+	/// </para>
+	/// <para>
 	/// Missing options are an argument error that throws synchronously,
 	/// as a missing view does, instead of being reported as <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/>. Every other unexpected
 	/// exception from the open or attach phase is reported as <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/> without a snapshot.
@@ -281,16 +286,10 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The coordinator has been stopped or disposed.</exception>
 	/// <remarks>
-	/// <para>
 	/// Any attached view blocks the release, whatever its state, because the view shows the document: the issues name each such view, and the
-	/// host detaches or closes them first. The check and the store release run in one dispatched action, so a view that registers through a
-	/// dispatcher that serializes its actions either blocks the release or attaches after it. The store refuses a document with unsaved changes
-	/// as <see cref="DocumentReleaseOutcome.UnsavedChanges"/>.
-	/// </para>
-	/// <para>
-	/// A view whose attach loaded the document before the release and registers after it attaches to a document that the store stopped tracking,
-	/// and the next operation on that document reports it as not found.
-	/// </para>
+	/// host detaches or closes them first. The check and the store release run in one dispatched action, so with a dispatcher that serializes its
+	/// actions, a registration before the check blocks the release and one after it is refused by <see cref="OpenWithViewAsync"/>. The store
+	/// refuses a document with unsaved changes as <see cref="DocumentReleaseOutcome.UnsavedChanges"/>.
 	/// </remarks>
 	Task<DocumentViewCoordinatorDocumentResult<DocumentReleaseResult>> ReleaseAsync(
 		DocumentReleaseRequest request,
