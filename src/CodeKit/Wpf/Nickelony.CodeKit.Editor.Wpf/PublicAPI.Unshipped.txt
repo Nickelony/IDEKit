@@ -147,15 +147,6 @@ Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentSnapshot.LineCount.get -> int
 Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentSnapshot.Lines.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.ITextLine!>!
 Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentSnapshot.TextDocumentSnapshot(ICSharpCode.AvalonEdit.Document.TextDocument! document) -> void
 Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentSnapshot.TextLength.get -> int
-Nickelony.CodeKit.Editor.Wpf.Threading.UiDispatcher
-Nickelony.CodeKit.Editor.Wpf.Threading.UiDispatcher.CheckAccess() -> bool
-Nickelony.CodeKit.Editor.Wpf.Threading.UiDispatcher.Invoke(System.Action! callback) -> void
-Nickelony.CodeKit.Editor.Wpf.Threading.UiDispatcher.Invoke<TResult>(System.Func<TResult>! callback) -> TResult
-Nickelony.CodeKit.Editor.Wpf.Threading.UiDispatcher.InvokeAsync(System.Action! callback) -> System.Threading.Tasks.Task!
-Nickelony.CodeKit.Editor.Wpf.Threading.UiDispatcher.Post(System.Action! callback, Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority priority = Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority.Normal) -> void
-Nickelony.CodeKit.Editor.Wpf.Threading.UiDispatcher.Schedule(System.TimeSpan delay, System.Action! callback) -> System.IDisposable!
-Nickelony.CodeKit.Editor.Wpf.Threading.UiDispatcher.UiDispatcher(System.Windows.Threading.Dispatcher! dispatcher) -> void
-Nickelony.CodeKit.Editor.Wpf.Threading.UiDispatcher.VerifyAccess() -> void
 abstract Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.BuildRules() -> System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRule!>!
 abstract Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.DrawMarker(System.Windows.Media.DrawingContext! drawingContext, ICSharpCode.AvalonEdit.Rendering.VisualLine! visualLine, double visualTop) -> void
 abstract Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.GetMarkedLineNumbers() -> System.Collections.Generic.IReadOnlyList<int>!
@@ -209,8 +200,6 @@ static Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyleApplier.Apply(ICSharpC
 static Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyleApplier.CreateTypeface(System.Windows.Media.Typeface! baseTypeface, Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle style) -> System.Windows.Media.Typeface!
 static Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentExtensions.ClampOffset(this ICSharpCode.AvalonEdit.Document.TextDocument! document, int offset) -> int
 static Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentExtensions.GetLiveLine(this ICSharpCode.AvalonEdit.Document.TextDocument! document, ICSharpCode.AvalonEdit.Document.DocumentLine! line) -> ICSharpCode.AvalonEdit.Document.DocumentLine!
-static Nickelony.CodeKit.Editor.Wpf.Threading.UiDispatcher.From(System.Windows.Threading.Dispatcher! dispatcher) -> Nickelony.CodeKit.Editor.Wpf.Threading.UiDispatcher!
-static Nickelony.CodeKit.Editor.Wpf.Threading.UiDispatcher.FromCurrent() -> Nickelony.CodeKit.Editor.Wpf.Threading.UiDispatcher!
 static readonly Nickelony.CodeKit.Editor.Wpf.LineStatus.ChangeMarkerMargin.MarkerBrushProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusIconMarginBase.IconBrushProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusIconMarginBase.IconGeometryProperty -> System.Windows.DependencyProperty!

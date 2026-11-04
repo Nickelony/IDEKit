@@ -3,11 +3,11 @@ using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens;
-using Nickelony.CodeKit.Editor.Avalonia.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 #else
 using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
-using Nickelony.CodeKit.Editor.Wpf.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Wpf;
 #endif
 
 namespace Nickelony.Samples;

@@ -59,6 +59,7 @@ public sealed class NamespaceGuardTests
 				"shared",
 				"tests/CodeKit/Shared",
 				"tests/Toolkit/QuickPick/Shared",
+				"tests/Toolkit/AsyncCoordination/Shared",
 				"tests/Samples/Shared",
 				"tests/CodeKit/TestSupport",
 				"tests/Toolkit/Commands/TestSupport",
@@ -257,6 +258,7 @@ public sealed class NamespaceGuardTests
 			SharedHomeKind.Editor or SharedHomeKind.Sample => ("AVALONIAEDIT", defined, undefined),
 			SharedHomeKind.KeyBindings => ("AVALONIAKEYBINDINGS", defined, undefined),
 			SharedHomeKind.QuickPick => ("AVALONIAQUICKPICK", defined, undefined),
+			SharedHomeKind.AsyncCoordination => ("AVALONIAASYNCCOORDINATION", defined, undefined),
 			_ => (null, homeNamespace, homeNamespace),
 		};
 	}

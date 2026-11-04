@@ -7,12 +7,12 @@ using Avalonia;
 using Avalonia.Controls;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
-using Nickelony.CodeKit.Editor.Avalonia.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 #else
 using System.Windows;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
-using Nickelony.CodeKit.Editor.Wpf.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Wpf;
 #endif
 
 #if AVALONIAEDIT

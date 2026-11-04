@@ -32,7 +32,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\Nickelony.Lsp.Protocol\Nickelony.Lsp.Protocol.csproj" />
-		<ProjectReference Include="..\..\Toolkit\Nickelony.Toolkit.AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.csproj" />
+		<ProjectReference Include="..\..\Toolkit\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.csproj" />
 		<ProjectReference Include="..\..\Toolkit\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
 	</ItemGroup>
 </Project>

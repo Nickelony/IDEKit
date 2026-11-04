@@ -12,11 +12,11 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\..\src\Toolkit\Nickelony.Toolkit.AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.csproj" />
+		<ProjectReference Include="..\..\..\..\src\Toolkit\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
-		<Compile Include="..\..\TestSupport\FakeUiDispatcher.cs" Link="TestSupport\FakeUiDispatcher.cs" />
+		<Compile Include="..\..\..\TestSupport\FakeUiDispatcher.cs" Link="TestSupport\FakeUiDispatcher.cs" />
 	</ItemGroup>
 
 	<ItemGroup>

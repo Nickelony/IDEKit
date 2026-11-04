@@ -16,7 +16,7 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
-using Nickelony.CodeKit.Editor.Avalonia.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 #else
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using ICSharpCode.AvalonEdit.Document;
@@ -26,7 +26,7 @@ using Nickelony.CodeKit.Editor.Wpf.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Nickelony.CodeKit.Editor.Wpf.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Wpf;
 #endif
 
 #if AVALONIAEDIT

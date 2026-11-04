@@ -43,6 +43,7 @@
 		<ProjectReference Include="..\..\src\CodeKit\Avalonia\Nickelony.CodeKit.Markdown.Avalonia\Nickelony.CodeKit.Markdown.Avalonia.csproj" />
 		<ProjectReference Include="..\..\src\CodeKit\Avalonia\Nickelony.CodeKit.TextMate.Avalonia\Nickelony.CodeKit.TextMate.Avalonia.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\KeyBindings\Nickelony.Toolkit.KeyBindings.Avalonia\Nickelony.Toolkit.KeyBindings.Avalonia.csproj" />
+		<ProjectReference Include="..\..\src\Toolkit\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.Avalonia\Nickelony.Toolkit.AsyncCoordination.Avalonia.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

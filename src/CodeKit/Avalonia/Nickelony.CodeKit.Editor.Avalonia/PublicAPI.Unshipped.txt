@@ -147,15 +147,6 @@ Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentSnapshot.LineCount.get -> int
 Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentSnapshot.Lines.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.ITextLine!>!
 Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentSnapshot.TextDocumentSnapshot(AvaloniaEdit.Document.TextDocument! document) -> void
 Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentSnapshot.TextLength.get -> int
-Nickelony.CodeKit.Editor.Avalonia.Threading.UiDispatcher
-Nickelony.CodeKit.Editor.Avalonia.Threading.UiDispatcher.CheckAccess() -> bool
-Nickelony.CodeKit.Editor.Avalonia.Threading.UiDispatcher.Invoke(System.Action! callback) -> void
-Nickelony.CodeKit.Editor.Avalonia.Threading.UiDispatcher.Invoke<TResult>(System.Func<TResult>! callback) -> TResult
-Nickelony.CodeKit.Editor.Avalonia.Threading.UiDispatcher.InvokeAsync(System.Action! callback) -> System.Threading.Tasks.Task!
-Nickelony.CodeKit.Editor.Avalonia.Threading.UiDispatcher.Post(System.Action! callback, Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority priority = Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority.Normal) -> void
-Nickelony.CodeKit.Editor.Avalonia.Threading.UiDispatcher.Schedule(System.TimeSpan delay, System.Action! callback) -> System.IDisposable!
-Nickelony.CodeKit.Editor.Avalonia.Threading.UiDispatcher.UiDispatcher(Avalonia.Threading.Dispatcher! dispatcher) -> void
-Nickelony.CodeKit.Editor.Avalonia.Threading.UiDispatcher.VerifyAccess() -> void
 abstract Nickelony.CodeKit.Editor.Avalonia.Highlighting.RegexHighlightingDefinition.BuildRules() -> System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRule!>!
 abstract Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusMarginBase.DrawMarker(Avalonia.Media.DrawingContext! drawingContext, AvaloniaEdit.Rendering.VisualLine! visualLine, double visualTop) -> void
 abstract Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusMarginBase.GetMarkedLineNumbers() -> System.Collections.Generic.IReadOnlyList<int>!
@@ -209,8 +200,6 @@ static Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyleApplier.Apply(Ava
 static Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyleApplier.CreateTypeface(Avalonia.Media.Typeface baseTypeface, Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle style) -> Avalonia.Media.Typeface
 static Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentExtensions.ClampOffset(this AvaloniaEdit.Document.TextDocument! document, int offset) -> int
 static Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentExtensions.GetLiveLine(this AvaloniaEdit.Document.TextDocument! document, AvaloniaEdit.Document.DocumentLine! line) -> AvaloniaEdit.Document.DocumentLine!
-static Nickelony.CodeKit.Editor.Avalonia.Threading.UiDispatcher.From(Avalonia.Threading.Dispatcher! dispatcher) -> Nickelony.CodeKit.Editor.Avalonia.Threading.UiDispatcher!
-static Nickelony.CodeKit.Editor.Avalonia.Threading.UiDispatcher.FromCurrent() -> Nickelony.CodeKit.Editor.Avalonia.Threading.UiDispatcher!
 static readonly Nickelony.CodeKit.Editor.Avalonia.LineStatus.ChangeMarkerMargin.MarkerBrushProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush!>!
 static readonly Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusIconMarginBase.IconBrushProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush!>!
 static readonly Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusIconMarginBase.IconGeometryProperty -> Avalonia.StyledProperty<Avalonia.Media.Geometry!>!

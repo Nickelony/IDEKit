@@ -307,7 +307,8 @@ public sealed class UndoStep(Action close) : IDisposable
 }
 ```
 
-`dispatcher` is the `IUiDispatcher` of the host, such as the one an editor binding supplies for its UI thread.
+`dispatcher` is the `IUiDispatcher` of the host, such as `UiDispatcher.FromCurrent()` from `Nickelony.Toolkit.AsyncCoordination.Wpf`
+or `Nickelony.Toolkit.AsyncCoordination.Avalonia`, created on the UI thread.
 
 The step covers failure and cancellation. The changes a handler made before it failed or was canceled belong to the
 step, so the user can undo them. A host that wants a command to be atomic rolls back inside the handler. A scope that

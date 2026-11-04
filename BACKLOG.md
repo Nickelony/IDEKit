@@ -878,25 +878,12 @@ Add the span overload when the host expansion loop grows or profiling justifies 
 **P3 · feature**
 
 A console host or a test host that drives a library controller or `ProjectDiagnosticsSource` writes its own `IUiDispatcher` over a
-background thread: a queue, a thread-affinity check and a timer that posts to the queue. The engine adapters cover the editors only.
+background thread: a queue, a thread-affinity check and a timer that posts to the queue. The WPF and Avalonia adapters cover a host with a UI toolkit only.
 Add one public implementation to `Nickelony.Toolkit.AsyncCoordination.Threading` that owns a thread, runs the posted work and the scheduled callbacks on
 it, and stops with `Dispose`. Additive: no contract changes.
 
 Done when a test posts, schedules and cancels a schedule on it, a call from another thread fails `VerifyAccess`, and disposal stops the
 thread and rejects later posts the way the contract allows.
-
-### CORE-28 - An `IUiDispatcher` for the toolkit dispatchers, without the editor packages
-**P3 · feature**
-
-The adapter from a WPF `Dispatcher` to `IUiDispatcher` ships inside the editor binding, so a host that takes
-`Nickelony.Toolkit.Commands` and `Nickelony.Toolkit.Commands.Mcp` but has no code editor writes its own. A level editor did, to put the
-handlers of an agent on its UI thread. Add one public adapter for WPF and one for Avalonia to a package that needs only
-`Nickelony.Toolkit.AsyncCoordination` and the toolkit, and let the editor bindings use it so the code lives once. The
-public `UiDispatcher` of each editor binding keeps its members and its package and delegates to the new adapter, because
-a removal or a move of a public type is breaking. Additive.
-
-Done when a test runs a command through a `CommandRunner` with each adapter on a thread that pumps its dispatcher, the handler runs
-on that thread, a posted callback keeps its priority, and the `UiDispatcher` of each editor binding holds no copy of the adapter.
 
 ## Nickelony.CodeKit.Documents, Nickelony.CodeKit.Documents.Views and Nickelony.Toolkit.QuickPick.Files
 

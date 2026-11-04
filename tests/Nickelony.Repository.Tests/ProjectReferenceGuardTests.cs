@@ -60,21 +60,22 @@ public sealed partial class ProjectReferenceGuardTests
 		("Toolkit.Commands", ["Toolkit.AsyncCoordination"]),
 		("Toolkit.Commands.Mcp", ["Toolkit.Commands"]),
 		("Toolkit.FileWatching", ["Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
-		("CodeKit.Editor.{Engine}", ["CodeKit.Text", "CodeKit.Editor", "Toolkit.AsyncCoordination"]),
+		("CodeKit.Editor.{Engine}", ["CodeKit.Text", "CodeKit.Editor"]),
 
 		(
 			"CodeKit.LanguageFeatures.{Engine}",
-			["CodeKit.Text", "CodeKit.Editor", "CodeKit.Editor.{Engine}", "CodeKit.LanguageFeatures", "CodeKit.LanguageFeatures.Controllers", "Toolkit.AsyncCoordination"]
+			["CodeKit.Text", "CodeKit.Editor", "CodeKit.Editor.{Engine}", "CodeKit.LanguageFeatures", "CodeKit.LanguageFeatures.Controllers", "Toolkit.AsyncCoordination", "Toolkit.AsyncCoordination.{Engine}"]
 		),
 
 		("CodeKit.Markdown.{Engine}", ["CodeKit.Text", "CodeKit.Editor", "CodeKit.Editor.{Engine}", "CodeKit.Markdown"]),
-		("CodeKit.TextMate.{Engine}", ["CodeKit.Editor.{Engine}", "CodeKit.TextMate"]),
+		("CodeKit.TextMate.{Engine}", ["CodeKit.Editor.{Engine}", "CodeKit.TextMate", "Toolkit.AsyncCoordination.{Engine}"]),
 		("Toolkit.KeyBindings", []),
 		("Toolkit.KeyBindings.{Engine}", ["Toolkit.KeyBindings"]),
 		("Toolkit.FuzzyMatching", []),
 		("Toolkit.QuickPick", ["Toolkit.FuzzyMatching", "Toolkit.AsyncCoordination"]),
 		("Toolkit.QuickPick.{Engine}", ["Toolkit.QuickPick", "Toolkit.FuzzyMatching"]),
 		("Toolkit.AsyncCoordination", []),
+		("Toolkit.AsyncCoordination.{Engine}", ["Toolkit.AsyncCoordination"]),
 		("Toolkit.LocalPaths", []),
 		("Lsp.Protocol", []),
 		("Lsp.Provider.Abstractions", ["CodeKit.LanguageFeatures"]),

@@ -3,10 +3,10 @@ using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 #if AVALONIAEDIT
 using AvaloniaEdit.Editing;
-using Nickelony.CodeKit.Editor.Avalonia.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 #else
 using ICSharpCode.AvalonEdit.Editing;
-using Nickelony.CodeKit.Editor.Wpf.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Wpf;
 #endif
 
 #if AVALONIAEDIT

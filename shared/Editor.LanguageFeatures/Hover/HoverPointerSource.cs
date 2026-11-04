@@ -5,12 +5,12 @@ using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Avalonia;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
-using Nickelony.CodeKit.Editor.Avalonia.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 #else
 using System.Windows;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
-using Nickelony.CodeKit.Editor.Wpf.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Wpf;
 #endif
 
 #if AVALONIAEDIT

@@ -1,0 +1,12 @@
+#nullable enable
+Nickelony.Toolkit.AsyncCoordination.Wpf.UiDispatcher
+Nickelony.Toolkit.AsyncCoordination.Wpf.UiDispatcher.CheckAccess() -> bool
+Nickelony.Toolkit.AsyncCoordination.Wpf.UiDispatcher.Invoke(System.Action! callback) -> void
+Nickelony.Toolkit.AsyncCoordination.Wpf.UiDispatcher.Invoke<TResult>(System.Func<TResult>! callback) -> TResult
+Nickelony.Toolkit.AsyncCoordination.Wpf.UiDispatcher.InvokeAsync(System.Action! callback) -> System.Threading.Tasks.Task!
+Nickelony.Toolkit.AsyncCoordination.Wpf.UiDispatcher.Post(System.Action! callback, Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority priority = Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority.Normal) -> void
+Nickelony.Toolkit.AsyncCoordination.Wpf.UiDispatcher.Schedule(System.TimeSpan delay, System.Action! callback) -> System.IDisposable!
+Nickelony.Toolkit.AsyncCoordination.Wpf.UiDispatcher.UiDispatcher(System.Windows.Threading.Dispatcher! dispatcher) -> void
+Nickelony.Toolkit.AsyncCoordination.Wpf.UiDispatcher.VerifyAccess() -> void
+static Nickelony.Toolkit.AsyncCoordination.Wpf.UiDispatcher.From(System.Windows.Threading.Dispatcher! dispatcher) -> Nickelony.Toolkit.AsyncCoordination.Wpf.UiDispatcher!
+static Nickelony.Toolkit.AsyncCoordination.Wpf.UiDispatcher.FromCurrent() -> Nickelony.Toolkit.AsyncCoordination.Wpf.UiDispatcher!

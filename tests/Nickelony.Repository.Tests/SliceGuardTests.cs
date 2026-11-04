@@ -30,8 +30,7 @@ public sealed class SliceGuardTests
 	private static readonly AllowList s_bindingOnlySlices = new(
 		"binding-only slices",
 		("Popups", "The frame theme that the hover and signature-help presenters share, which exists only against an engine's brushes."),
-		("Rendering", "Text-run styling types that exist only against an engine's rendering types."),
-		("Threading", "The adapter of the dispatcher contract in the Threading slice of Nickelony.Toolkit.AsyncCoordination.")
+		("Rendering", "Text-run styling types that exist only against an engine's rendering types.")
 	);
 
 	// A slice name that Text or Editor and LanguageFeatures both declare as a namespace directly below their own root, keyed by the slice name.

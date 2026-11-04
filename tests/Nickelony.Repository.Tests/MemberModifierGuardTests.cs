@@ -62,7 +62,7 @@ public sealed class MemberModifierGuardTests
 		"null guards in non-public members",
 
 		(
-			"src/Toolkit/Nickelony.Toolkit.AsyncCoordination/Requests/LatestRequestGate.cs: LatestRequestGate.RunCoreAsync",
+			"src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination/Requests/LatestRequestGate.cs: LatestRequestGate.RunCoreAsync",
 			"The public entry points forward to this asynchronous member, so the guard faults the task they return."
 		),
 

@@ -2,10 +2,10 @@ using Nickelony.Toolkit.AsyncCoordination.Requests;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 #if AVALONIAEDIT
 using AvaloniaEdit;
-using Nickelony.CodeKit.Editor.Avalonia.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 #else
 using ICSharpCode.AvalonEdit;
-using Nickelony.CodeKit.Editor.Wpf.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Wpf;
 #endif
 
 namespace Nickelony.Samples;

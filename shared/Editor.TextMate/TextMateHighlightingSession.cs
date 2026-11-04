@@ -5,11 +5,11 @@ using TextMateSharp.Model;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
-using Nickelony.CodeKit.Editor.Avalonia.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 #else
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
-using Nickelony.CodeKit.Editor.Wpf.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Wpf;
 #endif
 
 #if AVALONIAEDIT

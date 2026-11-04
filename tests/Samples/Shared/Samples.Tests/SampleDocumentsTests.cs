@@ -4,13 +4,13 @@ using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Synchronization;
 #if AVALONIAEDIT
 using AvaloniaEdit;
-using Nickelony.CodeKit.Editor.Avalonia.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 
 namespace Nickelony.Samples.Avalonia.Tests;
 
 #else
 using ICSharpCode.AvalonEdit;
-using Nickelony.CodeKit.Editor.Wpf.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Wpf;
 
 namespace Nickelony.Samples.Wpf.Tests;
 

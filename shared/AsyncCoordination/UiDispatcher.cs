@@ -1,25 +1,24 @@
 using Nickelony.Toolkit.AsyncCoordination.Threading;
-using Nickelony.CodeKit.Text.Validation;
-#if AVALONIAEDIT
+#if AVALONIAASYNCCOORDINATION
 using Avalonia.Threading;
 #else
 using System.Windows.Threading;
 #endif
 
-#if AVALONIAEDIT
+#if AVALONIAASYNCCOORDINATION
 
-namespace Nickelony.CodeKit.Editor.Avalonia.Threading;
+namespace Nickelony.Toolkit.AsyncCoordination.Avalonia;
 
 #else
 
-namespace Nickelony.CodeKit.Editor.Wpf.Threading;
+namespace Nickelony.Toolkit.AsyncCoordination.Wpf;
 
 #endif
 
-/// <summary>Adapts the engine's <see cref="Dispatcher"/> to the toolkit-neutral <see cref="IUiDispatcher"/> interface.</summary>
+/// <summary>Adapts the <see cref="Dispatcher"/> of the UI toolkit to the toolkit-neutral <see cref="IUiDispatcher"/> interface.</summary>
 /// <remarks>
-/// A host that runs the editor on its UI thread uses <see cref="FromCurrent"/>; one that marshals to a specific dispatcher passes
-/// it to the constructor. The adapter holds no state beyond the wrapped dispatcher and is safe to share.
+/// A host that runs on its UI thread uses <see cref="FromCurrent"/>; one that marshals to a specific dispatcher passes it to the
+/// constructor or to <see cref="From"/>. The adapter holds no state beyond the wrapped dispatcher and is safe to share.
 /// </remarks>
 public sealed class UiDispatcher : IUiDispatcher
 {
@@ -34,13 +33,13 @@ public sealed class UiDispatcher : IUiDispatcher
 	}
 
 	/// <summary>An adapter over the current UI thread's dispatcher.</summary>
-#if AVALONIAEDIT
+#if AVALONIAASYNCCOORDINATION
 	public static UiDispatcher FromCurrent() => new(Dispatcher.UIThread);
 #else
 	public static UiDispatcher FromCurrent() => new(Dispatcher.CurrentDispatcher);
 #endif
 
-	/// <summary>Returns an adapter over the given engine dispatcher.</summary>
+	/// <summary>Returns an adapter over the given dispatcher.</summary>
 	/// <param name="dispatcher">The dispatcher to adapt; must not be <see langword="null"/>.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="dispatcher"/> is <see langword="null"/>.</exception>
 	public static UiDispatcher From(Dispatcher dispatcher) => new(dispatcher);
@@ -81,10 +80,10 @@ public sealed class UiDispatcher : IUiDispatcher
 	{
 		ArgumentNullException.ThrowIfNull(callback);
 
-#if AVALONIAEDIT
-		_dispatcher.Post(callback, ToEnginePriority(priority));
+#if AVALONIAASYNCCOORDINATION
+		_dispatcher.Post(callback, ToDispatcherPriority(priority));
 #else
-		_dispatcher.BeginInvoke(ToEnginePriority(priority), callback);
+		_dispatcher.BeginInvoke(ToDispatcherPriority(priority), callback);
 #endif
 	}
 
@@ -92,10 +91,9 @@ public sealed class UiDispatcher : IUiDispatcher
 	public IDisposable Schedule(TimeSpan delay, Action callback)
 	{
 		ArgumentNullException.ThrowIfNull(callback);
+		ArgumentOutOfRangeException.ThrowIfLessThan(delay, TimeSpan.Zero);
 
-		delay = NumericValidation.NonNegative(delay, nameof(delay));
-
-#if AVALONIAEDIT
+#if AVALONIAASYNCCOORDINATION
 		var timer = new DispatcherTimer(delay, DispatcherPriority.Background, _dispatcher);
 #else
 		var timer = new DispatcherTimer(DispatcherPriority.Background, _dispatcher) { Interval = delay };
@@ -116,14 +114,14 @@ public sealed class UiDispatcher : IUiDispatcher
 			return;
 		}
 
-#if AVALONIAEDIT
-		await _dispatcher.InvokeAsync(callback).GetTask().ConfigureAwait(true);
+#if AVALONIAASYNCCOORDINATION
+		await _dispatcher.InvokeAsync(callback).GetTask().ConfigureAwait(false);
 #else
-		await _dispatcher.InvokeAsync(callback).Task.ConfigureAwait(true);
+		await _dispatcher.InvokeAsync(callback).Task.ConfigureAwait(false);
 #endif
 	}
 
-	private static DispatcherPriority ToEnginePriority(UiDispatcherPriority priority)
+	private static DispatcherPriority ToDispatcherPriority(UiDispatcherPriority priority)
 	{
 		return priority switch
 		{

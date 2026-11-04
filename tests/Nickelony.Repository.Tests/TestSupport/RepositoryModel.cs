@@ -48,11 +48,15 @@ internal static class RepositoryModel
 	/// <summary>The folder below which each subfolder is one shared test tree of the quick-pick toolkit packages.</summary>
 	internal const string QuickPickSharedTreesFolder = "tests/Toolkit/QuickPick/Shared";
 
+	/// <summary>The folder below which each subfolder is one shared test tree of the UI-dispatcher adapter packages.</summary>
+	internal const string AsyncCoordinationSharedTreesFolder = "tests/Toolkit/AsyncCoordination/Shared";
+
 	/// <summary>The folder below which each subfolder is one shared test tree of the sample heads.</summary>
 	internal const string SamplesSharedTreesFolder = "tests/Samples/Shared";
 
 	/// <summary>Every folder below which each subfolder is one shared test tree.</summary>
-	internal static IReadOnlyList<string> SharedTreeFolders { get; } = [SharedTreesFolder, QuickPickSharedTreesFolder, SamplesSharedTreesFolder];
+	internal static IReadOnlyList<string> SharedTreeFolders { get; } =
+		[SharedTreesFolder, QuickPickSharedTreesFolder, AsyncCoordinationSharedTreesFolder, SamplesSharedTreesFolder];
 
 	/// <summary>
 	/// Every folder of source that more than one project compiles: the subfolders of <c>shared/</c> except <c>docs</c>, the shared test trees,
@@ -74,6 +78,12 @@ internal static class RepositoryModel
 
 		new(Folder: "shared/KeyBindings", Kind: SharedHomeKind.KeyBindings, Namespace: "Nickelony.Toolkit.KeyBindings.{Engine}", FolderDerived: true),
 		new(Folder: "shared/QuickPick", Kind: SharedHomeKind.QuickPick, Namespace: "Nickelony.Toolkit.QuickPick.{Engine}", FolderDerived: true),
+		new(
+			Folder: "shared/AsyncCoordination",
+			Kind: SharedHomeKind.AsyncCoordination,
+			Namespace: "Nickelony.Toolkit.AsyncCoordination.{Engine}",
+			FolderDerived: false
+		),
 		new(Folder: "shared/Samples", Kind: SharedHomeKind.Neutral, Namespace: "Nickelony.Samples", FolderDerived: false),
 
 		new(
@@ -108,6 +118,13 @@ internal static class RepositoryModel
 			Folder: $"{QuickPickSharedTreesFolder}/Presenter.Tests",
 			Kind: SharedHomeKind.QuickPick,
 			Namespace: "Nickelony.Toolkit.QuickPick.{Engine}.Tests",
+			FolderDerived: false
+		),
+
+		new(
+			Folder: $"{AsyncCoordinationSharedTreesFolder}/Dispatcher.Tests",
+			Kind: SharedHomeKind.AsyncCoordination,
+			Namespace: "Nickelony.Toolkit.AsyncCoordination.{Engine}.Tests",
 			FolderDerived: false
 		),
 

@@ -15,6 +15,7 @@ Each folder below is one home. A file that differs by editor engine or UI toolki
 
 | Home | Compiled by | Define |
 | --- | --- | --- |
+| `AsyncCoordination/` | `Nickelony.Toolkit.AsyncCoordination.Wpf`, `Nickelony.Toolkit.AsyncCoordination.Avalonia` | `AVALONIAASYNCCOORDINATION` |
 | `Editor/` | `Nickelony.CodeKit.Editor.Wpf`, `Nickelony.CodeKit.Editor.Avalonia` | `AVALONIAEDIT` |
 | `Editor.LanguageFeatures/` | `Nickelony.CodeKit.LanguageFeatures.Wpf`, `Nickelony.CodeKit.LanguageFeatures.Avalonia` | `AVALONIAEDIT` |
 | `Editor.Markdown/` | `Nickelony.CodeKit.Markdown.Wpf`, `Nickelony.CodeKit.Markdown.Avalonia` | `AVALONIAEDIT` |
@@ -31,6 +32,6 @@ so the prose that two bindings repeat has one home. No project compiles the fold
 
 - **`AVALONIAEDIT`** is derived. A project states `<EditorEngine>Avalonia</EditorEngine>`, and
   `Directory.Build.targets` defines the symbol for it. A project that states `Wpf` compiles the `#else` branch.
-- **`AVALONIAKEYBINDINGS`** and **`AVALONIAQUICKPICK`** are defined by the project file of
-  `Nickelony.Toolkit.KeyBindings.Avalonia` and of `Nickelony.Toolkit.QuickPick.Avalonia`. Their projects state no editor engine,
-  because they reference no editor.
+- **`AVALONIAASYNCCOORDINATION`**, **`AVALONIAKEYBINDINGS`** and **`AVALONIAQUICKPICK`** are defined by the project file of
+  `Nickelony.Toolkit.AsyncCoordination.Avalonia`, of `Nickelony.Toolkit.KeyBindings.Avalonia` and of
+  `Nickelony.Toolkit.QuickPick.Avalonia`. Their projects state no editor engine, because they reference no editor.

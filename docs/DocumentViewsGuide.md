@@ -26,7 +26,7 @@ derives from the base that [an editor view](#an-editor-view) describes.
 A host passes the coordinator the document store and the dispatcher of the thread that owns its views:
 
 ```csharp
-IUiDispatcher dispatcher = UiDispatcher.FromCurrent(); // the dispatcher of an editor binding
+IUiDispatcher dispatcher = UiDispatcher.FromCurrent(); // from Nickelony.Toolkit.AsyncCoordination.Wpf or .Avalonia
 
 await using var coordinator = new DocumentViewCoordinator(store, dispatcher);
 ```

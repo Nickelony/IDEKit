@@ -4,6 +4,11 @@
 no other package. This guide covers the rules of the latest-request gates. The debouncer, the stop gate, the
 callback containment and the UI-dispatcher contract document themselves.
 
+The package adapts no UI toolkit. `Nickelony.Toolkit.AsyncCoordination.Wpf` and `Nickelony.Toolkit.AsyncCoordination.Avalonia`
+each hold one `UiDispatcher`, which wraps the `Dispatcher` of its toolkit as an `IUiDispatcher`: `FromCurrent()` for the
+UI thread of the caller, and `From(dispatcher)` for a given one. A host with no code editor passes it to the
+packages that marshal to its UI thread, such as `CommandRunnerOptions.Dispatcher`.
+
 ## Request coordination
 
 `LatestRequestGate` publishes a result only while its request is still the newest and no `Invalidate`

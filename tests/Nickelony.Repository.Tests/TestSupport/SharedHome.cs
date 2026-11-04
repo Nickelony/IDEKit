@@ -14,6 +14,9 @@ internal enum SharedHomeKind
 	/// <summary>A quick-pick toolkit namespace, chosen by the AVALONIAQUICKPICK symbol.</summary>
 	QuickPick,
 
+	/// <summary>A UI-dispatcher adapter namespace, chosen by the AVALONIAASYNCCOORDINATION symbol.</summary>
+	AsyncCoordination,
+
 	/// <summary>A sample-head namespace, chosen by the AVALONIAEDIT symbol.</summary>
 	Sample,
 

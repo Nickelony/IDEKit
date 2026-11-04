@@ -17,8 +17,8 @@ using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Views;
 using Nickelony.CodeKit.Documents.Views.Coordination;
 
-// Supplied by the host: the dispatcher of the thread that owns the views, such as the one an editor binding
-// creates with UiDispatcher.FromCurrent().
+// Supplied by the host: the dispatcher of the thread that owns the views, such as the UiDispatcher.FromCurrent()
+// of Nickelony.Toolkit.AsyncCoordination.Wpf or Nickelony.Toolkit.AsyncCoordination.Avalonia.
 IUiDispatcher dispatcher = hostDispatcher;
 
 string scriptDirectory = Path.Combine(Path.GetTempPath(), "document-store", "scripts");

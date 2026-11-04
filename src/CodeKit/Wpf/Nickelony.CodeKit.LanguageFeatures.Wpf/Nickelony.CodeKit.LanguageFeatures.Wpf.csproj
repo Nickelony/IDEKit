@@ -24,7 +24,8 @@
 	<ItemGroup>
 		<ProjectReference Include="..\..\Nickelony.CodeKit.Text\Nickelony.CodeKit.Text.csproj" />
 		<ProjectReference Include="..\..\Nickelony.CodeKit.Editor\Nickelony.CodeKit.Editor.csproj" />
-		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.Wpf\Nickelony.Toolkit.AsyncCoordination.Wpf.csproj" />
 		<ProjectReference Include="..\Nickelony.CodeKit.Editor.Wpf\Nickelony.CodeKit.Editor.Wpf.csproj" />
 		<ProjectReference Include="..\..\Nickelony.CodeKit.LanguageFeatures\Nickelony.CodeKit.LanguageFeatures.csproj" />
 		<ProjectReference Include="..\..\Nickelony.CodeKit.LanguageFeatures.Controllers\Nickelony.CodeKit.LanguageFeatures.Controllers.csproj" />

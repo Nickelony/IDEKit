@@ -12,7 +12,7 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
 using Nickelony.CodeKit.Editor.Avalonia.Navigation;
-using Nickelony.CodeKit.Editor.Avalonia.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 using PointerModifiers = Avalonia.Input.KeyModifiers;
 #else
 using System.Windows.Input;
@@ -20,7 +20,7 @@ using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Text;
 using Nickelony.CodeKit.Editor.Wpf.Navigation;
-using Nickelony.CodeKit.Editor.Wpf.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Wpf;
 using PointerModifiers = System.Windows.Input.ModifierKeys;
 #endif
 

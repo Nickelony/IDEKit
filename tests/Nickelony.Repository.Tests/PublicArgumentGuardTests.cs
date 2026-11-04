@@ -80,17 +80,17 @@ public sealed class PublicArgumentGuardTests
 		),
 
 		(
-			"src/Toolkit/Nickelony.Toolkit.AsyncCoordination/Callbacks/CallbackContainment.cs: CallbackContainment.Invoke(fallbackValue)",
+			"src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination/Callbacks/CallbackContainment.cs: CallbackContainment.Invoke(fallbackValue)",
 			"The method returns the fallback as given, so a null fallback is a valid result."
 		),
 
 		(
-			"src/Toolkit/Nickelony.Toolkit.AsyncCoordination/Requests/KeyedLatestRequestGate.cs: KeyedLatestRequestGate.Begin(key)",
+			"src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination/Requests/KeyedLatestRequestGate.cs: KeyedLatestRequestGate.Begin(key)",
 			"The dictionary lookup of the key rejects a null with an ArgumentNullException unless the gate has stopped."
 		),
 
 		(
-			"src/Toolkit/Nickelony.Toolkit.AsyncCoordination/Requests/KeyedLatestRequestGate.cs: KeyedLatestRequestGate.Cancel(key)",
+			"src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination/Requests/KeyedLatestRequestGate.cs: KeyedLatestRequestGate.Cancel(key)",
 			"The dictionary removal of the key rejects a null with an ArgumentNullException."
 		),
 

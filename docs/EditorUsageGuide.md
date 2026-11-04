@@ -29,9 +29,9 @@ inside the document's own change notification, so a subscriber must not edit the
 (the engine rejects a change inside another change).
 
 Shared controller code marshals across the boundary through the engine-neutral
-`Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher` interface. The binding adapts it with
-`UiDispatcher.From(dispatcher)` for a specific dispatcher, or with `UiDispatcher.FromCurrent()`, which wraps
-the calling thread's dispatcher on WPF and `Dispatcher.UIThread` on Avalonia.
+`Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher` interface. `Nickelony.Toolkit.AsyncCoordination.Wpf` and
+`Nickelony.Toolkit.AsyncCoordination.Avalonia` adapt it: `UiDispatcher.From(dispatcher)` wraps a specific dispatcher,
+and `UiDispatcher.FromCurrent()` wraps the calling thread's dispatcher on WPF and `Dispatcher.UIThread` on Avalonia.
 
 ## Lifecycle
 

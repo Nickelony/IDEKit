@@ -730,8 +730,8 @@ await the returned task, because blocking the owning thread prevents the publish
 
 Every controller runs on one dispatcher, and it fails fast when it is created on another thread. Each neutral
 controller takes its `IUiDispatcher` as a constructor argument, so a test can drive it, and its debounce timer,
-with a dispatcher of its own. Their factories pass the adapter of the text area's dispatcher (the base
-package's `UiDispatcher`) and verify the thread before they subscribe to the text area.
+with a dispatcher of its own. Their factories pass the adapter of the text area's dispatcher (the `UiDispatcher` of
+`Nickelony.Toolkit.AsyncCoordination.Wpf` or `.Avalonia`) and verify the thread before they subscribe to the text area.
 
 A host that implements `ICodeActionSelectionSource` raises its two events on that dispatcher's thread, because the
 controller rejects a notification from another thread. The publication step runs on that dispatcher

@@ -5,7 +5,7 @@ namespace Nickelony.Toolkit.AsyncCoordination.Threading;
 /// dispatcher type.
 /// </summary>
 /// <remarks>
-/// A binding adapts the dispatcher of its toolkit, so a consumer can configure a component with one dispatcher value;
+/// The WPF and Avalonia adapter packages wrap the dispatcher of their toolkit, so a consumer can configure a component with one dispatcher value;
 /// a host that runs its UI on its own scheduler can implement this interface over that scheduler. <see cref="Invoke"/> and <see cref="InvokeAsync"/>
 /// run inline when already on the dispatcher thread and marshal otherwise; <see cref="Post"/> and <see cref="Schedule"/>
 /// never block the caller. A dispatcher that is shutting down may reject a marshaled call with an <see cref="OperationCanceledException"/>

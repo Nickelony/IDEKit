@@ -36,11 +36,16 @@
 	</Folder>
 
 	<Folder Name="/src/Toolkit/">
-		<Project Path="src/Toolkit/Nickelony.Toolkit.AsyncCoordination/Nickelony.Toolkit.AsyncCoordination.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.FileWatching/Nickelony.Toolkit.FileWatching.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.FuzzyMatching/Nickelony.Toolkit.FuzzyMatching.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.LocalPaths/Nickelony.Toolkit.LocalPaths.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.Subprocess/Nickelony.Toolkit.Subprocess.csproj" />
+	</Folder>
+
+	<Folder Name="/src/Toolkit/AsyncCoordination/">
+		<Project Path="src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination.Avalonia/Nickelony.Toolkit.AsyncCoordination.Avalonia.csproj" />
+		<Project Path="src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination.Wpf/Nickelony.Toolkit.AsyncCoordination.Wpf.csproj" />
+		<Project Path="src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination/Nickelony.Toolkit.AsyncCoordination.csproj" />
 	</Folder>
 
 	<Folder Name="/src/Toolkit/Commands/">
@@ -107,11 +112,16 @@
 	</Folder>
 
 	<Folder Name="/tests/Toolkit/">
-		<Project Path="tests/Toolkit/Nickelony.Toolkit.AsyncCoordination.Tests/Nickelony.Toolkit.AsyncCoordination.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.FileWatching.Tests/Nickelony.Toolkit.FileWatching.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.FuzzyMatching.Tests/Nickelony.Toolkit.FuzzyMatching.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.LocalPaths.Tests/Nickelony.Toolkit.LocalPaths.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.Subprocess.Tests/Nickelony.Toolkit.Subprocess.Tests.csproj" />
+	</Folder>
+
+	<Folder Name="/tests/Toolkit/AsyncCoordination/">
+		<Project Path="tests/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination.Avalonia.Tests/Nickelony.Toolkit.AsyncCoordination.Avalonia.Tests.csproj" />
+		<Project Path="tests/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination.Tests/Nickelony.Toolkit.AsyncCoordination.Tests.csproj" />
+		<Project Path="tests/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination.Wpf.Tests/Nickelony.Toolkit.AsyncCoordination.Wpf.Tests.csproj" />
 	</Folder>
 
 	<Folder Name="/tests/Toolkit/Commands/">

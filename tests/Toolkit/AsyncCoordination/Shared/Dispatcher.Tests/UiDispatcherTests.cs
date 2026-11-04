@@ -1,21 +1,21 @@
 using System.Diagnostics;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
-#if AVALONIAEDIT
+#if AVALONIAASYNCCOORDINATION
 using Avalonia.Threading;
-using Nickelony.CodeKit.Editor.Avalonia.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 
-namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
+namespace Nickelony.Toolkit.AsyncCoordination.Avalonia.Tests;
 
 #else
 using System.Windows.Threading;
-using Nickelony.CodeKit.Editor.Wpf.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Wpf;
 
-namespace Nickelony.CodeKit.Editor.Wpf.Tests;
+namespace Nickelony.Toolkit.AsyncCoordination.Wpf.Tests;
 
 #endif
 
 /// <summary>
-/// Verifies the adapter that maps the neutral dispatcher interface and its priorities onto the engine's dispatcher: the argument guards,
+/// Verifies the adapter that maps the neutral dispatcher interface and its priorities onto the dispatcher of the UI toolkit: the argument guards,
 /// the thread rules, the priority mapping, the scheduled callbacks, and posting from another thread.
 /// </summary>
 /// <remarks>
@@ -24,10 +24,10 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 [STATestClass]
 public sealed class UiDispatcherTests
 {
-#if AVALONIAEDIT
-	private static Dispatcher EngineDispatcher => Dispatcher.UIThread;
+#if AVALONIAASYNCCOORDINATION
+	private static Dispatcher ToolkitDispatcher => Dispatcher.UIThread;
 #else
-	private static Dispatcher EngineDispatcher => Dispatcher.CurrentDispatcher;
+	private static Dispatcher ToolkitDispatcher => Dispatcher.CurrentDispatcher;
 #endif
 
 	[TestMethod]
@@ -49,7 +49,7 @@ public sealed class UiDispatcherTests
 	[TestMethod]
 	public void Members_NullCallback_ThrowArgumentNullException()
 	{
-		var dispatcher = UiDispatcher.From(EngineDispatcher);
+		var dispatcher = UiDispatcher.From(ToolkitDispatcher);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => dispatcher.Invoke((Action)null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => dispatcher.Invoke((Func<int>)null!));
@@ -61,7 +61,7 @@ public sealed class UiDispatcherTests
 	[TestMethod]
 	public void Schedule_NegativeDelay_ThrowsArgumentOutOfRangeException()
 	{
-		var dispatcher = UiDispatcher.From(EngineDispatcher);
+		var dispatcher = UiDispatcher.From(ToolkitDispatcher);
 
 		ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			dispatcher.Schedule(TimeSpan.FromMilliseconds(-1.0), static () => { })
@@ -73,7 +73,7 @@ public sealed class UiDispatcherTests
 	[TestMethod]
 	public void CheckAccess_IsTrueOnTheDispatcherThreadAndFalseOnAnotherThread()
 	{
-		var dispatcher = UiDispatcher.From(EngineDispatcher);
+		var dispatcher = UiDispatcher.From(ToolkitDispatcher);
 
 		bool onAnotherThread = RunOnAnotherThread(dispatcher.CheckAccess);
 
@@ -84,7 +84,7 @@ public sealed class UiDispatcherTests
 	[TestMethod]
 	public void VerifyAccess_OnAnotherThread_ThrowsInvalidOperationException()
 	{
-		var dispatcher = UiDispatcher.From(EngineDispatcher);
+		var dispatcher = UiDispatcher.From(ToolkitDispatcher);
 
 		dispatcher.VerifyAccess();
 
@@ -96,7 +96,7 @@ public sealed class UiDispatcherTests
 	[TestMethod]
 	public void Invoke_OnTheDispatcherThread_RunsInlineAndReturnsTheResult()
 	{
-		var dispatcher = UiDispatcher.From(EngineDispatcher);
+		var dispatcher = UiDispatcher.From(ToolkitDispatcher);
 
 		bool ran = false;
 
@@ -112,7 +112,7 @@ public sealed class UiDispatcherTests
 	[TestMethod]
 	public void Invoke_FromAnotherThread_RunsOnTheDispatcherThreadAndWaitsForIt()
 	{
-		var dispatcher = UiDispatcher.From(EngineDispatcher);
+		var dispatcher = UiDispatcher.From(ToolkitDispatcher);
 
 		int dispatcherThreadId = Environment.CurrentManagedThreadId;
 		int runThreadId = 0;
@@ -141,7 +141,7 @@ public sealed class UiDispatcherTests
 	[TestMethod]
 	public void Invoke_FromAnotherThreadWithAResult_ReturnsItToTheCaller()
 	{
-		var dispatcher = UiDispatcher.From(EngineDispatcher);
+		var dispatcher = UiDispatcher.From(ToolkitDispatcher);
 
 		int dispatcherThreadId = Environment.CurrentManagedThreadId;
 
@@ -159,7 +159,7 @@ public sealed class UiDispatcherTests
 	[TestMethod]
 	public void InvokeAsync_OnTheDispatcherThread_RunsInlineAndFaultsTheTaskOnAFailure()
 	{
-		var dispatcher = UiDispatcher.From(EngineDispatcher);
+		var dispatcher = UiDispatcher.From(ToolkitDispatcher);
 
 		bool ran = false;
 
@@ -175,7 +175,7 @@ public sealed class UiDispatcherTests
 	[TestMethod]
 	public void InvokeAsync_FromAnotherThread_CompletesAfterTheDispatcherThreadRunsIt()
 	{
-		var dispatcher = UiDispatcher.From(EngineDispatcher);
+		var dispatcher = UiDispatcher.From(ToolkitDispatcher);
 
 		int dispatcherThreadId = Environment.CurrentManagedThreadId;
 		int runThreadId = 0;
@@ -193,7 +193,7 @@ public sealed class UiDispatcherTests
 	[TestMethod]
 	public void Post_FromAnotherThread_RunsOnTheDispatcherThreadOnceItPumps()
 	{
-		var dispatcher = UiDispatcher.From(EngineDispatcher);
+		var dispatcher = UiDispatcher.From(ToolkitDispatcher);
 
 		int dispatcherThreadId = Environment.CurrentManagedThreadId;
 		int runThreadId = 0;
@@ -214,7 +214,7 @@ public sealed class UiDispatcherTests
 	[TestMethod]
 	public void Post_QueuedBeforeThePump_NeverRunsInline()
 	{
-		var dispatcher = UiDispatcher.From(EngineDispatcher);
+		var dispatcher = UiDispatcher.From(ToolkitDispatcher);
 
 		bool ran = false;
 
@@ -226,9 +226,9 @@ public sealed class UiDispatcherTests
 	}
 
 	[TestMethod]
-	public void Post_Priorities_RunInTheOrderOfTheEngineMapping()
+	public void Post_Priorities_RunInTheOrderOfTheToolkitMapping()
 	{
-		var dispatcher = UiDispatcher.From(EngineDispatcher);
+		var dispatcher = UiDispatcher.From(ToolkitDispatcher);
 
 		var order = new List<string>();
 
@@ -249,7 +249,7 @@ public sealed class UiDispatcherTests
 	[TestMethod]
 	public void Schedule_RunsTheCallbackOnceOnTheDispatcherThreadAfterTheDelay()
 	{
-		var dispatcher = UiDispatcher.From(EngineDispatcher);
+		var dispatcher = UiDispatcher.From(ToolkitDispatcher);
 
 		int dispatcherThreadId = Environment.CurrentManagedThreadId;
 		int runCount = 0;
@@ -275,7 +275,7 @@ public sealed class UiDispatcherTests
 	[TestMethod]
 	public void Schedule_DisposedBeforeTheDelay_NeverRuns()
 	{
-		var dispatcher = UiDispatcher.From(EngineDispatcher);
+		var dispatcher = UiDispatcher.From(ToolkitDispatcher);
 
 		bool ran = false;
 		IDisposable handle = dispatcher.Schedule(TimeSpan.FromMilliseconds(1.0), () => ran = true);
@@ -291,7 +291,7 @@ public sealed class UiDispatcherTests
 	[TestMethod]
 	public void Schedule_DisposedAfterItRan_IsHarmless()
 	{
-		var dispatcher = UiDispatcher.From(EngineDispatcher);
+		var dispatcher = UiDispatcher.From(ToolkitDispatcher);
 
 		bool ran = false;
 		IDisposable handle = dispatcher.Schedule(TimeSpan.FromMilliseconds(1.0), () => ran = true);
@@ -303,13 +303,13 @@ public sealed class UiDispatcherTests
 
 	private static void PumpUntil(Func<bool> condition) => PumpUntil(condition, DispatcherPriority.Background);
 
-	// A wall-clock bounded pump: the engine dispatcher has no virtual clock, so the wait ends when the condition holds or after five seconds.
+	// A wall-clock bounded pump: the toolkit dispatcher has no virtual clock, so the wait ends when the condition holds or after five seconds.
 	private static void PumpUntil(Func<bool> condition, DispatcherPriority priority)
 	{
 		var stopwatch = Stopwatch.StartNew();
 
 		while (!condition() && stopwatch.Elapsed < TimeSpan.FromSeconds(5.0))
-			TestHost.PumpDispatcher(EngineDispatcher, priority);
+			TestHost.PumpDispatcher(ToolkitDispatcher, priority);
 
 		Assert.IsTrue(condition(), "The expected dispatcher work did not complete within the allotted time.");
 	}
@@ -320,7 +320,7 @@ public sealed class UiDispatcherTests
 		var stopwatch = Stopwatch.StartNew();
 
 		while (stopwatch.Elapsed < duration)
-			TestHost.PumpDispatcher(EngineDispatcher, DispatcherPriority.Background);
+			TestHost.PumpDispatcher(ToolkitDispatcher, DispatcherPriority.Background);
 	}
 
 	private static Exception? Capture(Action action)
@@ -336,7 +336,7 @@ public sealed class UiDispatcherTests
 		}
 	}
 
-	// A dedicated thread is genuinely off the dispatcher thread, whatever the engine's test session does with the thread pool: a Task.Run work
+	// A dedicated thread is genuinely off the dispatcher thread, whatever the test session of the toolkit does with the thread pool: a Task.Run work
 	// item can be inlined on the thread that waits for it.
 	private static Task<T> StartOnAnotherThread<T>(Func<T> function)
 	{

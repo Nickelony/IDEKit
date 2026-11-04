@@ -45,6 +45,7 @@
 		<ProjectReference Include="..\..\src\CodeKit\Wpf\Nickelony.CodeKit.Markdown.Wpf\Nickelony.CodeKit.Markdown.Wpf.csproj" />
 		<ProjectReference Include="..\..\src\CodeKit\Wpf\Nickelony.CodeKit.TextMate.Wpf\Nickelony.CodeKit.TextMate.Wpf.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\KeyBindings\Nickelony.Toolkit.KeyBindings.Wpf\Nickelony.Toolkit.KeyBindings.Wpf.csproj" />
+		<ProjectReference Include="..\..\src\Toolkit\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.Wpf\Nickelony.Toolkit.AsyncCoordination.Wpf.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

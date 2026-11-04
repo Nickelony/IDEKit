@@ -43,8 +43,8 @@ Lever A extends to shared helpers:
 - An `internal` helper that belongs to one editor feature takes that feature's binding namespace through an
   `#if` header (`MarkedLineWalker` in `...LineStatus`).
 - A **public** type takes its feature's binding namespace through an `#if` header, so the type compiled
-  into both bindings does not collide (`CS0433`) for a consumer that references both; `UiDispatcher` in
-  `...Threading` is the worked example.
+  into both bindings does not collide (`CS0433`) for a consumer that references both; `HoverControllerFactory` in
+  `...Hover` is the worked example.
 
 Placement rules a new binding follows:
 
@@ -73,15 +73,17 @@ Placement rules a new binding follows:
   through `LineStatusIconMarginBase.TryHandleClickAt`, which the press handler calls too.
 - Shared controller code holds the dispatcher only as the neutral `IUiDispatcher` and debounces through
   `DispatcherDebouncer` of `Nickelony.Toolkit.AsyncCoordination.Threading`. A controller that serves a text area, or the factory of a neutral
-  one, adapts the text area's dispatcher once, with `UiDispatcher.From`, so no controller field or parameter
-  names a toolkit dispatcher type.
+  one, adapts the text area's dispatcher once, with `UiDispatcher.From` of `Nickelony.Toolkit.AsyncCoordination.Wpf` or
+  `Nickelony.Toolkit.AsyncCoordination.Avalonia`, so no controller field or parameter names a toolkit dispatcher type.
 - `BrushAndPenFactory` is a fork per base binding (step 7 of section 2): its body diverges throughout, so each
   base binding project keeps its own `Media/BrushAndPenFactory.cs` with the same member names.
 - The feature bindings cannot see `BrushAndPenFactory`, so they build their brushes with the public `ToBrush`
   conversion of `ArgbColor` in the base binding's `Media` namespace.
-- `UiDispatcher` is a single shared file, not a sibling pair: the engine `using`, `FromCurrent`, `Post`, the
-  timer constructor, and the task of `InvokeCoreAsync` are the only engine-specific sites, so they sit behind
-  `#if AVALONIAEDIT` and both bindings link the one file.
+- `UiDispatcher` is a single shared file, not a sibling pair: the toolkit `using`, `FromCurrent`, `Post`, the
+  timer constructor, and the task of `InvokeCoreAsync` are the only toolkit-specific sites, so they sit behind
+  `#if AVALONIAASYNCCOORDINATION`, and `Nickelony.Toolkit.AsyncCoordination.Wpf` and
+  `Nickelony.Toolkit.AsyncCoordination.Avalonia` link the one file from `shared/AsyncCoordination/`. The editor bindings that need a dispatcher
+  reference those packages and hold no copy.
 - `TextEditorNavigationExtensions.TryMoveCaretToMousePosition` has a different signature in each binding, so each
   binding keeps its overload in an own file, a `partial` half of the shared static class, rather than behind
   `#if AVALONIAEDIT` in the shared file. WPF reads the ambient mouse position; Avalonia exposes none, so its
@@ -115,7 +117,9 @@ The key-binding adapters use the same header with their own symbol: `Nickelony.T
 (`Nickelony.Toolkit.KeyBindings.Wpf` compiles the `#else` branch). The quick-pick windows do the same with
 `AVALONIAQUICKPICK`, which `Nickelony.Toolkit.QuickPick.Avalonia` defines: `shared/QuickPick/` holds the one source of the
 window that both toolkits compile, `Nickelony.Toolkit.QuickPick.Wpf` compiles the `#else` branch, and neither project states
-an editor engine, because the quick pick references no editor.
+an editor engine, because the quick pick references no editor. The UI-dispatcher adapters do the same with
+`AVALONIAASYNCCOORDINATION`, which `Nickelony.Toolkit.AsyncCoordination.Avalonia` defines: `shared/AsyncCoordination/` holds the
+one source of `UiDispatcher`, and `Nickelony.Toolkit.AsyncCoordination.Wpf` compiles the `#else` branch.
 
 The header is one of several mechanisms. Take the first of these that fits, in this order:
 
@@ -381,6 +385,10 @@ rather than adding a region at each call:
 The presenter tests of the quick-pick windows share their body the same way, under
 `tests/Toolkit/QuickPick/Shared/Presenter.Tests/`, which `Nickelony.Toolkit.QuickPick.Wpf.Tests` and
 `Nickelony.Toolkit.QuickPick.Avalonia.Tests` compile with the `AVALONIAQUICKPICK` header.
+
+The tests of the UI-dispatcher adapters share their body under `tests/Toolkit/AsyncCoordination/Shared/Dispatcher.Tests/`, which
+`Nickelony.Toolkit.AsyncCoordination.Wpf.Tests` and `Nickelony.Toolkit.AsyncCoordination.Avalonia.Tests` compile with the
+`AVALONIAASYNCCOORDINATION` header.
 
 The tests of the sample heads share their body under `tests/Samples/Shared/Samples.Tests/`, which
 `Nickelony.Samples.Wpf.Tests` and `Nickelony.Samples.Avalonia.Tests` compile with the `AVALONIAEDIT` header. Each

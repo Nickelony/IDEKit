@@ -1,12 +1,12 @@
 using System.IO;
 using Nickelony.Toolkit.FileWatching;
 #if AVALONIAEDIT
-using Nickelony.CodeKit.Editor.Avalonia.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 
 namespace Nickelony.Samples.Avalonia.Tests;
 
 #else
-using Nickelony.CodeKit.Editor.Wpf.Threading;
+using Nickelony.Toolkit.AsyncCoordination.Wpf;
 
 namespace Nickelony.Samples.Wpf.Tests;
 

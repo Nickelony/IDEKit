@@ -72,7 +72,7 @@ example, `Nickelony.CodeKit.LanguageFeatures.Wpf` alone brings the editor stack.
 - **Local paths** - normalize a local file-system path to one spelling and compare paths by the case rule of the
   operating system, with nothing else referenced.
 - **Async coordination** - latest-wins request gates, a debouncer, a stop gate, callback containment and a
-  UI-dispatcher contract, with nothing else referenced.
+  UI-dispatcher contract, with nothing else referenced, and WPF and Avalonia adapters of that contract.
 - **Batch process execution** - run an external process to completion and capture its output.
 
 ## Getting started
@@ -238,7 +238,8 @@ names the package a common host references. Each package name links to its folde
 |---|---|---|
 | **Command surface** (UI-framework-neutral) | [`Nickelony.Toolkit.Commands`](src/Toolkit/Commands/Nickelony.Toolkit.Commands/), [`Nickelony.Toolkit.Commands.Mcp`](src/Toolkit/Commands/Nickelony.Toolkit.Commands.Mcp/), [`Nickelony.Toolkit.KeyBindings`](src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings/), [`Nickelony.Toolkit.KeyBindings.Wpf`](src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Wpf/), [`Nickelony.Toolkit.KeyBindings.Avalonia`](src/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Avalonia/) | Typed commands with JSON arguments, a generated parameter schema and a runner, an MCP server that lets a local AI agent run them, and key bindings with a key-binding catalog, persisted overrides, validation, rebinding, and key dispatch, for any application with a command surface. |
 | **Quick pick** (UI-framework-neutral) | [`Nickelony.Toolkit.QuickPick`](src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick/), [`Nickelony.Toolkit.QuickPick.Wpf`](src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Wpf/), [`Nickelony.Toolkit.QuickPick.Avalonia`](src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Avalonia/), [`Nickelony.Toolkit.QuickPick.Files`](src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Files/), [`Nickelony.Toolkit.QuickPick.Commands`](src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Commands/), [`Nickelony.Toolkit.FuzzyMatching`](src/Toolkit/Nickelony.Toolkit.FuzzyMatching/) | A command palette or a quick open for any application: the controller, its WPF and Avalonia windows, the file list of a quick open, the commands of a catalog as a palette, and the fuzzy matching it ranks with. |
-| **Leaves** (no editor) | [`Nickelony.Toolkit.AsyncCoordination`](src/Toolkit/Nickelony.Toolkit.AsyncCoordination/), [`Nickelony.Toolkit.LocalPaths`](src/Toolkit/Nickelony.Toolkit.LocalPaths/), [`Nickelony.Toolkit.FileWatching`](src/Toolkit/Nickelony.Toolkit.FileWatching/), [`Nickelony.Toolkit.Subprocess`](src/Toolkit/Nickelony.Toolkit.Subprocess/) | Latest-wins request gates, debouncing and a UI-dispatcher contract, path normalization with case-aware path comparison, debounced file watching, and a batch process runner, for any application. |
+| **Leaves** (no editor) | [`Nickelony.Toolkit.AsyncCoordination`](src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination/), [`Nickelony.Toolkit.LocalPaths`](src/Toolkit/Nickelony.Toolkit.LocalPaths/), [`Nickelony.Toolkit.FileWatching`](src/Toolkit/Nickelony.Toolkit.FileWatching/), [`Nickelony.Toolkit.Subprocess`](src/Toolkit/Nickelony.Toolkit.Subprocess/) | Latest-wins request gates, debouncing and a UI-dispatcher contract, path normalization with case-aware path comparison, debounced file watching, and a batch process runner, for any application. |
+| **UI-thread dispatch** (no editor) | [`Nickelony.Toolkit.AsyncCoordination.Wpf`](src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination.Wpf/), [`Nickelony.Toolkit.AsyncCoordination.Avalonia`](src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination.Avalonia/) | WPF and Avalonia adapters of the UI-dispatcher contract of `Nickelony.Toolkit.AsyncCoordination`, so the command runner, the quick pick and the other packages that take one marshal to the UI thread of an application with no code editor. |
 
 ### Package notes and non-goals
 
@@ -297,10 +298,10 @@ CodeKit packages:
   CodeKit.Documents.Views               -> CodeKit.Text, CodeKit.LanguageFeatures, CodeKit.Documents, Toolkit.AsyncCoordination, Toolkit.LocalPaths
 
 CodeKit editor packages, per engine (<Engine> is Wpf or Avalonia):
-  CodeKit.Editor.<Engine>               -> CodeKit.Text, CodeKit.Editor, Toolkit.AsyncCoordination, engine (no Documents)
-  CodeKit.LanguageFeatures.<Engine>     -> CodeKit.Editor.<Engine>, CodeKit.Text, CodeKit.Editor, CodeKit.LanguageFeatures, CodeKit.LanguageFeatures.Controllers, Toolkit.AsyncCoordination, engine, Logging
+  CodeKit.Editor.<Engine>               -> CodeKit.Text, CodeKit.Editor, engine (no Documents)
+  CodeKit.LanguageFeatures.<Engine>     -> CodeKit.Editor.<Engine>, CodeKit.Text, CodeKit.Editor, CodeKit.LanguageFeatures, CodeKit.LanguageFeatures.Controllers, Toolkit.AsyncCoordination, Toolkit.AsyncCoordination.<Engine>, engine, Logging
   CodeKit.Markdown.<Engine>             -> CodeKit.Editor.<Engine>, CodeKit.Text, CodeKit.Editor, CodeKit.Markdown, engine, Logging
-  CodeKit.TextMate.<Engine>             -> CodeKit.Editor.<Engine>, CodeKit.TextMate, TextMateSharp, engine, Logging
+  CodeKit.TextMate.<Engine>             -> CodeKit.Editor.<Engine>, CodeKit.TextMate, Toolkit.AsyncCoordination.<Engine>, TextMateSharp, engine, Logging
   engine: AvalonEdit for WPF, or Avalonia and Avalonia.AvaloniaEdit for Avalonia
 
 Toolkit packages:
@@ -311,6 +312,10 @@ Toolkit packages:
   Toolkit.Commands                      -> Toolkit.AsyncCoordination, System.Text.Json
   Toolkit.Commands.Mcp                  -> Toolkit.Commands, ModelContextProtocol.Core
   Toolkit.FileWatching                  -> Toolkit.AsyncCoordination, Toolkit.LocalPaths, Logging
+
+Toolkit UI-dispatcher packages:
+  Toolkit.AsyncCoordination.Wpf         -> Toolkit.AsyncCoordination (WPF)
+  Toolkit.AsyncCoordination.Avalonia    -> Toolkit.AsyncCoordination, Avalonia
 
 Toolkit key-binding packages:
   Toolkit.KeyBindings                   -> Logging (UI-framework-free)

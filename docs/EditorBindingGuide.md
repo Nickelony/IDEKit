@@ -62,7 +62,7 @@ This guide uses these nouns in a precise sense:
 - **binding** - the [architecture guide](ArchitectureGuide.md#binding) defines it; the two bindings are
   `Nickelony.CodeKit.Editor.Wpf` and `Nickelony.CodeKit.Editor.Avalonia` with their feature layers.
 - **adapter**, **bridge** - not synonyms for a binding; each names a type that adapts a neutral
-  contract to an engine API (the `UiDispatcher` adapter, the `TextEditorEditTarget` adapter, the
+  contract to an engine API (the `TextEditorEditTarget` adapter, the
   `PolicyIndentationStrategy` indentation bridge). A type named `...Adapter` works the other way, as the
   [vocabulary table](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md#vocabulary-table) defines.
 - **seam** - the [editor sharing guide](EditorSharingGuide.md#2-the-shared-source-shape-lever-b) defines it.
@@ -212,7 +212,7 @@ binding is free to arrange them differently.
 | Diagnostics renderer | `DiagnosticsRenderer` (base) | `CodeKit.Text.Diagnostics` segment and severity, fed by `DiagnosticSegmentConversion` (`LanguageFeatures.Diagnostics`) |
 | Text run styling | `TextRunStyle` (base) | none - toolkit styling |
 | Regex highlighting | `RegexHighlightingDefinition` adapter (base) | `Editor.Highlighting` rule/span/style model |
-| Dispatcher adapter | `UiDispatcher` adapter (base, public) | `IUiDispatcher` (`Nickelony.Toolkit.AsyncCoordination.Threading`) |
+| Dispatcher adapter | `UiDispatcher` (`Nickelony.Toolkit.AsyncCoordination.Wpf`, a package of its own) | `IUiDispatcher` (`Nickelony.Toolkit.AsyncCoordination.Threading`) |
 | Completion controller factory | `CompletionControllerFactory` and `CompletionPresenter` (language features) | `CompletionController`, `ICompletionPresenter`, `CompletionEditorContext` and the shared session kernel (`Controllers.Completion`), with the `LanguageFeatures.Completion` contracts |
 | Hover controller factory | `HoverControllerFactory` (language features) | `HoverController`, `IHoverPointerSource`, `HoverPointerOptions` (`Controllers.Hover`) and the `LanguageFeatures.Hover` provider and request contracts |
 | Signature-help controller factory | `SignatureHelpControllerFactory` (language features) | `SignatureHelpController` and its options (`Controllers.SignatureHelp`), with the `LanguageFeatures.SignatureHelp` provider and payload family |
@@ -242,8 +242,9 @@ binding owns. A piece identical modulo the engine namespace is single-sourced in
 - **Presenters and window/popup mechanics** (`CompletionWindow*`, the tooltip pipeline,
   `CodeActionPresenter` and its menu) are toolkit windowing, not language logic.
 - **Dispatcher adaptation** wraps one toolkit's dispatcher and thread-affinity rules behind the neutral
-  `IUiDispatcher` interface: each binding's public `UiDispatcher` adapter (base) implements it over the engine
-  dispatcher, so shared controller code never names a toolkit dispatcher type.
+  `IUiDispatcher` interface: the public `UiDispatcher` of `Nickelony.Toolkit.AsyncCoordination.Wpf` and
+  `Nickelony.Toolkit.AsyncCoordination.Avalonia` implements it over the toolkit dispatcher, so shared controller code never
+  names a toolkit dispatcher type. A binding references the package of its toolkit and writes no adapter of its own.
 - **Margins and renderers** (`LineStatusMarginBase`-derived margins,
   `DiagnosticsRenderer`) draw into one toolkit's visual layers: the margins derive from the engine's
   `AbstractMargin`, and the renderer implements `IBackgroundRenderer`.

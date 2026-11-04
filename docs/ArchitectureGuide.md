@@ -207,8 +207,8 @@ which follow from how a consumer uses a package:
 - A `CodeKit` package that holds several features has one namespace per slice, and each namespace
   mirrors a folder. The slice name is the same in every tier, so a host that uses a feature imports that feature's
   namespaces from each package it takes. `Nickelony.Toolkit.AsyncCoordination` does the same for its features.
-- An `Lsp` package, a `Toolkit` key-binding or quick-pick package, and a `Toolkit` package that holds one feature
-  (`FuzzyMatching`, `LocalPaths`) have one namespace, because a host uses each as a whole. Their folders express
+- An `Lsp` package, a `Toolkit` key-binding, quick-pick or dispatcher-adapter package, and a `Toolkit` package that holds
+  one feature (`FuzzyMatching`, `LocalPaths`) have one namespace, because a host uses each as a whole. Their folders express
   slice ownership and layering only, apart from the second namespace named below.
 
 `Nickelony.CodeKit.Text` keeps its text model in its root namespace and the features built on it in the
@@ -291,9 +291,8 @@ the root namespace of `Nickelony.CodeKit.Text` is the exception, because it is t
 host callback's fault concerns neither request ordering (`Requests`) nor dispatcher marshaling (`Threading`), and the
 controllers, the provider and the command runner all call it.
 
-`Editor.Media` and `Nickelony.Toolkit.AsyncCoordination.Threading` mirror the namespaces of the same name in the
-editor bindings on purpose, because they hold the neutral counterparts of binding types (`ArgbColor`,
-`IUiDispatcher`), and the namespace tells a reader which side a file uses.
+`Editor.Media` mirrors the namespace of the same name in the editor bindings on purpose, because it holds the neutral
+counterpart of a binding type (`ArgbColor`), and the namespace tells a reader which side a file uses.
 
 ## One home for a rule
 
@@ -306,6 +305,9 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
 - The latest-request gates, the debouncer, the stop gate, the containment of host callbacks, the cancellation of a
   source whose callbacks may throw, and the UI-dispatcher contract are in `Nickelony.Toolkit.AsyncCoordination`, which
   the quick pick, the editor packages, the file watcher and the language-server client and provider reference alike.
+  Its adapters of the dispatcher contract for WPF and Avalonia are the packages `Nickelony.Toolkit.AsyncCoordination.Wpf`
+  and `Nickelony.Toolkit.AsyncCoordination.Avalonia`: the editor bindings that need a dispatcher reference them, and a host
+  with no code editor takes them alone, so the adapter exists once.
 
 A leaf holds one job, so a host takes it without the packages around it, and a package that needs the rule takes
 one more reference. The source of a rule is not linked into two assemblies, because each assembly would then declare
