@@ -69,34 +69,31 @@ public sealed class LanguageServerFeatureProviderWorkspaceSymbolTests
 		}
 	}
 
-	[TestMethod]
-	public async Task GetWorkspaceSymbolsAsync_WithLocalOnly_DropsASymbolOnAnotherMachineAndKeepsTheLocalOne()
-	{
-		(FakeStatefulLanguageServerClient client, LanguageServerFeatureProvider provider) = await StartAsync(
-			client =>
-				client.WorkspaceSymbolResponse = Json(
-					new object[]
-					{
-						new
-						{
-							name = "remote",
-							kind = 12,
-							location = new { uri = "file://server/share/remote.test", range = RangeOf(1, 0, 3) },
-						},
-
-						new
-						{
-							name = "local",
-							kind = 12,
-							location = new { uri = UriOf("local.test"), range = RangeOf(2, 0, 3) },
-						},
-					}
-				),
-
-			LanguageServerFeatureProviderOptions.Default with
+	private static JsonElement RemoteAndLocalSymbols() =>
+		Json(
+			new object[]
 			{
-				FileUriAuthority = FileUriAuthorityPolicy.LocalOnly,
+				new
+				{
+					name = "remote",
+					kind = 12,
+					location = new { uri = "file://server/share/remote.test", range = RangeOf(1, 0, 3) },
+				},
+
+				new
+				{
+					name = "local",
+					kind = 12,
+					location = new { uri = UriOf("local.test"), range = RangeOf(2, 0, 3) },
+				},
 			}
+		);
+
+	[TestMethod]
+	public async Task GetWorkspaceSymbolsAsync_ByDefault_DropsASymbolOnAnotherMachineAndKeepsTheLocalOne()
+	{
+		(FakeStatefulLanguageServerClient client, LanguageServerFeatureProvider provider) = await StartAsync(client =>
+			client.WorkspaceSymbolResponse = RemoteAndLocalSymbols()
 		);
 
 		using (client)
@@ -110,6 +107,35 @@ public sealed class LanguageServerFeatureProviderWorkspaceSymbolTests
 
 				Assert.HasCount(1, symbols);
 				Assert.AreEqual("local", symbols[0].Name);
+			}
+		}
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public async Task GetWorkspaceSymbolsAsync_WithAllowRemote_OnWindows_KeepsASymbolOnAnotherMachineAsAUncPath()
+	{
+		(FakeStatefulLanguageServerClient client, LanguageServerFeatureProvider provider) = await StartAsync(
+			client => client.WorkspaceSymbolResponse = RemoteAndLocalSymbols(),
+			LanguageServerFeatureProviderOptions.Default with
+			{
+				FileUriAuthority = FileUriAuthorityPolicy.AllowRemote,
+			}
+		);
+
+		using (client)
+		{
+			using (provider)
+			{
+				IReadOnlyList<WorkspaceSymbol> symbols = await provider.GetWorkspaceSymbolsAsync(
+					new WorkspaceSymbolRequest("l"),
+					TestContext.CancellationToken
+				);
+
+				Assert.HasCount(2, symbols);
+				Assert.AreEqual("remote", symbols[0].Name);
+				Assert.AreEqual(@"\\server\share\remote.test", symbols[0].Location.DocumentId);
+				Assert.AreEqual("local", symbols[1].Name);
 			}
 		}
 	}

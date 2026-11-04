@@ -404,7 +404,8 @@ disposed after the provider stopped listening to it.
   which includes a relative one, is a no-op or empty result, never a throw. Work with normalized paths
   internally (dictionary keys, routing, comparisons).
 - Convert to protocol URIs with `DocumentUriConversion.CreateFileUri(normalizedPath)` and back with
-  `DocumentUriConversion.TryGetLocalPath`. The framework compares document paths through
+  `DocumentUriConversion.TryGetLocalPath`, which rejects a remote authority unless the call passes
+  `FileUriAuthorityPolicy.AllowRemote`. The framework compares document paths through
   `LanguageServerFeatureProviderOptions.PathComparison`, which defaults to
   `LocalPathComparisonPolicy.ForCurrentPlatform` (Windows and macOS are case-insensitive). A language package
   compares the file-name parts it matches itself, such as extensions, with the platform policy (`Comparer` for

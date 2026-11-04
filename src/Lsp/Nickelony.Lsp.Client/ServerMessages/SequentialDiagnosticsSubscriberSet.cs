@@ -9,25 +9,35 @@ internal sealed class SequentialDiagnosticsSubscriberSet<THandler> : SequentialS
 {
 	private readonly Action<THandler, PublishDiagnosticsParams> _invokeHandler;
 	private readonly Action<Exception> _logHandlerFailure;
+	private readonly IEqualityComparer<DiagnosticsDocumentKey> _documentKeyComparer;
 	private readonly LanguageServerClientTestHooks? _testHooks;
 
 	/// <param name="invokeHandler">Invokes one subscribed handler with one diagnostics payload.</param>
 	/// <param name="logHandlerFailure">Logs one handler exception without interrupting later subscribers.</param>
+	/// <param name="documentKeyComparer">The identity under which each subscription coalesces the payloads of one document.</param>
 	/// <param name="testHooks">The test-only hooks seam threaded to each subscription, or <see langword="null"/> for production.</param>
 	internal SequentialDiagnosticsSubscriberSet(
 		Action<THandler, PublishDiagnosticsParams> invokeHandler,
 		Action<Exception> logHandlerFailure,
+		IEqualityComparer<DiagnosticsDocumentKey> documentKeyComparer,
 		LanguageServerClientTestHooks? testHooks = null
 	)
 	{
 		_invokeHandler = invokeHandler;
 		_logHandlerFailure = logHandlerFailure;
+		_documentKeyComparer = documentKeyComparer;
 		_testHooks = testHooks;
 	}
 
 	/// <inheritdoc/>
 	internal override SequentialDiagnosticsSubscription<THandler> CreateSubscription(THandler handler) =>
-		new(handler, invokeHandler: _invokeHandler, logHandlerFailure: _logHandlerFailure, testHooks: _testHooks);
+		new(
+			handler,
+			invokeHandler: _invokeHandler,
+			logHandlerFailure: _logHandlerFailure,
+			documentKeyComparer: _documentKeyComparer,
+			testHooks: _testHooks
+		);
 
 	/// <summary>Queues one diagnostics payload for each current subscriber.</summary>
 	/// <param name="documentKey">The document key that coalesces repeated payloads per subscriber.</param>

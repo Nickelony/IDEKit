@@ -38,7 +38,7 @@ internal static class CodeActionResponseParser
 		LocalPathComparisonPolicy pathComparison,
 		ILogger? logger = null,
 		Func<string, int, long?>? hostVersionOf = null,
-		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.AllowRemote
+		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly
 	)
 	{
 		if (response is null || response.CodeActions.Count == 0)
@@ -87,7 +87,7 @@ internal static class CodeActionResponseParser
 		LocalPathComparisonPolicy pathComparison,
 		ILogger? logger = null,
 		Func<string, int, long?>? hostVersionOf = null,
-		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.AllowRemote
+		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly
 	)
 	{
 		CodeActionPayload payload = resolved with

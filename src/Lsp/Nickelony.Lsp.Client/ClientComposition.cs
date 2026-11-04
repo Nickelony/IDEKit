@@ -67,6 +67,7 @@ internal sealed class ClientComposition
 		Router = new ServerMessageRouter(
 			eventSender: owner,
 			canAcceptServerMessagesForGeneration: Context.CanAcceptServerMessagesForGeneration,
+			documentKeyComparer: DiagnosticsDocumentKey.CreateComparer(options.PathComparison),
 			testHooks,
 			backgroundTaskObserver: Observer,
 			logger,

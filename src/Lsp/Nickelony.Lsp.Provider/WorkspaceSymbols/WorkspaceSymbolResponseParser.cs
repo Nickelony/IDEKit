@@ -23,7 +23,7 @@ internal static class WorkspaceSymbolResponseParser
 		object owner,
 		long connectionGeneration,
 		ILogger logger,
-		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.AllowRemote
+		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly
 	)
 	{
 		if (response is null || response.Symbols.Count == 0)
@@ -50,7 +50,7 @@ internal static class WorkspaceSymbolResponseParser
 		WorkspaceSymbolPayload resolved,
 		WorkspaceSymbolOffer offer,
 		ILogger logger,
-		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.AllowRemote
+		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly
 	) => Create(payload: resolved, owner: offer.Owner, connectionGeneration: offer.ConnectionGeneration, logger, authority);
 
 	private static WorkspaceSymbol? Create(

@@ -14,47 +14,44 @@ namespace Nickelony.Lsp.Client;
 internal readonly record struct DiagnosticsDocumentKey(bool IsLocalPath, string Value)
 {
 	/// <summary>
-	/// The comparer that applies the identity rule matching the key kind: the platform's local-path identity for a normalized local path,
+	/// Creates the comparer that applies the identity rule matching the key kind: the given path comparison for a normalized local path,
 	/// and ordinal comparison for any other URI.
 	/// </summary>
+	/// <param name="pathComparison">The comparison that decides whether two local paths identify one document.</param>
+	/// <returns>The comparer that every collection keyed by document shares.</returns>
 	/// <remarks>
 	/// A non-file URI names an opaque document, so case-only differences are significant there even on a host whose file system is case-insensitive;
 	/// applying the local-path identity to it would merge two distinct documents.
 	/// </remarks>
-	internal static IEqualityComparer<DiagnosticsDocumentKey> Comparer { get; } = new DiagnosticsDocumentKeyComparer();
+	internal static IEqualityComparer<DiagnosticsDocumentKey> CreateComparer(LocalPathComparisonPolicy pathComparison) =>
+		new DiagnosticsDocumentKeyComparer(pathComparison.Comparer);
 
 	/// <summary>
-	/// Builds the identity for one payload URI: a local file URI collapses to its normalized local path and keeps the platform's local-path identity,
+	/// Builds the identity for one payload URI: a local file URI collapses to its normalized local path and keeps the local-path identity,
 	/// while any other URI keeps its raw text and compares ordinally.
 	/// </summary>
 	/// <param name="uri">The payload URI.</param>
 	/// <returns>The document identity together with the rule that applies to it.</returns>
 	/// <remarks>
-	/// Identity comparison happens in <see cref="Comparer"/>, so the key itself stays free of case-folding work.
+	/// Identity comparison happens in the comparer from <see cref="CreateComparer"/>, so the key itself stays free of case-folding work.
+	/// A remote authority becomes a UNC path here because the key only identifies a document and never opens it.
 	/// </remarks>
 	internal static DiagnosticsDocumentKey FromUri(string uri) =>
-		DocumentUriConversion.TryGetLocalPath(uri, out string filePath) ? new(true, filePath) : new(false, uri);
+		DocumentUriConversion.TryGetLocalPath(uri, FileUriAuthorityPolicy.AllowRemote, out string filePath) ? new(true, filePath) : new(false, uri);
 
-	private sealed class DiagnosticsDocumentKeyComparer : IEqualityComparer<DiagnosticsDocumentKey>
+	private sealed class DiagnosticsDocumentKeyComparer(StringComparer pathComparer) : IEqualityComparer<DiagnosticsDocumentKey>
 	{
 		/// <inheritdoc/>
 		public bool Equals(DiagnosticsDocumentKey left, DiagnosticsDocumentKey right)
 		{
 			return left.IsLocalPath == right.IsLocalPath
-				&& (
-					left.IsLocalPath
-						? LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(left.Value, right.Value)
-						: string.Equals(left.Value, right.Value, StringComparison.Ordinal)
-				);
+				&& (left.IsLocalPath ? pathComparer.Equals(left.Value, right.Value) : string.Equals(left.Value, right.Value, StringComparison.Ordinal));
 		}
 
 		/// <inheritdoc/>
 		public int GetHashCode(DiagnosticsDocumentKey key)
 		{
-			return HashCode.Combine(
-				key.IsLocalPath,
-				key.IsLocalPath ? LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.GetHashCode(key.Value) : StringComparer.Ordinal.GetHashCode(key.Value)
-			);
+			return HashCode.Combine(key.IsLocalPath, key.IsLocalPath ? pathComparer.GetHashCode(key.Value) : StringComparer.Ordinal.GetHashCode(key.Value));
 		}
 	}
 }

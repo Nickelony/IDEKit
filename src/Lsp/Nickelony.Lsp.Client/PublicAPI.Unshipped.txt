@@ -7,8 +7,8 @@ Nickelony.Lsp.Client.DiagnosticsPublishedEventArgs.DiagnosticsPublishedEventArgs
 Nickelony.Lsp.Client.DiagnosticsPublishedEventArgs.Parameters.get -> Nickelony.Lsp.Protocol.PublishDiagnosticsParams!
 Nickelony.Lsp.Client.DocumentUriConversion
 Nickelony.Lsp.Client.FileUriAuthorityPolicy
-Nickelony.Lsp.Client.FileUriAuthorityPolicy.AllowRemote = 0 -> Nickelony.Lsp.Client.FileUriAuthorityPolicy
-Nickelony.Lsp.Client.FileUriAuthorityPolicy.LocalOnly = 1 -> Nickelony.Lsp.Client.FileUriAuthorityPolicy
+Nickelony.Lsp.Client.FileUriAuthorityPolicy.AllowRemote = 1 -> Nickelony.Lsp.Client.FileUriAuthorityPolicy
+Nickelony.Lsp.Client.FileUriAuthorityPolicy.LocalOnly = 0 -> Nickelony.Lsp.Client.FileUriAuthorityPolicy
 Nickelony.Lsp.Client.IChildProcessLifetimeGuard
 Nickelony.Lsp.Client.IChildProcessLifetimeGuard.Bind(System.Diagnostics.Process! process, Microsoft.Extensions.Logging.ILogger? logger) -> void
 Nickelony.Lsp.Client.ILanguageServerClient
@@ -68,6 +68,8 @@ Nickelony.Lsp.Client.LanguageServerClientOptions.InitializationOptionsFactory.in
 Nickelony.Lsp.Client.LanguageServerClientOptions.InitializeRequestTimeout.get -> System.TimeSpan
 Nickelony.Lsp.Client.LanguageServerClientOptions.InitializeRequestTimeout.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.LanguageServerClientOptions() -> void
+Nickelony.Lsp.Client.LanguageServerClientOptions.PathComparison.get -> Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
+Nickelony.Lsp.Client.LanguageServerClientOptions.PathComparison.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.RequireTextDocumentSynchronization.get -> bool
 Nickelony.Lsp.Client.LanguageServerClientOptions.RequireTextDocumentSynchronization.init -> void
 Nickelony.Lsp.Client.LanguageServerClientOptions.ServerOutput.get -> Nickelony.Lsp.Client.ServerOutputOptions!

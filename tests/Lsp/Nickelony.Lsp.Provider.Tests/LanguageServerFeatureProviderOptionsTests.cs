@@ -15,7 +15,7 @@ public sealed class LanguageServerFeatureProviderOptionsTests
 		Assert.AreEqual(16, options.MaxTrackedIdleDocuments);
 		Assert.AreEqual(TimeSpan.FromMilliseconds(150), options.RefreshDebounceDelay);
 		Assert.AreEqual(LocalPathComparisonPolicy.ForCurrentPlatform, options.PathComparison);
-		Assert.AreEqual(FileUriAuthorityPolicy.AllowRemote, options.FileUriAuthority);
+		Assert.AreEqual(FileUriAuthorityPolicy.LocalOnly, options.FileUriAuthority);
 		Assert.AreSame(ServerOutputOptions.Default, options.ServerOutput);
 	}
 

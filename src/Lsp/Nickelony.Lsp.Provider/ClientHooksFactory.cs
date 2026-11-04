@@ -19,7 +19,7 @@ internal static class ClientHooksFactory
 		LanguageServerFeatureProviderHooks hooks,
 		LocalPathComparisonPolicy pathComparison,
 		ILogger logger,
-		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.AllowRemote
+		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly
 	)
 	{
 		return new LanguageServerClientHooks

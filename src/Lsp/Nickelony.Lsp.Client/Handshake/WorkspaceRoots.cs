@@ -24,15 +24,15 @@ internal sealed class WorkspaceRoots
 
 	/// <summary>Normalizes the host's root directory paths and derives the workspace folders for them.</summary>
 	/// <param name="workspaceRootDirectoryPaths">The host's root directories, or an empty list for a folderless session.</param>
+	/// <param name="pathComparison">The comparison that decides whether two roots are duplicates.</param>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="workspaceRootDirectoryPaths"/> contains a <see langword="null"/>, empty, whitespace-only, relative, or duplicate entry.
 	/// </exception>
 	/// <exception cref="NotSupportedException">A root uses a path form the host cannot normalize.</exception>
 	/// <exception cref="PathTooLongException">A root exceeds the host path-length limit.</exception>
-	internal static WorkspaceRoots Create(IReadOnlyList<string> workspaceRootDirectoryPaths)
+	internal static WorkspaceRoots Create(IReadOnlyList<string> workspaceRootDirectoryPaths, LocalPathComparisonPolicy pathComparison)
 	{
-		string[] normalizedPaths =
-			[.. LocalPath.NormalizeRoots(workspaceRootDirectoryPaths, LocalPathComparisonPolicy.ForCurrentPlatform, nameof(workspaceRootDirectoryPaths))];
+		string[] normalizedPaths = [.. LocalPath.NormalizeRoots(workspaceRootDirectoryPaths, pathComparison, nameof(workspaceRootDirectoryPaths))];
 
 		var folders = new WorkspaceFolder[normalizedPaths.Length];
 

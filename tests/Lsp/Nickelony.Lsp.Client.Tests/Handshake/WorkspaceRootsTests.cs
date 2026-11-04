@@ -11,7 +11,7 @@ public sealed class WorkspaceRootsTests
 		string rawPrimary = TestPaths.WithAlternateSeparators(TestPaths.Root);
 		string rawSecondary = TestPaths.WithAlternateSeparators(TestPaths.SecondaryRoot);
 
-		var roots = WorkspaceRoots.Create([rawPrimary, rawSecondary]);
+		var roots = WorkspaceRoots.Create([rawPrimary, rawSecondary], TestPaths.PathComparison);
 
 		string primary = LocalPath.Normalize(rawPrimary);
 		string secondary = LocalPath.Normalize(rawSecondary);
@@ -26,7 +26,7 @@ public sealed class WorkspaceRootsTests
 	[TestMethod]
 	public void Create_WithoutRoots_ModelsAFolderlessSession()
 	{
-		var roots = WorkspaceRoots.Create([]);
+		var roots = WorkspaceRoots.Create([], TestPaths.PathComparison);
 
 		Assert.IsEmpty(roots.Paths);
 		Assert.IsEmpty(roots.Folders);
@@ -36,7 +36,7 @@ public sealed class WorkspaceRootsTests
 	[TestMethod]
 	public void Create_AcceptsNestedRoots()
 	{
-		var roots = WorkspaceRoots.Create([TestPaths.Root, Path.Combine(TestPaths.Root, "Nested")]);
+		var roots = WorkspaceRoots.Create([TestPaths.Root, Path.Combine(TestPaths.Root, "Nested")], TestPaths.PathComparison);
 
 		Assert.HasCount(2, roots.Folders);
 		Assert.AreEqual("Nested", roots.Folders[1].Name);
@@ -46,7 +46,7 @@ public sealed class WorkspaceRootsTests
 	[OSCondition(OperatingSystems.Windows)]
 	public void Create_NamesAFilesystemRootByItself()
 	{
-		var roots = WorkspaceRoots.Create([@"C:\"]);
+		var roots = WorkspaceRoots.Create([@"C:\"], TestPaths.PathComparison);
 
 		Assert.HasCount(1, roots.Folders);
 		Assert.AreEqual(@"C:\", roots.Folders[0].Name);
@@ -56,7 +56,7 @@ public sealed class WorkspaceRootsTests
 	[OSCondition(OperatingSystems.Linux | OperatingSystems.OSX)]
 	public void Create_NamesTheRootDirectoryByItself()
 	{
-		var roots = WorkspaceRoots.Create(["/"]);
+		var roots = WorkspaceRoots.Create(["/"], TestPaths.PathComparison);
 
 		Assert.HasCount(1, roots.Folders);
 		Assert.AreEqual("/", roots.Folders[0].Name);
@@ -65,7 +65,7 @@ public sealed class WorkspaceRootsTests
 	[TestMethod]
 	public void Create_WithARelativeRoot_NamesTheParameter()
 	{
-		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => WorkspaceRoots.Create(["relative/root"]));
+		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => WorkspaceRoots.Create(["relative/root"], TestPaths.PathComparison));
 		Assert.AreEqual("workspaceRootDirectoryPaths", exception.ParamName);
 	}
 
@@ -73,7 +73,28 @@ public sealed class WorkspaceRootsTests
 	public void Create_WithRootsThatNormalizeToTheSamePath_Throws()
 	{
 		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() =>
-			WorkspaceRoots.Create([TestPaths.Root, TestPaths.WithAlternateSeparators(TestPaths.Root)])
+			WorkspaceRoots.Create([TestPaths.Root, TestPaths.WithAlternateSeparators(TestPaths.Root)], TestPaths.PathComparison)
+		);
+
+		Assert.Contains("duplicate path", exception.Message);
+	}
+
+	[TestMethod]
+	public void Create_WithRootsThatDifferOnlyByCase_KeepsBothUnderACaseSensitiveComparison()
+	{
+		string upper = Path.Combine(TestPaths.Root, "Docs");
+		string lower = Path.Combine(TestPaths.Root, "docs");
+
+		var roots = WorkspaceRoots.Create([upper, lower], LocalPathComparisonPolicy.CaseSensitive);
+
+		Assert.AreSequenceEqual([LocalPath.Normalize(upper), LocalPath.Normalize(lower)], roots.Paths);
+	}
+
+	[TestMethod]
+	public void Create_WithRootsThatDifferOnlyByCase_ThrowsUnderACaseInsensitiveComparison()
+	{
+		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() =>
+			WorkspaceRoots.Create([Path.Combine(TestPaths.Root, "Docs"), Path.Combine(TestPaths.Root, "docs")], LocalPathComparisonPolicy.CaseInsensitive)
 		);
 
 		Assert.Contains("duplicate path", exception.Message);
@@ -82,10 +103,10 @@ public sealed class WorkspaceRootsTests
 	[TestMethod]
 	[OSCondition(OperatingSystems.Linux | OperatingSystems.OSX)]
 	public void Create_WithAWindowsDrivePath_ThrowsBecauseThePathIsRelative() =>
-		Assert.ThrowsExactly<ArgumentException>(() => WorkspaceRoots.Create([@"C:\Projects\Workspace"]));
+		Assert.ThrowsExactly<ArgumentException>(() => WorkspaceRoots.Create([@"C:\Projects\Workspace"], TestPaths.PathComparison));
 
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
 	public void Create_WithARootedPathWithoutADrive_ThrowsBecauseThePathIsNotFullyQualified() =>
-		Assert.ThrowsExactly<ArgumentException>(() => WorkspaceRoots.Create(["/home/user/workspace"]));
+		Assert.ThrowsExactly<ArgumentException>(() => WorkspaceRoots.Create(["/home/user/workspace"], TestPaths.PathComparison));
 }

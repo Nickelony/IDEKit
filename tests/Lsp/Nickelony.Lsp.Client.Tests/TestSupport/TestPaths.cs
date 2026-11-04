@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.LocalPaths;
+
 namespace Nickelony.Lsp.Client.Tests;
 
 /// <summary>Provides the synthetic absolute paths and file URIs that client tests use as fixtures.</summary>
@@ -12,6 +14,9 @@ internal static class TestPaths
 
 	/// <summary>A second workspace root that is not nested under <see cref="Root"/>, whose folder name is <c>Secondary</c>.</summary>
 	internal static string SecondaryRoot { get; } = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "ClientTestFixture", "Secondary"));
+
+	/// <summary>The path comparison of the client defaults, which the collaborator tests build their inputs under.</summary>
+	internal static LocalPathComparisonPolicy PathComparison { get; } = LanguageServerClientOptions.Default.PathComparison;
 
 	/// <summary>Returns the path of <paramref name="fileName"/> inside the synthetic <c>Scripts</c> folder of <see cref="Root"/>.</summary>
 	/// <param name="fileName">The file name, for example <c>first.ext</c>.</param>

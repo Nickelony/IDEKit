@@ -377,6 +377,7 @@ public sealed class ServerMessageRouterTests
 		return new ServerMessageRouter(
 			eventSender: _eventSender,
 			canAcceptServerMessagesForGeneration: canAcceptServerMessagesForGeneration ?? (static _ => true),
+			documentKeyComparer: ServerMessageTestHelpers.DocumentKeyComparer,
 			testHooks: LanguageServerClientTestHooks.None,
 			backgroundTaskObserver: backgroundTaskObserver ?? CreateObserver(logger),
 			logger,

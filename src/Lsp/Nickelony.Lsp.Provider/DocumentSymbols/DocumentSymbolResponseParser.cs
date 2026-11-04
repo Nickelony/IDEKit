@@ -72,8 +72,9 @@ internal static class DocumentSymbolResponseParser
 		// do not belong in this document's outline and are skipped.
 		if (payload.Location is { } location)
 		{
+			// The path is only compared with the outlined document and is never opened.
 			if (
-				!DocumentUriConversion.TryGetLocalPath(location.Uri, out string locationFilePath)
+				!DocumentUriConversion.TryGetLocalPath(location.Uri, FileUriAuthorityPolicy.AllowRemote, out string locationFilePath)
 				|| !pathComparison.Comparer.Equals(locationFilePath, normalizedFilePath)
 			)
 			{

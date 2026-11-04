@@ -16,7 +16,7 @@ internal sealed class SequentialDiagnosticsSubscription<THandler> : SequentialSu
 	private readonly Action<Exception> _logHandlerFailure;
 	private readonly LanguageServerClientTestHooks? _testHooks;
 
-	private readonly ConcurrentDictionary<DiagnosticsDocumentKey, PendingDiagnosticsEntry> _pendingEntries = new(DiagnosticsDocumentKey.Comparer);
+	private readonly ConcurrentDictionary<DiagnosticsDocumentKey, PendingDiagnosticsEntry> _pendingEntries;
 
 	private long _nextSequence;
 
@@ -27,17 +27,20 @@ internal sealed class SequentialDiagnosticsSubscription<THandler> : SequentialSu
 	/// <param name="handler">The subscriber this subscription delivers to.</param>
 	/// <param name="invokeHandler">Invokes the subscribed handler with one diagnostics payload.</param>
 	/// <param name="logHandlerFailure">Logs one handler exception without interrupting later subscribers.</param>
+	/// <param name="documentKeyComparer">The identity under which a newer payload replaces a pending one for the same document.</param>
 	/// <param name="testHooks">The hooks seam threaded to the subscription, or <see langword="null"/> for production.</param>
 	internal SequentialDiagnosticsSubscription(
 		THandler handler,
 		Action<THandler, PublishDiagnosticsParams> invokeHandler,
 		Action<Exception> logHandlerFailure,
+		IEqualityComparer<DiagnosticsDocumentKey> documentKeyComparer,
 		LanguageServerClientTestHooks? testHooks = null
 	)
 		: base(handler)
 	{
 		_invokeHandler = invokeHandler;
 		_logHandlerFailure = logHandlerFailure;
+		_pendingEntries = new ConcurrentDictionary<DiagnosticsDocumentKey, PendingDiagnosticsEntry>(documentKeyComparer);
 		_testHooks = testHooks;
 	}
 

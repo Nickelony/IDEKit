@@ -302,16 +302,6 @@ The watcher timing constants are fixed in the FileWatching package: 250 ms and 2
 path, and the document version policy is internal and starts at 1. Promote each when a host needs it, through an options
 type or a constructor overload and never an optional parameter of an existing constructor.
 
-### CLIENT-14 - Per-client path identity policy
-**P3 · feature · trigger-gated**
-
-The provider compares document paths through `LanguageServerFeatureProviderOptions.PathComparison`, but the
-client keys its diagnostics payloads and normalizes its `initialize` roots with the path rules, which
-read their case default from the operating system once per process. `LocalPath.NormalizeRoots` and
-`LocalPathComparisonPolicy` already take an explicit policy, so the gap is a per-client policy that the client
-honors as the provider does, as an init-only property of `LanguageServerClientOptions` that defaults to the platform
-policy. It lands when a multi-client or case-sensitive-volume host appears.
-
 ### CLIENT-15 - Client test debt
 **P4 · test · parked**
 

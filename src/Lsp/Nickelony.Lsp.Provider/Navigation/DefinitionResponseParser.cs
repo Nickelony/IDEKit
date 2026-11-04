@@ -18,7 +18,7 @@ internal static class DefinitionResponseParser
 	/// so any further targets are not represented. A target that does not resolve to a local path or whose range cannot be converted is skipped
 	/// rather than ending the search, so a non-local library target ahead of a valid local one does not suppress the local result.
 	/// </remarks>
-	internal static DefinitionLocation? Parse(DefinitionResponse? response, FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.AllowRemote)
+	internal static DefinitionLocation? Parse(DefinitionResponse? response, FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly)
 	{
 		if (response is null)
 			return null;

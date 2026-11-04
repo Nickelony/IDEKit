@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.LocalPaths;
+
 namespace Nickelony.Lsp.Client.Tests;
 
 [TestClass]
@@ -65,6 +67,7 @@ public sealed class LanguageServerClientOptionsTests
 
 		Assert.AreEqual(TimeSpan.FromSeconds(20), defaults.InitializeRequestTimeout);
 		Assert.IsTrue(defaults.RequireTextDocumentSynchronization);
+		Assert.AreEqual(LocalPathComparisonPolicy.ForCurrentPlatform, defaults.PathComparison);
 		Assert.IsEmpty(defaults.SessionStartNotificationsFactory([TestPaths.Root], CancellationToken.None));
 	}
 

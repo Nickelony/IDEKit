@@ -290,11 +290,14 @@ workspace, which executable and which answers to trust. The agent bridge of `Nic
   of their own, so the client bounds each one and ends the session of a server that passes the bound of a frame or
   a line. The [client guide](ClientGuide.md#bounds-on-server-output) names the options, which a host raises
   for a server that needs more.
-- **A server names the files.** A `file://` URI with a remote authority, such as `file://server/share/a.lua`, becomes
-  the UNC path `\server\share\a.lua` on Windows, and a UNC path can make Windows authenticate to the machine the
-  server named. The URI is rejected on other platforms. A host that wants no path on another machine sets
-  `LanguageServerFeatureProviderOptions.FileUriAuthority` to `FileUriAuthorityPolicy.LocalOnly`, or passes that policy
-  to `DocumentUriConversion.TryGetLocalPath`. The empty and `localhost` authorities are local under either policy.
+- **A server names the files.** A `file://` URI with a remote authority, such as `file://server/share/a.lua`, can
+  become the UNC path `\\server\share\a.lua` on Windows, and a UNC path can make Windows authenticate to the machine
+  the server named. `LanguageServerFeatureProviderOptions.FileUriAuthority` therefore defaults to
+  `FileUriAuthorityPolicy.LocalOnly`, so the provider drops a definition, reference, workspace symbol or edit target
+  that names another machine, as VS Code blocks UNC hosts unless the user allows them. A host whose workspace sits on a
+  network share sets `FileUriAuthorityPolicy.AllowRemote`, which turns such a URI into a UNC path on Windows and still
+  rejects it on other platforms. `DocumentUriConversion.TryGetLocalPath` is `LocalOnly` too unless a call passes the
+  policy. The empty and `localhost` authorities are local under either policy.
 - **A stream or a device is rejected, and nothing else is screened.** On Windows, `LocalPath.Normalize` throws
   `NotSupportedException` for a colon after the volume identifier (`a.lua:stream`) and for a path that the operating
   system resolves into the device namespace (`c:\NUL`). `DocumentUriConversion.TryGetLocalPath` returns `false` for

@@ -134,6 +134,40 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	}
 
 	[TestMethod]
+	public void Constructor_HandsThePathComparisonOfTheProviderOptionsToTheClient()
+	{
+		using var provider = new LanguageServerFeatureProvider(
+			TestProviders.Profile,
+			[TestPaths.Root],
+			Path.Combine(TestPaths.Root, "server.exe"),
+			options: LanguageServerFeatureProviderOptions.Default with { PathComparison = LocalPathComparisonPolicy.CaseSensitive }
+		);
+
+		Assert.AreEqual(LocalPathComparisonPolicy.CaseSensitive, RequireSpecification(provider).Options.PathComparison);
+	}
+
+	[TestMethod]
+	public void Constructor_WithoutProviderOptions_HandsThePlatformPathComparisonToTheClient()
+	{
+		using LanguageServerFeatureProvider provider = CreateProvider(TestProviders.Profile);
+
+		Assert.AreEqual(LanguageServerFeatureProviderOptions.Default.PathComparison, RequireSpecification(provider).Options.PathComparison);
+	}
+
+	[TestMethod]
+	public void Constructor_WithACaseSensitiveComparison_AcceptsWorkspaceRootsThatDifferOnlyByCase()
+	{
+		using var provider = new LanguageServerFeatureProvider(
+			TestProviders.Profile,
+			[Path.Combine(TestPaths.Root, "Docs"), Path.Combine(TestPaths.Root, "docs")],
+			Path.Combine(TestPaths.Root, "server.exe"),
+			options: LanguageServerFeatureProviderOptions.Default with { PathComparison = LocalPathComparisonPolicy.CaseSensitive }
+		);
+
+		Assert.IsNotNull(provider.ClientSpecification);
+	}
+
+	[TestMethod]
 	public void Constructor_WithNonDefaultClientCapabilities_HandsTheCapabilitiesPayloadToTheClient()
 	{
 		var capabilities = new LanguageServerClientCapabilitiesOptions { SupportsPullDiagnostics = true };

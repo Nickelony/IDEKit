@@ -24,6 +24,7 @@ public sealed class SequentialSubscriberSetTests
 		var subscribers = new SequentialDiagnosticsSubscriberSet<Action<PublishDiagnosticsParams>>(
 			(handler, parameters) => handler(parameters),
 			_ => { },
+			ServerMessageTestHelpers.DocumentKeyComparer,
 
 			testHooks: new LanguageServerClientTestHooks
 			{
@@ -94,7 +95,8 @@ public sealed class SequentialSubscriberSetTests
 
 		var subscribers = new SequentialDiagnosticsSubscriberSet<Action<PublishDiagnosticsParams>>(
 			(handler, parameters) => handler(parameters),
-			_ => { }
+			_ => { },
+			ServerMessageTestHelpers.DocumentKeyComparer
 		);
 
 		subscribers.Add(_ =>
@@ -169,7 +171,8 @@ public sealed class SequentialSubscriberSetTests
 
 		var subscribers = new SequentialDiagnosticsSubscriberSet<Action<PublishDiagnosticsParams>>(
 			(handler, parameters) => handler(parameters),
-			_ => { }
+			_ => { },
+			ServerMessageTestHelpers.DocumentKeyComparer
 		);
 
 		subscribers.Add(parameters =>
@@ -265,7 +268,8 @@ public sealed class SequentialSubscriberSetTests
 
 		var diagnostics = new SequentialDiagnosticsSubscriberSet<Action<PublishDiagnosticsParams>>(
 			(handler, parameters) => handler(parameters),
-			_ => { }
+			_ => { },
+			ServerMessageTestHelpers.DocumentKeyComparer
 		);
 
 		WeakReference removedSignalSubscriber = SubscribeSignal(signals, remove: true);

@@ -14,7 +14,7 @@ public sealed record LanguageServerFeatureProviderOptions
 	private int _hardStartupFailureThreshold = 3;
 	private int _maxTrackedIdleDocuments = 16;
 	private TimeSpan _refreshDebounceDelay = TimeSpan.FromMilliseconds(150);
-	private FileUriAuthorityPolicy _fileUriAuthority = FileUriAuthorityPolicy.AllowRemote;
+	private FileUriAuthorityPolicy _fileUriAuthority = FileUriAuthorityPolicy.LocalOnly;
 	private ServerOutputOptions _serverOutput = ServerOutputOptions.Default;
 
 	public static LanguageServerFeatureProviderOptions Default { get; } = new();
@@ -163,20 +163,22 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// Every collection the provider keys by path - the tracked documents, their scheduling and cancellation slots,
 	/// the pending closes, and the workspace change buffers and snapshots - compares paths through this one value, so a host with a case-sensitive
 	/// store sets <see cref="LocalPathComparisonPolicy.CaseSensitive"/> and two paths that differ only by case stay two documents.
-	/// The language-package conventions that compare file extensions follow the platform instead. The client the provider drives keys its diagnostics
-	/// callbacks and checks its workspace roots with the platform default, whatever this value is.
+	/// The language-package conventions that compare file extensions follow the platform instead. The provider hands this value to the client it
+	/// creates from a server executable path, which compares its workspace roots and coalesces its diagnostics under it. A client that the host
+	/// built itself takes its own <c>LanguageServerClientOptions.PathComparison</c>, which the host sets to the same value.
 	/// </remarks>
 	public LocalPathComparisonPolicy PathComparison { get; init; } = LocalPathComparisonPolicy.ForCurrentPlatform;
 
 	/// <summary>
-	/// What a file URI with a remote authority in a server answer becomes; defaults to <see cref="FileUriAuthorityPolicy.AllowRemote"/>.
+	/// What a file URI with a remote authority in a server answer becomes; defaults to <see cref="FileUriAuthorityPolicy.LocalOnly"/>.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is not a defined <see cref="FileUriAuthorityPolicy"/>.</exception>
 	/// <remarks>
 	/// <see cref="FileUriAuthorityPolicy.LocalOnly"/> drops a definition, a reference, a workspace symbol or an edit target whose URI names another
-	/// machine, as the provider drops any other URI it cannot map to a local file. Diagnostics and outlines only match documents the provider
-	/// tracks, so they hand the host no path. Leave the default for a workspace on a network share, whose server answers with
-	/// <c>file://server/share/...</c> URIs.
+	/// machine, as the provider drops any other URI it cannot map to a local file, because a UNC path can make Windows authenticate to the machine
+	/// a server named. Diagnostics and outlines only match documents the provider tracks, so they hand the host no path and are not affected.
+	/// A host whose workspace sits on a network share, and whose server answers with <c>file://server/share/...</c> URIs, sets
+	/// <see cref="FileUriAuthorityPolicy.AllowRemote"/>.
 	/// </remarks>
 	public FileUriAuthorityPolicy FileUriAuthority
 	{

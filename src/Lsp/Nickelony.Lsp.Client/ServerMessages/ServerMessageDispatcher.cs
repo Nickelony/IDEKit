@@ -22,7 +22,7 @@ internal sealed class ServerMessageDispatcher
 	private readonly Action<DiagnosticsDocumentKey, PublishDiagnosticsParams> _invokeDiagnosticsPublished;
 	private readonly Action<DiagnosticsDocumentKey, QueuedDiagnostics> _deliverDiagnostics;
 
-	private readonly ConcurrentDictionary<DiagnosticsDocumentKey, QueuedDiagnostics> _pendingDiagnostics = new(DiagnosticsDocumentKey.Comparer);
+	private readonly ConcurrentDictionary<DiagnosticsDocumentKey, QueuedDiagnostics> _pendingDiagnostics;
 
 	private int _pendingSemanticTokensRefresh;
 	private int _pendingDiagnosticRefresh;
@@ -31,16 +31,19 @@ internal sealed class ServerMessageDispatcher
 	/// <param name="invokeSemanticTokensRefreshRequested">Delivers one semantic-token refresh request to the subscribers.</param>
 	/// <param name="invokeDiagnosticRefreshRequested">Delivers one diagnostic refresh request to the subscribers.</param>
 	/// <param name="invokeDiagnosticsPublished">Delivers one diagnostics payload to the subscribers.</param>
+	/// <param name="documentKeyComparer">The identity under which a newer payload replaces a queued one for the same document.</param>
 	/// <param name="lifetimeToken">Signals client disposal to the dispatcher.</param>
 	internal ServerMessageDispatcher(
 		Func<long, bool> canAcceptServerMessagesForGeneration,
 		Action invokeSemanticTokensRefreshRequested,
 		Action invokeDiagnosticRefreshRequested,
 		Action<DiagnosticsDocumentKey, PublishDiagnosticsParams> invokeDiagnosticsPublished,
+		IEqualityComparer<DiagnosticsDocumentKey> documentKeyComparer,
 		CancellationToken lifetimeToken
 	)
 	{
 		_canAcceptServerMessagesForGeneration = canAcceptServerMessagesForGeneration;
+		_pendingDiagnostics = new ConcurrentDictionary<DiagnosticsDocumentKey, QueuedDiagnostics>(documentKeyComparer);
 		_worker = new DrainWorker(DeliverRounds, lifetimeToken);
 		_invokeSemanticTokensRefreshRequested = invokeSemanticTokensRefreshRequested;
 		_invokeDiagnosticRefreshRequested = invokeDiagnosticRefreshRequested;

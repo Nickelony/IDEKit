@@ -49,7 +49,7 @@ internal sealed class ClientCollaboratorTestHost
 			owner: this,
 			hooks: hooks ?? new LanguageServerClientHooks(),
 			options: clientOptions,
-			workspaceRoots: WorkspaceRoots.Create([TestPaths.Root]),
+			workspaceRoots: WorkspaceRoots.Create([TestPaths.Root], TestPaths.PathComparison),
 			transport: transport ?? new StdioLanguageServerTransport("example-language-server.exe"),
 			testHooks: testHooks ?? LanguageServerClientTestHooks.None,
 			serverMessageGate: canAcceptServerMessagesForGeneration,

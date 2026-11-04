@@ -43,14 +43,15 @@ public static class DocumentUriConversion
 	/// <param name="normalizedFilePath">The normalized local file path when successful.</param>
 	/// <returns><see langword="true"/> when a local file path was resolved; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
-	/// A file URI with a remote authority (<c>file://server/share/...</c>) becomes a UNC path on Windows. On other hosts the authority
-	/// cannot be represented as a local path, so the URI is rejected instead of silently producing a colliding local path. An empty authority
-	/// and the <c>localhost</c> authority are local on every platform.
+	/// A file URI with a remote authority (<c>file://server/share/...</c>) is rejected, as <see cref="FileUriAuthorityPolicy.LocalOnly"/> says,
+	/// because a UNC path can make Windows authenticate to the machine a server named. An empty authority and the <c>localhost</c> authority
+	/// are local on every platform; a host that accepts a path on a network share passes <see cref="FileUriAuthorityPolicy.AllowRemote"/> to
+	/// <see cref="TryGetLocalPath(string?, FileUriAuthorityPolicy, out string)"/>.
 	/// A URI whose path <see cref="LocalPath.Normalize(string)"/> rejects, such as a stream name or a device on Windows, is not a local path
 	/// either, so the method returns <see langword="false"/> and never throws.
 	/// </remarks>
 	public static bool TryGetLocalPath(string? uriText, out string normalizedFilePath) =>
-		TryGetLocalPath(uriText, FileUriAuthorityPolicy.AllowRemote, out normalizedFilePath);
+		TryGetLocalPath(uriText, FileUriAuthorityPolicy.LocalOnly, out normalizedFilePath);
 
 	/// <summary>Tries to extract and normalize a local file path from a file URI under a policy for its authority.</summary>
 	/// <param name="uriText">The file URI text.</param>
@@ -59,7 +60,8 @@ public static class DocumentUriConversion
 	/// <returns><see langword="true"/> when a local file path was resolved; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
 	/// <see cref="FileUriAuthorityPolicy.LocalOnly"/> rejects <c>file://server/share/a.lua</c> on every platform, so a host that wants no path
-	/// on another machine never receives one. The empty and <c>localhost</c> authorities are local under either policy.
+	/// on another machine never receives one. The empty and <c>localhost</c> authorities are local under either policy. A caller that only
+	/// matches the result against a document it already tracks, and never opens it, may accept a remote authority.
 	/// </remarks>
 	public static bool TryGetLocalPath(string? uriText, FileUriAuthorityPolicy authority, out string normalizedFilePath)
 	{

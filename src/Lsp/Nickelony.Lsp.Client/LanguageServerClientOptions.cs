@@ -1,9 +1,10 @@
 using System.Text.Json.Nodes;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Lsp.Client;
 
 /// <summary>
-/// Describes the payload factories, lifecycle timeouts and bounds on server output for a language-server client.
+/// Describes the payload factories, lifecycle timeouts, path comparison and bounds on server output for a language-server client.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -217,6 +218,18 @@ public sealed record LanguageServerClientOptions
 	/// at all.
 	/// </remarks>
 	public bool RequireTextDocumentSynchronization { get; init; } = true;
+
+	/// <summary>
+	/// The comparison that decides whether two local paths identify one workspace root or one document;
+	/// defaults to <see cref="LocalPathComparisonPolicy.ForCurrentPlatform"/>.
+	/// </summary>
+	/// <remarks>
+	/// The client rejects a duplicate workspace root and coalesces the diagnostics payloads of a document under this value, so a host with
+	/// a case-sensitive volume sets <see cref="LocalPathComparisonPolicy.CaseSensitive"/> and two paths that differ only by case stay two.
+	/// A provider that creates its client hands it the <c>PathComparison</c> of its own options. A host that builds the client itself passes
+	/// the same value to the client and to the provider, so the two agree on which paths are one document.
+	/// </remarks>
+	public LocalPathComparisonPolicy PathComparison { get; init; } = LocalPathComparisonPolicy.ForCurrentPlatform;
 
 	/// <summary>The bounds on what the server can make the client buffer or log; defaults to <see cref="ServerOutputOptions.Default"/>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>

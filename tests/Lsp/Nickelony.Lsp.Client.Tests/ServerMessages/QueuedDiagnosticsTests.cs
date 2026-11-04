@@ -11,7 +11,7 @@ public sealed class QueuedDiagnosticsTests
 	[TestMethod]
 	public void DeliverPending_DeliversEachPayloadOnceAndEmptiesThePendingSet()
 	{
-		var pending = new ConcurrentDictionary<DiagnosticsDocumentKey, QueuedDiagnostics>(DiagnosticsDocumentKey.Comparer);
+		var pending = new ConcurrentDictionary<DiagnosticsDocumentKey, QueuedDiagnostics>(ServerMessageTestHelpers.DocumentKeyComparer);
 		var delivered = new List<string>();
 
 		pending[s_firstDocument] = Queued(1, "first");
@@ -36,7 +36,7 @@ public sealed class QueuedDiagnosticsTests
 	[TestMethod]
 	public void DeliverPending_DropsThePayloadOfAGenerationThatNoLongerAcceptsServerMessages()
 	{
-		var pending = new ConcurrentDictionary<DiagnosticsDocumentKey, QueuedDiagnostics>(DiagnosticsDocumentKey.Comparer);
+		var pending = new ConcurrentDictionary<DiagnosticsDocumentKey, QueuedDiagnostics>(ServerMessageTestHelpers.DocumentKeyComparer);
 		var delivered = new List<string>();
 
 		pending[s_firstDocument] = Queued(1, "stale");
@@ -52,7 +52,7 @@ public sealed class QueuedDiagnosticsTests
 	[TestMethod]
 	public void DeliverPending_WhenEveryPayloadIsDropped_ReturnsFalse()
 	{
-		var pending = new ConcurrentDictionary<DiagnosticsDocumentKey, QueuedDiagnostics>(DiagnosticsDocumentKey.Comparer)
+		var pending = new ConcurrentDictionary<DiagnosticsDocumentKey, QueuedDiagnostics>(ServerMessageTestHelpers.DocumentKeyComparer)
 		{
 			[s_firstDocument] = Queued(1, "stale"),
 		};
@@ -70,7 +70,7 @@ public sealed class QueuedDiagnosticsTests
 	[TestMethod]
 	public void DeliverPending_WithoutPendingPayloads_ReturnsFalse()
 	{
-		var pending = new ConcurrentDictionary<DiagnosticsDocumentKey, QueuedDiagnostics>(DiagnosticsDocumentKey.Comparer);
+		var pending = new ConcurrentDictionary<DiagnosticsDocumentKey, QueuedDiagnostics>(ServerMessageTestHelpers.DocumentKeyComparer);
 		Assert.IsFalse(QueuedDiagnostics.DeliverPending(pending, static _ => true, static (_, _) => Assert.Fail("Nothing is pending.")));
 	}
 
@@ -83,7 +83,7 @@ public sealed class QueuedDiagnosticsTests
 		const int DocumentCount = 64;
 		const int Passes = 2000;
 
-		var pending = new ConcurrentDictionary<DiagnosticsDocumentKey, QueuedDiagnostics>(DiagnosticsDocumentKey.Comparer);
+		var pending = new ConcurrentDictionary<DiagnosticsDocumentKey, QueuedDiagnostics>(ServerMessageTestHelpers.DocumentKeyComparer);
 
 		DiagnosticsDocumentKey[] documents =
 		[

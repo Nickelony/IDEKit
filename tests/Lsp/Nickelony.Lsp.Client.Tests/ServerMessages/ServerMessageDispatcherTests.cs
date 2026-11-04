@@ -168,6 +168,7 @@ public sealed class ServerMessageDispatcherTests
 
 			invokeDiagnosticRefreshRequested: static () => { },
 			invokeDiagnosticsPublished: static (_, _) => { },
+			documentKeyComparer: ServerMessageTestHelpers.DocumentKeyComparer,
 			lifetimeToken: CancellationToken.None
 		);
 
@@ -202,6 +203,7 @@ public sealed class ServerMessageDispatcherTests
 			invokeSemanticTokensRefreshRequested: static () => throw new InvalidOperationException("Simulated delivery failure."),
 			invokeDiagnosticRefreshRequested: static () => { },
 			invokeDiagnosticsPublished: static (_, _) => { },
+			documentKeyComparer: ServerMessageTestHelpers.DocumentKeyComparer,
 			lifetimeToken: CancellationToken.None
 		);
 
@@ -239,6 +241,7 @@ public sealed class ServerMessageDispatcherTests
 				Interlocked.Increment(ref deliveredCount);
 			},
 
+			documentKeyComparer: ServerMessageTestHelpers.DocumentKeyComparer,
 			lifetimeToken: CancellationToken.None
 		);
 
@@ -305,6 +308,7 @@ public sealed class ServerMessageDispatcherTests
 				invokeDiagnosticsPublished: (documentKey, parameters) =>
 					Events.Enqueue("diagnostics:" + documentKey.Value + ":" + ServerMessageTestHelpers.FirstMessage(parameters)),
 
+				documentKeyComparer: ServerMessageTestHelpers.DocumentKeyComparer,
 				lifetimeToken
 			);
 		}

@@ -183,7 +183,8 @@ internal sealed class DiagnosticsPullCoordinator
 
 		foreach (KeyValuePair<string, DocumentDiagnosticReportPayload> related in relatedDocuments)
 		{
-			if (!DocumentUriConversion.TryGetLocalPath(related.Key, out string relatedFilePath))
+			// The path only selects a tracked document and is never opened.
+			if (!DocumentUriConversion.TryGetLocalPath(related.Key, FileUriAuthorityPolicy.AllowRemote, out string relatedFilePath))
 				continue;
 
 			// An untracked related document has no content snapshot to map offsets against; it is skipped like the

@@ -43,7 +43,7 @@ internal static class WorkspaceEditParser
 		LocalPathComparisonPolicy pathComparison,
 		ILogger? logger = null,
 		Func<string, int, long?>? hostVersionOf = null,
-		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.AllowRemote
+		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly
 	)
 	{
 		if (response is null)

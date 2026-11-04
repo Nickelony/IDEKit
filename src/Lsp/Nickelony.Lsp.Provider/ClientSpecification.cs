@@ -10,16 +10,21 @@ internal sealed record ClientSpecification(LanguageServerClientOptions Options, 
 {
 	/// <summary>Maps the members of <paramref name="profile"/> that the client consumes.</summary>
 	/// <param name="profile">The profile whose hooks, client capabilities and launch settings the client takes.</param>
-	/// <param name="providerOptions">The provider tunables whose bounds on server output the client takes, or <see langword="null"/> for the defaults.</param>
+	/// <param name="providerOptions">
+	/// The provider tunables whose path comparison and bounds on server output the client takes, or <see langword="null"/> for the defaults.
+	/// </param>
 	/// <returns>The specification of the client.</returns>
 	internal static ClientSpecification From(LanguageServerProfile profile, LanguageServerFeatureProviderOptions? providerOptions)
 	{
+		LanguageServerFeatureProviderOptions tunables = providerOptions ?? LanguageServerFeatureProviderOptions.Default;
+
 		var options = new LanguageServerClientOptions
 		{
 			SettingsFactory = profile.Hooks.BuildSettings,
 			ClientCapabilitiesFactory = _ => LanguageServerClientCapabilitiesBuilder.Build(profile.ClientCapabilities),
 			InitializationOptionsFactory = _ => profile.Hooks.BuildInitializationOptions(),
-			ServerOutput = (providerOptions ?? LanguageServerFeatureProviderOptions.Default).ServerOutput,
+			PathComparison = tunables.PathComparison,
+			ServerOutput = tunables.ServerOutput,
 		};
 
 		if (profile.Hooks.BuildSessionStartNotifications is { } buildSessionStartNotifications)

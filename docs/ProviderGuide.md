@@ -38,13 +38,15 @@ a `with` expression; each property validates its value when it is assigned and t
 tracked documents, the per-document scheduling and cancellation slots, the pending closes, and the workspace
 change buffers all take it from the options. A host with a case-sensitive store sets
 `LocalPathComparisonPolicy.CaseSensitive`, because the platform default is an operating-system assumption, not
-a probe of the volume. The client the provider drives keys its diagnostics payloads and checks its workspace
-roots with the platform default, whatever the option says.
+a probe of the volume. The provider hands the value to the client it creates, which rejects duplicate workspace roots
+and coalesces its diagnostics payloads under it. A host that builds the client itself sets
+`LanguageServerClientOptions.PathComparison` to the same value.
 
-`FileUriAuthority` decides what a server's `file://server/share/...` URI becomes: the default `AllowRemote` turns it
-into a UNC path on Windows, and `LocalOnly` drops the definition, reference, workspace symbol or edit target that
-names it, so a host never receives a path on another machine. The
-[threat model](ConsumerIntegration.md#threat-model-of-the-language-server-side) says when to choose it.
+`FileUriAuthority` decides what a server's `file://server/share/...` URI becomes. The default `LocalOnly` drops the
+definition, reference, workspace symbol or edit target that names it, so a host never receives a path on another
+machine, and a host whose workspace sits on a network share sets `AllowRemote`, which turns the URI into a UNC path
+on Windows. The [threat model](ConsumerIntegration.md#threat-model-of-the-language-server-side) says why `LocalOnly`
+is the default.
 
 `ServerOutput` holds the bounds on the lines, frames and log text that the server of the client can make it buffer
 or log. The provider hands it to the client it creates, and the

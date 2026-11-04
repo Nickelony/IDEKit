@@ -15,7 +15,7 @@ internal static class ReferenceResponseParser
 	/// </remarks>
 	internal static IReadOnlyList<ReferenceLocation> Parse(
 		IReadOnlyList<LocationPayload>? response,
-		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.AllowRemote
+		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly
 	)
 	{
 		if (response is not { Count: > 0 })

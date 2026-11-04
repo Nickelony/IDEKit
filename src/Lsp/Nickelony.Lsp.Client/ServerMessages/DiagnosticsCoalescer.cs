@@ -13,17 +13,14 @@ internal sealed class DiagnosticsCoalescer
 {
 	private readonly record struct QueueKey(long ConnectionGeneration, DiagnosticsDocumentKey DocumentKey);
 
-	private sealed class QueueKeyComparer : IEqualityComparer<QueueKey>
+	private sealed class QueueKeyComparer(IEqualityComparer<DiagnosticsDocumentKey> documentKeyComparer) : IEqualityComparer<QueueKey>
 	{
-		internal static readonly QueueKeyComparer Instance = new();
-
 		/// <inheritdoc/>
 		public bool Equals(QueueKey left, QueueKey right) =>
-			left.ConnectionGeneration == right.ConnectionGeneration && DiagnosticsDocumentKey.Comparer.Equals(left.DocumentKey, right.DocumentKey);
+			left.ConnectionGeneration == right.ConnectionGeneration && documentKeyComparer.Equals(left.DocumentKey, right.DocumentKey);
 
 		/// <inheritdoc/>
-		public int GetHashCode(QueueKey key) =>
-			HashCode.Combine(key.ConnectionGeneration, DiagnosticsDocumentKey.Comparer.GetHashCode(key.DocumentKey));
+		public int GetHashCode(QueueKey key) => HashCode.Combine(key.ConnectionGeneration, documentKeyComparer.GetHashCode(key.DocumentKey));
 	}
 
 	private readonly Func<long, bool> _canAcceptServerMessagesForGeneration;
@@ -31,25 +28,28 @@ internal sealed class DiagnosticsCoalescer
 	private readonly Action<QueueKey, QueuedDiagnostics> _forwardPending;
 	private readonly DrainWorker _worker;
 
-	// The dictionary shares the document-key comparer: a file URI coalesces on its normalized local path with the platform's
-	// local-path identity - so a case-only path difference cannot produce duplicate coalescing slots on a case-insensitive host -
-	// while any other URI compares ordinally.
-	private readonly ConcurrentDictionary<QueueKey, QueuedDiagnostics> _pendingDiagnostics = new(QueueKeyComparer.Instance);
+	// The dictionary shares the document-key comparer: a file URI coalesces on its normalized local path under the client's path
+	// comparison - so a case-only path difference cannot produce duplicate coalescing slots on a case-insensitive host - while any
+	// other URI compares ordinally.
+	private readonly ConcurrentDictionary<QueueKey, QueuedDiagnostics> _pendingDiagnostics;
 
 	private long _fallbackSequence;
 
 	/// <param name="canAcceptServerMessagesForGeneration">Reports whether a connection generation still accepts server messages.</param>
 	/// <param name="forward">Receives each payload whose generation still accepts server messages, keyed by document.</param>
+	/// <param name="documentKeyComparer">The identity under which two payloads are for one document.</param>
 	/// <param name="lifetimeToken">Signals client disposal to the coalescer.</param>
 	internal DiagnosticsCoalescer(
 		Func<long, bool> canAcceptServerMessagesForGeneration,
 		Action<DiagnosticsDocumentKey, QueuedDiagnostics> forward,
+		IEqualityComparer<DiagnosticsDocumentKey> documentKeyComparer,
 		CancellationToken lifetimeToken
 	)
 	{
 		_canAcceptServerMessagesForGeneration = canAcceptServerMessagesForGeneration;
 		_forward = forward;
 		_forwardPending = (queueKey, queuedDiagnostics) => _forward(queueKey.DocumentKey, queuedDiagnostics);
+		_pendingDiagnostics = new ConcurrentDictionary<QueueKey, QueuedDiagnostics>(new QueueKeyComparer(documentKeyComparer));
 		_worker = new DrainWorker(ForwardPending, lifetimeToken);
 	}
 

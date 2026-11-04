@@ -28,6 +28,7 @@ internal sealed class ServerMessageRouter
 
 	/// <param name="eventSender">The sender reported to diagnostics and refresh subscribers.</param>
 	/// <param name="canAcceptServerMessagesForGeneration">Reports whether a connection generation still accepts server messages.</param>
+	/// <param name="documentKeyComparer">The identity under which diagnostics payloads are for one document, in every stage of the router.</param>
 	/// <param name="testHooks">The test-only hooks, or <see cref="LanguageServerClientTestHooks.None"/> for production.</param>
 	/// <param name="backgroundTaskObserver">Observes the background loops, so a loop that ends while the client is active is reported.</param>
 	/// <param name="logger">The logger that receives the failures of subscriber handlers.</param>
@@ -35,6 +36,7 @@ internal sealed class ServerMessageRouter
 	internal ServerMessageRouter(
 		object eventSender,
 		Func<long, bool> canAcceptServerMessagesForGeneration,
+		IEqualityComparer<DiagnosticsDocumentKey> documentKeyComparer,
 		LanguageServerClientTestHooks testHooks,
 		BackgroundTaskObserver backgroundTaskObserver,
 		ILogger logger,
@@ -46,6 +48,7 @@ internal sealed class ServerMessageRouter
 		_diagnosticsPublishedSubscribers = new(
 			invokeHandler: (handler, parameters) => handler(eventSender, new DiagnosticsPublishedEventArgs(parameters)),
 			logHandlerFailure: exception => logger.LogWarning(exception, "Diagnostics handler threw; later subscribers will still be notified."),
+			documentKeyComparer,
 			testHooks
 		);
 
@@ -64,12 +67,14 @@ internal sealed class ServerMessageRouter
 			InvokeSemanticTokensRefreshRequested,
 			InvokeDiagnosticRefreshRequested,
 			InvokeDiagnosticsPublished,
+			documentKeyComparer,
 			lifetimeToken
 		);
 
 		DiagnosticsCoalescer = new DiagnosticsCoalescer(
 			canAcceptServerMessagesForGeneration,
 			forward: ServerMessageDispatcher.QueueDiagnostics,
+			documentKeyComparer,
 			lifetimeToken
 		);
 	}

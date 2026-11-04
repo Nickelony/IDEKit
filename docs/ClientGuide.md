@@ -19,8 +19,10 @@ StreamJsonRpc, the logging abstractions and `Nickelony.Toolkit.LocalPaths`.
 
 The client takes the local-path rules of `LocalPath` from `Nickelony.Toolkit.LocalPaths`, which references
 nothing, and `DocumentUriConversion` converts between those paths and file URIs. `TryGetLocalPath` returns `false`
-instead of throwing for a URI whose path the rules reject, and takes a `FileUriAuthorityPolicy` for a host that
-accepts no remote authority.
+instead of throwing for a URI whose path the rules reject, and for a file URI with a remote authority
+(`file://server/share/a.lua`) unless the call passes `FileUriAuthorityPolicy.AllowRemote`, because a UNC path can make
+Windows authenticate to the machine a server named. A host whose workspace sits on a network share opts back in with
+that policy, and the empty and `localhost` authorities are local under either one.
 
 The stateful provider machinery - tracked documents, the operation scheduler, workspace watching, response
 mapping, and semantic-token decoding - lives in `Nickelony.Lsp.Provider`.
@@ -209,8 +211,8 @@ document that `SettingsFactory` returns, and `PushSettingsAsync` pushes the curr
 host's settings change. `SettingsFactory` returns a `JsonNode`, so the server receives every member name as
 the document spells it.
 
-Diagnostics coalesce per document URI: a file URI by its normalized local path, and any other URI by its exact
-text. Every handler receives its own one-level-deep copy of the diagnostics sequence, while the diagnostic
+Diagnostics coalesce per document URI: a file URI by its normalized local path under
+`LanguageServerClientOptions.PathComparison`, and any other URI by its exact text. Every handler receives its own one-level-deep copy of the diagnostics sequence, while the diagnostic
 entries and their nested values stay shared and read-only.
 
 The threading, marshaling, and disposal rules for event delivery are in the
@@ -302,6 +304,11 @@ A malformed protocol payload follows a per-feature tolerance policy:
 
 ## Limitations
 
+- **Path identity follows `PathComparison`.** `LanguageServerClientOptions.PathComparison` decides whether two
+  workspace roots are duplicates and whether two diagnostics payloads are for one document. It defaults to the
+  platform rule (case-insensitive on Windows and macOS, ordinal elsewhere), which is an assumption and not a probe of
+  the volume, so a host on a case-sensitive volume sets `LocalPathComparisonPolicy.CaseSensitive`. A provider hands
+  the client the comparison of its own options, and a host that builds the client itself passes the same value to both.
 - **Workspace folders are fixed at construction.** Each entry is validated: null, empty, whitespace-only, and
   relative entries are rejected, and so are duplicates, by normalized-path identity. Every entry is advertised
   through `workspace/workspaceFolders`, with the first as the primary `rootUri`, and the client never sends

@@ -165,16 +165,57 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public async Task DiagnosticsCoalescer_CoalescesWindowsFileUrisThatDifferOnlyByCase()
+	public async Task DiagnosticsCoalescer_UnderACaseSensitivePathComparison_KeepsFileUrisThatDifferOnlyByCaseApart()
 	{
-		if (!LocalPathComparisonPolicy.ForCurrentPlatform.IgnoreCase)
-			Assert.Inconclusive("The test requires case-insensitive local-path identity on the current host.");
-
 		using var client = new LanguageServerClient(
 			workspaceRootDirectoryPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
-			options: s_defaultClientOptions,
+			options: s_defaultClientOptions with { PathComparison = LocalPathComparisonPolicy.CaseSensitive },
+			logger: null,
+			serverMessageGate: s_unfencedServerMessageGate
+		);
+
+		StartServerMessageDispatcher(client);
+
+		var publishedMessages = new List<string>();
+		var bothDelivered = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		client.DiagnosticsPublished += (_, eventArgs) =>
+		{
+			publishedMessages.Add(eventArgs.Parameters.Diagnostics?[0].Message ?? string.Empty);
+
+			if (publishedMessages.Count == 2)
+			{
+				bothDelivered.TrySetResult(true);
+				client.Composition.Lifetime.Cancel();
+			}
+		};
+
+		// The manually driven diagnostics coalescer only completes once the lifetime is canceled.
+		Task diagnosticsCoalescerTask = client.Composition.Router.DiagnosticsCoalescer.RunAsync();
+
+		client.Composition.Router.QueueDiagnosticsPublished(0L, CreateDiagnosticsParameters(TestPaths.FileUri("Test.ext"), "Upper warning."));
+		client.Composition.Router.QueueDiagnosticsPublished(0L, CreateDiagnosticsParameters(TestPaths.FileUri("test.ext"), "Lower warning."));
+
+		await bothDelivered.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
+		await diagnosticsCoalescerTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.AreSequenceEqual(
+			["Upper warning.", "Lower warning."],
+			publishedMessages,
+			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+		);
+	}
+
+	[TestMethod]
+	public async Task DiagnosticsCoalescer_UnderACaseInsensitivePathComparison_CoalescesFileUrisThatDifferOnlyByCase()
+	{
+		using var client = new LanguageServerClient(
+			workspaceRootDirectoryPaths: [TestPaths.Root],
+			transport: s_exampleTransport,
+			hooks: null,
+			options: s_defaultClientOptions with { PathComparison = LocalPathComparisonPolicy.CaseInsensitive },
 			logger: null,
 			serverMessageGate: s_unfencedServerMessageGate
 		);

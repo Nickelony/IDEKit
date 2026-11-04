@@ -296,6 +296,15 @@ public sealed class DocumentUriConversionTests
 	}
 
 	[TestMethod]
+	[DataRow("file://server/share/a.lua")]
+	[DataRow("file:////server/share/a.lua")]
+	public void TryGetLocalPath_WithoutAPolicy_RejectsARemoteAuthorityOnEveryPlatform(string uri)
+	{
+		Assert.IsFalse(DocumentUriConversion.TryGetLocalPath(uri, out string filePath));
+		Assert.AreEqual(string.Empty, filePath);
+	}
+
+	[TestMethod]
 	public void TryGetLocalPath_WithAnUndefinedPolicy_RejectsARemoteAuthority() =>
 		// Only AllowRemote opts in to the UNC form, so a value outside the enum never widens what a server can name.
 		Assert.IsFalse(DocumentUriConversion.TryGetLocalPath("file://server/share/a.lua", (FileUriAuthorityPolicy)99, out _));
