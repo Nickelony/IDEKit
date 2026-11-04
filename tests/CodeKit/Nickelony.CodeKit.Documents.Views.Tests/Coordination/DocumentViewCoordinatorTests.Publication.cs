@@ -355,10 +355,15 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		public bool ThrowOnPublish { get; set; }
 
+		// Runs when the coordinator asks the view to publish, before the view raises its edits.
+		public Action? OnPublish { get; set; }
+
 		public void Type(string text) => Text = text;
 
 		public void PublishPendingEdits()
 		{
+			OnPublish?.Invoke();
+
 			if (ThrowOnPublish)
 				throw new InvalidOperationException("The view cannot publish.");
 

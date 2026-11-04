@@ -13,6 +13,12 @@ public enum DocumentViewSynchronizationOutcome
 
 	/// <summary>The document operation completed, but one or more attached views remained unsynchronized afterward.</summary>
 	Unsynchronized,
+
+	/// <summary>
+	/// The caller canceled the token of <see cref="IDocumentViewCoordinator.PublishPendingEditsAsync"/> before the final check of the views, so no
+	/// view state is reported. The other operations report a cancellation through the outcome of their store result.
+	/// </summary>
+	Canceled,
 }
 
 /// <summary>
@@ -66,14 +72,18 @@ public sealed record DocumentViewSynchronizationResult
 	public DocumentViewSynchronizationOutcome Outcome { get; }
 
 	/// <summary>
-	/// The views that blocked the operation or remained unsynchronized;
-	/// empty when the outcome is <see cref="DocumentViewSynchronizationOutcome.Synchronized"/>. The value is never <see langword="null"/>.
+	/// The views that blocked the operation or remained unsynchronized; empty when the outcome is
+	/// <see cref="DocumentViewSynchronizationOutcome.Synchronized"/> or <see cref="DocumentViewSynchronizationOutcome.Canceled"/>.
+	/// The value is never <see langword="null"/>.
 	/// </summary>
 	public IReadOnlyList<DocumentViewSynchronizationIssue> Issues { get; }
 
 	/// <summary>A synchronization outcome in which every attached view synchronized successfully, including when no view was attached.</summary>
 	public static DocumentViewSynchronizationResult Synchronized { get; } =
 		new(DocumentViewSynchronizationOutcome.Synchronized, []);
+
+	/// <summary>A synchronization outcome of an operation whose caller canceled its token before the views were checked.</summary>
+	public static DocumentViewSynchronizationResult Canceled { get; } = new(DocumentViewSynchronizationOutcome.Canceled, []);
 
 	/// <summary>Creates the outcome of an operation that attached views blocked before the document store was reached.</summary>
 	/// <param name="issues">The views that blocked the operation; a view listed more than once keeps the entry that carries a failure.</param>

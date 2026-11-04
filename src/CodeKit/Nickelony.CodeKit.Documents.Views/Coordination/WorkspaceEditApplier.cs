@@ -48,17 +48,23 @@ public sealed class WorkspaceEditApplier
 	/// <summary>Applies the edit when every document it names can be changed as asked.</summary>
 	/// <param name="edit">The edit a language-server provider returned.</param>
 	/// <param name="cancellationToken">A token that can cancel the apply.</param>
-	/// <returns>The plan, and the replacement result when the plan succeeded.</returns>
+	/// <returns>
+	/// The plan, and the replacement result when the plan succeeded; a canceled token ends the apply with a
+	/// <see cref="DocumentReplacementOutcome.Canceled"/> or <see cref="DocumentReplacementOutcome.PartiallyApplied"/> replacement result.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="edit"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The coordinator was stopped or disposed before the plan, so no document changed.</exception>
-	/// <exception cref="OperationCanceledException">
-	/// <paramref name="cancellationToken"/> was canceled before the plan, so no document changed.
-	/// </exception>
 	/// <remarks>
-	/// From the first replacement on, a cancellation or a stop of the coordinator ends the apply with a canceled or partial
-	/// <see cref="WorkspaceEditApplyResult.Replacement"/> instead of throwing, so the host learns which documents changed. A document the apply
-	/// opened stays tracked, with the changes the apply made unsaved, until the host commits or discards them and releases the document through
-	/// <see cref="IDocumentViewCoordinator.ReleaseAsync"/>, which refuses one that has a view attached.
+	/// <para>
+	/// A canceled token never throws. A cancellation before the plan returns a plan that names no target and no issue, because no document was
+	/// planned, with a <see cref="DocumentReplacementOutcome.Canceled"/> replacement result, so no document changed. From the first replacement on, a
+	/// cancellation or a stop of the coordinator ends the apply with a canceled or partial <see cref="WorkspaceEditApplyResult.Replacement"/>,
+	/// so the host learns which documents changed.
+	/// </para>
+	/// <para>
+	/// A document the apply opened stays tracked, with the changes the apply made unsaved, until the host commits or discards them and releases the
+	/// document through <see cref="IDocumentViewCoordinator.ReleaseAsync"/>, which refuses one that has a view attached.
+	/// </para>
 	/// </remarks>
 	public Task<WorkspaceEditApplyResult> ApplyAsync(WorkspaceEdit edit, CancellationToken cancellationToken = default)
 	{
@@ -79,7 +85,8 @@ public sealed class WorkspaceEditApplier
 		{
 			foreach (string documentId in documentIds)
 			{
-				cancellationToken.ThrowIfCancellationRequested();
+				if (cancellationToken.IsCancellationRequested)
+					return CanceledBeforeThePlan(documents.Options);
 
 				if (documents.TryGetSnapshot(documentId, out _))
 					continue;
@@ -95,14 +102,18 @@ public sealed class WorkspaceEditApplier
 
 		foreach (string documentId in documentIds)
 		{
+			if (cancellationToken.IsCancellationRequested)
+				return CanceledBeforeThePlan(documents.Options);
+
 			if (issues.ContainsKey(documentId))
 				continue;
-
-			cancellationToken.ThrowIfCancellationRequested();
 
 			DocumentViewCoordinatorPublicationResult published = await _coordinator
 				.PublishPendingEditsAsync(documentId, cancellationToken)
 				.ConfigureAwait(false);
+
+			if (published.ViewSynchronization.Outcome == DocumentViewSynchronizationOutcome.Canceled)
+				return CanceledBeforeThePlan(documents.Options);
 
 			// The version the publication left is the one the plan must read, so a later publication is a plan issue, not text the edit addresses.
 			if (published.ViewSynchronization.Outcome != DocumentViewSynchronizationOutcome.Synchronized)
@@ -111,7 +122,8 @@ public sealed class WorkspaceEditApplier
 				publishedVersions[documentId] = snapshot.Version;
 		}
 
-		cancellationToken.ThrowIfCancellationRequested();
+		if (cancellationToken.IsCancellationRequested)
+			return CanceledBeforeThePlan(documents.Options);
 
 		WorkspaceEditPlan plan = WorkspaceEditPlanner.Plan(
 			edit,
@@ -138,6 +150,19 @@ public sealed class WorkspaceEditApplier
 		DocumentReplacementResult replacement = await applier.ApplyAsync(plan.Targets, replacements.Token).ConfigureAwait(false);
 
 		return new WorkspaceEditApplyResult(plan, replacement, viewSynchronization);
+	}
+
+	// A cancellation before the plan reports what a cancellation before the first replacement does: a canceled replacement result, here with no
+	// target, beside a plan that names nothing to change, because no document was planned and none changed.
+	private static WorkspaceEditApplyResult CanceledBeforeThePlan(DocumentStoreOptions options)
+	{
+		var failure = new DocumentOperationFailure(DocumentOperationFailureCodes.Canceled, "The apply was canceled before the edit was planned.");
+
+		return new WorkspaceEditApplyResult(
+			new WorkspaceEditPlan(targets: [], issues: []),
+			DocumentReplacementResult.Canceled(targetResults: [], failure, options),
+			new Dictionary<string, DocumentViewSynchronizationResult>(options.PathComparison.Comparer)
+		);
 	}
 
 	// A replacement the store rejects, such as a stale one after the user typed meanwhile, is a target that was not applied; it is not retried,

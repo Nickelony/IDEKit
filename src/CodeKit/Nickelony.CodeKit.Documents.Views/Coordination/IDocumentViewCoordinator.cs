@@ -331,18 +331,25 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 
 	/// <summary>Has every attached view of a document publish the edits it holds back, and waits until the store applied them.</summary>
 	/// <param name="filePath">The path of the document whose views publish; any spelling of a tracked document's path reaches its views.</param>
-	/// <param name="cancellationToken">A token that can cancel the wait for the publications.</param>
+	/// <param name="cancellationToken">A token that can cancel the publication before its final check.</param>
 	/// <returns>
 	/// A synchronized result with the snapshot that the final check of the views read when no view holds pending edits,
-	/// a conflict or a failed synchronization afterwards; otherwise, a blocked result that names the views that do.
+	/// a conflict or a failed synchronization afterwards; a blocked result that names the views that do; or a result with
+	/// <see cref="DocumentViewSynchronizationOutcome.Canceled"/> and no snapshot when <paramref name="cancellationToken"/> was canceled before the final check.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="filePath"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The coordinator has been stopped or disposed.</exception>
 	/// <remarks>
+	/// <para>
 	/// A host calls it before an operation that must see the text the user sees, because a store operation on the document leaves a view's
 	/// held-back edits behind it: a save would write older text, and a later publication would overwrite an edit of a language server. Only a view
 	/// that implements <see cref="IDocumentPublishingView"/> can publish; another view with pending edits is reported. The snapshot is read
 	/// in the same dispatched action as the final check, so a publication that typing scheduled cannot land between them.
+	/// </para>
+	/// <para>
+	/// A canceled call can leave a publication in flight, because the store still applies the edits that a view raised before the cancellation.
+	/// Once the final check started, the call returns its result whatever the token does afterwards.
+	/// </para>
 	/// </remarks>
 	Task<DocumentViewCoordinatorPublicationResult> PublishPendingEditsAsync(string filePath, CancellationToken cancellationToken = default);
 

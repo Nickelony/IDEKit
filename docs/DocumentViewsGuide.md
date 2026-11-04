@@ -48,8 +48,9 @@ await using var coordinator = new DocumentViewCoordinator(store, dispatcher);
 - **Publication point** - a view is where edits originate, not where the draft lives. The view chooses when to
   publish, and the coordinator applies the edit to the store. The store stays free of editor-frequency traffic.
 - **Synchronization outcome** - `DocumentViewSynchronizationOutcome` is `Synchronized`, `Blocked` (an
-  attached view prevented the operation before the store was reached), or `Unsynchronized` (the document
-  operation completed but a view stayed unsynchronized).
+  attached view prevented the operation before the store was reached), `Unsynchronized` (the document
+  operation completed but a view stayed unsynchronized), or `Canceled` (only `PublishPendingEditsAsync` reports
+  it; every other operation reports a cancellation through the outcome of its store result).
 
 ## Implementing a view
 
@@ -222,7 +223,7 @@ The open result (`DocumentViewCoordinatorOpenResult`) has no `ViewSynchronizatio
 the coordinator vocabulary, which can differ from the store outcome. Its `StoreResult` is `null` when view
 validation answered before the store was reached.
 
-`DocumentViewSynchronizationResult` has no public constructor: `Synchronized`, `Blocked(issues)` and
+`DocumentViewSynchronizationResult` has no public constructor: `Synchronized`, `Canceled`, `Blocked(issues)` and
 `Unsynchronized(issues)` create it, and its `Issues`, one `DocumentViewSynchronizationIssue` per view, are
 de-duplicated by view id with an ordinal comparison and sorted ordinally, so the reported order does not depend on
 registration or enumeration order. When a view is reported more than once, the entry that carries a `Failure` is
@@ -320,6 +321,11 @@ its final check, so a publication that typing scheduled cannot land between the 
 that cannot publish, that throws, or that holds a conflict is reported as `Blocked`. Without the publication a
 store operation leaves the held-back text behind it: a save writes older text, and the view's next publication
 overwrites a language-server edit.
+
+A token that the caller cancels before the final check ends the call with `Canceled`, whether it was canceled
+before the call, while the views publish or while the call waits for an apply in flight, and the result carries no
+snapshot. The store still applies the edits that a view raised before the cancellation. Once the final check
+started, the call returns its result whatever the token does afterwards.
 
 `ApplyRequested` stays on the base contract, and a raise has no completion of its own:
 `PublishPendingEditsAsync` is its completion channel. The call also awaits an apply that a view raised before
@@ -509,11 +515,14 @@ reached or the views blocked to its view synchronization, so a host sees a view 
 Either way an earlier document keeps its confirmed change. The [change-set applier](DocumentStoreGuide.md#the-document-change-set-applier)
 owns the replacement rules, from version chaining to cancellation.
 
-A cancellation or a stop of the coordinator before the plan throws `OperationCanceledException` or
-`ObjectDisposedException`, and no document changed. From the first replacement on, a cancellation, a stop or a
-dispatcher that rejects a replacement ends the apply with a `Canceled` or `PartiallyApplied` replacement result
-instead, whose failure carries the fault, so the host learns which documents changed. What
-follows an apply is host code, such as saving the documents that no view shows and then
+A canceled token never throws. A cancellation before the plan returns a plan with no target and no issue and a
+`Canceled` replacement result, so the host reads the same outcome as after the first replacement, and no document
+changed. From the first replacement on, a cancellation, a stop or a dispatcher that rejects a replacement ends the
+apply with a `Canceled` or `PartiallyApplied` replacement result, whose failure carries the fault, so the host learns
+which documents changed. A stop of the coordinator before the plan throws `ObjectDisposedException`, and no document
+changed.
+
+What follows an apply is host code, such as saving the documents that no view shows and then
 [releasing](#releasing-documents) them, because the apply leaves every document it opened tracked.
 
 ## Mirroring documents to a language server

@@ -16,11 +16,13 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// </para>
 /// <para>
 /// The runner tracks the applies in flight, so a publication that a host asks for completes only after them. It reports a view that cannot publish,
-/// that throws or that holds a conflict as <c>Blocked</c>.
+/// that throws or that holds a conflict as <c>Blocked</c>, and a token that the caller canceled as <c>Canceled</c>.
 /// </para>
 /// </remarks>
 internal sealed class PublicationRunner
 {
+	private static readonly DocumentViewCoordinatorPublicationResult s_canceled = new(DocumentViewSynchronizationResult.Canceled);
+
 	private readonly IDocumentStore _store;
 	private readonly ViewTracker _views;
 	private readonly ViewSynchronizer _synchronizer;
@@ -47,6 +49,11 @@ internal sealed class PublicationRunner
 	{
 		return _operations.RunAsync(async () =>
 		{
+			// A canceled token is reported before any view is asked to publish, while the views wait, and before the final check. Once the final
+			// check is dispatched, the publication is complete and the call returns its result.
+			if (cancellationToken.IsCancellationRequested)
+				return s_canceled;
+
 			// The views are registered under the normalized id of the document, so another spelling of the path reaches them too.
 			string documentId = LocalPath.TryNormalize(filePath, out string normalized) ? normalized : filePath;
 			IDocumentView[] views = _views.GetPeers(documentId, sourceView: null);
@@ -54,10 +61,20 @@ internal sealed class PublicationRunner
 			// A view raises ApplyRequested inside the dispatched action, so its apply is tracked by the time the action returns.
 			await _dispatchViewAction(() => PublishPendingEdits(views)).ConfigureAwait(false);
 
-			// A view that held a publication back raises it inside the acknowledgment of the earlier one, so the wait repeats until no apply of
-			// the views is in flight.
-			for (Task applied = _applies.WhenAppliedAsync(views); !applied.IsCompleted; applied = _applies.WhenAppliedAsync(views))
-				await applied.WaitAsync(cancellationToken).ConfigureAwait(false);
+			try
+			{
+				// A view that held a publication back raises it inside the acknowledgment of the earlier one, so the wait repeats until no apply of
+				// the views is in flight.
+				for (Task applied = _applies.WhenAppliedAsync(views); !applied.IsCompleted; applied = _applies.WhenAppliedAsync(views))
+					await applied.WaitAsync(cancellationToken).ConfigureAwait(false);
+			}
+			catch (OperationCanceledException exception) when (cancellationToken.IsCancellationRequested && exception.CancellationToken == cancellationToken)
+			{
+				return s_canceled;
+			}
+
+			if (cancellationToken.IsCancellationRequested)
+				return s_canceled;
 
 			// The snapshot is read in the action of the final check, so a publication that typing scheduled on the views' thread cannot land
 			// between them.
@@ -166,14 +183,11 @@ internal sealed class PublicationRunner
 
 	private Task<DocumentViewCoordinatorUnblockedResult<DocumentMutationResult>> ReplaceCoreAsync(
 		DocumentReplaceRequest request,
-		IDocumentView? sourceView,
-		CancellationToken cancellationToken = default
+		IDocumentView? sourceView
 	)
 	{
 		return _operations.RunAsync(async () =>
 		{
-			cancellationToken.ThrowIfCancellationRequested();
-
 			if (sourceView is not null && !_views.IsRegisteredAndNotStopping(sourceView))
 				throw new InvalidOperationException("A detached view published a document replacement.");
 

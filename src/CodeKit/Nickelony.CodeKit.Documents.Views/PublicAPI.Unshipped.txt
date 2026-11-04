@@ -93,6 +93,7 @@ Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue.
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue.ViewId.init -> void
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome.Blocked = 1 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome
+Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome.Canceled = 3 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome.Synchronized = 0 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome.Unsynchronized = 2 -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationOutcome
 Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult
@@ -349,6 +350,7 @@ static Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewReloadHooksFac
 static Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue.operator !=(Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue? left, Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue? right) -> bool
 static Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue.operator ==(Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue? left, Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue? right) -> bool
 static Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult.Blocked(System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue!>! issues) -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult!
+static Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult.Canceled.get -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult!
 static Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult.Synchronized.get -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult!
 static Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult.Unsynchronized(System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationIssue!>! issues) -> Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult!
 static Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult.operator !=(Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult? left, Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult? right) -> bool

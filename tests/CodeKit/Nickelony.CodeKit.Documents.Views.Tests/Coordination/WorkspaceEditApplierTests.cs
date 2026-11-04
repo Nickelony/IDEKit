@@ -147,8 +147,20 @@ public sealed class WorkspaceEditApplierTests
 		Assert.AreEqual("return typed", host.ContentOf(host.Second));
 	}
 
+	// A cancellation before the plan reports what a cancellation before the first replacement does, beside a plan that names nothing to change.
+	private static void AssertCanceledBeforeThePlan(WorkspaceEditApplyResult result)
+	{
+		Assert.IsTrue(result.Plan.Succeeded);
+		Assert.IsEmpty(result.Plan.Targets);
+		Assert.AreEqual(DocumentReplacementOutcome.Canceled, result.Replacement?.Outcome);
+		Assert.AreEqual(DocumentOperationFailureCodes.Canceled, result.Replacement!.Failure?.Code);
+		Assert.IsEmpty(result.Replacement.TargetResults);
+		Assert.IsEmpty(result.Replacement.ChangedDocumentIds);
+		Assert.IsEmpty(result.ViewSynchronization);
+	}
+
 	[TestMethod]
-	public async Task ApplyAsync_ATokenCanceledBeforeTheApply_ThrowsAndChangesNothing()
+	public async Task ApplyAsync_ATokenCanceledBeforeTheApply_ReportsCanceledAndChangesNothing()
 	{
 		await using var host = new TestHost();
 		using var cancellation = new CancellationTokenSource();
@@ -157,17 +169,32 @@ public sealed class WorkspaceEditApplierTests
 		await host.AttachAsync(host.Second, "second");
 		await cancellation.CancelAsync();
 
-		await Assert.ThrowsAsync<OperationCanceledException>(() =>
-			new WorkspaceEditApplier(host.Coordinator).ApplyAsync(Rename(host), cancellation.Token)
-		);
+		WorkspaceEditApplyResult result = await new WorkspaceEditApplier(host.Coordinator).ApplyAsync(Rename(host), cancellation.Token);
 
+		AssertCanceledBeforeThePlan(result);
 		Assert.AreEqual(FirstText, host.ContentOf(host.First));
 		Assert.AreEqual(SecondText, host.ContentOf(host.Second));
 		Assert.AreEqual(FirstText, first.Text);
 	}
 
 	[TestMethod]
-	public async Task ApplyAsync_ATokenCanceledWhileADocumentPublishes_PublishesNoLaterDocumentAndThrows()
+	public async Task ApplyAsync_ATokenCanceledBeforeTheFirstOpen_ReportsCanceledAndOpensNothing()
+	{
+		await using var host = new TestHost();
+		using var cancellation = new CancellationTokenSource();
+		await cancellation.CancelAsync();
+
+		var applier = new WorkspaceEditApplier(host.Coordinator, new WorkspaceEditApplierOptions { OpenOptions = s_openOptions });
+
+		WorkspaceEditApplyResult result = await applier.ApplyAsync(Rename(host), cancellation.Token);
+
+		AssertCanceledBeforeThePlan(result);
+		Assert.IsFalse(host.Store.TryGetSnapshot(host.First, out _));
+		Assert.IsFalse(host.Store.TryGetSnapshot(host.Second, out _));
+	}
+
+	[TestMethod]
+	public async Task ApplyAsync_ATokenCanceledWhileADocumentPublishes_PublishesNoLaterDocumentAndReportsCanceled()
 	{
 		await using var host = new TestHost();
 		using var cancellation = new CancellationTokenSource();
@@ -181,17 +208,16 @@ public sealed class WorkspaceEditApplierTests
 
 		peer.OnReplaced = cancellation.Cancel;
 
-		await Assert.ThrowsAsync<OperationCanceledException>(() =>
-			new WorkspaceEditApplier(host.Coordinator).ApplyAsync(Rename(host), cancellation.Token)
-		);
+		WorkspaceEditApplyResult result = await new WorkspaceEditApplier(host.Coordinator).ApplyAsync(Rename(host), cancellation.Token);
 
+		AssertCanceledBeforeThePlan(result);
 		Assert.AreEqual("local value = 2\nprint(value)", host.ContentOf(host.First));
 		Assert.AreEqual(SecondText, host.ContentOf(host.Second));
 		Assert.IsTrue(later.HasPendingEdits);
 	}
 
 	[TestMethod]
-	public async Task ApplyAsync_ATokenCanceledWhileTheLastDocumentPublishes_ThrowsBeforeThePlan()
+	public async Task ApplyAsync_ATokenCanceledWhileTheLastDocumentPublishes_ReportsCanceledBeforeThePlan()
 	{
 		await using var host = new TestHost();
 		using var cancellation = new CancellationTokenSource();
@@ -202,14 +228,70 @@ public sealed class WorkspaceEditApplierTests
 		typing.Type("local value = 2\nprint(value)");
 		peer.OnReplaced = cancellation.Cancel;
 
-		await Assert.ThrowsAsync<OperationCanceledException>(() =>
-			new WorkspaceEditApplier(host.Coordinator).ApplyAsync(
-				new WorkspaceEdit([new TextDocumentEdit(host.First, [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")])]),
-				cancellation.Token
-			)
+		WorkspaceEditApplyResult result = await new WorkspaceEditApplier(host.Coordinator).ApplyAsync(
+			new WorkspaceEdit([new TextDocumentEdit(host.First, [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")])]),
+			cancellation.Token
 		);
 
+		AssertCanceledBeforeThePlan(result);
 		Assert.AreEqual("local value = 2\nprint(value)", host.ContentOf(host.First));
+	}
+
+	[TestMethod]
+	public async Task ApplyAsync_ATokenCanceledWhileThePlanReadsTheDocument_ReportsCanceledAndAppliesNoTarget()
+	{
+		await using var host = new TestHost();
+		using var cancellation = new CancellationTokenSource();
+
+		await host.AttachAsync(host.First, "first");
+
+		int reads = 0;
+
+		// The final check of the publication reads the snapshot first and the plan reads it second.
+		host.Recorder.OnMember = member =>
+		{
+			if (member == nameof(IDocumentStore.TryGetSnapshot) && ++reads == 2)
+				cancellation.Cancel();
+		};
+
+		WorkspaceEditApplyResult result = await new WorkspaceEditApplier(host.Coordinator).ApplyAsync(
+			new WorkspaceEdit([new TextDocumentEdit(host.First, [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")])]),
+			cancellation.Token
+		);
+
+		Assert.IsTrue(result.Plan.Succeeded);
+		Assert.HasCount(1, result.Plan.Targets);
+		Assert.AreEqual(DocumentReplacementOutcome.Canceled, result.Replacement?.Outcome);
+		Assert.AreEqual(DocumentReplacementTargetOutcome.NotApplied, Assert.ContainsSingle(result.Replacement!.TargetResults).Outcome);
+		Assert.AreEqual(FirstText, host.ContentOf(host.First));
+	}
+
+	[TestMethod]
+	public async Task ApplyAsync_ATokenCanceledAfterTheLastPublicationCompleted_ReportsCanceledBeforeThePlan()
+	{
+		await using var host = new TestHost();
+		using var cancellation = new CancellationTokenSource();
+
+		await host.AttachAsync(host.First, "first");
+
+		int dispatches = 0;
+
+		// A publication dispatches twice, once to have the views publish and once for its final check, which returns its result although the
+		// token is canceled right after it.
+		host.AfterAction = () =>
+		{
+			if (++dispatches == 2)
+				cancellation.Cancel();
+		};
+
+		WorkspaceEditApplyResult result = await new WorkspaceEditApplier(host.Coordinator).ApplyAsync(
+			new WorkspaceEdit([new TextDocumentEdit(host.First, [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")])]),
+			cancellation.Token
+		);
+
+		Assert.IsTrue(cancellation.IsCancellationRequested);
+		AssertCanceledBeforeThePlan(result);
+		Assert.AreEqual(FirstText, host.ContentOf(host.First));
 	}
 
 	[TestMethod]
@@ -724,7 +806,8 @@ public sealed class WorkspaceEditApplierTests
 			File.WriteAllText(Second, SecondText);
 
 			Store = new DocumentStore(new LocalDocumentFileSystem());
-			Coordinator = new DocumentViewCoordinator(Store, new ScriptedUiDispatcher(Dispatch));
+			Recorder = new RecordingDocumentStore(Store);
+			Coordinator = new DocumentViewCoordinator(Recorder, new ScriptedUiDispatcher(Dispatch));
 		}
 
 		// Whether the coordinator's dispatcher rejects each action before it runs it.
@@ -732,6 +815,9 @@ public sealed class WorkspaceEditApplierTests
 
 		// Whether the coordinator's dispatcher faults after it ran each action.
 		internal bool FailAfterRunning { get; set; }
+
+		// Runs after the coordinator's dispatcher ran each action.
+		internal Action? AfterAction { get; set; }
 
 		internal static ScriptedUiDispatcher Dispatcher { get; } =
 			new(action =>
@@ -746,6 +832,9 @@ public sealed class WorkspaceEditApplierTests
 
 		internal DocumentStore Store { get; }
 
+		// The store that the coordinator reaches, which reports each member it serves.
+		internal RecordingDocumentStore Recorder { get; }
+
 		internal DocumentViewCoordinator Coordinator { get; }
 
 		internal string PathOf(string name) => _directory.GetFilePath(name);
@@ -756,6 +845,7 @@ public sealed class WorkspaceEditApplierTests
 				throw new InvalidOperationException("The dispatcher rejected the action.");
 
 			action();
+			AfterAction?.Invoke();
 
 			return FailAfterRunning
 				? Task.FromException(new InvalidOperationException("The dispatcher faulted after the action."))
@@ -819,6 +909,7 @@ public sealed class WorkspaceEditApplierTests
 		{
 			FailBeforeRunning = false;
 			FailAfterRunning = false;
+			AfterAction = null;
 
 			await Coordinator.DisposeAsync();
 			await Store.DisposeAsync();

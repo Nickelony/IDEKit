@@ -397,11 +397,6 @@ public sealed partial class PublicSurfaceGuardTests
 		("CodeKit.Documents: FileReplacementOutcome", "adopter: tomb-gate4 WorkspaceDocumentManagerTests build replacement results with it."),
 		("CodeKit.Documents: FileReplacementResult", "adopter: tomb-gate4 RecycleBinWorkspaceFileSystem returns it from WriteFileAsync."),
 
-		(
-			"CodeKit.Documents: DocumentOperationFailureCodes",
-			"adopter: tomb-gate4 RecycleBinWorkspaceFileSystemTests compare a failure code with DeleteFailed."
-		),
-
 		("CodeKit.Documents: DocumentTextCodec", "adopter: tomb-gate4 EditorDocumentController decodes file bytes with it."),
 
 		(

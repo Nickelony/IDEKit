@@ -28,7 +28,8 @@ public static class DocumentViewReloadHooksFactory
 	/// <para>
 	/// A reload first has the views publish the edits they hold back (<see cref="IDocumentViewCoordinator.PublishPendingEditsAsync"/>), so the store
 	/// compares the file with the text the user sees and reports a changed file under unsaved text as a conflict. A reload that views blocked
-	/// reaches no store, so it is reported as <see cref="DocumentReloadOutcome.OperationInProgress"/> with the current snapshot.
+	/// reaches no store, so it is reported as <see cref="DocumentReloadOutcome.OperationInProgress"/> with the current snapshot, and a token that
+	/// the caller canceled during the publication is reported as <see cref="DocumentReloadOutcome.Canceled"/>.
 	/// </para>
 	/// <para>
 	/// A resolution counts as resolved once the store applied it, even when a view stayed unsynchronized: the coordinator keeps that view marked,
@@ -76,7 +77,9 @@ public static class DocumentViewReloadHooksFactory
 		CancellationToken cancellationToken
 	)
 	{
-		await coordinator.PublishPendingEditsAsync(filePath, cancellationToken).ConfigureAwait(false);
+		DocumentViewCoordinatorPublicationResult published = await coordinator
+			.PublishPendingEditsAsync(filePath, cancellationToken)
+			.ConfigureAwait(false);
 
 		// The reload coordinator skips a path the store does not track, so this answers a document closed between the two checks.
 		if (!coordinator.Documents.TryGetSnapshot(filePath, out DocumentSnapshot? snapshot))
@@ -87,6 +90,10 @@ public static class DocumentViewReloadHooksFactory
 				null
 			);
 		}
+
+		// A canceled publication leaves the views' held-back text out of the store, so the reload would compare the file with older text.
+		if (published.ViewSynchronization.Outcome == DocumentViewSynchronizationOutcome.Canceled)
+			return new DocumentReloadResult(DocumentReloadOutcome.Canceled, snapshot.Identity, snapshot);
 
 		DocumentViewCoordinatorDocumentResult<DocumentReloadResult> reload = await coordinator
 			.ReloadAsync(new DocumentReloadRequest(snapshot.Identity), cancellationToken)
