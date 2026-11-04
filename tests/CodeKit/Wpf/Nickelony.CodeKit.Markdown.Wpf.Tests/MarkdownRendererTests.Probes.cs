@@ -172,6 +172,32 @@ public sealed partial class MarkdownRendererTests
 
 	protected override bool PressPrimaryButtonOn(EditorControl editor) => RaisePreviewMouseLeftButtonDown(editor);
 
+	protected override string SelectAllAndCopy(FrameworkElement content)
+	{
+		var viewer = (FlowDocumentScrollViewer)content;
+
+		viewer.ApplyTemplate();
+		viewer.Selection.Select(viewer.Document.ContentStart, viewer.Document.ContentEnd);
+
+		// The selection of a paragraph ends with the paragraph break, which is not text of the paragraph.
+		return viewer.Selection.Text.TrimEnd('\r', '\n');
+	}
+
+	protected override RenderedCodeTextLook GetInlineCodeTextLook(FrameworkElement content)
+	{
+		Run run = FindAll<Run>(GetDocument(content)).Single(candidate => candidate.Background is not null);
+
+		return new RenderedCodeTextLook(
+			Text: run.Text,
+			FontSize: run.FontSize,
+			Foreground: ToArgbColor(((SolidColorBrush)run.Foreground).Color),
+			Background: ToArgbColor(((SolidColorBrush)run.Background).Color)
+		);
+	}
+
+	protected override void AssertInlineCodeTextFontFamilyMatches(string? family, FrameworkElement content) =>
+		Assert.AreEqual(family, FindAll<Run>(GetDocument(content)).Single(candidate => candidate.Background is not null).FontFamily.Source);
+
 	private static ArgbColor ToArgbColor(Color color) => new(A: color.A, R: color.R, G: color.G, B: color.B);
 
 	private static FlowDocument GetDocument(FrameworkElement content) => ((FlowDocumentScrollViewer)content).Document;

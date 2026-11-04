@@ -145,6 +145,35 @@ public sealed partial class MarkdownRendererTests
 
 	protected override bool PressPrimaryButtonOn(EditorControl editor) => RaisePointerPressed(editor, PointerUpdateKind.LeftButtonPressed).Handled;
 
+	protected override string SelectAllAndCopy(Control content)
+	{
+		var paragraph = (SelectableTextBlock)SingleParagraphBlock(content);
+
+		paragraph.SelectAll();
+
+		return paragraph.SelectedText;
+	}
+
+	protected override RenderedCodeTextLook GetInlineCodeTextLook(Control content)
+	{
+		Run run = FindCodeTextRun(content);
+
+		return new RenderedCodeTextLook(
+			Text: run.Text ?? string.Empty,
+			FontSize: run.FontSize,
+			Foreground: ToArgbColor(((ISolidColorBrush)run.Foreground!).Color),
+			Background: ToArgbColor(((ISolidColorBrush)run.Background!).Color)
+		);
+	}
+
+	protected override void AssertInlineCodeTextFontFamilyMatches(string? family, Control content)
+	{
+		Assert.IsNotNull(family);
+		Assert.AreEqual(new FontFamily(family).Name, FindCodeTextRun(content).FontFamily.Name);
+	}
+
+	private static Run FindCodeTextRun(Control content) => FindInlines(content).OfType<Run>().Single(run => run.Background is not null);
+
 	private static ArgbColor ToArgbColor(Color color) => new(A: color.A, R: color.R, G: color.G, B: color.B);
 
 	// A grid holds a text block directly only for the marker of a list item; a table grid holds borders.

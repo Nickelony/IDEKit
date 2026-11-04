@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 #if AVALONIAEDIT
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using AvaloniaEdit.Editing;
@@ -9,6 +10,7 @@ using PlacementTarget = Avalonia.Controls.Control;
 #else
 using ICSharpCode.AvalonEdit.Editing;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using FontWeights = System.Windows.FontWeights;
@@ -113,7 +115,10 @@ internal sealed class CodeActionMenuPresenter : IDisposable
 			if (item.IsPreferred)
 				header.FontWeight = FontWeights.Bold;
 
+			// The item is named by its title, because the Avalonia automation peer reports no name for a text element as header, and a screen
+			// reader and a drive tool read that name.
 			var menuItem = new MenuItem { Header = header };
+			AutomationProperties.SetName(menuItem, item.Title);
 			menuItem.Click += (_, _) => invoked(item);
 			_configureMenuItem?.Invoke(menuItem, item);
 			menu.Items.Add(menuItem);

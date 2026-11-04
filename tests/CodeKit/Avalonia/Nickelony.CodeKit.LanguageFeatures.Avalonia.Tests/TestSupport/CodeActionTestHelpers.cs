@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -38,6 +39,11 @@ internal static class CodeActionTestHelpers
 	/// <param name="item">The menu item.</param>
 	/// <returns>The tooltip content.</returns>
 	internal static object? GetItemTooltip(MenuItem item) => ToolTip.GetTip(item);
+
+	/// <summary>Gets the name that the automation peer of a menu item reports.</summary>
+	/// <param name="item">The menu item.</param>
+	/// <returns>The name a screen reader or a drive tool reads.</returns>
+	internal static string GetItemAutomationName(MenuItem item) => ControlAutomationPeer.CreatePeerForElement(item).GetName();
 
 	/// <summary>Closes the menu the way the user does, without the presenter asking.</summary>
 	/// <param name="menu">The code-action menu.</param>

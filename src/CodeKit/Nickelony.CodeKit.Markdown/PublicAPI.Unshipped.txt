@@ -277,6 +277,12 @@ Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan.Padding.get -> Nickelon
 Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan.Padding.init -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan.Text.get -> string!
 Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan.Text.init -> void
+Nickelony.CodeKit.Markdown.Planning.MarkdownCodeTextPlan
+Nickelony.CodeKit.Markdown.Planning.MarkdownCodeTextPlan.Deconstruct(out string! Text) -> void
+Nickelony.CodeKit.Markdown.Planning.MarkdownCodeTextPlan.Equals(Nickelony.CodeKit.Markdown.Planning.MarkdownCodeTextPlan? other) -> bool
+Nickelony.CodeKit.Markdown.Planning.MarkdownCodeTextPlan.MarkdownCodeTextPlan(string! Text) -> void
+Nickelony.CodeKit.Markdown.Planning.MarkdownCodeTextPlan.Text.get -> string!
+Nickelony.CodeKit.Markdown.Planning.MarkdownCodeTextPlan.Text.init -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownEmphasisPlan
 Nickelony.CodeKit.Markdown.Planning.MarkdownEmphasisPlan.Deconstruct(out Nickelony.CodeKit.Markdown.Model.MarkdownEmphasisKind Kind, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownInlinePlan!>! Inlines) -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownEmphasisPlan.Equals(Nickelony.CodeKit.Markdown.Planning.MarkdownEmphasisPlan? other) -> bool
@@ -537,6 +543,10 @@ override Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan.<Clone>$() -> 
 override Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan.GetHashCode() -> int
 override Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan.ToString() -> string!
+override Nickelony.CodeKit.Markdown.Planning.MarkdownCodeTextPlan.<Clone>$() -> Nickelony.CodeKit.Markdown.Planning.MarkdownCodeTextPlan!
+override Nickelony.CodeKit.Markdown.Planning.MarkdownCodeTextPlan.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Markdown.Planning.MarkdownCodeTextPlan.GetHashCode() -> int
+override Nickelony.CodeKit.Markdown.Planning.MarkdownCodeTextPlan.ToString() -> string!
 override Nickelony.CodeKit.Markdown.Planning.MarkdownEmphasisPlan.<Clone>$() -> Nickelony.CodeKit.Markdown.Planning.MarkdownEmphasisPlan!
 override Nickelony.CodeKit.Markdown.Planning.MarkdownEmphasisPlan.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Markdown.Planning.MarkdownEmphasisPlan.GetHashCode() -> int
@@ -623,6 +633,7 @@ override sealed Nickelony.CodeKit.Markdown.Model.MarkdownText.Equals(Nickelony.C
 override sealed Nickelony.CodeKit.Markdown.Model.MarkdownThematicBreak.Equals(Nickelony.CodeKit.Markdown.Model.MarkdownBlock? other) -> bool
 override sealed Nickelony.CodeKit.Markdown.Planning.MarkdownCodeBlockPlan.Equals(Nickelony.CodeKit.Markdown.Planning.MarkdownBlockPlan? other) -> bool
 override sealed Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan.Equals(Nickelony.CodeKit.Markdown.Planning.MarkdownInlinePlan? other) -> bool
+override sealed Nickelony.CodeKit.Markdown.Planning.MarkdownCodeTextPlan.Equals(Nickelony.CodeKit.Markdown.Planning.MarkdownInlinePlan? other) -> bool
 override sealed Nickelony.CodeKit.Markdown.Planning.MarkdownEmphasisPlan.Equals(Nickelony.CodeKit.Markdown.Planning.MarkdownInlinePlan? other) -> bool
 override sealed Nickelony.CodeKit.Markdown.Planning.MarkdownFootnoteReferencePlan.Equals(Nickelony.CodeKit.Markdown.Planning.MarkdownInlinePlan? other) -> bool
 override sealed Nickelony.CodeKit.Markdown.Planning.MarkdownHeadingPlan.Equals(Nickelony.CodeKit.Markdown.Planning.MarkdownBlockPlan? other) -> bool
@@ -707,6 +718,8 @@ static Nickelony.CodeKit.Markdown.Planning.MarkdownCodeBlockPlan.operator !=(Nic
 static Nickelony.CodeKit.Markdown.Planning.MarkdownCodeBlockPlan.operator ==(Nickelony.CodeKit.Markdown.Planning.MarkdownCodeBlockPlan? left, Nickelony.CodeKit.Markdown.Planning.MarkdownCodeBlockPlan? right) -> bool
 static Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan.operator !=(Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan? left, Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan? right) -> bool
 static Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan.operator ==(Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan? left, Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan? right) -> bool
+static Nickelony.CodeKit.Markdown.Planning.MarkdownCodeTextPlan.operator !=(Nickelony.CodeKit.Markdown.Planning.MarkdownCodeTextPlan? left, Nickelony.CodeKit.Markdown.Planning.MarkdownCodeTextPlan? right) -> bool
+static Nickelony.CodeKit.Markdown.Planning.MarkdownCodeTextPlan.operator ==(Nickelony.CodeKit.Markdown.Planning.MarkdownCodeTextPlan? left, Nickelony.CodeKit.Markdown.Planning.MarkdownCodeTextPlan? right) -> bool
 static Nickelony.CodeKit.Markdown.Planning.MarkdownEmphasisPlan.operator !=(Nickelony.CodeKit.Markdown.Planning.MarkdownEmphasisPlan? left, Nickelony.CodeKit.Markdown.Planning.MarkdownEmphasisPlan? right) -> bool
 static Nickelony.CodeKit.Markdown.Planning.MarkdownEmphasisPlan.operator ==(Nickelony.CodeKit.Markdown.Planning.MarkdownEmphasisPlan? left, Nickelony.CodeKit.Markdown.Planning.MarkdownEmphasisPlan? right) -> bool
 static Nickelony.CodeKit.Markdown.Planning.MarkdownFootnoteReferencePlan.operator !=(Nickelony.CodeKit.Markdown.Planning.MarkdownFootnoteReferencePlan? left, Nickelony.CodeKit.Markdown.Planning.MarkdownFootnoteReferencePlan? right) -> bool

@@ -19,6 +19,10 @@ public sealed record MarkdownTextPlan(string Text) : MarkdownInlinePlan;
 /// <param name="BorderThickness">The border widths.</param>
 /// <param name="CornerRadius">The radius of the border's corners.</param>
 /// <param name="MaxWidth">The widest the text may grow before it wraps inside the border.</param>
+/// <remarks>
+/// The surface is an embedded control, so it lies outside the text range of the block and a selection skips it.
+/// <see cref="MarkdownRenderPlanner"/> plans <see cref="MarkdownCodeTextPlan"/> instead while content interaction is enabled.
+/// </remarks>
 public sealed record MarkdownCodeSpanPlan(
 	string Text,
 	MarkdownThickness Padding,
@@ -26,6 +30,14 @@ public sealed record MarkdownCodeSpanPlan(
 	double CornerRadius,
 	double MaxWidth
 ) : MarkdownInlinePlan;
+
+/// <summary>An inline code span shown as text of the surrounding block, in the code font on the code background.</summary>
+/// <param name="Text">The code text.</param>
+/// <remarks>
+/// The text takes part in the block's text range, so a selection and a copy include it. It has no border, padding or corner radius, because
+/// those belong to an embedded control.
+/// </remarks>
+public sealed record MarkdownCodeTextPlan(string Text) : MarkdownInlinePlan;
 
 /// <summary>A hyperlink, which keeps its link affordances whether or not its target can be opened.</summary>
 /// <param name="OpenableUri">The absolute target the renderer may open, or <see langword="null"/> when the link is not activatable.</param>

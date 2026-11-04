@@ -71,9 +71,10 @@ public sealed record MarkdownRenderOptions
 	/// </summary>
 	/// <remarks>
 	/// When <see langword="false"/>, the rendered content is passive, matching tooltip semantics: the viewer does not allow
-	/// text selection and hyperlinks are not keyboard-reachable. When <see langword="true"/>, hosts presenting content in a document-style surface
-	/// can let users select text and reach openable hyperlinks with the keyboard. Rendered content is never editable, code-block interaction stays
-	/// governed by <see cref="AllowCodeBlockSelection"/>, and inline code and code blocks are embedded controls, so their text stays
+	/// text selection and hyperlinks are not keyboard-reachable, and inline code is a bordered chip. When <see langword="true"/>, hosts presenting
+	/// content in a document-style surface can let users select text and reach openable hyperlinks with the keyboard, and inline code is text of its
+	/// paragraph in the code font on the code background, so select-all and copy include it. Rendered content is never editable, code-block
+	/// interaction stays governed by <see cref="AllowCodeBlockSelection"/>, and a code block is an embedded control, so its text stays
 	/// outside the document's selection range. A link whose scheme is not allowed stays unfocusable, so interaction-enabled content adds no dead
 	/// keyboard stops.
 	/// </remarks>

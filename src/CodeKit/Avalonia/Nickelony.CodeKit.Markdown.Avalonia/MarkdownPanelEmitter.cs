@@ -352,6 +352,16 @@ internal static class MarkdownPanelEmitter
 				BaselineAlignment = BaselineAlignment.TextBottom,
 			},
 
+			// A run belongs to the text of its block, so a selectable block selects and copies it. The explicit foreground keeps the code in the body
+			// color inside a link, as the chip does.
+			MarkdownCodeTextPlan codeText => new Run(codeText.Text)
+			{
+				Background = resources.CodeBackground,
+				Foreground = resources.Foreground,
+				FontFamily = resources.CodeFontFamily,
+				FontSize = resources.Theme.CodeFontSize,
+			},
+
 			MarkdownLinkPlan link => new InlineUIContainer(CreateLink(link, resources, options)),
 			MarkdownEmphasisPlan emphasis => CreateEmphasis(emphasis, resources, options),
 			MarkdownLineBreakPlan => new LineBreak(),

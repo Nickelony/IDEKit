@@ -11,11 +11,11 @@ public abstract record MarkdownInline;
 /// <param name="Text">The text to show.</param>
 public sealed record MarkdownText(string Text) : MarkdownInline;
 
-/// <summary>An inline code span, shown in a bordered code surface rather than as body text.</summary>
+/// <summary>An inline code span, set apart from body text by the code font and the code surface.</summary>
 /// <param name="Text">The code text.</param>
 /// <remarks>
-/// Each binding wraps the text inside the border once the span would exceed the code surface's maximum width, since an inline span has no horizontal
-/// scroll of its own.
+/// A passive rendering shows the span in a bordered surface, and each binding wraps the text inside the border once the span would exceed the code
+/// surface's maximum width, since an inline span has no horizontal scroll of its own. A rendering that allows content interaction shows it as text.
 /// </remarks>
 public sealed record MarkdownCodeSpan(string Text) : MarkdownInline;
 

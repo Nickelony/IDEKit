@@ -109,6 +109,31 @@ public sealed class CodeActionPresenterTests
 	}
 
 	[TestMethod]
+	public void TryOpenMenu_NamesEachItemByItsTitleForAutomation()
+	{
+		using var host = new CodeActionPresenterTestHost
+		{
+			RequestCodeActionsAsync = static (_, _) =>
+				Task.FromResult<IReadOnlyList<CodeAction>>([
+					CodeActionPresenterTestHost.CreateItem("Fix it", isPreferred: true),
+					CodeActionPresenterTestHost.CreateItem("Rename my_variable"),
+				]),
+		};
+
+		using CodeActionController controller = host.CreateController();
+		using CodeActionPresenter presenter = host.CreatePresenter(controller);
+
+		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
+		Assert.IsTrue(presenter.TryOpenMenu());
+
+		ContextMenu menu = host.Menus[^1];
+
+		// A title is text, not a caption with an access key, so an underscore in it stays.
+		Assert.AreEqual("Fix it", CodeActionTestHelpers.GetItemAutomationName((MenuItem)menu.Items[0]!));
+		Assert.AreEqual("Rename my_variable", CodeActionTestHelpers.GetItemAutomationName((MenuItem)menu.Items[1]!));
+	}
+
+	[TestMethod]
 	public void MenuItemClick_InvokesTheExecuteHookWithTheItem()
 	{
 		object payload = new();

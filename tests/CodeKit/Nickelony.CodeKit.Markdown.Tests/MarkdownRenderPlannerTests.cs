@@ -5,7 +5,8 @@ namespace Nickelony.CodeKit.Markdown.Tests;
 
 /// <summary>
 /// Pins the layout decisions that both Markdown emitters take from the render plan: which blocks render, the spacing, the heading size,
-/// the list markers, the tight-list and table-cell spacing suppression, the table cell structure, and which links are keyboard stops.
+/// the list markers, the tight-list and table-cell spacing suppression, the table cell structure, which links are keyboard stops, and whether
+/// inline code is text.
 /// </summary>
 [TestClass]
 public sealed class MarkdownRenderPlannerTests
@@ -345,6 +346,31 @@ public sealed class MarkdownRenderPlannerTests
 			MarkdownThickness.Symmetric(MarkdownLayout.InlineCodeHorizontalPadding, MarkdownLayout.InlineCodeVerticalPadding),
 			codeSpan.Padding
 		);
+	}
+
+	[TestMethod]
+	public void Plan_CodeSpanWithContentInteraction_IsTextOfTheBlock()
+	{
+		var emphasis = new MarkdownEmphasis(MarkdownEmphasisKind.Bold, [new MarkdownCodeSpan("nested")]);
+
+		IReadOnlyList<MarkdownBlockPlan> plans = MarkdownRenderPlanner.Plan(
+			new MarkdownDocumentModel([new MarkdownParagraph([new MarkdownCodeSpan("x"), emphasis])]),
+			s_theme,
+			new MarkdownRenderOptions { AllowContentInteraction = true }
+		);
+
+		var paragraph = (MarkdownParagraphPlan)plans.Single();
+
+		Assert.AreEqual(new MarkdownCodeTextPlan("x"), paragraph.Inlines[0]);
+		Assert.AreEqual(new MarkdownCodeTextPlan("nested"), ((MarkdownEmphasisPlan)paragraph.Inlines[1]).Inlines.Single());
+	}
+
+	[TestMethod]
+	public void Plan_CodeSpanWithoutContentInteraction_IsTheBorderedSurface()
+	{
+		var paragraph = (MarkdownParagraphPlan)Plan(new MarkdownParagraph([new MarkdownCodeSpan("x")])).Single();
+
+		Assert.IsInstanceOfType<MarkdownCodeSpanPlan>(paragraph.Inlines.Single());
 	}
 
 	[TestMethod]

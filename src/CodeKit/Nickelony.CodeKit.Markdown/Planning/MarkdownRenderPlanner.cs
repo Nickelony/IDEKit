@@ -8,7 +8,7 @@ namespace Nickelony.CodeKit.Markdown.Planning;
 /// <remarks>
 /// The planner walks the model once and makes every decision that does not depend on a toolkit: which blocks and inlines render, the block spacing,
 /// the heading size, the list markers (none for a bulleted list of tasks) and indent, which blocks of a tight list or a table cell lose their vertical spacing, the table cell structure,
-/// and which links are keyboard stops. It never touches a toolkit type, so an emitter resolves brushes and fonts from the theme and decides
+/// which links are keyboard stops, and whether inline code is text or an embedded surface. It never touches a toolkit type, so an emitter resolves brushes and fonts from the theme and decides
 /// only how its elements are created.
 /// </remarks>
 public static class MarkdownRenderPlanner
@@ -35,7 +35,7 @@ public static class MarkdownRenderPlanner
 	/// <summary>Plans the top-level blocks of a document.</summary>
 	/// <param name="model">The document model to plan.</param>
 	/// <param name="theme">The theme that supplies the block spacing and the heading scales.</param>
-	/// <param name="options">The rendering options that decide which links are keyboard stops.</param>
+	/// <param name="options">The rendering options that decide which links are keyboard stops and whether inline code is selectable text.</param>
 	/// <returns>The plans of the blocks that render, in source order; a block of a kind the planner does not know is left out.</returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="model"/>, <paramref name="theme"/> or <paramref name="options"/> is <see langword="null"/>.
@@ -226,7 +226,7 @@ public static class MarkdownRenderPlanner
 		return inline switch
 		{
 			MarkdownText text => new MarkdownTextPlan(text.Text),
-			MarkdownCodeSpan codeSpan => PlanCodeSpan(codeSpan, theme),
+			MarkdownCodeSpan codeSpan => PlanCodeSpan(codeSpan, theme, options),
 
 			MarkdownLink link => new MarkdownLinkPlan(
 				OpenableUri: link.OpenableUri,
@@ -257,8 +257,12 @@ public static class MarkdownRenderPlanner
 		return text.ToString();
 	}
 
-	private static MarkdownCodeSpanPlan PlanCodeSpan(MarkdownCodeSpan codeSpan, MarkdownRenderTheme theme)
+	private static MarkdownInlinePlan PlanCodeSpan(MarkdownCodeSpan codeSpan, MarkdownRenderTheme theme, MarkdownRenderOptions options)
 	{
+		// A selection covers only the text of its block, so inline code that a user can select is text and not an embedded surface.
+		if (options.AllowContentInteraction)
+			return new MarkdownCodeTextPlan(codeSpan.Text);
+
 		return new MarkdownCodeSpanPlan(
 			Text: codeSpan.Text,
 			Padding: MarkdownThickness.Symmetric(MarkdownLayout.InlineCodeHorizontalPadding, MarkdownLayout.InlineCodeVerticalPadding),

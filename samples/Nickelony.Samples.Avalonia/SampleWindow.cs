@@ -1,5 +1,6 @@
 using System.IO;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
@@ -134,6 +135,9 @@ internal sealed class SampleWindow : Window
 
 	/// <summary>The line terminators as the status bar shows them, which a test reads.</summary>
 	internal string? LineTerminatorText => _lineTerminator.Text;
+
+	/// <summary>The menus that the indentation, the encoding and the line terminators of the status bar open, which a test reads.</summary>
+	internal IReadOnlyList<ContextMenu> StatusMenus => [_indentationMenu, _encodingMenu, _lineTerminatorMenu];
 
 	protected override void OnClosed(EventArgs e)
 	{
@@ -304,7 +308,7 @@ internal sealed class SampleWindow : Window
 
 	private MenuItem CreateIndentationSizeMenu(string caption, bool insertSpaces)
 	{
-		var menu = new MenuItem { Header = new AccessText { Text = caption } };
+		var menu = new MenuItem { Header = caption };
 
 		foreach (int size in SampleWorkbench.IndentationSizes)
 		{
@@ -351,7 +355,7 @@ internal sealed class SampleWindow : Window
 	// lists the styles the text converts to.
 	private void CreateFormatMenus()
 	{
-		var reopen = new MenuItem { Header = new AccessText { Text = "_Reopen with encoding" } };
+		var reopen = new MenuItem { Header = "_Reopen with encoding" };
 
 		foreach (TextFileFormat format in SampleWorkbench.EncodingFormats.DistinctBy(format => format.Encoding))
 		{
@@ -362,7 +366,7 @@ internal sealed class SampleWindow : Window
 			reopen.Items.Add(item);
 		}
 
-		var save = new MenuItem { Header = new AccessText { Text = "_Save with encoding" } };
+		var save = new MenuItem { Header = "_Save with encoding" };
 
 		foreach (TextFileFormat format in SampleWorkbench.EncodingFormats)
 		{
@@ -596,7 +600,7 @@ internal sealed class SampleWindow : Window
 
 	private static MenuItem CreateMenuItem(string caption, Action execute)
 	{
-		var item = new MenuItem { Header = new AccessText { Text = caption } };
+		var item = new MenuItem { Header = caption };
 		item.Click += (_, _) => execute();
 
 		return item;
@@ -704,7 +708,7 @@ internal sealed class SampleWindow : Window
 		menu.Items.Add(CreateMenuItem("_Open", OpenSelectedFile));
 
 		// A file that no candidate encoding decodes opens here, because the chosen encoding replaces the candidates for that file.
-		var openWith = new MenuItem { Header = new AccessText { Text = "Open with _encoding" } };
+		var openWith = new MenuItem { Header = "Open with _encoding" };
 
 		foreach (TextFileFormat format in SampleWorkbench.EncodingFormats.DistinctBy(format => format.Encoding))
 			openWith.Items.Add(CreateMenuItem(format.Encoding.DisplayName, () => OpenSelectedFileWith(format.Encoding)));
@@ -787,6 +791,9 @@ internal sealed class SampleWindow : Window
 		shortcut.Text = Workbench.KeyBindings.GetDisplayText(command.Id);
 
 		var item = new MenuItem { Header = header };
+
+		// A panel header gives the item no name of its own, so the item takes the title, which is the caption without its access key.
+		AutomationProperties.SetName(item, command.Descriptor.Title);
 		item.Click += (_, _) => Workbench.RunCommand(command.Id);
 
 		return item;

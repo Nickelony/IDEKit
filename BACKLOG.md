@@ -1405,18 +1405,6 @@ surfaces.
 
 Done when a test covers the fallback, or the fallback is removed.
 
-### EDITOR-38 - Inline-code selection fidelity
-**P3 · bug**
-
-Inline code renders as an `InlineUIContainer` (a chip), so it sits outside the document's text range: with
-`AllowContentInteraction` enabled, select-all and copy omit inline-code text and the selection skips over the
-chip. The alternative (a styled `Run`, as Markdig.Wpf uses) trades the chip for selectable text, which changes
-what a host sees, so it is an opt-in `MarkdownRenderOptions` member whose default keeps the chip; revisit when
-an interaction-enabled host reports the gap.
-
-Done when the opt-in member renders inline code as selectable text that copy includes, and the default still
-renders the chip, covered by a test.
-
 ### EDITOR-39 - Code-block pre-measure cost
 **P4 · perf**
 
@@ -1658,17 +1646,6 @@ both sample heads decides first whether moving the pointer onto the popup counts
 
 Done when a drive of both sample heads moves the pointer from a hover target onto the popup and reads it, the popup
 closes once the pointer leaves both, and a test pins each default.
-
-### EDITOR-140 - UI Automation names for the Avalonia menu items
-**P3 · feature**
-
-A drive of the Avalonia sample that read the window through UI Automation found the menu items without a name, while
-the palette rows carry one (`Title, Category, Shortcut`). A screen reader and a drive tool cannot tell the items apart.
-The sample builds each menu header as an `AccessText`, which is the first suspect; the cause has not been confirmed. The
-code-action menu of the binding uses the standard `MenuItem` container and needs the same check.
-
-Done when a test reads the automation name of each menu item of the Avalonia sample and of a code-action menu, and the
-name is the caption without its access key.
 
 ### EDITOR-142 - Line-status and icon internals of the bindings
 **P4 · refactor**

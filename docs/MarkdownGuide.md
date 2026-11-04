@@ -131,9 +131,13 @@ with code blocks suppressing mouse selection and drag-and-drop. `AllowContentInt
 content into text selection and keyboard-reachable hyperlinks, and `AllowCodeBlockSelection` opts code blocks
 into mouse selection and drag-and-drop.
 
+Inline code is a bordered chip while the content is passive. The chip is an embedded control, so it lies
+outside the text range of its paragraph. With `AllowContentInteraction` on, inline code is a run of the
+paragraph in the code font on the code background, without the border, so select-all and copy include it.
+
 `CreateContentTree` returns the rendered content for a host that presents it in its own container. The
-plain-text fallback is always passive, and inline code and code blocks are embedded controls, so their text
-is outside the document's selection range.
+plain-text fallback is always passive, and a code block is an embedded control, so its text is outside the
+document's selection range.
 
 `CreatePlainTextContent` shows its content literally, without parsing it as Markdown. It returns the viewer
 that the plain-text fallback uses, so it is always passive too.

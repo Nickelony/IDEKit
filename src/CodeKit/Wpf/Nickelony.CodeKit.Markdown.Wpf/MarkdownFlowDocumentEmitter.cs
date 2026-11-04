@@ -358,6 +358,7 @@ internal static class MarkdownFlowDocumentEmitter
 		{
 			MarkdownTextPlan text => new Run(text.Text),
 			MarkdownCodeSpanPlan codeSpan => CreateInlineCode(codeSpan, resources),
+			MarkdownCodeTextPlan codeText => CreateInlineCodeText(codeText, resources),
 			MarkdownLinkPlan link => CreateLink(link, resources, options),
 			MarkdownEmphasisPlan emphasis => CreateEmphasis(emphasis, resources, options),
 			MarkdownLineBreakPlan => new LineBreak(),
@@ -431,6 +432,17 @@ internal static class MarkdownFlowDocumentEmitter
 		EmitInlines(target: span.Inlines, plans: plan.Inlines, resources, options);
 		return span;
 	}
+
+	// A run belongs to the text range of its paragraph, so the viewer selects and copies it. The explicit foreground keeps the code in the body
+	// color inside a link, as the chip does.
+	private static Run CreateInlineCodeText(MarkdownCodeTextPlan plan, MarkdownThemeResources resources) =>
+		new(plan.Text)
+		{
+			Background = resources.CodeBackground,
+			Foreground = resources.Foreground,
+			FontFamily = resources.CodeFontFamily,
+			FontSize = resources.Theme.CodeFontSize,
+		};
 
 	private static InlineUIContainer CreateInlineCode(MarkdownCodeSpanPlan plan, MarkdownThemeResources resources)
 	{
