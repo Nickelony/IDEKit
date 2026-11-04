@@ -14,25 +14,24 @@ namespace Nickelony.Lsp.Provider;
 /// </remarks>
 internal sealed class DocumentRequestReleaseRunner
 {
-	// Upper bound for following a renamed record while completing its deferred close: each hop completes the close
-	// through the record's current path, and a rename beyond this bound leaves the close pending for a later release.
-	private const int MaxPendingCloseRenameHops = 4;
-
 	private readonly ProviderContext _context;
 	private readonly DocumentTracker _documents;
 	private readonly DocumentOperationScheduler _scheduler;
 	private readonly PendingCloseTracker _pendingCloses;
 	private readonly DocumentCloser _closer;
+	private readonly LanguageServerFeatureProviderTestHooks _testHooks;
 
 	/// <param name="context">The tracked documents, the options and the logger the release runs against.</param>
 	/// <param name="scheduler">The scheduler that serializes the operations of one document.</param>
 	/// <param name="pendingCloses">The tracker of the closes deferred while a request lease kept their document tracked.</param>
 	/// <param name="closer">The closer that completes a deferred close and closes the server copy of an evicted record.</param>
+	/// <param name="testHooks">The observers of the points a test cannot reach through behavior alone.</param>
 	internal DocumentRequestReleaseRunner(
 		ProviderContext context,
 		DocumentOperationScheduler scheduler,
 		PendingCloseTracker pendingCloses,
-		DocumentCloser closer
+		DocumentCloser closer,
+		LanguageServerFeatureProviderTestHooks testHooks
 	)
 	{
 		_context = context;
@@ -40,6 +39,7 @@ internal sealed class DocumentRequestReleaseRunner
 		_scheduler = scheduler;
 		_pendingCloses = pendingCloses;
 		_closer = closer;
+		_testHooks = testHooks;
 	}
 
 	/// <summary>
@@ -104,13 +104,13 @@ internal sealed class DocumentRequestReleaseRunner
 	/// <param name="requestLease">The released lease bound to the record.</param>
 	/// <param name="releasePath">The document path whose scheduler slot the release already went through.</param>
 	/// <remarks>
-	/// The follow is bounded by <see cref="MaxPendingCloseRenameHops"/> hops, so a record that is renamed more often than that during one release
-	/// leaves its close pending. The pending marker is retained, so a later request release for the path completes the deferred close;
-	/// an open or an idle trim for the path clears the marker instead.
+	/// The follow repeats for every rename that lands while it runs, so a record that is renamed often during one release still gets its close.
+	/// A hop needs a rename that landed after the previous hop read the path, so the follow ends once the record stops moving or no close is
+	/// pending at its path. A close that another request lease keeps pending stays marked for that lease's release.
 	/// </remarks>
 	private async Task FollowRenamedDocumentCloseAsync(DocumentRequestLease requestLease, string releasePath)
 	{
-		for (int i = 0; i < MaxPendingCloseRenameHops; i++)
+		while (true)
 		{
 			if (
 				requestLease.CurrentFilePath is not { } currentPath
@@ -122,6 +122,8 @@ internal sealed class DocumentRequestReleaseRunner
 			}
 
 			string closePath = currentPath;
+
+			_testHooks.PendingCloseFollowObserver?.Invoke(closePath);
 
 			await _scheduler
 				.EnqueuePerDocumentAsync(

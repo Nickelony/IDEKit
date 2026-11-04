@@ -413,19 +413,6 @@ defaults read for every entry. Read the defaults once per list.
 
 Done when a large completion list is deserialized with one defaults read, covered by a test.
 
-### CLIENT-45 - Bound the server text that CodeKit logs
-**P4 · bug**
-
-`MarkdownHyperlinkActivator` logs the target of a hyperlink that failed to open, and `CodeActionController` logs the
-title and the command name of a code action that it did not apply, each whole. The text comes from a server answer, so
-only `ServerOutputOptions.MaxFrameBytes` of the client limits its length, while the log lines of the client are
-cut at `ServerOutputOptions.MaxLoggedTextCharacters`. The CodeKit packages cannot read the client options, so the
-bound needs an init-only option on `MarkdownRenderOptions` and on `CodeActionControllerOptions`, and the cut itself
-needs one home that `Nickelony.CodeKit.Markdown` and `Nickelony.CodeKit.LanguageFeatures.Controllers` reference.
-
-Done when a hyperlink target and a code-action title past the bound are logged cut with a note of the cut, a host can
-raise the bound or set it to `null`, and the guide states the options.
-
 ### CLIENT-46 - Client and protocol internals that differ for no reason
 **P4 · refactor**
 
@@ -440,16 +427,6 @@ raise the bound or set it to `null`, and the guide states the options.
 Done when each item above is done and the client and protocol suites pass unchanged.
 
 ## Nickelony.Lsp.Provider
-
-### PROVIDER-5 - Deferred-close move bound
-**P3 · bug**
-
-`FollowRenamedDocumentCloseAsync` follows at most four move hops, so a pathological storm of moves can leave a
-deferred close pending until a later release/open/close/trim touches the newest path. Consider a record-bound
-close intent if a host reports it.
-
-Done when a test moves a document past the follow limit during one release, and its deferred close completes
-on a later request release or close, while an open or an idle trim clears the pending marker.
 
 ### PROVIDER-9 - Forwarder constructor bundling
 **P3 · refactor**
@@ -1559,15 +1536,6 @@ the incremental line map stays open here.
 Still unexercised: the scroll-bar press (needs a templated editor) and the off-thread affinity guards of the
 members of `CompletionPresenter`.
 
-### EDITOR-83 - Markdown link accessibility
-**P3 · feature**
-
-`MarkdownLinkElement` is a plain `TextBlock` with no automation peer, so screen readers see text, not a link;
-the WPF sibling uses a `Hyperlink`, which exposes a link role. Add an automation role/peer, or document the
-limitation.
-
-Done when `MarkdownLinkElement` exposes a link automation role, covered by a test.
-
 ### EDITOR-89 - Unify the two TextMate cache eviction policies
 **P4 · refactor**
 
@@ -1696,17 +1664,6 @@ the workbench a logger that writes the warnings and errors of the libraries to t
 Done when a sample window test finds the warning of a rejected server request in the **Output** tab.
 
 ## Nickelony.CodeKit.LanguageFeatures and Nickelony.CodeKit.LanguageFeatures.Controllers
-
-### INTEL-1 - Snippet parser linearization
-**P3 · perf**
-
-`SnippetExpander` has a quadratic worst case: a run of unterminated `${` before a trailing `}` rescans the
-suffix (`AppendExpanded`, `FindConstructEnd`, `AppendUnclosable`), and sparse same-range close braces need a
-memoized "no `}` to the right" boundary. Fold the scans into one stack-based scan-and-emit pass, keeping
-`Expand`'s signature and behavior and the documented LSP snippet subset.
-
-Done when a benchmark or test with an adversarial unterminated-`${` input shows the expander's cost grows
-linearly with the input length.
 
 ### INTEL-3 - Snippet-expander pluggability
 **P3 · feature**

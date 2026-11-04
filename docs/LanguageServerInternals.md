@@ -645,8 +645,9 @@ sends nothing. The close completes at the first request release that leaves the 
 `textDocument/didClose` is sent only while the client is ready.
 
 An open of the document cancels the pending close. A rename carries it to the new path, and the release
-follows the record through a bounded number of renames; past that bound, the close waits for the next request
-release on that path.
+follows the record through every rename that lands while it runs, so the close completes through the path where
+the record stops. The follow has no hop limit, because a hop needs a rename that landed after the previous
+hop read the path.
 
 `PendingCloseTracker` remembers the pending closes. It lives beside the synchronizer and the closer rather
 than inside `DocumentTracker`, because the tracker would otherwise depend on scheduling and connection policy,

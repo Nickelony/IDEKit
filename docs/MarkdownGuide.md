@@ -150,7 +150,9 @@ inline elements, and its `CreateContentTree` returns a `FlowDocument`.
 The Avalonia binding has no document model, so it builds a native control tree (the standalone
 `CreateContentTree` returns a block panel). Tables, quotes, and lists emit as a `Grid`, a `Border` with a
 left bar, and a `StackPanel` of marker-and-content rows; an inline hyperlink is hosted in an
-`InlineUIContainer` as a small `TextBlock`-derived control, because Avalonia has no inline hyperlink.
+`InlineUIContainer` as a small `TextBlock`-derived control, because Avalonia has no inline hyperlink. The control
+reports the hyperlink role with its text as the name, as the WPF `Hyperlink` does, and an invoke from assistive
+technology opens an openable link like a pointer press.
 
 A code block is an AvaloniaEdit `TextEditor`, and in a `Popup` without a logical parent it renders as an empty
 frame. The hover and signature-help presenters of the language-features binding give their popup the text area

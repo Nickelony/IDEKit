@@ -673,6 +673,147 @@ public sealed partial class CodeActionControllerTests
 	}
 
 	[TestMethod]
+	public void ExecuteActionAsync_ARefusedActionWithAShortTitle_LogsTheTitleWhole()
+	{
+		var logger = new RecordingLogger();
+		(CodeActionTestHost host, _, CodeActionController controller, _) = CreateResolvingController(logger);
+
+		using (host)
+		{
+			using (controller)
+			{
+				Publish(host, controller, new CodeAction("Add using", s_edit));
+
+				host.Source.EditDocument("one\ntwo\nthree\nfour");
+
+				Assert.AreEqual(CodeActionExecutionOutcome.Stale, Execute(host, controller, controller.Actions[0]));
+				Assert.Contains("'Add using'", logger.Entries[^1].Message);
+				Assert.DoesNotContain("[cut:", logger.Entries[^1].Message);
+			}
+		}
+	}
+
+	[TestMethod]
+	public void ExecuteActionAsync_AStaleActionWithATitlePastTheLoggedBound_LogsTheTitleCut()
+	{
+		var logger = new RecordingLogger();
+		(CodeActionTestHost host, _, CodeActionController controller, _) = CreateResolvingController(logger);
+		string title = new('t', 10 * LoggedServerText.MaxLoggedTextCharacters);
+
+		using (host)
+		{
+			using (controller)
+			{
+				Publish(host, controller, new CodeAction(title, s_edit));
+
+				host.Source.EditDocument("one\ntwo\nthree\nfour");
+
+				Assert.AreEqual(CodeActionExecutionOutcome.Stale, Execute(host, controller, controller.Actions[0]));
+
+				RecordingLogger.LogEntry entry = logger.Entries[^1];
+
+				Assert.AreEqual(1032, entry.EventId.Id);
+				Assert.Contains($"[cut: {title.Length} characters]", entry.Message);
+				Assert.IsLessThan(LoggedServerText.MaxLoggedTextCharacters + 200, entry.Message.Length);
+			}
+		}
+	}
+
+	[TestMethod]
+	public void ExecuteActionAsync_ATitlePastTheLoggedBoundWhenTheTextChangesWhileTheProviderResolves_LogsTheTitleCut()
+	{
+		var logger = new RecordingLogger();
+		(CodeActionTestHost host, ScriptedProvider provider, CodeActionController controller, _) = CreateResolvingController(logger);
+		string title = new('t', 10 * LoggedServerText.MaxLoggedTextCharacters);
+
+		using (host)
+		{
+			using (controller)
+			{
+				var gate = new TaskCompletionSource<CodeAction>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+				provider.Resolve = (_, _) => gate.Task;
+
+				Publish(host, controller, new CodeAction(title, data: "offer"));
+
+				Task<CodeActionExecutionOutcome> execution = controller.ExecuteActionAsync(controller.Actions[0]);
+
+				host.Source.EditDocument("one\ntwo\nthree\nfour");
+				gate.SetResult(new CodeAction(title, s_edit));
+				host.RunToCompletion(execution);
+
+				Assert.AreEqual(CodeActionExecutionOutcome.Stale, execution.Result);
+
+				RecordingLogger.LogEntry entry = logger.Entries[^1];
+
+				Assert.AreEqual(1032, entry.EventId.Id);
+				Assert.Contains($"[cut: {title.Length} characters]", entry.Message);
+			}
+		}
+	}
+
+	[TestMethod]
+	public void ExecuteActionAsync_AnUnresolvedActionWithATitlePastTheLoggedBound_LogsTheTitleCut()
+	{
+		var logger = new RecordingLogger();
+		(CodeActionTestHost host, _, CodeActionController controller, _) = CreateResolvingController(logger);
+		string title = new('t', 10 * LoggedServerText.MaxLoggedTextCharacters);
+
+		using (host)
+		{
+			using (controller)
+			{
+				Publish(host, controller, new CodeAction(title, data: "offer"));
+
+				Assert.AreEqual(CodeActionExecutionOutcome.NotResolved, Execute(host, controller, controller.Actions[0]));
+
+				RecordingLogger.LogEntry entry = logger.Entries[^1];
+
+				Assert.AreEqual(1033, entry.EventId.Id);
+				Assert.Contains($"[cut: {title.Length} characters]", entry.Message);
+				Assert.IsLessThan(LoggedServerText.MaxLoggedTextCharacters + 200, entry.Message.Length);
+			}
+		}
+	}
+
+	[TestMethod]
+	public void ExecuteActionAsync_ACommandThatDidNotRun_LogsAnOverlongCommandNameAndTitleCutAndAShortOneWhole()
+	{
+		var logger = new RecordingLogger();
+		(CodeActionTestHost host, ScriptedProvider provider, CodeActionController controller, _) = CreateResolvingController(logger);
+		string longText = new('c', 10 * LoggedServerText.MaxLoggedTextCharacters);
+
+		using (host)
+		{
+			using (controller)
+			{
+				provider.RunCommand = static () => false;
+
+				Publish(host, controller, new CodeAction("Short title", command: new CodeActionCommand("Run", longText)));
+
+				Assert.AreEqual(CodeActionExecutionOutcome.CommandFailed, Execute(host, controller, controller.Actions[0]));
+
+				RecordingLogger.LogEntry cutCommand = logger.Entries[^1];
+
+				Assert.AreEqual(1034, cutCommand.EventId.Id);
+				Assert.Contains($"[cut: {longText.Length} characters]", cutCommand.Message);
+				Assert.Contains("'Short title'", cutCommand.Message);
+				Assert.IsLessThan(LoggedServerText.MaxLoggedTextCharacters + 200, cutCommand.Message.Length);
+
+				Publish(host, controller, new CodeAction(longText, command: s_command));
+
+				Assert.AreEqual(CodeActionExecutionOutcome.CommandFailed, Execute(host, controller, controller.Actions[0]));
+
+				RecordingLogger.LogEntry cutTitle = logger.Entries[^1];
+
+				Assert.Contains("'lua.removeSpace'", cutTitle.Message);
+				Assert.Contains($"[cut: {longText.Length} characters]", cutTitle.Message);
+				Assert.IsLessThan(LoggedServerText.MaxLoggedTextCharacters + 200, cutTitle.Message.Length);
+			}
+		}
+	}
+
+	[TestMethod]
 	public void ExecuteActionAsync_AfterDisposal_ReportsTheDisposal()
 	{
 		using var host = new CodeActionTestHost();

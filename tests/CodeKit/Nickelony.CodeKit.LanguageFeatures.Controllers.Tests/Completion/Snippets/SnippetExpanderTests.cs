@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
@@ -7,6 +8,13 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 [TestClass]
 public sealed class SnippetExpanderTests
 {
+	private const int UnterminatedRunLength = 200_000;
+
+	private const int NestedRunLength = 100_000;
+
+	// Far above the cost of a linear pass, so a loaded machine does not fail it, and far below the cost of a rescan per construct.
+	private static readonly TimeSpan s_adversarialBound = TimeSpan.FromSeconds(5);
+
 	[TestMethod]
 	public void Expand_PlainText_ReturnsTheSameTextWithoutPlaceholders()
 	{
@@ -525,5 +533,38 @@ public sealed class SnippetExpanderTests
 
 		Assert.AreEqual("${a", mixed.Text);
 		Assert.AreSequenceEqual([new SnippetPlaceholder(1, new TextRange(0, 0), null)], [.. mixed.Placeholders]);
+	}
+
+	[TestMethod]
+	public void Expand_ARunOfUnterminatedOpensBeforeATrailingCloseBrace_KeepsThemLiteralInLinearTime()
+	{
+		// Each open brace of the run asks where its construct closes, and the one close brace at the end
+		// keeps the answer open for all of them, so a scan per construct would read the rest of the text each time.
+		string snippet = string.Concat(Enumerable.Repeat("${", UnterminatedRunLength)) + "}";
+
+		var stopwatch = Stopwatch.StartNew();
+		SnippetExpansion result = SnippetExpander.Expand(snippet);
+		stopwatch.Stop();
+
+		Assert.AreEqual(snippet, result.Text);
+		Assert.IsEmpty(result.Placeholders);
+		Assert.IsLessThan(s_adversarialBound, stopwatch.Elapsed);
+	}
+
+	[TestMethod]
+	public void Expand_NestingFarDeeperThanTheLimit_ExpandsTheOuterLevelsInLinearTime()
+	{
+		// Past the nesting limit a construct stays literal and the scan resumes inside it, so every deeper open brace asks again.
+		string snippet = string.Concat(Enumerable.Repeat("${1:", NestedRunLength)) + "x" + new string('}', NestedRunLength);
+
+		var stopwatch = Stopwatch.StartNew();
+		SnippetExpansion result = SnippetExpander.Expand(snippet);
+		stopwatch.Stop();
+
+		int literalLevels = NestedRunLength - 32;
+
+		Assert.AreEqual(string.Concat(Enumerable.Repeat("${1:", literalLevels)) + "x" + new string('}', literalLevels), result.Text);
+		Assert.HasCount(32, result.Placeholders);
+		Assert.IsLessThan(s_adversarialBound, stopwatch.Elapsed);
 	}
 }

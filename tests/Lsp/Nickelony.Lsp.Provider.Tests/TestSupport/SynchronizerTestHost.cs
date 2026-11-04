@@ -90,7 +90,7 @@ internal sealed class SynchronizerTestHost : IDisposable
 		var notificationSender = new DocumentNotificationSender(Context, languageId: static () => "test");
 
 		Closer = new DocumentCloser(Context, Scheduler, PendingCloses, notificationSender, signals);
-		ReleaseRunner = new DocumentRequestReleaseRunner(Context, Scheduler, PendingCloses, Closer);
+		ReleaseRunner = new DocumentRequestReleaseRunner(Context, Scheduler, PendingCloses, Closer, TestHooks);
 
 		Replay = new DocumentRestartReplayRunner(Context, Scheduler, notificationSender, signals);
 		Renamer = new DocumentRenameCoordinator(Context, Scheduler, PendingCloses, Lifecycle, notificationSender, signals);

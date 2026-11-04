@@ -30,7 +30,7 @@ public static class SnippetExpander
 		var builder = new StringBuilder(snippet.Length);
 		var placeholders = new List<SnippetPlaceholder>();
 
-		AppendExpanded(builder, placeholders, snippet, startIndex: 0, endIndex: snippet.Length, depth: 0);
+		AppendExpanded(builder, placeholders, new SnippetConstructScanner(snippet), snippet, startIndex: 0, endIndex: snippet.Length, depth: 0);
 
 		if (placeholders.Count > 1)
 		{
@@ -64,6 +64,7 @@ public static class SnippetExpander
 	/// <summary>Appends the visible text of one snippet range and records every placeholder it contains.</summary>
 	/// <param name="builder">The builder receiving the visible text.</param>
 	/// <param name="placeholders">The list receiving the placeholders.</param>
+	/// <param name="scanner">The scanner that finds where each braced construct of <paramref name="snippet"/> closes.</param>
 	/// <param name="snippet">The full snippet text.</param>
 	/// <param name="startIndex">The inclusive start index of the range to process.</param>
 	/// <param name="endIndex">The exclusive end index of the range to process.</param>
@@ -71,6 +72,7 @@ public static class SnippetExpander
 	private static void AppendExpanded(
 		StringBuilder builder,
 		List<SnippetPlaceholder> placeholders,
+		SnippetConstructScanner scanner,
 		string snippet,
 		int startIndex,
 		int endIndex,
@@ -132,7 +134,7 @@ public static class SnippetExpander
 					continue;
 				}
 
-				int closeIndex = FindConstructEnd(snippet, contentStartIndex, endIndex, out bool hasCloseBrace);
+				int closeIndex = scanner.FindEnd(contentStartIndex, endIndex, out bool hasCloseBrace);
 
 				if (closeIndex < 0)
 				{
@@ -152,7 +154,7 @@ public static class SnippetExpander
 					continue;
 				}
 
-				if (TryExpandBracedConstruct(builder, placeholders, snippet, constructStartIndex: index, closeIndex, depth))
+				if (TryExpandBracedConstruct(builder, placeholders, scanner, snippet, constructStartIndex: index, closeIndex, depth))
 				{
 					index = closeIndex + 1;
 					continue;
@@ -274,6 +276,7 @@ public static class SnippetExpander
 	/// <summary>Expands one tabstop or default-text construct (<c>${n}</c> or <c>${n:default}</c>) whose close brace is already known.</summary>
 	/// <param name="builder">The builder receiving the visible text.</param>
 	/// <param name="placeholders">The list receiving the placeholders.</param>
+	/// <param name="scanner">The scanner that finds where each braced construct of <paramref name="snippet"/> closes.</param>
 	/// <param name="snippet">The full snippet text.</param>
 	/// <param name="constructStartIndex">The index of the construct's <c>$</c> character.</param>
 	/// <param name="closeIndex">The index of the construct's close brace.</param>
@@ -285,6 +288,7 @@ public static class SnippetExpander
 	private static bool TryExpandBracedConstruct(
 		StringBuilder builder,
 		List<SnippetPlaceholder> placeholders,
+		SnippetConstructScanner scanner,
 		string snippet,
 		int constructStartIndex,
 		int closeIndex,
@@ -319,7 +323,7 @@ public static class SnippetExpander
 		// ${n:default} - the default text may contain nested placeholders.
 		int textStart = builder.Length;
 
-		AppendExpanded(builder, placeholders, snippet, startIndex: digitEndIndex + 1, endIndex: closeIndex, depth: depth + 1);
+		AppendExpanded(builder, placeholders, scanner, snippet, startIndex: digitEndIndex + 1, endIndex: closeIndex, depth: depth + 1);
 
 		placeholders.Add(new(tabstopIndex, TextRange.FromBounds(textStart, builder.Length), null));
 		return true;
@@ -413,141 +417,6 @@ public static class SnippetExpander
 
 		choiceEndIndex = 0;
 		return false;
-	}
-
-	/// <summary>
-	/// Finds the close brace of the construct that starts at the supplied content index, skipping escaped characters, nested <c>${</c> constructs,
-	/// and well-formed choice segments (whose text may contain <c>}</c>). The scan mirrors the expansion path: a choice whose text
-	/// is not terminated by <c>|}</c>, or that contains a <c>|</c> without a following <c>}</c>, is not a construct and does not consume braces.
-	/// </summary>
-	/// <param name="snippet">The full snippet text.</param>
-	/// <param name="contentStartIndex">The index of the first construct body character.</param>
-	/// <param name="endIndex">The exclusive end of the enclosing range.</param>
-	/// <param name="hasCloseBrace">
-	/// Receives whether the scanned range contains any <c>}</c> character. When this value is <see langword="false"/>, no construct in the remainder
-	/// of the range can close, so the caller can process the remainder in one pass.
-	/// </param>
-	/// <returns>The index of the matching close brace, or <c>-1</c> when the construct is unterminated.</returns>
-	private static int FindConstructEnd(string snippet, int contentStartIndex, int endIndex, out bool hasCloseBrace)
-	{
-		int depth = 1;
-		int index = contentStartIndex;
-
-		bool sawCloseBrace = false;
-
-		while (index < endIndex)
-		{
-			char character = snippet[index];
-
-			if (SnippetSyntaxProbe.IsEscapeAt(snippet, index, endIndex))
-			{
-				if (SnippetSyntaxProbe.EscapesCloseBrace(snippet, index))
-					sawCloseBrace = true;
-
-				index += 2;
-				continue;
-			}
-
-			if (SnippetSyntaxProbe.IsBraceOpenAt(snippet, index, endIndex))
-			{
-				// A choice nested in the construct is skipped as a unit because its text may
-				// contain '}' that must not count as a close brace.
-				if (SnippetSyntaxProbe.IsChoiceHeadAt(snippet, contentStartIndex: index + 2, endIndex, out int digitEndIndex))
-				{
-					int terminatorIndex = FindChoiceTerminator(
-						snippet,
-						startIndex: digitEndIndex + 1,
-						endIndex,
-						hasCloseBrace: out bool choiceSawCloseBrace
-					);
-
-					sawCloseBrace |= choiceSawCloseBrace;
-
-					if (terminatorIndex >= 0)
-					{
-						index = terminatorIndex + 2;
-						continue;
-					}
-
-					// An unterminated choice is not a construct boundary: the '$' is plain text and
-					// scanning resumes at the '{', mirroring the expansion path so both agree on
-					// where the enclosing construct ends.
-					index++;
-					continue;
-				}
-
-				// A nested construct opens another level; a literal { is plain text.
-				depth++;
-				index += 2;
-				continue;
-			}
-
-			if (character == '}')
-			{
-				sawCloseBrace = true;
-				depth--;
-
-				if (depth == 0)
-				{
-					hasCloseBrace = sawCloseBrace;
-					return index;
-				}
-			}
-
-			index++;
-		}
-
-		hasCloseBrace = sawCloseBrace;
-		return -1;
-	}
-
-	/// <summary>
-	/// Finds the <c>|</c> of the first unescaped <c>|}</c> terminator in a choice body. The expansion path rejects a choice whose first unescaped
-	/// <c>|</c> is not followed by <c>}</c> as malformed, so this scan reports no terminator in that case as well.
-	/// </summary>
-	/// <param name="snippet">The full snippet text.</param>
-	/// <param name="startIndex">The index of the first choice character.</param>
-	/// <param name="endIndex">The exclusive end of the enclosing range.</param>
-	/// <param name="hasCloseBrace">
-	/// Receives whether the scanned range contains any <c>}</c> character, including characters that were skipped as escapes.
-	/// </param>
-	/// <returns>The index of the terminating <c>|</c>, or <c>-1</c> when the choice is unterminated.</returns>
-	private static int FindChoiceTerminator(string snippet, int startIndex, int endIndex, out bool hasCloseBrace)
-	{
-		int index = startIndex;
-		bool sawCloseBrace = false;
-
-		while (index < endIndex)
-		{
-			if (SnippetSyntaxProbe.IsEscapeAt(snippet, index, endIndex))
-			{
-				if (SnippetSyntaxProbe.EscapesCloseBrace(snippet, index))
-					sawCloseBrace = true;
-
-				index += 2;
-				continue;
-			}
-
-			if (snippet[index] == '|')
-			{
-				if (SnippetSyntaxProbe.IsChoiceTerminatorAt(snippet, index, endIndex))
-				{
-					hasCloseBrace = true;
-					return index;
-				}
-
-				hasCloseBrace = sawCloseBrace;
-				return -1;
-			}
-
-			if (snippet[index] == '}')
-				sawCloseBrace = true;
-
-			index++;
-		}
-
-		hasCloseBrace = sawCloseBrace;
-		return -1;
 	}
 
 	/// <summary>Records a zero-length tabstop at the current end of the visible text.</summary>

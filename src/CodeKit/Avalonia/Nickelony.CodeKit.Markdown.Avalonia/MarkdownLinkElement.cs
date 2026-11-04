@@ -1,3 +1,4 @@
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
@@ -11,7 +12,7 @@ namespace Nickelony.CodeKit.Markdown.Avalonia;
 /// <summary>The inline element a rendered hyperlink is shown as.</summary>
 /// <remarks>
 /// The toolkit has no inline hyperlink, so a link is an <c>InlineUIContainer</c> hosting this text block. It opens through the renderer's opener
-/// chain on a pointer press or the Enter or Space key; the renderer never opens a link on its own.
+/// chain on a pointer press, the Enter or Space key, or an invoke from assistive technology; the renderer never opens a link on its own.
 /// </remarks>
 internal sealed class MarkdownLinkElement : TextBlock
 {
@@ -75,7 +76,11 @@ internal sealed class MarkdownLinkElement : TextBlock
 		e.Handled = true;
 	}
 
-	private void Open()
+	/// <inheritdoc/>
+	protected override AutomationPeer OnCreateAutomationPeer() => new MarkdownLinkAutomationPeer(this);
+
+	/// <summary>Opens the target through the opener chain when the link has an openable one, and does nothing otherwise.</summary>
+	internal void Open()
 	{
 		if (OpenLink is not null && OpenableUri is not null)
 			OpenLink(OpenableUri);

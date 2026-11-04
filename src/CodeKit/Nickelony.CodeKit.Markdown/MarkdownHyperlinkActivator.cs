@@ -53,6 +53,6 @@ public static partial class MarkdownHyperlinkActivator
 	private static void ReportHyperlinkOpenFailure(string uri, Exception exception, MarkdownRenderOptions options)
 	{
 		if (options.Logger is { } logger)
-			LogHyperlinkOpenFailed(logger, uri, exception);
+			LogHyperlinkOpenFailed(logger, LoggedServerText.Cut(uri), exception);
 	}
 }

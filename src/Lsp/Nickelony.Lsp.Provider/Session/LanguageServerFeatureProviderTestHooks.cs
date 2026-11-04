@@ -1,6 +1,9 @@
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Groups the internal observers of the nondeterministic points in a provider's startup path and of the signals it announces.</summary>
+/// <summary>
+/// Groups the internal observers of the nondeterministic points in a provider's startup path, in the release of a request lease, and of the signals
+/// it announces.
+/// </summary>
 /// <remarks>
 /// <para>
 /// The hooks add no public surface. Production leaves every hook unset and the hook-guarded branches are skipped.
@@ -26,6 +29,16 @@ internal sealed class LanguageServerFeatureProviderTestHooks
 	/// before the decision resolves, so a test can pin each ordering of the two.
 	/// </remarks>
 	internal Action? LocalCommitObserver { get; set; }
+
+	/// <summary>
+	/// The observer invoked with the path a request release follows a moved record to, immediately before it completes the record's deferred close
+	/// there, or <see langword="null"/>.
+	/// </summary>
+	/// <remarks>
+	/// The completion joins the scheduler slot of that path as the observer returns, so an operation the observer queues for the same path runs
+	/// before it. A test uses that point to move the record once more, which no behavior-level oracle can time.
+	/// </remarks>
+	internal Action<string>? PendingCloseFollowObserver { get; set; }
 
 	/// <summary>
 	/// The observer invoked after the features reacted to a document the server now holds in its current state, or <see langword="null"/>.

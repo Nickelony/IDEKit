@@ -158,7 +158,7 @@ internal sealed class ProviderComposition
 			new DocumentSynchronizerContext(Provider: Context, Scheduler, pendingCloses, Lifecycle, notificationSender, Closer, signals, renamer)
 		);
 
-		var releaseRunner = new DocumentRequestReleaseRunner(Context, Scheduler, pendingCloses, Closer);
+		var releaseRunner = new DocumentRequestReleaseRunner(Context, Scheduler, pendingCloses, Closer, testHooks);
 
 		RequestPipeline = new DocumentRequestPipeline(Context, RequestRunner, Lifecycle, Synchronizer, releaseRunner);
 

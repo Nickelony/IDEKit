@@ -282,6 +282,95 @@ public sealed class DocumentRequestReleaseRunnerTests
 	}
 
 	[TestMethod]
+	public async Task ReleaseAsync_WhenTheRecordMovesOnAtEveryHop_FollowsItToThePathWhereTheMovesStopAndCompletesTheClose()
+	{
+		using var fixture = new SynchronizerTestHost();
+
+		string[] route = [.. Enumerable.Range(0, 9).Select(index => TestPaths.Script($"hop{index}.lua"))];
+
+		await ReleaseWhileTheRecordMovesAtEveryHopAsync(fixture, route);
+	}
+
+	[TestMethod]
+	public async Task ReleaseAsync_WhenTheRecordMovesBackAndForthBetweenTwoPaths_FollowsEveryMoveAndCompletesTheClose()
+	{
+		using var fixture = new SynchronizerTestHost();
+
+		string first = TestPaths.Script("ping.lua");
+		string second = TestPaths.Script("pong.lua");
+		string[] route = [.. Enumerable.Range(0, 9).Select(index => index % 2 == 0 ? first : second)];
+
+		await ReleaseWhileTheRecordMovesAtEveryHopAsync(fixture, route);
+	}
+
+	/// <summary>
+	/// Releases the only request lease of a record whose close is deferred while the record moves along the route: once before the release runs,
+	/// and again at each path the release follows it to, until it reaches the end of the route. Then asserts that the close completed at the end.
+	/// </summary>
+	private static async Task ReleaseWhileTheRecordMovesAtEveryHopAsync(SynchronizerTestHost fixture, string[] route)
+	{
+		string firstPath = await OpenAsync(fixture, Path.GetFileName(route[0]));
+		DocumentRequestLease requestLease = await AcquireRequestLeaseAsync(fixture, firstPath);
+
+		await DeferTheCloseAsync(fixture, firstPath);
+
+		var moves = new List<Task>();
+		int moveIndex = 0;
+
+		// The move queues in the exclusive lane before the completion of the close joins the slot of the path it leaves,
+		// so the record is already gone from that path when the completion runs.
+		void MoveToTheNextPath()
+		{
+			string from = route[moveIndex];
+			string to = route[++moveIndex];
+
+			moves.Add(
+				fixture.Scheduler.EnqueueExclusivePerDocumentAsync(
+					from,
+					to,
+
+					_ =>
+					{
+						fixture.Documents.Rename(from, to, content: "local a = 1");
+						fixture.PendingCloses.Rename(from, to);
+
+						return Task.FromResult(true);
+					},
+
+					CancellationToken.None
+				)
+			);
+		}
+
+		fixture.TestHooks.PendingCloseFollowObserver = _ =>
+		{
+			if (moveIndex < route.Length - 1)
+				MoveToTheNextPath();
+		};
+
+		var holdSlot = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+		Task<bool> blocker = fixture.Scheduler.EnqueuePerDocumentAsync(firstPath, _ => holdSlot.Task, CancellationToken.None);
+
+		// The first move and the release queue behind the blocker in the first path's slot, so the release starts from the first path and runs
+		// after the move.
+		MoveToTheNextPath();
+
+		Task release = fixture.ReleaseRunner.ReleaseAsync(requestLease, CancellationToken.None);
+
+		holdSlot.TrySetResult(true);
+
+		await blocker.WaitAsync(s_waitTimeout);
+		await release.WaitAsync(s_waitTimeout);
+		await Task.WhenAll(moves).WaitAsync(s_waitTimeout);
+
+		// The record ended at the last path of the route, so a release that stopped following earlier leaves the marker and the record at the
+		// path where it stopped.
+		Assert.IsFalse(route.Any(fixture.PendingCloses.IsPending), "A close is still pending on a path the record moved through.");
+		Assert.IsFalse(route.Any(fixture.Documents.IsTrackedNormalized), "The record is still tracked on a path it moved through.");
+		Assert.Contains($"invalidated:{Path.GetFileName(route[^1])}", fixture.Signals);
+	}
+
+	[TestMethod]
 	public async Task ReleaseAsync_WhileTheClientIsNotReady_ClosesTheRecordWithoutSendingTheClose()
 	{
 		using var fixture = new SynchronizerTestHost();
