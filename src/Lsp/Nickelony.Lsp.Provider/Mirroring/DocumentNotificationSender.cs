@@ -5,10 +5,14 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Sends the open, change, close, or save notification that a document-synchronization directive stands for.</summary>
 /// <remarks>
 /// <para>
-/// A session that negotiated <see cref="TextDocumentSyncKind.None"/> still receives the open and the close: the server holds the document so requests
-/// that do not depend on incremental synchronization can be served against it, and only the change is skipped because it cannot be expressed
-/// without a synchronization mode. The first skipped change of a connection generation is logged at warning level and the later ones at debug level,
-/// so a session without a mode does not emit one warning per keystroke.
+/// The open and the close follow the <c>openClose</c> option of <c>textDocumentSync</c> alone: a server that asked for neither receives neither and
+/// answers requests for the document by its URI, and a server whose capabilities do not say receives both, whatever its synchronization mode. The
+/// change follows the synchronization mode alone, as it does in vscode-languageclient, so a server that asked for changes but not for the open
+/// receives changes for a document it was never told about.
+/// </para>
+/// <para>
+/// A change that the synchronization mode cannot express is skipped. The first skipped change of a connection generation is logged at warning level
+/// and the later ones at debug level, so a session without a mode does not emit one warning per keystroke.
 /// </para>
 /// <para>
 /// A save reaches only a server that asked for it through the <c>save</c> option of <c>textDocumentSync</c>, and it carries the text only when
@@ -34,6 +38,9 @@ internal sealed class DocumentNotificationSender
 		_languageId = languageId;
 	}
 
+	/// <summary>Indicates whether the server receives the open and the close notifications: it does unless it asked for neither.</summary>
+	internal bool SendsOpenAndClose => _client is null || _client.NegotiatedCapabilities.OpenClose != false;
+
 	/// <summary>
 	/// Sends the open, change, close, or save notification for one synchronization directive; a change for a session without a negotiated
 	/// synchronization mode is skipped and logged.
@@ -42,7 +49,7 @@ internal sealed class DocumentNotificationSender
 	/// <param name="cancellationToken">A token that can cancel the send.</param>
 	/// <returns>
 	/// <see langword="true"/> when a notification was delivered; otherwise, <see langword="false"/> (no client is configured, a change
-	/// cannot be expressed by the negotiated synchronization mode, or the server asked for no save).
+	/// cannot be expressed by the negotiated synchronization mode, or the server asked for no save or for no open and close).
 	/// </returns>
 	internal async Task<bool> SendAsync(DocumentSynchronizationDirective request, CancellationToken cancellationToken)
 	{
@@ -51,6 +58,9 @@ internal sealed class DocumentNotificationSender
 
 		if (request.Kind == DocumentSynchronizationKind.Close)
 		{
+			if (!SendsOpenAndClose)
+				return false;
+
 			await _client
 				.SendNotificationAsync(
 					LspMethodNames.DidClose,
@@ -64,6 +74,9 @@ internal sealed class DocumentNotificationSender
 
 		if (request.Kind == DocumentSynchronizationKind.Open)
 		{
+			if (!SendsOpenAndClose)
+				return false;
+
 			await _client
 				.SendNotificationAsync(
 					LspMethodNames.DidOpen,

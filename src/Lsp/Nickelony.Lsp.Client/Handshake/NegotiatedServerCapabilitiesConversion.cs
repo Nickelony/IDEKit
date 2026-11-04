@@ -76,6 +76,7 @@ internal static class NegotiatedServerCapabilitiesConversion
 		return new NegotiatedServerCapabilities
 		{
 			TextDocumentSyncKind = capabilities.TextDocumentSync?.Kind ?? TextDocumentSyncKind.None,
+			OpenClose = capabilities.TextDocumentSync?.OpenClose,
 			SupportsDidSave = save is not null,
 			DidSaveIncludesText = save?.IncludeText == true,
 			SemanticTokenTypes = semanticTokenTypes,

@@ -655,9 +655,15 @@ re-mark that can follow it are two calls, so a caller runs them inside the docum
 
 `DocumentNotificationSender` turns a synchronization directive into `textDocument/didOpen`, `didChange` or
 `didClose`. A change carries the computed range under incremental synchronization, and the whole content under
-full synchronization or without a range. A session that negotiated no synchronization mode still gets the open
-and the close, and its changes are skipped: the first skipped change of a connection generation logs a warning,
-and the later ones log at debug level, so the session does not log one warning per keystroke.
+full synchronization or without a range. A session that negotiated no synchronization mode has its changes
+skipped: the first skipped change of a connection generation logs a warning, and the later ones log at debug
+level, so the session does not log one warning per keystroke.
+
+The open and the close follow the `openClose` option alone. The converter reads the number form of
+`textDocumentSync` as `false` for `None` and `true` for the other kinds, reads the object form as `false` when
+the member is absent, and leaves the option unset for a server that advertises no `textDocumentSync`. The sender
+skips both notifications only for an explicit `false`. An open that the sender skips still starts the refresh of
+the document, because the server answers requests by its URI.
 
 A start that finds the client not ready calls `DocumentTracker.PrepareForRestart`, which marks every
 tracked record closed. Only records with an open lease are replayed, in the tracker's enumeration order, which

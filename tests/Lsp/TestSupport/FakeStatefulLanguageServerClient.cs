@@ -128,6 +128,9 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	/// </summary>
 	public TextDocumentSyncKind TextDocumentSyncKind { get; set; } = TextDocumentSyncKind.Incremental;
 
+	/// <summary>Whether the published capabilities say that the server asked for open and close notifications, or <see langword="null"/> for no statement.</summary>
+	public bool? OpenClose { get; set; }
+
 	/// <summary>Whether the published capabilities say that the server asked for <c>textDocument/didSave</c>.</summary>
 	public bool SupportsDidSave { get; set; }
 
@@ -162,6 +165,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 			? new()
 			{
 				TextDocumentSyncKind = TextDocumentSyncKind,
+				OpenClose = OpenClose,
 				SupportsDidSave = SupportsDidSave,
 				DidSaveIncludesText = DidSaveIncludesText,
 				SemanticTokenTypes = SemanticTokenTypes,
@@ -208,6 +212,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	public string? ThrowIOExceptionOnNextRequestMethod { get; set; }
 	public string? ThrowInvalidOperationOnNextRequestMethod { get; set; }
 	public bool ThrowIOExceptionOnNextDidChange { get; set; }
+	public bool ThrowIOExceptionOnNextDidSave { get; set; }
 	public bool ThrowInvalidOperationOnNextWatchedFilesNotification { get; set; }
 	public bool ThrowIOExceptionOnNextWatchedFilesNotification { get; set; }
 	public bool ThrowIOExceptionAfterWatchedFilesNotificationGateRelease { get; set; }
@@ -311,6 +316,15 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 
 			if (changeNotificationGate is not null)
 				return changeNotificationGate.Task;
+		}
+
+		if (method == "textDocument/didSave" && ThrowIOExceptionOnNextDidSave)
+		{
+			ThrowIOExceptionOnNextDidSave = false;
+
+			// A real write failure detaches the connection before surfacing, so the fake drops its session first.
+			DetachConnection(raiseUnavailable: false);
+			throw new IOException("Simulated didSave connection failure.");
 		}
 
 		if (method == "workspace/didChangeWatchedFiles" && ThrowIOExceptionOnNextWatchedFilesNotification)

@@ -848,6 +848,8 @@ Nickelony.Lsp.Protocol.TextDocumentSyncCapability.Deconstruct(out Nickelony.Lsp.
 Nickelony.Lsp.Protocol.TextDocumentSyncCapability.Equals(Nickelony.Lsp.Protocol.TextDocumentSyncCapability other) -> bool
 Nickelony.Lsp.Protocol.TextDocumentSyncCapability.Kind.get -> Nickelony.Lsp.Protocol.TextDocumentSyncKind
 Nickelony.Lsp.Protocol.TextDocumentSyncCapability.Kind.init -> void
+Nickelony.Lsp.Protocol.TextDocumentSyncCapability.OpenClose.get -> bool?
+Nickelony.Lsp.Protocol.TextDocumentSyncCapability.OpenClose.init -> void
 Nickelony.Lsp.Protocol.TextDocumentSyncCapability.Save.get -> Nickelony.Lsp.Protocol.SaveOptionsPayload?
 Nickelony.Lsp.Protocol.TextDocumentSyncCapability.Save.init -> void
 Nickelony.Lsp.Protocol.TextDocumentSyncCapability.TextDocumentSyncCapability() -> void

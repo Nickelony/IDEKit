@@ -112,6 +112,8 @@ Nickelony.Lsp.Client.NegotiatedServerCapabilities.Equals(Nickelony.Lsp.Client.Ne
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.ExecuteCommands.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.ExecuteCommands.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.NegotiatedServerCapabilities() -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.OpenClose.get -> bool?
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.OpenClose.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SemanticTokenModifiers.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SemanticTokenModifiers.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SemanticTokenTypes.get -> System.Collections.Generic.IReadOnlyList<string!>!

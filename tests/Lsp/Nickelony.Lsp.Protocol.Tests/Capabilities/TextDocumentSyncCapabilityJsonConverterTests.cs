@@ -30,6 +30,34 @@ public sealed class TextDocumentSyncCapabilityJsonConverterTests
 		Assert.AreEqual(expectedJson, WireJsonTestHelpers.Serialize(new TextDocumentSyncCapability(kind)));
 
 	[TestMethod]
+	[DataRow("0", false, DisplayName = "The number 0 asks for no documents at all")]
+	[DataRow("1", true, DisplayName = "The number 1")]
+	[DataRow("2", true, DisplayName = "The number 2")]
+	[DataRow("3", null, DisplayName = "A number past the known kinds")]
+	[DataRow("-1", null, DisplayName = "A negative number")]
+	[DataRow("1.5", null, DisplayName = "A number that is not an integer")]
+	[DataRow("""{ "change": 2, "openClose": true }""", true, DisplayName = "An options object that asks for the open and close")]
+	[DataRow("""{ "change": 2, "openClose": false }""", false, DisplayName = "An options object that declines the open and close")]
+	[DataRow("""{ "change": 2 }""", false, DisplayName = "An options object that leaves the member out")]
+	[DataRow("{}", false, DisplayName = "An options object without members")]
+	[DataRow("""{ "change": 2, "openClose": null }""", false, DisplayName = "An openClose member of null")]
+	[DataRow("""{ "change": 2, "openClose": 1 }""", false, DisplayName = "An openClose member that is a number")]
+	[DataRow("""{ "change": 2, "openClose": "true" }""", false, DisplayName = "An openClose member that is a string")]
+	[DataRow("true", null, DisplayName = "A boolean")]
+	[DataRow("\"full\"", null, DisplayName = "A string")]
+	[DataRow("[1]", null, DisplayName = "An array")]
+	public void Read_ReadsTheOpenAndCloseFlagFromTheAdvertisedShape(string json, bool? expectedOpenClose) =>
+		Assert.AreEqual<bool?>(expectedOpenClose, WireJsonTestHelpers.Deserialize<TextDocumentSyncCapability>(json).OpenClose);
+
+	[TestMethod]
+	public void Read_CapabilitiesWithoutTextDocumentSync_LeaveTheCapabilityNull()
+	{
+		ServerCapabilities capabilities = WireJsonTestHelpers.Deserialize<ServerCapabilities>("""{ "hoverProvider": true }""");
+
+		Assert.IsNull(capabilities.TextDocumentSync);
+	}
+
+	[TestMethod]
 	[DataRow("2", DisplayName = "The number form")]
 	[DataRow("""{ "change": 2 }""", DisplayName = "An options object without a save member")]
 	[DataRow("""{ "change": 2, "save": false }""", DisplayName = "A save member of false")]
@@ -79,9 +107,56 @@ public sealed class TextDocumentSyncCapabilityJsonConverterTests
 	[TestMethod]
 	public void Write_ThenRead_RoundTripsTheSaveRequest()
 	{
-		var capability = new TextDocumentSyncCapability(TextDocumentSyncKind.Full) { Save = new SaveOptionsPayload { IncludeText = true } };
+		var capability = new TextDocumentSyncCapability(TextDocumentSyncKind.Full)
+		{
+			OpenClose = true,
+			Save = new SaveOptionsPayload { IncludeText = true },
+		};
 
 		Assert.AreEqual(capability, WireJsonTestHelpers.Deserialize<TextDocumentSyncCapability>(WireJsonTestHelpers.Serialize(capability)));
+	}
+
+	[TestMethod]
+	[DataRow(TextDocumentSyncKind.Incremental, true, "2")]
+	[DataRow(TextDocumentSyncKind.None, false, "0")]
+	[DataRow(TextDocumentSyncKind.Incremental, false, """{"change":2,"openClose":false}""")]
+	[DataRow(TextDocumentSyncKind.None, true, """{"change":0,"openClose":true}""")]
+	public void Write_AnOpenAndCloseFlag_UsesTheNumberFormOnlyWhenTheNumberSaysIt(TextDocumentSyncKind kind, bool openClose, string expectedJson) =>
+		Assert.AreEqual(expectedJson, WireJsonTestHelpers.Serialize(new TextDocumentSyncCapability(kind) { OpenClose = openClose }));
+
+	[TestMethod]
+	[DataRow(true, """{"change":2,"openClose":true,"save":{"includeText":false}}""")]
+	[DataRow(false, """{"change":2,"openClose":false,"save":{"includeText":false}}""")]
+	public void Write_AnOpenAndCloseFlagWithASaveRequest_WritesBothMembers(bool openClose, string expectedJson) =>
+		Assert.AreEqual(
+			expectedJson,
+			WireJsonTestHelpers.Serialize(
+				new TextDocumentSyncCapability(TextDocumentSyncKind.Incremental) { OpenClose = openClose, Save = new SaveOptionsPayload() }
+			)
+		);
+
+	[TestMethod]
+	[DataRow(TextDocumentSyncKind.Incremental, true)]
+	[DataRow(TextDocumentSyncKind.Incremental, false)]
+	[DataRow(TextDocumentSyncKind.Full, true)]
+	[DataRow(TextDocumentSyncKind.None, false)]
+	[DataRow(TextDocumentSyncKind.None, true)]
+	public void Write_ThenRead_RoundTripsTheOpenAndCloseFlag(TextDocumentSyncKind kind, bool openClose)
+	{
+		var capability = new TextDocumentSyncCapability(kind) { OpenClose = openClose };
+
+		Assert.AreEqual(capability, WireJsonTestHelpers.Deserialize<TextDocumentSyncCapability>(WireJsonTestHelpers.Serialize(capability)));
+	}
+
+	[TestMethod]
+	public void Write_ASaveRequestThatLeavesTheOpenAndCloseFlagUnset_ReadsBackAsDeclined()
+	{
+		var capability = new TextDocumentSyncCapability(TextDocumentSyncKind.Incremental) { Save = new SaveOptionsPayload() };
+
+		string json = WireJsonTestHelpers.Serialize(capability);
+
+		Assert.AreEqual("""{"change":2,"save":{"includeText":false}}""", json);
+		Assert.AreEqual<bool?>(false, WireJsonTestHelpers.Deserialize<TextDocumentSyncCapability>(json).OpenClose);
 	}
 
 	[TestMethod]

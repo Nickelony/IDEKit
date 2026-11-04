@@ -90,6 +90,25 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 	}
 
 	[TestMethod]
+	[DataRow("""{ "textDocumentSync": 2 }""", true, DisplayName = "A number form that synchronizes documents")]
+	[DataRow("""{ "textDocumentSync": 0 }""", false, DisplayName = "The number form of no synchronization")]
+	[DataRow("""{ "textDocumentSync": { "change": 2, "openClose": true } }""", true, DisplayName = "An object that asks for the open and close")]
+	[DataRow("""{ "textDocumentSync": { "change": 2, "openClose": false } }""", false, DisplayName = "An object that declines the open and close")]
+	[DataRow("""{ "textDocumentSync": { "change": 2 } }""", false, DisplayName = "An object that leaves the member out")]
+	[DataRow("""{ "textDocumentSync": { "change": 0, "openClose": true } }""", true, DisplayName = "An open and close without changes")]
+	[DataRow("{ }", null, DisplayName = "No text synchronization at all")]
+	[DataRow("""{ "textDocumentSync": 3 }""", null, DisplayName = "A number that is no known kind")]
+	public void FromInitializeResponse_TheOpenCloseOption_SetsTheOpenCloseFlag(string capabilitiesJson, bool? expectedOpenClose)
+	{
+		NegotiatedServerCapabilities negotiated = NegotiatedServerCapabilitiesConversion.FromInitializeResponse(
+			Response(capabilitiesJson),
+			requireTextDocumentSynchronization: false
+		);
+
+		Assert.AreEqual<bool?>(expectedOpenClose, negotiated.OpenClose);
+	}
+
+	[TestMethod]
 	public void FromInitializeResponse_NoTextSynchronization_AsksForNoSave()
 	{
 		NegotiatedServerCapabilities negotiated = NegotiatedServerCapabilitiesConversion.FromInitializeResponse(

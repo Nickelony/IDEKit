@@ -7,6 +7,20 @@ namespace Nickelony.Lsp.Protocol;
 [JsonConverter(typeof(TextDocumentSyncCapabilityJsonConverter))]
 public readonly record struct TextDocumentSyncCapability(TextDocumentSyncKind Kind)
 {
+	/// <summary>
+	/// Whether the server asked for <c>textDocument/didOpen</c> and <c>textDocument/didClose</c>, or <see langword="null"/> when the capability
+	/// does not say.
+	/// </summary>
+	/// <remarks>
+	/// The number form reads as <see langword="true"/> for <see cref="TextDocumentSyncKind.Full"/> and <see cref="TextDocumentSyncKind.Incremental"/>
+	/// and as <see langword="false"/> for <see cref="TextDocumentSyncKind.None"/>. The object form reads its <c>openClose</c> member, and a member
+	/// that is absent or not <see langword="true"/> reads as <see langword="false"/>, because the specification sends no open and close then. A
+	/// number the reader does not recognize and a shape that is neither a number nor an object read as <see langword="null"/>. Writing uses the
+	/// number form when the capability asks for no save and the number says what the member says. The object form writes the member only when it is
+	/// not <see langword="null"/>, so a reader takes an object that left it unset as <see langword="false"/>.
+	/// </remarks>
+	public bool? OpenClose { get; init; }
+
 	/// <summary>What the server asked for in its <c>save</c> option, or <see langword="null"/> when it asked for no <c>textDocument/didSave</c>.</summary>
 	/// <remarks>
 	/// The wire accepts a boolean or an options object; both forms read as a value here, and <c>false</c> reads as <see langword="null"/>.

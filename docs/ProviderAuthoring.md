@@ -264,6 +264,12 @@ host's update with the same text then has nothing to send, and the request's tem
 host did not open refreshes nothing. A change that the negotiated synchronization mode cannot express skips
 the send and the refresh, because the server's copy still describes the previous content.
 
+The open and the close follow the `openClose` option of `textDocumentSync` alone. A server that asked for neither
+gets neither, and its requests still carry the document's URI; an open that is not sent still starts the refresh.
+The change follows the negotiated `TextDocumentSyncKind` alone, as it does in vscode-languageclient, so a server that
+asked for changes without the open gets changes for a document it was never told about. A server whose capabilities
+do not say, such as one that advertises no `textDocumentSync`, gets both the open and the close.
+
 An open, a restart replay and a rename start their refresh at once. A change holds it until
 `LanguageServerFeatureProviderOptions.RefreshDebounceDelay` passes without a later change, so a burst of edits
 starts one request per feature, and the `didChange` notifications themselves never wait. The

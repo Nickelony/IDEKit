@@ -215,6 +215,97 @@ public sealed class DocumentNotificationSenderTests
 	}
 
 	[TestMethod]
+	[DataRow(null, true, DisplayName = "A server whose capabilities do not say")]
+	[DataRow(true, true, DisplayName = "A server that asked for the open and close")]
+	[DataRow(false, false, DisplayName = "A server that declined the open and close")]
+	public void SendsOpenAndClose_FollowsTheOpenCloseOption(bool? openClose, bool expected)
+	{
+		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1, OpenClose = openClose };
+
+		Assert.AreEqual(expected, CreateSender(client).SendsOpenAndClose);
+	}
+
+	[TestMethod]
+	public void SendsOpenAndClose_WithoutAClient_IsTrue() => Assert.IsTrue(CreateSender(client: null).SendsOpenAndClose);
+
+	[TestMethod]
+	[DataRow(TextDocumentSyncKind.Incremental)]
+	[DataRow(TextDocumentSyncKind.Full)]
+	[DataRow(TextDocumentSyncKind.None)]
+	public async Task SendAsync_ForAnOpenAndACloseTheServerDeclined_SendsNothing(TextDocumentSyncKind kind)
+	{
+		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1, TextDocumentSyncKind = kind, OpenClose = false };
+
+		DocumentNotificationSender sender = CreateSender(client);
+		DocumentSnapshot document = CreateDocument();
+
+		Assert.IsFalse(
+			await sender.SendAsync(new DocumentSynchronizationDirective(DocumentSynchronizationKind.Open, document), CancellationToken.None)
+		);
+
+		Assert.IsFalse(
+			await sender.SendAsync(new DocumentSynchronizationDirective(DocumentSynchronizationKind.Close, document), CancellationToken.None)
+		);
+
+		Assert.IsEmpty(client.GetSentMethodNames());
+	}
+
+	[TestMethod]
+	[DataRow(TextDocumentSyncKind.Incremental)]
+	[DataRow(TextDocumentSyncKind.None)]
+	public async Task SendAsync_ForAnOpenAndACloseTheServerAskedFor_SendsThemWhateverTheSynchronizationMode(TextDocumentSyncKind kind)
+	{
+		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1, TextDocumentSyncKind = kind, OpenClose = true };
+
+		DocumentNotificationSender sender = CreateSender(client);
+		DocumentSnapshot document = CreateDocument();
+
+		Assert.IsTrue(
+			await sender.SendAsync(new DocumentSynchronizationDirective(DocumentSynchronizationKind.Open, document), CancellationToken.None)
+		);
+
+		Assert.IsTrue(
+			await sender.SendAsync(new DocumentSynchronizationDirective(DocumentSynchronizationKind.Close, document), CancellationToken.None)
+		);
+
+		Assert.AreSequenceEqual(["textDocument/didOpen", "textDocument/didClose"], client.GetSentMethodNames());
+	}
+
+	[TestMethod]
+	[DataRow(TextDocumentSyncKind.Incremental)]
+	[DataRow(TextDocumentSyncKind.Full)]
+	public async Task SendAsync_ForAChangeAndASaveToAServerThatDeclinedTheOpenAndClose_SendsThemAnyway(TextDocumentSyncKind kind)
+	{
+		using var client = new FakeLanguageServerClient
+		{
+			ConnectionGeneration = 1,
+			TextDocumentSyncKind = kind,
+			OpenClose = false,
+			SupportsDidSave = true,
+		};
+
+		DocumentNotificationSender sender = CreateSender(client);
+		DocumentSnapshot document = CreateDocument("local a = 2", version: 2);
+
+		Assert.IsTrue(await SendChangeAsync(sender, document));
+
+		Assert.IsTrue(
+			await sender.SendAsync(new DocumentSynchronizationDirective(DocumentSynchronizationKind.Save, document), CancellationToken.None)
+		);
+
+		Assert.AreSequenceEqual(["textDocument/didChange", "textDocument/didSave"], client.GetSentMethodNames());
+	}
+
+	[TestMethod]
+	public async Task SendAsync_ForAChangeToAServerWithoutASynchronizationModeThatDeclinedTheOpenAndClose_SkipsIt()
+	{
+		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1, TextDocumentSyncKind = TextDocumentSyncKind.None, OpenClose = false };
+
+		Assert.IsFalse(await SendChangeAsync(CreateSender(client), CreateDocument()));
+		Assert.IsEmpty(client.GetSentMethodNames());
+	}
+
+	[TestMethod]
 	public async Task SendAsync_ForSkippedChanges_WarnsOncePerConnectionGeneration()
 	{
 		using var logger = new RecordingLogger();

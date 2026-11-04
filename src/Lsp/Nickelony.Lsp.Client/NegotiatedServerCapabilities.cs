@@ -16,7 +16,10 @@ namespace Nickelony.Lsp.Client;
 /// </remarks>
 public sealed record NegotiatedServerCapabilities
 {
-	/// <summary>The snapshot of a client with no negotiated session: every flag is <see langword="false"/> and the legend is empty.</summary>
+	/// <summary>
+	/// The snapshot of a client with no negotiated session: every flag is <see langword="false"/>, <see cref="OpenClose"/> is
+	/// <see langword="null"/>, and the legend is empty.
+	/// </summary>
 	public static NegotiatedServerCapabilities None { get; } = new();
 
 	/// <summary>The text-document synchronization mode the server negotiated.</summary>
@@ -25,6 +28,18 @@ public sealed record NegotiatedServerCapabilities
 	/// only when <see cref="LanguageServerClientOptions.RequireTextDocumentSynchronization"/> is <see langword="false"/>.
 	/// </remarks>
 	public TextDocumentSyncKind TextDocumentSyncKind { get; init; }
+
+	/// <summary>
+	/// Whether the server asked for <c>textDocument/didOpen</c> and <c>textDocument/didClose</c>, or <see langword="null"/> when its capabilities
+	/// do not say.
+	/// </summary>
+	/// <remarks>
+	/// <see langword="false"/> means the server asked for neither, so the Provider sends neither and answers requests for the document by its URI.
+	/// A server that advertises no <c>textDocumentSync</c> reads <see langword="null"/>, as does a snapshot without a session and a snapshot that a
+	/// host or a test double builds without setting the member, and the Provider sends both then. The change notification follows
+	/// <see cref="TextDocumentSyncKind"/> alone.
+	/// </remarks>
+	public bool? OpenClose { get; init; }
 
 	/// <summary>Indicates whether the server asked for <c>textDocument/didSave</c> notifications through the <c>save</c> option of <c>textDocumentSync</c>.</summary>
 	public bool SupportsDidSave { get; init; }

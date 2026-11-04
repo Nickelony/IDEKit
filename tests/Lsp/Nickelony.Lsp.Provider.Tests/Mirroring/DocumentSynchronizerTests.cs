@@ -97,6 +97,84 @@ public sealed class DocumentSynchronizerTests
 	}
 
 	[TestMethod]
+	public async Task Open_AServerThatDeclinedTheOpenAndClose_SendsNothingAndStillSignalsTheOpen()
+	{
+		using var client = new FakeLanguageServerClient { IsReady = false, OpenClose = false };
+		using var fixture = new SynchronizerTestHost(client);
+
+		string filePath = TestPaths.Script("a.lua");
+
+		fixture.Synchronizer.Open(filePath, "local a = 1");
+
+		// The signal is the barrier that proves the open ran: the server answers requests for the document by its URI, so the features refresh.
+		Assert.IsTrue(await WaitForSignalAsync(fixture, "synchronized:a.lua:v1"));
+		Assert.IsEmpty(client.GetSentMethodNames());
+		Assert.AreSequenceEqual([DocumentSynchronizationKind.Open], fixture.SynchronizedKinds);
+		Assert.IsTrue(fixture.Documents.IsTrackedNormalized(filePath));
+	}
+
+	[TestMethod]
+	public async Task Update_AServerThatDeclinedTheOpenAndClose_SendsTheChangeAndSignalsIt()
+	{
+		using var client = new FakeLanguageServerClient { IsReady = false, OpenClose = false };
+		using var fixture = new SynchronizerTestHost(client);
+
+		string filePath = TestPaths.Script("a.lua");
+
+		fixture.Synchronizer.Open(filePath, "local a = 1");
+		Assert.IsTrue(await WaitForSignalAsync(fixture, "synchronized:a.lua:v1"));
+
+		fixture.Synchronizer.Update(filePath, "local a = 2");
+
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didChange", 1, s_waitTimeout));
+		Assert.IsTrue(await WaitForSignalAsync(fixture, "synchronized:a.lua:v2"));
+		Assert.AreSequenceEqual(["textDocument/didChange"], client.GetSentMethodNames());
+		Assert.AreSequenceEqual([DocumentSynchronizationKind.Open, DocumentSynchronizationKind.Change], fixture.SynchronizedKinds);
+	}
+
+	[TestMethod]
+	public async Task Close_AServerThatDeclinedTheOpenAndClose_SendsNothingAndSignalsTheDocumentInvalidated()
+	{
+		using var client = new FakeLanguageServerClient { IsReady = false, OpenClose = false };
+		using var fixture = new SynchronizerTestHost(client);
+
+		string filePath = TestPaths.Script("a.lua");
+
+		fixture.Synchronizer.Open(filePath, "local a = 1");
+		Assert.IsTrue(await WaitForSignalAsync(fixture, "synchronized:a.lua:v1"));
+
+		fixture.Synchronizer.Close(filePath);
+
+		Assert.IsTrue(await WaitForSignalAsync(fixture, "invalidated:a.lua"));
+		Assert.IsEmpty(client.GetSentMethodNames());
+		Assert.IsFalse(fixture.Documents.IsTrackedNormalized(filePath));
+	}
+
+	[TestMethod]
+	[DataRow(false, DisplayName = "A failed write")]
+	[DataRow(true, DisplayName = "A disposal race")]
+	public async Task Save_WhenTheSendFails_MarksTheConnectionUnavailable(bool disposalRace)
+	{
+		using var client = new FakeLanguageServerClient { IsReady = false, SupportsDidSave = true };
+		using var fixture = new SynchronizerTestHost(client);
+
+		string filePath = TestPaths.Script("a.lua");
+
+		fixture.Synchronizer.Open(filePath, "local a = 1");
+		Assert.IsTrue(await WaitForSignalAsync(fixture, "synchronized:a.lua:v1"));
+		Assert.IsTrue(fixture.Lifecycle.IsConnectionReady);
+
+		client.SendNotificationHandler = (method, _, _) =>
+			string.Equals(method, "textDocument/didSave", StringComparison.Ordinal)
+				? Task.FromException(disposalRace ? new ObjectDisposedException("client") : new IOException("The connection closed."))
+				: Task.CompletedTask;
+
+		fixture.Synchronizer.Save(filePath);
+
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => !fixture.Lifecycle.IsConnectionReady, s_waitTimeout));
+	}
+
+	[TestMethod]
 	public async Task Rename_InvalidatesBothPathsThenSignalsTheRename()
 	{
 		using var fixture = new SynchronizerTestHost();

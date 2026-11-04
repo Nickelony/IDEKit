@@ -332,24 +332,21 @@ between incremental delivery and batching.
 
 Done when a profile of a 10k-diagnostic burst decides between incremental delivery and batching.
 
-### CLIENT-18 - `textDocumentSync` options modeling
+### CLIENT-18 - `willSave` and `willSaveWaitUntil` modeling
 **P3 · feature**
 
-`openClose`, `willSave` and `willSaveWaitUntil` are parsed away: the Provider sends `didOpen` and `didClose` whatever
-`openClose` says, and it sends no `willSave` notification and no `willSaveWaitUntil` request. Implement when a server
-actually depends on one of them; the gap is listed in the limitation list of `docs/ClientGuide.md`. The `save` option is
-modeled, and `IDocumentSynchronizationTarget.SaveDocument` carries the save to the Provider.
+`willSave` and `willSaveWaitUntil` are parsed away: the Provider sends no `willSave` notification and no
+`willSaveWaitUntil` request. Implement when a server actually depends on one of them; the gap is listed in the limitation
+list of `docs/ClientGuide.md`. The `save` and `openClose` options are modeled, and `IDocumentSynchronizationTarget.SaveDocument`
+carries the save to the Provider.
 
-`willSave` and `willSaveWaitUntil` need a host to say that a document is about to be written, and `willSaveWaitUntil`
-answers edits that the host applies first. Each arrives as a default member of `IDocumentSynchronizationTarget` or on a
-sibling interface, so an existing implementer compiles unchanged.
+Both need a host to say that a document is about to be written, and `willSaveWaitUntil` answers edits that the host applies
+first. Each arrives as a default member of `IDocumentSynchronizationTarget` or on a sibling interface, so an existing
+implementer compiles unchanged. The options that ask for them arrive as init-only members of `TextDocumentSyncCapability`
+and `NegotiatedServerCapabilities`.
 
-`docs/ClientGuide.md` states that the Provider sends `didOpen` and `didClose` even when `openClose` is `false`, so honoring
-the flag is an init-only option of `LanguageServerFeatureProviderOptions` whose default keeps sending them.
-
-Done when a provider with the option sends no `didOpen` or `didClose` to a server that sets `openClose` to `false` and one
-without it sends both, and a host that reports a document about to be written sends `willSave` and applies the edits that
-`willSaveWaitUntil` answers, each covered by a client test.
+Done when a host that reports a document about to be written sends `willSave` and applies the edits that `willSaveWaitUntil`
+answers, each covered by a client test.
 
 ### CLIENT-25 - Semantic-token deltas
 **P3 · feature**

@@ -65,6 +65,32 @@ public sealed class DocumentRenameCoordinatorTests
 	}
 
 	[TestMethod]
+	public async Task RenameAsync_ForAServerThatDeclinedTheOpenAndClose_MovesTheRecordAndSendsNeitherNotification()
+	{
+		string oldPath = TestPaths.Script("old.lua");
+		string newPath = TestPaths.Script("new.lua");
+
+		using var client = new FakeLanguageServerClient { IsReady = false, OpenClose = false };
+		using var fixture = new SynchronizerTestHost(client);
+
+		fixture.Synchronizer.Open(oldPath, "local a = 1");
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => fixture.Signals.Contains("synchronized:old.lua:v1"), s_waitTimeout));
+
+		Assert.IsTrue(
+			await fixture.Renamer.RenameAsync(
+				oldFilePath: oldPath,
+				newFilePath: newPath,
+				content: "local a = 1",
+				cancellationToken: CancellationToken.None
+			)
+		);
+
+		Assert.IsEmpty(client.GetSentMethodNames());
+		Assert.IsFalse(fixture.Documents.IsTrackedNormalized(oldPath));
+		Assert.IsTrue(fixture.Documents.IsTrackedNormalized(newPath));
+	}
+
+	[TestMethod]
 	public async Task RenameAsync_InvalidatesBothPathsThenSignalsTheMoveWithoutARefreshForUnchangedContent()
 	{
 		string oldPath = TestPaths.Script("old.lua");

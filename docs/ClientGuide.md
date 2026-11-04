@@ -77,6 +77,9 @@ After `initialize` completes, the client publishes one immutable capability snap
 through `ILanguageServerClient.NegotiatedCapabilities`. It carries:
 
 - `TextDocumentSyncKind`, `SemanticTokenTypes`, and `SemanticTokenModifiers`.
+- `OpenClose`, which reads the `openClose` option of `textDocumentSync`: it is `false` when the server asked for no
+  `textDocument/didOpen` and `didClose`, which includes an options object that leaves the member out and the number
+  `0`, and `null` when the capabilities do not say, as for a server that advertises no `textDocumentSync`.
 - `SupportsDidSave` and `DidSaveIncludesText`, which read the `save` option of `textDocumentSync`: the server asks for
   `textDocument/didSave` with `true` or an options object, and for the saved text with `includeText`.
 - A `Supports*` flag per negotiated request, documented on the snapshot type with the request it covers.
@@ -314,10 +317,10 @@ A malformed protocol payload follows a per-feature tolerance policy:
   capability object already has it (see [Capability negotiation](#capability-negotiation)).
 - **`window/showDocument` and `telemetry/event` have no hook.** The client logs the telemetry event at debug level and
   does not handle `window/showDocument`, which a server then sees as an unknown method.
-- **The `textDocumentSync` options `openClose`, `willSave`, and `willSaveWaitUntil` are not modeled.** The
-  client sends no document notification itself: `Nickelony.Lsp.Provider` sends `didOpen`/`didClose`
-  even when the server advertises `openClose: false`, and it sends no `willSave` notification and no
-  `willSaveWaitUntil` request. It sends `didSave` only for a server that asks for it through `save`.
+- **The `textDocumentSync` options `willSave` and `willSaveWaitUntil` are not modeled.** The client sends no
+  document notification itself: `Nickelony.Lsp.Provider` sends no `willSave` notification and no
+  `willSaveWaitUntil` request. It sends `didOpen`/`didClose` unless the server's `openClose` option is `false`, and
+  `didSave` only for a server that asks for it through `save`.
 - **Child-process lifetime binding uses a Windows job object.** On other platforms the client relies on the
   graceful `shutdown`/`exit` teardown, which waits a short grace period for the process to exit on its own after
   `exit` before forcing termination.

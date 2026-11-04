@@ -293,6 +293,8 @@ internal sealed class DocumentSynchronizer
 	/// <remarks>
 	/// The slot sends nothing unless the tracker holds the document open on the server, so a save of a document the server does not hold, or of one a
 	/// restart has not reopened yet, sends nothing. The notification carries the tracked text, which is the text of the last change the slot sent.
+	/// A send that fails with an <see cref="IOException"/> or an <see cref="ObjectDisposedException"/> marks the connection unavailable, as a failed
+	/// open or change does; the tracked server copy stays as it is, because a save changes no text.
 	/// </remarks>
 	private async Task SaveDocumentAsync(CallOrderTracker.CallReservation reservation, string filePath)
 	{
@@ -318,6 +320,12 @@ internal sealed class DocumentSynchronizer
 					CancellationToken.None
 				)
 				.ConfigureAwait(false);
+		}
+		catch (Exception exception) when (exception is IOException or ObjectDisposedException)
+		{
+			// A disposal race needs no unavailable transition.
+			if (!_context.Disposal.IsDisposed)
+				_lifecycle.MarkConnectionUnavailable();
 		}
 		finally
 		{
@@ -690,7 +698,11 @@ internal sealed class DocumentSynchronizer
 			throw;
 		}
 
-		return notificationDelivered
+		// A server that asked for no open and close still answers requests for the document by its URI, so an open that is not sent hands the
+		// document to the features that refresh, as the restart replay does.
+		bool openNotOwed = pendingRequest.Kind == DocumentSynchronizationKind.Open && !_notificationSender.SendsOpenAndClose;
+
+		return notificationDelivered || openNotOwed
 			? new(DocumentMirrorOutcome.SucceededAndNotified, pendingRequest.Document, pendingRequest.Kind)
 			: new(DocumentMirrorOutcome.Succeeded, pendingRequest.Document);
 	}
@@ -698,7 +710,7 @@ internal sealed class DocumentSynchronizer
 	/// <summary>Describes the result of one document synchronization.</summary>
 	/// <param name="Outcome">How far the synchronization got.</param>
 	/// <param name="Document">The synchronized document snapshot, when one remains tracked.</param>
-	/// <param name="NotifiedKind">The notification sent to the server, or <see langword="null"/> when none was sent.</param>
+	/// <param name="NotifiedKind">The kind of notification that brought the server up to date, or <see langword="null"/> when none did.</param>
 	private readonly record struct DocumentSynchronizationResult(
 		DocumentMirrorOutcome Outcome,
 		DocumentSnapshot? Document,
@@ -727,7 +739,10 @@ internal sealed class DocumentSynchronizer
 		/// </summary>
 		Succeeded,
 
-		/// <summary>The tracked state is up to date and an <c>Open</c> or <c>Change</c> notification was sent to the server.</summary>
+		/// <summary>
+		/// The tracked state is up to date and the server holds it: an <c>Open</c> or <c>Change</c> notification was sent, or the open stood unsent
+		/// because the server asked for no open and close.
+		/// </summary>
 		SucceededAndNotified,
 	}
 

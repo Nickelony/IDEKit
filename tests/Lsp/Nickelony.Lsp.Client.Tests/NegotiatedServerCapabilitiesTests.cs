@@ -9,6 +9,7 @@ public sealed class NegotiatedServerCapabilitiesTests
 		NegotiatedServerCapabilities none = NegotiatedServerCapabilities.None;
 
 		Assert.AreEqual(TextDocumentSyncKind.None, none.TextDocumentSyncKind);
+		Assert.IsNull(none.OpenClose);
 		Assert.IsEmpty(none.SemanticTokenTypes);
 		Assert.IsEmpty(none.SemanticTokenModifiers);
 		Assert.IsFalse(none.SupportsCompletionResolve);
