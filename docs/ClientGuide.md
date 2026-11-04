@@ -267,6 +267,10 @@ A server decides how long its lines and its frames are, so `ServerOutputOptions`
   the bound.
 - The client reads the header block of a frame as its bytes arrive and compares the announced size with the bound
   before it buffers the content, so a frame past the bound costs the header block and one read, not its content.
+- A frame whose `Content-Length` header cannot be compared with the bound also ends the session: a value that is not
+  a plain run of digits, a value with too many digits after its leading zeros, a header line longer than the client
+  tracks, and a second `Content-Length` header in one frame. The base protocol allows none of them, and the message
+  handler reads some of them differently from the client, so the client lets none through.
 - A session that a bound ends fails with a message that names the option and its value. The failure reaches the
   host in the error log, as the inner exception of each request the loss fails (a
   `LanguageServerConnectionUnavailableException`), and as the `Failure` of a start it ends.

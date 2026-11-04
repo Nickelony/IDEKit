@@ -1,4 +1,5 @@
 using System.Text;
+using StreamJsonRpc;
 
 namespace Nickelony.Lsp.Client.Tests;
 
@@ -101,6 +102,172 @@ public sealed class FrameBoundedReadStreamTests
 				await ReadAllAsync(bounded, chunkLength: 3, TestContext.CancellationToken).ConfigureAwait(false)
 			)
 			.ConfigureAwait(false);
+	}
+
+	// A line feed filler reads as a run of blank header lines, so a stream that miscounts the content of a frame stays silent instead of failing on its size.
+	private static byte[] Raw(string headerLines, int contentBytes, char filler = 'x') =>
+		[.. Encoding.Latin1.GetBytes($"{headerLines}\r\n\r\n"), .. Enumerable.Repeat((byte)filler, contentBytes)];
+
+	private async Task<ServerOutputLimitException> ReadUntilItThrowsAsync(byte[] input, int maximum, int chunkLength = 16) =>
+		await Assert
+			.ThrowsExactlyAsync<ServerOutputLimitException>(async () =>
+			{
+				using var bounded = new FrameBoundedReadStream(new MemoryStream(input), maximum);
+
+				await ReadAllAsync(bounded, chunkLength, TestContext.CancellationToken).ConfigureAwait(false);
+			})
+			.ConfigureAwait(false);
+
+	[TestMethod]
+	[DataRow("Content-Length:30", 30)]
+	[DataRow("Content-Length:   30", 30)]
+	[DataRow("Content-Length: \t 30 \t ", 30)]
+	[DataRow("content-length: 30", 30)]
+	[DataRow("CONTENT-LENGTH: 30", 30)]
+	[DataRow("Content-Length: 000000000000000000000000000000000030", 30)]
+	[DataRow("Content-Length: 0", 0)]
+	public async Task ReadAsync_AContentLengthTheBaseProtocolAllows_PassesEveryByteThroughUnchanged(string headerLine, int contentBytes)
+	{
+		byte[] input = [.. Raw(headerLine, contentBytes), .. Frame("{}")];
+
+		using var bounded = new FrameBoundedReadStream(new MemoryStream(input), maximum: 200);
+
+		byte[] output = await ReadAllAsync(bounded, chunkLength: 3, TestContext.CancellationToken).ConfigureAwait(false);
+
+		CollectionAssert.AreEqual(input, output);
+	}
+
+	[TestMethod]
+	[DataRow("Content-Length: 0000000001000000000")]
+	[DataRow("Content-Length:00000000001000000000")]
+	[DataRow("Content-Length: 0000000000000000000000000000000000000000001000")]
+	[DataRow("Content-Length: \t 000000000000000000000999999999999999999 \t ")]
+	public async Task ReadAsync_AZeroPaddedLengthPastTheBound_ThrowsBeforeTheContentIsRead(string headerLine)
+	{
+		ServerOutputLimitException failure = await ReadUntilItThrowsAsync(Raw(headerLine, contentBytes: 2000, filler: '\n'), maximum: 100).ConfigureAwait(false);
+
+		Assert.Contains("announced a frame of", failure.Message);
+		Assert.Contains(nameof(ServerOutputOptions.FrameBytesMaximum), failure.Message);
+	}
+
+	[TestMethod]
+	[DataRow("Content-Length: +1000000000")]
+	[DataRow("Content-Length: -5")]
+	[DataRow("Content-Length: 12abc")]
+	[DataRow("Content-Length: 1 2")]
+	[DataRow("Content-Length: 0x10")]
+	[DataRow("Content-Length: 1e9")]
+	[DataRow("Content-Length:")]
+	[DataRow("Content-Length:    ")]
+	[DataRow("Content-Length: \f1000000000")]
+	[DataRow("Content-Length: \v1000000000")]
+	[DataRow("Content-Length: 1000000000 ")]
+	public async Task ReadAsync_AContentLengthThatIsNotPlainDigits_ThrowsWithTheBoundNamed(string headerLine)
+	{
+		ServerOutputLimitException failure = await ReadUntilItThrowsAsync(Raw(headerLine, contentBytes: 10, filler: '\n'), maximum: 100).ConfigureAwait(false);
+
+		Assert.Contains("not a plain run of digits", failure.Message);
+		Assert.Contains(nameof(ServerOutputOptions.FrameBytesMaximum), failure.Message);
+		Assert.Contains("100 bytes", failure.Message);
+	}
+
+	[TestMethod]
+	[DataRow("Content-Length: 1000000000000000000")]
+	[DataRow("Content-Length: 99999999999999999999")]
+	[DataRow("Content-Length: 00000000000000000000000001000000000000000000")]
+	public async Task ReadAsync_AContentLengthOfMoreThanEighteenDigitsAfterTheLeadingZeros_ThrowsWithTheBoundNamed(string headerLine)
+	{
+		ServerOutputLimitException failure = await ReadUntilItThrowsAsync(Raw(headerLine, contentBytes: 10, filler: '\n'), maximum: 100).ConfigureAwait(false);
+
+		Assert.Contains("more than 18 digits", failure.Message);
+		Assert.Contains(nameof(ServerOutputOptions.FrameBytesMaximum), failure.Message);
+	}
+
+	[TestMethod]
+	public async Task ReadAsync_AContentLengthOfEighteenDigitsAfterTheLeadingZeros_IsComparedWithTheBound()
+	{
+		ServerOutputLimitException failure = await ReadUntilItThrowsAsync(
+				Raw("Content-Length: 0000000000000000000999999999999999999", contentBytes: 10, filler: '\n'),
+				maximum: 100
+			)
+			.ConfigureAwait(false);
+
+		Assert.Contains("announced a frame of", failure.Message);
+		Assert.DoesNotContain("digits", failure.Message);
+	}
+
+	[TestMethod]
+	[DataRow(47)]
+	[DataRow(500)]
+	public async Task ReadAsync_AContentLengthLineLongerThanTheTrackedWindow_ThrowsWithTheBoundNamed(int padding)
+	{
+		string headerLine = $"Content-Length:{new string(' ', padding)}30";
+
+		ServerOutputLimitException failure = await ReadUntilItThrowsAsync(Raw(headerLine, contentBytes: 30, filler: '\n'), maximum: 1000).ConfigureAwait(false);
+
+		Assert.Contains("longer than 64 bytes", failure.Message);
+		Assert.Contains(nameof(ServerOutputOptions.FrameBytesMaximum), failure.Message);
+	}
+
+	[TestMethod]
+	public async Task ReadAsync_AContentLengthLineAsLongAsTheTrackedWindow_Passes()
+	{
+		byte[] input = Raw($"Content-Length:{new string(' ', 46)}30", contentBytes: 30);
+
+		using var bounded = new FrameBoundedReadStream(new MemoryStream(input), maximum: 1000);
+
+		byte[] output = await ReadAllAsync(bounded, chunkLength: 5, TestContext.CancellationToken).ConfigureAwait(false);
+
+		CollectionAssert.AreEqual(input, output);
+	}
+
+	[TestMethod]
+	[DataRow("Content-Length: 5\r\nContent-Length: 5")]
+	[DataRow("Content-Length: 5\r\ncontent-length: 5")]
+	[DataRow("Content-Length: 5\r\nContent-Type: application/vscode-jsonrpc\r\nCONTENT-LENGTH: 50")]
+	public async Task ReadAsync_ASecondContentLengthInOneHeaderBlock_ThrowsWithTheBoundNamed(string headerLines)
+	{
+		ServerOutputLimitException failure = await ReadUntilItThrowsAsync(Raw(headerLines, contentBytes: 5), maximum: 1000).ConfigureAwait(false);
+
+		Assert.Contains("repeats an earlier one", failure.Message);
+		Assert.Contains(nameof(ServerOutputOptions.FrameBytesMaximum), failure.Message);
+	}
+
+	[TestMethod]
+	public async Task ReadAsync_ARepeatedContentLengthOfAnotherCase_CannotHideTheNextFrameFromTheBound()
+	{
+		byte[] input = [.. Raw("Content-Length: 40\r\ncontent-length: 5", contentBytes: 40), .. Raw("Content-Length: 1000000000", contentBytes: 2000, filler: '\n')];
+
+		ServerOutputLimitException failure = await ReadUntilItThrowsAsync(input, maximum: 200).ConfigureAwait(false);
+
+		Assert.Contains("repeats an earlier one", failure.Message);
+	}
+
+	[TestMethod]
+	[DataRow("Content-Length: 1000000000")]
+	[DataRow("Content-Length: +1000000000")]
+	[DataRow("Content-Length: 0000000001000000000")]
+	[DataRow("Content-Length:00000000001000000000")]
+	[DataRow("Content-Length: \f1000000000")]
+	[DataRow("Content-Length: 1000000000 ")]
+	[DataRow("Content-Length: 1000000000\r\nContent-Length: 5")]
+	public async Task ReadAsync_ThroughTheMessageHandler_ALengthTheHandlerReadsAsHuge_NeverLetsTheContentThrough(string headerLines)
+	{
+		var host = new ClientCollaboratorTestHost(
+			options: LanguageServerClientOptions.Default with
+			{
+				ServerOutput = ServerOutputOptions.Default with { FrameBytesMaximum = 1000 },
+			}
+		);
+
+		using var inner = new MemoryStream(Raw(headerLines, contentBytes: 300_000, filler: '\n'));
+		using HeaderDelimitedMessageHandler handler = host.SessionFactory.CreateMessageHandler(Stream.Null, inner, connectionGeneration: 1);
+
+		await Assert
+			.ThrowsExactlyAsync<ServerOutputLimitException>(async () => await handler.ReadAsync(TestContext.CancellationToken).ConfigureAwait(false))
+			.ConfigureAwait(false);
+
+		Assert.IsLessThanOrEqualTo(16 * 1024, (int)inner.Position, "The handler must not buffer the content of a frame past the bound.");
 	}
 
 	[TestMethod]

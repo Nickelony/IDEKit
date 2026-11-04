@@ -4,7 +4,7 @@ namespace Nickelony.Lsp.Client;
 
 /// <summary>
 /// Passes the server's output through unchanged and throws a <see cref="ServerOutputLimitException"/> as soon as a frame announces more bytes
-/// than <see cref="ServerOutputOptions.FrameBytesMaximum"/> allows.
+/// than <see cref="ServerOutputOptions.FrameBytesMaximum"/> allows, or announces its length in a form the stream cannot compare with the bound.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -14,12 +14,21 @@ namespace Nickelony.Lsp.Client;
 /// A header block that passes the bound without a blank line fails the same way.
 /// </para>
 /// <para>
+/// The stream reads a <c>Content-Length</c> line only in the plain form of the base protocol: the name in any letter case, then digits, with
+/// spaces or tabs around them. The message handler also reads a sign and other whitespace, matches the name in one letter case only, and keeps
+/// the last of several lines. A sign, a value that is not digits, more than <see cref="LengthDigitsMaximum"/> digits after the leading zeros, a
+/// line longer than <see cref="TrackedLineBytes"/> bytes and a second line in one header block therefore fail the session, because the stream
+/// and the handler could otherwise read two different lengths and let a larger frame through.
+/// </para>
+/// <para>
 /// The stream leaves its inner stream open, because the connection owns it.
 /// </para>
 /// </remarks>
 internal sealed class FrameBoundedReadStream : Stream
 {
 	private const int TrackedLineBytes = 64;
+
+	private const int LengthDigitsMaximum = 18;
 
 	private static ReadOnlySpan<byte> ContentLengthName => "content-length:"u8;
 
@@ -30,6 +39,7 @@ internal sealed class FrameBoundedReadStream : Stream
 
 	private int _lineLength;
 	private bool _lineOverflowed;
+	private bool _lengthAnnounced;
 	private long _headerBytes;
 	private long _announcedContentBytes;
 	private long _remainingContentBytes;
@@ -154,13 +164,9 @@ internal sealed class FrameBoundedReadStream : Stream
 			line = line[..^1];
 
 		bool blockEnds = line.IsEmpty && !_lineOverflowed;
-		bool announcesLength = !_lineOverflowed && StartsWithName(line);
 
-		if (announcesLength)
-		{
-			_announcedContentBytes = ParseLength(line[ContentLengthName.Length..]);
-			EnsureWithinBound(_headerBytes + _announcedContentBytes);
-		}
+		if (StartsWithName(line))
+			AnnounceLength(line[ContentLengthName.Length..]);
 
 		_lineLength = 0;
 		_lineOverflowed = false;
@@ -172,7 +178,22 @@ internal sealed class FrameBoundedReadStream : Stream
 
 		_remainingContentBytes = _announcedContentBytes;
 		_announcedContentBytes = 0;
+		_lengthAnnounced = false;
 		_headerBytes = 0;
+	}
+
+	private void AnnounceLength(ReadOnlySpan<byte> value)
+	{
+		if (_lineOverflowed)
+			throw UnreadableLength($"on a line longer than {TrackedLineBytes} bytes, its carriage return included");
+
+		if (_lengthAnnounced)
+			throw UnreadableLength("that repeats an earlier one in its header block");
+
+		_announcedContentBytes = ParseLength(value);
+		_lengthAnnounced = true;
+
+		EnsureWithinBound(_headerBytes + _announcedContentBytes);
 	}
 
 	private void EnsureWithinBound(long frameBytes)
@@ -187,6 +208,14 @@ internal sealed class FrameBoundedReadStream : Stream
 			)
 		);
 	}
+
+	private ServerOutputLimitException UnreadableLength(string problem) =>
+		Fail(
+			string.Create(
+				CultureInfo.InvariantCulture,
+				$"The language server sent a Content-Length header {problem}, so the client cannot compare its frame with the {nameof(ServerOutputOptions.FrameBytesMaximum)} of {_maximum} bytes in {nameof(ServerOutputOptions)}; the session ended."
+			)
+		);
 
 	private ServerOutputLimitException Fail(string message)
 	{
@@ -212,28 +241,34 @@ internal sealed class FrameBoundedReadStream : Stream
 		return true;
 	}
 
-	// A value that is no run of digits is no announcement: the message handler rejects the header itself, so the stream reports a size of zero.
-	private static long ParseLength(ReadOnlySpan<byte> value)
+	private long ParseLength(ReadOnlySpan<byte> value)
 	{
+		value = TrimPadding(value);
+
+		if (value.IsEmpty || value.ContainsAnyExceptInRange((byte)'0', (byte)'9'))
+			throw UnreadableLength("that is not a plain run of digits");
+
+		ReadOnlySpan<byte> significant = value.TrimStart((byte)'0');
+
+		if (significant.Length > LengthDigitsMaximum)
+			throw UnreadableLength($"with more than {LengthDigitsMaximum} digits after its leading zeros");
+
 		long length = 0;
-		int digits = 0;
 
-		foreach (byte character in value)
-		{
-			if (character is (byte)' ' or (byte)'\t')
-			{
-				if (digits == 0)
-					continue;
-
-				break;
-			}
-
-			if (character is < (byte)'0' or > (byte)'9' || ++digits > 18)
-				return 0;
-
-			length = (length * 10) + (character - (byte)'0');
-		}
+		foreach (byte digit in significant)
+			length = (length * 10) + (digit - (byte)'0');
 
 		return length;
+	}
+
+	private static ReadOnlySpan<byte> TrimPadding(ReadOnlySpan<byte> value)
+	{
+		while (!value.IsEmpty && value[0] is (byte)' ' or (byte)'\t')
+			value = value[1..];
+
+		while (!value.IsEmpty && value[^1] is (byte)' ' or (byte)'\t')
+			value = value[..^1];
+
+		return value;
 	}
 }

@@ -51,7 +51,9 @@ public sealed record ServerOutputOptions
 	/// <exception cref="ArgumentOutOfRangeException">The value is zero or negative.</exception>
 	/// <remarks>
 	/// The client compares the size a frame announces with the bound before it reads the content, so a frame past the bound ends its session
-	/// after the header block and one read. The message handler buffers a frame whole, so the bound limits the memory one answer can take.
+	/// after the header block and one read. A frame whose <c>Content-Length</c> header is not a plain run of digits, or that repeats the header,
+	/// ends its session too, because the client could not tell how many bytes the message handler reads. The message handler buffers a frame
+	/// whole, so the bound limits the memory one answer can take.
 	/// </remarks>
 	public int? FrameBytesMaximum
 	{

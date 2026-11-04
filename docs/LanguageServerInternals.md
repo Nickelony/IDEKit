@@ -107,8 +107,12 @@ No public member returns these lines. `ConnectionSession` is internal, so a host
 line break fails the read instead of growing one string. `ConnectionSessionFactory.CreateMessageHandler` wraps the
 read stream of the connection in a `FrameBoundedReadStream`, which tracks the header lines of each frame as the
 bytes pass and throws as soon as the announced size, header block included, passes `FrameBytesMaximum`. The message
-handler has buffered the header block and one read by then, and no content. Both failures are a
-`ServerOutputLimitException`, an `IOException` whose message names the option.
+handler has buffered the header block and one read by then, and no content. The stream reads one `Content-Length`
+line per frame, in its plain form: digits with optional spaces or tabs around them, under the name in any letter
+case. StreamJsonRpc also reads a sign and other whitespace, matches the name in one letter case only and keeps the
+last of several lines, so the stream fails any other form, a second line and a line past its tracked window instead of
+counting a length the handler does not read. All of these failures are a `ServerOutputLimitException`, an
+`IOException` whose message names the option.
 
 `ConnectionSession.ServerOutputFailure` keeps the first such failure, and the stream records it before it throws,
 so a request or a startup attempt that fails with the loss of the connection reports the bound as its cause:
