@@ -22,7 +22,7 @@ internal sealed class ProviderLifecycleCoordinator
 	private readonly ProviderLifetime _disposal;
 	private readonly ProviderEvents _events;
 	private readonly StartupFailureReporter _failureReporter;
-	private readonly DocumentTracker _documents;
+	private readonly MirroredDocumentTracker _documents;
 	private readonly LanguageServerFeatureProviderOptions _options;
 	private readonly LanguageServerFeatureProviderTestHooks _testHooks;
 
@@ -37,7 +37,7 @@ internal sealed class ProviderLifecycleCoordinator
 
 	// Snapshots whose post-restart reopen did not run to completion. Written and read under the startup lock; the
 	// lock-free view in PendingReopenDocuments is for tests, so the field is volatile.
-	private volatile IReadOnlyList<DocumentSnapshot>? _pendingReopenDocuments;
+	private volatile IReadOnlyList<MirroredDocumentSnapshot>? _pendingReopenDocuments;
 
 	// The collaborators that bring state back after a start. They depend on this coordinator, so the composition attaches them once, after it
 	// built them and before any caller can start the provider.
@@ -88,18 +88,18 @@ internal sealed class ProviderLifecycleCoordinator
 	/// <summary>Indicates whether the connection is ready to carry a document operation, as a lock-free snapshot.</summary>
 	/// <remarks>
 	/// The connection is ready when a client is present and ready, its most recent startup succeeded on the current connection generation,
-	/// and the provider is not disposed. This is the one readiness rule: the provider's availability adds the state check on top,
-	/// and the per-document scheduler slots observe this snapshot instead of starting the connection themselves. The conjunction deliberately repeats
-	/// conditions that look implied by the provider state, because <see cref="MarkConnectionUnavailable"/> invalidates the startup-succeeded flag
-	/// before the state transition runs, so availability must not be reported during that transient window.
+	/// and the provider is not disposed. The start path reads the same rule through <see cref="IsStartReady"/>: the provider's availability adds
+	/// the state check on top, and the per-document scheduler slots observe this snapshot instead of starting the connection themselves. The
+	/// conjunction deliberately repeats conditions that look implied by the provider state, because <see cref="MarkConnectionUnavailable"/>
+	/// invalidates the startup-succeeded flag before the state transition runs, so availability must not be reported during that transient window.
 	/// </remarks>
-	internal bool IsConnectionReady => !_disposal.IsDisposed && _client is not null && _client.IsReady && _startupState.StartupSucceeded;
+	internal bool IsConnectionReady => !_disposal.IsDisposed && _client is { } client && IsStartReady(client);
 
 	/// <summary>The snapshots a restart replay still owes, or <see langword="null"/> when no replay is pending.</summary>
 	/// <remarks>
 	/// The read takes no lock, so it is a snapshot for tests; the local-commit decision reads the field under the startup lock.
 	/// </remarks>
-	internal IReadOnlyList<DocumentSnapshot>? PendingReopenDocuments => _pendingReopenDocuments;
+	internal IReadOnlyList<MirroredDocumentSnapshot>? PendingReopenDocuments => _pendingReopenDocuments;
 
 	/// <summary>
 	/// Ensures the language-server connection is running and that tracked documents and workspace watching are restored after reconnects.
@@ -161,7 +161,7 @@ internal sealed class ProviderLifecycleCoordinator
 			ownsAttempt = true;
 			SetProviderState(LanguageServerFeatureProviderState.Starting);
 
-			IReadOnlyList<DocumentSnapshot> documentsToReopen = PrepareReopen(client, out bool isReplayListPartial);
+			IReadOnlyList<MirroredDocumentSnapshot> documentsToReopen = PrepareReopen(client, out bool isReplayListPartial);
 
 			// Start the client, replay the documents that were tracked before the start, then settle the start.
 			(bool startupSucceeded, long startedConnectionGeneration) = await EnsureClientStartedAsync(client, effectiveStartupCancellationToken)
@@ -393,6 +393,11 @@ internal sealed class ProviderLifecycleCoordinator
 	/// <summary>
 	/// Indicates whether the most recent start completed on the current connection generation and the client still holds that session.
 	/// </summary>
+	/// <remarks>
+	/// This is the one statement of the readiness rule. The two flags are read one after the other and each changes on its own, so the answer is a
+	/// snapshot that a concurrent transition can outdate whichever flag is read first; a caller that needs the answer to hold reads it under the
+	/// startup lock.
+	/// </remarks>
 	private bool IsStartReady(ILanguageServerClient client) => _startupState.StartupSucceeded && client.IsReady;
 
 	/// <summary>Restores workspace watching on a connection whose start already completed, and reports whether it did.</summary>
@@ -448,9 +453,9 @@ internal sealed class ProviderLifecycleCoordinator
 	/// it for the next start. That start resumes it while the client is ready, as a partial list that holds only the documents the interrupted replay
 	/// did not deliver. A pending list also makes <see cref="TryCommitWhileUnavailable"/> refuse a local commit.
 	/// </remarks>
-	private IReadOnlyList<DocumentSnapshot> PrepareReopen(ILanguageServerClient client, out bool isReplayListPartial)
+	private IReadOnlyList<MirroredDocumentSnapshot> PrepareReopen(ILanguageServerClient client, out bool isReplayListPartial)
 	{
-		IReadOnlyList<DocumentSnapshot> documentsToReopen = [];
+		IReadOnlyList<MirroredDocumentSnapshot> documentsToReopen = [];
 		isReplayListPartial = false;
 
 		if (!client.IsReady)
@@ -512,8 +517,8 @@ internal sealed class ProviderLifecycleCoordinator
 	/// replace that session, and replaying the partial list on the replacement would leave the delivered documents missing there, so the complete set
 	/// is captured again. A complete list is never captured again, because its session is the one the start creates.
 	/// </remarks>
-	private IReadOnlyList<DocumentSnapshot> RecaptureReopenList(
-		IReadOnlyList<DocumentSnapshot> documentsToReopen,
+	private IReadOnlyList<MirroredDocumentSnapshot> RecaptureReopenList(
+		IReadOnlyList<MirroredDocumentSnapshot> documentsToReopen,
 		bool isReplayListPartial,
 		long observedConnectionGeneration,
 		long startedConnectionGeneration
@@ -522,7 +527,7 @@ internal sealed class ProviderLifecycleCoordinator
 		if (!isReplayListPartial || startedConnectionGeneration == observedConnectionGeneration)
 			return documentsToReopen;
 
-		IReadOnlyList<DocumentSnapshot> completeDocuments = _documents.PrepareForRestart();
+		IReadOnlyList<MirroredDocumentSnapshot> completeDocuments = _documents.PrepareForRestart();
 		_pendingReopenDocuments = completeDocuments.Count > 0 ? completeDocuments : null;
 
 		_logger.LogInformation(
@@ -542,7 +547,7 @@ internal sealed class ProviderLifecycleCoordinator
 	/// resumes only the documents that still need a reopen. A replay that leaves documents fails the start, because the provider must not report
 	/// ready while documents the server does not hold are still owed.
 	/// </remarks>
-	private async Task<bool> ReplayTrackedDocumentsAsync(IReadOnlyList<DocumentSnapshot> documentsToReopen, CancellationToken cancellationToken)
+	private async Task<bool> ReplayTrackedDocumentsAsync(IReadOnlyList<MirroredDocumentSnapshot> documentsToReopen, CancellationToken cancellationToken)
 	{
 		if (documentsToReopen.Count == 0)
 		{
@@ -550,7 +555,7 @@ internal sealed class ProviderLifecycleCoordinator
 			return true;
 		}
 
-		IReadOnlyList<DocumentSnapshot>? unfinishedDocuments = await Reopener
+		IReadOnlyList<MirroredDocumentSnapshot>? unfinishedDocuments = await Reopener
 			.ReopenTrackedDocumentsAsync(documentsToReopen, cancellationToken)
 			.ConfigureAwait(false);
 

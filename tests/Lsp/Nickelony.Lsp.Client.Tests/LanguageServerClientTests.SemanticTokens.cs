@@ -171,11 +171,11 @@ public sealed partial class LanguageServerClientTests
 			unexpectedThirdInvocation.TrySetResult(true);
 		};
 
-		client.Composition.Router.InvokeSemanticTokensRefreshRequested();
+		client.Composition.Subscribers.InvokeSemanticTokensRefreshRequested();
 		await firstInvocationEntered.Task.WaitAsync(TimeSpan.FromSeconds(1), TestContext.CancellationToken).ConfigureAwait(false);
 
 		for (int i = 0; i < 10; i++)
-			client.Composition.Router.InvokeSemanticTokensRefreshRequested();
+			client.Composition.Subscribers.InvokeSemanticTokensRefreshRequested();
 
 		allowFirstInvocationToFinish.TrySetResult(true);
 		await secondInvocationEntered.Task.WaitAsync(TimeSpan.FromSeconds(1), TestContext.CancellationToken).ConfigureAwait(false);
@@ -301,13 +301,13 @@ public sealed partial class LanguageServerClientTests
 
 		client.SemanticTokensRefreshRequested += handler;
 
-		client.Composition.Router.InvokeSemanticTokensRefreshRequested();
+		client.Composition.Subscribers.InvokeSemanticTokensRefreshRequested();
 		await firstInvocationEntered.Task.WaitAsync(TimeSpan.FromSeconds(1), TestContext.CancellationToken).ConfigureAwait(false);
 
 		client.SemanticTokensRefreshRequested -= handler;
 
 		for (int i = 0; i < 5; i++)
-			client.Composition.Router.InvokeSemanticTokensRefreshRequested();
+			client.Composition.Subscribers.InvokeSemanticTokensRefreshRequested();
 
 		allowFirstInvocationToFinish.TrySetResult(true);
 

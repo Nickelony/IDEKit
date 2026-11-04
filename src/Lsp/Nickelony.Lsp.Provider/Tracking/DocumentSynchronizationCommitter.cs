@@ -93,7 +93,7 @@ internal sealed class DocumentSynchronizationCommitter(object syncRoot, TrackedD
 		// Populated on the incremental-change path and consumed after the tracker lock is released; every other path
 		// returns from inside the lock, so the locals are definitely assigned below.
 		string previousContent;
-		DocumentSnapshot changeSnapshot;
+		MirroredDocumentSnapshot changeSnapshot;
 
 		lock (syncRoot)
 		{

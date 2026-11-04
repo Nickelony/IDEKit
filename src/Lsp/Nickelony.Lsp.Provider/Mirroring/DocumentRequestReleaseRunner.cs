@@ -15,7 +15,7 @@ namespace Nickelony.Lsp.Provider;
 internal sealed class DocumentRequestReleaseRunner
 {
 	private readonly ProviderContext _context;
-	private readonly DocumentTracker _documents;
+	private readonly MirroredDocumentTracker _documents;
 	private readonly DocumentOperationScheduler _scheduler;
 	private readonly PendingCloseTracker _pendingCloses;
 	private readonly DocumentCloser _closer;
@@ -58,7 +58,7 @@ internal sealed class DocumentRequestReleaseRunner
 
 		try
 		{
-			IReadOnlyList<DocumentSnapshot> documentsToClose = await _scheduler
+			IReadOnlyList<MirroredDocumentSnapshot> documentsToClose = await _scheduler
 				.EnqueuePerDocumentAsync(
 					releasePath,
 

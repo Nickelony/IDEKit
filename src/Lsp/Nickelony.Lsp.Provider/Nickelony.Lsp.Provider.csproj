@@ -30,7 +30,7 @@
 		<ProjectReference Include="..\Nickelony.Lsp.Protocol\Nickelony.Lsp.Protocol.csproj" />
 		<!-- Toolkit.FileWatching supplies the watcher, the snapshot tracker and the change batches that the workspace watching builds on;
 		     CodeKit.Text supplies the text primitives this package needs (incremental text edits for
-		     DocumentTracker, the line map the response parsers and the semantic-token decoder use);
+		     MirroredDocumentTracker, the line map the response parsers and the semantic-token decoder use);
 		     CodeKit.LanguageFeatures supplies the editor payloads the response mapping converts protocol results into. -->
 		<ProjectReference Include="..\..\CodeKit\Nickelony.CodeKit.Text\Nickelony.CodeKit.Text.csproj" />
 		<ProjectReference Include="..\..\Toolkit\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />

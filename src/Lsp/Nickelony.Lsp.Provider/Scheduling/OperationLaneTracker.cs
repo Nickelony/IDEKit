@@ -11,7 +11,7 @@ namespace Nickelony.Lsp.Provider;
 /// to settle removes it, so an idle scheduler holds no lane. A node waits for the tail its lanes held when it joined and then becomes their new tail.
 /// </para>
 /// <para>
-/// The members that change the table require the caller to hold the scheduler's lock, except <see cref="Release"/>, which takes it itself.
+/// The members that change a lane or the table require the caller to hold the scheduler's lock, except <see cref="Release"/>, which takes it itself.
 /// </para>
 /// </remarks>
 internal sealed class OperationLaneTracker(object syncRoot, LocalPathComparisonPolicy pathComparison)
@@ -66,6 +66,27 @@ internal sealed class OperationLaneTracker(object syncRoot, LocalPathComparisonP
 		}
 
 		return lane;
+	}
+
+	/// <summary>Makes a node the tail of every lane it joins, so later work on those lanes waits for it.</summary>
+	/// <param name="lanes">The lanes the node joined, as <see cref="Capture"/> returned them.</param>
+	/// <param name="node">The node that becomes their tail.</param>
+	internal void Append(OperationLane[] lanes, LaneNode node)
+	{
+		AssertLockHeld();
+
+		for (int i = 0; i < lanes.Length; i++)
+			lanes[i]._tail = node;
+	}
+
+	/// <summary>Makes a node the tail of the lane it joins, so later work on that lane waits for it.</summary>
+	/// <param name="lane">The lane the node joined, as <see cref="GetOrCreate"/> returned it.</param>
+	/// <param name="node">The node that becomes its tail.</param>
+	internal void Append(OperationLane lane, LaneNode node)
+	{
+		AssertLockHeld();
+
+		lane._tail = node;
 	}
 
 	/// <summary>Clears the tail of a lane when the settled node still owns it, and removes the lane once it drained.</summary>

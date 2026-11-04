@@ -5,4 +5,4 @@ namespace Nickelony.Lsp.Provider;
 /// </summary>
 /// <param name="Outcome">The outcome of the rename attempt.</param>
 /// <param name="Directive">The rename directive to mirror to the server when the rename landed; otherwise, <see langword="null"/>.</param>
-internal readonly record struct DocumentRenameResult(DocumentRenameOutcome Outcome, DocumentRenameDirective? Directive);
+internal readonly record struct MirroredDocumentRenameResult(MirroredDocumentRenameOutcome Outcome, DocumentRenameDirective? Directive);

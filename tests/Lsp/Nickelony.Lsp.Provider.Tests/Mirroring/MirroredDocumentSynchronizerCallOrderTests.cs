@@ -5,7 +5,7 @@ namespace Nickelony.Lsp.Provider.Tests;
 /// for the connection to start.
 /// </summary>
 [TestClass]
-public sealed class DocumentSynchronizerCallOrderTests
+public sealed class MirroredDocumentSynchronizerCallOrderTests
 {
 	private static readonly TimeSpan s_waitTimeout = TimeSpan.FromSeconds(5);
 

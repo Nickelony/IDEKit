@@ -51,12 +51,12 @@ public sealed class ConnectionSessionFactoryTests
 	}
 
 	[TestMethod]
-	public void Configure_WiresTheHandlerTheRpcTargetAndTheJsonRpcInstance()
+	public void AttachJsonRpc_WiresTheHandlerTheRpcTargetAndTheJsonRpcInstance()
 	{
 		var host = new ClientCollaboratorTestHost();
 		ConnectionSession session = host.SessionFactory.Create(new RecordingLanguageServerConnection(Stream.Null, Stream.Null));
 
-		host.SessionFactory.Configure(session);
+		host.SessionFactory.AttachJsonRpc(session);
 
 		Assert.IsInstanceOfType<TolerantHeaderDelimitedMessageHandler>(session.MessageHandler);
 		Assert.IsNotNull(session.RpcTarget);
@@ -69,7 +69,7 @@ public sealed class ConnectionSessionFactoryTests
 
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
-	public async Task Configure_ForASessionWithAProcess_PassesItsExitToTheProcessExitHandler()
+	public async Task AttachJsonRpc_ForASessionWithAProcess_PassesItsExitToTheProcessExitHandler()
 	{
 		using Process process = ProcessTestHelpers.StartProcessThatExitsAfterOneInputLine();
 
@@ -78,7 +78,7 @@ public sealed class ConnectionSessionFactoryTests
 		ConnectionSessionFactory factory = CreateFactory(new ClientCollaboratorTestHost(), failures);
 		ConnectionSession session = factory.Create(new RecordingLanguageServerConnection(Stream.Null, Stream.Null, process));
 
-		factory.Configure(session);
+		factory.AttachJsonRpc(session);
 
 		try
 		{
@@ -100,14 +100,14 @@ public sealed class ConnectionSessionFactoryTests
 	}
 
 	[TestMethod]
-	public async Task Configure_PassesAJsonRpcDisconnectToTheDisconnectHandlerWithTheSession()
+	public async Task AttachJsonRpc_PassesAJsonRpcDisconnectToTheDisconnectHandlerWithTheSession()
 	{
 		var failures = new RecordingFailureHandlers();
 
 		ConnectionSessionFactory factory = CreateFactory(new ClientCollaboratorTestHost(), failures);
 		ConnectionSession session = factory.Create(new RecordingLanguageServerConnection(Stream.Null, Stream.Null));
 
-		factory.Configure(session);
+		factory.AttachJsonRpc(session);
 		session.JsonRpc!.Dispose();
 
 		(ConnectionSession disconnectedSession, JsonRpcDisconnectedEventArgs eventArgs) = await failures
@@ -119,15 +119,15 @@ public sealed class ConnectionSessionFactoryTests
 	}
 
 	[TestMethod]
-	public async Task Start_StartsTheJsonRpcListener()
+	public async Task StartListening_StartsTheJsonRpcListener()
 	{
 		var failures = new RecordingFailureHandlers();
 
 		ConnectionSessionFactory factory = CreateFactory(new ClientCollaboratorTestHost(), failures);
 		ConnectionSession session = factory.Create(new RecordingLanguageServerConnection(new MemoryStream(), Stream.Null));
 
-		factory.Configure(session);
-		factory.Start(session);
+		factory.AttachJsonRpc(session);
+		factory.StartListening(session);
 
 		// An empty server stream ends the conversation as soon as the listener reads it, which an unstarted listener never does.
 		(ConnectionSession disconnectedSession, JsonRpcDisconnectedEventArgs eventArgs) = await failures
@@ -140,15 +140,15 @@ public sealed class ConnectionSessionFactoryTests
 
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
-	public async Task Start_KeepsTheStandardErrorLoopOfTheProcessOnTheSession()
+	public async Task StartListening_KeepsTheStandardErrorLoopOfTheProcessOnTheSession()
 	{
 		using Process process = ProcessTestHelpers.StartProcessThatWritesToStandardError("server diagnostics");
 
 		var host = new ClientCollaboratorTestHost();
 		ConnectionSession session = host.SessionFactory.Create(new RecordingLanguageServerConnection(new MemoryStream(), Stream.Null, process));
 
-		host.SessionFactory.Configure(session);
-		host.SessionFactory.Start(session);
+		host.SessionFactory.AttachJsonRpc(session);
+		host.SessionFactory.StartListening(session);
 
 		Assert.IsNotNull(session.StandardErrorLoopTask);
 
@@ -161,7 +161,7 @@ public sealed class ConnectionSessionFactoryTests
 
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
-	public async Task Start_WhenAStandardErrorLineOutgrowsItsBound_HandsTheFailureToTheLimitHandler()
+	public async Task StartListening_WhenAStandardErrorLineOutgrowsItsBound_HandsTheFailureToTheLimitHandler()
 	{
 		using Process process = ProcessTestHelpers.StartProcessThatWritesToStandardError(new string('e', 64));
 
@@ -170,8 +170,8 @@ public sealed class ConnectionSessionFactoryTests
 		ConnectionSessionFactory factory = CreateFactory(HostWithStandardErrorBound(20), failures);
 		ConnectionSession session = factory.Create(new RecordingLanguageServerConnection(new MemoryStream(), Stream.Null, process));
 
-		factory.Configure(session);
-		factory.Start(session);
+		factory.AttachJsonRpc(session);
+		factory.StartListening(session);
 
 		(ConnectionSession limitedSession, ServerOutputLimitException failure) = await failures
 			.ServerOutputLimit.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)
@@ -185,7 +185,7 @@ public sealed class ConnectionSessionFactoryTests
 
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
-	public async Task Start_WhenAStandardErrorLineOutgrowsItsBoundUnderTheComposition_DetachesRaisesUnavailableAndDisposes()
+	public async Task StartListening_WhenAStandardErrorLineOutgrowsItsBoundUnderTheComposition_DetachesRaisesUnavailableAndDisposes()
 	{
 		using Process process = ProcessTestHelpers.StartProcessThatWritesToStandardError(new string('e', 64));
 		using var logger = new RecordingLogger(LogLevel.Warning);
@@ -194,9 +194,9 @@ public sealed class ConnectionSessionFactoryTests
 		using var serverOutput = new GatedReadStream();
 		ConnectionSession session = host.SessionFactory.Create(new RecordingLanguageServerConnection(serverOutput, Stream.Null, process));
 
-		host.SessionFactory.Configure(session);
+		host.SessionFactory.AttachJsonRpc(session);
 		host.MakeReady(session);
-		host.SessionFactory.Start(session);
+		host.SessionFactory.StartListening(session);
 
 		await TestPolling
 			.UntilAsync(() => host.UnavailableRaises.Count == 1, TestPolling.DefaultTimeout, "The supervisor never saw the standard-error bound.")
@@ -234,12 +234,12 @@ public sealed class ConnectionSessionFactoryTests
 	}
 
 	[TestMethod]
-	public void Start_WithoutAJsonRpcInstance_ThrowsInvalidOperationException()
+	public void StartListening_WithoutAJsonRpcInstance_ThrowsInvalidOperationException()
 	{
 		var host = new ClientCollaboratorTestHost();
 		ConnectionSession session = ConnectionSessionTestHelpers.CreateSessionWithoutJsonRpc(generation: 1, process: null);
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => host.SessionFactory.Start(session));
+		Assert.ThrowsExactly<InvalidOperationException>(() => host.SessionFactory.StartListening(session));
 	}
 
 	[TestMethod]
@@ -298,14 +298,14 @@ public sealed class ConnectionSessionFactoryTests
 	}
 
 	[TestMethod]
-	public async Task Start_WhenTheServerStreamEndsUnderTheComposition_DetachesRaisesUnavailableAndDisposes()
+	public async Task StartListening_WhenTheServerStreamEndsUnderTheComposition_DetachesRaisesUnavailableAndDisposes()
 	{
 		var host = new ClientCollaboratorTestHost();
 		ConnectionSession session = host.SessionFactory.Create(new RecordingLanguageServerConnection(new MemoryStream(), Stream.Null));
 
-		host.SessionFactory.Configure(session);
+		host.SessionFactory.AttachJsonRpc(session);
 		host.MakeReady(session);
-		host.SessionFactory.Start(session);
+		host.SessionFactory.StartListening(session);
 
 		await TestPolling
 			.UntilAsync(() => host.UnavailableRaises.Count == 1, TestPolling.DefaultTimeout, "The supervisor never saw the disconnect.")
@@ -319,14 +319,14 @@ public sealed class ConnectionSessionFactoryTests
 
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
-	public async Task Configure_WhenTheProcessExitsUnderTheComposition_DetachesRaisesUnavailableAndDisposes()
+	public async Task AttachJsonRpc_WhenTheProcessExitsUnderTheComposition_DetachesRaisesUnavailableAndDisposes()
 	{
 		using Process process = ProcessTestHelpers.StartProcessThatExitsAfterOneInputLine();
 
 		var host = new ClientCollaboratorTestHost();
 		ConnectionSession session = host.SessionFactory.Create(new RecordingLanguageServerConnection(Stream.Null, Stream.Null, process));
 
-		host.SessionFactory.Configure(session);
+		host.SessionFactory.AttachJsonRpc(session);
 		host.MakeReady(session);
 
 		try

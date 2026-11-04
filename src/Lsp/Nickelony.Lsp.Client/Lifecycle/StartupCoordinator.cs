@@ -163,7 +163,7 @@ internal sealed class StartupCoordinator
 				return LanguageServerStartupResult.NotReady;
 			}
 
-			_sessionFactory.Configure(session);
+			_sessionFactory.AttachJsonRpc(session);
 			_state.SetActiveSession(session);
 			sessionActivated = true;
 
@@ -176,7 +176,7 @@ internal sealed class StartupCoordinator
 				return LanguageServerStartupResult.NotReady;
 			}
 
-			_sessionFactory.Start(session);
+			_sessionFactory.StartListening(session);
 
 			_logger.LogInformation(
 				"Activated language server connection generation {Generation} for workspace '{Workspace}'; completing initialization handshake.",

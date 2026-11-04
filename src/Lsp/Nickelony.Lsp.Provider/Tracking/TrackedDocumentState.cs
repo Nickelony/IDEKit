@@ -9,7 +9,7 @@ namespace Nickelony.Lsp.Provider;
 /// through <see cref="CreateSnapshot"/>.
 /// </para>
 /// <para>
-/// The payload caches are read and written only under the lock of the owning <see cref="DocumentTracker"/>, so they need no synchronization
+/// The payload caches are read and written only under the lock of the owning <see cref="MirroredDocumentTracker"/>, so they need no synchronization
 /// of their own.
 /// </para>
 /// </remarks>
@@ -128,7 +128,7 @@ internal sealed class TrackedDocumentState
 
 	/// <summary>Creates a stable snapshot of the current tracked document state.</summary>
 	/// <returns>The current document snapshot.</returns>
-	internal DocumentSnapshot CreateSnapshot()
+	internal MirroredDocumentSnapshot CreateSnapshot()
 	{
 		lock (_stateSyncRoot)
 			return new(filePath: _filePath, uri: _uri, content: _content, version: _version, documentId: _documentId);

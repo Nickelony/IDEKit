@@ -42,7 +42,7 @@ public sealed class DiagnosticsPullCoordinatorTests
 
 		internal string Path { get; }
 
-		internal DocumentSnapshot Document { get; }
+		internal MirroredDocumentSnapshot Document { get; }
 
 		internal DiagnosticsPullCoordinator Coordinator { get; }
 
@@ -91,7 +91,7 @@ public sealed class DiagnosticsPullCoordinatorTests
 	{
 		using var fixture = new TestHost();
 
-		var document = new DocumentSnapshot(
+		var document = new MirroredDocumentSnapshot(
 			filePath: fixture.Document.FilePath,
 			uri: fixture.Document.Uri,
 			content: fixture.Document.Content,
@@ -139,7 +139,7 @@ public sealed class DiagnosticsPullCoordinatorTests
 		string otherPath = TestPaths.Script("other.lua");
 		fixture.Context.Documents.Synchronize(otherPath, "local b = 1", leases: DocumentLeaseKinds.Open);
 
-		DocumentSnapshot other =
+		MirroredDocumentSnapshot other =
 			fixture.Context.Documents.GetDocumentSnapshot(otherPath) ?? throw new InvalidOperationException("The document should be tracked.");
 
 		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("r1"));

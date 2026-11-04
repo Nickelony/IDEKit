@@ -23,7 +23,7 @@ public sealed class CodeActionResponseParserTests
 	{
 		string targetPath = TestPaths.Script("test.lua");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		tracker.Synchronize(targetPath, "local a = 1", leases: DocumentLeaseKinds.Open, hostVersion: 21);
 
 		IReadOnlyList<CodeAction> actions = CodeActionResponseParser.Parse(

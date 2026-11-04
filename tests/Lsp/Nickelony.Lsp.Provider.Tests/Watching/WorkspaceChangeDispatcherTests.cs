@@ -22,10 +22,10 @@ public sealed class WorkspaceChangeDispatcherTests
 		private readonly List<long> _unhealthyGenerations = [];
 		private readonly Dictionary<string, RecordingFileSnapshotTracker> _trackers = new(LocalPathComparisonPolicy.ForCurrentPlatform.Comparer);
 
-		internal TestHost(IReadOnlyList<string>? roots = null, bool hasWatchSpecifications = true)
+		internal TestHost(IReadOnlyList<string>? roots = null, bool hasWatchSpecifications = true, bool hasClient = true)
 		{
 			var owner = new WorkspaceChangeOwnerContext(
-				ClientAccessor: () => HasClient ? Client : null,
+				Client: hasClient ? Client : null,
 				Disposal,
 				EnsureConnectionStartedAsync: cancellationToken => EnsureConnectionStarted(cancellationToken),
 
@@ -58,8 +58,6 @@ public sealed class WorkspaceChangeDispatcherTests
 		}
 
 		internal FakeLanguageServerClient Client { get; } = new() { ConnectionGeneration = 1 };
-
-		internal bool HasClient { get; set; } = true;
 
 		internal Func<CancellationToken, Task<bool>> EnsureConnectionStarted { get; set; } = static _ => Task.FromResult(true);
 
@@ -236,15 +234,25 @@ public sealed class WorkspaceChangeDispatcherTests
 	}
 
 	[TestMethod]
-	public async Task DispatchWorkspaceChangesAsync_WithoutAClient_ForwardsNothing()
+	public async Task EnsureWorkspaceFileWatcherStartedAsync_WithoutAClient_StartsNoWatcherAndCapturesNoBaseline()
 	{
-		using var fixture = new TestHost();
+		using var fixture = new TestHost(hasClient: false);
 
 		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
 
-		fixture.HasClient = false;
+		Assert.IsEmpty(fixture.Watchers.Creations);
+		Assert.AreEqual(0, fixture.TrackerFor(s_rootA).CaptureCount);
+	}
 
-		await fixture.DeliverAsync(s_rootA, Change(s_rootA, "a.test")).ConfigureAwait(false);
+	[TestMethod]
+	public async Task DispatchWorkspaceChangesAsync_WithoutAClient_ForwardsNothing()
+	{
+		using var fixture = new TestHost(hasClient: false);
+
+		// No watcher exists without a client, so the batch is handed to the dispatcher directly; the delivering supervisor is read only after the client check.
+		await fixture
+			.Dispatcher.DispatchWorkspaceChangesAsync(deliveringSupervisor: null!, new FileChangeBatch([Change(s_rootA, "a.test")]), CancellationToken.None)
+			.ConfigureAwait(false);
 
 		Assert.AreEqual(0, fixture.ForwardedBatchCount);
 		Assert.AreEqual(0, fixture.TrackerFor(s_rootA).ApplyCount);
@@ -350,31 +358,6 @@ public sealed class WorkspaceChangeDispatcherTests
 
 		Assert.AreSequenceEqual([Uri(change)], [.. fixture.ForwardedUris()]);
 		Assert.AreSequenceEqual([change], [.. fixture.TrackerFor(s_rootA).AppliedChanges]);
-	}
-
-	[TestMethod]
-	public async Task ReplayBufferedWorkspaceChangesAsync_WithoutAClient_KeepsTheBufferedChanges()
-	{
-		using var fixture = new TestHost();
-
-		FileChange change = Change(s_rootA, "a.test");
-
-		fixture.EnsureConnectionStarted = static _ => Task.FromResult(false);
-
-		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
-		await fixture.DeliverAsync(s_rootA, change).ConfigureAwait(false);
-
-		fixture.HasClient = false;
-
-		await fixture.Dispatcher.ReplayBufferedWorkspaceChangesAsync(CancellationToken.None).ConfigureAwait(false);
-
-		Assert.AreEqual(0, fixture.ForwardedBatchCount);
-
-		fixture.HasClient = true;
-
-		await fixture.Dispatcher.ReplayBufferedWorkspaceChangesAsync(CancellationToken.None).ConfigureAwait(false);
-
-		Assert.AreSequenceEqual([Uri(change)], [.. fixture.ForwardedUris()]);
 	}
 
 	[TestMethod]

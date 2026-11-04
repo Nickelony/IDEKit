@@ -16,7 +16,7 @@ internal sealed class DocumentCloser
 {
 	private readonly ProviderContext _context;
 	private readonly ILanguageServerClient? _client;
-	private readonly DocumentTracker _documents;
+	private readonly MirroredDocumentTracker _documents;
 	private readonly DocumentOperationScheduler _scheduler;
 	private readonly PendingCloseTracker _pendingCloses;
 	private readonly DocumentNotificationSender _notificationSender;
@@ -117,7 +117,7 @@ internal sealed class DocumentCloser
 	/// The close runs through the evicted document's own scheduler slot and re-checks the tracked state first, so a record that was recreated
 	/// after the trim keeps its server copy open.
 	/// </remarks>
-	internal async Task CloseTrimmedDocumentAsync(DocumentSnapshot document)
+	internal async Task CloseTrimmedDocumentAsync(MirroredDocumentSnapshot document)
 	{
 		if (_client is null || _context.Disposal.IsDisposed)
 			return;

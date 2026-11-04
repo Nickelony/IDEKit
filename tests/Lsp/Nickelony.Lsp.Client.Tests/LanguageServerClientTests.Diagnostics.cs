@@ -566,12 +566,12 @@ public sealed partial class LanguageServerClientTests
 
 		var documentKey = DiagnosticsDocumentKey.FromUri(uri);
 
-		client.Composition.Router.InvokeDiagnosticsPublished(documentKey, CreateDiagnosticsParameters(uri, "First warning."));
+		client.Composition.Subscribers.InvokeDiagnosticsPublished(documentKey, CreateDiagnosticsParameters(uri, "First warning."));
 		await firstInvocationEntered.Task.WaitAsync(TimeSpan.FromSeconds(1), TestContext.CancellationToken).ConfigureAwait(false);
 
-		client.Composition.Router.InvokeDiagnosticsPublished(documentKey, CreateDiagnosticsParameters(uri, "Second warning."));
-		client.Composition.Router.InvokeDiagnosticsPublished(documentKey, CreateDiagnosticsParameters(uri, "Third warning."));
-		client.Composition.Router.InvokeDiagnosticsPublished(documentKey, CreateDiagnosticsParameters(uri, "Latest warning."));
+		client.Composition.Subscribers.InvokeDiagnosticsPublished(documentKey, CreateDiagnosticsParameters(uri, "Second warning."));
+		client.Composition.Subscribers.InvokeDiagnosticsPublished(documentKey, CreateDiagnosticsParameters(uri, "Third warning."));
+		client.Composition.Subscribers.InvokeDiagnosticsPublished(documentKey, CreateDiagnosticsParameters(uri, "Latest warning."));
 
 		allowFirstInvocationToFinish.TrySetResult(true);
 
@@ -705,13 +705,13 @@ public sealed partial class LanguageServerClientTests
 
 		var documentKey = DiagnosticsDocumentKey.FromUri(uri);
 
-		client.Composition.Router.InvokeDiagnosticsPublished(documentKey, CreateDiagnosticsParameters(uri, "First warning."));
+		client.Composition.Subscribers.InvokeDiagnosticsPublished(documentKey, CreateDiagnosticsParameters(uri, "First warning."));
 		await firstInvocationEntered.Task.WaitAsync(TimeSpan.FromSeconds(1), TestContext.CancellationToken).ConfigureAwait(false);
 
 		client.DiagnosticsPublished -= handler;
 
 		for (int i = 0; i < 5; i++)
-			client.Composition.Router.InvokeDiagnosticsPublished(documentKey, CreateDiagnosticsParameters(uri, "Later warning."));
+			client.Composition.Subscribers.InvokeDiagnosticsPublished(documentKey, CreateDiagnosticsParameters(uri, "Later warning."));
 
 		allowFirstInvocationToFinish.TrySetResult(true);
 
@@ -802,10 +802,10 @@ public sealed partial class LanguageServerClientTests
 		// pending (the busy subscription can only pick it up after the first handler returns) before disposal.
 		var diagnosticsKey = new DiagnosticsDocumentKey(false, documentKey);
 
-		client.Composition.Router.InvokeDiagnosticsPublished(diagnosticsKey, CreateDiagnosticsParameters(documentKey, "First warning."));
+		client.Composition.Subscribers.InvokeDiagnosticsPublished(diagnosticsKey, CreateDiagnosticsParameters(documentKey, "First warning."));
 		await handlerEntered.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
 
-		client.Composition.Router.InvokeDiagnosticsPublished(diagnosticsKey, CreateDiagnosticsParameters(documentKey, "Queued warning."));
+		client.Composition.Subscribers.InvokeDiagnosticsPublished(diagnosticsKey, CreateDiagnosticsParameters(documentKey, "Queued warning."));
 
 		await client.DisposeAsync().ConfigureAwait(false);
 		allowHandlerToFinish.TrySetResult(true);

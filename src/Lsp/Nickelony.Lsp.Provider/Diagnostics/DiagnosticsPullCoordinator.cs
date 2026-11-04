@@ -22,7 +22,7 @@ internal sealed class DiagnosticsPullCoordinator
 	private readonly ProviderContext _context;
 	private readonly RequestRunner _requestRunner;
 	private readonly DocumentOperationScheduler _scheduler;
-	private readonly Func<string, PublishDiagnosticsParams, DocumentSnapshot, IReadOnlyList<Diagnostic>?> _mapAndStore;
+	private readonly Func<string, PublishDiagnosticsParams, MirroredDocumentSnapshot, IReadOnlyList<Diagnostic>?> _mapAndStore;
 	private readonly Action<string, IReadOnlyList<Diagnostic>> _raiseUpdated;
 
 	// Runs the superseding per-document pulls: a new pull for a path cancels the previous one, and disposal drains
@@ -45,7 +45,7 @@ internal sealed class DiagnosticsPullCoordinator
 		ProviderContext context,
 		RequestRunner requestRunner,
 		DocumentOperationScheduler scheduler,
-		Func<string, PublishDiagnosticsParams, DocumentSnapshot, IReadOnlyList<Diagnostic>?> mapAndStore,
+		Func<string, PublishDiagnosticsParams, MirroredDocumentSnapshot, IReadOnlyList<Diagnostic>?> mapAndStore,
 		Action<string, IReadOnlyList<Diagnostic>> raiseUpdated
 	)
 	{
@@ -73,7 +73,7 @@ internal sealed class DiagnosticsPullCoordinator
 	/// <remarks>
 	/// The pull starts as <see cref="IServerPayloadRefresher.Trigger"/> describes.
 	/// </remarks>
-	internal void Trigger(DocumentSnapshot document)
+	internal void Trigger(MirroredDocumentSnapshot document)
 	{
 		// Only a pull-only server needs the request; a push server would receive a request it never advertised.
 		if (_context.Client is not { NegotiatedCapabilities.SupportsPullDiagnostics: true })
@@ -126,7 +126,7 @@ internal sealed class DiagnosticsPullCoordinator
 	/// the document until the next successful pull. An unchanged report also keeps the cache, because the server reports that nothing changed
 	/// since the request's <c>previousResultId</c>.
 	/// </remarks>
-	private async Task PullAsync(DocumentSnapshot document, CancellationToken cancellationToken)
+	private async Task PullAsync(MirroredDocumentSnapshot document, CancellationToken cancellationToken)
 	{
 		if (_context.Client is not { NegotiatedCapabilities.SupportsPullDiagnostics: true })
 			return;
@@ -155,7 +155,7 @@ internal sealed class DiagnosticsPullCoordinator
 			.ConfigureAwait(false);
 	}
 
-	private Task<DocumentDiagnosticReportPayload?> SendRequestAsync(DocumentSnapshot document, CancellationToken cancellationToken)
+	private Task<DocumentDiagnosticReportPayload?> SendRequestAsync(MirroredDocumentSnapshot document, CancellationToken cancellationToken)
 	{
 		return _requestRunner.SendAsync<DocumentDiagnosticReportPayload?>(
 			method: LspMethodNames.DocumentDiagnostic,
@@ -174,7 +174,7 @@ internal sealed class DiagnosticsPullCoordinator
 	/// is fenced out by the same version check the push path relies on. Related reports name documents the server resolved on this request's behalf;
 	/// each is applied when it maps to a tracked document.
 	/// </remarks>
-	private void ApplyReport(DocumentSnapshot document, DocumentDiagnosticReportPayload report)
+	private void ApplyReport(MirroredDocumentSnapshot document, DocumentDiagnosticReportPayload report)
 	{
 		ApplyReportCore(document, report);
 
@@ -199,7 +199,7 @@ internal sealed class DiagnosticsPullCoordinator
 	/// <summary>Applies one report to its own document without following the related documents.</summary>
 	/// <param name="document">The tracked document snapshot the report was requested for.</param>
 	/// <param name="report">The report the server returned.</param>
-	internal void ApplyReportCore(DocumentSnapshot document, DocumentDiagnosticReportPayload report)
+	internal void ApplyReportCore(MirroredDocumentSnapshot document, DocumentDiagnosticReportPayload report)
 	{
 		string filePath = document.FilePath;
 
@@ -245,7 +245,7 @@ internal sealed class DiagnosticsPullCoordinator
 	/// <see langword="true"/> when the tracked document still has the same synchronization version, meaning no change landed while the pull
 	/// was in flight.
 	/// </returns>
-	private bool IsCurrentDocumentSnapshot(DocumentSnapshot document) =>
+	private bool IsCurrentDocumentSnapshot(MirroredDocumentSnapshot document) =>
 		_context.Documents.GetDocumentSnapshot(document.FilePath) is { } current && current.Version == document.Version;
 
 	private string? GetResultId(string filePath) => _resultIds.TryGetValue(filePath, out string? resultId) ? resultId : null;

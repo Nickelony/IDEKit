@@ -23,13 +23,13 @@ public sealed class PerDocumentRequestCoordinatorTests
 			);
 		}
 
-		internal DocumentTracker Documents { get; } = new();
+		internal MirroredDocumentTracker Documents { get; } = new();
 
 		internal ProviderLifetime Disposal { get; } = new();
 
 		internal PerDocumentRequestCoordinator Runner { get; }
 
-		internal DocumentSnapshot Open(string fileName)
+		internal MirroredDocumentSnapshot Open(string fileName)
 		{
 			string filePath = TestPaths.Script(fileName);
 
@@ -44,7 +44,7 @@ public sealed class PerDocumentRequestCoordinatorTests
 	{
 		var fixture = new TestHost();
 
-		DocumentSnapshot document = fixture.Open("a.lua");
+		MirroredDocumentSnapshot document = fixture.Open("a.lua");
 
 		var started = new TaskCompletionSource<CancellationToken>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -78,7 +78,7 @@ public sealed class PerDocumentRequestCoordinatorTests
 	public async Task RunAsync_ForTheSamePath_CancelsThePreviousRequestAndBothSettleQuietly()
 	{
 		var fixture = new TestHost();
-		DocumentSnapshot document = fixture.Open("a.lua");
+		MirroredDocumentSnapshot document = fixture.Open("a.lua");
 
 		var firstToken = new TaskCompletionSource<CancellationToken>(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -107,7 +107,7 @@ public sealed class PerDocumentRequestCoordinatorTests
 	public async Task RunAsync_WhenTheCallerCancels_PropagatesTheCancellation()
 	{
 		var fixture = new TestHost();
-		DocumentSnapshot document = fixture.Open("a.lua");
+		MirroredDocumentSnapshot document = fixture.Open("a.lua");
 
 		using var callerSource = new CancellationTokenSource();
 
@@ -136,7 +136,7 @@ public sealed class PerDocumentRequestCoordinatorTests
 		using var logger = new RecordingLogger();
 		var fixture = new TestHost(logger);
 
-		DocumentSnapshot document = fixture.Open("a.lua");
+		MirroredDocumentSnapshot document = fixture.Open("a.lua");
 
 		await fixture
 			.Runner.RunAsync(document, static _ => throw new InvalidOperationException("request failure"), CancellationToken.None)
@@ -160,7 +160,7 @@ public sealed class PerDocumentRequestCoordinatorTests
 		var client = new FakeLanguageServerClient { SendRequestHandler = (_, _, _) => throw (Exception)Activator.CreateInstance(failure)! };
 		(_, RequestRunner requestRunner) = TestProviderContext.CreateWithRunner(client);
 
-		DocumentSnapshot document = fixture.Open("a.lua");
+		MirroredDocumentSnapshot document = fixture.Open("a.lua");
 
 		await fixture
 			.Runner.RunAsync(
@@ -190,7 +190,7 @@ public sealed class PerDocumentRequestCoordinatorTests
 		using var logger = new RecordingLogger();
 		var fixture = new TestHost(logger);
 
-		DocumentSnapshot document = fixture.Open("a.lua");
+		MirroredDocumentSnapshot document = fixture.Open("a.lua");
 
 		await fixture.Runner.RunAsync(document, static _ => throw new IOException("pipe closed"), CancellationToken.None).ConfigureAwait(false);
 
@@ -203,7 +203,7 @@ public sealed class PerDocumentRequestCoordinatorTests
 		using var logger = new RecordingLogger();
 		var fixture = new TestHost(logger);
 
-		DocumentSnapshot document = fixture.Open("a.lua");
+		MirroredDocumentSnapshot document = fixture.Open("a.lua");
 
 		await fixture
 			.Runner.RunAsync(document, static _ => throw new ObjectDisposedException("client"), CancellationToken.None)
@@ -218,7 +218,7 @@ public sealed class PerDocumentRequestCoordinatorTests
 		using var logger = new RecordingLogger();
 		var fixture = new TestHost(logger);
 
-		DocumentSnapshot document = fixture.Open("a.lua");
+		MirroredDocumentSnapshot document = fixture.Open("a.lua");
 
 		fixture.Disposal.Signal();
 
@@ -233,7 +233,7 @@ public sealed class PerDocumentRequestCoordinatorTests
 	public async Task RunAsync_AfterCancelAll_StartsTheRequestWithACanceledToken()
 	{
 		var fixture = new TestHost();
-		DocumentSnapshot document = fixture.Open("a.lua");
+		MirroredDocumentSnapshot document = fixture.Open("a.lua");
 
 		fixture.Runner.CancelAll();
 
@@ -260,7 +260,7 @@ public sealed class PerDocumentRequestCoordinatorTests
 	public async Task RunAsync_WhenTheRequestDoesNotSettle_RunsItAgainOncePerRetryDelay()
 	{
 		var fixture = new TestHost();
-		DocumentSnapshot document = fixture.Open("a.lua");
+		MirroredDocumentSnapshot document = fixture.Open("a.lua");
 
 		int attempts = 0;
 
@@ -285,7 +285,7 @@ public sealed class PerDocumentRequestCoordinatorTests
 	public async Task RunAsync_WhenARetrySettles_StopsRetrying()
 	{
 		var fixture = new TestHost();
-		DocumentSnapshot document = fixture.Open("a.lua");
+		MirroredDocumentSnapshot document = fixture.Open("a.lua");
 
 		int attempts = 0;
 
@@ -298,7 +298,7 @@ public sealed class PerDocumentRequestCoordinatorTests
 	public async Task RunAsync_WhenTheDocumentChangesBeforeTheRetry_DoesNotRetry()
 	{
 		var fixture = new TestHost();
-		DocumentSnapshot document = fixture.Open("a.lua");
+		MirroredDocumentSnapshot document = fixture.Open("a.lua");
 
 		int attempts = 0;
 
@@ -444,7 +444,7 @@ public sealed class PerDocumentRequestCoordinatorTests
 
 		var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		Task Request(DocumentSnapshot document, CancellationToken token)
+		Task Request(MirroredDocumentSnapshot document, CancellationToken token)
 		{
 			Interlocked.Increment(ref started);
 			return release.Task;

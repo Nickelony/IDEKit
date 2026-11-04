@@ -10,8 +10,8 @@ internal interface IDocumentReopener
 	/// <see langword="null"/> when every document was processed; otherwise, the documents that still need a reopen,
 	/// starting with the one whose reopen failed, so a later start can resume the replay.
 	/// </returns>
-	Task<IReadOnlyList<DocumentSnapshot>?> ReopenTrackedDocumentsAsync(
-		IReadOnlyList<DocumentSnapshot> documents,
+	Task<IReadOnlyList<MirroredDocumentSnapshot>?> ReopenTrackedDocumentsAsync(
+		IReadOnlyList<MirroredDocumentSnapshot> documents,
 		CancellationToken cancellationToken
 	);
 }

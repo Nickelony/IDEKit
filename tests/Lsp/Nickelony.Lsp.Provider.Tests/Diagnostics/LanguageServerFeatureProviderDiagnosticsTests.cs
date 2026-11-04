@@ -138,7 +138,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 
 		// Capture the request-time snapshot, then supersede it by editing the document. The next full report
 		// threads "r2".
-		DocumentSnapshot staleSnapshot =
+		MirroredDocumentSnapshot staleSnapshot =
 			provider.GetTrackedSnapshot(s_filePath) ?? throw new InvalidOperationException("The document should be tracked after opening it.");
 
 		provider.UpdateDocument(s_filePath, UpdatedContent);

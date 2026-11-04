@@ -5,10 +5,10 @@ namespace Nickelony.Lsp.Provider;
 
 /// <summary>Answers document-symbol requests with the language server's <c>textDocument/documentSymbol</c> response.</summary>
 /// <param name="pipeline">The pipeline that sends the document-scoped request.</param>
-/// <param name="options">The provider tunables, whose path comparison decides whether a flat symbol entry targets the requested document.</param>
-/// <param name="logger">The logger that records a symbol the parser had to drop.</param>
-internal sealed class DocumentSymbolProvider(IDocumentRequestPipeline pipeline, LanguageServerFeatureProviderOptions options, ILogger logger)
-	: IDocumentSymbolProvider
+/// <param name="context">
+/// The provider context: its options decide whether a flat symbol entry targets the requested document, and its logger records a symbol the parser had to drop.
+/// </param>
+internal sealed class DocumentSymbolProvider(IDocumentRequestPipeline pipeline, ProviderContext context) : IDocumentSymbolProvider
 {
 	/// <inheritdoc/>
 	public Task<IReadOnlyList<DocumentSymbol>> GetDocumentSymbolsAsync(DocumentSymbolRequest request, CancellationToken cancellationToken = default)
@@ -27,9 +27,9 @@ internal sealed class DocumentSymbolProvider(IDocumentRequestPipeline pipeline, 
 							response,
 							lineMap: document.LineMap,
 							normalizedFilePath: document.NormalizedFilePath,
-							pathComparison: options.PathComparison,
-							logger,
-							maxLoggedTextCharacters: options.ServerOutput.MaxLoggedTextCharacters
+							pathComparison: context.Options.PathComparison,
+							context.Logger,
+							maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters
 						),
 
 						request.FilterText

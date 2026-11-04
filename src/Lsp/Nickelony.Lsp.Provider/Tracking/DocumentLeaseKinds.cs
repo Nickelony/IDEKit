@@ -1,6 +1,6 @@
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Selects which leases a <see cref="DocumentTracker.SynchronizeNormalized"/> call acquires for the document.</summary>
+/// <summary>Selects which leases a <see cref="MirroredDocumentTracker.SynchronizeNormalized"/> call acquires for the document.</summary>
 /// <remarks>
 /// The values compose, so one call can acquire an open-document lease, a temporary request-driven lease, or both. <see cref="None"/> still mirrors
 /// content and may create an idle server-open record, but acquires no lease that keeps the record tracked.

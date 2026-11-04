@@ -16,7 +16,7 @@ namespace Nickelony.Lsp.Provider;
 /// </remarks>
 internal sealed class ProviderContext(
 	ILanguageServerClient? client,
-	DocumentTracker documents,
+	MirroredDocumentTracker documents,
 	ProviderLifetime disposal,
 	string providerDisplayName,
 	LanguageServerFeatureProviderOptions options,
@@ -29,7 +29,7 @@ internal sealed class ProviderContext(
 	internal ILanguageServerClient? Client { get; } = client;
 
 	/// <summary>The tracker of the documents mirrored to the server, with the payloads cached for them.</summary>
-	internal DocumentTracker Documents { get; } = documents;
+	internal MirroredDocumentTracker Documents { get; } = documents;
 
 	/// <summary>The disposal of the provider; its start ends the work of every collaborator.</summary>
 	internal ProviderLifetime Disposal { get; } = disposal;

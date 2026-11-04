@@ -14,8 +14,7 @@ public sealed record StartupFailure
 	/// <exception cref="ArgumentException"><paramref name="code"/> or <paramref name="message"/> is blank.</exception>
 	public StartupFailure(string code, string message, bool isPersistent, Exception? exception = null)
 	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(code);
-		ArgumentException.ThrowIfNullOrWhiteSpace(message);
+		FailureValidation.ValidateCodeAndMessage(code, message);
 
 		Code = code;
 		Message = message;

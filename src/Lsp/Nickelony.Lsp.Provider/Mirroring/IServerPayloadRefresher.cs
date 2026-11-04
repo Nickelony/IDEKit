@@ -16,7 +16,7 @@ internal interface IServerPayloadRefresher
 	/// queues per-document operations, which the slot-scoped guard would otherwise reject and count as a startup failure. The per-document request
 	/// coordinator that the refresher runs its requests through arbitrates per-document supersession.
 	/// </remarks>
-	void Trigger(DocumentSnapshot document);
+	void Trigger(MirroredDocumentSnapshot document);
 
 	/// <summary>Refreshes the payload of every open document after the server asked the client to.</summary>
 	/// <param name="sender">The client that raised the event.</param>

@@ -1,5 +1,4 @@
 using Nickelony.CodeKit.Text;
-using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
 
 namespace Nickelony.Lsp.Provider;
 

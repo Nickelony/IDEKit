@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Wires a <see cref="DocumentSynchronizer"/> over a fake client without a provider, and records the signals it raises.</summary>
+/// <summary>Wires a <see cref="MirroredDocumentSynchronizer"/> over a fake client without a provider, and records the signals it raises.</summary>
 internal sealed class SynchronizerTestHost : IDisposable
 {
 	private readonly object _syncRoot = new();
@@ -21,7 +21,7 @@ internal sealed class SynchronizerTestHost : IDisposable
 		LanguageServerFeatureProviderOptions options = providerOptions ?? LanguageServerFeatureProviderOptions.Default;
 
 		// Every collaborator that compares paths reads the same options, as the provider composition builds them.
-		Documents = new DocumentTracker(options);
+		Documents = new MirroredDocumentTracker(options);
 		Scheduler = new DocumentOperationScheduler(options);
 		PendingCloses = new PendingCloseTracker(options);
 
@@ -95,8 +95,8 @@ internal sealed class SynchronizerTestHost : IDisposable
 		Replay = new DocumentRestartReplayRunner(Context, Scheduler, notificationSender, signals);
 		Renamer = new DocumentRenameCoordinator(Context, Scheduler, PendingCloses, Lifecycle, notificationSender, signals);
 
-		Synchronizer = new DocumentSynchronizer(
-			new DocumentSynchronizerContext(Provider: Context, Scheduler, PendingCloses, Lifecycle, notificationSender, Closer, signals, Renamer)
+		Synchronizer = new MirroredDocumentSynchronizer(
+			new MirroredDocumentSynchronizerContext(Provider: Context, Scheduler, PendingCloses, Lifecycle, notificationSender, Closer, signals, Renamer)
 		);
 
 		Lifecycle.Attach(Replay, new StubWorkspaceWatchRestorer());
@@ -108,7 +108,7 @@ internal sealed class SynchronizerTestHost : IDisposable
 
 	internal ProviderEvents Events { get; }
 
-	internal DocumentTracker Documents { get; }
+	internal MirroredDocumentTracker Documents { get; }
 
 	internal LanguageServerFeatureProviderTestHooks TestHooks { get; } = new();
 
@@ -126,7 +126,7 @@ internal sealed class SynchronizerTestHost : IDisposable
 
 	internal DocumentRequestReleaseRunner ReleaseRunner { get; }
 
-	internal DocumentSynchronizer Synchronizer { get; }
+	internal MirroredDocumentSynchronizer Synchronizer { get; }
 
 	internal DocumentRestartReplayRunner Replay { get; }
 

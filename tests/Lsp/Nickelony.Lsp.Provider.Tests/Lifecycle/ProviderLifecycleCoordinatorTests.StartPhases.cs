@@ -262,7 +262,7 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 	{
 		using var fixture = new TestHost();
 
-		DocumentSnapshot document = fixture.Track("a.lua");
+		MirroredDocumentSnapshot document = fixture.Track("a.lua");
 
 		// The session is replaced, then the start faults before the replay runs.
 		fixture.RequiredClient.EnsureStartedAsyncHandler = _ =>
@@ -293,8 +293,8 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 	{
 		using var fixture = new TestHost();
 
-		DocumentSnapshot first = fixture.Track("a.lua");
-		DocumentSnapshot second = fixture.Track("b.lua");
+		MirroredDocumentSnapshot first = fixture.Track("a.lua");
+		MirroredDocumentSnapshot second = fixture.Track("b.lua");
 
 		// The first replay delivers one document and stops, so the next start owes the other.
 		fixture.ReopenResult = static documents => [.. documents.Skip(1)];
@@ -348,7 +348,7 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 
 		Assert.IsFalse(await fixture.Coordinator.EnsureConnectionStartedAsync(CancellationToken.None).ConfigureAwait(false));
 
-		DocumentSnapshot remainder = (fixture.Coordinator.PendingReopenDocuments ?? []).Single();
+		MirroredDocumentSnapshot remainder = (fixture.Coordinator.PendingReopenDocuments ?? []).Single();
 
 		fixture.ReopenResult = static _ => null;
 

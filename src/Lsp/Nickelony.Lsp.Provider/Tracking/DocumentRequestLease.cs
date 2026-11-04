@@ -14,7 +14,7 @@ namespace Nickelony.Lsp.Provider;
 /// <para>
 /// A lease is single-use: an instance can be bound once, and binding an already-bound
 /// or released lease fails with an <see cref="InvalidOperationException"/> instead of silently
-/// losing the release handle. <see cref="DocumentTracker.ReleaseRequestByLease"/> releases a bound lease exactly once; later calls are no-ops.
+/// losing the release handle. <see cref="MirroredDocumentTracker.ReleaseRequestByLease"/> releases a bound lease exactly once; later calls are no-ops.
 /// <see cref="CurrentFilePath"/> keeps reporting the record's current normalized path after the release, so callers can still follow a record
 /// whose lease has been released, even after a rename.
 /// </para>

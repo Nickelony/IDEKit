@@ -3,19 +3,19 @@ using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-public sealed partial class DocumentTrackerTests
+public sealed partial class MirroredDocumentTrackerTests
 {
-	private static readonly string s_workspaceRoot = Path.Combine(Path.GetTempPath(), "DocumentTrackerTests");
+	private static readonly string s_workspaceRoot = Path.Combine(Path.GetTempPath(), "MirroredDocumentTrackerTests");
 
 	[TestMethod]
 	public void DiagnosticsCache_StoresReadOnlyCopyDetachedFromSourceCollection()
 	{
 		string filePath = Script("diagnostics.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open);
 
-		DocumentSnapshot? trackedDocument = tracker.GetDocumentSnapshot(filePath);
+		MirroredDocumentSnapshot? trackedDocument = tracker.GetDocumentSnapshot(filePath);
 		Assert.IsNotNull(trackedDocument);
 
 		var originalDiagnostic = new Diagnostic(severity: DiagnosticSeverity.Warning, message: "Original", range: TextRange.FromBounds(0, 1));
@@ -51,10 +51,10 @@ public sealed partial class DocumentTrackerTests
 	{
 		string filePath = Script("diagnostics.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open);
 
-		DocumentSnapshot? staleDocument = tracker.GetDocumentSnapshot(filePath);
+		MirroredDocumentSnapshot? staleDocument = tracker.GetDocumentSnapshot(filePath);
 
 		tracker.Synchronize(filePath, "return 2");
 
@@ -75,12 +75,12 @@ public sealed partial class DocumentTrackerTests
 	{
 		string filePath = Script("diagnostics.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 
 		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open);
 		tracker.Synchronize(filePath, "return 2");
 
-		DocumentSnapshot? document = tracker.GetDocumentSnapshot(filePath);
+		MirroredDocumentSnapshot? document = tracker.GetDocumentSnapshot(filePath);
 
 		Assert.IsNotNull(document);
 		Assert.AreEqual(2, document.Version);
@@ -122,7 +122,7 @@ public sealed partial class DocumentTrackerTests
 	{
 		string filePath = Script("semantic.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open);
 
 		var originalToken = new SemanticToken(new TextRange(0, 6), "variable");
@@ -146,10 +146,10 @@ public sealed partial class DocumentTrackerTests
 	{
 		string filePath = Script("semantic.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open);
 
-		DocumentSnapshot? staleDocument = tracker.GetDocumentSnapshot(filePath);
+		MirroredDocumentSnapshot? staleDocument = tracker.GetDocumentSnapshot(filePath);
 
 		tracker.Synchronize(filePath, "return 2");
 
@@ -166,7 +166,7 @@ public sealed partial class DocumentTrackerTests
 	{
 		string filePath = Script("invalidate.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 
 		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open);
 		tracker.Synchronize(filePath, "return 2");
@@ -203,10 +203,10 @@ public sealed partial class DocumentTrackerTests
 	{
 		string filePath = Script("diagnostics.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open);
 
-		DocumentSnapshot? document = tracker.GetDocumentSnapshot(filePath);
+		MirroredDocumentSnapshot? document = tracker.GetDocumentSnapshot(filePath);
 		Assert.IsNotNull(document);
 
 		Assert.IsTrue(
@@ -224,7 +224,7 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void GetDiagnosticsWithSourceContent_UntrackedPath_ReturnsTheEmptyFallback()
 	{
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 
 		(IReadOnlyList<DiagnosticEntry> diagnostics, string? sourceContent) = tracker.GetDiagnosticsWithSourceContent(Script("unknown.ext"));
 
@@ -237,7 +237,7 @@ public sealed partial class DocumentTrackerTests
 	{
 		string filePath = Script("invalidate-diagnostics.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 
 		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open);
 		tracker.Synchronize(filePath, "return 2");
@@ -271,7 +271,7 @@ public sealed partial class DocumentTrackerTests
 	{
 		string filePath = Script("invalidate-tokens.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 
 		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open);
 		tracker.Synchronize(filePath, "return 2");
@@ -289,10 +289,10 @@ public sealed partial class DocumentTrackerTests
 	{
 		string filePath = Script("diagnostics.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open);
 
-		DocumentSnapshot? trackedDocument = tracker.GetDocumentSnapshot(filePath);
+		MirroredDocumentSnapshot? trackedDocument = tracker.GetDocumentSnapshot(filePath);
 		Assert.IsNotNull(trackedDocument);
 
 		var published = new ParsedDiagnostics(filePath, [CreateDiagnosticEntry("Shared")], version: trackedDocument.Version);
@@ -309,13 +309,13 @@ public sealed partial class DocumentTrackerTests
 		string oldFilePath = Script("rename-old.ext");
 		string newFilePath = Script("rename-new.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		tracker.Synchronize(oldFilePath, "return 1", leases: DocumentLeaseKinds.Open);
 		StoreCachedPayloads(tracker, oldFilePath, "return 1");
 
-		Assert.AreEqual(DocumentRenameOutcome.Renamed, tracker.Rename(oldFilePath, newFilePath, "return 2").Outcome);
+		Assert.AreEqual(MirroredDocumentRenameOutcome.Renamed, tracker.Rename(oldFilePath, newFilePath, "return 2").Outcome);
 
-		DocumentSnapshot? renamedDocument = tracker.GetDocumentSnapshot(newFilePath);
+		MirroredDocumentSnapshot? renamedDocument = tracker.GetDocumentSnapshot(newFilePath);
 
 		Assert.IsNotNull(renamedDocument);
 		Assert.AreEqual("return 2", renamedDocument.Content);
@@ -336,11 +336,11 @@ public sealed partial class DocumentTrackerTests
 		string oldFilePath = Script("rename-same-old.ext");
 		string newFilePath = Script("rename-same-new.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		tracker.Synchronize(oldFilePath, "return 1", leases: DocumentLeaseKinds.Open);
 		StoreCachedPayloads(tracker, oldFilePath, "return 1");
 
-		Assert.AreEqual(DocumentRenameOutcome.Renamed, tracker.Rename(oldFilePath, newFilePath, "return 1").Outcome);
+		Assert.AreEqual(MirroredDocumentRenameOutcome.Renamed, tracker.Rename(oldFilePath, newFilePath, "return 1").Outcome);
 
 		Assert.HasCount(1, tracker.GetDiagnostics(newFilePath));
 		Assert.HasCount(1, tracker.GetSemanticTokens(newFilePath));
@@ -353,7 +353,7 @@ public sealed partial class DocumentTrackerTests
 	{
 		string filePath = Script("invalidate-keeps.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open);
 		StoreCachedPayloads(tracker, filePath, "return 1");
 
@@ -369,7 +369,7 @@ public sealed partial class DocumentTrackerTests
 	{
 		string filePath = Script("restart.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open);
 		StoreCachedPayloads(tracker, filePath, "return 1");
 
@@ -385,9 +385,9 @@ public sealed partial class DocumentTrackerTests
 	/// <returns>An absolute path below the tracker's test root.</returns>
 	private static string Script(string fileName) => Path.Combine(s_workspaceRoot, "Scripts", fileName);
 
-	private static void StoreCachedPayloads(DocumentTracker tracker, string filePath, string content)
+	private static void StoreCachedPayloads(MirroredDocumentTracker tracker, string filePath, string content)
 	{
-		DocumentSnapshot? document = tracker.GetDocumentSnapshot(filePath);
+		MirroredDocumentSnapshot? document = tracker.GetDocumentSnapshot(filePath);
 		Assert.IsNotNull(document);
 
 		Assert.IsTrue(

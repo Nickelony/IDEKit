@@ -607,7 +607,7 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 		provider.OpenDocument(s_filePath, Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout).ConfigureAwait(false));
 
-		DocumentSnapshot trimmedDocument =
+		MirroredDocumentSnapshot trimmedDocument =
 			provider.GetTrackedSnapshot(s_filePath) ?? throw new AssertFailedException("Expected the opened document to be tracked.");
 
 		// Simulates the trim/recreate race: the snapshot was evicted, then a concurrent open recreated the record.

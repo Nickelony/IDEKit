@@ -1,7 +1,7 @@
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>Describes the outcome of a tracked-document path rename.</summary>
-internal enum DocumentRenameOutcome
+internal enum MirroredDocumentRenameOutcome
 {
 	/// <summary>The paths identify the same file on the current host, so no path changed and no request mirrors the call.</summary>
 	PathsEquivalent = 0,

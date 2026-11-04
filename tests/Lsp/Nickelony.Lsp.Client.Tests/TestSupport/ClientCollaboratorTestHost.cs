@@ -74,6 +74,8 @@ internal sealed class ClientCollaboratorTestHost
 
 	internal SettingsSnapshotCache SettingsCache => Composition.SettingsCache;
 
+	internal ServerMessageSubscriberSet Subscribers => Composition.Subscribers;
+
 	internal ServerMessageRouter Router => Composition.Router;
 
 	internal ProtocolSender Sender => Composition.Sender;

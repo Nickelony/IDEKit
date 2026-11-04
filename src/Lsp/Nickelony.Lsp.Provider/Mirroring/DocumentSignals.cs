@@ -1,6 +1,6 @@
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>The reactions of the features that consume what a <see cref="DocumentSynchronizer"/> did to a document.</summary>
+/// <summary>The reactions of the features that consume what a <see cref="MirroredDocumentSynchronizer"/> did to a document.</summary>
 /// <param name="Synchronized">
 /// Reacts to a document the server now holds in its current state, so a feature starts its refresh for it. The kind says what the server received:
 /// <see cref="DocumentSynchronizationKind.Open"/> for a document it did not hold before, such as an open, a restart replay or a rename, and
@@ -14,7 +14,7 @@ namespace Nickelony.Lsp.Provider;
 /// The provider that composes the features decides the order in which they react inside each signal.
 /// </remarks>
 internal sealed record DocumentSignals(
-	Action<DocumentSnapshot, DocumentSynchronizationKind> Synchronized,
+	Action<MirroredDocumentSnapshot, DocumentSynchronizationKind> Synchronized,
 	Action<string> Invalidated,
 	Action<string> Renamed
 );

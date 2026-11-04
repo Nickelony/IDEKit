@@ -163,7 +163,7 @@ public sealed class TrackedDocumentSetTests
 			return 0;
 		});
 
-		IReadOnlyList<DocumentSnapshot> snapshots = fixture.Locked(set.GetOpenSnapshots);
+		IReadOnlyList<MirroredDocumentSnapshot> snapshots = fixture.Locked(set.GetOpenSnapshots);
 
 		Assert.AreSequenceEqual([a.FilePath, b.FilePath], [.. snapshots.Select(static snapshot => snapshot.FilePath)]);
 	}
@@ -186,7 +186,7 @@ public sealed class TrackedDocumentSetTests
 			return 0;
 		});
 
-		IReadOnlyList<DocumentSnapshot> evicted = fixture.Locked(() => set.TrimIdle(maxCount: 1));
+		IReadOnlyList<MirroredDocumentSnapshot> evicted = fixture.Locked(() => set.TrimIdle(maxCount: 1));
 
 		Assert.AreEqual(oldestOpen.FilePath, Assert.ContainsSingle(evicted).FilePath);
 		Assert.IsFalse(fixture.Locked(() => set.Contains(oldestOpen.FilePath)));
@@ -212,7 +212,7 @@ public sealed class TrackedDocumentSetTests
 			return 0;
 		});
 
-		IReadOnlyList<DocumentSnapshot> evicted = fixture.Locked(() => set.TrimIdle(maxCount: 0));
+		IReadOnlyList<MirroredDocumentSnapshot> evicted = fixture.Locked(() => set.TrimIdle(maxCount: 0));
 
 		Assert.AreEqual(idle.FilePath, Assert.ContainsSingle(evicted).FilePath);
 		Assert.IsTrue(fixture.Locked(() => set.Contains(opened.FilePath)));
@@ -277,7 +277,7 @@ public sealed class TrackedDocumentSetTests
 			return 0;
 		});
 
-		IReadOnlyList<DocumentSnapshot> toReopen = fixture.Locked(set.MarkAllClosedForRestart);
+		IReadOnlyList<MirroredDocumentSnapshot> toReopen = fixture.Locked(set.MarkAllClosedForRestart);
 
 		Assert.AreEqual(hostOpen.FilePath, Assert.ContainsSingle(toReopen).FilePath);
 		Assert.IsFalse(hostOpen.IsOpen);

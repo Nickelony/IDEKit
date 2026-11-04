@@ -14,7 +14,7 @@ public sealed class SemanticTokensSourceTests
 	private static SemanticTokensSource CreateSource(SynchronizerTestHost fixture) =>
 		new(context: fixture.Context, requestRunner: fixture.Runner, scheduler: fixture.Scheduler, events: fixture.Events);
 
-	private static async Task<DocumentSnapshot> OpenAsync(SynchronizerTestHost fixture, string filePath)
+	private static async Task<MirroredDocumentSnapshot> OpenAsync(SynchronizerTestHost fixture, string filePath)
 	{
 		fixture.Synchronizer.Open(filePath, Content);
 
@@ -51,7 +51,7 @@ public sealed class SemanticTokensSourceTests
 		};
 
 		string filePath = TestPaths.Script("a.lua");
-		DocumentSnapshot document = await OpenAsync(fixture, filePath);
+		MirroredDocumentSnapshot document = await OpenAsync(fixture, filePath);
 
 		source.Trigger(document);
 
@@ -71,7 +71,7 @@ public sealed class SemanticTokensSourceTests
 		using var fixture = new SynchronizerTestHost();
 
 		SemanticTokensSource source = CreateSource(fixture);
-		DocumentSnapshot document = await OpenAsync(fixture, TestPaths.Script("a.lua"));
+		MirroredDocumentSnapshot document = await OpenAsync(fixture, TestPaths.Script("a.lua"));
 
 		// The refresh decides on the negotiated capability before its first await.
 		source.Trigger(document);
@@ -86,7 +86,7 @@ public sealed class SemanticTokensSourceTests
 		using var fixture = new SynchronizerTestHost(client);
 
 		SemanticTokensSource source = CreateSource(fixture);
-		DocumentSnapshot document = await OpenAsync(fixture, TestPaths.Script("a.lua"));
+		MirroredDocumentSnapshot document = await OpenAsync(fixture, TestPaths.Script("a.lua"));
 
 		// The refresh decides on the negotiated legend before its first await.
 		source.Trigger(document);

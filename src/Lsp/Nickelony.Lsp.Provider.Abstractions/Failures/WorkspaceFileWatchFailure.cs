@@ -16,8 +16,7 @@ public sealed record WorkspaceFileWatchFailure
 	/// <exception cref="ArgumentException"><paramref name="code"/> or <paramref name="message"/> is blank.</exception>
 	public WorkspaceFileWatchFailure(string code, string message, string? workspaceRootDirectoryPath = null, Exception? exception = null)
 	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(code);
-		ArgumentException.ThrowIfNullOrWhiteSpace(message);
+		FailureValidation.ValidateCodeAndMessage(code, message);
 
 		Code = code;
 		Message = message;

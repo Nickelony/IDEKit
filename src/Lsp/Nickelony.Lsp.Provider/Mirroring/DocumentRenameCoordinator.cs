@@ -9,7 +9,7 @@ internal sealed class DocumentRenameCoordinator
 {
 	private readonly ProviderContext _context;
 	private readonly ILanguageServerClient? _client;
-	private readonly DocumentTracker _documents;
+	private readonly MirroredDocumentTracker _documents;
 	private readonly DocumentOperationScheduler _scheduler;
 	private readonly PendingCloseTracker _pendingCloses;
 	private readonly ProviderLifecycleCoordinator _lifecycle;
@@ -131,7 +131,7 @@ internal sealed class DocumentRenameCoordinator
 		if (_client is null)
 			return null;
 
-		DocumentRenameResult result = _documents.Rename(oldFilePath, newFilePath, content, newDocumentId, hostVersion);
+		MirroredDocumentRenameResult result = _documents.Rename(oldFilePath, newFilePath, content, newDocumentId, hostVersion);
 
 		if (result.Directive is not { } renameRequest)
 			return null;

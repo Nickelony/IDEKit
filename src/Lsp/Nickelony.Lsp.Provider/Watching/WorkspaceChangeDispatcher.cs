@@ -17,7 +17,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 	private readonly string _providerDisplayName;
 	private readonly string _workspaceRootsDisplayText;
 
-	private readonly Func<ILanguageServerClient?> _clientAccessor;
+	private readonly ILanguageServerClient? _client;
 
 	private readonly ProviderLifetime _disposal;
 
@@ -40,7 +40,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 		_providerDisplayName = context.ProviderDisplayName;
 		_workspaceRootsDisplayText = context.WorkspaceRootsDisplayText;
 		_sender = context.Sender;
-		_clientAccessor = context.Owner.ClientAccessor;
+		_client = context.Owner.Client;
 		_disposal = context.Owner.Disposal;
 		_observeBackgroundTask = context.ObserveBackgroundTask;
 
@@ -68,7 +68,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 
 					new FileWatchSupervisorHooks
 					{
-						IsEnabled = () => _clientAccessor() is not null,
+						IsEnabled = () => _client is not null,
 						IsDisposed = () => _disposal.IsDisposed,
 
 						ReportFailure = failure =>
@@ -86,41 +86,15 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 		}
 
 		_workspaceChangeForwarder = new WorkspaceChangeForwarder(
-			// Buffering covers recoverable connection/startup gaps only (see the type remarks).
-			canForwardAccessor: () => _clientAccessor() is not null && !_disposal.IsDisposed,
-			disposal: _disposal,
-			ensureConnectionStartedAsync: context.Owner.EnsureConnectionStartedAsync,
-
-			logForwardingFailure: failure =>
-			{
-				string firstPath = string.IsNullOrWhiteSpace(failure.FirstPath) ? "<unknown>" : failure.FirstPath;
-
-				if (failure.WasDropped)
-				{
-					_logger.LogWarning(
-						failure.Exception,
-						"Dropped {BatchCount} {DisplayName} workspace change(s) for '{Workspace}' after an unexpected forwarding failure. First path: '{FirstPath}'.",
-						failure.BatchCount,
-						_providerDisplayName,
-						_workspaceRootsDisplayText,
-						firstPath
-					);
-				}
-				else
-				{
-					_logger.LogDebug(
-						failure.Exception,
-						"Failed to forward {BatchCount} {DisplayName} workspace change(s) for '{Workspace}' starting at '{FirstPath}'; the batch was buffered for replay.",
-						failure.BatchCount,
-						_providerDisplayName,
-						_workspaceRootsDisplayText,
-						firstPath
-					);
-				}
-			},
-
-			reportOverflow: RequestRescanOfOwningRoots,
-			options: context.Options
+			new WorkspaceChangeForwarderContext(
+				// Buffering covers recoverable connection/startup gaps only (see the type remarks).
+				CanForwardAccessor: () => _client is not null && !_disposal.IsDisposed,
+				Disposal: _disposal,
+				EnsureConnectionStartedAsync: context.Owner.EnsureConnectionStartedAsync,
+				LogForwardingFailure: LogForwardingFailure,
+				ReportOverflow: RequestRescanOfOwningRoots,
+				Options: context.Options
+			)
 		);
 
 		_rescanRequested = new int[_watchSupervisors.Length];
@@ -174,7 +148,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 		CancellationToken cancellationToken
 	)
 	{
-		if (_clientAccessor() is null || _disposal.IsDisposed || batch.Count == 0)
+		if (_client is null || _disposal.IsDisposed || batch.Count == 0)
 			return;
 
 		var changes = new List<FileChange>(batch.Count);
@@ -202,7 +176,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 	/// <param name="cancellationToken">A token that can cancel the replay operation.</param>
 	internal async Task ReplayBufferedWorkspaceChangesAsync(CancellationToken cancellationToken)
 	{
-		if (_clientAccessor() is null || _disposal.IsDisposed)
+		if (_client is null || _disposal.IsDisposed)
 			return;
 
 		StartRequestedRescans();
@@ -261,6 +235,36 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 
 		foreach ((FileWatchSupervisor supervisor, List<FileChange> supervisorChanges) in ownedChanges)
 			supervisor.ApplyTrackedChanges(supervisorChanges);
+	}
+
+	/// <summary>Logs a batch that the forwarder could not deliver, at the level its fate calls for.</summary>
+	/// <param name="failure">The failure with the context of its batch.</param>
+	private void LogForwardingFailure(WorkspaceChangeForwardingFailure failure)
+	{
+		string firstPath = string.IsNullOrWhiteSpace(failure.FirstPath) ? "<unknown>" : failure.FirstPath;
+
+		if (failure.WasDropped)
+		{
+			_logger.LogWarning(
+				failure.Exception,
+				"Dropped {BatchCount} {DisplayName} workspace change(s) for '{Workspace}' after an unexpected forwarding failure. First path: '{FirstPath}'.",
+				failure.BatchCount,
+				_providerDisplayName,
+				_workspaceRootsDisplayText,
+				firstPath
+			);
+		}
+		else
+		{
+			_logger.LogDebug(
+				failure.Exception,
+				"Failed to forward {BatchCount} {DisplayName} workspace change(s) for '{Workspace}' starting at '{FirstPath}'; the batch was buffered for replay.",
+				failure.BatchCount,
+				_providerDisplayName,
+				_workspaceRootsDisplayText,
+				firstPath
+			);
+		}
 	}
 
 	/// <summary>Flags the root of each collapsed change for a rescan before the next replay.</summary>

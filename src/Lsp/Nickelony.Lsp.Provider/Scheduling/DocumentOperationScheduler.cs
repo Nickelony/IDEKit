@@ -117,8 +117,7 @@ internal sealed class DocumentOperationScheduler
 					onCompleted: () => _lanes.Release(lanes, node)
 				);
 
-				for (int i = 0; i < lanes.Length; i++)
-					lanes[i]._tail = node;
+				_lanes.Append(lanes, node);
 			}
 		}
 		finally
@@ -363,7 +362,7 @@ internal sealed class DocumentOperationScheduler
 					completionSource
 				);
 
-				lane._tail = node;
+				_lanes.Append(lane, node);
 			}
 		}
 		finally

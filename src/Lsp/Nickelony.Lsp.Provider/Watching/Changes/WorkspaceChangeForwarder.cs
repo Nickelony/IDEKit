@@ -59,34 +59,16 @@ internal sealed class WorkspaceChangeForwarder : IDisposable
 
 	private int _forwardingGateDisposals;
 
-	/// <param name="canForwardAccessor">Reports whether forwarding attempts are currently allowed.</param>
-	/// <param name="disposal">The disposal of the owner, whose start stops forwarding.</param>
-	/// <param name="ensureConnectionStartedAsync">Ensures the connection is running before forwarding.</param>
-	/// <param name="logForwardingFailure">Logs forwarding failures together with batch context.</param>
-	/// <param name="reportOverflow">
-	/// Receives the buffered changes when the buffer passes its path limit, or <see langword="null"/> to buffer without a limit.
-	/// </param>
-	/// <param name="options">
-	/// The provider options whose path comparison decides which paths coalesce into one change, or <see langword="null"/> for the defaults.
-	/// </param>
-	/// <param name="maxBufferedPaths">The number of distinct buffered paths past which the buffer collapses into the overflow hook.</param>
-	internal WorkspaceChangeForwarder(
-		Func<bool> canForwardAccessor,
-		ProviderLifetime disposal,
-		Func<CancellationToken, Task<bool>> ensureConnectionStartedAsync,
-		Action<WorkspaceChangeForwardingFailure>? logForwardingFailure = null,
-		Action<IReadOnlyList<FileChange>>? reportOverflow = null,
-		LanguageServerFeatureProviderOptions? options = null,
-		int maxBufferedPaths = DefaultMaxBufferedPaths
-	)
+	/// <param name="context">The forwarding prerequisites, the hooks that report a failure or an overflow, and the buffer limits.</param>
+	internal WorkspaceChangeForwarder(WorkspaceChangeForwarderContext context)
 	{
-		_canForwardAccessor = canForwardAccessor;
-		_disposal = disposal;
-		_ensureConnectionStartedAsync = ensureConnectionStartedAsync;
-		_logForwardingFailure = logForwardingFailure;
-		_reportOverflow = reportOverflow;
-		_maxBufferedPaths = maxBufferedPaths;
-		_bufferedChanges = new FileChangeBuffer(options?.PathComparison);
+		_canForwardAccessor = context.CanForwardAccessor;
+		_disposal = context.Disposal;
+		_ensureConnectionStartedAsync = context.EnsureConnectionStartedAsync;
+		_logForwardingFailure = context.LogForwardingFailure;
+		_reportOverflow = context.ReportOverflow;
+		_maxBufferedPaths = context.MaxBufferedPaths;
+		_bufferedChanges = new FileChangeBuffer(context.Options?.PathComparison);
 		_operations = new StopGate<TaskCompletionSource>(_operationsLock, stopWaitsForOperations: false);
 	}
 

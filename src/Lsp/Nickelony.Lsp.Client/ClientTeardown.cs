@@ -16,6 +16,7 @@ internal sealed class ClientTeardown
 	private readonly ConnectionSessionSupervisor _sessionSupervisor;
 	private readonly FailedSessionDispatcher _failedSessionDispatcher;
 	private readonly ServerMessageRouter _serverMessageRouter;
+	private readonly ServerMessageSubscriberSet _subscribers;
 	private readonly BackgroundTaskObserver _backgroundTaskObserver;
 	private readonly SemaphoreSlim _startLock;
 	private readonly LanguageServerClientTestHooks _testHooks;
@@ -25,6 +26,7 @@ internal sealed class ClientTeardown
 	/// <param name="sessionSupervisor">Disposes the active session.</param>
 	/// <param name="failedSessionDispatcher">Holds the queued cleanup of failed sessions.</param>
 	/// <param name="serverMessageRouter">The server-message loops that the teardown completes and awaits.</param>
+	/// <param name="subscribers">The subscribers whose queued deliveries the teardown drops.</param>
 	/// <param name="backgroundTaskObserver">Waits for each stage and observes the stages that are abandoned.</param>
 	/// <param name="startLock">The startup gate, which the teardown disposes after the other stages.</param>
 	/// <param name="testHooks">The observer of the point before the first stage.</param>
@@ -34,6 +36,7 @@ internal sealed class ClientTeardown
 		ConnectionSessionSupervisor sessionSupervisor,
 		FailedSessionDispatcher failedSessionDispatcher,
 		ServerMessageRouter serverMessageRouter,
+		ServerMessageSubscriberSet subscribers,
 		BackgroundTaskObserver backgroundTaskObserver,
 		SemaphoreSlim startLock,
 		LanguageServerClientTestHooks testHooks,
@@ -44,6 +47,7 @@ internal sealed class ClientTeardown
 		_sessionSupervisor = sessionSupervisor;
 		_failedSessionDispatcher = failedSessionDispatcher;
 		_serverMessageRouter = serverMessageRouter;
+		_subscribers = subscribers;
 		_backgroundTaskObserver = backgroundTaskObserver;
 		_startLock = startLock;
 		_testHooks = testHooks;
@@ -65,7 +69,7 @@ internal sealed class ClientTeardown
 
 			// Complete subscriber delivery before the loops are awaited so a payload that is still queued for a
 			// subscriber is dropped instead of starting a callback; a handler that already started still runs to completion.
-			_serverMessageRouter.CompleteSubscribers();
+			_subscribers.Complete();
 
 			_lifetime.Cancel();
 

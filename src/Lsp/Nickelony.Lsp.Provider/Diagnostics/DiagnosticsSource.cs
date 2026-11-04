@@ -72,7 +72,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IServerPayloadRefr
 
 	/// <summary>Queues a pull-diagnostics request for a document that was synchronized or reopened.</summary>
 	/// <param name="document">The synchronized tracked document snapshot.</param>
-	public void Trigger(DocumentSnapshot document) => Pulls.Trigger(document);
+	public void Trigger(MirroredDocumentSnapshot document) => Pulls.Trigger(document);
 
 	/// <summary>Pulls the diagnostics of every open document after a pull-only server asks the client to re-pull.</summary>
 	/// <param name="sender">The client that raised the event.</param>
@@ -113,7 +113,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IServerPayloadRefr
 			return;
 		}
 
-		DocumentSnapshot? document = _context.Documents.GetDocumentSnapshot(filePath);
+		MirroredDocumentSnapshot? document = _context.Documents.GetDocumentSnapshot(filePath);
 
 		// Diagnostics for documents that are not tracked locally are ignored: without a tracked snapshot, there is no
 		// synchronized content to map them to document ranges, and reading the file from disk on the LSP read loop only to
@@ -141,7 +141,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IServerPayloadRefr
 	/// <remarks>
 	/// The returned list is the owned immutable snapshot the tracker caches, so it stays valid after the call returns.
 	/// </remarks>
-	private IReadOnlyList<Diagnostic>? HandlePayload(string normalizedFilePath, PublishDiagnosticsParams parameters, DocumentSnapshot document)
+	private IReadOnlyList<Diagnostic>? HandlePayload(string normalizedFilePath, PublishDiagnosticsParams parameters, MirroredDocumentSnapshot document)
 	{
 		return CallbackContainment.Invoke<IReadOnlyList<Diagnostic>?>(
 			callback: () => MapAndStorePayload(normalizedFilePath, parameters, document),
@@ -159,7 +159,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IServerPayloadRefr
 	private ReadOnlyCollection<Diagnostic>? MapAndStorePayload(
 		string normalizedFilePath,
 		PublishDiagnosticsParams parameters,
-		DocumentSnapshot document
+		MirroredDocumentSnapshot document
 	)
 	{
 		if (_diagnosticMappingPolicy is not { } policy)

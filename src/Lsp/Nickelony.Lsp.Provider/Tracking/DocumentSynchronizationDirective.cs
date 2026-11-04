@@ -16,6 +16,6 @@ namespace Nickelony.Lsp.Provider;
 /// </remarks>
 internal readonly record struct DocumentSynchronizationDirective(
 	DocumentSynchronizationKind Kind,
-	DocumentSnapshot Document,
+	MirroredDocumentSnapshot Document,
 	DocumentChangeRange? ChangeRange = null
 );

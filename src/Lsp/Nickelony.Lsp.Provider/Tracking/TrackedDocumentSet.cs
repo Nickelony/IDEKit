@@ -71,11 +71,11 @@ internal sealed class TrackedDocumentSet(object syncRoot, LocalPathComparisonPol
 	/// The result is a fresh list of freshly created snapshots, sorted by path for a deterministic fan-out order; a caller can neither observe
 	/// nor mutate the set through it.
 	/// </remarks>
-	internal IReadOnlyList<DocumentSnapshot> GetOpenSnapshots()
+	internal IReadOnlyList<MirroredDocumentSnapshot> GetOpenSnapshots()
 	{
 		AssertLockHeld();
 
-		var documents = new List<DocumentSnapshot>();
+		var documents = new List<MirroredDocumentSnapshot>();
 
 		foreach (TrackedDocumentState state in _documents.Values)
 		{
@@ -94,7 +94,7 @@ internal sealed class TrackedDocumentSet(object syncRoot, LocalPathComparisonPol
 	/// Idle means the record has no open or request leases, so idle server-open records are also eligible. A record with a lease is never evicted,
 	/// whatever its age.
 	/// </remarks>
-	internal IReadOnlyList<DocumentSnapshot> TrimIdle(int maxCount)
+	internal IReadOnlyList<MirroredDocumentSnapshot> TrimIdle(int maxCount)
 	{
 		AssertLockHeld();
 
@@ -115,7 +115,7 @@ internal sealed class TrackedDocumentSet(object syncRoot, LocalPathComparisonPol
 		candidates.Sort(static (left, right) => left.LastAccessStamp.CompareTo(right.LastAccessStamp));
 
 		int removeCount = candidates.Count - maxCount;
-		var documentsToClose = new List<DocumentSnapshot>(removeCount);
+		var documentsToClose = new List<MirroredDocumentSnapshot>(removeCount);
 
 		for (int i = 0; i < removeCount; i++)
 		{
@@ -131,11 +131,11 @@ internal sealed class TrackedDocumentSet(object syncRoot, LocalPathComparisonPol
 
 	/// <summary>Marks every record as closed on the server before a restart.</summary>
 	/// <returns>The snapshots of the records that still hold an open lease, which the restart reopens.</returns>
-	internal IReadOnlyList<DocumentSnapshot> MarkAllClosedForRestart()
+	internal IReadOnlyList<MirroredDocumentSnapshot> MarkAllClosedForRestart()
 	{
 		AssertLockHeld();
 
-		var documentsToReopen = new List<DocumentSnapshot>();
+		var documentsToReopen = new List<MirroredDocumentSnapshot>();
 
 		foreach (TrackedDocumentState state in _documents.Values)
 		{

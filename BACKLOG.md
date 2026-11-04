@@ -356,31 +356,7 @@ defaults read for every entry. Read the defaults once per list.
 
 Done when a large completion list is deserialized with one defaults read, covered by a test.
 
-### CLIENT-46 - Client and protocol internals that differ for no reason
-**P4 · refactor**
-
-- `ServerMessageRouter` holds a run of one-line forwarders to the dispatcher, the coalescer and the subscriber sets, and
-  `LanguageServerClient` keeps a second path to the same subscribers; move the subscriber sets to a collaborator, so the
-  router only routes.
-- `ConnectionSessionFactory` has `Configure` and `Start` beside `Create`, where the Factory row creates through `Create`
-  or `Create{Product}`; name the two for the step they perform.
-- `ApplyWorkspaceEditParams.cs` also declares `ApplyWorkspaceEditResponse`, which is no nested part of the params; give it
-  a file of its own.
-
-Done when each item above is done and the client and protocol suites pass unchanged.
-
 ## Nickelony.Lsp.Provider
-
-### PROVIDER-9 - Forwarder constructor bundling
-**P3 · refactor**
-
-`WorkspaceChangeForwarder` takes seven constructor parameters and the public `FileWatcher` constructor six. Named
-arguments keep call sites readable, so bundle a constructor's parameters into a context record only when a seventh
-parameter appears or a second consumer needs the same bundle. The forwarder is past that point and internal, so its
-constructor changes freely and takes the record; `FileWatcher` keeps its six-parameter constructor and gains an overload
-that takes a record when a seventh value arrives.
-
-Done when the forwarder takes one context record and its suites pass.
 
 ### PROVIDER-13 - Generation fence for watch-supervisor snapshot captures
 **P3 · perf · trigger-gated**
@@ -491,28 +467,6 @@ ranking to its own type when the parser next grows.
 
 Done when the provider only answers the completion request and the parser only parses.
 
-### PROVIDER-50 - One home for the connection readiness rule
-**P3 · refactor**
-
-`ProviderLifecycleCoordinator.IsConnectionReady` and the private `IsStartReady` both state that the provider's startup
-flag is set and the client is ready. They read the two in opposite orders, and `IsConnectionReady` also checks disposal
-and a missing client, so a change to the rule has to be made in both places (K3).
-
-Write `IsConnectionReady` over the member that the start path reads, and settle the order of the two reads once.
-
-Done when one member states the readiness rule, a test pins the order of the reads or shows that the order is free, and
-the coordinator tests pass unchanged.
-
-### PROVIDER-51 - A distinct outcome for a document change committed locally
-**P3 · refactor**
-
-`DocumentSynchronizer` reports `DocumentMirrorOutcome.Failed` for a change it committed to the tracked state while the
-server was unavailable, so `OpenDocumentAsync` and the request path react to "not skipped" instead of naming the case.
-Add a `CommittedLocally` member and let each caller state its reaction to it.
-
-Done when a local commit reports its own outcome, each caller handles it by name, and a test pins the outcome of a change
-made while the provider is unavailable.
-
 ### PROVIDER-54 - One meaning for "slot" in the provider docs
 **P4 · docs**
 
@@ -522,37 +476,6 @@ document's operation lane, a node of that lane (which `OperationLaneTracker` cal
 one word, keeping "slot" for at most one of them.
 
 Done when "slot" names one concept across the provider package and its guide.
-
-### PROVIDER-55 - Provider internals that share a name with a document-store type
-**P4 · naming**
-
-Five internal types of `Nickelony.Lsp.Provider` carry the name of a type with another meaning in
-`Nickelony.CodeKit.Documents` or `Nickelony.CodeKit.Documents.Views`: `DocumentSnapshot`, `DocumentTracker`,
-`DocumentRenameOutcome`, `DocumentRenameResult` and `DocumentSynchronizer`. A reader of a stack trace, a log line or a
-search result cannot tell which package a name belongs to.
-
-Rename those provider types with a prefix that names what they mirror, for example `Server` or `Mirrored`
-(`MirroredDocumentSnapshot`), and update the provider guides and tests that name them.
-
-Done when no internal type of `Nickelony.Lsp.Provider` shares a simple name with a type of `Nickelony.CodeKit.Documents`
-or `Nickelony.CodeKit.Documents.Views`.
-
-### PROVIDER-56 - Provider internals that differ for no reason
-**P4 · refactor**
-
-- `ProviderComposition` builds the feature providers in several constructor shapes (the pipeline alone, the pipeline with
-  the options, the context with the runner and the lifecycle, a logger); settle on one shape for the providers that differ
-  only in what they take.
-- `ProviderComposition` passes `ClientAccessor: () => client` to the workspace owner although the client never changes;
-  pass the client.
-- `DocumentOperationScheduler` writes the tail of each lane that `OperationLaneTracker` owns and asserts the shared lock
-  in debug builds only; let the tracker change its lanes.
-- `StartupFailure` and `WorkspaceFileWatchFailure` in `Provider.Abstractions` validate their code and message
-  alike; share one internal helper, because a shared base type would break both public types.
-- `GlobalUsings.cs` of the provider holds namespaces that `RequestedDocumentNormalizer` and `FormattingProvider` repeat as
-  local usings; drop the repeats, and state in S12 whether a file may repeat a global using.
-
-Done when each item above is done and the provider suites pass unchanged.
 
 ### PROVIDER-58 - A declarative configuration-file rule on the profile
 **P3 · feature**

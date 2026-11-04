@@ -2,6 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Nickelony.Testing;
 
 namespace Nickelony.Repository.Tests;
@@ -333,6 +336,53 @@ public sealed class NamespaceGuardTests
 		Assert.IsEmpty(
 			violations,
 			"Global usings:" + Environment.NewLine + string.Join(Environment.NewLine, violations.Order(StringComparer.Ordinal))
+		);
+	}
+
+	[TestMethod]
+	public void NoFileOfAProductProjectRepeatsAGlobalUsingOfItsProject()
+	{
+		List<string> violations = [];
+		int read = 0;
+
+		foreach (ProjectFile project in RepositoryModel.SourceProjects)
+		{
+			HashSet<string> globals = new(GlobalUsingNamespaces(project), StringComparer.Ordinal);
+
+			if (globals.Count == 0)
+				continue;
+
+			foreach (string path in project.Sources.Where(path => IsInside(path, project)))
+			{
+				foreach (
+					SyntaxTree tree in RepositoryModel.Source(path).TreesOfEveryBranch(project.DefineConstants)
+				)
+				{
+					foreach (UsingDirectiveSyntax directive in ((CompilationUnitSyntax)tree.GetRoot()).Usings)
+					{
+						read++;
+
+						if (
+							directive.GlobalKeyword.IsKind(SyntaxKind.None)
+							&& directive.StaticKeyword.IsKind(SyntaxKind.None)
+							&& directive.Alias is null
+							&& globals.Contains(directive.Name?.ToString() ?? string.Empty)
+						)
+						{
+							violations.Add(
+								$"{path} imports {directive.Name}, which {project.RelativeDirectory}/GlobalUsings.cs already imports for every file. Drop the using."
+							);
+						}
+					}
+				}
+			}
+		}
+
+		Assert.IsGreaterThan(0, read, "The guard read no using directive, so it checks nothing.");
+
+		Assert.IsEmpty(
+			violations,
+			"Repeated global usings:" + Environment.NewLine + string.Join(Environment.NewLine, violations.Distinct().Order(StringComparer.Ordinal))
 		);
 	}
 

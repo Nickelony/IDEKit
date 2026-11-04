@@ -20,7 +20,7 @@ namespace Nickelony.Lsp.Provider;
 /// the tracker's callers pass paths they already own, so an invalid one is a programming error.
 /// </para>
 /// </remarks>
-internal sealed class DocumentTracker
+internal sealed class MirroredDocumentTracker
 {
 	// Tracker state is keyed by normalized file path and guarded by _syncRoot.
 	private readonly object _syncRoot = new();
@@ -32,7 +32,7 @@ internal sealed class DocumentTracker
 	/// <param name="options">
 	/// The provider options whose path comparison decides which paths identify one document, or <see langword="null"/> for the defaults.
 	/// </param>
-	internal DocumentTracker(LanguageServerFeatureProviderOptions? options = null)
+	internal MirroredDocumentTracker(LanguageServerFeatureProviderOptions? options = null)
 	{
 		_pathComparison = LanguageServerFeatureProviderOptions.PathComparisonOf(options);
 		_documents = new TrackedDocumentSet(_syncRoot, _pathComparison);
@@ -46,7 +46,7 @@ internal sealed class DocumentTracker
 	/// <exception cref="ArgumentException">
 	/// <paramref name="filePath"/> is empty or whitespace-only, or the path is invalid on the current platform.
 	/// </exception>
-	internal DocumentSnapshot? GetDocumentSnapshot(string filePath) => WithTrackedDocument(filePath, static state => state.CreateSnapshot(), default);
+	internal MirroredDocumentSnapshot? GetDocumentSnapshot(string filePath) => WithTrackedDocument(filePath, static state => state.CreateSnapshot(), default);
 
 	/// <summary>Returns the id that the provider's events carry for a document.</summary>
 	/// <param name="filePath">The local file path of the document.</param>
@@ -68,7 +68,7 @@ internal sealed class DocumentTracker
 	/// <paramref name="filePath"/> is empty or whitespace-only, or the path is invalid on the current platform.
 	/// </exception>
 	/// <remarks>
-	/// A content comparison does not need the path, URI, and version a <see cref="DocumentSnapshot"/> carries, so this predicate avoids the snapshot
+	/// A content comparison does not need the path, URI, and version a <see cref="MirroredDocumentSnapshot"/> carries, so this predicate avoids the snapshot
 	/// allocation a content-only check would otherwise pay on the completion-resolve hot path.
 	/// </remarks>
 	internal bool TryGetContent(string filePath, out string? content)
@@ -106,7 +106,7 @@ internal sealed class DocumentTracker
 	/// <summary>Returns the snapshot of a tracked document whose server copy is open.</summary>
 	/// <param name="normalizedFilePath">The normalized local file path of the document.</param>
 	/// <returns>The current snapshot, or <see langword="null"/> when the document is not tracked or the server does not hold it open.</returns>
-	internal DocumentSnapshot? GetOpenDocumentSnapshot(string normalizedFilePath)
+	internal MirroredDocumentSnapshot? GetOpenDocumentSnapshot(string normalizedFilePath)
 	{
 		lock (_syncRoot)
 			return _documents.TryGet(normalizedFilePath, out TrackedDocumentState? state) && state.IsOpen ? state.CreateSnapshot() : null;
@@ -118,7 +118,7 @@ internal sealed class DocumentTracker
 	/// The diagnostics-pull and semantic-token fan-outs each take one such list per refresh, which is the deliberate cost of snapshotting the open
 	/// set while still holding the tracker lock only briefly.
 	/// </remarks>
-	internal IReadOnlyList<DocumentSnapshot> GetOpenDocuments()
+	internal IReadOnlyList<MirroredDocumentSnapshot> GetOpenDocuments()
 	{
 		lock (_syncRoot)
 			return _documents.GetOpenSnapshots();
@@ -182,7 +182,7 @@ internal sealed class DocumentTracker
 	/// and re-check the tracked state when it runs: a concurrent open can recreate the record, and an unguarded closing notification would close
 	/// a server document that the client considers open again.
 	/// </remarks>
-	internal IReadOnlyList<DocumentSnapshot> TrimIdleDocuments(int maxCount)
+	internal IReadOnlyList<MirroredDocumentSnapshot> TrimIdleDocuments(int maxCount)
 	{
 		ArgumentOutOfRangeException.ThrowIfNegative(maxCount);
 
@@ -228,7 +228,7 @@ internal sealed class DocumentTracker
 				return new(DocumentCloseOutcome.BusyWithRequests, ClosingDocument: null);
 			}
 
-			DocumentSnapshot? closingDocument = state.IsOpen ? state.CreateSnapshot() : null;
+			MirroredDocumentSnapshot? closingDocument = state.IsOpen ? state.CreateSnapshot() : null;
 
 			_documents.Remove(normalizedFilePath);
 			return new(DocumentCloseOutcome.Closed, closingDocument);
@@ -259,7 +259,7 @@ internal sealed class DocumentTracker
 	/// and no request could carry the change. Deliver content changes through <see cref="SynchronizeNormalized"/> instead, so the tracked content
 	/// stays equal to what the server received and incremental change ranges remain valid.
 	/// </remarks>
-	internal DocumentRenameResult Rename(
+	internal MirroredDocumentRenameResult Rename(
 		string oldFilePath,
 		string newFilePath,
 		string? content = null,
@@ -274,19 +274,19 @@ internal sealed class DocumentTracker
 		// tracked content without any request reaching the server, so a later incremental change would compute its
 		// range against text the server never received.
 		if (_pathComparison.Comparer.Equals(normalizedOldFilePath, normalizedNewFilePath))
-			return new(DocumentRenameOutcome.PathsEquivalent, null);
+			return new(MirroredDocumentRenameOutcome.PathsEquivalent, null);
 
 		lock (_syncRoot)
 		{
 			if (!_documents.TryGet(normalizedOldFilePath, out TrackedDocumentState? state))
-				return new(DocumentRenameOutcome.SourceUntracked, null);
+				return new(MirroredDocumentRenameOutcome.SourceUntracked, null);
 
 			if (_documents.Contains(normalizedNewFilePath))
-				return new(DocumentRenameOutcome.DestinationTracked, null);
+				return new(MirroredDocumentRenameOutcome.DestinationTracked, null);
 
 			string safeContent = content ?? state.Content;
 			bool contentChanged = !string.Equals(state.Content, safeContent, StringComparison.Ordinal);
-			DocumentSnapshot? previousDocument = state.IsOpen ? state.CreateSnapshot() : null;
+			MirroredDocumentSnapshot? previousDocument = state.IsOpen ? state.CreateSnapshot() : null;
 
 			// The URI conversion is the one step that can throw, so it runs before the entry leaves the set: the
 			// invariant that an entry's key always equals its state's path (trimming removes entries by state.FilePath)
@@ -310,7 +310,7 @@ internal sealed class DocumentTracker
 
 			_documents.Set(normalizedNewFilePath, state);
 
-			return new(DocumentRenameOutcome.Renamed, new(previousDocument, state.CreateSnapshot(), previousDocument is not null));
+			return new(MirroredDocumentRenameOutcome.Renamed, new(previousDocument, state.CreateSnapshot(), previousDocument is not null));
 		}
 	}
 
@@ -320,7 +320,7 @@ internal sealed class DocumentTracker
 	/// Replay these snapshots through <see cref="ReopenAfterRestart"/> after the restart: a document that was closed or retracked while the restart
 	/// was in flight must not be reopened on the server.
 	/// </remarks>
-	internal IReadOnlyList<DocumentSnapshot> PrepareForRestart()
+	internal IReadOnlyList<MirroredDocumentSnapshot> PrepareForRestart()
 	{
 		lock (_syncRoot)
 			return _documents.MarkAllClosedForRestart();

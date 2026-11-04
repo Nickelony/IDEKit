@@ -14,15 +14,15 @@ public sealed class DocumentNotificationSenderTests
 		Func<string>? languageId = null
 	) => new(TestProviderContext.Create(client, logger), languageId ?? (static () => "test"));
 
-	private static DocumentSnapshot CreateDocument(string content = "local a = 1", int version = 1)
+	private static MirroredDocumentSnapshot CreateDocument(string content = "local a = 1", int version = 1)
 	{
 		string filePath = TestPaths.Script("a.lua");
-		return new DocumentSnapshot(filePath, uri: DocumentUriConversion.CreateFileUri(filePath), content, version);
+		return new MirroredDocumentSnapshot(filePath, uri: DocumentUriConversion.CreateFileUri(filePath), content, version);
 	}
 
 	private static Task<bool> SendChangeAsync(
 		DocumentNotificationSender sender,
-		DocumentSnapshot document,
+		MirroredDocumentSnapshot document,
 		DocumentChangeRange? changeRange = null
 	) => sender.SendAsync(new DocumentSynchronizationDirective(DocumentSynchronizationKind.Change, document, changeRange), CancellationToken.None);
 
@@ -34,7 +34,7 @@ public sealed class DocumentNotificationSenderTests
 		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1 };
 
 		DocumentNotificationSender sender = CreateSender(client);
-		DocumentSnapshot document = CreateDocument();
+		MirroredDocumentSnapshot document = CreateDocument();
 
 		bool delivered = await sender.SendAsync(
 			new DocumentSynchronizationDirective(DocumentSynchronizationKind.Close, document),
@@ -55,7 +55,7 @@ public sealed class DocumentNotificationSenderTests
 		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1, SupportsDidSave = true };
 
 		DocumentNotificationSender sender = CreateSender(client);
-		DocumentSnapshot document = CreateDocument();
+		MirroredDocumentSnapshot document = CreateDocument();
 
 		bool delivered = await sender.SendAsync(new DocumentSynchronizationDirective(DocumentSynchronizationKind.Save, document), CancellationToken.None);
 
@@ -119,7 +119,7 @@ public sealed class DocumentNotificationSenderTests
 
 		string languageId = "before";
 		DocumentNotificationSender sender = CreateSender(client, languageId: () => languageId);
-		DocumentSnapshot document = CreateDocument("local a = 1", version: 4);
+		MirroredDocumentSnapshot document = CreateDocument("local a = 1", version: 4);
 
 		// The language identifier is read when the notification is sent, not when the sender is built.
 		languageId = "after";
@@ -145,7 +145,7 @@ public sealed class DocumentNotificationSenderTests
 		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1, TextDocumentSyncKind = TextDocumentSyncKind.Incremental };
 
 		DocumentNotificationSender sender = CreateSender(client);
-		DocumentSnapshot document = CreateDocument("local a = 2", version: 2);
+		MirroredDocumentSnapshot document = CreateDocument("local a = 2", version: 2);
 
 		var changeRange = new DocumentChangeRange(new TextPositionRange(new TextPosition(0, 10), new TextPosition(0, 11)), "2");
 
@@ -198,7 +198,7 @@ public sealed class DocumentNotificationSenderTests
 		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1, TextDocumentSyncKind = TextDocumentSyncKind.None };
 
 		DocumentNotificationSender sender = CreateSender(client);
-		DocumentSnapshot document = CreateDocument();
+		MirroredDocumentSnapshot document = CreateDocument();
 
 		Assert.IsFalse(await SendChangeAsync(sender, document));
 		Assert.IsEmpty(client.GetSentMethodNames());
@@ -237,7 +237,7 @@ public sealed class DocumentNotificationSenderTests
 		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1, TextDocumentSyncKind = kind, SupportsDidOpenClose = false };
 
 		DocumentNotificationSender sender = CreateSender(client);
-		DocumentSnapshot document = CreateDocument();
+		MirroredDocumentSnapshot document = CreateDocument();
 
 		Assert.IsFalse(
 			await sender.SendAsync(new DocumentSynchronizationDirective(DocumentSynchronizationKind.Open, document), CancellationToken.None)
@@ -258,7 +258,7 @@ public sealed class DocumentNotificationSenderTests
 		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1, TextDocumentSyncKind = kind, SupportsDidOpenClose = true };
 
 		DocumentNotificationSender sender = CreateSender(client);
-		DocumentSnapshot document = CreateDocument();
+		MirroredDocumentSnapshot document = CreateDocument();
 
 		Assert.IsTrue(
 			await sender.SendAsync(new DocumentSynchronizationDirective(DocumentSynchronizationKind.Open, document), CancellationToken.None)
@@ -285,7 +285,7 @@ public sealed class DocumentNotificationSenderTests
 		};
 
 		DocumentNotificationSender sender = CreateSender(client);
-		DocumentSnapshot document = CreateDocument("local a = 2", version: 2);
+		MirroredDocumentSnapshot document = CreateDocument("local a = 2", version: 2);
 
 		Assert.IsTrue(await SendChangeAsync(sender, document));
 
@@ -312,7 +312,7 @@ public sealed class DocumentNotificationSenderTests
 		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1, TextDocumentSyncKind = TextDocumentSyncKind.None };
 
 		DocumentNotificationSender sender = CreateSender(client, logger);
-		DocumentSnapshot document = CreateDocument();
+		MirroredDocumentSnapshot document = CreateDocument();
 
 		await SendChangeAsync(sender, document);
 		await SendChangeAsync(sender, document);
@@ -342,7 +342,7 @@ public sealed class DocumentNotificationSenderTests
 		using var client = new FakeLanguageServerClient { ConnectionGeneration = 0, TextDocumentSyncKind = TextDocumentSyncKind.None };
 
 		DocumentNotificationSender sender = CreateSender(client, logger);
-		DocumentSnapshot document = CreateDocument();
+		MirroredDocumentSnapshot document = CreateDocument();
 
 		// Each round moves the client to a new generation, then releases every sender at once, so all of them skip a change before any warned.
 		using var barrier = new Barrier(senders, _ => client.ConnectionGeneration++);
@@ -375,7 +375,7 @@ public sealed class DocumentNotificationSenderTests
 	public async Task SendAsync_WithoutAClient_DeliversNothing()
 	{
 		DocumentNotificationSender sender = CreateSender(client: null);
-		DocumentSnapshot document = CreateDocument();
+		MirroredDocumentSnapshot document = CreateDocument();
 
 		Assert.IsFalse(
 			await sender.SendAsync(new DocumentSynchronizationDirective(DocumentSynchronizationKind.Open, document), CancellationToken.None)

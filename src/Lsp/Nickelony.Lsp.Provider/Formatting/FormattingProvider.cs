@@ -1,5 +1,3 @@
-using Nickelony.CodeKit.LanguageFeatures.Editing;
-using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider;

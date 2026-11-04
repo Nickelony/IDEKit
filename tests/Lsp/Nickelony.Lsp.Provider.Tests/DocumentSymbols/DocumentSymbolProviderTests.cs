@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Logging.Abstractions;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.Lsp.Protocol;
 
@@ -14,7 +13,7 @@ public sealed class DocumentSymbolProviderTests
 	{
 		var pipeline = new RecordingDocumentRequestPipeline();
 
-		await new DocumentSymbolProvider(pipeline, LanguageServerFeatureProviderOptions.Default, NullLogger.Instance).GetDocumentSymbolsAsync(
+		await new DocumentSymbolProvider(pipeline, TestProviderContext.Create(client: null)).GetDocumentSymbolsAsync(
 			new DocumentSymbolRequest(TestPaths.Script("a.lua"), Document, filterText: string.Empty),
 			CancellationToken.None
 		);
@@ -36,7 +35,7 @@ public sealed class DocumentSymbolProviderTests
 	{
 		var pipeline = new RecordingDocumentRequestPipeline();
 
-		await new DocumentSymbolProvider(pipeline, LanguageServerFeatureProviderOptions.Default, NullLogger.Instance).GetDocumentSymbolsAsync(
+		await new DocumentSymbolProvider(pipeline, TestProviderContext.Create(client: null)).GetDocumentSymbolsAsync(
 			new DocumentSymbolRequest(TestPaths.Script("a.lua"), Document, filterText: string.Empty),
 			CancellationToken.None
 		);
@@ -57,11 +56,7 @@ public sealed class DocumentSymbolProviderTests
 	{
 		var pipeline = new RecordingDocumentRequestPipeline();
 
-		IReadOnlyList<DocumentSymbol> symbols = await new DocumentSymbolProvider(
-			pipeline,
-			LanguageServerFeatureProviderOptions.Default,
-			NullLogger.Instance
-		).GetDocumentSymbolsAsync(new DocumentSymbolRequest(TestPaths.Script("a.lua"), Document, filterText: string.Empty), CancellationToken.None);
+		IReadOnlyList<DocumentSymbol> symbols = await new DocumentSymbolProvider(pipeline, TestProviderContext.Create(client: null)).GetDocumentSymbolsAsync(new DocumentSymbolRequest(TestPaths.Script("a.lua"), Document, filterText: string.Empty), CancellationToken.None);
 
 		Assert.IsEmpty(symbols);
 	}
@@ -93,11 +88,7 @@ public sealed class DocumentSymbolProviderTests
 			),
 		};
 
-		IReadOnlyList<DocumentSymbol> symbols = await new DocumentSymbolProvider(
-			pipeline,
-			LanguageServerFeatureProviderOptions.Default,
-			NullLogger.Instance
-		).GetDocumentSymbolsAsync(new DocumentSymbolRequest(TestPaths.Script("a.lua"), Document, filterText: "alp"), CancellationToken.None);
+		IReadOnlyList<DocumentSymbol> symbols = await new DocumentSymbolProvider(pipeline, TestProviderContext.Create(client: null)).GetDocumentSymbolsAsync(new DocumentSymbolRequest(TestPaths.Script("a.lua"), Document, filterText: "alp"), CancellationToken.None);
 
 		Assert.AreEqual("alpha", Assert.ContainsSingle(symbols).Name);
 	}
@@ -139,11 +130,7 @@ public sealed class DocumentSymbolProviderTests
 			),
 		};
 
-		IReadOnlyList<DocumentSymbol> symbols = await new DocumentSymbolProvider(
-			pipeline,
-			LanguageServerFeatureProviderOptions.Default,
-			NullLogger.Instance
-		).GetDocumentSymbolsAsync(new DocumentSymbolRequest(filePath, Document, filterText: string.Empty), CancellationToken.None);
+		IReadOnlyList<DocumentSymbol> symbols = await new DocumentSymbolProvider(pipeline, TestProviderContext.Create(client: null)).GetDocumentSymbolsAsync(new DocumentSymbolRequest(filePath, Document, filterText: string.Empty), CancellationToken.None);
 
 		// The pipeline hands the normalized path of the requested document, which decides which flat entry belongs to it.
 		Assert.AreEqual("alpha", Assert.ContainsSingle(symbols).Name);

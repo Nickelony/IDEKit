@@ -15,7 +15,7 @@ namespace Nickelony.Lsp.Provider;
 internal sealed class DocumentRefreshDebouncer : IDisposable
 {
 	private readonly ProviderContext _context;
-	private readonly Action<DocumentSnapshot> _startRefresh;
+	private readonly Action<MirroredDocumentSnapshot> _startRefresh;
 	private readonly TimeProvider _timeProvider;
 	private readonly TimeSpan _delay;
 	private readonly object _syncRoot = new();
@@ -26,7 +26,7 @@ internal sealed class DocumentRefreshDebouncer : IDisposable
 	/// <param name="context">The disposal, the tracked documents, the options and the logger the provider shares.</param>
 	/// <param name="startRefresh">Starts the refresh of one document with the snapshot it is given.</param>
 	/// <param name="timeProvider">The time provider of the debounce timers, or <see langword="null"/> for the system provider.</param>
-	internal DocumentRefreshDebouncer(ProviderContext context, Action<DocumentSnapshot> startRefresh, TimeProvider? timeProvider = null)
+	internal DocumentRefreshDebouncer(ProviderContext context, Action<MirroredDocumentSnapshot> startRefresh, TimeProvider? timeProvider = null)
 	{
 		_context = context;
 		_startRefresh = startRefresh;
@@ -52,7 +52,7 @@ internal sealed class DocumentRefreshDebouncer : IDisposable
 	/// A refresh that starts now makes the one held for the same document redundant unless the held snapshot is newer, so a restart replay
 	/// or a rename that follows a burst starts one refresh, not two.
 	/// </remarks>
-	internal void Refresh(DocumentSnapshot document, DocumentSynchronizationKind kind)
+	internal void Refresh(MirroredDocumentSnapshot document, DocumentSynchronizationKind kind)
 	{
 		if (kind == DocumentSynchronizationKind.Change && _delay > TimeSpan.Zero)
 		{
@@ -100,7 +100,7 @@ internal sealed class DocumentRefreshDebouncer : IDisposable
 		}
 	}
 
-	private void Hold(DocumentSnapshot document)
+	private void Hold(MirroredDocumentSnapshot document)
 	{
 		long now = _timeProvider.GetTimestamp();
 
@@ -129,7 +129,7 @@ internal sealed class DocumentRefreshDebouncer : IDisposable
 		if (state is not HeldRefresh due)
 			return;
 
-		DocumentSnapshot document;
+		MirroredDocumentSnapshot document;
 
 		lock (_syncRoot)
 		{
@@ -170,11 +170,11 @@ internal sealed class DocumentRefreshDebouncer : IDisposable
 		held.Timer?.Dispose();
 	}
 
-	private sealed class HeldRefresh(DocumentSnapshot document, long lastChangeTimestamp)
+	private sealed class HeldRefresh(MirroredDocumentSnapshot document, long lastChangeTimestamp)
 	{
 		internal string Key { get; } = document.FilePath;
 
-		internal DocumentSnapshot Document { get; set; } = document;
+		internal MirroredDocumentSnapshot Document { get; set; } = document;
 
 		internal long LastChangeTimestamp { get; set; } = lastChangeTimestamp;
 

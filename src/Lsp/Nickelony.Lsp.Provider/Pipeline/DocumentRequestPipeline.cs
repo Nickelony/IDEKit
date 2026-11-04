@@ -13,7 +13,7 @@ internal sealed class DocumentRequestPipeline(
 	ProviderContext context,
 	RequestRunner requestRunner,
 	ProviderLifecycleCoordinator lifecycle,
-	DocumentSynchronizer synchronizer,
+	MirroredDocumentSynchronizer synchronizer,
 	DocumentRequestReleaseRunner releaseRunner
 ) : IDocumentRequestPipeline
 {

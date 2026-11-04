@@ -2,8 +2,8 @@ using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Reads and stores the diagnostics a server published for the documents of a <see cref="DocumentTracker"/>.</summary>
-internal static class DocumentTrackerDiagnosticsExtensions
+/// <summary>Reads and stores the diagnostics a server published for the documents of a <see cref="MirroredDocumentTracker"/>.</summary>
+internal static class MirroredDocumentTrackerDiagnosticsExtensions
 {
 	private static readonly PayloadSlot<DiagnosticsPayloadCache> s_slot = new();
 
@@ -11,7 +11,7 @@ internal static class DocumentTrackerDiagnosticsExtensions
 	/// <param name="documents">The tracker of the documents.</param>
 	/// <param name="filePath">The local file path of the document.</param>
 	/// <returns>The cached diagnostics, ordered by start offset and then by severity, or an empty list when none are stored.</returns>
-	internal static IReadOnlyList<Diagnostic> GetDiagnostics(this DocumentTracker documents, string filePath)
+	internal static IReadOnlyList<Diagnostic> GetDiagnostics(this MirroredDocumentTracker documents, string filePath)
 	{
 		return documents.ReadPayload<DiagnosticsPayloadCache, IReadOnlyList<Diagnostic>>(
 			filePath,
@@ -30,7 +30,7 @@ internal static class DocumentTrackerDiagnosticsExtensions
 	/// from the caller's current document text.
 	/// </returns>
 	internal static (IReadOnlyList<DiagnosticEntry> Entries, string? SourceContent) GetDiagnosticsWithSourceContent(
-		this DocumentTracker documents,
+		this MirroredDocumentTracker documents,
 		string filePath
 	)
 	{
@@ -49,7 +49,7 @@ internal static class DocumentTrackerDiagnosticsExtensions
 	/// <param name="sourceContent">The content snapshot the diagnostic offsets were resolved against.</param>
 	/// <returns><see langword="true"/> when the payload was stored; otherwise, <see langword="false"/>.</returns>
 	internal static bool TryStoreDiagnostics(
-		this DocumentTracker documents,
+		this MirroredDocumentTracker documents,
 		ParsedDiagnostics publishedDiagnostics,
 		int expectedDocumentVersion,
 		string sourceContent

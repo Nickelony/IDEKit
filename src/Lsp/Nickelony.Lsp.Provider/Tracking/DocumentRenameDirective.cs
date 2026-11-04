@@ -5,7 +5,7 @@ namespace Nickelony.Lsp.Provider;
 /// <param name="RenamedDocument">The renamed tracked document snapshot.</param>
 /// <param name="ReopenServerDocument">Whether the rename should be mirrored as a close/open document cycle.</param>
 internal readonly record struct DocumentRenameDirective(
-	DocumentSnapshot? PreviousDocument,
-	DocumentSnapshot RenamedDocument,
+	MirroredDocumentSnapshot? PreviousDocument,
+	MirroredDocumentSnapshot RenamedDocument,
 	bool ReopenServerDocument
 );

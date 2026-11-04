@@ -10,16 +10,16 @@ public sealed partial class WorkspaceChangeForwarderTests
 		bool ensureStartedCalled = false;
 		bool forwardCalled = false;
 
-		var forwarder = new WorkspaceChangeForwarder(
-			canForwardAccessor: () => true,
-			disposal: new ProviderLifetime(),
+		var forwarder = new WorkspaceChangeForwarder(new WorkspaceChangeForwarderContext(
+			CanForwardAccessor: () => true,
+			Disposal: new ProviderLifetime(),
 
-			ensureConnectionStartedAsync: _ =>
+			EnsureConnectionStartedAsync: _ =>
 			{
 				ensureStartedCalled = true;
 				return Task.FromResult(true);
 			}
-		);
+		));
 
 		forwarder.Dispose();
 
@@ -64,11 +64,11 @@ public sealed partial class WorkspaceChangeForwarderTests
 		var replayEntered = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var allowReplayToFinish = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		var forwarder = new WorkspaceChangeForwarder(
-			canForwardAccessor: () => true,
-			disposal: new ProviderLifetime(),
-			ensureConnectionStartedAsync: _ => Task.FromResult(startResult)
-		);
+		var forwarder = new WorkspaceChangeForwarder(new WorkspaceChangeForwarderContext(
+			CanForwardAccessor: () => true,
+			Disposal: new ProviderLifetime(),
+			EnsureConnectionStartedAsync: _ => Task.FromResult(startResult)
+		));
 
 		FileChange[] bufferedChanges = [new(TestPaths.Script("buffered.ext"), FileChangeKind.Changed)];
 		FileChange[] liveChanges = [new(TestPaths.Script("live.ext"), FileChangeKind.Created)];
@@ -126,16 +126,16 @@ public sealed partial class WorkspaceChangeForwarderTests
 		var firstForwardEntered = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var allowFirstForwardToFinish = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		var forwarder = new WorkspaceChangeForwarder(
-			canForwardAccessor: () => true,
-			disposal: new ProviderLifetime(),
+		var forwarder = new WorkspaceChangeForwarder(new WorkspaceChangeForwarderContext(
+			CanForwardAccessor: () => true,
+			Disposal: new ProviderLifetime(),
 
-			ensureConnectionStartedAsync: _ =>
+			EnsureConnectionStartedAsync: _ =>
 			{
 				ensureStartedCalled = true;
 				return Task.FromResult(true);
 			}
-		);
+		));
 
 		Task firstDispatchTask = forwarder.DispatchAsync(
 			[new FileChange(TestPaths.Script("first.ext"), FileChangeKind.Changed)],
@@ -180,11 +180,11 @@ public sealed partial class WorkspaceChangeForwarderTests
 	[TestMethod]
 	public void Dispose_WhenNoOperationIsInFlight_ReleasesTheForwardingGateNowAndOnlyOnce()
 	{
-		var forwarder = new WorkspaceChangeForwarder(
-			canForwardAccessor: () => true,
-			disposal: new ProviderLifetime(),
-			ensureConnectionStartedAsync: _ => Task.FromResult(true)
-		);
+		var forwarder = new WorkspaceChangeForwarder(new WorkspaceChangeForwarderContext(
+			CanForwardAccessor: () => true,
+			Disposal: new ProviderLifetime(),
+			EnsureConnectionStartedAsync: _ => Task.FromResult(true)
+		));
 
 		forwarder.Dispose();
 		forwarder.Dispose();
@@ -198,11 +198,11 @@ public sealed partial class WorkspaceChangeForwarderTests
 		var forwardEntered = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var allowForwardToFinish = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		var forwarder = new WorkspaceChangeForwarder(
-			canForwardAccessor: () => true,
-			disposal: new ProviderLifetime(),
-			ensureConnectionStartedAsync: _ => Task.FromResult(true)
-		);
+		var forwarder = new WorkspaceChangeForwarder(new WorkspaceChangeForwarderContext(
+			CanForwardAccessor: () => true,
+			Disposal: new ProviderLifetime(),
+			EnsureConnectionStartedAsync: _ => Task.FromResult(true)
+		));
 
 		Task dispatch = forwarder.DispatchAsync(
 			[new FileChange(TestPaths.Script("first.ext"), FileChangeKind.Changed)],
@@ -244,11 +244,11 @@ public sealed partial class WorkspaceChangeForwarderTests
 		Exception? disposeFailure = null;
 		int disposalsInsideTheCallback = -1;
 
-		forwarder = new WorkspaceChangeForwarder(
-			canForwardAccessor: () => true,
-			disposal: new ProviderLifetime(),
-			ensureConnectionStartedAsync: _ => Task.FromResult(true)
-		);
+		forwarder = new WorkspaceChangeForwarder(new WorkspaceChangeForwarderContext(
+			CanForwardAccessor: () => true,
+			Disposal: new ProviderLifetime(),
+			EnsureConnectionStartedAsync: _ => Task.FromResult(true)
+		));
 
 		FileChange[] changes = [new(TestPaths.Script("test.ext"), FileChangeKind.Changed)];
 
@@ -317,11 +317,11 @@ public sealed partial class WorkspaceChangeForwarderTests
 
 		for (int round = 0; round < rounds; round++)
 		{
-			var forwarder = new WorkspaceChangeForwarder(
-				canForwardAccessor: () => true,
-				disposal: new ProviderLifetime(),
-				ensureConnectionStartedAsync: _ => Task.FromResult(true)
-			);
+			var forwarder = new WorkspaceChangeForwarder(new WorkspaceChangeForwarderContext(
+				CanForwardAccessor: () => true,
+				Disposal: new ProviderLifetime(),
+				EnsureConnectionStartedAsync: _ => Task.FromResult(true)
+			));
 
 			var start = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 

@@ -1,7 +1,7 @@
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Reads and stores the semantic tokens a server published for the documents of a <see cref="DocumentTracker"/>.</summary>
-internal static class DocumentTrackerSemanticTokensExtensions
+/// <summary>Reads and stores the semantic tokens a server published for the documents of a <see cref="MirroredDocumentTracker"/>.</summary>
+internal static class MirroredDocumentTrackerSemanticTokensExtensions
 {
 	private static readonly PayloadSlot<VersionFencedCache<SemanticToken>> s_slot = new();
 
@@ -9,7 +9,7 @@ internal static class DocumentTrackerSemanticTokensExtensions
 	/// <param name="documents">The tracker of the documents.</param>
 	/// <param name="filePath">The local file path of the document.</param>
 	/// <returns>The cached semantic tokens, or an empty list when none are stored.</returns>
-	internal static IReadOnlyList<SemanticToken> GetSemanticTokens(this DocumentTracker documents, string filePath)
+	internal static IReadOnlyList<SemanticToken> GetSemanticTokens(this MirroredDocumentTracker documents, string filePath)
 	{
 		return documents.ReadPayload<VersionFencedCache<SemanticToken>, IReadOnlyList<SemanticToken>>(
 			filePath,
@@ -26,7 +26,7 @@ internal static class DocumentTrackerSemanticTokensExtensions
 	/// <param name="semanticTokens">The semantic tokens to cache.</param>
 	/// <returns><see langword="true"/> when the token set was stored; otherwise, <see langword="false"/>.</returns>
 	internal static bool TryStoreSemanticTokens(
-		this DocumentTracker documents,
+		this MirroredDocumentTracker documents,
 		string filePath,
 		int version,
 		IReadOnlyList<SemanticToken> semanticTokens

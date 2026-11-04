@@ -62,7 +62,7 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 	}
 
 	/// <inheritdoc/>
-	public void Trigger(DocumentSnapshot document)
+	public void Trigger(MirroredDocumentSnapshot document)
 	{
 		_scheduler.RunDetachedFromActiveContext(() =>
 			_context.ObserveBackgroundTask(RefreshAsync(document, CancellationToken.None), "Semantic tokens refresh")
@@ -108,7 +108,7 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 	/// A failed round trip keeps the cached tokens: the last known token set is a better fallback than dropping the highlighting until the next
 	/// successful refresh.
 	/// </remarks>
-	private async Task RefreshAsync(DocumentSnapshot document, CancellationToken cancellationToken)
+	private async Task RefreshAsync(MirroredDocumentSnapshot document, CancellationToken cancellationToken)
 	{
 		if (_context.Client is not { } client)
 			return;
@@ -132,7 +132,7 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 	// Reports whether the document is settled: false when the server answered no token stream (a rejected or timed-out request answers the
 	// fallback null), so the coordinator asks again while the document keeps its version.
 	private async Task<bool> RequestAndStoreAsync(
-		DocumentSnapshot document,
+		MirroredDocumentSnapshot document,
 		ILanguageServerClient client,
 		NegotiatedServerCapabilities capabilities,
 		CancellationToken cancellationToken
@@ -185,7 +185,7 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 	private static bool SupportsSemanticTokens(NegotiatedServerCapabilities capabilities) =>
 		capabilities.SupportsSemanticTokensFull && capabilities.SemanticTokenTypes.Count > 0;
 
-	private Task<SemanticTokensResponse?> SendRequestAsync(DocumentSnapshot document, CancellationToken cancellationToken)
+	private Task<SemanticTokensResponse?> SendRequestAsync(MirroredDocumentSnapshot document, CancellationToken cancellationToken)
 	{
 		return _requestRunner.SendAsync<SemanticTokensResponse?>(
 			method: LspMethodNames.SemanticTokensFull,

@@ -22,6 +22,18 @@ public sealed class OperationLaneTrackerTests
 				return Tracker.Capture(paths, joinsExclusiveLane);
 		}
 
+		internal void Append(OperationLaneTracker.OperationLane lane, OperationLaneTracker.LaneNode node)
+		{
+			lock (SyncRoot)
+				Tracker.Append(lane, node);
+		}
+
+		internal void Append(OperationLaneTracker.OperationLane[] lanes, OperationLaneTracker.LaneNode node)
+		{
+			lock (SyncRoot)
+				Tracker.Append(lanes, node);
+		}
+
 		internal void Complete(OperationLaneTracker.OperationLane lane, OperationLaneTracker.LaneNode node)
 		{
 			lock (SyncRoot)
@@ -85,10 +97,43 @@ public sealed class OperationLaneTrackerTests
 
 		var node = new OperationLaneTracker.LaneNode { _completion = new TaskCompletionSource().Task };
 
-		lane._tail = node;
+		fixture.Append(lane, node);
 
 		Assert.AreSame(node._completion, lane.TailTask);
 		Assert.IsFalse(lane.IsIdle);
+	}
+
+	[TestMethod]
+	public void Append_MakesTheNodeTheTailOfEveryLaneItJoins()
+	{
+		var fixture = new TestHost();
+		OperationLaneTracker.OperationLane[] lanes = fixture.Capture([s_first, s_second], joinsExclusiveLane: true);
+		var node = new OperationLaneTracker.LaneNode { _completion = new TaskCompletionSource().Task };
+
+		fixture.Append(lanes, node);
+
+		Assert.IsTrue(lanes.All(lane => ReferenceEquals(lane._tail, node)));
+		Assert.IsTrue(lanes.All(lane => ReferenceEquals(lane.TailTask, node._completion)));
+	}
+
+	[TestMethod]
+	public void Append_ReplacesTheTailOfALaneThatAlreadyHoldsANode()
+	{
+		var fixture = new TestHost();
+		OperationLaneTracker.OperationLane lane = fixture.Capture([s_first])[0];
+		var older = new OperationLaneTracker.LaneNode();
+		var newer = new OperationLaneTracker.LaneNode();
+
+		fixture.Append(lane, older);
+		fixture.Append(lane, newer);
+
+		Assert.AreSame(newer, lane._tail);
+
+		// The older node settling afterwards leaves the lane to the newer one.
+		fixture.Complete(lane, older);
+
+		Assert.AreSame(newer, lane._tail);
+		Assert.AreEqual(1, fixture.Tracker.DocumentLaneCount);
 	}
 
 	[TestMethod]
@@ -98,7 +143,7 @@ public sealed class OperationLaneTrackerTests
 		OperationLaneTracker.OperationLane lane = fixture.Capture([s_first])[0];
 		var node = new OperationLaneTracker.LaneNode();
 
-		lane._tail = node;
+		fixture.Append(lane, node);
 		fixture.Complete(lane, node);
 
 		Assert.IsTrue(lane.IsIdle);
@@ -115,7 +160,7 @@ public sealed class OperationLaneTrackerTests
 		var settled = new OperationLaneTracker.LaneNode();
 		var newer = new OperationLaneTracker.LaneNode();
 
-		lane._tail = newer;
+		fixture.Append(lane, newer);
 		fixture.Complete(lane, settled);
 
 		Assert.AreSame(newer, lane._tail);
@@ -129,13 +174,13 @@ public sealed class OperationLaneTrackerTests
 		OperationLaneTracker.OperationLane drained = fixture.Capture([s_first])[0];
 		var settled = new OperationLaneTracker.LaneNode();
 
-		drained._tail = settled;
+		fixture.Append(drained, settled);
 		fixture.Complete(drained, settled);
 
 		// A later node of the same path created a new lane, so a late completion for the drained one must not remove it.
 		OperationLaneTracker.OperationLane replacement = fixture.Capture([s_first])[0];
 
-		replacement._tail = new OperationLaneTracker.LaneNode();
+		fixture.Append(replacement, new OperationLaneTracker.LaneNode());
 		fixture.Complete(drained, new OperationLaneTracker.LaneNode());
 
 		Assert.AreNotSame(drained, replacement);
@@ -150,9 +195,7 @@ public sealed class OperationLaneTrackerTests
 		OperationLaneTracker.OperationLane[] lanes = fixture.Capture([s_first, s_second], joinsExclusiveLane: true);
 		var node = new OperationLaneTracker.LaneNode();
 
-		foreach (OperationLaneTracker.OperationLane lane in lanes)
-			lane._tail = node;
-
+		fixture.Append(lanes, node);
 		fixture.Tracker.Release(lanes, node);
 
 		Assert.IsTrue(lanes.All(static lane => lane.IsIdle));

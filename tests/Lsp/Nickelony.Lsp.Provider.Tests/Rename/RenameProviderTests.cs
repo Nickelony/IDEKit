@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Logging.Abstractions;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
 using Nickelony.Lsp.Protocol;
@@ -17,11 +16,7 @@ public sealed class RenameProviderTests
 	{
 		var pipeline = new RecordingDocumentRequestPipeline();
 
-		WorkspaceEdit? edit = await new RenameProvider(
-			pipeline,
-			LanguageServerFeatureProviderOptions.Default,
-			NullLogger.Instance
-		).GetRenameEditsAsync(
+		WorkspaceEdit? edit = await new RenameProvider(pipeline, TestProviderContext.Create(client: null)).GetRenameEditsAsync(
 			new RenameRequest(documentId: TestPaths.Script("a.lua"), documentText: Document, symbolOffset: 18, newName),
 			CancellationToken.None
 		);
@@ -35,7 +30,7 @@ public sealed class RenameProviderTests
 	{
 		var pipeline = new RecordingDocumentRequestPipeline();
 
-		await new RenameProvider(pipeline, LanguageServerFeatureProviderOptions.Default, NullLogger.Instance).GetRenameEditsAsync(
+		await new RenameProvider(pipeline, TestProviderContext.Create(client: null)).GetRenameEditsAsync(
 			new RenameRequest(documentId: TestPaths.Script("a.lua"), documentText: Document, symbolOffset: 18, newName: "renamed"),
 			CancellationToken.None
 		);
@@ -52,7 +47,7 @@ public sealed class RenameProviderTests
 	{
 		var pipeline = new RecordingDocumentRequestPipeline();
 
-		await new RenameProvider(pipeline, LanguageServerFeatureProviderOptions.Default, NullLogger.Instance).GetRenameEditsAsync(
+		await new RenameProvider(pipeline, TestProviderContext.Create(client: null)).GetRenameEditsAsync(
 			new RenameRequest(documentId: TestPaths.Script("a.lua"), documentText: Document, symbolOffset: 0, newName: "renamed"),
 			CancellationToken.None
 		);
@@ -94,11 +89,7 @@ public sealed class RenameProviderTests
 			),
 		};
 
-		WorkspaceEdit? edit = await new RenameProvider(
-			pipeline,
-			LanguageServerFeatureProviderOptions.Default,
-			NullLogger.Instance
-		).GetRenameEditsAsync(
+		WorkspaceEdit? edit = await new RenameProvider(pipeline, TestProviderContext.Create(client: null)).GetRenameEditsAsync(
 			new RenameRequest(documentId: unnormalizedPath, documentText: Document, symbolOffset: 6, newName: "renamed"),
 			CancellationToken.None
 		);
@@ -114,8 +105,8 @@ public sealed class RenameProviderTests
 		string path = TestPaths.Script("a.lua");
 		string unnormalizedPath = Path.Combine(TestPaths.Root, "Scripts", "..", "Scripts", "a.lua");
 
-		var tracker = new DocumentTracker();
-		tracker.Synchronize(path, Document, leases: DocumentLeaseKinds.Open, hostVersion: 12);
+		ProviderContext context = TestProviderContext.Create(client: null);
+		context.Documents.Synchronize(path, Document, leases: DocumentLeaseKinds.Open, hostVersion: 12);
 
 		var pipeline = new RecordingDocumentRequestPipeline
 		{
@@ -142,12 +133,7 @@ public sealed class RenameProviderTests
 			),
 		};
 
-		WorkspaceEdit? edit = await new RenameProvider(
-			pipeline,
-			LanguageServerFeatureProviderOptions.Default,
-			NullLogger.Instance,
-			tracker.GetHostVersion
-		).GetRenameEditsAsync(
+		WorkspaceEdit? edit = await new RenameProvider(pipeline, context).GetRenameEditsAsync(
 			new RenameRequest(documentId: unnormalizedPath, documentText: Document, symbolOffset: 6, newName: "renamed"),
 			CancellationToken.None
 		);
@@ -163,11 +149,7 @@ public sealed class RenameProviderTests
 	{
 		var pipeline = new RecordingDocumentRequestPipeline();
 
-		WorkspaceEdit? edit = await new RenameProvider(
-			pipeline,
-			LanguageServerFeatureProviderOptions.Default,
-			NullLogger.Instance
-		).GetRenameEditsAsync(
+		WorkspaceEdit? edit = await new RenameProvider(pipeline, TestProviderContext.Create(client: null)).GetRenameEditsAsync(
 			new RenameRequest(documentId: TestPaths.Script("a.lua"), documentText: Document, symbolOffset: 0, newName: "renamed"),
 			CancellationToken.None
 		);

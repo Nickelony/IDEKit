@@ -197,7 +197,7 @@ public sealed class DocumentCloserTests
 
 		string filePath = await OpenAsync(fixture);
 
-		DocumentSnapshot document =
+		MirroredDocumentSnapshot document =
 			fixture.Documents.GetDocumentSnapshot(filePath) ?? throw new InvalidOperationException("The opened document should be tracked.");
 
 		// The tracker evicts the record before it asks for the server close.
@@ -216,7 +216,7 @@ public sealed class DocumentCloserTests
 
 		string filePath = await OpenAsync(fixture);
 
-		DocumentSnapshot document =
+		MirroredDocumentSnapshot document =
 			fixture.Documents.GetDocumentSnapshot(filePath) ?? throw new InvalidOperationException("The opened document should be tracked.");
 
 		// The record was recreated after the trim, so its own lifecycle owns the server copy.
@@ -233,7 +233,7 @@ public sealed class DocumentCloserTests
 
 		string filePath = await OpenAsync(fixture);
 
-		DocumentSnapshot document =
+		MirroredDocumentSnapshot document =
 			fixture.Documents.GetDocumentSnapshot(filePath) ?? throw new InvalidOperationException("The opened document should be tracked.");
 
 		fixture.Documents.Close(filePath);
@@ -252,7 +252,7 @@ public sealed class DocumentCloserTests
 
 		string filePath = await OpenAsync(fixture);
 
-		DocumentSnapshot document =
+		MirroredDocumentSnapshot document =
 			fixture.Documents.GetDocumentSnapshot(filePath) ?? throw new InvalidOperationException("The opened document should be tracked.");
 
 		fixture.Documents.Close(filePath);

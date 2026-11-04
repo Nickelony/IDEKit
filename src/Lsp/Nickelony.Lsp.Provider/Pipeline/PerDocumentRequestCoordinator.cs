@@ -40,7 +40,7 @@ internal sealed class PerDocumentRequestCoordinator
 
 	private readonly KeyedLatestRequestGate<string> _gate;
 
-	private readonly DocumentTracker _documents;
+	private readonly MirroredDocumentTracker _documents;
 
 	private readonly ProviderLifetime _disposal;
 
@@ -64,7 +64,7 @@ internal sealed class PerDocumentRequestCoordinator
 	/// <param name="options">The provider options whose path comparison decides which paths share a request slot.</param>
 	/// <param name="logger">The logger that records a failed request.</param>
 	internal PerDocumentRequestCoordinator(
-		DocumentTracker documents,
+		MirroredDocumentTracker documents,
 		ProviderLifetime disposal,
 		int maxConcurrentRequests,
 		string requestKind,
@@ -91,9 +91,9 @@ internal sealed class PerDocumentRequestCoordinator
 	/// A document that closed while its request waited for the bound is skipped, so no request runs and no result is stored for a path
 	/// that is not tracked.
 	/// </remarks>
-	internal async Task RunForOpenDocumentsAsync(Func<DocumentSnapshot, CancellationToken, Task> requestAsync, CancellationToken cancellationToken)
+	internal async Task RunForOpenDocumentsAsync(Func<MirroredDocumentSnapshot, CancellationToken, Task> requestAsync, CancellationToken cancellationToken)
 	{
-		IReadOnlyList<DocumentSnapshot> documents = _documents.GetOpenDocuments();
+		IReadOnlyList<MirroredDocumentSnapshot> documents = _documents.GetOpenDocuments();
 
 		using var concurrencyGate = new SemaphoreSlim(_maxConcurrentRequests);
 		var runs = new Task[documents.Count];
@@ -116,7 +116,7 @@ internal sealed class PerDocumentRequestCoordinator
 	/// A newer request, a closed document and disposal cancel a request without the caller's token, and the request then returns quietly.
 	/// Any other failure is logged and leaves the cached payload in place.
 	/// </remarks>
-	internal async Task RunAsync(DocumentSnapshot document, Func<CancellationToken, Task<bool>> requestAsync, CancellationToken cancellationToken)
+	internal async Task RunAsync(MirroredDocumentSnapshot document, Func<CancellationToken, Task<bool>> requestAsync, CancellationToken cancellationToken)
 	{
 		using KeyedRequestLease<string> lease = _gate.Begin(document.FilePath, cancellationToken);
 
@@ -156,9 +156,9 @@ internal sealed class PerDocumentRequestCoordinator
 	internal void CancelAll() => _gate.CancelAll();
 
 	private async Task RunWithinBoundAsync(
-		DocumentSnapshot document,
+		MirroredDocumentSnapshot document,
 		SemaphoreSlim concurrencyGate,
-		Func<DocumentSnapshot, CancellationToken, Task> requestAsync,
+		Func<MirroredDocumentSnapshot, CancellationToken, Task> requestAsync,
 		CancellationToken cancellationToken
 	)
 	{

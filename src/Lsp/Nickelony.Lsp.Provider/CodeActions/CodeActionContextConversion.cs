@@ -1,6 +1,5 @@
 using System.Text.Json;
 using Nickelony.CodeKit.Text;
-using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.Lsp.Protocol;
 

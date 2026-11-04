@@ -44,7 +44,7 @@ public sealed class ClientRpcTargetHooksTests
 		public void Dispose()
 		{
 			Host.Router.CompleteSignalChannels();
-			Host.Router.CompleteSubscribers();
+			Host.Subscribers.Complete();
 			Task.WhenAll(Host.Router.DiagnosticsCoalescerTask, Host.Router.ServerMessageDispatcherTask).Wait(TestPolling.DefaultTimeout);
 			Logger.Dispose();
 		}

@@ -32,9 +32,9 @@ internal sealed class ConnectionSessionFactory
 	/// <param name="serverMessageRouter">Receives server messages for the created session targets.</param>
 	/// <param name="settingsSnapshotCache">Answers the configuration requests of the created session targets.</param>
 	/// <param name="standardErrorReader">Reads the standard error of the started sessions.</param>
-	/// <param name="handleProcessExited">Handles the exit of the server process of a configured session.</param>
-	/// <param name="handleJsonRpcDisconnected">Handles the disconnection of the JSON-RPC instance of a configured session.</param>
-	/// <param name="handleServerOutputLimit">Handles a server of a started session that exceeds a bound while the standard-error reader reads it.</param>
+	/// <param name="handleProcessExited">Handles the exit of the server process of a session with its JSON-RPC instance attached.</param>
+	/// <param name="handleJsonRpcDisconnected">Handles the disconnection of the JSON-RPC instance of an attached session.</param>
+	/// <param name="handleServerOutputLimit">Handles a server of a session that exceeds a bound while the standard-error reader reads it.</param>
 	internal ConnectionSessionFactory(
 		ConnectionCollaboratorContext context,
 		ServerMessageRouter serverMessageRouter,
@@ -75,9 +75,9 @@ internal sealed class ConnectionSessionFactory
 		};
 	}
 
-	/// <summary>Configures the connection objects and process callbacks for one session before it becomes active.</summary>
-	/// <param name="session">The session to configure.</param>
-	internal void Configure(ConnectionSession session)
+	/// <summary>Attaches the message handler, the RPC target, the JSON-RPC instance and the process-exit callback to a session before it becomes active.</summary>
+	/// <param name="session">The session to attach them to.</param>
+	internal void AttachJsonRpc(ConnectionSession session)
 	{
 		Process? process = session.Process;
 
@@ -109,9 +109,9 @@ internal sealed class ConnectionSessionFactory
 	internal ClientRpcTarget CreateRpcTarget(long connectionGeneration) =>
 		new(context: _context, serverMessageRouter: _serverMessageRouter, settingsSnapshotCache: _settingsSnapshotCache, connectionGeneration);
 
-	/// <summary>Starts the JSON-RPC listener and background standard-error loop for one configured session.</summary>
-	/// <param name="session">The configured session to start.</param>
-	internal void Start(ConnectionSession session)
+	/// <summary>Starts the JSON-RPC listener and the background standard-error loop of a session that has its JSON-RPC instance attached.</summary>
+	/// <param name="session">The session to start listening on.</param>
+	internal void StartListening(ConnectionSession session)
 	{
 		JsonRpc jsonRpc =
 			session.JsonRpc ?? throw new InvalidOperationException("The language server connection session is missing a JSON-RPC instance.");

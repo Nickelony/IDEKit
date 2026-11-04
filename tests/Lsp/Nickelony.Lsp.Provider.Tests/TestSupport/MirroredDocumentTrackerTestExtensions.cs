@@ -1,10 +1,10 @@
 namespace Nickelony.Lsp.Provider.Tests;
 
 /// <summary>Synchronizes a document by its local file path, normalizing it the way the provider does before a path reaches the tracker.</summary>
-internal static class DocumentTrackerTestExtensions
+internal static class MirroredDocumentTrackerTestExtensions
 {
 	internal static DocumentSynchronizationDirective? Synchronize(
-		this DocumentTracker tracker,
+		this MirroredDocumentTracker tracker,
 		string filePath,
 		string content,
 		DocumentLeaseKinds leases = DocumentLeaseKinds.None,

@@ -26,22 +26,22 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 	/// <inheritdoc/>
 	public event EventHandler<DiagnosticsPublishedEventArgs>? DiagnosticsPublished
 	{
-		add => Composition.Router.AddDiagnosticsSubscriber(value);
-		remove => Composition.Router.RemoveDiagnosticsSubscriber(value);
+		add => Composition.Subscribers.AddDiagnosticsSubscriber(value);
+		remove => Composition.Subscribers.RemoveDiagnosticsSubscriber(value);
 	}
 
 	/// <inheritdoc/>
 	public event EventHandler? SemanticTokensRefreshRequested
 	{
-		add => Composition.Router.AddSemanticTokensRefreshSubscriber(value);
-		remove => Composition.Router.RemoveSemanticTokensRefreshSubscriber(value);
+		add => Composition.Subscribers.AddSemanticTokensRefreshSubscriber(value);
+		remove => Composition.Subscribers.RemoveSemanticTokensRefreshSubscriber(value);
 	}
 
 	/// <inheritdoc/>
 	public event EventHandler? DiagnosticRefreshRequested
 	{
-		add => Composition.Router.AddDiagnosticRefreshSubscriber(value);
-		remove => Composition.Router.RemoveDiagnosticRefreshSubscriber(value);
+		add => Composition.Subscribers.AddDiagnosticRefreshSubscriber(value);
+		remove => Composition.Subscribers.RemoveDiagnosticRefreshSubscriber(value);
 	}
 
 	/// <inheritdoc/>

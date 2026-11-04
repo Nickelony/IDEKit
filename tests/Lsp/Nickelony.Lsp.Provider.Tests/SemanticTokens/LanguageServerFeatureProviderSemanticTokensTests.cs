@@ -439,7 +439,7 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		provider.OpenDocument(filePath, content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/semanticTokens/full", 1, TestPolling.DefaultTimeout).ConfigureAwait(false));
 
-		DocumentSnapshot document =
+		MirroredDocumentSnapshot document =
 			provider.Composition.Documents.GetDocumentSnapshot(filePath) ?? throw new AssertFailedException("The opened document must be tracked.");
 
 		provider.Dispose();

@@ -12,7 +12,7 @@ internal static class TrackedSynchronization
 	/// it while the per-document scheduler slot is still held; that keeps the invalidation ordered before any operation queued behind a failed send,
 	/// which then observes the invalidated state and reopens the document instead of trusting a server copy that never received the change.
 	/// </remarks>
-	internal static void Invalidate(DocumentTracker documents, DocumentSignals signals, string filePath)
+	internal static void Invalidate(MirroredDocumentTracker documents, DocumentSignals signals, string filePath)
 	{
 		// Deliberately no cancellation of the latest update here: this runs while the update that failed still
 		// holds the document's scheduler slot, and any still-pending update is the newest one for the path.

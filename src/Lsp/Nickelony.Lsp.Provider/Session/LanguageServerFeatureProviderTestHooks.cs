@@ -48,7 +48,7 @@ internal sealed class LanguageServerFeatureProviderTestHooks
 	/// The refresh of a changed document may still be held back by <see cref="LanguageServerFeatureProviderOptions.RefreshDebounceDelay"/>
 	/// when the observer runs.
 	/// </remarks>
-	internal Action<DocumentSnapshot>? DocumentSynchronizedObserver { get; set; }
+	internal Action<MirroredDocumentSnapshot>? DocumentSynchronizedObserver { get; set; }
 
 	/// <summary>The observer invoked after the features reacted to an invalidated document, or <see langword="null"/>.</summary>
 	/// <remarks>

@@ -1,12 +1,11 @@
-using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>Answers reference requests with the language server's <c>textDocument/references</c> response.</summary>
 /// <param name="pipeline">The pipeline that sends the document-scoped request.</param>
-/// <param name="options">The provider tunables, whose path comparison decides whether a location is in the requested document.</param>
-internal sealed class ReferenceProvider(IDocumentRequestPipeline pipeline, LanguageServerFeatureProviderOptions options) : IReferenceProvider
+/// <param name="context">The provider context, whose options decide whether a location is in the requested document.</param>
+internal sealed class ReferenceProvider(IDocumentRequestPipeline pipeline, ProviderContext context) : IReferenceProvider
 {
 	/// <inheritdoc/>
 	public async Task<IReadOnlyList<ReferenceLocation>> GetReferencesAsync(ReferenceRequest request, CancellationToken cancellationToken = default)
@@ -24,10 +23,10 @@ internal sealed class ReferenceProvider(IDocumentRequestPipeline pipeline, Langu
 
 					parseResponse: (response, document) =>
 						RequestedDocumentNormalizer.Normalize(
-							locations: ReferenceResponseParser.Parse(response, options.FileUriAuthority),
+							locations: ReferenceResponseParser.Parse(response, context.Options.FileUriAuthority),
 							requestDocumentId: request.DocumentId,
 							requestFilePath: document.NormalizedFilePath,
-							pathComparison: options.PathComparison
+							pathComparison: context.Options.PathComparison
 						),
 
 					fallbackValue: [],

@@ -40,7 +40,7 @@ public sealed class DiagnosticsSourceTests
 	private static DiagnosticsPublishedEventArgs Publish(string filePath, int version = 1, string message = "message") =>
 		new(new PublishDiagnosticsParams(new Uri(filePath).AbsoluteUri, version, [CreatePayload(message)]));
 
-	private static async Task<DocumentSnapshot> OpenAsync(SynchronizerTestHost fixture, string filePath)
+	private static async Task<MirroredDocumentSnapshot> OpenAsync(SynchronizerTestHost fixture, string filePath)
 	{
 		fixture.Synchronizer.Open(filePath, Content);
 
@@ -53,7 +53,7 @@ public sealed class DiagnosticsSourceTests
 	{
 		fixture.Documents.Synchronize(filePath, Content, leases: DocumentLeaseKinds.Open);
 
-		DocumentSnapshot document =
+		MirroredDocumentSnapshot document =
 			fixture.Documents.GetDocumentSnapshot(filePath) ?? throw new InvalidOperationException("The document should be tracked.");
 
 		Assert.IsTrue(
@@ -318,7 +318,7 @@ public sealed class DiagnosticsSourceTests
 		using var fixture = new SynchronizerTestHost();
 
 		DiagnosticsSource source = CreateSource(fixture);
-		DocumentSnapshot document = await OpenAsync(fixture, TestPaths.Script("a.lua"));
+		MirroredDocumentSnapshot document = await OpenAsync(fixture, TestPaths.Script("a.lua"));
 
 		// Trigger decides on the negotiated capability before it schedules anything.
 		source.Trigger(document);
@@ -342,7 +342,7 @@ public sealed class DiagnosticsSourceTests
 			);
 
 		DiagnosticsSource source = CreateSource(fixture);
-		DocumentSnapshot document = await OpenAsync(fixture, filePath);
+		MirroredDocumentSnapshot document = await OpenAsync(fixture, filePath);
 
 		source.Trigger(document);
 

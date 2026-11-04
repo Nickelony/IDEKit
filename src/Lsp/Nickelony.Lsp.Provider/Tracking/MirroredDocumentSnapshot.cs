@@ -1,7 +1,7 @@
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>Captures the current synchronized state of a tracked document.</summary>
-internal sealed class DocumentSnapshot
+internal sealed class MirroredDocumentSnapshot
 {
 	/// <param name="filePath">The normalized local file path.</param>
 	/// <param name="uri">The corresponding file URI sent to the language server.</param>
@@ -10,7 +10,7 @@ internal sealed class DocumentSnapshot
 	/// <param name="documentId">
 	/// The id the host supplied for the document, or <see langword="null"/> when it equals <paramref name="filePath"/>.
 	/// </param>
-	internal DocumentSnapshot(string filePath, string uri, string content, int version, string? documentId = null)
+	internal MirroredDocumentSnapshot(string filePath, string uri, string content, int version, string? documentId = null)
 	{
 		FilePath = filePath;
 		Uri = uri;

@@ -20,14 +20,14 @@ namespace Nickelony.Lsp.Provider;
 /// that consume the signals: the order in which they react belongs to the provider that composes them.
 /// </para>
 /// </remarks>
-internal sealed class DocumentSynchronizer
+internal sealed class MirroredDocumentSynchronizer
 {
 	// The number of extra attempts an open makes while a startup or restart-replay flow settles.
 	private const int MaxOpenDeferralRetries = 2;
 
 	private readonly ProviderContext _context;
 	private readonly ILanguageServerClient? _client;
-	private readonly DocumentTracker _documents;
+	private readonly MirroredDocumentTracker _documents;
 	private readonly DocumentOperationScheduler _scheduler;
 	private readonly PendingCloseTracker _pendingCloses;
 	private readonly ProviderLifecycleCoordinator _lifecycle;
@@ -37,7 +37,7 @@ internal sealed class DocumentSynchronizer
 	private readonly DocumentSignals _signals;
 
 	/// <param name="context">The collaborators the synchronizer runs against.</param>
-	internal DocumentSynchronizer(DocumentSynchronizerContext context)
+	internal MirroredDocumentSynchronizer(MirroredDocumentSynchronizerContext context)
 	{
 		_context = context.Provider;
 		_client = _context.Client;
@@ -158,6 +158,7 @@ internal sealed class DocumentSynchronizer
 			)
 			.ConfigureAwait(false);
 
+		// A document that was only committed locally is not up to date on the server, so the request has nothing to ask about.
 		return result.Succeeded;
 	}
 
@@ -209,6 +210,7 @@ internal sealed class DocumentSynchronizer
 				.ConfigureAwait(false);
 
 			// The reservation stays until the last attempt, so a call the host made after this one cannot join the lane between two attempts.
+			// Only a skipped open retries: a committed one is recorded for the next replay, and a failed one is not owed.
 			for (int attempt = 0; attempt < MaxOpenDeferralRetries && result.Outcome == DocumentMirrorOutcome.SkippedWhileUnavailable; attempt++)
 			{
 				bool started = await _lifecycle.TryEnsureStartedForOperationAsync(CancellationToken.None).ConfigureAwait(false);
@@ -653,8 +655,11 @@ internal sealed class DocumentSynchronizer
 				);
 
 			// A start that finished before the commit attempt left the connection ready, so the document is mirrored below.
-			if (committedLocally || !_lifecycle.IsConnectionReady)
-				return new(committedLocally ? DocumentMirrorOutcome.Failed : DocumentMirrorOutcome.SkippedWhileUnavailable, Document: null);
+			if (committedLocally)
+				return new(DocumentMirrorOutcome.CommittedLocally, Document: null);
+
+			if (!_lifecycle.IsConnectionReady)
+				return new(DocumentMirrorOutcome.SkippedWhileUnavailable, Document: null);
 		}
 
 		// The tracker binds the lease while it holds its tracker lock, so the request pipeline releases it on every
@@ -715,11 +720,12 @@ internal sealed class DocumentSynchronizer
 	/// <param name="NotifiedKind">The kind of notification that brought the server up to date, or <see langword="null"/> when none did.</param>
 	private readonly record struct DocumentSynchronizationResult(
 		DocumentMirrorOutcome Outcome,
-		DocumentSnapshot? Document,
+		MirroredDocumentSnapshot? Document,
 		DocumentSynchronizationKind? NotifiedKind = null
 	)
 	{
 		/// <summary>Whether the tracked state is up to date, whether or not a notification was needed.</summary>
+		/// <remarks>A document that was only committed locally does not count, because the server never received it.</remarks>
 		internal bool Succeeded => Outcome is DocumentMirrorOutcome.Succeeded or DocumentMirrorOutcome.SucceededAndNotified;
 	}
 
@@ -728,6 +734,12 @@ internal sealed class DocumentSynchronizer
 	{
 		/// <summary>The synchronization failed or was canceled, so nothing is guaranteed about the server's copy.</summary>
 		Failed,
+
+		/// <summary>
+		/// The connection was down, so the content was recorded in the tracker without a send. The next start replays the record, so an entry
+		/// point does not retry, and a request that needs the server's copy of the document finds none.
+		/// </summary>
+		CommittedLocally,
 
 		/// <summary>
 		/// The not-ready path declined to apply the operation at all: nothing was committed locally and nothing was sent, so an entry point that owes

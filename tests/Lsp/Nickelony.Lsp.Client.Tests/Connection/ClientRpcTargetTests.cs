@@ -49,7 +49,7 @@ public sealed class ClientRpcTargetTests
 		public void Dispose()
 		{
 			Host.Router.CompleteSignalChannels();
-			Host.Router.CompleteSubscribers();
+			Host.Subscribers.Complete();
 			Task.WhenAll(Host.Router.DiagnosticsCoalescerTask, Host.Router.ServerMessageDispatcherTask).Wait(TestPolling.DefaultTimeout);
 			Logger.Dispose();
 		}
@@ -141,7 +141,7 @@ public sealed class ClientRpcTargetTests
 		using var fixture = new TestHost();
 		int refreshes = 0;
 
-		fixture.Host.Router.AddSemanticTokensRefreshSubscriber((_, _) => Interlocked.Increment(ref refreshes));
+		fixture.Host.Subscribers.AddSemanticTokensRefreshSubscriber((_, _) => Interlocked.Increment(ref refreshes));
 		fixture.Host.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
 
 		Assert.IsNull(await fixture.Target.RefreshSemanticTokensAsync().ConfigureAwait(false));
@@ -155,7 +155,7 @@ public sealed class ClientRpcTargetTests
 		using var fixture = new TestHost();
 		int refreshes = 0;
 
-		fixture.Host.Router.AddSemanticTokensRefreshSubscriber((_, _) => Interlocked.Increment(ref refreshes));
+		fixture.Host.Subscribers.AddSemanticTokensRefreshSubscriber((_, _) => Interlocked.Increment(ref refreshes));
 		fixture.Host.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
 		fixture.CloseGate();
 
@@ -172,7 +172,7 @@ public sealed class ClientRpcTargetTests
 		using var fixture = new TestHost();
 		int refreshes = 0;
 
-		fixture.Host.Router.AddDiagnosticRefreshSubscriber((_, _) => Interlocked.Increment(ref refreshes));
+		fixture.Host.Subscribers.AddDiagnosticRefreshSubscriber((_, _) => Interlocked.Increment(ref refreshes));
 		fixture.Host.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
 
 		Assert.IsNull(await fixture.Target.RefreshDiagnosticsAsync().ConfigureAwait(false));
@@ -186,7 +186,7 @@ public sealed class ClientRpcTargetTests
 		using var fixture = new TestHost();
 		int refreshes = 0;
 
-		fixture.Host.Router.AddDiagnosticRefreshSubscriber((_, _) => Interlocked.Increment(ref refreshes));
+		fixture.Host.Subscribers.AddDiagnosticRefreshSubscriber((_, _) => Interlocked.Increment(ref refreshes));
 		fixture.Host.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
 		fixture.CloseGate();
 
@@ -203,7 +203,7 @@ public sealed class ClientRpcTargetTests
 		using var fixture = new TestHost();
 		var received = new ConcurrentQueue<string?>();
 
-		fixture.Host.Router.AddDiagnosticsSubscriber((_, args) => received.Enqueue(ServerMessageTestHelpers.FirstMessage(args.Parameters)));
+		fixture.Host.Subscribers.AddDiagnosticsSubscriber((_, args) => received.Enqueue(ServerMessageTestHelpers.FirstMessage(args.Parameters)));
 		fixture.Host.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
 
 		fixture.Target.PublishDiagnostics(ServerMessageTestHelpers.CreateDiagnostics("untitled:First", "first"));
@@ -219,7 +219,7 @@ public sealed class ClientRpcTargetTests
 		using var fixture = new TestHost();
 		int received = 0;
 
-		fixture.Host.Router.AddDiagnosticsSubscriber((_, _) => Interlocked.Increment(ref received));
+		fixture.Host.Subscribers.AddDiagnosticsSubscriber((_, _) => Interlocked.Increment(ref received));
 		fixture.Host.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
 		fixture.CloseGate();
 
@@ -236,7 +236,7 @@ public sealed class ClientRpcTargetTests
 		using var fixture = new TestHost(LogLevel.Warning);
 		int received = 0;
 
-		fixture.Host.Router.AddDiagnosticsSubscriber((_, _) => Interlocked.Increment(ref received));
+		fixture.Host.Subscribers.AddDiagnosticsSubscriber((_, _) => Interlocked.Increment(ref received));
 		fixture.Host.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
 
 		fixture.Target.PublishDiagnostics(new PublishDiagnosticsParams("untitled:First", 1, []) { IsDegraded = true });

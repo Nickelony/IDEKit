@@ -1,14 +1,14 @@
 namespace Nickelony.Lsp.Provider.Tests;
 
 [TestClass]
-public sealed partial class DocumentTrackerTests
+public sealed partial class MirroredDocumentTrackerTests
 {
 	[TestMethod]
 	public void Synchronize_RepeatedOpenCallsRequireMatchingCloseCalls()
 	{
 		string filePath = TestPaths.Script("repeated-open.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 
 		Assert.IsNotNull(tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open));
 		Assert.IsNull(tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open));
@@ -35,7 +35,7 @@ public sealed partial class DocumentTrackerTests
 		string openPath = TestPaths.Script("open-snapshot.ext");
 		string idlePath = TestPaths.Script("idle-snapshot.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 
 		tracker.Synchronize(openPath, "return 1", leases: DocumentLeaseKinds.Open);
 
@@ -55,7 +55,7 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void Synchronize_CaseSensitivePathComparison_TracksPathsThatDifferOnlyByCaseSeparately()
 	{
-		var tracker = new DocumentTracker(TestOptions.CaseSensitive);
+		var tracker = new MirroredDocumentTracker(TestOptions.CaseSensitive);
 
 		tracker.Synchronize(TestPaths.Script("Case.ext"), "return 1");
 		tracker.Synchronize(TestPaths.Script("CASE.ext"), "return 2");
@@ -67,7 +67,7 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void Synchronize_CaseInsensitivePathComparison_TreatsPathsThatDifferOnlyByCaseAsOneDocument()
 	{
-		var tracker = new DocumentTracker(TestOptions.CaseInsensitive);
+		var tracker = new MirroredDocumentTracker(TestOptions.CaseInsensitive);
 
 		tracker.Synchronize(TestPaths.Script("Case.ext"), "return 1");
 		tracker.Synchronize(TestPaths.Script("CASE.ext"), "return 2");
@@ -80,7 +80,7 @@ public sealed partial class DocumentTrackerTests
 	{
 		string filePath = TestPaths.Script("idle.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 
 		DocumentSynchronizationDirective? request = tracker.Synchronize(filePath, "return 1");
 
@@ -100,7 +100,7 @@ public sealed partial class DocumentTrackerTests
 	{
 		string filePath = TestPaths.Script("after-close.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open);
 
 		Assert.AreEqual(DocumentCloseOutcome.Closed, tracker.Close(filePath).Outcome);
@@ -118,7 +118,7 @@ public sealed partial class DocumentTrackerTests
 	{
 		string filePath = TestPaths.Script("incremental.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open);
 
 		DocumentSynchronizationDirective? changeRequest = tracker.Synchronize(filePath, "return 2", leases: DocumentLeaseKinds.Open);
@@ -150,7 +150,7 @@ public sealed partial class DocumentTrackerTests
 	{
 		string filePath = TestPaths.Script("incremental-positions.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		tracker.Synchronize(filePath, previousContent, leases: DocumentLeaseKinds.Open);
 
 		DocumentSynchronizationDirective? changeRequest = tracker.Synchronize(filePath, content, leases: DocumentLeaseKinds.Open);
@@ -173,7 +173,7 @@ public sealed partial class DocumentTrackerTests
 	{
 		string filePath = TestPaths.Script("no-range.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open);
 
 		DocumentSynchronizationDirective? changeRequest = tracker.Synchronize(filePath, "return 2", includeChangeRange: false);
@@ -190,9 +190,9 @@ public sealed partial class DocumentTrackerTests
 		string oldFilePath = TestPaths.Script("missing.ext");
 		string newFilePath = TestPaths.Script("created.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 
-		Assert.AreEqual(DocumentRenameOutcome.SourceUntracked, tracker.Rename(oldFilePath, newFilePath, "return 1").Outcome);
+		Assert.AreEqual(MirroredDocumentRenameOutcome.SourceUntracked, tracker.Rename(oldFilePath, newFilePath, "return 1").Outcome);
 		Assert.IsNull(tracker.GetDocumentSnapshot(oldFilePath));
 		Assert.IsNull(tracker.GetDocumentSnapshot(newFilePath));
 	}
@@ -203,7 +203,7 @@ public sealed partial class DocumentTrackerTests
 		string oldFilePath = TestPaths.Script("before.ext");
 		string newFilePath = TestPaths.Script("after.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		var requestLease = new DocumentRequestLease();
 
 		tracker.Synchronize(oldFilePath, "return 1", leases: DocumentLeaseKinds.Open);
@@ -215,9 +215,9 @@ public sealed partial class DocumentTrackerTests
 			requestLease: requestLease
 		);
 
-		DocumentRenameResult result = tracker.Rename(oldFilePath, newFilePath, "return 1");
+		MirroredDocumentRenameResult result = tracker.Rename(oldFilePath, newFilePath, "return 1");
 
-		Assert.AreEqual(DocumentRenameOutcome.Renamed, result.Outcome);
+		Assert.AreEqual(MirroredDocumentRenameOutcome.Renamed, result.Outcome);
 		Assert.IsNotNull(result.Directive);
 
 		DocumentRenameDirective renameRequest = result.Directive!.Value;
@@ -248,7 +248,7 @@ public sealed partial class DocumentTrackerTests
 		string oldFilePath = TestPaths.Script("before-release.ext");
 		string newFilePath = TestPaths.Script("after-release.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		var requestLease = new DocumentRequestLease();
 
 		tracker.Synchronize(
@@ -261,9 +261,9 @@ public sealed partial class DocumentTrackerTests
 		Assert.IsTrue(requestLease.IsAcquired);
 		Assert.AreEqual(LocalPath.Normalize(oldFilePath), requestLease.CurrentFilePath);
 
-		DocumentRenameResult result = tracker.Rename(oldFilePath, newFilePath, "return 1");
+		MirroredDocumentRenameResult result = tracker.Rename(oldFilePath, newFilePath, "return 1");
 
-		Assert.AreEqual(DocumentRenameOutcome.Renamed, result.Outcome);
+		Assert.AreEqual(MirroredDocumentRenameOutcome.Renamed, result.Outcome);
 		Assert.IsNotNull(result.Directive);
 		Assert.AreEqual(LocalPath.Normalize(newFilePath), requestLease.CurrentFilePath);
 
@@ -285,7 +285,7 @@ public sealed partial class DocumentTrackerTests
 	{
 		string filePath = TestPaths.Script("reused-lease.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		var requestLease = new DocumentRequestLease();
 
 		tracker.Synchronize(filePath, content: "return 1", leases: DocumentLeaseKinds.Request, requestLease: requestLease);
@@ -305,7 +305,7 @@ public sealed partial class DocumentTrackerTests
 	{
 		string filePath = TestPaths.Script("lease-without-acquisition.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		var requestLease = new DocumentRequestLease();
 
 		Assert.ThrowsExactly<ArgumentException>(() => tracker.Synchronize(filePath, "return 1", requestLease: requestLease));
@@ -317,7 +317,7 @@ public sealed partial class DocumentTrackerTests
 	{
 		string filePath = TestPaths.Script("request-lease-without-object.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 
 		// A request lease acquired without a lease object could never be released, so the tracker rejects it instead
 		// of leaving the record permanently request-busy.
@@ -330,18 +330,18 @@ public sealed partial class DocumentTrackerTests
 		string oldFilePath = TestPaths.Script("source.ext");
 		string newFilePath = TestPaths.Script("target.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 
 		tracker.Synchronize(oldFilePath, "return 1", leases: DocumentLeaseKinds.Open);
 		tracker.Synchronize(newFilePath, "return 2", leases: DocumentLeaseKinds.Open);
 
-		DocumentRenameResult result = tracker.Rename(oldFilePath, newFilePath, "return 1");
+		MirroredDocumentRenameResult result = tracker.Rename(oldFilePath, newFilePath, "return 1");
 
-		Assert.AreEqual(DocumentRenameOutcome.DestinationTracked, result.Outcome);
+		Assert.AreEqual(MirroredDocumentRenameOutcome.DestinationTracked, result.Outcome);
 		Assert.IsNull(result.Directive);
 		Assert.IsNotNull(tracker.GetDocumentSnapshot(oldFilePath));
 
-		DocumentSnapshot? destinationDocument = tracker.GetDocumentSnapshot(newFilePath);
+		MirroredDocumentSnapshot? destinationDocument = tracker.GetDocumentSnapshot(newFilePath);
 
 		Assert.IsNotNull(destinationDocument);
 		Assert.AreEqual("return 2", destinationDocument.Content);
@@ -364,7 +364,7 @@ public sealed partial class DocumentTrackerTests
 		// A UNC host with a space is a valid local path that has no file URI.
 		const string newFilePath = @"\\bad host\share\uri-after.ext";
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		var requestLease = new DocumentRequestLease();
 
 		tracker.Synchronize(
@@ -389,16 +389,16 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void Rename_CaseOnlyDifferenceUnderACaseSensitiveComparison_RenamesTheDocument()
 	{
-		string directoryPath = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "DocumentTrackerTests"));
+		string directoryPath = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "MirroredDocumentTrackerTests"));
 		string originalFilePath = LocalPath.Normalize(Path.Combine(directoryPath, "test.ext"));
 		string renamedFilePath = LocalPath.Normalize(Path.Combine(directoryPath, "TEST.ext"));
 
-		var tracker = new DocumentTracker(TestOptions.CaseSensitive);
+		var tracker = new MirroredDocumentTracker(TestOptions.CaseSensitive);
 		tracker.Synchronize(originalFilePath, "return 1", leases: DocumentLeaseKinds.Open);
 
-		DocumentRenameResult result = tracker.Rename(originalFilePath, renamedFilePath, "return 2");
+		MirroredDocumentRenameResult result = tracker.Rename(originalFilePath, renamedFilePath, "return 2");
 
-		Assert.AreEqual(DocumentRenameOutcome.Renamed, result.Outcome);
+		Assert.AreEqual(MirroredDocumentRenameOutcome.Renamed, result.Outcome);
 		Assert.AreEqual("return 2", result.Directive?.RenamedDocument.Content);
 		Assert.IsNull(tracker.GetDocumentSnapshot(originalFilePath));
 		Assert.IsNotNull(tracker.GetDocumentSnapshot(renamedFilePath));
@@ -407,20 +407,20 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void Rename_CaseOnlyDifferenceUnderACaseInsensitiveComparison_LeavesTheSameDocumentInPlace()
 	{
-		string directoryPath = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "DocumentTrackerTests"));
+		string directoryPath = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "MirroredDocumentTrackerTests"));
 		string originalFilePath = LocalPath.Normalize(Path.Combine(directoryPath, "test.ext"));
 		string renamedFilePath = LocalPath.Normalize(Path.Combine(directoryPath, "TEST.ext"));
 
-		var tracker = new DocumentTracker(TestOptions.CaseInsensitive);
+		var tracker = new MirroredDocumentTracker(TestOptions.CaseInsensitive);
 		tracker.Synchronize(originalFilePath, "return 1", leases: DocumentLeaseKinds.Open);
 
-		DocumentRenameResult result = tracker.Rename(originalFilePath, renamedFilePath, "return 1");
+		MirroredDocumentRenameResult result = tracker.Rename(originalFilePath, renamedFilePath, "return 1");
 
-		Assert.AreEqual(DocumentRenameOutcome.PathsEquivalent, result.Outcome);
+		Assert.AreEqual(MirroredDocumentRenameOutcome.PathsEquivalent, result.Outcome);
 		Assert.IsNull(result.Directive);
 		Assert.IsNotNull(tracker.GetDocumentSnapshot(originalFilePath));
 
-		DocumentSnapshot? aliasedDocument = tracker.GetDocumentSnapshot(renamedFilePath);
+		MirroredDocumentSnapshot? aliasedDocument = tracker.GetDocumentSnapshot(renamedFilePath);
 
 		Assert.IsNotNull(aliasedDocument);
 		Assert.AreEqual(originalFilePath, aliasedDocument.FilePath);
@@ -429,14 +429,14 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void Synchronize_AndLookup_NormalizeEquivalentPaths()
 	{
-		string canonicalFilePath = Path.Combine(path1: Path.GetTempPath(), path2: "DocumentTrackerTests", path3: "scripts", path4: "test.ext");
+		string canonicalFilePath = Path.Combine(path1: Path.GetTempPath(), path2: "MirroredDocumentTrackerTests", path3: "scripts", path4: "test.ext");
 
 		string directoryPath =
 			Path.GetDirectoryName(canonicalFilePath) ?? throw new InvalidOperationException("The canonical test file path did not have a directory.");
 
 		string aliasedFilePath = Path.Combine(directoryPath, ".", Path.GetFileName(canonicalFilePath));
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 
 		DocumentSynchronizationDirective? synchronizationRequest = tracker.Synchronize(
 			canonicalFilePath,
@@ -447,7 +447,7 @@ public sealed partial class DocumentTrackerTests
 		Assert.IsNotNull(synchronizationRequest);
 		Assert.AreEqual(LocalPath.Normalize(canonicalFilePath), synchronizationRequest.Value.Document.FilePath);
 
-		DocumentSnapshot? snapshot = tracker.GetDocumentSnapshot(aliasedFilePath);
+		MirroredDocumentSnapshot? snapshot = tracker.GetDocumentSnapshot(aliasedFilePath);
 
 		Assert.IsNotNull(snapshot);
 		Assert.AreEqual(LocalPath.Normalize(canonicalFilePath), snapshot.FilePath);
@@ -464,10 +464,10 @@ public sealed partial class DocumentTrackerTests
 	{
 		string filePath = TestPaths.Script("pending.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open);
 
-		IReadOnlyList<DocumentSnapshot> documentsToReopen = tracker.PrepareForRestart();
+		IReadOnlyList<MirroredDocumentSnapshot> documentsToReopen = tracker.PrepareForRestart();
 
 		Assert.HasCount(1, documentsToReopen);
 
@@ -483,7 +483,7 @@ public sealed partial class DocumentTrackerTests
 	{
 		string filePath = TestPaths.Script("request-owned.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		var requestLease = new DocumentRequestLease();
 
 		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open);
@@ -509,14 +509,14 @@ public sealed partial class DocumentTrackerTests
 	{
 		string filePath = TestPaths.Script("reopen.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 
 		DocumentSynchronizationDirective? initialRequest = tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open);
 
 		Assert.IsNotNull(initialRequest);
 		Assert.AreEqual(DocumentSynchronizationKind.Open, initialRequest.Value.Kind);
 
-		IReadOnlyList<DocumentSnapshot> documentsToReopen = tracker.PrepareForRestart();
+		IReadOnlyList<MirroredDocumentSnapshot> documentsToReopen = tracker.PrepareForRestart();
 		DocumentSynchronizationDirective? reopenRequest = tracker.Synchronize(filePath, "return 2", leases: DocumentLeaseKinds.Open);
 
 		Assert.HasCount(1, documentsToReopen);
@@ -527,7 +527,7 @@ public sealed partial class DocumentTrackerTests
 		Assert.AreEqual("return 2", reopenRequest.Value.Document.Content);
 		Assert.AreEqual(2, reopenRequest.Value.Document.Version);
 
-		DocumentSnapshot? reopenedDocument = tracker.GetDocumentSnapshot(filePath);
+		MirroredDocumentSnapshot? reopenedDocument = tracker.GetDocumentSnapshot(filePath);
 
 		Assert.IsNotNull(reopenedDocument);
 		Assert.AreEqual("return 2", reopenedDocument.Content);
@@ -547,7 +547,7 @@ public sealed partial class DocumentTrackerTests
 		string secondFilePath = TestPaths.Script("second.ext");
 		string thirdFilePath = TestPaths.Script("third.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 
 		// A synchronization without leases leaves an idle server-open record behind, which is exactly the state
 		// the trim evicts once a newer document pushes it out.
@@ -555,7 +555,7 @@ public sealed partial class DocumentTrackerTests
 		tracker.Synchronize(secondFilePath, "return 2");
 		tracker.Synchronize(thirdFilePath, "return 3");
 
-		IReadOnlyList<DocumentSnapshot> trimmedDocuments = tracker.TrimIdleDocuments(1);
+		IReadOnlyList<MirroredDocumentSnapshot> trimmedDocuments = tracker.TrimIdleDocuments(1);
 
 		Assert.HasCount(2, trimmedDocuments);
 
@@ -578,7 +578,7 @@ public sealed partial class DocumentTrackerTests
 		string secondFilePath = TestPaths.Script("second-recent.ext");
 		string thirdFilePath = TestPaths.Script("third-recent.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 
 		tracker.Synchronize(firstFilePath, "return 1");
 		tracker.Synchronize(secondFilePath, "return 2");
@@ -600,7 +600,7 @@ public sealed partial class DocumentTrackerTests
 		string secondFilePath = TestPaths.Script("second-released.ext");
 		string thirdFilePath = TestPaths.Script("third-released.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		var requestLease = new DocumentRequestLease();
 
 		tracker.Synchronize(filePath: firstFilePath, content: "return 1", leases: DocumentLeaseKinds.Request, requestLease: requestLease);
@@ -621,7 +621,7 @@ public sealed partial class DocumentTrackerTests
 		string firstFilePath = TestPaths.Script("first-closed.ext");
 		string secondFilePath = TestPaths.Script("second-closed.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 
 		tracker.Synchronize(firstFilePath, "return 1");
 		tracker.Synchronize(secondFilePath, "return 2");
@@ -630,7 +630,7 @@ public sealed partial class DocumentTrackerTests
 		tracker.PrepareForRestart();
 		Assert.IsNotNull(tracker.Synchronize(firstFilePath, "return 1"));
 
-		IReadOnlyList<DocumentSnapshot> trimmedDocuments = tracker.TrimIdleDocuments(0);
+		IReadOnlyList<MirroredDocumentSnapshot> trimmedDocuments = tracker.TrimIdleDocuments(0);
 
 		Assert.HasCount(1, trimmedDocuments);
 		Assert.AreEqual(firstFilePath, trimmedDocuments[0].FilePath);
@@ -641,28 +641,28 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void TrimIdleDocuments_NegativeMaxCount_ThrowsArgumentOutOfRangeException()
 	{
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => tracker.TrimIdleDocuments(-1));
 	}
 
 	[TestMethod]
 	public void Rename_SamePathWithNewContent_LeavesTrackedContentEqualToTheServerCopy()
 	{
-		string directoryPath = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "DocumentTrackerTests"));
+		string directoryPath = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "MirroredDocumentTrackerTests"));
 		string originalFilePath = LocalPath.Normalize(Path.Combine(directoryPath, "test.ext"));
 		string renamedFilePath = LocalPath.Normalize(Path.Combine(directoryPath, "TEST.ext"));
 
-		var tracker = new DocumentTracker(TestOptions.CaseInsensitive);
+		var tracker = new MirroredDocumentTracker(TestOptions.CaseInsensitive);
 		tracker.Synchronize(originalFilePath, "return 1", leases: DocumentLeaseKinds.Open);
 
-		DocumentRenameResult result = tracker.Rename(originalFilePath, renamedFilePath, "return 2");
+		MirroredDocumentRenameResult result = tracker.Rename(originalFilePath, renamedFilePath, "return 2");
 
 		// A same-file rename mirrors nothing to the server, so the supplied content must not advance the tracked
 		// record: the tracked text stays equal to the text the server received.
-		Assert.AreEqual(DocumentRenameOutcome.PathsEquivalent, result.Outcome);
+		Assert.AreEqual(MirroredDocumentRenameOutcome.PathsEquivalent, result.Outcome);
 		Assert.IsNull(result.Directive);
 
-		DocumentSnapshot? trackedDocument = tracker.GetDocumentSnapshot(originalFilePath);
+		MirroredDocumentSnapshot? trackedDocument = tracker.GetDocumentSnapshot(originalFilePath);
 
 		Assert.IsNotNull(trackedDocument);
 		Assert.AreEqual("return 1", trackedDocument.Content);
@@ -683,7 +683,7 @@ public sealed partial class DocumentTrackerTests
 	{
 		string filePath = TestPaths.Script("guarded-reopen.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open);
 		tracker.PrepareForRestart();
 
@@ -693,7 +693,7 @@ public sealed partial class DocumentTrackerTests
 		Assert.AreEqual(DocumentSynchronizationKind.Open, reopenRequest.Value.Kind);
 		Assert.AreEqual("return 1", reopenRequest.Value.Document.Content);
 
-		DocumentSnapshot? reopenedDocument = tracker.GetDocumentSnapshot(filePath);
+		MirroredDocumentSnapshot? reopenedDocument = tracker.GetDocumentSnapshot(filePath);
 
 		Assert.IsNotNull(reopenedDocument);
 	}
@@ -703,7 +703,7 @@ public sealed partial class DocumentTrackerTests
 	{
 		string filePath = TestPaths.Script("closed-during-restart.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open);
 		tracker.PrepareForRestart();
 
@@ -718,7 +718,7 @@ public sealed partial class DocumentTrackerTests
 	{
 		string filePath = TestPaths.Script("already-reopened.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open);
 		tracker.PrepareForRestart();
 
@@ -729,7 +729,7 @@ public sealed partial class DocumentTrackerTests
 
 		Assert.IsNull(tracker.ReopenAfterRestart(filePath));
 
-		DocumentSnapshot? trackedDocument = tracker.GetDocumentSnapshot(filePath);
+		MirroredDocumentSnapshot? trackedDocument = tracker.GetDocumentSnapshot(filePath);
 
 		Assert.IsNotNull(trackedDocument);
 		Assert.AreEqual("return 2", trackedDocument.Content);
@@ -740,7 +740,7 @@ public sealed partial class DocumentTrackerTests
 	{
 		string filePath = TestPaths.Script("request-only.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		var requestLease = new DocumentRequestLease();
 
 		tracker.Synchronize(filePath, content: "return 1", leases: DocumentLeaseKinds.Request, requestLease: requestLease);
@@ -761,7 +761,7 @@ public sealed partial class DocumentTrackerTests
 		string trackedFilePath = TestPaths.Script("tracked.ext");
 		string untrackedFilePath = TestPaths.Script("untracked.ext");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		tracker.Synchronize(trackedFilePath, "return 1", leases: DocumentLeaseKinds.Open);
 		tracker.PrepareForRestart();
 

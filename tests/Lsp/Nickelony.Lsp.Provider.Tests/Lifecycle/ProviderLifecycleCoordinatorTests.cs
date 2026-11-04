@@ -85,7 +85,7 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 
 		internal StartupState StartupState { get; }
 
-		internal DocumentTracker Documents { get; } = new();
+		internal MirroredDocumentTracker Documents { get; } = new();
 
 		internal LanguageServerFeatureProviderTestHooks TestHooks { get; } = new();
 
@@ -94,10 +94,10 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 		internal ProviderLifecycleCoordinator Coordinator { get; }
 
 		/// <summary>The documents each reopen call received, in call order.</summary>
-		internal List<IReadOnlyList<DocumentSnapshot>> ReopenCalls { get; } = [];
+		internal List<IReadOnlyList<MirroredDocumentSnapshot>> ReopenCalls { get; } = [];
 
 		/// <summary>What the reopen delegate returns: <see langword="null"/> when every document was processed.</summary>
-		internal Func<IReadOnlyList<DocumentSnapshot>, IReadOnlyList<DocumentSnapshot>?> ReopenResult { get; set; } = static _ => null;
+		internal Func<IReadOnlyList<MirroredDocumentSnapshot>, IReadOnlyList<MirroredDocumentSnapshot>?> ReopenResult { get; set; } = static _ => null;
 
 		internal int CapabilitiesChangedCount => Volatile.Read(ref _capabilitiesChangedCount);
 
@@ -125,7 +125,7 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 			}
 		}
 
-		internal DocumentSnapshot Track(string fileName)
+		internal MirroredDocumentSnapshot Track(string fileName)
 		{
 			string filePath = TestPaths.Script(fileName);
 
@@ -136,8 +136,8 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 
 		public void Dispose() => Logger.Dispose();
 
-		public Task<IReadOnlyList<DocumentSnapshot>?> ReopenTrackedDocumentsAsync(
-			IReadOnlyList<DocumentSnapshot> documents,
+		public Task<IReadOnlyList<MirroredDocumentSnapshot>?> ReopenTrackedDocumentsAsync(
+			IReadOnlyList<MirroredDocumentSnapshot> documents,
 			CancellationToken cancellationToken
 		)
 		{
@@ -251,7 +251,7 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 	{
 		using var fixture = new TestHost();
 
-		DocumentSnapshot document = fixture.Track("a.lua");
+		MirroredDocumentSnapshot document = fixture.Track("a.lua");
 
 		await fixture.Coordinator.EnsureConnectionStartedAsync(CancellationToken.None).ConfigureAwait(false);
 
@@ -384,6 +384,32 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 		fixture.Disposal.Signal();
 
 		Assert.IsFalse(fixture.Coordinator.IsConnectionReady);
+	}
+
+	[TestMethod]
+	[DataRow(true, true)]
+	[DataRow(false, true)]
+	[DataRow(true, false)]
+	[DataRow(false, false)]
+	public async Task IsConnectionReady_IsTrueExactlyWhenTheStartPathReusesTheConnection(bool startupFlagSet, bool clientReady)
+	{
+		using var fixture = new TestHost();
+
+		await fixture.Coordinator.EnsureConnectionStartedAsync(CancellationToken.None).ConfigureAwait(false);
+
+		if (!startupFlagSet)
+			fixture.Coordinator.MarkConnectionUnavailable();
+
+		fixture.RequiredClient.IsReady = clientReady;
+
+		bool ready = fixture.Coordinator.IsConnectionReady;
+
+		await fixture.Coordinator.EnsureConnectionStartedAsync(CancellationToken.None).ConfigureAwait(false);
+
+		Assert.AreEqual(startupFlagSet && clientReady, ready);
+
+		// A start that finds the connection ready asks the client for nothing, and any other state asks it to start again.
+		Assert.AreEqual(ready ? 1 : 2, fixture.RequiredClient.StartCallCount);
 	}
 
 	[TestMethod]

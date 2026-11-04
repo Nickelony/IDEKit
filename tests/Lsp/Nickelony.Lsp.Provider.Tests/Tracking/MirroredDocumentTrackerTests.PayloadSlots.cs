@@ -1,6 +1,6 @@
 namespace Nickelony.Lsp.Provider.Tests;
 
-public sealed partial class DocumentTrackerTests
+public sealed partial class MirroredDocumentTrackerTests
 {
 	private static readonly PayloadSlot<RecordingPayloadCache> s_firstSlot = new();
 	private static readonly PayloadSlot<RecordingPayloadCache> s_secondSlot = new();
@@ -8,7 +8,7 @@ public sealed partial class DocumentTrackerTests
 	[TestMethod]
 	public void ReadPayload_ForAnUntrackedDocument_ReturnsTheFallbackWithoutRunningTheRead()
 	{
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		bool read = false;
 
 		int value = tracker.ReadPayload(
@@ -32,7 +32,7 @@ public sealed partial class DocumentTrackerTests
 	public void TryStorePayload_ForTheCurrentVersion_StoresIntoTheCacheOfTheSlotOnly()
 	{
 		string filePath = Script("slots.ext");
-		DocumentTracker tracker = TrackedDocument(filePath, out DocumentSnapshot document);
+		MirroredDocumentTracker tracker = TrackedDocument(filePath, out MirroredDocumentSnapshot document);
 
 		Assert.IsTrue(
 			tracker.TryStorePayload(
@@ -61,7 +61,7 @@ public sealed partial class DocumentTrackerTests
 	public void TryStorePayload_WhenTheTrackedVersionAdvanced_DoesNotRunTheStore()
 	{
 		string filePath = Script("slots.ext");
-		DocumentTracker tracker = TrackedDocument(filePath, out DocumentSnapshot staleDocument);
+		MirroredDocumentTracker tracker = TrackedDocument(filePath, out MirroredDocumentSnapshot staleDocument);
 
 		tracker.Synchronize(filePath, "return 2");
 
@@ -87,7 +87,7 @@ public sealed partial class DocumentTrackerTests
 	public void TryStorePayload_WhenTheCacheRejectsThePayload_ReportsNotStored()
 	{
 		string filePath = Script("slots.ext");
-		DocumentTracker tracker = TrackedDocument(filePath, out DocumentSnapshot document);
+		MirroredDocumentTracker tracker = TrackedDocument(filePath, out MirroredDocumentSnapshot document);
 
 		Assert.IsFalse(tracker.TryStorePayload(filePath, slot: s_firstSlot, expectedDocumentVersion: document.Version, store: static _ => false));
 	}
@@ -96,7 +96,7 @@ public sealed partial class DocumentTrackerTests
 	public void InvalidateServerSynchronization_ResetsTheVersionStampOfEverySlotThatHoldsACache()
 	{
 		string filePath = Script("slots.ext");
-		DocumentTracker tracker = TrackedDocument(filePath, out _);
+		MirroredDocumentTracker tracker = TrackedDocument(filePath, out _);
 
 		// Reading a slot creates its cache, so both slots hold one before the invalidation.
 		_ = tracker.ReadPayload(filePath, slot: s_firstSlot, read: static cache => cache.Value, fallbackValue: -1);
@@ -114,7 +114,7 @@ public sealed partial class DocumentTrackerTests
 		string oldFilePath = Script("slots-old.ext");
 		string newFilePath = Script("slots-new.ext");
 
-		DocumentTracker tracker = TrackedDocument(oldFilePath, out DocumentSnapshot document);
+		MirroredDocumentTracker tracker = TrackedDocument(oldFilePath, out MirroredDocumentSnapshot document);
 
 		Assert.IsTrue(
 			tracker.TryStorePayload(
@@ -127,7 +127,7 @@ public sealed partial class DocumentTrackerTests
 
 		_ = tracker.ReadPayload(filePath: oldFilePath, slot: s_secondSlot, read: static cache => cache.Value, fallbackValue: -1);
 
-		Assert.AreEqual(DocumentRenameOutcome.Renamed, tracker.Rename(oldFilePath, newFilePath, "return 2").Outcome);
+		Assert.AreEqual(MirroredDocumentRenameOutcome.Renamed, tracker.Rename(oldFilePath, newFilePath, "return 2").Outcome);
 
 		Assert.AreEqual(0, tracker.ReadPayload(filePath: newFilePath, slot: s_firstSlot, read: static cache => cache.Value, fallbackValue: -1));
 		Assert.AreEqual(1, tracker.ReadPayload(filePath: newFilePath, slot: s_secondSlot, read: static cache => cache.ClearCount, fallbackValue: -1));
@@ -139,7 +139,7 @@ public sealed partial class DocumentTrackerTests
 		string oldFilePath = Script("slots-old.ext");
 		string newFilePath = Script("slots-new.ext");
 
-		DocumentTracker tracker = TrackedDocument(oldFilePath, out DocumentSnapshot document);
+		MirroredDocumentTracker tracker = TrackedDocument(oldFilePath, out MirroredDocumentSnapshot document);
 
 		Assert.IsTrue(
 			tracker.TryStorePayload(
@@ -150,14 +150,14 @@ public sealed partial class DocumentTrackerTests
 			)
 		);
 
-		Assert.AreEqual(DocumentRenameOutcome.Renamed, tracker.Rename(oldFilePath, newFilePath, "return 1").Outcome);
+		Assert.AreEqual(MirroredDocumentRenameOutcome.Renamed, tracker.Rename(oldFilePath, newFilePath, "return 1").Outcome);
 
 		Assert.AreEqual(7, tracker.ReadPayload(filePath: newFilePath, slot: s_firstSlot, read: static cache => cache.Value, fallbackValue: -1));
 	}
 
-	private static DocumentTracker TrackedDocument(string filePath, out DocumentSnapshot document)
+	private static MirroredDocumentTracker TrackedDocument(string filePath, out MirroredDocumentSnapshot document)
 	{
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open);
 
 		document = tracker.GetDocumentSnapshot(filePath) ?? throw new InvalidOperationException("The document should be tracked.");

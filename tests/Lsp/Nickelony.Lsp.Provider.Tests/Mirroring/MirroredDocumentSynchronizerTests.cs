@@ -4,7 +4,7 @@ namespace Nickelony.Lsp.Provider.Tests;
 
 /// <summary>Covers the synchronizer's document mirroring and its signals directly, without a provider.</summary>
 [TestClass]
-public sealed class DocumentSynchronizerTests
+public sealed class MirroredDocumentSynchronizerTests
 {
 	private static readonly TimeSpan s_waitTimeout = TimeSpan.FromSeconds(5);
 
@@ -215,6 +215,56 @@ public sealed class DocumentSynchronizerTests
 
 		Assert.IsEmpty(client.GetSentMethodNames());
 		Assert.IsEmpty(fixture.Signals);
+	}
+
+	[TestMethod]
+	public async Task Open_WhileTheConnectionCannotStart_CommitsLocallyAndDoesNotRetryTheOpen()
+	{
+		using var client = new FakeLanguageServerClient { IsReady = false, StartResult = false };
+		using var fixture = new SynchronizerTestHost(client);
+
+		string filePath = TestPaths.Script("a.lua");
+
+		fixture.Synchronizer.Open(filePath, "local a = 1");
+
+		await TestPolling.UntilAsync(
+			() => fixture.Documents.IsTrackedNormalized(filePath) && fixture.Context.PendingBackgroundTaskCount == 0,
+			s_waitTimeout,
+			"The failed-startup open never settled."
+		);
+
+		// A local commit ends the open, which the next replay carries, so only the first attempt asked the client to start.
+		Assert.AreEqual(1, client.StartCallCount);
+	}
+
+	[TestMethod]
+	public async Task SynchronizeForRequestAsync_ForATrackedDocumentWhileTheClientIsDown_CommitsLocallyAndReportsNotSynchronized()
+	{
+		using var client = new FakeLanguageServerClient { IsReady = false, StartResult = false };
+		using var fixture = new SynchronizerTestHost(client);
+
+		string filePath = TestPaths.Script("a.lua");
+
+		fixture.Synchronizer.Open(filePath, "local a = 1");
+
+		await TestPolling.UntilAsync(
+			() => fixture.Documents.IsTrackedNormalized(filePath) && fixture.Context.PendingBackgroundTaskCount == 0,
+			s_waitTimeout,
+			"The failed-startup open never settled."
+		);
+
+		bool synchronized = await fixture.Synchronizer.SynchronizeForRequestAsync(
+			filePath,
+			content: "local a = 2",
+			new DocumentRequestLease(),
+			cancellationToken: CancellationToken.None
+		);
+
+		// The change reaches the tracker and not the server, so the request has no server copy of the new text to ask about.
+		Assert.IsFalse(synchronized);
+		Assert.IsTrue(fixture.Documents.TryGetContent(filePath, out string? trackedContent));
+		Assert.AreEqual("local a = 2", trackedContent);
+		Assert.IsEmpty(client.GetSentMethodNames());
 	}
 
 	[TestMethod]

@@ -9,7 +9,8 @@ namespace Nickelony.Lsp.Provider;
 /// </para>
 /// <para>
 /// A feature reads no field of the provider: it receives the <see cref="Context"/>, so the same wiring serves a collaborator test that builds
-/// the context by hand.
+/// the context by hand. A feature provider takes the request pipeline, then the context when it reads the options, the logger or the tracked
+/// documents, then the runner when it sends a request of its own.
 /// </para>
 /// </remarks>
 internal sealed class ProviderComposition
@@ -47,7 +48,7 @@ internal sealed class ProviderComposition
 		Disposal = new ProviderLifetime(logger);
 		Events = new ProviderEvents(owner, Disposal, logger);
 		Scheduler = new DocumentOperationScheduler(options);
-		Documents = new DocumentTracker(options);
+		Documents = new MirroredDocumentTracker(options);
 		Context = new ProviderContext(client, Documents, Disposal, providerDisplayName, options, logger);
 
 		// An empty root list models a folderless provider, matching the folderless client session the shared
@@ -154,8 +155,8 @@ internal sealed class ProviderComposition
 		var renamer = new DocumentRenameCoordinator(Context, Scheduler, pendingCloses, Lifecycle, notificationSender, signals);
 		var replay = new DocumentRestartReplayRunner(Context, Scheduler, notificationSender, signals);
 
-		Synchronizer = new DocumentSynchronizer(
-			new DocumentSynchronizerContext(Provider: Context, Scheduler, pendingCloses, Lifecycle, notificationSender, Closer, signals, renamer)
+		Synchronizer = new MirroredDocumentSynchronizer(
+			new MirroredDocumentSynchronizerContext(Provider: Context, Scheduler, pendingCloses, Lifecycle, notificationSender, Closer, signals, renamer)
 		);
 
 		var releaseRunner = new DocumentRequestReleaseRunner(Context, Scheduler, pendingCloses, Closer, testHooks);
@@ -164,12 +165,12 @@ internal sealed class ProviderComposition
 
 		Completion = new CompletionProvider(RequestPipeline, Context, RequestRunner);
 		Hover = new HoverProvider(RequestPipeline);
-		Definition = new DefinitionProvider(RequestPipeline, options);
-		References = new ReferenceProvider(RequestPipeline, options);
-		Rename = new RenameProvider(RequestPipeline, options, logger, Context.Documents.GetHostVersion);
+		Definition = new DefinitionProvider(RequestPipeline, Context);
+		References = new ReferenceProvider(RequestPipeline, Context);
+		Rename = new RenameProvider(RequestPipeline, Context);
 		Formatting = new FormattingProvider(RequestPipeline);
 		SignatureHelp = new SignatureHelpProvider(RequestPipeline);
-		DocumentSymbols = new DocumentSymbolProvider(RequestPipeline, options, logger);
+		DocumentSymbols = new DocumentSymbolProvider(RequestPipeline, Context);
 		WorkspaceSymbols = new WorkspaceSymbolProvider(Context, RequestRunner, Lifecycle);
 		CodeActions = new CodeActionProvider(pipeline: RequestPipeline, Context, RequestRunner);
 
@@ -182,7 +183,7 @@ internal sealed class ProviderComposition
 		);
 
 		var workspaceOwner = new WorkspaceChangeOwnerContext(
-			ClientAccessor: () => client,
+			Client: client,
 			Disposal,
 			EnsureConnectionStartedAsync: Lifecycle.EnsureConnectionStartedAsync,
 			MarkConnectionUnhealthy: Lifecycle.MarkConnectionUnhealthy,
@@ -222,7 +223,7 @@ internal sealed class ProviderComposition
 	internal ProviderEvents Events { get; }
 
 	/// <summary>The tracker of the documents the provider mirrors, with the payloads cached for them.</summary>
-	internal DocumentTracker Documents { get; }
+	internal MirroredDocumentTracker Documents { get; }
 
 	/// <summary>The scheduler that serializes the operations of one document.</summary>
 	internal DocumentOperationScheduler Scheduler { get; }
@@ -246,7 +247,7 @@ internal sealed class ProviderComposition
 	internal DocumentRefreshDebouncer Refreshes { get; }
 
 	/// <summary>The synchronizer that mirrors documents to the server.</summary>
-	internal DocumentSynchronizer Synchronizer { get; }
+	internal MirroredDocumentSynchronizer Synchronizer { get; }
 
 	/// <summary>The closer that closes the server copy of a document once no lease keeps it open.</summary>
 	internal DocumentCloser Closer { get; }

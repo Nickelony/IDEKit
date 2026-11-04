@@ -13,7 +13,7 @@ public sealed class DocumentRefreshDebouncerTests
 	public void Refresh_AChange_StartsNothingBeforeTheDelay_AndOneRefreshAfterIt()
 	{
 		using var host = new DebouncerHost();
-		DocumentSnapshot document = host.Synchronize("a.lua", "one");
+		MirroredDocumentSnapshot document = host.Synchronize("a.lua", "one");
 
 		host.Debouncer.Refresh(document, DocumentSynchronizationKind.Change);
 
@@ -34,11 +34,11 @@ public sealed class DocumentRefreshDebouncerTests
 	public void Refresh_ABurstOfChanges_StartsOneRefreshWithTheLastSnapshot_OnceTheBurstIsQuiet()
 	{
 		using var host = new DebouncerHost();
-		var snapshots = new List<DocumentSnapshot>();
+		var snapshots = new List<MirroredDocumentSnapshot>();
 
 		foreach (string content in new[] { "one", "two", "three", "four" })
 		{
-			DocumentSnapshot snapshot = host.Synchronize("a.lua", content);
+			MirroredDocumentSnapshot snapshot = host.Synchronize("a.lua", content);
 			snapshots.Add(snapshot);
 			host.Debouncer.Refresh(snapshot, DocumentSynchronizationKind.Change);
 
@@ -62,7 +62,7 @@ public sealed class DocumentRefreshDebouncerTests
 		host.Debouncer.Refresh(host.Synchronize("a.lua", "one"), DocumentSynchronizationKind.Change);
 		host.Time.Advance(TimeSpan.FromMilliseconds(90));
 
-		DocumentSnapshot second = host.Synchronize("a.lua", "two");
+		MirroredDocumentSnapshot second = host.Synchronize("a.lua", "two");
 		host.Debouncer.Refresh(second, DocumentSynchronizationKind.Change);
 
 		// The first deadline passes without a refresh, because the second change moved it to 190 ms.
@@ -81,7 +81,7 @@ public sealed class DocumentRefreshDebouncerTests
 		host.Debouncer.Refresh(host.Synchronize("a.lua", "one"), DocumentSynchronizationKind.Change);
 		host.Time.Advance(s_delay);
 
-		DocumentSnapshot second = host.Synchronize("a.lua", "two");
+		MirroredDocumentSnapshot second = host.Synchronize("a.lua", "two");
 		host.Debouncer.Refresh(second, DocumentSynchronizationKind.Change);
 
 		Assert.HasCount(1, host.Started);
@@ -96,7 +96,7 @@ public sealed class DocumentRefreshDebouncerTests
 	public void Refresh_AnOpen_StartsAtOnceAndArmsNoTimer()
 	{
 		using var host = new DebouncerHost();
-		DocumentSnapshot document = host.Synchronize("a.lua", "one");
+		MirroredDocumentSnapshot document = host.Synchronize("a.lua", "one");
 
 		host.Debouncer.Refresh(document, DocumentSynchronizationKind.Open);
 
@@ -112,7 +112,7 @@ public sealed class DocumentRefreshDebouncerTests
 
 		host.Debouncer.Refresh(host.Synchronize("a.lua", "one"), DocumentSynchronizationKind.Change);
 
-		DocumentSnapshot reopened = host.Synchronize("a.lua", "two");
+		MirroredDocumentSnapshot reopened = host.Synchronize("a.lua", "two");
 		host.Debouncer.Refresh(reopened, DocumentSynchronizationKind.Open);
 
 		Assert.AreSame(reopened, Assert.ContainsSingle(host.Started));
@@ -129,8 +129,8 @@ public sealed class DocumentRefreshDebouncerTests
 	{
 		using var host = new DebouncerHost();
 
-		DocumentSnapshot older = host.Synchronize("a.lua", "one");
-		DocumentSnapshot newer = host.Synchronize("a.lua", "two");
+		MirroredDocumentSnapshot older = host.Synchronize("a.lua", "one");
+		MirroredDocumentSnapshot newer = host.Synchronize("a.lua", "two");
 
 		Assert.IsTrue(older.Version < newer.Version);
 
@@ -151,8 +151,8 @@ public sealed class DocumentRefreshDebouncerTests
 	{
 		using var host = new DebouncerHost(delay: TimeSpan.Zero);
 
-		DocumentSnapshot first = host.Synchronize("a.lua", "one");
-		DocumentSnapshot second = host.Synchronize("a.lua", "two");
+		MirroredDocumentSnapshot first = host.Synchronize("a.lua", "one");
+		MirroredDocumentSnapshot second = host.Synchronize("a.lua", "two");
 
 		host.Debouncer.Refresh(first, DocumentSynchronizationKind.Change);
 		host.Debouncer.Refresh(second, DocumentSynchronizationKind.Change);
@@ -168,12 +168,12 @@ public sealed class DocumentRefreshDebouncerTests
 	{
 		using var host = new DebouncerHost();
 
-		DocumentSnapshot first = host.Synchronize("a.lua", "one");
+		MirroredDocumentSnapshot first = host.Synchronize("a.lua", "one");
 		host.Debouncer.Refresh(first, DocumentSynchronizationKind.Change);
 
 		host.Time.Advance(TimeSpan.FromMilliseconds(60));
 
-		DocumentSnapshot second = host.Synchronize("b.lua", "one");
+		MirroredDocumentSnapshot second = host.Synchronize("b.lua", "one");
 		host.Debouncer.Refresh(second, DocumentSynchronizationKind.Change);
 
 		Assert.AreEqual(2, host.Debouncer.HeldCount);
@@ -193,7 +193,7 @@ public sealed class DocumentRefreshDebouncerTests
 
 		host.Debouncer.Refresh(host.Synchronize("A.lua", "one"), DocumentSynchronizationKind.Change);
 
-		DocumentSnapshot second = host.Synchronize("a.lua", "two");
+		MirroredDocumentSnapshot second = host.Synchronize("a.lua", "two");
 		host.Debouncer.Refresh(second, DocumentSynchronizationKind.Change);
 
 		Assert.AreEqual(1, host.Debouncer.HeldCount);
@@ -207,7 +207,7 @@ public sealed class DocumentRefreshDebouncerTests
 	public void Cancel_DropsTheHeldRefreshAndItsTimer()
 	{
 		using var host = new DebouncerHost();
-		DocumentSnapshot document = host.Synchronize("a.lua", "one");
+		MirroredDocumentSnapshot document = host.Synchronize("a.lua", "one");
 
 		host.Debouncer.Refresh(document, DocumentSynchronizationKind.Change);
 		host.Debouncer.Cancel(document.FilePath);
@@ -225,8 +225,8 @@ public sealed class DocumentRefreshDebouncerTests
 	{
 		using var host = new DebouncerHost();
 
-		DocumentSnapshot canceled = host.Synchronize("a.lua", "one");
-		DocumentSnapshot kept = host.Synchronize("b.lua", "one");
+		MirroredDocumentSnapshot canceled = host.Synchronize("a.lua", "one");
+		MirroredDocumentSnapshot kept = host.Synchronize("b.lua", "one");
 
 		host.Debouncer.Refresh(canceled, DocumentSynchronizationKind.Change);
 		host.Debouncer.Refresh(kept, DocumentSynchronizationKind.Change);
@@ -242,11 +242,11 @@ public sealed class DocumentRefreshDebouncerTests
 	{
 		using var host = new DebouncerHost();
 
-		DocumentSnapshot first = host.Synchronize("a.lua", "one");
+		MirroredDocumentSnapshot first = host.Synchronize("a.lua", "one");
 		host.Debouncer.Refresh(first, DocumentSynchronizationKind.Change);
 		host.Debouncer.Cancel(first.FilePath);
 
-		DocumentSnapshot second = host.Synchronize("a.lua", "two");
+		MirroredDocumentSnapshot second = host.Synchronize("a.lua", "two");
 		host.Debouncer.Refresh(second, DocumentSynchronizationKind.Change);
 
 		host.Time.Advance(s_delay);
@@ -303,7 +303,7 @@ public sealed class DocumentRefreshDebouncerTests
 	public void TheTimer_ForADocumentThatIsNoLongerTracked_StartsNothing()
 	{
 		using var host = new DebouncerHost();
-		DocumentSnapshot document = host.Synchronize("a.lua", "one");
+		MirroredDocumentSnapshot document = host.Synchronize("a.lua", "one");
 
 		host.Debouncer.Refresh(document, DocumentSynchronizationKind.Change);
 		host.Documents.Close(document.FilePath);
@@ -352,11 +352,11 @@ public sealed class DocumentRefreshDebouncerTests
 		// legitimately ends and starts a refresh of its own. The delay is long enough that a thread must stall for most of it to split the burst.
 		using var host = new DebouncerHost(delay: TimeSpan.FromMilliseconds(400), timeProvider: TimeProvider.System);
 
-		var snapshots = new List<DocumentSnapshot>();
+		var snapshots = new List<MirroredDocumentSnapshot>();
 
 		for (int i = 0; i < 3; i++)
 		{
-			DocumentSnapshot snapshot = host.Synchronize("a.lua", "content " + i);
+			MirroredDocumentSnapshot snapshot = host.Synchronize("a.lua", "content " + i);
 			snapshots.Add(snapshot);
 			host.Debouncer.Refresh(snapshot, DocumentSynchronizationKind.Change);
 		}
@@ -374,13 +374,13 @@ public sealed class DocumentRefreshDebouncerTests
 	private sealed class DebouncerHost : IDisposable
 	{
 		private readonly object _syncRoot = new();
-		private readonly List<DocumentSnapshot> _started = [];
+		private readonly List<MirroredDocumentSnapshot> _started = [];
 
 		internal DebouncerHost(
 			TimeSpan? delay = null,
 			LocalPathComparisonPolicy? pathComparison = null,
 			ILogger? logger = null,
-			Action<DocumentSnapshot>? onStart = null,
+			Action<MirroredDocumentSnapshot>? onStart = null,
 			TimeProvider? timeProvider = null
 		)
 		{
@@ -390,7 +390,7 @@ public sealed class DocumentRefreshDebouncerTests
 				PathComparison = pathComparison ?? LanguageServerFeatureProviderOptions.Default.PathComparison,
 			};
 
-			Documents = new DocumentTracker(options);
+			Documents = new MirroredDocumentTracker(options);
 			Time = new FakeTimeProvider();
 
 			var context = new ProviderContext(client: null, Documents, Disposal, providerDisplayName: "Test", options, logger ?? NullLogger.Instance);
@@ -412,13 +412,13 @@ public sealed class DocumentRefreshDebouncerTests
 
 		internal ProviderLifetime Disposal { get; } = new();
 
-		internal DocumentTracker Documents { get; }
+		internal MirroredDocumentTracker Documents { get; }
 
 		internal FakeTimeProvider Time { get; }
 
 		internal DocumentRefreshDebouncer Debouncer { get; }
 
-		internal IReadOnlyList<DocumentSnapshot> Started
+		internal IReadOnlyList<MirroredDocumentSnapshot> Started
 		{
 			get
 			{
@@ -428,7 +428,7 @@ public sealed class DocumentRefreshDebouncerTests
 		}
 
 		/// <summary>Opens or changes a tracked document and returns the snapshot the tracker holds afterwards.</summary>
-		internal DocumentSnapshot Synchronize(string fileName, string content)
+		internal MirroredDocumentSnapshot Synchronize(string fileName, string content)
 		{
 			string filePath = TestPaths.Script(fileName);
 

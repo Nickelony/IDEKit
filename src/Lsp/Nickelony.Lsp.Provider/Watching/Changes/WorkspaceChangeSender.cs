@@ -16,7 +16,7 @@ namespace Nickelony.Lsp.Provider;
 /// </remarks>
 internal sealed class WorkspaceChangeSender
 {
-	private readonly Func<ILanguageServerClient?> _clientAccessor;
+	private readonly ILanguageServerClient? _client;
 	private readonly ProviderLifetime _disposal;
 	private readonly Action<long> _markConnectionUnhealthy;
 
@@ -36,7 +36,7 @@ internal sealed class WorkspaceChangeSender
 		ILogger logger
 	)
 	{
-		_clientAccessor = owner.ClientAccessor;
+		_client = owner.Client;
 		_disposal = owner.Disposal;
 		_markConnectionUnhealthy = owner.MarkConnectionUnhealthy;
 		_isConfigurationPath = isConfigurationPath;
@@ -52,9 +52,7 @@ internal sealed class WorkspaceChangeSender
 	/// <param name="cancellationToken">A token that can cancel the sends.</param>
 	internal async Task SendAsync(IReadOnlyList<FileChange> changes, CancellationToken cancellationToken)
 	{
-		ILanguageServerClient? client = _clientAccessor();
-
-		if (client is null || _disposal.IsDisposed || changes.Count == 0)
+		if (_client is not { } client || _disposal.IsDisposed || changes.Count == 0)
 			return;
 
 		long connectionGeneration = client.ConnectionGeneration;

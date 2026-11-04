@@ -1,8 +1,3 @@
-using Nickelony.Toolkit.LocalPaths;
-using Nickelony.CodeKit.LanguageFeatures.CodeActions;
-using Nickelony.CodeKit.LanguageFeatures.Editing;
-using Nickelony.CodeKit.LanguageFeatures.Navigation;
-
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>Names the requested document in a parsed response the way the request named it.</summary>

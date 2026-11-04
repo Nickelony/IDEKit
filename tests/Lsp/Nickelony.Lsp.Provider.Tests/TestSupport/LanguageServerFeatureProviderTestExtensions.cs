@@ -7,7 +7,7 @@ internal static class LanguageServerFeatureProviderTestExtensions
 	/// <param name="provider">The provider under test.</param>
 	/// <param name="filePath">The local file path of the document.</param>
 	/// <returns>The tracked snapshot, or <see langword="null"/> when the document is not tracked.</returns>
-	internal static DocumentSnapshot? GetTrackedSnapshot(this LanguageServerFeatureProvider provider, string filePath) =>
+	internal static MirroredDocumentSnapshot? GetTrackedSnapshot(this LanguageServerFeatureProvider provider, string filePath) =>
 		provider.Composition.Documents.GetDocumentSnapshot(filePath);
 
 	/// <summary>

@@ -39,9 +39,9 @@ without those notifications.
 `ConnectionSessionFactory` assembles a connection session around the connection that the client's transport returns:
 
 1. `Create` makes the session with the next connection generation.
-2. `Configure` adds the message handler, the RPC target and the JSON-RPC instance,
+2. `AttachJsonRpc` adds the message handler, the RPC target and the JSON-RPC instance,
    and subscribes to the exit of the server process.
-3. `Start` starts the JSON-RPC listener and the standard-error loop.
+3. `StartListening` starts the JSON-RPC listener and the standard-error loop.
 
 `StartupCoordinator` runs these steps itself, because it checks for disposal after creating the session
 and for an early process exit after activating it.
@@ -155,6 +155,8 @@ diagnostics) that the server sends to the client's subscribers through a chain o
   diagnostics of every document, whose generation it checks again before delivery.
 - Repeated refresh requests collapse into one flag per kind, and a newer payload for a document replaces the
   queued one.
+- `ServerMessageSubscriberSet` holds the subscribers of the client's server-message events and delivers each message
+  to the subscribers of its kind, so the events add and remove their handlers there and the router only routes.
 - A subscriber set drains each subscriber on its own background work item, so a subscriber sees one callback
   at a time, and a handler that throws is logged without stopping the later subscribers.
 - A `DrainWorker` runs each loop and wakes it on a bounded single-slot channel,
@@ -227,7 +229,7 @@ passes the call on.
 - A position-scoped descriptor carries the caret offset, which the pipeline clamps to the document and converts to
   the protocol position, and the response parser receives the `RequestedDocument`: its normalized path and its
   line map, built once for the request.
-- `DocumentSynchronizer` mirrors the tracked documents to the server: open, change, close and save. It
+- `MirroredDocumentSynchronizer` mirrors the tracked documents to the server: open, change, close and save. It
   reports what it did to a document through `DocumentSignals`, which a save does not raise, and calls no feature.
 - `DocumentNotificationSender` sends its notifications, `DocumentCloser` completes its closes, and
   `DocumentRequestReleaseRunner` releases the request leases. `DocumentRenameCoordinator` renames a tracked
@@ -274,7 +276,8 @@ CodeActions, WorkspaceSymbols
 fence stale connection events. It serializes them with every write to the provider state under one lock.
 When a connection is lost, the startup-succeeded flag is cleared before the provider state changes, and the
 readiness check requires that flag. The provider therefore reports itself unavailable as soon as the connection is
-gone, even while its state still reads ready.
+gone, even while its state still reads ready. The coordinator states that check once, as the startup flag together
+with the client's readiness, and both the start path and the readiness snapshot read it.
 
 ### `ProviderLifecycleCoordinator`
 
@@ -285,7 +288,9 @@ that queued one from inside itself would deadlock its own lane while it waits on
 
 While the client is down, a document slot records a document locally only through the coordinator, which
 decides and commits under the startup lock. It skips the commit while a start holds the lock, the client is
-ready, the provider is starting or failed, or a replay owns the tracked records.
+ready, the provider is starting or failed, or a replay owns the tracked records. A synchronization that only
+committed locally reports that outcome, so an open does not retry it and a request counts the document as not
+synchronized.
 
 A start holds the lock from
 its replay snapshot to its completion, so it never snapshots between the decision and the commit. Only a start
@@ -446,7 +451,7 @@ Enqueuing captures the tails of the lanes the node joins, waits for them, and in
 so later work on a lane never overtakes it.
 
 A document call that has to wait for the connection reaches its lane late, and a call the host made after it must
-not overtake it. `DocumentSynchronizer` therefore reserves the call's place in the `CallOrderTracker` when the host
+not overtake it. `MirroredDocumentSynchronizer` therefore reserves the call's place in the `CallOrderTracker` when the host
 makes the call, before the call waits for the connection, and the call joins its lane only after every reservation
 made before it on its paths is complete:
 
@@ -578,9 +583,9 @@ Each range that goes to the server passes through `ProtocolRangeConversion` and 
 `ProtocolPositionConversion`, and both clamp a negative coordinate to zero. A mapping from a request into a
 wire structure follows the home rule of the [provider authoring guide](ProviderAuthoring.md#6-feature-slices).
 
-### `DocumentTracker`
+### `MirroredDocumentTracker`
 
-`DocumentTracker` tracks each document as content plus a version, counts the leases that keep a record tracked,
+`MirroredDocumentTracker` tracks each document as content plus a version, counts the leases that keep a record tracked,
 and fences the payloads it caches for each record (diagnostics, semantic tokens) against the version they were
 parsed for. `LanguageServerFeatureProvider` creates one per provider, so a language package declares no tracker.
 
@@ -592,7 +597,7 @@ parsed for. `LanguageServerFeatureProvider` creates one per provider, so a langu
 - `DocumentVersionPolicy` is the version-acceptance rule.
 - `VersionFencedCache` is the version-fenced cache behind it.
 
-`DocumentTracker` owns the lock that guards its tracked state, shares it with the set and the committer, which assert it
+`MirroredDocumentTracker` owns the lock that guards its tracked state, shares it with the set and the committer, which assert it
 in a debug build, and never blocks inside it on work that needs another thread to take that lock:
 
 - `SynchronizeNormalized` commits the content and version under the lock, but it computes the incremental
@@ -618,7 +623,7 @@ first rejects a stale payload. Semantic tokens pass the last two stages.
    snapshot taken when the request was issued, and its version is that snapshot's version.
 2. `DiagnosticsParser.TryParse` rejects a payload whose known version differs from the snapshot version it
    parses against. A payload without a version passes.
-3. `DocumentTrackerDiagnosticsExtensions.TryStoreDiagnostics` runs under the tracker lock and rejects the payload when
+3. `MirroredDocumentTrackerDiagnosticsExtensions.TryStoreDiagnostics` runs under the tracker lock and rejects the payload when
    the tracked version moved on after the snapshot was taken, which closes the window between parse and store.
 4. `VersionFencedCache` rejects a payload older than the cached version, and stores an unversioned
    payload only while no version is cached.
@@ -639,7 +644,7 @@ and for the idle trim, and both run in that slot. The trim evicts idle records b
 `LanguageServerFeatureProviderOptions.MaxTrackedIdleDocuments`, and `DocumentCloser` closes the server copy of
 each open record it evicts, after the slot and while the client is ready.
 
-`DocumentTracker.Close` reports `DocumentCloseOutcome.BusyWithRequests` when a close releases the
+`MirroredDocumentTracker.Close` reports `DocumentCloseOutcome.BusyWithRequests` when a close releases the
 last open lease while a request lease remains. `DocumentCloser` then records the pending close and
 sends nothing. The close completes at the first request release that leaves the record idle, and
 `textDocument/didClose` is sent only while the client is ready.
@@ -650,7 +655,7 @@ the record stops. The follow has no hop limit, because a hop needs a rename that
 hop read the path.
 
 `PendingCloseTracker` remembers the pending closes. It lives beside the synchronizer and the closer rather
-than inside `DocumentTracker`, because the tracker would otherwise depend on scheduling and connection policy,
+than inside `MirroredDocumentTracker`, because the tracker would otherwise depend on scheduling and connection policy,
 so the tracker reports only the `BusyWithRequests` outcome of `Close` and the release paths. A claim and the
 re-mark that can follow it are two calls, so a caller runs them inside the document's scheduler slot.
 
@@ -667,7 +672,7 @@ specification's default is `None`. The option is unset only in a snapshot that s
 skips both notifications only for an explicit `false`. An open that the sender skips still starts the refresh of
 the document, because the server answers requests by its URI.
 
-A start that finds the client not ready calls `DocumentTracker.PrepareForRestart`, which marks every
+A start that finds the client not ready calls `MirroredDocumentTracker.PrepareForRestart`, which marks every
 tracked record closed. Only records with an open lease are replayed, in the tracker's enumeration order, which
 the code does not sort. Each replay runs in its own scheduler slot, one record at a time, and skips a record
 that is untracked, has lost its open lease, or is already open. A record held only by request leases is not

@@ -25,13 +25,13 @@ public sealed class TrackedDocumentStateTests
 			)
 		);
 
-		DocumentSnapshot initialSnapshot = state.CreateSnapshot();
+		MirroredDocumentSnapshot initialSnapshot = state.CreateSnapshot();
 
 		state.RenameDocument(TestPaths.Script("renamed.ext"), FileUri("renamed.ext"));
 		string previousContent = state.ReplaceContent("return 2");
 		state.MarkDocumentClosed();
 
-		DocumentSnapshot updatedSnapshot = state.CreateSnapshot();
+		MirroredDocumentSnapshot updatedSnapshot = state.CreateSnapshot();
 
 		Assert.AreEqual(TestPaths.Script("start.ext"), initialSnapshot.FilePath);
 		Assert.AreEqual(FileUri("start.ext"), initialSnapshot.Uri);
@@ -127,7 +127,7 @@ public sealed class TrackedDocumentStateTests
 
 	private static void CheckSnapshotPairing(TrackedDocumentState state, List<string> mismatchMessages)
 	{
-		DocumentSnapshot snapshot = state.CreateSnapshot();
+		MirroredDocumentSnapshot snapshot = state.CreateSnapshot();
 
 		bool isA =
 			string.Equals(snapshot.FilePath, s_pathA, StringComparison.Ordinal)

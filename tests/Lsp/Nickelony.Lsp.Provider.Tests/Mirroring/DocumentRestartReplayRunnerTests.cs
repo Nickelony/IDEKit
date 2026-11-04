@@ -22,9 +22,9 @@ public sealed class DocumentRestartReplayRunnerTests
 		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
 		Assert.IsTrue(await WaitForSignalAsync(fixture, "synchronized:a.lua:v1"));
 
-		IReadOnlyList<DocumentSnapshot> snapshots = fixture.Documents.PrepareForRestart();
+		IReadOnlyList<MirroredDocumentSnapshot> snapshots = fixture.Documents.PrepareForRestart();
 
-		IReadOnlyList<DocumentSnapshot>? unfinished = await fixture.Replay.ReopenTrackedDocumentsAsync(snapshots, CancellationToken.None);
+		IReadOnlyList<MirroredDocumentSnapshot>? unfinished = await fixture.Replay.ReopenTrackedDocumentsAsync(snapshots, CancellationToken.None);
 
 		Assert.IsNull(unfinished);
 		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync("textDocument/didOpen", 2, s_waitTimeout));
@@ -43,7 +43,7 @@ public sealed class DocumentRestartReplayRunnerTests
 		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
 		Assert.IsTrue(await WaitForSignalAsync(fixture, "synchronized:a.lua:v1"));
 
-		IReadOnlyList<DocumentSnapshot> snapshots = fixture.Documents.PrepareForRestart();
+		IReadOnlyList<MirroredDocumentSnapshot> snapshots = fixture.Documents.PrepareForRestart();
 
 		Assert.IsNull(await fixture.Replay.ReopenTrackedDocumentsAsync(snapshots, CancellationToken.None));
 		Assert.IsNull(await fixture.Replay.ReopenTrackedDocumentsAsync(snapshots, CancellationToken.None));
@@ -64,7 +64,7 @@ public sealed class DocumentRestartReplayRunnerTests
 		Assert.IsTrue(await fixture.Client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
 		Assert.IsTrue(await WaitForSignalAsync(fixture, "synchronized:a.lua:v1"));
 
-		IReadOnlyList<DocumentSnapshot> snapshots = fixture.Documents.PrepareForRestart();
+		IReadOnlyList<MirroredDocumentSnapshot> snapshots = fixture.Documents.PrepareForRestart();
 
 		// The host closes the document while the restart is in flight, so the replay must not leave a phantom server-open record.
 		fixture.Documents.Close(filePath);
@@ -87,7 +87,7 @@ public sealed class DocumentRestartReplayRunnerTests
 			Assert.IsTrue(await WaitForSignalAsync(fixture, $"synchronized:{fileName}:v1"));
 		}
 
-		IReadOnlyList<DocumentSnapshot> snapshots = fixture.Documents.PrepareForRestart();
+		IReadOnlyList<MirroredDocumentSnapshot> snapshots = fixture.Documents.PrepareForRestart();
 
 		int attempts = 0;
 
@@ -95,7 +95,7 @@ public sealed class DocumentRestartReplayRunnerTests
 		fixture.Client.SendNotificationHandler = (_, _, _) =>
 			Interlocked.Increment(ref attempts) == 2 ? Task.FromException(new IOException("The connection closed.")) : Task.CompletedTask;
 
-		IReadOnlyList<DocumentSnapshot>? unfinished = await fixture.Replay.ReopenTrackedDocumentsAsync(snapshots, CancellationToken.None);
+		IReadOnlyList<MirroredDocumentSnapshot>? unfinished = await fixture.Replay.ReopenTrackedDocumentsAsync(snapshots, CancellationToken.None);
 
 		Assert.IsNotNull(unfinished);
 

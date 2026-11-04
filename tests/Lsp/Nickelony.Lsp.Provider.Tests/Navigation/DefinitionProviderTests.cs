@@ -13,7 +13,7 @@ public sealed class DefinitionProviderTests
 	{
 		var pipeline = new RecordingDocumentRequestPipeline();
 
-		DefinitionLocation? location = await new DefinitionProvider(pipeline, LanguageServerFeatureProviderOptions.Default).GetDefinitionAsync(
+		DefinitionLocation? location = await new DefinitionProvider(pipeline, TestProviderContext.Create(client: null)).GetDefinitionAsync(
 			new DefinitionRequest(TestPaths.Script("a.lua"), Document, symbolName: "a"),
 			CancellationToken.None
 		);
@@ -27,7 +27,7 @@ public sealed class DefinitionProviderTests
 	{
 		var pipeline = new RecordingDocumentRequestPipeline();
 
-		await new DefinitionProvider(pipeline, LanguageServerFeatureProviderOptions.Default).GetDefinitionAsync(
+		await new DefinitionProvider(pipeline, TestProviderContext.Create(client: null)).GetDefinitionAsync(
 			new DefinitionRequest(documentId: TestPaths.Script("a.lua"), documentText: Document, symbolName: "a", symbolOffset: 18),
 			CancellationToken.None
 		);
@@ -44,7 +44,7 @@ public sealed class DefinitionProviderTests
 	{
 		var pipeline = new RecordingDocumentRequestPipeline();
 
-		DefinitionLocation? location = await new DefinitionProvider(pipeline, LanguageServerFeatureProviderOptions.Default).GetDefinitionAsync(
+		DefinitionLocation? location = await new DefinitionProvider(pipeline, TestProviderContext.Create(client: null)).GetDefinitionAsync(
 			new DefinitionRequest(documentId: TestPaths.Script("a.lua"), documentText: Document, symbolName: "a", symbolOffset: 18),
 			CancellationToken.None
 		);
@@ -74,7 +74,7 @@ public sealed class DefinitionProviderTests
 			),
 		};
 
-		DefinitionLocation? location = await new DefinitionProvider(pipeline, options).GetDefinitionAsync(
+		DefinitionLocation? location = await new DefinitionProvider(pipeline, TestProviderContext.Create(client: null, options: options)).GetDefinitionAsync(
 			new DefinitionRequest(documentId: path, documentText: Document, symbolName: "a", symbolOffset: 18),
 			CancellationToken.None
 		);
@@ -101,7 +101,7 @@ public sealed class DefinitionProviderTests
 			),
 		};
 
-		DefinitionLocation? location = await new DefinitionProvider(pipeline, LanguageServerFeatureProviderOptions.Default).GetDefinitionAsync(
+		DefinitionLocation? location = await new DefinitionProvider(pipeline, TestProviderContext.Create(client: null)).GetDefinitionAsync(
 			new DefinitionRequest(documentId: unnormalizedPath, documentText: Document, symbolName: "a", symbolOffset: 18),
 			CancellationToken.None
 		);
@@ -127,7 +127,7 @@ public sealed class DefinitionProviderTests
 			),
 		};
 
-		DefinitionLocation? location = await new DefinitionProvider(pipeline, LanguageServerFeatureProviderOptions.Default).GetDefinitionAsync(
+		DefinitionLocation? location = await new DefinitionProvider(pipeline, TestProviderContext.Create(client: null)).GetDefinitionAsync(
 			new DefinitionRequest(documentId: TestPaths.Script("a.lua"), documentText: Document, symbolName: "a", symbolOffset: 18),
 			CancellationToken.None
 		);

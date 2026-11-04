@@ -9,7 +9,7 @@ namespace Nickelony.Lsp.Provider;
 internal sealed class DocumentRestartReplayRunner : IDocumentReopener
 {
 	private readonly ProviderContext _context;
-	private readonly DocumentTracker _documents;
+	private readonly MirroredDocumentTracker _documents;
 	private readonly DocumentOperationScheduler _scheduler;
 	private readonly DocumentNotificationSender _notificationSender;
 	private readonly DocumentSignals _signals;
@@ -42,14 +42,14 @@ internal sealed class DocumentRestartReplayRunner : IDocumentReopener
 	/// <see langword="null"/> when every document was processed; otherwise, the documents that still need a reopen,
 	/// starting with the one whose reopen failed, so a later start can resume the replay.
 	/// </returns>
-	public async Task<IReadOnlyList<DocumentSnapshot>?> ReopenTrackedDocumentsAsync(
-		IReadOnlyList<DocumentSnapshot> documents,
+	public async Task<IReadOnlyList<MirroredDocumentSnapshot>?> ReopenTrackedDocumentsAsync(
+		IReadOnlyList<MirroredDocumentSnapshot> documents,
 		CancellationToken cancellationToken
 	)
 	{
 		for (int i = 0; i < documents.Count; i++)
 		{
-			DocumentSnapshot document = documents[i];
+			MirroredDocumentSnapshot document = documents[i];
 
 			try
 			{

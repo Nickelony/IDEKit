@@ -9,26 +9,35 @@ internal static class TestProviderContext
 	/// <summary>Creates a context over a fresh tracker.</summary>
 	/// <param name="client">The language-server client, or <see langword="null"/> for none.</param>
 	/// <param name="logger">The logger the collaborators under test write to, or <see langword="null"/> for a no-op logger.</param>
+	/// <param name="options">The provider tunables, or <see langword="null"/> for the defaults.</param>
 	/// <returns>A context whose display name is <c>Test</c>.</returns>
-	internal static ProviderContext Create(ILanguageServerClient? client, ILogger? logger = null) => CreateWithRunner(client, logger).Context;
+	internal static ProviderContext Create(ILanguageServerClient? client, ILogger? logger = null, LanguageServerFeatureProviderOptions? options = null) =>
+		CreateWithRunner(client, logger, options).Context;
 
 	/// <summary>Creates a context over a fresh tracker, and the request runner that never restarts the connection.</summary>
 	/// <param name="client">The language-server client, or <see langword="null"/> for none.</param>
 	/// <param name="logger">The logger the collaborators under test write to, or <see langword="null"/> for a no-op logger.</param>
+	/// <param name="options">The provider tunables, or <see langword="null"/> for the defaults.</param>
 	/// <returns>A context whose display name is <c>Test</c>, and a runner over the same client and disposal.</returns>
-	internal static (ProviderContext Context, RequestRunner Runner) CreateWithRunner(ILanguageServerClient? client, ILogger? logger = null)
+	internal static (ProviderContext Context, RequestRunner Runner) CreateWithRunner(
+		ILanguageServerClient? client,
+		ILogger? logger = null,
+		LanguageServerFeatureProviderOptions? options = null
+	)
 	{
-		var documents = new DocumentTracker();
+		LanguageServerFeatureProviderOptions providerOptions = options ?? LanguageServerFeatureProviderOptions.Default;
+
+		var documents = new MirroredDocumentTracker();
 		var disposal = new ProviderLifetime();
 
 		var runner = new RequestRunner(
 			new RequestRunnerContext(
 				WorkspaceRootsDisplayText: TestPaths.Root,
 				client,
-				Options: LanguageServerFeatureProviderOptions.Default,
+				Options: providerOptions,
 				disposal,
 				EnsureConnectionStartedAsync: _ => Task.FromResult(true),
-				Timeouts: new RequestTimeoutCounter(LanguageServerFeatureProviderOptions.Default.RequestTimeoutRestartThreshold),
+				Timeouts: new RequestTimeoutCounter(providerOptions.RequestTimeoutRestartThreshold),
 				Logger: NullLogger.Instance
 			)
 		);
@@ -38,7 +47,7 @@ internal static class TestProviderContext
 			documents,
 			disposal,
 			providerDisplayName: "Test",
-			options: LanguageServerFeatureProviderOptions.Default,
+			options: providerOptions,
 			logger: logger ?? NullLogger.Instance
 		);
 

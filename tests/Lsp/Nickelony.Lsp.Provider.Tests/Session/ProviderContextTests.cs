@@ -13,7 +13,7 @@ public sealed partial class ProviderContextTests
 		using var client = new FakeLanguageServerClient();
 		using var logger = new RecordingLogger();
 
-		var documents = new DocumentTracker();
+		var documents = new MirroredDocumentTracker();
 		var disposal = new ProviderLifetime();
 
 		LanguageServerFeatureProviderOptions options = TestOptions.CaseInsensitive;

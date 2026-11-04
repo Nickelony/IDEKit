@@ -447,7 +447,7 @@ public sealed class WorkspaceEditParserTests
 	{
 		(string uri, string filePath) = CreateTarget("versioned.lua");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 
 		tracker.Synchronize(filePath, "local a = 1", leases: DocumentLeaseKinds.Open, hostVersion: 40);
 		tracker.Synchronize(filePath, "local a = 2", hostVersion: 41);
@@ -465,7 +465,7 @@ public sealed class WorkspaceEditParserTests
 	{
 		(string uri, string filePath) = CreateTarget("versioned-none.lua");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		tracker.Synchronize(filePath, "local a = 1", leases: DocumentLeaseKinds.Open, hostVersion: 40);
 
 		WorkspaceEdit? edit = WorkspaceEditParser.Parse(Versioned(uri, serverVersion: null), TestPaths.PathComparison, hostVersionOf: tracker.GetHostVersion);
@@ -478,7 +478,7 @@ public sealed class WorkspaceEditParserTests
 	{
 		(string uri, string filePath) = CreateTarget("versioned-unnumbered.lua");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		tracker.Synchronize(filePath, "local a = 1", leases: DocumentLeaseKinds.Open);
 
 		WorkspaceEdit? edit = WorkspaceEditParser.Parse(Versioned(uri, serverVersion: 1), TestPaths.PathComparison, hostVersionOf: tracker.GetHostVersion);
@@ -494,7 +494,7 @@ public sealed class WorkspaceEditParserTests
 		WorkspaceEdit? edit = WorkspaceEditParser.Parse(
 			Versioned(uri, serverVersion: 1),
 			TestPaths.PathComparison,
-			hostVersionOf: new DocumentTracker().GetHostVersion
+			hostVersionOf: new MirroredDocumentTracker().GetHostVersion
 		);
 
 		Assert.IsNull(Assert.ContainsSingle(edit?.DocumentEdits ?? []).Version);
@@ -515,7 +515,7 @@ public sealed class WorkspaceEditParserTests
 	{
 		(string uri, string filePath) = CreateTarget("versioned-changes.lua");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 		tracker.Synchronize(filePath, "local a = 1", leases: DocumentLeaseKinds.Open, hostVersion: 40);
 
 		var response = new WorkspaceEditPayload(
@@ -537,7 +537,7 @@ public sealed class WorkspaceEditParserTests
 	{
 		(string uri, string filePath) = CreateTarget("versioned-mixed.lua");
 
-		var tracker = new DocumentTracker();
+		var tracker = new MirroredDocumentTracker();
 
 		tracker.Synchronize(filePath, "local a = 1", leases: DocumentLeaseKinds.Open, hostVersion: 40);
 		tracker.Synchronize(filePath, "local a = 2", hostVersion: 41);

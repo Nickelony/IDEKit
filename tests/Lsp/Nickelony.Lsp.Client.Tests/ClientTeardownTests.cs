@@ -29,7 +29,7 @@ public sealed class ClientTeardownTests
 		var host = new ClientCollaboratorTestHost();
 		int delivered = 0;
 
-		host.Router.AddDiagnosticsSubscriber((_, _) => Interlocked.Increment(ref delivered));
+		host.Subscribers.AddDiagnosticsSubscriber((_, _) => Interlocked.Increment(ref delivered));
 		host.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
 
 		await host.Teardown.RunAsync().ConfigureAwait(false);

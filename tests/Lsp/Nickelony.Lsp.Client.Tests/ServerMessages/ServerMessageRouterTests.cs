@@ -16,13 +16,13 @@ public sealed class ServerMessageRouterTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		ServerMessageRouter router = CreateRouter(logger);
+		(ServerMessageRouter router, ServerMessageSubscriberSet subscribers) = CreateRouter(logger);
 
 		var firstSubscriber = new ConcurrentQueue<string?>();
 		var secondSubscriber = new ConcurrentQueue<string?>();
 		var senders = new ConcurrentQueue<object?>();
 
-		router.AddDiagnosticsSubscriber(
+		subscribers.AddDiagnosticsSubscriber(
 			(sender, args) =>
 			{
 				senders.Enqueue(sender);
@@ -30,7 +30,7 @@ public sealed class ServerMessageRouterTests
 			}
 		);
 
-		router.AddDiagnosticsSubscriber((_, args) => secondSubscriber.Enqueue(ServerMessageTestHelpers.FirstMessage(args.Parameters)));
+		subscribers.AddDiagnosticsSubscriber((_, args) => secondSubscriber.Enqueue(ServerMessageTestHelpers.FirstMessage(args.Parameters)));
 		router.EnsureServerMessageAndDiagnosticsLoopsRunning();
 
 		router.QueueDiagnosticsPublished(connectionGeneration: 1, ServerMessageTestHelpers.CreateDiagnostics(FirstDocument, "first"));
@@ -42,7 +42,7 @@ public sealed class ServerMessageRouterTests
 		Assert.AreEqual("newest", secondSubscriber.Last());
 		Assert.IsTrue(senders.All(sender => ReferenceEquals(sender, _eventSender)));
 
-		await CompleteAsync(router).ConfigureAwait(false);
+		await CompleteAsync(router, subscribers).ConfigureAwait(false);
 	}
 
 	[TestMethod]
@@ -50,11 +50,11 @@ public sealed class ServerMessageRouterTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		ServerMessageRouter router = CreateRouter(logger, canAcceptServerMessagesForGeneration: static generation => generation == 2);
+		(ServerMessageRouter router, ServerMessageSubscriberSet subscribers) = CreateRouter(logger, canAcceptServerMessagesForGeneration: static generation => generation == 2);
 
 		var received = new ConcurrentQueue<string?>();
 
-		router.AddDiagnosticsSubscriber((_, args) => received.Enqueue(ServerMessageTestHelpers.FirstMessage(args.Parameters)));
+		subscribers.AddDiagnosticsSubscriber((_, args) => received.Enqueue(ServerMessageTestHelpers.FirstMessage(args.Parameters)));
 		router.EnsureServerMessageAndDiagnosticsLoopsRunning();
 
 		router.QueueDiagnosticsPublished(connectionGeneration: 1, ServerMessageTestHelpers.CreateDiagnostics(FirstDocument, "stale"));
@@ -64,7 +64,7 @@ public sealed class ServerMessageRouterTests
 
 		Assert.AreEqual("current", Assert.ContainsSingle(received));
 
-		await CompleteAsync(router).ConfigureAwait(false);
+		await CompleteAsync(router, subscribers).ConfigureAwait(false);
 	}
 
 	[TestMethod]
@@ -72,12 +72,12 @@ public sealed class ServerMessageRouterTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		ServerMessageRouter router = CreateRouter(logger);
+		(ServerMessageRouter router, ServerMessageSubscriberSet subscribers) = CreateRouter(logger);
 
 		var received = new ConcurrentQueue<string?>();
 
-		router.AddDiagnosticsSubscriber(static (_, _) => throw new InvalidOperationException("Simulated subscriber failure."));
-		router.AddDiagnosticsSubscriber((_, args) => received.Enqueue(ServerMessageTestHelpers.FirstMessage(args.Parameters)));
+		subscribers.AddDiagnosticsSubscriber(static (_, _) => throw new InvalidOperationException("Simulated subscriber failure."));
+		subscribers.AddDiagnosticsSubscriber((_, args) => received.Enqueue(ServerMessageTestHelpers.FirstMessage(args.Parameters)));
 
 		router.EnsureServerMessageAndDiagnosticsLoopsRunning();
 
@@ -104,7 +104,7 @@ public sealed class ServerMessageRouterTests
 		Assert.IsFalse(router.DiagnosticsCoalescerTask.IsCompleted);
 		Assert.IsFalse(router.ServerMessageDispatcherTask.IsCompleted);
 
-		await CompleteAsync(router).ConfigureAwait(false);
+		await CompleteAsync(router, subscribers).ConfigureAwait(false);
 	}
 
 	[TestMethod]
@@ -112,15 +112,15 @@ public sealed class ServerMessageRouterTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		ServerMessageRouter router = CreateRouter(logger);
+		(ServerMessageRouter router, ServerMessageSubscriberSet subscribers) = CreateRouter(logger);
 
 		int semanticTokensRefreshes = 0;
 		int diagnosticRefreshes = 0;
 
-		router.AddSemanticTokensRefreshSubscriber(static (_, _) => throw new InvalidOperationException("Simulated subscriber failure."));
-		router.AddSemanticTokensRefreshSubscriber((_, _) => Interlocked.Increment(ref semanticTokensRefreshes));
+		subscribers.AddSemanticTokensRefreshSubscriber(static (_, _) => throw new InvalidOperationException("Simulated subscriber failure."));
+		subscribers.AddSemanticTokensRefreshSubscriber((_, _) => Interlocked.Increment(ref semanticTokensRefreshes));
 
-		router.AddDiagnosticRefreshSubscriber((_, _) => Interlocked.Increment(ref diagnosticRefreshes));
+		subscribers.AddDiagnosticRefreshSubscriber((_, _) => Interlocked.Increment(ref diagnosticRefreshes));
 
 		router.EnsureServerMessageDispatcherRunning();
 
@@ -146,7 +146,7 @@ public sealed class ServerMessageRouterTests
 			string.Join(Environment.NewLine, logger.Logs)
 		);
 
-		await CompleteAsync(router).ConfigureAwait(false);
+		await CompleteAsync(router, subscribers).ConfigureAwait(false);
 	}
 
 	[TestMethod]
@@ -154,12 +154,12 @@ public sealed class ServerMessageRouterTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		ServerMessageRouter router = CreateRouter(logger);
+		(ServerMessageRouter router, ServerMessageSubscriberSet subscribers) = CreateRouter(logger);
 
 		var handlerEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		var releaseHandler = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		router.AddDiagnosticsSubscriber(
+		subscribers.AddDiagnosticsSubscriber(
 			(_, _) =>
 			{
 				handlerEntered.TrySetResult();
@@ -182,7 +182,7 @@ public sealed class ServerMessageRouterTests
 		}
 
 		await TestPolling.UntilAsync(() => router.IsDrained, TestPolling.DefaultTimeout).ConfigureAwait(false);
-		await CompleteAsync(router).ConfigureAwait(false);
+		await CompleteAsync(router, subscribers).ConfigureAwait(false);
 	}
 
 	[TestMethod]
@@ -190,13 +190,13 @@ public sealed class ServerMessageRouterTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		ServerMessageRouter router = CreateRouter(logger);
+		(ServerMessageRouter router, ServerMessageSubscriberSet subscribers) = CreateRouter(logger);
 
 		var received = new ConcurrentQueue<string?>();
 		var handlerEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		var releaseHandler = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		router.AddDiagnosticsSubscriber(
+		subscribers.AddDiagnosticsSubscriber(
 			(_, args) =>
 			{
 				received.Enqueue(ServerMessageTestHelpers.FirstMessage(args.Parameters));
@@ -220,7 +220,7 @@ public sealed class ServerMessageRouterTests
 				.ConfigureAwait(false);
 
 			router.CompleteSignalChannels();
-			router.CompleteSubscribers();
+			subscribers.Complete();
 			router.QueueDiagnosticsPublished(connectionGeneration: 1, ServerMessageTestHelpers.CreateDiagnostics(SecondDocument, "late"));
 			router.QueueSemanticTokensRefreshRequested();
 			router.QueueDiagnosticRefreshRequested();
@@ -246,7 +246,7 @@ public sealed class ServerMessageRouterTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		ServerMessageRouter router = CreateRouter(logger);
+		(ServerMessageRouter router, ServerMessageSubscriberSet subscribers) = CreateRouter(logger);
 
 		var faultedLoop = Task.FromException(new IOException("Simulated server-message dispatcher failure."));
 
@@ -260,7 +260,7 @@ public sealed class ServerMessageRouterTests
 			"The restart must recreate the server-message dispatcher instead of keeping the faulted task."
 		);
 
-		await CompleteAsync(router).ConfigureAwait(false);
+		await CompleteAsync(router, subscribers).ConfigureAwait(false);
 	}
 
 	[TestMethod]
@@ -269,7 +269,7 @@ public sealed class ServerMessageRouterTests
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
 		BackgroundTaskObserver observer = CreateObserver(logger);
-		ServerMessageRouter router = CreateRouter(logger, observer);
+		(ServerMessageRouter router, ServerMessageSubscriberSet subscribers) = CreateRouter(logger, observer);
 
 		var faultedServerMessageDispatcher = Task.FromException(new IOException("Simulated server-message dispatcher failure."));
 		var faultedDiagnosticsCoalescer = Task.FromException(new IOException("Simulated diagnostics coalescer failure."));
@@ -296,7 +296,7 @@ public sealed class ServerMessageRouterTests
 		Assert.IsFalse(observer.WasLoopTerminationLogged(faultedServerMessageDispatcher));
 		Assert.IsFalse(observer.WasLoopTerminationLogged(faultedDiagnosticsCoalescer));
 
-		await CompleteAsync(router).ConfigureAwait(false);
+		await CompleteAsync(router, subscribers).ConfigureAwait(false);
 	}
 
 	[TestMethod]
@@ -306,7 +306,7 @@ public sealed class ServerMessageRouterTests
 
 		int unhealthyMarks = 0;
 
-		ServerMessageRouter router = CreateRouter(
+		(ServerMessageRouter router, ServerMessageSubscriberSet subscribers) = CreateRouter(
 			logger,
 			CreateObserver(logger, markConnectionUnhealthy: () => Interlocked.Increment(ref unhealthyMarks))
 		);
@@ -349,10 +349,10 @@ public sealed class ServerMessageRouterTests
 			.ConfigureAwait(false);
 	}
 
-	private static async Task CompleteAsync(ServerMessageRouter router)
+	private static async Task CompleteAsync(ServerMessageRouter router, ServerMessageSubscriberSet subscribers)
 	{
 		router.CompleteSignalChannels();
-		router.CompleteSubscribers();
+		subscribers.Complete();
 
 		await Task.WhenAll(router.DiagnosticsCoalescerTask, router.ServerMessageDispatcherTask)
 			.WaitAsync(TestPolling.DefaultTimeout)
@@ -368,20 +368,22 @@ public sealed class ServerMessageRouterTests
 		);
 	}
 
-	private ServerMessageRouter CreateRouter(
+	private (ServerMessageRouter Router, ServerMessageSubscriberSet Subscribers) CreateRouter(
 		RecordingLogger logger,
 		BackgroundTaskObserver? backgroundTaskObserver = null,
 		Func<long, bool>? canAcceptServerMessagesForGeneration = null
 	)
 	{
-		return new ServerMessageRouter(
-			eventSender: _eventSender,
+		var subscribers = new ServerMessageSubscriberSet(_eventSender, ServerMessageTestHelpers.DocumentKeyComparer, LanguageServerClientTestHooks.None, logger);
+
+		var router = new ServerMessageRouter(
+			subscribers,
 			canAcceptServerMessagesForGeneration: canAcceptServerMessagesForGeneration ?? (static _ => true),
 			documentKeyComparer: ServerMessageTestHelpers.DocumentKeyComparer,
-			testHooks: LanguageServerClientTestHooks.None,
 			backgroundTaskObserver: backgroundTaskObserver ?? CreateObserver(logger),
-			logger,
 			lifetimeToken: CancellationToken.None
 		);
+
+		return (router, subscribers);
 	}
 }

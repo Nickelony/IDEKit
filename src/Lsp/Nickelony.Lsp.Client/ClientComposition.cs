@@ -64,13 +64,15 @@ internal sealed class ClientComposition
 
 		SettingsCache = new SettingsSnapshotCache(options.SettingsFactory, logger);
 
+		IEqualityComparer<DiagnosticsDocumentKey> documentKeyComparer = DiagnosticsDocumentKey.CreateComparer(options.PathComparison);
+
+		Subscribers = new ServerMessageSubscriberSet(eventSender: owner, documentKeyComparer, testHooks, logger);
+
 		Router = new ServerMessageRouter(
-			eventSender: owner,
+			Subscribers,
 			canAcceptServerMessagesForGeneration: Context.CanAcceptServerMessagesForGeneration,
-			documentKeyComparer: DiagnosticsDocumentKey.CreateComparer(options.PathComparison),
-			testHooks,
+			documentKeyComparer,
 			backgroundTaskObserver: Observer,
-			logger,
 			lifetimeToken: Lifetime.Token
 		);
 
@@ -138,6 +140,7 @@ internal sealed class ClientComposition
 			sessionSupervisor: Supervisor,
 			FailedSessionDispatcher,
 			serverMessageRouter: Router,
+			Subscribers,
 			backgroundTaskObserver: Observer,
 			StartLock,
 			testHooks,
@@ -160,7 +163,10 @@ internal sealed class ClientComposition
 	/// <summary>The cache of the host settings snapshot.</summary>
 	internal SettingsSnapshotCache SettingsCache { get; }
 
-	/// <summary>The router that dispatches the server messages to the public events.</summary>
+	/// <summary>The subscribers of the public server-message events.</summary>
+	internal ServerMessageSubscriberSet Subscribers { get; }
+
+	/// <summary>The router that carries the server messages to the subscribers.</summary>
 	internal ServerMessageRouter Router { get; }
 
 	/// <summary>The sender of requests and notifications.</summary>

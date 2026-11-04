@@ -1,7 +1,7 @@
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>The owner callbacks that the change forwarding and the per-root watch supervisors are built from.</summary>
-/// <param name="ClientAccessor">Returns the active language-server client when available.</param>
+/// <param name="Client">The language-server client, or <see langword="null"/> when no server is configured.</param>
 /// <param name="Disposal">The disposal of the owner, whose start stops forwarding.</param>
 /// <param name="EnsureConnectionStartedAsync">Ensures the connection is running on demand before forwarding file changes.</param>
 /// <param name="MarkConnectionUnhealthy">
@@ -9,7 +9,7 @@ namespace Nickelony.Lsp.Provider;
 /// </param>
 /// <param name="RaiseWorkspaceFileWatchFailed">Reports unrecoverable watcher failures to the owner.</param>
 internal sealed record WorkspaceChangeOwnerContext(
-	Func<ILanguageServerClient?> ClientAccessor,
+	ILanguageServerClient? Client,
 	ProviderLifetime Disposal,
 	Func<CancellationToken, Task<bool>> EnsureConnectionStartedAsync,
 	Action<long> MarkConnectionUnhealthy,

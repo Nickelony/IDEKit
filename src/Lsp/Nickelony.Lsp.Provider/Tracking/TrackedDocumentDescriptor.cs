@@ -1,6 +1,6 @@
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Describes the initial state for a tracked document created by a <see cref="DocumentTracker"/>.</summary>
+/// <summary>Describes the initial state for a tracked document created by a <see cref="MirroredDocumentTracker"/>.</summary>
 /// <param name="FilePath">The normalized local file path of the document.</param>
 /// <param name="Uri">The normalized file URI of the document.</param>
 /// <param name="Content">The initial document content.</param>
