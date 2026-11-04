@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Reflection;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Nickelony.Testing;
@@ -160,10 +161,13 @@ public sealed class PackedDependencyGuardTests
 		return XDocument.Load(stream);
 	}
 
-	// Pack uses the configuration the test assembly was built in, so it finds the outputs of the run up to date and rebuilds nothing.
+	// Pack uses the configuration the test assembly was built in, which the assembly states itself, so it finds the outputs of the run up to date
+	// and rebuilds nothing whatever the layout of the output folder.
 	private static void Pack(ProjectFile project, string output)
 	{
-		string configuration = new DirectoryInfo(AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar)).Parent!.Name;
+		string configuration =
+			typeof(PackedDependencyGuardTests).Assembly.GetCustomAttribute<AssemblyConfigurationAttribute>()?.Configuration
+			?? throw new InvalidOperationException("The test assembly states no build configuration.");
 
 		ProcessStartInfo start = new("dotnet")
 		{

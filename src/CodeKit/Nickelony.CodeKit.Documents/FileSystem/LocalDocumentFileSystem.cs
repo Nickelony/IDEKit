@@ -106,8 +106,8 @@ public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// A move whose first attempt succeeds or fails for good runs synchronously, so the returned
-	/// task is already completed; only a retry after a sharing or lock violation completes it later. <paramref name="cancellationToken"/> is observed
+	/// The returned task may complete synchronously: a move whose first attempt succeeds or fails for good can finish before the call returns, and
+	/// a retry after a sharing or lock violation completes it later. <paramref name="cancellationToken"/> is observed
 	/// before the move starts and during the delay before a retry. A case-only move on a case-insensitive target uses a temporary intermediate path
 	/// like <see cref="MoveAsync(string, string, FileStamp, CancellationToken)"/>.
 	/// </remarks>
@@ -124,7 +124,7 @@ public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 	/// A path
 	/// that is absent reports <see cref="FileDeleteOutcome.Deleted"/> because the requested end state already holds; a path that exists
 	/// as a file reports <see cref="FileDeleteOutcome.DeleteFailed"/> with <see cref="DocumentOperationFailureCodes.NotDirectory"/>.
-	/// The deletion runs synchronously, so the returned task is already completed.
+	/// The returned task may complete synchronously, so a caller assumes neither a completed task nor a run off the calling thread.
 	/// </remarks>
 	public Task<FileDeleteResult> DeleteDirectoryAsync(string path, CancellationToken cancellationToken = default)
 	{

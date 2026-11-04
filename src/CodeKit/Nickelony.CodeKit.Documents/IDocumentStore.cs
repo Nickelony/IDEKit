@@ -168,6 +168,10 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <remarks>
 	/// The original file is not deleted. A destination that resolves to the document's own file is saved in place
 	/// and reports <see cref="DocumentSaveAsOutcome.SavedAs"/>. The logical document key is preserved.
+	/// A save-as that meets several failures reports the first of these: a source whose stamp differs from the request's
+	/// (<see cref="DocumentSaveAsOutcome.ExternalFileConflict"/>), a second path that already exists
+	/// (<see cref="DocumentSaveAsOutcome.DestinationExists"/>), and content that the target encoding cannot hold
+	/// (<see cref="DocumentSaveAsOutcome.WriteFailed"/> with the <c>InvalidEncoding</c> failure code).
 	/// </remarks>
 	Task<DocumentSaveAsResult> SaveAsAsync(DocumentSaveAsRequest request, CancellationToken cancellationToken = default);
 

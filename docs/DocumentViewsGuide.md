@@ -536,7 +536,7 @@ coordinator's `AttachedDocumentChanged` event therefore reports documents, not v
 | `Opened` | The first view of the document attaches. |
 | `ContentChanged` | An operation changes the text or the file format of the document, such as a publication, a reload, a discard or a new encoding. |
 | `Renamed` | A rename, a save-as or a directory rename gives the document another id; `OldDocumentId` names the old one, and the snapshot carries the current text, which can be new. |
-| `Saved` | A commit, or a conflict resolution in favor of the editor text, writes the text of the document to its file; a commit of a document without unsaved changes writes nothing and raises none. |
+| `Saved` | A commit, or a conflict resolution in favor of the editor text, writes the text of the document to its file; a commit of a document without unsaved changes writes nothing and raises none, and a save-as raises `Renamed` and no `Saved`. |
 | `Closed` | The last view of the document detaches, or a delete or a stop closes it. |
 
 The coordinator raises each change on its dispatcher, in the order the operations made them, and
@@ -560,8 +560,9 @@ using var luaMirror = new DocumentSynchronizer(
 - A rename between two included ids renames the document on the target, a rename to an excluded id closes it, and
   a rename back to an included id opens it.
 - A commit that writes the file calls `SaveDocument` on the target after the update that carries the saved text, and
-  a commit of a document without unsaved changes calls nothing. A server learns of a save only through the
-  coordinator, so a host that writes a file another way calls `SaveDocument` itself.
+  a commit of a document without unsaved changes calls nothing. A save-as raises no `Saved`: the target receives a
+  rename, so a server learns of the written file as a rename and gets no `textDocument/didSave`. A host that writes a
+  file another way than a commit calls `SaveDocument` itself.
 - The constructor opens the documents that already have a view, and `Dispose` closes every document the
   synchronizer opened, so a host that swaps servers disposes the old synchronizer before the old server.
 - The target receives the text the store holds, so typed text that a view holds back reaches it when the view

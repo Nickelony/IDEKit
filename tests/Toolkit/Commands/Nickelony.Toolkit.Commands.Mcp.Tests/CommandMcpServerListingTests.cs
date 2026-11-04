@@ -9,7 +9,7 @@ namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 public sealed class CommandMcpServerListingTests
 {
 	[TestMethod]
-	public async Task ListTools_OffersExactlyTheThreeTools()
+	public async Task ListTools_OffersTheListDescribeAndRunTools()
 	{
 		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
 		McpClient client = await host.ConnectAsync();

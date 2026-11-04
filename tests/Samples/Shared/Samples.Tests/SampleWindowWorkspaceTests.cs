@@ -380,6 +380,39 @@ public sealed class SampleWindowWorkspaceTests
 	}
 
 	[TestMethod]
+	public async Task DeleteEntry_OfAFolder_ClosesTheTabsOfItsFilesOnly()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+		string trash = $"{directory.Path}.Trash";
+
+		try
+		{
+			await SampleTestHost.RunWindowAsync(
+				directory,
+
+				async window =>
+				{
+					string readme = Path.Combine(directory.Path, "README.md");
+					string util = Path.Combine(directory.Path, "lib", "util.lua");
+
+					await window.Workbench.OpenAsync(readme);
+					await window.Workbench.OpenAsync(util);
+
+					await window.Workbench.DeleteEntryAsync(Path.Combine(directory.Path, "lib"));
+
+					Assert.IsFalse(Directory.Exists(Path.Combine(directory.Path, "lib")));
+					Assert.DoesNotContain(pane => pane.FilePath == util, window.Workbench.Panes);
+					Assert.Contains(pane => pane.FilePath == readme, window.Workbench.Panes);
+				}
+			);
+		}
+		finally
+		{
+			TemporaryDirectory.DeleteBestEffort(trash);
+		}
+	}
+
+	[TestMethod]
 	public async Task CreateFile_WritesAnEmptyFile_AndOpensIt()
 	{
 		using var directory = new TemporaryDirectory("sample-");

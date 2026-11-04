@@ -354,7 +354,7 @@ fails to build, fails to bind at run time, or sees different behavior, so the cl
 
 | Change | Class |
 | --- | --- |
-| A new type, or a new overload of a method | Additive |
+| A new type, or a new overload that no existing call binds to ambiguously | Additive |
 | A new optional, init-only property on a record, record struct or class (not `required`) | Additive |
 | A new virtual member on a public base type | Additive |
 | A new member of an `...Outcome` enum, or of another enum whose remarks say it can grow | Additive |
@@ -362,10 +362,13 @@ fails to build, fails to bind at run time, or sees different behavior, so the cl
 | A new interface member with a default implementation | Additive |
 | A new sibling interface that a type implements beside the one it has | Additive |
 | A changed text of an answer of the agent bridge, with the first word of an error kept | Additive |
+| A new tool of the agent bridge | Additive |
+| A changed tuning or visual default: a timeout, a debounce, a cache size, a color or a layout metric | Additive |
 | A rename, removal or move of a type or member to another namespace or package, a parameter rename included, because a named argument binds to it | Breaking |
-| A changed default value or default behavior, output a host can observe included but the text of a bridge answer excepted | Breaking |
+| A changed default value or default behavior, output a host can observe included but a tuning or visual default and the text of a bridge answer excepted | Breaking |
 | A new positional record parameter, or a new `required` member | Breaking |
 | A new optional parameter on an existing method, because a compiled caller binds to the old signature | Breaking |
+| A new overload that an existing call binds to ambiguously, such as a second delegate type that the same lambda fits (CS0121) | Breaking |
 | A new abstract member on a public base type, or a new interface member without a default implementation | Breaking |
 | A new member of a closed enum, which [the growth routes](#growth-routes) define | Breaking |
 | A reordered or renumbered enum member | Breaking |
@@ -375,6 +378,11 @@ fails to build, fails to bind at run time, or sees different behavior, so the cl
 
 The fix rows outrank the others, so a fix that throws the exception a member documents is a patch. A contract is what
 the documentation of a member or a guide states, and a test alone does not make one.
+
+A tuning or visual default sets how fast the library reacts or how a control looks, so its value is not a
+contract, and a host that needs a particular value sets it on the option. A limit that truncates or refuses output,
+such as the bound on a captured stream or on a frame, is not a tuning default, because a changed limit changes the
+result of a call.
 
 A new interface member takes a default implementation, which every target framework of the repository supports;
 where a default cannot be written, the new member goes on a sibling interface that a host opts into.
@@ -399,9 +407,14 @@ the type differs from the route below.
   by a positional parameter and never by a `required` member.
 - **Wire records.** A record of `Nickelony.Lsp.Protocol` grows the same way, because most of its public types are
   positional records.
-- **Bridge text.** The text of an answer of the agent bridge is written for an agent and may change in a minor
-  release, while the first word of an error is stable, as the [commands guide](CommandsGuide.md#the-agent-bridge)
-  says.
+- **Markdown nodes.** The `MarkdownBlock` and `MarkdownInline` records of the content model and the
+  `MarkdownBlockPlan` and `MarkdownInlinePlan` records of the render plan are open families, so a new node type is
+  additive and a host `switch` over one keeps a default branch. The emitters of the two bindings switch over the plan
+  with a branch that throws, because the planner and the emitters ship at one version and a node type reaches an
+  emitter together with its case.
+- **Bridge tools and text.** An MCP client lists the tools of the agent bridge at run time, so a new tool is
+  additive. The text of an answer is written for an agent and may change in a minor release, while the first word
+  of an error is stable, as the [commands guide](CommandsGuide.md#the-agent-bridge) says.
 
 An aggregate interface that a host implements, such as `ILanguageServerFeatureProvider`, never gains a base
 interface, because that adds abstract members to every implementer. A feature added after publication arrives as a

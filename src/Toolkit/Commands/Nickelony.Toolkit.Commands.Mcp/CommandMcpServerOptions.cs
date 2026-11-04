@@ -11,7 +11,7 @@ public sealed record CommandMcpServerOptions
 	public static CommandMcpServerOptions Default { get; } = new();
 
 	/// <summary>Text for the agent about the application, such as what a coordinate means, or <see langword="null"/> for none.</summary>
-	/// <remarks>The server appends it to its own instructions about the three tools, which every agent receives when it connects.</remarks>
+	/// <remarks>The server appends it to its own instructions about the tools, which every agent receives when it connects.</remarks>
 	public string? Instructions { get; init; }
 
 	/// <summary>The most bytes one attachment of a run may hold before the bridge withholds the answer; defaults to 3 MiB, and <see langword="null"/> sets no bound.</summary>

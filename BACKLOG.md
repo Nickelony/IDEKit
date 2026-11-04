@@ -3,10 +3,11 @@
 Open work only, one entry per GitHub issue. The heading is the title, the bold line is the label set, the body is the issue.
 
 No open entry needs a breaking change under the [evolution policy](docs/ArchitectureGuide.md#evolution-after-publication).
-Each entry adds public surface in an additive form, such as an overload, an init-only option, a default interface member or
-a sibling interface; or it fixes behavior that a document already states; or it touches tests, documents, samples, tooling
-or internals only. So each can land in a minor or patch release after publication. An entry whose work needs a breaking
-change lands before publication and is deleted then, or it is rewritten to name the additive form.
+Each entry adds public surface in an additive form, such as an overload, an init-only option, a default interface
+member, a sibling interface or a new tool of the agent bridge; or it fixes behavior that a document already states; or
+it touches tests, documents, samples, tooling or internals only. So each can land in a minor or patch release after
+publication. An entry whose work needs a breaking change lands before publication and is deleted then, or it is
+rewritten to name the additive form.
 
 ## Repository, packaging and process
 
@@ -732,13 +733,15 @@ prepare-rename step (validate and fetch the placeholder before the host prompts)
 host UX requires it, as an `IRenameProvider` member with a default implementation or on a sibling interface,
 so an existing provider compiles unchanged.
 
-### ABS-5 - Capability flag for completion
+### ABS-5 - Capability flags for the features the snapshot lacks
 **P3 · feature**
 
-The `LanguageServerFeatureProviderCapabilities` snapshot carries no completion flag (the client's
-`SupportsCompletionResolve` covers only resolve), so a host cannot pre-disable completion UI, and an
-unsupported call costs a round trip and returns the fallback. Add a completion flag to the snapshot if a host
-needs it, as a new init-only property. The always-attempt policy itself is intentional and stays.
+The `LanguageServerFeatureProviderCapabilities` snapshot carries no flag for completion (the client's
+`SupportsCompletionResolve` covers only resolve), code actions, document symbols, formatting, workspace symbols or
+semantic tokens, so a host cannot pre-disable the UI of those features, and an unsupported call costs a round trip
+and returns the fallback. Add a flag for each of them if a host needs one, each as a new init-only `Supports...`
+property, so the set is complete and not settled one feature at a time. The always-attempt policy itself is
+intentional and stays.
 
 ### ABS-6 - Measure the full-text-per-request hand-off
 **P3 · perf · measurement-gated**
@@ -770,13 +773,14 @@ tests write each message type that the server sends and compare the JSON.
 Every transitioned line materializes a `string` for the `Func<string, TState, TState>` delegate. A one-off
 measurement, not reproducible in the repository (CORE-5 would make it so), found that a full scan allocates
 ~2.8 B per char (~1.4x the document's UTF-16 size) in per-line substrings: 11.4 MB and 5.5-6.7 ms over 100,000
-lines. An offset-only walk allocates nothing. A constructor overload that takes a `ReadOnlySpan<char>`-based
-transition delegate, beside the string one that stays, would remove the allocations. It is blocked on CORE-7:
-it needs an `ITextSnapshot` span/text accessor, and the AvalonEdit `TextDocumentSnapshot` cannot answer one
-without materializing the whole document.
+lines. An offset-only walk allocates nothing. A transition delegate over `ReadOnlySpan<char>` would remove the
+allocations. It takes a differently named static factory and not a constructor overload, because a lambda with
+inferred parameter types binds to both delegate types, so an overload beside the string one makes the call site
+of every such lambda ambiguous (CS0121). It is blocked on CORE-7: it needs an `ITextSnapshot` span/text accessor,
+and the AvalonEdit `TextDocumentSnapshot` cannot answer one without materializing the whole document.
 
-Done when a span-delegate constructor overload exists beside the unchanged string one, and a test shows that a
-full scan through it allocates no per-line string.
+Done when a span-delegate factory exists beside the unchanged string constructor, and a test shows that a full
+scan through it allocates no per-line string.
 
 ### CORE-2 - Stateful backward search for `FindReplaceOperations`
 **P3 · perf**
@@ -878,9 +882,8 @@ alias normalization profile would ride a future path-policy seam, off by default
 `File.Move`) inside task-returning members; on slow network shares this can block pool threads. Revisit when a
 host targets remote shares. `File.Move` has no async counterpart, so the pass moves the blocking calls off the
 caller's thread inside the same members, and the seam keeps its signatures and results. The remarks of
-`MoveDirectoryAsync` and `DeleteDirectoryAsync` state that the returned task is already completed, so the pass is an
-opt-in init-only option of a new `LocalDocumentFileSystem` constructor overload, and the existing constructor keeps the
-synchronous behavior.
+`MoveDirectoryAsync` and `DeleteDirectoryAsync` say that the returned task may complete synchronously, so the pass is
+a plain change of those members with no option.
 
 ### WS-5 - Real permission-denied integration test
 **P3 · test**
@@ -896,14 +899,12 @@ Done when a CI job arranges a denied directory and the `AccessDenied` mapping te
 
 `SaveAsAsync` captures and hashes the source (and the destination for a second path) before
 `WriteReplacementAsync` encodes the content, so unencodable content pays two whole-file hashes before
-`InvalidEncoding`. A reorder changes which failure code a save-as reports when a stale source or an existing
-destination meets unencodable content, and neither the guide nor the code comments state a precedence; the order is
-pinned by `SaveAs_UnencodableContent_ReportsInvalidEncoding`. So keep the code that every combination reports today:
-encode once ahead of the captures and report an encode failure after them, or make the captures cheap with the metadata
-fast path of WS-30.
+`InvalidEncoding`. The document store guide and the remarks of `IDocumentStore.SaveAsAsync` state which failure a
+save-as reports when several apply: a stale source stamp, then an existing destination, then an encoding failure,
+and tests pin each combination. The fix keeps that order: encode once ahead of the captures and report an encode
+failure after them, or make the captures cheap with the opt-in fast path of WS-30.
 
-Done when a save-as encodes its content once, and a test pins the code of each combination of stale source, existing
-destination and unencodable content as it is today.
+Done when a save-as encodes its content once and the tests of the precedence pass unchanged.
 
 ### WS-11 - Store-level document defaults
 **P3 · feature**
@@ -950,10 +951,12 @@ asynchronously need not block inside a dispatched action. Additive.
 ### WS-30 - Cheaper file stamps
 **P3 · perf**
 
-Introduce an mtime+size fast path for `FileStamp` with the SHA-256 hash as the disambiguator. No
-public-surface change; the hash is retained because it detects a rewrite that keeps the previous last-write
-time. A hash-free mode with documented weaker conflict detection would also spare hosts a decorator, but it
-needs an answer for `ReplacementStateUnknown` classification when the content hash is absent.
+An mtime+size fast path for `FileStamp` would skip the SHA-256 hash while the last-write time and the length are
+unchanged. It is an opt-in `LocalDocumentFileSystem` option and never the default, because `FileStamp` is a public
+record struct whose remarks promise that a rewrite that keeps the previous last-write time still differs through
+`ContentHash`, and a default fast path would break that promise. A hash-free mode with documented weaker conflict
+detection would also spare hosts a decorator, but it needs an answer for `ReplacementStateUnknown` classification
+when the content hash is absent.
 
 ### WS-36 - `DocumentViewCoordinator` view-id reuse
 **P4 · perf**
@@ -1343,8 +1346,9 @@ default, and a new margin event that reports the pressed indicator line.
 The viewer disables horizontal scrolling by design (the plain-text fallback relies on it to honor the theme
 width), so a table wider than the theme limit - or an unbreakable run WPF cannot wrap - is clipped with no way
 to scroll to it. Evaluate a strategy (table column caps, cell-level wrapping, or a horizontal scrollbar)
-before hosts render arbitrary wide content. Each changes what a host sees, so the chosen one is an opt-in
-`MarkdownRenderOptions` member whose default keeps today's clipping.
+before hosts render arbitrary wide content. Each changes what a host sees, so the choice is an enum-typed init-only
+member of `MarkdownRenderOptions` whose default keeps today's clipping. Its remarks say that the enum can grow, so a
+later strategy is a new member and not a second option.
 
 ### EDITOR-29 - Optional document cache
 **P4 · perf**
@@ -1474,10 +1478,13 @@ themable.
 ### EDITOR-64 - Single palette seam for sample visuals
 **P3 · refactor**
 
-`BookmarkMargin`, `ChangeMarkerMargin`, and `DiagnosticsRenderer` ship sample brushes as defaults; add one documented palette seam so a
-theme host overrides once.
+`BookmarkMargin`, `ChangeMarkerMargin`, and `DiagnosticsRenderer` ship sample brushes as defaults. The per-visual
+setters (the pens of `DiagnosticsRenderer`, `ChangeMarkerMargin.MarkerBrush`, `LineStatusIconMarginBase.IconBrush`)
+are the permanent API and stay, so a palette is only a helper that assigns them: one documented palette type that a
+theme host fills once and applies to each visual, and no new property on a visual.
 
-Done when one documented palette type overrides the sample brushes of each visual that uses them.
+Done when one documented palette type overrides the sample brushes of each visual that uses them by assigning the
+existing setters.
 
 ### EDITOR-67 - Expose Markdown block-layout geometry as theme members
 **P3 · feature**
@@ -2294,13 +2301,15 @@ of the sample's agent catalog leaves a failure only in the status line.
 ### AGENT-7 - Lua over the command catalog
 **P3 · feature**
 
-Generate Lua bindings for the commands of a catalog, and add a `run_script` tool to the bridge so an agent can batch
-edits in one call. It changes no command: a script runs each command through the runner. Tomb Editor has no Lua
-runtime in any project file today. `docs/CommandsGuide.md` states that the bridge offers three tools, so the fourth
-tool is an init-only option of `CommandMcpServerOptions` that is off by default.
+Generate Lua bindings for the commands of a catalog, and offer a `run_script` tool so an agent can batch edits in one
+call. It changes no command: a script runs each command through the runner. Tomb Editor has no Lua runtime in any
+project file today, so the tool lives in a separate package and not in `Nickelony.Toolkit.Commands.Mcp`, which takes
+no Lua dependency and no flag for it. The package plugs into an extra-tool seam of `CommandMcpServerOptions`: an
+init-only list of tools that a host adds to the bridge, each with its definition and its handler. The seam is
+generic, so any other extra tool uses it too.
 
 Done when a test runs a script that calls two commands of a catalog through the runner and returns the answer of the
-second, and each of the two calls raises `Ran`, and a bridge without the option lists its three tools as before.
+second, and each of the two calls raises `Ran`, and a bridge without an extra tool lists the tools it listed before.
 
 ### AGENT-8 - The answer of a command, and several commands, in one description
 **P3 · feature**
@@ -2349,15 +2358,16 @@ Done when a test creates and runs a command through a source-generated context, 
 reflection overload produces for the same type.
 
 ### AGENT-12 - A read-only `query_command` tool
-**P3 · decision**
+**P3 · feature**
 
 An MCP client approves a tool as a whole, so a host cannot let an agent run a `Query` without letting it run an
 `Action`: both go through `run_command`. A separate read-only `query_command` tool, annotated as read-only, would allow
-the first apart from the second. It changes the fixed set of three tools that `docs/CommandsGuide.md` states, so the
-tool is an init-only option of `CommandMcpServerOptions` that is off by default, and the owner decides whether to build it.
+the first apart from the second. An option that is off by default would freeze a flag for a tool that every host
+granting only reads wants, so the tool is on by default and takes no option. A new tool of the bridge is additive,
+because an MCP client lists the tools at run time.
 
-Done when the owner has decided; if the tool is added, an MCP client test lists it as read-only, runs a `Query`
-through it, sees an `Action` refused, and a bridge without the option lists its three tools as before.
+Done when an MCP client test lists the tool as read-only, runs a `Query` through it and sees an `Action` refused, and
+the commands guide names the tool beside the others.
 
 ### AGENT-14 - Progress of a long-running command
 **P3 · feature**

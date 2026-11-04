@@ -461,9 +461,10 @@ media type of each attachment match, and the instance and the bytes do not.
 ## The agent bridge
 
 `Nickelony.Toolkit.Commands.Mcp` lets a local AI agent list, describe and run the commands of a running application.
-It is an [MCP](https://modelcontextprotocol.io) server with three tools, and it stays off until the host starts it. The
-host decides which commands an agent reaches, and `Start` demands the decision: it takes a rule with no default, so
-reaching every command is a visible `_ => true` in the host's code and never an accident.
+It is an [MCP](https://modelcontextprotocol.io) server that offers the tools of
+[What an agent sees](#what-an-agent-sees), and it stays off until the host starts it. The host decides which
+commands an agent reaches, and `Start` demands the decision: it takes a rule with no default, so reaching every
+command is a visible `_ => true` in the host's code and never an accident.
 
 ```csharp
 using Nickelony.Toolkit.Commands.Mcp;
@@ -502,6 +503,9 @@ the user turns it on.
 | `list_commands` | Lists `id \| kind \| title \| category \| description`, one command per line, 100 at a time. A dash means none, and a description is cut at 200 characters. `filter` keeps the commands whose text, description included, holds every word, and `offset` reads the next page. |
 | `describe_command` | Returns the kind, the title, the category, the whole description and the JSON Schema of the arguments of one command. |
 | `run_command` | Runs the command `id` with the JSON object `arguments` and returns the answer as JSON text. |
+
+An MCP client lists the tools at run time, so a later release can add a tool, as the
+[growth routes](ArchitectureGuide.md#growth-routes) say.
 
 A cell of the list holds the text of the host on one line: line breaks and runs of whitespace become one space and a
 `|` becomes `/`, so a title or a description cannot split a row or add a column.

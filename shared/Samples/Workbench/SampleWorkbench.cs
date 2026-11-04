@@ -831,7 +831,7 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 		if (await pane.Session.Language.Rename.RequestEditsAsync(newName.Trim()) is not { } edit)
 			throw new CommandUnavailableException("There is no symbol to rename at the caret.");
 
-		int changed = await _documents.ApplyEditAsync(edit, path => FindPane(path) is not null);
+		int changed = await _documents.ApplyEditAsync(edit);
 		Report($"Renamed in {changed} document(s)");
 
 		return changed;
@@ -982,10 +982,11 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 
 		if (outcome == "Deleted")
 		{
-			foreach (SamplePane pane in _panes.Where(pane => IsAtOrUnder(pane.FilePath, path)).ToList())
+			// The coordinator closed and detached the view of every document the delete removed, so a tab whose view is not tracked has nothing to show.
+			foreach (SamplePane pane in _panes.Where(pane => !_documents.IsViewAttached(pane.View)).ToList())
 				RemovePane(pane);
 
-			foreach (SampleMarkdownPreview preview in _previews.Where(preview => preview.DocumentId is { } id && IsAtOrUnder(id, path)).ToList())
+			foreach (SampleMarkdownPreview preview in _previews.Where(preview => !_documents.IsViewAttached(preview)).ToList())
 				ClosePreview(preview);
 		}
 
@@ -1338,7 +1339,7 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 
 	private async Task ApplyEditAsync(WorkspaceEdit edit)
 	{
-		int changed = await _documents.ApplyEditAsync(edit, path => FindPane(path) is not null);
+		int changed = await _documents.ApplyEditAsync(edit);
 		Report($"The action changed {changed} document(s)");
 	}
 

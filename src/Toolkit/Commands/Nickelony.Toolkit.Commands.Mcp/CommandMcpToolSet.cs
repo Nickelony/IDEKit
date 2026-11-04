@@ -6,7 +6,7 @@ using ModelContextProtocol.Protocol;
 
 namespace Nickelony.Toolkit.Commands.Mcp;
 
-/// <summary>Answers the three tool calls of an agent from the catalog of a runner, and runs a command only through the runner.</summary>
+/// <summary>Answers the tool calls of an agent from the catalog of a runner, and runs a command only through the runner.</summary>
 /// <remarks>
 /// <para>
 /// The host's rule decides what an agent sees and runs: a command it rejects is <c>NotFound</c> even when the runner holds it, and an
@@ -31,7 +31,7 @@ internal sealed class CommandMcpToolSet(CommandRunner runner, Func<CommandDescri
 
 	/// <summary>The text that orients an agent before it calls a tool.</summary>
 	internal const string Instructions =
-		"This application exposes its commands through three tools. Call list_commands to find a command and read what it does, describe_command to read "
+		"This application exposes its commands through tools. Call list_commands to find a command and read what it does, describe_command to read "
 		+ "the whole description and the arguments of one, and run_command to run it. A command of kind query reads state and an action changes it, so run "
 		+ "a query after an action to check the result.";
 
@@ -49,7 +49,7 @@ internal sealed class CommandMcpToolSet(CommandRunner runner, Func<CommandDescri
 
 	private readonly SemaphoreSlim _actionGate = new(1, 1);
 
-	/// <summary>Creates the definitions of the three tools, which are the whole contract an agent reads.</summary>
+	/// <summary>Creates the definitions of the tools, which are the whole contract an agent reads.</summary>
 	private static IList<Tool> CreateTools() =>
 		[
 			Define(
@@ -89,7 +89,7 @@ internal sealed class CommandMcpToolSet(CommandRunner runner, Func<CommandDescri
 		};
 	}
 
-	/// <summary>Lists the three tools.</summary>
+	/// <summary>Lists the tools.</summary>
 	internal static ListToolsResult ListTools() => new() { Tools = CreateTools() };
 
 	/// <summary>Releases the turn of the actions, once no session can call a tool any more.</summary>

@@ -222,7 +222,8 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// <remarks>
 	/// The source file is retained. Attached view state does not block the operation:
 	/// the write cannot lose view edits, and the identity change is acknowledged afterwards. A view that cannot accept the new identity is reported
-	/// through <see cref="DocumentViewSynchronizationOutcome.Unsynchronized"/> on the result.
+	/// through <see cref="DocumentViewSynchronizationOutcome.Unsynchronized"/> on the result. An attached document raises
+	/// <see cref="AttachedDocumentChangeKind.Renamed"/> and no <see cref="AttachedDocumentChangeKind.Saved"/>.
 	/// </remarks>
 	Task<DocumentViewCoordinatorUnblockedResult<DocumentSaveAsResult>> SaveAsAsync(
 		DocumentSaveAsRequest request,

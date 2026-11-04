@@ -105,7 +105,11 @@ default; set `CreateIfMissing` to `false` in the open options to report
 `DocumentOpenOutcome.NotFound` instead.
 
 Saving as onto the document's own file saves in place and reports `SavedAs` instead of a destination
-collision. Renaming a document whose expected source stamp is missing retargets the document identity
+collision. A save-as that meets several failures reports the first of these: a source whose stamp differs
+from the request's (`ExternalFileConflict`), a second path that already exists (`DestinationExists`), and content
+that the target encoding cannot hold (`WriteFailed` with the `InvalidEncoding` failure code).
+
+Renaming a document whose expected source stamp is missing retargets the document identity
 without a file-system move, so a not-yet-saved document can be renamed and later saved at the new path.
 A change of a document's identity is a rename in this package and in the language-server provider, whose
 `RenameDocument` receives it.

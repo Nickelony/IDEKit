@@ -28,6 +28,6 @@ result of the step before it.
    a range that stops below the next major, and the README and the icon are in the package. Then add the feed as a
    package source of a host, restore and build it.
 
-`PackedDependencyGuardTests` packs three packages into a temporary folder on every run and reads the same ranges, so
-step 5 repeats that check on the packages that ship. The documentation site rebuilds when a push to `main` changes
+`PackedDependencyGuardTests` packs the packages that depend on the bounded libraries into a temporary folder on
+every run and reads the same ranges, so step 5 repeats that check on the packages that ship. The documentation site rebuilds when a push to `main` changes
 `docs/`, `src/`, `shared/`, `icons/` or `Directory.Build.props`.

@@ -58,6 +58,10 @@ foreach (MarkdownBlock block in model.Blocks)
         case MarkdownCodeBlock code:
             // code.Language, code.NormalizedCode
             break;
+
+        default:
+            // A node type of a later release lands here: show block.SourceText when it is set, or skip the block.
+            break;
     }
 }
 ```
@@ -72,6 +76,9 @@ their own and not blocks:
   italic or strikethrough, `MarkdownLink`, `MarkdownSpan` for a plain container such as the alt content of an image,
   `MarkdownImagePlaceholder` for an image whose alt text is empty, `MarkdownTaskCheckbox` at the start of a task item's
   first paragraph, and `MarkdownFootnoteReference`.
+
+The node types are open: a later release can add one, so a `switch` over blocks, inlines or the nodes of the
+render plan keeps a default branch, as the [growth routes](ArchitectureGuide.md#growth-routes) say.
 
 A code block's `NormalizedCode` is the text to show: it has line feeds only and no final line feed, whereas
 `Code` holds the source text. Every block also carries the `SourceText` it was parsed from, except the thematic

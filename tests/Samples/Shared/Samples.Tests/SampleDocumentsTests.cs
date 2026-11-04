@@ -36,7 +36,7 @@ public sealed class SampleDocumentsTests
 				new TextDocumentEdit(path, [new TextEdit(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 9)), "new")]),
 			]);
 
-			Assert.AreEqual(1, await documents.ApplyEditAsync(edit, isShown: _ => false));
+			Assert.AreEqual(1, await documents.ApplyEditAsync(edit));
 			Assert.AreEqual("local new = 1", File.ReadAllText(path));
 			Assert.IsFalse(documents.TryGetVersion(path, out _), "The saved document that no tab shows is not tracked after the edit.");
 		});
@@ -82,12 +82,13 @@ public sealed class SampleDocumentsTests
 		{
 			var dispatcher = UiDispatcher.FromCurrent();
 			await using var documents = new SampleDocuments($"{directory.Path}.Trash", dispatcher, action => dispatcher.Post(action));
+			await documents.AttachAsync(path, new SampleDocumentView("view", new TextEditor()));
 
 			var edit = new WorkspaceEdit([
 				new TextDocumentEdit(path, [new TextEdit(new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 9)), "new")]),
 			]);
 
-			Assert.AreEqual(1, await documents.ApplyEditAsync(edit, isShown: _ => true));
+			Assert.AreEqual(1, await documents.ApplyEditAsync(edit));
 			Assert.IsTrue(documents.TryGetVersion(path, out _));
 			Assert.IsTrue(documents.IsDirty(path));
 		});

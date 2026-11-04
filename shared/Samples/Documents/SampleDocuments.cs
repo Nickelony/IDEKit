@@ -144,6 +144,9 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		view.Close();
 	}
 
+	/// <summary>Whether the coordinator still tracks a view; a delete of a document closes and detaches its views.</summary>
+	internal bool IsViewAttached(IDocumentView view) => _coordinator.IsViewAttached(view);
+
 	/// <summary>Mirrors each document that a view shows to a language server, once however many views show it.</summary>
 	/// <param name="server">The language server that receives the documents.</param>
 	/// <param name="includes">Decides by path whether the server takes a document.</param>
@@ -277,16 +280,16 @@ internal sealed class SampleDocuments : IAsyncDisposable
 
 	/// <summary>Applies the edits of a language server to the documents they name and keeps every view in step.</summary>
 	/// <param name="edit">The edits of the language server.</param>
-	/// <param name="isShown">Tells whether a tab shows the document of a path, which keeps its edited text unsaved.</param>
 	/// <returns>The number of documents the edit changed.</returns>
 	/// <exception cref="InvalidOperationException">The edit cannot be applied as asked, or the store refused a replacement.</exception>
 	/// <remarks>
-	/// The applier opens a document that no tab shows, and the sample saves
+	/// The applier opens a document that no view shows, and the sample saves
 	/// each one the edit changed, so the edit does not leave a change nobody can see, and then releases it, so the store does not keep its text.
+	/// A document that the coordinator reports a view of keeps its edited text unsaved.
 	/// An edit with a plan issue, such as an invalid range or a view that did not publish its text, changes nothing; a replacement that fails
 	/// keeps the documents replaced before it.
 	/// </remarks>
-	internal async Task<int> ApplyEditAsync(WorkspaceEdit edit, Func<string, bool> isShown)
+	internal async Task<int> ApplyEditAsync(WorkspaceEdit edit)
 	{
 		WorkspaceEditApplyResult applied = await _edits.ApplyAsync(edit);
 
@@ -297,7 +300,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 			throw new InvalidOperationException($"The edit cannot be applied: {issue.Kind} in {Path.GetFileName(issue.DocumentId)}.");
 		}
 
-		foreach (string path in replaced.ChangedDocumentIds.Where(path => !isShown(path)))
+		foreach (string path in replaced.ChangedDocumentIds.Where(path => _coordinator.GetAttachedViews(path).Count == 0))
 		{
 			// A document whose save failed keeps its text, so the release happens only after a write.
 			if (await SaveAsync(path) is not null)

@@ -186,6 +186,65 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
+	public async Task SaveAs_StaleSourceAndUnencodableContent_ReportsTheStaleSource()
+	{
+		var fileSystem = new FakeFileSystem("disk", s_defaultFormat);
+		await using var store = new DocumentStore(fileSystem);
+
+		DocumentSnapshot edited = await OpenUnencodableDocumentAsync(store);
+		FileStamp changedStamp = new(Exists: true, Length: 9, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "changed");
+
+		fileSystem.CapturedStamps.Enqueue(changedStamp);
+		fileSystem.CapturedStamps.Enqueue(FileStamp.Missing);
+
+		DocumentSaveAsResult result = await store.SaveAsAsync(
+			new DocumentSaveAsRequest(new(edited.DocumentKey, edited.DocumentId, edited.Version), edited.OnDiskStamp, TestPath("copy.lua")),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentSaveAsOutcome.ExternalFileConflict, result.Outcome);
+		Assert.AreEqual(DocumentOperationFailureCodes.ExternalFileConflict, result.Failure!.Code);
+		Assert.AreEqual(changedStamp, result.ObservedOnDiskStamp);
+		Assert.AreEqual(0, fileSystem.ReplaceCount);
+	}
+
+	[TestMethod]
+	public async Task SaveAs_ExistingDestinationAndUnencodableContent_ReportsTheExistingDestination()
+	{
+		var fileSystem = new FakeFileSystem("disk", s_defaultFormat);
+		await using var store = new DocumentStore(fileSystem);
+
+		DocumentSnapshot edited = await OpenUnencodableDocumentAsync(store);
+		FileStamp existingStamp = new(Exists: true, Length: 3, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "existing");
+
+		fileSystem.CapturedStamps.Enqueue(edited.OnDiskStamp);
+		fileSystem.CapturedStamps.Enqueue(existingStamp);
+
+		DocumentSaveAsResult result = await store.SaveAsAsync(
+			new DocumentSaveAsRequest(new(edited.DocumentKey, edited.DocumentId, edited.Version), edited.OnDiskStamp, TestPath("copy.lua")),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentSaveAsOutcome.DestinationExists, result.Outcome);
+		Assert.AreEqual(existingStamp, result.ObservedOnDiskStamp);
+		Assert.AreEqual(0, fileSystem.ReplaceCount);
+	}
+
+	private async Task<DocumentSnapshot> OpenUnencodableDocumentAsync(DocumentStore store)
+	{
+		DocumentSnapshot initial = (await store.OpenAsync(TestPath("source.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
+		TextFileFormat windows1252Format = new(TextEncoding.Windows1252, false, LineTerminatorStyle.None);
+
+		DocumentMutationResult edited = store.Replace(
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "★", windows1252Format)
+		);
+
+		Assert.AreEqual(DocumentMutationOutcome.Changed, edited.Outcome);
+
+		return edited.Snapshot!;
+	}
+
+	[TestMethod]
 	public async Task SaveAs_ReplacementWithoutObservedStamp_RecapturesTheStamp()
 	{
 		var fileSystem = new FakeFileSystem("retained", s_defaultFormat);

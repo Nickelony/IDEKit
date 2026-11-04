@@ -125,10 +125,11 @@ builds the serializer options that read and write the messages. The conventions:
   the name of the `ServerCapabilities` member that advertises it (`CompletionProviderCapability`).
 - The references and formatting results are not a `<Feature>Response`: they are bare arrays of
   `LocationPayload` and `TextEditPayload`.
-- Three results are `...Payload`, because another structure carries them as well: `DocumentDiagnosticReportPayload`
-  is also the type of the `RelatedDocuments` entries of a report, `SignatureHelpPayload` is also the embedded
-  `activeSignatureHelp` of `SignatureHelpContextPayload`, the `context` of `SignatureHelpParams`, and
-  `WorkspaceEditPayload` is also the `edit` of a code action and of `ApplyWorkspaceEditParams`.
+- A result that another structure carries too is a `...Payload`, not a `...Response`:
+  `DocumentDiagnosticReportPayload` is also the type of the `RelatedDocuments` entries of a report,
+  `SignatureHelpPayload` is also the embedded `activeSignatureHelp` of `SignatureHelpContextPayload`, the `context`
+  of `SignatureHelpParams`, and `WorkspaceEditPayload` is also the `edit` of a code action and of
+  `ApplyWorkspaceEditParams`.
 - A wire type's shape follows what the type must guarantee:
   - A `readonly record struct` is the default for requests, params, positions, ranges, identifiers, and flat
     payloads. `default` is a harmless empty value there, so a member the specification requires stays nullable
