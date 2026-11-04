@@ -209,10 +209,11 @@ apply only to a client that the provider creates.
   start is canceled, so a hook that walks the disk observes it. A host that needs the
   `InitializeRequestTimeout`/`ShutdownRequestTimeout`/`DisposeWaitTimeout` budgets builds the client itself.
 - The `logger` goes to the client, so its connection and server-message diagnostics reach the host's logger.
-- Declare the capability delta as a `LanguageServerClientCapabilitiesOptions.Default with { ... }` value, and
-  build the initialization options and the settings document in dedicated builders, so tests can pin them
-  (Lua: `LuaLanguageServerProfileFactory.ClientCapabilities`, `InitializationOptionsBuilder`, `SettingsBuilder`).
-  `LanguageServerClientCapabilitiesBuilder.Build` builds the neutral capability baseline from that value.
+- Declare the capability delta as a `LanguageServerClientCapabilitiesOptions.Default with { ... }` value. Build
+  the settings document, and any initialization options that depend on the session options, in dedicated
+  builders, so tests can pin them (Lua: `LuaLanguageServerProfileFactory.ClientCapabilities` and `SettingsBuilder`;
+  Roslyn: `InitializationOptionsBuilder`). `LanguageServerClientCapabilitiesBuilder.Build` builds the neutral
+  capability baseline from that value.
 - Spell the settings document's member names exactly as the server expects them: the client applies no naming
   policy to a `JsonNode`, so a section such as LuaLS's `Lua` keeps its casing.
 

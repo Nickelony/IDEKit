@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Text.Json;
 
 namespace Nickelony.Lsp.Roslyn.Tests;
 
@@ -90,6 +91,52 @@ public sealed class RoslynLanguageServerProfileFactoryTests
 		Assert.AreEqual(
 			$"The Roslyn language server executable is unavailable, so {display} language features are disabled until the provider is recreated with a valid executable path.",
 			profile.MissingClientFailureMessage
+		);
+	}
+
+	[TestMethod]
+	public void Create_AdvertisesPullDiagnosticsAndTheRoslynCodeActionKinds()
+	{
+		LanguageServerProfile profile = RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp);
+
+		Assert.AreSame(RoslynLanguageServerProfileFactory.ClientCapabilities, profile.ClientCapabilities);
+
+		// The Roslyn language server is pull-oriented: the client advertises textDocument/diagnostic and the workspace-level refresh, so the
+		// server prefers the pull model and re-queries on a project change.
+		Assert.IsTrue(profile.ClientCapabilities.SupportsPullDiagnostics);
+
+		// The kinds mirror the quickfix, refactor and source kinds the server serves; the provider maps kinds as opaque strings.
+		Assert.AreSequenceEqual(
+			["", "quickfix", "refactor", "refactor.extract", "refactor.inline", "refactor.rewrite", "source", "source.organizeImports", "source.fixAll"],
+			[.. profile.ClientCapabilities.CodeActionKinds]
+		);
+	}
+
+	[TestMethod]
+	public void Create_AddsNoTokenTypeOrModifierToTheSharedLegend()
+	{
+		// The shared legend is pinned by the provider framework tests, so the profile keeps it by adding nothing to it.
+		Assert.IsEmpty(RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp).ClientCapabilities.ExtraSemanticTokenModifiers);
+	}
+
+	[TestMethod]
+	public void Create_WiresTheLaunchArgumentsAndTheHandshakeHooksFromTheSessionOptions()
+	{
+		var sessionOptions = new RoslynLanguageServerOptions { MaxAutoLoadProjects = 200, ShowCompletionItemsFromUnimportedNamespaces = false };
+
+		LanguageServerProfile profile = RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp, sessionOptions);
+
+		// A dropped registration would otherwise only surface in the opt-in integration tests.
+		Assert.AreSequenceEqual([.. ServerArgumentsBuilder.Build(sessionOptions)], [.. profile.Launch.ServerArguments]);
+
+		Assert.AreEqual(
+			JsonSerializer.SerializeToElement(InitializationOptionsBuilder.Build(sessionOptions)).GetRawText(),
+			JsonSerializer.SerializeToElement(profile.Hooks.BuildInitializationOptions()).GetRawText()
+		);
+
+		Assert.AreEqual(
+			JsonSerializer.SerializeToElement(SettingsBuilder.Build(sessionOptions)).GetRawText(),
+			JsonSerializer.SerializeToElement(profile.Hooks.BuildSettings()).GetRawText()
 		);
 	}
 

@@ -21,6 +21,18 @@ public static class LuaLanguageServerProfileFactory
 		),
 	};
 
+	// The initialization options are fixed. useSemanticByRange is false because the client implements full semantic-token requests only.
+	// changeConfiguration and viewDocument are false because the client cannot handle the $/command and window/showDocument flows they gate.
+	// trustByClient is false so LuaLS keeps its own plugin-trust checks instead of taking an assertion from a library that cannot present
+	// or answer a trust prompt.
+	private static readonly object s_initializationOptions = new
+	{
+		changeConfiguration = false,
+		viewDocument = false,
+		trustByClient = false,
+		useSemanticByRange = false,
+	};
+
 	/// <summary>The client capabilities LuaLS needs beyond the shared baseline.</summary>
 	/// <remarks>
 	/// The advertised code-action kinds mirror the kinds LuaLS itself serves. The provider maps kinds as opaque strings, so the set only bounds
@@ -57,7 +69,7 @@ public static class LuaLanguageServerProfileFactory
 			{
 				IsConfigurationPath = WorkspaceConventions.IsConfigurationPath,
 				BuildSettings = () => SettingsBuilder.Build(luaOptions),
-				BuildInitializationOptions = InitializationOptionsBuilder.Build,
+				BuildInitializationOptions = static () => s_initializationOptions,
 			},
 		};
 	}

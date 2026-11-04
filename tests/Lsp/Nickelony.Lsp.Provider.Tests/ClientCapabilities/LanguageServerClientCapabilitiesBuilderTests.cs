@@ -38,6 +38,85 @@ public sealed class LanguageServerClientCapabilitiesBuilderTests
 	}
 
 	[TestMethod]
+	public void Create_DefaultOptions_AdvertiseWorkspaceConfigurationAndFolders()
+	{
+		JsonElement workspace = Build(LanguageServerClientCapabilitiesOptions.Default).GetProperty("workspace");
+
+		// The server reads its options through workspace/configuration, and the provider tells it the roots as workspace folders.
+		Assert.IsTrue(workspace.GetProperty("configuration").GetBoolean());
+		Assert.IsTrue(workspace.GetProperty("workspaceFolders").GetBoolean());
+	}
+
+	[TestMethod]
+	public void Create_DefaultOptions_AdvertiseFullSemanticTokenRequestsOnly()
+	{
+		JsonElement requests = Build(LanguageServerClientCapabilitiesOptions.Default)
+			.GetProperty("textDocument")
+			.GetProperty("semanticTokens")
+			.GetProperty("requests");
+
+		// The provider consumes full semantic-token requests only, so it advertises neither range nor delta requests.
+		Assert.IsTrue(requests.GetProperty("full").GetBoolean());
+		Assert.IsFalse(requests.GetProperty("range").GetBoolean());
+	}
+
+	[TestMethod]
+	public void Create_DefaultOptions_AdvertiseSignatureHelpParameterLabelOffsetsAndNoActiveParameter()
+	{
+		JsonElement signatureInformation = Build(LanguageServerClientCapabilitiesOptions.Default)
+			.GetProperty("textDocument")
+			.GetProperty("signatureHelp")
+			.GetProperty("signatureInformation");
+
+		// Label-offset support is the precondition for the offset-pair parameter labels, and an explicit null activeParameter in the request
+		// context is valid only when the client declares that it supports none.
+		Assert.IsTrue(signatureInformation.GetProperty("parameterInformation").GetProperty("labelOffsetSupport").GetBoolean());
+		Assert.IsTrue(signatureInformation.GetProperty("noActiveParameterSupport").GetBoolean());
+	}
+
+	[TestMethod]
+	public void Create_DefaultOptions_AdvertiseTheCompletionItemFormsTheParserConsumes()
+	{
+		JsonElement completion = Build(LanguageServerClientCapabilitiesOptions.Default).GetProperty("textDocument").GetProperty("completion");
+		JsonElement completionItem = completion.GetProperty("completionItem");
+
+		// Every advertised completion capability is a form the completion parser consumes end to end, so a capability-respecting server may use it.
+		Assert.IsTrue(completionItem.GetProperty("commitCharactersSupport").GetBoolean());
+		Assert.IsTrue(completionItem.GetProperty("preselectSupport").GetBoolean());
+		Assert.IsTrue(completionItem.GetProperty("insertReplaceSupport").GetBoolean());
+
+		int[] tags = [.. completionItem.GetProperty("tagSupport").GetProperty("valueSet").EnumerateArray().Select(tag => tag.GetInt32())];
+
+		Assert.AreSequenceEqual([(int)CompletionItemTag.Deprecated], tags);
+
+		string?[] resolveProperties = Strings(completionItem.GetProperty("resolveSupport").GetProperty("properties"));
+
+		Assert.AreSequenceEqual(["detail", "documentation", "additionalTextEdits"], resolveProperties);
+
+		// The advertised list defaults are exactly the ones the response converter resolves onto items.
+		Assert.AreSequenceEqual(
+			["commitCharacters", "editRange", "insertTextFormat", "data"],
+			Strings(completion.GetProperty("completionList").GetProperty("itemDefaults"))
+		);
+	}
+
+	[TestMethod]
+	public void Create_DefaultOptions_AdvertiseLiteralCodeActionsAndOmitWorkspaceEditDocumentChanges()
+	{
+		JsonElement capabilities = Build(LanguageServerClientCapabilitiesOptions.Default);
+		JsonElement codeAction = capabilities.GetProperty("textDocument").GetProperty("codeAction");
+
+		// The provider consumes literal CodeAction objects, so the client advertises the literal form; without it a server may answer with bare
+		// commands that carry no title or kind.
+		Assert.IsTrue(codeAction.TryGetProperty("codeActionLiteralSupport", out _));
+		Assert.IsTrue(codeAction.GetProperty("isPreferredSupport").GetBoolean());
+
+		// documentChanges stays unadvertised because it can carry resource operations the shared workspace-edit model cannot represent; the
+		// parser still accepts the versioned text-edit form defensively when a server sends it anyway.
+		Assert.IsFalse(capabilities.GetProperty("workspace").TryGetProperty("workspaceEdit", out _));
+	}
+
+	[TestMethod]
 	public void Create_DefaultOptions_AdvertiseDidSaveAndNoWillSave()
 	{
 		JsonElement synchronization = Build(LanguageServerClientCapabilitiesOptions.Default).GetProperty("textDocument").GetProperty("synchronization");
@@ -166,6 +245,7 @@ public sealed class LanguageServerClientCapabilitiesBuilderTests
 		JsonElement capabilities = Build(new LanguageServerClientCapabilitiesOptions { SupportsPullDiagnostics = true });
 
 		Assert.IsTrue(capabilities.GetProperty("workspace").GetProperty("diagnostics").GetProperty("refreshSupport").GetBoolean());
+		Assert.IsFalse(capabilities.GetProperty("textDocument").GetProperty("diagnostic").GetProperty("dynamicRegistration").GetBoolean());
 		Assert.IsTrue(capabilities.GetProperty("textDocument").GetProperty("diagnostic").GetProperty("relatedDocumentSupport").GetBoolean());
 	}
 

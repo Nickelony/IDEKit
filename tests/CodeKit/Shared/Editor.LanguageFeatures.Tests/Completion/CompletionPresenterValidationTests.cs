@@ -120,6 +120,31 @@ public sealed class CompletionPresenterValidationTests
 	}
 
 	[TestMethod]
+	public void Dismiss_OffEditorThread_ThrowsInvalidOperationException() => AssertOffEditorThreadThrows(completion => completion.Dismiss());
+
+	[TestMethod]
+	public void OpenOrRefresh_OffEditorThread_ThrowsInvalidOperationException() =>
+		AssertOffEditorThreadThrows(completion => completion.OpenOrRefresh([new StubCompletionData("sample")], TextRange.FromBounds(0, 0)));
+
+	[TestMethod]
+	public void ApplyDirective_OffEditorThread_ThrowsInvalidOperationException() =>
+		AssertOffEditorThreadThrows(completion => completion.ApplyDirective(CompletionSessionDirective.NoMatches));
+
+	[TestMethod]
+	public void WindowTheme_AssignedOffEditorThread_ThrowsInvalidOperationException() =>
+		AssertOffEditorThreadThrows(completion => completion.WindowTheme = CompletionPresentationOptions.Default.WindowTheme);
+
+#if !AVALONIAEDIT
+	[TestMethod]
+	public void TooltipTheme_AssignedOffEditorThread_ThrowsInvalidOperationException() =>
+		AssertOffEditorThreadThrows(completion => completion.TooltipTheme = CompletionPresentationOptions.Default.TooltipTheme);
+
+	[TestMethod]
+	public void CancelTooltipUpdate_OffEditorThread_ThrowsInvalidOperationException() =>
+		AssertOffEditorThreadThrows(completion => completion.CancelTooltipUpdate());
+#endif
+
+	[TestMethod]
 	public void OpenOrRefresh_NullItems_ThrowsArgumentNullException()
 	{
 		CompletionTestHelpers.CompletionSession session = CreateController();
@@ -209,6 +234,17 @@ public sealed class CompletionPresenterValidationTests
 		using var completion = new CompletionPresenter(editor.TextArea);
 
 		Assert.AreEqual(CompletionPresentationOptions.Default.WindowTheme, completion.WindowPresenter.Theme);
+	}
+
+	// The presenter touches the editor's windows and timers, so a member called from another thread fails fast with the dispatcher's
+	// threading error; a dedicated thread leaves the editor thread, which a pool work item on the headless dispatcher might not.
+	private static void AssertOffEditorThreadThrows(Action<CompletionPresenter> member)
+	{
+		using CompletionTestHelpers.CompletionSession session = CreateController();
+
+		Exception? captured = TestThreads.CaptureFailure(() => member(session.Completion));
+
+		Assert.IsInstanceOfType<InvalidOperationException>(captured);
 	}
 
 	private static CompletionTestHelpers.CompletionSession CreateController(CompletionPresentationOptions? presentation = null)

@@ -2,9 +2,12 @@ using System.Text.Json;
 
 namespace Nickelony.Lsp.Roslyn.Tests;
 
-/// <summary>Covers the Roslyn profile end to end through the fake client, with a test language in place of a shipped one.</summary>
+/// <summary>
+/// Covers the pull diagnostics of the profile that the Roslyn factory creates, end to end through the fake client, with a test language in place of
+/// a shipped one.
+/// </summary>
 [TestClass]
-public sealed class RoslynProfilePullDiagnosticsTests
+public sealed class RoslynLanguageServerProfileFactoryPullDiagnosticsTests
 {
 	private const string DocumentDiagnosticMethod = "textDocument/diagnostic";
 	private const string Content = "Module M\r\nEnd Module";

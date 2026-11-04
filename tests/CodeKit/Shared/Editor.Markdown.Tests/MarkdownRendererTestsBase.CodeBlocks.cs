@@ -25,6 +25,25 @@ public abstract partial class MarkdownRendererTestsBase
 	/// </summary>
 	protected abstract bool PressPrimaryButtonOn(EditorControl editor);
 
+	/// <summary>
+	/// Presses the primary pointer button on the vertical scroll bar of a shown code-block editor, as the pointer would, and returns whether
+	/// a handler marked the press handled. The editor must be shown, because its template hosts the scroll bar.
+	/// </summary>
+	protected abstract bool PressPrimaryButtonOnScrollBarOf(EditorControl editor);
+
+	[TestMethod]
+	public void CreateContent_PassiveCodeBlock_LetsAPressReachItsScrollBar()
+	{
+		SharedControl viewer = CreateScrollableCodeBlockViewer();
+		using IDisposable window = ShowInHostWindow(viewer);
+
+		EditorControl editor = FindCodeBlockEditor(viewer);
+
+		// The control: a press on the text surface is suppressed, so the bar's exemption is the difference between the two presses.
+		Assert.IsTrue(PressPrimaryButtonOn(editor), "A press on the text surface must be suppressed.");
+		Assert.IsFalse(PressPrimaryButtonOnScrollBarOf(editor), "A press on the block's own scroll bar must reach the bar, so the block stays scrollable.");
+	}
+
 	[TestMethod]
 	public void CreateContent_FencedCodeBlock_ProducesReadOnlyEditor()
 	{

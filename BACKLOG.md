@@ -244,17 +244,18 @@ The watcher timing constants are fixed in the FileWatching package: 250 ms and 2
 path, and the document version policy is internal and starts at 1. Promote each when a host needs it, through an options
 type or a constructor overload and never an optional parameter of an existing constructor.
 
-### CLIENT-15 - Client test debt
+### CLIENT-15 - Start the client tests through a scripted transport
 **P4 · test · parked**
 
-No client test asserts the frame that a notification with null parameters is written as; the sends of
-`parameters: null` in the suite assert the method that was written and not the frame. Most client
-tests install a session through a white-box helper and reach the collaborators through the internal composition of
-the client (the connection state, the session supervisor, the server-message router and the start gate), which
-bypasses the public start path.
+About 95 test methods of `LanguageServerClientTests` install a session by hand: they build a `ConnectionSession` over
+recording streams with the white-box helpers `CreateConnectionSession`, `SetActiveSession` and `SetReadyState`, and so
+reach the connection state of the client's internal composition and bypass the public start path. The suites of the
+collaborators (`ConnectionState`, `ConnectionSessionSupervisor`, `ProtocolSender`) install sessions on purpose, because
+the collaborator is their subject. Each hand-installed test also fixes a connection generation and streams of its own,
+so the move needs a shared started-client fixture first; `CreateScriptedStartupClient` and `CompleteScriptedStartupAsync`
+show the shape.
 
-Done when a client test asserts the written frame of a null-parameter notification, and the
-tests that install a session by hand start through a scripted transport instead.
+Done when those facade tests start through a scripted transport and the three white-box helpers are gone.
 
 ### CLIENT-16 - Diagnostics delivery measurement
 **P3 · perf · measurement-gated**
@@ -590,21 +591,6 @@ own copy through the startup-failure message properties of the profile and `Diag
 What is missing is structured failure data: `StartupFailure` carries a code and one message. Add it as init-only members
 when a host needs to localize or restyle the text.
 
-### LUA-16 - Align the Lua and Roslyn handshake builders and their tests
-**P4 · test hygiene**
-
-- `LuaHandshakePayloadTests`, `LuaDiagnosticMappingPolicyTests`, `RoslynHandshakePayloadTests`,
-  `RoslynDiagnosticMappingPolicyTests` and `RoslynProfilePullDiagnosticsTests` are named for types that do not exist, and
-  most handshake tests pin the baseline capabilities that the provider builds for every language. Keep only what a language
-  adds, move the baseline to `Provider.Tests`, and name each suite for the type or the factory it tests.
-- The two diagnostic-mapping suites each carry a `MapAsync` helper; share it.
-- `Nickelony.Lsp.Lua.Tests.csproj` references `System.Diagnostics.DiagnosticSource`, which no Lua test uses, and the two
-  language test projects differ in the doubles they link.
-- `InitializationOptionsBuilder.Build()` of the Lua package takes no input where its Roslyn namesake takes the server
-  options; inline it, or say why it is a builder.
-
-Done when each item above is done and the Lua and Roslyn suites pass with the same coverage.
-
 ## Nickelony.Lsp.Roslyn
 
 ### ROSLYN-1 - Interpret the client-side code-action commands
@@ -791,15 +777,6 @@ host targets remote shares. `File.Move` has no async counterpart, so the pass mo
 caller's thread inside the same members, and the seam keeps its signatures and results. The remarks of
 `MoveDirectoryAsync` and `DeleteDirectoryAsync` say that the returned task may complete synchronously, so the pass is
 a plain change of those members with no option.
-
-### WS-5 - Real permission-denied integration test
-**P3 · test**
-
-Unit coverage simulates `UnauthorizedAccessException` on the read paths and descendant captures. A Windows ACL-based integration test
-(deny-read directory) would validate the `AccessDenied` mapping against a real file system; environment-dependent, so it lands with a CI job
-that can arrange denied access.
-
-Done when a CI job arranges a denied directory and the `AccessDenied` mapping test passes there.
 
 ### WS-8 - Save-as validation order
 **P3 · perf**
@@ -1263,14 +1240,6 @@ later strategy is a new member and not a second option.
 Every entry point re-parses and re-builds the document. Hosts that re-render identical content could benefit from a small bounded cache
 keyed by content identity plus theme and options identity. Measure first.
 
-### EDITOR-30 - Interactive-content keyboard verification
-**P4 · test**
-
-The suite pins that `AllowContentInteraction` makes the viewer selectable/focusable and openable hyperlinks focusable; actual Enter
-activation and tab order come from WPF's hyperlink behavior and should be verified visually when a document-style host adopts the option.
-
-Done when Enter activation and tab order are verified on a document-style host.
-
 ### EDITOR-33 - Keyboard access for embedded code blocks
 **P4 · feature**
 
@@ -1283,16 +1252,6 @@ an opt-in only with a concrete host requirement.
 `FindDefinitionByName` linear-scans the registered definitions for definitions AvalonEdit's case-sensitive name lookup misses. Negligible
 per code block; add a cache only if a host renders many unresolved-language blocks and measures the cost.
 
-### EDITOR-35 - Line-height fallback probe
-**P4 · test**
-
-`GetEditorLineHeight` falls back when `TextView.DefaultLineHeight` is not usable: on WPF it measures a
-`FormattedText`, and AvaloniaEdit uses a font-size ratio. The fallback is defensive and has no test because
-the engine always reports a positive height. Verify or simplify when a measurement-related issue next
-surfaces.
-
-Done when a test covers the fallback, or the fallback is removed.
-
 ### EDITOR-39 - Code-block pre-measure cost
 **P4 · perf**
 
@@ -1301,11 +1260,19 @@ clamped height, and a single extremely long wrapped line is fully formatted by t
 keeping the clamped height a host sees, if a host feeds pathological single-line code; a cap on the measured
 height changes that height, so it would be an opt-in option whose default keeps today's measure.
 
-### EDITOR-41 - Page-scroll wheel mode coverage
-**P4 · test**
+### EDITOR-146 - The WPF code-block clamp ignores the code font size
+**P3 · defect**
 
-`MarkdownScrollChaining.WheelStep.FromDelta` classification is unit-tested, but real page-mode scrolling depends on the machine's
-`SystemParameters.WheelScrollLines = -1` setting and cannot be automated here. Re-verify manually before shipping a wheel-behavior change.
+`MarkdownCodeBlockFactory.CreateCodeBlockElement` reads `TextView.DefaultLineHeight` of an editor that no window shows
+yet, and a WPF text view outside a templated editor reports the line height of the default font whatever the editor's
+`FontSize` is. The clamp to `MaxVisibleCodeBlockLines` then counts lines of the wrong height: with a `CodeFontSize` of
+30 and three visible lines, the block is about as tall as one and a half lines of the shown editor. The AvaloniaEdit
+text view scales with the font, so only the WPF binding is affected. `GetFallbackLineHeight` of the WPF binding measures
+the editor's own font and is the likely source of the line height. The `MaxVisibleCodeBlockLines` remarks already state
+the clamp, so the fix is a patch under the evolution policy.
+
+Done when a WPF test shows a block at two code font sizes and asserts that its height is the height of the visible lines
+of the shown editor within one line, and the AvaloniaEdit suite passes the same test.
 
 ### EDITOR-44 - Snapshot through a document snapshot plus line ranges
 **P3 · perf**
@@ -1444,12 +1411,6 @@ Avoid re-splitting snapshot text by maintaining an incremental line map (as `Uns
 snapshot line read forces a full text copy once per recomputing burst) is documented on the type and pinned with a deletion-burst test, but
 the incremental line map stays open here.
 
-### EDITOR-81 - Remaining test-coverage residuals
-**P4 · test hygiene**
-
-Still unexercised: the scroll-bar press (needs a templated editor) and the off-thread affinity guards of the
-members of `CompletionPresenter`.
-
 ### EDITOR-89 - Unify the two TextMate cache eviction policies
 **P4 · refactor**
 
@@ -1495,19 +1456,6 @@ configured.
 Done when the Avalonia binding shows a completion tooltip through the members above, a Markdown documentation
 renders as the built element in it, and the opt-in single-owner mode leaves `Description` unchanged for a
 host that does not select it, covered in both bindings.
-
-### EDITOR-114 - Cover the WPF press handler with a hit position
-**P4 · test**
-
-`LineStatusIconMarginBase.OnMouseLeftButtonDown` takes the click position from `e.GetPosition(this)`, and a
-synthetic `MouseButtonEventArgs` reports the physical cursor instead of a chosen point, so no WPF test presses
-a hosted margin over a line: the handler's `Handled` result is untested when a line resolves, both when the
-click action handles the press and when it does not, while the click path itself is covered through
-`TryHandleClickAt`. The AvaloniaEdit suites cover the handler because the event carries the position. Move
-the real cursor over a topmost host window and send the press, without a test hook in product code.
-
-Done when a WPF test presses the left button over a line of a hosted margin and asserts that the event is
-handled, and that a press the click action declines stays unhandled.
 
 ### EDITOR-138 - Group the binding `Completion/` folder as Controllers does
 **P4 · refactor**

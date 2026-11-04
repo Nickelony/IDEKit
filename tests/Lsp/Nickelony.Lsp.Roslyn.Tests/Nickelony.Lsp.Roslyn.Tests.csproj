@@ -24,6 +24,7 @@
 		<Compile Include="..\..\TestSupport\TestCategories.cs" Link="TestSupport\TestCategories.cs" />
 		<Compile Include="..\..\TestSupport\TestPolling.cs" Link="TestSupport\TestPolling.cs" />
 		<Compile Include="..\TestSupport\FakeLanguageServerClient.cs" Link="TestSupport\FakeLanguageServerClient.cs" />
+		<Compile Include="..\TestSupport\DiagnosticMappingTestHelpers.cs" Link="TestSupport\DiagnosticMappingTestHelpers.cs" />
 	</ItemGroup>
 
 	<ItemGroup>

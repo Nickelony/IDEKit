@@ -3,9 +3,9 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Lua.Tests;
 
-/// <summary>Pins the diagnostic mapping rules of the Lua profile by publishing LuaLS diagnostics through it.</summary>
+/// <summary>Pins the diagnostic mapping rules of the profile that the Lua factory creates by publishing LuaLS diagnostics through it.</summary>
 [TestClass]
-public sealed class LuaDiagnosticMappingPolicyTests
+public sealed class LuaLanguageServerProfileFactoryDiagnosticMappingTests
 {
 	[TestMethod]
 	public async Task BlankMessage_IsShownAsTheLuaFallbackMessage()
@@ -33,7 +33,7 @@ public sealed class LuaDiagnosticMappingPolicyTests
 	{
 		// The rule extends the identifier rule with '.', ':', '\'', and '"', so member accesses and quoted
 		// names resolve as one selectable run in the range anchor.
-		Diagnostic diagnostic = await MapAnchoredAtTheLastLetterAsync(character).ConfigureAwait(false);
+		Diagnostic diagnostic = await DiagnosticMappingTestHelpers.MapAnchoredAtTheLastLetterAsync(MapAsync, character).ConfigureAwait(false);
 
 		Assert.AreEqual(0, diagnostic.Range.Offset);
 		Assert.AreEqual(3, diagnostic.Range.EndOffset);
@@ -46,26 +46,10 @@ public sealed class LuaDiagnosticMappingPolicyTests
 	[DataRow('-')]
 	public async Task WordRule_RejectsNonNameCharacters(char character)
 	{
-		Diagnostic diagnostic = await MapAnchoredAtTheLastLetterAsync(character).ConfigureAwait(false);
+		Diagnostic diagnostic = await DiagnosticMappingTestHelpers.MapAnchoredAtTheLastLetterAsync(MapAsync, character).ConfigureAwait(false);
 
 		Assert.AreEqual(2, diagnostic.Range.Offset);
 		Assert.AreEqual(3, diagnostic.Range.EndOffset);
-	}
-
-	// A range that ends before it starts is malformed, so the diagnostic falls back to the word anchored at its start position: the last
-	// letter of "a{character}b", which the word rule extends to the left only when the character belongs to a word.
-	private static async Task<Diagnostic> MapAnchoredAtTheLastLetterAsync(char character)
-	{
-		IReadOnlyList<Diagnostic> diagnostics = await MapAsync(
-				content: $"a{character}b",
-				range: new RangePayload(new PositionPayload(0, 2), new PositionPayload(0, 1)),
-				message: "Warning."
-			)
-			.ConfigureAwait(false);
-
-		Assert.HasCount(1, diagnostics);
-
-		return diagnostics[0];
 	}
 
 	private static async Task<IReadOnlyList<Diagnostic>> MapAsync(string content, RangePayload range, string message)

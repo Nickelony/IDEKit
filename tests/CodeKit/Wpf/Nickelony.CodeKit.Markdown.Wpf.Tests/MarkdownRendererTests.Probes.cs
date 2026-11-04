@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -172,6 +173,15 @@ public sealed partial class MarkdownRendererTests
 	}
 
 	protected override bool PressPrimaryButtonOn(EditorControl editor) => RaisePreviewMouseLeftButtonDown(editor);
+
+	protected override bool PressPrimaryButtonOnScrollBarOf(EditorControl editor)
+	{
+		ScrollBar scrollBar = WpfTestHost.FindVisualDescendants<ScrollBar>(editor).First(bar => bar.Orientation == Orientation.Vertical);
+
+		// A block's editor lives in an island of the flow document, and an event raised on an element inside the editor does not route out to the
+		// editor from there, so the press is raised on the editor, where the handler listens, with the scroll bar as the original source.
+		return RaisePreviewMouseLeftButtonDown(listener: editor, originalSource: scrollBar);
+	}
 
 	protected override string SelectAllAndCopy(FrameworkElement content)
 	{

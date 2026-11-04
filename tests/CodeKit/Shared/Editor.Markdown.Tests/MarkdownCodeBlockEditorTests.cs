@@ -64,4 +64,37 @@ public sealed class MarkdownCodeBlockEditorTests
 		Assert.IsNotNull(editor.SyntaxHighlighting);
 		Assert.AreSame(HighlightingManager.Instance.GetDefinitionByExtension(".cs"), editor.SyntaxHighlighting);
 	}
+
+	[DataRow(14.05, 15.0, DisplayName = "FractionalHeight")]
+	[DataRow(16.0, 16.0, DisplayName = "WholeHeight")]
+	[TestMethod]
+	public void GetEditorLineHeight_UsableReportedHeight_RoundsItUp(double reportedLineHeight, double expected)
+	{
+		EditorControl editor = MarkdownRenderer.CreateCodeBlockEditor("lua", "local value = 1");
+
+		Assert.AreEqual(expected, MarkdownCodeBlockFactory.GetEditorLineHeight(editor, reportedLineHeight));
+	}
+
+	[DataRow(double.NaN, DisplayName = "NaN")]
+	[DataRow(0.0, DisplayName = "Zero")]
+	[DataRow(-3.0, DisplayName = "Negative")]
+	[DataRow(double.PositiveInfinity, DisplayName = "Infinite")]
+	[TestMethod]
+	public void GetEditorLineHeight_UnusableReportedHeight_MeasuresTheEditorFontInstead(double reportedLineHeight)
+	{
+		EditorControl small = MarkdownRenderer.CreateCodeBlockEditor("lua", "local value = 1");
+		EditorControl large = MarkdownRenderer.CreateCodeBlockEditor("lua", "local value = 1");
+
+		small.FontSize = 10.0;
+		large.FontSize = 40.0;
+
+		double smallHeight = MarkdownCodeBlockFactory.GetEditorLineHeight(small, reportedLineHeight);
+		double largeHeight = MarkdownCodeBlockFactory.GetEditorLineHeight(large, reportedLineHeight);
+
+		// A line is at least as tall as its font, and a larger font makes a taller line; the reported height does not enter.
+		Assert.IsGreaterThanOrEqualTo(small.FontSize, smallHeight);
+		Assert.IsGreaterThanOrEqualTo(large.FontSize, largeHeight);
+		Assert.IsGreaterThan(smallHeight, largeHeight);
+		Assert.AreEqual(Math.Ceiling(smallHeight), smallHeight);
+	}
 }

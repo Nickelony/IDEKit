@@ -150,17 +150,18 @@ internal static class MarkdownScrollChaining
 		parentElement.RaiseEvent(forwardedEventArgs);
 	}
 
+	private static bool ScrollEditorByWheel(EditorControl editor, int delta) => ScrollEditorByWheel(editor, delta, GetWheelStep(delta));
+
 	/// <summary>
 	/// Scrolls a code-block editor by the wheel step of the event: the operating system's lines-per-notch setting in text lines (three by default),
 	/// or one page, for each notch, and a part of that for a part of a notch.
 	/// </summary>
 	/// <param name="editor">The editor to scroll.</param>
 	/// <param name="delta">The wheel delta of the event.</param>
+	/// <param name="step">The wheel step of the event, which the caller derives from the operating system's wheel configuration.</param>
 	/// <returns><see langword="true"/> when the editor scrolled; otherwise, <see langword="false"/>.</returns>
-	private static bool ScrollEditorByWheel(EditorControl editor, int delta)
+	internal static bool ScrollEditorByWheel(EditorControl editor, int delta, WheelStep step)
 	{
-		WheelStep step = GetWheelStep(delta);
-
 		if (step.IsDisabled)
 			return false;
 
@@ -197,6 +198,8 @@ internal static class MarkdownScrollChaining
 		scrollInfo.ScrollOwner?.InvalidateScrollInfo();
 	}
 
+	private static bool ScrollByWheel(ScrollViewer scrollViewer, int delta) => ScrollByWheel(scrollViewer, delta, GetWheelStep(delta));
+
 	/// <summary>
 	/// Scrolls the viewer by the wheel step of the event, following the operating system's lines-per-notch setting: each line moves the viewer
 	/// by its fixed 16-DIP line unit (the step WPF's <c>ScrollViewer.LineUp</c> and <c>LineDown</c> commands use), one page is moved per notch
@@ -204,6 +207,7 @@ internal static class MarkdownScrollChaining
 	/// </summary>
 	/// <param name="scrollViewer">The viewer to scroll.</param>
 	/// <param name="delta">The wheel delta of the event.</param>
+	/// <param name="step">The wheel step of the event, which the caller derives from the operating system's wheel configuration.</param>
 	/// <returns>
 	/// <see langword="true"/> when the wheel step was applied; <see langword="false"/> when the operating system disabled wheel scrolling,
 	/// so the caller must forward the wheel instead of consuming it.
@@ -211,10 +215,8 @@ internal static class MarkdownScrollChaining
 	/// <remarks>
 	/// At the default setting the step matches WPF's native 48-DIP wheel step.
 	/// </remarks>
-	private static bool ScrollByWheel(ScrollViewer scrollViewer, int delta)
+	internal static bool ScrollByWheel(ScrollViewer scrollViewer, int delta, WheelStep step)
 	{
-		WheelStep step = GetWheelStep(delta);
-
 		if (step.IsDisabled)
 			return false;
 

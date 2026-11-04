@@ -2,7 +2,9 @@ using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using Nickelony.CodeKit.Editor.Media;
 using EditorControl = AvaloniaEdit.TextEditor;
 using static Nickelony.CodeKit.Markdown.Avalonia.Tests.MarkdownRendererTestHelpers;
@@ -145,6 +147,13 @@ public sealed partial class MarkdownRendererTests
 	}
 
 	protected override bool PressPrimaryButtonOn(EditorControl editor) => RaisePointerPressed(editor, PointerUpdateKind.LeftButtonPressed).Handled;
+
+	protected override bool PressPrimaryButtonOnScrollBarOf(EditorControl editor)
+	{
+		ScrollBar scrollBar = editor.GetVisualDescendants().OfType<ScrollBar>().First(bar => bar.Orientation == Orientation.Vertical);
+
+		return RaisePointerPressed(scrollBar, PointerUpdateKind.LeftButtonPressed).Handled;
+	}
 
 	protected override string SelectAllAndCopy(Control content)
 	{

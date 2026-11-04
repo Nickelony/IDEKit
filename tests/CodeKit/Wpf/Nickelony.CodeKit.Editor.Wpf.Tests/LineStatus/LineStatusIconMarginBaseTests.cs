@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
@@ -9,7 +10,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 /// <summary>
 /// The AvalonEdit binding of the shared <see cref="LineStatusIconMarginBaseTestsBase"/> icon-margin scenarios;
-/// it supplies the WPF empty-geometry, draw-pass, and drawing hooks.
+/// it supplies the WPF empty-geometry, draw-pass, and drawing hooks, and presses the margin with the real cursor over it.
 /// </summary>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -65,8 +66,90 @@ public sealed class LineStatusIconMarginBaseTests : LineStatusIconMarginBaseTest
 		Assert.AreEqual(6.0, GetDrawingBounds(DrawMarker(margin, firstLine)!).Height, 0.001);
 	}
 
+	[DataRow(true, DisplayName = "TheClickActionHandlesIt")]
+	[DataRow(false, DisplayName = "TheClickActionDeclinesIt")]
+	[TestMethod]
+	[DoNotParallelize]
+	public void MouseLeftButtonDown_OverALine_ReportsThePressHandledOnlyWhenTheClickActionHandlesIt(bool clickActionHandles)
+	{
+		var margin = new PressRecordingMargin { Handles = clickActionHandles };
+		var editor = new TextEditor { Document = new TextDocument("one\r\ntwo\r\nthree"), FontSize = 12.0 };
+
+		using HostWindow window = TestHost.ShowEditorWithMargin(editor, margin);
+
+		Assert.IsNotEmpty(editor.TextArea.TextView.VisualLines);
+
+		VisualLine secondLine = editor.TextArea.TextView.VisualLines.First(visualLine => visualLine.FirstDocumentLine.LineNumber == 2);
+		var position = new Point(4.0, secondLine.GetTextLineVisualYPosition(secondLine.TextLines[0], VisualYPosition.TextTop) + 2.0);
+
+		using (TestCursor.MoveOver(margin, position))
+		{
+			MouseButtonEventArgs press = RaiseLeftButtonDown(margin);
+
+			// The handler reads the position from the event, which the real cursor supplies, so the second line resolves.
+			Assert.AreEqual(1, margin.ClickCount);
+			Assert.AreEqual(2, margin.ClickedLineNumber);
+			Assert.AreEqual(clickActionHandles, press.Handled);
+		}
+	}
+
+	[TestMethod]
+	[DoNotParallelize]
+	public void MouseLeftButtonDown_BelowTheLastLine_LeavesThePressUnhandled()
+	{
+		var margin = new PressRecordingMargin { Handles = true };
+		var editor = new TextEditor { Document = new TextDocument("one\r\ntwo\r\nthree"), FontSize = 12.0 };
+
+		using HostWindow window = TestHost.ShowEditorWithMargin(editor, margin);
+
+		Assert.IsNotEmpty(editor.TextArea.TextView.VisualLines);
+
+		VisualLine lastLine = editor.TextArea.TextView.VisualLines[^1];
+		double belowTheText = lastLine.VisualTop + lastLine.Height + 40.0;
+
+		using (TestCursor.MoveOver(margin, new Point(4.0, belowTheText)))
+		{
+			MouseButtonEventArgs press = RaiseLeftButtonDown(margin);
+
+			Assert.AreEqual(0, margin.ClickCount);
+			Assert.IsFalse(press.Handled);
+		}
+	}
+
+	private static MouseButtonEventArgs RaiseLeftButtonDown(UIElement margin)
+	{
+		var press = new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
+		{
+			RoutedEvent = UIElement.MouseLeftButtonDownEvent,
+		};
+
+		margin.RaiseEvent(press);
+
+		return press;
+	}
+
 	private sealed class MarkedIconMargin : LineStatusIconMarginBase
 	{
 		protected override IReadOnlyList<int> GetMarkedLineNumbers() => [1];
+	}
+
+	/// <summary>An icon margin that records the click action it receives and reports a configured result.</summary>
+	private sealed class PressRecordingMargin : LineStatusIconMarginBase
+	{
+		public bool Handles { get; init; }
+
+		public int ClickCount { get; private set; }
+
+		public int? ClickedLineNumber { get; private set; }
+
+		protected override IReadOnlyList<int> GetMarkedLineNumbers() => [1];
+
+		protected override bool OnIconClicked(VisualLine visualLine, Point position)
+		{
+			ClickCount++;
+			ClickedLineNumber = visualLine.FirstDocumentLine.LineNumber;
+
+			return Handles;
+		}
 	}
 }

@@ -65,6 +65,43 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
+	public async Task Notification_WithNullParameters_IsWrittenWithAnEmptyParamsArrayAndNoRequestId()
+	{
+		List<ScriptedStartupAttempt> attempts = [];
+
+		LanguageServerClientOptions options = s_defaultClientOptions with
+		{
+			SessionStartNotificationsFactory = (_, _) => [new SessionStartNotification("example/ping", parameters: null)],
+		};
+
+		using LanguageServerClient client = CreateScriptedStartupClient(attempts, options);
+
+		ScriptedStartupAttempt attempt = await CompleteScriptedStartupAsync(
+				startTask: client.EnsureStartedAsync(CancellationToken.None),
+				attempts,
+				attemptIndex: 0,
+				initializeResultJson: ReadyCapabilitiesJson
+			)
+			.ConfigureAwait(false);
+
+		await client.SendNotificationAsync("example/direct", parameters: null, CancellationToken.None).ConfigureAwait(false);
+
+		List<(string? Method, string BodyJson)> messages = await WaitForWrittenMethodAsync(attempt, "example/direct").ConfigureAwait(false);
+
+		// The session-start notification and the direct send share the frame: a notification has no id, and the absent parameters are written
+		// as the empty by-position array, which the JSON-RPC specification allows in place of a params object.
+		foreach (string method in new[] { "example/ping", "example/direct" })
+		{
+			using var frame = JsonDocument.Parse(messages.Single(message => message.Method == method).BodyJson);
+
+			Assert.AreEqual("2.0", frame.RootElement.GetProperty("jsonrpc").GetString());
+			Assert.IsFalse(frame.RootElement.TryGetProperty("id", out _), method);
+			Assert.AreEqual(JsonValueKind.Array, frame.RootElement.GetProperty("params").ValueKind, method);
+			Assert.AreEqual(0, frame.RootElement.GetProperty("params").GetArrayLength(), method);
+		}
+	}
+
+	[TestMethod]
 	public async Task EnsureStartedAsync_OnARestart_SendsTheSessionStartNotificationsAgain()
 	{
 		List<ScriptedStartupAttempt> attempts = [];

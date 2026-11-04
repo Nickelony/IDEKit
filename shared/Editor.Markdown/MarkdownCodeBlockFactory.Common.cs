@@ -212,11 +212,14 @@ internal static partial class MarkdownCodeBlockFactory
 		};
 	}
 
-	private static double GetEditorLineHeight(EditorControl editor)
-	{
-		double lineHeight = editor.TextArea.TextView.DefaultLineHeight;
-		return NumericValidation.IsFinitePositive(lineHeight) ? Math.Ceiling(lineHeight) : GetFallbackLineHeight(editor);
-	}
+	private static double GetEditorLineHeight(EditorControl editor) => GetEditorLineHeight(editor, editor.TextArea.TextView.DefaultLineHeight);
+
+	/// <summary>Rounds the line height that the text view reports up to a whole number, or measures the editor's font when the view reports none.</summary>
+	/// <param name="editor">The editor whose font the fallback measures.</param>
+	/// <param name="reportedLineHeight">The default line height of the editor's text view.</param>
+	/// <returns>The height of one text line in device-independent units, at least 1.</returns>
+	internal static double GetEditorLineHeight(EditorControl editor, double reportedLineHeight) =>
+		NumericValidation.IsFinitePositive(reportedLineHeight) ? Math.Ceiling(reportedLineHeight) : GetFallbackLineHeight(editor);
 
 	private static double MeasureEditorHeight(EditorControl editor, double width, double maxHeight)
 	{

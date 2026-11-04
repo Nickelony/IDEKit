@@ -6,8 +6,8 @@ namespace Nickelony.Lsp.Lua.Tests;
 
 /// <summary>
 /// Covers what only the Lua package decides: the language identifier, the display name in the failure reports,
-/// the profile the public factory creates, and the files it mirrors to the server. The framework behavior behind them is covered
-/// by the Provider suite.
+/// the profile the public factory creates, the capabilities and initialization options it adds to the shared baseline, and the files it
+/// mirrors to the server. The framework behavior behind them, such as the baseline capabilities, is covered by the Provider suite.
 /// </summary>
 [TestClass]
 public sealed class LuaLanguageServerProfileFactoryTests
@@ -32,6 +32,78 @@ public sealed class LuaLanguageServerProfileFactoryTests
 
 		Assert.IsTrue(profile.Hooks.IsConfigurationPath(Path.Combine(TestPaths.Root, ".luarc.json")));
 		Assert.IsFalse(profile.Hooks.IsConfigurationPath(Path.Combine(TestPaths.Root, "main.lua")));
+	}
+
+	[TestMethod]
+	public void Create_AdvertisesTheLuaCodeActionKindsAndNoPullDiagnostics()
+	{
+		JsonElement textDocument = BuildCapabilities(LuaLanguageServerProfileFactory.Create()).GetProperty("textDocument");
+
+		string?[] kinds =
+		[
+			.. textDocument
+				.GetProperty("codeAction")
+				.GetProperty("codeActionLiteralSupport")
+				.GetProperty("codeActionKind")
+				.GetProperty("valueSet")
+				.EnumerateArray()
+				.Select(kind => kind.GetString()),
+		];
+
+		// The kinds mirror the ones LuaLS itself serves, and LuaLS publishes its diagnostics, so the pull capability stays unadvertised.
+		Assert.AreSequenceEqual(["", "quickfix", "refactor.rewrite", "refactor.extract"], kinds);
+		Assert.IsFalse(textDocument.TryGetProperty("diagnostic", out _));
+	}
+
+	[TestMethod]
+	public void Create_AddsTheGlobalModifierToTheSharedSemanticTokenLegend()
+	{
+		JsonElement lua = BuildCapabilities(LuaLanguageServerProfileFactory.Create()).GetProperty("textDocument").GetProperty("semanticTokens");
+
+		JsonElement shared = JsonSerializer
+			.SerializeToElement(LanguageServerClientCapabilitiesBuilder.Build(LanguageServerClientCapabilitiesOptions.Default))
+			.GetProperty("textDocument")
+			.GetProperty("semanticTokens");
+
+		// The Lua legend is the shared legend, which the provider framework tests pin, plus the 'global' modifier that LuaLS declares.
+		Assert.AreEqual(shared.GetProperty("tokenTypes").GetRawText(), lua.GetProperty("tokenTypes").GetRawText());
+
+		Assert.AreSequenceEqual(
+			[.. shared.GetProperty("tokenModifiers").EnumerateArray().Select(modifier => modifier.GetString()), "global"],
+			[.. lua.GetProperty("tokenModifiers").EnumerateArray().Select(modifier => modifier.GetString())]
+		);
+	}
+
+	[TestMethod]
+	public void Create_DisablesTheInteractiveFlowsInTheInitializationOptions()
+	{
+		JsonElement options = JsonSerializer.SerializeToElement(LuaLanguageServerProfileFactory.Create().Hooks.BuildInitializationOptions());
+
+		// A library cannot answer LuaLS's interactive prompts, so trust stays client-disabled; and the client cannot serve LuaLS's
+		// configuration-modification or document-reveal flows, so those flags stay disabled too (LuaLS falls back to its own configuration
+		// handling).
+		Assert.IsFalse(options.GetProperty("changeConfiguration").GetBoolean());
+		Assert.IsFalse(options.GetProperty("viewDocument").GetBoolean());
+		Assert.IsFalse(options.GetProperty("trustByClient").GetBoolean());
+
+		// Semantic tokens are consumed from full responses; range requests stay disabled.
+		Assert.IsFalse(options.GetProperty("useSemanticByRange").GetBoolean());
+	}
+
+	[TestMethod]
+	public void Create_BuildsTheSettingsFromTheLuaOptions()
+	{
+		var luaOptions = new LuaLanguageServerOptions { RuntimeVersion = "LuaJIT" };
+
+		Assert.AreEqual(
+			JsonSerializer.SerializeToElement(SettingsBuilder.Build(LuaLanguageServerOptions.Default)).GetRawText(),
+			JsonSerializer.SerializeToElement(LuaLanguageServerProfileFactory.Create().Hooks.BuildSettings()).GetRawText()
+		);
+
+		Assert.AreEqual(
+			JsonSerializer.SerializeToElement(SettingsBuilder.Build(luaOptions)).GetRawText(),
+			JsonSerializer.SerializeToElement(LuaLanguageServerProfileFactory.Create(luaOptions).Hooks.BuildSettings()).GetRawText()
+		);
 	}
 
 	[TestMethod]
@@ -213,6 +285,9 @@ public sealed class LuaLanguageServerProfileFactoryTests
 			$"The stand-in server should have written the launch probe to {probePath}."
 		);
 	}
+
+	private static JsonElement BuildCapabilities(LanguageServerProfile profile) =>
+		JsonSerializer.SerializeToElement(LanguageServerClientCapabilitiesBuilder.Build(profile.ClientCapabilities));
 
 	/// <summary>Reads the launch probe the stand-in server writes, or <see langword="null"/> while it is missing or still being written.</summary>
 	private static string? ReadProbe(string probePath)

@@ -95,6 +95,11 @@ The policy for the category:
   window station (the default leg on a headless machine) reports the environment failure as inconclusive instead of
   a red test.
 - Every other exception still propagates, so a product regression cannot masquerade as a headless skip.
+- A test that needs the pointer position of a mouse event, which `GetPosition` reads from the cursor of the desktop
+  because a synthetic event carries none, moves the real cursor over the element with `TestCursor` (in the
+  `TestSupport` folder of the `Nickelony.CodeKit.Editor.Wpf.Tests` project), restores the cursor afterwards,
+  carries `[DoNotParallelize]` because the desktop has one pointer, and reports itself inconclusive when the window
+  does not receive the moved cursor.
 
 The KeyBindings WPF adapter suites (`Nickelony.Toolkit.KeyBindings.Wpf.Tests`) are outside this category on purpose. They
 construct `KeyEventArgs` over a stubbed `KeyboardDevice` and `PresentationSource` and never create an HWND.
@@ -145,8 +150,10 @@ The policy for the category:
 - Windows-only coverage is asserted from a Windows session; the release verification numbers include it.
 - The same OS condition gates the Windows-only `FileWatcherTests` cases in `FileWatching.Tests` (real
   `FileSystemWatcher` error raising) and the `FileSnapshotTrackerTests` cases that need a Windows path
-  identity, the pipe-descriptor and connection-limit cases of `Commands.Mcp.Tests`, and the sharing-mode retry cases of
-  `Documents.Tests`.
+  identity, the pipe-descriptor and connection-limit cases of `Commands.Mcp.Tests`, the sharing-mode retry cases of
+  `Documents.Tests`, and the permission cases of `DocumentStorePermissionTests`, which deny the current user access to a
+  file or folder inside the test's own temporary folder through an access-control rule, remove the rule in cleanup, and
+  report themselves inconclusive where the denial does not hold.
 - A non-Windows run reports the cases as excluded, so the gap is visible in the test count instead of being
   inferred. `docs/LanguageServerInternals.md` records the platform split for the lifetime guard.
 - A test that needs Windows carries the attribute and not an `Assert.Inconclusive` guard in its body, because the

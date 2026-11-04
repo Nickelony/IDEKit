@@ -132,6 +132,153 @@ public sealed partial class MarkdownRendererTests
 		Assert.IsFalse(step.IsPageStep);
 	}
 
+	// The operating system's setting that one notch scrolls one page reads as a negative lines-per-notch value, and a machine's own setting is
+	// not the test's to change, so these scenarios hand the wheel step to the scroll routine.
+	private const int PageScrollLinesPerNotch = -1;
+
+	[DataRow(-1.0, 1.0, DisplayName = "OneNotchDown")]
+	[DataRow(-0.5, 0.5, DisplayName = "HalfANotchDown")]
+	[DataRow(-2.0, 2.0, DisplayName = "TwoNotchesDown")]
+	[TestMethod]
+	public void ScrollByWheel_PageScrolling_MovesTheViewerByThePagesOfTheNotches(double notchesTowardTheEnd, double expectedPages)
+	{
+		ScrollViewer scrollViewer = ShowTallScrollViewer(out HostWindow window);
+
+		using (window)
+		{
+			int delta = (int)Math.Round(notchesTowardTheEnd * Mouse.MouseWheelDeltaForOneLine);
+
+			bool applied = MarkdownScrollChaining.ScrollByWheel(scrollViewer, delta, MarkdownScrollChaining.WheelStep.FromDelta(delta, PageScrollLinesPerNotch));
+
+			WpfTestHost.PumpDispatcher(scrollViewer.Dispatcher, DispatcherPriority.Background);
+
+			Assert.IsTrue(applied);
+			Assert.AreEqual(expectedPages * scrollViewer.ViewportHeight, scrollViewer.VerticalOffset, 0.5);
+		}
+	}
+
+	[TestMethod]
+	public void ScrollByWheel_PageScrollingTowardTheStart_MovesTheViewerBackOnePage()
+	{
+		ScrollViewer scrollViewer = ShowTallScrollViewer(out HostWindow window);
+
+		using (window)
+		{
+			scrollViewer.ScrollToVerticalOffset(2.0 * scrollViewer.ViewportHeight);
+			WpfTestHost.PumpDispatcher(scrollViewer.Dispatcher, DispatcherPriority.Background);
+
+			int delta = Mouse.MouseWheelDeltaForOneLine;
+
+			MarkdownScrollChaining.ScrollByWheel(scrollViewer, delta, MarkdownScrollChaining.WheelStep.FromDelta(delta, PageScrollLinesPerNotch));
+			WpfTestHost.PumpDispatcher(scrollViewer.Dispatcher, DispatcherPriority.Background);
+
+			Assert.AreEqual(scrollViewer.ViewportHeight, scrollViewer.VerticalOffset, 0.5);
+		}
+	}
+
+	[TestMethod]
+	public void ScrollByWheel_ThreeLinesPerNotch_MovesTheViewerByThreeLineUnits()
+	{
+		ScrollViewer scrollViewer = ShowTallScrollViewer(out HostWindow window);
+
+		using (window)
+		{
+			int delta = -Mouse.MouseWheelDeltaForOneLine;
+
+			MarkdownScrollChaining.ScrollByWheel(scrollViewer, delta, MarkdownScrollChaining.WheelStep.FromDelta(delta, linesPerNotch: 3));
+			WpfTestHost.PumpDispatcher(scrollViewer.Dispatcher, DispatcherPriority.Background);
+
+			// WPF's own wheel step: three lines of the 16-DIP line unit.
+			Assert.AreEqual(48.0, scrollViewer.VerticalOffset, 0.5);
+		}
+	}
+
+	[TestMethod]
+	public void ScrollByWheel_WheelScrollingDisabled_ScrollsNothingAndReportsTheWheelUnused()
+	{
+		ScrollViewer scrollViewer = ShowTallScrollViewer(out HostWindow window);
+
+		using (window)
+		{
+			int delta = -Mouse.MouseWheelDeltaForOneLine;
+
+			bool applied = MarkdownScrollChaining.ScrollByWheel(scrollViewer, delta, MarkdownScrollChaining.WheelStep.FromDelta(delta, linesPerNotch: 0));
+
+			WpfTestHost.PumpDispatcher(scrollViewer.Dispatcher, DispatcherPriority.Background);
+
+			Assert.IsFalse(applied);
+			Assert.AreEqual(0.0, scrollViewer.VerticalOffset);
+		}
+	}
+
+	[TestMethod]
+	public void ScrollEditorByWheel_PageScrolling_MovesTheCodeBlockByOnePagePerNotch()
+	{
+		(HostWindow window, FlowDocumentScrollViewer viewer, EditorControl editor, _) = CreateScrollableTooltipWithCodeBlock(
+			(FlowDocumentScrollViewer)CreateScrollableCodeBlockViewer()
+		);
+
+		using (window)
+		{
+			var scrollInfo = (IScrollInfo)editor.TextArea;
+
+			scrollInfo.SetVerticalOffset(0.0);
+			WpfTestHost.PumpDispatcher(viewer.Dispatcher, DispatcherPriority.Background);
+
+			Assert.IsGreaterThan(scrollInfo.ViewportHeight, scrollInfo.ExtentHeight - scrollInfo.ViewportHeight, "The block must be scrollable by more than a page.");
+
+			int delta = -Mouse.MouseWheelDeltaForOneLine;
+
+			bool scrolled = MarkdownScrollChaining.ScrollEditorByWheel(editor, delta, MarkdownScrollChaining.WheelStep.FromDelta(delta, PageScrollLinesPerNotch));
+
+			Assert.IsTrue(scrolled);
+			Assert.AreEqual(scrollInfo.ViewportHeight, scrollInfo.VerticalOffset, 0.5);
+		}
+	}
+
+	[TestMethod]
+	public void ScrollEditorByWheel_WheelScrollingDisabled_ScrollsNothingAndReportsTheWheelUnused()
+	{
+		(HostWindow window, FlowDocumentScrollViewer viewer, EditorControl editor, _) = CreateScrollableTooltipWithCodeBlock(
+			(FlowDocumentScrollViewer)CreateScrollableCodeBlockViewer()
+		);
+
+		using (window)
+		{
+			var scrollInfo = (IScrollInfo)editor.TextArea;
+
+			scrollInfo.SetVerticalOffset(0.0);
+			WpfTestHost.PumpDispatcher(viewer.Dispatcher, DispatcherPriority.Background);
+
+			int delta = -Mouse.MouseWheelDeltaForOneLine;
+
+			bool scrolled = MarkdownScrollChaining.ScrollEditorByWheel(editor, delta, MarkdownScrollChaining.WheelStep.FromDelta(delta, linesPerNotch: 0));
+
+			Assert.IsFalse(scrolled);
+			Assert.AreEqual(0.0, scrollInfo.VerticalOffset);
+		}
+	}
+
+	private static ScrollViewer ShowTallScrollViewer(out HostWindow window)
+	{
+		var scrollViewer = new ScrollViewer
+		{
+			Content = new Border { Height = 2000.0 },
+			Height = 200.0,
+			VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+			HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+		};
+
+		window = WpfTestHost.ShowInHostWindow(scrollViewer);
+
+		scrollViewer.UpdateLayout();
+		WpfTestHost.PumpDispatcher(scrollViewer.Dispatcher, DispatcherPriority.Background);
+
+		Assert.IsGreaterThan(scrollViewer.ViewportHeight, scrollViewer.ScrollableHeight, "The viewer must be scrollable by more than a page.");
+
+		return scrollViewer;
+	}
+
 	protected override IDisposable ShowInHostWindow(FrameworkElement content)
 	{
 		HostWindow window = WpfTestHost.ShowInHostWindow(content);
