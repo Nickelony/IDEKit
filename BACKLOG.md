@@ -813,16 +813,6 @@ enumeration, the existence checks and the watcher, and keep the local disk as th
 
 Done when a test lists, follows and opens files of an in-memory `IDocumentFileSystem`, and the default behavior is unchanged.
 
-### WS-55 - One watch supervisor for the quick-open file list
-**P3 · refactor**
-
-`RootFolderWatchSupervisor` starts a watcher per root, replaces one that failed and reconciles by walking the root again,
-which is the job of the public `FileWatchSupervisor`, with a different retry rule. Build the file list on
-`FileWatchSupervisor` with a reconcile that walks the root, or state on the type why the list needs its own retry on the
-next query.
-
-Done when the file list uses `FileWatchSupervisor` or the type states the reason, and the quick-pick tests pass.
-
 ### WS-56 - An editor-backed document view in each binding
 **P3 · feature**
 
@@ -1656,17 +1646,17 @@ init-only property of `QuickPickAcceptRequest` and of `FileOpenRequest` and not 
 Done when a presenter test in each binding presses Ctrl+Enter and the provider sees the flag, the sample opens the file in its second group,
 and a live drive of both sample heads does it.
 
-### CORE-27 - Quick-pick internals: group the session state, take the matcher through a seam and normalize one path
-**P4 · refactor**
+### CORE-27 - Let a host supply the matcher of the quick pick
+**P4 · feature**
 
-- `QuickPickPreviewer` and `QuickPickRecentTracker` sit at the root of the package beside its public types; move them
-  to a `Tracking/` folder, which S2 lets keep the namespace.
-- `QuickPickRanker` creates a `FuzzyMatcher` for each query; add an optional member of the quick pick's options that
-  supplies another matcher, and keep `FuzzyMatcher` as the default. Additive.
-- `FileQuickPickProvider` calls `Path.GetFullPath` on a rooted id itself; route it through `LocalPath.Normalize`, the one
-  home of path normalization, and keep its catch for an id that is not a path.
+`QuickPickRanker` creates a `FuzzyMatcher` for each query, and `FuzzyMatcher` is a sealed class, so the controller
+offers a host no way to rank by another matcher. Add an optional init-only member of `QuickPickControllerOptions`
+that supplies the matcher, and keep `FuzzyMatcher` as the default. The member needs a public contract for a matcher,
+since a factory that returns the sealed class can only return the same engine: an interface in
+`Nickelony.Toolkit.FuzzyMatching` that offers `IsEmpty`, `Score` and `TryMatch`, which `FuzzyMatcher` implements. The
+shape of that contract is a public design call, so it is settled before the member is added. Additive.
 
-Done when each item above is done, a test supplies a matcher and sees it ranked, and the quick-pick suites pass unchanged.
+Done when a test supplies a matcher and sees it ranked, and the quick-pick suites pass unchanged.
 
 ## Nickelony.Toolkit.KeyBindings
 

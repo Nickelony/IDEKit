@@ -356,6 +356,41 @@ public sealed class FileQuickPickProviderTests
 	}
 
 	[TestMethod]
+	public async Task GetItemsAsync_ADocumentIdWithDotSegments_IsTheSameFileAsItsNormalizedPath()
+	{
+		using var host = new FileListTestHost();
+		string path = host.Write("Sub/File.txt");
+
+		host.Write("other.txt");
+
+		string unnormalized = Path.Combine(host.Root, "Sub", "..", "Sub", "File.txt");
+
+		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () => [new OpenTabDescriptor("File.txt", unnormalized, false)]);
+		IReadOnlyList<QuickPickItem> items = await ItemsAsync(provider);
+
+		Assert.AreSequenceEqual(["File.txt", "other.txt"], items.Select(item => item.Label));
+		Assert.AreEqual(path, items[0].Key);
+		Assert.AreEqual("recent", items[0].Group!.Id);
+	}
+
+	[TestMethod]
+	public async Task GetItemsAsync_ADocumentIdThatIsAnAbsolutePathWithAnInvalidCharacter_StaysAsItIsAndMatchesNoFile()
+	{
+		using var host = new FileListTestHost();
+
+		host.Write("a.txt");
+
+		string invalid = Path.Combine(host.Root, "bad\0name.txt");
+
+		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () => [new OpenTabDescriptor("bad", invalid, false)]);
+		IReadOnlyList<QuickPickItem> items = await ItemsAsync(provider);
+
+		Assert.AreSequenceEqual(["bad\0name.txt", "a.txt"], items.Select(item => item.Label));
+		Assert.AreEqual(invalid, items[0].Key);
+		Assert.IsEmpty(host.Faults);
+	}
+
+	[TestMethod]
 	public async Task GetItemsAsync_TheCallbackOfTheOpenDocumentsThrows_IsReportedAndTheFilesStillList()
 	{
 		using var host = new FileListTestHost();

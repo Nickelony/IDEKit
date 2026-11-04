@@ -327,17 +327,6 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 		};
 	}
 
-	// A host id that is not a path, such as the synthetic id of an untitled document, stays as it is.
-	private static string Normalize(string id)
-	{
-		try
-		{
-			return Path.IsPathRooted(id) ? Path.GetFullPath(id) : id;
-		}
-		catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
-		{
-			// An id that is no valid path cannot match a file, so it stays as it is and matches nothing.
-			return id;
-		}
-	}
+	// A host id that is not a fully qualified local path, such as the synthetic id of an untitled document, stays as it is and matches nothing.
+	private static string Normalize(string id) => LocalPath.TryNormalize(id, out string normalized) ? normalized : id;
 }
