@@ -2,9 +2,11 @@
 
 Open work only, one entry per GitHub issue. The heading is the title, the bold line is the label set, the body is the issue.
 
-Every open entry is additive under the [evolution policy](docs/ArchitectureGuide.md#evolution-after-publication), so it can
-land in a minor release after publication. An entry whose work needs a breaking change lands before publication, or names
-the additive form, such as an overload, an init-only option or a sibling interface.
+No open entry needs a breaking change under the [evolution policy](docs/ArchitectureGuide.md#evolution-after-publication).
+Each entry adds public surface in an additive form, such as an overload, an init-only option, a default interface member or
+a sibling interface; or it fixes behavior that a document already states; or it touches tests, documents, samples, tooling
+or internals only. So each can land in a minor or patch release after publication. An entry whose work needs a breaking
+change lands before publication and is deleted then, or it is rewritten to name the additive form.
 
 ## Repository, packaging and process
 
@@ -26,12 +28,9 @@ Done when the `linux` job passes on a push and the guide states what a ninth rel
 **P3 · docs**
 
 `DocumentationReportTests` reports the runs past the AGENTS.md aims without failing. The runs left to work down
-are in these Markdown files: `docs/ClientGuide.md`, `docs/EditorGuide.md`, `docs/EditorUsageGuide.md`,
-`docs/KeyBindingContextDesign.md`, `docs/LuaGuide.md`, `docs/FuzzyMatchingGuide.md`, `docs/ProviderAuthoring.md`,
-`docs/ProviderGuide.md`, `docs/RoslynGuide.md`, `docs/RoslynProviderDesign.md`, `README.md`, `samples/README.md`,
-`tests/TestSupport/README.md`, `CONVENTIONS.md`, `REVIEWING.md` and `BACKLOG.md`; and in the `///` and `//`
-comments of the source files, the `shared/docs` fragments and one project file, which the detailed report lists
-per file.
+are in the Markdown files of `docs/`, the package READMEs, `README.md`, `samples/README.md`, `tests/TestSupport/README.md`,
+`CONVENTIONS.md`, `REVIEWING.md` and `BACKLOG.md`, and in the `///` and `//` comments of the source files, the
+`shared/docs` fragments, a project file and `Directory.Packages.props`, which the detailed report lists per file.
 
 Work them down in a dedicated pass, or when a doc is next touched: split a run where the split reads better, and
 move a fact to the guide that owns it. Never cut a fact to meet an aim. A member doc that restates its owning
@@ -77,8 +76,7 @@ Done when the feed holds one fresh package set built from the settled tree, and 
 
 Some members oscillate between `ZA0040` (a wrapped expression body wants a block) and `ZA0041` (a one-line
 block wants an expression body), because the block fits on one line where the expression body does not, so
-neither code fix is stable. `ConnectionState` and `NavigationLocation` hold some of them, and the build reports
-each.
+neither code fix is stable. The Stanza build reports each.
 
 Done when the build reports no `ZA0040` or `ZA0041`.
 
@@ -225,8 +223,8 @@ Done when each page above holds its sentence or section and the Repository guard
 **P4 · refactor**
 
 - `StoreTeardown` and `CoordinatorTeardown` write the same stop sequence, which `StopGate` can hold once.
-- `WorkspaceChangeForwarder` keeps an admission count, a drain and a deferred disposal for its own gate
-  (`ForwardingGateDisposals`) where a stop flag would do.
+- `WorkspaceChangeForwarder` admits its operations through a `StopGate`, and it still disposes its forwarding gate in a
+  continuation of the drain and counts the disposals for a test (`ForwardingGateDisposals`) where a stop flag would do.
 
 Done when `StopGate` holds the stop sequence that both teardowns write, the forwarder disposes its gate through a stop flag,
 and the teardown and forwarder suites pass unchanged.
@@ -240,9 +238,11 @@ and the teardown and forwarder suites pass unchanged.
 `workspace/applyEdit`. The client logs `telemetry/event` at debug level, does not handle `window/showDocument` (a
 server sees an unknown method), and ignores `client/registerCapability` and `client/unregisterCapability`, so a server that
 opens a document in the editor, a host that forwards telemetry and a server that registers a capability dynamically get
-nothing from the client. Add `ShowDocument` and `TelemetryEvent` hooks to the existing ones, with the same defaults
-(the logger for telemetry, a failure answer for show-document), as new init-only members of `LanguageServerClientHooks`
-and `LanguageServerFeatureProviderHooks`, plus an option to honor dynamic registration.
+nothing from the client. Add `ShowDocument` and `TelemetryEvent` hooks to the existing ones as new init-only members of
+`LanguageServerClientHooks` and `LanguageServerFeatureProviderHooks`, plus an init-only option to honor dynamic registration.
+Each turns on only when a host sets it, because `docs/ClientGuide.md` states today's answers: without `ShowDocument` the client
+advertises no `window.showDocument` support and a server still sees an unknown method, without `TelemetryEvent` the event goes to
+the logger at debug level, and without the option the `initialize` payload keeps `dynamicRegistration` false.
 
 Done when a host receives `window/showDocument` and `telemetry/event` through the hooks, and a registered capability reaches
 `NegotiatedCapabilities`, covered by client tests.
@@ -252,7 +252,9 @@ Done when a host receives `window/showDocument` and `telemetry/event` through th
 
 The folder set is fixed at construction and `workspace/didChangeWorkspaceFolders` is never sent. Add an
 explicit folder-change API that updates the snapshot and notifies the server, keeping the fixed-set mode
-documented. The provider must add and remove watch supervisors in the same change, because it creates watch
+documented. The members go on `LanguageServerClient` and `LanguageServerFeatureProvider`, and on `ILanguageServerClient`
+and `ILanguageServerFeatureProvider` only as default members or on a sibling interface, because hosts and fakes implement
+both interfaces. The provider must add and remove watch supervisors in the same change, because it creates watch
 supervisors and snapshots per construction-time root.
 
 Done when adding or removing a folder sends `workspace/didChangeWorkspaceFolders` and updates the watch
@@ -262,8 +264,9 @@ supervisors, covered by a client test.
 **P2 · feature**
 
 `workspace/configuration` answers every item from the single global settings snapshot, and the item model does
-not carry `scopeUri`. Add a resource-aware provider overload with the global snapshot as fallback and
-`scopeUri` preserved.
+not carry `scopeUri`. Add `ScopeUri` to the item as an init-only property, not a positional parameter, and a
+resource-aware settings provider as a new init-only property of `LanguageServerClientOptions`, with the global snapshot as
+fallback and `scopeUri` preserved.
 
 Done when a configuration item with a `scopeUri` is answered from that resource's settings, covered by a
 client test.
@@ -271,11 +274,11 @@ client test.
 ### CLIENT-4 - Protocol optional-member retention
 **P2 · feature**
 
-Not modeled yet: completion `labelDetails` and `insertTextMode`; the
-`codeAction/resolve` request (the client reads only the `resolveProvider` flag),
-`codeActionProvider.codeActionKinds`, `CodeActionContext.only` and `triggerKind`; and a typed document-change
-union. Each lands as a new member or a new type on top of the existing tolerant readers: the union is a set of
-new types beside `WorkspaceDocumentChangePayload`, which keeps its members. Decide model-versus-document per
+Not modeled yet: completion `labelDetails` and `insertTextMode`; a typed `codeAction/resolve` request (the provider
+sends it through the untyped send, and the client reads only the `resolveProvider` flag),
+`codeActionProvider.codeActionKinds` and `CodeActionContext.triggerKind`; and a typed document-change
+union. Each lands as a new init-only property or a new type on top of the existing tolerant readers, never as a positional
+parameter of a payload record: the union is a set of new types beside `WorkspaceDocumentChangePayload`, which keeps its members. Decide model-versus-document per
 field when a consumer needs it (LuaLS and the Roslyn language server are the supported servers today).
 
 Done when each field above is modeled as a new member or type, or is listed as unmodeled in the limitation
@@ -286,16 +289,18 @@ list of `docs/ClientGuide.md`.
 
 The payload stays closed to `locale`, `clientInfo`, `trace` and extra members. Add an
 `InitializeParametersProvider`-style hook plus optional `Locale`/`ClientInfo` options when a host needs them.
-`InitializeParamsBuilder` builds the `InitializeParams` record, so the hook joins it and the record gains the members.
+`InitializeParamsBuilder` builds the `InitializeParams` record, so the hook joins it and the record gains the members as
+init-only properties that the wire omits when unset. The hook and the options go on `LanguageServerClientOptions`.
 
 Done when a host can supply initialize parameters through a hook, covered by a client test.
 
 ### CLIENT-12 - Remaining host-flavored knobs
 **P3 · feature · trigger-gated**
 
-The watcher timing constants (250 ms, 2 s, 3 attempts and a 64 KiB buffer) are private to
-`FileWatcher` in the FileWatching package. Workspace folder display names are derived from the path, and
-the document version policy is internal and starts at 1. Promote each when a host needs it.
+The watcher timing constants are fixed in the FileWatching package: 250 ms and 2 s in `FileWatcher`, 3 attempts in
+`FileChangeDispatcher` and a 64 KiB buffer in `FileSystemWatcherSet`. Workspace folder display names are derived from the
+path, and the document version policy is internal and starts at 1. Promote each when a host needs it, through an options
+type or a constructor overload and never an optional parameter of an existing constructor.
 
 ### CLIENT-14 - Per-client path identity policy
 **P3 · feature · trigger-gated**
@@ -304,17 +309,19 @@ The provider compares document paths through `LanguageServerFeatureProviderOptio
 client keys its diagnostics payloads and normalizes its `initialize` roots with the path rules, which
 read their case default from the operating system once per process. `LocalPath.NormalizeRoots` and
 `LocalPathComparisonPolicy` already take an explicit policy, so the gap is a per-client policy that the client
-honors as the provider does. It lands when a multi-client or case-sensitive-volume host appears.
+honors as the provider does, as an init-only property of `LanguageServerClientOptions` that defaults to the platform
+policy. It lands when a multi-client or case-sensitive-volume host appears.
 
 ### CLIENT-15 - Client test debt
 **P4 · test · parked**
 
-The client suite has no tests for null-parameter notification framing or store-level concurrency. Most client
+No client test asserts the frame that a notification with null parameters is written as; the sends of
+`parameters: null` in the suite assert the method that was written and not the frame. Most client
 tests install a session through a white-box helper and reach the collaborators through the internal composition of
 the client (the connection state, the session supervisor, the server-message router and the start gate), which
 bypasses the public start path.
 
-Done when the client suite tests null-parameter notification framing and store-level concurrency, and the
+Done when a client test asserts the written frame of a null-parameter notification, and the
 tests that install a session by hand start through a scripted transport instead.
 
 ### CLIENT-16 - Diagnostics delivery measurement
@@ -337,23 +344,27 @@ modeled, and `IDocumentSynchronizationTarget.SaveDocument` carries the save to t
 answers edits that the host applies first. Each arrives as a default member of `IDocumentSynchronizationTarget` or on a
 sibling interface, so an existing implementer compiles unchanged.
 
-Done when a server that sets `openClose` to `false` receives no `didOpen` or `didClose`, and a host that reports a
-document about to be written sends `willSave` and applies the edits that `willSaveWaitUntil` answers, each covered by a
-client test.
+`docs/ClientGuide.md` states that the Provider sends `didOpen` and `didClose` even when `openClose` is `false`, so honoring
+the flag is an init-only option of `LanguageServerFeatureProviderOptions` whose default keeps sending them.
+
+Done when a provider with the option sends no `didOpen` or `didClose` to a server that sets `openClose` to `false` and one
+without it sends both, and a host that reports a document about to be written sends `willSave` and applies the edits that
+`willSaveWaitUntil` answers, each covered by a client test.
 
 ### CLIENT-25 - Semantic-token deltas
 **P3 · feature**
 
 Implement client-side delta-edit application for semantic tokens. The client never requests deltas today, so
-the request path and the capability surface for them come with it.
+the request path and the capability surface for them come with it, as init-only members and never as a positional parameter
+of `SemanticTokensFullPayload`.
 
 Done when the client requests semantic-token deltas and applies the returned edits, covered by a test.
 
 ### CLIENT-27 - Typed per-feature request facade
 **P3 · feature**
 
-Add a typed per-feature request facade on `LanguageServerClient` for the subset `Provider` uses and for a
-protocol-only host, as new members beside the untyped
+Add a typed per-feature request facade for the subset `Provider` uses and for a protocol-only host, as extension
+methods over `ILanguageServerClient`, so a fake or a decorator of the interface keeps working, beside the untyped
 `SendRequestAsync<TResult>(string method, object parameters, ...)`. The untyped path and the public
 `LspMethodNames` constants stay as the escape hatch for a request the facade does not model, as
 vscode-languageclient keeps `sendRequest(method, params)`.
@@ -364,23 +375,26 @@ Done when `Provider` sends its requests through the facade, covered by a client 
 ### CLIENT-28 - Split `WindowsJobObject`
 **P3 · platform**
 
-Move the internal `WindowsJobObject` out of the neutral `Client` package into a
-`Nickelony.Lsp.Client.Windows` (or shared platform) package. Client keeps its default kill-on-close
-guard on Windows, so the new package is an implementation detail that Client depends on, and a host sees the
-same guard without referencing it.
+Move the Windows job-object wrapper that the internal `WindowsJobObject` holds out of the neutral `Client` package into a
+`Nickelony.Lsp.Client.Windows` (or shared platform) package. The new package cannot reference Client, so it holds
+the wrapper without `IChildProcessLifetimeGuard`, and Client keeps that public interface and its Windows guard as a
+thin adapter over the wrapper. Client keeps its default kill-on-close guard on Windows, so the new package is an
+implementation detail that Client depends on, and a host sees the same guard and the same public surface without
+referencing it.
 
-Done when the Client package compiles without `WindowsJobObject`, the Windows-only type ships in a separate
+Done when the Client package compiles without the job-object wrapper, the Windows-only wrapper ships in a separate
 package that Client references, and the Windows default guard is unchanged, covered by the client suite.
 
 ### CLIENT-32 - `System.Text.Json` source generation
 **P3 · perf**
 
 Adopt source generation for the built-in payload types and converters (trimming/AOT + startup).
-`LspSerialization` builds every serializer option set of the protocol messages, so a generated context joins
-the options there.
+`LspSerialization` in `Nickelony.Lsp.Protocol` builds every serializer option set of the protocol messages, so a generated
+context joins the options there, chained before the reflection resolver, because `ForPayloads()` serves hosts that copy it
+for payloads of their own and the client sends anonymous objects through the untyped send.
 
-Done when the built-in payload types serialize through a source-generated `JsonSerializerContext`, covered by
-the client suite.
+Done when the built-in payload types serialize through a source-generated `JsonSerializerContext` and write the JSON they
+write today, a payload of a host's own type still serializes through the same options, covered by the protocol suite.
 
 ### CLIENT-36 - Non-Windows child-process lifetime guard
 **P3 · platform**
@@ -448,18 +462,18 @@ deferred close pending until a later release/open/close/trim touches the newest 
 close intent if a host reports it.
 
 Done when a test moves a document past the follow limit during one release, and its deferred close completes
-on a later release, open, close or trim.
+on a later request release or close, while an open or an idle trim clears the pending marker.
 
 ### PROVIDER-9 - Forwarder constructor bundling
-**P3 · refactor · trigger-gated**
+**P3 · refactor**
 
-`WorkspaceChangeForwarder` takes five constructor parameters and the public `FileWatcher` constructor six. Named
+`WorkspaceChangeForwarder` takes seven constructor parameters and the public `FileWatcher` constructor six. Named
 arguments keep call sites readable, so bundle a constructor's parameters into a context record only when a seventh
-parameter appears or a second consumer needs the same bundle. The forwarder is internal, so its constructor changes
-freely; `FileWatcher` keeps its six-parameter constructor and gains an overload that takes the record, which carries the
-seventh value.
+parameter appears or a second consumer needs the same bundle. The forwarder is past that point and internal, so its
+constructor changes freely and takes the record; `FileWatcher` keeps its six-parameter constructor and gains an overload
+that takes a record when a seventh value arrives.
 
-Done when a constructor past that point takes one context record and its suites pass.
+Done when the forwarder takes one context record and its suites pass.
 
 ### PROVIDER-13 - Generation fence for watch-supervisor snapshot captures
 **P3 · perf · trigger-gated**
@@ -485,9 +499,9 @@ package.
 ### PROVIDER-18 - Document-identity redesign
 **P3 · feature · trigger-gated**
 
-Document identity is the normalized absolute local path plus the platform case policy. Virtual/untitled/remote
-documents and case-sensitive volumes on case-insensitive hosts are unrepresentable. Trigger: the first host
-that needs one of those identities, or a case-policy incident. The work spans the `Lsp` packages (Client + Provider +
+Document identity is the normalized absolute local path plus one case policy, `LanguageServerFeatureProviderOptions.PathComparison`,
+which defaults to the platform's. Virtual/untitled/remote documents and a mix of case-sensitive and case-insensitive volumes under
+one provider are unrepresentable. Trigger: the first host that needs one of those identities, or a case-policy incident. The work spans the `Lsp` packages (Client + Provider +
 language packages), and the new identities come as new members and types beside the local-path identity, so a
 document identified by its local path keeps that identity and its behavior.
 
@@ -526,10 +540,10 @@ a same-length rewrite that changes only the middle of such a file can go unseen 
 A weaker comparison changes which rewrites a host sees, so the cheaper delta is an opt-in option of the tracker, taken
 through a new constructor overload, and the default keeps today's comparison.
 
-A timestamp-and-length comparison is sound only when the captured and applied entries stay comparable. An
-entry the apply path stored without a fingerprint compares unequal to a later full capture of unchanged
-content, which reports a spurious `didChangeWatchedFiles`. The delta must therefore keep the two kinds
-comparable, either by reusing verified hashes or by giving each path a capture generation
+A timestamp-and-length comparison is sound only when the captured and applied entries stay comparable. The apply path
+fingerprints its entries today, but under the option an entry it stored without a fingerprint would compare unequal to a
+later full capture of unchanged content, which reports a spurious `didChangeWatchedFiles`. The delta must therefore keep
+the two kinds comparable, either by reusing verified hashes or by giving each path a capture generation
 alongside its fingerprint.
 
 Done when the delta under the option compares timestamp and length for an entry without a fingerprint, and the default
@@ -573,12 +587,13 @@ Done when the watcher, semantic-token and disposal absence tests observe a signa
 ### PROVIDER-48 - The resolve flow and the priority ranking of the completion slice
 **P3 · refactor · trigger-gated**
 
-`CompletionProvider` is the only provider that sends a second request: `ResolveCompletionItemAsync` and its
-tracked-snapshot check are most of the file and use `RequestRunner` and `ProviderContext`, while the other providers use
-the pipeline only. `CompletionResponseParser` also ranks priorities (`ComputePriorityRanks`, `GetPrioritySortKey`).
+`CompletionProvider` and `CodeActionProvider` send a second request through `RequestRunner` and `ProviderContext`, while
+the other providers use the pipeline only. In `CompletionProvider`, `ResolveCompletionItemAsync` and its
+tracked-snapshot check are most of the file. `CompletionResponseParser` also ranks priorities (`ComputePriorityRanks`,
+`GetPrioritySortKey`).
 
-Move the resolve flow to a collaborator when a second resolve-like request appears, and the ranking to its own type
-when the parser next grows.
+Move the completion resolve flow to a collaborator, shared with the code-action resolve where the two overlap, and the
+ranking to its own type when the parser next grows.
 
 Done when the provider only answers the completion request and the parser only parses.
 
@@ -648,7 +663,7 @@ or `Nickelony.CodeKit.Documents.Views`.
   pass the client.
 - `DocumentOperationScheduler` writes the tail of each lane that `OperationLaneTracker` owns and asserts the shared lock
   in debug builds only; let the tracker change its lanes.
-- `StartupFailure` and `WorkspaceFileWatchFailure` in `Provider.Abstractions` validate their code, message and exception
+- `StartupFailure` and `WorkspaceFileWatchFailure` in `Provider.Abstractions` validate their code and message
   alike; share one internal helper, because a shared base type would break both public types.
 - `GlobalUsings.cs` of the provider holds namespaces that `RequestedDocumentNormalizer` and `FormattingProvider` repeat as
   local usings; drop the repeats, and state in S12 whether a file may repeat a global using.
@@ -673,10 +688,11 @@ Done when each suite and case above exists and fails with its guarded behavior r
 test as code, and the Lua package compares names under `LocalPathComparisonPolicy.ForCurrentPlatform` instead of the
 `PathComparison` of the provider's options. Add an optional init-only property of `LanguageServerProfile` that names the
 configuration files and takes the comparison from the provider, and keep the hook for a rule that code must decide.
-Additive.
+The Lua profile keeps its hook until a host with a non-default `PathComparison` needs the rule, because the options
+remarks document that the conventions of a language package follow the platform.
 
 Done when a profile with the declarative rule makes the client push its settings on a change of a named file under the
-comparison of the provider's options, and the Lua profile uses it.
+comparison of the provider's options, and a profile without it behaves as before.
 
 ## Nickelony.Lsp.Lua
 
@@ -686,7 +702,7 @@ comparison of the provider's options, and the Lua profile uses it.
 `WorkspaceEdit` (Nickelony.CodeKit.LanguageFeatures) represents text edits only, so a rename edit that carries
 file create, rename or delete operations is dropped whole. `docs/LuaGuide.md` lists the limitation, and code
 actions drop only the affected action. If a host needs resource operations end to end, extend the edit model
-with new members beside the text edits, and return such an edit only to a host that opts in, because a host
+with new init-only members beside the text edits, and return such an edit only to a host that opts in, because a host
 that applies only text edits would otherwise miss the file operations; without the option the edit is still
 dropped.
 
@@ -697,8 +713,10 @@ opts in, and is still dropped for one that does not, covered by a Lua test.
 **P3 · feature · trigger-gated**
 
 The default startup-failure messages of the provider and the `Unknown Lua diagnostic.` fallback are
-English strings authored by the library and surfaced through its events and diagnostics. Carry structured
-failure data (or host-supplied copy) when a host needs to localize or restyle them.
+English strings authored by the library and surfaced through its events and diagnostics. A host already supplies its
+own copy through the startup-failure message properties of the profile and `DiagnosticMappingPolicy.UnknownMessage`.
+What is missing is structured failure data: `StartupFailure` carries a code and one message. Add it as init-only members
+when a host needs to localize or restyle the text.
 
 ### LUA-16 - Align the Lua and Roslyn handshake builders and their tests
 **P4 · test hygiene**
@@ -739,8 +757,8 @@ them without it, and applying one changes the documents, covered by a Roslyn tes
 **P3 · feature**
 
 `FormattingOptions` carries the same options as the wire payload (`TabSize`, `InsertSpaces`). Adding LSP's
-`trimTrailingWhitespace`/`insertFinalNewline`/`trimFinalNewlines` needs the Client payload and a server that
-consumes them. They come as new init-only properties of `FormattingOptions` and `FormattingOptionsPayload`.
+`trimTrailingWhitespace`/`insertFinalNewline`/`trimFinalNewlines` needs the `FormattingOptionsPayload` of
+`Nickelony.Lsp.Protocol` and a server that consumes them. They come as new init-only properties of `FormattingOptions` and `FormattingOptionsPayload`.
 
 ### ABS-3 - Rename validation seam
 **P3 · feature**
@@ -772,10 +790,10 @@ Done when a measurement of the copy cost on a large document decides whether a s
 ### SERVER-1 - A language server over the editor contracts
 **P3 · feature**
 
-`Nickelony.Lsp.Server` references `Nickelony.Lsp.Protocol` and not `Nickelony.Lsp.Client`. It could implement the same
-`Nickelony.CodeKit.LanguageFeatures` contracts an in-process provider does, so one provider serves a host's editor and
-VS Code. The protocol converters were built for reading, and nothing tests their output, so a server that writes the
-messages needs that coverage first.
+A new package `Nickelony.Lsp.Server` would reference `Nickelony.Lsp.Protocol` and not `Nickelony.Lsp.Client`. It could
+implement the same `Nickelony.CodeKit.LanguageFeatures` contracts an in-process provider does, so one provider serves a
+host's editor and VS Code. The protocol converters were built for reading, so a server that writes the messages needs a
+test of the written JSON of each message type first.
 
 Done when a provider written against the contracts answers both an in-process editor and an LSP client over stdio, and
 tests write each message type that the server sends and compare the JSON.
@@ -821,12 +839,6 @@ in `tests/TestSupport/TestMeasurements.cs`.
 
 Done when the listed hot paths have benchmarks and no complexity probe remains in `TestMeasurements.cs`.
 
-### CORE-6 - Comment-spacing policy
-**P3 · feature · trigger-gated**
-
-`LineCommentPlanner` fixes the "+1 space / remove one space" convention. Add an `insertSpace`-style option (VS Code parity) only when a
-host needs non-default spacing; a model-only knob would be unproduced surface today.
-
 ### CORE-7 - Snapshot span access + resolver typing path
 **P3 · perf · measurement-gated**
 
@@ -867,7 +879,8 @@ documented. Revisit only if a host needs tokenizer-accurate scanning (the docs p
 Two processes saving one sidecar file are not coordinated. A save that finds the destination held open without
 sharing fails, and otherwise the last save wins. A lock file would coordinate editing across processes; defer
 it until a host asks for it. A lock file changes what a save writes and when it fails, so it is an opt-in
-`BookmarkSidecarStore` option whose default keeps today's saves.
+`BookmarkSidecarStore` option, a new constructor overload or an init-only property and not an optional parameter, whose
+default keeps today's saves.
 
 ### CORE-18 - Text `ReadOnlySpan<char>` identifier overload
 **P3 · perf · trigger-gated**
@@ -891,19 +904,21 @@ thread and rejects later posts the way the contract allows.
 The adapter from a WPF `Dispatcher` to `IUiDispatcher` ships inside the editor binding, so a host that takes
 `Nickelony.Toolkit.Commands` and `Nickelony.Toolkit.Commands.Mcp` but has no code editor writes its own. A level editor did, to put the
 handlers of an agent on its UI thread. Add one public adapter for WPF and one for Avalonia to a package that needs only
-`Nickelony.Toolkit.AsyncCoordination` and the toolkit, and let the editor bindings use it so the code lives once. Additive.
+`Nickelony.Toolkit.AsyncCoordination` and the toolkit, and let the editor bindings use it so the code lives once. The
+public `UiDispatcher` of each editor binding keeps its members and its package and delegates to the new adapter, because
+a removal or a move of a public type is breaking. Additive.
 
 Done when a test runs a command through a `CommandRunner` with each adapter on a thread that pumps its dispatcher, the handler runs
-on that thread, a posted callback keeps its priority, and the editor bindings carry no copy.
+on that thread, a posted callback keeps its priority, and the `UiDispatcher` of each editor binding holds no copy of the adapter.
 
 ## Nickelony.CodeKit.Documents, Nickelony.CodeKit.Documents.Views and Nickelony.Toolkit.QuickPick.Files
 
 ### WS-2 - Windows/macOS alias canonicalization
 **P3 · feature**
 
-8.3 short names, trailing dots or spaces, and NFC/NFD spellings still produce a second tracked document for one file. Documented as
-spelling-based identity with host responsibility for canonicalization; an optional alias normalization profile would ride a future
-path-policy seam.
+8.3 short names and NFC/NFD spellings still produce a second tracked document for one file, because the identity is the
+normalized spelling of the path, which `LocalPath` documents as keeping its casing and as not Unicode-normalized. An optional
+alias normalization profile would ride a future path-policy seam, off by default.
 
 ### WS-4 - Async local file-system I/O
 **P3 · perf · watch**
@@ -911,7 +926,10 @@ path-policy seam.
 `LocalDocumentFileSystem` uses synchronous `System.IO` probes (`File.Exists`, `Directory.Exists`,
 `File.Move`) inside task-returning members; on slow network shares this can block pool threads. Revisit when a
 host targets remote shares. `File.Move` has no async counterpart, so the pass moves the blocking calls off the
-caller's thread inside the same members, and the seam keeps its signatures and results.
+caller's thread inside the same members, and the seam keeps its signatures and results. The remarks of
+`MoveDirectoryAsync` and `DeleteDirectoryAsync` state that the returned task is already completed, so the pass is an
+opt-in init-only option of a new `LocalDocumentFileSystem` constructor overload, and the existing constructor keeps the
+synchronous behavior.
 
 ### WS-5 - Real permission-denied integration test
 **P3 · test**
@@ -927,8 +945,14 @@ Done when a CI job arranges a denied directory and the `AccessDenied` mapping te
 
 `SaveAsAsync` captures and hashes the source (and the destination for a second path) before
 `WriteReplacementAsync` encodes the content, so unencodable content pays two whole-file hashes before
-`InvalidEncoding`. Reorder only together with an encode-once refactor of the write path; the current order is
-pinned by `SaveAs_UnencodableContent_ReportsInvalidEncoding`.
+`InvalidEncoding`. A reorder changes which failure code a save-as reports when a stale source or an existing
+destination meets unencodable content, and neither the guide nor the code comments state a precedence; the order is
+pinned by `SaveAs_UnencodableContent_ReportsInvalidEncoding`. So keep the code that every combination reports today:
+encode once ahead of the captures and report an encode failure after them, or make the captures cheap with the metadata
+fast path of WS-30.
+
+Done when a save-as encodes its content once, and a test pins the code of each combination of stale source, existing
+destination and unencodable content as it is today.
 
 ### WS-11 - Store-level document defaults
 **P3 · feature**
@@ -950,7 +974,7 @@ on a sibling interface a file system opts into, so an existing implementer compi
 A `DocumentViewSynchronizationIssue` carries the failure a view reported, but a view blocked purely
 by state (pending edits or a conflict) reports no failure, so a host cannot distinguish the two blocking
 reasons without probing the view itself. A reason vocabulary would touch every reporting site, and the host
-owns the views. It would be a new member of the issue beside `Failure`, which keeps its meaning.
+owns the views. It would be a new init-only property of the issue beside `Failure`, which keeps its meaning.
 
 ### WS-24 - Per-view dispatch affinity
 **P3 · feature**
@@ -963,8 +987,8 @@ considered if such a host adopts the package.
 ### WS-26 - Remaining peer-copy allocations
 **P4 · perf**
 
-`ViewTracker.GetPeers` still copies for each phase of delete, directory delete and directory rename (blocking
-check, guard capture, sweep, report). Capture once per operation if a hot host profile shows it.
+`ViewTracker.GetPeers` still copies for each phase of a delete (blocking check, guard capture, sweep, report) and once
+per document of a directory delete and a directory rename. Capture once per operation if a hot host profile shows it.
 
 ### WS-29 - Async-capable view contract
 **P3 · feature**
@@ -1001,8 +1025,9 @@ Done when `ViewTracker` holds no attached-document state, and the attached-docum
 
 An edit that `WorkspaceEditApplier` applies to a document no view shows leaves the change in the store and nowhere a user
 sees it, so every host saves those documents itself, as the sample's `SampleDocuments.ApplyEditAsync` does. Add an
-option of `WorkspaceEditApplierOptions` that commits each unattached document the apply changed, and a member of
-`WorkspaceEditApplyResult` that lists the documents it committed, apart from the ones it changed. A committed document
+init-only option of `WorkspaceEditApplierOptions`, off by default, that commits each unattached document the apply changed,
+and an init-only property of `WorkspaceEditApplyResult`, which gains no positional parameter, that lists the documents it
+committed, apart from the ones it changed. A committed document
 is clean, so the host releases it through `IDocumentViewCoordinator.ReleaseAsync`, which takes the identity in the
 snapshot that the list carries.
 
@@ -1025,7 +1050,7 @@ sample folder.
 ### WS-51 - Honor `.gitignore` in the quick-open file list
 **P3 · feature**
 
-The file list leaves out the folders and files that `ExcludeGlobs` names and nothing else, so a folder that a repository ignores, such as
+The file list leaves out the folders and files that `ExcludeGlobs` names and the reparse points, and nothing else, so a folder that a repository ignores, such as
 `node_modules`, lists unless the host repeats its `.gitignore` as globs. Read the `.gitignore` files of the roots, the nested ones included,
 with their negation and directory-only patterns, behind an option that is off by default, and apply them in the walk and in the watcher
 reports. Additive.
@@ -1056,7 +1081,7 @@ logger behaves as before.
 ### WS-54 - The quick-open file list over `IDocumentFileSystem`
 **P3 · feature**
 
-The file list reads the local disk through `Directory.Enumerate` and a `FileWatcher`, while the document store reads through
+The file list reads the local disk through `FileSystemEnumerable`, `Directory.EnumerateFileSystemEntries` and a `FileWatcher`, while the document store reads through
 `IDocumentFileSystem`. A host with a virtual or remote file system lists nothing. `IDocumentFileSystem` has no enumeration or watch
 member and a host implements it, and `Nickelony.Toolkit.QuickPick.Files` may not reference `Nickelony.CodeKit.Documents`. So define
 enumeration and watching as interfaces in a package both can take, such as a `Toolkit` leaf, which a host's `IDocumentFileSystem`
@@ -1313,8 +1338,9 @@ the run model and the incremental repaint.
 **P3 · feature**
 
 `Editor.FindReplace` matches a `SearchQuery` over a string, and everything above that is host code: the samples'
-`SampleSearch` writes next and previous with wrap-around, the match highlights, the "n of m" counter and replace-current
-by hand. Its replace-all swaps the whole text, which drops anchors and bookmarks and leaves a coarse undo step.
+`SampleSearch` writes next and previous with wrap-around, the list of every match and replace-all by hand, and a host that
+wants match highlights in the editor, an "n of m" counter or replace-current writes those as well. Its replace-all goes
+through `ReplaceContent`, which applies one edit per changed run of lines and not one per match.
 
 - **Controller.** Add an engine-free find controller that holds the query, the scope (the document or the selection), the
   current match and the counter, and does next and previous with wrap, replace-current, and replace-all as one change of
@@ -1474,8 +1500,8 @@ Add the TextMate highlighting-registry seam when two isolated editor configurati
 
 `MarkdownRenderOptions` should expose the underline, cursor, and focusability of a rendered link (only its
 color is themable today), defaulting to today's values. `MarkdownFlowDocumentEmitter` hardcodes
-`TextDecorations.Underline` and `Cursors.Hand`/`Cursors.Arrow`, and derives `Focusable` from
-`AllowContentInteraction` alone.
+`TextDecorations.Underline` and `Cursors.Hand`/`Cursors.Arrow`, and `MarkdownRenderPlanner` sets the link's `IsFocusable`
+from `AllowContentInteraction` and the openable target only.
 
 Done when the link underline, cursor and focusability are `MarkdownRenderOptions` members, with today's values
 as the defaults.
@@ -1483,8 +1509,8 @@ as the defaults.
 ### EDITOR-60 - Lighter Markdown code-block presenter
 **P4 · perf · watch**
 
-`MarkdownCodeBlockFactory` instantiates a full AvalonEdit `TextEditor` per code block inside a non-virtualized
-`BlockUIContainer`; consider lazy materialization, which keeps the editor a host receives, or a lighter
+`MarkdownCodeBlockFactory` instantiates a full editor control (an AvalonEdit or AvaloniaEdit `TextEditor`) per code block,
+inside a non-virtualized `BlockUIContainer` on WPF and as a child of the panel on Avalonia; consider lazy materialization, which keeps the editor a host receives, or a lighter
 presenter, which changes it and is therefore an opt-in option whose default keeps the editor.
 
 ### EDITOR-62 - Diagnostics underline geometry options
@@ -1505,10 +1531,10 @@ Done when one documented palette type overrides the sample brushes of each visua
 ### EDITOR-67 - Expose Markdown block-layout geometry as theme members
 **P3 · feature**
 
-`MarkdownLayout` (the block measurements both emitters read) and `MarkdownCodeBlockFactory` hard-code the
+`MarkdownLayout` (the block measurements the planner hands to both emitters) hard-codes the
 corner radius, border, quote-bar thickness, list indent, and table/inline-code padding; surface the most
-opinionated ones on `MarkdownRenderTheme`, which both bindings share, so a host can restyle the content
-without forking the emitter.
+opinionated ones as init-only members of `MarkdownRenderTheme`, which both bindings share and whose defaults equal
+today's constants, so a host can restyle the content without forking the emitter.
 
 ### EDITOR-68 - Non-activating completion popup via a WPF `Popup`/`ToolTip` host
 **P3 · refactor**
@@ -1530,8 +1556,8 @@ Style, Weight, Stretch)` tuple if AvalonEdit ever returns fresh instances per pa
 ### EDITOR-72 - Completion window sizing by real measurement
 **P2 · refactor**
 
-The default values of `CompletionWindowOptions` (the horizontal chrome, the maximum height, and the icon and
-detail widths) size the completion window. Measuring the real item containers (or size-to-content) would let
+The default values of `CompletionWindowOptions` (the horizontal chrome, the maximum height, the icon width and
+the detail spacing) size the completion window. Measuring the real item containers (or size-to-content) would let
 template, font and DPI changes adapt without a constant change, but it would replace the public
 `CompletionWindowOptions` defaults, so it is an opt-in sizing mode beside today's. The current sizing
 (`CompletionWindowSizing.MeasureRequiredWidth`) is a template-profile policy with replacement seams, and it
@@ -1596,8 +1622,9 @@ A `TextSegment` is allocated per probe; reuse one or probe without materializing
 The Avalonia binding builds no tooltip pipeline, because AvaloniaEdit's completion window publishes no tooltip member; the window shows an item's
 `Description` in its own tooltip, so an Avalonia host sees a Markdown documentation as raw text. When the engine
 exposes one, add to the Avalonia binding what the WPF binding declares for it, so that the Markdown renders there too: `CompletionTooltipPresenter`, `CompletionTooltipTheme`,
-`CompletionTooltipResolver`, the `TooltipTheme` option, the `ConfigureTooltip`, `ResolveDescriptionAsync` and `BuildMarkdownContent` hooks, and
-`CompletionPresenter.IsTooltipSupported`, and drop their rows from the parity allow-list. The presenter shows a Markdown documentation of the
+`CompletionTooltipResolver`, the `TooltipTheme` and `TooltipResolveDelay` options, the `ConfigureTooltip`, `ResolveDescriptionAsync` and
+`BuildMarkdownContent` hooks, and `CompletionPresenter.IsTooltipSupported`, `CancelTooltipUpdate()` and `TooltipTheme`, and drop their
+rows from the parity allow-list. The presenter shows a Markdown documentation of the
 default adapter as the element that `BuildMarkdownContent` builds, as the WPF presenter does, and it does so in the selection change that
 follows the engine's own handler, so the raw Markdown is never drawn. Without a `ResolveDescriptionAsync` hook it also resolves the selected
 item of the default adapter through the item's own resolve callback, and it builds the element once per documentation. The `CompletionPresenter` engine halves already
@@ -1651,10 +1678,11 @@ closes once the pointer leaves both, and a test pins each default.
 **P4 · refactor**
 
 - `LineStatusInvalidationGate` is described as owning the change-source subscription and the coalesced invalidation state
-  machine, which K6 reads as two jobs; split the subscription from the state machine, or describe the one job.
+  machine, which K6 reads as two jobs; split the subscription from the state machine into internal collaborators that the
+  public gate keeps delegating to, or describe the one job. The gate keeps its public members.
 - `LineStatusMarginBase.GetEffectiveMarginWidth` reads `GetArrangedWidth()` twice; read it once into a local.
-- `DiagnosticsGeometrySeam` carries the squiggle geometry across the bindings, while `BookmarkMargin` in both bindings and
-  the Avalonia `CodeActionMargin` each build their own icon geometry in a private `CreateIconGeometry`; take the icon
+- `DiagnosticsGeometrySeam` carries the squiggle geometry across the bindings, while `BookmarkMargin` and `CodeActionMargin`
+  in both bindings each build their own icon geometry in a private `CreateIconGeometry`; take the icon
   geometry through a seam too, or say why each stays.
 
 Done when each item above is done, the binding parity guards pass, and the line-status suites pass unchanged.
@@ -1662,7 +1690,7 @@ Done when each item above is done, the binding parity guards pass, and the line-
 ### EDITOR-143 - The sample host: split the workbench and name its types for their concepts
 **P4 · refactor**
 
-- `SampleWorkbench` is one very large file beside a partial for the agent commands; split the rest by the contract it
+- `SampleWorkbench` is one very large file beside partials for the agent commands and the queries; split the rest by the contract it
   serves, as C10 says.
 - `SampleDocumentView`, `SampleMarkdownPreview` and `SampleTrashFileSystem` implement library contracts, so N4 names each
   for its concept.
@@ -1678,7 +1706,8 @@ Done when each item above is done and the sample suites pass unchanged.
 **P4 · feature**
 
 `MarkdownDocumentModelBuilder` uses the literal `image` as the text of an image that has no URL, so a host cannot localize
-or restyle it. Add an init-only member of the render options that holds the text and defaults to `image`. Additive.
+or restyle it. Add an init-only member of the render options that holds the text and defaults to `image`, and an overload
+of the public `MarkdownDocumentModelBuilder.Build` that takes it. Additive.
 
 Done when a test renders an image with no URL under the default and under the option.
 
@@ -1746,7 +1775,9 @@ read-only contract must stay intact.
 **P3 · perf**
 
 Grouped outlines materialize group children twice (the builder fills a `List` and `DocumentSymbol` copies it
-into a read-only snapshot). An internal ownership-taking path would remove one array copy per group.
+into a read-only snapshot). An ownership-taking overload or constructor would remove one array copy per group. It has to be
+public, because the builder is in `LanguageFeatures.Controllers`, `DocumentSymbol` is in `LanguageFeatures`, and
+`InternalsVisibleTo` names test assemblies only.
 
 ### INTEL-12 - `CompletionItemKind.FromIdentifier` allocation
 **P3 · perf · measurement-gated**
@@ -1758,7 +1789,7 @@ intern non-well-known results if profiling justifies it.
 **P3 · refactor**
 
 The expander is a deliberately bounded, tolerant subset, pinned by corpus tests. Reusing an established parser
-(or extending the subset to mirrors and variable resolution) lands only when a host needs more than the
+(or extending the subset to variables and transforms) lands only when a host needs more than the
 documented grammar. A construct outside the subset expands literally today, so a wider grammar is an opt-in
 overload of `Expand` whose existing form keeps the documented subset.
 
@@ -1781,7 +1812,11 @@ Done when a snapshot-typed `CompletionRequest` overload exists and the string ov
 Add `CompletionContext.FromIdentifier`, the parse counterpart of `CompletionItemKind.FromIdentifier`, as a new
 static member.
 
-Done when a test parses each known trigger name through `FromIdentifier` and gets the same trigger back.
+`ForCharacter` is the only way to make a trigger-character context, because the character is part of its equality, so
+`FromIdentifier` refuses the reserved name `TriggerCharacter` as `CreateCustom` does.
+
+Done when a test parses `Invoked` and a custom identifier through `FromIdentifier` and gets an equal context back, and the
+reserved `TriggerCharacter` is refused.
 
 ### INTEL-21 - Optional fuzzy completion scoring
 **P3 · feature**
@@ -1812,8 +1847,8 @@ no tabstop navigation, because the snippet path runs only while the adjusted tex
 the placeholder ranges describe the text the hook received (the Snippet commits section of the
 language-features guide). A host that indents the continuation lines of a multi-line snippet there loses the
 tabstops of every such snippet. Let a `CompletionInsertion` carry the placeholders remapped to the adjusted text,
-so a host that rewrites the text keeps the navigation. Additive: an insertion without placeholders keeps the
-current rule.
+as an init-only property of the positional record struct and not as a third positional parameter, so a host that rewrites
+the text keeps the navigation. Additive: an insertion without placeholders keeps the current rule.
 
 Done when an `AdjustInsertion` that indents a multi-line snippet and returns the remapped placeholders commits a
 snippet whose tabstops Tab steps through, covered by a test in both bindings.
@@ -1872,10 +1907,11 @@ and a live drive of both sample heads shows both.
 ### INTEL-33 - Tags and the deprecated flag of workspace symbols
 **P3 · feature**
 
-The client capability for `workspace/symbol` advertises no `tagSupport`, `WorkspaceSymbol` carries no tags, and the quick pick draws no
-deprecated symbol struck through, as VS Code does. Advertise `tagSupport` with `SymbolTag.Deprecated`, read the tags and the `deprecated`
-flag of `SymbolInformation` into a `bool IsDeprecated` of `WorkspaceSymbol`, and strike the label through in both quick-pick windows through
-a flag of `QuickPickItem`. Additive.
+The client capability for `workspace/symbol` advertises no `tagSupport`, `WorkspaceSymbolPayload` parses `Tags` but nothing maps them and it
+has no `deprecated` member, `WorkspaceSymbol` carries no tags, and the quick pick draws no deprecated symbol struck through, as VS Code
+does. Advertise `tagSupport` with `SymbolTag.Deprecated`, add the `deprecated` flag of `SymbolInformation` to the payload, read both into
+an init-only `bool IsDeprecated` of `WorkspaceSymbol`, and strike the label through in both quick-pick windows through an init-only flag
+of `QuickPickItem`. Additive.
 
 Done when a test lists a deprecated symbol from a captured Roslyn answer for a method that carries `[Obsolete]`, the item carries the flag,
 and the window of each binding draws the label struck through.
@@ -1897,7 +1933,10 @@ quick-pick tests keep passing over it.
 A workspace search starts a stopped server and waits for its initialization, but Roslyn answers `workspace/symbol`
 with an empty list until it has loaded its projects, so the first search shows "No matching workspace symbols" for
 several seconds and finds the symbol only after another keystroke. Show the quick pick's busy state while the server
-reports work-done progress for its load, and ask again when that progress ends. Additive.
+reports work-done progress for its load, and ask again when that progress ends. The provider side is a sibling interface of
+`IWorkspaceSymbolProvider` that `LanguageServerFeatureProvider` also implements and the quick-pick provider reads with a type
+test, so a provider without it keeps the single ask, and `GetWorkspaceSymbolsAsync` keeps the answer its remarks document.
+Additive.
 
 Done when a fake server that reports load progress and answers empty until it ends makes the `#` mode show busy, then
 the symbols without another keystroke, and a drive against Roslyn shows the same.
@@ -1906,8 +1945,9 @@ the symbols without another keystroke, and a drive against Roslyn shows the same
 **P4 · refactor**
 
 `CompletionSnippetBuilder` decides which placeholders are separate and which occurrence is each index's target, and these
-engine-free decisions compile in shared binding source once per engine. Move them into a planner under
-`Controllers.Completion.Snippets`, so a binding only emits the engine's snippet elements from the plan.
+engine-free decisions compile in shared binding source once per engine. Move them into a public planner under
+`Controllers.Completion.Snippets`, public because the bindings are other assemblies and `InternalsVisibleTo` names test
+assemblies only, so a binding only emits the engine's snippet elements from the plan.
 
 Done when the planner is tested once in `LanguageFeatures.Controllers.Tests` and the builder only emits elements.
 
@@ -1941,11 +1981,10 @@ requests for every announced character.
   `CompletionController.HandleCharacterTyped` holds the same kind of decision for completion; add `HandleCharacterTyped` to
   `SignatureHelpController`, so a binding only forwards the engine event. Additive.
 - `HoverControllerFactory` copies `HoverControllerHooks` member by member to add the context version; give the hooks type
-  an internal copy method that the factory calls.
+  a public copy method that the factory calls, because the factory is in the binding assemblies and `InternalsVisibleTo`
+  names test assemblies only.
 - A host builds `HoverDecision` from five properties by hand, as `SampleHover.BuildDecision` does; add a factory for the
   common case of asking the provider at an offset with the diagnostic as the fallback. Additive.
-- `HoverPointerOptions.RestDelay` is read once, when the factory creates the pointer source; read it at each rest, or say
-  that a change after creation has no effect.
 
 Done when each item above is done, a test pins the typed-character decision of the signature-help controller without an
 editor, and the hover and signature-help suites pass unchanged.
@@ -1957,7 +1996,9 @@ editor, and the hover and signature-help suites pass unchanged.
 
 The quick open of VS Code opens a result beside the current editor with Ctrl+Enter. `QuickPickAcceptRequest` carries the item and the typed
 text, and the controller and the presenter know one way to accept, so a host cannot tell the two apart. Add an accept flag that the presenter
-sets from Ctrl+Enter and the request carries to the provider, and let the files provider pass it to the open callback. Additive.
+sets from Ctrl+Enter and the request carries to the provider, and let the files provider pass it to the open callback. The flag is an
+init-only property of `QuickPickAcceptRequest` and of `FileOpenRequest` and not a constructor parameter, and the controller gains an
+`AcceptAsync` overload that takes it. Additive.
 
 Done when a presenter test in each binding presses Ctrl+Enter and the provider sees the flag, the sample opens the file in its second group,
 and a live drive of both sample heads does it.
@@ -1981,7 +2022,7 @@ Done when each item above is done, a test supplies a matcher and sees it ranked,
 
 The rebuild is private, so a host that watches its settings document must reconstruct the service (losing `BindingsChanged` subscribers) or
 replay `ResetAll`-plus-`Apply`. Add a `Reload()` that re-reads `IKeyBindingOverrideStore.Load()`, validates, publishes atomically and
-raises the event.
+raises the event. It goes on `KeyBindingService`, and on `IKeyBindingService`, which hosts implement, only as a default member.
 
 Done when `Reload()` re-reads the store, publishes atomically and raises `BindingsChanged`, covered by a test.
 
@@ -1989,7 +2030,8 @@ Done when `Reload()` re-reads the store, publishes atomically and raises `Bindin
 **P3 · feature**
 
 `Apply` replaces the whole binding set, so "add one shortcut" and "remove one shortcut" are read-modify-write in the host. Add
-`AddBinding`/`RemoveBinding` helpers (or a diff-accepting overload) once a remap UI needs them.
+`AddBinding`/`RemoveBinding` helpers (or a diff-accepting overload) once a remap UI needs them, as extension methods over
+`IKeyBindingService` or members of `KeyBindingService`, and on the interface only as default members.
 
 ### KEYS-5 - WPF keystroke capture helper
 **P3 · feature**
@@ -2001,13 +2043,15 @@ WPF helper or a documented recipe when the first remap surface is built.
 **P3 · feature**
 
 A remap surface cannot name the command that owns a colliding chord from the outcome alone. This is fixable additively (a richer `Validate`
-overload returning a record, or an `out` owner parameter), so it is no breaking-change risk and waits for the remap UI.
+overload returning a record, or an `out` owner parameter, on `KeyBindingService` and as a default member of
+`IKeyBindingService`), so it is no breaking-change risk and waits for the remap UI.
 
 ### KEYS-12 - Host-supplied typed-text alias set
 **P3 · feature**
 
-`KeyStroke.TryParse` / `KeyChord.TryParse` accept a fixed alias set (`win`, `cmd`, `command`, `super`, `windows`, `meta`); allow a host to
-add or remove aliases without a package change once a shortcut editor needs it.
+`KeyStroke.TryParse` / `KeyChord.TryParse` accept a fixed set of modifier names, among them the aliases of the Meta key (`win`, `cmd`,
+`command`, `super`, `windows`, `meta`); allow a host to add or remove aliases without a package change once a shortcut editor needs
+it, through a new overload or an options type and never an optional parameter of the existing methods.
 
 ### KEYS-13 - Prefix-lookup trie for very large catalogs
 **P4 · perf**
@@ -2018,8 +2062,7 @@ proposed binding; a trie would make it O(key length). Measure before changing.
 ### KEYS-17 - Allocation-free dispatch
 **P4 · perf**
 
-`KeyBindingDispatcher.Dispatch` builds a `KeyChord` for every stroke. The `KeyChord` constructor validates the
-strokes for repeats in O(n^2) and copies them, and the pending-chord repeat check is an O(n) `Contains`.
+`KeyBindingDispatcher.Dispatch` builds a `KeyChord` for every stroke, and the `KeyChord` constructor copies the strokes.
 Measure before changing a path this small.
 
 ### KEYS-18 - A lighter `Validate` dry run
@@ -2049,8 +2092,8 @@ Done when a benchmark project measures the per-stroke allocation of `Dispatch` a
 **P3 · feature**
 
 A host that wants a routing policy other than `KeyBindingDispatcherChain` cannot read
-`KeyBindingDispatcher.PendingContext` (it is `internal`); expose it (or a chain-friendly accessor) when a host needs a different
-policy.
+`KeyBindingDispatcher.PendingContext` (it is `internal`); expose it (or a chain-friendly accessor) on the sealed class when a host
+needs a different policy, and on `IKeyBindingDispatcher` only as a default member.
 
 ### KEYS-29 - A `when`-expression subset (or several bindings per `(context, chord)`)
 **P3 · feature**
@@ -2062,7 +2105,9 @@ conditions; `docs/KeyBindingContextDesign.md` records the rejected alternatives.
 **P3 · feature**
 
 `Apply` writes an override entry and raises `BindingsChanged` even when the proposed set equals the current bindings, so a host feeding a
-binding loop thrashes the settings document; add an option/overload that skips the store call when the candidate set is unchanged.
+binding loop thrashes the settings document, and `IKeyBindingService` documents that behavior; add an init-only option of
+`KeyBindingServiceOptions`, or an overload, that skips the store call when the candidate set is unchanged, and keep today's
+behavior by default.
 
 Done when `Apply` with the option set does not raise `BindingsChanged` for an unchanged binding set, covered
 by a test.
@@ -2093,7 +2138,7 @@ it without a box. Measure a hot caller first.
 
 `KeyBindingMapBuilder.Build` indexes the override entries, resolves the bindings of each command, claims the chords and
 checks the prefix relations in one long method. Split it into steps that each read as one sentence (K6) and that a test can
-reach one at a time, as `FindShadowedAlwaysActiveCommands` already is.
+reach one at a time, as the separate step `FindShadowedAlwaysActiveCommands` is, which stays private and unreached by a test today.
 
 Done when no step of the build needs a screen to read and `KeyBindingMapBuilderTests` pass unchanged.
 
@@ -2116,8 +2161,8 @@ is unchanged, covered by a test on Windows.
 The runner captures each stream as text and returns it once the process has exited, and
 `ProcessRunnerOptions.MaxCapturedCharactersPerStream` cuts what a run reports, so a host cannot read the output of a
 long run while it runs and cannot see what the bound discarded. Add a streaming or callback seam when a host runs tools
-with unpredictable output volume. A streaming seam changes what a run does, so it is an opt-in option, and a run that
-does not set it captures as before.
+with unpredictable output volume. A streaming seam changes what a run does, so it is an opt-in init-only member of
+`ProcessRunRequest` or `ProcessRunnerOptions`, and a run that does not set it captures as before.
 
 Done when a host that opts in can read output while the process runs, and a run without the option captures as
 before, covered by a test.
@@ -2195,13 +2240,13 @@ The view-model tests mock the service, so they cannot see any of this. The port 
 - Report a missing key, and ship a key check that compares the keys in use against the files. A throwaway check took
   about 60 lines.
 - Use class names as written, trimming only `ViewModel`, and drop the suffix rule that caused the defect.
-- Replace the 57 `WithKeysFor(this)` calls with a scope taken from the type, as `IStringLocalizer<T>` does, and
+- Replace the 50 `WithKeysFor(this)` calls with a scope taken from the type, as `IStringLocalizer<T>` does, and
   implement that interface. `WithKeysFor` changes its own instance today, which is safe only because the service is
   transient.
 - Honor the `~` rule in `LocalizationService`, which its interface documents and its code ignores.
 - Take from the host what `Localizer` hard-codes: the five preloaded file names, the folder beside the executing
   assembly, and the suffixes.
-- Turn the singleton with a private constructor into an instance, with a default that the markup extension reads.
+- Turn the `Lazy` singleton (`Localizer.Instance`) into an instance, with a default that the markup extension reads.
 - Flatten the JSON into a dictionary at load, which removes the lock and the file reads inside an indexer getter.
 - Add a fallback language, with standard tags such as `pt-BR` falling back to `pt` and `en`, in place of `EN`.
 - Report a broken file, which `LoadJsonFile` swallows.
@@ -2320,10 +2365,11 @@ of the sample's agent catalog leaves a failure only in the status line.
 
 Generate Lua bindings for the commands of a catalog, and add a `run_script` tool to the bridge so an agent can batch
 edits in one call. It changes no command: a script runs each command through the runner. Tomb Editor has no Lua
-runtime in any project file today.
+runtime in any project file today. `docs/CommandsGuide.md` states that the bridge offers three tools, so the fourth
+tool is an init-only option of `CommandMcpServerOptions` that is off by default.
 
 Done when a test runs a script that calls two commands of a catalog through the runner and returns the answer of the
-second, and each of the two calls raises `Ran`.
+second, and each of the two calls raises `Ran`, and a bridge without the option lists its three tools as before.
 
 ### AGENT-8 - The answer of a command, and several commands, in one description
 **P3 · feature**
@@ -2331,7 +2377,7 @@ second, and each of the two calls raises `Ran`.
 `describe_command` returns the schema of the arguments and nothing about the answer, so an agent learns the shape of a
 result only by running the command, and it reads ten commands in ten calls. Add a `ResultSchema` to `CommandDescriptor`,
 generated from the result type as `ParameterSchema` is, with a `result` member in the `describe_command` answer, and let
-the tool take several ids. Additive.
+the tool take several ids beside the single `id`, which stays valid. Additive.
 
 Done when a test describes a typed command and reads a `result` schema that matches the type, a command without a
 result has no `result` member, and a call with two ids answers both, with an unknown id answering `NotFound` and not
@@ -2376,11 +2422,11 @@ reflection overload produces for the same type.
 
 An MCP client approves a tool as a whole, so a host cannot let an agent run a `Query` without letting it run an
 `Action`: both go through `run_command`. A separate read-only `query_command` tool, annotated as read-only, would allow
-the first apart from the second. It changes the fixed set of three tools that the bridge offers, so the owner decides
-it.
+the first apart from the second. It changes the fixed set of three tools that `docs/CommandsGuide.md` states, so the
+tool is an init-only option of `CommandMcpServerOptions` that is off by default, and the owner decides whether to build it.
 
 Done when the owner has decided; if the tool is added, an MCP client test lists it as read-only, runs a `Query`
-through it, and sees an `Action` refused.
+through it, sees an `Action` refused, and a bridge without the option lists its three tools as before.
 
 ### AGENT-14 - Progress of a long-running command
 **P3 · feature**
@@ -2400,8 +2446,10 @@ A run that sends a member the arguments record lacks ends as `InvalidArguments` 
 That text names the .NET type of the host, such as `TombEditor.Features.LevelBuilding.ListItemsArguments`, and
 says nothing of the members the command takes. An agent that guesses a name, as `name` for `filter`, cannot fix
 the call from it, and one of them gave up instead of describing the command. Rewrite the message for an unknown
-member so that it says the command has no such argument and lists the names it takes, and leave the type out.
-Additive.
+member so that it says the command has no such argument and lists the names it takes (read from its `ParameterSchema`), and
+leave the type out. `docs/CommandsGuide.md` states that the runner's message after the field name is the wording of the
+serializer, so the rewrite is the text of the bridge answer, whose first word of an error stays, and the `Message` of
+`CommandRunResult` keeps the serializer's wording. Additive.
 
-Done when a test sends an unknown member to a command that takes three arguments and reads a message that names each
-of them and no type.
+Done when a bridge test sends an unknown member to a command that takes three arguments and reads an answer that names
+each of them and no type, while the `Message` of the runner's result keeps the serializer's wording.

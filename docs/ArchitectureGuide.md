@@ -429,8 +429,8 @@ additive ones, and a patch version holds the fixes that the table classes as a p
 - **Retirement.** A member leaves the surface in two steps: a minor release marks it `[Obsolete]` and names its
   replacement, and the next major release deletes it.
 
-Every entry of [BACKLOG.md](https://github.com/Nickelony/Toolkit/blob/main/BACKLOG.md) is additive by
-this table.
+No entry of [BACKLOG.md](https://github.com/Nickelony/Toolkit/blob/main/BACKLOG.md) is breaking by this table: each
+entry is additive, fixes behavior that a document states, or touches no public surface.
 
 Every package targets `net8.0`, and the WPF packages target `net8.0-windows`. An application on a later .NET
 consumes them unchanged. No package targets `netstandard2.0`, because the code relies on the
