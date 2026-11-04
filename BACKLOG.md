@@ -2088,15 +2088,6 @@ Carry the previous snapshot's texts forward and recompute only the changed comma
 the struct on every call. Store the list view in the published map when the map is built, so each call returns
 it without a box. Measure a hot caller first.
 
-### KEYS-47 - Tell the sample user when `keybindings.json` is rejected
-**P3 · feature**
-
-The samples start with the default bindings when the key-binding service rejects `keybindings.json`, and log it to an
-`ILogger` that neither sample host passes, so the user sees nothing, and the first rebinding overwrites the hand-edited
-file. Show the rejection in the window's status line, and leave the file alone until the user rebinds on purpose.
-
-Done when a sample window test sees the status line after a rejected file.
-
 ### KEYS-48 - Split `KeyBindingMapBuilder.Build`
 **P4 · refactor**
 
@@ -2323,17 +2314,6 @@ each one its target as arguments and its result as an answer.
 
 Done when a test of the sample reads the matches of `find.inFiles` from its answer with no window open, and no action
 of the sample's agent catalog leaves a failure only in the status line.
-
-### AGENT-6 - Sample rename of a dotted name
-**P3 · bug**
-
-`IdentifierRenameProvider` matches the whole dotted name at the caret in one document, so renaming `shout` in
-`function util.shout(text)` writes `function yell(text)`, and a call in another open document keeps the old name. Its
-answer, `{"documents":1}`, does not show either result. Rename the segment at the caret, and look in every open
-document of the sample language.
-
-Done when a test renames `shout` in that declaration, the qualifier stays, and the call in a second open document
-follows.
 
 ### AGENT-7 - Lua over the command catalog
 **P3 · feature**

@@ -46,7 +46,10 @@ internal sealed record SampleLanguageFeatures(
 	internal static SampleLanguageFeatures None { get; } = new();
 
 	/// <summary>The in-process providers for the Lua-like sample language, which need no language server.</summary>
-	internal static SampleLanguageFeatures CreateLua()
+	/// <param name="openDocuments">
+	/// Lists the open documents of the sample language with their current text, which a rename reaches besides the document it starts in.
+	/// </param>
+	internal static SampleLanguageFeatures CreateLua(Func<IReadOnlyList<(string DocumentId, string Text)>> openDocuments)
 	{
 		return new SampleLanguageFeatures(
 			Completion: new KeywordCompletionProvider(),
@@ -55,7 +58,7 @@ internal sealed record SampleLanguageFeatures(
 			CodeActions: new TrailingWhitespaceCodeActionProvider(),
 			Diagnostics: new LuaDiagnosticsProvider(),
 			SemanticTokens: new FunctionSemanticTokensSource(),
-			Rename: new IdentifierRenameProvider(),
+			Rename: new IdentifierRenameProvider(openDocuments),
 			Definitions: new DeclarationDefinitionProvider(),
 			References: new IdentifierReferenceProvider(),
 			DocumentSymbols: new DeclarationDocumentSymbolProvider()

@@ -4,28 +4,60 @@ using Nickelony.CodeKit.LanguageFeatures.Rename;
 
 namespace Nickelony.Samples;
 
-/// <summary>Renames every occurrence of the dotted name at the caret in the document, which is all the sample language needs.</summary>
+/// <summary>
+/// Renames the segment of the dotted name at the caret in the document of the request and in every other open document of the sample language.
+/// </summary>
+/// <remarks>
+/// A dotted path names the symbol, so renaming <c>shout</c> in <c>function util.shout(text)</c> writes <c>util.yell</c> there and in
+/// each document that calls <c>util.shout</c>, and the qualifier stays.
+/// </remarks>
 internal sealed class IdentifierRenameProvider : IRenameProvider
 {
+	private readonly Func<IReadOnlyList<(string DocumentId, string Text)>> _openDocuments;
+
+	/// <param name="openDocuments">
+	/// Lists the open documents of the sample language with their current text. The provider calls it before its first <see langword="await"/>,
+	/// so it runs on the thread of the request, where an editor allows its text.
+	/// </param>
+	internal IdentifierRenameProvider(Func<IReadOnlyList<(string DocumentId, string Text)>> openDocuments)
+	{
+		_openDocuments = openDocuments;
+	}
+
 	public Task<WorkspaceEdit?> GetRenameEditsAsync(RenameRequest request, CancellationToken cancellationToken = default)
 	{
-		if (IdentifierScanner.FindName(request.DocumentText, request.SymbolOffset) is not { } symbol)
+		if (IdentifierScanner.FindSymbolPath(request.DocumentText, request.SymbolOffset) is not { } path)
 			return Task.FromResult<WorkspaceEdit?>(null);
 
-		string name = symbol.GetText(request.DocumentText);
-		var lineMap = TextLineMap.Build(request.DocumentText);
-		List<TextEdit> edits = [];
+		List<TextDocumentEdit> documents = [];
 
-		foreach (TextRange occurrence in IdentifierScanner.FindOccurrences(request.DocumentText, name))
+		// The request carries the text of its own document, so the list of open documents is read for the others.
+		if (CreateEdit(request.DocumentId, request.DocumentText, path, request.NewName) is { } own)
+			documents.Add(own);
+
+		foreach ((string documentId, string text) in _openDocuments())
 		{
-			edits.Add(
-				new TextEdit(
-					new TextPositionRange(lineMap.GetPosition(occurrence.Offset), lineMap.GetPosition(occurrence.EndOffset)),
-					request.NewName
-				)
-			);
+			if (!SampleDocuments.PathComparer.Equals(documentId, request.DocumentId) && CreateEdit(documentId, text, path, request.NewName) is { } edit)
+				documents.Add(edit);
 		}
 
-		return Task.FromResult<WorkspaceEdit?>(new WorkspaceEdit([new TextDocumentEdit(request.DocumentId, edits)]));
+		return Task.FromResult<WorkspaceEdit?>(new WorkspaceEdit(documents));
+	}
+
+	private static TextDocumentEdit? CreateEdit(string documentId, string text, string path, string newName)
+	{
+		var lineMap = TextLineMap.Build(text);
+
+		List<TextEdit> edits =
+		[
+			.. IdentifierScanner
+				.FindSegments(text, path)
+				.Select(segment => new TextEdit(
+					new TextPositionRange(lineMap.GetPosition(segment.Offset), lineMap.GetPosition(segment.EndOffset)),
+					newName
+				)),
+		];
+
+		return edits.Count == 0 ? null : new TextDocumentEdit(documentId, edits);
 	}
 }

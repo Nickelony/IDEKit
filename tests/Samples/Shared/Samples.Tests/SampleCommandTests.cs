@@ -178,6 +178,32 @@ public sealed class SampleCommandTests
 	}
 
 	[TestMethod]
+	public async Task TheRenameToCommand_OnAMemberDeclaredInOneTab_KeepsItsQualifier_AndFollowsTheCallInAnotherTab()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				List<RanEventArgs> ran = Record(workbench);
+				SamplePane script = workbench.LuaPane;
+				SamplePane module = await workbench.OpenAsync(Path.Combine(workbench.Files.Root, "lib", "util.lua"));
+
+				module.Editor.CaretOffset = module.Editor.Text.IndexOf("function util.shout", StringComparison.Ordinal) + "function util.sh".Length;
+
+				await workbench.RenameSymbolAsync("yell");
+
+				Assert.Contains("function util.yell(text)", module.Editor.Text);
+				Assert.Contains("print(util.yell(\"done\"))", script.Editor.Text);
+				Assert.DoesNotContain("util.shout(", script.Editor.Text);
+				Assert.AreEqual("""{"documents":2}""", ran.Single().Result.Value?.GetRawText());
+			}
+		);
+	}
+
+	[TestMethod]
 	public async Task TheOpenCommand_TakesAFile_AndThePresetOfTheMenuGivesItTheSettings()
 	{
 		using var directory = new TemporaryDirectory("sample-");

@@ -107,6 +107,10 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 		KeyBindings = CreateKeyBindings(files);
 		ThrowForUnknownCommands();
 
+		// No window listens yet, so the notice waits in Status.
+		if (KeyBindings.RejectionNotice is { } rejection)
+			Status = rejection;
+
 		QuickPick = new SampleQuickPick(this, _dispatcher, logger);
 
 		_documents.DocumentChanged += (_, _) => FormatChanged?.Invoke(this, EventArgs.Empty);
@@ -149,6 +153,12 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 
 	/// <summary>Raised when a command needs a child window, which only the window can open.</summary>
 	internal event EventHandler<DialogRequestedEventArgs>? DialogRequested;
+
+	/// <summary>The message that the status line shows now: the last one <see cref="StatusChanged"/> carried, or the notice of a start-up problem.</summary>
+	/// <remarks>
+	/// A window that opens after the workbench started reads it once, because nothing raised <see cref="StatusChanged"/> for a notice from the start.
+	/// </remarks>
+	internal string Status { get; private set; } = string.Empty;
 
 	/// <summary>The editor tabs, in the order they opened.</summary>
 	internal IReadOnlyList<SamplePane> Panes => _panes;
@@ -983,18 +993,22 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 		Report($"Delete of {Path.GetFileName(path)}: {outcome}");
 	}
 
-	// A keybindings.json that the service rejects, such as one of another schema version or with two commands on one chord, leaves the
-	// catalog defaults in force. The file stays as the user wrote it until a rebinding saves over it.
+	// A keybindings.json that the store cannot read or that the service rejects, such as one of another schema version or with two commands on one
+	// chord, leaves the catalog defaults in force. The store then refuses every save, so the file stays as the user wrote it.
 	private SampleKeyBindings CreateKeyBindings(SampleFiles files)
 	{
+		var overridesStore = new JsonKeyBindingOverrideStore(files.KeyBindingsPath);
+
 		try
 		{
-			return CreateKeyBindings(new JsonKeyBindingOverrideStore(files.KeyBindingsPath));
+			return CreateKeyBindings(overridesStore);
 		}
 		catch (Exception exception) when (exception is NotSupportedException or InvalidOperationException or ArgumentException)
 		{
 			LogKeyBindingsRejected(_logger, exception, files.KeyBindingsPath);
-			return CreateKeyBindings(new JsonKeyBindingOverrideStore(files.KeyBindingsPath, loadsExistingFile: false));
+			overridesStore.Reject(exception.Message);
+
+			return CreateKeyBindings(overridesStore);
 		}
 	}
 
@@ -1044,7 +1058,11 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 		}
 	}
 
-	internal void Report(string message) => StatusChanged?.Invoke(this, new StatusChangedEventArgs(message));
+	internal void Report(string message)
+	{
+		Status = message;
+		StatusChanged?.Invoke(this, new StatusChangedEventArgs(message));
+	}
 
 	private static async Task<ILanguageServerFeatureProvider> StartLuaServerAsync(
 		SampleFiles files,
@@ -1138,7 +1156,7 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 
 		return SampleFiles.KindOf(path) switch
 		{
-			SampleDocumentKind.Lua => _luaServer is { } lua ? SampleLanguageFeatures.FromServer(lua) : SampleLanguageFeatures.CreateLua(),
+			SampleDocumentKind.Lua => _luaServer is { } lua ? SampleLanguageFeatures.FromServer(lua) : SampleLanguageFeatures.CreateLua(CaptureOpenLuaDocuments),
 			SampleDocumentKind.CSharp when _cSharpServer is { } cSharp => SampleLanguageFeatures.FromServer(cSharp),
 			SampleDocumentKind.VisualBasic when _visualBasicServer is { } visualBasic => SampleLanguageFeatures.FromServer(visualBasic),
 			_ => SampleLanguageFeatures.None,
@@ -1156,6 +1174,15 @@ internal sealed partial class SampleWorkbench : IAsyncDisposable
 
 		return texts;
 	}
+
+	// A rename reaches every Lua tab, and a split shows one document twice. A request runs on the UI thread, where an editor allows its text.
+	private IReadOnlyList<(string DocumentId, string Text)> CaptureOpenLuaDocuments() =>
+		[
+			.. _panes
+				.Where(pane => pane.Session.Kind == SampleDocumentKind.Lua)
+				.DistinctBy(pane => pane.FilePath, SampleDocuments.PathComparer)
+				.Select(pane => (DocumentId: pane.FilePath, Text: pane.Editor.Text)),
+		];
 
 	private void ReportFromAnyThread(string message) => _dispatcher.Post(() => Report(message));
 

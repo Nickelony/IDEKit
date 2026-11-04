@@ -30,7 +30,7 @@ public sealed class SampleLanguageSessionTests
 
 			using var session = new SampleLanguageSession(
 				editor,
-				features: SampleLanguageFeatures.CreateLua(),
+				features: SampleLanguageFeatures.CreateLua(openDocuments: () => []),
 				documentId: "pull-test.lua",
 				theme: SampleThemes.Catalog.GetTheme("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
@@ -122,7 +122,7 @@ public sealed class SampleLanguageSessionTests
 		await SampleTestHost.RunAsync(async () =>
 		{
 			var editor = new TextEditor { Text = "print(1)   " };
-			SampleLanguageFeatures features = SampleLanguageFeatures.CreateLua() with { Formatting = new FakeFormattingProvider() };
+			SampleLanguageFeatures features = SampleLanguageFeatures.CreateLua(openDocuments: () => []) with { Formatting = new FakeFormattingProvider() };
 
 			using var session = new SampleLanguageSession(
 				editor,

@@ -1,4 +1,5 @@
 using System.IO;
+using Nickelony.Toolkit.KeyBindings;
 #if AVALONIAEDIT
 namespace Nickelony.Samples.Avalonia.Tests;
 
@@ -45,6 +46,66 @@ public sealed class SampleKeyBindingsFileTests
 			workbench =>
 			{
 				Assert.IsNotEmpty(workbench.KeyBindings.GetDisplayText(SampleCommandIds.Save));
+				return Task.CompletedTask;
+			}
+		);
+	}
+
+	[TestMethod]
+	[DataRow(UnsupportedVersionJson, "version 99")]
+	[DataRow("{ not json", "invalid")]
+	[DataRow("null", "key-binding document")]
+	public async Task ARejectedFile_SurvivesTheFirstRebindingAndTheResets_AndEachAnswerSaysWhy(string json, string reason)
+	{
+		using var directory = new TemporaryDirectory("sample-");
+		string path = Path.Combine(directory.Path, SampleFiles.KeyBindingsFileName);
+		File.WriteAllText(path, json);
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			workbench =>
+			{
+				SampleKeyBindings keys = workbench.KeyBindings;
+				string before = keys.GetDisplayText(SampleCommandIds.FindNext);
+
+				string[] answers =
+				[
+					keys.Rebind(SampleCommandIds.FindNext, "Control+Shift+G"),
+					keys.Reset(SampleCommandIds.FindNext),
+					keys.ResetAll(),
+				];
+
+				Assert.AreEqual(before, keys.GetDisplayText(SampleCommandIds.FindNext), "A refused rebinding changes no shortcut.");
+				Assert.AreEqual(json, File.ReadAllText(path), "The rejected file stays as the user wrote it.");
+
+				foreach (string answer in answers)
+				{
+					Assert.Contains(SampleFiles.KeyBindingsFileName, answer);
+					Assert.IsTrue(answer.Contains(reason, StringComparison.OrdinalIgnoreCase), $"The answer does not give the reason '{reason}': {answer}");
+				}
+
+				return Task.CompletedTask;
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task AFileTheServiceAccepts_TakesTheFirstRebinding()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+		string path = Path.Combine(directory.Path, SampleFiles.KeyBindingsFileName);
+		File.WriteAllText(path, $$"""{"version": {{KeyBindingOverrides.CurrentVersion}}, "commands": []}""");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			workbench =>
+			{
+				Assert.IsNull(workbench.KeyBindings.RejectionNotice);
+				Assert.Contains("is bound to", workbench.KeyBindings.Rebind(SampleCommandIds.FindNext, "Control+Shift+G"));
+				Assert.Contains(SampleCommandIds.FindNext, File.ReadAllText(path));
+
 				return Task.CompletedTask;
 			}
 		);

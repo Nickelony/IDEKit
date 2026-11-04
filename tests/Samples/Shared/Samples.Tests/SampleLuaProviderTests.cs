@@ -1,6 +1,9 @@
+using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
+using Nickelony.CodeKit.LanguageFeatures.Rename;
 
 #if AVALONIAEDIT
 namespace Nickelony.Samples.Avalonia.Tests;
@@ -10,7 +13,7 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers the in-process Lua providers of the sample on their own: the unknown-function diagnostics and the hover text.</summary>
+/// <summary>Covers the in-process Lua providers of the sample on their own: the unknown-function diagnostics, the hover text and the rename.</summary>
 [TestClass]
 public sealed class SampleLuaProviderTests
 {
@@ -61,5 +64,80 @@ public sealed class SampleLuaProviderTests
 
 		Assert.IsNotNull(hover);
 		Assert.AreEqual("```lua\n(parameter) name\n```\n\nA parameter of `greet`.", hover.Content.Value);
+	}
+
+	[TestMethod]
+	public async Task Rename_OfTheMemberOfADottedName_KeepsTheQualifier_AndFollowsTheCallInAnotherOpenDocument()
+	{
+		const string module = "local util = {}\nfunction util.shout(text)\nend";
+		const string caller = "local util = require(\"lib.util\")\nprint(util.shout(\"done\"), util.shouts, other.shout)";
+
+		var provider = new IdentifierRenameProvider(() => [("lib.lua", module), ("main.lua", caller)]);
+
+		WorkspaceEdit? edit = await provider.GetRenameEditsAsync(
+			new RenameRequest("lib.lua", module, symbolOffset: module.IndexOf("shout", StringComparison.Ordinal) + 2, newName: "yell")
+		);
+
+		Assert.IsNotNull(edit);
+		Assert.AreSequenceEqual(["lib.lua", "main.lua"], edit.DocumentEdits.Select(documentEdit => documentEdit.DocumentId));
+		Assert.AreEqual("local util = {}\nfunction util.yell(text)\nend", ApplyTo(module, edit.DocumentEdits[0]));
+
+		Assert.AreEqual(
+			"local util = require(\"lib.util\")\nprint(util.yell(\"done\"), util.shouts, other.shout)",
+			ApplyTo(caller, edit.DocumentEdits[1])
+		);
+	}
+
+	[TestMethod]
+	public async Task Rename_OfTheQualifierOfADottedName_KeepsTheMember()
+	{
+		const string module = "local util = {}\nfunction util.shout(text)\nend\nreturn util";
+		var provider = new IdentifierRenameProvider(() => []);
+
+		WorkspaceEdit? edit = await provider.GetRenameEditsAsync(
+			new RenameRequest("lib.lua", module, symbolOffset: module.IndexOf("util.shout", StringComparison.Ordinal) + 2, newName: "helpers")
+		);
+
+		Assert.IsNotNull(edit);
+		Assert.AreEqual("local helpers = {}\nfunction helpers.shout(text)\nend\nreturn helpers", ApplyTo(module, edit.DocumentEdits.Single()));
+	}
+
+	[TestMethod]
+	public async Task Rename_WhereTheCaretIsOnNoName_AnswersNothing()
+	{
+		const string module = "function util.shout(text)\nend\n\n";
+		var provider = new IdentifierRenameProvider(() => [("main.lua", "print(util.shout(1))")]);
+
+		WorkspaceEdit? edit = await provider.GetRenameEditsAsync(new RenameRequest("lib.lua", module, symbolOffset: module.Length, newName: "yell"));
+
+		Assert.IsNull(edit);
+	}
+
+	[TestMethod]
+	public async Task Rename_LeavesOutAnOpenDocumentThatDoesNotUseTheSymbol()
+	{
+		const string module = "function util.shout(text)\nend";
+		var provider = new IdentifierRenameProvider(() => [("main.lua", "print(other.shout(1))")]);
+
+		WorkspaceEdit? edit = await provider.GetRenameEditsAsync(
+			new RenameRequest("lib.lua", module, symbolOffset: module.IndexOf("shout", StringComparison.Ordinal), newName: "yell")
+		);
+
+		Assert.IsNotNull(edit);
+		Assert.AreSequenceEqual(["lib.lua"], edit.DocumentEdits.Select(documentEdit => documentEdit.DocumentId));
+	}
+
+	private static string ApplyTo(string text, TextDocumentEdit documentEdit)
+	{
+		var lineMap = TextLineMap.Build(text);
+
+		// The edits apply from the end of the text, so an earlier range keeps its offsets.
+		foreach (TextEdit textEdit in documentEdit.TextEdits.OrderByDescending(textEdit => textEdit.Range.Start))
+		{
+			Assert.IsTrue(lineMap.TryGetOffsets(textEdit.Range, out TextRange range));
+			text = text.Remove(range.Offset, range.Length).Insert(range.Offset, textEdit.NewText);
+		}
+
+		return text;
 	}
 }

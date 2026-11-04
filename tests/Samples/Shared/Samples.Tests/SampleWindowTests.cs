@@ -403,6 +403,28 @@ public sealed class SampleWindowTests
 	}
 
 	[TestMethod]
+	public async Task ARejectedKeyBindingsFile_IsReportedInTheStatusLineOfTheWindow()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+		File.WriteAllText(Path.Combine(directory.Path, SampleFiles.KeyBindingsFileName), """{"version": 99, "commands": []}""");
+
+		await SampleTestHost.RunWindowAsync(
+			directory,
+
+			window =>
+			{
+				string? notice = window.Workbench.KeyBindings.RejectionNotice;
+
+				Assert.IsNotNull(notice);
+				Assert.Contains("version 99", notice);
+				Assert.AreEqual(notice, window.StatusLine.Text);
+
+				return Task.CompletedTask;
+			}
+		);
+	}
+
+	[TestMethod]
 	public async Task AChord_ThatIsBoundToAWorkbenchCommand_WorksInTheSettingsPane()
 	{
 		using var directory = new TemporaryDirectory("sample-");

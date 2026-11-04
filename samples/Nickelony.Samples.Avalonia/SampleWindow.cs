@@ -103,6 +103,10 @@ internal sealed class SampleWindow : Window
 		Workbench.DecideSaveAllAsync = DecideSaveAllAsync;
 		Subscribe();
 
+		// The workbench may hold a notice from its start, which no event carried to this window.
+		if (Workbench.Status.Length > 0)
+			ShowStatus(Workbench.Status);
+
 		var layout = new DockPanel();
 
 		Menu menu = CreateMenu();
@@ -179,16 +183,18 @@ internal sealed class SampleWindow : Window
 
 	private static ListBox CreateList() => new() { FontFamily = new("Consolas, Menlo, monospace"), FontSize = 12 };
 
+	private void ShowStatus(string message)
+	{
+		// A long message is cut with an ellipsis, and the tooltip holds the whole of it.
+		StatusLine.Text = message;
+		ToolTip.SetTip(StatusLine, message);
+	}
+
 	private void Subscribe()
 	{
 		SamplePanels panels = Workbench.Panels;
 
-		Workbench.StatusChanged += (_, e) =>
-		{
-			// A long message is cut with an ellipsis, and the tooltip holds the whole of it.
-			StatusLine.Text = e.Message;
-			ToolTip.SetTip(StatusLine, e.Message);
-		};
+		Workbench.StatusChanged += (_, e) => ShowStatus(e.Message);
 
 		Workbench.OutputChanged += (_, e) =>
 		{

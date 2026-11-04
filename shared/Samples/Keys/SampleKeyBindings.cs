@@ -19,24 +19,28 @@ namespace Nickelony.Samples;
 /// </remarks>
 internal sealed class SampleKeyBindings
 {
+	private readonly JsonKeyBindingOverrideStore _overridesStore;
 	private readonly KeyBindingCatalog _catalog;
 	private readonly KeyBindingService _service;
 	private readonly DesktopKeyDisplayTextFormatter _formatter;
 	private readonly KeyBindingDispatcherChain _chain;
 
-	/// <param name="overridesStore">The store that supplies the saved overrides and persists each change.</param>
+	/// <param name="overridesStore">
+	/// The store that supplies the saved overrides and persists each change; a rejected file leaves the catalog defaults in force.
+	/// </param>
 	/// <param name="isEditorFocused">Tells whether the editor of the active pane has the keyboard focus.</param>
 	/// <param name="runsAnywhere">Tells whether a command acts on the window, so its shortcut works wherever the focus is.</param>
 	/// <param name="canRun">Tells whether a command can start now; the sample passes the check of its command runner.</param>
 	/// <param name="run">Starts a command by its identifier. The sample passes the line that connects the dispatchers to its command runner.</param>
 	internal SampleKeyBindings(
-		IKeyBindingOverrideStore overridesStore,
+		JsonKeyBindingOverrideStore overridesStore,
 		Func<bool> isEditorFocused,
 		Func<string, bool> runsAnywhere,
 		Func<string, bool> canRun,
 		Action<string> run
 	)
 	{
+		_overridesStore = overridesStore;
 		PrimaryModifierProfile primary = PrimaryModifierProfile.ForCurrentPlatform;
 
 		// WPF's gesture converter names the punctuation keys (OemPeriod), so both heads render the platform's labels instead.
@@ -64,6 +68,19 @@ internal sealed class SampleKeyBindings
 		add => _service.BindingsChanged += value;
 		remove => _service.BindingsChanged -= value;
 	}
+
+	/// <summary>
+	/// Tells that the overrides file was rejected, which leaves the default bindings in force and the file untouched, or is <see langword="null"/>
+	/// while the file is in use.
+	/// </summary>
+	/// <remarks>
+	/// A rejected file is read once, when the service starts, so a rebinding or a reset is refused with this notice until the user fixes or
+	/// removes the file and restarts the sample.
+	/// </remarks>
+	internal string? RejectionNotice =>
+		_overridesStore.RejectionReason is { } reason
+			? $"The default shortcuts apply, and {SampleFiles.KeyBindingsFileName} stays as it is, because it was rejected: {reason}"
+			: null;
 
 	/// <summary>The commands of the sample with their default bindings; the catalog of commands joins them by <see cref="KeyBindingDescriptor.CommandId"/>.</summary>
 	internal IReadOnlyList<KeyBindingDescriptor> Descriptors => _catalog.Descriptors;
@@ -114,6 +131,9 @@ internal sealed class SampleKeyBindings
 	/// <param name="takeOver">Whether the chord may be taken over from another command, which the user confirmed.</param>
 	internal string Rebind(string commandId, KeyChord chord, bool takeOver = false)
 	{
+		if (DeclineRejected("The shortcut was not applied.") is { } declined)
+			return declined;
+
 		// Validation first reports a conflict without changing anything, so a host can ask before it takes a chord over.
 		KeyBindingConflictPolicy policy = takeOver ? KeyBindingConflictPolicy.Replace : KeyBindingConflictPolicy.Reject;
 		KeyBindingOutcome outcome = _service.Validate(commandId, [chord], policy);
@@ -127,13 +147,18 @@ internal sealed class SampleKeyBindings
 	}
 
 	/// <summary>Gives a command its default bindings again, and describes what happened.</summary>
-	internal string Reset(string commandId) => Describe(_service.Reset(commandId), $"{commandId} has its default shortcut again");
+	internal string Reset(string commandId) =>
+		DeclineRejected("The shortcuts were not reset.") ?? Describe(_service.Reset(commandId), $"{commandId} has its default shortcut again");
 
 	/// <summary>Gives every command its default bindings again, and describes what happened.</summary>
-	internal string ResetAll() => Describe(_service.ResetAll(), "Every command has its default shortcut again");
+	internal string ResetAll() =>
+		DeclineRejected("The shortcuts were not reset.") ?? Describe(_service.ResetAll(), "Every command has its default shortcut again");
 
 	private static string Describe(KeyBindingOutcome outcome, string success) =>
 		outcome == KeyBindingOutcome.Succeeded ? success : $"The shortcuts were not reset: {outcome}";
+
+	// The service would reach the store only to be refused, so a change declines up front with the reason instead of an outcome that names none.
+	private string? DeclineRejected(string refusal) => RejectionNotice is { } notice ? $"{refusal} {notice}" : null;
 
 	private static IReadOnlyList<KeyBindingDescriptor> CreateDescriptors(PrimaryModifierProfile primary)
 	{
