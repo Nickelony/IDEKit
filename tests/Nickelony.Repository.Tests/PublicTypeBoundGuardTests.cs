@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using Nickelony.Testing;
 
@@ -38,25 +37,18 @@ public sealed class PublicTypeBoundGuardTests
 	{
 		Dictionary<string, int> counts = new(StringComparer.Ordinal);
 
-		foreach (string baseline in RepositoryModel.PublicApiBaselines())
+		foreach (string type in RepositoryModel.PublicTypeNames())
 		{
-			foreach (string line in File.ReadLines(baseline))
-			{
-				// A type declaration is the one baseline line without a space: members carry a signature, a value or a modifier.
-				if (line.Length == 0 || line[0] == '#' || line.Contains(' ', StringComparison.Ordinal))
-					continue;
+			int lastDot = type.LastIndexOf('.');
 
-				int lastDot = line.LastIndexOf('.');
+			if (lastDot < 0)
+				continue;
 
-				if (lastDot < 0)
-					continue;
-
-				string ns = line[..lastDot];
-				counts[ns] = counts.GetValueOrDefault(ns) + 1;
-			}
+			string ns = type[..lastDot];
+			counts[ns] = counts.GetValueOrDefault(ns) + 1;
 		}
 
-		Assert.IsNotEmpty(counts, "The public API baselines declare no type, so the guard counts nothing.");
+		Assert.IsNotEmpty(counts, "No public type sits in a namespace, so the guard counts nothing.");
 
 		List<string> violations = [];
 

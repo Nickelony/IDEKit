@@ -39,7 +39,7 @@ public sealed partial class CompletionPresenterWindowTests
 					CompletionWindow completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
-					(ListBox listBox, Run run) = PrepareInlineTemplateClick(completionWindow);
+					(ListBox listBox, Run run) = CompletionWindowTestHelpers.PrepareInlineTemplateClick(completionWindow);
 
 					var eventArgs = new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
 					{
@@ -76,7 +76,7 @@ public sealed partial class CompletionPresenterWindowTests
 					CompletionWindow completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
-					(ListBox listBox, Run run) = PrepareInlineTemplateClick(completionWindow);
+					(ListBox listBox, Run run) = CompletionWindowTestHelpers.PrepareInlineTemplateClick(completionWindow);
 					object? selectionBeforeClick = listBox.SelectedItem;
 
 					var eventArgs = new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
@@ -219,38 +219,5 @@ public sealed partial class CompletionPresenterWindowTests
 				}
 			}
 		}
-	}
-
-	// Applies the shared inline-based item template used by the click tests and waits for the second item
-	// container, returning the list and the clicked Run.
-	private static (ListBox ListBox, Run Run) PrepareInlineTemplateClick(CompletionWindow completionWindow)
-	{
-		ListBox listBox = completionWindow.CompletionList.ListBox;
-
-		// An inline-based item template makes the click's original source a Run, a non-visual ContentElement;
-		// resolving the item container must not fall back to a visual-tree walk.
-		listBox.ItemTemplate = (DataTemplate)
-			XamlReader.Parse(
-				"<DataTemplate xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\">"
-					+ "<TextBlock><Run Text=\"{Binding Text, Mode=OneWay}\" /></TextBlock></DataTemplate>"
-			);
-
-		completionWindow.UpdateLayout();
-
-		// Container realization can need more than one layout pass on a loaded machine, so the helper waits
-		// for the container instead of trusting a fixed delay.
-		DispatcherTestHelpers.PumpUntil(() => listBox.ItemContainerGenerator.ContainerFromIndex(1) is not null);
-
-		completionWindow.UpdateLayout();
-
-		ListBoxItem container =
-			listBox.ItemContainerGenerator.ContainerFromIndex(1) as ListBoxItem
-			?? throw new InvalidOperationException("The second item container was not realized.");
-
-		TextBlock textBlock =
-			WpfTestHost.FindVisualDescendants<TextBlock>(container).FirstOrDefault()
-			?? throw new InvalidOperationException("The item template's TextBlock was not found.");
-
-		return (listBox, textBlock.Inlines.OfType<Run>().First());
 	}
 }

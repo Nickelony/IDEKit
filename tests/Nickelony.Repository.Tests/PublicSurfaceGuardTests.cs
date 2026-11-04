@@ -77,6 +77,44 @@ public sealed partial class PublicSurfaceGuardTests
 	}
 
 	[TestMethod]
+	public void EveryPublicTypeIsNamedByATestOfItsPackageOrHasARow()
+	{
+		List<string> violations = [];
+		int publicTypes = 0;
+
+		// A test project that references a library, directly or through other projects, tests the types of that library that it names.
+		ProjectFile[] testProjects = [.. RepositoryModel.Projects.Where(project => project.IsTestProject)];
+		var testUses = testProjects.ToDictionary(project => project.Name, ReadUse, StringComparer.Ordinal);
+		var testReaches = testProjects.ToDictionary(project => project.Name, Reach, StringComparer.Ordinal);
+
+		foreach (ProjectFile library in RepositoryModel.SourceProjects)
+		{
+			ProjectFile[] testers = [.. testProjects.Where(project => testReaches[project.Name].Contains(library.Name))];
+
+			foreach (PublicType type in PublicTypes(library))
+			{
+				publicTypes++;
+
+				if (!testers.Any(tester => testUses[tester.Name].Names(type)) && !s_untestedTypes.Allows($"{Short(library.Name)}: {type.Name}"))
+				{
+					violations.Add(
+						s_untestedTypes.Rejection(
+							$"{Short(library.Name)}: {type.Name} is public, and no test project that references {library.Name} names it in code. Test it, make it internal, or add a row with the test that covers it.",
+							Guard
+						)
+					);
+				}
+			}
+		}
+
+		violations.AddRange(s_untestedTypes.UnmatchedMessages(Guard));
+
+		Assert.IsGreaterThan(0, publicTypes, "No library declares a public type, so the guard checks nothing.");
+
+		Assert.IsEmpty(violations, "Public types without a test:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
+	}
+
+	[TestMethod]
 	public void EveryReasonOfAnUnconsumedTypeStartsWithAKeyThatTheTypeSupports()
 	{
 		List<string> violations = [];

@@ -20,11 +20,13 @@
 		<Compile Include="..\..\..\TestSupport\FakeTimeProvider.cs" Link="TestSupport\FakeTimeProvider.cs" />
 		<Compile Include="..\..\..\TestSupport\FuzzyScorerTestHelpers.cs" Link="TestSupport\FuzzyScorerTestHelpers.cs" />
 		<Compile Include="..\..\..\TestSupport\QuickPickTestHost.cs" Link="TestSupport\QuickPickTestHost.cs" />
+		<Compile Include="..\TestSupport\ScriptedQuickPickProvider.cs" Link="TestSupport\ScriptedQuickPickProvider.cs" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
 		<Using Include="Nickelony.Toolkit.FuzzyMatching" />
+		<Using Include="Nickelony.Toolkit.QuickPick.Testing" />
 		<Using Include="Nickelony.Testing" />
 	</ItemGroup>
 </Project>

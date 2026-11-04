@@ -91,14 +91,6 @@ adapter define from one property, as `EditorEngine` does, and link each shared h
 
 Done when no adapter project defines its toolkit symbol by hand and every shared home is linked by a wildcard.
 
-### REPO-24 - Split `ProjectReferenceGuardTests` by concern
-**P4 · test**
-
-`ProjectReferenceGuardTests` holds the reference tiers, the readme diagram, the import map, the build targets and the project
-naming, so a failure name does not say which rule broke. Split it into one guard class per concern.
-
-Done when each guard class checks one concern and its name says which.
-
 ### REPO-26 - Tighten when a shared file takes a seam
 **P4 · docs**
 
@@ -142,57 +134,6 @@ something else:
   at each line start, so each takes a name for its job or the Tracker row widens.
 
 Done when no type above carries a role word that its row contradicts, and the guides that name a renamed type follow.
-
-### REPO-32 - Put each test in the folder and under the name of the type it tests
-**P4 · test hygiene**
-
-- `TextEditingIntegrationTests` and `AutoClosingIntegrationTests` drive several types, so T2 gives them the
-  `ScenarioTests` ending.
-- `Nickelony.CodeKit.Markdown.Tests` keeps its suites flat while the source keeps `Model/` and `Planning/` folders;
-  mirror them.
-- `TestPaths.cs` has one copy in `Lsp.Client.Tests`, one in `Lsp.Protocol.Tests`, one in `tests/Lsp/TestSupport` and one
-  in `Toolkit.FileWatching.Tests`; keep the shared one that T4 names.
-- The `ReloadHooks_*` tests of `DocumentViewCoordinatorTests.Publication.cs` test `DocumentViewReloadHooksFactory`; move
-  them to a suite of that type.
-- `AvaloniaTestHostTests` tests a test-support type inside the Avalonia editor test project; move it to the project that
-  owns the type, or delete it.
-- `StubQuickPickProvider` and `ScriptedQuickPickProvider` overlap, and so do `FakeKeyBindingOverrideStore` and
-  `RecordingOverrideStore`; keep one of each in the nearest shared `TestSupport` folder.
-- `MarkdownRendererTests.Helpers.cs` and `CompletionPresenterWindowTests.Host.cs` keep helpers in test partials in both
-  bindings, where T2 sends support code to `TestSupport`.
-- `Nickelony.Lsp.Client.Tests.csproj` writes the `bin\$(Configuration)` folder of the FakeServer by hand; read the output
-  of the project reference instead.
-- `NavigationLocationTests.Equals_FilePathCase_IsOrdinal` names a file path where the type compares a `DocumentId`; rename
-  it.
-- `LineStatusSourceContractTests`, `BookmarkStoreContractTests`, `ChangeNotificationSourceContractTests` and
-  `IndentationPolicyContractTests` run against a double declared in the test, so they prove nothing about a product type;
-  make each an abstract suite that the product implementations inherit, or delete it.
-- `OpenTabDescriptor` has no suite of its own for its guards and its unsaved-icon key.
-- The `LanguageServerFeatureProvider{Aspect}Tests` suites sit at the root of `Provider.Tests` while the other suites sit in
-  folders, and several suites there are very large (`WorkspaceChangeForwarderTests`,
-  `LanguageServerFeatureProviderLifecycleTests`, `DocumentOperationSchedulerTests`); move the aspect suites to aspect
-  folders and split the large ones into `{Type}Tests.{Aspect}.cs`.
-
-Done when each suite and helper above sits where its type sits, the layout guards of `Nickelony.Repository.Tests` pass,
-and the contract suites test product types.
-
-### REPO-33 - Make the repository guards read what they claim to check
-**P4 · test hygiene**
-
-- `VocabularyReportTests` has no failing assertion, so a new last word that the vocabulary table lacks passes; fail on a
-  word that is neither in the table nor on an allow-list with its reason.
-- `PublicTypeBoundGuardTests` counts a type line of a baseline by the absence of a space; count by shape, with no ` -> ` and
-  no `(`, so a member line cannot count as a type.
-- `SliceGuardTests.LspFoldersNameASliceOfTextEditorOrLanguageFeaturesOrAreListed` reads the provider, the language packages
-  and the protocol package and not `Nickelony.Lsp.Provider.Abstractions`, so its `Failures` folder is unchecked.
-- `TestClassGuardTests` matches a base class by its simple name, so a class of that name in another project can excuse an
-  open test class; match by the qualified name that the guard computes already.
-- `TestOrganizationGuardTests` keys its allow-list of test vocabulary by the path of a file, so a second type in an
-  allowed file goes unchecked; key by path and type.
-- No guard reads the target frameworks of the packages, the test half of C11, the `!` sites of C12 or the files that hold
-  more than one top-level type under C9; add one for each, with the allow-list rows that today's tree needs.
-
-Done when each guard above fails on a planted violation and passes on the tree.
 
 ### REPO-35 - Add the pointers, checklists and sub-headings that the guides lack
 **P4 · docs**

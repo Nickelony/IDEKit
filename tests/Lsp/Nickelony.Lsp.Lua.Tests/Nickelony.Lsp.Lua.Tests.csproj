@@ -23,7 +23,7 @@
 		<Compile Include="..\..\TestSupport\TestPolling.cs" Link="TestSupport\TestPolling.cs" />
 		<Compile Include="..\..\TestSupport\TestCategories.cs" Link="TestSupport\TestCategories.cs" />
 		<Compile Include="..\TestSupport\ProviderRequestTestExtensions.cs" Link="TestSupport\ProviderRequestTestExtensions.cs" />
-		<Compile Include="..\TestSupport\TestPaths.cs" Link="TestSupport\TestPaths.cs" />
+		<Compile Include="..\..\TestSupport\TestPaths.cs" Link="TestSupport\TestPaths.cs" />
 		<Compile Include="..\TestSupport\FakeStatefulLanguageServerClient.cs" Link="TestSupport\FakeStatefulLanguageServerClient.cs" />
 	</ItemGroup>
 

@@ -9,7 +9,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	public async Task PublishPendingEditsAsync_ATokenCanceledBeforeTheCall_ReportsCanceledAndAsksNoViewToPublish()
 	{
 		await using var fixture = new CoordinatorTestHost();
-		var view = new PublishingView("publisher");
+		var view = new FakePublishingView("publisher");
 
 		DocumentSnapshot opened = (await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, view)).Snapshot!;
 		view.Type("edited");
@@ -33,7 +33,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		using var cancellation = new CancellationTokenSource();
 		await using var fixture = new CoordinatorTestHost();
 
-		var view = new PublishingView("publisher") { OnPublish = cancellation.Cancel };
+		var view = new FakePublishingView("publisher") { OnPublish = cancellation.Cancel };
 
 		DocumentSnapshot opened = (await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, view)).Snapshot!;
 		view.Type("edited");
@@ -115,7 +115,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			return Task.CompletedTask;
 		});
 
-		var view = new PublishingView("publisher");
+		var view = new FakePublishingView("publisher");
 
 		DocumentSnapshot opened = (await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, view)).Snapshot!;
 		armed = true;
@@ -125,33 +125,6 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.IsTrue(cancellation.IsCancellationRequested);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, published.ViewSynchronization.Outcome);
 		Assert.AreEqual(opened.Version, published.Snapshot?.Version);
-	}
-
-	[TestMethod]
-	public async Task ReloadHooks_ATokenCanceledBeforeTheReload_ReportACanceledReloadInsteadOfAReloadThatTheViewsBlocked()
-	{
-		await using var fixture = new CoordinatorTestHost();
-		var view = new PublishingView("publisher");
-
-		DocumentSnapshot opened = (await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, view)).Snapshot!;
-
-		// A canceled publication asks no view to publish, so the view still holds text the store does not have.
-		view.Type("edited");
-
-		using var cancellation = new CancellationTokenSource();
-		await cancellation.CancelAsync();
-
-		var hooks = DocumentViewReloadHooksFactory.Create(
-			fixture.Coordinator,
-			fixture.Dispatcher,
-			(_, _) => Task.FromResult<DocumentConflictResolutionMode?>(null)
-		);
-
-		DocumentReloadResult reloaded = await hooks.ReloadDocument(opened.DocumentId, cancellation.Token);
-
-		Assert.AreEqual(DocumentReloadOutcome.Canceled, reloaded.Outcome);
-		Assert.AreEqual(opened.DocumentId, reloaded.Snapshot?.DocumentId);
-		Assert.IsTrue(view.HasPendingEdits);
 	}
 
 	// A dispatcher that holds each action until the test runs it, so a test decides which acknowledgment of the coordinator is still pending.

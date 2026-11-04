@@ -23,11 +23,11 @@ namespace Nickelony.Toolkit.QuickPick.Wpf.Tests;
 #endif
 public sealed class QuickPickPresenterTests
 {
-	private static StubQuickPickProvider ProviderOf(params string[] keys)
+	private static ScriptedQuickPickProvider ProviderOf(params string[] keys)
 	{
-		var provider = new StubQuickPickProvider();
+		var provider = new ScriptedQuickPickProvider();
 
-		provider.Items.AddRange(keys.Select(key => StubQuickPickProvider.Item(key)));
+		provider.Items.AddRange(keys.Select(key => ScriptedQuickPickProvider.Item(key)));
 
 		return provider;
 	}
@@ -76,10 +76,10 @@ public sealed class QuickPickPresenterTests
 	[TestMethod]
 	public void Open_WithADisabledFirstItem_ActivatesTheFirstEnabledRow()
 	{
-		var provider = new StubQuickPickProvider();
+		var provider = new ScriptedQuickPickProvider();
 
-		provider.Items.Add(StubQuickPickProvider.Item("off", isEnabled: false));
-		provider.Items.Add(StubQuickPickProvider.Item("on"));
+		provider.Items.Add(ScriptedQuickPickProvider.Item("off", isEnabled: false));
+		provider.Items.Add(ScriptedQuickPickProvider.Item("on"));
 
 		using var host = new QuickPickPresenterTestHost(provider);
 
@@ -95,7 +95,7 @@ public sealed class QuickPickPresenterTests
 
 		host.Open();
 
-		Assert.AreEqual("Type to filter", host.Presenter.Placeholder.Text);
+		Assert.AreEqual(host.Provider.Placeholder, host.Presenter.Placeholder.Text);
 		Assert.IsTrue(TestQuickPickInput.IsShown(host.Presenter.Placeholder));
 
 		host.Type("a");
@@ -159,7 +159,7 @@ public sealed class QuickPickPresenterTests
 	[TestMethod]
 	public void Rows_DrawTheMatchedCharactersOfTheLabelBold()
 	{
-		var provider = new StubQuickPickProvider();
+		var provider = new ScriptedQuickPickProvider();
 
 		provider.Items.Add(new QuickPickItem("fd", "Format Document"));
 		provider.Items.Add(new QuickPickItem("cf", "Close File"));
@@ -186,7 +186,7 @@ public sealed class QuickPickPresenterTests
 	[TestMethod]
 	public void Rows_DrawTheDescriptionTheDetailAndTheTrailingText()
 	{
-		var provider = new StubQuickPickProvider();
+		var provider = new ScriptedQuickPickProvider();
 
 		provider.Items.Add(
 			new QuickPickItem("save", "Save File")
@@ -213,10 +213,10 @@ public sealed class QuickPickPresenterTests
 	public void Rows_DrawTheSeparatorOfAGroupWithItsCount()
 	{
 		var group = new QuickPickGroup("function", "Functions", showsCount: true);
-		var provider = new StubQuickPickProvider();
+		var provider = new ScriptedQuickPickProvider();
 
-		provider.Items.Add(StubQuickPickProvider.Item("f1", group));
-		provider.Items.Add(StubQuickPickProvider.Item("f2", group));
+		provider.Items.Add(ScriptedQuickPickProvider.Item("f1", group));
+		provider.Items.Add(ScriptedQuickPickProvider.Item("f2", group));
 
 		using var host = new QuickPickPresenterTestHost(provider);
 
@@ -235,7 +235,7 @@ public sealed class QuickPickPresenterTests
 		var image = TestQuickPickInput.CreateImage();
 
 		var requestedKeys = new List<string>();
-		var provider = new StubQuickPickProvider();
+		var provider = new ScriptedQuickPickProvider();
 
 		provider.Items.Add(new QuickPickItem("a", "With icon") { IconKey = "file" });
 		provider.Items.Add(new QuickPickItem("b", "Without icon"));
@@ -270,7 +270,7 @@ public sealed class QuickPickPresenterTests
 	[TestMethod]
 	public void Rows_DrawNoImageWhenTheIconHookReturnsNull()
 	{
-		var provider = new StubQuickPickProvider();
+		var provider = new ScriptedQuickPickProvider();
 		provider.Items.Add(new QuickPickItem("a", "With icon") { IconKey = "file" });
 		using var host = new QuickPickPresenterTestHost(provider, hooks: new QuickPickPresenterHooks { ResolveIcon = _ => null });
 
@@ -317,7 +317,7 @@ public sealed class QuickPickPresenterTests
 	[TestMethod]
 	public void Rows_AreNamedByTheirLabelDescriptionAndTrailingTextForAScreenReader()
 	{
-		var provider = new StubQuickPickProvider();
+		var provider = new ScriptedQuickPickProvider();
 
 		provider.Items.Add(new QuickPickItem("a", "Format Document") { Description = "Edit", TrailingText = "Ctrl+K" });
 		provider.Items.Add(new QuickPickItem("b", "Close"));
@@ -337,7 +337,7 @@ public sealed class QuickPickPresenterTests
 
 		host.Open();
 
-		Assert.AreEqual("Type to filter", TestQuickPickInput.AutomationNameOf(host.Presenter.Input));
+		Assert.AreEqual(host.Provider.Placeholder, TestQuickPickInput.AutomationNameOf(host.Presenter.Input));
 	}
 
 	[TestMethod]
@@ -366,7 +366,7 @@ public sealed class QuickPickPresenterTests
 	[TestMethod]
 	public void Typing_AQueryThatLeavesNoItem_ShowsTheEmptyRowThatNeverActivatesOrAccepts()
 	{
-		StubQuickPickProvider provider = ProviderOf("alpha", "beta");
+		ScriptedQuickPickProvider provider = ProviderOf("alpha", "beta");
 		using var host = new QuickPickPresenterTestHost(provider);
 
 		host.Open();
@@ -434,7 +434,7 @@ public sealed class QuickPickPresenterTests
 	[TestMethod]
 	public void Keys_Enter_AcceptsTheActiveItemOnceAndClosesTheWindow()
 	{
-		StubQuickPickProvider provider = ProviderOf("alpha", "beta");
+		ScriptedQuickPickProvider provider = ProviderOf("alpha", "beta");
 		using var host = new QuickPickPresenterTestHost(provider);
 
 		host.Open();
@@ -454,7 +454,7 @@ public sealed class QuickPickPresenterTests
 	[TestMethod]
 	public void Keys_Escape_EndsTheSessionAndRestoresThePreview()
 	{
-		StubQuickPickProvider provider = ProviderOf("alpha", "beta");
+		ScriptedQuickPickProvider provider = ProviderOf("alpha", "beta");
 		using var host = new QuickPickPresenterTestHost(provider);
 
 		host.Open();
@@ -481,7 +481,7 @@ public sealed class QuickPickPresenterTests
 	[TestMethod]
 	public void Click_OnARow_ActivatesAndAcceptsItsItem()
 	{
-		StubQuickPickProvider provider = ProviderOf("alpha", "beta", "gamma");
+		ScriptedQuickPickProvider provider = ProviderOf("alpha", "beta", "gamma");
 		using var host = new QuickPickPresenterTestHost(provider);
 
 		host.Open();
@@ -496,9 +496,9 @@ public sealed class QuickPickPresenterTests
 	public void Click_OnTheSeparatorOfAGroup_DoesNothing()
 	{
 		var group = new QuickPickGroup("g", "Group");
-		var provider = new StubQuickPickProvider();
+		var provider = new ScriptedQuickPickProvider();
 
-		provider.Items.Add(StubQuickPickProvider.Item("a", group));
+		provider.Items.Add(ScriptedQuickPickProvider.Item("a", group));
 		using var host = new QuickPickPresenterTestHost(provider);
 
 		host.Open();
@@ -512,10 +512,10 @@ public sealed class QuickPickPresenterTests
 	[TestMethod]
 	public void Click_OnADisabledItem_DoesNothing()
 	{
-		var provider = new StubQuickPickProvider();
+		var provider = new ScriptedQuickPickProvider();
 
-		provider.Items.Add(StubQuickPickProvider.Item("on"));
-		provider.Items.Add(StubQuickPickProvider.Item("off", isEnabled: false));
+		provider.Items.Add(ScriptedQuickPickProvider.Item("on"));
+		provider.Items.Add(ScriptedQuickPickProvider.Item("off", isEnabled: false));
 
 		using var host = new QuickPickPresenterTestHost(provider);
 
@@ -530,7 +530,7 @@ public sealed class QuickPickPresenterTests
 	[TestMethod]
 	public void FocusMovingToAnotherControl_EndsTheSessionWithoutAnAccept()
 	{
-		StubQuickPickProvider provider = ProviderOf("alpha");
+		ScriptedQuickPickProvider provider = ProviderOf("alpha");
 		using var host = new QuickPickPresenterTestHost(provider);
 
 		host.Open();
@@ -545,7 +545,7 @@ public sealed class QuickPickPresenterTests
 	[TestMethod]
 	public void DeactivationOfTheHostWindow_EndsTheSession()
 	{
-		StubQuickPickProvider provider = ProviderOf("alpha");
+		ScriptedQuickPickProvider provider = ProviderOf("alpha");
 		using var host = new QuickPickPresenterTestHost(provider);
 
 		host.Open();
@@ -559,7 +559,7 @@ public sealed class QuickPickPresenterTests
 	[TestMethod]
 	public void ThePopupClosingByItself_EndsTheSession()
 	{
-		StubQuickPickProvider provider = ProviderOf("alpha");
+		ScriptedQuickPickProvider provider = ProviderOf("alpha");
 		using var host = new QuickPickPresenterTestHost(provider);
 
 		host.Open();
@@ -574,7 +574,7 @@ public sealed class QuickPickPresenterTests
 	[TestMethod]
 	public void Busy_ASlowQuery_ShowsTheBusyBarUntilTheAnswerArrives()
 	{
-		StubQuickPickProvider provider = ProviderOf("alpha");
+		ScriptedQuickPickProvider provider = ProviderOf("alpha");
 		var gate = new TaskCompletionSource<IReadOnlyList<QuickPickItem>>();
 		provider.Answer = (_, _) => gate.Task;
 		using var host = new QuickPickPresenterTestHost(provider);
@@ -584,7 +584,7 @@ public sealed class QuickPickPresenterTests
 		// The controller tests pin the moment of the busy state on a virtual clock; here the bar follows it.
 		DispatcherTestHelpers.PumpUntil(() => TestQuickPickInput.IsShown(host.Presenter.BusyBar));
 
-		gate.SetResult([StubQuickPickProvider.Item("alpha")]);
+		gate.SetResult([ScriptedQuickPickProvider.Item("alpha")]);
 		DispatcherTestHelpers.PumpUntil(() => !TestQuickPickInput.IsShown(host.Presenter.BusyBar));
 
 		Assert.HasCount(1, host.Presenter.List.Items);
@@ -593,13 +593,13 @@ public sealed class QuickPickPresenterTests
 	[TestMethod]
 	public void ModeFromTheListOfModes_SetsTheTextOfTheInput()
 	{
-		var provider = new StubQuickPickProvider(">");
-		provider.Items.Add(StubQuickPickProvider.Item("save"));
+		var provider = new ScriptedQuickPickProvider(">");
+		provider.Items.Add(ScriptedQuickPickProvider.Item("save"));
 		using var host = new QuickPickPresenterTestHost(provider);
 
 		host.Open("?");
 		TestQuickPickInput.PressKey(host.Presenter.Input, Key.Enter);
-		DispatcherTestHelpers.PumpUntil(() => provider.Queries.Count > 0);
+		DispatcherTestHelpers.PumpUntil(() => provider.Requests.Count > 0);
 
 		Assert.AreEqual(">", host.Presenter.Input.Text);
 		Assert.IsTrue(host.Presenter.IsOpen);

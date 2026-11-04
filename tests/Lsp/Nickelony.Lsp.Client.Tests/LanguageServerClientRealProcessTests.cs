@@ -252,25 +252,16 @@ public sealed class LanguageServerClientRealProcessTests
 	/// <exception cref="AssertFailedException">The build output was not found, which means the test project build is broken.</exception>
 	private static string GetFakeServerAssemblyPath()
 	{
-		string? outputDirectory = typeof(LanguageServerClientRealProcessTests)
+		string? assemblyPath = typeof(LanguageServerClientRealProcessTests)
 			.Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
-			.FirstOrDefault(attribute => attribute.Key == "FakeServerOutputDirectory")
+			.FirstOrDefault(attribute => attribute.Key == "FakeServerAssemblyPath")
 			?.Value;
 
-		if (outputDirectory is { Length: > 0 } && Directory.Exists(outputDirectory))
-		{
-			// The output is searched recursively so a target-framework change in the fake-server project cannot
-			// make the lookup miss the assembly and fail the only real-process tests.
-			string? assemblyPath = Directory
-				.EnumerateFiles(outputDirectory, "Nickelony.Lsp.Client.Tests.FakeServer.dll", SearchOption.AllDirectories)
-				.FirstOrDefault();
-
-			if (assemblyPath is not null)
-				return assemblyPath;
-		}
+		if (assemblyPath is { Length: > 0 } && File.Exists(assemblyPath))
+			return assemblyPath;
 
 		throw new AssertFailedException(
-			$"The fake server build output was not found under '{outputDirectory}'; the test-project build must produce Nickelony.Lsp.Client.Tests.FakeServer.dll."
+			$"The fake server assembly was not found at '{assemblyPath}'; the test-project build must produce Nickelony.Lsp.Client.Tests.FakeServer.dll."
 		);
 	}
 

@@ -21,6 +21,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<Compile Include="..\TestSupport\ScriptedQuickPickProvider.cs" Link="TestSupport\ScriptedQuickPickProvider.cs" />
 		<Compile Include="..\..\..\TestSupport\Avalonia\AvaloniaTestApp.cs" Link="TestSupport\AvaloniaTestApp.cs" />
 		<Compile Include="..\..\..\TestSupport\Avalonia\AvaloniaTestClassAttribute.cs" Link="TestSupport\AvaloniaTestClassAttribute.cs" />
 		<Compile Include="..\..\..\TestSupport\Avalonia\AvaloniaTestMethodAttribute.cs" Link="TestSupport\AvaloniaTestMethodAttribute.cs" />
@@ -38,6 +39,7 @@
 		<Using Include="Nickelony.Toolkit.QuickPick.Avalonia.Tests.AvaloniaTestHost" Alias="TestHost" />
 		<Using Include="Nickelony.Testing.AvaloniaTestClassAttribute" Alias="TestClassAttribute" />
 		<Using Include="Nickelony.Testing.AvaloniaTestClassAttribute" Alias="STATestClassAttribute" />
+		<Using Include="Nickelony.Toolkit.QuickPick.Testing" />
 		<Using Include="Nickelony.Testing" />
 	</ItemGroup>
 </Project>

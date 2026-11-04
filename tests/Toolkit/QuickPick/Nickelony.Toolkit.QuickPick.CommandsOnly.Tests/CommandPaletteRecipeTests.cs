@@ -58,7 +58,7 @@ public sealed class CommandPaletteRecipeTests
 				new KeyBindingDescriptor(PaletteCommand.CloseAll, KeyBindingRemappingPolicy.Remappable),
 			]),
 
-			new FakeKeyBindingOverrideStore(),
+			new RecordingOverrideStore(),
 			new KeyBindingServiceOptions { DisplayTextFormatter = new DesktopKeyDisplayTextFormatter(display) }
 		);
 

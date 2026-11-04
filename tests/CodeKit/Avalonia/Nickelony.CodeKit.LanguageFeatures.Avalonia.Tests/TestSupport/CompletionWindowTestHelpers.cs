@@ -1,3 +1,4 @@
+using Avalonia.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -193,5 +194,43 @@ internal static class CompletionWindowTestHelpers
 
 		/// <inheritdoc/>
 		public void Draw(DrawingContext context, Rect sourceRect, Rect destRect) { }
+	}
+
+	// Raises a left-button pointer release on the realized item container at the given index, exercising the
+	// controller's explicit click-selection handler through its public routed-event entry point. A test that
+	// needs to configure the container first (for example to attach a consuming handler) passes a callback.
+	internal static PointerReleasedEventArgs RaiseItemContainerPointerReleased(
+		CompletionWindow completionWindow,
+		int index,
+		Action<ListBoxItem>? configureContainer = null
+	)
+	{
+		ListBox listBox = completionWindow.CompletionList.ListBox;
+
+		completionWindow.CompletionList.UpdateLayout();
+
+		// Container realization can need more than one layout pass on a loaded machine, so the helper waits
+		// for the container instead of trusting a fixed delay.
+		DispatcherTestHelpers.PumpUntil(() => listBox.ContainerFromIndex(index) is not null);
+
+		ListBoxItem container =
+			listBox.ContainerFromIndex(index) as ListBoxItem ?? throw new InvalidOperationException("The item container was not realized.");
+
+		configureContainer?.Invoke(container);
+
+		var eventArgs = new PointerReleasedEventArgs(
+			source: container,
+			pointer: new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, isPrimary: true),
+			rootVisual: container,
+			rootVisualPosition: default,
+			timestamp: 0UL,
+			properties: default,
+			modifiers: KeyModifiers.None,
+			initialPressMouseButton: MouseButton.Left
+		);
+
+		container.RaiseEvent(eventArgs);
+
+		return eventArgs;
 	}
 }

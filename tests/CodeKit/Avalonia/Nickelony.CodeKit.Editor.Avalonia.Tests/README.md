@@ -15,10 +15,6 @@ example, it checks a `StyledProperty` default value plus a behavioral check inst
 A `Repository` guard test checks that the suite includes the shared `tests/CodeKit/Shared/Editor.Tests` tree
 with one wildcard, so a dropped include fails the guard instead of silently removing coverage.
 
-The tests in `AvaloniaTestHostTests.cs` are an infrastructure guard for the shared host
-itself (hosted layout, a document-only body, and an async body's continuation all running on the UI
-thread, plus a disposed host window closing).
-
 ## Scenarios without an Avalonia counterpart
 
 A shared scenario that observes a WPF-only behavior is compiled behind `#if !AVALONIAEDIT`, with a comment that states

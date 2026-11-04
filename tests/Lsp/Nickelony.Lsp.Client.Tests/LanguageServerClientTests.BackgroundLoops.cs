@@ -34,7 +34,7 @@ public sealed partial class LanguageServerClientTests
 		SetReadyState(client, true);
 
 		client.Composition.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
-		client.Composition.Router.QueueDiagnosticsPublished(4, CreateDiagnosticsParameters(TestPaths.FileUri("test.ext"), "Fatal warning."));
+		client.Composition.Router.QueueDiagnosticsPublished(4, CreateDiagnosticsParameters(TestUris.FileUri("test.ext"), "Fatal warning."));
 
 		await TestPolling
 			.UntilAsync(
@@ -81,7 +81,7 @@ public sealed partial class LanguageServerClientTests
 		client.DiagnosticsPublished += (_, eventArgs) => publishedMessage.TrySetResult(eventArgs.Parameters.Diagnostics?[0].Message);
 
 		client.Composition.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
-		client.Composition.Router.QueueDiagnosticsPublished(4, CreateDiagnosticsParameters(TestPaths.FileUri("test.ext"), "Fatal warning."));
+		client.Composition.Router.QueueDiagnosticsPublished(4, CreateDiagnosticsParameters(TestUris.FileUri("test.ext"), "Fatal warning."));
 
 		await TestPolling
 			.UntilAsync(
@@ -105,7 +105,7 @@ public sealed partial class LanguageServerClientTests
 
 		client.Composition.Router.QueueDiagnosticsPublished(
 			GetConnectionGeneration(restartedSession),
-			CreateDiagnosticsParameters(TestPaths.FileUri("test.ext"), "Recovered warning.")
+			CreateDiagnosticsParameters(TestUris.FileUri("test.ext"), "Recovered warning.")
 		);
 
 		Assert.AreEqual(
@@ -129,7 +129,7 @@ public sealed partial class LanguageServerClientTests
 		);
 
 		client.Composition.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
-		client.Composition.Router.QueueDiagnosticsPublished(4, CreateDiagnosticsParameters(TestPaths.FileUri("test.ext"), "Fatal warning."));
+		client.Composition.Router.QueueDiagnosticsPublished(4, CreateDiagnosticsParameters(TestUris.FileUri("test.ext"), "Fatal warning."));
 
 		await TestPolling
 			.UntilAsync(

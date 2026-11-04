@@ -6,7 +6,7 @@ namespace Nickelony.Lsp.Client.Tests;
 [TestClass]
 public sealed class SequentialSubscriberSetTests
 {
-	private static readonly string s_testDocumentUri = TestPaths.FileUri("test.ext");
+	private static readonly string s_testDocumentUri = TestUris.FileUri("test.ext");
 
 	[TestMethod]
 	public async Task DiagnosticsQueue_ConcurrentOlderReplacementCannotOverwriteLatestPayload()

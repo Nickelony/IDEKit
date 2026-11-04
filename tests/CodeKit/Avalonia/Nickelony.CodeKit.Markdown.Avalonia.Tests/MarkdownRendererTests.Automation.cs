@@ -1,6 +1,7 @@
 using Avalonia.Automation;
 using Avalonia.Automation.Peers;
 using Avalonia.Automation.Provider;
+using static Nickelony.CodeKit.Markdown.Avalonia.Tests.MarkdownRendererTestHelpers;
 
 namespace Nickelony.CodeKit.Markdown.Avalonia.Tests;
 

@@ -5,6 +5,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using AvaloniaEdit;
+using static Nickelony.CodeKit.Markdown.Avalonia.Tests.MarkdownRendererTestHelpers;
 
 namespace Nickelony.CodeKit.Markdown.Avalonia.Tests;
 

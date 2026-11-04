@@ -20,11 +20,12 @@
 	<ItemGroup>
 		<Compile Include="..\TestSupport\KeyBindingTestHelpers.cs" Link="TestSupport\KeyBindingTestHelpers.cs" />
 		<Compile Include="..\TestSupport\TestCommand.cs" Link="TestSupport\TestCommand.cs" />
-		<Compile Include="..\TestSupport\RecordingOverrideStore.cs" Link="TestSupport\RecordingOverrideStore.cs" />
+		<Compile Include="..\..\..\TestSupport\RecordingOverrideStore.cs" Link="TestSupport\RecordingOverrideStore.cs" />
 		<Compile Include="..\..\..\TestSupport\Wpf\FakeKeyboardDevice.cs" Link="TestSupport\FakeKeyboardDevice.cs" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+		<Using Include="Nickelony.Testing" />
 	</ItemGroup>
 </Project>

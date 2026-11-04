@@ -18,6 +18,7 @@
 		<ProjectReference
 			Include="..\Nickelony.Lsp.Client.Tests.FakeServer\Nickelony.Lsp.Client.Tests.FakeServer.csproj"
 			ReferenceOutputAssembly="false"
+			OutputItemType="FakeServerAssembly"
 		/>
 	</ItemGroup>
 
@@ -25,18 +26,17 @@
 		<Compile Include="..\..\TestSupport\RecordingLogger.cs" Link="TestSupport\RecordingLogger.cs" />
 		<Compile Include="..\..\TestSupport\TestPolling.cs" Link="TestSupport\TestPolling.cs" />
 		<Compile Include="..\..\TestSupport\TestCategories.cs" Link="TestSupport\TestCategories.cs" />
+		<Compile Include="..\..\TestSupport\TestPaths.cs" Link="TestSupport\TestPaths.cs" />
 		<Compile Include="..\TestSupport\WireJsonTestHelpers.cs" Link="TestSupport\WireJsonTestHelpers.cs" />
 	</ItemGroup>
 
-	<ItemGroup>
-		<!-- The real-process test runs the compiled fake server; the output directory is injected so the test can
-		     find the build output without depending on the working directory or on the fake server's target
-		     framework. -->
-		<AssemblyMetadata
-			Include="FakeServerOutputDirectory"
-			Value="$(MSBuildThisFileDirectory)..\Nickelony.Lsp.Client.Tests.FakeServer\bin\$(Configuration)"
-		/>
-	</ItemGroup>
+	<!-- The real-process test runs the compiled fake server; the path that the project reference resolves is injected so the test
+	     finds the build output without depending on the working directory, the configuration or the fake server's target framework. -->
+	<Target Name="InjectFakeServerAssemblyPath" DependsOnTargets="ResolveProjectReferences" BeforeTargets="GetAssemblyAttributes">
+		<ItemGroup>
+			<AssemblyMetadata Include="FakeServerAssemblyPath" Value="@(FakeServerAssembly->'%(FullPath)')" />
+		</ItemGroup>
+	</Target>
 
 	<ItemGroup>
 		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />

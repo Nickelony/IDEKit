@@ -5,6 +5,7 @@ using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Threading;
 using List = System.Windows.Documents.List;
+using static Nickelony.CodeKit.Markdown.Wpf.Tests.MarkdownRendererTestHelpers;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 

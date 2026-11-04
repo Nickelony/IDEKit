@@ -40,40 +40,40 @@ public sealed class TestOrganizationGuardTests
 		)
 	);
 
-	// A top-level type of a test project that is no test class and breaks the test vocabulary, keyed by the path of its file, so a second
-	// copy of a name in another file fails the guard.
+	// A top-level type of a test project that is no test class and breaks the test vocabulary, keyed "{path}: {type}", so a second type
+	// in an allowed file, and a second copy of the name in another file, fail the guard.
 	private static readonly AllowList s_vocabularyTypes = new(
 		"test vocabulary",
 
 		(
-			"tests/CodeKit/TestSupport/AvaloniaTestApp.cs",
+			"tests/CodeKit/TestSupport/AvaloniaTestApp.cs: AvaloniaTestApp",
 			"The Avalonia application subclass that the editor suites start, named for the toolkit type it extends; it adds the renderer and the editor theme to the plain one."
 		),
 
 		(
-			"tests/TestSupport/Avalonia/AvaloniaTestApp.cs",
+			"tests/TestSupport/Avalonia/AvaloniaTestApp.cs: AvaloniaTestApp",
 			"The plain Avalonia application subclass that the headless session starts, named for the toolkit type it extends."
 		),
 
 		(
-			"tests/TestSupport/Avalonia/HostWindow.cs",
+			"tests/TestSupport/Avalonia/HostWindow.cs: HostWindow",
 			"The Avalonia window that hosts the control under test, named for the toolkit window it wraps; the WPF twin shares the name."
 		),
 
 		(
-			"tests/TestSupport/Wpf/HostWindow.cs",
+			"tests/TestSupport/Wpf/HostWindow.cs: HostWindow",
 			"The WPF window that hosts the control under test, named for the toolkit window it wraps; the Avalonia twin shares the name."
 		),
 
 		(
-			"tests/CodeKit/TestSupport/PreparedBatchFactory.cs",
+			"tests/CodeKit/TestSupport/PreparedBatchFactory.cs: PreparedBatchFactory",
 			"Creates the prepared edit batches that the editing tests apply, through the kernel path a host uses."
 		),
 
-		("tests/TestSupport/TemporaryDirectory.cs", "A disposable scratch directory, named for the resource it owns."),
+		("tests/TestSupport/TemporaryDirectory.cs: TemporaryDirectory", "A disposable scratch directory, named for the resource it owns."),
 
 		(
-			"tests/CodeKit/Nickelony.CodeKit.Documents.Tests/TestSupport/TestSignal.cs",
+			"tests/CodeKit/Nickelony.CodeKit.Documents.Tests/TestSupport/TestSignal.cs: TestSignal",
 			"The one-shot wait that the file-system doubles of the store tests signal."
 		)
 	);
@@ -200,7 +200,7 @@ public sealed class TestOrganizationGuardTests
 		{
 			string? problem = VocabularyProblem(type);
 
-			if (problem is not null && !s_vocabularyTypes.Allows(type.Path))
+			if (problem is not null && !s_vocabularyTypes.Allows($"{type.Path}: {type.Name}"))
 				violations.Add(s_vocabularyTypes.Rejection($"{type.Name} ({type.Path}) {problem}", Guard));
 		}
 

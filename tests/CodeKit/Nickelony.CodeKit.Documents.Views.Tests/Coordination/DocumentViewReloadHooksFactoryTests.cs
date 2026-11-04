@@ -1,0 +1,213 @@
+using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.CodeKit.Documents.Reloading;
+using Nickelony.CodeKit.Documents.Views.Coordination;
+
+namespace Nickelony.CodeKit.Documents.Views.Tests;
+
+[TestClass]
+public sealed class DocumentViewReloadHooksFactoryTests
+{
+	private static readonly DocumentOpenOptions s_openOptions = new() { NoBomEncodings = [TextEncoding.Utf8], NewFileFormat = TestSnapshots.FileFormat };
+
+	[TestMethod]
+	public async Task ReloadHooks_PublishTheHeldBackText_SoAChangedFileUnderItIsAConflict_ThatTheDecisionResolves()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		var view = new FakePublishingView("publisher");
+
+		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, view);
+
+		view.Type("typed");
+		File.WriteAllText(fixture.DocumentPath, "changed on disk");
+
+		DocumentReloadOutcome? decided = null;
+
+		var reloads = new FileReloadCoordinator<DocumentConflictResolutionMode?>(
+			fixture.Store,
+
+			DocumentViewReloadHooksFactory.Create(
+				fixture.Coordinator,
+				fixture.Dispatcher,
+
+				(conflict, _) =>
+				{
+					decided = conflict.Outcome;
+					return Task.FromResult<DocumentConflictResolutionMode?>(DocumentConflictResolutionMode.ResolveWithDisk);
+				}
+			)
+		);
+
+		reloads.QueueFiles([fixture.DocumentPath]);
+		await reloads.ProcessQueuedFilesAsync(TestContext.CancellationToken);
+
+		// Without the publication the store would see a clean document and reload over the typed text without asking.
+		Assert.AreEqual(DocumentReloadOutcome.ExternalFileConflict, decided);
+		Assert.AreEqual("changed on disk", view.Text);
+		Assert.IsFalse(view.HasPendingEdits);
+	}
+
+	[TestMethod]
+	public async Task ReloadHooks_ANullDecision_KeepsTheConflictAndReportsIt()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		var view = new FakePublishingView("publisher");
+
+		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, view);
+
+		view.Type("typed");
+		File.WriteAllText(fixture.DocumentPath, "changed on disk");
+
+		var reported = new List<DocumentReloadResult>();
+
+		var reloads = new FileReloadCoordinator<DocumentConflictResolutionMode?>(
+			fixture.Store,
+
+			DocumentViewReloadHooksFactory.Create(
+				coordinator: fixture.Coordinator,
+				dispatcher: fixture.Dispatcher,
+				decideConflict: (_, _) => Task.FromResult<DocumentConflictResolutionMode?>(null),
+
+				reportFailure: (result, _) =>
+				{
+					reported.Add(result);
+					return Task.CompletedTask;
+				}
+			)
+		);
+
+		reloads.QueueFiles([fixture.DocumentPath]);
+		await reloads.ProcessQueuedFilesAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentReloadOutcome.ExternalFileConflict, reported.Single().Outcome);
+		Assert.AreEqual("typed", view.Text);
+	}
+
+	[TestMethod]
+	public async Task ReloadHooks_ThePromptOfAPassStartedOffTheDispatcher_StartsOnTheDispatcherThread()
+	{
+		await using var fixture = new CoordinatorTestHost(pumpDispatch: true);
+		var view = new FakePublishingView("publisher");
+
+		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, view);
+
+		view.Type("typed");
+		File.WriteAllText(fixture.DocumentPath, "changed on disk");
+
+		int promptThreadId = -1;
+
+		var reloads = new FileReloadCoordinator<DocumentConflictResolutionMode?>(
+			fixture.Store,
+
+			DocumentViewReloadHooksFactory.Create(
+				fixture.Coordinator,
+				fixture.Dispatcher,
+
+				(_, _) =>
+				{
+					promptThreadId = Environment.CurrentManagedThreadId;
+					return Task.FromResult<DocumentConflictResolutionMode?>(DocumentConflictResolutionMode.ResolveWithDisk);
+				}
+			)
+		);
+
+		reloads.QueueFiles([fixture.DocumentPath]);
+		await reloads.ProcessQueuedFilesAsync(TestContext.CancellationToken);
+
+		// The pass runs on the test thread and on the pool, and the prompt of a host shows a dialog, so it must reach the views' thread.
+		Assert.AreNotEqual(-1, promptThreadId);
+		Assert.AreEqual(fixture.PumpThreadId, promptThreadId);
+		Assert.AreEqual("changed on disk", view.Text);
+	}
+
+	[TestMethod]
+	public async Task ReloadHooks_TheFailureReportOfACallOffTheDispatcher_StartsOnTheDispatcherThread()
+	{
+		await using var fixture = new CoordinatorTestHost(pumpDispatch: true);
+		int reportThreadId = -1;
+
+		FileReloadHooks<DocumentConflictResolutionMode?> hooks = DocumentViewReloadHooksFactory.Create(
+			coordinator: fixture.Coordinator,
+			dispatcher: fixture.Dispatcher,
+			decideConflict: (_, _) => Task.FromResult<DocumentConflictResolutionMode?>(null),
+
+			reportFailure: (_, _) =>
+			{
+				reportThreadId = Environment.CurrentManagedThreadId;
+				return Task.CompletedTask;
+			}
+		);
+
+		await hooks.ReportReloadFailure!(CreateConflict(fixture), TestContext.CancellationToken);
+
+		Assert.AreNotEqual(Environment.CurrentManagedThreadId, reportThreadId);
+		Assert.AreEqual(fixture.PumpThreadId, reportThreadId);
+	}
+
+	[TestMethod]
+	public async Task ReloadHooks_ADispatcherThatCompletesWithoutRunningTheCall_FaultsTheHook()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		bool decided = false;
+
+		FileReloadHooks<DocumentConflictResolutionMode?> hooks = DocumentViewReloadHooksFactory.Create(
+			fixture.Coordinator,
+			new ScriptedUiDispatcher(_ => Task.CompletedTask),
+
+			(_, _) =>
+			{
+				decided = true;
+				return Task.FromResult<DocumentConflictResolutionMode?>(null);
+			}
+		);
+
+		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => hooks.DecideReload!(CreateConflict(fixture), TestContext.CancellationToken));
+
+		Assert.IsFalse(decided);
+	}
+
+	[TestMethod]
+	public async Task ReloadHooks_ANullArgument_Throws()
+	{
+		await using var fixture = new CoordinatorTestHost();
+
+		static Task<DocumentConflictResolutionMode?> decide(DocumentReloadResult _1, CancellationToken _2) =>
+			Task.FromResult<DocumentConflictResolutionMode?>(null);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentViewReloadHooksFactory.Create(null!, fixture.Dispatcher, decide));
+		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentViewReloadHooksFactory.Create(fixture.Coordinator, null!, decide));
+		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentViewReloadHooksFactory.Create(fixture.Coordinator, fixture.Dispatcher, null!));
+	}
+
+	[TestMethod]
+	public async Task ReloadHooks_ATokenCanceledBeforeTheReload_ReportACanceledReloadInsteadOfAReloadThatTheViewsBlocked()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		var view = new FakePublishingView("publisher");
+
+		DocumentSnapshot opened = (await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, view)).Snapshot!;
+
+		// A canceled publication asks no view to publish, so the view still holds text the store does not have.
+		view.Type("edited");
+
+		using var cancellation = new CancellationTokenSource();
+		await cancellation.CancelAsync();
+
+		var hooks = DocumentViewReloadHooksFactory.Create(
+			fixture.Coordinator,
+			fixture.Dispatcher,
+			(_, _) => Task.FromResult<DocumentConflictResolutionMode?>(null)
+		);
+
+		DocumentReloadResult reloaded = await hooks.ReloadDocument(opened.DocumentId, cancellation.Token);
+
+		Assert.AreEqual(DocumentReloadOutcome.Canceled, reloaded.Outcome);
+		Assert.AreEqual(opened.DocumentId, reloaded.Snapshot?.DocumentId);
+		Assert.IsTrue(view.HasPendingEdits);
+	}
+
+	private static DocumentReloadResult CreateConflict(CoordinatorTestHost fixture) =>
+		new(DocumentReloadOutcome.ExternalFileConflict, new DocumentRequestIdentity(default, fixture.DocumentPath, 0), null);
+
+	public required TestContext TestContext { get; set; }
+}

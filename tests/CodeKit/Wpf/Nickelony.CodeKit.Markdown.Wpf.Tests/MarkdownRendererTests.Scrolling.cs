@@ -4,11 +4,18 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Threading;
 using EditorControl = ICSharpCode.AvalonEdit.TextEditor;
+using static Nickelony.CodeKit.Markdown.Wpf.Tests.MarkdownRendererTestHelpers;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
 public sealed partial class MarkdownRendererTests
 {
+	protected override void AssumeWheelScrollingEnabled()
+	{
+		if (SystemParameters.WheelScrollLines == 0)
+			Assert.Inconclusive("The test requires wheel scrolling, which this machine has disabled.");
+	}
+
 	[TestMethod]
 	public void CreateContent_ScrollingDisabled_WheelDoesNotScrollViewer()
 	{
@@ -67,7 +74,9 @@ public sealed partial class MarkdownRendererTests
 	{
 		AssumeWheelScrollingEnabled();
 
-		(HostWindow window, FlowDocumentScrollViewer viewer, EditorControl editor, _) = CreateScrollableTooltipWithCodeBlock();
+		(HostWindow window, FlowDocumentScrollViewer viewer, EditorControl editor, _) = CreateScrollableTooltipWithCodeBlock(
+			(FlowDocumentScrollViewer)CreateScrollableCodeBlockViewer()
+		);
 
 		using (window)
 		{

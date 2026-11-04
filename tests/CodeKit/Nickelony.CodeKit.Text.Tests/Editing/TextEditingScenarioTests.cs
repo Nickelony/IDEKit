@@ -2,7 +2,7 @@ namespace Nickelony.CodeKit.Text.Tests;
 
 /// <summary>Pins batch offset mapping and the surrogate-safe incremental calculation.</summary>
 [TestClass]
-public sealed class TextEditingIntegrationTests
+public sealed class TextEditingScenarioTests
 {
 	[TestMethod]
 	public void MapOffsets_MatchesMapOffsetPerElement()

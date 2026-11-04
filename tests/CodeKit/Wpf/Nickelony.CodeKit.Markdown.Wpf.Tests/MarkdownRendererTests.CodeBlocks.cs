@@ -4,6 +4,7 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using Microsoft.Extensions.Logging;
 using EditorControl = ICSharpCode.AvalonEdit.TextEditor;
+using static Nickelony.CodeKit.Markdown.Wpf.Tests.MarkdownRendererTestHelpers;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 

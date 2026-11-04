@@ -13,10 +13,12 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\..\src\Lsp\Nickelony.Lsp.Protocol\Nickelony.Lsp.Protocol.csproj" />
+		<ProjectReference Include="..\..\..\src\Toolkit\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<Compile Include="..\..\TestSupport\RecordingLogger.cs" Link="TestSupport\RecordingLogger.cs" />
+		<Compile Include="..\..\TestSupport\TestPaths.cs" Link="TestSupport\TestPaths.cs" />
 		<Compile Include="..\TestSupport\WireJsonTestHelpers.cs" Link="TestSupport\WireJsonTestHelpers.cs" />
 	</ItemGroup>
 

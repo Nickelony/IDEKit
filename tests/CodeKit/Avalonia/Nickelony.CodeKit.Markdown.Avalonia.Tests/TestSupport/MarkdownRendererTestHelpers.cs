@@ -7,13 +7,14 @@ using AvaloniaEdit;
 
 namespace Nickelony.CodeKit.Markdown.Avalonia.Tests;
 
-public sealed partial class MarkdownRendererTests
+/// <summary>Finds, reads and drives the elements that the markdown renderer tests inspect.</summary>
+internal static class MarkdownRendererTestHelpers
 {
-	private static StackPanel GetBlockPanel(Control content) => (StackPanel)((ScrollViewer)content).Content!;
+	internal static StackPanel GetBlockPanel(Control content) => (StackPanel)((ScrollViewer)content).Content!;
 
-	private static TextBlock SingleParagraphBlock(Control content) => GetBlockPanel(content).Children.OfType<TextBlock>().Single();
+	internal static TextBlock SingleParagraphBlock(Control content) => GetBlockPanel(content).Children.OfType<TextBlock>().Single();
 
-	private static string GetText(InlineCollection? inlines)
+	internal static string GetText(InlineCollection? inlines)
 	{
 		var builder = new StringBuilder();
 
@@ -21,7 +22,7 @@ public sealed partial class MarkdownRendererTests
 		return builder.ToString();
 	}
 
-	private static void AppendText(StringBuilder builder, InlineCollection? inlines)
+	internal static void AppendText(StringBuilder builder, InlineCollection? inlines)
 	{
 		if (inlines is null)
 			return;
@@ -55,13 +56,13 @@ public sealed partial class MarkdownRendererTests
 	/// </summary>
 	/// <param name="control">The control to search under.</param>
 	/// <returns>The inlines, in tree order.</returns>
-	private static IEnumerable<Inline> FindInlines(Control control) =>
+	internal static IEnumerable<Inline> FindInlines(Control control) =>
 		FindControls(control).OfType<TextBlock>().SelectMany(textBlock => EnumerateInlines(textBlock.Inlines));
 
 	/// <summary>Enumerates the controls in the content tree, descending through the viewer, block panels, borders, and grids.</summary>
 	/// <param name="control">The control to search under.</param>
 	/// <returns>The controls, in tree order.</returns>
-	private static IEnumerable<Control> FindControls(Control control)
+	internal static IEnumerable<Control> FindControls(Control control)
 	{
 		yield return control;
 
@@ -99,7 +100,7 @@ public sealed partial class MarkdownRendererTests
 		}
 	}
 
-	private static IEnumerable<Inline> EnumerateInlines(InlineCollection? inlines)
+	internal static IEnumerable<Inline> EnumerateInlines(InlineCollection? inlines)
 	{
 		if (inlines is null)
 			yield break;
@@ -122,17 +123,17 @@ public sealed partial class MarkdownRendererTests
 		}
 	}
 
-	private static Border GetCodeBlockBorder(Control content) => FindControls(content).OfType<Border>().Single(border => border.Child is TextEditor);
+	internal static Border GetCodeBlockBorder(Control content) => FindControls(content).OfType<Border>().Single(border => border.Child is TextEditor);
 
-	private static Border GetInlineCodeBorder(Control content) =>
+	internal static Border GetInlineCodeBorder(Control content) =>
 		FindInlines(content).OfType<InlineUIContainer>().Select(container => container.Child).OfType<Border>().Single();
 
-	private static MarkdownLinkElement GetLinkElement(Control content) =>
+	internal static MarkdownLinkElement GetLinkElement(Control content) =>
 		FindInlines(content).OfType<InlineUIContainer>().Select(container => container.Child).OfType<MarkdownLinkElement>().Single();
 
 	// Raises a pointer press on the element with the supplied pointer kind, exercising a link element's
 	// routed press handler with a deterministic button state.
-	private static PointerPressedEventArgs RaisePointerPressed(Interactive element, PointerUpdateKind pointerUpdateKind)
+	internal static PointerPressedEventArgs RaisePointerPressed(Interactive element, PointerUpdateKind pointerUpdateKind)
 	{
 		RawInputModifiers modifiers =
 			pointerUpdateKind == PointerUpdateKind.LeftButtonPressed ? RawInputModifiers.LeftMouseButton : RawInputModifiers.RightMouseButton;
@@ -154,7 +155,7 @@ public sealed partial class MarkdownRendererTests
 
 	// Raises a key-down on the element with the supplied key, exercising a link element's routed key handler
 	// with a deterministic key state (and, when requested, an already-consumed event).
-	private static KeyEventArgs RaiseKeyDown(Interactive element, Key key, bool handled = false)
+	internal static KeyEventArgs RaiseKeyDown(Interactive element, Key key, bool handled = false)
 	{
 		var eventArgs = new KeyEventArgs
 		{

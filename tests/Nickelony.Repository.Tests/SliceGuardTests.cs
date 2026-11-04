@@ -26,6 +26,8 @@ public sealed class SliceGuardTests
 	// The package whose root namespace is a slice of its own: the types of Nickelony.CodeKit.Text sit in the namespace that names the package.
 	private const string TextPackage = "Nickelony.CodeKit.Text";
 
+	private const string ProviderAbstractionsPackage = "Nickelony.Lsp.Provider.Abstractions";
+
 	// A namespace directly below an editor binding root that Text, Editor and LanguageFeatures do not name, keyed by its last segment.
 	private static readonly AllowList s_bindingOnlySlices = new(
 		"binding-only slices",
@@ -56,7 +58,8 @@ public sealed class SliceGuardTests
 		("Protocol/Ranges", "The position and range payloads that every feature carries are shared wire structures."),
 		("Protocol/Window", "The window message payloads that a server sends to its client belong to no editor feature."),
 		("Protocol/Workspace", "The workspace configuration and watched-file payloads belong to no editor feature."),
-		("Provider/ClientCapabilities", "The client-capability payload of the initialize handshake belongs to no editor feature."),
+		("Provider.Abstractions/Failures", "The startup and file-watch failure payloads, with their codes and events, which every feature's provider reports the same way."),
+		("Provider/ClientCapabilities","The client-capability payload of the initialize handshake belongs to no editor feature."),
 		("Provider/Lifecycle", "The startup and replay flows and the provider state."),
 		("Provider/Logging", "The cut of server text that every collaborator applies before it logs the text."),
 		("Provider/Mirroring", "The mirroring of tracked documents to the server serves every feature and belongs to none."),
@@ -108,11 +111,11 @@ public sealed class SliceGuardTests
 		HashSet<string> sliceNames = EditorSliceNames();
 		List<string> violations = [];
 
-		// The provider framework and each language package keep their folders at the root; the protocol package keeps the folders of its wire model.
+		// The provider contract, the provider framework and each language package keep their folders at the root; the protocol package keeps the folders of its wire model.
 		// A language package that keeps all its source at the package root has no folder to name.
 		IEnumerable<(string Package, string Directory)> packages =
 		[
-			.. new[] { RepositoryModel.Project(RepositoryModel.ProviderPackage) }
+			.. new[] { RepositoryModel.Project(ProviderAbstractionsPackage), RepositoryModel.Project(RepositoryModel.ProviderPackage) }
 				.Concat(RepositoryModel.LanguagePackages.Where(HoldsSourceInFolders))
 				.Select(project => (project.Name["Nickelony.Lsp.".Length..], project.RelativeDirectory)),
 

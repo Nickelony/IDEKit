@@ -1,4 +1,4 @@
-namespace Nickelony.Toolkit.QuickPick.Tests;
+namespace Nickelony.Toolkit.QuickPick.Testing;
 
 /// <summary>
 /// A quick-pick provider whose answers a test scripts, and which records every query, accept and preview call in the order the controller made them.
@@ -42,6 +42,9 @@ internal sealed class ScriptedQuickPickProvider(string prefix = "", string name 
 
 	/// <summary>The preview calls in order: <c>preview:</c> and the key of an item, or <c>cancel</c>.</summary>
 	public List<string> PreviewLog { get; } = [];
+
+	/// <summary>The accept and preview calls in the order the controller made them: <c>accept:</c>, <c>preview:</c> and the key of an item, or <c>cancel</c>.</summary>
+	public List<string> Log { get; } = [];
 
 	/// <summary>The managed thread identifiers the preview calls ran on, in the order of <see cref="PreviewLog"/>.</summary>
 	public List<int> PreviewThreadIds { get; } = [];
@@ -119,6 +122,7 @@ internal sealed class ScriptedQuickPickProvider(string prefix = "", string name 
 	public Task AcceptAsync(QuickPickAcceptRequest request, CancellationToken cancellationToken = default)
 	{
 		Accepted.Add(request.Item);
+		Log.Add($"accept:{request.Item.Key}");
 		AcceptThreadIds.Add(Environment.CurrentManagedThreadId);
 		AcceptedQueries.Add(request.Query);
 		AcceptTokens.Add(cancellationToken);
@@ -129,12 +133,14 @@ internal sealed class ScriptedQuickPickProvider(string prefix = "", string name 
 	public void Preview(QuickPickItem item)
 	{
 		PreviewLog.Add($"preview:{item.Key}");
+		Log.Add($"preview:{item.Key}");
 		PreviewThreadIds.Add(Environment.CurrentManagedThreadId);
 	}
 
 	public void CancelPreview()
 	{
 		PreviewLog.Add("cancel");
+		Log.Add("cancel");
 		PreviewThreadIds.Add(Environment.CurrentManagedThreadId);
 	}
 

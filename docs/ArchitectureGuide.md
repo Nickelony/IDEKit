@@ -42,7 +42,8 @@ The family decides which packages a package may reference. The `Repository` guar
 `ProjectReferenceGuardTests` also holds the table of references that each library may take, so a new reference is
 a decision made in that table, and the dependency diagram of the root
 [README](https://github.com/Nickelony/Toolkit/blob/main/README.md#dependency-diagram) must match the project
-files. A library that references the provider framework is a language package and needs no row.
+files, which `ReadmeDiagramGuardTests` keeps. A library that references the provider framework is a
+language package and needs no row.
 
 No family has a meta-package. A host references the top package of the feature it uses and NuGet brings the
 packages below it, so `Nickelony.CodeKit.LanguageFeatures.Wpf` alone brings the editor stack. The
@@ -447,11 +448,12 @@ additive ones, and a patch version holds the fixes that the table classes as a p
 No entry of [BACKLOG.md](https://github.com/Nickelony/Toolkit/blob/main/BACKLOG.md) is breaking by this table: each
 entry is additive, fixes behavior that a document states, or touches no public surface.
 
-Every package targets `net8.0`, and the WPF packages target `net8.0-windows`. An application on a later .NET
-consumes them unchanged. No package targets `netstandard2.0`, because the code relies on the
-`ArgumentNullException.ThrowIfNull` family and on language and library features that neither .NET Standard
-version has, and .NET Framework hosts are not the audience. Raising the floor is a target-framework change,
-which is breaking for a host that stays on the older runtime, so it waits for a major version.
+Every package targets `net8.0`, and the WPF packages target `net8.0-windows`, which `TargetFrameworkGuardTests`
+keeps. An application on a later .NET consumes them unchanged. No package targets `netstandard2.0`,
+because the code relies on the `ArgumentNullException.ThrowIfNull` family and on language and library
+features that neither .NET Standard version has, and .NET Framework hosts are not the audience. Raising the
+floor is a target-framework change, which is breaking for a host that stays on the older runtime, so it waits
+for a major version.
 
 ## Terms
 

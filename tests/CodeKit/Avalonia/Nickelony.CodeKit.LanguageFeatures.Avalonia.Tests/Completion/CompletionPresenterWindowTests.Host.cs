@@ -42,7 +42,7 @@ public sealed partial class CompletionPresenterWindowTests
 					// container; the controller's ancestor walk from a visual source selects the clicked item
 					// through the same explicit click-selection path.
 					ListBox listBox = completionWindow.CompletionList.ListBox;
-					PointerReleasedEventArgs eventArgs = RaiseItemContainerPointerReleased(completionWindow, 1);
+					PointerReleasedEventArgs eventArgs = CompletionWindowTestHelpers.RaiseItemContainerPointerReleased(completionWindow, 1);
 
 					// The click selected the clicked item instead of throwing from the source resolution.
 					Assert.AreEqual("second", (listBox.SelectedItem as ICompletionData)?.Text);
@@ -76,7 +76,7 @@ public sealed partial class CompletionPresenterWindowTests
 					// bubbles back up to the list box.
 					static void consumeRelease(object? _, PointerReleasedEventArgs e) => e.Handled = true;
 
-					PointerReleasedEventArgs eventArgs = RaiseItemContainerPointerReleased(
+					PointerReleasedEventArgs eventArgs = CompletionWindowTestHelpers.RaiseItemContainerPointerReleased(
 						completionWindow,
 						1,
 						container => container.AddHandler(InputElement.PointerReleasedEvent, consumeRelease, RoutingStrategies.Bubble)
@@ -111,7 +111,7 @@ public sealed partial class CompletionPresenterWindowTests
 					ListBox listBox = completionWindow.CompletionList.ListBox;
 					object? selectionBeforeClick = listBox.SelectedItem;
 
-					RaiseItemContainerPointerReleased(completionWindow, 1);
+					CompletionWindowTestHelpers.RaiseItemContainerPointerReleased(completionWindow, 1);
 
 					// With an activatable window the controller installs neither the activation hook nor the
 					// explicit click selection; a synthetic left-button release cannot change the selection
@@ -246,43 +246,5 @@ public sealed partial class CompletionPresenterWindowTests
 				}
 			}
 		}
-	}
-
-	// Raises a left-button pointer release on the realized item container at the given index, exercising the
-	// controller's explicit click-selection handler through its public routed-event entry point. A test that
-	// needs to configure the container first (for example to attach a consuming handler) passes a callback.
-	private static PointerReleasedEventArgs RaiseItemContainerPointerReleased(
-		CompletionWindow completionWindow,
-		int index,
-		Action<ListBoxItem>? configureContainer = null
-	)
-	{
-		ListBox listBox = completionWindow.CompletionList.ListBox;
-
-		completionWindow.CompletionList.UpdateLayout();
-
-		// Container realization can need more than one layout pass on a loaded machine, so the helper waits
-		// for the container instead of trusting a fixed delay.
-		DispatcherTestHelpers.PumpUntil(() => listBox.ContainerFromIndex(index) is not null);
-
-		ListBoxItem container =
-			listBox.ContainerFromIndex(index) as ListBoxItem ?? throw new InvalidOperationException("The item container was not realized.");
-
-		configureContainer?.Invoke(container);
-
-		var eventArgs = new PointerReleasedEventArgs(
-			source: container,
-			pointer: new Pointer(Pointer.GetNextFreeId(), PointerType.Mouse, isPrimary: true),
-			rootVisual: container,
-			rootVisualPosition: default,
-			timestamp: 0UL,
-			properties: default,
-			modifiers: KeyModifiers.None,
-			initialPressMouseButton: MouseButton.Left
-		);
-
-		container.RaiseEvent(eventArgs);
-
-		return eventArgs;
 	}
 }

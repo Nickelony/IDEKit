@@ -347,7 +347,7 @@ public sealed partial class LanguageServerClientTests
 
 		client.Composition.Router.QueueDiagnosticsPublished(
 			GetConnectionGeneration(session),
-			CreateDiagnosticsParameters(TestPaths.FileUri("queued.ext"), "Queued warning.")
+			CreateDiagnosticsParameters(TestUris.FileUri("queued.ext"), "Queued warning.")
 		);
 
 		Assert.IsTrue(client.TryMarkConnectionUnhealthy(GetConnectionGeneration(session)));

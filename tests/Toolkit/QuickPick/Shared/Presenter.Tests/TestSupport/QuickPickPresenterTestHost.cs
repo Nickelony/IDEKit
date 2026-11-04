@@ -30,7 +30,7 @@ internal sealed class QuickPickPresenterTestHost : IDisposable
 	/// <param name="provider">The provider of the only mode.</param>
 	/// <param name="theme">The theme of the presenter, or <see langword="null"/> for the default.</param>
 	/// <param name="hooks">The hooks of the presenter, or <see langword="null"/> for none.</param>
-	internal QuickPickPresenterTestHost(StubQuickPickProvider provider, QuickPickTheme? theme = null, QuickPickPresenterHooks? hooks = null)
+	internal QuickPickPresenterTestHost(ScriptedQuickPickProvider provider, QuickPickTheme? theme = null, QuickPickPresenterHooks? hooks = null)
 	{
 		Provider = provider;
 		Host = new Border { Height = 300.0 };
@@ -44,7 +44,7 @@ internal sealed class QuickPickPresenterTestHost : IDisposable
 		Presenter = new QuickPickPresenter(Host, Controller, theme, hooks);
 	}
 
-	internal StubQuickPickProvider Provider { get; }
+	internal ScriptedQuickPickProvider Provider { get; }
 
 	/// <summary>The element the presenter places its window against.</summary>
 	internal Border Host { get; }
@@ -72,7 +72,7 @@ internal sealed class QuickPickPresenterTestHost : IDisposable
 	{
 		Presenter.Input.Text = text;
 
-		DispatcherTestHelpers.PumpUntil(() => Provider.Queries.Count > 0 && Provider.Queries[^1] == text);
+		DispatcherTestHelpers.PumpUntil(() => Provider.Requests.Count > 0 && Provider.Requests[^1].Query == text);
 		DispatcherTestHelpers.PumpUntilIdle();
 	}
 

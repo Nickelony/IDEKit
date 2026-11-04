@@ -13,7 +13,7 @@ It answers:
 
 `--exit-immediately` exits before the handshake; every start writes `fake-server stderr marker` to stderr.
 
-The test project references this project with `ReferenceOutputAssembly="false"`, and a test finds the DLL
-under the `FakeServerOutputDirectory` metadata folder. The test
+The test project references this project with `ReferenceOutputAssembly="false"`, and a test reads the path of the
+DLL from the `FakeServerAssemblyPath` metadata, which the project reference resolves. The test
 `SendRequestAsync_BeyondTheInitializeHandshake_RoundTripsThroughTheStdioTransport` in
 `LanguageServerClientRealProcessTests.cs` starts it with `--capabilities` and asserts the echoed `value`.

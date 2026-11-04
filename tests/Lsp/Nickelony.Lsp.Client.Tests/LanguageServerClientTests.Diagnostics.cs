@@ -36,7 +36,7 @@ public sealed partial class LanguageServerClientTests
 
 		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(session));
 
-		rpcTarget.PublishDiagnostics(CreateDiagnosticsParameters(TestPaths.FileUri("test.ext"), "Initial warning."));
+		rpcTarget.PublishDiagnostics(CreateDiagnosticsParameters(TestUris.FileUri("test.ext"), "Initial warning."));
 
 		Assert.AreEqual(
 			"Initial warning.",
@@ -77,7 +77,7 @@ public sealed partial class LanguageServerClientTests
 
 		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(session));
 
-		rpcTarget.PublishDiagnostics(CreateDiagnosticsParameters(TestPaths.FileUri("test.ext"), "Ignored warning."));
+		rpcTarget.PublishDiagnostics(CreateDiagnosticsParameters(TestUris.FileUri("test.ext"), "Ignored warning."));
 
 		await TestPolling
 			.UntilAsync(() => client.Composition.Router.IsDrained, TestPolling.DefaultTimeout, "The router should settle.")
@@ -115,7 +115,7 @@ public sealed partial class LanguageServerClientTests
 
 		// A degraded payload is what the converter produces for a malformed notification; the RPC
 		// target must drop it so it can never surface as "clear diagnostics for this document".
-		var degradedPayload = new PublishDiagnosticsParams(TestPaths.FileUri("test.ext"), null, null) { IsDegraded = true };
+		var degradedPayload = new PublishDiagnosticsParams(TestUris.FileUri("test.ext"), null, null) { IsDegraded = true };
 
 		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(session));
 		rpcTarget.PublishDiagnostics(degradedPayload);
@@ -152,8 +152,8 @@ public sealed partial class LanguageServerClientTests
 			client.Composition.Lifetime.Cancel();
 		};
 
-		client.Composition.Router.QueueDiagnosticsPublished(0L, CreateDiagnosticsParameters(TestPaths.FileUri("test.ext"), "Stale warning."));
-		client.Composition.Router.QueueDiagnosticsPublished(0L, CreateDiagnosticsParameters(TestPaths.FileUri("test.ext"), "Current warning."));
+		client.Composition.Router.QueueDiagnosticsPublished(0L, CreateDiagnosticsParameters(TestUris.FileUri("test.ext"), "Stale warning."));
+		client.Composition.Router.QueueDiagnosticsPublished(0L, CreateDiagnosticsParameters(TestUris.FileUri("test.ext"), "Current warning."));
 
 		await client
 			.Composition.Router.DiagnosticsCoalescer.RunAsync()
@@ -195,8 +195,8 @@ public sealed partial class LanguageServerClientTests
 		// The manually driven diagnostics coalescer only completes once the lifetime is canceled.
 		Task diagnosticsCoalescerTask = client.Composition.Router.DiagnosticsCoalescer.RunAsync();
 
-		client.Composition.Router.QueueDiagnosticsPublished(0L, CreateDiagnosticsParameters(TestPaths.FileUri("Test.ext"), "Upper warning."));
-		client.Composition.Router.QueueDiagnosticsPublished(0L, CreateDiagnosticsParameters(TestPaths.FileUri("test.ext"), "Lower warning."));
+		client.Composition.Router.QueueDiagnosticsPublished(0L, CreateDiagnosticsParameters(TestUris.FileUri("Test.ext"), "Upper warning."));
+		client.Composition.Router.QueueDiagnosticsPublished(0L, CreateDiagnosticsParameters(TestUris.FileUri("test.ext"), "Lower warning."));
 
 		await bothDelivered.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
 		await diagnosticsCoalescerTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
@@ -232,11 +232,11 @@ public sealed partial class LanguageServerClientTests
 			client.Composition.Lifetime.Cancel();
 		};
 
-		client.Composition.Router.QueueDiagnosticsPublished(0L, CreateDiagnosticsParameters(TestPaths.FileUri("Test.ext"), "First warning."));
+		client.Composition.Router.QueueDiagnosticsPublished(0L, CreateDiagnosticsParameters(TestUris.FileUri("Test.ext"), "First warning."));
 
 		client.Composition.Router.QueueDiagnosticsPublished(
 			0L,
-			CreateDiagnosticsParameters(TestPaths.FileUri("test.ext").ToLowerInvariant(), "Latest warning.")
+			CreateDiagnosticsParameters(TestUris.FileUri("test.ext").ToLowerInvariant(), "Latest warning.")
 		);
 
 		await client
@@ -290,12 +290,12 @@ public sealed partial class LanguageServerClientTests
 
 		client.Composition.Router.QueueDiagnosticsPublished(
 			GetConnectionGeneration(oldSession),
-			CreateDiagnosticsParameters(TestPaths.FileUri("stale.ext"), "Stale warning.")
+			CreateDiagnosticsParameters(TestUris.FileUri("stale.ext"), "Stale warning.")
 		);
 
 		client.Composition.Router.QueueDiagnosticsPublished(
 			GetConnectionGeneration(newSession),
-			CreateDiagnosticsParameters(TestPaths.FileUri("current.ext"), "Current warning.")
+			CreateDiagnosticsParameters(TestUris.FileUri("current.ext"), "Current warning.")
 		);
 
 		await client
@@ -349,12 +349,12 @@ public sealed partial class LanguageServerClientTests
 
 		client.Composition.Router.QueueDiagnosticsPublished(
 			GetConnectionGeneration(newSession),
-			CreateDiagnosticsParameters(TestPaths.FileUri("test.ext"), "Current warning.")
+			CreateDiagnosticsParameters(TestUris.FileUri("test.ext"), "Current warning.")
 		);
 
 		client.Composition.Router.QueueDiagnosticsPublished(
 			GetConnectionGeneration(oldSession),
-			CreateDiagnosticsParameters(TestPaths.FileUri("test.ext"), "Stale warning.")
+			CreateDiagnosticsParameters(TestUris.FileUri("test.ext"), "Stale warning.")
 		);
 
 		await client
@@ -397,8 +397,8 @@ public sealed partial class LanguageServerClientTests
 			client.Composition.Lifetime.Cancel();
 		};
 
-		client.Composition.Router.QueueDiagnosticsPublished(0L, CreateDiagnosticsParameters(TestPaths.FileUri("first.ext"), "First warning."));
-		client.Composition.Router.QueueDiagnosticsPublished(0L, CreateDiagnosticsParameters(TestPaths.FileUri("second.ext"), "Second warning."));
+		client.Composition.Router.QueueDiagnosticsPublished(0L, CreateDiagnosticsParameters(TestUris.FileUri("first.ext"), "First warning."));
+		client.Composition.Router.QueueDiagnosticsPublished(0L, CreateDiagnosticsParameters(TestUris.FileUri("second.ext"), "Second warning."));
 
 		await client
 			.Composition.Router.DiagnosticsCoalescer.RunAsync()
@@ -457,7 +457,7 @@ public sealed partial class LanguageServerClientTests
 
 		Task diagnosticsCoalescerTask = client.Composition.Router.DiagnosticsCoalescer.RunAsync();
 
-		client.Composition.Router.QueueDiagnosticsPublished(0L, CreateDiagnosticsParameters(TestPaths.FileUri("test.ext"), "Current warning."));
+		client.Composition.Router.QueueDiagnosticsPublished(0L, CreateDiagnosticsParameters(TestUris.FileUri("test.ext"), "Current warning."));
 
 		await Task.WhenAll(
 				firstSubscriberEntered.Task.WaitAsync(TimeSpan.FromSeconds(1), TestContext.CancellationToken),
@@ -509,7 +509,7 @@ public sealed partial class LanguageServerClientTests
 
 		Task diagnosticsCoalescerTask = client.Composition.Router.DiagnosticsCoalescer.RunAsync();
 
-		client.Composition.Router.QueueDiagnosticsPublished(0L, CreateDiagnosticsParameters(TestPaths.FileUri("test.ext"), "Original warning."));
+		client.Composition.Router.QueueDiagnosticsPublished(0L, CreateDiagnosticsParameters(TestUris.FileUri("test.ext"), "Original warning."));
 
 		Assert.AreEqual(
 			"Original warning.",
@@ -527,7 +527,7 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task InvokeDiagnosticsPublished_WhenSubscriberIsBusy_CoalescesPendingPayloadsPerDocument()
 	{
-		string uri = TestPaths.FileUri("test.ext");
+		string uri = TestUris.FileUri("test.ext");
 
 		using var client = new LanguageServerClient(
 			workspaceRootDirectoryPaths: [TestPaths.Root],
@@ -591,7 +591,7 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task DiagnosticsCoalescer_CoalescesRepeatedUpdatesWhileSubscriberIsBusy()
 	{
-		string uri = TestPaths.FileUri("test.ext");
+		string uri = TestUris.FileUri("test.ext");
 
 		using var client = new LanguageServerClient(
 			workspaceRootDirectoryPaths: [TestPaths.Root],
@@ -672,7 +672,7 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task InvokeDiagnosticsPublished_AfterUnsubscribe_DoesNotDeliverQueuedCallbacks()
 	{
-		string uri = TestPaths.FileUri("test.ext");
+		string uri = TestUris.FileUri("test.ext");
 
 		using var client = new LanguageServerClient(
 			workspaceRootDirectoryPaths: [TestPaths.Root],
@@ -829,7 +829,7 @@ public sealed partial class LanguageServerClientTests
 		);
 
 		client.Composition.Router.CompleteSignalChannels();
-		client.Composition.Router.QueueDiagnosticsPublished(0L, CreateDiagnosticsParameters(TestPaths.FileUri("test.ext"), "Late warning."));
+		client.Composition.Router.QueueDiagnosticsPublished(0L, CreateDiagnosticsParameters(TestUris.FileUri("test.ext"), "Late warning."));
 
 		// A payload queued after the signal channels completed has no loop left to publish it; it must be dropped
 		// instead of staying pending - which would keep the router out of its drained state - for the client's

@@ -7,6 +7,7 @@ using System.Windows.Media;
 using Nickelony.CodeKit.Editor.Media;
 using EditorControl = ICSharpCode.AvalonEdit.TextEditor;
 using List = System.Windows.Documents.List;
+using static Nickelony.CodeKit.Markdown.Wpf.Tests.MarkdownRendererTestHelpers;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 

@@ -95,7 +95,7 @@ public sealed class NavigationLocationTests
 	}
 
 	[TestMethod]
-	public void Equals_FilePathCase_IsOrdinal()
+	public void Equals_DocumentIdCase_IsOrdinal()
 	{
 		// Hosts with case-insensitive document identities compare with IsEquivalentTo instead.
 		var first = new NavigationLocation(DocumentId: "Path.lua", CaretOffset: 5, Selection: new TextRange(5, 3), PreferredDocumentLine: null);

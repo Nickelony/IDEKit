@@ -1,4 +1,6 @@
-namespace Nickelony.Toolkit.KeyBindings.Testing;
+using Nickelony.Toolkit.KeyBindings;
+
+namespace Nickelony.Testing;
 
 /// <summary>In-memory overrides store that records the snapshots it is asked to persist.</summary>
 internal sealed class RecordingOverrideStore : IKeyBindingOverrideStore

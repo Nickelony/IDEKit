@@ -8,9 +8,10 @@ using EditorControl = ICSharpCode.AvalonEdit.TextEditor;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
-public sealed partial class MarkdownRendererTests
+/// <summary>Finds, reads and drives the elements that the markdown renderer tests inspect.</summary>
+internal static class MarkdownRendererTestHelpers
 {
-	private static IEnumerable<T> FindAll<T>(FlowDocument document)
+	internal static IEnumerable<T> FindAll<T>(FlowDocument document)
 		where T : DependencyObject
 	{
 		foreach (Block block in document.Blocks)
@@ -23,11 +24,11 @@ public sealed partial class MarkdownRendererTests
 		}
 	}
 
-	private static string GetParagraphText(Paragraph paragraph) => GetInlineText(paragraph.Inlines);
+	internal static string GetParagraphText(Paragraph paragraph) => GetInlineText(paragraph.Inlines);
 
-	private static string GetHyperlinkText(Hyperlink hyperlink) => GetInlineText(hyperlink.Inlines);
+	internal static string GetHyperlinkText(Hyperlink hyperlink) => GetInlineText(hyperlink.Inlines);
 
-	private static string GetInlineText(InlineCollection inlines)
+	internal static string GetInlineText(InlineCollection inlines)
 	{
 		var builder = new StringBuilder();
 
@@ -37,7 +38,7 @@ public sealed partial class MarkdownRendererTests
 		return builder.ToString();
 	}
 
-	private static void AppendInlineText(StringBuilder builder, Inline inline)
+	internal static void AppendInlineText(StringBuilder builder, Inline inline)
 	{
 		switch (inline)
 		{
@@ -61,7 +62,7 @@ public sealed partial class MarkdownRendererTests
 		}
 	}
 
-	private static IEnumerable<DependencyObject> EnumerateBlock(Block block)
+	internal static IEnumerable<DependencyObject> EnumerateBlock(Block block)
 	{
 		yield return block;
 
@@ -125,7 +126,7 @@ public sealed partial class MarkdownRendererTests
 		}
 	}
 
-	private static IEnumerable<DependencyObject> EnumerateInline(Inline inline)
+	internal static IEnumerable<DependencyObject> EnumerateInline(Inline inline)
 	{
 		yield return inline;
 
@@ -139,20 +140,19 @@ public sealed partial class MarkdownRendererTests
 		}
 	}
 
-	private static Paragraph GetFirstCellParagraph(TableCell cell) => (Paragraph)cell.Blocks.FirstBlock!;
+	internal static Paragraph GetFirstCellParagraph(TableCell cell) => (Paragraph)cell.Blocks.FirstBlock!;
 
-	private static Border GetInlineCodeBorder(FlowDocument document) => (Border)FindAll<InlineUIContainer>(document).Single().Child;
+	internal static Border GetInlineCodeBorder(FlowDocument document) => (Border)FindAll<InlineUIContainer>(document).Single().Child;
 
-	private static Border GetCodeBlockBorder(FlowDocument document) => (Border)FindAll<BlockUIContainer>(document).Single().Child;
+	internal static Border GetCodeBlockBorder(FlowDocument document) => (Border)FindAll<BlockUIContainer>(document).Single().Child;
 
-	private static (
+	internal static (
 		HostWindow Window,
 		FlowDocumentScrollViewer Viewer,
 		EditorControl Editor,
 		ScrollViewer OuterScrollViewer
-	) CreateScrollableTooltipWithCodeBlock()
+	) CreateScrollableTooltipWithCodeBlock(FlowDocumentScrollViewer viewer)
 	{
-		var viewer = (FlowDocumentScrollViewer)CreateScrollableCodeBlockViewer();
 		HostWindow window = WpfTestHost.ShowInHostWindow(viewer);
 
 		viewer.UpdateLayout();
@@ -167,7 +167,7 @@ public sealed partial class MarkdownRendererTests
 		return (window, viewer, editor, outerScrollViewer);
 	}
 
-	private static HostWindow ShowContentInsideHostScroller(FrameworkElement content, out ScrollViewer outerScrollViewer)
+	internal static HostWindow ShowContentInsideHostScroller(FrameworkElement content, out ScrollViewer outerScrollViewer)
 	{
 		ArgumentNullException.ThrowIfNull(content);
 
@@ -193,13 +193,7 @@ public sealed partial class MarkdownRendererTests
 		return window;
 	}
 
-	protected override void AssumeWheelScrollingEnabled()
-	{
-		if (SystemParameters.WheelScrollLines == 0)
-			Assert.Inconclusive("The test requires wheel scrolling, which this machine has disabled.");
-	}
-
-	private static void RaiseMouseWheel(UIElement source, int delta)
+	internal static void RaiseMouseWheel(UIElement source, int delta)
 	{
 		// Mirrors the WPF input system: the preview event is raised first, and the bubbling event is
 		// raised only when no handler consumed the preview event.
@@ -218,7 +212,7 @@ public sealed partial class MarkdownRendererTests
 		source.RaiseEvent(bubbleEvent);
 	}
 
-	private static bool RaisePreviewMouseLeftButtonDown(UIElement element)
+	internal static bool RaisePreviewMouseLeftButtonDown(UIElement element)
 	{
 		var mouseDown = new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
 		{

@@ -2,7 +2,7 @@ namespace Nickelony.CodeKit.Editor.Tests;
 
 /// <summary>Pins auto-closing scenarios that cross the resolver's gates.</summary>
 [TestClass]
-public sealed class AutoClosingIntegrationTests
+public sealed class AutoClosingScenarioTests
 {
 	[TestMethod]
 	public void MultiCharacterOpener_CompletesAcrossInputEvents()

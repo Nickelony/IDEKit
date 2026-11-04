@@ -323,6 +323,27 @@ internal static class RepositoryModel
 		return baselines;
 	}
 
+	/// <summary>
+	/// The qualified name of each public type that the baselines declare, a nested type under its outer type's name, in baseline order.
+	/// </summary>
+	/// <remarks>
+	/// A baseline line is a type declaration when it is no comment and has neither the <c> -&gt; </c> that closes a member's signature
+	/// nor the parenthesis of a method or a constructor. The call fails when the baselines declare no type.
+	/// </remarks>
+	internal static IReadOnlyList<string> PublicTypeNames()
+	{
+		string[] types =
+		[
+			.. PublicApiBaselines()
+				.SelectMany(File.ReadLines)
+				.Where(line => line.Length > 0 && line[0] != '#' && !line.Contains(" -> ", StringComparison.Ordinal) && !line.Contains('(', StringComparison.Ordinal)),
+		];
+
+		Assert.IsNotEmpty(types, "The public API baselines declare no type, so the guard that reads them checks nothing.");
+
+		return types;
+	}
+
 	private static void FailOnStaleFolders(IReadOnlyList<string> folders, string content)
 	{
 		Assert.Fail(

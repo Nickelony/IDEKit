@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Editor.Media;
+using static Nickelony.CodeKit.Markdown.Avalonia.Tests.MarkdownRendererTestHelpers;
 
 namespace Nickelony.CodeKit.Markdown.Avalonia.Tests;
 

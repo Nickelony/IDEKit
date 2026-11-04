@@ -19,6 +19,7 @@
 
 	<ItemGroup>
 		<Compile Include="..\TestSupport\WpfTestHost.cs" Link="TestSupport\WpfTestHost.cs" />
+		<Compile Include="..\TestSupport\ScriptedQuickPickProvider.cs" Link="TestSupport\ScriptedQuickPickProvider.cs" />
 		<Compile Include="..\..\..\TestSupport\Wpf\WpfToolkitTestHost.cs" Link="TestSupport\WpfToolkitTestHost.cs" />
 		<Compile Include="..\..\..\TestSupport\Wpf\HostWindow.cs" Link="TestSupport\HostWindow.cs" />
 		<Compile Include="..\..\..\TestSupport\Wpf\TestWindowActivation.cs" Link="TestSupport\TestWindowActivation.cs" />

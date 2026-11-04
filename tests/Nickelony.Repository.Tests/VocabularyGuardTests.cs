@@ -1,0 +1,111 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Nickelony.Testing;
+
+namespace Nickelony.Repository.Tests;
+
+/// <summary>
+/// The last word of a product type is a word of the vocabulary table or a concept noun that is listed with its reason, so a new role word
+/// reaches a reviewer as a decision: it joins the table with its definition, or it is a concept noun.
+/// </summary>
+[TestClass]
+[TestCategory(TestCategories.Repository)]
+public sealed class VocabularyGuardTests
+{
+	private const string Guard = nameof(VocabularyGuardTests);
+
+	// The last word of a product type that the vocabulary table does not name, keyed by the word.
+	private static readonly AllowList s_conceptNouns = new(
+		"concept nouns",
+		[
+			.. Nouns(
+				"The specification's own name for the structure or value that the type models (N4).",
+				"Capabilities", "Content", "Diagnostic", "Edit", "Folder", "Format", "Identifier", "Item", "Location", "Modifiers", "Names",
+				"Position", "Progress", "Range", "Severity", "Symbol", "Tag", "Type", "Types"
+			),
+			.. Nouns(
+				"A part of the Markdown document model or of its presentation, named for the Markdown term.",
+				"Alignment", "Block", "Break", "Cell", "Chaining", "Checkbox", "Direction", "Emphasis", "Fallback", "Heading", "Inline",
+				"Paragraph", "Quote", "Resources", "Thickness"
+			),
+			.. Nouns(
+				"Keeps the word of the framework or native type that the type derives from or mirrors.",
+				"Box", "Class", "Counters", "Object", "Peer", "Priority", "Stream", "Viewer"
+			),
+			.. Nouns(
+				"A value or a thing named for its concept, which N1 leaves to the name of the type itself.",
+				"Action", "Answer", "Arguments", "Attachment", "Batch", "Bindings", "Bounds", "Budget", "Callback", "Calls", "Candidate",
+				"Change", "Changes", "Chord", "Claim", "Closing", "Code", "Color", "Command", "Conflict", "Connection", "Counts",
+				"Definition", "Detection", "Diagnostics", "Diff", "Document", "Edits", "Element", "Encoding", "End", "Events", "Expansion",
+				"Extension", "File", "Group", "Hunk", "Identity", "Indentation", "Insertion", "Json", "Kinds", "Language", "Layout", "Line",
+				"Link", "List", "Map", "Match", "Merge", "Message", "Messages", "Model", "Navigation", "Node", "Notification", "Observation",
+				"Operation", "Overrides", "Pair", "Path", "Piece", "Pipe", "Placeholder", "Placement", "Preparation", "Preselection",
+				"Reason", "Reference", "Refresh", "Retry", "Roots", "Row", "Rule", "Rules", "Scan", "Scope", "Scopes", "Search", "Segment",
+				"Selection", "Serialization", "Settlement", "Sizing", "Slice", "Slot", "Snapshots", "Span", "Stamp", "Start", "States",
+				"Step", "Stroke", "Styles", "Synchronization", "Syntax", "Table", "Terminators", "Text", "Token", "Tracking", "Traits",
+				"Truncation", "Viewport", "Vocabulary"
+			),
+		]
+	);
+
+	[TestMethod]
+	public void EveryLastWordOfAProductTypeIsInTheVocabularyTableOrListed()
+	{
+		Dictionary<string, SortedSet<string>> unlisted = new(StringComparer.Ordinal);
+
+		foreach (ProjectFile project in RepositoryModel.SourceProjects)
+		{
+			foreach (string path in project.Sources)
+			{
+				foreach (Microsoft.CodeAnalysis.SyntaxTree tree in RepositoryModel.Source(path).TreesOfEveryBranch(project.DefineConstants))
+				{
+					foreach (BaseTypeDeclarationSyntax type in tree.GetRoot().DescendantNodes().OfType<BaseTypeDeclarationSyntax>())
+					{
+						string name = type.Identifier.ValueText;
+						string last = VocabularyTable.LastWord(name);
+
+						bool named =
+							VocabularyTable.RoleWords.Any(word => name.EndsWith(word, StringComparison.Ordinal))
+							|| VocabularyTable.RetiredWords.Contains(last, StringComparer.Ordinal)
+							|| last == "Handler";
+
+						if (named)
+							continue;
+
+						if (!unlisted.TryGetValue(last, out SortedSet<string>? names))
+						{
+							names = new SortedSet<string>(StringComparer.Ordinal);
+							unlisted[last] = names;
+						}
+
+						names.Add(name);
+					}
+				}
+			}
+		}
+
+		List<string> violations = [];
+
+		foreach ((string word, SortedSet<string> names) in unlisted.OrderBy(pair => pair.Key, StringComparer.Ordinal))
+		{
+			if (!s_conceptNouns.Allows(word))
+			{
+				violations.Add(
+					s_conceptNouns.Rejection(
+						$"The last word '{word}' of {string.Join(", ", names.Take(4))}{(names.Count > 4 ? ", ..." : string.Empty)} is no word of the vocabulary table of CONVENTIONS.md. Add the word to the table with its definition, or list it as a concept noun.",
+						Guard
+					)
+				);
+			}
+		}
+
+		violations.AddRange(s_conceptNouns.UnmatchedMessages(Guard));
+
+		Assert.IsEmpty(violations, "Last words outside the vocabulary:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
+	}
+
+	/// <summary>The entries of one reason, one for each word.</summary>
+	private static IEnumerable<(string Entry, string Reason)> Nouns(string reason, params string[] words) => words.Select(word => (word, reason));
+}
