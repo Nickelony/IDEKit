@@ -161,86 +161,6 @@ public sealed class StopGateTests
 	}
 
 	[TestMethod]
-	public void TryBeginStop_ForAGateWhoseStopWaits_FromTheFlowOfAnOperationInFlight_ThrowsAndBeginsNoStop()
-	{
-		var gate = new StopGate<Task>(_syncRoot, stopWaitsForOperations: true);
-		Task operation = NewOperation();
-
-		Task.Run(() =>
-			{
-				lock (_syncRoot)
-				{
-					gate.Admit(operation, owner: this);
-
-					Assert.ThrowsExactly<InvalidOperationException>(() => gate.TryBeginStop(out _, out _));
-					Assert.IsFalse(gate.IsStopping);
-				}
-			})
-			.GetAwaiter()
-			.GetResult();
-	}
-
-	[TestMethod]
-	public void TryBeginStop_ForAGateWhoseStopDoesNotWait_FromTheFlowOfAnOperationInFlight_BeginsTheStopAndReturnsThatOperation()
-	{
-		var gate = new StopGate<Task>(_syncRoot, stopWaitsForOperations: false);
-		Task operation = NewOperation();
-
-		bool began = false;
-		bool stopping = false;
-
-		IReadOnlyList<Task> inFlight = [];
-
-		Task.Run(() =>
-			{
-				lock (_syncRoot)
-				{
-					gate.Admit(operation, owner: this);
-
-					began = gate.TryBeginStop(out _, out inFlight);
-					stopping = gate.IsStopping;
-				}
-			})
-			.GetAwaiter()
-			.GetResult();
-
-		// The owner's release follows the exit of the operation that requested the stop, so the snapshot names it.
-		Assert.IsTrue(began);
-		Assert.IsTrue(stopping);
-		Assert.AreSame(operation, inFlight.Single());
-	}
-
-	[TestMethod]
-	public void TryBeginStop_ForAGateWhoseStopDoesNotWait_RepeatedFromTheFlowOfAnOperationInFlight_ReturnsTheMemoizedTask()
-	{
-		var gate = new StopGate<Task>(_syncRoot, stopWaitsForOperations: false);
-
-		Task operation = NewOperation();
-		Task stopTask = NewOperation();
-
-		bool repeatedBegan = true;
-		Task? memoized = null;
-
-		Task.Run(() =>
-			{
-				lock (_syncRoot)
-				{
-					gate.Admit(operation, owner: this);
-
-					Assert.IsTrue(gate.TryBeginStop(out _, out _));
-					gate.RecordStopTask(stopTask);
-
-					repeatedBegan = gate.TryBeginStop(out memoized, out _);
-				}
-			})
-			.GetAwaiter()
-			.GetResult();
-
-		Assert.IsFalse(repeatedBegan);
-		Assert.AreSame(stopTask, memoized);
-	}
-
-	[TestMethod]
 	public void TryBeginStop_FromAFlowThatTheOperationStarted_Throws()
 	{
 		var gate = new StopGate<Task>(_syncRoot);
@@ -502,7 +422,6 @@ public sealed class StopGateTests
 		var gate = new StopGate<Task>(_syncRoot);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => new StopGate<Task>(null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new StopGate<Task>(null!, stopWaitsForOperations: false));
 		Assert.ThrowsExactly<ArgumentNullException>(() => gate.Carry(null!));
 
 		lock (_syncRoot)

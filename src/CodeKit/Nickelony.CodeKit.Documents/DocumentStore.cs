@@ -18,10 +18,13 @@ namespace Nickelony.CodeKit.Documents;
 /// </remarks>
 public sealed class DocumentStore : IDocumentStore
 {
+	private readonly object _stateLock = new();
 	private readonly OperationGate _operationGate;
 	private readonly DocumentOpener _opener;
 	private readonly DocumentPersister _persister;
+	private readonly DocumentReloader _reloader;
 	private readonly DocumentRelocator _relocator;
+	private readonly DocumentDeleter _deleter;
 	private readonly DirectoryOperationRunner _directories;
 	private readonly LogicalContentReplacer _replacer;
 	private readonly DocumentReleaser _releaser;
@@ -40,24 +43,25 @@ public sealed class DocumentStore : IDocumentStore
 	{
 		ArgumentNullException.ThrowIfNull(fileSystem);
 
-		object stateLock = new();
 		Options = options ?? DocumentStoreOptions.Default;
-		TestHooks = new DocumentStoreTestHooks(stateLock);
+		TestHooks = new DocumentStoreTestHooks();
 
 		StoreLifetime lifetime = new();
 		StampedFileWorker io = new(fileSystem, lifetime);
-		DocumentTracker tracker = new(stateLock, Options);
-		StopGate<OperationLease> stopGate = new(stateLock);
+		DocumentTracker tracker = new(_stateLock, Options);
+		StopGate<OperationLease> stopGate = new(_stateLock);
 
-		_operationGate = new OperationGate(syncRoot: stateLock, tracker, stopGate, owner: this);
+		_operationGate = new OperationGate(syncRoot: _stateLock, tracker, stopGate, owner: this);
 		AdmittedOperationRunner runner = new(_operationGate, lifetime);
 
-		_opener = new DocumentOpener(syncRoot: stateLock, tracker, operationGate: _operationGate, fileSystem, lifetime, TestHooks);
-		_persister = new DocumentPersister(syncRoot: stateLock, operationGate: _operationGate, runner, fileSystem, io, lifetime);
-		_relocator = new DocumentRelocator(syncRoot: stateLock, tracker, operationGate: _operationGate, runner, fileSystem, io);
+		_opener = new DocumentOpener(syncRoot: _stateLock, tracker, operationGate: _operationGate, fileSystem, lifetime, TestHooks);
+		_persister = new DocumentPersister(syncRoot: _stateLock, runner, io);
+		_reloader = new DocumentReloader(syncRoot: _stateLock, operationGate: _operationGate, runner, fileSystem, io, lifetime);
+		_relocator = new DocumentRelocator(syncRoot: _stateLock, tracker, operationGate: _operationGate, runner, fileSystem, io);
+		_deleter = new DocumentDeleter(syncRoot: _stateLock, tracker, operationGate: _operationGate, runner, fileSystem);
 
 		_directories = new DirectoryOperationRunner(
-			syncRoot: stateLock,
+			syncRoot: _stateLock,
 			tracker,
 			operationGate: _operationGate,
 			TestHooks,
@@ -67,10 +71,10 @@ public sealed class DocumentStore : IDocumentStore
 			lifetime
 		);
 
-		_replacer = new LogicalContentReplacer(stateLock, tracker, _operationGate);
-		_releaser = new DocumentReleaser(stateLock, tracker, _operationGate);
-		_reader = new DocumentSnapshotReader(syncRoot: stateLock, tracker, operationGate: _operationGate, Options);
-		_teardown = new StoreTeardown(syncRoot: stateLock, tracker, stopGate, lifetime);
+		_replacer = new LogicalContentReplacer(_stateLock, tracker, _operationGate);
+		_releaser = new DocumentReleaser(_stateLock, tracker, _operationGate);
+		_reader = new DocumentSnapshotReader(syncRoot: _stateLock, tracker, operationGate: _operationGate, Options);
+		_teardown = new StoreTeardown(syncRoot: _stateLock, tracker, stopGate, lifetime);
 	}
 
 	/// <inheritdoc/>
@@ -79,6 +83,10 @@ public sealed class DocumentStore : IDocumentStore
 	// Test accessor: groups the store's test-only seams. The type is internal and reachable only
 	// through InternalsVisibleTo; production callers leave every hook null and skip its branches.
 	internal DocumentStoreTestHooks TestHooks { get; }
+
+	// Test accessor: whether the calling thread holds the state lock. A test reads it from a cancellation callback to observe whether
+	// disposal canceled the lifetime token while holding the lock, which would deadlock a host callback that runs inline and needs the lock.
+	internal bool IsStateLockHeldByCurrentThread => Monitor.IsEntered(_stateLock);
 
 	/// <inheritdoc/>
 	public async Task<DocumentOpenResult> OpenAsync(
@@ -114,7 +122,7 @@ public sealed class DocumentStore : IDocumentStore
 		ArgumentNullException.ThrowIfNull(request);
 		_operationGate.EnsureNotStopping();
 
-		return await _persister.ReloadAsync(request, cancellationToken).ConfigureAwait(false);
+		return await _reloader.ReloadAsync(request, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc/>
@@ -162,7 +170,7 @@ public sealed class DocumentStore : IDocumentStore
 		ArgumentNullException.ThrowIfNull(request);
 		_operationGate.EnsureNotStopping();
 
-		return await _relocator.DeleteAsync(request, cancellationToken).ConfigureAwait(false);
+		return await _deleter.DeleteAsync(request, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc/>

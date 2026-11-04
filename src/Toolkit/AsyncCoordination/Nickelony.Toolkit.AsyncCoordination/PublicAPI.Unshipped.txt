@@ -48,7 +48,6 @@ Nickelony.Toolkit.AsyncCoordination.Requests.StopGate<TOperation>.Complete(TOper
 Nickelony.Toolkit.AsyncCoordination.Requests.StopGate<TOperation>.IsStopping.get -> bool
 Nickelony.Toolkit.AsyncCoordination.Requests.StopGate<TOperation>.RecordStopTask(System.Threading.Tasks.Task! stopTask) -> void
 Nickelony.Toolkit.AsyncCoordination.Requests.StopGate<TOperation>.StopGate(object! syncRoot) -> void
-Nickelony.Toolkit.AsyncCoordination.Requests.StopGate<TOperation>.StopGate(object! syncRoot, bool stopWaitsForOperations) -> void
 Nickelony.Toolkit.AsyncCoordination.Requests.StopGate<TOperation>.ThrowIfStopping(object! owner) -> void
 Nickelony.Toolkit.AsyncCoordination.Requests.StopGate<TOperation>.TryBeginStop(out System.Threading.Tasks.Task? stopTask, out System.Collections.Generic.IReadOnlyList<TOperation!>! operations) -> bool
 Nickelony.Toolkit.AsyncCoordination.Threading.DispatcherDebouncer

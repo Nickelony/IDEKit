@@ -16,7 +16,7 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// list when the caller supplies one.
 /// </para>
 /// </remarks>
-internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, Func<Action, Task> dispatchViewAction)
+internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewActionDispatcher dispatchViewAction)
 {
 	/// <summary>Runs a store operation between the entry and the release of the delete lease on the views it can destroy or move.</summary>
 	/// <typeparam name="TStoreResult">The result type of the store operation.</typeparam>

@@ -211,7 +211,7 @@ public sealed partial class DocumentStoreTests
 		bool lockHeldDuringCancellation = true;
 
 		fileSystem.MoveDirectoryCancellationObserver = token =>
-			token.Register(() => lockHeldDuringCancellation = store.TestHooks.IsStateLockHeldByCurrentThread, useSynchronizationContext: false);
+			token.Register(() => lockHeldDuringCancellation = store.IsStateLockHeldByCurrentThread, useSynchronizationContext: false);
 
 		Task<DocumentDirectoryRenameResult> rename = store.RenameDirectoryAsync(
 			new DocumentDirectoryRenameRequest(TestPath("folder"), TestPath("moved")),

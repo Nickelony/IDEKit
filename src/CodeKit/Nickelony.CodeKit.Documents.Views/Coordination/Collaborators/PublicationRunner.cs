@@ -26,7 +26,7 @@ internal sealed class PublicationRunner
 	private readonly IDocumentStore _store;
 	private readonly ViewTracker _views;
 	private readonly ViewSynchronizer _synchronizer;
-	private readonly Func<Action, Task> _dispatchViewAction;
+	private readonly ViewActionDispatcher _dispatchViewAction;
 	private readonly CoordinatorOperationRunner _operations;
 	private readonly InFlightApplyTracker _applies = new();
 
@@ -34,7 +34,7 @@ internal sealed class PublicationRunner
 		IDocumentStore store,
 		ViewTracker views,
 		ViewSynchronizer synchronizer,
-		Func<Action, Task> dispatchViewAction,
+		ViewActionDispatcher dispatchViewAction,
 		CoordinatorOperationRunner operations
 	)
 	{

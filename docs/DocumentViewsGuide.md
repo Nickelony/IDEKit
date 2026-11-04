@@ -597,8 +597,9 @@ member while it holds that lock. The coordinator validates its arguments and han
 - **`ViewTracker`** holds the attached views by instance, view id and document and answers queries about them.
 - **`ViewTracker` admits a registration** under the same critical section that checks for a stop, so no view
   registers after the stop drained the tracker.
-- **`ViewTracker` queues an attached-document change**, counted by document key, under the lock that changes the
-  registrations, so the queue order is the operation order.
+- **`AttachedDocumentTracker`** holds the attached documents, counted by document key, and queues their
+  changes. The `ViewTracker` calls it under the lock that changes the registrations, so the queue order is the
+  operation order.
 - **`AttachedDocumentChangeForwarder`** raises the queued changes through the dispatcher, one raise and one
   handler at a time, so a change that a handler causes is raised after that handler returns.
 - **`ViewAttacher`** runs the registration check, the view's open and the registration in one dispatched

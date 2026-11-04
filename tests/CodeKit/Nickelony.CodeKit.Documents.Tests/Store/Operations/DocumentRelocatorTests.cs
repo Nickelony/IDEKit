@@ -3,7 +3,7 @@ using Nickelony.CodeKit.Documents.FileSystem;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
-/// <summary>Covers the relocator directly: the retarget of a rename and a save-as, the delete, and the reservations each one releases.</summary>
+/// <summary>Covers the relocator directly: the retarget of a rename and a save-as, and the reservations each one releases.</summary>
 [TestClass]
 public sealed class DocumentRelocatorTests
 {
@@ -185,65 +185,6 @@ public sealed class DocumentRelocatorTests
 		Assert.DoesNotContain(call => call.StartsWith("Write", StringComparison.Ordinal), host.FileSystem.Calls);
 
 		AssertReleased(host, document, PathOf("b.txt"));
-	}
-
-	[TestMethod]
-	public async Task DeleteAsync_RemovesTheFileAndTheDocumentAndReleasesTheDeleteReservation()
-	{
-		var host = new StoreCollaboratorsTestHost();
-		LogicalDocument document = host.AddDocument(PathOf("a.txt"), s_stampA);
-
-		DocumentDeleteResult result = await host
-			.Relocator.DeleteAsync(
-				new DocumentDeleteRequest(StoreCollaboratorsTestHost.IdentityOf(document), s_stampA),
-				TestContext.CancellationToken
-			)
-			.ConfigureAwait(false);
-
-		Assert.AreEqual(DocumentDeleteOutcome.Deleted, result.Outcome);
-		Assert.IsFalse(host.Locked(tracker => tracker.TryGetDocument(PathOf("a.txt"), out _)));
-		Assert.IsFalse(host.Locked(tracker => tracker.IsDeleteActive(document)));
-		Assert.IsEmpty(host.Stop());
-	}
-
-	[TestMethod]
-	public async Task DeleteAsync_WhenTheFileSystemReportsAConflict_KeepsTheDocumentTrackedAndReleasesTheReservation()
-	{
-		var host = new StoreCollaboratorsTestHost();
-		LogicalDocument document = host.AddDocument(PathOf("a.txt"), s_stampA);
-
-		host.FileSystem.OnDelete = (_, _, _) =>
-			Task.FromResult(new FileDeleteResult(FileDeleteOutcome.ExternalFileConflict, s_stampB));
-
-		DocumentDeleteResult result = await host
-			.Relocator.DeleteAsync(
-				new DocumentDeleteRequest(StoreCollaboratorsTestHost.IdentityOf(document), s_stampA),
-				TestContext.CancellationToken
-			)
-			.ConfigureAwait(false);
-
-		Assert.AreEqual(DocumentDeleteOutcome.ExternalFileConflict, result.Outcome);
-		Assert.IsTrue(host.Locked(tracker => tracker.TryGetDocument(PathOf("a.txt"), out _)));
-		Assert.IsFalse(host.Locked(tracker => tracker.IsDeleteActive(document)));
-		Assert.AreEqual(1, document.DiskOperationGate.CurrentCount);
-	}
-
-	[TestMethod]
-	public async Task DeleteAsync_WhenTheFileSystemThrows_ReportsDeleteFailed()
-	{
-		var host = new StoreCollaboratorsTestHost();
-		LogicalDocument document = host.AddDocument(PathOf("a.txt"), s_stampA);
-		host.FileSystem.OnDelete = (_, _, _) => throw new IOException("busy");
-
-		DocumentDeleteResult result = await host
-			.Relocator.DeleteAsync(
-				new DocumentDeleteRequest(StoreCollaboratorsTestHost.IdentityOf(document), s_stampA),
-				TestContext.CancellationToken
-			)
-			.ConfigureAwait(false);
-
-		Assert.AreEqual(DocumentDeleteOutcome.DeleteFailed, result.Outcome);
-		Assert.IsFalse(host.Locked(tracker => tracker.IsDeleteActive(document)));
 	}
 
 	// Asserts that an exit released what the operation published: the gate, the destination reservation and the registration.

@@ -118,64 +118,9 @@ internal sealed class DirectoryOperationRunner
 		Plan<DocumentDirectoryRenameResult> plan = new()
 		{
 			Validate = (documents, ownOperation) =>
-			{
-				List<string> destinationIds = ComputeRebasedDestinationIds(documents, sourceDirectoryId, destinationDirectoryId);
+				ValidateRename(request, documents, sourceDirectoryId, destinationDirectoryId, ownOperation),
 
-				// The move relocates the whole subtree, so the destination is scoped as a subtree, not
-				// per rebased id: any tracked document outside the moving set at or below the destination
-				// directory is a collision. Rejecting before any gate is acquired keeps every document untouched.
-				HashSet<LogicalDocument> movingDocuments = [.. documents];
-
-				foreach (LogicalDocument tracked in _tracker.Documents)
-				{
-					if (
-						!movingDocuments.Contains(tracked)
-						&& LocalPath.IsDirectoryOrDescendant(tracked.DocumentId, destinationDirectoryId, _pathComparison)
-					)
-					{
-						return CreateDirectoryRenameResult(
-							request,
-							DocumentDirectoryRenameOutcome.DestinationInUse,
-							CreateSnapshots(documents)
-						);
-					}
-				}
-
-				// Another rename or recursive delete that covers the destination directory, or a rebased
-				// path, collected its subtree before this rename reserved anything, so both operations
-				// would run against the same subtree. Only this rename's own reservation is excluded: it
-				// covers the destination when the destination lies inside the source directory.
-				if (_tracker.FindDirectoryOperationUnder(destinationDirectoryId, except: ownOperation) is not null)
-					return CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.DestinationBusy, CreateSnapshots(documents));
-
-				foreach (string destinationId in destinationIds)
-				{
-					// A reserved destination, and an open that already holds a reservation for a destination descendant, would add a document while the
-					// directory move runs; the reservations created below exclude later opens.
-					if (_tracker.IsDestinationUnavailable(destinationId, except: ownOperation))
-					{
-						return CreateDirectoryRenameResult(
-							request,
-							DocumentDirectoryRenameOutcome.DestinationBusy,
-							CreateSnapshots(documents)
-						);
-					}
-				}
-
-				return null;
-			},
-
-			PostGateSetup = documents =>
-			{
-				foreach (
-					string destinationId in ComputeRebasedDestinationIds(documents, sourceDirectoryId, destinationDirectoryId)
-						.Distinct(_pathComparison.Comparer)
-				)
-				{
-					DestinationReservation reservation = _tracker.ReserveDestination(destinationId);
-					reservations.Add(reservation);
-				}
-			},
+			PostGateSetup = documents => ReserveRebasedDestinations(documents, sourceDirectoryId, destinationDirectoryId, reservations),
 
 			ExecuteAsync = (documents, linkedCancellation) =>
 				ExecuteDirectoryRenameAsync(
@@ -188,45 +133,7 @@ internal sealed class DirectoryOperationRunner
 				),
 
 			CreateAbortResult = (documents, reason, conflictDocumentId, exception) =>
-				reason switch
-				{
-					AbortReason.Disposed => CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.Canceled, []),
-
-					AbortReason.Canceled => CreateDirectoryRenameResult(
-						request,
-						DocumentDirectoryRenameOutcome.Canceled,
-						CreateCancellationSnapshots(documents, sourceDirectoryId)
-					),
-
-					AbortReason.OperationInProgress => CreateDirectoryRenameResult(
-						request,
-						DocumentDirectoryRenameOutcome.OperationInProgress,
-						CreateSnapshots(documents)
-					),
-
-					AbortReason.ExternalFileConflict => CreateDirectoryRenameResult(
-						request,
-						outcome: DocumentDirectoryRenameOutcome.ExternalFileConflict,
-						snapshots: CreateSnapshotsUnderLock(documents),
-
-						failure: new DocumentOperationFailure(
-							DocumentOperationFailureCodes.ExternalFileConflict,
-							$"The tracked descendant '{conflictDocumentId}' changed before the directory rename."
-						)
-					),
-
-					_ => CreateDirectoryRenameResult(
-						request,
-						outcome: DocumentDirectoryRenameOutcome.MoveFailed,
-						snapshots: CreateSnapshotsUnderLock(documents),
-
-						failure: new DocumentOperationFailure(
-							DocumentOperationFailureCodes.ClassifyDirectoryOperationFailure(exception!, DocumentOperationFailureCodes.MoveFailed),
-							exception!.Message,
-							exception
-						)
-					),
-				},
+				CreateRenameAbortResult(request, sourceDirectoryId, documents, reason, conflictDocumentId, exception),
 
 			ReleaseReservations = () =>
 			{
@@ -238,6 +145,120 @@ internal sealed class DirectoryOperationRunner
 		};
 
 		return await RunAsync(sourceDirectoryId, plan, cancellationToken).ConfigureAwait(false);
+	}
+
+	// Requires the store lock. Rejects a rename whose destination collides with a tracked document or another active operation, before any
+	// gate is acquired, so every document stays untouched; returns null to proceed.
+	private DocumentDirectoryRenameResult? ValidateRename(
+		DocumentDirectoryRenameRequest request,
+		List<LogicalDocument> documents,
+		string sourceDirectoryId,
+		string destinationDirectoryId,
+		DirectoryOperationReservation ownOperation
+	)
+	{
+		List<string> destinationIds = ComputeRebasedDestinationIds(documents, sourceDirectoryId, destinationDirectoryId);
+
+		// The move relocates the whole subtree, so the destination is scoped as a subtree, not
+		// per rebased id: any tracked document outside the moving set at or below the destination
+		// directory is a collision.
+		HashSet<LogicalDocument> movingDocuments = [.. documents];
+
+		foreach (LogicalDocument tracked in _tracker.Documents)
+		{
+			if (
+				!movingDocuments.Contains(tracked)
+				&& LocalPath.IsDirectoryOrDescendant(tracked.DocumentId, destinationDirectoryId, _pathComparison)
+			)
+			{
+				return CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.DestinationInUse, CreateSnapshots(documents));
+			}
+		}
+
+		// Another rename or recursive delete that covers the destination directory, or a rebased
+		// path, collected its subtree before this rename reserved anything, so both operations
+		// would run against the same subtree. Only this rename's own reservation is excluded: it
+		// covers the destination when the destination lies inside the source directory.
+		if (_tracker.FindDirectoryOperationUnder(destinationDirectoryId, except: ownOperation) is not null)
+			return CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.DestinationBusy, CreateSnapshots(documents));
+
+		foreach (string destinationId in destinationIds)
+		{
+			// A reserved destination, and an open that already holds a reservation for a destination descendant, would add a document while the
+			// directory move runs; the reservations created below exclude later opens.
+			if (_tracker.IsDestinationUnavailable(destinationId, except: ownOperation))
+				return CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.DestinationBusy, CreateSnapshots(documents));
+		}
+
+		return null;
+	}
+
+	// Requires the store lock. Reserves each distinct rebased destination, so a later open of one waits for the move.
+	private void ReserveRebasedDestinations(
+		List<LogicalDocument> documents,
+		string sourceDirectoryId,
+		string destinationDirectoryId,
+		List<DestinationReservation> reservations
+	)
+	{
+		foreach (
+			string destinationId in ComputeRebasedDestinationIds(documents, sourceDirectoryId, destinationDirectoryId)
+				.Distinct(_pathComparison.Comparer)
+		)
+		{
+			DestinationReservation reservation = _tracker.ReserveDestination(destinationId);
+			reservations.Add(reservation);
+		}
+	}
+
+	private DocumentDirectoryRenameResult CreateRenameAbortResult(
+		DocumentDirectoryRenameRequest request,
+		string sourceDirectoryId,
+		List<LogicalDocument> documents,
+		AbortReason reason,
+		string? conflictDocumentId,
+		Exception? exception
+	)
+	{
+		return reason switch
+		{
+			AbortReason.Disposed => CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.Canceled, []),
+
+			AbortReason.Canceled => CreateDirectoryRenameResult(
+				request,
+				DocumentDirectoryRenameOutcome.Canceled,
+				CreateCancellationSnapshots(documents, sourceDirectoryId)
+			),
+
+			AbortReason.OperationInProgress => CreateDirectoryRenameResult(
+				request,
+				DocumentDirectoryRenameOutcome.OperationInProgress,
+				CreateSnapshots(documents)
+			),
+
+			AbortReason.ExternalFileConflict => CreateDirectoryRenameResult(
+				request,
+				outcome: DocumentDirectoryRenameOutcome.ExternalFileConflict,
+				snapshots: CreateSnapshotsUnderLock(documents),
+
+				failure: new DocumentOperationFailure(
+					DocumentOperationFailureCodes.ExternalFileConflict,
+					$"The tracked descendant '{conflictDocumentId}' changed before the directory rename."
+				)
+			),
+
+			_ => CreateDirectoryRenameResult(
+				request,
+				outcome: DocumentDirectoryRenameOutcome.MoveFailed,
+				snapshots: CreateSnapshotsUnderLock(documents),
+
+				failure: new DocumentOperationFailure(
+					DocumentOperationFailureCodes.ClassifyDirectoryOperationFailure(exception!, DocumentOperationFailureCodes.MoveFailed),
+					exception!.Message,
+					exception
+				)
+			),
+		};
 	}
 
 	// Computes the rebase targets for a directory rename in document order. The runner validates, sets
@@ -308,45 +329,7 @@ internal sealed class DirectoryOperationRunner
 			ExecuteAsync = (documents, linkedCancellation) => ExecuteDirectoryDeleteAsync(request, directoryId, documents, linkedCancellation),
 
 			CreateAbortResult = (documents, reason, conflictDocumentId, exception) =>
-				reason switch
-				{
-					AbortReason.Disposed => CreateDirectoryDeleteResult(request, DocumentDirectoryDeleteOutcome.Canceled, []),
-
-					AbortReason.Canceled => CreateDirectoryDeleteResult(
-						request,
-						DocumentDirectoryDeleteOutcome.Canceled,
-						CreateCancellationSnapshots(documents, directoryId)
-					),
-
-					AbortReason.OperationInProgress => CreateDirectoryDeleteResult(
-						request,
-						DocumentDirectoryDeleteOutcome.OperationInProgress,
-						CreateSnapshots(documents)
-					),
-
-					AbortReason.ExternalFileConflict => CreateDirectoryDeleteResult(
-						request,
-						outcome: DocumentDirectoryDeleteOutcome.ExternalFileConflict,
-						snapshots: CreateSnapshotsUnderLock(documents),
-
-						failure: new DocumentOperationFailure(
-							DocumentOperationFailureCodes.ExternalFileConflict,
-							$"The tracked descendant '{conflictDocumentId}' changed before the directory deletion."
-						)
-					),
-
-					_ => CreateDirectoryDeleteResult(
-						request,
-						outcome: DocumentDirectoryDeleteOutcome.DeleteFailed,
-						snapshots: CreateSnapshotsUnderLock(documents),
-
-						failure: new DocumentOperationFailure(
-							DocumentOperationFailureCodes.ClassifyDirectoryOperationFailure(exception!, DocumentOperationFailureCodes.DeleteFailed),
-							exception!.Message,
-							exception
-						)
-					),
-				},
+				CreateDeleteAbortResult(request, directoryId, documents, reason, conflictDocumentId, exception),
 
 			ReleaseReservations = () =>
 			{
@@ -364,6 +347,56 @@ internal sealed class DirectoryOperationRunner
 		};
 
 		return await RunAsync(directoryId, plan, cancellationToken).ConfigureAwait(false);
+	}
+
+	private DocumentDirectoryDeleteResult CreateDeleteAbortResult(
+		DocumentDirectoryDeleteRequest request,
+		string directoryId,
+		List<LogicalDocument> documents,
+		AbortReason reason,
+		string? conflictDocumentId,
+		Exception? exception
+	)
+	{
+		return reason switch
+		{
+			AbortReason.Disposed => CreateDirectoryDeleteResult(request, DocumentDirectoryDeleteOutcome.Canceled, []),
+
+			AbortReason.Canceled => CreateDirectoryDeleteResult(
+				request,
+				DocumentDirectoryDeleteOutcome.Canceled,
+				CreateCancellationSnapshots(documents, directoryId)
+			),
+
+			AbortReason.OperationInProgress => CreateDirectoryDeleteResult(
+				request,
+				DocumentDirectoryDeleteOutcome.OperationInProgress,
+				CreateSnapshots(documents)
+			),
+
+			AbortReason.ExternalFileConflict => CreateDirectoryDeleteResult(
+				request,
+				outcome: DocumentDirectoryDeleteOutcome.ExternalFileConflict,
+				snapshots: CreateSnapshotsUnderLock(documents),
+
+				failure: new DocumentOperationFailure(
+					DocumentOperationFailureCodes.ExternalFileConflict,
+					$"The tracked descendant '{conflictDocumentId}' changed before the directory deletion."
+				)
+			),
+
+			_ => CreateDirectoryDeleteResult(
+				request,
+				outcome: DocumentDirectoryDeleteOutcome.DeleteFailed,
+				snapshots: CreateSnapshotsUnderLock(documents),
+
+				failure: new DocumentOperationFailure(
+					DocumentOperationFailureCodes.ClassifyDirectoryOperationFailure(exception!, DocumentOperationFailureCodes.DeleteFailed),
+					exception!.Message,
+					exception
+				)
+			),
+		};
 	}
 
 	// Owns the reservation/gate/registration skeleton shared by the directory rename and delete

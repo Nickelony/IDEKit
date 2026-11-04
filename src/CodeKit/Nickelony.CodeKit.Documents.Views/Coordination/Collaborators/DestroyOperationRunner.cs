@@ -20,7 +20,7 @@ internal sealed class DestroyOperationRunner
 	private readonly ViewSynchronizer _synchronizer;
 	private readonly DeleteLeaseCoordinator _deleteLeases;
 	private readonly ViewAttacher _attacher;
-	private readonly Func<Action, Task> _dispatchViewAction;
+	private readonly ViewActionDispatcher _dispatchViewAction;
 	private readonly CoordinatorOperationRunner _operations;
 
 	internal DestroyOperationRunner(
@@ -29,7 +29,7 @@ internal sealed class DestroyOperationRunner
 		ViewSynchronizer synchronizer,
 		DeleteLeaseCoordinator deleteLeases,
 		ViewAttacher attacher,
-		Func<Action, Task> dispatchViewAction,
+		ViewActionDispatcher dispatchViewAction,
 		CoordinatorOperationRunner operations
 	)
 	{

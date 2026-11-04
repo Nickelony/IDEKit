@@ -743,15 +743,6 @@ Reuse the registration state so a `ViewIdReader.Read` call does not re-compose t
 registration state through `ViewTracker.GetPeers`, `GetPeersByDocumentKey` and `GetRegisteredViews`, plus
 `ViewSnapshotPair` and the failure collectors.
 
-### WS-47 - Move the attached-document queue out of `ViewTracker`
-**P3 · refactor**
-
-`ViewTracker` tracks the views by instance, view id and document, and it also keeps the attached documents and queues their changes,
-because a registration and the change it causes must be ordered under one lock. Move the attached-document entries and the change queue to
-an internal collaborator that the tracker calls under the same lock, so each type does one job and the queue order stays the operation order.
-
-Done when `ViewTracker` holds no attached-document state, and the attached-document tests pass unchanged.
-
 ### WS-49 - Commit the unattached documents an apply changed
 **P3 · feature**
 
@@ -867,31 +858,6 @@ it into place with its own code, a second copy of the same publish that the Tool
 
 Done when an application with no code editor can write a file through the Toolkit package, `Nickelony.CodeKit.Documents`
 and the bookmark sidecar use it, and a test shows that a write which fails before the publish leaves the old file whole.
-
-### WS-63 - Split the large collaborators of the document store and group its folder
-**P4 · refactor**
-
-- `DocumentPersister` holds the reload flow beside the save flow, and `DocumentRelocator` holds the delete beside the rename
-  and the save-as; extract a `DocumentReloader` and a `DocumentDeleter`.
-- `DocumentReplacementApplier.ApplyCoreAsync` and `DirectoryOperationRunner.RenameAsync` each run every step of every target
-  in one method; extract the step of one target.
-- The `Store/` folder keeps its collaborators flat; group them in internal sub-folders, which S1 lets keep the namespace.
-- `DocumentStoreTestHooks` carries `IsStateLockHeldByCurrentThread`, a state probe, on the hook type, where T1 allows an
-  internal read-only state property of the store.
-- `FileStampReader` and `FileSnapshotWalker.TryCreateEntry` of the file-watching package both read the stamp of a file; keep
-  one, or state why they differ (WS-30 covers speed only).
-
-Done when each item above is done and the store suites pass unchanged.
-
-### WS-64 - Group the collaborators of the view coordinator and give its dispatch delegate a name
-**P4 · refactor**
-
-- `Nickelony.CodeKit.Documents.Views` keeps a few files in a `Collaborators/` folder at its root and most of its
-  collaborators in `Coordination/Collaborators/`; merge the two folders, or name them so they tell apart.
-- `Func<Action, Task>`, the delegate that runs a view action on the dispatcher, is passed to the collaborators of
-  `DocumentViewCoordinator` that run a view action; give it an internal type, such as `ViewActionDispatcher`.
-
-Done when each item above is done and the view suites pass unchanged.
 
 ### WS-65 - Measure the pending-edits check that runs on each keystroke
 **P4 · perf · measurement-gated**

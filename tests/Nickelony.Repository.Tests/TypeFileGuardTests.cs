@@ -43,7 +43,7 @@ public sealed class TypeFileGuardTests
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Documents/Store/OperationBegin.cs",
+			"src/CodeKit/Nickelony.CodeKit.Documents/Store/Gating/OperationBegin.cs",
 			"The outcome, the pre-gate outcome and the result of beginning one operation, which the result reports together."
 		),
 

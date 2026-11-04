@@ -13,13 +13,13 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 internal sealed class ViewSynchronizer
 {
 	private readonly ViewTracker _views;
-	private readonly Func<Action, Task> _dispatchViewAction;
+	private readonly ViewActionDispatcher _dispatchViewAction;
 	private readonly IDocumentReader _documents;
 
 	/// <param name="views">The tracker of the attached views.</param>
 	/// <param name="dispatchViewAction">The delegate that runs actions where view access is legal.</param>
 	/// <param name="documents">The reader of the store whose newest snapshot a view follows after it acknowledges an identity change.</param>
-	internal ViewSynchronizer(ViewTracker views, Func<Action, Task> dispatchViewAction, IDocumentReader documents)
+	internal ViewSynchronizer(ViewTracker views, ViewActionDispatcher dispatchViewAction, IDocumentReader documents)
 	{
 		_views = views;
 		_dispatchViewAction = dispatchViewAction;

@@ -25,13 +25,13 @@ internal sealed class ViewAttacher
 	private const string DocumentUntrackedMessage = "The store stopped tracking the document before the view attached.";
 
 	private readonly ViewTracker _views;
-	private readonly Func<Action, Task> _dispatchViewAction;
+	private readonly ViewActionDispatcher _dispatchViewAction;
 	private readonly IDocumentReader _documents;
 
 	/// <param name="views">The tracker of the attached views.</param>
 	/// <param name="dispatchViewAction">The delegate that runs actions where view access is legal.</param>
 	/// <param name="documents">The document store that resolves the snapshot of a registered view's document.</param>
-	internal ViewAttacher(ViewTracker views, Func<Action, Task> dispatchViewAction, IDocumentReader documents)
+	internal ViewAttacher(ViewTracker views, ViewActionDispatcher dispatchViewAction, IDocumentReader documents)
 	{
 		_views = views;
 		_dispatchViewAction = dispatchViewAction;

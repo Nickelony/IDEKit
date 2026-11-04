@@ -307,6 +307,33 @@ public sealed class ViewTrackerTests
 	}
 
 	[TestMethod]
+	public void UpdateIdentity_ToAnotherDocumentKey_QueuesTheCloseOfTheOldDocumentBeforeTheOpenOfTheNewOne()
+	{
+		var fixture = new TestHost();
+		var view = new FakeDocumentView("a");
+
+		fixture.Register(view, TestHost.Snapshot("old"));
+		fixture.Tracker.UpdateIdentity(view, TestHost.Snapshot("new", version: 5));
+
+		Assert.AreSequenceEqual(["Opened old", "Closed old", "Opened new"], TakeChanges(fixture.Tracker));
+		Assert.AreSequenceEqual(["new"], AttachedIds(fixture.Tracker));
+	}
+
+	[TestMethod]
+	public void UpdateIdentity_KeepingTheDocumentKey_QueuesTheRenameOfTheAttachedDocument()
+	{
+		var fixture = new TestHost();
+		var view = new FakeDocumentView("a");
+		DocumentSnapshot opened = TestHost.Snapshot("old");
+
+		fixture.Register(view, opened);
+		fixture.Tracker.UpdateIdentity(view, TestHost.Snapshot("new", version: 5, key: opened.DocumentKey));
+
+		Assert.AreSequenceEqual(["Opened old", "Renamed new from old"], TakeChanges(fixture.Tracker));
+		Assert.AreSequenceEqual(["new"], AttachedIds(fixture.Tracker));
+	}
+
+	[TestMethod]
 	public void IsBehind_AtTheCurrentLogicalVersion_ComparesThePersistedVersion_ButNeverCountsAnOlderLogicalVersion()
 	{
 		var fixture = new TestHost();

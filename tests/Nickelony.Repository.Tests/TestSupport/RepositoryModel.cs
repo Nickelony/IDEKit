@@ -161,8 +161,12 @@ internal static class RepositoryModel
 		"src/CodeKit/Avalonia/Nickelony.CodeKit.LanguageFeatures.Avalonia/Presentation",
 		"src/CodeKit/Nickelony.CodeKit.Editor/Bookmarks/Sidecar",
 		"src/CodeKit/Nickelony.CodeKit.Documents/Store",
+		"src/CodeKit/Nickelony.CodeKit.Documents/Store/Gating",
+		"src/CodeKit/Nickelony.CodeKit.Documents/Store/Operations",
+		"src/CodeKit/Nickelony.CodeKit.Documents/Store/Results",
+		"src/CodeKit/Nickelony.CodeKit.Documents/Store/Tracking",
 		"src/CodeKit/Nickelony.CodeKit.Documents/FileSystem/Local",
-		"src/CodeKit/Nickelony.CodeKit.Documents.Views/Collaborators",
+		"src/CodeKit/Nickelony.CodeKit.Documents.Views/TextView",
 		"src/CodeKit/Nickelony.CodeKit.Documents.Views/Coordination/Collaborators",
 	];
 

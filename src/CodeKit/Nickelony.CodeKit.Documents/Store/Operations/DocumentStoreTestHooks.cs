@@ -12,10 +12,6 @@ namespace Nickelony.CodeKit.Documents;
 /// </remarks>
 internal sealed class DocumentStoreTestHooks
 {
-	private readonly object _stateLock;
-
-	internal DocumentStoreTestHooks(object stateLock) => _stateLock = stateLock;
-
 	/// <summary>
 	/// The hook invoked after a directory operation acquires its disk gates and before its post-gate setup runs;
 	/// a test sets it to throw so the runner's gate-release path runs, or to observe the gates held before the setup publishes any reservation.
@@ -34,10 +30,4 @@ internal sealed class DocumentStoreTestHooks
 	/// under the state lock; a test sets it to start a delete in that window. <see langword="null"/> in production.
 	/// </summary>
 	internal Action? OpenWaiterBeforeRecheck { get; set; }
-
-	/// <summary>
-	/// Whether the calling thread holds the store state lock, used by a test to observe whether disposal canceled the lifetime token
-	/// while holding the lock, which would deadlock a host cancellation callback that runs inline and needs the lock.
-	/// </summary>
-	internal bool IsStateLockHeldByCurrentThread => Monitor.IsEntered(_stateLock);
 }

@@ -11,7 +11,7 @@ public sealed class DeleteLeaseCoordinatorTests
 {
 	private sealed class TestHost
 	{
-		internal TestHost(Func<Action, Task>? dispatch = null)
+		internal TestHost(ViewActionDispatcher? dispatch = null)
 		{
 			Gate = new StopGate<Task>(SyncRoot);
 

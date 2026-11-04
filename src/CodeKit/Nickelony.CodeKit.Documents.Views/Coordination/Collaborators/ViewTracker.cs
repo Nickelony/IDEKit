@@ -6,7 +6,7 @@ using Nickelony.CodeKit.Documents;
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>
-/// Tracks the views attached to documents, by view instance, by view id and by document id, and queues the changes of the attached documents.
+/// Tracks the views attached to documents, by view instance, by view id and by document id, and keeps the attached documents they imply.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -21,10 +21,8 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// and answers queries only; the members that close, detach or subscribe a view are on the attacher.
 /// </para>
 /// <para>
-/// An attached document is keyed by its document key, which a rename keeps. The registration that first attaches a key queues its open, and the removal
-/// of its last registration queues its close, under the lock that changes the registrations, so the queue holds one open, then the content
-/// changes, renames and saves, then one close for each attachment of a document. A snapshot changes an attached document only when its version is newer
-/// than the one the tracker holds, so a late operation cannot move the document backwards.
+/// The attached documents and their queued changes live in an <see cref="AttachedDocumentTracker"/>, which the tracker calls under the lock that
+/// changes the registrations, so the queue order is the operation order.
 /// </para>
 /// </remarks>
 internal sealed class ViewTracker
@@ -39,8 +37,7 @@ internal sealed class ViewTracker
 	private readonly Dictionary<IDocumentView, ViewEntry> _registrations = new(ReferenceEqualityComparer.Instance);
 	private readonly Dictionary<string, List<IDocumentView>> _viewsByDocument;
 	private readonly Dictionary<string, IDocumentView> _viewsByViewId = new(StringComparer.Ordinal);
-	private readonly Dictionary<DocumentKey, AttachedDocumentEntry> _attachedDocuments = [];
-	private readonly Queue<AttachedDocumentChangedEventArgs> _pendingChanges = new();
+	private readonly AttachedDocumentTracker _attachedDocuments;
 
 	/// <param name="owner">The coordinator, named by the exception that rejects a registration after a stop began.</param>
 	/// <param name="syncRoot">The coordinator's lock, which also orders the stop gate.</param>
@@ -60,6 +57,7 @@ internal sealed class ViewTracker
 		_stopGate = stopGate;
 		_onApplyRequested = onApplyRequested;
 		_viewsByDocument = new Dictionary<string, List<IDocumentView>>(options.PathComparison.Comparer);
+		_attachedDocuments = new AttachedDocumentTracker(syncRoot);
 	}
 
 	/// <summary>Describes whether a view or a view id is already registered.</summary>
@@ -163,7 +161,7 @@ internal sealed class ViewTracker
 			_viewsByViewId.Add(viewId, view);
 
 			AddToDocument(snapshot.DocumentId, view);
-			AttachDocument(snapshot);
+			_attachedDocuments.Attach(snapshot);
 
 			return RegisterResult.Created(registration);
 		}
@@ -448,12 +446,12 @@ internal sealed class ViewTracker
 			// registration that changes its document key counts against the new key.
 			if (oldDocumentKey != snapshot.DocumentKey)
 			{
-				DetachDocument(oldDocumentKey);
-				AttachDocument(snapshot);
+				_attachedDocuments.Detach(oldDocumentKey);
+				_attachedDocuments.Attach(snapshot);
 			}
-			else if (_attachedDocuments.TryGetValue(snapshot.DocumentKey, out AttachedDocumentEntry? document))
+			else
 			{
-				Observe(document, snapshot);
+				_attachedDocuments.Observe(snapshot);
 			}
 
 			if (string.Equals(oldDocumentId, snapshot.DocumentId, StringComparison.Ordinal))
@@ -480,15 +478,7 @@ internal sealed class ViewTracker
 			_registrations.Clear();
 			_viewsByDocument.Clear();
 			_viewsByViewId.Clear();
-
-			foreach (AttachedDocumentEntry document in _attachedDocuments.Values)
-			{
-				_pendingChanges.Enqueue(
-					new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Closed, document.Snapshot, oldDocumentId: null)
-				);
-			}
-
-			_attachedDocuments.Clear();
+			_attachedDocuments.CloseAll();
 
 			return registered;
 		}
@@ -498,7 +488,7 @@ internal sealed class ViewTracker
 	internal DocumentSnapshot[] GetAttachedDocuments()
 	{
 		lock (_syncRoot)
-			return [.. _attachedDocuments.Values.Select(document => document.Snapshot)];
+			return _attachedDocuments.GetSnapshots();
 	}
 
 	/// <summary>Moves an attached document to a snapshot an operation produced, and queues its content change or its rename.</summary>
@@ -512,10 +502,7 @@ internal sealed class ViewTracker
 			return;
 
 		lock (_syncRoot)
-		{
-			if (_attachedDocuments.TryGetValue(snapshot.DocumentKey, out AttachedDocumentEntry? document))
-				Observe(document, snapshot);
-		}
+			_attachedDocuments.Observe(snapshot);
 	}
 
 	/// <summary>Moves an attached document to a snapshot an operation produced after it wrote the logical text to the file, and queues the save.</summary>
@@ -534,22 +521,7 @@ internal sealed class ViewTracker
 			return;
 
 		lock (_syncRoot)
-		{
-			if (!_attachedDocuments.TryGetValue(snapshot.DocumentKey, out AttachedDocumentEntry? document))
-				return;
-
-			DocumentSnapshot previous = document.Snapshot;
-			bool wroteFile = forcedWrite || snapshot.PersistedVersion > previous.PersistedVersion || (!previous.ExistsOnDisk && snapshot.ExistsOnDisk);
-
-			Observe(document, snapshot);
-
-			// A commit moves the persisted version and leaves the version of the text, so the observation above kept the older snapshot.
-			if (!wroteFile || snapshot.IsDirty || snapshot.Version != document.Snapshot.Version)
-				return;
-
-			document.Snapshot = snapshot;
-			_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Saved, snapshot, oldDocumentId: null));
-		}
+			_attachedDocuments.ObserveWrite(snapshot, forcedWrite);
 	}
 
 	/// <summary>Determines whether a change waits to be raised.</summary>
@@ -558,7 +530,7 @@ internal sealed class ViewTracker
 		get
 		{
 			lock (_syncRoot)
-				return _pendingChanges.Count > 0;
+				return _attachedDocuments.HasPendingChanges;
 		}
 	}
 
@@ -567,47 +539,7 @@ internal sealed class ViewTracker
 	internal bool TryTakeChange([NotNullWhen(true)] out AttachedDocumentChangedEventArgs? change)
 	{
 		lock (_syncRoot)
-			return _pendingChanges.TryDequeue(out change);
-	}
-
-	private void AttachDocument(DocumentSnapshot snapshot)
-	{
-		if (_attachedDocuments.TryGetValue(snapshot.DocumentKey, out AttachedDocumentEntry? document))
-		{
-			document.ViewCount++;
-			Observe(document, snapshot);
-			return;
-		}
-
-		_attachedDocuments.Add(snapshot.DocumentKey, new AttachedDocumentEntry(snapshot));
-		_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Opened, snapshot, oldDocumentId: null));
-	}
-
-	private void DetachDocument(DocumentKey documentKey)
-	{
-		if (!_attachedDocuments.TryGetValue(documentKey, out AttachedDocumentEntry? document) || --document.ViewCount > 0)
-			return;
-
-		_attachedDocuments.Remove(documentKey);
-		_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Closed, document.Snapshot, oldDocumentId: null));
-	}
-
-	// The store raises the version of a document on every change of its text, its file format or its id, so the newest version always carries
-	// each of them. A change of the file format alone is a content change with the same text, because a consumer that numbers the text by
-	// version needs the new version.
-	private void Observe(AttachedDocumentEntry document, DocumentSnapshot snapshot)
-	{
-		DocumentSnapshot previous = document.Snapshot;
-
-		if (snapshot.Version <= previous.Version)
-			return;
-
-		document.Snapshot = snapshot;
-
-		if (!string.Equals(previous.DocumentId, snapshot.DocumentId, StringComparison.Ordinal))
-			_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.Renamed, snapshot, previous.DocumentId));
-		else if (previous.FileFormat != snapshot.FileFormat || !string.Equals(previous.Content, snapshot.Content, StringComparison.Ordinal))
-			_pendingChanges.Enqueue(new AttachedDocumentChangedEventArgs(AttachedDocumentChangeKind.ContentChanged, snapshot, oldDocumentId: null));
+			return _attachedDocuments.TryTakeChange(out change);
 	}
 
 	private ViewEntry? RemoveLocked(IDocumentView view)
@@ -617,7 +549,7 @@ internal sealed class ViewTracker
 
 		_viewsByViewId.Remove(registration.ViewId);
 		RemoveFromDocument(registration.DocumentId, view);
-		DetachDocument(registration.DocumentKey);
+		_attachedDocuments.Detach(registration.DocumentKey);
 
 		return registration;
 	}

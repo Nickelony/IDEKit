@@ -12,12 +12,14 @@ internal class StoreCollaboratorsTestHost : StoreTestHost
 	internal StoreCollaboratorsTestHost()
 	{
 		Lifetime = new StoreLifetime();
-		Hooks = new DocumentStoreTestHooks(SyncRoot);
+		Hooks = new DocumentStoreTestHooks();
 		Io = new StampedFileWorker(FileSystem, Lifetime);
 		Runner = new AdmittedOperationRunner(OperationGate, Lifetime);
 		Opener = new DocumentOpener(SyncRoot, Tracker, OperationGate, FileSystem, Lifetime, testHooks: Hooks);
-		Persister = new DocumentPersister(SyncRoot, OperationGate, Runner, FileSystem, Io, Lifetime);
+		Persister = new DocumentPersister(SyncRoot, Runner, Io);
+			Reloader = new DocumentReloader(SyncRoot, OperationGate, Runner, FileSystem, Io, Lifetime);
 		Relocator = new DocumentRelocator(SyncRoot, Tracker, OperationGate, Runner, FileSystem, Io);
+			Deleter = new DocumentDeleter(SyncRoot, Tracker, OperationGate, Runner, FileSystem);
 		Replacer = new LogicalContentReplacer(SyncRoot, Tracker, OperationGate);
 		Releaser = new DocumentReleaser(SyncRoot, Tracker, OperationGate);
 		Reader = new DocumentSnapshotReader(SyncRoot, Tracker, OperationGate, Options);
@@ -38,7 +40,11 @@ internal class StoreCollaboratorsTestHost : StoreTestHost
 
 	internal DocumentPersister Persister { get; }
 
+	internal DocumentReloader Reloader { get; }
+
 	internal DocumentRelocator Relocator { get; }
+
+	internal DocumentDeleter Deleter { get; }
 
 	internal LogicalContentReplacer Replacer { get; }
 

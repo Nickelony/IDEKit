@@ -17,7 +17,7 @@ public sealed class DirectoryOperationRunnerTests
 			: base(pathComparison)
 		{
 			Lifetime = new StoreLifetime();
-			Hooks = new DocumentStoreTestHooks(SyncRoot);
+			Hooks = new DocumentStoreTestHooks();
 
 			Runner = new DirectoryOperationRunner(
 				SyncRoot,

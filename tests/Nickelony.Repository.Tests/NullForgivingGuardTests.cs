@@ -40,17 +40,17 @@ public sealed class NullForgivingGuardTests
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Documents/Replacement/DocumentReplacementApplier.cs: DocumentReplacementApplier.ApplyCoreAsync: attempt.Failure!",
+			"src/CodeKit/Nickelony.CodeKit.Documents/Replacement/DocumentReplacementApplier.cs: DocumentReplacementApplier.ApplicationState.ApplyAsync: attempt.Failure!",
 			"An attempt that holds no store result holds the failure that explains it."
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Documents/Store/DirectoryOperationRunner.cs: DirectoryOperationRunner.DeleteAsync: exception!",
+			"src/CodeKit/Nickelony.CodeKit.Documents/Store/Operations/DirectoryOperationRunner.cs: DirectoryOperationRunner.CreateDeleteAbortResult: exception!",
 			"The catch-all arm handles AbortReason.Faulted, which the faulting path raises together with its exception."
 		),
 
 		(
-			"src/CodeKit/Nickelony.CodeKit.Documents/Store/DirectoryOperationRunner.cs: DirectoryOperationRunner.RenameAsync: exception!",
+			"src/CodeKit/Nickelony.CodeKit.Documents/Store/Operations/DirectoryOperationRunner.cs: DirectoryOperationRunner.CreateRenameAbortResult: exception!",
 			"The catch-all arm handles AbortReason.Faulted, which the faulting path raises together with its exception."
 		),
 

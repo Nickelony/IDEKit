@@ -18,7 +18,7 @@ internal sealed class AttachedDocumentChangeForwarder
 {
 	private readonly object _syncRoot;
 	private readonly ViewTracker _views;
-	private readonly Func<Action, Task> _dispatchViewAction;
+	private readonly ViewActionDispatcher _dispatchViewAction;
 	private readonly object _sender;
 	private readonly Func<EventHandler<AttachedDocumentChangedEventArgs>?> _readHandlers;
 	private readonly Action<Action> _post;
@@ -34,7 +34,7 @@ internal sealed class AttachedDocumentChangeForwarder
 	internal AttachedDocumentChangeForwarder(
 		object syncRoot,
 		ViewTracker views,
-		Func<Action, Task> dispatchViewAction,
+		ViewActionDispatcher dispatchViewAction,
 		object sender,
 		Func<EventHandler<AttachedDocumentChangedEventArgs>?> readHandlers,
 		Action<Action> post

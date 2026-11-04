@@ -288,22 +288,29 @@ A host that needs recoverable deletion (a trash folder or the Windows Shell recy
 
 ## Store collaborators
 
-The internal types of `DocumentStore` sit in the `Documents/Store` folder, which keeps the
-`Nickelony.CodeKit.Documents` namespace. Each collaborator has one job:
+The internal types of `DocumentStore` sit in the sub-folders of `Documents/Store`, which keep the
+`Nickelony.CodeKit.Documents` namespace. `Operations/` holds the collaborators that carry out the store's
+members, `Gating/` the admission, the lifetime and the teardown of the operations, `Tracking/` the tracked
+documents and the reservations, and `Results/` the helpers that build and map the results. Each collaborator of
+`Operations/` has one job:
 
 - **`DocumentOpener`** loads a file as a tracked document and joins an open of the same path in flight.
-- **`DocumentPersister`** commits a document's content, reloads it from disk and resolves an external conflict.
-- **`DocumentRelocator`** renames a document, saves it to another path and deletes it.
+- **`DocumentPersister`** commits a document's content and resolves an external conflict.
+- **`DocumentReloader`** adopts the file's content into a document, or reports the conflict when the document
+  has unsaved changes.
+- **`DocumentRelocator`** renames a document and saves it to another path.
+- **`DocumentDeleter`** deletes a document's file and stops tracking the document.
 - **`DirectoryOperationRunner`** renames or deletes a directory with every tracked document under it.
 - **`LogicalContentReplacer`** replaces or discards the logical content without touching the disk.
 - **`DocumentReleaser`** stops tracking a document that has no unsaved changes and that no operation holds.
 - **`DocumentSnapshotReader`** answers the read-only questions about the tracked documents.
-- **`StoreTeardown`** runs the ordered shutdown behind `DisposeAsync`.
 
-`AdmittedOperationRunner` is the skeleton that the persister and the relocator share. It admits the operation
-through the `OperationGate`, runs the operation's step under a token linked to the store lifetime, maps a
-cancellation or a fault through the operation's own result, releases the operation's reservations, and then
-completes the admission. A request the gate refuses never reaches the step.
+`StoreTeardown` of `Gating/` runs the ordered shutdown behind `DisposeAsync`.
+
+`AdmittedOperationRunner` is the skeleton that the collaborators of a file operation on one document share. It
+admits the operation through the `OperationGate`, runs the operation's step under a token linked to the store
+lifetime, maps a cancellation or a fault through the operation's own result, releases the operation's
+reservations, and then completes the admission. A request the gate refuses never reaches the step.
 
 ## Concurrency and locking
 

@@ -15,7 +15,7 @@ internal sealed class CoordinatorTeardown
 	private readonly object _syncRoot;
 	private readonly StopGate<Task> _stopGate;
 	private readonly ViewTracker _views;
-	private readonly Func<Action, Task> _dispatchViewAction;
+	private readonly ViewActionDispatcher _dispatchViewAction;
 	private readonly AttachedDocumentChangeForwarder _attachedChanges;
 
 	/// <param name="syncRoot">The coordinator's lock, which orders the stop gate and the view tracker.</param>
@@ -27,7 +27,7 @@ internal sealed class CoordinatorTeardown
 		object syncRoot,
 		StopGate<Task> stopGate,
 		ViewTracker views,
-		Func<Action, Task> dispatchViewAction,
+		ViewActionDispatcher dispatchViewAction,
 		AttachedDocumentChangeForwarder attachedChanges
 	)
 	{

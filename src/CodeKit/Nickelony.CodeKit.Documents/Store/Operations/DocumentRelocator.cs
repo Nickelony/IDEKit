@@ -5,11 +5,10 @@ using static Nickelony.CodeKit.Documents.DocumentResultFactory;
 
 namespace Nickelony.CodeKit.Documents;
 
-/// <summary>Changes where a tracked document lives: a rename moves its file, a save-as writes it to another path, and a delete removes it.</summary>
+/// <summary>Changes where a tracked document lives: a rename moves its file, and a save-as writes it to another path.</summary>
 /// <remarks>
 /// A rename and a save-as publish a destination reservation before they start, so an open or a move to the same path
-/// waits or reports a busy destination, and a delete publishes a delete reservation for the document. Each operation releases its reservation
-/// before its admission completes.
+/// waits or reports a busy destination. Each operation releases its reservation before its admission completes.
 /// </remarks>
 internal sealed class DocumentRelocator
 {
@@ -24,7 +23,7 @@ internal sealed class DocumentRelocator
 	/// <param name="tracker">The tracker of the documents and the reservations.</param>
 	/// <param name="operationGate">The gate that releases the reservations an operation published.</param>
 	/// <param name="runner">The runner that admits each operation.</param>
-	/// <param name="fileSystem">The file system that moves, writes and deletes the files.</param>
+	/// <param name="fileSystem">The file system that moves the files and captures their stamps.</param>
 	/// <param name="io">The file work that writes a replacement and resolves the stamp a move leaves behind.</param>
 	internal DocumentRelocator(
 		object syncRoot,
@@ -226,50 +225,6 @@ internal sealed class DocumentRelocator
 					if (reservation is not null)
 						_operationGate.CompleteDestinationReservation(reservation);
 				},
-			},
-
-			cancellationToken
-		);
-	}
-
-	/// <summary>Deletes a document's file and stops tracking the document.</summary>
-	/// <param name="request">The delete request.</param>
-	/// <param name="cancellationToken">A token that can cancel the delete.</param>
-	/// <returns>The outcome and the snapshot of the document that was deleted.</returns>
-	/// <exception cref="ArgumentException">The request names no document id.</exception>
-	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
-	internal Task<DocumentDeleteResult> DeleteAsync(DocumentDeleteRequest request, CancellationToken cancellationToken)
-	{
-		return _runner.RunAsync(
-			new AdmittedOperationDescriptor<DocumentDeleteResult>
-			{
-				Identity = request.Identity,
-				PostGateSetup = document => _tracker.ReserveDelete(document),
-
-				CreateRefusal = begin =>
-					DocumentOutcomeConversion.ToFailureResult(
-						begin,
-						documentNotFound: DocumentDeleteOutcome.DocumentNotFound,
-						staleDocumentInstance: DocumentDeleteOutcome.StaleDocumentInstance,
-						staleDocument: DocumentDeleteOutcome.StaleDocument,
-						operationInProgress: DocumentDeleteOutcome.OperationInProgress,
-						factory: (outcome, snapshot) => CreateDeleteResult(request, outcome, snapshot)
-					),
-
-				ExecuteAsync = (operation, token) => RemoveAsync(request, operation, token),
-
-				CreateCanceled = document =>
-					CreateDeleteResult(request, DocumentDeleteOutcome.Canceled, CreateSnapshotUnderLock(_syncRoot, document)),
-
-				CreateFaulted = (document, exception) =>
-					CreateDeleteResult(
-						request,
-						outcome: DocumentDeleteOutcome.DeleteFailed,
-						snapshot: CreateSnapshotUnderLock(_syncRoot, document),
-						failure: new DocumentOperationFailure(DocumentOperationFailureCodes.DeleteFailed, exception.Message, exception)
-					),
-
-				Release = document => _operationGate.CompleteDelete(document),
 			},
 
 			cancellationToken
@@ -527,46 +482,6 @@ internal sealed class DocumentRelocator
 				outcome: DocumentSaveAsOutcome.SavedAs,
 				snapshot: CreateSnapshot(document),
 				observedOnDiskStamp: document.OnDiskStamp
-			);
-		}
-	}
-
-	private async Task<DocumentDeleteResult> RemoveAsync(
-		DocumentDeleteRequest request,
-		AdmittedOperation operation,
-		CancellationToken cancellationToken
-	)
-	{
-		LogicalDocument document = operation.Document;
-
-		FileDeleteResult deletion = await _fileSystem
-			.DeleteAsync(document.DocumentId, request.ExpectedOnDiskStamp, cancellationToken)
-			.ConfigureAwait(false);
-
-		if (deletion.Outcome != FileDeleteOutcome.Deleted)
-		{
-			return CreateDeleteResult(
-				request,
-
-				outcome: deletion.Outcome == FileDeleteOutcome.ExternalFileConflict ? DocumentDeleteOutcome.ExternalFileConflict
-					: deletion.Outcome == FileDeleteOutcome.Canceled ? DocumentDeleteOutcome.Canceled
-					: DocumentDeleteOutcome.DeleteFailed,
-
-				snapshot: CreateSnapshotUnderLock(_syncRoot, document),
-				observedOnDiskStamp: deletion.ObservedOnDiskStamp,
-				failure: deletion.Failure
-			);
-		}
-
-		lock (_syncRoot)
-		{
-			_tracker.RemoveDocument(document.DocumentId);
-
-			return CreateDeleteResult(
-				request,
-				outcome: DocumentDeleteOutcome.Deleted,
-				snapshot: operation.CapturedSnapshot,
-				observedOnDiskStamp: deletion.ObservedOnDiskStamp
 			);
 		}
 	}

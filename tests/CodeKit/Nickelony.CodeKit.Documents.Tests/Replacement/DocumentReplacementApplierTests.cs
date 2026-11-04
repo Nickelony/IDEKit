@@ -981,6 +981,38 @@ public sealed class DocumentReplacementApplierTests
 	}
 
 	[TestMethod]
+	public async Task ApplyAsync_TheDelegateThrowsTheOperationCanceledExceptionOfTheAppliersToken_ReportsCanceledWithTheExceptionAttached()
+	{
+		using var cancellation = new CancellationTokenSource();
+
+		var thrown = new OperationCanceledException(cancellation.Token);
+
+		var applier = new DocumentReplacementApplier(
+			(_, _) =>
+			{
+				cancellation.Cancel();
+				return Task.FromException<DocumentReplacementAttemptResult>(thrown);
+			}
+		);
+
+		DocumentReplacementResult result = await applier.ApplyAsync(
+			[CreateTarget("first.txt", "before", "after"), CreateTarget("second.txt", "old", "new")],
+			cancellation.Token
+		);
+
+		Assert.AreEqual(DocumentReplacementOutcome.Canceled, result.Outcome);
+		Assert.AreEqual(DocumentOperationFailureCodes.Canceled, result.Failure?.Code);
+		Assert.AreSame(thrown, result.Failure?.Exception);
+
+		Assert.AreSequenceEqual(
+			[DocumentReplacementTargetOutcome.NotApplied, DocumentReplacementTargetOutcome.NotApplied],
+			result.TargetResults.Select(target => target.Outcome)
+		);
+
+		Assert.IsFalse(result.Changes.HasChanges);
+	}
+
+	[TestMethod]
 	public async Task ApplyAsync_AnOperationCanceledExceptionOfAnotherCanceledToken_Propagates()
 	{
 		using var other = new CancellationTokenSource();

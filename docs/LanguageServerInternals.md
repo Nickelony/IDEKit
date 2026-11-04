@@ -512,9 +512,8 @@ stop gate refuses a request once its owner stops.
 
 `StopGate` and `DocumentOperationScheduler` each keep a flow-local mark (an `AsyncLocal`) of the operation that
 the current call runs inside. Each uses it to refuse, with an `InvalidOperationException`, a call that would wait
-on its own flow: a stop requested from inside an operation, unless the owner built the gate for a stop that does not
-wait, or an enqueue from inside a queued delegate. The two share the idea and no code, because one guards a drain and
-the other an ordered lane.
+on its own flow: a stop requested from inside an operation, or an enqueue from inside a queued delegate. The two
+share the idea and no code, because one guards a drain and the other an ordered lane.
 
 ### `RequestRunner`
 

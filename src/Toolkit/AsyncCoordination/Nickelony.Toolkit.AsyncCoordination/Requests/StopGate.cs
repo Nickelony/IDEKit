@@ -3,8 +3,8 @@ using System.Diagnostics.CodeAnalysis;
 namespace Nickelony.Toolkit.AsyncCoordination.Requests;
 
 /// <summary>
-/// Admits operations until its owner stops, tracks the operations in flight, memoizes the owner's stop task, and, unless the owner's stop
-/// returns without waiting, refuses a stop requested from inside an operation.
+/// Admits operations until its owner stops, tracks the operations in flight, memoizes the owner's stop task, and refuses a stop requested from
+/// inside an operation.
 /// </summary>
 /// <typeparam name="TOperation">The owner's operation type. Operations compare by reference.</typeparam>
 /// <remarks>
@@ -24,47 +24,26 @@ namespace Nickelony.Toolkit.AsyncCoordination.Requests;
 /// and everything that runs on a thread while the marked code is on its stack. A stop requested after the operation completed is not affected.
 /// An owner that hands work to a dispatcher that may not flow the execution context wraps it with <see cref="Carry"/>.
 /// </para>
-/// <para>
-/// An owner whose stop returns without waiting, because it releases its resources in a continuation after the last operation
-/// in flight has left, builds the gate with <c>stopWaitsForOperations</c> set to <see langword="false"/>. Such a stop cannot wait for the operation
-/// that requests it, so the gate allows a stop from inside an operation, and the snapshot that the stop returns includes that operation,
-/// so the owner's release still follows its exit.
-/// </para>
 /// </remarks>
 public sealed class StopGate<TOperation>
 	where TOperation : class
 {
 	private readonly object _syncRoot;
-	private readonly bool _stopWaitsForOperations;
 	private readonly HashSet<TOperation> _operations = new(ReferenceEqualityComparer.Instance);
 	private readonly AsyncLocal<OperationScope?> _scope = new();
 
 	private Task? _stopTask;
 	private bool _stopping;
 
-	/// <summary>Initializes a gate that orders its state under the owner's lock and whose stop waits for every operation in flight.</summary>
+	/// <summary>Initializes a gate that orders its state under the owner's lock.</summary>
 	/// <param name="syncRoot">
 	/// The owner's lock, a <see cref="Monitor"/> lock taken with <c>lock</c>, held by the caller of every member except <see cref="Carry"/>.
 	/// </param>
 	public StopGate(object syncRoot)
-		: this(syncRoot, stopWaitsForOperations: true) { }
-
-	/// <summary>
-	/// Initializes a gate that orders its state under the owner's lock and states whether the owner's stop waits for the operations.
-	/// </summary>
-	/// <param name="syncRoot">
-	/// The owner's lock, a <see cref="Monitor"/> lock taken with <c>lock</c>, held by the caller of every member except <see cref="Carry"/>.
-	/// </param>
-	/// <param name="stopWaitsForOperations">
-	/// <see langword="true"/> when the owner's stop waits for every operation in flight, so the gate refuses a stop requested
-	/// from inside one of them; <see langword="false"/> when the owner's stop returns without waiting, so the gate allows it.
-	/// </param>
-	public StopGate(object syncRoot, bool stopWaitsForOperations)
 	{
 		ArgumentNullException.ThrowIfNull(syncRoot);
 
 		_syncRoot = syncRoot;
-		_stopWaitsForOperations = stopWaitsForOperations;
 	}
 
 	/// <summary>Indicates whether the owner began stopping.</summary>
@@ -165,8 +144,7 @@ public sealed class StopGate<TOperation>
 	/// <see langword="true"/> when this call began the stop and the caller must record its stop task; otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">
-	/// The caller does not hold the owner's lock, or the gate's stop waits for operations and the calling flow runs inside an operation
-	/// that is still in flight.
+	/// The caller does not hold the owner's lock, or the calling flow runs inside an operation that is still in flight.
 	/// </exception>
 	/// <remarks>
 	/// A new operation cannot be admitted after this call returns <see langword="true"/>, so the returned operations are the complete
@@ -177,8 +155,7 @@ public sealed class StopGate<TOperation>
 	{
 		RequireLockHeld();
 
-		if (_stopWaitsForOperations)
-			ThrowIfCalledFromAnOperation();
+		ThrowIfCalledFromAnOperation();
 
 		if (_stopping)
 		{
