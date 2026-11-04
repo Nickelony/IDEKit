@@ -203,10 +203,8 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 			// A later caller must observe the teardown the first caller started instead of returning while it continues.
 			Task secondDisposeTask = provider.DisposeAsync().AsTask();
 
-			Task completedTask = await Task.WhenAny(secondDisposeTask, Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken))
-				.ConfigureAwait(false);
-
-			Assert.AreNotSame(secondDisposeTask, completedTask, "A later dispose caller must wait for the teardown that is still running.");
+			// The call runs up to its first wait before it returns the task, so a caller that did not wait for the teardown would return a completed one.
+			Assert.IsFalse(secondDisposeTask.IsCompleted, "A later dispose caller must wait for the teardown that is still running.");
 
 			disposeGate.TrySetResult(true);
 
@@ -237,21 +235,24 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 			Task firstDisposeTask = provider.DisposeAsync().AsTask();
 			Assert.IsTrue(await TestPolling.ForConditionAsync(() => client.DisposeCallCount == 1, s_waitTimeout).ConfigureAwait(false));
 
-			var secondDisposeTask = Task.Run(provider.Dispose, TestContext.CancellationToken);
+			var secondDisposeThread = new Thread(provider.Dispose) { IsBackground = true };
+			secondDisposeThread.Start();
 
-			Task completedTask = await Task.WhenAny(secondDisposeTask, Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken))
+			// A caller that waits for the teardown is blocked in a wait, and one that returned without waiting has ended.
+			await TestPolling
+				.UntilAsync(
+					() => secondDisposeThread.ThreadState.HasFlag(System.Threading.ThreadState.WaitSleepJoin),
+					s_longWaitTimeout,
+					"A later synchronous dispose caller must wait for the teardown that is still running."
+				)
 				.ConfigureAwait(false);
 
-			Assert.AreNotSame(
-				secondDisposeTask,
-				completedTask,
-				"A later synchronous dispose caller must wait for the teardown that is still running."
-			);
+			Assert.IsTrue(secondDisposeThread.IsAlive, "The later synchronous dispose caller returned while the teardown is still running.");
 
 			disposeGate.TrySetResult(true);
 
 			await firstDisposeTask.ConfigureAwait(false);
-			await secondDisposeTask.ConfigureAwait(false);
+			Assert.IsTrue(secondDisposeThread.Join(s_longWaitTimeout), "The later synchronous dispose caller must return once the teardown finished.");
 
 			Assert.AreEqual(1, client.DisposeCallCount);
 		}
@@ -282,10 +283,12 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 
 		// Raising diagnostics after disposal must neither invoke subscribers nor throw, and a late
 		// subscription is dropped by the closed admission path.
+		Assert.AreEqual(0, client.DiagnosticsPublishedSubscriberCount, "The provider must detach from the client when it is disposed.");
+
 		client.PublishDiagnostics(new PublishDiagnosticsParams(new Uri(s_filePath).AbsoluteUri, null, []));
 		provider.DiagnosticsUpdated += (_, _) => diagnosticsUpdates++;
 
-		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		Assert.AreEqual(1, diagnosticsUpdates);
 	}

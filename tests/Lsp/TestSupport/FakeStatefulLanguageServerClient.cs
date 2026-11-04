@@ -10,7 +10,8 @@ namespace Nickelony.Lsp.Testing;
 /// <remarks>
 /// The double completes sends and raises <see cref="DiagnosticsPublished"/>
 /// and <see cref="SemanticTokensRefreshRequested"/> synchronously, so a provider test observes the trigger and its effects in one call
-/// instead of racing a delivery loop. Capability reads fall back to their unnegotiated defaults until a start succeeds, and again after the active
+/// instead of racing a delivery loop. <see cref="DeliverSemanticTokensRefreshConcurrently"/> switches the second one to the delivery of the
+/// real client for a test that needs its thread hop and its coalescing. Capability reads fall back to their unnegotiated defaults until a start succeeds, and again after the active
 /// connection becomes unhealthy, mirroring the real client contract. It stays apart from <see cref="FakeLanguageServerClient"/>, whose readiness,
 /// generation and capabilities are plain settable values that tests combine with handler hooks: a start here issues the next connection generation
 /// and publishes the capabilities, a send requires a ready connection, a simulated connection failure detaches the session, and responses are canned
@@ -42,6 +43,8 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	private TaskCompletionSource<bool>? _watchedFilesNotificationGate;
 
 	private long _lastIssuedConnectionGeneration;
+
+	private FakeCoalescingSignalDelivery? _semanticTokensRefreshDelivery;
 
 	private bool _isDisposed;
 	private bool _capabilitySnapshotPublished;
@@ -669,7 +672,25 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	public void PublishDiagnostics(PublishDiagnosticsParams parameters) =>
 		DiagnosticsPublished?.Invoke(this, new DiagnosticsPublishedEventArgs(parameters));
 
-	public void RaiseSemanticTokensRefreshRequested() => SemanticTokensRefreshRequested?.Invoke(this, EventArgs.Empty);
+	/// <summary>
+	/// Raises <see cref="SemanticTokensRefreshRequested"/> on the calling thread, or through the delivery that
+	/// <see cref="DeliverSemanticTokensRefreshConcurrently"/> installed.
+	/// </summary>
+	public void RaiseSemanticTokensRefreshRequested()
+	{
+		if (_semanticTokensRefreshDelivery is { } delivery)
+			delivery.Raise();
+		else
+			SemanticTokensRefreshRequested?.Invoke(this, EventArgs.Empty);
+	}
+
+	/// <summary>
+	/// Makes <see cref="RaiseSemanticTokensRefreshRequested"/> deliver the way the real client does: on the thread pool, one handler call at a
+	/// time, with the requests raised while a call is pending collapsed into one more call.
+	/// </summary>
+	/// <returns>The delivery, whose counts and hold a test reads and drives.</returns>
+	public FakeCoalescingSignalDelivery DeliverSemanticTokensRefreshConcurrently() =>
+		_semanticTokensRefreshDelivery ??= new FakeCoalescingSignalDelivery(() => SemanticTokensRefreshRequested?.Invoke(this, EventArgs.Empty));
 
 	public void RaiseDiagnosticRefreshRequested() => DiagnosticRefreshRequested?.Invoke(this, EventArgs.Empty);
 

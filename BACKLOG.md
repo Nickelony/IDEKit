@@ -477,19 +477,6 @@ one needs a server-specific request, designed with the per-feature providers rat
 
 Done when a language package sends such a request through the route, covered by a test.
 
-### PROVIDER-43 - Signal-based absence proofs and a concurrent-delivery fake
-**P3 · test**
-
-The framework suite in `Provider.Tests` proves an absence (no restart, no notification, no event) by waiting
-`TestPolling.AbsenceWindow`, which cannot observe an absence without a bound. Convert those waits to
-signal-based observation once the provider exposes a quiescence seam (a document-scheduler or fake-server
-seam), which does not exist yet; the watcher, semantic-token and disposal absence checks need a
-completion-signal design first. The fakes raise their events synchronously on the calling thread, so a test
-cannot observe coalesced delivery at the provider layer; a concurrent-delivery fake would make it provable.
-
-Done when the watcher, semantic-token and disposal absence tests observe a signal instead of
-`TestPolling.AbsenceWindow`, and a concurrent-delivery fake proves coalesced delivery at the provider layer.
-
 ### PROVIDER-48 - The resolve flow and the priority ranking of the completion slice
 **P3 · refactor · trigger-gated**
 
@@ -524,16 +511,6 @@ Add a `CommittedLocally` member and let each caller state its reaction to it.
 
 Done when a local commit reports its own outcome, each caller handles it by name, and a test pins the outcome of a change
 made while the provider is unavailable.
-
-### PROVIDER-52 - Direct suites for the attempt runner and the location normalizer
-**P3 · test**
-
-`RequestAttemptRunner` and `RequestedDocumentNormalizer` are reached only through `RequestRunnerTests` and the feature
-provider tests, so their own rules have no test that names them: the rejection codes, a `JsonException`, an
-`ObjectDisposedException` while the provider is disposing against one while it is live, the `Once` and `Repeatable`
-policies, and each normalizer overload against a request path.
-
-Done when each type has a suite in the mirrored test folder that pins those rules.
 
 ### PROVIDER-54 - One meaning for "slot" in the provider docs
 **P4 · docs**
@@ -575,17 +552,6 @@ or `Nickelony.CodeKit.Documents.Views`.
   local usings; drop the repeats, and state in S12 whether a file may repeat a global using.
 
 Done when each item above is done and the provider suites pass unchanged.
-
-### PROVIDER-57 - Direct suites for the workspace-symbol slice and the contract list
-**P4 · test**
-
-- `Provider.Tests/WorkspaceSymbols` holds two suites over the feature provider and none for `WorkspaceSymbolResponseParser`,
-  `WorkspaceSymbolProvider` or `WorkspaceSymbolOffer`; add one for each.
-- `LanguageServerFeatureProviderContractTests` lists the contracts that the aggregate inherits without
-  `IWorkspaceSymbolProvider`, and `Equality_ComparesEveryFlag` of the capabilities suite compares the flags and not the
-  trigger-character lists; add both.
-
-Done when each suite and case above exists and fails with its guarded behavior removed.
 
 ### PROVIDER-58 - A declarative configuration-file rule on the profile
 **P3 · feature**

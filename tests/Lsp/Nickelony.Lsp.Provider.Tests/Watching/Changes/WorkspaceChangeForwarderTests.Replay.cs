@@ -144,14 +144,10 @@ public sealed partial class WorkspaceChangeForwarderTests
 			CancellationToken.None
 		);
 
-		Task completedTask = await Task.WhenAny(dispatchObserved.Task, Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken))
-			.ConfigureAwait(false);
-
-		Assert.AreNotSame(
-			dispatchObserved.Task,
-			completedTask,
-			"A live dispatch should not overtake an older buffered replay while the replay is still in flight."
-		);
+		// The connection start completes synchronously, so the dispatch runs up to the forwarding gate before it returns its task. A dispatch that
+		// had overtaken the replay would have forwarded by then, and one that waits at the gate is the only one still incomplete.
+		Assert.IsFalse(dispatchObserved.Task.IsCompleted, "A live dispatch should not overtake an older buffered replay while the replay is still in flight.");
+		Assert.IsFalse(dispatchTask.IsCompleted, "The live dispatch should wait for the forwarding gate that the replay holds.");
 
 		allowReplayToFinish.TrySetResult(true);
 

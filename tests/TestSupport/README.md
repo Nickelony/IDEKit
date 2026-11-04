@@ -233,6 +233,9 @@ watch supervisor. The QuickPick.Files suite has no snapshot tracker to record, a
 ## Choosing a wait
 
 - A negative assertion waits out `TestPolling.AbsenceWindow` when its flow exposes no quiescence observation.
+- In provider tests, `WaitForBackgroundTasksAsync` is the quiescence observation for the work the provider starts in the
+  background: it returns once every task the provider observes has finished, so the assertion that follows does not
+  depend on a wall-clock window. A timer, such as the refresh debounce, is outside it.
 - In dispatcher tests, `PumpUntil` waits for a condition that must become true. `PumpUntilIdle` is the
   quiescence observation for a posted or resumed continuation. It drains the queued work, so the assertion
   does not depend on a wall-clock window.

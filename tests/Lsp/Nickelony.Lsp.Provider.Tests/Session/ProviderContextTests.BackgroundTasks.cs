@@ -52,14 +52,12 @@ public sealed partial class ProviderContextTests
 		canceledTask.SetCanceled(TestContext.CancellationToken);
 		sentinelTask.SetException(new InvalidOperationException("Sentinel failure."));
 
-		Observe(logger, canceledTask.Task, "Canceled operation");
-		Observe(logger, sentinelTask.Task, "Sentinel operation");
+		ProviderContext context = Observe(logger, canceledTask.Task, "Canceled operation");
+
+		context.ObserveBackgroundTask(sentinelTask.Task, "Sentinel operation");
 
 		await WaitForLogAsync(logger, "Sentinel operation").ConfigureAwait(false);
-
-		// Negative check: cancellation never logs; the bounded settle window is deliberate because the
-		// observer's completion has no signal.
-		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
+		await WaitForObserversAsync(context).ConfigureAwait(false);
 
 		Assert.DoesNotContain(
 			log => log.Contains("Canceled operation", StringComparison.Ordinal),
@@ -83,13 +81,12 @@ public sealed partial class ProviderContextTests
 		context.Disposal.Signal();
 		context.ObserveBackgroundTask(disposedTask.Task, "Disposed operation");
 
-		Observe(logger, sentinelTask.Task, "Sentinel operation");
+		// The sentinel runs on a live context, because a disposing one may log nothing for any fault.
+		ProviderContext liveContext = Observe(logger, sentinelTask.Task, "Sentinel operation");
 
 		await WaitForLogAsync(logger, "Sentinel operation").ConfigureAwait(false);
-
-		// Negative check: disposal races never log; the bounded settle window is deliberate because the
-		// observer's completion has no signal.
-		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
+		await WaitForObserversAsync(context).ConfigureAwait(false);
+		await WaitForObserversAsync(liveContext).ConfigureAwait(false);
 
 		Assert.DoesNotContain(
 			log => log.Contains("Disposed operation", StringComparison.Ordinal),
@@ -125,14 +122,12 @@ public sealed partial class ProviderContextTests
 		successfulTask.SetResult(true);
 		sentinelTask.SetException(new InvalidOperationException("Sentinel failure."));
 
-		Observe(logger, successfulTask.Task, "Successful operation");
-		Observe(logger, sentinelTask.Task, "Sentinel operation");
+		ProviderContext context = Observe(logger, successfulTask.Task, "Successful operation");
+
+		context.ObserveBackgroundTask(sentinelTask.Task, "Sentinel operation");
 
 		await WaitForLogAsync(logger, "Sentinel operation").ConfigureAwait(false);
-
-		// Negative check with the same bounded settle window as the canceled/disposed cases: the
-		// observer's completion has no signal, so absence must be asserted after a delay.
-		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
+		await WaitForObserversAsync(context).ConfigureAwait(false);
 
 		Assert.DoesNotContain(
 			log => log.Contains("Successful operation", StringComparison.Ordinal),
@@ -141,8 +136,22 @@ public sealed partial class ProviderContextTests
 		);
 	}
 
-	private static void Observe(ILogger logger, Task task, string operation) =>
-		TestProviderContext.Create(client: null, logger).ObserveBackgroundTask(task, operation);
+	private static ProviderContext Observe(ILogger logger, Task task, string operation)
+	{
+		ProviderContext context = TestProviderContext.Create(client: null, logger);
+		context.ObserveBackgroundTask(task, operation);
+
+		return context;
+	}
+
+	private static Task WaitForObserversAsync(ProviderContext context)
+	{
+		return TestPolling.UntilAsync(
+			() => context.PendingBackgroundTaskCount == 0,
+			TestPolling.DefaultTimeout,
+			"The observers of the background tasks did not finish."
+		);
+	}
 
 	private static async Task WaitForLogAsync(RecordingLogger logger, string operationName)
 	{

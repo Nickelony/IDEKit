@@ -1,0 +1,501 @@
+using System.Text.Json;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+
+namespace Nickelony.Lsp.Provider.Tests;
+
+/// <summary>Pins how one request attempt settles, without the retry decision of the runner that owns it.</summary>
+[TestClass]
+public sealed class RequestAttemptRunnerTests
+{
+	private const long Generation = 7;
+	private const string Method = "textDocument/hover";
+
+	private static RequestAttemptRunner CreateRunner(
+		ProviderLifetime? disposal = null,
+		RequestTimeoutCounter? timeouts = null,
+		TimeSpan? requestTimeout = null,
+		ILogger? logger = null
+	)
+	{
+		return new(
+			workspaceRootsDisplayText: TestPaths.Root,
+			requestTimeout: requestTimeout ?? TimeSpan.FromSeconds(30),
+			disposal: disposal ?? new ProviderLifetime(),
+			timeouts: timeouts ?? new RequestTimeoutCounter(restartThreshold: 2),
+			logger: logger ?? NullLogger.Instance
+		);
+	}
+
+	private static Task<RequestAttemptResult<string>> AttemptAsync(
+		RequestAttemptRunner runner,
+		FakeLanguageServerClient client,
+		bool isRetry = false,
+		RequestSendPolicy policy = RequestSendPolicy.Repeatable,
+		CancellationToken cancellationToken = default
+	) => runner.SendAsync<string>(client, Method, new object(), Generation, isRetry, policy, cancellationToken);
+
+	private static RequestSendPolicy PolicyOf(bool once) => once ? RequestSendPolicy.Once : RequestSendPolicy.Repeatable;
+
+	private static FakeLanguageServerClient ClientThatThrows(Exception exception)
+	{
+		return new FakeLanguageServerClient { ConnectionGeneration = Generation, SendRequestHandler = (_, _, _) => throw exception };
+	}
+
+	private static Exception CreateFailure(Type failure)
+	{
+		if (failure == typeof(LanguageServerRequestRejectedException))
+			return new LanguageServerRequestRejectedException(-32603, "Rejected.", null);
+
+		return (Exception)Activator.CreateInstance(failure)!;
+	}
+
+	private static async Task<object?> DelayUntilCanceledAsync(CancellationToken cancellationToken)
+	{
+		await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken).ConfigureAwait(false);
+		return null;
+	}
+
+	private static RequestTimeoutCounter CounterWithOneTimeout()
+	{
+		var timeouts = new RequestTimeoutCounter(restartThreshold: 5);
+		_ = timeouts.RecordTimeout(Generation);
+
+		return timeouts;
+	}
+
+	[TestMethod]
+	public async Task SendAsync_WhenTheServerAnswers_SucceedsAndClearsTheTimeoutStreakOfThatGeneration()
+	{
+		RequestTimeoutCounter timeouts = CounterWithOneTimeout();
+
+		using var client = new FakeLanguageServerClient
+		{
+			ConnectionGeneration = Generation,
+			SendRequestHandler = (_, _, _) => Task.FromResult<object?>("response"),
+		};
+
+		RequestAttemptResult<string> result = await AttemptAsync(CreateRunner(timeouts: timeouts), client).ConfigureAwait(false);
+
+		Assert.AreEqual(RequestAttemptOutcome.Succeeded, result.Outcome);
+		Assert.AreEqual("response", result.Response);
+		Assert.AreEqual(0, timeouts.ConsecutiveTimeouts);
+		Assert.AreEqual(Generation, timeouts.TrackedGeneration);
+	}
+
+	[TestMethod]
+	public async Task SendAsync_WhenTheCallerCancelsAsTheResponseArrives_ThrowsInsteadOfSucceeding()
+	{
+		using var cancellation = new CancellationTokenSource();
+
+		using var client = new FakeLanguageServerClient
+		{
+			ConnectionGeneration = Generation,
+
+			SendRequestHandler = (_, _, _) =>
+			{
+				cancellation.Cancel();
+				return Task.FromResult<object?>("response");
+			},
+		};
+
+		await Assert
+			.ThrowsExactlyAsync<OperationCanceledException>(() =>
+				AttemptAsync(CreateRunner(), client, cancellationToken: cancellation.Token)
+			)
+			.ConfigureAwait(false);
+	}
+
+	[TestMethod]
+	public async Task SendAsync_WhenTheCallerCancelsDuringTheRequest_RethrowsAndCountsNoTimeout()
+	{
+		var timeouts = new RequestTimeoutCounter(restartThreshold: 1);
+		var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		using var cancellation = new CancellationTokenSource();
+
+		using var client = new FakeLanguageServerClient
+		{
+			ConnectionGeneration = Generation,
+
+			SendRequestHandler = (_, _, token) =>
+			{
+				started.TrySetResult();
+				return DelayUntilCanceledAsync(token);
+			},
+		};
+
+		Task<RequestAttemptResult<string>> attempt = AttemptAsync(CreateRunner(timeouts: timeouts), client, cancellationToken: cancellation.Token);
+
+		await started.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+		await cancellation.CancelAsync().ConfigureAwait(false);
+
+		await Assert.ThrowsAsync<OperationCanceledException>(() => attempt).ConfigureAwait(false);
+		Assert.AreEqual(0, timeouts.ConsecutiveTimeouts);
+		Assert.IsEmpty(client.MarkedUnhealthyGenerations);
+	}
+
+	[TestMethod]
+	public async Task SendAsync_WhenARepeatableRequestTimesOut_FallsBackAndCountsOneTimeoutOnItsGeneration()
+	{
+		var timeouts = new RequestTimeoutCounter(restartThreshold: 3);
+
+		using var client = new FakeLanguageServerClient
+		{
+			ConnectionGeneration = Generation,
+			SendRequestHandler = (_, _, token) => DelayUntilCanceledAsync(token),
+		};
+
+		RequestAttemptResult<string> result = await AttemptAsync(
+				CreateRunner(timeouts: timeouts, requestTimeout: TimeSpan.FromMilliseconds(30)),
+				client
+			)
+			.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)
+			.ConfigureAwait(false);
+
+		Assert.AreEqual(RequestAttemptOutcome.Fallback, result.Outcome);
+		Assert.IsNull(result.Response);
+		Assert.AreEqual(1, timeouts.ConsecutiveTimeouts);
+		Assert.AreEqual(Generation, timeouts.TrackedGeneration);
+		Assert.IsEmpty(client.MarkedUnhealthyGenerations);
+	}
+
+	[TestMethod]
+	public async Task SendAsync_WhenTimeoutsReachTheThreshold_MarksTheGenerationUnhealthyOnce()
+	{
+		var timeouts = new RequestTimeoutCounter(restartThreshold: 2);
+
+		using var client = new FakeLanguageServerClient
+		{
+			ConnectionGeneration = Generation,
+			SendRequestHandler = (_, _, token) => DelayUntilCanceledAsync(token),
+		};
+
+		RequestAttemptRunner runner = CreateRunner(timeouts: timeouts, requestTimeout: TimeSpan.FromMilliseconds(20));
+
+		for (int attempt = 0; attempt < 3; attempt++)
+			await AttemptAsync(runner, client).WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.AreSequenceEqual([Generation], [.. client.MarkedUnhealthyGenerations]);
+		Assert.AreEqual(3, timeouts.ConsecutiveTimeouts);
+	}
+
+	[TestMethod]
+	public async Task SendAsync_WhenTheClientDeclinesTheUnhealthyMark_StillFallsBackAndLogsAtDebug()
+	{
+		using var logger = new RecordingLogger();
+		var timeouts = new RequestTimeoutCounter(restartThreshold: 1);
+
+		using var client = new FakeLanguageServerClient
+		{
+			ConnectionGeneration = Generation,
+			TryMarkConnectionUnhealthyResult = false,
+			SendRequestHandler = (_, _, token) => DelayUntilCanceledAsync(token),
+		};
+
+		RequestAttemptResult<string> result = await AttemptAsync(
+				CreateRunner(timeouts: timeouts, requestTimeout: TimeSpan.FromMilliseconds(20), logger: logger),
+				client
+			)
+			.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)
+			.ConfigureAwait(false);
+
+		Assert.AreEqual(RequestAttemptOutcome.Fallback, result.Outcome);
+		Assert.AreSequenceEqual([Generation], [.. client.MarkedUnhealthyGenerations]);
+		Assert.AreEqual(LogLevel.Debug, logger.Entries.Single().Level);
+	}
+
+	[TestMethod]
+	public async Task SendAsync_WithRestartsDisabled_NeverMarksTheGenerationUnhealthy()
+	{
+		var timeouts = new RequestTimeoutCounter(restartThreshold: 0);
+
+		using var client = new FakeLanguageServerClient
+		{
+			ConnectionGeneration = Generation,
+			SendRequestHandler = (_, _, token) => DelayUntilCanceledAsync(token),
+		};
+
+		RequestAttemptRunner runner = CreateRunner(timeouts: timeouts, requestTimeout: TimeSpan.FromMilliseconds(20));
+
+		for (int attempt = 0; attempt < 3; attempt++)
+			await AttemptAsync(runner, client).WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.IsEmpty(client.MarkedUnhealthyGenerations);
+	}
+
+	[TestMethod]
+	[DataRow(false, true)]
+	[DataRow(true, false)]
+	public async Task SendAsync_OnceTheRequestTimeoutElapsed_CancelsTheTokenOfARepeatableRequestOnly(bool once, bool expectedCanceled)
+	{
+		bool observedCanceled = false;
+
+		using var client = new FakeLanguageServerClient
+		{
+			ConnectionGeneration = Generation,
+
+			SendRequestHandler = async (_, _, token) =>
+			{
+				// The handler ignores the token and outlasts the timeout, so what it reads afterwards is the policy's doing. A repeatable request
+				// is released the moment its timeout cancels the token; a request sent once has no timeout, so it waits out a fixed span.
+				var timedOut = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+				using CancellationTokenRegistration registration = token.Register(() => timedOut.TrySetResult());
+
+				await Task.WhenAny(timedOut.Task, Task.Delay(once ? TimeSpan.FromMilliseconds(100) : TestPolling.DefaultTimeout)).ConfigureAwait(false);
+
+				observedCanceled = token.IsCancellationRequested;
+
+				return "late";
+			},
+		};
+
+		await AttemptAsync(CreateRunner(requestTimeout: TimeSpan.FromMilliseconds(20)), client, policy: PolicyOf(once)).ConfigureAwait(false);
+
+		Assert.AreEqual(expectedCanceled, observedCanceled);
+	}
+
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task SendAsync_WhenTheProviderIsDisposedDuringTheRequest_FallsBackAndCountsNoTimeout(bool once)
+	{
+		var disposal = new ProviderLifetime();
+		var timeouts = new RequestTimeoutCounter(restartThreshold: 1);
+		var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		using var client = new FakeLanguageServerClient
+		{
+			ConnectionGeneration = Generation,
+
+			SendRequestHandler = (_, _, token) =>
+			{
+				started.TrySetResult();
+				return DelayUntilCanceledAsync(token);
+			},
+		};
+
+		Task<RequestAttemptResult<string>> attempt = AttemptAsync(CreateRunner(disposal, timeouts), client, policy: PolicyOf(once));
+
+		await started.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+		disposal.Signal();
+
+		RequestAttemptResult<string> result = await attempt.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.AreEqual(RequestAttemptOutcome.Fallback, result.Outcome);
+		Assert.AreEqual(0, timeouts.ConsecutiveTimeouts);
+		Assert.IsEmpty(client.MarkedUnhealthyGenerations);
+	}
+
+	[TestMethod]
+	public async Task SendAsync_WhenAnUnownedSourceCancelsTheRequest_FallsBackWithoutCountingATimeout()
+	{
+		using var logger = new RecordingLogger();
+		var timeouts = new RequestTimeoutCounter(restartThreshold: 1);
+
+		using var client = ClientThatThrows(new OperationCanceledException());
+
+		RequestAttemptResult<string> result = await AttemptAsync(CreateRunner(timeouts: timeouts, logger: logger), client).ConfigureAwait(false);
+
+		Assert.AreEqual(RequestAttemptOutcome.Fallback, result.Outcome);
+		Assert.AreEqual(0, timeouts.ConsecutiveTimeouts);
+		Assert.IsEmpty(client.MarkedUnhealthyGenerations);
+		Assert.AreEqual(LogLevel.Debug, logger.Entries.Single().Level);
+	}
+
+	[TestMethod]
+	public async Task SendAsync_WhenTheClientIsDisposedWhileTheProviderDisposes_FallsBackSilently()
+	{
+		using var logger = new RecordingLogger();
+		var disposal = new ProviderLifetime();
+
+		using var client = new FakeLanguageServerClient
+		{
+			ConnectionGeneration = Generation,
+
+			SendRequestHandler = (_, _, _) =>
+			{
+				disposal.Signal();
+				throw new ObjectDisposedException(nameof(FakeLanguageServerClient));
+			},
+		};
+
+		RequestAttemptResult<string> result = await AttemptAsync(CreateRunner(disposal, logger: logger), client).ConfigureAwait(false);
+
+		Assert.AreEqual(RequestAttemptOutcome.Fallback, result.Outcome);
+		Assert.IsEmpty(logger.Entries);
+	}
+
+	[TestMethod]
+	public async Task SendAsync_WhenTheClientIsDisposedWhileTheProviderIsLive_PropagatesTheException()
+	{
+		using var client = ClientThatThrows(new ObjectDisposedException(nameof(FakeLanguageServerClient)));
+
+		await Assert.ThrowsExactlyAsync<ObjectDisposedException>(() => AttemptAsync(CreateRunner(), client)).ConfigureAwait(false);
+	}
+
+	[TestMethod]
+	public async Task SendAsync_WhenTheCallerCanceledAsTheProviderDisposes_ThrowsInsteadOfFallingBack()
+	{
+		var disposal = new ProviderLifetime();
+		using var cancellation = new CancellationTokenSource();
+
+		using var client = new FakeLanguageServerClient
+		{
+			ConnectionGeneration = Generation,
+
+			SendRequestHandler = (_, _, _) =>
+			{
+				disposal.Signal();
+				cancellation.Cancel();
+
+				throw new ObjectDisposedException(nameof(FakeLanguageServerClient));
+			},
+		};
+
+		await Assert
+			.ThrowsExactlyAsync<OperationCanceledException>(() => AttemptAsync(CreateRunner(disposal), client, cancellationToken: cancellation.Token))
+			.ConfigureAwait(false);
+	}
+
+	[TestMethod]
+	public async Task SendAsync_WhenTheResponseCannotBeProcessed_FallsBackLogsAWarningAndClearsTheTimeoutStreak()
+	{
+		using var logger = new RecordingLogger();
+		RequestTimeoutCounter timeouts = CounterWithOneTimeout();
+
+		using var client = ClientThatThrows(new JsonException("The payload is not a response."));
+
+		RequestAttemptResult<string> result = await AttemptAsync(CreateRunner(timeouts: timeouts, logger: logger), client).ConfigureAwait(false);
+
+		Assert.AreEqual(RequestAttemptOutcome.Fallback, result.Outcome);
+		Assert.AreEqual(0, timeouts.ConsecutiveTimeouts);
+
+		RecordingLogger.LogEntry entry = logger.Entries.Single();
+
+		Assert.AreEqual(LogLevel.Warning, entry.Level);
+		Assert.AreEqual("The payload is not a response.", entry.ExceptionMessage);
+	}
+
+	[TestMethod]
+	[DataRow(typeof(JsonException))]
+	[DataRow(typeof(LanguageServerRequestRejectedException))]
+	public async Task SendAsync_WhenTheCallerCanceledBeforeTheFailureSurfaced_ThrowsAndKeepsTheTimeoutStreak(Type failure)
+	{
+		RequestTimeoutCounter timeouts = CounterWithOneTimeout();
+		using var cancellation = new CancellationTokenSource();
+
+		using var client = new FakeLanguageServerClient
+		{
+			ConnectionGeneration = Generation,
+
+			SendRequestHandler = (_, _, _) =>
+			{
+				cancellation.Cancel();
+				throw CreateFailure(failure);
+			},
+		};
+
+		await Assert
+			.ThrowsExactlyAsync<OperationCanceledException>(() =>
+				AttemptAsync(CreateRunner(timeouts: timeouts), client, cancellationToken: cancellation.Token)
+			)
+			.ConfigureAwait(false);
+
+		Assert.AreEqual(1, timeouts.ConsecutiveTimeouts);
+	}
+
+	[TestMethod]
+	[DataRow(-32601, LogLevel.Debug)]
+	[DataRow(-32801, LogLevel.Debug)]
+	[DataRow(-32800, LogLevel.Debug)]
+	[DataRow(-32602, LogLevel.Warning)]
+	[DataRow(-32603, LogLevel.Warning)]
+	public async Task SendAsync_WhenTheServerRejectsTheRequest_FallsBackLogsByCodeAndClearsTheTimeoutStreak(int errorCode, LogLevel expectedLevel)
+	{
+		using var logger = new RecordingLogger();
+		RequestTimeoutCounter timeouts = CounterWithOneTimeout();
+
+		using var client = ClientThatThrows(new LanguageServerRequestRejectedException(errorCode, "Rejected.", null));
+
+		RequestAttemptResult<string> result = await AttemptAsync(CreateRunner(timeouts: timeouts, logger: logger), client).ConfigureAwait(false);
+
+		Assert.AreEqual(RequestAttemptOutcome.Fallback, result.Outcome);
+		Assert.AreEqual(0, timeouts.ConsecutiveTimeouts);
+		Assert.AreEqual(expectedLevel, logger.Entries.Single().Level);
+	}
+
+	[TestMethod]
+	[DataRow(typeof(LanguageServerConnectionUnavailableException), false, false, nameof(RequestAttemptOutcome.RetryConnection))]
+	[DataRow(typeof(LanguageServerConnectionUnavailableException), true, false, nameof(RequestAttemptOutcome.Fallback))]
+	[DataRow(typeof(LanguageServerConnectionUnavailableException), false, true, nameof(RequestAttemptOutcome.Fallback))]
+	[DataRow(typeof(LanguageServerConnectionUnavailableException), true, true, nameof(RequestAttemptOutcome.Fallback))]
+	[DataRow(typeof(LanguageServerConnectionSupersededException), false, false, nameof(RequestAttemptOutcome.RetryConnection))]
+	[DataRow(typeof(LanguageServerConnectionSupersededException), true, false, nameof(RequestAttemptOutcome.Fallback))]
+	[DataRow(typeof(LanguageServerConnectionSupersededException), false, true, nameof(RequestAttemptOutcome.Fallback))]
+	[DataRow(typeof(LanguageServerConnectionSupersededException), true, true, nameof(RequestAttemptOutcome.Fallback))]
+	[DataRow(typeof(IOException), false, false, nameof(RequestAttemptOutcome.RetryConnection))]
+	[DataRow(typeof(IOException), true, false, nameof(RequestAttemptOutcome.Fallback))]
+	[DataRow(typeof(IOException), false, true, nameof(RequestAttemptOutcome.Fallback))]
+	[DataRow(typeof(IOException), true, true, nameof(RequestAttemptOutcome.Fallback))]
+	public async Task SendAsync_AtAConnectionBoundary_RetriesOnlyTheFirstAttemptOfARepeatableRequest(
+		Type boundary,
+		bool isRetry,
+		bool once,
+		string expectedOutcome
+	)
+	{
+		RequestTimeoutCounter timeouts = CounterWithOneTimeout();
+
+		using var client = ClientThatThrows(CreateFailure(boundary));
+
+		RequestAttemptResult<string> result = await AttemptAsync(CreateRunner(timeouts: timeouts), client, isRetry, PolicyOf(once)).ConfigureAwait(false);
+
+		Assert.AreEqual(expectedOutcome, result.Outcome.ToString());
+		Assert.IsNull(result.Response);
+
+		// A boundary neither proves the connection responsive nor counts as a timeout, so the streak stays as it was.
+		Assert.AreEqual(1, timeouts.ConsecutiveTimeouts);
+	}
+
+	[TestMethod]
+	[DataRow(false, false, LogLevel.Debug)]
+	[DataRow(true, false, LogLevel.Debug)]
+	[DataRow(false, true, LogLevel.Warning)]
+	public async Task SendAsync_AtAConnectionBoundary_LogsAWarningOnlyForARequestThatIsNotSentAgain(
+		bool isRetry,
+		bool once,
+		LogLevel expectedLevel
+	)
+	{
+		using var logger = new RecordingLogger();
+		using var client = ClientThatThrows(new LanguageServerConnectionUnavailableException());
+
+		await AttemptAsync(CreateRunner(logger: logger), client, isRetry, PolicyOf(once)).ConfigureAwait(false);
+
+		Assert.AreEqual(expectedLevel, logger.Entries.Single().Level);
+	}
+
+	[TestMethod]
+	public async Task SendAsync_WhenTheCallerCanceledBeforeAConnectionBoundarySurfaced_Throws()
+	{
+		using var cancellation = new CancellationTokenSource();
+
+		using var client = new FakeLanguageServerClient
+		{
+			ConnectionGeneration = Generation,
+
+			SendRequestHandler = (_, _, _) =>
+			{
+				cancellation.Cancel();
+				throw new LanguageServerConnectionSupersededException();
+			},
+		};
+
+		await Assert
+			.ThrowsExactlyAsync<OperationCanceledException>(() => AttemptAsync(CreateRunner(), client, cancellationToken: cancellation.Token))
+			.ConfigureAwait(false);
+	}
+
+	public required TestContext TestContext { get; set; }
+}

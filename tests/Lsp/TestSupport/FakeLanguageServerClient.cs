@@ -154,6 +154,10 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 
 	public bool SupportsDocumentSymbols { get; set; }
 
+	public bool SupportsWorkspaceSymbols { get; set; }
+
+	public bool SupportsWorkspaceSymbolResolve { get; set; }
+
 	public bool SupportsCodeActions { get; set; }
 
 	public bool SupportsCodeActionResolve { get; set; }
@@ -186,6 +190,8 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 			SemanticTokenModifiers = SemanticTokenModifiers,
 			SupportsCompletionResolve = SupportsCompletionResolve,
 			SupportsDocumentSymbols = SupportsDocumentSymbols,
+			SupportsWorkspaceSymbols = SupportsWorkspaceSymbols,
+			SupportsWorkspaceSymbolResolve = SupportsWorkspaceSymbolResolve,
 			SupportsCodeActions = SupportsCodeActions,
 			SupportsCodeActionResolve = SupportsCodeActionResolve,
 			SupportsReferences = SupportsReferences,
@@ -345,6 +351,8 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 		IsReady = false;
 		SupportsCompletionResolve = false;
 		SupportsDocumentSymbols = false;
+		SupportsWorkspaceSymbols = false;
+		SupportsWorkspaceSymbolResolve = false;
 		SupportsCodeActions = false;
 		SupportsCodeActionResolve = false;
 		SupportsReferences = false;

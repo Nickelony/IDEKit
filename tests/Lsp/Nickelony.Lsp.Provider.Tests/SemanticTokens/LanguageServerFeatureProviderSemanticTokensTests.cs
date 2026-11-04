@@ -112,9 +112,8 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		Assert.HasCount(1, provider.GetSemanticTokens(filePath));
 		Assert.AreEqual(9, provider.GetSemanticTokens(filePath)[0].Range.Offset);
 
-		// Negative check: the superseded payload never surfaces; the bounded window is deliberate
-		// because "no extra update happened" has no completion signal.
-		await Task.Delay(TestPolling.AbsenceWindow).ConfigureAwait(false);
+		// The superseded refresh has finished once the provider holds no pending background task, and it raised nothing.
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		lock (semanticTokenUpdates)
 			Assert.HasCount(2, semanticTokenUpdates);
@@ -143,9 +142,10 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		provider.Dispose();
 		client.ReleaseSemanticTokensFullRequest();
 
-		Task completedTask = await Task.WhenAny(semanticTokensUpdated.Task, Task.Delay(TestPolling.AbsenceWindow)).ConfigureAwait(false);
+		// The refresh ends once it sees the disposal, and the answer it held is discarded.
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
-		Assert.AreNotSame(semanticTokensUpdated.Task, completedTask);
+		Assert.IsFalse(semanticTokensUpdated.Task.IsCompleted);
 	}
 
 	[TestMethod]
@@ -276,8 +276,8 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		client.SemanticTokenTypes = ["function"];
 		client.ReleaseSemanticTokensFullRequest();
 
-		// Negative check: the dropped response has no completion signal, so the bounded window is deliberate.
-		await Task.Delay(TestPolling.AbsenceWindow).ConfigureAwait(false);
+		// The refresh has dropped the response once the provider holds no pending background task.
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		lock (semanticTokenUpdates)
 			Assert.HasCount(1, semanticTokenUpdates);
@@ -317,9 +317,8 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 
 		client.ReleaseSemanticTokensFullRequest();
 
-		// Negative check: no observable signal exists for "the discarded response raised nothing",
-		// so the bounded window is deliberate.
-		await Task.Delay(TestPolling.AbsenceWindow).ConfigureAwait(false);
+		// The refresh has discarded the response once the provider holds no pending background task.
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		Assert.AreEqual(0, semanticTokenUpdates);
 		Assert.IsEmpty(provider.GetSemanticTokens(filePath));
@@ -365,9 +364,8 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		// last known token set instead of clearing the highlighting.
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/semanticTokens/full", 2, TestPolling.DefaultTimeout));
 
-		// Negative check: a failed refresh produces no observable update event, so the bounded window
-		// is deliberate.
-		await Task.Delay(TestPolling.AbsenceWindow).ConfigureAwait(false);
+		// The failed refresh has ended once the provider holds no pending background task, and it raised nothing.
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		lock (tokenUpdates)
 			Assert.HasCount(1, tokenUpdates);
@@ -492,11 +490,8 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 
 		client.RaiseSemanticTokensRefreshRequested();
 
-		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/semanticTokens/full", filePaths.Length + 4, TestPolling.DefaultTimeout));
-
-		// Negative check: while all four permits are parked, the remaining documents wait instead of
-		// issuing an unbounded burst, so the bounded window is deliberate.
-		await Task.Delay(TestPolling.AbsenceWindow).ConfigureAwait(false);
+		// The double sends synchronously, so the four requests the bound admits are parked when the raise returns, and the remaining documents
+		// wait on the bound itself: nothing else can go out before a permit is released.
 		Assert.AreEqual(filePaths.Length + 4, client.GetSentMethodCount("textDocument/semanticTokens/full"));
 
 		client.ReleaseSemanticTokensFullRequest();

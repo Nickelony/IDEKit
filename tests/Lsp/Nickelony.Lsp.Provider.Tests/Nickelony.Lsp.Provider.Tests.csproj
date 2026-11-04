@@ -30,6 +30,7 @@
 		<Compile Include="..\TestSupport\ProviderRequestTestExtensions.cs" Link="TestSupport\ProviderRequestTestExtensions.cs" />
 		<Compile Include="..\..\TestSupport\TestPaths.cs" Link="TestSupport\TestPaths.cs" />
 		<Compile Include="..\TestSupport\FakeLanguageServerClient.cs" Link="TestSupport\FakeLanguageServerClient.cs" />
+		<Compile Include="..\TestSupport\FakeCoalescingSignalDelivery.cs" Link="TestSupport\FakeCoalescingSignalDelivery.cs" />
 		<Compile Include="..\TestSupport\FakeStatefulLanguageServerClient.cs" Link="TestSupport\FakeStatefulLanguageServerClient.cs" />
 	</ItemGroup>
 

@@ -25,6 +25,16 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 	}
 
 	[TestMethod]
+	public void None_AdvertisesNoTriggerCharacters()
+	{
+		LanguageServerFeatureProviderCapabilities none = LanguageServerFeatureProviderCapabilities.None;
+
+		Assert.IsEmpty(none.CompletionTriggerCharacters);
+		Assert.IsEmpty(none.SignatureHelpTriggerCharacters);
+		Assert.IsEmpty(none.SignatureHelpRetriggerCharacters);
+	}
+
+	[TestMethod]
 	public void None_IsOneSharedInstance()
 	{
 		LanguageServerFeatureProviderCapabilities first = LanguageServerFeatureProviderCapabilities.None;
@@ -45,5 +55,24 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsReferences = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsRename = false });
 		Assert.AreNotEqual(s_everything, LanguageServerFeatureProviderCapabilities.None);
+	}
+
+	[TestMethod]
+	public void Equality_ComparesEveryTriggerCharacterList()
+	{
+		LanguageServerFeatureProviderCapabilities withTriggers = s_everything with
+		{
+			CompletionTriggerCharacters = ["."],
+			SignatureHelpTriggerCharacters = ["("],
+			SignatureHelpRetriggerCharacters = [","],
+		};
+
+		Assert.AreEqual(withTriggers, withTriggers with { });
+		Assert.AreEqual(withTriggers.GetHashCode(), (withTriggers with { }).GetHashCode());
+
+		Assert.AreNotEqual(withTriggers, withTriggers with { CompletionTriggerCharacters = [":"] });
+		Assert.AreNotEqual(withTriggers, withTriggers with { SignatureHelpTriggerCharacters = ["["] });
+		Assert.AreNotEqual(withTriggers, withTriggers with { SignatureHelpRetriggerCharacters = [";"] });
+		Assert.AreNotEqual(withTriggers, s_everything);
 	}
 }

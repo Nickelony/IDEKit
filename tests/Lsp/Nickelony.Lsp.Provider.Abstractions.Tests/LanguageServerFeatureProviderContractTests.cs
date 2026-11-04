@@ -9,6 +9,7 @@ using Nickelony.CodeKit.LanguageFeatures.Rename;
 using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 using Nickelony.CodeKit.LanguageFeatures.Synchronization;
+using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 
 namespace Nickelony.Lsp.Provider.Abstractions.Tests;
 
@@ -25,6 +26,7 @@ public sealed class LanguageServerFeatureProviderContractTests
 			[typeof(ISignatureHelpProvider)],
 			[typeof(ICodeActionProvider)],
 			[typeof(IDocumentSymbolProvider)],
+			[typeof(IWorkspaceSymbolProvider)],
 			[typeof(IReferenceProvider)],
 			[typeof(IRenameProvider)],
 			[typeof(IFormattingProvider)],
@@ -58,6 +60,7 @@ public sealed class LanguageServerFeatureProviderContractTests
 		ISignatureHelpProvider signatureHelp = provider;
 		ICodeActionProvider codeActions = provider;
 		IDocumentSymbolProvider documentSymbols = provider;
+		IWorkspaceSymbolProvider workspaceSymbols = provider;
 		IReferenceProvider references = provider;
 		IRenameProvider rename = provider;
 		IFormattingProvider formatting = provider;
@@ -72,6 +75,7 @@ public sealed class LanguageServerFeatureProviderContractTests
 			signatureHelp,
 			codeActions,
 			documentSymbols,
+			workspaceSymbols,
 			references,
 			rename,
 			formatting,

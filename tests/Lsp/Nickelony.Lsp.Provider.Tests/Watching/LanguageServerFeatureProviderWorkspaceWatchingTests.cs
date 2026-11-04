@@ -184,7 +184,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceWatchingTests
 		provider.UpdateDocument(s_filePath, "line two");
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didChange", 1, s_waitTimeout).ConfigureAwait(false));
 
-		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		Assert.IsEmpty(watchers.Creations);
 		Assert.IsEmpty(failures);
@@ -396,7 +396,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceWatchingTests
 		Assert.IsTrue(provider.IsAvailable);
 		Assert.AreEqual(LanguageServerFeatureProviderState.Ready, provider.State);
 
-		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		Assert.IsEmpty(failures, "A missing workspace root must not be reported as a watcher failure.");
 	}
@@ -752,7 +752,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceWatchingTests
 				)
 				.ConfigureAwait(false);
 
-			await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
+			await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 			// The start frame accounts for the synchronous failure itself: no nested recovery starts a second
 			// watcher, and the startup failure is reported once.

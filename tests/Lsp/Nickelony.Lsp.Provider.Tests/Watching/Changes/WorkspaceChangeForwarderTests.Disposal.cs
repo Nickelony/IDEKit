@@ -163,7 +163,10 @@ public sealed partial class WorkspaceChangeForwarderTests
 			CancellationToken.None
 		);
 
-		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
+		// The connection start completes synchronously, so the dispatch runs up to the forwarding gate before it returns its task, and it can only
+		// be incomplete there: every earlier exit would have returned a completed task.
+		Assert.IsFalse(blockedDispatchTask.IsCompleted, "The second dispatch must wait for the forwarding gate that the first holds.");
+
 		forwarder.Dispose();
 		allowFirstForwardToFinish.TrySetResult(true);
 

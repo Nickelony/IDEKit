@@ -93,8 +93,36 @@ public sealed partial class ProviderContextTests
 
 		context.ObserveBackgroundTask(Task.FromCanceled(new CancellationToken(canceled: true)), "refresh");
 
-		await Task.Delay(TestPolling.AbsenceWindow).ConfigureAwait(false);
+		await TestPolling
+			.UntilAsync(() => context.PendingBackgroundTaskCount == 0, TestPolling.DefaultTimeout, "The observer did not finish.")
+			.ConfigureAwait(false);
 
 		Assert.IsEmpty(logger.Entries);
+	}
+
+	[TestMethod]
+	public async Task PendingBackgroundTaskCount_CountsATaskUntilItCompletesWhateverItsOutcome()
+	{
+		ProviderContext context = TestProviderContext.Create(client: null);
+
+		var succeeding = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var faulting = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var canceling = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		Assert.AreEqual(0, context.PendingBackgroundTaskCount);
+
+		context.ObserveBackgroundTask(succeeding.Task, "succeeding");
+		context.ObserveBackgroundTask(faulting.Task, "faulting");
+		context.ObserveBackgroundTask(canceling.Task, "canceling");
+
+		Assert.AreEqual(3, context.PendingBackgroundTaskCount);
+
+		succeeding.SetResult();
+		faulting.SetException(new InvalidOperationException("boom"));
+		canceling.SetCanceled(TestContext.CancellationToken);
+
+		await TestPolling
+			.UntilAsync(() => context.PendingBackgroundTaskCount == 0, TestPolling.DefaultTimeout, "The observers did not finish.")
+			.ConfigureAwait(false);
 	}
 }

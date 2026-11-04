@@ -66,7 +66,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 		provider.Dispose();
 		provider.OpenDocument(s_filePath, Content);
 
-		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		Assert.AreEqual(0, client.StartCallCount);
 		Assert.AreEqual(0, client.GetSentMethodCount("textDocument/didOpen"));

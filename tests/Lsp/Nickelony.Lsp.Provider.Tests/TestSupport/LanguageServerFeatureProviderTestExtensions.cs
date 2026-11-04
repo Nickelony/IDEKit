@@ -11,6 +11,24 @@ internal static class LanguageServerFeatureProviderTestExtensions
 		provider.Composition.Documents.GetDocumentSnapshot(filePath);
 
 	/// <summary>
+	/// Waits until every background task the provider observes has finished, which is the point from which a test can assert that a background
+	/// effect did not happen.
+	/// </summary>
+	/// <param name="provider">The provider under test.</param>
+	/// <returns>A task that completes once no observed background task is pending.</returns>
+	/// <remarks>
+	/// A task that the test itself holds open, such as a request parked on a gate, keeps the count above zero, so release it first.
+	/// </remarks>
+	internal static Task WaitForBackgroundTasksAsync(this LanguageServerFeatureProvider provider)
+	{
+		return TestPolling.UntilAsync(
+			() => provider.Composition.Context.PendingBackgroundTaskCount == 0,
+			TestPolling.DefaultTimeout,
+			"The background tasks of the provider did not settle."
+		);
+	}
+
+	/// <summary>
 	/// Drives one explicit startup so the provider creates the watcher of a workspace root, then restores the client state and clears
 	/// the sent-message log; it does nothing when the root's watcher already exists.
 	/// </summary>

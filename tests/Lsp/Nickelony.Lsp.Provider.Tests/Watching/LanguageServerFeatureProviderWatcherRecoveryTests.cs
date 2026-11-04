@@ -473,8 +473,8 @@ public sealed class LanguageServerFeatureProviderWatcherRecoveryTests
 
 			watchers.Fail(watcher, new IOException("Simulated watcher failure."));
 
-			// Negative check: no observable signal exists for "no replay happened", so the bounded window is deliberate.
-			await Task.Delay(TestPolling.AbsenceWindow).ConfigureAwait(false);
+			// The recovery reconciles in a background task, so no replay is left once the provider holds no pending background task.
+			await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 			Assert.AreEqual(1, client.GetSentMethodCount("workspace/didChangeWatchedFiles"));
 		}
@@ -587,8 +587,8 @@ public sealed class LanguageServerFeatureProviderWatcherRecoveryTests
 
 			watchers.Fail(replacementWatcher, new IOException("Simulated watcher failure."));
 
-			// Negative check: no observable signal exists for "no extra replay happened", so the bounded window is deliberate.
-			await Task.Delay(TestPolling.AbsenceWindow).ConfigureAwait(false);
+			// The recovery reconciles in a background task, so no extra replay is left once the provider holds no pending background task.
+			await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 			Assert.AreEqual(2, client.GetSentMethodCount("workspace/didChangeWatchedFiles"));
 		}

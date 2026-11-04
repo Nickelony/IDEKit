@@ -23,6 +23,8 @@ internal sealed class ProviderContext(
 	ILogger logger
 )
 {
+	private int _pendingBackgroundTasks;
+
 	/// <summary>The language-server client, or <see langword="null"/> when no server is configured.</summary>
 	internal ILanguageServerClient? Client { get; } = client;
 
@@ -40,6 +42,14 @@ internal sealed class ProviderContext(
 
 	/// <summary>The provider display name used in log and diagnostic text.</summary>
 	internal string ProviderDisplayName { get; } = providerDisplayName;
+
+	/// <summary>The number of observed background tasks that have not finished, which is zero once the provider's detached work has settled.</summary>
+	/// <remarks>
+	/// A task counts from the call that observes it until its observer has finished, so a task that an observed task observes in turn is
+	/// already counted when the first one ends, and the count does not reach zero between the two. A test reads this state to tell that a
+	/// background effect did not happen; production code never branches on it.
+	/// </remarks>
+	internal int PendingBackgroundTaskCount => Volatile.Read(ref _pendingBackgroundTasks);
 
 	/// <summary>Cuts server-supplied text to the length that one log line may carry, so a server cannot make the log grow without bound.</summary>
 	/// <param name="text">A title, label, name, URI or command that the server supplied, or <see langword="null"/>.</param>
@@ -75,20 +85,25 @@ internal sealed class ProviderContext(
 	/// </remarks>
 	internal void ObserveBackgroundTask(Task task, string operation)
 	{
-		_ = ObserveAsync(Logger, observerDisposal: Disposal, observedTask: task, observedOperation: operation);
+		Interlocked.Increment(ref _pendingBackgroundTasks);
+		_ = ObserveAsync(task, operation);
+	}
 
-		static async Task ObserveAsync(ILogger logger, ProviderLifetime observerDisposal, Task observedTask, string observedOperation)
+	private async Task ObserveAsync(Task observedTask, string observedOperation)
+	{
+		try
 		{
-			try
-			{
-				await observedTask.ConfigureAwait(false);
-			}
-			catch (OperationCanceledException) { }
-			catch (Exception exception)
-			{
-				if (BackgroundFailurePolicy.LevelOf(exception, observerDisposal) is { } level)
-					logger.Log(level, exception, "Background operation '{Operation}' failed.", observedOperation);
-			}
+			await observedTask.ConfigureAwait(false);
+		}
+		catch (OperationCanceledException) { }
+		catch (Exception exception)
+		{
+			if (BackgroundFailurePolicy.LevelOf(exception, Disposal) is { } level)
+				Logger.Log(level, exception, "Background operation '{Operation}' failed.", observedOperation);
+		}
+		finally
+		{
+			Interlocked.Decrement(ref _pendingBackgroundTasks);
 		}
 	}
 
