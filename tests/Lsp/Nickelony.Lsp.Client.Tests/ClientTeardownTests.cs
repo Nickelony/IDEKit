@@ -107,14 +107,28 @@ public sealed class ClientTeardownTests
 	[TestMethod]
 	public async Task RunAsync_ASessionDisposalThatOutlastsTheBudget_ReportsTheStageAndTheSkippedQueuedCleanup()
 	{
+		var budget = TimeSpan.FromMilliseconds(80);
+		long disposalStarted = Stopwatch.GetTimestamp();
+
 		using var logger = new RecordingLogger(LogLevel.Warning);
-		var host = new ClientCollaboratorTestHost(logger, disposeWaitTimeout: TimeSpan.FromMilliseconds(80));
+
+		// The wait for the session disposal ends on a timer that can fire a millisecond or two before the teardown's own stopwatch reads the
+		// whole budget, and the stage after it then gets that sliver of budget instead of finding none. The stage warns after its wait ended,
+		// so the logger holds that warning back until the budget has passed, measured from a point inside the stage: the stopwatch of the
+		// teardown started before it, so it reads at least as much. The queued cleanup then finds the budget used up.
+		var holdingLogger = new HoldingLogger(
+			logger,
+			stage: "'active session disposal'",
+			release: () => Stopwatch.GetElapsedTime(Volatile.Read(ref disposalStarted)) >= budget
+		);
+
+		var host = new ClientCollaboratorTestHost(holdingLogger, disposeWaitTimeout: budget);
 		var releaseConnection = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		var releaseCleanup = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		var session = new ConnectionSession(connectionGeneration: 1, process: null, readStream: Stream.Null, writeStream: Stream.Null)
 		{
-			Connection = new GatedDisposeConnection(releaseConnection.Task),
+			Connection = new GatedDisposeConnection(releaseConnection.Task, () => Volatile.Write(ref disposalStarted, Stopwatch.GetTimestamp())),
 		};
 
 		host.MakeReady(session);
@@ -210,7 +224,7 @@ public sealed class ClientTeardownTests
 		Assert.ThrowsExactly<ObjectDisposedException>(() => host.StartLock.Wait(0, TestContext.CancellationToken));
 	}
 
-	private sealed class GatedDisposeConnection(Task release) : ILanguageServerConnection
+	private sealed class GatedDisposeConnection(Task release, Action? disposing = null) : ILanguageServerConnection
 	{
 		public Stream ReadStream => Stream.Null;
 
@@ -218,6 +232,27 @@ public sealed class ClientTeardownTests
 
 		public Process? Process => null;
 
-		public async ValueTask DisposeAsync() => await release.ConfigureAwait(false);
+		public async ValueTask DisposeAsync()
+		{
+			disposing?.Invoke();
+			await release.ConfigureAwait(false);
+		}
+	}
+
+	/// <summary>Forwards to a logger, and holds the caller of a warning that names a stage until a condition holds.</summary>
+	private sealed class HoldingLogger(ILogger inner, string stage, Func<bool> release) : ILogger
+	{
+		public IDisposable? BeginScope<TState>(TState state)
+			where TState : notnull => inner.BeginScope(state);
+
+		public bool IsEnabled(LogLevel logLevel) => inner.IsEnabled(logLevel);
+
+		public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+		{
+			inner.Log(logLevel, eventId, state, exception, formatter);
+
+			if (logLevel == LogLevel.Warning && formatter(state, exception).Contains(stage, StringComparison.Ordinal))
+				SpinWait.SpinUntil(release);
+		}
 	}
 }

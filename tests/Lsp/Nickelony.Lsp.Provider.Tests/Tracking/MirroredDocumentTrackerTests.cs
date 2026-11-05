@@ -53,6 +53,27 @@ public sealed partial class MirroredDocumentTrackerTests
 	}
 
 	[TestMethod]
+	public void HoldsContent_IsTrueOnlyWhileTheDocumentHoldsExactlyTheContent()
+	{
+		string filePath = TestPaths.Script("holds-content.ext");
+
+		var tracker = new MirroredDocumentTracker();
+
+		Assert.IsFalse(tracker.HoldsContent(filePath, "return 1"));
+
+		tracker.Synchronize(filePath, "return 1");
+
+		Assert.IsTrue(tracker.HoldsContent(filePath, "return 1"));
+		Assert.IsFalse(tracker.HoldsContent(filePath, "return 2"));
+		Assert.IsFalse(tracker.HoldsContent(filePath, "RETURN 1"));
+
+		tracker.Synchronize(filePath, "return 2");
+
+		Assert.IsFalse(tracker.HoldsContent(filePath, "return 1"));
+		Assert.IsTrue(tracker.HoldsContent(filePath, "return 2"));
+	}
+
+	[TestMethod]
 	public void Synchronize_CaseSensitivePathComparison_TracksPathsThatDifferOnlyByCaseSeparately()
 	{
 		var tracker = new MirroredDocumentTracker(TestOptions.CaseSensitive);

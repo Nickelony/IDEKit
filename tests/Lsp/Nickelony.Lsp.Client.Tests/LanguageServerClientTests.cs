@@ -26,15 +26,6 @@ public sealed partial class LanguageServerClientTests
 		ShutdownRequestTimeout = s_briefShutdownRequestTimeout,
 	};
 
-	private static bool HasAbandonedNotificationLog(RecordingLogger logger)
-	{
-		return logger.Logs.Any(log =>
-			log.StartsWith("Debug|", StringComparison.Ordinal)
-			&& log.Contains("abandoned language server connection task", StringComparison.OrdinalIgnoreCase)
-			&& log.Contains("Simulated abandoned notification failure.", StringComparison.Ordinal)
-		);
-	}
-
 	[TestMethod]
 	public async Task DisposeAsync_WaitsForDetachedSessionCleanup()
 	{

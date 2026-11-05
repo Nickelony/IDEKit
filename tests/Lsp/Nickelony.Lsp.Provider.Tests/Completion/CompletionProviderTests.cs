@@ -13,7 +13,7 @@ public sealed class CompletionProviderTests
 	private static CompletionProvider CreateProvider(RecordingDocumentRequestPipeline pipeline)
 	{
 		(ProviderContext context, RequestRunner runner) = TestProviderContext.CreateWithRunner(client: null);
-		return new(pipeline, context, runner);
+		return new(pipeline, new CompletionItemResolver(context, runner));
 	}
 
 	[TestMethod]

@@ -1,5 +1,3 @@
-using System.Text.Json;
-
 namespace Nickelony.Lsp.Client.Tests;
 
 public sealed partial class LanguageServerClientTests

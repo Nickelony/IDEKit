@@ -387,19 +387,6 @@ one needs a server-specific request, designed with the per-feature providers rat
 
 Done when a language package sends such a request through the route, covered by a test.
 
-### PROVIDER-48 - The resolve flow and the priority ranking of the completion slice
-**P3 · refactor · trigger-gated**
-
-`CompletionProvider` and `CodeActionProvider` send a second request through `RequestRunner` and `ProviderContext`, while
-the other providers use the pipeline only. In `CompletionProvider`, `ResolveCompletionItemAsync` and its
-tracked-snapshot check are most of the file. `CompletionResponseParser` also ranks priorities (`ComputePriorityRanks`,
-`GetPrioritySortKey`).
-
-Move the completion resolve flow to a collaborator, shared with the code-action resolve where the two overlap, and the
-ranking to its own type when the parser next grows.
-
-Done when the provider only answers the completion request and the parser only parses.
-
 ### PROVIDER-54 - One meaning for "slot" in the provider docs
 **P4 · docs**
 
@@ -1527,6 +1514,22 @@ requests for every announced character.
 
 Done when each item above is done, a test pins the typed-character decision of the signature-help controller without an
 editor, and the hover and signature-help suites pass unchanged.
+
+### INTEL-42 - A run of choice-like opens that ends in a close brace expands in quadratic time
+**P3 · perf**
+
+`SnippetExpander.Expand` takes time quadratic in the length of a snippet that repeats `${0|`, or `${` followed by an index past the
+range of an `int` and a `|`, and ends in a close brace: 10,000 repeats (40 KB) take about three seconds. The expander reads such an open
+as an ordinary construct, because a choice needs an index above zero, and asks `SnippetConstructScanner` where it closes. The scanner
+reads the same open as the head of a choice and skips it, so it holds no answer for it, and each ask scans to the end of the range. A
+language server writes the text of a snippet, so a faulty or hostile server can stall the thread that expands it.
+
+Make the expander and the scanner agree on which opens are choice heads, or have the scanner keep an answer for each open that the
+expander asks about. The expansion of every input stays byte-identical, which the corpus of the snippet tests and a differential run
+over generated inputs show.
+
+Done when `Expand` of 40,000 repeats of `${0|` and a trailing `}` takes less than the bound of the linear-time tests beside it, covered
+by a test there, and the corpus tests pass unchanged.
 
 ## Nickelony.Toolkit.QuickPick and Nickelony.Toolkit.QuickPick.Files
 

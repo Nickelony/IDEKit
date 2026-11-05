@@ -81,6 +81,9 @@ public static class SnippetExpander
 	{
 		int index = startIndex;
 
+		// Turns false once a construct fails to close and no close brace follows it in the range: no later construct can close either.
+		bool constructsCanClose = true;
+
 		while (index < endIndex)
 		{
 			char character = snippet[index];
@@ -99,6 +102,14 @@ public static class SnippetExpander
 
 			if (SnippetSyntaxProbe.IsBraceOpenAt(snippet, index, endIndex))
 			{
+				// Every braced construct is unterminated here, so the '$' stays literal without asking where the construct closes.
+				if (!constructsCanClose)
+				{
+					builder.Append(character);
+					index++;
+					continue;
+				}
+
 				int contentStartIndex = index + 2;
 
 				// A digit run followed by '|' starts a choice placeholder; its text runs to the
@@ -139,17 +150,9 @@ public static class SnippetExpander
 				if (closeIndex < 0)
 				{
 					// A ${ without a matching close brace stays literal; the remaining characters
-					// are reprocessed individually so nested escapes still resolve. When the suffix
-					// contains no close brace at all, no construct in it can close either, so the
-					// remainder is finished in one linear pass instead of rescanning per construct.
+					// are reprocessed individually so nested escapes still resolve.
 					builder.Append(character);
-
-					if (!hasCloseBrace)
-					{
-						AppendUnclosable(builder, placeholders, snippet, startIndex: index + 1, endIndex);
-						return;
-					}
-
+					constructsCanClose = hasCloseBrace;
 					index++;
 					continue;
 				}
@@ -184,58 +187,6 @@ public static class SnippetExpander
 			}
 
 			// A lone $ or an unrepresentable tabstop index stays literal.
-			builder.Append(character);
-			index++;
-		}
-	}
-
-	/// <summary>
-	/// Appends a snippet range that contains no close brace, where no construct can close: every braced construct keeps its literal text
-	/// while unbraced tabstops and escapes still resolve, matching the expansion path while avoiding repeated end-of-range rescans.
-	/// </summary>
-	/// <param name="builder">The builder receiving the visible text.</param>
-	/// <param name="placeholders">The list receiving the placeholders.</param>
-	/// <param name="snippet">The full snippet text.</param>
-	/// <param name="startIndex">The inclusive start index of the range to process.</param>
-	/// <param name="endIndex">The exclusive end index of the range to process.</param>
-	private static void AppendUnclosable(StringBuilder builder, List<SnippetPlaceholder> placeholders, string snippet, int startIndex, int endIndex)
-	{
-		int index = startIndex;
-
-		while (index < endIndex)
-		{
-			char character = snippet[index];
-
-			if (TryConsumeEscape(snippet, ref index, endIndex, choiceEscapes: false, target: builder))
-				continue;
-
-			if (character == '$')
-			{
-				// Every braced construct is unterminated here, so the '$' stays literal and
-				// scanning continues at the following character.
-				if (SnippetSyntaxProbe.IsBraceOpenAt(snippet, index, endIndex))
-				{
-					builder.Append(character);
-					index++;
-					continue;
-				}
-
-				if (
-					SnippetSyntaxProbe.TryReadIndex(
-						snippet,
-						startIndex: index + 1,
-						endIndex,
-						digitEndIndex: out int digitEnd,
-						value: out int tabstopIndex
-					)
-				)
-				{
-					AddTabstop(builder, placeholders, tabstopIndex);
-					index = digitEnd;
-					continue;
-				}
-			}
-
 			builder.Append(character);
 			index++;
 		}

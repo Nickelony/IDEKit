@@ -77,6 +77,22 @@ internal sealed class MirroredDocumentTracker
 		return content is not null;
 	}
 
+	/// <summary>Indicates whether a tracked document currently holds exactly the supplied content.</summary>
+	/// <param name="filePath">The local file path of the document.</param>
+	/// <param name="content">The content to compare with, character for character.</param>
+	/// <returns>
+	/// <see langword="true"/> when the document is tracked and its content equals <paramref name="content"/>; otherwise, <see langword="false"/>.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="filePath"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="filePath"/> is empty or whitespace-only, or the path is invalid on the current platform.
+	/// </exception>
+	/// <remarks>
+	/// A resolved answer addresses the text it was requested against, so a caller applies it only while the document still holds that text.
+	/// </remarks>
+	internal bool HoldsContent(string filePath, string content) =>
+		TryGetContent(filePath, out string? trackedContent) && string.Equals(trackedContent, content, StringComparison.Ordinal);
+
 	/// <summary>Indicates whether a document is currently tracked.</summary>
 	/// <param name="filePath">The local file path of the document.</param>
 	/// <returns><see langword="true"/> when the document is tracked; otherwise, <see langword="false"/>.</returns>

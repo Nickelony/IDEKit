@@ -9,6 +9,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 public sealed class SnippetExpanderTests
 {
 	private const int UnterminatedRunLength = 200_000;
+	private const int ChoiceLikeRunLength = 20_000;
 
 	private const int NestedRunLength = 100_000;
 
@@ -522,8 +523,8 @@ public sealed class SnippetExpanderTests
 	[TestMethod]
 	public void Expand_BraceFreeRemainder_MatchesTheTolerantFallback()
 	{
-		// Unterminated constructs with no close brace anywhere in the remainder take the single-pass
-		// fallback; the visible text and tabstops stay identical to per-construct rescanning.
+		// Unterminated constructs with no close brace anywhere in the remainder skip the lookup of where each
+		// one closes; the visible text and tabstops stay identical to asking about every construct.
 		SnippetExpansion literal = SnippetExpander.Expand("$a${b${c");
 
 		Assert.AreEqual("$a${b${c", literal.Text);
@@ -541,6 +542,22 @@ public sealed class SnippetExpanderTests
 		// Each open brace of the run asks where its construct closes, and the one close brace at the end
 		// keeps the answer open for all of them, so a scan per construct would read the rest of the text each time.
 		string snippet = string.Concat(Enumerable.Repeat("${", UnterminatedRunLength)) + "}";
+
+		var stopwatch = Stopwatch.StartNew();
+		SnippetExpansion result = SnippetExpander.Expand(snippet);
+		stopwatch.Stop();
+
+		Assert.AreEqual(snippet, result.Text);
+		Assert.IsEmpty(result.Placeholders);
+		Assert.IsLessThan(s_adversarialBound, stopwatch.Elapsed);
+	}
+
+	[TestMethod]
+	public void Expand_ARunOfChoiceLikeOpensWithNoCloseBrace_KeepsThemLiteralInLinearTime()
+	{
+		// No close brace follows the first open brace, so none of the later ones can close. A body that reads like a choice
+		// but has no usable index has no cached answer of its own, so asking about each of them would read the rest of the text.
+		string snippet = string.Concat(Enumerable.Repeat("${0|", ChoiceLikeRunLength));
 
 		var stopwatch = Stopwatch.StartNew();
 		SnippetExpansion result = SnippetExpander.Expand(snippet);

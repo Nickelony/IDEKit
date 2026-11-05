@@ -22,7 +22,7 @@ internal sealed class SnippetConstructScanner(string snippet)
 	/// <param name="endIndex">The exclusive end of the enclosing range.</param>
 	/// <param name="hasCloseBrace">
 	/// Receives whether the scanned range contains any <c>}</c> character, including characters that were skipped as escapes. When this value is
-	/// <see langword="false"/>, no construct in the remainder of the range can close, so the caller can process the remainder in one pass.
+	/// <see langword="false"/>, no construct in the remainder of the range can close, so the caller need not ask about another one.
 	/// </param>
 	/// <returns>The index of the matching close brace, or <c>-1</c> when the construct is unterminated.</returns>
 	internal int FindEnd(int contentStartIndex, int endIndex, out bool hasCloseBrace)

@@ -8,12 +8,6 @@ namespace Nickelony.Lsp.Provider;
 
 internal static class CompletionResponseParser
 {
-	// The priority hint is a single descending number (higher sorts first). The base leaves room for the
-	// response-order rank of the largest realistic list without reaching zero, and the preselection bonus
-	// lifts a preselected item above every ranked item.
-	private const double CompletionPriorityBase = 100000.0;
-	private const double PreselectedPriorityBonus = 1000000.0;
-
 	/// <summary>Parses a sequence of typed completion-item payloads into shared completion items.</summary>
 	/// <param name="itemPayloads">The typed completion-item payloads.</param>
 	/// <param name="content">The document content for resolving text-edit offsets.</param>
@@ -33,7 +27,7 @@ internal static class CompletionResponseParser
 		// Materialize the payloads so the protocol ordering key (sortText, falling back to the label)
 		// can be ranked across the whole list before each item receives its priority hint.
 		Protocol.CompletionItemPayload[] payloads = [.. itemPayloads];
-		int[] priorityRanks = ComputePriorityRanks(payloads);
+		int[] priorityRanks = CompletionPriorityRanker.GetRanks(payloads);
 
 		var lineMap = TextLineMap.Build(content);
 
@@ -111,7 +105,7 @@ internal static class CompletionResponseParser
 		{
 			InsertText = insertText,
 			Documentation = description,
-			Priority = BuildPriority(priorityRank, itemPayload.Preselect == true),
+			Priority = CompletionPriorityRanker.GetPriority(priorityRank, itemPayload.Preselect == true),
 			SortText = itemPayload.SortText,
 			IsPreselected = itemPayload.Preselect == true,
 			Kind = completionKind,
@@ -265,61 +259,6 @@ internal static class CompletionResponseParser
 
 		return edits;
 	}
-
-	/// <summary>Builds the derived priority hint from the protocol ordering rank and the preselect flag.</summary>
-	/// <remarks>
-	/// Higher values sort first for consumers that order by a single number. The rank follows the protocol ordering key (<c>sortText</c>,
-	/// falling back to the label), so the numeric hint agrees with <see cref="CompletionItem.SortText"/>; the protocol fields remain authoritative
-	/// and are carried separately on the item. A preselected item is surfaced above every other item.
-	/// </remarks>
-	private static double BuildPriority(int priorityRank, bool isPreselected)
-	{
-		double priority = CompletionPriorityBase - priorityRank;
-
-		if (isPreselected)
-			priority += PreselectedPriorityBonus;
-
-		return priority;
-	}
-
-	/// <summary>Assigns every payload its zero-based rank in protocol order; each parsed item uses its rank as the priority hint input.</summary>
-	private static int[] ComputePriorityRanks(Protocol.CompletionItemPayload[] itemPayloads)
-	{
-		int[] indices = new int[itemPayloads.Length];
-
-		// Precompute each payload's ordering key once: the comparator runs O(n log n) times, so resolving the key
-		// inside it would re-read and, for a label fallback, re-materialize the same string on every comparison.
-		string[] sortKeys = new string[itemPayloads.Length];
-
-		for (int i = 0; i < indices.Length; i++)
-		{
-			indices[i] = i;
-			sortKeys[i] = GetPrioritySortKey(itemPayloads[i]);
-		}
-
-		Array.Sort(
-			indices,
-
-			(left, right) =>
-			{
-				int comparison = string.CompareOrdinal(sortKeys[left], sortKeys[right]);
-
-				// Equal sort keys keep the server's response order.
-				return comparison != 0 ? comparison : left.CompareTo(right);
-			}
-		);
-
-		int[] ranks = new int[itemPayloads.Length];
-
-		for (int rank = 0; rank < indices.Length; rank++)
-			ranks[indices[rank]] = rank;
-
-		return ranks;
-	}
-
-	/// <summary>Returns a payload's protocol ordering key: <c>sortText</c> when present, otherwise the label.</summary>
-	private static string GetPrioritySortKey(Protocol.CompletionItemPayload itemPayload) =>
-		string.IsNullOrWhiteSpace(itemPayload.SortText) ? itemPayload.Label ?? string.Empty : itemPayload.SortText;
 
 	private static string? BuildDetail(Protocol.CompletionItemPayload itemPayload) => OptionalTextNormalizer.Normalize(itemPayload.Detail);
 

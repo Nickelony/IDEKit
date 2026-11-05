@@ -216,8 +216,7 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 	// The server resolves against the text it holds, and the action addresses the text it was offered for.
 	private bool DocumentHolds(CodeActionOffer offer)
 	{
-		return context.Documents.TryGetContent(offer.DocumentId, out string? trackedContent)
-			&& string.Equals(trackedContent, offer.DocumentText, StringComparison.Ordinal);
+		return context.Documents.HoldsContent(offer.DocumentId, offer.DocumentText);
 	}
 
 	// The arguments of an action this provider parsed are the server's own elements; an argument that a host built is serialized with the protocol options.
