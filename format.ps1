@@ -5,7 +5,7 @@
 
 .DESCRIPTION
 	Without a switch, formats the C# files git reports as changed, through the projects that compile them,
-	then every markup file of the repository.
+	then every markup file of the repository. Both steps run whatever the first reports, and the exit code is the worse of the two.
 	Both tools are built from the checkout that StanzaRepoRoot names, as Directory.Build.props resolves it.
 	That build builds the Stanza analyzers and their code fixes in Debug, the output `dotnet format` loads,
 	so a run never applies a stale rule or misses a fix.
@@ -19,7 +19,6 @@
 
 .PARAMETER Check
 	Checks the whole solution and the markup files without writing, and fails when a step would change a file.
-	Both checks run whatever the first reports, and the exit code is the worse of the two.
 
 .EXAMPLE
 	./format.ps1
@@ -73,10 +72,8 @@ if ($Check) {
 & dotnet run --project $format -c Debug --no-build -- @arguments $PSScriptRoot
 $formatExitCode = $LASTEXITCODE
 
-# A write run that failed leaves the markup files for the next run, but a check reports what each tool finds.
-if ($formatExitCode -ne 0 -and -not $Check) {
-	exit $formatExitCode
-}
+# The markup step runs whatever stanza-format reports, because a write run that leaves one diagnostic unsettled exits nonzero, and stopping
+# there would leave every markup file unformatted. The exit code below still reports the failure.
 
 # The tool manifest pins released tools only, so stanza-format finds no stanza-markup there, and the one built here runs instead.
 $command = if ($Check) { @('check', '.', '--strict') } else { @('format', '.') }
