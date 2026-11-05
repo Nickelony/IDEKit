@@ -10,16 +10,12 @@ public sealed partial class CommandRunnerTests
 		new(new CommandCatalog(descriptors), options);
 
 	[TestMethod]
-	public void Constructor_NullCatalog_Throws()
-	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => new CommandRunner(null!));
-	}
+	public void Constructor_NullCatalog_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new CommandRunner(null!));
 
 	[TestMethod]
 	public void Start_NullRequest_Throws()
 	{
 		CommandRunner runner = CreateRunner(options: null);
-
 		Assert.ThrowsExactly<ArgumentNullException>(() => runner.Start(null!));
 	}
 
@@ -27,7 +23,6 @@ public sealed partial class CommandRunnerTests
 	public void RunAsync_NullRequest_ThrowsAtTheCallAndDoesNotFaultATask()
 	{
 		CommandRunner runner = CreateRunner(options: null);
-
 		Assert.ThrowsExactly<ArgumentNullException>(() => runner.RunAsync(null!));
 	}
 }

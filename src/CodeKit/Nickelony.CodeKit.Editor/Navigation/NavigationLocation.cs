@@ -29,8 +29,8 @@ public readonly record struct NavigationLocation(string? DocumentId, int CaretOf
 	/// Determines whether this location represents the same logical position as <paramref name="other"/>, ignoring the preferred document line.
 	/// </summary>
 	/// <remarks>
-	/// A host whose document identities are case-insensitive passes <see cref="StringComparison.OrdinalIgnoreCase"/>,
-	/// or the string comparison of the path-identity policy it applies elsewhere, so every identifier comparison uses one policy.
+	/// A host whose document identities are case-insensitive passes <see cref="StringComparison.OrdinalIgnoreCase"/>, or the string comparison
+	/// of the path-identity policy it applies elsewhere, so every identifier comparison uses one policy.
 	/// </remarks>
 	public bool IsEquivalentTo(NavigationLocation other, StringComparison idComparison = StringComparison.Ordinal) =>
 		string.Equals(DocumentId, other.DocumentId, idComparison) && CaretOffset == other.CaretOffset && Selection == other.Selection;

@@ -4,10 +4,10 @@ namespace Nickelony.CodeKit.Documents;
 
 /// <summary>Stops the store from tracking a document that holds no unsaved changes and that no file operation holds.</summary>
 /// <remarks>
-/// The release runs synchronously under the store lock and takes no disk gate. It follows the admission of the other operations: the identity
-/// of the request must match the tracked instance and version, and a document whose disk gate is held reports
-/// <see cref="DocumentReleaseOutcome.OperationInProgress"/>, because every file operation and every directory operation that covers the
-/// document holds the gate. A replacement runs under the same lock, so one that ran first has made the document dirty or advanced its version.
+/// The release runs synchronously under the store lock and takes no disk gate. It follows the admission
+/// of the other operations: the identity of the request must match the tracked instance and version, and a document whose disk gate
+/// is held reports <see cref="DocumentReleaseOutcome.OperationInProgress"/>, because every file operation and every directory operation that covers
+/// the document holds the gate. A replacement runs under the same lock, so one that ran first has made the document dirty or advanced its version.
 /// </remarks>
 internal sealed class DocumentReleaser
 {

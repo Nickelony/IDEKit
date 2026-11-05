@@ -1,6 +1,6 @@
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.Samples;
 
@@ -8,8 +8,8 @@ namespace Nickelony.Samples;
 /// Renames the segment of the dotted name at the caret in the document of the request and in every other open document of the sample language.
 /// </summary>
 /// <remarks>
-/// A dotted path names the symbol, so renaming <c>shout</c> in <c>function util.shout(text)</c> writes <c>util.yell</c> there and in
-/// each document that calls <c>util.shout</c>, and the qualifier stays.
+/// A dotted path names the symbol, so renaming <c>shout</c> in <c>function util.shout(text)</c> writes <c>util.yell</c> there and in each document
+/// that calls <c>util.shout</c>, and the qualifier stays.
 /// </remarks>
 internal sealed class IdentifierRenameProvider : IRenameProvider
 {
@@ -19,10 +19,7 @@ internal sealed class IdentifierRenameProvider : IRenameProvider
 	/// Lists the open documents of the sample language with their current text. The provider calls it before its first <see langword="await"/>,
 	/// so it runs on the thread of the request, where an editor allows its text.
 	/// </param>
-	internal IdentifierRenameProvider(Func<IReadOnlyList<(string DocumentId, string Text)>> openDocuments)
-	{
-		_openDocuments = openDocuments;
-	}
+	internal IdentifierRenameProvider(Func<IReadOnlyList<(string DocumentId, string Text)>> openDocuments) => _openDocuments = openDocuments;
 
 	public Task<WorkspaceEdit?> GetRenameEditsAsync(RenameRequest request, CancellationToken cancellationToken = default)
 	{
@@ -32,13 +29,18 @@ internal sealed class IdentifierRenameProvider : IRenameProvider
 		List<TextDocumentEdit> documents = [];
 
 		// The request carries the text of its own document, so the list of open documents is read for the others.
-		if (CreateEdit(request.DocumentId, request.DocumentText, path, request.NewName) is { } own)
+		if (CreateEdit(documentId: request.DocumentId, text: request.DocumentText, path, newName: request.NewName) is { } own)
 			documents.Add(own);
 
 		foreach ((string documentId, string text) in _openDocuments())
 		{
-			if (!SampleDocuments.PathComparer.Equals(documentId, request.DocumentId) && CreateEdit(documentId, text, path, request.NewName) is { } edit)
+			if (
+				!SampleDocuments.PathComparer.Equals(documentId, request.DocumentId)
+				&& CreateEdit(documentId, text, path, newName: request.NewName) is { } edit
+			)
+			{
 				documents.Add(edit);
+			}
 		}
 
 		return Task.FromResult<WorkspaceEdit?>(new WorkspaceEdit(documents));

@@ -165,7 +165,9 @@ internal sealed class SampleDocumentFormat
 		}
 		else if (pane.Editor.Document.LineCount == 1)
 		{
-			_statusBar.Report($"The text has no line terminator yet; the editor inserts {LineTerminatorStyle.None.GetDisplayName()} for the first new line");
+			_statusBar.Report(
+				$"The text has no line terminator yet; the editor inserts {LineTerminatorStyle.None.GetDisplayName()} for the first new line"
+			);
 		}
 		else
 		{
@@ -183,6 +185,7 @@ internal sealed class SampleDocumentFormat
 		{
 			_tabs.ActivePane = shown;
 			await ReopenCoreAsync(encoding);
+
 			return;
 		}
 

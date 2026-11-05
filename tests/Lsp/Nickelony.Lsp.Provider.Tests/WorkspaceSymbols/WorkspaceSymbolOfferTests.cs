@@ -12,6 +12,7 @@ public sealed class WorkspaceSymbolOfferTests
 	{
 		object owner = new();
 		WorkspaceSymbolPayload payload = PayloadOf("Util");
+
 		var offer = new WorkspaceSymbolOffer(payload, owner, ConnectionGeneration: 3);
 		var same = new WorkspaceSymbolOffer(payload, owner, ConnectionGeneration: 3);
 

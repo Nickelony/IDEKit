@@ -66,12 +66,8 @@ public sealed class KeyBindingDescriptorTests
 	}
 
 	[TestMethod]
-	public void Constructor_UndefinedRemappingPolicy_Throws()
-	{
-		Assert.ThrowsExactly<ArgumentException>(() =>
-			new KeyBindingDescriptor(TestCommand.Save, (KeyBindingRemappingPolicy)7)
-		);
-	}
+	public void Constructor_UndefinedRemappingPolicy_Throws() =>
+		Assert.ThrowsExactly<ArgumentException>(() => new KeyBindingDescriptor(TestCommand.Save, (KeyBindingRemappingPolicy)7));
 
 	[TestMethod]
 	[DataRow("")]
@@ -98,11 +94,7 @@ public sealed class KeyBindingDescriptorTests
 	[TestMethod]
 	public void Properties_ExposeConstructorArguments()
 	{
-		var descriptor = new KeyBindingDescriptor(
-			"editor.exit",
-			KeyBindingRemappingPolicy.HostReserved,
-			new KeyStroke(KeyCode.F4, KeyModifiers.Alt)
-		);
+		var descriptor = new KeyBindingDescriptor("editor.exit", KeyBindingRemappingPolicy.HostReserved, new KeyStroke(KeyCode.F4, KeyModifiers.Alt));
 
 		Assert.AreEqual("editor.exit", descriptor.CommandId);
 		Assert.AreEqual(KeyBindingRemappingPolicy.HostReserved, descriptor.RemappingPolicy);

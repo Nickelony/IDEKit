@@ -3,8 +3,8 @@ using Avalonia.Media;
 using AvaloniaEdit;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
@@ -12,13 +12,13 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Rendering;
+using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
 using Nickelony.CodeKit.Text;
-using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 public sealed partial class SemanticTokensColorizerTests
 {

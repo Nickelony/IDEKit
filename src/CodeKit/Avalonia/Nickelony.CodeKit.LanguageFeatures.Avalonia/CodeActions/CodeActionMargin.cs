@@ -43,6 +43,7 @@ public sealed class CodeActionMargin : LineStatusIconMarginBase
 	{
 		_source = source;
 		_presenter = presenter;
+
 		FollowSourceNotifications(source);
 	}
 

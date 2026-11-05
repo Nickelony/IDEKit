@@ -13,9 +13,9 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using AvaloniaEdit;
 using AvaloniaEdit.Editing;
+using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Editor.Avalonia.Navigation;
 using Nickelony.CodeKit.Text;
-using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.Toolkit.KeyBindings.Avalonia;
 using Nickelony.Toolkit.TextFiles;
 
@@ -102,6 +102,7 @@ internal sealed class SampleWindow : Window
 
 		Workbench.Persister.DecideSaveAsync = DecideSaveAsync;
 		Workbench.Persister.DecideSaveAllAsync = DecideSaveAllAsync;
+
 		Subscribe();
 
 		// The workbench may hold a notice from its start, which no event carried to this window.
@@ -161,6 +162,7 @@ internal sealed class SampleWindow : Window
 		// A document with unsaved changes is asked about first, and the window stays open when the answer is Cancel or a save fails.
 		e.Cancel = true;
 		_isClosing = true;
+
 		bool closes = false;
 
 		try
@@ -207,6 +209,7 @@ internal sealed class SampleWindow : Window
 
 			_output.CaretIndex = e.Output.Length;
 		};
+
 		Workbench.Commands.KeyBindings.BindingsChanged += (_, _) => ShowShortcuts();
 
 		Workbench.Tabs.ThemeChanged += (_, _) =>
@@ -227,6 +230,7 @@ internal sealed class SampleWindow : Window
 		panels.ProblemsChanged += (_, _) => _problems.ItemsSource = panels.Problems;
 		panels.ReferencesChanged += (_, _) => Show(_references, () => _references.ItemsSource = panels.References);
 		panels.SearchResultsChanged += (_, _) => Show(_searchResults, () => _searchResults.ItemsSource = panels.SearchResults);
+
 		_outline.ItemsSource = panels.Outline;
 		_problems.ItemsSource = panels.Problems;
 
@@ -937,6 +941,7 @@ internal sealed class SampleWindow : Window
 				{
 					_findWindow = new SampleFindWindow(Workbench);
 					_findWindow.Closed += (_, _) => _findWindow = null;
+
 					_findWindow.Show(this);
 				}
 

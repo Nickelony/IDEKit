@@ -68,9 +68,7 @@ internal sealed class SampleEntries
 		_explorer.Refresh();
 	}
 
-	/// <summary>
-	/// Renames a file or a folder through the store, and the tabs and the bookmarks of every document it renames follow it.
-	/// </summary>
+	/// <summary>Renames a file or a folder through the store, and the tabs and the bookmarks of every document it renames follow it.</summary>
 	internal async Task RenameEntryAsync(string path, string newName)
 	{
 		string newPath = Path.Combine(Path.GetDirectoryName(path) ?? _root, newName.Trim());
@@ -85,8 +83,8 @@ internal sealed class SampleEntries
 	}
 
 	/// <summary>
-	/// Moves a file or a folder into the trash through the store, closes the tabs of every document it removes, and clears the bookmarks that
-	/// the store holds for them.
+	/// Moves a file or a folder into the trash through the store, closes the tabs of every document it removes, and clears the bookmarks
+	/// that the store holds for them.
 	/// </summary>
 	internal async Task DeleteEntryAsync(string path)
 	{
@@ -135,7 +133,18 @@ internal sealed class SampleEntries
 		bool moved = true;
 
 		foreach (string file in Directory.EnumerateFiles(newPath, "*", SearchOption.AllDirectories))
-			moved &= _bookmarks.TryRename(LocalPath.Rebase(file, newPath, path, SampleDocuments.Options.PathComparison), file);
+		{
+			moved &= _bookmarks.TryRename(
+				LocalPath.Rebase(
+					normalizedPath: file,
+					normalizedSourceDirectory: newPath,
+					destinationDirectory: path,
+					comparison: SampleDocuments.Options.PathComparison
+				),
+
+				file
+			);
+		}
 
 		return moved;
 	}

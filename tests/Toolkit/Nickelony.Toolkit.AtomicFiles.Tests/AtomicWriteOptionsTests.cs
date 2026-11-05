@@ -12,17 +12,17 @@ public sealed class AtomicWriteOptionsTests
 	}
 
 	[TestMethod]
-	public void Mode_OutsideTheEnum_Throws()
-	{
+	public void Mode_OutsideTheEnum_Throws() =>
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new AtomicWriteOptions { Mode = (AtomicWriteMode)99 });
-	}
 
 	[TestMethod]
 	public void Primitives_Default_ActOnTheLocalFileSystem()
 	{
 		using var temp = new TemporaryDirectory();
+
 		string staged = temp.GetFilePath("staged.txt");
 		string destination = temp.GetFilePath("destination.txt");
+
 		File.WriteAllText(staged, "new");
 		File.WriteAllText(destination, "old");
 
@@ -44,7 +44,7 @@ public sealed class AtomicWriteOptionsTests
 	[TestMethod]
 	public void Primitives_WithOneSubstitute_KeepsTheOtherDefaults()
 	{
-		Action<string, string> replace = static (_, _) => { };
+		static void replace(string _1, string _2) { }
 
 		var primitives = new AtomicFilePrimitives { ReplaceFile = replace };
 

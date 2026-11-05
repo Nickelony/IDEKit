@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
+using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
-using Nickelony.CodeKit.Documents;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
@@ -21,8 +21,8 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// and answers queries only; the members that close, detach or subscribe a view are on the attacher.
 /// </para>
 /// <para>
-/// The attached documents and their queued changes live in an <see cref="AttachedDocumentTracker"/>, which the tracker calls under the lock that
-/// changes the registrations, so the queue order is the operation order.
+/// The attached documents and their queued changes live in an <see cref="AttachedDocumentTracker"/>, which the tracker calls under the lock
+/// that changes the registrations, so the queue order is the operation order.
 /// </para>
 /// </remarks>
 internal sealed class ViewTracker
@@ -342,8 +342,8 @@ internal sealed class ViewTracker
 	/// <param name="view">The view instance.</param>
 	/// <param name="snapshot">The document snapshot to compare against.</param>
 	/// <remarks>
-	/// An operation hands a view the snapshot it read from the store, and another operation can hand the view a newer one before that
-	/// acknowledgment arrives. The view keeps its content then, so a late acknowledgment cannot move it back.
+	/// An operation hands a view the snapshot it read from the store, and another operation can hand the view a newer
+	/// one before that acknowledgment arrives. The view keeps its content then, so a late acknowledgment cannot move it back.
 	/// </remarks>
 	internal bool IsAhead(IDocumentView view, DocumentSnapshot snapshot)
 	{
@@ -359,12 +359,7 @@ internal sealed class ViewTracker
 	/// <remarks>
 	/// A detached view is not coordinated; recording state for it would leak until the coordinator stops.
 	/// </remarks>
-	internal void RecordResult(
-		IDocumentView view,
-		bool synchronized,
-		DocumentOperationFailure? failure,
-		DocumentSnapshot? snapshot
-	)
+	internal void RecordResult(IDocumentView view, bool synchronized, DocumentOperationFailure? failure, DocumentSnapshot? snapshot)
 	{
 		lock (_syncRoot)
 		{
@@ -478,6 +473,7 @@ internal sealed class ViewTracker
 			_registrations.Clear();
 			_viewsByDocument.Clear();
 			_viewsByViewId.Clear();
+
 			_attachedDocuments.CloseAll();
 
 			return registered;
@@ -505,15 +501,18 @@ internal sealed class ViewTracker
 			_attachedDocuments.Observe(snapshot);
 	}
 
-	/// <summary>Moves an attached document to a snapshot an operation produced after it wrote the logical text to the file, and queues the save.</summary>
+	/// <summary>
+	/// Moves an attached document to a snapshot an operation produced after it wrote the logical text to the file, and queues the save.
+	/// </summary>
 	/// <param name="snapshot">A snapshot the store returned, or <see langword="null"/> when the operation returned none.</param>
 	/// <param name="forcedWrite">
-	/// Whether the operation wrote the file even though the persisted version did not move, as a conflict resolution in favor of the logical text does.
+	/// Whether the operation wrote the file even though the persisted version did not move, as a conflict resolution in favor of the logical
+	/// text does.
 	/// </param>
 	/// <remarks>
-	/// A commit that wrote moves the persisted version past the one the tracker holds, or brings a file into existence, whereas a commit of a clean
-	/// document writes nothing and queues no save. A write that leaves unsaved changes, or whose snapshot is older than the tracked one, queues no save
-	/// either, because the file then holds a text other than the one the document carries.
+	/// A commit that wrote moves the persisted version past the one the tracker holds, or brings a file into existence,
+	/// whereas a commit of a clean document writes nothing and queues no save. A write that leaves unsaved changes, or whose snapshot is older
+	/// than the tracked one, queues no save either, because the file then holds a text other than the one the document carries.
 	/// </remarks>
 	internal void ObserveWrite(DocumentSnapshot? snapshot, bool forcedWrite)
 	{

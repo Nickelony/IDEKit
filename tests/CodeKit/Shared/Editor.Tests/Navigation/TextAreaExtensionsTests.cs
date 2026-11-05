@@ -8,9 +8,9 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Navigation;
-using Nickelony.CodeKit.Text.Identifiers;
 using Nickelony.CodeKit.Editor.Navigation;
 using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Identifiers;
 using static Nickelony.CodeKit.Editor.Avalonia.Tests.DocumentTestHelpers;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
@@ -23,15 +23,15 @@ using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
-using Nickelony.CodeKit.Editor.Wpf.Navigation;
-using Nickelony.CodeKit.Text.Identifiers;
 using Nickelony.CodeKit.Editor.Navigation;
+using Nickelony.CodeKit.Editor.Wpf.Navigation;
 using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Identifiers;
 using static Nickelony.CodeKit.Editor.Wpf.Tests.DocumentTestHelpers;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 [STATestClass]
 #if !AVALONIAEDIT

@@ -43,7 +43,6 @@ internal sealed class SampleTabs
 
 	private SamplePane? _activePane;
 	private int _viewCount;
-	private bool _isStopped;
 
 	/// <param name="panes">The set that holds the open panes, which the tabs add to and remove from.</param>
 	/// <param name="root">The open folder, which a relative path of a command starts at.</param>
@@ -109,8 +108,10 @@ internal sealed class SampleTabs
 
 	internal SampleTheme Theme { get; private set; }
 
-	/// <summary>Whether the callbacks of views and documents have stopped changing the tabs, which the disposal of the workbench starts with.</summary>
-	internal bool IsStopped => _isStopped;
+	/// <summary>
+	/// Whether the callbacks of views and documents have stopped changing the tabs, which the disposal of the workbench starts with.
+	/// </summary>
+	internal bool IsStopped { get; private set; }
 
 	/// <summary>The pane that the last navigation reached, which the command that follows a definition reads to tell where the caret is.</summary>
 	internal SamplePane? NavigatedPane { get; set; }
@@ -256,7 +257,9 @@ internal sealed class SampleTabs
 		SetTheme(next.Name);
 	}
 
-	/// <summary>Makes the editors follow new settings: the font size, the tab size where the text shows no indentation, and the hover delay.</summary>
+	/// <summary>
+	/// Makes the editors follow new settings: the font size, the tab size where the text shows no indentation, and the hover delay.
+	/// </summary>
 	internal void ApplySettings(SampleSettings settings)
 	{
 		Settings = settings;
@@ -305,13 +308,13 @@ internal sealed class SampleTabs
 			throw new CommandUnavailableException($"{path} is not a valid path.");
 		}
 
-		return Panes.Find(fullPath) ?? throw new CommandUnavailableException($"{fullPath} is not open. Open it with {SampleCommandIds.OpenFile} first.");
+		return Panes.Find(fullPath)
+			?? throw new CommandUnavailableException($"{fullPath} is not open. Open it with {SampleCommandIds.OpenFile} first.");
 	}
 
 	internal async Task<OpenedFile> SplitTabAsync(DocumentArguments arguments)
 	{
 		SamplePane split = await SplitCoreAsync(RequireDocument(arguments.Path));
-
 		return new OpenedFile(split.FilePath, split.Title);
 	}
 
@@ -344,7 +347,7 @@ internal sealed class SampleTabs
 	}
 
 	/// <summary>Stops the callbacks of views and documents from changing the tabs.</summary>
-	internal void Stop() => _isStopped = true;
+	internal void Stop() => IsStopped = true;
 
 	/// <summary>Disposes every pane, after the document store stopped, so no reload can touch an editor that is already disposed.</summary>
 	internal void Dispose()
@@ -414,7 +417,7 @@ internal sealed class SampleTabs
 			bookmarkStore: _bookmarkStore,
 			features: _servers.FeaturesFor(path),
 			hoverDelay: Settings.HoverDelay,
-			_editApplier.ApplyAsync,
+			applyEditAsync: _editApplier.ApplyAsync,
 			navigateToDocumentAsync: NavigateToDefinitionAsync,
 			logger: _logger
 		);
@@ -430,6 +433,7 @@ internal sealed class SampleTabs
 		// The coordinator moves the view while a rename runs, so the pane follows once the rename is done.
 		view.DocumentRenamed += (_, _) => _dispatcher.Post(() => FollowRename(pane));
 		view.ConflictChanged += (_, _) => _dispatcher.Post(() => KeepTypedText(pane));
+
 		_panels.Watch(pane);
 
 		// An edit of a covered file changes what the project check finds, so the check runs again once the typing settles.
@@ -458,11 +462,14 @@ internal sealed class SampleTabs
 	// publication came second keeps its side of those lines, every other change of both views stays, and the status line says so.
 	private void KeepTypedText(SamplePane pane)
 	{
-		if (_isStopped || !pane.View.HasConflict)
+		if (IsStopped || !pane.View.HasConflict)
 			return;
 
 		pane.View.KeepViewText();
-		_statusBar.Report($"{Path.GetFileName(pane.FilePath)}: two views changed the same lines, and the later change replaced the side of the other view");
+
+		_statusBar.Report(
+			$"{Path.GetFileName(pane.FilePath)}: two views changed the same lines, and the later change replaced the side of the other view"
+		);
 	}
 
 	// The coordinator moved the view with the document, so the pane keeps its editor and view and rebuilds only the language session, whose
@@ -470,7 +477,7 @@ internal sealed class SampleTabs
 	private void FollowRename(SamplePane pane)
 	{
 		if (
-			_isStopped
+			IsStopped
 			|| Panes.IndexOf(pane) < 0
 			|| pane.View.DocumentId is not { } newPath
 			|| SampleDocuments.PathComparer.Equals(newPath, pane.FilePath)

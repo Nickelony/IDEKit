@@ -431,6 +431,7 @@ public static class LineDiffer
 			{
 				splitBaseline = 0;
 				splitCurrent = 0;
+
 				return false;
 			}
 
@@ -458,6 +459,7 @@ public static class LineDiffer
 				{
 					splitBaseline = baselineStart + snakeStartX;
 					splitCurrent = currentStart + snakeStartX - k;
+
 					return true;
 				}
 			}
@@ -488,6 +490,7 @@ public static class LineDiffer
 				{
 					splitBaseline = baselineStart + n - x;
 					splitCurrent = currentStart + m - y;
+
 					return true;
 				}
 			}
@@ -495,6 +498,7 @@ public static class LineDiffer
 
 		splitBaseline = 0;
 		splitCurrent = 0;
+
 		return false;
 	}
 

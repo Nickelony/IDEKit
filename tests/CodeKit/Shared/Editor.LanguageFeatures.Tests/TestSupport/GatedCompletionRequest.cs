@@ -11,7 +11,7 @@ using Nickelony.CodeKit.LanguageFeatures.Completion;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>
 /// A completion request whose provider waits on a gate, so a test can act on the controller while the request is in flight;

@@ -10,8 +10,10 @@ public sealed partial class CommandQuickPickProviderTests
 	public async Task AcceptAsync_RunsTheCommandOfTheItemThroughTheRunner()
 	{
 		List<string> ran = [];
+
 		var catalog = new CommandCatalog([TestCommands.Simple("file.save", "Save", ran: ran), TestCommands.Simple("file.open", "Open", ran: ran)]);
 		var runner = new CommandRunner(catalog);
+
 		List<RanEventArgs> reported = [];
 
 		runner.Ran += (_, e) => reported.Add(e);
@@ -28,6 +30,7 @@ public sealed partial class CommandQuickPickProviderTests
 	{
 		var catalog = new CommandCatalog([TestCommands.WithHandler("file.save", (_, _) => throw new InvalidOperationException("The disk is full."))]);
 		var runner = new CommandRunner(catalog);
+
 		List<RanEventArgs> reported = [];
 
 		runner.Ran += (_, e) => reported.Add(e);
@@ -44,8 +47,12 @@ public sealed partial class CommandQuickPickProviderTests
 	[TestMethod]
 	public async Task AcceptAsync_ACommandThatIsUnavailable_ReportsItsReasonThroughRan()
 	{
-		var catalog = new CommandCatalog([TestCommands.WithHandler("edit.format", (_, _) => throw new CommandUnavailableException("No document is open."))]);
+		var catalog = new CommandCatalog([
+			TestCommands.WithHandler("edit.format", (_, _) => throw new CommandUnavailableException("No document is open.")),
+		]);
+
 		var runner = new CommandRunner(catalog);
+
 		List<RanEventArgs> reported = [];
 
 		runner.Ran += (_, e) => reported.Add(e);
@@ -96,6 +103,7 @@ public sealed partial class CommandQuickPickProviderTests
 	public void Accept_ThroughTheController_ClosesThePaletteAndRunsTheCommand()
 	{
 		List<string> ran = [];
+
 		var catalog = new CommandCatalog([TestCommands.Simple("file.save", "Save", ran: ran), TestCommands.Simple("file.open", "Open", ran: ran)]);
 		var provider = new CommandQuickPickProvider(new CommandRunner(catalog));
 
@@ -116,6 +124,7 @@ public sealed partial class CommandQuickPickProviderTests
 	{
 		var catalog = new CommandCatalog([TestCommands.WithHandler("file.save", (_, _) => throw new InvalidOperationException("The disk is full."))]);
 		var runner = new CommandRunner(catalog);
+
 		List<RanEventArgs> reported = [];
 
 		runner.Ran += (_, e) => reported.Add(e);
@@ -134,7 +143,11 @@ public sealed partial class CommandQuickPickProviderTests
 	public void Accept_ADimmedCommandThroughTheController_RunsNothing()
 	{
 		List<string> ran = [];
-		var catalog = new CommandCatalog([TestCommands.Simple("file.save", "Save", ran: ran, availability: () => "Open a document first.")]);
+
+		var catalog = new CommandCatalog([
+			TestCommands.Simple(id: "file.save", title: "Save", ran: ran, availability: () => "Open a document first."),
+		]);
+
 		var provider = new CommandQuickPickProvider(new CommandRunner(catalog));
 
 		using var host = new QuickPickTestHost(provider);
@@ -150,8 +163,13 @@ public sealed partial class CommandQuickPickProviderTests
 	public async Task AcceptAsync_AnUnavailableCommandThatIsAcceptedAnyway_EndsAsUnavailableWithTheReasonAndRunsNoHandler()
 	{
 		List<string> ran = [];
-		var catalog = new CommandCatalog([TestCommands.Simple("file.save", "Save", ran: ran, availability: () => "Open a document first.")]);
+
+		var catalog = new CommandCatalog([
+			TestCommands.Simple(id: "file.save", title: "Save", ran: ran, availability: () => "Open a document first."),
+		]);
+
 		var runner = new CommandRunner(catalog);
+
 		List<RanEventArgs> reported = [];
 
 		runner.Ran += (_, e) => reported.Add(e);

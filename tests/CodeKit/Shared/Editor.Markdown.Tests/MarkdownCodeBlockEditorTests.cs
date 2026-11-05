@@ -15,7 +15,7 @@ using EditorControl = ICSharpCode.AvalonEdit.TextEditor;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>
 /// Pins the toolkit-neutral code-block editor scenarios: the scrolling policy a standalone editor follows, the line-ending normalization,
@@ -71,7 +71,6 @@ public sealed class MarkdownCodeBlockEditorTests
 	public void GetEditorLineHeight_UsableReportedHeight_RoundsItUp(double reportedLineHeight, double expected)
 	{
 		EditorControl editor = MarkdownRenderer.CreateCodeBlockEditor("lua", "local value = 1");
-
 		Assert.AreEqual(expected, MarkdownCodeBlockFactory.GetEditorLineHeight(editor, reportedLineHeight));
 	}
 

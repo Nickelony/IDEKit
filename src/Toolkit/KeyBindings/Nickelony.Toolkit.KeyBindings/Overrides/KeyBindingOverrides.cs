@@ -9,14 +9,16 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// An override entry replaces its command's catalog defaults:
 /// the command claims exactly the entry's bindings, an empty list unbinds it, and a <see cref="KeyBindingRemappingPolicy.HostReserved"/>
 /// command ignores its entry. An entry whose bindings are all invalid falls back to the catalog defaults and logs a warning when the overrides load;
-/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md#logging">key bindings guide</see>
-/// lists the event ids. Only <see cref="CurrentVersion"/> is read or written; any other version is rejected. The collections stay mutable
-/// <see cref="List{T}"/> properties so the serializers can populate them.
+/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md#logging">key bindings guide</see> lists the event ids.
+/// Only <see cref="CurrentVersion"/> is read or written; any other version is rejected. The collections stay mutable <see cref="List{T}"/> properties
+/// so the serializers can populate them.
 /// </remarks>
 public sealed class KeyBindingOverrides
 {
 	/// <summary>The schema version written and read by this package.</summary>
-	/// <remarks>A property and not a constant, so a host that reads it does not compile a version into its own assembly.</remarks>
+	/// <remarks>
+	/// A property and not a constant, so a host that reads it does not compile a version into its own assembly.
+	/// </remarks>
 	public static int CurrentVersion => 3;
 
 	public KeyBindingOverrides()

@@ -18,7 +18,7 @@ using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionWindowTestHe
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>Covers the completion seam members that both bindings declare: the activation policy, the DPI factor, and the formatted text.</summary>
 [STATestClass]
@@ -147,7 +147,7 @@ public sealed class CompletionSeamTests
 			Assert.AreEqual(2.5, formattedText.PixelsPerDip);
 		}
 	}
-#endif
+#endif // !AVALONIAEDIT
 
 	private static Typeface CreateTypeface(TextEditor editor)
 	{

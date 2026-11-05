@@ -59,8 +59,10 @@ public sealed class EnumHostScenarioTests
 	{
 		return new KeyBindingDispatcher(
 			service,
+
 			new KeyBindingDispatcherHooks(
 				id => EditorCommandIds.TryGetCommand(id, out EditorCommand command) && canRun(command),
+
 				id =>
 				{
 					if (EditorCommandIds.TryGetCommand(id, out EditorCommand command))
@@ -98,7 +100,6 @@ public sealed class EnumHostScenarioTests
 	public void GetDisplayText_AnEnumHost_ReadsTheShortcutByTheIdOfTheCommand()
 	{
 		var service = new KeyBindingService(CreateCatalog(), new RecordingOverrideStore());
-
 		Assert.AreEqual("Control+S", service.GetDisplayText(EditorCommandIds.IdOf(EditorCommand.Save)));
 	}
 
@@ -110,13 +111,11 @@ public sealed class EnumHostScenarioTests
 		var service = new KeyBindingService(
 			CreateCatalog(),
 
-			new RecordingOverrideStore(
-				save: snapshot =>
-				{
-					saved = snapshot;
-					return true;
-				}
-			)
+			new RecordingOverrideStore(save: snapshot =>
+			{
+				saved = snapshot;
+				return true;
+			})
 		);
 
 		string id = EditorCommandIds.IdOf(EditorCommand.Save);
@@ -131,7 +130,10 @@ public sealed class EnumHostScenarioTests
 	[TestMethod]
 	public void Constructor_AnEnumHost_AppliesTheSavedBindingsOfTheLiteralId()
 	{
-		var service = new KeyBindingService(CreateCatalog(), new RecordingOverrideStore(CreateOverrides("editor.save", ("F6", (int)KeyModifiers.None))));
+		var service = new KeyBindingService(
+			CreateCatalog(),
+			new RecordingOverrideStore(CreateOverrides("editor.save", ("F6", (int)KeyModifiers.None)))
+		);
 
 		Assert.AreEqual(new KeyStroke(KeyCode.F6, KeyModifiers.None), service.GetBindings(EditorCommandIds.IdOf(EditorCommand.Save))[0]);
 	}

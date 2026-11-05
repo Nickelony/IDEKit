@@ -20,6 +20,7 @@ public sealed partial class LatestRequestGateTests
 				computeStarted.SetResult();
 				callerCancellation.Cancel();
 				computeObservedCancellation = token.IsCancellationRequested;
+
 				return Task.FromResult(state);
 			},
 
@@ -40,6 +41,7 @@ public sealed partial class LatestRequestGateTests
 	{
 		var gate = new LatestRequestGate();
 		var start = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+
 		using var cancellation = new CancellationTokenSource();
 
 		int appliedCount = 0;
@@ -192,6 +194,7 @@ public sealed partial class LatestRequestGateTests
 			{
 				token.Register(() => firstTokenObservedCancellation = true);
 				await release.Task.ConfigureAwait(true);
+
 				return state;
 			},
 

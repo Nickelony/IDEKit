@@ -10,18 +10,21 @@ using SharedControl = System.Windows.FrameworkElement;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 public abstract partial class MarkdownRendererTestsBase
 {
 	private const string SurroundedCodeBlock = "before\n\n```lua\nx = 1\n```\n\nafter";
 
-	private static readonly CodeBlockHighlightingInstaller s_throwingInstaller = (_, _) => throw new InvalidOperationException("highlighting failure");
+	private static readonly CodeBlockHighlightingInstaller s_throwingInstaller = (_, _) =>
+		throw new InvalidOperationException("highlighting failure");
 
 	/// <summary>Returns the text of every paragraph in the content, in document order, without list markers.</summary>
 	protected abstract IReadOnlyList<string> GetParagraphTexts(SharedControl content);
 
-	/// <summary>Renders the Markdown with <c>CreateContentTree</c> and returns the text of every paragraph, in document order, without list markers.</summary>
+	/// <summary>
+	/// Renders the Markdown with <c>CreateContentTree</c> and returns the text of every paragraph, in document order, without list markers.
+	/// </summary>
 	protected abstract IReadOnlyList<string> GetTreeParagraphTexts(
 		string markdown,
 		MarkdownRenderOptions options,
@@ -34,14 +37,15 @@ public abstract partial class MarkdownRendererTestsBase
 		var logger = new RecordingLogger();
 
 		SharedControl content = MarkdownRenderer.CreateContent(
-			SurroundedCodeBlock,
+			content: SurroundedCodeBlock,
 			theme: null,
-			new MarkdownRenderOptions { Logger = logger },
-			s_throwingInstaller
+			options: new MarkdownRenderOptions { Logger = logger },
+			customHighlightingInstaller: s_throwingInstaller
 		);
 
 		Assert.AreSequenceEqual(["before", "```lua\nx = 1\n```", "after"], [.. GetParagraphTexts(content)]);
 		Assert.AreEqual(3, CountTopLevelBlocks(content));
+
 		AssertOnlyTheBlockFailureWasReported(logger);
 	}
 
@@ -59,7 +63,12 @@ public abstract partial class MarkdownRendererTestsBase
 	[TestMethod]
 	public void CreateContent_OnlyBlockFails_RendersTheViewerWithItsSource()
 	{
-		SharedControl content = MarkdownRenderer.CreateContent("```lua\nx = 1\n```", theme: null, options: null, s_throwingInstaller);
+		SharedControl content = MarkdownRenderer.CreateContent(
+			content: "```lua\nx = 1\n```",
+			theme: null,
+			options: null,
+			customHighlightingInstaller: s_throwingInstaller
+		);
 
 		Assert.AreSequenceEqual(["```lua\nx = 1\n```"], [.. GetParagraphTexts(content)]);
 		Assert.AreEqual(1, CountTopLevelBlocks(content));
@@ -68,7 +77,12 @@ public abstract partial class MarkdownRendererTestsBase
 	[TestMethod]
 	public void CreateContent_BlockFailsWithoutALogger_StillKeepsTheBlocksAroundIt()
 	{
-		SharedControl content = MarkdownRenderer.CreateContent(SurroundedCodeBlock, theme: null, options: null, s_throwingInstaller);
+		SharedControl content = MarkdownRenderer.CreateContent(
+			content: SurroundedCodeBlock,
+			theme: null,
+			options: null,
+			customHighlightingInstaller: s_throwingInstaller
+		);
 
 		Assert.AreEqual(3, GetParagraphTexts(content).Count);
 	}
@@ -79,10 +93,10 @@ public abstract partial class MarkdownRendererTestsBase
 		var logger = new RecordingLogger();
 
 		SharedControl content = MarkdownRenderer.CreateContent(
-			"1. first\n2. second\n   ```lua\n   x = 1\n   ```\n3. third",
+			content: "1. first\n2. second\n   ```lua\n   x = 1\n   ```\n3. third",
 			theme: null,
-			new MarkdownRenderOptions { Logger = logger },
-			s_throwingInstaller
+			options: new MarkdownRenderOptions { Logger = logger },
+			customHighlightingInstaller: s_throwingInstaller
 		);
 
 		Assert.AreSequenceEqual(["1.", "2.", "3."], [.. GetListMarkers(content)]);
@@ -94,6 +108,7 @@ public abstract partial class MarkdownRendererTestsBase
 		Assert.AreEqual("second", texts[1]);
 		Assert.Contains("x = 1", texts[2]);
 		Assert.AreEqual("third", texts[3]);
+
 		AssertOnlyTheBlockFailureWasReported(logger);
 	}
 
@@ -101,10 +116,10 @@ public abstract partial class MarkdownRendererTestsBase
 	public void CreateContent_BlockFailsInsideAQuote_KeepsTheQuoteAndItsOtherBlocks()
 	{
 		SharedControl content = MarkdownRenderer.CreateContent(
-			"> quoted\n>\n> ```lua\n> x = 1\n> ```",
+			content: "> quoted\n>\n> ```lua\n> x = 1\n> ```",
 			theme: null,
 			options: null,
-			s_throwingInstaller
+			customHighlightingInstaller: s_throwingInstaller
 		);
 
 		Assert.AreEqual(2, GetBlockquote(content).BlockCount);
@@ -117,10 +132,10 @@ public abstract partial class MarkdownRendererTestsBase
 		var logger = new RecordingLogger();
 
 		SharedControl content = MarkdownRenderer.CreateContent(
-			"```lua\na\n```\n\nmiddle\n\n```lua\nb\n```",
+			content: "```lua\na\n```\n\nmiddle\n\n```lua\nb\n```",
 			theme: null,
-			new MarkdownRenderOptions { Logger = logger },
-			s_throwingInstaller
+			options: new MarkdownRenderOptions { Logger = logger },
+			customHighlightingInstaller: s_throwingInstaller
 		);
 
 		Assert.AreSequenceEqual(["```lua\na\n```", "middle", "```lua\nb\n```"], [.. GetParagraphTexts(content)]);

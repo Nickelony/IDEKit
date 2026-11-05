@@ -17,7 +17,6 @@ internal sealed record FileSystemPrimitives(
 	internal static FileSystemPrimitives Default { get; } =
 		new(
 			Replace: static (sourcePath, targetPath) => File.Replace(sourcePath, targetPath, null),
-
 			// overwrite: false keeps a concurrently created destination intact on every platform
 			// instead of replacing it silently.
 			MoveFile: static (sourcePath, targetPath) => File.Move(sourcePath, targetPath, overwrite: false),

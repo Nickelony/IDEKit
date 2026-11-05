@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Documents.Failures;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.Documents;
 

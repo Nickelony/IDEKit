@@ -1,6 +1,6 @@
-using Nickelony.CodeKit.Text.Editing;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
+using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 

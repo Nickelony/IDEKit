@@ -161,6 +161,7 @@ public sealed class MirroredDocumentSynchronizerTests
 		string filePath = TestPaths.Script("a.lua");
 
 		fixture.Synchronizer.Open(filePath, "local a = 1");
+
 		Assert.IsTrue(await WaitForSignalAsync(fixture, "synchronized:a.lua:v1"));
 		Assert.IsTrue(fixture.Lifecycle.IsConnectionReady);
 
@@ -256,7 +257,7 @@ public sealed class MirroredDocumentSynchronizerTests
 		bool synchronized = await fixture.Synchronizer.SynchronizeForRequestAsync(
 			filePath,
 			content: "local a = 2",
-			new DocumentRequestLease(),
+			requestLease: new DocumentRequestLease(),
 			cancellationToken: CancellationToken.None
 		);
 

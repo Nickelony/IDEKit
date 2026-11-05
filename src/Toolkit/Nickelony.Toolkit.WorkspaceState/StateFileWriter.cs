@@ -6,13 +6,13 @@ namespace Nickelony.Toolkit.WorkspaceState;
 /// <summary>Writes a state file whole through an <see cref="AtomicFileWriter"/>, or updates the document that the file holds.</summary>
 /// <remarks>
 /// <para>
-/// Every write and update of one file takes the lock of its path, so a store that shares the path with this one, and another thread, take turns
-/// inside the process. An update compares the file with what it read immediately before the publish and reads again when they differ, so a write by
-/// another process in between is not lost; the residual race is a write that lands between that comparison and the publish itself.
+/// Every write and update of one file takes the lock of its path, so a store that shares the path with this one, and another thread,
+/// take turns inside the process. An update compares the file with what it read immediately before the publish and reads again when they differ,
+/// so a write by another process in between is not lost; the residual race is a write that lands between that comparison and the publish itself.
 /// </para>
 /// <para>
-/// A publish that removes the old file and cannot move the new content onto it leaves the content in a staged file. The writer moves it onto the
-/// file in a few further attempts, and otherwise keeps it under the recovery name of <see cref="StateFileRecovery"/>, which every read honors.
+/// A publish that removes the old file and cannot move the new content onto it leaves the content in a staged file. The writer moves it onto the file
+/// in a few further attempts, and otherwise keeps it under the recovery name of <see cref="StateFileRecovery"/>, which every read honors.
 /// </para>
 /// </remarks>
 internal sealed class StateFileWriter(AtomicFilePrimitives primitives)
@@ -44,7 +44,8 @@ internal sealed class StateFileWriter(AtomicFilePrimitives primitives)
 
 		try
 		{
-			AtomicWriteResult written = await PublishAsync(stateFolderPath, filePath, content, precondition: null, cancellationToken).ConfigureAwait(false);
+			AtomicWriteResult written = await PublishAsync(stateFolderPath, filePath, content, precondition: null, cancellationToken)
+				.ConfigureAwait(false);
 
 			return Map(written);
 		}
@@ -58,11 +59,14 @@ internal sealed class StateFileWriter(AtomicFilePrimitives primitives)
 	/// <param name="stateFolderPath">The folder of the file, which the update creates when it is missing.</param>
 	/// <param name="filePath">The normalized path of the file.</param>
 	/// <param name="typeInfo">The serialization metadata of the document.</param>
-	/// <param name="update">Receives the document, or <see langword="null"/> when the file is missing, and returns the new document or <see langword="null"/> to change nothing.</param>
+	/// <param name="update">
+	/// Receives the document, or <see langword="null"/> when the file is missing, and returns the new document or <see langword="null"/>
+	/// to change nothing.
+	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the update.</param>
 	/// <remarks>
-	/// A file that exists and does not decode ends the update as failed without a call of <paramref name="update"/>, so the file stays as it is.
-	/// A missing file whose recovery file exists passes the document of the recovery file, and the publish removes the recovery file.
+	/// A file that exists and does not decode ends the update as failed without a call of <paramref name="update"/>, so the file stays
+	/// as it is. A missing file whose recovery file exists passes the document of the recovery file, and the publish removes the recovery file.
 	/// </remarks>
 	internal async Task<WorkspaceStateWriteResult> UpdateAsync<T>(
 		string stateFolderPath,
@@ -106,7 +110,7 @@ internal sealed class StateFileWriter(AtomicFilePrimitives primitives)
 						stateFolderPath,
 						filePath,
 						content,
-						token => StillHoldsAsync(filePath, read.Result, token),
+						precondition: token => StillHoldsAsync(filePath, read.Result, token),
 						cancellationToken
 					)
 					.ConfigureAwait(false);
@@ -140,8 +144,9 @@ internal sealed class StateFileWriter(AtomicFilePrimitives primitives)
 		}
 	}
 
-	private static WorkspaceStateWriteResult Map(AtomicWriteResult written) =>
-		written.Outcome switch
+	private static WorkspaceStateWriteResult Map(AtomicWriteResult written)
+	{
+		return written.Outcome switch
 		{
 			AtomicWriteOutcome.Written => new WorkspaceStateWriteResult(WorkspaceStateWriteOutcome.Written),
 			AtomicWriteOutcome.Canceled => new WorkspaceStateWriteResult(WorkspaceStateWriteOutcome.Canceled),
@@ -151,14 +156,24 @@ internal sealed class StateFileWriter(AtomicFilePrimitives primitives)
 				written.Exception ?? new IOException("The state file was published with an unknown effect.")
 			),
 
-			_ => new WorkspaceStateWriteResult(WorkspaceStateWriteOutcome.Failed, written.Exception ?? new IOException("The state file was not written.")),
+			_ => new WorkspaceStateWriteResult(
+				WorkspaceStateWriteOutcome.Failed,
+				written.Exception ?? new IOException("The state file was not written.")
+			),
 		};
+	}
 
 	// The precondition runs once the content is staged, so the window it leaves is the publish itself. The file still holds what the update
 	// read when it reads as the same bytes, or as missing with no recovery file, whichever the update saw.
-	private static async Task<bool> StillHoldsAsync(string filePath, WorkspaceStateReadResult<ReadOnlyMemory<byte>> baseline, CancellationToken cancellationToken)
+	private static async Task<bool> StillHoldsAsync(
+		string filePath,
+		WorkspaceStateReadResult<ReadOnlyMemory<byte>> baseline,
+		CancellationToken cancellationToken
+	)
 	{
-		WorkspaceStateReadResult<ReadOnlyMemory<byte>> now = (await StateFileReader.ReadAsync(filePath, cancellationToken).ConfigureAwait(false)).Result;
+		WorkspaceStateReadResult<ReadOnlyMemory<byte>> now = (
+			await StateFileReader.ReadAsync(filePath, cancellationToken).ConfigureAwait(false)
+		).Result;
 
 		return now.Outcome switch
 		{
@@ -188,7 +203,7 @@ internal sealed class StateFileWriter(AtomicFilePrimitives primitives)
 
 		AtomicWriteOptions? options = precondition is null ? null : new AtomicWriteOptions { Precondition = precondition };
 
-		AtomicWriteResult written = await _writer.WriteAsync(filePath, content, options, cancellationToken).ConfigureAwait(false);
+		AtomicWriteResult written = await _writer.WriteAsync(destinationPath: filePath, content, options, cancellationToken).ConfigureAwait(false);
 
 		if (written is { Outcome: AtomicWriteOutcome.PublishStateUnknown, StagedFilePath: { } stagedPath })
 			return await RecoverAsync(filePath, stagedPath, written.Exception).ConfigureAwait(false);
@@ -252,6 +267,7 @@ internal sealed class StateFileWriter(AtomicFilePrimitives primitives)
 
 			return new AtomicWriteResult(
 				AtomicWriteOutcome.PublishStateUnknown,
+
 				new IOException(
 					$"The replace removed '{filePath}' and the new content could not be moved onto it. The content is kept in '{recoveryPath}', which reads use while '{filePath}' is missing.",
 					new AggregateException(causes)
@@ -264,6 +280,7 @@ internal sealed class StateFileWriter(AtomicFilePrimitives primitives)
 
 			return new AtomicWriteResult(
 				AtomicWriteOutcome.PublishStateUnknown,
+
 				new IOException(
 					$"The replace removed '{filePath}' and the new content could not be moved onto it or to '{recoveryPath}'. The content is kept in '{stagedPath}'.",
 					new AggregateException(causes)

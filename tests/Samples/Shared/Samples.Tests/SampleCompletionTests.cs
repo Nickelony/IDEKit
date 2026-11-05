@@ -13,7 +13,7 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 namespace Nickelony.Samples.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>Covers how a completion item of the sample commits into an editor that no window shows.</summary>
 [STATestClass]

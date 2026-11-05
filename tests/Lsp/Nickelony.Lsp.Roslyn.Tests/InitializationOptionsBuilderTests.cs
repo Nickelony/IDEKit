@@ -21,7 +21,6 @@ public sealed class InitializationOptionsBuilderTests
 	public void Build_DefaultOptions_CarryTheDefaultMaximum()
 	{
 		JsonElement options = JsonSerializer.SerializeToElement(InitializationOptionsBuilder.Build(RoslynLanguageServerOptions.Default));
-
 		Assert.AreEqual(200, options.GetProperty("autoLoadProjects").GetInt32());
 	}
 

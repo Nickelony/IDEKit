@@ -1,5 +1,5 @@
-using Nickelony.CodeKit.Text.Editing;
 using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.CodeKit.Editor.Indentation;
 
@@ -27,6 +27,7 @@ public static class IndentationPlanner
 	public static IReadOnlyList<TextIncrementalEdit> PlanToSpaces(ITextSnapshot snapshot, int tabSize)
 	{
 		ArgumentNullException.ThrowIfNull(snapshot);
+
 		LeadingIndentation.ValidateSize(tabSize);
 
 		return Plan(snapshot, conversion: static (indentation, size, _) => LeadingIndentation.ToSpaces(indentation, size), size: tabSize, newSize: 0);
@@ -43,6 +44,7 @@ public static class IndentationPlanner
 	public static IReadOnlyList<TextIncrementalEdit> PlanToTabs(ITextSnapshot snapshot, int tabSize)
 	{
 		ArgumentNullException.ThrowIfNull(snapshot);
+
 		LeadingIndentation.ValidateSize(tabSize);
 
 		return Plan(snapshot, conversion: static (indentation, size, _) => LeadingIndentation.ToTabs(indentation, size), size: tabSize, newSize: 0);

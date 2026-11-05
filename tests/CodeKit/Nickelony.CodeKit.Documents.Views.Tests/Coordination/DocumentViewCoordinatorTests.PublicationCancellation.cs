@@ -17,7 +17,10 @@ public sealed partial class DocumentViewCoordinatorTests
 		using var cancellation = new CancellationTokenSource();
 		await cancellation.CancelAsync();
 
-		DocumentViewCoordinatorPublicationResult published = await fixture.Coordinator.PublishPendingEditsAsync(opened.DocumentId, cancellation.Token);
+		DocumentViewCoordinatorPublicationResult published = await fixture.Coordinator.PublishPendingEditsAsync(
+			opened.DocumentId,
+			cancellation.Token
+		);
 
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Canceled, published.ViewSynchronization.Outcome);
 		Assert.IsEmpty(published.ViewSynchronization.Issues);
@@ -38,7 +41,10 @@ public sealed partial class DocumentViewCoordinatorTests
 		DocumentSnapshot opened = (await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, view)).Snapshot!;
 		view.Type("edited");
 
-		DocumentViewCoordinatorPublicationResult published = await fixture.Coordinator.PublishPendingEditsAsync(opened.DocumentId, cancellation.Token);
+		DocumentViewCoordinatorPublicationResult published = await fixture.Coordinator.PublishPendingEditsAsync(
+			opened.DocumentId,
+			cancellation.Token
+		);
 
 		// The view raised its edits before the cancellation, so the store holds them although the call reports no publication.
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Canceled, published.ViewSynchronization.Outcome);
@@ -55,11 +61,17 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		using var cancellation = new CancellationTokenSource();
 		using var deadline = CancellationTokenSource.CreateLinkedTokenSource(TestContext.CancellationToken);
+
 		deadline.CancelAfter(TimeSpan.FromSeconds(10));
 
 		try
 		{
-			Task<DocumentViewCoordinatorOpenResult> opening = fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, fixture.View);
+			Task<DocumentViewCoordinatorOpenResult> opening = fixture.Coordinator.OpenWithViewAsync(
+				fixture.DocumentPath,
+				s_openOptions,
+				fixture.View
+			);
+
 			await dispatch.RunUntilCompletedAsync(opening, deadline.Token);
 
 			DocumentSnapshot opened = (await opening).Snapshot!;
@@ -68,7 +80,10 @@ public sealed partial class DocumentViewCoordinatorTests
 			fixture.View.RaiseApply(ReplaceRequest(opened, "published"));
 			await dispatch.WaitForCountAsync(1, deadline.Token);
 
-			Task<DocumentViewCoordinatorPublicationResult> publishing = fixture.Coordinator.PublishPendingEditsAsync(opened.DocumentId, cancellation.Token);
+			Task<DocumentViewCoordinatorPublicationResult> publishing = fixture.Coordinator.PublishPendingEditsAsync(
+				opened.DocumentId,
+				cancellation.Token
+			);
 
 			// The pending actions are the acknowledgment of the apply and the publication of the views; the dispatcher runs the second first.
 			await dispatch.WaitForCountAsync(2, deadline.Token);
@@ -120,7 +135,10 @@ public sealed partial class DocumentViewCoordinatorTests
 		DocumentSnapshot opened = (await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, view)).Snapshot!;
 		armed = true;
 
-		DocumentViewCoordinatorPublicationResult published = await fixture.Coordinator.PublishPendingEditsAsync(opened.DocumentId, cancellation.Token);
+		DocumentViewCoordinatorPublicationResult published = await fixture.Coordinator.PublishPendingEditsAsync(
+			opened.DocumentId,
+			cancellation.Token
+		);
 
 		Assert.IsTrue(cancellation.IsCancellationRequested);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, published.ViewSynchronization.Outcome);

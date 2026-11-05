@@ -9,14 +9,14 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 #else
 using ICSharpCode.AvalonEdit.Document;
-using Nickelony.CodeKit.Editor.Wpf.Bookmarks;
 using Nickelony.CodeKit.Editor.Bookmarks;
 using Nickelony.CodeKit.Editor.LineStatus;
 using Nickelony.CodeKit.Editor.Notifications;
+using Nickelony.CodeKit.Editor.Wpf.Bookmarks;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>
 /// A line-status source test double with fixed line numbers that also supports bookmark toggling and optional change notifications, so the bookmark

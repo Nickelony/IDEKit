@@ -6,8 +6,8 @@ namespace Nickelony.CodeKit.Documents;
 /// <summary>Requests deletion of a directory and the tracked documents it contains.</summary>
 /// <remarks>
 /// The directory operation itself can remove untracked files as part of the recursive delete. Every tracked descendant of the directory
-/// is part of the operation: each descendant's file stamp is validated against the stamp the store currently tracks, and a descendant whose file
-/// changed since the store last observed it stops the operation with <see cref="DocumentDirectoryDeleteOutcome.ExternalFileConflict"/>.
+/// is part of the operation: each descendant's file stamp is validated against the stamp the store currently tracks, and a descendant
+/// whose file changed since the store last observed it stops the operation with <see cref="DocumentDirectoryDeleteOutcome.ExternalFileConflict"/>.
 /// Deletion follows the policy on <see cref="IDocumentFileSystem.DeleteAsync"/>.
 /// </remarks>
 public sealed record DocumentDirectoryDeleteRequest(string DirectoryPath);

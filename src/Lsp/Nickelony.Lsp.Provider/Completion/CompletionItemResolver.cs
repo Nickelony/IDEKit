@@ -7,8 +7,8 @@ namespace Nickelony.Lsp.Provider;
 /// <param name="context">The client, the tracked documents and the logger the resolve request needs.</param>
 /// <param name="requestRunner">The runner that sends the resolve request.</param>
 /// <remarks>
-/// The data of an item means something only to the server that listed it, on the connection that listed it, so an item resolves on that
-/// connection and no other. A failure other than the cancellation of the caller returns the unresolved item.
+/// The data of an item means something only to the server that listed it, on the connection that listed it, so an item resolves on that connection
+/// and no other. A failure other than the cancellation of the caller returns the unresolved item.
 /// </remarks>
 internal sealed class CompletionItemResolver(ProviderContext context, RequestRunner requestRunner)
 {
@@ -29,7 +29,16 @@ internal sealed class CompletionItemResolver(ProviderContext context, RequestRun
 
 		return (unresolvedItem, itemPayload, priorityRank) =>
 			resolveCancellationToken =>
-				ResolveAsync(client, connectionGeneration, unresolvedItem, itemPayload, priorityRank, filePath, content, resolveCancellationToken);
+				ResolveAsync(
+					client,
+					connectionGeneration,
+					unresolvedItem,
+					itemPayload,
+					priorityRank,
+					filePath,
+					content,
+					cancellationToken: resolveCancellationToken
+				);
 	}
 
 	private async Task<CompletionItem> ResolveAsync(

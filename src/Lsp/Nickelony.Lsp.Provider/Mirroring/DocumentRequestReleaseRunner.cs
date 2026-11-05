@@ -3,9 +3,9 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Releases the temporary lease of a document request and carries out what the release makes due.</summary>
 /// <remarks>
 /// <para>
-/// The release comes first: it makes the record the lease held eligible for the close it deferred and for the idle trim.
-/// The deferred close of the released path and the choice of the evicted records run in that path's lane, so no synchronization
-/// of the path interleaves. The server copies of the evicted records close after that operation, each in an operation of its own, because a queued operation
+/// The release comes first: it makes the record the lease held eligible for the close it deferred and for the idle trim. The deferred close
+/// of the released path and the choice of the evicted records run in that path's lane, so no synchronization of the path interleaves.
+/// The server copies of the evicted records close after that operation, each in an operation of its own, because a queued operation
 /// cannot enqueue another, and a close that follows a moved record runs last, through the record's current path.
 /// </para>
 /// <para>
@@ -105,8 +105,8 @@ internal sealed class DocumentRequestReleaseRunner
 	/// <param name="releasePath">The document path whose lane the release already went through.</param>
 	/// <remarks>
 	/// The follow repeats for every rename that lands while it runs, so a record that is renamed often during one release still gets its close.
-	/// A hop needs a rename that landed after the previous hop read the path, so the follow ends once the record stops moving or no close is
-	/// pending at its path. A close that another request lease keeps pending stays marked for that lease's release.
+	/// A hop needs a rename that landed after the previous hop read the path, so the follow ends once the record stops moving or no close is pending
+	/// at its path. A close that another request lease keeps pending stays marked for that lease's release.
 	/// </remarks>
 	private async Task FollowRenamedDocumentCloseAsync(DocumentRequestLease requestLease, string releasePath)
 	{

@@ -178,6 +178,7 @@ public sealed class SignatureHelpPayloadJsonConverterTests
 	public void Deserialize_MalformedElements_LogWarnings()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
+
 		var converter = new SignatureHelpPayloadJsonConverter(logger.CreateLogger<SignatureHelpPayloadJsonConverter>());
 		var options = new JsonSerializerOptions { Converters = { converter } };
 

@@ -5,7 +5,9 @@ using Avalonia.LogicalTree;
 
 namespace Nickelony.Samples.Avalonia.Tests;
 
-/// <summary>Verifies that a screen reader and a drive tool can tell the menu items of the window apart, by the caption without its access key.</summary>
+/// <summary>
+/// Verifies that a screen reader and a drive tool can tell the menu items of the window apart, by the caption without its access key.
+/// </summary>
 [TestClass]
 public sealed class SampleWindowMenuTests
 {

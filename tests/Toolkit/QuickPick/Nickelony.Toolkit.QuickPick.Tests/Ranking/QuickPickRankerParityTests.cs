@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Nickelony.Toolkit.QuickPick.Tests;
 
 /// <summary>
@@ -257,7 +259,7 @@ public sealed class QuickPickRankerParityTests
 	{
 		QuickPickItem[] items =
 		[
-			.. corpus.Select(item => new QuickPickItem(item.Index.ToString(), item.Label)
+			.. corpus.Select(item => new QuickPickItem(item.Index.ToString(CultureInfo.InvariantCulture), item.Label)
 			{
 				Description = string.IsNullOrEmpty(item.Description) ? null : item.Description,
 			}),
@@ -275,7 +277,11 @@ public sealed class QuickPickRankerParityTests
 		return
 		[
 			.. rows.Where(row => row.Item is not null)
-				.Select(row => corpus[int.Parse(row.Item!.Key)].Label + "|" + corpus[int.Parse(row.Item!.Key)].Description),
+				.Select(row =>
+				{
+					FuzzyScorerTestHelpers.Item entry =corpus[int.Parse(row.Item!.Key, CultureInfo.InvariantCulture)];
+					return entry.Label + "|" + entry.Description;
+				}),
 		];
 	}
 

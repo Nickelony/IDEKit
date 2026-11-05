@@ -1,6 +1,6 @@
 using System.IO;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.KeyBindings;
 
 #if AVALONIAEDIT
@@ -30,6 +30,7 @@ public sealed class SampleWindowTests
 			async window =>
 			{
 				SamplePane pane = window.Workbench.LuaPane();
+
 				pane.Editor.Text = "pri";
 				pane.Editor.CaretOffset = 3;
 
@@ -129,6 +130,7 @@ public sealed class SampleWindowTests
 			async window =>
 			{
 				SamplePane pane = window.Workbench.LuaPane();
+
 				pane.Editor.Text = "string.format(";
 				pane.Editor.CaretOffset = pane.Editor.Text.Length;
 
@@ -153,6 +155,7 @@ public sealed class SampleWindowTests
 			async window =>
 			{
 				SamplePane pane = window.Workbench.LuaPane();
+
 				pane.Editor.Text = "print(1)   ";
 				pane.Editor.CaretOffset = 3;
 
@@ -196,6 +199,7 @@ public sealed class SampleWindowTests
 			window =>
 			{
 				SamplePane pane = window.Workbench.LuaPane();
+
 				pane.Editor.Text = "print(1)   \nprint(2)  ";
 				window.Workbench.Tabs.ActivePane = pane;
 
@@ -511,6 +515,7 @@ public sealed class SampleWindowTests
 			async window =>
 			{
 				SamplePane pane = window.Workbench.LuaPane();
+
 				pane.Editor.Text = "local total = 1\nprint(total)";
 				pane.Editor.CaretOffset = "local to".Length;
 

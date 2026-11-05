@@ -22,9 +22,9 @@ public sealed class SequentialSubscriberSetTests
 		int invocationCount = 0;
 
 		var subscribers = new SequentialDiagnosticsSubscriberSet<Action<PublishDiagnosticsParams>>(
-			(handler, parameters) => handler(parameters),
-			_ => { },
-			ServerMessageTestHelpers.DocumentKeyComparer,
+			invokeHandler: (handler, parameters) => handler(parameters),
+			logHandlerFailure: _ => { },
+			documentKeyComparer: ServerMessageTestHelpers.DocumentKeyComparer,
 
 			testHooks: new LanguageServerClientTestHooks
 			{

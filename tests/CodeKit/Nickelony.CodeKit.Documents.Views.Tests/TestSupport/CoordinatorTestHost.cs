@@ -1,10 +1,10 @@
 using System.Collections.Concurrent;
-using Nickelony.CodeKit.Documents.Failures;
-using Nickelony.Toolkit.LocalPaths;
-using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Views.Coordination;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
@@ -14,7 +14,11 @@ namespace Nickelony.CodeKit.Documents.Views.Tests;
 // single-threaded pump that runs actions on its own thread.
 internal sealed class CoordinatorTestHost : IAsyncDisposable
 {
-	private static readonly DocumentOpenOptions OpenOptions = new() { NoBomEncodings = [TextEncoding.Utf8], NewFileFormat = TestSnapshots.FileFormat };
+	private static readonly DocumentOpenOptions OpenOptions = new()
+	{
+		NoBomEncodings = [TextEncoding.Utf8],
+		NewFileFormat = TestSnapshots.FileFormat,
+	};
 
 	private readonly TemporaryDirectory _tempDirectory;
 	private readonly BlockingCollection<(Action Action, TaskCompletionSource Completion)>? _pumpQueue;
@@ -35,6 +39,7 @@ internal sealed class CoordinatorTestHost : IAsyncDisposable
 		_tempDirectory = new TemporaryDirectory();
 		DirectoryPath = _tempDirectory.Path;
 		DocumentPath = Path.Combine(DirectoryPath, "document.txt");
+
 		File.WriteAllText(DocumentPath, "initial");
 		Store = new DocumentStore(fileSystem ?? new LocalDocumentFileSystem(options?.PathComparison), options);
 
@@ -56,6 +61,7 @@ internal sealed class CoordinatorTestHost : IAsyncDisposable
 		{
 			_pumpQueue = [];
 			_pumpThread = new Thread(RunPump) { IsBackground = true, Name = "views-test-pump" };
+
 			_pumpThread.Start();
 			dispatch = RunOnPump;
 		}
@@ -88,8 +94,8 @@ internal sealed class CoordinatorTestHost : IAsyncDisposable
 	public FakeCoordinatorView View { get; }
 
 	/// <summary>
-	/// Whether the fixture's inline dispatcher faults before running an action, so tests can pin how the coordinator reports a delegate
-	/// that violates the contract.
+	/// Whether the fixture's inline dispatcher faults before running an action, so tests can pin how the coordinator reports a delegate that violates
+	/// the contract.
 	/// </summary>
 	public bool FailDispatch { get; set; }
 
@@ -119,9 +125,8 @@ internal sealed class CoordinatorTestHost : IAsyncDisposable
 	}
 
 	/// <summary>
-	/// Starts an open of a competing view from the fixture view's delete-lease callback, which is the window between the coordinator's
-	/// view capture and the store operation. The returned task completes when the attach finished; an operation that reached its store call
-	/// always triggered it.
+	/// Starts an open of a competing view from the fixture view's delete-lease callback, which is the window between the coordinator's view capture
+	/// and the store operation. The returned task completes when the attach finished; an operation that reached its store call always triggered it.
 	/// </summary>
 	public Task<DocumentViewCoordinatorOpenResult> AttachViewDuringDeleteLease(FakeCoordinatorView view)
 	{
@@ -217,6 +222,7 @@ internal sealed class CoordinatorTestHost : IAsyncDisposable
 	{
 		TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
 		_pumpQueue!.Add((action, completion));
+
 		return completion.Task;
 	}
 

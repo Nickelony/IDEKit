@@ -1,6 +1,6 @@
+using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.CodeKit.Text.Identifiers;
-using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
@@ -120,12 +120,16 @@ public sealed class DiagnosticsSourceTests
 			{
 				ServerOutput = ServerOutputOptions.Default with { MaxLoggedTextCharacters = 20 },
 			},
+
 			logger: logger
 		);
 
 		DiagnosticsSource source = CreateSource(fixture);
 
-		source.HandlePublished(sender: null, new DiagnosticsPublishedEventArgs(new PublishDiagnosticsParams("untitled:" + new string('u', 300), 1, [])));
+		source.HandlePublished(
+			sender: null,
+			new DiagnosticsPublishedEventArgs(new PublishDiagnosticsParams("untitled:" + new string('u', 300), 1, []))
+		);
 
 		string log = Assert.ContainsSingle(logger.Logs);
 

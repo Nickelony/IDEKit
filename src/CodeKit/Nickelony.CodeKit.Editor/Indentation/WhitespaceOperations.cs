@@ -26,6 +26,7 @@ public static class WhitespaceOperations
 	public static string ConvertIndentationToTabs(string text, int tabSize)
 	{
 		ArgumentNullException.ThrowIfNull(text);
+
 		LeadingIndentation.ValidateSize(tabSize);
 
 		return TransformLines(text, kind: LineConversionKind.IndentationToTabs, size: tabSize, newSize: 0);
@@ -47,6 +48,7 @@ public static class WhitespaceOperations
 	public static string ConvertIndentationToSpaces(string text, int tabSize)
 	{
 		ArgumentNullException.ThrowIfNull(text);
+
 		LeadingIndentation.ValidateSize(tabSize);
 
 		return TransformLines(text, kind: LineConversionKind.IndentationToSpaces, size: tabSize, newSize: 0);
@@ -92,6 +94,7 @@ public static class WhitespaceOperations
 	public static string ExpandTabs(string text, int tabSize)
 	{
 		ArgumentNullException.ThrowIfNull(text);
+
 		LeadingIndentation.ValidateSize(tabSize);
 
 		return TransformLines(text, kind: LineConversionKind.AllTabsToSpaces, size: tabSize, newSize: 0);

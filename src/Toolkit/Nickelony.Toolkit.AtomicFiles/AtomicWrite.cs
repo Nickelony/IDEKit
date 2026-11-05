@@ -5,9 +5,9 @@ public enum AtomicWriteMode
 {
 	/// <summary>Replaces the destination when a file exists there and creates it otherwise.</summary>
 	/// <remarks>
-	/// The choice is made from an existence probe. A destination that another writer created or deleted between the probe and the publish fails
-	/// the picked operation. The writer then runs the <see cref="AtomicWriteOptions.Precondition"/> again, so a check that compares the
-	/// destination with what the caller read sees that change, and picks the other operation once. A precondition that declines ends the write
+	/// The choice is made from an existence probe. A destination that another writer created or deleted between the probe and the publish
+	/// fails the picked operation. The writer then runs the <see cref="AtomicWriteOptions.Precondition"/> again, so a check that compares
+	/// the destination with what the caller read sees that change, and picks the other operation once. A precondition that declines ends the write
 	/// as <see cref="AtomicWriteOutcome.Rejected"/> with the destination as the other writer left it.
 	/// </remarks>
 	ReplaceOrCreate = 0,
@@ -29,7 +29,9 @@ public sealed record AtomicWriteOptions
 
 	/// <summary>What the writer expects to find at the destination.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is not a member of <see cref="AtomicWriteMode"/>.</exception>
-	/// <remarks>The default is <see cref="AtomicWriteMode.ReplaceOrCreate"/>.</remarks>
+	/// <remarks>
+	/// The default is <see cref="AtomicWriteMode.ReplaceOrCreate"/>.
+	/// </remarks>
 	public AtomicWriteMode Mode
 	{
 		get => _mode;
@@ -41,12 +43,11 @@ public sealed record AtomicWriteOptions
 	/// <see langword="null"/> publishes without a check.
 	/// </summary>
 	/// <remarks>
-	/// The writer calls it once the content is staged, again before each retry of a publish that met a sharing or lock violation, and again
-	/// before the second pick of <see cref="AtomicWriteMode.ReplaceOrCreate"/> after a change at the destination. A rejection
-	/// ends the write as <see cref="AtomicWriteOutcome.Rejected"/> with the destination untouched, so a caller whose own record of the
-	/// destination went stale never overwrites a change it has not seen. An <see cref="IOException"/> or an
-	/// <see cref="UnauthorizedAccessException"/> that it throws ends the write as <see cref="AtomicWriteOutcome.Failed"/>, and any other exception
-	/// propagates after the staged file is removed.
+	/// The writer calls it once the content is staged, again before each retry of a publish that met a sharing or lock violation,
+	/// and again before the second pick of <see cref="AtomicWriteMode.ReplaceOrCreate"/> after a change at the destination. A rejection ends
+	/// the write as <see cref="AtomicWriteOutcome.Rejected"/> with the destination untouched, so a caller whose own record of the destination went
+	/// stale never overwrites a change it has not seen. An <see cref="IOException"/> or an <see cref="UnauthorizedAccessException"/> that it throws
+	/// ends the write as <see cref="AtomicWriteOutcome.Failed"/>, and any other exception propagates after the staged file is removed.
 	/// </remarks>
 	public Func<CancellationToken, Task<bool>>? Precondition { get; init; }
 }
@@ -66,9 +67,7 @@ public enum AtomicWriteOutcome
 	/// <summary>The token was canceled before the destination was touched.</summary>
 	Canceled,
 
-	/// <summary>
-	/// The write did not take effect, so the destination holds the content it held before, or nothing when it did not exist.
-	/// </summary>
+	/// <summary>The write did not take effect, so the destination holds the content it held before, or nothing when it did not exist.</summary>
 	Failed,
 
 	/// <summary>
@@ -79,9 +78,11 @@ public enum AtomicWriteOutcome
 
 /// <summary>Contains the outcome of an atomic write.</summary>
 /// <param name="Outcome">How the write ended.</param>
-/// <param name="Exception">The error that ended a <see cref="AtomicWriteOutcome.Failed"/> or <see cref="AtomicWriteOutcome.PublishStateUnknown"/> write.</param>
+/// <param name="Exception">
+/// The error that ended a <see cref="AtomicWriteOutcome.Failed"/> or <see cref="AtomicWriteOutcome.PublishStateUnknown"/> write.
+/// </param>
 /// <param name="StagedFilePath">
-/// The path of the staged file that holds the only copy of the new content, when the writer kept it because the replace removed the old file and
-/// the move into place failed; otherwise, <see langword="null"/>.
+/// The path of the staged file that holds the only copy of the new content, when the writer kept it because the replace removed the old file
+/// and the move into place failed; otherwise, <see langword="null"/>.
 /// </param>
 public sealed record AtomicWriteResult(AtomicWriteOutcome Outcome, Exception? Exception = null, string? StagedFilePath = null);

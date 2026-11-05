@@ -4,8 +4,8 @@ namespace Nickelony.CodeKit.Documents.Views;
 
 /// <summary>Lists the stable failure codes produced by view-coordinator operations and by the views they reach.</summary>
 /// <remarks>
-/// A <see cref="DocumentOperationFailure.Code"/> on a coordinator result carries one of these values for a failure the coordinator
-/// or an attached view produced, such as <see cref="DocumentTextViewBase"/>. store failures keep the codes listed
+/// A <see cref="DocumentOperationFailure.Code"/> on a coordinator result carries one of these values
+/// for a failure the coordinator or an attached view produced, such as <see cref="DocumentTextViewBase"/>. store failures keep the codes listed
 /// by <see cref="DocumentOperationFailureCodes"/> and pass through the coordinator unchanged, so each slice owns its vocabulary and a host matches
 /// a failure against the list of the slice it called.
 /// </remarks>
@@ -23,9 +23,7 @@ public static class DocumentViewOperationFailureCodes
 	/// <summary>A view could not acknowledge an applied mutation.</summary>
 	public const string ViewAcknowledgeFailed = "ViewAcknowledgeFailed";
 
-	/// <summary>
-	/// A replacement published through <see cref="IDocumentView.ApplyRequested"/> could not be applied to the document.
-	/// </summary>
+	/// <summary>A replacement published through <see cref="IDocumentView.ApplyRequested"/> could not be applied to the document.</summary>
 	public const string ViewApplyFailed = "ViewApplyFailed";
 
 	/// <summary>A view threw while it was asked to publish its pending edits.</summary>

@@ -9,7 +9,7 @@ public sealed partial class MirroredDocumentTrackerTests
 
 		var tracker = new MirroredDocumentTracker();
 
-		Assert.AreEqual(1, tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open, hostVersion: 10)?.Document.Version);
+		Assert.AreEqual(1, tracker.Synchronize(filePath, content: "return 1", leases: DocumentLeaseKinds.Open, hostVersion: 10)?.Document.Version);
 		Assert.AreEqual(2, tracker.Synchronize(filePath, "return 2", hostVersion: 11)?.Document.Version);
 		Assert.AreEqual(3, tracker.Synchronize(filePath, "return 3", hostVersion: 12)?.Document.Version);
 
@@ -25,7 +25,7 @@ public sealed partial class MirroredDocumentTrackerTests
 
 		var tracker = new MirroredDocumentTracker();
 
-		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open, hostVersion: 10);
+		tracker.Synchronize(filePath, content: "return 1", leases: DocumentLeaseKinds.Open, hostVersion: 10);
 
 		// A request carries the text of the editor, which the host has not numbered.
 		Assert.AreEqual(2, tracker.Synchronize(filePath, "return 2")?.Document.Version);
@@ -43,7 +43,7 @@ public sealed partial class MirroredDocumentTrackerTests
 
 		Assert.IsNull(tracker.GetHostVersion(filePath, version: 1));
 
-		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open, hostVersion: 10);
+		tracker.Synchronize(filePath, content: "return 1", leases: DocumentLeaseKinds.Open, hostVersion: 10);
 
 		Assert.IsNull(tracker.GetHostVersion(filePath, version: 7));
 	}
@@ -55,7 +55,7 @@ public sealed partial class MirroredDocumentTrackerTests
 
 		var tracker = new MirroredDocumentTracker();
 
-		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open, hostVersion: 10);
+		tracker.Synchronize(filePath, content: "return 1", leases: DocumentLeaseKinds.Open, hostVersion: 10);
 
 		// The editor text reached the server through a request, and the host's own update of the same text follows it.
 		Assert.AreEqual(2, tracker.Synchronize(filePath, "return 2")?.Document.Version);
@@ -73,8 +73,11 @@ public sealed partial class MirroredDocumentTrackerTests
 
 		var tracker = new MirroredDocumentTracker();
 
-		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open, hostVersion: 10);
-		Assert.IsNull(tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Request, requestLease: new DocumentRequestLease()));
+		tracker.Synchronize(filePath, content: "return 1", leases: DocumentLeaseKinds.Open, hostVersion: 10);
+
+		Assert.IsNull(
+			tracker.Synchronize(filePath, content: "return 1", leases: DocumentLeaseKinds.Request, requestLease: new DocumentRequestLease())
+		);
 
 		Assert.AreEqual(10L, tracker.GetHostVersion(filePath, version: 1));
 	}
@@ -86,7 +89,7 @@ public sealed partial class MirroredDocumentTrackerTests
 
 		var tracker = new MirroredDocumentTracker();
 
-		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open, hostVersion: 10);
+		tracker.Synchronize(filePath, content: "return 1", leases: DocumentLeaseKinds.Open, hostVersion: 10);
 		tracker.PrepareForRestart();
 
 		DocumentSynchronizationDirective? reopened = tracker.ReopenAfterRestart(filePath);
@@ -103,7 +106,7 @@ public sealed partial class MirroredDocumentTrackerTests
 
 		var tracker = new MirroredDocumentTracker();
 
-		tracker.Synchronize(filePath, "return 1", leases: DocumentLeaseKinds.Open, hostVersion: 10);
+		tracker.Synchronize(filePath, content: "return 1", leases: DocumentLeaseKinds.Open, hostVersion: 10);
 		Assert.IsTrue(tracker.InvalidateServerSynchronization(filePath));
 
 		DocumentSynchronizationDirective? reopened = tracker.Synchronize(filePath, "return 2", hostVersion: 11);
@@ -121,9 +124,12 @@ public sealed partial class MirroredDocumentTrackerTests
 
 		var tracker = new MirroredDocumentTracker();
 
-		tracker.Synchronize(oldPath, "return 1", leases: DocumentLeaseKinds.Open, hostVersion: 10);
+		tracker.Synchronize(filePath: oldPath, content: "return 1", leases: DocumentLeaseKinds.Open, hostVersion: 10);
 
-		Assert.AreEqual(MirroredDocumentRenameOutcome.Renamed, tracker.Rename(oldPath, newPath, "return 2", hostVersion: 11).Outcome);
+		Assert.AreEqual(
+			MirroredDocumentRenameOutcome.Renamed,
+			tracker.Rename(oldFilePath: oldPath, newFilePath: newPath, content: "return 2", hostVersion: 11).Outcome
+		);
 
 		Assert.AreEqual(10L, tracker.GetHostVersion(newPath, version: 1));
 		Assert.AreEqual(11L, tracker.GetHostVersion(newPath, version: 2));
@@ -137,9 +143,12 @@ public sealed partial class MirroredDocumentTrackerTests
 
 		var tracker = new MirroredDocumentTracker();
 
-		tracker.Synchronize(oldPath, "return 1", leases: DocumentLeaseKinds.Open, hostVersion: 10);
+		tracker.Synchronize(filePath: oldPath, content: "return 1", leases: DocumentLeaseKinds.Open, hostVersion: 10);
 
-		Assert.AreEqual(MirroredDocumentRenameOutcome.Renamed, tracker.Rename(oldPath, newPath, "return 1", hostVersion: 11).Outcome);
+		Assert.AreEqual(
+			MirroredDocumentRenameOutcome.Renamed,
+			tracker.Rename(oldFilePath: oldPath, newFilePath: newPath, content: "return 1", hostVersion: 11).Outcome
+		);
 
 		Assert.AreEqual(1, tracker.GetDocumentSnapshot(newPath)?.Version);
 		Assert.AreEqual(11L, tracker.GetHostVersion(newPath, version: 1));

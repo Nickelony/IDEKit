@@ -60,7 +60,7 @@ internal sealed class ClientRpcTarget
 		if (!_canAcceptServerMessagesForGeneration(_connectionGeneration))
 			return new JsonElement?[(parameters.Items ?? []).Length];
 
-		return ConfigurationResponseBuilder.Build(parameters, _settingsSnapshotCache, _logger, DescribeLoggedText);
+		return ConfigurationResponseBuilder.Build(parameters, settings: _settingsSnapshotCache, logger: _logger, describeSection: DescribeLoggedText);
 	}
 
 	/// <summary>Returns the workspace folders advertised to the language server.</summary>

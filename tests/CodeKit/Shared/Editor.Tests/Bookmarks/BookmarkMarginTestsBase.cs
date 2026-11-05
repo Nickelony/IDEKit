@@ -16,13 +16,13 @@ using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
+using Nickelony.CodeKit.Editor.Bookmarks;
 using Nickelony.CodeKit.Editor.Wpf.Bookmarks;
 using Nickelony.CodeKit.Editor.Wpf.LineStatus;
-using Nickelony.CodeKit.Editor.Bookmarks;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>The shared <see cref="BookmarkMargin"/> scenarios that run identically across the editor bindings.</summary>
 /// <remarks>
@@ -425,7 +425,6 @@ public abstract class BookmarkMarginTestsBase : LineStatusMarginContractTestsBas
 	protected static BookmarkMargin CreateMargin(TextDocument document)
 	{
 		var tracker = new BookmarkTracker(() => document);
-
 		return new BookmarkMargin(tracker, tracker);
 	}
 

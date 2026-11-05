@@ -18,11 +18,7 @@ public sealed class KeyBindingDispatcherChainTests
 	private static KeyBindingService CreateSingleStrokeOwnerService(KeyCode key)
 	{
 		var catalog = new KeyBindingCatalog([
-			new KeyBindingDescriptor(
-				TestCommand.Build,
-				KeyBindingRemappingPolicy.Remappable,
-				new KeyStroke(key, KeyModifiers.Control)
-			),
+			new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, new KeyStroke(key, KeyModifiers.Control)),
 		]);
 
 		return CreateService(catalog: catalog);
@@ -50,9 +46,7 @@ public sealed class KeyBindingDispatcherChainTests
 	[TestMethod]
 	public void Chain_ContextThatCannotRunFallsThroughToTheNext()
 	{
-		(KeyBindingDispatcher editorDispatcher, List<string> editorRan, List<string> editorChecked) = CreateDispatcher(
-			canRun: _ => false
-		);
+		(KeyBindingDispatcher editorDispatcher, List<string> editorRan, List<string> editorChecked) = CreateDispatcher(canRun: _ => false);
 
 		(KeyBindingDispatcher globalDispatcher, List<string> globalRan, List<string> _) = CreateDispatcher();
 
@@ -73,14 +67,9 @@ public sealed class KeyBindingDispatcherChainTests
 	{
 		// The editor context owns a Control+K chord that cannot run, so its first stroke is not consumed and the
 		// global context runs its own Control+K binding.
-		(KeyBindingDispatcher editorDispatcher, List<string> editorRan, List<string> _) = CreateDispatcher(
-			CreateChordService(),
-			canRun: _ => false
-		);
+		(KeyBindingDispatcher editorDispatcher, List<string> editorRan, List<string> _) = CreateDispatcher(CreateChordService(), canRun: _ => false);
 
-		(KeyBindingDispatcher globalDispatcher, List<string> globalRan, List<string> _) = CreateDispatcher(
-			CreateSingleStrokeOwnerService(KeyCode.K)
-		);
+		(KeyBindingDispatcher globalDispatcher, List<string> globalRan, List<string> _) = CreateDispatcher(CreateSingleStrokeOwnerService(KeyCode.K));
 
 		var chain = new KeyBindingDispatcherChain([editorDispatcher, globalDispatcher]);
 
@@ -96,9 +85,7 @@ public sealed class KeyBindingDispatcherChainTests
 	{
 		(KeyBindingDispatcher editorDispatcher, List<string> _, List<string> _) = CreateDispatcher(CreateChordService());
 
-		(KeyBindingDispatcher globalDispatcher, List<string> globalRan, List<string> _) = CreateDispatcher(
-			CreateSingleStrokeOwnerService(KeyCode.K)
-		);
+		(KeyBindingDispatcher globalDispatcher, List<string> globalRan, List<string> _) = CreateDispatcher(CreateSingleStrokeOwnerService(KeyCode.K));
 
 		var chain = new KeyBindingDispatcherChain([editorDispatcher, globalDispatcher]);
 
@@ -139,9 +126,7 @@ public sealed class KeyBindingDispatcherChainTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => new KeyBindingDispatcherChain(null!));
 
 		// The null element is rejected when the chain is built, so no stroke can reach a dispatcher of a malformed chain.
-		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new KeyBindingDispatcherChain([dispatcher, null!])
-		);
+		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() => new KeyBindingDispatcherChain([dispatcher, null!]));
 
 		Assert.AreEqual("dispatchers[1]", exception.ParamName);
 		Assert.IsEmpty(ran);
@@ -167,13 +152,9 @@ public sealed class KeyBindingDispatcherChainTests
 		// The global context outranks the editor context and binds Control+S on its own, while the editor
 		// context owns the chord. Starting the chord in the lower-priority context must still keep its
 		// continuation away from the higher-priority one.
-		(KeyBindingDispatcher globalDispatcher, List<string> globalRan, List<string> _) = CreateDispatcher(
-			CreateSingleStrokeOwnerService(KeyCode.S)
-		);
+		(KeyBindingDispatcher globalDispatcher, List<string> globalRan, List<string> _) = CreateDispatcher(CreateSingleStrokeOwnerService(KeyCode.S));
 
-		(KeyBindingDispatcher editorDispatcher, List<string> editorRan, List<string> _) = CreateDispatcher(
-			CreateChordService()
-		);
+		(KeyBindingDispatcher editorDispatcher, List<string> editorRan, List<string> _) = CreateDispatcher(CreateChordService());
 
 		var chain = new KeyBindingDispatcherChain([globalDispatcher, editorDispatcher]);
 
@@ -188,9 +169,7 @@ public sealed class KeyBindingDispatcherChainTests
 	[TestMethod]
 	public void Chain_PendingChord_IsTheChordOfTheDispatcherThatHoldsOneAndDefaultOtherwise()
 	{
-		(KeyBindingDispatcher globalDispatcher, List<string> _, List<string> _) = CreateDispatcher(
-			CreateSingleStrokeOwnerService(KeyCode.S)
-		);
+		(KeyBindingDispatcher globalDispatcher, List<string> _, List<string> _) = CreateDispatcher(CreateSingleStrokeOwnerService(KeyCode.S));
 
 		(KeyBindingDispatcher editorDispatcher, List<string> _, List<string> _) = CreateDispatcher(CreateChordService());
 
@@ -212,13 +191,9 @@ public sealed class KeyBindingDispatcherChainTests
 	[TestMethod]
 	public void Chain_ReportsAndCancelsTheChordOfAnyOfItsDispatchers()
 	{
-		(KeyBindingDispatcher globalDispatcher, List<string> _, List<string> _) = CreateDispatcher(
-			CreateSingleStrokeOwnerService(KeyCode.S)
-		);
+		(KeyBindingDispatcher globalDispatcher, List<string> _, List<string> _) = CreateDispatcher(CreateSingleStrokeOwnerService(KeyCode.S));
 
-		(KeyBindingDispatcher editorDispatcher, List<string> editorRan, List<string> _) = CreateDispatcher(
-			CreateChordService()
-		);
+		(KeyBindingDispatcher editorDispatcher, List<string> editorRan, List<string> _) = CreateDispatcher(CreateChordService());
 
 		var chain = new KeyBindingDispatcherChain([globalDispatcher, editorDispatcher]);
 		Assert.IsFalse(chain.HasPendingChord);
@@ -241,13 +216,9 @@ public sealed class KeyBindingDispatcherChainTests
 	{
 		// The higher-priority context binds Control+Q, so it would happily run its own command if a wrong
 		// stroke ended the chord: it must not be offered the stroke at all.
-		(KeyBindingDispatcher globalDispatcher, List<string> globalRan, List<string> _) = CreateDispatcher(
-			CreateSingleStrokeOwnerService(KeyCode.Q)
-		);
+		(KeyBindingDispatcher globalDispatcher, List<string> globalRan, List<string> _) = CreateDispatcher(CreateSingleStrokeOwnerService(KeyCode.Q));
 
-		(KeyBindingDispatcher editorDispatcher, List<string> editorRan, List<string> _) = CreateDispatcher(
-			CreateChordService()
-		);
+		(KeyBindingDispatcher editorDispatcher, List<string> editorRan, List<string> _) = CreateDispatcher(CreateChordService());
 
 		var chain = new KeyBindingDispatcherChain([globalDispatcher, editorDispatcher]);
 
@@ -272,9 +243,7 @@ public sealed class KeyBindingDispatcherChainTests
 			CreateContextSingleStrokeService(KeyCode.S, TextureContext)
 		);
 
-		(KeyBindingDispatcher editorDispatcher, List<string> editorRan, List<string> _) = CreateDispatcher(
-			CreateModeChordService()
-		);
+		(KeyBindingDispatcher editorDispatcher, List<string> editorRan, List<string> _) = CreateDispatcher(CreateModeChordService());
 
 		var chain = new KeyBindingDispatcherChain([globalDispatcher, editorDispatcher]);
 
@@ -317,9 +286,7 @@ public sealed class KeyBindingDispatcherChainTests
 	[TestMethod]
 	public void Chain_PendingUnderAnInactiveContext_IsCanceledAndTheActiveContextReceives()
 	{
-		(KeyBindingDispatcher inactive, List<string> inactiveRan, List<string> _) = CreateDispatcher(
-			CreateChordService()
-		);
+		(KeyBindingDispatcher inactive, List<string> inactiveRan, List<string> _) = CreateDispatcher(CreateChordService());
 
 		(KeyBindingDispatcher active, List<string> activeRan, List<string> _) = CreateDispatcher(CreateChordService());
 

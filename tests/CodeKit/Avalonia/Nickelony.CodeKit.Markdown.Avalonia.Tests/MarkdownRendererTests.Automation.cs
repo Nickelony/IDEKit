@@ -22,7 +22,6 @@ public sealed partial class MarkdownRendererTests
 	public void CreateContent_LinkWithEmphasisAndCode_IsNamedByTheWholeText()
 	{
 		MarkdownLinkElement link = GetLinkElement(MarkdownRenderer.CreateContent("[the **bold** and _italic_ `code` link](https://example.com)"));
-
 		Assert.AreEqual("the bold and italic code link", ControlAutomationPeer.CreatePeerForElement(link).GetName());
 	}
 

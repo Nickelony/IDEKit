@@ -19,6 +19,7 @@ internal sealed class RecordingLanguageServerTransport : ILanguageServerTranspor
 	{
 		Interlocked.Increment(ref _connectCount);
 		LastRequest = request;
+
 		return _connect(request, cancellationToken);
 	}
 }

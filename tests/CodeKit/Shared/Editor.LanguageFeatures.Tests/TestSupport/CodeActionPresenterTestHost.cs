@@ -14,13 +14,13 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
 using Microsoft.Extensions.Logging;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>
 /// Hosts a code-action controller and presenter over a test editor shown in a host window and records every hook call, so the presenter and margin

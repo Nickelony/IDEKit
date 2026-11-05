@@ -1,6 +1,8 @@
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>Renames the tracked record of a document to a new path and its server copy with it, through an exclusive operation on both paths.</summary>
+/// <summary>
+/// Renames the tracked record of a document to a new path and its server copy with it, through an exclusive operation on both paths.
+/// </summary>
 /// <remarks>
 /// A rename cancels the update queued for the vacated path, announces both identities as invalidated, and renames a close deferred by a request lease
 /// with the document. A server copy that was open is closed under the old identity and opened under the new one when a server session is running.

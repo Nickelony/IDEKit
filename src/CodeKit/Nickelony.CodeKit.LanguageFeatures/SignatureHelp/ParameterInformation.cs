@@ -1,5 +1,5 @@
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Markup;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 

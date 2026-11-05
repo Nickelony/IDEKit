@@ -4,6 +4,7 @@ namespace Nickelony.Lsp.Client.Tests;
 internal sealed class GatedForwardingWriteStream : Stream
 {
 	private readonly Stream _inner;
+
 	private readonly TaskCompletionSource<bool> _writeStarted = new(TaskCreationOptions.RunContinuationsAsynchronously);
 	private readonly TaskCompletionSource<bool> _release = new(TaskCreationOptions.RunContinuationsAsynchronously);
 

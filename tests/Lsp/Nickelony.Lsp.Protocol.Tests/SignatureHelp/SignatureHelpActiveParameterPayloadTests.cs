@@ -23,7 +23,7 @@ public sealed class SignatureHelpActiveParameterPayloadTests
 	[TestMethod]
 	public void FromIndex_KeepsTheIndexAsGiven()
 	{
-		SignatureHelpActiveParameterPayload index = SignatureHelpActiveParameterPayload.FromIndex(-1);
+		var index = SignatureHelpActiveParameterPayload.FromIndex(-1);
 
 		Assert.IsFalse(index.IsAbsent);
 		Assert.IsFalse(index.IsNull);
@@ -53,6 +53,7 @@ public sealed class SignatureHelpActiveParameterPayloadTests
 	public void Deserialize_AValueThatIsNoIndexAndNoNull_ReadsAsAbsentAndLogsAWarning(string json)
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
+
 		var converter = new SignatureHelpPayloadJsonConverter(logger.CreateLogger<SignatureHelpPayloadJsonConverter>());
 		var options = new JsonSerializerOptions { Converters = { converter } };
 
@@ -90,7 +91,11 @@ public sealed class SignatureHelpActiveParameterPayloadTests
 	public void Serialize_WritesAnAbsentValueAsNoMember_NullAsAJsonNull_AndAnIndexAsANumber()
 	{
 		Assert.AreEqual("{}", JsonSerializer.Serialize(new SignatureHelpPayload()));
-		Assert.AreEqual("""{"activeParameter":null}""", JsonSerializer.Serialize(new SignatureHelpPayload { ActiveParameter = SignatureHelpActiveParameterPayload.Null }));
+
+		Assert.AreEqual(
+			"""{"activeParameter":null}""",
+			JsonSerializer.Serialize(new SignatureHelpPayload { ActiveParameter = SignatureHelpActiveParameterPayload.Null })
+		);
 
 		Assert.AreEqual(
 			"""{"activeParameter":2}""",

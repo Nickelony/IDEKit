@@ -16,7 +16,6 @@ public sealed class LspMethodNamesTests
 			(LspMethodNames.Initialized, "initialized"),
 			(LspMethodNames.Shutdown, "shutdown"),
 			(LspMethodNames.Exit, "exit"),
-
 			// Server-to-client notifications and requests
 			(LspMethodNames.PublishDiagnostics, "textDocument/publishDiagnostics"),
 			(LspMethodNames.Configuration, "workspace/configuration"),
@@ -33,7 +32,6 @@ public sealed class LspMethodNamesTests
 			(LspMethodNames.TelemetryEvent, "telemetry/event"),
 			(LspMethodNames.Progress, "$/progress"),
 			(LspMethodNames.Hello, "$/hello"),
-
 			// Client-to-server notifications
 			(LspMethodNames.DidOpen, "textDocument/didOpen"),
 			(LspMethodNames.DidChange, "textDocument/didChange"),
@@ -41,7 +39,6 @@ public sealed class LspMethodNamesTests
 			(LspMethodNames.DidSave, "textDocument/didSave"),
 			(LspMethodNames.DidChangeConfiguration, "workspace/didChangeConfiguration"),
 			(LspMethodNames.DidChangeWatchedFiles, "workspace/didChangeWatchedFiles"),
-
 			// Client-to-server requests
 			(LspMethodNames.Completion, "textDocument/completion"),
 			(LspMethodNames.CompletionResolve, "completionItem/resolve"),

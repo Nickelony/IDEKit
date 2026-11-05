@@ -6,8 +6,8 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using AvaloniaEdit;
-using Nickelony.CodeKit.Text.Validation;
 using Nickelony.CodeKit.Markdown;
+using Nickelony.CodeKit.Text.Validation;
 
 namespace Nickelony.CodeKit.Markdown.Avalonia;
 

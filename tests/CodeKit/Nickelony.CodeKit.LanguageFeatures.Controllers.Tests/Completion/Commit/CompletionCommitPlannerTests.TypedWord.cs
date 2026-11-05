@@ -1,6 +1,6 @@
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 

@@ -255,12 +255,14 @@ public sealed class FileUriConversionTests
 
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
-	public void NormalizeLocalPath_OnWindows_ForLocalhostWithUncSupport_ReturnsTheDrivePath() =>
+	public void NormalizeLocalPath_OnWindows_ForLocalhostWithUncSupport_ReturnsTheDrivePath()
+	{
 		Assert.AreEqual(
 			@"c:\a.lua",
 			FileUriConversion.NormalizeLocalPath(new Uri("file://localhost/c:/a.lua"), supportsUncAuthority: true),
 			ignoreCase: true
 		);
+	}
 
 	[TestMethod]
 	[DataRow("file://server/share/a.lua")]

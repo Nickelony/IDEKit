@@ -15,13 +15,14 @@ namespace Nickelony.Lsp.Provider;
 /// Each access takes the next stamp of one counter, so a larger stamp always means a more recent access.
 /// </para>
 /// <para>
-/// The set counts the idle records as they enter, leave and change their leases, so the lease changes of a tracked record go through the set's
-/// lease members and the count stays exact. A trim that finds the count within its limit reads no record.
+/// The set counts the idle records as they enter, leave and change their leases, so the lease changes of a tracked record go through the set's lease
+/// members and the count stays exact. A trim that finds the count within its limit reads no record.
 /// </para>
 /// </remarks>
 internal sealed class TrackedDocumentSet(object syncRoot, LocalPathComparisonPolicy pathComparison)
 {
 	private readonly Dictionary<string, TrackedDocumentState> _documents = new(pathComparison.Comparer);
+
 	private long _nextAccessStamp;
 	private int _idleCount;
 
@@ -194,11 +195,8 @@ internal sealed class TrackedDocumentSet(object syncRoot, LocalPathComparisonPol
 	private void ChangeLeases(TrackedDocumentState state, Action<DocumentLeaseCounts> change)
 	{
 		AssertLockHeld();
-
 		bool wasIdle = state.Leases.IsIdle;
-
 		change(state.Leases);
-
 		bool isIdle = state.Leases.IsIdle;
 
 		if (wasIdle != isIdle)

@@ -169,6 +169,7 @@ public static class TextIncrementalEditCalculator
 	{
 		(int oldStart, int oldEnd) = oldLines.Bounds(oldFirst, oldCount, oldRegion.Length);
 		(int newStart, int newEnd) = newLines.Bounds(newFirst, newCount, newRegion.Length);
+
 		TextIncrementalEdit change = Compute(oldRegion[oldStart..oldEnd], newRegion[newStart..newEnd]);
 
 		if (change.Range.Length == 0 && change.NewText.Length == 0)

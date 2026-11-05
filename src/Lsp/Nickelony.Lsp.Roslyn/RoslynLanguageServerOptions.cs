@@ -7,10 +7,11 @@ namespace Nickelony.Lsp.Roslyn;
 /// and completion items from unimported namespaces are offered.
 /// </para>
 /// <para>
-/// Pass a <see cref="RoslynLanguageServerOptions"/> instance to <see cref="RoslynLanguageServerProfileFactory"/> to override the session
-/// of that profile. The project maximum is applied on the launch command line, carried in the initialization options and caps the projects the profile
-/// asks the server to load on each session start; the folder maximum caps the folders the profile walks to find them; the completion setting is
-/// mirrored into the settings document the provider serves for the server's <c>workspace/configuration</c> requests.
+/// Pass a <see cref="RoslynLanguageServerOptions"/> instance to <see cref="RoslynLanguageServerProfileFactory"/>
+/// to override the session of that profile. The project maximum is applied on the launch command line,
+/// carried in the initialization options and caps the projects the profile asks the server to load on each session start; the folder maximum caps
+/// the folders the profile walks to find them; the completion setting is mirrored into the settings document the provider serves for the server's
+/// <c>workspace/configuration</c> requests.
 /// </para>
 /// </remarks>
 public sealed record RoslynLanguageServerOptions
@@ -62,8 +63,8 @@ public sealed record RoslynLanguageServerOptions
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is zero or negative.</exception>
 	/// <remarks>
-	/// The project maximum counts project files only, so without this cap a tree that holds few of them is walked in full. A walk that stops at the
-	/// cap has found the projects nearest the roots. A root that holds exactly one solution at its top level is not walked.
+	/// The project maximum counts project files only, so without this cap a tree that holds few of them is walked in full. A walk that stops
+	/// at the cap has found the projects nearest the roots. A root that holds exactly one solution at its top level is not walked.
 	/// </remarks>
 	public int? MaxAutoLoadFolders
 	{

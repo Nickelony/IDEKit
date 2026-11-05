@@ -8,7 +8,6 @@ using Nickelony.CodeKit.LanguageFeatures.Avalonia.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.SignatureHelp;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
@@ -19,6 +18,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
@@ -28,13 +28,6 @@ using System.Windows.Input;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.Editor.Wpf.Diagnostics;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.Diagnostics;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
@@ -46,10 +39,17 @@ using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>Constructs the editor subsystems through their public API, so a breaking change fails to compile here.</summary>
 [STATestClass]

@@ -18,7 +18,7 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>Verifies the argument validation of the completion presenter, its presentation options and the completion themes.</summary>
 [STATestClass]
@@ -42,6 +42,7 @@ public sealed class CompletionPresenterValidationTests
 	{
 		// The defaults are pinned so the option values and their XML docs cannot drift apart.
 		CompletionPresentationOptions options = CompletionPresentationOptions.Default;
+
 		Assert.IsTrue(options.AcceptOnCommitCharacters);
 #if !AVALONIAEDIT
 		Assert.AreEqual(TimeSpan.FromMilliseconds(120.0), options.TooltipResolveDelay);
@@ -68,7 +69,7 @@ public sealed class CompletionPresenterValidationTests
 		CompletionPresentationOptions options = CompletionPresentationOptions.Default with { TooltipResolveDelay = TimeSpan.Zero };
 		Assert.AreEqual(TimeSpan.Zero, options.TooltipResolveDelay);
 	}
-#endif
+#endif // !AVALONIAEDIT
 
 	[TestMethod]
 	public void Constructor_MaxWidthBelowMinimumContentWidthPlusChrome_ThrowsArgumentOutOfRangeException()

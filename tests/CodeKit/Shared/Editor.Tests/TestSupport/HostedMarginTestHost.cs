@@ -10,7 +10,7 @@ using ICSharpCode.AvalonEdit;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>
 /// Hosts an editor together with a left margin in a test host window and asserts the layout precondition every margin

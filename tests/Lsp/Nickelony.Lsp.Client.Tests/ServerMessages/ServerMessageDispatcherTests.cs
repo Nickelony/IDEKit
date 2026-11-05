@@ -77,7 +77,7 @@ public sealed class ServerMessageDispatcherTests
 		Assert.AreSequenceEqual(
 			["diagnostics:untitled:First:first, newest", "diagnostics:untitled:Second:second"],
 			[.. callbacks.Events],
-			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+			SequenceOrder.InAnyOrder
 		);
 	}
 

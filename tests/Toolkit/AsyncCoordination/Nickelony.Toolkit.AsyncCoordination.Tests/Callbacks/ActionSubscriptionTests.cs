@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.AsyncCoordination.Tests;
 
-/// <summary>Pins the single-shot contract of the unsubscribe handle: the action runs on the first dispose, from any thread, and never again.</summary>
+/// <summary>
+/// Pins the single-shot contract of the unsubscribe handle: the action runs on the first dispose, from any thread, and never again.
+/// </summary>
 [TestClass]
 public sealed class ActionSubscriptionTests
 {

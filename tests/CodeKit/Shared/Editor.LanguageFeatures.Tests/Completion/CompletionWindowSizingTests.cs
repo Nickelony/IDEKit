@@ -16,13 +16,13 @@ using System.Windows.Media.Imaging;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using ICSharpCode.AvalonEdit.Editing;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 [STATestClass]
 #if !AVALONIAEDIT

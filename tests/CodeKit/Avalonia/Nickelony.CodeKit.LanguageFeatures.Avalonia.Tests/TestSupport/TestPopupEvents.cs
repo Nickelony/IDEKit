@@ -37,6 +37,7 @@ internal static class TestPopupEvents
 		{
 			handledBeforeTheEditor = false;
 			PressEscape(textArea);
+
 			return handledBeforeTheEditor;
 		};
 	}

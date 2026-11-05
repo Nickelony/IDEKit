@@ -1,11 +1,11 @@
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using Nickelony.CodeKit.Text;
-using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
+using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 #if AVALONIAEDIT
 using Avalonia;
 using Avalonia.Controls;
@@ -27,7 +27,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
-#endif
+#endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
 
@@ -181,6 +181,7 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 		set
 		{
 			ArgumentNullException.ThrowIfNull(value);
+
 			_dispatcher.VerifyAccess();
 
 			WindowPresenter.Theme = value;
@@ -213,6 +214,7 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 		{
 			CloseTooltip(completionWindow);
 			WindowPresenter.Close();
+
 			return;
 		}
 
@@ -362,6 +364,7 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 		{
 			ApplyTooltipTheme(completionWindow);
 			ConfigureNonActivatingWindow(completionWindow);
+
 			completionWindow.StartOffset = startOffset;
 			completionWindow.EndOffset = endOffset;
 
@@ -382,6 +385,7 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 
 		SetWindowState(WindowPresenter.IsWindowOpen);
 		ScheduleInitialSelection();
+
 		return true;
 	}
 
@@ -542,6 +546,7 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 	internal void Attach(CompletionController controller, IDisposable subscriptions)
 	{
 		_subscriptions?.Dispose();
+
 		_controller = controller;
 		_subscriptions = subscriptions;
 	}

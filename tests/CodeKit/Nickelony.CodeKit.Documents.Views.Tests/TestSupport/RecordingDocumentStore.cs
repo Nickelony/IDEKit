@@ -33,11 +33,7 @@ internal sealed class RecordingDocumentStore(IDocumentStore inner) : IDocumentSt
 		return inner.TryGetSnapshot(filePath, out snapshot);
 	}
 
-	public Task<DocumentOpenResult> OpenAsync(
-		string? filePath,
-		DocumentOpenOptions options,
-		CancellationToken cancellationToken = default
-	)
+	public Task<DocumentOpenResult> OpenAsync(string? filePath, DocumentOpenOptions options, CancellationToken cancellationToken = default)
 	{
 		Visit(nameof(OpenAsync));
 		return inner.OpenAsync(filePath, options, cancellationToken);

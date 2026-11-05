@@ -61,6 +61,7 @@ internal sealed class FakeTimeProvider : TimeProvider
 		var timer = new FakeTimer(this, callback, state);
 		timer.Change(dueTime, period);
 		_timers.Add(timer);
+
 		return timer;
 	}
 

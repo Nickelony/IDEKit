@@ -1,7 +1,7 @@
 #if AVALONIAEDIT
 using Avalonia.Media;
-using Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens;
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens;
 using FontStretches = Avalonia.Media.FontStretch;
 using FontStyles = Avalonia.Media.FontStyle;
 using FontWeights = Avalonia.Media.FontWeight;
@@ -11,15 +11,15 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 #else
 using System.Windows;
 using System.Windows.Media;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
 using Nickelony.CodeKit.Editor.Wpf.Rendering;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
 using FontStretches = System.Windows.FontStretches;
 using FontStyles = System.Windows.FontStyles;
 using FontWeights = System.Windows.FontWeights;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>
 /// Pins the key of the derived typeface cache: each input of the derivation decides on its own whether an entry is reused, so a typeface derived

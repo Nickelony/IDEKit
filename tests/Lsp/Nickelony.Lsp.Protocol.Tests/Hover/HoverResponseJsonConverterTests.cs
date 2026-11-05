@@ -134,6 +134,7 @@ public sealed class HoverResponseJsonConverterTests
 	{
 		var options = new JsonSerializerOptions();
 		options.Converters.Add(new HoverResponseJsonConverter(logger));
+
 		return JsonSerializer.Deserialize<HoverResponse>(json, options);
 	}
 }

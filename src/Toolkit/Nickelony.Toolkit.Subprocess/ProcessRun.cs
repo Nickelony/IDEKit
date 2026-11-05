@@ -346,8 +346,8 @@ public sealed record ProcessRunResult
 
 	/// <summary>Indicates whether the captured standard output was truncated at the capture bound.</summary>
 	/// <remarks>
-	/// The flag is <see langword="true"/> only when <see cref="StandardOutput"/> is reported and output beyond
-	/// <see cref="ProcessRunnerOptions.MaxCapturedCharactersPerStream"/> was discarded; the reported text then holds at most the bound,
+	/// The flag is <see langword="true"/> only when <see cref="StandardOutput"/> is reported and output
+	/// beyond <see cref="ProcessRunnerOptions.MaxCapturedCharactersPerStream"/> was discarded; the reported text then holds at most the bound,
 	/// and output of exactly the bound length is not truncated.
 	/// </remarks>
 	public bool StandardOutputTruncated { get; init; }

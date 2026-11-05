@@ -1,6 +1,6 @@
 using System.Reflection;
-using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.Views.Coordination;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
@@ -9,9 +9,7 @@ namespace Nickelony.CodeKit.Documents.Views.Tests;
 [TestClass]
 public sealed class DocumentViewCoordinatorResultTests
 {
-	private static readonly DocumentViewSynchronizationResult s_unsynchronized = DocumentViewSynchronizationResult.Unsynchronized([
-		new("view"),
-	]);
+	private static readonly DocumentViewSynchronizationResult s_unsynchronized = DocumentViewSynchronizationResult.Unsynchronized([new("view")]);
 
 	private static readonly DocumentViewSynchronizationResult s_blocked = DocumentViewSynchronizationResult.Blocked([new("view")]);
 
@@ -60,10 +58,7 @@ public sealed class DocumentViewCoordinatorResultTests
 	private static DocumentDirectoryDeleteResult DirectoryDeleteStore =>
 		new(Outcome: DocumentDirectoryDeleteOutcome.Deleted, DirectoryPath: "src", Snapshots: [s_snapshot], Failure: s_failure);
 
-	private static void AssertReachedStoreContract<TStore, TResult>(
-		TStore store,
-		Func<TStore, DocumentViewSynchronizationResult, TResult> fromStore
-	)
+	private static void AssertReachedStoreContract<TStore, TResult>(TStore store, Func<TStore, DocumentViewSynchronizationResult, TResult> fromStore)
 		where TStore : class
 		where TResult : DocumentViewCoordinatorResult<TStore>
 	{
@@ -113,10 +108,7 @@ public sealed class DocumentViewCoordinatorResultTests
 		AssertReachedStoreContract(CommitStore, DocumentViewCoordinatorDocumentResult<DocumentCommitResult>.FromStore);
 		AssertReachedStoreContract(ReloadStore, DocumentViewCoordinatorDocumentResult<DocumentReloadResult>.FromStore);
 
-		AssertReachedStoreContract(
-			ConflictResolutionStore,
-			DocumentViewCoordinatorDocumentResult<DocumentConflictResolutionResult>.FromStore
-		);
+		AssertReachedStoreContract(ConflictResolutionStore, DocumentViewCoordinatorDocumentResult<DocumentConflictResolutionResult>.FromStore);
 
 		AssertReachedStoreContract(DirectoryRenameStore, DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult>.FromStore);
 		AssertReachedStoreContract(DirectoryDeleteStore, DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult>.FromStore);
@@ -211,11 +203,7 @@ public sealed class DocumentViewCoordinatorResultTests
 		{
 			Assert.AreEqual(
 				NullabilityState.NotNull,
-
-				context
-					.Create(type.GetProperty(nameof(DocumentViewCoordinatorUnblockedResult<DocumentMutationResult>.StoreResult))!)
-					.ReadState,
-
+				context.Create(type.GetProperty(nameof(DocumentViewCoordinatorUnblockedResult<DocumentMutationResult>.StoreResult))!).ReadState,
 				type.Name
 			);
 		}
@@ -224,11 +212,7 @@ public sealed class DocumentViewCoordinatorResultTests
 		{
 			Assert.AreEqual(
 				NullabilityState.Nullable,
-
-				context
-					.Create(type.GetProperty(nameof(DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>.StoreResult))!)
-					.ReadState,
-
+				context.Create(type.GetProperty(nameof(DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>.StoreResult))!).ReadState,
 				type.Name
 			);
 		}
@@ -241,10 +225,7 @@ public sealed class DocumentViewCoordinatorResultTests
 		var commit = DocumentViewCoordinatorDocumentResult<DocumentCommitResult>.FromStore(CommitStore, s_unsynchronized);
 		var reload = DocumentViewCoordinatorDocumentResult<DocumentReloadResult>.FromStore(ReloadStore, s_unsynchronized);
 
-		var conflict = DocumentViewCoordinatorDocumentResult<DocumentConflictResolutionResult>.FromStore(
-			ConflictResolutionStore,
-			s_unsynchronized
-		);
+		var conflict = DocumentViewCoordinatorDocumentResult<DocumentConflictResolutionResult>.FromStore(ConflictResolutionStore, s_unsynchronized);
 
 		Assert.AreSame(s_snapshot, delete.StoreResult?.Snapshot);
 		Assert.AreEqual(DocumentDeleteOutcome.Deleted, delete.StoreResult?.Outcome);
@@ -275,15 +256,9 @@ public sealed class DocumentViewCoordinatorResultTests
 	[TestMethod]
 	public void ADirectoryResult_ReportsTheStoreSnapshotsWhenTheStoreWasReachedAndTheSourceSnapshotsWhenBlocked()
 	{
-		var renamed = DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult>.FromStore(
-			DirectoryRenameStore,
-			s_unsynchronized
-		);
+		var renamed = DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult>.FromStore(DirectoryRenameStore, s_unsynchronized);
 
-		var deleted = DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult>.FromStore(
-			DirectoryDeleteStore,
-			s_unsynchronized
-		);
+		var deleted = DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult>.FromStore(DirectoryDeleteStore, s_unsynchronized);
 
 		var blockedRename = DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult>.Blocked([s_blockedSnapshot], s_blocked);
 		var blockedDelete = DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult>.Blocked([s_blockedSnapshot], s_blocked);

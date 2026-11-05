@@ -118,10 +118,10 @@ public sealed class CompletionPresenterHooks
 	/// <remarks>
 	/// <para>
 	/// The hook receives the Markdown text of the documentation that the default <see cref="CompletionItemAdapter"/> carries, and the text
-	/// of a Markdown <see cref="Nickelony.CodeKit.LanguageFeatures.Markup.MarkupContent"/> that a host's <see cref="ResolveDescriptionAsync"/> returns
-	/// for any item. A documentation of the plain-text kind never reaches it, and a host item's own <see cref="ICompletionData.Description"/> shows
-	/// as it is. The tooltip shows the returned element in place of the text, and a <see langword="null"/> return, or a failure the hook throws,
-	/// leaves the Markdown as plain text.
+	/// of a Markdown <see cref="Nickelony.CodeKit.LanguageFeatures.Markup.MarkupContent"/> that a host's <see cref="ResolveDescriptionAsync"/>
+	/// returns for any item. A documentation of the plain-text kind never reaches it, and a host item's own <see cref="ICompletionData.Description"/>
+	/// shows as it is. The tooltip shows the returned element in place of the text, and a <see langword="null"/> return, or a failure
+	/// the hook throws, leaves the Markdown as plain text.
 	/// </para>
 	/// <para>
 	/// Without the hook the tooltip shows the Markdown as plain text. The item's <see cref="ICompletionData.Description"/> returns the same text
@@ -129,7 +129,7 @@ public sealed class CompletionPresenterHooks
 	/// </para>
 	/// </remarks>
 	public Func<string, UIElement?>? BuildMarkdownContent { get; init; }
-#endif
+#endif // !AVALONIAEDIT
 
 	/// <summary>The hook that supplies the display text and detail used for width measurement.</summary>
 	/// <remarks>

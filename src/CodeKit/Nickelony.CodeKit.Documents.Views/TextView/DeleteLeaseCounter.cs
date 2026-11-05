@@ -84,6 +84,7 @@ internal sealed class DeleteLeaseCounter(Func<bool> getReadOnly, Action<bool> se
 		{
 			setReadOnly(_savedReadOnly);
 			_isRestorePending = false;
+
 			return null;
 		}
 		catch (Exception exception)

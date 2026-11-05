@@ -11,11 +11,7 @@ public sealed partial class KeyBindingServiceTests
 	private static KeyBindingCatalog CreateReplacementCatalog()
 	{
 		return new KeyBindingCatalog([
-			new KeyBindingDescriptor(
-				TestCommand.Save,
-				KeyBindingRemappingPolicy.Remappable,
-				new KeyStroke(KeyCode.S, KeyModifiers.Control)
-			),
+			new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.S, KeyModifiers.Control)),
 
 			new KeyBindingDescriptor(
 				TestCommand.Undo,
@@ -24,11 +20,7 @@ public sealed partial class KeyBindingServiceTests
 				new KeyStroke(KeyCode.U, KeyModifiers.Control)
 			),
 
-			new KeyBindingDescriptor(
-				TestCommand.Redo,
-				KeyBindingRemappingPolicy.Remappable,
-				new KeyStroke(KeyCode.Y, KeyModifiers.Control)
-			),
+			new KeyBindingDescriptor(TestCommand.Redo, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.Y, KeyModifiers.Control)),
 		]);
 	}
 

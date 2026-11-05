@@ -5,11 +5,11 @@ namespace Nickelony.Toolkit.Commands.Mcp;
 
 /// <summary>Serves the commands of a catalog to local AI agents as an MCP server, over a pipe that only the current user can open.</summary>
 /// <remarks>
-/// Nothing listens until a host calls <see cref="Start"/>. Each agent gets a session of its own, and a session that ends leaves the others running.
-/// The commands an agent reaches are those of the catalog of the runner that the host's rule exposes, and the server refuses interactive commands
-/// and presets even then. The server runs one command that changes state at a time across all sessions. The
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#the-agent-bridge">commands guide</see> owns the threat model and
-/// shows how <see cref="CommandMcpRelay"/> connects an agent's process to the pipe.
+/// Nothing listens until a host calls <see cref="Start"/>. Each agent gets a session of its own, and a session
+/// that ends leaves the others running. The commands an agent reaches are those of the catalog of the runner that the host's rule exposes,
+/// and the server refuses interactive commands and presets even then. The server runs one command that changes state at a time across all sessions.
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#the-agent-bridge">commands guide</see> owns the threat model
+/// and shows how <see cref="CommandMcpRelay"/> connects an agent's process to the pipe.
 /// </remarks>
 public sealed class CommandMcpServer : IAsyncDisposable
 {
@@ -18,6 +18,7 @@ public sealed class CommandMcpServer : IAsyncDisposable
 	private readonly string _name;
 	private readonly string _pipeName;
 	private readonly string _instructions;
+
 	private readonly CommandMcpToolSet _tools;
 	private readonly ILogger _logger;
 	private readonly CancellationTokenSource _lifetime = new();
@@ -31,33 +32,42 @@ public sealed class CommandMcpServer : IAsyncDisposable
 	private long _lastSessionId;
 	private int _isDisposed;
 
-	private CommandMcpServer(string name, CommandRunner runner, Func<CommandDescriptor, bool> isExposed, CommandMcpServerOptions options, ILogger? logger)
+	private CommandMcpServer(
+		string name,
+		CommandRunner runner,
+		Func<CommandDescriptor, bool> isExposed,
+		CommandMcpServerOptions options,
+		ILogger? logger
+	)
 	{
 		_lifetimeToken = _lifetime.Token;
 		_name = name;
 		_pipeName = CommandMcpPipe.PipeName(name);
 		_logger = logger ?? NullLogger.Instance;
-		_tools = new CommandMcpToolSet(runner, isExposed, options, _logger);
+		_tools = new CommandMcpToolSet(runner, isExposed, options, logger: _logger);
 
 		_instructions = string.IsNullOrWhiteSpace(options.Instructions)
 			? CommandMcpToolSet.Instructions
 			: $"{CommandMcpToolSet.Instructions}\n\n{options.Instructions}";
 	}
 
-	/// <summary>Starts serving the commands of a runner that a rule exposes and returns at once, while a background loop accepts the agents.</summary>
+	/// <summary>
+	/// Starts serving the commands of a runner that a rule exposes and returns at once, while a background loop accepts the agents.
+	/// </summary>
 	/// <param name="name">
-	/// The name of the bridge: a short run of letters, digits, <c>.</c>, <c>-</c> or <c>_</c>. An agent sees it as the server name, and
-	/// <see cref="CommandMcpRelay.RunAsync(string, CancellationToken)"/> takes the same name to find the pipe.
+	/// The name of the bridge: a short run of letters, digits, <c>.</c>, <c>-</c> or <c>_</c>. An agent sees it as the server name,
+	/// and <see cref="CommandMcpRelay.RunAsync(string, CancellationToken)"/> takes the same name to find the pipe.
 	/// </param>
 	/// <param name="runner">
-	/// The runner of the host, so its dispatcher and undo step apply to an agent's run and its <see cref="CommandRunner.Ran"/> reports it. An agent
-	/// reaches the <see cref="CommandRunner.Catalog"/> of the runner, narrowed by <paramref name="isExposed"/>.
+	/// The runner of the host, so its dispatcher and undo step apply
+	/// to an agent's run and its <see cref="CommandRunner.Ran"/> reports it. An agent reaches the <see cref="CommandRunner.Catalog"/> of the runner,
+	/// narrowed by <paramref name="isExposed"/>.
 	/// </param>
 	/// <param name="isExposed">
-	/// Decides whether an agent reaches a command. It has no default, so reaching every command is a visible <c>_ =&gt; true</c> in host code. A
-	/// command it rejects is <c>NotFound</c> to an agent in the list, in a description and in a run, and the server logs a warning when an agent asks
-	/// for one by id. It runs on a bridge thread, once per listed command and once per description or run, so it reads no UI state and stays cheap. A
-	/// delegate that throws ends that call as <c>Failed</c> and exposes nothing.
+	/// Decides whether an agent reaches a command. It has no default, so reaching every command is a visible <c>_ =&gt; true</c>
+	/// in host code. A command it rejects is <c>NotFound</c> to an agent in the list, in a description and in a run, and the server logs a warning
+	/// when an agent asks for one by id. It runs on a bridge thread, once per listed command and once per description or run, so it reads no UI state
+	/// and stays cheap. A delegate that throws ends that call as <c>Failed</c> and exposes nothing.
 	/// </param>
 	/// <param name="options">The choices of the server, or <see langword="null"/> for <see cref="CommandMcpServerOptions.Default"/>.</param>
 	/// <param name="logger">The logger that records connections and refusals, or <see langword="null"/> for none.</param>
@@ -75,9 +85,10 @@ public sealed class CommandMcpServer : IAsyncDisposable
 	{
 		ArgumentNullException.ThrowIfNull(runner);
 		ArgumentNullException.ThrowIfNull(isExposed);
+
 		CommandMcpPipe.ValidateName(name, nameof(name));
 
-		var server = new CommandMcpServer(name, runner, isExposed, options ?? CommandMcpServerOptions.Default, logger);
+		var server = new CommandMcpServer(name, runner, isExposed, options: options ?? CommandMcpServerOptions.Default, logger);
 
 		try
 		{
@@ -87,6 +98,7 @@ public sealed class CommandMcpServer : IAsyncDisposable
 		{
 			server._tools.Dispose();
 			server._lifetime.Dispose();
+
 			throw;
 		}
 
@@ -108,12 +120,11 @@ public sealed class CommandMcpServer : IAsyncDisposable
 			session.Pipe.Dispose();
 
 		Task[] running = [_acceptLoop, .. _sessions.Values.Select(session => session.Task)];
-		Task finished = Task.WhenAll(running);
+		var finished = Task.WhenAll(running);
 
 		if (await Task.WhenAny(finished, Task.Delay(s_shutdownGrace)).ConfigureAwait(false) != finished)
 		{
 			_logger.LogWarning("The agent bridge '{Name}' stopped while a session was still running a command.", _name);
-
 			return;
 		}
 
@@ -142,8 +153,13 @@ public sealed class CommandMcpServer : IAsyncDisposable
 		_logger.LogInformation("The agent bridge '{Name}' is listening.", _name);
 	}
 
-	private IOException InUse(Exception? inner) =>
-		new($"The agent bridge name '{_name}' is already served, or its pipe belongs to another user. Give each running instance of the application its own name.", inner);
+	private IOException InUse(Exception? inner)
+	{
+		return new(
+			$"The agent bridge name '{_name}' is already served, or its pipe belongs to another user. Give each running instance of the application its own name.",
+			inner
+		);
+	}
 
 	private async Task AcceptAsync(NamedPipeServerStream listening)
 	{
@@ -202,13 +218,11 @@ public sealed class CommandMcpServer : IAsyncDisposable
 		try
 		{
 			await listening.WaitForConnectionAsync(cancellationToken).ConfigureAwait(false);
-
 			return true;
 		}
-		catch (Exception exception) when (exception is (UnauthorizedAccessException or IOException) && !cancellationToken.IsCancellationRequested)
+		catch (Exception exception) when (exception is UnauthorizedAccessException or IOException && !cancellationToken.IsCancellationRequested)
 		{
 			_logger.LogWarning(exception, "The agent bridge '{Name}' refused a connection.", _name);
-
 			return false;
 		}
 	}
@@ -217,7 +231,8 @@ public sealed class CommandMcpServer : IAsyncDisposable
 	{
 		long id = Interlocked.Increment(ref _lastSessionId);
 		var started = new TaskCompletionSource();
-		Task task = Task.Run(async () =>
+
+		var task = Task.Run(async () =>
 		{
 			await started.Task.ConfigureAwait(false);
 			await RunSessionAsync(id, pipe).ConfigureAwait(false);
@@ -233,7 +248,7 @@ public sealed class CommandMcpServer : IAsyncDisposable
 
 		try
 		{
-			await new CommandMcpSession(pipe, _name, _instructions, _tools).RunAsync(_lifetimeToken).ConfigureAwait(false);
+			await new CommandMcpSession(pipe, name: _name, instructions: _instructions, tools: _tools).RunAsync(_lifetimeToken).ConfigureAwait(false);
 		}
 		catch (OperationCanceledException)
 		{

@@ -1,5 +1,5 @@
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.Samples;
 

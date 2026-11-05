@@ -86,11 +86,7 @@ public sealed class DocumentFileSystemDecoratorTests
 	{
 		public List<string> TrashedPaths { get; } = [];
 
-		public override async Task<FileDeleteResult> DeleteAsync(
-			string path,
-			FileStamp expectedStamp,
-			CancellationToken cancellationToken = default
-		)
+		public override async Task<FileDeleteResult> DeleteAsync(string path, FileStamp expectedStamp, CancellationToken cancellationToken = default)
 		{
 			FileStamp actual = await Inner.CaptureStampAsync(path, cancellationToken).ConfigureAwait(false);
 

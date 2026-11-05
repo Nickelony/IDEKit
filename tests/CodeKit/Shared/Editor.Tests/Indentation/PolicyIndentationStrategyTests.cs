@@ -9,12 +9,12 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
-using Nickelony.CodeKit.Editor.Wpf.Indentation;
 using Nickelony.CodeKit.Editor.Indentation;
+using Nickelony.CodeKit.Editor.Wpf.Indentation;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 [TestClass]
 public sealed class PolicyIndentationStrategyTests
@@ -25,10 +25,10 @@ public sealed class PolicyIndentationStrategyTests
 		{
 			string indentation = LineTextOperations.GetLeadingWhitespace(request.PreviousLineText);
 
-			if (request.UseSmartIndent && request.PreviousLineText.TrimEnd().EndsWith("open"))
+			if (request.UseSmartIndent && request.PreviousLineText.TrimEnd().EndsWith("open", StringComparison.Ordinal))
 				indentation += request.IndentationUnit;
 
-			if (request.UseSmartIndent && request.CurrentLineText.TrimStart().StartsWith("close"))
+			if (request.UseSmartIndent && request.CurrentLineText.TrimStart().StartsWith("close", StringComparison.Ordinal))
 				indentation = IndentationOperations.TruncateIndentationByUnitLength(indentation, request.IndentationUnit);
 
 			return indentation;
@@ -187,6 +187,7 @@ public sealed class PolicyIndentationStrategyTests
 			{
 				receivedDocument = document;
 				receivedLine = line;
+
 				return true;
 			}
 		);

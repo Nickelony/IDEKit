@@ -10,9 +10,9 @@ namespace Nickelony.Toolkit.Subprocess;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The job is a best-effort lifetime guard for stranded child processes, so the children are terminated even when the host
-/// never runs its disposal path. The job handle is process-wide state shared by every caller: all child processes of one process
-/// are assigned to the same job object and the handle intentionally lives until the process ends. The failures are not shared state -
+/// The job is a best-effort lifetime guard for stranded child processes, so the children
+/// are terminated even when the host never runs its disposal path. The job handle is process-wide state shared by every caller: all child processes
+/// of one process are assigned to the same job object and the handle intentionally lives until the process ends. The failures are not shared state -
 /// <see cref="Bind"/> reports each in the result of the call that met it, so one caller never silences another's failure.
 /// </para>
 /// <para>
@@ -64,9 +64,9 @@ internal sealed class WindowsJobObject : IChildProcessLifetimeGuard, IDisposable
 	/// <summary>Tries to assign the supplied process to the shared kill-on-close Windows job object.</summary>
 	/// <param name="process">The process to attach.</param>
 	/// <returns>
-	/// <see cref="ChildProcessBindResult.Bound"/> after the assignment. A failure is in the result of the call that met it: the call that
-	/// could not create the job reports that, and every later call reports <see cref="ChildProcessBindResult.NotGuarded"/> without repeating
-	/// it, as it does after the job was disposed.
+	/// <see cref="ChildProcessBindResult.Bound"/> after the assignment. A failure is in the result of the call
+	/// that met it: the call that could not create the job reports that, and every later call reports <see cref="ChildProcessBindResult.NotGuarded"/>
+	/// without repeating it, as it does after the job was disposed.
 	/// </returns>
 	public ChildProcessBindResult Bind(Process process)
 	{
@@ -150,6 +150,7 @@ internal sealed class WindowsJobObject : IChildProcessLifetimeGuard, IDisposable
 					int errorCode = Marshal.GetLastWin32Error();
 
 					CloseHandle(handle);
+
 					_initializationFailed = true;
 					failure = Failed($"SetInformationJobObject failed with Win32 error {errorCode}.");
 
@@ -169,13 +170,15 @@ internal sealed class WindowsJobObject : IChildProcessLifetimeGuard, IDisposable
 		}
 	}
 
-	private static ChildProcessBindResult Failed(string reason, Exception? exception = null) =>
-		new()
+	private static ChildProcessBindResult Failed(string reason, Exception? exception = null)
+	{
+		return new()
 		{
 			Outcome = ChildProcessBindOutcome.Failed,
 			FailureReason = reason,
 			Exception = exception,
 		};
+	}
 
 	/// <summary>Closes the shared job handle, if one exists, and terminates every process still assigned to it.</summary>
 	private void ReleaseJobHandle()

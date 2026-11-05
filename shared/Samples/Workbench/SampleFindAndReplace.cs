@@ -81,6 +81,7 @@ internal sealed class SampleFindAndReplace
 	{
 		SamplePane pane = _tabs.RequireDocument(arguments.Path);
 		SampleSearchOptions search = RequireSearch(arguments.Search);
+
 		SampleQueries.RequireNonNegative(arguments.MaxCount, "maxCount");
 
 		return SampleQueries.ReadLocations(Searching(() => ListMatches(pane, search)), _panels.SearchResultLines, arguments.MaxCount);
@@ -103,7 +104,7 @@ internal sealed class SampleFindAndReplace
 		int count = Searching(() => ReplaceMatches(pane, search, replacement));
 		ChangedDocument changed = await _edits.PublishChangeAsync(pane);
 
-		return new ReplacedText(changed.Path, count, changed.Version, changed.TextLength);
+		return new ReplacedText(Path: changed.Path, Replacements: count, Version: changed.Version, TextLength: changed.TextLength);
 	}
 
 	private SelectionReading SelectMatch(FindArguments arguments, bool forward)

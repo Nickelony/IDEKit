@@ -179,6 +179,7 @@ internal sealed class FileChangeDebouncer : IDisposable
 				// schedule instead of observing a retry stamp that can never fire again.
 				_retryScheduled = false;
 				_firstPendingTimestamp = null;
+
 				_timer.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
 			}
 		}

@@ -3,8 +3,8 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Provider.Tests;
 
 /// <summary>
-/// Covers when the provider starts the semantic-token request and the diagnostics pull of a document, with a fake clock so no test waits for the
-/// debounce delay: a burst of changes starts one request per feature, and every other path of the document keeps its own timing.
+/// Covers when the provider starts the semantic-token request and the diagnostics pull of a document, with a fake clock so no test waits
+/// for the debounce delay: a burst of changes starts one request per feature, and every other path of the document keeps its own timing.
 /// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderRefreshDebounceTests
@@ -17,6 +17,7 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 
 	private static readonly TimeSpan s_delay = LanguageServerFeatureProviderOptions.Default.RefreshDebounceDelay;
 	private static readonly TimeSpan s_waitTimeout = TestPolling.DefaultTimeout;
+
 	private static readonly string s_filePath = TestPaths.Script("test.test");
 
 	[TestMethod]
@@ -115,7 +116,12 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 		Assert.IsTrue(await rig.WaitForRequestsAsync(tokens: 1, diagnostics: 1));
 
 		Assert.IsNull(
-			await rig.Provider.GetHoverAsync(s_filePath, documentText: "local a = 1", position: new TextPosition(0, 0), CancellationToken.None)
+			await rig.Provider.GetHoverAsync(
+				filePath: s_filePath,
+				documentText: "local a = 1",
+				position: new TextPosition(0, 0),
+				cancellationToken: CancellationToken.None
+			)
 		);
 
 		Assert.AreEqual(1, rig.Client.GetSentMethodCount(DidChangeMethod));
@@ -135,6 +141,7 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 		Assert.IsTrue(await rig.WaitForRequestsAsync(tokens: 1, diagnostics: 1));
 
 		rig.Provider.UpdateDocument(s_filePath, "local a = 1");
+
 		Assert.IsTrue(await rig.WaitForSynchronizedAsync(2));
 		Assert.AreEqual(1, rig.Provider.Composition.Refreshes.HeldCount);
 
@@ -149,7 +156,12 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 		Assert.AreEqual(1, rig.Provider.Composition.Refreshes.HeldCount);
 
 		Assert.IsNull(
-			await rig.Provider.GetHoverAsync(s_filePath, documentText: "local a = 1", position: new TextPosition(0, 0), CancellationToken.None)
+			await rig.Provider.GetHoverAsync(
+				filePath: s_filePath,
+				documentText: "local a = 1",
+				position: new TextPosition(0, 0),
+				cancellationToken: CancellationToken.None
+			)
 		);
 
 		Assert.IsTrue(await rig.Client.WaitForMethodCountAsync(DidOpenMethod, 2, s_waitTimeout));
@@ -173,6 +185,7 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 		Assert.IsTrue(await rig.WaitForRequestsAsync(tokens: 1, diagnostics: 1));
 
 		rig.Provider.UpdateDocument(s_filePath, "local a = 1");
+
 		Assert.IsTrue(await rig.WaitForSynchronizedAsync(2));
 		Assert.AreEqual(1, rig.Provider.Composition.Refreshes.HeldCount);
 
@@ -197,6 +210,7 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 		Assert.IsTrue(await rig.WaitForRequestsAsync(tokens: 1, diagnostics: 1));
 
 		rig.Provider.UpdateDocument(s_filePath, "local a = 1");
+
 		Assert.IsTrue(await rig.WaitForSynchronizedAsync(2));
 		Assert.AreEqual(1, rig.Provider.Composition.Refreshes.HeldCount);
 
@@ -282,6 +296,7 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 
 		// The save changes no text, so it neither starts the refresh the change owes nor moves its deadline.
 		await rig.AssertNoFurtherRequestsAsync(tokens: 1, diagnostics: 1);
+
 		Assert.AreEqual(1, rig.Provider.Composition.Refreshes.HeldCount);
 		Assert.AreEqual(2, rig.Host.SynchronizedDocumentVersions.Count);
 
@@ -318,6 +333,7 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 		Assert.IsTrue(await rig.WaitForRequestsAsync(tokens: 1, diagnostics: 1));
 
 		rig.Provider.UpdateDocument(s_filePath, "local a = 1");
+
 		Assert.IsTrue(await rig.WaitForSynchronizedAsync(2));
 		Assert.AreEqual(1, rig.Time.ArmedTimerCount);
 
@@ -365,16 +381,22 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 						{
 							// The first answer puts its token at the start of the text and every later answer at offset 6, so a test tells them apart.
 							SemanticTokensMethod => new SemanticTokensResponse([0, Interlocked.Increment(ref _tokenResponses) == 1 ? 0 : 6, 5, 0, 0]),
-							DiagnosticMethod => new DocumentDiagnosticReportPayload(DocumentDiagnosticReportPayload.FullKind, ResultId: null, Items: []),
+
+							DiagnosticMethod => new DocumentDiagnosticReportPayload(
+								DocumentDiagnosticReportPayload.FullKind,
+								ResultId: null,
+								Items: []
+							),
+
 							_ => null,
 						}
 					),
 			};
 
 			Host = new LanguageServerFeatureProviderTestHost(
-				[TestPaths.Root],
+				workspaceRootDirectoryPaths: [TestPaths.Root],
 				Client,
-				options ?? LanguageServerFeatureProviderOptions.Default,
+				options: options ?? LanguageServerFeatureProviderOptions.Default,
 				timeProvider: Time
 			);
 		}

@@ -22,7 +22,8 @@ public sealed class CommandMcpServerActionGateTests
 		using var dispatcher = new FakeThreadDispatcher();
 		var commands = new RecordingMcpCommands();
 
-		await using McpTestHost host = McpTestHost.Start(commands.All(), new CommandRunnerOptions { Dispatcher = dispatcher });
+		await using var host = McpTestHost.Start(commands.All(), new CommandRunnerOptions { Dispatcher = dispatcher });
+
 		McpClient first = await host.ConnectAsync();
 		McpClient second = sameSession ? first : await host.ConnectAsync();
 
@@ -38,6 +39,7 @@ public sealed class CommandMcpServerActionGateTests
 		Assert.IsFalse(b.IsCompleted);
 
 		commands.ReleaseHold();
+
 		await a.WaitAsync(s_timeout);
 		await TestPolling.UntilAsync(() => commands.HoldStarts == 2, s_timeout);
 
@@ -54,7 +56,7 @@ public sealed class CommandMcpServerActionGateTests
 	{
 		var commands = new RecordingMcpCommands();
 
-		await using McpTestHost host = McpTestHost.Start(commands.All());
+		await using var host = McpTestHost.Start(commands.All());
 		McpClient client = await host.ConnectAsync();
 
 		Task<CallToolResult> action = client.CallAsync("run_command", """{"id":"test.hold"}""");
@@ -79,11 +81,15 @@ public sealed class CommandMcpServerActionGateTests
 	{
 		var commands = new RecordingMcpCommands();
 
-		await using McpTestHost host = McpTestHost.Start(commands.All());
+		await using var host = McpTestHost.Start(commands.All());
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult failed = await client.CallAsync("run_command", """{"id":"test.throw"}""").WaitAsync(s_timeout);
-		CallToolResult rejected = await client.CallAsync("run_command", """{"id":"rooms.rotate","arguments":{"quarterTurns":"x"}}""").WaitAsync(s_timeout);
+
+		CallToolResult rejected = await client
+			.CallAsync("run_command", """{"id":"rooms.rotate","arguments":{"quarterTurns":"x"}}""")
+			.WaitAsync(s_timeout);
+
 		CallToolResult next = await client.CallAsync("run_command", """{"id":"test.nothing"}""").WaitAsync(s_timeout);
 
 		Assert.AreEqual(true, failed.IsError);
@@ -97,7 +103,7 @@ public sealed class CommandMcpServerActionGateTests
 		var commands = new RecordingMcpCommands();
 		var runner = new CommandRunner(new CommandCatalog(commands.All()));
 
-		using var tools = new CommandMcpToolSet(runner, _ => true, CommandMcpServerOptions.Default, NullLogger.Instance);
+		using var tools = new CommandMcpToolSet(runner, isExposed: _ => true, options: CommandMcpServerOptions.Default, logger: NullLogger.Instance);
 
 		Task<CallToolResult> holder = RunAsync(tools, "test.hold", CancellationToken.None);
 
@@ -131,7 +137,7 @@ public sealed class CommandMcpServerActionGateTests
 
 	private static async Task<CallToolResult> RunAsync(CommandMcpToolSet tools, string id, CancellationToken cancellationToken)
 	{
-		using JsonDocument document = JsonDocument.Parse($$"""{"id":"{{id}}"}""");
+		using var document = JsonDocument.Parse($$"""{"id":"{{id}}"}""");
 
 		var request = new CallToolRequestParams
 		{

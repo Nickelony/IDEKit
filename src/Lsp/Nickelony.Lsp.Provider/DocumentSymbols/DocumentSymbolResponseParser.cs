@@ -1,5 +1,5 @@
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
+using Nickelony.CodeKit.Text;
 using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider;
@@ -88,7 +88,12 @@ internal static class DocumentSymbolResponseParser
 			// A payload that carries a flat location and hierarchical ranges silently loses the hierarchical half
 			// for this entry; the flat location wins by contract, so at least make the choice observable.
 			if (logger is not null && (payload.Range is not null || payload.Children is { Count: > 0 }))
-				logger.LogDebug("Document symbol '{Name}' carried both a flat location and hierarchical ranges; the flat entry wins.", LoggedServerText.Cut(payload.Name, maxLoggedTextCharacters));
+			{
+				logger.LogDebug(
+					"Document symbol '{Name}' carried both a flat location and hierarchical ranges; the flat entry wins.",
+					LoggedServerText.Cut(payload.Name, maxLoggedTextCharacters)
+				);
+			}
 
 			return new DocumentSymbol(
 				name: payload.Name,

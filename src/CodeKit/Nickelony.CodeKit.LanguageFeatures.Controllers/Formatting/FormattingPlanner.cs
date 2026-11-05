@@ -1,6 +1,6 @@
-using Nickelony.CodeKit.Text.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
+using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Formatting;
 

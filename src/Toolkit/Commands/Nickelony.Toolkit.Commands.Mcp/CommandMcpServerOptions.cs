@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.Commands.Mcp;
 
-/// <summary>Carries the choices of a <see cref="CommandMcpServer"/> beyond the runner and the rule that picks the commands an agent reaches.</summary>
+/// <summary>
+/// Carries the choices of a <see cref="CommandMcpServer"/> beyond the runner and the rule that picks the commands an agent reaches.
+/// </summary>
 public sealed record CommandMcpServerOptions
 {
 	private const int DefaultMaxAttachmentBytes = 3 * 1024 * 1024;
@@ -11,10 +13,15 @@ public sealed record CommandMcpServerOptions
 	public static CommandMcpServerOptions Default { get; } = new();
 
 	/// <summary>Text for the agent about the application, such as what a coordinate means, or <see langword="null"/> for none.</summary>
-	/// <remarks>The server appends it to its own instructions about the tools, which every agent receives when it connects.</remarks>
+	/// <remarks>
+	/// The server appends it to its own instructions about the tools, which every agent receives when it connects.
+	/// </remarks>
 	public string? Instructions { get; init; }
 
-	/// <summary>The most bytes one attachment of a run may hold before the bridge withholds the answer; defaults to 3 MiB, and <see langword="null"/> sets no bound.</summary>
+	/// <summary>
+	/// The most bytes one attachment of a run may hold before the bridge withholds the answer; defaults to 3 MiB, and <see langword="null"/> sets
+	/// no bound.
+	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is zero or negative.</exception>
 	/// <remarks>
 	/// <para>
@@ -22,8 +29,8 @@ public sealed record CommandMcpServerOptions
 	/// The default stays under that with room for the rest of the answer.
 	/// </para>
 	/// <para>
-	/// A run that attaches more has already run, so a command that changes state has changed it. The agent gets a <c>TooLarge</c> tool error that
-	/// names the limit and no attachment, and a host that bounds the bytes itself, as an image capture does, never reaches it.
+	/// A run that attaches more has already run, so a command that changes state has changed it. The agent gets a <c>TooLarge</c> tool error
+	/// that names the limit and no attachment, and a host that bounds the bytes itself, as an image capture does, never reaches it.
 	/// </para>
 	/// </remarks>
 	public int? MaxAttachmentBytes
@@ -32,7 +39,13 @@ public sealed record CommandMcpServerOptions
 		init
 		{
 			if (value is <= 0)
-				throw new ArgumentOutOfRangeException(nameof(value), value, "The attachment maximum must be a positive byte count, or null for no bound.");
+			{
+				throw new ArgumentOutOfRangeException(
+					nameof(value),
+					value,
+					"The attachment maximum must be a positive byte count, or null for no bound."
+				);
+			}
 
 			_maxAttachmentBytes = value;
 		}

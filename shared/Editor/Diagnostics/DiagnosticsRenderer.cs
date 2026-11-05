@@ -1,6 +1,6 @@
 using System.Collections.ObjectModel;
-using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Diagnostics;
 #if AVALONIAEDIT
 using Avalonia;
 using Avalonia.Media;
@@ -17,7 +17,7 @@ using System.Windows;
 using System.Windows.Media;
 using Brush = System.Windows.Media.Brush;
 using Pen = System.Windows.Media.Pen;
-#endif
+#endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
 
@@ -197,6 +197,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	public void ApplySegments(IReadOnlyList<DiagnosticSegment> segments)
 	{
 		ArgumentNullException.ThrowIfNull(segments);
+
 		_textView.Dispatcher.VerifyAccess();
 
 		if (_textView.Document is not TextDocument document)
@@ -235,6 +236,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 		_segments = anchored;
 		_segmentsByIndex = byIndex;
 		_segmentsDocument = document;
+
 		_textView.InvalidateLayer(Layer);
 	}
 

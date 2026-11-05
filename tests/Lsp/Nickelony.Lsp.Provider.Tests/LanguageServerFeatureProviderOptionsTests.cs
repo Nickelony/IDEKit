@@ -24,8 +24,12 @@ public sealed class LanguageServerFeatureProviderOptionsTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new LanguageServerFeatureProviderOptions { ServerOutput = null! });
 
 	[TestMethod]
-	public void FileUriAuthority_UndefinedValue_ThrowsArgumentOutOfRangeException() =>
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new LanguageServerFeatureProviderOptions { FileUriAuthority = (FileUriAuthorityPolicy)99 });
+	public void FileUriAuthority_UndefinedValue_ThrowsArgumentOutOfRangeException()
+	{
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			_ = new LanguageServerFeatureProviderOptions { FileUriAuthority = (FileUriAuthorityPolicy)99 }
+		);
+	}
 
 	[TestMethod]
 	public void RequestTimeout_NotGreaterThanZero_ThrowsArgumentOutOfRangeException()
@@ -97,10 +101,12 @@ public sealed class LanguageServerFeatureProviderOptionsTests
 	}
 
 	[TestMethod]
-	public void RefreshDebounceDelay_BeyondInt32Milliseconds_ThrowsArgumentOutOfRangeException() =>
+	public void RefreshDebounceDelay_BeyondInt32Milliseconds_ThrowsArgumentOutOfRangeException()
+	{
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			_ = new LanguageServerFeatureProviderOptions { RefreshDebounceDelay = TimeSpan.FromMilliseconds((double)int.MaxValue + 1) }
 		);
+	}
 
 	[TestMethod]
 	public void RefreshDebounceDelay_AtItsBounds_IsAccepted()

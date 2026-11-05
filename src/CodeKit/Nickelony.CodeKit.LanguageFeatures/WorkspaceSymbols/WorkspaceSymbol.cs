@@ -1,5 +1,5 @@
-using Nickelony.CodeKit.Text.Validation;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
+using Nickelony.CodeKit.Text.Validation;
 
 namespace Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 

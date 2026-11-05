@@ -34,7 +34,9 @@ internal static class ProjectGraph
 		return closure;
 	}
 
-	/// <summary>The engine a project name states as one of its segments, <c>Wpf</c> or <c>Avalonia</c>, or <see langword="null"/> for an engine-free project.</summary>
+	/// <summary>
+	/// The engine a project name states as one of its segments, <c>Wpf</c> or <c>Avalonia</c>, or <see langword="null"/> for an engine-free project.
+	/// </summary>
 	internal static string? EngineSegment(string projectName)
 	{
 		string[] segments = projectName.Split('.');

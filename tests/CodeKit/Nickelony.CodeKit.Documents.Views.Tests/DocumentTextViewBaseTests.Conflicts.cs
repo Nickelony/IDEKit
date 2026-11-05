@@ -25,9 +25,7 @@ public sealed partial class DocumentTextViewBaseTests
 
 		DocumentSnapshot current = Snapshot(other, version: 1, key: opened.DocumentKey);
 
-		DocumentViewApplyResult acknowledged = view.AcknowledgeApply(
-			Acknowledgment(published[0], DocumentMutationOutcome.StaleDocument, current)
-		);
+		DocumentViewApplyResult acknowledged = view.AcknowledgeApply(Acknowledgment(published[0], DocumentMutationOutcome.StaleDocument, current));
 
 		Assert.AreEqual(DocumentViewApplyOutcome.Applied, acknowledged.Outcome);
 		Assert.IsFalse(view.HasConflict);
@@ -233,11 +231,7 @@ public sealed partial class DocumentTextViewBaseTests
 		view.ThrowOnReplace = true;
 
 		DocumentViewApplyResult acknowledged = view.AcknowledgeApply(
-			Acknowledgment(
-				published[0],
-				DocumentMutationOutcome.StaleDocument,
-				Snapshot("ONE\ntwo\nthree\n", version: 1, key: opened.DocumentKey)
-			)
+			Acknowledgment(published[0], DocumentMutationOutcome.StaleDocument, Snapshot("ONE\ntwo\nthree\n", version: 1, key: opened.DocumentKey))
 		);
 
 		Assert.AreEqual(DocumentViewApplyOutcome.Failed, acknowledged.Outcome);

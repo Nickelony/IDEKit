@@ -93,9 +93,9 @@ internal static class MarkdownFlowDocumentEmitter
 	{
 		return MarkdownBlockFallback.Emit(
 			plan,
-			resources.Theme,
+			theme: resources.Theme,
 			options,
-			emit: current => CreateBlock(current, resources, options, customHighlightingInstaller)
+			emit: current => CreateBlock(plan: current, resources, options, customHighlightingInstaller)
 		);
 	}
 
@@ -182,9 +182,12 @@ internal static class MarkdownFlowDocumentEmitter
 		var list = new List
 		{
 			Margin = MarkdownThicknessConversion.ToEngine(plan.Margin),
-			MarkerStyle = !plan.HasMarkers ? TextMarkerStyle.None
+
+			MarkerStyle =
+				!plan.HasMarkers ? TextMarkerStyle.None
 				: plan.IsOrdered ? TextMarkerStyle.Decimal
 				: TextMarkerStyle.Disc,
+
 			StartIndex = plan.StartIndex,
 			MarkerOffset = plan.MarkerGap,
 			Padding = new Thickness(left: MeasureWidestMarker(plan, resources) + plan.MarkerGap, top: 0.0, right: 0.0, bottom: 0.0),
@@ -435,14 +438,16 @@ internal static class MarkdownFlowDocumentEmitter
 
 	// A run belongs to the text range of its paragraph, so the viewer selects and copies it. The explicit foreground keeps the code in the body
 	// color inside a link, as the chip does.
-	private static Run CreateInlineCodeText(MarkdownCodeTextPlan plan, MarkdownThemeResources resources) =>
-		new(plan.Text)
+	private static Run CreateInlineCodeText(MarkdownCodeTextPlan plan, MarkdownThemeResources resources)
+	{
+		return new(plan.Text)
 		{
 			Background = resources.CodeBackground,
 			Foreground = resources.Foreground,
 			FontFamily = resources.CodeFontFamily,
 			FontSize = resources.Theme.CodeFontSize,
 		};
+	}
 
 	private static InlineUIContainer CreateInlineCode(MarkdownCodeSpanPlan plan, MarkdownThemeResources resources)
 	{

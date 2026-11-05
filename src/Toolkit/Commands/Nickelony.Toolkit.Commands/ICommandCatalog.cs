@@ -5,8 +5,8 @@ namespace Nickelony.Toolkit.Commands;
 /// <summary>Names the commands a runner can run and finds one by id.</summary>
 /// <remarks>
 /// <see cref="CommandCatalog"/> is the fixed implementation. A host whose commands change while it runs, such as one that loads scripts
-/// that register commands, implements the interface itself. The runner looks the command up once per run, so a command that leaves the catalog during
-/// a run still finishes. The runner reads the catalog on the thread of its caller and the agent bridge on pool threads, so an implementation
+/// that register commands, implements the interface itself. The runner looks the command up once per run, so a command that leaves the catalog
+/// during a run still finishes. The runner reads the catalog on the thread of its caller and the agent bridge on pool threads, so an implementation
 /// synchronizes itself.
 /// </remarks>
 public interface ICommandCatalog

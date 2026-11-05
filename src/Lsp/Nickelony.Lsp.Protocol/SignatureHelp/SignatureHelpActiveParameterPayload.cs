@@ -2,22 +2,27 @@ using System.Text.Json;
 
 namespace Nickelony.Lsp.Protocol;
 
-/// <summary>Represents the <c>activeParameter</c> of a signature-help response or of one of its signatures: absent, an explicit null, or an index.</summary>
+/// <summary>
+/// Represents the <c>activeParameter</c> of a signature-help response or of one of its signatures: absent, an explicit <see langword="null"/>,
+/// or an index.
+/// </summary>
 /// <remarks>
 /// <para>
-/// The protocol's <c>uinteger | null</c> value has three observable states, and a consumer needs all of them. <see cref="Absent"/> (the
-/// <see langword="default"/> value) means the property was not sent, so the next level of the protocol's fallback applies. <see cref="Null"/> means
-/// the server reported no active parameter. <see cref="FromIndex(int)"/> carries the index as sent, which includes the negative index that servers
-/// of earlier protocol versions used for no active parameter, so a consumer interprets it.
+/// The protocol's <c>uinteger | null</c>
+/// value has three observable states, and a consumer needs all of them. <see cref="Absent"/> (the <see langword="default"/> value) means the property
+/// was not sent, so the next level of the protocol's fallback applies. <see cref="Null"/> means the server reported no active parameter.
+/// <see cref="FromIndex(int)"/> carries the index as sent, which includes the negative index that servers of earlier protocol versions used
+/// for no active parameter, so a consumer interprets it.
 /// </para>
 /// <para>
-/// A value that is neither null nor an integer that fits <see cref="int"/> reads as <see cref="Absent"/>. The signature-help payload converters
-/// read and write this value: an absent value is not written.
+/// A value that is neither <see langword="null"/> nor an integer that fits <see cref="int"/> reads as <see cref="Absent"/>.
+/// The signature-help payload converters read and write this value: an absent value is not written.
 /// </para>
 /// </remarks>
 public readonly record struct SignatureHelpActiveParameterPayload
 {
 	private const string PropertyName = "activeParameter";
+
 	private const byte NullState = 1;
 	private const byte IndexState = 2;
 

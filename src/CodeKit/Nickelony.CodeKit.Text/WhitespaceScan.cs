@@ -9,6 +9,8 @@ public static class WhitespaceScan
 {
 	/// <summary>Determines whether the character is a space or a tab.</summary>
 	/// <param name="character">The character to inspect.</param>
-	/// <returns><see langword="true"/> for <c>' '</c> and <c>'\t'</c>; otherwise, <see langword="false"/>, including for every other Unicode whitespace.</returns>
+	/// <returns>
+	/// <see langword="true"/> for <c>' '</c> and <c>'\t'</c>; otherwise, <see langword="false"/>, including for every other Unicode whitespace.
+	/// </returns>
 	public static bool IsSpaceOrTab(char character) => character is ' ' or '\t';
 }

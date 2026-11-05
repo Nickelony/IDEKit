@@ -62,8 +62,8 @@ public sealed partial class LanguageServerFeatureProvider
 
 	/// <summary>Performs the provider-owned teardown steps shared by <see cref="Dispose"/> and <see cref="DisposeAsync"/>.</summary>
 	/// <remarks>
-	/// Each step runs under its own guard: a step that throws is logged, and the steps after it still run, so the client is disposed after
-	/// the provider has stopped listening to it. The disposal signal contains the failures of its cancellation callbacks itself.
+	/// Each step runs under its own guard: a step that throws is logged, and the steps after it still run, so the client is disposed
+	/// after the provider has stopped listening to it. The disposal signal contains the failures of its cancellation callbacks itself.
 	/// </remarks>
 	private void DisposeCore()
 	{
@@ -98,9 +98,11 @@ public sealed partial class LanguageServerFeatureProvider
 		RunDisposeStep("diagnostics requests", Composition.DiagnosticsSource.CancelAll);
 	}
 
-	private void RunDisposeStep(string step, Action action) =>
+	private void RunDisposeStep(string step, Action action)
+	{
 		CallbackContainment.TryRun(
 			action,
+
 			exception =>
 				Logger.LogWarning(
 					exception,
@@ -109,4 +111,5 @@ public sealed partial class LanguageServerFeatureProvider
 					step
 				)
 		);
+	}
 }

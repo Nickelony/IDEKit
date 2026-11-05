@@ -12,7 +12,7 @@ using Nickelony.Toolkit.AsyncCoordination.Wpf;
 
 namespace Nickelony.Toolkit.AsyncCoordination.Wpf.Tests;
 
-#endif
+#endif // AVALONIAASYNCCOORDINATION
 
 /// <summary>
 /// Verifies the adapter that maps the neutral dispatcher interface and its priorities onto the dispatcher of the UI toolkit: the argument guards,

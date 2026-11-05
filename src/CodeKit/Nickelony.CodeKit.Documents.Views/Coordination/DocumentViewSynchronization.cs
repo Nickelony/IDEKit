@@ -15,8 +15,8 @@ public enum DocumentViewSynchronizationOutcome
 	Unsynchronized,
 
 	/// <summary>
-	/// The caller canceled the token of <see cref="IDocumentViewCoordinator.PublishPendingEditsAsync"/> before the final check of the views, so no
-	/// view state is reported. The other operations report a cancellation through the outcome of their store result.
+	/// The caller canceled the token of <see cref="IDocumentViewCoordinator.PublishPendingEditsAsync"/> before the final check of the views,
+	/// so no view state is reported. The other operations report a cancellation through the outcome of their store result.
 	/// </summary>
 	Canceled,
 }
@@ -32,10 +32,10 @@ public enum DocumentViewSynchronizationOutcome
 /// <param name="Failure">Explains the failed synchronization, when the view reported one.</param>
 /// <remarks>
 /// <see cref="Failure"/> is populated when one was reported: a refresh, acknowledgment, identity update, delete-lease, close, or state-probe failure
-/// returned or thrown by the view, including a synchronization failure recorded earlier. It is <see langword="null"/> when the view blocked
-/// the operation through its state - pending edits or a conflict - which the host can inspect on the view itself, or through being attached to
-/// a document that a release would stop tracking. It is also <see langword="null"/> when no detail exists, such as a failed member call that
-/// returned a failure outcome without one.
+/// returned or thrown by the view, including a synchronization failure recorded earlier. It is <see langword="null"/> when the view
+/// blocked the operation through its state - pending edits or a conflict - which the host can inspect on the view itself, or through being attached
+/// to a document that a release would stop tracking. It is also <see langword="null"/> when no detail exists, such as a failed member call
+/// that returned a failure outcome without one.
 /// </remarks>
 public sealed record DocumentViewSynchronizationIssue(string ViewId, DocumentOperationFailure? Failure = null)
 {
@@ -48,8 +48,8 @@ public sealed record DocumentViewSynchronizationIssue(string ViewId, DocumentOpe
 /// <summary>Contains the view-synchronization outcome of a coordinator operation.</summary>
 /// <remarks>
 /// <para>
-/// A coordinator operation reports the store outcome and the view-synchronization outcome separately: the store result describes
-/// what happened to the document, while this value describes whether attached views blocked the operation or stayed unsynchronized after it.
+/// A coordinator operation reports the store outcome and the view-synchronization outcome separately: the store result describes what happened
+/// to the document, while this value describes whether attached views blocked the operation or stayed unsynchronized after it.
 /// </para>
 /// <para>
 /// <see cref="Issues"/> is de-duplicated by view id with an ordinal comparison and sorted ordinally,
@@ -59,10 +59,7 @@ public sealed record DocumentViewSynchronizationIssue(string ViewId, DocumentOpe
 /// </remarks>
 public sealed record DocumentViewSynchronizationResult
 {
-	private DocumentViewSynchronizationResult(
-		DocumentViewSynchronizationOutcome outcome,
-		IReadOnlyList<DocumentViewSynchronizationIssue> issues
-	)
+	private DocumentViewSynchronizationResult(DocumentViewSynchronizationOutcome outcome, IReadOnlyList<DocumentViewSynchronizationIssue> issues)
 	{
 		Outcome = outcome;
 		Issues = issues;
@@ -72,15 +69,14 @@ public sealed record DocumentViewSynchronizationResult
 	public DocumentViewSynchronizationOutcome Outcome { get; }
 
 	/// <summary>
-	/// The views that blocked the operation or remained unsynchronized; empty when the outcome is
-	/// <see cref="DocumentViewSynchronizationOutcome.Synchronized"/> or <see cref="DocumentViewSynchronizationOutcome.Canceled"/>.
+	/// The views that blocked the operation or remained unsynchronized; empty when the outcome
+	/// is <see cref="DocumentViewSynchronizationOutcome.Synchronized"/> or <see cref="DocumentViewSynchronizationOutcome.Canceled"/>.
 	/// The value is never <see langword="null"/>.
 	/// </summary>
 	public IReadOnlyList<DocumentViewSynchronizationIssue> Issues { get; }
 
 	/// <summary>A synchronization outcome in which every attached view synchronized successfully, including when no view was attached.</summary>
-	public static DocumentViewSynchronizationResult Synchronized { get; } =
-		new(DocumentViewSynchronizationOutcome.Synchronized, []);
+	public static DocumentViewSynchronizationResult Synchronized { get; } = new(DocumentViewSynchronizationOutcome.Synchronized, []);
 
 	/// <summary>A synchronization outcome of an operation whose caller canceled its token before the views were checked.</summary>
 	public static DocumentViewSynchronizationResult Canceled { get; } = new(DocumentViewSynchronizationOutcome.Canceled, []);

@@ -10,13 +10,7 @@ namespace Nickelony.CodeKit.Documents.FileSystem;
 /// </remarks>
 public sealed class FileReadResult
 {
-	private FileReadResult(
-		string content,
-		TextFileFormat fileFormat,
-		FileStamp onDiskStamp,
-		ReadOnlyMemory<byte>? rawBytes,
-		bool isDirectory
-	)
+	private FileReadResult(string content, TextFileFormat fileFormat, FileStamp onDiskStamp, ReadOnlyMemory<byte>? rawBytes, bool isDirectory)
 	{
 		Content = content;
 		FileFormat = fileFormat;
@@ -79,9 +73,7 @@ public sealed class FileReadResult
 	/// <exception cref="ArgumentException">
 	/// <paramref name="noBomEncodings"/> is empty or lists an encoding twice, and the read holds raw bytes.
 	/// </exception>
-	/// <exception cref="System.Text.DecoderFallbackException">
-	/// Raw bytes do not decode, as <see cref="TextFileCodec.Decode"/> describes.
-	/// </exception>
+	/// <exception cref="System.Text.DecoderFallbackException">Raw bytes do not decode, as <see cref="TextFileCodec.Decode"/> describes.</exception>
 	/// <exception cref="EncodingUnavailableException">
 	/// Raw bytes need an encoding that the process cannot resolve, as <see cref="TextFileCodec.Decode"/> describes.
 	/// </exception>
@@ -101,7 +93,7 @@ public sealed class FileReadResult
 			return Content;
 		}
 
-		string content = TextFileCodec.Decode(rawBytes.Span, noBomEncodings, out TextEncoding encoding, out bool hasBom);
+		string content = TextFileCodec.Decode(bytes: rawBytes.Span, noBomEncodings, out TextEncoding encoding, out bool hasBom);
 
 		fileFormat = new TextFileFormat(encoding, hasBom, LineTerminatorDetector.Detect(content));
 		return content;

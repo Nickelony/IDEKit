@@ -49,8 +49,8 @@ internal sealed class ProjectFile
 	internal IReadOnlyList<string> ProjectReferences { get; }
 
 	/// <summary>
-	/// The conditional-compilation symbols of the project: the ones its file sets, <c>AVALONIAEDIT</c> for an Avalonia editor project, and
-	/// <c>AVALONIA</c> followed by the group folder in capitals for an Avalonia adapter project, whose engine <c>Directory.Build.targets</c>
+	/// The conditional-compilation symbols of the project: the ones its file sets, <c>AVALONIAEDIT</c> for an Avalonia editor project,
+	/// and <c>AVALONIA</c> followed by the group folder in capitals for an Avalonia adapter project, whose engine <c>Directory.Build.targets</c>
 	/// turns into the symbol.
 	/// </summary>
 	internal IReadOnlyList<string> DefineConstants { get; }

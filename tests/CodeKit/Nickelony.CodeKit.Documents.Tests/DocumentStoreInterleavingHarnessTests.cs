@@ -19,7 +19,11 @@ public sealed class DocumentStoreInterleavingHarnessTests
 {
 	private const int StepCount = 40;
 
-	private static readonly DocumentOpenOptions s_openOptions = new() { NoBomEncodings = [TextEncoding.Utf8], NewFileFormat = TestSnapshots.FileFormat };
+	private static readonly DocumentOpenOptions s_openOptions = new()
+	{
+		NoBomEncodings = [TextEncoding.Utf8],
+		NewFileFormat = TestSnapshots.FileFormat,
+	};
 
 	/// <summary>Runs one seeded operation sequence over a temporary directory and re-checks the store's invariants after every step.</summary>
 	/// <param name="seed">The sequence seed; it selects the operations and the paths they act on.</param>
@@ -115,22 +119,14 @@ public sealed class DocumentStoreInterleavingHarnessTests
 			case 8:
 				return (
 					await store.ResolveExternalConflictAsync(
-						new DocumentConflictResolutionRequest(
-							identity,
-							target.OnDiskStamp,
-							DocumentConflictResolutionMode.ResolveWithDisk
-						)
+						new DocumentConflictResolutionRequest(identity, target.OnDiskStamp, DocumentConflictResolutionMode.ResolveWithDisk)
 					)
 				).Snapshot;
 
 			case 9:
 				return (
 					await store.ResolveExternalConflictAsync(
-						new DocumentConflictResolutionRequest(
-							identity,
-							target.OnDiskStamp,
-							DocumentConflictResolutionMode.ResolveWithLogical
-						)
+						new DocumentConflictResolutionRequest(identity, target.OnDiskStamp, DocumentConflictResolutionMode.ResolveWithLogical)
 					)
 				).Snapshot;
 
@@ -143,13 +139,9 @@ public sealed class DocumentStoreInterleavingHarnessTests
 				// to advance the version, and whichever the lock orders first, the other reports its documented outcome.
 				TextEncoding reopenEncoding = CreateReopenEncoding(random);
 
-				Task<DocumentReloadResult> reopen = Task.Run(() =>
-					store.ReloadAsync(new DocumentReloadRequest(identity, reopenEncoding))
-				);
+				Task<DocumentReloadResult> reopen = Task.Run(() => store.ReloadAsync(new DocumentReloadRequest(identity, reopenEncoding)));
 
-				DocumentSnapshot? replaced = store
-					.Replace(new DocumentReplaceRequest(identity, CreateContent(random), target.FileFormat))
-					.Snapshot;
+				DocumentSnapshot? replaced = store.Replace(new DocumentReplaceRequest(identity, CreateContent(random), target.FileFormat)).Snapshot;
 
 				await reopen;
 				return replaced;

@@ -1,6 +1,6 @@
 using System.Text.Json;
-using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.Text.Diagnostics;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
@@ -804,7 +804,11 @@ public sealed class DiagnosticsParserTests
 			Diagnostics:
 			[
 				new Protocol.DiagnosticPayload(
-					Range: new Protocol.RangePayload(new Protocol.PositionPayload(line, startCharacter), new Protocol.PositionPayload(endLine, endCharacter)),
+					Range: new Protocol.RangePayload(
+						new Protocol.PositionPayload(line, startCharacter),
+						new Protocol.PositionPayload(endLine, endCharacter)
+					),
+
 					Severity: Protocol.DiagnosticSeverity.Error,
 					Message: "Syntax error.",
 					Source: null,

@@ -43,10 +43,7 @@ public sealed partial class DocumentOperationSchedulerTests
 			{
 				// The pending update runs only after the running update finished; checking the release point inside the
 				// delegate keeps the serialization assertion free of timing windows.
-				Assert.IsTrue(
-					allowFirstToFinish.Task.IsCompleted,
-					"A pending latest update must wait for the running update before it executes."
-				);
+				Assert.IsTrue(allowFirstToFinish.Task.IsCompleted, "A pending latest update must wait for the running update before it executes.");
 
 				Interlocked.Increment(ref thirdStarted);
 				return Task.CompletedTask;

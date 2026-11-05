@@ -57,7 +57,10 @@ public sealed class DocumentNotificationSenderTests
 		DocumentNotificationSender sender = CreateSender(client);
 		MirroredDocumentSnapshot document = CreateDocument();
 
-		bool delivered = await sender.SendAsync(new DocumentSynchronizationDirective(DocumentSynchronizationKind.Save, document), CancellationToken.None);
+		bool delivered = await sender.SendAsync(
+			new DocumentSynchronizationDirective(DocumentSynchronizationKind.Save, document),
+			CancellationToken.None
+		);
 
 		Assert.IsTrue(delivered);
 		Assert.AreSequenceEqual(["textDocument/didSave"], client.GetSentMethodNames());
@@ -71,7 +74,12 @@ public sealed class DocumentNotificationSenderTests
 	[TestMethod]
 	public async Task SendAsync_ForASaveTheServerAskedToCarryTheText_SendsTheContent()
 	{
-		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1, SupportsDidSave = true, DidSaveIncludesText = true };
+		using var client = new FakeLanguageServerClient
+		{
+			ConnectionGeneration = 1,
+			SupportsDidSave = true,
+			DidSaveIncludesText = true,
+		};
 
 		DocumentNotificationSender sender = CreateSender(client);
 
@@ -87,7 +95,12 @@ public sealed class DocumentNotificationSenderTests
 	[TestMethod]
 	public async Task SendAsync_ForASaveTheServerDidNotAskFor_SendsNothing()
 	{
-		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1, SupportsDidSave = false, DidSaveIncludesText = true };
+		using var client = new FakeLanguageServerClient
+		{
+			ConnectionGeneration = 1,
+			SupportsDidSave = false,
+			DidSaveIncludesText = true,
+		};
 
 		DocumentNotificationSender sender = CreateSender(client);
 
@@ -103,7 +116,12 @@ public sealed class DocumentNotificationSenderTests
 	[TestMethod]
 	public async Task SendAsync_ForASaveWithoutASynchronizationMode_StillSendsItWhenTheServerAskedFor()
 	{
-		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1, TextDocumentSyncKind = TextDocumentSyncKind.None, SupportsDidSave = true };
+		using var client = new FakeLanguageServerClient
+		{
+			ConnectionGeneration = 1,
+			TextDocumentSyncKind = TextDocumentSyncKind.None,
+			SupportsDidSave = true,
+		};
 
 		DocumentNotificationSender sender = CreateSender(client);
 
@@ -221,7 +239,6 @@ public sealed class DocumentNotificationSenderTests
 	public void SendsOpenAndClose_FollowsTheOpenCloseOption(bool? openClose, bool expected)
 	{
 		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1, SupportsDidOpenClose = openClose };
-
 		Assert.AreEqual(expected, CreateSender(client).SendsOpenAndClose);
 	}
 
@@ -234,7 +251,12 @@ public sealed class DocumentNotificationSenderTests
 	[DataRow(TextDocumentSyncKind.None)]
 	public async Task SendAsync_ForAnOpenAndACloseTheServerDeclined_SendsNothing(TextDocumentSyncKind kind)
 	{
-		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1, TextDocumentSyncKind = kind, SupportsDidOpenClose = false };
+		using var client = new FakeLanguageServerClient
+		{
+			ConnectionGeneration = 1,
+			TextDocumentSyncKind = kind,
+			SupportsDidOpenClose = false,
+		};
 
 		DocumentNotificationSender sender = CreateSender(client);
 		MirroredDocumentSnapshot document = CreateDocument();
@@ -255,7 +277,12 @@ public sealed class DocumentNotificationSenderTests
 	[DataRow(TextDocumentSyncKind.None)]
 	public async Task SendAsync_ForAnOpenAndACloseTheServerAskedFor_SendsThemWhateverTheSynchronizationMode(TextDocumentSyncKind kind)
 	{
-		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1, TextDocumentSyncKind = kind, SupportsDidOpenClose = true };
+		using var client = new FakeLanguageServerClient
+		{
+			ConnectionGeneration = 1,
+			TextDocumentSyncKind = kind,
+			SupportsDidOpenClose = true,
+		};
 
 		DocumentNotificationSender sender = CreateSender(client);
 		MirroredDocumentSnapshot document = CreateDocument();
@@ -299,7 +326,12 @@ public sealed class DocumentNotificationSenderTests
 	[TestMethod]
 	public async Task SendAsync_ForAChangeToAServerWithoutASynchronizationModeThatDeclinedTheOpenAndClose_SkipsIt()
 	{
-		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1, TextDocumentSyncKind = TextDocumentSyncKind.None, SupportsDidOpenClose = false };
+		using var client = new FakeLanguageServerClient
+		{
+			ConnectionGeneration = 1,
+			TextDocumentSyncKind = TextDocumentSyncKind.None,
+			SupportsDidOpenClose = false,
+		};
 
 		Assert.IsFalse(await SendChangeAsync(CreateSender(client), CreateDocument()));
 		Assert.IsEmpty(client.GetSentMethodNames());

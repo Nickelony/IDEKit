@@ -1,5 +1,5 @@
-using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.Text.Diagnostics;
 
 namespace Nickelony.Lsp.Provider.Tests;
 

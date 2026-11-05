@@ -20,7 +20,7 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>Creates editors, presenters, and completion controllers for tests.</summary>
 internal static class CompletionTestHelpers

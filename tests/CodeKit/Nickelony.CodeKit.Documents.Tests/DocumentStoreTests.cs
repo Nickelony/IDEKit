@@ -1,7 +1,7 @@
-using Nickelony.Toolkit.LocalPaths;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Tests;
@@ -35,11 +35,7 @@ public sealed partial class DocumentStoreTests
 
 		DocumentSnapshot opened = (await store.OpenAsync(filePath, s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
-		DocumentOpenResult again = await store.OpenAsync(
-			filePath + Path.DirectorySeparatorChar,
-			s_openOptions,
-			TestContext.CancellationToken
-		);
+		DocumentOpenResult again = await store.OpenAsync(filePath + Path.DirectorySeparatorChar, s_openOptions, TestContext.CancellationToken);
 
 		// The trailing separator is canonicalized away, so both spellings identify one document.
 		Assert.AreEqual(DocumentOpenOutcome.AlreadyOpen, again.Outcome);
@@ -58,10 +54,7 @@ public sealed partial class DocumentStoreTests
 		Assert.ThrowsExactly<ArgumentException>(() => DocumentOpenOptions.Default with { NoBomEncodings = [] });
 		Assert.ThrowsExactly<ArgumentException>(() => DocumentOpenOptions.Default with { NewFileFormat = unencodable });
 
-		DocumentOpenOptions utf16First = DocumentOpenOptions.Default with
-		{
-			NoBomEncodings = [TextEncoding.Utf16LittleEndian, TextEncoding.Utf8],
-		};
+		DocumentOpenOptions utf16First = DocumentOpenOptions.Default with { NoBomEncodings = [TextEncoding.Utf16LittleEndian, TextEncoding.Utf8] };
 
 		Assert.AreSequenceEqual([TextEncoding.Utf16LittleEndian, TextEncoding.Utf8], [.. utf16First.NoBomEncodings]);
 		Assert.AreEqual(DocumentOpenOptions.Default.NewFileFormat, utf16First.NewFileFormat);
@@ -159,10 +152,7 @@ public sealed partial class DocumentStoreTests
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 
-		await using var store = new DocumentStore(
-			fileSystem,
-			new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseSensitive }
-		);
+		await using var store = new DocumentStore(fileSystem, new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseSensitive });
 
 		await store.OpenAsync(TestPath("folder", "b.lua"), s_openOptions, TestContext.CancellationToken);
 		await store.OpenAsync(TestPath("folder", "a.lua"), s_openOptions, TestContext.CancellationToken);
@@ -194,11 +184,7 @@ public sealed partial class DocumentStoreTests
 
 		Assert.ThrowsExactly<ObjectDisposedException>(() =>
 			store.Replace(
-				new DocumentReplaceRequest(
-					new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version),
-					"after disposal",
-					snapshot.FileFormat
-				)
+				new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), "after disposal", snapshot.FileFormat)
 			)
 		);
 
@@ -215,7 +201,7 @@ public sealed partial class DocumentStoreTests
 		);
 
 		// Every reader member follows the disposed contract regardless of the supplied path.
-		Assert.ThrowsExactly<ObjectDisposedException>(() => store.GetSnapshots());
+		Assert.ThrowsExactly<ObjectDisposedException>(store.GetSnapshots);
 		Assert.ThrowsExactly<ObjectDisposedException>(() => store.TryGetSnapshot(null, out _));
 		Assert.ThrowsExactly<ObjectDisposedException>(() => store.GetSnapshotsUnderDirectory("   "));
 	}
@@ -369,13 +355,9 @@ public sealed partial class DocumentStoreTests
 			)
 		);
 
-		Assert.ThrowsExactly<ArgumentException>(() =>
-			store.Discard(new DocumentDiscardRequest(new(initial.DocumentKey, "   ", initial.Version)))
-		);
+		Assert.ThrowsExactly<ArgumentException>(() => store.Discard(new DocumentDiscardRequest(new(initial.DocumentKey, "   ", initial.Version))));
 
-		Assert.ThrowsExactly<ArgumentException>(() =>
-			store.Release(new DocumentReleaseRequest(new(initial.DocumentKey, "   ", initial.Version)))
-		);
+		Assert.ThrowsExactly<ArgumentException>(() => store.Release(new DocumentReleaseRequest(new(initial.DocumentKey, "   ", initial.Version))));
 
 		// The identity is validated before the destination path, so the argument error is reported even
 		// when the destination is also unnormalizable.
@@ -468,11 +450,8 @@ public sealed partial class DocumentStoreTests
 			CancellationToken cancellationToken
 		) => throw new NotSupportedException("This double does not script file moves.");
 
-		public virtual Task<FileMoveResult> MoveDirectoryAsync(
-			string sourcePath,
-			string destinationPath,
-			CancellationToken cancellationToken
-		) => throw new NotSupportedException("This double does not script directory moves.");
+		public virtual Task<FileMoveResult> MoveDirectoryAsync(string sourcePath, string destinationPath, CancellationToken cancellationToken) =>
+			throw new NotSupportedException("This double does not script directory moves.");
 
 		public virtual Task<FileDeleteResult> DeleteAsync(string path, FileStamp expectedStamp, CancellationToken cancellationToken) =>
 			throw new NotSupportedException("This double does not script deletes.");
@@ -592,8 +571,10 @@ public sealed partial class DocumentStoreTests
 		)
 		{
 			Replacements.Advance();
+
 			LastWriteDestination = destinationPath;
 			LastReplacementExpectedStamp = expectedStamp;
+
 			cancellationToken.ThrowIfCancellationRequested();
 
 			if (PendingReplacement is not null)
@@ -679,8 +660,10 @@ public sealed partial class DocumentStoreTests
 		)
 		{
 			Moves.Advance();
+
 			LastMoveExpectedStamp = expectedSourceStamp;
 			LastMoveDestination = destinationPath;
+
 			cancellationToken.ThrowIfCancellationRequested();
 
 			if (ThrowOnMove)
@@ -689,15 +672,12 @@ public sealed partial class DocumentStoreTests
 			return PendingMove?.WaitAsync(cancellationToken) ?? Task.FromResult(MoveResult);
 		}
 
-		public override Task<FileMoveResult> MoveDirectoryAsync(
-			string sourcePath,
-			string destinationPath,
-			CancellationToken cancellationToken
-		)
+		public override Task<FileMoveResult> MoveDirectoryAsync(string sourcePath, string destinationPath, CancellationToken cancellationToken)
 		{
 			MoveDirectoryCount++;
 			LastMoveDirectorySource = sourcePath;
 			LastMoveDirectoryDestination = destinationPath;
+
 			MoveDirectories.Advance();
 			cancellationToken.ThrowIfCancellationRequested();
 

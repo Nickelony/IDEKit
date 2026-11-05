@@ -17,8 +17,8 @@ namespace Nickelony.Toolkit.AsyncCoordination.Wpf;
 
 /// <summary>Adapts the <see cref="Dispatcher"/> of the UI toolkit to the toolkit-neutral <see cref="IUiDispatcher"/> interface.</summary>
 /// <remarks>
-/// A host that runs on its UI thread uses <see cref="FromCurrent"/>; one that marshals to a specific dispatcher passes it to the
-/// constructor or to <see cref="From"/>. The adapter holds no state beyond the wrapped dispatcher and is safe to share.
+/// A host that runs on its UI thread uses <see cref="FromCurrent"/>; one that marshals to a specific dispatcher passes it to the constructor
+/// or to <see cref="From"/>. The adapter holds no state beyond the wrapped dispatcher and is safe to share.
 /// </remarks>
 public sealed class UiDispatcher : IUiDispatcher
 {
@@ -102,6 +102,7 @@ public sealed class UiDispatcher : IUiDispatcher
 
 		timer.Tick += handle.HandleTick;
 		timer.Start();
+
 		return handle;
 	}
 

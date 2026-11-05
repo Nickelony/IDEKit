@@ -6,8 +6,8 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Answers rename requests with the language server's <c>textDocument/rename</c> response.</summary>
 /// <param name="pipeline">The pipeline that sends the document-scoped request.</param>
 /// <param name="context">
-/// The provider context: its options decide whether two edited paths are one document, its logger records a workspace edit the parser had to
-/// drop, and its tracked documents map the version the server states for a path to the host's version of that text.
+/// The provider context: its options decide whether two edited paths are one document, its logger records a workspace edit the parser had to drop,
+/// and its tracked documents map the version the server states for a path to the host's version of that text.
 /// </param>
 internal sealed class RenameProvider(IDocumentRequestPipeline pipeline, ProviderContext context) : IRenameProvider
 {
@@ -30,12 +30,13 @@ internal sealed class RenameProvider(IDocumentRequestPipeline pipeline, Provider
 						RequestedDocumentIdReplacer.Replace(
 							edit: WorkspaceEditParser.Parse(
 								response,
-								context.Options.PathComparison,
-								context.Logger,
-								context.Documents.GetHostVersion,
-								context.Options.FileUriAuthority,
-								context.Options.ServerOutput.MaxLoggedTextCharacters
+								pathComparison: context.Options.PathComparison,
+								logger: context.Logger,
+								hostVersionOf: context.Documents.GetHostVersion,
+								authority: context.Options.FileUriAuthority,
+								maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters
 							),
+
 							requestDocumentId: request.DocumentId,
 							requestFilePath: document.NormalizedFilePath,
 							pathComparison: context.Options.PathComparison

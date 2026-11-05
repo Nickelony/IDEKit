@@ -9,10 +9,8 @@ namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 public sealed class CommandMcpPipeTests
 {
 	[TestMethod]
-	public void PipeName_OfTheSameNameAndUser_IsStableAcrossCalls()
-	{
+	public void PipeName_OfTheSameNameAndUser_IsStableAcrossCalls() =>
 		Assert.AreEqual(CommandMcpPipe.PipeName("tomb-editor"), CommandMcpPipe.PipeName("tomb-editor"));
-	}
 
 	[TestMethod]
 	public void PipeName_HoldsTheNameAndATagOfTheUserSoUsersNeverShareAPipe()
@@ -37,10 +35,7 @@ public sealed class CommandMcpPipeTests
 	[DataRow("a")]
 	[DataRow("tomb-editor")]
 	[DataRow("Tomb.Editor_2")]
-	public void ValidateName_AShortNameOfLettersDigitsAndSeparators_Passes(string name)
-	{
-		CommandMcpPipe.ValidateName(name, nameof(name));
-	}
+	public void ValidateName_AShortNameOfLettersDigitsAndSeparators_Passes(string name) => CommandMcpPipe.ValidateName(name, nameof(name));
 
 	[TestMethod]
 	[DataRow("")]
@@ -53,15 +48,11 @@ public sealed class CommandMcpPipeTests
 	public void ValidateName_AnythingElse_Throws(string name)
 	{
 		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => CommandMcpPipe.ValidateName(name, nameof(name)));
-
 		Assert.AreEqual("name", exception.ParamName);
 	}
 
 	[TestMethod]
-	public void IsServed_APipeNobodyListensOn_IsFalse()
-	{
-		Assert.IsFalse(CommandMcpPipe.IsServed(CommandMcpPipe.PipeName(McpTestHost.UniqueName())));
-	}
+	public void IsServed_APipeNobodyListensOn_IsFalse() => Assert.IsFalse(CommandMcpPipe.IsServed(CommandMcpPipe.PipeName(McpTestHost.UniqueName())));
 
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
@@ -83,7 +74,7 @@ public sealed class CommandMcpPipeTests
 	public async Task ThePipe_OnWindows_AllowsOnlyTheCurrentUserAndDeniesNetworkLogons()
 	{
 		// The security descriptor of the pipe is a Windows feature. Elsewhere the runtime checks the user of each connection.
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 
 		await using NamedPipeClientStream pipe = McpTestHost.ConnectPipe(host.Name);
 		await pipe.ConnectAsync(5000);
@@ -94,7 +85,7 @@ public sealed class CommandMcpPipeTests
 	[SupportedOSPlatform("windows")]
 	private static void AssertDescriptor(NamedPipeClientStream pipe)
 	{
-		using WindowsIdentity current = WindowsIdentity.GetCurrent();
+		using var current = WindowsIdentity.GetCurrent();
 		SecurityIdentifier user = current.Owner!;
 		var network = new SecurityIdentifier(WellKnownSidType.NetworkSid, null);
 
@@ -105,6 +96,7 @@ public sealed class CommandMcpPipeTests
 		Assert.HasCount(2, rules, "The descriptor holds a rule for the user and one that denies the network, and none for anyone else.");
 
 		PipeAccessRule deny = rules.Single(rule => rule.AccessControlType == AccessControlType.Deny);
+
 		Assert.AreEqual(network, deny.IdentityReference);
 		Assert.AreEqual(PipeAccessRights.FullControl, deny.PipeAccessRights);
 

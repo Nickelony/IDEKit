@@ -34,7 +34,7 @@ public sealed class OpenTabDescriptorTests
 	[TestMethod]
 	public void Tag_IsNullByDefault_AndKeepsTheObjectTheHostAttaches()
 	{
-		var host = new object();
+		object host = new();
 
 		Assert.IsNull(new OpenTabDescriptor("main.ext", "C:/work/main.ext", isUnsaved: false).Tag);
 		Assert.AreSame(host, new OpenTabDescriptor("main.ext", "C:/work/main.ext", isUnsaved: false) { Tag = host }.Tag);

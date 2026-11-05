@@ -92,12 +92,14 @@ internal sealed class StampedFileWorker
 		{
 			content = string.Empty;
 			fileFormat = default;
+
 			return new DocumentOperationFailure(DocumentOperationFailureCodes.InvalidEncoding, exception.Message, exception);
 		}
 		catch (EncodingUnavailableException exception)
 		{
 			content = string.Empty;
 			fileFormat = default;
+
 			return new DocumentOperationFailure(DocumentOperationFailureCodes.EncodingUnavailable, exception.Message, exception);
 		}
 	}
@@ -106,11 +108,7 @@ internal sealed class StampedFileWorker
 	// and its cleanup. Returns the replacement with its resolved stamp. The stamp and the failure are both
 	// null unless the replacement succeeded; after a success, the stamp is null exactly when the failure
 	// is present, and the callers map that to ReplacementStateUnknown, not a false baseline.
-	internal async Task<(
-		FileReplacementResult Replacement,
-		FileStamp? ResolvedStamp,
-		DocumentOperationFailure? StampFailure
-	)> WriteReplacementAsync(
+	internal async Task<(FileReplacementResult Replacement, FileStamp? ResolvedStamp, DocumentOperationFailure? StampFailure)> WriteReplacementAsync(
 		string documentId,
 		string content,
 		TextFileFormat fileFormat,

@@ -48,6 +48,7 @@ internal static class ParameterLabelParser
 		startIndex = clampedStartIndex;
 		endIndex = clampedEndIndex;
 		parameterLabel = signatureLabel[clampedStartIndex..clampedEndIndex];
+
 		return true;
 	}
 }

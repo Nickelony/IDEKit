@@ -49,6 +49,7 @@ public sealed class KeyBindingDispatcher : IKeyBindingDispatcher
 	public void CancelPendingChord()
 	{
 		_pendingStrokes.Clear();
+
 		PendingContext = null;
 		PendingChord = default;
 	}
@@ -57,12 +58,12 @@ public sealed class KeyBindingDispatcher : IKeyBindingDispatcher
 	/// <remarks>
 	/// The caller
 	/// marks the input event consumed for both <see cref="KeyStrokeDispatchOutcome.Dispatched"/> and <see cref="KeyStrokeDispatchOutcome.Pending"/>,
-	/// because a buffered chord consumed the stroke. A stroke starts or continues a chord only while a bound command that can run is still
-	/// reachable from the buffered chord; otherwise, it reports <see cref="KeyStrokeDispatchOutcome.NotHandled"/> and drops the buffer, so a chord
-	/// that cannot run never consumes its first stroke. A stroke that completes a bound chord whose command cannot run reports
-	/// <see cref="KeyStrokeDispatchOutcome.NotHandled"/> and drops the buffer too, unless the chord is also a strict prefix of a longer bound chord
-	/// that a command that can run completes, in which case the continuation wins and the stroke is buffered. A buffered chord is dropped when
-	/// <paramref name="context"/> differs from the one it was started in.
+	/// because a buffered chord consumed the stroke. A stroke starts or continues a chord only while a bound command that can run
+	/// is still reachable from the buffered chord; otherwise, it reports <see cref="KeyStrokeDispatchOutcome.NotHandled"/> and drops the buffer,
+	/// so a chord that cannot run never consumes its first stroke. A stroke that completes a bound chord whose command cannot run
+	/// reports <see cref="KeyStrokeDispatchOutcome.NotHandled"/> and drops the buffer too, unless the chord is also a strict prefix of a longer
+	/// bound chord that a command that can run completes, in which case the continuation wins and the stroke is buffered. A buffered chord is dropped
+	/// when <paramref name="context"/> differs from the one it was started in.
 	/// </remarks>
 	public KeyStrokeDispatchOutcome Dispatch(KeyStroke keyStroke, string? context)
 	{
@@ -90,6 +91,7 @@ public sealed class KeyBindingDispatcher : IKeyBindingDispatcher
 		{
 			CancelPendingChord();
 			_runCommand(commandId);
+
 			return KeyStrokeDispatchOutcome.Dispatched;
 		}
 

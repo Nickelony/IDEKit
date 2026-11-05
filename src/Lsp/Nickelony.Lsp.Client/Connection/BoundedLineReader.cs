@@ -3,10 +3,13 @@ using System.Text;
 
 namespace Nickelony.Lsp.Client;
 
-/// <summary>Reads lines from a text stream and throws a <see cref="ServerOutputLimitException"/> when one grows past the bound without ending.</summary>
+/// <summary>
+/// Reads lines from a text stream and throws a <see cref="ServerOutputLimitException"/> when one grows past the bound without ending.
+/// </summary>
 /// <remarks>
-/// A line ends at a line feed, a carriage return or a carriage return followed by a line feed, as <see cref="StreamReader.ReadLine"/> reads them.
-/// The reader holds at most the bound plus one buffer, so a stream with no line break cannot grow it without limit.
+/// A line ends at a line feed, a carriage return or a carriage return followed by a line feed,
+/// as <see cref="StreamReader.ReadLine"/> reads them. The reader holds at most the bound plus one buffer, so a stream with no line break cannot grow
+/// it without limit.
 /// </remarks>
 internal sealed class BoundedLineReader
 {
@@ -19,6 +22,7 @@ internal sealed class BoundedLineReader
 
 	private int _position;
 	private int _length;
+
 	private bool _skipLineFeed;
 
 	/// <param name="reader">The reader of the text stream.</param>
@@ -75,6 +79,7 @@ internal sealed class BoundedLineReader
 		{
 			Append(pending);
 			_position = _length;
+
 			return false;
 		}
 

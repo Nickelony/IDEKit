@@ -14,14 +14,14 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 using FontWeights = System.Windows.FontWeights;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>
 /// Covers the code-action presenter: opening the themed menu for the controller's actions, anchoring it, closing it when the published
@@ -652,6 +652,7 @@ public sealed class CodeActionPresenterTests
 			{
 				opened = presenter.TryOpenMenu();
 				openedAtAnchor = presenter.TryOpenMenu(1, new Point(0.0, 0.0));
+
 				presenter.CloseMenu();
 				presenter.Dispose();
 			}

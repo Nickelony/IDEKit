@@ -12,7 +12,7 @@ using SharedControl = System.Windows.FrameworkElement;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 public abstract partial class MarkdownRendererTestsBase
 {
@@ -74,6 +74,7 @@ public abstract partial class MarkdownRendererTestsBase
 		Assert.AreEqual(theme.CodeFontSize, look.FontSize);
 		Assert.AreEqual(GetSolidForeground((TextBlock)chip.Child!), look.Foreground);
 		Assert.AreEqual(GetSolidBackground(chip), look.Background);
+
 		AssertInlineCodeTextFontFamilyMatches(theme.CodeFontFamily, content);
 	}
 }

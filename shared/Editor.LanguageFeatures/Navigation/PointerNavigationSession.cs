@@ -15,7 +15,7 @@ using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Navigation;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 using PointerModifiers = System.Windows.Input.ModifierKeys;
-#endif
+#endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
 

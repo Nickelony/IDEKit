@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
-using Nickelony.Toolkit.AsyncCoordination.Requests;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.Toolkit.AsyncCoordination.Requests;
 
 namespace Nickelony.CodeKit.Documents;
 
@@ -11,9 +11,9 @@ namespace Nickelony.CodeKit.Documents;
 /// to the constructor.
 /// </para>
 /// <para>
-/// Public operations are safe to call concurrently: document mutations and snapshot creation are serialized under the store state lock,
-/// and disk operations use per-document disk gates. A reload of a dirty document is registered as an active operation like
-/// the others, so disposal waits for it as described on <see cref="DisposeAsync"/>.
+/// Public operations are safe to call concurrently: document mutations and snapshot creation are serialized
+/// under the store state lock, and disk operations use per-document disk gates. A reload of a dirty document is registered as an active operation
+/// like the others, so disposal waits for it as described on <see cref="DisposeAsync"/>.
 /// </para>
 /// </remarks>
 public sealed class DocumentStore : IDocumentStore
@@ -89,37 +89,30 @@ public sealed class DocumentStore : IDocumentStore
 	internal bool IsStateLockHeldByCurrentThread => Monitor.IsEntered(_stateLock);
 
 	/// <inheritdoc/>
-	public async Task<DocumentOpenResult> OpenAsync(
-		string? filePath,
-		DocumentOpenOptions options,
-		CancellationToken cancellationToken = default
-	)
+	public async Task<DocumentOpenResult> OpenAsync(string? filePath, DocumentOpenOptions options, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(options);
+
 		_operationGate.EnsureNotStopping();
 
 		return await _opener.OpenAsync(filePath, options, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc/>
-	public async Task<DocumentCommitResult> CommitAsync(
-		DocumentCommitRequest request,
-		CancellationToken cancellationToken = default
-	)
+	public async Task<DocumentCommitResult> CommitAsync(DocumentCommitRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
+
 		_operationGate.EnsureNotStopping();
 
 		return await _persister.CommitAsync(request, forceWrite: false, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc/>
-	public async Task<DocumentReloadResult> ReloadAsync(
-		DocumentReloadRequest request,
-		CancellationToken cancellationToken = default
-	)
+	public async Task<DocumentReloadResult> ReloadAsync(DocumentReloadRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
+
 		_operationGate.EnsureNotStopping();
 
 		return await _reloader.ReloadAsync(request, cancellationToken).ConfigureAwait(false);
@@ -132,42 +125,37 @@ public sealed class DocumentStore : IDocumentStore
 	)
 	{
 		ArgumentNullException.ThrowIfNull(request);
+
 		_operationGate.EnsureNotStopping();
 
 		return await _persister.ResolveExternalConflictAsync(request, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc/>
-	public async Task<DocumentRenameResult> RenameAsync(
-		DocumentRenameRequest request,
-		CancellationToken cancellationToken = default
-	)
+	public async Task<DocumentRenameResult> RenameAsync(DocumentRenameRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
+
 		_operationGate.EnsureNotStopping();
 
 		return await _relocator.RenameAsync(request, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc/>
-	public async Task<DocumentSaveAsResult> SaveAsAsync(
-		DocumentSaveAsRequest request,
-		CancellationToken cancellationToken = default
-	)
+	public async Task<DocumentSaveAsResult> SaveAsAsync(DocumentSaveAsRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
+
 		_operationGate.EnsureNotStopping();
 
 		return await _relocator.SaveAsAsync(request, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc/>
-	public async Task<DocumentDeleteResult> DeleteAsync(
-		DocumentDeleteRequest request,
-		CancellationToken cancellationToken = default
-	)
+	public async Task<DocumentDeleteResult> DeleteAsync(DocumentDeleteRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
+
 		_operationGate.EnsureNotStopping();
 
 		return await _deleter.DeleteAsync(request, cancellationToken).ConfigureAwait(false);
@@ -180,6 +168,7 @@ public sealed class DocumentStore : IDocumentStore
 	)
 	{
 		ArgumentNullException.ThrowIfNull(request);
+
 		_operationGate.EnsureNotStopping();
 
 		return await _directories.RenameAsync(request, cancellationToken).ConfigureAwait(false);
@@ -192,6 +181,7 @@ public sealed class DocumentStore : IDocumentStore
 	)
 	{
 		ArgumentNullException.ThrowIfNull(request);
+
 		_operationGate.EnsureNotStopping();
 
 		return await _directories.DeleteAsync(request, cancellationToken).ConfigureAwait(false);
@@ -201,6 +191,7 @@ public sealed class DocumentStore : IDocumentStore
 	public DocumentMutationResult Replace(DocumentReplaceRequest request)
 	{
 		ArgumentNullException.ThrowIfNull(request);
+
 		_operationGate.EnsureNotStopping();
 		ArgumentException.ThrowIfNullOrWhiteSpace(request.Identity.DocumentId);
 		ArgumentNullException.ThrowIfNull(request.Content);
@@ -212,6 +203,7 @@ public sealed class DocumentStore : IDocumentStore
 	public DocumentMutationResult Discard(DocumentDiscardRequest request)
 	{
 		ArgumentNullException.ThrowIfNull(request);
+
 		_operationGate.EnsureNotStopping();
 		ArgumentException.ThrowIfNullOrWhiteSpace(request.Identity.DocumentId);
 
@@ -222,6 +214,7 @@ public sealed class DocumentStore : IDocumentStore
 	public DocumentReleaseResult Release(DocumentReleaseRequest request)
 	{
 		ArgumentNullException.ThrowIfNull(request);
+
 		_operationGate.EnsureNotStopping();
 		ArgumentException.ThrowIfNullOrWhiteSpace(request.Identity.DocumentId);
 
@@ -236,8 +229,7 @@ public sealed class DocumentStore : IDocumentStore
 	public IReadOnlyList<DocumentSnapshot> GetSnapshots() => _reader.GetSnapshots();
 
 	/// <inheritdoc/>
-	public IReadOnlyList<DocumentSnapshot> GetSnapshotsUnderDirectory(string? directoryPath) =>
-		_reader.GetSnapshotsUnderDirectory(directoryPath);
+	public IReadOnlyList<DocumentSnapshot> GetSnapshotsUnderDirectory(string? directoryPath) => _reader.GetSnapshotsUnderDirectory(directoryPath);
 
 	/// <summary>Releases all document resources after tracked open reservations and registered disk operations complete.</summary>
 	/// <exception cref="InvalidOperationException">The call runs inside an operation, such as a file-system callback of one.</exception>

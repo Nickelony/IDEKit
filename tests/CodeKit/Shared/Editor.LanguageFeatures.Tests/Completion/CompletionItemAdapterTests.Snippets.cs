@@ -2,23 +2,23 @@
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 public sealed partial class CompletionItemAdapterTests
 {
@@ -122,6 +122,7 @@ public sealed partial class CompletionItemAdapterTests
 				{
 					replacementOffset = offset;
 					received = insertion;
+
 					return insertion;
 				},
 			}
@@ -179,6 +180,7 @@ public sealed partial class CompletionItemAdapterTests
 	public void Complete_MultiLineSnippet_IndentsTheContinuationLinesLikeTheEditorSnippet()
 	{
 		TextEditor editor = CompletionTestHelpers.CreateEditor("x\n  wh");
+
 		editor.Options.IndentationSize = 2;
 		editor.Options.ConvertTabsToSpaces = true;
 

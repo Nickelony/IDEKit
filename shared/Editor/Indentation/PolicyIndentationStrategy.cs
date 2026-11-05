@@ -165,7 +165,6 @@ public sealed class PolicyIndentationStrategy : IIndentationStrategy
 			offset: line.Offset,
 			length: leadingWhitespaceLength,
 			text: desiredIndentation,
-
 			// RemoveAndInsert is the editor's own mapping for indentation: it keeps the caret behind the
 			// applied indentation when an existing whitespace run at the caret is replaced.
 			offsetChangeMappingType: OffsetChangeMappingType.RemoveAndInsert

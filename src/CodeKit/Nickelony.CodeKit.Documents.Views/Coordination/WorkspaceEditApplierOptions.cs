@@ -16,8 +16,8 @@ public sealed record WorkspaceEditApplierOptions
 	public static WorkspaceEditApplierOptions Default { get; } = new();
 
 	/// <summary>
-	/// Whether a document whose store version differs from the version an edit states is a
-	/// <see cref="WorkspaceEditPlanIssueKind.DocumentChanged"/> issue; <see langword="true"/> by default.
+	/// Whether a document whose store version differs from the version an edit states
+	/// is a <see cref="WorkspaceEditPlanIssueKind.DocumentChanged"/> issue; <see langword="true"/> by default.
 	/// </summary>
 	/// <remarks>
 	/// The edit states the version of the text it addresses in <see cref="TextDocumentEdit.Version"/>, so a refused edit would have addressed
@@ -31,8 +31,8 @@ public sealed record WorkspaceEditApplierOptions
 	/// as <see cref="WorkspaceEditPlanIssueKind.DocumentNotTracked"/>.
 	/// </summary>
 	/// <remarks>
-	/// With <see cref="DocumentOpenOptions.CreateIfMissing"/> set, an edit that names a missing file opens it as a new empty document;
-	/// a failed open is a <see cref="WorkspaceEditPlanIssueKind.DocumentNotTracked"/> issue that carries the open result.
+	/// With <see cref="DocumentOpenOptions.CreateIfMissing"/> set, an edit that names a missing file opens it as a new empty document; a failed open
+	/// is a <see cref="WorkspaceEditPlanIssueKind.DocumentNotTracked"/> issue that carries the open result.
 	/// </remarks>
 	public DocumentOpenOptions? OpenOptions { get; init; }
 

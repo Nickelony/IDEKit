@@ -1,8 +1,8 @@
-using Nickelony.CodeKit.Text.Editing;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
+using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Editing;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;

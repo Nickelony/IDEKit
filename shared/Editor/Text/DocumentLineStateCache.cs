@@ -97,6 +97,7 @@ public sealed class DocumentLineStateCache<TState> : IDisposable
 
 			_cache = cache;
 			_hasPendingChanges = false;
+
 			return cache;
 		}
 

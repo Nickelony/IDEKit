@@ -30,7 +30,7 @@ internal sealed class WorkspaceWatchingFactory(
 	{
 		return workspaceFileWatcherFactory?.Invoke(workspaceRootDirectoryPath, dispatchAsync, onWatcherFailed)
 			?? new FileWatcher(
-				workspaceRootDirectoryPath,
+				rootFolderPath: workspaceRootDirectoryPath,
 				dispatchAsync,
 				watchSpecifications,
 				onWatcherFailed,
@@ -50,7 +50,7 @@ internal sealed class WorkspaceWatchingFactory(
 	{
 		return workspaceSnapshotTrackerFactory?.Invoke(workspaceRootDirectoryPath, trackedSpecifications)
 			?? new FileSnapshotTracker(
-				workspaceRootDirectoryPath,
+				rootFolderPath: workspaceRootDirectoryPath,
 				watchSpecifications: trackedSpecifications,
 				pathComparison: options.PathComparison,
 				logger

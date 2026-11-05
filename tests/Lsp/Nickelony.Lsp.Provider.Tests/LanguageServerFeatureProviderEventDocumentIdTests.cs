@@ -20,6 +20,7 @@ public sealed class LanguageServerFeatureProviderEventDocumentIdTests
 
 		using var client = new FakeStatefulLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+
 		var raisedIds = new List<string>();
 
 		provider.DiagnosticsUpdated += (_, eventArgs) =>
@@ -47,6 +48,7 @@ public sealed class LanguageServerFeatureProviderEventDocumentIdTests
 
 		using var client = new FakeStatefulLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+
 		var raisedIds = new List<string>();
 
 		provider.DiagnosticsUpdated += (_, eventArgs) =>
@@ -83,6 +85,7 @@ public sealed class LanguageServerFeatureProviderEventDocumentIdTests
 
 		using var client = new FakeStatefulLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+
 		var raisedIds = new List<string>();
 
 		provider.DiagnosticsUpdated += (_, eventArgs) =>
@@ -113,6 +116,7 @@ public sealed class LanguageServerFeatureProviderEventDocumentIdTests
 
 		using var client = new FakeStatefulLanguageServerClient { SupportsSemanticTokensFull = true, SemanticTokenTypes = ["variable"] };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+
 		var raisedId = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		provider.SemanticTokensUpdated += (_, eventArgs) => raisedId.TrySetResult(eventArgs.DocumentId);
@@ -135,6 +139,7 @@ public sealed class LanguageServerFeatureProviderEventDocumentIdTests
 
 		using var client = new FakeStatefulLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+
 		var renamedId = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		provider.OpenDocument(oldDocumentId, "local value = 1");

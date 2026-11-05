@@ -4,7 +4,10 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Editor.Bookmarks;
 
-/// <summary>The production <see cref="ISidecarFileSystem"/> implementation, backed by <see cref="File"/>, <see cref="Directory"/> and <see cref="AtomicFileWriter"/>.</summary>
+/// <summary>
+/// The production <see cref="ISidecarFileSystem"/> implementation, backed by <see cref="File"/>,
+/// <see cref="Directory"/> and <see cref="AtomicFileWriter"/>.
+/// </summary>
 internal sealed class SidecarFileSystem : ISidecarFileSystem
 {
 	// UTF-8 without a byte-order mark, so the bytes are identical on every platform.
@@ -27,8 +30,13 @@ internal sealed class SidecarFileSystem : ISidecarFileSystem
 
 	public void Move(string sourcePath, string destinationPath) => File.Move(sourcePath, destinationPath, overwrite: true);
 
-	public bool SharesVolume(string firstPath, string secondPath) =>
-		LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(Path.GetPathRoot(Path.GetFullPath(firstPath)), Path.GetPathRoot(Path.GetFullPath(secondPath)));
+	public bool SharesVolume(string firstPath, string secondPath)
+	{
+		return LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(
+			Path.GetPathRoot(Path.GetFullPath(firstPath)),
+			Path.GetPathRoot(Path.GetFullPath(secondPath))
+		);
+	}
 
 	public string[] ReadAllLines(string path) => File.ReadAllLines(path);
 }

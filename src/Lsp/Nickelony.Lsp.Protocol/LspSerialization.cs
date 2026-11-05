@@ -98,6 +98,7 @@ public static class LspSerialization
 	{
 		var serializerOptions = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 		serializerOptions.MakeReadOnly(populateMissingResolver: true);
+
 		return serializerOptions;
 	}
 }

@@ -28,7 +28,17 @@ public sealed class WorkspaceSymbolResponseParserTests
 		ILogger? logger = null,
 		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly,
 		int? maxLoggedTextCharacters = null
-	) => WorkspaceSymbolResponseParser.Parse(response, s_owner, Generation, logger ?? NullLogger.Instance, authority, maxLoggedTextCharacters);
+	)
+	{
+		return WorkspaceSymbolResponseParser.Parse(
+			response,
+			owner: s_owner,
+			connectionGeneration: Generation,
+			logger: logger ?? NullLogger.Instance,
+			authority,
+			maxLoggedTextCharacters
+		);
+	}
 
 	[TestMethod]
 	public void Parse_WithoutAResponse_ReturnsAnEmptyList() => Assert.IsEmpty(Parse(null));
@@ -64,9 +74,26 @@ public sealed class WorkspaceSymbolResponseParserTests
 	{
 		IReadOnlyList<WorkspaceSymbol> symbols = Parse(
 			ResponseOf(
-				new { name = "third", kind = 13, location = new { uri = UriOf("a.test"), range = RangeOf(0, 0, 1) } },
-				new { name = "first", kind = 13, location = new { uri = UriOf("b.test"), range = RangeOf(0, 0, 1) } },
-				new { name = "second", kind = 13, location = new { uri = UriOf("c.test"), range = RangeOf(0, 0, 1) } }
+				new
+				{
+					name = "third",
+					kind = 13,
+					location = new { uri = UriOf("a.test"), range = RangeOf(0, 0, 1) },
+				},
+
+				new
+				{
+					name = "first",
+					kind = 13,
+					location = new { uri = UriOf("b.test"), range = RangeOf(0, 0, 1) },
+				},
+
+				new
+				{
+					name = "second",
+					kind = 13,
+					location = new { uri = UriOf("c.test"), range = RangeOf(0, 0, 1) },
+				}
 			)
 		);
 
@@ -79,9 +106,22 @@ public sealed class WorkspaceSymbolResponseParserTests
 		IReadOnlyList<WorkspaceSymbol> symbols = Parse(
 			ResponseOf(
 				new { kind = 12, location = new { uri = UriOf("a.test"), range = RangeOf(0, 0, 1) } },
-				new { name = "   ", kind = 12, location = new { uri = UriOf("a.test"), range = RangeOf(0, 0, 1) } },
+
+				new
+				{
+					name = "   ",
+					kind = 12,
+					location = new { uri = UriOf("a.test"), range = RangeOf(0, 0, 1) },
+				},
+
 				new { name = "noLocation", kind = 12 },
-				new { name = "kept", kind = 12, location = new { uri = UriOf("a.test"), range = RangeOf(0, 0, 1) } }
+
+				new
+				{
+					name = "kept",
+					kind = 12,
+					location = new { uri = UriOf("a.test"), range = RangeOf(0, 0, 1) },
+				}
 			)
 		);
 
@@ -102,8 +142,14 @@ public sealed class WorkspaceSymbolResponseParserTests
 					location = new { uri = "csharp:/metadata/projects/x/List.cs", range = RangeOf(0, 0, 4) },
 				},
 
-				new { name = "local", kind = 5, location = new { uri = UriOf("a.test"), range = RangeOf(0, 0, 4) } }
+				new
+				{
+					name = "local",
+					kind = 5,
+					location = new { uri = UriOf("a.test"), range = RangeOf(0, 0, 4) },
+				}
 			),
+
 			logger
 		);
 
@@ -124,7 +170,15 @@ public sealed class WorkspaceSymbolResponseParserTests
 		string longName = new('n', 40);
 
 		Parse(
-			ResponseOf(new { name = longName, kind = 5, location = new { uri = "csharp:/metadata/projects/x/List.cs", range = RangeOf(0, 0, 4) } }),
+			ResponseOf(
+				new
+				{
+					name = longName,
+					kind = 5,
+					location = new { uri = "csharp:/metadata/projects/x/List.cs", range = RangeOf(0, 0, 4) },
+				}
+			),
+
 			logger,
 			maxLoggedTextCharacters: 8
 		);
@@ -139,7 +193,14 @@ public sealed class WorkspaceSymbolResponseParserTests
 	public void Parse_ByDefault_DropsASymbolOnAnotherMachine()
 	{
 		IReadOnlyList<WorkspaceSymbol> symbols = Parse(
-			ResponseOf(new { name = "remote", kind = 12, location = new { uri = "file://server/share/remote.test", range = RangeOf(1, 0, 3) } })
+			ResponseOf(
+				new
+				{
+					name = "remote",
+					kind = 12,
+					location = new { uri = "file://server/share/remote.test", range = RangeOf(1, 0, 3) },
+				}
+			)
 		);
 
 		Assert.IsEmpty(symbols);
@@ -150,7 +211,15 @@ public sealed class WorkspaceSymbolResponseParserTests
 	public void Parse_WithAllowRemote_OnWindows_KeepsASymbolOnAnotherMachineAsAUncPath()
 	{
 		IReadOnlyList<WorkspaceSymbol> symbols = Parse(
-			ResponseOf(new { name = "remote", kind = 12, location = new { uri = "file://server/share/remote.test", range = RangeOf(1, 0, 3) } }),
+			ResponseOf(
+				new
+				{
+					name = "remote",
+					kind = 12,
+					location = new { uri = "file://server/share/remote.test", range = RangeOf(1, 0, 3) },
+				}
+			),
+
 			authority: FileUriAuthorityPolicy.AllowRemote
 		);
 
@@ -163,7 +232,17 @@ public sealed class WorkspaceSymbolResponseParserTests
 	[DataRow(99)]
 	public void Parse_ForAKindTheProtocolDoesNotDefine_MapsTheSymbolToFile(int protocolKind)
 	{
-		WorkspaceSymbol symbol = Parse(ResponseOf(new { name = "future", kind = protocolKind, location = new { uri = UriOf("a.test") } })).Single();
+		WorkspaceSymbol symbol = Parse(
+				ResponseOf(
+					new
+					{
+						name = "future",
+						kind = protocolKind,
+						location = new { uri = UriOf("a.test") },
+					}
+				)
+			)
+			.Single();
 
 		Assert.AreEqual(DocumentSymbolKind.File, symbol.Kind);
 	}
@@ -171,7 +250,17 @@ public sealed class WorkspaceSymbolResponseParserTests
 	[TestMethod]
 	public void Parse_ForALocationWithoutARange_KeepsTheSymbolWithoutARange()
 	{
-		WorkspaceSymbol symbol = Parse(ResponseOf(new { name = "lazy", kind = 5, location = new { uri = UriOf("a.test") } })).Single();
+		WorkspaceSymbol symbol = Parse(
+				ResponseOf(
+					new
+					{
+						name = "lazy",
+						kind = 5,
+						location = new { uri = UriOf("a.test") },
+					}
+				)
+			)
+			.Single();
 
 		Assert.IsNull(symbol.Location.Range);
 	}
@@ -179,7 +268,17 @@ public sealed class WorkspaceSymbolResponseParserTests
 	[TestMethod]
 	public void Parse_ForAMalformedRange_KeepsTheSymbolWithoutARange()
 	{
-		WorkspaceSymbol symbol = Parse(ResponseOf(new { name = "odd", kind = 5, location = new { uri = UriOf("a.test"), range = RangeOf(-1, 0, 4) } })).Single();
+		WorkspaceSymbol symbol = Parse(
+				ResponseOf(
+					new
+					{
+						name = "odd",
+						kind = 5,
+						location = new { uri = UriOf("a.test"), range = RangeOf(-1, 0, 4) },
+					}
+				)
+			)
+			.Single();
 
 		Assert.IsNull(symbol.Location.Range);
 	}
@@ -188,7 +287,15 @@ public sealed class WorkspaceSymbolResponseParserTests
 	public void Parse_ForABlankContainerName_ReportsNone()
 	{
 		WorkspaceSymbol symbol = Parse(
-				ResponseOf(new { name = "Util", kind = 5, containerName = "  ", location = new { uri = UriOf("a.test"), range = RangeOf(0, 0, 4) } })
+				ResponseOf(
+					new
+					{
+						name = "Util",
+						kind = 5,
+						containerName = "  ",
+						location = new { uri = UriOf("a.test"), range = RangeOf(0, 0, 4) },
+					}
+				)
 			)
 			.Single();
 
@@ -199,8 +306,21 @@ public sealed class WorkspaceSymbolResponseParserTests
 	public void Parse_StampsEverySymbolWithAnOfferThatCarriesItsPayloadItsOwnerAndTheGeneration()
 	{
 		WorkspaceSymbolResponse response = ResponseOf(
-			new { name = "first", kind = 5, location = new { uri = UriOf("a.test") }, data = new { id = 1 } },
-			new { name = "second", kind = 5, location = new { uri = UriOf("b.test") }, data = new { id = 2 } }
+			new
+			{
+				name = "first",
+				kind = 5,
+				location = new { uri = UriOf("a.test") },
+				data = new { id = 1 },
+			},
+
+			new
+			{
+				name = "second",
+				kind = 5,
+				location = new { uri = UriOf("b.test") },
+				data = new { id = 2 },
+			}
 		);
 
 		IReadOnlyList<WorkspaceSymbol> symbols = Parse(response);
@@ -226,7 +346,12 @@ public sealed class WorkspaceSymbolResponseParserTests
 		var offer = new WorkspaceSymbolOffer(new WorkspaceSymbolPayload { Name = "Util" }, owner, offerGeneration);
 
 		WorkspaceSymbolPayload resolved = TestPayloads.Deserialize<WorkspaceSymbolPayload>(
-			new { name = "Util", kind = 5, location = new { uri = UriOf("util.test"), range = RangeOf(7, 6, 10) } }
+			new
+			{
+				name = "Util",
+				kind = 5,
+				location = new { uri = UriOf("util.test"), range = RangeOf(7, 6, 10) },
+			}
 		);
 
 		WorkspaceSymbol? symbol = WorkspaceSymbolResponseParser.ParseResolved(resolved, offer, NullLogger.Instance);
@@ -246,11 +371,19 @@ public sealed class WorkspaceSymbolResponseParserTests
 	{
 		var offer = new WorkspaceSymbolOffer(new WorkspaceSymbolPayload { Name = "Util" }, s_owner, Generation);
 
-		WorkspaceSymbolPayload withoutName = TestPayloads.Deserialize<WorkspaceSymbolPayload>(new { kind = 5, location = new { uri = UriOf("a.test") } });
+		WorkspaceSymbolPayload withoutName = TestPayloads.Deserialize<WorkspaceSymbolPayload>(
+			new { kind = 5, location = new { uri = UriOf("a.test") } }
+		);
+
 		WorkspaceSymbolPayload withoutLocation = TestPayloads.Deserialize<WorkspaceSymbolPayload>(new { name = "Util", kind = 5 });
 
 		WorkspaceSymbolPayload remote = TestPayloads.Deserialize<WorkspaceSymbolPayload>(
-			new { name = "Util", kind = 5, location = new { uri = "csharp:/metadata/List.cs" } }
+			new
+			{
+				name = "Util",
+				kind = 5,
+				location = new { uri = "csharp:/metadata/List.cs" },
+			}
 		);
 
 		Assert.IsNull(WorkspaceSymbolResponseParser.ParseResolved(withoutName, offer, NullLogger.Instance));

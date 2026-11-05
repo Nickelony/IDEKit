@@ -1,5 +1,5 @@
-using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 

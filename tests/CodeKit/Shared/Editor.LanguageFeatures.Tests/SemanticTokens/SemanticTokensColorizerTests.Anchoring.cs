@@ -3,10 +3,10 @@ using Avalonia.Media;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
-using Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens;
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
-using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens;
 using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
+using Nickelony.CodeKit.Text;
 using Brush = Avalonia.Media.IBrush;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
@@ -16,15 +16,15 @@ using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
 using Nickelony.CodeKit.Editor.Wpf.Rendering;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
+using Nickelony.CodeKit.Text;
 using Brush = System.Windows.Media.Brush;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 public sealed partial class SemanticTokensColorizerTests
 {

@@ -13,13 +13,13 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 using System.Windows;
 using System.Windows.Controls;
 using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Popups;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp;
-using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>
 /// Covers the signature-help popup over a shown editor: where it anchors, the closes it owns and reports, the typed text it survives, and the refusal

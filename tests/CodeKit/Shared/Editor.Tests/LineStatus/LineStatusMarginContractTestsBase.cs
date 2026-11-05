@@ -18,7 +18,7 @@ using Nickelony.CodeKit.Editor.Wpf.LineStatus;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>The shared contract every <see cref="LineStatusMarginBase"/> margin satisfies.</summary>
 /// <remarks>

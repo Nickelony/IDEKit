@@ -8,11 +8,11 @@ using AvaloniaEdit.Document;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Popups;
-using Nickelony.CodeKit.Text.Diagnostics;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
+using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Diagnostics;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
@@ -22,18 +22,18 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.Diagnostics;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.Popups;
-using Nickelony.CodeKit.Text.Diagnostics;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Popups;
+using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Diagnostics;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>
 /// Covers the hover popup over a shown editor: where it anchors, the closes it owns, the refusal while its window is inactive, and the chrome
@@ -229,6 +229,7 @@ public sealed class HoverPresenterTests
 	public void Show_InATextAreaInsideAPopup_FollowsTheWindowThatHostsThePopup()
 	{
 		TextEditor editor = TestHost.CreateEditor(Text);
+
 		editor.Height = 100;
 		editor.Width = 300;
 

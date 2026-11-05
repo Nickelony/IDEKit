@@ -20,7 +20,9 @@ public sealed class FileWatchSupervisor : IDisposable
 	}
 
 	/// <summary>One watcher start in progress, with the failure its watcher reported before the start settled.</summary>
-	/// <remarks>The failure fields are guarded by the supervisor lock.</remarks>
+	/// <remarks>
+	/// The failure fields are guarded by the supervisor lock.
+	/// </remarks>
 	private sealed class WatcherStart
 	{
 		internal TaskCompletionSource Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -60,8 +62,8 @@ public sealed class FileWatchSupervisor : IDisposable
 	/// <summary>The watcher start in progress, or <see langword="null"/> when none is, guarded by <see cref="_watcherSyncRoot"/>.</summary>
 	/// <remarks>
 	/// The watcher factory and <c>Start</c> run outside the lock, because a start that fails disposes the native watchers it already started
-	/// and waits for the watcher's notification lock, which a failure callback that waits for <see cref="_watcherSyncRoot"/> can hold. The
-	/// start frame observes the start outcome itself, so <see cref="HandleWatcherFailure"/> absorbs a callback raised while the start runs
+	/// and waits for the watcher's notification lock, which a failure callback that waits for <see cref="_watcherSyncRoot"/> can hold.
+	/// The start frame observes the start outcome itself, so <see cref="HandleWatcherFailure"/> absorbs a callback raised while the start runs
 	/// instead of re-entering recovery, which would start a second watcher the start frame cannot track.
 	/// </remarks>
 	private WatcherStart? _pendingStart;
@@ -124,16 +126,15 @@ public sealed class FileWatchSupervisor : IDisposable
 
 	/// <summary>Starts this root's file watcher when the owner enables watching and captures the recovery baseline snapshot.</summary>
 	/// <param name="cancellationToken">A token that can cancel the baseline capture.</param>
-	/// <remarks>
-	/// The watcher factory, the watcher's start and the initial snapshot capture run outside the supervisor lock, so disposal, failure handling
-	/// and the owner's watcher-activity checks stay responsive while they run. A call that arrives while another start is running waits for that
-	/// start to settle, then decides again. A failure the watcher reports before its start settles is recovered after the baseline capture.
-	/// The capture (a full enumeration of the root folder with file fingerprints) is awaited by the caller, so the recovery baseline is in place
-	/// before the first change can be tracked. It runs on a thread-pool thread.
-	/// A canceled capture disposes the watcher it was started for and leaves the supervisor without one, so the next call starts over and
-	/// captures the baseline.
-	/// </remarks>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+	/// <remarks>
+	/// The watcher factory, the watcher's start and the initial snapshot capture run outside the supervisor lock, so disposal,
+	/// failure handling and the owner's watcher-activity checks stay responsive while they run. A call that arrives
+	/// while another start is running waits for that start to settle, then decides again. A failure the watcher reports before its start settles
+	/// is recovered after the baseline capture. The capture (a full enumeration of the root folder with file fingerprints) is awaited by the caller,
+	/// so the recovery baseline is in place before the first change can be tracked. It runs on a thread-pool thread. A canceled capture disposes
+	/// the watcher it was started for and leaves the supervisor without one, so the next call starts over and captures the baseline.
+	/// </remarks>
 	public async Task EnsureWatcherStartedAsync(CancellationToken cancellationToken)
 	{
 		cancellationToken.ThrowIfCancellationRequested();
@@ -172,6 +173,7 @@ public sealed class FileWatchSupervisor : IDisposable
 		{
 			DisposeWatcher(
 				watcher,
+
 				watcherStarted
 					? $"Failed to dispose a {_displayName} file watcher that started after the supervisor was disposed."
 					: $"Failed to dispose an unstarted {_displayName} file watcher."
@@ -404,21 +406,14 @@ public sealed class FileWatchSupervisor : IDisposable
 		// Dispose watcher instances outside the lock so recovery bookkeeping stays responsive.
 		DisposeWatcher(failedWatcherToDispose, $"Failed to dispose a {_displayName} file watcher while recovering from a watcher error.");
 
-		DisposeWatcher(
-			replacementWatcherToDispose,
-			$"Failed to dispose a {_displayName} file watcher while recovering from a watcher error."
-		);
+		DisposeWatcher(replacementWatcherToDispose, $"Failed to dispose a {_displayName} file watcher while recovering from a watcher error.");
 
 		if (abandoned)
 			return FileWatcherRecoveryOutcome.Abandoned;
 
 		if (watcherRecovered)
 		{
-			_logger.LogInformation(
-				"{DisplayName} file watching recovered successfully for '{RootFolder}'.",
-				_displayName,
-				RootFolderPath
-			);
+			_logger.LogInformation("{DisplayName} file watching recovered successfully for '{RootFolder}'.", _displayName, RootFolderPath);
 
 			// Reconcile any tracked changes that may have happened while the watcher was unavailable. The fresh
 			// capture and the replay run on a background thread (see RecoverTrackedSnapshotAndReconcileAsync), so
@@ -485,8 +480,8 @@ public sealed class FileWatchSupervisor : IDisposable
 	}
 
 	/// <summary>
-	/// Captures the current folder state on a background thread and replays its delta against an earlier tracked snapshot, after a watcher
-	/// recovery or a rescan.
+	/// Captures the current folder state on a background thread and replays its delta against an earlier tracked snapshot, after a watcher recovery
+	/// or a rescan.
 	/// </summary>
 	/// <param name="previousSnapshot">The tracked snapshot captured before the watcher was replaced or the rescan began.</param>
 	/// <param name="cancellationToken">A token that can cancel the capture and is passed to the dispatch.</param>
@@ -548,8 +543,7 @@ public sealed class FileWatchSupervisor : IDisposable
 		_ = TaskFaultObserver.ObserveAsync(task, exception => _logger.LogWarning(exception, "{Description} failed.", description));
 
 	/// <summary>
-	/// Attempts to create and start a file watcher, classifying a throwing factory or start call as a startup failure instead of letting
-	/// it escape.
+	/// Attempts to create and start a file watcher, classifying a throwing factory or start call as a startup failure instead of letting it escape.
 	/// </summary>
 	/// <param name="watcher">Receives the created watcher, when any.</param>
 	/// <param name="startResult">Receives the watcher start result, carrying the outcome and any startup exception.</param>
@@ -604,7 +598,12 @@ public sealed class FileWatchSupervisor : IDisposable
 
 				bool failureRaced = watcher is not null && ReferenceEquals(start.FailedWatcher, watcher);
 
-				return new StartSettlement(Installed: true, SupervisorDisposed: false, failureRaced, failureRaced ? start.Failure : null);
+				return new StartSettlement(
+					Installed: true,
+					SupervisorDisposed: false,
+					failureRaced,
+					RacedFailure: failureRaced ? start.Failure : null
+				);
 			}
 		}
 		finally

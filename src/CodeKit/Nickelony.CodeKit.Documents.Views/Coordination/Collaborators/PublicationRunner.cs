@@ -1,6 +1,6 @@
+using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.Toolkit.LocalPaths;
-using Nickelony.CodeKit.Documents;
 using static Nickelony.CodeKit.Documents.Views.Coordination.ViewSynchronizer;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
@@ -68,7 +68,8 @@ internal sealed class PublicationRunner
 				for (Task applied = _applies.WhenAppliedAsync(views); !applied.IsCompleted; applied = _applies.WhenAppliedAsync(views))
 					await applied.WaitAsync(cancellationToken).ConfigureAwait(false);
 			}
-			catch (OperationCanceledException exception) when (cancellationToken.IsCancellationRequested && exception.CancellationToken == cancellationToken)
+			catch (OperationCanceledException exception)
+				when (cancellationToken.IsCancellationRequested && exception.CancellationToken == cancellationToken)
 			{
 				return s_canceled;
 			}
@@ -174,10 +175,7 @@ internal sealed class PublicationRunner
 		}
 		catch (Exception exception)
 		{
-			_views.RecordFailure(
-				view,
-				new DocumentOperationFailure(DocumentViewOperationFailureCodes.ViewApplyFailed, exception.Message, exception)
-			);
+			_views.RecordFailure(view, new DocumentOperationFailure(DocumentViewOperationFailureCodes.ViewApplyFailed, exception.Message, exception));
 		}
 	}
 
@@ -201,10 +199,7 @@ internal sealed class PublicationRunner
 				.AcknowledgeReplacementAsync(result, sourceView)
 				.ConfigureAwait(false);
 
-			return DocumentViewCoordinatorUnblockedResult<DocumentMutationResult>.FromStore(
-				result,
-				ComposeSynchronization(failedViewIssues)
-			);
+			return DocumentViewCoordinatorUnblockedResult<DocumentMutationResult>.FromStore(result, ComposeSynchronization(failedViewIssues));
 		});
 	}
 }

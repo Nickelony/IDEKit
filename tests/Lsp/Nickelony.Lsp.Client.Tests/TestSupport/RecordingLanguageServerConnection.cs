@@ -31,6 +31,7 @@ internal sealed class RecordingLanguageServerConnection : ILanguageServerConnect
 		// The test streams stay owned by the test that created them, so only the disposal itself is recorded.
 		Interlocked.Increment(ref _disposeCount);
 		_disposed.TrySetResult();
+
 		return ValueTask.CompletedTask;
 	}
 }

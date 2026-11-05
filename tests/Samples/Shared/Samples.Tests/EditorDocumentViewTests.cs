@@ -1,7 +1,7 @@
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Views;
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.TextFiles;
 #if AVALONIAEDIT
 using AvaloniaEdit;
@@ -48,6 +48,7 @@ public sealed class EditorDocumentViewTests
 			Assert.IsFalse(view.HasPendingEdits);
 
 			bool dirtyChanged = false;
+
 			view.DirtyChanged += (_, _) => dirtyChanged = true;
 			editor.Text = "print(2)";
 

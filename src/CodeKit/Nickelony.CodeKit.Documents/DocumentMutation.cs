@@ -8,8 +8,8 @@ namespace Nickelony.CodeKit.Documents;
 /// <param name="FileFormat">The format associated with the new content.</param>
 /// <remarks>
 /// The request does not write to disk;
-/// persistence is performed by <see cref="IDocumentStore.CommitAsync(DocumentCommitRequest, CancellationToken)"/>.
-/// The supplied format is stored as-is: <see cref="TextFileFormat.LineTerminatorStyle"/> is never recomputed to match the new content.
+/// persistence is performed by <see cref="IDocumentStore.CommitAsync(DocumentCommitRequest, CancellationToken)"/>. The supplied format
+/// is stored as-is: <see cref="TextFileFormat.LineTerminatorStyle"/> is never recomputed to match the new content.
 /// </remarks>
 public sealed record DocumentReplaceRequest(DocumentRequestIdentity Identity, string Content, TextFileFormat FileFormat);
 
@@ -50,15 +50,11 @@ public enum DocumentMutationOutcome
 /// <param name="Outcome">The mutation outcome.</param>
 /// <param name="RequestedIdentity">The document instance, id, and version supplied with the request.</param>
 /// <param name="Snapshot">The current tracked state; <see langword="null"/> when the document was not found.</param>
-public sealed record DocumentMutationResult(
-	DocumentMutationOutcome Outcome,
-	DocumentRequestIdentity RequestedIdentity,
-	DocumentSnapshot? Snapshot
-)
+public sealed record DocumentMutationResult(DocumentMutationOutcome Outcome, DocumentRequestIdentity RequestedIdentity, DocumentSnapshot? Snapshot)
 {
 	/// <summary>
-	/// Indicates whether the document holds the requested state, because the mutation changed
-	/// it (<see cref="DocumentMutationOutcome.Changed"/>) or it already held it (<see cref="DocumentMutationOutcome.NoChange"/>).
+	/// Indicates whether the document holds the requested state, because the mutation changed it (<see cref="DocumentMutationOutcome.Changed"/>)
+	/// or it already held it (<see cref="DocumentMutationOutcome.NoChange"/>).
 	/// </summary>
 	public bool Applied => Outcome is DocumentMutationOutcome.Changed or DocumentMutationOutcome.NoChange;
 }

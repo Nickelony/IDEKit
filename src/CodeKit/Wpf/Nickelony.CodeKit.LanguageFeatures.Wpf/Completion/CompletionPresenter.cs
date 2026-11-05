@@ -28,6 +28,7 @@ public sealed partial class CompletionPresenter
 		set
 		{
 			ArgumentNullException.ThrowIfNull(value);
+
 			_dispatcher.VerifyAccess();
 
 			if (_tooltipPresenter is not null)

@@ -64,8 +64,8 @@ internal sealed class PublishedSnapshot
 
 	/// <summary>The always-active commands that a context cannot reach under a prefix, per context and prefix.</summary>
 	/// <remarks>
-	/// A key is a strict prefix together with a context. Its value lists each always-active command whose every chord under the prefix is
-	/// claimed in that context by another command, so a probe in that context leaves the command out of the always-active bucket.
+	/// A key is a strict prefix together with a context. Its value lists each always-active command whose every chord under the prefix is claimed
+	/// in that context by another command, so a probe in that context leaves the command out of the always-active bucket.
 	/// </remarks>
 	internal FrozenDictionary<ContextChord, ImmutableArray<string>> ShadowedCommandsByChordPrefix { get; }
 
@@ -75,8 +75,8 @@ internal sealed class PublishedSnapshot
 	/// <param name="commandPredicate">Decides whether a command counts, from its id; it is called once per command, until it accepts one.</param>
 	/// <returns><see langword="true"/> when the predicate accepts such a command; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
-	/// The commands of the context are offered first, then the always-active commands that the context does not shadow, because a shadowed
-	/// chord resolves to the command of the context and no stroke completes it for the always-active one.
+	/// The commands of the context are offered first, then the always-active commands that the context does not shadow, because a shadowed chord
+	/// resolves to the command of the context and no stroke completes it for the always-active one.
 	/// </remarks>
 	internal bool AcceptsCommandUnderPrefix(string? context, KeyChord prefix, Func<string, bool> commandPredicate)
 	{
@@ -125,8 +125,13 @@ internal sealed class PublishedSnapshot
 			if (string.Equals(commandId, excluded, StringComparison.Ordinal))
 				continue;
 
-			if (!later.BindingsByCommand.TryGetValue(commandId, out IReadOnlyList<KeyChord>? laterBindings) || !HaveSameChords(bindings, laterBindings))
+			if (
+				!later.BindingsByCommand.TryGetValue(commandId, out IReadOnlyList<KeyChord>? laterBindings)
+				|| !HaveSameChords(bindings, laterBindings)
+			)
+			{
 				return true;
+			}
 		}
 
 		return false;
@@ -150,8 +155,8 @@ internal sealed class PublishedSnapshot
 	/// <param name="formatter">The formatter that renders each chord.</param>
 	/// <remarks>
 	/// The display text of a command is fixed by its bindings, so it is computed once when the maps are published instead of on every read.
-	/// Each publish formats every command again instead of carrying the previous texts forward, so a formatter that reads state outside the
-	/// chord, such as a culture, is current after the next publish.
+	/// Each publish formats every command again instead of carrying the previous texts forward, so a formatter that reads state outside the chord,
+	/// such as a culture, is current after the next publish.
 	/// </remarks>
 	internal PublishedSnapshot WithDisplayText(IKeyDisplayTextFormatter formatter)
 	{

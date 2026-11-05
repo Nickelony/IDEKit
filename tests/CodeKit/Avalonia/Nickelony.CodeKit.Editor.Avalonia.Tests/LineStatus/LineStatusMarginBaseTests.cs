@@ -6,8 +6,8 @@ using Nickelony.CodeKit.Editor.Avalonia.LineStatus;
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 /// <summary>
-/// The AvaloniaEdit binding of the shared <see cref="LineStatusMarginBaseTestsBase"/> margin scenarios;
-/// it supplies the draw pass, arranged-width, and dispatcher-pump hooks.
+/// The AvaloniaEdit binding of the shared <see cref="LineStatusMarginBaseTestsBase"/> margin scenarios; it supplies the draw pass, arranged-width,
+/// and dispatcher-pump hooks.
 /// </summary>
 [AvaloniaTestClass]
 public sealed class LineStatusMarginBaseTests : LineStatusMarginBaseTestsBase

@@ -1,5 +1,5 @@
-using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
 
 namespace Nickelony.CodeKit.Documents.Tests;
@@ -18,12 +18,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.MoveResult = new FileMoveResult(FileMoveOutcome.ExternalFileConflict, observedStamp);
 
 		DocumentRenameResult result = await store.RenameAsync(
-			new DocumentRenameRequest(
-				new(initial.DocumentKey, initial.DocumentId, initial.Version),
-				initial.OnDiskStamp,
-				TestPath("renamed.lua")
-			),
-
+			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.OnDiskStamp, TestPath("renamed.lua")),
 			TestContext.CancellationToken
 		);
 
@@ -49,13 +44,9 @@ public sealed partial class DocumentStoreTests
 
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot first = (
-			await store.OpenAsync(TestPath("folder", "a.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot first = (await store.OpenAsync(TestPath("folder", "a.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
-		DocumentSnapshot second = (
-			await store.OpenAsync(TestPath("folder", "b.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot second = (await store.OpenAsync(TestPath("folder", "b.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		// Hold the later document's gate with an in-flight commit so the directory rename acquires the
 		// earlier document's gate and then fails on the later one.
@@ -105,9 +96,7 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot first = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot first = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		FileStamp changedStamp = new(Exists: true, Length: 42, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "changed");
 
@@ -308,9 +297,7 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot first = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot first = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		fileSystem.CaptureTasks.Enqueue(Task.FromException<FileStamp>(new UnauthorizedAccessException("The file could not be read.")));
 
@@ -333,9 +320,7 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot first = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot first = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		fileSystem.CaptureTasks.Enqueue(Task.FromException<FileStamp>(new UnauthorizedAccessException("The file could not be read.")));
 

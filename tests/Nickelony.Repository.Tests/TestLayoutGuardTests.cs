@@ -225,9 +225,10 @@ public sealed class TestLayoutGuardTests
 
 		if (root == RepositoryModel.AsyncCoordinationSharedTreesFolder)
 		{
-			projectNames = tree == "Dispatcher.Tests"
-				? ["Nickelony.Toolkit.AsyncCoordination.Wpf.Tests", "Nickelony.Toolkit.AsyncCoordination.Avalonia.Tests"]
-				: [];
+			projectNames =
+				tree == "Dispatcher.Tests"
+					? ["Nickelony.Toolkit.AsyncCoordination.Wpf.Tests", "Nickelony.Toolkit.AsyncCoordination.Avalonia.Tests"]
+					: [];
 
 			return projectNames.Length > 0;
 		}
@@ -248,6 +249,7 @@ public sealed class TestLayoutGuardTests
 		// is Editor.
 		string package = tree["Editor".Length..^".Tests".Length].TrimStart('.');
 		string name = package.Length == 0 ? "Editor" : package;
+
 		projectNames = [$"Nickelony.CodeKit.{name}.Wpf.Tests", $"Nickelony.CodeKit.{name}.Avalonia.Tests"];
 
 		return true;
@@ -332,7 +334,10 @@ public sealed class TestLayoutGuardTests
 
 		Assert.IsGreaterThan(0, links, "No project links a home of shared/, so the guard checks nothing.");
 
-		Assert.IsEmpty(violations, "Shared links:" + Environment.NewLine + string.Join(Environment.NewLine, violations.Order(StringComparer.Ordinal)));
+		Assert.IsEmpty(
+			violations,
+			"Shared links:" + Environment.NewLine + string.Join(Environment.NewLine, violations.Order(StringComparer.Ordinal))
+		);
 	}
 
 	[TestMethod]

@@ -3,9 +3,9 @@ using Avalonia.Threading;
 using AvaloniaEdit;
 using AvaloniaEdit.CodeCompletion;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
+using Nickelony.CodeKit.Text;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
@@ -14,15 +14,15 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 using System.Windows.Threading;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.CodeCompletion;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
+using Nickelony.CodeKit.Text;
 using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>Verifies how an answer that arrives after the caret moved on is opened or discarded.</summary>
 public sealed partial class CompletionControllerFactoryTests

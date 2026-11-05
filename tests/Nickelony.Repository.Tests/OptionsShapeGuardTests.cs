@@ -9,9 +9,9 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// An options bag is a sealed record with no positional parameter list, whose members a host sets through <c>init</c> and never through a
-/// public setter or a public field, and it declares a static <c>Default</c> that a consumer substitutes for the all-defaults instance, so
-/// no consumer re-derives a default.
+/// An options bag is a sealed record with no positional parameter list, whose members a host sets through <c>init</c> and never through a public
+/// setter or a public field, and it declares a static <c>Default</c> that a consumer substitutes for the all-defaults instance, so no consumer
+/// re-derives a default.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]

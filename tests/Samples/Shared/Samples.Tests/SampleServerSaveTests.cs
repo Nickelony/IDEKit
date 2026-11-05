@@ -38,6 +38,7 @@ public sealed class SampleServerSaveTests
 
 		// The script calls a global that the module defines and one that nothing defines, which tells that the server analyzed the script.
 		Directory.CreateDirectory(Path.GetDirectoryName(modulePath) ?? directory.Path);
+
 		File.WriteAllText(Path.Combine(directory.Path, SampleFiles.LuaFileName), "defined_global()\nundefined_global()\n");
 		File.WriteAllText(modulePath, "function defined_global() end\n");
 
@@ -61,11 +62,19 @@ public sealed class SampleServerSaveTests
 				Assert.AreSequenceEqual(["undefined_global"], UndefinedGlobals(script));
 
 				// A rename in the module leaves the script calling a global that nothing defines, but the server diagnoses the other tabs only on a save.
-				await RunAsync(workbench, SampleCommandIds.ReplaceText, new ReplaceTextArguments("defined_global", "renamed_global", module.FilePath));
+				await RunAsync(
+					workbench,
+					SampleCommandIds.ReplaceText,
+					new ReplaceTextArguments("defined_global", "renamed_global", module.FilePath)
+				);
 
 				await Task.Delay(s_workspaceDiagnosticsWindow);
 
-				Assert.AreSequenceEqual(["undefined_global"], UndefinedGlobals(script), "A change alone must not make the server diagnose the other tab.");
+				Assert.AreSequenceEqual(
+					["undefined_global"],
+					UndefinedGlobals(script),
+					"A change alone must not make the server diagnose the other tab."
+				);
 
 				await RunAsync(workbench, SampleCommandIds.Save, new DocumentArguments(module.FilePath));
 
@@ -83,18 +92,20 @@ public sealed class SampleServerSaveTests
 	}
 
 	// The names that the server reports as globals nothing defines in the diagnostics of the tab, which read "Undefined global `name`."
-	private static string[] UndefinedGlobals(SamplePane pane) =>
+	private static string[] UndefinedGlobals(SamplePane pane)
+	{
+		return
 		[
 			.. (pane.Session.Language.Diagnostics?.Current ?? [])
 				.Where(diagnostic => diagnostic.Code == "undefined-global")
 				.Select(diagnostic => diagnostic.Message.Split('`')[1])
 				.Order(StringComparer.Ordinal),
 		];
+	}
 
 	private static async Task RunAsync<TArguments>(SampleWorkbench workbench, string id, TArguments arguments)
 	{
 		CommandRunResult result = await workbench.Commands.Runner.RunAsync(CommandRunRequest.Create(id, arguments));
-
 		Assert.AreEqual(CommandRunOutcome.Completed, result.Outcome, result.Message);
 	}
 }

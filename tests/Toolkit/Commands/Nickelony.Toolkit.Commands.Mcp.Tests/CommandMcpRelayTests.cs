@@ -18,7 +18,7 @@ public sealed class CommandMcpRelayTests
 	[TestMethod]
 	public async Task AStockClientThatStartsTheRelayAsAProcess_ListsTheToolsAndRunsACommand()
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 		List<string> relayErrors = [];
 
 		await using McpClient client = await McpClient.CreateAsync(
@@ -37,7 +37,13 @@ public sealed class CommandMcpRelayTests
 		CallToolResult result = await client.CallAsync("run_command", """{"id":"rooms.rotate","arguments":{"quarterTurns":1,"rooms":[3]}}""");
 
 		Assert.AreEqual(host.Name, client.ServerInfo?.Name);
-		CollectionAssert.AreEquivalent(new[] { "list_commands", "describe_command", "run_command" }, tools.Tools.Select(tool => tool.Name).ToArray());
+
+		Assert.AreSequenceEqual(
+			["list_commands", "describe_command", "run_command"],
+			[.. tools.Tools.Select(tool => tool.Name)],
+			SequenceOrder.InAnyOrder
+		);
+
 		Assert.AreEqual("""{"rooms":[3]}""", result.Text());
 		Assert.IsEmpty(relayErrors, "A relay that works writes nothing to standard error.");
 		Assert.HasCount(1, host.Ran);
@@ -48,10 +54,17 @@ public sealed class CommandMcpRelayTests
 	{
 		var commands = new RecordingMcpCommands();
 
-		await using McpTestHost host = McpTestHost.Start(commands.All());
+		await using var host = McpTestHost.Start(commands.All());
 
 		await using McpClient client = await McpClient.CreateAsync(
-			new StdioClientTransport(new StdioClientTransportOptions { Command = DotnetHost(), Arguments = [Assembly(), "--mcp-relay", host.Name], Name = "relay" })
+			new StdioClientTransport(
+				new StdioClientTransportOptions
+				{
+					Command = DotnetHost(),
+					Arguments = [Assembly(), "--mcp-relay", host.Name],
+					Name = "relay",
+				}
+			)
 		);
 
 		CallToolResult result = await client.CallAsync("run_command", """{"id":"window.settings"}""");
@@ -67,6 +80,7 @@ public sealed class CommandMcpRelayTests
 		string name = McpTestHost.UniqueName();
 
 		using Process relay = StartRelay("--mcp-relay-wait", name, "300");
+
 		Task<string> error = relay.StandardError.ReadToEndAsync();
 		Task<string> output = relay.StandardOutput.ReadToEndAsync();
 
@@ -99,18 +113,23 @@ public sealed class CommandMcpRelayTests
 		);
 
 		Assert.Contains("exited", exception.Message);
-		await TestPolling.UntilAsync(() => relayErrors.Any(line => line.Contains("Cannot reach the agent bridge", StringComparison.Ordinal)), s_timeout);
+
+		await TestPolling.UntilAsync(
+			() => relayErrors.Any(line => line.Contains("Cannot reach the agent bridge", StringComparison.Ordinal)),
+			s_timeout
+		);
 	}
 
 	[TestMethod]
 	public async Task TheAgentClosingItsInput_EndsTheRelayWithZeroAndNotTheServer()
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 
 		using Process relay = StartRelay("--mcp-relay", host.Name);
 
 		await relay.StandardInput.WriteLineAsync(InitializeRequest);
 		await relay.StandardInput.FlushAsync();
+
 		string answer = (await relay.StandardOutput.ReadLineAsync().WaitAsync(s_timeout))!;
 
 		Assert.Contains("\"serverInfo\"", answer);
@@ -126,7 +145,7 @@ public sealed class CommandMcpRelayTests
 	[TestMethod]
 	public async Task TheApplicationStoppingItsBridge_EndsTheRelayWithOneAndSaysSo()
 	{
-		McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		var host = McpTestHost.Start(new RecordingMcpCommands().All());
 
 		using Process relay = StartRelay("--mcp-relay", host.Name);
 		Task<string> error = relay.StandardError.ReadToEndAsync();
@@ -145,13 +164,21 @@ public sealed class CommandMcpRelayTests
 	[TestMethod]
 	public async Task ACanceledRelay_EndsWithZeroAndWritesNothingToStandardError()
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
+
 		using var input = new AnonymousPipeServerStream(PipeDirection.In);
 		using var output = new MemoryStream();
 		using var error = new StringWriter();
 		using var cancellation = new CancellationTokenSource();
 
-		Task<int> relay = CommandMcpRelay.RunAsync(host.Name, input, output, error, TimeSpan.FromSeconds(5), cancellation.Token);
+		Task<int> relay = CommandMcpRelay.RunAsync(
+			name: host.Name,
+			input,
+			output,
+			error,
+			connectTimeout: TimeSpan.FromSeconds(5),
+			cancellationToken: cancellation.Token
+		);
 
 		await Task.Delay(300);
 		await cancellation.CancelAsync();
@@ -161,10 +188,8 @@ public sealed class CommandMcpRelayTests
 	}
 
 	[TestMethod]
-	public async Task RunAsync_AnInvalidName_Throws()
-	{
+	public async Task RunAsync_AnInvalidName_Throws() =>
 		await Assert.ThrowsExactlyAsync<ArgumentException>(() => CommandMcpRelay.RunAsync("two words"));
-	}
 
 	private static Process StartRelay(params string[] arguments)
 	{
@@ -191,7 +216,7 @@ public sealed class CommandMcpRelayTests
 
 	private static string DotnetHost()
 	{
-		string root = Path.GetFullPath(Path.Combine(RuntimeEnvironment.GetRuntimeDirectory(), "..", "..", ".."));
+		string root = Path.GetFullPath(Path.Combine(path1: RuntimeEnvironment.GetRuntimeDirectory(), path2: "..", path3: "..", path4: ".."));
 		string host = Path.Combine(root, OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet");
 
 		return File.Exists(host) ? host : "dotnet";

@@ -72,7 +72,6 @@ public sealed partial class CompletionResponseParserTests
 			new Dictionary<string, object?>
 			{
 				["label"] = "item",
-
 				// A non-conforming server can send a null entry; the shared model rejects one because it
 				// can never match a typed character, so the parser filters it instead of failing the request.
 				["commitCharacters"] = new object?[] { "(", null },

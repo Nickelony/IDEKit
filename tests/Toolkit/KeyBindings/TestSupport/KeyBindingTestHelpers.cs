@@ -15,17 +15,8 @@ internal static class KeyBindingTestHelpers
 	internal static KeyBindingCatalog CreateCatalog()
 	{
 		return new KeyBindingCatalog([
-			new KeyBindingDescriptor(
-				TestCommand.NewFile,
-				KeyBindingRemappingPolicy.Remappable,
-				new KeyStroke(KeyCode.N, KeyModifiers.Control)
-			),
-
-			new KeyBindingDescriptor(
-				TestCommand.Save,
-				KeyBindingRemappingPolicy.Remappable,
-				new KeyStroke(KeyCode.S, KeyModifiers.Control)
-			),
+			new KeyBindingDescriptor(TestCommand.NewFile, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.N, KeyModifiers.Control)),
+			new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.S, KeyModifiers.Control)),
 
 			new KeyBindingDescriptor(
 				TestCommand.SaveAll,
@@ -33,29 +24,10 @@ internal static class KeyBindingTestHelpers
 				new KeyStroke(KeyCode.S, KeyModifiers.Control | KeyModifiers.Shift)
 			),
 
-			new KeyBindingDescriptor(
-				TestCommand.Build,
-				KeyBindingRemappingPolicy.Remappable,
-				new KeyStroke(KeyCode.F9, KeyModifiers.None)
-			),
-
-			new KeyBindingDescriptor(
-				TestCommand.Undo,
-				KeyBindingRemappingPolicy.Remappable,
-				new KeyStroke(KeyCode.Z, KeyModifiers.Control)
-			),
-
-			new KeyBindingDescriptor(
-				TestCommand.Redo,
-				KeyBindingRemappingPolicy.HostManaged,
-				new KeyStroke(KeyCode.Y, KeyModifiers.Control)
-			),
-
-			new KeyBindingDescriptor(
-				TestCommand.Exit,
-				KeyBindingRemappingPolicy.HostReserved,
-				new KeyStroke(KeyCode.F4, KeyModifiers.Alt)
-			),
+			new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.F9, KeyModifiers.None)),
+			new KeyBindingDescriptor(TestCommand.Undo, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.Z, KeyModifiers.Control)),
+			new KeyBindingDescriptor(TestCommand.Redo, KeyBindingRemappingPolicy.HostManaged, new KeyStroke(KeyCode.Y, KeyModifiers.Control)),
+			new KeyBindingDescriptor(TestCommand.Exit, KeyBindingRemappingPolicy.HostReserved, new KeyStroke(KeyCode.F4, KeyModifiers.Alt)),
 
 			new KeyBindingDescriptor(
 				TestCommand.Find,
@@ -64,11 +36,7 @@ internal static class KeyBindingTestHelpers
 				new KeyStroke(KeyCode.H, KeyModifiers.Control)
 			),
 
-			new KeyBindingDescriptor(
-				TestCommand.GoToDefinition,
-				KeyBindingRemappingPolicy.Remappable,
-				new KeyStroke(KeyCode.F12, KeyModifiers.None)
-			),
+			new KeyBindingDescriptor(TestCommand.GoToDefinition, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.F12, KeyModifiers.None)),
 		]);
 	}
 
@@ -133,11 +101,7 @@ internal static class KeyBindingTestHelpers
 	internal static KeyBindingCatalog CreateChordCatalog()
 	{
 		return new KeyBindingCatalog([
-			new KeyBindingDescriptor(
-				TestCommand.Save,
-				KeyBindingRemappingPolicy.Remappable,
-				new KeyStroke(KeyCode.S, KeyModifiers.Control)
-			),
+			new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.S, KeyModifiers.Control)),
 
 			new KeyBindingDescriptor(
 				TestCommand.SaveAll,
@@ -151,23 +115,14 @@ internal static class KeyBindingTestHelpers
 				new KeyChord(new KeyStroke(KeyCode.K, KeyModifiers.Control), new KeyStroke(KeyCode.F, KeyModifiers.Control))
 			),
 
-			new KeyBindingDescriptor(
-				TestCommand.Undo,
-				KeyBindingRemappingPolicy.Remappable,
-				new KeyStroke(KeyCode.Z, KeyModifiers.Control)
-			),
-
-			new KeyBindingDescriptor(
-				TestCommand.Build,
-				KeyBindingRemappingPolicy.Remappable,
-				new KeyStroke(KeyCode.F9, KeyModifiers.None)
-			),
+			new KeyBindingDescriptor(TestCommand.Undo, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.Z, KeyModifiers.Control)),
+			new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.F9, KeyModifiers.None)),
 		]);
 	}
 
 	/// <summary>
-	/// Builds a catalog whose chords repeat a stroke: <c>Control+K, Control+K</c> (Find) beside <c>Control+K, Control+S</c> (SaveAll), which
-	/// share the <c>Control+K</c> prefix, and <c>A, A, A</c> (Build), plus the single stroke <c>Control+Z</c> (Undo).
+	/// Builds a catalog whose chords repeat a stroke: <c>Control+K, Control+K</c> (Find) beside <c>Control+K, Control+S</c> (SaveAll),
+	/// which share the <c>Control+K</c> prefix, and <c>A, A, A</c> (Build), plus the single stroke <c>Control+Z</c> (Undo).
 	/// </summary>
 	internal static KeyBindingCatalog CreateRepeatedStrokeCatalog()
 	{
@@ -184,12 +139,7 @@ internal static class KeyBindingTestHelpers
 			),
 
 			new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, new KeyChord(a, a, a)),
-
-			new KeyBindingDescriptor(
-				TestCommand.Undo,
-				KeyBindingRemappingPolicy.Remappable,
-				new KeyStroke(KeyCode.Z, KeyModifiers.Control)
-			),
+			new KeyBindingDescriptor(TestCommand.Undo, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.Z, KeyModifiers.Control)),
 		]);
 	}
 
@@ -210,35 +160,18 @@ internal static class KeyBindingTestHelpers
 	internal static KeyBindingCatalog CreateContextCatalog()
 	{
 		return new KeyBindingCatalog([
-			new KeyBindingDescriptor(
-				TestCommand.Build,
-				KeyBindingRemappingPolicy.Remappable,
-				new KeyStroke(KeyCode.E, KeyModifiers.None)
-			)
+			new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.E, KeyModifiers.None))
 			{
 				Context = GeometryContext,
 			},
 
-			new KeyBindingDescriptor(
-				TestCommand.Find,
-				KeyBindingRemappingPolicy.Remappable,
-				new KeyStroke(KeyCode.E, KeyModifiers.None)
-			)
+			new KeyBindingDescriptor(TestCommand.Find, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.E, KeyModifiers.None))
 			{
 				Context = TextureContext,
 			},
 
-			new KeyBindingDescriptor(
-				TestCommand.Save,
-				KeyBindingRemappingPolicy.Remappable,
-				new KeyStroke(KeyCode.S, KeyModifiers.Control)
-			),
-
-			new KeyBindingDescriptor(
-				TestCommand.Undo,
-				KeyBindingRemappingPolicy.Remappable,
-				new KeyStroke(KeyCode.Z, KeyModifiers.Control)
-			),
+			new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.S, KeyModifiers.Control)),
+			new KeyBindingDescriptor(TestCommand.Undo, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.Z, KeyModifiers.Control)),
 		]);
 	}
 
@@ -259,21 +192,10 @@ internal static class KeyBindingTestHelpers
 
 		return CreateService(
 			catalog: new KeyBindingCatalog([
-				new KeyBindingDescriptor(TestCommand.SaveAll, KeyBindingRemappingPolicy.Remappable, chord)
-				{
-					Context = GeometryContext,
-				},
+				new KeyBindingDescriptor(TestCommand.SaveAll, KeyBindingRemappingPolicy.Remappable, chord) { Context = GeometryContext },
+				new KeyBindingDescriptor(TestCommand.Find, KeyBindingRemappingPolicy.Remappable, chord) { Context = TextureContext },
 
-				new KeyBindingDescriptor(TestCommand.Find, KeyBindingRemappingPolicy.Remappable, chord)
-				{
-					Context = TextureContext,
-				},
-
-				new KeyBindingDescriptor(
-					TestCommand.Build,
-					KeyBindingRemappingPolicy.Remappable,
-					new KeyStroke(KeyCode.F9, KeyModifiers.None)
-				)
+				new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.F9, KeyModifiers.None))
 				{
 					Context = GeometryContext,
 				},
@@ -282,17 +204,19 @@ internal static class KeyBindingTestHelpers
 	}
 
 	/// <summary>
-	/// Builds a service in which <c>Control+K, Control+S</c> is the always-active chord of SaveAll, and the override of Find, a geometry command,
-	/// takes the same chord, so the chord resolves to Find in geometry and to SaveAll in every other context. SaveAll also owns
-	/// <c>Control+K, Control+T</c> when <paramref name="saveAllKeepsASecondChord"/> is <see langword="true"/>. When
-	/// <paramref name="repeatsTheStroke"/> is <see langword="true"/>, the shadowed chord is <c>Control+K, Control+K</c>.
+	/// Builds a service in which <c>Control+K, Control+S</c> is the always-active chord of SaveAll, and the override of Find,
+	/// a geometry command, takes the same chord, so the chord resolves to Find in geometry and to SaveAll in every other context.
+	/// SaveAll also owns <c>Control+K, Control+T</c> when <paramref name="saveAllKeepsASecondChord"/> is <see langword="true"/>.
+	/// When <paramref name="repeatsTheStroke"/> is <see langword="true"/>, the shadowed chord is <c>Control+K, Control+K</c>.
 	/// </summary>
 	internal static KeyBindingService CreateShadowedChordService(bool saveAllKeepsASecondChord = false, bool repeatsTheStroke = false)
 	{
 		var prefix = new KeyStroke(KeyCode.K, KeyModifiers.Control);
+
 		KeyStroke second = repeatsTheStroke ? prefix : new KeyStroke(KeyCode.S, KeyModifiers.Control);
+
 		var shadowedChord = new KeyChord(prefix, second);
-		var control = (int)KeyModifiers.Control;
+		int control = (int)KeyModifiers.Control;
 
 		KeyChord[] saveAllChords = saveAllKeepsASecondChord
 			? [shadowedChord, new KeyChord(prefix, new KeyStroke(KeyCode.T, KeyModifiers.Control))]
@@ -301,20 +225,12 @@ internal static class KeyBindingTestHelpers
 		var catalog = new KeyBindingCatalog([
 			new KeyBindingDescriptor(TestCommand.SaveAll, KeyBindingRemappingPolicy.Remappable, saveAllChords),
 
-			new KeyBindingDescriptor(
-				TestCommand.Find,
-				KeyBindingRemappingPolicy.Remappable,
-				new KeyStroke(KeyCode.F, KeyModifiers.Control)
-			)
+			new KeyBindingDescriptor(TestCommand.Find, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.F, KeyModifiers.Control))
 			{
 				Context = GeometryContext,
 			},
 
-			new KeyBindingDescriptor(
-				TestCommand.Build,
-				KeyBindingRemappingPolicy.Remappable,
-				new KeyStroke(KeyCode.B, KeyModifiers.Control)
-			)
+			new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.B, KeyModifiers.Control))
 			{
 				Context = TextureContext,
 			},
@@ -330,11 +246,7 @@ internal static class KeyBindingTestHelpers
 	internal static KeyBindingService CreateContextSingleStrokeService(KeyCode key, string context)
 	{
 		var catalog = new KeyBindingCatalog([
-			new KeyBindingDescriptor(
-				TestCommand.Build,
-				KeyBindingRemappingPolicy.Remappable,
-				new KeyStroke(key, KeyModifiers.Control)
-			)
+			new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, new KeyStroke(key, KeyModifiers.Control))
 			{
 				Context = context,
 			},

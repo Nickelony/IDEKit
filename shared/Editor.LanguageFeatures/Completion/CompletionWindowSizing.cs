@@ -183,6 +183,7 @@ internal static class CompletionWindowSizing
 
 			double width = formattedText.WidthIncludingTrailingWhitespace;
 			_textWidthCache[text] = width;
+
 			return width;
 		}
 	}

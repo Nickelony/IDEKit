@@ -50,10 +50,10 @@ public sealed class BookmarkSidecarStore : IBookmarkStore
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The sidecar moves with the document: on one volume the old sidecar replaces the sidecar of the new path in one step, so a crash leaves the
-	/// numbers under one name and never under both. Between volumes the numbers are written to the new sidecar through an atomic write and then
-	/// the old sidecar is deleted, so a delete that fails after the write reports <see langword="false"/> with both sidecars in place. A document
-	/// with nothing stored deletes the sidecar of the new path.
+	/// The sidecar moves with the document: on one volume the old sidecar replaces the sidecar of the new path in one step, so a crash
+	/// leaves the numbers under one name and never under both. Between volumes the numbers are written to the new sidecar through an atomic
+	/// write and then the old sidecar is deleted, so a delete that fails after the write reports <see langword="false"/> with both sidecars in place.
+	/// A document with nothing stored deletes the sidecar of the new path.
 	/// </remarks>
 	public bool TryRename(string oldDocumentId, string newDocumentId)
 	{

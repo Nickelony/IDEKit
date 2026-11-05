@@ -19,11 +19,11 @@ public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 	private readonly FileDeleter _deleter;
 
 	/// <param name="pathComparison">
-	/// The comparison that describes the target file system.
-	/// It decides how a case-only move (for example <c>document.txt</c> to <c>Document.txt</c>) is handled: a case-insensitive policy routes
-	/// the move through a temporary intermediate path because the destination resolves to the source file, while a case-sensitive policy treats
-	/// the destination spelling as a distinct path. The default follows the operating system; supply the <c>PathComparison</c> of the options
-	/// that the document store and the reload coordinator use when the file system's semantics differ from it.
+	/// The comparison that describes the target file system. It decides how a case-only
+	/// move (for example <c>document.txt</c> to <c>Document.txt</c>) is handled: a case-insensitive policy routes the move through a temporary
+	/// intermediate path because the destination resolves to the source file, while a case-sensitive policy treats the destination
+	/// spelling as a distinct path. The default follows the operating system; supply the <c>PathComparison</c> of the options that the document store
+	/// and the reload coordinator use when the file system's semantics differ from it.
 	/// </param>
 	public LocalDocumentFileSystem(LocalPathComparisonPolicy? pathComparison = null)
 		: this(pathComparison, FileSystemPrimitives.Default) { }
@@ -74,9 +74,9 @@ public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// A case-only move on a case-insensitive target uses a temporary intermediate path, so the file is briefly moved to it before it receives
-	/// the requested spelling; when the rollback move of that path also fails, the file can be left at the intermediate path and the failure
-	/// is reported as <see cref="FileMoveOutcome.MoveStateUnknown"/>, with an exception that aggregates the original move failure
+	/// A case-only move on a case-insensitive target uses a temporary intermediate path, so the file is briefly moved
+	/// to it before it receives the requested spelling; when the rollback move of that path also fails, the file can be left at the intermediate path
+	/// and the failure is reported as <see cref="FileMoveOutcome.MoveStateUnknown"/>, with an exception that aggregates the original move failure
 	/// and the rollback failure.
 	/// </remarks>
 	public async Task<FileMoveResult> MoveAsync(
@@ -106,8 +106,8 @@ public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The returned task may complete synchronously: a move whose first attempt succeeds or fails for good can finish before the call returns, and
-	/// a retry after a sharing or lock violation completes it later. <paramref name="cancellationToken"/> is observed
+	/// The returned task may complete synchronously: a move whose first attempt succeeds or fails for good can finish
+	/// before the call returns, and a retry after a sharing or lock violation completes it later. <paramref name="cancellationToken"/> is observed
 	/// before the move starts and during the delay before a retry. A case-only move on a case-insensitive target uses a temporary intermediate path
 	/// like <see cref="MoveAsync(string, string, FileStamp, CancellationToken)"/>.
 	/// </remarks>
@@ -121,8 +121,7 @@ public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// A path
-	/// that is absent reports <see cref="FileDeleteOutcome.Deleted"/> because the requested end state already holds; a path that exists
+	/// A path that is absent reports <see cref="FileDeleteOutcome.Deleted"/> because the requested end state already holds; a path that exists
 	/// as a file reports <see cref="FileDeleteOutcome.DeleteFailed"/> with <see cref="DocumentOperationFailureCodes.NotDirectory"/>.
 	/// The returned task may complete synchronously, so a caller assumes neither a completed task nor a run off the calling thread.
 	/// </remarks>

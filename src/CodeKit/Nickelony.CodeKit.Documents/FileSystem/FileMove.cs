@@ -32,8 +32,4 @@ public enum FileMoveOutcome
 /// The source stamp observed when a conflict was detected, or the resulting destination stamp after a successful move, when available.
 /// </param>
 /// <param name="Failure">Explains a failed operation, when one occurred.</param>
-public sealed record FileMoveResult(
-	FileMoveOutcome Outcome,
-	FileStamp? ObservedOnDiskStamp = null,
-	DocumentOperationFailure? Failure = null
-);
+public sealed record FileMoveResult(FileMoveOutcome Outcome, FileStamp? ObservedOnDiskStamp = null, DocumentOperationFailure? Failure = null);

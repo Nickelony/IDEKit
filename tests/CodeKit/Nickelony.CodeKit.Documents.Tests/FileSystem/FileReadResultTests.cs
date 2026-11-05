@@ -1,6 +1,6 @@
 using System.Text;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Tests;
@@ -59,17 +59,11 @@ public sealed class FileReadResultTests
 
 		string utf16LittleEndianPath = Path.Combine(directory, "utf16-le.txt");
 
-		File.WriteAllBytes(
-			utf16LittleEndianPath,
-			TextFileCodec.Encode("little", TextEncoding.Utf16LittleEndian, true)
-		);
+		File.WriteAllBytes(utf16LittleEndianPath, TextFileCodec.Encode("little", TextEncoding.Utf16LittleEndian, true));
 
 		string utf16BigEndianPath = Path.Combine(directory, "utf16-be.txt");
 
-		File.WriteAllBytes(
-			utf16BigEndianPath,
-			TextFileCodec.Encode("big", TextEncoding.Utf16BigEndian, true)
-		);
+		File.WriteAllBytes(utf16BigEndianPath, TextFileCodec.Encode("big", TextEncoding.Utf16BigEndian, true));
 
 		var fileSystem = new LocalDocumentFileSystem();
 
@@ -120,7 +114,9 @@ public sealed class FileReadResultTests
 	[DataRow("one\r\ntwo\nthree\r", LineTerminatorStyle.Mixed, DisplayName = "Mixed")]
 	public void ResolveContent_OfRawBytes_RecordsTheLineTerminatorStyleOfTheDecodedText(string content, LineTerminatorStyle expected)
 	{
-		string decoded = FileReadResult.FromBytes(s_stamp, Encoding.UTF8.GetBytes(content)).ResolveContent(default, [TextEncoding.Utf8], out TextFileFormat format);
+		string decoded = FileReadResult
+			.FromBytes(s_stamp, Encoding.UTF8.GetBytes(content))
+			.ResolveContent(default, [TextEncoding.Utf8], out TextFileFormat format);
 
 		Assert.AreEqual(content, decoded);
 		Assert.AreEqual(expected, format.LineTerminatorStyle);

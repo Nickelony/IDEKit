@@ -34,6 +34,7 @@ internal sealed partial class SourceFile
 			if (!_trees.TryGetValue(key, out SyntaxTree? tree))
 			{
 				CSharpParseOptions options = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Latest).WithPreprocessorSymbols(symbols);
+
 				tree = CSharpSyntaxTree.ParseText(Text, options, RelativePath);
 				_trees[key] = tree;
 			}

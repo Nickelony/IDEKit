@@ -25,7 +25,11 @@ public sealed class ClientRpcTargetTests
 				Logger,
 				canAcceptServerMessagesForGeneration: generation => _gateOpen && generation == Generation,
 				settingsFactory: static () => s_settings.DeepClone(),
-				options: LanguageServerClientOptions.Default with { ServerOutput = serverOutput ?? ServerOutputOptions.Default }
+
+				options: LanguageServerClientOptions.Default with
+				{
+					ServerOutput = serverOutput ?? ServerOutputOptions.Default,
+				}
 			);
 
 			Target = new ClientRpcTarget(

@@ -10,8 +10,8 @@ internal static class StateDocumentCodec
 	/// <param name="read">The result of reading the file.</param>
 	/// <param name="typeInfo">The serialization metadata of the document.</param>
 	/// <returns>
-	/// The result of the read with the document as its value, or a failed result when the content is not valid JSON for the document or is the
-	/// literal <c>null</c>; a read that did not reach the content passes through.
+	/// The result of the read with the document as its value, or a failed result when the content is not valid JSON for the document
+	/// or is the literal <c>null</c>; a read that did not reach the content passes through.
 	/// </returns>
 	internal static WorkspaceStateReadResult<T> Decode<T>(WorkspaceStateReadResult<ReadOnlyMemory<byte>> read, JsonTypeInfo<T> typeInfo)
 		where T : class
@@ -23,7 +23,11 @@ internal static class StateDocumentCodec
 		{
 			return JsonSerializer.Deserialize(read.Value.Span, typeInfo) is { } document
 				? new WorkspaceStateReadResult<T>(WorkspaceStateReadOutcome.Read, document)
-				: new WorkspaceStateReadResult<T>(WorkspaceStateReadOutcome.Failed, null, new JsonException("The file holds the JSON value null, not a document."));
+				: new WorkspaceStateReadResult<T>(
+					WorkspaceStateReadOutcome.Failed,
+					null,
+					new JsonException("The file holds the JSON value null, not a document.")
+				);
 		}
 		catch (JsonException exception)
 		{

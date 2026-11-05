@@ -167,6 +167,7 @@ public sealed class FileSystemWatcherSetTests
 			{
 				var watcher = new FileSystemWatcher(root, specification.Filter);
 				created.Add(watcher);
+
 				return watcher;
 			}
 		);

@@ -42,7 +42,6 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 					return new CodeActionParams(
 						textDocument,
 						ProtocolRangeConversion.ToProtocolRange(range),
-
 						// The protocol context carries the diagnostics currently reported for the requested
 						// range, because a server derives its quick-fix family from them, so an empty context
 						// would suppress it. The build runs inside the parameter factory, after the request gates.
@@ -55,10 +54,8 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 						actions: CodeActionResponseParser.Parse(
 							response,
 							request,
-
 							// The connection that is active as the pipeline hands over the response answered it, and the data of each action means something only to it.
 							connectionGeneration: context.Client?.ConnectionGeneration ?? 0,
-
 							capabilities: context.Client?.NegotiatedCapabilities ?? NegotiatedServerCapabilities.None,
 							pathComparison: context.Options.PathComparison,
 							logger: context.Logger,
@@ -214,10 +211,7 @@ internal sealed class CodeActionProvider(IDocumentRequestPipeline pipeline, Prov
 	}
 
 	// The server resolves against the text it holds, and the action addresses the text it was offered for.
-	private bool DocumentHolds(CodeActionOffer offer)
-	{
-		return context.Documents.HoldsContent(offer.DocumentId, offer.DocumentText);
-	}
+	private bool DocumentHolds(CodeActionOffer offer) => context.Documents.HoldsContent(offer.DocumentId, offer.DocumentText);
 
 	// The arguments of an action this provider parsed are the server's own elements; an argument that a host built is serialized with the protocol options.
 	private static List<JsonElement>? ToElements(IReadOnlyList<object?> arguments)

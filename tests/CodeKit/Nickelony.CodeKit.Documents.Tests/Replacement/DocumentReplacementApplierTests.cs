@@ -1,9 +1,9 @@
-using Nickelony.CodeKit.Documents.Failures;
-using Nickelony.Toolkit.LocalPaths;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Replacement;
+using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Tests;
@@ -120,7 +120,7 @@ public sealed class DocumentReplacementApplierTests
 		Assert.AreSequenceEqual(
 			["first.txt", "second.txt"],
 			[.. result.ChangedDocumentIds],
-			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+			SequenceOrder.InAnyOrder
 		);
 
 		Assert.HasCount(2, requests);
@@ -780,10 +780,7 @@ public sealed class DocumentReplacementApplierTests
 			(request, cancellationToken) =>
 			{
 				tokens.Add(cancellationToken);
-
-				return Task.FromResult(
-					Reached(new DocumentMutationResult(DocumentMutationOutcome.NoChange, request.Identity, null))
-				);
+				return Task.FromResult(Reached(new DocumentMutationResult(DocumentMutationOutcome.NoChange, request.Identity, null)));
 			}
 		);
 
@@ -923,6 +920,7 @@ public sealed class DocumentReplacementApplierTests
 			{
 				await cancellation.CancelAsync();
 				cancellationToken.ThrowIfCancellationRequested();
+
 				throw new InvalidOperationException("Not reached.");
 			}
 		);
@@ -1028,8 +1026,7 @@ public sealed class DocumentReplacementApplierTests
 		);
 	}
 
-	private static DocumentReplacementAttemptResult Reached(DocumentMutationResult result) =>
-		DocumentReplacementAttemptResult.Reached(result);
+	private static DocumentReplacementAttemptResult Reached(DocumentMutationResult result) => DocumentReplacementAttemptResult.Reached(result);
 
 	private static DocumentReplacementTarget CreateTarget(
 		string documentId,

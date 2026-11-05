@@ -3,13 +3,11 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Lsp.Client;
 
-/// <summary>
-/// Describes the payload factories, lifecycle timeouts, path comparison and bounds on server output for a language-server client.
-/// </summary>
+/// <summary>Describes the payload factories, lifecycle timeouts, path comparison and bounds on server output for a language-server client.</summary>
 /// <remarks>
 /// <para>
-/// The payload factories may be invoked from background connection threads and should be thread-safe,
-/// non-blocking, and cheap to execute. What the client connects to belongs to its <see cref="ILanguageServerTransport"/>.
+/// The payload factories may be invoked from background connection threads and should be thread-safe, non-blocking, and cheap to execute.
+/// What the client connects to belongs to its <see cref="ILanguageServerTransport"/>.
 /// </para>
 /// <para>
 /// Record equality compares the delegate members by delegate equality, so two instances built from equal-but-distinct lambdas are not equal.
@@ -51,8 +49,10 @@ public sealed record LanguageServerClientOptions
 	private Func<IReadOnlyList<string>, object?> _clientCapabilitiesFactory = static _ => new { };
 	private Func<IReadOnlyList<string>, object?> _initializationOptionsFactory = static _ => new { };
 
-	private Func<IReadOnlyList<string>, CancellationToken, IReadOnlyList<SessionStartNotification>> _sessionStartNotificationsFactory =
-		static (_, _) => [];
+	private Func<IReadOnlyList<string>, CancellationToken, IReadOnlyList<SessionStartNotification>> _sessionStartNotificationsFactory = static (
+		_,
+		_
+	) => [];
 
 	/// <summary>
 	/// The settings document factory for <c>workspace/didChangeConfiguration</c>; defaults to a factory that returns an empty settings object.
@@ -199,8 +199,8 @@ public sealed record LanguageServerClientOptions
 	/// connection thread during startup.
 	/// </para>
 	/// <para>
-	/// The token is canceled when the start is canceled. A factory that walks the disk observes it and throws <see cref="OperationCanceledException"/>,
-	/// which ends the start without a warning.
+	/// The token is canceled when the start is canceled. A factory that walks the disk observes
+	/// it and throws <see cref="OperationCanceledException"/>, which ends the start without a warning.
 	/// </para>
 	/// </remarks>
 	public Func<IReadOnlyList<string>, CancellationToken, IReadOnlyList<SessionStartNotification>> SessionStartNotificationsFactory
@@ -213,10 +213,10 @@ public sealed record LanguageServerClientOptions
 	/// Whether startup fails when the server does not advertise full or incremental text synchronization; defaults to <see langword="true"/>.
 	/// </summary>
 	/// <remarks>
-	/// A host that mirrors document contents to the server must not silently start against a server that will not accept
-	/// its synchronization notifications; set this option to <see langword="false"/> to accept servers that do not support text synchronization
-	/// at all. A server that advertises no <c>textDocumentSync</c> reads as asking for neither the open nor the close, so the Provider sends it
-	/// neither (<see cref="NegotiatedServerCapabilities.SupportsDidOpenClose"/>).
+	/// A host that mirrors document contents to the server must not silently start against a server
+	/// that will not accept its synchronization notifications; set this option to <see langword="false"/> to accept servers that do not support
+	/// text synchronization at all. A server that advertises no <c>textDocumentSync</c> reads as asking for neither the open nor the close,
+	/// so the Provider sends it neither (<see cref="NegotiatedServerCapabilities.SupportsDidOpenClose"/>).
 	/// </remarks>
 	public bool RequireTextDocumentSynchronization { get; init; } = true;
 
@@ -225,8 +225,8 @@ public sealed record LanguageServerClientOptions
 	/// defaults to <see cref="LocalPathComparisonPolicy.ForCurrentPlatform"/>.
 	/// </summary>
 	/// <remarks>
-	/// The client rejects a duplicate workspace root and coalesces the diagnostics payloads of a document under this value, so a host with
-	/// a case-sensitive volume sets <see cref="LocalPathComparisonPolicy.CaseSensitive"/> and two paths that differ only by case stay two.
+	/// The client rejects a duplicate workspace root and coalesces the diagnostics payloads of a document under this value, so a host
+	/// with a case-sensitive volume sets <see cref="LocalPathComparisonPolicy.CaseSensitive"/> and two paths that differ only by case stay two.
 	/// A provider that creates its client hands it the <c>PathComparison</c> of its own options. A host that builds the client itself passes
 	/// the same value to the client and to the provider, so the two agree on which paths are one document.
 	/// </remarks>
@@ -235,8 +235,8 @@ public sealed record LanguageServerClientOptions
 	/// <summary>The bounds on what the server can make the client buffer or log; defaults to <see cref="ServerOutputOptions.Default"/>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A host that runs a server with unusually large answers raises <see cref="ServerOutputOptions.MaxFrameBytes"/> here, or sets it to
-	/// <see langword="null"/>.
+	/// A host that runs a server with unusually large answers
+	/// raises <see cref="ServerOutputOptions.MaxFrameBytes"/> here, or sets it to <see langword="null"/>.
 	/// </remarks>
 	public ServerOutputOptions ServerOutput
 	{

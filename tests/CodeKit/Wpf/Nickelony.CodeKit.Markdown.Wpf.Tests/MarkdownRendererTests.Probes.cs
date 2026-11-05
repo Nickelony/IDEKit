@@ -6,9 +6,9 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using Nickelony.CodeKit.Editor.Media;
+using static Nickelony.CodeKit.Markdown.Wpf.Tests.MarkdownRendererTestHelpers;
 using EditorControl = ICSharpCode.AvalonEdit.TextEditor;
 using List = System.Windows.Documents.List;
-using static Nickelony.CodeKit.Markdown.Wpf.Tests.MarkdownRendererTestHelpers;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
@@ -46,8 +46,18 @@ public sealed partial class MarkdownRendererTests
 	protected override IReadOnlyList<string> GetParagraphTexts(FrameworkElement content) =>
 		[.. FindAll<Paragraph>(GetDocument(content)).Select(GetParagraphText)];
 
-	protected override IReadOnlyList<string> GetTreeParagraphTexts(string markdown, MarkdownRenderOptions options, CodeBlockHighlightingInstaller? installer) =>
-		[.. FindAll<Paragraph>(MarkdownRenderer.CreateContentTree(markdown, theme: null, options, installer)).Select(GetParagraphText)];
+	protected override IReadOnlyList<string> GetTreeParagraphTexts(
+		string markdown,
+		MarkdownRenderOptions options,
+		CodeBlockHighlightingInstaller? installer
+	)
+	{
+		return
+		[
+			.. FindAll<Paragraph>(MarkdownRenderer.CreateContentTree(content: markdown, theme: null, options, customHighlightingInstaller: installer))
+				.Select(GetParagraphText),
+		];
+	}
 
 	protected override Border FindInlineCodeBorder(FrameworkElement content) => GetInlineCodeBorder(GetDocument(content));
 

@@ -1,7 +1,7 @@
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
+using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;

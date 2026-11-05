@@ -39,24 +39,27 @@ public static class KeyEventArgsExtensions
 		return new KeyStroke(keyCode.Value, KeyCodeConversion.ToKeyModifiers(e.KeyModifiers));
 	}
 
-	/// <summary>Determines whether a key event is an AltGr stroke, the press of a key that types a character under the AltGr level of the layout.</summary>
+	/// <summary>
+	/// Determines whether a key event is an AltGr stroke, the press of a key that types a character under the AltGr level of the layout.
+	/// </summary>
 	/// <param name="e">The Avalonia key event to inspect.</param>
 	/// <returns><see langword="true"/> when the event is an AltGr stroke; otherwise, <see langword="false"/>, always on Linux and macOS.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="e"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// <para>
-	/// Windows sends AltGr as a left Control press followed by the right Alt key, and Avalonia reports the pair as Control and Alt in
-	/// <see cref="KeyEventArgs.KeyModifiers"/>, the same report as a genuine Ctrl+Alt chord. The layout tells them apart, because Avalonia fills
-	/// <see cref="KeyEventArgs.KeySymbol"/> with the character that the layout types under the held modifiers. A stroke is AltGr when it reports
-	/// both modifiers and a printable symbol; an empty, whitespace or control symbol does not count. A Ctrl+Alt chord on a key with no AltGr
-	/// character, such as an F-key, carries no symbol, and so does every key of a layout without an AltGr level, such as the US layout. On a layout
-	/// that has AltGr, Windows reads left Ctrl plus left Alt as AltGr too, and the method does the same.
+	/// Windows sends AltGr as a left Control press followed by the right Alt key,
+	/// and Avalonia reports the pair as Control and Alt in <see cref="KeyEventArgs.KeyModifiers"/>, the same report as a genuine Ctrl+Alt chord.
+	/// The layout tells them apart, because Avalonia fills <see cref="KeyEventArgs.KeySymbol"/> with the character that the layout types
+	/// under the held modifiers. A stroke is AltGr when it reports both modifiers and a printable symbol; an empty, whitespace or control symbol
+	/// does not count. A Ctrl+Alt chord on a key with no AltGr character, such as an F-key, carries no symbol, and so does every key of a layout
+	/// without an AltGr level, such as the US layout. On a layout that has AltGr, Windows reads left Ctrl plus left Alt as AltGr too, and the method
+	/// does the same.
 	/// </para>
 	/// <para>
-	/// The method returns <see langword="false"/> on Linux and macOS. The X11 and Wayland backends leave the level-three modifier of AltGr out of
-	/// <see cref="KeyEventArgs.KeyModifiers"/>, so an AltGr press never arrives as Ctrl+Alt there, and the macOS backend reads the symbol without
-	/// the Control key, so a printable symbol would mark a genuine Ctrl+Option chord as AltGr. This follows the Avalonia sources of those backends
-	/// and has not been run on those systems.
+	/// The method returns <see langword="false"/> on Linux and macOS. The X11 and Wayland backends leave the level-three modifier
+	/// of AltGr out of <see cref="KeyEventArgs.KeyModifiers"/>, so an AltGr press never arrives as Ctrl+Alt there, and the macOS backend reads
+	/// the symbol without the Control key, so a printable symbol would mark a genuine Ctrl+Option chord as AltGr. This follows the Avalonia sources
+	/// of those backends and has not been run on those systems.
 	/// </para>
 	/// </remarks>
 	public static bool IsAltGr(this KeyEventArgs e)

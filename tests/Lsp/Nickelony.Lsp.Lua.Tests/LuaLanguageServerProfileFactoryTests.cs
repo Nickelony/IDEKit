@@ -6,8 +6,8 @@ namespace Nickelony.Lsp.Lua.Tests;
 
 /// <summary>
 /// Covers what only the Lua package decides: the language identifier, the display name in the failure reports,
-/// the profile the public factory creates, the capabilities and initialization options it adds to the shared baseline, and the files it
-/// mirrors to the server. The framework behavior behind them, such as the baseline capabilities, is covered by the Provider suite.
+/// the profile the public factory creates, the capabilities and initialization options it adds to the shared baseline, and the files it mirrors
+/// to the server. The framework behavior behind them, such as the baseline capabilities, is covered by the Provider suite.
 /// </summary>
 [TestClass]
 public sealed class LuaLanguageServerProfileFactoryTests
@@ -211,6 +211,7 @@ public sealed class LuaLanguageServerProfileFactoryTests
 	{
 		using var client = new FakeStatefulLanguageServerClient { IsReady = false, StartResult = false };
 		using var provider = LanguageServerFeatureProvider.Create(LuaLanguageServerProfileFactory.Create(), [TestPaths.Root], client);
+
 		var failures = new List<StartupFailure>();
 
 		provider.StartupFailed += (_, eventArgs) => failures.Add(eventArgs.Failure);

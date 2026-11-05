@@ -1,7 +1,7 @@
-using Nickelony.CodeKit.Documents.Failures;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Tests;
@@ -29,11 +29,8 @@ public sealed class DocumentStoreFormatChangeTests
 	private static DocumentDiscardRequest DiscardRequest(DocumentSnapshot snapshot) =>
 		new(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version));
 
-	private async Task<DocumentSnapshot> OpenAsync(
-		DocumentStore store,
-		string path,
-		DocumentOpenOptions? options = null
-	) => (await store.OpenAsync(path, options ?? s_options, TestContext.CancellationToken)).Snapshot!;
+	private async Task<DocumentSnapshot> OpenAsync(DocumentStore store, string path, DocumentOpenOptions? options = null) =>
+		(await store.OpenAsync(path, options ?? s_options, TestContext.CancellationToken)).Snapshot!;
 
 	[TestMethod]
 	public async Task Commit_AfterAReplacementWithNewTerminatorsAndTheirStyle_WritesTheNewTerminators()

@@ -9,8 +9,10 @@ public sealed partial class CommandRunnerTests
 
 		CommandRunner runner = CreateRunner(
 			new CommandRunnerOptions { UndoScopeFactory = history.Factory },
+
 			TestCommands.WithHandler(
 				"rooms.rotate",
+
 				async (_, _, _) =>
 				{
 					history.Note("handler starts");
@@ -96,7 +98,11 @@ public sealed partial class CommandRunnerTests
 	public async Task RunAsync_AHandlerThatReportsUnavailable_ClosesTheUndoStepOnce()
 	{
 		var history = new RecordingUndoHistory();
-		CommandRunner runner = CreateRunner(new CommandRunnerOptions { UndoScopeFactory = history.Factory }, TestCommands.Rotate(() => s_noSelection));
+
+		CommandRunner runner = CreateRunner(
+			new CommandRunnerOptions { UndoScopeFactory = history.Factory },
+			TestCommands.Rotate(() => s_noSelection)
+		);
 
 		CommandRunResult result = await runner.RunAsync(TestCommands.Request("rooms.rotate", """{"quarterTurns":1}"""));
 
@@ -137,12 +143,13 @@ public sealed partial class CommandRunnerTests
 
 		CommandRunner runner = CreateRunner(
 			new CommandRunnerOptions { UndoScopeFactory = history.Factory },
+
 			TestCommands.WithHandler(
 				"rooms.rotate",
+
 				(_, _, _) =>
 				{
 					started++;
-
 					return Task.FromResult(new TestCommands.RoomList([]));
 				}
 			)
@@ -190,7 +197,7 @@ public sealed partial class CommandRunnerTests
 		Assert.Contains("Half done.", result.Message);
 		Assert.Contains("The step is corrupt.", result.Message);
 
-		var both = Assert.IsInstanceOfType<AggregateException>(result.Exception);
+		AggregateException both = Assert.IsInstanceOfType<AggregateException>(result.Exception);
 
 		Assert.AreSequenceEqual([failure, history.FailureOnClose], both.InnerExceptions);
 	}
@@ -203,8 +210,10 @@ public sealed partial class CommandRunnerTests
 
 		CommandRunner runner = CreateRunner(
 			new CommandRunnerOptions { UndoScopeFactory = history.Factory },
+
 			TestCommands.WithHandler(
 				"rooms.long",
+
 				async (_, _, cancellationToken) =>
 				{
 					running.SetResult();

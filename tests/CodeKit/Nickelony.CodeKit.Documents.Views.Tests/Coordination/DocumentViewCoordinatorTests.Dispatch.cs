@@ -159,11 +159,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			fixture.View.OnRefresh = null;
 
 			fixture.View.RaiseApply(
-				new DocumentReplaceRequest(
-					new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version),
-					"nested publish",
-					snapshot.FileFormat
-				)
+				new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), "nested publish", snapshot.FileFormat)
 			);
 		};
 

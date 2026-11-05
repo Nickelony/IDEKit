@@ -10,7 +10,7 @@ using EditorControl = ICSharpCode.AvalonEdit.TextEditor;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>Pins the resolution of host-registered highlighting definitions for Markdown code blocks.</summary>
 /// <remarks>

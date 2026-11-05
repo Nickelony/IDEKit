@@ -1,7 +1,7 @@
 using System.Globalization;
-using Nickelony.Toolkit.LocalPaths;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.QuickPick;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols;

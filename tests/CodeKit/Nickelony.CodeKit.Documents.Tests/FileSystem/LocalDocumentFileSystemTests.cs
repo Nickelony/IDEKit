@@ -1,7 +1,7 @@
 using System.Text;
 using Nickelony.CodeKit.Documents.Failures;
-using Nickelony.Toolkit.LocalPaths;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
@@ -338,6 +338,7 @@ public sealed partial class LocalDocumentFileSystemTests
 				{
 					movedSourcePath = sourcePath;
 					File.WriteAllText(path, "concurrent");
+
 					throw new IOException("Cannot create a file when that file already exists.");
 				},
 
@@ -792,6 +793,7 @@ public sealed partial class LocalDocumentFileSystemTests
 					{
 						intermediatePath = destination;
 						File.Move(source, destination, overwrite: false);
+
 						return;
 					}
 
@@ -861,6 +863,7 @@ public sealed partial class LocalDocumentFileSystemTests
 					{
 						intermediatePath = destination;
 						File.Move(source, destination, overwrite: false);
+
 						return;
 					}
 

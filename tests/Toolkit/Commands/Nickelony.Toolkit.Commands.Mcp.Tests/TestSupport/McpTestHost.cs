@@ -6,7 +6,9 @@ using ModelContextProtocol.Protocol;
 
 namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 
-/// <summary>Starts a server on a pipe of its own and connects stock MCP clients to it through the real pipe, as an agent does through the relay.</summary>
+/// <summary>
+/// Starts a server on a pipe of its own and connects stock MCP clients to it through the real pipe, as an agent does through the relay.
+/// </summary>
 internal sealed class McpTestHost : IAsyncDisposable
 {
 	private readonly List<RanEventArgs> _ran = [];
@@ -17,6 +19,7 @@ internal sealed class McpTestHost : IAsyncDisposable
 		Name = name;
 		Runner = runner;
 		Server = server;
+
 		runner.Ran += (_, e) =>
 		{
 			lock (_ran)
@@ -49,7 +52,9 @@ internal sealed class McpTestHost : IAsyncDisposable
 	/// <param name="instructions">The text of the host for the agent, or <see langword="null"/> for none.</param>
 	/// <param name="logger">The logger of the server, or <see langword="null"/> for none.</param>
 	/// <param name="name">The name of the bridge, or <see langword="null"/> for a name no other test uses.</param>
-	/// <param name="catalog">A catalog of its own for the runner in place of one over <paramref name="commands"/>, such as one that changes while the server runs.</param>
+	/// <param name="catalog">
+	/// A catalog of its own for the runner in place of one over <paramref name="commands"/>, such as one that changes while the server runs.
+	/// </param>
 	/// <param name="serverOptions">The options of the server in place of ones that carry <paramref name="instructions"/>.</param>
 	public static McpTestHost Start(
 		IReadOnlyList<CommandDescriptor> commands,
@@ -65,11 +70,12 @@ internal sealed class McpTestHost : IAsyncDisposable
 		name ??= UniqueName();
 
 		var runner = new CommandRunner(catalog ?? new CommandCatalog(commands), options);
-		CommandMcpServer server = CommandMcpServer.Start(
+
+		var server = CommandMcpServer.Start(
 			name,
 			runner,
-			isExposed ?? (_ => true),
-			serverOptions ?? new CommandMcpServerOptions { Instructions = instructions },
+			isExposed: isExposed ?? (_ => true),
+			options: serverOptions ?? new CommandMcpServerOptions { Instructions = instructions },
 			logger
 		);
 
@@ -108,8 +114,15 @@ internal sealed class McpTestHost : IAsyncDisposable
 	}
 
 	/// <summary>Opens a raw client end of the pipe of a name, which a test reads or closes itself.</summary>
-	public static NamedPipeClientStream ConnectPipe(string name) =>
-		new(".", CommandMcpPipe.PipeName(name), PipeDirection.InOut, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+	public static NamedPipeClientStream ConnectPipe(string name)
+	{
+		return new(
+			serverName: ".",
+			pipeName: CommandMcpPipe.PipeName(name),
+			direction: PipeDirection.InOut,
+			options: PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly
+		);
+	}
 
 	public async ValueTask DisposeAsync()
 	{
@@ -131,9 +144,14 @@ internal sealed class McpTestHost : IAsyncDisposable
 /// <summary>Calls the tools of the bridge from a test.</summary>
 internal static class McpTestExtensions
 {
-	public static async Task<CallToolResult> CallAsync(this McpClient client, string tool, string argumentsJson = "{}", CancellationToken cancellationToken = default)
+	public static async Task<CallToolResult> CallAsync(
+		this McpClient client,
+		string tool,
+		string argumentsJson = "{}",
+		CancellationToken cancellationToken = default
+	)
 	{
-		using JsonDocument document = JsonDocument.Parse(argumentsJson);
+		using var document = JsonDocument.Parse(argumentsJson);
 
 		var arguments = document.RootElement.EnumerateObject().ToDictionary(property => property.Name, property => property.Value.Clone());
 

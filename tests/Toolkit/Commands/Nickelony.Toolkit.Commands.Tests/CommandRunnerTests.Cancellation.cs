@@ -10,12 +10,13 @@ public sealed partial class CommandRunnerTests
 
 		CommandRunner runner = CreateRunner(
 			new CommandRunnerOptions { UndoScopeFactory = history.Factory },
+
 			TestCommands.Parameterless(
 				"view.reset",
+
 				(_, _) =>
 				{
 					started++;
-
 					return Task.FromResult(1);
 				}
 			)
@@ -48,19 +49,22 @@ public sealed partial class CommandRunnerTests
 	public async Task RunAsync_ATokenCanceledWhileTheRunWaitsForTheDispatcher_StartsNothing()
 	{
 		using var dispatcher = new FakeThreadDispatcher();
+
 		var history = new RecordingUndoHistory();
 		var blocker = new TaskCompletionSource();
 		var blocked = new TaskCompletionSource();
+
 		int started = 0;
 
 		CommandRunner runner = CreateRunner(
 			new CommandRunnerOptions { Dispatcher = dispatcher, UndoScopeFactory = history.Factory },
+
 			TestCommands.Parameterless(
 				"view.reset",
+
 				(_, _) =>
 				{
 					started++;
-
 					return Task.FromResult(1);
 				}
 			)
@@ -96,8 +100,10 @@ public sealed partial class CommandRunnerTests
 
 		CommandRunner runner = CreateRunner(
 			new CommandRunnerOptions { UndoScopeFactory = history.Factory },
+
 			TestCommands.WithHandler(
 				"rooms.long",
+
 				async (_, _, cancellationToken) =>
 				{
 					running.SetResult();
@@ -130,8 +136,10 @@ public sealed partial class CommandRunnerTests
 
 		CommandRunner runner = CreateRunner(
 			null,
+
 			TestCommands.Parameterless(
 				"view.reset",
+
 				async (_, _) =>
 				{
 					running.SetResult();
@@ -147,6 +155,7 @@ public sealed partial class CommandRunnerTests
 
 		await running.Task;
 		await source.CancelAsync();
+
 		release.SetResult();
 
 		CommandRunResult result = await pending;
@@ -163,13 +172,14 @@ public sealed partial class CommandRunnerTests
 
 		CommandRunner runner = CreateRunner(
 			null,
+
 			TestCommands.Parameterless(
 				"view.reset",
+
 				(_, _) =>
 				{
 					// A timeout of the handler's own is no cancellation by the caller.
 					own.Token.ThrowIfCancellationRequested();
-
 					return Task.FromResult(1);
 				}
 			)

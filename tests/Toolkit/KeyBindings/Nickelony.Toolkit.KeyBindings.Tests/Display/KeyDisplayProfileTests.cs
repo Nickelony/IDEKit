@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
 /// <summary>
-/// Pins <see cref="KeyDisplayProfile"/>: the neutral default carries the canonical labels, and every member, including the modifier order and the
-/// key text overrides, participates in equality.
+/// Pins <see cref="KeyDisplayProfile"/>: the neutral default carries the canonical labels, and every member, including the modifier order
+/// and the key text overrides, participates in equality.
 /// </summary>
 [TestClass]
 public sealed class KeyDisplayProfileTests
@@ -19,8 +19,13 @@ public sealed class KeyDisplayProfileTests
 	}
 
 	[TestMethod]
-	public void MacOS_RendersAStrokeWithTheCommandGlyph() =>
-		Assert.AreEqual("⌘S", new DesktopKeyDisplayTextFormatter(KeyDisplayProfile.MacOS).GetDisplayText(new KeyStroke(KeyCode.S, KeyModifiers.Meta)));
+	public void MacOS_RendersAStrokeWithTheCommandGlyph()
+	{
+		Assert.AreEqual(
+			"⌘S",
+			new DesktopKeyDisplayTextFormatter(KeyDisplayProfile.MacOS).GetDisplayText(new KeyStroke(KeyCode.S, KeyModifiers.Meta))
+		);
+	}
 
 	[TestMethod]
 	public void Equals_EqualValues_AreEqual()
@@ -68,7 +73,6 @@ public sealed class KeyDisplayProfileTests
 	public void ModifierOrder_Invalid_NamesTheAssignedValueAsTheParameter()
 	{
 		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => KeyDisplayProfile.Default with { ModifierOrder = [] });
-
 		Assert.AreEqual("value", exception.ParamName);
 	}
 
@@ -122,8 +126,15 @@ public sealed class KeyDisplayProfileTests
 	[TestMethod]
 	public void Equals_SameOverridesInAnotherOrder_AreEqualAndHashAlike()
 	{
-		var first = new KeyDisplayProfile { KeyTextOverrides = new Dictionary<KeyCode, string> { [KeyCode.S] = "s", [KeyCode.K] = "k" } };
-		var second = new KeyDisplayProfile { KeyTextOverrides = new Dictionary<KeyCode, string> { [KeyCode.K] = "k", [KeyCode.S] = "s" } };
+		var first = new KeyDisplayProfile
+		{
+			KeyTextOverrides = new Dictionary<KeyCode, string> { [KeyCode.S] = "s", [KeyCode.K] = "k" },
+		};
+
+		var second = new KeyDisplayProfile
+		{
+			KeyTextOverrides = new Dictionary<KeyCode, string> { [KeyCode.K] = "k", [KeyCode.S] = "s" },
+		};
 
 		Assert.AreEqual(first, second);
 		Assert.AreEqual(first.GetHashCode(), second.GetHashCode());

@@ -13,6 +13,7 @@ public sealed partial class LanguageServerClientTests
 	{
 		using var serverOutputStream = new ScriptedServerFrameStream();
 		using var serverInputStream = new RecordingStream();
+
 		var connection = new RecordingLanguageServerConnection(serverOutputStream, serverInputStream);
 
 		// An in-memory transport names no executable at all: the client hands it only the connect request.
@@ -69,7 +70,6 @@ public sealed partial class LanguageServerClientTests
 				connect: attempt =>
 				{
 					createdConnection = new RecordingLanguageServerConnection(attempt.Responses, attempt.Recording);
-
 					return createdConnection;
 				}
 			)

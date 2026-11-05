@@ -1,6 +1,6 @@
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Tests;
@@ -28,11 +28,7 @@ public sealed class DocumentSnapshotTests
 		using var temp = new TemporaryDirectory();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
-		DocumentOpenResult opened = await store.OpenAsync(
-			Path.Combine(temp.Path, "new.lua"),
-			DocumentOpenOptions.Default,
-			CancellationToken.None
-		);
+		DocumentOpenResult opened = await store.OpenAsync(Path.Combine(temp.Path, "new.lua"), DocumentOpenOptions.Default, CancellationToken.None);
 
 		Assert.AreEqual(new TextFileFormat(TextEncoding.Utf8, HasBom: false, LineTerminatorStyle.Lf), opened.Snapshot?.FileFormat);
 	}
@@ -43,11 +39,7 @@ public sealed class DocumentSnapshotTests
 		using var temp = new TemporaryDirectory();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
-		DocumentOpenResult opened = await store.OpenAsync(
-			Path.Combine(temp.Path, "script.lua"),
-			DocumentOpenOptions.Default,
-			CancellationToken.None
-		);
+		DocumentOpenResult opened = await store.OpenAsync(Path.Combine(temp.Path, "script.lua"), DocumentOpenOptions.Default, CancellationToken.None);
 
 		DocumentSnapshot initial = opened.Snapshot!;
 

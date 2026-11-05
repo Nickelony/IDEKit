@@ -1,9 +1,9 @@
 #if AVALONIAEDIT
 using AvaloniaEdit.CodeCompletion;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
+using Nickelony.CodeKit.Text;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionTestHelpers;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionWindowTestHelpers;
 
@@ -11,16 +11,16 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
 using ICSharpCode.AvalonEdit.CodeCompletion;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
+using Nickelony.CodeKit.Text;
 using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionTestHelpers;
 using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionWindowTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 [STATestClass]
 #if !AVALONIAEDIT
@@ -59,6 +59,7 @@ public sealed class CompletionPresenterDisposalTests
 		var provider = new ScriptedCompletionProvider();
 
 		using CompletionSession session = CreateController(CreateEditor(), provider: provider);
+
 		CompletionController controller = session.Controller;
 		CompletionPresenter completion = session.Completion;
 

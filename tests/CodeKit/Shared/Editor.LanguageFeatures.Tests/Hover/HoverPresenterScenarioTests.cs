@@ -8,13 +8,13 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
 using System.Windows.Controls;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>Covers a hover controller from the factory that shows its hovers through a presenter over a shown editor.</summary>
 [STATestClass]
@@ -30,6 +30,7 @@ public sealed class HoverPresenterScenarioTests
 	{
 		using var host = new PopupTestHost(Text);
 		using var presenter = new HoverPresenter(host.Editor.TextArea, static (_, _) => new TextBlock { Text = "content" });
+
 		var provider = new CountingHoverProvider();
 
 		using HoverController controller = HoverControllerFactory.Create(

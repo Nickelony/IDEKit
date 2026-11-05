@@ -14,12 +14,7 @@ public sealed partial class DocumentStoreTests
 		string destinationPath = TestPath("renamed.lua");
 
 		DocumentRenameResult notFound = await store.RenameAsync(
-			new DocumentRenameRequest(
-				new(new DocumentKey(Guid.NewGuid()), TestPath("absent.lua"), 0),
-				initial.OnDiskStamp,
-				destinationPath
-			),
-
+			new DocumentRenameRequest(new(new DocumentKey(Guid.NewGuid()), TestPath("absent.lua"), 0), initial.OnDiskStamp, destinationPath),
 			TestContext.CancellationToken
 		);
 
@@ -38,12 +33,7 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(DocumentRenameOutcome.StaleDocumentInstance, staleInstance.Outcome);
 
 		DocumentRenameResult staleVersion = await store.RenameAsync(
-			new DocumentRenameRequest(
-				new(initial.DocumentKey, initial.DocumentId, initial.Version + 1),
-				initial.OnDiskStamp,
-				destinationPath
-			),
-
+			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version + 1), initial.OnDiskStamp, destinationPath),
 			TestContext.CancellationToken
 		);
 
@@ -51,10 +41,7 @@ public sealed partial class DocumentStoreTests
 
 		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentId, out _));
 
-		Assert.AreEqual(
-			DocumentOpenOutcome.Opened,
-			(await store.OpenAsync(destinationPath, s_openOptions, TestContext.CancellationToken)).Outcome
-		);
+		Assert.AreEqual(DocumentOpenOutcome.Opened, (await store.OpenAsync(destinationPath, s_openOptions, TestContext.CancellationToken)).Outcome);
 	}
 
 	[TestMethod]
@@ -67,12 +54,7 @@ public sealed partial class DocumentStoreTests
 		string destinationPath = TestPath("copy.lua");
 
 		DocumentSaveAsResult notFound = await store.SaveAsAsync(
-			new DocumentSaveAsRequest(
-				new(new DocumentKey(Guid.NewGuid()), TestPath("absent.lua"), 0),
-				initial.OnDiskStamp,
-				destinationPath
-			),
-
+			new DocumentSaveAsRequest(new(new DocumentKey(Guid.NewGuid()), TestPath("absent.lua"), 0), initial.OnDiskStamp, destinationPath),
 			TestContext.CancellationToken
 		);
 
@@ -91,12 +73,7 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(DocumentSaveAsOutcome.StaleDocumentInstance, staleInstance.Outcome);
 
 		DocumentSaveAsResult staleVersion = await store.SaveAsAsync(
-			new DocumentSaveAsRequest(
-				new(initial.DocumentKey, initial.DocumentId, initial.Version + 1),
-				initial.OnDiskStamp,
-				destinationPath
-			),
-
+			new DocumentSaveAsRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version + 1), initial.OnDiskStamp, destinationPath),
 			TestContext.CancellationToken
 		);
 
@@ -122,11 +99,7 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(DocumentDeleteOutcome.DocumentNotFound, notFound.Outcome);
 
 		DocumentDeleteResult staleInstance = await store.DeleteAsync(
-			new DocumentDeleteRequest(
-				new(new DocumentKey(Guid.NewGuid()), initial.DocumentId, initial.Version),
-				initial.OnDiskStamp
-			),
-
+			new DocumentDeleteRequest(new(new DocumentKey(Guid.NewGuid()), initial.DocumentId, initial.Version), initial.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 

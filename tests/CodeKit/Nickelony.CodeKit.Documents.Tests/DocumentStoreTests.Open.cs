@@ -1,8 +1,8 @@
-using Nickelony.CodeKit.Documents.Failures;
-using Nickelony.Toolkit.LocalPaths;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Tests;
@@ -45,17 +45,9 @@ public sealed partial class DocumentStoreTests
 			)
 		)
 		{
-			DocumentOpenResult first = await sensitive.OpenAsync(
-				TestPath("folder", "main.lua"),
-				s_openOptions,
-				TestContext.CancellationToken
-			);
+			DocumentOpenResult first = await sensitive.OpenAsync(TestPath("folder", "main.lua"), s_openOptions, TestContext.CancellationToken);
 
-			DocumentOpenResult second = await sensitive.OpenAsync(
-				TestPath("folder", "MAIN.lua"),
-				s_openOptions,
-				TestContext.CancellationToken
-			);
+			DocumentOpenResult second = await sensitive.OpenAsync(TestPath("folder", "MAIN.lua"), s_openOptions, TestContext.CancellationToken);
 
 			Assert.AreEqual(DocumentOpenOutcome.Opened, first.Outcome);
 			Assert.AreEqual(DocumentOpenOutcome.Opened, second.Outcome);
@@ -72,17 +64,9 @@ public sealed partial class DocumentStoreTests
 			)
 		)
 		{
-			DocumentOpenResult first = await insensitive.OpenAsync(
-				TestPath("folder", "main.lua"),
-				s_openOptions,
-				TestContext.CancellationToken
-			);
+			DocumentOpenResult first = await insensitive.OpenAsync(TestPath("folder", "main.lua"), s_openOptions, TestContext.CancellationToken);
 
-			DocumentOpenResult second = await insensitive.OpenAsync(
-				TestPath("folder", "MAIN.lua"),
-				s_openOptions,
-				TestContext.CancellationToken
-			);
+			DocumentOpenResult second = await insensitive.OpenAsync(TestPath("folder", "MAIN.lua"), s_openOptions, TestContext.CancellationToken);
 
 			Assert.AreEqual(DocumentOpenOutcome.Opened, first.Outcome);
 			Assert.AreEqual(DocumentOpenOutcome.AlreadyOpen, second.Outcome);
@@ -118,7 +102,13 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		fileSystem.ReadResults.Enqueue(Task.FromResult(FileReadResult.FromContent(string.Empty, s_defaultFormat, FileStamp.Missing)));
 		await using var store = new DocumentStore(fileSystem);
-		DocumentOpenOptions options = new() { NoBomEncodings = [TextEncoding.Utf8], NewFileFormat = s_defaultFormat, CreateIfMissing = false };
+
+		DocumentOpenOptions options = new()
+		{
+			NoBomEncodings = [TextEncoding.Utf8],
+			NewFileFormat = s_defaultFormat,
+			CreateIfMissing = false,
+		};
 
 		DocumentOpenResult result = await store.OpenAsync(TestPath("missing.lua"), options, TestContext.CancellationToken);
 
@@ -149,11 +139,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.ReadResults.Enqueue(Task.FromResult(FileReadResult.FromContent(string.Empty, s_defaultFormat, FileStamp.Missing)));
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentOpenResult result = await store.OpenAsync(
-			TestPath("new.lua"),
-			DocumentOpenOptions.Default,
-			TestContext.CancellationToken
-		);
+		DocumentOpenResult result = await store.OpenAsync(TestPath("new.lua"), DocumentOpenOptions.Default, TestContext.CancellationToken);
 
 		Assert.IsTrue(DocumentOpenOptions.Default.CreateIfMissing);
 		Assert.AreSequenceEqual([TextEncoding.Utf8], DocumentOpenOptions.Default.NoBomEncodings);

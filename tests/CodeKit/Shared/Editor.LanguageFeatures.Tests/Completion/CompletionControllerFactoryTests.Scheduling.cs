@@ -7,14 +7,14 @@ using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionTestHel
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
-using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 public sealed partial class CompletionControllerFactoryTests
 {

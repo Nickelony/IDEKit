@@ -45,13 +45,18 @@ internal readonly record struct DiagnosticsDocumentKey(bool IsLocalPath, string 
 		public bool Equals(DiagnosticsDocumentKey left, DiagnosticsDocumentKey right)
 		{
 			return left.IsLocalPath == right.IsLocalPath
-				&& (left.IsLocalPath ? pathComparer.Equals(left.Value, right.Value) : string.Equals(left.Value, right.Value, StringComparison.Ordinal));
+				&& (
+					left.IsLocalPath ? pathComparer.Equals(left.Value, right.Value) : string.Equals(left.Value, right.Value, StringComparison.Ordinal)
+				);
 		}
 
 		/// <inheritdoc/>
 		public int GetHashCode(DiagnosticsDocumentKey key)
 		{
-			return HashCode.Combine(key.IsLocalPath, key.IsLocalPath ? pathComparer.GetHashCode(key.Value) : StringComparer.Ordinal.GetHashCode(key.Value));
+			return HashCode.Combine(
+				key.IsLocalPath,
+				key.IsLocalPath ? pathComparer.GetHashCode(key.Value) : StringComparer.Ordinal.GetHashCode(key.Value)
+			);
 		}
 	}
 }

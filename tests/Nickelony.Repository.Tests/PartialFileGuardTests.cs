@@ -10,8 +10,8 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A type that spans several files names the reason in each file name: a part holds either an implemented contract or the engine-neutral half
-/// of an editor type, and a part never holds one operation of the type, because a type that outgrows one sentence splits into collaborators.
+/// A type that spans several files names the reason in each file name: a part holds either an implemented contract or the engine-neutral
+/// half of an editor type, and a part never holds one operation of the type, because a type that outgrows one sentence splits into collaborators.
 /// The rule covers the library projects and the source that the sample heads share.
 /// </summary>
 [TestClass]
@@ -31,7 +31,9 @@ public sealed class PartialFileGuardTests
 	{
 		HashSet<string> violations = new(StringComparer.Ordinal);
 
-		foreach (IGrouping<ProjectFile, ProductFile> project in ProductSyntax.Files().Concat(ProductSyntax.SampleFiles()).GroupBy(file => file.Project))
+		foreach (
+			IGrouping<ProjectFile, ProductFile> project in ProductSyntax.Files().Concat(ProductSyntax.SampleFiles()).GroupBy(file => file.Project)
+		)
 		{
 			Dictionary<string, List<(string Path, string TopLevelName)>> parts = new(StringComparer.Ordinal);
 

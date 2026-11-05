@@ -1,7 +1,9 @@
 namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 
-/// <summary>The commands of the suite and the counters that show which handlers ran, so a refusal is proven by a handler that never started.</summary>
-internal sealed class RecordingMcpCommands
+/// <summary>
+/// The commands of the suite and the counters that show which handlers ran, so a refusal is proven by a handler that never started.
+/// </summary>
+internal sealed class RecordingMcpCommands : IDisposable
 {
 	private readonly SemaphoreSlim _holdTickets = new(0);
 
@@ -72,6 +74,7 @@ internal sealed class RecordingMcpCommands
 			.Create<RotateArguments, RoomList>(
 				"rooms.rotate",
 				CommandKind.Action,
+
 				(arguments, _, _) =>
 				{
 					Interlocked.Increment(ref _rotateRuns);
@@ -88,50 +91,63 @@ internal sealed class RecordingMcpCommands
 		[
 			rotate,
 			CommandDescriptor.Preset("rooms.rotateClockwise", rotate, new RotateArguments(-1)).WithTitle("Rotate rooms clockwise"),
+
 			CommandDescriptor
 				.Create<RoomList>("rooms.list", CommandKind.Query, (_, _) => Task.FromResult(new RoomList([1, 2, 3])))
 				.WithTitle("List rooms")
 				.WithCategory("Rooms"),
+
 			CommandDescriptor.CreateWithoutResult(
 				"window.settings",
 				CommandKind.Interactive,
+
 				(_, _) =>
 				{
 					Interlocked.Increment(ref _interactiveRuns);
-
 					return Task.CompletedTask;
 				}
 			),
+
 			CommandDescriptor.Create<CaptureInfo>(
 				"view.capture",
 				CommandKind.Query,
+
 				(context, _) =>
 				{
 					context.Attach("viewport.png", "image/png", Png);
-
 					return Task.FromResult(new CaptureInfo(640, 480));
 				}
 			),
+
 			CommandDescriptor.Create<CaptureInfo>(
 				"view.export",
 				CommandKind.Query,
+
 				(context, _) =>
 				{
 					context.Attach("scene.txt", "text/plain", "scene"u8.ToArray());
-
 					return Task.FromResult(new CaptureInfo(1, 1));
 				}
 			),
+
 			CommandDescriptor.CreateWithoutResult("test.nothing", CommandKind.Action, (_, _) => Task.CompletedTask),
-			CommandDescriptor.Create<RoomList>("test.throw", CommandKind.Action, (_, _) => throw new InvalidOperationException("The room table is corrupt.")),
+
+			CommandDescriptor.Create<RoomList>(
+				"test.throw",
+				CommandKind.Action,
+				(_, _) => throw new InvalidOperationException("The room table is corrupt.")
+			),
+
 			CommandDescriptor.Create<RoomList>(
 				"test.unavailable",
 				CommandKind.Action,
 				(_, _) => throw new CommandUnavailableException("No rooms are selected. Pass 'rooms' or select a room.")
 			),
+
 			CommandDescriptor.Create<RoomList>(
 				"test.wait",
 				CommandKind.Action,
+
 				async (_, cancellationToken) =>
 				{
 					cancellationToken.Register(() => WaitCanceled.TrySetResult());
@@ -142,9 +158,11 @@ internal sealed class RecordingMcpCommands
 					return new RoomList([]);
 				}
 			),
+
 			CommandDescriptor.Create<RoomList>(
 				"test.hold",
 				CommandKind.Action,
+
 				async (_, cancellationToken) =>
 				{
 					int active = Interlocked.Increment(ref _holdActive);
@@ -164,17 +182,25 @@ internal sealed class RecordingMcpCommands
 					return new RoomList([5]);
 				}
 			),
+
 			CommandDescriptor.Create<RoomList>(
 				"test.block",
 				CommandKind.Action,
-				(_, _) =>
+
+				(_, cancellationToken) =>
 				{
 					BlockStarted.TrySetResult(Environment.CurrentManagedThreadId);
-					BlockRelease.Wait();
+					BlockRelease.Wait(CancellationToken.None);
 
 					return Task.FromResult(new RoomList([9]));
 				}
 			),
 		];
+	}
+
+	public void Dispose()
+	{
+		_holdTickets.Dispose();
+		BlockRelease.Dispose();
 	}
 }

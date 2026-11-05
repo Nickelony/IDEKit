@@ -58,6 +58,7 @@ public sealed class WhitespaceOperationsTests
 			if (indentation[index] == '\t')
 			{
 				result.Append('\t');
+
 				column = ((column / tabSize) + 1) * tabSize;
 				index++;
 
@@ -80,6 +81,7 @@ public sealed class WhitespaceOperationsTests
 					break;
 
 				result.Append('\t');
+
 				column += toStop;
 				spaces -= toStop;
 			}

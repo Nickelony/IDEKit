@@ -11,8 +11,8 @@ namespace Nickelony.Samples.Wpf.Tests;
 #endif
 
 /// <summary>
-/// Covers the query commands that read a document, its selection and its diagnostics. Each test reads the answer as the JSON a client receives,
-/// through <see cref="CommandRunner.RunAsync"/>, and never as the C# record.
+/// Covers the query commands that read a document, its selection and its diagnostics. Each test reads the answer as the JSON
+/// a client receives, through <see cref="CommandRunner.RunAsync"/>, and never as the C# record.
 /// </summary>
 [STATestClass]
 public sealed class SampleQueryCommandTests
@@ -29,7 +29,6 @@ public sealed class SampleQueryCommandTests
 	private static JsonElement Answer(CommandRunResult result)
 	{
 		Assert.AreEqual(CommandRunOutcome.Completed, result.Outcome, result.Message);
-
 		return result.Value ?? throw new AssertFailedException("The command answered nothing.");
 	}
 
@@ -81,7 +80,9 @@ public sealed class SampleQueryCommandTests
 
 			async workbench =>
 			{
-				JsonElement answer = Answer(await ReadAsync(workbench, SampleCommandIds.ReadDocument, $$"""{"path":{{JsonText(workbench.SettingsPane().FilePath)}}}"""));
+				JsonElement answer = Answer(
+					await ReadAsync(workbench, SampleCommandIds.ReadDocument, $$"""{"path":{{JsonText(workbench.SettingsPane().FilePath)}}}""")
+				);
 
 				Assert.IsFalse(answer.GetProperty("isDirty").GetBoolean());
 				Assert.AreEqual("json", answer.GetProperty("language").GetString());
@@ -102,7 +103,9 @@ public sealed class SampleQueryCommandTests
 			{
 				workbench.Tabs.ActivePane = workbench.SettingsPane();
 
-				JsonElement answer = Answer(await ReadAsync(workbench, SampleCommandIds.ReadDocument, $$"""{"path":{{JsonText(workbench.LuaPane().FilePath)}}}"""));
+				JsonElement answer = Answer(
+					await ReadAsync(workbench, SampleCommandIds.ReadDocument, $$"""{"path":{{JsonText(workbench.LuaPane().FilePath)}}}""")
+				);
 
 				Assert.AreEqual(workbench.LuaPane().FilePath, answer.GetProperty("path").GetString());
 				Assert.AreEqual(workbench.LuaPane().Editor.Text, answer.GetProperty("text").GetString());
@@ -191,6 +194,7 @@ public sealed class SampleQueryCommandTests
 
 				pane.Editor.Text = "alpha\nbeta gamma\n";
 				workbench.Tabs.ActivePane = pane;
+
 				pane.Editor.Select(6, 4);
 
 				JsonElement answer = Answer(await ReadAsync(workbench, SampleCommandIds.ReadSelection));
@@ -222,6 +226,7 @@ public sealed class SampleQueryCommandTests
 
 				pane.Editor.Text = "alpha\nbeta gamma\n";
 				workbench.Tabs.ActivePane = pane;
+
 				pane.Editor.Select(0, 0);
 				pane.Editor.CaretOffset = 8;
 
@@ -251,6 +256,7 @@ public sealed class SampleQueryCommandTests
 
 				pane.Editor.Text = "alpha\nbeta gamma\n";
 				workbench.Tabs.ActivePane = pane;
+
 				pane.Editor.Select(6, 10);
 
 				JsonElement answer = Answer(await ReadAsync(workbench, SampleCommandIds.ReadSelection, """{"maxTextLength":4}"""));
@@ -329,7 +335,11 @@ public sealed class SampleQueryCommandTests
 				pane.Editor.Document.Insert(0, "-- note\n");
 
 				JsonElement answer = Answer(await ReadAsync(workbench, SampleCommandIds.ReadDiagnostics));
-				JsonElement whitespace = answer.GetProperty("diagnostics").EnumerateArray().Single(diagnostic => diagnostic.GetProperty("code").GetString() == "trailing-whitespace");
+
+				JsonElement whitespace = answer
+					.GetProperty("diagnostics")
+					.EnumerateArray()
+					.Single(diagnostic => diagnostic.GetProperty("code").GetString() == "trailing-whitespace");
 
 				// The producer saw the whitespace at offset 1 of line 0, and the inserted line moved it to line 1.
 				Assert.AreEqual(9, whitespace.GetProperty("offset").GetInt32());
@@ -460,7 +470,9 @@ public sealed class SampleQueryCommandTests
 
 				foreach (string id in new[] { SampleCommandIds.ReadSelection, SampleCommandIds.ReadDiagnostics })
 				{
-					string description = workbench.Commands.Catalog.TryGetDescriptor(id, out CommandDescriptor? command) ? command.Description! : string.Empty;
+					string description = workbench.Commands.Catalog.TryGetDescriptor(id, out CommandDescriptor? command)
+						? command.Description!
+						: string.Empty;
 
 					Assert.Contains("zero-based", description);
 					Assert.Contains("UTF-16", description);
@@ -469,7 +481,10 @@ public sealed class SampleQueryCommandTests
 
 				workbench.Commands.QuickPick.OpenCommands();
 
-				string[] keys = [.. workbench.Commands.QuickPick.Controller.State.Rows.Select(row => row.Item).OfType<QuickPickItem>().Select(item => item.Key)];
+				string[] keys =
+				[
+					.. workbench.Commands.QuickPick.Controller.State.Rows.Select(row => row.Item).OfType<QuickPickItem>().Select(item => item.Key),
+				];
 
 				Assert.DoesNotContain(SampleCommandIds.ReadDocument, keys);
 				Assert.DoesNotContain(SampleCommandIds.ReadSelection, keys);

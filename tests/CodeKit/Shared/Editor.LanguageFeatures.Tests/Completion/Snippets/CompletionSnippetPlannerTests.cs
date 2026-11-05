@@ -5,17 +5,17 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
-using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>Verifies which elements an expanded completion snippet is planned as: text, replaceable text, a mirror, and the caret.</summary>
 /// <remarks>
-/// The description writes <c>T</c> for text, <c>R</c> for replaceable text and <c>M</c> for a mirror, each of the last two with its tabstop
-/// index, and <c>C</c> for the caret, which reads <c>C&gt;</c> when it keeps its place after text inserted at it.
+/// The description writes <c>T</c> for text, <c>R</c> for replaceable text and <c>M</c> for a mirror, each of the last two with its tabstop index,
+/// and <c>C</c> for the caret, which reads <c>C&gt;</c> when it keeps its place after text inserted at it.
 /// </remarks>
 [TestClass]
 public sealed class CompletionSnippetPlannerTests
@@ -58,8 +58,7 @@ public sealed class CompletionSnippetPlannerTests
 		Assert.AreEqual("T[f(] R1[x] C> T[)]", Describe("f(${1:x}$0)"));
 
 	[TestMethod]
-	public void Plan_FinalTabstopRightBeforeATabstop_StaysBeforeTextTypedThere() =>
-		Assert.AreEqual("T[f(] C R1[x] T[)]", Describe("f($0${1:x})"));
+	public void Plan_FinalTabstopRightBeforeATabstop_StaysBeforeTextTypedThere() => Assert.AreEqual("T[f(] C R1[x] T[)]", Describe("f($0${1:x})"));
 
 	[TestMethod]
 	public void Plan_SeveralFinalTabstops_PlansTheCaretAfterTheFirstAndTheOthersAsText() =>
@@ -72,8 +71,7 @@ public sealed class CompletionSnippetPlannerTests
 	public void Plan_NoPlaceholders_PlansNothing() => Assert.IsNull(CompletionSnippetPlanner.Plan(SnippetExpander.Expand("print")));
 
 	[TestMethod]
-	public void Plan_NestedPlaceholders_PlansNothing() =>
-		Assert.IsNull(CompletionSnippetPlanner.Plan(SnippetExpander.Expand("${1:foo ${2:bar}}")));
+	public void Plan_NestedPlaceholders_PlansNothing() => Assert.IsNull(CompletionSnippetPlanner.Plan(SnippetExpander.Expand("${1:foo ${2:bar}}")));
 
 	[TestMethod]
 	[DataRow("${1:name}${2:args}")]

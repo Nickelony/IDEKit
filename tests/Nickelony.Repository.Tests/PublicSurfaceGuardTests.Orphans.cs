@@ -32,11 +32,22 @@ public sealed partial class PublicSurfaceGuardTests
 			"scenario: A host that finds a mistyped name in a list, such as a find-in-list box, compares the distance of the best occurrence with its own threshold (FuzzyMatchingGuide)."
 		),
 
-		("CodeKit.Editor: BookmarkSidecarStore", "adopter: tomb-gate4 TextEditorServiceComposition builds one with the extension of its bookmark sidecars."),
+		(
+			"CodeKit.Editor: BookmarkSidecarStore",
+			"adopter: tomb-gate4 TextEditorServiceComposition builds one with the extension of its bookmark sidecars."
+		),
 
 		("Toolkit.Commands: CommandContext", "scenario: A host handler attaches a binary answer through the context it receives (CommandsGuide)."),
-		("Toolkit.Commands: ICommandCatalog", "scenario: A host whose commands change while it runs, such as one that loads scripts, implements it (CommandsGuide)."),
-		("Toolkit.QuickPick.Commands: CommandQuickPickOptions", "scenario: A host translates the texts of the palette, or lists the query commands, through it (QuickPickGuide)."),
+
+		(
+			"Toolkit.Commands: ICommandCatalog",
+			"scenario: A host whose commands change while it runs, such as one that loads scripts, implements it (CommandsGuide)."
+		),
+
+		(
+			"Toolkit.QuickPick.Commands: CommandQuickPickOptions",
+			"scenario: A host translates the texts of the palette, or lists the query commands, through it (QuickPickGuide)."
+		),
 
 		(
 			"Lsp.Provider: LanguageServerClientCapabilitiesBuilder",
@@ -93,10 +104,7 @@ public sealed partial class PublicSurfaceGuardTests
 			"scenario: A host that draws item icons, checks staleness or adjusts the insertion passes it (EditorLanguageFeaturesGuide)."
 		),
 
-		(
-			"CodeKit.LanguageFeatures.Wpf: CompletionWindowPresenter",
-			"adopter: tomb-gate4 TextEditorBase holds one to show the completion window."
-		),
+		("CodeKit.LanguageFeatures.Wpf: CompletionWindowPresenter", "adopter: tomb-gate4 TextEditorBase holds one to show the completion window."),
 
 		(
 			"CodeKit.LanguageFeatures.Wpf: TextEditorWorkspaceEditExtensions",
@@ -163,7 +171,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		("CodeKit.Text: LineDiff", "scenario: LineDiffer returns it to a host that marks the lines changed against a baseline (TextGuide)."),
-		("CodeKit.Text: TextEditPreparationIssueKind", "scenario: A host reads it from an issue that TextEditKernel reports for an invalid edit (TextGuide)."),
+
+		(
+			"CodeKit.Text: TextEditPreparationIssueKind",
+			"scenario: A host reads it from an issue that TextEditKernel reports for an invalid edit (TextGuide)."
+		),
 
 		(
 			"CodeKit.Text: LenientTextEditPreparation",
@@ -243,16 +255,8 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		("CodeKit.Documents.Views: IDocumentViewCoordinator", "adopter: tomb-gate4 composes its shell and document controllers over it."),
-
-		(
-			"CodeKit.Documents.Views: DocumentViewDeleteLeaseOutcome",
-			"adopter: tomb-gate4 TextEditorWorkspaceView reports its delete lease with it."
-		),
-
-		(
-			"CodeKit.Documents.Views: DocumentViewDeleteLeaseResult",
-			"adopter: tomb-gate4 TextEditorWorkspaceView returns it from ApplyDeleteLease."
-		),
+		("CodeKit.Documents.Views: DocumentViewDeleteLeaseOutcome", "adopter: tomb-gate4 TextEditorWorkspaceView reports its delete lease with it."),
+		("CodeKit.Documents.Views: DocumentViewDeleteLeaseResult", "adopter: tomb-gate4 TextEditorWorkspaceView returns it from ApplyDeleteLease."),
 
 		(
 			"CodeKit.Documents.Views: DocumentViewSynchronizationIssue",
@@ -319,14 +323,21 @@ public sealed partial class PublicSurfaceGuardTests
 			"scenario: A host that converts a toolkit key itself calls it, as the extension methods of the adapter do (KeyBindingsGuide)."
 		),
 
-		("Toolkit.KeyBindings.Wpf: KeyDownHandlingOptions", "scenario: A host passes it to HandleKeyDown to dispatch auto-repeat or AltGr strokes (KeyBindingsGuide)."),
+		(
+			"Toolkit.KeyBindings.Wpf: KeyDownHandlingOptions",
+			"scenario: A host passes it to HandleKeyDown to dispatch auto-repeat or AltGr strokes (KeyBindingsGuide)."
+		),
 
 		(
 			"Toolkit.KeyBindings.Wpf: KeyGestureDisplayTextFormatter",
 			"scenario: A WPF host whose menus show the text of WPF's own KeyGesture assigns it, so the two texts match (KeyBindingsGuide)."
 		),
 
-		("Toolkit.KeyBindings: IKeyBindingResolver", "scenario: A host that dispatches against its own binding source implements it alone (KeyBindingsGuide)."),
+		(
+			"Toolkit.KeyBindings: IKeyBindingResolver",
+			"scenario: A host that dispatches against its own binding source implements it alone (KeyBindingsGuide)."
+		),
+
 		("Toolkit.KeyBindings: IKeyBindingService", "adopter: tomb-gate4 MenuService and the studio lifecycle coordinator take it."),
 
 		(
@@ -334,24 +345,24 @@ public sealed partial class PublicSurfaceGuardTests
 			"scenario: KeyBindingServiceOptions takes it, the adapters implement it, and a host with its own display format implements it too (KeyBindingsGuide)."
 		),
 
-		("Toolkit.KeyBindings: KeyBindingOverrideChord", "scenario: A host reads or edits it in the override document that its store round-trips (KeyBindingsGuide)."),
-		("Toolkit.KeyBindings: KeyBindingOverrideEntry", "scenario: A host reads or edits it in the override document that its store round-trips (KeyBindingsGuide)."),
-		("Toolkit.KeyBindings: KeyBindingOverrideStroke", "scenario: A host reads or edits it in the override document that its store round-trips (KeyBindingsGuide)."),
-
 		(
-			"Lsp.Client: ILanguageServerConnection",
-			"scenario: A host with its own transport or connection uses the seam (ClientGuide)."
+			"Toolkit.KeyBindings: KeyBindingOverrideChord",
+			"scenario: A host reads or edits it in the override document that its store round-trips (KeyBindingsGuide)."
 		),
 
 		(
-			"Lsp.Client: ILanguageServerTransport",
-			"scenario: A host with its own transport or connection uses the seam (ClientGuide)."
+			"Toolkit.KeyBindings: KeyBindingOverrideEntry",
+			"scenario: A host reads or edits it in the override document that its store round-trips (KeyBindingsGuide)."
 		),
 
 		(
-			"Lsp.Client: LanguageServerConnectRequest",
-			"scenario: A host with its own transport or connection uses the seam (ClientGuide)."
+			"Toolkit.KeyBindings: KeyBindingOverrideStroke",
+			"scenario: A host reads or edits it in the override document that its store round-trips (KeyBindingsGuide)."
 		),
+
+		("Lsp.Client: ILanguageServerConnection", "scenario: A host with its own transport or connection uses the seam (ClientGuide)."),
+		("Lsp.Client: ILanguageServerTransport", "scenario: A host with its own transport or connection uses the seam (ClientGuide)."),
+		("Lsp.Client: LanguageServerConnectRequest", "scenario: A host with its own transport or connection uses the seam (ClientGuide)."),
 
 		(
 			"Lsp.Client: LanguageServerConnectionException",

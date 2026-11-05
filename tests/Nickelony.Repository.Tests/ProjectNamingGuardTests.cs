@@ -7,14 +7,13 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A library names its namespace, assembly and package after its project file, and an editor binding states its engine once, so the guards
-/// that read a project name find the project they mean.
+/// A library names its namespace, assembly and package after its project file, and an editor binding states its engine once, so the guards that read
+/// a project name find the project they mean.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
 public sealed class ProjectNamingGuardTests
 {
-
 	[TestMethod]
 	public void ALibraryNamesItsNamespaceAssemblyAndPackageAfterItsProjectFile()
 	{
@@ -52,7 +51,8 @@ public sealed class ProjectNamingGuardTests
 		{
 			// An editor binding or its test project is a CodeKit project that names its engine, and so is a sample head.
 			string? expected =
-				project.Name.StartsWith("Nickelony.CodeKit.", StringComparison.Ordinal) || project.Name.StartsWith("Nickelony.Samples.", StringComparison.Ordinal)
+				project.Name.StartsWith("Nickelony.CodeKit.", StringComparison.Ordinal)
+				|| project.Name.StartsWith("Nickelony.Samples.", StringComparison.Ordinal)
 					? ProjectGraph.EngineSegment(project.Name)
 					: null;
 
@@ -103,7 +103,9 @@ public sealed class ProjectNamingGuardTests
 		foreach (ProjectFile project in RepositoryModel.Projects)
 		{
 			// A toolkit adapter or its test project is a Toolkit project that names its engine.
-			string? expected = project.Name.StartsWith("Nickelony.Toolkit.", StringComparison.Ordinal) ? ProjectGraph.EngineSegment(project.Name) : null;
+			string? expected = project.Name.StartsWith("Nickelony.Toolkit.", StringComparison.Ordinal)
+				? ProjectGraph.EngineSegment(project.Name)
+				: null;
 
 			XElement[] engineElements = [.. project.Document.Descendants("AdapterEngine")];
 
@@ -127,7 +129,11 @@ public sealed class ProjectNamingGuardTests
 				);
 			}
 
-			foreach (string symbol in project.Document.Descendants("DefineConstants").SelectMany(item => item.Value.Split(';', StringSplitOptions.TrimEntries)))
+			foreach (
+				string symbol in project
+					.Document.Descendants("DefineConstants")
+					.SelectMany(item => item.Value.Split(';', StringSplitOptions.TrimEntries))
+			)
 			{
 				if (symbol.StartsWith("AVALONIA", StringComparison.Ordinal))
 					violations.Add($"{project.RelativePath}: defines {symbol} itself. State <EditorEngine> or <AdapterEngine> instead.");

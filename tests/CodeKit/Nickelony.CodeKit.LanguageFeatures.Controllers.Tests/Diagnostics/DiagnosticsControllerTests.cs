@@ -1,7 +1,7 @@
-using Nickelony.CodeKit.Text.Diagnostics;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.Testing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
@@ -325,6 +325,7 @@ public sealed class DiagnosticsControllerTests
 	public void ThrowingShowHook_IsContainedAndLogged_AndTheSetStillBecomesCurrent()
 	{
 		using var host = new Host();
+
 		host.Provider.Answer = [s_pulled];
 		host.ShowFailure = new InvalidOperationException("The editor failed.");
 
@@ -434,6 +435,7 @@ public sealed class DiagnosticsControllerTests
 	public void Constructor_InvalidArguments_Throw()
 	{
 		using var dispatcher = new FakePumpedDispatcher(installSynchronizationContext: false);
+
 		var hooks = new DiagnosticsControllerHooks { GetText = static () => string.Empty, ShowDiagnostics = static _ => { } };
 		var source = new RecordingDiagnosticsSource();
 

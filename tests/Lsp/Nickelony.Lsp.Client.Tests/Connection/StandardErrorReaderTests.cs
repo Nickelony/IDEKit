@@ -69,7 +69,10 @@ public sealed class StandardErrorReaderTests
 
 		ServerOutputLimitException? failure = null;
 
-		await fixture.StandardErrorReader.Start(session, limitExceeded: exception => failure = exception).WaitAsync(TestPolling.DefaultTimeout).ConfigureAwait(false);
+		await fixture
+			.StandardErrorReader.Start(session, limitExceeded: exception => failure = exception)
+			.WaitAsync(TestPolling.DefaultTimeout)
+			.ConfigureAwait(false);
 
 		Assert.IsNotNull(failure);
 		Assert.Contains(nameof(ServerOutputOptions.MaxStandardErrorLineCharacters), failure.Message);
@@ -87,7 +90,12 @@ public sealed class StandardErrorReaderTests
 
 		var fixture = new SessionTeardownTestHost(
 			logger,
-			serverOutput: ServerOutputOptions.Default with { MaxStandardErrorLineCharacters = null, MaxLoggedTextCharacters = null }
+
+			serverOutput: ServerOutputOptions.Default with
+			{
+				MaxStandardErrorLineCharacters = null,
+				MaxLoggedTextCharacters = null,
+			}
 		);
 
 		ConnectionSession session = ConnectionSessionTestHelpers.CreateSessionWithoutJsonRpc(generation: 1, process);

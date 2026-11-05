@@ -4,15 +4,13 @@ namespace Nickelony.Toolkit.Commands.Tests;
 public sealed class CommandContextTests
 {
 	[TestMethod]
-	public void Attachments_AreEmptyUntilSomethingIsAttached()
-	{
-		Assert.IsEmpty(new CommandContext().Attachments);
-	}
+	public void Attachments_AreEmptyUntilSomethingIsAttached() => Assert.IsEmpty(new CommandContext().Attachments);
 
 	[TestMethod]
 	public void Attach_KeepsTheOrderAndTheContentOfEachAttachment()
 	{
 		var context = new CommandContext();
+
 		byte[] first = [1, 2];
 		byte[] second = [3];
 
@@ -46,10 +44,8 @@ public sealed class CommandContextTests
 	[DataRow(" ", "image/png")]
 	[DataRow("a.png", "")]
 	[DataRow("a.png", " ")]
-	public void Attach_ABlankNameOrMediaType_Throws(string name, string mediaType)
-	{
+	public void Attach_ABlankNameOrMediaType_Throws(string name, string mediaType) =>
 		Assert.ThrowsExactly<ArgumentException>(() => new CommandContext().Attach(name, mediaType, new byte[] { 1 }));
-	}
 
 	[TestMethod]
 	public void Attach_ANullNameOrMediaType_Throws()
@@ -63,7 +59,9 @@ public sealed class CommandContextTests
 	{
 		var context = new CommandContext();
 
-		await Task.WhenAll(Enumerable.Range(0, 200).Select(index => Task.Run(() => context.Attach($"{index}.bin", "application/octet-stream", new byte[] { 1 }))));
+		await Task.WhenAll(
+			Enumerable.Range(0, 200).Select(index => Task.Run(() => context.Attach($"{index}.bin", "application/octet-stream", new byte[] { 1 })))
+		);
 
 		Assert.HasCount(200, context.Attachments);
 	}

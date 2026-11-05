@@ -154,6 +154,7 @@ public sealed class ConnectionSessionSupervisorTests
 
 		host.Supervisor.HandleJsonRpcDisconnected(
 			session,
+
 			new JsonRpcDisconnectedEventArgs(
 				"The read failed.",
 				DisconnectedReason.StreamError,
@@ -164,7 +165,9 @@ public sealed class ConnectionSessionSupervisorTests
 		Assert.AreSequenceEqual([1], [.. host.UnavailableRaises]);
 
 		Assert.Contains(
-			static log => log.StartsWith("Error|", StringComparison.Ordinal) && log.Contains("passed the MaxFrameBytes of 100 bytes", StringComparison.Ordinal),
+			static log =>
+				log.StartsWith("Error|", StringComparison.Ordinal) && log.Contains("passed the MaxFrameBytes of 100 bytes", StringComparison.Ordinal),
+
 			logger.Logs
 		);
 
@@ -188,7 +191,9 @@ public sealed class ConnectionSessionSupervisorTests
 		Assert.AreSequenceEqual([1], [.. host.UnavailableRaises]);
 
 		Assert.Contains(
-			static log => log.StartsWith("Error|", StringComparison.Ordinal) && log.Contains("MaxStandardErrorLineCharacters", StringComparison.Ordinal),
+			static log =>
+				log.StartsWith("Error|", StringComparison.Ordinal) && log.Contains("MaxStandardErrorLineCharacters", StringComparison.Ordinal),
+
 			logger.Logs
 		);
 
@@ -357,9 +362,7 @@ public sealed class ConnectionSessionSupervisorTests
 
 		Assert.IsTrue(await secondDisposeStarted.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken));
 
-		await host
-			.FailedSessionDisposer.QueuedDisposalTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken)
-			.ConfigureAwait(false);
+		await host.FailedSessionDisposer.QueuedDisposalTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.AreEqual(1, firstConnection.DisposeCount);
 		Assert.AreEqual(1, secondConnection.DisposeCount);

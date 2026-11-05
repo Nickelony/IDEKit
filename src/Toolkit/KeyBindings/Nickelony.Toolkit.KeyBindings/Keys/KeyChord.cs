@@ -4,9 +4,9 @@ namespace Nickelony.Toolkit.KeyBindings;
 
 /// <summary>Represents an ordered sequence of one or more <see cref="KeyStroke"/> values, typed in succession.</summary>
 /// <remarks>
-/// A chord is the unit a binding is declared in: <c>Control+K, S</c> is two strokes, each carrying its own modifiers. A single stroke
-/// is the one-stroke chord <see cref="KeyStroke"/> converts to implicitly; a chord holds at least one initialized stroke. A stroke may
-/// repeat, so <c>Control+K, Control+K</c> and <c>A, A, A</c> are chords. The <see langword="default"/> value has no strokes and reports
+/// A chord is the unit a binding is declared in: <c>Control+K, S</c> is two strokes, each carrying its own modifiers.
+/// A single stroke is the one-stroke chord <see cref="KeyStroke"/> converts to implicitly; a chord holds at least one initialized stroke.
+/// A stroke may repeat, so <c>Control+K, Control+K</c> and <c>A, A, A</c> are chords. The <see langword="default"/> value has no strokes and reports
 /// <see cref="IsInitialized"/> as <see langword="false"/>.
 /// </remarks>
 public readonly partial struct KeyChord : IEquatable<KeyChord>
@@ -126,10 +126,12 @@ public readonly partial struct KeyChord : IEquatable<KeyChord>
 	public override int GetHashCode() => _hashCode;
 
 	/// <summary>Renders the strokes with the canonical names, joined by a comma and a space, such as <c>Control+K, S</c>.</summary>
-	/// <returns>The text <see cref="TryParse(string?, out KeyChord)"/> reads back, or an empty string for the <see langword="default"/> value.</returns>
+	/// <returns>
+	/// The text <see cref="TryParse(string?, out KeyChord)"/> reads back, or an empty string for the <see langword="default"/> value.
+	/// </returns>
 	/// <remarks>
-	/// The text is for a log line or a debugger and equals what <c>KeyDisplayTextFormatter.Default</c> renders; each stroke renders as
-	/// <see cref="KeyStroke.ToString"/> does. It ignores the host's platform profile, so a window shows a chord through the host's own formatter.
+	/// The text is for a log line or a debugger and equals what <c>KeyDisplayTextFormatter.Default</c> renders; each stroke renders
+	/// as <see cref="KeyStroke.ToString"/> does. It ignores the host's platform profile, so a window shows a chord through the host's own formatter.
 	/// </remarks>
 	public override string ToString() => _strokes is null ? string.Empty : string.Join(", ", _strokes);
 

@@ -16,8 +16,8 @@ public enum FileWatcherStartOutcome
 	RootFolderMissing = 4,
 
 	/// <summary>
-	/// The watcher failed to start because root folder validation, watcher creation, or activation threw, or because a watcher error during activation
-	/// stopped it.
+	/// The watcher failed to start because root folder validation, watcher creation, or activation threw, or because a watcher error
+	/// during activation stopped it.
 	/// </summary>
 	StartupFailed = 5,
 }

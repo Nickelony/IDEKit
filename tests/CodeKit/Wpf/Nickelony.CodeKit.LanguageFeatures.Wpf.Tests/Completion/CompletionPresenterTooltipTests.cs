@@ -1,9 +1,9 @@
 using System.Windows;
 using System.Windows.Controls;
 using ICSharpCode.AvalonEdit.CodeCompletion;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 using Nickelony.CodeKit.Text;
-using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;

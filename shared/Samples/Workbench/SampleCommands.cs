@@ -7,8 +7,8 @@ namespace Nickelony.Samples;
 
 /// <summary>Lists the commands of the window, with the runner, the key bindings and the palette that run them.</summary>
 /// <remarks>
-/// One catalog and one runner serve the keys, the menus, the palette and the dialogs. The runner starts every handler on the UI thread and
-/// raises <see cref="CommandRunner.Ran"/> there, so the output panel is written from the thread it belongs to.
+/// One catalog and one runner serve the keys, the menus, the palette and the dialogs. The runner starts every handler on the UI thread
+/// and raises <see cref="CommandRunner.Ran"/> there, so the output panel is written from the thread it belongs to.
 /// </remarks>
 internal sealed partial class SampleCommands : IDisposable
 {
@@ -84,9 +84,13 @@ internal sealed partial class SampleCommands : IDisposable
 		CommandDescriptor openFile = CreateOpenFileCommand();
 		MenuCommands = CreateMenuCommands(openFile);
 
-		Catalog = new CommandCatalog(
-			[.. MenuCommands.Select(command => command.Descriptor), openFile, CreateRenameToCommand(), .. edits.CreateCommands(), .. queries.CreateCommands()]
-		);
+		Catalog = new CommandCatalog([
+			.. MenuCommands.Select(command => command.Descriptor),
+			openFile,
+			CreateRenameToCommand(),
+			.. edits.CreateCommands(),
+			.. queries.CreateCommands(),
+		]);
 
 		Runner = new CommandRunner(Catalog, new CommandRunnerOptions { Dispatcher = dispatcher });
 		Runner.Ran += (_, e) => HandleCommandRan(e);
@@ -98,7 +102,7 @@ internal sealed partial class SampleCommands : IDisposable
 		if (KeyBindings.RejectionNotice is { } rejection)
 			statusBar.Report(rejection);
 
-		QuickPick = new SampleQuickPick(files, tabs, servers, Runner, KeyBindings, OpenFromExplorerAsync, dispatcher, logger);
+		QuickPick = new SampleQuickPick(files, tabs, servers, Runner, KeyBindings, openFileAsync: OpenFromExplorerAsync, dispatcher, logger);
 	}
 
 	/// <summary>Raised when a command needs a child window, which only the window can open.</summary>
@@ -138,15 +142,20 @@ internal sealed partial class SampleCommands : IDisposable
 	/// <param name="commandId">The identifier of a command in <see cref="SampleCommandIds"/>.</param>
 	internal void RunCommand(string commandId) => Runner.Start(new CommandRunRequest(commandId));
 
-	/// <summary>The title of a command as the palette and the key bindings window list it, or its identifier when the catalog lacks the command.</summary>
-	internal string GetTitle(string commandId) => Catalog.TryGetDescriptor(commandId, out CommandDescriptor? descriptor) ? descriptor.Title ?? commandId : commandId;
+	/// <summary>
+	/// The title of a command as the palette and the key bindings window list it, or its identifier when the catalog lacks the command.
+	/// </summary>
+	internal string GetTitle(string commandId) =>
+		Catalog.TryGetDescriptor(commandId, out CommandDescriptor? descriptor) ? descriptor.Title ?? commandId : commandId;
 
 	/// <summary>Shows a file in a tab as the explorer does, and reports a failure in the status line with the failure code of the store.</summary>
 	/// <param name="path">The file to show.</param>
-	internal Task OpenFromExplorerAsync(string path) => Runner.RunAsync(CommandRunRequest.Create(SampleCommandIds.OpenFile, new OpenFileArguments(path)));
+	internal Task OpenFromExplorerAsync(string path) =>
+		Runner.RunAsync(CommandRunRequest.Create(SampleCommandIds.OpenFile, new OpenFileArguments(path)));
 
 	/// <summary>Runs the command that renames the symbol at the caret, which the rename window does once it has collected the new name.</summary>
-	internal Task RenameSymbolAsync(string newName) => Runner.RunAsync(CommandRunRequest.Create(SampleCommandIds.RenameTo, new RenameToArguments(newName)));
+	internal Task RenameSymbolAsync(string newName) =>
+		Runner.RunAsync(CommandRunRequest.Create(SampleCommandIds.RenameTo, new RenameToArguments(newName)));
 
 	public void Dispose() => QuickPick.Dispose();
 
@@ -174,14 +183,16 @@ internal sealed partial class SampleCommands : IDisposable
 	[LoggerMessage(Level = LogLevel.Warning, Message = "The key bindings in {Path} were rejected, so the default key bindings apply.")]
 	private static partial void LogKeyBindingsRejected(ILogger logger, Exception exception, string path);
 
-	private SampleKeyBindings CreateKeyBindings(JsonKeyBindingOverrideStore overridesStore) =>
-		new(
+	private SampleKeyBindings CreateKeyBindings(JsonKeyBindingOverrideStore overridesStore)
+	{
+		return new(
 			overridesStore,
 			isEditorFocused: () => _tabs.ActivePane?.Editor.TextArea.IsKeyboardFocusWithin == true,
 			runsAnywhere: commandId => MenuCommands.Any(command => command.Id == commandId && command.RunsAnywhere),
 			canRun: Runner.CanRun,
 			run: RunCommand
 		);
+	}
 
 	// Every run ends here, whichever surface started it: a key, a menu item, the palette or a window. The output panel is the log of the runs,
 	// and the status line carries the reason of a run that did not complete, so the menu and the palette need no error handling of their own.
@@ -189,7 +200,10 @@ internal sealed partial class SampleCommands : IDisposable
 	{
 		CommandRunResult result = e.Result;
 
-		_outputLog.Append(result.Message is null ? $"{e.Request} -> {result.Outcome}" : $"{e.Request} -> {result.Outcome}: {result.Message}", reveal: false);
+		_outputLog.Append(
+			result.Message is null ? $"{e.Request} -> {result.Outcome}" : $"{e.Request} -> {result.Outcome}: {result.Message}",
+			reveal: false
+		);
 
 		switch (result.Outcome)
 		{
@@ -279,8 +293,7 @@ internal sealed partial class SampleCommands : IDisposable
 		Func<string?>? availability = null
 	)
 	{
-		CommandDescriptor created = CommandDescriptor.CreateWithoutResult(id, kind, (_, _) => run());
-
+		var created = CommandDescriptor.CreateWithoutResult(id, kind, (_, _) => run());
 		return ToSampleCommand(created, caption, menu, beginsGroup, runsAnywhere, description, availability);
 	}
 
@@ -297,8 +310,7 @@ internal sealed partial class SampleCommands : IDisposable
 		Func<string?>? availability = null
 	)
 	{
-		CommandDescriptor created = CommandDescriptor.Create<TArguments, TAnswer>(id, CommandKind.Action, (arguments, _, _) => run(arguments));
-
+		var created = CommandDescriptor.Create<TArguments, TAnswer>(id, CommandKind.Action, (arguments, _, _) => run(arguments));
 		return ToSampleCommand(created, caption, menu, beginsGroup, runsAnywhere, description, availability);
 	}
 
@@ -344,7 +356,7 @@ internal sealed partial class SampleCommands : IDisposable
 			caption,
 			menu,
 
-			() =>
+			run: () =>
 			{
 				run();
 				return Task.CompletedTask;
@@ -366,51 +378,53 @@ internal sealed partial class SampleCommands : IDisposable
 		return
 		[
 			Command(
-				SampleCommandIds.NewFile,
-				"_New file...",
-				"_File",
-				() => RequestDialog(SampleDialogKind.NewFile, _entries.ActiveFolder()),
-				CommandKind.Interactive,
+				id: SampleCommandIds.NewFile,
+				caption: "_New file...",
+				menu: "_File",
+				run: () => RequestDialog(SampleDialogKind.NewFile, _entries.ActiveFolder()),
+				kind: CommandKind.Interactive,
 				runsAnywhere: true
 			),
 
 			Command(
-				SampleCommandIds.NewFolder,
-				"New f_older...",
-				"_File",
-				() => RequestDialog(SampleDialogKind.NewFolder, _entries.ActiveFolder()),
-				CommandKind.Interactive,
+				id: SampleCommandIds.NewFolder,
+				caption: "New f_older...",
+				menu: "_File",
+				run: () => RequestDialog(SampleDialogKind.NewFolder, _entries.ActiveFolder()),
+				kind: CommandKind.Interactive,
 				runsAnywhere: true
 			),
 
 			// The menu runs a preset of the open command, which gives the command its argument.
 			new SampleCommand(
-				CommandDescriptor
+				Descriptor: CommandDescriptor
 					.Preset(SampleCommandIds.OpenSettings, openFile, new OpenFileArguments(_files.SettingsPath))
 					.WithTitle("Open settings")
 					.WithCategory("File"),
-				"Open s_ettings",
-				"_File",
+
+				Caption: "Open s_ettings",
+				Menu: "_File",
 				RunsAnywhere: true
 			),
 
-			new SampleCommand(_operations.CreateSaveCommand(), "_Save", "_File", BeginsGroup: true, RunsAnywhere: true),
-			new SampleCommand(_operations.CreateSaveAllCommand(), "Save _all", "_File", RunsAnywhere: true),
+			new SampleCommand(Descriptor: _operations.CreateSaveCommand(), Caption: "_Save", Menu: "_File", BeginsGroup: true, RunsAnywhere: true),
+			new SampleCommand(Descriptor: _operations.CreateSaveAllCommand(), Caption: "Save _all", Menu: "_File", RunsAnywhere: true),
+
 			Command<DocumentArguments, ChangedDocument>(
-				SampleCommandIds.Revert,
-				"_Revert",
-				"_File",
-				_operations.RevertDocumentAsync,
+				id: SampleCommandIds.Revert,
+				caption: "_Revert",
+				menu: "_File",
+				run: _operations.RevertDocumentAsync,
 				description: "Drops the unsaved changes of a document, in every tab that shows it, and keeps what is on disk. Answers the document after the revert. Prefer edit.undo to step back one change.",
 				runsAnywhere: true,
 				availability: _tabs.FindNoDocumentReason
 			),
 
 			Command<DocumentArguments, ClosedFile>(
-				SampleCommandIds.CloseTab,
-				"_Close tab",
-				"_File",
-				_operations.CloseTabAsync,
+				id: SampleCommandIds.CloseTab,
+				caption: "_Close tab",
+				menu: "_File",
+				run: _operations.CloseTabAsync,
 				description: "Closes the tab of a document and answers the tab it closed. When no other tab shows the document and it has unsaved changes, the window asks the person what to do with them, so save with file.save first. A tab that stays open is unavailable, with the reason.",
 				beginsGroup: true,
 				runsAnywhere: true,
@@ -418,52 +432,52 @@ internal sealed partial class SampleCommands : IDisposable
 			),
 
 			Command(
-				SampleCommandIds.Complete,
-				"_Complete word",
-				"_Edit",
-				() => _tabs.RequirePane().Session.Language.Completion?.RequestAsync() ?? Task.CompletedTask,
-				CommandKind.Interactive
+				id: SampleCommandIds.Complete,
+				caption: "_Complete word",
+				menu: "_Edit",
+				run: () => _tabs.RequirePane().Session.Language.Completion?.RequestAsync() ?? Task.CompletedTask,
+				kind: CommandKind.Interactive
 			),
 
-			Command(SampleCommandIds.CodeActions, "_Quick fix", "_Edit", _edits.QuickFixAsync, CommandKind.Interactive),
+			Command(id: SampleCommandIds.CodeActions, caption: "_Quick fix", menu: "_Edit", run: _edits.QuickFixAsync, kind: CommandKind.Interactive),
 
 			Command<DocumentArguments, ChangedDocument>(
-				SampleCommandIds.ToggleComment,
-				"Toggle line _comment",
-				"_Edit",
-				_edits.ToggleCommentAsync,
+				id: SampleCommandIds.ToggleComment,
+				caption: "Toggle line _comment",
+				menu: "_Edit",
+				run: _edits.ToggleCommentAsync,
 				description: "Comments or uncomments the line at the caret, or the selected lines, of a document with the line comment of its language, and answers the document after the change. Only Lua, C# and Visual Basic documents have one.",
 				beginsGroup: true,
 				availability: () => _tabs.ActivePane is { } pane ? SampleEdits.FindLineCommentsReason(pane) : SampleTabs.NoDocumentReason
 			),
 
 			Command<DocumentArguments, ChangedDocument>(
-				SampleCommandIds.TrimWhitespace,
-				"_Trim trailing whitespace",
-				"_Edit",
-				_edits.TrimWhitespaceAsync,
+				id: SampleCommandIds.TrimWhitespace,
+				caption: "_Trim trailing whitespace",
+				menu: "_Edit",
+				run: _edits.TrimWhitespaceAsync,
 				description: "Removes the trailing whitespace of every line of a document as one undo step, and answers the document after the change. Prefer it to edit.replaceText for whitespace-only cleanup."
 			),
 
 			Command<DocumentArguments, ChangedDocument>(
-				SampleCommandIds.Format,
-				"_Format document",
-				"_Edit",
-				_edits.FormatDocumentAsync,
+				id: SampleCommandIds.Format,
+				caption: "_Format document",
+				menu: "_Edit",
+				run: _edits.FormatDocumentAsync,
 				description: "Formats a document with the formatting provider of its language, and answers the document after the change. A language with no provider has its trailing whitespace trimmed instead. A formatting that applied no edit because the document changed meanwhile, or because the edits conflict, is unavailable."
 			),
 
 			Command<DocumentArguments, ChangedDocument>(
-				SampleCommandIds.ConvertIndentationToSpaces,
-				"Convert indentation to s_paces",
-				"_Edit",
+				id: SampleCommandIds.ConvertIndentationToSpaces,
+				caption: "Convert indentation to s_paces",
+				menu: "_Edit",
 
-				arguments =>
+				run: arguments =>
 					_edits.ChangeIndentationAsync(
 						arguments,
-						editing => editing.ConvertIndentationToSpaces(),
-						"Converted the indentation to spaces",
-						"No line is indented with a tab; the editor now inserts spaces"
+						change: editing => editing.ConvertIndentationToSpaces(),
+						changed: "Converted the indentation to spaces",
+						unchanged: "No line is indented with a tab; the editor now inserts spaces"
 					),
 
 				description: "Replaces the tab indentation of a document with spaces, makes the editor insert spaces from then on, and answers the document after the change. Prefer it to edit.replaceText for a change that touches every indented line.",
@@ -471,55 +485,54 @@ internal sealed partial class SampleCommands : IDisposable
 			),
 
 			Command<DocumentArguments, ChangedDocument>(
-				SampleCommandIds.ConvertIndentationToTabs,
-				"Convert indentation to t_abs",
-				"_Edit",
+				id: SampleCommandIds.ConvertIndentationToTabs,
+				caption: "Convert indentation to t_abs",
+				menu: "_Edit",
 
-				arguments =>
+				run: arguments =>
 					_edits.ChangeIndentationAsync(
 						arguments,
-						editing => editing.ConvertIndentationToTabs(),
-						"Converted the indentation to tabs",
-						"No indentation fills a tab stop; the editor now inserts tabs"
+						change: editing => editing.ConvertIndentationToTabs(),
+						changed: "Converted the indentation to tabs",
+						unchanged: "No indentation fills a tab stop; the editor now inserts tabs"
 					),
 
 				description: "Replaces the space indentation of a document that fills whole tab stops with tabs, makes the editor insert tabs from then on, and answers the document after the change."
 			),
 
 			Command<DocumentArguments, ChangedDocument>(
-				SampleCommandIds.ReindentSpaces,
-				"Re_indent spaces to the indent size",
-				"_Edit",
+				id: SampleCommandIds.ReindentSpaces,
+				caption: "Re_indent spaces to the indent size",
+				menu: "_Edit",
 
-				arguments =>
+				run: arguments =>
 					_edits.ChangeIndentationAsync(
 						arguments,
-						editing => editing.ReindentSpaces(),
-						"Resized the space indentation to the indent size",
-						"The text shows no space indentation of another size"
+						change: editing => editing.ReindentSpaces(),
+						changed: "Resized the space indentation to the indent size",
+						unchanged: "The text shows no space indentation of another size"
 					),
 
 				description: "Resizes the space indentation of a document to the indent size of the editor, for text that is indented with another number of spaces, and answers the document after the change."
 			),
 
 			Command(
-				SampleCommandIds.Rename,
-				"_Rename symbol...",
-				"_Edit",
-				() => RequestDialog(SampleDialogKind.Rename),
-				CommandKind.Interactive,
+				id: SampleCommandIds.Rename,
+				caption: "_Rename symbol...",
+				menu: "_Edit",
+				run: () => RequestDialog(SampleDialogKind.Rename),
+				kind: CommandKind.Interactive,
 				beginsGroup: true
 			),
 
 			Command(
-				SampleCommandIds.ToggleBookmark,
-				"Toggle _bookmark",
-				"_Edit",
+				id: SampleCommandIds.ToggleBookmark,
+				caption: "Toggle _bookmark",
+				menu: "_Edit",
 
-				() =>
+				run: () =>
 				{
 					SamplePane pane = _tabs.RequirePane();
-
 					pane.Session.LineStatus.ToggleBookmark(pane.Editor.CaretOffset);
 				},
 
@@ -527,206 +540,225 @@ internal sealed partial class SampleCommands : IDisposable
 			),
 
 			Command(
-				SampleCommandIds.FindAndReplace,
-				"_Find and replace...",
-				"_Search",
-				() => RequestDialog(SampleDialogKind.FindAndReplace),
-				CommandKind.Interactive,
+				id: SampleCommandIds.FindAndReplace,
+				caption: "_Find and replace...",
+				menu: "_Search",
+				run: () => RequestDialog(SampleDialogKind.FindAndReplace),
+				kind: CommandKind.Interactive,
 				runsAnywhere: true
 			),
 
 			Command<FindArguments, SelectionReading>(
-				SampleCommandIds.FindNext,
-				"Find _next",
-				"_Search",
-				arguments => Task.FromResult(_find.FindNext(arguments)),
+				id: SampleCommandIds.FindNext,
+				caption: "Find _next",
+				menu: "_Search",
+				run: arguments => Task.FromResult(_find.FindNext(arguments)),
 				description: "Selects the next match of a search in a document, wrapping to the start of the text, and answers the selection. Pass search, or omit it to use the text and the options of the find and replace window. A search with no match is unavailable.",
 				beginsGroup: true
 			),
 
 			Command<FindArguments, SelectionReading>(
-				SampleCommandIds.FindPrevious,
-				"Find _previous",
-				"_Search",
-				arguments => Task.FromResult(_find.FindPrevious(arguments)),
+				id: SampleCommandIds.FindPrevious,
+				caption: "Find _previous",
+				menu: "_Search",
+				run: arguments => Task.FromResult(_find.FindPrevious(arguments)),
 				description: "Selects the previous match of a search in a document, wrapping to the end of the text, and answers the selection. Pass search, or omit it to use the text and the options of the find and replace window. A search with no match is unavailable."
 			),
 
 			Command<FindAllArguments, LocationsReading>(
-				SampleCommandIds.FindAll,
-				"Find _all",
-				"_Search",
-				arguments => Task.FromResult(_find.FindAll(arguments)),
+				id: SampleCommandIds.FindAll,
+				caption: "Find _all",
+				menu: "_Search",
+				run: arguments => Task.FromResult(_find.FindAll(arguments)),
 				description: "Lists every match of a search in a document in the search results panel of the window, and answers the matches with their positions and lines. Pass search, or omit it to use the text and the options of the find and replace window. Offsets are zero-based UTF-16 code units."
 			),
 
 			Command<FindInFilesArguments, LocationsReading>(
-				SampleCommandIds.FindInFiles,
-				"Find in f_iles",
-				"_Search",
-				arguments => Task.FromResult(_find.FindInFiles(arguments)),
+				id: SampleCommandIds.FindInFiles,
+				caption: "Find in f_iles",
+				menu: "_Search",
+				run: arguments => Task.FromResult(_find.FindInFiles(arguments)),
 				description: "Lists every match of a search in every file of the open folder in the search results panel of the window, and answers the matches with their files, positions and lines. Pass search, or omit it to use the text and the options of the find and replace window. Offsets are zero-based UTF-16 code units.",
 				runsAnywhere: true
 			),
 
 			Command<ReplaceAllArguments, ReplacedText>(
-				SampleCommandIds.ReplaceAll,
-				"_Replace all",
-				"_Search",
-				_find.ReplaceAllAsync,
+				id: SampleCommandIds.ReplaceAll,
+				caption: "_Replace all",
+				menu: "_Search",
+				run: _find.ReplaceAllAsync,
 				description: "Replaces every match of a search in a document with the replacement text as one undo step, leaves the file unsaved, and answers how many matches it replaced and the document after the change. Pass search and replacementText, or omit them to use the find and replace window. Prefer edit.replaceText for one known edit."
 			),
 
 			Command(
-				SampleCommandIds.QuickOpen,
-				"Go to _file...",
-				"_Navigate",
-				() => QuickPick.OpenFiles(),
-				CommandKind.Interactive,
+				id: SampleCommandIds.QuickOpen,
+				caption: "Go to _file...",
+				menu: "_Navigate",
+				run: () => QuickPick.OpenFiles(),
+				kind: CommandKind.Interactive,
 				runsAnywhere: true
 			),
 
-			Command(SampleCommandIds.GoToLine, "Go to _line...", "_Navigate", () => QuickPick.OpenGoToLine(), CommandKind.Interactive),
-			Command(SampleCommandIds.GoToSymbol, "Go to _symbol in editor...", "_Navigate", () => QuickPick.OpenSymbols(), CommandKind.Interactive),
+			Command(
+				id: SampleCommandIds.GoToLine,
+				caption: "Go to _line...",
+				menu: "_Navigate",
+				run: () => QuickPick.OpenGoToLine(),
+				kind: CommandKind.Interactive
+			),
 
 			Command(
-				SampleCommandIds.GoToWorkspaceSymbol,
-				"Go to symbol in _workspace...",
-				"_Navigate",
-				() => QuickPick.OpenWorkspaceSymbols(),
-				CommandKind.Interactive,
+				id: SampleCommandIds.GoToSymbol,
+				caption: "Go to _symbol in editor...",
+				menu: "_Navigate",
+				run: () => QuickPick.OpenSymbols(),
+				kind: CommandKind.Interactive
+			),
+
+			Command(
+				id: SampleCommandIds.GoToWorkspaceSymbol,
+				caption: "Go to symbol in _workspace...",
+				menu: "_Navigate",
+				run: () => QuickPick.OpenWorkspaceSymbols(),
+				kind: CommandKind.Interactive,
 				runsAnywhere: true
 			),
 
 			Command<DocumentArguments, SelectionReading>(
-				SampleCommandIds.GoToDefinition,
-				"Go to _definition",
-				"_Navigate",
-				_navigation.GoToDefinitionAsync,
+				id: SampleCommandIds.GoToDefinition,
+				caption: "Go to _definition",
+				menu: "_Navigate",
+				run: _navigation.GoToDefinitionAsync,
 				description: "Moves the caret of a document to the definition of the symbol at the caret, when the language provider finds one, and answers the selection where the caret is now, which can be in another document. A symbol with no definition is unavailable.",
 				beginsGroup: true
 			),
 
 			Command<FindReferencesArguments, LocationsReading>(
-				SampleCommandIds.FindReferences,
-				"Find all _references",
-				"_Navigate",
-				_navigation.FindReferencesAsync,
+				id: SampleCommandIds.FindReferences,
+				caption: "Find all _references",
+				menu: "_Navigate",
+				run: _navigation.FindReferencesAsync,
 				description: "Lists the references of the symbol at the caret of a document in the references panel of the window, and answers them with their files, positions and lines. Offsets are zero-based UTF-16 code units."
 			),
 
 			Command<DocumentArguments, SelectionReading>(
-				SampleCommandIds.NextProblem,
-				"Next _problem",
-				"_Navigate",
-				arguments => Task.FromResult(_navigation.GoToNextProblem(arguments)),
+				id: SampleCommandIds.NextProblem,
+				caption: "Next _problem",
+				menu: "_Navigate",
+				run: arguments => Task.FromResult(_navigation.GoToNextProblem(arguments)),
 				description: "Selects the first problem after the caret in a document, wrapping to the first one, and answers the selection. A document with no problems is unavailable. Read the problems themselves with diagnostics.read.",
 				beginsGroup: true
 			),
 
 			Command<DocumentArguments, OpenedFile>(
-				SampleCommandIds.Split,
-				"_Split editor",
-				"_View",
-				_tabs.SplitTabAsync,
+				id: SampleCommandIds.Split,
+				caption: "_Split editor",
+				menu: "_View",
+				run: _tabs.SplitTabAsync,
 				description: "Opens a document in a second editor beside the first, and answers the new tab. Both show one document, so an edit in either one appears in both.",
 				runsAnywhere: true,
 				availability: _tabs.FindNoDocumentReason
 			),
 
 			Command<DocumentArguments, OpenedFile>(
-				SampleCommandIds.Preview,
-				"Open _preview",
-				"_View",
-				_tabs.OpenPreviewTabAsync,
+				id: SampleCommandIds.Preview,
+				caption: "Open _preview",
+				menu: "_View",
+				run: _tabs.OpenPreviewTabAsync,
 				description: "Opens the rendered Markdown of a document in a preview that follows each edit, and answers the new tab. Only a Markdown document has a preview; any other is unavailable.",
 				runsAnywhere: true,
 				availability: _tabs.FindNoDocumentReason
 			),
 
 			Command(
-				SampleCommandIds.ToggleTheme,
-				"Toggle _theme",
-				"_View",
-				_tabs.ToggleTheme,
+				id: SampleCommandIds.ToggleTheme,
+				caption: "Toggle _theme",
+				menu: "_View",
+				run: _tabs.ToggleTheme,
 				beginsGroup: true,
 				runsAnywhere: true,
 				description: "Switches the editors and the previews between the light and the dark theme."
 			),
 
 			Command(
-				SampleCommandIds.CommandPalette,
-				"Command _palette...",
-				"_View",
-				() => QuickPick.OpenCommands(),
-				CommandKind.Interactive,
+				id: SampleCommandIds.CommandPalette,
+				caption: "Command _palette...",
+				menu: "_View",
+				run: () => QuickPick.OpenCommands(),
+				kind: CommandKind.Interactive,
 				runsAnywhere: true
 			),
 
 			Command(
-				SampleCommandIds.KeyBindings,
-				"_Key bindings...",
-				"_View",
-				() => RequestDialog(SampleDialogKind.KeyBindings),
-				CommandKind.Interactive,
+				id: SampleCommandIds.KeyBindings,
+				caption: "_Key bindings...",
+				menu: "_View",
+				run: () => RequestDialog(SampleDialogKind.KeyBindings),
+				kind: CommandKind.Interactive,
 				runsAnywhere: true
 			),
 
 			Command(
-				SampleCommandIds.StartLuaServer,
-				"Start the _Lua language server...",
-				"_Language",
-				() => RequestDialog(SampleDialogKind.LuaServer),
-				CommandKind.Interactive,
+				id: SampleCommandIds.StartLuaServer,
+				caption: "Start the _Lua language server...",
+				menu: "_Language",
+				run: () => RequestDialog(SampleDialogKind.LuaServer),
+				kind: CommandKind.Interactive,
 				runsAnywhere: true
 			),
 
 			Command(
-				SampleCommandIds.UseInProcessLua,
-				"Use the _in-process Lua providers",
-				"_Language",
-				() => _servers.UseLuaServerAsync(null),
+				id: SampleCommandIds.UseInProcessLua,
+				caption: "Use the _in-process Lua providers",
+				menu: "_Language",
+				run: () => _servers.UseLuaServerAsync(null),
 				runsAnywhere: true,
 				description: "Answers the Lua documents from the in-process providers instead of a Lua language server."
 			),
 
 			Command(
-				SampleCommandIds.StartRoslynServer,
-				"Start the _Roslyn language server...",
-				"_Language",
-				() => RequestDialog(SampleDialogKind.RoslynServer, SampleServerOptions.FindInstalledRoslynServer()),
-				CommandKind.Interactive,
+				id: SampleCommandIds.StartRoslynServer,
+				caption: "Start the _Roslyn language server...",
+				menu: "_Language",
+				run: () => RequestDialog(SampleDialogKind.RoslynServer, SampleServerOptions.FindInstalledRoslynServer()),
+				kind: CommandKind.Interactive,
 				beginsGroup: true,
 				runsAnywhere: true
 			),
 
 			Command(
-				SampleCommandIds.StopRoslynServer,
-				"St_op the Roslyn language server",
-				"_Language",
-				() => _servers.UseRoslynServerAsync(null),
+				id: SampleCommandIds.StopRoslynServer,
+				caption: "St_op the Roslyn language server",
+				menu: "_Language",
+				run: () => _servers.UseRoslynServerAsync(null),
 				runsAnywhere: true,
 				description: "Stops the Roslyn language server, so the C# and Visual Basic documents have highlighting only."
 			),
 
 			Command(
-				SampleCommandIds.Run,
-				"_Run command",
-				"_Run",
-				() => _outputLog.RunAsync(_tabs.Settings.RunCommand, _files.Root),
+				id: SampleCommandIds.Run,
+				caption: "_Run command",
+				menu: "_Run",
+				run: () => _outputLog.RunAsync(_tabs.Settings.RunCommand, _files.Root),
 				runsAnywhere: true
 			),
 
 			Command(
-				SampleCommandIds.StartAgentBridge,
-				"Start the _agent bridge",
-				"_Run",
-				() => _agentBridge.Start(Runner),
+				id: SampleCommandIds.StartAgentBridge,
+				caption: "Start the _agent bridge",
+				menu: "_Run",
+				run: () => _agentBridge.Start(Runner),
 				beginsGroup: true,
 				runsAnywhere: true
 			),
 
-			Command(SampleCommandIds.StopAgentBridge, "Sto_p the agent bridge", "_Run", _agentBridge.StopAsync, runsAnywhere: true),
+			Command(
+				id: SampleCommandIds.StopAgentBridge,
+				caption: "Sto_p the agent bridge",
+				menu: "_Run",
+				run: _agentBridge.StopAsync,
+				runsAnywhere: true
+			),
 		];
 #pragma warning restore IDE0200
 	}

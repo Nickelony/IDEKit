@@ -1,7 +1,7 @@
-using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents;
-using static Nickelony.CodeKit.Documents.Views.Coordination.ViewSynchronizer;
+using Nickelony.CodeKit.Documents.Failures;
 using static Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult;
+using static Nickelony.CodeKit.Documents.Views.Coordination.ViewSynchronizer;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
@@ -9,9 +9,9 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <remarks>
 /// Each operation reads the state of the attached views first and reports <c>Blocked</c> when a view holds pending edits or a conflict,
 /// or its state probe throws, because the operation would overwrite or remove that text. A delete also blocks on an unsynchronized failure,
-/// and a release blocks on any attached view, because the store would stop tracking the document the view shows.
-/// The check runs in the dispatched action that holds the store call (a replacement or a release) or enters the delete leases (a delete), so typing on the views'
-/// own thread cannot land between the check and the step it protects.
+/// and a release blocks on any attached view, because the store would stop tracking the document the view shows. The check runs in the dispatched
+/// action that holds the store call (a replacement or a release) or enters the delete leases (a delete), so typing on the views' own thread
+/// cannot land between the check and the step it protects.
 /// </remarks>
 internal sealed class DestroyOperationRunner
 {
@@ -81,6 +81,7 @@ internal sealed class DestroyOperationRunner
 
 							peerIds = [.. peers.Select(ViewIdReader.Read)];
 							result = _store.Replace(request);
+
 							_views.ObserveSnapshot(result.Snapshot);
 
 							if (result is { Snapshot: { } snapshot, Applied: true })
@@ -103,12 +104,7 @@ internal sealed class DestroyOperationRunner
 				}
 
 				if (result is not null)
-				{
-					return DocumentViewCoordinatorDocumentResult<DocumentMutationResult>.FromStore(
-						result,
-						ComposeSynchronization(failedViewIssues)
-					);
-				}
+					return DocumentViewCoordinatorDocumentResult<DocumentMutationResult>.FromStore(result, ComposeSynchronization(failedViewIssues));
 
 				if (blockingIssues is null)
 					throw new InvalidOperationException("The dispatcher completed the replacement without running it.");
@@ -176,10 +172,7 @@ internal sealed class DestroyOperationRunner
 
 			return await _deleteLeases
 				.RunAsync(
-					new LeasedOperationDescriptor<
-						DocumentDeleteResult,
-						DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>
-					>
+					new LeasedOperationDescriptor<DocumentDeleteResult, DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>>
 					{
 						// The views are read again in the action that enters the leases, so a view detached since is not leased.
 						Views = GetPeerViews(request.Identity.DocumentId),
@@ -191,12 +184,10 @@ internal sealed class DestroyOperationRunner
 							_synchronizer.GetBlockingViewIssues(GetPeerViews(request.Identity.DocumentId), includeUnsynchronizedState: true),
 
 						ExecuteStoreAsync = () => _store.DeleteAsync(request, cancellationToken),
-
 						// A document the store does not track is gone either way, so it closes its views like a
 						// completed delete: leaving them registered would report them synchronized for a document
 						// that does not exist.
-						IsApplied = result =>
-							result.Outcome is DocumentDeleteOutcome.Deleted or DocumentDeleteOutcome.DocumentNotFound,
+						IsApplied = result => result.Outcome is DocumentDeleteOutcome.Deleted or DocumentDeleteOutcome.DocumentNotFound,
 
 						UpdateViews = (_, failedViewIssues) =>
 						{
@@ -268,10 +259,7 @@ internal sealed class DestroyOperationRunner
 							DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult>.Blocked(sourceSnapshots, Blocked(issues)),
 
 						CreateResult = (result, issues) =>
-							DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult>.FromStore(
-								result,
-								ComposeSynchronization(issues)
-							),
+							DocumentViewCoordinatorDirectoryResult<DocumentDirectoryDeleteResult>.FromStore(result, ComposeSynchronization(issues)),
 					}
 				)
 				.ConfigureAwait(false);

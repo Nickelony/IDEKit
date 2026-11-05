@@ -18,6 +18,7 @@ internal sealed class FakeProcessHandleFactory : IProcessHandleFactory
 		CreateCalls++;
 		LastRequest = request;
 		LastOptions = options;
+
 		return _start(request);
 	}
 }

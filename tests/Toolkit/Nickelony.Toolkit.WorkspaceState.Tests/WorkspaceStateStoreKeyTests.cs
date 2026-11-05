@@ -7,10 +7,12 @@ namespace Nickelony.Toolkit.WorkspaceState.Tests;
 public sealed class WorkspaceStateStoreKeyTests
 {
 	private static readonly string s_root = LocalPath.Normalize(Path.Combine(Path.GetTempPath(), "ws-keys", "Maps"));
-	private static readonly string s_outside = LocalPath.Normalize(Path.Combine(Path.GetTempPath(), "ws-keys", "Elsewhere", "door.map"));
 
-	private static WorkspaceStateStore Create(LocalPathComparisonPolicy policy) =>
-		WorkspaceStateStore.CreateInWorkspace(s_root, ".state", policy);
+	private static readonly string s_outside = LocalPath.Normalize(
+		Path.Combine(path1: Path.GetTempPath(), path2: "ws-keys", path3: "Elsewhere", path4: "door.map")
+	);
+
+	private static WorkspaceStateStore Create(LocalPathComparisonPolicy policy) => WorkspaceStateStore.CreateInWorkspace(s_root, ".state", policy);
 
 	[TestMethod]
 	public void TryGetKey_OfADocumentBelowTheRoot_IsThePathFromTheRootWithSlashes()
@@ -116,7 +118,14 @@ public sealed class WorkspaceStateStoreKeyTests
 	{
 		WorkspaceStateStore store = Create(LocalPathComparisonPolicy.CaseSensitive);
 
-		foreach (string path in new[] { Path.Combine(s_root, "level.map"), Path.Combine(s_root, "Hall", "Deep", "door.map"), s_outside })
+		foreach (
+			string path in new[]
+			{
+				Path.Combine(s_root, "level.map"),
+				Path.Combine(path1: s_root, path2: "Hall", path3: "Deep", path4: "door.map"),
+				s_outside,
+			}
+		)
 		{
 			Assert.IsTrue(store.TryGetKey(path, out string key));
 			Assert.IsTrue(store.TryGetFilePath(key, out string back));

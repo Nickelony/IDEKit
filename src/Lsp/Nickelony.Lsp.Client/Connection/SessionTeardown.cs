@@ -397,6 +397,7 @@ internal sealed class SessionTeardown
 		catch (Exception exception)
 		{
 			bool loggedSpecificLoop = false;
+
 			loggedSpecificLoop |= _backgroundTaskObserver.TryLogCanceledLoop(rpcCompletionTask, "JSON-RPC completion");
 			loggedSpecificLoop |= _backgroundTaskObserver.TryLogCanceledLoop(standardErrorLoopTask, "stderr read");
 			loggedSpecificLoop |= _backgroundTaskObserver.TryLogFaultedLoop(rpcCompletionTask, "JSON-RPC completion");

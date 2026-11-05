@@ -3,9 +3,9 @@ using System.Runtime.CompilerServices;
 using Avalonia.Controls;
 using AvaloniaEdit;
 using AvaloniaEdit.Editing;
+using Nickelony.CodeKit.Editor.AutoClosing;
 using Nickelony.CodeKit.Editor.Avalonia.AutoClosing;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.SignatureHelp;
-using Nickelony.CodeKit.Editor.AutoClosing;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionInputTestHelpers;
@@ -17,16 +17,16 @@ using System.Runtime.CompilerServices;
 using System.Windows.Controls;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Editing;
-using Nickelony.CodeKit.Editor.Wpf.AutoClosing;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp;
 using Nickelony.CodeKit.Editor.AutoClosing;
+using Nickelony.CodeKit.Editor.Wpf.AutoClosing;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp;
 using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionInputTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>
 /// Covers a controller that the presenter overload of the factory wires to a shown popup: the caret that moves inside the call
@@ -88,6 +88,7 @@ public sealed class SignatureHelpPresenterScenarioTests
 		// The caret left the call, so the provider has no signature for it.
 		scenario.Provider.Answer = null;
 		scenario.Editor.TextArea.Caret.Offset = Text.Length;
+
 		DispatcherTestHelpers.PumpUntil(() => !scenario.Presenter.IsOpen);
 
 		Assert.IsFalse(scenario.Controller.CurrentPresentation.IsVisible);
@@ -258,6 +259,7 @@ public sealed class SignatureHelpPresenterScenarioTests
 	public void TypedTriggerCharacter_OpensThePopup()
 	{
 		using var scenario = new Scenario();
+
 		scenario.Provider.TriggerCharacters = ["("];
 		scenario.Editor.TextArea.Caret.Offset = OpenOffset - 1;
 
@@ -309,6 +311,7 @@ public sealed class SignatureHelpPresenterScenarioTests
 
 					using var presenter = new SignatureHelpPresenter(hosted.Editor.TextArea, static _ => new TextBlock { Text = "content" });
 					var provider = new ScriptedSignatureHelpProvider { TriggerCharacters = ["("] };
+
 					using SignatureHelpController controller = CreateController(hosted.Editor.TextArea, presenter, provider);
 
 					Task<bool> completion = hosted.Controller.RequestAsync();
@@ -329,6 +332,7 @@ public sealed class SignatureHelpPresenterScenarioTests
 	public void AnswerRefusedByAnInactiveWindow_IsNotShownOnActivation_AndTheNextTriggerCharacterOpensThePopup()
 	{
 		using var scenario = new Scenario(activate: false);
+
 		scenario.Provider.TriggerCharacters = ["("];
 		scenario.Editor.TextArea.Caret.Offset = OpenOffset - 1;
 
@@ -355,6 +359,7 @@ public sealed class SignatureHelpPresenterScenarioTests
 	public void TypedSpaceThatIsATriggerCharacter_ReachesTheProviderVerbatim()
 	{
 		using var scenario = new Scenario();
+
 		scenario.Provider.TriggerCharacters = [" "];
 		scenario.Editor.TextArea.Caret.Offset = OpenOffset;
 
@@ -411,6 +416,7 @@ public sealed class SignatureHelpPresenterScenarioTests
 	public void TypedRetriggerCharacter_WhileThePopupIsClosed_RequestsNothing()
 	{
 		using var scenario = new Scenario();
+
 		scenario.Provider.RetriggerCharacters = [","];
 		scenario.Editor.TextArea.Caret.Offset = OpenOffset;
 

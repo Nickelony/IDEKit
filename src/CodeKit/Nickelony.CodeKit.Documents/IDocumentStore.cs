@@ -22,16 +22,12 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <remarks>
 	/// The path is normalized for document identity while the supplied path is retained as <see cref="DocumentSnapshot.DisplayPath"/>,
 	/// and only a fully qualified path is accepted: a relative path would bind document identity to the process current directory.
-	/// The open waits for any in-flight operation that covers the path - a delete, a directory rename or recursive delete, a destination reservation,
-	/// or an earlier open - and then re-evaluates it. A missing path uses <see cref="DocumentOpenOptions.NewFileFormat"/>,
+	/// The open waits for any in-flight operation that covers the path - a delete, a directory rename or recursive delete,
+	/// a destination reservation, or an earlier open - and then re-evaluates it. A missing path uses <see cref="DocumentOpenOptions.NewFileFormat"/>,
 	/// a directory is rejected with <see cref="DocumentOpenOutcome.IsDirectory"/>, and a started call that observes the store's disposal
 	/// reports <see cref="DocumentOpenOutcome.Canceled"/>.
 	/// </remarks>
-	Task<DocumentOpenResult> OpenAsync(
-		string? filePath,
-		DocumentOpenOptions options,
-		CancellationToken cancellationToken = default
-	);
+	Task<DocumentOpenResult> OpenAsync(string? filePath, DocumentOpenOptions options, CancellationToken cancellationToken = default);
 
 	/// <summary>Conditionally commits a tracked document's captured logical content and format to disk.</summary>
 	/// <param name="request">The commit request.</param>
@@ -59,14 +55,13 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// A dirty document is never overwritten: the reload reports <see cref="DocumentReloadOutcome.ExternalFileConflict"/>
 	/// when the disk stamp differs from the tracked stamp and <see cref="DocumentReloadOutcome.Unchanged"/>
 	/// when it matches, whereas a request that asks for an encoding reports <see cref="DocumentReloadOutcome.UnsavedChanges"/>.
-	/// A clean document adopts a changed stamp as <see cref="DocumentReloadOutcome.Reloaded"/>. A missing file reloads as empty
-	/// content with a missing stamp and keeps the current format; a directory fails with <see cref="DocumentReloadOutcome.ReadFailed"/>.
+	/// A clean document adopts a changed stamp as <see cref="DocumentReloadOutcome.Reloaded"/>. A missing file reloads
+	/// as empty content with a missing stamp and keeps the current format; a directory fails with <see cref="DocumentReloadOutcome.ReadFailed"/>.
 	/// A reload and every other file operation on the document, a delete included, exclude one another: the one that arrives
-	/// second reports <see cref="DocumentReloadOutcome.OperationInProgress"/>. A file whose bytes no candidate
-	/// encoding decodes fails the reload with <see cref="DocumentReloadOutcome.ReadFailed"/> and the <c>InvalidEncoding</c> failure code,
-	/// and a candidate that the process cannot resolve fails it with the <c>EncodingUnavailable</c> failure code; either leaves the document
-	/// as it was. A plain reload of a file whose stamp the store tracks reports <see cref="DocumentReloadOutcome.Unchanged"/>
-	/// without decoding.
+	/// second reports <see cref="DocumentReloadOutcome.OperationInProgress"/>. A file whose bytes no candidate encoding decodes fails
+	/// the reload with <see cref="DocumentReloadOutcome.ReadFailed"/> and the <c>InvalidEncoding</c> failure code, and a candidate that the process
+	/// cannot resolve fails it with the <c>EncodingUnavailable</c> failure code; either leaves the document as it was. A plain reload of a file
+	/// whose stamp the store tracks reports <see cref="DocumentReloadOutcome.Unchanged"/> without decoding.
 	/// </remarks>
 	Task<DocumentReloadResult> ReloadAsync(DocumentReloadRequest request, CancellationToken cancellationToken = default);
 
@@ -79,12 +74,11 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <exception cref="ArgumentOutOfRangeException">The request's conflict resolution choice is not a defined value.</exception>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
-	/// <see cref="DocumentConflictResolutionMode.ResolveWithLogical"/> writes
-	/// the logical snapshot; <see cref="DocumentConflictResolutionMode.ResolveWithDisk"/> reads and adopts
-	/// the disk content. The supplied stamp is revalidated first, so a disk that changed again reports
-	/// <see cref="DocumentConflictResolutionOutcome.ExternalFileConflict"/> instead of overwriting or adopting newer state. A missing file
-	/// resolves as empty content under <see cref="DocumentConflictResolutionMode.ResolveWithDisk"/> and is created from the logical content
-	/// under <see cref="DocumentConflictResolutionMode.ResolveWithLogical"/>.
+	/// <see cref="DocumentConflictResolutionMode.ResolveWithLogical"/> writes the logical snapshot;
+	/// <see cref="DocumentConflictResolutionMode.ResolveWithDisk"/> reads and adopts the disk content. The supplied stamp is revalidated first,
+	/// so a disk that changed again reports <see cref="DocumentConflictResolutionOutcome.ExternalFileConflict"/> instead of overwriting
+	/// or adopting newer state. A missing file resolves as empty content under <see cref="DocumentConflictResolutionMode.ResolveWithDisk"/>
+	/// and is created from the logical content under <see cref="DocumentConflictResolutionMode.ResolveWithLogical"/>.
 	/// </remarks>
 	Task<DocumentConflictResolutionResult> ResolveExternalConflictAsync(
 		DocumentConflictResolutionRequest request,
@@ -116,8 +110,8 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <exception cref="ArgumentException">The request's document id is empty or whitespace.</exception>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
-	/// This is a synchronous logical mutation; it does not write to disk. A discard does not race a disk operation:
-	/// it reports <see cref="DocumentMutationOutcome.OperationInProgress"/> while another operation holds the document's disk gate,
+	/// This is a synchronous logical mutation; it does not write to disk. A discard does not race
+	/// a disk operation: it reports <see cref="DocumentMutationOutcome.OperationInProgress"/> while another operation holds the document's disk gate,
 	/// and while a delete is active.
 	/// </remarks>
 	DocumentMutationResult Discard(DocumentDiscardRequest request);
@@ -129,16 +123,17 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
 	/// <para>
-	/// This is a synchronous logical operation; it does not write to disk. A document with unsaved changes stays tracked and reports
-	/// <see cref="DocumentReleaseOutcome.UnsavedChanges"/>, so the caller commits or discards first. A document that a file operation holds
-	/// - a commit, a reload, a rename, a save-as, a delete, or a directory operation that covers it - reports
-	/// <see cref="DocumentReleaseOutcome.OperationInProgress"/>. A replacement that ran first has made the document dirty or advanced its version,
-	/// and a request that carries the identity of an earlier version reports <see cref="DocumentReleaseOutcome.StaleDocument"/>.
+	/// This is a synchronous logical operation;
+	/// it does not write to disk. A document with unsaved changes stays tracked and reports <see cref="DocumentReleaseOutcome.UnsavedChanges"/>,
+	/// so the caller commits or discards first. A document that a file operation holds - a commit, a reload, a rename, a save-as, a delete,
+	/// or a directory operation that covers it - reports <see cref="DocumentReleaseOutcome.OperationInProgress"/>. A replacement that ran
+	/// first has made the document dirty or advanced its version, and a request that carries the identity of an earlier version
+	/// reports <see cref="DocumentReleaseOutcome.StaleDocument"/>.
 	/// </para>
 	/// <para>
 	/// After the release, a request that carries the released identity reports <c>DocumentNotFound</c>, and an open of the path reads the file
-	/// again as a new document with a new <see cref="DocumentKey"/>. The store does not know the views of a document: a host that attaches
-	/// views through a view coordinator releases through the coordinator, which refuses a document that has a view attached.
+	/// again as a new document with a new <see cref="DocumentKey"/>. The store does not know the views of a document: a host that attaches views
+	/// through a view coordinator releases through the coordinator, which refuses a document that has a view attached.
 	/// </para>
 	/// </remarks>
 	DocumentReleaseResult Release(DocumentReleaseRequest request);
@@ -166,11 +161,10 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <exception cref="ArgumentException">The request's document id is empty or whitespace.</exception>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
-	/// The original file is not deleted. A destination that resolves to the document's own file is saved in place
-	/// and reports <see cref="DocumentSaveAsOutcome.SavedAs"/>. The logical document key is preserved.
-	/// A save-as that meets several failures reports the first of these: a source whose stamp differs from the request's
-	/// (<see cref="DocumentSaveAsOutcome.ExternalFileConflict"/>), a second path that already exists
-	/// (<see cref="DocumentSaveAsOutcome.DestinationExists"/>), and content that the target encoding cannot hold
+	/// The original file is not deleted. A destination that resolves to the document's own file is saved
+	/// in place and reports <see cref="DocumentSaveAsOutcome.SavedAs"/>. The logical document key is preserved. A save-as that meets several failures
+	/// reports the first of these: a source whose stamp differs from the request's (<see cref="DocumentSaveAsOutcome.ExternalFileConflict"/>),
+	/// a second path that already exists (<see cref="DocumentSaveAsOutcome.DestinationExists"/>), and content that the target encoding cannot hold
 	/// (<see cref="DocumentSaveAsOutcome.WriteFailed"/> with the <c>InvalidEncoding</c> failure code).
 	/// </remarks>
 	Task<DocumentSaveAsResult> SaveAsAsync(DocumentSaveAsRequest request, CancellationToken cancellationToken = default);
@@ -198,10 +192,7 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// runs the source subtree is reserved: an open inside it waits and then reads the post-move state, a file rename or save-as into it reports
 	/// a busy destination, and in-flight loads and writes inside it are awaited before the physical move.
 	/// </remarks>
-	Task<DocumentDirectoryRenameResult> RenameDirectoryAsync(
-		DocumentDirectoryRenameRequest request,
-		CancellationToken cancellationToken = default
-	);
+	Task<DocumentDirectoryRenameResult> RenameDirectoryAsync(DocumentDirectoryRenameRequest request, CancellationToken cancellationToken = default);
 
 	/// <summary>Recursively deletes a directory and removes the tracked documents below it after success.</summary>
 	/// <param name="request">The directory-delete request.</param>
@@ -215,8 +206,5 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// and then reads the post-delete state, a file rename or save-as into it reports a busy destination, and in-flight loads and writes
 	/// inside it are awaited before the physical delete.
 	/// </remarks>
-	Task<DocumentDirectoryDeleteResult> DeleteDirectoryAsync(
-		DocumentDirectoryDeleteRequest request,
-		CancellationToken cancellationToken = default
-	);
+	Task<DocumentDirectoryDeleteResult> DeleteDirectoryAsync(DocumentDirectoryDeleteRequest request, CancellationToken cancellationToken = default);
 }

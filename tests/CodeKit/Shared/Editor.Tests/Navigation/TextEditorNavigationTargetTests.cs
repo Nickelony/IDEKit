@@ -18,7 +18,7 @@ using static Nickelony.CodeKit.Editor.Wpf.Tests.DocumentTestHelpers;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>
 /// Covers the editor navigation target in its binding: what it reads of the document, the caret move and the range selection

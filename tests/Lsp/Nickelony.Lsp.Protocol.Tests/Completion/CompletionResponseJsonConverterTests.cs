@@ -790,6 +790,7 @@ public sealed class CompletionResponseJsonConverterTests
 
 		public override void Write(Utf8JsonWriter writer, RangePayload value, JsonSerializerOptions options) => throw new NotSupportedException();
 
-		private static PositionPayload ReadPosition(JsonElement element) => new(element.GetProperty("line").GetInt32(), element.GetProperty("character").GetInt32());
+		private static PositionPayload ReadPosition(JsonElement element) =>
+			new(element.GetProperty("line").GetInt32(), element.GetProperty("character").GetInt32());
 	}
 }

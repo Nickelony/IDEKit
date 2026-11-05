@@ -1,6 +1,6 @@
-using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 #if AVALONIAEDIT
 using Avalonia;
 using AvaloniaEdit.Document;

@@ -1,8 +1,8 @@
-using Nickelony.CodeKit.Documents.Failures;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Views.Coordination;
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
@@ -251,6 +251,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	)
 	{
 		await using var fixture = new CoordinatorTestHost();
+
 		fixture.View.OpenOutcome = viewOutcome;
 		fixture.View.OpenFailure = new DocumentOperationFailure(failureCode, failureMessage);
 
@@ -390,6 +391,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	public async Task OpenWithView_DetachedBetweenRegistrationAndSubscription_LeavesNoSubscription()
 	{
 		await using var fixture = new CoordinatorTestHost();
+
 		fixture.View.SubscribeEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		fixture.View.SubscribeGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -641,7 +643,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.AreSequenceEqual(
 			expected: Enum.GetValues<DocumentOpenOutcome>(),
 			actual: [.. observed.Select(pair => pair.Store)],
-			order: Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder,
+			order: SequenceOrder.InAnyOrder,
 			message: "Every store open outcome must be produced by a case in this test."
 		);
 
@@ -681,11 +683,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		// The delegate completes asynchronously; the coordinator awaits the task instead of blocking, so
 		// the view results are still consumed after the action ran.
 		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await fixture.Coordinator.ReplaceAsync(
-			new DocumentReplaceRequest(
-				new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version),
-				"deferred edit",
-				snapshot.FileFormat
-			)
+			new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), "deferred edit", snapshot.FileFormat)
 		);
 
 		Assert.IsNotNull(replaced.StoreResult);
@@ -778,6 +776,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	public async Task OpenWithView_ViewWithDocumentKeyOrConflictIsUnavailable()
 	{
 		await using var fixture = new CoordinatorTestHost();
+
 		var loadedView = new FakeCoordinatorView(fixture, "loaded-view") { DocumentKeyOverride = new DocumentKey(Guid.NewGuid()) };
 		var conflictedView = new FakeCoordinatorView(fixture, "conflicted-view") { HasConflict = true };
 

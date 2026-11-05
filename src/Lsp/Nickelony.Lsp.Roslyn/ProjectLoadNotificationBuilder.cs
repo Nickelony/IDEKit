@@ -12,10 +12,10 @@ namespace Nickelony.Lsp.Roslyn;
 /// the shallower folders first.
 /// </para>
 /// <para>
-/// <see cref="RoslynLanguageServerOptions.MaxAutoLoadProjects"/> bounds the walk: <c>0</c> sends nothing, a positive value caps the number
-/// of project files across the roots, and <see langword="null"/> sends every project file found. A solution is opened whole.
-/// <see cref="RoslynLanguageServerOptions.MaxAutoLoadFolders"/> caps the folders the walk visits across the roots, and the walk stops at it
-/// with the projects found so far.
+/// <see cref="RoslynLanguageServerOptions.MaxAutoLoadProjects"/> bounds the walk: <c>0</c> sends nothing, a positive value
+/// caps the number of project files across the roots, and <see langword="null"/> sends every project file found. A solution is opened whole.
+/// <see cref="RoslynLanguageServerOptions.MaxAutoLoadFolders"/> caps the folders the walk visits across the roots, and the walk stops
+/// at it with the projects found so far.
 /// </para>
 /// <para>
 /// A canceled token ends the walk with an <see cref="OperationCanceledException"/>.
@@ -76,10 +76,7 @@ internal static class ProjectLoadNotificationBuilder
 			if (FindSingleSolution(root) is { } solutionFilePath)
 			{
 				notifications.Add(
-					new SessionStartNotification(
-						SolutionOpenMethod,
-						new JsonObject { ["solution"] = FileUriConversion.FromPath(solutionFilePath) }
-					)
+					new SessionStartNotification(SolutionOpenMethod, new JsonObject { ["solution"] = FileUriConversion.FromPath(solutionFilePath) })
 				);
 
 				continue;

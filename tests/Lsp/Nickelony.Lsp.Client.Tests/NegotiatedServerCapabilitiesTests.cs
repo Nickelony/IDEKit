@@ -38,8 +38,9 @@ public sealed class NegotiatedServerCapabilitiesTests
 		Assert.AreSame(first, second);
 	}
 
-	private static NegotiatedServerCapabilities Everything() =>
-		new()
+	private static NegotiatedServerCapabilities Everything()
+	{
+		return new()
 		{
 			TextDocumentSyncKind = TextDocumentSyncKind.Incremental,
 			SupportsDidOpenClose = true,
@@ -66,6 +67,7 @@ public sealed class NegotiatedServerCapabilitiesTests
 			SupportsSemanticTokensFull = true,
 			SupportsPullDiagnostics = true,
 		};
+	}
 
 	[TestMethod]
 	public void Equality_ComparesTheListsByContent()
@@ -74,12 +76,12 @@ public sealed class NegotiatedServerCapabilitiesTests
 
 		NegotiatedServerCapabilities second = Everything() with
 		{
-			SemanticTokenTypes = new List<string> { "variable", "function" },
-			SemanticTokenModifiers = new[] { "declaration" },
-			CompletionTriggerCharacters = new List<string> { ".", ":" },
-			ExecuteCommands = new List<string> { "lua.run" },
-			SignatureHelpTriggerCharacters = new[] { "(" },
-			SignatureHelpRetriggerCharacters = new List<string> { "," },
+			SemanticTokenTypes = ["variable", "function"],
+			SemanticTokenModifiers = ["declaration"],
+			CompletionTriggerCharacters = [".", ":"],
+			ExecuteCommands = ["lua.run"],
+			SignatureHelpTriggerCharacters = ["("],
+			SignatureHelpRetriggerCharacters = [","],
 		};
 
 		Assert.AreNotSame(first.SemanticTokenTypes, second.SemanticTokenTypes);
@@ -118,25 +120,100 @@ public sealed class NegotiatedServerCapabilitiesTests
 
 		NegotiatedServerCapabilities[] changed =
 		[
-			baseline with { TextDocumentSyncKind = TextDocumentSyncKind.Full },
-			baseline with { SupportsDidOpenClose = false },
-			baseline with { SupportsDidOpenClose = null },
-			baseline with { SupportsDidSave = false },
-			baseline with { DidSaveIncludesText = false },
-			baseline with { SupportsCompletionResolve = false },
-			baseline with { SupportsDocumentSymbols = false },
-			baseline with { SupportsWorkspaceSymbols = false },
-			baseline with { SupportsWorkspaceSymbolResolve = false },
-			baseline with { SupportsCodeActions = false },
-			baseline with { SupportsCodeActionResolve = false },
-			baseline with { SupportsReferences = false },
-			baseline with { SupportsRename = false },
-			baseline with { SupportsFormatting = false },
-			baseline with { SupportsHover = false },
-			baseline with { SupportsDefinition = false },
-			baseline with { SupportsSignatureHelp = false },
-			baseline with { SupportsSemanticTokensFull = false },
-			baseline with { SupportsPullDiagnostics = false },
+			baseline with
+			{
+				TextDocumentSyncKind = TextDocumentSyncKind.Full,
+			},
+
+			baseline with
+			{
+				SupportsDidOpenClose = false,
+			},
+
+			baseline with
+			{
+				SupportsDidOpenClose = null,
+			},
+
+			baseline with
+			{
+				SupportsDidSave = false,
+			},
+
+			baseline with
+			{
+				DidSaveIncludesText = false,
+			},
+
+			baseline with
+			{
+				SupportsCompletionResolve = false,
+			},
+
+			baseline with
+			{
+				SupportsDocumentSymbols = false,
+			},
+
+			baseline with
+			{
+				SupportsWorkspaceSymbols = false,
+			},
+
+			baseline with
+			{
+				SupportsWorkspaceSymbolResolve = false,
+			},
+
+			baseline with
+			{
+				SupportsCodeActions = false,
+			},
+
+			baseline with
+			{
+				SupportsCodeActionResolve = false,
+			},
+
+			baseline with
+			{
+				SupportsReferences = false,
+			},
+
+			baseline with
+			{
+				SupportsRename = false,
+			},
+
+			baseline with
+			{
+				SupportsFormatting = false,
+			},
+
+			baseline with
+			{
+				SupportsHover = false,
+			},
+
+			baseline with
+			{
+				SupportsDefinition = false,
+			},
+
+			baseline with
+			{
+				SupportsSignatureHelp = false,
+			},
+
+			baseline with
+			{
+				SupportsSemanticTokensFull = false,
+			},
+
+			baseline with
+			{
+				SupportsPullDiagnostics = false,
+			},
 		];
 
 		foreach (NegotiatedServerCapabilities member in changed)
@@ -163,12 +240,12 @@ public sealed class NegotiatedServerCapabilitiesTests
 	{
 		NegotiatedServerCapabilities empty = new()
 		{
-			SemanticTokenTypes = new List<string>(),
-			SemanticTokenModifiers = new List<string>(),
-			CompletionTriggerCharacters = new List<string>(),
-			ExecuteCommands = new List<string>(),
-			SignatureHelpTriggerCharacters = new List<string>(),
-			SignatureHelpRetriggerCharacters = new List<string>(),
+			SemanticTokenTypes = [],
+			SemanticTokenModifiers = [],
+			CompletionTriggerCharacters = [],
+			ExecuteCommands = [],
+			SignatureHelpTriggerCharacters = [],
+			SignatureHelpRetriggerCharacters = [],
 		};
 
 		Assert.AreEqual(NegotiatedServerCapabilities.None, empty);

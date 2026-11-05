@@ -24,9 +24,7 @@ public sealed class KeyBindingDispatcherTests
 	[TestMethod]
 	public void Dispatch_BoundButCannotRun_ReportsNotHandledAndPassesResolvedCommand()
 	{
-		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> checkedCommands) = CreateDispatcher(
-			canRun: _ => false
-		);
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> checkedCommands) = CreateDispatcher(canRun: _ => false);
 
 		KeyStrokeDispatchOutcome outcome = dispatcher.Dispatch(new KeyStroke(KeyCode.Z, KeyModifiers.Control), null);
 
@@ -53,19 +51,13 @@ public sealed class KeyBindingDispatcherTests
 	{
 		var lookup = new StubOverlappingChordLookup(default, default);
 
-		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new KeyBindingDispatcher(null!, new KeyBindingDispatcherHooks(_ => true, _ => { }))
-		);
+		Assert.ThrowsExactly<ArgumentNullException>(() => new KeyBindingDispatcher(null!, new KeyBindingDispatcherHooks(_ => true, _ => { })));
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => new KeyBindingDispatcher(lookup, default));
 
-		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new KeyBindingDispatcher(lookup, new KeyBindingDispatcherHooks(null!, _ => { }))
-		);
+		Assert.ThrowsExactly<ArgumentNullException>(() => new KeyBindingDispatcher(lookup, new KeyBindingDispatcherHooks(null!, _ => { })));
 
-		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new KeyBindingDispatcher(lookup, new KeyBindingDispatcherHooks(_ => true, null!))
-		);
+		Assert.ThrowsExactly<ArgumentNullException>(() => new KeyBindingDispatcher(lookup, new KeyBindingDispatcherHooks(_ => true, null!)));
 	}
 
 	/// <summary>
@@ -194,8 +186,8 @@ public sealed class KeyBindingDispatcherTests
 	}
 
 	/// <summary>
-	/// A minimal <see cref="IKeyBindingResolver"/> that binds one chord to <see cref="TestCommand.Save"/> and a longer chord it prefixes
-	/// to <see cref="TestCommand.SaveAll"/>, so the dispatcher's completed-and-is-a-prefix edge is reachable.
+	/// A minimal <see cref="IKeyBindingResolver"/> that binds one chord to <see cref="TestCommand.Save"/> and a longer chord
+	/// it prefixes to <see cref="TestCommand.SaveAll"/>, so the dispatcher's completed-and-is-a-prefix edge is reachable.
 	/// </summary>
 	private sealed class StubOverlappingChordLookup(KeyChord bound, KeyChord longer) : IKeyBindingResolver
 	{

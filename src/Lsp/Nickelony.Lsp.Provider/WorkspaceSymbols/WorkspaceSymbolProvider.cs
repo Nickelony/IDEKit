@@ -83,8 +83,15 @@ internal sealed class WorkspaceSymbolProvider(ProviderContext context, RequestRu
 				return symbol;
 
 			// An answer without a range gains the host nothing, so the symbol the user chose stays as it was.
-			return WorkspaceSymbolResponseParser.ParseResolved(resolved, offer, context.Logger, context.Options.FileUriAuthority, context.Options.ServerOutput.MaxLoggedTextCharacters) is
-				{ Location.Range: not null } resolvedSymbol
+			return
+				WorkspaceSymbolResponseParser.ParseResolved(
+					resolved,
+					offer,
+					logger: context.Logger,
+					authority: context.Options.FileUriAuthority,
+					maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters
+				)
+					is { Location.Range: not null } resolvedSymbol
 				? resolvedSymbol
 				: symbol;
 		}

@@ -96,6 +96,7 @@ public partial class KeyBindingServiceTests
 	{
 		KeyBindingService service = CreateService();
 		IReadOnlyList<KeyChord> before = service.GetBindings(TestCommand.Save);
+
 		var replacement = new KeyStroke(KeyCode.X, KeyModifiers.Control);
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, service.Apply(TestCommand.Save, [replacement]));
@@ -217,6 +218,7 @@ public partial class KeyBindingServiceTests
 		bool result = service.IsChordPrefix(
 			new KeyStroke(KeyCode.K, KeyModifiers.Control),
 			null,
+
 			command =>
 			{
 				asked.Add(command);
@@ -235,7 +237,6 @@ public partial class KeyBindingServiceTests
 	public void IsChordPrefix_PredicateAcceptsOneCommandUnderThePrefix_ReportsTrue()
 	{
 		KeyBindingService service = CreateChordService();
-
 		Assert.IsTrue(service.IsChordPrefix(new KeyStroke(KeyCode.K, KeyModifiers.Control), null, command => command == TestCommand.Find));
 	}
 
@@ -248,6 +249,7 @@ public partial class KeyBindingServiceTests
 		bool result = service.IsChordPrefix(
 			new KeyStroke(KeyCode.K, KeyModifiers.Control),
 			null,
+
 			_ =>
 			{
 				calls++;
@@ -277,6 +279,7 @@ public partial class KeyBindingServiceTests
 		service.IsChordPrefix(
 			new KeyStroke(KeyCode.K, KeyModifiers.Control),
 			null,
+
 			command =>
 			{
 				asked.Add(command);
@@ -296,6 +299,7 @@ public partial class KeyBindingServiceTests
 		bool result = service.IsChordPrefix(
 			new KeyStroke(KeyCode.K, KeyModifiers.Control),
 			TextureContext,
+
 			command =>
 			{
 				asked.Add(command);
@@ -313,7 +317,6 @@ public partial class KeyBindingServiceTests
 	public void IsChordPrefix_NullPredicate_Throws()
 	{
 		KeyBindingService service = CreateChordService();
-
 		Assert.ThrowsExactly<ArgumentNullException>(() => service.IsChordPrefix(new KeyStroke(KeyCode.K, KeyModifiers.Control), null, null!));
 	}
 

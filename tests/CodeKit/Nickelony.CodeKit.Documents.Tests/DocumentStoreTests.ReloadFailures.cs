@@ -1,6 +1,6 @@
 using System.Text;
-using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.Toolkit.TextFiles;
 

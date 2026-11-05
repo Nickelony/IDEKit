@@ -1,9 +1,9 @@
 using System.Globalization;
+using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Failures;
+using Nickelony.CodeKit.Documents.Replacement;
 using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Toolkit.LocalPaths;
-using Nickelony.CodeKit.Documents;
-using Nickelony.CodeKit.Documents.Replacement;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 

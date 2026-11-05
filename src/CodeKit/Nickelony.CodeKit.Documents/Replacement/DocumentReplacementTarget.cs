@@ -5,9 +5,9 @@ namespace Nickelony.CodeKit.Documents.Replacement;
 
 /// <summary>Describes one prepared document replacement for <see cref="DocumentReplacementApplier"/>.</summary>
 /// <remarks>
-/// Every member is required and init-only, so same-typed values cannot be swapped by argument position, and the string members reject
-/// a <see langword="null"/> value in their init accessors. <see cref="Identity"/> carries the document instance, normalized id, and preflight version
-/// through the same <see cref="DocumentRequestIdentity"/> value the replacement requests use, and its id is the one the applier
+/// Every member is required and init-only, so same-typed values cannot be swapped by argument position, and the string
+/// members reject a <see langword="null"/> value in their init accessors. <see cref="Identity"/> carries the document instance, normalized id,
+/// and preflight version through the same <see cref="DocumentRequestIdentity"/> value the replacement requests use, and its id is the one the applier
 /// groups by and reports, so a result names the document as the store does. The before values drive no-op detection and the change record;
 /// the applier does not verify they still match.
 /// </remarks>

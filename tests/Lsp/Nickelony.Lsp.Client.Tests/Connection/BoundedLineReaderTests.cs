@@ -24,24 +24,21 @@ public sealed class BoundedLineReaderTests
 	public async Task ReadLineAsync_SplitsOnLineFeedCarriageReturnAndBoth_WhereverTheChunksEnd(int chunkLength)
 	{
 		List<string> lines = await ReadAllLinesAsync("one\ntwo\r\nthree\rfour\r\n\r\nfive", chunkLength, maximum: null).ConfigureAwait(false);
-
-		CollectionAssert.AreEqual(new[] { "one", "two", "three", "four", string.Empty, "five" }, lines);
+		Assert.AreSequenceEqual(["one", "two", "three", "four", string.Empty, "five"], lines);
 	}
 
 	[TestMethod]
 	public async Task ReadLineAsync_AtTheEndOfAStreamThatEndsWithATerminator_ReturnsNoEmptyLine()
 	{
 		List<string> lines = await ReadAllLinesAsync("only\n", chunkLength: 4096, maximum: null).ConfigureAwait(false);
-
-		CollectionAssert.AreEqual(new[] { "only" }, lines);
+		Assert.AreSequenceEqual(["only"], lines);
 	}
 
 	[TestMethod]
 	public async Task ReadLineAsync_ALineOfExactlyTheMaximum_IsReturned()
 	{
 		List<string> lines = await ReadAllLinesAsync("12345\n12345", chunkLength: 2, maximum: 5).ConfigureAwait(false);
-
-		CollectionAssert.AreEqual(new[] { "12345", "12345" }, lines);
+		Assert.AreSequenceEqual(["12345", "12345"], lines);
 	}
 
 	[TestMethod]
@@ -66,7 +63,7 @@ public sealed class BoundedLineReaderTests
 
 		List<string> lines = await ReadAllLinesAsync(longLine + "\nnext", chunkLength: 4096, maximum: null).ConfigureAwait(false);
 
-		CollectionAssert.AreEqual(new[] { longLine, "next" }, lines);
+		Assert.AreSequenceEqual([longLine, "next"], lines);
 	}
 
 	private sealed class ChunkedTextReader(string text, int chunkLength) : TextReader
@@ -79,6 +76,7 @@ public sealed class BoundedLineReaderTests
 
 			text.AsMemory(_position, count).CopyTo(buffer);
 			_position += count;
+
 			return ValueTask.FromResult(count);
 		}
 	}

@@ -29,7 +29,7 @@ public sealed class QueuedDiagnosticsTests
 		Assert.AreSequenceEqual(
 			["untitled:First:first", "untitled:Second:second"],
 			[.. delivered],
-			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+			SequenceOrder.InAnyOrder
 		);
 	}
 

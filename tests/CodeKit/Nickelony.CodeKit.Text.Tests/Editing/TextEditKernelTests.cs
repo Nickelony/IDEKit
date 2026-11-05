@@ -1,3 +1,4 @@
+using System.Globalization;
 using static Nickelony.CodeKit.Text.Tests.TextIncrementalEditTestHelpers;
 
 namespace Nickelony.CodeKit.Text.Tests;
@@ -156,7 +157,7 @@ public sealed class TextEditKernelTests
 		var edits = new TextIncrementalEdit[insertionCount];
 
 		for (int index = 0; index < insertionCount; index++)
-			edits[index] = CreateEdit(2, 0, index.ToString());
+			edits[index] = CreateEdit(2, 0, index.ToString(CultureInfo.InvariantCulture));
 
 		TextEditPreparationResult result = TextEditKernel.Prepare(new StringTextSnapshot("abcd"), edits);
 

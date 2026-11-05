@@ -54,11 +54,15 @@ internal sealed class ProviderLifetime
 	internal bool TryBegin() => Interlocked.Exchange(ref _started, 1) == 0;
 
 	/// <summary>Cancels <see cref="Token"/> so every operation linked to it observes disposal.</summary>
-	internal void Signal() =>
+	internal void Signal()
+	{
 		CallbackContainment.TryCancel(
 			_cancellation,
-			exception => _logger.LogWarning(exception, "A cancellation callback registered on the provider's disposal token threw; the teardown continues.")
+
+			exception =>
+				_logger.LogWarning(exception, "A cancellation callback registered on the provider's disposal token threw; the teardown continues.")
 		);
+	}
 
 	/// <summary>Completes <see cref="Completed"/> once the first caller's teardown has finished, releasing every later caller.</summary>
 	internal void Complete() => _completion.TrySetResult();

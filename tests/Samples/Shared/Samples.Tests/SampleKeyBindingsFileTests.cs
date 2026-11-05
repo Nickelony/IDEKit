@@ -82,7 +82,11 @@ public sealed class SampleKeyBindingsFileTests
 				foreach (string answer in answers)
 				{
 					Assert.Contains(SampleFiles.KeyBindingsFileName, answer);
-					Assert.IsTrue(answer.Contains(reason, StringComparison.OrdinalIgnoreCase), $"The answer does not give the reason '{reason}': {answer}");
+
+					Assert.IsTrue(
+						answer.Contains(reason, StringComparison.OrdinalIgnoreCase),
+						$"The answer does not give the reason '{reason}': {answer}"
+					);
 				}
 
 				return Task.CompletedTask;

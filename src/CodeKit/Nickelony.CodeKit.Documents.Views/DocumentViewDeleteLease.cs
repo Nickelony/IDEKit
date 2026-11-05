@@ -8,10 +8,7 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// <remarks>
 /// <see cref="Failure"/> is populated when the view could not change its lease state.
 /// </remarks>
-public sealed record DocumentViewDeleteLeaseResult(
-	DocumentViewDeleteLeaseOutcome Outcome,
-	DocumentOperationFailure? Failure = null
-);
+public sealed record DocumentViewDeleteLeaseResult(DocumentViewDeleteLeaseOutcome Outcome, DocumentOperationFailure? Failure = null);
 
 /// <summary>Describes the outcome of a view delete-lease operation.</summary>
 public enum DocumentViewDeleteLeaseOutcome

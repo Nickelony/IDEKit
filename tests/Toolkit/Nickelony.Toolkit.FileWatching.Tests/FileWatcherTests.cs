@@ -446,6 +446,7 @@ public sealed class FileWatcherTests
 			{
 				watcherFailedCallCount++;
 				reportedException = exception;
+
 				watcherFailed.TrySetResult(true);
 			}
 		);
@@ -463,7 +464,7 @@ public sealed class FileWatcherTests
 		await watcherFailed.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.AreEqual(1, watcherFailedCallCount);
-		Assert.IsInstanceOfType(reportedException, typeof(IOException));
+		Assert.IsInstanceOfType<IOException>(reportedException);
 		Assert.AreEqual(0, watcher.ActiveWatcherCount);
 	}
 
@@ -1205,7 +1206,8 @@ public sealed class FileWatcherTests
 			{
 				if (
 					batch.Entries.Any(entry =>
-						string.Equals(entry.FilePath, normalizedRenamedPath, StringComparison.OrdinalIgnoreCase) && entry.Kind == FileChangeKind.Created
+						string.Equals(entry.FilePath, normalizedRenamedPath, StringComparison.OrdinalIgnoreCase)
+						&& entry.Kind == FileChangeKind.Created
 					)
 				)
 				{

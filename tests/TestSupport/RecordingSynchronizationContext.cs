@@ -1,7 +1,9 @@
 namespace Nickelony.Testing;
 
 /// <summary>A synchronization context that queues a post for the test to run, so a test states when work reaches the owner thread.</summary>
-/// <remarks>A sent call runs inline on the calling thread, and the context counts it.</remarks>
+/// <remarks>
+/// A sent call runs inline on the calling thread, and the context counts it.
+/// </remarks>
 internal sealed class RecordingSynchronizationContext : SynchronizationContext
 {
 	private readonly List<Action> _posted = [];

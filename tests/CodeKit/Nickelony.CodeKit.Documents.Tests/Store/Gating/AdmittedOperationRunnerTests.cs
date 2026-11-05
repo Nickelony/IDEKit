@@ -209,6 +209,7 @@ public sealed class AdmittedOperationRunnerTests
 			{
 				host.Lifetime.Cancel();
 				canceledDuringStep = token.IsCancellationRequested;
+
 				return Task.FromResult("ran");
 			}
 		);

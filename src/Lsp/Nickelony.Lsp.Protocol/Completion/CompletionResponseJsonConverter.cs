@@ -90,6 +90,7 @@ internal sealed class CompletionResponseJsonConverter : TolerantPayloadJsonConve
 	private List<CompletionItemPayload> DeserializeItems(JsonElement itemsElement, JsonElement? itemDefaultsElement, JsonSerializerOptions options)
 	{
 		var items = new List<CompletionItemPayload>(itemsElement.GetArrayLength());
+
 		CompletionItemDefaultsApplier? defaults = itemDefaultsElement is JsonElement defaultsElement
 			? new CompletionItemDefaultsApplier(defaultsElement, options)
 			: null;

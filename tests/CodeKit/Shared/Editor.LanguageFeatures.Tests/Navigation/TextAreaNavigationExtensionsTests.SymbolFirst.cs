@@ -2,21 +2,21 @@
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Navigation;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
+using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Navigation;
 using Nickelony.CodeKit.Text;
-using Nickelony.CodeKit.LanguageFeatures.Navigation;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 public sealed partial class TextAreaNavigationExtensionsTests
 {

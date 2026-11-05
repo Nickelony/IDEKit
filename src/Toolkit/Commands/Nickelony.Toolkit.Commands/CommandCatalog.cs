@@ -37,7 +37,6 @@ public sealed class CommandCatalog : ICommandCatalog
 	public bool TryGetDescriptor(string id, [NotNullWhen(true)] out CommandDescriptor? descriptor)
 	{
 		ArgumentNullException.ThrowIfNull(id);
-
 		return _descriptorsById.TryGetValue(id, out descriptor);
 	}
 }

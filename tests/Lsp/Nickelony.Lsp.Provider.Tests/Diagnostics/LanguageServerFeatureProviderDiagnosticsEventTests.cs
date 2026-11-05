@@ -1,6 +1,6 @@
 using System.Text.Json;
-using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.Text.Diagnostics;
 using static Nickelony.Lsp.Provider.Tests.DiagnosticsTestHelpers;
 
 namespace Nickelony.Lsp.Provider.Tests;
@@ -19,6 +19,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 
 		using var client = new FakeStatefulLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
+
 		var publishedDiagnostics = new TaskCompletionSource<IReadOnlyList<Diagnostic>>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		provider.OpenDocument(filePath, content);

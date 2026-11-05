@@ -10,6 +10,10 @@ namespace Nickelony.Samples;
 internal sealed record ReplaceTextArguments(
 	[property: Description("The exact text to find, with enough of its surroundings to occur once in the document.")] string OldText,
 	[property: Description("The text that takes its place. Empty deletes it.")] string NewText,
-	[property: Description("The full path of an open document, or a path relative to the open folder. Omit it to change the active document.")] string? Path = null,
-	[property: Description("The version from document.read. The command is refused when the document has changed since.")] long? ExpectedVersion = null
+
+	[property: Description("The full path of an open document, or a path relative to the open folder. Omit it to change the active document.")]
+		string? Path = null,
+
+	[property: Description("The version from document.read. The command is refused when the document has changed since.")]
+		long? ExpectedVersion = null
 );

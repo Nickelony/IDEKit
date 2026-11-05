@@ -16,20 +16,20 @@ using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
-using Nickelony.CodeKit.Editor.Wpf.LineStatus;
 using Nickelony.CodeKit.Editor.LineStatus;
 using Nickelony.CodeKit.Editor.Notifications;
+using Nickelony.CodeKit.Editor.Wpf.LineStatus;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>The shared <see cref="LineStatusMarginBase"/> scenarios that run identically across the editor bindings.</summary>
 /// <remarks>
-/// A binding supplies the engine-specific operations through the hooks below: running the margin's draw pass, reading the arranged width,
-/// and pumping a render-priority dispatcher frame. The two arrange-invalidation scenarios are compiled for WPF only, because Avalonia's
-/// <c>InvalidateVisual</c> schedules a render and does not invalidate the arrange pass those scenarios observe. The handlers they exercise are
-/// one body in the shared margin source, so the WPF run covers their wiring for both bindings.
+/// A binding supplies the engine-specific operations through the hooks below: running the margin's draw pass,
+/// reading the arranged width, and pumping a render-priority dispatcher frame. The two arrange-invalidation scenarios are compiled
+/// for WPF only, because Avalonia's <c>InvalidateVisual</c> schedules a render and does not invalidate the arrange pass those scenarios observe.
+/// The handlers they exercise are one body in the shared margin source, so the WPF run covers their wiring for both bindings.
 /// </remarks>
 public abstract class LineStatusMarginBaseTestsBase
 {
@@ -393,7 +393,7 @@ public abstract class LineStatusMarginBaseTestsBase
 		Assert.IsGreaterThan(0, raisedCount, "The premise: the scroll must raise ScrollOffsetChanged.");
 		Assert.IsFalse(arrangeValidInHandler, "The margin must invalidate its arrange when the scroll offset changes.");
 	}
-#endif
+#endif // !AVALONIAEDIT
 
 	private static TextDocument CreateDocument(int lineCount) => new(string.Join("\r\n", Enumerable.Repeat("line", lineCount)));
 

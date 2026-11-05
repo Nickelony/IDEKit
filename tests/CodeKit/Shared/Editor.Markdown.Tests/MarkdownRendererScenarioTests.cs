@@ -11,7 +11,7 @@ using SharedControl = System.Windows.FrameworkElement;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>
 /// Pins the engine-neutral, viewer-level theme propagation shared by both editor bindings: the theme's flow direction and size limits reach the outer

@@ -44,12 +44,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.IsFalse(fixture.View.HasPendingEdits);
 
 		DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> renamed = await fixture.Coordinator.RenameAsync(
-			new DocumentRenameRequest(
-				new(replaced.DocumentKey, replaced.DocumentId, replaced.Version),
-				replaced.OnDiskStamp,
-				destinationPath
-			),
-
+			new DocumentRenameRequest(new(replaced.DocumentKey, replaced.DocumentId, replaced.Version), replaced.OnDiskStamp, destinationPath),
 			TestContext.CancellationToken
 		);
 
@@ -109,11 +104,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		// Advance the store behind the view so the coordinator sees an older peer to refresh.
 		DocumentMutationResult behind = fixture.Store.Replace(
-			new DocumentReplaceRequest(
-				new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version),
-				"behind the view",
-				snapshot.FileFormat
-			)
+			new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), "behind the view", snapshot.FileFormat)
 		);
 
 		DocumentSnapshot behindSnapshot = behind.Snapshot!;
@@ -151,11 +142,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		// Dirty the store behind both views so the Replace has fallen-behind peers to refresh.
 		DocumentMutationResult behind = fixture.Store.Replace(
-			new DocumentReplaceRequest(
-				new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version),
-				"behind the views",
-				snapshot.FileFormat
-			)
+			new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), "behind the views", snapshot.FileFormat)
 		);
 
 		DocumentSnapshot behindSnapshot = behind.Snapshot!;
@@ -213,12 +200,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		fixture.View.HasConflict = true;
 
 		DocumentViewCoordinatorUnblockedResult<DocumentSaveAsResult> result = await fixture.Coordinator.SaveAsAsync(
-			new DocumentSaveAsRequest(
-				new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version),
-				snapshot.OnDiskStamp,
-				destinationPath
-			),
-
+			new DocumentSaveAsRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp, destinationPath),
 			TestContext.CancellationToken
 		);
 
@@ -394,11 +376,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		// The retry must not be rejected by the pre-check: the commit itself is a clean no-op and
 		// the post-commit refresh retries the failed view synchronization.
 		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> recovered = await fixture.Coordinator.CommitAsync(
-			new DocumentCommitRequest(
-				new(updated.DocumentKey, updated.DocumentId, updated.Version),
-				failed.StoreResult!.Snapshot!.OnDiskStamp
-			),
-
+			new DocumentCommitRequest(new(updated.DocumentKey, updated.DocumentId, updated.Version), failed.StoreResult!.Snapshot!.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
@@ -437,12 +415,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		fixture.View.FailIdentityAck = true;
 
 		DocumentViewCoordinatorUnblockedResult<DocumentSaveAsResult> result = await fixture.Coordinator.SaveAsAsync(
-			new DocumentSaveAsRequest(
-				new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version),
-				snapshot.OnDiskStamp,
-				destinationPath
-			),
-
+			new DocumentSaveAsRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp, destinationPath),
 			TestContext.CancellationToken
 		);
 
@@ -461,12 +434,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		string destinationPath = Path.Combine(fixture.DirectoryPath, "saved-as.txt");
 
 		DocumentViewCoordinatorUnblockedResult<DocumentSaveAsResult> result = await fixture.Coordinator.SaveAsAsync(
-			new DocumentSaveAsRequest(
-				new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version),
-				snapshot.OnDiskStamp,
-				destinationPath
-			),
-
+			new DocumentSaveAsRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp, destinationPath),
 			TestContext.CancellationToken
 		);
 
@@ -521,16 +489,15 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		fixture.View.FailRefresh = true;
 
-		DocumentViewCoordinatorDocumentResult<DocumentConflictResolutionResult> result =
-			await fixture.Coordinator.ResolveExternalConflictAsync(
-				new DocumentConflictResolutionRequest(
-					new(dirty.DocumentKey, dirty.DocumentId, dirty.Version),
-					conflict.StoreResult!.ObservedOnDiskStamp!.Value,
-					DocumentConflictResolutionMode.ResolveWithDisk
-				),
+		DocumentViewCoordinatorDocumentResult<DocumentConflictResolutionResult> result = await fixture.Coordinator.ResolveExternalConflictAsync(
+			new DocumentConflictResolutionRequest(
+				new(dirty.DocumentKey, dirty.DocumentId, dirty.Version),
+				conflict.StoreResult!.ObservedOnDiskStamp!.Value,
+				DocumentConflictResolutionMode.ResolveWithDisk
+			),
 
-				TestContext.CancellationToken
-			);
+			TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(DocumentConflictResolutionOutcome.ResolvedWithDisk, result.StoreResult?.Outcome);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Unsynchronized, result.ViewSynchronization.Outcome);
@@ -560,16 +527,15 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		Assert.AreEqual(DocumentReloadOutcome.ExternalFileConflict, conflict.StoreResult?.Outcome);
 
-		DocumentViewCoordinatorDocumentResult<DocumentConflictResolutionResult> result =
-			await fixture.Coordinator.ResolveExternalConflictAsync(
-				new DocumentConflictResolutionRequest(
-					new(dirty.DocumentKey, dirty.DocumentId, dirty.Version),
-					conflict.StoreResult!.ObservedOnDiskStamp!.Value,
-					DocumentConflictResolutionMode.ResolveWithLogical
-				),
+		DocumentViewCoordinatorDocumentResult<DocumentConflictResolutionResult> result = await fixture.Coordinator.ResolveExternalConflictAsync(
+			new DocumentConflictResolutionRequest(
+				new(dirty.DocumentKey, dirty.DocumentId, dirty.Version),
+				conflict.StoreResult!.ObservedOnDiskStamp!.Value,
+				DocumentConflictResolutionMode.ResolveWithLogical
+			),
 
-				TestContext.CancellationToken
-			);
+			TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(DocumentConflictResolutionOutcome.ResolvedWithLogical, result.StoreResult?.Outcome);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, result.ViewSynchronization.Outcome);
@@ -587,12 +553,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		string destinationPath = Path.Combine(fixture.DirectoryPath, "renamed.txt");
 
 		DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> renamed = await fixture.Coordinator.RenameAsync(
-			new DocumentRenameRequest(
-				new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version),
-				snapshot.OnDiskStamp,
-				destinationPath
-			),
-
+			new DocumentRenameRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp, destinationPath),
 			TestContext.CancellationToken
 		);
 
@@ -676,16 +637,15 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		Assert.AreEqual(DocumentReloadOutcome.ExternalFileConflict, conflict.StoreResult?.Outcome);
 
-		DocumentViewCoordinatorDocumentResult<DocumentConflictResolutionResult> result =
-			await fixture.Coordinator.ResolveExternalConflictAsync(
-				new DocumentConflictResolutionRequest(
-					new(dirty.DocumentKey, dirty.DocumentId, dirty.Version),
-					conflict.StoreResult!.ObservedOnDiskStamp!.Value,
-					DocumentConflictResolutionMode.ResolveWithDisk
-				),
+		DocumentViewCoordinatorDocumentResult<DocumentConflictResolutionResult> result = await fixture.Coordinator.ResolveExternalConflictAsync(
+			new DocumentConflictResolutionRequest(
+				new(dirty.DocumentKey, dirty.DocumentId, dirty.Version),
+				conflict.StoreResult!.ObservedOnDiskStamp!.Value,
+				DocumentConflictResolutionMode.ResolveWithDisk
+			),
 
-				TestContext.CancellationToken
-			);
+			TestContext.CancellationToken
+		);
 
 		// The prior synchronization failure does not block the resolution; the post-resolution refresh
 		// retries it and clears it.
@@ -725,12 +685,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		string destinationPath = Path.Combine(fixture.DirectoryPath, "renamed.txt");
 
 		DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> renamed = await fixture.Coordinator.RenameAsync(
-			new DocumentRenameRequest(
-				new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version),
-				snapshot.OnDiskStamp,
-				destinationPath
-			),
-
+			new DocumentRenameRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp, destinationPath),
 			TestContext.CancellationToken
 		);
 
@@ -782,12 +737,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		string destinationPath = Path.Combine(fixture.DirectoryPath, "renamed.txt");
 
 		DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> renamed = await fixture.Coordinator.RenameAsync(
-			new DocumentRenameRequest(
-				new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version),
-				snapshot.OnDiskStamp,
-				destinationPath
-			),
-
+			new DocumentRenameRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp, destinationPath),
 			TestContext.CancellationToken
 		);
 
@@ -831,12 +781,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		dispatch.HoldNext();
 
 		Task<DocumentViewCoordinatorUnblockedResult<DocumentRenameResult>> rename = fixture.Coordinator.RenameAsync(
-			new DocumentRenameRequest(
-				new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version),
-				snapshot.OnDiskStamp,
-				destinationPath
-			),
-
+			new DocumentRenameRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp, destinationPath),
 			TestContext.CancellationToken
 		);
 

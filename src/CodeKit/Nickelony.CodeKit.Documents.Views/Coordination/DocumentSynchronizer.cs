@@ -1,15 +1,16 @@
-using Nickelony.CodeKit.LanguageFeatures.Synchronization;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.LanguageFeatures.Synchronization;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>Mirrors the documents that have an attached view to a synchronization target, such as a language server.</summary>
 /// <remarks>
 /// <para>
-/// A document opens on the target when its first view attaches, updates on each change of its text, renames when its id changes, saves when a commit
-/// writes its text to the file, and closes when its last view detaches or a delete or a stop closes it, so the target holds one copy however many
-/// views show the document. A rename from an included id to an excluded one closes the document, and the reverse opens it. Each open, update and
-/// rename passes the store version of the text, so an edit the target answers with names the version <see cref="WorkspaceEditApplier"/> compares.
+/// A document opens on the target when its first view attaches, updates on each change of its text, renames when its id changes,
+/// saves when a commit writes its text to the file, and closes when its last view detaches or a delete or a stop closes it, so the target
+/// holds one copy however many views show the document. A rename from an included id to an excluded one closes the document,
+/// and the reverse opens it. Each open, update and rename passes the store version of the text, so an edit the target answers with names the version
+/// <see cref="WorkspaceEditApplier"/> compares.
 /// </para>
 /// <para>
 /// The synchronizer handles <see cref="IDocumentViewCoordinator.AttachedDocumentChanged"/>, which the coordinator raises on its dispatcher,
@@ -34,11 +35,7 @@ public sealed class DocumentSynchronizer : IDisposable
 	/// <remarks>
 	/// The documents that already have an attached view open on the target before the constructor returns.
 	/// </remarks>
-	public DocumentSynchronizer(
-		IDocumentViewCoordinator coordinator,
-		IDocumentSynchronizationTarget target,
-		Func<string, bool>? includes = null
-	)
+	public DocumentSynchronizer(IDocumentViewCoordinator coordinator, IDocumentSynchronizationTarget target, Func<string, bool>? includes = null)
 	{
 		ArgumentNullException.ThrowIfNull(coordinator);
 		ArgumentNullException.ThrowIfNull(target);
@@ -140,7 +137,13 @@ public sealed class DocumentSynchronizer : IDisposable
 
 		if (Includes(snapshot.DocumentId))
 		{
-			_target.RenameDocument(opened.DocumentId, snapshot.DocumentId, snapshot.Content, snapshot.Version);
+			_target.RenameDocument(
+				oldDocumentId: opened.DocumentId,
+				newDocumentId: snapshot.DocumentId,
+				documentText: snapshot.Content,
+				documentVersion: snapshot.Version
+			);
+
 			_opened[snapshot.DocumentKey] = (snapshot.DocumentId, snapshot.Version);
 		}
 		else

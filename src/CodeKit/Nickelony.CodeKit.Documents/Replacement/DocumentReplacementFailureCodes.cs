@@ -15,9 +15,7 @@ public static class DocumentReplacementFailureCodes
 	/// <summary>A prepared target was not attempted because an earlier target for the same document was rejected.</summary>
 	public const string TargetSkipped = "TargetSkipped";
 
-	/// <summary>
-	/// A prepared target returned a replacement outcome outside the store's vocabulary, so its final state is unknown.
-	/// </summary>
+	/// <summary>A prepared target returned a replacement outcome outside the store's vocabulary, so its final state is unknown.</summary>
 	public const string TargetOutcomeUnknown = "TargetOutcomeUnknown";
 
 	/// <summary>A prepared target's replacement threw, so its final state is unknown.</summary>

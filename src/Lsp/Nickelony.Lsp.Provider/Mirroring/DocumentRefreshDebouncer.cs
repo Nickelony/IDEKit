@@ -3,9 +3,9 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Holds the refresh of a changed document until its edits settle, so a burst of changes starts one refresh.</summary>
 /// <remarks>
 /// <para>
-/// Only a change waits. A document that reaches the server as an open starts its refresh at once, and so does every document while
-/// <see cref="LanguageServerFeatureProviderOptions.RefreshDebounceDelay"/> is zero. A changed document keeps its latest snapshot and one
-/// timer, and the refresh starts with that snapshot once no later change has arrived for the delay.
+/// Only a change waits. A document that reaches the server as an open starts its refresh at once, and so does every document
+/// while <see cref="LanguageServerFeatureProviderOptions.RefreshDebounceDelay"/> is zero. A changed document keeps its latest snapshot and one timer,
+/// and the refresh starts with that snapshot once no later change has arrived for the delay.
 /// </para>
 /// <para>
 /// A held refresh ends when its document is canceled or the debouncer is disposed, so a closed document or a disposed provider starts no refresh
@@ -115,11 +115,12 @@ internal sealed class DocumentRefreshDebouncer : IDisposable
 			{
 				held.Document = document;
 				held.LastChangeTimestamp = now;
+
 				return;
 			}
 
 			var created = new HeldRefresh(document, now);
-			created.Timer = _timeProvider.CreateTimer(HandleTimer, created, _delay, Timeout.InfiniteTimeSpan);
+			created.Timer = _timeProvider.CreateTimer(callback: HandleTimer, state: created, dueTime: _delay, period: Timeout.InfiniteTimeSpan);
 			_held.Add(created.Key, created);
 		}
 	}

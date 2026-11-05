@@ -71,6 +71,7 @@ public sealed class DocumentReleaserTests
 	public void Release_AgainstAnOutdatedVersion_ReportsStaleDocument()
 	{
 		var host = new StoreCollaboratorsTestHost();
+
 		LogicalDocument document = host.AddDocument("doc");
 		DocumentReleaseRequest request = ReleaseOf(document);
 

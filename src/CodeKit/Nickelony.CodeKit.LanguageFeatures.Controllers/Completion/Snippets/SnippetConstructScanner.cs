@@ -3,15 +3,15 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 /// <summary>Finds the close brace of each braced snippet construct, reading a range once however many constructs open in it.</summary>
 /// <remarks>
 /// <para>
-/// A scan skips escaped characters, nested <c>${</c> constructs, and well-formed choice segments (whose text may contain <c>}</c>). It mirrors the
-/// expansion path: a choice whose text is not terminated by <c>|}</c>, or that contains a <c>|</c> without a following <c>}</c>, is not a construct
-/// and does not consume braces. A digit run followed by <c>|</c> is a choice head whatever its value, so a construct that opens with a head the
-/// expansion path cannot use as a choice is scanned past in the same way.
+/// A scan skips escaped characters, nested <c>${</c> constructs, and well-formed choice segments (whose text may contain <c>}</c>).
+/// It mirrors the expansion path: a choice whose text is not terminated by <c>|}</c>, or that contains a <c>|</c> without a following <c>}</c>,
+/// is not a construct and does not consume braces. A digit run followed by <c>|</c> is a choice head whatever its value, so a construct that opens
+/// with a head the expansion path cannot use as a choice is scanned past in the same way.
 /// </para>
 /// <para>
-/// Where a construct closes depends only on the position its body starts at. The first ask about a range reads the range once, from its end back to
-/// the asked position, and keeps the answer for every position on the way, so the asks about the constructs of that range cost time linear in its
-/// length together, whichever position they name and whether or not a scan that answered an earlier ask passed it.
+/// Where a construct closes depends only on the position its body starts at. The first ask about a range reads the range once, from its end
+/// back to the asked position, and keeps the answer for every position on the way, so the asks about the constructs of that range cost time linear
+/// in its length together, whichever position they name and whether or not a scan that answered an earlier ask passed it.
 /// </para>
 /// </remarks>
 internal sealed class SnippetConstructScanner(string snippet)
@@ -22,8 +22,9 @@ internal sealed class SnippetConstructScanner(string snippet)
 	/// <param name="contentStartIndex">The index of the first construct body character, at most <paramref name="endIndex"/>.</param>
 	/// <param name="endIndex">The exclusive end of the enclosing range.</param>
 	/// <param name="hasCloseBrace">
-	/// Receives whether the scanned range contains any <c>}</c> character, including characters that were skipped as escapes. When this value is
-	/// <see langword="false"/>, no construct in the remainder of the range can close, so the caller need not ask about another one.
+	/// Receives whether the scanned range contains any <c>}</c> character, including characters that were skipped as escapes.
+	/// When this value is <see langword="false"/>, no construct in the remainder of the range can close, so the caller need not ask
+	/// about another one.
 	/// </param>
 	/// <returns>The index of the matching close brace, or <c>-1</c> when the construct is unterminated.</returns>
 	internal int FindEnd(int contentStartIndex, int endIndex, out bool hasCloseBrace)
@@ -57,7 +58,9 @@ internal sealed class SnippetConstructScanner(string snippet)
 		}
 	}
 
-	/// <summary>Finds where the scan that starts at a position reaches the first close brace that no construct opened after that position owns.</summary>
+	/// <summary>
+	/// Finds where the scan that starts at a position reaches the first close brace that no construct opened after that position owns.
+	/// </summary>
 	/// <param name="table">The table of the range, which already holds the answer of every position after <paramref name="index"/>.</param>
 	/// <param name="index">The position the scan starts at.</param>
 	/// <returns>The index of that close brace, or <c>-1</c> when the scan reaches the end of the range without one.</returns>
@@ -119,7 +122,9 @@ internal sealed class SnippetConstructScanner(string snippet)
 		return -1;
 	}
 
-	/// <summary>The close brace of the scan that starts at each position of a range, from the lowest position read so far to the end of the range.</summary>
+	/// <summary>
+	/// The close brace of the scan that starts at each position of a range, from the lowest position read so far to the end of the range.
+	/// </summary>
 	/// <param name="endIndex">The exclusive end of the range.</param>
 	private sealed class CloseIndexTable(int endIndex)
 	{

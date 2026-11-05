@@ -1,9 +1,9 @@
 namespace Nickelony.Toolkit.FuzzyMatching.Tests;
 
 /// <summary>
-/// Compares the approximate match with a full-table reference of the same costs, so the distance and the end of the occurrence cannot drift
-/// from them, and with an independent search of every start for the start of the range. The case folding is compared with
-/// <see cref="string.Equals(string, string, StringComparison)"/> over every UTF-16 unit.
+/// Compares the approximate match with a full-table reference of the same costs, so the distance and the end
+/// of the occurrence cannot drift from them, and with an independent search of every start for the start of the range. The case folding is compared
+/// with <see cref="string.Equals(string, string, StringComparison)"/> over every UTF-16 unit.
 /// </summary>
 [TestClass]
 public sealed class ApproximateMatcherParityTests
@@ -36,7 +36,7 @@ public sealed class ApproximateMatcherParityTests
 				}
 
 				Assert.AreEqual(referenceEnd, actual.Range.EndOffset, input);
-				Assert.AreEqual(LatestOptimalStart(query, text, referenceEnd, expectedDistance), actual.Range.Offset, input);
+				Assert.AreEqual(LatestOptimalStart(query, text, end: referenceEnd, distance: expectedDistance), actual.Range.Offset, input);
 			}
 		}
 	}
@@ -115,6 +115,7 @@ public sealed class ApproximateMatcherParityTests
 	{
 		// Four integers per query character plus four: 255 characters fill the 1024 integers of the stack buffer exactly, and 256 characters rent.
 		var random = new Random(queryLength);
+
 		string text = RandomString(random, "abc ", length: 400);
 		char[] characters = text.Substring(60, queryLength).ToCharArray();
 
@@ -128,7 +129,7 @@ public sealed class ApproximateMatcherParityTests
 
 		Assert.AreEqual(expectedDistance, actual.Distance);
 		Assert.AreEqual(referenceEnd, actual.Range.EndOffset);
-		Assert.AreEqual(LatestOptimalStart(query, text, referenceEnd, expectedDistance), actual.Range.Offset);
+		Assert.AreEqual(LatestOptimalStart(query, text, end: referenceEnd, distance: expectedDistance), actual.Range.Offset);
 	}
 
 	[TestMethod]
@@ -166,11 +167,18 @@ public sealed class ApproximateMatcherParityTests
 	}
 
 	private static string RandomString(Random random, string alphabet, int length)
-		=> string.Create(length, (random, alphabet), static (span, state) =>
-		{
-			for (int index = 0; index < span.Length; index++)
-				span[index] = state.alphabet[state.random.Next(state.alphabet.Length)];
-		});
+	{
+		return string.Create(
+			length,
+			(random, alphabet),
+
+			static (span, state) =>
+			{
+				for (int index = 0; index < span.Length; index++)
+					span[index] = state.alphabet[state.random.Next(state.alphabet.Length)];
+			}
+		);
+	}
 
 	// The last start whose own best path to the end costs the distance. Each start is searched alone, with the cost of starting there.
 	private static int LatestOptimalStart(string query, string text, int end, int distance)
@@ -214,31 +222,41 @@ public sealed class ApproximateMatcherParityTests
 	private static int ReferenceDistanceSubstring(string searched, string find, out int endIndex)
 	{
 		endIndex = find.Length;
+
 		if (searched.Length == 0)
 			return find.Length;
+
 		if (find.Length == 0)
 			return 0;
 
 		// Create lookup array
 		int[,] lookup = new int[searched.Length + 1, find.Length + 1];
+
 		for (int i = 0; i <= searched.Length; ++i)
 			lookup[i, 0] = i == 0 || char.IsWhiteSpace(searched[i - 1]) ? 0 : 1; // Immediate deletions
+
 		for (int i = 0; i <= find.Length; ++i)
 			lookup[0, i] = i; // Immediate insertions
 
 		// Iterate
 		for (int i = 1; i <= searched.Length; ++i)
+		{
 			for (int j = 1; j <= find.Length; ++j)
 			{
 				lookup[i, j] = Math.Min(
 					lookup[i - 1, j - 1] + (find[j - 1] == searched[i - 1] ? 0 : 1), //  Substitute
+
 					Math.Min(
 						lookup[i - 1, j] + 1, // Delete
-						lookup[i, j - 1] + 1)); // Insert
+						lookup[i, j - 1] + 1
+					)
+				); // Insert
 			}
+		}
 
 		// Find best match
 		int result = int.MaxValue;
+
 		for (int i = 0; i <= searched.Length; ++i)
 		{
 			if (lookup[i, find.Length] < result)
@@ -247,6 +265,7 @@ public sealed class ApproximateMatcherParityTests
 				endIndex = i; // Insertions at the end are without cost
 			}
 		}
+
 		return result;
 	}
 }

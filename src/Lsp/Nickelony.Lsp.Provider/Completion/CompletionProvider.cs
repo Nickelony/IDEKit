@@ -4,8 +4,8 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Answers completion requests with the language server's <c>textDocument/completion</c> response, and gives each item that the server can
-/// complete the callback that resolves it on demand.
+/// Answers completion requests with the language server's <c>textDocument/completion</c> response, and gives each item that the server can complete
+/// the callback that resolves it on demand.
 /// </summary>
 /// <param name="pipeline">The pipeline that sends the document-scoped request.</param>
 /// <param name="resolver">The collaborator that creates the resolve callback of each listed item.</param>

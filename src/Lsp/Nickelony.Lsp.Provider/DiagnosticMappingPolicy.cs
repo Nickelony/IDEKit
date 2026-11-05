@@ -1,5 +1,5 @@
-using Nickelony.CodeKit.Text.Identifiers;
 using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Identifiers;
 
 namespace Nickelony.Lsp.Provider;
 

@@ -4,8 +4,8 @@ using System.Text.Json;
 namespace Nickelony.Lsp.Client.Tests;
 
 /// <summary>
-/// Covers that the progress parser spells a numeric token and a percentage with the invariant culture under cultures whose number formatting
-/// differs from it.
+/// Covers that the progress parser spells a numeric token and a percentage with the invariant culture under cultures whose number formatting differs
+/// from it.
 /// </summary>
 [TestClass]
 public sealed class ProgressParamsParserCultureTests

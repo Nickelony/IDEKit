@@ -20,13 +20,18 @@ internal static class CommandJson
 {
 	private static readonly JsonSerializerOptions s_options = CreateOptions();
 
-	private static readonly JsonSchemaExporterOptions s_schemaOptions = new() { TreatNullObliviousAsNonNullable = true, TransformSchemaNode = AddDescription };
+	private static readonly JsonSchemaExporterOptions s_schemaOptions = new()
+	{
+		TreatNullObliviousAsNonNullable = true,
+		TransformSchemaNode = AddDescription,
+	};
 
 	private static readonly JsonElement s_emptyObject = JsonDocument.Parse("{}").RootElement.Clone();
 
 	internal static JsonElement ToElement<TValue>(TValue value) => JsonSerializer.SerializeToElement(value, s_options);
 
-	internal static JsonElement CreateSchema(Type argumentsType) => JsonSerializer.SerializeToElement(s_options.GetJsonSchemaAsNode(argumentsType, s_schemaOptions));
+	internal static JsonElement CreateSchema(Type argumentsType) =>
+		JsonSerializer.SerializeToElement(s_options.GetJsonSchemaAsNode(argumentsType, s_schemaOptions));
 
 	/// <summary>Reads an answer into a type with the rules that wrote it.</summary>
 	internal static TValue? Read<TValue>(JsonElement element) => element.Deserialize<TValue>(s_options);
@@ -97,7 +102,7 @@ internal static class CommandJson
 			return schema;
 
 		// A member with a converter of its own reads as the boolean schema true, which holds no description, so the description becomes the schema.
-		JsonObject node = schema as JsonObject ?? new JsonObject();
+		JsonObject node = schema as JsonObject ?? [];
 
 		node["description"] = description.Description;
 
@@ -127,12 +132,14 @@ internal static class CommandJson
 		return field is null ? $"Invalid arguments: {message}" : $"Invalid argument '{field}': {message}";
 	}
 
-	private static string DescribeKind(JsonValueKind kind) =>
-		kind switch
+	private static string DescribeKind(JsonValueKind kind)
+	{
+		return kind switch
 		{
 			JsonValueKind.Array => "an array",
 			JsonValueKind.String => "a string",
 			JsonValueKind.Number => "a number",
 			_ => "a boolean",
 		};
+	}
 }

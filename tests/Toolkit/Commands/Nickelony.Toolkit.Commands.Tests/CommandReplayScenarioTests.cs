@@ -1,10 +1,10 @@
 namespace Nickelony.Toolkit.Commands.Tests;
 
 /// <summary>
-/// Records a session through <see cref="CommandRunner.Ran"/>, prints each request to its text form, parses it back and runs it against a fresh
-/// catalog. The replayed run has the same outcome, value and message. The exception of a failed run and the attachments of a run have no text
-/// form, so a replay builds its own: the test compares the type of the exception and the name and media type of each attachment, and not their
-/// identity or their bytes.
+/// Records a session through <see cref="CommandRunner.Ran"/>, prints each request to its text form, parses it back and runs
+/// it against a fresh catalog. The replayed run has the same outcome, value and message. The exception of a failed run and the attachments of a run
+/// have no text form, so a replay builds its own: the test compares the type of the exception and the name and media type of each attachment,
+/// and not their identity or their bytes.
 /// </summary>
 [TestClass]
 public sealed class CommandReplayScenarioTests
@@ -12,7 +12,6 @@ public sealed class CommandReplayScenarioTests
 	private sealed class Level
 	{
 		public IReadOnlyList<int> Selection { get; set; } = [];
-
 		public int CaptureSeed { get; init; }
 	}
 
@@ -23,29 +22,35 @@ public sealed class CommandReplayScenarioTests
 		CommandDescriptor rotate = TestCommands.Rotate(() => level.Selection);
 
 		return new CommandRunner(
-			new CommandCatalog(
-				[
-					rotate,
-					CommandDescriptor.Preset("rooms.rotateClockwise", rotate, new TestCommands.RotateRoomsArguments(-1)),
-					TestCommands.WithHandler("rooms.lock", (_, _, _) => throw new InvalidOperationException("The level is locked.")),
-					CommandDescriptor.Create<NoteArguments, NoteArguments>("notes.add", CommandKind.Action, (arguments, _, _) => Task.FromResult(arguments)),
-					CommandDescriptor.Create<int>(
-						"view.capture",
-						CommandKind.Query,
-						(context, _) =>
-						{
-							context.Attach("viewport.png", "image/png", new[] { (byte)level.CaptureSeed });
+			new CommandCatalog([
+				rotate,
+				CommandDescriptor.Preset("rooms.rotateClockwise", rotate, new TestCommands.RotateRoomsArguments(-1)),
+				TestCommands.WithHandler("rooms.lock", (_, _, _) => throw new InvalidOperationException("The level is locked.")),
 
-							return Task.FromResult(3);
-						}
-					),
-				]
-			)
+				CommandDescriptor.Create<NoteArguments, NoteArguments>(
+					"notes.add",
+					CommandKind.Action,
+					(arguments, _, _) => Task.FromResult(arguments)
+				),
+
+				CommandDescriptor.Create<int>(
+					"view.capture",
+					CommandKind.Query,
+
+					(context, _) =>
+					{
+						context.Attach("viewport.png", "image/png", new[] { (byte)level.CaptureSeed });
+						return Task.FromResult(3);
+					}
+				),
+			])
 		);
 	}
 
 	// The selection each request meets, because a command that falls back to the selection answers by it.
-	private static (IReadOnlyList<int> Selection, CommandRunRequest Request)[] Session() =>
+	private static (IReadOnlyList<int> Selection, CommandRunRequest Request)[] Session()
+	{
+		return
 		[
 			([4, 5], TestCommands.Request("rooms.rotate", """{"quarterTurns":1}""")),
 			([], TestCommands.Request("rooms.rotate", """{"quarterTurns":1}""")),
@@ -57,8 +62,17 @@ public sealed class CommandReplayScenarioTests
 			([1], TestCommands.Request("rooms.rotate", """{"quarterTurns":"x"}""")),
 			([1], TestCommands.Request("rooms.rotate", """{"quarterTurns":1,"room":[2]}""")),
 			([1], TestCommands.Request("view.capture")),
-			([1], CommandRunRequest.Create("notes.add", new NoteArguments("line1\nline2 \"quoted\" and  spaces\tPoki" + (char)0xF3 + "j " + (char)0x2028 + " {\"x\":[1,2]}"))),
+
+			(
+				[1],
+
+				CommandRunRequest.Create(
+					"notes.add",
+					new NoteArguments("line1\nline2 \"quoted\" and  spaces\tPoki" + (char)0xF3 + "j " + (char)0x2028 + " {\"x\":[1,2]}")
+				)
+			),
 		];
+	}
 
 	[TestMethod]
 	public async Task ARecordedSession_ReplaysFromItsTextFormToTheSameResults()
@@ -70,7 +84,6 @@ public sealed class CommandReplayScenarioTests
 		foreach ((IReadOnlyList<int> selection, CommandRunRequest request) in Session())
 		{
 			original.Selection = selection;
-
 			await recorder.RunAsync(request);
 		}
 
@@ -100,7 +113,11 @@ public sealed class CommandReplayScenarioTests
 		}
 
 		Assert.HasCount(session.Length, replayed.Entries);
-		Assert.AreSequenceEqual(recorded.Entries.Select(entry => entry.Request.ToString()), replayed.Entries.Select(entry => entry.Request.ToString()));
+
+		Assert.AreSequenceEqual(
+			recorded.Entries.Select(entry => entry.Request.ToString()),
+			replayed.Entries.Select(entry => entry.Request.ToString())
+		);
 	}
 
 	[TestMethod]
@@ -113,22 +130,30 @@ public sealed class CommandReplayScenarioTests
 		foreach ((IReadOnlyList<int> selection, CommandRunRequest request) in Session())
 		{
 			level.Selection = selection;
-
 			await runner.RunAsync(request);
 		}
 
 		HashSet<CommandRunOutcome> seen = [.. log.Entries.Select(entry => entry.Result.Outcome)];
 
 		Assert.IsTrue(
-			seen.SetEquals([CommandRunOutcome.Completed, CommandRunOutcome.Unavailable, CommandRunOutcome.NotFound, CommandRunOutcome.InvalidArguments, CommandRunOutcome.Failed]),
+			seen.SetEquals([
+				CommandRunOutcome.Completed,
+				CommandRunOutcome.Unavailable,
+				CommandRunOutcome.NotFound,
+				CommandRunOutcome.InvalidArguments,
+				CommandRunOutcome.Failed,
+			]),
+
 			"The session must replay a completed, an unavailable, a missing, an invalid and a failed run."
 		);
 	}
+
 	[TestMethod]
 	public async Task AReplayRebuildsTheExceptionAndTheAttachmentsInsteadOfCopyingThem()
 	{
 		var original = new Level { CaptureSeed = 7 };
 		var fresh = new Level { CaptureSeed = 99 };
+
 		CommandRunner recorder = CreateRunner(original);
 		CommandRunner replayer = CreateRunner(fresh);
 
@@ -157,7 +182,6 @@ public sealed class CommandReplayScenarioTests
 		foreach ((IReadOnlyList<int> selection, CommandRunRequest request) in Session())
 		{
 			original.Selection = selection;
-
 			await recorder.RunAsync(request);
 		}
 

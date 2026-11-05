@@ -46,6 +46,7 @@ public sealed partial class ProviderContextTests
 	public async Task Observe_CanceledTask_IsSilent()
 	{
 		using var logger = new RecordingLogger(LogLevel.Trace);
+
 		var canceledTask = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var sentinelTask = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -70,6 +71,7 @@ public sealed partial class ProviderContextTests
 	public async Task Observe_DisposedTask_IsSilent()
 	{
 		using var logger = new RecordingLogger(LogLevel.Trace);
+
 		var disposedTask = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var sentinelTask = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -116,6 +118,7 @@ public sealed partial class ProviderContextTests
 	public async Task Observe_SuccessfulTask_IsSilent()
 	{
 		using var logger = new RecordingLogger(LogLevel.Trace);
+
 		var successfulTask = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var sentinelTask = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 

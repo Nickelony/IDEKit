@@ -3,8 +3,8 @@ using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Diagnostics;
-using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Diagnostics;
 using Pen = System.Windows.Media.Pen;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
@@ -104,6 +104,7 @@ public sealed class DiagnosticsRendererTests : DiagnosticsRendererTestsBase
 
 		var pen = new Pen(brush, 1.5);
 		pen.Freeze();
+
 		return pen;
 	}
 

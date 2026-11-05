@@ -204,6 +204,7 @@ public sealed class BookmarkSidecarStoreTests
 	public void TryRename_MovesTheSidecarWithTheDocument()
 	{
 		using var directory = new TemporaryDirectory("bookmark-sidecar-");
+
 		string oldPath = directory.GetFilePath("script.lua");
 		string newPath = directory.GetFilePath("renamed.lua");
 
@@ -223,6 +224,7 @@ public sealed class BookmarkSidecarStoreTests
 	public void TryRename_WhenNothingIsStoredForTheOldDocument_ClearsWhatTheNewOneHeld()
 	{
 		using var directory = new TemporaryDirectory("bookmark-sidecar-");
+
 		string oldPath = directory.GetFilePath("script.lua");
 		string newPath = directory.GetFilePath("renamed.lua");
 
@@ -241,10 +243,12 @@ public sealed class BookmarkSidecarStoreTests
 	public void TryRename_WhenTheNewDocumentHoldsNumbers_ReplacesThemWithTheOldOnes()
 	{
 		using var directory = new TemporaryDirectory("bookmark-sidecar-");
+
 		string oldPath = directory.GetFilePath("script.lua");
 		string newPath = directory.GetFilePath("renamed.lua");
 
 		var store = new BookmarkSidecarStore(Extension);
+
 		store.TrySave(oldPath, [1]);
 		store.TrySave(newPath, [8, 9]);
 

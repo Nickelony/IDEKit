@@ -1,9 +1,9 @@
-using Nickelony.CodeKit.Text.Diagnostics;
-using Nickelony.CodeKit.Text;
-using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
+using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Diagnostics;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
@@ -303,7 +303,7 @@ public sealed partial class HoverControllerTests
 		HoverControllerHooks hooks = CreateHooks();
 		IUiDispatcher dispatcher = host.Dispatcher;
 
-		Exception? failure = CaptureOffThreadFailure(() => new HoverController(pointerSource, provider, hooks, dispatcher));
+		Exception? failure = CaptureOffThreadFailure(() => _ = new HoverController(pointerSource, provider, hooks, dispatcher));
 
 		Assert.IsInstanceOfType<InvalidOperationException>(failure);
 		Assert.AreEqual(0, host.PointerSource.DisposeCount);

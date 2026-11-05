@@ -61,8 +61,8 @@ public sealed record ProcessRunnerOptions
 	/// at most the bound, and output of exactly the bound length is not truncated.
 	/// </para>
 	/// <para>
-	/// A capture at the default holds about 20 MB of text per stream, and about twice that while the run builds its result, so a host that
-	/// wants less memory sets a smaller bound, and a host that runs a tool with larger output and needs all of it sets <see langword="null"/>.
+	/// A capture at the default holds about 20 MB of text per stream, and about twice that while the run builds its result, so a host
+	/// that wants less memory sets a smaller bound, and a host that runs a tool with larger output and needs all of it sets <see langword="null"/>.
 	/// Zero captures nothing and reports any output as truncated.
 	/// </para>
 	/// </remarks>

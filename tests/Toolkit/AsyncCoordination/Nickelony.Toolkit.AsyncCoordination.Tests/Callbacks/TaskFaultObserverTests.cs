@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.AsyncCoordination.Tests;
 
 /// <summary>
-/// Pins the observation of a task nobody awaits: only a fault is reported, a cancellation is not, several faults arrive as one aggregate, and
-/// a throwing reporter neither escapes nor faults the returned task.
+/// Pins the observation of a task nobody awaits: only a fault is reported, a cancellation is not, several faults arrive as one aggregate,
+/// and a throwing reporter neither escapes nor faults the returned task.
 /// </summary>
 [TestClass]
 public sealed class TaskFaultObserverTests
@@ -23,13 +23,18 @@ public sealed class TaskFaultObserverTests
 	{
 		var first = new InvalidOperationException("first");
 		var second = new ArgumentException("second");
+
 		List<Exception> reported = [];
 
 		await TaskFaultObserver.ObserveAsync(Task.WhenAll(Task.FromException(first), Task.FromException(second)), reported.Add).ConfigureAwait(false);
 
 		AggregateException aggregate = Assert.IsInstanceOfType<AggregateException>(Assert.ContainsSingle(reported));
 
-		CollectionAssert.AreEquivalent(new Exception[] { first, second }, aggregate.InnerExceptions.ToArray());
+		Assert.AreSequenceEqual(
+			[first, second],
+			aggregate.InnerExceptions.ToArray(),
+			SequenceOrder.InAnyOrder
+		);
 	}
 
 	[TestMethod]
@@ -83,7 +88,10 @@ public sealed class TaskFaultObserverTests
 	[TestMethod]
 	public async Task ObserveAsync_ThrowingReporter_IsContainedAndTheReturnedTaskDoesNotFault()
 	{
-		Task observation = TaskFaultObserver.ObserveAsync(Task.FromException(new InvalidOperationException("boom")), _ => throw new FormatException("reporter"));
+		Task observation = TaskFaultObserver.ObserveAsync(
+			Task.FromException(new InvalidOperationException("boom")),
+			_ => throw new FormatException("reporter")
+		);
 
 		await observation.ConfigureAwait(false);
 
@@ -101,7 +109,6 @@ public sealed class TaskFaultObserverTests
 	public void GetFault_TaskWithOneFault_IsThatException()
 	{
 		var failure = new InvalidOperationException("boom");
-
 		Assert.AreSame(failure, TaskFaultObserver.GetFault(Task.FromException(failure)));
 	}
 
@@ -126,7 +133,11 @@ public sealed class TaskFaultObserverTests
 			TaskFaultObserver.GetFault(Task.WhenAll(Task.FromException(first), Task.FromException(second)))
 		);
 
-		CollectionAssert.AreEquivalent(new Exception[] { first, second }, aggregate.InnerExceptions.ToArray());
+		Assert.AreSequenceEqual(
+			[first, second],
+			aggregate.InnerExceptions.ToArray(),
+			SequenceOrder.InAnyOrder
+		);
 	}
 
 	[TestMethod]
@@ -141,7 +152,6 @@ public sealed class TaskFaultObserverTests
 	public void GetFault_TaskFaultedWithACancellation_StillGivesTheException()
 	{
 		var cancellation = new OperationCanceledException();
-
 		Assert.AreSame(cancellation, TaskFaultObserver.GetFault(Task.FromException(cancellation)));
 	}
 

@@ -72,7 +72,10 @@ public sealed class TypeFileGuardTests
 			[
 				.. file
 					.Root.DescendantNodes()
-					.Where(node => node is BaseTypeDeclarationSyntax or DelegateDeclarationSyntax && node.Parent is BaseNamespaceDeclarationSyntax or CompilationUnitSyntax)
+					.Where(node =>
+						node is BaseTypeDeclarationSyntax or DelegateDeclarationSyntax
+						&& node.Parent is BaseNamespaceDeclarationSyntax or CompilationUnitSyntax
+					)
 					.Select(Describe),
 			];
 		}
@@ -81,7 +84,11 @@ public sealed class TypeFileGuardTests
 
 		List<string> violations = [];
 
-		foreach ((string path, IReadOnlyList<TopLevelType> types) in files.Where(pair => pair.Value.Count > 1).OrderBy(pair => pair.Key, StringComparer.Ordinal))
+		foreach (
+			(string path, IReadOnlyList<TopLevelType> types) in files
+				.Where(pair => pair.Value.Count > 1)
+				.OrderBy(pair => pair.Key, StringComparer.Ordinal)
+		)
 		{
 			if (IsWireGroup(path, types) || IsHierarchy(types) || IsNamedAfterOneStem(path, types) || s_groupFiles.Allows(path))
 				continue;
@@ -100,9 +107,11 @@ public sealed class TypeFileGuardTests
 	}
 
 	// A record of the wire model with the records of its nested JSON objects, a request and its response.
-	private static bool IsWireGroup(string path, IReadOnlyList<TopLevelType> types) =>
-		path.StartsWith(ProtocolFolder, StringComparison.Ordinal)
-		&& types.All(type => s_wireSuffixes.Any(suffix => type.Name.EndsWith(suffix, StringComparison.Ordinal)));
+	private static bool IsWireGroup(string path, IReadOnlyList<TopLevelType> types)
+	{
+		return path.StartsWith(ProtocolFolder, StringComparison.Ordinal)
+			&& types.All(type => s_wireSuffixes.Any(suffix => type.Name.EndsWith(suffix, StringComparison.Ordinal)));
+	}
 
 	// A closed hierarchy: each type after the first derives from a type of the file, and an enum describes a member of one of them.
 	private static bool IsHierarchy(IReadOnlyList<TopLevelType> types)
@@ -118,7 +127,6 @@ public sealed class TypeFileGuardTests
 	private static bool IsNamedAfterOneStem(string path, IReadOnlyList<TopLevelType> types)
 	{
 		string stem = CommonWordPrefix([.. types.Select(type => type.Name)]);
-
 		return stem.Count(char.IsUpper) >= 2 && Path.GetFileNameWithoutExtension(path).StartsWith(stem, StringComparison.Ordinal);
 	}
 

@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
+using Nickelony.Testing;
 using Nickelony.Toolkit.KeyBindings.OverrideEntries;
 using Nickelony.Toolkit.KeyBindings.Testing;
-using Nickelony.Testing;
 using static Nickelony.Toolkit.KeyBindings.Testing.KeyBindingTestHelpers;
 
 namespace Nickelony.Toolkit.KeyBindings.Tests;
@@ -24,12 +24,7 @@ public sealed class KeyBindingStateScenarioTests
 		return new KeyBindingCatalog([
 			new KeyBindingDescriptor(TestCommand.Undo, KeyBindingRemappingPolicy.Remappable, Ctrl(KeyCode.K)),
 			new KeyBindingDescriptor(TestCommand.Find, KeyBindingRemappingPolicy.Remappable, Ctrl(KeyCode.F)),
-
-			new KeyBindingDescriptor(
-				TestCommand.Build,
-				KeyBindingRemappingPolicy.Remappable,
-				new KeyStroke(KeyCode.F9, KeyModifiers.None)
-			),
+			new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.F9, KeyModifiers.None)),
 		]);
 	}
 
@@ -126,12 +121,7 @@ public sealed class KeyBindingStateScenarioTests
 	public void Reset_RestoringADefaultAPreservedEntryClaims_ReturnsConflictWithoutWriting()
 	{
 		var catalog = new KeyBindingCatalog([
-			new KeyBindingDescriptor(
-				TestCommand.Save,
-				KeyBindingRemappingPolicy.Remappable,
-				new KeyChord(Ctrl(KeyCode.K), Ctrl(KeyCode.S))
-			),
-
+			new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable, new KeyChord(Ctrl(KeyCode.K), Ctrl(KeyCode.S))),
 			new KeyBindingDescriptor(TestCommand.Find, KeyBindingRemappingPolicy.Remappable, Ctrl(KeyCode.F)),
 		]);
 
@@ -180,12 +170,7 @@ public sealed class KeyBindingStateScenarioTests
 	public void ResetAll_RestoringADefaultAPreservedEntryClaims_ReturnsConflictWithoutWriting()
 	{
 		var catalog = new KeyBindingCatalog([
-			new KeyBindingDescriptor(
-				TestCommand.Save,
-				KeyBindingRemappingPolicy.Remappable,
-				new KeyChord(Ctrl(KeyCode.K), Ctrl(KeyCode.S))
-			),
-
+			new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable, new KeyChord(Ctrl(KeyCode.K), Ctrl(KeyCode.S))),
 			new KeyBindingDescriptor(TestCommand.Find, KeyBindingRemappingPolicy.Remappable, Ctrl(KeyCode.F)),
 		]);
 
@@ -231,12 +216,7 @@ public sealed class KeyBindingStateScenarioTests
 	public void Apply_UnrelatedMutation_IsNotBlockedByAnAlreadyLoadedPreservedEntryCollision()
 	{
 		var catalog = new KeyBindingCatalog([
-			new KeyBindingDescriptor(
-				TestCommand.Save,
-				KeyBindingRemappingPolicy.Remappable,
-				new KeyChord(Ctrl(KeyCode.K), Ctrl(KeyCode.S))
-			),
-
+			new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable, new KeyChord(Ctrl(KeyCode.K), Ctrl(KeyCode.S))),
 			new KeyBindingDescriptor(TestCommand.Find, KeyBindingRemappingPolicy.Remappable, Ctrl(KeyCode.F)),
 		]);
 
@@ -268,12 +248,7 @@ public sealed class KeyBindingStateScenarioTests
 	{
 		var catalog = new KeyBindingCatalog([
 			new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable, Ctrl(KeyCode.S)),
-
-			new KeyBindingDescriptor(
-				TestCommand.Exit,
-				KeyBindingRemappingPolicy.HostReserved,
-				new KeyStroke(KeyCode.F4, KeyModifiers.Alt)
-			),
+			new KeyBindingDescriptor(TestCommand.Exit, KeyBindingRemappingPolicy.HostReserved, new KeyStroke(KeyCode.F4, KeyModifiers.Alt)),
 		]);
 
 		KeyBindingOverrides overrides = CreateOverrides(nameof(TestCommand.Save), ("F4", (int)KeyModifiers.Alt));
@@ -301,11 +276,7 @@ public sealed class KeyBindingStateScenarioTests
 	{
 		var catalog = new KeyBindingCatalog([
 			new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable, Ctrl(KeyCode.S)),
-
-			new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, Ctrl(KeyCode.K))
-			{
-				Context = GeometryContext,
-			},
+			new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, Ctrl(KeyCode.K)) { Context = GeometryContext },
 		]);
 
 		KeyBindingOverrides overrides = CreateOverrides(nameof(TestCommand.Save), ("K", (int)KeyModifiers.Control));
@@ -336,10 +307,7 @@ public sealed class KeyBindingStateScenarioTests
 	{
 		var logger = new RecordingLogger();
 
-		KeyBindingService service = CreateService(
-			CreateOverrides(nameof(TestCommand.Save), ("nope", (int)KeyModifiers.Control)),
-			logger: logger
-		);
+		KeyBindingService service = CreateService(CreateOverrides(nameof(TestCommand.Save), ("nope", (int)KeyModifiers.Control)), logger: logger);
 
 		// The invalid key name is reported with the command and the name, and the entry that none of its bindings survived falls back to the defaults.
 		WarningLogTestHelpers.AssertSingleWarning(logger, 4003, nameof(TestCommand.Save), "nope");

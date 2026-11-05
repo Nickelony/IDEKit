@@ -1,7 +1,7 @@
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.Testing;
+using Nickelony.CodeKit.Text;
 using static Nickelony.CodeKit.LanguageFeatures.Controllers.Tests.DefinitionTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;

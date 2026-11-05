@@ -86,7 +86,15 @@ internal sealed class SampleServerSet : IAsyncDisposable
 	internal async Task StartAsync(SampleServerOptions options)
 	{
 		if (options.LuaServerPath is { } luaServerPath)
-			_luaServer = await StartLuaServerAsync(_files, serverPath: luaServerPath, _logger, hooks: CreateServerHooks("Lua"), report: ReportFromAnyThread);
+		{
+			_luaServer = await StartLuaServerAsync(
+				files: _files,
+				serverPath: luaServerPath,
+				logger: _logger,
+				hooks: CreateServerHooks("Lua"),
+				report: ReportFromAnyThread
+			);
+		}
 
 		if (options.RoslynServerPath is { } roslynServerPath)
 			StartRoslyn(roslynServerPath);
@@ -104,7 +112,7 @@ internal sealed class SampleServerSet : IAsyncDisposable
 	{
 		ILanguageServerFeatureProvider? server = serverPath is null
 			? null
-			: await StartLuaServerAsync(_files, serverPath, logger: _logger, hooks: CreateServerHooks("Lua"), report: ReportFromAnyThread);
+			: await StartLuaServerAsync(files: _files, serverPath, logger: _logger, hooks: CreateServerHooks("Lua"), report: ReportFromAnyThread);
 
 		ILanguageServerFeatureProvider? previous = _luaServer;
 
@@ -150,14 +158,18 @@ internal sealed class SampleServerSet : IAsyncDisposable
 
 		if (SampleProjectDiagnostics.Covers(path))
 		{
-			SampleLanguageFeatures own = SampleFiles.KindOf(path) == SampleDocumentKind.Markdown ? SampleLanguageFeatures.CreateMarkdown() : SampleLanguageFeatures.None;
+			SampleLanguageFeatures own =
+				SampleFiles.KindOf(path) == SampleDocumentKind.Markdown ? SampleLanguageFeatures.CreateMarkdown() : SampleLanguageFeatures.None;
 
 			return own with { DiagnosticsSource = _projectDiagnostics.Source };
 		}
 
 		return SampleFiles.KindOf(path) switch
 		{
-			SampleDocumentKind.Lua => _luaServer is { } lua ? SampleLanguageFeatures.FromServer(lua) : SampleLanguageFeatures.CreateLua(CaptureOpenLuaDocuments),
+			SampleDocumentKind.Lua => _luaServer is { } lua
+				? SampleLanguageFeatures.FromServer(lua)
+				: SampleLanguageFeatures.CreateLua(CaptureOpenLuaDocuments),
+
 			SampleDocumentKind.CSharp when _cSharpServer is { } cSharp => SampleLanguageFeatures.FromServer(cSharp),
 			SampleDocumentKind.VisualBasic when _visualBasicServer is { } visualBasic => SampleLanguageFeatures.FromServer(visualBasic),
 			_ => SampleLanguageFeatures.None,
@@ -213,7 +225,7 @@ internal sealed class SampleServerSet : IAsyncDisposable
 	private void StartRoslyn(string serverPath)
 	{
 		_cSharpServer = SampleLanguageServers.CreateRoslyn(
-			_files,
+			files: _files,
 			executablePath: serverPath,
 			language: RoslynLanguage.CSharp,
 			logger: _logger,
@@ -225,7 +237,7 @@ internal sealed class SampleServerSet : IAsyncDisposable
 		if (SampleServerOptions.ServesVisualBasic(serverPath))
 		{
 			_visualBasicServer = SampleLanguageServers.CreateRoslyn(
-				_files,
+				files: _files,
 				executablePath: serverPath,
 				language: RoslynLanguage.VisualBasic,
 				logger: _logger,
@@ -273,13 +285,16 @@ internal sealed class SampleServerSet : IAsyncDisposable
 	}
 
 	// A rename reaches every Lua tab, and a split shows one document twice. A request runs on the UI thread, where an editor allows its text.
-	private IReadOnlyList<(string DocumentId, string Text)> CaptureOpenLuaDocuments() =>
+	private IReadOnlyList<(string DocumentId, string Text)> CaptureOpenLuaDocuments()
+	{
+		return
 		[
 			.. _panes
 				.Where(pane => pane.Session.Kind == SampleDocumentKind.Lua)
 				.DistinctBy(pane => pane.FilePath, SampleDocuments.PathComparer)
-				.Select(pane => (DocumentId: pane.FilePath, Text: pane.Editor.Text)),
+				.Select(pane => (DocumentId: pane.FilePath, pane.Editor.Text)),
 		];
+	}
 
 	private void ReportFromAnyThread(string message) => _dispatcher.Post(() => _statusBar.Report(message));
 

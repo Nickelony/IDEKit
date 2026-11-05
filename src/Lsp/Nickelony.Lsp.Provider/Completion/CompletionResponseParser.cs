@@ -1,8 +1,8 @@
 using System.Text.Json;
-using Nickelony.CodeKit.Text.Validation;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Markup;
+using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Validation;
 
 namespace Nickelony.Lsp.Provider;
 
@@ -262,5 +262,6 @@ internal static class CompletionResponseParser
 
 	private static string? BuildDetail(Protocol.CompletionItemPayload itemPayload) => OptionalTextNormalizer.Normalize(itemPayload.Detail);
 
-	private static MarkupContent? BuildDescription(Protocol.CompletionItemPayload itemPayload) => MarkupContentParser.Parse(itemPayload.Documentation);
+	private static MarkupContent? BuildDescription(Protocol.CompletionItemPayload itemPayload) =>
+		MarkupContentParser.Parse(itemPayload.Documentation);
 }

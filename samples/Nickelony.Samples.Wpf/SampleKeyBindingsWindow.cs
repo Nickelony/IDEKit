@@ -71,6 +71,7 @@ internal sealed class SampleKeyBindingsWindow : Window
 
 		workbench.Commands.KeyBindings.BindingsChanged += HandleBindingsChanged;
 		Closed += (_, _) => workbench.Commands.KeyBindings.BindingsChanged -= HandleBindingsChanged;
+
 		ShowCommands();
 	}
 

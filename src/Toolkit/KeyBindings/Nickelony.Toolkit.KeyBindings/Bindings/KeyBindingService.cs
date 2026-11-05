@@ -9,9 +9,9 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// <summary>Runtime key binding service: the default <see cref="IKeyBindingService"/> implementation.</summary>
 /// <remarks>
 /// <para>
-/// The contract lives on <see cref="IKeyBindingService"/>. This implementation owns the runtime state; an internal builder constructs
-/// the maps and an internal detector analyzes proposals. The overrides store is read once, in the constructor, and each committed mutation persists
-/// a snapshot before it publishes the rebuilt maps.
+/// The contract lives on <see cref="IKeyBindingService"/>. This implementation owns the runtime state; an internal builder constructs the maps
+/// and an internal detector analyzes proposals. The overrides store is read once, in the constructor, and each committed mutation persists a snapshot
+/// before it publishes the rebuilt maps.
 /// </para>
 /// </remarks>
 public sealed partial class KeyBindingService : IKeyBindingService
@@ -152,7 +152,6 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	public IReadOnlyList<KeyChord> GetBindings(string commandId)
 	{
 		ArgumentNullException.ThrowIfNull(commandId);
-
 		return _published.BindingsByCommand.TryGetValue(commandId, out IReadOnlyList<KeyChord>? bindings) ? bindings : [];
 	}
 
@@ -185,6 +184,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	{
 		ArgumentNullException.ThrowIfNull(commandId);
 		ArgumentNullException.ThrowIfNull(bindings);
+
 		ValidateProposal(bindings, conflictPolicy);
 
 		KeyBindingOverrides? candidate = PlanApply(commandId, bindings, conflictPolicy, outcome: out KeyBindingOutcome planOutcome);
@@ -209,6 +209,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	{
 		ArgumentNullException.ThrowIfNull(commandId);
 		ArgumentNullException.ThrowIfNull(bindings);
+
 		ValidateProposal(bindings, conflictPolicy);
 
 		KeyBindingOverrides? candidate = PlanApply(commandId, bindings, conflictPolicy, outcome: out KeyBindingOutcome planOutcome);
@@ -422,11 +423,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	/// A failure a mutation can reach through its own effect on another command is returned as an outcome; a duplicate entry is the one failure
 	/// no operation can produce, so it throws. A claim the candidate introduces must also not collide with a preserved override entry.
 	/// </remarks>
-	private bool TryAnalyzeCandidate(
-		KeyBindingOverrides candidate,
-		[NotNullWhen(true)] out PublishedSnapshot? maps,
-		out KeyBindingOutcome outcome
-	)
+	private bool TryAnalyzeCandidate(KeyBindingOverrides candidate, [NotNullWhen(true)] out PublishedSnapshot? maps, out KeyBindingOutcome outcome)
 	{
 		maps = null;
 		outcome = KeyBindingOutcome.Succeeded;

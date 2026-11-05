@@ -14,7 +14,7 @@ using SharedControl = System.Windows.FrameworkElement;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>The renderer scenarios that run identically across the editor bindings, declared once over the hooks below.</summary>
 /// <remarks>

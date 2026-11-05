@@ -35,7 +35,7 @@ internal static class CompletionSnippetBuilder
 			return null;
 
 		// A mirror may come before its replaceable element, so every replaceable element exists before the first mirror is emitted.
-		Dictionary<int, SnippetReplaceableTextElement> replaceables = plan
+		var replaceables = plan
 			.Elements.OfType<CompletionSnippetReplaceablePlan>()
 			.ToDictionary(
 				static replaceable => replaceable.TabstopIndex,

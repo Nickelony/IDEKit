@@ -20,6 +20,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		{
 			(
 				"OpenAsync",
+
 				async (host, _) =>
 					(await host.Coordinator.OpenAsync(await UntrackedFileAsync(host), s_openOptions, canceled)).Outcome
 					== DocumentViewCoordinatorOpenOutcome.Canceled
@@ -27,19 +28,21 @@ public sealed partial class DocumentViewCoordinatorTests
 
 			(
 				"OpenWithViewAsync",
+
 				async (host, _) =>
 					(
 						await host.Coordinator.OpenWithViewAsync(
-							await UntrackedFileAsync(host),
-							s_openOptions,
-							new FakeCoordinatorView(host, "second"),
-							canceled
+							filePath: await UntrackedFileAsync(host),
+							options: s_openOptions,
+							view: new FakeCoordinatorView(host, "second"),
+							cancellationToken: canceled
 						)
 					).Outcome == DocumentViewCoordinatorOpenOutcome.Canceled
 			),
 
 			(
 				"DiscardAsync",
+
 				async (host, snapshot) =>
 					(await host.Coordinator.DiscardAsync(new DocumentDiscardRequest(snapshot.Identity), canceled)).StoreResult.Outcome
 					== DocumentMutationOutcome.Canceled
@@ -47,42 +50,51 @@ public sealed partial class DocumentViewCoordinatorTests
 
 			(
 				"ReplaceAsync",
+
 				async (host, snapshot) =>
 					(await host.Coordinator.ReplaceAsync(ReplaceRequest(snapshot), canceled)).StoreResult?.Outcome == DocumentMutationOutcome.Canceled
 			),
 
 			(
 				"RenameAsync",
+
 				async (host, snapshot) =>
 					(
 						await host.Coordinator.RenameAsync(
 							new DocumentRenameRequest(snapshot.Identity, snapshot.OnDiskStamp, Path.Combine(host.DirectoryPath, "renamed.txt")),
 							canceled
 						)
-					).StoreResult.Outcome == DocumentRenameOutcome.Canceled
+					)
+						.StoreResult
+						.Outcome == DocumentRenameOutcome.Canceled
 			),
 
 			(
 				"SaveAsAsync",
+
 				async (host, snapshot) =>
 					(
 						await host.Coordinator.SaveAsAsync(
 							new DocumentSaveAsRequest(snapshot.Identity, snapshot.OnDiskStamp, Path.Combine(host.DirectoryPath, "saved.txt")),
 							canceled
 						)
-					).StoreResult.Outcome == DocumentSaveAsOutcome.Canceled
+					)
+						.StoreResult
+						.Outcome == DocumentSaveAsOutcome.Canceled
 			),
 
 			(
 				"DeleteAsync",
+
 				async (host, snapshot) =>
-					(
-						await host.Coordinator.DeleteAsync(new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp), canceled)
-					).StoreResult?.Outcome == DocumentDeleteOutcome.Canceled
+					(await host.Coordinator.DeleteAsync(new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp), canceled))
+						.StoreResult
+						?.Outcome == DocumentDeleteOutcome.Canceled
 			),
 
 			(
 				"RenameDirectoryAsync",
+
 				async (host, _) =>
 					(
 						await host.Coordinator.RenameDirectoryAsync(
@@ -93,22 +105,28 @@ public sealed partial class DocumentViewCoordinatorTests
 
 							canceled
 						)
-					).StoreResult?.Outcome == DocumentDirectoryRenameOutcome.Canceled
+					)
+						.StoreResult
+						?.Outcome == DocumentDirectoryRenameOutcome.Canceled
 			),
 
 			(
 				"DeleteDirectoryAsync",
+
 				async (host, _) =>
 					(
 						await host.Coordinator.DeleteDirectoryAsync(
 							new DocumentDirectoryDeleteRequest(Path.Combine(host.DirectoryPath, missingDirectory)),
 							canceled
 						)
-					).StoreResult?.Outcome == DocumentDirectoryDeleteOutcome.Canceled
+					)
+						.StoreResult
+						?.Outcome == DocumentDirectoryDeleteOutcome.Canceled
 			),
 
 			(
 				"ReleaseAsync",
+
 				async (host, snapshot) =>
 					(await host.Coordinator.ReleaseAsync(new DocumentReleaseRequest(snapshot.Identity), canceled)).StoreResult?.Outcome
 					== DocumentReleaseOutcome.Canceled
@@ -116,14 +134,16 @@ public sealed partial class DocumentViewCoordinatorTests
 
 			(
 				"CommitAsync",
+
 				async (host, snapshot) =>
-					(
-						await host.Coordinator.CommitAsync(new DocumentCommitRequest(snapshot.Identity, snapshot.OnDiskStamp), canceled)
-					).StoreResult?.Outcome == DocumentCommitOutcome.Canceled
+					(await host.Coordinator.CommitAsync(new DocumentCommitRequest(snapshot.Identity, snapshot.OnDiskStamp), canceled))
+						.StoreResult
+						?.Outcome == DocumentCommitOutcome.Canceled
 			),
 
 			(
 				"ReloadAsync",
+
 				async (host, snapshot) =>
 					(await host.Coordinator.ReloadAsync(new DocumentReloadRequest(snapshot.Identity), canceled)).StoreResult?.Outcome
 					== DocumentReloadOutcome.Canceled
@@ -131,17 +151,26 @@ public sealed partial class DocumentViewCoordinatorTests
 
 			(
 				"ResolveExternalConflictAsync",
+
 				async (host, snapshot) =>
 					(
 						await host.Coordinator.ResolveExternalConflictAsync(
-							new DocumentConflictResolutionRequest(snapshot.Identity, snapshot.OnDiskStamp, DocumentConflictResolutionMode.ResolveWithDisk),
+							new DocumentConflictResolutionRequest(
+								snapshot.Identity,
+								snapshot.OnDiskStamp,
+								DocumentConflictResolutionMode.ResolveWithDisk
+							),
+
 							canceled
 						)
-					).StoreResult?.Outcome == DocumentConflictResolutionOutcome.Canceled
+					)
+						.StoreResult
+						?.Outcome == DocumentConflictResolutionOutcome.Canceled
 			),
 
 			(
 				"PublishPendingEditsAsync",
+
 				async (host, _) =>
 					(await host.Coordinator.PublishPendingEditsAsync(host.DocumentPath, canceled)).ViewSynchronization.Outcome
 					== DocumentViewSynchronizationOutcome.Canceled

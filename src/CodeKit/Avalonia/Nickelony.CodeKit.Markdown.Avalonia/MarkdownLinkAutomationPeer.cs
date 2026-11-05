@@ -9,8 +9,8 @@ namespace Nickelony.CodeKit.Markdown.Avalonia;
 
 /// <summary>Exposes a rendered hyperlink to assistive technology as a hyperlink named by its text, which a client invokes to open it.</summary>
 /// <remarks>
-/// The role and the name do not depend on the target: a link whose target the renderer cannot open is still announced as a hyperlink, and
-/// invoking it does nothing, as activating it with the pointer or the keyboard does nothing.
+/// The role and the name do not depend on the target: a link whose target the renderer cannot open is still announced as a hyperlink,
+/// and invoking it does nothing, as activating it with the pointer or the keyboard does nothing.
 /// </remarks>
 internal sealed class MarkdownLinkAutomationPeer(MarkdownLinkElement owner) : TextBlockAutomationPeer(owner), IInvokeProvider
 {

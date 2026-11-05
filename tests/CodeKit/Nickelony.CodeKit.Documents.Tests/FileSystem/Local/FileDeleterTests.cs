@@ -73,11 +73,7 @@ public sealed class FileDeleterTests
 	{
 		using var temp = new TemporaryDirectory();
 
-		FileDeleteResult result = await new FileDeleter(Primitives()).DeleteAsync(
-			temp.Path,
-			FileStamp.Directory,
-			TestContext.CancellationToken
-		);
+		FileDeleteResult result = await new FileDeleter(Primitives()).DeleteAsync(temp.Path, FileStamp.Directory, TestContext.CancellationToken);
 
 		Assert.AreEqual(FileDeleteOutcome.DeleteFailed, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.IsDirectory, result.Failure!.Code);

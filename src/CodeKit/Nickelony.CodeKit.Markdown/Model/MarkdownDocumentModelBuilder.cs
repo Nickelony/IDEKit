@@ -19,8 +19,8 @@ namespace Nickelony.CodeKit.Markdown.Model;
 /// <summary>Parses Markdown and walks the Markdig AST into the engine-neutral <see cref="MarkdownDocumentModel"/>.</summary>
 /// <remarks>
 /// The pipeline is deliberately narrow so unsupported Markdig constructs render as literal text instead of an approximation with the wrong style.
-/// Raw HTML is shown literally rather than interpreted. A footnote definition becomes an item of the ordered list that follows a thematic break at the end
-/// of the document, and a footnote reference becomes a <see cref="MarkdownFootnoteReference"/>.
+/// Raw HTML is shown literally rather than interpreted. A footnote definition becomes an item of the ordered list that follows a thematic break
+/// at the end of the document, and a footnote reference becomes a <see cref="MarkdownFootnoteReference"/>.
 /// </remarks>
 public static class MarkdownDocumentModelBuilder
 {
@@ -65,12 +65,10 @@ public static class MarkdownDocumentModelBuilder
 			ListBlock listBlock => BuildList(listBlock, markdown, supportedSchemes),
 			ThematicBreakBlock => new MarkdownThematicBreak(),
 			MarkdigTable tableBlock => BuildTable(tableBlock, markdown, supportedSchemes),
-
 			// Raw HTML is not interpreted; the documented contract is that unsupported constructs render as literal text, and dropping
 			// the block would also merge the surrounding paragraphs visually. The line group is normalized (line feeds, terminator
 			// dropped) exactly like a code block's, so the literal text does not carry the terminator that ends its last line.
 			HtmlBlock htmlBlock => new MarkdownParagraph([new MarkdownText(MarkdownBlockTextNormalizer.Normalize(LineGroupText(htmlBlock)))]),
-
 			// Defensive fallback for a leaf block with inline content that the enabled pipeline does not produce;
 			// unsupported constructs are handled as literal text before they reach this point.
 			_ => block is LeafBlock { Inline: not null } leafBlock ? BuildParagraph(leafBlock.Inline, supportedSchemes) : null,
@@ -85,7 +83,7 @@ public static class MarkdownDocumentModelBuilder
 		{
 			if (child is FootnoteGroup footnoteGroup)
 			{
-				AddFootnotes(blocks, footnoteGroup, markdown, supportedSchemes);
+				AddFootnotes(blocks, group: footnoteGroup, markdown, supportedSchemes);
 				continue;
 			}
 
@@ -104,6 +102,7 @@ public static class MarkdownDocumentModelBuilder
 	private static void AddFootnotes(List<MarkdownBlock> blocks, FootnoteGroup group, string markdown, IReadOnlySet<string> supportedSchemes)
 	{
 		var items = new List<MarkdownListItem>(group.Count);
+
 		int startIndex = 1;
 		bool isLoose = false;
 
@@ -122,13 +121,12 @@ public static class MarkdownDocumentModelBuilder
 			return;
 
 		blocks.Add(new MarkdownThematicBreak());
-		blocks.Add(new MarkdownList(IsOrdered: true, startIndex, IsLoose: isLoose, items));
+		blocks.Add(new MarkdownList(IsOrdered: true, startIndex, isLoose, items));
 	}
 
 	private static string? GetSourceText(MarkdigBlock block, string markdown)
 	{
 		SourceSpan span = block.Span;
-
 		return span.Start >= 0 && span.End >= span.Start && span.End < markdown.Length ? markdown.Substring(span.Start, span.Length) : null;
 	}
 
@@ -184,7 +182,9 @@ public static class MarkdownDocumentModelBuilder
 
 			foreach (MarkdigTableCell markdownCell in markdownRow.Cast<MarkdigTableCell>())
 			{
-				cells.Add(new MarkdownTableCell(BuildChildren(markdownCell, markdown, supportedSchemes), GetColumnAlignment(tableBlock, columnIndex)));
+				cells.Add(
+					new MarkdownTableCell(BuildChildren(markdownCell, markdown, supportedSchemes), GetColumnAlignment(tableBlock, columnIndex))
+				);
 
 				// GFM column alignment is carried by the table's column definitions, not by the cells, and a
 				// pipe table has no spanning cells, so each cell advances exactly one column.
@@ -244,23 +244,19 @@ public static class MarkdownDocumentModelBuilder
 		{
 			LiteralInline literalInline => new MarkdownText(literalInline.Content.ToString()),
 			CodeInline codeInline => new MarkdownCodeSpan(codeInline.Content.ToString()),
-
 			// CommonMark decodes entity references to their characters; an unhandled node would delete the character
 			// from the rendered text instead of showing it.
 			HtmlEntityInline htmlEntityInline => new MarkdownText(htmlEntityInline.Transcoded.ToString()),
 			TaskList taskList => new MarkdownTaskCheckbox(taskList.Checked),
-
 			// The back reference that Markdig appends to the last paragraph of a footnote has no counterpart in a display-only reference.
 			FootnoteLink { IsBackLink: true } => null,
 			FootnoteLink footnoteLink => new MarkdownFootnoteReference(footnoteLink.Footnote.Order),
 			LinkInline linkInline => BuildLink(linkInline, supportedSchemes),
 			AutolinkInline autolinkInline => BuildAutolink(autolinkInline, supportedSchemes),
 			EmphasisInline emphasisInline => new MarkdownEmphasis(GetEmphasisKind(emphasisInline), BuildInlines(emphasisInline, supportedSchemes)),
-
 			// CommonMark soft breaks join the lines of a paragraph with a space; only hard breaks
 			// (two trailing spaces or a trailing backslash) start a new line.
 			LineBreakInline lineBreakInline => lineBreakInline.IsHard ? new MarkdownLineBreak() : new MarkdownText(" "),
-
 			// Raw inline HTML is shown literally instead of being dropped, matching the contract that
 			// unsupported constructs render as literal text.
 			HtmlInline htmlInline => new MarkdownText(htmlInline.Tag ?? string.Empty),

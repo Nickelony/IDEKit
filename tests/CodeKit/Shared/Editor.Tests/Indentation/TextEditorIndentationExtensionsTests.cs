@@ -14,13 +14,13 @@ using System.Windows;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
+using Nickelony.CodeKit.Editor.Indentation;
 using Nickelony.CodeKit.Editor.Wpf.Indentation;
 using Nickelony.CodeKit.Editor.Wpf.LineStatus;
-using Nickelony.CodeKit.Editor.Indentation;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 [STATestClass]
 public sealed class TextEditorIndentationExtensionsTests

@@ -1,11 +1,11 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.CodeKit.Editor.LineStatus;
 using Nickelony.CodeKit.Editor.Notifications;
+using Nickelony.CodeKit.LanguageFeatures.CodeActions;
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
-using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 
@@ -268,6 +268,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 		Actions = [];
 		HasActions = false;
 		_publishedSelection = null;
+
 		_markedLines.Clear();
 
 		try
@@ -597,6 +598,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 		HasActions = false;
 		_publishedSelection = null;
 		_indicatorLineNumber = 0;
+
 		_markedLines.Clear();
 
 		if (raisedChange)

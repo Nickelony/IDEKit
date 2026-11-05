@@ -50,7 +50,10 @@ public sealed class ServerMessageRouterTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		(ServerMessageRouter router, ServerMessageSubscriberSet subscribers) = CreateRouter(logger, canAcceptServerMessagesForGeneration: static generation => generation == 2);
+		(ServerMessageRouter router, ServerMessageSubscriberSet subscribers) = CreateRouter(
+			logger,
+			canAcceptServerMessagesForGeneration: static generation => generation == 2
+		);
 
 		var received = new ConcurrentQueue<string?>();
 
@@ -374,7 +377,12 @@ public sealed class ServerMessageRouterTests
 		Func<long, bool>? canAcceptServerMessagesForGeneration = null
 	)
 	{
-		var subscribers = new ServerMessageSubscriberSet(_eventSender, ServerMessageTestHelpers.DocumentKeyComparer, LanguageServerClientTestHooks.None, logger);
+		var subscribers = new ServerMessageSubscriberSet(
+			eventSender: _eventSender,
+			documentKeyComparer: ServerMessageTestHelpers.DocumentKeyComparer,
+			testHooks: LanguageServerClientTestHooks.None,
+			logger
+		);
 
 		var router = new ServerMessageRouter(
 			subscribers,

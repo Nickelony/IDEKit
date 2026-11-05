@@ -146,7 +146,17 @@ public sealed class KeyChordTests
 	{
 		Assert.AreEqual("Control+K, S", new KeyChord(Ctrl(KeyCode.K), new KeyStroke(KeyCode.S, KeyModifiers.None)).ToString());
 		Assert.AreEqual("Control+Shift+S", new KeyChord(new KeyStroke(KeyCode.S, KeyModifiers.Control | KeyModifiers.Shift)).ToString());
-		Assert.AreEqual("A, A, A", new KeyChord(new KeyStroke(KeyCode.A, KeyModifiers.None), new KeyStroke(KeyCode.A, KeyModifiers.None), new KeyStroke(KeyCode.A, KeyModifiers.None)).ToString());
+
+		Assert.AreEqual(
+			"A, A, A",
+
+			new KeyChord(
+				new KeyStroke(KeyCode.A, KeyModifiers.None),
+				new KeyStroke(KeyCode.A, KeyModifiers.None),
+				new KeyStroke(KeyCode.A, KeyModifiers.None)
+			).ToString()
+		);
+
 		Assert.AreEqual("Control+1", new KeyChord(Ctrl(KeyCode.D1)).ToString());
 		Assert.AreEqual("Control+K", ((KeyChord)Ctrl(KeyCode.K)).ToString());
 	}
@@ -222,6 +232,7 @@ public sealed class KeyChordTests
 		Assert.IsTrue(KeyChord.TryParse(text, out KeyChord chord), $"'{text}' does not parse.");
 		Assert.AreEqual(expectedStrokeCount, chord.StrokeCount);
 	}
+
 	[TestMethod]
 	[DataRow("Ctrl+K,", 1)]
 	[DataRow("Ctrl+K,, Ctrl+S", 2)]
@@ -273,7 +284,13 @@ public sealed class KeyChordTests
 		KeyChord[] chords =
 		[
 			new(Ctrl(KeyCode.K), Ctrl(KeyCode.K)),
-			new(new KeyStroke(KeyCode.A, KeyModifiers.None), new KeyStroke(KeyCode.A, KeyModifiers.None), new KeyStroke(KeyCode.A, KeyModifiers.None)),
+
+			new(
+				new KeyStroke(KeyCode.A, KeyModifiers.None),
+				new KeyStroke(KeyCode.A, KeyModifiers.None),
+				new KeyStroke(KeyCode.A, KeyModifiers.None)
+			),
+
 			new(Ctrl(KeyCode.K), Ctrl(KeyCode.S)),
 			new(Ctrl(KeyCode.K), new KeyStroke(KeyCode.F, KeyModifiers.None)),
 			new(new KeyStroke(KeyCode.F4, KeyModifiers.Alt)),

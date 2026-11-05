@@ -9,12 +9,13 @@ public sealed partial class CommandRunnerTests
 
 		CommandRunner runner = CreateRunner(
 			null,
+
 			TestCommands.Parameterless(
 				"view.reset",
+
 				(_, _) =>
 				{
 					attempts++;
-
 					throw new InvalidOperationException("The view is gone.");
 				}
 			)
@@ -43,8 +44,10 @@ public sealed partial class CommandRunnerTests
 
 		CommandRunner runner = CreateRunner(
 			null,
+
 			TestCommands.Parameterless(
 				"view.reset",
+
 				async (_, _) =>
 				{
 					await release.Task.ConfigureAwait(false);
@@ -91,8 +94,10 @@ public sealed partial class CommandRunnerTests
 
 		CommandRunner runner = CreateRunner(
 			null,
+
 			TestCommands.Parameterless(
 				"view.reset",
+
 				async (_, _) =>
 				{
 					running.SetResult();
@@ -121,12 +126,13 @@ public sealed partial class CommandRunnerTests
 
 		CommandRunner runner = CreateRunner(
 			null,
+
 			TestCommands.Parameterless(
 				"view.reset",
+
 				(_, _) =>
 				{
 					runs++;
-
 					return Task.FromResult(1);
 				}
 			)
@@ -145,12 +151,13 @@ public sealed partial class CommandRunnerTests
 
 		CommandRunner runner = CreateRunner(
 			new CommandRunnerOptions { Dispatcher = dispatcher },
+
 			TestCommands.Parameterless(
 				"view.reset",
+
 				(_, _) =>
 				{
 					runs++;
-
 					return Task.FromResult(1);
 				}
 			)
@@ -166,16 +173,18 @@ public sealed partial class CommandRunnerTests
 	{
 		using var dispatcher = new FakeThreadDispatcher();
 		using var busy = new ManualResetEventSlim(false);
+
 		int runs = 0;
 
 		CommandRunner runner = CreateRunner(
 			new CommandRunnerOptions { Dispatcher = dispatcher },
+
 			TestCommands.Parameterless(
 				"view.reset",
+
 				(_, _) =>
 				{
 					Interlocked.Increment(ref runs);
-
 					return Task.FromResult(1);
 				}
 			)
@@ -188,7 +197,12 @@ public sealed partial class CommandRunnerTests
 
 		runner.Start(TestCommands.Request("view.reset"));
 
-		Assert.AreEqual(0, Volatile.Read(ref runs), "The handler starts later on the dispatcher thread, so its effect is not there when Start returns.");
+		Assert.AreEqual(
+			0,
+			Volatile.Read(ref runs),
+			"The handler starts later on the dispatcher thread, so its effect is not there when Start returns."
+		);
+
 		Assert.IsEmpty(log.Entries);
 
 		busy.Set();

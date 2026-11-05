@@ -29,6 +29,7 @@ public sealed class SampleWindowExplorerScrollTests
 			{
 				window.Width = 800;
 				window.Height = 500;
+
 				window.UpdateLayout();
 
 				TreeView explorer = window.GetLogicalDescendants().OfType<TreeView>().Single();
@@ -71,6 +72,7 @@ public sealed class SampleWindowExplorerScrollTests
 			{
 				window.Width = 800;
 				window.Height = 500;
+
 				window.UpdateLayout();
 
 				TreeView explorer = window.GetLogicalDescendants().OfType<TreeView>().Single();

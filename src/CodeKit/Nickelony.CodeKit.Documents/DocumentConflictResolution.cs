@@ -61,16 +61,15 @@ public enum DocumentConflictResolutionOutcome
 /// <param name="RequestedIdentity">The document instance, id, and version supplied with the request.</param>
 /// <param name="Snapshot">The current tracked state; <see langword="null"/> when the document was not found.</param>
 /// <param name="ObservedOnDiskStamp">
-/// The stamp that closes the resolution: the adopted disk
-/// stamp after <see cref="DocumentConflictResolutionMode.ResolveWithDisk"/> (<see cref="FileStamp.Missing"/> for a missing file),
-/// the resulting stamp after <see cref="DocumentConflictResolutionMode.ResolveWithLogical"/>, or the stamp observed when a conflict
-/// or failure was detected.
+/// The stamp that closes the resolution: the adopted disk stamp after <see cref="DocumentConflictResolutionMode.ResolveWithDisk"/>
+/// (<see cref="FileStamp.Missing"/> for a missing file), the resulting stamp after <see cref="DocumentConflictResolutionMode.ResolveWithLogical"/>,
+/// or the stamp observed when a conflict or failure was detected.
 /// </param>
 /// <param name="Failure">Explains a failed operation, when one occurred.</param>
 /// <remarks>
 /// <see cref="DocumentConflictResolutionOutcome.ResolvedWithLogical"/> commits the logical snapshot;
-/// <see cref="DocumentConflictResolutionOutcome.ResolvedWithDisk"/> replaces it with freshly read disk content. A later logical edit
-/// can leave the returned snapshot dirty even when the resolution succeeded.
+/// <see cref="DocumentConflictResolutionOutcome.ResolvedWithDisk"/> replaces it with freshly read disk content. A later logical edit can leave
+/// the returned snapshot dirty even when the resolution succeeded.
 /// </remarks>
 public sealed record DocumentConflictResolutionResult(
 	DocumentConflictResolutionOutcome Outcome,

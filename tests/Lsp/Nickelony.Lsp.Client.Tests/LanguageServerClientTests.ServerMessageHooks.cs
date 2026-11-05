@@ -72,9 +72,8 @@ public sealed partial class LanguageServerClientTests
 	{
 		var received = new TaskCompletionSource<WindowMessageParams>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) = await StartHookedClientAsync(
-			new LanguageServerClientHooks { ShowMessage = message => received.TrySetResult(message) }
-		);
+		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) =
+			await StartHookedClientAsync(new LanguageServerClientHooks { ShowMessage = message => received.TrySetResult(message) });
 
 		using (server)
 		{
@@ -104,12 +103,13 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task ServerMessageHook_ShowMessageRequest_AnswersTheRequestWithTheChosenAction()
 	{
-		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) = await StartHookedClientAsync(
-			new LanguageServerClientHooks
-			{
-				ShowMessageRequest = (parameters, _) => Task.FromResult<MessageActionItemPayload?>(parameters.Actions![1]),
-			}
-		);
+		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) =
+			await StartHookedClientAsync(
+				new LanguageServerClientHooks
+				{
+					ShowMessageRequest = (parameters, _) => Task.FromResult<MessageActionItemPayload?>(parameters.Actions![1]),
+				}
+			);
 
 		using (server)
 		{
@@ -139,9 +139,8 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task ServerMessageHook_ShowMessageRequestWithoutAHook_AnswersNullInsteadOfAnError()
 	{
-		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) = await StartHookedClientAsync(
-			new LanguageServerClientHooks()
-		);
+		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) =
+			await StartHookedClientAsync(new LanguageServerClientHooks());
 
 		using (server)
 		{
@@ -174,19 +173,20 @@ public sealed partial class LanguageServerClientTests
 		var reports = new List<ProgressParams>();
 		var ended = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) = await StartHookedClientAsync(
-			new LanguageServerClientHooks
-			{
-				Progress = progress =>
+		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) =
+			await StartHookedClientAsync(
+				new LanguageServerClientHooks
 				{
-					lock (reports)
-						reports.Add(progress);
+					Progress = progress =>
+					{
+						lock (reports)
+							reports.Add(progress);
 
-					if (progress.Value.Kind == "end")
-						ended.TrySetResult(true);
-				},
-			}
-		);
+						if (progress.Value.Kind == "end")
+							ended.TrySetResult(true);
+					},
+				}
+			);
 
 		using (server)
 		{
@@ -233,16 +233,17 @@ public sealed partial class LanguageServerClientTests
 	{
 		ApplyWorkspaceEditParams? received = null;
 
-		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) = await StartHookedClientAsync(
-			new LanguageServerClientHooks
-			{
-				ApplyWorkspaceEdit = (parameters, _) =>
+		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) =
+			await StartHookedClientAsync(
+				new LanguageServerClientHooks
 				{
-					received = parameters;
-					return Task.FromResult(new ApplyWorkspaceEditResponse(Applied: true));
-				},
-			}
-		);
+					ApplyWorkspaceEdit = (parameters, _) =>
+					{
+						received = parameters;
+						return Task.FromResult(new ApplyWorkspaceEditResponse(Applied: true));
+					},
+				}
+			);
 
 		using (server)
 		{
@@ -286,16 +287,17 @@ public sealed partial class LanguageServerClientTests
 	{
 		var applied = new TaskCompletionSource<ApplyWorkspaceEditParams>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) = await StartHookedClientAsync(
-			new LanguageServerClientHooks
-			{
-				ApplyWorkspaceEdit = (parameters, _) =>
+		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) =
+			await StartHookedClientAsync(
+				new LanguageServerClientHooks
 				{
-					applied.TrySetResult(parameters);
-					return Task.FromResult(new ApplyWorkspaceEditResponse(Applied: true));
-				},
-			}
-		);
+					ApplyWorkspaceEdit = (parameters, _) =>
+					{
+						applied.TrySetResult(parameters);
+						return Task.FromResult(new ApplyWorkspaceEditResponse(Applied: true));
+					},
+				}
+			);
 
 		using (server)
 		{
@@ -342,34 +344,36 @@ public sealed partial class LanguageServerClientTests
 	{
 		var firstEntered = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var secondEnded = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
 		using var release = new ManualResetEventSlim();
 		var order = new List<string>();
 
 		bool firstOnPoolThread = false;
 
-		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) = await StartHookedClientAsync(
-			new LanguageServerClientHooks
-			{
-				ShowMessage = message =>
+		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) =
+			await StartHookedClientAsync(
+				new LanguageServerClientHooks
 				{
-					lock (order)
-						order.Add("start " + message.Message);
-
-					if (message.Message == "first")
+					ShowMessage = message =>
 					{
-						firstOnPoolThread = Thread.CurrentThread.IsThreadPoolThread;
-						firstEntered.TrySetResult(true);
-						release.Wait(TimeSpan.FromSeconds(10));
-					}
+						lock (order)
+							order.Add("start " + message.Message);
 
-					lock (order)
-						order.Add("end " + message.Message);
+						if (message.Message == "first")
+						{
+							firstOnPoolThread = Thread.CurrentThread.IsThreadPoolThread;
+							firstEntered.TrySetResult(true);
+							release.Wait(TimeSpan.FromSeconds(10));
+						}
 
-					if (message.Message == "second")
-						secondEnded.TrySetResult(true);
-				},
-			}
-		);
+						lock (order)
+							order.Add("end " + message.Message);
+
+						if (message.Message == "second")
+							secondEnded.TrySetResult(true);
+					},
+				}
+			);
 
 		using (server)
 		{
@@ -418,9 +422,8 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task ServerMessageHook_ApplyWorkspaceEditWithoutAHook_AnswersThatNothingWasApplied()
 	{
-		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) = await StartHookedClientAsync(
-			new LanguageServerClientHooks()
-		);
+		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) =
+			await StartHookedClientAsync(new LanguageServerClientHooks());
 
 		using (server)
 		{

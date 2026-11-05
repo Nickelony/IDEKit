@@ -6,8 +6,9 @@ namespace Nickelony.Samples;
 
 /// <summary>Answers a document-symbol request with the headings of a Markdown document, each below the nearest heading of a lower level.</summary>
 /// <remarks>
-/// It reads the content model of <c>Nickelony.CodeKit.Markdown</c> the way a host with its own consumer of the model does. The model carries no
-/// offsets, so a heading is found in the text by the source it was parsed from, searching forward from the block before it.
+/// It reads the content model of <c>Nickelony.CodeKit.Markdown</c>
+/// the way a host with its own consumer of the model does. The model carries no offsets, so a heading is found in the text by the source
+/// it was parsed from, searching forward from the block before it.
 /// </remarks>
 internal sealed class MarkdownHeadingSymbolProvider : IDocumentSymbolProvider
 {
@@ -21,7 +22,7 @@ internal sealed class MarkdownHeadingSymbolProvider : IDocumentSymbolProvider
 		List<FoundHeading> headings = [];
 		int cursor = 0;
 
-		FindHeadings(model.Blocks, text, headings, ref cursor);
+		FindHeadings(blocks: model.Blocks, text, headings, ref cursor);
 
 		int next = 0;
 		List<DocumentSymbol> symbols = Nest(headings, ref next, parentLevel: 0);
@@ -49,22 +50,22 @@ internal sealed class MarkdownHeadingSymbolProvider : IDocumentSymbolProvider
 
 					headings.Add(
 						new FoundHeading(
-							heading.Level,
-							PlainText(heading.Inlines),
-							new TextRange(start, source.Length),
-							new TextRange(start, nameEnd < 0 ? source.Length : nameEnd)
+							Level: heading.Level,
+							Name: PlainText(heading.Inlines),
+							Range: new TextRange(start, source.Length),
+							NameRange: new TextRange(start, nameEnd < 0 ? source.Length : nameEnd)
 						)
 					);
 
 					break;
 
 				case MarkdownQuote quote:
-					FindHeadings(quote.Blocks, text, headings, ref cursor);
+					FindHeadings(blocks: quote.Blocks, text, headings, ref cursor);
 					break;
 
 				case MarkdownList list:
 					foreach (MarkdownListItem item in list.Items)
-						FindHeadings(item.Blocks, text, headings, ref cursor);
+						FindHeadings(blocks: item.Blocks, text, headings, ref cursor);
 
 					break;
 
@@ -72,12 +73,14 @@ internal sealed class MarkdownHeadingSymbolProvider : IDocumentSymbolProvider
 					foreach (MarkdownTableRow row in table.Rows)
 					{
 						foreach (MarkdownTableCell cell in row.Cells)
-							FindHeadings(cell.Blocks, text, headings, ref cursor);
+							FindHeadings(blocks: cell.Blocks, text, headings, ref cursor);
 					}
 
 					break;
 
-				case MarkdownParagraph or MarkdownCodeBlock or MarkdownThematicBreak:
+				case MarkdownParagraph
+				or MarkdownCodeBlock
+				or MarkdownThematicBreak:
 					break;
 			}
 
@@ -102,7 +105,6 @@ internal sealed class MarkdownHeadingSymbolProvider : IDocumentSymbolProvider
 					MarkdownSpan span => PlainText(span.Inlines),
 					MarkdownFootnoteReference reference => $"[{reference.Number}]",
 					MarkdownTaskCheckbox => string.Empty,
-
 					// A node of a later release has no text here.
 					_ => string.Empty,
 				}
@@ -128,8 +130,8 @@ internal sealed class MarkdownHeadingSymbolProvider : IDocumentSymbolProvider
 
 			symbols.Add(
 				new DocumentSymbol(
-					heading.Name.Trim(),
-					DocumentSymbolKind.String,
+					name: heading.Name.Trim(),
+					kind: DocumentSymbolKind.String,
 					range: heading.Range,
 					selectionRange: heading.NameRange
 				)

@@ -19,6 +19,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 			(
 				"OpenWithViewAsync",
+
 				(host, _) =>
 					host.Coordinator.OpenWithViewAsync(
 						filePath: host.DocumentPath,
@@ -28,15 +29,12 @@ public sealed partial class DocumentViewCoordinatorTests
 					)
 			),
 
-			(
-				"DiscardAsync",
-				(host, snapshot) => host.Coordinator.DiscardAsync(new DocumentDiscardRequest(snapshot.Identity), cancellationToken)
-			),
-
+			("DiscardAsync", (host, snapshot) => host.Coordinator.DiscardAsync(new DocumentDiscardRequest(snapshot.Identity), cancellationToken)),
 			("ReplaceAsync", (host, snapshot) => host.Coordinator.ReplaceAsync(ReplaceRequest(snapshot), cancellationToken)),
 
 			(
 				"RenameAsync",
+
 				(host, snapshot) =>
 					host.Coordinator.RenameAsync(
 						new DocumentRenameRequest(snapshot.Identity, snapshot.OnDiskStamp, Path.Combine(host.DirectoryPath, "renamed.txt")),
@@ -46,6 +44,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 			(
 				"SaveAsAsync",
+
 				(host, snapshot) =>
 					host.Coordinator.SaveAsAsync(
 						new DocumentSaveAsRequest(snapshot.Identity, snapshot.OnDiskStamp, Path.Combine(host.DirectoryPath, "saved.txt")),
@@ -55,12 +54,14 @@ public sealed partial class DocumentViewCoordinatorTests
 
 			(
 				"DeleteAsync",
+
 				(host, snapshot) =>
 					host.Coordinator.DeleteAsync(new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp), cancellationToken)
 			),
 
 			(
 				"RenameDirectoryAsync",
+
 				(host, _) =>
 					host.Coordinator.RenameDirectoryAsync(
 						new DocumentDirectoryRenameRequest(
@@ -74,6 +75,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 			(
 				"DeleteDirectoryAsync",
+
 				(host, _) =>
 					host.Coordinator.DeleteDirectoryAsync(
 						new DocumentDirectoryDeleteRequest(Path.Combine(host.DirectoryPath, missingDirectory)),
@@ -83,17 +85,16 @@ public sealed partial class DocumentViewCoordinatorTests
 
 			(
 				"CommitAsync",
+
 				(host, snapshot) =>
 					host.Coordinator.CommitAsync(new DocumentCommitRequest(snapshot.Identity, snapshot.OnDiskStamp), cancellationToken)
 			),
 
-			(
-				"ReloadAsync",
-				(host, snapshot) => host.Coordinator.ReloadAsync(new DocumentReloadRequest(snapshot.Identity), cancellationToken)
-			),
+			("ReloadAsync", (host, snapshot) => host.Coordinator.ReloadAsync(new DocumentReloadRequest(snapshot.Identity), cancellationToken)),
 
 			(
 				"ResolveExternalConflictAsync",
+
 				(host, snapshot) =>
 					host.Coordinator.ResolveExternalConflictAsync(
 						new DocumentConflictResolutionRequest(
@@ -110,6 +111,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 			(
 				"ApplyRequested",
+
 				(host, snapshot) =>
 				{
 					host.View.RaiseApply(ReplaceRequest(snapshot));

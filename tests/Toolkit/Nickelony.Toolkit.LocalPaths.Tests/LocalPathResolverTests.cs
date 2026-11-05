@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.LocalPaths.Tests;
 
 /// <summary>
-/// Covers how a path is resolved to the casing on disk: the spelling named wins, a missing segment keeps its casing, and a resolver that
-/// keeps listings reads each folder once. Where a test needs two names that differ only in case, it runs in a case-sensitive directory.
+/// Covers how a path is resolved to the casing on disk: the spelling named wins, a missing segment keeps its casing, and a resolver that keeps
+/// listings reads each folder once. Where a test needs two names that differ only in case, it runs in a case-sensitive directory.
 /// </summary>
 [TestClass]
 public sealed class LocalPathResolverTests
@@ -23,7 +23,7 @@ public sealed class LocalPathResolverTests
 		LocalPathResolver resolver = CreateResolver(cached);
 
 		string resolvedFolder = resolver.Resolve(Path.Combine(folder.Path, "enginex", "SUBDIR"));
-		string resolvedFile = resolver.Resolve(Path.Combine(folder.Path, "ENGINEX", "subdir", "script.TXT"));
+		string resolvedFile = resolver.Resolve(Path.Combine(path1: folder.Path, path2: "ENGINEX", path3: "subdir", path4: "script.TXT"));
 
 		Assert.EndsWith(Path.Combine("EngineX", "SubDir"), resolvedFolder);
 		Assert.EndsWith(Path.Combine("SubDir", "Script.txt"), resolvedFile);
@@ -41,7 +41,7 @@ public sealed class LocalPathResolverTests
 
 		string resolved = CreateResolver(cached).Resolve(Path.Combine(folder.Path, "enginex", "subdir", "MISSING.DAT", "Deeper.txt"));
 
-		Assert.EndsWith(Path.Combine("EngineX", "SubDir", "MISSING.DAT", "Deeper.txt"), resolved);
+		Assert.EndsWith(Path.Combine(path1: "EngineX", path2: "SubDir", path3: "MISSING.DAT", path4: "Deeper.txt"), resolved);
 	}
 
 	[TestMethod]
@@ -76,7 +76,7 @@ public sealed class LocalPathResolverTests
 	[DataRow(false)]
 	public void Resolve_FolderThatHoldsTwoSpellings_TakesTheOneNamed(bool cached)
 	{
-		using TemporaryDirectory folder = TemporaryDirectory.CreateCaseSensitive("resolver-");
+		using var folder = TemporaryDirectory.CreateCaseSensitive("resolver-");
 
 		File.WriteAllText(Path.Combine(folder.Path, "Script.txt"), "upper");
 		File.WriteAllText(Path.Combine(folder.Path, "script.txt"), "lower");
@@ -85,7 +85,12 @@ public sealed class LocalPathResolverTests
 
 		Assert.AreEqual("script.txt", Path.GetFileName(resolver.Resolve(Path.Combine(folder.Path, "script.txt"))));
 		Assert.AreEqual("Script.txt", Path.GetFileName(resolver.Resolve(Path.Combine(folder.Path, "Script.txt"))));
-		Assert.AreEqual("Script.txt", Path.GetFileName(resolver.Resolve(Path.Combine(folder.Path, "SCRIPT.TXT"))), "The ordinal-first spelling wins.");
+
+		Assert.AreEqual(
+			"Script.txt",
+			Path.GetFileName(resolver.Resolve(Path.Combine(folder.Path, "SCRIPT.TXT"))),
+			"The ordinal-first spelling wins."
+		);
 	}
 
 	[TestMethod]
@@ -101,8 +106,7 @@ public sealed class LocalPathResolverTests
 	[DataRow(false, ".")]
 	public void Resolve_PathThatIsEmptyOrNotFullyQualified_ThrowsArgumentException(bool cached, string path)
 	{
-		var exception = Assert.ThrowsExactly<ArgumentException>(() => CreateResolver(cached).Resolve(path));
-
+		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => CreateResolver(cached).Resolve(path));
 		Assert.AreEqual("path", exception.ParamName);
 	}
 
@@ -115,8 +119,7 @@ public sealed class LocalPathResolverTests
 	[DataRow(false, "relative")]
 	public void ResolveEntry_FolderThatIsEmptyOrNotFullyQualified_ThrowsArgumentException(bool cached, string folderPath)
 	{
-		var exception = Assert.ThrowsExactly<ArgumentException>(() => CreateResolver(cached).ResolveEntry(folderPath, "a.txt"));
-
+		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => CreateResolver(cached).ResolveEntry(folderPath, "a.txt"));
 		Assert.AreEqual("folderPath", exception.ParamName);
 	}
 
@@ -126,7 +129,6 @@ public sealed class LocalPathResolverTests
 	public void Resolve_FullyQualifiedPathThatIsNotValidOnThisPlatform_IsReturnedUnchanged(bool cached)
 	{
 		string invalid = Path.Combine(Path.GetPathRoot(Path.GetTempPath())!, "folder", "na\0me");
-
 		Assert.AreEqual(invalid, CreateResolver(cached).Resolve(invalid));
 	}
 
@@ -231,13 +233,19 @@ public sealed class LocalPathResolverTests
 		using var folder = new TemporaryDirectory("resolver-");
 
 		Directory.CreateDirectory(Path.Combine(folder.Path, "EngineX", "SubDir"));
-		File.WriteAllText(Path.Combine(folder.Path, "EngineX", "SubDir", "Script.txt"), string.Empty);
+		File.WriteAllText(Path.Combine(path1: folder.Path, path2: "EngineX", path3: "SubDir", path4: "Script.txt"), string.Empty);
 
-		string expected = Path.Combine(folder.Path, "EngineX", "SubDir", "Script.txt");
-		string requested = Path.Combine(folder.Path, "enginex", "SUBDIR", "script.TXT");
+		string expected = Path.Combine(path1: folder.Path, path2: "EngineX", path3: "SubDir", path4: "Script.txt");
+		string requested = Path.Combine(path1: folder.Path, path2: "enginex", path3: "SUBDIR", path4: "script.TXT");
+
 		string[] resolved = new string[256];
 
-		Parallel.For(0, resolved.Length, new ParallelOptions { MaxDegreeOfParallelism = 8 }, index => resolved[index] = LocalPathResolver.Uncached.Resolve(requested));
+		Parallel.For(
+			fromInclusive: 0,
+			toExclusive: resolved.Length,
+			parallelOptions: new ParallelOptions { MaxDegreeOfParallelism = 8 },
+			body: index => resolved[index] = LocalPathResolver.Uncached.Resolve(requested)
+		);
 
 		Assert.IsTrue(resolved.All(path => path == expected), string.Join(", ", resolved.Distinct()));
 	}
@@ -254,11 +262,7 @@ public sealed class LocalPathResolverTests
 
 		File.WriteAllText(Path.Combine(folder.Path, "Data.txt"), string.Empty);
 
-		Assert.AreEqual(
-			"data.txt",
-			Path.GetFileName(resolver.Resolve(requested)),
-			"The resolver keeps the listing it read before the file existed."
-		);
+		Assert.AreEqual("data.txt", Path.GetFileName(resolver.Resolve(requested)), "The resolver keeps the listing it read before the file existed.");
 
 		Assert.AreEqual("Data.txt", Path.GetFileName(new LocalPathResolver().Resolve(requested)), "Resolvers share no listing.");
 		Assert.AreEqual("Data.txt", Path.GetFileName(LocalPathResolver.Uncached.Resolve(requested)), "The uncached resolver lists on every call.");
@@ -268,7 +272,6 @@ public sealed class LocalPathResolverTests
 	public void ChooseEntry_PrefersTheSpellingNamed()
 	{
 		string[] names = ["SCRIPT.TXT", "script.txt", "Script.txt"];
-
 		Assert.AreEqual("script.txt", LocalPathResolver.ChooseEntry(names, "script.txt"));
 	}
 
@@ -278,7 +281,12 @@ public sealed class LocalPathResolverTests
 		string[] names = ["script.TXT", "Other.txt", "SCRIPT.txt"];
 
 		Assert.AreEqual("SCRIPT.txt", LocalPathResolver.ChooseEntry(names, "Script.txt"));
-		Assert.AreEqual("SCRIPT.txt", LocalPathResolver.ChooseEntry(names.Reverse(), "Script.txt"), "The order of the listing does not change the choice.");
+
+		Assert.AreEqual(
+			"SCRIPT.txt",
+			LocalPathResolver.ChooseEntry(names.Reverse(), "Script.txt"),
+			"The order of the listing does not change the choice."
+		);
 	}
 
 	[TestMethod]

@@ -15,7 +15,6 @@ public sealed class PlatformChildProcessGuardTests
 	public void Instance_IsOneGuardForTheWholeProcess()
 	{
 		IChildProcessLifetimeGuard guard = PlatformChildProcessGuard.Instance;
-
 		Assert.AreSame(guard, PlatformChildProcessGuard.Instance);
 	}
 
@@ -27,14 +26,13 @@ public sealed class PlatformChildProcessGuardTests
 	[OSCondition(OperatingSystems.Linux | OperatingSystems.OSX)]
 	public void Bind_OnOtherPlatforms_GuardsNothingAndReportsNothing()
 	{
-		using Process current = Process.GetCurrentProcess();
-
+		using var current = Process.GetCurrentProcess();
 		Assert.AreSame(ChildProcessBindResult.NotGuarded, PlatformChildProcessGuard.Instance.Bind(current));
 	}
 
 	/// <summary>
-	/// The job object is process-wide, but its failures are not: each assignment reports in the result its own caller received, so a later
-	/// caller gets its own outcome instead of being silenced by whichever caller initialized the shared job first.
+	/// The job object is process-wide, but its failures are not: each assignment reports in the result its own caller received, so a later caller
+	/// gets its own outcome instead of being silenced by whichever caller initialized the shared job first.
 	/// </summary>
 	/// <remarks>
 	/// A process handle that was never associated with a process makes the assignment fail, which puts one failure in each caller's result.

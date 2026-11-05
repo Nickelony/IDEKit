@@ -270,7 +270,6 @@ internal sealed class FileMover
 		try
 		{
 			await SharingViolationRetry.RunAsync(() => move(intermediatePath, destinationPath), CancellationToken.None).ConfigureAwait(false);
-
 			return null;
 		}
 		catch (Exception moveException)

@@ -15,14 +15,14 @@ public sealed class MarkupKindConversionTests
 		Assert.AreSequenceEqual(
 			expected: [.. s_pairs.Select(pair => pair.Protocol)],
 			actual: Enum.GetValues<Protocol.MarkupKind>(),
-			order: Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder,
+			order: SequenceOrder.InAnyOrder,
 			message: "A protocol member without a row is unmapped."
 		);
 
 		Assert.AreSequenceEqual(
 			expected: [.. s_pairs.Select(pair => pair.Model)],
 			actual: Enum.GetValues<MarkupKind>(),
-			order: Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder,
+			order: SequenceOrder.InAnyOrder,
 			message: "A model member without a row is never produced."
 		);
 

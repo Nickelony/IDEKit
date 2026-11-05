@@ -6,14 +6,15 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.Toolkit.WorkspaceState.Tests;
 
 /// <summary>
-/// Covers the recovery copy of a state file: a publish that removed the file and could not move the new content onto it keeps the content beside
-/// the file, and every read and update of the missing file starts from it, so no later save drops the entries it holds. Also covers the read of a
-/// file that another process holds for a moment.
+/// Covers the recovery copy of a state file: a publish that removed the file and could not move the new content onto it keeps the content
+/// beside the file, and every read and update of the missing file starts from it, so no later save drops the entries it holds. Also covers the read
+/// of a file that another process holds for a moment.
 /// </summary>
 [TestClass]
 public sealed class WorkspaceStateStoreRecoveryTests
 {
 	private const string FileName = "entries.json";
+
 	private const int UnableToMoveReplacement = unchecked((int)0x80070498);
 	private const int GenericIOFailure = unchecked((int)0x80131620);
 	private const int SharingViolation = unchecked((int)0x80070020);
@@ -27,8 +28,15 @@ public sealed class WorkspaceStateStoreRecoveryTests
 	private static WorkspaceStateStore Create(TemporaryDirectory temp) =>
 		WorkspaceStateStore.CreateInWorkspace(temp.Path, ".state", LocalPathComparisonPolicy.ForCurrentPlatform);
 
-	private static WorkspaceStateStore CreateWith(WorkspaceStateStore plain, AtomicFilePrimitives primitives) =>
-		new(plain.RootFolderPath, plain.StateFolderPath, plain.PathComparison, primitives);
+	private static WorkspaceStateStore CreateWith(WorkspaceStateStore plain, AtomicFilePrimitives primitives)
+	{
+		return new(
+			normalizedRootFolderPath: plain.RootFolderPath,
+			normalizedStateFolderPath: plain.StateFolderPath,
+			pathComparison: plain.PathComparison,
+			primitives
+		);
+	}
 
 	private static string FilePathOf(WorkspaceStateStore store) => Path.Combine(store.StateFolderPath, FileName);
 
@@ -56,8 +64,9 @@ public sealed class WorkspaceStateStoreRecoveryTests
 
 	// The replace removes the state file and cannot move the replacement, and the move onto the state file fails, as when a scanner holds the
 	// staged file. A move to any other name, such as the recovery name, works.
-	private static AtomicFilePrimitives ReplaceThatRemovesTheFile(string filePath) =>
-		new()
+	private static AtomicFilePrimitives ReplaceThatRemovesTheFile(string filePath)
+	{
+		return new()
 		{
 			ReplaceFile = (staged, destination) =>
 			{
@@ -79,14 +88,15 @@ public sealed class WorkspaceStateStoreRecoveryTests
 				AtomicFilePrimitives.Default.MoveFile(staged, destination);
 			},
 		};
+	}
 
 	private async Task<WorkspaceStateStore> UpdateThatLeavesOnlyARecoveryFileAsync(TemporaryDirectory temp)
 	{
 		WorkspaceStateStore plain = Create(temp);
-		await plain.WriteAsync(FileName, DocumentOf("a", "b", "c"), s_typeInfo, Token);
+		await plain.WriteAsync(FileName, document: DocumentOf("a", "b", "c"), typeInfo: s_typeInfo, cancellationToken: Token);
 
 		WorkspaceStateWriteResult result = await CreateWith(plain, ReplaceThatRemovesTheFile(FilePathOf(plain)))
-			.UpdateAsync(FileName, s_typeInfo, current => FakeEntriesDocument.With(current, "d", 4), Token);
+			.UpdateAsync(FileName, typeInfo: s_typeInfo, update: current => FakeEntriesDocument.With(current, "d", 4), cancellationToken: Token);
 
 		Assert.AreEqual(WorkspaceStateWriteOutcome.PublishStateUnknown, result.Outcome);
 		return plain;
@@ -97,10 +107,10 @@ public sealed class WorkspaceStateStoreRecoveryTests
 	{
 		using var temp = new TemporaryDirectory();
 		WorkspaceStateStore plain = Create(temp);
-		await plain.WriteAsync(FileName, DocumentOf("a", "b", "c"), s_typeInfo, Token);
+		await plain.WriteAsync(FileName, document: DocumentOf("a", "b", "c"), typeInfo: s_typeInfo, cancellationToken: Token);
 
 		WorkspaceStateWriteResult result = await CreateWith(plain, ReplaceThatRemovesTheFile(FilePathOf(plain)))
-			.UpdateAsync(FileName, s_typeInfo, current => FakeEntriesDocument.With(current, "d", 4), Token);
+			.UpdateAsync(FileName, typeInfo: s_typeInfo, update: current => FakeEntriesDocument.With(current, "d", 4), cancellationToken: Token);
 
 		Assert.AreEqual(WorkspaceStateWriteOutcome.PublishStateUnknown, result.Outcome);
 		Assert.IsNotNull(result.Exception);
@@ -112,7 +122,7 @@ public sealed class WorkspaceStateStoreRecoveryTests
 			JsonSerializer.Deserialize(await File.ReadAllBytesAsync(RecoveryPathOf(plain), Token), s_typeInfo)
 			?? throw new InvalidOperationException("The recovery file holds no document.");
 
-		CollectionAssert.AreEqual(new[] { "a", "b", "c", "d" }, KeysOf(recovered));
+		Assert.AreSequenceEqual(["a", "b", "c", "d"], KeysOf(recovered));
 	}
 
 	[TestMethod]
@@ -124,9 +134,9 @@ public sealed class WorkspaceStateStoreRecoveryTests
 		FakeEntriesDocument typed = await ReadDocumentAsync(store);
 		WorkspaceStateReadResult<ReadOnlyMemory<byte>> bytes = await store.ReadAsync(FileName, Token);
 
-		CollectionAssert.AreEqual(new[] { "a", "b", "c", "d" }, KeysOf(typed));
+		Assert.AreSequenceEqual(["a", "b", "c", "d"], KeysOf(typed));
 		Assert.AreEqual(WorkspaceStateReadOutcome.Read, bytes.Outcome);
-		CollectionAssert.AreEqual(await File.ReadAllBytesAsync(RecoveryPathOf(store), Token), bytes.Value.ToArray());
+		Assert.AreSequenceEqual(await File.ReadAllBytesAsync(RecoveryPathOf(store), Token), bytes.Value.ToArray());
 	}
 
 	[TestMethod]
@@ -138,10 +148,15 @@ public sealed class WorkspaceStateStoreRecoveryTests
 		// Another instance of the store over the same folder, as another process would open it.
 		WorkspaceStateStore another = Create(temp);
 
-		WorkspaceStateWriteResult result = await another.UpdateAsync(FileName, s_typeInfo, current => FakeEntriesDocument.With(current, "e", 5), Token);
+		WorkspaceStateWriteResult result = await another.UpdateAsync(
+			FileName,
+			typeInfo: s_typeInfo,
+			update: current => FakeEntriesDocument.With(current, "e", 5),
+			cancellationToken: Token
+		);
 
 		Assert.AreEqual(WorkspaceStateWriteOutcome.Written, result.Outcome);
-		CollectionAssert.AreEqual(new[] { "a", "b", "c", "d", "e" }, KeysOf(await ReadDocumentAsync(recovering)));
+		Assert.AreSequenceEqual(["a", "b", "c", "d", "e"], KeysOf(await ReadDocumentAsync(recovering)));
 		Assert.IsTrue(File.Exists(FilePathOf(another)));
 		Assert.IsFalse(File.Exists(RecoveryPathOf(another)), "A publish of the file supersedes the recovery file.");
 		Assert.IsEmpty(Directory.GetFiles(another.StateFolderPath, "*.tmp"));
@@ -153,7 +168,7 @@ public sealed class WorkspaceStateStoreRecoveryTests
 		using var temp = new TemporaryDirectory();
 		WorkspaceStateStore store = await UpdateThatLeavesOnlyARecoveryFileAsync(temp);
 
-		WorkspaceStateWriteResult result = await store.UpdateAsync(FileName, s_typeInfo, _ => null, Token);
+		WorkspaceStateWriteResult result = await store.UpdateAsync(FileName, typeInfo: s_typeInfo, update: _ => null, cancellationToken: Token);
 
 		Assert.AreEqual(WorkspaceStateWriteOutcome.Unchanged, result.Outcome);
 		Assert.IsTrue(File.Exists(RecoveryPathOf(store)));
@@ -166,22 +181,29 @@ public sealed class WorkspaceStateStoreRecoveryTests
 		using var temp = new TemporaryDirectory();
 		WorkspaceStateStore store = await UpdateThatLeavesOnlyARecoveryFileAsync(temp);
 
-		WorkspaceStateWriteResult result = await store.WriteAsync(FileName, DocumentOf("whole"), s_typeInfo, Token);
+		WorkspaceStateWriteResult result = await store.WriteAsync(
+			FileName,
+			document: DocumentOf("whole"),
+			typeInfo: s_typeInfo,
+			cancellationToken: Token
+		);
 
 		Assert.AreEqual(WorkspaceStateWriteOutcome.Written, result.Outcome);
 		Assert.IsFalse(File.Exists(RecoveryPathOf(store)));
-		CollectionAssert.AreEqual(new[] { "whole" }, KeysOf(await ReadDocumentAsync(store)));
+		Assert.AreSequenceEqual(["whole"], KeysOf(await ReadDocumentAsync(store)));
 	}
 
 	[TestMethod]
 	public async Task ReadAsync_WhenTheFileExists_IgnoresAStaleRecoveryFile()
 	{
 		using var temp = new TemporaryDirectory();
+
 		WorkspaceStateStore store = Create(temp);
-		await store.WriteAsync(FileName, DocumentOf("current"), s_typeInfo, Token);
+
+		await store.WriteAsync(FileName, document: DocumentOf("current"), typeInfo: s_typeInfo, cancellationToken: Token);
 		await File.WriteAllBytesAsync(RecoveryPathOf(store), JsonSerializer.SerializeToUtf8Bytes(DocumentOf("stale"), s_typeInfo), Token);
 
-		CollectionAssert.AreEqual(new[] { "current" }, KeysOf(await ReadDocumentAsync(store)));
+		Assert.AreSequenceEqual(["current"], KeysOf(await ReadDocumentAsync(store)));
 	}
 
 	[TestMethod]
@@ -197,15 +219,15 @@ public sealed class WorkspaceStateStoreRecoveryTests
 
 		WorkspaceStateWriteResult updated = await store.UpdateAsync(
 			FileName,
-			s_typeInfo,
+			typeInfo: s_typeInfo,
 
-			current =>
+			update: current =>
 			{
 				called = true;
 				return FakeEntriesDocument.With(current, "x", 1);
 			},
 
-			Token
+			cancellationToken: Token
 		);
 
 		Assert.AreEqual(WorkspaceStateReadOutcome.Failed, read.Outcome);
@@ -220,7 +242,8 @@ public sealed class WorkspaceStateStoreRecoveryTests
 	{
 		using var temp = new TemporaryDirectory();
 		WorkspaceStateStore plain = Create(temp);
-		await plain.WriteAsync(FileName, DocumentOf("a", "b", "c"), s_typeInfo, Token);
+		await plain.WriteAsync(FileName, document: DocumentOf("a", "b", "c"), typeInfo: s_typeInfo, cancellationToken: Token);
+
 		int movesOntoTheFile = 0;
 		string filePath = FilePathOf(plain);
 
@@ -243,13 +266,13 @@ public sealed class WorkspaceStateStoreRecoveryTests
 		};
 
 		WorkspaceStateWriteResult result = await CreateWith(plain, primitives)
-			.UpdateAsync(FileName, s_typeInfo, current => FakeEntriesDocument.With(current, "d", 4), Token);
+			.UpdateAsync(FileName, typeInfo: s_typeInfo, update: current => FakeEntriesDocument.With(current, "d", 4), cancellationToken: Token);
 
 		Assert.AreEqual(WorkspaceStateWriteOutcome.Written, result.Outcome);
 		Assert.AreEqual(3, movesOntoTheFile);
 		Assert.IsFalse(File.Exists(RecoveryPathOf(plain)));
 		Assert.IsEmpty(Directory.GetFiles(plain.StateFolderPath, "*.tmp"));
-		CollectionAssert.AreEqual(new[] { "a", "b", "c", "d" }, KeysOf(await ReadDocumentAsync(plain)));
+		Assert.AreSequenceEqual(["a", "b", "c", "d"], KeysOf(await ReadDocumentAsync(plain)));
 	}
 
 	[TestMethod]
@@ -257,7 +280,8 @@ public sealed class WorkspaceStateStoreRecoveryTests
 	{
 		using var temp = new TemporaryDirectory();
 		WorkspaceStateStore plain = Create(temp);
-		await plain.WriteAsync(FileName, DocumentOf("a", "b", "c"), s_typeInfo, Token);
+		await plain.WriteAsync(FileName, document: DocumentOf("a", "b", "c"), typeInfo: s_typeInfo, cancellationToken: Token);
+
 		int movesOntoTheFile = 0;
 		bool removed = false;
 		int calls = 0;
@@ -275,6 +299,7 @@ public sealed class WorkspaceStateStoreRecoveryTests
 
 				removed = true;
 				File.Delete(destination);
+
 				throw new IOException("The replacement could not be moved.", UnableToMoveReplacement);
 			},
 
@@ -298,20 +323,20 @@ public sealed class WorkspaceStateStoreRecoveryTests
 		WorkspaceStateWriteResult result = await CreateWith(plain, primitives)
 			.UpdateAsync(
 				FileName,
-				s_typeInfo,
+				typeInfo: s_typeInfo,
 
-				current =>
+				update: current =>
 				{
 					calls++;
 					return FakeEntriesDocument.With(current, "mine", 9);
 				},
 
-				Token
+				cancellationToken: Token
 			);
 
 		Assert.AreEqual(WorkspaceStateWriteOutcome.Written, result.Outcome);
 		Assert.AreEqual(2, calls, "The update must read what the other writer put there and run its callback again.");
-		CollectionAssert.AreEqual(new[] { "mine", "other" }, KeysOf(await ReadDocumentAsync(plain)));
+		Assert.AreSequenceEqual(["mine", "other"], KeysOf(await ReadDocumentAsync(plain)));
 		Assert.IsFalse(File.Exists(RecoveryPathOf(plain)));
 		Assert.IsEmpty(Directory.GetFiles(plain.StateFolderPath, "*.tmp"));
 	}
@@ -321,7 +346,7 @@ public sealed class WorkspaceStateStoreRecoveryTests
 	{
 		using var temp = new TemporaryDirectory();
 		WorkspaceStateStore plain = Create(temp);
-		await plain.WriteAsync(FileName, DocumentOf("a", "b", "c"), s_typeInfo, Token);
+		await plain.WriteAsync(FileName, document: DocumentOf("a", "b", "c"), typeInfo: s_typeInfo, cancellationToken: Token);
 
 		var primitives = new AtomicFilePrimitives
 		{
@@ -335,7 +360,7 @@ public sealed class WorkspaceStateStoreRecoveryTests
 		};
 
 		WorkspaceStateWriteResult result = await CreateWith(plain, primitives)
-			.UpdateAsync(FileName, s_typeInfo, current => FakeEntriesDocument.With(current, "d", 4), Token);
+			.UpdateAsync(FileName, typeInfo: s_typeInfo, update: current => FakeEntriesDocument.With(current, "d", 4), cancellationToken: Token);
 
 		string[] staged = Directory.GetFiles(plain.StateFolderPath, "*.tmp");
 
@@ -351,15 +376,17 @@ public sealed class WorkspaceStateStoreRecoveryTests
 	public async Task UpdateAsync_WhenAStaleRecoveryFileExists_ReplacesItWithTheNewerContent()
 	{
 		using var temp = new TemporaryDirectory();
+
 		WorkspaceStateStore plain = Create(temp);
-		await plain.WriteAsync(FileName, DocumentOf("a"), s_typeInfo, Token);
+
+		await plain.WriteAsync(FileName, document: DocumentOf("a"), typeInfo: s_typeInfo, cancellationToken: Token);
 		await File.WriteAllBytesAsync(RecoveryPathOf(plain), JsonSerializer.SerializeToUtf8Bytes(DocumentOf("stale"), s_typeInfo), Token);
 
 		WorkspaceStateWriteResult result = await CreateWith(plain, ReplaceThatRemovesTheFile(FilePathOf(plain)))
-			.UpdateAsync(FileName, s_typeInfo, current => FakeEntriesDocument.With(current, "b", 2), Token);
+			.UpdateAsync(FileName, typeInfo: s_typeInfo, update: current => FakeEntriesDocument.With(current, "b", 2), cancellationToken: Token);
 
 		Assert.AreEqual(WorkspaceStateWriteOutcome.PublishStateUnknown, result.Outcome);
-		CollectionAssert.AreEqual(new[] { "a", "b" }, KeysOf(await ReadDocumentAsync(plain)));
+		Assert.AreSequenceEqual(["a", "b"], KeysOf(await ReadDocumentAsync(plain)));
 		Assert.IsEmpty(Directory.GetFiles(plain.StateFolderPath, "*.tmp"));
 	}
 
@@ -375,8 +402,14 @@ public sealed class WorkspaceStateStoreRecoveryTests
 		await Assert.ThrowsExactlyAsync<ArgumentException>(() => store.ReadAsync(fileName, Token));
 		await Assert.ThrowsExactlyAsync<ArgumentException>(() => store.ReadAsync(fileName, s_typeInfo, Token));
 		await Assert.ThrowsExactlyAsync<ArgumentException>(() => store.WriteAsync(fileName, new byte[] { 1 }, Token));
-		await Assert.ThrowsExactlyAsync<ArgumentException>(() => store.WriteAsync(fileName, new FakeEntriesDocument(), s_typeInfo, Token));
-		await Assert.ThrowsExactlyAsync<ArgumentException>(() => store.UpdateAsync(fileName, s_typeInfo, current => current, Token));
+
+		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
+			store.WriteAsync(fileName, document: new FakeEntriesDocument(), typeInfo: s_typeInfo, cancellationToken: Token)
+		);
+
+		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
+			store.UpdateAsync(fileName, typeInfo: s_typeInfo, update: current => current, cancellationToken: Token)
+		);
 	}
 
 	[TestMethod]
@@ -385,16 +418,17 @@ public sealed class WorkspaceStateStoreRecoveryTests
 	{
 		using var temp = new TemporaryDirectory();
 		WorkspaceStateStore store = Create(temp);
-		await store.WriteAsync(FileName, DocumentOf("held"), s_typeInfo, Token);
+		await store.WriteAsync(FileName, document: DocumentOf("held"), typeInfo: s_typeInfo, cancellationToken: Token);
 
-		FileStream holder = new(FilePathOf(store), FileMode.Open, FileAccess.Read, FileShare.None);
+		FileStream holder = new(path: FilePathOf(store), mode: FileMode.Open, access: FileAccess.Read, share: FileShare.None);
 
-		Task release = Task.Run(
+		var release = Task.Run(
 			async () =>
 			{
 				await Task.Delay(20, Token);
 				await holder.DisposeAsync();
 			},
+
 			Token
 		);
 
@@ -402,7 +436,7 @@ public sealed class WorkspaceStateStoreRecoveryTests
 		await release;
 
 		Assert.AreEqual(WorkspaceStateReadOutcome.Read, read.Outcome, read.Exception?.Message);
-		CollectionAssert.AreEqual(new[] { "held" }, KeysOf(read.Value ?? new FakeEntriesDocument()));
+		Assert.AreSequenceEqual(["held"], KeysOf(read.Value ?? new FakeEntriesDocument()));
 	}
 
 	[TestMethod]
@@ -411,9 +445,9 @@ public sealed class WorkspaceStateStoreRecoveryTests
 	{
 		using var temp = new TemporaryDirectory();
 		WorkspaceStateStore store = Create(temp);
-		await store.WriteAsync(FileName, DocumentOf("held"), s_typeInfo, Token);
+		await store.WriteAsync(FileName, document: DocumentOf("held"), typeInfo: s_typeInfo, cancellationToken: Token);
 
-		await using FileStream holder = new(FilePathOf(store), FileMode.Open, FileAccess.Read, FileShare.None);
+		await using FileStream holder = new(path: FilePathOf(store), mode: FileMode.Open, access: FileAccess.Read, share: FileShare.None);
 
 		WorkspaceStateReadResult<FakeEntriesDocument> read = await store.ReadAsync(FileName, s_typeInfo, Token);
 

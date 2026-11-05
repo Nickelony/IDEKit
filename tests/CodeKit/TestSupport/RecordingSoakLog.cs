@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
-using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 
 namespace Nickelony.CodeKit.Testing;
 
@@ -100,9 +100,7 @@ internal sealed class RecordingSoakLog
 	{
 		IReadOnlyList<DocumentSnapshot> tracked = documents.GetSnapshotsUnderDirectory(directory);
 
-		foreach (
-			IGrouping<string, DocumentSnapshot> group in tracked.GroupBy(snapshot => snapshot.DocumentId, StringComparer.OrdinalIgnoreCase)
-		)
+		foreach (IGrouping<string, DocumentSnapshot> group in tracked.GroupBy(snapshot => snapshot.DocumentId, StringComparer.OrdinalIgnoreCase))
 		{
 			if (group.Count() > 1)
 				Violate($"{group.Key} is tracked {group.Count()} times.");

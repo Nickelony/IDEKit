@@ -1,15 +1,15 @@
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
+using Nickelony.CodeKit.Editor.AutoClosing;
 using Nickelony.CodeKit.Editor.Avalonia.AutoClosing;
 using Nickelony.CodeKit.Editor.Avalonia.Comments;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Formatting;
-using Nickelony.CodeKit.Editor.AutoClosing;
 using Nickelony.CodeKit.Editor.Comments;
-using Nickelony.CodeKit.Text.Editing;
 using Nickelony.CodeKit.Editor.Scanning;
 using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Editing;
 using static Nickelony.CodeKit.Editor.Avalonia.Tests.EditingTestHelpers;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
@@ -17,20 +17,20 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
+using Nickelony.CodeKit.Editor.AutoClosing;
+using Nickelony.CodeKit.Editor.Comments;
+using Nickelony.CodeKit.Editor.Scanning;
 using Nickelony.CodeKit.Editor.Wpf.AutoClosing;
 using Nickelony.CodeKit.Editor.Wpf.Comments;
 using Nickelony.CodeKit.Editor.Wpf.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Formatting;
-using Nickelony.CodeKit.Editor.AutoClosing;
-using Nickelony.CodeKit.Editor.Comments;
-using Nickelony.CodeKit.Text.Editing;
-using Nickelony.CodeKit.Editor.Scanning;
 using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Editing;
 using static Nickelony.CodeKit.Editor.Wpf.Tests.EditingTestHelpers;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>Verifies the documented no-document behavior of the editor helpers.</summary>
 /// <remarks>

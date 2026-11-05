@@ -30,7 +30,15 @@ public static class SnippetExpander
 		var builder = new StringBuilder(snippet.Length);
 		var placeholders = new List<SnippetPlaceholder>();
 
-		AppendExpanded(builder, placeholders, new SnippetConstructScanner(snippet), snippet, startIndex: 0, endIndex: snippet.Length, depth: 0);
+		AppendExpanded(
+			builder,
+			placeholders,
+			scanner: new SnippetConstructScanner(snippet),
+			snippet,
+			startIndex: 0,
+			endIndex: snippet.Length,
+			depth: 0
+		);
 
 		if (placeholders.Count > 1)
 		{
@@ -97,6 +105,7 @@ public static class SnippetExpander
 			{
 				builder.Append(character);
 				index++;
+
 				continue;
 			}
 
@@ -107,6 +116,7 @@ public static class SnippetExpander
 				{
 					builder.Append(character);
 					index++;
+
 					continue;
 				}
 
@@ -142,6 +152,7 @@ public static class SnippetExpander
 					// constructs still resolve.
 					builder.Append(character);
 					index++;
+
 					continue;
 				}
 
@@ -152,8 +163,10 @@ public static class SnippetExpander
 					// A ${ without a matching close brace stays literal; the remaining characters
 					// are reprocessed individually so nested escapes still resolve.
 					builder.Append(character);
+
 					constructsCanClose = hasCloseBrace;
 					index++;
+
 					continue;
 				}
 
@@ -168,6 +181,7 @@ public static class SnippetExpander
 				// constructs still resolve, mirroring the malformed-choice path.
 				builder.Append(character);
 				index++;
+
 				continue;
 			}
 
@@ -183,6 +197,7 @@ public static class SnippetExpander
 			{
 				AddTabstop(builder, placeholders, tabstopIndex);
 				index = digitEnd;
+
 				continue;
 			}
 
@@ -216,11 +231,13 @@ public static class SnippetExpander
 		{
 			target.Append(escapedCharacter);
 			index += 2;
+
 			return true;
 		}
 
 		target.Append('\\');
 		index++;
+
 		return true;
 	}
 
@@ -333,6 +350,7 @@ public static class SnippetExpander
 				choices.Add(choice.ToString());
 				choice.Clear();
 				index++;
+
 				continue;
 			}
 
@@ -358,6 +376,7 @@ public static class SnippetExpander
 				builder.Append(choices[0]);
 				placeholders.Add(new(tabstopIndex, TextRange.FromBounds(textStart, builder.Length), choices));
 				choiceEndIndex = index + 2;
+
 				return true;
 			}
 

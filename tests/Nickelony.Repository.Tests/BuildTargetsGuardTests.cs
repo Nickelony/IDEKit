@@ -94,9 +94,10 @@ public sealed class BuildTargetsGuardTests
 	[TestMethod]
 	public void AHostAgnosticLibraryEnablesNoUiFrameworkAndReferencesNoEnginePackage()
 	{
-		var targets = BuildTargets.Load();
+		XDocument targets = BuildTargets.Load();
 
 		string[] agnostic = [.. ReadList(targets, "HostAgnosticPackageNames")];
+
 		HashSet<string> enginePackages = [.. ReadList(targets, "WpfTypedPackageNames"), .. ReadList(targets, "AvaloniaTypedPackageNames")];
 		HashSet<string> uiFrameworks = [.. ReadList(targets, "UiFrameworkPackageNames")];
 
@@ -116,7 +117,11 @@ public sealed class BuildTargetsGuardTests
 					violations.Add($"{project.RelativePath}: sets {property} to true.");
 			}
 
-			foreach (XElement framework in project.Document.Descendants().Where(element => element.Name.LocalName is "TargetFramework" or "TargetFrameworks"))
+			foreach (
+				XElement framework in project
+					.Document.Descendants()
+					.Where(element => element.Name.LocalName is "TargetFramework" or "TargetFrameworks")
+			)
 			{
 				if (framework.Value.Contains("-windows", StringComparison.Ordinal))
 					violations.Add($"{project.RelativePath}: targets '{framework.Value.Trim()}', a -windows framework.");
@@ -125,7 +130,9 @@ public sealed class BuildTargetsGuardTests
 			foreach (string reference in project.ProjectReferences.Where(enginePackages.Contains))
 				violations.Add($"{project.RelativePath}: references '{reference}', a package typed to one editor engine.");
 
-			foreach (string package in project.Document.Descendants("PackageReference").Select(item => (string?)item.Attribute("Include")).OfType<string>())
+			foreach (
+				string package in project.Document.Descendants("PackageReference").Select(item => (string?)item.Attribute("Include")).OfType<string>()
+			)
 			{
 				if (uiFrameworks.Contains(package))
 					violations.Add($"{project.RelativePath}: references the UI-framework package '{package}'.");
@@ -150,7 +157,10 @@ public sealed class BuildTargetsGuardTests
 
 		XElement? pin = target.Descendants("_ProjectReferencesWithVersions").FirstOrDefault();
 
-		Assert.IsNotNull(pin, "The PinProjectReferenceVersions target changes no _ProjectReferencesWithVersions item, so a pack writes an open version range.");
+		Assert.IsNotNull(
+			pin,
+			"The PinProjectReferenceVersions target changes no _ProjectReferencesWithVersions item, so a pack writes an open version range."
+		);
 
 		Assert.AreEqual(
 			"[%(ProjectVersion)]",
@@ -211,8 +221,11 @@ public sealed class BuildTargetsGuardTests
 		Assert.IsTrue(
 			groups.Any(group =>
 				group.Name.LocalName == "PropertyGroup"
-				&& group.Elements("DefineConstants").Any(define => define.Value.Split(';', StringSplitOptions.TrimEntries).Contains("AVALONIAEDIT", StringComparer.Ordinal))
+				&& group
+					.Elements("DefineConstants")
+					.Any(define => define.Value.Split(';', StringSplitOptions.TrimEntries).Contains("AVALONIAEDIT", StringComparer.Ordinal))
 			),
+
 			$"Directory.Build.targets holds no property group with the condition {avalonia} that defines AVALONIAEDIT, which the project model of the guards mirrors."
 		);
 
@@ -224,6 +237,7 @@ public sealed class BuildTargetsGuardTests
 					&& BuildTargets.ConditionHolds(group, "'$(IsTestProject)' == 'true'")
 					&& group.Elements("PackageReference").Any(item => (string?)item.Attribute("Include") == package)
 				),
+
 				$"Directory.Build.targets gives no Avalonia test project the package {package}, which the project model of the guards mirrors."
 			);
 		}
@@ -239,16 +253,22 @@ public sealed class BuildTargetsGuardTests
 		Assert.IsTrue(
 			groups.Any(group =>
 				group.Name.LocalName == "PropertyGroup"
-				&& group.Elements("DefineConstants").Any(define => define.Value.Contains("AVALONIA$(AdapterGroup.ToUpperInvariant())", StringComparison.Ordinal))
+				&& group
+					.Elements("DefineConstants")
+					.Any(define => define.Value.Contains("AVALONIA$(AdapterGroup.ToUpperInvariant())", StringComparison.Ordinal))
 			),
+
 			$"Directory.Build.targets holds no property group with the condition {avalonia} that defines AVALONIA followed by the group in capitals, which the project model of the guards mirrors."
 		);
 
 		Assert.IsTrue(
 			groups.Any(group =>
 				group.Name.LocalName == "PropertyGroup"
-				&& group.Elements("AdapterGroup").Any(element => element.Value.Contains("GetDirectoryName($(MSBuildProjectDirectory))", StringComparison.Ordinal))
+				&& group
+					.Elements("AdapterGroup")
+					.Any(element => element.Value.Contains("GetDirectoryName($(MSBuildProjectDirectory))", StringComparison.Ordinal))
 			),
+
 			"Directory.Build.targets does not derive AdapterGroup from the folder that holds the project folder, which the project model of the guards mirrors."
 		);
 	}

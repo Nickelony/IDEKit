@@ -75,9 +75,18 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 	[DataRow("""{ "textDocumentSync": { "change": 2, "save": false } }""", false, false, DisplayName = "Declined")]
 	[DataRow("""{ "textDocumentSync": { "change": 2, "save": true } }""", true, false, DisplayName = "Asked for as a boolean")]
 	[DataRow("""{ "textDocumentSync": { "change": 2, "save": {} } }""", true, false, DisplayName = "Asked for without the text")]
-	[DataRow("""{ "textDocumentSync": { "change": 2, "save": { "includeText": false } } }""", true, false, DisplayName = "Asked for with the text left out")]
+	[DataRow(
+		"""{ "textDocumentSync": { "change": 2, "save": { "includeText": false } } }""",
+		true,
+		false,
+		DisplayName = "Asked for with the text left out"
+	)]
 	[DataRow("""{ "textDocumentSync": { "change": 2, "save": { "includeText": true } } }""", true, true, DisplayName = "Asked for with the text")]
-	public void FromInitializeResponse_TheSaveOption_SetsTheSaveFlags(string capabilitiesJson, bool expectedSupportsDidSave, bool expectedIncludesText)
+	public void FromInitializeResponse_TheSaveOption_SetsTheSaveFlags(
+		string capabilitiesJson,
+		bool expectedSupportsDidSave,
+		bool expectedIncludesText
+	)
 	{
 		NegotiatedServerCapabilities negotiated = NegotiatedServerCapabilitiesConversion.FromInitializeResponse(
 			Response(capabilitiesJson),

@@ -108,20 +108,19 @@ public sealed class KeyBindingCatalog
 	public bool TryGetDescriptor(string commandId, [NotNullWhen(true)] out KeyBindingDescriptor? descriptor)
 	{
 		ArgumentNullException.ThrowIfNull(commandId);
-
 		return _descriptorsByCommand.TryGetValue(commandId, out descriptor);
 	}
 
 	/// <summary>Finds the cataloged commands whose id a set of known ids does not contain.</summary>
 	/// <param name="knownIds">The ids of the commands the host can run, compared ordinally.</param>
 	/// <returns>
-	/// The ids of the cataloged commands with no match in <paramref name="knownIds"/>, in catalog order; an empty list when every cataloged
-	/// command has a match.
+	/// The ids of the cataloged commands with no match in <paramref name="knownIds"/>, in catalog order; an empty list when every cataloged command
+	/// has a match.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="knownIds"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A host calls it at startup, or in a test, with the ids of the commands it can run, so a mistyped id fails there instead of binding
-	/// a key that runs nothing. A command counts whether or not it has a default binding, because a user can bind it.
+	/// A host calls it at startup, or in a test, with the ids of the commands it can run, so a mistyped id fails there instead of binding a key
+	/// that runs nothing. A command counts whether or not it has a default binding, because a user can bind it.
 	/// </remarks>
 	public IReadOnlyList<string> FindUnknownCommands(IEnumerable<string> knownIds)
 	{

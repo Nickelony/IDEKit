@@ -28,10 +28,14 @@ public sealed class SampleFileReloaderTests
 		FileWatcher? firstWatcher = null;
 		Action<IFileWatcher, Exception?>? reportFailure = null;
 
-		FileWatcher CreateWatcher(string folder, Func<FileChangeBatch, CancellationToken, Task> dispatchAsync, Action<IFileWatcher, Exception?> onFailed)
+		FileWatcher CreateWatcher(
+			string folder,
+			Func<FileChangeBatch, CancellationToken, Task> dispatchAsync,
+			Action<IFileWatcher, Exception?> onFailed
+		)
 		{
 			var watcher = new FileWatcher(
-				folder,
+				rootFolderPath: folder,
 				dispatchAsync,
 				watchSpecifications: [new FileWatchSpecification("*", IncludeSubdirectories: true)],
 				onWatcherFailed: onFailed
@@ -52,9 +56,9 @@ public sealed class SampleFileReloaderTests
 			var texts = new List<string>();
 
 			await using var documents = new SampleDocuments(
-				$"{directory.Path}.Trash",
+				trashRoot: $"{directory.Path}.Trash",
 				dispatcher,
-				action => dispatcher.Post(action),
+				runOnUiThread: action => dispatcher.Post(action),
 				watcherFactory: CreateWatcher
 			);
 
@@ -68,6 +72,7 @@ public sealed class SampleFileReloaderTests
 
 			Assert.IsNotNull(firstWatcher);
 			Assert.IsNotNull(reportFailure);
+
 			reportFailure(firstWatcher, new IOException("Internal buffer overflow."));
 
 			await SampleTestHost.WaitUntilAsync(() => TryWrite(path, "three"), "The file could not be written.");
@@ -80,6 +85,7 @@ public sealed class SampleFileReloaderTests
 	public async Task WatchFolder_LeavesOutTheChangesOfTheIgnoredFolder()
 	{
 		using var directory = new TemporaryDirectory("sample-");
+
 		string ignoredFolder = Path.Combine(directory.Path, ".state");
 		string ignored = Path.Combine(ignoredFolder, "tabs.json");
 		string watched = Path.Combine(directory.Path, "watched.lua");
@@ -93,9 +99,9 @@ public sealed class SampleFileReloaderTests
 			int changes = 0;
 
 			await using var documents = new SampleDocuments(
-				$"{directory.Path}.Trash",
+				trashRoot: $"{directory.Path}.Trash",
 				dispatcher,
-				action => dispatcher.Post(action),
+				runOnUiThread: action => dispatcher.Post(action),
 				ignoredFolderPath: LocalPath.Normalize(ignoredFolder)
 			);
 

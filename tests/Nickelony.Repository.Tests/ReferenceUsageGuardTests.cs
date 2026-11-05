@@ -41,24 +41,34 @@ public sealed class ReferenceUsageGuardTests
 			.ToLookup(pair => pair.Method, pair => pair.Type, StringComparer.Ordinal);
 
 		List<string> violations = [];
+
 		int usedTypes = 0;
 		int declaredReferences = 0;
 
 		foreach (ProjectFile library in libraries)
 		{
-			HashSet<PublicType> used = UsedTypes(library, files[library.Name], typesByName, typesByExtensionMethod);
+			HashSet<PublicType> used = UsedTypes(library, files: files[library.Name], typesByName, typesByExtensionMethod);
 			HashSet<string> usedProjects = new(StringComparer.Ordinal);
 
 			usedTypes += used.Count;
 			declaredReferences += library.ProjectReferences.Count;
 
 			// Two projects may declare the same type name in one namespace, such as the twins of two engines, and a reference to either serves.
-			var declaring = used
-				.GroupBy(type => (type.Namespace, type.Name))
-				.Select(group => (Name: group.Key.Name, Projects: group.Select(type => type.Project).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray()))
+			var declaring = used.GroupBy(type => (type.Namespace, type.Name))
+				.Select(group =>
+					(
+						group.Key.Name,
+						Projects: group.Select(type => type.Project).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray()
+					)
+				)
 				.ToList();
 
-			foreach (var group in declaring.GroupBy(item => string.Join(" or ", item.Projects), StringComparer.Ordinal))
+			foreach (
+				IGrouping<string, (string Name, string[] Projects)> group in declaring.GroupBy(
+					item => string.Join(" or ", item.Projects),
+					StringComparer.Ordinal
+				)
+			)
 			{
 				string[] projects = group.First().Projects;
 				string[] referenced = [.. projects.Where(project => library.ProjectReferences.Contains(project, StringComparer.Ordinal))];
@@ -76,10 +86,7 @@ public sealed class ReferenceUsageGuardTests
 					string names = string.Join(", ", group.Select(item => item.Name).Order(StringComparer.Ordinal).Take(3));
 
 					violations.Add(
-						s_knownMismatches.Rejection(
-							$"{library.RelativePath}: uses {names} of {group.Key} without referencing it.",
-							Guard
-						)
+						s_knownMismatches.Rejection($"{library.RelativePath}: uses {names} of {group.Key} without referencing it.", Guard)
 					);
 				}
 			}
@@ -108,8 +115,8 @@ public sealed class ReferenceUsageGuardTests
 	private static string Short(string project) => project["Nickelony.".Length..];
 
 	/// <summary>
-	/// The public types of other libraries that the files of a library use: a name that resolves through a namespace the file sees, or one that a
-	/// qualifier makes explicit, and a call of an extension method that a visible namespace holds.
+	/// The public types of other libraries that the files of a library use: a name that resolves through a namespace the file sees,
+	/// or one that a qualifier makes explicit, and a call of an extension method that a visible namespace holds.
 	/// </summary>
 	private static HashSet<PublicType> UsedTypes(
 		ProjectFile library,
@@ -150,6 +157,7 @@ public sealed class ReferenceUsageGuardTests
 			[
 				.. enclosing,
 				.. projectImports,
+
 				.. source
 					.Root.DescendantNodes()
 					.OfType<UsingDirectiveSyntax>()
@@ -204,9 +212,7 @@ public sealed class ReferenceUsageGuardTests
 		return used;
 	}
 
-	/// <summary>
-	/// The namespaces that every file of a library sees: its global usings and the <c>Using</c> items of its project file.
-	/// </summary>
+	/// <summary>The namespaces that every file of a library sees: its global usings and the <c>Using</c> items of its project file.</summary>
 	private static HashSet<string> ProjectImports(ProjectFile library, IEnumerable<ProductFile> sources)
 	{
 		HashSet<string> imports = new(StringComparer.Ordinal);
@@ -236,7 +242,9 @@ public sealed class ReferenceUsageGuardTests
 		return imports;
 	}
 
-	/// <summary>The namespaces a file declares and the ones around them, because a file sees the types of every enclosing namespace without a using.</summary>
+	/// <summary>
+	/// The namespaces a file declares and the ones around them, because a file sees the types of every enclosing namespace without a using.
+	/// </summary>
 	private static HashSet<string> EnclosingNamespaces(SyntaxNode root)
 	{
 		HashSet<string> names = new(StringComparer.Ordinal);
@@ -269,7 +277,9 @@ public sealed class ReferenceUsageGuardTests
 		return left?.ToString().Replace(" ", string.Empty, StringComparison.Ordinal).Replace("global::", string.Empty, StringComparison.Ordinal);
 	}
 
-	/// <summary>The public types that a library declares at the top level of a namespace, once each, with the extension methods of all their parts.</summary>
+	/// <summary>
+	/// The public types that a library declares at the top level of a namespace, once each, with the extension methods of all their parts.
+	/// </summary>
 	private static IEnumerable<PublicType> PublicTypes(ProjectFile library, IEnumerable<ProductFile> files)
 	{
 		Dictionary<(string Namespace, string Name), PublicType> types = [];
@@ -294,7 +304,7 @@ public sealed class ReferenceUsageGuardTests
 
 					if (!types.TryGetValue((@namespace, name), out PublicType? type))
 					{
-						type = new PublicType(@namespace, name, library.Name, []);
+						type = new PublicType(@namespace, name, Project: library.Name, ExtensionMethods: []);
 						types.Add((@namespace, name), type);
 					}
 

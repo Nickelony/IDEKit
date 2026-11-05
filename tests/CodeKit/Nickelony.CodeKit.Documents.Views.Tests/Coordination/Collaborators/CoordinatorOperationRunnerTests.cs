@@ -1,6 +1,6 @@
+using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
 using Nickelony.Toolkit.LocalPaths;
-using Nickelony.CodeKit.Documents.Views.Coordination;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
 
@@ -81,6 +81,7 @@ public sealed class CoordinatorOperationRunnerTests
 		{
 			entered.SetResult();
 			await release.Task.ConfigureAwait(false);
+
 			return 7;
 		});
 
@@ -197,6 +198,7 @@ public sealed class CoordinatorOperationRunnerTests
 			{
 				host.QueueChange();
 				host.FailDispatch = true;
+
 				throw new InvalidOperationException("The operation failed.");
 			})
 		);
@@ -214,6 +216,7 @@ public sealed class CoordinatorOperationRunnerTests
 			{
 				host.QueueChange();
 				host.FailDispatch = true;
+
 				return Task.FromResult(5);
 			},
 
@@ -239,6 +242,7 @@ public sealed class CoordinatorOperationRunnerTests
 			{
 				host.QueueChange();
 				host.FailDispatch = true;
+
 				return Task.FromResult(5);
 			})
 		);

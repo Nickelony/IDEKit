@@ -17,16 +17,10 @@ public sealed partial class CommandRunRequestTests
 	[TestMethod]
 	[DataRow("")]
 	[DataRow("  ")]
-	public void Constructor_ABlankId_Throws(string id)
-	{
-		Assert.ThrowsExactly<ArgumentException>(() => new CommandRunRequest(id));
-	}
+	public void Constructor_ABlankId_Throws(string id) => Assert.ThrowsExactly<ArgumentException>(() => new CommandRunRequest(id));
 
 	[TestMethod]
-	public void Constructor_ANullId_Throws()
-	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => new CommandRunRequest(null!));
-	}
+	public void Constructor_ANullId_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new CommandRunRequest(null!));
 
 	[TestMethod]
 	[DataRow("rooms\u0007rotate")]
@@ -35,15 +29,12 @@ public sealed partial class CommandRunRequestTests
 	public void Constructor_AnIdWithAControlCharacterOrWhitespace_Throws(string id)
 	{
 		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => new CommandRunRequest(id));
-
 		Assert.AreEqual("commandId", exception.ParamName);
 	}
 
 	[TestMethod]
-	public void Create_AnIdWithAControlCharacter_Throws()
-	{
+	public void Create_AnIdWithAControlCharacter_Throws() =>
 		Assert.ThrowsExactly<ArgumentException>(() => CommandRunRequest.Create("rooms\u0001", new TestCommands.RoomList([])));
-	}
 
 	[TestMethod]
 	public void Constructor_AnIdWithNonAsciiLetters_PrintsAsItIsAndParsesBack()
@@ -69,10 +60,7 @@ public sealed partial class CommandRunRequestTests
 	[TestMethod]
 	public void Create_WritesTheRecordWithTheRulesTheRunnerBindsWith()
 	{
-		CommandRunRequest request = CommandRunRequest.Create(
-			"rooms.rotate",
-			new TestCommands.RotateRoomsArguments(-1, [12, 13])
-		);
+		var request = CommandRunRequest.Create("rooms.rotate", new TestCommands.RotateRoomsArguments(-1, [12, 13]));
 
 		Assert.AreEqual("rooms.rotate", request.CommandId);
 		Assert.AreEqual("""{"quarterTurns":-1,"rooms":[12,13]}""", request.Arguments?.GetRawText());
@@ -81,22 +69,17 @@ public sealed partial class CommandRunRequestTests
 	[TestMethod]
 	public void Create_WritesEnumsAsStrings()
 	{
-		CommandRunRequest request = CommandRunRequest.Create("view.face", new EnumArguments(TestCommands.Direction.Farthest));
-
+		var request = CommandRunRequest.Create("view.face", new EnumArguments(TestCommands.Direction.Farthest));
 		Assert.AreEqual("""{"direction":"farthest"}""", request.Arguments?.GetRawText());
 	}
 
 	[TestMethod]
-	public void Create_NullArguments_Throws()
-	{
+	public void Create_NullArguments_Throws() =>
 		Assert.ThrowsExactly<ArgumentNullException>(() => CommandRunRequest.Create<TestCommands.RotateRoomsArguments>("rooms.rotate", null!));
-	}
 
 	[TestMethod]
-	public void Create_ABlankId_Throws()
-	{
+	public void Create_ABlankId_Throws() =>
 		Assert.ThrowsExactly<ArgumentException>(() => CommandRunRequest.Create(" ", new TestCommands.RoomList([])));
-	}
 
 	private sealed record EnumArguments(TestCommands.Direction Direction);
 }

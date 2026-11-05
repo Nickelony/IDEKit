@@ -28,8 +28,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp;
 /// the caret through the delegate it was given and asks the provider for the signature help. The controller rejects
 /// a hook that is <see langword="null"/> with an <see cref="ArgumentNullException"/>; <see langword="default"/>, an explicit <see langword="null"/>,
 /// and an object initializer that omits a hook all produce one. A <c>BuildRequest</c> that captures a document identifier serves that one document,
-/// as the
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
+/// as the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
 /// says. A hook added later is an optional init-only property, never a positional parameter, so a caller compiled against this constructor
 /// still binds.
 /// </remarks>

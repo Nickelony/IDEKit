@@ -1,9 +1,9 @@
-using Nickelony.CodeKit.Text;
-using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
+using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Diagnostics;
 
 #if AVALONIAEDIT
 namespace Nickelony.Samples.Avalonia.Tests;
@@ -13,7 +13,9 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 #endif
 
-/// <summary>Covers the in-process Lua providers of the sample on their own: the unknown-function diagnostics, the hover text and the rename.</summary>
+/// <summary>
+/// Covers the in-process Lua providers of the sample on their own: the unknown-function diagnostics, the hover text and the rename.
+/// </summary>
 [TestClass]
 public sealed class SampleLuaProviderTests
 {
@@ -75,7 +77,12 @@ public sealed class SampleLuaProviderTests
 		var provider = new IdentifierRenameProvider(() => [("lib.lua", module), ("main.lua", caller)]);
 
 		WorkspaceEdit? edit = await provider.GetRenameEditsAsync(
-			new RenameRequest("lib.lua", module, symbolOffset: module.IndexOf("shout", StringComparison.Ordinal) + 2, newName: "yell")
+			new RenameRequest(
+				documentId: "lib.lua",
+				documentText: module,
+				symbolOffset: module.IndexOf("shout", StringComparison.Ordinal) + 2,
+				newName: "yell"
+			)
 		);
 
 		Assert.IsNotNull(edit);
@@ -95,7 +102,12 @@ public sealed class SampleLuaProviderTests
 		var provider = new IdentifierRenameProvider(() => []);
 
 		WorkspaceEdit? edit = await provider.GetRenameEditsAsync(
-			new RenameRequest("lib.lua", module, symbolOffset: module.IndexOf("util.shout", StringComparison.Ordinal) + 2, newName: "helpers")
+			new RenameRequest(
+				documentId: "lib.lua",
+				documentText: module,
+				symbolOffset: module.IndexOf("util.shout", StringComparison.Ordinal) + 2,
+				newName: "helpers"
+			)
 		);
 
 		Assert.IsNotNull(edit);
@@ -108,7 +120,9 @@ public sealed class SampleLuaProviderTests
 		const string module = "function util.shout(text)\nend\n\n";
 		var provider = new IdentifierRenameProvider(() => [("main.lua", "print(util.shout(1))")]);
 
-		WorkspaceEdit? edit = await provider.GetRenameEditsAsync(new RenameRequest("lib.lua", module, symbolOffset: module.Length, newName: "yell"));
+		WorkspaceEdit? edit = await provider.GetRenameEditsAsync(
+			new RenameRequest(documentId: "lib.lua", documentText: module, symbolOffset: module.Length, newName: "yell")
+		);
 
 		Assert.IsNull(edit);
 	}
@@ -120,7 +134,12 @@ public sealed class SampleLuaProviderTests
 		var provider = new IdentifierRenameProvider(() => [("main.lua", "print(other.shout(1))")]);
 
 		WorkspaceEdit? edit = await provider.GetRenameEditsAsync(
-			new RenameRequest("lib.lua", module, symbolOffset: module.IndexOf("shout", StringComparison.Ordinal), newName: "yell")
+			new RenameRequest(
+				documentId: "lib.lua",
+				documentText: module,
+				symbolOffset: module.IndexOf("shout", StringComparison.Ordinal),
+				newName: "yell"
+			)
 		);
 
 		Assert.IsNotNull(edit);

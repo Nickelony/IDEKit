@@ -23,10 +23,7 @@ public sealed class DocumentDeleterTests
 		LogicalDocument document = host.AddDocument(PathOf("a.txt"), s_stampA);
 
 		DocumentDeleteResult result = await host
-			.Deleter.DeleteAsync(
-				new DocumentDeleteRequest(StoreCollaboratorsTestHost.IdentityOf(document), s_stampA),
-				TestContext.CancellationToken
-			)
+			.Deleter.DeleteAsync(new DocumentDeleteRequest(StoreCollaboratorsTestHost.IdentityOf(document), s_stampA), TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentDeleteOutcome.Deleted, result.Outcome);
@@ -41,14 +38,10 @@ public sealed class DocumentDeleterTests
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument(PathOf("a.txt"), s_stampA);
 
-		host.FileSystem.OnDelete = (_, _, _) =>
-			Task.FromResult(new FileDeleteResult(FileDeleteOutcome.ExternalFileConflict, s_stampB));
+		host.FileSystem.OnDelete = (_, _, _) => Task.FromResult(new FileDeleteResult(FileDeleteOutcome.ExternalFileConflict, s_stampB));
 
 		DocumentDeleteResult result = await host
-			.Deleter.DeleteAsync(
-				new DocumentDeleteRequest(StoreCollaboratorsTestHost.IdentityOf(document), s_stampA),
-				TestContext.CancellationToken
-			)
+			.Deleter.DeleteAsync(new DocumentDeleteRequest(StoreCollaboratorsTestHost.IdentityOf(document), s_stampA), TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentDeleteOutcome.ExternalFileConflict, result.Outcome);
@@ -65,10 +58,7 @@ public sealed class DocumentDeleterTests
 		host.FileSystem.OnDelete = (_, _, _) => throw new IOException("busy");
 
 		DocumentDeleteResult result = await host
-			.Deleter.DeleteAsync(
-				new DocumentDeleteRequest(StoreCollaboratorsTestHost.IdentityOf(document), s_stampA),
-				TestContext.CancellationToken
-			)
+			.Deleter.DeleteAsync(new DocumentDeleteRequest(StoreCollaboratorsTestHost.IdentityOf(document), s_stampA), TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentDeleteOutcome.DeleteFailed, result.Outcome);

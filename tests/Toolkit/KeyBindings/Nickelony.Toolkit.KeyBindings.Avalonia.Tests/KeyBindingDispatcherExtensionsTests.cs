@@ -60,9 +60,7 @@ public sealed class KeyBindingDispatcherExtensionsTests
 	[TestMethod]
 	public void HandleKeyDown_BoundButCannotRun_ReportsNotHandledAndPassesResolvedCommand()
 	{
-		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> checkedCommands) = CreateDispatcher(
-			canRun: _ => false
-		);
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> checkedCommands) = CreateDispatcher(canRun: _ => false);
 
 		KeyEventArgs args = TestKeyEvents.CreateKeyDown(Key.Z, AvaloniaKeyModifiers.Control);
 
@@ -228,7 +226,7 @@ public sealed class KeyBindingDispatcherExtensionsTests
 			using var rig = new RaisedKeyRig(dispatcher);
 
 			// The platform raises AltGr+S as Control and Alt with the letter of the layout; the handler sees the event the window routes.
-			rig.Press(Key.S, RawInputModifiers.Control | RawInputModifiers.Alt, PhysicalKey.S, "ś");
+			rig.Press(key: Key.S, modifiers: RawInputModifiers.Control | RawInputModifiers.Alt, physicalKey: PhysicalKey.S, keySymbol: "ś");
 
 			Assert.IsEmpty(ran);
 			Assert.AreSequenceEqual([KeyStrokeDispatchOutcome.NotHandled], rig.Outcomes);
@@ -244,7 +242,7 @@ public sealed class KeyBindingDispatcherExtensionsTests
 			(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateCtrlAltService("S"));
 			using var rig = new RaisedKeyRig(dispatcher);
 
-			rig.Press(Key.S, RawInputModifiers.Control | RawInputModifiers.Alt, PhysicalKey.S, keySymbol: null);
+			rig.Press(key: Key.S, modifiers: RawInputModifiers.Control | RawInputModifiers.Alt, physicalKey: PhysicalKey.S, keySymbol: null);
 
 			Assert.AreSequenceEqual([TestCommand.Save], ran);
 			Assert.AreSequenceEqual([KeyStrokeDispatchOutcome.Dispatched], rig.Outcomes);
@@ -297,12 +295,7 @@ public sealed class KeyBindingDispatcherExtensionsTests
 
 		internal RaisedKeyRig(KeyBindingDispatcher dispatcher)
 		{
-			_window.AddHandler(
-				InputElement.KeyDownEvent,
-				(_, e) => Outcomes.Add(dispatcher.HandleKeyDown(e, null)),
-				RoutingStrategies.Tunnel
-			);
-
+			_window.AddHandler(InputElement.KeyDownEvent, (_, e) => Outcomes.Add(dispatcher.HandleKeyDown(e, null)), RoutingStrategies.Tunnel);
 			_window.Show();
 		}
 

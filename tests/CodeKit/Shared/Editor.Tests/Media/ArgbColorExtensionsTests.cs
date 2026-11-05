@@ -8,12 +8,12 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 #else
 using System.Windows.Media;
-using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.CodeKit.Editor.Media;
+using Nickelony.CodeKit.Editor.Wpf.Media;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>Pins the conversion of the engine-free color to the engine's color and to a shareable brush.</summary>
 [TestClass]

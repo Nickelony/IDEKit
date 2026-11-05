@@ -87,11 +87,12 @@ internal sealed class ProviderLifecycleCoordinator
 
 	/// <summary>Indicates whether the connection is ready to carry a document operation, as a lock-free snapshot.</summary>
 	/// <remarks>
-	/// The connection is ready when a client is present and ready, its most recent startup succeeded on the current connection generation,
-	/// and the provider is not disposed. The start path reads the same rule through <see cref="IsStartReady"/>: the provider's availability adds
-	/// the state check on top, and the per-document operations observe this snapshot instead of starting the connection themselves. The
-	/// conjunction deliberately repeats conditions that look implied by the provider state, because <see cref="MarkConnectionUnavailable"/>
-	/// invalidates the startup-succeeded flag before the state transition runs, so availability must not be reported during that transient window.
+	/// The connection is ready when a client is present and ready, its most recent startup succeeded
+	/// on the current connection generation, and the provider is not disposed. The start path reads the same rule through <see cref="IsStartReady"/>:
+	/// the provider's availability adds the state check on top, and the per-document operations observe this snapshot
+	/// instead of starting the connection themselves. The conjunction deliberately repeats conditions that look implied by the provider state,
+	/// because <see cref="MarkConnectionUnavailable"/> invalidates the startup-succeeded flag before the state transition runs,
+	/// so availability must not be reported during that transient window.
 	/// </remarks>
 	internal bool IsConnectionReady => !_disposal.IsDisposed && _client is { } client && IsStartReady(client);
 
@@ -107,12 +108,12 @@ internal sealed class ProviderLifecycleCoordinator
 	/// <param name="cancellationToken">A token that can cancel the startup, unless a restart shields it.</param>
 	/// <returns><see langword="true"/> when the connection is ready; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
-	/// Run this outside a document lane: a restart replays tracked documents by queueing per-document scheduler operations,
-	/// and queueing scheduler work from inside an operation is rejected by the scheduler and would deadlock the operation's own lane while it waits
-	/// on the startup lock. Document operations observe the connection readiness snapshot instead of starting the connection themselves. A caller writes
-	/// provider state only for an attempt it owns, which begins once the caller holds the startup lock and finds no completed start to join.
-	/// A caller canceled earlier writes nothing, so a start that completed while it waited stays ready. A canceled owner marks the provider
-	/// unavailable unless its own start had already completed.
+	/// Run this outside a document lane: a restart replays tracked documents by queueing per-document scheduler operations, and queueing scheduler
+	/// work from inside an operation is rejected by the scheduler and would deadlock the operation's own lane while it waits on the startup lock.
+	/// Document operations observe the connection readiness snapshot instead of starting the connection themselves. A caller writes provider
+	/// state only for an attempt it owns, which begins once the caller holds the startup lock and finds no completed start to join. A caller canceled
+	/// earlier writes nothing, so a start that completed while it waited stays ready. A canceled owner marks the provider unavailable
+	/// unless its own start had already completed.
 	/// </remarks>
 	internal async Task<bool> EnsureConnectionStartedAsync(CancellationToken cancellationToken)
 	{
@@ -394,9 +395,9 @@ internal sealed class ProviderLifecycleCoordinator
 	/// Indicates whether the most recent start completed on the current connection generation and the client still holds that session.
 	/// </summary>
 	/// <remarks>
-	/// This is the one statement of the readiness rule. The two flags are read one after the other and each changes on its own, so the answer is a
-	/// snapshot that a concurrent transition can outdate whichever flag is read first; a caller that needs the answer to hold reads it under the
-	/// startup lock.
+	/// This is the one statement of the readiness rule. The two flags are read one after the other and each changes on its own, so the answer
+	/// is a snapshot that a concurrent transition can outdate whichever flag is read first; a caller that needs the answer to hold reads
+	/// it under the startup lock.
 	/// </remarks>
 	private bool IsStartReady(ILanguageServerClient client) => _startupState.StartupSucceeded && client.IsReady;
 
@@ -547,7 +548,10 @@ internal sealed class ProviderLifecycleCoordinator
 	/// resumes only the documents that still need a reopen. A replay that leaves documents fails the start, because the provider must not report
 	/// ready while documents the server does not hold are still owed.
 	/// </remarks>
-	private async Task<bool> ReplayTrackedDocumentsAsync(IReadOnlyList<MirroredDocumentSnapshot> documentsToReopen, CancellationToken cancellationToken)
+	private async Task<bool> ReplayTrackedDocumentsAsync(
+		IReadOnlyList<MirroredDocumentSnapshot> documentsToReopen,
+		CancellationToken cancellationToken
+	)
 	{
 		if (documentsToReopen.Count == 0)
 		{

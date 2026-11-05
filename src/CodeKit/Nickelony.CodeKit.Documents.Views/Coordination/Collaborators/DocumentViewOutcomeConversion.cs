@@ -21,13 +21,7 @@ internal static class DocumentViewOutcomeConversion
 		return openResult.Outcome switch
 		{
 			DocumentOpenOutcome.Opened => new(DocumentViewCoordinatorOpenOutcome.Opened, openResult.Snapshot, StoreResult: openResult),
-
-			DocumentOpenOutcome.AlreadyOpen => new(
-				DocumentViewCoordinatorOpenOutcome.AlreadyOpen,
-				openResult.Snapshot,
-				StoreResult: openResult
-			),
-
+			DocumentOpenOutcome.AlreadyOpen => new(DocumentViewCoordinatorOpenOutcome.AlreadyOpen, openResult.Snapshot, StoreResult: openResult),
 			_ => new(Outcome: ToOpenOutcome(openResult.Outcome), Snapshot: null, Failure: openResult.Failure, StoreResult: openResult),
 		};
 	}

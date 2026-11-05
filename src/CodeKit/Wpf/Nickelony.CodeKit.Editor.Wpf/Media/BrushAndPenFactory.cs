@@ -12,6 +12,7 @@ internal static class BrushAndPenFactory
 	{
 		var brush = new SolidColorBrush(color);
 		brush.Freeze();
+
 		return brush;
 	}
 
@@ -29,6 +30,7 @@ internal static class BrushAndPenFactory
 
 		var pen = new Pen(brush, thickness);
 		pen.Freeze();
+
 		return pen;
 	}
 

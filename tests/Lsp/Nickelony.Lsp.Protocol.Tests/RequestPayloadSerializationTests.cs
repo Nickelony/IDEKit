@@ -158,7 +158,9 @@ public sealed class RequestPayloadSerializationTests
 	[TestMethod]
 	public void Serialize_DidSaveTextDocumentParams_WithoutText_OmitsTheTextMember()
 	{
-		JsonElement element = JsonSerializer.SerializeToElement(new DidSaveTextDocumentParams(new TextDocumentIdentifier("file:///workspace/test.ext")));
+		JsonElement element = JsonSerializer.SerializeToElement(
+			new DidSaveTextDocumentParams(new TextDocumentIdentifier("file:///workspace/test.ext"))
+		);
 
 		Assert.IsFalse(element.TryGetProperty("text", out _));
 	}

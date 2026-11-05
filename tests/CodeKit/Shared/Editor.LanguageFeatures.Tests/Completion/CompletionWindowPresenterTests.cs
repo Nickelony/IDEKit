@@ -20,7 +20,7 @@ using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionWindowTestHe
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>Covers the completion window presenter's lifecycle, closure reporting, and theme validation.</summary>
 [STATestClass]

@@ -3,7 +3,9 @@ using System.Text;
 
 namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 
-/// <summary>Speaks the JSON-RPC lines of MCP over a pipe with no SDK client, as a client written against an older revision of the protocol does.</summary>
+/// <summary>
+/// Speaks the JSON-RPC lines of MCP over a pipe with no SDK client, as a client written against an older revision of the protocol does.
+/// </summary>
 /// <remarks>
 /// The SDK client sends no cancellation notification when the token of a call is canceled, and agents do when a person interrupts a tool call.
 /// </remarks>

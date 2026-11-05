@@ -1,8 +1,8 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
-using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
+using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
@@ -30,6 +30,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 	{
 		using var client = new FakeLanguageServerClient { IsReady = false, SupportsPullDiagnostics = true };
 		using LanguageServerFeatureProvider provider = CreateProvider(client);
+
 		var updates = new List<int>();
 
 		provider.DiagnosticsUpdated += (_, eventArgs) => updates.Add(eventArgs.Diagnostics.Count);

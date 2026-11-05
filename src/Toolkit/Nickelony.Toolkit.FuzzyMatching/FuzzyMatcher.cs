@@ -200,6 +200,7 @@ public sealed class FuzzyMatcher
 			}
 
 			ranges.Add(new MatchRange(start, length));
+
 			start = positions[index];
 			length = 1;
 		}
@@ -516,6 +517,7 @@ public sealed class FuzzyMatcher
 			}
 
 			positions.Add(targetIndex);
+
 			queryIndex--;
 			targetIndex--;
 		}

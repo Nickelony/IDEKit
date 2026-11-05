@@ -130,12 +130,10 @@ public sealed class TrackedDocumentStateTests
 		MirroredDocumentSnapshot snapshot = state.CreateSnapshot();
 
 		bool isA =
-			string.Equals(snapshot.FilePath, s_pathA, StringComparison.Ordinal)
-			&& string.Equals(snapshot.Uri, s_uriA, StringComparison.Ordinal);
+			string.Equals(snapshot.FilePath, s_pathA, StringComparison.Ordinal) && string.Equals(snapshot.Uri, s_uriA, StringComparison.Ordinal);
 
 		bool isB =
-			string.Equals(snapshot.FilePath, s_pathB, StringComparison.Ordinal)
-			&& string.Equals(snapshot.Uri, s_uriB, StringComparison.Ordinal);
+			string.Equals(snapshot.FilePath, s_pathB, StringComparison.Ordinal) && string.Equals(snapshot.Uri, s_uriB, StringComparison.Ordinal);
 
 		if (!isA && !isB)
 		{

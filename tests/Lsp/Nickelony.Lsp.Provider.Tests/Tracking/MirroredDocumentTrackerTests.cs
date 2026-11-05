@@ -450,7 +450,12 @@ public sealed partial class MirroredDocumentTrackerTests
 	[TestMethod]
 	public void Synchronize_AndLookup_NormalizeEquivalentPaths()
 	{
-		string canonicalFilePath = Path.Combine(path1: Path.GetTempPath(), path2: "MirroredDocumentTrackerTests", path3: "scripts", path4: "test.ext");
+		string canonicalFilePath = Path.Combine(
+			path1: Path.GetTempPath(),
+			path2: "MirroredDocumentTrackerTests",
+			path3: "scripts",
+			path4: "test.ext"
+		);
 
 		string directoryPath =
 			Path.GetDirectoryName(canonicalFilePath) ?? throw new InvalidOperationException("The canonical test file path did not have a directory.");
@@ -583,7 +588,7 @@ public sealed partial class MirroredDocumentTrackerTests
 		Assert.AreSequenceEqual(
 			[firstFilePath, secondFilePath],
 			[trimmedDocuments[0].FilePath, trimmedDocuments[1].FilePath],
-			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+			SequenceOrder.InAnyOrder
 		);
 
 		Assert.IsNull(tracker.GetDocumentSnapshot(firstFilePath));

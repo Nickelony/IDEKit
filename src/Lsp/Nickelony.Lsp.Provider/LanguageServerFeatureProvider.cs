@@ -299,8 +299,8 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// </para>
 	/// <para>
 	/// The provider remembers the version a host states for each recent text of a document. A rename or code action edit for a version the server
-	/// computed it for carries the host's version of that text as <see cref="TextDocumentEdit.Version"/>. A text that a request synchronized, such as
-	/// typing the host has not published yet, has no host version until an update states one for the same text.
+	/// computed it for carries the host's version of that text as <see cref="TextDocumentEdit.Version"/>. A text that a request synchronized,
+	/// such as typing the host has not published yet, has no host version until an update states one for the same text.
 	/// </para>
 	/// </remarks>
 	public void OpenDocument(string documentId, string documentText, long? documentVersion = null)
@@ -314,7 +314,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		if (!Composition.Context.TryNormalizeDocumentEntryPath(documentId, "Document open", out string? normalizedFilePath))
 			return;
 
-		Composition.Synchronizer.Open(normalizedFilePath, documentText, documentId, documentVersion);
+		Composition.Synchronizer.Open(filePath: normalizedFilePath, content: documentText, documentId, hostVersion: documentVersion);
 	}
 
 	/// <inheritdoc/>
@@ -343,7 +343,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		if (!Composition.Context.TryNormalizeDocumentEntryPath(documentId, "Document update", out string? normalizedFilePath))
 			return;
 
-		Composition.Synchronizer.Update(normalizedFilePath, documentText, documentId, documentVersion);
+		Composition.Synchronizer.Update(filePath: normalizedFilePath, content: documentText, documentId, hostVersion: documentVersion);
 	}
 
 	/// <inheritdoc/>
@@ -376,11 +376,11 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// <inheritdoc/>
 	/// <remarks>
 	/// <para>
-	/// The save takes its place among the calls on the document when the host makes it, so it reaches the server after every change the host
-	/// made before it, also while one of them waits for the connection to start. It sends <c>textDocument/didSave</c> only when the server asked for
-	/// it through the <c>save</c> option of <c>textDocumentSync</c>, with the tracked text when the option asks for the text, and only for a
-	/// document the server holds open: a save of an untracked document, of one that is not open on the server yet, or while no session is ready
-	/// sends nothing.
+	/// The save takes its place among the calls on the document when the host makes it, so it reaches the server after every change
+	/// the host made before it, also while one of them waits for the connection to start. It sends <c>textDocument/didSave</c> only when the server
+	/// asked for it through the <c>save</c> option of <c>textDocumentSync</c>, with the tracked text when the option asks for the text,
+	/// and only for a document the server holds open: a save of an untracked document, of one that is not open on the server yet, or while no session
+	/// is ready sends nothing.
 	/// </para>
 	/// <para>
 	/// A save never starts the connection and does not refresh semantic tokens or diagnostics, because it changes no text.
@@ -440,7 +440,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 			newFilePath: normalizedNewFilePath,
 			content: documentText,
 			newDocumentId,
-			documentVersion
+			hostVersion: documentVersion
 		);
 	}
 
@@ -495,10 +495,10 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 			? null
 			: ClientHooksFactory.Create(
 				hooks,
-				LanguageServerFeatureProviderOptions.PathComparisonOf(providerOptions),
-				logger ?? NullLogger.Instance,
-				(providerOptions ?? LanguageServerFeatureProviderOptions.Default).FileUriAuthority,
-				(providerOptions ?? LanguageServerFeatureProviderOptions.Default).ServerOutput.MaxLoggedTextCharacters
+				pathComparison: LanguageServerFeatureProviderOptions.PathComparisonOf(providerOptions),
+				logger: logger ?? NullLogger.Instance,
+				authority: (providerOptions ?? LanguageServerFeatureProviderOptions.Default).FileUriAuthority,
+				maxLoggedTextCharacters: (providerOptions ?? LanguageServerFeatureProviderOptions.Default).ServerOutput.MaxLoggedTextCharacters
 			);
 
 		var client = new LanguageServerClient(

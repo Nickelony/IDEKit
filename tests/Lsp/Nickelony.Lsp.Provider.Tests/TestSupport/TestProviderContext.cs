@@ -11,8 +11,11 @@ internal static class TestProviderContext
 	/// <param name="logger">The logger the collaborators under test write to, or <see langword="null"/> for a no-op logger.</param>
 	/// <param name="options">The provider tunables, or <see langword="null"/> for the defaults.</param>
 	/// <returns>A context whose display name is <c>Test</c>.</returns>
-	internal static ProviderContext Create(ILanguageServerClient? client, ILogger? logger = null, LanguageServerFeatureProviderOptions? options = null) =>
-		CreateWithRunner(client, logger, options).Context;
+	internal static ProviderContext Create(
+		ILanguageServerClient? client,
+		ILogger? logger = null,
+		LanguageServerFeatureProviderOptions? options = null
+	) => CreateWithRunner(client, logger, options).Context;
 
 	/// <summary>Creates a context over a fresh tracker, and the request runner that never restarts the connection.</summary>
 	/// <param name="client">The language-server client, or <see langword="null"/> for none.</param>

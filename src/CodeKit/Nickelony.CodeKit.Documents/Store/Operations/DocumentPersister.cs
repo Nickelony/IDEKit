@@ -33,11 +33,7 @@ internal sealed class DocumentPersister
 	/// <param name="cancellationToken">A token that can cancel the commit.</param>
 	/// <returns>The outcome and the snapshot of the document after the commit.</returns>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
-	internal Task<DocumentCommitResult> CommitAsync(
-		DocumentCommitRequest request,
-		bool forceWrite,
-		CancellationToken cancellationToken
-	)
+	internal Task<DocumentCommitResult> CommitAsync(DocumentCommitRequest request, bool forceWrite, CancellationToken cancellationToken)
 	{
 		return _runner.RunAsync(
 			new AdmittedOperationDescriptor<DocumentCommitResult>
@@ -98,13 +94,8 @@ internal sealed class DocumentPersister
 	{
 		// An undefined choice must not silently take the UseDisk branch, which would discard the
 		// caller's unsaved logical content without an explicit decision.
-		if (
-			request.Mode
-			is not (DocumentConflictResolutionMode.ResolveWithLogical or DocumentConflictResolutionMode.ResolveWithDisk)
-		)
-		{
+		if (request.Mode is not (DocumentConflictResolutionMode.ResolveWithLogical or DocumentConflictResolutionMode.ResolveWithDisk))
 			throw new ArgumentOutOfRangeException(nameof(request), request.Mode, "The conflict resolution mode is not a defined value.");
-		}
 
 		if (request.Mode == DocumentConflictResolutionMode.ResolveWithLogical)
 			return await ResolveWithLogicalAsync(request, cancellationToken).ConfigureAwait(false);
@@ -150,15 +141,14 @@ internal sealed class DocumentPersister
 		if (!forceWrite && !capturedSnapshot.IsDirty && capturedSnapshot.ExistsOnDisk)
 			return ResolveCleanCommitNoOp(request, document, capturedSnapshot);
 
-		(FileReplacementResult? replacement, FileStamp? resolvedStamp, DocumentOperationFailure? stampFailure) =
-			await _io.WriteReplacementAsync(
-					documentId: capturedSnapshot.DocumentId,
-					content: capturedSnapshot.Content,
-					fileFormat: capturedSnapshot.FileFormat,
-					expectedStamp: request.ExpectedOnDiskStamp,
-					cancellationToken
-				)
-				.ConfigureAwait(false);
+		(FileReplacementResult? replacement, FileStamp? resolvedStamp, DocumentOperationFailure? stampFailure) = await _io.WriteReplacementAsync(
+				documentId: capturedSnapshot.DocumentId,
+				content: capturedSnapshot.Content,
+				fileFormat: capturedSnapshot.FileFormat,
+				expectedStamp: request.ExpectedOnDiskStamp,
+				cancellationToken
+			)
+			.ConfigureAwait(false);
 
 		if (replacement.Outcome == FileReplacementOutcome.Replaced)
 		{
@@ -215,11 +205,7 @@ internal sealed class DocumentPersister
 	// Handles a clean, on-disk commit that has nothing to write: the caller's expectation is validated
 	// against the tracked stamp instead of a fresh capture, and a match commits without re-reading the
 	// file.
-	private DocumentCommitResult ResolveCleanCommitNoOp(
-		DocumentCommitRequest request,
-		LogicalDocument document,
-		DocumentSnapshot capturedSnapshot
-	)
+	private DocumentCommitResult ResolveCleanCommitNoOp(DocumentCommitRequest request, LogicalDocument document, DocumentSnapshot capturedSnapshot)
 	{
 		if (request.ExpectedOnDiskStamp != capturedSnapshot.OnDiskStamp)
 		{
@@ -371,11 +357,7 @@ internal sealed class DocumentPersister
 		}
 	}
 
-	private DocumentCommitResult UpdateObservedConflict(
-		DocumentCommitRequest request,
-		LogicalDocument document,
-		FileStamp? observedOnDiskStamp
-	)
+	private DocumentCommitResult UpdateObservedConflict(DocumentCommitRequest request, LogicalDocument document, FileStamp? observedOnDiskStamp)
 	{
 		lock (_syncRoot)
 		{

@@ -1,8 +1,8 @@
 using System.Collections.Concurrent;
 using System.IO;
 using System.IO.Compression;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
+using Nickelony.CodeKit.Text;
 using Nickelony.Lsp.Provider;
 
 #if AVALONIAEDIT
@@ -195,7 +195,11 @@ public sealed class SampleLanguageServersTests
 
 		LuaServerArchive.Resolve(archive, extractionRoot);
 
-		Assert.AreEqual("return 'signature'", File.ReadAllText(Path.Combine(extractionRoot, "script", "core", "signature.lua")));
+		Assert.AreEqual(
+			"return 'signature'",
+			File.ReadAllText(Path.Combine(path1: extractionRoot, path2: "script", path3: "core", path4: "signature.lua"))
+		);
+
 		Assert.IsTrue(File.Exists(marker));
 	}
 
@@ -210,7 +214,7 @@ public sealed class SampleLanguageServersTests
 		string extractionRoot = Path.Combine(directory.Path, "extracted");
 		LuaServerArchive.Resolve(archive, extractionRoot);
 
-		string signature = Path.Combine(extractionRoot, "script", "core", "signature.lua");
+		string signature = Path.Combine(path1: extractionRoot, path2: "script", path3: "core", path4: "signature.lua");
 		File.WriteAllText(signature, "cut");
 
 		LuaServerArchive.Resolve(archive, extractionRoot);
@@ -224,7 +228,13 @@ public sealed class SampleLanguageServersTests
 
 		using ZipArchive zip = ZipFile.Open(archivePath, ZipArchiveMode.Create);
 
-		foreach ((string name, string content) in new[] { ($"bin/{executableName}", "not a real server"), ("script/core/signature.lua", "return 'signature'") })
+		foreach (
+			(string name, string content) in new[]
+			{
+				($"bin/{executableName}", "not a real server"),
+				("script/core/signature.lua", "return 'signature'"),
+			}
+		)
 		{
 			using StreamWriter writer = new(zip.CreateEntry(name).Open());
 			writer.Write(content);

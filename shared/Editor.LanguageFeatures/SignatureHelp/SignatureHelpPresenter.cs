@@ -26,8 +26,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp;
 /// <see cref="Show"/> matches <see cref="SignatureHelpControllerHooks.ShowSignatureHelp"/>, and the presenter overload
 /// of <see cref="SignatureHelpControllerFactory"/> wires it to a controller. The popup closes on Esc, when the text area loses keyboard focus,
 /// when its window deactivates, when the text area replaces its document and when the toolkit closes it, and raises <see cref="Dismissed"/>
-/// for each of those; typed text leaves it open, because the call it describes goes on. A show while the window is inactive hides the popup instead,
-/// so the answer is dropped and the next trigger character asks again.
+/// for each of those; typed text leaves it open, because the call it describes goes on. A show while the window is inactive hides
+/// the popup instead, so the answer is dropped and the next trigger character asks again.
 /// </para>
 /// <para>
 /// The popup takes the text area as its logical parent where the toolkit needs one to style the content, so a code block of the content renders.
@@ -68,6 +68,7 @@ public sealed class SignatureHelpPresenter : IDisposable
 		Popup = new FeaturePopupPresenter(textArea, closesOnTextChange: false);
 		Popup.Dismissed += HandlePopupDismissed;
 		_theme = (presentation ?? SignatureHelpPresentationOptions.Default).Theme;
+
 		ApplyTheme();
 
 		textArea.Caret.PositionChanged += HandleCaretPositionChanged;
@@ -137,8 +138,10 @@ public sealed class SignatureHelpPresenter : IDisposable
 	{
 		_textArea.Caret.PositionChanged -= HandleCaretPositionChanged;
 		Popup.Dismissed -= HandlePopupDismissed;
+
 		_controller = null;
 		_caretMoved = null;
+
 		_typedText?.Dispose();
 		_typedText = null;
 		Popup.Dispose();
@@ -154,6 +157,7 @@ public sealed class SignatureHelpPresenter : IDisposable
 	internal void Attach(SignatureHelpController controller, Action caretMoved, IDisposable? typedText)
 	{
 		_typedText?.Dispose();
+
 		_controller = controller;
 		_caretMoved = caretMoved;
 		_typedText = typedText;

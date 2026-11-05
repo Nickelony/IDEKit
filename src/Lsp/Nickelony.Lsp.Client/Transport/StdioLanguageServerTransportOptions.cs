@@ -6,8 +6,8 @@ namespace Nickelony.Lsp.Client;
 
 /// <summary>Describes how <see cref="StdioLanguageServerTransport"/> launches the language-server process.</summary>
 /// <remarks>
-/// Record equality compares the collection members by reference and the factory by delegate equality, so two content-equal instances built from
-/// equal-but-distinct collections are not equal.
+/// Record equality compares the collection members by reference and the factory by delegate equality, so two content-equal instances built
+/// from equal-but-distinct collections are not equal.
 /// </remarks>
 /// <example>
 /// <code>

@@ -9,7 +9,7 @@ using System.Windows;
 using System.Windows.Media;
 using Brush = System.Windows.Media.Brush;
 using RowTemplate = System.Windows.DataTemplate;
-#endif
+#endif // AVALONIAQUICKPICK
 
 #if AVALONIAQUICKPICK
 
@@ -49,7 +49,7 @@ public sealed record QuickPickTheme
 	private static readonly Brush s_defaultBorderBrush = SystemColors.ActiveBorderBrush;
 	private static readonly Brush s_defaultActiveBackground = SystemColors.HighlightBrush;
 	private static readonly Brush s_defaultActiveForeground = SystemColors.HighlightTextBrush;
-#endif
+#endif // AVALONIAQUICKPICK
 
 	private Brush _background = s_defaultBackground;
 	private Brush _foreground = s_defaultForeground;

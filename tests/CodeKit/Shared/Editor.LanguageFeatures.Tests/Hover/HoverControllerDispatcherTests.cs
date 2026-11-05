@@ -1,22 +1,22 @@
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
-using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
+using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
 using ICSharpCode.AvalonEdit;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
-using Nickelony.Toolkit.AsyncCoordination.Wpf;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
+using Nickelony.Toolkit.AsyncCoordination.Wpf;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>
 /// Verifies that a hover controller runs correctly on the engine's own dispatcher: a provider that completes on a thread-pool thread still reads

@@ -140,7 +140,7 @@ public sealed partial class DocumentOperationSchedulerTests
 					.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken)
 					.ConfigureAwait(false);
 
-				Assert.IsInstanceOfType(failure, typeof(InvalidOperationException));
+				Assert.IsInstanceOfType<InvalidOperationException>(failure);
 
 				return true;
 			},

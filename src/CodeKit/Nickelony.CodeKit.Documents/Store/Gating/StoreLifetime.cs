@@ -46,7 +46,6 @@ internal sealed class StoreLifetime : IDisposable
 		// A cancellation callback registered on the lifetime token that throws leaves the token canceled, and a host callback failure must
 		// not fault the store's disposal. A disposed source is no failure to absorb, because the owner cancels before it disposes.
 		bool canceled = CallbackContainment.TryCancel(_source, static _ => { });
-
 		ObjectDisposedException.ThrowIf(!canceled, this);
 	}
 

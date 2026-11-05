@@ -23,16 +23,8 @@ public sealed class KeyBindingContextScenarioTests
 	private static KeyBindingCatalog CreateTwoContextCatalog()
 	{
 		return new KeyBindingCatalog([
-			new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, ExtrudeOrPaint)
-			{
-				Context = GeometryContext,
-			},
-
-			new KeyBindingDescriptor(TestCommand.Find, KeyBindingRemappingPolicy.Remappable, FindStroke)
-			{
-				Context = TextureContext,
-			},
-
+			new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, ExtrudeOrPaint) { Context = GeometryContext },
+			new KeyBindingDescriptor(TestCommand.Find, KeyBindingRemappingPolicy.Remappable, FindStroke) { Context = TextureContext },
 			new KeyBindingDescriptor(TestCommand.Undo, KeyBindingRemappingPolicy.Remappable, UndoStroke),
 		]);
 	}
@@ -58,20 +50,12 @@ public sealed class KeyBindingContextScenarioTests
 	{
 		KeyBindingService service = CreateService(
 			catalog: new KeyBindingCatalog([
-				new KeyBindingDescriptor(
-					TestCommand.Build,
-					KeyBindingRemappingPolicy.Remappable,
-					new KeyStroke(KeyCode.E, KeyModifiers.None)
-				)
+				new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.E, KeyModifiers.None))
 				{
 					Context = GeometryContext,
 				},
 
-				new KeyBindingDescriptor(
-					TestCommand.Save,
-					KeyBindingRemappingPolicy.Remappable,
-					new KeyStroke(KeyCode.S, KeyModifiers.Control)
-				)
+				new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.S, KeyModifiers.Control))
 				{
 					Context = GeometryContext,
 				},
@@ -133,11 +117,7 @@ public sealed class KeyBindingContextScenarioTests
 	{
 		KeyBindingService service = CreateService(
 			catalog: new KeyBindingCatalog([
-				new KeyBindingDescriptor(
-					TestCommand.SaveAll,
-					KeyBindingRemappingPolicy.Remappable,
-					new KeyChord(ChordPrefix, SaveStroke)
-				)
+				new KeyBindingDescriptor(TestCommand.SaveAll, KeyBindingRemappingPolicy.Remappable, new KeyChord(ChordPrefix, SaveStroke))
 				{
 					Context = GeometryContext,
 				},
@@ -154,11 +134,7 @@ public sealed class KeyBindingContextScenarioTests
 	{
 		KeyBindingService service = CreateService(
 			catalog: new KeyBindingCatalog([
-				new KeyBindingDescriptor(
-					TestCommand.SaveAll,
-					KeyBindingRemappingPolicy.Remappable,
-					new KeyChord(ChordPrefix, SaveStroke)
-				),
+				new KeyBindingDescriptor(TestCommand.SaveAll, KeyBindingRemappingPolicy.Remappable, new KeyChord(ChordPrefix, SaveStroke)),
 			])
 		);
 
@@ -175,17 +151,9 @@ public sealed class KeyBindingContextScenarioTests
 	{
 		KeyBindingService service = CreateService(
 			catalog: new KeyBindingCatalog([
-				new KeyBindingDescriptor(
-					TestCommand.SaveAll,
-					KeyBindingRemappingPolicy.Remappable,
-					new KeyChord(ChordPrefix, SaveStroke)
-				),
+				new KeyBindingDescriptor(TestCommand.SaveAll, KeyBindingRemappingPolicy.Remappable, new KeyChord(ChordPrefix, SaveStroke)),
 
-				new KeyBindingDescriptor(
-					TestCommand.Find,
-					KeyBindingRemappingPolicy.Remappable,
-					new KeyChord(ChordPrefix, FindStroke)
-				)
+				new KeyBindingDescriptor(TestCommand.Find, KeyBindingRemappingPolicy.Remappable, new KeyChord(ChordPrefix, FindStroke))
 				{
 					Context = GeometryContext,
 				},
@@ -237,7 +205,6 @@ public sealed class KeyBindingContextScenarioTests
 	public void IsChordPrefix_ShadowedCommandWithAnotherChordUnderThePrefix_IsStillOffered()
 	{
 		KeyBindingService service = CreateShadowedChordService(saveAllKeepsASecondChord: true);
-
 		Assert.IsTrue(service.IsChordPrefix(ChordPrefix, GeometryContext, command => command == TestCommand.SaveAll));
 	}
 
@@ -287,15 +254,8 @@ public sealed class KeyBindingContextScenarioTests
 	{
 		KeyBindingService service = CreateService(
 			catalog: new KeyBindingCatalog([
-				new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, ExtrudeOrPaint)
-				{
-					Context = GeometryContext,
-				},
-
-				new KeyBindingDescriptor(TestCommand.Undo, KeyBindingRemappingPolicy.Remappable, UndoStroke)
-				{
-					Context = GeometryContext,
-				},
+				new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, ExtrudeOrPaint) { Context = GeometryContext },
+				new KeyBindingDescriptor(TestCommand.Undo, KeyBindingRemappingPolicy.Remappable, UndoStroke) { Context = GeometryContext },
 			])
 		);
 
@@ -307,19 +267,12 @@ public sealed class KeyBindingContextScenarioTests
 	{
 		KeyBindingService service = CreateService(
 			catalog: new KeyBindingCatalog([
-				new KeyBindingDescriptor(
-					TestCommand.SaveAll,
-					KeyBindingRemappingPolicy.Remappable,
-					new KeyChord(ChordPrefix, SaveStroke)
-				)
+				new KeyBindingDescriptor(TestCommand.SaveAll, KeyBindingRemappingPolicy.Remappable, new KeyChord(ChordPrefix, SaveStroke))
 				{
 					Context = GeometryContext,
 				},
 
-				new KeyBindingDescriptor(TestCommand.Undo, KeyBindingRemappingPolicy.Remappable, UndoStroke)
-				{
-					Context = TextureContext,
-				},
+				new KeyBindingDescriptor(TestCommand.Undo, KeyBindingRemappingPolicy.Remappable, UndoStroke) { Context = TextureContext },
 			])
 		);
 
@@ -333,16 +286,8 @@ public sealed class KeyBindingContextScenarioTests
 	{
 		KeyBindingService service = CreateService(
 			catalog: new KeyBindingCatalog([
-				new KeyBindingDescriptor(
-					TestCommand.SaveAll,
-					KeyBindingRemappingPolicy.Remappable,
-					new KeyChord(ChordPrefix, SaveStroke)
-				),
-
-				new KeyBindingDescriptor(TestCommand.Undo, KeyBindingRemappingPolicy.Remappable, UndoStroke)
-				{
-					Context = GeometryContext,
-				},
+				new KeyBindingDescriptor(TestCommand.SaveAll, KeyBindingRemappingPolicy.Remappable, new KeyChord(ChordPrefix, SaveStroke)),
+				new KeyBindingDescriptor(TestCommand.Undo, KeyBindingRemappingPolicy.Remappable, UndoStroke) { Context = GeometryContext },
 			])
 		);
 
@@ -367,11 +312,7 @@ public sealed class KeyBindingContextScenarioTests
 	{
 		KeyBindingService service = CreateService(
 			catalog: new KeyBindingCatalog([
-				new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, ChordPrefix)
-				{
-					Context = GeometryContext,
-				},
-
+				new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, ChordPrefix) { Context = GeometryContext },
 				new KeyBindingDescriptor(TestCommand.Undo, KeyBindingRemappingPolicy.Remappable, UndoStroke),
 			])
 		);

@@ -381,6 +381,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceWatchingTests
 
 		using var client = new FakeLanguageServerClient { IsReady = false };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([missingRoot], client);
+
 		var failures = new List<WorkspaceFileWatchFailure>();
 
 		provider.WorkspaceFileWatchFailed += (_, eventArgs) => failures.Add(eventArgs.Failure);
@@ -660,6 +661,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceWatchingTests
 		try
 		{
 			var watchers = new RecordingFileWatcherFactory { RealWatcherSpecifications = TestProviders.WatchSpecifications };
+
 			using var client = new FakeLanguageServerClient { IsReady = false };
 			using var logger = new RecordingLogger(LogLevel.Debug);
 
@@ -776,6 +778,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceWatchingTests
 		try
 		{
 			var watchers = new RecordingFileWatcherFactory { RealWatcherSpecifications = TestProviders.WatchSpecifications };
+
 			using var tracker = new GatedSnapshotTracker();
 			using var client = new FakeLanguageServerClient { IsReady = false };
 

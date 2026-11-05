@@ -88,7 +88,7 @@ internal static class TestProviders
 			profile: profile ?? Profile,
 			workspaceRootDirectoryPaths,
 			client,
-			providerOptions,
+			options: providerOptions,
 			logger,
 			workspaceFileWatcherFactory,
 			workspaceSnapshotTrackerFactory,

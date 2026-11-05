@@ -1,8 +1,8 @@
 using System.Globalization;
 using Microsoft.Extensions.Logging;
+using Nickelony.Testing;
 using Nickelony.Toolkit.KeyBindings.OverrideEntries;
 using Nickelony.Toolkit.KeyBindings.Testing;
-using Nickelony.Testing;
 using static Nickelony.Toolkit.KeyBindings.Testing.KeyBindingTestHelpers;
 using static Nickelony.Toolkit.KeyBindings.Tests.WarningLogTestHelpers;
 
@@ -54,10 +54,7 @@ public partial class KeyBindingServiceTests
 	{
 		var logger = new RecordingLogger();
 
-		KeyBindingService service = CreateService(
-			CreateOverrides(nameof(TestCommand.Save), (keyName, (int)KeyModifiers.Control)),
-			logger: logger
-		);
+		KeyBindingService service = CreateService(CreateOverrides(nameof(TestCommand.Save), (keyName, (int)KeyModifiers.Control)), logger: logger);
 
 		Assert.AreEqual(new KeyStroke(KeyCode.S, KeyModifiers.Control), service.GetBindings(TestCommand.Save)[0]);
 
@@ -283,8 +280,8 @@ public partial class KeyBindingServiceTests
 	}
 
 	/// <summary>
-	/// Pins that a binding which repeats a stroke loads as the chord it declares, with both strokes, and does not collapse into a
-	/// one-stroke chord that would silently rebind the command.
+	/// Pins that a binding which repeats a stroke loads as the chord it declares, with both strokes, and does not collapse into a one-stroke chord
+	/// that would silently rebind the command.
 	/// </summary>
 	[TestMethod]
 	public void Constructor_RepeatedStrokeInsideOneBinding_LoadsTheRepeatingChord()
@@ -306,7 +303,7 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void Constructor_RepeatingChordOverrideBesideAChordThatSharesItsPrefix_LoadsBoth()
 	{
-		var control = (int)KeyModifiers.Control;
+		int control = (int)KeyModifiers.Control;
 		KeyBindingOverrides overrides = CreateChordOverrides(nameof(TestCommand.Save), [("K", control), ("K", control)]);
 
 		overrides.Entries.AddRange(CreateChordOverrides(nameof(TestCommand.Undo), [("K", control), ("Z", control)]).Entries);
@@ -321,7 +318,7 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void Constructor_OverrideThatMakesAChordTheStrictPrefixOfARepeatingChord_IsRejected()
 	{
-		var control = (int)KeyModifiers.Control;
+		int control = (int)KeyModifiers.Control;
 		KeyBindingOverrides overrides = CreateChordOverrides(nameof(TestCommand.Save), [("K", control), ("K", control)]);
 
 		overrides.Entries.AddRange(CreateOverrides(nameof(TestCommand.Undo), ("K", control)).Entries);

@@ -130,6 +130,7 @@ internal class FakeDocumentView(string viewId = "view") : IDocumentView
 	public DocumentViewOpenResult Open(DocumentSnapshot snapshot)
 	{
 		Visit(nameof(Open));
+
 		OpenCount++;
 		LastOpenSnapshot = snapshot;
 
@@ -143,6 +144,7 @@ internal class FakeDocumentView(string viewId = "view") : IDocumentView
 	public DocumentViewRefreshResult Refresh(DocumentSnapshot snapshot)
 	{
 		Visit(nameof(Refresh));
+
 		RefreshCount++;
 		LastRefreshSnapshot = snapshot;
 

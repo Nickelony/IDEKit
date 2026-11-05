@@ -1,8 +1,8 @@
-using Nickelony.CodeKit.Text.Diagnostics;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
+using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Diagnostics;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 
@@ -122,7 +122,11 @@ public sealed class SampleLanguageSessionTests
 		await SampleTestHost.RunAsync(async () =>
 		{
 			var editor = new TextEditor { Text = "print(1)   " };
-			SampleLanguageFeatures features = SampleLanguageFeatures.CreateLua(openDocuments: () => []) with { Formatting = new FakeFormattingProvider() };
+
+			SampleLanguageFeatures features = SampleLanguageFeatures.CreateLua(openDocuments: () => []) with
+			{
+				Formatting = new FakeFormattingProvider(),
+			};
 
 			using var session = new SampleLanguageSession(
 				editor,

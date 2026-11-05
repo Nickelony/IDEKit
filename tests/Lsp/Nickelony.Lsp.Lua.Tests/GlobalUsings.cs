@@ -1,11 +1,11 @@
-global using Nickelony.Toolkit.LocalPaths;
-global using Nickelony.CodeKit.Text;
-global using Nickelony.Toolkit.FileWatching;
 global using Nickelony.CodeKit.LanguageFeatures.Editing;
 global using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
 global using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
+global using Nickelony.CodeKit.Text;
 global using Nickelony.Lsp.Client;
 global using Nickelony.Lsp.Provider;
 global using Nickelony.Lsp.Provider.Abstractions;
 global using Nickelony.Lsp.Testing;
 global using Nickelony.Testing;
+global using Nickelony.Toolkit.FileWatching;
+global using Nickelony.Toolkit.LocalPaths;

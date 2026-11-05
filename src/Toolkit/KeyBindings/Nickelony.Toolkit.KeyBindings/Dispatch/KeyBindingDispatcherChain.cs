@@ -26,8 +26,9 @@ public sealed class KeyBindingDispatcherChain : IKeyBindingDispatcher
 
 	/// <summary>The chord buffered by the dispatcher that holds one, or the <see langword="default"/> chord when no chord is pending.</summary>
 	/// <remarks>
-	/// A status bar shows it as the hint of a chord in progress. Once a dispatcher holds a chord, the chain routes every stroke to it, so at most one
-	/// dispatcher of the chain buffers a chord; the highest priority wins when a host feeds the dispatchers directly.
+	/// A status bar shows it as the hint of a chord in progress. Once a dispatcher holds a chord,
+	/// the chain routes every stroke to it, so at most one dispatcher of the chain buffers a chord; the highest priority wins when a host feeds
+	/// the dispatchers directly.
 	/// </remarks>
 	public KeyChord PendingChord
 	{

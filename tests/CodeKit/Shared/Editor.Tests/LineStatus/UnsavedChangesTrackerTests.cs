@@ -10,7 +10,7 @@ using Nickelony.CodeKit.Editor.Wpf.LineStatus;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 [TestClass]
 public sealed class UnsavedChangesTrackerTests

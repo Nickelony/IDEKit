@@ -54,7 +54,6 @@ public sealed class TextDocumentSyncCapabilityJsonConverterTests
 	public void Read_CapabilitiesWithoutTextDocumentSync_LeaveTheCapabilityNull()
 	{
 		ServerCapabilities capabilities = WireJsonTestHelpers.Deserialize<ServerCapabilities>("""{ "hoverProvider": true }""");
-
 		Assert.IsNull(capabilities.TextDocumentSync);
 	}
 
@@ -97,13 +96,16 @@ public sealed class TextDocumentSyncCapabilityJsonConverterTests
 	[TestMethod]
 	[DataRow(false, """{"change":2,"save":{"includeText":false}}""")]
 	[DataRow(true, """{"change":2,"save":{"includeText":true}}""")]
-	public void Write_ACapabilityThatAsksForSaves_WritesTheObjectForm(bool includeText, string expectedJson) =>
+	public void Write_ACapabilityThatAsksForSaves_WritesTheObjectForm(bool includeText, string expectedJson)
+	{
 		Assert.AreEqual(
 			expectedJson,
+
 			WireJsonTestHelpers.Serialize(
 				new TextDocumentSyncCapability(TextDocumentSyncKind.Incremental) { Save = new SaveOptionsPayload { IncludeText = includeText } }
 			)
 		);
+	}
 
 	[TestMethod]
 	public void Write_ThenRead_RoundTripsTheSaveRequest()
@@ -128,13 +130,16 @@ public sealed class TextDocumentSyncCapabilityJsonConverterTests
 	[TestMethod]
 	[DataRow(true, """{"change":2,"openClose":true,"save":{"includeText":false}}""")]
 	[DataRow(false, """{"change":2,"openClose":false,"save":{"includeText":false}}""")]
-	public void Write_AnOpenAndCloseFlagWithASaveRequest_WritesBothMembers(bool openClose, string expectedJson) =>
+	public void Write_AnOpenAndCloseFlagWithASaveRequest_WritesBothMembers(bool openClose, string expectedJson)
+	{
 		Assert.AreEqual(
 			expectedJson,
+
 			WireJsonTestHelpers.Serialize(
 				new TextDocumentSyncCapability(TextDocumentSyncKind.Incremental) { OpenClose = openClose, Save = new SaveOptionsPayload() }
 			)
 		);
+	}
 
 	[TestMethod]
 	[DataRow(TextDocumentSyncKind.Incremental, true)]
@@ -145,7 +150,6 @@ public sealed class TextDocumentSyncCapabilityJsonConverterTests
 	public void Write_ThenRead_RoundTripsTheOpenAndCloseFlag(TextDocumentSyncKind kind, bool openClose)
 	{
 		var capability = new TextDocumentSyncCapability(kind) { OpenClose = openClose };
-
 		Assert.AreEqual(capability, WireJsonTestHelpers.Deserialize<TextDocumentSyncCapability>(WireJsonTestHelpers.Serialize(capability)));
 	}
 

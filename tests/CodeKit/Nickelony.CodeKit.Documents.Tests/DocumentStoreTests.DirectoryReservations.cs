@@ -15,9 +15,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.PendingMoveDirectory = pendingMove.Task;
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot tracked = (
-			await store.OpenAsync(TestPath("folder", "tracked.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot tracked = (await store.OpenAsync(TestPath("folder", "tracked.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		Task<DocumentDirectoryRenameResult> rename = store.RenameDirectoryAsync(
 			new DocumentDirectoryRenameRequest(TestPath("folder"), TestPath("moved")),
@@ -55,9 +53,7 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot tracked = (
-			await store.OpenAsync(TestPath("folder", "tracked.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot tracked = (await store.OpenAsync(TestPath("folder", "tracked.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		// Hold a subtree load open so the rename parks in its drain phase.
 		var pendingRead = new TaskCompletionSource<FileReadResult>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -142,9 +138,7 @@ public sealed partial class DocumentStoreTests
 
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot inside = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot inside = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentSnapshot outside = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
@@ -477,9 +471,7 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot tracked = (
-			await store.OpenAsync(TestPath("folder", "tracked.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot tracked = (await store.OpenAsync(TestPath("folder", "tracked.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		// The post-gate setup publishes the descendant delete reservations after every gate is acquired;
 		// make it throw so the driver's gate-release path runs with ownership still held by the operation.

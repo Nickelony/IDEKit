@@ -74,15 +74,17 @@ internal sealed class SampleKeyBindings
 	/// while the file is in use.
 	/// </summary>
 	/// <remarks>
-	/// A rejected file is read once, when the service starts, so a rebinding or a reset is refused with this notice until the user fixes or
-	/// removes the file and restarts the sample.
+	/// A rejected file is read once, when the service starts, so a rebinding or a reset is refused with this notice until the user fixes or removes
+	/// the file and restarts the sample.
 	/// </remarks>
 	internal string? RejectionNotice =>
 		_overridesStore.RejectionReason is { } reason
 			? $"The default shortcuts apply, and {SampleFiles.KeyBindingsFileName} stays as it is, because it was rejected: {reason}"
 			: null;
 
-	/// <summary>The commands of the sample with their default bindings; the catalog of commands joins them by <see cref="KeyBindingDescriptor.CommandId"/>.</summary>
+	/// <summary>
+	/// The commands of the sample with their default bindings; the catalog of commands joins them by <see cref="KeyBindingDescriptor.CommandId"/>.
+	/// </summary>
 	internal IReadOnlyList<KeyBindingDescriptor> Descriptors => _catalog.Descriptors;
 
 	/// <summary>Returns each identifier of the catalog that no known command has, which the sample checks when it starts.</summary>
@@ -201,13 +203,7 @@ internal sealed class SampleKeyBindings
 			Descriptor(SampleCommandIds.Split, primary.Stroke(KeyCode.Backslash)),
 			Descriptor(SampleCommandIds.Preview, new KeyChord(primary.Stroke(KeyCode.K), new KeyStroke(KeyCode.V, KeyModifiers.None))),
 			Descriptor(SampleCommandIds.ToggleTheme, new KeyChord(primary.Stroke(KeyCode.K), primary.Stroke(KeyCode.T))),
-
-			Descriptor(
-				SampleCommandIds.CommandPalette,
-				primary.Stroke(KeyCode.P, KeyModifiers.Shift),
-				new KeyStroke(KeyCode.F1, KeyModifiers.None)
-			),
-
+			Descriptor(SampleCommandIds.CommandPalette, primary.Stroke(KeyCode.P, KeyModifiers.Shift), new KeyStroke(KeyCode.F1, KeyModifiers.None)),
 			Descriptor(SampleCommandIds.KeyBindings),
 			Descriptor(SampleCommandIds.StartLuaServer),
 			Descriptor(SampleCommandIds.UseInProcessLua),

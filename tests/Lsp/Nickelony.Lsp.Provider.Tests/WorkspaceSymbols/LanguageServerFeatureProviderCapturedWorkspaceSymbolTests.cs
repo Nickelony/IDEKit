@@ -6,7 +6,8 @@ namespace Nickelony.Lsp.Provider.Tests;
 
 /// <summary>
 /// Reads the answers that the real servers gave to <c>workspace/symbol</c>: one of LuaLS and one of the Roslyn language server.
-/// The entries and their order are as captured; only the folder of each document URI was rewritten to the placeholder <c>WORKSPACE_URI</c>, which each test replaces with the file URI of the workspace root.
+/// The entries and their order are as captured; only the folder of each document URI was rewritten to the placeholder <c>WORKSPACE_URI</c>,
+/// which each test replaces with the file URI of the workspace root.
 /// </summary>
 /// <remarks>
 /// Both servers answer the flat <c>SymbolInformation</c> shape with a range, and neither advertises <c>workspaceSymbol/resolve</c>.
@@ -42,7 +43,13 @@ public sealed class LanguageServerFeatureProviderCapturedWorkspaceSymbolTests
 
 	private async Task<IReadOnlyList<WorkspaceSymbol>> ListAsync(string answer)
 	{
-		using var client = new FakeStatefulLanguageServerClient { WorkspaceSymbolResponse = JsonDocument.Parse(answer.Replace("WORKSPACE_URI", FileUriConversion.FromPath(TestPaths.Root), StringComparison.Ordinal)).RootElement.Clone() };
+		using var client = new FakeStatefulLanguageServerClient
+		{
+			WorkspaceSymbolResponse = JsonDocument
+				.Parse(answer.Replace("WORKSPACE_URI", FileUriConversion.FromPath(TestPaths.Root), StringComparison.Ordinal))
+				.RootElement.Clone(),
+		};
+
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
 
 		return await provider.GetWorkspaceSymbolsAsync(new WorkspaceSymbolRequest("spawn"), TestContext.CancellationToken);

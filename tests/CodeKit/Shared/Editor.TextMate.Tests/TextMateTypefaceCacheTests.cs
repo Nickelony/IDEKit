@@ -11,7 +11,7 @@ using Nickelony.CodeKit.Editor.Wpf.Rendering;
 using static Nickelony.CodeKit.TextMate.Wpf.Tests.TextMateRunStyleTestHelpers;
 using FontStyles = System.Windows.FontStyles;
 using FontWeights = System.Windows.FontWeights;
-#endif
+#endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
 

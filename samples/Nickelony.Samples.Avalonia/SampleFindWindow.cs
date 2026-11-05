@@ -44,6 +44,7 @@ internal sealed class SampleFindWindow : Window
 
 		// The window shows the outcome of each command it runs, which the main status line shows too.
 		void showResult(object? _, StatusChangedEventArgs e) => _result.Text = e.Message;
+
 		workbench.StatusBar.StatusChanged += showResult;
 		Closed += (_, _) => workbench.StatusBar.StatusChanged -= showResult;
 

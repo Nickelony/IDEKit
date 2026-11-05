@@ -76,6 +76,7 @@ internal sealed class AttachedDocumentChangeForwarder
 					{
 						_isRaising = false;
 						ended = true;
+
 						return;
 					}
 				}

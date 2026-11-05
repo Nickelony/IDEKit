@@ -54,7 +54,6 @@ public sealed class CommandCatalogTests
 	public void Constructor_AnIdThatDiffersOnlyInCase_IsADifferentCommand()
 	{
 		var catalog = new CommandCatalog([Command("rooms.rotate"), Command("Rooms.Rotate")]);
-
 		Assert.HasCount(2, catalog.Descriptors);
 	}
 
@@ -80,7 +79,6 @@ public sealed class CommandCatalogTests
 	public void TryGetDescriptor_NullId_Throws()
 	{
 		var catalog = new CommandCatalog([]);
-
 		Assert.ThrowsExactly<ArgumentNullException>(() => catalog.TryGetDescriptor(null!, out _));
 	}
 
@@ -97,7 +95,6 @@ public sealed class CommandCatalogTests
 	public void ACatalogIsAnICommandCatalog_SoAHostCanReplaceIt()
 	{
 		ICommandCatalog catalog = new CommandCatalog([Command("a.first")]);
-
 		Assert.IsTrue(catalog.TryGetDescriptor("a.first", out _));
 	}
 }

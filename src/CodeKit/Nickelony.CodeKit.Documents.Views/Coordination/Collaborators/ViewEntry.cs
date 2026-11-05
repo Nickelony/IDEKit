@@ -1,5 +1,5 @@
-using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 

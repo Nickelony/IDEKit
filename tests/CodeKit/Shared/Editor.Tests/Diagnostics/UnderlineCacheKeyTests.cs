@@ -13,7 +13,7 @@ using Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>Pins that each component of the cache key decides on its own whether a cached geometry is still valid.</summary>
 [TestClass]

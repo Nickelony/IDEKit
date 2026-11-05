@@ -6,10 +6,10 @@ namespace Nickelony.CodeKit.Markdown.Planning;
 
 /// <summary>Turns the Markdown content model into the render plan that an emitter creates toolkit elements from.</summary>
 /// <remarks>
-/// The planner walks the model once and makes every decision that does not depend on a toolkit: which blocks and inlines render, the block spacing,
-/// the heading size, the list markers (none for a bulleted list of tasks) and indent, which blocks of a tight list or a table cell lose their vertical spacing, the table cell structure,
-/// which links are keyboard stops, and whether inline code is text or an embedded surface. It never touches a toolkit type, so an emitter resolves brushes and fonts from the theme and decides
-/// only how its elements are created.
+/// The planner walks the model once and makes every decision that does not depend on a toolkit: which blocks and inlines render,
+/// the block spacing, the heading size, the list markers (none for a bulleted list of tasks) and indent, which blocks of a tight list or a table cell
+/// lose their vertical spacing, the table cell structure, which links are keyboard stops, and whether inline code is text or an embedded surface.
+/// It never touches a toolkit type, so an emitter resolves brushes and fonts from the theme and decides only how its elements are created.
 /// </remarks>
 public static class MarkdownRenderPlanner
 {
@@ -151,7 +151,8 @@ public static class MarkdownRenderPlanner
 		{
 			MarkdownListItem item = list.Items[index];
 
-			string marker = !hasMarkers ? string.Empty
+			string marker =
+				!hasMarkers ? string.Empty
 				: list.IsOrdered ? (list.StartIndex + index).ToString(CultureInfo.InvariantCulture) + "."
 				: BulletMarker;
 
@@ -163,14 +164,19 @@ public static class MarkdownRenderPlanner
 			Margin: new MarkdownThickness(Left: MarkdownLayout.ListIndent, Top: 0.0, Right: 0.0, Bottom: theme.BlockSpacing),
 			IsOrdered: list.IsOrdered,
 			StartIndex: list.StartIndex,
-			HasMarkers: hasMarkers,
+			hasMarkers,
 			MarkerGap: MarkdownLayout.ListMarkerGap,
 			items
 		);
 	}
 
-	private static bool IsTaskItem(MarkdownListItem item) =>
-		item.Blocks.Count > 0 && item.Blocks[0] is MarkdownParagraph paragraph && paragraph.Inlines.Count > 0 && paragraph.Inlines[0] is MarkdownTaskCheckbox;
+	private static bool IsTaskItem(MarkdownListItem item)
+	{
+		return item.Blocks.Count > 0
+			&& item.Blocks[0] is MarkdownParagraph paragraph
+			&& paragraph.Inlines.Count > 0
+			&& paragraph.Inlines[0] is MarkdownTaskCheckbox;
+	}
 
 	private static MarkdownTablePlan PlanTable(MarkdownTable table, MarkdownRenderTheme theme, MarkdownRenderOptions options)
 	{
@@ -230,7 +236,6 @@ public static class MarkdownRenderPlanner
 
 			MarkdownLink link => new MarkdownLinkPlan(
 				OpenableUri: link.OpenableUri,
-
 				// Only an openable link becomes a keyboard stop when interaction is enabled; a link the
 				// renderer cannot open must not add a dead stop.
 				IsFocusable: link.OpenableUri is not null && options.AllowContentInteraction,

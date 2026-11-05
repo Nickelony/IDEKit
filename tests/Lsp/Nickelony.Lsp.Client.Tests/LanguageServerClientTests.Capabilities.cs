@@ -10,7 +10,12 @@ public sealed partial class LanguageServerClientTests
 		await using ScriptedClient? parked = hasActiveSessionBeforeHandshake ? await ScriptedClient.StartParkedAsync().ConfigureAwait(false) : null;
 
 		using LanguageServerClient? fresh = parked is null
-			? new LanguageServerClient(workspaceRootDirectoryPaths: [TestPaths.Root], transport: s_exampleTransport, hooks: null, options: s_defaultClientOptions)
+			? new LanguageServerClient(
+				workspaceRootDirectoryPaths: [TestPaths.Root],
+				transport: s_exampleTransport,
+				hooks: null,
+				options: s_defaultClientOptions
+			)
 			: null;
 
 		LanguageServerClient client = parked?.Client ?? fresh ?? throw new InvalidOperationException("The test has no client.");

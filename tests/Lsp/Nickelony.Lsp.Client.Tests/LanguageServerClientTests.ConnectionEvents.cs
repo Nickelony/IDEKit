@@ -87,7 +87,9 @@ public sealed partial class LanguageServerClientTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(logger: logger.CreateLogger<LanguageServerClient>())
+			.ConfigureAwait(false);
 
 		long activeGeneration = scripted.Generation;
 
@@ -113,6 +115,7 @@ public sealed partial class LanguageServerClientTests
 		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
 		LanguageServerClient client = scripted.Client;
+
 		long activeGeneration = scripted.Generation;
 		long unavailableGeneration = 0;
 		long publishedGenerationDuringCallback = -1;
@@ -215,7 +218,9 @@ public sealed partial class LanguageServerClientTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(logger: logger.CreateLogger<LanguageServerClient>())
+			.ConfigureAwait(false);
 
 		LanguageServerClient client = scripted.Client;
 		ConnectionSession oldSession = scripted.Session;
@@ -244,6 +249,7 @@ public sealed partial class LanguageServerClientTests
 		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
 		LanguageServerClient client = scripted.Client;
+
 		long activeGeneration = scripted.Generation;
 		long unavailableGeneration = 0;
 		long publishedGenerationDuringCallback = -1;

@@ -66,11 +66,8 @@ internal readonly struct OperationBeginResult
 		);
 	}
 
-	internal static OperationBeginResult Rejected(
-		OperationBeginOutcome outcome,
-		LogicalDocument document,
-		DocumentSnapshot failureSnapshot
-	) => new(document, capturedSnapshot: null, failureSnapshot, operation: null, outcome, preGateOutcome: null);
+	internal static OperationBeginResult Rejected(OperationBeginOutcome outcome, LogicalDocument document, DocumentSnapshot failureSnapshot) =>
+		new(document, capturedSnapshot: null, failureSnapshot, operation: null, outcome, preGateOutcome: null);
 
 	internal static OperationBeginResult StoppedBeforeGate(
 		OperationPreGateOutcome preGateOutcome,

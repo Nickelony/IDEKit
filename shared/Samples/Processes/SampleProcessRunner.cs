@@ -45,8 +45,10 @@ internal sealed class SampleProcessRunner
 	}
 
 	// A capture that reached its bound holds part of the output, so the text says so instead of ending as if the command had finished writing.
-	private static string DescribeTruncation(ProcessRunResult result) =>
-		result.StandardOutputTruncated || result.StandardErrorTruncated
+	private static string DescribeTruncation(ProcessRunResult result)
+	{
+		return result.StandardOutputTruncated || result.StandardErrorTruncated
 			? $"{Environment.NewLine}[The output was cut at the capture bound.]"
 			: string.Empty;
+	}
 }

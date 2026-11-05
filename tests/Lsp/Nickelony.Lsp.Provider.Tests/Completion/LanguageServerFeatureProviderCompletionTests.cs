@@ -650,8 +650,31 @@ public sealed class LanguageServerFeatureProviderCompletionTests
 		using var client = new FakeStatefulLanguageServerClient
 		{
 			SupportsCompletionResolve = true,
-			CompletionResponse = JsonSerializer.SerializeToElement(new { items = new object[] { new { label = "spawn", kind = 3, data = new { completionId = 7 } } } }),
-			CompletionResolveResponse = JsonSerializer.SerializeToElement(new { label = "spawn", kind = 3, detail = "function", documentation = "Spawn docs." }),
+
+			CompletionResponse = JsonSerializer.SerializeToElement(
+				new
+				{
+					items = new object[]
+					{
+						new
+						{
+							label = "spawn",
+							kind = 3,
+							data = new { completionId = 7 },
+						},
+					},
+				}
+			),
+
+			CompletionResolveResponse = JsonSerializer.SerializeToElement(
+				new
+				{
+					label = "spawn",
+					kind = 3,
+					detail = "function",
+					documentation = "Spawn docs.",
+				}
+			),
 		};
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
@@ -684,7 +707,21 @@ public sealed class LanguageServerFeatureProviderCompletionTests
 		using var client = new FakeStatefulLanguageServerClient
 		{
 			SupportsCompletionResolve = true,
-			CompletionResponse = JsonSerializer.SerializeToElement(new { items = new object[] { new { label = "spawn", kind = 3, data = new { completionId = 7 } } } }),
+
+			CompletionResponse = JsonSerializer.SerializeToElement(
+				new
+				{
+					items = new object[]
+					{
+						new
+						{
+							label = "spawn",
+							kind = 3,
+							data = new { completionId = 7 },
+						},
+					},
+				}
+			),
 		};
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
@@ -702,9 +739,18 @@ public sealed class LanguageServerFeatureProviderCompletionTests
 		{
 			restarts++;
 			client.IsReady = false;
+
 			await client.EnsureStartedAsync(CancellationToken.None);
 
-			return JsonSerializer.SerializeToElement(new { label = "spawn", kind = 3, detail = "function", documentation = "Spawn docs." });
+			return JsonSerializer.SerializeToElement(
+				new
+				{
+					label = "spawn",
+					kind = 3,
+					detail = "function",
+					documentation = "Spawn docs.",
+				}
+			);
 		};
 
 		CompletionItem resolvedItem = await items[0].ResolveAsync(TestContext.CancellationToken);

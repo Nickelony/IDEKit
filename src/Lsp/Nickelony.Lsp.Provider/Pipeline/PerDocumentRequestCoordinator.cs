@@ -91,7 +91,10 @@ internal sealed class PerDocumentRequestCoordinator
 	/// A document that closed while its request waited for the bound is skipped, so no request runs and no result is stored for a path
 	/// that is not tracked.
 	/// </remarks>
-	internal async Task RunForOpenDocumentsAsync(Func<MirroredDocumentSnapshot, CancellationToken, Task> requestAsync, CancellationToken cancellationToken)
+	internal async Task RunForOpenDocumentsAsync(
+		Func<MirroredDocumentSnapshot, CancellationToken, Task> requestAsync,
+		CancellationToken cancellationToken
+	)
 	{
 		IReadOnlyList<MirroredDocumentSnapshot> documents = _documents.GetOpenDocuments();
 
@@ -116,7 +119,11 @@ internal sealed class PerDocumentRequestCoordinator
 	/// A newer request, a closed document and disposal cancel a request without the caller's token, and the request then returns quietly.
 	/// Any other failure is logged and leaves the cached payload in place.
 	/// </remarks>
-	internal async Task RunAsync(MirroredDocumentSnapshot document, Func<CancellationToken, Task<bool>> requestAsync, CancellationToken cancellationToken)
+	internal async Task RunAsync(
+		MirroredDocumentSnapshot document,
+		Func<CancellationToken, Task<bool>> requestAsync,
+		CancellationToken cancellationToken
+	)
 	{
 		using KeyedRequestLease<string> lease = _gate.Begin(document.FilePath, cancellationToken);
 

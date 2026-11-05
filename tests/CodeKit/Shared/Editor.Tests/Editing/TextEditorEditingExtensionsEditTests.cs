@@ -1,18 +1,18 @@
 #if AVALONIAEDIT
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
-using Nickelony.CodeKit.Text.Editing;
 using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 #else
 using Nickelony.CodeKit.Editor.Wpf.Editing;
-using Nickelony.CodeKit.Text.Editing;
 using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 [STATestClass]
 public sealed class TextEditorEditingExtensionsEditTests

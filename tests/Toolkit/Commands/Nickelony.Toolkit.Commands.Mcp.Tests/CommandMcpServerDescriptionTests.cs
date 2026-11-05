@@ -4,13 +4,15 @@ using ModelContextProtocol.Protocol;
 
 namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 
-/// <summary>Pins what an agent reads about a command before it asks for the schema: the description, and a listing a host cannot break with its own text.</summary>
+/// <summary>
+/// Pins what an agent reads about a command before it asks for the schema: the description, and a listing a host cannot break with its own text.
+/// </summary>
 [TestClass]
 public sealed class CommandMcpServerDescriptionTests
 {
 	private static CommandDescriptor Query(string id, string? title = null, string? category = null, string? description = null)
 	{
-		CommandDescriptor command = CommandDescriptor.Create<int>(id, CommandKind.Query, (_, _) => Task.FromResult(1));
+		var command = CommandDescriptor.Create<int>(id, CommandKind.Query, (_, _) => Task.FromResult(1));
 
 		if (title is not null)
 			command = command.WithTitle(title);
@@ -26,7 +28,10 @@ public sealed class CommandMcpServerDescriptionTests
 	[TestMethod]
 	public async Task ListCommands_ShowsTheDescriptionAsTheLastCell()
 	{
-		await using McpTestHost host = McpTestHost.Start([Query("rooms.list", "List rooms", "Rooms", "Lists the room ids. Prefer it to guessing ids.")]);
+		await using var host = McpTestHost.Start([
+			Query(id: "rooms.list", title: "List rooms", category: "Rooms", description: "Lists the room ids. Prefer it to guessing ids."),
+		]);
+
 		McpClient client = await host.ConnectAsync();
 
 		string[] rows = Rows((await client.CallAsync("list_commands")).Text());
@@ -37,7 +42,7 @@ public sealed class CommandMcpServerDescriptionTests
 	[TestMethod]
 	public async Task ListCommands_ACommandWithoutADescription_ShowsADash()
 	{
-		await using McpTestHost host = McpTestHost.Start([Query("rooms.list")]);
+		await using var host = McpTestHost.Start([Query("rooms.list")]);
 		McpClient client = await host.ConnectAsync();
 
 		Assert.AreSequenceEqual(["rooms.list | query | - | - | -"], Rows((await client.CallAsync("list_commands")).Text()));
@@ -46,9 +51,15 @@ public sealed class CommandMcpServerDescriptionTests
 	[TestMethod]
 	public async Task ListCommands_AnyTextOfTheHost_CollapsesToOneLineAndNeverSplitsARow()
 	{
-		await using McpTestHost host = McpTestHost.Start([
-			Query("rooms.list", "List\r\nrooms", "Rooms | Sectors", "Lists\nthe\r\n\r\nroom   ids.\tDo not\u2028guess | ever."),
-			Query("rooms.count", "  Count  ", " Sec\n tors ", "  padded  "),
+		await using var host = McpTestHost.Start([
+			Query(
+				id: "rooms.list",
+				title: "List\r\nrooms",
+				category: "Rooms | Sectors",
+				description: "Lists\nthe\r\n\r\nroom   ids.\tDo not\u2028guess | ever."
+			),
+
+			Query(id: "rooms.count", title: "  Count  ", category: " Sec\n tors ", description: "  padded  "),
 		]);
 
 		McpClient client = await host.ConnectAsync();
@@ -66,7 +77,7 @@ public sealed class CommandMcpServerDescriptionTests
 	{
 		string description = string.Concat(Enumerable.Repeat("0123456789", 30));
 
-		await using McpTestHost host = McpTestHost.Start([Query("rooms.list", description: description)]);
+		await using var host = McpTestHost.Start([Query("rooms.list", description: description)]);
 		McpClient client = await host.ConnectAsync();
 
 		string row = Rows((await client.CallAsync("list_commands")).Text()).Single();
@@ -75,7 +86,7 @@ public sealed class CommandMcpServerDescriptionTests
 		Assert.AreEqual(CommandMcpToolSet.ListedDescriptionLength + 3, cell.Length);
 		Assert.AreEqual(description[..CommandMcpToolSet.ListedDescriptionLength] + "...", cell);
 
-		using JsonDocument described = JsonDocument.Parse((await client.CallAsync("describe_command", """{"id":"rooms.list"}""")).Text());
+		using var described = JsonDocument.Parse((await client.CallAsync("describe_command", """{"id":"rooms.list"}""")).Text());
 
 		Assert.AreEqual(description, described.RootElement.GetProperty("description").GetString());
 	}
@@ -85,7 +96,7 @@ public sealed class CommandMcpServerDescriptionTests
 	{
 		string description = new('x', CommandMcpToolSet.ListedDescriptionLength);
 
-		await using McpTestHost host = McpTestHost.Start([Query("rooms.list", description: description)]);
+		await using var host = McpTestHost.Start([Query("rooms.list", description: description)]);
 		McpClient client = await host.ConnectAsync();
 
 		Assert.EndsWith($"| {description}", Rows((await client.CallAsync("list_commands")).Text()).Single());
@@ -96,7 +107,7 @@ public sealed class CommandMcpServerDescriptionTests
 	{
 		string description = new string('x', CommandMcpToolSet.ListedDescriptionLength - 1) + char.ConvertFromUtf32(0x1F600) + "tail";
 
-		await using McpTestHost host = McpTestHost.Start([Query("rooms.list", description: description)]);
+		await using var host = McpTestHost.Start([Query("rooms.list", description: description)]);
 		McpClient client = await host.ConnectAsync();
 
 		string cell = Rows((await client.CallAsync("list_commands")).Text()).Single()["rooms.list | query | - | - | ".Length..];
@@ -107,7 +118,7 @@ public sealed class CommandMcpServerDescriptionTests
 	[TestMethod]
 	public async Task ListCommands_TheFilterSearchesTheDescription()
 	{
-		await using McpTestHost host = McpTestHost.Start([
+		await using var host = McpTestHost.Start([
 			Query("a.first", "First", description: "Replaces text safely. The text must occur once."),
 			Query("b.second", "Second", description: "Replaces a range of offsets."),
 			Query("c.third", "Third"),
@@ -130,7 +141,7 @@ public sealed class CommandMcpServerDescriptionTests
 	{
 		string description = new string('x', CommandMcpToolSet.ListedDescriptionLength + 50) + " beyondthecut";
 
-		await using McpTestHost host = McpTestHost.Start([Query("rooms.list", description: description)]);
+		await using var host = McpTestHost.Start([Query("rooms.list", description: description)]);
 		McpClient client = await host.ConnectAsync();
 
 		Assert.StartsWith("Showing 1-1 of 1 commands.", (await client.CallAsync("list_commands", """{"filter":"beyondthecut"}""")).Text());
@@ -139,10 +150,13 @@ public sealed class CommandMcpServerDescriptionTests
 	[TestMethod]
 	public async Task DescribeCommand_ReturnsTheWholeDescriptionWithItsLineBreaks()
 	{
-		await using McpTestHost host = McpTestHost.Start([Query("rooms.list", "List rooms", "Rooms", "Lists the room ids.\nPrefer it to guessing ids.")]);
+		await using var host = McpTestHost.Start([
+			Query(id: "rooms.list", title: "List rooms", category: "Rooms", description: "Lists the room ids.\nPrefer it to guessing ids."),
+		]);
+
 		McpClient client = await host.ConnectAsync();
 
-		using JsonDocument described = JsonDocument.Parse((await client.CallAsync("describe_command", """{"id":"rooms.list"}""")).Text());
+		using var described = JsonDocument.Parse((await client.CallAsync("describe_command", """{"id":"rooms.list"}""")).Text());
 
 		Assert.AreEqual("Lists the room ids.\nPrefer it to guessing ids.", described.RootElement.GetProperty("description").GetString());
 	}
@@ -150,10 +164,10 @@ public sealed class CommandMcpServerDescriptionTests
 	[TestMethod]
 	public async Task DescribeCommand_ACommandWithoutADescription_LeavesItOut()
 	{
-		await using McpTestHost host = McpTestHost.Start([Query("rooms.list", "List rooms")]);
+		await using var host = McpTestHost.Start([Query("rooms.list", "List rooms")]);
 		McpClient client = await host.ConnectAsync();
 
-		using JsonDocument described = JsonDocument.Parse((await client.CallAsync("describe_command", """{"id":"rooms.list"}""")).Text());
+		using var described = JsonDocument.Parse((await client.CallAsync("describe_command", """{"id":"rooms.list"}""")).Text());
 
 		Assert.IsFalse(described.RootElement.TryGetProperty("description", out _));
 	}
@@ -161,7 +175,7 @@ public sealed class CommandMcpServerDescriptionTests
 	[TestMethod]
 	public async Task ListTools_TheDescriptionsNameTheDescriptionCellAndEveryFailureLabel()
 	{
-		await using McpTestHost host = McpTestHost.Start([Query("rooms.list")]);
+		await using var host = McpTestHost.Start([Query("rooms.list")]);
 		McpClient client = await host.ConnectAsync();
 
 		ListToolsResult tools = await client.ListToolsAsync(new ListToolsRequestParams());

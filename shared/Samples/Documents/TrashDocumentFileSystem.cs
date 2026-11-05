@@ -18,11 +18,7 @@ internal sealed class TrashDocumentFileSystem(IDocumentFileSystem inner, string 
 	/// <summary>The folder that receives the deleted files and folders.</summary>
 	internal string TrashRoot { get; } = trashRoot;
 
-	public override async Task<FileDeleteResult> DeleteAsync(
-		string path,
-		FileStamp expectedStamp,
-		CancellationToken cancellationToken = default
-	)
+	public override async Task<FileDeleteResult> DeleteAsync(string path, FileStamp expectedStamp, CancellationToken cancellationToken = default)
 	{
 		FileStamp actual = await Inner.CaptureStampAsync(path, cancellationToken).ConfigureAwait(false);
 

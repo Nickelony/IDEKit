@@ -130,6 +130,7 @@ internal sealed class SampleNavigation
 
 		int caret = pane.Editor.CaretOffset;
 		int next = problems.FindIndex(problem => problem.Offset > caret);
+
 		TextRange target = problems[Math.Max(next, 0)];
 
 		pane.Editor.TextArea.ApplyLocation(

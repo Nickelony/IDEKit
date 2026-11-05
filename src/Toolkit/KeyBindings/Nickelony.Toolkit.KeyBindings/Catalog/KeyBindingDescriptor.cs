@@ -2,8 +2,8 @@ namespace Nickelony.Toolkit.KeyBindings;
 
 /// <summary>The key bindings of one command: its id, who may remap it, its default chords and its context.</summary>
 /// <remarks>
-/// <see cref="Context"/> is declared here rather than persisted: an override stores chords for a command id, so a command's context
-/// travels with the catalog and never with user data.
+/// <see cref="Context"/> is declared here rather than persisted: an override stores chords for a command id, so a command's context travels
+/// with the catalog and never with user data.
 /// </remarks>
 public sealed class KeyBindingDescriptor
 {

@@ -25,6 +25,7 @@ public sealed class SidecarLineFileTests
 
 		_directories.Add(temp);
 		directory = temp.Path;
+
 		return temp.GetFilePath("document.txt");
 	}
 
@@ -370,7 +371,11 @@ public sealed class SidecarLineFileTests
 		// The injected outcome stands in for a destination another handle holds open without sharing -
 		// the way a replace fails on an otherwise healthy machine, and one the file system cannot be
 		// made to produce on every platform. Every outcome but a completed write is a failed save.
-		var fileSystem = new ThrowingSidecarFileSystem { WriteOutcome = outcome, WriteFailureMessage = "The destination is held open by another handle." };
+		var fileSystem = new ThrowingSidecarFileSystem
+		{
+			WriteOutcome = outcome,
+			WriteFailureMessage = "The destination is held open by another handle.",
+		};
 
 		bool saved = SidecarLineFile.SaveWithFileSystem(filePath, lineNumbers: [1, 2], SidecarExtension, fileSystem);
 
@@ -482,6 +487,7 @@ public sealed class SidecarLineFileTests
 	{
 		string oldPath = CreateTempPath(out string directory);
 		string newPath = Path.Combine(directory, "renamed.txt");
+
 		SidecarLineFile.Save(oldPath, [3, 1, 8], SidecarExtension);
 
 		Assert.IsTrue(SidecarLineFile.Rename(oldPath, newPath, SidecarExtension));
@@ -496,6 +502,7 @@ public sealed class SidecarLineFileTests
 	{
 		string oldPath = CreateTempPath(out string directory);
 		string newPath = Path.Combine(directory, "renamed.txt");
+
 		SidecarLineFile.Save(oldPath, [4], SidecarExtension);
 		SidecarLineFile.Save(newPath, [9, 10], SidecarExtension);
 
@@ -524,11 +531,12 @@ public sealed class SidecarLineFileTests
 	{
 		string oldPath = CreateTempPath(out string directory);
 		string newPath = Path.Combine(directory, "renamed.txt");
+
 		SidecarLineFile.Save(newPath, [6], SidecarExtension);
 
 		var fileSystem = new ThrowingSidecarFileSystem { DeleteFailureMessage = "The new sidecar is held open by another handle." };
 
-		Assert.IsFalse(SidecarLineFile.RenameWithFileSystem(oldPath, newPath, SidecarExtension, fileSystem));
+		Assert.IsFalse(SidecarLineFile.RenameWithFileSystem(oldFilePath: oldPath, newFilePath: newPath, SidecarExtension, fileSystem));
 
 		Assert.AreSequenceEqual([6], [.. RestoreLines(newPath, SidecarExtension)]);
 	}
@@ -538,14 +546,20 @@ public sealed class SidecarLineFileTests
 	{
 		string oldPath = CreateTempPath(out string directory);
 		string newPath = Path.Combine(directory, "renamed.txt");
+
 		SidecarLineFile.Save(oldPath, [3, 1], SidecarExtension);
 		SidecarLineFile.Save(newPath, [9], SidecarExtension);
 
 		var fileSystem = new ThrowingSidecarFileSystem();
 
-		Assert.IsTrue(SidecarLineFile.RenameWithFileSystem(oldPath, newPath, SidecarExtension, fileSystem));
+		Assert.IsTrue(SidecarLineFile.RenameWithFileSystem(oldFilePath: oldPath, newFilePath: newPath, SidecarExtension, fileSystem));
 
-		Assert.AreSequenceEqual(["Move"], [.. fileSystem.Operations], "The rename on one volume must be a single move, never a write followed by a delete.");
+		Assert.AreSequenceEqual(
+			["Move"],
+			[.. fileSystem.Operations],
+			"The rename on one volume must be a single move, never a write followed by a delete."
+		);
+
 		Assert.AreSequenceEqual([1, 3], [.. RestoreLines(newPath, SidecarExtension)]);
 		Assert.IsFalse(File.Exists(SidecarLineFile.GetSidecarPath(oldPath, SidecarExtension)));
 	}
@@ -555,12 +569,13 @@ public sealed class SidecarLineFileTests
 	{
 		string oldPath = CreateTempPath(out string directory);
 		string newPath = Path.Combine(directory, "renamed.txt");
+
 		SidecarLineFile.Save(oldPath, [3, 1], SidecarExtension);
 		SidecarLineFile.Save(newPath, [9], SidecarExtension);
 
 		var fileSystem = new ThrowingSidecarFileSystem { MoveFailureMessage = "The sidecar is held open by another handle." };
 
-		Assert.IsFalse(SidecarLineFile.RenameWithFileSystem(oldPath, newPath, SidecarExtension, fileSystem));
+		Assert.IsFalse(SidecarLineFile.RenameWithFileSystem(oldFilePath: oldPath, newFilePath: newPath, SidecarExtension, fileSystem));
 
 		Assert.AreSequenceEqual([1, 3], [.. RestoreLines(oldPath, SidecarExtension)]);
 		Assert.AreSequenceEqual([9], [.. RestoreLines(newPath, SidecarExtension)]);
@@ -571,11 +586,12 @@ public sealed class SidecarLineFileTests
 	{
 		string oldPath = CreateTempPath(out string directory);
 		string newPath = Path.Combine(directory, "renamed.txt");
+
 		SidecarLineFile.Save(oldPath, [3, 1], SidecarExtension);
 
 		var fileSystem = new ThrowingSidecarFileSystem { SameVolume = false };
 
-		Assert.IsTrue(SidecarLineFile.RenameWithFileSystem(oldPath, newPath, SidecarExtension, fileSystem));
+		Assert.IsTrue(SidecarLineFile.RenameWithFileSystem(oldFilePath: oldPath, newFilePath: newPath, SidecarExtension, fileSystem));
 
 		Assert.AreSequenceEqual(["WriteAllText", "Delete"], [.. fileSystem.Operations]);
 		Assert.AreSequenceEqual([1, 3], [.. RestoreLines(newPath, SidecarExtension)]);
@@ -586,13 +602,13 @@ public sealed class SidecarLineFileTests
 	public void FileSystemSharesVolume_IsTrueForTwoPathsOfOneFolder()
 	{
 		string path = CreateTempPath(out string directory);
-
 		Assert.IsTrue(SidecarFileSystem.Default.SharesVolume(path, Path.Combine(directory, "sub", "other.txt")));
 	}
 
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
-	public void FileSystemSharesVolume_IsFalseForTwoDrives() => Assert.IsFalse(SidecarFileSystem.Default.SharesVolume(@"C:\one\a.txt", @"D:\two\b.txt"));
+	public void FileSystemSharesVolume_IsFalseForTwoDrives() =>
+		Assert.IsFalse(SidecarFileSystem.Default.SharesVolume(@"C:\one\a.txt", @"D:\two\b.txt"));
 
 	[TestMethod]
 	public void Rename_ToAnotherFolder_MovesTheSidecarAcross()
@@ -616,12 +632,13 @@ public sealed class SidecarLineFileTests
 	{
 		string oldPath = CreateTempPath(out string directory);
 		string newPath = Path.Combine(directory, "renamed.txt");
+
 		SidecarLineFile.Save(oldPath, [1, 2], SidecarExtension);
 		SidecarLineFile.Save(newPath, [7], SidecarExtension);
 
 		var fileSystem = new ThrowingSidecarFileSystem { SameVolume = false, WriteOutcome = outcome };
 
-		Assert.IsFalse(SidecarLineFile.RenameWithFileSystem(oldPath, newPath, SidecarExtension, fileSystem));
+		Assert.IsFalse(SidecarLineFile.RenameWithFileSystem(oldFilePath: oldPath, newFilePath: newPath, SidecarExtension, fileSystem));
 
 		Assert.AreSequenceEqual([1, 2], [.. RestoreLines(oldPath, SidecarExtension)]);
 		Assert.AreSequenceEqual([7], [.. RestoreLines(newPath, SidecarExtension)]);
@@ -632,11 +649,16 @@ public sealed class SidecarLineFileTests
 	{
 		string oldPath = CreateTempPath(out string directory);
 		string newPath = Path.Combine(directory, "renamed.txt");
+
 		SidecarLineFile.Save(oldPath, [5], SidecarExtension);
 
-		var fileSystem = new ThrowingSidecarFileSystem { SameVolume = false, DeleteFailureMessage = "The old sidecar is held open by another handle." };
+		var fileSystem = new ThrowingSidecarFileSystem
+		{
+			SameVolume = false,
+			DeleteFailureMessage = "The old sidecar is held open by another handle.",
+		};
 
-		Assert.IsFalse(SidecarLineFile.RenameWithFileSystem(oldPath, newPath, SidecarExtension, fileSystem));
+		Assert.IsFalse(SidecarLineFile.RenameWithFileSystem(oldFilePath: oldPath, newFilePath: newPath, SidecarExtension, fileSystem));
 
 		Assert.AreSequenceEqual([5], [.. RestoreLines(oldPath, SidecarExtension)]);
 		Assert.AreSequenceEqual([5], [.. RestoreLines(newPath, SidecarExtension)]);
@@ -647,11 +669,12 @@ public sealed class SidecarLineFileTests
 	{
 		string oldPath = CreateTempPath(out string directory);
 		string newPath = Path.Combine(directory, "renamed.txt");
+
 		SidecarLineFile.Save(oldPath, [5], SidecarExtension);
 
 		var fileSystem = new ThrowingSidecarFileSystem { ReadFailureMessage = "The old sidecar is held open by another handle." };
 
-		Assert.IsFalse(SidecarLineFile.RenameWithFileSystem(oldPath, newPath, SidecarExtension, fileSystem));
+		Assert.IsFalse(SidecarLineFile.RenameWithFileSystem(oldFilePath: oldPath, newFilePath: newPath, SidecarExtension, fileSystem));
 
 		Assert.IsFalse(File.Exists(SidecarLineFile.GetSidecarPath(newPath, SidecarExtension)));
 		Assert.AreSequenceEqual([5], [.. RestoreLines(oldPath, SidecarExtension)]);
@@ -673,6 +696,7 @@ public sealed class SidecarLineFileTests
 	{
 		string oldPath = CreateTempPath(out string directory);
 		string newPath = Path.Combine(directory, "DOCUMENT.TXT");
+
 		SidecarLineFile.Save(oldPath, [3], SidecarExtension);
 
 		Assert.IsTrue(SidecarLineFile.Rename(oldPath, newPath, SidecarExtension));
@@ -702,7 +726,6 @@ public sealed class SidecarLineFileTests
 	public void Rename_WithABlankExtension_Throws()
 	{
 		string path = CreateTempPath(out string directory);
-
 		Assert.ThrowsExactly<ArgumentException>(() => SidecarLineFile.Rename(path, Path.Combine(directory, "renamed.txt"), " "));
 	}
 }

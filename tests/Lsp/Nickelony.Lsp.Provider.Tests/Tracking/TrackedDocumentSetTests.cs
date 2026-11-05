@@ -309,6 +309,7 @@ public sealed class TrackedDocumentSetTests
 		// A release with no lease to release changes nothing.
 		fixture.Locked(() => set.ReleaseRequestLease(state));
 		fixture.Locked(() => set.ReleaseOpenLease(state));
+
 		Assert.AreEqual(1, fixture.Locked(() => set.IdleCount));
 	}
 
@@ -350,6 +351,7 @@ public sealed class TrackedDocumentSetTests
 			set.Set(oldest.FilePath, oldest);
 			set.Set(middle.FilePath, middle);
 			set.Set(newest.FilePath, newest);
+
 			set.AcquireRequestLease(oldest);
 		});
 
@@ -374,6 +376,7 @@ public sealed class TrackedDocumentSetTests
 
 		var random = new Random(20260104);
 		var model = new Dictionary<string, TrackedDocumentState>();
+
 		long nextStamp = 1;
 
 		for (int step = 0; step < 4000; step++)
@@ -385,7 +388,7 @@ public sealed class TrackedDocumentSetTests
 			{
 				case 0:
 					TrackedDocumentState created = NewState(
-						Path.GetFileName(path),
+						fileName: Path.GetFileName(path),
 						accessStamp: nextStamp++,
 						openLeases: random.Next(2),
 						requestLeases: random.Next(2)

@@ -1,5 +1,5 @@
-using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.FileWatching;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Testing;
 
@@ -162,10 +162,7 @@ internal sealed class RecordingFileWatcherFactory
 
 			throwOnCreate = _throwOnCreate.Contains(rootFolderPath);
 
-			realWatcherSpecifications = _rootWatchers.TryGetValue(
-				rootFolderPath,
-				out IReadOnlyList<FileWatchSpecification>? rootSpecifications
-			)
+			realWatcherSpecifications = _rootWatchers.TryGetValue(rootFolderPath, out IReadOnlyList<FileWatchSpecification>? rootSpecifications)
 				? rootSpecifications
 				: RealWatcherSpecifications;
 		}

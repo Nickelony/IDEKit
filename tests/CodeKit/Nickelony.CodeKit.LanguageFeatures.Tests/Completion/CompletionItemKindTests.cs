@@ -51,7 +51,7 @@ public sealed class CompletionItemKindTests
 		Assert.AreSequenceEqual(
 			expectedIdentifiers,
 			[.. kinds.Select(kind => kind.Identifier)],
-			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+			SequenceOrder.InAnyOrder
 		);
 
 		Assert.HasCount(kinds.Length, kinds.Select(kind => kind.Identifier).Distinct(StringComparer.Ordinal));

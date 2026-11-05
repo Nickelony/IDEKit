@@ -14,7 +14,7 @@ using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Text;
 using System.Windows.Controls;
 using PointerClickArgs = System.Windows.Input.MouseButtonEventArgs;
-#endif
+#endif // AVALONIAEDIT
 #if AVALONIAEDIT
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
@@ -112,6 +112,7 @@ internal static class CompletionListSelection
 
 			completionWindow.CompletionList.ListBox.SelectedItem = completionItem;
 			completionWindow.CompletionList.ScrollIntoView(completionItem);
+
 			return;
 		}
 	}

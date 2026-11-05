@@ -1,6 +1,6 @@
+using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.CodeKit.Text.Validation;
-using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 

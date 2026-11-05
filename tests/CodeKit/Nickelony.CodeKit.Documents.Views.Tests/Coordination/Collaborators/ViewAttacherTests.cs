@@ -1,8 +1,8 @@
+using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Failures;
+using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
 using Nickelony.Toolkit.LocalPaths;
-using Nickelony.CodeKit.Documents;
-using Nickelony.CodeKit.Documents.Views.Coordination;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
 
@@ -97,9 +97,7 @@ public sealed class ViewAttacherTests
 	{
 		var fixture = new TestHost();
 
-		DocumentViewCoordinatorOpenResult? rejection = await fixture
-			.Attacher.FindRejectionAsync(new FakeDocumentView(viewId))
-			.ConfigureAwait(false);
+		DocumentViewCoordinatorOpenResult? rejection = await fixture.Attacher.FindRejectionAsync(new FakeDocumentView(viewId)).ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.ViewUnavailable, rejection?.Outcome);
 		Assert.AreEqual(DocumentViewOperationFailureCodes.OpenFailed, rejection?.Failure?.Code);
@@ -252,7 +250,7 @@ public sealed class ViewAttacherTests
 		DocumentSnapshot loaded = fixture.Document(version: 1);
 
 		// A replacement reached the store after the open returned its snapshot, and found no view of this document to refresh.
-		DocumentSnapshot newest = TestSnapshots.Create(loaded.DocumentId, content: "edited", version: 2, loaded.DocumentKey);
+		DocumentSnapshot newest = TestSnapshots.Create(documentId: loaded.DocumentId, content: "edited", version: 2, documentKey: loaded.DocumentKey);
 
 		fixture.Documents.Snapshots[loaded.DocumentId] = newest;
 
@@ -405,9 +403,7 @@ public sealed class ViewAttacherTests
 		var fixture = new TestHost();
 		var failure = new DocumentOperationFailure(DocumentViewOperationFailureCodes.OpenFailed, "The view cannot show the document.");
 
-		FakeDocumentView view = fixture.Probe.Watch(
-			new FakeDocumentView("a") { OpenResult = new(DocumentViewOpenOutcome.Unavailable, failure) }
-		);
+		FakeDocumentView view = fixture.Probe.Watch(new FakeDocumentView("a") { OpenResult = new(DocumentViewOpenOutcome.Unavailable, failure) });
 
 		DocumentSnapshot snapshot = fixture.Document();
 

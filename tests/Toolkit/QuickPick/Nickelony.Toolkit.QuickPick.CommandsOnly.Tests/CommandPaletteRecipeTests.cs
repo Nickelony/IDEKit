@@ -5,8 +5,8 @@ using Nickelony.Toolkit.QuickPick.Commands;
 namespace Nickelony.Toolkit.QuickPick.CommandsOnly.Tests;
 
 /// <summary>
-/// Pins the command palette recipe of the quick pick guide: a host that references the commands, the key bindings and the quick pick only lists
-/// the commands of a catalog with the shortcuts of the key bindings, filters them and runs the command that the user accepts.
+/// Pins the command palette recipe of the quick pick guide: a host that references the commands, the key bindings and the quick
+/// pick only lists the commands of a catalog with the shortcuts of the key bindings, filters them and runs the command that the user accepts.
 /// The project has no reference to a CodeKit package, so the recipe compiles without one.
 /// </summary>
 [TestClass]
@@ -25,6 +25,7 @@ public sealed class CommandPaletteRecipeTests
 			.CreateWithoutResult(
 				id,
 				CommandKind.Action,
+
 				(_, _) =>
 				{
 					ran.Add(id);
@@ -36,16 +37,19 @@ public sealed class CommandPaletteRecipeTests
 		return title is null ? command : command.WithTitle(title);
 	}
 
-	private static CommandCatalog CreateCommands(List<string> ran) =>
-		new([
-			Command(PaletteCommand.FormatDocument, "Format Document", "Edit", ran),
-			Command(PaletteCommand.SaveFile, "Save File", "File", ran),
-			Command(PaletteCommand.CloseAll, title: null, "File", ran),
+	private static CommandCatalog CreateCommands(List<string> ran)
+	{
+		return new([
+			Command(id: PaletteCommand.FormatDocument, title: "Format Document", category: "Edit", ran),
+			Command(id: PaletteCommand.SaveFile, title: "Save File", category: "File", ran),
+			Command(id: PaletteCommand.CloseAll, title: null, category: "File", ran),
 		]);
+	}
 
 	// The key bindings name the commands by id and know nothing of the commands, so the host joins them by the id.
-	private static KeyBindingService CreateKeyBindings(PrimaryModifierProfile primary, KeyDisplayProfile display) =>
-		new(
+	private static KeyBindingService CreateKeyBindings(PrimaryModifierProfile primary, KeyDisplayProfile display)
+	{
+		return new(
 			new KeyBindingCatalog([
 				new KeyBindingDescriptor(
 					PaletteCommand.FormatDocument,
@@ -54,13 +58,13 @@ public sealed class CommandPaletteRecipeTests
 				),
 
 				new KeyBindingDescriptor(PaletteCommand.SaveFile, KeyBindingRemappingPolicy.Remappable, primary.Stroke(KeyCode.S)),
-
 				new KeyBindingDescriptor(PaletteCommand.CloseAll, KeyBindingRemappingPolicy.Remappable),
 			]),
 
 			new RecordingOverrideStore(),
 			new KeyBindingServiceOptions { DisplayTextFormatter = new DesktopKeyDisplayTextFormatter(display) }
 		);
+	}
 
 	[TestMethod]
 	public void Open_TheRecipeOverACommandCatalog_ListsEveryCommandWithItsTitleItsCategoryAndItsShortcut()
@@ -85,7 +89,12 @@ public sealed class CommandPaletteRecipeTests
 
 		Assert.AreSequenceEqual(["File", "Edit", "File"], [.. items.Select(item => item.Description)]);
 		Assert.AreSequenceEqual([null, "Ctrl+Shift+F", "Ctrl+S"], [.. items.Select(item => item.TrailingText)]);
-		Assert.AreSequenceEqual([PaletteCommand.CloseAll, PaletteCommand.FormatDocument, PaletteCommand.SaveFile], [.. items.Select(item => item.Key)]);
+
+		Assert.AreSequenceEqual(
+			[PaletteCommand.CloseAll, PaletteCommand.FormatDocument, PaletteCommand.SaveFile],
+			[.. items.Select(item => item.Key)]
+		);
+
 		Assert.IsEmpty(ran);
 	}
 
@@ -112,7 +121,10 @@ public sealed class CommandPaletteRecipeTests
 	public void Open_ACommandThatDoesNotApplyNow_IsListedDisabledAndNeverRuns()
 	{
 		List<string> ran = [];
-		var catalog = new CommandCatalog([Command(PaletteCommand.SaveFile, "Save File", "File", ran).WithAvailability(() => "Open a document first.")]);
+
+		var catalog = new CommandCatalog([
+			Command(id: PaletteCommand.SaveFile, title: "Save File", category: "File", ran).WithAvailability(() => "Open a document first."),
+		]);
 
 		var provider = new CommandQuickPickProvider(new CommandRunner(catalog));
 

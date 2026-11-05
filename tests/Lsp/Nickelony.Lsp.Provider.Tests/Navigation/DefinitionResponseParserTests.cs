@@ -106,6 +106,7 @@ public sealed class DefinitionResponseParserTests
 					},
 				}
 			),
+
 			FileUriAuthorityPolicy.LocalOnly
 		);
 
@@ -125,11 +126,7 @@ public sealed class DefinitionResponseParserTests
 			DeserializeDefinitionResponse(
 				new object[]
 				{
-					new
-					{
-						uri,
-						range = new { start = new { line = 1, character = 0 }, end = new { line = 1, character = 1 } },
-					},
+					new { uri, range = new { start = new { line = 1, character = 0 }, end = new { line = 1, character = 1 } } },
 
 					new
 					{

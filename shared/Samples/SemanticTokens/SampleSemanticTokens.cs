@@ -34,6 +34,7 @@ internal sealed class SampleSemanticTokens : IDisposable
 
 		_styles = new FunctionTokenStyleResolver(theme);
 		_colorizer = new SemanticTokensColorizer(editor.TextArea.TextView, _styles);
+
 		editor.TextArea.TextView.LineTransformers.Add(_colorizer);
 
 		// A second view of a document colors the tokens the source published before it opened.

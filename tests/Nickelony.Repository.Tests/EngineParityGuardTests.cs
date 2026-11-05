@@ -42,10 +42,18 @@ public sealed class EngineParityGuardTests
 		foreach ((string wpfRoot, string avaloniaRoot, string avaloniaSymbol) in s_families)
 		{
 			string[] wpfSeams = [.. RepositoryModel.SourcePathsUnder(wpfRoot).Where(path => path.EndsWith("Seam.cs", StringComparison.Ordinal))];
-			string[] avaloniaSeams = [.. RepositoryModel.SourcePathsUnder(avaloniaRoot).Where(path => path.EndsWith("Seam.cs", StringComparison.Ordinal))];
 
-			var wpfByKey = wpfSeams.ToDictionary(path => SeamKey(path, wpfRoot, "Wpf"), StringComparer.Ordinal);
-			var avaloniaByKey = avaloniaSeams.ToDictionary(path => SeamKey(path, avaloniaRoot, "Avalonia"), StringComparer.Ordinal);
+			string[] avaloniaSeams =
+			[
+				.. RepositoryModel.SourcePathsUnder(avaloniaRoot).Where(path => path.EndsWith("Seam.cs", StringComparison.Ordinal)),
+			];
+
+			Dictionary<string, string> wpfByKey = wpfSeams.ToDictionary(path => SeamKey(path, wpfRoot, "Wpf"), StringComparer.Ordinal);
+
+			Dictionary<string, string> avaloniaByKey = avaloniaSeams.ToDictionary(
+				path => SeamKey(path, avaloniaRoot, "Avalonia"),
+				StringComparer.Ordinal
+			);
 
 			int pairs = wpfByKey.Keys.Intersect(avaloniaByKey.Keys, StringComparer.Ordinal).Count();
 

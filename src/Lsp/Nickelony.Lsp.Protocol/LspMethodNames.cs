@@ -1,8 +1,8 @@
 namespace Nickelony.Lsp.Protocol;
 
 /// <summary>
-/// Holds the LSP method strings of the lifecycle, the server-to-client messages and the client-to-server messages,
-/// so each wire string exists once instead of being re-typed at every call site.
+/// Holds the LSP method strings of the lifecycle, the server-to-client messages and the client-to-server messages, so each wire string exists
+/// once instead of being re-typed at every call site.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -10,9 +10,10 @@ namespace Nickelony.Lsp.Protocol;
 /// a typo a compile error instead.
 /// </para>
 /// <para>
-/// A host sends only the client-to-server methods through <c>ILanguageServerClient.SendRequestAsync</c> and <c>ILanguageServerClient.SendNotificationAsync</c>.
-/// The client sends the lifecycle methods and handles every server-to-client method itself, and a host that sent <c>initialize</c> or <c>shutdown</c>
-/// through the send members would corrupt the session.
+/// A host sends only the client-to-server methods
+/// through <c>ILanguageServerClient.SendRequestAsync</c> and <c>ILanguageServerClient.SendNotificationAsync</c>. The client sends the lifecycle
+/// methods and handles every server-to-client method itself, and a host that sent <c>initialize</c> or <c>shutdown</c> through the send members
+/// would corrupt the session.
 /// </para>
 /// </remarks>
 public static class LspMethodNames

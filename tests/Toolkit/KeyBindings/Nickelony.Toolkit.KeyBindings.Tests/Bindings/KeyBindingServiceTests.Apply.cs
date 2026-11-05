@@ -24,6 +24,7 @@ public partial class KeyBindingServiceTests
 			{
 				saveCount++;
 				saved = snapshot;
+
 				return true;
 			}
 		);

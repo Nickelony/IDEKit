@@ -171,14 +171,14 @@ public sealed class LatestRequestGate
 	}
 
 	/// <summary>
-	/// Requests cancellation and absorbs the benign races: the source was already disposed by the run that owned it, or a cancellation callback
-	/// faulted.
+	/// Requests cancellation and absorbs the benign races: the source was already disposed by the run that owned it, or a cancellation
+	/// callback faulted.
 	/// </summary>
 	/// <param name="cancellation">The source to cancel, or <see langword="null"/> when no request is outstanding.</param>
 	/// <remarks>
-	/// A run disposes its own source when it completes, and a superseding or canceling call can capture that source immediately before it is
-	/// disposed, so the cancel has nothing left to stop. A faulting callback belongs to the run whose token it watches, not to this call, so
-	/// neither case escapes an unrelated call.
+	/// A run disposes its own source when it completes, and a superseding or canceling call can capture that source
+	/// immediately before it is disposed, so the cancel has nothing left to stop. A faulting callback belongs to the run whose token it watches,
+	/// not to this call, so neither case escapes an unrelated call.
 	/// </remarks>
 	private static void CancelSafely(CancellationTokenSource? cancellation)
 	{

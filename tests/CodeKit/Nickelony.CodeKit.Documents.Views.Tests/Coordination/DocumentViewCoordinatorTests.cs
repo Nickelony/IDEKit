@@ -1,10 +1,10 @@
 using System.Collections.Concurrent;
-using Nickelony.CodeKit.Documents.Failures;
-using Nickelony.Toolkit.LocalPaths;
-using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Views.Coordination;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
@@ -12,10 +12,13 @@ namespace Nickelony.CodeKit.Documents.Views.Tests;
 [TestClass]
 public sealed partial class DocumentViewCoordinatorTests
 {
-	private static readonly DocumentOpenOptions s_openOptions = new() { NoBomEncodings = [TextEncoding.Utf8], NewFileFormat = TestSnapshots.FileFormat };
+	private static readonly DocumentOpenOptions s_openOptions = new()
+	{
+		NoBomEncodings = [TextEncoding.Utf8],
+		NewFileFormat = TestSnapshots.FileFormat,
+	};
 
-	private static string[] ViewIdsOf(DocumentViewSynchronizationResult synchronization) =>
-		[.. synchronization.Issues.Select(issue => issue.ViewId)];
+	private static string[] ViewIdsOf(DocumentViewSynchronizationResult synchronization) => [.. synchronization.Issues.Select(issue => issue.ViewId)];
 
 	[TestMethod]
 	public async Task AsyncOperations_NullRequest_ThrowSynchronously()
@@ -143,7 +146,9 @@ public sealed partial class DocumentViewCoordinatorTests
 	[TestMethod]
 	public async Task Constructor_InheritsStorePathComparisonWhenNoOverrideIsSupplied()
 	{
-		await using var fixture = new CoordinatorTestHost(options: new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseSensitive });
+		await using var fixture = new CoordinatorTestHost(
+			options: new DocumentStoreOptions { PathComparison = LocalPathComparisonPolicy.CaseSensitive }
+		);
 
 		DocumentSnapshot first = await fixture.OpenViewAsync();
 		string caseVariantPath = Path.Combine(fixture.DirectoryPath, "DOCUMENT.txt");
@@ -215,12 +220,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		string destinationPath = Path.Combine(fixture.DirectoryPath, "renamed.txt");
 
 		DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> renamed = await fixture.Coordinator.RenameAsync(
-			new DocumentRenameRequest(
-				new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version),
-				snapshot.OnDiskStamp,
-				destinationPath
-			),
-
+			new DocumentRenameRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp, destinationPath),
 			TestContext.CancellationToken
 		);
 

@@ -2,11 +2,11 @@ using System.Windows.Controls;
 using System.Windows.Threading;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.CodeCompletion;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
-using Nickelony.Toolkit.AsyncCoordination.Wpf;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Markup;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
+using Nickelony.Toolkit.AsyncCoordination.Wpf;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
@@ -152,6 +152,7 @@ public sealed class CompletionTooltipPresenterTests
 	public void RunUpdate_WhenTheActiveWindowWasReplaced_DropsTheLateResolvedContent()
 	{
 		var logger = new RecordingLogger();
+
 		(ICSharpCode.AvalonEdit.TextEditor editor, HostWindow hostWindow) = WpfTestHost.ShowHostedEditor("sample");
 		(ICSharpCode.AvalonEdit.TextEditor replacementEditor, HostWindow replacementHostWindow) = WpfTestHost.ShowHostedEditor("sample");
 

@@ -8,7 +8,6 @@ public sealed class CommandRunResultTests
 	private static JsonElement Parse(string json)
 	{
 		using var document = JsonDocument.Parse(json);
-
 		return document.RootElement.Clone();
 	}
 
@@ -17,7 +16,7 @@ public sealed class CommandRunResultTests
 	{
 		var cause = new InvalidOperationException("The room table is corrupt.");
 
-		var result = new CommandRunResult(CommandRunOutcome.Failed, Parse("1"), "It failed.", cause);
+		var result = new CommandRunResult(outcome: CommandRunOutcome.Failed, value: Parse("1"), message: "It failed.", exception: cause);
 
 		Assert.AreEqual(CommandRunOutcome.Failed, result.Outcome);
 		Assert.AreEqual("1", result.Value?.GetRawText());
@@ -56,10 +55,8 @@ public sealed class CommandRunResultTests
 	}
 
 	[TestMethod]
-	public void ReadValue_AJsonNullAnswer_IsDefault()
-	{
+	public void ReadValue_AJsonNullAnswer_IsDefault() =>
 		Assert.IsNull(new CommandRunResult(CommandRunOutcome.Completed, Parse("null")).ReadValue<Answer>());
-	}
 
 	[TestMethod]
 	public void ReadValue_AnAnswerThatLacksARequiredMember_ThrowsWhereADefaultDeserializeGivesZero()
@@ -67,16 +64,20 @@ public sealed class CommandRunResultTests
 		JsonElement partial = Parse("""{"label":"north"}""");
 		var result = new CommandRunResult(CommandRunOutcome.Completed, partial);
 
-		Assert.AreEqual(0, partial.Deserialize<Labeled>(new JsonSerializerOptions(JsonSerializerDefaults.Web))?.RoomId, "A default read returns the wrong answer silently.");
-		Assert.ThrowsExactly<JsonException>(() => result.ReadValue<Labeled>());
+		Assert.AreEqual(
+			0,
+			partial.Deserialize<Labeled>(new JsonSerializerOptions(JsonSerializerDefaults.Web))?.RoomId,
+			"A default read returns the wrong answer silently."
+		);
+
+		Assert.ThrowsExactly<JsonException>(result.ReadValue<Labeled>);
 	}
 
 	[TestMethod]
 	public void ReadValue_AnEnumWrittenAsANumber_Throws()
 	{
 		var result = new CommandRunResult(CommandRunOutcome.Completed, Parse("""{"roomId":7,"direction":1}"""));
-
-		Assert.ThrowsExactly<JsonException>(() => result.ReadValue<Answer>());
+		Assert.ThrowsExactly<JsonException>(result.ReadValue<Answer>);
 	}
 
 	[TestMethod]
@@ -84,7 +85,11 @@ public sealed class CommandRunResultTests
 	{
 		var runner = new CommandRunner(
 			new CommandCatalog([
-				CommandDescriptor.Create<Answer>("rooms.pick", CommandKind.Query, (_, _) => Task.FromResult(new Answer(4, TestCommands.Direction.Nearest))),
+				CommandDescriptor.Create<Answer>(
+					"rooms.pick",
+					CommandKind.Query,
+					(_, _) => Task.FromResult(new Answer(4, TestCommands.Direction.Nearest))
+				),
 			])
 		);
 

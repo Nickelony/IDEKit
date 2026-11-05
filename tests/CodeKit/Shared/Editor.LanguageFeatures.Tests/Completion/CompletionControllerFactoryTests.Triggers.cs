@@ -2,12 +2,12 @@
 using AvaloniaEdit;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Document;
+using Nickelony.CodeKit.Editor.AutoClosing;
 using Nickelony.CodeKit.Editor.Avalonia.AutoClosing;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
-using Nickelony.CodeKit.Editor.AutoClosing;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
+using Nickelony.CodeKit.Text;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionInputTestHelpers;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionTestHelpers;
 
@@ -17,18 +17,18 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using ICSharpCode.AvalonEdit.Document;
-using Nickelony.CodeKit.Editor.Wpf.AutoClosing;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 using Nickelony.CodeKit.Editor.AutoClosing;
-using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Editor.Wpf.AutoClosing;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
+using Nickelony.CodeKit.Text;
 using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionInputTestHelpers;
 using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 public sealed partial class CompletionControllerFactoryTests
 {

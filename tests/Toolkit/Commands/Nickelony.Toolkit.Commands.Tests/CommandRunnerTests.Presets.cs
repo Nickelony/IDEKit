@@ -8,7 +8,7 @@ public sealed partial class CommandRunnerTests
 	public async Task RunAsync_APreset_RunsItsTargetWithTheFilledInArguments()
 	{
 		CommandDescriptor rotate = TestCommands.Rotate(() => [1, 2]);
-		CommandDescriptor clockwise = CommandDescriptor.Preset("rooms.rotateClockwise", rotate, new TestCommands.RotateRoomsArguments(-1, [5]));
+		var clockwise = CommandDescriptor.Preset("rooms.rotateClockwise", rotate, new TestCommands.RotateRoomsArguments(-1, [5]));
 
 		CommandRunner runner = CreateRunner(null, rotate, clockwise);
 
@@ -22,7 +22,7 @@ public sealed partial class CommandRunnerTests
 	public async Task RunAsync_APresetThatLeavesTheTargetOut_FallsBackToTheSelectionOfItsTarget()
 	{
 		CommandDescriptor rotate = TestCommands.Rotate(() => [8]);
-		CommandDescriptor clockwise = CommandDescriptor.Preset("rooms.rotateClockwise", rotate, new TestCommands.RotateRoomsArguments(-1));
+		var clockwise = CommandDescriptor.Preset("rooms.rotateClockwise", rotate, new TestCommands.RotateRoomsArguments(-1));
 
 		CommandRunner runner = CreateRunner(null, clockwise);
 
@@ -35,7 +35,7 @@ public sealed partial class CommandRunnerTests
 	public async Task RunAsync_APresetWithNothingSelected_ReportsUnavailableWithTheReasonOfItsTarget()
 	{
 		CommandDescriptor rotate = TestCommands.Rotate(() => s_noSelection);
-		CommandDescriptor clockwise = CommandDescriptor.Preset("rooms.rotateClockwise", rotate, new TestCommands.RotateRoomsArguments(-1));
+		var clockwise = CommandDescriptor.Preset("rooms.rotateClockwise", rotate, new TestCommands.RotateRoomsArguments(-1));
 
 		CommandRunner runner = CreateRunner(null, clockwise);
 
@@ -50,7 +50,7 @@ public sealed partial class CommandRunnerTests
 	public async Task RunAsync_APresetWhoseTargetTheCatalogLacks_StillRuns()
 	{
 		CommandDescriptor rotate = TestCommands.Rotate(() => s_noSelection);
-		CommandDescriptor clockwise = CommandDescriptor.Preset("rooms.rotateClockwise", rotate, new TestCommands.RotateRoomsArguments(-1, [3]));
+		var clockwise = CommandDescriptor.Preset("rooms.rotateClockwise", rotate, new TestCommands.RotateRoomsArguments(-1, [3]));
 
 		CommandRunner runner = CreateRunner(null, clockwise);
 
@@ -67,7 +67,11 @@ public sealed partial class CommandRunnerTests
 	public async Task RunAsync_APresetGivenArguments_ReportsInvalidArgumentsNamingTheFirst(string json, string field)
 	{
 		CommandDescriptor rotate = TestCommands.Rotate(() => [1]);
-		CommandRunner runner = CreateRunner(null, CommandDescriptor.Preset("rooms.rotateClockwise", rotate, new TestCommands.RotateRoomsArguments(-1)));
+
+		CommandRunner runner = CreateRunner(
+			null,
+			CommandDescriptor.Preset("rooms.rotateClockwise", rotate, new TestCommands.RotateRoomsArguments(-1))
+		);
 
 		CommandRunResult result = await runner.RunAsync(TestCommands.Request("rooms.rotateClockwise", json));
 		CommandRunResult empty = await runner.RunAsync(TestCommands.Request("rooms.rotateClockwise", "{}"));
@@ -85,14 +89,14 @@ public sealed partial class CommandRunnerTests
 	[DataRow("true")]
 	public async Task RunAsync_APresetGivenArgumentsThatAreNoObject_ReportsInvalidArgumentsAsACommandWithNoArgumentsDoes(string json)
 	{
-		var handlerRuns = 0;
+		int handlerRuns = 0;
 
 		CommandDescriptor rotate = TestCommands.WithHandler(
 			"rooms.rotate",
+
 			(_, _, _) =>
 			{
 				handlerRuns++;
-
 				return Task.FromResult(new TestCommands.RoomList([1]));
 			}
 		);
@@ -117,7 +121,11 @@ public sealed partial class CommandRunnerTests
 	public async Task RunAsync_APresetGivenAJsonNull_RunsAsWithNoArguments()
 	{
 		CommandDescriptor rotate = TestCommands.Rotate(() => [1]);
-		CommandRunner runner = CreateRunner(null, CommandDescriptor.Preset("rooms.rotateClockwise", rotate, new TestCommands.RotateRoomsArguments(-1, [4])));
+
+		CommandRunner runner = CreateRunner(
+			null,
+			CommandDescriptor.Preset("rooms.rotateClockwise", rotate, new TestCommands.RotateRoomsArguments(-1, [4]))
+		);
 
 		CommandRunResult result = await runner.RunAsync(TestCommands.Request("rooms.rotateClockwise", "null"));
 
@@ -130,6 +138,7 @@ public sealed partial class CommandRunnerTests
 	{
 		var history = new RecordingUndoHistory();
 		CommandDescriptor rotate = TestCommands.Rotate(() => [1]);
+
 		CommandRunner runner = CreateRunner(
 			new CommandRunnerOptions { UndoScopeFactory = history.Factory },
 			CommandDescriptor.Preset("rooms.rotateClockwise", rotate, new TestCommands.RotateRoomsArguments(-1))
@@ -145,6 +154,7 @@ public sealed partial class CommandRunnerTests
 	{
 		var history = new RecordingUndoHistory();
 		CommandDescriptor read = TestCommands.Rotate(() => [1], CommandKind.Query);
+
 		CommandRunner runner = CreateRunner(
 			new CommandRunnerOptions { UndoScopeFactory = history.Factory },
 			CommandDescriptor.Preset("rooms.peek", read, new TestCommands.RotateRoomsArguments(0))

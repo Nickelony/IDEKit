@@ -10,9 +10,9 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A type name carries one meaning per role suffix, an enum that classifies is an outcome and never a result, an event payload
-/// is named after its event, a public type takes no product prefix and never its namespace's name, a public type sits in a namespace
-/// that names its feature, and a key-binding type leaves the word Command to the command package, so a new use forces a naming decision.
+/// A type name carries one meaning per role suffix, an enum that classifies is an outcome and never a result, an event payload is named
+/// after its event, a public type takes no product prefix and never its namespace's name, a public type sits in a namespace that names its feature,
+/// and a key-binding type leaves the word Command to the command package, so a new use forces a naming decision.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -573,6 +573,7 @@ public sealed class TypeNameGuardTests
 
 		return declared[(declared.LastIndexOf('.') + 1)..];
 	}
+
 	private static bool IsTextPrefixed(string name) => IsPrefixed(name, "Text") || (name.StartsWith('I') && IsPrefixed(name[1..], "Text"));
 
 	private static bool IsPrefixed(string name, string prefix) =>

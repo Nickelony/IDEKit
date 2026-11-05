@@ -100,7 +100,6 @@ internal static class SampleThemes
 				SurfaceBackground = surface,
 				LinkForeground = Color(palette.Keyword),
 				MaxWidth = 560,
-
 				// The default border blend suits a page; in a small popup a lighter border keeps the frame quiet.
 				BorderBlendRatio = 0.12,
 			}

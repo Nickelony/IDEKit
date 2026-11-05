@@ -29,6 +29,7 @@ internal sealed class AvaloniaTestHost : AvaloniaToolkitTestHost
 	{
 		TextEditor editor = CreateEditor(text);
 		configureEditor?.Invoke(editor);
+
 		return (editor, ShowInHostWindow(editor));
 	}
 

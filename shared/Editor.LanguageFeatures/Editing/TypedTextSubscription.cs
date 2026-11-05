@@ -12,7 +12,7 @@ using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 using TextInputEventArgs = System.Windows.Input.TextCompositionEventArgs;
-#endif
+#endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
 
@@ -74,6 +74,7 @@ internal sealed class TypedTextSubscription : IDisposable
 
 		_isDisposed = true;
 		_pending = null;
+
 		_previewStage.Dispose();
 		_textArea.TextEntering -= HandleTextEntering;
 	}
@@ -85,10 +86,12 @@ internal sealed class TypedTextSubscription : IDisposable
 #if AVALONIAEDIT
 		void handler(object? _, TextInputEventArgs e) => capture(e.Text);
 		textArea.AddHandler(routedEvent: InputElement.TextInputEvent, handler, routes: RoutingStrategies.Tunnel, handledEventsToo: true);
+
 		return new ActionSubscription(() => textArea.RemoveHandler(InputElement.TextInputEvent, handler));
 #else
 		TextCompositionEventHandler handler = (_, e) => capture(e.Text);
 		textArea.AddHandler(UIElement.PreviewTextInputEvent, handler, handledEventsToo: true);
+
 		return new ActionSubscription(() => textArea.RemoveHandler(UIElement.PreviewTextInputEvent, handler));
 #endif
 	}

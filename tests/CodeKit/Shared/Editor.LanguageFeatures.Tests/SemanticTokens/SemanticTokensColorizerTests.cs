@@ -2,10 +2,10 @@
 using Avalonia.Media;
 using AvaloniaEdit;
 using AvaloniaEdit.Rendering;
-using Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens;
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
-using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens;
 using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
+using Nickelony.CodeKit.Text;
 using Brush = Avalonia.Media.IBrush;
 using FontWeights = Avalonia.Media.FontWeight;
 
@@ -16,16 +16,16 @@ using System.Windows;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Rendering;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
 using Nickelony.CodeKit.Editor.Wpf.Rendering;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
+using Nickelony.CodeKit.Text;
 using Brush = System.Windows.Media.Brush;
 using FontWeights = System.Windows.FontWeights;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 [STATestClass]
 #if !AVALONIAEDIT

@@ -111,11 +111,12 @@ public sealed partial class MarkdownRendererTests
 	{
 		var options = new MarkdownRenderOptions { AllowContentInteraction = true };
 
-		var viewer = (FlowDocumentScrollViewer)MarkdownRenderer.CreateContent(
-			"[first](https://a.example), [dead](javascript:alert(1)) and [second](https://b.example)",
-			MarkdownRenderTheme.Default,
-			options
-		);
+		var viewer = (FlowDocumentScrollViewer)
+			MarkdownRenderer.CreateContent(
+				"[first](https://a.example), [dead](javascript:alert(1)) and [second](https://b.example)",
+				MarkdownRenderTheme.Default,
+				options
+			);
 
 		using HostWindow window = ShowViewer(viewer);
 
@@ -141,7 +142,12 @@ public sealed partial class MarkdownRendererTests
 
 	private static KeyEventArgs RaiseKeyDown(Hyperlink hyperlink, Key key, FrameworkElement shownElement)
 	{
-		var press = new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(shownElement)!, Environment.TickCount, key)
+		var press = new KeyEventArgs(
+			keyboard: Keyboard.PrimaryDevice,
+			inputSource: PresentationSource.FromVisual(shownElement)!,
+			timestamp: Environment.TickCount,
+			key
+		)
 		{
 			RoutedEvent = Keyboard.KeyDownEvent,
 		};

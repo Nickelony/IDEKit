@@ -354,9 +354,7 @@ public sealed class NamespaceGuardTests
 
 			foreach (string path in project.Sources.Where(path => IsInside(path, project)))
 			{
-				foreach (
-					SyntaxTree tree in RepositoryModel.Source(path).TreesOfEveryBranch(project.DefineConstants)
-				)
+				foreach (SyntaxTree tree in RepositoryModel.Source(path).TreesOfEveryBranch(project.DefineConstants))
 				{
 					foreach (UsingDirectiveSyntax directive in ((CompilationUnitSyntax)tree.GetRoot()).Usings)
 					{

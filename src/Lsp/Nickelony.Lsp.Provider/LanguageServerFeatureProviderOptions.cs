@@ -13,6 +13,7 @@ public sealed record LanguageServerFeatureProviderOptions
 	private int _requestTimeoutRestartThreshold = 2;
 	private int _hardStartupFailureThreshold = 3;
 	private int _maxTrackedIdleDocuments = 16;
+
 	private TimeSpan _refreshDebounceDelay = TimeSpan.FromMilliseconds(150);
 	private FileUriAuthorityPolicy _fileUriAuthority = FileUriAuthorityPolicy.LocalOnly;
 	private ServerOutputOptions _serverOutput = ServerOutputOptions.Default;
@@ -128,14 +129,12 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// How long the provider waits after the last change of a document before it refreshes that document's semantic tokens and pulls its diagnostics;
 	/// defaults to 150 milliseconds.
 	/// </summary>
-	/// <exception cref="ArgumentOutOfRangeException">
-	/// The value is negative, or exceeds <see cref="int.MaxValue"/> milliseconds.
-	/// </exception>
+	/// <exception cref="ArgumentOutOfRangeException">The value is negative, or exceeds <see cref="int.MaxValue"/> milliseconds.</exception>
 	/// <remarks>
-	/// A burst of changes starts one semantic-token request and one diagnostics pull once the burst ends, because each request in the middle of
-	/// a burst would be superseded by the next change before the server answered it. Zero starts both requests at every change. The delay applies
-	/// to a change only: an open, a restart replay, a rename and a refresh request from the server start at once, and
-	/// <c>textDocument/didChange</c> never waits.
+	/// A burst of changes starts one semantic-token request and one diagnostics pull once the burst ends,
+	/// because each request in the middle of a burst would be superseded by the next change before the server answered it. Zero starts both requests
+	/// at every change. The delay applies to a change only: an open, a restart replay, a rename and a refresh request from the server
+	/// start at once, and <c>textDocument/didChange</c> never waits.
 	/// </remarks>
 	public TimeSpan RefreshDebounceDelay
 	{
@@ -163,8 +162,8 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// Every collection the provider keys by path - the tracked documents, their lanes and their request keys,
 	/// the pending closes, and the workspace change buffers and snapshots - compares paths through this one value, so a host with a case-sensitive
 	/// store sets <see cref="LocalPathComparisonPolicy.CaseSensitive"/> and two paths that differ only by case stay two documents.
-	/// The language-package conventions that compare file extensions follow the platform instead. The provider hands this value to the client it
-	/// creates from a server executable path, which compares its workspace roots and coalesces its diagnostics under it. A client that the host
+	/// The language-package conventions that compare file extensions follow the platform instead. The provider hands this value to the client
+	/// it creates from a server executable path, which compares its workspace roots and coalesces its diagnostics under it. A client that the host
 	/// built itself takes its own <c>LanguageServerClientOptions.PathComparison</c>, which the host sets to the same value.
 	/// </remarks>
 	public LocalPathComparisonPolicy PathComparison { get; init; } = LocalPathComparisonPolicy.ForCurrentPlatform;
@@ -174,11 +173,11 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is not a defined <see cref="FileUriAuthorityPolicy"/>.</exception>
 	/// <remarks>
-	/// <see cref="FileUriAuthorityPolicy.LocalOnly"/> drops a definition, a reference, a workspace symbol or an edit target whose URI names another
-	/// machine, as the provider drops any other URI it cannot map to a local file, because a UNC path can make Windows authenticate to the machine
-	/// a server named. Diagnostics and outlines only match documents the provider tracks, so they hand the host no path and are not affected.
-	/// A host whose workspace sits on a network share, and whose server answers with <c>file://server/share/...</c> URIs, sets
-	/// <see cref="FileUriAuthorityPolicy.AllowRemote"/>.
+	/// <see cref="FileUriAuthorityPolicy.LocalOnly"/> drops a definition, a reference, a workspace symbol or an edit
+	/// target whose URI names another machine, as the provider drops any other URI it cannot map to a local file, because a UNC path can make Windows
+	/// authenticate to the machine a server named. Diagnostics and outlines only match documents the provider tracks, so they hand the host no path
+	/// and are not affected. A host whose workspace sits on a network share, and whose server answers with <c>file://server/share/...</c> URIs,
+	/// sets <see cref="FileUriAuthorityPolicy.AllowRemote"/>.
 	/// </remarks>
 	public FileUriAuthorityPolicy FileUriAuthority
 	{
@@ -193,8 +192,8 @@ public sealed record LanguageServerFeatureProviderOptions
 	}
 
 	/// <summary>
-	/// The bounds on what the language server can make the client that the provider creates buffer or log; defaults to
-	/// <see cref="ServerOutputOptions.Default"/>.
+	/// The bounds on what the language server can make the client that the provider creates buffer or log;
+	/// defaults to <see cref="ServerOutputOptions.Default"/>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>

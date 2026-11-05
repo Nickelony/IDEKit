@@ -1,14 +1,14 @@
 using System.IO;
-using Nickelony.Toolkit.AsyncCoordination.Threading;
-using Nickelony.Toolkit.FileWatching;
-using Nickelony.CodeKit.LanguageFeatures.Editing;
-using Nickelony.CodeKit.LanguageFeatures.Synchronization;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Reloading;
 using Nickelony.CodeKit.Documents.Replacement;
 using Nickelony.CodeKit.Documents.Views;
 using Nickelony.CodeKit.Documents.Views.Coordination;
+using Nickelony.CodeKit.LanguageFeatures.Editing;
+using Nickelony.CodeKit.LanguageFeatures.Synchronization;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.FileWatching;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.Samples;
@@ -18,8 +18,8 @@ namespace Nickelony.Samples;
 /// through a <see cref="DocumentViewCoordinator"/> over a <see cref="DocumentStore"/>.
 /// </summary>
 /// <remarks>
-/// The coordinator keeps every view of a document in step with the store, so a reload, a language-server edit or the edit of another view
-/// reaches an editor through its <see cref="IDocumentView"/>. <see cref="Reloader"/> watches the folder and calls back into this type
+/// The coordinator keeps every view of a document in step with the store, so a reload, a language-server edit or the edit
+/// of another view reaches an editor through its <see cref="IDocumentView"/>. <see cref="Reloader"/> watches the folder and calls back into this type
 /// for each reload and conflict, and a deletion moves the file into the trash folder of <see cref="TrashDocumentFileSystem"/>.
 /// </remarks>
 internal sealed class SampleDocuments : IAsyncDisposable
@@ -35,7 +35,9 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// <param name="dispatcher">Runs the actions that touch an editor on the UI thread, where the coordinator reaches its views.</param>
 	/// <param name="runOnUiThread">Runs an action on the UI thread, where the callers of the events touch the editors.</param>
 	/// <param name="watcherFactory">Creates the file watcher of <see cref="Reloader"/>, or <see langword="null"/> for the default watcher.</param>
-	/// <param name="ignoredFolderPath">The normalized folder whose changes <see cref="Reloader"/> leaves out, or <see langword="null"/> for none.</param>
+	/// <param name="ignoredFolderPath">
+	/// The normalized folder whose changes <see cref="Reloader"/> leaves out, or <see langword="null"/> for none.
+	/// </param>
 	internal SampleDocuments(
 		string trashRoot,
 		IUiDispatcher dispatcher,
@@ -60,14 +62,11 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		FileReloadHooks<DocumentConflictResolutionMode?> hooks = DocumentViewReloadHooksFactory.Create(
 			coordinator: _coordinator,
 			dispatcher,
-
-			decideConflict: (_, _) =>
-				Task.FromResult<DocumentConflictResolutionMode?>(DocumentConflictResolutionMode.ResolveWithLogical),
-
+			decideConflict: (_, _) => Task.FromResult<DocumentConflictResolutionMode?>(DocumentConflictResolutionMode.ResolveWithLogical),
 			reportFailure: (result, _) => ReportAsync($"Reload failed: {result.Outcome}")
 		);
 
-		Reloader = new SampleFileReloader(_store, ObserveReloads(hooks), ReportAsync, watcherFactory, ignoredFolderPath);
+		Reloader = new SampleFileReloader(documents: _store, hooks: ObserveReloads(hooks), ReportAsync, watcherFactory, ignoredFolderPath);
 		Reloader.FilesChanged += (_, _) => _runOnUiThread(() => FilesChanged?.Invoke(this, EventArgs.Empty));
 	}
 
@@ -162,8 +161,8 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// <summary>Counts the documents that at least one view shows and that a predicate takes, such as the documents a server mirrors.</summary>
 	/// <param name="includes">Decides by path whether a document counts.</param>
 	/// <remarks>
-	/// The count reads the list a host reads after it subscribes to the change event, so it includes a document whose open the event has not
-	/// raised yet.
+	/// The count reads the list a host reads after it subscribes to the change event, so it includes a document whose open the event
+	/// has not raised yet.
 	/// </remarks>
 	internal int CountViewedDocuments(Func<string, bool> includes) => _coordinator.AttachedDocuments.Count(snapshot => includes(snapshot.DocumentId));
 
@@ -299,9 +298,8 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// <remarks>
 	/// The applier opens a document that no view shows, and the sample saves
 	/// each one the edit changed, so the edit does not leave a change nobody can see, and then releases it, so the store does not keep its text.
-	/// A document that the coordinator reports a view of keeps its edited text unsaved.
-	/// An edit with a plan issue, such as an invalid range or a view that did not publish its text, changes nothing; a replacement that fails
-	/// keeps the documents replaced before it.
+	/// A document that the coordinator reports a view of keeps its edited text unsaved. An edit with a plan issue, such as an invalid range or a view
+	/// that did not publish its text, changes nothing; a replacement that fails keeps the documents replaced before it.
 	/// </remarks>
 	internal async Task<int> ApplyEditAsync(WorkspaceEdit edit)
 	{
@@ -408,12 +406,8 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	// when their text replaced the file, so the change markers follow.
 	private FileReloadHooks<DocumentConflictResolutionMode?> ObserveReloads(FileReloadHooks<DocumentConflictResolutionMode?> hooks)
 	{
-		Func<
-			DocumentReloadResult,
-			DocumentConflictResolutionMode?,
-			CancellationToken,
-			Task<DocumentConflictResolutionResult?>
-		>? resolve = hooks.ResolveConflict;
+		Func<DocumentReloadResult, DocumentConflictResolutionMode?, CancellationToken, Task<DocumentConflictResolutionResult?>>? resolve =
+			hooks.ResolveConflict;
 
 		return new FileReloadHooks<DocumentConflictResolutionMode?>
 		{

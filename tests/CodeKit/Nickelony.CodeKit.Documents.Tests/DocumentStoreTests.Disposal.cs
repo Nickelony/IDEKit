@@ -19,9 +19,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentSnapshot dirty = store
-			.Replace(
-				new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "changed", initial.FileFormat)
-			)
+			.Replace(new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "changed", initial.FileFormat))
 			.Snapshot!;
 
 		Task<DocumentCommitResult> commit = store.CommitAsync(
@@ -321,9 +319,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentSnapshot dirty = store
-			.Replace(
-				new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "changed", initial.FileFormat)
-			)
+			.Replace(new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "changed", initial.FileFormat))
 			.Snapshot!;
 
 		// The capture ends only through its token, so the reload finishes, and disposal with it, only if disposal cancels the lifetime.
@@ -485,9 +481,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot snapshot = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentSnapshot dirty = store
-			.Replace(
-				new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), "logical", snapshot.FileFormat)
-			)
+			.Replace(new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), "logical", snapshot.FileFormat))
 			.Snapshot!;
 
 		// Resolving with the logical content runs the force-write through the commit path, which is

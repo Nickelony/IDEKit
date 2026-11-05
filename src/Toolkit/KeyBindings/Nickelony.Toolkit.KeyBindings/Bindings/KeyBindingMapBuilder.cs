@@ -79,7 +79,12 @@ internal sealed partial class KeyBindingMapBuilder
 
 		return MapBuildResult.Ok(
 			new PublishedSnapshot(
-				bindingsByCommand: bindingsByCommand.ToFrozenDictionary(entry => entry.Key, entry => (IReadOnlyList<KeyChord>)entry.Value, StringComparer.Ordinal),
+				bindingsByCommand: bindingsByCommand.ToFrozenDictionary(
+					entry => entry.Key,
+					entry => (IReadOnlyList<KeyChord>)entry.Value,
+					StringComparer.Ordinal
+				),
+
 				commandsByChord: commandsByChord.ToFrozenDictionary(),
 				commandsByChordPrefix: commandsByChordPrefix.ToFrozenDictionary(entry => entry.Key, entry => entry.Value.ToImmutableArray()),
 				shadowedCommandsByChordPrefix: FindShadowedAlwaysActiveCommands(commandsByChord),
@@ -124,7 +129,9 @@ internal sealed partial class KeyBindingMapBuilder
 	/// <param name="claims">Receives the resolved bindings and the claims, in catalog order.</param>
 	/// <param name="failure">Receives the claim conflict when the method returns <see langword="false"/>.</param>
 	/// <returns><see langword="true"/> when no two override claims collide; otherwise, <see langword="false"/>.</returns>
-	/// <remarks>The catalog is walked in order and a failure stops the walk, so a command after the conflict is neither resolved nor logged.</remarks>
+	/// <remarks>
+	/// The catalog is walked in order and a failure stops the walk, so a command after the conflict is neither resolved nor logged.
+	/// </remarks>
 	internal bool TryClaimChords(
 		Dictionary<string, KeyBindingOverrideEntry> entriesById,
 		bool logDiagnostics,
@@ -165,8 +172,9 @@ internal sealed partial class KeyBindingMapBuilder
 	/// <param name="logDiagnostics"><see langword="true"/> to log override diagnostics; otherwise, <see langword="false"/>.</param>
 	/// <returns>The bindings of the command, and whether they come from its override.</returns>
 	/// <remarks>
-	/// A host-reserved command ignores every loaded override, including an empty binding list that would otherwise explicitly unbind it. An
-	/// empty override unbinds the command, and an override none of whose bindings parse falls back to the catalog defaults.
+	/// A host-reserved command ignores every loaded override, including an empty binding
+	/// list that would otherwise explicitly unbind it. An empty override unbinds the command, and an override none of whose bindings parse falls
+	/// back to the catalog defaults.
 	/// </remarks>
 	internal ResolvedBindings ResolveBindings(KeyBindingDescriptor descriptor, KeyBindingOverrideEntry? entry, bool logDiagnostics)
 	{
@@ -174,28 +182,28 @@ internal sealed partial class KeyBindingMapBuilder
 		string? context = descriptor.Context;
 
 		if (entry is null)
-			return new ResolvedBindings(commandId, context, descriptor.DefaultBindings, UsesOverride: false);
+			return new ResolvedBindings(commandId, context, Bindings: descriptor.DefaultBindings, UsesOverride: false);
 
 		if (descriptor.RemappingPolicy == KeyBindingRemappingPolicy.HostReserved)
 		{
 			if (logDiagnostics)
 				LogHostReservedOverrideIgnored(_logger, commandId);
 
-			return new ResolvedBindings(commandId, context, descriptor.DefaultBindings, UsesOverride: false);
+			return new ResolvedBindings(commandId, context, Bindings: descriptor.DefaultBindings, UsesOverride: false);
 		}
 
 		if (entry.Bindings.Count == 0)
-			return new ResolvedBindings(commandId, context, [], UsesOverride: false);
+			return new ResolvedBindings(commandId, context, Bindings: [], UsesOverride: false);
 
 		List<KeyChord> parsed = _overrideCodec.ParseEntryBindings(entry, commandId, logDiagnostics);
 
 		if (parsed.Count > 0)
-			return new ResolvedBindings(commandId, context, parsed, UsesOverride: true);
+			return new ResolvedBindings(commandId, context, Bindings: parsed, UsesOverride: true);
 
 		if (logDiagnostics)
 			LogAllOverrideBindingsInvalid(_logger, commandId);
 
-		return new ResolvedBindings(commandId, context, descriptor.DefaultBindings, UsesOverride: false);
+		return new ResolvedBindings(commandId, context, Bindings: descriptor.DefaultBindings, UsesOverride: false);
 	}
 
 	/// <summary>Records the chords an override binding claims, or fails when another override claims one of them in a co-active context.</summary>
@@ -223,7 +231,7 @@ internal sealed partial class KeyBindingMapBuilder
 						chord,
 						ownerClaim: conflictingClaim,
 						owner: conflictingOwner,
-						resolved.Context,
+						context: resolved.Context,
 						command: resolved.CommandId
 					)
 				);
@@ -333,17 +341,19 @@ internal sealed partial class KeyBindingMapBuilder
 		return contextScopedChords;
 	}
 
-	/// <summary>Indexes every strict prefix of a dispatching chord with the commands that chord belongs to, or fails on a chord that is a prefix of another.</summary>
+	/// <summary>
+	/// Indexes every strict prefix of a dispatching chord with the commands that chord belongs to, or fails on a chord that is a prefix of another.
+	/// </summary>
 	/// <param name="commandsByChord">The command each context-and-chord resolves to.</param>
 	/// <param name="contextScopedChords">The chords that a context other than the always-active one claims.</param>
 	/// <param name="commandsByChordPrefix">Receives the commands of each strict prefix, keyed by the prefix and the context of its chord.</param>
 	/// <param name="failure">Receives the prefix conflict when the method returns <see langword="false"/>.</param>
 	/// <returns><see langword="true"/> when no dispatching chord is a prefix of a co-active chord; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
-	/// The index lets the dispatcher tell a chord in progress from an unbound stroke, and a chord that a command can still complete from one
-	/// that none can. A prefix belongs to the context of its chord, so a probe in that context - or in any context, for an always-active
-	/// chord - reports the chord in progress. A dispatching chord that is itself a prefix of a co-active chord makes the longer chord
-	/// unreachable, so that state is rejected instead of being built.
+	/// The index lets the dispatcher tell a chord in progress from an unbound stroke, and a chord that a command
+	/// can still complete from one that none can. A prefix belongs to the context of its chord, so a probe in that context - or in any context,
+	/// for an always-active chord - reports the chord in progress. A dispatching chord that is itself a prefix of a co-active chord makes
+	/// the longer chord unreachable, so that state is rejected instead of being built.
 	/// </remarks>
 	internal bool TryIndexPrefixes(
 		Dictionary<ContextChord, string> commandsByChord,
@@ -352,7 +362,7 @@ internal sealed partial class KeyBindingMapBuilder
 		out MapBuildResult failure
 	)
 	{
-		commandsByChordPrefix = new Dictionary<ContextChord, List<string>>();
+		commandsByChordPrefix = [];
 
 		foreach ((ContextChord claim, string owner) in commandsByChord)
 		{
@@ -385,8 +395,8 @@ internal sealed partial class KeyBindingMapBuilder
 	/// <param name="commandsByChord">The command each context-and-chord resolves to.</param>
 	/// <returns>The shadowed commands, keyed by the context and the prefix.</returns>
 	/// <remarks>
-	/// A chord that a context claims resolves to the command of the context, so the always-active command that owns the same chord cannot
-	/// complete a prefix there. A command with another chord under the prefix that the context leaves alone stays reachable.
+	/// A chord that a context claims resolves to the command of the context, so the always-active command that owns the same chord cannot complete
+	/// a prefix there. A command with another chord under the prefix that the context leaves alone stays reachable.
 	/// </remarks>
 	internal static FrozenDictionary<ContextChord, ImmutableArray<string>> FindShadowedAlwaysActiveCommands(
 		Dictionary<ContextChord, string> commandsByChord
@@ -428,7 +438,6 @@ internal sealed partial class KeyBindingMapBuilder
 				foreach (string context in contexts)
 				{
 					bool isShadowedHere = chordContexts is not null && chordContexts.Contains(context, StringComparer.Ordinal);
-
 					(isShadowedHere ? shadowed : reachable).Add((new ContextChord(context, prefix), owner));
 				}
 			}
@@ -534,7 +543,9 @@ internal sealed partial class KeyBindingMapBuilder
 	/// <param name="UsesOverride">Whether the chords come from the command's override and not from the catalog.</param>
 	internal readonly record struct ResolvedBindings(string CommandId, string? Context, IReadOnlyList<KeyChord> Bindings, bool UsesOverride);
 
-	/// <summary>The bindings each command resolved to, with the chords they claim, split by whether an override or the catalog supplied them.</summary>
+	/// <summary>
+	/// The bindings each command resolved to, with the chords they claim, split by whether an override or the catalog supplied them.
+	/// </summary>
 	/// <param name="Resolved">The bindings of each catalog command, in catalog order.</param>
 	/// <param name="DefaultClaims">The command that claims each context-and-chord through its catalog defaults.</param>
 	/// <param name="OverrideClaims">The command that claims each context-and-chord through its override.</param>

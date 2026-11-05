@@ -16,15 +16,11 @@ public sealed class TextFileCodecTests
 	[TestMethod]
 	public void TextFileCodec_Encode_RejectsAByteOrderMarkForAnEncodingWithoutOne()
 	{
-		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() =>
-			TextFileCodec.Encode("content", TextEncoding.Windows1252, true)
-		);
+		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => TextFileCodec.Encode("content", TextEncoding.Windows1252, true));
 
 		Assert.AreEqual("hasBom", exception.ParamName);
 
-		Assert.ThrowsExactly<ArgumentException>(() =>
-			TextFileCodec.Encode("content", ShiftJis, true)
-		);
+		Assert.ThrowsExactly<ArgumentException>(() => TextFileCodec.Encode("content", ShiftJis, true));
 	}
 
 	[TestMethod]
@@ -49,7 +45,13 @@ public sealed class TextFileCodecTests
 		string content = "caf\u00E9\r\n\u2013";
 
 		byte[] bytes = TextFileCodec.Encode(content, TextEncoding.Windows1252, false);
-		string decoded = TextFileCodec.Decode(bytes, [TextEncoding.Windows1252], out TextEncoding decodedEncoding, out bool decodedHasBom);
+
+		string decoded = TextFileCodec.Decode(
+			bytes,
+			noBomEncodings: [TextEncoding.Windows1252],
+			encoding: out TextEncoding decodedEncoding,
+			hasBom: out bool decodedHasBom
+		);
 
 		Assert.AreEqual(content, decoded);
 		Assert.AreEqual(TextEncoding.Windows1252, decodedEncoding);
@@ -60,17 +62,17 @@ public sealed class TextFileCodecTests
 	public void TextFileCodec_DecodesBomlessUtf16AndEmptyContent()
 	{
 		string littleEndianContent = TextFileCodec.Decode(
-			Encoding.Unicode.GetBytes("without mark"),
-			[TextEncoding.Utf16LittleEndian],
-			out TextEncoding littleEndianEncoding,
-			out bool littleEndianHasBom
+			bytes: Encoding.Unicode.GetBytes("without mark"),
+			noBomEncodings: [TextEncoding.Utf16LittleEndian],
+			encoding: out TextEncoding littleEndianEncoding,
+			hasBom: out bool littleEndianHasBom
 		);
 
 		string bigEndianContent = TextFileCodec.Decode(
-			Encoding.BigEndianUnicode.GetBytes("without mark"),
-			[TextEncoding.Utf16BigEndian],
-			out TextEncoding bigEndianEncoding,
-			out bool bigEndianHasBom
+			bytes: Encoding.BigEndianUnicode.GetBytes("without mark"),
+			noBomEncodings: [TextEncoding.Utf16BigEndian],
+			encoding: out TextEncoding bigEndianEncoding,
+			hasBom: out bool bigEndianHasBom
 		);
 
 		// Without a byte-order mark the caller-supplied encoding decides how the bytes are read.
@@ -82,14 +84,35 @@ public sealed class TextFileCodecTests
 		Assert.IsFalse(bigEndianHasBom);
 
 		// Empty input decodes as empty text and encodes back to empty bytes.
-		Assert.AreEqual(string.Empty, TextFileCodec.Decode([], [TextEncoding.Utf8], out TextEncoding emptyEncoding, out bool emptyHasBom));
+		Assert.AreEqual(
+			string.Empty,
+
+			TextFileCodec.Decode(
+				bytes: [],
+				noBomEncodings: [TextEncoding.Utf8],
+				encoding: out TextEncoding emptyEncoding,
+				hasBom: out bool emptyHasBom
+			)
+		);
+
 		Assert.IsEmpty(TextFileCodec.Encode(string.Empty, emptyEncoding, emptyHasBom));
 
 		// A byte-order mark without content still decodes to empty text and reports the mark.
 		byte[] bomOnly = TextFileCodec.Encode(string.Empty, TextEncoding.Utf8, true);
 
 		Assert.HasCount(3, bomOnly);
-		Assert.AreEqual(string.Empty, TextFileCodec.Decode(bomOnly, [TextEncoding.Windows1252], out TextEncoding bomOnlyEncoding, out bool bomOnlyHasBom));
+
+		Assert.AreEqual(
+			string.Empty,
+
+			TextFileCodec.Decode(
+				bytes: bomOnly,
+				noBomEncodings: [TextEncoding.Windows1252],
+				encoding: out TextEncoding bomOnlyEncoding,
+				hasBom: out bool bomOnlyHasBom
+			)
+		);
+
 		Assert.IsTrue(bomOnlyHasBom);
 		Assert.AreEqual(TextEncoding.Utf8, bomOnlyEncoding);
 	}
@@ -101,16 +124,21 @@ public sealed class TextFileCodecTests
 		byte[] utf32LittleEndian = [0xFF, 0xFE, 0x00, 0x00, 0x41, 0x00, 0x00, 0x00];
 		byte[] utf32BigEndian = [0x00, 0x00, 0xFE, 0xFF, 0x00, 0x00, 0x00, 0x41];
 
-		Assert.ThrowsExactly<DecoderFallbackException>(() => TextFileCodec.Decode(utf32LittleEndian, [TextEncoding.Utf8], out _, out _));
-		Assert.ThrowsExactly<DecoderFallbackException>(() => TextFileCodec.Decode(utf32BigEndian, [TextEncoding.Utf8], out _, out _));
+		Assert.ThrowsExactly<DecoderFallbackException>(() =>
+			TextFileCodec.Decode(bytes: utf32LittleEndian, noBomEncodings: [TextEncoding.Utf8], encoding: out _, hasBom: out _)
+		);
+
+		Assert.ThrowsExactly<DecoderFallbackException>(() =>
+			TextFileCodec.Decode(bytes: utf32BigEndian, noBomEncodings: [TextEncoding.Utf8], encoding: out _, hasBom: out _)
+		);
 
 		// The undefined Windows-1252 byte values are rejected instead of decoding as control characters.
-		Assert.ThrowsExactly<DecoderFallbackException>(() => TextFileCodec.Decode([0x81], [TextEncoding.Windows1252], out _, out _));
+		Assert.ThrowsExactly<DecoderFallbackException>(() =>
+			TextFileCodec.Decode(bytes: [0x81], noBomEncodings: [TextEncoding.Windows1252], encoding: out _, hasBom: out _)
+		);
 
 		// Windows-1252 can only encode its own repertoire.
-		Assert.ThrowsExactly<EncoderFallbackException>(() =>
-			TextFileCodec.Encode("\u2603", TextEncoding.Windows1252, false)
-		);
+		Assert.ThrowsExactly<EncoderFallbackException>(() => TextFileCodec.Encode("\u2603", TextEncoding.Windows1252, false));
 	}
 
 	[TestMethod]
@@ -118,15 +146,13 @@ public sealed class TextFileCodecTests
 	{
 		// The strict UTF-8 encoder rejects an unpaired surrogate instead of writing a replacement
 		// character that the next decode would not round-trip.
-		Assert.ThrowsExactly<EncoderFallbackException>(() =>
-			TextFileCodec.Encode("a\uD800b", TextEncoding.Utf8, false)
-		);
+		Assert.ThrowsExactly<EncoderFallbackException>(() => TextFileCodec.Encode("a\uD800b", TextEncoding.Utf8, false));
 	}
 
 	[TestMethod]
 	public void TextFileCodec_DecodeBomOnlyUtf16_ReportsTheMarkAndEmptyText()
 	{
-		string content = TextFileCodec.Decode([0xFF, 0xFE], [TextEncoding.Utf8], out TextEncoding encoding, out bool hasBom);
+		string content = TextFileCodec.Decode(bytes: [0xFF, 0xFE], noBomEncodings: [TextEncoding.Utf8], out TextEncoding encoding, out bool hasBom);
 
 		Assert.AreEqual(string.Empty, content);
 		Assert.AreEqual(TextEncoding.Utf16LittleEndian, encoding);
@@ -137,25 +163,29 @@ public sealed class TextFileCodecTests
 	public void TextFileCodec_DecodeOddLengthUtf16Payload_IsRejected()
 	{
 		// The trailing half code unit has no valid decode under the strict fallback.
-		Assert.ThrowsExactly<DecoderFallbackException>(() => TextFileCodec.Decode([0xFF, 0xFE, 0x41], [TextEncoding.Utf8], out _, out _));
+		Assert.ThrowsExactly<DecoderFallbackException>(() =>
+			TextFileCodec.Decode(bytes: [0xFF, 0xFE, 0x41], noBomEncodings: [TextEncoding.Utf8], encoding: out _, hasBom: out _)
+		);
 	}
 
 	[TestMethod]
-	public void TextFileCodec_Encode_RejectsNullContent()
-	{
-		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			TextFileCodec.Encode(null!, TextEncoding.Utf8, false)
-		);
-	}
+	public void TextFileCodec_Encode_RejectsNullContent() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => TextFileCodec.Encode(null!, TextEncoding.Utf8, false));
 
 	[TestMethod]
 	public void TextFileCodec_Decode_ValidatesTheCandidatesEvenWhenAByteOrderMarkDecides()
 	{
 		byte[] utf8WithMark = [0xEF, 0xBB, 0xBF, 0x41];
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => TextFileCodec.Decode(utf8WithMark, null!, out _, out _));
-		Assert.ThrowsExactly<ArgumentException>(() => TextFileCodec.Decode(utf8WithMark, [], out _, out _));
-		Assert.ThrowsExactly<ArgumentException>(() => TextFileCodec.Decode(utf8WithMark, [TextEncoding.Utf8, TextEncoding.Utf8], out _, out _));
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			TextFileCodec.Decode(bytes: utf8WithMark, noBomEncodings: null!, encoding: out _, hasBom: out _)
+		);
+
+		Assert.ThrowsExactly<ArgumentException>(() => TextFileCodec.Decode(bytes: utf8WithMark, noBomEncodings: [], encoding: out _, hasBom: out _));
+
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			TextFileCodec.Decode(bytes: utf8WithMark, noBomEncodings: [TextEncoding.Utf8, TextEncoding.Utf8], encoding: out _, hasBom: out _)
+		);
 	}
 
 	[TestMethod]
@@ -164,8 +194,19 @@ public sealed class TextFileCodecTests
 		byte[] utf8WithMark = [0xEF, 0xBB, 0xBF, 0x63, 0x61, 0x66, 0xC3, 0xA9];
 		byte[] utf16WithMark = [0xFF, 0xFE, 0x41, 0x00];
 
-		string utf8Text = TextFileCodec.Decode(utf8WithMark, [ShiftJis, Windows1250], out TextEncoding utf8Encoding, out bool utf8HasBom);
-		string utf16Text = TextFileCodec.Decode(utf16WithMark, [ShiftJis, Windows1250], out TextEncoding utf16Encoding, out bool utf16HasBom);
+		string utf8Text = TextFileCodec.Decode(
+			bytes: utf8WithMark,
+			noBomEncodings: [ShiftJis, Windows1250],
+			encoding: out TextEncoding utf8Encoding,
+			hasBom: out bool utf8HasBom
+		);
+
+		string utf16Text = TextFileCodec.Decode(
+			bytes: utf16WithMark,
+			noBomEncodings: [ShiftJis, Windows1250],
+			encoding: out TextEncoding utf16Encoding,
+			hasBom: out bool utf16HasBom
+		);
 
 		Assert.AreEqual("caf\u00E9", utf8Text);
 		Assert.AreEqual(TextEncoding.Utf8, utf8Encoding);
@@ -180,7 +221,10 @@ public sealed class TextFileCodecTests
 	{
 		// Windows-1252 would accept 0xC3 0x28, so a candidate that was tried after the mark would hide the failure.
 		byte[] invalidAfterMark = [0xEF, 0xBB, 0xBF, 0xC3, 0x28];
-		Assert.ThrowsExactly<DecoderFallbackException>(() => TextFileCodec.Decode(invalidAfterMark, [TextEncoding.Windows1252], out _, out _));
+
+		Assert.ThrowsExactly<DecoderFallbackException>(() =>
+			TextFileCodec.Decode(bytes: invalidAfterMark, noBomEncodings: [TextEncoding.Windows1252], encoding: out _, hasBom: out _)
+		);
 	}
 
 	[TestMethod]
@@ -189,8 +233,14 @@ public sealed class TextFileCodecTests
 		byte[] ascii = "plain"u8.ToArray();
 
 		// Bytes that both candidates accept belong to the first one listed.
-		TextFileCodec.Decode(ascii, [Windows1250, TextEncoding.Utf8], out TextEncoding firstIsWindows, out bool firstIsWindowsHasBom);
-		TextFileCodec.Decode(ascii, [TextEncoding.Utf8, Windows1250], out TextEncoding firstIsUtf8, out _);
+		TextFileCodec.Decode(
+			bytes: ascii,
+			noBomEncodings: [Windows1250, TextEncoding.Utf8],
+			encoding: out TextEncoding firstIsWindows,
+			hasBom: out bool firstIsWindowsHasBom
+		);
+
+		TextFileCodec.Decode(bytes: ascii, noBomEncodings: [TextEncoding.Utf8, Windows1250], encoding: out TextEncoding firstIsUtf8, hasBom: out _);
 
 		Assert.AreEqual(Windows1250, firstIsWindows);
 		Assert.AreEqual(TextEncoding.Utf8, firstIsUtf8);
@@ -200,8 +250,19 @@ public sealed class TextFileCodecTests
 	[TestMethod]
 	public void TextFileCodec_Decode_InvalidUtf8FallsThroughToTheNextCandidate()
 	{
-		string windows = TextFileCodec.Decode(s_windows1250Bytes, [TextEncoding.Utf8, Windows1250], out TextEncoding windowsEncoding, out _);
-		string shiftJis = TextFileCodec.Decode(s_shiftJisBytes, [TextEncoding.Utf8, ShiftJis], out TextEncoding shiftJisEncoding, out _);
+		string windows = TextFileCodec.Decode(
+			bytes: s_windows1250Bytes,
+			noBomEncodings: [TextEncoding.Utf8, Windows1250],
+			encoding: out TextEncoding windowsEncoding,
+			hasBom: out _
+		);
+
+		string shiftJis = TextFileCodec.Decode(
+			bytes: s_shiftJisBytes,
+			noBomEncodings: [TextEncoding.Utf8, ShiftJis],
+			encoding: out TextEncoding shiftJisEncoding,
+			hasBom: out _
+		);
 
 		Assert.AreEqual("\u0159\u011B\u0161", windows);
 		Assert.AreEqual(Windows1250, windowsEncoding);
@@ -216,7 +277,7 @@ public sealed class TextFileCodecTests
 		// byte it leaves undefined.
 		byte[] bytes = [0x81, 0x40];
 
-		string text = TextFileCodec.Decode(bytes, [Windows1250, ShiftJis], out TextEncoding encoding, out _);
+		string text = TextFileCodec.Decode(bytes, noBomEncodings: [Windows1250, ShiftJis], out TextEncoding encoding, hasBom: out _);
 
 		Assert.AreEqual(ShiftJis, encoding);
 		Assert.AreEqual("\u3000", text);
@@ -229,7 +290,7 @@ public sealed class TextFileCodecTests
 		byte[] bytes = [0xC3, 0x28, 0x41];
 
 		DecoderFallbackException exception = Assert.ThrowsExactly<DecoderFallbackException>(() =>
-			TextFileCodec.Decode(bytes, [TextEncoding.Utf8, TextEncoding.Utf16LittleEndian], out _, out _)
+			TextFileCodec.Decode(bytes, noBomEncodings: [TextEncoding.Utf8, TextEncoding.Utf16LittleEndian], encoding: out _, hasBom: out _)
 		);
 
 		Assert.Contains("UTF-8", exception.Message);
@@ -257,7 +318,12 @@ public sealed class TextFileCodecTests
 			Assert.AreSequenceEqual(bytes, encoded);
 
 			// A candidate list of that encoding alone decodes the bytes it wrote, and records the encoding.
-			Assert.AreEqual(text, TextFileCodec.Decode(encoded, [encoding], out TextEncoding decoded, out _), encoding.DisplayName);
+			Assert.AreEqual(
+				text,
+				TextFileCodec.Decode(bytes: encoded, noBomEncodings: [encoding], encoding: out TextEncoding decoded, hasBom: out _),
+				encoding.DisplayName
+			);
+
 			Assert.AreEqual(encoding, decoded, encoding.DisplayName);
 		}
 	}
@@ -266,13 +332,8 @@ public sealed class TextFileCodecTests
 	public void TextFileCodec_Encode_RejectsACharacterThatTheCodePageCannotRepresent()
 	{
 		// The strict encoder refuses to write a replacement for a character outside the code page.
-		Assert.ThrowsExactly<EncoderFallbackException>(() =>
-			TextFileCodec.Encode("\u00E9", ShiftJis, false)
-		);
-
-		Assert.ThrowsExactly<EncoderFallbackException>(() =>
-			TextFileCodec.Encode("\u0439", Windows1250, false)
-		);
+		Assert.ThrowsExactly<EncoderFallbackException>(() => TextFileCodec.Encode("\u00E9", ShiftJis, false));
+		Assert.ThrowsExactly<EncoderFallbackException>(() => TextFileCodec.Encode("\u0439", Windows1250, false));
 	}
 
 	[TestMethod]
@@ -282,15 +343,15 @@ public sealed class TextFileCodecTests
 		// codec's own check keeps a file with such a byte from decoding and a document with such a character from being written.
 		foreach (byte undefined in new byte[] { 0x81, 0x83, 0x88, 0x90, 0x98 })
 		{
-			Assert.ThrowsExactly<DecoderFallbackException>(() => TextFileCodec.Decode([undefined], [Windows1250], out _, out _));
-
-			Assert.ThrowsExactly<EncoderFallbackException>(() =>
-				TextFileCodec.Encode(((char)undefined).ToString(), Windows1250, false)
+			Assert.ThrowsExactly<DecoderFallbackException>(() =>
+				TextFileCodec.Decode(bytes: [undefined], noBomEncodings: [Windows1250], encoding: out _, hasBom: out _)
 			);
+
+			Assert.ThrowsExactly<EncoderFallbackException>(() => TextFileCodec.Encode(((char)undefined).ToString(), Windows1250, false));
 		}
 
 		// 0x80 is the euro sign in Windows-1250, so it is defined.
-		Assert.AreEqual("\u20AC", TextFileCodec.Decode([0x80], [Windows1250], out _, out _));
+		Assert.AreEqual("\u20AC", TextFileCodec.Decode(bytes: [0x80], noBomEncodings: [Windows1250], encoding: out _, hasBom: out _));
 	}
 
 	[TestMethod]
@@ -299,12 +360,9 @@ public sealed class TextFileCodecTests
 		// ISO 8859-1 defines every byte, so the undefined-byte rule of the Windows code pages must not touch it.
 		var latin1 = TextEncoding.FromCodePage(28591);
 
-		Assert.AreEqual("\u0081", TextFileCodec.Decode([0x81], [latin1], out _, out _));
+		Assert.AreEqual("\u0081", TextFileCodec.Decode(bytes: [0x81], noBomEncodings: [latin1], encoding: out _, hasBom: out _));
 
-		Assert.AreSequenceEqual(
-			new byte[] { 0x81 },
-			TextFileCodec.Encode("\u0081", latin1, false)
-		);
+		Assert.AreSequenceEqual(new byte[] { 0x81 }, TextFileCodec.Encode("\u0081", latin1, false));
 	}
 
 	[TestMethod]
@@ -321,11 +379,11 @@ public sealed class TextFileCodecTests
 		// The runtime decodes these undefined bytes to a private-use character and encodes it back, so only the codec's own check refuses them.
 		var encoding = TextEncoding.FromCodePage(codePage);
 
-		Assert.ThrowsExactly<DecoderFallbackException>(() => TextFileCodec.Decode([privateUseByte], [encoding], out _, out _));
-
-		Assert.ThrowsExactly<EncoderFallbackException>(() =>
-			TextFileCodec.Encode(((char)privateUseCharacter).ToString(), encoding, false)
+		Assert.ThrowsExactly<DecoderFallbackException>(() =>
+			TextFileCodec.Decode(bytes: [privateUseByte], noBomEncodings: [encoding], encoding: out _, hasBom: out _)
 		);
+
+		Assert.ThrowsExactly<EncoderFallbackException>(() => TextFileCodec.Encode(((char)privateUseCharacter).ToString(), encoding, false));
 	}
 
 	[TestMethod]
@@ -334,12 +392,9 @@ public sealed class TextFileCodecTests
 		// The undefined-byte rule covers the Windows single-byte code pages only: the Mac pages map 0xF0 to the Apple logo on purpose.
 		var macRoman = TextEncoding.FromCodePage(10000);
 
-		Assert.AreEqual("\uF8FF", TextFileCodec.Decode([0xF0], [macRoman], out _, out _));
+		Assert.AreEqual("\uF8FF", TextFileCodec.Decode(bytes: [0xF0], noBomEncodings: [macRoman], encoding: out _, hasBom: out _));
 
-		Assert.AreSequenceEqual(
-			new byte[] { 0xF0 },
-			TextFileCodec.Encode("\uF8FF", macRoman, false)
-		);
+		Assert.AreSequenceEqual(new byte[] { 0xF0 }, TextFileCodec.Encode("\uF8FF", macRoman, false));
 	}
 
 	[TestMethod]
@@ -349,10 +404,10 @@ public sealed class TextFileCodecTests
 		var unresolvable = new TextEncoding(4242);
 
 		// The UTF-8 candidate decodes the first bytes, so the unresolvable candidate is never needed; the invalid bytes need it.
-		Assert.AreEqual("A", TextFileCodec.Decode([0x41], [TextEncoding.Utf8, unresolvable], out _, out _));
+		Assert.AreEqual("A", TextFileCodec.Decode(bytes: [0x41], noBomEncodings: [TextEncoding.Utf8, unresolvable], encoding: out _, hasBom: out _));
 
 		EncodingUnavailableException decode = Assert.ThrowsExactly<EncodingUnavailableException>(() =>
-			TextFileCodec.Decode([0xC3, 0x28], [TextEncoding.Utf8, unresolvable], out _, out _)
+			TextFileCodec.Decode(bytes: [0xC3, 0x28], noBomEncodings: [TextEncoding.Utf8, unresolvable], encoding: out _, hasBom: out _)
 		);
 
 		EncodingUnavailableException encode = Assert.ThrowsExactly<EncodingUnavailableException>(() =>
@@ -375,19 +430,47 @@ public sealed class TextFileCodecTests
 		byte[] utf16LittleEndian = TextFileCodec.Encode("little", TextEncoding.Utf16LittleEndian, true);
 		byte[] utf16BigEndian = TextFileCodec.Encode("big", TextEncoding.Utf16BigEndian, true);
 
-		Assert.AreEqual("caf\xE9\r\n", TextFileCodec.Decode(ansi, candidates, out TextEncoding ansiEncoding, out bool ansiHasBom));
+		Assert.AreEqual(
+			"caf\xE9\r\n",
+			TextFileCodec.Decode(bytes: ansi, noBomEncodings: candidates, encoding: out TextEncoding ansiEncoding, hasBom: out bool ansiHasBom)
+		);
+
 		Assert.AreEqual(TextEncoding.Windows1252, ansiEncoding);
 		Assert.IsFalse(ansiHasBom);
 
-		Assert.AreEqual("one\r\ntwo", TextFileCodec.Decode(utf8, candidates, out TextEncoding utf8Encoding, out bool utf8HasBom));
+		Assert.AreEqual(
+			"one\r\ntwo",
+			TextFileCodec.Decode(bytes: utf8, noBomEncodings: candidates, encoding: out TextEncoding utf8Encoding, hasBom: out bool utf8HasBom)
+		);
+
 		Assert.AreEqual(TextEncoding.Utf8, utf8Encoding);
 		Assert.IsTrue(utf8HasBom);
 
-		Assert.AreEqual("little", TextFileCodec.Decode(utf16LittleEndian, candidates, out TextEncoding littleEndianEncoding, out bool littleEndianHasBom));
+		Assert.AreEqual(
+			"little",
+
+			TextFileCodec.Decode(
+				bytes: utf16LittleEndian,
+				noBomEncodings: candidates,
+				encoding: out TextEncoding littleEndianEncoding,
+				hasBom: out bool littleEndianHasBom
+			)
+		);
+
 		Assert.AreEqual(TextEncoding.Utf16LittleEndian, littleEndianEncoding);
 		Assert.IsTrue(littleEndianHasBom);
 
-		Assert.AreEqual("big", TextFileCodec.Decode(utf16BigEndian, candidates, out TextEncoding bigEndianEncoding, out bool bigEndianHasBom));
+		Assert.AreEqual(
+			"big",
+
+			TextFileCodec.Decode(
+				bytes: utf16BigEndian,
+				noBomEncodings: candidates,
+				encoding: out TextEncoding bigEndianEncoding,
+				hasBom: out bool bigEndianHasBom
+			)
+		);
+
 		Assert.AreEqual(TextEncoding.Utf16BigEndian, bigEndianEncoding);
 		Assert.IsTrue(bigEndianHasBom);
 	}
@@ -404,7 +487,12 @@ public sealed class TextFileCodecTests
 
 		File.WriteAllBytes(path, original);
 
-		string text = TextFileCodec.Decode(File.ReadAllBytes(path), [TextEncoding.Utf8, TextEncoding.Windows1252], out TextEncoding encoding, out bool hasBom);
+		string text = TextFileCodec.Decode(
+			bytes: File.ReadAllBytes(path),
+			noBomEncodings: [TextEncoding.Utf8, TextEncoding.Windows1252],
+			out TextEncoding encoding,
+			out bool hasBom
+		);
 
 		Assert.AreEqual("caf\xE9 \x2013\r\n", text);
 		Assert.AreEqual(TextEncoding.Windows1252, encoding);
@@ -427,6 +515,7 @@ public sealed class TextFileCodecTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => TextFileCodec.ValidateCandidates(null!, "candidates"));
 
 		ArgumentException empty = Assert.ThrowsExactly<ArgumentException>(() => TextFileCodec.ValidateCandidates([], "candidates"));
+
 		ArgumentException repeated = Assert.ThrowsExactly<ArgumentException>(() =>
 			TextFileCodec.ValidateCandidates([TextEncoding.Utf8, Windows1250, TextEncoding.Utf8], "candidates")
 		);
@@ -466,7 +555,10 @@ public sealed class TextFileCodecTests
 	{
 		bool withMark = true;
 
-		Assert.AreEqual("withMark", Assert.ThrowsExactly<ArgumentException>(() => TextFileCodec.ValidateBom(TextEncoding.Windows1252, withMark)).ParamName);
+		Assert.AreEqual(
+			"withMark",
+			Assert.ThrowsExactly<ArgumentException>(() => TextFileCodec.ValidateBom(TextEncoding.Windows1252, withMark)).ParamName
+		);
 	}
 
 	[TestMethod]
@@ -474,16 +566,17 @@ public sealed class TextFileCodecTests
 	{
 		// ISO-2022-JP switches character sets with escape sequences, so one text has several byte forms: ESC ( J before the letter and ESC ( B after
 		// it, and a bare ESC ( B before it, decode to the same "A", and the encoder writes neither escape sequence for ASCII.
-		TextEncoding iso2022Jp = TextEncoding.FromCodePage(50220);
+		var iso2022Jp = TextEncoding.FromCodePage(50220);
+
 		byte[] withEscapes = [0x1B, 0x28, 0x4A, 0x41, 0x1B, 0x28, 0x42];
 		byte[] asciiEscape = [0x1B, 0x28, 0x42, 0x41];
 
-		string first = TextFileCodec.Decode(withEscapes, [iso2022Jp], out _, out _);
-		string second = TextFileCodec.Decode(asciiEscape, [iso2022Jp], out _, out _);
+		string first = TextFileCodec.Decode(bytes: withEscapes, noBomEncodings: [iso2022Jp], encoding: out _, hasBom: out _);
+		string second = TextFileCodec.Decode(bytes: asciiEscape, noBomEncodings: [iso2022Jp], encoding: out _, hasBom: out _);
 
 		Assert.AreEqual("A", first);
 		Assert.AreEqual("A", second);
-		Assert.AreSequenceEqual(new byte[] { 0x41 }, TextFileCodec.Encode(first, iso2022Jp, false));
-		Assert.AreSequenceEqual(new byte[] { 0x41 }, TextFileCodec.Encode(second, iso2022Jp, false));
+		Assert.AreSequenceEqual("A"u8.ToArray(), TextFileCodec.Encode(first, iso2022Jp, false));
+		Assert.AreSequenceEqual("A"u8.ToArray(), TextFileCodec.Encode(second, iso2022Jp, false));
 	}
 }

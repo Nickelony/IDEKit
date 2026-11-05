@@ -1,5 +1,5 @@
-using Nickelony.Toolkit.LocalPaths;
 using Nickelony.CodeKit.Text.Validation;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols;
 

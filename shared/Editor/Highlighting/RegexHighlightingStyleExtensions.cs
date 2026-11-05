@@ -13,7 +13,7 @@ using System.Windows;
 using System.Windows.Media;
 using FontStyles = System.Windows.FontStyles;
 using FontWeights = System.Windows.FontWeights;
-#endif
+#endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
 

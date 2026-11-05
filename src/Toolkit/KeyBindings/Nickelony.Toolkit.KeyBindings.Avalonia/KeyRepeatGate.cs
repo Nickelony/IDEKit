@@ -48,6 +48,7 @@ public sealed class KeyRepeatGate : IDisposable
 
 		_scope.AttachedToVisualTree += HandleScopeAttachedToVisualTree;
 		_scope.DetachedFromVisualTree += HandleScopeDetachedFromVisualTree;
+
 		ObserveWindow(TopLevel.GetTopLevel(_scope) as Window);
 	}
 
@@ -85,6 +86,7 @@ public sealed class KeyRepeatGate : IDisposable
 
 		_scope.AttachedToVisualTree -= HandleScopeAttachedToVisualTree;
 		_scope.DetachedFromVisualTree -= HandleScopeDetachedFromVisualTree;
+
 		ObserveWindow(null);
 		Reset();
 	}

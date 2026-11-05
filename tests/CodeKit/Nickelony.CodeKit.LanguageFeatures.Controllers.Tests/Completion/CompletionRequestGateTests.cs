@@ -1,6 +1,6 @@
-using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 

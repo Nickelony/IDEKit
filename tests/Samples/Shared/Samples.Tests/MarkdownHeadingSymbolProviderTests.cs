@@ -69,7 +69,6 @@ public sealed class MarkdownHeadingSymbolProviderTests
 	public async Task AHeadingName_ReadsTheTextOfItsInlinesWithoutTheirMarks()
 	{
 		const string Text = "# A **bold** `code` [link](https://example.com) ~~gone~~\n";
-
 		Assert.AreEqual("A bold code link gone", (await OutlineOfAsync(Text)).Single().Name);
 	}
 
@@ -87,15 +86,11 @@ public sealed class MarkdownHeadingSymbolProviderTests
 	public async Task TheFilter_NarrowsTheOutlineByName()
 	{
 		const string Text = "# Alpha\n\n## Beta\n\n# Gamma\n";
-
 		Assert.AreEqual("Alpha\n Beta\n", Describe(await OutlineOfAsync(Text, "bet")));
 	}
 
 	[TestMethod]
-	public async Task ATextWithoutHeadings_HasAnEmptyOutline()
-	{
-		Assert.IsEmpty(await OutlineOfAsync("just text\n\n- a list\n"));
-	}
+	public async Task ATextWithoutHeadings_HasAnEmptyOutline() => Assert.IsEmpty(await OutlineOfAsync("just text\n\n- a list\n"));
 
 	[TestMethod]
 	public async Task TheOutlineOfTheReadme_ListsItsHeadings_InTheTabOfTheSample()

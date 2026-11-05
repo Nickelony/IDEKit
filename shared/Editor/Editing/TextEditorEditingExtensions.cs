@@ -1,5 +1,5 @@
-using Nickelony.CodeKit.Text.Editing;
 using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Editing;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -238,6 +238,7 @@ public static class TextEditorEditingExtensions
 			matchedLineText = lineText;
 			matchedReplacementText = replacementText;
 			matchedLineOffset = line.Offset;
+
 			break;
 		}
 

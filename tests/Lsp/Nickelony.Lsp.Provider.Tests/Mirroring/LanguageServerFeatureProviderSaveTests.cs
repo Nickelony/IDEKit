@@ -3,7 +3,9 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers the save a host reports to the provider: when it reaches the server, what it carries, and where it sits among the changes.</summary>
+/// <summary>
+/// Covers the save a host reports to the provider: when it reaches the server, what it carries, and where it sits among the changes.
+/// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderSaveTests
 {
@@ -101,6 +103,7 @@ public sealed class LanguageServerFeatureProviderSaveTests
 	{
 		using var logger = new RecordingLogger();
 		using var client = new FakeStatefulLanguageServerClient { SupportsDidSave = true };
+
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client, logger: logger);
 
 		provider.OpenDocument(s_filePath, "local value = 1");
@@ -150,8 +153,10 @@ public sealed class LanguageServerFeatureProviderSaveTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
 		provider.OpenDocument(s_filePath, "local value = 1");
+
 		provider.UpdateDocument(s_filePath, "local value = 2");
 		provider.UpdateDocument(s_filePath, "local value = 3");
+
 		provider.SaveDocument(s_filePath);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DidSaveMethod, 1, TestPolling.DefaultTimeout));
@@ -214,6 +219,7 @@ public sealed class LanguageServerFeatureProviderSaveTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
 		provider.OpenDocument(s_filePath, "local value = 1");
+
 		provider.SaveDocument(s_filePath);
 		provider.SaveDocument(s_filePath);
 
@@ -268,6 +274,7 @@ public sealed class LanguageServerFeatureProviderSaveTests
 
 		provider.OpenDocument(s_filePath, "local value = 1");
 		provider.RenameDocument(s_filePath, renamedPath, "local value = 1");
+
 		provider.SaveDocument(renamedPath);
 		provider.SaveDocument(s_filePath);
 

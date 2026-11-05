@@ -5,8 +5,8 @@ namespace Nickelony.Samples;
 
 /// <summary>The open editor panes, in the order they opened, with the lookups that read them.</summary>
 /// <remarks>
-/// The tabs add and remove the panes. The language servers and the project check read the set, so neither of them needs the tabs, which
-/// depend on both.
+/// The tabs add and remove the panes. The language servers and the project check read the set, so neither of them needs the tabs,
+/// which depend on both.
 /// </remarks>
 internal sealed class SamplePaneSet : IReadOnlyList<SamplePane>
 {

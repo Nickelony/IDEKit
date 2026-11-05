@@ -1,7 +1,7 @@
-using Nickelony.CodeKit.Documents.Failures;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Tests;
@@ -349,11 +349,7 @@ public sealed partial class DocumentStoreTests
 		await fileSystem.Reads.WhenReachedAsync(2);
 
 		DocumentMutationResult laterEdit = store.Replace(
-			new DocumentReplaceRequest(
-				new(initial.DocumentKey, initial.DocumentId, edited.Snapshot.Version),
-				"later logical",
-				initial.FileFormat
-			)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, edited.Snapshot.Version), "later logical", initial.FileFormat)
 		);
 
 		pendingRead.SetResult(FileReadResult.FromContent("disk", s_defaultFormat, initial.OnDiskStamp));
@@ -397,11 +393,7 @@ public sealed partial class DocumentStoreTests
 		await fileSystem.Replacements.WhenReachedAsync(1);
 
 		DocumentMutationResult laterEdit = store.Replace(
-			new DocumentReplaceRequest(
-				new(initial.DocumentKey, initial.DocumentId, edited.Snapshot.Version),
-				"later logical",
-				initial.FileFormat
-			)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, edited.Snapshot.Version), "later logical", initial.FileFormat)
 		);
 
 		pendingReplacement.SetResult(
@@ -799,9 +791,7 @@ public sealed partial class DocumentStoreTests
 		FileStamp externalStamp = new(Exists: true, Length: 4, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "disk");
 
 		// "ab" as UTF-16 little endian without a byte-order mark: the document's own no-BOM encoding decodes it, where UTF-8 reads four characters.
-		fileSystem.ReadResults.Enqueue(
-			Task.FromResult(FileReadResult.FromBytes(externalStamp, new ReadOnlyMemory<byte>([0x61, 0x00, 0x62, 0x00])))
-		);
+		fileSystem.ReadResults.Enqueue(Task.FromResult(FileReadResult.FromBytes(externalStamp, new ReadOnlyMemory<byte>([0x61, 0x00, 0x62, 0x00]))));
 
 		DocumentConflictResolutionResult result = await store.ResolveExternalConflictAsync(
 			new DocumentConflictResolutionRequest(

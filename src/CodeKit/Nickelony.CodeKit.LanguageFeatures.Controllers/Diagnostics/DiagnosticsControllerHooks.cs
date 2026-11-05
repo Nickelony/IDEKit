@@ -1,13 +1,12 @@
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 
 /// <summary>Groups the required and optional host hooks used by the <see cref="DiagnosticsController"/>.</summary>
 /// <remarks>
-/// The controller runs every hook on its dispatcher thread. A hook should not throw: a failure that escapes one is contained and logged.
-/// A hook added later is an optional init-only property, never a <see langword="required"/> one, so an initializer compiled against these hooks
-/// still builds.
+/// The controller runs every hook on its dispatcher thread. A hook should not throw: a failure that escapes one is contained and logged. A hook added
+/// later is an optional init-only property, never a <see langword="required"/> one, so an initializer compiled against these hooks still builds.
 /// </remarks>
 public sealed class DiagnosticsControllerHooks
 {

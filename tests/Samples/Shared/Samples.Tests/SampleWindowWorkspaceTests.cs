@@ -308,7 +308,10 @@ public sealed class SampleWindowWorkspaceTests
 
 				string renamed = Path.Combine(directory.Path, "lib", "helpers.lua");
 
-				await SampleTestHost.WaitUntilAsync(() => window.Workbench.Tabs.ActivePane?.FilePath == renamed, "The tab did not follow the rename.");
+				await SampleTestHost.WaitUntilAsync(
+					() => window.Workbench.Tabs.ActivePane?.FilePath == renamed,
+					"The tab did not follow the rename."
+				);
 
 				Assert.IsTrue(File.Exists(renamed));
 				Assert.IsFalse(File.Exists(utilPath));
@@ -450,7 +453,7 @@ public sealed class SampleWindowWorkspaceTests
 
 				string[] files = [.. window.Workbench.Panels.SearchResults.Select(row => row.Text.Split(':')[0]).Distinct()];
 
-				Assert.AreSequenceEqual(["lib/util.lua", "sample.lua"], files, Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
+				Assert.AreSequenceEqual(["lib/util.lua", "sample.lua"], files, SequenceOrder.InAnyOrder);
 
 				Assert.StartsWith(
 					"sample.lua:1:4",

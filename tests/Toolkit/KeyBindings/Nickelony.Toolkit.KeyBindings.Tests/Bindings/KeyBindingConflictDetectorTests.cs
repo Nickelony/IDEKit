@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Nickelony.Testing;
 using Nickelony.Toolkit.KeyBindings.OverrideEntries;
 using Nickelony.Toolkit.KeyBindings.Testing;
-using Nickelony.Testing;
 using static Nickelony.Toolkit.KeyBindings.Testing.KeyBindingTestHelpers;
 
 namespace Nickelony.Toolkit.KeyBindings.Tests;
@@ -245,11 +245,7 @@ public sealed class KeyBindingConflictDetectorTests
 		Assert.IsEmpty(logger.Entries);
 	}
 
-	private sealed record Subject(
-		KeyBindingConflictDetector Detector,
-		KeyBindingCatalog Catalog,
-		PublishedSnapshot Published
-	);
+	private sealed record Subject(KeyBindingConflictDetector Detector, KeyBindingCatalog Catalog, PublishedSnapshot Published);
 
 	private sealed record Analysis(KeyBindingOutcome Outcome, Dictionary<string, List<KeyChord>> Conflicts);
 
@@ -264,11 +260,7 @@ public sealed class KeyBindingConflictDetectorTests
 	{
 		HashSet<string> commandIds = [.. catalog.Descriptors.Select(descriptor => descriptor.CommandId)];
 
-		var detector = new KeyBindingConflictDetector(
-			catalog,
-			commandIds,
-			new KeyBindingOverrideCodec(logger ?? NullLogger.Instance)
-		);
+		var detector = new KeyBindingConflictDetector(catalog, commandIds, new KeyBindingOverrideCodec(logger ?? NullLogger.Instance));
 
 		return new Subject(detector, catalog, BuildMaps(catalog, new KeyBindingOverrides()));
 	}
@@ -310,20 +302,12 @@ public sealed class KeyBindingConflictDetectorTests
 	private static KeyBindingCatalog CreateTwoContextCatalog()
 	{
 		return new KeyBindingCatalog([
-			new KeyBindingDescriptor(
-				TestCommand.Build,
-				KeyBindingRemappingPolicy.Remappable,
-				new KeyStroke(KeyCode.E, KeyModifiers.Control)
-			)
+			new KeyBindingDescriptor(TestCommand.Build, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.E, KeyModifiers.Control))
 			{
 				Context = GeometryContext,
 			},
 
-			new KeyBindingDescriptor(
-				TestCommand.Find,
-				KeyBindingRemappingPolicy.Remappable,
-				new KeyStroke(KeyCode.W, KeyModifiers.Control)
-			)
+			new KeyBindingDescriptor(TestCommand.Find, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.W, KeyModifiers.Control))
 			{
 				Context = TextureContext,
 			},

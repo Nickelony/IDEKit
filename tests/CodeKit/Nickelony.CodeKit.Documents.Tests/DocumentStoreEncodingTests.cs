@@ -1,8 +1,9 @@
+using System.Globalization;
 using System.Reflection;
-using Nickelony.CodeKit.Documents.Failures;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Tests;
@@ -22,7 +23,8 @@ public sealed class DocumentStoreEncodingTests
 
 	// No provider serves this code page, so the process cannot resolve it whichever providers the test assembly registered. Only an internal
 	// constructor of the encoding names a code page without resolving it, so the test reaches it by reflection.
-	private static TextEncoding Unresolvable { get; } = (TextEncoding)typeof(TextEncoding).GetConstructor(BindingFlags.Instance | BindingFlags.NonPublic, [typeof(int)])!.Invoke([4242]);
+	private static TextEncoding Unresolvable { get; } =
+		(TextEncoding)typeof(TextEncoding).GetConstructor(BindingFlags.Instance | BindingFlags.NonPublic, [typeof(int)])!.Invoke([4242]);
 
 	public required TestContext TestContext { get; set; }
 
@@ -71,9 +73,7 @@ public sealed class DocumentStoreEncodingTests
 
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
-		DocumentSnapshot opened = (
-			await store.OpenAsync(path, OptionsOf(TextEncoding.Utf8, Windows1250), TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot opened = (await store.OpenAsync(path, OptionsOf(TextEncoding.Utf8, Windows1250), TestContext.CancellationToken)).Snapshot!;
 
 		Assert.AreEqual("caf\u00E9", opened.Content);
 		Assert.AreEqual(TextEncoding.Utf8, opened.FileFormat.Encoding);
@@ -191,9 +191,7 @@ public sealed class DocumentStoreEncodingTests
 
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
-		DocumentSnapshot opened = (
-			await store.OpenAsync(path, OptionsOf(TextEncoding.Windows1252), TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot opened = (await store.OpenAsync(path, OptionsOf(TextEncoding.Windows1252), TestContext.CancellationToken)).Snapshot!;
 
 		Assert.AreEqual("\u00F8\u00EC\u0161", opened.Content);
 
@@ -224,9 +222,7 @@ public sealed class DocumentStoreEncodingTests
 
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
-		DocumentSnapshot opened = (
-			await store.OpenAsync(path, OptionsOf(TextEncoding.Windows1252), TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot opened = (await store.OpenAsync(path, OptionsOf(TextEncoding.Windows1252), TestContext.CancellationToken)).Snapshot!;
 
 		DocumentSnapshot reopened = (await store.ReloadAsync(ReloadRequest(opened, Windows1250), TestContext.CancellationToken)).Snapshot!;
 
@@ -251,9 +247,7 @@ public sealed class DocumentStoreEncodingTests
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		// The first candidate fails on the bytes, so the document already holds Windows-1250 and the reopen decodes to the same text.
-		DocumentSnapshot opened = (
-			await store.OpenAsync(path, OptionsOf(TextEncoding.Utf8, Windows1250), TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot opened = (await store.OpenAsync(path, OptionsOf(TextEncoding.Utf8, Windows1250), TestContext.CancellationToken)).Snapshot!;
 
 		DocumentReloadResult same = await store.ReloadAsync(ReloadRequest(opened, Windows1250), TestContext.CancellationToken);
 
@@ -279,13 +273,9 @@ public sealed class DocumentStoreEncodingTests
 
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
-		DocumentSnapshot opened = (
-			await store.OpenAsync(path, OptionsOf(TextEncoding.Windows1252), TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot opened = (await store.OpenAsync(path, OptionsOf(TextEncoding.Windows1252), TestContext.CancellationToken)).Snapshot!;
 
-		DocumentSnapshot reopened = (
-			await store.ReloadAsync(ReloadRequest(opened, TextEncoding.Utf8), TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot reopened = (await store.ReloadAsync(ReloadRequest(opened, TextEncoding.Utf8), TestContext.CancellationToken)).Snapshot!;
 
 		Assert.AreEqual(TextEncoding.Utf8, reopened.FileFormat.Encoding);
 
@@ -300,10 +290,7 @@ public sealed class DocumentStoreEncodingTests
 		Assert.AreEqual(TextEncoding.Utf8, failed.Snapshot.FileFormat.Encoding);
 
 		// Another reopen replaces the choice.
-		DocumentReloadResult again = await store.ReloadAsync(
-			ReloadRequest(failed.Snapshot, TextEncoding.Windows1252),
-			TestContext.CancellationToken
-		);
+		DocumentReloadResult again = await store.ReloadAsync(ReloadRequest(failed.Snapshot, TextEncoding.Windows1252), TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentReloadOutcome.Reloaded, again.Outcome);
 		Assert.AreEqual("\u00E9", again.Snapshot!.Content);
@@ -360,9 +347,7 @@ public sealed class DocumentStoreEncodingTests
 
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
-		DocumentSnapshot opened = (
-			await store.OpenAsync(path, OptionsOf(TextEncoding.Windows1252), TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot opened = (await store.OpenAsync(path, OptionsOf(TextEncoding.Windows1252), TestContext.CancellationToken)).Snapshot!;
 
 		DocumentSnapshot dirty = store.Replace(ReplaceRequest(opened, "unsaved")).Snapshot!;
 
@@ -398,18 +383,14 @@ public sealed class DocumentStoreEncodingTests
 
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
-		DocumentSnapshot opened = (
-			await store.OpenAsync(path, OptionsOf(TextEncoding.Windows1252), TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot opened = (await store.OpenAsync(path, OptionsOf(TextEncoding.Windows1252), TestContext.CancellationToken)).Snapshot!;
 
 		DocumentSnapshot dirty = store.Replace(ReplaceRequest(opened, "unsaved")).Snapshot!;
 
 		await store.ReloadAsync(ReloadRequest(dirty, Windows1250), TestContext.CancellationToken);
 
 		// The refused request changed nothing: after the edits are discarded, a changed file decodes with the candidates of the open.
-		DocumentSnapshot discarded = store
-			.Discard(new DocumentDiscardRequest(new(dirty.DocumentKey, dirty.DocumentId, dirty.Version)))
-			.Snapshot!;
+		DocumentSnapshot discarded = store.Discard(new DocumentDiscardRequest(new(dirty.DocumentKey, dirty.DocumentId, dirty.Version))).Snapshot!;
 
 		File.WriteAllBytes(path, [0xF8, 0xEC, 0x9A, 0x41]);
 
@@ -488,9 +469,9 @@ public sealed class DocumentStoreEncodingTests
 
 			DocumentReloadResult changed = await store.ReloadAsync(ReloadRequest(own.Snapshot!), TestContext.CancellationToken);
 
-			Assert.AreEqual(DocumentReloadOutcome.Reloaded, changed.Outcome, candidates.Length.ToString());
-			Assert.AreEqual("\u65E5\u672C\u8A9E", changed.Snapshot!.Content, candidates.Length.ToString());
-			Assert.AreEqual(ShiftJis, changed.Snapshot.FileFormat.Encoding, candidates.Length.ToString());
+			Assert.AreEqual(DocumentReloadOutcome.Reloaded, changed.Outcome, candidates.Length.ToString(CultureInfo.InvariantCulture));
+			Assert.AreEqual("\u65E5\u672C\u8A9E", changed.Snapshot!.Content, candidates.Length.ToString(CultureInfo.InvariantCulture));
+			Assert.AreEqual(ShiftJis, changed.Snapshot.FileFormat.Encoding, candidates.Length.ToString(CultureInfo.InvariantCulture));
 		}
 	}
 
@@ -598,9 +579,7 @@ public sealed class DocumentStoreEncodingTests
 		var fileSystem = new TransformingFileSystem(new LocalDocumentFileSystem());
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot opened = (
-			await store.OpenAsync(path, OptionsOf(TextEncoding.Windows1252), TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot opened = (await store.OpenAsync(path, OptionsOf(TextEncoding.Windows1252), TestContext.CancellationToken)).Snapshot!;
 
 		// A host file system that decodes inside its read: the reopen has no bytes to decode with the encoding it asked for.
 		fileSystem.Transform = read => FileReadResult.FromContent("decoded", opened.FileFormat, read.OnDiskStamp);

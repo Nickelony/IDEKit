@@ -74,7 +74,10 @@ public sealed class DefinitionProviderTests
 			),
 		};
 
-		DefinitionLocation? location = await new DefinitionProvider(pipeline, TestProviderContext.Create(client: null, options: options)).GetDefinitionAsync(
+		DefinitionLocation? location = await new DefinitionProvider(
+			pipeline,
+			TestProviderContext.Create(client: null, options: options)
+		).GetDefinitionAsync(
 			new DefinitionRequest(documentId: path, documentText: Document, symbolName: "a", symbolOffset: 18),
 			CancellationToken.None
 		);

@@ -2,9 +2,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Editing;
 
 /// <summary>Represents the text edits for one document.</summary>
 /// <remarks>
-/// The constructor copies the supplied edits into an immutable snapshot. Record equality compares the document identifier, the version and the
-/// edits element-wise rather than by collection reference, so two independently constructed snapshots with equal values are equal. Equality visits
-/// every edit, so a host that compares a large edit set repeatedly should store the result instead of comparing again.
+/// The constructor copies the supplied edits into an immutable snapshot. Record equality compares the document identifier, the version and the edits
+/// element-wise rather than by collection reference, so two independently constructed snapshots with equal values are equal.
+/// Equality visits every edit, so a host that compares a large edit set repeatedly should store the result instead of comparing again.
 /// </remarks>
 public sealed record TextDocumentEdit
 {
@@ -28,14 +28,14 @@ public sealed record TextDocumentEdit
 	public IReadOnlyList<TextEdit> TextEdits { get; }
 
 	/// <summary>
-	/// The version of the document text the edits address, in the numbering the host gave that text when it synchronized it, or
-	/// <see langword="null"/> when the edit states none.
+	/// The version of the document text the edits address, in the numbering the host gave that text
+	/// when it synchronized it, or <see langword="null"/> when the edit states none.
 	/// </summary>
 	/// <remarks>
-	/// A provider that answers for the text of a <see cref="Synchronization.IDocumentSynchronizationTarget"/> states the version the host passed for
-	/// the text the edits were computed for. An applier that tracks versions applies the edits only to that version of the document. The version is
-	/// <see langword="null"/> for text the host passed no version for, such as a file that is not open, so the edits apply to whatever text the
-	/// document holds.
+	/// A provider that answers for the text of a <see cref="Synchronization.IDocumentSynchronizationTarget"/> states the version the host
+	/// passed for the text the edits were computed for. An applier that tracks versions applies the edits only to that version of the document.
+	/// The version is <see langword="null"/> for text the host passed no version for, such as a file that is not open, so the edits apply
+	/// to whatever text the document holds.
 	/// </remarks>
 	public long? Version { get; init; }
 
@@ -73,6 +73,7 @@ public sealed record TextDocumentEdit
 	public override int GetHashCode()
 	{
 		var hashCode = new HashCode();
+
 		hashCode.Add(DocumentId, StringComparer.Ordinal);
 		hashCode.Add(Version);
 

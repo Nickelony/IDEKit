@@ -3,14 +3,12 @@ namespace Nickelony.CodeKit.Text.Identifiers;
 /// <summary>Provides identifier-extraction utilities for editor features such as completion, hover, and definition navigation.</summary>
 public static class IdentifierOperations
 {
-	/// <summary>
-	/// Returns the word that ends at the specified offset, using the default identifier rule.
-	/// </summary>
+	/// <summary>Returns the word that ends at the specified offset, using the default identifier rule.</summary>
 	/// <param name="text">The text to inspect.</param>
 	/// <param name="offset">The zero-based offset the word ends at. Values outside the text are clamped.</param>
 	/// <returns>
-	/// The contiguous sequence of letters, digits, or underscores ending at the offset, or an empty
-	/// string when no such characters immediately precede it.
+	/// The contiguous sequence of letters, digits, or underscores ending at the offset, or an empty string when no such characters immediately
+	/// precede it.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
 	/// <example>
@@ -21,23 +19,19 @@ public static class IdentifierOperations
 	/// </example>
 	public static string GetWordEndingAt(string text, int offset) => GetWordEndingAt(text, offset, IdentifierCharacterPolicy.Default);
 
-	/// <summary>
-	/// Returns the word that ends at the specified offset, using the supplied token-character policy.
-	/// </summary>
+	/// <summary>Returns the word that ends at the specified offset, using the supplied token-character policy.</summary>
 	/// <param name="text">The text to inspect.</param>
 	/// <param name="offset">The zero-based offset the word ends at. Values outside the text are clamped.</param>
 	/// <param name="policy">The character rules that define token membership.</param>
 	/// <returns>
-	/// The contiguous sequence of characters accepted by the policy's part-character rule ending at
-	/// the offset, or an empty string when no such characters immediately precede it.
+	/// The contiguous sequence of characters accepted by the policy's part-character rule ending at the offset, or an empty string
+	/// when no such characters immediately precede it.
 	/// </returns>
-	/// <exception cref="ArgumentNullException">
-	/// <paramref name="text"/> or <paramref name="policy"/> is <see langword="null"/>.
-	/// </exception>
+	/// <exception cref="ArgumentNullException"><paramref name="text"/> or <paramref name="policy"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The offset is clamped to the text bounds, and the result is the word text of the span <see cref="FindTokenSpan"/> reports with
-	/// <see cref="IdentifierSpanMode.EndingAtOffset"/> for the same policy, because both share one boundary walk. When no word ends at the offset,
-	/// this method returns an empty string while <see cref="FindTokenSpan"/> reports no token.
+	/// The offset is clamped to the text bounds, and the result is the word text of the span <see cref="FindTokenSpan"/>
+	/// reports with <see cref="IdentifierSpanMode.EndingAtOffset"/> for the same policy, because both share one boundary walk. When no word ends
+	/// at the offset, this method returns an empty string while <see cref="FindTokenSpan"/> reports no token.
 	/// </remarks>
 	/// <example>
 	/// JavaScript allows <c>$</c> within identifiers:

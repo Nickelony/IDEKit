@@ -2,8 +2,8 @@ namespace Nickelony.Toolkit.LocalPaths;
 
 /// <summary>Converts between local file paths and <c>file:</c> URIs, such as a dropped file or a resource an agent names.</summary>
 /// <remarks>
-/// The path side follows the rules of <see cref="LocalPath"/>, which are fully qualified paths only: a relative path is rejected instead of being
-/// resolved against the process's current directory. A host that compares the resulting paths applies its own case policy.
+/// The path side follows the rules of <see cref="LocalPath"/>, which are fully qualified paths only: a relative path is rejected
+/// instead of being resolved against the process's current directory. A host that compares the resulting paths applies its own case policy.
 /// </remarks>
 public static class FileUriConversion
 {
@@ -41,12 +41,12 @@ public static class FileUriConversion
 	/// <param name="normalizedFilePath">The normalized local file path when successful.</param>
 	/// <returns><see langword="true"/> when a local file path was resolved; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
-	/// A file URI with a remote authority (<c>file://server/share/...</c>) is rejected, as <see cref="FileUriAuthorityPolicy.LocalOnly"/> says,
-	/// because a UNC path can make Windows authenticate to the machine a server named. An empty authority and the <c>localhost</c> authority
-	/// are local on every platform; a host that accepts a path on a network share passes <see cref="FileUriAuthorityPolicy.AllowRemote"/> to
-	/// <see cref="TryGetPath(string?, FileUriAuthorityPolicy, out string)"/>.
-	/// A URI whose path <see cref="LocalPath.Normalize(string)"/> rejects, such as a stream name or a device on Windows, is not a local path
-	/// either, so the method returns <see langword="false"/> and never throws.
+	/// A file URI with a remote authority (<c>file://server/share/...</c>) is rejected,
+	/// as <see cref="FileUriAuthorityPolicy.LocalOnly"/> says, because a UNC path can make Windows authenticate to the machine
+	/// a server named. An empty authority and the <c>localhost</c> authority are local on every platform; a host that accepts a path on a network
+	/// share passes <see cref="FileUriAuthorityPolicy.AllowRemote"/> to <see cref="TryGetPath(string?, FileUriAuthorityPolicy, out string)"/>.
+	/// A URI whose path <see cref="LocalPath.Normalize(string)"/> rejects, such as a stream name or a device on Windows,
+	/// is not a local path either, so the method returns <see langword="false"/> and never throws.
 	/// </remarks>
 	public static bool TryGetPath(string? uriText, out string normalizedFilePath) =>
 		TryGetPath(uriText, FileUriAuthorityPolicy.LocalOnly, out normalizedFilePath);
@@ -57,10 +57,10 @@ public static class FileUriConversion
 	/// <param name="normalizedFilePath">The normalized local file path when successful.</param>
 	/// <returns><see langword="true"/> when a local file path was resolved; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
-	/// <see cref="FileUriAuthorityPolicy.LocalOnly"/> rejects <c>file://server/share/a.lua</c> on every platform, so a host that wants no path
-	/// on another machine never receives one, and that includes a URI whose escaped separators decode to a UNC or extended-length path
-	/// (<c>file:///%5C%5Cserver%5Cshare%5Ca.lua</c>). The empty and <c>localhost</c> authorities are local under either policy. A caller that only
-	/// matches the result against a document it already tracks, and never opens it, may accept a remote authority.
+	/// <see cref="FileUriAuthorityPolicy.LocalOnly"/> rejects <c>file://server/share/a.lua</c> on every platform, so a host
+	/// that wants no path on another machine never receives one, and that includes a URI whose escaped separators decode to a UNC or extended-length
+	/// path (<c>file:///%5C%5Cserver%5Cshare%5Ca.lua</c>). The empty and <c>localhost</c> authorities are local under either policy.
+	/// A caller that only matches the result against a document it already tracks, and never opens it, may accept a remote authority.
 	/// </remarks>
 	public static bool TryGetPath(string? uriText, FileUriAuthorityPolicy authority, out string normalizedFilePath)
 	{

@@ -46,6 +46,7 @@ public sealed class StdioLanguageServerTransport : ILanguageServerTransport
 	public Task<ILanguageServerConnection> ConnectAsync(LanguageServerConnectRequest request, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(request);
+
 		cancellationToken.ThrowIfCancellationRequested();
 
 		var startInfo = new ProcessStartInfo
@@ -116,7 +117,9 @@ public sealed class StdioLanguageServerTransport : ILanguageServerTransport
 	/// <returns>The description, for example <c>stdio 'C:\Tools\server.exe'</c>.</returns>
 	public override string ToString() => $"stdio '{_serverExecutablePath}'";
 
-	/// <summary>Logs a failed binding at the debug level, because a process without a guard still runs and is torn down by the shutdown handshake.</summary>
+	/// <summary>
+	/// Logs a failed binding at the debug level, because a process without a guard still runs and is torn down by the shutdown handshake.
+	/// </summary>
 	private static void LogBinding(ILogger logger, ChildProcessBindResult binding)
 	{
 		if (binding.Outcome != ChildProcessBindOutcome.Failed)

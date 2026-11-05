@@ -239,6 +239,7 @@ public sealed class ClientRpcTargetHooksTests
 				{
 					reachedHook.SetResult(true);
 					await Task.Delay(Timeout.InfiniteTimeSpan, token);
+
 					return null;
 				},
 			}

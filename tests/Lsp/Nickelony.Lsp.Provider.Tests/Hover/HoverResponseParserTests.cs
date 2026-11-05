@@ -10,7 +10,9 @@ public sealed class HoverResponseParserTests
 	[TestMethod]
 	public void Parse_PreservesIndentedMarkdownAndHardBreakWhitespace()
 	{
-		Protocol.HoverResponse response = DeserializeHoverResponse(new { contents = new { kind = "markdown", value = "    local value = 1  \nnext" } });
+		Protocol.HoverResponse response = DeserializeHoverResponse(
+			new { contents = new { kind = "markdown", value = "    local value = 1  \nnext" } }
+		);
 
 		HoverInformation? hover = HoverResponseParser.Parse(response, TextLineMap.Build(string.Empty));
 
@@ -178,7 +180,9 @@ public sealed class HoverResponseParserTests
 	[TestMethod]
 	public void Parse_OneMarkdownFragmentAmongPlainText_MakesTheJoinMarkdown()
 	{
-		Protocol.HoverResponse response = DeserializeHoverResponse(new { contents = new object[] { new { kind = "plaintext", value = "one" }, "two" } });
+		Protocol.HoverResponse response = DeserializeHoverResponse(
+			new { contents = new object[] { new { kind = "plaintext", value = "one" }, "two" } }
+		);
 
 		HoverInformation? hover = HoverResponseParser.Parse(response, TextLineMap.Build(string.Empty));
 

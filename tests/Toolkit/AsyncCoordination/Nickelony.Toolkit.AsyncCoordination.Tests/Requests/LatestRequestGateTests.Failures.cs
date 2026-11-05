@@ -17,6 +17,7 @@ public sealed partial class LatestRequestGateTests
 			{
 				token.Register(static () => throw new InvalidOperationException("Cancellation callback failure."));
 				callbackRegistered.SetResult();
+
 				return firstCompute.Task;
 			},
 
@@ -56,6 +57,7 @@ public sealed partial class LatestRequestGateTests
 			{
 				token.Register(static () => throw new InvalidOperationException("Cancellation callback failure."));
 				computeStarted.SetResult();
+
 				return state.Task;
 			},
 

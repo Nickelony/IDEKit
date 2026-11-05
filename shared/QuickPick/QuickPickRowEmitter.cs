@@ -10,7 +10,7 @@ using System.Windows;
 using System.Windows.Controls;
 using IconImage = System.Windows.Media.ImageSource;
 using RowElement = System.Windows.UIElement;
-#endif
+#endif // AVALONIAQUICKPICK
 
 #if AVALONIAQUICKPICK
 

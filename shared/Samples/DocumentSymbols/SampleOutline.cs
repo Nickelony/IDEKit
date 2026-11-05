@@ -1,5 +1,5 @@
-using Nickelony.Toolkit.AsyncCoordination.Requests;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
+using Nickelony.Toolkit.AsyncCoordination.Requests;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;

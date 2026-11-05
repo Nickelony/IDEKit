@@ -7,7 +7,6 @@ public sealed partial class CommandRunRequestTests
 	private static JsonElement Parse(string json)
 	{
 		using var document = JsonDocument.Parse(json);
-
 		return document.RootElement.Clone();
 	}
 
@@ -22,7 +21,6 @@ public sealed partial class CommandRunRequestTests
 	public void ToString_Arguments_IsTheIdASpaceAndTheCompactJson()
 	{
 		var request = CommandRunRequest.Create("rooms.rotate", new TestCommands.RotateRoomsArguments(-1, [12, 13]));
-
 		Assert.AreEqual("""rooms.rotate {"quarterTurns":-1,"rooms":[12,13]}""", request.ToString());
 	}
 
@@ -30,7 +28,6 @@ public sealed partial class CommandRunRequestTests
 	public void ToString_ArgumentsFromIndentedJson_AreCompact()
 	{
 		var request = new CommandRunRequest("rooms.rotate", Parse("{\r\n  \"quarterTurns\" : 1,\r\n  \"rooms\" : [ 2,\r\n 3 ]\r\n}"));
-
 		Assert.AreEqual("""rooms.rotate {"quarterTurns":1,"rooms":[2,3]}""", request.ToString());
 	}
 
@@ -44,7 +41,21 @@ public sealed partial class CommandRunRequestTests
 	[TestMethod]
 	public void ToString_AStringWithEveryKindOfLineBreakAndNonAsciiCharacter_PrintsOneLineOfAscii()
 	{
-		string text = "line1\nline2\r\nline3\ttab \"quoted\" back\\slash Poki" + (char)0xF3 + "j " + (char)0x2028 + " " + (char)0x2029 + " " + (char)0x85 + " " + (char)0x7F + " " + char.ConvertFromUtf32(0x1F600) + " end";
+		string text =
+			"line1\nline2\r\nline3\ttab \"quoted\" back\\slash Poki"
+			+ (char)0xF3
+			+ "j "
+			+ (char)0x2028
+			+ " "
+			+ (char)0x2029
+			+ " "
+			+ (char)0x85
+			+ " "
+			+ (char)0x7F
+			+ " "
+			+ char.ConvertFromUtf32(0x1F600)
+			+ " end";
+
 		var request = CommandRunRequest.Create("notes.add", new NoteArguments(text));
 
 		string printed = request.ToString();
@@ -212,10 +223,19 @@ public sealed partial class CommandRunRequestTests
 	[TestMethod]
 	public void Constructor_AnIdWithWhitespace_Throws()
 	{
-		foreach (string id in new[] { "rooms rotate", "rooms\trotate", "rooms\nrotate", "rooms.rotate ", " rooms.rotate", "rooms" + (char)0x2028 + "rotate" })
+		foreach (
+			string id in new[]
+			{
+				"rooms rotate",
+				"rooms\trotate",
+				"rooms\nrotate",
+				"rooms.rotate ",
+				" rooms.rotate",
+				"rooms" + (char)0x2028 + "rotate",
+			}
+		)
 		{
 			ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => new CommandRunRequest(id), $"'{id}'");
-
 			Assert.AreEqual("commandId", exception.ParamName);
 		}
 	}

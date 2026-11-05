@@ -17,7 +17,12 @@ public sealed class ProjectLoadNotificationBuilderTests
 		CreateFile(root.Path, "src", "App", "App.csproj");
 
 		SessionStartNotification notification = Assert.ContainsSingle(
-			ProjectLoadNotificationBuilder.Build(s_csharp, RoslynLanguageServerOptions.Default, [root.Path], CancellationToken.None)
+			ProjectLoadNotificationBuilder.Build(
+				descriptor: s_csharp,
+				options: RoslynLanguageServerOptions.Default,
+				workspaceRootDirectoryPaths: [root.Path],
+				cancellationToken: CancellationToken.None
+			)
 		);
 
 		Assert.AreEqual("solution/open", notification.Method);
@@ -39,7 +44,12 @@ public sealed class ProjectLoadNotificationBuilderTests
 		CreateFile(root.Path, ".hidden", "Hidden.csproj");
 
 		SessionStartNotification notification = Assert.ContainsSingle(
-			ProjectLoadNotificationBuilder.Build(s_csharp, RoslynLanguageServerOptions.Default, [root.Path], CancellationToken.None)
+			ProjectLoadNotificationBuilder.Build(
+				descriptor: s_csharp,
+				options: RoslynLanguageServerOptions.Default,
+				workspaceRootDirectoryPaths: [root.Path],
+				cancellationToken: CancellationToken.None
+			)
 		);
 
 		Assert.AreEqual("project/open", notification.Method);
@@ -58,7 +68,12 @@ public sealed class ProjectLoadNotificationBuilderTests
 		string app = CreateFile(root.Path, "App", "App.csproj");
 
 		SessionStartNotification notification = Assert.ContainsSingle(
-			ProjectLoadNotificationBuilder.Build(s_csharp, RoslynLanguageServerOptions.Default, [root.Path], CancellationToken.None)
+			ProjectLoadNotificationBuilder.Build(
+				descriptor: s_csharp,
+				options: RoslynLanguageServerOptions.Default,
+				workspaceRootDirectoryPaths: [root.Path],
+				cancellationToken: CancellationToken.None
+			)
 		);
 
 		Assert.AreEqual("project/open", notification.Method);
@@ -74,10 +89,10 @@ public sealed class ProjectLoadNotificationBuilderTests
 
 		SessionStartNotification notification = Assert.ContainsSingle(
 			ProjectLoadNotificationBuilder.Build(
-				RoslynLanguageDescriptor.For(RoslynLanguage.VisualBasic),
-				RoslynLanguageServerOptions.Default,
-				[root.Path],
-				CancellationToken.None
+				descriptor: RoslynLanguageDescriptor.For(RoslynLanguage.VisualBasic),
+				options: RoslynLanguageServerOptions.Default,
+				workspaceRootDirectoryPaths: [root.Path],
+				cancellationToken: CancellationToken.None
 			)
 		);
 
@@ -98,7 +113,12 @@ public sealed class ProjectLoadNotificationBuilderTests
 		var options = new RoslynLanguageServerOptions { MaxAutoLoadProjects = 1 };
 
 		SessionStartNotification notification = Assert.ContainsSingle(
-			ProjectLoadNotificationBuilder.Build(s_csharp, options, [first.Path, second.Path], CancellationToken.None)
+			ProjectLoadNotificationBuilder.Build(
+				descriptor: s_csharp,
+				options,
+				workspaceRootDirectoryPaths: [first.Path, second.Path],
+				cancellationToken: CancellationToken.None
+			)
 		);
 
 		Assert.AreSequenceEqual([FileUriConversion.FromPath(shallow)], ReadProjects(notification));
@@ -112,7 +132,14 @@ public sealed class ProjectLoadNotificationBuilderTests
 
 		var options = new RoslynLanguageServerOptions { MaxAutoLoadProjects = 0 };
 
-		Assert.IsEmpty(ProjectLoadNotificationBuilder.Build(s_csharp, options, [root.Path], CancellationToken.None));
+		Assert.IsEmpty(
+			ProjectLoadNotificationBuilder.Build(
+				descriptor: s_csharp,
+				options,
+				workspaceRootDirectoryPaths: [root.Path],
+				cancellationToken: CancellationToken.None
+			)
+		);
 	}
 
 	[TestMethod]
@@ -123,8 +150,23 @@ public sealed class ProjectLoadNotificationBuilderTests
 
 		string missing = Path.Combine(root.Path, "missing");
 
-		Assert.IsEmpty(ProjectLoadNotificationBuilder.Build(s_csharp, RoslynLanguageServerOptions.Default, [root.Path, missing], CancellationToken.None));
-		Assert.IsEmpty(ProjectLoadNotificationBuilder.Build(s_csharp, RoslynLanguageServerOptions.Default, [], CancellationToken.None));
+		Assert.IsEmpty(
+			ProjectLoadNotificationBuilder.Build(
+				descriptor: s_csharp,
+				options: RoslynLanguageServerOptions.Default,
+				workspaceRootDirectoryPaths: [root.Path, missing],
+				cancellationToken: CancellationToken.None
+			)
+		);
+
+		Assert.IsEmpty(
+			ProjectLoadNotificationBuilder.Build(
+				descriptor: s_csharp,
+				options: RoslynLanguageServerOptions.Default,
+				workspaceRootDirectoryPaths: [],
+				cancellationToken: CancellationToken.None
+			)
+		);
 	}
 
 	[TestMethod]
@@ -141,7 +183,12 @@ public sealed class ProjectLoadNotificationBuilderTests
 		var options = new RoslynLanguageServerOptions { MaxAutoLoadFolders = 3 };
 
 		SessionStartNotification notification = Assert.ContainsSingle(
-			ProjectLoadNotificationBuilder.Build(s_csharp, options, [root.Path], CancellationToken.None)
+			ProjectLoadNotificationBuilder.Build(
+				descriptor: s_csharp,
+				options,
+				workspaceRootDirectoryPaths: [root.Path],
+				cancellationToken: CancellationToken.None
+			)
 		);
 
 		Assert.AreSequenceEqual([FileUriConversion.FromPath(first), FileUriConversion.FromPath(second)], ReadProjects(notification));
@@ -155,7 +202,14 @@ public sealed class ProjectLoadNotificationBuilderTests
 
 		var options = new RoslynLanguageServerOptions { MaxAutoLoadFolders = 3 };
 
-		Assert.IsEmpty(ProjectLoadNotificationBuilder.Build(s_csharp, options, [root.Path], CancellationToken.None));
+		Assert.IsEmpty(
+			ProjectLoadNotificationBuilder.Build(
+				descriptor: s_csharp,
+				options,
+				workspaceRootDirectoryPaths: [root.Path],
+				cancellationToken: CancellationToken.None
+			)
+		);
 	}
 
 	[TestMethod]
@@ -167,7 +221,12 @@ public sealed class ProjectLoadNotificationBuilderTests
 		var options = new RoslynLanguageServerOptions { MaxAutoLoadFolders = null };
 
 		SessionStartNotification notification = Assert.ContainsSingle(
-			ProjectLoadNotificationBuilder.Build(s_csharp, options, [root.Path], CancellationToken.None)
+			ProjectLoadNotificationBuilder.Build(
+				descriptor: s_csharp,
+				options,
+				workspaceRootDirectoryPaths: [root.Path],
+				cancellationToken: CancellationToken.None
+			)
 		);
 
 		Assert.AreSequenceEqual([FileUriConversion.FromPath(deep)], ReadProjects(notification));
@@ -186,7 +245,12 @@ public sealed class ProjectLoadNotificationBuilderTests
 		var options = new RoslynLanguageServerOptions { MaxAutoLoadFolders = 1 };
 
 		SessionStartNotification notification = Assert.ContainsSingle(
-			ProjectLoadNotificationBuilder.Build(s_csharp, options, [first.Path, second.Path], CancellationToken.None)
+			ProjectLoadNotificationBuilder.Build(
+				descriptor: s_csharp,
+				options,
+				workspaceRootDirectoryPaths: [first.Path, second.Path],
+				cancellationToken: CancellationToken.None
+			)
 		);
 
 		Assert.AreSequenceEqual([FileUriConversion.FromPath(inFirst)], ReadProjects(notification));
@@ -202,7 +266,12 @@ public sealed class ProjectLoadNotificationBuilderTests
 		cancellation.Cancel();
 
 		Assert.ThrowsExactly<OperationCanceledException>(() =>
-			ProjectLoadNotificationBuilder.Build(s_csharp, RoslynLanguageServerOptions.Default, [root.Path], cancellation.Token)
+			ProjectLoadNotificationBuilder.Build(
+				descriptor: s_csharp,
+				options: RoslynLanguageServerOptions.Default,
+				workspaceRootDirectoryPaths: [root.Path],
+				cancellationToken: cancellation.Token
+			)
 		);
 	}
 
@@ -232,7 +301,9 @@ public sealed class ProjectLoadNotificationBuilderTests
 
 		Assert.IsNotNull(profile.Hooks.BuildSessionStartNotifications);
 
-		SessionStartNotification notification = Assert.ContainsSingle(profile.Hooks.BuildSessionStartNotifications([root.Path], CancellationToken.None));
+		SessionStartNotification notification = Assert.ContainsSingle(
+			profile.Hooks.BuildSessionStartNotifications([root.Path], CancellationToken.None)
+		);
 
 		Assert.AreEqual("solution/open", notification.Method);
 		Assert.AreEqual(FileUriConversion.FromPath(solutionPath), ReadParameters(notification)["solution"]?.GetValue<string>());

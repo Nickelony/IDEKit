@@ -1,6 +1,6 @@
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
-using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.FileWatching;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.QuickPick;
 
 namespace Nickelony.Toolkit.QuickPick.Files;
@@ -11,9 +11,9 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// Each file shows by its name, with its folder below its root as the description, and the mode matches a query
 /// as a path: a query without a separator prefers the file name. Two groups are listed, whatever the query: <c>recently opened</c> holds the files
 /// the user picked before, in the order of use, and the open documents of the host, and <c>file results</c> holds
-/// the other files. A document with unsaved changes shows <see cref="FileQuickPickOptions.UnsavedText"/> at the right
-/// edge and carries <see cref="OpenTabDescriptor.UnsavedIconKey"/>. An open document outside the roots is listed too. A file that was picked
-/// before drops out of the group once it is deleted or excluded.
+/// the other files. A document with unsaved changes shows <see cref="FileQuickPickOptions.UnsavedText"/> at the right edge
+/// and carries <see cref="OpenTabDescriptor.UnsavedIconKey"/>. An open document outside the roots is listed too. A file that was picked before drops
+/// out of the group once it is deleted or excluded.
 /// </para>
 /// <para>
 /// A document matches a listed file only when its id is a fully qualified path. Any other id, such as a path that is rooted but names no drive,
@@ -21,8 +21,8 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// </para>
 /// <para>
 /// A query may end in a position that <see cref="LineColumnQuery.TryParse"/> reads after a <c>:</c> or a <c>#</c>, as in <c>file.cs:12</c>,
-/// <c>file.cs:12:5</c> or <c>file.cs#12,5</c>. The mode ranks by the text before the separator, and accepting the file passes the line and the
-/// column to the open callback, which resolves them against the document it opens with <see cref="LineColumnQuery.ResolveLine"/>.
+/// <c>file.cs:12:5</c> or <c>file.cs#12,5</c>. The mode ranks by the text before the separator, and accepting the file passes the line and the column
+/// to the open callback, which resolves them against the document it opens with <see cref="LineColumnQuery.ResolveLine"/>.
 /// </para>
 /// <para>
 /// The first query walks the roots on a pool thread, so the first
@@ -49,8 +49,8 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 
 	/// <param name="rootPaths">The root folders, as absolute paths. A path that is not a folder lists no files.</param>
 	/// <param name="pathComparison">
-	/// The comparison that decides which paths are one file and how the casing of a glob reads. Pass the one the document store of the host
-	/// uses, so the file list and the documents cannot disagree about which paths are one file.
+	/// The comparison that decides which paths are one file and how the casing of a glob reads. Pass the one the document store of the host uses,
+	/// so the file list and the documents cannot disagree about which paths are one file.
 	/// </param>
 	/// <param name="openFileAsync">
 	/// Opens a file, with the line and column typed after its name, when the user accepts it. It runs on the dispatcher thread.

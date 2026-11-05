@@ -2,13 +2,15 @@ using System.Collections.Frozen;
 using System.Collections.Immutable;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Nickelony.Testing;
 using Nickelony.Toolkit.KeyBindings.OverrideEntries;
 using Nickelony.Toolkit.KeyBindings.Testing;
-using Nickelony.Testing;
 
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
-/// <summary>Reaches each step of <see cref="KeyBindingMapBuilder.Build"/> on its own, with the inputs the step receives from the one before.</summary>
+/// <summary>
+/// Reaches each step of <see cref="KeyBindingMapBuilder.Build"/> on its own, with the inputs the step receives from the one before.
+/// </summary>
 [TestClass]
 public sealed class KeyBindingMapBuilderStepTests
 {
@@ -134,7 +136,13 @@ public sealed class KeyBindingMapBuilderStepTests
 
 		Assert.IsTrue(builder.TryClaimOverrideChords(Resolved(TestCommand.Save, null, s_controlQ), overrideClaims, out _));
 
-		Assert.IsFalse(builder.TryClaimOverrideChords(Resolved(TestCommand.Undo, null, s_controlQ), overrideClaims, out KeyBindingMapBuilder.MapBuildResult failure));
+		Assert.IsFalse(
+			builder.TryClaimOverrideChords(
+				Resolved(TestCommand.Undo, null, s_controlQ),
+				overrideClaims,
+				out KeyBindingMapBuilder.MapBuildResult failure
+			)
+		);
 
 		Assert.AreEqual(KeyBindingMapBuilder.MapBuildOutcome.ClaimConflict, failure.Outcome);
 		Assert.Contains(TestCommand.Save, failure.Reason);
@@ -162,7 +170,7 @@ public sealed class KeyBindingMapBuilderStepTests
 
 		KeyBindingMapBuilder.TryIndexEntries(overrides, out Dictionary<string, KeyBindingOverrideEntry> entriesById, out _);
 
-		Assert.IsTrue(builder.TryClaimChords(entriesById, logDiagnostics: false, out KeyBindingMapBuilder.ClaimTable claims, out _));
+		Assert.IsTrue(builder.TryClaimChords(entriesById, logDiagnostics: false, out KeyBindingMapBuilder.ClaimTable claims, failure: out _));
 
 		Assert.HasCount(KeyBindingTestHelpers.CreateCatalog().Descriptors.Count, claims.Resolved);
 		Assert.AreEqual(TestCommand.Save, claims.OverrideClaims[new ContextChord(null, s_controlQ)]);
@@ -177,11 +185,17 @@ public sealed class KeyBindingMapBuilderStepTests
 		var logger = new RecordingLogger();
 
 		// Save and Undo collide on Control+Q, and the host-reserved Exit, which logs when it is resolved, follows both in the catalog.
-		KeyBindingOverrides overrides = Overrides(Entry(TestCommand.Save, s_controlQ), Entry(TestCommand.Undo, s_controlQ), Entry(TestCommand.Exit, s_controlY));
+		KeyBindingOverrides overrides = Overrides(
+			Entry(TestCommand.Save, s_controlQ),
+			Entry(TestCommand.Undo, s_controlQ),
+			Entry(TestCommand.Exit, s_controlY)
+		);
 
 		KeyBindingMapBuilder.TryIndexEntries(overrides, out Dictionary<string, KeyBindingOverrideEntry> entriesById, out _);
 
-		Assert.IsFalse(Builder(logger).TryClaimChords(entriesById, logDiagnostics: true, out _, out KeyBindingMapBuilder.MapBuildResult failure));
+		Assert.IsFalse(
+			Builder(logger).TryClaimChords(entriesById, logDiagnostics: true, claims: out _, out KeyBindingMapBuilder.MapBuildResult failure)
+		);
 
 		Assert.AreEqual(KeyBindingMapBuilder.MapBuildOutcome.ClaimConflict, failure.Outcome);
 		Assert.IsEmpty(logger.Entries);
@@ -191,7 +205,6 @@ public sealed class KeyBindingMapBuilderStepTests
 	public void TryCheckShadowedDefaults_OverrideTakesAChordOfARemappableDefault_Passes()
 	{
 		KeyBindingMapBuilder.ClaimTable claims = Claim(KeyBindingTestHelpers.CreateCatalog(), Overrides(Entry(TestCommand.Save, Chord(KeyCode.N))));
-
 		Assert.IsTrue(Builder().TryCheckShadowedDefaults(claims, out _));
 	}
 
@@ -222,11 +235,13 @@ public sealed class KeyBindingMapBuilderStepTests
 	{
 		var claims = new KeyBindingMapBuilder.ClaimTable(
 			[],
+
 			new Dictionary<ContextChord, string>
 			{
 				[new ContextChord(null, s_controlS)] = TestCommand.Save,
 				[new ContextChord(null, s_controlQ)] = TestCommand.Undo,
 			},
+
 			new Dictionary<ContextChord, string> { [new ContextChord(null, s_controlS)] = TestCommand.SaveAll }
 		);
 
@@ -285,12 +300,13 @@ public sealed class KeyBindingMapBuilderStepTests
 		};
 
 		Assert.IsTrue(
-			Builder().TryIndexPrefixes(
-				commandsByChord,
-				contextScopedChords: [],
-				out Dictionary<ContextChord, List<string>> commandsByChordPrefix,
-				out _
-			)
+			Builder()
+				.TryIndexPrefixes(
+					commandsByChord,
+					contextScopedChords: [],
+					out Dictionary<ContextChord, List<string>> commandsByChordPrefix,
+					failure: out _
+				)
 		);
 
 		Assert.HasCount(1, commandsByChordPrefix);
@@ -306,7 +322,15 @@ public sealed class KeyBindingMapBuilderStepTests
 			[new ContextChord(null, s_controlKThenS)] = TestCommand.SaveAll,
 		};
 
-		Assert.IsFalse(Builder().TryIndexPrefixes(commandsByChord, contextScopedChords: [], out _, out KeyBindingMapBuilder.MapBuildResult failure));
+		Assert.IsFalse(
+			Builder()
+				.TryIndexPrefixes(
+					commandsByChord,
+					contextScopedChords: [],
+					commandsByChordPrefix: out _,
+					out KeyBindingMapBuilder.MapBuildResult failure
+				)
+		);
 
 		Assert.AreEqual(KeyBindingMapBuilder.MapBuildOutcome.PrefixConflict, failure.Outcome);
 		Assert.Contains("Control+K", failure.Reason);
@@ -355,21 +379,26 @@ public sealed class KeyBindingMapBuilderStepTests
 	private static KeyBindingMapBuilder Builder(ILogger? logger = null, KeyBindingCatalog? catalog = null) =>
 		new(catalog ?? KeyBindingTestHelpers.CreateCatalog(), logger ?? NullLogger.Instance, KeyDisplayTextFormatter.Default);
 
-	private static KeyBindingDescriptor Descriptor(string commandId) =>
-		KeyBindingTestHelpers.CreateCatalog().TryGetDescriptor(commandId, out KeyBindingDescriptor? descriptor)
+	private static KeyBindingDescriptor Descriptor(string commandId)
+	{
+		return KeyBindingTestHelpers.CreateCatalog().TryGetDescriptor(commandId, out KeyBindingDescriptor? descriptor)
 			? descriptor
 			: throw new AssertFailedException($"The catalog has no command '{commandId}'.");
+	}
 
 	private static KeyBindingMapBuilder.ClaimTable Claim(KeyBindingCatalog catalog, KeyBindingOverrides overrides)
 	{
 		Assert.IsTrue(KeyBindingMapBuilder.TryIndexEntries(overrides, out Dictionary<string, KeyBindingOverrideEntry> entriesById, out _));
-		Assert.IsTrue(Builder(catalog: catalog).TryClaimChords(entriesById, logDiagnostics: false, out KeyBindingMapBuilder.ClaimTable claims, out _));
+
+		Assert.IsTrue(
+			Builder(catalog: catalog).TryClaimChords(entriesById, logDiagnostics: false, out KeyBindingMapBuilder.ClaimTable claims, failure: out _)
+		);
 
 		return claims;
 	}
 
 	private static KeyBindingMapBuilder.ResolvedBindings Resolved(string commandId, string? context, params KeyChord[] chords) =>
-		new(commandId, context, chords, UsesOverride: true);
+		new(commandId, context, Bindings: chords, UsesOverride: true);
 
 	private static KeyChord Chord(KeyCode key) => new(new KeyStroke(key, KeyModifiers.Control));
 

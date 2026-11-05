@@ -1,7 +1,7 @@
 using System.IO;
 using System.Text;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.TextFiles;
 
 #if AVALONIAEDIT
@@ -28,8 +28,7 @@ public sealed class SampleFormatTests
 		return await workbench.Tabs.OpenAsync(path);
 	}
 
-	private static byte[] Encode(string text, TextEncoding encoding, bool hasBom = false) =>
-		TextFileCodec.Encode(text, encoding, hasBom);
+	private static byte[] Encode(string text, TextEncoding encoding, bool hasBom = false) => TextFileCodec.Encode(text, encoding, hasBom);
 
 	private static TextFileFormat FormatOf(TextEncoding encoding, bool hasBom = false) => new(encoding, hasBom, LineTerminatorStyle.None);
 
@@ -475,6 +474,7 @@ public sealed class SampleFormatTests
 				// Save writes the typed text in the encoding it has, then reopens the file.
 				pane.Editor.Text += "!";
 				decision = SampleSaveDecision.Save;
+
 				await workbench.Format.ReopenWithEncodingAsync(FormatOf(TextEncoding.Windows1252));
 
 				Assert.AreSequenceEqual(new byte[] { 0xF8, 0xEC, 0x9A, 0x21 }, await File.ReadAllBytesAsync(pane.FilePath));
@@ -661,6 +661,7 @@ public sealed class SampleFormatTests
 
 				first.Editor.CaretOffset = first.Editor.Text.IndexOf("y)", StringComparison.Ordinal);
 				workbench.Tabs.ActivePane = first;
+
 				workbench.Commands.RunCommand(SampleCommandIds.ConvertIndentationToSpaces);
 
 				await SampleTestHost.WaitUntilAsync(() => first.Editor.Text == split.Editor.Text, "The split view did not follow the conversion.");
@@ -750,6 +751,7 @@ public sealed class SampleFormatTests
 				// The caret of the split sits before the y while the first view converts and undoes.
 				split.Editor.CaretOffset = split.Editor.Text.IndexOf("y)", StringComparison.Ordinal);
 				workbench.Tabs.ActivePane = first;
+
 				first.Editor.Document.UndoStack.ClearAll();
 				workbench.Commands.RunCommand(SampleCommandIds.ConvertIndentationToTabs);
 

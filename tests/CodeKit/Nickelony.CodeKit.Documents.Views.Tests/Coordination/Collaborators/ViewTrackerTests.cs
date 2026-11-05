@@ -1,9 +1,9 @@
-using Nickelony.CodeKit.Documents.Failures;
-using Nickelony.Toolkit.AsyncCoordination.Requests;
-using Nickelony.Toolkit.LocalPaths;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Views.Coordination;
+using Nickelony.Toolkit.AsyncCoordination.Requests;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
 
@@ -324,6 +324,7 @@ public sealed class ViewTrackerTests
 	{
 		var fixture = new TestHost();
 		var view = new FakeDocumentView("a");
+
 		DocumentSnapshot opened = TestHost.Snapshot("old");
 
 		fixture.Register(view, opened);
@@ -482,14 +483,7 @@ public sealed class ViewTrackerTests
 
 		fixture.Register(new FakeDocumentView("a"), snapshot);
 
-		fixture.Tracker.ObserveSnapshot(
-			snapshot with
-			{
-				Version = 2,
-				PersistedVersion = 2,
-				FileFormat = snapshot.FileFormat with { HasBom = true },
-			}
-		);
+		fixture.Tracker.ObserveSnapshot(snapshot with { Version = 2, PersistedVersion = 2, FileFormat = snapshot.FileFormat with { HasBom = true } });
 
 		Assert.AreSequenceEqual(["Opened doc", "ContentChanged doc"], TakeChanges(fixture.Tracker));
 	}
@@ -545,7 +539,10 @@ public sealed class ViewTrackerTests
 		fixture.Register(new FakeDocumentView("a"), opened);
 		_ = TakeChanges(fixture.Tracker);
 
-		fixture.Tracker.ObserveWrite(TestSnapshots.Create("doc", "two", version: 2, documentKey: opened.DocumentKey), forcedWrite: false);
+		fixture.Tracker.ObserveWrite(
+			TestSnapshots.Create(documentId: "doc", content: "two", version: 2, documentKey: opened.DocumentKey),
+			forcedWrite: false
+		);
 
 		Assert.AreSequenceEqual(["ContentChanged doc", "Saved doc"], TakeChanges(fixture.Tracker));
 	}
@@ -592,6 +589,7 @@ public sealed class ViewTrackerTests
 			{
 				OnDiskStamp = new FileStamp(Exists: true, Length: 0, LastWriteTimeUtc: DateTime.UtcNow, ContentHash: null),
 			},
+
 			forcedWrite: false
 		);
 
@@ -624,7 +622,11 @@ public sealed class ViewTrackerTests
 		_ = TakeChanges(fixture.Tracker);
 
 		fixture.Tracker.ObserveWrite(
-			TestSnapshots.Create("doc", "one", version: 2, documentKey: current.DocumentKey) with { PersistedVersion = 2 },
+			TestSnapshots.Create(documentId: "doc", content: "one", version: 2, documentKey: current.DocumentKey) with
+			{
+				PersistedVersion = 2,
+			},
+
 			forcedWrite: true
 		);
 

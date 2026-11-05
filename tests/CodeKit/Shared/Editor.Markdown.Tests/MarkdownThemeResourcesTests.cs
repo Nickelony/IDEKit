@@ -11,7 +11,7 @@ using MarkdownBrush = System.Windows.Media.SolidColorBrush;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>
 /// Pins the derived-brush math of <see cref="MarkdownThemeResources"/>: the code background and border are blended from the theme's surface,

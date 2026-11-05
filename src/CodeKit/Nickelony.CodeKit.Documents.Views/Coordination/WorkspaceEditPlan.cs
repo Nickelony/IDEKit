@@ -34,11 +34,7 @@ public sealed class WorkspaceEditPlan
 /// The failed open of a <see cref="WorkspaceEditPlanIssueKind.DocumentNotTracked"/> document that the applier tried to open,
 /// with its outcome and failure; otherwise, <see langword="null"/>.
 /// </param>
-public sealed record WorkspaceEditPlanIssue(
-	string DocumentId,
-	WorkspaceEditPlanIssueKind Kind,
-	DocumentViewCoordinatorOpenResult? OpenResult = null
-);
+public sealed record WorkspaceEditPlanIssue(string DocumentId, WorkspaceEditPlanIssueKind Kind, DocumentViewCoordinatorOpenResult? OpenResult = null);
 
 /// <summary>Classifies why a document's part of a language-server edit cannot be applied.</summary>
 /// <remarks>

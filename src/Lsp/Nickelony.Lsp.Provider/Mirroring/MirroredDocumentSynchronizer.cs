@@ -5,9 +5,9 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Mirrors the host's documents to the language server through one lane per document.</summary>
 /// <remarks>
 /// <para>
-/// Every operation on one document runs in that document's lane, so the tracked record, the server copy and the temporary request leases
-/// never see two operations at once. An operation never starts the connection: each entry point ensures it before the operation runs and the operation only observes
-/// the readiness snapshot, because a restart replays the tracked documents through the same scheduler.
+/// Every operation on one document runs in that document's lane, so the tracked record, the server copy and the temporary request leases never see
+/// two operations at once. An operation never starts the connection: each entry point ensures it before the operation runs and the operation
+/// only observes the readiness snapshot, because a restart replays the tracked documents through the same scheduler.
 /// </para>
 /// <para>
 /// Each entry point reserves its place among the calls on the document when the host makes the call, and only then waits
@@ -65,10 +65,7 @@ internal sealed class MirroredDocumentSynchronizer
 
 		CallOrderTracker.CallReservation reservation = _scheduler.ReserveCall(filePath);
 
-		_context.ObserveBackgroundTask(
-			OpenDocumentAsync(reservation, documentId, hostVersion, filePath, content),
-			$"Document open '{filePath}'"
-		);
+		_context.ObserveBackgroundTask(OpenDocumentAsync(reservation, documentId, hostVersion, filePath, content), $"Document open '{filePath}'");
 	}
 
 	/// <summary>Synchronizes the latest content of a document in the background, coalescing it with the updates still pending for the path.</summary>
@@ -81,11 +78,7 @@ internal sealed class MirroredDocumentSynchronizer
 	internal void Update(string filePath, string content, string? documentId = null, long? hostVersion = null)
 	{
 		CallOrderTracker.CallReservation reservation = _scheduler.ReserveCall(filePath);
-
-		_context.ObserveBackgroundTask(
-			UpdateDocumentAsync(reservation, documentId, hostVersion, filePath, content),
-			$"Document change '{filePath}'"
-		);
+		_context.ObserveBackgroundTask(UpdateDocumentAsync(reservation, documentId, hostVersion, filePath, content), $"Document change '{filePath}'");
 	}
 
 	/// <summary>Closes a document: cancels its pending update, then releases one open lease in the background.</summary>
@@ -101,8 +94,8 @@ internal sealed class MirroredDocumentSynchronizer
 	/// <summary>Tells the server in the background that the file of a tracked document was written.</summary>
 	/// <param name="filePath">The normalized document path.</param>
 	/// <remarks>
-	/// The save takes its place among the calls on the document when the host makes it, and it runs on the document's lane, so it reaches the
-	/// server after every change the host made before it. It never starts the connection and does not refresh the document, because it changes no text.
+	/// The save takes its place among the calls on the document when the host makes it, and it runs on the document's lane, so it reaches the server
+	/// after every change the host made before it. It never starts the connection and does not refresh the document, because it changes no text.
 	/// </remarks>
 	internal void Save(string filePath)
 	{
@@ -170,14 +163,14 @@ internal sealed class MirroredDocumentSynchronizer
 	/// <param name="content">The initial document content.</param>
 	/// <remarks>
 	/// <para>
-	/// The connection must be ensured before an operation runs: a restart replay queues per-document scheduler operations,
-	/// and queueing them from inside an operation is rejected by the scheduler and can deadlock the operation's own lane while it waits on the startup lock.
-	/// An operation therefore never starts the connection itself; it only observes <see cref="ProviderLifecycleCoordinator.IsConnectionReady"/>
-	/// after this flow returns.
+	/// The connection must be ensured before an operation runs: a restart replay
+	/// queues per-document scheduler operations, and queueing them from inside an operation is rejected by the scheduler and can deadlock
+	/// the operation's own lane while it waits on the startup lock. An operation therefore never starts the connection itself; it only observes
+	/// <see cref="ProviderLifecycleCoordinator.IsConnectionReady"/> after this flow returns.
 	/// </para>
 	/// <para>
-	/// Unlike an update, an open cannot be re-established by a later operation that supplies content:
-	/// the open lease the host acquired must not be dropped. When the open's operation ran while a startup or a restart replay owned the tracked records,
+	/// Unlike an update, an open cannot be re-established by a later operation that supplies content: the open lease
+	/// the host acquired must not be dropped. When the open's operation ran while a startup or a restart replay owned the tracked records,
 	/// or while the provider had cleared its startup flag but the client was still ready, this flow retries the open while a new startup settles,
 	/// up to <see cref="MaxOpenDeferralRetries"/> retries. A retry whose start fails records the open locally for the next replay unless the client
 	/// is ready or a replay is pending, and a connection that keeps failing leaves the open unapplied like every other failed-startup operation.
@@ -293,10 +286,10 @@ internal sealed class MirroredDocumentSynchronizer
 	/// <param name="reservation">The place of the call among the calls on the document, which this method completes on every exit path.</param>
 	/// <param name="filePath">The normalized document path.</param>
 	/// <remarks>
-	/// The operation sends nothing unless the tracker holds the document open on the server, so a save of a document the server does not hold, or of one a
-	/// restart has not reopened yet, sends nothing. The notification carries the tracked text, which is the text of the last change the operation sent.
-	/// A send that fails with an <see cref="IOException"/> or an <see cref="ObjectDisposedException"/> marks the connection unavailable, as a failed
-	/// open or change does; the tracked server copy stays as it is, because a save changes no text.
+	/// The operation sends nothing unless the tracker holds the document open on the server, so a save of a document the server
+	/// does not hold, or of one a restart has not reopened yet, sends nothing. The notification carries the tracked text, which is the text
+	/// of the last change the operation sent. A send that fails with an <see cref="IOException"/> or an <see cref="ObjectDisposedException"/> marks
+	/// the connection unavailable, as a failed open or change does; the tracked server copy stays as it is, because a save changes no text.
 	/// </remarks>
 	private async Task SaveDocumentAsync(CallOrderTracker.CallReservation reservation, string filePath)
 	{
@@ -725,7 +718,9 @@ internal sealed class MirroredDocumentSynchronizer
 	)
 	{
 		/// <summary>Whether the tracked state is up to date, whether or not a notification was needed.</summary>
-		/// <remarks>A document that was only committed locally does not count, because the server never received it.</remarks>
+		/// <remarks>
+		/// A document that was only committed locally does not count, because the server never received it.
+		/// </remarks>
 		internal bool Succeeded => Outcome is DocumentMirrorOutcome.Succeeded or DocumentMirrorOutcome.SucceededAndNotified;
 	}
 
@@ -736,8 +731,8 @@ internal sealed class MirroredDocumentSynchronizer
 		Failed,
 
 		/// <summary>
-		/// The connection was down, so the content was recorded in the tracker without a send. The next start replays the record, so an entry
-		/// point does not retry, and a request that needs the server's copy of the document finds none.
+		/// The connection was down, so the content was recorded in the tracker without a send. The next start replays the record, so an entry point
+		/// does not retry, and a request that needs the server's copy of the document finds none.
 		/// </summary>
 		CommittedLocally,
 

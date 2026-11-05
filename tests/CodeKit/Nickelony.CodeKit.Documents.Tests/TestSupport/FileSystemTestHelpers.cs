@@ -50,10 +50,12 @@ internal static class FileSystemTestHelpers
 	}
 
 	/// <summary>
-	/// Creates a link to a directory, or returns <see langword="false"/> where the process may create neither a symbolic link nor, on
-	/// Windows, a junction.
+	/// Creates a link to a directory, or returns <see langword="false"/> where the process may create neither a symbolic link nor, on Windows,
+	/// a junction.
 	/// </summary>
-	/// <remarks>A symbolic link needs a privilege on Windows, whereas a junction does not.</remarks>
+	/// <remarks>
+	/// A symbolic link needs a privilege on Windows, whereas a junction does not.
+	/// </remarks>
 	internal static bool TryCreateDirectoryLink(string link, string target)
 	{
 		try

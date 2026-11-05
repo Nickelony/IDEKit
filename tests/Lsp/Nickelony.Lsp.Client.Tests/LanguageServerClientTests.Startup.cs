@@ -14,7 +14,9 @@ public sealed partial class LanguageServerClientTests
 		}
 		""";
 
-	/// <summary>One connection of a scripted transport: what the client wrote to it, and the stream the test pushes the server's frames into.</summary>
+	/// <summary>
+	/// One connection of a scripted transport: what the client wrote to it, and the stream the test pushes the server's frames into.
+	/// </summary>
 	private sealed class ScriptedStartupAttempt
 	{
 		private readonly object _shutdownGate = new();
@@ -24,7 +26,10 @@ public sealed partial class LanguageServerClientTests
 		public required RecordingStream Recording { get; init; }
 		public required ScriptedServerFrameStream Responses { get; init; }
 
-		/// <summary>Answers the first <c>shutdown</c> request the client has written with a null result, as a server that stops cleanly does.</summary>
+		/// <summary>
+		/// Answers the first <c>shutdown</c> request the client has written with a <see langword="null"/> result, as a server that stops
+		/// cleanly does.
+		/// </summary>
 		public void AnswerShutdown()
 		{
 			lock (_shutdownGate)
@@ -39,8 +44,12 @@ public sealed partial class LanguageServerClientTests
 
 					using var document = JsonDocument.Parse(bodyJson);
 
-					Responses.Push(JsonRpcFrameTestHelpers.BuildResultResponse(document.RootElement.GetProperty("id").GetInt32(), resultJson: "null"));
+					Responses.Push(
+						JsonRpcFrameTestHelpers.BuildResultResponse(document.RootElement.GetProperty("id").GetInt32(), resultJson: "null")
+					);
+
 					_shutdownAnswered = true;
+
 					return;
 				}
 			}
@@ -80,8 +89,8 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	/// <summary>
-	/// Produces one scripted startup attempt per connection: the connection reads from a stream of the server's frames and records everything the
-	/// client writes to it.
+	/// Produces one scripted startup attempt per connection: the connection reads from a stream of the server's frames and records
+	/// everything the client writes to it.
 	/// </summary>
 	private sealed class ScriptedLanguageServerTransport : ILanguageServerTransport
 	{
@@ -91,7 +100,9 @@ public sealed partial class LanguageServerClientTests
 
 		/// <param name="attempts">The attempt list each connection is appended to.</param>
 		/// <param name="answerShutdown">Whether the scripted server answers the client's <c>shutdown</c> request at once.</param>
-		/// <param name="connect">Builds the connection of an attempt, or <see langword="null"/> for a connection over the attempt's own streams.</param>
+		/// <param name="connect">
+		/// Builds the connection of an attempt, or <see langword="null"/> for a connection over the attempt's own streams.
+		/// </param>
 		public ScriptedLanguageServerTransport(
 			List<ScriptedStartupAttempt> attempts,
 			bool answerShutdown = true,
@@ -180,12 +191,11 @@ public sealed partial class LanguageServerClientTests
 	/// is parked before its initialize request with the session attached and the client not ready.
 	/// </summary>
 	/// <remarks>
-	/// The server of every connection is a stream that the test pushes frames into, and its answer to the client's <c>shutdown</c> request is
-	/// immediate unless the test asks otherwise, so disposing the client does not wait out the shutdown timeout.
+	/// The server of every connection is a stream that the test pushes frames into, and its answer to the client's <c>shutdown</c> request
+	/// is immediate unless the test asks otherwise, so disposing the client does not wait out the shutdown timeout.
 	/// </remarks>
 	private sealed class ScriptedClient : IAsyncDisposable
 	{
-		private readonly List<ScriptedStartupAttempt> _attempts;
 		private readonly TaskCompletionSource? _release;
 
 		private ScriptedClient(
@@ -197,7 +207,7 @@ public sealed partial class LanguageServerClientTests
 		{
 			Client = client;
 			StartTask = startTask;
-			_attempts = attempts;
+			Attempts = attempts;
 			_release = release;
 		}
 
@@ -208,10 +218,10 @@ public sealed partial class LanguageServerClientTests
 		internal Task<LanguageServerStartupResult> StartTask { get; private set; }
 
 		/// <summary>The server of the connection that the client currently holds, which is the latest one the transport opened.</summary>
-		internal ScriptedStartupAttempt Server => _attempts[^1];
+		internal ScriptedStartupAttempt Server => Attempts[^1];
 
 		/// <summary>The servers of every connection the transport opened, in order.</summary>
-		internal List<ScriptedStartupAttempt> Attempts => _attempts;
+		internal List<ScriptedStartupAttempt> Attempts { get; }
 
 		/// <summary>The active session of the client.</summary>
 		internal ConnectionSession Session =>
@@ -225,11 +235,15 @@ public sealed partial class LanguageServerClientTests
 		/// <param name="initializeResultJson">The raw JSON of the initialize result that the server answers with.</param>
 		/// <param name="logger">The logger of the client, or <see langword="null"/> for none.</param>
 		/// <param name="hooks">The host hooks of the client, or <see langword="null"/> for none.</param>
-		/// <param name="serverMessageGate">Replaces the gate that decides whether a generation still accepts server messages, or <see langword="null"/> to keep it.</param>
+		/// <param name="serverMessageGate">
+		/// Replaces the gate that decides whether a generation still accepts server messages, or <see langword="null"/> to keep it.
+		/// </param>
 		/// <param name="testHooks">The client test hooks, or <see langword="null"/> for none.</param>
 		/// <param name="workspaceRootDirectoryPaths">The workspace roots, or <see langword="null"/> for the shared test root.</param>
 		/// <param name="answerShutdown">Whether the server answers the <c>shutdown</c> request at once.</param>
-		/// <param name="connect">Builds the connection of each attempt, or <see langword="null"/> for a connection over the attempt's own streams.</param>
+		/// <param name="connect">
+		/// Builds the connection of each attempt, or <see langword="null"/> for a connection over the attempt's own streams.
+		/// </param>
 		/// <returns>The client, ready and connected to the server of its first connection.</returns>
 		internal static async Task<ScriptedClient> StartAsync(
 			LanguageServerClientOptions? options = null,
@@ -273,7 +287,9 @@ public sealed partial class LanguageServerClientTests
 			return new ScriptedClient(client, attempts, startTask, release: null);
 		}
 
-		/// <summary>Starts a client and parks the start before its initialize request, so the session is attached and the client is not ready.</summary>
+		/// <summary>
+		/// Starts a client and parks the start before its initialize request, so the session is attached and the client is not ready.
+		/// </summary>
 		/// <param name="options">The client options, or <see langword="null"/> for the shared test options.</param>
 		/// <returns>The client, with its start pending until <see cref="CompleteStartAsync"/> or disposal ends it.</returns>
 		internal static async Task<ScriptedClient> StartParkedAsync(LanguageServerClientOptions? options = null)
@@ -322,7 +338,10 @@ public sealed partial class LanguageServerClientTests
 			return await StartTask.WaitAsync(TestPolling.DefaultTimeout).ConfigureAwait(false);
 		}
 
-		/// <summary>Marks the current connection unhealthy, unless it already is, and starts the client again, which opens the next connection and completes its handshake.</summary>
+		/// <summary>
+		/// Marks the current connection unhealthy, unless it already is, and starts the client again, which opens the next connection and completes
+		/// its handshake.
+		/// </summary>
 		/// <param name="initializeResultJson">The raw JSON of the initialize result that the server of the new connection answers with.</param>
 		internal async Task RestartAsync(string initializeResultJson = ReadyCapabilitiesJson)
 		{
@@ -330,11 +349,11 @@ public sealed partial class LanguageServerClientTests
 
 			Assert.IsFalse(Client.IsReady);
 
-			int attemptIndex = _attempts.Count;
+			int attemptIndex = Attempts.Count;
 
 			StartTask = Client.EnsureStartedAsync(CancellationToken.None);
 
-			await CompleteScriptedStartupAsync(StartTask, _attempts, attemptIndex, initializeResultJson).ConfigureAwait(false);
+			await CompleteScriptedStartupAsync(StartTask, Attempts, attemptIndex, initializeResultJson).ConfigureAwait(false);
 		}
 
 		/// <summary>Disposes the client, which ends a parked start.</summary>
@@ -408,6 +427,7 @@ public sealed partial class LanguageServerClientTests
 				{
 					invalidated = true;
 					Assert.IsTrue(client!.TryMarkConnectionUnhealthy(client.ConnectionGeneration));
+
 					return Task.CompletedTask;
 				}
 			);
@@ -547,7 +567,6 @@ public sealed partial class LanguageServerClientTests
 			.StartAsync(serverMessageGate: generation =>
 			{
 				judgmentReleased.Wait(TestPolling.DefaultTimeout);
-
 				return startedClient?.Composition.State.CanAcceptServerMessagesForGeneration(generation) ?? false;
 			})
 			.ConfigureAwait(false);
@@ -653,6 +672,7 @@ public sealed partial class LanguageServerClientTests
 	public async Task EnsureStartedAsync_WhenAWaitingCallerIsCanceled_KeepsTheStartThatOtherCallersAreRunning()
 	{
 		List<ScriptedStartupAttempt> attempts = [];
+
 		var gateReached = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		var releaseGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -755,6 +775,7 @@ public sealed partial class LanguageServerClientTests
 		var secondFailure = new IOException("The second attempt failed.");
 		var firstConnectReached = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		var releaseFirstConnect = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
 		int connectCount = 0;
 
 		var transport = new RecordingLanguageServerTransport(

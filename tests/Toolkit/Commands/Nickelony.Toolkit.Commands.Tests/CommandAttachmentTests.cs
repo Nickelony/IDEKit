@@ -24,10 +24,8 @@ public sealed class CommandAttachmentTests
 	[DataRow("  ", "image/png")]
 	[DataRow("viewport.png", "")]
 	[DataRow("viewport.png", "  ")]
-	public void Constructor_ABlankNameOrMediaType_Throws(string name, string mediaType)
-	{
+	public void Constructor_ABlankNameOrMediaType_Throws(string name, string mediaType) =>
 		Assert.ThrowsExactly<ArgumentException>(() => new CommandAttachment(name, mediaType, new byte[] { 1 }));
-	}
 
 	[TestMethod]
 	public void Constructor_ANullNameOrMediaType_Throws()
@@ -40,6 +38,7 @@ public sealed class CommandAttachmentTests
 	public void Equals_TwoAttachmentsWithTheSameParts_AreNeverEqualByValue()
 	{
 		byte[] data = [1];
+
 		var first = new CommandAttachment("a.bin", "application/octet-stream", data);
 		var second = new CommandAttachment("a.bin", "application/octet-stream", data);
 

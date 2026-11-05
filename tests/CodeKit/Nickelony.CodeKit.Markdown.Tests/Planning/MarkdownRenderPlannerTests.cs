@@ -5,8 +5,8 @@ namespace Nickelony.CodeKit.Markdown.Tests;
 
 /// <summary>
 /// Pins the layout decisions that both Markdown emitters take from the render plan: which blocks render, the spacing, the heading size,
-/// the list markers, the tight-list and table-cell spacing suppression, the table cell structure, which links are keyboard stops, and whether
-/// inline code is text.
+/// the list markers, the tight-list and table-cell spacing suppression, the table cell structure, which links are keyboard stops, and whether inline
+/// code is text.
 /// </summary>
 [TestClass]
 public sealed class MarkdownRenderPlannerTests
@@ -369,7 +369,6 @@ public sealed class MarkdownRenderPlannerTests
 	public void Plan_CodeSpanWithoutContentInteraction_IsTheBorderedSurface()
 	{
 		var paragraph = (MarkdownParagraphPlan)Plan(new MarkdownParagraph([new MarkdownCodeSpan("x")])).Single();
-
 		Assert.IsInstanceOfType<MarkdownCodeSpanPlan>(paragraph.Inlines.Single());
 	}
 
@@ -425,9 +424,9 @@ public sealed class MarkdownRenderPlannerTests
 	[TestMethod]
 	public void Plan_FootnoteReference_IsWrittenInSuperscriptDigits()
 	{
-		var plan = (MarkdownParagraphPlan)Plan(
-			new MarkdownParagraph([new MarkdownFootnoteReference(1), new MarkdownFootnoteReference(23), new MarkdownFootnoteReference(4056789)])
-		).Single();
+		var plan = (MarkdownParagraphPlan)
+			Plan(new MarkdownParagraph([new MarkdownFootnoteReference(1), new MarkdownFootnoteReference(23), new MarkdownFootnoteReference(4056789)]))
+				.Single();
 
 		Assert.AreEqual(new MarkdownFootnoteReferencePlan(Number: 1, Text: "\u00B9"), plan.Inlines[0]);
 		Assert.AreEqual(new MarkdownFootnoteReferencePlan(Number: 23, Text: "\u00B2\u00B3"), plan.Inlines[1]);
@@ -462,7 +461,8 @@ public sealed class MarkdownRenderPlannerTests
 	}
 
 	[TestMethod]
-	public void Plan_ListOfPlainItems_HasMarkers() => Assert.IsTrue(Single<MarkdownListPlan>(List(isOrdered: false, startIndex: 1, isLoose: false, itemCount: 2)).HasMarkers);
+	public void Plan_ListOfPlainItems_HasMarkers() =>
+		Assert.IsTrue(Single<MarkdownListPlan>(List(isOrdered: false, startIndex: 1, isLoose: false, itemCount: 2)).HasMarkers);
 
 	[TestMethod]
 	public void Plan_BlockWithSourceText_CarriesItToItsPlanInsideAContainer()
@@ -478,7 +478,12 @@ public sealed class MarkdownRenderPlannerTests
 	[TestMethod]
 	public void Plan_TightListItem_KeepsTheSourceTextBesideTheSuppressedSpacing()
 	{
-		var list = new MarkdownList(false, 1, false, [new MarkdownListItem([new MarkdownParagraph([]) { SourceText = "item" }])]);
+		var list = new MarkdownList(
+			IsOrdered: false,
+			StartIndex: 1,
+			IsLoose: false,
+			Items: [new MarkdownListItem([new MarkdownParagraph([]) { SourceText = "item" }])]
+		);
 
 		MarkdownBlockPlan item = Single<MarkdownListPlan>(list).Items.Single().Blocks.Single();
 
@@ -491,9 +496,13 @@ public sealed class MarkdownRenderPlannerTests
 		MarkdownListItem Task() => new([new MarkdownParagraph([new MarkdownTaskCheckbox(false), new MarkdownText(" task")])]);
 		MarkdownListItem Plain() => new([new MarkdownParagraph([new MarkdownText("plain")])]);
 
-		MarkdownListItem[] items = [.. Enumerable.Range(0, taskItemCount).Select(_ => Task()), .. Enumerable.Range(0, plainItemCount).Select(_ => Plain())];
+		MarkdownListItem[] items =
+		[
+			.. Enumerable.Range(0, taskItemCount).Select(_ => Task()),
+			.. Enumerable.Range(0, plainItemCount).Select(_ => Plain()),
+		];
 
-		return new MarkdownList(isOrdered, 1, false, items);
+		return new MarkdownList(isOrdered, StartIndex: 1, IsLoose: false, items);
 	}
 
 	private static IReadOnlyList<MarkdownBlockPlan> Plan(params MarkdownBlock[] blocks) => Plan(s_theme, blocks);

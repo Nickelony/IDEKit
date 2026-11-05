@@ -66,17 +66,8 @@ public sealed class KeyBindingCatalogTests
 	{
 		Assert.ThrowsExactly<ArgumentException>(() =>
 			new KeyBindingCatalog([
-				new KeyBindingDescriptor(
-					TestCommand.Save,
-					KeyBindingRemappingPolicy.Remappable,
-					new KeyStroke(KeyCode.S, KeyModifiers.Control)
-				),
-
-				new KeyBindingDescriptor(
-					TestCommand.Undo,
-					KeyBindingRemappingPolicy.Remappable,
-					new KeyStroke(KeyCode.S, KeyModifiers.Control)
-				),
+				new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.S, KeyModifiers.Control)),
+				new KeyBindingDescriptor(TestCommand.Undo, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.S, KeyModifiers.Control)),
 			])
 		);
 	}
@@ -89,11 +80,7 @@ public sealed class KeyBindingCatalogTests
 	{
 		Assert.ThrowsExactly<ArgumentException>(() =>
 			new KeyBindingCatalog([
-				new KeyBindingDescriptor(
-					TestCommand.Save,
-					KeyBindingRemappingPolicy.Remappable,
-					new KeyStroke(KeyCode.K, KeyModifiers.Control)
-				),
+				new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.K, KeyModifiers.Control)),
 
 				new KeyBindingDescriptor(
 					TestCommand.SaveAll,
@@ -107,8 +94,7 @@ public sealed class KeyBindingCatalogTests
 	[TestMethod]
 	public void Constructor_RepeatingChordsThatShareAnUnboundPrefix_AreAccepted()
 	{
-		var catalog = KeyBindingTestHelpers.CreateRepeatedStrokeCatalog();
-
+		KeyBindingCatalog catalog = KeyBindingTestHelpers.CreateRepeatedStrokeCatalog();
 		Assert.HasCount(4, catalog.Descriptors);
 	}
 
@@ -167,7 +153,6 @@ public sealed class KeyBindingCatalogTests
 	public void TryGetDescriptor_NullId_Throws()
 	{
 		var catalog = new KeyBindingCatalog([]);
-
 		Assert.ThrowsExactly<ArgumentNullException>(() => catalog.TryGetDescriptor(null!, out _));
 	}
 
@@ -188,7 +173,6 @@ public sealed class KeyBindingCatalogTests
 	public void FindUnknownCommands_EveryCommandKnown_ReturnsAnEmptyList()
 	{
 		var catalog = new KeyBindingCatalog([CreateDescriptor(TestCommand.Save), CreateDescriptor(TestCommand.Undo)]);
-
 		Assert.IsEmpty(catalog.FindUnknownCommands([TestCommand.Undo, TestCommand.Save, TestCommand.Build]));
 	}
 
@@ -205,7 +189,6 @@ public sealed class KeyBindingCatalogTests
 	public void FindUnknownCommands_AnIdWithNoMatch_IsReturned()
 	{
 		var catalog = new KeyBindingCatalog([CreateDescriptor(TestCommand.Save), CreateDescriptor("file.sav")]);
-
 		Assert.AreSequenceEqual(["file.sav"], [.. catalog.FindUnknownCommands([TestCommand.Save, "file.save"])]);
 	}
 
@@ -224,9 +207,19 @@ public sealed class KeyBindingCatalogTests
 	[TestMethod]
 	public void FindUnknownCommands_DuplicateKnownIds_ChangeNothing()
 	{
-		var catalog = new KeyBindingCatalog([CreateDescriptor(TestCommand.Save), CreateDescriptor(TestCommand.Undo), CreateDescriptor(TestCommand.Redo)]);
+		var catalog = new KeyBindingCatalog([
+			CreateDescriptor(TestCommand.Save),
+			CreateDescriptor(TestCommand.Undo),
+			CreateDescriptor(TestCommand.Redo),
+		]);
 
-		IReadOnlyList<string> unknown = catalog.FindUnknownCommands([TestCommand.Save, TestCommand.Save, TestCommand.Save, TestCommand.Build, TestCommand.Build]);
+		IReadOnlyList<string> unknown = catalog.FindUnknownCommands([
+			TestCommand.Save,
+			TestCommand.Save,
+			TestCommand.Save,
+			TestCommand.Build,
+			TestCommand.Build,
+		]);
 
 		Assert.AreSequenceEqual([TestCommand.Undo, TestCommand.Redo], [.. unknown]);
 	}
@@ -235,14 +228,16 @@ public sealed class KeyBindingCatalogTests
 	public void FindUnknownCommands_ComparesIdsOrdinally()
 	{
 		var catalog = new KeyBindingCatalog([CreateDescriptor("Editor.Save")]);
-
 		Assert.AreSequenceEqual(["Editor.Save"], [.. catalog.FindUnknownCommands(["editor.save", "EDITOR.SAVE"])]);
 	}
 
 	[TestMethod]
 	public void FindUnknownCommands_ACommandWithoutDefaultBindings_IsStillChecked()
 	{
-		var catalog = new KeyBindingCatalog([CreateDescriptor(TestCommand.Save, new KeyStroke(KeyCode.S, KeyModifiers.Control)), CreateDescriptor(TestCommand.Build)]);
+		var catalog = new KeyBindingCatalog([
+			CreateDescriptor(TestCommand.Save, new KeyStroke(KeyCode.S, KeyModifiers.Control)),
+			CreateDescriptor(TestCommand.Build),
+		]);
 
 		Assert.AreSequenceEqual([TestCommand.Build], [.. catalog.FindUnknownCommands([TestCommand.Save])]);
 	}
@@ -256,7 +251,6 @@ public sealed class KeyBindingCatalogTests
 		IEnumerable<string> Known()
 		{
 			enumerations++;
-
 			yield return TestCommand.Save;
 		}
 
@@ -268,19 +262,13 @@ public sealed class KeyBindingCatalogTests
 	public void FindUnknownCommands_NullKnownIds_Throws()
 	{
 		var catalog = new KeyBindingCatalog([CreateDescriptor(TestCommand.Save)]);
-
 		Assert.ThrowsExactly<ArgumentNullException>(() => catalog.FindUnknownCommands(null!));
 	}
 
 	// ---- Contexts ----
 
-	private static KeyBindingDescriptor CreateContextDescriptor(string commandId, string? context, params KeyChord[] bindings)
-	{
-		return new(commandId, remappingPolicy: KeyBindingRemappingPolicy.Remappable, defaultBindings: bindings)
-		{
-			Context = context,
-		};
-	}
+	private static KeyBindingDescriptor CreateContextDescriptor(string commandId, string? context, params KeyChord[] bindings) =>
+		new(commandId, remappingPolicy: KeyBindingRemappingPolicy.Remappable, defaultBindings: bindings) { Context = context };
 
 	[TestMethod]
 	public void Constructor_SameChordInDifferentContexts_IsAccepted()

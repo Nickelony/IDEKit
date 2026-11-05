@@ -2,8 +2,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Formatting;
 
 /// <summary>Specifies indentation preferences for document formatting.</summary>
 /// <remarks>
-/// The record carries the indentation options the language-server client sends. Trimming trailing whitespace and inserting a final line
-/// terminator are not part of it.
+/// The record carries the indentation options the language-server client sends. Trimming trailing whitespace and inserting a final line terminator
+/// are not part of it.
 /// </remarks>
 public sealed record FormattingOptions
 {

@@ -106,156 +106,186 @@ public sealed partial class DocumentViewCoordinatorTests
 
 			own.Attached = true;
 			own.Tracked = true;
+
 			return;
 		}
 
 		if (!coordinator.Documents.TryGetSnapshot(own.Path, out DocumentSnapshot? snapshot))
 		{
 			log.Violate($"{own.Path} vanished from the store, and no other task touches it.");
+
 			own.Attached = false;
 			own.Tracked = false;
+
 			return;
 		}
-
-		DocumentRequestIdentity identity = snapshot.Identity;
 
 		switch (random.Next(8))
 		{
 			case 0:
 			case 1:
-				var replace = new DocumentReplaceRequest(identity, token, snapshot.FileFormat);
-				DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await coordinator.ReplaceAsync(replace);
-
-				ExpectSynchronized(log, "Replace", replaced.ViewSynchronization);
-
-				if (replaced.StoreResult is { } mutation)
-				{
-					log.RecordReplacement(identity, mutation);
-
-					Expect(
-						log,
-						mutation.Outcome == DocumentMutationOutcome.Changed,
-						$"The replacement of {own.Path} ended {mutation.Outcome}."
-					);
-				}
-
-				own.Logical = token;
-				Expect(log, own.View.Text == token, $"The view of {own.Path} shows '{own.View.Text}' after the replacement to '{token}'.");
+				await ReplaceOwnAsync(coordinator, log, own, snapshot, token);
 				break;
 
 			case 2:
-				if (!snapshot.IsDirty)
-					break;
-
-				DocumentViewCoordinatorDocumentResult<DocumentCommitResult> committed = await coordinator.CommitAsync(
-					new DocumentCommitRequest(identity, snapshot.OnDiskStamp)
-				);
-
-				ExpectSynchronized(log, "Commit", committed.ViewSynchronization);
-
-				if (committed.StoreResult is { } commit)
-				{
-					log.Record("Commit", commit.Outcome, commit.Failure);
-					log.Observe(commit.Snapshot);
-					Expect(log, commit.Outcome == DocumentCommitOutcome.Committed, $"The commit of {own.Path} ended {commit.Outcome}.");
-				}
-
-				own.Disk = own.Logical;
+				await CommitOwnAsync(coordinator, log, own, snapshot);
 				break;
 
 			case 3:
-				if (own.Disk is null)
-					break;
-
-				DocumentViewCoordinatorDocumentResult<DocumentReloadResult> reloaded = await coordinator.ReloadAsync(
-					new DocumentReloadRequest(identity)
-				);
-
-				ExpectSynchronized(log, "Reload", reloaded.ViewSynchronization);
-
-				if (reloaded.StoreResult is { } reload)
-				{
-					log.Record("Reload", reload.Outcome, reload.Failure);
-					log.Observe(reload.Snapshot);
-					Expect(log, reload.Outcome == DocumentReloadOutcome.Unchanged, $"The reload of {own.Path} ended {reload.Outcome}.");
-				}
-
+				await ReloadOwnAsync(coordinator, log, own, snapshot);
 				break;
 
 			case 4:
-				DocumentViewCoordinatorUnblockedResult<DocumentMutationResult> discarded = await coordinator.DiscardAsync(
-					new DocumentDiscardRequest(identity)
-				);
-
-				ExpectSynchronized(log, "Discard", discarded.ViewSynchronization);
-				log.Record("Discard", discarded.StoreResult.Outcome);
-				log.Observe(discarded.StoreResult.Snapshot);
-				Expect(log, discarded.StoreResult.Applied, $"The discard of {own.Path} ended {discarded.StoreResult.Outcome}.");
-				own.Logical = own.Disk ?? string.Empty;
-
-				Expect(
-					log,
-					own.View.Text == own.Logical,
-					$"The view of {own.Path} shows '{own.View.Text}' after the discard ({discarded.StoreResult.Outcome}, store '{discarded.StoreResult.Snapshot?.Content}', dirty {discarded.StoreResult.Snapshot?.IsDirty}) to '{own.Logical}'."
-				);
-
+				await DiscardOwnAsync(coordinator, log, own, snapshot);
 				break;
 
 			case 5:
-				if (own.Disk is null)
-					break;
-
-				DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> renamed = await coordinator.RenameAsync(
-					new DocumentRenameRequest(identity, snapshot.OnDiskStamp, own.OtherPath)
-				);
-
-				ExpectSynchronized(log, "Rename", renamed.ViewSynchronization);
-				log.Record("Rename", renamed.StoreResult.Outcome, renamed.StoreResult.Failure);
-				log.Observe(renamed.StoreResult.Snapshot);
-
-				Expect(
-					log,
-					renamed.StoreResult.Outcome == DocumentRenameOutcome.Renamed,
-					$"The rename of {own.Path} ended {renamed.StoreResult.Outcome}."
-				);
-
-				own.SwapPath();
-				Expect(log, own.View.DocumentId == own.Path, $"The view follows the document to '{own.View.DocumentId}', not to '{own.Path}'.");
+				await RenameOwnAsync(coordinator, log, own, snapshot);
 				break;
 
 			case 6:
-				if (own.Disk is null)
-					break;
-
-				DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> deleted = await coordinator.DeleteAsync(
-					new DocumentDeleteRequest(identity, snapshot.OnDiskStamp)
-				);
-
-				ExpectSynchronized(log, "Delete", deleted.ViewSynchronization);
-
-				if (deleted.StoreResult is { } delete)
-				{
-					log.Record("Delete", delete.Outcome, delete.Failure);
-					log.Observe(delete.Snapshot);
-					Expect(log, delete.Outcome == DocumentDeleteOutcome.Deleted, $"The delete of {own.Path} ended {delete.Outcome}.");
-				}
-
-				own.Attached = false;
-				own.Tracked = false;
-				own.Disk = null;
-				own.Logical = string.Empty;
-				Expect(log, own.View.DocumentId is null, $"The view of {own.Path} is still attached to '{own.View.DocumentId}' after the delete.");
+				await DeleteOwnAsync(coordinator, log, own, snapshot);
 				break;
 
 			default:
-				coordinator.DetachView(own.View);
-
-				// A detach unsubscribes the view and leaves it bound to its document, so the host closes it on the dispatcher thread.
-				await fixture.Dispatcher.InvokeAsync(own.View.Close);
-				own.Attached = false;
-				Expect(log, own.View.ApplySubscriberCount == 0, $"The view of {own.Path} is still subscribed after the detach.");
+				await DetachOwnAsync(fixture, log, own);
 				break;
 		}
+	}
+
+	private static async Task ReplaceOwnAsync(DocumentViewCoordinator coordinator, RecordingSoakLog log, SoakOwnDocument own, DocumentSnapshot snapshot, string token)
+	{
+		var replace = new DocumentReplaceRequest(snapshot.Identity, token, snapshot.FileFormat);
+		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await coordinator.ReplaceAsync(replace);
+
+		ExpectSynchronized(log, "Replace", replaced.ViewSynchronization);
+
+		if (replaced.StoreResult is { } mutation)
+		{
+			log.RecordReplacement(snapshot.Identity, mutation);
+			Expect(log, mutation.Outcome == DocumentMutationOutcome.Changed, $"The replacement of {own.Path} ended {mutation.Outcome}.");
+		}
+
+		own.Logical = token;
+		Expect(log, own.View.Text == token, $"The view of {own.Path} shows '{own.View.Text}' after the replacement to '{token}'.");
+	}
+
+	private static async Task CommitOwnAsync(DocumentViewCoordinator coordinator, RecordingSoakLog log, SoakOwnDocument own, DocumentSnapshot snapshot)
+	{
+		if (!snapshot.IsDirty)
+			return;
+
+		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> committed = await coordinator.CommitAsync(
+			new DocumentCommitRequest(snapshot.Identity, snapshot.OnDiskStamp)
+		);
+
+		ExpectSynchronized(log, "Commit", committed.ViewSynchronization);
+
+		if (committed.StoreResult is { } commit)
+		{
+			log.Record("Commit", commit.Outcome, commit.Failure);
+			log.Observe(commit.Snapshot);
+			Expect(log, commit.Outcome == DocumentCommitOutcome.Committed, $"The commit of {own.Path} ended {commit.Outcome}.");
+		}
+
+		own.Disk = own.Logical;
+	}
+
+	private static async Task ReloadOwnAsync(DocumentViewCoordinator coordinator, RecordingSoakLog log, SoakOwnDocument own, DocumentSnapshot snapshot)
+	{
+		if (own.Disk is null)
+			return;
+
+		DocumentViewCoordinatorDocumentResult<DocumentReloadResult> reloaded = await coordinator.ReloadAsync(
+			new DocumentReloadRequest(snapshot.Identity)
+		);
+
+		ExpectSynchronized(log, "Reload", reloaded.ViewSynchronization);
+
+		if (reloaded.StoreResult is { } reload)
+		{
+			log.Record("Reload", reload.Outcome, reload.Failure);
+			log.Observe(reload.Snapshot);
+			Expect(log, reload.Outcome == DocumentReloadOutcome.Unchanged, $"The reload of {own.Path} ended {reload.Outcome}.");
+		}
+	}
+
+	private static async Task DiscardOwnAsync(DocumentViewCoordinator coordinator, RecordingSoakLog log, SoakOwnDocument own, DocumentSnapshot snapshot)
+	{
+		DocumentViewCoordinatorUnblockedResult<DocumentMutationResult> discarded = await coordinator.DiscardAsync(
+			new DocumentDiscardRequest(snapshot.Identity)
+		);
+
+		ExpectSynchronized(log, "Discard", discarded.ViewSynchronization);
+		log.Record("Discard", discarded.StoreResult.Outcome);
+		log.Observe(discarded.StoreResult.Snapshot);
+		Expect(log, discarded.StoreResult.Applied, $"The discard of {own.Path} ended {discarded.StoreResult.Outcome}.");
+		own.Logical = own.Disk ?? string.Empty;
+
+		Expect(
+			log,
+			own.View.Text == own.Logical,
+			$"The view of {own.Path} shows '{own.View.Text}' after the discard ({discarded.StoreResult.Outcome}, store '{discarded.StoreResult.Snapshot?.Content}', dirty {discarded.StoreResult.Snapshot?.IsDirty}) to '{own.Logical}'."
+		);
+	}
+
+	private static async Task RenameOwnAsync(DocumentViewCoordinator coordinator, RecordingSoakLog log, SoakOwnDocument own, DocumentSnapshot snapshot)
+	{
+		if (own.Disk is null)
+			return;
+
+		DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> renamed = await coordinator.RenameAsync(
+			new DocumentRenameRequest(snapshot.Identity, snapshot.OnDiskStamp, own.OtherPath)
+		);
+
+		ExpectSynchronized(log, "Rename", renamed.ViewSynchronization);
+		log.Record("Rename", renamed.StoreResult.Outcome, renamed.StoreResult.Failure);
+		log.Observe(renamed.StoreResult.Snapshot);
+
+		Expect(
+			log,
+			renamed.StoreResult.Outcome == DocumentRenameOutcome.Renamed,
+			$"The rename of {own.Path} ended {renamed.StoreResult.Outcome}."
+		);
+
+		own.SwapPath();
+		Expect(log, own.View.DocumentId == own.Path, $"The view follows the document to '{own.View.DocumentId}', not to '{own.Path}'.");
+	}
+
+	private static async Task DeleteOwnAsync(DocumentViewCoordinator coordinator, RecordingSoakLog log, SoakOwnDocument own, DocumentSnapshot snapshot)
+	{
+		if (own.Disk is null)
+			return;
+
+		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> deleted = await coordinator.DeleteAsync(
+			new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp)
+		);
+
+		ExpectSynchronized(log, "Delete", deleted.ViewSynchronization);
+
+		if (deleted.StoreResult is { } delete)
+		{
+			log.Record("Delete", delete.Outcome, delete.Failure);
+			log.Observe(delete.Snapshot);
+			Expect(log, delete.Outcome == DocumentDeleteOutcome.Deleted, $"The delete of {own.Path} ended {delete.Outcome}.");
+		}
+
+		own.Attached = false;
+		own.Tracked = false;
+		own.Disk = null;
+		own.Logical = string.Empty;
+
+		Expect(log, own.View.DocumentId is null, $"The view of {own.Path} is still attached to '{own.View.DocumentId}' after the delete.");
+	}
+
+	private static async Task DetachOwnAsync(CoordinatorTestHost fixture, RecordingSoakLog log, SoakOwnDocument own)
+	{
+		fixture.Coordinator.DetachView(own.View);
+
+		// A detach unsubscribes the view and leaves it bound to its document, so the host closes it on the dispatcher thread.
+		await fixture.Dispatcher.InvokeAsync(own.View.Close);
+		own.Attached = false;
+		Expect(log, own.View.ApplySubscriberCount == 0, $"The view of {own.Path} is still subscribed after the detach.");
 	}
 
 	/// <summary>
@@ -288,6 +318,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			log.Record("OpenWithView", opened.Outcome, opened.Failure);
 			log.Observe(opened.Snapshot);
 			Remember(remembered, path, opened.Snapshot);
+
 			return;
 		}
 

@@ -13,6 +13,9 @@ internal sealed record ReplaceRangeArguments(
 	[property: Description("The length of the range. 0 inserts the text at the offset.")] int Length,
 	[property: Description("The text that takes the place of the range. Empty deletes the range.")] string Text,
 	[property: Description("The full path of an open document. Omit it to change the active document.")] string? Path = null,
-	[property: Description("The version from document.read. The command is refused when the document has changed since, because the offsets would then point at other text.")]
+
+	[property: Description(
+		"The version from document.read. The command is refused when the document has changed since, because the offsets would then point at other text."
+	)]
 		long? ExpectedVersion = null
 );

@@ -2,8 +2,8 @@ namespace Nickelony.Toolkit.AsyncCoordination.Tests;
 
 /// <summary>
 /// Pins the callback containment: a throwing callback is reported and reported as not applied, the helper contains every exception
-/// including a cancellation, a fallback value replaces the result of a callback that threw, and the cancellation of a source reports the
-/// callbacks that threw without ending the cancellation.
+/// including a cancellation, a fallback value replaces the result of a callback that threw, and the cancellation of a source reports the callbacks
+/// that threw without ending the cancellation.
 /// </summary>
 [TestClass]
 public sealed class CallbackContainmentTests
@@ -120,7 +120,9 @@ public sealed class CallbackContainmentTests
 	public void TryCancel_ThrowingCallback_ReportsItCancelsAndStillRunsTheOtherCallbacks()
 	{
 		using var source = new CancellationTokenSource();
+
 		var failure = new InvalidOperationException("host failure");
+
 		Exception? reported = null;
 		bool otherCallbackRan = false;
 

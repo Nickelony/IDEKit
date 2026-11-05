@@ -4,12 +4,12 @@ using Nickelony.Toolkit.QuickPick;
 namespace Nickelony.Toolkit.QuickPick.Files.Tests;
 
 /// <summary>
-/// Covers a host that takes the file list and no CodeKit package: the provider lists and opens a real file through the
-/// quick-pick contract, and no assembly of the process belongs to a CodeKit package.
+/// Covers a host that takes the file list and no CodeKit package: the provider lists and opens a real file through the quick-pick contract,
+/// and no assembly of the process belongs to a CodeKit package.
 /// </summary>
 /// <remarks>
-/// This project references no CodeKit package, which <c>ProjectReferenceGuardTests</c> keeps, so a CodeKit assembly in the
-/// process means that the file list reached one.
+/// This project references no CodeKit package, which <c>ProjectReferenceGuardTests</c> keeps, so a CodeKit assembly in the process means
+/// that the file list reached one.
 /// </remarks>
 [TestClass]
 public sealed class FileQuickPickHostTests
@@ -28,6 +28,7 @@ public sealed class FileQuickPickHostTests
 		using var provider = new FileQuickPickProvider(
 			[folder.Path],
 			LocalPathComparisonPolicy.ForCurrentPlatform,
+
 			openFileAsync: (request, _) =>
 			{
 				opened.Add(request.DocumentId);

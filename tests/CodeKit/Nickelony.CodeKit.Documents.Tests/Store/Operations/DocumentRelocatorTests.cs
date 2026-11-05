@@ -121,8 +121,7 @@ public sealed class DocumentRelocatorTests
 		host.Edit(document, "changed");
 		host.FileSystem.OnCaptureStamp = (path, _) => Task.FromResult(path == PathOf("a.txt") ? s_stampA : FileStamp.Missing);
 
-		host.FileSystem.OnWrite = (_, _, _, _) =>
-			Task.FromResult(new FileReplacementResult(FileReplacementOutcome.Replaced, s_stampB));
+		host.FileSystem.OnWrite = (_, _, _, _) => Task.FromResult(new FileReplacementResult(FileReplacementOutcome.Replaced, s_stampB));
 
 		DocumentSaveAsResult result = await host
 			.Relocator.SaveAsAsync(

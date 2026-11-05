@@ -98,7 +98,6 @@ public sealed class CommandDescriptorSchemaTests
 	public void ParameterSchema_TakesTheDescriptionOfTheRecord()
 	{
 		JsonElement schema = Describe<TestCommands.EveryShapeArguments>().ParameterSchema;
-
 		Assert.AreEqual("Every kind of member the schema covers.", schema.GetProperty("description").GetString());
 	}
 
@@ -166,23 +165,20 @@ public sealed class CommandDescriptorSchemaTests
 	public void ParameterSchema_OfACommandWithNoArguments_IsAnObjectWithNoMembers()
 	{
 		CommandDescriptor withResult = TestCommands.Parameterless("view.reset", (_, _) => Task.FromResult(1));
-		CommandDescriptor withoutResult = CommandDescriptor.CreateWithoutResult("window.show", CommandKind.Interactive, (_, _) => Task.CompletedTask);
+		var withoutResult = CommandDescriptor.CreateWithoutResult("window.show", CommandKind.Interactive, (_, _) => Task.CompletedTask);
 
 		Assert.AreEqual(EmptyObjectSchema, withResult.ParameterSchema.GetRawText());
 		Assert.AreEqual(EmptyObjectSchema, withoutResult.ParameterSchema.GetRawText());
 	}
 
 	[TestMethod]
-	public void ParameterSchema_OfARecordWithNoMembers_IsAnObjectWithNoMembers()
-	{
+	public void ParameterSchema_OfARecordWithNoMembers_IsAnObjectWithNoMembers() =>
 		Assert.AreEqual(EmptyObjectSchema, Describe<NothingToSay>().ParameterSchema.GetRawText());
-	}
 
 	[TestMethod]
 	public void ParameterSchema_OfAPreset_IsAnObjectWithNoMembers()
 	{
-		CommandDescriptor preset = CommandDescriptor.Preset("rooms.rotateClockwise", TestCommands.Rotate(() => []), new TestCommands.RotateRoomsArguments(-1));
-
+		var preset = CommandDescriptor.Preset("rooms.rotateClockwise", TestCommands.Rotate(() => []), new TestCommands.RotateRoomsArguments(-1));
 		Assert.AreEqual(EmptyObjectSchema, preset.ParameterSchema.GetRawText());
 	}
 
@@ -190,15 +186,13 @@ public sealed class CommandDescriptorSchemaTests
 	public void ParameterSchema_SurvivesWithTitleAndWithCategory()
 	{
 		CommandDescriptor rotate = TestCommands.Rotate(() => []);
-
 		Assert.AreEqual(rotate.ParameterSchema.GetRawText(), rotate.WithTitle("Rotate").WithCategory("Rooms").ParameterSchema.GetRawText());
 	}
-
 
 	[TestMethod]
 	public async Task ParameterSchema_NamesExactlyTheMembersTheBinderAccepts()
 	{
-		CommandDescriptor descriptor = CommandDescriptor.Create<TestCommands.EveryShapeArguments, int>(
+		var descriptor = CommandDescriptor.Create<TestCommands.EveryShapeArguments, int>(
 			"test.every",
 			CommandKind.Query,
 			(_, _, _) => Task.FromResult(0)

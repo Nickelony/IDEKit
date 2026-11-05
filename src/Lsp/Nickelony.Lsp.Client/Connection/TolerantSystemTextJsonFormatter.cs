@@ -53,6 +53,7 @@ internal sealed class TolerantSystemTextJsonFormatter : SystemTextJsonFormatter,
 
 		message.Remove("params");
 		rewritten = encoding.GetBytes(message.ToJsonString());
+
 		return true;
 	}
 }

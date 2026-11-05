@@ -19,7 +19,9 @@ internal static class BindingClaimRules
 	/// <param name="claims">The claims collected so far.</param>
 	/// <param name="candidate">The claim under test, carrying its context token and chord.</param>
 	/// <param name="conflictingClaim">Receives the co-active claim when the method returns <see langword="true"/>.</param>
-	/// <param name="conflictingOwner">Receives the id of the command that owns the co-active claim when the method returns <see langword="true"/>.</param>
+	/// <param name="conflictingOwner">
+	/// Receives the id of the command that owns the co-active claim when the method returns <see langword="true"/>.
+	/// </param>
 	/// <returns><see langword="true"/> when a co-active claim already exists; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
 	/// The owner is returned so a map build can describe the shadowed catalog default.
@@ -37,6 +39,7 @@ internal static class BindingClaimRules
 		{
 			conflictingClaim = alwaysClaim;
 			conflictingOwner = alwaysOwner;
+
 			return true;
 		}
 
@@ -51,11 +54,13 @@ internal static class BindingClaimRules
 			{
 				conflictingClaim = scopedClaim;
 				conflictingOwner = scopedOwner;
+
 				return true;
 			}
 
 			conflictingClaim = default;
 			conflictingOwner = default;
+
 			return false;
 		}
 
@@ -65,12 +70,14 @@ internal static class BindingClaimRules
 			{
 				conflictingClaim = claim.Key;
 				conflictingOwner = claim.Value;
+
 				return true;
 			}
 		}
 
 		conflictingClaim = default;
 		conflictingOwner = default;
+
 		return false;
 	}
 

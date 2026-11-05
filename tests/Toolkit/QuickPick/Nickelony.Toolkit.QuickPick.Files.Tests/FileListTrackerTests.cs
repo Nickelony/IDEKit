@@ -5,8 +5,8 @@ using Nickelony.Toolkit.QuickPick;
 namespace Nickelony.Toolkit.QuickPick.Files.Tests;
 
 /// <summary>
-/// Covers the list of files below the root folders: the first walk, the exclusions, the bound, the changes a watcher reports,
-/// the reports that arrive during a walk, the recovery of a failed watcher, and the thread the walk runs on.
+/// Covers the list of files below the root folders: the first walk, the exclusions, the bound, the changes a watcher reports, the reports that arrive
+/// during a walk, the recovery of a failed watcher, and the thread the walk runs on.
 /// </summary>
 [TestClass]
 public sealed class FileListTrackerTests
@@ -212,7 +212,7 @@ public sealed class FileListTrackerTests
 		// The tracker asks the resolver only under a policy that ignores case. Under a policy that compares by case it lists the reported path as it
 		// is, and the assertion below then pins that spelling, so the test holds on both policies and exercises the resolver on the first.
 		using var host = new FileListTestHost();
-		using TemporaryDirectory root = TemporaryDirectory.CreateCaseSensitive("quickpick-spelling-");
+		using var root = TemporaryDirectory.CreateCaseSensitive("quickpick-spelling-");
 
 		FileListTracker tracker = host.CreateTracker(roots: [root.Path]);
 
@@ -722,6 +722,7 @@ public sealed class FileListTrackerTests
 		Assert.IsFalse(await TestPolling.ForConditionAsync(() => host.Watchers.CreationsFor(host.Root).Count > 1, TestPolling.AbsenceWindow));
 
 		host.Clock.Advance(RootFolderWatchSupervisor.RetryInterval);
+
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 		await TestPolling.UntilAsync(() => tracker.WalkCount == 2, s_wait);
 
@@ -833,6 +834,7 @@ public sealed class FileListTrackerTests
 		Assert.HasCount(1, host.Watchers.CreationsFor(host.Root));
 
 		host.Clock.Advance(RootFolderWatchSupervisor.RetryInterval);
+
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 		await TestPolling.UntilAsync(() => host.Watchers.CreationsFor(host.Root).Count == 2, s_wait);
 
@@ -849,9 +851,7 @@ public sealed class FileListTrackerTests
 		File.WriteAllText(Path.Combine(second.Path, "ok.txt"), "text");
 
 		host.Enumerator = (directory, root, filter, token) =>
-			root == host.Root
-				? throw new InvalidOperationException("walk")
-				: FileWalker.List(directory, root, filter, cancellationToken: token);
+			root == host.Root ? throw new InvalidOperationException("walk") : FileWalker.List(directory, root, filter, cancellationToken: token);
 
 		FileListTracker tracker = host.CreateTracker([host.Root, second.Path]);
 

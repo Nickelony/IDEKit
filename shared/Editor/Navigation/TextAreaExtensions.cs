@@ -1,6 +1,6 @@
-using Nickelony.CodeKit.Text.Identifiers;
 using Nickelony.CodeKit.Editor.Navigation;
 using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Identifiers;
 #if AVALONIAEDIT
 using Avalonia;
 using AvaloniaEdit;
@@ -17,7 +17,7 @@ using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Text;
 using System.Windows;
 using PointOrigin = System.Windows.UIElement;
-#endif
+#endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
 
@@ -299,6 +299,7 @@ public static class TextAreaExtensions
 		// assignment must land inside it, and the editor validates that relationship asynchronously.
 		textArea.Selection = Selection.Create(textArea, plan.Selection.Offset, plan.Selection.EndOffset);
 		textArea.Caret.Offset = plan.CaretOffset;
+
 		ScrollToLine(textArea, plan.ScrollLine ?? document.GetLineByOffset(plan.Selection.Offset).LineNumber);
 	}
 

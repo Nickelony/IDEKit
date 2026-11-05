@@ -106,7 +106,7 @@ public sealed class RenameProviderTests
 		string unnormalizedPath = Path.Combine(TestPaths.Root, "Scripts", "..", "Scripts", "a.lua");
 
 		ProviderContext context = TestProviderContext.Create(client: null);
-		context.Documents.Synchronize(path, Document, leases: DocumentLeaseKinds.Open, hostVersion: 12);
+		context.Documents.Synchronize(filePath: path, content: Document, leases: DocumentLeaseKinds.Open, hostVersion: 12);
 
 		var pipeline = new RecordingDocumentRequestPipeline
 		{

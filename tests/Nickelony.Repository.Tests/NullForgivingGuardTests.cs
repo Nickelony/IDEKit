@@ -9,8 +9,8 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// The null-forgiving operator marks an invariant that is proven but out of the compiler's reach, so each use in product code is listed with the
-/// invariant it relies on, and a new use reaches a reviewer as a decision.
+/// The null-forgiving operator marks an invariant that is proven but out of the compiler's reach, so each use in product code is listed
+/// with the invariant it relies on, and a new use reaches a reviewer as a decision.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -135,7 +135,7 @@ public sealed class NullForgivingGuardTests
 		),
 
 		(
-			"src/Toolkit/Commands/Nickelony.Toolkit.Commands/CommandRunState.cs: CommandRunState.FinishAsync: _result!",
+			"src/Toolkit/Commands/Nickelony.Toolkit.Commands/CommandRunState.cs: CommandRunState.FinishAsync: Result!",
 			"PublishOnce stores the result before FinishAsync returns it."
 		),
 
@@ -238,7 +238,10 @@ public sealed class NullForgivingGuardTests
 		if (operand.Length > MaxOperandCharacters)
 			operand = operand[..MaxOperandCharacters] + "...";
 
-		MemberDeclarationSyntax? member = site.Ancestors().OfType<MemberDeclarationSyntax>().FirstOrDefault(candidate => candidate is not BaseTypeDeclarationSyntax);
+		MemberDeclarationSyntax? member = site.Ancestors()
+			.OfType<MemberDeclarationSyntax>()
+			.FirstOrDefault(candidate => candidate is not BaseTypeDeclarationSyntax);
+
 		BaseTypeDeclarationSyntax? type = site.Ancestors().OfType<BaseTypeDeclarationSyntax>().FirstOrDefault();
 
 		return $"{path}: {(type is null ? "?" : ProductSyntax.NameOf(type))}.{MemberName(member)}: {operand}!";

@@ -30,7 +30,9 @@ public sealed record OpenTabDescriptor
 	/// <summary>The text of the tab, which a mode that lists tabs shows as the label.</summary>
 	public string Title { get; }
 
-	/// <summary>The identity of the document the tab shows: the fully qualified local path of its file, or an id of the host that is no path.</summary>
+	/// <summary>
+	/// The identity of the document the tab shows: the fully qualified local path of its file, or an id of the host that is no path.
+	/// </summary>
 	/// <remarks>
 	/// The folder that a list shows comes from it, so a document without a file shows none.
 	/// </remarks>

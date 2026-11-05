@@ -37,8 +37,8 @@ public sealed class DocumentViewCoordinatorDirectoryResult<TStoreResult> : Docum
 	/// <summary>Creates the result of an operation that reached the document store.</summary>
 	/// <param name="storeResult">The store result.</param>
 	/// <param name="viewSynchronization">
-	/// The view-synchronization outcome, which is never <see cref="DocumentViewSynchronizationOutcome.Blocked"/> for an operation
-	/// that reached the store.
+	/// The view-synchronization outcome, which is never <see cref="DocumentViewSynchronizationOutcome.Blocked"/> for an operation that reached
+	/// the store.
 	/// </param>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="viewSynchronization"/> reports <see cref="DocumentViewSynchronizationOutcome.Blocked"/>.

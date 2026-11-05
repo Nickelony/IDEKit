@@ -1,10 +1,10 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
-using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
-using Nickelony.CodeKit.LanguageFeatures.Hover;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
 
@@ -149,6 +149,7 @@ public sealed partial class HoverController : IDisposable
 				// "pointer left" result is applied, and the host hides its popup.
 				SupersedePendingRequest();
 				_showHover(null, null, null);
+
 				return;
 			}
 
@@ -160,6 +161,7 @@ public sealed partial class HoverController : IDisposable
 				// in-flight request must not publish its result after the fact.
 				SupersedePendingRequest();
 				ShowDiagnosticFallback(decision, hoveredOffset.Value);
+
 				return;
 			}
 
@@ -171,6 +173,7 @@ public sealed partial class HoverController : IDisposable
 			{
 				SupersedePendingRequest();
 				ShowDiagnosticFallback(decision, decision.RequestOffset);
+
 				return;
 			}
 

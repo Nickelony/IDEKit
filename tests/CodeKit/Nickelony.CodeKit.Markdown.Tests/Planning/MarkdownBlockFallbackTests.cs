@@ -41,8 +41,18 @@ public sealed class MarkdownBlockFallbackTests
 	}
 
 	[TestMethod]
-	public void Emit_EmitFailsWithoutALogger_StillEmitsTheFallback() =>
-		Assert.AreEqual("p:text", EmitBlock("text", plan => plan is MarkdownParagraphPlan { SourceText: "text" } ? throw new InvalidOperationException() : EmitText(plan), null));
+	public void Emit_EmitFailsWithoutALogger_StillEmitsTheFallback()
+	{
+		Assert.AreEqual(
+			"p:text",
+
+			EmitBlock(
+				"text",
+				plan => plan is MarkdownParagraphPlan { SourceText: "text" } ? throw new InvalidOperationException() : EmitText(plan),
+				null
+			)
+		);
+	}
 
 	[TestMethod]
 	public void Emit_FallbackKeepsTheSpacingTheFailedPlanSuppressed()
@@ -52,8 +62,9 @@ public sealed class MarkdownBlockFallbackTests
 
 		MarkdownBlockFallback.Emit<string>(
 			plan,
-			MarkdownRenderTheme.Default,
-			MarkdownRenderOptions.Default,
+			theme: MarkdownRenderTheme.Default,
+			options: MarkdownRenderOptions.Default,
+
 			emit: current =>
 			{
 				emitted.Add(current);
@@ -76,8 +87,8 @@ public sealed class MarkdownBlockFallbackTests
 		Assert.ThrowsExactly<InvalidOperationException>(() =>
 			MarkdownBlockFallback.Emit<string>(
 				plan,
-				MarkdownRenderTheme.Default,
-				new MarkdownRenderOptions { Logger = logger },
+				theme: MarkdownRenderTheme.Default,
+				options: new MarkdownRenderOptions { Logger = logger },
 				emit: _ => throw new InvalidOperationException()
 			)
 		);
@@ -106,20 +117,31 @@ public sealed class MarkdownBlockFallbackTests
 		);
 	}
 
-	private static MarkdownBlockPlan PlanOf(string markdown) =>
-		MarkdownRenderPlanner
+	private static MarkdownBlockPlan PlanOf(string markdown)
+	{
+		return MarkdownRenderPlanner
 			.Plan(
 				MarkdownDocumentModelBuilder.Build(markdown, MarkdownRenderOptions.Default.SupportedHyperlinkSchemes),
 				MarkdownRenderTheme.Default,
 				MarkdownRenderOptions.Default
 			)
 			.Single();
+	}
 
-	private static string EmitText(MarkdownBlockPlan plan) =>
-		plan is MarkdownParagraphPlan paragraph
+	private static string EmitText(MarkdownBlockPlan plan)
+	{
+		return plan is MarkdownParagraphPlan paragraph
 			? "p:" + string.Concat(paragraph.Inlines.Select(inline => inline is MarkdownTextPlan text ? text.Text : "|"))
 			: "other";
+	}
 
-	private static string EmitBlock(string markdown, Func<MarkdownBlockPlan, string> emit, MarkdownRenderOptions? options) =>
-		MarkdownBlockFallback.Emit(PlanOf(markdown), MarkdownRenderTheme.Default, options ?? MarkdownRenderOptions.Default, emit);
+	private static string EmitBlock(string markdown, Func<MarkdownBlockPlan, string> emit, MarkdownRenderOptions? options)
+	{
+		return MarkdownBlockFallback.Emit(
+			plan: PlanOf(markdown),
+			theme: MarkdownRenderTheme.Default,
+			options: options ?? MarkdownRenderOptions.Default,
+			emit
+		);
+	}
 }

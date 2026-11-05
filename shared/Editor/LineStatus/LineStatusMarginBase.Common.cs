@@ -78,7 +78,6 @@ public abstract partial class LineStatusMarginBase
 	protected double GetEffectiveMarginWidth()
 	{
 		double arrangedWidth = GetArrangedWidth();
-
 		return arrangedWidth > 0.0 ? arrangedWidth : MarginWidth * GetFontScale();
 	}
 

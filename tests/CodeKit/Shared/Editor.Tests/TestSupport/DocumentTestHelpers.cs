@@ -12,7 +12,7 @@ using ICSharpCode.AvalonEdit.Editing;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>Provides document-position and viewport helpers shared by the editor test classes.</summary>
 internal static class DocumentTestHelpers

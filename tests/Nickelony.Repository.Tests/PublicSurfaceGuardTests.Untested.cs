@@ -13,16 +13,33 @@ public sealed partial class PublicSurfaceGuardTests
 		("CodeKit.Editor.Wpf: IDocumentFormatterService", "The contract of DocumentFormatterService, whose suites drive the implementation."),
 		("Toolkit.KeyBindings: IKeyBindingService", "The contract of KeyBindingService, whose suites drive the implementation."),
 		("CodeKit.Text: ITextEditVersionSource", "The read half of ITextEditVersionTarget, which TextEditTargetVersionContractTests pins."),
-		("CodeKit.Markdown: MarkdownInlinePlan", "The base of the inline plans, which the planner suites read through the derived plan that each case produces."),
+
+		(
+			"CodeKit.Markdown: MarkdownInlinePlan",
+			"The base of the inline plans, which the planner suites read through the derived plan that each case produces."
+		),
+
 		("CodeKit.Markdown: MarkdownListItemPlan", "An item of a list plan, which the planner suites read through the list plan that holds it."),
 		("CodeKit.Markdown: MarkdownTableRowPlan", "A row of a table plan, which the planner suites read through the table plan that holds it."),
-		("Lsp.Protocol: CompletionProviderCapability", "A member of ServerCapabilities, read by ServerCapabilitiesTests through the capabilities that a server answers."),
+
+		(
+			"Lsp.Protocol: CompletionProviderCapability",
+			"A member of ServerCapabilities, read by ServerCapabilitiesTests through the capabilities that a server answers."
+		),
+
 		(
 			"Lsp.Protocol: ExecuteCommandProviderCapability",
 			"A member of ServerCapabilities, read by NegotiatedServerCapabilitiesConversionTests through the capabilities that a server answers."
 		),
 
-		("Lsp.Protocol: SignatureHelpProviderCapability", "A member of ServerCapabilities, read by ServerCapabilitiesTests through the capabilities that a server answers."),
-		("Lsp.Protocol: SemanticTokensLegendPayload", "A part of the semantic-tokens capability, read by ServerCapabilitiesTests through the capabilities that a server answers.")
+		(
+			"Lsp.Protocol: SignatureHelpProviderCapability",
+			"A member of ServerCapabilities, read by ServerCapabilitiesTests through the capabilities that a server answers."
+		),
+
+		(
+			"Lsp.Protocol: SemanticTokensLegendPayload",
+			"A part of the semantic-tokens capability, read by ServerCapabilitiesTests through the capabilities that a server answers."
+		)
 	);
 }

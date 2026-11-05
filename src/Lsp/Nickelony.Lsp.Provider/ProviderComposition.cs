@@ -8,9 +8,9 @@ namespace Nickelony.Lsp.Provider;
 /// contracts that are attached once the composition has built them, because the lifecycle is built before its participants.
 /// </para>
 /// <para>
-/// A feature reads no field of the provider: it receives the <see cref="Context"/>, so the same wiring serves a collaborator test that builds
-/// the context by hand. A feature provider takes the request pipeline, then the context when it reads the options, the logger or the tracked
-/// documents, then the runner when it sends a request of its own.
+/// A feature reads no field of the provider: it receives the <see cref="Context"/>, so the same wiring serves
+/// a collaborator test that builds the context by hand. A feature provider takes the request pipeline, then the context when it reads the options,
+/// the logger or the tracked documents, then the runner when it sends a request of its own.
 /// </para>
 /// </remarks>
 internal sealed class ProviderComposition
@@ -124,7 +124,6 @@ internal sealed class ProviderComposition
 			Synchronized: (document, kind) =>
 			{
 				Refreshes.Refresh(document, kind);
-
 				testHooks.DocumentSynchronizedObserver?.Invoke(document);
 			},
 
@@ -156,7 +155,16 @@ internal sealed class ProviderComposition
 		var replay = new DocumentRestartReplayRunner(Context, Scheduler, notificationSender, signals);
 
 		Synchronizer = new MirroredDocumentSynchronizer(
-			new MirroredDocumentSynchronizerContext(Provider: Context, Scheduler, pendingCloses, Lifecycle, notificationSender, Closer, signals, renamer)
+			new MirroredDocumentSynchronizerContext(
+				Provider: Context,
+				Scheduler,
+				pendingCloses,
+				Lifecycle,
+				notificationSender,
+				Closer,
+				signals,
+				renamer
+			)
 		);
 
 		var releaseRunner = new DocumentRequestReleaseRunner(Context, Scheduler, pendingCloses, Closer, testHooks);
@@ -183,7 +191,7 @@ internal sealed class ProviderComposition
 		);
 
 		var workspaceOwner = new WorkspaceChangeOwnerContext(
-			Client: client,
+			client,
 			Disposal,
 			EnsureConnectionStartedAsync: Lifecycle.EnsureConnectionStartedAsync,
 			MarkConnectionUnhealthy: Lifecycle.MarkConnectionUnhealthy,

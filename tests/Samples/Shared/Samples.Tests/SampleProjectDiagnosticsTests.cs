@@ -1,8 +1,8 @@
 using System.IO;
-using Nickelony.CodeKit.Text.Diagnostics;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Diagnostics;
 
 #if AVALONIAEDIT
 namespace Nickelony.Samples.Avalonia.Tests;

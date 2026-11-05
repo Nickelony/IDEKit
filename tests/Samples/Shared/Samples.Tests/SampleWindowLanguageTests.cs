@@ -30,8 +30,10 @@ public sealed class SampleWindowLanguageTests
 				Assert.IsNotNull(completion);
 
 				const string before = "local name = pri";
+
 				pane.Editor.Text = before;
 				pane.Editor.CaretOffset = before.Length;
+
 				pane.Editor.TextArea.PerformTextInput("n");
 
 				// The letter schedules a request after the input applied, and its answer, which `print` matches, opens the list: the end state
@@ -94,6 +96,7 @@ public sealed class SampleWindowLanguageTests
 				Assert.AreEqual("Lua: language server", workbench.Servers.LuaFeaturesDescription);
 
 				await workbench.Servers.UseLuaServerAsync(null);
+
 				workbench.LuaPane().Editor.Text = "pri";
 				workbench.LuaPane().Editor.CaretOffset = 3;
 

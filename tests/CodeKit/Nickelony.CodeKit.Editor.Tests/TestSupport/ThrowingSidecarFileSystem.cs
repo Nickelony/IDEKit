@@ -11,8 +11,8 @@ internal sealed class ThrowingSidecarFileSystem : ISidecarFileSystem
 	private readonly ISidecarFileSystem _inner = SidecarFileSystem.Default;
 
 	/// <summary>
-	/// The outcome that <see cref="WriteAllText"/> reports without writing, with an <see cref="IOException"/> that carries
-	/// <see cref="WriteFailureMessage"/>; <see langword="null"/> writes normally.
+	/// The outcome that <see cref="WriteAllText"/> reports without writing, with an <see cref="IOException"/>
+	/// that carries <see cref="WriteFailureMessage"/>; <see langword="null"/> writes normally.
 	/// </summary>
 	internal AtomicWriteOutcome? WriteOutcome { get; set; }
 
@@ -36,12 +36,14 @@ internal sealed class ThrowingSidecarFileSystem : ISidecarFileSystem
 	{
 		Operations.Add(nameof(WriteAllText));
 
-		return WriteOutcome is { } outcome ? new AtomicWriteResult(outcome, new IOException(WriteFailureMessage)) : _inner.WriteAllText(path, contents);
+		return WriteOutcome is { } outcome
+			? new AtomicWriteResult(outcome, new IOException(WriteFailureMessage))
+			: _inner.WriteAllText(path, contents);
 	}
 
 	/// <summary>
-	/// The message of the <see cref="IOException"/> that <see cref="Delete"/> throws instead of deleting the file; <see langword="null"/> deletes
-	/// normally.
+	/// The message of the <see cref="IOException"/> that <see cref="Delete"/> throws instead of deleting the file;
+	/// <see langword="null"/> deletes normally.
 	/// </summary>
 	internal string? DeleteFailureMessage { get; set; }
 
@@ -56,8 +58,7 @@ internal sealed class ThrowingSidecarFileSystem : ISidecarFileSystem
 	}
 
 	/// <summary>
-	/// The message of the <see cref="IOException"/> that <see cref="Move"/> throws instead of moving the file; <see langword="null"/> moves
-	/// normally.
+	/// The message of the <see cref="IOException"/> that <see cref="Move"/> throws instead of moving the file; <see langword="null"/> moves normally.
 	/// </summary>
 	internal string? MoveFailureMessage { get; set; }
 

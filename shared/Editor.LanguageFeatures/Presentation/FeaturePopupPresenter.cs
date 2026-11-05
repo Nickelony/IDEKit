@@ -19,7 +19,7 @@ using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
 using Brush = System.Windows.Media.Brush;
 using PopupContent = System.Windows.UIElement;
-#endif
+#endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
 
@@ -133,6 +133,7 @@ internal sealed class FeaturePopupPresenter : IDisposable
 
 		_frame.Child = content;
 		_anchor = document.CreateAnchor(Math.Clamp(anchorOffset, 0, document.TextLength));
+
 		PopupSeam.SetAnchor(Popup, AnchorBelow(document, _anchor.Offset));
 
 		if (IsOpen)
@@ -146,12 +147,14 @@ internal sealed class FeaturePopupPresenter : IDisposable
 		{
 			_frame.Child = null;
 			_anchor = null;
+
 			return false;
 		}
 
 		IsOpen = true;
 		_closing = PopupSeam.SubscribeClosing(_textArea, CloseOnItsOwn);
 		_document = document;
+
 		_textArea.DocumentChanged += HandleDocumentReplaced;
 		_textArea.TextView.ScrollOffsetChanged += HandleScrolled;
 
@@ -187,6 +190,7 @@ internal sealed class FeaturePopupPresenter : IDisposable
 		IsOpen = false;
 		_closing?.Dispose();
 		_closing = null;
+
 		_textArea.DocumentChanged -= HandleDocumentReplaced;
 		_textArea.TextView.ScrollOffsetChanged -= HandleScrolled;
 

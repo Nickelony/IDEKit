@@ -1,5 +1,5 @@
-using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 
 namespace Nickelony.CodeKit.Documents.Views;
 
@@ -11,11 +11,7 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// <see cref="OldDocumentId"/> identifies the view's document before a rename or directory move;
 /// <see cref="Snapshot"/> carries the new path, content, version, and preserved document key.
 /// </remarks>
-public sealed record DocumentViewIdentityChange(
-	DocumentKey OldDocumentKey,
-	string OldDocumentId,
-	DocumentSnapshot Snapshot
-);
+public sealed record DocumentViewIdentityChange(DocumentKey OldDocumentKey, string OldDocumentId, DocumentSnapshot Snapshot);
 
 /// <summary>Contains the outcome of updating a view's document identity.</summary>
 /// <param name="Outcome">The identity update outcome.</param>

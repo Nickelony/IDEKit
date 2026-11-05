@@ -10,6 +10,5 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 public sealed class TextRunStyleApplierTests : TextRunStyleApplierTestsBase
 {
 	protected override string GetFontFamilyName(FontFamily fontFamily) => fontFamily.Name;
-
 	protected override Typeface CreateNamedTypeface(string fontFamilyName) => new(new FontFamily(fontFamilyName));
 }

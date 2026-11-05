@@ -40,9 +40,9 @@ internal sealed class ServerMessageRouter
 
 		ServerMessageDispatcher = new ServerMessageDispatcher(
 			canAcceptServerMessagesForGeneration,
-			subscribers.InvokeSemanticTokensRefreshRequested,
-			subscribers.InvokeDiagnosticRefreshRequested,
-			subscribers.InvokeDiagnosticsPublished,
+			invokeSemanticTokensRefreshRequested: subscribers.InvokeSemanticTokensRefreshRequested,
+			invokeDiagnosticRefreshRequested: subscribers.InvokeDiagnosticRefreshRequested,
+			invokeDiagnosticsPublished: subscribers.InvokeDiagnosticsPublished,
 			documentKeyComparer,
 			lifetimeToken
 		);
@@ -79,14 +79,11 @@ internal sealed class ServerMessageRouter
 
 	/// <summary>Whether the router has delivered every queued payload: both loops are idle and every subscription has finished draining.</summary>
 	/// <remarks>
-	/// The diagnostics coalescer is read before the server-message dispatcher and the subscribers, because a payload moves
-	/// from the first to the second to the third: reading in the opposite order could miss a payload that moves between two reads.
-	/// It is an internal state property that tests read to wait for quiescence; production code never branches on it.
+	/// The diagnostics coalescer is read before the server-message dispatcher and the subscribers, because a payload moves from the first
+	/// to the second to the third: reading in the opposite order could miss a payload that moves between two reads. It is an internal state property
+	/// that tests read to wait for quiescence; production code never branches on it.
 	/// </remarks>
-	internal bool IsDrained =>
-		DiagnosticsCoalescer.IsIdle
-		&& ServerMessageDispatcher.IsIdle
-		&& _subscribers.IsIdle;
+	internal bool IsDrained => DiagnosticsCoalescer.IsIdle && ServerMessageDispatcher.IsIdle && _subscribers.IsIdle;
 
 	/// <summary>Queues a diagnostics payload for later publication on the diagnostics coalescer.</summary>
 	/// <param name="connectionGeneration">The connection generation that published the diagnostics.</param>

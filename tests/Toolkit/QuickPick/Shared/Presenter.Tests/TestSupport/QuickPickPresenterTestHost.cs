@@ -36,6 +36,7 @@ internal sealed class QuickPickPresenterTestHost : IDisposable
 		Host = new Border { Height = 300.0 };
 		Other = new TextBox();
 		Window = TestHost.ShowInHostWindow(CreateContent(Host, Other));
+
 		TestWindowActivation.Activate(Window);
 
 		TestHost.EnsureUiContext();

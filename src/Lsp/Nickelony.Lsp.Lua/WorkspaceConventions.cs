@@ -27,9 +27,9 @@ internal static class WorkspaceConventions
 	/// <param name="normalizedPath">The normalized path of the changed file.</param>
 	/// <returns><see langword="true"/> when the path is a LuaLS configuration file.</returns>
 	/// <remarks>
-	/// The comparison uses the <see cref="LocalPathComparisonPolicy"/> of the current platform, whatever path comparison the host sets
-	/// on the provider options for document identity. Only the <c>.json</c> and <c>.jsonc</c> extensions are accepted, so a sidecar such as <c>.luarc.json.bak</c>
-	/// or an editor backup like <c>.luarc.json~</c> does not trigger a settings refresh.
+	/// The comparison uses the <see cref="LocalPathComparisonPolicy"/> of the current platform, whatever path comparison
+	/// the host sets on the provider options for document identity. Only the <c>.json</c> and <c>.jsonc</c> extensions are accepted, so a sidecar
+	/// such as <c>.luarc.json.bak</c> or an editor backup like <c>.luarc.json~</c> does not trigger a settings refresh.
 	/// </remarks>
 	internal static bool IsConfigurationPath(string normalizedPath)
 	{

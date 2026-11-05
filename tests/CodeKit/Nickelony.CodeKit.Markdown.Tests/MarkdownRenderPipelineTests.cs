@@ -119,27 +119,36 @@ public sealed class MarkdownRenderPipelineTests
 
 		string result = RenderContent(
 			"before\n\n```lua\nx = 1\n```\n\nafter",
-			model => string.Join(
-				"+",
-				MarkdownRenderPlanner
-					.Plan(model, MarkdownRenderTheme.Default, MarkdownRenderOptions.Default)
-					.Select(plan => MarkdownBlockFallback.Emit(
-						plan,
-						MarkdownRenderTheme.Default,
-						new MarkdownRenderOptions { Logger = logger },
-						current => current is MarkdownCodeBlockPlan ? throw new InvalidOperationException("emit failure") : EmitText(current)
-					))
-			)
+
+			model =>
+				string.Join(
+					"+",
+
+					MarkdownRenderPlanner
+						.Plan(model, MarkdownRenderTheme.Default, MarkdownRenderOptions.Default)
+						.Select(plan =>
+							MarkdownBlockFallback.Emit(
+								plan,
+								theme: MarkdownRenderTheme.Default,
+								options: new MarkdownRenderOptions { Logger = logger },
+
+								emit: current =>
+									current is MarkdownCodeBlockPlan ? throw new InvalidOperationException("emit failure") : EmitText(current)
+							)
+						)
+				)
 		);
 
 		Assert.AreEqual("viewer:p:before+p:```lua|x = 1|```+p:after", result);
 		Assert.AreEqual(2003, logger.Entries.Single().EventId.Id);
 	}
 
-	private static string EmitText(MarkdownBlockPlan plan) =>
-		plan is MarkdownParagraphPlan paragraph
+	private static string EmitText(MarkdownBlockPlan plan)
+	{
+		return plan is MarkdownParagraphPlan paragraph
 			? "p:" + string.Concat(paragraph.Inlines.Select(inline => inline is MarkdownTextPlan text ? text.Text : "|"))
 			: "other";
+	}
 
 	private static string RecordModel(List<MarkdownDocumentModel> models, MarkdownDocumentModel model)
 	{

@@ -64,16 +64,18 @@ public sealed class GoToLinePlannerTests
 	{
 		List<int> asked = [];
 
-		GoToLinePlan plan = GoToLinePlanner.Plan(
-			"-2:99",
-			lineCount: 50,
+		GoToLinePlan plan = GoToLinePlanner
+			.Plan(
+				"-2:99",
+				lineCount: 50,
 
-			getLineLength: line =>
-			{
-				asked.Add(line);
-				return 6;
-			}
-		)!.Value;
+				getLineLength: line =>
+				{
+					asked.Add(line);
+					return 6;
+				}
+			)!
+			.Value;
 
 		Assert.AreEqual(new GoToLinePlan(49, Column: 7, HasColumn: true), plan);
 		Assert.AreSequenceEqual([49], asked);

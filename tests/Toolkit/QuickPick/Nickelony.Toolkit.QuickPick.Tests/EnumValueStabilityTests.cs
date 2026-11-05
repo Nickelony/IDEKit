@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Nickelony.Toolkit.QuickPick.Tests;
 
 [TestClass]
@@ -34,7 +36,7 @@ public sealed class EnumValueStabilityTests
 			string name = member.ToString();
 
 			Assert.IsTrue(pinnedNames.Add(name), $"The {typeof(TEnum).Name} member {name} is pinned more than once.");
-			Assert.AreEqual(value, Convert.ToInt32(member), $"The value of {typeof(TEnum).Name}.{name} changed.");
+			Assert.AreEqual(value, Convert.ToInt32(member, CultureInfo.InvariantCulture), $"The value of {typeof(TEnum).Name}.{name} changed.");
 			Assert.IsTrue(pinnedValues.Add(value), $"The value {value} is used by more than one {typeof(TEnum).Name} member.");
 		}
 

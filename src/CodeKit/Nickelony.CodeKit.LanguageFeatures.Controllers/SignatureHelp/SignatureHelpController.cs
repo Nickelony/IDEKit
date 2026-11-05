@@ -1,9 +1,9 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
-using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp;
 
@@ -413,6 +413,7 @@ public sealed partial class SignatureHelpController : IDisposable
 		_signatureHelp = signatureHelp;
 		_signatureHelpOffset = offset;
 		_isVisible = true;
+
 		UpdatePresentationState();
 		return true;
 	}

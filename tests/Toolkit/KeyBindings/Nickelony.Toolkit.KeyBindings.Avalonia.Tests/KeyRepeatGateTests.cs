@@ -388,6 +388,7 @@ public sealed class KeyRepeatGateTests
 			Outside = new TextBox();
 			Scope = new StackPanel { Children = { Inside, AlsoInside } };
 			Window = new Window { Content = new StackPanel { Children = { Scope, Outside } } };
+
 			Window.Show();
 			Inside.Focus();
 			Gate = new KeyRepeatGate(Scope);

@@ -2,7 +2,9 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Toolkit.WorkspaceState.Tests;
 
-/// <summary>Covers the places a workspace's state can live in: a folder below the root, the application data of the user, and any other folder.</summary>
+/// <summary>
+/// Covers the places a workspace's state can live in: a folder below the root, the application data of the user, and any other folder.
+/// </summary>
 [TestClass]
 public sealed class WorkspaceStateStoreLocationTests
 {
@@ -12,7 +14,11 @@ public sealed class WorkspaceStateStoreLocationTests
 	[TestMethod]
 	public void CreateInWorkspace_PlacesTheStateFolderBelowTheRoot()
 	{
-		var store = WorkspaceStateStore.CreateInWorkspace(s_root + Path.DirectorySeparatorChar, ".mapeditor", LocalPathComparisonPolicy.CaseSensitive);
+		var store = WorkspaceStateStore.CreateInWorkspace(
+			s_root + Path.DirectorySeparatorChar,
+			".mapeditor",
+			LocalPathComparisonPolicy.CaseSensitive
+		);
 
 		Assert.AreEqual(s_root, store.RootFolderPath);
 		Assert.AreEqual(Path.Combine(s_root, ".mapeditor"), store.StateFolderPath);
@@ -70,7 +76,7 @@ public sealed class WorkspaceStateStoreLocationTests
 		string name = Path.GetFileName(store.StateFolderPath);
 
 		Assert.AreEqual(32, name.Length);
-		Assert.IsTrue(name.All(character => character is >= '0' and <= '9' or >= 'a' and <= 'f'), name);
+		Assert.IsTrue(name.All(character => character is (>= '0' and <= '9') or (>= 'a' and <= 'f')), name);
 		Assert.AreEqual(WorkspaceStateHash.Compute(s_root, LocalPathComparisonPolicy.CaseSensitive), name);
 	}
 
@@ -124,7 +130,11 @@ public sealed class WorkspaceStateStoreLocationTests
 	{
 		string state = Path.Combine(s_userData, "elsewhere");
 
-		var store = new WorkspaceStateStore(s_root + Path.DirectorySeparatorChar, state + Path.DirectorySeparatorChar, LocalPathComparisonPolicy.CaseSensitive);
+		var store = new WorkspaceStateStore(
+			s_root + Path.DirectorySeparatorChar,
+			state + Path.DirectorySeparatorChar,
+			LocalPathComparisonPolicy.CaseSensitive
+		);
 
 		Assert.AreEqual(s_root, store.RootFolderPath);
 		Assert.AreEqual(state, store.StateFolderPath);

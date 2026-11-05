@@ -1,5 +1,5 @@
-using Nickelony.CodeKit.Text.Editing;
 using Nickelony.CodeKit.Editor.Indentation;
+using Nickelony.CodeKit.Text.Editing;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using AvaloniaEdit.Document;

@@ -1,7 +1,7 @@
-using Nickelony.CodeKit.Text.Diffing;
 using Nickelony.CodeKit.Editor.LineStatus;
 using Nickelony.CodeKit.Editor.Notifications;
 using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Diffing;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
@@ -152,6 +152,7 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 		{
 			_trackedDocument.Changed -= HandleDocumentChanged;
 			_trackedDocument.UpdateFinished -= HandleDocumentUpdateFinished;
+
 			_trackedDocument = null;
 		}
 
@@ -197,6 +198,7 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 
 			_trackedDocument = document;
 			RebuildDocumentLines(document);
+
 			document.Changed += HandleDocumentChanged;
 			document.UpdateFinished += HandleDocumentUpdateFinished;
 
@@ -218,6 +220,7 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 	{
 		_documentLines.Clear();
 		_documentLines.AddRange(TextLineSplitter.Split(document.Text));
+
 		_syncedVersion = document.Version;
 		_isViewDirty = false;
 	}

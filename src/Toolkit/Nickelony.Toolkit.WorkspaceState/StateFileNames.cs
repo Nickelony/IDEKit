@@ -4,8 +4,9 @@ namespace Nickelony.Toolkit.WorkspaceState;
 
 /// <summary>Validates the name of a state file and the name of a state folder inside a workspace.</summary>
 /// <remarks>
-/// The check is the same on every platform, so a state folder that is copied between systems keeps names that every system can hold: a name
-/// has no path separator, no control character and none of <c>:*?"&lt;&gt;|</c>, does not end in a dot or a space, and is not <c>.</c> or <c>..</c>.
+/// The check is the same on every platform, so a state folder that is copied between systems keeps names that every system can hold:
+/// a name has no path separator, no control character and none of <c>:*?"&lt;&gt;|</c>, does not end in a dot or a space, and is not <c>.</c>
+/// or <c>..</c>.
 /// </remarks>
 internal static class StateFileNames
 {
@@ -19,8 +20,16 @@ internal static class StateFileNames
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(name, parameterName);
 
-		if (name is "." or ".." || name.EndsWith('.') || name.EndsWith(' ') || name.AsSpan().IndexOfAny(s_reservedCharacters) >= 0 || HasControlCharacter(name))
+		if (
+			name is "." or ".."
+			|| name.EndsWith('.')
+			|| name.EndsWith(' ')
+			|| name.AsSpan().IndexOfAny(s_reservedCharacters) >= 0
+			|| HasControlCharacter(name)
+		)
+		{
 			throw new ArgumentException($"'{name}' is not a usable single file or folder name.", parameterName);
+		}
 	}
 
 	/// <summary>Throws when a name cannot be the name of a state file: it is no single portable name, or it is a recovery file name.</summary>
@@ -32,7 +41,12 @@ internal static class StateFileNames
 		Validate(name, parameterName);
 
 		if (name is not null && StateFileRecovery.IsRecoveryName(name))
-			throw new ArgumentException($"'{name}' ends in '{StateFileRecovery.Suffix}', which the store reserves for the recovery copy of a file.", parameterName);
+		{
+			throw new ArgumentException(
+				$"'{name}' ends in '{StateFileRecovery.Suffix}', which the store reserves for the recovery copy of a file.",
+				parameterName
+			);
+		}
 	}
 
 	private static bool HasControlCharacter(string name)

@@ -26,6 +26,7 @@ public sealed class MarkdownHyperlinkActivatorTests
 	{
 		var logger = new RecordingLogger();
 		var options = new MarkdownRenderOptions { OpenHyperlink = _ => throw new InvalidOperationException("opener failure"), Logger = logger };
+
 		string target = "https://example.com/" + new string('a', 10 * LoggedServerText.MaxLoggedTextCharacters);
 
 		Assert.IsFalse(MarkdownHyperlinkActivator.TryOpenHyperlink(new Uri(target), options));

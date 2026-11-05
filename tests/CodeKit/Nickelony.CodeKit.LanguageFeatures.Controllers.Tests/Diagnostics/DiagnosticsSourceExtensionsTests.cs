@@ -1,7 +1,7 @@
-using Nickelony.CodeKit.Text.Diagnostics;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Diagnostics;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 

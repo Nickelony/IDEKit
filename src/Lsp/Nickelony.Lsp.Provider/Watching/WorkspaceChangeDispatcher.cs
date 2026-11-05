@@ -91,7 +91,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 				CanForwardAccessor: () => _client is not null && !_disposal.IsDisposed,
 				Disposal: _disposal,
 				EnsureConnectionStartedAsync: context.Owner.EnsureConnectionStartedAsync,
-				LogForwardingFailure: LogForwardingFailure,
+				LogForwardingFailure,
 				ReportOverflow: RequestRescanOfOwningRoots,
 				Options: context.Options
 			)

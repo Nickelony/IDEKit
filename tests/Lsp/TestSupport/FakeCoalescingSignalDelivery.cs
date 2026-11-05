@@ -1,8 +1,8 @@
 namespace Nickelony.Lsp.Testing;
 
 /// <summary>
-/// Delivers a signal the way the client does: on the thread pool, one handler call at a time, with the requests raised while a call is queued or
-/// running collapsed into one more call.
+/// Delivers a signal the way the client does: on the thread pool, one handler call at a time, with the requests raised while a call is queued
+/// or running collapsed into one more call.
 /// </summary>
 /// <param name="deliver">Calls the handlers of the signal.</param>
 /// <remarks>
@@ -19,6 +19,7 @@ internal sealed class FakeCoalescingSignalDelivery(Action deliver)
 
 	private int _raiseCount;
 	private int _deliveryCount;
+
 	private bool _pending;
 	private bool _draining;
 

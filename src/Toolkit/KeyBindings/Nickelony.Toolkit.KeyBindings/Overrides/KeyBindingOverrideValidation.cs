@@ -31,22 +31,12 @@ internal static class KeyBindingOverrideValidation
 					throw new ArgumentException($"Override entry '{entry.CommandId}' must not contain null binding entries.", parameterName);
 
 				if (binding.Strokes is null)
-				{
-					throw new ArgumentException(
-						$"A binding of override entry '{entry.CommandId}' must have a non-null stroke list.",
-						parameterName
-					);
-				}
+					throw new ArgumentException($"A binding of override entry '{entry.CommandId}' must have a non-null stroke list.", parameterName);
 
 				foreach (KeyBindingOverrideStroke stroke in binding.Strokes)
 				{
 					if (stroke is null)
-					{
-						throw new ArgumentException(
-							$"A binding of override entry '{entry.CommandId}' must not contain null strokes.",
-							parameterName
-						);
-					}
+						throw new ArgumentException($"A binding of override entry '{entry.CommandId}' must not contain null strokes.", parameterName);
 				}
 			}
 		}

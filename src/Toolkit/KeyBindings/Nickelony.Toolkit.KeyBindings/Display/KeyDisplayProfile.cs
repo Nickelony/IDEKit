@@ -11,8 +11,8 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// of the running system.
 /// </para>
 /// <para>
-/// A default instance carries the canonical neutral labels (<c>Control</c>, <c>Meta</c>, <c>NumPad </c>), and a preset is adjusted with the
-/// <c>with</c>-configuration idiom, for example <c>KeyDisplayProfile.Windows with { MetaLabel = "Cmd" }</c>. Equality compares every member,
+/// A default instance carries the canonical neutral labels (<c>Control</c>, <c>Meta</c>, <c>NumPad </c>), and a preset is adjusted
+/// with the <c>with</c>-configuration idiom, for example <c>KeyDisplayProfile.Windows with { MetaLabel = "Cmd" }</c>. Equality compares every member,
 /// including the <see cref="ModifierOrder"/> sequence and the <see cref="KeyTextOverrides"/> entries.
 /// </para>
 /// </remarks>
@@ -87,8 +87,8 @@ public sealed record KeyDisplayProfile
 		};
 
 	/// <summary>
-	/// The macOS preset: the glyph modifiers are Control <c>⌃</c>, Option <c>⌥</c> (the Alt key), Shift <c>⇧</c> and Command <c>⌘</c>
-	/// (the Meta key), rendered in the Control, Option, Shift, Command order with no separator between them.
+	/// The macOS preset: the glyph modifiers are Control <c>⌃</c>, Option <c>⌥</c> (the Alt key), Shift <c>⇧</c> and Command <c>⌘</c> (the Meta key),
+	/// rendered in the Control, Option, Shift, Command order with no separator between them.
 	/// </summary>
 	/// <remarks>
 	/// The macOS keyboard labels its Backspace key <c>Delete</c>, so <see cref="KeyCode.Backspace"/> renders as <c>Delete</c>

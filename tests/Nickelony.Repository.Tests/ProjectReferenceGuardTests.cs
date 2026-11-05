@@ -7,8 +7,8 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A project reference points down the tiers, so a lower package never takes a dependency on a higher one, and the families, the engines and the
-/// package references of the libraries stay apart.
+/// A project reference points down the tiers, so a lower package never takes a dependency on a higher one, and the families,
+/// the engines and the package references of the libraries stay apart.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -27,16 +27,32 @@ public sealed class ProjectReferenceGuardTests
 		("CodeKit.Text", []),
 		("CodeKit.Editor", ["CodeKit.Text", "Toolkit.AtomicFiles", "Toolkit.LocalPaths", "Toolkit.WorkspaceState"]),
 		("CodeKit.LanguageFeatures", ["CodeKit.Text"]),
+
 		(
 			"CodeKit.LanguageFeatures.Controllers",
-			["CodeKit.Text", "CodeKit.Editor", "CodeKit.LanguageFeatures", "Toolkit.FuzzyMatching", "Toolkit.QuickPick", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]
+
+			[
+				"CodeKit.Text",
+				"CodeKit.Editor",
+				"CodeKit.LanguageFeatures",
+				"Toolkit.FuzzyMatching",
+				"Toolkit.QuickPick",
+				"Toolkit.AsyncCoordination",
+				"Toolkit.LocalPaths",
+			]
 		),
+
 		("CodeKit.Markdown", ["CodeKit.Text", "CodeKit.Editor"]),
 		("CodeKit.TextMate", ["CodeKit.Editor"]),
 		("CodeKit.Documents", ["CodeKit.Text", "Toolkit.AsyncCoordination", "Toolkit.AtomicFiles", "Toolkit.LocalPaths", "Toolkit.TextFiles"]),
 		("Toolkit.QuickPick.Files", ["Toolkit.FileWatching", "Toolkit.QuickPick", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
 		("Toolkit.QuickPick.Commands", ["Toolkit.Commands", "Toolkit.QuickPick"]),
-		("CodeKit.Documents.Views", ["CodeKit.Text", "CodeKit.LanguageFeatures", "CodeKit.Documents", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
+
+		(
+			"CodeKit.Documents.Views",
+			["CodeKit.Text", "CodeKit.LanguageFeatures", "CodeKit.Documents", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]
+		),
+
 		("Toolkit.Subprocess", []),
 		("Toolkit.Commands", ["Toolkit.AsyncCoordination"]),
 		("Toolkit.Commands.Mcp", ["Toolkit.Commands"]),
@@ -45,7 +61,16 @@ public sealed class ProjectReferenceGuardTests
 
 		(
 			"CodeKit.LanguageFeatures.{Engine}",
-			["CodeKit.Text", "CodeKit.Editor", "CodeKit.Editor.{Engine}", "CodeKit.LanguageFeatures", "CodeKit.LanguageFeatures.Controllers", "Toolkit.AsyncCoordination", "Toolkit.AsyncCoordination.{Engine}"]
+
+			[
+				"CodeKit.Text",
+				"CodeKit.Editor",
+				"CodeKit.Editor.{Engine}",
+				"CodeKit.LanguageFeatures",
+				"CodeKit.LanguageFeatures.Controllers",
+				"Toolkit.AsyncCoordination",
+				"Toolkit.AsyncCoordination.{Engine}",
+			]
 		),
 
 		("CodeKit.Markdown.{Engine}", ["CodeKit.Text", "CodeKit.Editor", "CodeKit.Editor.{Engine}", "CodeKit.Markdown"]),
@@ -67,7 +92,17 @@ public sealed class ProjectReferenceGuardTests
 
 		(
 			"Lsp.Provider",
-			["Lsp.Provider.Abstractions", "Lsp.Client", "Lsp.Protocol", "CodeKit.Text", "Toolkit.FileWatching", "CodeKit.LanguageFeatures", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]
+
+			[
+				"Lsp.Provider.Abstractions",
+				"Lsp.Client",
+				"Lsp.Protocol",
+				"CodeKit.Text",
+				"Toolkit.FileWatching",
+				"CodeKit.LanguageFeatures",
+				"Toolkit.AsyncCoordination",
+				"Toolkit.LocalPaths",
+			]
 		),
 	];
 
@@ -124,12 +159,24 @@ public sealed class ProjectReferenceGuardTests
 	}
 
 	[TestMethod]
-	public void AToolkitPackageReferencesNoCodeKitOrLspPackage() =>
-		AssertNoReferencesFrom("Toolkit", forbidden: ["CodeKit", "Lsp"], "A Toolkit package serves an application with no code editor and no language server.");
+	public void AToolkitPackageReferencesNoCodeKitOrLspPackage()
+	{
+		AssertNoReferencesFrom(
+			"Toolkit",
+			forbidden: ["CodeKit", "Lsp"],
+			"A Toolkit package serves an application with no code editor and no language server."
+		);
+	}
 
 	[TestMethod]
-	public void ACodeKitPackageReferencesNoLspPackage() =>
-		AssertNoReferencesFrom("CodeKit", forbidden: ["Lsp"], "A CodeKit package is useful without a language server, which a host adds through the provider.");
+	public void ACodeKitPackageReferencesNoLspPackage()
+	{
+		AssertNoReferencesFrom(
+			"CodeKit",
+			forbidden: ["Lsp"],
+			"A CodeKit package is useful without a language server, which a host adds through the provider."
+		);
+	}
 
 	[TestMethod]
 	public void TheCommandsAndKeyBindingsPackagesReachEachOtherInNeitherDirection()
@@ -147,7 +194,13 @@ public sealed class ProjectReferenceGuardTests
 		ProjectFile[] keyBindings = [.. RepositoryModel.SourceProjects.Where(project => IsFamily(project.Name, keyBindingsGroup))];
 
 		Assert.IsNotEmpty(commands, $"No library belongs to the {commandsGroup} group, so the guard checks nothing.");
-		Assert.Contains(commandPalette, commands.Select(project => project.Name), $"{commandPalette} is no library, so the guard does not read the palette.");
+
+		Assert.Contains(
+			commandPalette,
+			commands.Select(project => project.Name),
+			$"{commandPalette} is no library, so the guard does not read the palette."
+		);
+
 		Assert.IsNotEmpty(keyBindings, $"No library belongs to the {keyBindingsGroup} group, so the guard checks nothing.");
 
 		Assert.Contains(
@@ -159,14 +212,16 @@ public sealed class ProjectReferenceGuardTests
 		List<string> violations =
 		[
 			.. commands.SelectMany(project =>
-				ProjectGraph.ClosureOf(project.Name)
+				ProjectGraph
+					.ClosureOf(project.Name)
 					.Where(reference => IsFamily(reference, keyBindingsGroup))
 					.Order(StringComparer.Ordinal)
 					.Select(reference => $"{project.Name}: reaches '{reference}'.")
 			),
 
 			.. keyBindings.SelectMany(project =>
-				ProjectGraph.ClosureOf(project.Name)
+				ProjectGraph
+					.ClosureOf(project.Name)
 					.Where(reference => IsFamily(reference, commandsGroup) || IsFamily(reference, commandPalette))
 					.Order(StringComparer.Ordinal)
 					.Select(reference => $"{project.Name}: reaches '{reference}'.")
@@ -222,7 +277,11 @@ public sealed class ProjectReferenceGuardTests
 
 		ProjectFile[] changed = [.. RepositoryModel.Projects.Where(project => project.Document.Descendants(pinning).Any())];
 
-		Assert.Contains(bridgePackage, changed.Select(project => project.Name), $"{bridgePackage} no longer changes transitive pinning, so this guard checks nothing. Rewrite it or delete it.");
+		Assert.Contains(
+			bridgePackage,
+			changed.Select(project => project.Name),
+			$"{bridgePackage} no longer changes transitive pinning, so this guard checks nothing. Rewrite it or delete it."
+		);
 
 		var packages = XDocument.Load(RepositoryPaths.Below("Directory.Packages.props"));
 
@@ -270,8 +329,12 @@ public sealed class ProjectReferenceGuardTests
 
 		foreach (string name in new[] { LspProtocolPackage, LspClientPackage })
 		{
-			foreach (string reference in ProjectGraph.ClosureOf(name).Where(reference => IsOfFamily(reference, "CodeKit")).Order(StringComparer.Ordinal))
+			foreach (
+				string reference in ProjectGraph.ClosureOf(name).Where(reference => IsOfFamily(reference, "CodeKit")).Order(StringComparer.Ordinal)
+			)
+			{
 				violations.Add($"{name}: reaches '{reference}' through its references.");
+			}
 		}
 
 		Assert.IsEmpty(
@@ -304,7 +367,9 @@ public sealed class ProjectReferenceGuardTests
 
 		Assert.IsNotEmpty(host.ProjectReferences, "The commands-only host references no project, so it exercises nothing.");
 
-		foreach (string required in new[] { "Nickelony.Toolkit.QuickPick.Commands", "Nickelony.Toolkit.KeyBindings", "Nickelony.Toolkit.QuickPick.Wpf" })
+		foreach (
+			string required in new[] { "Nickelony.Toolkit.QuickPick.Commands", "Nickelony.Toolkit.KeyBindings", "Nickelony.Toolkit.QuickPick.Wpf" }
+		)
 		{
 			Assert.Contains(
 				required,
@@ -320,13 +385,22 @@ public sealed class ProjectReferenceGuardTests
 				+ string.Join(", ", outsiders)
 		);
 
-		string[] reached = [.. ProjectGraph.ClosureOf(project).Where(reference => IsOfFamily(reference, "CodeKit") || IsOfFamily(reference, "Lsp")).Order(StringComparer.Ordinal)];
+		string[] reached =
+		[
+			.. ProjectGraph
+				.ClosureOf(project)
+				.Where(reference => IsOfFamily(reference, "CodeKit") || IsOfFamily(reference, "Lsp"))
+				.Order(StringComparer.Ordinal),
+		];
 
 		Assert.IsEmpty(
 			reached,
-			$"{project} proves that a host runs the command palette with no CodeKit and no Lsp assembly loaded, and it reaches: " + string.Join(", ", reached)
+
+			$"{project} proves that a host runs the command palette with no CodeKit and no Lsp assembly loaded, and it reaches: "
+				+ string.Join(", ", reached)
 		);
 	}
+
 	[TestMethod]
 	public void TheClosureOfTheFileListTestsHoldsNoCodeKitPackage()
 	{
@@ -411,7 +485,8 @@ public sealed class ProjectReferenceGuardTests
 	}
 
 	/// <summary>Reports whether a project name lies in a family, which is the segment that follows <c>Nickelony.</c>.</summary>
-	private static bool IsOfFamily(string projectName, string family) => projectName.StartsWith($"{ProjectGraph.Prefix}{family}.", StringComparison.Ordinal);
+	private static bool IsOfFamily(string projectName, string family) =>
+		projectName.StartsWith($"{ProjectGraph.Prefix}{family}.", StringComparison.Ordinal);
 
 	/// <summary>Fails when a library of one family references a project of a family it may not take.</summary>
 	private static void AssertNoReferencesFrom(string family, string[] forbidden, string reason)
@@ -431,7 +506,12 @@ public sealed class ProjectReferenceGuardTests
 
 		Assert.IsEmpty(
 			violations,
-			$"{family} references that cross a family rule:" + Environment.NewLine + string.Join(Environment.NewLine, violations) + Environment.NewLine + reason
+
+			$"{family} references that cross a family rule:"
+				+ Environment.NewLine
+				+ string.Join(Environment.NewLine, violations)
+				+ Environment.NewLine
+				+ reason
 		);
 	}
 
@@ -471,11 +551,18 @@ public sealed class ProjectReferenceGuardTests
 	{
 		foreach ((string library, string[] mayReference) in s_allowedReferences)
 		{
-			foreach (string engine in library.Contains(ProjectGraph.EnginePlaceholder, StringComparison.Ordinal) ? ProjectGraph.Engines : [string.Empty])
+			foreach (
+				string engine in library.Contains(ProjectGraph.EnginePlaceholder, StringComparison.Ordinal) ? ProjectGraph.Engines : [string.Empty]
+			)
 			{
 				yield return (
 					ProjectGraph.Prefix + library.Replace(ProjectGraph.EnginePlaceholder, engine, StringComparison.Ordinal),
-					[.. mayReference.Select(name => ProjectGraph.Prefix + name.Replace(ProjectGraph.EnginePlaceholder, engine, StringComparison.Ordinal))]
+
+					[
+						.. mayReference.Select(name =>
+							ProjectGraph.Prefix + name.Replace(ProjectGraph.EnginePlaceholder, engine, StringComparison.Ordinal)
+						),
+					]
 				);
 			}
 		}

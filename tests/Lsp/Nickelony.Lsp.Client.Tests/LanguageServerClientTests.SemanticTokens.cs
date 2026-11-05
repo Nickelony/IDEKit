@@ -26,6 +26,7 @@ public sealed partial class LanguageServerClientTests
 		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
 		LanguageServerClient client = scripted.Client;
+
 		var handlerEntered = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var allowHandlerToFinish = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -56,6 +57,7 @@ public sealed partial class LanguageServerClientTests
 		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
 		LanguageServerClient client = scripted.Client;
+
 		var firstSubscriberEntered = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var secondSubscriberObserved = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var allowFirstSubscriberToFinish = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -108,6 +110,7 @@ public sealed partial class LanguageServerClientTests
 			{
 				firstInvocationEntered.TrySetResult(true);
 				allowFirstInvocationToFinish.Task.GetAwaiter().GetResult();
+
 				return;
 			}
 
@@ -143,6 +146,7 @@ public sealed partial class LanguageServerClientTests
 		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
 		LanguageServerClient client = scripted.Client;
+
 		var firstHandlerEntered = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var allowFirstHandlerToFinish = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var secondHandlerEntered = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -160,6 +164,7 @@ public sealed partial class LanguageServerClientTests
 			{
 				firstHandlerEntered.TrySetResult(true);
 				allowFirstHandlerToFinish.Task.GetAwaiter().GetResult();
+
 				return;
 			}
 
@@ -225,6 +230,7 @@ public sealed partial class LanguageServerClientTests
 			{
 				firstInvocationEntered.TrySetResult(true);
 				allowFirstInvocationToFinish.Task.GetAwaiter().GetResult();
+
 				return;
 			}
 

@@ -60,12 +60,7 @@ public sealed partial class DocumentTextViewBaseTests
 		view.Open(opened);
 		view.ThrowOnReplace = true;
 
-		DocumentSnapshot renamed = TestSnapshots.Create(
-			documentId: "renamed.lua",
-			content: "print(2)",
-			version: 1,
-			documentKey: opened.DocumentKey
-		);
+		DocumentSnapshot renamed = TestSnapshots.Create(documentId: "renamed.lua", content: "print(2)", version: 1, documentKey: opened.DocumentKey);
 
 		DocumentViewIdentityResult acknowledged = view.AcknowledgeIdentity(
 			new DocumentViewIdentityChange(opened.DocumentKey, opened.DocumentId, renamed)
@@ -133,10 +128,7 @@ public sealed partial class DocumentTextViewBaseTests
 		Assert.IsTrue(view.ReadOnly);
 
 		// The coordinator never retries a release, so the next lease of the view retries the restore.
-		moved = await host.Coordinator.RenameDirectoryAsync(
-			new DocumentDirectoryRenameRequest(first, second),
-			TestContext.CancellationToken
-		);
+		moved = await host.Coordinator.RenameDirectoryAsync(new DocumentDirectoryRenameRequest(first, second), TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentDirectoryRenameOutcome.Renamed, moved.StoreResult?.Outcome);
 		Assert.IsFalse(view.ReadOnly);

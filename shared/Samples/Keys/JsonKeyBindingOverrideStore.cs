@@ -6,8 +6,8 @@ namespace Nickelony.Samples;
 
 /// <summary>Keeps the key-binding overrides of the sample in a JSON file next to the documents.</summary>
 /// <remarks>
-/// A file that cannot be read as a key-binding document is rejected: the store reports no overrides, refuses every save, and leaves the file as
-/// the user wrote it, so a hand edit survives until the user fixes or removes it.
+/// A file that cannot be read as a key-binding document is rejected: the store reports no overrides, refuses every save, and leaves the file
+/// as the user wrote it, so a hand edit survives until the user fixes or removes it.
 /// </remarks>
 internal sealed class JsonKeyBindingOverrideStore : IKeyBindingOverrideStore
 {
@@ -16,10 +16,7 @@ internal sealed class JsonKeyBindingOverrideStore : IKeyBindingOverrideStore
 	private readonly string _path;
 
 	/// <param name="path">The local path of the overrides file. A missing file means no overrides.</param>
-	internal JsonKeyBindingOverrideStore(string path)
-	{
-		_path = path;
-	}
+	internal JsonKeyBindingOverrideStore(string path) => _path = path;
 
 	/// <summary>Why the file was rejected, or <see langword="null"/> while the store uses it.</summary>
 	internal string? RejectionReason { get; private set; }

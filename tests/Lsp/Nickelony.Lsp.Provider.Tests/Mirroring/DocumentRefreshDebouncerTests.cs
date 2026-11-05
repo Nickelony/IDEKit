@@ -182,6 +182,7 @@ public sealed class DocumentRefreshDebouncerTests
 		Assert.AreSame(first, Assert.ContainsSingle(host.Started));
 
 		host.Time.Advance(TimeSpan.FromMilliseconds(60));
+
 		Assert.HasCount(2, host.Started);
 		Assert.AreSame(second, host.Started[1]);
 	}
@@ -230,6 +231,7 @@ public sealed class DocumentRefreshDebouncerTests
 
 		host.Debouncer.Refresh(canceled, DocumentSynchronizationKind.Change);
 		host.Debouncer.Refresh(kept, DocumentSynchronizationKind.Change);
+
 		host.Debouncer.Cancel(canceled.FilePath);
 
 		host.Time.Advance(s_delay);
@@ -332,10 +334,7 @@ public sealed class DocumentRefreshDebouncerTests
 	{
 		using var logger = new RecordingLogger();
 
-		using var host = new DebouncerHost(
-			logger: logger,
-			onStart: static _ => throw new InvalidOperationException("The refresh could not start.")
-		);
+		using var host = new DebouncerHost(logger: logger, onStart: static _ => throw new InvalidOperationException("The refresh could not start."));
 
 		host.Debouncer.Refresh(host.Synchronize("a.lua", "one"), DocumentSynchronizationKind.Change);
 
@@ -391,7 +390,14 @@ public sealed class DocumentRefreshDebouncerTests
 			Documents = new MirroredDocumentTracker(options);
 			Time = new FakeTimeProvider();
 
-			var context = new ProviderContext(client: null, Documents, Disposal, providerDisplayName: "Test", options, logger ?? NullLogger.Instance);
+			var context = new ProviderContext(
+				client: null,
+				Documents,
+				Disposal,
+				providerDisplayName: "Test",
+				options,
+				logger: logger ?? NullLogger.Instance
+			);
 
 			Debouncer = new DocumentRefreshDebouncer(
 				context,

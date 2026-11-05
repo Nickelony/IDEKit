@@ -4,8 +4,8 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Threading;
-using List = System.Windows.Documents.List;
 using static Nickelony.CodeKit.Markdown.Wpf.Tests.MarkdownRendererTestHelpers;
+using List = System.Windows.Documents.List;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
@@ -121,7 +121,7 @@ public sealed partial class MarkdownRendererTests : MarkdownRendererTestsBase
 		FlowDocument document = MarkdownRenderer.CreateContentTree("# Heading");
 
 		Assert.AreEqual(1, document.Blocks.Count);
-		Assert.IsInstanceOfType(document.Blocks.FirstBlock, typeof(Paragraph));
+		Assert.IsInstanceOfType<Paragraph>(document.Blocks.FirstBlock);
 	}
 
 	[TestMethod]

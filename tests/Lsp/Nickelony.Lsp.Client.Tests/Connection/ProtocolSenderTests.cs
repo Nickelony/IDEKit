@@ -104,8 +104,10 @@ public sealed class ProtocolSenderTests
 	public async Task SendRequestAsync_SessionSupersededBeforeTheResultArrives_ThrowsSuperseded()
 	{
 		var host = new ClientCollaboratorTestHost();
+
 		using var link = new FakeServerLink(generation: 1);
 		using var replacement = new FakeServerLink(generation: 2);
+
 		var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		host.MakeReady(link.Session);
@@ -123,8 +125,10 @@ public sealed class ProtocolSenderTests
 	public async Task SendRequestAsync_RejectionFromASupersededSession_ThrowsSupersededInsteadOfRejected()
 	{
 		var host = new ClientCollaboratorTestHost();
+
 		using var link = new FakeServerLink(generation: 1);
 		using var replacement = new FakeServerLink(generation: 2);
+
 		var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		host.MakeReady(link.Session);
@@ -291,10 +295,10 @@ public sealed class ProtocolSenderTests
 		Assert.AreEqual(20, link.ConfigurationChanges[0].GetProperty("settings").GetProperty("editor").GetProperty("fontSize").GetInt32());
 
 		JsonElement?[] answered = ConfigurationResponseBuilder.Build(
-			new WorkspaceConfigurationParams([new WorkspaceConfigurationItemPayload("editor.fontSize")]),
-			host.SettingsCache,
-			NullLogger.Instance,
-			static section => section
+			parameters: new WorkspaceConfigurationParams([new WorkspaceConfigurationItemPayload("editor.fontSize")]),
+			settings: host.SettingsCache,
+			logger: NullLogger.Instance,
+			describeSection: static section => section
 		);
 
 		Assert.AreEqual(
@@ -380,6 +384,7 @@ public sealed class ProtocolSenderTests
 	public async Task SendNotificationCoreAsync_WithACanceledToken_ThrowsBeforeSending()
 	{
 		var host = new ClientCollaboratorTestHost();
+
 		using var link = new FakeServerLink();
 		using var cancellation = new CancellationTokenSource();
 

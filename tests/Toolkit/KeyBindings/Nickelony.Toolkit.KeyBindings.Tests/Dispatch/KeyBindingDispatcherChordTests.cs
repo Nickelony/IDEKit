@@ -54,9 +54,7 @@ public sealed class KeyBindingDispatcherChordTests
 			),
 		]);
 
-		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(
-			CreateService(catalog: catalog)
-		);
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateService(catalog: catalog));
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.Dispatch(Ctrl(KeyCode.K), null));
 		Assert.AreEqual(new KeyChord(Ctrl(KeyCode.K)), dispatcher.PendingChord);
@@ -191,9 +189,7 @@ public sealed class KeyBindingDispatcherChordTests
 	[TestMethod]
 	public void Dispatch_FirstStrokeOfAChord_StopsAskingTheCommandsOnceOneCanRun()
 	{
-		(KeyBindingDispatcher dispatcher, List<string> _, List<string> checkedCommands) = CreateDispatcher(
-			CreateChordService()
-		);
+		(KeyBindingDispatcher dispatcher, List<string> _, List<string> checkedCommands) = CreateDispatcher(CreateChordService());
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.Dispatch(Ctrl(KeyCode.K), null));
 		Assert.HasCount(1, checkedCommands);
@@ -212,10 +208,7 @@ public sealed class KeyBindingDispatcherChordTests
 
 		bool canRun = true;
 
-		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(
-			CreateService(catalog: catalog),
-			canRun: _ => canRun
-		);
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateService(catalog: catalog), canRun: _ => canRun);
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.Dispatch(Ctrl(KeyCode.K), null));
 
@@ -411,6 +404,7 @@ public sealed class KeyBindingDispatcherChordTests
 				KeyStrokeDispatchOutcome.Dispatched,
 				KeyStrokeDispatchOutcome.Pending,
 			],
+
 			outcomes
 		);
 
@@ -433,9 +427,7 @@ public sealed class KeyBindingDispatcherChordTests
 	[TestMethod]
 	public void Dispatch_RepeatingTheStrokeOfAShadowedRepeatingChord_RunsTheOverridingCommandInItsContext()
 	{
-		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(
-			CreateShadowedChordService(repeatsTheStroke: true)
-		);
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateShadowedChordService(repeatsTheStroke: true));
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.Dispatch(Ctrl(KeyCode.K), GeometryContext));
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.Dispatch(Ctrl(KeyCode.K), GeometryContext));

@@ -1,7 +1,7 @@
-using Nickelony.CodeKit.Documents.Failures;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Tests;
@@ -51,11 +51,7 @@ public sealed partial class DocumentStoreTests
 		);
 
 		DocumentMutationResult undone = store.Replace(
-			new DocumentReplaceRequest(
-				new(initial.DocumentKey, initial.DocumentId, edited.Snapshot!.Version),
-				initial.Content,
-				initial.FileFormat
-			)
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, edited.Snapshot!.Version), initial.Content, initial.FileFormat)
 		);
 
 		Assert.AreEqual(1, edited.Snapshot.Version);
@@ -263,9 +259,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			store.Replace(
-				new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), null!, initial.FileFormat)
-			)
+			store.Replace(new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), null!, initial.FileFormat))
 		);
 
 		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentId, out DocumentSnapshot? retained));
@@ -620,12 +614,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.CapturedStamps.Enqueue(FileStamp.Missing);
 
 		Task<DocumentSaveAsResult> saveAs = store.SaveAsAsync(
-			new DocumentSaveAsRequest(
-				new(initial.DocumentKey, initial.DocumentId, initial.Version),
-				initial.OnDiskStamp,
-				TestPath("copy.lua")
-			),
-
+			new DocumentSaveAsRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.OnDiskStamp, TestPath("copy.lua")),
 			TestContext.CancellationToken
 		);
 
@@ -747,9 +736,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentSnapshot dirty = store
-			.Replace(
-				new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat)
-			)
+			.Replace(new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat))
 			.Snapshot!;
 
 		var pendingStamp = new TaskCompletionSource<FileStamp>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -868,9 +855,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		return store
-			.Replace(
-				new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat)
-			)
+			.Replace(new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "logical", initial.FileFormat))
 			.Snapshot!;
 	}
 
@@ -911,9 +896,7 @@ public sealed partial class DocumentStoreTests
 
 		Assert.AreEqual(DocumentMutationOutcome.Changed, edited.Outcome);
 
-		DocumentMutationResult stale = store.Discard(
-			new DocumentDiscardRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version))
-		);
+		DocumentMutationResult stale = store.Discard(new DocumentDiscardRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version)));
 
 		Assert.AreEqual(DocumentMutationOutcome.StaleDocument, stale.Outcome);
 		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentId, out DocumentSnapshot? retained));

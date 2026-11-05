@@ -17,9 +17,7 @@ public sealed partial class DocumentStoreTests
 
 		DocumentSnapshot atDirectory = (await store.OpenAsync(TestPath("folder"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
-		DocumentSnapshot descendant = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot descendant = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentDirectoryRenameResult result = await store.RenameDirectoryAsync(
 			new DocumentDirectoryRenameRequest(TestPath("folder"), TestPath("moved")),

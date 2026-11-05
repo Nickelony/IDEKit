@@ -47,10 +47,10 @@ internal static class PopupSeam
 
 	/// <include file="../../../../../shared/docs/PopupSeam.xml" path="doc/members/member[@name='SetAnchor']/*"/>
 	/// <remarks>
-	/// Avalonia opens a popup at the top left corner of its target when the anchor shares no area with the target, so an anchor on the bottom edge
-	/// of the text area, such as the last line of a document scrolled to its end, would open the popup over the text instead of below the line.
-	/// The anchor moves to the nearest place inside the text area, which leaves the popup at the edge it belongs to, also when the line
-	/// scrolls out of view.
+	/// Avalonia opens a popup at the top left corner of its target when the anchor shares no area with the target, so an anchor on the bottom
+	/// edge of the text area, such as the last line of a document scrolled to its end, would open the popup over the text instead of below the line.
+	/// The anchor moves to the nearest place inside the text area, which leaves the popup at the edge it belongs to, also when the line scrolls
+	/// out of view.
 	/// </remarks>
 	internal static void SetAnchor(Popup popup, Rect anchor) =>
 		popup.PlacementRect = popup.PlacementTarget is { } target ? KeepInside(anchor, target.Bounds.Size) : anchor;
@@ -101,7 +101,7 @@ internal static class PopupSeam
 		double x = Math.Clamp(anchor.X, 0.0, Math.Max(0.0, bounds.Width - anchor.Width));
 		double y = Math.Clamp(anchor.Y, 0.0, Math.Max(0.0, bounds.Height - anchor.Height));
 
-		return new Rect(x, y, anchor.Width, anchor.Height);
+		return new Rect(x, y, width: anchor.Width, height: anchor.Height);
 	}
 
 	// The window whose activation counts for the text area: its own top level, or, for a text area inside a popup, the top level that hosts

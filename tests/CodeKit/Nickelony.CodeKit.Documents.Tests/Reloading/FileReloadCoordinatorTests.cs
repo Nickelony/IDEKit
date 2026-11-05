@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
-using Nickelony.Toolkit.LocalPaths;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Reloading;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
@@ -123,6 +123,7 @@ public sealed partial class FileReloadCoordinatorTests
 				{
 					promptedDocumentId = result.RequestedIdentity.DocumentId;
 					promptedOutcome = result.Outcome;
+
 					return Task.FromResult(KeepPromptResult);
 				},
 
@@ -169,11 +170,7 @@ public sealed partial class FileReloadCoordinatorTests
 		var failures = new List<DocumentReloadResult>();
 
 		FileReloadCoordinator<string> coordinator = CreateCoordinator(
-			CreateHooks(
-				filePath => CreateReloadResult(filePath, DocumentReloadOutcome.ExternalFileConflict),
-				failures.Add,
-				(result, _) => null
-			)
+			CreateHooks(filePath => CreateReloadResult(filePath, DocumentReloadOutcome.ExternalFileConflict), failures.Add, (result, _) => null)
 		);
 
 		coordinator.QueueFiles([@"documents/scripts/conflict.txt"]);
@@ -489,6 +486,7 @@ public sealed partial class FileReloadCoordinatorTests
 				// path and must retain it for the next pass.
 				reloaded.Add(filePath);
 				cancellation.Cancel();
+
 				return CreateReloadResult(filePath, DocumentReloadOutcome.Reloaded);
 			})
 		);

@@ -5,8 +5,8 @@ using Nickelony.Toolkit.WorkspaceState;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// The folder the sample edits, written with its starter files the first time it is opened, the file of its key-binding overrides, and the
-/// state that the sample keeps about the folder.
+/// The folder the sample edits, written with its starter files the first time it is opened, the file of its key-binding overrides, and the state
+/// that the sample keeps about the folder.
 /// </summary>
 internal sealed class SampleFiles
 {
@@ -211,14 +211,17 @@ internal sealed class SampleFiles
 	internal string QuickPickRecentsPath { get; }
 
 	/// <summary>
-	/// The state of the folder: the bookmarks of its documents and its open tabs, in a hidden folder below it that the explorer, the file
-	/// list, the search and the file watching leave out.
+	/// The state of the folder: the bookmarks of its documents and its open tabs, in a hidden folder below it that the explorer, the file list,
+	/// the search and the file watching leave out.
 	/// </summary>
 	internal WorkspaceStateStore State { get; }
 
 	/// <summary>Whether a path lies in the state folder, whose files change with every save of the sample's own state.</summary>
-	internal bool IsInStateFolder(string path) =>
-		LocalPath.TryNormalize(path, out string normalized) && LocalPath.IsDirectoryOrDescendant(normalized, State.StateFolderPath, State.PathComparison);
+	internal bool IsInStateFolder(string path)
+	{
+		return LocalPath.TryNormalize(path, out string normalized)
+			&& LocalPath.IsDirectoryOrDescendant(normalized, State.StateFolderPath, State.PathComparison);
+	}
 
 	/// <summary>The folder a command line names, such as a project to try the editor on, or the default folder of the sample.</summary>
 	internal static SampleFiles FromCommandLine(IReadOnlyList<string> args)

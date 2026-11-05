@@ -27,10 +27,8 @@ public sealed class DocumentOutcomeConversionTests
 	[DataRow(FileMoveOutcome.MoveFailed, DocumentDirectoryRenameOutcome.MoveFailed)]
 	[DataRow(FileMoveOutcome.MoveStateUnknown, DocumentDirectoryRenameOutcome.MoveStateUnknown)]
 	[DataRow(FileMoveOutcome.Canceled, DocumentDirectoryRenameOutcome.Canceled)]
-	public void ToDirectoryRenameOutcome_ConvertsEachDefinedOutcome(
-		FileMoveOutcome move,
-		DocumentDirectoryRenameOutcome expected
-	) => Assert.AreEqual(expected, DocumentOutcomeConversion.ToDirectoryRenameOutcome(move));
+	public void ToDirectoryRenameOutcome_ConvertsEachDefinedOutcome(FileMoveOutcome move, DocumentDirectoryRenameOutcome expected) =>
+		Assert.AreEqual(expected, DocumentOutcomeConversion.ToDirectoryRenameOutcome(move));
 
 	[TestMethod]
 	[DataRow(FileDeleteOutcome.Unknown, DocumentDirectoryDeleteOutcome.DeleteFailed)]
@@ -38,10 +36,8 @@ public sealed class DocumentOutcomeConversionTests
 	[DataRow(FileDeleteOutcome.ExternalFileConflict, DocumentDirectoryDeleteOutcome.ExternalFileConflict)]
 	[DataRow(FileDeleteOutcome.DeleteFailed, DocumentDirectoryDeleteOutcome.DeleteFailed)]
 	[DataRow(FileDeleteOutcome.Canceled, DocumentDirectoryDeleteOutcome.Canceled)]
-	public void ToDirectoryDeleteOutcome_ConvertsEachDefinedOutcome(
-		FileDeleteOutcome delete,
-		DocumentDirectoryDeleteOutcome expected
-	) => Assert.AreEqual(expected, DocumentOutcomeConversion.ToDirectoryDeleteOutcome(delete));
+	public void ToDirectoryDeleteOutcome_ConvertsEachDefinedOutcome(FileDeleteOutcome delete, DocumentDirectoryDeleteOutcome expected) =>
+		Assert.AreEqual(expected, DocumentOutcomeConversion.ToDirectoryDeleteOutcome(delete));
 
 	[TestMethod]
 	public void TheFileOutcomeTables_NameEveryDefinedFileSystemOutcome()

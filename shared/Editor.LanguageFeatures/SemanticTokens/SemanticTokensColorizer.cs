@@ -1,5 +1,5 @@
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
+using Nickelony.CodeKit.Text;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
@@ -111,6 +111,7 @@ public sealed class SemanticTokensColorizer : DocumentColorizingTransformer
 	public bool ApplyTokens(IReadOnlyList<SemanticToken> tokens)
 	{
 		ArgumentNullException.ThrowIfNull(tokens);
+
 		_textView.Dispatcher.VerifyAccess();
 
 		if (tokens.Count == 0)
@@ -191,6 +192,7 @@ public sealed class SemanticTokensColorizer : DocumentColorizingTransformer
 		_styledDocument = null;
 		_styledVersion = null;
 		_spans = null;
+
 		_textView.Redraw();
 
 		return true;

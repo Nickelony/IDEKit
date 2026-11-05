@@ -40,6 +40,7 @@ public sealed class MirroredDocumentSynchronizerCallOrderTests
 	public async Task Close_AfterAnOpenThatWaitsForTheStartup_ClosesTheOpenedDocument()
 	{
 		var startup = new GatedStartup();
+
 		using var client = new FakeLanguageServerClient { IsReady = false, EnsureStartedAsyncHandler = startup.Handler };
 		using var fixture = new SynchronizerTestHost(client);
 
@@ -59,6 +60,7 @@ public sealed class MirroredDocumentSynchronizerCallOrderTests
 	public async Task Close_AfterAnUpdateThatWaitsForTheStartup_LeavesTheDocumentUntracked()
 	{
 		var startup = new GatedStartup();
+
 		using var client = new FakeLanguageServerClient { IsReady = false, EnsureStartedAsyncHandler = startup.Handler };
 		using var fixture = new SynchronizerTestHost(client);
 
@@ -80,6 +82,7 @@ public sealed class MirroredDocumentSynchronizerCallOrderTests
 	public async Task Update_AfterAnOpenThatWaitsForTheStartup_ChangesTheOpenedDocument()
 	{
 		var startup = new GatedStartup();
+
 		using var client = new FakeLanguageServerClient { IsReady = false, EnsureStartedAsyncHandler = startup.Handler };
 		using var fixture = new SynchronizerTestHost(client);
 
@@ -100,6 +103,7 @@ public sealed class MirroredDocumentSynchronizerCallOrderTests
 	public async Task Update_TwoUpdatesThatWaitForTheStartup_LeaveTheNewestContent()
 	{
 		var startup = new GatedStartup();
+
 		using var client = new FakeLanguageServerClient { IsReady = false, EnsureStartedAsyncHandler = startup.Handler };
 		using var fixture = new SynchronizerTestHost(client);
 
@@ -121,6 +125,7 @@ public sealed class MirroredDocumentSynchronizerCallOrderTests
 		string newFilePath = TestPaths.Script("b.lua");
 
 		var startup = new GatedStartup();
+
 		using var client = new FakeLanguageServerClient { IsReady = false, EnsureStartedAsyncHandler = startup.Handler };
 		using var fixture = new SynchronizerTestHost(client);
 
@@ -220,6 +225,7 @@ public sealed class MirroredDocumentSynchronizerCallOrderTests
 			{
 				entered.TrySetResult();
 				await release.Task.ConfigureAwait(false);
+
 				throw new InvalidOperationException("Simulated startup fault.");
 			},
 		};

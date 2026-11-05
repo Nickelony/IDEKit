@@ -1,7 +1,7 @@
 using System.Collections.ObjectModel;
 using Nickelony.CodeKit.Documents.Failures;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents;
@@ -73,7 +73,9 @@ public sealed record DocumentOpenOptions
 		init => _noBomEncodings = ValidateNoBomEncodings(value ?? throw new ArgumentNullException(nameof(NoBomEncodings)));
 	}
 
-	/// <summary>The format to use when the requested path does not exist. The default is UTF-8 without a byte-order mark and with LF line terminators.</summary>
+	/// <summary>
+	/// The format to use when the requested path does not exist. The default is UTF-8 without a byte-order mark and with LF line terminators.
+	/// </summary>
 	/// <exception cref="ArgumentException">The format asks for a byte-order mark that its encoding has none of.</exception>
 	public TextFileFormat NewFileFormat
 	{
@@ -110,8 +112,4 @@ public sealed record DocumentOpenOptions
 /// <remarks>
 /// Only <see cref="DocumentOpenOutcome.Opened"/> and <see cref="DocumentOpenOutcome.AlreadyOpen"/> carry a snapshot.
 /// </remarks>
-public sealed record DocumentOpenResult(
-	DocumentOpenOutcome Outcome,
-	DocumentSnapshot? Snapshot,
-	DocumentOperationFailure? Failure = null
-);
+public sealed record DocumentOpenResult(DocumentOpenOutcome Outcome, DocumentSnapshot? Snapshot, DocumentOperationFailure? Failure = null);

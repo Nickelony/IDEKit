@@ -1,5 +1,5 @@
-using Nickelony.CodeKit.Text.Validation;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
+using Nickelony.CodeKit.Text.Validation;
 
 namespace Nickelony.CodeKit.LanguageFeatures.CodeActions;
 

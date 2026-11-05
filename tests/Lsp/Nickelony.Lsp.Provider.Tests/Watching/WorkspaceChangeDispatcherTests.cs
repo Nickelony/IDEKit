@@ -251,7 +251,11 @@ public sealed class WorkspaceChangeDispatcherTests
 
 		// No watcher exists without a client, so the batch is handed to the dispatcher directly; the delivering supervisor is read only after the client check.
 		await fixture
-			.Dispatcher.DispatchWorkspaceChangesAsync(deliveringSupervisor: null!, new FileChangeBatch([Change(s_rootA, "a.test")]), CancellationToken.None)
+			.Dispatcher.DispatchWorkspaceChangesAsync(
+				deliveringSupervisor: null!,
+				new FileChangeBatch([Change(s_rootA, "a.test")]),
+				CancellationToken.None
+			)
 			.ConfigureAwait(false);
 
 		Assert.AreEqual(0, fixture.ForwardedBatchCount);

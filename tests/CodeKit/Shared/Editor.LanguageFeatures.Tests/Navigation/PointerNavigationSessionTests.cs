@@ -3,8 +3,8 @@ using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Navigation;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
+using Nickelony.CodeKit.Text;
 using PointerModifiers = Avalonia.Input.KeyModifiers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
@@ -13,14 +13,14 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
+using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Navigation;
 using Nickelony.CodeKit.Text;
-using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using PointerModifiers = System.Windows.Input.ModifierKeys;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 [STATestClass]
 #if !AVALONIAEDIT
@@ -364,7 +364,7 @@ public sealed class PointerNavigationSessionTests
 			}
 		}
 	}
-#endif
+#endif // AVALONIAEDIT
 
 	private static DefinitionLocation LocationAt(int oneBasedLine, int oneBasedColumn = 1, string? documentId = null)
 	{
@@ -419,6 +419,7 @@ public sealed class PointerNavigationSessionTests
 		{
 			var answer = new TaskCompletionSource<DefinitionLocation?>(TaskCreationOptions.RunContinuationsAsynchronously);
 			_calls.Add((request, cancellationToken, answer));
+
 			return answer.Task;
 		}
 

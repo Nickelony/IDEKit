@@ -55,7 +55,8 @@ internal static class TestCommands
 	{
 		public override string? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) => reader.GetString();
 
-		public override void Write(Utf8JsonWriter writer, string value, JsonSerializerOptions options) => writer.WriteStringValue(value.ToUpperInvariant());
+		public override void Write(Utf8JsonWriter writer, string value, JsonSerializerOptions options) =>
+			writer.WriteStringValue(value.ToUpperInvariant());
 	}
 
 	public sealed record ConverterArguments(
@@ -66,10 +67,12 @@ internal static class TestCommands
 	/// <summary>Creates <c>rooms.rotate</c>, which turns the rooms of the arguments or, when they are omitted, the selected rooms.</summary>
 	/// <param name="selection">The rooms that are selected now.</param>
 	/// <param name="kind">The kind of the command.</param>
-	public static CommandDescriptor Rotate(Func<IReadOnlyList<int>> selection, CommandKind kind = CommandKind.Action) =>
-		CommandDescriptor.Create<RotateRoomsArguments, RoomList>(
+	public static CommandDescriptor Rotate(Func<IReadOnlyList<int>> selection, CommandKind kind = CommandKind.Action)
+	{
+		return CommandDescriptor.Create<RotateRoomsArguments, RoomList>(
 			"rooms.rotate",
 			kind,
+
 			(arguments, _, _) =>
 			{
 				IReadOnlyList<int> rooms = arguments.Rooms ?? selection();
@@ -80,6 +83,7 @@ internal static class TestCommands
 				return Task.FromResult(new RoomList(rooms));
 			}
 		);
+	}
 
 	/// <summary>Creates a command with arguments whose handler is given.</summary>
 	public static CommandDescriptor WithHandler(
@@ -89,8 +93,11 @@ internal static class TestCommands
 	) => CommandDescriptor.Create(id, kind, handler);
 
 	/// <summary>Creates a command with no arguments whose handler is given.</summary>
-	public static CommandDescriptor Parameterless(string id, Func<CommandContext, CancellationToken, Task<int>> handler, CommandKind kind = CommandKind.Action) =>
-		CommandDescriptor.Create(id, kind, handler);
+	public static CommandDescriptor Parameterless(
+		string id,
+		Func<CommandContext, CancellationToken, Task<int>> handler,
+		CommandKind kind = CommandKind.Action
+	) => CommandDescriptor.Create(id, kind, handler);
 
 	public static CommandRunRequest Request(string id, string? json = null)
 	{

@@ -93,9 +93,9 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 			SupportsSignatureHelp = true,
 			SupportsReferences = true,
 			SupportsRename = true,
-			CompletionTriggerCharacters = new List<string> { ".", ":" },
-			SignatureHelpTriggerCharacters = new[] { "(" },
-			SignatureHelpRetriggerCharacters = new List<string> { "," },
+			CompletionTriggerCharacters = [".", ":"],
+			SignatureHelpTriggerCharacters = ["("],
+			SignatureHelpRetriggerCharacters = [","],
 		};
 
 		Assert.AreNotSame(first.CompletionTriggerCharacters, second.CompletionTriggerCharacters);
@@ -146,9 +146,9 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 	{
 		LanguageServerFeatureProviderCapabilities empty = new()
 		{
-			CompletionTriggerCharacters = new List<string>(),
-			SignatureHelpTriggerCharacters = new List<string>(),
-			SignatureHelpRetriggerCharacters = new List<string>(),
+			CompletionTriggerCharacters = [],
+			SignatureHelpTriggerCharacters = [],
+			SignatureHelpRetriggerCharacters = [],
 		};
 
 		Assert.AreEqual(LanguageServerFeatureProviderCapabilities.None, empty);

@@ -14,7 +14,9 @@ public sealed partial class LanguageServerClientTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(logger: logger.CreateLogger<LanguageServerClient>())
+			.ConfigureAwait(false);
 
 		ScriptedServerFrameStream serverFrameStream = scripted.Server.Responses;
 		RecordingStream hostOutputStream = scripted.Server.Recording;
@@ -67,7 +69,9 @@ public sealed partial class LanguageServerClientTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(logger: logger.CreateLogger<LanguageServerClient>())
+			.ConfigureAwait(false);
 
 		LanguageServerClient client = scripted.Client;
 		ScriptedServerFrameStream serverFrameStream = scripted.Server.Responses;

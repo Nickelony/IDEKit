@@ -23,8 +23,8 @@ public static class LocalPath
 	/// <paramref name="path"/> contains a colon that is not part of a volume identifier, or names a device on Windows.
 	/// </exception>
 	/// <remarks>
-	/// On Windows the colon of an alternate data stream (<c>c:\a.lua:stream</c>) and a path that the operating system resolves to a device
-	/// (<c>c:\NUL</c>) throw. The check asks the operating system and keeps no list of device names.
+	/// On Windows the colon of an alternate data stream (<c>c:\a.lua:stream</c>) and a path that the operating system resolves
+	/// to a device (<c>c:\NUL</c>) throw. The check asks the operating system and keeps no list of device names.
 	/// </remarks>
 	public static string Normalize(string path) => LocalPathRules.Normalize(path);
 
@@ -50,7 +50,9 @@ public static class LocalPath
 	/// <paramref name="rootPaths"/> contains a <see langword="null"/>, empty, whitespace-only, relative, or duplicate entry,
 	/// where duplicates follow <paramref name="comparison"/>.
 	/// </exception>
-	/// <exception cref="NotSupportedException">An entry names a stream or a device on Windows, as <see cref="Normalize(string)"/> rejects.</exception>
+	/// <exception cref="NotSupportedException">
+	/// An entry names a stream or a device on Windows, as <see cref="Normalize(string)"/> rejects.
+	/// </exception>
 	/// <remarks>
 	/// An empty list is valid and names no root folder.
 	/// </remarks>
@@ -97,8 +99,8 @@ public static class LocalPath
 	/// The path below the directory, which is empty when the path is the directory itself and when the method returns <see langword="false"/>.
 	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the path equals the directory or lies beneath it, as <see cref="IsDirectoryOrDescendant"/> decides;
-	/// otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when the path equals the directory
+	/// or lies beneath it, as <see cref="IsDirectoryOrDescendant"/> decides; otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="normalizedPath"/> or <paramref name="normalizedDirectory"/> is <see langword="null"/>.
@@ -138,15 +140,13 @@ public static class LocalPath
 	/// <param name="relativePath">
 	/// The path below the directory, which is empty when the path is the directory itself and when the method returns <see langword="false"/>.
 	/// </param>
-	/// <returns>
-	/// <see langword="true"/> when the path equals the directory or lies beneath it; otherwise, <see langword="false"/>.
-	/// </returns>
+	/// <returns><see langword="true"/> when the path equals the directory or lies beneath it; otherwise, <see langword="false"/>.</returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="normalizedPath"/> or <paramref name="normalizedDirectory"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// The slash form suits a key or a glob that must read the same on every platform. Only the directory separator turns into a slash, so on
-	/// a Unix-like system a backslash stays part of a file name.
+	/// The slash form suits a key or a glob that must read the same on every platform. Only the directory separator turns into a slash,
+	/// so on a Unix-like system a backslash stays part of a file name.
 	/// </remarks>
 	public static bool TryGetRelativePathWithSlashes(
 		string normalizedPath,
@@ -170,8 +170,8 @@ public static class LocalPath
 	/// <param name="comparison">The policy that decides whether the path lies beneath the source directory.</param>
 	/// <returns>The destination directory joined with the part of the path below the source directory.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="normalizedPath"/>, <paramref name="normalizedSourceDirectory"/> or <paramref name="destinationDirectory"/> is
-	/// <see langword="null"/>.
+	/// <paramref name="normalizedPath"/>, <paramref name="normalizedSourceDirectory"/> or <paramref name="destinationDirectory"/>
+	/// is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="normalizedPath"/> is neither <paramref name="normalizedSourceDirectory"/> nor beneath it.
@@ -187,7 +187,7 @@ public static class LocalPath
 		ArgumentNullException.ThrowIfNull(normalizedSourceDirectory);
 		ArgumentNullException.ThrowIfNull(destinationDirectory);
 
-		if (!TryGetRelativePath(normalizedPath, normalizedSourceDirectory, comparison, out string relativePath))
+		if (!TryGetRelativePath(normalizedPath, normalizedDirectory: normalizedSourceDirectory, comparison, out string relativePath))
 		{
 			throw new ArgumentException(
 				$"The path '{normalizedPath}' is neither '{normalizedSourceDirectory}' nor beneath it.",
@@ -219,8 +219,17 @@ public static class LocalPath
 		{
 			ArgumentNullException.ThrowIfNull(root, nameof(normalizedRoots));
 
-			if (!TryGetRelativePathWithSlashes(normalizedFolder, root, comparison, out string below))
+			if (
+				!TryGetRelativePathWithSlashes(
+					normalizedPath: normalizedFolder,
+					normalizedDirectory: root,
+					comparison,
+					relativePath: out string below
+				)
+			)
+			{
 				continue;
+			}
 
 			if (normalizedRoots.Count > 1)
 			{

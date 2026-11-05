@@ -4,9 +4,9 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using AvaloniaEdit.Rendering;
-using Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
 using Nickelony.CodeKit.Editor.LineStatus;
 using Nickelony.CodeKit.Editor.Notifications;
+using Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 
@@ -17,15 +17,15 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Rendering;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 using Nickelony.CodeKit.Editor.LineStatus;
 using Nickelony.CodeKit.Editor.Notifications;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>Covers the code-action margin's indicator surface and its open paths.</summary>
 [STATestClass]
@@ -175,7 +175,7 @@ public sealed class CodeActionMarginTests
 		Assert.IsFalse(raise.HandledByMargin);
 		Assert.IsFalse(hosted.Presenter.IsMenuOpen);
 	}
-#endif
+#endif // AVALONIAEDIT
 
 	[TestMethod]
 	public void RoutedPress_UnattachedMargin_DoesNotThrow()
@@ -287,7 +287,7 @@ public sealed class CodeActionMarginTests
 
 		Assert.IsNotNull(VisualTreeHelper.GetDrawing(presenter.Margin));
 	}
-#endif
+#endif // !AVALONIAEDIT
 
 	private static double GetLineTop(CodeActionPresenterTestHost host, int lineNumber)
 	{
@@ -330,6 +330,7 @@ public sealed class CodeActionMarginTests
 
 			Controller = Host.CreateController();
 			Presenter = Host.CreatePresenter(Controller, menuOptions);
+
 			Host.Editor.TextArea.LeftMargins.Add(Presenter.Margin);
 
 			Host.Editor.CaretOffset = 4;

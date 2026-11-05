@@ -26,7 +26,8 @@ public sealed class SharingViolationRetryTests
 		Assert.AreEqual(expected, SharingViolationRetry.IsSharingViolation(new IOException("The file is in use.", hResult)));
 
 	[TestMethod]
-	public void IsSharingViolation_OfNull_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => SharingViolationRetry.IsSharingViolation(null!));
+	public void IsSharingViolation_OfNull_Throws() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => SharingViolationRetry.IsSharingViolation(null!));
 
 	[TestMethod]
 	public async Task RunAsync_AnOperationThatFailsOnce_RunsAgainAndReturnsNull()
@@ -168,6 +169,7 @@ public sealed class SharingViolationRetryTests
 				{
 					calls++;
 					cancellation.Cancel();
+
 					throw new IOException("The file is in use.", SharingViolation);
 				},
 
@@ -182,6 +184,9 @@ public sealed class SharingViolationRetryTests
 	public async Task RunAsync_OfANullOperation_Throws()
 	{
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => SharingViolationRetry.RunAsync(null!, TestContext.CancellationToken));
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => SharingViolationRetry.RunAsync<string>(null!, precondition: null, TestContext.CancellationToken));
+
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
+			SharingViolationRetry.RunAsync<string>(null!, precondition: null, TestContext.CancellationToken)
+		);
 	}
 }

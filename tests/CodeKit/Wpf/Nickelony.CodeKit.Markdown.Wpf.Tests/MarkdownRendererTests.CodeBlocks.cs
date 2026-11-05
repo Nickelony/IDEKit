@@ -3,8 +3,8 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
 using Microsoft.Extensions.Logging;
-using EditorControl = ICSharpCode.AvalonEdit.TextEditor;
 using static Nickelony.CodeKit.Markdown.Wpf.Tests.MarkdownRendererTestHelpers;
+using EditorControl = ICSharpCode.AvalonEdit.TextEditor;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 

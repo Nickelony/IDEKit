@@ -4,10 +4,10 @@ using Avalonia.Input;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
+using Nickelony.CodeKit.Editor.AutoClosing;
 using Nickelony.CodeKit.Editor.Avalonia.AutoClosing;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
-using Nickelony.CodeKit.Editor.AutoClosing;
 using Nickelony.CodeKit.Text.Editing;
 using static Nickelony.CodeKit.Editor.Avalonia.Tests.EditingTestHelpers;
 
@@ -19,17 +19,17 @@ using System.Windows.Input;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
+using Nickelony.CodeKit.Editor.AutoClosing;
 using Nickelony.CodeKit.Editor.Wpf.AutoClosing;
 using Nickelony.CodeKit.Editor.Wpf.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Text;
-using Nickelony.CodeKit.Editor.AutoClosing;
 using Nickelony.CodeKit.Text.Editing;
 using static Nickelony.CodeKit.Editor.Wpf.Tests.EditingTestHelpers;
 using KeyModifiers = System.Windows.Input.ModifierKeys;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>Verifies the editor application half of auto-closing above the Editor resolver tests.</summary>
 [STATestClass]
@@ -1093,7 +1093,9 @@ public sealed class AutoClosingServiceTests
 
 	private static AutoClosingOptions CreateOptions(params AutoClosingPair[] pairs) => new() { Pairs = pairs };
 
-	/// <summary>Records the range of each probe and answers with the offered range, or with its first <see cref="DeletableLength"/> characters.</summary>
+	/// <summary>
+	/// Records the range of each probe and answers with the offered range, or with its first <see cref="DeletableLength"/> characters.
+	/// </summary>
 	private sealed class RecordingReadOnlySectionProvider : IReadOnlySectionProvider
 	{
 		public List<(int Start, int End)> OfferedRanges { get; } = [];

@@ -1,6 +1,6 @@
-using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Reloading;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
@@ -26,10 +26,10 @@ public static class DocumentViewReloadHooksFactory
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// A reload first has the views publish the edits they hold back (<see cref="IDocumentViewCoordinator.PublishPendingEditsAsync"/>), so the store
-	/// compares the file with the text the user sees and reports a changed file under unsaved text as a conflict. A reload that views blocked
-	/// reaches no store, so it is reported as <see cref="DocumentReloadOutcome.OperationInProgress"/> with the current snapshot, and a token that
-	/// the caller canceled during the publication is reported as <see cref="DocumentReloadOutcome.Canceled"/>.
+	/// A reload first has the views publish the edits they hold back (<see cref="IDocumentViewCoordinator.PublishPendingEditsAsync"/>),
+	/// so the store compares the file with the text the user sees and reports a changed file under unsaved text as a conflict. A reload that views
+	/// blocked reaches no store, so it is reported as <see cref="DocumentReloadOutcome.OperationInProgress"/> with the current snapshot, and a token
+	/// that the caller canceled during the publication is reported as <see cref="DocumentReloadOutcome.Canceled"/>.
 	/// </para>
 	/// <para>
 	/// A resolution counts as resolved once the store applied it, even when a view stayed unsynchronized: the coordinator keeps that view marked,
@@ -83,13 +83,7 @@ public static class DocumentViewReloadHooksFactory
 
 		// The reload coordinator skips a path the store does not track, so this answers a document closed between the two checks.
 		if (!coordinator.Documents.TryGetSnapshot(filePath, out DocumentSnapshot? snapshot))
-		{
-			return new DocumentReloadResult(
-				DocumentReloadOutcome.DocumentNotFound,
-				new DocumentRequestIdentity(default, filePath, 0),
-				null
-			);
-		}
+			return new DocumentReloadResult(DocumentReloadOutcome.DocumentNotFound, new DocumentRequestIdentity(default, filePath, 0), null);
 
 		// A canceled publication leaves the views' held-back text out of the store, so the reload would compare the file with older text.
 		if (published.ViewSynchronization.Outcome == DocumentViewSynchronizationOutcome.Canceled)
@@ -99,8 +93,7 @@ public static class DocumentViewReloadHooksFactory
 			.ReloadAsync(new DocumentReloadRequest(snapshot.Identity), cancellationToken)
 			.ConfigureAwait(false);
 
-		return reload.StoreResult
-			?? new DocumentReloadResult(DocumentReloadOutcome.OperationInProgress, snapshot.Identity, reload.BlockedSnapshot);
+		return reload.StoreResult ?? new DocumentReloadResult(DocumentReloadOutcome.OperationInProgress, snapshot.Identity, reload.BlockedSnapshot);
 	}
 
 	private static async Task<DocumentConflictResolutionResult?> ResolveAsync(

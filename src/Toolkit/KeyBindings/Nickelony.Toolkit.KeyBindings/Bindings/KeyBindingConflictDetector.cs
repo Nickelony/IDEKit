@@ -15,15 +15,9 @@ internal sealed class KeyBindingConflictDetector
 	private readonly KeyBindingOverrideCodec _overrideCodec;
 
 	/// <param name="catalog">The catalog that supplies the descriptor of a command that owns a colliding chord.</param>
-	/// <param name="catalogCommandIds">
-	/// The ids of every cataloged command; an override entry outside this set is preserved.
-	/// </param>
+	/// <param name="catalogCommandIds">The ids of every cataloged command; an override entry outside this set is preserved.</param>
 	/// <param name="overrideCodec">The codec that parses the bindings of a preserved entry.</param>
-	internal KeyBindingConflictDetector(
-		KeyBindingCatalog catalog,
-		IReadOnlySet<string> catalogCommandIds,
-		KeyBindingOverrideCodec overrideCodec
-	)
+	internal KeyBindingConflictDetector(KeyBindingCatalog catalog, IReadOnlySet<string> catalogCommandIds, KeyBindingOverrideCodec overrideCodec)
 	{
 		_catalog = catalog;
 		_catalogCommandIds = catalogCommandIds;
@@ -128,11 +122,7 @@ internal sealed class KeyBindingConflictDetector
 	/// prefix relationship in either direction) is refused. Only claims the current state does not already hold are compared, and preserved strokes
 	/// are parsed without logging.
 	/// </remarks>
-	internal bool CollidesWithPreservedEntry(
-		PublishedSnapshot candidate,
-		KeyBindingOverrides appliedOverrides,
-		PublishedSnapshot currentPublished
-	)
+	internal bool CollidesWithPreservedEntry(PublishedSnapshot candidate, KeyBindingOverrides appliedOverrides, PublishedSnapshot currentPublished)
 	{
 		foreach (KeyBindingOverrideEntry entry in appliedOverrides.Entries)
 		{

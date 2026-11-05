@@ -13,7 +13,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using Brush = System.Windows.Media.Brush;
 using PlacementTarget = System.Windows.UIElement;
-#endif
+#endif // AVALONIAQUICKPICK
 
 #if AVALONIAQUICKPICK
 
@@ -248,6 +248,7 @@ public sealed class QuickPickPresenter : IDisposable
 		{
 			_focusBeforeOpen = null;
 			_controller.Dismiss();
+
 			return false;
 		}
 

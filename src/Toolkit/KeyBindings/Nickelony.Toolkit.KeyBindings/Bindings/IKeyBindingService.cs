@@ -10,10 +10,9 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// rebuilds and a failed or throwing store call leaves the runtime state unchanged.
 /// </para>
 /// <para>
-/// A command's bindings can be scoped to a <see cref="KeyBindingDescriptor.Context"/> token;
-/// <see langword="null"/> is the only always-active token. An empty or whitespace-only token is never declared, so a lookup with one resolves
-/// only the always-active bindings. Two bindings only compete when their contexts can be active at the same time, so the same chord can be bound
-/// in two different contexts.
+/// A command's bindings can be scoped to a <see cref="KeyBindingDescriptor.Context"/> token; <see langword="null"/> is the only always-active token.
+/// An empty or whitespace-only token is never declared, so a lookup with one resolves only the always-active bindings. Two bindings only compete
+/// when their contexts can be active at the same time, so the same chord can be bound in two different contexts.
 /// </para>
 /// <para>
 /// <see cref="Validate"/>, <see cref="Apply"/>, <see cref="Reset"/>, and <see cref="ResetAll"/> all validate the state the operation would produce,
@@ -23,8 +22,8 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// </para>
 /// <para>
 /// A semantic rejection is reported as a <see cref="KeyBindingOutcome"/> and leaves the state unchanged; a malformed call -
-/// an uninitialized chord or an undefined policy value - throws instead. The <c>commandId</c> parameters reject <see langword="null"/>, but
-/// an id that no cataloged command has, such as an empty one, is an unknown command and is reported through the outcome rather than by throwing.
+/// an uninitialized chord or an undefined policy value - throws instead. The <c>commandId</c> parameters reject <see langword="null"/>,
+/// but an id that no cataloged command has, such as an empty one, is an unknown command and is reported through the outcome rather than by throwing.
 /// Command ids compare ordinally.
 /// </para>
 /// </remarks>
@@ -125,9 +124,9 @@ public interface IKeyBindingService : IKeyBindingResolver
 	/// The proposal is checked against the remapping policy, repeated chords,
 	/// conflicts with other commands, and prefix relationships. With <see cref="KeyBindingConflictPolicy.Reject"/> any conflict fails validation;
 	/// with <see cref="KeyBindingConflictPolicy.Replace"/> the proposal takes precedence - a conflicting catalog
-	/// default stays stored but is shadowed, and a conflicting binding is removed from the other command's stored override entry, which is deleted
-	/// when no bindings remain. A conflict with a command that is not <see cref="KeyBindingRemappingPolicy.Remappable"/> is rejected for both policies,
-	/// and a prefix relationship is reported as <see cref="KeyBindingOutcome.PrefixConflict"/> for both.
+	/// default stays stored but is shadowed, and a conflicting binding is removed from the other command's stored override entry,
+	/// which is deleted when no bindings remain. A conflict with a command that is not <see cref="KeyBindingRemappingPolicy.Remappable"/> is rejected
+	/// for both policies, and a prefix relationship is reported as <see cref="KeyBindingOutcome.PrefixConflict"/> for both.
 	/// </para>
 	/// <para>
 	/// An empty binding set stores an explicit override that unbinds the command.

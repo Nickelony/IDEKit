@@ -95,6 +95,7 @@ public sealed class SampleWorkspaceStateTests
 			{
 				string oldPath = Path.Combine(directory.Path, "lib", "util.lua");
 				string newPath = Path.Combine(directory.Path, "lib", "helpers.lua");
+
 				SamplePane pane = await workbench.Tabs.OpenAsync(oldPath);
 
 				pane.Session.LineStatus.ToggleBookmark(0);
@@ -125,6 +126,7 @@ public sealed class SampleWorkspaceStateTests
 			{
 				string oldPath = Path.Combine(directory.Path, "lib", "util.lua");
 				string newPath = Path.Combine(directory.Path, "lib", "helpers.lua");
+
 				SamplePane pane = await workbench.Tabs.OpenAsync(oldPath);
 
 				pane.Session.LineStatus.ToggleBookmark(0);
@@ -151,6 +153,7 @@ public sealed class SampleWorkspaceStateTests
 			{
 				string oldPath = Path.Combine(directory.Path, "lib", "util.lua");
 				string newPath = Path.Combine(directory.Path, "library", "util.lua");
+
 				SamplePane pane = await workbench.Tabs.OpenAsync(oldPath);
 
 				pane.Session.LineStatus.ToggleBookmark(0);
@@ -213,6 +216,7 @@ public sealed class SampleWorkspaceStateTests
 				{
 					string util = Path.Combine(directory.Path, "lib", "util.lua");
 					string readme = Path.Combine(directory.Path, "README.md");
+
 					SamplePane utilPane = await workbench.Tabs.OpenAsync(util);
 					SamplePane readmePane = await workbench.Tabs.OpenAsync(readme);
 
@@ -238,6 +242,7 @@ public sealed class SampleWorkspaceStateTests
 	public async Task TheOpenTabs_AreRememberedInTheirOrderAndComeBackWithTheActiveTabActive()
 	{
 		using var directory = new TemporaryDirectory("sample-");
+
 		string readme = Path.Combine(directory.Path, "README.md");
 		string util = Path.Combine(directory.Path, "lib", "util.lua");
 
@@ -293,6 +298,7 @@ public sealed class SampleWorkspaceStateTests
 	public async Task Restore_SkipsAFileThatIsGone_AndOpensTheOthersInTheirOrder()
 	{
 		using var directory = new TemporaryDirectory("sample-");
+
 		string readme = Path.Combine(directory.Path, "README.md");
 		string util = Path.Combine(directory.Path, "lib", "util.lua");
 
@@ -363,7 +369,11 @@ public sealed class SampleWorkspaceStateTests
 
 			workbench =>
 			{
-				Assert.AreSequenceEqual([workbench.Files.LuaPath, workbench.Files.SettingsPath], [.. workbench.Tabs.Panes.Select(pane => pane.FilePath)]);
+				Assert.AreSequenceEqual(
+					[workbench.Files.LuaPath, workbench.Files.SettingsPath],
+					[.. workbench.Tabs.Panes.Select(pane => pane.FilePath)]
+				);
+
 				Assert.AreEqual(workbench.Files.LuaPath, workbench.Tabs.ActivePane?.FilePath);
 
 				return Task.CompletedTask;
@@ -390,7 +400,11 @@ public sealed class SampleWorkspaceStateTests
 
 			async workbench =>
 			{
-				Assert.AreSequenceEqual([workbench.Files.LuaPath, workbench.Files.SettingsPath], [.. workbench.Tabs.Panes.Select(pane => pane.FilePath)]);
+				Assert.AreSequenceEqual(
+					[workbench.Files.LuaPath, workbench.Files.SettingsPath],
+					[.. workbench.Tabs.Panes.Select(pane => pane.FilePath)]
+				);
+
 				Assert.Contains("could not be read", workbench.StatusBar.Message);
 
 				await workbench.Tabs.OpenAsync(Path.Combine(directory.Path, "README.md"));
@@ -443,10 +457,10 @@ public sealed class SampleWorkspaceStateTests
 		try
 		{
 			using var stream = new FileStream(
-				StateFileOf(workbench, SampleFiles.TabsStateFileName),
-				FileMode.Open,
-				FileAccess.Read,
-				FileShare.ReadWrite | FileShare.Delete
+				path: StateFileOf(workbench, SampleFiles.TabsStateFileName),
+				mode: FileMode.Open,
+				access: FileAccess.Read,
+				share: FileShare.ReadWrite | FileShare.Delete
 			);
 
 			using var reader = new StreamReader(stream);

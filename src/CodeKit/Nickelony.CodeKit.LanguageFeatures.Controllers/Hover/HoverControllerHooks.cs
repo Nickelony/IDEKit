@@ -38,9 +38,8 @@ public sealed class HoverControllerHooks
 	/// and a controller without one never calls it. The offset is <see cref="HoverDecision.RequestOffset"/> of the evaluation state, and the host
 	/// supplies the document identifier and text the request carries. A <see langword="null"/> request concludes the evaluation like a state
 	/// that declines the request: pending work is superseded and the diagnostic fallback is shown when the state allows it. The hook runs
-	/// once per request on the controller's dispatcher thread. A hook that captures a document identifier serves that one document,
-	/// as the
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
+	/// once per request on the controller's dispatcher thread. A hook that captures a document identifier serves that one document, as
+	/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
 	/// says.
 	/// </remarks>
 	public Func<int, HoverRequest?>? BuildRequest { get; init; }

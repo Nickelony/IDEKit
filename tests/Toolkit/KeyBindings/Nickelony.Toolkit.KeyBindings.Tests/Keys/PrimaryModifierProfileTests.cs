@@ -3,8 +3,8 @@ using Nickelony.Toolkit.KeyBindings.Testing;
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
 /// <summary>
-/// Pins <see cref="PrimaryModifierProfile"/>: the default uses Control, the macOS preset uses Meta, the modifier is a single defined flag, and
-/// <see cref="PrimaryModifierProfile.Stroke"/> resolves a primary-relative stroke that a host can declare as a catalog default.
+/// Pins <see cref="PrimaryModifierProfile"/>: the default uses Control, the macOS preset uses Meta, the modifier is a single defined flag,
+/// and <see cref="PrimaryModifierProfile.Stroke"/> resolves a primary-relative stroke that a host can declare as a catalog default.
 /// </summary>
 [TestClass]
 public sealed class PrimaryModifierProfileTests
@@ -19,7 +19,6 @@ public sealed class PrimaryModifierProfileTests
 	public void ForCurrentPlatform_IsThePresetOfTheRunningOperatingSystem()
 	{
 		PrimaryModifierProfile expected = OperatingSystem.IsMacOS() ? PrimaryModifierProfile.MacOS : PrimaryModifierProfile.Default;
-
 		Assert.AreSame(expected, PrimaryModifierProfile.ForCurrentPlatform);
 	}
 
@@ -107,7 +106,9 @@ public sealed class PrimaryModifierProfileTests
 	[TestMethod]
 	public void Stroke_AdditionalModifiersWithUndefinedBits_Throws()
 	{
-		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => PrimaryModifierProfile.Default.Stroke(KeyCode.S, (KeyModifiers)16));
+		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() =>
+			PrimaryModifierProfile.Default.Stroke(KeyCode.S, (KeyModifiers)16)
+		);
 
 		// The diagnostic names the caller's parameter, not the internal KeyStroke constructor's.
 		Assert.AreEqual("additionalModifiers", exception.ParamName);

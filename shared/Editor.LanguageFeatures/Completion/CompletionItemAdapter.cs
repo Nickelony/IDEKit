@@ -19,7 +19,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using ImageSource = System.Windows.Media.ImageSource;
 using TextInputEventArgs = System.Windows.Input.TextCompositionEventArgs;
-#endif
+#endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
 
@@ -196,7 +196,6 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 				AdditionalTextEdits: Item.AdditionalTextEdits,
 				PrimaryEdit: Item.TextEdit,
 				AdjustInsertion: _hooks?.AdjustInsertion,
-
 				// A typed commit character reaches the document after the commit, so a snippet commit by text input leaves the caret at the final
 				// tabstop, as a plain insertion does, where selecting the first tabstop would let the character overwrite it.
 				Snippet: insertionRequestEventArgs is TextInputEventArgs ? null : snippet

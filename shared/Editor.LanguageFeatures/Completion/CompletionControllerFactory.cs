@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
-using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
@@ -14,7 +14,7 @@ using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Text;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
-#endif
+#endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
 
@@ -41,10 +41,9 @@ public static class CompletionControllerFactory
 	/// </summary>
 	/// <param name="textArea">The text area the controller serves, which <paramref name="presenter"/> was created for.</param>
 	/// <param name="documentId">
-	/// The identifier of the edited document, which every request carries. One controller serves one document:
-	/// when the text area replaces its document, the controller stops requesting, so a host creates a new one for a document replacement or a move,
-	/// as the
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
+	/// The identifier of the edited document, which every request carries. One controller serves one document: when the text
+	/// area replaces its document, the controller stops requesting, so a host creates a new one for a document replacement or a move, as
+	/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
 	/// says.
 	/// </param>
 	/// <param name="provider">

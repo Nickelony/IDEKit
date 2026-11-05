@@ -37,6 +37,7 @@ public sealed class ClientLifetimeTests
 			{
 				runs++;
 				disposedDuringTeardown = lifetime.IsDisposed;
+
 				return Task.CompletedTask;
 			})
 			.ConfigureAwait(false);

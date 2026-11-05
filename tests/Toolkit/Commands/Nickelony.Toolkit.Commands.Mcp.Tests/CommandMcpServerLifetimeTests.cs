@@ -19,7 +19,7 @@ public sealed class CommandMcpServerLifetimeTests
 
 		Assert.IsFalse(CommandMcpPipe.IsServed(pipeName), "Nothing listens until a host starts the server.");
 
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All(), name: name);
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All(), name: name);
 
 		Assert.IsTrue(CommandMcpPipe.IsServed(pipeName));
 	}
@@ -27,7 +27,7 @@ public sealed class CommandMcpServerLifetimeTests
 	[TestMethod]
 	public async Task Start_ANameThatIsAlreadyServed_ThrowsAndLeavesTheFirstServerWorking()
 	{
-		await using McpTestHost first = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var first = McpTestHost.Start(new RecordingMcpCommands().All());
 
 		IOException exception = Assert.ThrowsExactly<IOException>(() => McpTestHost.Start(new RecordingMcpCommands().All(), name: first.Name));
 
@@ -41,8 +41,8 @@ public sealed class CommandMcpServerLifetimeTests
 	[TestMethod]
 	public async Task Start_ADifferentName_RunsBesideTheFirst()
 	{
-		await using McpTestHost first = McpTestHost.Start(new RecordingMcpCommands().All());
-		await using McpTestHost second = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var first = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var second = McpTestHost.Start(new RecordingMcpCommands().All());
 
 		McpClient firstClient = await first.ConnectAsync();
 		McpClient secondClient = await second.ConnectAsync();
@@ -61,7 +61,6 @@ public sealed class CommandMcpServerLifetimeTests
 	public void Start_AnInvalidName_Throws(string name)
 	{
 		var runner = new CommandRunner(new CommandCatalog([]));
-
 		Assert.ThrowsExactly<ArgumentException>(() => CommandMcpServer.Start(name, runner, _ => true));
 	}
 
@@ -69,7 +68,6 @@ public sealed class CommandMcpServerLifetimeTests
 	public void Start_ANullName_ThrowsArgumentNull()
 	{
 		var runner = new CommandRunner(new CommandCatalog([]));
-
 		Assert.ThrowsExactly<ArgumentNullException>(() => CommandMcpServer.Start(null!, runner, _ => true));
 	}
 
@@ -87,7 +85,7 @@ public sealed class CommandMcpServerLifetimeTests
 	{
 		string name = new('n', CommandMcpPipe.MaxNameLength);
 
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All(), name: name);
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All(), name: name);
 		McpClient client = await host.ConnectAsync();
 
 		Assert.AreEqual(name, client.ServerInfo?.Name);
@@ -96,7 +94,7 @@ public sealed class CommandMcpServerLifetimeTests
 	[TestMethod]
 	public async Task MoreAgentsInTurnThanThePipeHasInstances_AreEachServed()
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 
 		// The session of an agent that left frees its instance, so the pipe serves any number of agents in turn.
 		for (int index = 0; index < CommandMcpPipe.MaxInstances * 2; index++)
@@ -114,7 +112,8 @@ public sealed class CommandMcpServerLifetimeTests
 	{
 		var commands = new RecordingMcpCommands();
 
-		await using McpTestHost host = McpTestHost.Start(commands.All());
+		await using var host = McpTestHost.Start(commands.All());
+
 		McpClient first = await host.ConnectAsync();
 		McpClient second = await host.ConnectAsync();
 
@@ -130,7 +129,7 @@ public sealed class CommandMcpServerLifetimeTests
 	[TestMethod]
 	public async Task ManyAgentsAtOnce_AreAllServed()
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 
 		McpClient[] clients = await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => host.ConnectAsync()));
 		CallToolResult[] answers = await Task.WhenAll(clients.Select(client => client.CallAsync("run_command", """{"id":"rooms.list"}""")));
@@ -144,7 +143,7 @@ public sealed class CommandMcpServerLifetimeTests
 	{
 		// A Windows client cannot connect while every instance is busy. A Unix domain socket accepts the connection into the kernel backlog first,
 		// so the client end connects at once and only the session waits.
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 		List<NamedPipeClientStream> pipes = [];
 
 		try
@@ -174,7 +173,8 @@ public sealed class CommandMcpServerLifetimeTests
 	[TestMethod]
 	public async Task AnAgentThatDisconnects_EndsItsOwnSessionAndNoOtherOne()
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
+
 		McpClient staying = await host.ConnectAsync();
 		McpClient leaving = await host.ConnectAsync();
 
@@ -190,7 +190,7 @@ public sealed class CommandMcpServerLifetimeTests
 	{
 		var commands = new RecordingMcpCommands();
 
-		await using McpTestHost host = McpTestHost.Start(commands.All());
+		await using var host = McpTestHost.Start(commands.All());
 		McpClient leaving = await host.ConnectAsync();
 
 		_ = leaving.CallAsync("run_command", """{"id":"test.wait"}""");
@@ -207,7 +207,7 @@ public sealed class CommandMcpServerLifetimeTests
 	[TestMethod]
 	public async Task AClientThatConnectsAndSaysNothing_DoesNotStopTheServerFromServingOthers()
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 
 		await using NamedPipeClientStream silent = McpTestHost.ConnectPipe(host.Name);
 		await silent.ConnectAsync(5000);
@@ -220,7 +220,7 @@ public sealed class CommandMcpServerLifetimeTests
 	[TestMethod]
 	public async Task AClientThatSendsGarbage_IsDroppedAndTheServerKeepsServing()
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 
 		await using (NamedPipeClientStream garbage = McpTestHost.ConnectPipe(host.Name))
 		{
@@ -269,6 +269,7 @@ public sealed class CommandMcpServerLifetimeTests
 	public async Task DisposeAsync_WhileACommandRuns_CancelsItsTokenAndReturnsPromptly()
 	{
 		var commands = new RecordingMcpCommands();
+
 		string name = McpTestHost.UniqueName();
 		CommandMcpServer server = StartServer(name, commands);
 
@@ -310,11 +311,17 @@ public sealed class CommandMcpServerLifetimeTests
 		try
 		{
 			Assert.IsLessThan(TimeSpan.FromSeconds(20), stopwatch.Elapsed, "The wait for a stuck handler is bounded.");
-			Assert.IsTrue(logger.Entries.Any(entry => entry.Level == LogLevel.Warning && entry.Message.Contains("still running a command", StringComparison.Ordinal)));
+
+			Assert.IsTrue(
+				logger.Entries.Any(entry =>
+					entry.Level == LogLevel.Warning && entry.Message.Contains("still running a command", StringComparison.Ordinal)
+				)
+			);
 		}
 		finally
 		{
 			commands.BlockRelease.Set();
+
 			await client.DisposeAsync();
 			await pipe.DisposeAsync();
 		}
@@ -325,8 +332,10 @@ public sealed class CommandMcpServerLifetimeTests
 	{
 		using var logger = new RecordingLogger();
 
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All(), logger: logger);
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All(), logger: logger);
+
 		McpClient client = await host.ConnectAsync();
+
 		await client.CallAsync("list_commands");
 		await host.DisconnectAsync(client);
 
@@ -339,7 +348,6 @@ public sealed class CommandMcpServerLifetimeTests
 	private static CommandMcpServer StartServer(string name, RecordingMcpCommands commands, ILogger? logger = null)
 	{
 		var catalog = new CommandCatalog(commands.All());
-
-		return CommandMcpServer.Start(name, new CommandRunner(catalog), _ => true, logger: logger);
+		return CommandMcpServer.Start(name, runner: new CommandRunner(catalog), isExposed: _ => true, logger: logger);
 	}
 }

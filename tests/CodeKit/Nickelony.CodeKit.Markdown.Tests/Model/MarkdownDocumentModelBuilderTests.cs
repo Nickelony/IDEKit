@@ -366,7 +366,12 @@ public sealed class MarkdownDocumentModelBuilderTests
 	{
 		var list = (MarkdownList)SingleBlock(Build("- [ ] open\n- [x] done\n- [X] done too\n- plain"));
 
-		bool?[] states = [.. list.Items.Select(item => ((MarkdownParagraph)item.Blocks[0]).Inlines[0] is MarkdownTaskCheckbox checkbox ? checkbox.IsChecked : (bool?)null)];
+		bool?[] states =
+		[
+			.. list.Items.Select(item =>
+				((MarkdownParagraph)item.Blocks[0]).Inlines[0] is MarkdownTaskCheckbox checkbox ? checkbox.IsChecked : (bool?)null
+			),
+		];
 
 		Assert.AreSequenceEqual([false, true, true, null], states);
 	}

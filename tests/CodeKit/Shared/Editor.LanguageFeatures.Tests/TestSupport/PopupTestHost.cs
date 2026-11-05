@@ -14,7 +14,7 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>Shows an editor with a second focusable control beside it in a window, which the feature popup tests open their popups over.</summary>
 /// <remarks>

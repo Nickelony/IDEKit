@@ -1,6 +1,6 @@
-using Nickelony.CodeKit.Text.Validation;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Markup;
+using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Validation;
 
 namespace Nickelony.Lsp.Provider;
 

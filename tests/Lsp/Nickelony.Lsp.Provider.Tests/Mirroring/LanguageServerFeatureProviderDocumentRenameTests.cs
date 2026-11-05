@@ -1,7 +1,7 @@
 using System.Text.Json;
-using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
+using Nickelony.CodeKit.Text.Diagnostics;
 using static Nickelony.Lsp.Provider.Tests.DiagnosticsTestHelpers;
 
 namespace Nickelony.Lsp.Provider.Tests;

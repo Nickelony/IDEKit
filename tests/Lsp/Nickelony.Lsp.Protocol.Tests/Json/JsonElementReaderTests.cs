@@ -69,7 +69,6 @@ public sealed class JsonElementReaderTests
 	public void GetString_ReadsOnlyAStringPropertyWithTheNameOrItsCaseInsensitiveMatch(string json, string? expected)
 	{
 		using var document = JsonDocument.Parse(json);
-
 		Assert.AreEqual(expected, JsonElementReader.GetString(document.RootElement, "name"));
 	}
 
@@ -77,7 +76,6 @@ public sealed class JsonElementReaderTests
 	public void GetString_NullName_Throws()
 	{
 		using var document = JsonDocument.Parse("{}");
-
 		Assert.ThrowsExactly<ArgumentNullException>(() => JsonElementReader.GetString(document.RootElement, null!));
 	}
 }

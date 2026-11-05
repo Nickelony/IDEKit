@@ -7,7 +7,4 @@ namespace Nickelony.Toolkit.FileWatching;
 /// This is the injection seam for the tracked-snapshot engine. A supervisor invokes the factory once per root folder, lazily when the tracker
 /// is first used (usually the initial capture after watching starts).
 /// </remarks>
-public delegate IFileSnapshotTracker FileSnapshotTrackerFactory(
-	string rootFolderPath,
-	IReadOnlyList<FileWatchSpecification> watchSpecifications
-);
+public delegate IFileSnapshotTracker FileSnapshotTrackerFactory(string rootFolderPath, IReadOnlyList<FileWatchSpecification> watchSpecifications);

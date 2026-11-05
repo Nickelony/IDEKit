@@ -10,9 +10,10 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A member that holds a maximum is named <c>Max{Quantity}{Unit}</c>, as .NET writes <c>MaxDepth</c>, so every limit sits under one prefix. No
-/// numeric or <c>TimeSpan</c> field, property or record parameter spells out <c>Maximum</c> or <c>UpperBound</c> as a word, or ends in <c>Limit</c>,
-/// and one that holds <c>Max</c> as a word starts with it, after the <c>Default</c> of a default limit and the prefix of a private field.
+/// A member that holds a maximum is named <c>Max{Quantity}{Unit}</c>, as .NET writes <c>MaxDepth</c>, so every limit
+/// sits under one prefix. No numeric or <c>TimeSpan</c> field, property or record parameter spells out <c>Maximum</c> or <c>UpperBound</c> as a word,
+/// or ends in <c>Limit</c>, and one that holds <c>Max</c> as a word starts with it, after the <c>Default</c> of a default limit and the prefix
+/// of a private field.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -32,7 +33,11 @@ public sealed class LimitNameGuardTests
 	private static readonly Regex s_maxWord = new("(?:Max|(?<![A-Za-z])max)(?![a-z])", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(5));
 
 	// A name that starts with the word `Max`, once the prefix of a private or static field and the `Default` of a default limit are set aside.
-	private static readonly Regex s_startsWithMax = new("^(?:_|[st]_)?(?:Default|default)?(?:Max|max)(?![a-z])", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(5));
+	private static readonly Regex s_startsWithMax = new(
+		"^(?:_|[st]_)?(?:Default|default)?(?:Max|max)(?![a-z])",
+		RegexOptions.CultureInvariant,
+		TimeSpan.FromSeconds(5)
+	);
 
 	private static readonly HashSet<SyntaxKind> s_numericKeywords =
 	[
@@ -97,13 +102,14 @@ public sealed class LimitNameGuardTests
 		Assert.IsEmpty(violations, "Limit names:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
 	}
 
-	private static bool IsMisnamedLimit(string name) =>
-		s_retiredWord.IsMatch(name) || (s_maxWord.IsMatch(name) && !s_startsWithMax.IsMatch(name));
+	private static bool IsMisnamedLimit(string name) => s_retiredWord.IsMatch(name) || (s_maxWord.IsMatch(name) && !s_startsWithMax.IsMatch(name));
 
 	private static TypeDeclarationSyntax? OwnerOf(SyntaxToken identifier) =>
 		identifier.Parent?.AncestorsAndSelf().OfType<TypeDeclarationSyntax>().FirstOrDefault();
 
-	/// <summary>The identifiers of the fields, properties and positional record parameters of a numeric or <c>TimeSpan</c> type that a file declares.</summary>
+	/// <summary>
+	/// The identifiers of the fields, properties and positional record parameters of a numeric or <c>TimeSpan</c> type that a file declares.
+	/// </summary>
 	private static IEnumerable<SyntaxToken> NumericMembers(SyntaxNode root)
 	{
 		foreach (SyntaxNode node in root.DescendantNodes())

@@ -26,6 +26,7 @@ public sealed record HoverRequest
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(documentId);
 		ArgumentNullException.ThrowIfNull(documentText);
+
 		TextOffsetValidation.ValidateOffset(documentText, offset: hoveredOffset, parameterName: nameof(hoveredOffset), offsetDescription: "hovered");
 
 		DocumentId = documentId;

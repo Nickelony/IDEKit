@@ -282,6 +282,7 @@ public sealed partial class CompletionControllerTests
 		host.Presenter.IsListVisible = true;
 		host.Presenter.IsTooltipVisible = true;
 		host.Presenter.TooltipContent = new CompletionTooltipContent("detail");
+
 		controller.ScheduleRequest();
 
 		Assert.AreEqual(

@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
-using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 #if AVALONIAEDIT
 using Avalonia;
 using Avalonia.Controls;
@@ -13,7 +13,7 @@ using System.Windows;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
-#endif
+#endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
 
@@ -120,6 +120,7 @@ public sealed class CodeActionPresenter : IDisposable
 		set
 		{
 			ArgumentNullException.ThrowIfNull(value);
+
 			_dispatcher.VerifyAccess();
 
 			_menu.Theme = value;

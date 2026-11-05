@@ -22,7 +22,7 @@ public sealed class PopupSeamTests
 	public void Show_OnTheLastLineScrolledToTheBottomOfTheTextArea_OpensTheSignaturePopupBelowThatLine()
 	{
 		using var host = new PopupTestHost(s_text);
-		using var presenter = CreatePresenter(host);
+		using SignatureHelpPresenter presenter = CreatePresenter(host);
 
 		TextArea textArea = host.Editor.TextArea;
 		textArea.Caret.Offset = s_text.Length;
@@ -43,7 +43,7 @@ public sealed class PopupSeamTests
 	public void Show_OnALineInTheMiddleOfTheTextArea_OpensTheSignaturePopupBelowThatLine()
 	{
 		using var host = new PopupTestHost(s_text);
-		using var presenter = CreatePresenter(host);
+		using SignatureHelpPresenter presenter = CreatePresenter(host);
 
 		int offset = s_text.IndexOf("call3(", StringComparison.Ordinal) + 6;
 		host.Editor.TextArea.Caret.Offset = offset;
@@ -57,7 +57,7 @@ public sealed class PopupSeamTests
 	public void Scrolling_TheLineOfAnOpenPopupOutOfView_KeepsThePopupAtTheEdgeOfTheTextArea()
 	{
 		using var host = new PopupTestHost(s_text);
-		using var presenter = CreatePresenter(host);
+		using SignatureHelpPresenter presenter = CreatePresenter(host);
 
 		int offset = s_text.IndexOf("call3(", StringComparison.Ordinal) + 6;
 		host.Editor.TextArea.Caret.Offset = offset;

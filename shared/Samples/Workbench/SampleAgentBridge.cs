@@ -8,8 +8,7 @@ namespace Nickelony.Samples;
 /// <summary>Serves the commands of the window that the rule below allows to an agent that connects over a pipe.</summary>
 /// <remarks>
 /// The keys and the menus reach commands that an agent must not, so <see cref="IsExposedToAgents"/> decides which commands the bridge exposes.
-/// The action commands take the document as an optional path and report their result, so an agent can work on a document that is not the
-/// active one.
+/// The action commands take the document as an optional path and report their result, so an agent can work on a document that is not the active one.
 /// </remarks>
 internal sealed class SampleAgentBridge : IAsyncDisposable
 {
@@ -66,9 +65,9 @@ internal sealed class SampleAgentBridge : IAsyncDisposable
 			_server = CommandMcpServer.Start(
 				name,
 				runner,
-				IsExposedToAgents,
-				new CommandMcpServerOptions { Instructions = AgentInstructions },
-				_logger
+				isExposed: IsExposedToAgents,
+				options: new CommandMcpServerOptions { Instructions = AgentInstructions },
+				logger: _logger
 			);
 
 			_statusBar.Report($"The agent bridge is running: an agent connects by starting this executable with {RelayArgument}");

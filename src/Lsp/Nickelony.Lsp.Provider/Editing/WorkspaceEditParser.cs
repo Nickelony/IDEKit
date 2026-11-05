@@ -17,10 +17,11 @@ namespace Nickelony.Lsp.Provider;
 /// a malformed payload must not silently turn into a deletion.
 /// </para>
 /// <para>
-/// A <c>documentChanges</c> entry that states the version of its document, as the server numbered the texts the provider synchronized, becomes
-/// the host's version of that text, so <see cref="TextDocumentEdit.Version"/> is in the host's numbering. An entry whose version is
-/// <see langword="null"/>, whose document the provider does not track, or whose text the host stated no version for, states none. Entries of one
-/// document that state different versions keep the lowest, because they cannot all address the text the document holds.
+/// A <c>documentChanges</c> entry that states the version of its document, as the server numbered the texts
+/// the provider synchronized, becomes the host's version of that text, so <see cref="TextDocumentEdit.Version"/> is in the host's numbering.
+/// An entry whose version is <see langword="null"/>, whose document the provider does not track, or whose text the host stated
+/// no version for, states none. Entries of one document that state different versions keep the lowest, because they cannot all address the text
+/// the document holds.
 /// </para>
 /// </remarks>
 internal static class WorkspaceEditParser
@@ -30,8 +31,8 @@ internal static class WorkspaceEditParser
 	/// <param name="pathComparison">The comparison that decides whether two edited paths are one document.</param>
 	/// <param name="logger">The logger instance, or <see langword="null"/> for no logging.</param>
 	/// <param name="hostVersionOf">
-	/// Maps a document path and the version the server states for it to the host's version of that text, or to <see langword="null"/> when
-	/// there is none; <see langword="null"/> itself states no version.
+	/// Maps a document path and the version the server states for it to the host's version of that text, or to <see langword="null"/>
+	/// when there is none; <see langword="null"/> itself states no version.
 	/// </param>
 	/// <param name="authority">What a document URI with a remote authority becomes, where the edit fails closed when the URI is rejected.</param>
 	/// <param name="maxLoggedTextCharacters">The most characters of server text one log line carries, or <see langword="null"/> for no cut.</param>
@@ -57,7 +58,14 @@ internal static class WorkspaceEditParser
 		// documentChanges takes precedence; it fails closed for resource operations and unresolvable URIs.
 		if (
 			response.Value.DocumentChanges is not null
-			&& !ParseDocumentChanges(response.Value.DocumentChanges, editsByFile, statedVersions, logger, authority, maxLoggedTextCharacters)
+			&& !ParseDocumentChanges(
+				documentChanges: response.Value.DocumentChanges,
+				editsByFile,
+				statedVersions,
+				logger,
+				authority,
+				maxLoggedTextCharacters
+			)
 		)
 		{
 			return null;
@@ -65,8 +73,16 @@ internal static class WorkspaceEditParser
 
 		// A documentChanges list that produced no usable edit - because it is absent, empty, or every
 		// edit was skipped - is treated as absent so it cannot silently discard a populated changes map.
-		if (!HasUsableEdit(editsByFile) && (!ParseChangeMap(response.Value.Changes, editsByFile, logger, authority, maxLoggedTextCharacters) || !HasUsableEdit(editsByFile)))
+		if (
+			!HasUsableEdit(editsByFile)
+			&& (
+				!ParseChangeMap(changes: response.Value.Changes, editsByFile, logger, authority, maxLoggedTextCharacters)
+				|| !HasUsableEdit(editsByFile)
+			)
+		)
+		{
 			return null;
+		}
 
 		var documentEdits = new List<TextDocumentEdit>(editsByFile.Count);
 

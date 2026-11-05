@@ -1,12 +1,11 @@
-using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
 
 namespace Nickelony.CodeKit.Documents.Replacement;
 
 /// <summary>
-/// Applies prepared whole-content document replacements through the document store, with no-op detection and non-atomic
-/// partial results.
+/// Applies prepared whole-content document replacements through the document store, with no-op detection and non-atomic partial results.
 /// </summary>
 /// <remarks>
 /// Narrower than the Language Server Protocol's <c>WorkspaceEdit</c>: it applies prepared whole-content replacements
@@ -21,10 +20,11 @@ public sealed class DocumentReplacementApplier
 	private readonly bool _continueOnFailure;
 
 	/// <param name="replaceAsync">
-	/// Replaces the logical content of one tracked document and returns the store's result, such as the result
-	/// of <see cref="IDocumentStore.Replace"/> in a completed task, or refuses before it reaches the document. It receives the token
-	/// passed to <see cref="ApplyAsync"/>, and it reports that token as canceled, with <see cref="DocumentMutationOutcome.Canceled"/> or an
-	/// <see cref="OperationCanceledException"/> of that token, only before it reaches the document.
+	/// Replaces the logical content
+	/// of one tracked document and returns the store's result, such as the result of <see cref="IDocumentStore.Replace"/> in a completed task,
+	/// or refuses before it reaches the document. It receives the token passed to <see cref="ApplyAsync"/>, and it reports that token as canceled,
+	/// with <see cref="DocumentMutationOutcome.Canceled"/> or an <see cref="OperationCanceledException"/> of that token, only before it reaches
+	/// the document.
 	/// </param>
 	/// <param name="options">
 	/// The document store options whose path comparison is used for the target and document ids. It de-duplicates the changed
@@ -96,7 +96,14 @@ public sealed class DocumentReplacementApplier
 			if (cancellationToken.IsCancellationRequested)
 			{
 				AddNotAppliedTargetResults(targets, state.TargetResults, targetIndex);
-				return CreateCanceledOrPartialResult(state.DocumentChanges, state.TargetResults, state.UnknownDocumentIds, firstFailure, options: _options);
+
+				return CreateCanceledOrPartialResult(
+					documentChanges: state.DocumentChanges,
+					targetResults: state.TargetResults,
+					unknownDocumentIds: state.UnknownDocumentIds,
+					firstFailure,
+					options: _options
+				);
 			}
 
 			TargetStep step = await state.ApplyAsync(targets[targetIndex], cancellationToken).ConfigureAwait(false);
@@ -106,9 +113,9 @@ public sealed class DocumentReplacementApplier
 				AddNotAppliedTargetResults(targets, state.TargetResults, targetIndex);
 
 				return CreateCanceledOrPartialResult(
-					state.DocumentChanges,
-					state.TargetResults,
-					state.UnknownDocumentIds,
+					documentChanges: state.DocumentChanges,
+					targetResults: state.TargetResults,
+					unknownDocumentIds: state.UnknownDocumentIds,
 					firstFailure,
 					options: _options,
 					cancellation: step.Cancellation
@@ -123,13 +130,26 @@ public sealed class DocumentReplacementApplier
 			if (!_continueOnFailure)
 			{
 				AddNotAppliedTargetResults(targets, state.TargetResults, targetIndex + 1);
-				return CreatePartialResult(state.DocumentChanges, state.TargetResults, state.UnknownDocumentIds, failure, options: _options);
+
+				return CreatePartialResult(
+					documentChanges: state.DocumentChanges,
+					targetResults: state.TargetResults,
+					unknownDocumentIds: state.UnknownDocumentIds,
+					failure,
+					options: _options
+				);
 			}
 		}
 
 		return firstFailure is null
 			? CreateCompletedResult(state.DocumentChanges, state.TargetResults, _options)
-			: CreatePartialResult(state.DocumentChanges, state.TargetResults, state.UnknownDocumentIds, failure: firstFailure, options: _options);
+			: CreatePartialResult(
+				documentChanges: state.DocumentChanges,
+				targetResults: state.TargetResults,
+				unknownDocumentIds: state.UnknownDocumentIds,
+				failure: firstFailure,
+				options: _options
+			);
 	}
 
 	private static DocumentReplacementTargetResult CreateResult(
@@ -423,6 +443,7 @@ public sealed class DocumentReplacementApplier
 					return Reject(
 						target,
 						DocumentReplacementTargetOutcome.NotApplied,
+
 						new DocumentOperationFailure(
 							DocumentReplacementFailureCodes.TargetNotChanged,
 							$"The document '{target.Identity.DocumentId}' was not replaced: {result.Outcome}."
@@ -435,6 +456,7 @@ public sealed class DocumentReplacementApplier
 				return Reject(
 					target,
 					DocumentReplacementTargetOutcome.Unknown,
+
 					new DocumentOperationFailure(
 						DocumentReplacementFailureCodes.TargetOutcomeUnknown,
 						$"The document '{target.Identity.DocumentId}' returned the unrecognized replacement outcome '{result.Outcome}'."
@@ -474,13 +496,7 @@ public sealed class DocumentReplacementApplier
 				UnknownDocumentIds.Add(target.Identity.DocumentId);
 
 			TargetResults.Add(
-				CreateResult(
-					target,
-					preparedOperationCount: GetPreparedReplacementCount(target),
-					outcome,
-					failure,
-					actualVersion: null
-				)
+				CreateResult(target, preparedOperationCount: GetPreparedReplacementCount(target), outcome, failure, actualVersion: null)
 			);
 
 			return TargetStep.Failed(failure);

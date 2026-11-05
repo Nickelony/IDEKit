@@ -65,7 +65,10 @@ public sealed class WorkspaceRootsTests
 	[TestMethod]
 	public void Create_WithARelativeRoot_NamesTheParameter()
 	{
-		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => WorkspaceRoots.Create(["relative/root"], TestPaths.PathComparison));
+		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() =>
+			WorkspaceRoots.Create(["relative/root"], TestPaths.PathComparison)
+		);
+
 		Assert.AreEqual("workspaceRootDirectoryPaths", exception.ParamName);
 	}
 
@@ -94,7 +97,10 @@ public sealed class WorkspaceRootsTests
 	public void Create_WithRootsThatDifferOnlyByCase_ThrowsUnderACaseInsensitiveComparison()
 	{
 		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() =>
-			WorkspaceRoots.Create([Path.Combine(TestPaths.Root, "Docs"), Path.Combine(TestPaths.Root, "docs")], LocalPathComparisonPolicy.CaseInsensitive)
+			WorkspaceRoots.Create(
+				[Path.Combine(TestPaths.Root, "Docs"), Path.Combine(TestPaths.Root, "docs")],
+				LocalPathComparisonPolicy.CaseInsensitive
+			)
 		);
 
 		Assert.Contains("duplicate path", exception.Message);

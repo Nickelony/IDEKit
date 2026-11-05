@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Documents;
-using static Nickelony.CodeKit.Documents.Views.Coordination.ViewSynchronizer;
 using static Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult;
+using static Nickelony.CodeKit.Documents.Views.Coordination.ViewSynchronizer;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
@@ -66,14 +66,9 @@ internal sealed class FollowOperationRunner
 				);
 			}
 
-			List<DocumentViewSynchronizationIssue> failedViewIssues = await _synchronizer
-				.AcknowledgeDocumentViewsAsync(result)
-				.ConfigureAwait(false);
+			List<DocumentViewSynchronizationIssue> failedViewIssues = await _synchronizer.AcknowledgeDocumentViewsAsync(result).ConfigureAwait(false);
 
-			return DocumentViewCoordinatorUnblockedResult<DocumentMutationResult>.FromStore(
-				result,
-				ComposeSynchronization(failedViewIssues)
-			);
+			return DocumentViewCoordinatorUnblockedResult<DocumentMutationResult>.FromStore(result, ComposeSynchronization(failedViewIssues));
 		});
 	}
 
@@ -90,12 +85,7 @@ internal sealed class FollowOperationRunner
 			_views.ObserveSnapshot(result.Snapshot);
 
 			if (result.Outcome != DocumentRenameOutcome.Renamed || result.Snapshot is null)
-			{
-				return DocumentViewCoordinatorUnblockedResult<DocumentRenameResult>.FromStore(
-					result,
-					DocumentViewSynchronizationResult.Synchronized
-				);
-			}
+				return DocumentViewCoordinatorUnblockedResult<DocumentRenameResult>.FromStore(result, DocumentViewSynchronizationResult.Synchronized);
 
 			return DocumentViewCoordinatorUnblockedResult<DocumentRenameResult>.FromStore(
 				result,
@@ -120,12 +110,7 @@ internal sealed class FollowOperationRunner
 			_views.ObserveSnapshot(result.Snapshot);
 
 			if (result.Outcome != DocumentSaveAsOutcome.SavedAs || result.Snapshot is null)
-			{
-				return DocumentViewCoordinatorUnblockedResult<DocumentSaveAsResult>.FromStore(
-					result,
-					DocumentViewSynchronizationResult.Synchronized
-				);
-			}
+				return DocumentViewCoordinatorUnblockedResult<DocumentSaveAsResult>.FromStore(result, DocumentViewSynchronizationResult.Synchronized);
 
 			return DocumentViewCoordinatorUnblockedResult<DocumentSaveAsResult>.FromStore(
 				result,
@@ -175,10 +160,7 @@ internal sealed class FollowOperationRunner
 							DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult>.Blocked(sourceSnapshots, Blocked(issues)),
 
 						CreateResult = (result, issues) =>
-							DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult>.FromStore(
-								result,
-								ComposeSynchronization(issues)
-							),
+							DocumentViewCoordinatorDirectoryResult<DocumentDirectoryRenameResult>.FromStore(result, ComposeSynchronization(issues)),
 					}
 				)
 				.ConfigureAwait(false);

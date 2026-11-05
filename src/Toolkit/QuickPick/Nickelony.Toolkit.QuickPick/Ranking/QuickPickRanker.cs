@@ -157,6 +157,7 @@ internal static class QuickPickRanker
 			{
 				labelRanges = [];
 				descriptionRanges = [];
+
 				return false;
 			}
 		}

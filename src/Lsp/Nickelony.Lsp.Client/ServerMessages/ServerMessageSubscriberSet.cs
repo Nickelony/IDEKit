@@ -5,12 +5,13 @@ namespace Nickelony.Lsp.Client;
 /// <summary>Holds the subscribers of the client's server-message events and delivers each message to the subscribers of its kind.</summary>
 /// <remarks>
 /// Each kind of message has its own sequential subscriber set, so a subscriber sees one callback at a time and a handler that throws is logged
-/// without stopping the later subscribers. Completing the set drops the deliveries that have not started, while a handler that already
-/// started runs to completion.
+/// without stopping the later subscribers. Completing the set drops the deliveries that have not started, while a handler that already started runs
+/// to completion.
 /// </remarks>
 internal sealed class ServerMessageSubscriberSet
 {
 	private readonly SequentialDiagnosticsSubscriberSet<EventHandler<DiagnosticsPublishedEventArgs>> _diagnosticsPublishedSubscribers;
+
 	private readonly SequentialSignalSubscriberSet<EventHandler> _semanticTokensRefreshSubscribers;
 	private readonly SequentialSignalSubscriberSet<EventHandler> _diagnosticRefreshSubscribers;
 
@@ -45,10 +46,12 @@ internal sealed class ServerMessageSubscriberSet
 
 	/// <summary>Whether every subscription has finished draining.</summary>
 	/// <remarks>
-	/// A subscriber set that was completed, or a subscriber that was removed, stops reporting a handler that is still running, so a test waits an
-	/// absence window for such a handler. It is an internal state property that tests read to wait for quiescence; production code never branches on it.
+	/// A subscriber set that was completed, or a subscriber that was removed, stops reporting a handler that is still running, so a test waits
+	/// an absence window for such a handler. It is an internal state property that tests read to wait for quiescence; production code never branches
+	/// on it.
 	/// </remarks>
-	internal bool IsIdle => _diagnosticsPublishedSubscribers.IsIdle && _semanticTokensRefreshSubscribers.IsIdle && _diagnosticRefreshSubscribers.IsIdle;
+	internal bool IsIdle =>
+		_diagnosticsPublishedSubscribers.IsIdle && _semanticTokensRefreshSubscribers.IsIdle && _diagnosticRefreshSubscribers.IsIdle;
 
 	/// <summary>Adds one subscriber to the sequential diagnostics-dispatch set.</summary>
 	/// <param name="handler">The subscriber to add.</param>

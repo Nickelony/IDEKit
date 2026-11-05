@@ -5,10 +5,9 @@ namespace Nickelony.CodeKit.Editor.Bookmarks;
 
 /// <summary>Persists ordered line numbers to a sidecar file next to a document.</summary>
 /// <remarks>
-/// Entries are one-based line numbers, one per line, written as UTF-8 without a byte-order mark and byte-identical
-/// on every platform; reads honor a byte-order mark. A save writes through <see cref="AtomicFileWriter"/>, so the sidecar holds the old or the
-/// complete new numbers after a failed write, a crash or a power loss. No cross-process coordination is provided and all I/O is synchronous
-/// and blocking.
+/// Entries are one-based line numbers, one per line, written as UTF-8 without a byte-order mark and byte-identical on every platform;
+/// reads honor a byte-order mark. A save writes through <see cref="AtomicFileWriter"/>, so the sidecar holds the old or the complete new numbers
+/// after a failed write, a crash or a power loss. No cross-process coordination is provided and all I/O is synchronous and blocking.
 /// </remarks>
 internal static class SidecarLineFile
 {
@@ -70,8 +69,8 @@ internal static class SidecarLineFile
 	}
 
 	/// <summary>
-	/// Replaces the sidecar through an atomic write, so a failed write leaves the previous contents whole; any outcome other than a completed
-	/// write is a failed save.
+	/// Replaces the sidecar through an atomic write, so a failed write leaves the previous contents whole; any outcome other than a completed write
+	/// is a failed save.
 	/// </summary>
 	private static bool TryReplaceSidecar(string sidecarPath, IReadOnlyList<int> orderedLines, ISidecarFileSystem fileSystem)
 	{
@@ -154,16 +153,16 @@ internal static class SidecarLineFile
 	/// <param name="newFilePath">The path the document has now.</param>
 	/// <param name="sidecarExtension">The sidecar file extension, with or without a leading dot (for example <c>".bkmrk"</c>).</param>
 	/// <returns>
-	/// <see langword="true"/> when the numbers now sit in the sidecar of the new path and the old sidecar is gone, when the old document had no
-	/// sidecar or none with a valid number and the new path now has no sidecar, or when both paths name one sidecar; <see langword="false"/> when
-	/// a path is blank or unusable or a file operation fails.
+	/// <see langword="true"/> when the numbers now sit in the sidecar of the new path and the old sidecar is gone,
+	/// when the old document had no sidecar or none with a valid number and the new path now has no sidecar, or when both paths name one sidecar;
+	/// <see langword="false"/> when a path is blank or unusable or a file operation fails.
 	/// </returns>
 	/// <exception cref="ArgumentException"><paramref name="sidecarExtension"/> does not form a usable file extension.</exception>
 	/// <remarks>
 	/// <para>
-	/// On one volume the old sidecar is moved onto the new name in one step that replaces a sidecar sitting there, so a crash leaves the numbers
-	/// under one name and never under both, and a failure leaves both sidecars as they were. Between volumes the numbers are written to the new
-	/// sidecar before the old one is deleted, so a failure leaves the old sidecar whole, and a delete that fails after the write reports
+	/// On one volume the old sidecar is moved onto the new name in one step that replaces a sidecar sitting there, so a crash leaves
+	/// the numbers under one name and never under both, and a failure leaves both sidecars as they were. Between volumes the numbers are written
+	/// to the new sidecar before the old one is deleted, so a failure leaves the old sidecar whole, and a delete that fails after the write reports
 	/// <see langword="false"/> with both sidecars in place.
 	/// </para>
 	/// <para>
@@ -206,7 +205,7 @@ internal static class SidecarLineFile
 			return false;
 		}
 
-		if (!TryRestoreWithFileSystem(oldFilePath, sidecarExtension, out IReadOnlyList<int> lineNumbers, fileSystem))
+		if (!TryRestoreWithFileSystem(filePath: oldFilePath, sidecarExtension, out IReadOnlyList<int> lineNumbers, fileSystem))
 			return false;
 
 		try
@@ -244,7 +243,7 @@ internal static class SidecarLineFile
 		ISidecarFileSystem fileSystem
 	)
 	{
-		if (!SaveWithFileSystem(newFilePath, lineNumbers, sidecarExtension, fileSystem))
+		if (!SaveWithFileSystem(filePath: newFilePath, lineNumbers, sidecarExtension, fileSystem))
 			return false;
 
 		try

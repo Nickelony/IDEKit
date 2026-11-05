@@ -114,6 +114,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	public async Task AttachedDocumentChanged_ACommitOfACleanDocument_RaisesNoSave()
 	{
 		await using var fixture = new CoordinatorTestHost();
+
 		DocumentSnapshot opened = await fixture.OpenViewAsync();
 		List<string> changes = RecordChanges(fixture.Coordinator);
 
@@ -126,11 +127,13 @@ public sealed partial class DocumentViewCoordinatorTests
 	public async Task AttachedDocumentChanged_ASecondCommitOfTheSameText_RaisesNoSecondSave()
 	{
 		await using var fixture = new CoordinatorTestHost();
+
 		DocumentSnapshot opened = await fixture.OpenViewAsync();
 		List<string> changes = RecordChanges(fixture.Coordinator);
 
 		DocumentSnapshot edited = await ReplaceAsync(fixture, opened, "edited");
 		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> first = await CommitAsync(fixture, edited);
+
 		await CommitAsync(fixture, first.StoreResult?.Snapshot ?? throw new AssertFailedException("The commit returned no snapshot."));
 
 		Assert.AreSequenceEqual(["ContentChanged document.txt: edited", "Saved document.txt"], changes);
@@ -140,6 +143,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	public async Task AttachedDocumentChanged_ACommitRefusedForAnExternalChange_RaisesNoSave()
 	{
 		await using var fixture = new CoordinatorTestHost();
+
 		DocumentSnapshot opened = await fixture.OpenViewAsync();
 		DocumentSnapshot edited = await ReplaceAsync(fixture, opened, "edited");
 
@@ -156,6 +160,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	public async Task AttachedDocumentChanged_AConflictResolvedWithTheEditorText_RaisesTheSave()
 	{
 		await using var fixture = new CoordinatorTestHost();
+
 		DocumentSnapshot opened = await fixture.OpenViewAsync();
 		DocumentSnapshot edited = await ReplaceAsync(fixture, opened, "edited");
 
@@ -171,12 +176,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		List<string> changes = RecordChanges(fixture.Coordinator);
 
 		DocumentViewCoordinatorDocumentResult<DocumentConflictResolutionResult> resolved = await fixture.Coordinator.ResolveExternalConflictAsync(
-			new DocumentConflictResolutionRequest(
-				edited.Identity,
-				ObservedStampOf(conflict),
-				DocumentConflictResolutionMode.ResolveWithLogical
-			),
-
+			new DocumentConflictResolutionRequest(edited.Identity, ObservedStampOf(conflict), DocumentConflictResolutionMode.ResolveWithLogical),
 			TestContext.CancellationToken
 		);
 
@@ -188,6 +188,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	public async Task AttachedDocumentChanged_AConflictResolvedWithTheDiskText_RaisesNoSave()
 	{
 		await using var fixture = new CoordinatorTestHost();
+
 		DocumentSnapshot opened = await fixture.OpenViewAsync();
 		DocumentSnapshot edited = await ReplaceAsync(fixture, opened, "edited");
 
@@ -201,12 +202,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		List<string> changes = RecordChanges(fixture.Coordinator);
 
 		DocumentViewCoordinatorDocumentResult<DocumentConflictResolutionResult> resolved = await fixture.Coordinator.ResolveExternalConflictAsync(
-			new DocumentConflictResolutionRequest(
-				edited.Identity,
-				ObservedStampOf(conflict),
-				DocumentConflictResolutionMode.ResolveWithDisk
-			),
-
+			new DocumentConflictResolutionRequest(edited.Identity, ObservedStampOf(conflict), DocumentConflictResolutionMode.ResolveWithDisk),
 			TestContext.CancellationToken
 		);
 
@@ -465,8 +461,10 @@ public sealed partial class DocumentViewCoordinatorTests
 		return snapshot;
 	}
 
-	private static Task<DocumentViewCoordinatorDocumentResult<DocumentCommitResult>> CommitAsync(CoordinatorTestHost fixture, DocumentSnapshot current) =>
-		fixture.Coordinator.CommitAsync(new DocumentCommitRequest(current.Identity, current.OnDiskStamp));
+	private static Task<DocumentViewCoordinatorDocumentResult<DocumentCommitResult>> CommitAsync(
+		CoordinatorTestHost fixture,
+		DocumentSnapshot current
+	) => fixture.Coordinator.CommitAsync(new DocumentCommitRequest(current.Identity, current.OnDiskStamp));
 
 	// Records each change as its kind and file name, with the old file name of a rename and the text of a change that carries new text.
 	private static List<string> RecordChanges(IDocumentViewCoordinator coordinator)

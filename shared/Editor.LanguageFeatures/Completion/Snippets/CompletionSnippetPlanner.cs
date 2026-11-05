@@ -13,9 +13,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// <remarks>
 /// <para>
 /// The snippet inserts the expansion's text. Each tabstop other than the final one becomes a replaceable element, and every other occurrence
-/// of its index becomes a mirror that inserts that element's text in place of its own. The replaceable element is the first occurrence that has
-/// text, or the first occurrence when none has. The final tabstop, or the end of the text when there is none, becomes a caret element, where
-/// the caret lands when the snippet ends with Enter.
+/// of its index becomes a mirror that inserts that element's text in place of its own. The replaceable element is the first occurrence that has text,
+/// or the first occurrence when none has. The final tabstop, or the end of the text when there is none, becomes a caret element, where the caret
+/// lands when the snippet ends with Enter.
 /// </para>
 /// <para>
 /// The editor visits the replaceable elements in text order, which is not the order of their indexes, and cannot step between two that touch,
@@ -88,6 +88,7 @@ internal static class CompletionSnippetPlanner
 					return null;
 
 				elements.Add(new CompletionSnippetReplaceablePlan(placeholder.Index, placeholderText));
+
 				inserted += placeholderText.Length;
 				editableEnd = inserted;
 			}

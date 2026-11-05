@@ -10,7 +10,7 @@ using EditorControl = ICSharpCode.AvalonEdit.TextEditor;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 public abstract partial class MarkdownRendererTestsBase
 {

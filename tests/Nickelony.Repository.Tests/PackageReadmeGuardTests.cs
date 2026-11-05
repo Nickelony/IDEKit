@@ -8,8 +8,8 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// Every package readme opens with the same header, so the NuGet page of each package reads alike: the title, a bold summary, the three
-/// badges and the paragraph that says what the package does.
+/// Every package readme opens with the same header, so the NuGet page of each package reads alike: the title, a bold summary, the three badges
+/// and the paragraph that says what the package does.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -81,7 +81,12 @@ public sealed partial class PackageReadmeGuardTests
 
 		string[] actualBadges = [.. lines.Skip(summaryEnd + 1).Take(3)];
 
-		if (actualBadges.Length < 3 || actualBadges[0] != expectedBadges[0] || actualBadges[1] != expectedBadges[1] || !DotNetBadge().IsMatch(actualBadges[2]))
+		if (
+			actualBadges.Length < 3
+			|| actualBadges[0] != expectedBadges[0]
+			|| actualBadges[1] != expectedBadges[1]
+			|| !DotNetBadge().IsMatch(actualBadges[2])
+		)
 		{
 			violations.Add(
 				$"{packageName}: the three lines after the summary must be the NuGet, license and .NET badges, the first being '{expectedBadges[0]}'."
@@ -92,7 +97,8 @@ public sealed partial class PackageReadmeGuardTests
 
 		int paragraph = summaryEnd + 5;
 
-		bool hasParagraph = lines.Length > paragraph && lines[paragraph - 1].Length == 0 && lines[paragraph].Length != 0 && !lines[paragraph].StartsWith('#');
+		bool hasParagraph =
+			lines.Length > paragraph && lines[paragraph - 1].Length == 0 && lines[paragraph].Length != 0 && !lines[paragraph].StartsWith('#');
 
 		if (!hasParagraph)
 			violations.Add($"{packageName}: a paragraph that says what the package does must follow the badges.");
@@ -103,6 +109,8 @@ public sealed partial class PackageReadmeGuardTests
 	[GeneratedRegex(@"^\*\*[^*\s][^*]*\*\*")]
 	private static partial Regex BoldSummary();
 
-	[GeneratedRegex(@"^\[!\[\.NET\]\(https://img\.shields\.io/badge/\.NET-(?<version>\d+\.\d+)-512BD4\.svg\)\]\(https://dotnet\.microsoft\.com/download/dotnet/\k<version>\)$")]
+	[GeneratedRegex(
+		@"^\[!\[\.NET\]\(https://img\.shields\.io/badge/\.NET-(?<version>\d+\.\d+)-512BD4\.svg\)\]\(https://dotnet\.microsoft\.com/download/dotnet/\k<version>\)$"
+	)]
 	private static partial Regex DotNetBadge();
 }

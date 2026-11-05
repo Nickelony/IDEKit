@@ -161,7 +161,6 @@ public sealed class TestSeamGuardTests
 
 			// hooks.Name.Invoke(...)
 			MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Invoke" } invoke => (LastName(invoke.Expression), invoke.Expression, false),
-
 			// hooks.Name(...) and Name(...)
 			_ => (LastName(call.Expression), call.Expression, false),
 		};

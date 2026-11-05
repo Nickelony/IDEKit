@@ -15,11 +15,11 @@ public interface IFileSnapshotTracker
 {
 	/// <summary>Captures the current folder state and replaces the tracked snapshot with it.</summary>
 	/// <param name="cancellationToken">A token that can cancel the capture.</param>
-	/// <remarks>
-	/// An implementation observes the token while it walks and leaves the tracked snapshot as it was when it is canceled, because a capture that
-	/// ignores the token keeps its caller waiting after the caller gave up.
-	/// </remarks>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+	/// <remarks>
+	/// An implementation observes the token while it walks and leaves the tracked snapshot as it was when it is canceled, because a capture
+	/// that ignores the token keeps its caller waiting after the caller gave up.
+	/// </remarks>
 	void CaptureTrackedSnapshot(CancellationToken cancellationToken);
 
 	/// <summary>Creates a stable clone of the currently tracked snapshot.</summary>

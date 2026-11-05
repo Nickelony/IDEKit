@@ -97,6 +97,7 @@ internal sealed class FakeProcessHandle : IProcessHandle
 	{
 		WaitForExitAsyncCalls++;
 		OnWaitForExitAsync?.Invoke();
+
 		return ExitSource.Task.WaitAsync(cancellationToken);
 	}
 

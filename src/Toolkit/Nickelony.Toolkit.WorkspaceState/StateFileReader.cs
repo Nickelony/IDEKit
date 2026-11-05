@@ -11,13 +11,13 @@ internal static class StateFileReader
 	/// <param name="cancellationToken">A token that can cancel the read.</param>
 	/// <remarks>
 	/// <para>
-	/// A recovery file exists only after a publish removed the state file and could not move the new content onto it, so it holds the newest
-	/// content. A read that finds the state file missing reads it instead, and a recovery file that cannot be read makes the read fail rather
-	/// than report the file as missing, so no caller builds on a state that omits the recovery file.
+	/// A recovery file exists only after a publish removed the state file and could not move the new content onto it, so it holds the newest content.
+	/// A read that finds the state file missing reads it instead, and a recovery file that cannot be read makes the read fail rather than report
+	/// the file as missing, so no caller builds on a state that omits the recovery file.
 	/// </para>
 	/// <para>
-	/// A writer may publish the state file and remove the recovery file between the two reads, so a read that finds both missing reads the state
-	/// file once more.
+	/// A writer may publish the state file and remove the recovery file between the two reads, so a read that finds both missing reads the state file
+	/// once more.
 	/// </para>
 	/// </remarks>
 	internal static async Task<StateFileRead> ReadAsync(string filePath, CancellationToken cancellationToken)
@@ -40,8 +40,8 @@ internal static class StateFileReader
 	/// <param name="filePath">The path of the file.</param>
 	/// <param name="cancellationToken">A token that can cancel the read.</param>
 	/// <remarks>
-	/// The file is opened with write and delete sharing, so a read neither blocks nor fails a publish that replaces the file meanwhile. An open
-	/// that meets a sharing violation, such as a backup tool that holds the file without sharing, is retried.
+	/// The file is opened with write and delete sharing, so a read neither blocks nor fails a publish that replaces the file meanwhile.
+	/// An open that meets a sharing violation, such as a backup tool that holds the file without sharing, is retried.
 	/// </remarks>
 	private static async Task<WorkspaceStateReadResult<ReadOnlyMemory<byte>>> ReadFileAsync(string filePath, CancellationToken cancellationToken)
 	{
@@ -54,9 +54,13 @@ internal static class StateFileReader
 			await SharingViolationRetry
 				.RunAsync(
 					() =>
-					{
-						opened = File.OpenHandle(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, FileOptions.Asynchronous);
-					},
+						opened = File.OpenHandle(
+							path: filePath,
+							mode: FileMode.Open,
+							access: FileAccess.Read,
+							share: FileShare.ReadWrite | FileShare.Delete,
+							options: FileOptions.Asynchronous
+						),
 
 					cancellationToken
 				)
@@ -69,7 +73,9 @@ internal static class StateFileReader
 
 			while (total < buffer.Length)
 			{
-				int read = await RandomAccess.ReadAsync(handle, buffer.AsMemory(total), total, cancellationToken).ConfigureAwait(false);
+				int read = await RandomAccess
+					.ReadAsync(handle, buffer: buffer.AsMemory(total), fileOffset: total, cancellationToken)
+					.ConfigureAwait(false);
 
 				if (read == 0)
 					break;

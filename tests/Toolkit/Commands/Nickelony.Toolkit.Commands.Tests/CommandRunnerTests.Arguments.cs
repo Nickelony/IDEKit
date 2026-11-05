@@ -18,12 +18,13 @@ public sealed partial class CommandRunnerTests
 
 		CommandRunner runner = CreateRunner(
 			null,
+
 			TestCommands.WithHandler(
 				"rooms.rotate",
+
 				(_, _, _) =>
 				{
 					started++;
-
 					return Task.FromResult(new TestCommands.RoomList([]));
 				}
 			)
@@ -73,13 +74,14 @@ public sealed partial class CommandRunnerTests
 
 		CommandRunner runner = CreateRunner(
 			null,
+
 			CommandDescriptor.Create<TestCommands.AllOptionalArguments, int>(
 				"view.margin",
 				CommandKind.Query,
+
 				(arguments, _, _) =>
 				{
 					seen = arguments;
-
 					return Task.FromResult(arguments.Margin);
 				}
 			)
@@ -129,13 +131,14 @@ public sealed partial class CommandRunnerTests
 
 		CommandRunner runner = CreateRunner(
 			null,
+
 			CommandDescriptor.Create<DirectionArguments, int>(
 				"view.face",
 				CommandKind.Action,
+
 				(arguments, _, _) =>
 				{
 					seen = arguments.Direction;
-
 					return Task.FromResult(0);
 				}
 			)
@@ -160,12 +163,13 @@ public sealed partial class CommandRunnerTests
 
 		CommandRunner runner = CreateRunner(
 			null,
+
 			TestCommands.WithHandler(
 				"rooms.rotate",
+
 				(arguments, _, _) =>
 				{
 					seen = arguments;
-
 					return Task.FromResult(new TestCommands.RoomList([]));
 				}
 			)
@@ -183,17 +187,18 @@ public sealed partial class CommandRunnerTests
 	[TestMethod]
 	public async Task RunAsync_AnArgumentsRecordThatChecksItsOwnRange_ReportsInvalidArgumentsWithTheReason()
 	{
-		var handlerRuns = 0;
+		int handlerRuns = 0;
 
 		CommandRunner runner = CreateRunner(
 			null,
+
 			CommandDescriptor.Create<CheckedArguments, int>(
 				"view.zoom",
 				CommandKind.Action,
+
 				(_, _, _) =>
 				{
 					handlerRuns++;
-
 					return Task.FromResult(1);
 				}
 			)
@@ -227,6 +232,7 @@ public sealed partial class CommandRunnerTests
 
 	private sealed record CheckedArguments(int Percent)
 	{
-		public int Percent { get; } = Percent is >= 10 and <= 400 ? Percent : throw new ArgumentOutOfRangeException(nameof(Percent), "The zoom is 10 to 400 percent.");
+		public int Percent { get; } =
+			Percent is >= 10 and <= 400 ? Percent : throw new ArgumentOutOfRangeException(nameof(Percent), "The zoom is 10 to 400 percent.");
 	}
 }

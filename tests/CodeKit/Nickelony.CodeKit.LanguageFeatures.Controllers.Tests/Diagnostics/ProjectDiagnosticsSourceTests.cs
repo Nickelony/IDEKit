@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Logging;
-using Nickelony.CodeKit.Text.Diagnostics;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.Testing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
@@ -44,7 +44,7 @@ public sealed class ProjectDiagnosticsSourceTests
 		Assert.AreSequenceEqual(
 			[FirstId, SecondId],
 			[.. host.Updates.Select(update => update.DocumentId)],
-			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+			SequenceOrder.InAnyOrder
 		);
 
 		Assert.AreSequenceEqual([s_firstError], [.. source.GetDiagnostics(FirstId)]);
@@ -91,7 +91,7 @@ public sealed class ProjectDiagnosticsSourceTests
 		Assert.AreSequenceEqual(
 			[FirstId, SecondId],
 			[.. host.Updates.Skip(2).Select(update => update.DocumentId)],
-			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+			SequenceOrder.InAnyOrder
 		);
 
 		Assert.AreSequenceEqual([s_firstChanged], [.. source.GetDiagnostics(FirstId)]);
@@ -675,7 +675,7 @@ public sealed class ProjectDiagnosticsSourceTests
 		documents.ToDictionary(document => document.DocumentId, document => (IReadOnlyList<Diagnostic>)document.Diagnostics);
 
 	/// <summary>An analysis the source started, which a test completes when the analyzer holds its answers.</summary>
-	private sealed class PendingAnalysis(CancellationToken token, int threadId, Action onFinished)
+	private sealed class PendingAnalysis(int threadId, Action onFinished, CancellationToken token)
 	{
 		private readonly TaskCompletionSource<IReadOnlyDictionary<string, IReadOnlyList<Diagnostic>>> _answer = new(
 			TaskCreationOptions.RunContinuationsAsynchronously
@@ -773,14 +773,15 @@ public sealed class ProjectDiagnosticsSourceTests
 		internal Task<IReadOnlyDictionary<string, IReadOnlyList<Diagnostic>>> AnalyzeAsync(CancellationToken cancellationToken)
 		{
 			var run = new PendingAnalysis(
-				cancellationToken,
 				Environment.CurrentManagedThreadId,
 
 				() =>
 				{
 					lock (_sync)
 						_running--;
-				}
+				},
+
+				cancellationToken
 			);
 
 			lock (_sync)

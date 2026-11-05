@@ -3,8 +3,7 @@ using Nickelony.Toolkit.QuickPick;
 namespace Nickelony.Toolkit.QuickPick.Files;
 
 /// <summary>
-/// Carries the choices of a <see cref="FileQuickPickProvider"/>: which files stay out of the list, how many it holds,
-/// and what the mode shows.
+/// Carries the choices of a <see cref="FileQuickPickProvider"/>: which files stay out of the list, how many it holds, and what the mode shows.
 /// </summary>
 /// <remarks>
 /// Start from <see cref="Default"/> and override only the options needed with a <c>with</c> expression; each option validates itself when assigned.

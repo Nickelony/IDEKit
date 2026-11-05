@@ -164,6 +164,7 @@ public sealed partial class LatestRequestGateTests
 			{
 				observedState = state;
 				observedResult = result;
+
 				return true;
 			},
 

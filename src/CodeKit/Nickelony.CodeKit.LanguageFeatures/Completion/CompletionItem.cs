@@ -1,15 +1,16 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
-using Nickelony.CodeKit.Text.Validation;
 using Nickelony.CodeKit.LanguageFeatures.Markup;
+using Nickelony.CodeKit.Text.Validation;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Completion;
 
 /// <summary>Represents one shared completion entry for an editor completion list.</summary>
 /// <remarks>
-/// Only the label is required; set every other field with an object initializer. The item is a protocol-agnostic payload that stores, normalizes,
-/// and copies the producer's values only, so ranking, preselection, committing, and resolving stay host behavior. An item can also carry request
-/// stamps, which only the host sets and reads, and a resolve callback so a provider can deliver item details or commit data after the list is shown.
+/// Only the label is required; set every other field with an object initializer. The item is a protocol-agnostic
+/// payload that stores, normalizes, and copies the producer's values only, so ranking, preselection, committing, and resolving stay host behavior.
+/// An item can also carry request stamps, which only the host sets and reads, and a resolve callback so a provider can deliver item details or commit
+/// data after the list is shown.
 /// </remarks>
 public sealed class CompletionItem
 {
@@ -17,6 +18,7 @@ public sealed class CompletionItem
 	internal MarkupContent? _documentation;
 
 	private double _priority;
+
 	internal string? _sortText;
 	internal CompletionItemKind? _kind;
 
@@ -233,10 +235,10 @@ public sealed class CompletionItem
 	/// <summary>The originating document version associated with the item for staleness checks.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>
 	/// <remarks>
-	/// A carrier that the host owns: the library never stamps or reads it, so the value means what the host stamps, such as its own document
-	/// version counter. A host sets it with an object initializer or <see cref="WithRequestContext"/> so it can reject or rebase an item that
-	/// outlived the pipeline. Every copy of the item keeps it, and a merge through <see cref="WithResolvedContent"/> keeps the stamp of the
-	/// current item.
+	/// A carrier that the host owns: the library never stamps or reads it, so the value means what the host stamps,
+	/// such as its own document version counter. A host sets it with an object initializer or <see cref="WithRequestContext"/> so it can reject
+	/// or rebase an item that outlived the pipeline. Every copy of the item keeps it, and a merge through <see cref="WithResolvedContent"/> keeps
+	/// the stamp of the current item.
 	/// </remarks>
 	public long? RequestDocumentVersion
 	{
@@ -248,8 +250,8 @@ public sealed class CompletionItem
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>
 	/// <remarks>
 	/// A carrier that the host owns, like <see cref="RequestDocumentVersion"/>: the library never stamps or reads it. A host uses it to tell
-	/// repeated requests for the same document version apart, so it can reject an item produced by a superseded request even though the
-	/// document did not change.
+	/// repeated requests for the same document version apart, so it can reject an item produced by a superseded request even though the document
+	/// did not change.
 	/// </remarks>
 	public int? RequestGeneration
 	{
@@ -325,9 +327,9 @@ public sealed class CompletionItem
 	/// <paramref name="requestDocumentVersion"/> or <paramref name="requestGeneration"/> is negative.
 	/// </exception>
 	/// <remarks>
-	/// Only <see cref="RequestDocumentVersion"/> and <see cref="RequestGeneration"/> are set, and an item that already carries the supplied stamps
-	/// is returned unchanged. The values are the host's own, because the library never stamps or reads them. Combines with
-	/// <see cref="WithoutTextEdit"/> to keep resolved edit data out of the commit path.
+	/// Only <see cref="RequestDocumentVersion"/> and <see cref="RequestGeneration"/> are set,
+	/// and an item that already carries the supplied stamps is returned unchanged. The values are the host's own, because the library never stamps
+	/// or reads them. Combines with <see cref="WithoutTextEdit"/> to keep resolved edit data out of the commit path.
 	/// </remarks>
 	public CompletionItem WithRequestContext(long requestDocumentVersion, int requestGeneration)
 	{
@@ -376,8 +378,8 @@ public sealed class CompletionItem
 	/// <exception cref="ArgumentNullException"><paramref name="resolvedItem"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The commit and edit fields fall back to <paramref name="resolvedItem"/> only when unset.
-	/// A merged copy carries no resolve callback, and a merge that contributes nothing returns this item unchanged. The per-field rules are the table
-	/// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/LanguageFeaturesGuide.md">language features guide</see>,
+	/// A merged copy carries no resolve callback, and a merge that contributes nothing returns this item unchanged. The per-field rules
+	/// are the table in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/LanguageFeaturesGuide.md">language features guide</see>,
 	/// their single normative source.
 	/// </remarks>
 	public CompletionItem WithResolvedContent(CompletionItem resolvedItem)
@@ -387,10 +389,12 @@ public sealed class CompletionItem
 	}
 
 	private static T? ValidateStamp<T>(T? value, string parameterName)
-		where T : struct, IComparable<T> =>
-		value is { } stamp && stamp.CompareTo(default) < 0
+		where T : struct, IComparable<T>
+	{
+		return value is { } stamp && stamp.CompareTo(default) < 0
 			? throw new ArgumentOutOfRangeException(parameterName, value, "The request stamp must not be negative.")
 			: value;
+	}
 
 	private static async Task<CompletionItem> ResolveRequiredAsync(
 		Func<CancellationToken, Task<CompletionItem>> resolveAsync,

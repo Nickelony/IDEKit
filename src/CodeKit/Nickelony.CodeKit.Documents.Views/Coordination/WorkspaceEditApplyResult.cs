@@ -4,8 +4,8 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>Contains the outcome of applying a language-server edit through a <see cref="WorkspaceEditApplier"/>.</summary>
 /// <param name="Plan">
-/// The plan of the edit; when it did not succeed, no document changed. An apply canceled before it planned carries a plan with no target and no
-/// issue.
+/// The plan of the edit; when it did not succeed, no document changed. An apply canceled before it planned carries a plan with no target
+/// and no issue.
 /// </param>
 /// <param name="Replacement">
 /// The per-document result of the replacements, or <see langword="null"/> when the plan did not succeed. A canceled apply reports

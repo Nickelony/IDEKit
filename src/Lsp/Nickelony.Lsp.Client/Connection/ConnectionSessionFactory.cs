@@ -75,18 +75,21 @@ internal sealed class ConnectionSessionFactory
 		};
 	}
 
-	/// <summary>Attaches the message handler, the RPC target, the JSON-RPC instance and the process-exit callback to a session before it becomes active.</summary>
+	/// <summary>
+	/// Attaches the message handler, the RPC target, the JSON-RPC instance and the process-exit callback to a session before it becomes active.
+	/// </summary>
 	/// <param name="session">The session to attach them to.</param>
 	internal void AttachJsonRpc(ConnectionSession session)
 	{
 		Process? process = session.Process;
 
 		session.MessageHandler = CreateMessageHandler(
-			session.WriteStream,
-			session.ReadStream,
-			session.ConnectionGeneration,
+			writeStream: session.WriteStream,
+			readStream: session.ReadStream,
+			connectionGeneration: session.ConnectionGeneration,
 			limitExceeded: session.RecordServerOutputFailure
 		);
+
 		session.RpcTarget = CreateRpcTarget(session.ConnectionGeneration);
 		session.JsonRpc = CreateJsonRpc(session);
 		session.RpcCompletionTask = session.JsonRpc.Completion;
@@ -124,11 +127,13 @@ internal sealed class ConnectionSessionFactory
 	/// <param name="writeStream">The writable stream carrying host requests to the server.</param>
 	/// <param name="readStream">The readable stream carrying server responses back to the host.</param>
 	/// <param name="connectionGeneration">The connection generation that the handler's failure logs name.</param>
-	/// <param name="limitExceeded">Receives the failure of a frame past the bound before the read fails with it, or <see langword="null"/> for none.</param>
+	/// <param name="limitExceeded">
+	/// Receives the failure of a frame past the bound before the read fails with it, or <see langword="null"/> for none.
+	/// </param>
 	/// <remarks>
 	/// A single undecodable server frame cannot fault the connection, and the handler leaves both streams open for the connection to release.
-	/// The options are built once per client by <see cref="LspSerialization.ForMessages"/> and reused for every session. A frame past
-	/// <see cref="ServerOutputOptions.MaxFrameBytes"/> faults the connection before the handler buffers its content.
+	/// The options are built once per client by <see cref="LspSerialization.ForMessages"/> and reused for every session.
+	/// A frame past <see cref="ServerOutputOptions.MaxFrameBytes"/> faults the connection before the handler buffers its content.
 	/// </remarks>
 	internal TolerantHeaderDelimitedMessageHandler CreateMessageHandler(
 		Stream writeStream,
@@ -143,7 +148,13 @@ internal sealed class ConnectionSessionFactory
 
 		// The tolerant handler keeps one undecodable server frame (for example a "params" string) from faulting the
 		// whole connection; see its documentation for the exact recovery scope.
-		return new TolerantHeaderDelimitedMessageHandler(writeStream, boundedReadStream, formatter, connectionGeneration, logger: _logger);
+		return new TolerantHeaderDelimitedMessageHandler(
+			writeStream,
+			readStream: boundedReadStream,
+			formatter,
+			connectionGeneration,
+			logger: _logger
+		);
 	}
 
 	/// <summary>Creates the JSON-RPC instance bound to the supplied session.</summary>

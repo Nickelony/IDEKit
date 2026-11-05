@@ -26,9 +26,9 @@ namespace Nickelony.Lsp.Provider.Abstractions;
 /// </para>
 /// <para>
 /// This list does not grow after publication, because a new base interface would add abstract members to every implementer.
-/// A language feature added later arrives as a sibling interface that the provider also implements, and a consumer
-/// reads it with a type test, for example <c>provider as IInlayHintProvider</c> for an interface that does not exist yet, so a decorator or a
-/// fake that does not implement it stays valid.
+/// A language feature added later arrives as a sibling interface that the provider also implements, and a consumer reads it with a type test,
+/// for example <c>provider as IInlayHintProvider</c> for an interface that does not exist yet, so a decorator or a fake that does not implement
+/// it stays valid.
 /// </para>
 /// <para>
 /// A document is identified by its local file path, and a request that carries an identifier the provider cannot map to a file is logged and returns

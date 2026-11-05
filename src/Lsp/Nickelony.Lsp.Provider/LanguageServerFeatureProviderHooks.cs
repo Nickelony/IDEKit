@@ -39,9 +39,10 @@ public sealed class LanguageServerFeatureProviderHooks
 	/// </summary>
 	/// <remarks>
 	/// The edit names its documents by their local file paths, and a host that tracks its documents applies it with <c>WorkspaceEditApplier</c>.
-	/// The edit states no version of its documents, so the applier plans it against the text they hold. An edit that the shared model cannot represent, such as one that creates, renames or deletes a file, is answered as not applied
-	/// without reaching the hook. The edit can name any file the user can write, whatever the workspace roots are, so a host that confines the server
-	/// to its workspace refuses an edit outside it. A hook that throws is logged, and the server is told only that the host did not apply the edit.
+	/// The edit states no version of its documents, so the applier plans it against the text they hold. An edit that the shared
+	/// model cannot represent, such as one that creates, renames or deletes a file, is answered as not applied without reaching the hook.
+	/// The edit can name any file the user can write, whatever the workspace roots are, so a host that confines the server to its workspace refuses
+	/// an edit outside it. A hook that throws is logged, and the server is told only that the host did not apply the edit.
 	/// </remarks>
 	public Func<WorkspaceEdit, CancellationToken, Task<bool>>? ApplyWorkspaceEdit { get; init; }
 }

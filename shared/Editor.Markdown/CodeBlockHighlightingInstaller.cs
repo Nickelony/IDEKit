@@ -31,8 +31,8 @@ namespace Nickelony.CodeKit.Markdown.Wpf;
 /// the renderer never disposes host-installed state. A claimed block is not checked again, so an unresolved-language diagnostic is not logged for it.
 /// </para>
 /// <para>
-/// A throwing callback shows the source of its code block as plain text
-/// when it runs during rendering, under the failure policy in the <see cref="MarkdownRenderer"/> remarks; when a code-block editor is created
+/// A throwing callback shows the source of its code block as plain
+/// text when it runs during rendering, under the failure policy in the <see cref="MarkdownRenderer"/> remarks; when a code-block editor is created
 /// directly through <see cref="MarkdownRenderer.CreateCodeBlockEditor"/>, the exception propagates to the caller.
 /// </para>
 /// </remarks>

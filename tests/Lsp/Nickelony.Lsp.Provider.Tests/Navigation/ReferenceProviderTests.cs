@@ -53,7 +53,10 @@ public sealed class ReferenceProviderTests
 	{
 		var pipeline = new RecordingDocumentRequestPipeline();
 
-		IReadOnlyList<ReferenceLocation> references = await new ReferenceProvider(pipeline, TestProviderContext.Create(client: null)).GetReferencesAsync(new ReferenceRequest(TestPaths.Script("a.lua"), Document, symbolOffset: 0), CancellationToken.None);
+		IReadOnlyList<ReferenceLocation> references = await new ReferenceProvider(
+			pipeline,
+			TestProviderContext.Create(client: null)
+		).GetReferencesAsync(new ReferenceRequest(TestPaths.Script("a.lua"), Document, symbolOffset: 0), CancellationToken.None);
 
 		Assert.IsEmpty(references);
 	}
@@ -78,7 +81,10 @@ public sealed class ReferenceProviderTests
 			),
 		};
 
-		IReadOnlyList<ReferenceLocation> references = await new ReferenceProvider(pipeline, TestProviderContext.Create(client: null)).GetReferencesAsync(new ReferenceRequest(unnormalizedPath, Document, symbolOffset: 18), CancellationToken.None);
+		IReadOnlyList<ReferenceLocation> references = await new ReferenceProvider(
+			pipeline,
+			TestProviderContext.Create(client: null)
+		).GetReferencesAsync(new ReferenceRequest(unnormalizedPath, Document, symbolOffset: 18), CancellationToken.None);
 
 		// The pipeline hands the normalized path of the request, so the reference in the requested document carries the identifier the host used.
 		Assert.AreEqual(unnormalizedPath, Assert.ContainsSingle(references).DocumentId);
@@ -115,10 +121,10 @@ public sealed class ReferenceProviderTests
 			),
 		};
 
-		IReadOnlyList<ReferenceLocation> references = await new ReferenceProvider(pipeline, TestProviderContext.Create(client: null, options: options)).GetReferencesAsync(
-			new ReferenceRequest(path, Document, symbolOffset: 18),
-			CancellationToken.None
-		);
+		IReadOnlyList<ReferenceLocation> references = await new ReferenceProvider(
+			pipeline,
+			TestProviderContext.Create(client: null, options: options)
+		).GetReferencesAsync(new ReferenceRequest(path, Document, symbolOffset: 18), CancellationToken.None);
 
 		Assert.AreSequenceEqual([path, otherPath], [.. references.Select(reference => reference.DocumentId)]);
 	}

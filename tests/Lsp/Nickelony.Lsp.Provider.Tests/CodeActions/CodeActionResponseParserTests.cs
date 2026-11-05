@@ -24,10 +24,10 @@ public sealed class CodeActionResponseParserTests
 		string targetPath = TestPaths.Script("test.lua");
 
 		var tracker = new MirroredDocumentTracker();
-		tracker.Synchronize(targetPath, "local a = 1", leases: DocumentLeaseKinds.Open, hostVersion: 21);
+		tracker.Synchronize(filePath: targetPath, content: "local a = 1", leases: DocumentLeaseKinds.Open, hostVersion: 21);
 
 		IReadOnlyList<CodeAction> actions = CodeActionResponseParser.Parse(
-			DeserializeCodeActionResponse(
+			response: DeserializeCodeActionResponse(
 				new object[]
 				{
 					new
@@ -402,7 +402,7 @@ public sealed class CodeActionResponseParserTests
 			Data = Element("""{ "id": 1 }"""),
 		};
 
-		var offer = new CodeActionOffer(offered, targetPath, "local a = 1", ConnectionGeneration: 1);
+		var offer = new CodeActionOffer(Payload: offered, DocumentId: targetPath, DocumentText: "local a = 1", ConnectionGeneration: 1);
 
 		CodeActionPayload resolved = offered with
 		{
@@ -461,7 +461,7 @@ public sealed class CodeActionResponseParserTests
 
 		CodeAction? action = CodeActionResponseParser.ParseResolved(
 			resolved,
-			offer: new CodeActionOffer(offered, targetPath, "text", ConnectionGeneration: 1),
+			offer: new CodeActionOffer(Payload: offered, DocumentId: targetPath, DocumentText: "text", ConnectionGeneration: 1),
 			capabilities: s_resolvingServer,
 			pathComparison: TestPaths.PathComparison
 		);
@@ -475,7 +475,7 @@ public sealed class CodeActionResponseParserTests
 	public void ParseResolved_AnswerWithoutAnEditOrACommandTheServerExecutes_ReturnsNull()
 	{
 		var offered = new CodeActionPayload { Title = "Add using", Data = Element("{}") };
-		var offer = new CodeActionOffer(offered, TestPaths.Script("test.lua"), "text", ConnectionGeneration: 1);
+		var offer = new CodeActionOffer(Payload: offered, DocumentId: TestPaths.Script("test.lua"), DocumentText: "text", ConnectionGeneration: 1);
 
 		Assert.IsNull(
 			CodeActionResponseParser.ParseResolved(

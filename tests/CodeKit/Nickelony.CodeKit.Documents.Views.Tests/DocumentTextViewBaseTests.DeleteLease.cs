@@ -93,6 +93,7 @@ public sealed partial class DocumentTextViewBaseTests
 
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 		await using var coordinator = new DocumentViewCoordinator(store, dispatcher);
+
 		var view = new TestTextView();
 
 		DocumentViewCoordinatorOpenResult opened = await coordinator.OpenWithViewAsync(
@@ -107,15 +108,9 @@ public sealed partial class DocumentTextViewBaseTests
 		typist = view;
 
 		bool deleted = deletesTheDirectory
-			? (await coordinator.DeleteDirectoryAsync(new DocumentDirectoryDeleteRequest(folder), TestContext.CancellationToken))
-				.StoreResult
-				?.Outcome == DocumentDirectoryDeleteOutcome.Deleted
-			: (
-				await coordinator.DeleteAsync(
-					new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp),
-					TestContext.CancellationToken
-				)
-			)
+			? (await coordinator.DeleteDirectoryAsync(new DocumentDirectoryDeleteRequest(folder), TestContext.CancellationToken)).StoreResult?.Outcome
+				== DocumentDirectoryDeleteOutcome.Deleted
+			: (await coordinator.DeleteAsync(new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp), TestContext.CancellationToken))
 				.StoreResult
 				?.Outcome == DocumentDeleteOutcome.Deleted;
 
@@ -140,11 +135,13 @@ public sealed partial class DocumentTextViewBaseTests
 			beforeNextAction = null;
 			hostWork?.Invoke();
 			action();
+
 			return Task.CompletedTask;
 		});
 
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 		await using var coordinator = new DocumentViewCoordinator(store, dispatcher);
+
 		var kept = new TestTextView("kept");
 		var closed = new TestTextView("closed");
 
@@ -177,6 +174,7 @@ public sealed partial class DocumentTextViewBaseTests
 	public async Task Delete_BlockedByAViewWithPendingEdits_ReleasesTheLeasesItEntered()
 	{
 		await using var host = new CoordinatorTestHost();
+
 		var editing = new TestTextView("editing");
 		var clean = new TestTextView("clean");
 

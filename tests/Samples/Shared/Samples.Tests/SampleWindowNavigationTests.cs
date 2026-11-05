@@ -28,6 +28,7 @@ public sealed class SampleWindowNavigationTests
 			async window =>
 			{
 				SamplePane pane = window.Workbench.LuaPane();
+
 				pane.Editor.Text = Script;
 				pane.Editor.CaretOffset = Script.LastIndexOf("greet", StringComparison.Ordinal) + 2;
 
@@ -48,6 +49,7 @@ public sealed class SampleWindowNavigationTests
 			async window =>
 			{
 				SamplePane pane = window.Workbench.LuaPane();
+
 				pane.Editor.Text = Script;
 				pane.Editor.CaretOffset = Script.IndexOf("return name", StringComparison.Ordinal) + "return n".Length;
 
@@ -89,6 +91,7 @@ public sealed class SampleWindowNavigationTests
 			async window =>
 			{
 				SamplePane pane = window.Workbench.LuaPane();
+
 				pane.Editor.Text = Script;
 				pane.Editor.CaretOffset = Script.IndexOf("count", StringComparison.Ordinal);
 
@@ -216,7 +219,10 @@ public sealed class SampleWindowNavigationTests
 				string? status = null;
 				window.Workbench.StatusBar.StatusChanged += (_, e) => status = e.Message;
 
-				Assert.IsFalse(await window.Workbench.Tabs.NavigateToAsync(new SampleLocation("row", Path.Combine(directory.Path, "other.lua"), default)));
+				Assert.IsFalse(
+					await window.Workbench.Tabs.NavigateToAsync(new SampleLocation("row", Path.Combine(directory.Path, "other.lua"), default))
+				);
+
 				Assert.AreEqual("other.lua does not exist", status);
 			}
 		);

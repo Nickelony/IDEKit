@@ -15,8 +15,8 @@ internal static class CompletionPriorityRanker
 	/// <param name="itemPayloads">The payloads of one completion answer, in response order.</param>
 	/// <returns>The rank of each payload, at the index of the payload.</returns>
 	/// <remarks>
-	/// The order is the ordinal order of the protocol ordering key: <c>sortText</c> when it has text, otherwise the label. Equal keys keep the server's
-	/// response order.
+	/// The order is the ordinal order of the protocol ordering key: <c>sortText</c> when it has text, otherwise the label. Equal keys keep
+	/// the server's response order.
 	/// </remarks>
 	internal static int[] GetRanks(Protocol.CompletionItemPayload[] itemPayloads)
 	{

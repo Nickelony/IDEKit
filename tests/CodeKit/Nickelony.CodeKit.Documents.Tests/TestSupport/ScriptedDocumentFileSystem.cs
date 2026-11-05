@@ -23,8 +23,7 @@ internal sealed class ScriptedDocumentFileSystem : IDocumentFileSystem
 		}
 	}
 
-	public Func<string, CancellationToken, Task<FileReadResult>> OnRead { get; set; } =
-		static (_, _) => Task.FromResult(FileReadResult.Missing);
+	public Func<string, CancellationToken, Task<FileReadResult>> OnRead { get; set; } = static (_, _) => Task.FromResult(FileReadResult.Missing);
 
 	public Func<string, CancellationToken, Task<FileStamp>> OnCaptureStamp { get; set; } = static (_, _) => Task.FromResult(FileStamp.Missing);
 

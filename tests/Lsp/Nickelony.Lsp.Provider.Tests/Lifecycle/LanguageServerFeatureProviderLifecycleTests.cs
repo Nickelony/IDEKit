@@ -602,7 +602,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 		Assert.AreSequenceEqual(
 			[new Uri(s_filePath).AbsoluteUri, new Uri(secondFilePath).AbsoluteUri],
 			reopenedUris,
-			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+			SequenceOrder.InAnyOrder
 		);
 
 		Assert.AreEqual(LanguageServerFeatureProviderState.Ready, provider.State);

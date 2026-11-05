@@ -13,16 +13,16 @@ namespace Nickelony.Lsp.Client;
 /// or becomes unavailable. A capability the server did not advertise reads <see langword="false"/> like one that is not negotiated yet.
 /// </para>
 /// <para>
-/// Equality compares every member by content, and the legend, trigger-character and command lists element by element in order, so the snapshots of
-/// two sessions that negotiated the same capabilities are equal. A reader that captured a snapshot compares it with a later read to learn
+/// Equality compares every member by content, and the legend, trigger-character and command lists element by element in order, so the snapshots
+/// of two sessions that negotiated the same capabilities are equal. A reader that captured a snapshot compares it with a later read to learn
 /// whether the negotiated state changed.
 /// </para>
 /// </remarks>
 public sealed record NegotiatedServerCapabilities
 {
 	/// <summary>
-	/// The snapshot of a client with no negotiated session: every flag is <see langword="false"/>, <see cref="SupportsDidOpenClose"/> is
-	/// <see langword="null"/>, and the legend is empty.
+	/// The snapshot of a client with no negotiated session: every flag is <see langword="false"/>,
+	/// <see cref="SupportsDidOpenClose"/> is <see langword="null"/>, and the legend is empty.
 	/// </summary>
 	public static NegotiatedServerCapabilities None { get; } = new();
 
@@ -34,19 +34,20 @@ public sealed record NegotiatedServerCapabilities
 	public TextDocumentSyncKind TextDocumentSyncKind { get; init; }
 
 	/// <summary>
-	/// Whether the server asked for <c>textDocument/didOpen</c> and <c>textDocument/didClose</c>, or <see langword="null"/> when nothing states
-	/// it.
+	/// Whether the server asked for <c>textDocument/didOpen</c> and <c>textDocument/didClose</c>, or <see langword="null"/> when nothing states it.
 	/// </summary>
 	/// <remarks>
-	/// <see langword="false"/> means the server asked for neither, so the Provider sends neither and answers requests for the document by its URI.
-	/// A server that advertises no <c>textDocumentSync</c> reads <see langword="false"/>, because the specification's default is
-	/// <see cref="TextDocumentSyncKind.None"/>, and vscode-languageclient registers neither notification then either. Only a snapshot that states
-	/// nothing reads <see langword="null"/>: <see cref="None"/>, and a snapshot that a host or a test double builds without setting the member.
-	/// The Provider sends both then. The change notification follows <see cref="TextDocumentSyncKind"/> alone.
+	/// <see langword="false"/> means the server asked for neither, so the Provider sends neither and answers requests
+	/// for the document by its URI. A server that advertises no <c>textDocumentSync</c> reads <see langword="false"/>, because the specification's
+	/// default is <see cref="TextDocumentSyncKind.None"/>, and vscode-languageclient registers neither notification then either. Only a snapshot
+	/// that states nothing reads <see langword="null"/>: <see cref="None"/>, and a snapshot that a host or a test double builds
+	/// without setting the member. The Provider sends both then. The change notification follows <see cref="TextDocumentSyncKind"/> alone.
 	/// </remarks>
 	public bool? SupportsDidOpenClose { get; init; }
 
-	/// <summary>Indicates whether the server asked for <c>textDocument/didSave</c> notifications through the <c>save</c> option of <c>textDocumentSync</c>.</summary>
+	/// <summary>
+	/// Indicates whether the server asked for <c>textDocument/didSave</c> notifications through the <c>save</c> option of <c>textDocumentSync</c>.
+	/// </summary>
 	public bool SupportsDidSave { get; init; }
 
 	/// <summary>Indicates whether the server asked for the saved text in the <c>textDocument/didSave</c> notification.</summary>
@@ -129,8 +130,8 @@ public sealed record NegotiatedServerCapabilities
 	/// <summary>Determines whether the other snapshot holds the same negotiated state.</summary>
 	/// <param name="other">The snapshot to compare with.</param>
 	/// <returns>
-	/// <see langword="true"/> when every flag and the synchronization mode are equal and each list holds equal strings in the same order;
-	/// otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when every flag and the synchronization mode are equal and each list holds equal strings
+	/// in the same order; otherwise, <see langword="false"/>.
 	/// </returns>
 	public bool Equals(NegotiatedServerCapabilities? other)
 	{
@@ -175,24 +176,31 @@ public sealed record NegotiatedServerCapabilities
 		hash.Add(SupportsDidOpenClose);
 		hash.Add(SupportsDidSave);
 		hash.Add(DidSaveIncludesText);
+
 		AddItems(ref hash, SemanticTokenTypes);
 		AddItems(ref hash, SemanticTokenModifiers);
+
 		hash.Add(SupportsCompletionResolve);
 		AddItems(ref hash, CompletionTriggerCharacters);
+
 		hash.Add(SupportsDocumentSymbols);
 		hash.Add(SupportsWorkspaceSymbols);
 		hash.Add(SupportsWorkspaceSymbolResolve);
 		hash.Add(SupportsCodeActions);
 		hash.Add(SupportsCodeActionResolve);
+
 		AddItems(ref hash, ExecuteCommands);
+
 		hash.Add(SupportsReferences);
 		hash.Add(SupportsRename);
 		hash.Add(SupportsFormatting);
 		hash.Add(SupportsHover);
 		hash.Add(SupportsDefinition);
 		hash.Add(SupportsSignatureHelp);
+
 		AddItems(ref hash, SignatureHelpTriggerCharacters);
 		AddItems(ref hash, SignatureHelpRetriggerCharacters);
+
 		hash.Add(SupportsSemanticTokensFull);
 		hash.Add(SupportsPullDiagnostics);
 

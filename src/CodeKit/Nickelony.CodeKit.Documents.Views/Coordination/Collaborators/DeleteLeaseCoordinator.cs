@@ -50,6 +50,7 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewAction
 			List<DocumentViewSynchronizationIssue> releaseIssues = [];
 			await ReleaseAsync(leases.EnteredLeases, releaseIssues).ConfigureAwait(false);
 			leases.MarkReleased();
+
 			return plan.CreateResult(result, releaseIssues);
 		}
 
@@ -116,10 +117,8 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewAction
 	/// <remarks>
 	/// Lease failures are recorded as unsynchronized view state by <see cref="Release"/> and reported as issues.
 	/// </remarks>
-	internal Task ReleaseAsync(
-		List<IDocumentDeleteLeaseView> enteredLeases,
-		List<DocumentViewSynchronizationIssue> failedViewIssues
-	) => dispatchViewAction(() => Release(enteredLeases, failedViewIssues));
+	internal Task ReleaseAsync(List<IDocumentDeleteLeaseView> enteredLeases, List<DocumentViewSynchronizationIssue> failedViewIssues) =>
+		dispatchViewAction(() => Release(enteredLeases, failedViewIssues));
 
 	/// <summary>Releases the lease of every view; runs inside a dispatched action.</summary>
 	/// <param name="views">The leased views.</param>

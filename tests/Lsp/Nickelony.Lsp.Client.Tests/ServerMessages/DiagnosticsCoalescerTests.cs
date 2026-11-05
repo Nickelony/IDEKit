@@ -12,7 +12,13 @@ public sealed class DiagnosticsCoalescerTests
 	public async Task Queue_BeforeTheCoalescerRuns_ForwardsOnlyTheNewestPayloadOfEachDocument()
 	{
 		var forwarded = new ConcurrentQueue<QueuedDiagnostics>();
-		var coalescer = new DiagnosticsCoalescer(static _ => true, (_, queued) => forwarded.Enqueue(queued), ServerMessageTestHelpers.DocumentKeyComparer, CancellationToken.None);
+
+		var coalescer = new DiagnosticsCoalescer(
+			canAcceptServerMessagesForGeneration: static _ => true,
+			forward: (_, queued) => forwarded.Enqueue(queued),
+			documentKeyComparer: ServerMessageTestHelpers.DocumentKeyComparer,
+			lifetimeToken: CancellationToken.None
+		);
 
 		coalescer.Queue(connectionGeneration: 1, ServerMessageTestHelpers.CreateDiagnostics(FirstDocument, "first, replaced"));
 		coalescer.Queue(connectionGeneration: 1, ServerMessageTestHelpers.CreateDiagnostics(SecondDocument, "second"));
@@ -29,10 +35,10 @@ public sealed class DiagnosticsCoalescerTests
 		var forwarded = new ConcurrentQueue<QueuedDiagnostics>();
 
 		var coalescer = new DiagnosticsCoalescer(
-			static generation => generation == 2,
-			(_, queued) => forwarded.Enqueue(queued),
-			ServerMessageTestHelpers.DocumentKeyComparer,
-			CancellationToken.None
+			canAcceptServerMessagesForGeneration: static generation => generation == 2,
+			forward: (_, queued) => forwarded.Enqueue(queued),
+			documentKeyComparer: ServerMessageTestHelpers.DocumentKeyComparer,
+			lifetimeToken: CancellationToken.None
 		);
 
 		// The stale payload arrives last and must not replace the current one.
@@ -51,7 +57,13 @@ public sealed class DiagnosticsCoalescerTests
 	public async Task Queue_WithoutAUri_ForwardsEveryPayloadBecauseNoDocumentCoalescesThem()
 	{
 		var forwarded = new ConcurrentQueue<QueuedDiagnostics>();
-		var coalescer = new DiagnosticsCoalescer(static _ => true, (_, queued) => forwarded.Enqueue(queued), ServerMessageTestHelpers.DocumentKeyComparer, CancellationToken.None);
+
+		var coalescer = new DiagnosticsCoalescer(
+			canAcceptServerMessagesForGeneration: static _ => true,
+			forward: (_, queued) => forwarded.Enqueue(queued),
+			documentKeyComparer: ServerMessageTestHelpers.DocumentKeyComparer,
+			lifetimeToken: CancellationToken.None
+		);
 
 		coalescer.Queue(connectionGeneration: 1, ServerMessageTestHelpers.CreateDiagnostics(uri: null, "one"));
 		coalescer.Queue(connectionGeneration: 1, ServerMessageTestHelpers.CreateDiagnostics(uri: "  ", "two"));
@@ -66,7 +78,13 @@ public sealed class DiagnosticsCoalescerTests
 	public async Task Queue_DetachesThePayloadFromTheDiagnosticsOfTheCaller()
 	{
 		var forwarded = new ConcurrentQueue<QueuedDiagnostics>();
-		var coalescer = new DiagnosticsCoalescer(static _ => true, (_, queued) => forwarded.Enqueue(queued), ServerMessageTestHelpers.DocumentKeyComparer, CancellationToken.None);
+
+		var coalescer = new DiagnosticsCoalescer(
+			canAcceptServerMessagesForGeneration: static _ => true,
+			forward: (_, queued) => forwarded.Enqueue(queued),
+			documentKeyComparer: ServerMessageTestHelpers.DocumentKeyComparer,
+			lifetimeToken: CancellationToken.None
+		);
 
 		var callerDiagnostics = new List<DiagnosticPayload> { new(Range: null, Severity: null, Message: "kept", Source: "test", Code: null) };
 
@@ -83,7 +101,13 @@ public sealed class DiagnosticsCoalescerTests
 	public async Task Queue_AfterComplete_DropsThePayload()
 	{
 		var forwarded = new ConcurrentQueue<QueuedDiagnostics>();
-		var coalescer = new DiagnosticsCoalescer(static _ => true, (_, queued) => forwarded.Enqueue(queued), ServerMessageTestHelpers.DocumentKeyComparer, CancellationToken.None);
+
+		var coalescer = new DiagnosticsCoalescer(
+			canAcceptServerMessagesForGeneration: static _ => true,
+			forward: (_, queued) => forwarded.Enqueue(queued),
+			documentKeyComparer: ServerMessageTestHelpers.DocumentKeyComparer,
+			lifetimeToken: CancellationToken.None
+		);
 
 		coalescer.Complete();
 		coalescer.Queue(connectionGeneration: 1, ServerMessageTestHelpers.CreateDiagnostics(FirstDocument, "late"));
@@ -99,7 +123,13 @@ public sealed class DiagnosticsCoalescerTests
 	public async Task Complete_DropsThePayloadsThatAreStillQueued()
 	{
 		var forwarded = new ConcurrentQueue<QueuedDiagnostics>();
-		var coalescer = new DiagnosticsCoalescer(static _ => true, (_, queued) => forwarded.Enqueue(queued), ServerMessageTestHelpers.DocumentKeyComparer, CancellationToken.None);
+
+		var coalescer = new DiagnosticsCoalescer(
+			canAcceptServerMessagesForGeneration: static _ => true,
+			forward: (_, queued) => forwarded.Enqueue(queued),
+			documentKeyComparer: ServerMessageTestHelpers.DocumentKeyComparer,
+			lifetimeToken: CancellationToken.None
+		);
 
 		coalescer.Queue(connectionGeneration: 1, ServerMessageTestHelpers.CreateDiagnostics(FirstDocument, "queued"));
 
@@ -119,7 +149,12 @@ public sealed class DiagnosticsCoalescerTests
 	{
 		using var lifetime = new CancellationTokenSource();
 
-		var coalescer = new DiagnosticsCoalescer(static _ => true, static (_, _) => { }, ServerMessageTestHelpers.DocumentKeyComparer, lifetime.Token);
+		var coalescer = new DiagnosticsCoalescer(
+			canAcceptServerMessagesForGeneration: static _ => true,
+			forward: static (_, _) => { },
+			documentKeyComparer: ServerMessageTestHelpers.DocumentKeyComparer,
+			lifetimeToken: lifetime.Token
+		);
 
 		var loop = Task.Run(coalescer.RunAsync);
 
@@ -136,16 +171,16 @@ public sealed class DiagnosticsCoalescerTests
 		var releaseForward = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		var coalescer = new DiagnosticsCoalescer(
-			static _ => true,
+			canAcceptServerMessagesForGeneration: static _ => true,
 
-			(_, _) =>
+			forward: (_, _) =>
 			{
 				forwardEntered.TrySetResult();
 				releaseForward.Task.GetAwaiter().GetResult();
 			},
 
-			ServerMessageTestHelpers.DocumentKeyComparer,
-			CancellationToken.None
+			documentKeyComparer: ServerMessageTestHelpers.DocumentKeyComparer,
+			lifetimeToken: CancellationToken.None
 		);
 
 		coalescer.Queue(connectionGeneration: 1, ServerMessageTestHelpers.CreateDiagnostics(FirstDocument, "forwarded"));
@@ -175,10 +210,10 @@ public sealed class DiagnosticsCoalescerTests
 	public async Task RunAsync_WhenForwardingThrows_FaultsTheCoalescerAndLeavesItIdle()
 	{
 		var coalescer = new DiagnosticsCoalescer(
-			static _ => true,
-			static (_, _) => throw new InvalidOperationException("Simulated forward failure."),
-			ServerMessageTestHelpers.DocumentKeyComparer,
-			CancellationToken.None
+			canAcceptServerMessagesForGeneration: static _ => true,
+			forward: static (_, _) => throw new InvalidOperationException("Simulated forward failure."),
+			documentKeyComparer: ServerMessageTestHelpers.DocumentKeyComparer,
+			lifetimeToken: CancellationToken.None
 		);
 
 		coalescer.Queue(connectionGeneration: 1, ServerMessageTestHelpers.CreateDiagnostics(FirstDocument, "forwarded"));
@@ -202,16 +237,16 @@ public sealed class DiagnosticsCoalescerTests
 		int forwardedCount = 0;
 
 		var coalescer = new DiagnosticsCoalescer(
-			static _ => true,
+			canAcceptServerMessagesForGeneration: static _ => true,
 
-			(key, _) =>
+			forward: (key, _) =>
 			{
 				forwardedDocuments[key.Value] = 0;
 				Interlocked.Increment(ref forwardedCount);
 			},
 
-			ServerMessageTestHelpers.DocumentKeyComparer,
-			CancellationToken.None
+			documentKeyComparer: ServerMessageTestHelpers.DocumentKeyComparer,
+			lifetimeToken: CancellationToken.None
 		);
 
 		var loop = Task.Run(coalescer.RunAsync);

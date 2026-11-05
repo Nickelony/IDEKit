@@ -8,7 +8,11 @@ namespace Nickelony.CodeKit.Documents.Views.Tests;
 [TestClass]
 public sealed class DocumentViewReloadHooksFactoryTests
 {
-	private static readonly DocumentOpenOptions s_openOptions = new() { NoBomEncodings = [TextEncoding.Utf8], NewFileFormat = TestSnapshots.FileFormat };
+	private static readonly DocumentOpenOptions s_openOptions = new()
+	{
+		NoBomEncodings = [TextEncoding.Utf8],
+		NewFileFormat = TestSnapshots.FileFormat,
+	};
 
 	[TestMethod]
 	public async Task ReloadHooks_PublishTheHeldBackText_SoAChangedFileUnderItIsAConflict_ThatTheDecisionResolves()
@@ -193,7 +197,7 @@ public sealed class DocumentViewReloadHooksFactoryTests
 		using var cancellation = new CancellationTokenSource();
 		await cancellation.CancelAsync();
 
-		var hooks = DocumentViewReloadHooksFactory.Create(
+		FileReloadHooks<DocumentConflictResolutionMode?> hooks = DocumentViewReloadHooksFactory.Create(
 			fixture.Coordinator,
 			fixture.Dispatcher,
 			(_, _) => Task.FromResult<DocumentConflictResolutionMode?>(null)

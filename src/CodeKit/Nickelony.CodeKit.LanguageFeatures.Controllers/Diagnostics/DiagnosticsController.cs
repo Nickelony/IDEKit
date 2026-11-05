@@ -1,10 +1,10 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
-using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
-using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 
@@ -58,9 +58,8 @@ public sealed partial class DiagnosticsController : IDisposable
 
 	/// <param name="documentId">
 	/// The document
-	/// whose diagnostics the controller shows: the id that each pull carries and each push must name. The controller serves that one document,
-	/// as the
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
+	/// whose diagnostics the controller shows: the id that each pull carries and each push must name. The controller serves that one document, as
+	/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
 	/// says.
 	/// </param>
 	/// <param name="provider">The provider the controller asks, or <see langword="null"/> to pull nothing.</param>
@@ -229,8 +228,8 @@ public sealed partial class DiagnosticsController : IDisposable
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
 	/// The id of a controller is fixed,
-	/// so the controller clears the shown set, cancels the pull in flight and the scheduled one, and pulls and shows nothing more, as the
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
+	/// so the controller clears the shown set, cancels the pull in flight and the scheduled one, and pulls and shows nothing more, as
+	/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
 	/// says. A call after disposal or a second call does nothing.
 	/// </remarks>
 	public void HandleDocumentReplaced()

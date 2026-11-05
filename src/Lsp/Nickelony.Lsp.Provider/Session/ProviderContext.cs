@@ -43,17 +43,21 @@ internal sealed class ProviderContext(
 	/// <summary>The provider display name used in log and diagnostic text.</summary>
 	internal string ProviderDisplayName { get; } = providerDisplayName;
 
-	/// <summary>The number of observed background tasks that have not finished, which is zero once the provider's detached work has settled.</summary>
+	/// <summary>
+	/// The number of observed background tasks that have not finished, which is zero once the provider's detached work has settled.
+	/// </summary>
 	/// <remarks>
-	/// A task counts from the call that observes it until its observer has finished, so a task that an observed task observes in turn is
-	/// already counted when the first one ends, and the count does not reach zero between the two. A test reads this state to tell that a
-	/// background effect did not happen; production code never branches on it.
+	/// A task counts from the call that observes it until its observer has finished, so a task that an observed task observes
+	/// in turn is already counted when the first one ends, and the count does not reach zero between the two. A test reads this state to tell
+	/// that a background effect did not happen; production code never branches on it.
 	/// </remarks>
 	internal int PendingBackgroundTaskCount => Volatile.Read(ref _pendingBackgroundTasks);
 
 	/// <summary>Cuts server-supplied text to the length that one log line may carry, so a server cannot make the log grow without bound.</summary>
 	/// <param name="text">A title, label, name, URI or command that the server supplied, or <see langword="null"/>.</param>
-	/// <returns>The text to log; it ends with a note of the cut when the text passed <see cref="ServerOutputOptions.MaxLoggedTextCharacters"/>.</returns>
+	/// <returns>
+	/// The text to log; it ends with a note of the cut when the text passed <see cref="ServerOutputOptions.MaxLoggedTextCharacters"/>.
+	/// </returns>
 	internal string? CutServerText(string? text) => LoggedServerText.Cut(text, Options.ServerOutput.MaxLoggedTextCharacters);
 
 	/// <summary>Tries to normalize a caller-supplied document path for one entry point, logging the rejection when the path cannot be used.</summary>

@@ -120,20 +120,12 @@ public sealed class CompletionItemKind : IEquatable<CompletionItemKind>
 	/// <summary>The stable serialized identifier for this completion category.</summary>
 	public string Identifier { get; }
 
-	/// <summary>
-	/// Creates a custom completion category.
-	/// </summary>
+	/// <summary>Creates a custom completion category.</summary>
 	/// <param name="identifier">
-	/// The custom identifier. After trimming, it must not be blank and must not match a well-known
-	/// category case-insensitively.
+	/// The custom identifier. After trimming, it must not be blank and must not match a well-known category case-insensitively.
 	/// </param>
-	/// <returns>
-	/// An immutable custom completion category; repeated calls with the same identifier produce
-	/// equal (but distinct) instances.
-	/// </returns>
-	/// <exception cref="ArgumentNullException">
-	/// <paramref name="identifier"/> is <see langword="null"/>.
-	/// </exception>
+	/// <returns>An immutable custom completion category; repeated calls with the same identifier produce equal (but distinct) instances.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="identifier"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The identifier is blank or reserved for a well-known category.</exception>
 	/// <example>
 	/// <code>

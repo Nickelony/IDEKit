@@ -68,7 +68,8 @@ internal sealed class ConnectionSession
 
 	/// <summary>The bound that the server exceeded to end this session, or <see langword="null"/> when it exceeded none.</summary>
 	/// <remarks>
-	/// The failure is recorded before the connection reports its loss, so a request or startup attempt that fails with the loss reads it as the cause.
+	/// The failure is recorded before the connection reports its loss, so a request or startup attempt that fails with the loss reads
+	/// it as the cause.
 	/// </remarks>
 	internal ServerOutputLimitException? ServerOutputFailure => Volatile.Read(ref _serverOutputFailure);
 

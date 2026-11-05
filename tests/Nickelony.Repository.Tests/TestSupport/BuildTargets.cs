@@ -5,8 +5,8 @@ using System.Xml.Linq;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// Reads <c>Directory.Build.targets</c> as XML, so a guard asserts on the targets, groups and conditions that the build evaluates and not on
-/// the text of the file.
+/// Reads <c>Directory.Build.targets</c> as XML, so a guard asserts on the targets, groups and conditions that the build evaluates and not on the text
+/// of the file.
 /// </summary>
 internal static class BuildTargets
 {
@@ -17,7 +17,9 @@ internal static class BuildTargets
 	/// <param name="name">The <c>Name</c> of the target.</param>
 	/// <param name="hook">The attribute that places the target, <c>BeforeTargets</c> or <c>AfterTargets</c>.</param>
 	/// <param name="hookedTarget">The target that the hook names.</param>
-	/// <remarks>The call fails when the target is missing or hooks into another point, because the rule it carries would then never run.</remarks>
+	/// <remarks>
+	/// The call fails when the target is missing or hooks into another point, because the rule it carries would then never run.
+	/// </remarks>
 	internal static XElement Target(string name, string hook, string hookedTarget)
 	{
 		XElement? target = Load().Descendants("Target").FirstOrDefault(element => (string?)element.Attribute("Name") == name);
@@ -41,7 +43,6 @@ internal static class BuildTargets
 	internal static bool ConditionHolds(XElement element, params string[] fragments)
 	{
 		string condition = Condition(element);
-
 		return fragments.All(fragment => condition.Contains(fragment, StringComparison.Ordinal));
 	}
 }

@@ -1,5 +1,5 @@
-using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.FileWatching;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Testing;
 

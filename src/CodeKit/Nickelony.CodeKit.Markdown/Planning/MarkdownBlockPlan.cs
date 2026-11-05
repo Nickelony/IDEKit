@@ -20,7 +20,9 @@ public abstract record MarkdownBlockPlan
 	/// </summary>
 	public bool SuppressVerticalSpacing { get; init; }
 
-	/// <summary>The Markdown the block was parsed from, which <see cref="MarkdownBlockFallback.Emit"/> shows as plain text when the block fails.</summary>
+	/// <summary>
+	/// The Markdown the block was parsed from, which <see cref="MarkdownBlockFallback.Emit"/> shows as plain text when the block fails.
+	/// </summary>
 	public string? SourceText { get; init; }
 }
 
@@ -77,9 +79,9 @@ public sealed record MarkdownQuotePlan(
 /// <param name="MarkerGap">The gap between a drawn marker and its item content.</param>
 /// <param name="Items">The list's items.</param>
 /// <remarks>
-/// A toolkit that flows markers natively reads <see cref="IsOrdered"/>, <see cref="StartIndex"/> and <see cref="HasMarkers"/>, and one that draws a
-/// marker beside the content reads <see cref="MarkdownListItemPlan.Marker"/> and <see cref="MarkerGap"/>. Both derive from the same list, so the
-/// numbering cannot diverge.
+/// A toolkit that flows markers natively reads <see cref="IsOrdered"/>, <see cref="StartIndex"/> and <see cref="HasMarkers"/>, and one that draws
+/// a marker beside the content reads <see cref="MarkdownListItemPlan.Marker"/> and <see cref="MarkerGap"/>. Both derive from the same list,
+/// so the numbering cannot diverge.
 /// </remarks>
 public sealed record MarkdownListPlan(
 	MarkdownThickness Margin,
@@ -92,8 +94,8 @@ public sealed record MarkdownListPlan(
 
 /// <summary>One item of a <see cref="MarkdownListPlan"/>.</summary>
 /// <param name="Marker">
-/// The marker text a toolkit draws beside the content: <c>N.</c> for an ordered list, a bullet for a bulleted one, and empty when the list has no
-/// markers.
+/// The marker text a toolkit draws beside the content: <c>N.</c> for an ordered list, a bullet for a bulleted one, and empty when the list
+/// has no markers.
 /// </param>
 /// <param name="Blocks">The item's blocks.</param>
 public sealed record MarkdownListItemPlan(string Marker, IReadOnlyList<MarkdownBlockPlan> Blocks);

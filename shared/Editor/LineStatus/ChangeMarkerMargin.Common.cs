@@ -25,6 +25,7 @@ public sealed partial class ChangeMarkerMargin
 	public ChangeMarkerMargin(ILineStatusSource markerSource)
 	{
 		ArgumentNullException.ThrowIfNull(markerSource);
+
 		_markerSource = markerSource;
 
 		FollowSourceNotifications(markerSource);

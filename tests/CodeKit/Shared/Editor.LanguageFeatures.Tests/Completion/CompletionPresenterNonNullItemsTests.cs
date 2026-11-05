@@ -10,7 +10,7 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>
 /// Pins how the completion presenter drops <see langword="null"/> entries from the items it is about to show: an owned array without them is reused.

@@ -261,6 +261,7 @@ public sealed class RequestLifetimeTests
 		for (int iteration = 0; iteration < 200; iteration++)
 		{
 			var lifetime = new RequestLifetime();
+
 			using var run = new GatedRun(lifetime);
 			using var start = new ManualResetEventSlim();
 
@@ -357,6 +358,7 @@ public sealed class RequestLifetimeTests
 				{
 					Token = token;
 					await _gate.Task.ConfigureAwait(false);
+
 					return state;
 				},
 

@@ -23,6 +23,7 @@ public sealed record ReferenceRequest
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(documentId);
 		ArgumentNullException.ThrowIfNull(documentText);
+
 		TextOffsetValidation.ValidateOffset(documentText, offset: symbolOffset, parameterName: nameof(symbolOffset), offsetDescription: "symbol");
 
 		DocumentId = documentId;

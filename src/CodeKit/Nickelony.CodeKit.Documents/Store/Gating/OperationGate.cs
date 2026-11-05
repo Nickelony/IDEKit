@@ -96,6 +96,7 @@ internal sealed class OperationGate
 				// leave its reservation behind; the original failure still propagates.
 				_tracker.CompleteDelete(document);
 				document.DiskOperationGate.Release();
+
 				throw;
 			}
 

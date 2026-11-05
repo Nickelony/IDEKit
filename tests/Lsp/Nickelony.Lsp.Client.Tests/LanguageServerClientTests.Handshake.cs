@@ -133,7 +133,11 @@ public sealed partial class LanguageServerClientTests
 
 		await using LanguageServerClient client = CreateScriptedStartupClient(
 			attempts,
-			LanguageServerClientOptions.Default with { ShutdownRequestTimeout = s_briefShutdownRequestTimeout }
+
+			LanguageServerClientOptions.Default with
+			{
+				ShutdownRequestTimeout = s_briefShutdownRequestTimeout,
+			}
 		);
 
 		Task<LanguageServerStartupResult> startTask = client.EnsureStartedAsync(CancellationToken.None);
@@ -144,6 +148,7 @@ public sealed partial class LanguageServerClientTests
 
 		ScriptedStartupAttempt attempt = attempts[0];
 		int requestId = await WaitForRequestIdAsync(attempt.Recording).ConfigureAwait(false);
+
 		attempt.Responses.Push(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, "null"));
 
 		LanguageServerStartupResult result = await startTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);

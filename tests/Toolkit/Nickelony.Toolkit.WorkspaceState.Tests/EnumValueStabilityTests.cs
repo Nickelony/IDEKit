@@ -1,10 +1,13 @@
+using System.Globalization;
+
 namespace Nickelony.Toolkit.WorkspaceState.Tests;
 
 [TestClass]
 public sealed class EnumValueStabilityTests
 {
 	[TestMethod]
-	public void WorkspaceStateReadOutcomeValues_AreStable() =>
+	public void WorkspaceStateReadOutcomeValues_AreStable()
+	{
 		AssertPinnedValues(
 			(WorkspaceStateReadOutcome.Unknown, 0),
 			(WorkspaceStateReadOutcome.Read, 1),
@@ -12,9 +15,11 @@ public sealed class EnumValueStabilityTests
 			(WorkspaceStateReadOutcome.Failed, 3),
 			(WorkspaceStateReadOutcome.Canceled, 4)
 		);
+	}
 
 	[TestMethod]
-	public void WorkspaceStateWriteOutcomeValues_AreStable() =>
+	public void WorkspaceStateWriteOutcomeValues_AreStable()
+	{
 		AssertPinnedValues(
 			(WorkspaceStateWriteOutcome.Unknown, 0),
 			(WorkspaceStateWriteOutcome.Written, 1),
@@ -23,6 +28,7 @@ public sealed class EnumValueStabilityTests
 			(WorkspaceStateWriteOutcome.Canceled, 4),
 			(WorkspaceStateWriteOutcome.PublishStateUnknown, 5)
 		);
+	}
 
 	/// <summary>
 	/// Pins every member of one enum exactly once: an added member, a renumbered member, a duplicated pin, or a duplicated numeric value all fail
@@ -43,7 +49,7 @@ public sealed class EnumValueStabilityTests
 			string name = member.ToString();
 
 			Assert.IsTrue(pinnedNames.Add(name), $"The {typeof(TEnum).Name} member {name} is pinned more than once.");
-			Assert.AreEqual(value, Convert.ToInt32(member), $"The value of {typeof(TEnum).Name}.{name} changed.");
+			Assert.AreEqual(value, Convert.ToInt32(member, CultureInfo.InvariantCulture), $"The value of {typeof(TEnum).Name}.{name} changed.");
 			Assert.IsTrue(pinnedValues.Add(value), $"The value {value} is used by more than one {typeof(TEnum).Name} member.");
 		}
 

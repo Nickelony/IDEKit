@@ -24,25 +24,28 @@ internal static class TestCommands
 	)
 	{
 		// A query answers with data, so it cannot be created without a result.
-		CommandDescriptor command = kind == CommandKind.Query
-			? CommandDescriptor.Create<int>(
-				id,
-				kind,
-				(_, _) =>
-				{
-					ran?.Add(id);
-					return Task.FromResult(0);
-				}
-			)
-			: CommandDescriptor.CreateWithoutResult(
-				id,
-				kind,
-				(_, _) =>
-				{
-					ran?.Add(id);
-					return Task.CompletedTask;
-				}
-			);
+		CommandDescriptor command =
+			kind == CommandKind.Query
+				? CommandDescriptor.Create<int>(
+					id,
+					kind,
+
+					(_, _) =>
+					{
+						ran?.Add(id);
+						return Task.FromResult(0);
+					}
+				)
+				: CommandDescriptor.CreateWithoutResult(
+					id,
+					kind,
+
+					(_, _) =>
+					{
+						ran?.Add(id);
+						return Task.CompletedTask;
+					}
+				);
 
 		command = Decorate(command, title, category);
 
@@ -50,16 +53,21 @@ internal static class TestCommands
 	}
 
 	/// <summary>Creates a command whose handler is <paramref name="handler"/>.</summary>
-	public static CommandDescriptor WithHandler(string id, Func<CommandContext, CancellationToken, Task> handler, CommandKind kind = CommandKind.Action) =>
-		CommandDescriptor.CreateWithoutResult(id, kind, handler);
+	public static CommandDescriptor WithHandler(
+		string id,
+		Func<CommandContext, CancellationToken, Task> handler,
+		CommandKind kind = CommandKind.Action
+	) => CommandDescriptor.CreateWithoutResult(id, kind, handler);
 
 	/// <summary>Creates a command that needs <see cref="CountArguments"/>.</summary>
-	public static CommandDescriptor NeedsArguments(string id, string? title = null) =>
-		Decorate(
+	public static CommandDescriptor NeedsArguments(string id, string? title = null)
+	{
+		return Decorate(
 			CommandDescriptor.Create<CountArguments, Done>(id, CommandKind.Action, (arguments, _, _) => Task.FromResult(new Done(arguments.Count))),
 			title,
 			category: null
 		);
+	}
 
 	/// <summary>Creates a command whose arguments all have a default.</summary>
 	public static CommandDescriptor AllDefaults(string id) =>

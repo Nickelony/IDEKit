@@ -1,7 +1,7 @@
 using System.Text.Json;
-using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
+using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
@@ -376,7 +376,7 @@ public sealed class LanguageServerFeatureProviderRestartTests
 		Assert.AreSequenceEqual(
 			[new Uri(openedFilePath).AbsoluteUri, new Uri(requestFilePath).AbsoluteUri],
 			openedUris,
-			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+			SequenceOrder.InAnyOrder
 		);
 
 		int requestOpenIndex = openedUris.IndexOf(new Uri(requestFilePath).AbsoluteUri);
@@ -630,7 +630,7 @@ public sealed class LanguageServerFeatureProviderRestartTests
 		Assert.AreSequenceEqual(
 			[FileUriConversion.FromPath(primaryFilePath), FileUriConversion.FromPath(secondaryFilePath)],
 			reopenedDocumentUris,
-			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+			SequenceOrder.InAnyOrder
 		);
 	}
 

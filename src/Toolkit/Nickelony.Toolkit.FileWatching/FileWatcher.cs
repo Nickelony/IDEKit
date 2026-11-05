@@ -56,8 +56,7 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 	/// </param>
 	/// <param name="logger">The logger instance, or <see langword="null"/> for a no-op logger.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="rootFolderPath"/>, <paramref name="dispatchAsync"/> or <paramref name="watchSpecifications"/>
-	/// is <see langword="null"/>.
+	/// <paramref name="rootFolderPath"/>, <paramref name="dispatchAsync"/> or <paramref name="watchSpecifications"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="watchSpecifications"/> contains no entries,
@@ -71,8 +70,7 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 		LocalPathComparisonPolicy? pathComparison = null,
 		ILogger? logger = null
 	)
-		: this(rootFolderPath, dispatchAsync, watchSpecifications, createFileSystemWatcher: null, onWatcherFailed, pathComparison, logger)
-	{ }
+		: this(rootFolderPath, dispatchAsync, watchSpecifications, createFileSystemWatcher: null, onWatcherFailed, pathComparison, logger) { }
 
 	/// <param name="rootFolderPath">The root folder to watch.</param>
 	/// <param name="dispatchAsync">The callback that forwards coalesced changes to the owner.</param>
@@ -84,15 +82,8 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 		IReadOnlyList<FileWatchSpecification> watchSpecifications,
 		Func<string, FileWatchSpecification, FileSystemWatcher> createFileSystemWatcher
 	)
-		: this(
-			rootFolderPath,
-			dispatchAsync,
-			watchSpecifications,
-			createFileSystemWatcher,
-			onWatcherFailed: null,
-			pathComparison: null,
-			logger: null
-		) { }
+		: this(rootFolderPath, dispatchAsync, watchSpecifications, createFileSystemWatcher, onWatcherFailed: null, pathComparison: null, logger: null)
+	{ }
 
 	private FileWatcher(
 		string rootFolderPath,
@@ -186,11 +177,7 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 		}
 		catch (Exception exception)
 		{
-			_logger.LogDebug(
-				exception,
-				"Failed to validate the root folder for '{RootFolder}' before starting the file watcher.",
-				_rootFolderPath
-			);
+			_logger.LogDebug(exception, "Failed to validate the root folder for '{RootFolder}' before starting the file watcher.", _rootFolderPath);
 
 			Dispose();
 
@@ -321,11 +308,7 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 		Interlocked.Exchange(ref _watcherFailureReported, 0);
 		_dispatcher.ResetFailureCount();
 
-		_logger.LogDebug(
-			"Started file watcher for '{RootFolder}' with {Count} watcher(s).",
-			_rootFolderPath,
-			_nativeWatchers.Count
-		);
+		_logger.LogDebug("Started file watcher for '{RootFolder}' with {Count} watcher(s).", _rootFolderPath, _nativeWatchers.Count);
 	}
 
 	/// <summary>Stops watching and notifies the owner once, after a batch used up its dispatch attempts.</summary>
@@ -416,6 +399,7 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 		// A cancellation failure must not keep disposal from completing.
 		CallbackContainment.TryCancel(
 			_lifetimeCts,
+
 			exception =>
 				_logger.LogDebug(
 					exception,

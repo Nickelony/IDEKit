@@ -1,8 +1,8 @@
+using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Failures;
+using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
 using Nickelony.Toolkit.LocalPaths;
-using Nickelony.CodeKit.Documents;
-using Nickelony.CodeKit.Documents.Views.Coordination;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
 
@@ -70,9 +70,7 @@ public sealed class ViewSynchronizerTests
 		fixture.Register(new FakeDocumentView("conflicted") { HasConflict = true });
 		fixture.Register(new FakeDocumentView("clean"));
 
-		IReadOnlyList<DocumentViewSynchronizationIssue>? issues = await fixture
-			.Synchronizer.GetBlockingIssuesAsync("doc")
-			.ConfigureAwait(false);
+		IReadOnlyList<DocumentViewSynchronizationIssue>? issues = await fixture.Synchronizer.GetBlockingIssuesAsync("doc").ConfigureAwait(false);
 
 		Assert.IsNotNull(issues);
 		Assert.AreSequenceEqual(["conflicted", "edited"], issues.Select(issue => issue.ViewId).Order(StringComparer.Ordinal));
@@ -127,9 +125,7 @@ public sealed class ViewSynchronizerTests
 
 		fixture.Tracker.RecordFailure(view, failure);
 
-		IReadOnlyList<DocumentViewSynchronizationIssue>? blocking = await fixture
-			.Synchronizer.GetBlockingIssuesAsync("doc")
-			.ConfigureAwait(false);
+		IReadOnlyList<DocumentViewSynchronizationIssue>? blocking = await fixture.Synchronizer.GetBlockingIssuesAsync("doc").ConfigureAwait(false);
 
 		Assert.AreSame(failure, blocking?.Single().Failure);
 
@@ -396,9 +392,7 @@ public sealed class ViewSynchronizerTests
 
 		DocumentMutationResult mutation = TestHost.MutationOf(TestHost.Snapshot(version: 7));
 
-		List<DocumentViewSynchronizationIssue> issues = await fixture
-			.Synchronizer.AcknowledgeDocumentViewsAsync(mutation)
-			.ConfigureAwait(false);
+		List<DocumentViewSynchronizationIssue> issues = await fixture.Synchronizer.AcknowledgeDocumentViewsAsync(mutation).ConfigureAwait(false);
 
 		Assert.IsEmpty(issues);
 		Assert.AreSame(mutation, first.LastApplyResult);
@@ -419,9 +413,7 @@ public sealed class ViewSynchronizerTests
 
 		DocumentMutationResult mutation = TestHost.MutationOf(TestHost.Snapshot(version: 5));
 
-		List<DocumentViewSynchronizationIssue> issues = await fixture
-			.Synchronizer.AcknowledgeDocumentViewsAsync(mutation)
-			.ConfigureAwait(false);
+		List<DocumentViewSynchronizationIssue> issues = await fixture.Synchronizer.AcknowledgeDocumentViewsAsync(mutation).ConfigureAwait(false);
 
 		Assert.IsEmpty(issues);
 		Assert.IsNull(ahead.LastApplyResult);
@@ -436,9 +428,7 @@ public sealed class ViewSynchronizerTests
 		var fixture = new TestHost();
 		var failure = new DocumentOperationFailure("code", "The view could not adopt the state.");
 
-		FakeDocumentView view = fixture.Register(
-			new FakeDocumentView("a") { ApplyResult = new(DocumentViewApplyOutcome.Failed, failure) }
-		);
+		FakeDocumentView view = fixture.Register(new FakeDocumentView("a") { ApplyResult = new(DocumentViewApplyOutcome.Failed, failure) });
 
 		List<DocumentViewSynchronizationIssue> issues = await fixture
 			.Synchronizer.AcknowledgeDocumentViewsAsync(TestHost.MutationOf(TestHost.Snapshot(version: 2)))
@@ -488,9 +478,7 @@ public sealed class ViewSynchronizerTests
 
 		DocumentSnapshot renamed = TestHost.Snapshot("new", version: 2, key);
 
-		DocumentViewSynchronizationResult result = await fixture
-			.Synchronizer.SynchronizeIdentitiesAsync("old", key, renamed)
-			.ConfigureAwait(false);
+		DocumentViewSynchronizationResult result = await fixture.Synchronizer.SynchronizeIdentitiesAsync("old", key, renamed).ConfigureAwait(false);
 
 		Assert.AreSame(DocumentViewSynchronizationResult.Synchronized, result);
 		Assert.AreEqual("new", fixture.Tracker.GetDocumentId(first));
@@ -634,11 +622,7 @@ public sealed class ViewSynchronizerTests
 
 		fixture.Documents.Snapshots["new"] = TestHost.Snapshot("new", version: 9, key: new DocumentKey(Guid.NewGuid()));
 
-		fixture.Synchronizer.AcknowledgeIdentity(
-			view,
-			new DocumentViewIdentityChange(key, "old", TestHost.Snapshot("new", version: 2, key)),
-			issues
-		);
+		fixture.Synchronizer.AcknowledgeIdentity(view, new DocumentViewIdentityChange(key, "old", TestHost.Snapshot("new", version: 2, key)), issues);
 
 		Assert.IsEmpty(issues);
 		Assert.AreEqual(0, view.RefreshCount);

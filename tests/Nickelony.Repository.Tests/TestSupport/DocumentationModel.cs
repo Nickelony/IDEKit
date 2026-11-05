@@ -466,6 +466,7 @@ internal static partial class DocumentationModel
 	private static IEnumerable<string> Sentences(string text)
 	{
 		string prose = CodeSpan().Replace(text, " code ");
+
 		prose = LinkTarget().Replace(prose, "$1");
 		prose = BareUrl().Replace(prose, " ");
 		prose = SelfClosingTag().Replace(prose, " code ");
@@ -516,6 +517,7 @@ internal static partial class DocumentationModel
 			if (kind == "list item" && ListItem().IsMatch(line))
 			{
 				runs.Add((kind, first, last));
+
 				first = index;
 				last = index;
 			}

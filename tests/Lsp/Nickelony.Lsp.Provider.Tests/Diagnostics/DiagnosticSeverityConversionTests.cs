@@ -17,7 +17,7 @@ public sealed class DiagnosticSeverityConversionTests
 		Assert.AreSequenceEqual(
 			expected: [.. s_pairs.Select(pair => pair.Protocol)],
 			actual: Enum.GetValues<Protocol.DiagnosticSeverity>(),
-			order: Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder,
+			order: SequenceOrder.InAnyOrder,
 			message: "A protocol member without a row is unmapped."
 		);
 
@@ -25,7 +25,7 @@ public sealed class DiagnosticSeverityConversionTests
 		Assert.AreSequenceEqual(
 			expected: [.. s_pairs.Select(pair => pair.Model), DiagnosticSeverity.None],
 			actual: Enum.GetValues<DiagnosticSeverity>(),
-			order: Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder,
+			order: SequenceOrder.InAnyOrder,
 			message: "A model member without a row is never produced."
 		);
 

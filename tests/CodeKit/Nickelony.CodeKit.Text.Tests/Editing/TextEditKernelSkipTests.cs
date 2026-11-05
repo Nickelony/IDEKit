@@ -54,7 +54,10 @@ public sealed class TextEditKernelSkipTests
 	{
 		// The range is validated before the no-op check, so an out-of-range no-op is reported instead of
 		// being silently ignored.
-		LenientTextEditPreparation result = TextEditKernel.PrepareSkippingInvalidEntries(new StringTextSnapshot("abc"), [CreateEdit(4, 0, string.Empty)]);
+		LenientTextEditPreparation result = TextEditKernel.PrepareSkippingInvalidEntries(
+			new StringTextSnapshot("abc"),
+			[CreateEdit(4, 0, string.Empty)]
+		);
 
 		Assert.IsEmpty(result.Edits.Operations);
 		Assert.AreEqual(TextEditPreparationIssueKind.RangeOutOfBounds, result.SkippedIssues[0].Kind);
@@ -157,7 +160,10 @@ public sealed class TextEditKernelSkipTests
 	[TestMethod]
 	public void PrepareSkippingInvalidEntries_EveryEntrySkipped_ReturnsAnEmptyBatch()
 	{
-		LenientTextEditPreparation result = TextEditKernel.PrepareSkippingInvalidEntries(new StringTextSnapshot("abc"), [default, CreateEdit(50, 1, "X")]);
+		LenientTextEditPreparation result = TextEditKernel.PrepareSkippingInvalidEntries(
+			new StringTextSnapshot("abc"),
+			[default, CreateEdit(50, 1, "X")]
+		);
 
 		Assert.IsEmpty(result.Edits.Operations);
 		Assert.IsTrue(result.HasSkippedEntries);

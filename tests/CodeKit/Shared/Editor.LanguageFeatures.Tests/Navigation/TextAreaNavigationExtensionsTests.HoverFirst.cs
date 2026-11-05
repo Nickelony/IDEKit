@@ -10,13 +10,13 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 #else
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Navigation;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 public sealed partial class TextAreaNavigationExtensionsTests
 {
@@ -258,6 +258,7 @@ public sealed partial class TextAreaNavigationExtensionsTests
 				{
 					hoverResolved.TrySetResult();
 					await hoverGate.Task.ConfigureAwait(false);
+
 					return CreateHoverInfo();
 				},
 

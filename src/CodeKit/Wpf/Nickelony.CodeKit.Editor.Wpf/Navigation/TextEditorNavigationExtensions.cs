@@ -17,9 +17,9 @@ public static partial class TextEditorNavigationExtensions
 	/// <exception cref="ArgumentNullException"><paramref name="textEditor"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The pointer position is only meaningful while the pointer is over the editor, so a call from another context (a command run
-	/// while the pointer is elsewhere) leaves the caret unchanged instead of moving it to a stale location. While the pointer rests over the
-	/// text view the check passes, so a command-driven call moves the caret to the pointer. The Avalonia binding applies the same bounds to the
-	/// pointer event that it takes.
+	/// while the pointer is elsewhere) leaves the caret unchanged instead of moving it to a stale location. While the pointer rests over the text
+	/// view the check passes, so a command-driven call moves the caret to the pointer. The Avalonia binding applies the same bounds to the pointer
+	/// event that it takes.
 	/// </remarks>
 	public static bool TryMoveCaretToMousePosition(this TextEditor textEditor)
 	{

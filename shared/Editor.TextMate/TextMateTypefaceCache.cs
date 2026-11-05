@@ -22,8 +22,8 @@ namespace Nickelony.CodeKit.TextMate.Wpf;
 /// while painting one view are few, because the resolver shares one instance per resolved scope sequence. The key is the derived
 /// typeface's actual inputs - the bold and italic flags and the base typeface - so two styles that differ only in foreground or decorations
 /// share one entry. The cache is cleared when it reaches its entry limit, because a derived typeface is cheap to rebuild and the limit is small,
-/// so choosing the entries to keep would cost more than a refill.
-/// The cache is UI-thread confined and not thread-safe; create and use it on the thread that paints.
+/// so choosing the entries to keep would cost more than a refill. The cache is UI-thread confined and not thread-safe; create and use
+/// it on the thread that paints.
 /// </remarks>
 internal sealed class TextMateTypefaceCache
 {

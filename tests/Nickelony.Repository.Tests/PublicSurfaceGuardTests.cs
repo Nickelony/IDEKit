@@ -84,8 +84,9 @@ public sealed partial class PublicSurfaceGuardTests
 
 		// A test project that references a library, directly or through other projects, tests the types of that library that it names.
 		ProjectFile[] testProjects = [.. RepositoryModel.Projects.Where(project => project.IsTestProject)];
-		var testUses = testProjects.ToDictionary(project => project.Name, ReadUse, StringComparer.Ordinal);
-		var testReaches = testProjects.ToDictionary(project => project.Name, Reach, StringComparer.Ordinal);
+
+		Dictionary<string, ProjectUse> testUses = testProjects.ToDictionary(project => project.Name, ReadUse, StringComparer.Ordinal);
+		Dictionary<string, HashSet<string>> testReaches = testProjects.ToDictionary(project => project.Name, Reach, StringComparer.Ordinal);
 
 		foreach (ProjectFile library in RepositoryModel.SourceProjects)
 		{
@@ -204,7 +205,10 @@ public sealed partial class PublicSurfaceGuardTests
 
 		Assert.IsGreaterThan(0, scenarios, "No unconsumed type carries a scenario reason, so the guard checks nothing.");
 
-		Assert.IsEmpty(violations, "Scenario reasons without a page that names the type:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
+		Assert.IsEmpty(
+			violations,
+			"Scenario reasons without a page that names the type:" + Environment.NewLine + string.Join(Environment.NewLine, violations)
+		);
 	}
 
 	private static string Short(string project) => project["Nickelony.".Length..];
@@ -394,8 +398,9 @@ public sealed partial class PublicSurfaceGuardTests
 	private sealed record ProjectUse(List<FileUse> Files, HashSet<string> Imports)
 	{
 		/// <summary>
-		/// Reports whether a file of the project, without declaring the type, names it through a namespace that it sees, qualifies it with the
-		/// part of its namespace below an enclosing namespace of the file, or calls one of the extension methods that it holds as a member of an expression.
+		/// Reports whether a file of the project, without declaring the type, names it through a namespace that it sees, qualifies it with the part
+		/// of its namespace below an enclosing namespace of the file, or calls one of the extension methods that it holds as a member
+		/// of an expression.
 		/// </summary>
 		/// <remarks>
 		/// The extension match is by method name, so a call of another method of the same name counts as a use.

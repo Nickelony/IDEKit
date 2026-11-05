@@ -1,5 +1,5 @@
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 
@@ -7,8 +7,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 /// <typeparam name="TItem">The item data type.</typeparam>
 /// <remarks>
 /// The name and kind selectors are required; the remaining selectors are optional and a <see langword="null"/> one is treated as absent.
-/// The builder rejects hooks whose required selector is <see langword="null"/>. A selector added later is an optional init-only property, never a
-/// <see langword="required"/> one, so an initializer compiled against these hooks still builds.
+/// The builder rejects hooks whose required selector is <see langword="null"/>. A selector added later is an optional init-only property,
+/// never a <see langword="required"/> one, so an initializer compiled against these hooks still builds.
 /// </remarks>
 public sealed class DocumentSymbolOutlineHooks<TItem>
 {

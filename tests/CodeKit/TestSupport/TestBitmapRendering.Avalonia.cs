@@ -32,6 +32,7 @@ internal static class TestBitmapRendering
 
 		var bitmap = new RenderTargetBitmap(new PixelSize(width, height), new Vector(96.0, 96.0));
 		bitmap.Render(element);
+
 		return bitmap;
 	}
 

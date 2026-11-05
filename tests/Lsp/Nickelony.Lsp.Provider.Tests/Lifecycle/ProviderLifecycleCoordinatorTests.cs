@@ -97,7 +97,8 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 		internal List<IReadOnlyList<MirroredDocumentSnapshot>> ReopenCalls { get; } = [];
 
 		/// <summary>What the reopen delegate returns: <see langword="null"/> when every document was processed.</summary>
-		internal Func<IReadOnlyList<MirroredDocumentSnapshot>, IReadOnlyList<MirroredDocumentSnapshot>?> ReopenResult { get; set; } = static _ => null;
+		internal Func<IReadOnlyList<MirroredDocumentSnapshot>, IReadOnlyList<MirroredDocumentSnapshot>?> ReopenResult { get; set; } =
+			static _ => null;
 
 		internal int CapabilitiesChangedCount => Volatile.Read(ref _capabilitiesChangedCount);
 

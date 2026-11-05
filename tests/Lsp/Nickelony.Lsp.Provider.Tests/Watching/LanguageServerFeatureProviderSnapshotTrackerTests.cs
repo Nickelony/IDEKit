@@ -20,6 +20,7 @@ public sealed class LanguageServerFeatureProviderSnapshotTrackerTests
 		{
 			var watchers = new RecordingFileWatcherFactory { RealWatcherSpecifications = TestProviders.WatchSpecifications };
 			var trackerFactory = new RecordingSnapshotTrackerFactory();
+
 			using var client = new FakeLanguageServerClient { IsReady = false };
 
 			using LanguageServerFeatureProvider provider = TestProviders.Create(

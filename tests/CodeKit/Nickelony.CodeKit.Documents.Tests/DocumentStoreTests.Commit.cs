@@ -1,8 +1,8 @@
 using System.Text;
-using Nickelony.CodeKit.Documents.Failures;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Tests;
@@ -23,11 +23,7 @@ public sealed partial class DocumentStoreTests
 		);
 
 		DocumentCommitResult staleInstance = await store.CommitAsync(
-			new DocumentCommitRequest(
-				new(new DocumentKey(Guid.NewGuid()), initial.DocumentId, initial.Version),
-				initial.OnDiskStamp
-			),
-
+			new DocumentCommitRequest(new(new DocumentKey(Guid.NewGuid()), initial.DocumentId, initial.Version), initial.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
@@ -42,10 +38,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	[DataRow(FileReplacementOutcome.Canceled, DocumentCommitOutcome.Canceled, DisplayName = "Canceled")]
 	[DataRow(FileReplacementOutcome.DestinationExists, DocumentCommitOutcome.WriteFailed, DisplayName = "DestinationExists")]
-	public async Task Commit_ReplacementOutcomes_MapToCommitOutcomes(
-		FileReplacementOutcome replacementOutcome,
-		DocumentCommitOutcome expectedOutcome
-	)
+	public async Task Commit_ReplacementOutcomes_MapToCommitOutcomes(FileReplacementOutcome replacementOutcome, DocumentCommitOutcome expectedOutcome)
 	{
 		var fileSystem = new FakeFileSystem("original", s_defaultFormat) { ReplacementOutcome = replacementOutcome };
 		await using var store = new DocumentStore(fileSystem);
@@ -215,9 +208,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentSnapshot dirty = store
-			.Replace(
-				new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "changed", initial.FileFormat)
-			)
+			.Replace(new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "changed", initial.FileFormat))
 			.Snapshot!;
 
 		// The replacement reports success without the resulting stamp, so the store re-captures it
@@ -247,9 +238,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentSnapshot dirty = store
-			.Replace(
-				new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "changed", initial.FileFormat)
-			)
+			.Replace(new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "changed", initial.FileFormat))
 			.Snapshot!;
 
 		// The replacement completed without reporting its stamp and the re-capture fails, so the final
@@ -410,10 +399,7 @@ public sealed partial class DocumentStoreTests
 
 		// The conditional replacement validates the expected stamp, so the conflict surfaces from
 		// the write result.
-		fileSystem.ReplacementResult = new FileReplacementResult(
-			FileReplacementOutcome.ExternalFileConflict,
-			fileSystem.CurrentStamp
-		);
+		fileSystem.ReplacementResult = new FileReplacementResult(FileReplacementOutcome.ExternalFileConflict, fileSystem.CurrentStamp);
 
 		DocumentCommitResult result = await store.CommitAsync(CreateCommitRequest(changedSnapshot), TestContext.CancellationToken);
 

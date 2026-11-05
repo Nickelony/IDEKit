@@ -71,21 +71,28 @@ public sealed class CompletionPriorityRankerTests
 	}
 
 	[TestMethod]
-	public void GetRanks_ForNoPayloads_ReturnsNoRanks()
-	{
-		Assert.IsEmpty(CompletionPriorityRanker.GetRanks([]));
-	}
+	public void GetRanks_ForNoPayloads_ReturnsNoRanks() => Assert.IsEmpty(CompletionPriorityRanker.GetRanks([]));
 
 	[TestMethod]
 	public void GetPriority_FallsAsTheRankGrows()
 	{
-		Assert.IsGreaterThan(CompletionPriorityRanker.GetPriority(1, isPreselected: false), CompletionPriorityRanker.GetPriority(0, isPreselected: false));
-		Assert.IsGreaterThan(CompletionPriorityRanker.GetPriority(5000, isPreselected: false), CompletionPriorityRanker.GetPriority(4999, isPreselected: false));
+		Assert.IsGreaterThan(
+			CompletionPriorityRanker.GetPriority(1, isPreselected: false),
+			CompletionPriorityRanker.GetPriority(0, isPreselected: false)
+		);
+
+		Assert.IsGreaterThan(
+			CompletionPriorityRanker.GetPriority(5000, isPreselected: false),
+			CompletionPriorityRanker.GetPriority(4999, isPreselected: false)
+		);
 	}
 
 	[TestMethod]
 	public void GetPriority_ForAPreselectedItem_OutranksEveryRankedItem()
 	{
-		Assert.IsGreaterThan(CompletionPriorityRanker.GetPriority(0, isPreselected: false), CompletionPriorityRanker.GetPriority(50_000, isPreselected: true));
+		Assert.IsGreaterThan(
+			CompletionPriorityRanker.GetPriority(0, isPreselected: false),
+			CompletionPriorityRanker.GetPriority(50_000, isPreselected: true)
+		);
 	}
 }

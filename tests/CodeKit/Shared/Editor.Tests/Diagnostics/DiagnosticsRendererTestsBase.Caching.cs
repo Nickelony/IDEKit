@@ -7,8 +7,8 @@ using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
-using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Diagnostics;
 using Pen = Avalonia.Media.IPen;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
@@ -22,13 +22,13 @@ using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Diagnostics;
-using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Diagnostics;
 using Pen = System.Windows.Media.Pen;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 // The cached underline geometry: each scenario moves one input of the cache key and leaves the others as they were.
 public abstract partial class DiagnosticsRendererTestsBase

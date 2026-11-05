@@ -67,9 +67,7 @@ public sealed class StoreTeardownTests
 
 		Assert.IsFalse(stop.IsCompleted);
 
-		host.Locked(tracker =>
-			tracker.CompleteOpenReservation("doc", reservation, new DocumentOpenResult(DocumentOpenOutcome.Canceled, null))
-		);
+		host.Locked(tracker => tracker.CompleteOpenReservation("doc", reservation, new DocumentOpenResult(DocumentOpenOutcome.Canceled, null)));
 
 		await stop.ConfigureAwait(false);
 	}

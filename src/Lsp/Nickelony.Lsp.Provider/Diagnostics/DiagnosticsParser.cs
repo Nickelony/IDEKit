@@ -1,9 +1,9 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
+using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.CodeKit.Text.Validation;
-using Nickelony.CodeKit.Text;
-using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 
 namespace Nickelony.Lsp.Provider;
 
@@ -59,7 +59,11 @@ internal static class DiagnosticsParser
 		return true;
 	}
 
-	private static List<DiagnosticEntry> BuildEntries(string content, IReadOnlyList<Protocol.DiagnosticPayload> payloads, DiagnosticMappingPolicy policy)
+	private static List<DiagnosticEntry> BuildEntries(
+		string content,
+		IReadOnlyList<Protocol.DiagnosticPayload> payloads,
+		DiagnosticMappingPolicy policy
+	)
 	{
 		var lineMap = TextLineMap.Build(content);
 

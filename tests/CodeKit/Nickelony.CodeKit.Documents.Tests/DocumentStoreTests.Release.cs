@@ -332,13 +332,11 @@ public sealed partial class DocumentStoreTests
 
 		await OpenSnapshotAsync(store, TestPath("b", "two.lua"));
 		await OpenSnapshotAsync(store, TestPath("a", "one.lua"));
+
 		DocumentSnapshot released = await OpenSnapshotAsync(store, TestPath("c", "three.lua"));
 
 		store.Release(ReleaseOf(released));
 
-		Assert.AreSequenceEqual(
-			[TestPath("a", "one.lua"), TestPath("b", "two.lua")],
-			store.GetSnapshots().Select(snapshot => snapshot.DocumentId)
-		);
+		Assert.AreSequenceEqual([TestPath("a", "one.lua"), TestPath("b", "two.lua")], store.GetSnapshots().Select(snapshot => snapshot.DocumentId));
 	}
 }

@@ -6,10 +6,10 @@ namespace Nickelony.Samples;
 /// <summary>Remembers the open tabs of the sample folder in the state of the folder, and opens them again when the sample starts.</summary>
 /// <remarks>
 /// <para>
-/// <see cref="RestoreAsync"/> opens the tabs that the state file lists and that still exist, in their order, and activates the remembered one.
-/// After <see cref="Start"/>, each change of the tabs writes the state again, and the writes follow the order of the changes. A state file that
-/// cannot be read, that has a version this sample does not know, or that lists no tabs or a blank tab, is left as it is and never written over,
-/// because a newer version of the sample or a hand edit may have written it.
+/// <see cref="RestoreAsync"/> opens the tabs that the state file lists and that still exist,
+/// in their order, and activates the remembered one. After <see cref="Start"/>, each change of the tabs writes the state again, and the writes follow
+/// the order of the changes. A state file that cannot be read, that has a version this sample does not know, or that lists no tabs or a blank tab,
+/// is left as it is and never written over, because a newer version of the sample or a hand edit may have written it.
 /// </para>
 /// <para>
 /// Every member runs on the UI thread, which the tabs require.
@@ -22,6 +22,7 @@ internal sealed class SampleTabsPersister
 	private readonly SampleStatusBar _statusBar;
 
 	private Task _pending = Task.CompletedTask;
+
 	private bool _mayWrite = true;
 	private bool _isStarted;
 
@@ -37,8 +38,8 @@ internal sealed class SampleTabsPersister
 
 	/// <summary>Opens the tabs that the state file lists and that still exist, and activates the remembered one.</summary>
 	/// <returns>
-	/// <see langword="true"/> when the folder remembered its tabs, even an empty list of them; <see langword="false"/> when it has no state file or
-	/// the state file could not be used, so the caller opens the starting tabs.
+	/// <see langword="true"/> when the folder remembered its tabs, even an empty list of them; <see langword="false"/> when it has no state file
+	/// or the state file could not be used, so the caller opens the starting tabs.
 	/// </returns>
 	internal async Task<bool> RestoreAsync()
 	{
@@ -78,6 +79,7 @@ internal sealed class SampleTabsPersister
 			return;
 
 		_isStarted = true;
+
 		_tabs.TabsChanged += HandleTabsChanged;
 		_tabs.ActivePaneChanged += HandleTabsChanged;
 	}
@@ -88,6 +90,7 @@ internal sealed class SampleTabsPersister
 		Save();
 
 		_isStarted = false;
+
 		_tabs.TabsChanged -= HandleTabsChanged;
 		_tabs.ActivePaneChanged -= HandleTabsChanged;
 
@@ -152,7 +155,8 @@ internal sealed class SampleTabsPersister
 			}
 		}
 
-		SamplePane? active = state.Active is not null && _files.State.TryGetFilePath(state.Active, out string activePath) ? _tabs.Panes.Find(activePath) : null;
+		SamplePane? active =
+			state.Active is not null && _files.State.TryGetFilePath(state.Active, out string activePath) ? _tabs.Panes.Find(activePath) : null;
 
 		_tabs.ActivePane = active ?? (_tabs.Panes.Count > 0 ? _tabs.Panes[0] : null);
 	}

@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Nickelony.CodeKit.Text.Tests;
 
 [TestClass]
@@ -172,9 +174,10 @@ public sealed class LineDifferTests
 		string[] baseline = new string[lineCount];
 
 		for (int index = 0; index < lineCount; index++)
-			baseline[index] = (index % 512).ToString();
+			baseline[index] = (index % 512).ToString(CultureInfo.InvariantCulture);
 
 		string[] current = (string[])baseline.Clone();
+
 		current[100_000] = "changed one";
 		current[500_000] = "changed two";
 

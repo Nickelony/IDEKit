@@ -46,7 +46,8 @@ internal sealed class MirroredDocumentTracker
 	/// <exception cref="ArgumentException">
 	/// <paramref name="filePath"/> is empty or whitespace-only, or the path is invalid on the current platform.
 	/// </exception>
-	internal MirroredDocumentSnapshot? GetDocumentSnapshot(string filePath) => WithTrackedDocument(filePath, static state => state.CreateSnapshot(), default);
+	internal MirroredDocumentSnapshot? GetDocumentSnapshot(string filePath) =>
+		WithTrackedDocument(filePath, static state => state.CreateSnapshot(), default);
 
 	/// <summary>Returns the id that the provider's events carry for a document.</summary>
 	/// <param name="filePath">The local file path of the document.</param>
@@ -68,8 +69,8 @@ internal sealed class MirroredDocumentTracker
 	/// <paramref name="filePath"/> is empty or whitespace-only, or the path is invalid on the current platform.
 	/// </exception>
 	/// <remarks>
-	/// A content comparison does not need the path, URI, and version a <see cref="MirroredDocumentSnapshot"/> carries, so this predicate avoids the snapshot
-	/// allocation a content-only check would otherwise pay on the completion-resolve hot path.
+	/// A content comparison does not need the path, URI, and version a <see cref="MirroredDocumentSnapshot"/> carries, so this predicate avoids
+	/// the snapshot allocation a content-only check would otherwise pay on the completion-resolve hot path.
 	/// </remarks>
 	internal bool TryGetContent(string filePath, out string? content)
 	{

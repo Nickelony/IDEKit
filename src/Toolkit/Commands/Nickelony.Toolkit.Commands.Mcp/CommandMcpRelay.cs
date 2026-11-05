@@ -2,11 +2,15 @@ using System.IO.Pipes;
 
 namespace Nickelony.Toolkit.Commands.Mcp;
 
-/// <summary>Connects the standard input and output of a process to the agent bridge of a running application, so an agent that starts the process talks to the application.</summary>
+/// <summary>
+/// Connects the standard input and output of a process to the agent bridge of a running application, so an agent that starts the process talks
+/// to the application.
+/// </summary>
 /// <remarks>
-/// An agent starts an MCP server as a process and speaks to it over standard input and output, and a running desktop application cannot be started
-/// that way. The host's own executable bridges the gap: its entry point calls <see cref="RunAsync(string, CancellationToken)"/> before it creates any
-/// window when it is started with a flag, such as <c>--mcp-relay</c>, and the agent's configuration names the executable and the flag.
+/// An agent starts an MCP server as a process and speaks to it over standard input and output, and a running desktop application
+/// cannot be started that way. The host's own executable bridges the gap: its entry point calls <see cref="RunAsync(string, CancellationToken)"/>
+/// before it creates any window when it is started with a flag, such as <c>--mcp-relay</c>, and the agent's configuration names the executable
+/// and the flag.
 /// </remarks>
 public static class CommandMcpRelay
 {
@@ -20,8 +24,10 @@ public static class CommandMcpRelay
 	/// <returns>
 	/// <c>0</c> when the agent closed its input or the token was canceled; otherwise, <c>1</c> after a sentence on standard error that says why.
 	/// </returns>
-	/// <remarks>The relay waits a few seconds for the application to listen, and it writes nothing to standard output except what the application sends.</remarks>
 	/// <exception cref="ArgumentException"><paramref name="name"/> is <see langword="null"/>, empty, too long or holds another character.</exception>
+	/// <remarks>
+	/// The relay waits a few seconds for the application to listen, and it writes nothing to standard output except what the application sends.
+	/// </remarks>
 	public static async Task<int> RunAsync(string name, CancellationToken cancellationToken = default)
 	{
 		CommandMcpPipe.ValidateName(name, nameof(name));
@@ -29,7 +35,7 @@ public static class CommandMcpRelay
 		using Stream input = Console.OpenStandardInput();
 		using Stream output = Console.OpenStandardOutput();
 
-		return await RunAsync(name, input, output, Console.Error, s_connectTimeout, cancellationToken).ConfigureAwait(false);
+		return await RunAsync(name, input, output, error: Console.Error, connectTimeout: s_connectTimeout, cancellationToken).ConfigureAwait(false);
 	}
 
 	internal static async Task<int> RunAsync(
@@ -54,19 +60,24 @@ public static class CommandMcpRelay
 		catch (TimeoutException)
 		{
 			await error
-				.WriteLineAsync($"Cannot reach the agent bridge '{name}'. The application is not running, its agent bridge is off, or every connection is in use.")
+				.WriteLineAsync(
+					$"Cannot reach the agent bridge '{name}'. The application is not running, its agent bridge is off, or every connection is in use."
+				)
 				.ConfigureAwait(false);
 
 			return 1;
 		}
 		catch (UnauthorizedAccessException)
 		{
-			await error.WriteLineAsync($"Cannot connect to the agent bridge '{name}', because its pipe is not open to the current user.").ConfigureAwait(false);
+			await error
+				.WriteLineAsync($"Cannot connect to the agent bridge '{name}', because its pipe is not open to the current user.")
+				.ConfigureAwait(false);
 
 			return 1;
 		}
 
 		using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+
 		Task toApplication = CopyAsync(input, pipe, stop.Token);
 		Task toAgent = CopyAsync(pipe, output, stop.Token);
 

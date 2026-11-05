@@ -32,6 +32,7 @@ public sealed class SnippetConstructScannerTests
 		const string snippet = "${1:${2:x}y}";
 
 		var innerFirst = new SnippetConstructScanner(snippet);
+
 		int inner = innerFirst.FindEnd(6, snippet.Length, out _);
 		int outer = innerFirst.FindEnd(2, snippet.Length, out _);
 
@@ -103,7 +104,6 @@ public sealed class SnippetConstructScannerTests
 	public void FindEnd_ATerminatedChoice_IsSkippedAsAUnitWhoseBracesDoNotClose()
 	{
 		const string snippet = "${1:${2|a}b|}}";
-
 		Assert.AreEqual(13, new SnippetConstructScanner(snippet).FindEnd(2, snippet.Length, out _));
 	}
 
@@ -111,7 +111,6 @@ public sealed class SnippetConstructScannerTests
 	public void FindEnd_AnUnterminatedChoice_IsNotAConstructAndConsumesNoBraces()
 	{
 		const string snippet = "${1:${2|a}b}c}";
-
 		Assert.AreEqual(9, new SnippetConstructScanner(snippet).FindEnd(2, snippet.Length, out _));
 	}
 

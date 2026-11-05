@@ -1,6 +1,6 @@
-using Nickelony.CodeKit.Text.Validation;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
+using Nickelony.CodeKit.Text.Validation;
 
 #if AVALONIAEDIT
 
@@ -76,7 +76,7 @@ public sealed record CompletionPresentationOptions
 		get => _tooltipResolveDelay;
 		init => _tooltipResolveDelay = NumericValidation.NonNegative(value, nameof(TooltipResolveDelay));
 	}
-#endif
+#endif // !AVALONIAEDIT
 
 	/// <summary>
 	/// Whether a character that the selected item declares as a commit character accepts the item while the character is typed;

@@ -6,9 +6,9 @@ namespace Nickelony.CodeKit.Editor.Bookmarks;
 /// <summary>The document of the state file that <see cref="BookmarkWorkspaceStore"/> keeps: the line numbers of every bookmarked document.</summary>
 /// <remarks>
 /// <para>
-/// The file is JSON with a <c>version</c> and a <c>documents</c> object that maps a document key of the workspace to its ascending one-based line
-/// numbers. A missing version, and any version other than the current one, mark a file that another version of the host wrote in a form this one
-/// does not know, and the store reads and writes nothing in it.
+/// The file is JSON with a <c>version</c> and a <c>documents</c> object that maps a document key of the workspace to its ascending
+/// one-based line numbers. A missing version, and any version other than the current one, mark a file that another version of the host wrote
+/// in a form this one does not know, and the store reads and writes nothing in it.
 /// </para>
 /// <para>
 /// The deserialized dictionary compares keys ordinally, so every operation copies it into a dictionary with the comparison of the workspace first.

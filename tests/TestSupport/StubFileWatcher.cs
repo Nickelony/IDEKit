@@ -18,9 +18,8 @@ internal sealed class StubFileWatcher : IFileWatcher
 	public FileWatcherStartResult StartResult { get; set; } = new(FileWatcherStartOutcome.Started, null);
 
 	/// <summary>
-	/// The directory that must exist for <see cref="Start"/>
-	/// to return <see cref="StartResult"/>; while it is missing, the start reports <see cref="FileWatcherStartOutcome.RootFolderMissing"/>,
-	/// as the real watcher does. <see langword="null"/> skips the check.
+	/// The directory that must exist for <see cref="Start"/> to return <see cref="StartResult"/>; while it is missing,
+	/// the start reports <see cref="FileWatcherStartOutcome.RootFolderMissing"/>, as the real watcher does. <see langword="null"/> skips the check.
 	/// </summary>
 	public string? RequiredDirectory { get; set; }
 

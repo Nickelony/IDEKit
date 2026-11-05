@@ -33,14 +33,12 @@ public sealed class RequestAttemptRunnerTests
 		bool isRetry = false,
 		RequestSendPolicy policy = RequestSendPolicy.Repeatable,
 		CancellationToken cancellationToken = default
-	) => runner.SendAsync<string>(client, Method, new object(), Generation, isRetry, policy, cancellationToken);
+	) => runner.SendAsync<string>(client, Method, parameters: new object(), connectionGeneration: Generation, isRetry, policy, cancellationToken);
 
 	private static RequestSendPolicy PolicyOf(bool once) => once ? RequestSendPolicy.Once : RequestSendPolicy.Repeatable;
 
-	private static FakeLanguageServerClient ClientThatThrows(Exception exception)
-	{
-		return new FakeLanguageServerClient { ConnectionGeneration = Generation, SendRequestHandler = (_, _, _) => throw exception };
-	}
+	private static FakeLanguageServerClient ClientThatThrows(Exception exception) =>
+		new FakeLanguageServerClient { ConnectionGeneration = Generation, SendRequestHandler = (_, _, _) => throw exception };
 
 	private static Exception CreateFailure(Type failure)
 	{
@@ -100,9 +98,7 @@ public sealed class RequestAttemptRunnerTests
 		};
 
 		await Assert
-			.ThrowsExactlyAsync<OperationCanceledException>(() =>
-				AttemptAsync(CreateRunner(), client, cancellationToken: cancellation.Token)
-			)
+			.ThrowsExactlyAsync<OperationCanceledException>(() => AttemptAsync(CreateRunner(), client, cancellationToken: cancellation.Token))
 			.ConfigureAwait(false);
 	}
 
@@ -111,6 +107,7 @@ public sealed class RequestAttemptRunnerTests
 	{
 		var timeouts = new RequestTimeoutCounter(restartThreshold: 1);
 		var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
 		using var cancellation = new CancellationTokenSource();
 
 		using var client = new FakeLanguageServerClient
@@ -242,7 +239,8 @@ public sealed class RequestAttemptRunnerTests
 
 				using CancellationTokenRegistration registration = token.Register(() => timedOut.TrySetResult());
 
-				await Task.WhenAny(timedOut.Task, Task.Delay(once ? TimeSpan.FromMilliseconds(100) : TestPolling.DefaultTimeout)).ConfigureAwait(false);
+				await Task.WhenAny(timedOut.Task, Task.Delay(once ? TimeSpan.FromMilliseconds(100) : TestPolling.DefaultTimeout, token))
+					.ConfigureAwait(false);
 
 				observedCanceled = token.IsCancellationRequested;
 
@@ -280,7 +278,9 @@ public sealed class RequestAttemptRunnerTests
 		await started.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 		disposal.Signal();
 
-		RequestAttemptResult<string> result = await attempt.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+		RequestAttemptResult<string> result = await attempt
+			.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)
+			.ConfigureAwait(false);
 
 		Assert.AreEqual(RequestAttemptOutcome.Fallback, result.Outcome);
 		Assert.AreEqual(0, timeouts.ConsecutiveTimeouts);
@@ -293,7 +293,7 @@ public sealed class RequestAttemptRunnerTests
 		using var logger = new RecordingLogger();
 		var timeouts = new RequestTimeoutCounter(restartThreshold: 1);
 
-		using var client = ClientThatThrows(new OperationCanceledException());
+		using FakeLanguageServerClient client = ClientThatThrows(new OperationCanceledException());
 
 		RequestAttemptResult<string> result = await AttemptAsync(CreateRunner(timeouts: timeouts, logger: logger), client).ConfigureAwait(false);
 
@@ -329,8 +329,7 @@ public sealed class RequestAttemptRunnerTests
 	[TestMethod]
 	public async Task SendAsync_WhenTheClientIsDisposedWhileTheProviderIsLive_PropagatesTheException()
 	{
-		using var client = ClientThatThrows(new ObjectDisposedException(nameof(FakeLanguageServerClient)));
-
+		using FakeLanguageServerClient client = ClientThatThrows(new ObjectDisposedException(nameof(FakeLanguageServerClient)));
 		await Assert.ThrowsExactlyAsync<ObjectDisposedException>(() => AttemptAsync(CreateRunner(), client)).ConfigureAwait(false);
 	}
 
@@ -364,7 +363,7 @@ public sealed class RequestAttemptRunnerTests
 		using var logger = new RecordingLogger();
 		RequestTimeoutCounter timeouts = CounterWithOneTimeout();
 
-		using var client = ClientThatThrows(new JsonException("The payload is not a response."));
+		using FakeLanguageServerClient client = ClientThatThrows(new JsonException("The payload is not a response."));
 
 		RequestAttemptResult<string> result = await AttemptAsync(CreateRunner(timeouts: timeouts, logger: logger), client).ConfigureAwait(false);
 
@@ -416,7 +415,7 @@ public sealed class RequestAttemptRunnerTests
 		using var logger = new RecordingLogger();
 		RequestTimeoutCounter timeouts = CounterWithOneTimeout();
 
-		using var client = ClientThatThrows(new LanguageServerRequestRejectedException(errorCode, "Rejected.", null));
+		using FakeLanguageServerClient client = ClientThatThrows(new LanguageServerRequestRejectedException(errorCode, "Rejected.", null));
 
 		RequestAttemptResult<string> result = await AttemptAsync(CreateRunner(timeouts: timeouts, logger: logger), client).ConfigureAwait(false);
 
@@ -447,9 +446,10 @@ public sealed class RequestAttemptRunnerTests
 	{
 		RequestTimeoutCounter timeouts = CounterWithOneTimeout();
 
-		using var client = ClientThatThrows(CreateFailure(boundary));
+		using FakeLanguageServerClient client = ClientThatThrows(CreateFailure(boundary));
 
-		RequestAttemptResult<string> result = await AttemptAsync(CreateRunner(timeouts: timeouts), client, isRetry, PolicyOf(once)).ConfigureAwait(false);
+		RequestAttemptResult<string> result = await AttemptAsync(runner: CreateRunner(timeouts: timeouts), client, isRetry, policy: PolicyOf(once))
+			.ConfigureAwait(false);
 
 		Assert.AreEqual(expectedOutcome, result.Outcome.ToString());
 		Assert.IsNull(result.Response);
@@ -462,16 +462,12 @@ public sealed class RequestAttemptRunnerTests
 	[DataRow(false, false, LogLevel.Debug)]
 	[DataRow(true, false, LogLevel.Debug)]
 	[DataRow(false, true, LogLevel.Warning)]
-	public async Task SendAsync_AtAConnectionBoundary_LogsAWarningOnlyForARequestThatIsNotSentAgain(
-		bool isRetry,
-		bool once,
-		LogLevel expectedLevel
-	)
+	public async Task SendAsync_AtAConnectionBoundary_LogsAWarningOnlyForARequestThatIsNotSentAgain(bool isRetry, bool once, LogLevel expectedLevel)
 	{
 		using var logger = new RecordingLogger();
-		using var client = ClientThatThrows(new LanguageServerConnectionUnavailableException());
+		using FakeLanguageServerClient client = ClientThatThrows(new LanguageServerConnectionUnavailableException());
 
-		await AttemptAsync(CreateRunner(logger: logger), client, isRetry, PolicyOf(once)).ConfigureAwait(false);
+		await AttemptAsync(runner: CreateRunner(logger: logger), client, isRetry, policy: PolicyOf(once)).ConfigureAwait(false);
 
 		Assert.AreEqual(expectedLevel, logger.Entries.Single().Level);
 	}

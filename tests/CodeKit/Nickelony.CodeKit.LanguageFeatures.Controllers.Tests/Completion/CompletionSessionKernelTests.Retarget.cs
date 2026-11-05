@@ -1,12 +1,12 @@
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>
-/// Verifies how the kernel carries a decision over to the caret of a later snapshot: onto the grown word, or not at all once the caret left it.
-/// It also verifies the check for a word at the caret that the scheduled word request makes.
+/// Verifies how the kernel carries a decision over to the caret of a later snapshot: onto the grown word,
+/// or not at all once the caret left it. It also verifies the check for a word at the caret that the scheduled word request makes.
 /// </summary>
 public sealed partial class CompletionSessionKernelTests
 {
@@ -31,10 +31,15 @@ public sealed partial class CompletionSessionKernelTests
 	}
 
 	[TestMethod]
-	public void IsCaretInWord_LocatorRangeOutsideTheSnapshot_Throws() =>
+	public void IsCaretInWord_LocatorRangeOutsideTheSnapshot_Throws()
+	{
 		Assert.ThrowsExactly<InvalidOperationException>(() =>
-			new CompletionSessionKernel(wordLocator: (_, _) => new CompletionWordSpan("x", new TextRange(0, 9))).IsCaretInWord(new StringTextSnapshot("x"), 1)
+			new CompletionSessionKernel(wordLocator: (_, _) => new CompletionWordSpan("x", new TextRange(0, 9))).IsCaretInWord(
+				new StringTextSnapshot("x"),
+				1
+			)
 		);
+	}
 
 	[TestMethod]
 	public void TryRetarget_WordGrewByTyping_MovesTheDecisionToTheGrownWord()

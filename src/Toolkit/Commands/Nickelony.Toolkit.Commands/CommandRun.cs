@@ -5,9 +5,9 @@ namespace Nickelony.Toolkit.Commands;
 
 /// <summary>The complete input of one command run: the id of the command and its arguments as JSON.</summary>
 /// <remarks>
-/// The request keeps a detached copy of the arguments, so the caller may dispose the document that the element came from. Two requests are
-/// equal when they print the same text; the
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#the-text-form-and-replay">commands guide</see> owns that form.
+/// The request keeps a detached
+/// copy of the arguments, so the caller may dispose the document that the element came from. Two requests are equal when they print the same text;
+/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#the-text-form-and-replay">commands guide</see> owns that form.
 /// </remarks>
 public sealed record CommandRunRequest
 {
@@ -15,10 +15,12 @@ public sealed record CommandRunRequest
 
 	/// <param name="commandId">The id of the command to run.</param>
 	/// <param name="arguments">
-	/// The arguments as a JSON value, normally an object, or <see langword="null"/> when the caller gives none. A JSON <c>null</c> and an
-	/// undefined element read as none when the command binds, so a command whose every parameter has a default runs without arguments.
+	/// The arguments as a JSON value, normally an object, or <see langword="null"/> when the caller gives none. A JSON <c>null</c> and an undefined
+	/// element read as none when the command binds, so a command whose every parameter has a default runs without arguments.
 	/// </param>
-	/// <exception cref="ArgumentException"><paramref name="commandId"/> is <see langword="null"/>, empty, or holds whitespace or a control character.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="commandId"/> is <see langword="null"/>, empty, or holds whitespace or a control character.
+	/// </exception>
 	public CommandRunRequest(string commandId, JsonElement? arguments = null)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(commandId);
@@ -46,12 +48,17 @@ public sealed record CommandRunRequest
 	/// <summary>The arguments as a JSON value, normally an object, or <see langword="null"/> when the caller gave none.</summary>
 	public JsonElement? Arguments { get; }
 
-	/// <summary>Reads the text form of a request, which a person may have typed: the id, and after whitespace the arguments as one JSON value.</summary>
-	/// <returns><see langword="true"/> when the text is a request; otherwise, <see langword="false"/>, and <paramref name="error"/> holds a sentence that a caller can show.</returns>
+	/// <summary>
+	/// Reads the text form of a request, which a person may have typed: the id, and after whitespace the arguments as one JSON value.
+	/// </summary>
+	/// <returns>
+	/// <see langword="true"/> when the text is a request; otherwise, <see langword="false"/>, and <paramref name="error"/> holds a sentence
+	/// that a caller can show.
+	/// </returns>
 	/// <remarks>
-	/// The method never throws for text. The
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#the-text-form-and-replay">commands guide</see> lists what it
-	/// refuses.
+	/// The method never throws for text.
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#the-text-form-and-replay">commands guide</see> lists
+	/// what it refuses.
 	/// </remarks>
 	public static bool TryParse(string? text, [NotNullWhen(true)] out CommandRunRequest? request, [NotNullWhen(false)] out string? error)
 	{
@@ -72,10 +79,12 @@ public sealed record CommandRunRequest
 	/// <summary>Determines whether another request prints the same text.</summary>
 	/// <param name="other">The request to compare with.</param>
 	/// <returns><see langword="true"/> when the ids are equal and the arguments print the same; otherwise, <see langword="false"/>.</returns>
-	public bool Equals(CommandRunRequest? other) =>
-		other is not null
-		&& string.Equals(CommandId, other.CommandId, StringComparison.Ordinal)
-		&& string.Equals(_argumentsText, other._argumentsText, StringComparison.Ordinal);
+	public bool Equals(CommandRunRequest? other)
+	{
+		return other is not null
+			&& string.Equals(CommandId, other.CommandId, StringComparison.Ordinal)
+			&& string.Equals(_argumentsText, other._argumentsText, StringComparison.Ordinal);
+	}
 
 	/// <summary>Returns a hash code that agrees with <see cref="Equals(CommandRunRequest?)"/>.</summary>
 	/// <returns>The hash code.</returns>
@@ -87,7 +96,9 @@ public sealed record CommandRunRequest
 	/// <param name="arguments">The arguments to serialize.</param>
 	/// <returns>The request.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="arguments"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException"><paramref name="commandId"/> is <see langword="null"/>, empty, or holds whitespace or a control character.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="commandId"/> is <see langword="null"/>, empty, or holds whitespace or a control character.
+	/// </exception>
 	public static CommandRunRequest Create<TArguments>(string commandId, TArguments arguments)
 	{
 		if (arguments is null)
@@ -110,15 +121,17 @@ public enum CommandRunOutcome
 	Canceled = 2,
 
 	/// <summary>
-	/// The command cannot run now, and <see cref="CommandRunResult.Message"/> says why in words the caller can act on. The handler either did not
-	/// start or asked for this outcome.
+	/// The command cannot run now, and <see cref="CommandRunResult.Message"/> says why in words the caller
+	/// can act on. The handler either did not start or asked for this outcome.
 	/// </summary>
 	Unavailable = 3,
 
 	/// <summary>The catalog holds no command with the requested id.</summary>
 	NotFound = 4,
 
-	/// <summary>The arguments are no valid JSON object for the command, and <see cref="CommandRunResult.Message"/> names the field at fault.</summary>
+	/// <summary>
+	/// The arguments are no valid JSON object for the command, and <see cref="CommandRunResult.Message"/> names the field at fault.
+	/// </summary>
 	InvalidArguments = 5,
 
 	/// <summary>The handler threw, or the run could not serialize its answer or manage its undo step.</summary>
@@ -159,13 +172,18 @@ public sealed class CommandRunResult
 	/// <summary>The reason the run did not complete, or <see langword="null"/> when it completed.</summary>
 	public string? Message { get; }
 
-	/// <summary>The exception that failed the run, the cause given to the <see cref="CommandUnavailableException"/> of an unavailable run, or <see langword="null"/>.</summary>
+	/// <summary>
+	/// The exception that failed the run, the cause given to the <see cref="CommandUnavailableException"/> of an unavailable run,
+	/// or <see langword="null"/>.
+	/// </summary>
 	public Exception? Exception { get; }
 
 	/// <summary>The binary answers the handler attached, such as a viewport capture; empty unless the run completed.</summary>
 	public IReadOnlyList<CommandAttachment> Attachments { get; init; } = [];
 
-	/// <summary>Reads the answer into a type with the rules that wrote it: camelCase names, enums as strings, and a member the type lacks is an error.</summary>
+	/// <summary>
+	/// Reads the answer into a type with the rules that wrote it: camelCase names, enums as strings, and a member the type lacks is an error.
+	/// </summary>
 	/// <typeparam name="TValue">The type of the answer, normally the one the handler returns.</typeparam>
 	/// <returns>The answer, or <see langword="default"/> when <see cref="Value"/> is <see langword="null"/> or a JSON <c>null</c>.</returns>
 	/// <exception cref="JsonException">The answer does not match <typeparamref name="TValue"/>.</exception>

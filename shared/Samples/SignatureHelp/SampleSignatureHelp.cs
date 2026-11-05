@@ -14,7 +14,7 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.Popups;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.SignatureHelp;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using PopupContent = System.Windows.FrameworkElement;
-#endif
+#endif // AVALONIAEDIT
 
 namespace Nickelony.Samples;
 

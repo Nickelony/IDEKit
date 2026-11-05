@@ -194,8 +194,14 @@ internal sealed class TrackedDocumentState
 	{
 		lock (_stateSyncRoot)
 		{
-			if (hostVersion is null && string.Equals(_content, content, StringComparison.Ordinal) && _hostVersions.TryGetValue(_version, out long kept))
+			if (
+				hostVersion is null
+				&& string.Equals(_content, content, StringComparison.Ordinal)
+				&& _hostVersions.TryGetValue(_version, out long kept)
+			)
+			{
 				hostVersion = kept;
+			}
 
 			_content = content;
 			_version++;
@@ -214,6 +220,7 @@ internal sealed class TrackedDocumentState
 		lock (_stateSyncRoot)
 		{
 			string previousContent = _content;
+
 			_content = content;
 			_version++;
 
@@ -237,7 +244,9 @@ internal sealed class TrackedDocumentState
 
 	/// <summary>Returns the host's version of the text that a tracked version held.</summary>
 	/// <param name="version">The tracked version, as the server states it.</param>
-	/// <returns>The host's version, or <see langword="null"/> when the host stated none for it or the version is older than the record remembers.</returns>
+	/// <returns>
+	/// The host's version, or <see langword="null"/> when the host stated none for it or the version is older than the record remembers.
+	/// </returns>
 	internal long? GetHostVersion(int version)
 	{
 		lock (_stateSyncRoot)

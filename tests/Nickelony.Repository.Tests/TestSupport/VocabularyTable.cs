@@ -65,12 +65,17 @@ internal static partial class VocabularyTable
 		string[] retiredWords = ReadRetiredWords(lines);
 
 		Assert.IsNotEmpty(prefixes, "The vocabulary table of CONVENTIONS.md holds no test-double word, so the test vocabulary guards check nothing.");
-		Assert.IsNotEmpty(testSuffixes, "The vocabulary table of CONVENTIONS.md holds no test-helper suffix, so the test vocabulary guards check nothing.");
+
+		Assert.IsNotEmpty(
+			testSuffixes,
+			"The vocabulary table of CONVENTIONS.md holds no test-helper suffix, so the test vocabulary guards check nothing."
+		);
+
 		Assert.IsNotEmpty(retiredWords, "CONVENTIONS.md lists no retired word, so the retired-word guards check nothing.");
 
 		return new Vocabulary(
 			RoleWords: [.. roleWords.Distinct(StringComparer.Ordinal)],
-			RetiredWords: retiredWords,
+			retiredWords,
 			TestDoublePrefixes: [.. prefixes],
 			TestSuffixes: [.. testSuffixes]
 		);
@@ -88,12 +93,7 @@ internal static partial class VocabularyTable
 
 		Assert.IsGreaterThanOrEqualTo(0, end, "The retired-words paragraph of CONVENTIONS.md has no sentence that starts 'A type derived'.");
 
-		return
-		[
-			.. Tokens(paragraph[..end])
-				.Where(token => token.All(char.IsLetter))
-				.Distinct(StringComparer.Ordinal),
-		];
+		return [.. Tokens(paragraph[..end]).Where(token => token.All(char.IsLetter)).Distinct(StringComparer.Ordinal)];
 	}
 
 	private static IEnumerable<string> Tokens(string text) => Backticks().Matches(text).Select(match => match.Groups[1].Value);

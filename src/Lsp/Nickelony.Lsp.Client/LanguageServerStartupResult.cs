@@ -2,8 +2,8 @@ namespace Nickelony.Lsp.Client;
 
 /// <summary>Reports how one <see cref="ILanguageServerClient.EnsureStartedAsync"/> call ended.</summary>
 /// <remarks>
-/// The result belongs to the caller that receives it, so concurrent callers never read each other's failure. The factories build only
-/// well-formed results: <see cref="Failure"/> is set only when <see cref="Succeeded"/> is <see langword="false"/>.
+/// The result belongs to the caller that receives it, so concurrent callers never read each other's failure. The factories build
+/// only well-formed results: <see cref="Failure"/> is set only when <see cref="Succeeded"/> is <see langword="false"/>.
 /// </remarks>
 public sealed class LanguageServerStartupResult
 {
@@ -32,7 +32,6 @@ public sealed class LanguageServerStartupResult
 	public static LanguageServerStartupResult Failed(Exception failure)
 	{
 		ArgumentNullException.ThrowIfNull(failure);
-
 		return new LanguageServerStartupResult(succeeded: false, failure);
 	}
 }

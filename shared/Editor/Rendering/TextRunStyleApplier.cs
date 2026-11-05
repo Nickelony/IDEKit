@@ -9,7 +9,7 @@ using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Rendering;
 using FontStyles = System.Windows.FontStyles;
 using FontWeights = System.Windows.FontWeights;
-#endif
+#endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
 
@@ -50,6 +50,7 @@ public static class TextRunStyleApplier
 	public static void Apply(VisualLineElement element, TextRunStyle style)
 	{
 		ArgumentNullException.ThrowIfNull(element);
+
 		VisualLineElementTextRunProperties properties = element.TextRunProperties;
 
 		if (style.Foreground is not null)

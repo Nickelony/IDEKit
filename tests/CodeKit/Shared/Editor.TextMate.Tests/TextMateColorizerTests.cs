@@ -13,7 +13,7 @@ using System.Windows.Threading;
 using FontStyles = System.Windows.FontStyles;
 using FontWeights = System.Windows.FontWeights;
 using static Nickelony.CodeKit.TextMate.Wpf.Tests.TextMateRunStyleTestHelpers;
-#endif
+#endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
 

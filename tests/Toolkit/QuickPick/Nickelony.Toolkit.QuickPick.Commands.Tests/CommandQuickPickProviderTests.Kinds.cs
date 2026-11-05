@@ -10,7 +10,6 @@ public sealed partial class CommandQuickPickProviderTests
 	public async Task GetItemsAsync_ACommandThatNeedsArguments_IsNotListed()
 	{
 		var catalog = new CommandCatalog([TestCommands.Simple("file.save", "Save"), TestCommands.NeedsArguments("rooms.rotate", "Rotate rooms")]);
-
 		Assert.AreSequenceEqual(["file.save"], await KeysAsync(CreateProvider(catalog)));
 	}
 
@@ -18,7 +17,10 @@ public sealed partial class CommandQuickPickProviderTests
 	public async Task GetItemsAsync_APresetOfACommandThatNeedsArguments_IsListedAndItsTargetIsNot()
 	{
 		CommandDescriptor rotate = TestCommands.NeedsArguments("rooms.rotate", "Rotate rooms");
-		CommandDescriptor clockwise = CommandDescriptor.Preset("rooms.rotateClockwise", rotate, new TestCommands.CountArguments(-1)).WithTitle("Rotate clockwise");
+
+		CommandDescriptor clockwise = CommandDescriptor
+			.Preset("rooms.rotateClockwise", rotate, new TestCommands.CountArguments(-1))
+			.WithTitle("Rotate clockwise");
 
 		var catalog = new CommandCatalog([rotate, clockwise]);
 
@@ -29,14 +31,16 @@ public sealed partial class CommandQuickPickProviderTests
 	public async Task GetItemsAsync_ACommandWhoseArgumentsAllHaveADefault_IsListed()
 	{
 		var catalog = new CommandCatalog([TestCommands.AllDefaults("view.margin")]);
-
 		Assert.AreSequenceEqual(["view.margin"], await KeysAsync(CreateProvider(catalog)));
 	}
 
 	[TestMethod]
 	public async Task GetItemsAsync_AQueryCommand_IsNotListedByDefault()
 	{
-		var catalog = new CommandCatalog([TestCommands.Simple("file.save", "Save"), TestCommands.Simple("view.selection", "Selection", kind: CommandKind.Query)]);
+		var catalog = new CommandCatalog([
+			TestCommands.Simple("file.save", "Save"),
+			TestCommands.Simple("view.selection", "Selection", kind: CommandKind.Query),
+		]);
 
 		Assert.AreSequenceEqual(["file.save"], await KeysAsync(CreateProvider(catalog)));
 	}
@@ -44,7 +48,10 @@ public sealed partial class CommandQuickPickProviderTests
 	[TestMethod]
 	public async Task GetItemsAsync_AQueryCommand_IsListedWhenTheOptionAsksForQueries()
 	{
-		var catalog = new CommandCatalog([TestCommands.Simple("file.save", "Save"), TestCommands.Simple("view.selection", "Selection", kind: CommandKind.Query)]);
+		var catalog = new CommandCatalog([
+			TestCommands.Simple("file.save", "Save"),
+			TestCommands.Simple("view.selection", "Selection", kind: CommandKind.Query),
+		]);
 
 		CommandQuickPickProvider provider = CreateProvider(catalog, options: new CommandQuickPickOptions { IncludeQueries = true });
 
@@ -55,7 +62,6 @@ public sealed partial class CommandQuickPickProviderTests
 	public async Task GetItemsAsync_AnInteractiveCommand_IsListedBecauseAPersonIsPresent()
 	{
 		var catalog = new CommandCatalog([TestCommands.Simple("window.settings", "Settings", kind: CommandKind.Interactive)]);
-
 		Assert.AreSequenceEqual(["window.settings"], await KeysAsync(CreateProvider(catalog)));
 	}
 

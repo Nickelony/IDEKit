@@ -16,14 +16,14 @@ public sealed class SignatureHelpTriggerKindConversionTests
 		Assert.AreSequenceEqual(
 			expected: [.. s_pairs.Select(pair => pair.Model)],
 			actual: Enum.GetValues<SignatureHelpTriggerKind>(),
-			order: Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder,
+			order: SequenceOrder.InAnyOrder,
 			message: "A model member without a row is unmapped."
 		);
 
 		Assert.AreSequenceEqual(
 			expected: [.. s_pairs.Select(pair => pair.Protocol)],
 			actual: Enum.GetValues<Protocol.SignatureHelpTriggerKind>(),
-			order: Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder,
+			order: SequenceOrder.InAnyOrder,
 			message: "A protocol member without a row is never produced."
 		);
 

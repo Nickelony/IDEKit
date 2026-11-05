@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Logging;
-using Nickelony.CodeKit.Text.Validation;
 using Nickelony.CodeKit.Markdown;
 using Nickelony.CodeKit.Markdown.Model;
 using Nickelony.CodeKit.Markdown.Planning;
+using Nickelony.CodeKit.Text.Validation;
 #if AVALONIAEDIT
 using Avalonia;
 using Avalonia.Controls;
@@ -18,7 +18,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using EditorControl = ICSharpCode.AvalonEdit.TextEditor;
-#endif
+#endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
 
@@ -206,8 +206,8 @@ internal static partial class MarkdownCodeBlockFactory
 	/// <param name="wrapWidth">The width the text wraps at.</param>
 	/// <returns>The clamp height and the measured text height, in device-independent units.</returns>
 	/// <remarks>
-	/// The text view of an editor that no window shows yet may not follow the editor's font, so it carries that font for the measure and
-	/// reports the line height and the extent of the shown editor. Afterward the text view holds the local font values it held before.
+	/// The text view of an editor that no window shows yet may not follow the editor's font, so it carries that font for the measure and reports
+	/// the line height and the extent of the shown editor. Afterward the text view holds the local font values it held before.
 	/// </remarks>
 	internal static (double MaxVisibleHeight, double MeasuredHeight) MeasureCodeBlock(EditorControl editor, int maxVisibleLines, double wrapWidth)
 	{
@@ -247,7 +247,9 @@ internal static partial class MarkdownCodeBlockFactory
 
 	private static double GetEditorLineHeight(EditorControl editor) => GetEditorLineHeight(editor, editor.TextArea.TextView.DefaultLineHeight);
 
-	/// <summary>Rounds the line height that the text view reports up to a whole number, or measures the editor's font when the view reports none.</summary>
+	/// <summary>
+	/// Rounds the line height that the text view reports up to a whole number, or measures the editor's font when the view reports none.
+	/// </summary>
 	/// <param name="editor">The editor whose font the fallback measures.</param>
 	/// <param name="reportedLineHeight">The default line height of the editor's text view.</param>
 	/// <returns>The height of one text line in device-independent units, at least 1.</returns>

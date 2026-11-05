@@ -21,10 +21,7 @@ internal sealed class SampleOutputLog
 	private bool _isRunning;
 
 	/// <param name="statusBar">Receives the progress of a run.</param>
-	internal SampleOutputLog(SampleStatusBar statusBar)
-	{
-		_statusBar = statusBar;
-	}
+	internal SampleOutputLog(SampleStatusBar statusBar) => _statusBar = statusBar;
 
 	/// <summary>Raised with the text of the tab after a line was added.</summary>
 	internal event EventHandler<OutputChangedEventArgs>? OutputChanged;

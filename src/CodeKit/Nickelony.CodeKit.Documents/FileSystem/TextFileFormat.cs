@@ -5,8 +5,8 @@ namespace Nickelony.CodeKit.Documents.FileSystem;
 
 /// <summary>Describes the encoding, byte-order mark, and line terminator style of a file.</summary>
 /// <remarks>
-/// The store detects the style on read, and the caller supplies it on open defaults and replacements; a text view supplies the style of the text
-/// it publishes. The default value is UTF-8 without a byte-order mark, because the default <see cref="TextEncoding"/> is UTF-8.
+/// The store detects the style on read, and the caller supplies it on open defaults and replacements; a text view supplies the style
+/// of the text it publishes. The default value is UTF-8 without a byte-order mark, because the default <see cref="TextEncoding"/> is UTF-8.
 /// </remarks>
 public readonly record struct TextFileFormat(TextEncoding Encoding, bool HasBom, LineTerminatorStyle LineTerminatorStyle)
 {

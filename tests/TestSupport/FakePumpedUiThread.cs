@@ -9,10 +9,9 @@ namespace Nickelony.Testing;
 /// <remarks>
 /// <para>
 /// This is the one queue-and-clock engine of the pumped test doubles. It exposes the thread as a <see cref="SynchronizationContext"/>
-/// and a <see cref="System.TimeProvider"/> because the quick pick controller takes the context of its creating thread and a time provider, and
-/// its internal dispatcher is built over them; <c>FakePumpedDispatcher</c> in the test support of the language-feature controllers
-/// wraps the same engine as a public <c>IUiDispatcher</c> with priorities, so the two differ
-/// only in the facade a test reaches.
+/// and a <see cref="System.TimeProvider"/> because the quick pick controller takes the context of its creating thread and a time provider,
+/// and its internal dispatcher is built over them; <c>FakePumpedDispatcher</c> in the test support of the language-feature controllers wraps
+/// the same engine as a public <c>IUiDispatcher</c> with priorities, so the two differ only in the facade a test reaches.
 /// </para>
 /// <para>
 /// On the owner thread, <see cref="SynchronizationContext.Send"/> runs the call inline, as the context of a UI toolkit does. From another thread
@@ -69,6 +68,7 @@ internal sealed class FakePumpedUiThread : IDisposable
 		Context = new PumpedSynchronizationContext(this);
 		TimeProvider = new VirtualTimeProvider(this);
 		_installedContext = installSynchronizationContext ? Context : null;
+
 		SynchronizationContext.SetSynchronizationContext(_installedContext);
 	}
 
@@ -255,6 +255,7 @@ internal sealed class FakePumpedUiThread : IDisposable
 
 		var result = new TResult[1];
 		Enqueue(() => result[0] = callback(), SendRank, withCompletion: true).GetAwaiter().GetResult();
+
 		return result[0];
 	}
 

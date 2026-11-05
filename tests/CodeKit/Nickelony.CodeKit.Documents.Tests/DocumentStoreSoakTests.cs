@@ -27,7 +27,11 @@ public sealed class DocumentStoreSoakTests
 	private static readonly TimeSpan s_stepBudget = TimeSpan.FromSeconds(3);
 	private static readonly TimeSpan s_hangBound = TimeSpan.FromSeconds(30);
 
-	private static readonly DocumentOpenOptions s_openOptions = new() { NoBomEncodings = [TextEncoding.Utf8], NewFileFormat = TestSnapshots.FileFormat };
+	private static readonly DocumentOpenOptions s_openOptions = new()
+	{
+		NoBomEncodings = [TextEncoding.Utf8],
+		NewFileFormat = TestSnapshots.FileFormat,
+	};
 
 	public required TestContext TestContext { get; set; }
 
@@ -93,24 +97,23 @@ public sealed class DocumentStoreSoakTests
 			log.Record("Open", opened.Outcome, opened.Failure);
 			log.Observe(opened.Snapshot);
 
-			Expect(
-				log,
-				opened.Outcome == DocumentOpenOutcome.Opened,
-				$"{own.Path} was not opened ({opened.Outcome}), and no other task touches it."
-			);
+			Expect(log, opened.Outcome == DocumentOpenOutcome.Opened, $"{own.Path} was not opened ({opened.Outcome}), and no other task touches it.");
 
 			Expect(log, opened.Snapshot?.Content == (own.Disk ?? string.Empty), $"{own.Path} opened with another content than its file.");
 
 			own.Tracked = true;
 			own.Logical = own.Disk ?? string.Empty;
+
 			return;
 		}
 
 		if (!store.TryGetSnapshot(own.Path, out DocumentSnapshot? snapshot))
 		{
 			log.Violate($"{own.Path} vanished from the store, and no other task touches it.");
+
 			own.Tracked = false;
 			own.Disk = null;
+
 			return;
 		}
 
@@ -166,9 +169,7 @@ public sealed class DocumentStoreSoakTests
 				if (own.Disk is null)
 					break;
 
-				DocumentRenameResult renamed = await store.RenameAsync(
-					new DocumentRenameRequest(identity, snapshot.OnDiskStamp, own.OtherPath)
-				);
+				DocumentRenameResult renamed = await store.RenameAsync(new DocumentRenameRequest(identity, snapshot.OnDiskStamp, own.OtherPath));
 
 				log.Record("Rename", renamed.Outcome, renamed.Failure);
 				log.Observe(renamed.Snapshot);
@@ -185,9 +186,11 @@ public sealed class DocumentStoreSoakTests
 				log.Record("Delete", deleted.Outcome, deleted.Failure);
 				log.Observe(deleted.Snapshot);
 				Expect(log, deleted.Outcome == DocumentDeleteOutcome.Deleted, $"The delete of {own.Path} ended {deleted.Outcome}.");
+
 				own.Tracked = false;
 				own.Disk = null;
 				own.Logical = string.Empty;
+
 				break;
 		}
 	}
@@ -219,6 +222,7 @@ public sealed class DocumentStoreSoakTests
 			log.Record("Open", opened.Outcome, opened.Failure);
 			log.Observe(opened.Snapshot);
 			Remember(remembered, path, opened.Snapshot);
+
 			return;
 		}
 
@@ -254,9 +258,7 @@ public sealed class DocumentStoreSoakTests
 				break;
 
 			case 4:
-				DocumentSaveAsResult savedAs = await store.SaveAsAsync(
-					new DocumentSaveAsRequest(identity, basis.OnDiskStamp, destination)
-				);
+				DocumentSaveAsResult savedAs = await store.SaveAsAsync(new DocumentSaveAsRequest(identity, basis.OnDiskStamp, destination));
 
 				log.Record("SaveAs", savedAs.Outcome, savedAs.Failure);
 				log.Observe(savedAs.Snapshot);
@@ -264,9 +266,7 @@ public sealed class DocumentStoreSoakTests
 				break;
 
 			case 5:
-				DocumentRenameResult renamed = await store.RenameAsync(
-					new DocumentRenameRequest(identity, basis.OnDiskStamp, destination)
-				);
+				DocumentRenameResult renamed = await store.RenameAsync(new DocumentRenameRequest(identity, basis.OnDiskStamp, destination));
 
 				log.Record("Rename", renamed.Outcome, renamed.Failure);
 				log.Observe(renamed.Snapshot);
@@ -300,9 +300,7 @@ public sealed class DocumentStoreSoakTests
 				else
 				{
 					DocumentConflictResolutionMode mode =
-						random.Next(2) == 0
-							? DocumentConflictResolutionMode.ResolveWithDisk
-							: DocumentConflictResolutionMode.ResolveWithLogical;
+						random.Next(2) == 0 ? DocumentConflictResolutionMode.ResolveWithDisk : DocumentConflictResolutionMode.ResolveWithLogical;
 
 					DocumentConflictResolutionResult resolved = await store.ResolveExternalConflictAsync(
 						new DocumentConflictResolutionRequest(identity, basis.OnDiskStamp, mode)

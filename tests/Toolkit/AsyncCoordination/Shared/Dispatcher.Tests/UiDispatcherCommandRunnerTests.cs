@@ -12,8 +12,8 @@ namespace Nickelony.Toolkit.AsyncCoordination.Wpf.Tests;
 #endif
 
 /// <summary>
-/// Runs commands through a <see cref="CommandRunner"/> whose dispatcher is the adapter, on a thread that pumps the dispatcher of the UI toolkit, as
-/// a host with no code editor does to put the handlers of an agent on its UI thread.
+/// Runs commands through a <see cref="CommandRunner"/> whose dispatcher is the adapter, on a thread that pumps the dispatcher of the UI toolkit,
+/// as a host with no code editor does to put the handlers of an agent on its UI thread.
 /// </summary>
 [STATestClass]
 public sealed class UiDispatcherCommandRunnerTests
@@ -30,7 +30,6 @@ public sealed class UiDispatcherCommandRunnerTests
 		Task<CommandRunResult> run = StartOnAnotherThread(() =>
 		{
 			callerThreadId = Environment.CurrentManagedThreadId;
-
 			return runner.RunAsync(new CommandRunRequest("view.reset")).GetAwaiter().GetResult();
 		});
 
@@ -46,6 +45,7 @@ public sealed class UiDispatcherCommandRunnerTests
 	{
 		int pumpThreadId = Environment.CurrentManagedThreadId;
 		int handlerThreadId = 0;
+
 		CommandRunOutcome? outcome = null;
 
 		CommandRunner runner = CreateRunner(() => handlerThreadId = Environment.CurrentManagedThreadId);
@@ -54,7 +54,6 @@ public sealed class UiDispatcherCommandRunnerTests
 		StartOnAnotherThread(() =>
 			{
 				runner.Start(new CommandRunRequest("view.reset"));
-
 				return true;
 			})
 			.GetAwaiter()
@@ -86,10 +85,10 @@ public sealed class UiDispatcherCommandRunnerTests
 		var command = CommandDescriptor.Create(
 			"view.reset",
 			CommandKind.Action,
+
 			(_, _) =>
 			{
 				onHandler();
-
 				return Task.FromResult(1);
 			}
 		);

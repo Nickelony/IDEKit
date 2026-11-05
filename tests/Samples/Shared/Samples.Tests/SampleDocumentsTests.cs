@@ -1,7 +1,7 @@
 using System.IO;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Synchronization;
+using Nickelony.CodeKit.Text;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
@@ -14,7 +14,7 @@ using Nickelony.Toolkit.AsyncCoordination.Wpf;
 
 namespace Nickelony.Samples.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>Covers the document store of the sample without a window: an edit to a file that no tab shows.</summary>
 [STATestClass]
@@ -82,6 +82,7 @@ public sealed class SampleDocumentsTests
 		{
 			var dispatcher = UiDispatcher.FromCurrent();
 			await using var documents = new SampleDocuments($"{directory.Path}.Trash", dispatcher, action => dispatcher.Post(action));
+
 			await documents.AttachAsync(path, new EditorDocumentView("view", new TextEditor()));
 
 			var edit = new WorkspaceEdit([

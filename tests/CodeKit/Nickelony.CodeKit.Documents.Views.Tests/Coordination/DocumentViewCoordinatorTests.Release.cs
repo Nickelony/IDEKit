@@ -163,10 +163,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	{
 		RecordingDocumentStore? recording = null;
 
-		await using var fixture = new CoordinatorTestHost(
-			pumpDispatch: true,
-			wrapStore: store => recording = new RecordingDocumentStore(store)
-		);
+		await using var fixture = new CoordinatorTestHost(pumpDispatch: true, wrapStore: store => recording = new RecordingDocumentStore(store));
 
 		DocumentSnapshot opened = await OpenUnattachedAsync(fixture);
 
@@ -219,7 +216,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		await fixture.OpenViewAsync();
 		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, secondView);
 
-		string otherSpelling = Path.Combine(fixture.DirectoryPath, "sub", "..", "document.txt");
+		string otherSpelling = Path.Combine(path1: fixture.DirectoryPath, path2: "sub", path3: "..", path4: "document.txt");
 
 		Assert.AreSequenceEqual([fixture.View, secondView], fixture.Coordinator.GetAttachedViews(fixture.DocumentPath));
 		Assert.AreSequenceEqual([fixture.View, secondView], fixture.Coordinator.GetAttachedViews(otherSpelling));
@@ -314,7 +311,6 @@ public sealed partial class DocumentViewCoordinatorTests
 	public async Task IsViewAttached_NullView_Throws()
 	{
 		await using var fixture = new CoordinatorTestHost();
-
 		Assert.ThrowsExactly<ArgumentNullException>(() => fixture.Coordinator.IsViewAttached(null!));
 	}
 }

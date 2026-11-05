@@ -1,5 +1,5 @@
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 
@@ -151,7 +151,7 @@ public sealed class SemanticTokenTests
 			"label",
 		];
 
-		Assert.AreSequenceEqual(expectedNames, declaredNames, Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
+		Assert.AreSequenceEqual(expectedNames, declaredNames, SequenceOrder.InAnyOrder);
 	}
 
 	[TestMethod]
@@ -174,7 +174,7 @@ public sealed class SemanticTokenTests
 			"defaultLibrary",
 		];
 
-		Assert.AreSequenceEqual(expectedNames, declaredNames, Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
+		Assert.AreSequenceEqual(expectedNames, declaredNames, SequenceOrder.InAnyOrder);
 	}
 
 	[TestMethod]

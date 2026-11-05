@@ -57,6 +57,7 @@ public sealed class ReferenceResponseParserTests
 					},
 				}
 			),
+
 			FileUriAuthorityPolicy.LocalOnly
 		);
 
@@ -76,11 +77,7 @@ public sealed class ReferenceResponseParserTests
 			DeserializeReferenceLocations(
 				new object[]
 				{
-					new
-					{
-						uri,
-						range = new { start = new { line = 1, character = 0 }, end = new { line = 1, character = 1 } },
-					},
+					new { uri, range = new { start = new { line = 1, character = 0 }, end = new { line = 1, character = 1 } } },
 
 					new
 					{

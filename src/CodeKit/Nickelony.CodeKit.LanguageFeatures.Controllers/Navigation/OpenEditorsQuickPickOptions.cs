@@ -1,5 +1,5 @@
-using Nickelony.Toolkit.QuickPick;
 using Nickelony.Toolkit.LocalPaths;
+using Nickelony.Toolkit.QuickPick;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 
@@ -69,8 +69,8 @@ public sealed record OpenEditorsQuickPickOptions
 
 	/// <summary>The text shown at the right edge of a row whose document has unsaved changes, or <see langword="null"/> to show none.</summary>
 	/// <remarks>
-	/// The item of an unsaved document also carries <see cref="OpenTabDescriptor.UnsavedIconKey"/>, which a host maps to an image.
-	/// A host that shows another language assigns its own text here.
+	/// The item of an unsaved document also carries <see cref="OpenTabDescriptor.UnsavedIconKey"/>, which a host maps to an image. A host that shows
+	/// another language assigns its own text here.
 	/// </remarks>
 	public string? UnsavedText { get; init; } = "unsaved";
 }

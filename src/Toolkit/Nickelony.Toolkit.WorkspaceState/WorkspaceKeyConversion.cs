@@ -4,9 +4,8 @@ namespace Nickelony.Toolkit.WorkspaceState;
 
 /// <summary>Maps the path of a document to its key in the state of a workspace, and a key back to the path.</summary>
 /// <remarks>
-/// A document below the root folder is keyed by its path from the root, written with slashes, so a workspace that is copied or moved keeps its
-/// keys. A document elsewhere is keyed by its normalized full path, which a relative key never equals, because a relative key is not fully
-/// qualified.
+/// A document below the root folder is keyed by its path from the root, written with slashes, so a workspace that is copied or moved keeps its keys.
+/// A document elsewhere is keyed by its normalized full path, which a relative key never equals, because a relative key is not fully qualified.
 /// </remarks>
 internal static class WorkspaceKeyConversion
 {
@@ -25,7 +24,14 @@ internal static class WorkspaceKeyConversion
 		if (!LocalPath.TryNormalize(filePath, out string normalized))
 			return false;
 
-		if (!LocalPath.TryGetRelativePathWithSlashes(normalized, normalizedRootFolderPath, comparison, out string below))
+		if (
+			!LocalPath.TryGetRelativePathWithSlashes(
+				normalizedPath: normalized,
+				normalizedDirectory: normalizedRootFolderPath,
+				comparison,
+				relativePath: out string below
+			)
+		)
 		{
 			key = normalized;
 			return true;
@@ -43,9 +49,7 @@ internal static class WorkspaceKeyConversion
 	/// <param name="key">The key to map.</param>
 	/// <param name="comparison">The policy that decides whether a relative key stays below the root folder.</param>
 	/// <param name="filePath">The normalized path; empty when the method returns <see langword="false"/>.</param>
-	/// <returns>
-	/// <see langword="false"/> when the key is blank, unnormalizable, or a relative key that leaves the root folder.
-	/// </returns>
+	/// <returns><see langword="false"/> when the key is blank, unnormalizable, or a relative key that leaves the root folder.</returns>
 	internal static bool TryGetFilePath(string normalizedRootFolderPath, string key, LocalPathComparisonPolicy comparison, out string filePath)
 	{
 		filePath = string.Empty;

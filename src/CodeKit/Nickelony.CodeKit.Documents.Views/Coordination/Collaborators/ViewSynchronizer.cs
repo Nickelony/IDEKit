@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
-using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
@@ -63,10 +63,7 @@ internal sealed class ViewSynchronizer
 	// failure is retried instead of blocking the operation. The check must run through the dispatcher,
 	// and the returned issues are not normalized; callers normalize them when they compose a result. A recorded
 	// failure and a throwing probe carry their detail; pending edits or a conflict report none.
-	internal List<DocumentViewSynchronizationIssue> GetBlockingViewIssues(
-		IEnumerable<IDocumentView> views,
-		bool includeUnsynchronizedState
-	)
+	internal List<DocumentViewSynchronizationIssue> GetBlockingViewIssues(IEnumerable<IDocumentView> views, bool includeUnsynchronizedState)
 	{
 		List<DocumentViewSynchronizationIssue> blockingIssues = [];
 
@@ -129,6 +126,7 @@ internal sealed class ViewSynchronizer
 	{
 		IReadOnlyList<DocumentViewSynchronizationIssue> issues = [];
 		await _dispatchViewAction(() => issues = query()).ConfigureAwait(false);
+
 		return issues;
 	}
 
@@ -202,6 +200,7 @@ internal sealed class ViewSynchronizer
 		{
 			IDocumentView[] peers = _views.GetPeers(documentId, sourceView: null);
 			RefreshPeerViews(peers, snapshot, failedViewIssues: null);
+
 			return GetBlockingViewIssues(peers, includeUnsynchronizedState: true);
 		});
 	}
@@ -248,10 +247,7 @@ internal sealed class ViewSynchronizer
 	// Acknowledges a logical replacement: the view that published it learns the outcome, and the peers that fell behind the
 	// replacement or whose synchronization failed earlier are refreshed. A no-change replacement still carries the authoritative
 	// snapshot, so the peers are reconciled against it as well. Returns the views that did not follow, with the failure each reported.
-	internal async Task<List<DocumentViewSynchronizationIssue>> AcknowledgeReplacementAsync(
-		DocumentMutationResult result,
-		IDocumentView? sourceView
-	)
+	internal async Task<List<DocumentViewSynchronizationIssue>> AcknowledgeReplacementAsync(DocumentMutationResult result, IDocumentView? sourceView)
 	{
 		List<DocumentViewSynchronizationIssue> failedViewIssues = [];
 
@@ -280,9 +276,7 @@ internal sealed class ViewSynchronizer
 
 	// Composes the view-synchronization outcome for a completed operation from the views that failed
 	// to synchronize.
-	internal static DocumentViewSynchronizationResult ComposeSynchronization(
-		IReadOnlyList<DocumentViewSynchronizationIssue> failedViewIssues
-	)
+	internal static DocumentViewSynchronizationResult ComposeSynchronization(IReadOnlyList<DocumentViewSynchronizationIssue> failedViewIssues)
 	{
 		return failedViewIssues.Count == 0
 			? DocumentViewSynchronizationResult.Synchronized
@@ -399,6 +393,7 @@ internal sealed class ViewSynchronizer
 				// branch of AcknowledgeIdentity.
 				_views.RecordFailure(pair.View);
 				failedViewIssues.Add(new DocumentViewSynchronizationIssue(ViewIdReader.Read(pair.View)));
+
 				continue;
 			}
 
@@ -435,11 +430,7 @@ internal sealed class ViewSynchronizer
 	// Asks one view to acknowledge an identity change and records the outcome: a successful
 	// acknowledgment updates the registration and clears the unsynchronized state, and a failure is
 	// recorded as unsynchronized view state and reported as an issue. Runs inside a dispatched action.
-	internal void AcknowledgeIdentity(
-		IDocumentView view,
-		DocumentViewIdentityChange change,
-		List<DocumentViewSynchronizationIssue> failedViewIssues
-	)
+	internal void AcknowledgeIdentity(IDocumentView view, DocumentViewIdentityChange change, List<DocumentViewSynchronizationIssue> failedViewIssues)
 	{
 		DocumentViewIdentityResult acknowledgment = AcknowledgeIdentity(view, change);
 

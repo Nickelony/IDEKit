@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Nickelony.Testing;
 using Nickelony.Toolkit.KeyBindings.OverrideEntries;
 using Nickelony.Toolkit.KeyBindings.Testing;
-using Nickelony.Testing;
 
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
@@ -69,12 +69,7 @@ public sealed class KeyBindingMapBuilderTests
 		var logger = new RecordingLogger();
 		KeyBindingOverrides overrides = Overrides(Entry(TestCommand.Exit, s_controlQ));
 
-		KeyBindingMapBuilder.MapBuildResult result = Build(
-			catalog: KeyBindingTestHelpers.CreateCatalog(),
-			overrides,
-			logger,
-			logDiagnostics: true
-		);
+		KeyBindingMapBuilder.MapBuildResult result = Build(catalog: KeyBindingTestHelpers.CreateCatalog(), overrides, logger, logDiagnostics: true);
 
 		Assert.IsTrue(result.Succeeded, result.Reason);
 		Assert.IsNotNull(result.Maps);
@@ -130,10 +125,7 @@ public sealed class KeyBindingMapBuilderTests
 	[TestMethod]
 	public void Build_AnOverrideOfAHostManagedDefault_FailsAsAClaimConflict()
 	{
-		KeyBindingMapBuilder.MapBuildResult result = Build(
-			KeyBindingTestHelpers.CreateCatalog(),
-			Overrides(Entry(TestCommand.Save, s_controlY))
-		);
+		KeyBindingMapBuilder.MapBuildResult result = Build(KeyBindingTestHelpers.CreateCatalog(), Overrides(Entry(TestCommand.Save, s_controlY)));
 
 		Assert.AreEqual(KeyBindingMapBuilder.MapBuildOutcome.ClaimConflict, result.Outcome);
 		Assert.Contains(nameof(TestCommand.Redo), result.Reason);
@@ -152,11 +144,7 @@ public sealed class KeyBindingMapBuilderTests
 	[TestMethod]
 	public void Build_AnAlwaysActiveOverrideOfAScopedDefault_FailsAsAClaimConflict()
 	{
-		KeyBindingMapBuilder.MapBuildResult result = Build(
-			KeyBindingTestHelpers.CreateContextCatalog(),
-			Overrides(Entry(TestCommand.Save, s_e))
-		);
-
+		KeyBindingMapBuilder.MapBuildResult result = Build(KeyBindingTestHelpers.CreateContextCatalog(), Overrides(Entry(TestCommand.Save, s_e)));
 		Assert.AreEqual(KeyBindingMapBuilder.MapBuildOutcome.ClaimConflict, result.Outcome);
 	}
 
@@ -199,18 +187,13 @@ public sealed class KeyBindingMapBuilderTests
 	{
 		// SaveAll leaves Control+K, Control+S for Control+N, so only Find still completes the Control+K prefix.
 		PublishedSnapshot maps = Succeed(KeyBindingTestHelpers.CreateChordCatalog(), Overrides(Entry(TestCommand.SaveAll, s_controlN)));
-
 		Assert.AreSequenceEqual([TestCommand.Find], maps.CommandsByChordPrefix[new ContextChord(null, s_controlK)]);
 	}
 
 	[TestMethod]
 	public void Build_AnOverrideThatUnbindsEveryChordUnderAPrefix_PublishesNoBucketForIt()
 	{
-		PublishedSnapshot maps = Succeed(
-			KeyBindingTestHelpers.CreateChordCatalog(),
-			Overrides(Entry(TestCommand.SaveAll), Entry(TestCommand.Find))
-		);
-
+		PublishedSnapshot maps = Succeed(KeyBindingTestHelpers.CreateChordCatalog(), Overrides(Entry(TestCommand.SaveAll), Entry(TestCommand.Find)));
 		Assert.IsFalse(maps.CommandsByChordPrefix.ContainsKey(new ContextChord(null, s_controlK)));
 	}
 

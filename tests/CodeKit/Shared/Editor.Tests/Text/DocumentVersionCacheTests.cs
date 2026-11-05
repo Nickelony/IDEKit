@@ -10,7 +10,7 @@ using Nickelony.CodeKit.Editor.Wpf.Text;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 [TestClass]
 public sealed class DocumentVersionCacheTests
@@ -31,6 +31,7 @@ public sealed class DocumentVersionCacheTests
 			{
 				buildCount++;
 				factoryDocument = source;
+
 				return new object();
 			}
 		);
@@ -68,6 +69,7 @@ public sealed class DocumentVersionCacheTests
 			{
 				buildCount++;
 				source.Insert(0, "x");
+
 				return new object();
 			}
 		);

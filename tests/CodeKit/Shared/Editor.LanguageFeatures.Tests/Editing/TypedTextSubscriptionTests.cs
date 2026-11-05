@@ -1,22 +1,22 @@
 #if AVALONIAEDIT
 using AvaloniaEdit;
+using Nickelony.CodeKit.Editor.AutoClosing;
 using Nickelony.CodeKit.Editor.Avalonia.AutoClosing;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Editing;
-using Nickelony.CodeKit.Editor.AutoClosing;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionInputTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
 using ICSharpCode.AvalonEdit;
+using Nickelony.CodeKit.Editor.AutoClosing;
 using Nickelony.CodeKit.Editor.Wpf.AutoClosing;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Editing;
-using Nickelony.CodeKit.Editor.AutoClosing;
 using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionInputTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <remarks>
 /// The editors are never shown in a window, so the class also runs in a headless leg.
@@ -127,8 +127,10 @@ public sealed class TypedTextSubscriptionTests
 	{
 		// The character before the caret is the typed one, so only the unchanged document and caret tell that nothing applied.
 		TextEditor editor = TestHost.CreateEditor("a");
+
 		editor.CaretOffset = 1;
 		editor.TextArea.TextEntering += static (_, e) => e.Handled = true;
+
 		List<char> reports = [];
 
 		using var subscription = new TypedTextSubscription(editor.TextArea, (typed, _) => reports.Add(typed));

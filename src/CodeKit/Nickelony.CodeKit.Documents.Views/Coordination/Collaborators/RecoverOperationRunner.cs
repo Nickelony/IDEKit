@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Documents;
-using static Nickelony.CodeKit.Documents.Views.Coordination.ViewSynchronizer;
 using static Nickelony.CodeKit.Documents.Views.Coordination.DocumentViewSynchronizationResult;
+using static Nickelony.CodeKit.Documents.Views.Coordination.ViewSynchronizer;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
@@ -16,12 +16,7 @@ internal sealed class RecoverOperationRunner
 	private readonly ViewSynchronizer _synchronizer;
 	private readonly CoordinatorOperationRunner _operations;
 
-	internal RecoverOperationRunner(
-		IDocumentStore store,
-		ViewTracker views,
-		ViewSynchronizer synchronizer,
-		CoordinatorOperationRunner operations
-	)
+	internal RecoverOperationRunner(IDocumentStore store, ViewTracker views, ViewSynchronizer synchronizer, CoordinatorOperationRunner operations)
 	{
 		_store = store;
 		_views = views;
@@ -39,10 +34,10 @@ internal sealed class RecoverOperationRunner
 		// refresh retries the failed synchronization. Pending edits, conflicts, and a state probe
 		// that throws still block the commit.
 		return RunRecoveryAsync(
-			request.Identity.DocumentId,
-			() => _store.CommitAsync(request, cancellationToken),
-			result => result.Outcome == DocumentCommitOutcome.Committed ? result.Snapshot : null,
-			_ => FileWriteKind.Possible
+			documentId: request.Identity.DocumentId,
+			executeStoreAsync: () => _store.CommitAsync(request, cancellationToken),
+			getRefreshSnapshot: result => result.Outcome == DocumentCommitOutcome.Committed ? result.Snapshot : null,
+			getFileWrite: _ => FileWriteKind.Possible
 		);
 	}
 
@@ -56,10 +51,10 @@ internal sealed class RecoverOperationRunner
 		// only outstanding state is a prior synchronization failure does not block: the reload
 		// retries the failed synchronization.
 		return RunRecoveryAsync(
-			request.Identity.DocumentId,
-			() => _store.ReloadAsync(request, cancellationToken),
-			result => result.Outcome == DocumentReloadOutcome.Reloaded ? result.Snapshot : null,
-			_ => FileWriteKind.None
+			documentId: request.Identity.DocumentId,
+			executeStoreAsync: () => _store.ReloadAsync(request, cancellationToken),
+			getRefreshSnapshot: result => result.Outcome == DocumentReloadOutcome.Reloaded ? result.Snapshot : null,
+			getFileWrite: _ => FileWriteKind.None
 		);
 	}
 
@@ -72,18 +67,17 @@ internal sealed class RecoverOperationRunner
 		// resolution. A prior synchronization failure does not block; the post-resolution refresh
 		// retries it.
 		return RunRecoveryAsync(
-			request.Identity.DocumentId,
-			() => _store.ResolveExternalConflictAsync(request, cancellationToken),
+			documentId: request.Identity.DocumentId,
+			executeStoreAsync: () => _store.ResolveExternalConflictAsync(request, cancellationToken),
 
-			result =>
-				result.Outcome
-					is DocumentConflictResolutionOutcome.ResolvedWithDisk
-						or DocumentConflictResolutionOutcome.ResolvedWithLogical
+			getRefreshSnapshot: result =>
+				result.Outcome is DocumentConflictResolutionOutcome.ResolvedWithDisk or DocumentConflictResolutionOutcome.ResolvedWithLogical
 					? result.Snapshot
 					: null,
 
 			// Resolving in favor of the logical text writes it over the file even when the document had no unsaved changes.
-			result => result.Outcome == DocumentConflictResolutionOutcome.ResolvedWithLogical ? FileWriteKind.Certain : FileWriteKind.None
+			getFileWrite: result =>
+				result.Outcome == DocumentConflictResolutionOutcome.ResolvedWithLogical ? FileWriteKind.Certain : FileWriteKind.None
 		);
 	}
 

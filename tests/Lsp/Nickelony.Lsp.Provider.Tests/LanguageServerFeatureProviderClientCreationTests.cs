@@ -116,10 +116,14 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 		ServerOutputOptions bounds = ServerOutputOptions.Default with { MaxFrameBytes = null, MaxLoggedTextCharacters = 123 };
 
 		using var provider = new LanguageServerFeatureProvider(
-			TestProviders.Profile,
-			[TestPaths.Root],
-			Path.Combine(TestPaths.Root, "server.exe"),
-			options: LanguageServerFeatureProviderOptions.Default with { ServerOutput = bounds }
+			profile: TestProviders.Profile,
+			workspaceRootDirectoryPaths: [TestPaths.Root],
+			serverExecutablePath: Path.Combine(TestPaths.Root, "server.exe"),
+
+			options: LanguageServerFeatureProviderOptions.Default with
+			{
+				ServerOutput = bounds,
+			}
 		);
 
 		Assert.AreSame(bounds, RequireSpecification(provider).Options.ServerOutput);
@@ -129,7 +133,6 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	public void Constructor_WithoutProviderOptions_HandsTheDefaultServerOutputBoundsToTheClient()
 	{
 		using LanguageServerFeatureProvider provider = CreateProvider(TestProviders.Profile);
-
 		Assert.AreSame(ServerOutputOptions.Default, RequireSpecification(provider).Options.ServerOutput);
 	}
 
@@ -137,10 +140,14 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	public void Constructor_HandsThePathComparisonOfTheProviderOptionsToTheClient()
 	{
 		using var provider = new LanguageServerFeatureProvider(
-			TestProviders.Profile,
-			[TestPaths.Root],
-			Path.Combine(TestPaths.Root, "server.exe"),
-			options: LanguageServerFeatureProviderOptions.Default with { PathComparison = LocalPathComparisonPolicy.CaseSensitive }
+			profile: TestProviders.Profile,
+			workspaceRootDirectoryPaths: [TestPaths.Root],
+			serverExecutablePath: Path.Combine(TestPaths.Root, "server.exe"),
+
+			options: LanguageServerFeatureProviderOptions.Default with
+			{
+				PathComparison = LocalPathComparisonPolicy.CaseSensitive,
+			}
 		);
 
 		Assert.AreEqual(LocalPathComparisonPolicy.CaseSensitive, RequireSpecification(provider).Options.PathComparison);
@@ -150,7 +157,6 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	public void Constructor_WithoutProviderOptions_HandsThePlatformPathComparisonToTheClient()
 	{
 		using LanguageServerFeatureProvider provider = CreateProvider(TestProviders.Profile);
-
 		Assert.AreEqual(LanguageServerFeatureProviderOptions.Default.PathComparison, RequireSpecification(provider).Options.PathComparison);
 	}
 
@@ -158,10 +164,14 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	public void Constructor_WithACaseSensitiveComparison_AcceptsWorkspaceRootsThatDifferOnlyByCase()
 	{
 		using var provider = new LanguageServerFeatureProvider(
-			TestProviders.Profile,
-			[Path.Combine(TestPaths.Root, "Docs"), Path.Combine(TestPaths.Root, "docs")],
-			Path.Combine(TestPaths.Root, "server.exe"),
-			options: LanguageServerFeatureProviderOptions.Default with { PathComparison = LocalPathComparisonPolicy.CaseSensitive }
+			profile: TestProviders.Profile,
+			workspaceRootDirectoryPaths: [Path.Combine(TestPaths.Root, "Docs"), Path.Combine(TestPaths.Root, "docs")],
+			serverExecutablePath: Path.Combine(TestPaths.Root, "server.exe"),
+
+			options: LanguageServerFeatureProviderOptions.Default with
+			{
+				PathComparison = LocalPathComparisonPolicy.CaseSensitive,
+			}
 		);
 
 		Assert.IsNotNull(provider.ClientSpecification);
@@ -210,12 +220,15 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 		IReadOnlyList<SessionStartNotification> notifications = [new("probe/open", null)];
 
 		using LanguageServerFeatureProvider provider = CreateProvider(
-			CreateProfileWithHooks(buildSessionStartNotifications: (roots, cancellationToken) =>
-			{
-				receivedRoots = roots;
-				receivedToken = cancellationToken;
-				return notifications;
-			})
+			CreateProfileWithHooks(
+				buildSessionStartNotifications: (roots, cancellationToken) =>
+				{
+					receivedRoots = roots;
+					receivedToken = cancellationToken;
+
+					return notifications;
+				}
+			)
 		);
 
 		IReadOnlyList<string> clientRoots = [TestPaths.Root];

@@ -1,7 +1,7 @@
-using Nickelony.CodeKit.Documents.Failures;
-using Nickelony.Toolkit.LocalPaths;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
@@ -13,9 +13,7 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot initial = (
-			await store.OpenAsync(TestPath("folder", "file.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot initial = (await store.OpenAsync(TestPath("folder", "file.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		string destinationPath = TestPath("folder", "renamed.lua");
 
@@ -66,9 +64,7 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("retained", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot first = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot first = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		foreach (
 			(FileMoveOutcome moveOutcome, DocumentDirectoryRenameOutcome expectedOutcome) in new[]
@@ -99,13 +95,9 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("retained", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot source = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot source = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
-		DocumentSnapshot collision = (
-			await store.OpenAsync(TestPath("moved", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot collision = (await store.OpenAsync(TestPath("moved", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		// The rebased destination "moved/one.lua" is already tracked by an unrelated document, so the
 		// directory rename must fail without touching that document or the source descendants.
@@ -126,9 +118,7 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot source = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot source = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentSnapshot occupant = (await store.OpenAsync(TestPath("moved"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
@@ -153,9 +143,7 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot source = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot source = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentSnapshot deeper = (
 			await store.OpenAsync(TestPath("moved", "nested", "other.lua"), s_openOptions, TestContext.CancellationToken)
@@ -185,9 +173,7 @@ public sealed partial class DocumentStoreTests
 
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot source = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot source = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentSnapshot mover = (await store.OpenAsync(TestPath("other.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
@@ -197,12 +183,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.CapturedStamps.Enqueue(FileStamp.Missing);
 
 		Task<DocumentSaveAsResult> saveAs = store.SaveAsAsync(
-			new DocumentSaveAsRequest(
-				new(mover.DocumentKey, mover.DocumentId, mover.Version),
-				mover.OnDiskStamp,
-				TestPath("moved", "one.lua")
-			),
-
+			new DocumentSaveAsRequest(new(mover.DocumentKey, mover.DocumentId, mover.Version), mover.OnDiskStamp, TestPath("moved", "one.lua")),
 			TestContext.CancellationToken
 		);
 
@@ -270,13 +251,9 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("retained", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot first = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot first = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
-		DocumentSnapshot second = (
-			await store.OpenAsync(TestPath("folder", "two.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot second = (await store.OpenAsync(TestPath("folder", "two.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentDirectoryRenameResult result = await store.RenameDirectoryAsync(
 			new DocumentDirectoryRenameRequest(TestPath("folder"), TestPath("moved")),
@@ -300,9 +277,7 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("retained", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot first = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot first = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		// A destination that normalizes to the source directory is a no-op: the directory already is
 		// where the caller wants it, so the result mirrors the file rename NoChange outcome instead of
@@ -325,9 +300,7 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("retained", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot first = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot first = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		// A trailing separator or a "." segment normalizes to the same directory identity, so the
 		// request is the same no-op as an exactly repeated spelling.
@@ -357,9 +330,7 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("retained", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot first = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot first = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		// The caller brings an absolute spelling with a redundant segment; the file system must receive
 		// the normalized ids so a case-sensitive file system is not at the mercy of that spelling.
@@ -379,9 +350,7 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot initial = (
-			await store.OpenAsync(TestPath("folder", "file.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot initial = (await store.OpenAsync(TestPath("folder", "file.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		string destinationPath = TestPath("folder", ".", "file.lua");
 
@@ -404,12 +373,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentRenameResult result = await store.RenameAsync(
-			new DocumentRenameRequest(
-				new(initial.DocumentKey, initial.DocumentId, initial.Version),
-				initial.OnDiskStamp,
-				TestPath("renamed.lua")
-			),
-
+			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.OnDiskStamp, TestPath("renamed.lua")),
 			TestContext.CancellationToken
 		);
 
@@ -430,12 +394,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		Task<DocumentRenameResult> rename = store.RenameAsync(
-			new DocumentRenameRequest(
-				new(initial.DocumentKey, initial.DocumentId, initial.Version),
-				initial.OnDiskStamp,
-				TestPath("renamed.lua")
-			),
-
+			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.OnDiskStamp, TestPath("renamed.lua")),
 			TestContext.CancellationToken
 		);
 
@@ -481,9 +440,7 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("retained", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot first = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot first = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		fileSystem.CapturedStamps.Enqueue(
 			new FileStamp(Exists: true, Length: 7, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "changed")
@@ -524,9 +481,7 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot initial = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot initial = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentDirectoryRenameResult result = await store.RenameDirectoryAsync(
 			new DocumentDirectoryRenameRequest(TestPath("folder"), "   "),
@@ -660,23 +615,14 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("retained", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot source = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot source = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
-		DocumentSnapshot collision = (
-			await store.OpenAsync(TestPath("folder", "two.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot collision = (await store.OpenAsync(TestPath("folder", "two.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		// The destination is tracked by an unrelated document instance, so the rename is rejected
 		// before the file system is asked to move anything.
 		DocumentRenameResult result = await store.RenameAsync(
-			new DocumentRenameRequest(
-				new(source.DocumentKey, source.DocumentId, source.Version),
-				source.OnDiskStamp,
-				TestPath("folder", "two.lua")
-			),
-
+			new DocumentRenameRequest(new(source.DocumentKey, source.DocumentId, source.Version), source.OnDiskStamp, TestPath("folder", "two.lua")),
 			TestContext.CancellationToken
 		);
 
@@ -695,9 +641,7 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("retained", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot initial = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot initial = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentRenameResult result = await store.RenameAsync(
 			new DocumentRenameRequest(
@@ -719,9 +663,7 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("retained", s_defaultFormat) { ThrowOnMove = true };
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot initial = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot initial = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentRenameResult result = await store.RenameAsync(
 			new DocumentRenameRequest(
@@ -747,9 +689,7 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("retained", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot first = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot first = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentDirectoryRenameResult result = await store.RenameDirectoryAsync(
 			new DocumentDirectoryRenameRequest(TestPath("folder"), TestPath("moved")),
@@ -767,9 +707,7 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("retained", s_defaultFormat) { ThrowOnMoveDirectory = true };
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot first = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot first = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentDirectoryRenameResult result = await store.RenameDirectoryAsync(
 			new DocumentDirectoryRenameRequest(TestPath("folder"), TestPath("moved")),
@@ -797,12 +735,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.CapturedStamps.Enqueue(FileStamp.Missing);
 
 		DocumentRenameResult result = await store.RenameAsync(
-			new DocumentRenameRequest(
-				new(unsaved.DocumentKey, unsaved.DocumentId, unsaved.Version),
-				unsaved.OnDiskStamp,
-				TestPath("renamed.lua")
-			),
-
+			new DocumentRenameRequest(new(unsaved.DocumentKey, unsaved.DocumentId, unsaved.Version), unsaved.OnDiskStamp, TestPath("renamed.lua")),
 			TestContext.CancellationToken
 		);
 
@@ -854,12 +787,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.CapturedStamps.Enqueue(appearedStamp);
 
 		DocumentRenameResult result = await store.RenameAsync(
-			new DocumentRenameRequest(
-				new(unsaved.DocumentKey, unsaved.DocumentId, unsaved.Version),
-				unsaved.OnDiskStamp,
-				TestPath("renamed.lua")
-			),
-
+			new DocumentRenameRequest(new(unsaved.DocumentKey, unsaved.DocumentId, unsaved.Version), unsaved.OnDiskStamp, TestPath("renamed.lua")),
 			TestContext.CancellationToken
 		);
 
@@ -886,12 +814,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.CapturedStamps.Enqueue(occupiedStamp);
 
 		DocumentRenameResult result = await store.RenameAsync(
-			new DocumentRenameRequest(
-				new(unsaved.DocumentKey, unsaved.DocumentId, unsaved.Version),
-				unsaved.OnDiskStamp,
-				TestPath("renamed.lua")
-			),
-
+			new DocumentRenameRequest(new(unsaved.DocumentKey, unsaved.DocumentId, unsaved.Version), unsaved.OnDiskStamp, TestPath("renamed.lua")),
 			TestContext.CancellationToken
 		);
 
@@ -915,12 +838,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.CapturedStamps.Enqueue(FileStamp.Directory);
 
 		DocumentRenameResult result = await store.RenameAsync(
-			new DocumentRenameRequest(
-				new(unsaved.DocumentKey, unsaved.DocumentId, unsaved.Version),
-				unsaved.OnDiskStamp,
-				TestPath("renamed.lua")
-			),
-
+			new DocumentRenameRequest(new(unsaved.DocumentKey, unsaved.DocumentId, unsaved.Version), unsaved.OnDiskStamp, TestPath("renamed.lua")),
 			TestContext.CancellationToken
 		);
 
@@ -947,12 +865,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.CapturedStamps.Enqueue(FileStamp.Directory);
 
 		DocumentRenameResult result = await store.RenameAsync(
-			new DocumentRenameRequest(
-				new(unsaved.DocumentKey, unsaved.DocumentId, unsaved.Version),
-				unsaved.OnDiskStamp,
-				TestPath("renamed.lua")
-			),
-
+			new DocumentRenameRequest(new(unsaved.DocumentKey, unsaved.DocumentId, unsaved.Version), unsaved.OnDiskStamp, TestPath("renamed.lua")),
 			TestContext.CancellationToken
 		);
 
@@ -1114,9 +1027,7 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot initial = (
-			await store.OpenAsync(TestPath("folder", "file.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot initial = (await store.OpenAsync(TestPath("folder", "file.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		string destinationPath = TestPath("folder", "renamed.lua");
 
@@ -1142,9 +1053,7 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot initial = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot initial = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		// The directory move reports no resulting stamp per file, so the store re-captures each
 		// descendant's destination stamp for the rebase. The pre-gate re-captures the source stamp first

@@ -8,8 +8,8 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// The dependency diagram of the root <c>README.md</c> lists the references of every library, so a reader sees the layering without
-/// opening a project file.
+/// The dependency diagram of the root <c>README.md</c> lists the references of every library, so a reader sees the layering without opening
+/// a project file.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -87,7 +87,8 @@ public sealed partial class ReadmeDiagramGuardTests
 	}
 
 	/// <summary>The project a diagram name stands for, or <see langword="null"/> for a NuGet package or an engine placeholder.</summary>
-	private static string? ResolveDiagramName(string token) => RepositoryModel.HasProject(ProjectGraph.Prefix + token) ? ProjectGraph.Prefix + token : null;
+	private static string? ResolveDiagramName(string token) =>
+		RepositoryModel.HasProject(ProjectGraph.Prefix + token) ? ProjectGraph.Prefix + token : null;
 
 	[GeneratedRegex(@"^  (?<name>[A-Za-z][A-Za-z.<>]*)\s{2,}(?<rest>\S.*)$", RegexOptions.CultureInvariant)]
 	private static partial Regex DiagramRow();

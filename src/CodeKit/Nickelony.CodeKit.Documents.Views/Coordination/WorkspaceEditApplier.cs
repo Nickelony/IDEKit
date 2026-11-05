@@ -1,7 +1,7 @@
-using Nickelony.CodeKit.Documents.Failures;
-using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.Replacement;
+using Nickelony.CodeKit.LanguageFeatures.Editing;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
@@ -29,8 +29,8 @@ public sealed class WorkspaceEditApplier
 
 	/// <param name="coordinator">The coordinator whose store holds the documents and whose views follow the replacements.</param>
 	/// <param name="options">
-	/// The open, version and replacement choices; the default plans only the documents the store tracks and refuses an edit that addresses
-	/// an older version of its document.
+	/// The open, version and replacement choices; the default plans only the documents the store tracks and refuses an edit that addresses an older
+	/// version of its document.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="coordinator"/> is <see langword="null"/>.</exception>
 	public WorkspaceEditApplier(IDocumentViewCoordinator coordinator, WorkspaceEditApplierOptions? options = null)
@@ -49,22 +49,22 @@ public sealed class WorkspaceEditApplier
 	/// <param name="edit">The edit a language-server provider returned.</param>
 	/// <param name="cancellationToken">A token that can cancel the apply.</param>
 	/// <returns>
-	/// The plan, and the replacement result when the plan succeeded; a canceled token ends the apply with a
-	/// <see cref="DocumentReplacementOutcome.Canceled"/> or <see cref="DocumentReplacementOutcome.PartiallyApplied"/> replacement result.
+	/// The plan, and the replacement result when the plan succeeded; a canceled token ends the apply
+	/// with a <see cref="DocumentReplacementOutcome.Canceled"/> or <see cref="DocumentReplacementOutcome.PartiallyApplied"/> replacement result.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="edit"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The coordinator was stopped or disposed before the plan, so no document changed.</exception>
 	/// <remarks>
 	/// <para>
-	/// A canceled token never throws. A cancellation before the plan returns a plan that names no target and no issue, because no document was
-	/// planned, with a <see cref="DocumentReplacementOutcome.Canceled"/> replacement result, so no document changed. From the first replacement on, a
-	/// cancellation or a stop of the coordinator ends the apply with a canceled or partial <see cref="WorkspaceEditApplyResult.Replacement"/>,
-	/// so the host learns which documents changed.
+	/// A canceled token never throws. A cancellation before the plan returns a plan that names
+	/// no target and no issue, because no document was planned, with a <see cref="DocumentReplacementOutcome.Canceled"/> replacement result,
+	/// so no document changed. From the first replacement on, a cancellation or a stop of the coordinator ends the apply with a canceled
+	/// or partial <see cref="WorkspaceEditApplyResult.Replacement"/>, so the host learns which documents changed.
 	/// </para>
 	/// <para>
-	/// A document the apply opened stays tracked, with the changes the apply made unsaved, until the host commits or discards them and releases the
-	/// document through <see cref="IDocumentViewCoordinator.ReleaseAsync"/>, which refuses one that has a view attached. A canceled apply leaves the
-	/// documents it opened tracked too, and its result names none of them, so a host that releases what an apply opened compares the tracked
+	/// A document the apply opened stays tracked, with the changes the apply made unsaved, until the host commits or discards them and releases
+	/// the document through <see cref="IDocumentViewCoordinator.ReleaseAsync"/>, which refuses one that has a view attached. A canceled apply leaves
+	/// the documents it opened tracked too, and its result names none of them, so a host that releases what an apply opened compares the tracked
 	/// documents of <see cref="IDocumentViewCoordinator.Documents"/> before and after the apply.
 	/// </para>
 	/// </remarks>

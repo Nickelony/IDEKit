@@ -18,7 +18,7 @@ using Nickelony.CodeKit.Editor.Wpf.LineStatus;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>
 /// The shared <see cref="LineStatusIconMarginBase"/> scenarios that run identically across the editor bindings: the empty default icon draws
@@ -284,6 +284,7 @@ public abstract class LineStatusIconMarginBaseTestsBase
 			ClickCount++;
 			ClickedLineNumber = visualLine.FirstDocumentLine.LineNumber;
 			ClickedPosition = position;
+
 			return Handles;
 		}
 	}

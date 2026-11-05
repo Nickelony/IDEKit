@@ -15,8 +15,8 @@ namespace Nickelony.CodeKit.Documents.Reloading;
 /// <see cref="QueueFiles"/> is safe on any thread, such as the dispatch of a file watcher, and <see cref="ProcessQueuedFilesAsync"/> starts
 /// a pass on the caller's thread or joins the pass that runs. A pass drains every path queued before it ends, including a path
 /// queued again while it was being reloaded, so a caller needs no loop of its own. A path the store does not track when its turn comes is dropped.
-/// A hook runs on the thread that started the pass until the pass has to wait for a hook that has not completed, and the hooks after that run on
-/// the thread that completes it, which is a thread-pool thread unless the hook completes its task elsewhere.
+/// A hook runs on the thread that started the pass until the pass has to wait for a hook that has not completed, and the hooks after that run
+/// on the thread that completes it, which is a thread-pool thread unless the hook completes its task elsewhere.
 /// </para>
 /// <para>
 /// A watcher that awaits a pass inside its dispatch stalls while a conflict prompt is open, and counts a throwing hook as a failed dispatch,
@@ -101,11 +101,10 @@ public sealed class FileReloadCoordinator<TDecision>
 	/// <exception cref="OperationCanceledException">The pass or the wait was canceled; the files not reloaded yet stay queued.</exception>
 	/// <remarks>
 	/// Reloaded and unchanged results are not reported as failures.
-	/// Only <see cref="DocumentConflictResolutionOutcome.ResolvedWithDisk"/>
-	/// or <see cref="DocumentConflictResolutionOutcome.ResolvedWithLogical"/>
+	/// Only <see cref="DocumentConflictResolutionOutcome.ResolvedWithDisk"/> or <see cref="DocumentConflictResolutionOutcome.ResolvedWithLogical"/>
 	/// resolves a conflict; any other outcome, including <see langword="null"/>, is reported as the original conflict result.
-	/// A <see cref="DocumentReloadOutcome.Canceled"/> result, for example of a disposed store, stops the pass without being a failure,
-	/// and a hook exception faults the pass; both leave the file and the files after it queued.
+	/// A <see cref="DocumentReloadOutcome.Canceled"/> result, for example of a disposed store, stops the pass without being a failure, and a hook
+	/// exception faults the pass; both leave the file and the files after it queued.
 	/// </remarks>
 	public Task ProcessQueuedFilesAsync(CancellationToken cancellationToken = default)
 	{
@@ -141,6 +140,7 @@ public sealed class FileReloadCoordinator<TDecision>
 					{
 						_pass = null;
 						pass.TrySetResult();
+
 						return;
 					}
 
@@ -158,6 +158,7 @@ public sealed class FileReloadCoordinator<TDecision>
 					cancellationToken.ThrowIfCancellationRequested();
 					EndInterruptedPass();
 					pass.TrySetResult();
+
 					return;
 				}
 
@@ -220,14 +221,8 @@ public sealed class FileReloadCoordinator<TDecision>
 			TDecision choice = await decideReload(result, cancellationToken).ConfigureAwait(false);
 			DocumentConflictResolutionResult? resolution = await resolveConflict(result, choice, cancellationToken).ConfigureAwait(false);
 
-			if (
-				resolution?.Outcome
-				is DocumentConflictResolutionOutcome.ResolvedWithDisk
-					or DocumentConflictResolutionOutcome.ResolvedWithLogical
-			)
-			{
+			if (resolution?.Outcome is DocumentConflictResolutionOutcome.ResolvedWithDisk or DocumentConflictResolutionOutcome.ResolvedWithLogical)
 				return false;
-			}
 		}
 
 		if (_hooks.ReportReloadFailure is { } reportReloadFailure)

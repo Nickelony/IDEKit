@@ -141,7 +141,11 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IServerPayloadRefr
 	/// <remarks>
 	/// The returned list is the owned immutable snapshot the tracker caches, so it stays valid after the call returns.
 	/// </remarks>
-	private IReadOnlyList<Diagnostic>? HandlePayload(string normalizedFilePath, PublishDiagnosticsParams parameters, MirroredDocumentSnapshot document)
+	private IReadOnlyList<Diagnostic>? HandlePayload(
+		string normalizedFilePath,
+		PublishDiagnosticsParams parameters,
+		MirroredDocumentSnapshot document
+	)
 	{
 		return CallbackContainment.Invoke<IReadOnlyList<Diagnostic>?>(
 			callback: () => MapAndStorePayload(normalizedFilePath, parameters, document),

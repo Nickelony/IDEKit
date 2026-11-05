@@ -67,11 +67,9 @@ public static class LanguageServerClientCapabilitiesBuilder
 		{
 			["workspaceFolders"] = true,
 			["configuration"] = true,
-
 			// workspaceEdit is omitted so the server keeps the simple changes form; the versioned form can
 			// carry resource operations the workspace-edit model cannot represent.
 			["didChangeWatchedFiles"] = new JsonObject { ["dynamicRegistration"] = false },
-
 			// The server sends workspace/semanticTokens/refresh when a change invalidates cached token colors.
 			// The flag is required: without it the server never sends that refresh, and cached colors stay stale after a configuration change.
 			["semanticTokens"] = new JsonObject { ["refreshSupport"] = true },
@@ -134,7 +132,6 @@ public static class LanguageServerClientCapabilitiesBuilder
 				},
 
 				["isPreferredSupport"] = true,
-
 				// A server that computes an action's edit on demand offers the action with `data` alone, and the provider sends `codeAction/resolve`
 				// for the one action the user chooses; the properties name what the resolved action adds.
 				["dataSupport"] = true,
@@ -144,7 +141,6 @@ public static class LanguageServerClientCapabilitiesBuilder
 			["references"] = new JsonObject { ["dynamicRegistration"] = false },
 			["rename"] = new JsonObject { ["dynamicRegistration"] = false, ["prepareSupport"] = false },
 			["formatting"] = new JsonObject { ["dynamicRegistration"] = false },
-
 			// Versioned diagnostics are the precondition for the cached-diagnostics version fences.
 			["publishDiagnostics"] = new JsonObject { ["versionSupport"] = true },
 		};
@@ -165,7 +161,6 @@ public static class LanguageServerClientCapabilitiesBuilder
 			{
 				["documentationFormat"] = new JsonArray("markdown", "plaintext"),
 				["parameterInformation"] = new JsonObject { ["labelOffsetSupport"] = true },
-
 				// The request context can carry an explicit null activeParameter, which 3.18 allows only when this is declared.
 				["noActiveParameterSupport"] = true,
 			},

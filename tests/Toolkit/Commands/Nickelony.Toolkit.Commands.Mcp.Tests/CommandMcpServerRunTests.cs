@@ -12,9 +12,13 @@ public sealed class CommandMcpServerRunTests
 	[TestMethod]
 	public async Task RunCommand_WithAnAnswerThatHoldsMarkup_ReturnsItUnescaped()
 	{
-		CommandDescriptor command = CommandDescriptor.Create<QuotedAnswer>("text.read", CommandKind.Query, (_, _) => Task.FromResult(new QuotedAnswer("a<b>+'c'&d")));
+		var command = CommandDescriptor.Create<QuotedAnswer>(
+			"text.read",
+			CommandKind.Query,
+			(_, _) => Task.FromResult(new QuotedAnswer("a<b>+'c'&d"))
+		);
 
-		await using McpTestHost host = McpTestHost.Start([command]);
+		await using var host = McpTestHost.Start([command]);
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult result = await client.CallAsync("run_command", """{"id":"text.read"}""");
@@ -27,7 +31,7 @@ public sealed class CommandMcpServerRunTests
 	[TestMethod]
 	public async Task RunCommand_ACompletedAction_ReturnsItsAnswerAsJson()
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult result = await client.CallAsync("run_command", """{"id":"rooms.rotate","arguments":{"quarterTurns":1,"rooms":[12,13]}}""");
@@ -40,7 +44,7 @@ public sealed class CommandMcpServerRunTests
 	[TestMethod]
 	public async Task RunCommand_AQuery_IsCallableWithoutArguments()
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult omitted = await client.CallAsync("run_command", """{"id":"rooms.list"}""");
@@ -57,7 +61,7 @@ public sealed class CommandMcpServerRunTests
 	[TestMethod]
 	public async Task RunCommand_ACommandThatAnswersNothing_SaysCompleted()
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult result = await client.CallAsync("run_command", """{"id":"test.nothing"}""");
@@ -69,7 +73,7 @@ public sealed class CommandMcpServerRunTests
 	[TestMethod]
 	public async Task RunCommand_NoCommandWithTheId_IsNotFound()
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult result = await client.CallAsync("run_command", """{"id":"rooms.spin"}""");
@@ -87,7 +91,7 @@ public sealed class CommandMcpServerRunTests
 	{
 		var commands = new RecordingMcpCommands();
 
-		await using McpTestHost host = McpTestHost.Start(commands.All());
+		await using var host = McpTestHost.Start(commands.All());
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult result = await client.CallAsync("run_command", $$"""{"id":{{System.Text.Json.JsonSerializer.Serialize(id)}}}""");
@@ -104,14 +108,19 @@ public sealed class CommandMcpServerRunTests
 		var commands = new RecordingMcpCommands();
 		CommandDescriptor list = commands.All().Single(descriptor => descriptor.Id == "rooms.list");
 
-		await using McpTestHost host = McpTestHost.Start(commands.All(), catalog: new AnyIdCatalog(list));
+		await using var host = McpTestHost.Start(commands.All(), catalog: new AnyIdCatalog(list));
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult result = await client.CallAsync("run_command", """{"id":"rooms list"}""");
 
 		Assert.AreNotEqual(true, result.IsError);
 		Assert.AreEqual("""{"rooms":[1,2,3]}""", result.Text());
-		Assert.AreEqual("rooms.list", host.Ran.Single().Request.CommandId, "The request is built from the descriptor, so a name with whitespace never reaches the request.");
+
+		Assert.AreEqual(
+			"rooms.list",
+			host.Ran.Single().Request.CommandId,
+			"The request is built from the descriptor, so a name with whitespace never reaches the request."
+		);
 	}
 
 	[TestMethod]
@@ -120,7 +129,7 @@ public sealed class CommandMcpServerRunTests
 	[DataRow("""{"id":["rooms.list"]}""", "InvalidArguments: 'id' must be a string.")]
 	public async Task RunCommand_ABadId_IsAnInvalidArgumentsErrorOfTheTool(string arguments, string expected)
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult result = await client.CallAsync("run_command", arguments);
@@ -139,7 +148,7 @@ public sealed class CommandMcpServerRunTests
 	{
 		var commands = new RecordingMcpCommands();
 
-		await using McpTestHost host = McpTestHost.Start(commands.All());
+		await using var host = McpTestHost.Start(commands.All());
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult result = await client.CallAsync("run_command", arguments);
@@ -154,7 +163,7 @@ public sealed class CommandMcpServerRunTests
 	[TestMethod]
 	public async Task RunCommand_ACommandThatIsUnavailable_CarriesTheReasonToChange()
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult result = await client.CallAsync("run_command", """{"id":"test.unavailable"}""");
@@ -166,7 +175,7 @@ public sealed class CommandMcpServerRunTests
 	[TestMethod]
 	public async Task RunCommand_AHandlerThatThrows_IsFailedAndTheServerKeepsAnswering()
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult failed = await client.CallAsync("run_command", """{"id":"test.throw"}""");
@@ -184,13 +193,16 @@ public sealed class CommandMcpServerRunTests
 	{
 		var commands = new RecordingMcpCommands();
 
-		await using McpTestHost host = McpTestHost.Start(commands.All());
+		await using var host = McpTestHost.Start(commands.All());
 		await using FakeRawMcpClient session = await FakeRawMcpClient.ConnectAsync(host);
 
 		await session.SendAsync("""{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"run_command","arguments":{"id":"test.wait"}}}""");
 		await commands.WaitStarted.Task.WaitAsync(s_timeout);
 
-		await session.SendAsync($$$"""{"jsonrpc":"2.0","method":"{{{FakeRawMcpClient.CancelMethod}}}","params":{"requestId":2,"reason":"The person interrupted the call."}}""");
+		await session.SendAsync(
+			$$$"""{"jsonrpc":"2.0","method":"{{{FakeRawMcpClient.CancelMethod}}}","params":{"requestId":2,"reason":"The person interrupted the call."}}"""
+		);
+
 		await commands.WaitCanceled.Task.WaitAsync(s_timeout);
 
 		await TestPolling.UntilAsync(() => host.Ran.Any(entry => entry.Result.Outcome == CommandRunOutcome.Canceled), s_timeout);
@@ -206,12 +218,13 @@ public sealed class CommandMcpServerRunTests
 		var commands = new RecordingMcpCommands();
 		using var logger = new RecordingLogger();
 
-		await using McpTestHost host = McpTestHost.Start(commands.All(), logger: logger);
+		await using var host = McpTestHost.Start(commands.All(), logger: logger);
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult result = await client.CallAsync("run_command", """{"id":"window.settings"}""");
 
 		Assert.AreEqual(true, result.IsError);
+
 		Assert.AreEqual(
 			"Refused: The command 'window.settings' is interactive, which means it needs a person at the application, so an agent cannot run it.",
 			result.Text()
@@ -219,7 +232,10 @@ public sealed class CommandMcpServerRunTests
 
 		Assert.AreEqual(0, commands.InteractiveRuns);
 		Assert.IsEmpty(host.Ran, "A refusal is no run, and the runner never saw the request.");
-		Assert.IsTrue(logger.Entries.Any(entry => entry.Level == LogLevel.Warning && entry.Message.Contains("window.settings", StringComparison.Ordinal)));
+
+		Assert.IsTrue(
+			logger.Entries.Any(entry => entry.Level == LogLevel.Warning && entry.Message.Contains("window.settings", StringComparison.Ordinal))
+		);
 	}
 
 	[TestMethod]
@@ -227,7 +243,7 @@ public sealed class CommandMcpServerRunTests
 	{
 		var commands = new RecordingMcpCommands();
 
-		await using McpTestHost host = McpTestHost.Start(commands.All());
+		await using var host = McpTestHost.Start(commands.All());
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult preset = await client.CallAsync("run_command", """{"id":"rooms.rotateClockwise"}""");
@@ -246,7 +262,7 @@ public sealed class CommandMcpServerRunTests
 		var commands = new RecordingMcpCommands();
 		CommandDescriptor[] all = [.. commands.All()];
 
-		await using McpTestHost host = McpTestHost.Start(all, isExposed: descriptor => descriptor.Id == "rooms.list");
+		await using var host = McpTestHost.Start(all, isExposed: descriptor => descriptor.Id == "rooms.list");
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult result = await client.CallAsync("run_command", """{"id":"rooms.rotate","arguments":{"quarterTurns":1}}""");
@@ -261,7 +277,7 @@ public sealed class CommandMcpServerRunTests
 	[TestMethod]
 	public async Task RunCommand_AnImageAttachment_BecomesImageContent()
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult result = await client.CallAsync("run_command", """{"id":"view.capture"}""");
@@ -271,30 +287,32 @@ public sealed class CommandMcpServerRunTests
 		Assert.AreEqual("""{"width":640,"height":480}""", result.Text());
 
 		var image = (ImageContentBlock)result.Content[1];
+
 		Assert.AreEqual("image/png", image.MimeType);
-		CollectionAssert.AreEqual(RecordingMcpCommands.Png, image.DecodedData.ToArray());
+		Assert.AreSequenceEqual(RecordingMcpCommands.Png, image.DecodedData.ToArray());
 		Assert.AreEqual("viewport.png", image.Meta?["name"]?.GetValue<string>());
 	}
 
 	[TestMethod]
 	public async Task RunCommand_AnAttachmentThatIsNoImage_BecomesAnEmbeddedBlob()
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult result = await client.CallAsync("run_command", """{"id":"view.export"}""");
 
 		var embedded = (EmbeddedResourceBlock)result.Content[1];
 		var blob = (BlobResourceContents)embedded.Resource;
+
 		Assert.AreEqual("text/plain", blob.MimeType);
 		Assert.AreEqual("attachment:///scene.txt", blob.Uri);
-		CollectionAssert.AreEqual("scene"u8.ToArray(), blob.DecodedData.ToArray());
+		Assert.AreSequenceEqual("scene"u8.ToArray(), blob.DecodedData.ToArray());
 	}
 
 	[TestMethod]
 	public async Task RunCommand_EveryRunOfAnAgent_IsReportedByRanWithTheRequestAndTheResult()
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 		McpClient client = await host.ConnectAsync();
 
 		await client.CallAsync("run_command", """{"id":"rooms.rotate","arguments":{"quarterTurns":2,"rooms":[5]}}""");
@@ -314,7 +332,7 @@ public sealed class CommandMcpServerRunTests
 		using var dispatcher = new FakeThreadDispatcher();
 		var commands = new RecordingMcpCommands();
 
-		await using McpTestHost host = McpTestHost.Start(commands.All(), new CommandRunnerOptions { Dispatcher = dispatcher });
+		await using var host = McpTestHost.Start(commands.All(), new CommandRunnerOptions { Dispatcher = dispatcher });
 		McpClient client = await host.ConnectAsync();
 
 		await client.CallAsync("run_command", """{"id":"rooms.rotate","arguments":{"quarterTurns":1}}""");
@@ -325,7 +343,9 @@ public sealed class CommandMcpServerRunTests
 
 		// The dispatcher thread is busy, as a UI thread is while a command works. The pipe and the tools that need no UI thread still answer.
 		Assert.AreEqual(dispatcher.ThreadId, blockedThread);
+
 		CallToolResult listing = await client.CallAsync("list_commands").WaitAsync(s_timeout);
+
 		Assert.AreNotEqual(true, listing.IsError);
 		Assert.IsFalse(blocked.IsCompleted);
 
@@ -340,7 +360,7 @@ public sealed class CommandMcpServerRunTests
 	{
 		using var dispatcher = new FakeThreadDispatcher { RefusesWork = true };
 
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All(), new CommandRunnerOptions { Dispatcher = dispatcher });
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All(), new CommandRunnerOptions { Dispatcher = dispatcher });
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult result = await client.CallAsync("run_command", """{"id":"rooms.list"}""");
@@ -357,7 +377,6 @@ public sealed class CommandMcpServerRunTests
 		public bool TryGetDescriptor(string id, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out CommandDescriptor? found)
 		{
 			found = descriptor;
-
 			return true;
 		}
 	}

@@ -161,6 +161,7 @@ public sealed class DocumentRequestPipelineTests
 		Assert.AreEqual(LocalPath.Normalize(s_filePath), handed.NormalizedFilePath);
 		Assert.AreEqual(text.Length, handed.LineMap.TextLength);
 		Assert.AreEqual(2, handed.LineMap.LineCount);
+
 		TextLineMap lineMap = handed.LineMap;
 
 		Assert.AreSame(lineMap, handed.LineMap);

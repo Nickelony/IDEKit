@@ -16,10 +16,8 @@ public sealed class RequestedDocumentIdReplacerTests
 
 	private static TextPositionRange RangeOf(int line, int start, int end) => new(new TextPosition(line, start), new TextPosition(line, end));
 
-	private static TextDocumentEdit EditOf(string documentId, long? version = null)
-	{
-		return new TextDocumentEdit(documentId, [new TextEdit(RangeOf(1, 0, 3), "new text")]) { Version = version };
-	}
+	private static TextDocumentEdit EditOf(string documentId, long? version = null) =>
+		new TextDocumentEdit(documentId, [new TextEdit(RangeOf(1, 0, 3), "new text")]) { Version = version };
 
 	[TestMethod]
 	public void Replace_ForANullDefinition_ReturnsNull() =>
@@ -29,7 +27,6 @@ public sealed class RequestedDocumentIdReplacerTests
 	public void Replace_ForADefinitionWithoutADocument_ReturnsItUnchanged()
 	{
 		var location = new DefinitionLocation(RangeOf(2, 0, 5), documentId: null, selectionRange: RangeOf(2, 1, 4));
-
 		Assert.AreSame(location, RequestedDocumentIdReplacer.Replace(location, s_requestPath, s_sensitive));
 	}
 
@@ -50,7 +47,6 @@ public sealed class RequestedDocumentIdReplacerTests
 	public void Replace_ForADefinitionInAnotherDocument_ReturnsItUnchanged()
 	{
 		var location = new DefinitionLocation(RangeOf(2, 0, 5), s_otherPath);
-
 		Assert.AreSame(location, RequestedDocumentIdReplacer.Replace(location, s_requestPath, s_sensitive));
 	}
 
@@ -76,7 +72,12 @@ public sealed class RequestedDocumentIdReplacerTests
 			new(s_requestPath, RangeOf(9, 3, 7)),
 		];
 
-		IReadOnlyList<ReferenceLocation> replaced = RequestedDocumentIdReplacer.Replace(locations, RequestDocumentId, s_requestPath, s_sensitive);
+		IReadOnlyList<ReferenceLocation> replaced = RequestedDocumentIdReplacer.Replace(
+			locations,
+			RequestDocumentId,
+			requestFilePath: s_requestPath,
+			pathComparison: s_sensitive
+		);
 
 		Assert.HasCount(3, replaced);
 		Assert.AreEqual(RequestDocumentId, replaced[0].DocumentId);
@@ -87,8 +88,12 @@ public sealed class RequestedDocumentIdReplacerTests
 	}
 
 	[TestMethod]
-	public void Replace_ForNoReferences_ReturnsAnEmptyList() =>
-		Assert.IsEmpty(RequestedDocumentIdReplacer.Replace(Array.Empty<ReferenceLocation>(), RequestDocumentId, s_requestPath, s_sensitive));
+	public void Replace_ForNoReferences_ReturnsAnEmptyList()
+	{
+		Assert.IsEmpty(
+			RequestedDocumentIdReplacer.Replace(locations: [], RequestDocumentId, requestFilePath: s_requestPath, pathComparison: s_sensitive)
+		);
+	}
 
 	[TestMethod]
 	[DataRow(true, true)]
@@ -100,25 +105,40 @@ public sealed class RequestedDocumentIdReplacerTests
 		IReadOnlyList<ReferenceLocation> replaced = RequestedDocumentIdReplacer.Replace(
 			locations,
 			RequestDocumentId,
-			s_requestPath,
-			new LocalPathComparisonPolicy(ignoreCase)
+			requestFilePath: s_requestPath,
+			pathComparison: new LocalPathComparisonPolicy(ignoreCase)
 		);
 
 		Assert.AreEqual(expectedRewritten ? RequestDocumentId : s_requestPathInOtherCase, replaced.Single().DocumentId);
 	}
 
 	[TestMethod]
-	public void Replace_ForANullEdit_ReturnsNull() =>
-		Assert.IsNull(RequestedDocumentIdReplacer.Replace((WorkspaceEdit?)null, RequestDocumentId, s_requestPath, s_sensitive));
+	public void Replace_ForANullEdit_ReturnsNull()
+	{
+		Assert.IsNull(
+			RequestedDocumentIdReplacer.Replace(
+				edit: (WorkspaceEdit?)null,
+				RequestDocumentId,
+				requestFilePath: s_requestPath,
+				pathComparison: s_sensitive
+			)
+		);
+	}
 
 	[TestMethod]
 	public void Replace_ForAnEdit_GivesTheRequestedDocumentTheIdentifierOfTheRequestAndKeepsItsTextEditsAndVersion()
 	{
 		TextDocumentEdit requested = EditOf(s_requestPath, version: 12);
 		TextDocumentEdit other = EditOf(s_otherPath, version: 3);
+
 		var edit = new WorkspaceEdit([requested, other]);
 
-		WorkspaceEdit? replaced = RequestedDocumentIdReplacer.Replace(edit, RequestDocumentId, s_requestPath, s_sensitive);
+		WorkspaceEdit? replaced = RequestedDocumentIdReplacer.Replace(
+			edit,
+			RequestDocumentId,
+			requestFilePath: s_requestPath,
+			pathComparison: s_sensitive
+		);
 
 		Assert.IsNotNull(replaced);
 		Assert.HasCount(2, replaced.DocumentEdits);
@@ -133,7 +153,12 @@ public sealed class RequestedDocumentIdReplacerTests
 	{
 		var edit = new WorkspaceEdit([EditOf(s_requestPath)]);
 
-		WorkspaceEdit? replaced = RequestedDocumentIdReplacer.Replace(edit, RequestDocumentId, s_requestPath, s_sensitive);
+		WorkspaceEdit? replaced = RequestedDocumentIdReplacer.Replace(
+			edit,
+			RequestDocumentId,
+			requestFilePath: s_requestPath,
+			pathComparison: s_sensitive
+		);
 
 		Assert.IsNull(replaced!.DocumentEdits.Single().Version);
 	}
@@ -143,8 +168,19 @@ public sealed class RequestedDocumentIdReplacerTests
 	{
 		var edit = new WorkspaceEdit([EditOf(s_requestPathInOtherCase)]);
 
-		WorkspaceEdit? caseInsensitive = RequestedDocumentIdReplacer.Replace(edit, RequestDocumentId, s_requestPath, s_insensitive);
-		WorkspaceEdit? caseSensitive = RequestedDocumentIdReplacer.Replace(edit, RequestDocumentId, s_requestPath, s_sensitive);
+		WorkspaceEdit? caseInsensitive = RequestedDocumentIdReplacer.Replace(
+			edit,
+			RequestDocumentId,
+			requestFilePath: s_requestPath,
+			pathComparison: s_insensitive
+		);
+
+		WorkspaceEdit? caseSensitive = RequestedDocumentIdReplacer.Replace(
+			edit,
+			RequestDocumentId,
+			requestFilePath: s_requestPath,
+			pathComparison: s_sensitive
+		);
 
 		Assert.AreEqual(RequestDocumentId, caseInsensitive!.DocumentEdits.Single().DocumentId);
 		Assert.AreEqual(s_requestPathInOtherCase, caseSensitive!.DocumentEdits.Single().DocumentId);
@@ -155,7 +191,12 @@ public sealed class RequestedDocumentIdReplacerTests
 	{
 		CodeAction[] actions = [new CodeAction("Remove the call")];
 
-		IReadOnlyList<CodeAction> replaced = RequestedDocumentIdReplacer.Replace(actions, RequestDocumentId, s_requestPath, s_sensitive);
+		IReadOnlyList<CodeAction> replaced = RequestedDocumentIdReplacer.Replace(
+			actions,
+			RequestDocumentId,
+			requestFilePath: s_requestPath,
+			pathComparison: s_sensitive
+		);
 
 		Assert.AreSame(actions[0], replaced.Single());
 	}
@@ -173,12 +214,14 @@ public sealed class RequestedDocumentIdReplacerTests
 				edit: new WorkspaceEdit([EditOf(s_requestPath), EditOf(s_otherPath)]),
 				kind: "quickfix",
 				isPreferred: true,
-				data: data,
-				command: command
+				data,
+				command
 			),
 		];
 
-		CodeAction replaced = RequestedDocumentIdReplacer.Replace(actions, RequestDocumentId, s_requestPath, s_sensitive).Single();
+		CodeAction replaced = RequestedDocumentIdReplacer
+			.Replace(actions, RequestDocumentId, requestFilePath: s_requestPath, pathComparison: s_sensitive)
+			.Single();
 
 		Assert.AreEqual("Fix it", replaced.Title);
 		Assert.AreEqual("quickfix", replaced.Kind);
@@ -198,7 +241,12 @@ public sealed class RequestedDocumentIdReplacerTests
 			new CodeAction("Third", new WorkspaceEdit([EditOf(s_requestPath)])),
 		];
 
-		IReadOnlyList<CodeAction> replaced = RequestedDocumentIdReplacer.Replace(actions, RequestDocumentId, s_requestPath, s_sensitive);
+		IReadOnlyList<CodeAction> replaced = RequestedDocumentIdReplacer.Replace(
+			actions,
+			RequestDocumentId,
+			requestFilePath: s_requestPath,
+			pathComparison: s_sensitive
+		);
 
 		Assert.AreSequenceEqual(["First", "Second", "Third"], [.. replaced.Select(action => action.Title)]);
 	}

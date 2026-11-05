@@ -12,23 +12,20 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 using System.Collections.ObjectModel;
 using System.IO;
 using ICSharpCode.AvalonEdit.Document;
-using Nickelony.CodeKit.Editor.Wpf.Bookmarks;
 using Nickelony.CodeKit.Editor.Bookmarks;
+using Nickelony.CodeKit.Editor.Wpf.Bookmarks;
 using static Nickelony.CodeKit.Editor.Wpf.Tests.DocumentTestHelpers;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 [TestClass]
-public sealed class BookmarkTrackerTests
+public sealed class BookmarkTrackerTests : IDisposable
 {
 	private readonly TemporaryDirectory _tempDirectory = new("BookmarkTrackerTests");
 
 	private string CreateTempPath() => _tempDirectory.GetFilePath("document.txt");
-
-	[TestCleanup]
-	public void Cleanup() => _tempDirectory.Dispose();
 
 	[TestMethod]
 	public void SaveBookmarks_ThenRestoreBookmarks_RoundTripsThroughStore()
@@ -882,4 +879,6 @@ public sealed class BookmarkTrackerTests
 
 		Assert.AreSequenceEqual([2], [.. tracker.GetMarkedLineNumbers()]);
 	}
+
+	public void Dispose() => _tempDirectory.Dispose();
 }

@@ -1,5 +1,5 @@
-using Nickelony.CodeKit.Text.Editing;
 using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.Lsp.Provider;
 
@@ -43,8 +43,8 @@ internal sealed class DocumentSynchronizationCommitter(object syncRoot, TrackedD
 	/// A new record takes it, and an existing record takes it when the synchronization acquires an open lease.
 	/// </param>
 	/// <param name="hostVersion">
-	/// The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none, as a request does. The record keeps it
-	/// beside the version it tracks for the text, and a synchronization that finds the text already tracked restates it for that text.
+	/// The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none, as a request does. The record keeps
+	/// it beside the version it tracks for the text, and a synchronization that finds the text already tracked restates it for that text.
 	/// </param>
 	/// <returns>
 	/// A synchronization directive when the server copy must be updated; otherwise, <see langword="null"/> - a <see langword="null"/> result

@@ -1,6 +1,6 @@
 using System.Text;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Editor.Indentation;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.Editor.Scanning;
 
@@ -34,9 +34,9 @@ public static class CommentOperations
 	/// <param name="text">The text to evaluate. May contain multiple lines.</param>
 	/// <param name="syntax">The comment syntax of the language.</param>
 	/// <remarks>
-	/// The range ends before the first comment and never extends past it, so code after a later comment is outside the range. For a line comment the
-	/// comment's absorbed preceding whitespace and terminator are excluded (see <see cref="CommentSpan"/>); for a block comment the range ends at
-	/// the opener. With no comment the range covers the entire text.
+	/// The range ends before the first comment and never extends past it, so code after a later comment is outside the range. For a line comment
+	/// the comment's absorbed preceding whitespace and terminator are excluded (see <see cref="CommentSpan"/>); for a block comment the range ends
+	/// at the opener. With no comment the range covers the entire text.
 	/// </remarks>
 	/// <example>
 	/// <code>

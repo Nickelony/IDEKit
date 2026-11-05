@@ -1,6 +1,6 @@
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
-using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.FileWatching;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.QuickPick;
 
 namespace Nickelony.Toolkit.QuickPick.Files;
@@ -388,7 +388,12 @@ internal sealed class FileListTracker : IDisposable
 
 		if (
 			index < 0
-			|| !LocalPath.TryGetRelativePathWithSlashes(path, _roots[index], PathComparison, out string relativePath)
+			|| !LocalPath.TryGetRelativePathWithSlashes(
+				normalizedPath: path,
+				normalizedDirectory: _roots[index],
+				comparison: PathComparison,
+				out string relativePath
+			)
 			|| _filter.ExcludesPath(relativePath)
 		)
 		{

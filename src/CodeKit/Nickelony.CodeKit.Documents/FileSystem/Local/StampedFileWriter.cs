@@ -6,10 +6,10 @@ namespace Nickelony.CodeKit.Documents.FileSystem;
 
 /// <summary>Replaces a local file only while it still matches the stamp the caller holds, and reports how the replacement ended.</summary>
 /// <remarks>
-/// <see cref="AtomicFileWriter"/> stages, flushes, publishes and cleans up, so the destination holds either the old content or the complete new
-/// content. This writer adds the stamp check around that publish: a stale destination is rejected before staging by a metadata probe, and the
-/// probe runs again after staging and before each retry of the publish. It also reads the destination again after a failure, because a
-/// failed publish leaves open whether the new content reached it.
+/// <see cref="AtomicFileWriter"/> stages, flushes, publishes and cleans up, so the destination
+/// holds either the old content or the complete new content. This writer adds the stamp check around that publish: a stale destination is rejected
+/// before staging by a metadata probe, and the probe runs again after staging and before each retry of the publish. It also reads the destination
+/// again after a failure, because a failed publish leaves open whether the new content reached it.
 /// </remarks>
 internal sealed class StampedFileWriter
 {
@@ -68,7 +68,11 @@ internal sealed class StampedFileWriter
 			{
 				case AtomicWriteOutcome.Written:
 					DateTime lastWriteTimeUtc = File.GetLastWriteTimeUtc(destinationPath);
-					return new FileReplacementResult(FileReplacementOutcome.Replaced, new FileStamp(Exists: true, content.Length, lastWriteTimeUtc, contentHash));
+
+					return new FileReplacementResult(
+						FileReplacementOutcome.Replaced,
+						new FileStamp(Exists: true, Length: content.Length, lastWriteTimeUtc, contentHash)
+					);
 
 				case AtomicWriteOutcome.Rejected when rejection is not null:
 					return rejection;
@@ -78,10 +82,12 @@ internal sealed class StampedFileWriter
 
 				default:
 					return await ClassifyFailureAsync(
-							result.Exception ?? throw new InvalidOperationException($"The atomic write ended as {result.Outcome} without an exception."),
-							result.StagedFilePath,
+							exception: result.Exception
+								?? throw new InvalidOperationException($"The atomic write ended as {result.Outcome} without an exception."),
+
+							stagedFilePath: result.StagedFilePath,
 							destinationPath,
-							content.Length,
+							contentLength: content.Length,
 							contentHash,
 							expectedStamp
 						)
@@ -95,7 +101,14 @@ internal sealed class StampedFileWriter
 		catch (Exception exception) when (exception is UnauthorizedAccessException or IOException or PlatformNotSupportedException)
 		{
 			// The probe or the capture of a stale destination failed before the writer ran.
-			return await ClassifyFailureAsync(exception, stagedFilePath: null, destinationPath, content.Length, contentHash, expectedStamp)
+			return await ClassifyFailureAsync(
+					exception,
+					stagedFilePath: null,
+					destinationPath,
+					contentLength: content.Length,
+					contentHash,
+					expectedStamp
+				)
 				.ConfigureAwait(false);
 		}
 	}
@@ -164,7 +177,14 @@ internal sealed class StampedFileWriter
 			);
 		}
 
-		return ResolveFailedReplacement(contentLength, contentHash, destinationPath, expectedStamp, observedOnDiskStamp, exception);
+		return ResolveFailedReplacement(
+			temporaryLength: contentLength,
+			temporaryContentHash: contentHash,
+			destinationPath,
+			expectedStamp,
+			observedOnDiskStamp,
+			exception
+		);
 	}
 
 	// Checks the destination once the temporary file is staged, and again before each retry of the publish. A shape that still agrees with

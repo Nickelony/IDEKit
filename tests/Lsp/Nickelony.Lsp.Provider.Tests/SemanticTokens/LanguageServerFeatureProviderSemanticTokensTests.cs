@@ -1,7 +1,7 @@
 using System.Text.Json;
-using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
+using Nickelony.CodeKit.Text.Diagnostics;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
@@ -320,7 +320,7 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 
 		// A restart that negotiates the same legend publishes a new snapshot with new list instances, and the legend that decodes the response is
 		// the same one, so the response is not dropped.
-		client.SemanticTokenTypes = new List<string> { "variable" };
+		client.SemanticTokenTypes = ["variable"];
 		client.ReleaseSemanticTokensFullRequest();
 
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);

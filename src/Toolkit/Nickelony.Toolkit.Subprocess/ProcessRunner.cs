@@ -30,6 +30,7 @@ public sealed class ProcessRunner : IProcessRunner, IProcessLauncher
 	public IProcessHandle Start(ProcessRunRequest request)
 	{
 		ArgumentNullException.ThrowIfNull(request);
+
 		ValidateRequest(request);
 
 		// A shell launch resolves the target through the operating system without returning a process handle,
@@ -48,6 +49,7 @@ public sealed class ProcessRunner : IProcessRunner, IProcessLauncher
 	public async Task<ProcessRunResult> RunAsync(ProcessRunRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
+
 		ValidateRequest(request);
 
 		// A canceled token must not spawn a doomed process or produce its side effects.
@@ -247,6 +249,7 @@ public sealed class ProcessRunner : IProcessRunner, IProcessLauncher
 		{
 			using var graceSource = new CancellationTokenSource(_options.TerminationGracePeriod);
 			await process.WaitForExitAsync(graceSource.Token).ConfigureAwait(false);
+
 			return true;
 		}
 		catch (OperationCanceledException)

@@ -27,7 +27,11 @@ internal sealed class SampleQueries
 		return
 		[
 			CommandDescriptor
-				.Create<ReadDocumentArguments, DocumentReading>(SampleCommandIds.ReadDocument, CommandKind.Query, (arguments, _, _) => ReadDocumentAsync(arguments))
+				.Create<ReadDocumentArguments, DocumentReading>(
+					SampleCommandIds.ReadDocument,
+					CommandKind.Query,
+					(arguments, _, _) => ReadDocumentAsync(arguments)
+				)
 				.WithTitle("Read document")
 				.WithCategory("Read")
 				.WithDescription(
@@ -74,6 +78,7 @@ internal sealed class SampleQueries
 		RequireNonNegative(arguments.MaxTextLength, "maxTextLength");
 
 		string text = pane.Editor.Text;
+
 		int caret = Math.Clamp(pane.Editor.CaretOffset, 0, text.Length);
 		int length = Math.Clamp(pane.Editor.SelectionLength, 0, text.Length);
 		int offset = length == 0 ? caret : Math.Clamp(pane.Editor.SelectionStart, 0, text.Length - length);
@@ -81,14 +86,14 @@ internal sealed class SampleQueries
 		var map = TextLineMap.Build(text);
 
 		return new SelectionReading(
-			pane.FilePath,
+			Path: pane.FilePath,
 			offset,
 			length,
-			caret,
-			PositionAt(map, offset),
-			PositionAt(map, offset + length),
-			Cut(text.Substring(offset, length), arguments.MaxTextLength, out bool truncated),
-			truncated
+			CaretOffset: caret,
+			Start: PositionAt(map, offset),
+			End: PositionAt(map, offset + length),
+			Text: Cut(text.Substring(offset, length), arguments.MaxTextLength, out bool truncated),
+			TextTruncated: truncated
 		);
 	}
 
@@ -97,8 +102,8 @@ internal sealed class SampleQueries
 	/// </summary>
 	/// <param name="rows">The rows of the list.</param>
 	/// <param name="lines">
-	/// The line map of the text each row's position was found in, keyed by document id, so the reading never maps an offset through text that
-	/// changed after the search.
+	/// The line map of the text each row's position was found in, keyed by document id, so the reading never maps an offset through text that changed
+	/// after the search.
 	/// </param>
 	/// <param name="maxCount">The number of rows to read at most.</param>
 	internal static LocationsReading ReadLocations(IReadOnlyList<SampleLocation> rows, IReadOnlyDictionary<string, TextLineMap> lines, int maxCount)
@@ -112,17 +117,22 @@ internal sealed class SampleQueries
 
 			readings.Add(
 				new LocationReading(
-					row.DocumentId,
-					row.Range.Offset,
-					row.Range.Length,
+					Path: row.DocumentId,
+					Offset: row.Range.Offset,
+					Length: row.Range.Length,
 					start,
-					PositionAt(map, row.Range.EndOffset),
-					map.GetLineText(start.LineIndex).Trim()
+					End: PositionAt(map, row.Range.EndOffset),
+					Line: map.GetLineText(start.LineIndex).Trim()
 				)
 			);
 		}
 
-		return new LocationsReading(rows.Count, rows.Select(row => row.DocumentId).Distinct(SampleDocuments.PathComparer).Count(), rows.Count > maxCount, readings);
+		return new LocationsReading(
+			Total: rows.Count,
+			FileCount: rows.Select(row => row.DocumentId).Distinct(SampleDocuments.PathComparer).Count(),
+			Truncated: rows.Count > maxCount,
+			Locations: readings
+		);
 	}
 
 	internal static void RequireNonNegative(int value, string name)
@@ -134,7 +144,6 @@ internal sealed class SampleQueries
 	internal static SamplePosition PositionAt(TextLineMap map, int offset)
 	{
 		TextPosition position = map.GetPosition(offset);
-
 		return new SamplePosition(position.Line, position.Character);
 	}
 
@@ -150,15 +159,15 @@ internal sealed class SampleQueries
 		string text = pane.Editor.Text;
 
 		return new DocumentReading(
-			pane.FilePath,
-			pane.Title,
-			pane.Session.Kind,
-			_documents.GetVersion(pane.FilePath),
-			_documents.IsDirty(pane.FilePath),
-			TextLineMap.Build(text).LineCount,
-			text.Length,
-			Cut(text, arguments.MaxTextLength, out bool truncated),
-			truncated
+			Path: pane.FilePath,
+			Title: pane.Title,
+			Language: pane.Session.Kind,
+			Version: _documents.GetVersion(pane.FilePath),
+			IsDirty: _documents.IsDirty(pane.FilePath),
+			LineCount: TextLineMap.Build(text).LineCount,
+			TextLength: text.Length,
+			Text: Cut(text, arguments.MaxTextLength, out bool truncated),
+			TextTruncated: truncated
 		);
 	}
 
@@ -185,21 +194,26 @@ internal sealed class SampleQueries
 
 			readings.Add(
 				new DiagnosticReading(
-					diagnostic.Severity,
-					diagnostic.Code,
-					diagnostic.Source,
-					diagnostic.Message,
-					range.Offset,
-					range.Length,
-					PositionAt(map, range.Offset),
-					PositionAt(map, range.EndOffset)
+					Severity: diagnostic.Severity,
+					Code: diagnostic.Code,
+					Source: diagnostic.Source,
+					Message: diagnostic.Message,
+					Offset: range.Offset,
+					Length: range.Length,
+					Start: PositionAt(map, range.Offset),
+					End: PositionAt(map, range.EndOffset)
 				)
 			);
 		}
 
 		DiagnosticReading[] ordered = [.. readings.OrderBy(reading => reading.Offset).ThenBy(reading => reading.Length)];
 
-		return new DiagnosticsReading(pane.FilePath, ordered.Length, ordered.Length > arguments.MaxCount, [.. ordered.Take(arguments.MaxCount)]);
+		return new DiagnosticsReading(
+			Path: pane.FilePath,
+			Total: ordered.Length,
+			Truncated: ordered.Length > arguments.MaxCount,
+			Diagnostics: [.. ordered.Take(arguments.MaxCount)]
+		);
 	}
 
 	// The cut never splits a surrogate pair, so the text stays valid.

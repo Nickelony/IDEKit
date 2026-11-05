@@ -139,7 +139,6 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 		try
 		{
 			snapshot = _walker.Walk(cancellationToken);
-
 			TestHooks.BeforeCapturePublish?.Invoke();
 		}
 		catch
@@ -291,12 +290,7 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 			}
 
 			if (skippedUpdateCount > 0)
-			{
-				_logger.LogDebug(
-					"Skipped {Count} tracked file change(s) because a newer apply already committed those paths.",
-					skippedUpdateCount
-				);
-			}
+				_logger.LogDebug("Skipped {Count} tracked file change(s) because a newer apply already committed those paths.", skippedUpdateCount);
 		}
 		finally
 		{

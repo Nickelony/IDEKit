@@ -6,10 +6,7 @@ internal sealed class RecordingRanLog
 	private readonly object _sync = new();
 	private readonly List<Entry> _entries = [];
 
-	public RecordingRanLog(CommandRunner runner)
-	{
-		runner.Ran += Record;
-	}
+	public RecordingRanLog(CommandRunner runner) => runner.Ran += Record;
 
 	public IReadOnlyList<Entry> Entries
 	{
@@ -27,7 +24,7 @@ internal sealed class RecordingRanLog
 	private void Record(object? sender, RanEventArgs e)
 	{
 		lock (_sync)
-			_entries.Add(new Entry(sender, e.Request, e.Result, Environment.CurrentManagedThreadId));
+			_entries.Add(new Entry(sender, Request: e.Request, Result: e.Result, ThreadId: Environment.CurrentManagedThreadId));
 	}
 
 	public sealed record Entry(object? Sender, CommandRunRequest Request, CommandRunResult Result, int ThreadId);

@@ -13,7 +13,14 @@ public sealed class CompletionItemResolverTests
 
 	private static readonly string s_filePath = TestPaths.Script("resolver.test");
 
-	private static readonly CompletionItemPayload s_listed = DeserializeCompletionItemPayload(new { label = "spawn", kind = 3, data = new { completionId = 7 } });
+	private static readonly CompletionItemPayload s_listed = DeserializeCompletionItemPayload(
+		new
+		{
+			label = "spawn",
+			kind = 3,
+			data = new { completionId = 7 },
+		}
+	);
 
 	private static readonly CompletionItemPayload s_answer = DeserializeCompletionItemPayload(
 		new
@@ -47,8 +54,11 @@ public sealed class CompletionItemResolverTests
 
 	private static Func<CancellationToken, Task<CompletionItem>> CallbackOf(SynchronizerTestHost host)
 	{
-		CompletionResolveFactory factory = CreateResolver(host).CreateFactory(s_filePath, RequestedText) ?? throw new InvalidOperationException("No factory.");
-		CompletionItem item = CompletionResponseParser.ParseItem(s_listed, priorityRank: 0, RequestedText) ?? throw new InvalidOperationException("No item.");
+		CompletionResolveFactory factory =
+			CreateResolver(host).CreateFactory(s_filePath, RequestedText) ?? throw new InvalidOperationException("No factory.");
+
+		CompletionItem item =
+			CompletionResponseParser.ParseItem(s_listed, priorityRank: 0, RequestedText) ?? throw new InvalidOperationException("No item.");
 
 		return factory(item, s_listed, 0);
 	}
@@ -57,7 +67,6 @@ public sealed class CompletionItemResolverTests
 	public void CreateFactory_WithoutAClient_ReturnsNull()
 	{
 		(ProviderContext context, RequestRunner runner) = TestProviderContext.CreateWithRunner(client: null);
-
 		Assert.IsNull(new CompletionItemResolver(context, runner).CreateFactory(s_filePath, RequestedText));
 	}
 
@@ -65,7 +74,6 @@ public sealed class CompletionItemResolverTests
 	public void CreateFactory_ForAServerThatCannotResolve_ReturnsNull()
 	{
 		using SynchronizerTestHost host = CreateHost(client => client.SupportsCompletionResolve = false);
-
 		Assert.IsNull(CreateResolver(host).CreateFactory(s_filePath, RequestedText));
 	}
 

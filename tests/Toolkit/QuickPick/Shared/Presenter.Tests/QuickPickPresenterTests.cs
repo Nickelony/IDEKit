@@ -10,7 +10,7 @@ using System.Windows.Media;
 
 namespace Nickelony.Toolkit.QuickPick.Wpf.Tests;
 
-#endif
+#endif // AVALONIAQUICKPICK
 
 /// <summary>
 /// Covers the quick-pick presenter in its toolkit package: the window that opens and closes with the session, the keys, the rows it draws

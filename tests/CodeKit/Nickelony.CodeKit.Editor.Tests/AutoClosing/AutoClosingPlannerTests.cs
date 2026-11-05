@@ -54,11 +54,9 @@ public sealed partial class AutoClosingPlannerTests
 			// Offsets below the document clamp to offset 0, where the closing parenthesis is at the caret.
 			(int.MinValue, ")", true, AutoClosingActionKind.SkipExistingClosingText, ")"),
 			(-1, ")", true, AutoClosingActionKind.SkipExistingClosingText, ")"),
-
 			// Offsets beyond the document clamp to its end, where nothing follows the caret.
 			(text.Length, ")", false, AutoClosingActionKind.None, null),
 			(int.MaxValue, ")", false, AutoClosingActionKind.None, null),
-
 			// An opening parenthesis inserts the closing string at the end boundary. At the start
 			// boundary the closing parenthesis already at the caret suppresses the duplicate pair.
 			(int.MinValue, "(", false, AutoClosingActionKind.None, null),

@@ -2,8 +2,8 @@ namespace Nickelony.Toolkit.QuickPick;
 
 /// <summary>A line, and optionally a one-based column, that a user typed as <c>line</c> or <c>line:column</c>.</summary>
 /// <param name="Line">
-/// The line as typed: a positive line is one-based from the start of the document, and a negative line counts from its end, so <c>-1</c> is the
-/// last line. A mode resolves it with <see cref="ResolveLine"/>.
+/// The line as typed: a positive line is one-based from the start of the document, and a negative line counts from its end,
+/// so <c>-1</c> is the last line. A mode resolves it with <see cref="ResolveLine"/>.
 /// </param>
 /// <param name="Column">The column, or <see langword="null"/> when the text named none.</param>
 /// <remarks>
@@ -19,9 +19,10 @@ public readonly record struct LineColumnQuery(int Line, int? Column)
 	/// <param name="query">The line and column when the method returns <see langword="true"/>; otherwise, <see langword="default"/>.</param>
 	/// <returns><see langword="true"/> when the text is a line, or a line and a column; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
-	/// A line is a run of decimal digits that a minus sign may precede, and a column is a run of decimal digits. The whitespace around a number
-	/// is ignored. A number whose magnitude is past the largest <see cref="int"/> counts as that largest magnitude. An empty column, as in <c>12:</c>, is no column. Anything else, such as a plus sign, a minus sign on a column, a third number
-	/// or a letter, is no position.
+	/// A line is a run of decimal digits that a minus sign may precede, and a column is a run of decimal digits.
+	/// The whitespace around a number is ignored. A number whose magnitude is past the largest <see cref="int"/> counts as that largest magnitude.
+	/// An empty column, as in <c>12:</c>, is no column. Anything else, such as a plus sign, a minus sign on a column, a third number or a letter,
+	/// is no position.
 	/// </remarks>
 	public static bool TryParse(string? text, out LineColumnQuery query)
 	{
@@ -53,8 +54,8 @@ public readonly record struct LineColumnQuery(int Line, int? Column)
 	/// <param name="line">The line as typed, as <see cref="Line"/> holds it.</param>
 	/// <param name="lineCount">The number of lines of the document; a smaller count than one counts as one.</param>
 	/// <returns>
-	/// The line from <c>1</c> to <paramref name="lineCount"/>: a line past the end resolves to the last line, a line of zero to the first, and a
-	/// negative line to the line that many from the end, or to the first line when it reaches past the start.
+	/// The line from <c>1</c> to <paramref name="lineCount"/>: a line past the end resolves to the last line, a line of zero to the first,
+	/// and a negative line to the line that many from the end, or to the first line when it reaches past the start.
 	/// </returns>
 	public static int ResolveLine(int line, int lineCount)
 	{

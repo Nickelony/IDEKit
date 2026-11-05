@@ -32,7 +32,9 @@ internal static partial class IdentifierScanner
 	}
 
 	/// <summary>Finds the symbol the offset names: the dotted name that contains it, cut after the segment that holds the offset.</summary>
-	/// <returns>The segments from the first through that one, joined by dots, or <see langword="null"/> when the offset is not inside a name.</returns>
+	/// <returns>
+	/// The segments from the first through that one, joined by dots, or <see langword="null"/> when the offset is not inside a name.
+	/// </returns>
 	/// <remarks>
 	/// An offset inside <c>shout</c> of <c>util.shout(text)</c> names <c>util.shout</c>, and an offset inside <c>util</c> names <c>util</c>,
 	/// so a caller can tell the member from its qualifier.
@@ -55,8 +57,8 @@ internal static partial class IdentifierScanner
 
 	/// <summary>Finds the last segment of every dotted name that starts with a symbol path, matching whole segments only.</summary>
 	/// <remarks>
-	/// The path <c>util.shout</c> matches <c>util.shout</c> and <c>util.shout.length</c> but not <c>util.shouts</c>, and each range covers
-	/// <c>shout</c> alone, so a rename keeps the qualifier.
+	/// The path <c>util.shout</c> matches <c>util.shout</c> and <c>util.shout.length</c> but not <c>util.shouts</c>, and each range
+	/// covers <c>shout</c> alone, so a rename keeps the qualifier.
 	/// </remarks>
 	internal static IEnumerable<TextRange> FindSegments(string text, string path)
 	{

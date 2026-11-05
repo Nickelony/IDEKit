@@ -7,11 +7,10 @@ public sealed partial class LanguageServerClientTests
 {
 	private const int SmallMaxFrameBytes = 4096;
 
-	private static LanguageServerClientOptions FrameBoundedOptions(int? maxFrameBytes) =>
-		s_briefTeardownClientOptions with
-		{
-			ServerOutput = ServerOutputOptions.Default with { MaxFrameBytes = maxFrameBytes },
-		};
+	private static LanguageServerClientOptions FrameBoundedOptions(int? maxFrameBytes)
+	{
+		return s_briefTeardownClientOptions with { ServerOutput = ServerOutputOptions.Default with { MaxFrameBytes = maxFrameBytes } };
+	}
 
 	[TestMethod]
 	public async Task ServerMessage_ForAFramePastTheBound_EndsTheSessionAndFailsTheRequestWithTheBoundNamed()
@@ -32,9 +31,7 @@ public sealed partial class LanguageServerClientTests
 
 		await AwaitWrittenRequestIdAsync(scripted.Server.Recording, "test/request").ConfigureAwait(false);
 
-		serverFrameStream.Push(
-			JsonRpcFrameTestHelpers.BuildNotification("$/hello", "{\"text\":\"" + new string('x', SmallMaxFrameBytes) + "\"}")
-		);
+		serverFrameStream.Push(JsonRpcFrameTestHelpers.BuildNotification("$/hello", "{\"text\":\"" + new string('x', SmallMaxFrameBytes) + "\"}"));
 
 		await unavailable.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 
@@ -46,7 +43,10 @@ public sealed partial class LanguageServerClientTests
 		Assert.Contains(nameof(ServerOutputOptions.MaxFrameBytes), DescribeChain(failure), DescribeChain(failure));
 
 		Assert.Contains(
-			log => log.StartsWith("Error|", StringComparison.Ordinal) && log.Contains(nameof(ServerOutputOptions.MaxFrameBytes), StringComparison.Ordinal),
+			log =>
+				log.StartsWith("Error|", StringComparison.Ordinal)
+				&& log.Contains(nameof(ServerOutputOptions.MaxFrameBytes), StringComparison.Ordinal),
+
 			logger.Logs,
 			string.Join(Environment.NewLine, logger.Logs)
 		);
@@ -69,7 +69,10 @@ public sealed partial class LanguageServerClientTests
 		int requestId = await WaitForRequestIdAsync(attempt.Recording).ConfigureAwait(false);
 
 		attempt.Responses.Push(
-			JsonRpcFrameTestHelpers.BuildResultResponse(requestId, "{\"capabilities\":{},\"padding\":\"" + new string('p', 2 * SmallMaxFrameBytes) + "\"}")
+			JsonRpcFrameTestHelpers.BuildResultResponse(
+				requestId,
+				"{\"capabilities\":{},\"padding\":\"" + new string('p', 2 * SmallMaxFrameBytes) + "\"}"
+			)
 		);
 
 		LanguageServerStartupResult result = await start.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);

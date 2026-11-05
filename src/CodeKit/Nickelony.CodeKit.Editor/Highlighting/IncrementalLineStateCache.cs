@@ -51,6 +51,7 @@ public sealed class IncrementalLineStateCache<TState>
 
 			EnsureFirstLineStateCached();
 			EnsureStatesCachedThrough(targetLineNumber);
+
 			return _cachedLineStartStates[targetLineNumber - 1];
 		}
 	}

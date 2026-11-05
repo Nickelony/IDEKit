@@ -5,11 +5,11 @@ namespace Nickelony.Lsp.Protocol;
 
 /// <summary>Converts the LSP text-document sync capability from either numeric or object form.</summary>
 /// <remarks>
-/// Reading keeps the <c>change</c> kind, the <c>openClose</c> flag and the <c>save</c> option; the other members of the object form
-/// (<c>willSave</c>, <c>willSaveWaitUntil</c>) are not retained. An unrecognized numeric kind (or a missing <c>change</c> member) maps to
-/// <see cref="TextDocumentSyncKind.None"/>, and so does a value of any other shape, which also reads as asking for neither the open nor the close.
-/// Writing emits the kind as its numeric form when the number says everything the capability states, and as an
-/// object with the kind, the open and close flag and the save option otherwise.
+/// Reading keeps the <c>change</c> kind, the <c>openClose</c> flag and the <c>save</c> option; the other members
+/// of the object form (<c>willSave</c>, <c>willSaveWaitUntil</c>) are not retained. An unrecognized numeric kind (or a missing <c>change</c> member)
+/// maps to <see cref="TextDocumentSyncKind.None"/>, and so does a value of any other shape, which also reads as asking for neither the open
+/// nor the close. Writing emits the kind as its numeric form when the number says everything the capability states, and as an object with the kind,
+/// the open and close flag and the save option otherwise.
 /// </remarks>
 internal sealed class TextDocumentSyncCapabilityJsonConverter : JsonConverter<TextDocumentSyncCapability>
 {
@@ -34,9 +34,7 @@ internal sealed class TextDocumentSyncCapabilityJsonConverter : JsonConverter<Te
 				return NoSynchronization;
 
 			default:
-				using (var ignored = JsonDocument.ParseValue(ref reader))
-				{ }
-
+				using (var ignored = JsonDocument.ParseValue(ref reader)) { }
 				return NoSynchronization;
 		}
 	}
@@ -99,20 +97,18 @@ internal sealed class TextDocumentSyncCapabilityJsonConverter : JsonConverter<Te
 	// The wire form is a boolean or an options object; a server that asks for no save, or writes any other shape, asks for no notification.
 	private static SaveOptionsPayload? ParseSave(JsonElement save)
 	{
-		switch (save.ValueKind)
+		return save.ValueKind switch
 		{
-			case JsonValueKind.True:
-				return new SaveOptionsPayload();
+			JsonValueKind.True => (SaveOptionsPayload?)new SaveOptionsPayload(),
 
-			case JsonValueKind.Object:
-				return new SaveOptionsPayload
+			JsonValueKind.Object => (SaveOptionsPayload?)
+				new SaveOptionsPayload
 				{
 					IncludeText = save.TryGetProperty("includeText", out JsonElement includeText) && includeText.ValueKind == JsonValueKind.True,
-				};
+				},
 
-			default:
-				return null;
-		}
+			_ => null,
+		};
 	}
 
 	private static TextDocumentSyncKind ParseTextDocumentSyncKind(int rawSyncKind)

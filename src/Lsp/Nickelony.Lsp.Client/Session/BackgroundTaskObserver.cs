@@ -8,9 +8,9 @@ namespace Nickelony.Lsp.Client;
 /// messages or diagnostics. The record of logged loops lets disposal skip a second warning for a loop that was already reported.
 /// </para>
 /// <para>
-/// The fault of an abandoned task goes through <see cref="TaskFaultObserver.ObserveAsync"/>. A loop is observed here instead, because its
-/// success and its cancellation are unexpected too while the client is active, and a fault-only helper would not report them; the fault
-/// of a loop is still the exception that <see cref="TaskFaultObserver.GetFault"/> gives.
+/// The fault of an abandoned task goes through <see cref="TaskFaultObserver.ObserveAsync"/>. A loop is observed here instead, because its success
+/// and its cancellation are unexpected too while the client is active, and a fault-only helper would not report them; the fault of a loop
+/// is still the exception that <see cref="TaskFaultObserver.GetFault"/> gives.
 /// </para>
 /// </remarks>
 internal sealed class BackgroundTaskObserver
@@ -36,8 +36,13 @@ internal sealed class BackgroundTaskObserver
 	/// Observes a task that a caller stopped waiting for, so its late failure is logged instead of surfacing as an unobserved exception.
 	/// </summary>
 	/// <param name="task">The abandoned task.</param>
-	internal void ObserveAbandoned(Task task) =>
-		_ = TaskFaultObserver.ObserveAsync(task, exception => _logger.LogDebug(exception, "An abandoned language server connection task later failed."));
+	internal void ObserveAbandoned(Task task)
+	{
+		_ = TaskFaultObserver.ObserveAsync(
+			task,
+			exception => _logger.LogDebug(exception, "An abandoned language server connection task later failed.")
+		);
+	}
 
 	/// <summary>Starts one background loop and observes it so that an unexpected end is reported while the client is still active.</summary>
 	/// <param name="backgroundLoop">The loop delegate.</param>
@@ -47,6 +52,7 @@ internal sealed class BackgroundTaskObserver
 	{
 		var task = Task.Run(backgroundLoop, CancellationToken.None);
 		ObserveLoop(task, loopName);
+
 		return task;
 	}
 

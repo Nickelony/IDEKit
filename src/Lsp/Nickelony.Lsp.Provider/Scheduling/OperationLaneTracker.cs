@@ -85,7 +85,6 @@ internal sealed class OperationLaneTracker(object syncRoot, LocalPathComparisonP
 	internal void Append(OperationLane lane, LaneNode node)
 	{
 		AssertLockHeld();
-
 		lane._tail = node;
 	}
 

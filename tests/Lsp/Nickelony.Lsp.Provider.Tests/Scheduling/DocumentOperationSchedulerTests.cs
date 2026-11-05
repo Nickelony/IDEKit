@@ -11,6 +11,7 @@ public sealed partial class DocumentOperationSchedulerTests
 		var scheduler = new DocumentOperationScheduler();
 		var firstStarted = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var allowFirstToFinish = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
 		using var cancellationTokenSource = new CancellationTokenSource();
 
 		int canceledOperationCallCount = 0;
@@ -22,6 +23,7 @@ public sealed partial class DocumentOperationSchedulerTests
 			{
 				firstStarted.TrySetResult(true);
 				await allowFirstToFinish.Task.ConfigureAwait(false);
+
 				return true;
 			},
 
@@ -57,6 +59,7 @@ public sealed partial class DocumentOperationSchedulerTests
 		var scheduler = new DocumentOperationScheduler();
 		var firstStarted = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var allowFirstToFinish = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
 		using var cancellationTokenSource = new CancellationTokenSource();
 
 		int canceledOperationCallCount = 0;
@@ -69,6 +72,7 @@ public sealed partial class DocumentOperationSchedulerTests
 			{
 				firstStarted.TrySetResult(true);
 				await allowFirstToFinish.Task.ConfigureAwait(false);
+
 				return true;
 			},
 
@@ -136,6 +140,7 @@ public sealed partial class DocumentOperationSchedulerTests
 			{
 				firstStarted.TrySetResult(true);
 				await allowFirstToFinish.Task.ConfigureAwait(false);
+
 				return true;
 			},
 
@@ -186,6 +191,7 @@ public sealed partial class DocumentOperationSchedulerTests
 			{
 				firstStarted.TrySetResult(true);
 				await allowFirstToFinish.Task.ConfigureAwait(false);
+
 				return true;
 			},
 
@@ -233,6 +239,7 @@ public sealed partial class DocumentOperationSchedulerTests
 			{
 				firstStarted.TrySetResult(true);
 				await allowFirstToFinish.Task.ConfigureAwait(false);
+
 				return true;
 			},
 

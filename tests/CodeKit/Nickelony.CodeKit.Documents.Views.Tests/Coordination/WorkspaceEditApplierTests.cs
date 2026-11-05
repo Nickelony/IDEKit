@@ -1,10 +1,10 @@
-using Nickelony.CodeKit.Documents.Failures;
-using Nickelony.CodeKit.Text;
-using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Replacement;
 using Nickelony.CodeKit.Documents.Views.Coordination;
+using Nickelony.CodeKit.LanguageFeatures.Editing;
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
@@ -15,7 +15,11 @@ public sealed class WorkspaceEditApplierTests
 	private const string FirstText = "local value = 1\nprint(value)";
 	private const string SecondText = "return value";
 
-	private static readonly DocumentOpenOptions s_openOptions = new() { NoBomEncodings = [TextEncoding.Utf8], NewFileFormat = TestSnapshots.FileFormat };
+	private static readonly DocumentOpenOptions s_openOptions = new()
+	{
+		NoBomEncodings = [TextEncoding.Utf8],
+		NewFileFormat = TestSnapshots.FileFormat,
+	};
 
 	public required TestContext TestContext { get; set; }
 
@@ -167,12 +171,14 @@ public sealed class WorkspaceEditApplierTests
 		using var cancellation = new CancellationTokenSource();
 
 		TextView first = await host.AttachAsync(host.First, "first");
+
 		await host.AttachAsync(host.Second, "second");
 		await cancellation.CancelAsync();
 
 		WorkspaceEditApplyResult result = await new WorkspaceEditApplier(host.Coordinator).ApplyAsync(Rename(host), cancellation.Token);
 
 		AssertCanceledBeforeThePlan(result);
+
 		Assert.AreEqual(FirstText, host.ContentOf(host.First));
 		Assert.AreEqual(SecondText, host.ContentOf(host.Second));
 		Assert.AreEqual(FirstText, first.Text);
@@ -183,6 +189,7 @@ public sealed class WorkspaceEditApplierTests
 	{
 		await using var host = new TestHost();
 		using var cancellation = new CancellationTokenSource();
+
 		await cancellation.CancelAsync();
 
 		var applier = new WorkspaceEditApplier(host.Coordinator, new WorkspaceEditApplierOptions { OpenOptions = s_openOptions });
@@ -190,6 +197,7 @@ public sealed class WorkspaceEditApplierTests
 		WorkspaceEditApplyResult result = await applier.ApplyAsync(Rename(host), cancellation.Token);
 
 		AssertCanceledBeforeThePlan(result);
+
 		Assert.IsFalse(host.Store.TryGetSnapshot(host.First, out _));
 		Assert.IsFalse(host.Store.TryGetSnapshot(host.Second, out _));
 	}
@@ -212,6 +220,7 @@ public sealed class WorkspaceEditApplierTests
 		WorkspaceEditApplyResult result = await new WorkspaceEditApplier(host.Coordinator).ApplyAsync(Rename(host), cancellation.Token);
 
 		AssertCanceledBeforeThePlan(result);
+
 		Assert.AreEqual("local value = 2\nprint(value)", host.ContentOf(host.First));
 		Assert.AreEqual(SecondText, host.ContentOf(host.Second));
 		Assert.IsTrue(later.HasPendingEdits);
@@ -366,8 +375,9 @@ public sealed class WorkspaceEditApplierTests
 	}
 
 	// Renames "value" in the first file only, with the version the language server states for that file.
-	private static WorkspaceEdit RenameFirst(TestHost host, long? version) =>
-		new([
+	private static WorkspaceEdit RenameFirst(TestHost host, long? version)
+	{
+		return new([
 			new TextDocumentEdit(
 				host.First,
 
@@ -380,6 +390,7 @@ public sealed class WorkspaceEditApplierTests
 				Version = version,
 			},
 		]);
+	}
 
 	[TestMethod]
 	public async Task ApplyAsync_AnEditThatStatesAnOlderVersionThanTheDocument_IsADocumentChangedIssue_AndNothingApplies()
@@ -396,6 +407,7 @@ public sealed class WorkspaceEditApplierTests
 
 		var edit = new WorkspaceEdit([
 			.. RenameFirst(host, statedVersion).DocumentEdits,
+
 			new TextDocumentEdit(host.Second, [Edit(line: 0, startCharacter: 7, endCharacter: 12, newText: "renamed")])
 			{
 				Version = host.VersionOf(host.Second),
@@ -899,6 +911,7 @@ public sealed class WorkspaceEditApplierTests
 				{
 					Task stop = Coordinator.StopAsync();
 					started.Set();
+
 					return stop;
 				});
 			}
@@ -921,8 +934,7 @@ public sealed class WorkspaceEditApplierTests
 
 	// An editor view over a string; OnReplaced runs after each replacement the coordinator makes, inside the coordinator's operation. Without a
 	// publish delay it publishes only when the coordinator asks; with TimeSpan.Zero it publishes each change at once.
-	private sealed class TextView(string viewId, TimeSpan? publishDelay = null)
-		: DocumentTextViewBase(viewId, TestHost.Dispatcher, publishDelay)
+	private sealed class TextView(string viewId, TimeSpan? publishDelay = null) : DocumentTextViewBase(viewId, TestHost.Dispatcher, publishDelay)
 	{
 		public string Text { get; private set; } = string.Empty;
 

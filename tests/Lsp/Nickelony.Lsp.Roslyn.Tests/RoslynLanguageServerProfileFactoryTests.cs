@@ -107,7 +107,18 @@ public sealed class RoslynLanguageServerProfileFactoryTests
 
 		// The kinds mirror the quickfix, refactor and source kinds the server serves; the provider maps kinds as opaque strings.
 		Assert.AreSequenceEqual(
-			["", "quickfix", "refactor", "refactor.extract", "refactor.inline", "refactor.rewrite", "source", "source.organizeImports", "source.fixAll"],
+			[
+				"",
+				"quickfix",
+				"refactor",
+				"refactor.extract",
+				"refactor.inline",
+				"refactor.rewrite",
+				"source",
+				"source.organizeImports",
+				"source.fixAll",
+			],
+
 			[.. profile.ClientCapabilities.CodeActionKinds]
 		);
 	}

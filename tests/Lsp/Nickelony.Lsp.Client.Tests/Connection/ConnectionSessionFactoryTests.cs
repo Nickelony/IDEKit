@@ -25,7 +25,10 @@ public sealed class ConnectionSessionFactoryTests
 		);
 	}
 
-	private static ServerOutputOptions StandardErrorBound(int maximum) => ServerOutputOptions.Default with { MaxStandardErrorLineCharacters = maximum };
+	private static ServerOutputOptions StandardErrorBound(int maximum)
+	{
+		return ServerOutputOptions.Default with { MaxStandardErrorLineCharacters = maximum };
+	}
 
 	private static ClientCollaboratorTestHost HostWithStandardErrorBound(int maximum) =>
 		new(options: LanguageServerClientOptions.Default with { ServerOutput = StandardErrorBound(maximum) });
@@ -190,8 +193,17 @@ public sealed class ConnectionSessionFactoryTests
 		using Process process = ProcessTestHelpers.StartProcessThatWritesToStandardError(new string('e', 64));
 		using var logger = new RecordingLogger(LogLevel.Warning);
 
-		var host = new ClientCollaboratorTestHost(logger, options: LanguageServerClientOptions.Default with { ServerOutput = StandardErrorBound(20) });
+		var host = new ClientCollaboratorTestHost(
+			logger,
+
+			options: LanguageServerClientOptions.Default with
+			{
+				ServerOutput = StandardErrorBound(20),
+			}
+		);
+
 		using var serverOutput = new GatedReadStream();
+
 		ConnectionSession session = host.SessionFactory.Create(new RecordingLanguageServerConnection(serverOutput, Stream.Null, process));
 
 		host.SessionFactory.AttachJsonRpc(session);
@@ -205,7 +217,10 @@ public sealed class ConnectionSessionFactoryTests
 		Assert.IsNull(host.State.ActiveSession);
 
 		Assert.Contains(
-			log => log.StartsWith("Error|", StringComparison.Ordinal) && log.Contains(nameof(ServerOutputOptions.MaxStandardErrorLineCharacters), StringComparison.Ordinal),
+			log =>
+				log.StartsWith("Error|", StringComparison.Ordinal)
+				&& log.Contains(nameof(ServerOutputOptions.MaxStandardErrorLineCharacters), StringComparison.Ordinal),
+
 			logger.Logs,
 			string.Join(Environment.NewLine, logger.Logs)
 		);

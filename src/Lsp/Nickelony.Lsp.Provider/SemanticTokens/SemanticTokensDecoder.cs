@@ -119,6 +119,7 @@ internal static class SemanticTokensDecoder
 		// token captures its own owned snapshot from the shared template.
 		IReadOnlyList<string> resolvedModifiers = Array.AsReadOnly([.. modifiers]);
 		cache[modifierMask] = resolvedModifiers;
+
 		return resolvedModifiers;
 	}
 }

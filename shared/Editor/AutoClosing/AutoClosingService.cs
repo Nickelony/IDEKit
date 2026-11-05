@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Editor.AutoClosing;
-using Nickelony.CodeKit.Text.Editing;
 using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Editing;
 #if AVALONIAEDIT
 using Avalonia.Input;
 using AvaloniaEdit;
@@ -16,7 +16,7 @@ using Nickelony.CodeKit.Editor.Wpf.Editing;
 using System.Windows.Input;
 using ModifierKeys = System.Windows.Input.ModifierKeys;
 using TextInputEventArgs = System.Windows.Input.TextCompositionEventArgs;
-#endif
+#endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
 

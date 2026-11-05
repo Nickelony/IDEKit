@@ -20,7 +20,7 @@ public sealed class WorkspaceChangeSenderTests
 			Client = hasClient ? client ?? new FakeLanguageServerClient { ConnectionGeneration = 4 } : null;
 
 			var owner = new WorkspaceChangeOwnerContext(
-				Client: Client,
+				Client,
 				Disposal,
 				EnsureConnectionStartedAsync: static _ => Task.FromResult(true),
 

@@ -1,11 +1,11 @@
 using System.IO;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
-using Nickelony.CodeKit.Text.Diagnostics;
-using Nickelony.CodeKit.Text;
-using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Diagnostics;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.Samples;
 
@@ -81,10 +81,7 @@ internal sealed partial class SampleProjectDiagnostics : IDisposable
 		return Task.Run<IReadOnlyDictionary<string, IReadOnlyList<Diagnostic>>>(() => Scan(editorTexts, cancellationToken), cancellationToken);
 	}
 
-	private Dictionary<string, IReadOnlyList<Diagnostic>> Scan(
-		IReadOnlyDictionary<string, string> editorTexts,
-		CancellationToken cancellationToken
-	)
+	private Dictionary<string, IReadOnlyList<Diagnostic>> Scan(IReadOnlyDictionary<string, string> editorTexts, CancellationToken cancellationToken)
 	{
 		var result = new Dictionary<string, IReadOnlyList<Diagnostic>>(SampleDocuments.PathComparer);
 

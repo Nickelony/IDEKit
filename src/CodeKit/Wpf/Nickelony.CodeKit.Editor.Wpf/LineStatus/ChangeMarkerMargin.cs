@@ -1,8 +1,8 @@
 using System.Windows;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Rendering;
-using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.CodeKit.Editor.LineStatus;
+using Nickelony.CodeKit.Editor.Wpf.Media;
 
 namespace Nickelony.CodeKit.Editor.Wpf.LineStatus;
 

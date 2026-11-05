@@ -17,8 +17,7 @@ public interface IDocumentFileSystem
 	/// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
 	/// <exception cref="OperationCanceledException">The read was canceled.</exception>
 	/// <remarks>
-	/// An implementation
-	/// returns <see cref="FileReadResult.FromContent"/> for content it decoded or <see cref="FileReadResult.FromBytes"/>
+	/// An implementation returns <see cref="FileReadResult.FromContent"/> for content it decoded or <see cref="FileReadResult.FromBytes"/>
 	/// for bytes the store decodes; missing files return <see cref="FileReadResult.Missing"/>, and a directory path
 	/// must return <see cref="FileReadResult.Directory"/>.
 	/// </remarks>
@@ -74,9 +73,9 @@ public interface IDocumentFileSystem
 	/// <paramref name="sourcePath"/> or <paramref name="destinationPath"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// A move that fails after its destination may have been touched reports <see cref="FileMoveOutcome.MoveStateUnknown"/> when its final
-	/// state cannot be established, for example a case-only move whose rollback move also failed; a successful move reports the resulting destination
-	/// stamp in <see cref="FileMoveResult.ObservedOnDiskStamp"/>.
+	/// A move that fails after its destination may have been touched reports <see cref="FileMoveOutcome.MoveStateUnknown"/> when its final state
+	/// cannot be established, for example a case-only move whose rollback move also failed; a successful move reports the resulting destination stamp
+	/// in <see cref="FileMoveResult.ObservedOnDiskStamp"/>.
 	/// </remarks>
 	Task<FileMoveResult> MoveAsync(
 		string sourcePath,
@@ -100,9 +99,8 @@ public interface IDocumentFileSystem
 	/// <param name="expectedStamp">The file stamp that must still match.</param>
 	/// <param name="cancellationToken">A token that can cancel the delete.</param>
 	/// <returns>
-	/// The deletion outcome; a path that is absent after a matching stamp reports <see cref="FileDeleteOutcome.Deleted"/>,
-	/// and a path that exists as a directory reports <see cref="FileDeleteOutcome.DeleteFailed"/>
-	/// with <see cref="DocumentOperationFailureCodes.IsDirectory"/>.
+	/// The deletion outcome; a path that is absent after a matching stamp reports <see cref="FileDeleteOutcome.Deleted"/>, and a path that exists
+	/// as a directory reports <see cref="FileDeleteOutcome.DeleteFailed"/> with <see cref="DocumentOperationFailureCodes.IsDirectory"/>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
 	/// <remarks>

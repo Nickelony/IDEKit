@@ -3,7 +3,10 @@ using Nickelony.Toolkit.Commands;
 
 namespace Nickelony.Toolkit.QuickPick.Commands.Tests;
 
-/// <summary>Covers what the palette lists: the text of each item, its order, and the hooks and availability checks that supply the title, the category, the shortcut and the reason.</summary>
+/// <summary>
+/// Covers what the palette lists: the text of each item, its order, and the hooks and availability checks that supply the title, the category,
+/// the shortcut and the reason.
+/// </summary>
 [TestClass]
 public sealed partial class CommandQuickPickProviderTests
 {
@@ -21,7 +24,11 @@ public sealed partial class CommandQuickPickProviderTests
 	public async Task GetItemsAsync_ACommand_ShowsItsTitleItsCategoryItsShortcutAndItsId()
 	{
 		var catalog = new CommandCatalog([TestCommands.Simple("file.save", "Save", "File")]);
-		CommandQuickPickProvider provider = CreateProvider(catalog, new CommandQuickPickHooks { GetShortcutText = descriptor => descriptor.Id == "file.save" ? "Ctrl+S" : null });
+
+		CommandQuickPickProvider provider = CreateProvider(
+			catalog,
+			new CommandQuickPickHooks { GetShortcutText = descriptor => descriptor.Id == "file.save" ? "Ctrl+S" : null }
+		);
 
 		QuickPickItem item = (await ListAsync(provider)).Single();
 
@@ -67,7 +74,12 @@ public sealed partial class CommandQuickPickProviderTests
 	[TestMethod]
 	public async Task GetItemsAsync_TheOrderFollowsTheCurrentUiCulture()
 	{
-		var catalog = new CommandCatalog([TestCommands.Simple("a.z", "Zebra"), TestCommands.Simple("b.a", "Äpfel"), TestCommands.Simple("c.o", "Orange")]);
+		var catalog = new CommandCatalog([
+			TestCommands.Simple("a.z", "Zebra"),
+			TestCommands.Simple("b.a", "Äpfel"),
+			TestCommands.Simple("c.o", "Orange"),
+		]);
+
 		CommandQuickPickProvider provider = CreateProvider(catalog);
 		CultureInfo original = CultureInfo.CurrentUICulture;
 
@@ -123,7 +135,17 @@ public sealed partial class CommandQuickPickProviderTests
 		IReadOnlyList<QuickPickItem> items = await ListAsync(
 			CreateProvider(
 				catalog,
-				new CommandQuickPickHooks { GetTitle = descriptor => descriptor.Id switch { "a.empty" => string.Empty, "b.blank" => "   ", _ => null } }
+
+				new CommandQuickPickHooks
+				{
+					GetTitle = descriptor =>
+						descriptor.Id switch
+						{
+							"a.empty" => string.Empty,
+							"b.blank" => "   ",
+							_ => null,
+						},
+				}
 			)
 		);
 
@@ -133,14 +155,25 @@ public sealed partial class CommandQuickPickProviderTests
 	[TestMethod]
 	public async Task GetItemsAsync_TheCategoryHookTranslatesTheDescriptionAndLeavesTheIconKeyAlone()
 	{
-		var catalog = new CommandCatalog([TestCommands.Simple("file.save", "Save", "File"), TestCommands.Simple("edit.undo", "Undo", "Edit"), TestCommands.Simple("view.zoom", "Zoom")]);
+		var catalog = new CommandCatalog([
+			TestCommands.Simple("file.save", "Save", "File"),
+			TestCommands.Simple("edit.undo", "Undo", "Edit"),
+			TestCommands.Simple("view.zoom", "Zoom"),
+		]);
 
 		var hooks = new CommandQuickPickHooks
 		{
-			GetCategory = descriptor => descriptor.Category switch { "File" => "Datei", "Edit" => " ", _ => "Ansicht" },
+			GetCategory = descriptor =>
+				descriptor.Category switch
+				{
+					"File" => "Datei",
+					"Edit" => " ",
+					_ => "Ansicht",
+				},
 		};
 
 		IReadOnlyList<QuickPickItem> items = await ListAsync(CreateProvider(catalog, hooks));
+
 		QuickPickItem save = items.Single(item => item.Key == "file.save");
 		QuickPickItem undo = items.Single(item => item.Key == "edit.undo");
 		QuickPickItem zoom = items.Single(item => item.Key == "view.zoom");
@@ -225,7 +258,11 @@ public sealed partial class CommandQuickPickProviderTests
 	public async Task GetItemsAsync_ACommandWhoseCheckNamesAReason_IsDimmedWithTheReasonAsItsDetail()
 	{
 		string? reason = "Open a document first.";
-		var catalog = new CommandCatalog([TestCommands.Simple("file.save", "Save"), TestCommands.Simple("edit.format", "Format", availability: () => reason)]);
+
+		var catalog = new CommandCatalog([
+			TestCommands.Simple("file.save", "Save"),
+			TestCommands.Simple("edit.format", "Format", availability: () => reason),
+		]);
 
 		CommandQuickPickProvider provider = CreateProvider(catalog);
 
@@ -245,7 +282,11 @@ public sealed partial class CommandQuickPickProviderTests
 	public async Task GetItemsAsync_APresetOfAnUnavailableTarget_IsDimmed()
 	{
 		CommandDescriptor target = TestCommands.NeedsArguments("rooms.rotate").WithAvailability(() => "No rooms are selected.");
-		var catalog = new CommandCatalog([target, CommandDescriptor.Preset("rooms.rotateClockwise", target, new TestCommands.CountArguments(-1)).WithTitle("Rotate clockwise")]);
+
+		var catalog = new CommandCatalog([
+			target,
+			CommandDescriptor.Preset("rooms.rotateClockwise", target, new TestCommands.CountArguments(-1)).WithTitle("Rotate clockwise"),
+		]);
 
 		QuickPickItem item = (await ListAsync(CreateProvider(catalog))).Single();
 
@@ -257,7 +298,9 @@ public sealed partial class CommandQuickPickProviderTests
 	[TestMethod]
 	public async Task GetItemsAsync_ACheckThatThrows_LeavesTheCommandEnabledSoTheRunReportsTheFault()
 	{
-		var catalog = new CommandCatalog([TestCommands.Simple("edit.format", "Format", availability: () => throw new InvalidOperationException("The selection is gone."))]);
+		var catalog = new CommandCatalog([
+			TestCommands.Simple("edit.format", "Format", availability: () => throw new InvalidOperationException("The selection is gone.")),
+		]);
 
 		QuickPickItem item = (await ListAsync(CreateProvider(catalog))).Single();
 
@@ -274,6 +317,7 @@ public sealed partial class CommandQuickPickProviderTests
 			TestCommands.Simple(
 				"file.save",
 				"Save",
+
 				availability: () =>
 				{
 					calls.Add("availability");
@@ -325,6 +369,7 @@ public sealed partial class CommandQuickPickProviderTests
 			TestCommands.Simple(
 				"file.save",
 				"Save",
+
 				availability: () =>
 				{
 					threads.Add(Environment.CurrentManagedThreadId);
@@ -360,10 +405,7 @@ public sealed partial class CommandQuickPickProviderTests
 	}
 
 	[TestMethod]
-	public void Constructor_ANullRunnerThrows()
-	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => new CommandQuickPickProvider(null!));
-	}
+	public void Constructor_ANullRunnerThrows() => Assert.ThrowsExactly<ArgumentNullException>(() => new CommandQuickPickProvider(null!));
 
 	[TestMethod]
 	public void TheMode_HasTheCommandPrefixTheWordFilterAndTheTextsOfTheOptions()
@@ -371,8 +413,10 @@ public sealed partial class CommandQuickPickProviderTests
 		var catalog = new CommandCatalog([]);
 
 		CommandQuickPickProvider english = CreateProvider(catalog);
+
 		CommandQuickPickProvider german = CreateProvider(
 			catalog,
+
 			options: new CommandQuickPickOptions
 			{
 				Name = "Befehle",
@@ -400,7 +444,10 @@ public sealed partial class CommandQuickPickProviderTests
 	{
 		var catalog = new CommandCatalog([TestCommands.Simple("file.save", "Save")]);
 
-		CommandQuickPickProvider provider = CreateProvider(catalog, options: new CommandQuickPickOptions { OtherGroupLabel = null, RecentGroupLabel = null });
+		CommandQuickPickProvider provider = CreateProvider(
+			catalog,
+			options: new CommandQuickPickOptions { OtherGroupLabel = null, RecentGroupLabel = null }
+		);
 
 		Assert.IsNull((await ListAsync(provider)).Single().Group?.Label);
 		Assert.IsNull(provider.RecentGroup?.Label);

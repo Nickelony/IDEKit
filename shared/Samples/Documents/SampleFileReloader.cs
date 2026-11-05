@@ -1,9 +1,9 @@
 using System.IO;
-using Nickelony.Toolkit.AsyncCoordination.Callbacks;
-using Nickelony.Toolkit.LocalPaths;
-using Nickelony.Toolkit.FileWatching;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Reloading;
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
+using Nickelony.Toolkit.FileWatching;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Samples;
 
@@ -11,8 +11,8 @@ namespace Nickelony.Samples;
 /// Watches a folder and reloads each tracked document whose file changes on disk through a <see cref="FileReloadCoordinator{TDecision}"/>.
 /// </summary>
 /// <remarks>
-/// A <see cref="FileWatchSupervisor"/> owns each watcher, so a watcher error restarts the watching and replays the changes it missed. The
-/// watcher queues the changed paths and starts a pass without waiting for it, because a conflict prompt would stall the watcher and a failing
+/// A <see cref="FileWatchSupervisor"/> owns each watcher, so a watcher error restarts the watching and replays the changes it missed.
+/// The watcher queues the changed paths and starts a pass without waiting for it, because a conflict prompt would stall the watcher and a failing
 /// pass would count as a failed dispatch. The coordinator serializes the passes and drains every path queued while one runs.
 /// </remarks>
 internal sealed class SampleFileReloader : IAsyncDisposable
@@ -31,10 +31,12 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 	/// <param name="documents">The store whose documents the hooks reload, whose path comparison the watchers share.</param>
 	/// <param name="hooks">Reload a document, resolve a conflict and report a failed reload.</param>
 	/// <param name="reportAsync">Reports a pass that failed outside the hooks, and a watcher that could not be restarted.</param>
-	/// <param name="watcherFactory">Creates the watcher of a folder, or <see langword="null"/> for a <see cref="FileWatcher"/> over every file.</param>
+	/// <param name="watcherFactory">
+	/// Creates the watcher of a folder, or <see langword="null"/> for a <see cref="FileWatcher"/> over every file.
+	/// </param>
 	/// <param name="ignoredFolderPath">
-	/// The normalized folder whose changes neither reload a document nor raise <see cref="FilesChanged"/>, such as the folder that holds the state of
-	/// the watched folder, or <see langword="null"/> to react to every change.
+	/// The normalized folder whose changes neither reload a document nor raise <see cref="FilesChanged"/>, such as the folder that holds the state
+	/// of the watched folder, or <see langword="null"/> to react to every change.
 	/// </param>
 	internal SampleFileReloader(
 		IDocumentReader documents,
@@ -64,10 +66,8 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 			new FileWatchSupervisorSpecification(
 				RootFolderPath: LocalPath.Normalize(folder),
 				DisplayName: "Sample",
-
 				// The watcher coalesces a burst of events into one batch, so the sample needs no timer of its own.
 				WatchSpecifications: [new FileWatchSpecification("*", IncludeSubdirectories: true)],
-
 				FileWatcherFactory: _watcherFactory,
 				FileSnapshotTrackerFactory: CreateTracker
 			),
@@ -84,6 +84,7 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 				},
 
 				DispatchAsync = DispatchAsync,
+
 				ObserveBackgroundTask = (task, description) =>
 					_ = TaskFaultObserver.ObserveAsync(task, exception => _ = _reportAsync($"{description} failed: {exception.Message}")),
 			}
@@ -112,14 +113,16 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 		string folder,
 		Func<FileChangeBatch, CancellationToken, Task> dispatchAsync,
 		Action<IFileWatcher, Exception?> onWatcherFailed
-	) =>
-		new(
-			folder,
+	)
+	{
+		return new(
+			rootFolderPath: folder,
 			dispatchAsync,
 			watchSpecifications: [new FileWatchSpecification("*", IncludeSubdirectories: true)],
 			onWatcherFailed,
 			pathComparison: _documents.Options.PathComparison
 		);
+	}
 
 	private FileSnapshotTracker CreateTracker(string folder, IReadOnlyList<FileWatchSpecification> specifications) =>
 		new(folder, specifications, _documents.Options.PathComparison);

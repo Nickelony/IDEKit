@@ -34,7 +34,6 @@ internal static class RegexHighlightingRuleSetConversion
 			var highlightingSpan = new HighlightingSpan
 			{
 				StartExpression = span.Begin,
-
 				// A span without an end pattern stays open to the document end: the editor's span model
 				// requires an end expression and the highlight engine dereferences it while coloring, so
 				// the null is mapped to a pattern that cannot match anything.
@@ -42,7 +41,6 @@ internal static class RegexHighlightingRuleSetConversion
 				SpanColor = span.SpanStyle.ToHighlightingColor(),
 				StartColor = span.BeginStyle?.ToHighlightingColor(),
 				EndColor = span.EndStyle?.ToHighlightingColor(),
-
 				// Without a dedicated begin or end style, the span color covers the delimiter matches as well.
 				SpanColorIncludesStart = span.BeginStyle is null,
 				SpanColorIncludesEnd = span.EndStyle is null,

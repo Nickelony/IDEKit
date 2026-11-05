@@ -30,14 +30,16 @@ internal sealed class SequentialDiagnosticsSubscriberSet<THandler> : SequentialS
 	}
 
 	/// <inheritdoc/>
-	internal override SequentialDiagnosticsSubscription<THandler> CreateSubscription(THandler handler) =>
-		new(
+	internal override SequentialDiagnosticsSubscription<THandler> CreateSubscription(THandler handler)
+	{
+		return new(
 			handler,
 			invokeHandler: _invokeHandler,
 			logHandlerFailure: _logHandlerFailure,
 			documentKeyComparer: _documentKeyComparer,
 			testHooks: _testHooks
 		);
+	}
 
 	/// <summary>Queues one diagnostics payload for each current subscriber.</summary>
 	/// <param name="documentKey">The document key that coalesces repeated payloads per subscriber.</param>

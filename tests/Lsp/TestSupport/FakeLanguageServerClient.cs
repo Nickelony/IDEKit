@@ -137,7 +137,10 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 	/// </remarks>
 	public TextDocumentSyncKind TextDocumentSyncKind { get; set; } = TextDocumentSyncKind.Incremental;
 
-	/// <summary>Whether <see cref="NegotiatedCapabilities"/> reports that the server asked for open and close notifications, or <see langword="null"/> for no statement.</summary>
+	/// <summary>
+	/// Whether <see cref="NegotiatedCapabilities"/> reports that the server asked for open and close notifications,
+	/// or <see langword="null"/> for no statement.
+	/// </summary>
 	public bool? SupportsDidOpenClose { get; set; }
 
 	/// <summary>Whether <see cref="NegotiatedCapabilities"/> reports that the server asked for <c>textDocument/didSave</c>.</summary>
@@ -211,7 +214,6 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 	public event EventHandler? SemanticTokensRefreshRequested
 	{
 		add => _semanticTokensRefreshRequested += value;
-
 		remove
 		{
 			if (ThrowOnSemanticTokensRefreshRequestedRemoval)
@@ -311,6 +313,7 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 
 		ConnectionGeneration++;
 		IsReady = true;
+
 		return LanguageServerStartupResult.Ready;
 	}
 

@@ -21,6 +21,7 @@ public sealed partial class DocumentOperationSchedulerTests
 			{
 				exclusiveStarted.TrySetResult(true);
 				await allowExclusiveToFinish.Task.ConfigureAwait(false);
+
 				return true;
 			},
 
@@ -139,6 +140,7 @@ public sealed partial class DocumentOperationSchedulerTests
 			{
 				exclusiveStarted.TrySetResult(true);
 				await allowExclusiveToFinish.Task.ConfigureAwait(false);
+
 				return true;
 			},
 
@@ -189,6 +191,7 @@ public sealed partial class DocumentOperationSchedulerTests
 			{
 				exclusiveStarted.TrySetResult(true);
 				await allowExclusiveToFinish.Task.ConfigureAwait(false);
+
 				return true;
 			},
 
@@ -226,6 +229,7 @@ public sealed partial class DocumentOperationSchedulerTests
 			{
 				firstStarted.TrySetResult(true);
 				await allowFirstToFinish.Task.ConfigureAwait(false);
+
 				return true;
 			},
 

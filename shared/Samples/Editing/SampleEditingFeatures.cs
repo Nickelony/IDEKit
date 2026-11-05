@@ -17,7 +17,7 @@ using Nickelony.CodeKit.Editor.Wpf.AutoClosing;
 using Nickelony.CodeKit.Editor.Wpf.Comments;
 using Nickelony.CodeKit.Editor.Wpf.Formatting;
 using Nickelony.CodeKit.Editor.Wpf.Indentation;
-#endif
+#endif // AVALONIAEDIT
 
 namespace Nickelony.Samples;
 
@@ -162,6 +162,7 @@ internal sealed class SampleEditingFeatures
 	internal void FollowIndentation(SampleEditingFeatures other)
 	{
 		UseIndentation(other._editor.Options.ConvertTabsToSpaces, other._editor.Options.IndentationSize);
+
 		_isIndentationChosen = other._isIndentationChosen;
 		_detection = other._detection;
 	}

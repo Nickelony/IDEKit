@@ -292,6 +292,14 @@ stanza_doc_weak_line_end_words = a, about, above, across, after, again, against,
 
 stanza_multiline_member_part = body
 
+# The limits sit at the largest value the tree holds, so they stop growth, and a member at a limit waits for a refactor.
+# `stanza_max_logical_operators` also bounds how far ZA0602 merges nested `if` statements.
+stanza_max_member_statements = 80
+stanza_max_parameters = 10
+stanza_max_nesting_depth = 6
+stanza_max_logical_operators = 10
+stanza_max_else_if_branches = 5
+
 # Case-insensitive: a call's shorthand keeps its own case, so `Bind(Value)` for a parameter named `value` stays unnamed.
 stanza_named_argument_case = insensitive
 
@@ -625,6 +633,13 @@ dotnet_diagnostic.ZA0052.severity = none
 
 # MSTest finds a test class only when it is public.
 dotnet_diagnostic.CA1515.severity = none
+
+# A test declares what it exercises through the abstraction under test (an interface, a read-only collection), and a fake returns the
+# type its contract names, so the concrete type that CA1859 asks for would test something else.
+dotnet_diagnostic.CA1859.severity = none
+
+# A test throws the fatal exceptions on purpose, to prove the code under test lets them escape.
+dotnet_diagnostic.CA2201.severity = none
 
 # The shared sources, shared test trees and shared test helpers compile into both engine or toolkit views, and these fixes would
 # break the other view: an explicit type can name a type of one toolkit, and a member can read state in one view only.

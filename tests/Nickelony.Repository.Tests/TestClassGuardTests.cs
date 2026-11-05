@@ -90,8 +90,8 @@ public sealed class TestClassGuardTests
 	}
 
 	/// <summary>
-	/// The qualified names that each base of a class may stand for, as C# looks a name up: in the namespaces and types around the class,
-	/// outward, and then in the namespaces its file and its project import.
+	/// The qualified names that each base of a class may stand for, as C# looks a name up: in the namespaces and types around the class, outward,
+	/// and then in the namespaces its file and its project import.
 	/// </summary>
 	private static IEnumerable<string> CandidateBaseNames(ClassDeclarationSyntax declaration, IEnumerable<string> projectImports)
 	{
@@ -131,7 +131,11 @@ public sealed class TestClassGuardTests
 		{
 			HashSet<string> imports = new(StringComparer.Ordinal);
 
-			foreach (string source in project.Sources.Where(source => RepositoryModel.Source(source).Text.Contains("global using", StringComparison.Ordinal)))
+			foreach (
+				string source in project.Sources.Where(source =>
+					RepositoryModel.Source(source).Text.Contains("global using", StringComparison.Ordinal)
+				)
+			)
 			{
 				foreach (
 					UsingDirectiveSyntax directive in RepositoryModel

@@ -1,5 +1,5 @@
-using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Views.Coordination;
 
@@ -21,12 +21,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		fixture.View.HasConflict = true;
 
 		DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> result = await fixture.Coordinator.RenameAsync(
-			new DocumentRenameRequest(
-				new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version),
-				snapshot.OnDiskStamp,
-				destinationPath
-			),
-
+			new DocumentRenameRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp, destinationPath),
 			TestContext.CancellationToken
 		);
 
@@ -376,7 +371,9 @@ public sealed partial class DocumentViewCoordinatorTests
 	public async Task Delete_BlockedByViewState(bool hasPendingEdits, bool hasConflict)
 	{
 		await using var fixture = new CoordinatorTestHost();
+
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
+
 		fixture.View.HasPendingEdits = hasPendingEdits;
 		fixture.View.HasConflict = hasConflict;
 
@@ -402,7 +399,9 @@ public sealed partial class DocumentViewCoordinatorTests
 	public async Task Delete_UnavailableViewIdIsReportedWithTheMarker()
 	{
 		await using var fixture = new CoordinatorTestHost();
+
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
+
 		fixture.View.ViewIdProvider = () => throw new InvalidOperationException("The view cannot report its id.");
 		fixture.View.HasPendingEdits = true;
 
@@ -446,7 +445,9 @@ public sealed partial class DocumentViewCoordinatorTests
 	public async Task Delete_StoreRejectsDeleteAndReportsLeaseReleaseFailure()
 	{
 		await using var fixture = new CoordinatorTestHost();
+
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
+
 		fixture.View.FailDeleteLeaseRelease = true;
 		fixture.View.DeleteLeaseFailure = new DocumentOperationFailure("DeleteLeaseReleaseFailed", "The view cannot release its lease.");
 
@@ -531,10 +532,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		fixture.View.OnDeleteLeaseEntered = () => fixture.Store.DisposeAsync().AsTask().GetAwaiter().GetResult();
 
 		await Assert.ThrowsExactlyAsync<ObjectDisposedException>(() =>
-			fixture.Coordinator.DeleteDirectoryAsync(
-				new DocumentDirectoryDeleteRequest(fixture.DirectoryPath),
-				TestContext.CancellationToken
-			)
+			fixture.Coordinator.DeleteDirectoryAsync(new DocumentDirectoryDeleteRequest(fixture.DirectoryPath), TestContext.CancellationToken)
 		);
 
 		Assert.AreEqual(1, fixture.View.DeleteLeaseReleaseCount, "Entered leases must be released when the store call throws.");

@@ -302,6 +302,7 @@ internal sealed class DocumentOperationScheduler
 
 		string[] affectedPaths = [normalizedFirstFilePath, normalizedSecondFilePath];
 		Array.Sort(affectedPaths, _pathComparison.Comparer);
+
 		return affectedPaths;
 	}
 

@@ -9,8 +9,9 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A public or protected value is never a <c>const</c> outside the name classes, because the compiler copies a constant into every caller, so a later
-/// change of its value never reaches a host that was compiled against the older one. A value that a library may change is a static read-only property.
+/// A public or protected value is never a <c>const</c> outside the name classes, because the compiler copies a constant into every caller,
+/// so a later change of its value never reaches a host that was compiled against the older one. A value that a library may change is a static
+/// read-only property.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -57,10 +58,7 @@ public sealed class PublicConstantGuardTests
 			"The protocol fixes the value of the report kind on the wire."
 		),
 
-		(
-			"src/Lsp/Nickelony.Lsp.Protocol/LspMethodNames.cs: LspMethodNames.*",
-			"The protocol fixes the name of each method."
-		),
+		("src/Lsp/Nickelony.Lsp.Protocol/LspMethodNames.cs: LspMethodNames.*", "The protocol fixes the name of each method."),
 
 		(
 			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/Failures/ProviderFailureCodes.cs: ProviderFailureCodes.*",
@@ -92,7 +90,9 @@ public sealed class PublicConstantGuardTests
 					.Where(field => field.Modifiers.Any(SyntaxKind.ConstKeyword) && ProductSyntax.IsVisible(field, type))
 			)
 			{
-				offenders.UnionWith(field.Declaration.Variables.Select(variable => $"{file.Path}: {ProductSyntax.NameOf(type)}.{variable.Identifier.ValueText}"));
+				offenders.UnionWith(
+					field.Declaration.Variables.Select(variable => $"{file.Path}: {ProductSyntax.NameOf(type)}.{variable.Identifier.ValueText}")
+				);
 			}
 		}
 

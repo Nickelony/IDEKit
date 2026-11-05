@@ -10,7 +10,9 @@ using Nickelony.Toolkit.AsyncCoordination.Wpf;
 
 namespace Nickelony.Samples;
 
-/// <summary>Composes the collaborators of the sample window: the tabs, the document persister, the explorer, the language servers and the commands.</summary>
+/// <summary>
+/// Composes the collaborators of the sample window: the tabs, the document persister, the explorer, the language servers and the commands.
+/// </summary>
 /// <remarks>
 /// The constructor builds each collaborator over the state it needs, in an order in which every collaborator is built after the ones it uses.
 /// <see cref="CreateAsync"/> then starts the language servers and the agent bridge that the options name and opens the script and the settings,
@@ -36,29 +38,32 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 		var panes = new SamplePaneSet();
 		var bookmarks = new BookmarkWorkspaceStore(files.State);
 		var editApplier = new SampleEditApplier(documents, StatusBar);
-		_projectDiagnostics = new SampleProjectDiagnostics(root: files.Root, panes.CaptureEditorTexts, dispatcher: dispatcher, logger);
-		Servers = new SampleServerSet(files, logger, dispatcher, documents, panes, _projectDiagnostics, StatusBar, editApplier);
+
+		_projectDiagnostics = new SampleProjectDiagnostics(root: files.Root, captureEditorTexts: panes.CaptureEditorTexts, dispatcher, logger);
+		Servers = new SampleServerSet(files, logger, dispatcher, documents, panes, projectDiagnostics: _projectDiagnostics, StatusBar, editApplier);
 
 		Tabs = new SampleTabs(
 			panes,
-			files.Root,
+			root: files.Root,
 			settings,
 			logger,
-			bookmarks,
+			bookmarkStore: bookmarks,
 			documents,
 			dispatcher,
 			StatusBar,
 			Panels,
-			_projectDiagnostics,
+			projectDiagnostics: _projectDiagnostics,
 			Servers,
 			editApplier
 		);
 
 		Queries = new SampleQueries(Tabs, documents);
+
 		var edits = new SampleEdits(Tabs, documents, StatusBar, Queries);
-		Persister = new SampleDocumentPersister(Tabs, documents, StatusBar, files.SettingsPath);
-		Format = new SampleDocumentFormat(Tabs, documents, StatusBar, Persister);
-		Entries = new SampleEntries(files.Root, Explorer, documents, Tabs, Persister, bookmarks, StatusBar);
+
+		Persister = new SampleDocumentPersister(Tabs, documents, StatusBar, settingsPath: files.SettingsPath);
+		Format = new SampleDocumentFormat(Tabs, documents, StatusBar, operations: Persister);
+		Entries = new SampleEntries(root: files.Root, Explorer, documents, Tabs, operations: Persister, bookmarks, StatusBar);
 		FindAndReplace = new SampleFindAndReplace(files, Tabs, Panels, StatusBar, edits, Queries);
 		TabsPersister = new SampleTabsPersister(files, Tabs, StatusBar);
 		Navigation = new SampleNavigation(Tabs, documents, Panels, StatusBar, Queries);
@@ -72,9 +77,9 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 			StatusBar,
 			OutputLog,
 			Tabs,
-			Persister,
+			operations: Persister,
 			edits,
-			FindAndReplace,
+			find: FindAndReplace,
 			Navigation,
 			Servers,
 			Entries,
@@ -159,12 +164,14 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 			?? SampleSettings.Default;
 
 		var dispatcher = UiDispatcher.FromCurrent();
+
 		var documents = new SampleDocuments(
-			TrashRootOf(files),
+			trashRoot: TrashRootOf(files),
 			dispatcher,
-			action => dispatcher.Post(action),
+			runOnUiThread: action => dispatcher.Post(action),
 			ignoredFolderPath: files.State.StateFolderPath
 		);
+
 		SampleWorkbench workbench;
 
 		try
@@ -236,6 +243,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 		await _documents.DisposeAsync();
 
 		Tabs.Dispose();
+
 		await Servers.DisposeAsync();
 		await tabsRemembered;
 	}

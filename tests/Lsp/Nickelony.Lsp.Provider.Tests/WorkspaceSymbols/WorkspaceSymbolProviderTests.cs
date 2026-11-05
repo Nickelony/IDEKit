@@ -17,8 +17,18 @@ public sealed class WorkspaceSymbolProviderTests
 
 	private static WorkspaceSymbolResponse ListOf(params object[] symbols) => TestPayloads.Deserialize<WorkspaceSymbolResponse>(symbols);
 
-	private static WorkspaceSymbolResponse ListOfOneWithoutARange() =>
-		ListOf(new { name = "Util", kind = 5, location = new { uri = UriOf("util.test") }, data = new { id = 17 } });
+	private static WorkspaceSymbolResponse ListOfOneWithoutARange()
+	{
+		return ListOf(
+			new
+			{
+				name = "Util",
+				kind = 5,
+				location = new { uri = UriOf("util.test") },
+				data = new { id = 17 },
+			}
+		);
+	}
 
 	private static (SynchronizerTestHost Host, WorkspaceSymbolProvider Provider) Create(
 		Action<FakeLanguageServerClient> configure,
@@ -38,7 +48,9 @@ public sealed class WorkspaceSymbolProviderTests
 	private static Func<string, object, CancellationToken, Task<object?>> Answer(string method, object? response)
 	{
 		return (requested, _, _) =>
-			requested == method ? Task.FromResult(response) : Task.FromException<object?>(new InvalidOperationException($"Unexpected request '{requested}'."));
+			requested == method
+				? Task.FromResult(response)
+				: Task.FromException<object?>(new InvalidOperationException($"Unexpected request '{requested}'."));
 	}
 
 	private static async Task<WorkspaceSymbol> ListedWithoutARangeAsync(WorkspaceSymbolProvider provider, CancellationToken cancellationToken)
@@ -56,7 +68,15 @@ public sealed class WorkspaceSymbolProviderTests
 		(SynchronizerTestHost host, WorkspaceSymbolProvider provider) = Create(client =>
 			client.SendRequestHandler = Answer(
 				LspMethodNames.WorkspaceSymbol,
-				ListOf(new { name = "spawn", kind = 12, location = new { uri = UriOf("world.test"), range = RangeOf(4, 9, 14) } })
+
+				ListOf(
+					new
+					{
+						name = "spawn",
+						kind = 12,
+						location = new { uri = UriOf("world.test"), range = RangeOf(4, 9, 14) },
+					}
+				)
 			)
 		);
 
@@ -99,7 +119,9 @@ public sealed class WorkspaceSymbolProviderTests
 			await canceled.CancelAsync().ConfigureAwait(false);
 
 			await Assert
-				.ThrowsExactlyAsync<OperationCanceledException>(() => provider.GetWorkspaceSymbolsAsync(new WorkspaceSymbolRequest("a"), canceled.Token))
+				.ThrowsExactlyAsync<OperationCanceledException>(() =>
+					provider.GetWorkspaceSymbolsAsync(new WorkspaceSymbolRequest("a"), canceled.Token)
+				)
 				.ConfigureAwait(false);
 
 			Assert.AreEqual(0, host.Client.SendRequestCount);
@@ -192,8 +214,9 @@ public sealed class WorkspaceSymbolProviderTests
 	public async Task GetWorkspaceSymbolsAsync_WhenTheStartOutlastsTheRequestTimeout_AnswersEmptyAndLeavesTheStartRunning()
 	{
 		using var logger = new RecordingLogger();
+
 		var startGate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-		var startToken = CancellationToken.None;
+		CancellationToken startToken = CancellationToken.None;
 
 		(SynchronizerTestHost host, WorkspaceSymbolProvider provider) = Create(
 			client =>
@@ -244,7 +267,8 @@ public sealed class WorkspaceSymbolProviderTests
 	{
 		var startEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		var startGate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-		var startToken = CancellationToken.None;
+
+		CancellationToken startToken = CancellationToken.None;
 
 		(SynchronizerTestHost host, WorkspaceSymbolProvider provider) = Create(client =>
 		{
@@ -285,7 +309,15 @@ public sealed class WorkspaceSymbolProviderTests
 
 			client.SendRequestHandler = Answer(
 				LspMethodNames.WorkspaceSymbol,
-				ListOf(new { name = "Util", kind = 5, location = new { uri = UriOf("util.test"), range = RangeOf(1, 0, 4) } })
+
+				ListOf(
+					new
+					{
+						name = "Util",
+						kind = 5,
+						location = new { uri = UriOf("util.test"), range = RangeOf(1, 0, 4) },
+					}
+				)
 			);
 		});
 
@@ -310,7 +342,11 @@ public sealed class WorkspaceSymbolProviderTests
 		using (host)
 		{
 			var bare = new WorkspaceSymbol("Util", DocumentSymbolKind.Class, new WorkspaceSymbolLocation(TestPaths.Script("util.test")));
-			var foreignData = new WorkspaceSymbol("Util", DocumentSymbolKind.Class, new WorkspaceSymbolLocation(TestPaths.Script("util.test"))) { Data = "not an offer" };
+
+			var foreignData = new WorkspaceSymbol("Util", DocumentSymbolKind.Class, new WorkspaceSymbolLocation(TestPaths.Script("util.test")))
+			{
+				Data = "not an offer",
+			};
 
 			Assert.AreSame(bare, await provider.ResolveAsync(bare, TestContext.CancellationToken).ConfigureAwait(false));
 			Assert.AreSame(foreignData, await provider.ResolveAsync(foreignData, TestContext.CancellationToken).ConfigureAwait(false));
@@ -326,7 +362,11 @@ public sealed class WorkspaceSymbolProviderTests
 		using (host)
 		{
 			var offer = new WorkspaceSymbolOffer(new WorkspaceSymbolPayload { Name = "Util" }, Owner: new object(), ConnectionGeneration: Generation);
-			var foreign = new WorkspaceSymbol("Util", DocumentSymbolKind.Class, new WorkspaceSymbolLocation(TestPaths.Script("util.test"))) { Data = offer };
+
+			var foreign = new WorkspaceSymbol("Util", DocumentSymbolKind.Class, new WorkspaceSymbolLocation(TestPaths.Script("util.test")))
+			{
+				Data = offer,
+			};
 
 			Assert.AreSame(foreign, await provider.ResolveAsync(foreign, TestContext.CancellationToken).ConfigureAwait(false));
 			Assert.AreEqual(0, host.Client.SendRequestCount);
@@ -374,8 +414,14 @@ public sealed class WorkspaceSymbolProviderTests
 	public async Task ResolveAsync_SendsTheListedPayloadBackAndTakesTheRangeOfTheAnswer()
 	{
 		object? sent = null;
+
 		WorkspaceSymbolPayload answer = TestPayloads.Deserialize<WorkspaceSymbolPayload>(
-			new { name = "Util", kind = 5, location = new { uri = UriOf("util.test"), range = RangeOf(7, 6, 10) } }
+			new
+			{
+				name = "Util",
+				kind = 5,
+				location = new { uri = UriOf("util.test"), range = RangeOf(7, 6, 10) },
+			}
 		);
 
 		(SynchronizerTestHost host, WorkspaceSymbolProvider provider) = Create(client =>
@@ -414,7 +460,12 @@ public sealed class WorkspaceSymbolProviderTests
 	public async Task ResolveAsync_WhenTheConnectionChangesWhileTheServerComputes_DiscardsTheAnswer()
 	{
 		WorkspaceSymbolPayload answer = TestPayloads.Deserialize<WorkspaceSymbolPayload>(
-			new { name = "Util", kind = 5, location = new { uri = UriOf("util.test"), range = RangeOf(7, 6, 10) } }
+			new
+			{
+				name = "Util",
+				kind = 5,
+				location = new { uri = UriOf("util.test"), range = RangeOf(7, 6, 10) },
+			}
 		);
 
 		(SynchronizerTestHost host, WorkspaceSymbolProvider provider) = Create(_ => { });
@@ -442,7 +493,12 @@ public sealed class WorkspaceSymbolProviderTests
 	public async Task ResolveAsync_WhenTheAnswerHasNoRangeOrNoSymbol_KeepsTheSymbol()
 	{
 		WorkspaceSymbolPayload withoutRange = TestPayloads.Deserialize<WorkspaceSymbolPayload>(
-			new { name = "Util", kind = 5, location = new { uri = UriOf("util.test") } }
+			new
+			{
+				name = "Util",
+				kind = 5,
+				location = new { uri = UriOf("util.test") },
+			}
 		);
 
 		WorkspaceSymbolPayload withoutName = TestPayloads.Deserialize<WorkspaceSymbolPayload>(
@@ -496,7 +552,16 @@ public sealed class WorkspaceSymbolProviderTests
 			host.Client.SendRequestHandler = (method, _, _) =>
 				method == LspMethodNames.WorkspaceSymbolResolve
 					? throw new InvalidOperationException("The server fell over.")
-					: Task.FromResult<object?>(ListOf(new { name = "VeryLongSymbolName", kind = 5, location = new { uri = UriOf("util.test") } }));
+					: Task.FromResult<object?>(
+						ListOf(
+							new
+							{
+								name = "VeryLongSymbolName",
+								kind = 5,
+								location = new { uri = UriOf("util.test") },
+							}
+						)
+					);
 
 			WorkspaceSymbol listed = await ListedWithoutARangeAsync(provider, TestContext.CancellationToken).ConfigureAwait(false);
 

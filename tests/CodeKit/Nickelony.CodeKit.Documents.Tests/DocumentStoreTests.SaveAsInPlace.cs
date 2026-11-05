@@ -1,7 +1,7 @@
-using Nickelony.CodeKit.Documents.Failures;
-using Nickelony.Toolkit.LocalPaths;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
@@ -16,9 +16,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentSnapshot dirty = store
-			.Replace(
-				new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "changed", initial.FileFormat)
-			)
+			.Replace(new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "changed", initial.FileFormat))
 			.Snapshot!;
 
 		FileStamp writtenStamp = new(Exists: true, Length: 7, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "written");
@@ -54,9 +52,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentSnapshot dirty = store
-			.Replace(
-				new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "changed", initial.FileFormat)
-			)
+			.Replace(new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "changed", initial.FileFormat))
 			.Snapshot!;
 
 		fileSystem.CapturedStamps.Enqueue(initial.OnDiskStamp);
@@ -88,12 +84,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.CapturedStamps.Enqueue(initial.OnDiskStamp);
 
 		DocumentSaveAsResult result = await store.SaveAsAsync(
-			new DocumentSaveAsRequest(
-				new(initial.DocumentKey, initial.DocumentId, initial.Version),
-				initial.OnDiskStamp,
-				initial.DocumentId
-			),
-
+			new DocumentSaveAsRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.OnDiskStamp, initial.DocumentId),
 			TestContext.CancellationToken
 		);
 
@@ -115,12 +106,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.CapturedStamps.Enqueue(FileStamp.Missing);
 
 		DocumentSaveAsResult result = await store.SaveAsAsync(
-			new DocumentSaveAsRequest(
-				new(initial.DocumentKey, initial.DocumentId, initial.Version),
-				initial.OnDiskStamp,
-				TestPath("copy.lua")
-			),
-
+			new DocumentSaveAsRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.OnDiskStamp, TestPath("copy.lua")),
 			TestContext.CancellationToken
 		);
 
@@ -147,12 +133,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.CaptureTasks.Enqueue(Task.FromException<FileStamp>(captureFailure));
 
 		DocumentSaveAsResult result = await store.SaveAsAsync(
-			new DocumentSaveAsRequest(
-				new(initial.DocumentKey, initial.DocumentId, initial.Version),
-				initial.OnDiskStamp,
-				TestPath("copy.lua")
-			),
-
+			new DocumentSaveAsRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.OnDiskStamp, TestPath("copy.lua")),
 			TestContext.CancellationToken
 		);
 

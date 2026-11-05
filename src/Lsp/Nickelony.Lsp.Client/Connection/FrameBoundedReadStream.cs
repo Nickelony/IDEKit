@@ -8,17 +8,17 @@ namespace Nickelony.Lsp.Client;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The stream reads the header block of each frame as the bytes pass and compares the announced content length with the bound before it lets the
-/// content through, so the message handler never buffers more than the header block and the read that carried it. The header lines are
-/// the <c>Content-Length: n</c> and <c>Content-Type</c> lines of the base protocol, each ended by a line feed, and a blank line ends the block.
+/// The stream reads the header block of each frame as the bytes pass and compares the announced content length with the bound
+/// before it lets the content through, so the message handler never buffers more than the header block and the read that carried it. The header lines
+/// are the <c>Content-Length: n</c> and <c>Content-Type</c> lines of the base protocol, each ended by a line feed, and a blank line ends the block.
 /// A header block that passes the bound without a blank line fails the same way.
 /// </para>
 /// <para>
-/// The stream reads a <c>Content-Length</c> line only in the plain form of the base protocol: the name in any letter case, then digits, with
-/// spaces or tabs around them. The message handler also reads a sign and other whitespace, matches the name in one letter case only, and keeps
-/// the last of several lines. A sign, a value that is not digits, more than <see cref="MaxLengthDigits"/> digits after the leading zeros, a
-/// line longer than <see cref="TrackedLineBytes"/> bytes and a second line in one header block therefore fail the session, because the stream
-/// and the handler could otherwise read two different lengths and let a larger frame through.
+/// The stream reads a <c>Content-Length</c> line only in the plain form of the base protocol: the name in any letter case, then digits,
+/// with spaces or tabs around them. The message handler also reads a sign and other whitespace, matches the name
+/// in one letter case only, and keeps the last of several lines. A sign, a value that is not digits, more than <see cref="MaxLengthDigits"/> digits
+/// after the leading zeros, a line longer than <see cref="TrackedLineBytes"/> bytes and a second line in one header block therefore fail the session,
+/// because the stream and the handler could otherwise read two different lengths and let a larger frame through.
 /// </para>
 /// <para>
 /// The stream leaves its inner stream open, because the connection owns it.
@@ -38,8 +38,10 @@ internal sealed class FrameBoundedReadStream : Stream
 	private readonly byte[] _line = new byte[TrackedLineBytes];
 
 	private int _lineLength;
+
 	private bool _lineOverflowed;
 	private bool _lengthAnnounced;
+
 	private long _headerBytes;
 	private long _announcedContentBytes;
 	private long _remainingContentBytes;
@@ -120,6 +122,7 @@ internal sealed class FrameBoundedReadStream : Stream
 
 				_remainingContentBytes -= content;
 				bytes = bytes[content..];
+
 				continue;
 			}
 
@@ -209,13 +212,15 @@ internal sealed class FrameBoundedReadStream : Stream
 		);
 	}
 
-	private ServerOutputLimitException UnreadableLength(string problem) =>
-		Fail(
+	private ServerOutputLimitException UnreadableLength(string problem)
+	{
+		return Fail(
 			string.Create(
 				CultureInfo.InvariantCulture,
 				$"The language server sent a Content-Length header {problem}, so the client cannot compare its frame with the {nameof(ServerOutputOptions.MaxFrameBytes)} of {_maxFrameBytes} bytes in {nameof(ServerOutputOptions)}; the session ended."
 			)
 		);
+	}
 
 	private ServerOutputLimitException Fail(string message)
 	{

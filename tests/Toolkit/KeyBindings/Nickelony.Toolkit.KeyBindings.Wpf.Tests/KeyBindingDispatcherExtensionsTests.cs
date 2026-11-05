@@ -42,9 +42,7 @@ public sealed class KeyBindingDispatcherExtensionsTests
 	[TestMethod]
 	public void HandleKeyDown_BoundButCannotRun_ReportsNotHandledAndPassesResolvedCommand()
 	{
-		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> checkedCommands) = CreateDispatcher(
-			canRun: _ => false
-		);
+		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> checkedCommands) = CreateDispatcher(canRun: _ => false);
 
 		KeyEventArgs args = TestKeyEvents.CreateKeyDown(Key.Z, Key.LeftCtrl);
 
@@ -153,9 +151,7 @@ public sealed class KeyBindingDispatcherExtensionsTests
 	public void HandleKeyDown_AltGr_IsIgnoredByDefaultAndDispatchesWhenOptedIn()
 	{
 		// Ctrl+Alt is the stroke shape AltGr produces on a layout that has one, so the fixture binds Save to it.
-		KeyBindingService service = CreateService(
-			CreateOverrides(nameof(TestCommand.Save), ("S", (int)(KeyModifiers.Control | KeyModifiers.Alt)))
-		);
+		KeyBindingService service = CreateService(CreateOverrides(nameof(TestCommand.Save), ("S", (int)(KeyModifiers.Control | KeyModifiers.Alt))));
 
 		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(service);
 
@@ -168,7 +164,11 @@ public sealed class KeyBindingDispatcherExtensionsTests
 		Assert.IsEmpty(ran);
 
 		// ... unless the host knows its layouts never report AltGr.
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.HandleKeyDown(args, null, new KeyDownHandlingOptions { IgnoreAltGr = false }));
+		Assert.AreEqual(
+			KeyStrokeDispatchOutcome.Dispatched,
+			dispatcher.HandleKeyDown(args, null, new KeyDownHandlingOptions { IgnoreAltGr = false })
+		);
+
 		Assert.HasCount(1, ran);
 		Assert.AreEqual(TestCommand.Save, ran[0]);
 	}
@@ -177,9 +177,7 @@ public sealed class KeyBindingDispatcherExtensionsTests
 	[TestMethod]
 	public void HandleKeyDown_CtrlAltOnANonCharacterKey_IsNotTreatedAsAltGr()
 	{
-		KeyBindingService service = CreateService(
-			CreateOverrides(nameof(TestCommand.Save), ("F5", (int)(KeyModifiers.Control | KeyModifiers.Alt)))
-		);
+		KeyBindingService service = CreateService(CreateOverrides(nameof(TestCommand.Save), ("F5", (int)(KeyModifiers.Control | KeyModifiers.Alt))));
 
 		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(service);
 
@@ -198,9 +196,7 @@ public sealed class KeyBindingDispatcherExtensionsTests
 	[TestMethod]
 	public void HandleKeyDown_FilterFlags_AreIndependent()
 	{
-		KeyBindingService service = CreateService(
-			CreateOverrides(nameof(TestCommand.Save), ("S", (int)(KeyModifiers.Control | KeyModifiers.Alt)))
-		);
+		KeyBindingService service = CreateService(CreateOverrides(nameof(TestCommand.Save), ("S", (int)(KeyModifiers.Control | KeyModifiers.Alt))));
 
 		(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(service);
 

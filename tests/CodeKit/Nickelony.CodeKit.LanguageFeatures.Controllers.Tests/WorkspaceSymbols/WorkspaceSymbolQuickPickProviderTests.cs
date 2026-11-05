@@ -1,8 +1,8 @@
-using Nickelony.Toolkit.LocalPaths;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
+using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.QuickPick;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
@@ -352,6 +352,7 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 		var gate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var first = new RecordingWorkspaceSymbolProvider { Gate = gate };
 		var second = new RecordingWorkspaceSymbolProvider { Gate = gate };
+
 		using var query = new CancellationTokenSource();
 
 		Task<IReadOnlyList<QuickPickItem>> listing = ListAsync(ProviderOver([first, second]), "u", query.Token);
@@ -370,6 +371,7 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 	{
 		var gate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var server = new RecordingWorkspaceSymbolProvider(Symbol("Util", DocumentSymbolKind.Class, InRoot("util.lua"))) { Gate = gate };
+
 		using var host = new QuickPickTestHost(ProviderOver([server]));
 
 		host.Controller.Open("#ut");

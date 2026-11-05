@@ -6,8 +6,8 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A feature has one name in every tier, so a reader finds it by that name in Text, Editor, LanguageFeatures and each editor binding, and a slice name
-/// that Text or Editor and LanguageFeatures both declare is listed with the half of the feature that each holds.
+/// A feature has one name in every tier, so a reader finds it by that name in Text, Editor, LanguageFeatures and each editor binding, and a slice
+/// name that Text or Editor and LanguageFeatures both declare is listed with the half of the feature that each holds.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -58,8 +58,13 @@ public sealed class SliceGuardTests
 		("Protocol/Ranges", "The position and range payloads that every feature carries are shared wire structures."),
 		("Protocol/Window", "The window message payloads that a server sends to its client belong to no editor feature."),
 		("Protocol/Workspace", "The workspace configuration and watched-file payloads belong to no editor feature."),
-		("Provider.Abstractions/Failures", "The startup and file-watch failure payloads, with their codes and events, which every feature's provider reports the same way."),
-		("Provider/ClientCapabilities","The client-capability payload of the initialize handshake belongs to no editor feature."),
+
+		(
+			"Provider.Abstractions/Failures",
+			"The startup and file-watch failure payloads, with their codes and events, which every feature's provider reports the same way."
+		),
+
+		("Provider/ClientCapabilities", "The client-capability payload of the initialize handshake belongs to no editor feature."),
 		("Provider/Lifecycle", "The startup and replay flows and the provider state."),
 		("Provider/Logging", "The cut of server text that every collaborator applies before it logs the text."),
 		("Provider/Mirroring", "The mirroring of tracked documents to the server serves every feature and belongs to none."),
@@ -184,7 +189,9 @@ public sealed class SliceGuardTests
 	{
 		string prefix = project.RelativeDirectory + "/";
 
-		return project.Sources.Any(path => path.StartsWith(prefix, StringComparison.Ordinal) && path[prefix.Length..].Contains('/', StringComparison.Ordinal));
+		return project.Sources.Any(path =>
+			path.StartsWith(prefix, StringComparison.Ordinal) && path[prefix.Length..].Contains('/', StringComparison.Ordinal)
+		);
 	}
 
 	private static string[] DirectSliceNames(string package)
@@ -204,10 +211,11 @@ public sealed class SliceGuardTests
 
 	private static HashSet<string> EditorSliceNames()
 	{
-		HashSet<string> sliceNames = new(StringComparer.Ordinal);
-
-		// The root namespace of the Text package is the slice that its name gives.
-		sliceNames.Add(LastSegment(TextPackage));
+		HashSet<string> sliceNames = new(StringComparer.Ordinal)
+		{
+			// The root namespace of the Text package is the slice that its name gives.
+			LastSegment(TextPackage),
+		};
 
 		foreach (string package in new[] { TextPackage, "Nickelony.CodeKit.Editor", "Nickelony.CodeKit.LanguageFeatures" })
 		{

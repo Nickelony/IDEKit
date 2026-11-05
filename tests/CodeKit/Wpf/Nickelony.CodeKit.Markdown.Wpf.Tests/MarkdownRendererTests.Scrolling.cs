@@ -3,8 +3,8 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Threading;
-using EditorControl = ICSharpCode.AvalonEdit.TextEditor;
 using static Nickelony.CodeKit.Markdown.Wpf.Tests.MarkdownRendererTestHelpers;
+using EditorControl = ICSharpCode.AvalonEdit.TextEditor;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
@@ -148,7 +148,11 @@ public sealed partial class MarkdownRendererTests
 		{
 			int delta = (int)Math.Round(notchesTowardTheEnd * Mouse.MouseWheelDeltaForOneLine);
 
-			bool applied = MarkdownScrollChaining.ScrollByWheel(scrollViewer, delta, MarkdownScrollChaining.WheelStep.FromDelta(delta, PageScrollLinesPerNotch));
+			bool applied = MarkdownScrollChaining.ScrollByWheel(
+				scrollViewer,
+				delta,
+				MarkdownScrollChaining.WheelStep.FromDelta(delta, PageScrollLinesPerNotch)
+			);
 
 			WpfTestHost.PumpDispatcher(scrollViewer.Dispatcher, DispatcherPriority.Background);
 
@@ -202,7 +206,11 @@ public sealed partial class MarkdownRendererTests
 		{
 			int delta = -Mouse.MouseWheelDeltaForOneLine;
 
-			bool applied = MarkdownScrollChaining.ScrollByWheel(scrollViewer, delta, MarkdownScrollChaining.WheelStep.FromDelta(delta, linesPerNotch: 0));
+			bool applied = MarkdownScrollChaining.ScrollByWheel(
+				scrollViewer,
+				delta,
+				MarkdownScrollChaining.WheelStep.FromDelta(delta, linesPerNotch: 0)
+			);
 
 			WpfTestHost.PumpDispatcher(scrollViewer.Dispatcher, DispatcherPriority.Background);
 
@@ -225,11 +233,19 @@ public sealed partial class MarkdownRendererTests
 			scrollInfo.SetVerticalOffset(0.0);
 			WpfTestHost.PumpDispatcher(viewer.Dispatcher, DispatcherPriority.Background);
 
-			Assert.IsGreaterThan(scrollInfo.ViewportHeight, scrollInfo.ExtentHeight - scrollInfo.ViewportHeight, "The block must be scrollable by more than a page.");
+			Assert.IsGreaterThan(
+				scrollInfo.ViewportHeight,
+				scrollInfo.ExtentHeight - scrollInfo.ViewportHeight,
+				"The block must be scrollable by more than a page."
+			);
 
 			int delta = -Mouse.MouseWheelDeltaForOneLine;
 
-			bool scrolled = MarkdownScrollChaining.ScrollEditorByWheel(editor, delta, MarkdownScrollChaining.WheelStep.FromDelta(delta, PageScrollLinesPerNotch));
+			bool scrolled = MarkdownScrollChaining.ScrollEditorByWheel(
+				editor,
+				delta,
+				MarkdownScrollChaining.WheelStep.FromDelta(delta, PageScrollLinesPerNotch)
+			);
 
 			Assert.IsTrue(scrolled);
 			Assert.AreEqual(scrollInfo.ViewportHeight, scrollInfo.VerticalOffset, 0.5);
@@ -252,7 +268,11 @@ public sealed partial class MarkdownRendererTests
 
 			int delta = -Mouse.MouseWheelDeltaForOneLine;
 
-			bool scrolled = MarkdownScrollChaining.ScrollEditorByWheel(editor, delta, MarkdownScrollChaining.WheelStep.FromDelta(delta, linesPerNotch: 0));
+			bool scrolled = MarkdownScrollChaining.ScrollEditorByWheel(
+				editor,
+				delta,
+				MarkdownScrollChaining.WheelStep.FromDelta(delta, linesPerNotch: 0)
+			);
 
 			Assert.IsFalse(scrolled);
 			Assert.AreEqual(0.0, scrollInfo.VerticalOffset);

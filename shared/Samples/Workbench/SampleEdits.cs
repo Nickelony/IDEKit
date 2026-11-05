@@ -5,8 +5,8 @@ namespace Nickelony.Samples;
 
 /// <summary>Changes the text of the documents of the tabs: trimming, formatting, commenting, re-indenting and replacing.</summary>
 /// <remarks>
-/// The commands that take a document as an argument answer with data, so a caller with no window reads what they did. Every
-/// command an agent reaches carries a description that says what it does and when to prefer it.
+/// The commands that take a document as an argument answer with data, so a caller with no window reads what they did. Every command an agent reaches
+/// carries a description that says what it does and when to prefer it.
 /// </remarks>
 internal sealed class SampleEdits
 {
@@ -34,7 +34,11 @@ internal sealed class SampleEdits
 		return
 		[
 			CommandDescriptor
-				.Create<ReplaceTextArguments, ChangedDocument>(SampleCommandIds.ReplaceText, CommandKind.Action, (arguments, _, _) => ReplaceTextAsync(arguments))
+				.Create<ReplaceTextArguments, ChangedDocument>(
+					SampleCommandIds.ReplaceText,
+					CommandKind.Action,
+					(arguments, _, _) => ReplaceTextAsync(arguments)
+				)
 				.WithTitle("Replace text")
 				.WithCategory("Edit")
 				.WithDescription(
@@ -43,7 +47,11 @@ internal sealed class SampleEdits
 				),
 
 			CommandDescriptor
-				.Create<ReplaceRangeArguments, ChangedDocument>(SampleCommandIds.ReplaceRange, CommandKind.Action, (arguments, _, _) => ReplaceRangeAsync(arguments))
+				.Create<ReplaceRangeArguments, ChangedDocument>(
+					SampleCommandIds.ReplaceRange,
+					CommandKind.Action,
+					(arguments, _, _) => ReplaceRangeAsync(arguments)
+				)
 				.WithTitle("Replace range")
 				.WithCategory("Edit")
 				.WithDescription(
@@ -153,18 +161,22 @@ internal sealed class SampleEdits
 	internal async Task<ChangedDocument> PublishChangeAsync(SamplePane pane)
 	{
 		await _documents.PublishAsync(pane.FilePath);
-
 		return new ChangedDocument(pane.FilePath, _documents.GetVersion(pane.FilePath), pane.Editor.Document.TextLength);
 	}
 
-	private static bool HasLineComments(SamplePane pane) => pane.Session.Kind is SampleDocumentKind.Lua or SampleDocumentKind.CSharp or SampleDocumentKind.VisualBasic;
+	private static bool HasLineComments(SamplePane pane) =>
+		pane.Session.Kind is SampleDocumentKind.Lua or SampleDocumentKind.CSharp or SampleDocumentKind.VisualBasic;
 
 	private static void RequireRange(SamplePane pane, int offset, int length)
 	{
 		int textLength = pane.Editor.Document.TextLength;
 
 		if (offset < 0 || length < 0 || offset > textLength || length > textLength - offset)
-			throw new CommandUnavailableException($"The range at {offset} with length {length} is outside {pane.Title}, which has {textLength} characters.");
+		{
+			throw new CommandUnavailableException(
+				$"The range at {offset} with length {length} is outside {pane.Title}, which has {textLength} characters."
+			);
+		}
 	}
 
 	private async Task<ChangedDocument> ReplaceTextAsync(ReplaceTextArguments arguments)
@@ -182,7 +194,7 @@ internal sealed class SampleEdits
 		if (text.IndexOf(arguments.OldText, offset + 1, StringComparison.Ordinal) >= 0)
 			throw new CommandUnavailableException($"{pane.Title} contains that text more than once. Include more of its surroundings.");
 
-		return await ReplaceAsync(pane, offset, arguments.OldText.Length, arguments.NewText);
+		return await ReplaceAsync(pane, offset, length: arguments.OldText.Length, text: arguments.NewText);
 	}
 
 	private async Task<ChangedDocument> ReplaceRangeAsync(ReplaceRangeArguments arguments)
@@ -192,13 +204,12 @@ internal sealed class SampleEdits
 		await RequireVersionAsync(pane, arguments.ExpectedVersion);
 		RequireRange(pane, arguments.Offset, arguments.Length);
 
-		return await ReplaceAsync(pane, arguments.Offset, arguments.Length, arguments.Text);
+		return await ReplaceAsync(pane, offset: arguments.Offset, length: arguments.Length, text: arguments.Text);
 	}
 
 	private async Task<ChangedDocument> ReplaceAsync(SamplePane pane, int offset, int length, string text)
 	{
 		pane.Editor.Document.Replace(offset, length, text);
-
 		return await PublishChangeAsync(pane);
 	}
 

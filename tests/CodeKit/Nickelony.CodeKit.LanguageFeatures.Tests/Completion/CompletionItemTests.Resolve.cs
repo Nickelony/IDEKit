@@ -1,5 +1,5 @@
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
+using Nickelony.CodeKit.Text;
 using static Nickelony.CodeKit.LanguageFeatures.Tests.CompletionItemTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Tests;

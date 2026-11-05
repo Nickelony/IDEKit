@@ -53,10 +53,7 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 
 		JsonElement parameters = client.GetLastRequestParameters("textDocument/codeAction");
 
-		Assert.AreEqual(
-			FileUriConversion.FromPath(filePath),
-			parameters.GetProperty("textDocument").GetProperty("uri").GetString()
-		);
+		Assert.AreEqual(FileUriConversion.FromPath(filePath), parameters.GetProperty("textDocument").GetProperty("uri").GetString());
 
 		Assert.AreEqual(6, parameters.GetProperty("range").GetProperty("start").GetProperty("character").GetInt32());
 		Assert.AreEqual(11, parameters.GetProperty("range").GetProperty("end").GetProperty("character").GetInt32());

@@ -6,36 +6,29 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// The folders, packages and names that the guard model spells out exist and hold something, so a renamed folder fails a run instead of
-/// leaving a guard that reads nothing and passes.
+/// The folders, packages and names that the guard model spells out exist and hold something, so a renamed folder fails a run instead of leaving
+/// a guard that reads nothing and passes.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
 public sealed class RepositoryModelGuardTests
 {
 	[TestMethod]
-	public void ASourceFolderThatDoesNotExistFailsTheHelperAndNamesTheFolder()
-	{
+	public void ASourceFolderThatDoesNotExistFailsTheHelperAndNamesTheFolder() =>
 		AssertFailureNames("src/NoSuchFolder", () => RepositoryModel.SourcePathsUnder("src/NoSuchFolder"));
-	}
 
 	[TestMethod]
-	public void ASubfolderListOfAFolderThatDoesNotExistFailsTheHelperAndNamesTheFolder()
-	{
+	public void ASubfolderListOfAFolderThatDoesNotExistFailsTheHelperAndNamesTheFolder() =>
 		AssertFailureNames("src/NoSuchFolder", () => RepositoryModel.SubfoldersOf("src/NoSuchFolder"));
-	}
 
 	[TestMethod]
-	public void AFolderWithoutLibraryProjectsFailsTheHelperAndNamesTheFolder()
-	{
+	public void AFolderWithoutLibraryProjectsFailsTheHelperAndNamesTheFolder() =>
 		AssertFailureNames("src/NoSuchFolder", () => RepositoryModel.SourceProjectsUnder("src/NoSuchFolder"));
-	}
 
 	[TestMethod]
 	public void EverySharedHomeFolderExistsAndHoldsASourceFile()
 	{
 		IReadOnlyList<string> paths = RepositoryModel.SourcePathsUnder([.. RepositoryModel.SharedHomes.Select(home => home.Folder)]);
-
 		Assert.IsNotEmpty(paths, $"{nameof(RepositoryModel.SharedHomes)} names no folder that holds a source file.");
 	}
 
@@ -50,15 +43,12 @@ public sealed class RepositoryModelGuardTests
 	public void EveryInternalOnlyFolderExistsAndHoldsASourceFile()
 	{
 		IReadOnlyList<string> paths = RepositoryModel.SourcePathsUnder([.. RepositoryModel.InternalOnlyFolders]);
-
 		Assert.IsNotEmpty(paths, $"{nameof(RepositoryModel.InternalOnlyFolders)} names no folder that holds a source file.");
 	}
 
 	[TestMethod]
-	public void EveryFlatNamespaceFamilyHoldsALibraryProject()
-	{
+	public void EveryFlatNamespaceFamilyHoldsALibraryProject() =>
 		Assert.IsNotEmpty(RepositoryModel.FlatNamespacePackages, "No library sits in a family folder whose packages declare one flat namespace.");
-	}
 
 	[TestMethod]
 	public void TheProviderPackageIsAProjectThatALanguagePackageReferences()
@@ -91,10 +81,8 @@ public sealed class RepositoryModelGuardTests
 	}
 
 	[TestMethod]
-	public void TheLibrariesDeclarePublicApiBaselines()
-	{
+	public void TheLibrariesDeclarePublicApiBaselines() =>
 		Assert.IsNotEmpty(RepositoryModel.PublicApiBaselines(), "No public API baseline sits below src.");
-	}
 
 	private static void AssertFailureNames(string folder, Action call)
 	{

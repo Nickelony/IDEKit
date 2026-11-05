@@ -59,7 +59,8 @@ public sealed class LineTerminatorsTests
 		Assert.AreEqual(0, LineTerminators.GetTerminatorLength(new StringTextSnapshot("a\r\n"), offset));
 
 	[TestMethod]
-	public void GetTerminatorLength_EmptySnapshot_ReturnsZero() => Assert.AreEqual(0, LineTerminators.GetTerminatorLength(new StringTextSnapshot(string.Empty), 0));
+	public void GetTerminatorLength_EmptySnapshot_ReturnsZero() =>
+		Assert.AreEqual(0, LineTerminators.GetTerminatorLength(new StringTextSnapshot(string.Empty), 0));
 
 	[TestMethod]
 	public void GetTerminatorLength_NullSnapshot_Throws() =>

@@ -28,6 +28,7 @@ public sealed record SignatureHelpRequest
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(documentId);
 		ArgumentNullException.ThrowIfNull(documentText);
+
 		TextOffsetValidation.ValidateOffset(documentText, offset: caretOffset, parameterName: nameof(caretOffset), offsetDescription: "caret");
 
 		DocumentId = documentId;

@@ -8,8 +8,8 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// The import map of <c>docs/ConsumerIntegration.md</c> names real packages and namespaces, lists the packages that NuGet brings with each
-/// host package, and covers every namespace that holds a public type.
+/// The import map of <c>docs/ConsumerIntegration.md</c> names real packages and namespaces, lists the packages that NuGet brings
+/// with each host package, and covers every namespace that holds a public type.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -62,6 +62,7 @@ public sealed partial class ImportMapGuardTests
 	public void TheHostRowsOfTheImportMapNameExactlyWhatNuGetBringsWithTheirPackages()
 	{
 		const string Marker = "NuGet brings";
+
 		List<string> violations = [];
 		int hostRows = 0;
 
@@ -75,16 +76,20 @@ public sealed partial class ImportMapGuardTests
 
 			hostRows++;
 
-			foreach (string engine in packages.Contains(ProjectGraph.EnginePlaceholder, StringComparison.Ordinal) ? ProjectGraph.Engines : [string.Empty])
+			foreach (
+				string engine in packages.Contains(ProjectGraph.EnginePlaceholder, StringComparison.Ordinal) ? ProjectGraph.Engines : [string.Empty]
+			)
 			{
 				string[] referenced =
 				[
-					.. BacktickTokens(packages[..marker]).Select(name => name.Replace(ProjectGraph.EnginePlaceholder, engine, StringComparison.Ordinal)),
+					.. BacktickTokens(packages[..marker])
+						.Select(name => name.Replace(ProjectGraph.EnginePlaceholder, engine, StringComparison.Ordinal)),
 				];
 
 				HashSet<string> listed =
 				[
-					.. BacktickTokens(packages[marker..]).Select(name => name.Replace(ProjectGraph.EnginePlaceholder, engine, StringComparison.Ordinal)),
+					.. BacktickTokens(packages[marker..])
+						.Select(name => name.Replace(ProjectGraph.EnginePlaceholder, engine, StringComparison.Ordinal)),
 				];
 
 				HashSet<string> brought = [.. referenced.SelectMany(ProjectGraph.ClosureOf)];
@@ -103,7 +108,10 @@ public sealed partial class ImportMapGuardTests
 
 		Assert.IsEmpty(
 			violations,
-			"Host rows of docs/ConsumerIntegration.md differ from the project references:" + Environment.NewLine + string.Join(Environment.NewLine, violations)
+
+			"Host rows of docs/ConsumerIntegration.md differ from the project references:"
+				+ Environment.NewLine
+				+ string.Join(Environment.NewLine, violations)
 		);
 	}
 
@@ -162,7 +170,9 @@ public sealed partial class ImportMapGuardTests
 	}
 
 	/// <summary>The data rows of the table in the import map, without its header row.</summary>
-	private static string[] ImportMapRows() =>
+	private static string[] ImportMapRows()
+	{
+		return
 		[
 			.. ReadImportMap()
 				.Split('\n')
@@ -171,6 +181,7 @@ public sealed partial class ImportMapGuardTests
 				.Where(line => line.StartsWith("| ", StringComparison.Ordinal) && !line.StartsWith("| ---", StringComparison.Ordinal))
 				.Skip(1),
 		];
+	}
 
 	// The namespaces of the public types the baselines of the libraries declare; a nested type's line names its outer type, which is skipped.
 	private static IEnumerable<string> PublicTypeNamespaces()

@@ -1,6 +1,6 @@
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
+using Nickelony.CodeKit.Text;
 using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider;
@@ -71,7 +71,12 @@ internal static class WorkspaceSymbolResponseParser
 
 		if (!FileUriConversion.TryGetPath(location.Uri, authority, out string filePath))
 		{
-			logger.LogDebug("Dropping workspace symbol '{Name}' because its URI '{Uri}' is no local file.", LoggedServerText.Cut(payload.Name, maxLoggedTextCharacters), LoggedServerText.Cut(location.Uri, maxLoggedTextCharacters));
+			logger.LogDebug(
+				"Dropping workspace symbol '{Name}' because its URI '{Uri}' is no local file.",
+				LoggedServerText.Cut(payload.Name, maxLoggedTextCharacters),
+				LoggedServerText.Cut(location.Uri, maxLoggedTextCharacters)
+			);
+
 			return null;
 		}
 

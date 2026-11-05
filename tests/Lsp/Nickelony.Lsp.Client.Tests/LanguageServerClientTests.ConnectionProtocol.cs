@@ -15,7 +15,6 @@ public sealed partial class LanguageServerClientTests
 			.StartAsync(connect: attempt =>
 			{
 				createdWriteStream = new GatedForwardingWriteStream(attempt.Recording);
-
 				return new RecordingLanguageServerConnection(attempt.Responses, createdWriteStream);
 			})
 			.ConfigureAwait(false);
@@ -128,7 +127,9 @@ public sealed partial class LanguageServerClientTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(logger: logger.CreateLogger<LanguageServerClient>())
+			.ConfigureAwait(false);
 
 		LanguageServerClient client = scripted.Client;
 		long activeGeneration = scripted.Generation;
@@ -316,8 +317,8 @@ public sealed partial class LanguageServerClientTests
 	public async Task SendRequestAsync_WhenConnectionGenerationIsReplacedBeforeSuccessfulResponse_FailsWithConnectionSupersededException()
 	{
 		await AssertRequestAnsweredAfterTheConnectionWasReplacedFailsAsSupersededAsync(requestId =>
-			JsonRpcFrameTestHelpers.BuildResultResponse(requestId, "{\"value\":1}")
-		)
+				JsonRpcFrameTestHelpers.BuildResultResponse(requestId, "{\"value\":1}")
+			)
 			.ConfigureAwait(false);
 	}
 
@@ -327,8 +328,8 @@ public sealed partial class LanguageServerClientTests
 		// A rejection from a superseded connection generation is discarded like a superseded result, so a host never
 		// surfaces a stale server outcome for a request that belongs to a replaced connection.
 		await AssertRequestAnsweredAfterTheConnectionWasReplacedFailsAsSupersededAsync(requestId =>
-			JsonRpcFrameTestHelpers.BuildErrorResponse(requestId, -32000, "Simulated superseded rejection.")
-		)
+				JsonRpcFrameTestHelpers.BuildErrorResponse(requestId, -32000, "Simulated superseded rejection.")
+			)
 			.ConfigureAwait(false);
 	}
 
@@ -373,7 +374,13 @@ public sealed partial class LanguageServerClientTests
 			.ThrowsExactlyAsync<LanguageServerConnectionSupersededException>(async () => await requestTask.ConfigureAwait(false))
 			.ConfigureAwait(false);
 
-		await CompleteScriptedStartupAsync(replacement, scripted.Attempts, replacementIndex, ReadyCapabilitiesJson).ConfigureAwait(false);
+		await CompleteScriptedStartupAsync(
+				startTask: replacement,
+				attempts: scripted.Attempts,
+				attemptIndex: replacementIndex,
+				initializeResultJson: ReadyCapabilitiesJson
+			)
+			.ConfigureAwait(false);
 	}
 
 	[TestMethod]

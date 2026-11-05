@@ -77,9 +77,9 @@ internal static class MarkdownPanelEmitter
 	{
 		return MarkdownBlockFallback.Emit(
 			plan,
-			resources.Theme,
+			theme: resources.Theme,
 			options,
-			emit: current => CreateBlock(current, resources, options, customHighlightingInstaller)
+			emit: current => CreateBlock(plan: current, resources, options, customHighlightingInstaller)
 		);
 	}
 

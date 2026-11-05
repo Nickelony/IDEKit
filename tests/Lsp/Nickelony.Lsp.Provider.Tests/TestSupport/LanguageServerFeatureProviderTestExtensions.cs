@@ -11,8 +11,8 @@ internal static class LanguageServerFeatureProviderTestExtensions
 		provider.Composition.Documents.GetDocumentSnapshot(filePath);
 
 	/// <summary>
-	/// Waits until every background task the provider observes has finished, which is the point from which a test can assert that a background
-	/// effect did not happen.
+	/// Waits until every background task the provider observes has finished, which is the point from which a test can assert that a background effect
+	/// did not happen.
 	/// </summary>
 	/// <param name="provider">The provider under test.</param>
 	/// <returns>A task that completes once no observed background task is pending.</returns>

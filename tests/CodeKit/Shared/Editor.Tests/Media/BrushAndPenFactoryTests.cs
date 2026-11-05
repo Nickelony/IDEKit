@@ -16,7 +16,7 @@ using Brush = System.Windows.Media.Brush;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>
 /// Pins what the brush and pen factory produces in each engine: the color of a brush from a color, and the thickness, round caps and dash pattern
@@ -99,5 +99,5 @@ public sealed class BrushAndPenFactoryTests
 		Assert.IsFalse(pen is ImmutablePen);
 		Assert.AreSame(brush, pen.Brush);
 	}
-#endif
+#endif // AVALONIAEDIT
 }

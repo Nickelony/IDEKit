@@ -94,12 +94,13 @@ public sealed partial class CommandRunnerTests
 	{
 		CommandRunner runner = CreateRunner(
 			null,
+
 			TestCommands.WithHandler(
 				"rooms.fail",
+
 				async (_, _, _) =>
 				{
 					await Task.Yield();
-
 					throw new InvalidOperationException("Late failure.");
 				}
 			)
@@ -140,14 +141,16 @@ public sealed partial class CommandRunnerTests
 
 		CommandRunner runner = CreateRunner(
 			null,
+
 			TestCommands.Parameterless(
 				"window.show",
+
 				(_, _) =>
 				{
 					runs++;
-
 					return Task.FromResult(7);
 				},
+
 				CommandKind.Interactive
 			)
 		);
@@ -163,12 +166,18 @@ public sealed partial class CommandRunnerTests
 	public async Task RunAsync_ACatalogThatLosesTheCommandMidRun_LetsTheRunFinish()
 	{
 		var gate = new TaskCompletionSource();
-		var catalog = new MutableCatalog(TestCommands.Parameterless("long.run", async (_, _) =>
-		{
-			await gate.Task;
 
-			return 3;
-		}));
+		var catalog = new MutableCatalog(
+			TestCommands.Parameterless(
+				"long.run",
+
+				async (_, _) =>
+				{
+					await gate.Task;
+					return 3;
+				}
+			)
+		);
 
 		var runner = new CommandRunner(catalog);
 
@@ -188,7 +197,8 @@ public sealed partial class CommandRunnerTests
 	{
 		public IReadOnlyList<CommandDescriptor> Descriptors => [];
 
-		public bool TryGetDescriptor(string id, [NotNullWhen(true)] out CommandDescriptor? descriptor) => throw new InvalidOperationException("The catalog is broken.");
+		public bool TryGetDescriptor(string id, [NotNullWhen(true)] out CommandDescriptor? descriptor) =>
+			throw new InvalidOperationException("The catalog is broken.");
 	}
 
 	private sealed class MutableCatalog(CommandDescriptor descriptor) : ICommandCatalog
@@ -202,7 +212,6 @@ public sealed partial class CommandRunnerTests
 		public bool TryGetDescriptor(string id, [NotNullWhen(true)] out CommandDescriptor? found)
 		{
 			found = _descriptor is { } current && current.Id == id ? current : null;
-
 			return found is not null;
 		}
 	}

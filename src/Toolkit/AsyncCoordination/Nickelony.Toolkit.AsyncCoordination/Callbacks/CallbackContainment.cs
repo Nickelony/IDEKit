@@ -58,6 +58,7 @@ public static class CallbackContainment
 		{
 			reportFault(exception);
 			result = default;
+
 			return false;
 		}
 	}
@@ -92,9 +93,9 @@ public static class CallbackContainment
 	/// was already disposed.
 	/// </returns>
 	/// <remarks>
-	/// Every registered callback runs even when an earlier one throws, so the token is canceled and the later callbacks have run when this call
-	/// returns. A callback can run inline on the calling thread, so a caller that holds a lock a callback may need cancels after it releases the
-	/// lock. A source that is already canceled runs nothing again and returns <see langword="true"/>.
+	/// Every registered callback runs even when an earlier one throws, so the token is canceled and the later callbacks
+	/// have run when this call returns. A callback can run inline on the calling thread, so a caller that holds a lock a callback may need cancels
+	/// after it releases the lock. A source that is already canceled runs nothing again and returns <see langword="true"/>.
 	/// </remarks>
 	public static bool TryCancel(CancellationTokenSource source, Action<Exception> reportFault)
 	{

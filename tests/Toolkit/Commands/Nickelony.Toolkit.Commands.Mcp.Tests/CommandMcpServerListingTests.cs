@@ -11,14 +11,19 @@ public sealed class CommandMcpServerListingTests
 	[TestMethod]
 	public async Task ListTools_OffersTheListDescribeAndRunTools()
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 		McpClient client = await host.ConnectAsync();
 
 		ListToolsResult tools = await client.ListToolsAsync(new ListToolsRequestParams());
 
-		CollectionAssert.AreEquivalent(new[] { "list_commands", "describe_command", "run_command" }, tools.Tools.Select(tool => tool.Name).ToArray());
+		Assert.AreSequenceEqual(
+			["list_commands", "describe_command", "run_command"],
+			[.. tools.Tools.Select(tool => tool.Name)],
+			SequenceOrder.InAnyOrder
+		);
 
 		Tool run = tools.Tools.Single(tool => tool.Name == "run_command");
+
 		Assert.AreEqual("id", run.InputSchema.GetProperty("required")[0].GetString());
 		Assert.AreEqual(false, run.Annotations?.ReadOnlyHint);
 		Assert.AreEqual(true, tools.Tools.Single(tool => tool.Name == "list_commands").Annotations?.ReadOnlyHint);
@@ -27,7 +32,7 @@ public sealed class CommandMcpServerListingTests
 	[TestMethod]
 	public async Task ServerInstructions_HoldTheWorkflowAndTheTextOfTheHost()
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All(), instructions: "Coordinates are in sectors.");
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All(), instructions: "Coordinates are in sectors.");
 		McpClient client = await host.ConnectAsync();
 
 		Assert.IsNotNull(client.ServerInstructions);
@@ -39,7 +44,7 @@ public sealed class CommandMcpServerListingTests
 	[TestMethod]
 	public async Task ListCommands_ShowsIdKindTitleCategoryAndDescriptionOfEachQueryAndAction()
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult result = await client.CallAsync("list_commands");
@@ -47,15 +52,19 @@ public sealed class CommandMcpServerListingTests
 		Assert.AreNotEqual(true, result.IsError);
 		string[] lines = result.Text().Split('\n');
 		Assert.AreEqual("Showing 1-10 of 10 commands.", lines[0]);
-		CollectionAssert.Contains(lines, "rooms.rotate | action | Rotate rooms | Rooms | Turns rooms by quarter turns. Prefer it to editing the sectors.");
-		CollectionAssert.Contains(lines, "rooms.list | query | List rooms | Rooms | -");
-		CollectionAssert.Contains(lines, "view.capture | query | - | - | -");
+
+		Assert.Contains(
+			"rooms.rotate | action | Rotate rooms | Rooms | Turns rooms by quarter turns. Prefer it to editing the sectors."
+, lines);
+
+		Assert.Contains("rooms.list | query | List rooms | Rooms | -", lines);
+		Assert.Contains("view.capture | query | - | - | -", lines);
 	}
 
 	[TestMethod]
 	public async Task ListCommands_HidesInteractiveCommandsAndPresets()
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 		McpClient client = await host.ConnectAsync();
 
 		string text = (await client.CallAsync("list_commands")).Text();
@@ -68,7 +77,7 @@ public sealed class CommandMcpServerListingTests
 	[TestMethod]
 	public async Task ListCommands_Filter_KeepsTheCommandsWhoseTextHoldsEveryWordInAnyCase()
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 		McpClient client = await host.ConnectAsync();
 
 		string queries = (await client.CallAsync("list_commands", """{"filter":"QUERY"}""")).Text();
@@ -85,7 +94,7 @@ public sealed class CommandMcpServerListingTests
 	[TestMethod]
 	public async Task ListCommands_AFilterThatMatchesNothing_SaysSo()
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult result = await client.CallAsync("list_commands", """{"filter":"zzz"}""");
@@ -99,18 +108,22 @@ public sealed class CommandMcpServerListingTests
 	{
 		CommandDescriptor[] commands =
 		[
-			.. Enumerable.Range(0, 250).Select(index => CommandDescriptor.Create<int>($"c.{index:000}", CommandKind.Query, (_, _) => Task.FromResult(index))),
+			.. Enumerable
+				.Range(0, 250)
+				.Select(index => CommandDescriptor.Create<int>($"c.{index:000}", CommandKind.Query, (_, _) => Task.FromResult(index))),
 		];
 
-		await using McpTestHost host = McpTestHost.Start(commands);
+		await using var host = McpTestHost.Start(commands);
 		McpClient client = await host.ConnectAsync();
 
 		string first = (await client.CallAsync("list_commands")).Text();
 		string second = (await client.CallAsync("list_commands", """{"offset":100}""")).Text();
 		string third = (await client.CallAsync("list_commands", """{"offset":200}""")).Text();
+
 		CallToolResult past = await client.CallAsync("list_commands", """{"offset":500}""");
 
 		string[] firstLines = first.Split('\n');
+
 		Assert.AreEqual("Showing 1-100 of 250 commands.", firstLines[0]);
 		Assert.AreEqual("c.000 | query | - | - | -", firstLines[1]);
 		Assert.AreEqual("Pass offset 100 to read the next page, or filter to narrow the list.", firstLines[^1]);
@@ -132,7 +145,7 @@ public sealed class CommandMcpServerListingTests
 	[DataRow("""{"offset":1.5}""", "'offset' must be a whole number from 0.")]
 	public async Task ListCommands_InvalidArguments_AreAnErrorThatNamesTheArgument(string arguments, string expected)
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult result = await client.CallAsync("list_commands", arguments);
@@ -144,29 +157,36 @@ public sealed class CommandMcpServerListingTests
 	[TestMethod]
 	public async Task DescribeCommand_ReturnsKindTitleCategoryAndTheSchemaOfTheArguments()
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult result = await client.CallAsync("describe_command", """{"id":"rooms.rotate"}""");
 
 		Assert.AreNotEqual(true, result.IsError);
-		using JsonDocument description = JsonDocument.Parse(result.Text());
+		using var description = JsonDocument.Parse(result.Text());
+
 		JsonElement root = description.RootElement;
+
 		Assert.AreEqual("rooms.rotate", root.GetProperty("id").GetString());
 		Assert.AreEqual("action", root.GetProperty("kind").GetString());
 		Assert.AreEqual("Rotate rooms", root.GetProperty("title").GetString());
 		Assert.AreEqual("Rooms", root.GetProperty("category").GetString());
-		Assert.AreEqual("integer", root.GetProperty("arguments").GetProperty("properties").GetProperty("quarterTurns").GetProperty("type").GetString());
+
+		Assert.AreEqual(
+			"integer",
+			root.GetProperty("arguments").GetProperty("properties").GetProperty("quarterTurns").GetProperty("type").GetString()
+		);
+
 		Assert.AreEqual("quarterTurns", root.GetProperty("arguments").GetProperty("required")[0].GetString());
 	}
 
 	[TestMethod]
 	public async Task DescribeCommand_OfACommandWithoutTitleOrCategory_LeavesThemOut()
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 		McpClient client = await host.ConnectAsync();
 
-		using JsonDocument description = JsonDocument.Parse((await client.CallAsync("describe_command", """{"id":"view.capture"}""")).Text());
+		using var description = JsonDocument.Parse((await client.CallAsync("describe_command", """{"id":"view.capture"}""")).Text());
 
 		Assert.IsFalse(description.RootElement.TryGetProperty("title", out _));
 		Assert.IsFalse(description.RootElement.TryGetProperty("category", out _));
@@ -176,7 +196,7 @@ public sealed class CommandMcpServerListingTests
 	[TestMethod]
 	public async Task DescribeCommand_OfAnInteractiveCommandOrAPreset_IsRefusedWithTheReason()
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult interactive = await client.CallAsync("describe_command", """{"id":"window.settings"}""");
@@ -196,7 +216,7 @@ public sealed class CommandMcpServerListingTests
 	[DataRow("""{"id":7}""", "InvalidArguments: 'id' must be a string.")]
 	public async Task DescribeCommand_AMissingOrBadId_IsAnErrorAnAgentCanActOn(string arguments, string expected)
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult result = await client.CallAsync("describe_command", arguments);
@@ -208,7 +228,7 @@ public sealed class CommandMcpServerListingTests
 	[TestMethod]
 	public async Task CallTool_AnUnknownTool_IsAProtocolError()
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All());
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 		McpClient client = await host.ConnectAsync();
 
 		McpProtocolException exception = await Assert.ThrowsExactlyAsync<McpProtocolException>(() => client.CallAsync("delete_everything"));
@@ -221,7 +241,7 @@ public sealed class CommandMcpServerListingTests
 	{
 		var catalog = new FakeGrowingCatalog(CommandDescriptor.Create<int>("first.query", CommandKind.Query, (_, _) => Task.FromResult(0)));
 
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All(), catalog: catalog);
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All(), catalog: catalog);
 		McpClient client = await host.ConnectAsync();
 
 		Assert.StartsWith("Showing 1-1 of 1 commands.", (await client.CallAsync("list_commands")).Text());

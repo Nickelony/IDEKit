@@ -56,6 +56,7 @@ public sealed class PerDocumentRequestCoordinatorTests
 			{
 				started.SetResult(token);
 				await release.Task.ConfigureAwait(false);
+
 				return true;
 			},
 
@@ -89,6 +90,7 @@ public sealed class PerDocumentRequestCoordinatorTests
 			{
 				firstToken.SetResult(token);
 				await Task.Delay(Timeout.Infinite, token).ConfigureAwait(false);
+
 				return true;
 			},
 
@@ -347,7 +349,7 @@ public sealed class PerDocumentRequestCoordinatorTests
 			)
 			.ConfigureAwait(false);
 
-		Assert.AreSequenceEqual(["a.lua", "b.lua", "c.lua"], visited, Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
+		Assert.AreSequenceEqual(["a.lua", "b.lua", "c.lua"], visited, SequenceOrder.InAnyOrder);
 	}
 
 	[TestMethod]
@@ -586,6 +588,7 @@ public sealed class PerDocumentRequestCoordinatorTests
 		using var caller = new CancellationTokenSource();
 
 		var failure = new InvalidOperationException("b failed");
+
 		List<string> visited = [];
 		List<CancellationToken> tokens = [];
 
@@ -631,6 +634,7 @@ public sealed class PerDocumentRequestCoordinatorTests
 		using var caller = new CancellationTokenSource();
 
 		var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
 		List<CancellationToken> runningTokens = [];
 		int started = 0;
 
@@ -677,6 +681,7 @@ public sealed class PerDocumentRequestCoordinatorTests
 
 		var firstFailure = new InvalidOperationException("a failed");
 		var secondFailure = new InvalidOperationException("b failed");
+
 		List<string> visited = [];
 
 		InvalidOperationException thrown = await Assert

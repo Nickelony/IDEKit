@@ -5,8 +5,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Formatting;
 /// <summary>Computes the edits that format a document, without applying them.</summary>
 /// <remarks>
 /// Implementations must be safe to call from any thread and must not touch UI state. Implementations reject a <see langword="null"/>
-/// request with <see cref="ArgumentNullException"/>, and the call observes the supplied cancellation token. A synchronous whole-document
-/// text transform that needs no provider round trip implements <c>IDocumentFormatter</c> in <c>Nickelony.CodeKit.Editor</c> instead, and a host adapts
+/// request with <see cref="ArgumentNullException"/>, and the call observes the supplied cancellation token. A synchronous whole-document text
+/// transform that needs no provider round trip implements <c>IDocumentFormatter</c> in <c>Nickelony.CodeKit.Editor</c> instead, and a host adapts
 /// one contract to the other.
 /// </remarks>
 public interface IFormattingProvider

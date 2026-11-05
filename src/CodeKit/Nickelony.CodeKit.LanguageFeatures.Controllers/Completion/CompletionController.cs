@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
-using Nickelony.CodeKit.LanguageFeatures.Completion;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 
@@ -150,8 +150,8 @@ public sealed partial class CompletionController : IDisposable
 	/// <summary>Schedules a <see cref="RequestAsync"/> at the caret to run after the configured debounce delay.</summary>
 	/// <remarks>
 	/// Arming again while a request is scheduled restarts the debounce delay with the newest schedule call. The request runs on the dispatcher
-	/// and reads the editor when it runs, and it requests at the caret then whatever the caret stands in. A typed word character schedules a
-	/// request by the <see cref="CompletionControllerOptions.Triggers"/> rule instead, and that request runs only while the caret still ends a word
+	/// and reads the editor when it runs, and it requests at the caret then whatever the caret stands in. A typed word character schedules
+	/// a request by the <see cref="CompletionControllerOptions.Triggers"/> rule instead, and that request runs only while the caret still ends a word
 	/// in one of the policy's word scopes. After the editor replaced its document, the call does nothing.
 	/// </remarks>
 	public void ScheduleRequest() => ScheduleRequest(isForTypedWord: false);

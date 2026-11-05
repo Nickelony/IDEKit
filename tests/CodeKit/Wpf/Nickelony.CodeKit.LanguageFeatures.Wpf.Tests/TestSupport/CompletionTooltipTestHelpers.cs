@@ -2,8 +2,8 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.CodeCompletion;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
@@ -67,6 +67,7 @@ internal static class CompletionTooltipTestHelpers
 			: throw new InvalidOperationException("The completion window has no tooltip.");
 
 		var staleContent = new TextBlock { Text = "old tooltip" };
+
 		tooltip.Content = staleContent;
 		tooltip.IsOpen = true;
 

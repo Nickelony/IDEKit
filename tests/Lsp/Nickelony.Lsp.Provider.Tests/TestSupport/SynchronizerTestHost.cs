@@ -96,7 +96,16 @@ internal sealed class SynchronizerTestHost : IDisposable
 		Renamer = new DocumentRenameCoordinator(Context, Scheduler, PendingCloses, Lifecycle, notificationSender, signals);
 
 		Synchronizer = new MirroredDocumentSynchronizer(
-			new MirroredDocumentSynchronizerContext(Provider: Context, Scheduler, PendingCloses, Lifecycle, notificationSender, Closer, signals, Renamer)
+			new MirroredDocumentSynchronizerContext(
+				Provider: Context,
+				Scheduler,
+				PendingCloses,
+				Lifecycle,
+				notificationSender,
+				Closer,
+				signals,
+				Renamer
+			)
 		);
 
 		Lifecycle.Attach(Replay, new StubWorkspaceWatchRestorer());

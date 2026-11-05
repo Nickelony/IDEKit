@@ -59,7 +59,7 @@ internal static class RepositoryModel
 
 	/// <summary>Every folder below which each subfolder is one shared test tree.</summary>
 	internal static IReadOnlyList<string> SharedTreeFolders { get; } =
-		[SharedTreesFolder, QuickPickSharedTreesFolder, AsyncCoordinationSharedTreesFolder, SamplesSharedTreesFolder];
+	[SharedTreesFolder, QuickPickSharedTreesFolder, AsyncCoordinationSharedTreesFolder, SamplesSharedTreesFolder];
 
 	/// <summary>
 	/// Every folder of source that more than one project compiles: the subfolders of <c>shared/</c> except <c>docs</c>, the shared test trees,
@@ -78,15 +78,16 @@ internal static class RepositoryModel
 
 		new(Folder: "shared/Editor.Markdown", Kind: SharedHomeKind.Editor, Namespace: "Nickelony.CodeKit.Markdown.{Engine}", FolderDerived: true),
 		new(Folder: "shared/Editor.TextMate", Kind: SharedHomeKind.Editor, Namespace: "Nickelony.CodeKit.TextMate.{Engine}", FolderDerived: true),
-
 		new(Folder: "shared/KeyBindings", Kind: SharedHomeKind.KeyBindings, Namespace: "Nickelony.Toolkit.KeyBindings.{Engine}", FolderDerived: true),
 		new(Folder: "shared/QuickPick", Kind: SharedHomeKind.QuickPick, Namespace: "Nickelony.Toolkit.QuickPick.{Engine}", FolderDerived: true),
+
 		new(
 			Folder: "shared/AsyncCoordination",
 			Kind: SharedHomeKind.AsyncCoordination,
 			Namespace: "Nickelony.Toolkit.AsyncCoordination.{Engine}",
 			FolderDerived: false
 		),
+
 		new(Folder: "shared/Samples", Kind: SharedHomeKind.Neutral, Namespace: "Nickelony.Samples", FolderDerived: false),
 
 		new(
@@ -139,17 +140,29 @@ internal static class RepositoryModel
 		),
 
 		new(Folder: "tests/CodeKit/TestSupport", Kind: SharedHomeKind.Neutral, Namespace: "Nickelony.CodeKit.Testing", FolderDerived: false),
-		new(Folder: "tests/Toolkit/Commands/TestSupport", Kind: SharedHomeKind.Neutral, Namespace: "Nickelony.Toolkit.Commands.Testing", FolderDerived: false),
-		new(Folder: "tests/Toolkit/KeyBindings/TestSupport", Kind: SharedHomeKind.Neutral, Namespace: "Nickelony.Toolkit.KeyBindings.Testing", FolderDerived: false),
-		new(Folder: "tests/Toolkit/QuickPick/TestSupport", Kind: SharedHomeKind.Neutral, Namespace: "Nickelony.Toolkit.QuickPick.Testing", FolderDerived: false),
 
 		new(
-			Folder: "tests/Lsp/TestSupport",
+			Folder: "tests/Toolkit/Commands/TestSupport",
 			Kind: SharedHomeKind.Neutral,
-			Namespace: "Nickelony.Lsp.Testing",
+			Namespace: "Nickelony.Toolkit.Commands.Testing",
 			FolderDerived: false
 		),
 
+		new(
+			Folder: "tests/Toolkit/KeyBindings/TestSupport",
+			Kind: SharedHomeKind.Neutral,
+			Namespace: "Nickelony.Toolkit.KeyBindings.Testing",
+			FolderDerived: false
+		),
+
+		new(
+			Folder: "tests/Toolkit/QuickPick/TestSupport",
+			Kind: SharedHomeKind.Neutral,
+			Namespace: "Nickelony.Toolkit.QuickPick.Testing",
+			FolderDerived: false
+		),
+
+		new(Folder: "tests/Lsp/TestSupport", Kind: SharedHomeKind.Neutral, Namespace: "Nickelony.Lsp.Testing", FolderDerived: false),
 		new(Folder: "tests/TestSupport", Kind: SharedHomeKind.Neutral, Namespace: "Nickelony.Testing", FolderDerived: false),
 	];
 
@@ -192,7 +205,9 @@ internal static class RepositoryModel
 	internal static IEnumerable<ProjectFile> SampleProjects => Projects.Where(project => project.IsSampleProject);
 
 	/// <summary>The library projects below a repository folder.</summary>
-	/// <remarks>The call fails when the folder holds none, so a stale folder name cannot leave a guard with nothing to read.</remarks>
+	/// <remarks>
+	/// The call fails when the folder holds none, so a stale folder name cannot leave a guard with nothing to read.
+	/// </remarks>
 	internal static IReadOnlyList<ProjectFile> SourceProjectsUnder(string folder)
 	{
 		string prefix = folder.TrimEnd('/') + "/";
@@ -213,11 +228,15 @@ internal static class RepositoryModel
 	/// The language packages: the libraries that reference the provider framework, so a new language needs no edit of a guard.
 	/// The provider itself is not one.
 	/// </summary>
-	/// <remarks>Reading the list fails when the provider project is missing or no library references it.</remarks>
+	/// <remarks>
+	/// Reading the list fails when the provider project is missing or no library references it.
+	/// </remarks>
 	internal static IReadOnlyList<ProjectFile> LanguagePackages => s_languagePackages.Value;
 
 	/// <summary>The libraries that declare one flat namespace per package.</summary>
-	/// <remarks>Reading the list fails when a folder it names holds no library.</remarks>
+	/// <remarks>
+	/// Reading the list fails when a folder it names holds no library.
+	/// </remarks>
 	internal static IReadOnlyList<ProjectFile> FlatNamespacePackages => s_flatNamespacePackages.Value;
 
 	/// <summary>Reports whether a repository path lies in a package that declares one flat namespace.</summary>
@@ -241,7 +260,9 @@ internal static class RepositoryModel
 	internal static ProjectFile Project(string name)
 	{
 		return Projects.FirstOrDefault(project => project.Name == name)
-			?? throw new InvalidOperationException($"The repository holds no project named '{name}'. If the project was renamed, update the name in the guard.");
+			?? throw new InvalidOperationException(
+				$"The repository holds no project named '{name}'. If the project was renamed, update the name in the guard."
+			);
 	}
 
 	internal static bool HasProject(string name) => Projects.Any(project => project.Name == name);
@@ -262,10 +283,13 @@ internal static class RepositoryModel
 	}
 
 	/// <summary>The C# files below the given repository folders, sorted, as paths below the repository root.</summary>
-	/// <remarks>The call fails when a folder is missing or holds no C# file, because a guard that reads it would check nothing.</remarks>
+	/// <remarks>
+	/// The call fails when a folder is missing or holds no C# file, because a guard that reads it would check nothing.
+	/// </remarks>
 	internal static IReadOnlyList<string> SourcePathsUnder(params string[] folders)
 	{
 		string root = RepositoryPaths.Root();
+
 		List<string> paths = [];
 		List<string> empty = [];
 
@@ -290,13 +314,16 @@ internal static class RepositoryModel
 	}
 
 	/// <summary>The direct subfolders of a repository folder, as paths below the repository root.</summary>
-	/// <remarks>The call fails when the folder is missing or holds no subfolder, because a guard that reads it would check nothing.</remarks>
+	/// <remarks>
+	/// The call fails when the folder is missing or holds no subfolder, because a guard that reads it would check nothing.
+	/// </remarks>
 	internal static IReadOnlyList<string> SubfoldersOf(string folder)
 	{
 		string directory = RepositoryPaths.Below(folder.Split('/'));
 
 		string[] subfolders = Directory.Exists(directory)
-			? [
+			?
+			[
 				.. Directory
 					.EnumerateDirectories(directory)
 					.Select(Path.GetFileName)
@@ -314,7 +341,9 @@ internal static class RepositoryModel
 	}
 
 	/// <summary>The public API baselines of the libraries below <c>src</c>, sorted, as absolute paths.</summary>
-	/// <remarks>The call fails when <c>src</c> holds no baseline, because a guard that reads the public surface would check nothing.</remarks>
+	/// <remarks>
+	/// The call fails when <c>src</c> holds no baseline, because a guard that reads the public surface would check nothing.
+	/// </remarks>
 	internal static IReadOnlyList<string> PublicApiBaselines()
 	{
 		string[] baselines =
@@ -326,6 +355,7 @@ internal static class RepositoryModel
 
 		Assert.IsNotEmpty(
 			baselines,
+
 			"The folder 'src' holds no PublicAPI.Shipped.txt or PublicAPI.Unshipped.txt, so a guard that reads the public surface checks nothing. "
 				+ "If the baseline files were renamed, update their names in RepositoryModel."
 		);
@@ -346,7 +376,12 @@ internal static class RepositoryModel
 		[
 			.. PublicApiBaselines()
 				.SelectMany(File.ReadLines)
-				.Where(line => line.Length > 0 && line[0] != '#' && !line.Contains(" -> ", StringComparison.Ordinal) && !line.Contains('(', StringComparison.Ordinal)),
+				.Where(line =>
+					line.Length > 0
+					&& line[0] != '#'
+					&& !line.Contains(" -> ", StringComparison.Ordinal)
+					&& !line.Contains('(', StringComparison.Ordinal)
+				),
 		];
 
 		Assert.IsNotEmpty(types, "The public API baselines declare no type, so the guard that reads them checks nothing.");
@@ -387,6 +422,7 @@ internal static class RepositoryModel
 	private static IReadOnlyList<ProjectFile> LoadProjects()
 	{
 		string root = RepositoryPaths.Root();
+
 		List<string> files = [];
 		List<string> empty = [];
 
@@ -415,6 +451,7 @@ internal static class RepositoryModel
 
 		Assert.IsNotEmpty(
 			found,
+
 			$"No library references '{ProviderPackage}', so a guard that reads the language packages checks nothing. "
 				+ $"If the provider project was renamed, update {nameof(ProviderPackage)} in {nameof(RepositoryModel)}."
 		);

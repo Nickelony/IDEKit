@@ -62,8 +62,7 @@ public sealed class TextLineEnumeratorTests
 	{
 		var enumerator = new TextLineEnumerator("one\ntwo");
 
-		while (enumerator.MoveNext())
-		{ }
+		while (enumerator.MoveNext()) { }
 
 		Assert.AreEqual(4, enumerator.StartOffset);
 		Assert.AreEqual("two", enumerator.Content.ToString());
@@ -91,8 +90,14 @@ public sealed class TextLineEnumeratorTests
 		List<(int Start, string Content, string Terminator)> lines = Enumerate(text);
 
 		Assert.AreEqual(text, string.Concat(lines.Select(line => line.Content + line.Terminator)));
-		Assert.IsTrue(lines.Zip(lines.Skip(1), (previous, next) => previous.Start + previous.Content.Length + previous.Terminator.Length == next.Start).All(adjacent => adjacent));
-		Assert.AreSequenceEqual(TextLineSplitter.Split(text), lines.Select(line => line.Content).ToArray());
+
+		Assert.IsTrue(
+			lines
+				.Zip(lines.Skip(1), (previous, next) => previous.Start + previous.Content.Length + previous.Terminator.Length == next.Start)
+				.All(adjacent => adjacent)
+		);
+
+		Assert.AreSequenceEqual(TextLineSplitter.Split(text), [.. lines.Select(line => line.Content)]);
 	}
 
 	private static List<(int Start, string Content, string Terminator)> Enumerate(string text)

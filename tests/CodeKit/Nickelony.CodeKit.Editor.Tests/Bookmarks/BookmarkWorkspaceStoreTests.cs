@@ -28,6 +28,7 @@ public sealed class BookmarkWorkspaceStoreTests
 	{
 		using var directory = new TemporaryDirectory("bookmark-workspace-");
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
+
 		string documentId = directory.GetFilePath("script.lua");
 
 		Assert.IsTrue(store.TrySave(documentId, [2, 5, 9]));
@@ -40,6 +41,7 @@ public sealed class BookmarkWorkspaceStoreTests
 	{
 		using var directory = new TemporaryDirectory("bookmark-workspace-");
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
+
 		string documentId = directory.GetFilePath("script.lua");
 
 		Assert.IsTrue(store.TrySave(documentId, [5, 1, 5, 0, -3]));
@@ -60,7 +62,7 @@ public sealed class BookmarkWorkspaceStoreTests
 		Assert.AreEqual(FileOf(workspace), Directory.GetFiles(workspace.StateFolderPath).Single());
 		Assert.IsEmpty(Directory.GetFiles(directory.Path));
 
-		using JsonDocument file = JsonDocument.Parse(File.ReadAllBytes(FileOf(workspace)));
+		using var file = JsonDocument.Parse(File.ReadAllBytes(FileOf(workspace)));
 		JsonElement documents = file.RootElement.GetProperty("documents");
 
 		Assert.AreEqual(1, file.RootElement.GetProperty("version").GetInt32());
@@ -73,7 +75,9 @@ public sealed class BookmarkWorkspaceStoreTests
 	public void TrySave_KeepsTheEntriesOfTheOtherDocuments()
 	{
 		using var directory = new TemporaryDirectory("bookmark-workspace-");
+
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
+
 		string first = directory.GetFilePath("a.lua");
 		string second = directory.GetFilePath("b.lua");
 
@@ -89,8 +93,10 @@ public sealed class BookmarkWorkspaceStoreTests
 	public void TrySave_FromAnotherStoreOverTheSameFolder_KeepsTheEntryThatStoreWrote()
 	{
 		using var directory = new TemporaryDirectory("bookmark-workspace-");
+
 		var first = new BookmarkWorkspaceStore(CreateWorkspace(directory));
 		var second = new BookmarkWorkspaceStore(CreateWorkspace(directory));
+
 		string firstDocument = directory.GetFilePath("a.lua");
 		string secondDocument = directory.GetFilePath("b.lua");
 
@@ -109,7 +115,12 @@ public sealed class BookmarkWorkspaceStoreTests
 		const int count = 24;
 		bool[] saved = new bool[count];
 
-		Parallel.For(0, count, new ParallelOptions { MaxDegreeOfParallelism = 8 }, index => saved[index] = stores[index % 2].TrySave(directory.GetFilePath($"doc{index}.lua"), [index + 1]));
+		Parallel.For(
+			fromInclusive: 0,
+			toExclusive: count,
+			parallelOptions: new ParallelOptions { MaxDegreeOfParallelism = 8 },
+			body: index => saved[index] = stores[index % 2].TrySave(directory.GetFilePath($"doc{index}.lua"), [index + 1])
+		);
 
 		Assert.IsTrue(saved.All(result => result));
 
@@ -121,9 +132,12 @@ public sealed class BookmarkWorkspaceStoreTests
 	public void TrySave_EmptySet_RemovesTheEntryOfTheDocumentOnly()
 	{
 		using var directory = new TemporaryDirectory("bookmark-workspace-");
+
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
+
 		string first = directory.GetFilePath("a.lua");
 		string second = directory.GetFilePath("b.lua");
+
 		store.TrySave(first, [1]);
 		store.TrySave(second, [2]);
 
@@ -149,6 +163,7 @@ public sealed class BookmarkWorkspaceStoreTests
 	{
 		using var directory = new TemporaryDirectory("bookmark-workspace-");
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
+
 		string documentId = directory.GetFilePath("a.lua");
 		store.TrySave(documentId, [3]);
 
@@ -175,6 +190,7 @@ public sealed class BookmarkWorkspaceStoreTests
 	{
 		using var directory = new TemporaryDirectory("bookmark-workspace-");
 		using var elsewhere = new TemporaryDirectory("bookmark-elsewhere-");
+
 		WorkspaceStateStore workspace = CreateWorkspace(directory);
 		var store = new BookmarkWorkspaceStore(workspace);
 		string outside = elsewhere.GetFilePath("far.lua");
@@ -182,7 +198,7 @@ public sealed class BookmarkWorkspaceStoreTests
 		Assert.IsTrue(store.TrySave(outside, [6, 7]));
 		Assert.AreSequenceEqual([6, 7], [.. Load(store, outside)]);
 
-		using JsonDocument file = JsonDocument.Parse(File.ReadAllBytes(FileOf(workspace)));
+		using var file = JsonDocument.Parse(File.ReadAllBytes(FileOf(workspace)));
 
 		Assert.IsTrue(file.RootElement.GetProperty("documents").TryGetProperty(LocalPath.Normalize(outside), out _));
 	}
@@ -192,6 +208,7 @@ public sealed class BookmarkWorkspaceStoreTests
 	{
 		using var original = new TemporaryDirectory("bookmark-workspace-");
 		using var copy = new TemporaryDirectory("bookmark-workspace-");
+
 		new BookmarkWorkspaceStore(CreateWorkspace(original)).TrySave(Path.Combine(original.Path, "lib", "util.lua"), [12]);
 
 		Directory.CreateDirectory(Path.Combine(copy.Path, StateFolderName));
@@ -214,7 +231,7 @@ public sealed class BookmarkWorkspaceStoreTests
 
 		Assert.AreSequenceEqual([2], [.. Load(store, Path.Combine(directory.Path, "LIB", "UTIL.lua"))]);
 
-		using JsonDocument file = JsonDocument.Parse(File.ReadAllBytes(FileOf(workspace)));
+		using var file = JsonDocument.Parse(File.ReadAllBytes(FileOf(workspace)));
 
 		Assert.AreEqual(1, file.RootElement.GetProperty("documents").EnumerateObject().Count());
 	}
@@ -288,7 +305,7 @@ public sealed class BookmarkWorkspaceStoreTests
 
 		Assert.IsTrue(store.TrySave(directory.GetFilePath("a.lua"), [1]));
 
-		using JsonDocument file = JsonDocument.Parse(File.ReadAllBytes(FileOf(workspace)));
+		using var file = JsonDocument.Parse(File.ReadAllBytes(FileOf(workspace)));
 
 		Assert.AreEqual(5, file.RootElement.GetProperty("folds").GetProperty("a.lua")[1].GetInt32());
 		Assert.AreSequenceEqual([1], [.. Load(store, directory.GetFilePath("a.lua"))]);
@@ -312,10 +329,13 @@ public sealed class BookmarkWorkspaceStoreTests
 	public void TryRename_MovesTheEntryToTheKeyOfTheNewDocument()
 	{
 		using var directory = new TemporaryDirectory("bookmark-workspace-");
+
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
+
 		string oldId = directory.GetFilePath("old.lua");
 		string newId = Path.Combine(directory.Path, "lib", "new.lua");
 		string other = directory.GetFilePath("other.lua");
+
 		store.TrySave(oldId, [4, 2]);
 		store.TrySave(other, [1]);
 
@@ -330,7 +350,9 @@ public sealed class BookmarkWorkspaceStoreTests
 	public void TryRename_WhenNothingIsStoredForTheOldDocument_ClearsWhatTheNewOneHeld()
 	{
 		using var directory = new TemporaryDirectory("bookmark-workspace-");
+
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
+
 		string newId = directory.GetFilePath("new.lua");
 		string other = directory.GetFilePath("other.lua");
 
@@ -359,9 +381,12 @@ public sealed class BookmarkWorkspaceStoreTests
 	public void TryRename_WhenTheNewDocumentHoldsNumbers_ReplacesThemWithTheOldOnes()
 	{
 		using var directory = new TemporaryDirectory("bookmark-workspace-");
+
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
+
 		string oldId = directory.GetFilePath("old.lua");
 		string newId = directory.GetFilePath("new.lua");
+
 		store.TrySave(oldId, [1]);
 		store.TrySave(newId, [8, 9]);
 
@@ -376,6 +401,7 @@ public sealed class BookmarkWorkspaceStoreTests
 	{
 		using var directory = new TemporaryDirectory("bookmark-workspace-");
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
+
 		string documentId = directory.GetFilePath("a.lua");
 		store.TrySave(documentId, [3]);
 
@@ -389,6 +415,7 @@ public sealed class BookmarkWorkspaceStoreTests
 	{
 		using var directory = new TemporaryDirectory("bookmark-workspace-");
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory, LocalPathComparisonPolicy.CaseInsensitive));
+
 		store.TrySave(directory.GetFilePath("a.lua"), [3]);
 
 		Assert.IsTrue(store.TryRename(directory.GetFilePath("a.lua"), directory.GetFilePath("A.LUA")));
@@ -401,9 +428,12 @@ public sealed class BookmarkWorkspaceStoreTests
 	{
 		using var directory = new TemporaryDirectory("bookmark-workspace-");
 		using var elsewhere = new TemporaryDirectory("bookmark-elsewhere-");
+
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
+
 		string inside = directory.GetFilePath("a.lua");
 		string outside = elsewhere.GetFilePath("a.lua");
+
 		store.TrySave(inside, [5]);
 
 		Assert.IsTrue(store.TryRename(inside, outside));

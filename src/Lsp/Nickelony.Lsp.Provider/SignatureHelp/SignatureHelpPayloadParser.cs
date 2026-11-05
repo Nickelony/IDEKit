@@ -1,6 +1,6 @@
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Markup;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
+using Nickelony.CodeKit.Text;
 using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider;
@@ -58,17 +58,15 @@ internal static class SignatureHelpPayloadParser
 	/// <param name="activeParameter">The payload value.</param>
 	/// <returns>The parsed active parameter selection.</returns>
 	/// <remarks>
-	/// An absent property maps to <see cref="SignatureActiveParameterSelection.NotSpecified"/> so the next
-	/// fallback level applies; an explicit <see langword="null"/> maps to the LSP 3.18 <see cref="SignatureActiveParameterSelection.None"/> state;
-	/// a non-negative index is used verbatim. A negative index follows the pre-3.18 convention in which servers
-	/// signaled "no active parameter" with <c>-1</c>, so it maps to <see cref="SignatureActiveParameterSelection.None"/> as well.
+	/// An absent property maps to <see cref="SignatureActiveParameterSelection.NotSpecified"/> so the next fallback level applies;
+	/// an explicit <see langword="null"/> maps to the LSP 3.18 <see cref="SignatureActiveParameterSelection.None"/> state; a non-negative index
+	/// is used verbatim. A negative index follows the pre-3.18 convention in which servers signaled "no active parameter" with <c>-1</c>, so it maps
+	/// to <see cref="SignatureActiveParameterSelection.None"/> as well.
 	/// </remarks>
 	private static SignatureActiveParameterSelection GetActiveParameter(SignatureHelpActiveParameterPayload activeParameter)
 	{
 		if (activeParameter.Index is int index)
-		{
 			return index < 0 ? SignatureActiveParameterSelection.None : SignatureActiveParameterSelection.At(index);
-		}
 
 		return activeParameter.IsNull ? SignatureActiveParameterSelection.None : SignatureActiveParameterSelection.NotSpecified;
 	}

@@ -182,12 +182,7 @@ public sealed class FileWalkerTests
 
 		Assert.ThrowsExactly<OperationCanceledException>(() =>
 			FileWalker
-				.List(
-					directory: host.Root,
-					root: host.Root,
-					filter: new FileFilter([], FileListTestHost.Comparison),
-					cancellationToken: source.Token
-				)
+				.List(directory: host.Root, root: host.Root, filter: new FileFilter([], FileListTestHost.Comparison), cancellationToken: source.Token)
 				.ToList()
 		);
 	}

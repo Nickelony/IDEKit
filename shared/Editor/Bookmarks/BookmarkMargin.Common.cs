@@ -35,6 +35,7 @@ public partial class BookmarkMargin
 	{
 		ArgumentNullException.ThrowIfNull(bookmarkSource);
 		ArgumentNullException.ThrowIfNull(bookmarkToggler);
+
 		_bookmarkSource = bookmarkSource;
 		_bookmarkToggler = bookmarkToggler;
 

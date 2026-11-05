@@ -1,5 +1,5 @@
-using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.Views.Coordination;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
@@ -51,10 +51,7 @@ public sealed class DocumentViewOutcomeConversionTests
 	[DataRow(DocumentOpenOutcome.IsDirectory, DocumentViewCoordinatorOpenOutcome.IsDirectory)]
 	[DataRow(DocumentOpenOutcome.LoadFailed, DocumentViewCoordinatorOpenOutcome.LoadFailed)]
 	[DataRow(DocumentOpenOutcome.Canceled, DocumentViewCoordinatorOpenOutcome.Canceled)]
-	public void ToOpenResult_ForAnyOtherOutcome_CarriesTheFailureAndNoSnapshot(
-		DocumentOpenOutcome store,
-		DocumentViewCoordinatorOpenOutcome expected
-	)
+	public void ToOpenResult_ForAnyOtherOutcome_CarriesTheFailureAndNoSnapshot(DocumentOpenOutcome store, DocumentViewCoordinatorOpenOutcome expected)
 	{
 		var failure = new DocumentOperationFailure("code", "The load failed.");
 		var storeResult = new DocumentOpenResult(store, Snapshot: null, failure);

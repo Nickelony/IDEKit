@@ -1,5 +1,5 @@
-using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
 
 namespace Nickelony.CodeKit.Documents.Tests;
@@ -156,9 +156,7 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("retained", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot first = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot first = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentDirectoryDeleteResult result = await store.DeleteDirectoryAsync(
 			new DocumentDirectoryDeleteRequest(TestPath("folder", ".")),
@@ -180,13 +178,9 @@ public sealed partial class DocumentStoreTests
 
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot first = (
-			await store.OpenAsync(TestPath("folder", "a.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot first = (await store.OpenAsync(TestPath("folder", "a.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
-		DocumentSnapshot second = (
-			await store.OpenAsync(TestPath("folder", "b.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot second = (await store.OpenAsync(TestPath("folder", "b.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		// Hold the later document's gate with an in-flight commit so the directory delete acquires the
 		// earlier document's gate and then fails on the later one.
@@ -240,9 +234,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.PendingDelete = pendingDelete.Task;
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot descendant = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot descendant = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		// A file delete holds the descendant's gate and reserves the document.
 		Task<DocumentDeleteResult> delete = store.DeleteAsync(
@@ -299,9 +291,7 @@ public sealed partial class DocumentStoreTests
 
 		DocumentSnapshot atDirectory = (await store.OpenAsync(TestPath("folder"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
-		DocumentSnapshot descendant = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot descendant = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		IReadOnlyList<DocumentSnapshot> snapshots = store.GetSnapshotsUnderDirectory(TestPath("folder"));
 
@@ -318,13 +308,9 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("retained", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot first = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot first = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
-		DocumentSnapshot second = (
-			await store.OpenAsync(TestPath("folder", "two.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot second = (await store.OpenAsync(TestPath("folder", "two.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		// Every tracked descendant is part of the recursive delete because it applies to the whole
 		// directory on disk.
@@ -346,9 +332,7 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat) { DeleteOutcome = FileDeleteOutcome.Canceled };
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot snapshot = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot snapshot = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentDeleteResult result = await store.DeleteAsync(
 			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp),
@@ -365,9 +349,7 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat) { ThrowOnDelete = true };
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot snapshot = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot snapshot = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentDeleteResult result = await store.DeleteAsync(
 			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp),
@@ -388,9 +370,7 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot snapshot = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot snapshot = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentDeleteResult result = await store.DeleteAsync(
 			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp),
@@ -407,9 +387,7 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat) { DirectoryDeleteOutcome = FileDeleteOutcome.Canceled };
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot snapshot = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot snapshot = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentDirectoryDeleteResult result = await store.DeleteDirectoryAsync(
 			new DocumentDirectoryDeleteRequest(TestPath("folder")),
@@ -426,9 +404,7 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat) { ThrowOnDirectoryDelete = true };
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot snapshot = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot snapshot = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentDirectoryDeleteResult result = await store.DeleteDirectoryAsync(
 			new DocumentDirectoryDeleteRequest(TestPath("folder")),
@@ -446,9 +422,7 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat) { ThrowOnDelete = true };
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot snapshot = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot snapshot = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentDeleteResult deleted = await store.DeleteAsync(
 			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), snapshot.OnDiskStamp),
@@ -473,13 +447,9 @@ public sealed partial class DocumentStoreTests
 		fileSystem.PendingDirectoryDelete = pendingDelete.Task;
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot first = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot first = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
-		DocumentSnapshot second = (
-			await store.OpenAsync(TestPath("folder", "two.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot second = (await store.OpenAsync(TestPath("folder", "two.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		Task<DocumentDirectoryDeleteResult> delete = store.DeleteDirectoryAsync(
 			new DocumentDirectoryDeleteRequest(TestPath("folder")),
@@ -511,13 +481,9 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat) { ThrowOnDirectoryDelete = true };
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot first = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot first = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
-		DocumentSnapshot second = (
-			await store.OpenAsync(TestPath("folder", "two.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot second = (await store.OpenAsync(TestPath("folder", "two.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentDirectoryDeleteResult deleted = await store.DeleteDirectoryAsync(
 			new DocumentDirectoryDeleteRequest(TestPath("folder")),

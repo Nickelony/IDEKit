@@ -6,13 +6,13 @@ namespace Nickelony.Toolkit.TextFiles;
 /// <summary>Decodes and encodes the bytes of a text file strictly, and reports the byte-order mark that the file had.</summary>
 /// <remarks>
 /// <para>
-/// Both directions are strict: an invalid sequence fails the decode, and a character the encoding cannot represent fails the encode, so for
-/// UTF-8, UTF-16 and the Windows code pages a file that was read writes back byte for byte. A UTF-32 byte-order mark is rejected, so a UTF-32
-/// file is a decode failure.
+/// Both directions are strict: an invalid sequence fails the decode, and a character the encoding cannot represent fails the encode, so for UTF-8,
+/// UTF-16 and the Windows code pages a file that was read writes back byte for byte. A UTF-32 byte-order mark is rejected, so a UTF-32 file
+/// is a decode failure.
 /// </para>
 /// <para>
-/// A stateful encoding such as ISO-2022-JP has several byte sequences for one text, so it writes back the shortest form
-/// of the text that was read, which can differ from the bytes that were read.
+/// A stateful encoding such as ISO-2022-JP has several byte sequences for one text, so it writes back the shortest form of the text that was read,
+/// which can differ from the bytes that were read.
 /// </para>
 /// </remarks>
 public static class TextFileCodec
@@ -27,7 +27,9 @@ public static class TextFileCodec
 	/// <param name="bytes">The encoded bytes to decode.</param>
 	/// <param name="noBomEncodings">The candidate encodings, in order of preference, for bytes that carry no recognized byte-order mark.</param>
 	/// <param name="encoding">Receives the encoding that decoded the bytes.</param>
-	/// <param name="hasBom">Receives <see langword="true"/> when the bytes started with a byte-order mark; otherwise, <see langword="false"/>.</param>
+	/// <param name="hasBom">
+	/// Receives <see langword="true"/> when the bytes started with a byte-order mark; otherwise, <see langword="false"/>.
+	/// </param>
 	/// <returns>The decoded text, without the byte-order mark.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="noBomEncodings"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="noBomEncodings"/> is empty or lists an encoding twice.</exception>
@@ -46,15 +48,16 @@ public static class TextFileCodec
 	/// as UTF-32 instead of decoding that character.
 	/// </para>
 	/// <para>
-	/// Bytes without a mark decode with the first candidate that accepts them, and <paramref name="encoding"/> is that candidate.
-	/// A candidate accepts bytes only when its strict decoder does, so a UTF-8 candidate before a code page falls
-	/// through for a file that is not valid UTF-8, whereas a single-byte code page accepts every byte sequence except one that holds a byte it leaves
-	/// undefined (see <see cref="TextEncoding"/>), so it ends the search.
+	/// Bytes without a mark decode with the first candidate that accepts them, and <paramref name="encoding"/> is that candidate. A candidate accepts
+	/// bytes only when its strict decoder does, so a UTF-8 candidate before a code page falls through for a file that is not valid UTF-8,
+	/// whereas a single-byte code page accepts every byte sequence except one that holds a byte it leaves undefined (see <see cref="TextEncoding"/>),
+	/// so it ends the search.
 	/// </para>
 	/// </remarks>
 	public static string Decode(ReadOnlySpan<byte> bytes, IReadOnlyList<TextEncoding> noBomEncodings, out TextEncoding encoding, out bool hasBom)
 	{
 		ArgumentNullException.ThrowIfNull(noBomEncodings);
+
 		ValidateCandidates(noBomEncodings);
 
 		if (bytes.StartsWith(s_utf32LittleEndianBom) || bytes.StartsWith(s_utf32BigEndianBom))
@@ -69,6 +72,7 @@ public static class TextFileCodec
 
 			encoding = marked;
 			hasBom = true;
+
 			return markedText;
 		}
 
@@ -84,6 +88,7 @@ public static class TextFileCodec
 
 				encoding = candidate;
 				hasBom = false;
+
 				return text;
 			}
 			catch (DecoderFallbackException exception)
@@ -102,18 +107,19 @@ public static class TextFileCodec
 	/// <param name="hasBom"><see langword="true"/> to start the output with the byte-order mark of <paramref name="encoding"/>.</param>
 	/// <returns>The encoded bytes.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="content"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException"><paramref name="hasBom"/> is <see langword="true"/> for an encoding that has no byte-order mark.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="hasBom"/> is <see langword="true"/> for an encoding that has no byte-order mark.
+	/// </exception>
 	/// <exception cref="EncoderFallbackException">
 	/// The content contains a character that the encoding cannot represent, such as an unpaired surrogate, a character outside a code page,
 	/// or a character that a Windows single-byte code page leaves undefined (see <see cref="TextEncoding"/>).
 	/// </exception>
 	/// <exception cref="EncodingUnavailableException">
-	/// The encoding cannot be resolved by the process, typically because no code-page provider is registered; the message names
-	/// the provider.
+	/// The encoding cannot be resolved by the process, typically because no code-page provider is registered; the message names the provider.
 	/// </exception>
 	/// <remarks>
-	/// The content is encoded as supplied, and line terminators are not normalized. Only UTF-8 and UTF-16 have a byte-order mark
-	/// (<see cref="TextEncoding.SupportsBom"/>). The characters that a Windows single-byte code page leaves undefined are rejected
+	/// The content is encoded as supplied, and line terminators are not normalized. Only UTF-8 and UTF-16 have a byte-order
+	/// mark (<see cref="TextEncoding.SupportsBom"/>). The characters that a Windows single-byte code page leaves undefined are rejected
 	/// because their byte values are rejected again when the file is decoded.
 	/// </remarks>
 	public static byte[] Encode(string content, TextEncoding encoding, bool hasBom)
@@ -143,6 +149,7 @@ public static class TextFileCodec
 
 		Buffer.BlockCopy(src: preamble, srcOffset: 0, dst: result, dstOffset: 0, count: preamble.Length);
 		encoder.GetBytes(s: content, charIndex: 0, charCount: content.Length, bytes: result, byteIndex: preamble.Length);
+
 		return result;
 	}
 
@@ -150,13 +157,15 @@ public static class TextFileCodec
 	/// <param name="encoding">The encoding of the file.</param>
 	/// <param name="hasBom"><see langword="true"/> when the file starts with a byte-order mark.</param>
 	/// <param name="hasBomExpression">
-	/// The name that the exception reports for the argument or property that holds the setting, which the compiler fills in with the text of the
-	/// <paramref name="hasBom"/> argument; a host that checks a property passes the property name.
+	/// The name that the exception reports for the argument or property that holds the setting, which the compiler fills in with the text
+	/// of the <paramref name="hasBom"/> argument; a host that checks a property passes the property name.
 	/// </param>
-	/// <exception cref="ArgumentException"><paramref name="hasBom"/> is <see langword="true"/> for an encoding that has no byte-order mark.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="hasBom"/> is <see langword="true"/> for an encoding that has no byte-order mark.
+	/// </exception>
 	/// <remarks>
-	/// <see cref="Encode"/> applies this rule, so a host that accepts a format from a setting calls this where it receives the format, and a
-	/// bad format fails there and not at the first write.
+	/// <see cref="Encode"/> applies this rule, so a host that accepts a format from a setting calls this where it receives the format, and a bad
+	/// format fails there and not at the first write.
 	/// </remarks>
 	public static void ValidateBom(TextEncoding encoding, bool hasBom, [CallerArgumentExpression(nameof(hasBom))] string? hasBomExpression = null)
 	{
@@ -167,12 +176,15 @@ public static class TextFileCodec
 	/// <summary>Checks that a candidate list can drive <see cref="Decode"/>: it holds at least one encoding and lists none twice.</summary>
 	/// <param name="candidates">The candidate encodings to check.</param>
 	/// <param name="candidatesExpression">
-	/// The name that the exception reports for the argument or property that holds the list, which the compiler fills in with the text of the
-	/// <paramref name="candidates"/> argument; a host that checks a property passes the property name.
+	/// The name that the exception reports for the argument or property that holds the list, which the compiler fills in with the text
+	/// of the <paramref name="candidates"/> argument; a host that checks a property passes the property name.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="candidates"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="candidates"/> is empty or lists an encoding twice.</exception>
-	/// <remarks>A host that accepts a candidate list from a setting calls this where it receives the list, so a bad list fails there and not at the first decode.</remarks>
+	/// <remarks>
+	/// A host that accepts a candidate list from a setting calls this where it receives the list, so a bad list fails
+	/// there and not at the first decode.
+	/// </remarks>
 	public static void ValidateCandidates(
 		IReadOnlyList<TextEncoding> candidates,
 		[CallerArgumentExpression(nameof(candidates))] string? candidatesExpression = null

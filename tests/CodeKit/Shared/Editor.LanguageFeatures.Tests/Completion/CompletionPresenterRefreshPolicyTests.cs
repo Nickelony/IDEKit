@@ -20,7 +20,7 @@ using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionTestHelpers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>
 /// Covers the refresh-path policy of <see cref="CompletionController"/>: the empty-list close
@@ -100,7 +100,7 @@ public sealed class CompletionPresenterRefreshPolicyTests
 					Assert.AreSequenceEqual(
 						["sand"],
 						GetVisibleItemTexts(completionWindow),
-						Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+						SequenceOrder.InAnyOrder
 					);
 				}
 			}

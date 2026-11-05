@@ -1,5 +1,5 @@
-using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
@@ -7,8 +7,8 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <remarks>
 /// <para>
 /// The registration check, the check that the store still tracks the opened document instance, the view's open and the registration itself run
-/// in one dispatched action, so a dispatcher that serializes its actions cannot interleave a concurrent open of the same view instance, or a
-/// release of the document, between them. A document the store stopped tracking refuses the attach before the view opens.
+/// in one dispatched action, so a dispatcher that serializes its actions cannot interleave a concurrent open of the same view instance, or a release
+/// of the document, between them. A document the store stopped tracking refuses the attach before the view opens.
 /// </para>
 /// <para>
 /// The apply subscription follows the registration outside the coordinator's lock. A detach that wins the race between the two is detected
@@ -62,6 +62,7 @@ internal sealed class ViewAttacher
 				{
 					rejection = DocumentViewCoordinatorOpenOutcome.ViewUnavailable;
 					failure = new DocumentOperationFailure(DocumentViewOperationFailureCodes.OpenFailed, exception.Message, exception);
+
 					return;
 				}
 
@@ -69,6 +70,7 @@ internal sealed class ViewAttacher
 				{
 					rejection = DocumentViewCoordinatorOpenOutcome.ViewUnavailable;
 					failure = new DocumentOperationFailure(DocumentViewOperationFailureCodes.OpenFailed, ViewIdUnreportedMessage);
+
 					return;
 				}
 
@@ -111,10 +113,7 @@ internal sealed class ViewAttacher
 	// Opens the document through the store and attaches the view to it. A stop that starts during the open or the attach is reported as
 	// disposal, and the store's invalid-open-options contract is kept instead of degrading the error into a result; any other failure
 	// becomes an OpenFailed or Canceled result.
-	internal async Task<DocumentViewCoordinatorOpenResult> OpenWithViewAsync(
-		IDocumentView view,
-		Func<Task<DocumentOpenResult>> openAsync
-	)
+	internal async Task<DocumentViewCoordinatorOpenResult> OpenWithViewAsync(IDocumentView view, Func<Task<DocumentOpenResult>> openAsync)
 	{
 		DocumentOpenResult openResult;
 
@@ -185,8 +184,7 @@ internal sealed class ViewAttacher
 			);
 		}
 
-		DocumentSnapshot snapshot =
-			openResult.Snapshot ?? throw new InvalidOperationException("A successful document open must include a snapshot.");
+		DocumentSnapshot snapshot = openResult.Snapshot ?? throw new InvalidOperationException("A successful document open must include a snapshot.");
 
 		bool registered = false;
 
@@ -363,7 +361,7 @@ internal sealed class ViewAttacher
 				ViewTracker.RegisterResult registration = _views.Register(view, viewId, attached);
 
 				result = registration.Entry is { } entry
-					? ViewAttachResult.Created(openResult, viewId, entry, attached)
+					? ViewAttachResult.Created(openResult, viewId, entry, snapshot: attached)
 					: ViewAttachResult.Duplicate(openResult, viewId, registration.CloseDuplicateAttachment);
 			})
 			.ConfigureAwait(false);
@@ -494,8 +492,9 @@ internal sealed class ViewAttacher
 			new(openResult: null, viewId: null, alreadyRegistered: true, closeDuplicateAttachment: false, entry: null, snapshot: null);
 
 		// The store stopped tracking the opened document instance before the registration, so the view was not opened.
-		internal static ViewAttachResult Untracked() =>
-			new(
+		internal static ViewAttachResult Untracked()
+		{
+			return new(
 				openResult: null,
 				viewId: null,
 				alreadyRegistered: false,
@@ -504,6 +503,7 @@ internal sealed class ViewAttacher
 				snapshot: null,
 				documentUntracked: true
 			);
+		}
 
 		// The view opened but the attach stops before registration, because the view rejected the document or reported no usable id.
 		internal static ViewAttachResult Unregistered(DocumentViewOpenResult openResult, string? viewId) =>
@@ -544,8 +544,8 @@ internal sealed class ViewAttacher
 	/// <param name="view">The view to close.</param>
 	/// <param name="failedViewIssues">Receives an issue that carries the thrown exception when the view's close throws.</param>
 	/// <remarks>
-	/// Runs inside a dispatched action. A view whose close fails is still detached. The detach happens first so a view
-	/// that raises <see cref="IDocumentView.ApplyRequested"/> from <see cref="IDocumentView.Close"/> cannot re-enter a replacement
+	/// Runs inside a dispatched action. A view whose close fails is still detached. The detach happens
+	/// first so a view that raises <see cref="IDocumentView.ApplyRequested"/> from <see cref="IDocumentView.Close"/> cannot re-enter a replacement
 	/// through a handler that is about to be removed. The close is unconditional: <see cref="Detach"/> does not close the view, so a captured view
 	/// that was only detached is still closed here, and a view the host already closed is closed again, which Close documents as safe.
 	/// </remarks>
@@ -575,11 +575,7 @@ internal sealed class ViewAttacher
 	/// <remarks>
 	/// A view attached to a document reopened at the same path carries a new document key and is left alone.
 	/// </remarks>
-	internal void CloseLateAttachedViews(
-		string documentId,
-		DocumentKey deletedDocumentKey,
-		List<DocumentViewSynchronizationIssue> failedViewIssues
-	)
+	internal void CloseLateAttachedViews(string documentId, DocumentKey deletedDocumentKey, List<DocumentViewSynchronizationIssue> failedViewIssues)
 	{
 		foreach (IDocumentView view in _views.GetPeers(documentId, sourceView: null))
 		{

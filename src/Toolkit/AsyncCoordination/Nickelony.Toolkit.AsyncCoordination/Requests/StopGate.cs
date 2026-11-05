@@ -3,8 +3,8 @@ using System.Diagnostics.CodeAnalysis;
 namespace Nickelony.Toolkit.AsyncCoordination.Requests;
 
 /// <summary>
-/// Admits operations until its owner stops, tracks the operations in flight, memoizes the owner's stop task, and refuses a stop requested from
-/// inside an operation.
+/// Admits operations until its owner stops, tracks the operations in flight, memoizes the owner's stop task, and refuses a stop requested
+/// from inside an operation.
 /// </summary>
 /// <typeparam name="TOperation">The owner's operation type. Operations compare by reference.</typeparam>
 /// <remarks>
@@ -42,7 +42,6 @@ public sealed class StopGate<TOperation>
 	public StopGate(object syncRoot)
 	{
 		ArgumentNullException.ThrowIfNull(syncRoot);
-
 		_syncRoot = syncRoot;
 	}
 
@@ -64,6 +63,7 @@ public sealed class StopGate<TOperation>
 	public void ThrowIfStopping(object owner)
 	{
 		ArgumentNullException.ThrowIfNull(owner);
+
 		RequireLockHeld();
 
 		ObjectDisposedException.ThrowIf(_stopping, owner);
@@ -86,6 +86,7 @@ public sealed class StopGate<TOperation>
 	public void Admit(TOperation operation, object owner)
 	{
 		ArgumentNullException.ThrowIfNull(operation);
+
 		ThrowIfStopping(owner);
 
 		_operations.Add(operation);
@@ -132,6 +133,7 @@ public sealed class StopGate<TOperation>
 	public void Complete(TOperation operation)
 	{
 		ArgumentNullException.ThrowIfNull(operation);
+
 		RequireLockHeld();
 
 		_operations.Remove(operation);
@@ -163,12 +165,14 @@ public sealed class StopGate<TOperation>
 			// starting a second stop would be worse than failing.
 			stopTask = _stopTask ?? throw new InvalidOperationException("The first stop did not record its stop task.");
 			operations = [];
+
 			return false;
 		}
 
 		_stopping = true;
 		stopTask = null;
 		operations = [.. _operations];
+
 		return true;
 	}
 
@@ -178,6 +182,7 @@ public sealed class StopGate<TOperation>
 	public void RecordStopTask(Task stopTask)
 	{
 		ArgumentNullException.ThrowIfNull(stopTask);
+
 		RequireLockHeld();
 
 		_stopTask = stopTask;

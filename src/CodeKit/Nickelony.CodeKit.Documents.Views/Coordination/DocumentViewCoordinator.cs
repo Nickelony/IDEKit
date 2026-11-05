@@ -1,7 +1,7 @@
+using Nickelony.CodeKit.Documents;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.LocalPaths;
-using Nickelony.CodeKit.Documents;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
@@ -45,10 +45,10 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	/// </para>
 	/// <para>
 	/// The dispatcher hosts every view thread-affinity decision: actions may be issued from arbitrary
-	/// threads and from concurrent coordinator operations, and the coordinator may invoke the dispatcher again from inside a dispatched
-	/// action when a view raises <see cref="IDocumentView.ApplyRequested"/>. A dispatcher whose views are not thread-safe
-	/// or reentrancy-safe must serialize or queue the actions itself; the coordinator gives no ordering guarantee between concurrent operations.
-	/// One coordinator coordinates one store: a second coordinator over the same store would track only its own views.
+	/// threads and from concurrent coordinator operations, and the coordinator may invoke the dispatcher again from inside a dispatched action
+	/// when a view raises <see cref="IDocumentView.ApplyRequested"/>. A dispatcher whose views are not thread-safe or reentrancy-safe must serialize
+	/// or queue the actions itself; the coordinator gives no ordering guarantee between concurrent operations. One coordinator coordinates one store:
+	/// a second coordinator over the same store would track only its own views.
 	/// </para>
 	/// <para>
 	/// A view fault is reported through the operation result where the operation reports one and is recorded
@@ -178,6 +178,7 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	public void DetachView(IDocumentView view)
 	{
 		ArgumentNullException.ThrowIfNull(view);
+
 		_attacher.Detach(view);
 
 		// The member is synchronous, so it does not wait for the close of a document whose last view this was.

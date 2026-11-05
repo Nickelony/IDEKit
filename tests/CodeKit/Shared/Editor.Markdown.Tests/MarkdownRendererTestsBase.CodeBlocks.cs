@@ -15,7 +15,7 @@ using SharedControl = System.Windows.FrameworkElement;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 public abstract partial class MarkdownRendererTestsBase
 {
@@ -26,8 +26,9 @@ public abstract partial class MarkdownRendererTestsBase
 	protected abstract bool PressPrimaryButtonOn(EditorControl editor);
 
 	/// <summary>
-	/// Presses the primary pointer button on the vertical scroll bar of a shown code-block editor, as the pointer would, and returns whether
-	/// a handler marked the press handled. The editor must be shown, because its template hosts the scroll bar.
+	/// Presses the primary pointer button on the vertical scroll bar of a shown code-block editor,
+	/// as the pointer would, and returns whether a handler marked the press handled. The editor must be shown, because its template hosts
+	/// the scroll bar.
 	/// </summary>
 	protected abstract bool PressPrimaryButtonOnScrollBarOf(EditorControl editor);
 
@@ -41,7 +42,11 @@ public abstract partial class MarkdownRendererTestsBase
 
 		// The control: a press on the text surface is suppressed, so the bar's exemption is the difference between the two presses.
 		Assert.IsTrue(PressPrimaryButtonOn(editor), "A press on the text surface must be suppressed.");
-		Assert.IsFalse(PressPrimaryButtonOnScrollBarOf(editor), "A press on the block's own scroll bar must reach the bar, so the block stays scrollable.");
+
+		Assert.IsFalse(
+			PressPrimaryButtonOnScrollBarOf(editor),
+			"A press on the block's own scroll bar must reach the bar, so the block stays scrollable."
+		);
 	}
 
 	[TestMethod]
@@ -199,6 +204,7 @@ public abstract partial class MarkdownRendererTestsBase
 			{
 				invoked = true;
 				Assert.AreEqual("lua", language);
+
 				return false;
 			}
 		);

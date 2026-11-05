@@ -73,11 +73,9 @@ internal sealed class FileSnapshotWalker
 				IgnoreInaccessible = true,
 				RecurseSubdirectories = specification.IncludeSubdirectories,
 				ReturnSpecialDirectories = false,
-
 				// Hidden and system files are captured because the file-system watcher observes them; reparse points
 				// are skipped so the walk cannot escape the root folder through symbolic links or junctions.
 				AttributesToSkip = FileAttributes.ReparsePoint,
-
 				// The walk must apply the same simple wildcard grammar the watch specification matcher uses, so the
 				// walked scope and the forwarded-event scope cannot disagree on exotic patterns.
 				MatchType = MatchType.Simple,
@@ -101,7 +99,7 @@ internal sealed class FileSnapshotWalker
 			return snapshot;
 
 		for (int i = 0; i < _watchSpecifications.Count; i++)
-			WalkSpecification(snapshot, _watchSpecifications[i], _enumerationOptions[i], cancellationToken);
+			WalkSpecification(snapshot, watchSpecification: _watchSpecifications[i], enumerationOptions: _enumerationOptions[i], cancellationToken);
 
 		return snapshot;
 	}

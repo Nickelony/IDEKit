@@ -43,7 +43,9 @@ internal sealed class ScriptedQuickPickProvider(string prefix = "", string name 
 	/// <summary>The preview calls in order: <c>preview:</c> and the key of an item, or <c>cancel</c>.</summary>
 	public List<string> PreviewLog { get; } = [];
 
-	/// <summary>The accept and preview calls in the order the controller made them: <c>accept:</c>, <c>preview:</c> and the key of an item, or <c>cancel</c>.</summary>
+	/// <summary>
+	/// The accept and preview calls in the order the controller made them: <c>accept:</c>, <c>preview:</c> and the key of an item, or <c>cancel</c>.
+	/// </summary>
 	public List<string> Log { get; } = [];
 
 	/// <summary>The managed thread identifiers the preview calls ran on, in the order of <see cref="PreviewLog"/>.</summary>

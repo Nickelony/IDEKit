@@ -11,9 +11,8 @@ namespace Nickelony.Repository.Tests;
 
 /// <summary>
 /// An <c>InternalsVisibleTo</c> grant in a library project names only the test assembly of its own project, so a package reaches another package's
-/// public or protected surface and nothing else. The guard reads the project items, the <c>AssemblyAttribute</c> items,
-/// the assembly attributes of every file a project compiles (every branch of its conditional blocks), and the MSBuild files that apply
-/// to every project.
+/// public or protected surface and nothing else. The guard reads the project items, the <c>AssemblyAttribute</c> items, the assembly attributes
+/// of every file a project compiles (every branch of its conditional blocks), and the MSBuild files that apply to every project.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -36,7 +35,10 @@ public sealed class InternalsVisibleToGuardTests
 				.Select(project => project.Name),
 		];
 
-		Assert.IsNotEmpty(testAssemblies, "The repository holds no test project whose name ends in '.Tests', so every grant would fail or the guard checks nothing.");
+		Assert.IsNotEmpty(
+			testAssemblies,
+			"The repository holds no test project whose name ends in '.Tests', so every grant would fail or the guard checks nothing."
+		);
 
 		List<string> violations = [];
 
@@ -94,6 +96,7 @@ public sealed class InternalsVisibleToGuardTests
 				.Select(group =>
 					(
 						Grantee: group.Key,
+
 						Projects: group
 							.Select(grant => grant.Project ?? EveryProject)
 							.Distinct(StringComparer.Ordinal)
@@ -155,7 +158,10 @@ public sealed class InternalsVisibleToGuardTests
 			.EnumerateFiles(source, "*.props")
 			.Concat(RepositoryModel.EnumerateFiles(source, "*.targets"));
 
-		string[] files = [.. atRoot.Concat(belowSource).Select(file => Path.GetRelativePath(root, file).Replace('\\', '/')).Order(StringComparer.Ordinal)];
+		string[] files =
+		[
+			.. atRoot.Concat(belowSource).Select(file => Path.GetRelativePath(root, file).Replace('\\', '/')).Order(StringComparer.Ordinal),
+		];
 
 		Assert.IsNotEmpty(files, "The repository root and the folder 'src' hold no .props or .targets file, so the guard reads no build-wide grant.");
 

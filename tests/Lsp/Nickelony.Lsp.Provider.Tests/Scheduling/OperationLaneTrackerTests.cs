@@ -120,7 +120,9 @@ public sealed class OperationLaneTrackerTests
 	public void Append_ReplacesTheTailOfALaneThatAlreadyHoldsANode()
 	{
 		var fixture = new TestHost();
+
 		OperationLaneTracker.OperationLane lane = fixture.Capture([s_first])[0];
+
 		var older = new OperationLaneTracker.LaneNode();
 		var newer = new OperationLaneTracker.LaneNode();
 

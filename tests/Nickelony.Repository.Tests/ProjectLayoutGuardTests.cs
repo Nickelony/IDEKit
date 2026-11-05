@@ -6,9 +6,9 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A project sits in the folder its id names: <c>src/{Family}/</c> for a package, <c>tests/{Family}/</c> for its test project, and directly below
-/// <c>samples/</c> for a sample host. Inside <c>CodeKit</c> a project of an editor engine sits in that engine's folder, and inside <c>Toolkit</c> a
-/// package of a group sits in the group's folder, so a reader finds a project from its id alone.
+/// A project sits in the folder its id names: <c>src/{Family}/</c> for a package, <c>tests/{Family}/</c> for its test project,
+/// and directly below <c>samples/</c> for a sample host. Inside <c>CodeKit</c> a project of an editor engine sits in that engine's folder,
+/// and inside <c>Toolkit</c> a package of a group sits in the group's folder, so a reader finds a project from its id alone.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -24,8 +24,9 @@ public sealed class ProjectLayoutGuardTests
 	{
 		IReadOnlyList<(string Name, string Directory)> projects =
 		[
-			.. RepositoryModel.Projects.Select(project => (Name: project.Name, Directory: project.RelativeDirectory)),
+			.. RepositoryModel.Projects.Select(project => (project.Name, Directory: project.RelativeDirectory)),
 		];
+
 		IReadOnlySet<string> groups = GroupFolders(projects);
 
 		foreach (string family in s_families)
@@ -62,7 +63,12 @@ public sealed class ProjectLayoutGuardTests
 			("Nickelony.CodeKit.Editor.Wpf.Tests", "tests/CodeKit/Wpf/Nickelony.CodeKit.Editor.Wpf.Tests"),
 			("Nickelony.Toolkit.QuickPick.Wpf", "src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Wpf"),
 			("Nickelony.Toolkit.AsyncCoordination.Wpf", "src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination.Wpf"),
-			("Nickelony.Toolkit.AsyncCoordination.Avalonia.Tests", "tests/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination.Avalonia.Tests"),
+
+			(
+				"Nickelony.Toolkit.AsyncCoordination.Avalonia.Tests",
+				"tests/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination.Avalonia.Tests"
+			),
+
 			("Nickelony.Toolkit.LocalPaths", "src/Toolkit/Nickelony.Toolkit.LocalPaths"),
 			("Nickelony.Lsp.Client.Tests.FakeServer", "tests/Lsp/Nickelony.Lsp.Client.Tests.FakeServer"),
 			("Nickelony.Samples.Wpf.Tests", "tests/Samples/Nickelony.Samples.Wpf.Tests"),
@@ -76,11 +82,27 @@ public sealed class ProjectLayoutGuardTests
 	[TestMethod]
 	[DataRow("Nickelony.Toolkit.LocalPaths", "src/CodeKit/Nickelony.Toolkit.LocalPaths", DisplayName = "a package below another family")]
 	[DataRow("Nickelony.CodeKit.Editor.Wpf", "src/CodeKit/Nickelony.CodeKit.Editor.Wpf", DisplayName = "an engine project outside its engine folder")]
-	[DataRow("Nickelony.CodeKit.Editor.Wpf", "src/CodeKit/Avalonia/Nickelony.CodeKit.Editor.Wpf", DisplayName = "an engine project in another engine's folder")]
+	[DataRow(
+		"Nickelony.CodeKit.Editor.Wpf",
+		"src/CodeKit/Avalonia/Nickelony.CodeKit.Editor.Wpf",
+		DisplayName = "an engine project in another engine's folder"
+	)]
 	[DataRow("Nickelony.CodeKit.Editor", "src/CodeKit/Wpf/Nickelony.CodeKit.Editor", DisplayName = "a neutral project in an engine folder")]
-	[DataRow("Nickelony.Toolkit.QuickPick.Files", "src/Toolkit/Nickelony.Toolkit.QuickPick.Files", DisplayName = "a group package outside its group folder")]
-	[DataRow("Nickelony.Toolkit.AsyncCoordination.Wpf", "src/Toolkit/Nickelony.Toolkit.AsyncCoordination.Wpf", DisplayName = "a dispatcher adapter outside its group folder")]
-	[DataRow("Nickelony.Toolkit.FuzzyMatching", "src/Toolkit/QuickPick/Nickelony.Toolkit.FuzzyMatching", DisplayName = "a package inside a group it is not named for")]
+	[DataRow(
+		"Nickelony.Toolkit.QuickPick.Files",
+		"src/Toolkit/Nickelony.Toolkit.QuickPick.Files",
+		DisplayName = "a group package outside its group folder"
+	)]
+	[DataRow(
+		"Nickelony.Toolkit.AsyncCoordination.Wpf",
+		"src/Toolkit/Nickelony.Toolkit.AsyncCoordination.Wpf",
+		DisplayName = "a dispatcher adapter outside its group folder"
+	)]
+	[DataRow(
+		"Nickelony.Toolkit.FuzzyMatching",
+		"src/Toolkit/QuickPick/Nickelony.Toolkit.FuzzyMatching",
+		DisplayName = "a package inside a group it is not named for"
+	)]
 	[DataRow("Nickelony.Toolkit.QuickPick", "src/Toolkit/QuickPick/Wpf/Nickelony.Toolkit.QuickPick", DisplayName = "a project one folder too deep")]
 	[DataRow("Nickelony.Samples.Wpf", "samples/Hosts/Nickelony.Samples.Wpf", DisplayName = "a sample below a folder")]
 	[DataRow("Nickelony.Lsp.Client", "src/Lsp/Client", DisplayName = "a folder that differs from the project name")]
@@ -121,7 +143,6 @@ public sealed class ProjectLayoutGuardTests
 			else
 			{
 				string[] group = GroupOf(id, groups) is { } folder ? [folder] : [];
-
 				expected = [folders[0], id[1], .. group, name];
 			}
 

@@ -6,8 +6,8 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using Nickelony.CodeKit.Editor.Media;
-using EditorControl = AvaloniaEdit.TextEditor;
 using static Nickelony.CodeKit.Markdown.Avalonia.Tests.MarkdownRendererTestHelpers;
+using EditorControl = AvaloniaEdit.TextEditor;
 
 namespace Nickelony.CodeKit.Markdown.Avalonia.Tests;
 
@@ -45,8 +45,11 @@ public sealed partial class MarkdownRendererTests
 
 	protected override IReadOnlyList<string> GetParagraphTexts(Control content) => GetParagraphTextsUnder(content);
 
-	protected override IReadOnlyList<string> GetTreeParagraphTexts(string markdown, MarkdownRenderOptions options, CodeBlockHighlightingInstaller? installer) =>
-		GetParagraphTextsUnder(MarkdownRenderer.CreateContentTree(markdown, theme: null, options, installer));
+	protected override IReadOnlyList<string> GetTreeParagraphTexts(
+		string markdown,
+		MarkdownRenderOptions options,
+		CodeBlockHighlightingInstaller? installer
+	) => GetParagraphTextsUnder(MarkdownRenderer.CreateContentTree(content: markdown, theme: null, options, customHighlightingInstaller: installer));
 
 	protected override Border FindInlineCodeBorder(Control content) => GetInlineCodeBorder(content);
 
@@ -151,7 +154,6 @@ public sealed partial class MarkdownRendererTests
 	protected override bool PressPrimaryButtonOnScrollBarOf(EditorControl editor)
 	{
 		ScrollBar scrollBar = editor.GetVisualDescendants().OfType<ScrollBar>().First(bar => bar.Orientation == Orientation.Vertical);
-
 		return RaisePointerPressed(scrollBar, PointerUpdateKind.LeftButtonPressed).Handled;
 	}
 
@@ -190,7 +192,6 @@ public sealed partial class MarkdownRendererTests
 	private static List<string> GetParagraphTextsUnder(Control root)
 	{
 		var markers = new HashSet<TextBlock>(FindControls(root).OfType<Grid>().SelectMany(grid => grid.Children.OfType<TextBlock>()));
-
 		return [.. FindControls(root).OfType<TextBlock>().Where(block => !markers.Contains(block)).Select(block => GetText(block.Inlines))];
 	}
 

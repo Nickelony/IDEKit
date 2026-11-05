@@ -274,8 +274,7 @@ internal ref struct StringLiteralScanner
 	{
 		var probe = new EscapeRunProbe('\\');
 
-		for (int i = quoteIndex - 1; i >= 0 && probe.Consume(_text[i]); i--)
-		{ }
+		for (int i = quoteIndex - 1; i >= 0 && probe.Consume(_text[i]); i--) { }
 
 		return probe.IsEscaped;
 	}

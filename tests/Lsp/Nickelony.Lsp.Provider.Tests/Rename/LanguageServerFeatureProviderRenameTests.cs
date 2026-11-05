@@ -246,7 +246,7 @@ public sealed class LanguageServerFeatureProviderRenameTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_versionedWorkspaceRoot], client);
 
 		await OpenAsync(provider, client, documentVersion: 7);
-		provider.RenameDocument(s_versionedFilePath, newPath, VersionedContent, documentVersion: 9);
+		provider.RenameDocument(oldDocumentId: s_versionedFilePath, newDocumentId: newPath, documentText: VersionedContent, documentVersion: 9);
 
 		await TestPolling.UntilAsync(() => provider.Composition.Context.Documents.GetHostVersion(newPath, version: 1) == 9L, s_waitTimeout);
 	}
@@ -267,11 +267,7 @@ public sealed class LanguageServerFeatureProviderRenameTests
 
 						edits = new[]
 						{
-							new
-							{
-								range = new { start = new { line = 0, character = 6 }, end = new { line = 0, character = 7 } },
-								newText = "b",
-							},
+							new { range = new { start = new { line = 0, character = 6 }, end = new { line = 0, character = 7 } }, newText = "b" },
 						},
 					},
 				},
@@ -280,7 +276,7 @@ public sealed class LanguageServerFeatureProviderRenameTests
 	}
 
 	private static RenameRequest VersionedRequest(string documentText) =>
-		new(documentId: s_versionedFilePath, documentText: documentText, symbolOffset: 6, newName: "b");
+		new(documentId: s_versionedFilePath, documentText, symbolOffset: 6, newName: "b");
 
 	// The host opens the document before the user asks for the rename, so the request finds the text the host numbered.
 	private static async Task OpenAsync(LanguageServerFeatureProvider provider, FakeLanguageServerClient client, long? documentVersion)

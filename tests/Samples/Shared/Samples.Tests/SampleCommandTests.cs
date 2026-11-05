@@ -11,8 +11,8 @@ namespace Nickelony.Samples.Wpf.Tests;
 #endif
 
 /// <summary>
-/// Covers what a host sees of the sample commands: one catalog and one runner serve a key, a menu item and the palette, so each of them starts the
-/// same request and ends in one entry of <see cref="CommandRunner.Ran"/>, and the commands follow the rules of the commands guide.
+/// Covers what a host sees of the sample commands: one catalog and one runner serve a key, a menu item and the palette, so each of them starts
+/// the same request and ends in one entry of <see cref="CommandRunner.Ran"/>, and the commands follow the rules of the commands guide.
 /// </summary>
 [STATestClass]
 public sealed class SampleCommandTests
@@ -56,10 +56,15 @@ public sealed class SampleCommandTests
 
 				// The palette: the text picks the command, and the accept runs it.
 				workbench.Commands.QuickPick.Controller.Open(">toggle theme");
+
 				Assert.IsTrue(await workbench.Commands.QuickPick.Controller.AcceptAsync());
 				Assert.HasCount(3, ran);
 
-				Assert.AreSequenceEqual([SampleCommandIds.ToggleTheme, SampleCommandIds.ToggleTheme, SampleCommandIds.ToggleTheme], ran.Select(e => e.Request.ToString()));
+				Assert.AreSequenceEqual(
+					[SampleCommandIds.ToggleTheme, SampleCommandIds.ToggleTheme, SampleCommandIds.ToggleTheme],
+					ran.Select(e => e.Request.ToString())
+				);
+
 				Assert.IsTrue(ran.All(e => e.Result.Outcome == CommandRunOutcome.Completed));
 				Assert.AreNotEqual(theme, workbench.Tabs.Theme.Name);
 			}
@@ -109,32 +114,41 @@ public sealed class SampleCommandTests
 
 			workbench =>
 			{
-				CommandKind KindOf(string id) => workbench.Commands.Catalog.TryGetDescriptor(id, out CommandDescriptor? command) ? command.Kind : throw new KeyNotFoundException(id);
-
-				foreach (string id in new[]
+				CommandKind KindOf(string id)
 				{
-					SampleCommandIds.NewFile,
-					SampleCommandIds.Rename,
-					SampleCommandIds.FindAndReplace,
-					SampleCommandIds.KeyBindings,
-					SampleCommandIds.CommandPalette,
-					SampleCommandIds.QuickOpen,
-					SampleCommandIds.GoToLine,
-					SampleCommandIds.CodeActions,
-				})
+					return workbench.Commands.Catalog.TryGetDescriptor(id, out CommandDescriptor? command)
+						? command.Kind
+						: throw new KeyNotFoundException(id);
+				}
+
+				foreach (
+					string id in new[]
+					{
+						SampleCommandIds.NewFile,
+						SampleCommandIds.Rename,
+						SampleCommandIds.FindAndReplace,
+						SampleCommandIds.KeyBindings,
+						SampleCommandIds.CommandPalette,
+						SampleCommandIds.QuickOpen,
+						SampleCommandIds.GoToLine,
+						SampleCommandIds.CodeActions,
+					}
+				)
 				{
 					Assert.AreEqual(CommandKind.Interactive, KindOf(id), id);
 				}
 
-				foreach (string id in new[]
-				{
-					SampleCommandIds.Save,
-					SampleCommandIds.Format,
-					SampleCommandIds.ToggleTheme,
-					SampleCommandIds.OpenFile,
-					SampleCommandIds.RenameTo,
-					SampleCommandIds.OpenSettings,
-				})
+				foreach (
+					string id in new[]
+					{
+						SampleCommandIds.Save,
+						SampleCommandIds.Format,
+						SampleCommandIds.ToggleTheme,
+						SampleCommandIds.OpenFile,
+						SampleCommandIds.RenameTo,
+						SampleCommandIds.OpenSettings,
+					}
+				)
 				{
 					Assert.AreEqual(CommandKind.Action, KindOf(id), id);
 				}
@@ -171,7 +185,12 @@ public sealed class SampleCommandTests
 				await workbench.Commands.RenameSymbolAsync("sum");
 
 				Assert.AreEqual("local sum = 1\nprint(sum)", pane.Editor.Text);
-				Assert.AreSequenceEqual([SampleCommandIds.Rename, $$"""{{SampleCommandIds.RenameTo}} {"newName":"sum"}"""], ran.Select(e => e.Request.ToString()));
+
+				Assert.AreSequenceEqual(
+					[SampleCommandIds.Rename, $$"""{{SampleCommandIds.RenameTo}} {"newName":"sum"}"""],
+					ran.Select(e => e.Request.ToString())
+				);
+
 				Assert.AreEqual("""{"documents":1}""", ran[1].Result.Value?.GetRawText());
 			}
 		);
@@ -188,6 +207,7 @@ public sealed class SampleCommandTests
 			async workbench =>
 			{
 				List<RanEventArgs> ran = Record(workbench);
+
 				SamplePane script = workbench.LuaPane();
 				SamplePane module = await workbench.Tabs.OpenAsync(Path.Combine(workbench.Files.Root, "lib", "util.lua"));
 
@@ -248,13 +268,22 @@ public sealed class SampleCommandTests
 			{
 				workbench.Commands.QuickPick.OpenCommands();
 
-				string[] keys = [.. workbench.Commands.QuickPick.Controller.State.Rows.Select(row => row.Item).OfType<QuickPickItem>().Select(item => item.Key)];
+				string[] keys =
+				[
+					.. workbench.Commands.QuickPick.Controller.State.Rows.Select(row => row.Item).OfType<QuickPickItem>().Select(item => item.Key),
+				];
 
 				Assert.Contains(SampleCommandIds.OpenSettings, keys);
 				Assert.DoesNotContain(SampleCommandIds.OpenFile, keys);
 				Assert.DoesNotContain(SampleCommandIds.RenameTo, keys);
-				Assert.IsFalse(workbench.Commands.Catalog.TryGetDescriptor(SampleCommandIds.OpenFile, out CommandDescriptor? open) && open.RunsWithoutArguments);
-				Assert.IsTrue(workbench.Commands.Catalog.TryGetDescriptor(SampleCommandIds.OpenSettings, out CommandDescriptor? settings) && settings.IsPreset);
+
+				Assert.IsFalse(
+					workbench.Commands.Catalog.TryGetDescriptor(SampleCommandIds.OpenFile, out CommandDescriptor? open) && open.RunsWithoutArguments
+				);
+
+				Assert.IsTrue(
+					workbench.Commands.Catalog.TryGetDescriptor(SampleCommandIds.OpenSettings, out CommandDescriptor? settings) && settings.IsPreset
+				);
 
 				return Task.CompletedTask;
 			}
@@ -321,7 +350,10 @@ public sealed class SampleCommandTests
 
 			async workbench =>
 			{
-				CommandDescriptor toggleComment = workbench.Commands.Catalog.Descriptors.Single(command => command.Id == SampleCommandIds.ToggleComment);
+				CommandDescriptor toggleComment = workbench.Commands.Catalog.Descriptors.Single(command =>
+					command.Id == SampleCommandIds.ToggleComment
+				);
+
 				CommandDescriptor trim = workbench.Commands.Catalog.Descriptors.Single(command => command.Id == SampleCommandIds.TrimWhitespace);
 				CommandDescriptor theme = workbench.Commands.Catalog.Descriptors.Single(command => command.Id == SampleCommandIds.ToggleTheme);
 
@@ -387,7 +419,10 @@ public sealed class SampleCommandTests
 
 			workbench =>
 			{
-				Assert.IsEmpty(workbench.Commands.KeyBindings.FindUnknownCommands(workbench.Commands.Catalog.Descriptors.Select(command => command.Id)));
+				Assert.IsEmpty(
+					workbench.Commands.KeyBindings.FindUnknownCommands(workbench.Commands.Catalog.Descriptors.Select(command => command.Id))
+				);
+
 				Assert.IsNotEmpty(workbench.Commands.KeyBindings.GetDisplayText(SampleCommandIds.Save));
 				Assert.AreEqual("Save", workbench.Commands.GetTitle(SampleCommandIds.Save));
 

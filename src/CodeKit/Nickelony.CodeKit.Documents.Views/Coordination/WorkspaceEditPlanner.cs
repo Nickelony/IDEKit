@@ -1,9 +1,9 @@
 using System.Text;
-using Nickelony.CodeKit.Text.Editing;
-using Nickelony.CodeKit.Text;
-using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Replacement;
+using Nickelony.CodeKit.LanguageFeatures.Editing;
+using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
@@ -18,9 +18,9 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// so the views publish before every plan.
 /// </para>
 /// <para>
-/// Several entries for one document are validated together, because their edits address the same text. A document whose edits change nothing yields
-/// no target. An entry that states the version of its document, as <see cref="TextDocumentEdit.Version"/> says, plans only while the store holds
-/// that version, because the language server computed the entry against that text.
+/// Several entries for one document are validated together, because their edits address the same text. A document whose edits
+/// change nothing yields no target. An entry that states the version of its document, as <see cref="TextDocumentEdit.Version"/> says,
+/// plans only while the store holds that version, because the language server computed the entry against that text.
 /// </para>
 /// </remarks>
 internal static class WorkspaceEditPlanner
@@ -40,7 +40,12 @@ internal static class WorkspaceEditPlanner
 		List<DocumentReplacementTarget> targets = [];
 		List<WorkspaceEditPlanIssue> issues = [];
 
-		foreach ((string documentId, List<TextEdit> textEdits, List<long> statedVersions) in GroupByDocument(edit, documents.Options.PathComparison.Comparer))
+		foreach (
+			(string documentId, List<TextEdit> textEdits, List<long> statedVersions) in GroupByDocument(
+				edit,
+				documents.Options.PathComparison.Comparer
+			)
+		)
 		{
 			if (preparationIssues is not null && preparationIssues.TryGetValue(documentId, out WorkspaceEditPlanIssue? preparationIssue))
 			{

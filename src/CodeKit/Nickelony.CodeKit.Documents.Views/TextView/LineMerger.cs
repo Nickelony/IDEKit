@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text;
-using Nickelony.CodeKit.Text.Diffing;
 using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Diffing;
 
 namespace Nickelony.CodeKit.Documents.Views;
 

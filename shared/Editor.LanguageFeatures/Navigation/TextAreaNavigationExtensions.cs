@@ -1,11 +1,11 @@
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Editor.Navigation;
-using Nickelony.CodeKit.Text;
-using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
+using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 #if AVALONIAEDIT
 using Avalonia.Input;
 using AvaloniaEdit.Document;
@@ -22,7 +22,7 @@ using Nickelony.CodeKit.Editor.Wpf.Text;
 using Nickelony.CodeKit.Editor.Wpf.Navigation;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 using PointerModifiers = System.Windows.Input.ModifierKeys;
-#endif
+#endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
 
@@ -316,9 +316,8 @@ public static class TextAreaNavigationExtensions
 	/// </para>
 	/// <para>
 	/// After the text area replaces its document,
-	/// a click there is a plain click and the navigation in flight is canceled, so a host attaches the gesture again for the new document,
-	/// as the
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
+	/// a click there is a plain click and the navigation in flight is canceled, so a host attaches the gesture again for the new document, as
+	/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">document rule</see>
 	/// says.
 	/// </para>
 	/// </remarks>

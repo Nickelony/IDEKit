@@ -470,6 +470,7 @@ public sealed class RequestRunnerTests
 			{
 				ensureStartedCount++;
 				client.ConnectionGeneration = 8;
+
 				return Task.FromResult(true);
 			}
 		);

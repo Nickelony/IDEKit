@@ -1,7 +1,7 @@
 using System.Globalization;
 using Nickelony.CodeKit.Editor.Navigation;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.FuzzyMatching;
 using Nickelony.Toolkit.QuickPick;
 

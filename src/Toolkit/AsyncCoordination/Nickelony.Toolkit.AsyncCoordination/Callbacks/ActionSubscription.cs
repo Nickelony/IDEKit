@@ -5,8 +5,8 @@ namespace Nickelony.Toolkit.AsyncCoordination.Callbacks;
 /// or a stored handle.
 /// </summary>
 /// <remarks>
-/// Disposing runs the action once, on the first call from any thread, and later calls do nothing. An exception of the action propagates to
-/// that first call, and the action does not run again.
+/// Disposing runs the action once, on the first call from any thread, and later calls do nothing. An exception of the action propagates
+/// to that first call, and the action does not run again.
 /// </remarks>
 public sealed class ActionSubscription : IDisposable
 {

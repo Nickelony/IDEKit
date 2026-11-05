@@ -5,26 +5,29 @@ public sealed record CommandRunnerOptions
 {
 	/// <summary>The dispatcher of the thread that runs handlers, or <see langword="null"/> to run them on the calling thread.</summary>
 	/// <remarks>
-	/// With a dispatcher, a handler starts on its thread whichever thread calls the runner, and a dispatcher that refuses the work ends the run as
-	/// <see cref="CommandRunOutcome.Unavailable"/>. The
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#threads-and-the-dispatcher">commands guide</see> owns the rest.
+	/// With a dispatcher, a handler starts on its thread
+	/// whichever thread calls the runner, and a dispatcher that refuses the work ends the run as <see cref="CommandRunOutcome.Unavailable"/>.
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#threads-and-the-dispatcher">commands guide</see> owns
+	/// the rest.
 	/// </remarks>
 	public IUiDispatcher? Dispatcher { get; init; }
 
 	/// <summary>Opens the undo step of a run, or <see langword="null"/> when the host keeps no undo history.</summary>
 	/// <remarks>
-	/// The runner disposes the returned scope once after the handler ends, whatever the outcome, and a function that returns
-	/// <see langword="null"/> opts the command out. With a dispatcher the function and the disposal run on its thread; without one the function may be
-	/// called from several threads at once. The
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#one-run-is-one-undo-step">commands guide</see> owns the order
-	/// and what the step covers.
+	/// The runner disposes the returned scope
+	/// once after the handler ends, whatever the outcome, and a function that returns <see langword="null"/> opts the command out. With a dispatcher
+	/// the function and the disposal run on its thread; without one the function may be called from several threads at once.
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#one-run-is-one-undo-step">commands guide</see> owns
+	/// the order and what the step covers.
 	/// </remarks>
 	public Func<CommandDescriptor, IDisposable?>? UndoScopeFactory { get; init; }
 
-	/// <summary>Receives the exception of a <see cref="CommandRunner.Ran"/> subscriber that threw, or <see langword="null"/> to report it nowhere.</summary>
+	/// <summary>
+	/// Receives the exception of a <see cref="CommandRunner.Ran"/> subscriber that threw, or <see langword="null"/> to report it nowhere.
+	/// </summary>
 	/// <remarks>
-	/// A subscriber that throws changes no result. The function runs on the thread that raised the event, which is the dispatcher thread when there is
-	/// one, and an exception of the function itself is dropped.
+	/// A subscriber that throws changes no result. The function runs on the thread that raised the event, which is the dispatcher thread
+	/// when there is one, and an exception of the function itself is dropped.
 	/// </remarks>
 	public Action<Exception>? ReportFault { get; init; }
 

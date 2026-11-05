@@ -3,24 +3,24 @@ using AvaloniaEdit.Document;
 using Nickelony.CodeKit.Editor.Avalonia.Comments;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
 using Nickelony.CodeKit.Editor.Comments;
-using Nickelony.CodeKit.Text.Editing;
 using Nickelony.CodeKit.Editor.Scanning;
 using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 #else
 using ICSharpCode.AvalonEdit.Document;
+using Nickelony.CodeKit.Editor.Comments;
+using Nickelony.CodeKit.Editor.Scanning;
 using Nickelony.CodeKit.Editor.Wpf.Comments;
 using Nickelony.CodeKit.Editor.Wpf.Editing;
-using Nickelony.CodeKit.Editor.Comments;
-using Nickelony.CodeKit.Text.Editing;
-using Nickelony.CodeKit.Editor.Scanning;
 using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>
 /// Verifies the editor application half of line-comment editing: the editor document edit, the edit-target routing, the no-op skip,

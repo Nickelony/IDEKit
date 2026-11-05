@@ -201,6 +201,7 @@ public sealed class StdioLanguageServerTransportTests
 				{
 					var guard = new RecordingChildProcessLifetimeGuard();
 					guards.Add(guard);
+
 					return guard;
 				},
 			}
@@ -320,6 +321,7 @@ public sealed class StdioLanguageServerTransportTests
 	{
 		using var logger = new RecordingLogger();
 		var guard = new RecordingChildProcessLifetimeGuard(new ChildProcessBindResult { Outcome = outcome });
+
 		(string fileName, string[] arguments) = CreateLongRunningCommand();
 
 		var transport = new StdioLanguageServerTransport(

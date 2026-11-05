@@ -9,10 +9,8 @@ namespace Nickelony.Toolkit.WorkspaceState.Tests;
 public sealed class WorkspaceStateHashTests
 {
 	[TestMethod]
-	public void Compute_WhereCaseIsIgnored_IsTheSha256PrefixOfTheUpperCasedPath()
-	{
+	public void Compute_WhereCaseIsIgnored_IsTheSha256PrefixOfTheUpperCasedPath() =>
 		Assert.AreEqual("c4942530aa22b1e9c7d03f08c5d01de9", WorkspaceStateHash.Compute(@"C:\Work\Level", LocalPathComparisonPolicy.CaseInsensitive));
-	}
 
 	[TestMethod]
 	public void Compute_WhereCaseMatters_IsTheSha256PrefixOfThePathAsGiven()
@@ -25,7 +23,6 @@ public sealed class WorkspaceStateHashTests
 	public void Compute_WhereCaseIsIgnored_GivesEverySpellingTheSameName()
 	{
 		LocalPathComparisonPolicy policy = LocalPathComparisonPolicy.CaseInsensitive;
-
 		Assert.AreEqual(WorkspaceStateHash.Compute(@"C:\Work\Level", policy), WorkspaceStateHash.Compute(@"c:\work\LEVEL", policy));
 	}
 
@@ -33,7 +30,6 @@ public sealed class WorkspaceStateHashTests
 	public void Compute_WhereCaseMatters_SeparatesTheSpellings()
 	{
 		LocalPathComparisonPolicy policy = LocalPathComparisonPolicy.CaseSensitive;
-
 		Assert.AreNotEqual(WorkspaceStateHash.Compute(@"C:\Work\Level", policy), WorkspaceStateHash.Compute(@"c:\work\level", policy));
 	}
 
@@ -43,6 +39,7 @@ public sealed class WorkspaceStateHashTests
 		string path = "/home/\u00DCser/w\u00F6rk";
 
 		Assert.AreEqual("a7c261798a56d76c71b6f07b44604ae2", WorkspaceStateHash.Compute(path, LocalPathComparisonPolicy.CaseSensitive));
+
 		Assert.AreEqual(
 			WorkspaceStateHash.Compute("/HOME/\u00DCSER/W\u00D6RK", LocalPathComparisonPolicy.CaseSensitive),
 			WorkspaceStateHash.Compute(path, LocalPathComparisonPolicy.CaseInsensitive)

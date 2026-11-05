@@ -17,9 +17,9 @@ internal class StoreCollaboratorsTestHost : StoreTestHost
 		Runner = new AdmittedOperationRunner(OperationGate, Lifetime);
 		Opener = new DocumentOpener(SyncRoot, Tracker, OperationGate, FileSystem, Lifetime, testHooks: Hooks);
 		Persister = new DocumentPersister(SyncRoot, Runner, Io);
-			Reloader = new DocumentReloader(SyncRoot, OperationGate, Runner, FileSystem, Io, Lifetime);
+		Reloader = new DocumentReloader(SyncRoot, OperationGate, Runner, FileSystem, Io, Lifetime);
 		Relocator = new DocumentRelocator(SyncRoot, Tracker, OperationGate, Runner, FileSystem, Io);
-			Deleter = new DocumentDeleter(SyncRoot, Tracker, OperationGate, Runner, FileSystem);
+		Deleter = new DocumentDeleter(SyncRoot, Tracker, OperationGate, Runner, FileSystem);
 		Replacer = new LogicalContentReplacer(SyncRoot, Tracker, OperationGate);
 		Releaser = new DocumentReleaser(SyncRoot, Tracker, OperationGate);
 		Reader = new DocumentSnapshotReader(SyncRoot, Tracker, OperationGate, Options);
@@ -55,8 +55,7 @@ internal class StoreCollaboratorsTestHost : StoreTestHost
 	internal StoreTeardown Teardown { get; }
 
 	/// <summary>The identity a request against the document's current instance and version carries.</summary>
-	internal static DocumentRequestIdentity IdentityOf(LogicalDocument document) =>
-		new(document.DocumentKey, document.DocumentId, document.Version);
+	internal static DocumentRequestIdentity IdentityOf(LogicalDocument document) => new(document.DocumentKey, document.DocumentId, document.Version);
 
 	/// <summary>A stamp for a file that exists, distinguished by its hash.</summary>
 	internal static FileStamp StampOf(string hash) => new(Exists: true, Length: 1, LastWriteTimeUtc: DateTime.UnixEpoch, ContentHash: hash);

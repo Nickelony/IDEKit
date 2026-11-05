@@ -6,18 +6,21 @@ public sealed partial class CommandRunnerTests
 	public async Task RunAsync_FromABackgroundThread_StartsTheHandlerOnTheDispatcherThread()
 	{
 		using var dispatcher = new FakeThreadDispatcher();
+
 		var history = new RecordingUndoHistory();
+
 		int callerThread = 0;
 		int handlerThread = 0;
 
 		CommandRunner runner = CreateRunner(
 			new CommandRunnerOptions { Dispatcher = dispatcher, UndoScopeFactory = history.Factory },
+
 			TestCommands.Parameterless(
 				"view.reset",
+
 				(_, _) =>
 				{
 					handlerThread = Environment.CurrentManagedThreadId;
-
 					return Task.FromResult(1);
 				}
 			)
@@ -26,7 +29,6 @@ public sealed partial class CommandRunnerTests
 		CommandRunResult result = await Task.Run(() =>
 		{
 			callerThread = Environment.CurrentManagedThreadId;
-
 			return runner.RunAsync(TestCommands.Request("view.reset"));
 		});
 
@@ -35,7 +37,12 @@ public sealed partial class CommandRunnerTests
 		Assert.AreNotEqual(dispatcher.ThreadId, callerThread);
 		Assert.AreEqual(dispatcher.ThreadId, history.Scopes[0].OpenedOnThread);
 		Assert.AreEqual(dispatcher.ThreadId, history.Scopes[0].ClosedOnThread);
-		Assert.AreEqual(1, dispatcher.MarshaledCalls, "A handler that completes at once needs one visit to the dispatcher thread, which also closes the undo step.");
+
+		Assert.AreEqual(
+			1,
+			dispatcher.MarshaledCalls,
+			"A handler that completes at once needs one visit to the dispatcher thread, which also closes the undo step."
+		);
 	}
 
 	[TestMethod]
@@ -43,15 +50,18 @@ public sealed partial class CommandRunnerTests
 	{
 		using var dispatcher = new FakeThreadDispatcher();
 		var history = new RecordingUndoHistory();
+
 		int handlerEndedOn = 0;
 
 		CommandRunner runner = CreateRunner(
 			new CommandRunnerOptions { Dispatcher = dispatcher, UndoScopeFactory = history.Factory },
+
 			TestCommands.Parameterless(
 				"view.reset",
-				async (_, _) =>
+
+				async (_, cancellationToken) =>
 				{
-					await Task.Delay(10).ConfigureAwait(false);
+					await Task.Delay(10, cancellationToken).ConfigureAwait(false);
 
 					handlerEndedOn = Environment.CurrentManagedThreadId;
 
@@ -77,8 +87,10 @@ public sealed partial class CommandRunnerTests
 
 		CommandRunner runner = CreateRunner(
 			new CommandRunnerOptions { Dispatcher = dispatcher },
+
 			TestCommands.Parameterless(
 				"view.reset",
+
 				async (_, _) =>
 				{
 					await Task.Yield();
@@ -103,12 +115,13 @@ public sealed partial class CommandRunnerTests
 
 		CommandRunner runner = CreateRunner(
 			null,
+
 			TestCommands.Parameterless(
 				"view.reset",
+
 				(_, _) =>
 				{
 					handlerThread = Environment.CurrentManagedThreadId;
-
 					return Task.FromResult(1);
 				}
 			)
@@ -128,12 +141,13 @@ public sealed partial class CommandRunnerTests
 
 		CommandRunner runner = CreateRunner(
 			null,
+
 			TestCommands.Parameterless(
 				"view.reset",
+
 				(_, _) =>
 				{
 					runs++;
-
 					return Task.FromResult(7);
 				}
 			)
@@ -166,23 +180,27 @@ public sealed partial class CommandRunnerTests
 	{
 		using var dispatcher = new FakeThreadDispatcher();
 		var history = new RecordingUndoHistory();
+
 		int handlerThread = 0;
 
 		CommandRunner runner = CreateRunner(
 			new CommandRunnerOptions { Dispatcher = dispatcher, UndoScopeFactory = history.Factory },
+
 			TestCommands.Parameterless(
 				"view.reset",
+
 				(_, _) =>
 				{
 					handlerThread = Environment.CurrentManagedThreadId;
-
 					return Task.FromResult(1);
 				}
 			)
 		);
 
 		// A caller that blocks the dispatcher thread on a run that completes inline would deadlock if the runner marshaled to the thread it is on.
-		Task<CommandRunResult> blocking = dispatcher.StartAsync(() => Task.FromResult(runner.RunAsync(TestCommands.Request("view.reset")).GetAwaiter().GetResult()));
+		Task<CommandRunResult> blocking = dispatcher.StartAsync(() =>
+			Task.FromResult(runner.RunAsync(TestCommands.Request("view.reset")).GetAwaiter().GetResult())
+		);
 
 		CommandRunResult result = await blocking.WaitAsync(TestPolling.DefaultTimeout);
 
@@ -196,18 +214,21 @@ public sealed partial class CommandRunnerTests
 	public async Task RunAsync_AnAsyncRunStartedOnTheDispatcherThread_EndsThereWithoutDeadlock()
 	{
 		using var dispatcher = new FakeThreadDispatcher();
+
 		var history = new RecordingUndoHistory();
 		var release = new TaskCompletionSource();
+
 		int callerResumedOn = 0;
 
 		CommandRunner runner = CreateRunner(
 			new CommandRunnerOptions { Dispatcher = dispatcher, UndoScopeFactory = history.Factory },
+
 			TestCommands.Parameterless(
 				"view.reset",
+
 				async (_, _) =>
 				{
 					await release.Task;
-
 					return 1;
 				}
 			)
@@ -236,16 +257,18 @@ public sealed partial class CommandRunnerTests
 	{
 		using var dispatcher = new FakeThreadDispatcher { RefusesWork = true };
 		var history = new RecordingUndoHistory();
+
 		int started = 0;
 
 		CommandRunner runner = CreateRunner(
 			new CommandRunnerOptions { Dispatcher = dispatcher, UndoScopeFactory = history.Factory },
+
 			TestCommands.Parameterless(
 				"view.reset",
+
 				(_, _) =>
 				{
 					started++;
-
 					return Task.FromResult(1);
 				}
 			)
@@ -264,14 +287,17 @@ public sealed partial class CommandRunnerTests
 	public async Task RunAsync_ADispatcherThatRefusesTheClosingVisit_ReportsTheResultAndStillClosesTheUndoStep()
 	{
 		using var dispatcher = new FakeThreadDispatcher();
+
 		var history = new RecordingUndoHistory();
 		var running = new TaskCompletionSource();
 		var release = new TaskCompletionSource();
 
 		CommandRunner runner = CreateRunner(
 			new CommandRunnerOptions { Dispatcher = dispatcher, UndoScopeFactory = history.Factory },
+
 			TestCommands.Parameterless(
 				"view.reset",
+
 				async (_, _) =>
 				{
 					running.SetResult();
@@ -302,17 +328,19 @@ public sealed partial class CommandRunnerTests
 	public async Task RunAsync_ConcurrentRuns_EachGetTheirOwnAnswerAndTheirOwnUndoStepOnTheDispatcherThread()
 	{
 		using var dispatcher = new FakeThreadDispatcher();
+
 		var history = new RecordingUndoHistory();
 		var release = new TaskCompletionSource();
 
 		CommandRunner runner = CreateRunner(
 			new CommandRunnerOptions { Dispatcher = dispatcher, UndoScopeFactory = history.Factory },
+
 			TestCommands.WithHandler(
 				"rooms.rotate",
+
 				async (arguments, _, _) =>
 				{
 					await release.Task.ConfigureAwait(false);
-
 					return new TestCommands.RoomList([arguments.QuarterTurns]);
 				}
 			)
@@ -339,7 +367,12 @@ public sealed partial class CommandRunnerTests
 		}
 
 		Assert.HasCount(runs.Length, history.Scopes);
-		Assert.IsTrue(history.Scopes.All(scope => scope.Disposals == 1 && scope.OpenedOnThread == dispatcher.ThreadId && scope.ClosedOnThread == dispatcher.ThreadId));
+
+		Assert.IsTrue(
+			history.Scopes.All(scope =>
+				scope.Disposals == 1 && scope.OpenedOnThread == dispatcher.ThreadId && scope.ClosedOnThread == dispatcher.ThreadId
+			)
+		);
 	}
 
 	[TestMethod]
@@ -350,12 +383,13 @@ public sealed partial class CommandRunnerTests
 
 		CommandRunner runner = CreateRunner(
 			new CommandRunnerOptions { UndoScopeFactory = history.Factory },
+
 			TestCommands.WithHandler(
 				"rooms.rotate",
+
 				async (arguments, _, _) =>
 				{
 					await release.Task.ConfigureAwait(false);
-
 					return new TestCommands.RoomList([arguments.QuarterTurns]);
 				}
 			)

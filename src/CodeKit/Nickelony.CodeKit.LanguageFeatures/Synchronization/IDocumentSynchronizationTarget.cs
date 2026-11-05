@@ -7,8 +7,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Synchronization;
 /// only for an invalid argument.
 /// </para>
 /// <para>
-/// A caller that numbers its document texts passes the number as <c>documentVersion</c>. A target that answers with edits stamps an edit with
-/// the number of the text it computed the edit for, as <see cref="Editing.TextDocumentEdit.Version"/> says, so the caller can refuse an edit
+/// A caller that numbers its document texts passes the number as <c>documentVersion</c>. A target that answers with edits stamps an edit
+/// with the number of the text it computed the edit for, as <see cref="Editing.TextDocumentEdit.Version"/> says, so the caller can refuse an edit
 /// whose document moved on.
 /// </para>
 /// </remarks>
@@ -17,7 +17,9 @@ public interface IDocumentSynchronizationTarget
 	/// <summary>Opens a document and starts tracking its text.</summary>
 	/// <param name="documentId">The identity of the document; a language-server target takes its local file path.</param>
 	/// <param name="documentText">The text of the document.</param>
-	/// <param name="documentVersion">The caller's version of <paramref name="documentText"/>, or <see langword="null"/> when the caller has none.</param>
+	/// <param name="documentVersion">
+	/// The caller's version of <paramref name="documentText"/>, or <see langword="null"/> when the caller has none.
+	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="documentId"/> or <paramref name="documentText"/> is <see langword="null"/>.
 	/// </exception>
@@ -26,7 +28,9 @@ public interface IDocumentSynchronizationTarget
 	/// <summary>Replaces the tracked text of a document.</summary>
 	/// <param name="documentId">The identity of the document.</param>
 	/// <param name="documentText">The new text of the document.</param>
-	/// <param name="documentVersion">The caller's version of <paramref name="documentText"/>, or <see langword="null"/> when the caller has none.</param>
+	/// <param name="documentVersion">
+	/// The caller's version of <paramref name="documentText"/>, or <see langword="null"/> when the caller has none.
+	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="documentId"/> or <paramref name="documentText"/> is <see langword="null"/>.
 	/// </exception>
@@ -36,7 +40,9 @@ public interface IDocumentSynchronizationTarget
 	/// <param name="oldDocumentId">The identity the document had.</param>
 	/// <param name="newDocumentId">The identity the document has now.</param>
 	/// <param name="documentText">The text of the document.</param>
-	/// <param name="documentVersion">The caller's version of <paramref name="documentText"/>, or <see langword="null"/> when the caller has none.</param>
+	/// <param name="documentVersion">
+	/// The caller's version of <paramref name="documentText"/>, or <see langword="null"/> when the caller has none.
+	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="oldDocumentId"/>, <paramref name="newDocumentId"/>, or <paramref name="documentText"/> is <see langword="null"/>.
 	/// </exception>
@@ -54,8 +60,8 @@ public interface IDocumentSynchronizationTarget
 	/// <param name="documentId">The identity of the document.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="documentId"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A save of a document the target does not hold changes nothing. A caller that changed the text before it wrote the file passes that text to
-	/// <see cref="UpdateDocument"/> first, and the target then applies the save after that update.
+	/// A save of a document the target does not hold changes nothing. A caller that changed the text before it wrote the file passes that text
+	/// to <see cref="UpdateDocument"/> first, and the target then applies the save after that update.
 	/// </remarks>
 	void SaveDocument(string documentId);
 }

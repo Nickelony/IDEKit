@@ -98,6 +98,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 			TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
 			queue.Enqueue((action, completion));
+
 			return completion.Task;
 		});
 

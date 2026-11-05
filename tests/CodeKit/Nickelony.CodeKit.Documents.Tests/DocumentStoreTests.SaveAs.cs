@@ -1,7 +1,7 @@
-using Nickelony.CodeKit.Documents.Failures;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Tests;
@@ -254,9 +254,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentSnapshot dirty = store
-			.Replace(
-				new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "changed", initial.FileFormat)
-			)
+			.Replace(new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), "changed", initial.FileFormat))
 			.Snapshot!;
 
 		// A stamp of Missing here would claim the destination the replacement wrote does not exist.
@@ -268,12 +266,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.CapturedStamps.Enqueue(writtenStamp);
 
 		DocumentSaveAsResult result = await store.SaveAsAsync(
-			new DocumentSaveAsRequest(
-				new(dirty.DocumentKey, dirty.DocumentId, dirty.Version),
-				dirty.OnDiskStamp,
-				TestPath("folder", "copy.lua")
-			),
-
+			new DocumentSaveAsRequest(new(dirty.DocumentKey, dirty.DocumentId, dirty.Version), dirty.OnDiskStamp, TestPath("folder", "copy.lua")),
 			TestContext.CancellationToken
 		);
 
@@ -300,12 +293,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.ReplacementStamp = appearedStamp;
 
 		DocumentSaveAsResult result = await store.SaveAsAsync(
-			new DocumentSaveAsRequest(
-				new(initial.DocumentKey, initial.DocumentId, initial.Version),
-				initial.OnDiskStamp,
-				TestPath("copy.lua")
-			),
-
+			new DocumentSaveAsRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.OnDiskStamp, TestPath("copy.lua")),
 			TestContext.CancellationToken
 		);
 
@@ -359,23 +347,14 @@ public sealed partial class DocumentStoreTests
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
-		DocumentSnapshot source = (
-			await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot source = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
-		DocumentSnapshot collision = (
-			await store.OpenAsync(TestPath("folder", "two.lua"), s_openOptions, TestContext.CancellationToken)
-		).Snapshot!;
+		DocumentSnapshot collision = (await store.OpenAsync(TestPath("folder", "two.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		// The destination is tracked by an unrelated document instance, so Save As is rejected before
 		// the source stamp is captured and before the file system is asked to write anything.
 		DocumentSaveAsResult result = await store.SaveAsAsync(
-			new DocumentSaveAsRequest(
-				new(source.DocumentKey, source.DocumentId, source.Version),
-				source.OnDiskStamp,
-				TestPath("folder", "two.lua")
-			),
-
+			new DocumentSaveAsRequest(new(source.DocumentKey, source.DocumentId, source.Version), source.OnDiskStamp, TestPath("folder", "two.lua")),
 			TestContext.CancellationToken
 		);
 
@@ -397,12 +376,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentSaveAsResult result = await store.SaveAsAsync(
-			new DocumentSaveAsRequest(
-				new(initial.DocumentKey, initial.DocumentId, initial.Version),
-				initial.OnDiskStamp,
-				TestPath("copy.lua")
-			),
-
+			new DocumentSaveAsRequest(new(initial.DocumentKey, initial.DocumentId, initial.Version), initial.OnDiskStamp, TestPath("copy.lua")),
 			cancellation.Token
 		);
 

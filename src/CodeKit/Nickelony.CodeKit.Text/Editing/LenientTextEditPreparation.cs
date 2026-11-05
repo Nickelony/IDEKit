@@ -2,9 +2,9 @@ namespace Nickelony.CodeKit.Text.Editing;
 
 /// <summary>Contains the entries a lenient edit preparation accepted and the issues for the entries it skipped.</summary>
 /// <remarks>
-/// Lenient preparation has no failure, so the type has no failed state. It always carries a usable batch -
-/// possibly empty when every entry was skipped - so a caller can apply <see cref="Edits"/> without first testing whether anything was accepted.
-/// A skipped entry is reported once in <see cref="SkippedIssues"/> and contributes no operation.
+/// Lenient preparation has no failure, so the type has no failed state. It always carries a usable batch - possibly empty when every entry
+/// was skipped - so a caller can apply <see cref="Edits"/> without first testing whether anything was accepted. A skipped entry is reported
+/// once in <see cref="SkippedIssues"/> and contributes no operation.
 /// </remarks>
 public sealed class LenientTextEditPreparation
 {

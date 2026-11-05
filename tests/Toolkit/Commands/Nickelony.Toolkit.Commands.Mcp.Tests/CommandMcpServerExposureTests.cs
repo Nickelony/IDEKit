@@ -4,7 +4,9 @@ using ModelContextProtocol.Protocol;
 
 namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 
-/// <summary>Pins the rule that picks the commands an agent reaches: it narrows the catalog of the runner in every tool, and it fails closed.</summary>
+/// <summary>
+/// Pins the rule that picks the commands an agent reaches: it narrows the catalog of the runner in every tool, and it fails closed.
+/// </summary>
 [TestClass]
 public sealed class CommandMcpServerExposureTests
 {
@@ -15,7 +17,7 @@ public sealed class CommandMcpServerExposureTests
 	{
 		var commands = new RecordingMcpCommands();
 
-		await using McpTestHost host = McpTestHost.Start(commands.All(), isExposed: descriptor => descriptor.Id != "rooms.rotate");
+		await using var host = McpTestHost.Start(commands.All(), isExposed: descriptor => descriptor.Id != "rooms.rotate");
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult described = await client.CallAsync("describe_command", """{"id":"rooms.rotate"}""");
@@ -35,7 +37,7 @@ public sealed class CommandMcpServerExposureTests
 	[TestMethod]
 	public async Task EveryTool_AMissingCommandAndARejectedOne_AnswerAlikeSoAnAgentCannotProbeForHiddenIds()
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All(), isExposed: descriptor => descriptor.Id != "rooms.rotate");
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All(), isExposed: descriptor => descriptor.Id != "rooms.rotate");
 		McpClient client = await host.ConnectAsync();
 
 		string hiddenDescribe = (await client.CallAsync("describe_command", """{"id":"rooms.rotate"}""")).Text();
@@ -52,15 +54,25 @@ public sealed class CommandMcpServerExposureTests
 	{
 		using var logger = new RecordingLogger();
 
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All(), isExposed: descriptor => descriptor.Id != "rooms.rotate", logger: logger);
+		await using var host = McpTestHost.Start(
+			new RecordingMcpCommands().All(),
+			isExposed: descriptor => descriptor.Id != "rooms.rotate",
+			logger: logger
+		);
+
 		McpClient client = await host.ConnectAsync();
 
 		await client.CallAsync("describe_command", """{"id":"rooms.rotate"}""");
 		await client.CallAsync("run_command", """{"id":"rooms.rotate"}""");
 		await client.CallAsync("run_command", """{"id":"rooms.spin"}""");
 
-		var rejected = logger.Entries.Where(entry => entry.Level == LogLevel.Warning && entry.Message.Contains("rooms.rotate", StringComparison.Ordinal)).ToList();
-		var missing = logger.Entries.Where(entry => entry.Level == LogLevel.Information && entry.Message.Contains("rooms.spin", StringComparison.Ordinal)).ToList();
+		var rejected = logger
+			.Entries.Where(entry => entry.Level == LogLevel.Warning && entry.Message.Contains("rooms.rotate", StringComparison.Ordinal))
+			.ToList();
+
+		var missing = logger
+			.Entries.Where(entry => entry.Level == LogLevel.Information && entry.Message.Contains("rooms.spin", StringComparison.Ordinal))
+			.ToList();
 
 		Assert.HasCount(2, rejected, "Each call that names a rejected command is logged as a warning.");
 		Assert.HasCount(1, missing, "A missing command is logged as information.");
@@ -71,7 +83,7 @@ public sealed class CommandMcpServerExposureTests
 	{
 		var asked = new List<string>();
 
-		await using McpTestHost host = McpTestHost.Start(
+		await using var host = McpTestHost.Start(
 			new RecordingMcpCommands().All(),
 
 			isExposed: descriptor =>
@@ -102,7 +114,7 @@ public sealed class CommandMcpServerExposureTests
 		var commands = new RecordingMcpCommands();
 		using var logger = new RecordingLogger();
 
-		await using McpTestHost host = McpTestHost.Start(
+		await using var host = McpTestHost.Start(
 			commands.All(),
 			isExposed: _ => throw new InvalidOperationException("The permissions table is gone."),
 			logger: logger
@@ -130,11 +142,12 @@ public sealed class CommandMcpServerExposureTests
 	{
 		var commands = new RecordingMcpCommands();
 
-		await using McpTestHost host = McpTestHost.Start(commands.All(), isExposed: _ => true);
+		await using var host = McpTestHost.Start(commands.All(), isExposed: _ => true);
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult interactive = await client.CallAsync("run_command", """{"id":"window.settings"}""");
 		CallToolResult preset = await client.CallAsync("describe_command", """{"id":"rooms.rotateClockwise"}""");
+
 		string listing = (await client.CallAsync("list_commands")).Text();
 
 		Assert.StartsWith("Refused: The command 'window.settings' is interactive", interactive.Text());
@@ -147,7 +160,11 @@ public sealed class CommandMcpServerExposureTests
 	[TestMethod]
 	public async Task EveryTool_ARuleThatRejectsAnInteractiveCommand_AnswersNotFoundAndNotARefusal()
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All(), isExposed: descriptor => descriptor.Kind != CommandKind.Interactive);
+		await using var host = McpTestHost.Start(
+			new RecordingMcpCommands().All(),
+			isExposed: descriptor => descriptor.Kind != CommandKind.Interactive
+		);
+
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult result = await client.CallAsync("run_command", """{"id":"window.settings"}""");
@@ -158,7 +175,7 @@ public sealed class CommandMcpServerExposureTests
 	[TestMethod]
 	public async Task ListCommands_ARuleThatRejectsEveryCommand_SaysNoCommandIsAvailable()
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All(), isExposed: _ => false);
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All(), isExposed: _ => false);
 		McpClient client = await host.ConnectAsync();
 
 		Assert.AreEqual("No command is available to an agent.", (await client.CallAsync("list_commands")).Text());
@@ -171,7 +188,7 @@ public sealed class CommandMcpServerExposureTests
 		var late = CommandDescriptor.Create<int>("late.query", CommandKind.Query, (_, _) => Task.FromResult(1));
 		var catalog = new FakeGrowingCatalog(first);
 
-		await using McpTestHost host = McpTestHost.Start([], isExposed: descriptor => descriptor.Id != "hidden.query", catalog: catalog);
+		await using var host = McpTestHost.Start([], isExposed: descriptor => descriptor.Id != "hidden.query", catalog: catalog);
 		McpClient client = await host.ConnectAsync();
 
 		catalog.Add(late);
@@ -187,7 +204,7 @@ public sealed class CommandMcpServerExposureTests
 	[TestMethod]
 	public async Task ServerInstructions_ComeFromTheOptions()
 	{
-		await using McpTestHost host = McpTestHost.Start(new RecordingMcpCommands().All(), instructions: "Room ids start at 1.");
+		await using var host = McpTestHost.Start(new RecordingMcpCommands().All(), instructions: "Room ids start at 1.");
 		McpClient client = await host.ConnectAsync();
 
 		Assert.IsNotNull(client.ServerInstructions);

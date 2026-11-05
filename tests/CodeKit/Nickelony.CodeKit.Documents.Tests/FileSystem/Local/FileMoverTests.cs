@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Documents.Failures;
-using Nickelony.Toolkit.LocalPaths;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.Toolkit.LocalPaths;
 using static Nickelony.CodeKit.Documents.Tests.FileSystemTestHelpers;
 
 namespace Nickelony.CodeKit.Documents.Tests;
@@ -249,8 +249,10 @@ public sealed class FileMoverTests
 	public async Task MoveAsync_ToAnOccupiedDestination_ReportsItAndMovesNothing()
 	{
 		using var temp = new TemporaryDirectory();
+
 		(string source, FileStamp expected) = await FileAsync(temp, "source.txt", "content");
 		(string destination, _) = await FileAsync(temp, "destination.txt", "occupant");
+
 		int moves = 0;
 
 		FileMover mover = CaseSensitiveMover(Primitives(moveFile: (_, _) => moves++));

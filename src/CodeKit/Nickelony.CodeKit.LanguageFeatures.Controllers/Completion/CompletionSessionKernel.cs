@@ -1,6 +1,6 @@
-using Nickelony.CodeKit.Text.Identifiers;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
+using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Identifiers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 
@@ -220,9 +220,7 @@ public sealed class CompletionSessionKernel
 	/// <summary>Reports whether the configured word locator finds a non-empty word that the caret has moved into and has not left.</summary>
 	/// <param name="snapshot">The snapshot of the document.</param>
 	/// <param name="caretOffset">The zero-based caret offset within <paramref name="snapshot"/>.</param>
-	/// <returns>
-	/// <see langword="true"/> when the word starts before the caret and ends at or after it; otherwise, <see langword="false"/>.
-	/// </returns>
+	/// <returns><see langword="true"/> when the word starts before the caret and ends at or after it; otherwise, <see langword="false"/>.</returns>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="caretOffset"/> is negative or greater than the snapshot text length.</exception>
 	/// <exception cref="InvalidOperationException">The configured word locator returned a range that lies outside the snapshot.</exception>
 	internal bool IsCaretInWord(ITextSnapshot snapshot, int caretOffset)

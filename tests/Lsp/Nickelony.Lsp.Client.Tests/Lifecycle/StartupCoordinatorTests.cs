@@ -112,6 +112,7 @@ public sealed class StartupCoordinatorTests
 			{
 				connectReached.SetResult();
 				await Task.Delay(Timeout.Infinite, cancellationToken).ConfigureAwait(false);
+
 				return null!;
 			}
 		);
@@ -137,6 +138,7 @@ public sealed class StartupCoordinatorTests
 			{
 				connectReached.SetResult();
 				await Task.Delay(Timeout.Infinite, cancellationToken).ConfigureAwait(false);
+
 				return null!;
 			}
 		);
@@ -149,7 +151,9 @@ public sealed class StartupCoordinatorTests
 		_ = host.Lifetime.BeginDisposeAsync(static () => Task.CompletedTask);
 		host.Lifetime.Cancel();
 
-		LanguageServerStartupResult result = await startTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+		LanguageServerStartupResult result = await startTask
+			.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)
+			.ConfigureAwait(false);
 
 		Assert.IsFalse(result.Succeeded);
 		Assert.IsNull(result.Failure, "A disposal that cancels the connect is no startup failure.");
@@ -184,7 +188,9 @@ public sealed class StartupCoordinatorTests
 
 		scenario.Host.Lifetime.Cancel();
 
-		LanguageServerStartupResult result = await waitingTask.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
+		LanguageServerStartupResult result = await waitingTask
+			.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken)
+			.ConfigureAwait(false);
 
 		Assert.IsFalse(result.Succeeded);
 		Assert.IsNull(result.Failure, "A caller that waited at the gate has no attempt whose failure it could report.");
@@ -268,6 +274,7 @@ public sealed class StartupCoordinatorTests
 			{
 				host?.Lifetime.Cancel();
 				connection = new RecordingLanguageServerConnection(Stream.Null, Stream.Null);
+
 				return Task.FromResult<ILanguageServerConnection>(connection);
 			}
 		);

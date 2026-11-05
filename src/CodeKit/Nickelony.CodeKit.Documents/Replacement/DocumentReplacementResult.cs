@@ -1,6 +1,6 @@
+using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Text.Editing;
-using Nickelony.CodeKit.Documents;
 
 namespace Nickelony.CodeKit.Documents.Replacement;
 
@@ -80,9 +80,7 @@ public sealed class DocumentReplacementResult
 	/// The options whose path comparison de-duplicates <see cref="ChangedDocumentIds"/>; the default follows the operating system. Supply the options
 	/// that the store uses so the comparison cannot drift from document identity.
 	/// </param>
-	/// <exception cref="ArgumentNullException">
-	/// <paramref name="targetResults"/> or <paramref name="changes"/> is <see langword="null"/>.
-	/// </exception>
+	/// <exception cref="ArgumentNullException"><paramref name="targetResults"/> or <paramref name="changes"/> is <see langword="null"/>.</exception>
 	public static DocumentReplacementResult Completed(
 		IReadOnlyList<DocumentReplacementTargetResult> targetResults,
 		DocumentReplacementChanges changes,
@@ -92,15 +90,7 @@ public sealed class DocumentReplacementResult
 		ArgumentNullException.ThrowIfNull(targetResults);
 		ArgumentNullException.ThrowIfNull(changes);
 
-		return new(
-			outcome: DocumentReplacementOutcome.Completed,
-			targetResults,
-			unknownDocumentIds: [],
-			issues: [],
-			failure: null,
-			changes,
-			options
-		);
+		return new(outcome: DocumentReplacementOutcome.Completed, targetResults, unknownDocumentIds: [], issues: [], failure: null, changes, options);
 	}
 
 	/// <param name="targetResults">The per-target outcomes in application order.</param>

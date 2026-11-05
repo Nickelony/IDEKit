@@ -114,7 +114,6 @@ public sealed partial class DocumentViewCoordinatorTests
 		try
 		{
 			await TestPolling.UntilAsync(() => dispatcher.IsParked, TimeSpan.FromSeconds(10));
-
 			opened = await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, fixture.View);
 		}
 		finally
@@ -225,8 +224,12 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.AreEqual("newer", fixture.View.Text);
 	}
 
-	private static DocumentSnapshot SnapshotOf(CoordinatorTestHost fixture, string path) =>
-		fixture.Store.TryGetSnapshot(path, out DocumentSnapshot? snapshot) ? snapshot : throw new InvalidOperationException($"{path} is not tracked.");
+	private static DocumentSnapshot SnapshotOf(CoordinatorTestHost fixture, string path)
+	{
+		return fixture.Store.TryGetSnapshot(path, out DocumentSnapshot? snapshot)
+			? snapshot
+			: throw new InvalidOperationException($"{path} is not tracked.");
+	}
 
 	// Runs every dispatched action inline except one: after a number of actions it parks the next, which a test releases when it chooses.
 	private sealed class ParkingDispatcher

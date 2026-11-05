@@ -1,6 +1,6 @@
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens;
 using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
@@ -11,6 +11,7 @@ public sealed class SemanticTokensSourceExtensionsTests
 	public void Subscribe_DeliversTheCurrentTokensFirst_ThenTheUpdatesOfTheDocumentOnly()
 	{
 		using var dispatcher = new FakePumpedDispatcher(installSynchronizationContext: false);
+
 		var current = new SemanticToken(new TextRange(0, 5), "function");
 		var updated = new SemanticToken(new TextRange(6, 5), "variable");
 		var source = new RecordingSemanticTokensSource(current);

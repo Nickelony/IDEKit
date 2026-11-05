@@ -82,9 +82,7 @@ public sealed class LogicalContentReplacerTests
 		LogicalDocument document = host.AddDocument("doc");
 		host.Edit(document, "changed");
 
-		DocumentMutationResult result = host.Replacer.Discard(
-			new DocumentDiscardRequest(StoreCollaboratorsTestHost.IdentityOf(document))
-		);
+		DocumentMutationResult result = host.Replacer.Discard(new DocumentDiscardRequest(StoreCollaboratorsTestHost.IdentityOf(document)));
 
 		Assert.AreEqual(DocumentMutationOutcome.Changed, result.Outcome);
 		Assert.AreEqual("content", document.Content);
@@ -98,9 +96,7 @@ public sealed class LogicalContentReplacerTests
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument("doc");
 
-		DocumentMutationResult result = host.Replacer.Discard(
-			new DocumentDiscardRequest(StoreCollaboratorsTestHost.IdentityOf(document))
-		);
+		DocumentMutationResult result = host.Replacer.Discard(new DocumentDiscardRequest(StoreCollaboratorsTestHost.IdentityOf(document)));
 
 		Assert.AreEqual(DocumentMutationOutcome.NoChange, result.Outcome);
 	}
@@ -113,9 +109,7 @@ public sealed class LogicalContentReplacerTests
 		host.Edit(document, "changed");
 		Assert.IsTrue(document.DiskOperationGate.Wait(0, CancellationToken.None));
 
-		DocumentMutationResult result = host.Replacer.Discard(
-			new DocumentDiscardRequest(StoreCollaboratorsTestHost.IdentityOf(document))
-		);
+		DocumentMutationResult result = host.Replacer.Discard(new DocumentDiscardRequest(StoreCollaboratorsTestHost.IdentityOf(document)));
 
 		Assert.AreEqual(DocumentMutationOutcome.OperationInProgress, result.Outcome);
 		Assert.AreEqual("changed", document.Content);

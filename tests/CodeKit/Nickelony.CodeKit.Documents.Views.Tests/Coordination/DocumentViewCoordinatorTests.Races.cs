@@ -1,5 +1,5 @@
-using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Views.Coordination;
 
@@ -44,6 +44,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	public async Task OpenWithView_RacingDuplicateViewIdsDetachTheLoser()
 	{
 		await using var fixture = new CoordinatorTestHost(pumpDispatch: true);
+
 		var firstView = new FakeCoordinatorView(fixture, "shared-view");
 		var secondView = new FakeCoordinatorView(fixture, "shared-view");
 
@@ -126,22 +127,14 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		// Advance the document behind the view so the published replacement is stale.
 		DocumentMutationResult behind = fixture.Store.Replace(
-			new DocumentReplaceRequest(
-				new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version),
-				"behind the view",
-				snapshot.FileFormat
-			)
+			new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), "behind the view", snapshot.FileFormat)
 		);
 
 		Assert.AreEqual(DocumentMutationOutcome.Changed, behind.Outcome);
 		Task refreshed = fixture.View.NextRefresh;
 
 		fixture.View.RaiseApply(
-			new DocumentReplaceRequest(
-				new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version),
-				"stale publish",
-				snapshot.FileFormat
-			)
+			new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentId, snapshot.Version), "stale publish", snapshot.FileFormat)
 		);
 
 		// The rejected replacement is acknowledged to the view, which adopts the current state; the
@@ -191,7 +184,9 @@ public sealed partial class DocumentViewCoordinatorTests
 	public async Task Delete_ViewThatFailsLeaseReleaseAndCloseReportsOneIssue()
 	{
 		await using var fixture = new CoordinatorTestHost();
+
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
+
 		fixture.View.FailDeleteLeaseRelease = true;
 		fixture.View.DeleteLeaseFailure = new DocumentOperationFailure("DeleteLeaseReleaseFailed", "The view cannot release its lease.");
 		fixture.View.ThrowOnClose = true;
@@ -275,6 +270,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		{
 			RefreshCount++;
 			Adopt(snapshot);
+
 			return new DocumentViewRefreshResult(DocumentViewRefreshOutcome.Refreshed);
 		}
 

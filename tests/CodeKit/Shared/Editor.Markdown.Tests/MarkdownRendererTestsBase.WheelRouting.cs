@@ -12,7 +12,7 @@ using SharedControl = System.Windows.FrameworkElement;
 
 namespace Nickelony.CodeKit.Markdown.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 public abstract partial class MarkdownRendererTestsBase
 {
@@ -130,6 +130,7 @@ public abstract partial class MarkdownRendererTestsBase
 		{
 			editorSurface.Offset = 0.0;
 			RaiseWheel(editor, down: true, notches);
+
 			return editorSurface.Offset;
 		}
 
@@ -154,6 +155,7 @@ public abstract partial class MarkdownRendererTestsBase
 		{
 			viewerSurface.Offset = 0.0;
 			RaiseWheel(viewer, down: true, notches);
+
 			return viewerSurface.Offset;
 		}
 

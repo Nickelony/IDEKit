@@ -72,7 +72,6 @@ public sealed class DocumentSnapshotReaderTests
 	public void GetSnapshots_WithoutATrackedDocument_ReturnsNothing()
 	{
 		var host = new StoreCollaboratorsTestHost();
-
 		Assert.IsEmpty(host.Reader.GetSnapshots());
 	}
 
@@ -93,7 +92,7 @@ public sealed class DocumentSnapshotReaderTests
 		host.Stop();
 
 		Assert.ThrowsExactly<ObjectDisposedException>(() => host.Reader.TryGetSnapshot(" ", out _));
-		Assert.ThrowsExactly<ObjectDisposedException>(() => host.Reader.GetSnapshots());
+		Assert.ThrowsExactly<ObjectDisposedException>(host.Reader.GetSnapshots);
 		Assert.ThrowsExactly<ObjectDisposedException>(() => host.Reader.GetSnapshotsUnderDirectory(" "));
 	}
 }

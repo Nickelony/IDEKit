@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Documents.Failures;
-using Nickelony.Toolkit.LocalPaths;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.Toolkit.LocalPaths;
 using static Nickelony.CodeKit.Documents.DocumentResultFactory;
 
 namespace Nickelony.CodeKit.Documents;
@@ -62,10 +62,7 @@ internal sealed class DirectoryOperationRunner
 	/// <param name="cancellationToken">A token that can cancel the rename.</param>
 	/// <returns>The outcome and the snapshots of the affected documents.</returns>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
-	internal async Task<DocumentDirectoryRenameResult> RenameAsync(
-		DocumentDirectoryRenameRequest request,
-		CancellationToken cancellationToken
-	)
+	internal async Task<DocumentDirectoryRenameResult> RenameAsync(DocumentDirectoryRenameRequest request, CancellationToken cancellationToken)
 	{
 		// Only unnormalizable paths are invalid. A destination that normalizes to the source directory
 		// is a no-op that reports NoChange, compared on the normalized ids so equivalent spellings -
@@ -116,9 +113,7 @@ internal sealed class DirectoryOperationRunner
 
 		Plan<DocumentDirectoryRenameResult> plan = new()
 		{
-			Validate = (documents, ownOperation) =>
-				ValidateRename(request, documents, sourceDirectoryId, destinationDirectoryId, ownOperation),
-
+			Validate = (documents, ownOperation) => ValidateRename(request, documents, sourceDirectoryId, destinationDirectoryId, ownOperation),
 			PostGateSetup = documents => ReserveRebasedDestinations(documents, sourceDirectoryId, destinationDirectoryId, reservations),
 
 			ExecuteAsync = (documents, linkedCancellation) =>
@@ -165,13 +160,8 @@ internal sealed class DirectoryOperationRunner
 
 		foreach (LogicalDocument tracked in _tracker.Documents)
 		{
-			if (
-				!movingDocuments.Contains(tracked)
-				&& LocalPath.IsDirectoryOrDescendant(tracked.DocumentId, destinationDirectoryId, _pathComparison)
-			)
-			{
+			if (!movingDocuments.Contains(tracked) && LocalPath.IsDirectoryOrDescendant(tracked.DocumentId, destinationDirectoryId, _pathComparison))
 				return CreateDirectoryRenameResult(request, DocumentDirectoryRenameOutcome.DestinationInUse, CreateSnapshots(documents));
-			}
 		}
 
 		// Another rename or recursive delete that covers the destination directory, or a rebased
@@ -270,7 +260,14 @@ internal sealed class DirectoryOperationRunner
 
 		foreach (LogicalDocument document in documents)
 		{
-			destinationIds.Add(LocalPath.Rebase(document.DocumentId, sourceDirectoryId, destinationDirectoryId, _pathComparison));
+			destinationIds.Add(
+				LocalPath.Rebase(
+					normalizedPath: document.DocumentId,
+					normalizedSourceDirectory: sourceDirectoryId,
+					destinationDirectory: destinationDirectoryId,
+					comparison: _pathComparison
+				)
+			);
 		}
 
 		return destinationIds;
@@ -281,10 +278,7 @@ internal sealed class DirectoryOperationRunner
 	/// <param name="cancellationToken">A token that can cancel the delete.</param>
 	/// <returns>The outcome and the snapshots of the removed documents.</returns>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
-	internal async Task<DocumentDirectoryDeleteResult> DeleteAsync(
-		DocumentDirectoryDeleteRequest request,
-		CancellationToken cancellationToken
-	)
+	internal async Task<DocumentDirectoryDeleteResult> DeleteAsync(DocumentDirectoryDeleteRequest request, CancellationToken cancellationToken)
 	{
 		if (!LocalPath.TryNormalize(request.DirectoryPath, out string directoryId))
 			return CreateDirectoryDeleteResult(request, DocumentDirectoryDeleteOutcome.InvalidPath, []);
@@ -483,6 +477,7 @@ internal sealed class DirectoryOperationRunner
 					// failure still propagates.
 					plan.ReleaseReservations?.Invoke();
 					ReleaseGates(acquiredGates);
+
 					throw;
 				}
 
@@ -628,7 +623,13 @@ internal sealed class DirectoryOperationRunner
 			for (int index = 0; index < documents.Count; index++)
 			{
 				LogicalDocument document = documents[index];
-				string destinationPath = LocalPath.Rebase(document.DocumentId, sourceDirectoryId, request.DestinationDirectoryPath, _pathComparison);
+
+				string destinationPath = LocalPath.Rebase(
+					normalizedPath: document.DocumentId,
+					normalizedSourceDirectory: sourceDirectoryId,
+					destinationDirectory: request.DestinationDirectoryPath,
+					comparison: _pathComparison
+				);
 
 				document.Retarget(destinationIds[index], destinationPath, movedStamps[index]);
 				rebasedDocuments[document.DocumentId] = document;

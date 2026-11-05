@@ -2,7 +2,6 @@ using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.IO.Compression;
 using System.Text.Json;
-using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
@@ -11,6 +10,7 @@ using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
+using Nickelony.CodeKit.Text.Diagnostics;
 
 namespace Nickelony.Lsp.Lua.Tests;
 
@@ -202,10 +202,15 @@ public sealed class LuaLanguageServerRealIntegrationTests
 		string usingPath = Path.Combine(session.WorkspaceRoot, "Scripts", "using.lua");
 
 		Directory.CreateDirectory(Path.GetDirectoryName(definingPath) ?? session.WorkspaceRoot);
+
 		File.WriteAllText(definingPath, definingContent);
 		File.WriteAllText(usingPath, usingContent);
 
-		using var provider = new LanguageServerFeatureProvider(LuaLanguageServerProfileFactory.Create(), [session.WorkspaceRoot], session.ExecutablePath);
+		using var provider = new LanguageServerFeatureProvider(
+			LuaLanguageServerProfileFactory.Create(),
+			[session.WorkspaceRoot],
+			session.ExecutablePath
+		);
 
 		provider.OpenDocument(definingPath, definingContent);
 		provider.OpenDocument(usingPath, usingContent);
@@ -235,7 +240,9 @@ public sealed class LuaLanguageServerRealIntegrationTests
 			isSatisfied: reported => reported,
 			timeout: s_integrationTimeout,
 			failureMessage: "Expected the save to make LuaLS diagnose the document that uses the global the saved document no longer defines.",
-			describeLastResult: _ => "Last diagnostic codes: " + string.Join(", ", provider.GetDiagnostics(usingPath).Select(diagnostic => diagnostic.Code))
+
+			describeLastResult: _ =>
+				"Last diagnostic codes: " + string.Join(", ", provider.GetDiagnostics(usingPath).Select(diagnostic => diagnostic.Code))
 		);
 	}
 

@@ -1,16 +1,16 @@
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Editor.Media;
-using Nickelony.Toolkit.LocalPaths;
-using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.Commands;
+using Nickelony.Toolkit.LocalPaths;
+using Nickelony.Toolkit.QuickPick;
 using Nickelony.Toolkit.QuickPick.Commands;
 using Nickelony.Toolkit.QuickPick.Files;
-using Nickelony.Toolkit.QuickPick;
 #if AVALONIAEDIT
 using Avalonia;
 using Avalonia.Media;
@@ -27,7 +27,7 @@ using Nickelony.CodeKit.Editor.Wpf.Navigation;
 using Nickelony.Toolkit.QuickPick.Wpf;
 using IconImage = System.Windows.Media.ImageSource;
 using PlacementTarget = System.Windows.UIElement;
-#endif
+#endif // AVALONIAEDIT
 
 namespace Nickelony.Samples;
 

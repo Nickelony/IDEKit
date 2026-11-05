@@ -12,7 +12,7 @@ using Nickelony.CodeKit.Editor.Wpf.Rendering;
 using System.Windows;
 using System.Windows.Media;
 using Brush = System.Windows.Media.Brush;
-#endif
+#endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
 

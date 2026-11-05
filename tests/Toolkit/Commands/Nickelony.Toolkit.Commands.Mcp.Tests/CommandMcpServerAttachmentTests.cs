@@ -15,10 +15,12 @@ public sealed class CommandMcpServerAttachmentTests
 
 	private sealed record Shot(int Width);
 
-	private static CommandDescriptor Attaching(string id, params int[] sizes) =>
-		CommandDescriptor.Create<Shot>(
+	private static CommandDescriptor Attaching(string id, params int[] sizes)
+	{
+		return CommandDescriptor.Create<Shot>(
 			id,
 			CommandKind.Query,
+
 			(context, _) =>
 			{
 				for (int index = 0; index < sizes.Length; index++)
@@ -27,6 +29,7 @@ public sealed class CommandMcpServerAttachmentTests
 				return Task.FromResult(new Shot(1));
 			}
 		);
+	}
 
 	[TestMethod]
 	public void MaxAttachmentBytes_DefaultsToThreeMebibytes_AndAcceptsNullForNoBound()
@@ -45,7 +48,7 @@ public sealed class CommandMcpServerAttachmentTests
 	[TestMethod]
 	public async Task RunCommand_AnAttachmentOfExactlyTheLimit_IsSentAndOneByteMoreIsAToolErrorThatNamesTheLimit()
 	{
-		await using McpTestHost host = McpTestHost.Start(
+		await using var host = McpTestHost.Start(
 			[Attaching("at.limit", 1000), Attaching("over.limit", 1001)],
 			serverOptions: new CommandMcpServerOptions { MaxAttachmentBytes = 1000 }
 		);
@@ -69,7 +72,7 @@ public sealed class CommandMcpServerAttachmentTests
 	[TestMethod]
 	public async Task RunCommand_ARunWithOneAttachmentOverTheLimit_SendsNoneOfThem()
 	{
-		await using McpTestHost host = McpTestHost.Start(
+		await using var host = McpTestHost.Start(
 			[Attaching("mixed", 10, 2000, 10)],
 			serverOptions: new CommandMcpServerOptions { MaxAttachmentBytes = 1000 }
 		);
@@ -86,7 +89,7 @@ public sealed class CommandMcpServerAttachmentTests
 	[TestMethod]
 	public async Task RunCommand_AnAttachmentWhenTheBoundIsNull_IsSentWhateverItsSize()
 	{
-		await using McpTestHost host = McpTestHost.Start(
+		await using var host = McpTestHost.Start(
 			[Attaching("large", (3 * Mebibyte) + 1)],
 			serverOptions: new CommandMcpServerOptions { MaxAttachmentBytes = null }
 		);
@@ -102,13 +105,14 @@ public sealed class CommandMcpServerAttachmentTests
 	[TestMethod]
 	public async Task RunCommand_AnAttachmentOfTheDefaultLimit_ReachesAnAgentBelowTheSmallestLimitOfAModelService()
 	{
-		await using McpTestHost host = McpTestHost.Start([Attaching("at.default", 3 * Mebibyte), Attaching("over.default", (3 * Mebibyte) + 1)]);
+		await using var host = McpTestHost.Start([Attaching("at.default", 3 * Mebibyte), Attaching("over.default", (3 * Mebibyte) + 1)]);
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult sent = await client.CallAsync("run_command", """{"id":"at.default"}""");
 		CallToolResult refused = await client.CallAsync("run_command", """{"id":"over.default"}""");
 
 		var image = (ImageContentBlock)sent.Content[1];
+
 		int encodedCharacters = image.Data.Length;
 		int wireBytes = JsonSerializer.SerializeToUtf8Bytes(sent, McpJsonUtilities.DefaultOptions).Length;
 
@@ -125,9 +129,10 @@ public sealed class CommandMcpServerAttachmentTests
 	{
 		int runs = 0;
 
-		CommandDescriptor action = CommandDescriptor.Create<Shot>(
+		var action = CommandDescriptor.Create<Shot>(
 			"big.action",
 			CommandKind.Action,
+
 			(context, _) =>
 			{
 				Interlocked.Increment(ref runs);
@@ -137,7 +142,7 @@ public sealed class CommandMcpServerAttachmentTests
 			}
 		);
 
-		await using McpTestHost host = McpTestHost.Start([action], serverOptions: new CommandMcpServerOptions { MaxAttachmentBytes = 10 });
+		await using var host = McpTestHost.Start([action], serverOptions: new CommandMcpServerOptions { MaxAttachmentBytes = 10 });
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult result = await client.CallAsync("run_command", """{"id":"big.action"}""");

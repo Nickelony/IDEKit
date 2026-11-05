@@ -2,8 +2,8 @@ namespace Nickelony.Toolkit.KeyBindings;
 
 /// <summary>Groups the command callbacks a <see cref="KeyBindingDispatcher"/> invokes for a resolved chord.</summary>
 /// <param name="CanRunCommand">
-/// Determines whether the command with an id may currently run. A command that cannot run does not swallow its stroke, and neither does
-/// the first stroke of a chord that only such commands can complete.
+/// Determines whether the command with an id may currently run. A command that cannot run does not swallow its stroke, and neither does the first
+/// stroke of a chord that only such commands can complete.
 /// </param>
 /// <param name="RunCommand">Starts the command with an id once a chord resolves to a command that can run.</param>
 /// <remarks>
@@ -12,13 +12,13 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// whose callback is <see langword="null"/>, including a <see langword="default"/> instance.
 /// </para>
 /// <para>
-/// The dispatcher calls <paramref name="CanRunCommand"/> synchronously from <c>Dispatch</c>, for the command a completed chord resolves to and,
-/// when a stroke starts or continues a longer chord, for the commands that chord can still complete, until one returns <see langword="true"/>.
-/// A stroke can therefore reach it for several commands that do not run, so it should stay cheap and free of side effects.
+/// The dispatcher calls <paramref name="CanRunCommand"/> synchronously from <c>Dispatch</c>, for the command
+/// a completed chord resolves to and, when a stroke starts or continues a longer chord, for the commands that chord can still complete,
+/// until one returns <see langword="true"/>. A stroke can therefore reach it for several commands that do not run, so it should stay cheap and free
+/// of side effects.
 /// </para>
 /// <para>
-/// A callback added later is an optional init-only property, never a positional parameter, so a caller compiled against this constructor still
-/// binds.
+/// A callback added later is an optional init-only property, never a positional parameter, so a caller compiled against this constructor still binds.
 /// </para>
 /// </remarks>
 public readonly record struct KeyBindingDispatcherHooks(Func<string, bool> CanRunCommand, Action<string> RunCommand);

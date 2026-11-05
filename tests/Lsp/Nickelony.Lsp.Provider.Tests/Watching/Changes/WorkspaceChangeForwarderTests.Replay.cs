@@ -10,11 +10,13 @@ public sealed partial class WorkspaceChangeForwarderTests
 		bool startResult = false;
 		IReadOnlyList<FileChange>? replayedChanges = null;
 
-		var forwarder = new WorkspaceChangeForwarder(new WorkspaceChangeForwarderContext(
-			CanForwardAccessor: () => true,
-			Disposal: new ProviderLifetime(),
-			EnsureConnectionStartedAsync: _ => Task.FromResult(startResult)
-		));
+		var forwarder = new WorkspaceChangeForwarder(
+			new WorkspaceChangeForwarderContext(
+				CanForwardAccessor: () => true,
+				Disposal: new ProviderLifetime(),
+				EnsureConnectionStartedAsync: _ => Task.FromResult(startResult)
+			)
+		);
 
 		FileChange[] changes = [new(TestPaths.Script("test.ext"), FileChangeKind.Changed)];
 
@@ -52,11 +54,13 @@ public sealed partial class WorkspaceChangeForwarderTests
 
 		IReadOnlyList<FileChange>? replayedChanges = null;
 
-		var forwarder = new WorkspaceChangeForwarder(new WorkspaceChangeForwarderContext(
-			CanForwardAccessor: () => canForward,
-			Disposal: new ProviderLifetime(),
-			EnsureConnectionStartedAsync: _ => Task.FromResult(startResult)
-		));
+		var forwarder = new WorkspaceChangeForwarder(
+			new WorkspaceChangeForwarderContext(
+				CanForwardAccessor: () => canForward,
+				Disposal: new ProviderLifetime(),
+				EnsureConnectionStartedAsync: _ => Task.FromResult(startResult)
+			)
+		);
 
 		FileChange[] changes = [new(TestPaths.Script("test.ext"), FileChangeKind.Changed)];
 
@@ -101,11 +105,13 @@ public sealed partial class WorkspaceChangeForwarderTests
 		var allowReplayToFinish = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var dispatchObserved = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		var forwarder = new WorkspaceChangeForwarder(new WorkspaceChangeForwarderContext(
-			CanForwardAccessor: () => true,
-			Disposal: new ProviderLifetime(),
-			EnsureConnectionStartedAsync: _ => Task.FromResult(startResult)
-		));
+		var forwarder = new WorkspaceChangeForwarder(
+			new WorkspaceChangeForwarderContext(
+				CanForwardAccessor: () => true,
+				Disposal: new ProviderLifetime(),
+				EnsureConnectionStartedAsync: _ => Task.FromResult(startResult)
+			)
+		);
 
 		FileChange[] bufferedChanges = [new(TestPaths.Script("buffered.ext"), FileChangeKind.Changed)];
 		FileChange[] liveChanges = [new(TestPaths.Script("live.ext"), FileChangeKind.Created)];
@@ -138,6 +144,7 @@ public sealed partial class WorkspaceChangeForwarderTests
 			{
 				forwardedBatches.Add([.. items]);
 				dispatchObserved.TrySetResult(true);
+
 				return Task.CompletedTask;
 			},
 
@@ -146,7 +153,11 @@ public sealed partial class WorkspaceChangeForwarderTests
 
 		// The connection start completes synchronously, so the dispatch runs up to the forwarding gate before it returns its task. A dispatch that
 		// had overtaken the replay would have forwarded by then, and one that waits at the gate is the only one still incomplete.
-		Assert.IsFalse(dispatchObserved.Task.IsCompleted, "A live dispatch should not overtake an older buffered replay while the replay is still in flight.");
+		Assert.IsFalse(
+			dispatchObserved.Task.IsCompleted,
+			"A live dispatch should not overtake an older buffered replay while the replay is still in flight."
+		);
+
 		Assert.IsFalse(dispatchTask.IsCompleted, "The live dispatch should wait for the forwarding gate that the replay holds.");
 
 		allowReplayToFinish.TrySetResult(true);
@@ -165,11 +176,13 @@ public sealed partial class WorkspaceChangeForwarderTests
 		bool startResult = false;
 		IReadOnlyList<FileChange>? replayedChanges = null;
 
-		var forwarder = new WorkspaceChangeForwarder(new WorkspaceChangeForwarderContext(
-			CanForwardAccessor: () => true,
-			Disposal: new ProviderLifetime(),
-			EnsureConnectionStartedAsync: _ => Task.FromResult(startResult)
-		));
+		var forwarder = new WorkspaceChangeForwarder(
+			new WorkspaceChangeForwarderContext(
+				CanForwardAccessor: () => true,
+				Disposal: new ProviderLifetime(),
+				EnsureConnectionStartedAsync: _ => Task.FromResult(startResult)
+			)
+		);
 
 		var dispatchRecorder = new CallbackRecorder();
 
@@ -186,11 +199,7 @@ public sealed partial class WorkspaceChangeForwarderTests
 			.ConfigureAwait(false);
 
 		await forwarder
-			.DispatchAsync(
-				[new FileChange(TestPaths.Script("first.ext"), FileChangeKind.Changed)],
-				dispatchRecorder.Invoke,
-				CancellationToken.None
-			)
+			.DispatchAsync([new FileChange(TestPaths.Script("first.ext"), FileChangeKind.Changed)], dispatchRecorder.Invoke, CancellationToken.None)
 			.ConfigureAwait(false);
 
 		Assert.AreEqual(0, dispatchRecorder.InvocationCount, "Changes should be buffered while startup is unavailable.");
@@ -227,11 +236,13 @@ public sealed partial class WorkspaceChangeForwarderTests
 
 		var forwardedBatches = new List<IReadOnlyList<FileChange>>();
 
-		var forwarder = new WorkspaceChangeForwarder(new WorkspaceChangeForwarderContext(
-			CanForwardAccessor: () => true,
-			Disposal: new ProviderLifetime(),
-			EnsureConnectionStartedAsync: _ => Task.FromResult(startResult)
-		));
+		var forwarder = new WorkspaceChangeForwarder(
+			new WorkspaceChangeForwarderContext(
+				CanForwardAccessor: () => true,
+				Disposal: new ProviderLifetime(),
+				EnsureConnectionStartedAsync: _ => Task.FromResult(startResult)
+			)
+		);
 
 		// Buffer a delete through a failed dispatch; it lands in the failed-replay buffer.
 		await forwarder

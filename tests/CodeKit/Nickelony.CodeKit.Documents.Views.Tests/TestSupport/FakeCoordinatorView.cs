@@ -1,10 +1,10 @@
 using System.Collections.Concurrent;
-using Nickelony.CodeKit.Documents.Failures;
-using Nickelony.Toolkit.LocalPaths;
-using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Views.Coordination;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
 
@@ -111,8 +111,8 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 	}
 
 	/// <summary>
-	/// A document key the view reports instead of its adopted one, so tests can model a view rebound to another document instance
-	/// at the same path between capture and sweep.
+	/// A document key the view reports instead of its adopted one, so tests can model a view rebound to another document instance at the same path
+	/// between capture and sweep.
 	/// </summary>
 	public DocumentKey? DocumentKeyOverride { get; set; }
 
@@ -137,8 +137,7 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 	public bool BlockDeleteLease { get; set; }
 
 	/// <summary>
-	/// Whether the view throws while a delete lease is being entered, so tests can pin that a throwing entry is reported with the lease
-	/// failure code.
+	/// Whether the view throws while a delete lease is being entered, so tests can pin that a throwing entry is reported with the lease failure code.
 	/// </summary>
 	public bool ThrowOnDeleteLeaseEntry { get; set; }
 
@@ -152,8 +151,8 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 	public DocumentOperationFailure? DeleteLeaseFailure { get; set; }
 
 	/// <summary>
-	/// Runs when a delete lease is entered, after the coordinator captured its view set but before the store delete starts;
-	/// tests use it to attach competing views inside that window.
+	/// Runs when a delete lease is entered, after the coordinator captured its view set but before the store delete starts; tests use it to attach
+	/// competing views inside that window.
 	/// </summary>
 	public Action? OnDeleteLeaseEntered { get; set; }
 
@@ -170,14 +169,10 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 	/// </summary>
 	public bool ThrowOnStateProbe { get; set; }
 
-	/// <summary>
-	/// Whether the view throws while acknowledging an applied mutation, so tests can pin the synthesized acknowledgment failure.
-	/// </summary>
+	/// <summary>Whether the view throws while acknowledging an applied mutation, so tests can pin the synthesized acknowledgment failure.</summary>
 	public bool ThrowOnAcknowledgeApply { get; set; }
 
-	/// <summary>
-	/// Whether the view throws while acknowledging an identity change, so tests can pin the synthesized identity-update failure.
-	/// </summary>
+	/// <summary>Whether the view throws while acknowledging an identity change, so tests can pin the synthesized identity-update failure.</summary>
 	public bool ThrowOnIdentityAck { get; set; }
 
 	public int CloseCount { get; private set; }
@@ -217,6 +212,7 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 
 		AdoptSnapshot(snapshot);
 		OnAfterOpen?.Invoke();
+
 		return new DocumentViewOpenResult(OpenOutcome, OpenFailure);
 	}
 
@@ -244,6 +240,7 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 		// observes the applied content as well.
 		AdoptSnapshot(snapshot);
 		PublishRefresh();
+
 		return new DocumentViewRefreshResult(DocumentViewRefreshOutcome.Refreshed);
 	}
 
@@ -256,11 +253,7 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 		{
 			return new DocumentViewIdentityResult(
 				DocumentViewIdentityOutcome.Failed,
-
-				new DocumentOperationFailure(
-					DocumentViewOperationFailureCodes.ViewIdentityUpdateFailed,
-					"The view rejected the identity change."
-				)
+				new DocumentOperationFailure(DocumentViewOperationFailureCodes.ViewIdentityUpdateFailed, "The view rejected the identity change.")
 			);
 		}
 
@@ -275,9 +268,7 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 		if (ThrowOnDeleteLeaseEntry)
 			throw new InvalidOperationException("Lease entry failed.");
 
-		return BlockDeleteLease
-			? new(DocumentViewDeleteLeaseOutcome.Failed, DeleteLeaseFailure)
-			: new(DocumentViewDeleteLeaseOutcome.Entered);
+		return BlockDeleteLease ? new(DocumentViewDeleteLeaseOutcome.Failed, DeleteLeaseFailure) : new(DocumentViewDeleteLeaseOutcome.Entered);
 	}
 
 	public DocumentViewDeleteLeaseResult ReleaseDeleteLease()
@@ -287,9 +278,7 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 		if (ThrowOnDeleteLeaseRelease)
 			throw new InvalidOperationException("Lease release failed.");
 
-		return FailDeleteLeaseRelease
-			? new(DocumentViewDeleteLeaseOutcome.Failed, DeleteLeaseFailure)
-			: new(DocumentViewDeleteLeaseOutcome.Released);
+		return FailDeleteLeaseRelease ? new(DocumentViewDeleteLeaseOutcome.Failed, DeleteLeaseFailure) : new(DocumentViewDeleteLeaseOutcome.Released);
 	}
 
 	public DocumentViewApplyResult AcknowledgeApply(DocumentMutationResult result)

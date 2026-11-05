@@ -2,8 +2,8 @@ namespace Nickelony.CodeKit.Documents.Replacement;
 
 /// <summary>Represents the non-atomic before-and-after changes of a workspace-edit application.</summary>
 /// <remarks>
-/// The changes are captured after the fact and provide no rollback or all-target atomicity; persisting or rolling back the recorded
-/// changes is the host's responsibility.
+/// The changes are captured after the fact and provide no rollback or all-target atomicity; persisting or rolling back the recorded changes
+/// is the host's responsibility.
 /// </remarks>
 public sealed class DocumentReplacementChanges
 {

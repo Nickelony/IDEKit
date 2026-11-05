@@ -17,7 +17,7 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 [STATestClass]
 public sealed class TextEditorEditTargetTests

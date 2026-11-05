@@ -26,10 +26,7 @@ public sealed class PublicTypeBoundGuardTests
 			"The store API: its interfaces and its operations, each with a request, a result and an outcome, which a split would put in a cycle with the store interface."
 		),
 
-		(
-			"Nickelony.Lsp.Protocol",
-			"The wire model: the records of the specification, which the protocol names flat and no host imports by audience."
-		)
+		("Nickelony.Lsp.Protocol", "The wire model: the records of the specification, which the protocol names flat and no host imports by audience.")
 	);
 
 	[TestMethod]

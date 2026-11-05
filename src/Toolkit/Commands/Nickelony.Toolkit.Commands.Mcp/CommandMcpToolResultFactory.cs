@@ -13,7 +13,9 @@ internal static class CommandMcpToolResultFactory
 	/// <summary>The label of a call that names a command an agent may not run, which no <see cref="CommandRunOutcome"/> covers.</summary>
 	internal const string Refused = "Refused";
 
-	/// <summary>The label of a run whose attachment holds more bytes than the bridge sends, which no <see cref="CommandRunOutcome"/> covers.</summary>
+	/// <summary>
+	/// The label of a run whose attachment holds more bytes than the bridge sends, which no <see cref="CommandRunOutcome"/> covers.
+	/// </summary>
 	internal const string TooLarge = "TooLarge";
 
 	private static readonly JsonWriterOptions s_writerOptions = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
@@ -22,13 +24,14 @@ internal static class CommandMcpToolResultFactory
 	internal static CallToolResult CreateText(string text) => new() { Content = [new TextContentBlock { Text = text }] };
 
 	/// <summary>Creates an error result whose text is the label, a colon and the message.</summary>
-	internal static CallToolResult CreateError(string label, string message) => new() { IsError = true, Content = [new TextContentBlock { Text = $"{label}: {message}" }] };
+	internal static CallToolResult CreateError(string label, string message) =>
+		new() { IsError = true, Content = [new TextContentBlock { Text = $"{label}: {message}" }] };
 
 	/// <summary>Creates the result of the call that ran a command.</summary>
 	/// <remarks>
-	/// A completed run returns its answer as JSON followed by one content block for each attachment, unless an attachment holds more bytes than
-	/// <paramref name="maxAttachmentBytes"/>, which is an error that names the limit. Every other outcome is an error that names the outcome,
-	/// so an agent tells a missing command from an unavailable one and from arguments that do not bind.
+	/// A completed run returns its answer as JSON followed by one content block for each attachment, unless an attachment
+	/// holds more bytes than <paramref name="maxAttachmentBytes"/>, which is an error that names the limit. Every other outcome is an error
+	/// that names the outcome, so an agent tells a missing command from an unavailable one and from arguments that do not bind.
 	/// </remarks>
 	internal static CallToolResult CreateFromRun(CommandRunResult result, int? maxAttachmentBytes)
 	{
@@ -43,6 +46,7 @@ internal static class CommandMcpToolResultFactory
 				{
 					return CreateError(
 						TooLarge,
+
 						string.Create(
 							CultureInfo.InvariantCulture,
 							$"The command ran, but its attachment '{attachment.Name}' holds {attachment.Data.Length:N0} bytes and the bridge sends at most {maximum:N0} bytes for one attachment, so it sent none. Ask for less data, for example a smaller image."
@@ -71,14 +75,16 @@ internal static class CommandMcpToolResultFactory
 		return Encoding.UTF8.GetString(buffer.GetBuffer(), 0, (int)buffer.Length);
 	}
 
-	private static string HintAfter(CommandRunOutcome outcome) =>
-		outcome switch
+	private static string HintAfter(CommandRunOutcome outcome)
+	{
+		return outcome switch
 		{
 			CommandRunOutcome.NotFound => " Use list_commands to find an id.",
 			CommandRunOutcome.InvalidArguments => " Use describe_command to read the schema of the arguments.",
 			CommandRunOutcome.Failed => " The application raised this error while it ran the command, so a change to the call will not fix it.",
 			_ => string.Empty,
 		};
+	}
 
 	private static ContentBlock ToBlock(CommandAttachment attachment)
 	{
@@ -86,7 +92,7 @@ internal static class CommandMcpToolResultFactory
 
 		if (attachment.MediaType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
 		{
-			ImageContentBlock image = ImageContentBlock.FromBytes(attachment.Data, attachment.MediaType);
+			var image = ImageContentBlock.FromBytes(attachment.Data, attachment.MediaType);
 			image.Meta = meta;
 
 			return image;
@@ -94,7 +100,7 @@ internal static class CommandMcpToolResultFactory
 
 		if (attachment.MediaType.StartsWith("audio/", StringComparison.OrdinalIgnoreCase))
 		{
-			AudioContentBlock audio = AudioContentBlock.FromBytes(attachment.Data, attachment.MediaType);
+			var audio = AudioContentBlock.FromBytes(attachment.Data, attachment.MediaType);
 			audio.Meta = meta;
 
 			return audio;
@@ -102,7 +108,12 @@ internal static class CommandMcpToolResultFactory
 
 		return new EmbeddedResourceBlock
 		{
-			Resource = BlobResourceContents.FromBytes(attachment.Data, $"attachment:///{Uri.EscapeDataString(attachment.Name)}", attachment.MediaType),
+			Resource = BlobResourceContents.FromBytes(
+				attachment.Data,
+				$"attachment:///{Uri.EscapeDataString(attachment.Name)}",
+				attachment.MediaType
+			),
+
 			Meta = meta,
 		};
 	}

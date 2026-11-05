@@ -1,7 +1,7 @@
 using System.Text;
 using Nickelony.CodeKit.Documents.Failures;
-using Nickelony.Toolkit.LocalPaths;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
@@ -230,12 +230,7 @@ public sealed partial class LocalDocumentFileSystemTests
 			}
 		);
 
-		FileReplacementResult result = await WriteAsync(
-			fileSystem,
-			destinationPath,
-			content: "replacement",
-			cancellationToken: cancellation.Token
-		);
+		FileReplacementResult result = await WriteAsync(fileSystem, destinationPath, content: "replacement", cancellationToken: cancellation.Token);
 
 		Assert.AreEqual(FileReplacementOutcome.Canceled, result.Outcome);
 		Assert.AreEqual(1, calls);
@@ -613,6 +608,7 @@ public sealed partial class LocalDocumentFileSystemTests
 				calls++;
 				File.WriteAllText(targetPath, "written by another process");
 				holder = new FileStream(path: targetPath, mode: FileMode.Open, access: FileAccess.Read, share: FileShare.None);
+
 				throw new IOException("The file is in use.", SharingViolation);
 			}
 		);
@@ -823,9 +819,7 @@ public sealed partial class LocalDocumentFileSystemTests
 
 		File.WriteAllText(sourcePath, "content");
 
-		LocalDocumentFileSystem fileSystem = CreateFileSystem(
-			pathComparison: LocalPathComparisonPolicy.CaseInsensitive
-		);
+		LocalDocumentFileSystem fileSystem = CreateFileSystem(pathComparison: LocalPathComparisonPolicy.CaseInsensitive);
 
 		FileStamp expectedSourceStamp = await fileSystem.CaptureStampAsync(sourcePath, CancellationToken.None);
 		FileMoveResult result;

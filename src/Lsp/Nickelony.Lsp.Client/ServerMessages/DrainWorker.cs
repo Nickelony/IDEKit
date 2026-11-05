@@ -4,7 +4,8 @@ namespace Nickelony.Lsp.Client;
 
 /// <summary>Runs a drain pass on a background loop each time it is signaled, and counts the passes in flight.</summary>
 /// <remarks>
-/// A bounded wake signal of capacity one collapses a burst of signals into one pass, and it drops a write that finds it full instead of failing the write.
+/// A bounded
+/// wake signal of capacity one collapses a burst of signals into one pass, and it drops a write that finds it full instead of failing the write.
 /// The loop ends when the signal completes or the lifetime is canceled, and a pass that is already running finishes. The delivery model lives
 /// in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/LanguageServerInternals.md">language-server internals guide</see>.
 /// </remarks>
@@ -61,9 +62,7 @@ internal sealed class DrainWorker
 
 				try
 				{
-					while (reader.TryRead(out _))
-					{ }
-
+					while (reader.TryRead(out _)) { }
 					_drain();
 				}
 				finally

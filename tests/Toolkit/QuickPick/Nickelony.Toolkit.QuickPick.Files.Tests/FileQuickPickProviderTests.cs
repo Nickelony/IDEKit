@@ -1,5 +1,5 @@
-using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.FileWatching;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.QuickPick;
 
 namespace Nickelony.Toolkit.QuickPick.Files.Tests;
@@ -106,6 +106,7 @@ public sealed class FileQuickPickProviderTests
 		host.Write("readme.md");
 
 		using FileQuickPickProvider provider = host.CreateProvider();
+
 		IReadOnlyList<QuickPickItem> items = await ItemsAsync(provider);
 		QuickPickItem util = items.Single(item => item.Label == "util.lua");
 
@@ -202,10 +203,7 @@ public sealed class FileQuickPickProviderTests
 			options: new FileQuickPickOptions { UnsavedText = "ungespeichert" }
 		);
 
-		using FileQuickPickProvider hidden = host.CreateProvider(
-			listOpenTabs: () => tabs,
-			options: new FileQuickPickOptions { UnsavedText = null }
-		);
+		using FileQuickPickProvider hidden = host.CreateProvider(listOpenTabs: () => tabs, options: new FileQuickPickOptions { UnsavedText = null });
 
 		Assert.AreEqual("ungespeichert", (await ItemsAsync(localized)).Single().TrailingText);
 
@@ -229,10 +227,7 @@ public sealed class FileQuickPickProviderTests
 			options: new FileQuickPickOptions { UnsavedText = "ungespeichert" }
 		);
 
-		using FileQuickPickProvider hidden = host.CreateProvider(
-			listOpenTabs: () => tabs,
-			options: new FileQuickPickOptions { UnsavedText = null }
-		);
+		using FileQuickPickProvider hidden = host.CreateProvider(listOpenTabs: () => tabs, options: new FileQuickPickOptions { UnsavedText = null });
 
 		QuickPickItem shown = (await ItemsAsync(localized)).Single(item => item.Key == "untitled-1");
 		QuickPickItem plain = (await ItemsAsync(hidden)).Single(item => item.Key == "untitled-1");
@@ -292,9 +287,7 @@ public sealed class FileQuickPickProviderTests
 
 		host.Write("other.txt");
 
-		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () =>
-			[new OpenTabDescriptor("both.txt", path, true)]
-		);
+		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () => [new OpenTabDescriptor("both.txt", path, true)]);
 
 		IReadOnlyList<QuickPickItem> items = await ItemsAsync(provider, recentKeys: [path]);
 
@@ -481,6 +474,7 @@ public sealed class FileQuickPickProviderTests
 			{
 				opened = request;
 				seen = token;
+
 				return Task.CompletedTask;
 			}
 		);
@@ -621,9 +615,7 @@ public sealed class FileQuickPickProviderTests
 
 		host.Write("alpha.cs");
 
-		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () =>
-			[new OpenTabDescriptor("my_alpha_helper.cs", open, true)]
-		);
+		using FileQuickPickProvider provider = host.CreateProvider(listOpenTabs: () => [new OpenTabDescriptor("my_alpha_helper.cs", open, true)]);
 
 		using var controller = new QuickPickTestHost(provider);
 

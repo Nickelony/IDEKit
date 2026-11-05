@@ -53,7 +53,9 @@ public sealed record LanguageServerFeatureProviderCapabilities
 
 	/// <summary>Determines whether the other snapshot advertises the same features and the same trigger characters in the same order.</summary>
 	/// <param name="other">The snapshot to compare with.</param>
-	/// <returns><see langword="true"/> when every flag is equal and each list holds equal strings in the same order; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when every flag is equal and each list holds equal strings in the same order; otherwise, <see langword="false"/>.
+	/// </returns>
 	public bool Equals(LanguageServerFeatureProviderCapabilities? other)
 	{
 		if (other is null)

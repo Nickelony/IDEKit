@@ -1,8 +1,8 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
-using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
@@ -198,7 +198,8 @@ public sealed class LanguageServerFeatureProviderTests
 				.ForConditionAsync(
 					() =>
 						logger.Logs.Any(static entry =>
-							entry.StartsWith("Debug|", StringComparison.Ordinal) && entry.Contains("skipped a document change", StringComparison.Ordinal)
+							entry.StartsWith("Debug|", StringComparison.Ordinal)
+							&& entry.Contains("skipped a document change", StringComparison.Ordinal)
 						),
 
 					TestPolling.DefaultTimeout
@@ -489,6 +490,7 @@ public sealed class LanguageServerFeatureProviderTests
 	{
 		using var client = new FakeLanguageServerClient { IsReady = false };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
+
 		var updates = new List<(string FilePath, int DiagnosticCount)>();
 
 		provider.DiagnosticsUpdated += (_, eventArgs) => updates.Add((eventArgs.DocumentId, eventArgs.Diagnostics.Count));
@@ -630,8 +632,9 @@ public sealed class LanguageServerFeatureProviderTests
 				.ConfigureAwait(false);
 
 			Func<FileChangeBatch, CancellationToken, Task> dispatch =
-				watchers.CreationsFor(workspaceRoot).LastOrDefault()?.DispatchAsync
-				?? throw new AssertFailedException("Expected the framework to create and start a workspace file watcher during startup.");
+				watchers.CreationsFor(workspaceRoot) is [.., var creation]
+					? creation.DispatchAsync
+					: throw new AssertFailedException("Expected the framework to create and start a workspace file watcher during startup.");
 
 			string scriptFilePath = Path.Combine(workspaceRoot, "script.test");
 			string configurationFilePath = Path.Combine(workspaceRoot, ".testconfig");

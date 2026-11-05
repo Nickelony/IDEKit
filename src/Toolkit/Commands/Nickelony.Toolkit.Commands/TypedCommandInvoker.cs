@@ -2,7 +2,8 @@ using System.Text.Json;
 
 namespace Nickelony.Toolkit.Commands;
 
-internal sealed class TypedCommandInvoker<TArguments, TResult>(Func<TArguments, CommandContext, CancellationToken, Task<TResult>> handler) : CommandInvoker
+internal sealed class TypedCommandInvoker<TArguments, TResult>(Func<TArguments, CommandContext, CancellationToken, Task<TResult>> handler)
+	: CommandInvoker
 {
 	// The schema is generated on first use, so registering a catalog of hundreds of commands pays for none of it.
 	private readonly Lazy<JsonElement> _schema = new(static () => CommandJson.CreateSchema(typeof(TArguments)));

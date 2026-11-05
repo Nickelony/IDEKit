@@ -1,8 +1,8 @@
 using System.Collections.Concurrent;
-using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Views.Coordination;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
@@ -12,18 +12,19 @@ public sealed partial class DocumentTextViewBaseTests
 {
 	private const string DocumentId = "view-test.lua";
 
-	private static readonly DocumentOpenOptions s_openOptions = new() { NoBomEncodings = [TextEncoding.Utf8], NewFileFormat = TestSnapshots.FileFormat };
+	private static readonly DocumentOpenOptions s_openOptions = new()
+	{
+		NoBomEncodings = [TextEncoding.Utf8],
+		NewFileFormat = TestSnapshots.FileFormat,
+	};
 
 	public required TestContext TestContext { get; set; }
 
 	private static DocumentSnapshot Snapshot(string text, long version = 0, DocumentKey? key = null) =>
 		TestSnapshots.Create(DocumentId, content: text, version, documentKey: key);
 
-	private static DocumentMutationResult Mutation(
-		DocumentMutationOutcome outcome,
-		DocumentSnapshot requested,
-		DocumentSnapshot? current
-	) => new(outcome, requested.Identity, current);
+	private static DocumentMutationResult Mutation(DocumentMutationOutcome outcome, DocumentSnapshot requested, DocumentSnapshot? current) =>
+		new(outcome, requested.Identity, current);
 
 	private static DocumentMutationResult Acknowledgment(
 		DocumentReplaceRequest request,
@@ -35,6 +36,7 @@ public sealed partial class DocumentTextViewBaseTests
 	{
 		List<DocumentReplaceRequest> published = [];
 		view.ApplyRequested += (_, e) => published.Add(e.Request);
+
 		return published;
 	}
 
@@ -113,9 +115,7 @@ public sealed partial class DocumentTextViewBaseTests
 
 		DocumentSnapshot current = Snapshot("print(disk)", version: 3, key: opened.DocumentKey);
 
-		DocumentViewApplyResult acknowledged = view.AcknowledgeApply(
-			Acknowledgment(published[0], DocumentMutationOutcome.StaleDocument, current)
-		);
+		DocumentViewApplyResult acknowledged = view.AcknowledgeApply(Acknowledgment(published[0], DocumentMutationOutcome.StaleDocument, current));
 
 		// The view acknowledged the newer snapshot, so the coordinator records no failure, and the conflict blocks by its state.
 		Assert.AreEqual(DocumentViewApplyOutcome.Applied, acknowledged.Outcome);
@@ -193,12 +193,7 @@ public sealed partial class DocumentTextViewBaseTests
 		view.Open(opened);
 		view.Type("print(typed)");
 
-		DocumentSnapshot renamed = TestSnapshots.Create(
-			documentId: "renamed.lua",
-			content: "print(1)",
-			version: 1,
-			documentKey: opened.DocumentKey
-		);
+		DocumentSnapshot renamed = TestSnapshots.Create(documentId: "renamed.lua", content: "print(1)", version: 1, documentKey: opened.DocumentKey);
 
 		var change = new DocumentViewIdentityChange(opened.DocumentKey, opened.DocumentId, renamed);
 
@@ -247,15 +242,7 @@ public sealed partial class DocumentTextViewBaseTests
 		view.PublishPendingEdits();
 
 		view.AcknowledgeApply(
-			Acknowledgment(
-				published[0],
-				DocumentMutationOutcome.Changed,
-
-				Snapshot("print(4)", 1, opened.DocumentKey) with
-				{
-					IsDirty = true,
-				}
-			)
+			Acknowledgment(published[0], DocumentMutationOutcome.Changed, Snapshot("print(4)", 1, opened.DocumentKey) with { IsDirty = true })
 		);
 
 		Assert.IsFalse(view.HasPendingEdits);
@@ -271,6 +258,7 @@ public sealed partial class DocumentTextViewBaseTests
 	public async Task Commit_ThroughTheCoordinator_ClearsTheDirtyStateOfEveryCurrentView()
 	{
 		await using var host = new CoordinatorTestHost();
+
 		var editing = new TestTextView("editing");
 		var other = new TestTextView("other");
 
@@ -299,6 +287,7 @@ public sealed partial class DocumentTextViewBaseTests
 	public async Task ResolveExternalConflictWithLogical_ThroughTheCoordinator_ClearsTheDirtyStateOfEveryCurrentView()
 	{
 		await using var host = new CoordinatorTestHost();
+
 		var editing = new TestTextView("editing");
 		var other = new TestTextView("other");
 
@@ -318,16 +307,15 @@ public sealed partial class DocumentTextViewBaseTests
 
 		Assert.AreEqual(DocumentReloadOutcome.ExternalFileConflict, conflict.StoreResult?.Outcome);
 
-		DocumentViewCoordinatorDocumentResult<DocumentConflictResolutionResult> resolved =
-			await host.Coordinator.ResolveExternalConflictAsync(
-				new DocumentConflictResolutionRequest(
-					dirty.Identity,
-					conflict.StoreResult!.ObservedOnDiskStamp!.Value,
-					DocumentConflictResolutionMode.ResolveWithLogical
-				),
+		DocumentViewCoordinatorDocumentResult<DocumentConflictResolutionResult> resolved = await host.Coordinator.ResolveExternalConflictAsync(
+			new DocumentConflictResolutionRequest(
+				dirty.Identity,
+				conflict.StoreResult!.ObservedOnDiskStamp!.Value,
+				DocumentConflictResolutionMode.ResolveWithLogical
+			),
 
-				TestContext.CancellationToken
-			);
+			TestContext.CancellationToken
+		);
 
 		Assert.AreEqual(DocumentConflictResolutionOutcome.ResolvedWithLogical, resolved.StoreResult?.Outcome);
 		Assert.IsFalse(editing.IsDirty);
@@ -347,9 +335,7 @@ public sealed partial class DocumentTextViewBaseTests
 		DocumentViewRefreshResult refreshed = view.Refresh(later);
 		DocumentViewApplyResult acknowledged = view.AcknowledgeApply(Mutation(DocumentMutationOutcome.Changed, opened, later));
 
-		DocumentViewIdentityResult identity = view.AcknowledgeIdentity(
-			new DocumentViewIdentityChange(opened.DocumentKey, opened.DocumentId, later)
-		);
+		DocumentViewIdentityResult identity = view.AcknowledgeIdentity(new DocumentViewIdentityChange(opened.DocumentKey, opened.DocumentId, later));
 
 		Assert.AreEqual(DocumentViewRefreshOutcome.Failed, refreshed.Outcome);
 		Assert.AreEqual(DocumentViewOperationFailureCodes.ViewRefreshFailed, refreshed.Failure?.Code);
@@ -387,10 +373,7 @@ public sealed partial class DocumentTextViewBaseTests
 
 		Assert.AreEqual(DocumentViewRefreshOutcome.Failed, view.Refresh(later).Outcome);
 
-		Assert.AreEqual(
-			DocumentViewApplyOutcome.Failed,
-			view.AcknowledgeApply(Mutation(DocumentMutationOutcome.Changed, opened, later)).Outcome
-		);
+		Assert.AreEqual(DocumentViewApplyOutcome.Failed, view.AcknowledgeApply(Mutation(DocumentMutationOutcome.Changed, opened, later)).Outcome);
 
 		Assert.AreEqual(
 			DocumentViewIdentityOutcome.Failed,
@@ -561,6 +544,7 @@ public sealed partial class DocumentTextViewBaseTests
 			_queue = queue;
 			DirectoryPath = _directory.Path;
 			DocumentPath = Path.Combine(DirectoryPath, "document.txt");
+
 			File.WriteAllText(DocumentPath, "initial");
 			Store = new DocumentStore(new LocalDocumentFileSystem());
 

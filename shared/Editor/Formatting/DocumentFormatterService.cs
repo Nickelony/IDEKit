@@ -1,6 +1,6 @@
-using Nickelony.CodeKit.Text.Editing;
 using Nickelony.CodeKit.Editor.Formatting;
 using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Editing;
 #if AVALONIAEDIT
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;

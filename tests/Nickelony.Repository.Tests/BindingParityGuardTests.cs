@@ -126,19 +126,9 @@ public sealed class BindingParityGuardTests
 		),
 
 		("Editor: Wpf only: LineStatus.LineStatusIconMarginBase.HitTestCore", "A WPF margin hit-tests through HitTestCore."),
-
-		(
-			"Editor: Wpf only: LineStatus.LineStatusIconMarginBase.OnMouseLeftButtonDown",
-			"A WPF margin takes a click through OnMouseLeftButtonDown."
-		),
-
+		("Editor: Wpf only: LineStatus.LineStatusIconMarginBase.OnMouseLeftButtonDown", "A WPF margin takes a click through OnMouseLeftButtonDown."),
 		("Editor: Wpf only: LineStatus.LineStatusMarginBase.OnRender", "A WPF margin draws through OnRender."),
-
-		(
-			"Editor: Avalonia only: LineStatus.LineStatusIconMarginBase.OnPointerPressed",
-			"An Avalonia margin takes a click through OnPointerPressed."
-		),
-
+		("Editor: Avalonia only: LineStatus.LineStatusIconMarginBase.OnPointerPressed", "An Avalonia margin takes a click through OnPointerPressed."),
 		("Editor: Avalonia only: LineStatus.LineStatusIconMarginBase.Render", "An Avalonia margin draws through Render."),
 		("Editor: Avalonia only: LineStatus.LineStatusMarginBase.Render", "An Avalonia margin draws through Render.")
 	);
@@ -178,8 +168,8 @@ public sealed class BindingParityGuardTests
 	}
 
 	/// <summary>
-	/// Reads the declared API of a package and reduces each line to its member path below the package namespace, with the Avalonia package
-	/// namespace mapped to the WPF one.
+	/// Reads the declared API of a package and reduces each line to its member path below the package namespace, with the Avalonia package namespace
+	/// mapped to the WPF one.
 	/// </summary>
 	private static HashSet<string> ApiNames(string package, string wpfPackage, string avaloniaPackage)
 	{
@@ -199,7 +189,8 @@ public sealed class BindingParityGuardTests
 				if (name is not null)
 				{
 					names.Add(
-						name.Replace(avaloniaPackage, wpfPackage, StringComparison.Ordinal).Replace(wpfPackage + ".", string.Empty, StringComparison.Ordinal)
+						name.Replace(avaloniaPackage, wpfPackage, StringComparison.Ordinal)
+							.Replace(wpfPackage + ".", string.Empty, StringComparison.Ordinal)
 					);
 				}
 			}

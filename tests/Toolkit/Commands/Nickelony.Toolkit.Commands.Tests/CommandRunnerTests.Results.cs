@@ -26,13 +26,14 @@ public sealed partial class CommandRunnerTests
 
 		CommandRunner runner = CreateRunner(
 			null,
+
 			CommandDescriptor.CreateWithoutResult(
 				"window.show",
 				CommandKind.Interactive,
+
 				(_, _) =>
 				{
 					runs++;
-
 					return Task.CompletedTask;
 				}
 			)
@@ -50,6 +51,7 @@ public sealed partial class CommandRunnerTests
 	{
 		CommandRunner runner = CreateRunner(
 			null,
+
 			CommandDescriptor.Create<StatusAnswer>(
 				"view.status",
 				CommandKind.Query,
@@ -100,13 +102,14 @@ public sealed partial class CommandRunnerTests
 
 		CommandRunner runner = CreateRunner(
 			null,
+
 			CommandDescriptor.Create<int>(
 				"view.capture",
 				CommandKind.Query,
+
 				(context, _) =>
 				{
 					context.Attach("viewport.png", "image/png", image);
-
 					return Task.FromResult(image.Length);
 				}
 			)
@@ -126,13 +129,14 @@ public sealed partial class CommandRunnerTests
 	{
 		CommandRunner runner = CreateRunner(
 			null,
+
 			CommandDescriptor.Create<int>(
 				"view.capture",
 				CommandKind.Query,
+
 				(context, _) =>
 				{
 					context.Attach("viewport.png", "image/png", new byte[] { 1 });
-
 					throw new InvalidOperationException("The viewport is gone.");
 				}
 			)

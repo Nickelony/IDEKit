@@ -11,9 +11,14 @@ public sealed class LanguageServerFeatureProviderRefreshDeliveryTests
 
 	private static readonly string[] s_filePaths = [TestPaths.Script("a.test"), TestPaths.Script("b.test"), TestPaths.Script("c.test")];
 
-	private static JsonElement TokenAt(int offset) => JsonSerializer.SerializeToElement(new { data = new[] { 0, offset, 3, 0, 0 }, resultId = $"tokens-{offset}" });
+	private static JsonElement TokenAt(int offset) =>
+		JsonSerializer.SerializeToElement(new { data = new[] { 0, offset, 3, 0, 0 }, resultId = $"tokens-{offset}" });
 
-	private async Task<(FakeStatefulLanguageServerClient Client, LanguageServerFeatureProvider Provider, FakeCoalescingSignalDelivery Delivery)> OpenDocumentsAsync()
+	private static async Task<(
+		FakeStatefulLanguageServerClient Client,
+		LanguageServerFeatureProvider Provider,
+		FakeCoalescingSignalDelivery Delivery
+	)> OpenDocumentsAsync()
 	{
 		var client = new FakeStatefulLanguageServerClient { SupportsSemanticTokensFull = true, SemanticTokenTypes = ["variable"] };
 		LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);

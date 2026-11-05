@@ -72,9 +72,9 @@ public static partial class TextEditorNavigationExtensions
 	/// <see langword="true"/> when the point lies in the text view and maps to a document position; otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <remarks>
-	/// A point over a margin, a scroll bar or outside the editor is ignored, and so is any point when the text view is not part of the
-	/// editor's visual tree. Both pointer overloads of <see cref="TextEditorNavigationExtensions"/> apply this rule, so a press on a
-	/// margin never moves the caret in either binding.
+	/// A point over a margin, a scroll bar or outside the editor is ignored, and so is any point when the text view is not part
+	/// of the editor's visual tree. Both pointer overloads of <see cref="TextEditorNavigationExtensions"/> apply this rule, so a press on a margin
+	/// never moves the caret in either binding.
 	/// </remarks>
 	internal static bool TryMoveCaretToPointInTextView(TextEditor textEditor, Point point)
 	{

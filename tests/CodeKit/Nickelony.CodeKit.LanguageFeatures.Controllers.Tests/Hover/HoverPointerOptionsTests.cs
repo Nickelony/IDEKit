@@ -26,8 +26,11 @@ public sealed class HoverPointerOptionsTests
 	[TestMethod]
 	public void RestDelay_Negative_NamesTheProperty()
 	{
-		ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(
-			() => HoverPointerOptions.Default with { RestDelay = TimeSpan.FromMilliseconds(-1) }
+		ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			HoverPointerOptions.Default with
+			{
+				RestDelay = TimeSpan.FromMilliseconds(-1),
+			}
 		);
 
 		Assert.AreEqual(nameof(HoverPointerOptions.RestDelay), exception.ParamName);

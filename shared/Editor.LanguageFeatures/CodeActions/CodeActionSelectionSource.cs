@@ -1,6 +1,6 @@
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
+using Nickelony.CodeKit.Text;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
@@ -41,6 +41,7 @@ internal sealed class CodeActionSelectionSource : ICodeActionSelectionSource
 		textArea.Caret.PositionChanged += HandleContextChanged;
 		textArea.SelectionChanged += HandleContextChanged;
 		textArea.DocumentChanged += HandleDocumentChanged;
+
 		AttachDocument(textArea.Document);
 	}
 
@@ -89,6 +90,7 @@ internal sealed class CodeActionSelectionSource : ICodeActionSelectionSource
 		_textArea.Caret.PositionChanged -= HandleContextChanged;
 		_textArea.SelectionChanged -= HandleContextChanged;
 		_textArea.DocumentChanged -= HandleDocumentChanged;
+
 		AttachDocument(null);
 	}
 

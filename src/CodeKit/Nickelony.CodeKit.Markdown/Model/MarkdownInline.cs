@@ -58,8 +58,8 @@ public sealed record MarkdownTaskCheckbox(bool IsChecked) : MarkdownInline;
 
 /// <summary>A reference to a footnote, written <c>[^label]</c> in the source.</summary>
 /// <param name="Number">
-/// The footnote's number, counted in the order the references appear in the document, so it is also the number of the footnote's item in the
-/// list that closes the document.
+/// The footnote's number, counted in the order the references appear in the document, so it is also the number of the footnote's item in the list
+/// that closes the document.
 /// </param>
 /// <remarks>
 /// A reference is display text and not a link: it does not move the view to its footnote.

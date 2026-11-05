@@ -1,5 +1,5 @@
-using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
 
 namespace Nickelony.CodeKit.Documents.Tests;
@@ -23,8 +23,7 @@ public sealed class DocumentPersisterTests
 		LogicalDocument document = host.AddDocument("doc", s_stampA);
 		host.Edit(document, "changed");
 
-		host.FileSystem.OnWrite = (_, _, _, _) =>
-			Task.FromResult(new FileReplacementResult(FileReplacementOutcome.Replaced, s_stampB));
+		host.FileSystem.OnWrite = (_, _, _, _) => Task.FromResult(new FileReplacementResult(FileReplacementOutcome.Replaced, s_stampB));
 
 		DocumentCommitResult result = await host
 			.Persister.CommitAsync(CommitOf(document, s_stampA), forceWrite: false, TestContext.CancellationToken)
@@ -72,8 +71,7 @@ public sealed class DocumentPersisterTests
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument("doc", s_stampA);
 
-		host.FileSystem.OnWrite = (_, _, _, _) =>
-			Task.FromResult(new FileReplacementResult(FileReplacementOutcome.Replaced, s_stampB));
+		host.FileSystem.OnWrite = (_, _, _, _) => Task.FromResult(new FileReplacementResult(FileReplacementOutcome.Replaced, s_stampB));
 
 		DocumentCommitResult result = await host
 			.Persister.CommitAsync(CommitOf(document, s_stampA), forceWrite: true, TestContext.CancellationToken)
@@ -153,8 +151,7 @@ public sealed class DocumentPersisterTests
 		LogicalDocument document = host.AddDocument("doc", s_stampA);
 		host.Edit(document, "changed");
 
-		host.FileSystem.OnWrite = (_, _, _, _) =>
-			Task.FromResult(new FileReplacementResult(FileReplacementOutcome.Replaced, s_stampB));
+		host.FileSystem.OnWrite = (_, _, _, _) => Task.FromResult(new FileReplacementResult(FileReplacementOutcome.Replaced, s_stampB));
 
 		var request = new DocumentConflictResolutionRequest(
 			StoreCollaboratorsTestHost.IdentityOf(document),

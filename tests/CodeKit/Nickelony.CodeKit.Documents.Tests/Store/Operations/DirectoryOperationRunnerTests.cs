@@ -1,7 +1,7 @@
-using Nickelony.CodeKit.Documents.Failures;
-using Nickelony.Toolkit.LocalPaths;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
@@ -494,11 +494,7 @@ public sealed class DirectoryOperationRunnerTests
 		Assert.DoesNotContain("MoveDirectory", string.Join(' ', fixture.FileSystem.Calls));
 
 		fixture.Locked(tracker =>
-			tracker.CompleteOpenReservation(
-				PathOf("src", "new.txt"),
-				open,
-				new DocumentOpenResult(DocumentOpenOutcome.Canceled, null)
-			)
+			tracker.CompleteOpenReservation(PathOf("src", "new.txt"), open, new DocumentOpenResult(DocumentOpenOutcome.Canceled, null))
 		);
 
 		DocumentDirectoryRenameResult result = await rename.WaitAsync(TestContext.CancellationToken).ConfigureAwait(false);
@@ -742,11 +738,7 @@ public sealed class DirectoryOperationRunnerTests
 		fixture.Stop();
 
 		fixture.Locked(tracker =>
-			tracker.CompleteOpenReservation(
-				PathOf("src", "new.txt"),
-				open,
-				new DocumentOpenResult(DocumentOpenOutcome.Canceled, null)
-			)
+			tracker.CompleteOpenReservation(PathOf("src", "new.txt"), open, new DocumentOpenResult(DocumentOpenOutcome.Canceled, null))
 		);
 
 		DocumentDirectoryRenameResult result = await rename.WaitAsync(TestContext.CancellationToken).ConfigureAwait(false);
@@ -1192,11 +1184,7 @@ public sealed class DirectoryOperationRunnerTests
 		fixture.Stop();
 
 		fixture.Locked(tracker =>
-			tracker.CompleteOpenReservation(
-				PathOf("src", "new.txt"),
-				open,
-				new DocumentOpenResult(DocumentOpenOutcome.Canceled, null)
-			)
+			tracker.CompleteOpenReservation(PathOf("src", "new.txt"), open, new DocumentOpenResult(DocumentOpenOutcome.Canceled, null))
 		);
 
 		DocumentDirectoryDeleteResult result = await delete.WaitAsync(TestContext.CancellationToken).ConfigureAwait(false);

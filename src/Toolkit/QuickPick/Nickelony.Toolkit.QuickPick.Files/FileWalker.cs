@@ -5,11 +5,11 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 
 /// <summary>Enumerates the files below a folder of a root folder, skipping the folders and files that the filter excludes.</summary>
 /// <remarks>
-/// The walk includes hidden and system files, and skips reparse points (symbolic links and junctions), so it cannot leave the root or loop.
-/// A folder that cannot be read, or that vanishes while the walk runs, contributes no files and does not stop the walk. Each folder is read whole
-/// before its files are returned, and its subfolders are walked afterwards, so the files of one folder come out together.
-/// The comparison of the filter decides whether an entry lies below the root, so the walk agrees with the list that asked for it. An entry
-/// that does not lie below the root is skipped, because the filter cannot place it and the root bounds the list.
+/// The walk includes hidden and system files, and skips reparse points (symbolic links and junctions),
+/// so it cannot leave the root or loop. A folder that cannot be read, or that vanishes while the walk runs, contributes no files
+/// and does not stop the walk. Each folder is read whole before its files are returned, and its subfolders are walked afterwards, so the files
+/// of one folder come out together. The comparison of the filter decides whether an entry lies below the root, so the walk agrees with the list
+/// that asked for it. An entry that does not lie below the root is skipped, because the filter cannot place it and the root bounds the list.
 /// </remarks>
 internal static class FileWalker
 {
@@ -38,8 +38,17 @@ internal static class FileWalker
 
 			foreach ((string path, string name, bool isDirectory) in ReadEntries(folders.Pop()))
 			{
-				if (!LocalPath.TryGetRelativePathWithSlashes(path, root, filter.PathComparison, out string relativePath))
+				if (
+					!LocalPath.TryGetRelativePathWithSlashes(
+						normalizedPath: path,
+						normalizedDirectory: root,
+						comparison: filter.PathComparison,
+						out string relativePath
+					)
+				)
+				{
 					continue;
+				}
 
 				if (filter.Excludes(name, relativePath))
 					continue;

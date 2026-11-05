@@ -2,9 +2,7 @@ using System.Runtime.CompilerServices;
 
 namespace Nickelony.Toolkit.LocalPaths;
 
-/// <summary>
-/// The local-path identity rules: the platform's case default and the normalization of a path and of a root list.
-/// </summary>
+/// <summary>The local-path identity rules: the platform's case default and the normalization of a path and of a root list.</summary>
 /// <remarks>
 /// A path is normalized for identity, so it must be fully qualified: resolving a relative path against the process's current directory would bind
 /// the path's identity to ambient process state.
@@ -42,9 +40,9 @@ internal static class LocalPathRules
 	/// are two paths.
 	/// </para>
 	/// <para>
-	/// On Windows a colon after the volume identifier names an alternate data stream, and a path that the operating system resolves into the
-	/// device namespace (<c>\\.\NUL</c>) names a device, so neither is a file path. The rule asks the operating system and keeps no list of device
-	/// names: a name that this Windows version treats as an ordinary file name, such as <c>CON</c> on a recent version, normalizes like any other.
+	/// On Windows a colon after the volume identifier names an alternate data stream, and a path that the operating system resolves into the device
+	/// namespace (<c>\\.\NUL</c>) names a device, so neither is a file path. The rule asks the operating system and keeps no list of device names:
+	/// a name that this Windows version treats as an ordinary file name, such as <c>CON</c> on a recent version, normalizes like any other.
 	/// </para>
 	/// </remarks>
 	internal static string Normalize(string path, [CallerArgumentExpression(nameof(path))] string? paramName = null)

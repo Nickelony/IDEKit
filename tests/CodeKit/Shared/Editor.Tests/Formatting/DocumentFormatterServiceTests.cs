@@ -6,8 +6,8 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Formatting;
-using Nickelony.CodeKit.Text.Editing;
 using Nickelony.CodeKit.Editor.Formatting;
+using Nickelony.CodeKit.Text.Editing;
 using static Nickelony.CodeKit.Editor.Avalonia.Tests.EditingTestHelpers;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
@@ -18,15 +18,15 @@ using System.Windows.Threading;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
+using Nickelony.CodeKit.Editor.Formatting;
 using Nickelony.CodeKit.Editor.Wpf.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Formatting;
 using Nickelony.CodeKit.Text.Editing;
-using Nickelony.CodeKit.Editor.Formatting;
 using static Nickelony.CodeKit.Editor.Wpf.Tests.EditingTestHelpers;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 [STATestClass]
 #if !AVALONIAEDIT

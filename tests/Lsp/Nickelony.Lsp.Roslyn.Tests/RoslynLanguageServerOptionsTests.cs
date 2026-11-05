@@ -46,10 +46,7 @@ public sealed class RoslynLanguageServerOptionsTests
 	[TestMethod]
 	public void Options_CompareByValue()
 	{
-		Assert.AreEqual(
-			new RoslynLanguageServerOptions { MaxAutoLoadProjects = 10 },
-			new RoslynLanguageServerOptions { MaxAutoLoadProjects = 10 }
-		);
+		Assert.AreEqual(new RoslynLanguageServerOptions { MaxAutoLoadProjects = 10 }, new RoslynLanguageServerOptions { MaxAutoLoadProjects = 10 });
 
 		Assert.AreNotEqual(
 			new RoslynLanguageServerOptions { MaxAutoLoadProjects = 10 },

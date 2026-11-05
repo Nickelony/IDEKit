@@ -25,7 +25,11 @@ public sealed class KeyDisplayTextFormatterTests
 			{
 				var stroke = new KeyStroke(key, (KeyModifiers)modifierBits);
 
-				Assert.AreEqual(KeyDisplayTextFormatter.Default.GetDisplayText(stroke), stroke.ToString(), $"{key} with modifier bits {modifierBits}");
+				Assert.AreEqual(
+					KeyDisplayTextFormatter.Default.GetDisplayText(stroke),
+					stroke.ToString(),
+					$"{key} with modifier bits {modifierBits}"
+				);
 			}
 		}
 	}

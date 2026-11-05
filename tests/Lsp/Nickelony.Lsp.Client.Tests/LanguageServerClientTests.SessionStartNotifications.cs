@@ -215,6 +215,7 @@ public sealed partial class LanguageServerClientTests
 	public async Task EnsureStartedAsync_WhenTheStartIsCanceledWhileTheFactoryRuns_EndsTheStartWithoutAWarning()
 	{
 		List<ScriptedStartupAttempt> attempts = [];
+
 		using var logger = new RecordingLogger(LogLevel.Debug);
 		using var startCancellation = new CancellationTokenSource();
 

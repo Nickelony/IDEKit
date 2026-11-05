@@ -86,6 +86,7 @@ public sealed partial class LatestRequestGateTests
 			{
 				runStarted.SetResult();
 				await release.Task.ConfigureAwait(true);
+
 				return state;
 			},
 

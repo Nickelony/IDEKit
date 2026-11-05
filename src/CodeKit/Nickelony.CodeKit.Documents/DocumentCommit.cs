@@ -46,8 +46,8 @@ public enum DocumentCommitOutcome
 /// <param name="ObservedOnDiskStamp">
 /// The stamp that closes the operation. After a successful write it is the resulting on-disk stamp,
 /// reported by the replacement or re-captured when the file system does not report one; a completed replacement whose stamp
-/// cannot be established reports <see cref="DocumentCommitOutcome.ReplacementStateUnknown"/>. Otherwise, it is the stamp observed
-/// when a conflict or failure was detected, and <see langword="null"/> when none was observed.
+/// cannot be established reports <see cref="DocumentCommitOutcome.ReplacementStateUnknown"/>. Otherwise, it is the stamp observed when a conflict
+/// or failure was detected, and <see langword="null"/> when none was observed.
 /// </param>
 /// <param name="Failure">Explains a failed operation, when one occurred.</param>
 public sealed record DocumentCommitResult(

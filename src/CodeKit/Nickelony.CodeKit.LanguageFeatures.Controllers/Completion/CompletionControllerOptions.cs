@@ -4,9 +4,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 
 /// <summary>Stores the request timing, the trigger policy and the reaction to an empty answer used by a <see cref="CompletionController"/>.</summary>
 /// <remarks>
-/// Start from <see cref="Default"/> and override only the options needed with a <c>with</c> expression; each option validates
-/// itself when assigned, so an invalid value fails at the offending expression rather than at controller construction. The record carries
-/// request behavior only: the presenter that shows the window reads the window geometry (<see cref="CompletionWindowOptions"/>,
+/// Start from <see cref="Default"/> and override only the options needed with a <c>with</c> expression;
+/// each option validates itself when assigned, so an invalid value fails at the offending expression rather than at controller construction.
+/// The record carries request behavior only: the presenter that shows the window reads the window geometry (<see cref="CompletionWindowOptions"/>,
 /// which sits beside this record), the tooltip delay and the commit-character setting, and an editor binding carries
 /// them in its presentation options.
 /// </remarks>
@@ -42,10 +42,10 @@ public sealed record CompletionControllerOptions
 
 	/// <summary>Whether an accepted answer without items closes an open completion window; defaults to <see langword="true"/>.</summary>
 	/// <remarks>
-	/// A window that keeps the items of an earlier position commits the wrong text, because a later request at another position, such as after a trigger
-	/// character, can find nothing while the window still lists the items of the earlier answer. A host that wants the window to stay sets
-	/// <see langword="false"/>. A failed, canceled or superseded request and an answer whose items the word filtered out
-	/// (<see cref="CompletionSessionDirective.NoMatches"/>) leave the window as it is under either setting.
+	/// A window that keeps the items of an earlier position commits the wrong text, because a later request at another position,
+	/// such as after a trigger character, can find nothing while the window still lists the items of the earlier answer. A host that wants
+	/// the window to stay sets <see langword="false"/>. A failed, canceled or superseded request and an answer whose items the word filtered
+	/// out (<see cref="CompletionSessionDirective.NoMatches"/>) leave the window as it is under either setting.
 	/// </remarks>
 	public bool ClosesOnEmptyAnswer { get; init; } = true;
 

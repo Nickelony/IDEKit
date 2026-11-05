@@ -4,9 +4,8 @@ namespace Nickelony.Lsp.Protocol;
 
 /// <summary>Folds the <c>itemDefaults</c> of one completion list into the items that were bound from it, reading each default at most once.</summary>
 /// <remarks>
-/// A default is read the first time an item needs it, so a list whose items all carry their own members never reads it, and a malformed
-/// default fails only a list that uses it. The items that take a default share what was read, so they hold the same commit-character list
-/// instance.
+/// A default is read the first time an item needs it, so a list whose items all carry their own members never reads it, and a malformed default fails
+/// only a list that uses it. The items that take a default share what was read, so they hold the same commit-character list instance.
 /// </remarks>
 internal sealed class CompletionItemDefaultsApplier
 {
@@ -98,7 +97,9 @@ internal sealed class CompletionItemDefaultsApplier
 	/// <param name="element">The element to inspect.</param>
 	/// <param name="propertyName">The member name to look for.</param>
 	/// <param name="value">Receives the member's value.</param>
-	/// <returns><see langword="true"/> when the member is present with a non-<see langword="null"/> value; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the member is present with a non-<see langword="null"/> value; otherwise, <see langword="false"/>.
+	/// </returns>
 	private static bool TryGetNonNullProperty(JsonElement element, string propertyName, out JsonElement value) =>
 		JsonElementReader.TryGetProperty(element, propertyName, out value) && value.ValueKind != JsonValueKind.Null;
 
@@ -106,7 +107,7 @@ internal sealed class CompletionItemDefaultsApplier
 
 	private static Dictionary<string, JsonElement> WithData(IDictionary<string, JsonElement>? extensionData, JsonElement data)
 	{
-		var merged = extensionData is null
+		Dictionary<string, JsonElement> merged = extensionData is null
 			? new Dictionary<string, JsonElement>(StringComparer.Ordinal)
 			: new Dictionary<string, JsonElement>(extensionData, StringComparer.Ordinal);
 
@@ -136,8 +137,13 @@ internal sealed class CompletionItemDefaultsApplier
 		if (LooksLikeProtocolRange(editRange))
 			return new CompletionRangeTextEditPayload { Range = editRange.Deserialize<RangePayload>(options) };
 
-		if (!TryGetObjectProperty(editRange, "insert", out JsonElement insertRange) || !TryGetObjectProperty(editRange, "replace", out JsonElement replaceRange))
+		if (
+			!TryGetObjectProperty(editRange, "insert", out JsonElement insertRange)
+			|| !TryGetObjectProperty(editRange, "replace", out JsonElement replaceRange)
+		)
+		{
 			return null;
+		}
 
 		return new CompletionInsertReplaceTextEditPayload
 		{

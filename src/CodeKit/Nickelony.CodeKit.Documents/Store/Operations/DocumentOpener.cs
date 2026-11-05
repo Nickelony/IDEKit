@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using Nickelony.CodeKit.Documents.Failures;
-using Nickelony.Toolkit.LocalPaths;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.Toolkit.LocalPaths;
 using static Nickelony.CodeKit.Documents.DocumentResultFactory;
 
 namespace Nickelony.CodeKit.Documents;
@@ -50,11 +50,7 @@ internal sealed class DocumentOpener
 	/// <param name="cancellationToken">A token that can cancel the open.</param>
 	/// <returns>The outcome and the snapshot of the opened document.</returns>
 	/// <exception cref="ObjectDisposedException">The store began stopping before the open started.</exception>
-	internal async Task<DocumentOpenResult> OpenAsync(
-		string? filePath,
-		DocumentOpenOptions options,
-		CancellationToken cancellationToken
-	)
+	internal async Task<DocumentOpenResult> OpenAsync(string? filePath, DocumentOpenOptions options, CancellationToken cancellationToken)
 	{
 		if (filePath is null || string.IsNullOrWhiteSpace(filePath))
 			return new DocumentOpenResult(DocumentOpenOutcome.InvalidPath, null);
@@ -174,10 +170,7 @@ internal sealed class DocumentOpener
 			if (_tracker.TryGetDeleteReservation(document, out DeleteReservation? deletion))
 				return new OpenLoopDirective { PendingWait = deletion.Completion.Task };
 
-			return new OpenLoopDirective
-			{
-				Result = new DocumentOpenResult(DocumentOpenOutcome.AlreadyOpen, CreateSnapshot(document)),
-			};
+			return new OpenLoopDirective { Result = new DocumentOpenResult(DocumentOpenOutcome.AlreadyOpen, CreateSnapshot(document)) };
 		}
 
 		// The path is reserved as the destination of an in-flight move or save-as: wait for that
@@ -249,6 +242,7 @@ internal sealed class DocumentOpener
 					// being tracked as a new empty document for a missing file.
 					result = new DocumentOpenResult(DocumentOpenOutcome.IsDirectory, null);
 					CompleteOpenReservation(documentId, reservation, result);
+
 					return result;
 				}
 
@@ -258,6 +252,7 @@ internal sealed class DocumentOpener
 					// silently turn a missing file into a tracked document.
 					result = new DocumentOpenResult(DocumentOpenOutcome.NotFound, null);
 					CompleteOpenReservation(documentId, reservation, result);
+
 					return result;
 				}
 

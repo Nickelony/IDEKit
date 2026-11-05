@@ -42,7 +42,11 @@ public abstract partial class MarkdownRendererTestsBase
 	[TestMethod]
 	public void CreateContent_TaskCheckbox_IsDisplayOnly()
 	{
-		SharedControl content = MarkdownRenderer.CreateContent("- [ ] open\n- [x] done", MarkdownRenderTheme.Default, new MarkdownRenderOptions { AllowContentInteraction = true });
+		SharedControl content = MarkdownRenderer.CreateContent(
+			"- [ ] open\n- [x] done",
+			MarkdownRenderTheme.Default,
+			new MarkdownRenderOptions { AllowContentInteraction = true }
+		);
 
 		Assert.AreEqual(0, CountInlines(content, RenderedInlineKind.Embedded));
 		Assert.AreEqual(0, CountInlines(content, RenderedInlineKind.Link));
@@ -52,7 +56,6 @@ public abstract partial class MarkdownRendererTestsBase
 	public void CreateContentTree_TaskList_ShowsACheckboxGlyphInPlaceOfTheBullet()
 	{
 		IReadOnlyList<string> texts = GetTreeParagraphTexts("- [ ] open\n- [x] done", MarkdownRenderOptions.Default, installer: null);
-
 		Assert.AreSequenceEqual(["\u2610 open", "\u2611 done"], [.. texts]);
 	}
 
@@ -70,14 +73,17 @@ public abstract partial class MarkdownRendererTestsBase
 	public void CreateContentTree_Footnotes_ShowSuperscriptReferencesAndTheNotes()
 	{
 		IReadOnlyList<string> texts = GetTreeParagraphTexts("One[^a].\n\n[^a]: First note.", MarkdownRenderOptions.Default, installer: null);
-
 		Assert.AreSequenceEqual(["One\u00B9.", "First note."], [.. texts]);
 	}
 
 	[TestMethod]
 	public void CreateContent_FootnoteReference_IsDisplayTextAndNotALink()
 	{
-		SharedControl content = MarkdownRenderer.CreateContent("One[^a].\n\n[^a]: First note.", MarkdownRenderTheme.Default, new MarkdownRenderOptions { AllowContentInteraction = true });
+		SharedControl content = MarkdownRenderer.CreateContent(
+			"One[^a].\n\n[^a]: First note.",
+			MarkdownRenderTheme.Default,
+			new MarkdownRenderOptions { AllowContentInteraction = true }
+		);
 
 		Assert.AreEqual(0, CountInlines(content, RenderedInlineKind.Link));
 		Assert.AreEqual(0, CountInlines(content, RenderedInlineKind.Embedded));

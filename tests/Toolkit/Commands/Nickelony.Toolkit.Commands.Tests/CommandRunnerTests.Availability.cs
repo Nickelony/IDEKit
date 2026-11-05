@@ -2,25 +2,26 @@ namespace Nickelony.Toolkit.Commands.Tests;
 
 public sealed partial class CommandRunnerTests
 {
-	private static CommandDescriptor Margin(Func<string?> check, Action? onRun = null) =>
-		CommandDescriptor
+	private static CommandDescriptor Margin(Func<string?> check, Action? onRun = null)
+	{
+		return CommandDescriptor
 			.Create<TestCommands.AllOptionalArguments, int>(
 				"view.margin",
 				CommandKind.Action,
+
 				(arguments, _, _) =>
 				{
 					onRun?.Invoke();
-
 					return Task.FromResult(arguments.Margin);
 				}
 			)
 			.WithAvailability(check);
+	}
 
 	[TestMethod]
 	public void Catalog_IsTheCatalogTheRunnerWasCreatedWith()
 	{
 		var catalog = new CommandCatalog([TestCommands.Rotate(() => [1])]);
-
 		Assert.AreSame(catalog, new CommandRunner(catalog).Catalog);
 	}
 
@@ -37,7 +38,6 @@ public sealed partial class CommandRunnerTests
 	public void CanRun_ACommandThatNeedsArguments_IsFalseWhateverItsCheckSays()
 	{
 		CommandRunner runner = CreateRunner(null, TestCommands.Rotate(() => [1]).WithAvailability(() => null));
-
 		Assert.IsFalse(runner.CanRun("rooms.rotate"));
 	}
 
@@ -45,7 +45,6 @@ public sealed partial class CommandRunnerTests
 	public void CanRun_ACommandWithNoCheck_IsTrue()
 	{
 		CommandRunner runner = CreateRunner(null, TestCommands.Parameterless("view.reset", (_, _) => Task.FromResult(1)));
-
 		Assert.IsTrue(runner.CanRun("view.reset"));
 	}
 
@@ -66,7 +65,11 @@ public sealed partial class CommandRunnerTests
 	public void CanRun_APresetOfAnUnavailableTarget_IsFalse()
 	{
 		CommandDescriptor target = TestCommands.Rotate(() => [1]).WithAvailability(() => "No rooms are selected.");
-		CommandRunner runner = CreateRunner(null, CommandDescriptor.Preset("rooms.rotateClockwise", target, new TestCommands.RotateRoomsArguments(-1)));
+
+		CommandRunner runner = CreateRunner(
+			null,
+			CommandDescriptor.Preset("rooms.rotateClockwise", target, new TestCommands.RotateRoomsArguments(-1))
+		);
 
 		Assert.IsFalse(runner.CanRun("rooms.rotateClockwise"));
 	}
@@ -89,7 +92,6 @@ public sealed partial class CommandRunnerTests
 	public void CanRun_NullId_Throws()
 	{
 		CommandRunner runner = CreateRunner(null, Margin(() => null));
-
 		Assert.ThrowsExactly<ArgumentNullException>(() => runner.CanRun(null!));
 	}
 
@@ -97,8 +99,13 @@ public sealed partial class CommandRunnerTests
 	public async Task RunAsync_AnUnavailableCommandWithNoArguments_ReportsTheReasonOpensNoUndoStepAndRunsNoHandler()
 	{
 		var history = new RecordingUndoHistory();
-		var handlerRuns = 0;
-		CommandRunner runner = CreateRunner(new CommandRunnerOptions { UndoScopeFactory = history.Factory }, Margin(() => "Open a document first.", () => handlerRuns++));
+		int handlerRuns = 0;
+
+		CommandRunner runner = CreateRunner(
+			new CommandRunnerOptions { UndoScopeFactory = history.Factory },
+			Margin(() => "Open a document first.", () => handlerRuns++)
+		);
+
 		var log = new RecordingRanLog(runner);
 
 		CommandRunResult result = await runner.RunAsync(TestCommands.Request("view.margin"));
@@ -116,7 +123,8 @@ public sealed partial class CommandRunnerTests
 	public async Task RunAsync_ACommandWhoseCheckNamesNoReason_RunsItsHandler()
 	{
 		var history = new RecordingUndoHistory();
-		var handlerRuns = 0;
+		int handlerRuns = 0;
+
 		CommandRunner runner = CreateRunner(new CommandRunnerOptions { UndoScopeFactory = history.Factory }, Margin(() => null, () => handlerRuns++));
 
 		CommandRunResult result = await runner.RunAsync(TestCommands.Request("view.margin"));
@@ -129,18 +137,19 @@ public sealed partial class CommandRunnerTests
 	[TestMethod]
 	public async Task RunAsync_ARequestWithArguments_SkipsTheCheckAndTheHandlerDecides()
 	{
-		var checks = 0;
-		var handlerRuns = 0;
+		int checks = 0;
+		int handlerRuns = 0;
 
 		CommandRunner runner = CreateRunner(
 			null,
+
 			Margin(
 				() =>
 				{
 					checks++;
-
 					return "Open a document first.";
 				},
+
 				() => handlerRuns++
 			)
 		);
@@ -158,7 +167,7 @@ public sealed partial class CommandRunnerTests
 	[TestMethod]
 	public async Task RunAsync_AJsonNullArgument_CountsAsNoArgumentsAndAsksTheCheck()
 	{
-		var handlerRuns = 0;
+		int handlerRuns = 0;
 		CommandRunner runner = CreateRunner(null, Margin(() => "Open a document first.", () => handlerRuns++));
 
 		CommandRunResult result = await runner.RunAsync(TestCommands.Request("view.margin", "null"));
@@ -171,7 +180,7 @@ public sealed partial class CommandRunnerTests
 	public async Task RunAsync_ACheckThatThrows_ReportsFailedWithTheCauseOpensNoUndoStepAndRunsNoHandler()
 	{
 		var history = new RecordingUndoHistory();
-		var handlerRuns = 0;
+		int handlerRuns = 0;
 		var cause = new InvalidOperationException("The selection is gone.");
 
 		CommandRunner runner = CreateRunner(
@@ -192,20 +201,24 @@ public sealed partial class CommandRunnerTests
 	[TestMethod]
 	public async Task RunAsync_APresetOfAnUnavailableTarget_ReportsUnavailableWithNoHandlerRun()
 	{
-		var handlerRuns = 0;
+		int handlerRuns = 0;
+
 		CommandDescriptor target = TestCommands
 			.WithHandler(
 				"rooms.rotate",
+
 				(_, _, _) =>
 				{
 					handlerRuns++;
-
 					return Task.FromResult(new TestCommands.RoomList([1]));
 				}
 			)
 			.WithAvailability(() => "No rooms are selected.");
 
-		CommandRunner runner = CreateRunner(null, CommandDescriptor.Preset("rooms.rotateClockwise", target, new TestCommands.RotateRoomsArguments(-1)));
+		CommandRunner runner = CreateRunner(
+			null,
+			CommandDescriptor.Preset("rooms.rotateClockwise", target, new TestCommands.RotateRoomsArguments(-1))
+		);
 
 		CommandRunResult result = await runner.RunAsync(TestCommands.Request("rooms.rotateClockwise"));
 
@@ -219,10 +232,12 @@ public sealed partial class CommandRunnerTests
 	{
 		using var dispatcher = new FakeThreadDispatcher();
 		var history = new RecordingUndoHistory();
+
 		int checkThread = 0;
 
 		CommandRunner runner = CreateRunner(
 			new CommandRunnerOptions { Dispatcher = dispatcher, UndoScopeFactory = history.Factory },
+
 			Margin(() =>
 			{
 				checkThread = Environment.CurrentManagedThreadId;

@@ -4,9 +4,9 @@ namespace Nickelony.Toolkit.LocalPaths;
 
 /// <summary>Resolves a path to the casing its files and folders have on disk.</summary>
 /// <remarks>
-/// A path written in another casing, such as one typed on Windows, then opens on a case-sensitive file system. Where a folder holds several
-/// spellings of one name, the spelling named wins, and otherwise the first in ordinal order, whatever order the folder lists them in. On a
-/// case-sensitive file system a name that differs from an existing entry only in case therefore resolves to that entry.
+/// A path written in another casing, such as one typed on Windows, then opens on a case-sensitive file system. Where a folder holds several spellings
+/// of one name, the spelling named wins, and otherwise the first in ordinal order, whatever order the folder lists them in. On a case-sensitive file
+/// system a name that differs from an existing entry only in case therefore resolves to that entry.
 /// </remarks>
 public sealed class LocalPathResolver
 {
@@ -15,8 +15,8 @@ public sealed class LocalPathResolver
 	private readonly Dictionary<string, string[]?>? _listings;
 
 	/// <summary>
-	/// Initializes a resolver that lists each folder once and keeps the listing, so it never sees a file created afterwards and is not safe to
-	/// share between threads; <see cref="Uncached"/> sees every change and is safe to share.
+	/// Initializes a resolver that lists each folder once and keeps the listing, so it never sees a file created afterwards and is not safe
+	/// to share between threads; <see cref="Uncached"/> sees every change and is safe to share.
 	/// </summary>
 	public LocalPathResolver()
 		: this(cacheListings: true) { }
@@ -35,9 +35,10 @@ public sealed class LocalPathResolver
 	/// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="path"/> is empty, whitespace-only, or not fully qualified.</exception>
 	/// <remarks>
-	/// A segment that no entry matches, such as an output file about to be created, keeps its input casing, and resolution continues below it.
-	/// Each segment lists the whole folder above it, so the cost grows with the entry count of every ancestor folder; a caller that holds the
-	/// resolved folder calls <see cref="ResolveEntry"/>, and one that resolves many paths uses a new instance, which lists each folder once.
+	/// A segment that no entry matches, such as an output file about to be created, keeps its input casing,
+	/// and resolution continues below it. Each segment lists the whole folder above it, so the cost grows with the entry count
+	/// of every ancestor folder; a caller that holds the resolved folder calls <see cref="ResolveEntry"/>, and one that resolves many paths uses
+	/// a new instance, which lists each folder once.
 	/// </remarks>
 	public string Resolve(string path)
 	{
@@ -80,8 +81,8 @@ public sealed class LocalPathResolver
 	/// <param name="folderPath">The fully qualified path of the folder that holds the entry.</param>
 	/// <param name="name">The name of the entry, without a separator.</param>
 	/// <returns>
-	/// The path of the entry in its on-disk casing, or <paramref name="folderPath"/> joined with <paramref name="name"/> as written when no
-	/// entry has that name or the folder cannot be listed.
+	/// The path of the entry in its on-disk casing, or <paramref name="folderPath"/> joined with <paramref name="name"/> as written when no entry
+	/// has that name or the folder cannot be listed.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="folderPath"/> or <paramref name="name"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="folderPath"/> is empty, whitespace-only, or not fully qualified.</exception>
@@ -111,8 +112,8 @@ public sealed class LocalPathResolver
 
 	/// <summary>Chooses the entry a name denotes without regard to case, or <see langword="null"/> when none does.</summary>
 	/// <remarks>
-	/// An exact spelling wins, so a case-sensitive system opens the one named, and otherwise the ordinal-first variant, whatever the order of
-	/// <paramref name="names"/>.
+	/// An exact spelling wins, so a case-sensitive system opens the one named, and otherwise the ordinal-first variant, whatever the order
+	/// of <paramref name="names"/>.
 	/// </remarks>
 	internal static string? ChooseEntry(IEnumerable<string> names, string name)
 	{
@@ -156,7 +157,8 @@ public sealed class LocalPathResolver
 			// The name is compared literally, so a name holding '*' or '?', legal on Unix, matches only itself.
 			var entries = new FileSystemEnumerable<string>(folderPath, (ref FileSystemEntry entry) => entry.FileName.ToString(), s_entryOptions)
 			{
-				ShouldIncludePredicate = (ref FileSystemEntry entry) => name is null || entry.FileName.Equals(name, StringComparison.OrdinalIgnoreCase),
+				ShouldIncludePredicate = (ref FileSystemEntry entry) =>
+					name is null || entry.FileName.Equals(name, StringComparison.OrdinalIgnoreCase),
 			};
 
 			return [.. entries];

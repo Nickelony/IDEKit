@@ -17,8 +17,8 @@ namespace Nickelony.Lsp.Provider;
 /// instead of being buffered or forwarded, and buffered changes are not replayed.
 /// </para>
 /// <para>
-/// Disposal stops admitting operations first, so none starts afterwards, and releases the forwarding gate only after the last operation in
-/// flight has left, so a late operation never observes a disposed gate. Disposal does not wait for those operations, so a callback
+/// Disposal stops admitting operations first, so none starts afterwards, and releases the forwarding gate only after the last
+/// operation in flight has left, so a late operation never observes a disposed gate. Disposal does not wait for those operations, so a callback
 /// that an operation invokes may dispose the forwarder: the release then follows the exit of that operation.
 /// </para>
 /// <para>
@@ -52,6 +52,7 @@ internal sealed class WorkspaceChangeForwarder : IDisposable
 	// disposal does not wait for them, so a callback inside one may request it: whichever of the disposal and the last operation to leave
 	// comes second disposes the forwarding gate.
 	private readonly object _operationsLock = new();
+
 	private int _operationsInFlight;
 	private bool _isDisposeRequested;
 
@@ -100,7 +101,10 @@ internal sealed class WorkspaceChangeForwarder : IDisposable
 	}
 
 	/// <summary>Registers one forwarding operation unless the disposal began.</summary>
-	/// <returns><see langword="true"/> when the operation is admitted, and the caller then calls <see cref="ExitOperation"/>; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the operation is admitted, and the caller
+	/// then calls <see cref="ExitOperation"/>; otherwise, <see langword="false"/>.
+	/// </returns>
 	private bool TryEnterOperation()
 	{
 		lock (_operationsLock)

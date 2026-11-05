@@ -38,6 +38,7 @@ public sealed class StampedFileWriterTests
 				{
 					stagedAtPublish = File.ReadAllBytes(staged);
 					destinationAtPublish = File.ReadAllText(target);
+
 					File.Replace(staged, target, null);
 				}
 			)

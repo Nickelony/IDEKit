@@ -10,7 +10,9 @@ public sealed partial class LanguageServerClientTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(logger: logger.CreateLogger<LanguageServerClient>())
+			.ConfigureAwait(false);
 
 		ClientRpcTarget rpcTarget = CreateRpcTarget(scripted.Client, scripted.Generation);
 
@@ -38,7 +40,9 @@ public sealed partial class LanguageServerClientTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(logger: logger.CreateLogger<LanguageServerClient>())
+			.ConfigureAwait(false);
 
 		ClientRpcTarget rpcTarget = CreateRpcTarget(scripted.Client, scripted.Generation);
 
@@ -66,7 +70,9 @@ public sealed partial class LanguageServerClientTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(logger: logger.CreateLogger<LanguageServerClient>())
+			.ConfigureAwait(false);
 
 		long staleGeneration = scripted.Generation;
 
@@ -103,7 +109,9 @@ public sealed partial class LanguageServerClientTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(logger: logger.CreateLogger<LanguageServerClient>())
+			.ConfigureAwait(false);
 
 		LanguageServerClient client = scripted.Client;
 
@@ -141,7 +149,9 @@ public sealed partial class LanguageServerClientTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(logger: logger.CreateLogger<LanguageServerClient>())
+			.ConfigureAwait(false);
 
 		ClientRpcTarget rpcTarget = CreateRpcTarget(scripted.Client, scripted.Generation);
 		object? result = rpcTarget.CreateWorkDoneProgress(JsonSerializer.SerializeToElement(new { token = "task-1" }));
@@ -160,7 +170,9 @@ public sealed partial class LanguageServerClientTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(logger: logger.CreateLogger<LanguageServerClient>())
+			.ConfigureAwait(false);
 
 		ClientRpcTarget rpcTarget = CreateRpcTarget(scripted.Client, scripted.Generation);
 
@@ -178,7 +190,9 @@ public sealed partial class LanguageServerClientTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(logger: logger.CreateLogger<LanguageServerClient>())
+			.ConfigureAwait(false);
 
 		ClientRpcTarget rpcTarget = CreateRpcTarget(scripted.Client, scripted.Generation);
 
@@ -196,7 +210,9 @@ public sealed partial class LanguageServerClientTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(logger: logger.CreateLogger<LanguageServerClient>())
+			.ConfigureAwait(false);
 
 		ClientRpcTarget rpcTarget = CreateRpcTarget(scripted.Client, scripted.Generation);
 
@@ -226,7 +242,9 @@ public sealed partial class LanguageServerClientTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(logger: logger.CreateLogger<LanguageServerClient>())
+			.ConfigureAwait(false);
 
 		ClientRpcTarget rpcTarget = CreateRpcTarget(scripted.Client, scripted.Generation);
 
@@ -248,7 +266,9 @@ public sealed partial class LanguageServerClientTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(logger: logger.CreateLogger<LanguageServerClient>())
+			.ConfigureAwait(false);
 
 		ClientRpcTarget rpcTarget = CreateRpcTarget(scripted.Client, scripted.Generation);
 
@@ -270,7 +290,9 @@ public sealed partial class LanguageServerClientTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(logger: logger.CreateLogger<LanguageServerClient>())
+			.ConfigureAwait(false);
 
 		ClientRpcTarget rpcTarget = CreateRpcTarget(scripted.Client, scripted.Generation);
 
@@ -286,7 +308,9 @@ public sealed partial class LanguageServerClientTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(logger: logger.CreateLogger<LanguageServerClient>())
+			.ConfigureAwait(false);
 
 		long staleGeneration = scripted.Generation;
 

@@ -24,12 +24,7 @@ public sealed class WorkspaceEditParserTests
 		TextEditPayload edit = CreateEdit(startLine: 0, startCharacter: 0, endLine: 0, endCharacter: 0, newText: "x");
 
 		var byChanges = new WorkspaceEditPayload(
-			changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?>
-			{
-				[localUri] = [edit],
-				["file://server/share/remote.lua"] = [edit],
-			},
-
+			changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?> { [localUri] = [edit], ["file://server/share/remote.lua"] = [edit] },
 			documentChanges: null
 		);
 
@@ -333,7 +328,7 @@ public sealed class WorkspaceEditParserTests
 
 		using var logger = new RecordingLogger(LogLevel.Warning);
 
-		Assert.IsNull(WorkspaceEditParser.Parse(response, TestPaths.PathComparison, logger, maxLoggedTextCharacters: 20));
+		Assert.IsNull(WorkspaceEditParser.Parse(response, pathComparison: TestPaths.PathComparison, logger, maxLoggedTextCharacters: 20));
 		Assert.HasCount(1, logger.Logs);
 		Assert.Contains("MaxLoggedTextCharacters is 20]", logger.Logs[0]);
 		Assert.DoesNotContain(new string('u', 100), logger.Logs[0]);
@@ -355,14 +350,17 @@ public sealed class WorkspaceEditParserTests
 
 		using var logger = new RecordingLogger(LogLevel.Warning);
 
-		Assert.IsNull(WorkspaceEditParser.Parse(response, TestPaths.PathComparison, logger, maxLoggedTextCharacters: 20));
+		Assert.IsNull(WorkspaceEditParser.Parse(response, pathComparison: TestPaths.PathComparison, logger, maxLoggedTextCharacters: 20));
 		Assert.HasCount(1, logger.Logs);
 		Assert.Contains("MaxLoggedTextCharacters is 20]", logger.Logs[0]);
 		Assert.DoesNotContain(new string('u', 100), logger.Logs[0]);
 
 		using var unboundedLogger = new RecordingLogger(LogLevel.Warning);
 
-		Assert.IsNull(WorkspaceEditParser.Parse(response, TestPaths.PathComparison, unboundedLogger, maxLoggedTextCharacters: null));
+		Assert.IsNull(
+			WorkspaceEditParser.Parse(response, pathComparison: TestPaths.PathComparison, logger: unboundedLogger, maxLoggedTextCharacters: null)
+		);
+
 		Assert.Contains(longUri, Assert.ContainsSingle(unboundedLogger.Logs));
 	}
 
@@ -449,12 +447,21 @@ public sealed class WorkspaceEditParserTests
 
 		var tracker = new MirroredDocumentTracker();
 
-		tracker.Synchronize(filePath, "local a = 1", leases: DocumentLeaseKinds.Open, hostVersion: 40);
+		tracker.Synchronize(filePath, content: "local a = 1", leases: DocumentLeaseKinds.Open, hostVersion: 40);
 		tracker.Synchronize(filePath, "local a = 2", hostVersion: 41);
 
 		// The server computed the edit for the first text, and the host's text moved on while it worked.
-		WorkspaceEdit? earlier = WorkspaceEditParser.Parse(Versioned(uri, serverVersion: 1), TestPaths.PathComparison, hostVersionOf: tracker.GetHostVersion);
-		WorkspaceEdit? latest = WorkspaceEditParser.Parse(Versioned(uri, serverVersion: 2), TestPaths.PathComparison, hostVersionOf: tracker.GetHostVersion);
+		WorkspaceEdit? earlier = WorkspaceEditParser.Parse(
+			Versioned(uri, serverVersion: 1),
+			TestPaths.PathComparison,
+			hostVersionOf: tracker.GetHostVersion
+		);
+
+		WorkspaceEdit? latest = WorkspaceEditParser.Parse(
+			Versioned(uri, serverVersion: 2),
+			TestPaths.PathComparison,
+			hostVersionOf: tracker.GetHostVersion
+		);
 
 		Assert.AreEqual(40L, Assert.ContainsSingle(earlier?.DocumentEdits ?? []).Version);
 		Assert.AreEqual(41L, Assert.ContainsSingle(latest?.DocumentEdits ?? []).Version);
@@ -466,9 +473,13 @@ public sealed class WorkspaceEditParserTests
 		(string uri, string filePath) = CreateTarget("versioned-none.lua");
 
 		var tracker = new MirroredDocumentTracker();
-		tracker.Synchronize(filePath, "local a = 1", leases: DocumentLeaseKinds.Open, hostVersion: 40);
+		tracker.Synchronize(filePath, content: "local a = 1", leases: DocumentLeaseKinds.Open, hostVersion: 40);
 
-		WorkspaceEdit? edit = WorkspaceEditParser.Parse(Versioned(uri, serverVersion: null), TestPaths.PathComparison, hostVersionOf: tracker.GetHostVersion);
+		WorkspaceEdit? edit = WorkspaceEditParser.Parse(
+			Versioned(uri, serverVersion: null),
+			TestPaths.PathComparison,
+			hostVersionOf: tracker.GetHostVersion
+		);
 
 		Assert.IsNull(Assert.ContainsSingle(edit?.DocumentEdits ?? []).Version);
 	}
@@ -481,7 +492,11 @@ public sealed class WorkspaceEditParserTests
 		var tracker = new MirroredDocumentTracker();
 		tracker.Synchronize(filePath, "local a = 1", leases: DocumentLeaseKinds.Open);
 
-		WorkspaceEdit? edit = WorkspaceEditParser.Parse(Versioned(uri, serverVersion: 1), TestPaths.PathComparison, hostVersionOf: tracker.GetHostVersion);
+		WorkspaceEdit? edit = WorkspaceEditParser.Parse(
+			Versioned(uri, serverVersion: 1),
+			TestPaths.PathComparison,
+			hostVersionOf: tracker.GetHostVersion
+		);
 
 		Assert.IsNull(Assert.ContainsSingle(edit?.DocumentEdits ?? []).Version);
 	}
@@ -516,7 +531,7 @@ public sealed class WorkspaceEditParserTests
 		(string uri, string filePath) = CreateTarget("versioned-changes.lua");
 
 		var tracker = new MirroredDocumentTracker();
-		tracker.Synchronize(filePath, "local a = 1", leases: DocumentLeaseKinds.Open, hostVersion: 40);
+		tracker.Synchronize(filePath, content: "local a = 1", leases: DocumentLeaseKinds.Open, hostVersion: 40);
 
 		var response = new WorkspaceEditPayload(
 			changes: new Dictionary<string, IReadOnlyList<TextEditPayload>?>
@@ -539,7 +554,7 @@ public sealed class WorkspaceEditParserTests
 
 		var tracker = new MirroredDocumentTracker();
 
-		tracker.Synchronize(filePath, "local a = 1", leases: DocumentLeaseKinds.Open, hostVersion: 40);
+		tracker.Synchronize(filePath, content: "local a = 1", leases: DocumentLeaseKinds.Open, hostVersion: 40);
 		tracker.Synchronize(filePath, "local a = 2", hostVersion: 41);
 
 		var response = new WorkspaceEditPayload(
@@ -561,27 +576,24 @@ public sealed class WorkspaceEditParserTests
 		Assert.AreEqual(40L, documentEdit.Version);
 	}
 
-	private static WorkspaceEditPayload Versioned(string uri, int? serverVersion) =>
-		new(
+	private static WorkspaceEditPayload Versioned(string uri, int? serverVersion)
+	{
+		return new(
 			changes: null,
 
 			documentChanges:
 			[
-				CreateVersionedDocumentChange(uri, serverVersion, CreateEdit(startLine: 0, startCharacter: 6, endLine: 0, endCharacter: 7, newText: "b")),
+				CreateVersionedDocumentChange(
+					uri,
+					serverVersion,
+					CreateEdit(startLine: 0, startCharacter: 6, endLine: 0, endCharacter: 7, newText: "b")
+				),
 			]
 		);
-
-	private static WorkspaceDocumentChangePayload CreateVersionedDocumentChange(string uri, int? version, params TextEditPayload[] edits)
-	{
-		return new(
-			textDocument: new OptionalVersionedTextDocumentIdentifier(uri, version),
-			edits,
-			kind: null,
-			uri: null,
-			oldUri: null,
-			newUri: null
-		);
 	}
+
+	private static WorkspaceDocumentChangePayload CreateVersionedDocumentChange(string uri, int? version, params TextEditPayload[] edits) =>
+		new(textDocument: new OptionalVersionedTextDocumentIdentifier(uri, version), edits, kind: null, uri: null, oldUri: null, newUri: null);
 
 	private static (string Uri, string FilePath) CreateTarget(string fileName)
 	{

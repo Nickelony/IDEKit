@@ -70,13 +70,15 @@ internal static class MarkdownScrollChaining
 		// its scrolling boundary. The nested editor is scrolled here - rather than left to its own
 		// preview handler - because a hit on the border that hosts the editor does not pass through the
 		// editor's event route, while this handler runs first on every route through the viewer.
-		if (sender is FlowDocumentScrollViewer && FindNestedEditor(e.OriginalSource, senderObject) is EditorControl nestedEditor)
+		if (
+			sender is FlowDocumentScrollViewer
+			&& FindNestedEditor(e.OriginalSource, senderObject) is EditorControl nestedEditor
+			&& CanConsumeWheel(nestedEditor, e.Delta)
+			&& ScrollEditorByWheel(nestedEditor, e.Delta)
+		)
 		{
-			if (CanConsumeWheel(nestedEditor, e.Delta) && ScrollEditorByWheel(nestedEditor, e.Delta))
-			{
-				e.Handled = true;
-				return;
-			}
+			e.Handled = true;
+			return;
 		}
 
 		// A code block is scrolled through the text area's scroll surface, which is the surface that

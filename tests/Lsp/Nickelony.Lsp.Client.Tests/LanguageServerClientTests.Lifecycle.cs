@@ -241,6 +241,7 @@ public sealed partial class LanguageServerClientTests
 	public async Task EnsureStartedAsync_WhenDisposalWinsBeforeJsonRpcAttachment_TerminatesSpawnedProcess()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
+
 		var processStarted = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var allowStartupToContinue = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -339,6 +340,7 @@ public sealed partial class LanguageServerClientTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 		using var startupCancellation = new CancellationTokenSource();
+
 		var processStarted = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		int? startedProcessId = null;
@@ -350,9 +352,9 @@ public sealed partial class LanguageServerClientTests
 				HoldSpawnedConnectionAsync(
 					stdioTransport,
 					request,
-					cancellationToken,
 					processStarted,
-					recordProcessId: processId => startedProcessId = processId
+					recordProcessId: processId => startedProcessId = processId,
+					cancellationToken
 				)
 		);
 
@@ -401,9 +403,9 @@ public sealed partial class LanguageServerClientTests
 				HoldSpawnedConnectionAsync(
 					stdioTransport,
 					request,
-					cancellationToken,
 					processStarted,
-					recordProcessId: processId => startedProcessId = processId
+					recordProcessId: processId => startedProcessId = processId,
+					cancellationToken
 				)
 		);
 
@@ -447,9 +449,9 @@ public sealed partial class LanguageServerClientTests
 	/// <summary>Opens a real stdio connection and holds it open until the client cancels the attempt.</summary>
 	/// <param name="stdioTransport">The transport that spawns the process.</param>
 	/// <param name="request">The connect request for the connection attempt.</param>
-	/// <param name="cancellationToken">The token whose cancellation ends the hold.</param>
 	/// <param name="processStarted">Signaled once the process was spawned.</param>
 	/// <param name="recordProcessId">Records the spawned process id for the assertions.</param>
+	/// <param name="cancellationToken">The token whose cancellation ends the hold.</param>
 	/// <returns>The connection, which the hold returns only if it ends without a cancellation; a canceled token throws instead.</returns>
 	/// <remarks>
 	/// A transport owns everything it created until it returns the connection, so a canceled attempt terminates the process it spawned
@@ -458,9 +460,9 @@ public sealed partial class LanguageServerClientTests
 	private static async Task<ILanguageServerConnection> HoldSpawnedConnectionAsync(
 		StdioLanguageServerTransport stdioTransport,
 		LanguageServerConnectRequest request,
-		CancellationToken cancellationToken,
 		TaskCompletionSource<bool> processStarted,
-		Action<int> recordProcessId
+		Action<int> recordProcessId,
+		CancellationToken cancellationToken
 	)
 	{
 		ILanguageServerConnection? connection = null;
@@ -511,7 +513,7 @@ public sealed partial class LanguageServerClientTests
 		// kill, so the forced-termination warning is emitted before the budget is exhausted.
 		await using ScriptedClient scripted = await ScriptedClient
 			.StartAsync(
-				LanguageServerClientOptions.Default with
+				options: LanguageServerClientOptions.Default with
 				{
 					ShutdownRequestTimeout = TimeSpan.FromMilliseconds(1500),
 					DisposeWaitTimeout = TimeSpan.FromSeconds(5),
@@ -576,7 +578,7 @@ public sealed partial class LanguageServerClientTests
 
 		await using ScriptedClient scripted = await ScriptedClient
 			.StartAsync(
-				LanguageServerClientOptions.Default with
+				options: LanguageServerClientOptions.Default with
 				{
 					ShutdownRequestTimeout = TimeSpan.FromSeconds(5),
 					DisposeWaitTimeout = TimeSpan.FromSeconds(1),
@@ -623,7 +625,7 @@ public sealed partial class LanguageServerClientTests
 
 		await using ScriptedClient scripted = await ScriptedClient
 			.StartAsync(
-				LanguageServerClientOptions.Default with
+				options: LanguageServerClientOptions.Default with
 				{
 					ShutdownRequestTimeout = TimeSpan.FromMilliseconds(50),
 				},
@@ -783,7 +785,9 @@ public sealed partial class LanguageServerClientTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(logger: logger.CreateLogger<LanguageServerClient>())
+			.ConfigureAwait(false);
 
 		ConnectionSession session = scripted.Session;
 		long activeGeneration = scripted.Generation;
@@ -851,12 +855,7 @@ public sealed partial class LanguageServerClientTests
 	public async Task Dispose_UsesOneOverallDisposeBudgetAcrossTeardownStages()
 	{
 		await using ScriptedClient scripted = await ScriptedClient
-			.StartAsync(
-				LanguageServerClientOptions.Default with
-				{
-					DisposeWaitTimeout = TimeSpan.FromMilliseconds(100),
-				}
-			)
+			.StartAsync(LanguageServerClientOptions.Default with { DisposeWaitTimeout = TimeSpan.FromMilliseconds(100) })
 			.ConfigureAwait(false);
 
 		LanguageServerClient client = scripted.Client;

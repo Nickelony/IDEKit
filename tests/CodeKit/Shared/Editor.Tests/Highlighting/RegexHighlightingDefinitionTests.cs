@@ -17,15 +17,15 @@ using System.Windows;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Highlighting;
-using Nickelony.CodeKit.Editor.Wpf.Highlighting;
 using Nickelony.CodeKit.Editor.Highlighting;
 using Nickelony.CodeKit.Editor.Media;
+using Nickelony.CodeKit.Editor.Wpf.Highlighting;
 using FontStyles = System.Windows.FontStyles;
 using FontWeights = System.Windows.FontWeights;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 [TestClass]
 public sealed partial class RegexHighlightingDefinitionTests

@@ -11,9 +11,7 @@ internal static class DocumentOutcomeConversion
 {
 	/// <summary>Converts the outcome of a file move onto the outcome of a document rename.</summary>
 	/// <param name="outcome">The outcome the file system reported.</param>
-	/// <returns>
-	/// The matching rename outcome; <see cref="DocumentRenameOutcome.MoveFailed"/> for a failure the rename does not name.
-	/// </returns>
+	/// <returns>The matching rename outcome; <see cref="DocumentRenameOutcome.MoveFailed"/> for a failure the rename does not name.</returns>
 	internal static DocumentRenameOutcome ToRenameOutcome(FileMoveOutcome outcome)
 	{
 		return outcome switch
@@ -29,8 +27,7 @@ internal static class DocumentOutcomeConversion
 	/// <summary>Converts the outcome of a directory move onto the outcome of a directory rename.</summary>
 	/// <param name="outcome">The outcome the file system reported.</param>
 	/// <returns>
-	/// The matching directory rename outcome; <see cref="DocumentDirectoryRenameOutcome.MoveFailed"/> for a failure the rename
-	/// does not name.
+	/// The matching directory rename outcome; <see cref="DocumentDirectoryRenameOutcome.MoveFailed"/> for a failure the rename does not name.
 	/// </returns>
 	internal static DocumentDirectoryRenameOutcome ToDirectoryRenameOutcome(FileMoveOutcome outcome)
 	{
@@ -47,8 +44,7 @@ internal static class DocumentOutcomeConversion
 	/// <summary>Converts the outcome of a directory delete onto the outcome of a recursive document delete.</summary>
 	/// <param name="outcome">The outcome the file system reported.</param>
 	/// <returns>
-	/// The matching directory delete outcome; <see cref="DocumentDirectoryDeleteOutcome.DeleteFailed"/> for a failure the delete
-	/// does not name.
+	/// The matching directory delete outcome; <see cref="DocumentDirectoryDeleteOutcome.DeleteFailed"/> for a failure the delete does not name.
 	/// </returns>
 	internal static DocumentDirectoryDeleteOutcome ToDirectoryDeleteOutcome(FileDeleteOutcome outcome)
 	{
@@ -62,9 +58,7 @@ internal static class DocumentOutcomeConversion
 
 	/// <summary>Converts the pre-gate outcome of a rename onto the outcome of a document rename.</summary>
 	/// <param name="outcome">The outcome that stopped the rename before it took the disk gate.</param>
-	/// <returns>
-	/// The matching rename outcome; <see cref="DocumentRenameOutcome.DestinationBusy"/> for an outcome the rename does not name.
-	/// </returns>
+	/// <returns>The matching rename outcome; <see cref="DocumentRenameOutcome.DestinationBusy"/> for an outcome the rename does not name.</returns>
 	internal static DocumentRenameOutcome ToRenameOutcome(OperationPreGateOutcome outcome)
 	{
 		return outcome switch
@@ -77,9 +71,7 @@ internal static class DocumentOutcomeConversion
 
 	/// <summary>Converts the pre-gate outcome of a save-as onto the outcome of a document save-as.</summary>
 	/// <param name="outcome">The outcome that stopped the save-as before it took the disk gate.</param>
-	/// <returns>
-	/// The matching save-as outcome; <see cref="DocumentSaveAsOutcome.DestinationBusy"/> for an outcome the save-as does not name.
-	/// </returns>
+	/// <returns>The matching save-as outcome; <see cref="DocumentSaveAsOutcome.DestinationBusy"/> for an outcome the save-as does not name.</returns>
 	internal static DocumentSaveAsOutcome ToSaveAsOutcome(OperationPreGateOutcome outcome)
 	{
 		return outcome switch

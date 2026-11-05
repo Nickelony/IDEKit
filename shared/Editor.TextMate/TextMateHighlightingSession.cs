@@ -86,12 +86,14 @@ public sealed class TextMateHighlightingSession : IDisposable
 		set
 		{
 			ArgumentNullException.ThrowIfNull(value);
+
 			UiDispatcher.From(_textView.Dispatcher).VerifyAccess();
 
 			var styleResolver = new TextMateThemeStyleResolver(value, _logger);
 
 			_theme = value;
 			StyleResolver = styleResolver;
+
 			Colorizer.ApplyStyleResolver(styleResolver);
 			_textView.Redraw();
 		}

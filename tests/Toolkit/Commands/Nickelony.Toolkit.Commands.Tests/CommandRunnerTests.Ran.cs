@@ -3,23 +3,29 @@ namespace Nickelony.Toolkit.Commands.Tests;
 public sealed partial class CommandRunnerTests
 {
 	// One command for each way a run can end, so a test can drive every outcome through the same runner.
-	private static CommandDescriptor[] OutcomeCommands(Func<IReadOnlyList<int>> selection) =>
+	private static CommandDescriptor[] OutcomeCommands(Func<IReadOnlyList<int>> selection)
+	{
+		return
 		[
 			TestCommands.Rotate(selection),
 			TestCommands.WithHandler("rooms.fail", (_, _, _) => throw new InvalidOperationException("The level is locked.")),
+
 			TestCommands.WithHandler(
 				"rooms.late",
-				async (_, _, _) =>
-				{
-					await Task.Delay(10).ConfigureAwait(false);
 
+				async (_, _, cancellationToken) =>
+				{
+					await Task.Delay(10, cancellationToken).ConfigureAwait(false);
 					return new TestCommands.RoomList([1]);
 				}
 			),
 		];
+	}
 
 	// The request and the token of each outcome: completed, unavailable, invalid arguments, not found, failed and canceled before the start.
-	private static (string Name, CommandRunRequest Request, bool Canceled)[] OutcomeRequests() =>
+	private static (string Name, CommandRunRequest Request, bool Canceled)[] OutcomeRequests()
+	{
+		return
 		[
 			("completed", TestCommands.Request("rooms.rotate", """{"quarterTurns":1,"rooms":[2]}"""), false),
 			("unavailable", TestCommands.Request("rooms.rotate", """{"quarterTurns":1}"""), false),
@@ -29,6 +35,7 @@ public sealed partial class CommandRunnerTests
 			("late completion", TestCommands.Request("rooms.late", """{"quarterTurns":1}"""), false),
 			("canceled", TestCommands.Request("rooms.rotate", """{"quarterTurns":1,"rooms":[2]}"""), true),
 		];
+	}
 
 	[TestMethod]
 	public async Task Ran_ForEveryOutcome_IsRaisedOnceWithTheRequestAndTheResultThatTheRunReturns()
@@ -124,7 +131,10 @@ public sealed partial class CommandRunnerTests
 
 		Assert.HasCount(OutcomeRequests().Length, log.Entries);
 
-		string[] elsewhere = [.. log.Entries.Where(entry => entry.ThreadId != dispatcher.ThreadId).Select(entry => $"{entry.Request} ended {entry.Result.Outcome}")];
+		string[] elsewhere =
+		[
+			.. log.Entries.Where(entry => entry.ThreadId != dispatcher.ThreadId).Select(entry => $"{entry.Request} ended {entry.Result.Outcome}"),
+		];
 
 		Assert.IsEmpty(elsewhere, "These runs raised Ran off the dispatcher thread: " + string.Join("; ", elsewhere));
 	}
@@ -156,7 +166,11 @@ public sealed partial class CommandRunnerTests
 		await runner.RunAsync(TestCommands.Request("rooms.fail", """{"quarterTurns":1}"""));
 
 		Assert.HasCount(3, log.Entries);
-		Assert.IsTrue(log.Entries.All(entry => entry.ThreadId == callerThread), "A run that ends without awaiting is finished on the thread that called.");
+
+		Assert.IsTrue(
+			log.Entries.All(entry => entry.ThreadId == callerThread),
+			"A run that ends without awaiting is finished on the thread that called."
+		);
 	}
 
 	[TestMethod]
@@ -178,13 +192,16 @@ public sealed partial class CommandRunnerTests
 	public async Task Ran_ARunWhoseDispatcherRefusesTheClosingVisit_IsRaisedOnceOnTheThreadThatFinishedIt()
 	{
 		using var dispatcher = new FakeThreadDispatcher();
+
 		var running = new TaskCompletionSource();
 		var release = new TaskCompletionSource();
 
 		CommandRunner runner = CreateRunner(
 			new CommandRunnerOptions { Dispatcher = dispatcher },
+
 			TestCommands.Parameterless(
 				"view.reset",
+
 				async (_, _) =>
 				{
 					running.SetResult();
@@ -265,6 +282,7 @@ public sealed partial class CommandRunnerTests
 
 		Assert.AreEqual(CommandRunOutcome.Completed, completed.Outcome);
 	}
+
 	[TestMethod]
 	public async Task Ran_AThrowingSubscriberOnTheKeyPath_NeverReachesTheCaller()
 	{

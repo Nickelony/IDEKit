@@ -75,6 +75,7 @@ public sealed class LanguageServerFeatureProviderConstructionTests
 		};
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+
 		ICompletionTriggerCharacters completion = provider;
 		ISignatureHelpTriggerCharacters signatureHelp = provider;
 

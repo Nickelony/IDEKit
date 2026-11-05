@@ -9,8 +9,10 @@ public sealed partial class LocalDocumentFileSystemTests
 	public async Task LocalDocumentFileSystem_WriteFileAsync_DestinationIsAFileLink_ReplacesTheLinkAndLeavesTheTarget()
 	{
 		using var temp = new TemporaryDirectory();
+
 		string target = Path.Combine(temp.Path, "target.txt");
 		string link = Path.Combine(temp.Path, "link.txt");
+
 		File.WriteAllText(target, "target");
 
 		if (!TryCreateFileLink(link, target))
@@ -36,9 +38,11 @@ public sealed partial class LocalDocumentFileSystemTests
 	public async Task LocalDocumentFileSystem_MoveAsync_SourceIsAFileLink_MovesTheLinkAndLeavesTheTarget()
 	{
 		using var temp = new TemporaryDirectory();
+
 		string target = Path.Combine(temp.Path, "target.txt");
 		string link = Path.Combine(temp.Path, "link.txt");
 		string moved = Path.Combine(temp.Path, "moved.txt");
+
 		File.WriteAllText(target, "target");
 
 		if (!TryCreateFileLink(link, target))
@@ -64,9 +68,11 @@ public sealed partial class LocalDocumentFileSystemTests
 	public async Task LocalDocumentFileSystem_MoveDirectoryAsync_SourceIsADirectoryLink_MovesTheLinkAndLeavesTheTarget()
 	{
 		using var temp = new TemporaryDirectory();
+
 		string target = Path.Combine(temp.Path, "target");
 		string link = Path.Combine(temp.Path, "link");
 		string moved = Path.Combine(temp.Path, "moved");
+
 		Directory.CreateDirectory(target);
 		File.WriteAllText(Path.Combine(target, "inner.txt"), "inner");
 
@@ -79,7 +85,13 @@ public sealed partial class LocalDocumentFileSystemTests
 
 		Assert.AreEqual(FileMoveOutcome.Moved, result.Outcome);
 		Assert.IsFalse(Directory.Exists(link));
-		Assert.AreEqual("inner", File.ReadAllText(Path.Combine(target, "inner.txt")), "The move must leave the directory that the link points to where it was.");
+
+		Assert.AreEqual(
+			"inner",
+			File.ReadAllText(Path.Combine(target, "inner.txt")),
+			"The move must leave the directory that the link points to where it was."
+		);
+
 		Assert.IsNotNull(new DirectoryInfo(moved).LinkTarget, "The move carries the link, not the directory behind it.");
 		Assert.AreEqual("inner", File.ReadAllText(Path.Combine(moved, "inner.txt")));
 	}

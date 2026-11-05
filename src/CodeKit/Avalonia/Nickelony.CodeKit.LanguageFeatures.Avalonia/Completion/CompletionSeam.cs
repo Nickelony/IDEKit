@@ -85,7 +85,9 @@ internal static class CompletionSeam
 	internal static CompletionWindow CreateWindow(TextArea textArea, CompletionWindowTheme theme, double maxHeight)
 	{
 		var window = new CompletionWindow(textArea);
+
 		CompletionList completionList = window.CompletionList;
+
 		completionList.Background = theme.Background;
 		completionList.Foreground = theme.Foreground;
 		completionList.BorderBrush = theme.BorderBrush;

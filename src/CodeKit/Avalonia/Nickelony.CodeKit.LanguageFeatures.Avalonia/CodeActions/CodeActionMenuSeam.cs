@@ -71,6 +71,7 @@ internal static class CodeActionMenuSeam
 	{
 		Point? result = source.TranslatePoint(point, target);
 		translated = result.GetValueOrDefault();
+
 		return result.HasValue;
 	}
 

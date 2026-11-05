@@ -4,9 +4,9 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Indentation;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
@@ -15,14 +15,14 @@ using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Indentation;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>
 /// Verifies that the selection source reports the caret, selection, and document of a real text area, and raises its notifications for the events
@@ -309,6 +309,7 @@ public sealed class CodeActionSelectionSourceTests
 
 		editor.CaretOffset = 4;
 		editor.TextArea.Selection = Selection.Create(editor.TextArea, 1, 3);
+
 		document.Insert(0, "zero ");
 		editor.Document = new TextDocument("alpha");
 		editor.Document.Insert(0, "beta ");

@@ -3,7 +3,9 @@ using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
-/// <summary>Covers how the provider follows the <c>openClose</c> option of <c>textDocumentSync</c>, and the save that reaches a server without it.</summary>
+/// <summary>
+/// Covers how the provider follows the <c>openClose</c> option of <c>textDocumentSync</c>, and the save that reaches a server without it.
+/// </summary>
 [TestClass]
 public sealed class LanguageServerFeatureProviderOpenCloseTests
 {
@@ -58,7 +60,13 @@ public sealed class LanguageServerFeatureProviderOpenCloseTests
 	[TestMethod]
 	public async Task CloseDocument_AServerThatDeclinedTheOpenAndClose_ReceivesNoDidClose()
 	{
-		using var client = new FakeStatefulLanguageServerClient { SupportsDidOpenClose = false, SupportsSemanticTokensFull = true, SemanticTokenTypes = ["variable"] };
+		using var client = new FakeStatefulLanguageServerClient
+		{
+			SupportsDidOpenClose = false,
+			SupportsSemanticTokensFull = true,
+			SemanticTokenTypes = ["variable"],
+		};
+
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
 		provider.OpenDocument(s_filePath, "local value = 1");
@@ -149,8 +157,12 @@ public sealed class LanguageServerFeatureProviderOpenCloseTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
 		provider.OpenDocument(s_filePath, "local value = 1");
+
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DidOpenMethod, 1, TestPolling.DefaultTimeout));
-		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.State == LanguageServerFeatureProviderState.Ready, TestPolling.DefaultTimeout));
+
+		Assert.IsTrue(
+			await TestPolling.ForConditionAsync(() => provider.State == LanguageServerFeatureProviderState.Ready, TestPolling.DefaultTimeout)
+		);
 
 		client.ThrowIOExceptionOnNextDidSave = true;
 		provider.SaveDocument(s_filePath);

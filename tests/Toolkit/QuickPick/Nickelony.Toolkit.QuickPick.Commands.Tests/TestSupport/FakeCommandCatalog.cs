@@ -15,7 +15,6 @@ internal sealed class FakeCommandCatalog : ICommandCatalog
 	public bool TryGetDescriptor(string id, [NotNullWhen(true)] out CommandDescriptor? descriptor)
 	{
 		descriptor = _descriptors.Find(candidate => candidate.Id == id);
-
 		return descriptor is not null;
 	}
 }

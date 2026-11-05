@@ -111,7 +111,9 @@ internal sealed class SampleDocumentPersister
 		List<string> written = [];
 		List<string> failures = [];
 
-		foreach (SamplePane pane in _tabs.Panes.Where(pane => pane.View.IsDirty).DistinctBy(pane => pane.FilePath, SampleDocuments.PathComparer).ToList())
+		foreach (
+			SamplePane pane in _tabs.Panes.Where(pane => pane.View.IsDirty).DistinctBy(pane => pane.FilePath, SampleDocuments.PathComparer).ToList()
+		)
 		{
 			if (await WriteAsync(pane) is { } failure)
 				failures.Add(failure);

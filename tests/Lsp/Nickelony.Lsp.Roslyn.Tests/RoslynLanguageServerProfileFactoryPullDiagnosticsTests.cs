@@ -3,8 +3,8 @@ using System.Text.Json;
 namespace Nickelony.Lsp.Roslyn.Tests;
 
 /// <summary>
-/// Covers the pull diagnostics of the profile that the Roslyn factory creates, end to end through the fake client, with a test language in place of
-/// a shipped one.
+/// Covers the pull diagnostics of the profile that the Roslyn factory creates, end to end through the fake client, with a test language in place
+/// of a shipped one.
 /// </summary>
 [TestClass]
 public sealed class RoslynLanguageServerProfileFactoryPullDiagnosticsTests
@@ -22,6 +22,7 @@ public sealed class RoslynLanguageServerProfileFactoryPullDiagnosticsTests
 	{
 		using var client = new FakeLanguageServerClient { ConnectionGeneration = 1, SupportsPullDiagnostics = true };
 		using var provider = LanguageServerFeatureProvider.Create(TestRoslynLanguages.TestProfile, [s_workspaceRoot], client);
+
 		var updates = new List<int>();
 
 		provider.DiagnosticsUpdated += (_, eventArgs) => updates.Add(eventArgs.Diagnostics.Count);

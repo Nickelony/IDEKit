@@ -134,6 +134,7 @@ public static class WordMatcher
 			}
 
 			ranges.Add(new MatchRange(start, length));
+
 			start = positions[index];
 			length = 1;
 		}

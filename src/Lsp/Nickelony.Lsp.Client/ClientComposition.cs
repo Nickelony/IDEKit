@@ -53,7 +53,7 @@ internal sealed class ClientComposition
 			WorkspaceRootsDisplayText: workspaceRoots.DisplayText,
 			Lifetime,
 			hooks,
-			options.ServerOutput
+			ServerOutput: options.ServerOutput
 		);
 
 		Observer = new BackgroundTaskObserver(

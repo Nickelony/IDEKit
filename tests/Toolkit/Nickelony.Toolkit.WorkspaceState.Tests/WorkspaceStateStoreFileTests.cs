@@ -1,10 +1,13 @@
 using System.Text;
+using System.Text.Json.Serialization.Metadata;
 using Nickelony.Toolkit.AtomicFiles;
 using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Toolkit.WorkspaceState.Tests;
 
-/// <summary>Covers reading and writing a named state file whole: the bytes, the typed form, a missing file, a damaged file and a failed publish.</summary>
+/// <summary>
+/// Covers reading and writing a named state file whole: the bytes, the typed form, a missing file, a damaged file and a failed publish.
+/// </summary>
 [TestClass]
 public sealed class WorkspaceStateStoreFileTests
 {
@@ -44,7 +47,7 @@ public sealed class WorkspaceStateStoreFileTests
 
 		Assert.AreEqual(WorkspaceStateWriteOutcome.Written, written.Outcome);
 		Assert.AreEqual(WorkspaceStateReadOutcome.Read, read.Outcome);
-		CollectionAssert.AreEqual(new byte[] { 1, 2, 3 }, read.Value.ToArray());
+		Assert.AreSequenceEqual(new byte[] { 1, 2, 3 }, read.Value.ToArray());
 		Assert.IsEmpty(Directory.GetFiles(store.StateFolderPath, "*.tmp"));
 	}
 
@@ -95,7 +98,13 @@ public sealed class WorkspaceStateStoreFileTests
 		await plain.WriteAsync("tabs.txt", "old"u8.ToArray(), Token);
 
 		var failing = new AtomicFilePrimitives { ReplaceFile = static (_, _) => throw new IOException("the replace failed") };
-		var store = new WorkspaceStateStore(plain.RootFolderPath, plain.StateFolderPath, plain.PathComparison, failing);
+
+		var store = new WorkspaceStateStore(
+			normalizedRootFolderPath: plain.RootFolderPath,
+			normalizedStateFolderPath: plain.StateFolderPath,
+			pathComparison: plain.PathComparison,
+			primitives: failing
+		);
 
 		WorkspaceStateWriteResult result = await store.WriteAsync("tabs.txt", "new"u8.ToArray(), Token);
 
@@ -123,7 +132,15 @@ public sealed class WorkspaceStateStoreFileTests
 
 		Assert.AreEqual(
 			WorkspaceStateWriteOutcome.Canceled,
-			(await store.WriteAsync("tabs.json", new FakeEntriesDocument(), TestEntriesSerialization.Default.FakeEntriesDocument, canceled.Token)).Outcome
+
+			(
+				await store.WriteAsync(
+					fileName: "tabs.json",
+					document: new FakeEntriesDocument(),
+					typeInfo: TestEntriesSerialization.Default.FakeEntriesDocument,
+					cancellationToken: canceled.Token
+				)
+			).Outcome
 		);
 
 		Assert.IsFalse(Directory.Exists(store.StateFolderPath));
@@ -133,11 +150,22 @@ public sealed class WorkspaceStateStoreFileTests
 	public async Task TheTypedForms_RoundTripADocument()
 	{
 		using var temp = new TemporaryDirectory();
-		WorkspaceStateStore store = Create(temp);
-		FakeEntriesDocument document = FakeEntriesDocument.With(FakeEntriesDocument.With(null, "a/b.map", 3), "c.map", 7);
 
-		WorkspaceStateWriteResult written = await store.WriteAsync("entries.json", document, TestEntriesSerialization.Default.FakeEntriesDocument, Token);
-		WorkspaceStateReadResult<FakeEntriesDocument> read = await store.ReadAsync("entries.json", TestEntriesSerialization.Default.FakeEntriesDocument, Token);
+		WorkspaceStateStore store = Create(temp);
+		var document = FakeEntriesDocument.With(FakeEntriesDocument.With(null, "a/b.map", 3), "c.map", 7);
+
+		WorkspaceStateWriteResult written = await store.WriteAsync(
+			fileName: "entries.json",
+			document,
+			typeInfo: TestEntriesSerialization.Default.FakeEntriesDocument,
+			cancellationToken: Token
+		);
+
+		WorkspaceStateReadResult<FakeEntriesDocument> read = await store.ReadAsync(
+			"entries.json",
+			TestEntriesSerialization.Default.FakeEntriesDocument,
+			Token
+		);
 
 		Assert.AreEqual(WorkspaceStateWriteOutcome.Written, written.Outcome);
 		Assert.AreEqual(WorkspaceStateReadOutcome.Read, read.Outcome);
@@ -152,7 +180,11 @@ public sealed class WorkspaceStateStoreFileTests
 		using var temp = new TemporaryDirectory();
 		WorkspaceStateStore store = Create(temp);
 
-		WorkspaceStateReadResult<FakeEntriesDocument> read = await store.ReadAsync("entries.json", TestEntriesSerialization.Default.FakeEntriesDocument, Token);
+		WorkspaceStateReadResult<FakeEntriesDocument> read = await store.ReadAsync(
+			"entries.json",
+			TestEntriesSerialization.Default.FakeEntriesDocument,
+			Token
+		);
 
 		Assert.AreEqual(WorkspaceStateReadOutcome.Missing, read.Outcome);
 		Assert.IsNull(read.Value);
@@ -171,7 +203,11 @@ public sealed class WorkspaceStateStoreFileTests
 		Directory.CreateDirectory(store.StateFolderPath);
 		await File.WriteAllTextAsync(PathOf(store, "entries.json"), content, Token);
 
-		WorkspaceStateReadResult<FakeEntriesDocument> read = await store.ReadAsync("entries.json", TestEntriesSerialization.Default.FakeEntriesDocument, Token);
+		WorkspaceStateReadResult<FakeEntriesDocument> read = await store.ReadAsync(
+			"entries.json",
+			TestEntriesSerialization.Default.FakeEntriesDocument,
+			Token
+		);
 
 		Assert.AreEqual(WorkspaceStateReadOutcome.Failed, read.Outcome);
 		Assert.IsNull(read.Value);
@@ -199,7 +235,13 @@ public sealed class WorkspaceStateStoreFileTests
 		WorkspaceStateStore store = Create(temp);
 		await store.WriteAsync("tabs.txt", Encoding.UTF8.GetBytes("content"), Token);
 
-		await using var holder = new FileStream(PathOf(store, "tabs.txt"), FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
+		await using var holder = new FileStream(
+			path: PathOf(store, "tabs.txt"),
+			mode: FileMode.Open,
+			access: FileAccess.ReadWrite,
+			share: FileShare.ReadWrite | FileShare.Delete
+		);
+
 		WorkspaceStateReadResult<ReadOnlyMemory<byte>> read = await store.ReadAsync("tabs.txt", Token);
 
 		Assert.AreEqual(WorkspaceStateReadOutcome.Read, read.Outcome);
@@ -216,28 +258,48 @@ public sealed class WorkspaceStateStoreFileTests
 	public async Task AMember_WithAFileNameThatIsNoSingleName_Throws(string fileName)
 	{
 		using var temp = new TemporaryDirectory();
+
 		WorkspaceStateStore store = Create(temp);
-		var typeInfo = TestEntriesSerialization.Default.FakeEntriesDocument;
+		JsonTypeInfo<FakeEntriesDocument> typeInfo = TestEntriesSerialization.Default.FakeEntriesDocument;
 
 		await Assert.ThrowsExactlyAsync<ArgumentException>(() => store.ReadAsync(fileName, Token));
 		await Assert.ThrowsExactlyAsync<ArgumentException>(() => store.ReadAsync(fileName, typeInfo, Token));
 		await Assert.ThrowsExactlyAsync<ArgumentException>(() => store.WriteAsync(fileName, new byte[] { 1 }, Token));
-		await Assert.ThrowsExactlyAsync<ArgumentException>(() => store.WriteAsync(fileName, new FakeEntriesDocument(), typeInfo, Token));
-		await Assert.ThrowsExactlyAsync<ArgumentException>(() => store.UpdateAsync(fileName, typeInfo, current => current, Token));
+
+		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
+			store.WriteAsync(fileName, document: new FakeEntriesDocument(), typeInfo, cancellationToken: Token)
+		);
+
+		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
+			store.UpdateAsync(fileName, typeInfo, update: current => current, cancellationToken: Token)
+		);
 	}
 
 	[TestMethod]
 	public async Task AMember_WithNullArguments_Throws()
 	{
 		using var temp = new TemporaryDirectory();
+
 		WorkspaceStateStore store = Create(temp);
-		var typeInfo = TestEntriesSerialization.Default.FakeEntriesDocument;
+		JsonTypeInfo<FakeEntriesDocument> typeInfo = TestEntriesSerialization.Default.FakeEntriesDocument;
 
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => store.ReadAsync(null!, Token));
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => store.ReadAsync<FakeEntriesDocument>("a.json", null!, Token));
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => store.WriteAsync("a.json", (FakeEntriesDocument)null!, typeInfo, Token));
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => store.WriteAsync<FakeEntriesDocument>("a.json", new FakeEntriesDocument(), null!, Token));
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => store.UpdateAsync<FakeEntriesDocument>("a.json", null!, current => current, Token));
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => store.UpdateAsync("a.json", typeInfo, null!, Token));
+
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
+			store.WriteAsync(fileName: "a.json", document: (FakeEntriesDocument)null!, typeInfo, cancellationToken: Token)
+		);
+
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
+			store.WriteAsync<FakeEntriesDocument>(fileName: "a.json", document: new FakeEntriesDocument(), typeInfo: null!, cancellationToken: Token)
+		);
+
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
+			store.UpdateAsync<FakeEntriesDocument>(fileName: "a.json", typeInfo: null!, update: current => current, cancellationToken: Token)
+		);
+
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
+			store.UpdateAsync(fileName: "a.json", typeInfo, update: null!, cancellationToken: Token)
+		);
 	}
 }

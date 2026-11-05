@@ -46,6 +46,7 @@ public sealed class AtomicFileWriterTests
 	public async Task WriteAsync_OverAnExistingFile_ReplacesItWithTheCompleteContent()
 	{
 		using var temp = new TemporaryDirectory();
+
 		string destination = await CreateFileAsync(temp, "original");
 		byte[] content = Encoding.UTF8.GetBytes(new string('x', 200_000));
 
@@ -74,6 +75,7 @@ public sealed class AtomicFileWriterTests
 	public async Task WriteAsync_PublishesOnlyAfterTheCompleteContentIsStaged()
 	{
 		using var temp = new TemporaryDirectory();
+
 		string destination = await CreateFileAsync(temp, "original");
 		byte[] content = Encoding.UTF8.GetBytes(new string('x', 200_000));
 		byte[]? stagedAtPublish = null;
@@ -86,6 +88,7 @@ public sealed class AtomicFileWriterTests
 				{
 					stagedAtPublish = File.ReadAllBytes(staged);
 					destinationAtPublish = File.ReadAllText(target);
+
 					File.Replace(staged, target, null);
 				},
 			}
@@ -102,13 +105,19 @@ public sealed class AtomicFileWriterTests
 	public async Task WriteAsync_WhenTheCheckBeforeThePublishThrows_FailsAndLeavesTheOldFileWhole()
 	{
 		using var temp = new TemporaryDirectory();
+
 		string destination = await CreateFileAsync(temp, "original");
 		int publishes = 0;
 
 		var writer = new AtomicFileWriter(new AtomicFilePrimitives { ReplaceFile = (_, _) => publishes++ });
 		var options = new AtomicWriteOptions { Precondition = _ => throw new IOException("The destination cannot be read.", GenericIOFailure) };
 
-		AtomicWriteResult result = await writer.WriteAsync(destination, "replacement"u8.ToArray(), options, Token);
+		AtomicWriteResult result = await writer.WriteAsync(
+			destinationPath: destination,
+			content: "replacement"u8.ToArray(),
+			options,
+			cancellationToken: Token
+		);
 
 		Assert.AreEqual(AtomicWriteOutcome.Failed, result.Outcome);
 		Assert.IsInstanceOfType<IOException>(result.Exception);
@@ -121,13 +130,19 @@ public sealed class AtomicFileWriterTests
 	public async Task WriteAsync_WhenThePreconditionDeclines_RejectsWithoutPublishing()
 	{
 		using var temp = new TemporaryDirectory();
+
 		string destination = await CreateFileAsync(temp, "original");
 		int publishes = 0;
 
 		var writer = new AtomicFileWriter(new AtomicFilePrimitives { ReplaceFile = (_, _) => publishes++ });
 		var options = new AtomicWriteOptions { Precondition = _ => Task.FromResult(false) };
 
-		AtomicWriteResult result = await writer.WriteAsync(destination, "replacement"u8.ToArray(), options, Token);
+		AtomicWriteResult result = await writer.WriteAsync(
+			destinationPath: destination,
+			content: "replacement"u8.ToArray(),
+			options,
+			cancellationToken: Token
+		);
 
 		Assert.AreEqual(AtomicWriteOutcome.Rejected, result.Outcome);
 		Assert.AreEqual(0, publishes);
@@ -139,7 +154,9 @@ public sealed class AtomicFileWriterTests
 	public async Task WriteAsync_RunsAPassingPreconditionOnceTheContentIsStaged()
 	{
 		using var temp = new TemporaryDirectory();
+
 		string destination = await CreateFileAsync(temp, "original");
+
 		int checks = 0;
 		int stagedFilesAtCheck = -1;
 
@@ -149,11 +166,17 @@ public sealed class AtomicFileWriterTests
 			{
 				checks++;
 				stagedFilesAtCheck = StagedFiles(temp).Length;
+
 				return Task.FromResult(true);
 			},
 		};
 
-		AtomicWriteResult result = await new AtomicFileWriter().WriteAsync(destination, "replacement"u8.ToArray(), options, Token);
+		AtomicWriteResult result = await new AtomicFileWriter().WriteAsync(
+			destinationPath: destination,
+			content: "replacement"u8.ToArray(),
+			options,
+			cancellationToken: Token
+		);
 
 		Assert.AreEqual(AtomicWriteOutcome.Written, result.Outcome);
 		Assert.AreEqual(1, checks);
@@ -214,6 +237,7 @@ public sealed class AtomicFileWriterTests
 	public async Task WriteAsync_WhenEveryPublishMeetsASharingViolation_RetriesAndFailsWithTheOldFile()
 	{
 		using var temp = new TemporaryDirectory();
+
 		string destination = await CreateFileAsync(temp, "original");
 		int attempts = 0;
 
@@ -240,6 +264,7 @@ public sealed class AtomicFileWriterTests
 	public async Task WriteAsync_WhenASharingViolationClears_PublishesOnTheRetry()
 	{
 		using var temp = new TemporaryDirectory();
+
 		string destination = await CreateFileAsync(temp, "original");
 		int attempts = 0;
 
@@ -267,8 +292,10 @@ public sealed class AtomicFileWriterTests
 	public async Task WriteAsync_WhenThePreconditionThrowsAnIOExceptionBeforeARetry_FailsWithTheOldFile()
 	{
 		using var temp = new TemporaryDirectory();
+
 		string destination = await CreateFileAsync(temp, "original");
 		int checks = 0;
+
 		var thrown = new IOException("The record of the destination could not be read.");
 
 		var writer = new AtomicFileWriter(
@@ -277,7 +304,12 @@ public sealed class AtomicFileWriterTests
 
 		var options = new AtomicWriteOptions { Precondition = _ => checks++ == 0 ? Task.FromResult(true) : throw thrown };
 
-		AtomicWriteResult result = await writer.WriteAsync(destination, "replacement"u8.ToArray(), options, Token);
+		AtomicWriteResult result = await writer.WriteAsync(
+			destinationPath: destination,
+			content: "replacement"u8.ToArray(),
+			options,
+			cancellationToken: Token
+		);
 
 		Assert.AreEqual(AtomicWriteOutcome.Failed, result.Outcome);
 		Assert.AreSame(thrown, result.Exception);
@@ -289,7 +321,9 @@ public sealed class AtomicFileWriterTests
 	public async Task WriteAsync_AfterASharingViolation_ChecksThePreconditionBeforeTheRetry()
 	{
 		using var temp = new TemporaryDirectory();
+
 		string destination = await CreateFileAsync(temp, "original");
+
 		int attempts = 0;
 		int checks = 0;
 
@@ -306,7 +340,12 @@ public sealed class AtomicFileWriterTests
 
 		var options = new AtomicWriteOptions { Precondition = _ => Task.FromResult(checks++ == 0) };
 
-		AtomicWriteResult result = await writer.WriteAsync(destination, "replacement"u8.ToArray(), options, Token);
+		AtomicWriteResult result = await writer.WriteAsync(
+			destinationPath: destination,
+			content: "replacement"u8.ToArray(),
+			options,
+			cancellationToken: Token
+		);
 
 		Assert.AreEqual(AtomicWriteOutcome.Rejected, result.Outcome);
 		Assert.AreEqual(1, attempts, "The declined precondition stopped the retry.");
@@ -348,7 +387,12 @@ public sealed class AtomicFileWriterTests
 			},
 		};
 
-		AtomicWriteResult result = await new AtomicFileWriter().WriteAsync(destination, "replacement"u8.ToArray(), options, source.Token);
+		AtomicWriteResult result = await new AtomicFileWriter().WriteAsync(
+			destinationPath: destination,
+			content: "replacement"u8.ToArray(),
+			options,
+			cancellationToken: source.Token
+		);
 
 		Assert.AreEqual(AtomicWriteOutcome.Canceled, result.Outcome);
 		Assert.AreEqual("original", await File.ReadAllTextAsync(destination, Token));
@@ -452,10 +496,10 @@ public sealed class AtomicFileWriterTests
 		string destination = await CreateFileAsync(temp, "original");
 
 		AtomicWriteResult result = await new AtomicFileWriter().WriteAsync(
-			destination,
-			"replacement"u8.ToArray(),
-			new AtomicWriteOptions { Mode = AtomicWriteMode.CreateNew },
-			Token
+			destinationPath: destination,
+			content: "replacement"u8.ToArray(),
+			options: new AtomicWriteOptions { Mode = AtomicWriteMode.CreateNew },
+			cancellationToken: Token
 		);
 
 		Assert.AreEqual(AtomicWriteOutcome.Failed, result.Outcome);
@@ -480,7 +524,12 @@ public sealed class AtomicFileWriterTests
 			},
 		};
 
-		AtomicWriteResult result = await new AtomicFileWriter().WriteAsync(destination, "replacement"u8.ToArray(), options, Token);
+		AtomicWriteResult result = await new AtomicFileWriter().WriteAsync(
+			destinationPath: destination,
+			content: "replacement"u8.ToArray(),
+			options,
+			cancellationToken: Token
+		);
 
 		Assert.AreEqual(AtomicWriteOutcome.PublishStateUnknown, result.Outcome);
 		Assert.AreEqual("someone else's", await File.ReadAllTextAsync(destination, Token));
@@ -494,10 +543,10 @@ public sealed class AtomicFileWriterTests
 		string destination = temp.GetFilePath("missing.txt");
 
 		AtomicWriteResult result = await new AtomicFileWriter().WriteAsync(
-			destination,
-			"replacement"u8.ToArray(),
-			new AtomicWriteOptions { Mode = AtomicWriteMode.ReplaceExisting },
-			Token
+			destinationPath: destination,
+			content: "replacement"u8.ToArray(),
+			options: new AtomicWriteOptions { Mode = AtomicWriteMode.ReplaceExisting },
+			cancellationToken: Token
 		);
 
 		Assert.AreEqual(AtomicWriteOutcome.Failed, result.Outcome);
@@ -517,10 +566,10 @@ public sealed class AtomicFileWriterTests
 		Directory.CreateDirectory(destination);
 
 		AtomicWriteResult result = await new AtomicFileWriter().WriteAsync(
-			destination,
-			"content"u8.ToArray(),
-			new AtomicWriteOptions { Mode = mode },
-			Token
+			destinationPath: destination,
+			content: "content"u8.ToArray(),
+			options: new AtomicWriteOptions { Mode = mode },
+			cancellationToken: Token
 		);
 
 		Assert.AreEqual(AtomicWriteOutcome.Failed, result.Outcome);
@@ -556,6 +605,7 @@ public sealed class AtomicFileWriterTests
 	public async Task WriteAsync_InReplaceOrCreateMode_ReplacesTheFileWhenItWasCreatedAfterTheProbe()
 	{
 		using var temp = new TemporaryDirectory();
+
 		string destination = temp.GetFilePath("raced.txt");
 		int moves = 0;
 
@@ -566,6 +616,7 @@ public sealed class AtomicFileWriterTests
 				{
 					moves++;
 					File.WriteAllText(target, "someone else's");
+
 					throw new IOException("The destination exists.", GenericIOFailure);
 				},
 			}
@@ -583,7 +634,6 @@ public sealed class AtomicFileWriterTests
 	private static Func<string, bool> StaleOnFirstProbe(string destination, bool staleAnswer)
 	{
 		int probes = 0;
-
 		return path => path == destination && probes++ == 0 ? staleAnswer : File.Exists(path);
 	}
 
@@ -591,13 +641,19 @@ public sealed class AtomicFileWriterTests
 	public async Task WriteAsync_InReplaceOrCreateMode_WhenTheFileAppearsAfterTheProbe_RunsThePreconditionAgainAndRejectsOnADecline()
 	{
 		using var temp = new TemporaryDirectory();
+
 		string destination = await CreateFileAsync(temp, "someone else's");
 		int checks = 0;
 
 		var writer = new AtomicFileWriter(new AtomicFilePrimitives { FileExists = StaleOnFirstProbe(destination, staleAnswer: false) });
 		var options = new AtomicWriteOptions { Precondition = _ => Task.FromResult(++checks == 1) };
 
-		AtomicWriteResult result = await writer.WriteAsync(destination, "replacement"u8.ToArray(), options, Token);
+		AtomicWriteResult result = await writer.WriteAsync(
+			destinationPath: destination,
+			content: "replacement"u8.ToArray(),
+			options,
+			cancellationToken: Token
+		);
 
 		Assert.AreEqual(AtomicWriteOutcome.Rejected, result.Outcome);
 		Assert.AreEqual(2, checks);
@@ -609,13 +665,19 @@ public sealed class AtomicFileWriterTests
 	public async Task WriteAsync_InReplaceOrCreateMode_WhenTheFileAppearsAfterTheProbe_ReplacesItWhileThePreconditionHolds()
 	{
 		using var temp = new TemporaryDirectory();
+
 		string destination = await CreateFileAsync(temp, "someone else's");
 		int checks = 0;
 
 		var writer = new AtomicFileWriter(new AtomicFilePrimitives { FileExists = StaleOnFirstProbe(destination, staleAnswer: false) });
 		var options = new AtomicWriteOptions { Precondition = _ => Task.FromResult(++checks > 0) };
 
-		AtomicWriteResult result = await writer.WriteAsync(destination, "replacement"u8.ToArray(), options, Token);
+		AtomicWriteResult result = await writer.WriteAsync(
+			destinationPath: destination,
+			content: "replacement"u8.ToArray(),
+			options,
+			cancellationToken: Token
+		);
 
 		Assert.AreEqual(AtomicWriteOutcome.Written, result.Outcome);
 		Assert.AreEqual(2, checks);
@@ -627,6 +689,7 @@ public sealed class AtomicFileWriterTests
 	public async Task WriteAsync_InReplaceOrCreateMode_WhenTheFileIsDeletedAfterTheProbe_RunsThePreconditionAgainAndRejectsOnADecline()
 	{
 		using var temp = new TemporaryDirectory();
+
 		string destination = temp.GetFilePath("forgotten.txt");
 		int checks = 0;
 
@@ -640,7 +703,12 @@ public sealed class AtomicFileWriterTests
 
 		var options = new AtomicWriteOptions { Precondition = _ => Task.FromResult(++checks == 1) };
 
-		AtomicWriteResult result = await writer.WriteAsync(destination, "replacement"u8.ToArray(), options, Token);
+		AtomicWriteResult result = await writer.WriteAsync(
+			destinationPath: destination,
+			content: "replacement"u8.ToArray(),
+			options,
+			cancellationToken: Token
+		);
 
 		Assert.AreEqual(AtomicWriteOutcome.Rejected, result.Outcome);
 		Assert.AreEqual(2, checks);
@@ -652,6 +720,7 @@ public sealed class AtomicFileWriterTests
 	public async Task WriteAsync_InReplaceOrCreateMode_WhenTheFileIsDeletedAfterTheProbe_CreatesItWhileThePreconditionHolds()
 	{
 		using var temp = new TemporaryDirectory();
+
 		string destination = temp.GetFilePath("forgotten.txt");
 		int checks = 0;
 
@@ -665,7 +734,12 @@ public sealed class AtomicFileWriterTests
 
 		var options = new AtomicWriteOptions { Precondition = _ => Task.FromResult(++checks > 0) };
 
-		AtomicWriteResult result = await writer.WriteAsync(destination, "replacement"u8.ToArray(), options, Token);
+		AtomicWriteResult result = await writer.WriteAsync(
+			destinationPath: destination,
+			content: "replacement"u8.ToArray(),
+			options,
+			cancellationToken: Token
+		);
 
 		Assert.AreEqual(AtomicWriteOutcome.Written, result.Outcome);
 		Assert.AreEqual(2, checks);
@@ -694,7 +768,12 @@ public sealed class AtomicFileWriterTests
 			},
 		};
 
-		AtomicWriteResult result = await writer.WriteAsync(destination, "replacement"u8.ToArray(), options, cancellation.Token);
+		AtomicWriteResult result = await writer.WriteAsync(
+			destinationPath: destination,
+			content: "replacement"u8.ToArray(),
+			options,
+			cancellationToken: cancellation.Token
+		);
 
 		Assert.AreEqual(AtomicWriteOutcome.Canceled, result.Outcome);
 		Assert.AreEqual(2, checks);
@@ -706,6 +785,7 @@ public sealed class AtomicFileWriterTests
 	public async Task WriteAsync_PicksBetweenAReplaceAndAMoveWithTheFileExistsOperation()
 	{
 		using var temp = new TemporaryDirectory();
+
 		string destination = temp.GetFilePath("probed.txt");
 		List<string> operations = [];
 
@@ -747,15 +827,17 @@ public sealed class AtomicFileWriterTests
 	[TestMethod]
 	public async Task WriteAsync_WithABlankPath_Throws()
 	{
-		await Assert.ThrowsExactlyAsync<ArgumentException>(() => new AtomicFileWriter().WriteAsync("  ", ReadOnlyMemory<byte>.Empty, cancellationToken: Token));
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => new AtomicFileWriter().WriteAsync(null!, ReadOnlyMemory<byte>.Empty, cancellationToken: Token));
+		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
+			new AtomicFileWriter().WriteAsync("  ", ReadOnlyMemory<byte>.Empty, cancellationToken: Token)
+		);
+
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
+			new AtomicFileWriter().WriteAsync(null!, ReadOnlyMemory<byte>.Empty, cancellationToken: Token)
+		);
 	}
 
 	[TestMethod]
-	public void Constructor_WithNullPrimitives_Throws()
-	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => new AtomicFileWriter(null!));
-	}
+	public void Constructor_WithNullPrimitives_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new AtomicFileWriter(null!));
 
 	[TestMethod]
 	[OSCondition(OperatingSystems.Linux | OperatingSystems.OSX)]

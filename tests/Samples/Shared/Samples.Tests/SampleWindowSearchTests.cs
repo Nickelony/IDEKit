@@ -73,6 +73,7 @@ public sealed class SampleWindowSearchTests
 			window =>
 			{
 				SamplePane pane = window.Workbench.LuaPane();
+
 				pane.Editor.Text = Script;
 				pane.Editor.CaretOffset = 0;
 				window.Workbench.FindAndReplace.Search = new SampleSearchOptions("print");
@@ -96,6 +97,7 @@ public sealed class SampleWindowSearchTests
 			async window =>
 			{
 				SamplePane pane = window.Workbench.LuaPane();
+
 				window.Workbench.Tabs.ActivePane = pane;
 				pane.Editor.Text = "prnt(1)";
 				pane.Editor.CaretOffset = 0;
@@ -126,6 +128,7 @@ public sealed class SampleWindowSearchTests
 			async window =>
 			{
 				SamplePane pane = window.Workbench.LuaPane();
+
 				pane.Editor.Text = "-- TODO first\nprnt(1)";
 				pane.Editor.CaretOffset = 0;
 

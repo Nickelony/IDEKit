@@ -433,11 +433,7 @@ public partial class KeyBindingServiceTests
 		const string CommandId = "editor.save";
 
 		var catalog = new KeyBindingCatalog([
-			new KeyBindingDescriptor(
-				CommandId,
-				KeyBindingRemappingPolicy.Remappable,
-				new KeyStroke(KeyCode.S, KeyModifiers.Control)
-			),
+			new KeyBindingDescriptor(CommandId, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.S, KeyModifiers.Control)),
 		]);
 
 		var overrides = new KeyBindingOverrides();

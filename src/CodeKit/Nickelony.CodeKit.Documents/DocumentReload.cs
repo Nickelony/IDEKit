@@ -13,8 +13,8 @@ namespace Nickelony.CodeKit.Documents;
 /// <para>
 /// An <paramref name="Encoding"/> re-reads a clean document whose file did not change, so a host can reopen a file with another encoding.
 /// The reload reports <see cref="DocumentReloadOutcome.Unchanged"/> only when the decoded text and format match the document's,
-/// and otherwise the document records the encoding in its format. The file system must return the file's bytes: a read that returns decoded content
-/// fails the reload with <see cref="DocumentReloadOutcome.ReadFailed"/> and the <c>EncodingNotApplicable</c> failure code, and an encoding
+/// and otherwise the document records the encoding in its format. The file system must return the file's bytes: a read that returns decoded
+/// content fails the reload with <see cref="DocumentReloadOutcome.ReadFailed"/> and the <c>EncodingNotApplicable</c> failure code, and an encoding
 /// that the process cannot resolve fails it with <c>EncodingUnavailable</c>.
 /// </para>
 /// <para>
@@ -27,8 +27,7 @@ namespace Nickelony.CodeKit.Documents;
 /// </para>
 /// <para>
 /// A document with unsaved changes is never re-read, because adopting the disk would discard the changes.
-/// Its reload with an <paramref name="Encoding"/> reports <see cref="DocumentReloadOutcome.UnsavedChanges"/>, and the host saves
-/// or discards first.
+/// Its reload with an <paramref name="Encoding"/> reports <see cref="DocumentReloadOutcome.UnsavedChanges"/>, and the host saves or discards first.
 /// </para>
 /// </remarks>
 public sealed record DocumentReloadRequest(DocumentRequestIdentity Identity, TextEncoding? Encoding = null);

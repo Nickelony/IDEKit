@@ -1,6 +1,6 @@
-using Nickelony.CodeKit.Text.Validation;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
+using Nickelony.CodeKit.Text.Validation;
 #if AVALONIAEDIT
 using Avalonia;
 using AvaloniaEdit.CodeCompletion;

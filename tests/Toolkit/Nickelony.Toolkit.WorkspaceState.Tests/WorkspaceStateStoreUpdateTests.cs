@@ -6,8 +6,8 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.Toolkit.WorkspaceState.Tests;
 
 /// <summary>
-/// Covers the update of the document of a state file: that it keeps the entries other writers made, inside the process and against another
-/// process, and that it never writes over a file it cannot read.
+/// Covers the update of the document of a state file: that it keeps the entries other writers made, inside the process and against another process,
+/// and that it never writes over a file it cannot read.
 /// </summary>
 [TestClass]
 public sealed class WorkspaceStateStoreUpdateTests
@@ -37,24 +37,26 @@ public sealed class WorkspaceStateStoreUpdateTests
 		Directory.CreateDirectory(store.StateFolderPath);
 		File.WriteAllBytes(Path.Combine(store.StateFolderPath, FileName), JsonSerializer.SerializeToUtf8Bytes(document, s_typeInfo));
 	}
+
 	[TestMethod]
 	public async Task UpdateAsync_OfAMissingFile_PassesNullAndCreatesTheFile()
 	{
 		using var temp = new TemporaryDirectory();
+
 		WorkspaceStateStore store = Create(temp);
 		bool sawNull = false;
 
 		WorkspaceStateWriteResult result = await store.UpdateAsync(
 			FileName,
-			s_typeInfo,
+			typeInfo: s_typeInfo,
 
-			current =>
+			update: current =>
 			{
 				sawNull = current is null;
 				return FakeEntriesDocument.With(current, "a", 1);
 			},
 
-			Token
+			cancellationToken: Token
 		);
 
 		Assert.AreEqual(WorkspaceStateWriteOutcome.Written, result.Outcome);
@@ -68,7 +70,7 @@ public sealed class WorkspaceStateStoreUpdateTests
 		using var temp = new TemporaryDirectory();
 		WorkspaceStateStore store = Create(temp);
 
-		WorkspaceStateWriteResult result = await store.UpdateAsync(FileName, s_typeInfo, _ => null, Token);
+		WorkspaceStateWriteResult result = await store.UpdateAsync(FileName, typeInfo: s_typeInfo, update: _ => null, cancellationToken: Token);
 
 		Assert.AreEqual(WorkspaceStateWriteOutcome.Unchanged, result.Outcome);
 		Assert.IsFalse(Directory.Exists(store.StateFolderPath));
@@ -78,6 +80,7 @@ public sealed class WorkspaceStateStoreUpdateTests
 	public async Task UpdateAsync_ThatProducesTheContentOfTheFile_PublishesNothing()
 	{
 		using var temp = new TemporaryDirectory();
+
 		WorkspaceStateStore plain = Create(temp);
 		int publishes = 0;
 
@@ -96,12 +99,31 @@ public sealed class WorkspaceStateStoreUpdateTests
 			},
 		};
 
-		var store = new WorkspaceStateStore(plain.RootFolderPath, plain.StateFolderPath, plain.PathComparison, counting);
+		var store = new WorkspaceStateStore(
+			normalizedRootFolderPath: plain.RootFolderPath,
+			normalizedStateFolderPath: plain.StateFolderPath,
+			pathComparison: plain.PathComparison,
+			primitives: counting
+		);
 
-		Assert.AreEqual(WorkspaceStateWriteOutcome.Written, (await store.UpdateAsync(FileName, s_typeInfo, c => FakeEntriesDocument.With(c, "a", 1), Token)).Outcome);
+		Assert.AreEqual(
+			WorkspaceStateWriteOutcome.Written,
+
+			(
+				await store.UpdateAsync(FileName, typeInfo: s_typeInfo, update: c => FakeEntriesDocument.With(c, "a", 1), cancellationToken: Token)
+			).Outcome
+		);
+
 		Assert.AreEqual(1, publishes);
 
-		Assert.AreEqual(WorkspaceStateWriteOutcome.Unchanged, (await store.UpdateAsync(FileName, s_typeInfo, c => FakeEntriesDocument.With(c, "a", 1), Token)).Outcome);
+		Assert.AreEqual(
+			WorkspaceStateWriteOutcome.Unchanged,
+
+			(
+				await store.UpdateAsync(FileName, typeInfo: s_typeInfo, update: c => FakeEntriesDocument.With(c, "a", 1), cancellationToken: Token)
+			).Outcome
+		);
+
 		Assert.AreEqual(1, publishes);
 	}
 
@@ -118,15 +140,15 @@ public sealed class WorkspaceStateStoreUpdateTests
 
 		WorkspaceStateWriteResult result = await store.UpdateAsync(
 			FileName,
-			s_typeInfo,
+			typeInfo: s_typeInfo,
 
-			current =>
+			update: current =>
 			{
 				called = true;
 				return current;
 			},
 
-			Token
+			cancellationToken: Token
 		);
 
 		Assert.AreEqual(WorkspaceStateWriteOutcome.Failed, result.Outcome);
@@ -142,7 +164,12 @@ public sealed class WorkspaceStateStoreUpdateTests
 		WorkspaceStateStore store = Create(temp);
 		Directory.CreateDirectory(Path.Combine(store.StateFolderPath, FileName));
 
-		WorkspaceStateWriteResult result = await store.UpdateAsync(FileName, s_typeInfo, c => FakeEntriesDocument.With(c, "a", 1), Token);
+		WorkspaceStateWriteResult result = await store.UpdateAsync(
+			FileName,
+			typeInfo: s_typeInfo,
+			update: c => FakeEntriesDocument.With(c, "a", 1),
+			cancellationToken: Token
+		);
 
 		Assert.AreEqual(WorkspaceStateWriteOutcome.Failed, result.Outcome);
 		Assert.IsTrue(Directory.Exists(Path.Combine(store.StateFolderPath, FileName)));
@@ -152,16 +179,28 @@ public sealed class WorkspaceStateStoreUpdateTests
 	public async Task UpdateAsync_KeepsTheEntriesThatAnotherStoreOverTheSameFolderWrote()
 	{
 		using var temp = new TemporaryDirectory();
+
 		WorkspaceStateStore first = Create(temp);
 		WorkspaceStateStore second = Create(temp);
 
-		await first.UpdateAsync(FileName, s_typeInfo, c => FakeEntriesDocument.With(c, "from-first", 1), Token);
-		await second.UpdateAsync(FileName, s_typeInfo, c => FakeEntriesDocument.With(c, "from-second", 2), Token);
-		await first.UpdateAsync(FileName, s_typeInfo, c => FakeEntriesDocument.With(c, "again-first", 3), Token);
+		await first.UpdateAsync(FileName, typeInfo: s_typeInfo, update: c => FakeEntriesDocument.With(c, "from-first", 1), cancellationToken: Token);
+
+		await second.UpdateAsync(
+			FileName,
+			typeInfo: s_typeInfo,
+			update: c => FakeEntriesDocument.With(c, "from-second", 2),
+			cancellationToken: Token
+		);
+
+		await first.UpdateAsync(FileName, typeInfo: s_typeInfo, update: c => FakeEntriesDocument.With(c, "again-first", 3), cancellationToken: Token);
 
 		FakeEntriesDocument document = await ReadDocumentAsync(first);
 
-		CollectionAssert.AreEquivalent(new[] { "from-first", "from-second", "again-first" }, document.Entries.Keys.ToArray());
+		Assert.AreSequenceEqual(
+			["from-first", "from-second", "again-first"],
+			[.. document.Entries.Keys],
+			SequenceOrder.InAnyOrder
+		);
 	}
 
 	[TestMethod]
@@ -171,7 +210,7 @@ public sealed class WorkspaceStateStoreUpdateTests
 		WorkspaceStateStore[] stores = [Create(temp), Create(temp)];
 		const int count = 32;
 
-		WorkspaceStateWriteOutcome[] outcomes = new WorkspaceStateWriteOutcome[count];
+		var outcomes = new WorkspaceStateWriteOutcome[count];
 
 		await Parallel.ForEachAsync(
 			Enumerable.Range(0, count),
@@ -179,7 +218,14 @@ public sealed class WorkspaceStateStoreUpdateTests
 
 			async (index, token) =>
 			{
-				WorkspaceStateWriteResult result = await stores[index % 2].UpdateAsync(FileName, s_typeInfo, c => FakeEntriesDocument.With(c, $"entry-{index}", index), token);
+				WorkspaceStateWriteResult result = await stores[index % 2]
+					.UpdateAsync(
+						FileName,
+						typeInfo: s_typeInfo,
+						update: c => FakeEntriesDocument.With(c, $"entry-{index}", index),
+						cancellationToken: token
+					);
+
 				outcomes[index] = result.Outcome;
 			}
 		);
@@ -197,14 +243,15 @@ public sealed class WorkspaceStateStoreUpdateTests
 	public async Task UpdateAsync_AgainstAWriteByAnotherProcess_ReadsTheFileAgainAndKeepsItsEntry()
 	{
 		using var temp = new TemporaryDirectory();
+
 		WorkspaceStateStore store = Create(temp);
 		int calls = 0;
 
 		WorkspaceStateWriteResult result = await store.UpdateAsync(
 			FileName,
-			s_typeInfo,
+			typeInfo: s_typeInfo,
 
-			current =>
+			update: current =>
 			{
 				// The other process publishes after this update read the file and before it publishes.
 				if (++calls == 1)
@@ -213,20 +260,26 @@ public sealed class WorkspaceStateStoreUpdateTests
 				return FakeEntriesDocument.With(current, "mine", 1);
 			},
 
-			Token
+			cancellationToken: Token
 		);
 
 		FakeEntriesDocument document = await ReadDocumentAsync(store);
 
 		Assert.AreEqual(WorkspaceStateWriteOutcome.Written, result.Outcome);
 		Assert.AreEqual(2, calls);
-		CollectionAssert.AreEquivalent(new[] { "from-the-other-process", "mine" }, document.Entries.Keys.ToArray());
+
+		Assert.AreSequenceEqual(
+			["from-the-other-process", "mine"],
+			[.. document.Entries.Keys],
+			SequenceOrder.InAnyOrder
+		);
 	}
 
 	[TestMethod]
 	public async Task UpdateAsync_OfAMissingFile_WhenAnotherProcessCreatesItBeforeThePublish_KeepsItsEntry()
 	{
 		using var temp = new TemporaryDirectory();
+
 		WorkspaceStateStore plain = Create(temp);
 		int calls = 0;
 		bool created = false;
@@ -246,26 +299,37 @@ public sealed class WorkspaceStateStoreUpdateTests
 			},
 		};
 
-		var store = new WorkspaceStateStore(plain.RootFolderPath, plain.StateFolderPath, plain.PathComparison, racing);
+		var store = new WorkspaceStateStore(
+			normalizedRootFolderPath: plain.RootFolderPath,
+			normalizedStateFolderPath: plain.StateFolderPath,
+			pathComparison: plain.PathComparison,
+			primitives: racing
+		);
 
 		WorkspaceStateWriteResult result = await store.UpdateAsync(
 			FileName,
-			s_typeInfo,
+			typeInfo: s_typeInfo,
 
-			current =>
+			update: current =>
 			{
 				calls++;
 				return FakeEntriesDocument.With(current, "mine", 1);
 			},
 
-			Token
+			cancellationToken: Token
 		);
 
 		FakeEntriesDocument document = await ReadDocumentAsync(plain);
 
 		Assert.AreEqual(WorkspaceStateWriteOutcome.Written, result.Outcome);
 		Assert.AreEqual(2, calls, "The update must read the file the other process created and run its callback again.");
-		CollectionAssert.AreEquivalent(new[] { "from-the-other-process", "mine" }, document.Entries.Keys.ToArray());
+
+		Assert.AreSequenceEqual(
+			["from-the-other-process", "mine"],
+			[.. document.Entries.Keys],
+			SequenceOrder.InAnyOrder
+		);
+
 		Assert.IsEmpty(Directory.GetFiles(plain.StateFolderPath, "*.tmp"));
 	}
 
@@ -274,7 +338,8 @@ public sealed class WorkspaceStateStoreUpdateTests
 	{
 		using var temp = new TemporaryDirectory();
 		WorkspaceStateStore plain = Create(temp);
-		await plain.WriteAsync(FileName, FakeEntriesDocument.With(null, "forgotten", 1), s_typeInfo, Token);
+		await plain.WriteAsync(FileName, document: FakeEntriesDocument.With(null, "forgotten", 1), typeInfo: s_typeInfo, cancellationToken: Token);
+
 		int calls = 0;
 		bool deleted = false;
 
@@ -287,6 +352,7 @@ public sealed class WorkspaceStateStoreUpdateTests
 				{
 					deleted = true;
 					File.Delete(destination);
+
 					throw new FileNotFoundException("The file was deleted.", destination);
 				}
 
@@ -294,40 +360,46 @@ public sealed class WorkspaceStateStoreUpdateTests
 			},
 		};
 
-		var store = new WorkspaceStateStore(plain.RootFolderPath, plain.StateFolderPath, plain.PathComparison, racing);
+		var store = new WorkspaceStateStore(
+			normalizedRootFolderPath: plain.RootFolderPath,
+			normalizedStateFolderPath: plain.StateFolderPath,
+			pathComparison: plain.PathComparison,
+			primitives: racing
+		);
 
 		WorkspaceStateWriteResult result = await store.UpdateAsync(
 			FileName,
-			s_typeInfo,
+			typeInfo: s_typeInfo,
 
-			current =>
+			update: current =>
 			{
 				calls++;
 				return FakeEntriesDocument.With(current, "mine", 1);
 			},
 
-			Token
+			cancellationToken: Token
 		);
 
 		FakeEntriesDocument document = await ReadDocumentAsync(plain);
 
 		Assert.AreEqual(WorkspaceStateWriteOutcome.Written, result.Outcome);
 		Assert.AreEqual(2, calls, "The update must read the file as missing and run its callback again.");
-		CollectionAssert.AreEqual(new[] { "mine" }, document.Entries.Keys.ToArray());
+		Assert.AreSequenceEqual(["mine"], [.. document.Entries.Keys]);
 	}
 
 	[TestMethod]
 	public async Task UpdateAsync_AgainstAFileThatKeepsChanging_FailsAfterABoundAndLeavesTheOtherWriteIntact()
 	{
 		using var temp = new TemporaryDirectory();
+
 		WorkspaceStateStore store = Create(temp);
 		int calls = 0;
 
 		WorkspaceStateWriteResult result = await store.UpdateAsync(
 			FileName,
-			s_typeInfo,
+			typeInfo: s_typeInfo,
 
-			current =>
+			update: current =>
 			{
 				int call = ++calls;
 				WriteAsAnotherProcess(store, FakeEntriesDocument.With(null, "other", call));
@@ -335,7 +407,7 @@ public sealed class WorkspaceStateStoreUpdateTests
 				return FakeEntriesDocument.With(current, "mine", 1);
 			},
 
-			Token
+			cancellationToken: Token
 		);
 
 		FakeEntriesDocument document = await ReadDocumentAsync(store);
@@ -343,7 +415,7 @@ public sealed class WorkspaceStateStoreUpdateTests
 		Assert.AreEqual(WorkspaceStateWriteOutcome.Failed, result.Outcome);
 		Assert.IsInstanceOfType<IOException>(result.Exception);
 		Assert.IsGreaterThan(1, calls);
-		CollectionAssert.AreEqual(new[] { "other" }, document.Entries.Keys.ToArray());
+		Assert.AreSequenceEqual(["other"], [.. document.Entries.Keys]);
 		Assert.AreEqual(calls, document.Entries["other"]);
 	}
 
@@ -352,25 +424,37 @@ public sealed class WorkspaceStateStoreUpdateTests
 	{
 		using var temp = new TemporaryDirectory();
 		WorkspaceStateStore store = Create(temp);
-		await store.UpdateAsync(FileName, s_typeInfo, c => FakeEntriesDocument.With(c, "kept", 1), Token);
+		await store.UpdateAsync(FileName, typeInfo: s_typeInfo, update: c => FakeEntriesDocument.With(c, "kept", 1), cancellationToken: Token);
 
 		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() =>
-			store.UpdateAsync(FileName, s_typeInfo, _ => throw new InvalidOperationException("the callback failed"), Token)
+			store.UpdateAsync(
+				FileName,
+				typeInfo: s_typeInfo,
+				update: _ => throw new InvalidOperationException("the callback failed"),
+				cancellationToken: Token
+			)
 		);
 
 		WorkspaceStateWriteResult result = await store
-			.UpdateAsync(FileName, s_typeInfo, c => FakeEntriesDocument.With(c, "after", 2), Token)
+			.UpdateAsync(FileName, typeInfo: s_typeInfo, update: c => FakeEntriesDocument.With(c, "after", 2), cancellationToken: Token)
 			.WaitAsync(TimeSpan.FromSeconds(30), Token);
 
 		Assert.AreEqual(WorkspaceStateWriteOutcome.Written, result.Outcome);
-		CollectionAssert.AreEquivalent(new[] { "kept", "after" }, (await ReadDocumentAsync(store)).Entries.Keys.ToArray());
+
+		Assert.AreSequenceEqual(
+			["kept", "after"],
+			[.. (await ReadDocumentAsync(store)).Entries.Keys],
+			SequenceOrder.InAnyOrder
+		);
 	}
 
 	[TestMethod]
 	public async Task UpdateAsync_WhileTheLockIsHeld_IsCanceledWhenItsTokenIsCanceled()
 	{
 		using var temp = new TemporaryDirectory();
+
 		WorkspaceStateStore store = Create(temp);
+
 		using var entered = new ManualResetEventSlim();
 		using var release = new ManualResetEventSlim();
 
@@ -378,9 +462,9 @@ public sealed class WorkspaceStateStoreUpdateTests
 			() =>
 				store.UpdateAsync(
 					FileName,
-					s_typeInfo,
+					typeInfo: s_typeInfo,
 
-					current =>
+					update: current =>
 					{
 						entered.Set();
 						release.Wait(Token);
@@ -388,7 +472,7 @@ public sealed class WorkspaceStateStoreUpdateTests
 						return FakeEntriesDocument.With(current, "holder", 1);
 					},
 
-					Token
+					cancellationToken: Token
 				),
 
 			Token
@@ -401,15 +485,15 @@ public sealed class WorkspaceStateStoreUpdateTests
 
 		Task<WorkspaceStateWriteResult> waiter = store.UpdateAsync(
 			FileName,
-			s_typeInfo,
+			typeInfo: s_typeInfo,
 
-			current =>
+			update: current =>
 			{
 				waiterCalled = true;
 				return current;
 			},
 
-			waiterToken.Token
+			cancellationToken: waiterToken.Token
 		);
 
 		await waiterToken.CancelAsync();
@@ -434,15 +518,15 @@ public sealed class WorkspaceStateStoreUpdateTests
 
 		WorkspaceStateWriteResult result = await store.UpdateAsync(
 			FileName,
-			s_typeInfo,
+			typeInfo: s_typeInfo,
 
-			current =>
+			update: current =>
 			{
 				called = true;
 				return current;
 			},
 
-			canceled.Token
+			cancellationToken: canceled.Token
 		);
 
 		Assert.AreEqual(WorkspaceStateWriteOutcome.Canceled, result.Outcome);
@@ -454,7 +538,9 @@ public sealed class WorkspaceStateStoreUpdateTests
 	public async Task WriteAsync_WaitsForTheUpdateOfTheSameFile()
 	{
 		using var temp = new TemporaryDirectory();
+
 		WorkspaceStateStore store = Create(temp);
+
 		using var entered = new ManualResetEventSlim();
 		using var release = new ManualResetEventSlim();
 
@@ -462,9 +548,9 @@ public sealed class WorkspaceStateStoreUpdateTests
 			() =>
 				store.UpdateAsync(
 					FileName,
-					s_typeInfo,
+					typeInfo: s_typeInfo,
 
-					current =>
+					update: current =>
 					{
 						entered.Set();
 						release.Wait(Token);
@@ -472,7 +558,7 @@ public sealed class WorkspaceStateStoreUpdateTests
 						return FakeEntriesDocument.With(current, "update", 1);
 					},
 
-					Token
+					cancellationToken: Token
 				),
 
 			Token
@@ -480,7 +566,12 @@ public sealed class WorkspaceStateStoreUpdateTests
 
 		Assert.IsTrue(entered.Wait(TimeSpan.FromSeconds(30), Token));
 
-		Task<WorkspaceStateWriteResult> write = store.WriteAsync(FileName, FakeEntriesDocument.With(null, "write", 2), s_typeInfo, Token);
+		Task<WorkspaceStateWriteResult> write = store.WriteAsync(
+			FileName,
+			document: FakeEntriesDocument.With(null, "write", 2),
+			typeInfo: s_typeInfo,
+			cancellationToken: Token
+		);
 
 		await Task.Delay(100, Token);
 
@@ -489,6 +580,6 @@ public sealed class WorkspaceStateStoreUpdateTests
 		release.Set();
 		await Task.WhenAll(update, write);
 
-		CollectionAssert.AreEqual(new[] { "write" }, (await ReadDocumentAsync(store)).Entries.Keys.ToArray());
+		Assert.AreSequenceEqual(["write"], [.. (await ReadDocumentAsync(store)).Entries.Keys]);
 	}
 }

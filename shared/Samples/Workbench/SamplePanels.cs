@@ -1,8 +1,8 @@
 using System.IO;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
@@ -25,10 +25,7 @@ internal sealed class SamplePanels
 	private string _outlineFilter = string.Empty;
 
 	/// <param name="root">The sample folder, which the rows name their files relative to.</param>
-	internal SamplePanels(string root)
-	{
-		_root = root;
-	}
+	internal SamplePanels(string root) => _root = root;
 
 	/// <summary>Raised after <see cref="Outline"/> changed.</summary>
 	internal event EventHandler? OutlineChanged;
@@ -141,6 +138,7 @@ internal sealed class SamplePanels
 
 		References = rows;
 		ReferenceLines = lines;
+
 		ReferencesChanged?.Invoke(this, EventArgs.Empty);
 
 		return rows.Count;
@@ -161,6 +159,7 @@ internal sealed class SamplePanels
 
 		SearchResults = rows;
 		SearchResultLines = lines;
+
 		SearchResultsChanged?.Invoke(this, EventArgs.Empty);
 	}
 
@@ -174,8 +173,17 @@ internal sealed class SamplePanels
 	}
 
 	// A file outside the sample folder keeps its full path.
-	private string DisplayName(string path) =>
-		LocalPath.TryGetRelativePathWithSlashes(path, _root, SampleDocuments.Options.PathComparison, out string relativePath) ? relativePath : path;
+	private string DisplayName(string path)
+	{
+		return LocalPath.TryGetRelativePathWithSlashes(
+			normalizedPath: path,
+			normalizedDirectory: _root,
+			comparison: SampleDocuments.Options.PathComparison,
+			out string relativePath
+		)
+			? relativePath
+			: path;
+	}
 
 	private void WatchLanguage(SamplePane pane)
 	{

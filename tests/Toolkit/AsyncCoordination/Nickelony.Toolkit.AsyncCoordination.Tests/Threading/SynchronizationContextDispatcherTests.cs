@@ -3,10 +3,10 @@ using System.Collections.Concurrent;
 namespace Nickelony.Toolkit.AsyncCoordination.Tests;
 
 /// <summary>
-/// Pins the dispatcher contract over a synchronization context: the creating thread owns the dispatcher and its current context is the one route back,
-/// and a callback scheduled for later reaches the owner thread through that context unless its handle was disposed first. A callback posted at once
-/// reaches the owner thread the same way, unless the context rejects the post. A call runs inline on the owner thread and marshals through
-/// the context from another thread, whether or not the context runs a sent call inline.
+/// Pins the dispatcher contract over a synchronization context: the creating thread owns the dispatcher and its current context
+/// is the one route back, and a callback scheduled for later reaches the owner thread through that context unless its handle was disposed first.
+/// A callback posted at once reaches the owner thread the same way, unless the context rejects the post. A call runs inline on the owner thread
+/// and marshals through the context from another thread, whether or not the context runs a sent call inline.
 /// </summary>
 [TestClass]
 public sealed class SynchronizationContextDispatcherTests
@@ -70,7 +70,9 @@ public sealed class SynchronizationContextDispatcherTests
 	public void Schedule_AfterTheDelay_PostsThroughTheContextAndRunsTheCallbackWhenTheContextRunsIt()
 	{
 		var context = new RecordingSynchronizationContext();
+
 		using var scope = new ContextScope(context);
+
 		var time = new FakeTimeProvider();
 		var dispatcher = new SynchronizationContextDispatcher(time);
 
@@ -98,6 +100,7 @@ public sealed class SynchronizationContextDispatcherTests
 		var created = new RecordingSynchronizationContext();
 		var replacement = new RecordingSynchronizationContext();
 		var time = new FakeTimeProvider();
+
 		using var scope = new ContextScope(created);
 		var dispatcher = new SynchronizationContextDispatcher(time);
 
@@ -115,7 +118,9 @@ public sealed class SynchronizationContextDispatcherTests
 	public void Schedule_DisposedBeforeTheTimerFires_PostsNothing()
 	{
 		var context = new RecordingSynchronizationContext();
+
 		using var scope = new ContextScope(context);
+
 		var time = new FakeTimeProvider();
 		var dispatcher = new SynchronizationContextDispatcher(time);
 
@@ -133,7 +138,9 @@ public sealed class SynchronizationContextDispatcherTests
 	public void Schedule_DisposedAfterTheTimerFiredAndBeforeThePostRan_RunsNothing()
 	{
 		var context = new RecordingSynchronizationContext();
+
 		using var scope = new ContextScope(context);
+
 		var time = new FakeTimeProvider();
 		var dispatcher = new SynchronizationContextDispatcher(time);
 
@@ -156,7 +163,9 @@ public sealed class SynchronizationContextDispatcherTests
 	public void Schedule_TheContextRejectsThePost_KeepsTheFaultOffTheTimerThread()
 	{
 		var context = new RecordingSynchronizationContext { PostFault = new InvalidOperationException("The dispatcher shut down.") };
+
 		using var scope = new ContextScope(context);
+
 		var time = new FakeTimeProvider();
 		var dispatcher = new SynchronizationContextDispatcher(time);
 
@@ -249,7 +258,7 @@ public sealed class SynchronizationContextDispatcherTests
 		int ranOn = -1;
 		bool hadRunWhenTheCallReturned = false;
 
-		Task call = Task.Run(() =>
+		var call = Task.Run(() =>
 		{
 			dispatcher.Invoke(() => ranOn = Environment.CurrentManagedThreadId);
 			hadRunWhenTheCallReturned = ranOn != -1;
@@ -328,16 +337,16 @@ public sealed class SynchronizationContextDispatcherTests
 	}
 
 	[TestMethod]
-	public void Invoke_OnAnotherThread_RethrowsAFailureOfTheCallbackOnTheCaller()
+	public async Task Invoke_OnAnotherThread_RethrowsAFailureOfTheCallbackOnTheCaller()
 	{
 		using var owner = new FakePumpedUiThread(installSynchronizationContext: true);
 		var dispatcher = new SynchronizationContextDispatcher(TimeProvider.System);
 
-		Task call = Task.Run(() => dispatcher.Invoke(static () => throw new FormatException()));
+		var call = Task.Run(() => dispatcher.Invoke(static () => throw new FormatException()));
 
 		owner.PumpUntil(() => call.IsCompleted);
 
-		Assert.ThrowsExactly<FormatException>(() => call.GetAwaiter().GetResult());
+		await Assert.ThrowsExactlyAsync<FormatException>(() => call);
 	}
 
 	[TestMethod]
@@ -367,7 +376,7 @@ public sealed class SynchronizationContextDispatcherTests
 	}
 
 	[TestMethod]
-	public void InvokeOfAResult_OnAnotherThread_RethrowsAFailureOfTheCallbackOnTheCaller()
+	public async Task InvokeOfAResult_OnAnotherThread_RethrowsAFailureOfTheCallbackOnTheCaller()
 	{
 		using var owner = new FakePumpedUiThread(installSynchronizationContext: true);
 		var dispatcher = new SynchronizationContextDispatcher(TimeProvider.System);
@@ -376,7 +385,7 @@ public sealed class SynchronizationContextDispatcherTests
 
 		owner.PumpUntil(() => call.IsCompleted);
 
-		Assert.ThrowsExactly<FormatException>(() => call.GetAwaiter().GetResult());
+		await Assert.ThrowsExactlyAsync<FormatException>(() => call);
 	}
 
 	[TestMethod]

@@ -33,6 +33,7 @@ internal sealed class GatedDocumentFileSystem(LocalDocumentFileSystem inner) : D
 	{
 		_writeEntered.TrySetResult();
 		await _writeRelease.Task.ConfigureAwait(false);
+
 		return await Inner.WriteFileAsync(destinationPath, content, expectedStamp, cancellationToken).ConfigureAwait(false);
 	}
 
@@ -40,6 +41,7 @@ internal sealed class GatedDocumentFileSystem(LocalDocumentFileSystem inner) : D
 	{
 		_deleteEntered.TrySetResult();
 		await _deleteRelease.Task.ConfigureAwait(false);
+
 		return await Inner.DeleteAsync(path, expectedStamp, cancellationToken).ConfigureAwait(false);
 	}
 }

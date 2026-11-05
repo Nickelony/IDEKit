@@ -26,6 +26,7 @@ internal sealed class WpfTestHost : WpfToolkitTestHost
 	{
 		TextEditor editor = CreateEditor(text);
 		configureEditor?.Invoke(editor);
+
 		return (editor, ShowInHostWindow(editor));
 	}
 

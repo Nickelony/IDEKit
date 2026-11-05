@@ -3,11 +3,11 @@ using System.Windows;
 using System.Windows.Controls;
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using Microsoft.Extensions.Logging;
-using Nickelony.Toolkit.AsyncCoordination.Requests;
-using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Markup;
+using Nickelony.Toolkit.AsyncCoordination.Requests;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
@@ -192,6 +192,7 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 
 		_subscription = null;
 		_builtMarkdown = null;
+
 		CancelUpdate();
 	}
 
@@ -333,6 +334,7 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 			{
 				tooltip.IsOpen = false;
 				_setTooltipState(null, false);
+
 				return;
 			}
 

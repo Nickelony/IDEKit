@@ -15,7 +15,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using FontWeights = System.Windows.FontWeights;
 using PlacementTarget = System.Windows.UIElement;
-#endif
+#endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
 
@@ -186,6 +186,7 @@ internal sealed class CodeActionMenuPresenter : IDisposable
 
 		menu.Closed -= HandleMenuClosed;
 		_menu = null;
+
 		RestoreFocus();
 	}
 

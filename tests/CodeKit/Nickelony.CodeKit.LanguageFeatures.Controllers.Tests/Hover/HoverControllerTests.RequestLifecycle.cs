@@ -358,6 +358,7 @@ public sealed partial class HoverControllerTests
 			{
 				providerStarted.TrySetResult();
 				await providerGate.Task.ConfigureAwait(false);
+
 				return new HoverInformation("hover") { SymbolName = "symbol" };
 			},
 		};

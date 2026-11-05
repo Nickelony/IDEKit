@@ -69,8 +69,9 @@ public sealed class LanguageServerFeatureProviderWorkspaceSymbolTests
 		}
 	}
 
-	private static JsonElement RemoteAndLocalSymbols() =>
-		Json(
+	private static JsonElement RemoteAndLocalSymbols()
+	{
+		return Json(
 			new object[]
 			{
 				new
@@ -88,6 +89,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceSymbolTests
 				},
 			}
 		);
+	}
 
 	[TestMethod]
 	public async Task GetWorkspaceSymbolsAsync_ByDefault_DropsASymbolOnAnotherMachineAndKeepsTheLocalOne()
@@ -117,6 +119,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceSymbolTests
 	{
 		(FakeStatefulLanguageServerClient client, LanguageServerFeatureProvider provider) = await StartAsync(
 			client => client.WorkspaceSymbolResponse = RemoteAndLocalSymbols(),
+
 			LanguageServerFeatureProviderOptions.Default with
 			{
 				FileUriAuthority = FileUriAuthorityPolicy.AllowRemote,
@@ -891,6 +894,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceSymbolTests
 				{
 					restarts++;
 					client.IsReady = false;
+
 					await client.EnsureStartedAsync(CancellationToken.None);
 
 					return Json(

@@ -158,6 +158,7 @@ public sealed partial class LatestRequestGateTests
 				token.Register(() => runTokenObservedCancellation = true);
 				runStarted.SetResult();
 				await release.Task.ConfigureAwait(true);
+
 				return state;
 			},
 

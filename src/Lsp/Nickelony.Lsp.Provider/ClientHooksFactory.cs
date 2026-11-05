@@ -36,7 +36,15 @@ internal static class ClientHooksFactory
 
 			ApplyWorkspaceEdit = hooks.ApplyWorkspaceEdit is { } applyWorkspaceEdit
 				? (parameters, cancellationToken) =>
-					ApplyWorkspaceEditAsync(hook: applyWorkspaceEdit, parameters, pathComparison, logger, authority, maxLoggedTextCharacters, cancellationToken)
+					ApplyWorkspaceEditAsync(
+						hook: applyWorkspaceEdit,
+						parameters,
+						pathComparison,
+						logger,
+						authority,
+						maxLoggedTextCharacters,
+						cancellationToken
+					)
 				: null,
 		};
 	}
@@ -82,7 +90,13 @@ internal static class ClientHooksFactory
 		CancellationToken cancellationToken
 	)
 	{
-		WorkspaceEdit? edit = WorkspaceEditParser.Parse(parameters.Edit, pathComparison, logger, authority: authority, maxLoggedTextCharacters: maxLoggedTextCharacters);
+		WorkspaceEdit? edit = WorkspaceEditParser.Parse(
+			response: parameters.Edit,
+			pathComparison,
+			logger,
+			authority: authority,
+			maxLoggedTextCharacters: maxLoggedTextCharacters
+		);
 
 		if (edit is null)
 		{

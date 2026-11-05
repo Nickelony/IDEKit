@@ -49,10 +49,7 @@ public sealed class LanguageServerFeatureProviderDocumentSymbolTests
 
 		JsonElement parameters = client.GetLastRequestParameters("textDocument/documentSymbol");
 
-		Assert.AreEqual(
-			FileUriConversion.FromPath(filePath),
-			parameters.GetProperty("textDocument").GetProperty("uri").GetString()
-		);
+		Assert.AreEqual(FileUriConversion.FromPath(filePath), parameters.GetProperty("textDocument").GetProperty("uri").GetString());
 
 		Assert.HasCount(1, symbols);
 		Assert.AreEqual("spawn", symbols[0].Name);

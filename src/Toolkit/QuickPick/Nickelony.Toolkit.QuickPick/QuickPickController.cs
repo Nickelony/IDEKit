@@ -350,6 +350,7 @@ public sealed class QuickPickController : IDisposable
 				"A quick-pick controller belongs to the thread that creates it, and that thread needs a single-threaded synchronization context. "
 					+ "Create the controller on the UI thread of the host, or install a pump of your own on the thread first; the base "
 					+ "SynchronizationContext type posts to the thread pool and does not qualify.",
+
 				exception
 			);
 		}
@@ -383,6 +384,7 @@ public sealed class QuickPickController : IDisposable
 			_preview.Cancel();
 			Deactivate(previousMode);
 			_busyTimer.Stop();
+
 			_rows = [];
 			_activeRowIndex = -1;
 			_isBusy = false;

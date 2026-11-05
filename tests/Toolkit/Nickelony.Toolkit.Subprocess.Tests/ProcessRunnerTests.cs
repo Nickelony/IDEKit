@@ -214,6 +214,7 @@ public sealed class ProcessRunnerTests
 	{
 		var handleFactory = new FakeProcessHandleFactory(_ => new FakeProcessHandle());
 		var runner = new ProcessRunner(handleFactory);
+
 		using var cancellation = new CancellationTokenSource();
 
 		cancellation.Cancel();

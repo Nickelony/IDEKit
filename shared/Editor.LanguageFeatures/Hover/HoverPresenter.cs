@@ -58,6 +58,7 @@ public sealed class HoverPresenter : IDisposable
 		_buildContent = buildContent;
 		Popup = new FeaturePopupPresenter(textArea, closesOnTextChange: true);
 		_theme = (presentation ?? HoverPresentationOptions.Default).Theme;
+
 		ApplyTheme();
 	}
 

@@ -223,11 +223,7 @@ public sealed class KeyBindingOverridesTests
 	private static void AssertRepeatingChordAppliesToService(KeyBindingOverrides loaded)
 	{
 		var catalog = new KeyBindingCatalog([
-			new KeyBindingDescriptor(
-				TestCommand.Save,
-				KeyBindingRemappingPolicy.Remappable,
-				new KeyStroke(KeyCode.F5, KeyModifiers.None)
-			),
+			new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.F5, KeyModifiers.None)),
 		]);
 
 		var service = new KeyBindingService(catalog, new RecordingOverrideStore(loaded));
@@ -240,11 +236,7 @@ public sealed class KeyBindingOverridesTests
 	private static void AssertExampleAppliesToService(KeyBindingOverrides loaded)
 	{
 		var catalog = new KeyBindingCatalog([
-			new KeyBindingDescriptor(
-				TestCommand.Save,
-				KeyBindingRemappingPolicy.Remappable,
-				new KeyStroke(KeyCode.F5, KeyModifiers.None)
-			),
+			new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.F5, KeyModifiers.None)),
 		]);
 
 		var service = new KeyBindingService(catalog, new RecordingOverrideStore(loaded));

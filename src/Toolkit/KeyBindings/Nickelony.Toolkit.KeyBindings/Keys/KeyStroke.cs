@@ -87,11 +87,13 @@ public readonly record struct KeyStroke
 	public bool IsInitialized => Key != default;
 
 	/// <summary>Renders the stroke with the canonical names, such as <c>Control+Shift+S</c> or <c>Meta+Enter</c>.</summary>
-	/// <returns>The text <see cref="TryParse(string?, out KeyStroke)"/> reads back, or an empty string for the <see langword="default"/> value.</returns>
+	/// <returns>
+	/// The text <see cref="TryParse(string?, out KeyStroke)"/> reads back, or an empty string for the <see langword="default"/> value.
+	/// </returns>
 	/// <remarks>
-	/// The modifiers come in the order Control, Shift, Alt, Meta, and a main-row digit renders as its character. The text is for a log line or
-	/// a debugger and equals what <c>KeyDisplayTextFormatter.Default</c> renders. It ignores the host's platform profile, so a window
-	/// shows a stroke through the host's own formatter.
+	/// The modifiers come in the order Control, Shift, Alt, Meta, and a main-row digit renders as its character. The text is for a log
+	/// line or a debugger and equals what <c>KeyDisplayTextFormatter.Default</c> renders. It ignores the host's platform profile, so a window shows
+	/// a stroke through the host's own formatter.
 	/// </remarks>
 	public override string ToString()
 	{
@@ -121,9 +123,8 @@ public readonly record struct KeyStroke
 	/// </param>
 	/// <returns><see langword="true"/> when the text is a single valid stroke; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
-	/// This is an input
-	/// grammar for typed text, not the persisted override format, and a stroke round-trips through <c>KeyDisplayTextFormatter</c>. The stroke grammar
-	/// is in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md">key bindings guide</see>.
+	/// This is an input grammar for typed text, not the persisted override format, and a stroke round-trips through <c>KeyDisplayTextFormatter</c>.
+	/// The stroke grammar is in the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md">key bindings guide</see>.
 	/// </remarks>
 	public static bool TryParse(string? text, out KeyStroke keyStroke)
 	{

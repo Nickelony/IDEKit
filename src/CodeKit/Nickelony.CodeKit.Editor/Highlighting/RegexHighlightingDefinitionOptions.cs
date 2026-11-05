@@ -13,8 +13,8 @@ public sealed record RegexHighlightingDefinitionOptions
 	public static RegexHighlightingDefinitionOptions Default { get; } = new();
 
 	/// <summary>
-	/// A function whose return value, when it changes, rebuilds the main rule set; <see langword="null"/> builds the rule set once and never
-	/// rebuilds it.
+	/// A function whose return value, when it changes, rebuilds the main rule set; <see langword="null"/> builds the rule set
+	/// once and never rebuilds it.
 	/// </summary>
 	public Func<int>? CacheVersion { get; init; }
 }

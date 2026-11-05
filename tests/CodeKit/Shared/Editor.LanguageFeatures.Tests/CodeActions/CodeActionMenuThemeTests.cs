@@ -10,7 +10,7 @@ using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>Pins the validation of the host-side code-action menu theme, which rejects a missing brush where it is assigned.</summary>
 [STATestClass]

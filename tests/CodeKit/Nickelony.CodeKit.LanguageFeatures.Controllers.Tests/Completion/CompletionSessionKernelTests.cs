@@ -1,8 +1,8 @@
 using System.Reflection;
-using Nickelony.CodeKit.Text.Identifiers;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
+using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Identifiers;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
@@ -606,6 +606,7 @@ public sealed partial class CompletionSessionKernelTests
 		{
 			InvocationCount++;
 			LastRequest = request;
+
 			return Task.FromResult(_items);
 		}
 	}

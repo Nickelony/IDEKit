@@ -68,6 +68,7 @@ public sealed partial class LanguageServerClientTests
 
 		LanguageServerClient client = scripted.Client;
 		int publishedCount = 0;
+
 		client.DiagnosticsPublished += (_, _) => Interlocked.Increment(ref publishedCount);
 
 		// A degraded payload is what the converter produces for a malformed notification; the RPC
@@ -106,6 +107,7 @@ public sealed partial class LanguageServerClientTests
 		{
 			publishedCount++;
 			lastMessage = eventArgs.Parameters.Diagnostics?[0].Message;
+
 			client.Composition.Lifetime.Cancel();
 		};
 
@@ -128,7 +130,12 @@ public sealed partial class LanguageServerClientTests
 			workspaceRootDirectoryPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
-			options: s_defaultClientOptions with { PathComparison = LocalPathComparisonPolicy.CaseSensitive },
+
+			options: s_defaultClientOptions with
+			{
+				PathComparison = LocalPathComparisonPolicy.CaseSensitive,
+			},
+
 			logger: null,
 			serverMessageGate: s_unfencedServerMessageGate
 		);
@@ -161,7 +168,7 @@ public sealed partial class LanguageServerClientTests
 		Assert.AreSequenceEqual(
 			["Upper warning.", "Lower warning."],
 			publishedMessages,
-			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+			SequenceOrder.InAnyOrder
 		);
 	}
 
@@ -172,7 +179,12 @@ public sealed partial class LanguageServerClientTests
 			workspaceRootDirectoryPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
-			options: s_defaultClientOptions with { PathComparison = LocalPathComparisonPolicy.CaseInsensitive },
+
+			options: s_defaultClientOptions with
+			{
+				PathComparison = LocalPathComparisonPolicy.CaseInsensitive,
+			},
+
 			logger: null,
 			serverMessageGate: s_unfencedServerMessageGate
 		);
@@ -186,6 +198,7 @@ public sealed partial class LanguageServerClientTests
 		{
 			publishedCount++;
 			lastMessage = eventArgs.Parameters.Diagnostics?[0].Message;
+
 			client.Composition.Lifetime.Cancel();
 		};
 
@@ -227,6 +240,7 @@ public sealed partial class LanguageServerClientTests
 		{
 			publishedCount++;
 			lastMessage = eventArgs.Parameters.Diagnostics?[0].Message;
+
 			client.Composition.Lifetime.Cancel();
 		};
 
@@ -271,6 +285,7 @@ public sealed partial class LanguageServerClientTests
 		{
 			publishedCount++;
 			lastMessage = eventArgs.Parameters.Diagnostics?[0].Message;
+
 			client.Composition.Lifetime.Cancel();
 		};
 
@@ -337,7 +352,7 @@ public sealed partial class LanguageServerClientTests
 		Assert.AreSequenceEqual(
 			["First warning.", "Second warning."],
 			publishedMessages,
-			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+			SequenceOrder.InAnyOrder
 		);
 
 		Assert.Contains(
@@ -479,6 +494,7 @@ public sealed partial class LanguageServerClientTests
 			{
 				firstInvocationEntered.TrySetResult(true);
 				allowFirstInvocationToFinish.Task.GetAwaiter().GetResult();
+
 				return;
 			}
 
@@ -548,6 +564,7 @@ public sealed partial class LanguageServerClientTests
 			{
 				firstHandlerEntered.TrySetResult(true);
 				allowFirstHandlerToFinish.Task.GetAwaiter().GetResult();
+
 				return;
 			}
 
@@ -555,6 +572,7 @@ public sealed partial class LanguageServerClientTests
 			{
 				secondHandlerMessage.TrySetResult(message);
 				client.Composition.Lifetime.Cancel();
+
 				return;
 			}
 
@@ -622,6 +640,7 @@ public sealed partial class LanguageServerClientTests
 			{
 				firstInvocationEntered.TrySetResult(true);
 				allowFirstInvocationToFinish.Task.GetAwaiter().GetResult();
+
 				return;
 			}
 
@@ -691,7 +710,7 @@ public sealed partial class LanguageServerClientTests
 		Assert.AreSequenceEqual(
 			["Upper warning.", "Lower warning."],
 			publishedMessages,
-			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
+			SequenceOrder.InAnyOrder
 		);
 	}
 

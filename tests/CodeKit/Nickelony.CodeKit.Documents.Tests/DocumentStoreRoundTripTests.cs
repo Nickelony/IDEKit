@@ -1,6 +1,6 @@
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Tests;
@@ -48,7 +48,7 @@ public sealed class DocumentStoreRoundTripTests
 		Assert.AreEqual((byte)0xEF, bytes[0]);
 		Assert.AreEqual((byte)0xBB, bytes[1]);
 		Assert.AreEqual((byte)0xBF, bytes[2]);
-		Assert.AreEqual("two", TextFileCodec.Decode(bytes, [TextEncoding.Utf8], out _, out _));
+		Assert.AreEqual("two", TextFileCodec.Decode(bytes, noBomEncodings: [TextEncoding.Utf8], encoding: out _, hasBom: out _));
 	}
 
 	[TestMethod]

@@ -12,7 +12,7 @@ using Nickelony.CodeKit.Editor.Wpf.Editing;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>Covers the scroll call that the editing and navigation code puts a view back with.</summary>
 [STATestClass]

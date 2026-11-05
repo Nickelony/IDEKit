@@ -42,6 +42,7 @@ public sealed partial class SignatureHelpControllerTests
 			{
 				providerStarted.TrySetResult();
 				await providerGate.Task.ConfigureAwait(false);
+
 				return CreateDefaultSignatureHelp();
 			},
 

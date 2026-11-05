@@ -53,7 +53,6 @@ public sealed class ProcessRunnerOptionsTests
 	public void MaxCapturedCharactersPerStream_Null_RemovesTheBound()
 	{
 		var options = new ProcessRunnerOptions { MaxCapturedCharactersPerStream = null };
-
 		Assert.IsNull(options.MaxCapturedCharactersPerStream);
 	}
 

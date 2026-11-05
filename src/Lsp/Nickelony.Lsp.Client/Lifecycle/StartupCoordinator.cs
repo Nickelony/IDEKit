@@ -7,11 +7,12 @@ namespace Nickelony.Lsp.Client;
 /// An attempt that is canceled, interrupted by disposal, times out or fails disposes the session it created and leaves the client not ready.
 /// </para>
 /// <para>
-/// A caller that waits at the gate has no attempt, so cancellation or disposal ends its wait and leaves the session to the attempt that holds the gate.
+/// A caller that waits at the gate has no attempt, so cancellation or disposal ends its wait and leaves the session to the attempt that holds
+/// the gate.
 /// </para>
 /// <para>
-/// Each call returns the result of its own attempt: a caller that waited behind a start that succeeded gets a ready result, a caller that waited behind a failed start makes its own attempt,
-/// and the failure a result carries is never the failure of another caller's attempt.
+/// Each call returns the result of its own attempt: a caller that waited behind a start that succeeded gets a ready result, a caller that waited
+/// behind a failed start makes its own attempt, and the failure a result carries is never the failure of another caller's attempt.
 /// </para>
 /// </remarks>
 internal sealed class StartupCoordinator
@@ -173,6 +174,7 @@ internal sealed class StartupCoordinator
 			{
 				_sessionSupervisor.HandleProcessExited(session);
 				await _sessionSupervisor.DisposeActiveSessionAsync().ConfigureAwait(false);
+
 				return LanguageServerStartupResult.NotReady;
 			}
 

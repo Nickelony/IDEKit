@@ -15,8 +15,7 @@ public sealed class SampleIndentationTests
 {
 	private const string TabIndented = "function f()\n\tif x then\n\t\ty()\n\tend\nend\n";
 
-	private static void RunCommand(SampleWorkbench workbench, string commandId) =>
-		workbench.Commands.RunCommand(commandId);
+	private static void RunCommand(SampleWorkbench workbench, string commandId) => workbench.Commands.RunCommand(commandId);
 
 	[TestMethod]
 	public async Task OpeningTabs_ApplyTheIndentationEachFileShows()
@@ -166,6 +165,7 @@ public sealed class SampleIndentationTests
 			workbench =>
 			{
 				SamplePane lua = workbench.LuaPane();
+
 				workbench.Tabs.ActivePane = lua;
 				lua.Editor.Text = "\tprint(\"a\tb\")\t-- note";
 
@@ -216,6 +216,7 @@ public sealed class SampleIndentationTests
 			workbench =>
 			{
 				SamplePane lua = workbench.LuaPane();
+
 				workbench.Tabs.ActivePane = lua;
 				lua.Editor.Text = "function f()\n    if x then\n        y()\n    end\nend\n";
 
@@ -270,11 +271,14 @@ public sealed class SampleIndentationTests
 				Assert.AreEqual("Detected from the file: the style and the size", workbench.Format.IndentationToolTip);
 
 				string tabbedPath = Path.Combine(directory.Path, "tabbed.lua");
+
 				await File.WriteAllTextAsync(tabbedPath, TabIndented);
 				await workbench.Tabs.OpenAsync(tabbedPath);
+
 				Assert.AreEqual("Detected from the file: the style; the size is the tab size of the settings", workbench.Format.IndentationToolTip);
 
 				string plainPath = Path.Combine(directory.Path, "plain.lua");
+
 				await File.WriteAllTextAsync(plainPath, "print(1)\n");
 				await workbench.Tabs.OpenAsync(plainPath);
 
@@ -305,6 +309,7 @@ public sealed class SampleIndentationTests
 				Assert.IsNotNull(split);
 
 				int word = split.Editor.Text.IndexOf("greet(\"world\")", StringComparison.Ordinal) + 3;
+
 				split.Editor.CaretOffset = word;
 				workbench.Tabs.ActivePane = first;
 

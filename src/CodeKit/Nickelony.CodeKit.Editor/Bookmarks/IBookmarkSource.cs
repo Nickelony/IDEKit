@@ -5,8 +5,8 @@ namespace Nickelony.CodeKit.Editor.Bookmarks;
 
 /// <summary>Provides the bookmarked document lines for a bookmark margin.</summary>
 /// <remarks>
-/// The interface adds no member to <see cref="ILineStatusSource"/>; its name keeps a bookmark margin from taking the lines of another line-status
-/// source, such as the unsaved changes. A source that also raises <see cref="IChangeNotificationSource.Changed"/> is watched by a connected margin,
-/// which invalidates itself when the notification arrives.
+/// The interface adds no member to <see cref="ILineStatusSource"/>; its name keeps a bookmark margin from taking the lines
+/// of another line-status source, such as the unsaved changes. A source that also raises <see cref="IChangeNotificationSource.Changed"/> is watched
+/// by a connected margin, which invalidates itself when the notification arrives.
 /// </remarks>
 public interface IBookmarkSource : ILineStatusSource { }

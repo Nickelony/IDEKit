@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.IO;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.KeyBindings;
 using Nickelony.Toolkit.QuickPick;
@@ -120,11 +120,18 @@ public sealed class SampleQuickPickTests
 
 			workbench =>
 			{
-				Assert.IsTrue(workbench.Commands.Catalog.Descriptors.All(command => !string.IsNullOrWhiteSpace(command.Title) && !string.IsNullOrWhiteSpace(command.Category)));
+				Assert.IsTrue(
+					workbench.Commands.Catalog.Descriptors.All(command =>
+						!string.IsNullOrWhiteSpace(command.Title) && !string.IsNullOrWhiteSpace(command.Category)
+					)
+				);
 
 				// The titles come without the mark of the access key that the menu captions carry.
 				Assert.DoesNotContain(command => command.Title!.Contains('_', StringComparison.Ordinal), workbench.Commands.Catalog.Descriptors);
-				Assert.IsEmpty(workbench.Commands.KeyBindings.FindUnknownCommands(workbench.Commands.Catalog.Descriptors.Select(command => command.Id)));
+
+				Assert.IsEmpty(
+					workbench.Commands.KeyBindings.FindUnknownCommands(workbench.Commands.Catalog.Descriptors.Select(command => command.Id))
+				);
 
 				return Task.CompletedTask;
 			}
@@ -258,9 +265,7 @@ public sealed class SampleQuickPickTests
 			{
 				PrimaryModifierProfile primary = PrimaryModifierProfile.ForCurrentPlatform;
 
-				foreach (
-					KeyStroke stroke in new[] { primary.Stroke(KeyCode.P, KeyModifiers.Shift), new KeyStroke(KeyCode.F1, KeyModifiers.None) }
-				)
+				foreach (KeyStroke stroke in new[] { primary.Stroke(KeyCode.P, KeyModifiers.Shift), new KeyStroke(KeyCode.F1, KeyModifiers.None) })
 				{
 					Assert.AreNotEqual(KeyStrokeDispatchOutcome.NotHandled, workbench.Commands.KeyBindings.Dispatch(stroke));
 					Assert.IsTrue(workbench.Commands.QuickPick.Controller.State.IsOpen);

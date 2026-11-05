@@ -411,6 +411,7 @@ public sealed class LanguageServerFeatureProviderCodeActionResolveTests
 				{
 					restarts++;
 					client.IsReady = false;
+
 					await client.EnsureStartedAsync(CancellationToken.None);
 
 					return ResolvedUsingAction();

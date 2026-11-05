@@ -6,17 +6,17 @@ namespace Nickelony.CodeKit.Editor.Bookmarks;
 /// <summary>Persists bookmarked line numbers in one state file of a workspace, for every document the workspace holds.</summary>
 /// <remarks>
 /// <para>
-/// The store keeps the bookmarks of all documents in the file <c>bookmarks.json</c> of the state folder of a <see cref="WorkspaceStateStore"/>, so
-/// a project folder gains no file per document, and the file follows the workspace when the state folder is part of it. The document identifier
-/// is the path of the document's file. A document below the root folder of the workspace is stored under its path from the root, so a workspace
-/// that is copied or moved keeps its bookmarks, and a document elsewhere is stored under its full path. The numbers are persisted sorted and
-/// de-duplicated, and a bookmark model matches them against the document's lines when it restores them, so edits between a save and a restore can
-/// move a bookmark to a different line.
+/// The store keeps the bookmarks of all documents in the file <c>bookmarks.json</c> of the state folder of a <see cref="WorkspaceStateStore"/>,
+/// so a project folder gains no file per document, and the file follows the workspace when the state folder is part of it. The document identifier
+/// is the path of the document's file. A document below the root folder of the workspace is stored under its path from the root,
+/// so a workspace that is copied or moved keeps its bookmarks, and a document elsewhere is stored under its full path. The numbers are persisted
+/// sorted and de-duplicated, and a bookmark model matches them against the document's lines when it restores them, so edits between a save
+/// and a restore can move a bookmark to a different line.
 /// </para>
 /// <para>
-/// A save changes the entry of its document and keeps the rest of the file, and the writes of one process to the file take turns whichever store
-/// they go through. A file that does not parse, or that another version of the host wrote in a form this one does not know, makes a load and a
-/// save report <see langword="false"/> and stays as it is, so an older host never destroys what a newer one stored. Another process that saves
+/// A save changes the entry of its document and keeps the rest of the file, and the writes of one process to the file take turns whichever
+/// store they go through. A file that does not parse, or that another version of the host wrote in a form this one does not know, makes a load
+/// and a save report <see langword="false"/> and stays as it is, so an older host never destroys what a newer one stored. Another process that saves
 /// the same file is not coordinated: a save reads the file again when it changed before the publish, and a save that lands during the publish
 /// itself is lost. Use <see cref="BookmarkSidecarStore"/> for a host that has no workspace.
 /// </para>
@@ -43,9 +43,9 @@ public sealed class BookmarkWorkspaceStore : IBookmarkStore
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// An identifier that is not a fully qualified path reports <see langword="false"/>. Entries below one are ignored while at least one valid
-	/// entry remains; a set whose entries are all below one is rejected as a caller bug, so the stored numbers stay untouched instead of being
-	/// removed. An empty set removes the entry of the document and creates no file when none exists.
+	/// An identifier that is not a fully qualified path reports <see langword="false"/>. Entries below one are ignored
+	/// while at least one valid entry remains; a set whose entries are all below one is rejected as a caller bug, so the stored numbers stay
+	/// untouched instead of being removed. An empty set removes the entry of the document and creates no file when none exists.
 	/// </remarks>
 	public bool TrySave(string documentId, IReadOnlyList<int> bookmarkLineNumbers)
 	{
@@ -105,9 +105,9 @@ public sealed class BookmarkWorkspaceStore : IBookmarkStore
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The entry of the old document is stored under the key of the new one and removed from the old key in one publish of the file, so a failure
-	/// leaves the entry where it was. A document with no entry removes the entry of the new key, because the new key holds exactly what the old
-	/// one held. An identifier that is not a fully qualified path reports <see langword="false"/>.
+	/// The entry of the old document is stored under the key of the new one and removed from the old key in one publish of the file,
+	/// so a failure leaves the entry where it was. A document with no entry removes the entry of the new key, because the new key holds exactly
+	/// what the old one held. An identifier that is not a fully qualified path reports <see langword="false"/>.
 	/// </remarks>
 	public bool TryRename(string oldDocumentId, string newDocumentId)
 	{

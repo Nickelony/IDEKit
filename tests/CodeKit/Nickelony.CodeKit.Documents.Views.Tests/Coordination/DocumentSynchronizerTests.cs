@@ -1,9 +1,9 @@
 using System.Collections.Concurrent;
-using Nickelony.Toolkit.LocalPaths;
-using Nickelony.CodeKit.LanguageFeatures.Synchronization;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Documents.Views.Coordination;
+using Nickelony.CodeKit.LanguageFeatures.Synchronization;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
@@ -11,7 +11,11 @@ namespace Nickelony.CodeKit.Documents.Views.Tests;
 [TestClass]
 public sealed class DocumentSynchronizerTests
 {
-	private static readonly DocumentOpenOptions s_openOptions = new() { NoBomEncodings = [TextEncoding.Utf8], NewFileFormat = TestSnapshots.FileFormat };
+	private static readonly DocumentOpenOptions s_openOptions = new()
+	{
+		NoBomEncodings = [TextEncoding.Utf8],
+		NewFileFormat = TestSnapshots.FileFormat,
+	};
 
 	[TestMethod]
 	public async Task ClosingTheFirstOfTwoViews_KeepsTheTargetDocumentOpen()
@@ -178,10 +182,7 @@ public sealed class DocumentSynchronizerTests
 		await host.ReplaceAsync("a.lua", "second");
 		await host.CommitAsync("a.lua");
 
-		Assert.AreSequenceEqual(
-			["open a.lua: text", "update a.lua: first", "save a.lua", "update a.lua: second", "save a.lua"],
-			host.Target.Calls
-		);
+		Assert.AreSequenceEqual(["open a.lua: text", "update a.lua: first", "save a.lua", "update a.lua: second", "save a.lua"], host.Target.Calls);
 	}
 
 	[TestMethod]
@@ -216,6 +217,7 @@ public sealed class DocumentSynchronizerTests
 	{
 		await using var host = new TestHost();
 		using var failing = new DocumentSynchronizer(host.Coordinator, new ThrowingSynchronizationTarget());
+
 		using DocumentSynchronizer synchronizer = host.Synchronize();
 
 		await host.AttachAsync("a.lua");
@@ -499,6 +501,7 @@ public sealed class DocumentSynchronizerTests
 
 			await stop;
 			await Store.DisposeAsync();
+
 			_directory.Dispose();
 		}
 
@@ -512,6 +515,7 @@ public sealed class DocumentSynchronizerTests
 		{
 			var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 			_queue?.Enqueue((action, completion));
+
 			return completion.Task;
 		}
 	}

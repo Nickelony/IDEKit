@@ -298,6 +298,7 @@ public sealed class DocumentRequestReleaseRunnerTests
 
 		string first = TestPaths.Script("ping.lua");
 		string second = TestPaths.Script("pong.lua");
+
 		string[] route = [.. Enumerable.Range(0, 9).Select(index => index % 2 == 0 ? first : second)];
 
 		await ReleaseWhileTheRecordMovesAtEveryHopAsync(fixture, route);
@@ -326,10 +327,10 @@ public sealed class DocumentRequestReleaseRunnerTests
 
 			moves.Add(
 				fixture.Scheduler.EnqueueExclusivePerDocumentAsync(
-					from,
-					to,
+					firstFilePath: from,
+					secondFilePath: to,
 
-					_ =>
+					operation: _ =>
 					{
 						fixture.Documents.Rename(from, to, content: "local a = 1");
 						fixture.PendingCloses.Rename(from, to);
@@ -337,7 +338,7 @@ public sealed class DocumentRequestReleaseRunnerTests
 						return Task.FromResult(true);
 					},
 
-					CancellationToken.None
+					cancellationToken: CancellationToken.None
 				)
 			);
 		}

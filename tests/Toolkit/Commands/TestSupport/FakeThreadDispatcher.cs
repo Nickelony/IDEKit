@@ -4,12 +4,12 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 namespace Nickelony.Toolkit.Commands.Testing;
 
 /// <summary>
-/// A dispatcher over one dedicated thread that installs a synchronization context, as a UI thread does: work queued from another thread runs on
-/// that thread, and a continuation that captured the context resumes there.
+/// A dispatcher over one dedicated thread that installs a synchronization context, as a UI thread does: work queued from another thread runs
+/// on that thread, and a continuation that captured the context resumes there.
 /// </summary>
 /// <remarks>
-/// <see cref="RefusesWork"/> makes every later marshaled call fail the way a dispatcher that is shutting down does, so a test can refuse the
-/// work of a run at a chosen point.
+/// <see cref="RefusesWork"/> makes every later marshaled call fail the way a dispatcher that is shutting down does, so a test can refuse the work
+/// of a run at a chosen point.
 /// </remarks>
 internal sealed class FakeThreadDispatcher : IUiDispatcher, IDisposable
 {
@@ -27,7 +27,9 @@ internal sealed class FakeThreadDispatcher : IUiDispatcher, IDisposable
 	/// <summary>The managed thread identifier of the dispatcher thread.</summary>
 	public int ThreadId => _thread.ManagedThreadId;
 
-	/// <summary>Whether a marshaled call fails with an <see cref="InvalidOperationException"/>, the way a dispatcher does while it shuts down.</summary>
+	/// <summary>
+	/// Whether a marshaled call fails with an <see cref="InvalidOperationException"/>, the way a dispatcher does while it shuts down.
+	/// </summary>
 	public bool RefusesWork { get; set; }
 
 	/// <summary>The number of calls that were queued to the dispatcher thread, which excludes the calls that ran inline on it.</summary>
@@ -76,7 +78,9 @@ internal sealed class FakeThreadDispatcher : IUiDispatcher, IDisposable
 
 	public IDisposable Schedule(TimeSpan delay, Action callback) => throw new NotSupportedException("The fake dispatcher keeps no timers.");
 
-	/// <summary>Starts an asynchronous operation on the dispatcher thread and returns its task, which completes wherever the operation ends.</summary>
+	/// <summary>
+	/// Starts an asynchronous operation on the dispatcher thread and returns its task, which completes wherever the operation ends.
+	/// </summary>
 	/// <typeparam name="TResult">The result of the operation.</typeparam>
 	/// <param name="operation">The operation to start on the dispatcher thread.</param>
 	public Task<TResult> StartAsync<TResult>(Func<Task<TResult>> operation)
@@ -140,7 +144,6 @@ internal sealed class FakeThreadDispatcher : IUiDispatcher, IDisposable
 	private sealed class QueueSynchronizationContext(FakeThreadDispatcher owner) : SynchronizationContext
 	{
 		public override void Post(SendOrPostCallback d, object? state) => owner._queue.Add(() => d(state));
-
 		public override SynchronizationContext CreateCopy() => this;
 	}
 }

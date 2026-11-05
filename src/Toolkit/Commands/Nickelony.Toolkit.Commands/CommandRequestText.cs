@@ -63,6 +63,7 @@ internal static class CommandRequestText
 		{
 			error = "The command id holds a control character, which a log cannot show.";
 			commandId = null;
+
 			return false;
 		}
 
@@ -71,7 +72,7 @@ internal static class CommandRequestText
 
 		try
 		{
-			using JsonDocument document = JsonDocument.Parse(trimmed[idLength..]);
+			using var document = JsonDocument.Parse(trimmed[idLength..]);
 
 			arguments = document.RootElement.Clone();
 

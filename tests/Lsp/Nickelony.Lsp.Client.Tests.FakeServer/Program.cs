@@ -41,6 +41,7 @@ while (true)
 	try
 	{
 		var node = JsonNode.Parse(message);
+
 		method = node?["method"]?.GetValue<string>();
 		id = node?["id"]?.GetValue<int>();
 		parameters = node?["params"];

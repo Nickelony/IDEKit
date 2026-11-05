@@ -25,15 +25,15 @@ using FontWeights = System.Windows.FontWeights;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
-#endif
+#endif // AVALONIAEDIT
 
 /// <summary>The shared <see cref="TextRunStyleApplier"/> scenarios that run identically across the editor bindings.</summary>
 /// <remarks>
-/// A binding supplies the engine-specific operations through the hooks below: reading a font family's display name and
-/// creating a typeface from a family name. The typeface overload call itself is split by the <c>AVALONIAEDIT</c> define, because Avalonia
-/// passes the typeface as a <c>Typeface?</c> value. The two <see langword="null"/>-typeface scenarios are compiled for WPF only, because
-/// Avalonia's <c>Typeface</c> is a value type that its overloads take by value without a null check. The
-/// <c>FontWeights</c>/<c>FontStyles</c>/<c>FontStretches</c> aliases map the named font values onto Avalonia's
+/// A binding supplies the engine-specific operations through the hooks below: reading a font
+/// family's display name and creating a typeface from a family name. The typeface overload call itself is split by the <c>AVALONIAEDIT</c> define,
+/// because Avalonia passes the typeface as a <c>Typeface?</c> value. The two <see langword="null"/>-typeface scenarios are compiled
+/// for WPF only, because Avalonia's <c>Typeface</c> is a value type that its overloads take by value without a <see langword="null"/> check.
+/// The <c>FontWeights</c>/<c>FontStyles</c>/<c>FontStretches</c> aliases map the named font values onto Avalonia's
 /// <c>FontWeight</c>/<c>FontStyle</c>/<c>FontStretch</c> enums, so the assertions read the same in both bindings.
 /// </remarks>
 public abstract class TextRunStyleApplierTestsBase
@@ -295,7 +295,7 @@ public abstract class TextRunStyleApplierTestsBase
 			)
 		);
 	}
-#endif
+#endif // !AVALONIAEDIT
 
 	[TestMethod]
 	public void CreateTypeface_WithBoldAndItalic_AppliesTraitsAndPreservesBaseFamilyAndStretch()
@@ -358,7 +358,7 @@ public abstract class TextRunStyleApplierTestsBase
 			)
 		);
 	}
-#endif
+#endif // !AVALONIAEDIT
 
 	private sealed class StructStyleApplyingTransformer(TextRunStyle style) : DocumentColorizingTransformer
 	{

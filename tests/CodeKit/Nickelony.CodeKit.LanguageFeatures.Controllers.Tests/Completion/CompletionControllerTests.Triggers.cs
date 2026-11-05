@@ -48,7 +48,11 @@ public sealed partial class CompletionControllerTests
 	[TestMethod]
 	public void HandleCharacterTyped_LetterThenACharacterTheScopeHookAnswersAsComment_RequestsNothing()
 	{
-		using var host = new CompletionControllerTestHost(text: "pr") { ScopeAt = offset => offset > 3 ? CompletionScopes.Comment : CompletionScopes.Code };
+		using var host = new CompletionControllerTestHost(text: "pr")
+		{
+			ScopeAt = offset => offset > 3 ? CompletionScopes.Comment : CompletionScopes.Code,
+		};
+
 		using CompletionController controller = host.CreateController();
 
 		host.Type("i");

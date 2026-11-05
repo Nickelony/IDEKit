@@ -84,9 +84,11 @@ internal sealed class LogicalDocument
 	internal void ReplaceContent(string content, TextFileFormat fileFormat)
 	{
 		RequireStoreLock();
+
 		Content = content;
 		FileFormat = fileFormat;
 		Version++;
+
 		UpdateDirty();
 	}
 
@@ -97,10 +99,12 @@ internal sealed class LogicalDocument
 	internal void DiscardChanges()
 	{
 		RequireStoreLock();
+
 		Content = PersistedContent;
 		FileFormat = PersistedFileFormat;
 		Version++;
 		PersistedVersion = Version;
+
 		UpdateDirty();
 	}
 
@@ -114,6 +118,7 @@ internal sealed class LogicalDocument
 	internal void AdoptDiskContent(string content, TextFileFormat fileFormat, FileStamp onDiskStamp)
 	{
 		RequireStoreLock();
+
 		Content = content;
 		PersistedContent = content;
 		FileFormat = fileFormat;
@@ -121,6 +126,7 @@ internal sealed class LogicalDocument
 		Version++;
 		PersistedVersion = Version;
 		OnDiskStamp = onDiskStamp;
+
 		UpdateDirty();
 	}
 
@@ -144,6 +150,7 @@ internal sealed class LogicalDocument
 		PersistedFileFormat = fileFormat;
 		PersistedVersion = version;
 		OnDiskStamp = onDiskStamp;
+
 		UpdateDirty();
 	}
 
@@ -157,6 +164,7 @@ internal sealed class LogicalDocument
 	internal void Retarget(string documentId, string displayPath, FileStamp onDiskStamp)
 	{
 		RequireStoreLock();
+
 		DocumentId = documentId;
 		DisplayPath = displayPath;
 		OnDiskStamp = onDiskStamp;

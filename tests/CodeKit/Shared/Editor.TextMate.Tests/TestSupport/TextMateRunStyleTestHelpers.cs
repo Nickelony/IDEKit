@@ -17,7 +17,7 @@ using Nickelony.CodeKit.Editor.Wpf.Rendering;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Brush = System.Windows.Media.Brush;
-#endif
+#endif // AVALONIAEDIT
 
 #if AVALONIAEDIT
 
@@ -179,7 +179,7 @@ internal static class TextMateRunStyleTestHelpers
 	/// does not restart a stopped thread, so the listener must stay attached for the model's lifetime rather than be removed after each wait.
 	/// <see cref="ConditionalWeakTable{TKey,TValue}"/> keeps exactly one listener per model and lets it be collected together with the model.
 	/// </remarks>
-	private sealed class TokenizationSignal : IModelTokensChangedListener
+	private sealed class TokenizationSignal : IModelTokensChangedListener, IDisposable
 	{
 		private const int MaxPendingNotifications = 1024;
 
@@ -199,5 +199,7 @@ internal static class TextMateRunStyleTestHelpers
 			if (_notifications.CurrentCount < MaxPendingNotifications)
 				_notifications.Release();
 		}
+
+		public void Dispose() => _notifications.Dispose();
 	}
 }

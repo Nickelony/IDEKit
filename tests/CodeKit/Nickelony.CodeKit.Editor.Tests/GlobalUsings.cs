@@ -1,6 +1,3 @@
-global using Nickelony.CodeKit.Text;
-global using Nickelony.CodeKit.Text.Editing;
-global using Nickelony.CodeKit.Text.Identifiers;
 global using Nickelony.CodeKit.Editor.AutoClosing;
 global using Nickelony.CodeKit.Editor.Bookmarks;
 global using Nickelony.CodeKit.Editor.Comments;
@@ -14,3 +11,6 @@ global using Nickelony.CodeKit.Editor.Navigation;
 global using Nickelony.CodeKit.Editor.Notifications;
 global using Nickelony.CodeKit.Editor.Scanning;
 global using Nickelony.CodeKit.Editor.Themes;
+global using Nickelony.CodeKit.Text;
+global using Nickelony.CodeKit.Text.Editing;
+global using Nickelony.CodeKit.Text.Identifiers;

@@ -300,6 +300,7 @@ internal sealed class TextMateColorizer : DocumentColorizingTransformer, IDispos
 				{
 					firstLineIndex = 0;
 					lastLineIndex = int.MaxValue;
+
 					break;
 				}
 

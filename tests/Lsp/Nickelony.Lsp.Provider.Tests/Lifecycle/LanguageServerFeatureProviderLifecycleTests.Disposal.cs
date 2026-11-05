@@ -106,6 +106,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Warning);
 		using var client = new FakeLanguageServerClient { IsReady = false, ThrowOnSemanticTokensRefreshRequestedRemoval = true };
+
 		LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client, logger: logger);
 
 		provider.Dispose();
@@ -252,7 +253,11 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 			disposeGate.TrySetResult(true);
 
 			await firstDisposeTask.ConfigureAwait(false);
-			Assert.IsTrue(secondDisposeThread.Join(s_longWaitTimeout), "The later synchronous dispose caller must return once the teardown finished.");
+
+			Assert.IsTrue(
+				secondDisposeThread.Join(s_longWaitTimeout),
+				"The later synchronous dispose caller must return once the teardown finished."
+			);
 
 			Assert.AreEqual(1, client.DisposeCallCount);
 		}

@@ -7,8 +7,8 @@ namespace Nickelony.CodeKit.Documents;
 
 /// <summary>Adopts a file's content into a tracked document, or reports the conflict when the document has unsaved changes.</summary>
 /// <remarks>
-/// Every operation runs through the <see cref="AdmittedOperationRunner"/>, so a document has at most one file operation in flight. Reads
-/// run outside the store lock, and the tracked document changes only under it.
+/// Every operation runs through the <see cref="AdmittedOperationRunner"/>, so a document has at most one file operation in flight.
+/// Reads run outside the store lock, and the tracked document changes only under it.
 /// </remarks>
 internal sealed class DocumentReloader
 {
@@ -120,11 +120,7 @@ internal sealed class DocumentReloader
 	// Requires the store lock. Maps the stamp captured for a dirty reload to the reload outcome. The reload holds the
 	// document's disk gate, so no file operation changed its file, its stamp or its tracked identity since the capture
 	// began; a stop and an edit of the logical content are the changes left to re-check.
-	private DocumentReloadResult ResolveDirtyReload(
-		DocumentReloadRequest request,
-		LogicalDocument document,
-		FileStamp? observedStamp
-	)
+	private DocumentReloadResult ResolveDirtyReload(DocumentReloadRequest request, LogicalDocument document, FileStamp? observedStamp)
 	{
 		// Disposal cancels the capture, but a capture that finished first resolves here, so a stop that began meanwhile
 		// reports the canceled outcome instead of a comparison that disposal is about to discard.

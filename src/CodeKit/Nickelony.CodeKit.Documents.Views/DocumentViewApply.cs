@@ -6,8 +6,8 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// <param name="Outcome">The acknowledgment outcome.</param>
 /// <param name="Failure">Explains a failed acknowledgment, when one occurred.</param>
 /// <remarks>
-/// Any outcome other than <see cref="DocumentViewApplyOutcome.Applied"/> leaves the view unsynchronized, so the coordinator records
-/// the failure and keeps that state until a later refresh or acknowledgment succeeds.
+/// Any outcome other than <see cref="DocumentViewApplyOutcome.Applied"/> leaves the view unsynchronized, so the coordinator records the failure
+/// and keeps that state until a later refresh or acknowledgment succeeds.
 /// </remarks>
 public sealed record DocumentViewApplyResult(DocumentViewApplyOutcome Outcome, DocumentOperationFailure? Failure = null);
 

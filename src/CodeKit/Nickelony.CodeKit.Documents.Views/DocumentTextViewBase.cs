@@ -1,15 +1,13 @@
-using Nickelony.CodeKit.Documents.Failures;
-using Nickelony.CodeKit.Text;
-using Nickelony.Toolkit.AsyncCoordination.Threading;
-using Nickelony.CodeKit.Text.Validation;
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Validation;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.CodeKit.Documents.Views;
 
-/// <summary>
-/// Keeps the text of one editor in step with a document, so a host implements only reading, replacing and locking the text.
-/// </summary>
+/// <summary>Keeps the text of one editor in step with a document, so a host implements only reading, replacing and locking the text.</summary>
 /// <remarks>
 /// The editor holds pending edits while its text differs from the last snapshot the view acknowledged, and a derived
 /// view calls <see cref="HandleTextChanged"/> after each change of that text. A publication carries the line terminator style of its text,
@@ -128,12 +126,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 			return new DocumentViewOpenResult(DocumentViewOpenOutcome.AlreadyOpen);
 
 		if (Adopt(snapshot) is { } exception)
-		{
-			return new DocumentViewOpenResult(
-				DocumentViewOpenOutcome.Unavailable,
-				Failure(DocumentViewOperationFailureCodes.OpenFailed, exception)
-			);
-		}
+			return new DocumentViewOpenResult(DocumentViewOpenOutcome.Unavailable, Failure(DocumentViewOperationFailureCodes.OpenFailed, exception));
 
 		return new DocumentViewOpenResult(DocumentViewOpenOutcome.Opened);
 	}
@@ -149,12 +142,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 		ArgumentNullException.ThrowIfNull(snapshot);
 
 		if (_isDisposed || _synchronized is null)
-		{
-			return new DocumentViewRefreshResult(
-				DocumentViewRefreshOutcome.Failed,
-				NoDocument(DocumentViewOperationFailureCodes.ViewRefreshFailed)
-			);
-		}
+			return new DocumentViewRefreshResult(DocumentViewRefreshOutcome.Failed, NoDocument(DocumentViewOperationFailureCodes.ViewRefreshFailed));
 
 		if (IsOlderThanHeld(snapshot))
 			return new DocumentViewRefreshResult(DocumentViewRefreshOutcome.Refreshed);
@@ -177,9 +165,8 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// <inheritdoc/>
 	/// <exception cref="ArgumentNullException"><paramref name="change"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// Text the user typed meanwhile stays pending against the renamed document,
-	/// merged with a change another writer made meanwhile, as an overtaken publication is. A view with no open document,
-	/// or a disposed one, reports <see cref="DocumentViewIdentityOutcome.Failed"/>.
+	/// Text the user typed meanwhile stays pending against the renamed document, merged with a change another writer made meanwhile,
+	/// as an overtaken publication is. A view with no open document, or a disposed one, reports <see cref="DocumentViewIdentityOutcome.Failed"/>.
 	/// </remarks>
 	public DocumentViewIdentityResult AcknowledgeIdentity(DocumentViewIdentityChange change)
 	{
@@ -231,12 +218,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 		ArgumentNullException.ThrowIfNull(result);
 
 		if (_isDisposed || _synchronized is null)
-		{
-			return new DocumentViewApplyResult(
-				DocumentViewApplyOutcome.Failed,
-				NoDocument(DocumentViewOperationFailureCodes.ViewAcknowledgeFailed)
-			);
-		}
+			return new DocumentViewApplyResult(DocumentViewApplyOutcome.Failed, NoDocument(DocumentViewOperationFailureCodes.ViewAcknowledgeFailed));
 
 		bool applied = result.Applied && result.Snapshot is not null;
 		bool isOwnPublication = _publication.Acknowledges(result, applied);
@@ -428,13 +410,8 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 
 	private static DocumentOperationFailure NoDocument(string code) => new(code, NoDocumentMessage);
 
-	private static DocumentViewDeleteLeaseResult FailedLease(string message)
-	{
-		return new(
-			DocumentViewDeleteLeaseOutcome.Failed,
-			new DocumentOperationFailure(DocumentViewOperationFailureCodes.DeleteLeaseFailed, message)
-		);
-	}
+	private static DocumentViewDeleteLeaseResult FailedLease(string message) =>
+		new(DocumentViewDeleteLeaseOutcome.Failed, new DocumentOperationFailure(DocumentViewOperationFailureCodes.DeleteLeaseFailed, message));
 
 	private static DocumentViewApplyResult StoreRejected(DocumentMutationResult result)
 	{
@@ -497,6 +474,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 			string conflictBaseText = SynchronizedText;
 			Rebase(snapshot);
 			SetConflict(conflictBaseText);
+
 			return null;
 		}
 
@@ -567,6 +545,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 
 		Rebase(snapshot);
 		SetConflict(null);
+
 		return null;
 	}
 
@@ -589,6 +568,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	{
 		_synchronized = snapshot;
 		SynchronizedText = snapshot.Content;
+
 		RaiseDirtyChanged();
 	}
 

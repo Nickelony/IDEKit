@@ -1,7 +1,7 @@
 using Nickelony.CodeKit.Editor.Navigation;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.QuickPick;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
@@ -229,6 +229,7 @@ public sealed class DocumentSymbolQuickPickProviderTests
 	{
 		var gate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var outline = new RecordingDocumentSymbolProvider(Outline()) { Gate = gate };
+
 		using var host = new QuickPickTestHost(ProviderOver(outline, Target()));
 
 		host.Controller.Open("@");
@@ -291,6 +292,7 @@ public sealed class DocumentSymbolQuickPickProviderTests
 	{
 		var outline = new RecordingDocumentSymbolProvider(Outline());
 		var other = new ScriptedModeProvider(">");
+
 		using var host = new QuickPickTestHost(ProviderOver(outline, Target()), other);
 
 		host.Open("@");
@@ -754,6 +756,7 @@ public sealed class DocumentSymbolQuickPickProviderTests
 
 		current = second;
 		outline.Symbols = Outline();
+
 		IReadOnlyList<QuickPickItem> fromSecond = await ListAsync(provider, cancellationToken: TestContext.CancellationToken);
 		provider.Preview(fromSecond[1]);
 		provider.CancelPreview();

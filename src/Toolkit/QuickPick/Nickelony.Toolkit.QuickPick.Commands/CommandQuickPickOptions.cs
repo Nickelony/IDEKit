@@ -17,8 +17,8 @@ public sealed record CommandQuickPickOptions
 
 	/// <summary>Whether the list holds the commands of kind <see cref="CommandKind.Query"/>; the default is <see langword="false"/>.</summary>
 	/// <remarks>
-	/// A query answers with data and the palette shows none, so a run from the palette has an effect only for a host that reads the answer from
-	/// <see cref="CommandRunner.Ran"/>, such as a log panel.
+	/// A query answers with data and the palette shows none, so a run from the palette has an effect only for a host that reads
+	/// the answer from <see cref="CommandRunner.Ran"/>, such as a log panel.
 	/// </remarks>
 	public bool IncludeQueries { get; init; }
 
@@ -46,9 +46,13 @@ public sealed record CommandQuickPickOptions
 		init => _emptyText = value ?? throw new ArgumentNullException(nameof(EmptyText));
 	}
 
-	/// <summary>The text of the separator above the recently run commands, or <see langword="null"/> to draw none; the default is "recently used".</summary>
+	/// <summary>
+	/// The text of the separator above the recently run commands, or <see langword="null"/> to draw none; the default is "recently used".
+	/// </summary>
 	public string? RecentGroupLabel { get; init; } = "recently used";
 
-	/// <summary>The text of the separator above the other commands, or <see langword="null"/> to draw none; the default is "other commands".</summary>
+	/// <summary>
+	/// The text of the separator above the other commands, or <see langword="null"/> to draw none; the default is "other commands".
+	/// </summary>
 	public string? OtherGroupLabel { get; init; } = "other commands";
 }

@@ -1,6 +1,6 @@
+using Nickelony.Testing;
 using Nickelony.Toolkit.KeyBindings.OverrideEntries;
 using Nickelony.Toolkit.KeyBindings.Testing;
-using Nickelony.Testing;
 
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
