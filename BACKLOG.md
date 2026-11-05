@@ -1433,21 +1433,6 @@ only remedy is a wrapper provider that forwards every other member. Add an init-
 Done when a test with a predicate that rejects the space and the parenthesis requests for a dot only, and the default
 requests for every announced character.
 
-### INTEL-41 - Hover and signature help: keep the decisions in the controller and let a host build less
-**P3 · refactor**
-
-- `SignatureHelpControllerFactory` decides in a private method which typed character opens or refreshes the popup, where
-  `CompletionController.HandleCharacterTyped` holds the same kind of decision for completion; add `HandleCharacterTyped` to
-  `SignatureHelpController`, so a binding only forwards the engine event. Additive.
-- `HoverControllerFactory` copies `HoverControllerHooks` member by member to add the context version; give the hooks type
-  a public copy method that the factory calls, because the factory is in the binding assemblies and `InternalsVisibleTo`
-  names test assemblies only.
-- A host builds `HoverDecision` from five properties by hand, as `SampleHover.BuildDecision` does; add a factory for the
-  common case of asking the provider at an offset with the diagnostic as the fallback. Additive.
-
-Done when each item above is done, a test pins the typed-character decision of the signature-help controller without an
-editor, and the hover and signature-help suites pass unchanged.
-
 ### INTEL-43 - Go to type definition, declaration and implementation
 **P2 · feature**
 

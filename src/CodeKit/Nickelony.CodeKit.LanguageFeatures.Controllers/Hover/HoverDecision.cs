@@ -31,4 +31,22 @@ public readonly record struct HoverDecision
 
 	/// <summary>The diagnostic information at the hovered offset, when available.</summary>
 	public Diagnostic? Diagnostic { get; init; }
+
+	/// <summary>
+	/// Builds the decision that asks the provider for hover at <paramref name="offset"/> and falls back to <paramref name="diagnostic"/>.
+	/// </summary>
+	/// <param name="offset">The zero-based UTF-16 offset to request hover for, within the document snapshot.</param>
+	/// <param name="diagnostic">The diagnostic at the hovered offset, or <see langword="null"/> when there is none.</param>
+	/// <returns>The decision that requests hover at <paramref name="offset"/> and carries <paramref name="diagnostic"/> as the fallback.</returns>
+	public static HoverDecision ForOffset(int offset, Diagnostic? diagnostic = null)
+	{
+		return new HoverDecision
+		{
+			ShouldRequestHover = true,
+			RequestOffset = offset,
+			CanShowHoverContent = true,
+			CanShowDiagnosticFallback = true,
+			Diagnostic = diagnostic,
+		};
+	}
 }

@@ -227,6 +227,33 @@ public sealed partial class SignatureHelpController : IDisposable
 	}
 
 	/// <summary>
+	/// Evaluates a character that was typed into the editor after its input applied, and schedules a request when the provider names it.
+	/// </summary>
+	/// <param name="typed">The typed character.</param>
+	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
+	/// <remarks>
+	/// A trigger character of an <see cref="ISignatureHelpTriggerCharacters"/> provider opens or refreshes signature help, and a retrigger character
+	/// refreshes it only while it is visible. A provider without the interface names no characters, so the call does nothing.
+	/// </remarks>
+	public void HandleCharacterTyped(char typed)
+	{
+		if (_lifetime.IsDisposed)
+			return;
+
+		_dispatcher.VerifyAccess();
+
+		if (_provider is not ISignatureHelpTriggerCharacters characters)
+			return;
+
+		string character = typed.ToString();
+
+		if (characters.TriggerCharacters.Contains(character, StringComparer.Ordinal))
+			ScheduleRequest(SignatureHelpTriggerKind.TriggerCharacter, character);
+		else if (_isVisible && characters.RetriggerCharacters.Contains(character, StringComparer.Ordinal))
+			ScheduleRequest(SignatureHelpTriggerKind.TriggerCharacter, character);
+	}
+
+	/// <summary>
 	/// Cancels the scheduled request, if any. The in-flight provider request is left running; use <see cref="CancelInFlightRequest"/> for it.
 	/// </summary>
 	public void CancelScheduledRequest()

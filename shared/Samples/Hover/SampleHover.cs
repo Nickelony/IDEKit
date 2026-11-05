@@ -61,7 +61,8 @@ internal sealed class SampleHover : IDisposable
 
 			hooks: new HoverControllerHooks
 			{
-				BuildDecision = offset => BuildDecision(offset, provider is not null),
+				// The diagnostic travels with the decision, so the controller can show it when the provider has no hover for the offset.
+				BuildDecision = offset => HoverDecision.ForOffset(offset, _findDiagnostic(offset)),
 				BuildRequest = provider is null ? null : offset => new HoverRequest(documentId, editor.Text, offset),
 				ShowHover = _presenter.Show,
 			},
@@ -86,19 +87,6 @@ internal sealed class SampleHover : IDisposable
 	private static FeaturePopupTheme PopupTheme(SampleTheme theme)
 	{
 		return FeaturePopupTheme.Default with { Background = theme.Surface.ToBrush(), BorderBrush = theme.Border.ToBrush() };
-	}
-
-	// The diagnostic travels with the decision, so the controller can show it when the provider has no hover for the offset.
-	private HoverDecision BuildDecision(int offset, bool asksProvider)
-	{
-		return new()
-		{
-			ShouldRequestHover = asksProvider,
-			RequestOffset = offset,
-			CanShowHoverContent = true,
-			CanShowDiagnosticFallback = true,
-			Diagnostic = _findDiagnostic(offset),
-		};
 	}
 
 	// The hover and the diagnostic under the pointer render as one document, the diagnostic last, as editors commonly show them.

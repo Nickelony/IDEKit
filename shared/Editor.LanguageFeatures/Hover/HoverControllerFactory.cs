@@ -103,16 +103,7 @@ public static class HoverControllerFactory
 
 		// Without a host context version, a change of the text discards the hover in flight, because the text it describes moved.
 		if (hooks.ContextVersionProvider is null)
-		{
-			hooks = new HoverControllerHooks
-			{
-				BuildDecision = hooks.BuildDecision,
-				BuildRequest = hooks.BuildRequest,
-				ResolveRequestOffset = hooks.ResolveRequestOffset,
-				ShowHover = hooks.ShowHover,
-				ContextVersionProvider = () => pointerSource.DocumentVersion,
-			};
-		}
+			hooks = hooks.WithContextVersionProvider(() => pointerSource.DocumentVersion);
 
 		try
 		{

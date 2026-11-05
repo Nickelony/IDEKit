@@ -44,6 +44,30 @@ public sealed class HoverDecisionTests
 	}
 
 	[TestMethod]
+	public void ForOffset_AsksTheProviderAtTheOffsetAndKeepsTheDiagnosticAsTheFallback()
+	{
+		var diagnostic = new Diagnostic(severity: DiagnosticSeverity.Warning, message: "message", range: TextRange.FromBounds(2, 4));
+
+		HoverDecision decision = HoverDecision.ForOffset(3, diagnostic);
+
+		Assert.IsTrue(decision.ShouldRequestHover);
+		Assert.AreEqual(3, decision.RequestOffset);
+		Assert.IsTrue(decision.CanShowHoverContent);
+		Assert.IsTrue(decision.CanShowDiagnosticFallback);
+		Assert.AreSame(diagnostic, decision.Diagnostic);
+	}
+
+	[TestMethod]
+	public void ForOffset_WithoutADiagnostic_CarriesNone()
+	{
+		HoverDecision decision = HoverDecision.ForOffset(5);
+
+		Assert.IsTrue(decision.ShouldRequestHover);
+		Assert.AreEqual(5, decision.RequestOffset);
+		Assert.IsNull(decision.Diagnostic);
+	}
+
+	[TestMethod]
 	public void Equality_ComparesEveryComponent()
 	{
 		var diagnostic = new Diagnostic(severity: DiagnosticSeverity.Error, message: "boom", range: TextRange.FromBounds(1, 2));

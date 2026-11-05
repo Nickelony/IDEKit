@@ -251,14 +251,17 @@ requests nothing and hides the popup.
 A host with a pen, touch, or synthetic pointer implements `IHoverPointerSource` over its own input and passes it
 to the `HoverController` constructor with an `IUiDispatcher`.
 
-Signature help opens on [typing triggers](#typing-triggers) through the presenter overload; a host on the hooks
-overload calls `signatures.RequestAsync(offset)` or `signatures.ScheduleRequest()` from its own typing events.
+Signature help opens on [typing triggers](#typing-triggers) through the presenter overload. A host on the hooks
+overload forwards each typed character to `signatures.HandleCharacterTyped(typed)` after its input applied, and the
+controller applies the trigger and retrigger characters of an `ISignatureHelpTriggerCharacters` provider; a host with
+its own typing rules calls `signatures.RequestAsync(offset)` or `signatures.ScheduleRequest()` instead.
 
 `BuildRequest` returns `null` to veto a request, which concludes the evaluation like a provider that has nothing
 to show. `ShowHover` receives `null` for both content arguments when the host should hide its popup, so one
 callback shows and hides. Without a `BuildDecision` hook, the controller requests hover at the offset under the
 pointer and shows the content; a host supplies the hook to show the diagnostic there as well, or to decline a
-hover.
+hover. `HoverDecision.ForOffset(offset, diagnostic)` builds the usual answer, which asks the provider at the offset
+and shows the diagnostic with the hover content, or alone when the provider has none.
 
 ## Snippet commits
 

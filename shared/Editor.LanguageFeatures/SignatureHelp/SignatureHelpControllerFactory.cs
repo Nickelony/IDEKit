@@ -163,28 +163,11 @@ public static class SignatureHelpControllerFactory
 					controller.ScheduleRequest();
 			},
 
-			typedText: provider is ISignatureHelpTriggerCharacters characters
-				? new TypedTextSubscription(textArea, (typed, _) => HandleTypedCharacter(controller, presenter, characters, typed))
+			typedText: provider is ISignatureHelpTriggerCharacters
+				? new TypedTextSubscription(textArea, (typed, _) => controller.HandleCharacterTyped(typed))
 				: null
 		);
 
 		return controller;
-	}
-
-	// A retrigger character refreshes only an open popup, and a trigger character opens or refreshes it; both carry the character, and a request
-	// while the popup is open is marked as a retrigger by the controller.
-	private static void HandleTypedCharacter(
-		SignatureHelpController controller,
-		SignatureHelpPresenter presenter,
-		ISignatureHelpTriggerCharacters characters,
-		char typed
-	)
-	{
-		string character = typed.ToString();
-
-		if (characters.TriggerCharacters.Contains(character, StringComparer.Ordinal))
-			controller.ScheduleRequest(SignatureHelpTriggerKind.TriggerCharacter, character);
-		else if (presenter.IsOpen && characters.RetriggerCharacters.Contains(character, StringComparer.Ordinal))
-			controller.ScheduleRequest(SignatureHelpTriggerKind.TriggerCharacter, character);
 	}
 }

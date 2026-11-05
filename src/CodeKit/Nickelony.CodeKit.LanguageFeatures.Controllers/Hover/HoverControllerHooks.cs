@@ -95,4 +95,22 @@ public sealed class HoverControllerHooks
 	/// must be abandoned, for example a document session, load, or replacement generation counter.
 	/// </remarks>
 	public Func<int>? ContextVersionProvider { get; init; }
+
+	/// <summary>Returns a copy of these hooks whose <see cref="ContextVersionProvider"/> is <paramref name="contextVersionProvider"/>.</summary>
+	/// <param name="contextVersionProvider">The provider of the context version that guards asynchronous hover work.</param>
+	/// <returns>A new hook group; this one is unchanged.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="contextVersionProvider"/> is <see langword="null"/>.</exception>
+	public HoverControllerHooks WithContextVersionProvider(Func<int> contextVersionProvider)
+	{
+		ArgumentNullException.ThrowIfNull(contextVersionProvider);
+
+		return new HoverControllerHooks
+		{
+			BuildDecision = BuildDecision,
+			BuildRequest = BuildRequest,
+			ResolveRequestOffset = ResolveRequestOffset,
+			ShowHover = ShowHover,
+			ContextVersionProvider = contextVersionProvider,
+		};
+	}
 }
