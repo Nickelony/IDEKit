@@ -1,0 +1,311 @@
+using System.Runtime.CompilerServices;
+
+namespace Nickelony.Toolkit.AtomicFiles;
+
+/// <summary>
+/// Replaces a local file through a staged temporary file, so a reader never sees a partial file and a failed write keeps the original.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The bytes are staged beside the destination and flushed to the physical device before the destination is touched, and the destination is
+/// published by a replace or a move, so after a crash or a power loss the destination holds either the old content or the complete new content.
+/// The staged file is removed on every path, except when it holds the only copy of the new content or another process keeps it open past the
+/// cleanup's retries.
+/// </para>
+/// <para>
+/// A publish that meets a sharing or lock violation, such as a scanner holding the destination, runs again a bounded number of times after short
+/// delays. The destination's directory must exist, and the writer does not create it. A publish replaces the file, so the replacement carries
+/// only what <see cref="File.Replace(string, string, string)"/> merges from the old file, and on a Unix-like system it gets the old file's
+/// permission bits back; ownership and extended attributes are not carried across. Nothing coordinates two writers of one destination: the last
+/// publish wins, and an <see cref="AtomicWriteOptions.Precondition"/> detects a change that happened before the publish.
+/// </para>
+/// </remarks>
+public sealed class AtomicFileWriter
+{
+	// The Windows error codes ERROR_UNABLE_TO_MOVE_REPLACEMENT and ERROR_UNABLE_TO_MOVE_REPLACEMENT_2 as HRESULT values.
+	private const int UnableToMoveReplacementHResult = unchecked((int)0x80070498);
+	private const int UnableToMoveReplacement2HResult = unchecked((int)0x80070499);
+
+	private readonly AtomicFilePrimitives _primitives;
+
+	/// <summary>Creates a writer that acts on the local file system.</summary>
+	public AtomicFileWriter()
+		: this(AtomicFilePrimitives.Default) { }
+
+	/// <summary>Creates a writer that publishes and cleans up through the given operations.</summary>
+	/// <param name="primitives">The operations to publish and clean up with.</param>
+	public AtomicFileWriter(AtomicFilePrimitives primitives)
+	{
+		ArgumentNullException.ThrowIfNull(primitives);
+		_primitives = primitives;
+	}
+
+	/// <summary>Writes the content to the destination so that the destination is never left partial.</summary>
+	/// <param name="destinationPath">The path of the file to write.</param>
+	/// <param name="content">The complete new content of the file.</param>
+	/// <param name="options">What to expect at the destination, or <see langword="null"/> for <see cref="AtomicWriteOptions.Default"/>.</param>
+	/// <param name="cancellationToken">A token that can cancel the write.</param>
+	/// <returns>The outcome of the write; an I/O or authorization error is reported through it and not thrown.</returns>
+	/// <exception cref="ArgumentException"><paramref name="destinationPath"/> is blank.</exception>
+	/// <remarks>
+	/// A token that is canceled before the publish starts ends the write as <see cref="AtomicWriteOutcome.Canceled"/> and leaves the destination
+	/// as it was. The publish itself is not interrupted, so a token canceled after it started does not undo it.
+	/// </remarks>
+	public async Task<AtomicWriteResult> WriteAsync(
+		string destinationPath,
+		ReadOnlyMemory<byte> content,
+		AtomicWriteOptions? options = null,
+		CancellationToken cancellationToken = default
+	)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(destinationPath);
+
+		options ??= AtomicWriteOptions.Default;
+
+		// The staged file is created next to the destination so the publish step never crosses volumes, which File.Replace and File.Move
+		// do not support. A destination that is itself a volume root has no parent directory; the root is its own directory.
+		string directory =
+			Path.GetDirectoryName(destinationPath)
+			?? Path.GetPathRoot(destinationPath)
+			?? throw new ArgumentException($"The destination path '{destinationPath}' has no directory.", nameof(destinationPath));
+
+		string stagedPath = Path.Combine(directory, $".{Guid.NewGuid():N}.tmp");
+
+		// Set once the publish started, so an error after that point is reported as a publish whose state is unknown and not as a write that
+		// published nothing.
+		bool publishStarted = false;
+
+		// Set when the staged file holds the only copy of the new content, so the cleanup keeps it.
+		bool keepsStagedFile = false;
+
+		try
+		{
+			cancellationToken.ThrowIfCancellationRequested();
+
+			if (CheckDestinationKind(destinationPath, options.Mode) is { } unexpected)
+				return new AtomicWriteResult(AtomicWriteOutcome.Failed, unexpected);
+
+			await StageAsync(stagedPath, content, cancellationToken).ConfigureAwait(false);
+
+			cancellationToken.ThrowIfCancellationRequested();
+
+			if (options.Precondition is { } precondition && !await precondition(cancellationToken).ConfigureAwait(false))
+				return new AtomicWriteResult(AtomicWriteOutcome.Rejected);
+
+			cancellationToken.ThrowIfCancellationRequested();
+
+			publishStarted = true;
+
+			// The publish reports false when the precondition declined a retry, and then nothing was published.
+			return await PublishAsync(stagedPath, destinationPath, options, cancellationToken).ConfigureAwait(false)
+				? new AtomicWriteResult(AtomicWriteOutcome.Written)
+				: new AtomicWriteResult(AtomicWriteOutcome.Rejected);
+		}
+		catch (OperationCanceledException)
+		{
+			return new AtomicWriteResult(AtomicWriteOutcome.Canceled);
+		}
+		catch (UnauthorizedAccessException exception)
+		{
+			return new AtomicWriteResult(AtomicWriteOutcome.Failed, exception);
+		}
+		catch (IOException exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
+		{
+			// A replace that finds no destination, or a staging or move into a missing directory, changed nothing.
+			return new AtomicWriteResult(AtomicWriteOutcome.Failed, exception);
+		}
+		catch (IOException exception) when (TransientFailureRetry.IsSharingFailure(exception))
+		{
+			// Every attempt met a sharing or lock violation, which leaves both files under their own names, so nothing was published.
+			return new AtomicWriteResult(AtomicWriteOutcome.Failed, exception);
+		}
+		catch (IOException exception) when (LeftTheReplacementUnmoved(exception, destinationPath, stagedPath))
+		{
+			(AtomicWriteResult result, keepsStagedFile) = await PublishUnmovedReplacementAsync(stagedPath, destinationPath, exception)
+				.ConfigureAwait(false);
+
+			return result;
+		}
+		catch (IOException exception)
+		{
+			return new AtomicWriteResult(publishStarted ? AtomicWriteOutcome.PublishStateUnknown : AtomicWriteOutcome.Failed, exception);
+		}
+		catch (PlatformNotSupportedException exception)
+		{
+			return new AtomicWriteResult(publishStarted ? AtomicWriteOutcome.PublishStateUnknown : AtomicWriteOutcome.Failed, exception);
+		}
+		finally
+		{
+			if (!keepsStagedFile)
+				await DeleteStagedFileAsync(stagedPath).ConfigureAwait(false);
+		}
+	}
+
+	// Publishes the staged file by a replace or a move and returns false when the precondition declined a retry. A mode that names the state
+	// of the destination uses the matching operation. ReplaceOrCreate picks the operation from one existence probe, and a destination that
+	// was created or deleted since fails the picked operation in the way the other one cures, so the pick is made once more.
+	private async Task<bool> PublishAsync(string stagedPath, string destinationPath, AtomicWriteOptions options, CancellationToken cancellationToken)
+	{
+		for (int attempt = 0; ; attempt++)
+		{
+			bool replacesExisting = options.Mode switch
+			{
+				AtomicWriteMode.ReplaceExisting => true,
+				AtomicWriteMode.CreateNew => false,
+				_ => File.Exists(destinationPath),
+			};
+
+			// The replacement is a new file, so the destination's file mode (for example the executable bit) is captured and re-applied on
+			// Unix-like systems.
+			UnixFileMode? preservedMode = CaptureUnixFileMode(destinationPath, replacesExisting);
+
+			Action publish = replacesExisting
+				? () => _primitives.Replace(stagedPath, destinationPath)
+				: () => _primitives.MoveFile(stagedPath, destinationPath);
+
+			try
+			{
+				if (!await TransientFailureRetry.RunAsync(publish, options.Precondition, cancellationToken).ConfigureAwait(false))
+					return false;
+
+				ApplyUnixFileMode(destinationPath, preservedMode);
+				return true;
+			}
+			catch (FileNotFoundException) when (attempt == 0 && options.Mode == AtomicWriteMode.ReplaceOrCreate && replacesExisting && !File.Exists(destinationPath))
+			{
+				// The destination was deleted after the probe, so the next pick creates it.
+			}
+			catch (IOException) when (attempt == 0 && options.Mode == AtomicWriteMode.ReplaceOrCreate && !replacesExisting && File.Exists(destinationPath))
+			{
+				// The destination was created after the probe, so the next pick replaces it.
+			}
+		}
+	}
+
+	// A destination that already contradicts the mode fails before any byte is staged, with the exception a failed publish would carry. A
+	// directory contradicts every mode, because no staged file can replace or take the place of one.
+	private static IOException? CheckDestinationKind(string destinationPath, AtomicWriteMode mode)
+	{
+		if (Directory.Exists(destinationPath))
+			return new IOException($"The destination '{destinationPath}' is a directory.");
+
+		return mode switch
+		{
+			AtomicWriteMode.CreateNew when File.Exists(destinationPath) => new IOException($"The destination '{destinationPath}' already exists."),
+
+			AtomicWriteMode.ReplaceExisting when !File.Exists(destinationPath) => new FileNotFoundException(
+				$"The destination '{destinationPath}' does not exist.",
+				destinationPath
+			),
+
+			_ => null,
+		};
+	}
+
+	// File.Replace without a backup reports ERROR_UNABLE_TO_MOVE_REPLACEMENT after it removed the replaced file, and
+	// ERROR_UNABLE_TO_MOVE_REPLACEMENT_2 after it renamed the replaced file aside; either way the new content survives only in the staged
+	// file, and the destination path is free.
+	private static bool LeftTheReplacementUnmoved(IOException exception, string destinationPath, string stagedPath)
+	{
+		return exception.HResult is UnableToMoveReplacementHResult or UnableToMoveReplacement2HResult
+			&& !File.Exists(destinationPath)
+			&& File.Exists(stagedPath);
+	}
+
+	// Moves the staged file that a failed File.Replace left behind onto the free destination, so the new content is not deleted with the
+	// staged file. The move does not observe the caller's token, because a cancellation here would leave the destination missing. When the
+	// move fails and the destination is still free, the staged file is kept and its path is reported in the result. A destination that another
+	// writer occupied meanwhile holds a complete file, so the staged file goes with the rest of the cleanup.
+	private async Task<(AtomicWriteResult Result, bool KeepsStagedFile)> PublishUnmovedReplacementAsync(
+		string stagedPath,
+		string destinationPath,
+		IOException replaceException
+	)
+	{
+		try
+		{
+			await TransientFailureRetry
+				.RunAsync(() => _primitives.MoveFile(stagedPath, destinationPath), precondition: null, CancellationToken.None)
+				.ConfigureAwait(false);
+
+			return (new AtomicWriteResult(AtomicWriteOutcome.Written), false);
+		}
+		catch (Exception moveException) when (moveException is IOException or UnauthorizedAccessException)
+		{
+			bool destinationStillFree = !File.Exists(destinationPath);
+
+			return (
+				new AtomicWriteResult(
+					AtomicWriteOutcome.PublishStateUnknown,
+					new AggregateException(replaceException, moveException),
+					StagedFilePath: destinationStillFree ? stagedPath : null
+				),
+				destinationStillFree
+			);
+		}
+	}
+
+	// Removes the staged file, retrying a sharing or lock violation such as a scanner's brief hold. The cleanup does not observe the caller's
+	// token, and it is best effort: a holder that outlasts the retries leaves the file behind rather than masking the operation's result.
+	private async Task DeleteStagedFileAsync(string stagedPath)
+	{
+		try
+		{
+			await TransientFailureRetry.RunAsync(() => _primitives.DeleteFile(stagedPath), precondition: null, CancellationToken.None).ConfigureAwait(false);
+		}
+		catch (Exception)
+		{
+			// Cleanup is best effort and must not mask the original failure.
+		}
+	}
+
+	// Stages the bytes in the chosen path and flushes them to the physical device. Without the flush a power loss can leave a zero-length
+	// destination behind a write that already reported success.
+	private static async Task StageAsync(string stagedPath, ReadOnlyMemory<byte> content, CancellationToken cancellationToken)
+	{
+		FileStream stream = new(
+			path: stagedPath,
+			mode: FileMode.CreateNew,
+			access: FileAccess.Write,
+			share: FileShare.None,
+			bufferSize: 64 * 1024,
+			options: FileOptions.Asynchronous | FileOptions.SequentialScan
+		);
+
+		await using ConfiguredAsyncDisposable streamDisposal = stream.ConfigureAwait(false);
+
+		await stream.WriteAsync(content, cancellationToken).ConfigureAwait(false);
+		stream.Flush(flushToDisk: true);
+	}
+
+	// Returns the destination file mode when it can be preserved across a replacement: only an existing file on a Unix-like system has one,
+	// and a failed probe falls back to the default mode of the replacement file instead of failing the write.
+	private static UnixFileMode? CaptureUnixFileMode(string destinationPath, bool destinationExists)
+	{
+		if (!destinationExists || OperatingSystem.IsWindows())
+			return null;
+
+		try
+		{
+			return File.GetUnixFileMode(destinationPath);
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or PlatformNotSupportedException)
+		{
+			return null;
+		}
+	}
+
+	// Re-applies the captured mode best-effort: the replacement itself already succeeded, so a mode restore failure must not turn a
+	// completed write into a reported failure.
+	private static void ApplyUnixFileMode(string destinationPath, UnixFileMode? mode)
+	{
+		if (mode is not { } fileMode || OperatingSystem.IsWindows())
+			return;
+
+		try
+		{
+			File.SetUnixFileMode(destinationPath, fileMode);
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or PlatformNotSupportedException) { }
+	}
+}

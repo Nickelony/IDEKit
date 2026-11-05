@@ -36,6 +36,7 @@
 	</Folder>
 
 	<Folder Name="/src/Toolkit/">
+		<Project Path="src/Toolkit/Nickelony.Toolkit.AtomicFiles/Nickelony.Toolkit.AtomicFiles.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.FileWatching/Nickelony.Toolkit.FileWatching.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.FuzzyMatching/Nickelony.Toolkit.FuzzyMatching.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.LocalPaths/Nickelony.Toolkit.LocalPaths.csproj" />
@@ -112,6 +113,7 @@
 	</Folder>
 
 	<Folder Name="/tests/Toolkit/">
+		<Project Path="tests/Toolkit/Nickelony.Toolkit.AtomicFiles.Tests/Nickelony.Toolkit.AtomicFiles.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.FileWatching.Tests/Nickelony.Toolkit.FileWatching.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.FuzzyMatching.Tests/Nickelony.Toolkit.FuzzyMatching.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.LocalPaths.Tests/Nickelony.Toolkit.LocalPaths.Tests.csproj" />

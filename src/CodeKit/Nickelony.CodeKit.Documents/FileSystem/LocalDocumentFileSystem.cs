@@ -14,7 +14,7 @@ namespace Nickelony.CodeKit.Documents.FileSystem;
 /// </remarks>
 public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 {
-	private readonly AtomicFileWriter _writer;
+	private readonly StampedFileWriter _writer;
 	private readonly FileMover _mover;
 	private readonly FileDeleter _deleter;
 
@@ -30,7 +30,7 @@ public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 
 	internal LocalDocumentFileSystem(LocalPathComparisonPolicy? pathComparison, FileSystemPrimitives primitives)
 	{
-		_writer = new AtomicFileWriter(primitives);
+		_writer = new StampedFileWriter(primitives);
 		_mover = new FileMover(pathComparison ?? LocalPathComparisonPolicy.ForCurrentPlatform, primitives);
 		_deleter = new FileDeleter(primitives);
 	}

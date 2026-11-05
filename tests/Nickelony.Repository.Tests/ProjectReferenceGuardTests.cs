@@ -25,7 +25,7 @@ public sealed class ProjectReferenceGuardTests
 	private static readonly (string Library, string[] MayReference)[] s_allowedReferences =
 	[
 		("CodeKit.Text", []),
-		("CodeKit.Editor", ["CodeKit.Text"]),
+		("CodeKit.Editor", ["CodeKit.Text", "Toolkit.AtomicFiles"]),
 		("CodeKit.LanguageFeatures", ["CodeKit.Text"]),
 		(
 			"CodeKit.LanguageFeatures.Controllers",
@@ -33,7 +33,7 @@ public sealed class ProjectReferenceGuardTests
 		),
 		("CodeKit.Markdown", ["CodeKit.Text", "CodeKit.Editor"]),
 		("CodeKit.TextMate", ["CodeKit.Editor"]),
-		("CodeKit.Documents", ["CodeKit.Text", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
+		("CodeKit.Documents", ["CodeKit.Text", "Toolkit.AsyncCoordination", "Toolkit.AtomicFiles", "Toolkit.LocalPaths"]),
 		("Toolkit.QuickPick.Files", ["Toolkit.FileWatching", "Toolkit.QuickPick", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
 		("Toolkit.QuickPick.Commands", ["Toolkit.Commands", "Toolkit.QuickPick"]),
 		("CodeKit.Documents.Views", ["CodeKit.Text", "CodeKit.LanguageFeatures", "CodeKit.Documents", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),
@@ -58,6 +58,7 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.AsyncCoordination", []),
 		("Toolkit.AsyncCoordination.{Engine}", ["Toolkit.AsyncCoordination"]),
 		("Toolkit.LocalPaths", []),
+		("Toolkit.AtomicFiles", []),
 		("Lsp.Protocol", []),
 		("Lsp.Provider.Abstractions", ["CodeKit.LanguageFeatures"]),
 		("Lsp.Client", ["Lsp.Protocol", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),

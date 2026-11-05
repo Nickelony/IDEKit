@@ -1,11 +1,13 @@
+using Nickelony.Toolkit.AtomicFiles;
+
 namespace Nickelony.CodeKit.Editor.Bookmarks;
 
 /// <summary>Persists ordered line numbers to a sidecar file next to a document.</summary>
 /// <remarks>
 /// Entries are one-based line numbers, one per line, written as UTF-8 without a byte-order mark and byte-identical
-/// on every platform; reads honor a byte-order mark. A save replaces the sidecar through a unique temporary file in the same directory, so a failed
-/// write cannot truncate the previous contents; the replace is crash-safe rather than power-loss durable. No cross-process coordination is provided
-/// and all I/O is synchronous and blocking.
+/// on every platform; reads honor a byte-order mark. A save writes through <see cref="AtomicFileWriter"/>, so the sidecar holds the old or the
+/// complete new numbers after a failed write, a crash or a power loss. No cross-process coordination is provided and all I/O is synchronous
+/// and blocking.
 /// </remarks>
 internal static class SidecarLineFile
 {
@@ -79,38 +81,18 @@ internal static class SidecarLineFile
 	}
 
 	/// <summary>
-	/// Replaces the sidecar through a temporary file so a failed write cannot truncate the previous contents; the temporary file is removed
-	/// when the replacement fails.
+	/// Replaces the sidecar through an atomic write, so a failed write leaves the previous contents whole; any outcome other than a completed
+	/// write is a failed save.
 	/// </summary>
 	private static bool TryReplaceSidecar(string sidecarPath, IReadOnlyList<int> orderedLines, ISidecarFileSystem fileSystem)
 	{
-		// A unique temporary name keeps concurrent saves from sharing a scratch file.
-		string temporaryPath = sidecarPath + "." + Path.GetRandomFileName() + ".tmp";
-
 		try
 		{
-			fileSystem.WriteAllText(temporaryPath, SidecarLineSerializer.Serialize(orderedLines));
-			fileSystem.Move(temporaryPath, sidecarPath);
-
-			return true;
+			return fileSystem.WriteAllText(sidecarPath, SidecarLineSerializer.Serialize(orderedLines)).Outcome is AtomicWriteOutcome.Written;
 		}
 		catch (Exception exception) when (IsRecoverableFileError(exception))
 		{
-			DeleteTemporaryFile(temporaryPath, fileSystem);
 			return false;
-		}
-	}
-
-	private static void DeleteTemporaryFile(string temporaryPath, ISidecarFileSystem fileSystem)
-	{
-		try
-		{
-			fileSystem.Delete(temporaryPath);
-		}
-		catch (Exception exception) when (IsRecoverableFileError(exception))
-		{
-			// Best-effort cleanup: the temporary file is this class's scratch file, and the next save
-			// writes a fresh unique name, so a failed delete is intentionally swallowed.
 		}
 	}
 

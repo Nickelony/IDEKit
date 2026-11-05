@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using Nickelony.Toolkit.AtomicFiles;
 
 namespace Nickelony.CodeKit.Editor.Tests;
 
@@ -342,36 +343,51 @@ public sealed class SidecarLineFileTests
 		Parallel.For(0, results.Length, i => results[i] = SidecarLineFile.Save(filePath, [i + 1], SidecarExtension));
 
 		// Concurrent saves cannot corrupt the sidecar: at least one save succeeds, the surviving
-		// sidecar is one complete save, and no temporary files are left behind. A save that loses a
-		// transient replacement race reports false instead of retrying, so not every result must be
-		// true.
+		// sidecar is one complete save, and no staged file is left behind. A save that loses a
+		// replacement race reports false instead of retrying, so not every result must be true.
+		// The staged files are the ones whose name starts with a dot: the Windows replace of a save that loses such a race
+		// can leave the replaced file under its own backup name, which the writer cannot name.
 		Assert.Contains(result => result, results);
 
 		IReadOnlyList<int> restored = RestoreLines(filePath, SidecarExtension);
 
 		Assert.HasCount(1, restored);
 		Assert.IsTrue(restored[0] is >= 1 and <= 8);
-		Assert.IsEmpty(Directory.GetFiles(directory, "*.tmp"));
+		Assert.IsEmpty(Directory.GetFiles(directory, ".*.tmp"));
 	}
 
 	[TestMethod]
-	public void Save_WhenTheReplaceFails_ReturnsFalseAndCleansUpTemporaryFile()
+	[DataRow(AtomicWriteOutcome.Failed)]
+	[DataRow(AtomicWriteOutcome.PublishStateUnknown)]
+	[DataRow(AtomicWriteOutcome.Rejected)]
+	[DataRow(AtomicWriteOutcome.Canceled)]
+	public void Save_WhenTheAtomicWriteDoesNotComplete_ReturnsFalseAndKeepsThePreviousContents(AtomicWriteOutcome outcome)
 	{
-		string filePath = CreateTempPath(out string directory);
+		string filePath = CreateTempPath(out _);
 
 		SidecarLineFile.Save(filePath, [1], SidecarExtension);
 
-		// The injected failure stands in for a destination another handle holds open without sharing -
+		// The injected outcome stands in for a destination another handle holds open without sharing -
 		// the way a replace fails on an otherwise healthy machine, and one the file system cannot be
-		// made to produce on every platform. The recovery path must report failure, remove the
-		// temporary file, and keep the previous content.
-		var fileSystem = new ThrowingSidecarFileSystem { MoveFailureMessage = "The destination is held open by another handle." };
+		// made to produce on every platform. Every outcome but a completed write is a failed save.
+		var fileSystem = new ThrowingSidecarFileSystem { WriteOutcome = outcome, WriteFailureMessage = "The destination is held open by another handle." };
 
 		bool saved = SidecarLineFile.SaveWithFileSystem(filePath, lineNumbers: [1, 2], SidecarExtension, fileSystem);
 
 		Assert.IsFalse(saved);
-		Assert.IsEmpty(Directory.GetFiles(directory, "*.tmp"));
 		Assert.AreSequenceEqual([1], [.. RestoreLines(filePath, SidecarExtension)]);
+	}
+
+	[TestMethod]
+	public void Save_OverAnExistingSidecar_ReplacesItWithoutLeavingATemporaryFile()
+	{
+		string filePath = CreateTempPath(out string directory);
+
+		Assert.IsTrue(SidecarLineFile.Save(filePath, [1, 2], SidecarExtension));
+		Assert.IsTrue(SidecarLineFile.Save(filePath, [7], SidecarExtension));
+
+		Assert.AreSequenceEqual([7], [.. RestoreLines(filePath, SidecarExtension)]);
+		Assert.IsEmpty(Directory.GetFiles(directory, "*.tmp"));
 	}
 
 	[TestMethod]

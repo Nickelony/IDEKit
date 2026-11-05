@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.AtomicFiles;
+
 namespace Nickelony.CodeKit.Editor.Tests;
 
 /// <summary>
@@ -9,10 +11,13 @@ internal sealed class ThrowingSidecarFileSystem : ISidecarFileSystem
 	private readonly ISidecarFileSystem _inner = SidecarFileSystem.Default;
 
 	/// <summary>
-	/// The message of the <see cref="IOException"/> that <see cref="Move"/> throws instead of replacing the file;
-	/// <see langword="null"/> moves normally.
+	/// The outcome that <see cref="WriteAllText"/> reports without writing, with an <see cref="IOException"/> that carries
+	/// <see cref="WriteFailureMessage"/>; <see langword="null"/> writes normally.
 	/// </summary>
-	internal string? MoveFailureMessage { get; set; }
+	internal AtomicWriteOutcome? WriteOutcome { get; set; }
+
+	/// <summary>The message of the <see cref="IOException"/> that the reported write outcome carries.</summary>
+	internal string WriteFailureMessage { get; set; } = "The write failed.";
 
 	/// <summary>
 	/// The message of the <see cref="IOException"/> that <see cref="ReadAllLines"/> throws instead of reading the file;
@@ -24,15 +29,8 @@ internal sealed class ThrowingSidecarFileSystem : ISidecarFileSystem
 
 	public bool DirectoryExists(string path) => _inner.DirectoryExists(path);
 
-	public void WriteAllText(string path, string contents) => _inner.WriteAllText(path, contents);
-
-	public void Move(string sourcePath, string destinationPath)
-	{
-		if (MoveFailureMessage is not null)
-			throw new IOException(MoveFailureMessage);
-
-		_inner.Move(sourcePath, destinationPath);
-	}
+	public AtomicWriteResult WriteAllText(string path, string contents) =>
+		WriteOutcome is { } outcome ? new AtomicWriteResult(outcome, new IOException(WriteFailureMessage)) : _inner.WriteAllText(path, contents);
 
 	public void Delete(string path) => _inner.Delete(path);
 

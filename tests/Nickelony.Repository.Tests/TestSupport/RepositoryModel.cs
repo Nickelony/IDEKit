@@ -25,6 +25,7 @@ internal static class RepositoryModel
 		"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Avalonia/",
 		"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Files/",
 		"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Commands/",
+		"src/Toolkit/Nickelony.Toolkit.AtomicFiles/",
 		"src/Toolkit/Nickelony.Toolkit.FileWatching/",
 		"src/Toolkit/Nickelony.Toolkit.FuzzyMatching/",
 		"src/Toolkit/Nickelony.Toolkit.LocalPaths/",

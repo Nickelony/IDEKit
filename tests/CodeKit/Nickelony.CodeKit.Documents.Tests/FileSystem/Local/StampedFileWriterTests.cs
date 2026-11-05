@@ -6,11 +6,11 @@ using static Nickelony.CodeKit.Documents.Tests.FileSystemTestHelpers;
 namespace Nickelony.CodeKit.Documents.Tests;
 
 /// <summary>
-/// Covers the atomic writer directly: that a destination never holds a partial file, that a failed write keeps the original, and that the new content
-/// is never lost.
+/// Covers the stamp-checked writer directly: that a destination never holds a partial file, that a failed write keeps the original, that a changed
+/// destination is reported as a conflict, and that the new content is never lost.
 /// </summary>
 [TestClass]
-public sealed class AtomicFileWriterTests
+public sealed class StampedFileWriterTests
 {
 	public required TestContext TestContext { get; set; }
 
@@ -32,7 +32,7 @@ public sealed class AtomicFileWriterTests
 		byte[]? stagedAtPublish = null;
 		string? destinationAtPublish = null;
 
-		var writer = new AtomicFileWriter(
+		var writer = new StampedFileWriter(
 			Primitives(
 				replace: (staged, target) =>
 				{
@@ -64,7 +64,7 @@ public sealed class AtomicFileWriterTests
 		using var temp = new TemporaryDirectory();
 		string destination = Path.Combine(temp.Path, "created.txt");
 
-		var writer = new AtomicFileWriter(Primitives());
+		var writer = new StampedFileWriter(Primitives());
 
 		FileReplacementResult result = await writer.WriteAsync(
 			destinationPath: destination,
@@ -84,7 +84,7 @@ public sealed class AtomicFileWriterTests
 		using var temp = new TemporaryDirectory();
 		(string destination, FileStamp expected) = await OriginalAsync(temp, "original", TestContext.CancellationToken);
 
-		var writer = new AtomicFileWriter(Primitives(replace: (_, _) => throw new IOException("The disk is full.", GenericIOFailure)));
+		var writer = new StampedFileWriter(Primitives(replace: (_, _) => throw new IOException("The disk is full.", GenericIOFailure)));
 
 		FileReplacementResult result = await writer.WriteAsync(
 			destinationPath: destination,
@@ -105,7 +105,7 @@ public sealed class AtomicFileWriterTests
 		using var temp = new TemporaryDirectory();
 		(string destination, FileStamp expected) = await OriginalAsync(temp, "original", TestContext.CancellationToken);
 
-		var writer = new AtomicFileWriter(Primitives());
+		var writer = new StampedFileWriter(Primitives());
 
 		FileReplacementResult result = await writer.WriteAsync(
 			destinationPath: destination,
@@ -125,7 +125,7 @@ public sealed class AtomicFileWriterTests
 		using var temp = new TemporaryDirectory();
 		(string destination, FileStamp expected) = await OriginalAsync(temp, "original", TestContext.CancellationToken);
 
-		var writer = new AtomicFileWriter(
+		var writer = new StampedFileWriter(
 			Primitives(
 				replace: (_, target) =>
 				{
@@ -153,7 +153,7 @@ public sealed class AtomicFileWriterTests
 		using var temp = new TemporaryDirectory();
 		(string destination, FileStamp expected) = await OriginalAsync(temp, "original", TestContext.CancellationToken);
 
-		var writer = new AtomicFileWriter(
+		var writer = new StampedFileWriter(
 			Primitives(
 				replace: (_, target) =>
 				{
@@ -190,7 +190,7 @@ public sealed class AtomicFileWriterTests
 		await File.WriteAllTextAsync(destination, "changed by someone else", TestContext.CancellationToken);
 		int publishes = 0;
 
-		var writer = new AtomicFileWriter(Primitives(replace: (_, _) => publishes++));
+		var writer = new StampedFileWriter(Primitives(replace: (_, _) => publishes++));
 
 		FileReplacementResult result = await writer.WriteAsync(
 			destinationPath: destination,

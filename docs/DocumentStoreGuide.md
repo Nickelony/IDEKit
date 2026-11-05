@@ -397,9 +397,12 @@ member on purpose. Splitting those steps across members would move their orderin
 The default staging name is `.{guid}.tmp`, which a host watcher ignores; an implementation that differs must
 document its pattern. An optional metadata pre-probe rejects a stale destination without staging.
 
-The default implementation preserves a Unix file mode (the executable bit) best-effort on write; ACLs,
-extended attributes, and ownership are not preserved because the write publishes a new file, and writes and
-moves do not follow symlinks.
+The default implementation stages, flushes and publishes through `AtomicFileWriter` of
+`Nickelony.Toolkit.AtomicFiles`, which an application with no document store takes alone, and adds the check
+against `expectedStamp` around it. The write publishes a new file, so on Windows the replace of an existing file
+keeps its attributes and access control entries, and on a Unix-like system the write restores the old file mode
+(the executable bit) best-effort; ownership and extended attributes are not preserved. Writes and moves do not
+follow symlinks.
 
 - A write whose destination appears after a missing-stamp check, or whose destination is removed between
   the check and the publish, reports `ExternalFileConflict`.

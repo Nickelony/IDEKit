@@ -15,7 +15,7 @@ rewritten to name the additive form.
 **P2 · platform**
 
 The `linux` job of `.github/workflows/build.yml` builds the test projects of Client, Lua, Provider.Abstractions,
-Provider, Roslyn, Protocol, LocalPaths, FileWatching, Commands, Commands.Mcp and Documents on `ubuntu-latest`, and
+Provider, Roslyn, Protocol, LocalPaths, AtomicFiles, FileWatching, Commands, Commands.Mcp and Documents on `ubuntu-latest`, and
 runs every one of them except Roslyn, whose suites run on the Windows job. The suites were read for Windows
 assumptions, such as drive-letter paths and sharing violations, but no Linux runner has executed them, so only a
 push can show that the job passes. A macOS leg does not exist yet. `docs/CommandsGuide.md` says that a relay exits
@@ -719,19 +719,6 @@ do not follow symlinks needs a platform qualifier.
 Done when a run that may create links passes those tests, and a test fails if a file write or a file move follows the
 link.
 
-### WS-61 - An atomic file writer outside the document store
-**P3 · feature**
-
-`AtomicFileWriter` in `Nickelony.CodeKit.Documents` flushes a staged file to the device and publishes it with a
-replace or a move, so the destination is always whole. TombLib's `Prj2Writer` and `Wad2Writer` delete the original and
-then move a `.tmp` file in, so a crash between the two leaves no file under that name. The writer is internal, so it can
-move into a `Nickelony.Toolkit.*` package that Documents references with no break, but it needs a result type free of
-`FileStamp` first. `SidecarLineFile` in `Nickelony.CodeKit.Editor` stages the bookmark sidecar in a temporary file and moves
-it into place with its own code, a second copy of the same publish that the Toolkit package should serve. Additive.
-
-Done when an application with no code editor can write a file through the Toolkit package, `Nickelony.CodeKit.Documents`
-and the bookmark sidecar use it, and a test shows that a write which fails before the publish leaves the old file whole.
-
 ### WS-65 - Measure the pending-edits check that runs on each keystroke
 **P4 · perf · measurement-gated**
 
@@ -751,6 +738,17 @@ Additive: the coordinator keeps its members.
 
 Done when a test drives a batch through the helper into a coordinator over an in-memory file system, and the sample uses it
 in place of its own loop.
+
+### WS-67 - One home for the retry of a sharing violation
+**P4 · internals**
+
+`Nickelony.Toolkit.AtomicFiles` runs a publish again after short delays while it fails with a sharing or lock violation,
+and `Nickelony.CodeKit.Documents` keeps a second `TransientFailureRetry` with the same delays and Windows error codes
+for its file move and file delete. The architecture guide puts a helper that two packages need in the lowest package they
+reference, but a public retry is surface that the writer does not need, so the choice is to publish it from the
+`AtomicFiles` package, or to move the move and delete behind the writer's package.
+
+Done when one type owns the delays and the error codes of the retry.
 
 ## Nickelony.CodeKit editor bindings (Wpf and Avalonia)
 

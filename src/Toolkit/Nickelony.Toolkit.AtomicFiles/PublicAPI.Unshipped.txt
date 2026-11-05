@@ -1,0 +1,62 @@
+#nullable enable
+Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives
+Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.<Clone>$() -> Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives!
+Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.AtomicFilePrimitives() -> void
+Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.DeleteFile.get -> System.Action<string!>!
+Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.DeleteFile.init -> void
+Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.Equals(Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives? other) -> bool
+Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.MoveFile.get -> System.Action<string!, string!>!
+Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.MoveFile.init -> void
+Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.Replace.get -> System.Action<string!, string!>!
+Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.Replace.init -> void
+Nickelony.Toolkit.AtomicFiles.AtomicFileWriter
+Nickelony.Toolkit.AtomicFiles.AtomicFileWriter.AtomicFileWriter() -> void
+Nickelony.Toolkit.AtomicFiles.AtomicFileWriter.AtomicFileWriter(Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives! primitives) -> void
+Nickelony.Toolkit.AtomicFiles.AtomicFileWriter.WriteAsync(string! destinationPath, System.ReadOnlyMemory<byte> content, Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.AtomicFiles.AtomicWriteResult!>!
+Nickelony.Toolkit.AtomicFiles.AtomicWriteMode
+Nickelony.Toolkit.AtomicFiles.AtomicWriteMode.CreateNew = 2 -> Nickelony.Toolkit.AtomicFiles.AtomicWriteMode
+Nickelony.Toolkit.AtomicFiles.AtomicWriteMode.ReplaceExisting = 1 -> Nickelony.Toolkit.AtomicFiles.AtomicWriteMode
+Nickelony.Toolkit.AtomicFiles.AtomicWriteMode.ReplaceOrCreate = 0 -> Nickelony.Toolkit.AtomicFiles.AtomicWriteMode
+Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions
+Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.<Clone>$() -> Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions!
+Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.AtomicWriteOptions() -> void
+Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.Equals(Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions? other) -> bool
+Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.Mode.get -> Nickelony.Toolkit.AtomicFiles.AtomicWriteMode
+Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.Mode.init -> void
+Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.Precondition.get -> System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>?
+Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.Precondition.init -> void
+Nickelony.Toolkit.AtomicFiles.AtomicWriteOutcome
+Nickelony.Toolkit.AtomicFiles.AtomicWriteOutcome.Canceled = 3 -> Nickelony.Toolkit.AtomicFiles.AtomicWriteOutcome
+Nickelony.Toolkit.AtomicFiles.AtomicWriteOutcome.Failed = 4 -> Nickelony.Toolkit.AtomicFiles.AtomicWriteOutcome
+Nickelony.Toolkit.AtomicFiles.AtomicWriteOutcome.PublishStateUnknown = 5 -> Nickelony.Toolkit.AtomicFiles.AtomicWriteOutcome
+Nickelony.Toolkit.AtomicFiles.AtomicWriteOutcome.Rejected = 2 -> Nickelony.Toolkit.AtomicFiles.AtomicWriteOutcome
+Nickelony.Toolkit.AtomicFiles.AtomicWriteOutcome.Unknown = 0 -> Nickelony.Toolkit.AtomicFiles.AtomicWriteOutcome
+Nickelony.Toolkit.AtomicFiles.AtomicWriteOutcome.Written = 1 -> Nickelony.Toolkit.AtomicFiles.AtomicWriteOutcome
+Nickelony.Toolkit.AtomicFiles.AtomicWriteResult
+Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.<Clone>$() -> Nickelony.Toolkit.AtomicFiles.AtomicWriteResult!
+Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.AtomicWriteResult(Nickelony.Toolkit.AtomicFiles.AtomicWriteOutcome Outcome, System.Exception? Exception = null, string? StagedFilePath = null) -> void
+Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.Deconstruct(out Nickelony.Toolkit.AtomicFiles.AtomicWriteOutcome Outcome, out System.Exception? Exception, out string? StagedFilePath) -> void
+Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.Equals(Nickelony.Toolkit.AtomicFiles.AtomicWriteResult? other) -> bool
+Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.Exception.get -> System.Exception?
+Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.Exception.init -> void
+Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.Outcome.get -> Nickelony.Toolkit.AtomicFiles.AtomicWriteOutcome
+Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.Outcome.init -> void
+Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.StagedFilePath.get -> string?
+Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.StagedFilePath.init -> void
+override Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.Equals(object? obj) -> bool
+override Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.GetHashCode() -> int
+override Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.ToString() -> string!
+override Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.GetHashCode() -> int
+override Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.ToString() -> string!
+override Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.Equals(object? obj) -> bool
+override Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.GetHashCode() -> int
+override Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.ToString() -> string!
+static Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.Default.get -> Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives!
+static Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.operator !=(Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives? left, Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives? right) -> bool
+static Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives.operator ==(Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives? left, Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives? right) -> bool
+static Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.Default.get -> Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions!
+static Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.operator !=(Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions? left, Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions? right) -> bool
+static Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.operator ==(Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions? left, Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions? right) -> bool
+static Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.operator !=(Nickelony.Toolkit.AtomicFiles.AtomicWriteResult? left, Nickelony.Toolkit.AtomicFiles.AtomicWriteResult? right) -> bool
+static Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.operator ==(Nickelony.Toolkit.AtomicFiles.AtomicWriteResult? left, Nickelony.Toolkit.AtomicFiles.AtomicWriteResult? right) -> bool

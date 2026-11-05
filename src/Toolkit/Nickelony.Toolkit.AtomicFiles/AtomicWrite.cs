@@ -1,0 +1,84 @@
+namespace Nickelony.Toolkit.AtomicFiles;
+
+/// <summary>Selects what <see cref="AtomicFileWriter"/> expects to find at the destination.</summary>
+public enum AtomicWriteMode
+{
+	/// <summary>Replaces the destination when a file exists there and creates it otherwise.</summary>
+	/// <remarks>
+	/// The choice is made from one existence probe, so a destination that is created or deleted between the probe and the publish
+	/// fails the write with the old content intact.
+	/// </remarks>
+	ReplaceOrCreate = 0,
+
+	/// <summary>Replaces the destination and fails when no file exists there.</summary>
+	ReplaceExisting,
+
+	/// <summary>Creates the destination and fails when anything exists there, so a file that appeared meanwhile stays intact.</summary>
+	CreateNew,
+}
+
+/// <summary>Configures one <see cref="AtomicFileWriter.WriteAsync"/> call.</summary>
+public sealed record AtomicWriteOptions
+{
+	private readonly AtomicWriteMode _mode;
+
+	/// <summary>The write with the defaults of every option.</summary>
+	public static AtomicWriteOptions Default { get; } = new();
+
+	/// <summary>What the writer expects to find at the destination.</summary>
+	/// <exception cref="ArgumentOutOfRangeException">The value is not a member of <see cref="AtomicWriteMode"/>.</exception>
+	/// <remarks>The default is <see cref="AtomicWriteMode.ReplaceOrCreate"/>.</remarks>
+	public AtomicWriteMode Mode
+	{
+		get => _mode;
+		init => _mode = Enum.IsDefined(value) ? value : throw new ArgumentOutOfRangeException(nameof(Mode), value, "The write mode is not defined.");
+	}
+
+	/// <summary>
+	/// Decides whether the staged content may still be published, and returns <see langword="false"/> to reject the write;
+	/// <see langword="null"/> publishes without a check.
+	/// </summary>
+	/// <remarks>
+	/// The writer calls it once the content is staged and again before each retry of a publish that met a sharing or lock violation. A rejection
+	/// ends the write as <see cref="AtomicWriteOutcome.Rejected"/> with the destination untouched, so a caller whose own record of the
+	/// destination went stale never overwrites a change it has not seen. An <see cref="IOException"/> or an
+	/// <see cref="UnauthorizedAccessException"/> that it throws ends the write as <see cref="AtomicWriteOutcome.Failed"/>, and any other exception
+	/// propagates after the staged file is removed.
+	/// </remarks>
+	public Func<CancellationToken, Task<bool>>? Precondition { get; init; }
+}
+
+/// <summary>Classifies how an atomic write ended.</summary>
+public enum AtomicWriteOutcome
+{
+	/// <summary>No outcome was recorded; a default-constructed result does not describe a completed operation.</summary>
+	Unknown = 0,
+
+	/// <summary>The destination holds the complete new content.</summary>
+	Written,
+
+	/// <summary>The <see cref="AtomicWriteOptions.Precondition"/> declined, and nothing was published.</summary>
+	Rejected,
+
+	/// <summary>The token was canceled before the destination was touched.</summary>
+	Canceled,
+
+	/// <summary>
+	/// The write did not take effect, so the destination holds the content it held before, or nothing when it did not exist.
+	/// </summary>
+	Failed,
+
+	/// <summary>
+	/// The publish raised an error that does not say whether it took effect, so the caller reads the destination to learn what it holds.
+	/// </summary>
+	PublishStateUnknown,
+}
+
+/// <summary>Contains the outcome of an atomic write.</summary>
+/// <param name="Outcome">How the write ended.</param>
+/// <param name="Exception">The error that ended a <see cref="AtomicWriteOutcome.Failed"/> or <see cref="AtomicWriteOutcome.PublishStateUnknown"/> write.</param>
+/// <param name="StagedFilePath">
+/// The path of the staged file that holds the only copy of the new content, when the writer kept it because the replace removed the old file and
+/// the move into place failed; otherwise, <see langword="null"/>.
+/// </param>
+public sealed record AtomicWriteResult(AtomicWriteOutcome Outcome, Exception? Exception = null, string? StagedFilePath = null);

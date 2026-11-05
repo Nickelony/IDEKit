@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.AtomicFiles;
+
 namespace Nickelony.CodeKit.Editor.Bookmarks;
 
 /// <summary>Abstracts the file operations the <see cref="SidecarLineFile"/> kernel performs.</summary>
@@ -10,11 +12,8 @@ internal interface ISidecarFileSystem
 
 	bool DirectoryExists(string path);
 
-	/// <summary>Writes <paramref name="contents"/> to <paramref name="path"/>, replacing any previous file.</summary>
-	void WriteAllText(string path, string contents);
-
-	/// <summary>Replaces <paramref name="destinationPath"/> with <paramref name="sourcePath"/>.</summary>
-	void Move(string sourcePath, string destinationPath);
+	/// <summary>Writes <paramref name="contents"/> to <paramref name="path"/> as an atomic write, replacing any previous file.</summary>
+	AtomicWriteResult WriteAllText(string path, string contents);
 
 	/// <summary>Deletes <paramref name="path"/>, treating a missing file as a no-op.</summary>
 	void Delete(string path);

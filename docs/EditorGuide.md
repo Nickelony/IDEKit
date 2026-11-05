@@ -186,7 +186,12 @@ document, so the `documentId` it receives is the path of the document file.
 - **`ThemeCatalog` compares names ordinally and case-insensitively** and offers no comparer option, because a
   theme name is an identifier; duplicate names are kept, so keeping names unique and applying display order are
   the host's job.
-- **`BookmarkSidecarStore` saves are crash-safe, not power-loss durable.** The write replaces the file
-  without flushing it to disk first and does not preserve the previous file's access control list or
-  attributes. A reader of a concurrently saved sidecar observes the old or the new contents, and a save blocked
-  by another process that holds the destination open without sharing is reported as a failed operation.
+- **`BookmarkSidecarStore` saves are atomic and flushed to the device.** The write goes through
+  `AtomicFileWriter` of `Nickelony.Toolkit.AtomicFiles`: it stages the numbers in a temporary file beside the
+  sidecar, flushes that file to the device and replaces the sidecar, so a failed write, a crash or a power loss
+  leaves the old numbers or the complete new ones, and each save costs a device flush. The replace of an existing
+  sidecar keeps its attributes and access control entries on Windows and its permission bits on a Unix-like
+  system, and ownership and extended attributes are not carried across. A reader of a concurrently saved sidecar
+  observes the old or the new contents, two processes that save one sidecar are not coordinated, and a save
+  blocked by another process that holds the destination open without sharing is reported as a failed operation
+  after a bounded number of retries.

@@ -69,7 +69,7 @@ language-feature contracts:
                  |                                |
                  v                                v
  CodeKit.Editor (engine-free,          Toolkit packages: Commands, quick pick,
- references only Text)                 file watching, key bindings, and the leaves they share
+ references Text, AtomicFiles)         file watching, key bindings, and the leaves they share
                  |
                  v
  CodeKit.Text (the text model, references nothing)
@@ -119,7 +119,8 @@ a higher one does:
 positions, line maps, the edit kernel, identifier boundaries, line diffs, diagnostic spans and the numeric
 argument checks. The [Text guide](TextGuide.md) owns the rules of each area, and the namespaces are the inventory.
 
-`Nickelony.CodeKit.Editor` references only `Text`, and its types group by their reader. The
+`Nickelony.CodeKit.Editor` references `Text` and the `Nickelony.Toolkit.AtomicFiles` leaf, which the bookmark sidecar
+writes through, and its types group by their reader. The
 [editor guide](EditorGuide.md) owns the rules of each area, and the namespaces are the inventory:
 
 - The host-facing engines that bindings and hosts call, such as comment scanning and planning, auto-closing,
@@ -303,6 +304,9 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
 
 - The local-path identity rules are in `Nickelony.Toolkit.LocalPaths`, and `DocumentUriConversion` in the client
   presents their file-URI side.
+- The atomic write of a file, which stages the content, flushes it and publishes it by a replace or a move, is in
+  `Nickelony.Toolkit.AtomicFiles`. The document store and the bookmark sidecar write through it, and a host with no
+  code editor takes it alone.
 - The latest-request gates, the debouncer, the stop gate, the containment of host callbacks, the cancellation of a
   source whose callbacks may throw, and the UI-dispatcher contract are in `Nickelony.Toolkit.AsyncCoordination`, which
   the quick pick, the editor packages, the file watcher and the language-server client and provider reference alike.

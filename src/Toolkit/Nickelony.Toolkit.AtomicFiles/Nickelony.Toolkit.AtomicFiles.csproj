@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<RootNamespace>Nickelony.Toolkit.AtomicFiles</RootNamespace>
+		<AssemblyName>Nickelony.Toolkit.AtomicFiles</AssemblyName>
+		<PackageId>Nickelony.Toolkit.AtomicFiles</PackageId>
+		<Description>Dependency-free atomic file writes for any application: the content is staged beside the destination, flushed to the device and published by a replace or a move, so the destination holds the old content or the complete new content, never a partial file.</Description>
+		<PackageTags>file-system;atomic-write;durability;crash-safe;nickelony</PackageTags>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<WarningsAsErrors>RS0016;RS0017</WarningsAsErrors>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.AtomicFiles.Tests" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Include="README.md" Pack="true" PackagePath="\" />
+		<None Include="..\..\..\icons\$(PackageIcon)" Pack="true" PackagePath="\" />
+	</ItemGroup>
+</Project>
