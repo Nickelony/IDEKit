@@ -2,22 +2,18 @@ using Nickelony.CodeKit.Text.Validation;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 
-/// <summary>Stores the sizing and behavior options of the completion window that a binding's <c>CompletionPresenter</c> shows.</summary>
+/// <summary>Stores the size limits and behavior options of the completion window that a binding's <c>CompletionPresenter</c> shows.</summary>
 /// <remarks>
 /// <para>
 /// The record holds plain numbers and flags only, so it names no toolkit type and sits with the other neutral completion options,
-/// such as <see cref="CompletionControllerOptions"/>. The binding's presenter applies the geometry to its window and honors the activation policy
-/// with its own toolkit handlers. A host can start from <see cref="Default"/> and override only the options it needs with a <c>with</c> expression;
-/// the instance initializers below are the defaults that <see cref="Default"/> carries.
+/// such as <see cref="CompletionControllerOptions"/>. The binding's presenter measures the window width from the items it shows,
+/// under the item template, the font and the chrome of the window itself, and clamps the result to <see cref="MinWidth"/> and <see cref="MaxWidth"/>;
+/// the height sizes to its content up to <see cref="MaxHeight"/>. A host can start from <see cref="Default"/> and override only the options it needs
+/// with a <c>with</c> expression.
 /// </para>
 /// <para>
-/// The presenter rejects an options record whose <see cref="MaxWidth"/> cannot hold
-/// <see cref="MinContentWidth"/> plus <see cref="HorizontalChrome"/>, because such a record could never honor its own floor.
-/// </para>
-/// <para>
-/// The width, chrome, icon, and spacing defaults describe the library's own item template, a list with an optional
-/// icon column and optional detail text, and are not an editor requirement. A host with a different template overrides them or supplies the binding's
-/// <c>CompletionPresenterHooks.MeasureItemWidth</c> hook instead of these numbers.
+/// The presenter rejects an options record whose <see cref="MaxWidth"/> is smaller than <see cref="MinWidth"/>, because such a record
+/// could never honor its own floor. Setting both to one value pins the window width.
 /// </para>
 /// <para>
 /// Every numeric option validates itself when it is assigned, so an invalid value is rejected at the offending <c>with</c> expression or object
@@ -26,36 +22,29 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 /// </remarks>
 public sealed record CompletionWindowOptions
 {
-	private const double DefaultMinContentWidth = 420.0;
+	private const double DefaultMinWidth = 420.0;
 	private const double DefaultMaxWidth = 920.0;
 	private const double DefaultMaxHeight = 300.0;
-	private const double DefaultHorizontalChrome = 52.0;
-	private const double DefaultItemIconWidth = 24.0;
-	private const double DefaultItemDetailSpacing = 12.0;
 
-	private readonly double _minContentWidth = DefaultMinContentWidth;
+	private readonly double _minWidth = DefaultMinWidth;
 	private readonly double _maxWidth = DefaultMaxWidth;
 	private readonly double _maxHeight = DefaultMaxHeight;
-	private readonly double _horizontalChrome = DefaultHorizontalChrome;
-	private readonly double _itemIconWidth = DefaultItemIconWidth;
-	private readonly double _itemDetailSpacing = DefaultItemDetailSpacing;
 
-	/// <summary>The minimum content width of the completion window, measured before the window chrome is added; defaults to 420.</summary>
+	/// <summary>The minimum width of the completion window, including its chrome; defaults to 420.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative or not finite.</exception>
 	/// <remarks>
-	/// The measured content width (floored at this value) plus <see cref="HorizontalChrome"/> becomes
-	/// the window width, capped by <see cref="MaxWidth"/>. The presenter rejects an options record whose <see cref="MaxWidth"/> is smaller
-	/// than this value plus <see cref="HorizontalChrome"/>, because the window could never honor this floor.
+	/// A list whose items need less width than this value still gets a window of this width. The presenter rejects an options record
+	/// whose <see cref="MaxWidth"/> is smaller than this value, because the window could never honor this floor.
 	/// </remarks>
-	public double MinContentWidth
+	public double MinWidth
 	{
-		get => _minContentWidth;
-		init => _minContentWidth = NumericValidation.FiniteNonNegative(value, nameof(MinContentWidth));
+		get => _minWidth;
+		init => _minWidth = NumericValidation.FiniteNonNegative(value, nameof(MinWidth));
 	}
 
 	/// <summary>
-	/// The maximum width of the completion window, including the window chrome; the measured content width plus <see cref="HorizontalChrome"/>
-	/// is clamped to this value; defaults to 920.
+	/// The maximum width of the completion window, including its chrome; a list whose items need more width is clamped to this value, so an item
+	/// wider than the window is clipped; defaults to 920.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative or not finite.</exception>
 	public double MaxWidth
@@ -70,38 +59,6 @@ public sealed record CompletionWindowOptions
 	{
 		get => _maxHeight;
 		init => _maxHeight = NumericValidation.FiniteNonNegative(value, nameof(MaxHeight));
-	}
-
-	/// <summary>
-	/// The horizontal window chrome added to the measured content width when the completion window width is computed; defaults to 52.
-	/// </summary>
-	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative or not finite.</exception>
-	public double HorizontalChrome
-	{
-		get => _horizontalChrome;
-		init => _horizontalChrome = NumericValidation.FiniteNonNegative(value, nameof(HorizontalChrome));
-	}
-
-	/// <summary>The width the default measurement adds for an item that supplies an image, covering its icon column; defaults to 24.</summary>
-	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative or not finite.</exception>
-	/// <remarks>
-	/// The width is added only when the item's <c>Image</c> is not <see langword="null"/>; an item without an image
-	/// is measured as wide as its text (and detail). The binding's own <c>CompletionItemAdapter</c> renders no image, so its items are measured
-	/// without the column. A host whose template reserves an icon column even for imageless items measures its items through the binding's
-	/// <c>CompletionPresenterHooks.MeasureItemWidth</c> hook instead.
-	/// </remarks>
-	public double ItemIconWidth
-	{
-		get => _itemIconWidth;
-		init => _itemIconWidth = NumericValidation.FiniteNonNegative(value, nameof(ItemIconWidth));
-	}
-
-	/// <summary>The horizontal spacing between an item's text and its detail text; defaults to 12.</summary>
-	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative or not finite.</exception>
-	public double ItemDetailSpacing
-	{
-		get => _itemDetailSpacing;
-		init => _itemDetailSpacing = NumericValidation.FiniteNonNegative(value, nameof(ItemDetailSpacing));
 	}
 
 	/// <summary>Whether the completion window is kept from activating when it is clicked; defaults to <see langword="true"/>.</summary>
@@ -122,39 +79,24 @@ public sealed record CompletionWindowOptions
 	/// </remarks>
 	public bool DismissWhenEmpty { get; init; } = true;
 
-	/// <summary>The widest content the completed window can display: <see cref="MaxWidth"/> minus <see cref="HorizontalChrome"/>.</summary>
-	/// <remarks>
-	/// The measurement's early-exit cap and <see cref="GetWindowWidth"/> share this definition.
-	/// </remarks>
-	public double MaxContentWidth => MaxWidth - HorizontalChrome;
-
 	/// <summary>The default options.</summary>
 	public static CompletionWindowOptions Default { get; } = new();
 
-	/// <summary>
-	/// Returns the window width for a measured content width: the content width plus the horizontal chrome, capped at the maximum width.
-	/// </summary>
-	/// <param name="contentWidth">The measured content width, before the window chrome is added.</param>
-	/// <returns>The width to apply to the completion window.</returns>
-	public double GetWindowWidth(double contentWidth) => Math.Min(MaxWidth, contentWidth + HorizontalChrome);
-
 	/// <summary>Checks the relation between the width members, which each member cannot check alone.</summary>
 	/// <param name="parameterName">The name of the argument that carried the options, which the exception reports.</param>
-	/// <exception cref="ArgumentOutOfRangeException">
-	/// <see cref="MaxWidth"/> is smaller than <see cref="MinContentWidth"/> plus <see cref="HorizontalChrome"/>.
-	/// </exception>
+	/// <exception cref="ArgumentOutOfRangeException"><see cref="MaxWidth"/> is smaller than <see cref="MinWidth"/>.</exception>
 	/// <remarks>
 	/// Each member validates itself when it is assigned, but a <c>with</c> expression assigns the members one at a time, so the relation
 	/// can only be checked once the options are complete. A host that builds options calls this before using them.
 	/// </remarks>
 	public void Validate(string parameterName)
 	{
-		if (MaxWidth < MinContentWidth + HorizontalChrome)
+		if (MaxWidth < MinWidth)
 		{
 			throw new ArgumentOutOfRangeException(
 				parameterName,
 				MaxWidth,
-				"The maximum window width must be large enough for the minimum content width plus the horizontal window chrome."
+				"The maximum window width must not be smaller than the minimum window width."
 			);
 		}
 	}

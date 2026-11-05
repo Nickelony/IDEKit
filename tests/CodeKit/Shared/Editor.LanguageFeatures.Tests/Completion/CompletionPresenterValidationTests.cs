@@ -72,34 +72,15 @@ public sealed class CompletionPresenterValidationTests
 #endif // !AVALONIAEDIT
 
 	[TestMethod]
-	public void Constructor_MaxWidthBelowMinimumContentWidthPlusChrome_ThrowsArgumentOutOfRangeException()
+	public void Constructor_MaxWidthBelowMinWidth_ThrowsArgumentOutOfRangeException()
 	{
-		// The relationship between the content-space floor and the window-space maximum can only be checked
-		// when the controller is created; a maximum that cannot hold the floor plus the chrome is rejected.
+		// The relationship between the two width limits can only be checked when the controller is created, because a
+		// with expression assigns the members one at a time.
 		CompletionPresentationOptions presentation = CompletionTestHelpers.CreatePresentation(
 			CompletionWindowOptions.Default with
 			{
-				MinContentWidth = 500,
+				MinWidth = 500,
 				MaxWidth = 400,
-			}
-		);
-
-		ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => CreateController(presentation));
-
-		Assert.AreEqual("presentation", exception.ParamName);
-	}
-
-	[TestMethod]
-	public void Constructor_MaxWidthBelowChromeInclusiveFloor_ThrowsEvenWhenLargerThanMinContentWidth()
-	{
-		// 920 is larger than the 900 content floor but too small for it plus the default window chrome
-		// (CompletionWindowOptions.HorizontalChrome); the cross-space relationship is what makes
-		// the record impossible, not the raw ordering of the values.
-		CompletionPresentationOptions presentation = CompletionTestHelpers.CreatePresentation(
-			CompletionWindowOptions.Default with
-			{
-				MinContentWidth = 900,
-				MaxWidth = 920,
 			}
 		);
 

@@ -46,14 +46,15 @@ public sealed class CompletionPresenterHooks
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// The hook is invoked after the presenter applied its baseline window settings (sizing, replacement offsets, and items)
-	/// and immediately before the window is shown, so any value the hook sets - including the window width - wins over the presenter's sizing.
-	/// The hook runs again when an open window is refreshed in place, after the new items were applied.
+	/// The hook is invoked after the presenter applied the replacement offsets and the items, and before the presenter sizes the window
+	/// and shows it, so any value the hook sets wins except the window width. The hook runs again when an open window is refreshed in place,
+	/// after the new items were applied.
 	/// </para>
 	/// <para>
-	/// The presenter measures the window width from the editor's font configuration before the hook runs, so a host that renders
-	/// items with a different font sizes the window for the editor's font unless it supplies <see cref="MeasureItemWidth"/>; setting the window font
-	/// in this hook does not change the measurement.
+	/// A host that installs an item template or changes the font in this hook gets a window that fits them, because the presenter measures the window
+	/// width after the hook ran, from the items under the template, the font and the chrome that the window has then. The measured width is clamped
+	/// to <see cref="CompletionWindowOptions.MinWidth"/> and <see cref="CompletionWindowOptions.MaxWidth"/>, so a host that needs an exact width sets
+	/// both to it.
 	/// </para>
 	/// <para>
 	/// An exception it throws propagates out of <see cref="CompletionPresenter.OpenOrRefresh"/> and <see cref="CompletionPresenter.ApplyDirective"/>
@@ -131,36 +132,12 @@ public sealed class CompletionPresenterHooks
 	public Func<string, UIElement?>? BuildMarkdownContent { get; init; }
 #endif // !AVALONIAEDIT
 
-	/// <summary>The hook that supplies the display text and detail used for width measurement.</summary>
+	/// <summary>The hook that supplies the display text and detail that decide which items size the window.</summary>
 	/// <remarks>
-	/// The returned tuple's <c>Text</c> is the item's display text and <c>Detail</c> is its optional detail text,
-	/// or <see langword="null"/>
-	/// when the item has none. The default measurement uses both, adding <see cref="CompletionWindowOptions.ItemDetailSpacing"/> when detail is present;
-	/// a host whose items only supply display text leaves this hook unset. A host with a different item template measures its own layout
-	/// through <see cref="MeasureItemWidth"/> instead.
+	/// The presenter measures only the items with the longest display text, which is the length of the returned <c>Text</c>
+	/// plus the length of the optional <c>Detail</c>, or <see langword="null"/> when the item has none. Without the hook, the display text of an item
+	/// is its displayed content, so a host whose item template shows more than that, such as a detail beside the label, supplies the hook to keep
+	/// the widest item among the measured ones. The window width itself comes from the item template, not from these strings.
 	/// </remarks>
 	public Func<ICompletionData, (string Text, string? Detail)>? GetDisplayInfo { get; init; }
-
-	/// <summary>
-	/// The hook that measures the content width of a completion item, replacing the default measurement (display text plus the optional icon column
-	/// and detail gap).
-	/// </summary>
-	/// <remarks>
-	/// <para>
-	/// The hook returns the item's content width in device-independent pixels, excluding <see cref="CompletionWindowOptions.HorizontalChrome"/>.
-	/// Items are measured until the content width reaches the largest content width the window can display.
-	/// The largest measurement, floored at <see cref="CompletionWindowOptions.MinContentWidth"/>, is the content width, and the window adds
-	/// the chrome to it, capped at <see cref="CompletionWindowOptions.MaxWidth"/>.
-	/// </para>
-	/// <para>
-	/// The returned width must be finite; a non-finite value is rejected with <see cref="InvalidOperationException"/> because it would silently turn
-	/// the window width into an auto-sized value. A negative width cannot widen the window and is ignored.
-	/// </para>
-	/// <para>
-	/// This hook lets hosts with a different item template measure their own layout; when it is omitted,
-	/// the default measurement uses <see cref="CompletionWindowOptions.ItemIconWidth"/>, <see cref="CompletionWindowOptions.ItemDetailSpacing"/>,
-	/// and the display information hook.
-	/// </para>
-	/// </remarks>
-	public Func<ICompletionData, double>? MeasureItemWidth { get; init; }
 }

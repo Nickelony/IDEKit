@@ -1,11 +1,10 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Input;
-using Avalonia.Media;
 using Avalonia.Threading;
 using AvaloniaEdit.CodeCompletion;
-using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 
@@ -174,27 +173,32 @@ internal static class CompletionWindowTestHelpers
 	internal static void AssertGrowsTowardsCap(CompletionWindow tallWindow, CompletionWindow smallWindow, CompletionWindowOptions options) =>
 		Assert.AreEqual(options.MaxHeight, tallWindow.CompletionList.MaxHeight);
 
-	/// <summary>Gets the pixels-per-DIP factor that the completion measurement is expected to use for a text area.</summary>
-	/// <param name="textArea">The text area the measurement serves.</param>
-	/// <returns>The factor <c>1.0</c>, because Avalonia measures in device-independent units and its measurement has no DPI input.</returns>
-	internal static double GetExpectedPixelsPerDip(TextArea textArea) => 1.0;
-
-	/// <summary>Creates the one-pixel icon that makes a completion item reserve the icon column.</summary>
-	/// <returns>The icon image.</returns>
-	internal static IImage CreateIconImage() => new TestImage();
-
-	/// <summary>A minimal 1x1 image double for the sizing tests.</summary>
+	/// <summary>Gets the width that the list showing the window's items asks for.</summary>
+	/// <param name="window">The completion window, whose list holds few enough items to realize all of them.</param>
+	/// <returns>The width that the real list needs when nothing constrains it.</returns>
 	/// <remarks>
-	/// The sizing measures an item's icon column from the image's presence, so this lightweight <see cref="IImage"/> stands in for a rendered icon.
+	/// The completion list carries the width that the presenter applied, so the helper clears it for the measurement and restores it afterwards.
 	/// </remarks>
-	private sealed class TestImage : IImage
+	internal static double GetNaturalWidth(CompletionWindow window)
 	{
-		/// <inheritdoc/>
-		public Size Size => new(1.0, 1.0);
+		CompletionList completionList = window.CompletionList;
+		double appliedWidth = completionList.Width;
 
-		/// <inheritdoc/>
-		public void Draw(DrawingContext context, Rect sourceRect, Rect destRect) { }
+		completionList.Width = double.NaN;
+		completionList.Measure(new Size(double.PositiveInfinity, completionList.MaxHeight));
+
+		double naturalWidth = completionList.DesiredSize.Width;
+
+		completionList.Width = appliedWidth;
+
+		return naturalWidth;
 	}
+
+	/// <summary>Installs an item template whose element is as wide as the given width, whatever the item.</summary>
+	/// <param name="window">The completion window.</param>
+	/// <param name="width">The width of the template element.</param>
+	internal static void SetFixedWidthItemTemplate(CompletionWindow window, double width) =>
+		window.CompletionList.ListBox.ItemTemplate = new FuncDataTemplate<ICompletionData>((_, _) => new Border { Width = width, Height = 10.0 });
 
 	// Raises a left-button pointer release on the realized item container at the given index, exercising the
 	// controller's explicit click-selection handler through its public routed-event entry point. A test that

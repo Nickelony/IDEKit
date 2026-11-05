@@ -1,29 +1,35 @@
+using Nickelony.CodeKit.LanguageFeatures.Completion;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 #if AVALONIAEDIT
-using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Media;
 using AvaloniaEdit;
 using AvaloniaEdit.CodeCompletion;
+using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
-using Nickelony.CodeKit.LanguageFeatures.Completion;
-using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
+using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.CodeCompletion;
+using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
-using Nickelony.CodeKit.LanguageFeatures.Completion;
-using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIAEDIT
 
+/// <summary>
+/// Covers the choice of the items that size a completion window, the clamp of the measured width, and the bound on the number of items that one
+/// measurement lays out; the measured widths themselves are pinned in the <c>CompletionWindowSizingTests.Measurement.cs</c> partial.
+/// </summary>
 [STATestClass]
 #if !AVALONIAEDIT
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -31,476 +37,241 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 public sealed partial class CompletionWindowSizingTests
 {
 	[TestMethod]
-	public void MeasureRequiredWidth_NoItems_ReturnsMinimumContentWidth()
+	public void SelectWidestItems_NotMoreItemsThanTheLimit_ReturnsTheItemsThemselves()
 	{
-		(TextArea textArea, HostWindow hostWindow) = CreateHostedTextArea();
+		ICompletionData[] items = [new StubCompletionData("a"), new StubCompletionData("bb"), new StubCompletionData("ccc")];
 
-		using (hostWindow)
-		{
-			double width = CompletionWindowSizing.MeasureRequiredWidth(
-				textArea,
-				options: CompletionWindowOptions.Default,
-				getDisplayInfo: null,
-				measureItemWidth: null,
-				items: []
-			);
+		ICompletionData[] selected = CompletionWindowSizing.SelectWidestItems(items, getDisplayInfo: null, maxCount: 3);
 
-			Assert.AreEqual(CompletionWindowOptions.Default.MinContentWidth, width);
-		}
+		Assert.AreSame(items, selected);
 	}
 
 	[TestMethod]
-	public void MeasureRequiredWidth_LongerItemText_IncreasesMeasuredWidth()
+	public void SelectWidestItems_MoreItemsThanTheLimit_KeepsTheLongestInTheirOriginalOrder()
 	{
-		(TextArea textArea, HostWindow hostWindow) = CreateHostedTextArea();
+		var shortFirst = new StubCompletionData("a");
+		var medium = new StubCompletionData("bbbbb");
+		var shortSecond = new StubCompletionData("cc");
+		var longest = new StubCompletionData("ddddddd");
+		var shortThird = new StubCompletionData("eee");
+		var alsoLongest = new StubCompletionData("fffffff");
 
-		using (hostWindow)
-		{
-			CompletionWindowOptions options = CompletionWindowOptions.Default with
-			{
-				MinContentWidth = 1,
-				ItemIconWidth = 0.0,
-				ItemDetailSpacing = 0.0,
-			};
+		ICompletionData[] selected = CompletionWindowSizing.SelectWidestItems(
+			[shortFirst, medium, shortSecond, longest, shortThird, alsoLongest],
+			getDisplayInfo: null,
+			maxCount: 3
+		);
 
-			double shortWidth = CompletionWindowSizing.MeasureRequiredWidth(
-				textArea,
-				options,
-				getDisplayInfo: null,
-				measureItemWidth: null,
-				items: [new StubCompletionData("a")]
-			);
-
-			double longWidth = CompletionWindowSizing.MeasureRequiredWidth(
-				textArea,
-				options,
-				getDisplayInfo: null,
-				measureItemWidth: null,
-				items: [new StubCompletionData("a very long item name")]
-			);
-
-			Assert.IsGreaterThan(shortWidth, longWidth);
-		}
+		CollectionAssert.AreEqual(new ICompletionData[] { medium, longest, alsoLongest }, selected);
 	}
 
 	[TestMethod]
-	public void MeasureRequiredWidth_FilterTextShorterThanTheLabel_MeasuresTheDisplayedLabel()
+	public void SelectWidestItems_EqualLengths_KeepsTheEarlierItems()
 	{
-		(TextArea textArea, HostWindow hostWindow) = CreateHostedTextArea();
+		StubCompletionData[] items = [.. Enumerable.Range(0, 5).Select(index => new StubCompletionData($"item{index}"))];
 
-		using (hostWindow)
-		{
-			CompletionWindowOptions options = CompletionWindowOptions.Default with
-			{
-				MinContentWidth = 1,
-				ItemIconWidth = 0.0,
-				ItemDetailSpacing = 0.0,
-			};
+		ICompletionData[] selected = CompletionWindowSizing.SelectWidestItems(items, getDisplayInfo: null, maxCount: 2);
 
-			var filteredItem = new CompletionItemAdapter(new CompletionItem("a very long item name") { FilterText = "a" });
-
-			double filteredWidth = CompletionWindowSizing.MeasureRequiredWidth(
-				textArea,
-				options,
-				getDisplayInfo: null,
-				measureItemWidth: null,
-				items: [filteredItem]
-			);
-
-			double plainWidth = CompletionWindowSizing.MeasureRequiredWidth(
-				textArea,
-				options,
-				getDisplayInfo: null,
-				measureItemWidth: null,
-				items: [new StubCompletionData("a very long item name")]
-			);
-
-			// The window is sized for the displayed label even when the item filters under a shorter text.
-			Assert.AreEqual(plainWidth, filteredWidth);
-		}
+		CollectionAssert.AreEqual(new ICompletionData[] { items[0], items[1] }, selected);
 	}
 
 	[TestMethod]
-	public void MeasureRequiredWidth_TextBlockContent_MeasuresTheRenderedText()
+	public void SelectWidestItems_Descending_KeepsTheLongestInTheirOriginalOrder()
 	{
-		(TextArea textArea, HostWindow hostWindow) = CreateHostedTextArea();
+		StubCompletionData[] items = [.. Enumerable.Range(0, 10).Select(index => new StubCompletionData(new string('x', 10 - index)))];
 
-		using (hostWindow)
-		{
-			CompletionWindowOptions options = CompletionWindowOptions.Default with
-			{
-				MinContentWidth = 1,
-				ItemIconWidth = 0.0,
-				ItemDetailSpacing = 0.0,
-			};
+		ICompletionData[] selected = CompletionWindowSizing.SelectWidestItems(items, getDisplayInfo: null, maxCount: 4);
 
-			// A deprecated item renders a struck-through text block; the measurement must read the text out
-			// of the block instead of falling back to the item's filter key.
-			var deprecatedItem = new CompletionItemAdapter(new CompletionItem("a very long item name") { Tags = [CompletionItemTag.Deprecated] });
-
-			double blockWidth = CompletionWindowSizing.MeasureRequiredWidth(
-				textArea,
-				options,
-				getDisplayInfo: null,
-				measureItemWidth: null,
-				items: [deprecatedItem]
-			);
-
-			double plainWidth = CompletionWindowSizing.MeasureRequiredWidth(
-				textArea,
-				options,
-				getDisplayInfo: null,
-				measureItemWidth: null,
-				items: [new StubCompletionData("a very long item name")]
-			);
-
-			Assert.AreEqual(plainWidth, blockWidth);
-		}
+		CollectionAssert.AreEqual(new ICompletionData[] { items[0], items[1], items[2], items[3] }, selected);
 	}
 
 	[TestMethod]
-	public void MeasureRequiredWidth_WidestItemAtTheEnd_IsMeasured()
+	public void SelectWidestItems_Ascending_KeepsTheLongestInTheirOriginalOrder()
 	{
-		(TextArea textArea, HostWindow hostWindow) = CreateHostedTextArea();
+		StubCompletionData[] items = [.. Enumerable.Range(0, 10).Select(index => new StubCompletionData(new string('x', index + 1)))];
 
-		using (hostWindow)
-		{
-			CompletionWindowOptions options = CompletionWindowOptions.Default with
-			{
-				MinContentWidth = 1,
-				ItemIconWidth = 0.0,
-				ItemDetailSpacing = 0.0,
-			};
+		ICompletionData[] selected = CompletionWindowSizing.SelectWidestItems(items, getDisplayInfo: null, maxCount: 4);
 
-			ICompletionData[] items =
-			[
-				new StubCompletionData("a"),
-				new StubCompletionData("another"),
-				new StubCompletionData("a very long item name"),
-			];
-
-			double measuredWidth = CompletionWindowSizing.MeasureRequiredWidth(
-				textArea,
-				options,
-				getDisplayInfo: null,
-				measureItemWidth: null,
-				items
-			);
-
-			double longItemWidth = CompletionWindowSizing.MeasureRequiredWidth(
-				textArea,
-				options,
-				getDisplayInfo: null,
-				measureItemWidth: null,
-				items: [new StubCompletionData("a very long item name")]
-			);
-
-			// Every item is measured, so an item at the end of the list sizes the window like the same item alone.
-			Assert.AreEqual(longItemWidth, measuredWidth);
-		}
+		CollectionAssert.AreEqual(new ICompletionData[] { items[6], items[7], items[8], items[9] }, selected);
 	}
 
 	[TestMethod]
-	public void MeasureRequiredWidth_CustomMeasurement_StopsMeasuringOnceTheCapIsReached()
+	public void SelectWidestItems_DisplayInfo_RanksByTheLabelPlusTheDetail()
 	{
-		(TextArea textArea, HostWindow hostWindow) = CreateHostedTextArea();
+		var shortLabelLongDetail = new StubCompletionData("aa");
+		var longLabelNoDetail = new StubCompletionData("bbbbbb");
 
-		using (hostWindow)
-		{
-			CompletionWindowOptions options = CompletionWindowOptions.Default with { MaxWidth = 300.0, HorizontalChrome = 50.0 };
+		ICompletionData[] selected = CompletionWindowSizing.SelectWidestItems(
+			[longLabelNoDetail, shortLabelLongDetail],
+			getDisplayInfo: item => (item.Text, ReferenceEquals(item, shortLabelLongDetail) ? new string('d', 20) : null),
+			maxCount: 1
+		);
 
-			int measuredItems = 0;
-
-			double measuredWidth = CompletionWindowSizing.MeasureRequiredWidth(
-				textArea,
-				options,
-				getDisplayInfo: null,
-
-				measureItemWidth: _ =>
-				{
-					measuredItems++;
-					return 1000.0;
-				},
-
-				items: [new StubCompletionData("first"), new StubCompletionData("second"), new StubCompletionData("third")]
-			);
-
-			// Once the measured width reaches the window's content cap (300 minus the 50 chrome), no further
-			// item can widen the window, so the remaining items are not measured.
-			Assert.AreEqual(1, measuredItems);
-			Assert.AreEqual(1000.0, measuredWidth);
-		}
+		CollectionAssert.AreEqual(new ICompletionData[] { shortLabelLongDetail }, selected);
 	}
 
 	[TestMethod]
-	public void MeasureRequiredWidth_ItemDetail_IncreasesMeasuredWidthBySpacingAndDetail()
+	public void SelectWidestItems_FilterTextShorterThanTheLabel_RanksByTheDisplayedLabel()
 	{
-		(TextArea textArea, HostWindow hostWindow) = CreateHostedTextArea();
+		var filteredItem = new CompletionItemAdapter(new CompletionItem("a very long item name") { FilterText = "a" });
+		var mediumItem = new StubCompletionData("medium length");
 
-		using (hostWindow)
-		{
-			CompletionWindowOptions options = CompletionWindowOptions.Default with
-			{
-				MinContentWidth = 1,
-				ItemIconWidth = 0.0,
-				ItemDetailSpacing = 10.0,
-			};
+		ICompletionData[] selected = CompletionWindowSizing.SelectWidestItems([mediumItem, filteredItem], getDisplayInfo: null, maxCount: 1);
 
-			ICompletionData[] items = [new StubCompletionData("item")];
-
-			double withoutDetail = CompletionWindowSizing.MeasureRequiredWidth(
-				textArea,
-				options,
-				getDisplayInfo: _ => ("item", null),
-				measureItemWidth: null,
-				items
-			);
-
-			double withDetail = CompletionWindowSizing.MeasureRequiredWidth(
-				textArea,
-				options,
-				getDisplayInfo: _ => ("item", "detail"),
-				measureItemWidth: null,
-				items
-			);
-
-			Assert.IsGreaterThan(withoutDetail + 10.0, withDetail);
-		}
+		// The list shows the label, so the item filters under a shorter text without losing its place.
+		CollectionAssert.AreEqual(new ICompletionData[] { filteredItem }, selected);
 	}
 
 	[TestMethod]
-	public void MeasureRequiredWidth_CustomMeasureItemWidth_ReplacesDefaultMeasurement()
+	public void SelectWidestItems_TextBlockContent_RanksByTheRenderedText()
 	{
-		(TextArea textArea, HostWindow hostWindow) = CreateHostedTextArea();
+		// A deprecated item renders a struck-through text block, so the ranking reads the text out of the block.
+		var deprecatedItem = new CompletionItemAdapter(new CompletionItem("a very long item name") { Tags = [CompletionItemTag.Deprecated] });
+		var mediumItem = new StubCompletionData("medium length");
 
-		using (hostWindow)
-		{
-			CompletionWindowOptions options = CompletionWindowOptions.Default with { MinContentWidth = 1 };
+		ICompletionData[] selected = CompletionWindowSizing.SelectWidestItems([mediumItem, deprecatedItem], getDisplayInfo: null, maxCount: 1);
 
-			double width = CompletionWindowSizing.MeasureRequiredWidth(
-				textArea,
-				options,
-				getDisplayInfo: _ => ("item", null),
-				measureItemWidth: _ => 1234.0,
-				items: [new StubCompletionData("item")]
-			);
-
-			// A host measurement replaces the default icon + text + detail measurement entirely.
-			Assert.AreEqual(1234.0, width);
-		}
+		CollectionAssert.AreEqual(new ICompletionData[] { deprecatedItem }, selected);
 	}
 
 	[TestMethod]
-	public void MeasureRequiredWidth_NonFiniteCustomMeasurement_ThrowsInvalidOperationException()
+	public void SelectWidestItems_TextBlockWhoseTextWasSetThroughInlines_FallsBackToTheFilterText()
 	{
-		(TextArea textArea, HostWindow hostWindow) = CreateHostedTextArea();
+#if AVALONIAEDIT
+		var contentBlock = new TextBlock();
+		contentBlock.Inlines!.Add(new Run("a very long item name"));
 
-		using (hostWindow)
-		{
-			CompletionWindowOptions options = CompletionWindowOptions.Default with { MinContentWidth = 1 };
+		var richItem = new RichContentCompletionData(filterText: "a", content: contentBlock);
+#else
+		var richItem = new RichContentCompletionData(filterText: "a", content: new TextBlock { Inlines = { new Run("a very long item name") } });
+#endif
+		var mediumItem = new StubCompletionData("medium length");
 
-			// A non-finite measurement would flow into the window width, where the toolkit reads NaN as
-			// auto-sizing and silently defeats the configured maximum width.
-			InvalidOperationException exception = Assert.ThrowsExactly<InvalidOperationException>(() =>
-				CompletionWindowSizing.MeasureRequiredWidth(
-					textArea,
-					options,
-					getDisplayInfo: null,
-					measureItemWidth: _ => double.NaN,
-					items: [new StubCompletionData("item")]
-				)
-			);
+		ICompletionData[] selected = CompletionWindowSizing.SelectWidestItems([richItem, mediumItem], getDisplayInfo: null, maxCount: 1);
 
-			Assert.Contains("MeasureItemWidth", exception.Message);
-		}
+		// A text block whose text lives in Inlines reports an empty Text, so the ranking uses the one-character filter text.
+		CollectionAssert.AreEqual(new ICompletionData[] { mediumItem }, selected);
 	}
 
 	[TestMethod]
-	public void MeasureRequiredWidth_NegativeCustomMeasurement_DoesNotLowerTheContentFloor()
+	public void SelectWidestItems_NonTextContent_FallsBackToTheFilterText()
 	{
-		(TextArea textArea, HostWindow hostWindow) = CreateHostedTextArea();
+		var richItem = new RichContentCompletionData(filterText: "a", content: new Border());
+		var mediumItem = new StubCompletionData("medium length");
 
-		using (hostWindow)
-		{
-			CompletionWindowOptions options = CompletionWindowOptions.Default with { MinContentWidth = 400.0 };
+		ICompletionData[] selected = CompletionWindowSizing.SelectWidestItems([richItem, mediumItem], getDisplayInfo: null, maxCount: 1);
 
-			double width = CompletionWindowSizing.MeasureRequiredWidth(
-				textArea,
-				options,
-				getDisplayInfo: null,
-				measureItemWidth: _ => -50.0,
-				items: [new StubCompletionData("item")]
-			);
-
-			// A negative width cannot widen or lower the window, so the content floor stays in effect.
-			Assert.AreEqual(400.0, width);
-		}
+		// An arbitrary element cannot be read as text, so the ranking uses the one-character filter text.
+		CollectionAssert.AreEqual(new ICompletionData[] { mediumItem }, selected);
 	}
 
 	[TestMethod]
-	public void MeasureRequiredWidth_ItemWithoutImage_DoesNotReserveTheIconColumn()
+	public void SelectWidestItems_ThousandsOfItems_ReadsEachItemOnce()
 	{
-		(TextArea textArea, HostWindow hostWindow) = CreateHostedTextArea();
+		ReadCountingCompletionData[] items = [.. Enumerable.Range(0, 5000).Select(index => new ReadCountingCompletionData($"item{index}"))];
 
-		using (hostWindow)
-		{
-			CompletionWindowOptions withIconColumn = CompletionWindowOptions.Default with
-			{
-				MinContentWidth = 1,
-				ItemIconWidth = 100.0,
-				ItemDetailSpacing = 0.0,
-			};
+		ICompletionData[] selected = CompletionWindowSizing.SelectWidestItems(items, getDisplayInfo: null);
 
-			double imageless = CompletionWindowSizing.MeasureRequiredWidth(
-				textArea,
-				options: withIconColumn,
-				getDisplayInfo: null,
-				measureItemWidth: null,
-				items: [new StubCompletionData("item")]
-			);
-
-			double baseline = CompletionWindowSizing.MeasureRequiredWidth(
-				textArea,
-
-				options: withIconColumn with
-				{
-					ItemIconWidth = 0.0,
-				},
-
-				getDisplayInfo: null,
-				measureItemWidth: null,
-				items: [new StubCompletionData("item")]
-			);
-
-			// The icon column exists only for items that supply an image, so an imageless item measures exactly
-			// as wide as it does with the column disabled.
-			Assert.AreEqual(baseline, imageless);
-		}
+		Assert.HasCount(CompletionWindowSizing.MaxMeasuredItemCount, selected);
+		Assert.IsTrue(items.All(item => item.ContentReadCount == 1), "Ranking reads the displayed content of every item exactly once.");
 	}
 
 	[TestMethod]
-	public void MeasureRequiredWidth_ItemWithImage_AddsTheReservedIconColumn()
+	public void ClampWidth_BelowTheMinimum_ReturnsTheMinimum()
 	{
-		(TextArea textArea, HostWindow hostWindow) = CreateHostedTextArea();
-
-		using (hostWindow)
-		{
-			CompletionWindowOptions options = CompletionWindowOptions.Default with
-			{
-				MinContentWidth = 1,
-				ItemIconWidth = 100.0,
-				ItemDetailSpacing = 0.0,
-			};
-
-			double imageless = CompletionWindowSizing.MeasureRequiredWidth(
-				textArea,
-
-				options: options with
-				{
-					ItemIconWidth = 0.0,
-				},
-
-				getDisplayInfo: null,
-				measureItemWidth: null,
-				items: [new StubCompletionData("item")]
-			);
-
-			double withImage = CompletionWindowSizing.MeasureRequiredWidth(
-				textArea,
-				options,
-				getDisplayInfo: null,
-				measureItemWidth: null,
-				items: [new StubCompletionData("item", image: CompletionWindowTestHelpers.CreateIconImage())]
-			);
-
-			Assert.AreEqual(imageless + 100.0, withImage);
-		}
+		CompletionWindowOptions options = CompletionWindowOptions.Default with { MinWidth = 200.0, MaxWidth = 400.0 };
+		Assert.AreEqual(200.0, CompletionWindowSizing.ClampWidth(120.0, options));
 	}
 
 	[TestMethod]
-	public void MeasureRequiredWidth_WhitespaceOnlyDetail_AddsNoDetailSpacing()
+	public void ClampWidth_AboveTheMaximum_ReturnsTheMaximum()
 	{
-		(TextArea textArea, HostWindow hostWindow) = CreateHostedTextArea();
-
-		using (hostWindow)
-		{
-			CompletionWindowOptions options = CompletionWindowOptions.Default with
-			{
-				MinContentWidth = 1,
-				ItemIconWidth = 0.0,
-				ItemDetailSpacing = 10.0,
-			};
-
-			ICompletionData[] items = [new StubCompletionData("item")];
-
-			double withoutDetail = CompletionWindowSizing.MeasureRequiredWidth(
-				textArea,
-				options,
-				getDisplayInfo: _ => ("item", null),
-				measureItemWidth: null,
-				items
-			);
-
-			double whitespaceDetail = CompletionWindowSizing.MeasureRequiredWidth(
-				textArea,
-				options,
-				getDisplayInfo: _ => ("item", "   "),
-				measureItemWidth: null,
-				items
-			);
-
-			// A whitespace-only detail is treated as no detail, so the spacing gap is not added.
-			Assert.AreEqual(withoutDetail, whitespaceDetail);
-		}
+		CompletionWindowOptions options = CompletionWindowOptions.Default with { MinWidth = 200.0, MaxWidth = 400.0 };
+		Assert.AreEqual(400.0, CompletionWindowSizing.ClampWidth(650.0, options));
 	}
 
 	[TestMethod]
-	public void MeasureRequiredWidth_DefaultMeasurement_StopsMeasuringOnceTheCapIsReached()
+	public void ClampWidth_WithinTheLimits_ReturnsTheMeasuredWidth()
 	{
-		(TextArea textArea, HostWindow hostWindow) = CreateHostedTextArea();
-
-		using (hostWindow)
-		{
-			CompletionWindowOptions options = CompletionWindowOptions.Default with
-			{
-				MinContentWidth = 1,
-				MaxWidth = 60.0,
-				HorizontalChrome = 0.0,
-				ItemIconWidth = 0.0,
-				ItemDetailSpacing = 0.0,
-			};
-
-			var first = new StubCompletionData("a very long item name that exceeds the cap");
-			var second = new StubCompletionData("an even longer item name that is wider still and also exceeds the cap");
-
-			double firstAlone = CompletionWindowSizing.MeasureRequiredWidth(
-				textArea,
-				options,
-				getDisplayInfo: null,
-				measureItemWidth: null,
-				items: [first]
-			);
-
-			double both = CompletionWindowSizing.MeasureRequiredWidth(
-				textArea,
-				options,
-				getDisplayInfo: null,
-				measureItemWidth: null,
-				items: [first, second]
-			);
-
-			// The first item already exceeds the content cap (60 minus the zero chrome), so the default
-			// measurement stops before it measures the wider second item; the window can never grow past the cap.
-			Assert.IsGreaterThan(60.0, firstAlone, "The first item must exceed the content cap for the early exit to be observable.");
-			Assert.AreEqual(firstAlone, both);
-		}
+		CompletionWindowOptions options = CompletionWindowOptions.Default with { MinWidth = 200.0, MaxWidth = 400.0 };
+		Assert.AreEqual(333.5, CompletionWindowSizing.ClampWidth(333.5, options));
 	}
 
 	private static (TextArea TextArea, HostWindow HostWindow) CreateHostedTextArea()
 	{
-		// The sizing math depends on the font, so the design font is pinned before the window is shown to
-		// keep measured widths deterministic across machines and DPI settings.
+		// The measured widths depend on the font, so the design font is pinned before the window is shown to
+		// keep them deterministic across machines and DPI settings.
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(configureEditor: static editor => TestHost.PinDesignFontSize(editor));
 		return (editor.TextArea, hostWindow);
+	}
+
+	/// <summary>
+	/// Supplies a completion item whose displayed content is an arbitrary element, for ranking tests that exercise the rich-content fallback.
+	/// </summary>
+	private sealed class RichContentCompletionData(string filterText, object content) : ICompletionData
+	{
+#if AVALONIAEDIT
+		public IImage? Image => null;
+#else
+		public ImageSource? Image => null;
+#endif
+
+		public string Text => filterText;
+
+		public object Content => content;
+
+#if AVALONIAEDIT
+		public object? Description => null;
+#else
+		public object Description => null!;
+#endif
+
+		public double Priority => 0.0;
+
+		public void Complete(TextArea textArea, ISegment completionSegment, EventArgs insertionRequestEventArgs) =>
+			throw new NotSupportedException("Completion insertion is not exercised by these tests.");
+	}
+
+	/// <summary>Supplies a completion item that counts how often its displayed content and its image are read.</summary>
+	private sealed class ReadCountingCompletionData(string text) : ICompletionData
+	{
+		public int ContentReadCount { get; private set; }
+
+		public int ImageReadCount { get; private set; }
+
+#if AVALONIAEDIT
+		public IImage? Image
+#else
+		public ImageSource? Image
+#endif
+		{
+			get
+			{
+				ImageReadCount++;
+				return null;
+			}
+		}
+
+		public string Text => text;
+
+		public object Content
+		{
+			get
+			{
+				ContentReadCount++;
+				return text;
+			}
+		}
+
+#if AVALONIAEDIT
+		public object? Description => null;
+#else
+		public object Description => null!;
+#endif
+
+		public double Priority => 0.0;
+
+		public void Complete(TextArea textArea, ISegment completionSegment, EventArgs insertionRequestEventArgs) =>
+			throw new NotSupportedException("Completion insertion is not exercised by these tests.");
 	}
 }

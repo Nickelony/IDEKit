@@ -87,8 +87,6 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenterHooks.
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenterHooks.GetDisplayInfo.init -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenterHooks.ItemAdapter.get -> Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionItemAdapterHooks?
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenterHooks.ItemAdapter.init -> void
-Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenterHooks.MeasureItemWidth.get -> System.Func<AvaloniaEdit.CodeCompletion.ICompletionData!, double>?
-Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenterHooks.MeasureItemWidth.init -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionWindowPresenter
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionWindowPresenter.Close() -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionWindowPresenter.IsWindowOpen.get -> bool

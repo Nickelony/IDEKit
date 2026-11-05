@@ -422,24 +422,25 @@ pointer source decides when the pointer rests, and the hover controller has no o
 
 ## Completion window sizing and tooltips
 
-The completion window sizes to its content, and the `CompletionWindowOptions` of the presentation set the
-sizing:
+The completion window sizes to its items under its own item template, font and chrome, and the
+`CompletionWindowOptions` of the presentation set the limits:
 
-- The measured content width plus `HorizontalChrome` is clamped by `MaxWidth`, and
-  `MaxHeight` caps the content-driven height.
-- `MinContentWidth` is the minimum content width measured before the chrome is added, so the
-  window floor is `MinContentWidth` + `HorizontalChrome`; the presenter constructor rejects a
-  presentation whose `MaxWidth` cannot hold that floor.
-- The default measurement sizes the display text and adds an optional icon column (`ItemIconWidth`,
-  only for items that supply an image) and an optional detail gap (`ItemDetailSpacing`, only when
-  detail text is present).
-- Items are measured until the window's maximum content width is reached (identical display strings
-  only once per pass), so the widest items size the window.
-- A host with a different template supplies `MeasureItemWidth` or overrides the numeric options.
+- The presenter lays the items out in a probe list that copies the item template, the item container style,
+  the font, the border and the scroll bar rules of the window's list, so each of them is part of the width.
+- `MinWidth` and `MaxWidth` clamp the measured width, both including the window chrome; the presenter
+  constructor rejects a presentation whose `MaxWidth` is smaller than `MinWidth`.
+- `MaxHeight` caps the content-driven height and decides whether the list needs a scroll bar.
+- The probe holds a bounded number of items, the ones with the longest display text, because a list lays out
+  a template instance for each item it shows; a list at or below the bound is measured whole, so the cost of
+  an open or a refresh does not grow with the length of the list.
+- The display text of an item is its displayed content, and a host whose template shows more, such as a detail
+  beside the label, supplies `GetDisplayInfo` so that those items are among the measured ones.
 
-All numeric options are validated. The window chrome comes from `CompletionWindowTheme`, and
-`ConfigureWindow` runs after the presenter sized the window - on every open and on every in-place
-refresh - so a hook can pin any window or completion-list value, including the width.
+All numeric options are validated. The window chrome comes from `CompletionWindowTheme`. `ConfigureWindow`
+runs before the presenter sizes the window - on every open and on every in-place refresh - so an item
+template, a font or a border that the hook sets reaches the width, and a host that needs an exact width sets
+`MinWidth` and `MaxWidth` to it. On Avalonia the probe sits in the overlay layer of the editor's visual root
+for the duration of the measurement, because a list lays out its items only while it is attached.
 
 Where the running engine exposes a tooltip (see below), the tooltip resolve debouncer is created at
 construction and each selection change arms it, so `ResolveDescriptionAsync` descriptions work even

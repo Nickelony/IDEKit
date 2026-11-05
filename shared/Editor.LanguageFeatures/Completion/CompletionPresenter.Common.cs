@@ -106,8 +106,7 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 	/// <param name="logger">An optional logger for tooltip failures.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="textArea"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// The window options of <paramref name="presentation"/> cannot fit the minimum content width plus the horizontal window chrome into the maximum
-	/// window width.
+	/// The window options of <paramref name="presentation"/> hold a maximum window width that is smaller than the minimum window width.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns <paramref name="textArea"/>.</exception>
 	public CompletionPresenter(
@@ -136,12 +135,7 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 		_completionItemFactory = hooks?.CompletionItemFactory;
 		_itemAdapterHooks = hooks?.ItemAdapter;
 
-		_sizeApplier = new CompletionWindowSizeApplier(
-			textArea,
-			getDisplayInfo: hooks?.GetDisplayInfo,
-			measureItemWidth: hooks?.MeasureItemWidth,
-			options: _windowOptions
-		);
+		_sizeApplier = new CompletionWindowSizeApplier(textArea, getDisplayInfo: hooks?.GetDisplayInfo, options: _windowOptions);
 
 		InitializeTooltip(presentation, hooks, logger ?? NullLogger.Instance);
 
@@ -237,7 +231,6 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 		DetachWindowHandlers();
 		SetWindowState(false);
 		SetTooltipState(null, false);
-		_sizeApplier.Reset();
 	}
 
 	/// <summary>
@@ -260,7 +253,7 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 	/// </para>
 	/// <para>
 	/// A refresh keeps the open window when its replacement start still matches the supplied start: its items and end offset are replaced
-	/// and the sizing and window hook re-applied, so per-keystroke completions do not recreate the window. A different start closes the old window
+	/// and the window hook and the sizing run again, so per-keystroke completions do not recreate the window. A different start closes the old window
 	/// and opens a new one, which also covers a window whose anchors moved with an edit. The supplied items are the candidate set for the typed word;
 	/// the completion list re-ranks and filters them against the text between the two offsets.
 	/// </para>
@@ -370,8 +363,8 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 
 			CompletionListSelection.ReplaceItems(completionWindow, completionItems);
 
-			// The hook runs after the presenter applied its baseline sizing, offsets, and items, immediately
-			// before the window is shown, so anything the hook sets wins.
+			// The hook runs after the presenter applied its offsets and items, and the sizing follows it, immediately
+			// before the window is shown.
 			ApplyWindowConfiguration(completionWindow, completionItems);
 
 			WindowPresenter.Show();
@@ -589,12 +582,12 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 
 	CompletionTooltipContent? ICompletionPresenter.TooltipContent => _tooltipContent;
 
-	// Applies the content sizing and the host window hook in the order both window paths rely on: the
-	// presenter sizes to the new item set first, then the hook runs last so anything it sets wins.
+	// Applies the host window hook and the content sizing in the order both window paths rely on: the hook runs first, so the
+	// sizing measures the item template, the font and the chrome that the hook set, and the presenter sizes the window last.
 	private void ApplyWindowConfiguration(CompletionWindow completionWindow, ICompletionData[] completionItems)
 	{
-		_sizeApplier.Apply(completionWindow, completionItems);
 		_configureWindow?.Invoke(completionWindow);
+		_sizeApplier.Apply(completionWindow, completionItems);
 	}
 
 	private void ScheduleInitialSelection() => _dispatcher.Post(SelectInitialItem, UiDispatcherPriority.ContextIdle);

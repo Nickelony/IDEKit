@@ -1,9 +1,9 @@
-using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Media;
 using Avalonia.VisualTree;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Editing;
@@ -13,12 +13,13 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 
 /// <summary>
 /// Gives the completion presenter its Avalonia calls: the text-input and completion-list subscriptions, the window activation policy,
-/// and the text-measurement inputs.
+/// and the width measurement.
 /// </summary>
 /// <remarks>
 /// <para>
-/// These are the spots where the engines disagree on names and shapes: Avalonia raises the routed text-input and pointer-released events,
-/// and its formatted text takes no DPI factor. The bindings declare the same members, so the shared presenter reads one set of names.
+/// These are the spots where the engines disagree on names and shapes: Avalonia raises the routed text-input and pointer-released events, and a list
+/// box lays out its items only while it is attached to a visual root. The bindings declare the same members, so the shared presenter reads one set
+/// of names.
 /// </para>
 /// <para>
 /// A completion window is a <c>Popup</c> hosted inside the editor's window, so a click in the list cannot activate a separate top-level window
@@ -103,30 +104,56 @@ internal static class CompletionSeam
 	/// </remarks>
 	internal static void EnsureNonActivatable(CompletionWindow window) => _ = window;
 
-	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='GetPixelsPerDip']/*"/>
+	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='MeasureRequiredWidth']/*"/>
 	/// <remarks>
-	/// Always 1, because Avalonia measures text in device-independent units.
+	/// <para>
+	/// The probe is a completion list box that takes the item template, the item container theme, the font, the flow direction,
+	/// the padding and the border of the window's list box and shows the items in a stack panel without virtualization. A list box realizes
+	/// its item containers and applies their styles only while it is attached to a visual root, and the popup of an unshown window is not attached,
+	/// so the probe sits in the overlay layer of the text area's visual root for the duration of the measurement.
+	/// </para>
+	/// <para>
+	/// A text area outside a visual tree has no overlay layer, and the measurement reports 0, so the caller's minimum width applies.
+	/// </para>
 	/// </remarks>
-	internal static double GetPixelsPerDip(TextArea textArea)
+	internal static double MeasureRequiredWidth(CompletionWindow window, TextArea textArea, IReadOnlyList<ICompletionData> items, double maxHeight)
 	{
-		_ = textArea;
-		return 1.0;
-	}
+		OverlayLayer? overlayLayer = OverlayLayer.GetOverlayLayer(textArea);
 
-	/// <include file="../../../../../shared/docs/CompletionSeam.xml" path="doc/members/member[@name='CreateFormattedText']/*"/>
-	internal static FormattedText CreateFormattedText(TextArea textArea, string text, Typeface typeface, double pixelsPerDip)
-	{
-		_ = pixelsPerDip;
+		if (overlayLayer is null)
+			return 0.0;
 
-		// CurrentUICulture is used deliberately so measurement follows the UI language rather than the
-		// formatting culture FormattedText defaults to.
-		return new FormattedText(
-			textToFormat: text,
-			culture: CultureInfo.CurrentUICulture,
-			flowDirection: textArea.FlowDirection,
-			typeface,
-			emSize: textArea.FontSize,
-			foreground: textArea.Foreground
-		);
+		CompletionListBox listBox = window.CompletionList.ListBox;
+
+		var probe = new CompletionListBox
+		{
+			ItemsPanel = new FuncTemplate<Panel?>(static () => new StackPanel()),
+			ItemTemplate = listBox.ItemTemplate,
+			ItemContainerTheme = listBox.ItemContainerTheme,
+			Padding = listBox.Padding,
+			BorderThickness = listBox.BorderThickness,
+			FontFamily = listBox.FontFamily,
+			FontSize = listBox.FontSize,
+			FontStyle = listBox.FontStyle,
+			FontWeight = listBox.FontWeight,
+			FontStretch = listBox.FontStretch,
+			FlowDirection = listBox.FlowDirection,
+		};
+
+		overlayLayer.Children.Add(probe);
+
+		try
+		{
+			probe.ItemsSource = items;
+			probe.Measure(new Size(double.PositiveInfinity, maxHeight));
+
+			return probe.DesiredSize.Width;
+		}
+		finally
+		{
+			// The items outlive the probe, so the probe lets go of them before it leaves the overlay layer.
+			probe.ItemsSource = null;
+			overlayLayer.Children.Remove(probe);
+		}
 	}
 }

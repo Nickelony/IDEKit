@@ -1,12 +1,10 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Markup;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using ICSharpCode.AvalonEdit.CodeCompletion;
-using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
@@ -176,15 +174,29 @@ internal static class CompletionWindowTestHelpers
 		);
 	}
 
-	/// <summary>Gets the pixels-per-DIP factor that the completion measurement is expected to use for a text area.</summary>
-	/// <param name="textArea">The text area the measurement serves.</param>
-	/// <returns>The DPI factor of the text area's visual.</returns>
-	internal static double GetExpectedPixelsPerDip(TextArea textArea) => VisualTreeHelper.GetDpi(textArea).PixelsPerDip;
+	/// <summary>Gets the width that the list showing the window's items asks for, with the border of the window.</summary>
+	/// <param name="window">The completion window, whose list holds few enough items to realize all of them.</param>
+	/// <returns>The width that the real list needs when nothing constrains it.</returns>
+	internal static double GetNaturalWidth(CompletionWindow window)
+	{
+		ListBox listBox = window.CompletionList.ListBox;
 
-	/// <summary>Creates the one-pixel icon that makes a completion item reserve the icon column.</summary>
-	/// <returns>The icon image.</returns>
-	internal static ImageSource CreateIconImage() =>
-		new WriteableBitmap(pixelWidth: 1, pixelHeight: 1, dpiX: 96.0, dpiY: 96.0, pixelFormat: PixelFormats.Pbgra32, palette: null);
+		listBox.Measure(new Size(double.PositiveInfinity, window.MaxHeight));
+
+		return listBox.DesiredSize.Width + window.BorderThickness.Left + window.BorderThickness.Right;
+	}
+
+	/// <summary>Installs an item template whose element is as wide as the given width, whatever the item.</summary>
+	/// <param name="window">The completion window.</param>
+	/// <param name="width">The width of the template element.</param>
+	internal static void SetFixedWidthItemTemplate(CompletionWindow window, double width)
+	{
+		window.CompletionList.ListBox.ItemTemplate = (DataTemplate)
+			XamlReader.Parse(
+				"<DataTemplate xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\">"
+					+ $"<Border Width=\"{width.ToString(CultureInfo.InvariantCulture)}\" Height=\"10\" /></DataTemplate>"
+			);
+	}
 
 	// Applies the shared inline-based item template used by the click tests and waits for the second item
 	// container, returning the list and the clicked Run.

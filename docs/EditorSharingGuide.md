@@ -170,8 +170,8 @@ Rules for a shared file:
 - A divergence that meets a trigger of step 3 moves behind a per-binding seam rather than a block at every site.
 - A *seam* is an `internal static` class with the same members in each binding, written twice (once per engine)
   and called only from shared code; this section is the one home of the term.
-- `CompletionSeam` is the worked example: it wraps the engines' text-input stages, list-box click events and
-  window construction. Every other seam is named `{Feature}Seam` and sits in each binding project beside the shared
+- `CompletionSeam` is the worked example: it wraps the engines' text-input stages, list-box click events,
+  window construction and width measurement. Every other seam is named `{Feature}Seam` and sits in each binding project beside the shared
   code it serves.
 - A seam that creates a subscription returns it as an `IDisposable`, so the shared body never names an
   engine event or delegate type.

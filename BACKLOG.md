@@ -1043,19 +1043,6 @@ it is an opt-in presenter beside today's window, which stays the default.
 Done when a host that opts into the `Popup` presenter gets a non-activating list without the interop, and a
 host that does not still receives the `CompletionWindow` through `ConfigureWindow`.
 
-### EDITOR-72 - Completion window sizing by real measurement
-**P2 · refactor**
-
-The default values of `CompletionWindowOptions` (the horizontal chrome, the maximum height, the icon width and
-the detail spacing) size the completion window. Measuring the real item containers (or size-to-content) would let
-template, font and DPI changes adapt without a constant change, but it would replace the public
-`CompletionWindowOptions` defaults, so it is an opt-in sizing mode beside today's. The current sizing
-(`CompletionWindowSizing.MeasureRequiredWidth`) is a template-profile policy with replacement seams, and it
-stays the default.
-
-Done when a host that selects the measured mode gets a window sized from its item containers, and the default
-sizing is unchanged, covered by a test.
-
 ### EDITOR-79 - `DocumentLineStateCache` incremental line map
 **P3 · perf · watch**
 

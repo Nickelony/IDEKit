@@ -101,11 +101,11 @@ public sealed partial class CompletionPresenterWindowTests
 
 					CompletionWindowOptions defaultOptions = CompletionWindowOptions.Default;
 
-					// The completion window sizes to its content: a single item stays below the content floor and
-					// the effective floor is the content minimum plus the window chrome.
+					// The completion window sizes to its content: a single item needs less than the minimum width, so the
+					// window takes the minimum.
 					AssertSizedToContent(smallWindow, defaultOptions);
 
-					Assert.AreEqual(defaultOptions.MinContentWidth + defaultOptions.HorizontalChrome, GetFrameElement(smallWindow).Width);
+					Assert.AreEqual(defaultOptions.MinWidth, GetFrameElement(smallWindow).Width);
 
 					ICompletionData[] tallItemSet = [.. Enumerable.Range(0, 60).Select(index => CreateItem($"pawn{index}"))];
 
@@ -174,11 +174,11 @@ public sealed partial class CompletionPresenterWindowTests
 #endif // !AVALONIAEDIT
 
 	[TestMethod]
-	public void OpenOrRefresh_ConfigureWindowHook_RunsAfterSizingSoItCanPinTheWidth()
+	public void OpenOrRefresh_EqualMinAndMaxWidth_PinsTheWindowWidth()
 	{
 		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(
-				hooks: new CompletionPresenterHooks { ConfigureWindow = window => GetFrameElement(window).Width = 333.0 }
+				presentation: CompletionTestHelpers.CreatePresentation(CompletionWindowOptions.Default with { MinWidth = 333.0, MaxWidth = 333.0 })
 			);
 
 		using (hosted.HostWindow)
@@ -187,13 +187,92 @@ public sealed partial class CompletionPresenterWindowTests
 			{
 				using (hosted.Controller)
 				{
-					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 5)));
+					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem(new string('m', 80))], TextRange.FromBounds(0, 0)));
 
 					CompletionWindow completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
-					// The hook runs after the presenter sized the window, so the pinned width survives.
 					Assert.AreEqual(333.0, GetFrameElement(completionWindow).Width);
+				}
+			}
+		}
+	}
+
+	[TestMethod]
+	public void OpenOrRefresh_WindowWidth_MatchesTheListThatShowsTheItems()
+	{
+		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+			CompletionTestHelpers.CreateHostedController(
+				presentation: CompletionTestHelpers.CreatePresentation(CompletionWindowOptions.Default with { MinWidth = 1.0 })
+			);
+
+		using (hosted.HostWindow)
+		{
+			using (hosted.Completion)
+			{
+				using (hosted.Controller)
+				{
+					ICompletionData[] items = [CreateItem(new string('m', 5)), CreateItem(new string('m', 40)), CreateItem(new string('m', 12))];
+
+					Assert.IsTrue(hosted.Completion.OpenOrRefresh(items, TextRange.FromBounds(0, 0)));
+
+					CompletionWindow completionWindow =
+						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+
+					AwaitPopulatedList(completionWindow);
+
+					// The list that shows the three items asks for exactly the width the presenter gave the window, so the widest item fits.
+					Assert.AreEqual(GetNaturalWidth(completionWindow), GetFrameElement(completionWindow).Width, 0.5);
+				}
+			}
+		}
+	}
+
+	[TestMethod]
+	public void OpenOrRefresh_ConfigureWindowHook_RunsBeforeSizingSoTheFontOfTheHookReachesTheWidth()
+	{
+		double defaultFontWidth = OpenAndGetWidth(hooks: null);
+		double largerFontWidth = OpenAndGetWidth(new CompletionPresenterHooks { ConfigureWindow = window => GetFrameElement(window).FontSize = 30.0 });
+
+		Assert.IsGreaterThan(defaultFontWidth, largerFontWidth);
+	}
+
+	[TestMethod]
+	public void OpenOrRefresh_ConfigureWindowHook_ItemTemplateOfTheHookSizesTheWindow()
+	{
+		double width = OpenAndGetWidth(new CompletionPresenterHooks { ConfigureWindow = window => SetFixedWidthItemTemplate(window, 600.0) });
+
+		// The template is 600 wide whatever the label, and the chrome of the window comes on top of it.
+		Assert.IsGreaterThanOrEqualTo(600.0, width);
+		Assert.IsLessThan(640.0, width);
+	}
+
+	[TestMethod]
+	public void OpenOrRefresh_InPlaceRefreshWithWiderItems_WidensTheWindow()
+	{
+		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+			CompletionTestHelpers.CreateHostedController(
+				presentation: CompletionTestHelpers.CreatePresentation(CompletionWindowOptions.Default with { MinWidth = 1.0 })
+			);
+
+		using (hosted.HostWindow)
+		{
+			using (hosted.Completion)
+			{
+				using (hosted.Controller)
+				{
+					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("mm")], TextRange.FromBounds(0, 0)));
+
+					CompletionWindow completionWindow =
+						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
+
+					double narrowWidth = GetFrameElement(completionWindow).Width;
+
+					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem(new string('m', 60))], TextRange.FromBounds(0, 0)));
+
+					// The refresh keeps the open window and sizes it again for the replaced items.
+					Assert.AreSame(completionWindow, hosted.Presenter.ActiveWindow);
+					Assert.IsGreaterThan(narrowWidth, GetFrameElement(completionWindow).Width);
 				}
 			}
 		}
@@ -226,46 +305,20 @@ public sealed partial class CompletionPresenterWindowTests
 	}
 
 	[TestMethod]
-	public void OpenOrRefresh_CustomMeasureItemWidth_ControlsWindowWidth()
+	public void OpenOrRefresh_MoreItemsThanTheMeasuredLimit_RanksEachItemThroughTheDisplayInfoHook()
 	{
-		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
-			CompletionTestHelpers.CreateHostedController(hooks: new CompletionPresenterHooks { MeasureItemWidth = _ => 1000.0 });
+		int calls = 0;
 
-		using (hosted.HostWindow)
-		{
-			using (hosted.Completion)
-			{
-				using (hosted.Controller)
-				{
-					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 5)));
-
-					CompletionWindow completionWindow =
-						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
-
-					CompletionWindowOptions options = CompletionWindowOptions.Default;
-
-					// The custom measurement exceeds the default floor but is still clamped by the maximum width.
-					Assert.AreEqual((double)options.MaxWidth, GetFrameElement(completionWindow).Width);
-				}
-			}
-		}
-	}
-
-	[TestMethod]
-	public void OpenOrRefresh_CustomDisplayInfo_IsUsedForWidthMeasurement()
-	{
 		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(
-				hooks: new CompletionPresenterHooks { GetDisplayInfo = _ => ("sample", "a very long detail that widens the window considerably") },
-
-				presentation: CompletionTestHelpers.CreatePresentation(
-					CompletionWindowOptions.Default with
+				hooks: new CompletionPresenterHooks
+				{
+					GetDisplayInfo = item =>
 					{
-						MinContentWidth = 100.0,
-						ItemIconWidth = 0.0,
-						ItemDetailSpacing = 0.0,
-					}
-				)
+						calls++;
+						return (item.Text, null);
+					},
+				}
 			);
 
 		using (hosted.HostWindow)
@@ -274,14 +327,38 @@ public sealed partial class CompletionPresenterWindowTests
 			{
 				using (hosted.Controller)
 				{
-					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 5)));
+					int itemCount = CompletionWindowSizing.MaxMeasuredItemCount + 8;
+					ICompletionData[] items = [.. Enumerable.Range(0, itemCount).Select(index => CreateItem($"item{index}"))];
+
+					Assert.IsTrue(hosted.Completion.OpenOrRefresh(items, TextRange.FromBounds(0, 0)));
+
+					// The hook decides which items the measurement lays out, so it answers once for every item of a list that exceeds the limit.
+					Assert.AreEqual(itemCount, calls);
+				}
+			}
+		}
+	}
+
+	private static double OpenAndGetWidth(CompletionPresenterHooks? hooks)
+	{
+		(CompletionController Controller, CompletionWindowPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+			CompletionTestHelpers.CreateHostedController(
+				hooks,
+				presentation: CompletionTestHelpers.CreatePresentation(CompletionWindowOptions.Default with { MinWidth = 1.0 })
+			);
+
+		using (hosted.HostWindow)
+		{
+			using (hosted.Completion)
+			{
+				using (hosted.Controller)
+				{
+					Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("a very long item name")], TextRange.FromBounds(0, 0)));
 
 					CompletionWindow completionWindow =
 						hosted.Presenter.ActiveWindow ?? throw new InvalidOperationException("The completion window was not tracked.");
 
-					// The long detail widens the window beyond the 100-pixel content floor, so the measured detail
-					// demonstrably drives the width instead of the floor.
-					Assert.IsTrue(GetFrameElement(completionWindow).Width > CompletionWindowOptions.Default.HorizontalChrome + 100.0);
+					return GetFrameElement(completionWindow).Width;
 				}
 			}
 		}

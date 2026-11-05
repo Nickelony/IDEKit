@@ -51,23 +51,18 @@
 			<param name="window">The completion window to keep non-activatable.</param>
 		</member>
 
-		<member name="GetPixelsPerDip">
-			<summary>Returns the pixels-per-DIP factor that the text measurement of a text area depends on.</summary>
-			<param name="textArea">The text area whose measurement context is read.</param>
-			<returns>The factor, which is 1 for a binding whose text measurement takes no DPI input.</returns>
-		</member>
-
-		<member name="CreateFormattedText">
+		<member name="MeasureRequiredWidth">
 			<summary>
-			  Creates the formatted text that measures a string in the UI culture with the text area's flow direction, font size, and foreground.
+			  Measures the width that the completion window needs to show the items without clipping them, under the item template, the font and the
+			  chrome that the window has now.
 			</summary>
-			<param name="textArea">The text area that supplies the flow direction, the font size, and the foreground.</param>
-			<param name="text">The text to format.</param>
-			<param name="typeface">The typeface to measure with.</param>
-			<param name="pixelsPerDip">
-			  The factor from <see cref="GetPixelsPerDip" />; a binding whose formatted text takes no DPI input does not read it.
-			</param>
-			<returns>The formatted text.</returns>
+			<param name="window">The completion window whose item template, item container style and font the measurement reproduces.</param>
+			<param name="textArea">The text area the window completes in.</param>
+			<param name="items">The items to measure, laid out together without virtualization, so the caller bounds their number.</param>
+			<param name="maxHeight">The maximum window height, which decides whether the list needs a vertical scroll bar.</param>
+			<returns>
+			  The width of the window in device-independent units, including its chrome and the room of a vertical scroll bar that takes space.
+			</returns>
 		</member>
 	</members>
 </doc>

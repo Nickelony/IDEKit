@@ -98,8 +98,6 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.GetDi
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.GetDisplayInfo.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.ItemAdapter.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionItemAdapterHooks?
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.ItemAdapter.init -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.MeasureItemWidth.get -> System.Func<ICSharpCode.AvalonEdit.CodeCompletion.ICompletionData!, double>?
-Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.MeasureItemWidth.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.ResolveDescriptionAsync.get -> System.Func<ICSharpCode.AvalonEdit.CodeCompletion.ICompletionData!, System.Threading.CancellationToken, System.Threading.Tasks.Task<object?>!>?
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks.ResolveDescriptionAsync.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionTooltipTheme

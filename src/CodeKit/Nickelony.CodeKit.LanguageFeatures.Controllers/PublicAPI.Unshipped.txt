@@ -195,20 +195,12 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOption
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.DismissWhenEmpty.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.DismissWhenEmpty.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions? other) -> bool
-Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.GetWindowWidth(double contentWidth) -> double
-Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.HorizontalChrome.get -> double
-Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.HorizontalChrome.init -> void
-Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.ItemDetailSpacing.get -> double
-Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.ItemDetailSpacing.init -> void
-Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.ItemIconWidth.get -> double
-Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.ItemIconWidth.init -> void
-Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.MaxContentWidth.get -> double
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.MaxHeight.get -> double
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.MaxHeight.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.MaxWidth.get -> double
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.MaxWidth.init -> void
-Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.MinContentWidth.get -> double
-Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.MinContentWidth.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.MinWidth.get -> double
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.MinWidth.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.PreventActivation.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.PreventActivation.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionWindowOptions.Validate(string! parameterName) -> void

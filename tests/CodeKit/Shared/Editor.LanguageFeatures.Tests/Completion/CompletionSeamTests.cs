@@ -1,8 +1,9 @@
 #if AVALONIAEDIT
 using Avalonia;
-using Avalonia.Media;
+using Avalonia.Controls.Primitives;
 using AvaloniaEdit;
 using AvaloniaEdit.CodeCompletion;
+using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 using static Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests.CompletionWindowTestHelpers;
 
@@ -10,9 +11,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
 using System.Windows;
-using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.CodeCompletion;
+using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionWindowTestHelpers;
 
@@ -20,7 +21,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 #endif // AVALONIAEDIT
 
-/// <summary>Covers the completion seam members that both bindings declare: the activation policy, the DPI factor, and the formatted text.</summary>
+/// <summary>Covers the completion seam members that both bindings declare: the activation policy, the window width, and the width measurement.</summary>
 [STATestClass]
 #if !AVALONIAEDIT
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -88,74 +89,118 @@ public sealed class CompletionSeamTests
 	}
 
 	[TestMethod]
-	public void GetPixelsPerDip_ReturnsTheFactorTheBindingsMeasurementDependsOn()
-	{
-		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor();
-
-		using (hostWindow)
-		{
-			double factor = CompletionSeam.GetPixelsPerDip(editor.TextArea);
-			Assert.AreEqual(GetExpectedPixelsPerDip(editor.TextArea), factor);
-		}
-	}
-
-	[TestMethod]
-	public void CreateFormattedText_LongerText_MeasuresWider()
+	public void MeasureRequiredWidth_LongerItem_MeasuresWider()
 	{
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(configureEditor: static editor => TestHost.PinDesignFontSize(editor));
 
 		using (hostWindow)
 		{
-			Typeface typeface = CreateTypeface(editor);
-			double factor = CompletionSeam.GetPixelsPerDip(editor.TextArea);
+			TextArea textArea = editor.TextArea;
+			var window = new CompletionWindow(textArea);
 
-			FormattedText shortText = CompletionSeam.CreateFormattedText(textArea: editor.TextArea, text: "ab", typeface, pixelsPerDip: factor);
-			FormattedText longText = CompletionSeam.CreateFormattedText(textArea: editor.TextArea, text: "abababab", typeface, pixelsPerDip: factor);
+			double shortWidth = MeasureWidth(window, textArea, [new StubCompletionData("ab")]);
+			double longWidth = MeasureWidth(window, textArea, [new StubCompletionData("abababab")]);
 
-			Assert.IsGreaterThan(0.0, shortText.WidthIncludingTrailingWhitespace);
-			Assert.IsGreaterThan(shortText.WidthIncludingTrailingWhitespace, longText.WidthIncludingTrailingWhitespace);
+			Assert.IsGreaterThan(0.0, shortWidth);
+			Assert.IsGreaterThan(shortWidth, longWidth);
 		}
 	}
-#if !AVALONIAEDIT
 
 	[TestMethod]
-	public void GetPixelsPerDip_Wpf_FollowsTheRootDpiOfTheHostWindow()
+	public void MeasureRequiredWidth_RepeatedWithTheSameItems_ReturnsTheSameWidth()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(configureEditor: static editor => TestHost.PinDesignFontSize(editor));
+
+		using (hostWindow)
+		{
+			TextArea textArea = editor.TextArea;
+			var window = new CompletionWindow(textArea);
+			StubCompletionData[] items = [new("ab"), new("abababab")];
+
+			double first = MeasureWidth(window, textArea, items);
+			double second = MeasureWidth(window, textArea, items);
+
+			// The measurement keeps nothing of an earlier call, so the probe's state cannot leak into the next width.
+			Assert.AreEqual(first, second);
+		}
+	}
+
+	[TestMethod]
+	public void MeasureRequiredWidth_HeightCapThatMakesTheListScroll_NeverMeasuresNarrower()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(configureEditor: static editor => TestHost.PinDesignFontSize(editor));
+
+		using (hostWindow)
+		{
+			TextArea textArea = editor.TextArea;
+			var window = new CompletionWindow(textArea);
+			StubCompletionData[] items = [.. Enumerable.Range(0, 30).Select(_ => new StubCompletionData("item"))];
+
+			double tall = MeasureWidth(window, textArea, items, maxHeight: 1000.0);
+			double capped = MeasureWidth(window, textArea, items, maxHeight: 100.0);
+
+			Assert.IsGreaterThanOrEqualTo(tall, capped);
+		}
+	}
+#if AVALONIAEDIT
+
+	[TestMethod]
+	public void MeasureRequiredWidth_Avalonia_LeavesTheOverlayLayerAsItFoundIt()
 	{
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor();
 
 		using (hostWindow)
 		{
-			VisualTreeHelper.SetRootDpi(hostWindow, new DpiScale(1.5, 1.5));
-			Assert.AreEqual(1.5, CompletionSeam.GetPixelsPerDip(editor.TextArea));
+			TextArea textArea = editor.TextArea;
+			var window = new CompletionWindow(textArea);
+
+			OverlayLayer overlayLayer = OverlayLayer.GetOverlayLayer(textArea) ?? throw new InvalidOperationException("The editor has no overlay layer.");
+			int childCount = overlayLayer.Children.Count;
+
+			MeasureWidth(window, textArea, [new StubCompletionData("item")]);
+
+			Assert.HasCount(childCount, overlayLayer.Children);
 		}
 	}
 
 	[TestMethod]
-	public void CreateFormattedText_Wpf_AppliesTheGivenDpiFactor()
+	public void MeasureRequiredWidth_Avalonia_TextAreaOutsideAVisualTree_ReportsZero()
 	{
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor();
 
 		using (hostWindow)
 		{
-			FormattedText formattedText = CompletionSeam.CreateFormattedText(
-				textArea: editor.TextArea,
-				text: "sample",
-				typeface: CreateTypeface(editor),
-				pixelsPerDip: 2.5
-			);
+			var window = new CompletionWindow(editor.TextArea);
+			TextArea detachedTextArea = TestHost.CreateEditor("detached").TextArea;
 
-			Assert.AreEqual(2.5, formattedText.PixelsPerDip);
+			// A list lays out its items only while it is attached, and a detached text area has no overlay layer to host the probe.
+			double width = MeasureWidth(window, detachedTextArea, [new StubCompletionData("item")]);
+
+			Assert.AreEqual(0.0, width);
 		}
 	}
-#endif // !AVALONIAEDIT
+#else
 
-	private static Typeface CreateTypeface(TextEditor editor)
+	[TestMethod]
+	public void MeasureRequiredWidth_Wpf_ListThatScrolls_ReservesTheRoomOfTheScrollBar()
 	{
-		return new Typeface(
-			fontFamily: editor.TextArea.FontFamily,
-			style: editor.TextArea.FontStyle,
-			weight: editor.TextArea.FontWeight,
-			stretch: editor.TextArea.FontStretch
-		);
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(configureEditor: static editor => TestHost.PinDesignFontSize(editor));
+
+		using (hostWindow)
+		{
+			TextArea textArea = editor.TextArea;
+			var window = new CompletionWindow(textArea);
+			StubCompletionData[] items = [.. Enumerable.Range(0, 30).Select(_ => new StubCompletionData("item"))];
+
+			double tall = MeasureWidth(window, textArea, items, maxHeight: 1000.0);
+			double capped = MeasureWidth(window, textArea, items, maxHeight: 100.0);
+
+			// The tall list needs no scroll bar and the capped list does, so the difference is the room the scroll bar takes.
+			Assert.AreEqual(SystemParameters.VerticalScrollBarWidth, capped - tall, 0.5);
+		}
 	}
+#endif // AVALONIAEDIT
+
+	private static double MeasureWidth(CompletionWindow window, TextArea textArea, IReadOnlyList<ICompletionData> items, double maxHeight = 300.0) =>
+		CompletionSeam.MeasureRequiredWidth(window, textArea, items, maxHeight);
 }

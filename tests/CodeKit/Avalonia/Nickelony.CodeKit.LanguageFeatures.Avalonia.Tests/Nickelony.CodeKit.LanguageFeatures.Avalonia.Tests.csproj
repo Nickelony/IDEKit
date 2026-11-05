@@ -36,6 +36,7 @@
 		     per-binding namespace, engine using, and test-class attribute selected by the AVALONIAEDIT define. -->
 		<Compile Include="..\..\Shared\Editor.LanguageFeatures.Tests\**\*.cs" LinkBase="." />
 		<Compile Include="..\..\..\TestSupport\TestCategories.cs" Link="TestSupport\TestCategories.cs" />
+		<Compile Include="..\..\..\TestSupport\TestMeasurements.cs" Link="TestSupport\TestMeasurements.cs" />
 	</ItemGroup>
 
 	<ItemGroup>
