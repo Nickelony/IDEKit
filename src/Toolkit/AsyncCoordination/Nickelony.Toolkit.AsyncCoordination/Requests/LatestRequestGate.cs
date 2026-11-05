@@ -98,18 +98,14 @@ public sealed class LatestRequestGate
 			return request.RequestId == _latestRequestId;
 	}
 
-	/// <summary>
-	/// Determines whether a result produced for the supplied request may still be published: the request is still the latest
-	/// one and its own cancellation token is not canceled.
-	/// </summary>
+	/// <summary>Determines whether a result for the supplied request may still be published.</summary>
 	/// <returns>
-	/// <see langword="true"/> when <paramref name="request"/> is the latest request and its token
+	/// <see langword="true"/> when <paramref name="request"/> is the latest request and its own token
 	/// is not canceled; otherwise, <see langword="false"/>. The identifier zero - <see cref="RequestHandle.None"/> - is never publishable.
 	/// </returns>
 	/// <remarks>
-	/// The check is atomic: the identifier and the token are evaluated together under the gate lock, so a concurrent
-	/// admission cannot make a superseded request report publishable. The handle's own token is evaluated, so a canceled request is never publishable
-	/// even while it is still the latest request.
+	/// The identifier and the token are evaluated together under the gate lock, so a concurrent admission cannot make a superseded
+	/// request report publishable. A canceled request is never publishable, even while it is still the latest request.
 	/// </remarks>
 	public bool CanPublish(RequestHandle request)
 	{
@@ -170,15 +166,10 @@ public sealed class LatestRequestGate
 		CancelSafely(cancellation);
 	}
 
-	/// <summary>
-	/// Requests cancellation and absorbs the benign races: the source was already disposed by the run that owned it, or a cancellation
-	/// callback faulted.
-	/// </summary>
-	/// <param name="cancellation">The source to cancel, or <see langword="null"/> when no request is outstanding.</param>
+	/// <summary>Cancels the source and absorbs the races where its run already disposed it or a cancellation callback faulted.</summary>
 	/// <remarks>
-	/// A run disposes its own source when it completes, and a superseding or canceling call can capture that source
-	/// immediately before it is disposed, so the cancel has nothing left to stop. A faulting callback belongs to the run whose token it watches,
-	/// not to this call, so neither case escapes an unrelated call.
+	/// A superseding or canceling call can capture a source immediately before the run that owns it disposes it, so the cancel
+	/// has nothing left to stop. A faulting cancellation callback belongs to the run whose token it watches, not to this call.
 	/// </remarks>
 	private static void CancelSafely(CancellationTokenSource? cancellation)
 	{
@@ -187,8 +178,7 @@ public sealed class LatestRequestGate
 	}
 
 	/// <summary>
-	/// Runs the supplied compute delegate as the latest request, applying its result only when the request is still current and the host's
-	/// <c>canApply</c> predicate accepts it.
+	/// Runs the compute delegate as the latest request and applies its result only while the request is still current and <c>canApply</c> accepts it.
 	/// </summary>
 	/// <typeparam name="TState">The type of the host-supplied request state.</typeparam>
 	/// <typeparam name="TResult">The type of the computed result.</typeparam>
@@ -226,12 +216,10 @@ public sealed class LatestRequestGate
 	/// <paramref name="computeAsync"/>, <paramref name="canApply"/>, or <paramref name="apply"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// The publication window is atomic only when admission and publication run on one thread. The default captured
-	/// context keeps a UI caller on one thread. A request admitted on another thread between the completion checks and <c>apply</c>
-	/// does not retract the result being published, and with <paramref name="continueOnCapturedContext"/> set to <see langword="false"/>,
-	/// publication leaves the captured thread, so the same applies. Exceptions from <c>canApply</c> or <c>apply</c> propagate unclassified;
+	/// Exceptions from <c>canApply</c> or <c>apply</c> propagate unclassified;
 	/// only the compute delegate's cancellation is intercepted. Cancellation is observed at two checkpoints: before the compute delegate runs,
-	/// and after it returns or throws, which is also before publication.
+	/// and after it returns or throws, which is also before publication. Publication is atomic only when admission and publication run on one thread,
+	/// as the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/AsyncCoordinationGuide.md#request-coordination">guide</see> explains.
 	/// </remarks>
 	public Task<RequestOutcome> RunAsync<TState, TResult>(
 		TState state,

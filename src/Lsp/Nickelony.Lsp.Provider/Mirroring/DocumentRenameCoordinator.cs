@@ -44,15 +44,6 @@ internal sealed class DocumentRenameCoordinator
 	}
 
 	/// <summary>Renames a tracked document to a new path, mirrors the rename to the server, and announces it to the features.</summary>
-	/// <param name="oldFilePath">The normalized path of the tracked document.</param>
-	/// <param name="newFilePath">The normalized replacement path.</param>
-	/// <param name="content">The current document content.</param>
-	/// <param name="cancellationToken">A token that can cancel the rename.</param>
-	/// <param name="newDocumentId">
-	/// The id the host renamed the document to, which the renamed record takes,
-	/// or <see langword="null"/> when it equals <paramref name="newFilePath"/>.
-	/// </param>
-	/// <param name="hostVersion">The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none.</param>
 	/// <returns><see langword="true"/> when the document's path is renamed; otherwise, <see langword="false"/>.</returns>
 	internal async Task<bool> RenameAsync(
 		string oldFilePath,
@@ -109,14 +100,6 @@ internal sealed class DocumentRenameCoordinator
 	/// <summary>
 	/// Renames the tracked record and its server copy: closes the previous identity and opens the renamed document when a server session is running.
 	/// </summary>
-	/// <param name="oldFilePath">The normalized path of the tracked document.</param>
-	/// <param name="newFilePath">The normalized replacement path.</param>
-	/// <param name="content">The current document content.</param>
-	/// <param name="newDocumentId">
-	/// The id the host renamed the document to, or <see langword="null"/> when it equals <paramref name="newFilePath"/>.
-	/// </param>
-	/// <param name="hostVersion">The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none.</param>
-	/// <param name="cancellationToken">A token that can cancel the sends.</param>
 	/// <returns>The rename request when the document's path is renamed; otherwise, <see langword="null"/>.</returns>
 	/// <remarks>
 	/// The caller must run inside the exclusive rename operation.
@@ -197,7 +180,6 @@ internal sealed class DocumentRenameCoordinator
 	/// Determines whether a rename changed the content of a document the server held open, so the reopened document needs a fresh semantic-token
 	/// refresh and diagnostics pull.
 	/// </summary>
-	/// <param name="renameRequest">The rename request to classify.</param>
 	/// <returns>
 	/// <see langword="true"/> when the server held the document open and the rename changed its content; otherwise, <see langword="false"/>.
 	/// A path-only rename carries its cached payloads along unchanged. A record the server did not hold open sends no open,

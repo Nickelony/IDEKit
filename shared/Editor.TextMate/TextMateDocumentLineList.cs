@@ -23,29 +23,25 @@ namespace Nickelony.CodeKit.TextMate.Wpf;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The view is an incrementally maintained snapshot: line texts are copied so the tokenizer can read them from its background thread
-/// while the document stays owned by the UI thread. The snapshot stores every line's content followed by a line feed, so it duplicates the document
-/// text and carries that cost for large documents. A grammar therefore sees the same text for a document that ends its lines with <c>\n</c>,
-/// <c>\r\n</c> or <c>\r</c>, and the last line is ended too, as TextMateSharp does for a line without a terminator. Lines outside a change keep
-/// their tokenization state; the changed region is re-read and invalidated.
+/// The view is an incrementally maintained snapshot: line texts are copied, which duplicates the document text in memory, so the tokenizer
+/// can read them from its background thread while the document stays owned by the UI thread. A grammar sees the same text whether the document
+/// ends its lines with <c>\n</c>, <c>\r\n</c> or <c>\r</c>, and the last line is ended too, as TextMateSharp does for a line without a terminator.
+/// Lines outside a change keep their tokenization state; the changed region is re-read and invalidated.
 /// </para>
 /// <para>
-/// After each handled change, the snapshot, the model's line-state list, and the document agree on the line count, and every snapshot line
-/// is the document line's content followed by a line feed.
+/// After each handled change, the snapshot, the model's line-state list, and the document agree on the line count.
 /// </para>
 /// <para>
-/// The snapshot members the tokenizer
-/// thread calls (<see cref="GetNumberOfLines"/>, <see cref="GetLineLength"/>, and <see cref="GetLineTextIncludingTerminators"/>) are safe to call
-/// from any thread: the snapshot is guarded by a private lock and those members only read it. Document change handling runs on the thread
-/// that owns the document; <see cref="Dispose"/> sets a disposed flag and detaches that handler, so a change that starts after Dispose is dropped
-/// instead of mutating the snapshot or enqueuing work into a disposed model. A tokenizer-thread read can briefly observe an update in flight,
-/// but reads are range-guarded and an out-of-range read yields empty text and a zero length instead of throwing.
+/// <see cref="GetNumberOfLines"/>, <see cref="GetLineLength"/>, and <see cref="GetLineTextIncludingTerminators"/> are safe to call from any thread,
+/// because a private lock guards the snapshot and those members only read it. Document change handling runs on the thread that owns the document.
+/// <see cref="Dispose"/> detaches that handler, so a change that starts after Dispose is dropped instead of mutating the snapshot or enqueuing
+/// work into a disposed model. A tokenizer-thread read can briefly observe an update in flight, but an out-of-range read yields empty text and a zero
+/// length instead of throwing.
 /// </para>
 /// <para>
-/// A line list backs exactly one <see cref="TMModel"/> because a model binds its line list when it is constructed, and a second model
-/// would replace the first model's binding. Disposing the model also disposes its line list, and this list's <see cref="Dispose"/> is idempotent,
-/// so disposing the model is sufficient. A list that is disposed without its model keeps the model alive but freezes tokenization on the last
-/// snapshot and stops receiving document updates; dispose the model before dropping the list.
+/// A line list backs exactly one <see cref="TMModel"/>, because a model binds its line list when it is constructed and a second model would replace
+/// the first model's binding. Disposing the model also disposes this list, and <see cref="Dispose"/> is idempotent. A list disposed without its model
+/// keeps the model alive but freezes tokenization on the last snapshot, so dispose the model before dropping the list.
 /// </para>
 /// </remarks>
 internal sealed class TextMateDocumentLineList : AbstractLineList

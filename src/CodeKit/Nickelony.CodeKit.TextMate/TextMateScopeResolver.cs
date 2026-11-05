@@ -7,33 +7,10 @@ namespace Nickelony.CodeKit.TextMate;
 /// <summary>Resolves TextMate token scopes into <see cref="TextMateTokenStyle"/> values using a <see cref="TextMateTokenTheme"/>.</summary>
 /// <remarks>
 /// <para>
-/// Styles are resolved the way VS Code resolves them: one scope push at a time over the token's scope stack. Each push anchors the rightmost selector
-/// part at one scope of the stack, and the most specific matching rule of that push overrides the accumulated attributes with the properties it sets.
-/// A parent-scoped rule falls back to the theme's bare rules for the properties it omits - the way VS Code bakes their values into the rule
-/// when it parses the theme - and any property that no rule of the push sets falls back to shallower pushes and then to the theme defaults.
-/// A rule with a blank scope provides the defaults that apply to every token.
-/// </para>
-/// <para>
-/// Selector matching follows TextMate semantics for space-separated selectors. The rightmost part matches the innermost scope of the matched path.
-/// The remaining parent parts must match enclosing scopes in order, and a part may skip enclosing scopes that do not match it. A <c>&gt;</c> child
-/// combinator requires the next part to match the scope that directly encloses the last matched scope. The exclusion (<c>-</c>), wildcard (<c>*</c>),
-/// priority (<c>L:</c>), and parenthesized group operators belong to injection selectors and are not supported in theme selectors.
-/// A selector that uses any of them, or that places a child combinator without a scope name on each side, never matches and is reported
-/// through the constructor logger.
-/// </para>
-/// <para>
-/// The ranking follows VS Code's token-theme ordering (TextMate's "Ranking Matches"): a deeper scope wins, then a longer parent scope name compared
-/// from the deepest parent towards the root, then a higher parent part count, where child combinator parts are skipped in the name comparison
-/// but still count. Rules that repeat the same selector merge with later values overwriting earlier ones for each property the later rule sets,
-/// and distinct rules of equal specificity resolve in selector order, the order VS Code's theme parser sorts them in, not in the order the theme
-/// declares them.
-/// </para>
-/// <para>
-/// Theme values follow the TextMate data conventions: a rule's foreground accepts the recognized
-/// forms that <see cref="TextMateTokenThemeRule.Foreground"/> lists, and a present <c>fontStyle</c> value - including an empty string -
-/// resets the inherited traits before enabling the recognized ones, while an absent value keeps them; the non-standard <c>none</c>
-/// keyword is accepted as an explicit reset. Invalid colors, unsupported selectors, misplaced child combinators, unrecognized traits,
-/// and <see langword="null"/> rules are ignored and reported as warnings. Rule backgrounds are not supported and are ignored without a warning.
+/// Styles are resolved the way VS Code resolves them: one scope push
+/// at a time over the token's scope stack, and the most specific matching rule of each push overrides the accumulated attributes.
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/TextMateGuide.md#style-resolution">TextMate guide</see> owns
+/// the selector matching, the ranking, and the fallback order.
 /// </para>
 /// <para>
 /// Resolved styles for non-empty scope sequences are cached per resolver instance in a bounded, synchronized cache, so one resolver can be shared
@@ -215,13 +192,11 @@ public sealed class TextMateScopeResolver
 	/// <summary>
 	/// Evicts entries down to half the entry limit, so a burst of new scope sequences drops a bounded fraction of the cache instead of all of it.
 	/// </summary>
-	/// <param name="count">The entry count observed before the trim.</param>
 	/// <remarks>
-	/// The eviction removes an arbitrary subset rather than tracking recency, so it is an approximate trim; removing a fraction keeps the hit
-	/// rate for the sequences that stay resident, and an evicted sequence is rebuilt on its next resolve. A wholesale clear would send every resident
-	/// sequence back through the rule walk of a resolve, which repeats for each scope of a token's stack. No caller depends on which sequences stay,
-	/// so the dictionary's enumeration order picks them. The trim runs only when the entry count reaches <see cref="MaxCacheEntryCount"/>,
-	/// so the walk's cost is amortized over the inserts between trims.
+	/// The eviction removes an arbitrary subset, picked by the dictionary's enumeration order, because no caller depends on which sequences stay.
+	/// Removing a fraction instead of clearing keeps the hit rate for the sequences that stay resident, since a resolve repeats
+	/// its rule walk for each scope of a token's stack, and an evicted sequence is rebuilt on its next resolve. The trim runs only when the entry
+	/// count reaches <see cref="MaxCacheEntryCount"/>, so the walk's cost is amortized over the inserts between trims.
 	/// </remarks>
 	private void TrimCache(int count)
 	{

@@ -11,8 +11,8 @@ public sealed class BookmarkSidecarStore : IBookmarkStore
 	private readonly string _sidecarExtension;
 
 	/// <param name="sidecarExtension">
-	/// The extension appended to document paths, for example <c>.bookmarks</c>; a blank or unusable extension is rejected here, so an invalid
-	/// configuration fails at construction instead of on every save and restore.
+	/// The extension appended to document paths, for example <c>.bookmarks</c>; a bad one is rejected here, so an invalid configuration fails
+	/// at construction instead of on every save and restore.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="sidecarExtension"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">

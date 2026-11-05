@@ -161,8 +161,8 @@ public sealed class KeyBindingDispatcherTests
 	}
 
 	/// <summary>
-	/// Pins the mirror of the cannot-run prefix edge: when the candidate chord completes a command that can run and is also a strict prefix
-	/// of a longer bound chord, the command runs instead of the stroke being buffered, because a command that can run wins over a merely possible
+	/// Pins the mirror of the cannot-run prefix edge: when the candidate chord completes a command that can run and is also a strict
+	/// prefix of a longer bound chord, the command runs instead of the stroke being buffered. A command that can run wins over a merely possible
 	/// longer chord.
 	/// </summary>
 	[TestMethod]

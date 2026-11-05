@@ -53,16 +53,19 @@ internal sealed partial class TabsStateSerialization : JsonSerializerContext;
   store any other format.
 - **A key is a path from the root.** A document below the root is keyed with slashes, so a workspace that is
   copied or moved keeps its state, and a document elsewhere is keyed by its normalized full path, so it is
-  stored and not refused. Compare keys with `PathComparison` and never with `==`.
+  stored and not refused.
+- **Compare keys with `PathComparison` and never with `==`.**
 - **A damaged file is a failed read.** A file that does not decode, or that a newer version of the host wrote
   in a form this one does not know, reports `Failed` and stays as it is, and an update never writes over it.
 - **`UpdateAsync` keeps the other entries.** It reads the file, lets a callback change the document and
   publishes the result whole, and the updates of one file take turns inside the process whichever store they
-  go through. Another process that writes the same file is not coordinated: the update reads again when the
-  file changed before the publish, and a write that lands during the publish itself is lost.
+  go through.
+- **Another process that writes the same file is not coordinated.** The update reads again when the file changed
+  before the publish, and a write that lands during the publish itself is lost.
 - **A save that could not take its place is kept.** When a replace removed the file and the new content could
   not be moved onto it, the store keeps the content as `{name}.recovered` beside the file, reads it while the
-  file is missing, and reports `PublishStateUnknown`. A file name cannot end in `.recovered`.
+  file is missing, and reports `PublishStateUnknown`.
+- **A file name cannot end in `.recovered`**, because the store keeps a save that could not take its place under that suffix.
 - **The folder in the user's data is named by a hash of the root.** The name is the same in every process and
   run, and the
   [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/WorkspaceStateGuide.md#choose-the-place) gives

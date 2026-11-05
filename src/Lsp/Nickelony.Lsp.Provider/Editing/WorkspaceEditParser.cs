@@ -28,20 +28,16 @@ namespace Nickelony.Lsp.Provider;
 internal static class WorkspaceEditParser
 {
 	/// <summary>Parses a workspace edit from a server response.</summary>
-	/// <param name="response">The workspace edit response payload, or <see langword="null"/> when unavailable.</param>
-	/// <param name="pathComparison">The comparison that decides whether two edited paths are one document.</param>
-	/// <param name="logger">The logger instance, or <see langword="null"/> for no logging.</param>
-	/// <param name="hostVersionOf">
-	/// Maps a document path and the version the server states for it to the host's version of that text, to <see cref="long.MinValue"/> when the host
-	/// numbers the document but not that text, or to <see langword="null"/> when the document has no host versions;
-	/// <see langword="null"/> itself states no version.
-	/// </param>
-	/// <param name="authority">What a document URI with a remote authority becomes, where the edit fails closed when the URI is rejected.</param>
-	/// <param name="maxLoggedTextCharacters">The most characters of server text one log line carries, or <see langword="null"/> for no cut.</param>
 	/// <returns>
 	/// The parsed workspace edit, or <see langword="null"/> when no valid edits are present or the response contains an unsupported resource
 	/// operation or an unresolvable URI.
 	/// </returns>
+	/// <remarks>
+	/// The <paramref name="hostVersionOf"/> delegate maps a document path and the version the server states for it to the host's
+	/// version of that text, to <see cref="long.MinValue"/> when the host numbers the document but not that text, or to <see langword="null"/>
+	/// when the document has no host versions; a <see langword="null"/> delegate states no version. A document URI with a remote authority becomes
+	/// what <paramref name="authority"/> decides, and the edit fails closed when the URI is rejected.
+	/// </remarks>
 	internal static WorkspaceEdit? Parse(
 		WorkspaceEditPayload? response,
 		LocalPathComparisonPolicy pathComparison,

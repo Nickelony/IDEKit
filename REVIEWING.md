@@ -59,10 +59,12 @@ A finding's severity weighs what it breaks against whether ordinary use reaches 
 A region whose files have not changed since a review gave it **Ship** or **Ship and file** keeps that verdict and is
 not reviewed again.
 
-1. Run the build and test commands of AGENTS.md. A failing command is **Needs work** for its category. A review
-   with several reviewers runs them once and shares the output, because two builds of one tree collide. A failure
-   that the change did not cause, that `BACKLOG.md` records, or that `tests/TestSupport/README.md` lists as
-   environment-dependent is reported apart and does not decide the verdict, and an inconclusive test is no failure.
+1. Run the build and test commands of AGENTS.md.
+   - A failing command is **Needs work** for its category.
+   - A review with several reviewers runs them once and shares the output, because two builds of one tree collide.
+   - A failure that the change did not cause, that `BACKLOG.md` records, or that `tests/TestSupport/README.md` lists as
+     environment-dependent is reported apart and does not decide the verdict.
+   - An inconclusive test is no failure.
 2. Trust the guards for each guarded rule, and read the rules marked *review* and the part of a rule that its
    Kept-by cell leaves to review.
 3. Answer each *review* rule with yes or no, and cite a file and line for each no.

@@ -32,20 +32,18 @@ public interface IDocumentFormatterService
 	/// no changes.
 	/// </param>
 	/// <param name="editTarget">
-	/// The host-owned target to which the edit is applied, or <see langword="null"/> to edit the editor's document directly. A supplied target
-	/// must hold the same content as the editor's document.
+	/// The host-owned target to which the edit is applied, or <see langword="null"/> to edit the editor's document directly.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="editor"/> or <paramref name="formatter"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">
-	/// The editor has no document assigned, or a supplied target's content does not match the editor's document.
+	/// The editor has no document assigned, or a supplied target's content does not match the editor's document, which is checked
+	/// before the formatter runs.
 	/// </exception>
 	/// <remarks>
-	/// Only the range between the first and last changed characters is rewritten, so a caret or selection outside that range
-	/// stays on the same text, offsets after the range shift by the length difference of the replacement, and the scroll position is preserved.
-	/// When the changed range covers the caret or the selection, the selection collapses to the end of the line with the original
-	/// caret line number (the column is not preserved), or to the end of the document when that line is absent from the result. A supplied target
-	/// is the apply route for the batch, not an alternative content source, so a target whose content differs from the editor's document is rejected
-	/// with an <see cref="InvalidOperationException"/> before the formatter runs.
+	/// Only the range between the first and last changed characters is rewritten, so a caret or selection outside that range stays on the same text,
+	/// offsets after the range shift by the length difference of the replacement, and the scroll position is preserved. When the changed range covers
+	/// the caret or the selection, the selection collapses to the end of the line with the original caret line number (the column is not preserved),
+	/// or to the end of the document when that line is absent from the result.
 	/// </remarks>
 	void FormatDocument(TextEditor editor, IDocumentFormatter formatter, ITextEditTarget? editTarget = null);
 
@@ -56,8 +54,7 @@ public interface IDocumentFormatterService
 	/// <param name="editor">The editor to update.</param>
 	/// <param name="edits">The prepared batch, whose offsets belong to the editor's current document text.</param>
 	/// <param name="editTarget">
-	/// The host-owned target to which the batch is applied, or <see langword="null"/> to edit the editor's document directly. A supplied target
-	/// must hold the same content as the editor's document.
+	/// The host-owned target to which the batch is applied, or <see langword="null"/> to edit the editor's document directly.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="editor"/> or <paramref name="edits"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">

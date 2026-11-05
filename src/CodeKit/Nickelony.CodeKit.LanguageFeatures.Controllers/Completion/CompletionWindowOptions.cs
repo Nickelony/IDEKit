@@ -7,17 +7,15 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 /// <para>
 /// The record holds plain numbers and flags only, so it names no toolkit type and sits with the other neutral completion options,
 /// such as <see cref="CompletionControllerOptions"/>. The binding's presenter measures the window width from the items it shows,
-/// under the item template, the font and the chrome of the window itself, and clamps the result to <see cref="MinWidth"/> and <see cref="MaxWidth"/>;
-/// the height sizes to its content up to <see cref="MaxHeight"/>. A host can start from <see cref="Default"/> and override only the options it needs
+/// under the item template, the font and the chrome of the window itself, and clamps the result to <see cref="MinWidth"/> and <see cref="MaxWidth"/>.
+/// The height sizes to its content up to <see cref="MaxHeight"/>. A host can start from <see cref="Default"/> and override only the options it needs
 /// with a <c>with</c> expression.
 /// </para>
 /// <para>
-/// The presenter rejects an options record whose <see cref="MaxWidth"/> is smaller than <see cref="MinWidth"/>, because such a record
-/// could never honor its own floor. Setting both to one value pins the window width.
-/// </para>
-/// <para>
-/// Every numeric option validates itself when it is assigned, so an invalid value is rejected at the offending <c>with</c> expression or object
-/// initializer instead of when the presenter is constructed; only the cross-option width relationship is rejected at presenter construction.
+/// Every numeric option validates itself when it is assigned, so an invalid value is rejected
+/// at the offending <c>with</c> expression or object initializer. Only the relation between the widths is checked when the presenter is constructed:
+/// it rejects a record whose <see cref="MaxWidth"/> is smaller than <see cref="MinWidth"/>, because such a record could never honor its own floor.
+/// Setting both to one value pins the window width.
 /// </para>
 /// </remarks>
 public sealed record CompletionWindowOptions

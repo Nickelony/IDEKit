@@ -143,7 +143,6 @@ internal sealed class StartupState
 	/// <summary>
 	/// Handles a connection-unavailable notification raised by the client (the client-event counterpart of <see cref="InvalidateStartupSucceeded"/>).
 	/// </summary>
-	/// <param name="connectionGeneration">The connection generation reported as unavailable.</param>
 	/// <returns>
 	/// <see langword="true"/> when the notification invalidated a startup that had completed on that generation and the caller should transition
 	/// the provider state; otherwise, <see langword="false"/>.
@@ -173,9 +172,10 @@ internal sealed class StartupState
 	/// <summary>
 	/// Completes a successful startup on <paramref name="connectionGeneration"/> when the client is still ready on that generation.
 	/// </summary>
-	/// <param name="connectionGeneration">The connection generation observed at startup.</param>
-	/// <param name="previousState">The provider state before the transition; meaningful when the method returns <see langword="true"/>.</param>
-	/// <returns><see langword="true"/> when the startup is accepted; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the startup is accepted, in which case <paramref name="previousState"/> holds the provider state
+	/// before the transition; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <remarks>
 	/// The startup fails when the provider is disposing, when the generation is zero, when the generation was already reported unavailable,
 	/// when no client is configured, or when the client is not ready on the same generation. A successful startup resets the failure counters

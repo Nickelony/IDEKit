@@ -25,19 +25,11 @@ public static class DocumentViewReloadHooksFactory
 	/// <paramref name="coordinator"/>, <paramref name="dispatcher"/> or <paramref name="decideConflict"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// <para>
 	/// A reload first has the views publish the edits they hold back (<see cref="IDocumentViewCoordinator.PublishPendingEditsAsync"/>),
-	/// so the store compares the file with the text the user sees and reports a changed file under unsaved text as a conflict. A reload that views
-	/// blocked reaches no store, so it is reported as <see cref="DocumentReloadOutcome.OperationInProgress"/> with the current snapshot, and a token
-	/// that the caller canceled during the publication is reported as <see cref="DocumentReloadOutcome.Canceled"/>.
-	/// </para>
-	/// <para>
-	/// A resolution counts as resolved once the store applied it, even when a view stayed unsynchronized: the coordinator keeps that view marked,
-	/// and the view blocks the operations that would lose its state until a later refresh succeeds.
-	/// </para>
-	/// <para>
-	/// The reload and the resolution touch a view only through the coordinator's own dispatch, so they need no marshaling here.
-	/// </para>
+	/// so the store compares the file with the text the user sees and reports a changed file under unsaved
+	/// text as a conflict. The reload and the resolution touch a view only through the coordinator's own dispatch, so they need no marshaling here.
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#reload-coordination">document store guide</see>
+	/// describes a reload that views blocked and a resolution that left a view unsynchronized.
 	/// </remarks>
 	public static FileReloadHooks<DocumentConflictResolutionMode?> Create(
 		IDocumentViewCoordinator coordinator,

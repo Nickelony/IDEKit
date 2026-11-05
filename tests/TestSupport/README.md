@@ -53,8 +53,8 @@ Some categories keep their own note next to their tests, because a decision appl
 - The Roslyn live suite is dormant by design too: no server is bundled, so its tests are inconclusive until
   `NICKELONY_ROSLYN_LANGUAGE_SERVER` names an existing `Microsoft.CodeAnalysis.LanguageServer.exe`, such as the one
   the C# extension of Visual Studio Code installs under `.vscode/extensions/ms-dotnettools.csharp-*/.roslyn/`.
-  Each test writes a scratch C# project into a temporary folder that targets the framework of the SDK that
-  `dotnet --version` reports, so the suite is inconclusive without a `dotnet` SDK as well
+- Each Roslyn live test writes a scratch C# project into a temporary folder that targets the framework of the SDK
+  that `dotnet --version` reports, so the suite is inconclusive without a `dotnet` SDK as well
   (`tests/Lsp/Nickelony.Lsp.Roslyn.Tests/Integration/`).
 - `TemporaryDirectory.CreateCaseSensitive` gives a directory that holds two names differing only in case. A test
   that uses it is inconclusive on a Windows without `fsutil` and on macOS, where the default volume ignores case.
@@ -97,11 +97,11 @@ The policy for the category:
   window station (the default leg on a headless machine) reports the environment failure as inconclusive instead of
   a red test.
 - Every other exception still propagates, so a product regression cannot masquerade as a headless skip.
-- A test that needs the pointer position of a mouse event, which `GetPosition` reads from the cursor of the desktop
-  because a synthetic event carries none, moves the real cursor over the element with `TestCursor` (in the
-  `TestSupport` folder of the `Nickelony.CodeKit.Editor.Wpf.Tests` project), restores the cursor afterwards,
-  carries `[DoNotParallelize]` because the desktop has one pointer, and reports itself inconclusive when the window
-  does not receive the moved cursor.
+- A test that needs the pointer position of a mouse event moves the real cursor over the element with `TestCursor`
+  (in the `TestSupport` folder of the `Nickelony.CodeKit.Editor.Wpf.Tests` project), because `GetPosition` reads the
+  cursor of the desktop and a synthetic event carries none.
+- Such a test restores the cursor afterwards, carries `[DoNotParallelize]` because the desktop has one pointer, and
+  reports itself inconclusive when the window does not receive the moved cursor.
 
 The KeyBindings WPF adapter suites (`Nickelony.Toolkit.KeyBindings.Wpf.Tests`) are outside this category on purpose. They
 construct `KeyEventArgs` over a stubbed `KeyboardDevice` and `PresentationSource` and never create an HWND.
@@ -152,10 +152,11 @@ The policy for the category:
 - Windows-only coverage is asserted from a Windows session; the release verification numbers include it.
 - The same OS condition gates the Windows-only `FileWatcherTests` cases in `FileWatching.Tests` (real
   `FileSystemWatcher` error raising) and the `FileSnapshotTrackerTests` cases that need a Windows path
-  identity, the pipe-descriptor and connection-limit cases of `Commands.Mcp.Tests`, the sharing-mode retry cases of
-  `Documents.Tests`, and the permission cases of `DocumentStorePermissionTests`, which deny the current user access to a
-  file or folder inside the test's own temporary folder through an access-control rule, remove the rule in cleanup, and
-  report themselves inconclusive where the denial does not hold.
+  identity, the pipe-descriptor and connection-limit cases of `Commands.Mcp.Tests`, and the sharing-mode retry cases of
+  `Documents.Tests`.
+- The same condition gates the permission cases of `DocumentStorePermissionTests`, which deny the current user access
+  to a file or folder inside the test's own temporary folder through an access-control rule, remove the rule in
+  cleanup, and report themselves inconclusive where the denial does not hold.
 - A non-Windows run reports the cases as excluded, so the gap is visible in the test count instead of being
   inferred. `docs/LanguageServerInternals.md` records the platform split for the lifetime guard.
 - A test that needs Windows carries the attribute and not an `Assert.Inconclusive` guard in its body, because the
@@ -183,7 +184,7 @@ The policy for the category:
 
 ## Load-sensitive failures
 
-A test that waits for an asynchronous effect polls its condition or awaits its completion signal, and a test that
+A test that waits for an asynchronous effect polls its condition or awaits its completion signal. A test that
 drives several operations waits for the effect of each before it issues the next, so the load of a parallel
 full-solution run changes how long a test takes and not what it asserts. A red run therefore means a regression, with
 one exception: a `Performance` test asserts a wall-clock budget or a scaling ratio, and heavy load can break it. Rerun a
@@ -217,7 +218,7 @@ whose controls need more than the plain `AvaloniaTestApp` compiles its own in pl
 A test project never links a file from another project's own folder, and a `TestSupport` folder holds no test
 class other than an assembly initializer. The [repository
 conventions](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md#vocabulary-table) own the names a helper or
-a test double takes: a double starts with `Fake`, `Recording`, `Scripted`, `Gated`, `Throwing` or `Stub`, a
+a test double takes. A double starts with `Fake`, `Recording`, `Scripted`, `Gated`, `Throwing` or `Stub`, a
 subclass written for a test starts with `Test`, and a host or helper type ends with `TestHost`, `TestHelpers` or
 `TestExtensions`.
 
@@ -244,8 +245,9 @@ watch supervisor. The QuickPick.Files suite has no snapshot tracker to record, a
 - A negative assertion waits out `TestPolling.AbsenceWindow` when its flow exposes no quiescence observation.
 - In provider tests, `WaitForBackgroundTasksAsync` is the quiescence observation for the work the provider starts in the
   background: it returns once every task the provider observes has finished, so the assertion that follows does not
-  depend on a wall-clock window. A timer, such as the refresh debounce, is outside it, and so is work that a gate the
-  test holds keeps pending, because that work keeps the count above zero.
+  depend on a wall-clock window.
+- `WaitForBackgroundTasksAsync` does not cover a timer, such as the refresh debounce, or work that a gate the test
+  holds keeps pending, because that work keeps the count above zero.
 - In dispatcher tests, `PumpUntil` waits for a condition that must become true. `PumpUntilIdle` is the
   quiescence observation for a posted or resumed continuation. It drains the queued work, so the assertion
   does not depend on a wall-clock window.

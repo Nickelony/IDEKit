@@ -12,9 +12,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The controller reads the editor through the delegate
-/// it was given and shows decisions through an <see cref="ICompletionPresenter"/>, so it names no engine type. It never disposes the presenter:
-/// the caller keeps it, and disposes it after the controller. A binding supplies the engine through a per-engine factory, which also forwards
+/// The controller reads the editor through the delegate it was given and shows decisions through an <see cref="ICompletionPresenter"/>,
+/// so it names no engine type. A binding supplies the engine through a per-engine factory, which also forwards
 /// the typed characters and the document replacement of its editor to <see cref="HandleCharacterTyped"/> and <see cref="HandleDocumentReplaced"/>.
 /// <include file="../../../../shared/docs/ThreadAffinity.xml" path="doc/members/member[@name='ThreadAffinity.Remarks']/*"/>
 /// </para>
@@ -23,10 +22,6 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 /// run on the dispatcher. A typed character opens completion by the <see cref="CompletionControllerOptions.Triggers"/> rule: the controller reads
 /// the scope from the scope hook and the trigger characters from a provider that implements <see cref="ICompletionTriggerCharacters"/>, and a request
 /// for a trigger character cancels the request that a word character scheduled before it.
-/// </para>
-/// <para>
-/// One controller serves one document. After <see cref="HandleDocumentReplaced"/>, the controller requests nothing, so a host creates a new
-/// one for the next document.
 /// </para>
 /// </remarks>
 public sealed partial class CompletionController : IDisposable
@@ -65,7 +60,8 @@ public sealed partial class CompletionController : IDisposable
 	/// </param>
 	/// <param name="documentId">
 	/// The identifier of the edited document, which every request carries. One controller serves one document: when the editor replaces its document,
-	/// the host forwards the replacement to <see cref="HandleDocumentReplaced"/>, and the controller stops requesting.
+	/// the host forwards the replacement to <see cref="HandleDocumentReplaced"/> and the controller stops requesting, so the host creates a new
+	/// controller for the next document.
 	/// </param>
 	/// <param name="provider">
 	/// The provider that answers the requests; when it implements <see cref="ICompletionTriggerCharacters"/>, its characters open completion
@@ -233,9 +229,7 @@ public sealed partial class CompletionController : IDisposable
 		);
 	}
 
-	/// <summary>
-	/// Evaluates a character that was typed into the editor after its input applied, and opens completion when the trigger rule says so.
-	/// </summary>
+	/// <summary>Evaluates a typed character after its input applied, and opens completion when the trigger rule says so.</summary>
 	/// <param name="typed">The typed character.</param>
 	/// <param name="caretOffset">The caret offset after the character.</param>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>

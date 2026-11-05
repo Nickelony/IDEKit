@@ -64,14 +64,6 @@ internal sealed class RecordingDocumentRequestPipeline : IDocumentRequestPipelin
 	}
 
 	/// <summary>One request a feature provider sent through the pipeline.</summary>
-	/// <param name="FilePath">The document path the provider passed.</param>
-	/// <param name="DocumentText">The document text the provider passed.</param>
-	/// <param name="Method">The LSP method name of the request.</param>
-	/// <param name="Offset">The caret offset the descriptor carries, or <see langword="null"/> for a document-scoped request.</param>
-	/// <param name="Position">The protocol position the pipeline derives from the offset, or the default for a document-scoped request.</param>
-	/// <param name="SupportsRequest">The capability gate, or <see langword="null"/> when the request is always attempted.</param>
-	/// <param name="SerializeParameters">Builds and serializes the request parameters for the recorded position.</param>
-	/// <param name="FallbackValue">The value returned when the request cannot be answered.</param>
 	internal sealed record RecordedRequest(
 		string FilePath,
 		string DocumentText,

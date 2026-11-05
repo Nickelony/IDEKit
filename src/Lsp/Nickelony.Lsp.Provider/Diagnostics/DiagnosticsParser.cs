@@ -15,12 +15,6 @@ namespace Nickelony.Lsp.Provider;
 internal static class DiagnosticsParser
 {
 	/// <summary>Parses a diagnostics notification into document diagnostics for a tracked document.</summary>
-	/// <param name="parameters">The published diagnostics notification payload from the language server.</param>
-	/// <param name="normalizedFilePath">The normalized file path of the tracked document.</param>
-	/// <param name="content">The current document content.</param>
-	/// <param name="documentVersion">The tracked document version to match against the diagnostics version.</param>
-	/// <param name="policy">The language-specific mapping rules.</param>
-	/// <param name="publishedDiagnostics">When this method returns <see langword="true"/>, contains the parsed diagnostics payload.</param>
 	/// <returns>
 	/// <see langword="true"/> when the payload can be accepted for the tracked document version; otherwise, <see langword="false"/> when the payload
 	/// version is known and does not match the tracked version.
@@ -68,7 +62,7 @@ internal static class DiagnosticsParser
 		var lineMap = TextLineMap.Build(content);
 
 		// Each entry carries its server order so the sort below can preserve it among equal (offset, severity)
-		// pairs: List<T>.Sort is unstable, so without the order key, diagnostics that share an offset and a
+		// pairs. List<T>.Sort is unstable, so without the order key, diagnostics that share an offset and a
 		// severity could swap places and a code-action round trip would see a different sequence than the server.
 		var orderedDiagnostics = new List<(DiagnosticEntry Entry, int ServerOrder)>(payloads.Count);
 
@@ -125,12 +119,6 @@ internal static class DiagnosticsParser
 	}
 
 	/// <summary>Creates one shared diagnostic from a protocol payload.</summary>
-	/// <param name="lineMap">The line map of the document content.</param>
-	/// <param name="diagnosticPayload">The protocol diagnostic payload.</param>
-	/// <param name="severity">The mapped severity.</param>
-	/// <param name="policy">The language-specific mapping rules.</param>
-	/// <param name="diagnostic">Receives the created diagnostic when successful.</param>
-	/// <returns><see langword="true"/> when a diagnostic was created; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
 	/// Coordinates that exceed the current snapshot are clamped so a stale range cannot drop the diagnostic. A server-inverted range
 	/// (end before start) is not clamped into a fabricated order: it collapses to a zero-length range at its start position and falls

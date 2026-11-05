@@ -33,17 +33,19 @@ namespace Nickelony.CodeKit.Editor.Wpf.AutoClosing;
 /// through <see cref="AutoClosingOptions"/>.
 /// </summary>
 /// <remarks>
-/// Resolution is delegated
-/// to the editor-neutral <see cref="AutoClosingPlanner"/>: this service snapshots the document, hands the snapshot and its insertion-tracking
-/// callback to the resolver, and applies the resolved action as document edits; the pairs from <see cref="AutoClosingOptions.Pairs"/>
-/// are evaluated in order, and the resolution gates are documented on <see cref="IAutoClosingService.TryPlanAction"/>.
-/// The applying members accept the same optional <see cref="ITextEditTarget"/> as the other editing helpers.
-/// They apply the typed text and the closing text, or the deleted pair, through the supplied target as one batch, so a single
-/// undo removes or restores the whole pair. The caret and selection are applied to the editor's document. Typing existing closing text and Backspace
+/// <para>
+/// Resolution is delegated to the editor-neutral <see cref="AutoClosingPlanner"/>:
+/// this service snapshots the document, hands the snapshot and its insertion-tracking callback to the resolver, and applies the resolved
+/// action as document edits. The pairs from <see cref="AutoClosingOptions.Pairs"/> are evaluated in order, and the resolution gates
+/// are documented on <see cref="IAutoClosingService.TryPlanAction"/>. The caret and selection are applied to the editor's document.
+/// </para>
+/// <para>
+/// Typing existing closing text and Backspace
 /// pair deletion follow <see cref="AutoClosingOptions.ClosingTextSkipTracking"/> and <see cref="AutoClosingOptions.PairDeletionTracking"/>.
 /// Each defaults to <see cref="AutoClosingTrackingMode.TrackedOnly"/>, so they apply only to closing text this service
 /// inserted and tracks per document. Text written through any other path is not tracked, so typing over it inserts normally and Backspace is left
 /// to the editor.
+/// </para>
 /// </remarks>
 public sealed class AutoClosingService : IAutoClosingService
 {
@@ -289,11 +291,9 @@ public sealed class AutoClosingService : IAutoClosingService
 	/// keeping the enclosed text selected.
 	/// </summary>
 	/// <remarks>
-	/// A whitespace-only selection, or one that only repeats the typed quote, is replaced through normal text input
-	/// instead of being wrapped, and a skip action over a selection is ignored so normal text input applies. A selection of other quote characters
-	/// is still wrapped; a host that follows an editor disabling wrapping for cross-quote cases must apply that policy in its own selection handling.
-	/// Wrapping replaces the whole selection, so it applies only when the editor's read-only section provider allows replacing the whole range,
-	/// and the wrap travels as one edit through the supplied target, so a single undo removes it.
+	/// A selection of other quote characters is still wrapped; a host that follows an editor disabling wrapping for cross-quote cases must apply
+	/// that policy in its own selection handling. Wrapping replaces the whole selection, so it applies only when the editor's read-only section
+	/// provider allows replacing the whole range, and the wrap travels as one edit through the supplied target, so a single undo removes it.
 	/// </remarks>
 	private AppliedAutoClosing ApplySelectionAction(
 		TextEditor editor,

@@ -18,9 +18,10 @@ public static class SnippetPlanner
 	/// <summary>Plans the snippet of an expansion.</summary>
 	/// <param name="expansion">The expansion of the snippet text that the commit inserts.</param>
 	/// <returns>
-	/// The plan, or <see langword="null"/> when the expansion has no tabstop besides the final one, when two placeholders overlap,
-	/// because the editor's elements are flat and cannot hold a placeholder inside another, or when two tabstops touch, because the editor's Tab
-	/// selects the first tabstop that starts after the caret, which is never the one that starts where the previous one ends.
+	/// The plan, or <see langword="null"/> when the expansion has no tabstop besides the final one. The result is also <see langword="null"/>
+	/// when two placeholders overlap, because the editor's elements are flat and cannot hold a placeholder inside another. Two tabstops that touch
+	/// make it <see langword="null"/> too, because the editor's Tab selects the first tabstop that starts after the caret,
+	/// which is never the one that starts where the previous one ends.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">The text or the placeholders of <paramref name="expansion"/> are <see langword="null"/>.</exception>
 	public static SnippetPlan? Plan(SnippetExpansion expansion)

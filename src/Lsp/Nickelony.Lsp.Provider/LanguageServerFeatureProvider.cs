@@ -3,15 +3,11 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Composes one language-server session's collaborators behind the aggregate provider contract.</summary>
 /// <remarks>
 /// <para>
-/// A <see cref="LanguageServerProfile"/> carries what differs between languages,
-/// so one sealed class serves every language. The host passes the profile, the workspace roots and the server executable path;
-/// the provider creates and owns the <see cref="ILanguageServerClient"/>, and disposes it with the provider. A <see langword="null"/> or blank
-/// executable path means the language server is unavailable, and every request returns its documented fallback value after the provider
-/// reports a persistent startup failure. <see cref="Create"/> adopts a client that the host built itself. The client also owns the settings:
-/// when the profile reports a changed file as a configuration file, the provider asks the client to push them. Diagnostics are an optional feature:
-/// a profile that supplies a diagnostic-mapping policy exposes them, whereas a profile without one exposes none. The provider decodes and caches
-/// semantic tokens itself, and the feature members (completion, hover, definition, references, rename, formatting, signature help, document symbols,
-/// workspace symbols and code actions) carry the standard LSP implementation.
+/// A <see cref="LanguageServerProfile"/> carries what differs between languages, so one sealed class serves every language. The provider creates
+/// and owns the <see cref="ILanguageServerClient"/> and disposes it with itself; <see cref="Create"/> adopts a client that the host built.
+/// A <see langword="null"/> or blank executable path means the language server is unavailable, and every request returns its documented fallback
+/// value after the provider reports a persistent startup failure. When the profile reports a changed file as a configuration file, the provider asks
+/// the client to push the settings. A profile that supplies a diagnostic-mapping policy exposes diagnostics, and a profile without one exposes none.
 /// </para>
 /// <para>
 /// A <see cref="DiagnosticsUpdated"/> or <see cref="SemanticTokensUpdated"/> event names its document by the id the host last
@@ -20,15 +16,14 @@ namespace Nickelony.Lsp.Provider;
 /// the URI.
 /// </para>
 /// <para>
-/// No profile delegate runs during construction: the language-specific values the framework needs up front are data, and every delegate
-/// runs lazily on the thread that triggers it (including connection, watcher and scheduler threads). Events are raised synchronously
-/// on the thread that reports the change, which can be a thread that holds the framework's internal startup lock; subscribers should return promptly
-/// and must not synchronously wait on provider operations from a handler.
+/// No profile delegate runs during construction; each runs lazily on the thread that triggers it, including connection,
+/// watcher and scheduler threads. Events are raised synchronously on the thread that reports the change, which can hold the framework's
+/// internal startup lock, so subscribers return promptly and never wait synchronously on provider operations from a handler.
 /// </para>
 /// <para>
-/// Disposal is idempotent and closes callback admission before releasing provider-owned resources;
-/// the repository's <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ConsumerIntegration.md">consumer integration guide</see>
-/// describes the lifecycle, threading, and disposal contract end to end.
+/// Disposal is idempotent and closes callback admission before releasing provider-owned resources.
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ConsumerIntegration.md">consumer integration guide</see>
+/// describes the lifecycle, threading and disposal contract.
 /// </para>
 /// </remarks>
 public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatureProvider
@@ -37,11 +32,10 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 
 	/// <param name="profile">The data and rules of the language this provider serves.</param>
 	/// <param name="workspaceRootDirectoryPaths">
-	/// The root directories of the current workspace; every entry is watched for external changes. Entries may be nested; duplicates are rejected
-	/// by normalized-path identity under <see cref="LanguageServerFeatureProviderOptions.PathComparison"/>. Every entry must be a fully
-	/// qualified local directory path; a relative entry is rejected. The first entry is the primary root of the language-server session.
-	/// An empty list models a folderless provider, matching a folderless client session; no workspace root is watched, so external-change discovery
-	/// is the host's responsibility.
+	/// The root directories of the current workspace; every entry is watched for external changes. Entries may be nested, but duplicates are rejected
+	/// by normalized-path identity under <see cref="LanguageServerFeatureProviderOptions.PathComparison"/>. Every entry must be a fully qualified
+	/// local directory path, and the first is the primary root of the session. An empty list models a folderless provider: no root is watched,
+	/// so external-change discovery is the host's responsibility.
 	/// </param>
 	/// <param name="serverExecutablePath">
 	/// The language server executable path. A <see langword="null"/> or whitespace-only path leaves the language features unavailable.
@@ -188,10 +182,9 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// <paramref name="profile"/>, <paramref name="workspaceRootDirectoryPaths"/> or <paramref name="client"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// The provider uses <paramref name="client"/> as supplied, so the host builds it with the transport, capabilities and settings it needs;
-	/// the launch settings, client capabilities and payload builders of <paramref name="profile"/> apply only to a client
-	/// that the provider creates itself. The client is disposed when this provider is disposed, and when construction fails after the transfer
-	/// the constructor disposes it as construction unwinds.
+	/// The provider uses <paramref name="client"/> as supplied, so the launch settings, client capabilities and payload
+	/// builders of <paramref name="profile"/> apply only to a client that the provider creates itself. The client is disposed with this provider,
+	/// and with the constructor when construction fails after the transfer.
 	/// </remarks>
 	public static LanguageServerFeatureProvider Create(
 		LanguageServerProfile profile,
@@ -216,11 +209,11 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The snapshot is <see cref="LanguageServerFeatureProviderCapabilities.None"/> while the provider is not available.
-	/// The read goes through <see cref="IsAvailable"/>, which takes the startup-state lock, rather than a cached availability snapshot:
-	/// the availability conjunction must observe the transient window in which the startup-succeeded flag is invalidated
-	/// before the provider-state transition runs, and a cache would widen that window by serving a stale advertisement. The client's negotiated
-	/// capabilities are one atomic read, so the flags of one snapshot never mix two connection generations.
+	/// The snapshot is <see cref="LanguageServerFeatureProviderCapabilities.None"/> while the provider
+	/// is not available. The read goes through <see cref="IsAvailable"/>, which takes the startup-state lock, rather than a cached snapshot,
+	/// because a cache would widen the window in which the startup-succeeded flag is invalidated before the provider-state transition
+	/// runs and serve a stale advertisement. The client's negotiated capabilities are one atomic read, so the flags of one snapshot never mix two
+	/// connection generations.
 	/// </remarks>
 	public LanguageServerFeatureProviderCapabilities Capabilities
 	{
@@ -289,19 +282,18 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// <inheritdoc/>
 	/// <remarks>
 	/// <para>
-	/// Each call acquires one open lease, so repeated opens of a document need as many <see cref="CloseDocument"/> calls, and the document
-	/// is tracked until its last open lease is closed. The current content is synchronized through the language-server document lifecycle.
-	/// An open whose synchronization would land while the connection is starting or a restart replay owns the tracked records is deferred:
-	/// the provider waits for that flow to settle and applies the open again, for a bounded number of attempts. When the startup ultimately fails,
-	/// the open stays unapplied like every other failed-startup operation. Compare <see cref="UpdateDocument"/> for the update behavior,
-	/// where a skipped change is re-established by the next operation that supplies document content. The call applies after every earlier call
-	/// on the same document, also while one of them waits for the connection to start, and it ends an update of the document that still waits.
+	/// Each call acquires one open lease,
+	/// so repeated opens need as many <see cref="CloseDocument"/> calls and the document stays tracked until its last open lease is closed;
+	/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderAuthoring.md#document-lease-semantics">document lease semantics</see>
+	/// own the ordering rules. An open whose synchronization would land while the connection is starting or a restart replay
+	/// owns the tracked records is deferred: the provider waits for that flow to settle and applies the open again, for a bounded number of attempts.
+	/// When startup ultimately fails, the open stays unapplied like every other failed-startup operation.
 	/// </para>
 	/// <para>
 	/// The provider remembers the version a host states for each recent text of a document. A rename or code action edit for a version the server
 	/// computed it for carries the host's version of that text as <see cref="TextDocumentEdit.Version"/>. A text that a request synchronized,
-	/// such as typing the host has not published yet, has no host version until an update states one for the same text, and an edit for it states
-	/// a version that no document text holds, so an applier that checks versions refuses it.
+	/// such as typing the host has not published yet, has no host version until an update states one for the same text, so an edit for it states
+	/// a version that no document text holds and an applier that checks versions refuses it.
 	/// </para>
 	/// </remarks>
 	public void OpenDocument(string documentId, string documentText, long? documentVersion = null)
@@ -323,16 +315,14 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// <inheritdoc/>
 	/// <remarks>
 	/// <para>
-	/// The change is coalesced with other pending updates for the document and synchronized as the next document change. An update for a document
-	/// that is not tracked yet creates an idle tracked record (the tracker mirrors an open) that is closed again once it is trimmed
-	/// or explicitly closed with <see cref="CloseDocument"/>, because an update acquires no open lease. An update after a close or a move
-	/// is serialized against the affected document and can reopen or update the resulting tracked document. The update applies after every earlier
-	/// call on the same document, also while one of them waits for the connection to start, and a later close or open of the document ends an update
-	/// that still waits.
+	/// The change is coalesced with other pending updates for the document and synchronized as the next document change.
+	/// An update for a document that is not tracked yet creates an idle tracked record that is closed again once it is trimmed or explicitly
+	/// closed with <see cref="CloseDocument"/>, because an update acquires no open lease. An update after a close or a move is serialized
+	/// against the affected document and can reopen or update the resulting tracked document.
 	/// </para>
 	/// <para>
 	/// While the connection is starting or a restart replay owns the tracked records, an update is skipped: the tracked content is not committed
-	/// and nothing is sent, so the change is re-established by the next operation that supplies document content (every request does).
+	/// and nothing is sent, so the next operation that supplies document content (every request does) re-establishes the change.
 	/// </para>
 	/// </remarks>
 	public void UpdateDocument(string documentId, string documentText, long? documentVersion = null)
@@ -354,15 +344,15 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// <inheritdoc/>
 	/// <remarks>
 	/// <para>
-	/// Each call releases one open lease. The server copy is closed when the last lease is released, including a close
-	/// that is deferred because a temporary request lease still uses the document; the deferred close is completed when that lease is released.
-	/// A call once the document is untracked is a no-op. The close applies after every earlier call on the same document, so it closes the document
-	/// an earlier open opened even while that open waits for the connection to start.
+	/// Each call releases one open lease. The server copy is closed when the last lease is released, or when the temporary request lease
+	/// that deferred the close is released. A call once the document is untracked is a no-op.
 	/// </para>
 	/// <para>
-	/// A close never starts the connection: the server copy is closed only while a session is ready. The startup-succeeded flag is deliberately
-	/// not consulted here, so a close that lands during a restart replay still closes a document the replay already reopened instead of leaving
-	/// a phantom server-open copy behind.
+	/// A close never starts the connection:
+	/// the server copy is closed only while a session is ready. The startup-succeeded flag is deliberately not consulted, so a close
+	/// that lands during a restart replay still closes a document the replay already reopened instead of leaving a phantom server-open copy behind.
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderAuthoring.md#document-lease-semantics">document lease semantics</see>
+	/// own the ordering rules.
 	/// </para>
 	/// </remarks>
 	public void CloseDocument(string documentId)
@@ -381,14 +371,10 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// <inheritdoc/>
 	/// <remarks>
 	/// <para>
-	/// The save takes its place among the calls on the document when the host makes it, so it reaches the server after every change
-	/// the host made before it, also while one of them waits for the connection to start. It sends <c>textDocument/didSave</c> only when the server
-	/// asked for it through the <c>save</c> option of <c>textDocumentSync</c>, with the tracked text when the option asks for the text,
-	/// and only for a document the server holds open: a save of an untracked document, of one that is not open on the server yet, or while no session
-	/// is ready sends nothing.
-	/// </para>
-	/// <para>
-	/// A save never starts the connection and does not refresh semantic tokens or diagnostics, because it changes no text.
+	/// The save reaches the server after every change the host made before it. It sends <c>textDocument/didSave</c> only when the server asked
+	/// for it through the <c>save</c> option of <c>textDocumentSync</c>, with the tracked text when the option asks for it, and only for a document
+	/// the server holds open. A save of an untracked document, of one not yet open on the server, or while no session
+	/// is ready sends nothing. A save never starts the connection and does not refresh semantic tokens or diagnostics, because it changes no text.
 	/// </para>
 	/// </remarks>
 	public void SaveDocument(string documentId)
@@ -408,16 +394,14 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// <remarks>
 	/// <para>
 	/// A case-only rename refers to the same document under this provider's path comparison (by default on Windows and macOS)
-	/// and is therefore a deliberate no-op. Because path identity is case-insensitive under that comparison, a directory rename that only changes
-	/// casing cannot be expressed through this member.
+	/// and is therefore a deliberate no-op, so a directory rename that only changes casing cannot be expressed through this member.
 	/// </para>
 	/// <para>
-	/// The rename is evaluated asynchronously, so its outcome is resolved against the tracked state its exclusive operation observes:
-	/// a rename whose source is not tracked, or whose destination is already tracked, is a no-op that leaves every pending
-	/// update in place. Only a completed rename cancels a stale update queued for the vacated old path; updates for the destination path stay queued
-	/// because they were requested after this call and carry newer content for the document's new identity. A completed rename keeps the open leases
-	/// and the supplied content, and it keeps cached results valid for unchanged content; a content change invalidates them. The rename applies
-	/// after every earlier call on either document, also while one of them waits for the connection to start.
+	/// The rename is evaluated asynchronously against the tracked state its exclusive operation observes: a rename whose source is not tracked,
+	/// or whose destination is already tracked, is a no-op that leaves every pending update in place. Only a completed rename cancels a stale update
+	/// queued for the vacated old path; updates for the destination path stay queued because they were requested after this call and carry newer
+	/// content for the document's new identity. A completed rename keeps the open leases and the supplied content, and it keeps cached results valid
+	/// for unchanged content; a content change invalidates them.
 	/// </para>
 	/// </remarks>
 	public void RenameDocument(string oldDocumentId, string newDocumentId, string documentText, long? documentVersion = null)
@@ -460,23 +444,14 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 
 	/// <summary>Creates the client of a provider that launches its server, or <see langword="null"/> when no executable is configured.</summary>
 	/// <param name="profile">The profile whose launch settings, capabilities and builders configure the client.</param>
-	/// <param name="workspaceRootDirectoryPaths">
-	/// The workspace roots, in caller order. They are normalized before any client exists, so an invalid list fails first; an empty list models
-	/// a folderless session.
-	/// </param>
+	/// <param name="workspaceRootDirectoryPaths">The workspace roots, normalized before any client exists, so an invalid list fails first.</param>
 	/// <param name="serverExecutablePath">The language server executable path. A blank path yields no client.</param>
 	/// <param name="hooks">The host hooks that the client's server-message hooks hand their messages to, or <see langword="null"/> for none.</param>
 	/// <param name="providerOptions">
-	/// The provider tunables, or <see langword="null"/> for the defaults; the roots are checked under their path comparison, so a duplicate fails
-	/// here as it would in the provider constructor.
+	/// The provider tunables, or <see langword="null"/> for the defaults; a duplicate root fails here under their path comparison.
 	/// </param>
-	/// <param name="logger">
-	/// The logger the client reports its connection and server-message diagnostics to, or <see langword="null"/> for none.
-	/// </param>
-	/// <returns>
-	/// The unstarted client with the specification it was built from, or <see langword="null"/> for both when <paramref name="serverExecutablePath"/>
-	/// is blank.
-	/// </returns>
+	/// <param name="logger">The logger for the client's connection and server-message diagnostics, or <see langword="null"/> for none.</param>
+	/// <returns>The unstarted client with its specification, or <see langword="null"/> for both when the executable path is blank.</returns>
 	/// <remarks>
 	/// The constructor calls this in its chained argument list, so the client exists before the constructor takes ownership of it.
 	/// </remarks>

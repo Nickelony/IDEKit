@@ -10,14 +10,11 @@ namespace Nickelony.CodeKit.Markdown;
 public static class MarkdownHighlightingResolver
 {
 	/// <summary>Resolves a code-block language to a highlighting definition.</summary>
-	/// <typeparam name="TDefinition">The engine's highlighting-definition type.</typeparam>
-	/// <param name="language">The language taken from the fence info string, or <see langword="null"/>.</param>
-	/// <param name="aliases">
-	/// The additional language aliases to consult last; the caller supplies a dictionary that already compares keys case-insensitively.
-	/// </param>
-	/// <param name="catalog">The engine-specific definition lookup.</param>
 	/// <returns>The resolved definition, or <see langword="null"/> when the language resolves to nothing.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="aliases"/> or <paramref name="catalog"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The aliases are consulted last, and the caller supplies a dictionary that already compares keys case-insensitively.
+	/// </remarks>
 	public static TDefinition? Resolve<TDefinition>(
 		string? language,
 		IReadOnlyDictionary<string, string> aliases,

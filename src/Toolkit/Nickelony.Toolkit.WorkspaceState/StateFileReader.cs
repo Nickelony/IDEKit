@@ -7,18 +7,11 @@ namespace Nickelony.Toolkit.WorkspaceState;
 internal static class StateFileReader
 {
 	/// <summary>Reads a state file, or its recovery file when the state file is missing and the recovery file exists.</summary>
-	/// <param name="filePath">The normalized path of the state file.</param>
-	/// <param name="cancellationToken">A token that can cancel the read.</param>
 	/// <remarks>
-	/// <para>
 	/// A recovery file exists only after a publish removed the state file and could not move the new content onto it, so it holds the newest content.
-	/// A read that finds the state file missing reads it instead, and a recovery file that cannot be read makes the read fail rather than report
-	/// the file as missing, so no caller builds on a state that omits the recovery file.
-	/// </para>
-	/// <para>
-	/// A writer may publish the state file and remove the recovery file between the two reads, so a read that finds both missing reads the state file
-	/// once more.
-	/// </para>
+	/// A recovery file that cannot be read makes the read fail rather than report the file as missing, so no caller builds on a state
+	/// that omits it. A writer may publish the state file and remove the recovery file between the two reads, so a read that finds both missing reads
+	/// the state file once more.
 	/// </remarks>
 	internal static async Task<StateFileRead> ReadAsync(string filePath, CancellationToken cancellationToken)
 	{

@@ -28,15 +28,19 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// Creates, shows, and closes the completion windows of a single text area with the default theme, so at most one window is tracked at a time.
 /// </summary>
 /// <remarks>
-/// Creating a new window closes the window created or tracked by an earlier call, and a window
-/// is tracked only while it is shown. The presenter is owned by the <see cref="CompletionPresenter"/> of its text area, which creates and shows
-/// windows through it, so every shown window went through the presenter's configuration pipeline (sizing, tooltip theme, window hook,
-/// and click selection) and the reported presentation state stays truthful. A host observes the tracked window through <see cref="IsWindowOpen"/>,
-/// learns about closures through <see cref="WindowClosed"/>, and can close the window with <see cref="Close"/>; window creation and showing
-/// are not part of the public surface. The presenter must be created and used on the thread that owns <see cref="TextArea"/>,
-/// because it creates and shows the editor's completion windows and subscribes to their events directly. It holds only the window
-/// it created or tracks plus the closed-handler subscription it installs; <see cref="Close"/> is safe to call, and the presenter remains usable
-/// before and after the window closes.
+/// <para>
+/// Creating a new window closes the window created or tracked by an earlier call, and a window is tracked only while it is shown.
+/// The presenter is owned by the <see cref="CompletionPresenter"/> of its text area, which creates and shows windows through it, so every shown
+/// window went through the presenter's configuration pipeline (sizing, tooltip theme, window hook, and click selection) and the reported presentation
+/// state stays truthful.
+/// </para>
+/// <para>
+/// A host observes the tracked window through <see cref="IsWindowOpen"/>, learns about closures through <see cref="WindowClosed"/>,
+/// and can close the window with <see cref="Close"/>. Window creation and showing are not part of the public surface.
+/// The presenter must be created and used on the thread that owns <see cref="TextArea"/>, because it creates and shows the editor's completion
+/// windows and subscribes to their events directly. It holds only the window it created or tracks plus the closed-handler subscription it installs.
+/// <see cref="Close"/> is safe to call, and the presenter remains usable before and after the window closes.
+/// </para>
 /// </remarks>
 public sealed class CompletionWindowPresenter
 {

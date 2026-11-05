@@ -12,22 +12,12 @@ public static class TextIncrementalEditCalculator
 	public static int MaxDiffLineCount => 100_000;
 
 	/// <summary>Computes the minimal edits that transform the old content into the new content, one per changed run of lines.</summary>
-	/// <param name="oldText">The old document content; <see langword="null"/> is treated as empty.</param>
-	/// <param name="newText">The updated document content; <see langword="null"/> is treated as empty.</param>
 	/// <returns>The edits in ascending order of their ranges in the old content, which never overlap; an empty list for equal contents.</returns>
 	/// <remarks>
-	/// <para>
-	/// The changed region is the whole lines around the range of <see cref="Compute"/>. A change inside one line is that single edit.
-	/// Otherwise a region with as many lines on both sides pairs its lines in order and gets one edit for each pair that differs,
-	/// which keeps the cost linear for the common change that rewrites lines in place, such as a conversion of the terminators or of the indentation.
-	/// A region with another number of lines is compared line by line without the terminators, and each run of lines that differs gets one edit,
-	/// or one edit per pair when both sides of the run have as many lines. Each edit is trimmed to the characters that differ. An editor that applies
-	/// the edits as one batch keeps every position outside them on its text, which one edit over the whole region cannot do.
-	/// </para>
-	/// <para>
-	/// The line comparison is the bounded search of <see cref="LineDiffer"/>, and a region of more than <see cref="MaxDiffLineCount"/> lines
-	/// on either side is not compared at all: it is the single range of <see cref="Compute"/>. A range never splits a CRLF or a surrogate pair.
-	/// </para>
+	/// A <see langword="null"/> content is treated as empty. A region of more than <see cref="MaxDiffLineCount"/>
+	/// lines on either side is not compared at all: the result is the single range of <see cref="Compute"/>.
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/TextGuide.md#text-edits">text guide</see> owns how a region pairs its lines
+	/// and trims each edit.
 	/// </remarks>
 	public static IReadOnlyList<TextIncrementalEdit> ComputeHunkEdits(string? oldText, string? newText)
 	{

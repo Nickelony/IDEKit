@@ -7,14 +7,9 @@ namespace Nickelony.CodeKit.Documents.Views.Tests;
 /// no other member.
 /// </summary>
 /// <remarks>
-/// <para>
-/// Without a post delegate, <see cref="Post"/> throws, which the coordinator treats as a rejected post.
-/// </para>
-/// <para>
-/// It stays apart from <c>FakePumpedDispatcher</c>, which completes every call through its own queue. The coordinator tests need to choose
-/// when an invocation completes, whether it faults or never returns, and whether a post is rejected, and every other member throws so that a test
-/// proves the coordinator reaches nothing else.
-/// </para>
+/// Without a post delegate, <see cref="Post"/> throws, which the coordinator treats as a rejected post. It stays apart
+/// from <c>FakePumpedDispatcher</c> because the coordinator tests need to choose when an invocation completes, whether it faults or never returns,
+/// and whether a post is rejected. Every other member throws, so a test proves the coordinator reaches nothing else.
 /// </remarks>
 internal sealed class ScriptedUiDispatcher(Func<Action, Task> invokeAsync, Action<Action>? post = null) : IUiDispatcher
 {

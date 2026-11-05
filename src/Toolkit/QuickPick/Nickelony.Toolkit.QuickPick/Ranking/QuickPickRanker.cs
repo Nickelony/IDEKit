@@ -5,10 +5,9 @@ namespace Nickelony.Toolkit.QuickPick;
 /// <summary>Turns the items a provider returned into the rows of the list: it filters, ranks, groups and highlights them.</summary>
 /// <remarks>
 /// <para>
-/// The filter mode of the provider decides the filter and the order. A query keeps the items it matches and puts the highest score first.
-/// Equal scores order by recency, then as VS Code's scorer orders them: the more compact match of the label, the shorter label, a match in the label
-/// over one in the description, the shorter distance of the match, the shorter text, the label in alphabetical order, and last the order
-/// the provider returned. An empty query keeps the order of the provider, except that a provider with a recent group lists its recently
+/// The filter mode of the provider decides the filter and the order. A query keeps the items it matches and puts the highest score first;
+/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#filtering-and-ranking">guide</see>
+/// lists the order of equal scores. An empty query keeps the order of the provider, except that a provider with a recent group lists its recently
 /// accepted items first, in the order of use, under that group. A group is listed by its order, and groups of equal order by the position
 /// of their first item.
 /// </para>

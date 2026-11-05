@@ -6,9 +6,9 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <summary>Mirrors the documents that have an attached view to a synchronization target, such as a language server.</summary>
 /// <remarks>
 /// <para>
-/// A document opens on the target when its first view attaches, updates on each change of its text, renames when its id changes,
-/// saves when a commit writes its text to the file, and closes when its last view detaches or a delete or a stop closes it, so the target
-/// holds one copy however many views show the document. A rename from an included id to an excluded one closes the document,
+/// A document opens on the target when its first view attaches, updates on each change of its text, renames when its id changes, saves when a commit
+/// writes its text to the file, and closes when its last view detaches or a delete or a stop closes it. The target therefore holds
+/// one copy however many views show the document. A rename from an included id to an excluded one closes the document,
 /// and the reverse opens it. Each open, update and rename passes the store version of the text, so an edit the target answers with names the version
 /// <see cref="WorkspaceEditApplier"/> compares.
 /// </para>

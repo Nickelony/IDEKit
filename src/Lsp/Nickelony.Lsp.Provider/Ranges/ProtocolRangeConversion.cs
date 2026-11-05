@@ -41,24 +41,20 @@ internal static class ProtocolRangeConversion
 	}
 
 	/// <summary>Converts a protocol range payload into a zero-based offset range against the document that a line map describes.</summary>
-	/// <param name="rangePayload">The protocol range payload to convert.</param>
-	/// <param name="lineMap">The line map of the document text the range addresses.</param>
-	/// <param name="offsetRange">Receives the converted range.</param>
 	/// <returns>
 	/// <see langword="true"/> when the range has non-negative coordinates and its end does not precede its start, both on the raw coordinates
 	/// and after the line map clamps them; otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <remarks>
 	/// <para>
-	/// This is the rule of a range that only selects or highlights text, such as a hover range or an outline range: a malformed range is rejected
+	/// This is the rule of a range that only selects or highlights text, such as a hover range or an outline range. A malformed range is rejected
 	/// on its raw coordinates, and a stale one is clamped to the document, a line past the last line to the last line and a character past the end
 	/// of a line to the line end. A character is one UTF-16 code unit, as a .NET string index is, so no encoding conversion applies.
 	/// </para>
 	/// <para>
-	/// Two other rules differ on purpose. A completion edit drops a range whose line lies beyond the document
-	/// instead of clamping it, because the edit commits text and a clamped target would insert it at the wrong place. A diagnostic clamps
-	/// a negative coordinate to zero and anchors an inverted range at its start instead of rejecting it, because a stale or malformed diagnostic
-	/// must still be shown.
+	/// A completion edit and a diagnostic follow other rules on purpose,
+	/// which the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/LanguageServerInternals.md#response-mapping">response mapping</see>
+	/// section of the internals guide describes.
 	/// </para>
 	/// </remarks>
 	internal static bool TryGetOffsetRange(RangePayload? rangePayload, TextLineMap lineMap, out TextRange offsetRange)

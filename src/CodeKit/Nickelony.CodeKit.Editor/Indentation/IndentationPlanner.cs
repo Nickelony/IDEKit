@@ -5,14 +5,10 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 
 /// <summary>Plans the edits that convert the leading whitespace of every line of a snapshot between spaces and tabs.</summary>
 /// <remarks>
-/// <para>
-/// Each plan holds one edit per line whose leading whitespace changes, and an edit replaces that whitespace and nothing else, so the content
-/// and the line terminator of a line never change. The plans apply the rules of <see cref="WhitespaceOperations"/> to a snapshot
-/// without copying its text, so a binding applies them to an editor document as one batch.
-/// </para>
-/// <para>
-/// A size above <see cref="IndentationOperations.MaxSize"/> is rejected. A plan for a snapshot that needs no change is empty.
-/// </para>
+/// Each plan holds one edit per line whose leading whitespace changes,
+/// and an edit replaces that whitespace and nothing else, so the content and the line terminator of a line never change. The plans apply the rules
+/// of <see cref="WhitespaceOperations"/> to a snapshot without copying its text, so a binding applies them to an editor document as one batch.
+/// A size above <see cref="IndentationOperations.MaxSize"/> is rejected, and a plan for a snapshot that needs no change is empty.
 /// </remarks>
 public static class IndentationPlanner
 {
@@ -51,9 +47,6 @@ public static class IndentationPlanner
 	}
 
 	/// <summary>Plans the change of the number of spaces of one indentation level.</summary>
-	/// <param name="snapshot">The text to plan against.</param>
-	/// <param name="currentSize">The number of spaces of one level in <paramref name="snapshot"/>.</param>
-	/// <param name="newSize">The number of spaces of one level after the edits.</param>
 	/// <returns>One edit per line whose space indentation changes, in line order.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">

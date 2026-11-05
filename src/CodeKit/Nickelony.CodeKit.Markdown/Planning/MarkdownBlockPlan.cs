@@ -4,14 +4,10 @@ namespace Nickelony.CodeKit.Markdown.Planning;
 
 /// <summary>A block node of a Markdown render plan, with every layout decision already made.</summary>
 /// <remarks>
-/// <para>
-/// <see cref="MarkdownRenderPlanner"/> builds the tree from the content model, and an emitter creates one toolkit element per node. A tree holds
-/// only the blocks the emitters render, so an emitter has no unknown case to skip.
-/// </para>
-/// <para>
-/// A node carries its own margin before any suppression. The emitter creates the element, then removes the element's vertical margin
-/// when <see cref="SuppressVerticalSpacing"/> is set, because the toolkits attach the spacing of a hosted child differently.
-/// </para>
+/// <see cref="MarkdownRenderPlanner"/> builds the tree from the content model, and an emitter creates one toolkit element per node.
+/// A tree holds only the blocks the emitters render, so an emitter has no unknown case to skip. A node carries its own margin before any suppression:
+/// the emitter creates the element, then removes the element's vertical margin when <see cref="SuppressVerticalSpacing"/> is set,
+/// because the toolkits attach the spacing of a hosted child differently.
 /// </remarks>
 public abstract record MarkdownBlockPlan
 {
@@ -70,18 +66,12 @@ public sealed record MarkdownQuotePlan(
 ) : MarkdownBlockPlan;
 
 /// <summary>An ordered or bulleted list.</summary>
-/// <param name="Margin">The margin around the list, whose left edge indents the items.</param>
-/// <param name="IsOrdered">Whether the markers are numbers rather than bullets.</param>
-/// <param name="StartIndex">The number of the first item of an ordered list.</param>
-/// <param name="HasMarkers">
-/// Whether the items show a marker. A bulleted list whose every item starts with a task checkbox has none, because the checkbox is the marker.
-/// </param>
-/// <param name="MarkerGap">The gap between a drawn marker and its item content.</param>
-/// <param name="Items">The list's items.</param>
 /// <remarks>
-/// A toolkit that flows markers natively reads <see cref="IsOrdered"/>, <see cref="StartIndex"/> and <see cref="HasMarkers"/>, and one that draws
-/// a marker beside the content reads <see cref="MarkdownListItemPlan.Marker"/> and <see cref="MarkerGap"/>. Both derive from the same list,
-/// so the numbering cannot diverge.
+/// The left edge of <c>Margin</c> indents the items. <c>HasMarkers</c> is <see langword="false"/>
+/// for a bulleted list whose every item starts with a task checkbox, because the checkbox is the marker. A toolkit that flows markers
+/// natively reads <see cref="IsOrdered"/>, <see cref="StartIndex"/> and <see cref="HasMarkers"/>, and one that draws a marker beside the content
+/// reads <see cref="MarkdownListItemPlan.Marker"/> and <see cref="MarkerGap"/>, the gap between a drawn marker and its item content.
+/// Both derive from the same list, so the numbering cannot diverge.
 /// </remarks>
 public sealed record MarkdownListPlan(
 	MarkdownThickness Margin,

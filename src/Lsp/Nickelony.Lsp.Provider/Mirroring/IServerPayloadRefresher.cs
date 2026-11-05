@@ -8,7 +8,6 @@ namespace Nickelony.Lsp.Provider;
 internal interface IServerPayloadRefresher
 {
 	/// <summary>Starts a refresh of the payload for a document the server now holds in its current state.</summary>
-	/// <param name="document">The synchronized tracked document snapshot.</param>
 	/// <remarks>
 	/// The refresh runs detached from the document-sync pipeline: a stalled round trip must not delay the next change notification or the replay
 	/// of the remaining documents after a restart. It starts through <see cref="DocumentOperationScheduler.RunDetachedFromActiveContext"/>

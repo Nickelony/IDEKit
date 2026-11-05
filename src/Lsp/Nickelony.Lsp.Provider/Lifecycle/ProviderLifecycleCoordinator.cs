@@ -105,7 +105,6 @@ internal sealed class ProviderLifecycleCoordinator
 	/// <summary>
 	/// Ensures the language-server connection is running and that tracked documents and workspace watching are restored after reconnects.
 	/// </summary>
-	/// <param name="cancellationToken">A token that can cancel the startup, unless a restart shields it.</param>
 	/// <returns><see langword="true"/> when the connection is ready; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
 	/// Run this outside a document lane: a restart replays tracked documents by queueing per-document scheduler operations, and queueing scheduler
@@ -113,7 +112,7 @@ internal sealed class ProviderLifecycleCoordinator
 	/// Document operations observe the connection readiness snapshot instead of starting the connection themselves. A caller writes provider
 	/// state only for an attempt it owns, which begins once the caller holds the startup lock and finds no completed start to join. A caller canceled
 	/// earlier writes nothing, so a start that completed while it waited stays ready. A canceled owner marks the provider unavailable
-	/// unless its own start had already completed.
+	/// unless its own start had already completed. A restart shields the startup from the cancellation of the token.
 	/// </remarks>
 	internal async Task<bool> EnsureConnectionStartedAsync(CancellationToken cancellationToken)
 	{
@@ -251,7 +250,6 @@ internal sealed class ProviderLifecycleCoordinator
 	}
 
 	/// <summary>Records a document locally while the client is down, unless a start or a pending replay owns the tracked records.</summary>
-	/// <param name="commit">The local commit to run.</param>
 	/// <returns>
 	/// <see langword="true"/> when the commit ran; otherwise, <see langword="false"/> because a start holds the startup lock, the client is ready,
 	/// the provider is starting, failed or closed, or a replay is pending.
@@ -617,9 +615,9 @@ internal sealed class ProviderLifecycleCoordinator
 	/// <summary>
 	/// Records one failed startup attempt: increments the consecutive-failure counter, transitions the provider state, and reports the failure.
 	/// </summary>
-	/// <param name="exception">The unexpected startup exception, or <see langword="null"/> for a start that the client reported as not ready.</param>
 	/// <remarks>
-	/// A failed tracked-document replay is recorded
+	/// The exception is the unexpected startup exception,
+	/// or <see langword="null"/> for a start that the client reported as not ready. A failed tracked-document replay is recorded
 	/// here as well, so a start that succeeds but cannot reopen the documents the replay still owes reaches the latch instead of reporting ready.
 	/// Once the counter reaches <see cref="LanguageServerFeatureProviderOptions.HardStartupFailureThreshold"/>, the provider enters
 	/// <see cref="LanguageServerFeatureProviderState.Failed"/> and stops attempting to start until it is recreated.

@@ -32,10 +32,10 @@ namespace Nickelony.CodeKit.TextMate.Wpf;
 /// has not tokenized yet render with the base style until the model's background tokenizer completes them.
 /// </para>
 /// <para>
-/// Token-change notifications can arrive from the model's tokenizer thread. The transformer coalesces them into a single queued redraw scoped
-/// to the changed line range and redraws through the text view's dispatcher. Add and remove the transformer on the UI thread that owns the view,
-/// because mutating <see cref="TextView.LineTransformers"/> requires it. A redraw is skipped when the transformer has been disposed
-/// or when the view's dispatcher has already shut down.
+/// Token-change notifications can arrive from the model's tokenizer thread. The transformer coalesces them into a single
+/// queued redraw scoped to the changed line range through the text view's dispatcher, and skips the redraw when it is disposed or the dispatcher
+/// has shut down. Add and remove the transformer on the UI thread that owns the view, because mutating <see cref="TextView.LineTransformers"/>
+/// requires it.
 /// </para>
 /// <para>
 /// Coloring follows the model's background pass in document order; a region scrolled into view can stay with the base style
@@ -93,19 +93,18 @@ internal sealed class TextMateColorizer : DocumentColorizingTransformer, IDispos
 
 	/// <summary>
 	/// Initializes a new instance of the <see cref="TextMateColorizer"/> class with an explicit redraw dispatch, so the coalescing behavior
-	/// can be driven and observed without the text view's own redraw entry point (<see cref="TextView.Redraw()"/> is not virtual).
+	/// can be driven without the text view's own redraw entry point, which <see cref="TextView.Redraw()"/> does not make virtual.
 	/// </summary>
 	/// <param name="textView">The text view to redraw when tokens change.</param>
 	/// <param name="model">The TextMate model providing per-line tokens.</param>
 	/// <param name="styleResolver">The resolver translating token scopes into visual styles.</param>
 	/// <param name="queueRedraw">
-	/// Queues a redraw action and returns the queued dispatcher operation, or <see langword="null"/> when the queue
-	/// cannot report one. A <see langword="null"/> return means the redraw cannot be tracked, so the coalescing gate is reopened immediately
-	/// instead of waiting for the action to run.
+	/// Queues a redraw action and returns the queued dispatcher operation. A <see langword="null"/> return means the redraw cannot be tracked,
+	/// so the coalescing gate is reopened immediately instead of waiting for the action to run.
 	/// </param>
 	/// <param name="redrawRange">
-	/// Redraws an inclusive range of document line indexes on the text view. The default implementation redraws the whole view when the view
-	/// has no document, and otherwise requests no redraw for a range that covers no lines of the document once clamped to it.
+	/// Redraws an inclusive range of document line indexes on the text view. The default redraws the whole view when it has no document,
+	/// and requests no redraw for a range that covers no lines of the document once clamped to it.
 	/// </param>
 	internal TextMateColorizer(
 		TextView textView,

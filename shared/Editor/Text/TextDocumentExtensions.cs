@@ -31,7 +31,6 @@ public static class TextDocumentExtensions
 	/// <summary>Returns the supplied line when it is a live line of this document; otherwise, throws.</summary>
 	/// <param name="document">The document the line must belong to.</param>
 	/// <param name="line">The line handle to resolve.</param>
-	/// <returns>The supplied line, which belongs to this document.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="document"/> or <paramref name="line"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="line"/> was deleted, or it belongs to another document.</exception>
 	/// <remarks>

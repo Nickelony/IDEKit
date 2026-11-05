@@ -13,26 +13,17 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <param name="StoreResult">The store outcome the open path reached; <see langword="null"/> when no store call happened.</param>
 /// <remarks>
 /// <para>
-/// <see cref="Snapshot"/> is present when a document was loaded and when an already-registered view made the open a no-op
-/// (the snapshot of the document the view is attached to, or <see langword="null"/> when that document is not tracked). It is <see langword="null"/>
-/// in every other case:
+/// <see cref="Snapshot"/> is <see langword="null"/> when no document was loaded: the path is invalid, missing or a directory,
+/// or the load failed or was canceled. It is also <see langword="null"/> when the view was unavailable or its id was already claimed before the load,
+/// and when an unexpected exception interrupted the open or attach or the store stopped tracking the document before the view attached
+/// (both reported as <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/>). A no-op open of an already-registered view carries the snapshot
+/// of the document the view is attached to, or <see langword="null"/> when that document is not tracked.
 /// </para>
-/// <list type="bullet">
-/// <item><description>The path is invalid, missing, or a directory, or the load failed or was canceled.</description></item>
-/// <item><description>The view was unavailable for attachment, or its id was already claimed before the load.</description></item>
-/// <item>
-/// <description>
-/// An unexpected exception interrupted the open or attach, or the store stopped tracking the document before the view attached
-/// (both reported as <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/>).
-/// </description>
-/// </item>
-/// </list>
 /// <para>
-/// <see cref="StoreResult"/> carries the full store outcome when the open path reached the store, so a host
-/// can distinguish a fresh load from a document that was already open and merely received the view; it is <see langword="null"/> when the view
-/// validation answered first. <see cref="Outcome"/> uses the coordinator vocabulary and can differ from the store outcome for the same operation:
-/// a view attached to an already-open document reports <see cref="DocumentViewCoordinatorOpenOutcome.Opened"/> while the store
-/// reported <see cref="DocumentOpenOutcome.AlreadyOpen"/>.
+/// <see cref="StoreResult"/> lets a host tell a fresh load from a document that was already open and merely
+/// received the view, and it is <see langword="null"/> when the view validation answered first. <see cref="Outcome"/> uses the coordinator vocabulary
+/// and can differ from the store outcome: a view attached to an already-open document reports <see cref="DocumentViewCoordinatorOpenOutcome.Opened"/>
+/// while the store reported <see cref="DocumentOpenOutcome.AlreadyOpen"/>.
 /// </para>
 /// </remarks>
 public sealed record DocumentViewCoordinatorOpenResult(

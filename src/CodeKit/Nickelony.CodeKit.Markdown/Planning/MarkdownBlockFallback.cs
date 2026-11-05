@@ -11,11 +11,6 @@ namespace Nickelony.CodeKit.Markdown.Planning;
 public static class MarkdownBlockFallback
 {
 	/// <summary>Emits a block plan, or a plain-text paragraph of the block's source when emitting the block fails.</summary>
-	/// <typeparam name="TElement">The type of the element the emitter produces for a block.</typeparam>
-	/// <param name="plan">The plan of the block to emit.</param>
-	/// <param name="theme">The theme that supplies the spacing of the fallback paragraph.</param>
-	/// <param name="options">The rendering options that carry the logger.</param>
-	/// <param name="emit">Emits one block plan into a toolkit element, including the elements of the blocks it holds.</param>
 	/// <returns>The emitted element, or the element of a paragraph that shows <see cref="MarkdownBlockPlan.SourceText"/> line by line.</returns>
 	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
 	/// <remarks>

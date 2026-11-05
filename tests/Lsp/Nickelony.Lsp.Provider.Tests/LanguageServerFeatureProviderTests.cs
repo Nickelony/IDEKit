@@ -276,7 +276,7 @@ public sealed class LanguageServerFeatureProviderTests
 		var failures = new ConcurrentQueue<Exception>();
 
 		// The entry points return before their work reaches the scheduler, and one that ensures the connection first can be overtaken by a later
-		// one: a close that arrives before the open leaves the document open, an update that arrives after the close reopens it, and a hover that
+		// one. A close that arrives before the open leaves the document open, an update that arrives after the close reopens it, and a hover that
 		// arrives before the update sends the change in its place. A worker therefore waits for the server to receive each step of a document
 		// before it issues the next, so what is under test is the concurrency across documents.
 		async Task WaitForSendAsync(string method, string filePath)

@@ -447,11 +447,6 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	/// <summary>Opens a real stdio connection and holds it open until the client cancels the attempt.</summary>
-	/// <param name="stdioTransport">The transport that spawns the process.</param>
-	/// <param name="request">The connect request for the connection attempt.</param>
-	/// <param name="processStarted">Signaled once the process was spawned.</param>
-	/// <param name="recordProcessId">Records the spawned process id for the assertions.</param>
-	/// <param name="cancellationToken">The token whose cancellation ends the hold.</param>
 	/// <returns>The connection, which the hold returns only if it ends without a cancellation; a canceled token throws instead.</returns>
 	/// <remarks>
 	/// A transport owns everything it created until it returns the connection, so a canceled attempt terminates the process it spawned
@@ -943,7 +938,7 @@ public sealed partial class LanguageServerClientTests
 	public async Task EnsureStartedAsync_InterleavedWithDisposeAsync_DoesNotLeaveReadyClientReachable()
 	{
 		// Repeat to cover interleavings between startup and dispose. The connection is a stream stub with no child process, so the teardown
-		// spends nothing of the disposal budget: a real process would spend most of it waiting for an exit that never comes after the
+		// spends nothing of the disposal budget. A real process would spend most of it waiting for an exit that never comes after the
 		// shutdown request, and a loaded machine would exhaust it and skip the disposal of the startup gate. The 5 s wait is an upper bound
 		// that only fails red when startup never activates.
 		for (int i = 0; i < 10; i++)

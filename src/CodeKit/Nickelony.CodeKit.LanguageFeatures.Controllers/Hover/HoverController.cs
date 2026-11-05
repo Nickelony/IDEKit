@@ -11,29 +11,31 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
 /// <summary>Coordinates hover requests, request invalidation, and hover-versus-diagnostic popup display.</summary>
 /// <remarks>
 /// <para>
-/// The controller asks its <see cref="IHoverPointerSource"/> for the document offset under the pointer.
-/// A completed result is displayed only when the request is still current, the source still reports the same request offset, and the optional
-/// host context version is unchanged. A hover request that arrives while the source reports no offset, for example after the pointer left the editor
-/// with no move since, has no hover target, so the evaluation requests nothing and asks the host to hide its popup.
+/// The controller asks its <see cref="IHoverPointerSource"/> for the document offset under the pointer. A completed result is displayed
+/// only when the request is still current, the source still reports the same request offset, and the optional host context version is unchanged.
+/// A request while the source reports no offset, for example after the pointer left the editor with no move since, has no hover target,
+/// so the evaluation requests nothing and asks the host to hide its popup.
 /// </para>
 /// <para>
-/// Failures inside a hover evaluation are contained rather than propagated to the caller: the failure is logged and, when a valid
-/// hovered offset was resolved before the failure, the display decision falls back to a diagnostic popup when one is available (and to a hide
-/// request when none is). Failures that occur before a valid hovered offset exists - for example while resolving the offset under the pointer -
-/// are only logged, because there is no display target to apply an evaluation to. Because the containment wraps the whole evaluation, it also covers
-/// exceptions thrown by the host popup callback.
+/// Failures inside a hover evaluation are contained and logged rather than propagated to the caller. When a valid
+/// hovered offset was resolved before the failure, the display decision falls back to a diagnostic popup when one is available, and to a hide
+/// request when none is. A failure before a valid hovered offset exists, such as one while resolving the offset under the pointer, is only logged,
+/// because there is no display target. The containment wraps the whole evaluation, so it also covers exceptions thrown by the host popup callback.
 /// </para>
 /// <para>
-/// A provider failure shows its fallback under the same conditions as a completed result.
-/// A superseded request that faults after a newer evaluation already published its decision leaves that newer state untouched, and so does a failure
-/// that arrives after the pointer left or the host context changed. The controller does not debounce hover requests: hover-intent policy,
+/// A provider failure shows its fallback under the same conditions as a completed result. A superseded request that faults after a newer
+/// evaluation already published its decision leaves that newer state untouched, and so does a failure that arrives after the pointer left or the host
+/// context changed.
+/// </para>
+/// <para>
+/// The controller does not debounce hover requests: hover-intent policy,
 /// such as an initial delay, belongs to whoever calls <see cref="RequestAsync"/>, which in the editor bindings is the pointer source
 /// once the pointer rests. <include file="../../../../shared/docs/ThreadAffinity.xml" path="doc/members/member[@name='ThreadAffinity.Remarks']/*"/>
 /// </para>
 /// <para>
-/// The dispatched publication steps compare a generation that every new request, supersession, cancellation, and invalidation advances,
-/// and they check that the controller is not disposed, so a result or a fallback that one of them made stale is never displayed,
-/// whichever thread the provider continuation ran on.
+/// The dispatched publication steps compare a generation that every new request, supersession, cancellation, and invalidation advances.
+/// They also check that the controller is not disposed, so a stale result or fallback is never displayed, whichever thread the provider continuation
+/// ran on.
 /// </para>
 /// <para>
 /// The controller exposes no readable presentation state: the host owns the hover popup and receives every display decision through the single
@@ -71,8 +73,8 @@ public sealed partial class HoverController : IDisposable
 	private bool _isOffsetMismatchWarningLogged;
 
 	/// <param name="pointerSource">
-	/// The source of the document offset under the pointer. The controller owns it from the moment this constructor returns and disposes
-	/// it in <see cref="Dispose"/>; when the constructor throws, the caller still owns the source.
+	/// The source of the document offset under the pointer, which the controller owns once this constructor returns
+	/// and disposes in <see cref="Dispose"/>; when the constructor throws, the caller still owns it.
 	/// </param>
 	/// <param name="provider">
 	/// The provider that supplies the hover content for a request, or <see langword="null"/> for a controller that shows the diagnostic
@@ -121,10 +123,7 @@ public sealed partial class HoverController : IDisposable
 	/// Requests hover presentation content for the document offset under the pointer, showing hover or diagnostic content when appropriate,
 	/// or asking the host to hide its hover popup when the evaluation has nothing to show.
 	/// </summary>
-	/// <returns>
-	/// A task that completes after the hover evaluation concluded. Failures are contained: the evaluation is logged (and falls back to the diagnostic
-	/// popup when one was resolved before the failure) instead of faulting the task.
-	/// </returns>
+	/// <returns>A task that completes after the evaluation concluded; a contained failure is logged instead of faulting it.</returns>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread; the returned task faults.</exception>
 	public async Task RequestAsync()
 	{
@@ -316,9 +315,9 @@ public sealed partial class HoverController : IDisposable
 	/// </param>
 	/// <returns><see langword="true"/> when the outcome may be displayed; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
-	/// The outcome is rejected when the controller is disposed, when a newer request, a supersession, a cancellation, or an invalidation
-	/// made the request stale, when the host context version changed since the request started, when the pointer resolves to no offset,
-	/// or when the pointer now maps to a different request offset than the one the request carries.
+	/// The outcome is rejected when the controller is disposed or a newer request, a supersession, a cancellation, or an invalidation
+	/// made the request stale. It is also rejected when the host context version changed since the request started, when the pointer resolves
+	/// to no offset, or when the pointer now maps to a different request offset than the one the request carries.
 	/// </remarks>
 	private bool TryResolveDisplayState(
 		(HoverDecision Decision, int ContextVersion, int Generation) state,

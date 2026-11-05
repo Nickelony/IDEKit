@@ -1,18 +1,18 @@
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Serializes per-document operations, coalesces pending latest-only updates, runs exclusive operations that temporarily take ownership
-/// of one or two document paths, and keeps the order of the calls that wait for the connection before they join a lane.
+/// Serializes per-document operations, coalesces pending latest-only updates, runs exclusive operations on one or two document paths,
+/// and keeps the order of the calls that wait for the connection before they join a lane.
 /// </summary>
 /// <remarks>
 /// The scheduler queues each operation on the lanes of an <see cref="OperationLaneTracker"/>, keeps the registrations of the latest-only
 /// updates in a <see cref="LatestUpdateTracker"/>, keeps the places of the waiting calls in a <see cref="CallOrderTracker"/>, and rejects flow-local
-/// re-entrancy through an <see cref="OperationReentrancyGate"/>, so a queued delegate cannot deadlock against itself. The three trackers share
+/// re-entrancy through an <see cref="OperationReentrancyGate"/>, so a queued delegate cannot deadlock against itself. The trackers share
 /// the scheduler's lock.
 /// </remarks>
 internal sealed class DocumentOperationScheduler
 {
-	// The lanes, the latest-update registrations and the call reservations are guarded by _syncRoot, which the three trackers share.
+	// The lanes, the latest-update registrations and the call reservations are guarded by _syncRoot, which the trackers share.
 	private readonly object _syncRoot = new();
 
 	private readonly LocalPathComparisonPolicy _pathComparison;
@@ -39,7 +39,6 @@ internal sealed class DocumentOperationScheduler
 	internal int ReservedCallPathCount => _callOrder.ReservedPathCount;
 
 	/// <summary>Reserves the next place among the calls on a document path, in the order the host made them.</summary>
-	/// <param name="filePath">The document path the call affects.</param>
 	/// <returns>The reservation, which the call completes on every exit path.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="filePath"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
@@ -58,8 +57,6 @@ internal sealed class DocumentOperationScheduler
 	}
 
 	/// <summary>Reserves the next place among the calls on two document paths, in the order the host made them.</summary>
-	/// <param name="firstFilePath">The first document path the call affects.</param>
-	/// <param name="secondFilePath">The second document path the call affects.</param>
 	/// <returns>The reservation, which waits behind the calls on both paths and holds both until it completes.</returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="firstFilePath"/> or <paramref name="secondFilePath"/> is <see langword="null"/>.
@@ -77,15 +74,11 @@ internal sealed class DocumentOperationScheduler
 	}
 
 	/// <summary>Registers one operation node on the lanes the operation joins and returns the caller-facing task.</summary>
-	/// <typeparam name="TResult">The operation result type.</typeparam>
-	/// <param name="normalizedFilePaths">The distinct normalized document paths whose lanes the node joins, in a deterministic order.</param>
-	/// <param name="joinsExclusiveLane">Whether the node also joins the lane that every exclusive operation shares.</param>
-	/// <param name="operation">The operation to run.</param>
-	/// <param name="cancellationToken">A token that can cancel the queued operation.</param>
-	/// <returns>A task that completes with the queued operation result.</returns>
 	/// <remarks>
-	/// The node waits for the tails the lanes held at registration time and then becomes their new tail, so later work on those lanes observes
-	/// it as its predecessor. The node only starts once this call released <see cref="_syncRoot"/>.
+	/// The node joins the lane of each path in <paramref name="normalizedFilePaths"/>, which are distinct and in a deterministic order, and the lane
+	/// every exclusive operation shares when <paramref name="joinsExclusiveLane"/> is set. It waits for the tails the lanes held at registration
+	/// time and then becomes their new tail, so later work on those lanes observes it as its predecessor. The node only starts once this call
+	/// released <see cref="_syncRoot"/>.
 	/// </remarks>
 	private Task<TResult> EnqueueOperationAsync<TResult>(
 		string[] normalizedFilePaths,
@@ -129,8 +122,6 @@ internal sealed class DocumentOperationScheduler
 	}
 
 	/// <summary>Awaits a queued operation while suppressing its failure so later operations can continue.</summary>
-	/// <param name="queuedOperation">The operation scheduled ahead of this one.</param>
-	/// <returns>A task that completes after the queued operation settles.</returns>
 	private static async Task WaitForOperationAsync(Task queuedOperation)
 	{
 		try
@@ -145,10 +136,10 @@ internal sealed class DocumentOperationScheduler
 		}
 	}
 
-	/// <summary>Waits until the enqueuing call released the scheduler lock and the predecessor operations settled.</summary>
-	/// <param name="startGate">Completes when the enqueuing call released the scheduler lock; the delegate starts only afterwards.</param>
-	/// <param name="predecessors">The operations that must settle first; their failures are suppressed so later operations can continue.</param>
-	/// <returns>A task that completes when the node may run.</returns>
+	/// <summary>
+	/// Waits until the enqueuing call released the scheduler lock and the predecessor operations settled, suppressing their failures so later
+	/// operations can continue.
+	/// </summary>
 	private static async Task WaitForPredecessorsAsync(Task startGate, Task[] predecessors)
 	{
 		// The enqueuing call completes the gate only after it released the scheduler lock, so the delegate never
@@ -159,27 +150,10 @@ internal sealed class DocumentOperationScheduler
 			await WaitForOperationAsync(predecessors[i]).ConfigureAwait(false);
 	}
 
-	/// <summary>
-	/// Runs one action with the flow-local active-operation context detached, so work the action starts is not treated as nested scheduler work.
-	/// </summary>
-	/// <param name="action">The action that synchronously starts the detached work.</param>
-	/// <remarks>
-	/// Only the synchronous start of <paramref name="action"/> runs inside the detached scope (that is where an async state machine or a queued
-	/// <see cref="Task.Run(Action)"/> captures its context), so work the action starts observes no active-operation scope. The originating delegate
-	/// must not await the detached work.
-	/// </remarks>
+	/// <inheritdoc cref="OperationReentrancyGate.RunDetached"/>
 	internal void RunDetachedFromActiveContext(Action action) => _reentrancy.RunDetached(action);
 
 	/// <summary>Runs a queued operation after the predecessor operations settled and reports the result to the caller's completion source.</summary>
-	/// <typeparam name="TResult">The operation result type.</typeparam>
-	/// <param name="node">The lane node whose start gate the enqueuing call releases.</param>
-	/// <param name="predecessors">The operations that must settle before the delegate may run.</param>
-	/// <param name="activeContext">The active-operation context published while the delegate executes.</param>
-	/// <param name="operation">The queued operation to execute.</param>
-	/// <param name="completionSource">The completion source exposed to the caller.</param>
-	/// <param name="cancellationToken">A token that can cancel the queued operation.</param>
-	/// <param name="onCompleted">An optional action that runs after the queued operation settled.</param>
-	/// <returns>A task representing the scheduled lane node.</returns>
 	private async Task RunOperationNodeAsync<TResult>(
 		OperationLaneTracker.LaneNode node,
 		Task[] predecessors,
@@ -217,11 +191,6 @@ internal sealed class DocumentOperationScheduler
 	}
 
 	/// <summary>Enqueues an operation behind the current lane for the specified document path.</summary>
-	/// <typeparam name="TResult">The operation result type.</typeparam>
-	/// <param name="filePath">The document path whose lane should receive the operation.</param>
-	/// <param name="operation">The operation to enqueue.</param>
-	/// <param name="cancellationToken">A token that can cancel the queued operation.</param>
-	/// <returns>A task that completes with the queued operation result.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="filePath"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="filePath"/> is empty or whitespace-only, or the path is invalid on the current platform.
@@ -245,12 +214,6 @@ internal sealed class DocumentOperationScheduler
 	/// Enqueues an exclusive operation for one or two document paths so later work on those paths cannot run until the exclusive operation
 	/// has finished.
 	/// </summary>
-	/// <typeparam name="TResult">The operation result type.</typeparam>
-	/// <param name="firstFilePath">The first affected document path.</param>
-	/// <param name="secondFilePath">The second affected document path.</param>
-	/// <param name="operation">The exclusive operation to enqueue.</param>
-	/// <param name="cancellationToken">A token that can cancel the queued operation.</param>
-	/// <returns>A task that completes with the queued operation result.</returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="firstFilePath"/> or <paramref name="secondFilePath"/> is <see langword="null"/>.
 	/// </exception>
@@ -287,9 +250,6 @@ internal sealed class DocumentOperationScheduler
 	}
 
 	/// <summary>Drops a repeated affected path and orders the remaining normalized paths deterministically.</summary>
-	/// <param name="normalizedFirstFilePath">The first normalized affected document path.</param>
-	/// <param name="normalizedSecondFilePath">The second normalized affected document path.</param>
-	/// <returns>The distinct normalized paths in a deterministic order.</returns>
 	/// <remarks>
 	/// Two spellings of the same document (a canonical path and an aliased one, for example) collapse into one path, so an operation
 	/// that names the same document twice claims - and waits for - a single lane. Ordering the paths makes an operation claim overlapping lanes
@@ -307,12 +267,6 @@ internal sealed class DocumentOperationScheduler
 	}
 
 	/// <summary>Replaces any pending latest-only update for the specified document path so only the newest one remains active.</summary>
-	/// <param name="filePath">The document path whose latest update should be replaced.</param>
-	/// <param name="operation">The latest-only update delegate to execute.</param>
-	/// <param name="reservation">
-	/// The reservation of the call that makes the update, or <see langword="null"/> for an update with no place among the waiting calls.
-	/// The update joins the lane unless a cancellation superseded the reservation after it was made.
-	/// </param>
 	/// <returns>
 	/// A task that represents the latest update. A superseded update completes successfully without running its delegate;
 	/// delegate faults and cancellation propagate to the caller.
@@ -327,7 +281,9 @@ internal sealed class DocumentOperationScheduler
 	/// <remarks>
 	/// The update is queued behind the operations already queued for the document, including a running update,
 	/// and is skipped when it was superseded before it started. Queued delegates must not call back into the scheduler; that pattern is rejected
-	/// with an <see cref="InvalidOperationException"/> instead of risking a deadlock.
+	/// with an <see cref="InvalidOperationException"/> instead of risking a deadlock. The <paramref name="reservation"/> is the call
+	/// that makes the update, or <see langword="null"/> for an update with no place among the waiting calls; the update joins the lane
+	/// unless a cancellation superseded the reservation after it was made.
 	/// </remarks>
 	internal Task EnqueueLatestUpdateAsync(
 		string filePath,
@@ -375,7 +331,6 @@ internal sealed class DocumentOperationScheduler
 	}
 
 	/// <summary>Cancels the current latest-only update for the specified document path, including one that is already running.</summary>
-	/// <param name="filePath">The document path whose latest update should be canceled.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="filePath"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="filePath"/> is empty or whitespace-only, or the path is invalid on the current platform.
@@ -405,16 +360,9 @@ internal sealed class DocumentOperationScheduler
 	}
 
 	/// <summary>Executes a latest-only update once its predecessor settled and it is still the latest update for its document path.</summary>
-	/// <param name="normalizedFilePath">The normalized document path associated with the update.</param>
-	/// <param name="lane">The lane that owns the document path.</param>
-	/// <param name="node">The lane node whose start gate the enqueuing call releases.</param>
-	/// <param name="predecessor">The operation that must settle before the update may run.</param>
-	/// <param name="registration">The active latest-update registration.</param>
-	/// <param name="operation">The update delegate to execute.</param>
-	/// <param name="completionSource">
-	/// The source of the task exposed to the caller, which completes, cancels, or faults with the update while the node task itself never faults.
-	/// </param>
-	/// <returns>A task that completes when the update node settled.</returns>
+	/// <remarks>
+	/// The completion source's task completes, cancels, or faults with the update while the node task itself never faults.
+	/// </remarks>
 	private async Task RunLatestUpdateNodeAsync(
 		string normalizedFilePath,
 		OperationLaneTracker.OperationLane lane,

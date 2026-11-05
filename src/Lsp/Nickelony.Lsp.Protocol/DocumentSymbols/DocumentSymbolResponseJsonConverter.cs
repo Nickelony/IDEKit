@@ -8,14 +8,14 @@ namespace Nickelony.Lsp.Protocol;
 /// <summary>Deserializes document-symbol responses tolerantly so one malformed element cannot fail the whole response.</summary>
 /// <remarks>
 /// <para>
-/// A JSON <see langword="null"/> response deserializes to a <see langword="null"/> response because the converter is not invoked
-/// for JSON <see langword="null"/>. A payload that is not an array produces an empty response with a warning.
+/// A payload that is not an array produces an empty response with a warning. Symbol entries without a usable name,
+/// a numeric kind, and at least one usable range or location are skipped with a warning; non-object elements are skipped likewise, except that a JSON
+/// <see langword="null"/> is skipped silently.
 /// </para>
 /// <para>
-/// Symbol entries without a usable name, a numeric kind, and at least one usable range or location are skipped with a warning;
-/// non-object elements are skipped likewise, except that a JSON <see langword="null"/> is skipped silently. Range coordinates must be integers,
-/// while negative or out-of-document coordinates remain representable for the consuming conversion to validate and clamp. A range whose end position
-/// is missing or malformed degrades to an empty range at its start so an otherwise usable entry stays usable.
+/// Range coordinates must be integers, while negative or out-of-document coordinates remain representable for the consuming conversion
+/// to validate and clamp. A range whose end position is missing or malformed degrades to an empty range at its start so an otherwise usable entry
+/// stays usable.
 /// </para>
 /// </remarks>
 internal sealed class DocumentSymbolResponseJsonConverter : TolerantPayloadJsonConverter<DocumentSymbolResponse>

@@ -60,10 +60,7 @@ internal static partial class MarkdownCodeBlockFactory
 	/// <param name="codeBlock">The code block to display; its language resolves syntax highlighting.</param>
 	/// <param name="resources">The resolved theme resources to render with.</param>
 	/// <param name="options">The rendering options.</param>
-	/// <param name="customHighlightingInstaller">
-	/// The host callback that can claim the block's highlighting, or <see langword="null"/> for none.
-	/// </param>
-	/// <returns>The code-block editor.</returns>
+	/// <param name="customHighlightingInstaller">The callback that can claim the block's highlighting, or <see langword="null"/> for none.</param>
 	internal static EditorControl CreateEditor(
 		MarkdownCodeBlock codeBlock,
 		MarkdownThemeResources resources,
@@ -123,10 +120,7 @@ internal static partial class MarkdownCodeBlockFactory
 	/// <param name="code">The code to display.</param>
 	/// <param name="resources">The resolved theme resources to render with.</param>
 	/// <param name="options">The rendering options.</param>
-	/// <param name="customHighlightingInstaller">
-	/// The host callback that can claim the block's highlighting, or <see langword="null"/> for none.
-	/// </param>
-	/// <returns>The code-block editor.</returns>
+	/// <param name="customHighlightingInstaller">The callback that can claim the block's highlighting, or <see langword="null"/> for none.</param>
 	internal static EditorControl CreateStandaloneEditor(
 		string? language,
 		string code,
@@ -155,10 +149,7 @@ internal static partial class MarkdownCodeBlockFactory
 	/// <param name="plan">The code block plan: the block to display, whose language resolves syntax highlighting, and the surface metrics.</param>
 	/// <param name="resources">The resolved theme resources to render with.</param>
 	/// <param name="options">The rendering options.</param>
-	/// <param name="customHighlightingInstaller">
-	/// The host callback that can claim the block's highlighting, or <see langword="null"/> for none.
-	/// </param>
-	/// <returns>The bordered code block element.</returns>
+	/// <param name="customHighlightingInstaller">The callback that can claim the block's highlighting, or <see langword="null"/> for none.</param>
 	internal static Border CreateCodeBlockElement(
 		MarkdownCodeBlockPlan plan,
 		MarkdownThemeResources resources,

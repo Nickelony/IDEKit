@@ -17,23 +17,20 @@ namespace Nickelony.Toolkit.QuickPick;
 /// Only <see cref="Dispose"/> may run on another thread, and it hands the teardown to the dispatcher thread.
 /// </para>
 /// <para>
-/// Typed text starts a query after <see cref="QuickPickControllerOptions.QueryDebounceDelay"/>,
-/// and the first query of a session starts at once. A newer text cancels the query in flight and drops its answer even when the provider
-/// ignores the token, so an answer to an older text never shows; the list keeps the rows of the last answer until the new one arrives.
-/// A query that runs past <see cref="QuickPickControllerOptions.BusyDelay"/> reports <see cref="QuickPickPresentationState.IsBusy"/>.
-/// A provider that cancels its own query is a failed query. While the help mode is on, a text that starts with the reserved prefix <c>?</c>,
-/// or that no mode claims when no mode has an empty prefix, lists the modes instead. A query that leaves no item shows one row that holds
-/// <see cref="IQuickPickProvider.EmptyText"/> and cannot become active. A list of many items is ranked on a pool thread, so a keystroke does not hold
-/// the dispatcher.
+/// Typed text starts a query after <see cref="QuickPickControllerOptions.QueryDebounceDelay"/>, and the first
+/// query of a session starts at once. A provider that cancels its own query is a failed query. While the help mode is on, a text that starts
+/// with the reserved prefix <c>?</c>, or that no mode claims when no mode has an empty prefix, lists the modes instead. A query that leaves no item
+/// shows one row that holds <see cref="IQuickPickProvider.EmptyText"/> and cannot become active.
 /// </para>
 /// <para>
 /// The first selectable row is active after each answer, except that a <see cref="Refresh"/> keeps the item that is active when the answer arrives.
 /// The active item is previewed through its provider; a session that ends without an accept, a change of mode, and an answer without an active
-/// item cancel the preview. <see cref="AcceptAsync"/> waits for the answer to the text that was typed, closes the session, records the item
-/// as recently used, and then calls the provider, once per session whatever the number of calls. The accepts of the providers run one after another.
+/// item cancel the preview. <see cref="AcceptAsync"/> records the item as recently used, then calls the provider. The accepts of the providers run
+/// one after another.
 /// </para>
 /// <para>
-/// Failures of a provider, of the recent store and of a host callback are contained and passed to the fault callback, so none escapes the controller.
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#drive-the-controller">guide</see> states the rest
+/// of the contract: stale answers, busy reporting, the accept-once rule, contained failures and disposal.
 /// </para>
 /// </remarks>
 public sealed class QuickPickController : IDisposable
@@ -98,12 +95,11 @@ public sealed class QuickPickController : IDisposable
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// The thread that creates the controller is its dispatcher thread, and every member but <see cref="Dispose"/> throws
-	/// when another thread calls it; a <see cref="Dispose"/> from another thread posts its teardown to the dispatcher thread. That thread needs
-	/// a single-threaded <see cref="SynchronizationContext.Current"/>, which the controller takes as its only route back to the thread: its timers,
-	/// the answers of its providers and every <see langword="await"/> of its own resume through it. The UI thread of a WPF, Avalonia or Windows Forms
-	/// host has one; a console host installs a pump of its own first. The base <see cref="SynchronizationContext"/> type posts to the thread pool,
-	/// so the controller refuses it.
+	/// The thread that creates the controller is its dispatcher thread, and every member but <see cref="Dispose"/>
+	/// throws when another thread calls it. The controller needs a single-threaded <see cref="SynchronizationContext.Current"/> as its only route
+	/// back to that thread, because its timers, the answers of its providers and its own awaits resume through it. The UI thread of a WPF,
+	/// Avalonia or Windows Forms host has one; a console host installs a pump of its own first. The base <see cref="SynchronizationContext"/> type
+	/// posts to the thread pool, so the controller refuses it.
 	/// </para>
 	/// </remarks>
 	public QuickPickController(
@@ -259,14 +255,10 @@ public sealed class QuickPickController : IDisposable
 	/// or the session ended while the call waited. Accepting a mode in the list of modes switches to that mode, keeps the session open,
 	/// and reports <see langword="true"/>. The task does not fault: a failure of the provider is reported.
 	/// </returns>
-	/// <exception cref="InvalidOperationException">
-	/// The caller is not on the controller's dispatcher thread; the exception is thrown by the call.
-	/// </exception>
+	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread; the call throws.</exception>
 	/// <remarks>
-	/// Whatever the number of calls, a session accepts at most once, because the session is closed before the provider runs.
-	/// A call that arrives while an earlier call of the same session still waits for an answer returns <see langword="false"/> at once, and a call
-	/// that waited when its session ended accepts nothing, even in a session that opened since. The provider's accept starts when the earlier accept
-	/// of any session completed.
+	/// A session accepts at most once, because the session is closed before the provider runs. A call that waited when its session
+	/// ended accepts nothing, even in a session that opened since. The provider's accept starts when the earlier accept of any session completed.
 	/// </remarks>
 	public Task<bool> AcceptAsync()
 	{

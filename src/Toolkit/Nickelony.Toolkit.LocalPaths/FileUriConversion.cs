@@ -20,15 +20,10 @@ public static class FileUriConversion
 	/// </exception>
 	/// <exception cref="UriFormatException">The resolved path cannot be represented as a file URI.</exception>
 	/// <remarks>
-	/// <para>
-	/// The file URI is built textually from an explicitly escaped path: the <see cref="Uri"/> DOS-path parser decodes a literal percent-hex
+	/// The file URI is built textually from an explicitly escaped path, because the <see cref="Uri"/> DOS-path parser decodes a literal percent-hex
 	/// sequence in a file name (<c>a%41b.txt</c> would become <c>aAb.txt</c>). The percent, hash, and question-mark characters are therefore escaped
-	/// before the URI is parsed, which keeps path-to-URI-to-path round trips lossless.
-	/// </para>
-	/// <para>
-	/// A UNC path keeps its two leading separators as the URI authority, while drive-letter and rooted POSIX paths are authority-less and carry
-	/// exactly three slashes.
-	/// </para>
+	/// before the URI is parsed, which keeps path-to-URI-to-path round trips lossless. A UNC path keeps its two leading separators
+	/// as the URI authority, while drive-letter and rooted POSIX paths are authority-less and carry exactly three slashes.
 	/// </remarks>
 	public static string FromPath(string filePath)
 	{

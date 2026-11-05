@@ -123,10 +123,12 @@ provider's internal constructor.
 ## Naming and slice placement
 
 The file-watching package names the change pipeline with the `FileChange*` noun (`FileChangeBatch`,
-`FileChangeDebouncer`, `FileChangeCoalescer`), its native watcher `FileWatcher*` and its supervision and failure `FileWatch*`;
-the protocol side of this package uses `WorkspaceChange*` (`WorkspaceChangeForwarder`, `WorkspaceChangeDispatcher`);
-document ownership uses `*Lease*`; and "reference" is reserved for LSP
-code navigation. Wire DTOs follow the `*Response`/`*Payload` rule.
+`FileChangeDebouncer`, `FileChangeCoalescer`), its native watcher `FileWatcher*` and its supervision and failure
+`FileWatch*`.
+
+The protocol side of this package uses `WorkspaceChange*` (`WorkspaceChangeForwarder`, `WorkspaceChangeDispatcher`);
+document ownership uses `*Lease*`; and "reference" is reserved for LSP code navigation. Wire DTOs follow the
+`*Response`/`*Payload` rule.
 
 The package uses one flat namespace (`Nickelony.Lsp.Provider`); folders express slice ownership
 only. A feature folder (`Completion/`, `Hover/`, `Navigation/` and so on) holds the internal provider of that

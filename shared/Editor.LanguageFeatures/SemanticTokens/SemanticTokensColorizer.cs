@@ -23,29 +23,13 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
 /// <summary>Applies resolved semantic-token styles while the editor renders the text view.</summary>
 /// <remarks>
 /// <para>
-/// The host adds the colorizer to the text view's line transformers and must remove it again before the view
-/// it was registered for is torn down (for example when the editor is closed or the view is replaced); the colorizer itself registers
-/// no event handlers. <see cref="ApplyTokens"/>, <see cref="Rebuild"/>, and <see cref="ClearTokens"/> redraw the text view and must be called
-/// on the UI thread; each verifies the caller's access and throws <see cref="InvalidOperationException"/> off that thread.
+/// The host removes the colorizer from the text view's line transformers before the view
+/// is torn down. <see cref="ApplyTokens"/>, <see cref="Rebuild"/>, and <see cref="ClearTokens"/> must be called on the UI thread and throw
+/// <see cref="InvalidOperationException"/> off it.
 /// </para>
 /// <para>
-/// A push, rebuild, or clear redraws the whole text view rather than an offset range, because a new token set can restyle any line.
-/// </para>
-/// <para>
-/// A token set is anchored to the document when it is applied, so a styled span follows the edits made after it until the next
-/// set replaces it: an insertion before a token moves its color with its text, an insertion inside it widens it, a character typed at its end
-/// keeps the base color until the next set, and a deletion shrinks it. A document replaced in the view shows no styling until the next push.
-/// Each token is drawn on the line that contains its start offset, clipped to that line, so a token that spans several lines is drawn on its start
-/// line only.
-/// </para>
-/// <para>
-/// The style resolver is invoked synchronously while the styled spans are built; a resolver that throws aborts the current token application
-/// with the exception escaping to the caller. The applied token set and its styling remain in effect, so the push can be retried after the resolver
-/// configuration is fixed.
-/// </para>
-/// <para>
-/// Styled tokens on the same line are applied in ascending order of start offset, then length, then position in the pushed set, so where two tokens
-/// overlap the one that comes later in that order is applied over the earlier one.
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#semantic-tokens">guide</see> owns how a token
+/// set is anchored, drawn and ordered, and when a push is ignored.
 /// </para>
 /// </remarks>
 public sealed class SemanticTokensColorizer : DocumentColorizingTransformer
@@ -96,17 +80,8 @@ public sealed class SemanticTokensColorizer : DocumentColorizingTransformer
 	/// <exception cref="ArgumentNullException"><paramref name="tokens"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the text view.</exception>
 	/// <remarks>
-	/// <para>
-	/// The token collection is copied, so mutating the caller's list afterwards does not affect the colorizer. The token offsets
-	/// are read against the document as it is when the call runs, so a set computed for older text paints at its offsets in the current text
-	/// until the next set.
-	/// </para>
-	/// <para>
-	/// A push is ignored when the document instance and its version are unchanged since the applied set and the pushed
-	/// set holds the same ranges, types, and modifiers in the same order: the styled spans are kept, the resolver is not invoked again, and the view
-	/// is not redrawn. After an edit, an equal set is applied again, because its offsets now describe the edited text.
-	/// Call <see cref="Rebuild"/> when only the style resolver's configuration changed.
-	/// </para>
+	/// The token collection is copied, so mutating the caller's list afterwards does not affect the colorizer. A push that repeats the applied
+	/// set is ignored, so call <see cref="Rebuild"/> when only the style resolver's configuration changed.
 	/// </remarks>
 	public bool ApplyTokens(IReadOnlyList<SemanticToken> tokens)
 	{
@@ -140,15 +115,9 @@ public sealed class SemanticTokensColorizer : DocumentColorizingTransformer
 	/// </returns>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the text view.</exception>
 	/// <remarks>
-	/// <para>
-	/// Call this after the style resolver's configuration changes so the styles reflect the new configuration. The spans keep the positions
-	/// they reached through the edits since the set was applied. A document that replaced the styled one has no spans to restyle, so the call paints
-	/// nothing and the next push styles that document.
-	/// </para>
-	/// <para>
-	/// Rebuilding always re-resolves every applied token, even when the token set did not change, so it is not subject to the repeat-push shortcut
-	/// of <see cref="ApplyTokens"/>.
-	/// </para>
+	/// Call this after the style resolver's configuration changes so the styles reflect the new configuration. It re-resolves every applied token
+	/// even when the token set did not change, so the repeat-push shortcut of <see cref="ApplyTokens"/> does not apply. A document that replaced
+	/// the styled one has no spans to restyle, so the call paints nothing and the next push styles that document.
 	/// </remarks>
 	public bool Rebuild()
 	{

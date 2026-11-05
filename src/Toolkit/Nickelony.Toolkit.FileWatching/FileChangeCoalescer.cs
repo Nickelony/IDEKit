@@ -14,7 +14,6 @@ namespace Nickelony.Toolkit.FileWatching;
 /// </para>
 /// <para>
 /// Draining returns the coalesced changes in first-pending order and clears the coalescer. The coalescer is safe for concurrent callers.
-/// It is internal to the framework: the buffered-change component and its owners live in this package, so no consumer needs it as public surface.
 /// </para>
 /// </remarks>
 internal sealed class FileChangeCoalescer(LocalPathComparisonPolicy? pathComparison = null)

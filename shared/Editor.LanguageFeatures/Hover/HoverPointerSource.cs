@@ -33,9 +33,12 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 /// <para>
 /// With a rest delay, a move rearms a debouncer that asks for a hover once the pointer rests, and the pointer leaving
 /// asks at once, which finds no offset and hides the tooltip. A scroll of the text view under a pointer that rests over the text rearms the debouncer
-/// as a move does, because the pointer then addresses other text. A move to the position the pointer already holds, and a scroll event that leaves
-/// the offset where it was, rearm nothing: a platform reports such a move when a window under a resting pointer appears or closes, as a hover popup
-/// that typing hid does, and a rearm would bring the hidden hover back.
+/// as a move does, because the pointer then addresses other text.
+/// </para>
+/// <para>
+/// A move to the position the pointer already holds, and a scroll event that leaves the offset where it was, rearm nothing. A platform reports
+/// such a move when a window under a resting pointer appears or closes, as a hover popup that typing hid does, and a rearm would bring the hidden
+/// hover back.
 /// </para>
 /// </remarks>
 internal sealed class HoverPointerSource : IHoverPointerSource

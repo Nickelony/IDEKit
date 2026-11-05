@@ -41,10 +41,10 @@ public sealed class BindingsChangedEventArgs : EventArgs
 
 	/// <summary>Indicates whether commands beyond one named command could have changed.</summary>
 	/// <remarks>
-	/// <see langword="true"/> for <see cref="IKeyBindingService.ResetAll"/>, which can change every cataloged command,
-	/// and for an <see cref="IKeyBindingService.Apply"/> or a <see cref="IKeyBindingService.Reset"/> after which another command
-	/// dispatches different bindings, such as one that took a chord under <see cref="KeyBindingConflictPolicy.Replace"/> or regained a default
-	/// that the change stopped shadowing; a host refreshes every binding it renders in that case.
+	/// <see langword="true"/> for <see cref="IKeyBindingService.ResetAll"/>, which can change every cataloged command.
+	/// It is also <see langword="true"/> for an <see cref="IKeyBindingService.Apply"/> or a <see cref="IKeyBindingService.Reset"/>
+	/// after which another command dispatches different bindings, such as one that took a chord under <see cref="KeyBindingConflictPolicy.Replace"/>
+	/// or regained a default that the change stopped shadowing. A host refreshes every binding it renders in that case.
 	/// </remarks>
 	public bool AffectsAllCommands { get; }
 }

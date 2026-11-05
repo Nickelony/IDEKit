@@ -12,8 +12,6 @@ public static class LineDiffer
 	/// Returns the one-based line numbers of <paramref name="current"/> that are not part of a longest common
 	/// subsequence with <paramref name="baseline"/>; that is, the lines that were inserted or modified relative to the baseline.
 	/// </summary>
-	/// <param name="baseline">The earlier line-split text.</param>
-	/// <param name="current">The later line-split text.</param>
 	/// <returns>The changed line numbers and whether the result is approximate.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="baseline"/> or <paramref name="current"/> is <see langword="null"/>.</exception>
 	/// <remarks>
@@ -74,8 +72,6 @@ public static class LineDiffer
 	}
 
 	/// <summary>Returns the runs of lines that differ between <paramref name="baseline"/> and <paramref name="current"/>, in line order.</summary>
-	/// <param name="baseline">The earlier line-split text.</param>
-	/// <param name="current">The later line-split text.</param>
 	/// <returns>The hunks; an empty list when the texts are equal.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="baseline"/> or <paramref name="current"/> is <see langword="null"/>.</exception>
 	/// <remarks>
@@ -280,9 +276,12 @@ public static class LineDiffer
 
 	/// <summary>
 	/// Recursively aligns one slice pair around its middle snake, marks the current lines that are not part of the common subsequence and records
-	/// the matched pairs, each when its collector is supplied; returns <see langword="false"/> when the work budget or the recursion-depth
-	/// cap is exhausted, or when a split makes no progress.
+	/// the matched pairs, each when its collector is supplied.
 	/// </summary>
+	/// <returns>
+	/// <see langword="false"/> when the work budget or the recursion-depth cap is exhausted, or when a split
+	/// makes no progress; otherwise, <see langword="true"/>.
+	/// </returns>
 	private static bool TryCollectChangedLines(
 		IReadOnlyList<string> baseline,
 		IReadOnlyList<string> current,

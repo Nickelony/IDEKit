@@ -8,9 +8,9 @@ public readonly record struct CommentSpan
 	/// <summary>The range of the comment.</summary>
 	/// <remarks>
 	/// For a line comment the range includes the whitespace on the comment's own line plus the single preceding line terminator it absorbs
-	/// when the line holds only that comment, and it ends at the offset of the line terminator, which stays outside the range, or at the end
-	/// of the text. For a block comment the range starts at <see cref="DelimiterStart"/> and ends immediately after the closer, or at the end
-	/// of the text when the comment is unclosed.
+	/// when the line holds only that comment. It ends at the offset of the line terminator, which stays outside the range, or at the end of the text.
+	/// For a block comment the range starts at <see cref="DelimiterStart"/> and ends immediately after the closer, or at the end of the text
+	/// when the comment is unclosed.
 	/// </remarks>
 	public TextRange Range { get; }
 

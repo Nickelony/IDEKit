@@ -5,15 +5,10 @@ namespace Nickelony.Toolkit.TextFiles;
 
 /// <summary>Decodes and encodes the bytes of a text file strictly, and reports the byte-order mark that the file had.</summary>
 /// <remarks>
-/// <para>
-/// Both directions are strict: an invalid sequence fails the decode, and a character the encoding cannot represent fails the encode, so for UTF-8,
-/// UTF-16 and the Windows code pages a file that was read writes back byte for byte. A UTF-32 byte-order mark is rejected, so a UTF-32 file
-/// is a decode failure.
-/// </para>
-/// <para>
-/// A stateful encoding such as ISO-2022-JP has several byte sequences for one text, so it writes back the shortest form of the text that was read,
-/// which can differ from the bytes that were read.
-/// </para>
+/// Both directions are strict: an invalid sequence fails the decode, and a character the encoding cannot represent fails the encode,
+/// so for UTF-8, UTF-16 and the Windows code pages a file that was read writes back byte for byte. A UTF-32 byte-order mark is rejected, so a UTF-32
+/// file is a decode failure. A stateful encoding such as ISO-2022-JP has several byte sequences for one text, so it writes back the shortest form
+/// of the text that was read, which can differ from the bytes that were read.
 /// </remarks>
 public static class TextFileCodec
 {
@@ -27,9 +22,7 @@ public static class TextFileCodec
 	/// <param name="bytes">The encoded bytes to decode.</param>
 	/// <param name="noBomEncodings">The candidate encodings, in order of preference, for bytes that carry no recognized byte-order mark.</param>
 	/// <param name="encoding">Receives the encoding that decoded the bytes.</param>
-	/// <param name="hasBom">
-	/// Receives <see langword="true"/> when the bytes started with a byte-order mark; otherwise, <see langword="false"/>.
-	/// </param>
+	/// <param name="hasBom">Receives <see langword="true"/> when the bytes started with a byte-order mark.</param>
 	/// <returns>The decoded text, without the byte-order mark.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="noBomEncodings"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="noBomEncodings"/> is empty or lists an encoding twice.</exception>
@@ -42,17 +35,12 @@ public static class TextFileCodec
 	/// the message names the provider. Registering the provider recovers, because nothing is cached for the failure.
 	/// </exception>
 	/// <remarks>
-	/// <para>
-	/// A recognized UTF-8 or UTF-16 byte-order mark decides the encoding, whatever the candidates are, and an invalid sequence after the mark fails
-	/// the decode instead of trying a candidate. The UTF-32 check runs first, so a UTF-16 little-endian mark followed by a NUL character is rejected
-	/// as UTF-32 instead of decoding that character.
-	/// </para>
-	/// <para>
-	/// Bytes without a mark decode with the first candidate that accepts them, and <paramref name="encoding"/> is that candidate. A candidate accepts
-	/// bytes only when its strict decoder does, so a UTF-8 candidate before a code page falls through for a file that is not valid UTF-8,
-	/// whereas a single-byte code page accepts every byte sequence except one that holds a byte it leaves undefined (see <see cref="TextEncoding"/>),
-	/// so it ends the search.
-	/// </para>
+	/// A recognized UTF-8 or UTF-16 byte-order mark decides the encoding, whatever the candidates are, and an invalid
+	/// sequence after the mark fails the decode instead of trying a candidate. The UTF-32 check runs first, so a UTF-16 little-endian
+	/// mark followed by a NUL character is rejected as UTF-32 instead of decoding that character. Bytes without a mark decode with the first
+	/// candidate whose strict decoder accepts them, and <paramref name="encoding"/> is that candidate. A UTF-8 candidate before a code page falls
+	/// through for a file that is not valid UTF-8, whereas a single-byte code page ends the search unless the bytes hold a byte it leaves undefined
+	/// (see <see cref="TextEncoding"/>).
 	/// </remarks>
 	public static string Decode(ReadOnlySpan<byte> bytes, IReadOnlyList<TextEncoding> noBomEncodings, out TextEncoding encoding, out bool hasBom)
 	{

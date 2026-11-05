@@ -17,12 +17,11 @@ namespace Nickelony.CodeKit.Markdown.Avalonia;
 /// The rendered content scrolls itself and hands a wheel it cannot consume to an enclosing host scroller, so a wheel over a scrollable code block
 /// moves the block first and the content takes over once the block reaches its scrolling boundary.
 /// </para>
+/// <include file="../../../../shared/docs/MarkdownScrollChaining.xml" path="doc/members/member[@name='MarkdownScrollChaining.Remarks.NestedElement']/*"/>
 /// <para>
-/// The nested element is recognized as a code-block editor (or the bordered element that hosts one), which is the only nested
-/// scrollable the renderer produces; other scrollable content hosted in the content tree is not chained. Nothing is attached
-/// when <see cref="MarkdownRenderOptions.AllowWheelChaining"/> is disabled. The enclosing host scroller is found by walking ancestor scroll viewers
-/// until one can actually scroll, because the toolkit consumes a wheel event at the content's own scroll viewer before it can bubble to the host,
-/// and a nearer ancestor that is already at its scrolling boundary must not swallow the wheel.
+/// The enclosing host scroller is found by walking ancestor scroll viewers until one can actually scroll. The toolkit consumes
+/// a wheel event at the content's own scroll viewer before it can bubble to the host, and a nearer ancestor that is already at its scrolling boundary
+/// must not swallow the wheel.
 /// </para>
 /// </remarks>
 internal static class MarkdownScrollChaining

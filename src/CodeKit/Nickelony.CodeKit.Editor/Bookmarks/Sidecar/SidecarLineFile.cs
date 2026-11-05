@@ -12,24 +12,15 @@ namespace Nickelony.CodeKit.Editor.Bookmarks;
 internal static class SidecarLineFile
 {
 	/// <summary>Writes the one-based line numbers to the sidecar of a document, or deletes the sidecar when the set is empty.</summary>
-	/// <param name="filePath">The path of the document the sidecar belongs to.</param>
-	/// <param name="lineNumbers">The one-based line numbers to persist.</param>
-	/// <param name="sidecarExtension">The sidecar file extension, with or without a leading dot (for example <c>".bkmrk"</c>).</param>
 	/// <returns>
-	/// Either:
-	/// <list type="bullet">
-	/// <item><see langword="true"/> when the sidecar file was written, or when an empty set deleted it or found none to delete;</item>
-	/// <item>
+	/// <see langword="true"/> when the sidecar file was written, or when an empty set deleted it or found none to delete;
 	/// <see langword="false"/> when the file path is blank or unusable, or the file operation fails with an I/O, authorization, or path error.
-	/// </item>
-	/// </list>
 	/// </returns>
 	/// <exception cref="ArgumentException"><paramref name="sidecarExtension"/> does not form a usable file extension.</exception>
 	/// <remarks>
-	/// An empty set deletes the sidecar (deleting a missing one is not an error), while a non-empty set with no number
-	/// at or above one is a caller bug: the save fails and the existing sidecar is left untouched. Duplicates are written once, ascending,
-	/// so the content depends on the set, not the sequence. A path the file system rejects, or one ending in a directory separator,
-	/// is a failed operation; the extension is validated before the path.
+	/// The extension takes a leading dot or none (for example <c>".bkmrk"</c>) and is validated before the path. An empty set deletes
+	/// the sidecar (deleting a missing one is not an error), while a non-empty set with no number at or above one is a caller bug: the save fails
+	/// and the existing sidecar is left untouched.
 	/// </remarks>
 	internal static bool Save(string filePath, IEnumerable<int> lineNumbers, string sidecarExtension) =>
 		SaveWithFileSystem(filePath, lineNumbers, sidecarExtension, fileSystem: SidecarFileSystem.Default);
@@ -92,20 +83,17 @@ internal static class SidecarLineFile
 		exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException;
 
 	/// <summary>
-	/// Attempts to restore the line numbers persisted in the sidecar file for the supplied document path and reports a storage failure separately
+	/// Attempts to restore the line numbers persisted in the sidecar file of a document, and reports a storage failure separately
 	/// from an empty sidecar.
 	/// </summary>
-	/// <param name="filePath">The path of the document the sidecar belongs to.</param>
-	/// <param name="sidecarExtension">The sidecar file extension, with or without a leading dot (for example <c>".bkmrk"</c>).</param>
-	/// <param name="lineNumbers">Receives the restored one-based line numbers; empty when none were stored.</param>
 	/// <returns>
 	/// <see langword="true"/> when the sidecar was read or does not exist as a file; <see langword="false"/> when the file path is blank or unusable,
 	/// a directory occupies the sidecar path, or the file operation failed.
 	/// </returns>
 	/// <exception cref="ArgumentException"><paramref name="sidecarExtension"/> does not form a usable file extension.</exception>
 	/// <remarks>
-	/// Entries that are not integers and values below one are skipped, and the result is distinct and ascending, so a hand-edited sidecar restores
-	/// the shape <see cref="Save"/> writes; parsing accepts an optional sign, surrounding whitespace, and any line terminator.
+	/// The line numbers are empty when none were stored. A hand-edited sidecar restores the shape <see cref="Save"/> writes,
+	/// because <see cref="SidecarLineSerializer"/> parses it tolerantly.
 	/// </remarks>
 	internal static bool TryRestore(string filePath, string sidecarExtension, out IReadOnlyList<int> lineNumbers) =>
 		TryRestoreWithFileSystem(filePath, sidecarExtension, out lineNumbers, fileSystem: SidecarFileSystem.Default);
@@ -149,25 +137,17 @@ internal static class SidecarLineFile
 	}
 
 	/// <summary>Moves the line numbers of the sidecar of a renamed document to the sidecar of its new path.</summary>
-	/// <param name="oldFilePath">The path the document had.</param>
-	/// <param name="newFilePath">The path the document has now.</param>
-	/// <param name="sidecarExtension">The sidecar file extension, with or without a leading dot (for example <c>".bkmrk"</c>).</param>
 	/// <returns>
-	/// <see langword="true"/> when the numbers now sit in the sidecar of the new path and the old sidecar is gone,
-	/// when the old document had no sidecar or none with a valid number and the new path now has no sidecar, or when both paths name one sidecar;
-	/// <see langword="false"/> when a path is blank or unusable or a file operation fails.
+	/// <see langword="true"/> when the numbers now sit in the sidecar of the new path and the old sidecar is gone. It is also <see langword="true"/>
+	/// when the old document had no sidecar or none with a valid number and the new path now has no sidecar, or when both paths name one sidecar.
+	/// It is <see langword="false"/> when a path is blank or unusable or a file operation fails.
 	/// </returns>
 	/// <exception cref="ArgumentException"><paramref name="sidecarExtension"/> does not form a usable file extension.</exception>
 	/// <remarks>
-	/// <para>
 	/// On one volume the old sidecar is moved onto the new name in one step that replaces a sidecar sitting there, so a crash leaves
 	/// the numbers under one name and never under both, and a failure leaves both sidecars as they were. Between volumes the numbers are written
 	/// to the new sidecar before the old one is deleted, so a failure leaves the old sidecar whole, and a delete that fails after the write reports
-	/// <see langword="false"/> with both sidecars in place.
-	/// </para>
-	/// <para>
-	/// A document with nothing stored deletes the sidecar at the new path, because the new path holds exactly what the old one held.
-	/// </para>
+	/// <see langword="false"/> with both sidecars in place. A document with nothing stored deletes the sidecar at the new path.
 	/// </remarks>
 	internal static bool Rename(string oldFilePath, string newFilePath, string sidecarExtension) =>
 		RenameWithFileSystem(oldFilePath, newFilePath, sidecarExtension, fileSystem: SidecarFileSystem.Default);
@@ -260,8 +240,6 @@ internal static class SidecarLineFile
 	}
 
 	/// <summary>Builds the sidecar path by appending the normalized extension to the document path.</summary>
-	/// <param name="filePath">The path of the document the sidecar belongs to.</param>
-	/// <param name="sidecarExtension">The sidecar file extension, with or without a leading dot (for example <c>".bkmrk"</c>).</param>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="filePath"/> is blank or ends in a directory separator (so it names a directory),
 	/// or <paramref name="sidecarExtension"/> does not form a usable file extension.

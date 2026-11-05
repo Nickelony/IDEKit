@@ -1,25 +1,23 @@
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Forwards workspace changes when the owner allows it, buffers recoverable delivery failures for replay, and reports unexpected dropped batches
-/// with forwarding context.
+/// Forwards workspace changes when the owner allows it, buffers recoverable delivery failures for replay, and reports dropped batches.
 /// </summary>
 /// <remarks>
 /// <para>
-/// This is an internal provider-composition helper rather than a host API: the workspace change dispatcher builds its forwarding on it, and a host
-/// consumes the provider through the Provider.Abstractions contract instead of talking to this type directly.
+/// This is an internal helper of the provider composition: the workspace change dispatcher builds its forwarding on it.
 /// </para>
 /// <para>
 /// Buffered changes are replayed only when the caller invokes <see cref="ReplayBufferedAsync"/>; <see cref="DispatchAsync"/> never drains
-/// the buffered set, so a caller that wants guaranteed ordering must replay the buffered changes before forwarding new ones.
-/// A batch that fails a dispatch attempt stays ahead of changes that were buffered while the attempt was in flight, so a re-buffered delete
-/// cannot cancel against a newer create for the same path. Disposal is immediate and drops undelivered state: an incoming change set is discarded
-/// instead of being buffered or forwarded, and buffered changes are not replayed.
+/// the buffered set, so a caller that wants guaranteed ordering must replay the buffered changes before forwarding new ones. A batch that fails
+/// a dispatch attempt stays ahead of changes that were buffered while the attempt was in flight, so a re-buffered delete cannot cancel
+/// against a newer create for the same path.
 /// </para>
 /// <para>
-/// Disposal stops admitting operations first, so none starts afterwards, and releases the forwarding gate only after the last
-/// operation in flight has left, so a late operation never observes a disposed gate. Disposal does not wait for those operations, so a callback
-/// that an operation invokes may dispose the forwarder: the release then follows the exit of that operation.
+/// Disposal drops undelivered state: an incoming change set is discarded instead of being buffered or forwarded, and buffered changes
+/// are not replayed. It stops admitting operations first, and releases the forwarding gate only after the last operation in flight has left,
+/// so a late operation never observes a disposed gate. It does not wait for those operations, so a callback that an operation invokes
+/// may dispose the forwarder: the release then follows the exit of that operation.
 /// </para>
 /// <para>
 /// With an overflow hook, the buffer holds at most <see cref="DefaultMaxBufferedPaths"/> distinct paths. Past the limit it hands every buffered
@@ -146,10 +144,10 @@ internal sealed class WorkspaceChangeForwarder : IDisposable
 	/// <returns><see langword="true"/> when the batch was forwarded immediately; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
 	/// <para>
-	/// The change set is buffered when the startup callback reports no usable connection, when the startup callback throws, or when a recoverable
-	/// live connection failure occurs. A startup throw is a connection gap: it must not escape into the watcher that dispatched the batch,
-	/// and the changes must not be lost. When forwarding is not currently allowed, the change set is ignored. A change set that arrives
-	/// after disposal was requested is dropped.
+	/// The change set is buffered when the startup callback reports no usable connection or throws, or when a recoverable live
+	/// connection failure occurs. A startup throw is a connection gap: it must not escape into the watcher that dispatched the batch, and the changes
+	/// must not be lost. When forwarding is not currently allowed, the change set is ignored. A change set that arrives after disposal was requested
+	/// is dropped.
 	/// </para>
 	/// <para>
 	/// A cancellation of the caller's token buffers the batch while the owner is alive and rethrows, whether it ends the connection start,
@@ -158,7 +156,7 @@ internal sealed class WorkspaceChangeForwarder : IDisposable
 	/// <para>
 	/// A recoverable failure re-buffers the whole batch, so a notification that was already delivered before the failure can be delivered
 	/// again by a later replay. The batches this helper forwards are idempotent notification sets and the forwarding callback reports
-	/// no per-notification progress, so the replay unit deliberately stays the whole batch.
+	/// no per-notification progress, so the replay unit stays the whole batch.
 	/// </para>
 	/// </remarks>
 	internal async Task<bool> DispatchAsync(

@@ -15,7 +15,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 /// </para>
 /// <para>
 /// With additional edits, the primary replacement and every additional edit form one batch that <see cref="TextEditKernel"/> prepares,
-/// so the conflict conventions are the kernel's: an insertion that only touches a replacement's boundaries is accepted, an insertion strictly
+/// so the conflict conventions are the kernel's. An insertion that only touches a replacement's boundaries is accepted, an insertion strictly
 /// inside a replacement is dropped, and a replacement is ordered before an insertion that shares its start offset. An entry that cannot be applied
 /// is skipped individually instead of failing the commit, because a commit must not be lost to one bad secondary edit. The primary replacement
 /// is the batch's first entry, so a conflict is resolved in its favor, and it is accepted unless it changes nothing.
@@ -60,10 +60,9 @@ public static class CompletionCommitPlanner
 		IReadOnlyList<TextEditOperation> operations = TextEditKernel.PrepareSkippingInvalidEntries(request.Snapshot, inputs).Edits.Operations;
 
 		// The operations are in the kernel's application order (highest source offset first), and the primary replacement is the batch's first
-		// entry, so its own position decides which operations shift it: every operation applied after the primary lies at or below the primary
-		// start - one at the primary start itself is ordered before the primary replacement, so it never shifts it - and each shifts the inserted
-		// text and its caret by its net length delta. Deriving the shift from that position avoids comparing offsets directly, where an insertion
-		// at the primary start shares it.
+		// entry, so its own position decides which operations shift it. Every operation applied after the primary lies at or below the primary
+		// start, and each shifts the inserted text and its caret by its net length delta. An insertion at the primary start is ordered before the
+		// primary replacement, so it never shifts it; deriving the shift from that position avoids comparing offsets, where that insertion shares it.
 		int caretShift = 0;
 
 		for (int index = FindPrimaryOperationIndex(operations) + 1; index < operations.Count; index++)
@@ -140,7 +139,7 @@ public static class CompletionCommitPlanner
 			lengthAfterCommit += operations[index].NewText.Length - operations[index].Range.Length;
 
 		// The caret offset within the insertion text can place the caret past the text applied by the commit (the offset was derived against an
-		// earlier document state), so it is clamped to the length after the commit; the sum is widened so a large insertion start cannot overflow
+		// earlier document state), so it is clamped to the length after the commit. The sum is widened so a large insertion start cannot overflow
 		// before the clamp.
 		long requestedOffset = (long)insertionStartOffset + offset;
 

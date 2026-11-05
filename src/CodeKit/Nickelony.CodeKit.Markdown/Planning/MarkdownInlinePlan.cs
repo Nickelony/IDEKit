@@ -14,15 +14,10 @@ public abstract record MarkdownInlinePlan;
 public sealed record MarkdownTextPlan(string Text) : MarkdownInlinePlan;
 
 /// <summary>An inline code span, shown in a bordered code surface.</summary>
-/// <param name="Text">The code text.</param>
-/// <param name="Padding">The padding between the border and the text.</param>
-/// <param name="BorderThickness">The border widths.</param>
-/// <param name="CornerRadius">The radius of the border's corners.</param>
-/// <param name="MaxWidth">The widest the text may grow before it wraps inside the border.</param>
 /// <remarks>
-/// The surface is an embedded control, so it lies outside the text range of the block
-/// and a selection skips it. <see cref="MarkdownRenderPlanner"/> plans <see cref="MarkdownCodeTextPlan"/> instead while content interaction
-/// is enabled.
+/// The surface is an embedded control, so it lies outside the text
+/// range of the block and a selection skips it. <see cref="MarkdownRenderPlanner"/> plans <see cref="MarkdownCodeTextPlan"/> instead while content
+/// interaction is enabled. <c>MaxWidth</c> is the widest the text may grow before it wraps inside the border.
 /// </remarks>
 public sealed record MarkdownCodeSpanPlan(
 	string Text,

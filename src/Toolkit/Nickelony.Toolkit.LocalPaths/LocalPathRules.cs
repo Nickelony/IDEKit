@@ -25,25 +25,12 @@ internal static class LocalPathRules
 	/// its own parameter reports that parameter's name.
 	/// </param>
 	/// <returns>The full path with unified separators and no trailing directory separator.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">
-	/// <paramref name="path"/> is empty, whitespace-only, not fully qualified, or invalid on the current platform.
-	/// </exception>
-	/// <exception cref="PathTooLongException">The resolved path exceeds the platform-specific maximum length.</exception>
-	/// <exception cref="NotSupportedException">
-	/// <paramref name="path"/> contains a colon that is not part of a volume identifier, or names a device on Windows.
-	/// </exception>
 	/// <remarks>
-	/// <para>
-	/// The result preserves the input casing, so it is a display and protocol value, not a case-insensitive identity key: compare normalized paths
-	/// with a comparer that applies the host's case policy. The path is not Unicode-normalized, so the NFC and NFD spellings of one macOS file
-	/// are two paths.
-	/// </para>
-	/// <para>
-	/// On Windows a colon after the volume identifier names an alternate data stream, and a path that the operating system resolves into the device
-	/// namespace (<c>\\.\NUL</c>) names a device, so neither is a file path. The rule asks the operating system and keeps no list of device names:
-	/// a name that this Windows version treats as an ordinary file name, such as <c>CON</c> on a recent version, normalizes like any other.
-	/// </para>
+	/// The result preserves the input casing and is not Unicode-normalized, so the NFC and NFD spellings
+	/// of one macOS file are two paths. On Windows a colon after the volume identifier names an alternate data stream, and a path that the operating
+	/// system resolves into the device namespace (<c>\\.\NUL</c>) names a device, so neither is a file path. The rule asks the operating system
+	/// and keeps no list of device names: a name that this Windows version treats as an ordinary file name, such as <c>CON</c> on a recent version,
+	/// normalizes like any other. The failures are those of <see cref="LocalPath.Normalize(string)"/>.
 	/// </remarks>
 	internal static string Normalize(string path, [CallerArgumentExpression(nameof(path))] string? paramName = null)
 	{

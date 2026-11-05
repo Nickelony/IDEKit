@@ -7,7 +7,6 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 /// <remarks>
 /// The renderer is shared binding source, and the stream-geometry context is the spot where the engines disagree on shape: WPF takes the closed
 /// and smooth-join flags on the figure and line calls, completes the figure when the context is disposed, and freezes a finished geometry.
-/// This type is the WPF half of that seam; the bindings declare the same members, so the shared renderer reads one set of names.
 /// </remarks>
 internal static class DiagnosticsGeometrySeam
 {

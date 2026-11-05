@@ -21,8 +21,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// <remarks>
 /// The width comes from <see cref="CompletionSeam.MeasureRequiredWidth"/>, which lays the items out under the template,
 /// the font and the chrome of the window itself. A list shows only the rows that are visible, and laying out every item of a long
-/// list costs a template instance each, so the measurement covers the <see cref="MaxMeasuredItemCount"/> items with the longest display text:
-/// a label and a detail that are longer are almost always wider, and a short list is measured whole.
+/// list costs a template instance each. The measurement therefore covers the <see cref="MaxMeasuredItemCount"/> items with the longest display text,
+/// because a label and a detail that are longer are almost always wider. A short list is measured whole.
 /// </remarks>
 internal static class CompletionWindowSizing
 {

@@ -7,9 +7,8 @@ namespace Nickelony.Toolkit.Subprocess;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <see cref="PlatformChildProcessGuard.Instance"/> is the guard of the current platform: on Windows the child joins a shared
-/// kill-on-close job object, and every other platform uses a no-op because no comparable process-wide crash guard exists through this package.
-/// A host that owns a container or job of its own implements this interface instead.
+/// <see cref="PlatformChildProcessGuard.Instance"/> is the guard of the current platform. A host that owns a container or job of its own implements
+/// this interface instead.
 /// </para>
 /// <para>
 /// A guard never throws: it reports a failure to bind through the <see cref="ChildProcessBindResult"/> so the caller can continue

@@ -13,12 +13,10 @@ namespace Nickelony.Toolkit.QuickPick.Commands;
 /// is listed dimmed, with the reason as the detail line, and cannot be accepted.
 /// </para>
 /// <para>
-/// The items are read from the catalog of the runner, the availability checks and the hooks on every listing, so a catalog that changes,
-/// a language switch and a rebound key show up the next time the palette lists. The items come ordered by title in the current UI culture,
-/// and the filter mode keeps that order, so the recently run commands come first and the others follow by title. Accepting an item starts
-/// the command through <see cref="CommandRunner.Start"/>, and the session of the palette has ended by then; a command that fails or is unavailable
-/// reports it through <see cref="CommandRunner.Ran"/>, which is where the host learns of it. A host that wants a narrower palette than its keys gives
-/// the provider a second runner over a narrower catalog.
+/// The items are read again on every listing. Accepting an item starts the command through <see cref="CommandRunner.Start"/>
+/// after the palette has closed, and a command that fails or is unavailable reports it through <see cref="CommandRunner.Ran"/>.
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#the-command-palette">guide</see> states the order
+/// and the fields of an item.
 /// </para>
 /// </remarks>
 public sealed class CommandQuickPickProvider : IQuickPickProvider

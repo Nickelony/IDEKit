@@ -54,19 +54,11 @@ internal static class TestProviders
 	}
 
 	/// <summary>Creates a provider that drives <paramref name="client"/>.</summary>
-	/// <param name="workspaceRootDirectoryPaths">The workspace root directories.</param>
-	/// <param name="client">The language-server client, or <see langword="null"/> when unavailable.</param>
-	/// <param name="options">The provider tunables, or <see langword="null"/> for the defaults.</param>
-	/// <param name="workspaceFileWatcherFactory">A workspace file watcher factory that replaces the default.</param>
-	/// <param name="workspaceSnapshotTrackerFactory">A workspace snapshot tracker factory that replaces the default.</param>
-	/// <param name="logger">The logger instance, or <see langword="null"/> for a no-op logger.</param>
-	/// <param name="profile">The profile, or <see langword="null"/> for <see cref="Profile"/>.</param>
-	/// <param name="testHooks">The observers of the interleaving points, or <see langword="null"/> for none.</param>
-	/// <param name="timeProvider">
-	/// The clock of the refresh debounce timers. A test that passes none runs with the debounce off, so a change refreshes at once and no test waits
-	/// on the delay; a test that passes a clock keeps the delay of <paramref name="options"/>, which is the default delay for <see langword="null"/>.
-	/// </param>
 	/// <returns>The provider, which owns <paramref name="client"/>.</returns>
+	/// <remarks>
+	/// A test that passes no <paramref name="timeProvider"/> runs with the debounce off, so a change refreshes at once and no test waits
+	/// on the delay. A test that passes a clock keeps the delay of <paramref name="options"/>, which is the default delay for <see langword="null"/>.
+	/// </remarks>
 	internal static LanguageServerFeatureProvider Create(
 		IReadOnlyList<string> workspaceRootDirectoryPaths,
 		ILanguageServerClient? client,

@@ -4,11 +4,6 @@ namespace Nickelony.Lsp.Provider;
 /// Creates the file watcher and the snapshot tracker of a workspace root: from the replacement factory when one is given,
 /// otherwise the framework default.
 /// </summary>
-/// <param name="options">The provider options the default implementations follow.</param>
-/// <param name="watchSpecifications">The file patterns the default watcher follows.</param>
-/// <param name="workspaceFileWatcherFactory">The factory that replaces the default watcher, or <see langword="null"/> for the default.</param>
-/// <param name="workspaceSnapshotTrackerFactory">The factory that replaces the default tracker, or <see langword="null"/> for the default.</param>
-/// <param name="logger">The logger the default implementations report to.</param>
 internal sealed class WorkspaceWatchingFactory(
 	LanguageServerFeatureProviderOptions options,
 	IReadOnlyList<FileWatchSpecification> watchSpecifications,

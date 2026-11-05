@@ -4,17 +4,13 @@ namespace Nickelony.CodeKit.Text.Editing;
 public static class TextEditKernel
 {
 	/// <summary>Validates source-offset edits against a text snapshot and returns descending operations.</summary>
-	/// <param name="snapshot">The immutable source text used for range validation.</param>
-	/// <param name="edits">
-	/// The edits to validate and prepare. A <see langword="null"/> replacement text, which a <see langword="default"/> edit carries,
-	/// is reported as an issue instead of throwing.
-	/// </param>
 	/// <returns>
 	/// A successful result containing descending-offset operations when all edits are valid, or a failed result with no operations and the collected
 	/// issues when any edit is rejected.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> or <paramref name="edits"/> is <see langword="null"/>.</exception>
 	/// <remarks>
+	/// A <see langword="null"/> replacement text, which a <see langword="default"/> edit carries, is reported as an issue instead of throwing.
 	/// An insertion that only touches a replacement's boundaries is accepted: one at the replacement's start lands before the replacement
 	/// text and one at its end lands after it. Multiple insertions at one source offset are ordered so applying the list in order inserts their texts
 	/// in the caller's edit order. A no-op edit contributes no operation but is still range-validated, so an out-of-range no-op is rejected;
@@ -81,11 +77,6 @@ public static class TextEditKernel
 	/// Prepares a batch in lenient mode: entries that are invalid or that conflict with an earlier accepted entry are skipped and reported
 	/// instead of rejecting the whole batch.
 	/// </summary>
-	/// <param name="snapshot">The immutable source text used for range validation.</param>
-	/// <param name="edits">
-	/// The edits to validate and prepare. A <see langword="null"/> replacement text, which a <see langword="default"/> edit carries,
-	/// is skipped with an issue instead of throwing.
-	/// </param>
 	/// <returns>
 	/// A preparation carrying the accepted operations and one issue per skipped entry; the batch may be empty when every entry was skipped.
 	/// </returns>
@@ -93,9 +84,10 @@ public static class TextEditKernel
 	/// <remarks>
 	/// Entries are evaluated in caller order, so the first valid, non-no-op entry is always accepted and a caller keeps the entry it ranks highest
 	/// by listing it first, even when a later entry overlaps it. An entry is skipped when it carries a <see langword="null"/> replacement text,
-	/// has a range outside the snapshot, or conflicts with an earlier accepted entry under the shared range rule set; a valid no-op
-	/// entry is ignored. The acceptance walk compares each entry with those accepted before it, so the cost is quadratic in the batch size.
-	/// Use <see cref="Prepare(ITextSnapshot, IEnumerable{TextIncrementalEdit})"/> when a batch must be all-or-nothing.
+	/// which a <see langword="default"/> edit does, has a range outside the snapshot, or conflicts with an earlier accepted entry under the shared
+	/// range rule set; a valid no-op entry is ignored. The acceptance walk compares each entry with those accepted before it, so the cost
+	/// is quadratic in the batch size. Use <see cref="Prepare(ITextSnapshot, IEnumerable{TextIncrementalEdit})"/> when a batch
+	/// must be all-or-nothing.
 	/// </remarks>
 	public static LenientTextEditPreparation PrepareSkippingInvalidEntries(ITextSnapshot snapshot, IEnumerable<TextIncrementalEdit> edits)
 	{
@@ -139,14 +131,13 @@ public static class TextEditKernel
 	}
 
 	/// <summary>Validates a hand-built batch of operations and returns the operations in application order.</summary>
-	/// <param name="operations">The operations to validate; they need not be ordered.</param>
 	/// <returns>
 	/// A successful result carrying the operations in descending application order when the batch is valid, or a failed result carrying the issues
 	/// that rejected it.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="operations"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A rejected batch is reported as preparation issues instead of throwing.
+	/// The operations need not be ordered. A rejected batch is reported as preparation issues instead of throwing.
 	/// <see cref="TextEditOperation"/> validates its own replacement text and offsets, so the only invalid entry is a <see langword="null"/>
 	/// element and a no-op is ignored. Ranges are not validated against a snapshot, and conflicts follow the shared range rule set;
 	/// use <see cref="Prepare(ITextSnapshot, IEnumerable{TextIncrementalEdit})"/> to check ranges against a document.

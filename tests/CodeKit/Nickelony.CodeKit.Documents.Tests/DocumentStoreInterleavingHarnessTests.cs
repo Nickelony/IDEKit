@@ -8,8 +8,6 @@ namespace Nickelony.CodeKit.Documents.Tests;
 /// Runs a seeded, deterministic sequence of store operations over a real local file system and checks the invariants after every step.
 /// </summary>
 /// <remarks>
-/// Unlike the deterministic suite, the harness scripts no results and drives the public store surface with a seeded sequence
-/// over a small pool of paths, so the reservation, tracking, gating and rebase machinery is exercised in combinations no test names in advance.
 /// A failure reports its seed, and the same seed replays the exact sequence, so a failing seed can be turned into a deterministic regression test.
 /// Every step is awaited, so the harness fuzzes the operation order, not thread interleavings, except the one step that runs a reopen
 /// with a replacement at the same time.

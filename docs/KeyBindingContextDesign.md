@@ -235,9 +235,10 @@ internal `BindingClaimRules` helper. These internal pieces carry the rule:
   Context, KeyChord Chord)`, whose always-active sentinel is a `null` token. The public surface spells the
   always-active context `null` as well, so no separate sentinel value exists.
 - `PublishedSnapshot.CommandsByChordPrefix` is a `FrozenDictionary<ContextChord, ImmutableArray<string>>`
-  keyed by `(declaringContext, prefix)` for every strict prefix of every dispatching chord, and its value
-  lists each command that owns a chord under the prefix once, so `IsChordPrefix(chord, token, predicate)` is
-  the same two probes as the lookup, each followed by a walk of the bucket.
+  keyed by `(declaringContext, prefix)` for every strict prefix of every dispatching chord.
+- The value of `CommandsByChordPrefix` lists each command that owns a chord under the prefix once, so
+  `IsChordPrefix(chord, token, predicate)` is the same two probes as the lookup, each followed by a walk of the
+  bucket.
 - `PublishedSnapshot.ShadowedCommandsByChordPrefix` has the same key and lists, per context and prefix, the
   always-active commands whose every chord under the prefix that context claims. The walk of the
   always-active bucket skips them.
@@ -356,8 +357,9 @@ the dispatcher that owns it.
 - **A generic `when` expression engine** (parser, evaluator, error surface, precedence). Rejected: no
   host needs arbitrary conditions - a mode is a single-valued host state - and it would widen the public
   surface, add a second source of truth for host state, and make "are these two bindings co-active?"
-  undecidable. VS Code answers that with an ordered rule list in which the last matching rule wins, which
-  makes dispatch order-sensitive.
+  undecidable.
+- **An ordered rule list in which the last matching rule wins**, as VS Code answers that question. Rejected: it makes
+  dispatch order-sensitive.
 - **Per-binding conditions stored in the user override file.** Rejected: predicates are application
   structure, and a persisted condition language would let a settings file change dispatch semantics; it
   would also break the guarantee that a settings document only maps commands to chords.

@@ -15,10 +15,6 @@ internal static class SemanticTokensDecoder
 	private static readonly IReadOnlyList<string> s_emptyModifiers = [];
 
 	/// <summary>Decodes a raw semantic token integer stream against document content.</summary>
-	/// <param name="data">The raw LSP semantic token integer stream.</param>
-	/// <param name="content">The document content the token positions refer to.</param>
-	/// <param name="tokenTypes">The semantic token types advertised by the server.</param>
-	/// <param name="tokenModifiers">The semantic token modifiers advertised by the server.</param>
 	/// <returns>
 	/// The decoded offset-based tokens; malformed tuples and tokens outside the content are ignored or clamped, while every tuple still advances
 	/// the delta cursor.

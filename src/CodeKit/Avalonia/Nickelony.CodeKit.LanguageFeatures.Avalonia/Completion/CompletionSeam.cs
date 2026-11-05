@@ -18,8 +18,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 /// <remarks>
 /// <para>
 /// These are the spots where the engines disagree on names and shapes: Avalonia raises the routed text-input and pointer-released events, and a list
-/// box lays out its items only while it is attached to a visual root. The bindings declare the same members, so the shared presenter reads one set
-/// of names.
+/// box lays out its items only while it is attached to a visual root.
 /// </para>
 /// <para>
 /// A completion window is a <c>Popup</c> hosted inside the editor's window, so a click in the list cannot activate a separate top-level window

@@ -6,13 +6,10 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>Associates one parsed shared diagnostic with the raw protocol payload the server sent.</summary>
-/// <param name="Diagnostic">The parsed diagnostic used for display and offset-based queries.</param>
-/// <param name="Payload">
-/// The raw protocol diagnostic exactly as received. A consumer that echoes it back remaps only the range; every other field is preserved verbatim.
-/// </param>
 /// <remarks>
 /// A payload reconstructed from the cache (for example a code-action request context) can echo the protocol fields the shared diagnostic
-/// does not model - <c>data</c>, <c>tags</c>, <c>codeDescription</c> and <c>relatedInformation</c>.
+/// does not model - <c>data</c>, <c>tags</c>, <c>codeDescription</c> and <c>relatedInformation</c>. A consumer that echoes the payload back remaps
+/// only the range; every other field is preserved verbatim.
 /// </remarks>
 internal readonly record struct DiagnosticEntry(Diagnostic Diagnostic, DiagnosticPayload Payload)
 {

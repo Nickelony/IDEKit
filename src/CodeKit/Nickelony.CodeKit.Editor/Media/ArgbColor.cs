@@ -1,13 +1,9 @@
 namespace Nickelony.CodeKit.Editor.Media;
 
 /// <summary>Describes a color as 8-bit alpha, red, green, and blue channels, independent of any UI toolkit.</summary>
-/// <param name="A">The alpha channel; <c>0</c> is fully transparent and <c>255</c> is fully opaque.</param>
-/// <param name="R">The red channel.</param>
-/// <param name="G">The green channel.</param>
-/// <param name="B">The blue channel.</param>
 /// <remarks>
-/// An editor binding converts the value to the toolkit's own color type when it builds a brush or pen, so a shared option or theme never exposes
-/// a host color type.
+/// The alpha channel runs from <c>0</c>, fully transparent, to <c>255</c>, fully opaque. An editor binding converts the value to the toolkit's
+/// own color type when it builds a brush or pen, so a shared option or theme never exposes a host color type.
 /// </remarks>
 public readonly record struct ArgbColor(byte A, byte R, byte G, byte B)
 {
@@ -21,9 +17,10 @@ public readonly record struct ArgbColor(byte A, byte R, byte G, byte B)
 	public static ArgbColor FromRgb(byte r, byte g, byte b) => new(A: 255, r, g, b);
 
 	/// <summary>Tries to parse a color written as hexadecimal digits after <c>#</c>.</summary>
-	/// <param name="text">The text to parse; surrounding white space is ignored.</param>
-	/// <param name="color">The parsed color when parsing succeeds; otherwise, the default value.</param>
-	/// <returns><see langword="true"/> when <paramref name="text"/> is a hexadecimal color; otherwise, <see langword="false"/>.</returns>
+	/// <returns>
+	/// <see langword="true"/> when the text is a hexadecimal color, surrounding white space ignored; otherwise, <see langword="false"/> and the color
+	/// is the default value.
+	/// </returns>
 	/// <remarks>
 	/// The accepted forms are <c>#RGB</c>, <c>#ARGB</c>, <c>#RRGGBB</c>, and <c>#AARRGGBB</c>, with digits of either case.
 	/// The alpha channel comes first, as in the WPF and Avalonia notations, and an omitted alpha is fully opaque; a short form

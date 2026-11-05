@@ -7,14 +7,6 @@ namespace Nickelony.Lsp.Provider;
 internal static class DocumentSymbolResponseParser
 {
 	/// <summary>Parses document symbols from an LSP document-symbol response into the shared offset-based model.</summary>
-	/// <param name="response">The document-symbol response payload, or <see langword="null"/> when unavailable.</param>
-	/// <param name="lineMap">The line map of the document content the ranges are resolved against.</param>
-	/// <param name="normalizedFilePath">
-	/// The normalized local path of the requested document, which keeps flat symbol entries that target the same document.
-	/// </param>
-	/// <param name="pathComparison">The comparison that decides whether a flat symbol entry targets the requested document.</param>
-	/// <param name="logger">The logger instance, or <see langword="null"/> for no logging.</param>
-	/// <param name="maxLoggedTextCharacters">The most characters of server text one log line carries, or <see langword="null"/> for no cut.</param>
 	/// <returns>The parsed symbols in response order with nested children preserved, or an empty list when no usable symbol is present.</returns>
 	internal static IReadOnlyList<DocumentSymbol> Parse(
 		DocumentSymbolResponse? response,

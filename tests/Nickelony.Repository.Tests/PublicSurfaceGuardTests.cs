@@ -11,9 +11,12 @@ using Nickelony.Testing;
 namespace Nickelony.Repository.Tests;
 
 /// <summary>
-/// A public type of a library ships with a consumer: another library of the repository or a sample host names it in code, or a row gives the adopter,
-/// the extension call, the wire record or the host scenario that needs it, so the public surface holds nothing that nothing produces or reads.
+/// A public type of a library ships with a consumer or a row, so the public surface holds nothing that nothing produces or reads.
 /// </summary>
+/// <remarks>
+/// A consumer is another library of the repository or a sample host that names the type in code. A row gives the adopter, the extension call,
+/// the wire record or the host scenario that needs the type.
+/// </remarks>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
 public sealed partial class PublicSurfaceGuardTests
@@ -25,10 +28,10 @@ public sealed partial class PublicSurfaceGuardTests
 	private const string WireKey = "wire:";
 	private const string ScenarioKey = "scenario:";
 
-	// The key that opens the reason of an unconsumed type, and what it claims:
-	// adopter - a host outside the repository names the type in code, which a grep of that host confirms;
-	// extension - the type holds extension methods that no library or sample of the repository calls;
-	// wire - the type is a record of the protocol wire model that a host reads through a Client event or a request result, or that a server writes;
+	// The reason of an unconsumed type opens with one key, and the key claims:
+	// adopter - a host outside the repository names the type in code, which a grep of that host confirms.
+	// extension - the type holds extension methods that no library or sample of the repository calls.
+	// wire - the type is a record of the protocol wire model that a host reads through a Client event or a request result, or that a server writes.
 	// scenario - a host that does the thing the reason names needs the type, and the reason ends with the page of docs/ that names the type,
 	// written in parentheses.
 	private static readonly string[] s_reasonKeys = [AdopterKey, ExtensionKey, WireKey, ScenarioKey];

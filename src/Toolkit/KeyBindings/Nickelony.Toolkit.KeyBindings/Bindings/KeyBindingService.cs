@@ -60,8 +60,8 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	/// The overrides use a schema version other than <see cref="KeyBindingOverrides.CurrentVersion"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
-	/// The overrides contain more than one entry for the same command id, bind the same chord to two commands in co-active contexts,
-	/// bind a chord an unremappable command owns or that would displace a context-scoped default, or bind two chords where one is a strict prefix
+	/// The overrides contain more than one entry for the same command id, or bind a chord an unremappable command owns or that would displace
+	/// a context-scoped default. They also bind the same chord to two commands in co-active contexts, or bind two chords where one is a strict prefix
 	/// of the other in a co-active context.
 	/// </exception>
 	/// <remarks>
@@ -225,18 +225,13 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	/// or <see cref="IKeyBindingService.Validate(string, System.Collections.Generic.IReadOnlyList{KeyChord}, KeyBindingConflictPolicy)"/>
 	/// operation would produce, or the outcome that refuses the proposal.
 	/// </summary>
-	/// <param name="commandId">The id of the command the proposal applies to.</param>
-	/// <param name="bindings">The proposed binding set.</param>
-	/// <param name="conflictPolicy">The policy that controls how chords owned by other commands are treated.</param>
-	/// <param name="outcome">Receives the outcome that refuses the proposal.</param>
 	/// <returns>
 	/// The candidate state, or <see langword="null"/> when the proposal is refused and <paramref name="outcome"/> carries the reason.
 	/// </returns>
 	/// <remarks>
-	/// An empty binding set is stored as an explicit override that unbinds the command. The conflict analysis
-	/// and the candidate construction are shared by <see cref="Validate"/> and <see cref="Apply"/>, so a dry run cannot disagree
-	/// with what <see cref="Apply"/> does; the candidate is built from clones, so the runtime state and the overrides store never share
-	/// mutable entries.
+	/// The conflict analysis and the candidate construction are shared by <see cref="Validate"/> and <see cref="Apply"/>, so a dry
+	/// run cannot disagree with what <see cref="Apply"/> does. The candidate is built from clones, so the runtime state and the overrides store
+	/// never share mutable entries.
 	/// </remarks>
 	private KeyBindingOverrides? PlanApply(
 		string commandId,
@@ -378,16 +373,9 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	/// always sets <see cref="BindingsChangedEventArgs.AffectsAllCommands"/>.
 	/// </param>
 	/// <remarks>
-	/// <para>
 	/// Everything that can fail - the display text formatter, which a host supplies, and the store - runs before any state is committed, so a store
 	/// that reports failure leaves the applied and published states unchanged. The store receives its own copy of the candidate, and the applied
 	/// state is another copy, so a store that mutates its argument cannot change the runtime state.
-	/// </para>
-	/// <para>
-	/// The notification sets <see cref="BindingsChangedEventArgs.AffectsAllCommands"/> when any command other than the target dispatches
-	/// different bindings afterwards, whichever operation caused it: a chord a proposal took from another command, or a default that regains
-	/// its chord once an override stops shadowing it.
-	/// </para>
 	/// </remarks>
 	private KeyBindingOutcome Commit(KeyBindingOverrides snapshot, string? commandId, bool targetsAllCommands = false)
 	{

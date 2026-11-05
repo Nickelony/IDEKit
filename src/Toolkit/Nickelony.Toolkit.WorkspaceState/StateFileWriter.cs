@@ -5,15 +5,10 @@ namespace Nickelony.Toolkit.WorkspaceState;
 
 /// <summary>Writes a state file whole through an <see cref="AtomicFileWriter"/>, or updates the document that the file holds.</summary>
 /// <remarks>
-/// <para>
 /// Every write and update of one file takes the lock of its path, so a store that shares the path with this one, and another thread,
-/// take turns inside the process. An update compares the file with what it read immediately before the publish and reads again when they differ,
-/// so a write by another process in between is not lost; the residual race is a write that lands between that comparison and the publish itself.
-/// </para>
-/// <para>
-/// A publish that removes the old file and cannot move the new content onto it leaves the content in a staged file. The writer moves it onto the file
-/// in a few further attempts, and otherwise keeps it under the recovery name of <see cref="StateFileRecovery"/>, which every read honors.
-/// </para>
+/// take turns inside the process. An update compares the file with what it read immediately before the publish and reads again when they differ.
+/// A staged file that could not be moved onto the file is moved in a few further attempts, and otherwise kept under the recovery name
+/// of <see cref="StateFileRecovery"/>.
 /// </remarks>
 internal sealed class StateFileWriter(AtomicFilePrimitives primitives)
 {

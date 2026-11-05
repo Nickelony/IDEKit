@@ -53,8 +53,6 @@ internal static class CompletionPriorityRanker
 	}
 
 	/// <summary>Builds the derived priority hint from the protocol ordering rank and the preselect flag.</summary>
-	/// <param name="priorityRank">The zero-based protocol ordering rank of the item.</param>
-	/// <param name="isPreselected">Whether the server preselected the item.</param>
 	/// <returns>The priority hint; a higher value sorts first.</returns>
 	/// <remarks>
 	/// Higher values sort first for consumers that order by a single number. The rank follows the protocol ordering key (<c>sortText</c>,

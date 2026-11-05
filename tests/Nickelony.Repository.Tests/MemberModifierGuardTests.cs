@@ -265,10 +265,12 @@ public sealed class MemberModifierGuardTests
 	}
 
 	/// <summary>
-	/// Reports whether a public member of a non-public type has no reason to be public: it is no override, no explicit implementation, no operator,
-	/// no member that a listed interface declares, no JSON-RPC target, no member that a serializer reads and no public constructor of a converter,
-	/// which the serializer creates by reflection.
+	/// Reports whether a public member of a non-public type has no reason to be public.
 	/// </summary>
+	/// <remarks>
+	/// A member has a reason when it is an override, an explicit implementation, an operator, a member that a listed interface declares,
+	/// a JSON-RPC target, a member that a serializer reads or a public constructor of a converter, which the serializer creates by reflection.
+	/// </remarks>
 	private static bool IsPublicOffender(MemberDeclarationSyntax member, string name, HashSet<string> implemented, bool isConverter)
 	{
 		if (!member.Modifiers.Any(SyntaxKind.PublicKeyword) || member.Modifiers.Any(SyntaxKind.OverrideKeyword))

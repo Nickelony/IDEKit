@@ -37,8 +37,10 @@ The client takes its transport as a constructor argument and asks it for a new c
 start. `StdioLanguageServerTransport` launches an executable as a child process and runs the protocol over its
 standard streams. Its `StdioLanguageServerTransportOptions` hold the launch settings: the arguments, the working
 directory (the executable's directory unless set), the environment variables, and the child-process lifetime
-guard. The guard is an `IChildProcessLifetimeGuard` of `Nickelony.Toolkit.Subprocess` that `ChildProcessLifetimeGuardFactory`
-returns once per connect: on Windows the default joins the child to a shared kill-on-close job object and every other
+guard.
+
+The guard is an `IChildProcessLifetimeGuard` of `Nickelony.Toolkit.Subprocess` that `ChildProcessLifetimeGuardFactory`
+returns once per connect. On Windows the default joins the child to a shared kill-on-close job object and every other
 platform uses a no-op, so a host that owns a container or job of its own supplies a factory that binds the child to it.
 A guard reports a failure to bind in its `ChildProcessBindResult`, and the transport logs it at the debug level and
 keeps the connection.
@@ -84,12 +86,12 @@ After `initialize` completes, the client publishes one immutable capability snap
 through `ILanguageServerClient.NegotiatedCapabilities`. It carries:
 
 - `TextDocumentSyncKind`, `SemanticTokenTypes`, and `SemanticTokenModifiers`.
-- `SupportsDidOpenClose`, which reads the `openClose` option of `textDocumentSync`: it is `false` when the server asked
-  for no `textDocument/didOpen` and `didClose`, which includes an options object that leaves the member out, the number
-  `0`, and a server that advertises no `textDocumentSync`, because the specification's default is `None` and
-  vscode-languageclient registers neither notification then either. It is `null` only for a snapshot that states
-  nothing, which is `NegotiatedServerCapabilities.None` and a snapshot that a host or a test double builds without
-  setting the member, and the provider sends both then.
+- `SupportsDidOpenClose`, which reads the `openClose` option of `textDocumentSync`:
+  - It is `false` when the server asked for no `textDocument/didOpen` and `didClose`. That includes an options object
+    that leaves the member out, the number `0`, and a server that advertises no `textDocumentSync`, because the
+    specification's default is `None` and vscode-languageclient registers neither notification then either.
+  - It is `null` only for a snapshot that states nothing, which is `NegotiatedServerCapabilities.None` and a snapshot
+    that a host or a test double builds without setting the member, and the provider sends both then.
 - `SupportsDidSave` and `DidSaveIncludesText`, which read the `save` option of `textDocumentSync`: the server asks for
   `textDocument/didSave` with `true` or an options object, and for the saved text with `includeText`.
 - A `Supports*` flag per negotiated request, documented on the snapshot type with the request it covers.
@@ -111,6 +113,9 @@ The `initialize` payload is normalized to the capabilities the client services:
 - `general.positionEncodings` is pinned to UTF-16.
 - `multilineTokenSupport` and `overlappingTokenSupport` are forced to `false` when advertised.
 
+A `ClientCapabilitiesFactory` that returns `null` yields an empty capabilities object, and a payload that does not
+serialize to a JSON object is replaced by an empty one with a logged warning.
+
 ## Protocol wire shapes
 
 Every LSP DTO and its `JsonConverter` lives in the `Nickelony.Lsp.Protocol` package, one folder per feature, in
@@ -123,11 +128,12 @@ the provider framework, and it is a package of its own, so code that reads or wr
 without taking the client. The converters are internal: `LspSerialization` is the one public entry point, and it
 builds the serializer options that read and write the messages. The conventions:
 
-- A wire type takes the specification's name as its stem and one suffix: `<Feature>Params` for the parameters
-  of a request or notification, `<Feature>Response` for what a request returns when no other structure carries
-  it, `...Capability` for the value of a `ServerCapabilities` member, and `...Payload` for any other structure,
-  including a part of a capability (`SemanticTokensLegendPayload`) and a structure that a request returns and
-  another structure also carries.
+- A wire type takes the specification's name as its stem and one suffix:
+  - `<Feature>Params` names the parameters of a request or notification.
+  - `<Feature>Response` names what a request returns when no other structure carries it.
+  - `...Capability` names the value of a `ServerCapabilities` member.
+  - `...Payload` names any other structure, including a part of a capability (`SemanticTokensLegendPayload`) and a
+    structure that a request returns and another structure also carries.
 - Every enum, the identifier structures (`TextDocumentIdentifier`) and the specification's root names
   (`ServerCapabilities`, `WorkspaceFolder`) keep the bare specification name. In the suffixed names,
   `Reference` is the find-references request (`ReferenceParams`), not a .NET reference.
@@ -138,10 +144,10 @@ builds the serializer options that read and write the messages. The conventions:
 - The references and formatting results are not a `<Feature>Response`: they are bare arrays of
   `LocationPayload` and `TextEditPayload`.
 - A result that another structure carries too is a `...Payload`, not a `...Response`:
-  `DocumentDiagnosticReportPayload` is also the type of the `RelatedDocuments` entries of a report,
-  `SignatureHelpPayload` is also the embedded `activeSignatureHelp` of `SignatureHelpContextPayload`, the `context`
-  of `SignatureHelpParams`, and `WorkspaceEditPayload` is also the `edit` of a code action and of
-  `ApplyWorkspaceEditParams`.
+  - `DocumentDiagnosticReportPayload` is also the type of the `RelatedDocuments` entries of a report.
+  - `SignatureHelpPayload` is also the embedded `activeSignatureHelp` of `SignatureHelpContextPayload`, the `context`
+    of `SignatureHelpParams`.
+  - `WorkspaceEditPayload` is also the `edit` of a code action and of `ApplyWorkspaceEditParams`.
 - A wire type's shape follows what the type must guarantee:
   - A `readonly record struct` is the default for requests, params, positions, ranges, identifiers, and flat
     payloads. `default` is a harmless empty value there, so a member the specification requires stays nullable
@@ -149,10 +155,10 @@ builds the serializer options that read and write the messages. The conventions:
   - A `sealed record` is a type that a struct could not keep honest. `default` would skip a validated or non-null
     member (`DefinitionTargetPayload`, `SymbolLocationPayload`, `MarkupContentPayload`), a non-null collection
     the constructor copies (`WorkspaceDocumentChangePayload`), or state beyond the members
-    (`PublishDiagnosticsParams.IsDegraded`). A payload with many members, most of them optional, is a
-    `sealed record` as well (`CompletionItemPayload`, `DiagnosticPayload`, `CodeActionPayload`,
-    `DocumentSymbolPayload`), and so is a response root whose `null` result the client reports as a failure
-    instead of reading it as an empty value (`InitializeResponse`).
+    (`PublishDiagnosticsParams.IsDegraded`).
+  - A payload with many members, most of them optional, is a `sealed record` as well (`CompletionItemPayload`,
+    `DiagnosticPayload`, `CodeActionPayload`, `DocumentSymbolPayload`), and so is a response root whose `null`
+    result the client reports as a failure instead of reading it as an empty value (`InitializeResponse`).
   - A `readonly record struct` whose every member is nullable by design may copy its collections in its
     constructor, because `default` (every member `null`) is the valid empty value: `WorkspaceEditPayload`.
   - A `sealed class` is a response root that a converter builds around a list or a few optional members
@@ -167,10 +173,10 @@ builds the serializer options that read and write the messages. The conventions:
 - The semantic-token wire shapes are wire-only: the raw `int[]` stream and the tolerant response payload live in
   the `SemanticTokens` folder of `Nickelony.Lsp.Protocol`, and the decoded offset-based `SemanticToken` model lives in
   `Nickelony.CodeKit.LanguageFeatures`.
-- `MarkupContentPayload` types every markup member. A documentation member reads the protocol's
-  `string | MarkupContent`, where a bare string is plain text. `HoverResponse.Contents` is a list of them that reads
-  `MarkupContent`, `MarkedString` and `MarkedString[]`, where a bare string is Markdown and a `{ language, value }`
-  code block becomes a fenced Markdown block. A markup payload always writes back as `MarkupContent`.
+- `MarkupContentPayload` types every markup member, and a markup payload always writes back as `MarkupContent`.
+  - A documentation member reads the protocol's `string | MarkupContent`, where a bare string is plain text.
+  - `HoverResponse.Contents` is a list of them that reads `MarkupContent`, `MarkedString` and `MarkedString[]`,
+    where a bare string is Markdown and a `{ language, value }` code block becomes a fenced Markdown block.
 - A signature-help parameter's `label` is a `SignatureHelpParameterLabelPayload`: the label text, or the offsets of
   the label inside the signature label.
 - A signature-help `activeParameter` is a `SignatureHelpActiveParameterPayload`: absent, an explicit `null` (no
@@ -285,10 +291,11 @@ A server decides how long its lines and its frames are, so `ServerOutputOptions`
   the bound.
 - The client reads the header block of a frame as its bytes arrive and compares the announced size with the bound
   before it buffers the content, so a frame past the bound costs the header block and one read, not its content.
-- A frame whose `Content-Length` header cannot be compared with the bound also ends the session: a value that is not
-  a plain run of digits, a value with too many digits after its leading zeros, a header line longer than the client
-  tracks, and a second `Content-Length` header in one frame. The base protocol allows none of them, and the message
-  handler reads some of them differently from the client, so the client lets none through.
+- A frame whose `Content-Length` header cannot be compared with the bound also ends the session:
+  - A value that is not a plain run of digits, a value with too many digits after its leading zeros, a header line
+    longer than the client tracks, and a second `Content-Length` header in one frame all end it.
+  - The base protocol allows none of them, and the message handler reads some of them differently from the client,
+    so the client lets none through.
 - A session that a bound ends fails with a message that names the option and its value. The failure reaches the
   host in the error log, as the inner exception of each request the loss fails (a
   `LanguageServerConnectionUnavailableException`), and as the `Exception` of a start it ends.
@@ -318,10 +325,12 @@ A malformed protocol payload follows a per-feature tolerance policy:
 ## Limitations
 
 - **Path identity follows `PathComparison`.** `LanguageServerClientOptions.PathComparison` decides whether two
-  workspace roots are duplicates and whether two diagnostics payloads are for one document. It defaults to the
-  platform rule (case-insensitive on Windows and macOS, ordinal elsewhere), which is an assumption and not a probe of
-  the volume, so a host on a case-sensitive volume sets `LocalPathComparisonPolicy.CaseSensitive`. A provider hands
-  the client the comparison of its own options, and a host that builds the client itself passes the same value to both.
+  workspace roots are duplicates and whether two diagnostics payloads are for one document.
+  - It defaults to the platform rule (case-insensitive on Windows and macOS, ordinal elsewhere), which is an
+    assumption and not a probe of the volume, so a host on a case-sensitive volume sets
+    `LocalPathComparisonPolicy.CaseSensitive`.
+  - A provider hands the client the comparison of its own options, and a host that builds the client itself passes the
+    same value to both.
 - **Workspace folders are fixed at construction.** Each entry is validated: null, empty, whitespace-only, and
   relative entries are rejected, and so are duplicates, by normalized-path identity. Every entry is advertised
   through `workspace/workspaceFolders`, with the first as the primary `rootUri`, and the client never sends
@@ -358,9 +367,9 @@ A malformed protocol payload follows a per-feature tolerance policy:
   the records of `Nickelony.Lsp.Protocol`, not a per-feature typed facade (that lives in
   `Nickelony.Lsp.Provider`/`Nickelony.Lsp.Lua`). `LspMethodNames` holds the method strings
   those two members take, and a host sends only the client-to-server methods: the client sends the lifecycle
-  methods and handles every server-to-client method itself. A payload a host builds itself must be
-  serialized with `LspSerialization.ForPayloads()`, because the client normalizes only the
-  payloads it builds (capabilities, initialization options, settings).
+  methods and handles every server-to-client method itself.
+  - A payload a host builds itself must be serialized with `LspSerialization.ForPayloads()`, because the client
+    normalizes only the payloads it builds (capabilities, initialization options, settings).
 - **There is no restart or orderly stop method.** A restart is `EnsureStartedAsync` again after the connection was marked
   unhealthy (the documented restart contract), and stopping is disposal.
 - **Completion snippets stay raw.** The client forwards `insertTextFormat` and the snippet text untouched, so

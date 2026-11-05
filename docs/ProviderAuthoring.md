@@ -93,9 +93,10 @@ When several languages share one server binary, one factory serves them all. It 
 Roslyn, the `RoslynLanguage` enum) and maps it to an internal descriptor that holds the language's identity
 (the language identifier and the display name) and its own source and project watch patterns. The factory
 composes those patterns with the shared build inputs, declared once, and builds every language-neutral value
-(the handshake, the server arguments, the settings, and the diagnostic mapping) for all of them. One provider
-instance serves one language-server session with one language, so a workspace that mixes the languages runs one
-provider, and one server process, for each.
+(the handshake, the server arguments, the settings, and the diagnostic mapping) for all of them.
+
+One provider instance serves one language-server session with one language, so a workspace that mixes the languages
+runs one provider, and one server process, for each.
 
 Use this shape when one server binary serves several languages, as `Nickelony.Lsp.Roslyn` does
 for C# and Visual Basic ([Roslyn guide](RoslynGuide.md#position)). Use the standalone shape above
@@ -212,17 +213,18 @@ apply only to a client that the provider creates.
 - A null, empty or whitespace server executable path yields no client, and the provider reports a persistent
   `StartupFailed` with the `MissingClientFailureMessage` of the profile. `StdioLanguageServerTransport` itself
   throws for such a path (`ArgumentNullException` for null, `ArgumentException` otherwise).
-- The profile maps onto the client as follows. `Launch` configures the `StdioLanguageServerTransport` that the
-  provider creates over the executable path: the arguments, the working directory, the environment variables
-  and the child-process guard. `ClientCapabilities` feeds the client capabilities through
-  `LanguageServerClientCapabilitiesBuilder`.
-  `Hooks.BuildSettings` is the `SettingsFactory` (a `Func<JsonNode>` that returns the settings document: the
-  client caches it for `workspace/configuration` answers, pushes it through `workspace/didChangeConfiguration`
-  at startup, and pushes it again when the provider calls `PushSettingsAsync`).
-  `Hooks.BuildInitializationOptions` is the initialization options, and `Hooks.BuildSessionStartNotifications`,
-  when set, is the `SessionStartNotificationsFactory`, which also receives a token that is canceled when the
-  start is canceled, so a hook that walks the disk observes it. A host that needs the
-  `InitializeRequestTimeout`/`ShutdownRequestTimeout`/`DisposeWaitTimeout` budgets builds the client itself.
+- The profile maps onto the client as follows:
+  - `Launch` configures the `StdioLanguageServerTransport` that the provider creates over the executable path: the
+    arguments, the working directory, the environment variables and the child-process guard.
+  - `ClientCapabilities` feeds the client capabilities through `LanguageServerClientCapabilitiesBuilder`.
+  - `Hooks.BuildSettings` is the `SettingsFactory` (a `Func<JsonNode>` that returns the settings document). The
+    client caches it for `workspace/configuration` answers, pushes it through `workspace/didChangeConfiguration` at
+    startup, and pushes it again when the provider calls `PushSettingsAsync`.
+  - `Hooks.BuildInitializationOptions` is the initialization options.
+  - `Hooks.BuildSessionStartNotifications`, when set, is the `SessionStartNotificationsFactory`, which also receives
+    a token that is canceled when the start is canceled, so a hook that walks the disk observes it.
+- A host that needs the `InitializeRequestTimeout`/`ShutdownRequestTimeout`/`DisposeWaitTimeout` budgets builds the
+  client itself.
 - The `logger` goes to the client, so its connection and server-message diagnostics reach the host's logger.
 - Declare the capability delta as a `LanguageServerClientCapabilitiesOptions.Default with { ... }` value. Build
   the settings document, and any initialization options that depend on the session options, in dedicated
@@ -245,13 +247,15 @@ open/update, first workspace-change forwarding) through one serialized startup p
   settles, up to a bounded number of retries. When the connection keeps failing, the call sends nothing.
 - The record keeps its open lease for a later restart replay only when the open was committed locally. The
   provider commits locally only while the client is down, because only a start that finds it down takes the
-  replay snapshot. It skips that commit while a start holds the startup lock, while the client is ready, while
-  it is `Starting` or `Failed`, or while an interrupted replay is pending, and the open is retried as the
-  previous bullet describes. An update skipped this way is dropped, and the next update carries the content.
+  replay snapshot.
+- The provider skips that commit while a start holds the startup lock, while the client is ready, while it is
+  `Starting` or `Failed`, or while an interrupted replay is pending, and the open is retried as the previous bullet
+  describes.
+- An update skipped this way is dropped, and the next update carries the content.
 - Consecutive-failure counting uses the hard failure threshold from `LanguageServerFeatureProviderOptions`,
-  where a start that the client reports as not ready and an unexpected startup exception both count; once the latch engages, the
-  reported failed state holds until the provider is recreated and is not downgraded by a later connection
-  fault.
+  where a start that the client reports as not ready and an unexpected startup exception both count.
+- Once the latch engages, the reported failed state holds until the provider is recreated and is not downgraded by
+  a later connection fault.
 
 The profile supplies the failure messages: `TransientStartupFailureMessage`, `PersistentStartupFailureMessage`
 and `MissingClientFailureMessage`. They default to sentences built from `ServerDisplayName` and
@@ -283,9 +287,10 @@ the send and the refresh, because the server's copy still describes the previous
 The open and the close follow the `openClose` option of `textDocumentSync` alone. A server that asked for neither
 gets neither, and its requests still carry the document's URI; an open that is not sent still starts the refresh.
 The change follows the negotiated `TextDocumentSyncKind` alone, as it does in vscode-languageclient, so a server that
-asked for changes without the open gets changes for a document it was never told about. A server that advertises no
-`textDocumentSync` asked for neither, because the specification's default is `None`. A capability snapshot that states
-nothing, such as a host's test double, gets both the open and the close.
+asked for changes without the open gets changes for a document it was never told about.
+
+A server that advertises no `textDocumentSync` asked for neither, because the specification's default is `None`. A
+capability snapshot that states nothing, such as a host's test double, gets both the open and the close.
 
 An open, a restart replay and a rename start their refresh at once. A change holds it until
 `LanguageServerFeatureProviderOptions.RefreshDebounceDelay` passes without a later change, so a burst of edits
@@ -338,7 +343,7 @@ The profile supplies:
 - `Hooks.IsConfigurationPath` is the configuration-file predicate that triggers a settings push before the
   watched-files notification is forwarded: the provider calls `ILanguageServerClient.PushSettingsAsync`, and the
   client sends the document its `SettingsFactory` returns, the same one that answers `workspace/configuration`.
-  A language whose settings do not come from a workspace file returns `false` unconditionally (Roslyn, for C# and
+- A language whose settings do not come from a workspace file returns `false` unconditionally (Roslyn, for C# and
   Visual Basic: its options drive the settings, while a watched build-file change is still forwarded so the
   server reloads the affected projects).
 
@@ -369,9 +374,10 @@ A feature the framework lacks is added to the framework as a slice of the same s
 3. An internal `{Feature}Provider` that implements the feature's language-feature contract:
    build a `DocumentRequestDescriptor` (the capability gate and the request), send it through
    `IDocumentRequestPipeline`, and map the response with the parser. The provider exposes it as a public
-   member that guards its arguments and passes the call on. A request-to-wire mapping of one
-   statement stays inline in the provider; a longer one is a static `{Feature}ContextConversion` beside the
-   response parser, as `CompletionContextConversion` is, so the provider reads as a descriptor, a send and a parse.
+   member that guards its arguments and passes the call on.
+   - A request-to-wire mapping of one statement stays inline. A longer one is a static `{Feature}ContextConversion`
+     beside the response parser, as `CompletionContextConversion` is, so the provider reads as a descriptor, a send
+     and a parse.
 4. The aggregate member. The feature contract lives in `Nickelony.CodeKit.LanguageFeatures` and
    `ILanguageServerFeatureProvider` inherits it, so the sealed `LanguageServerFeatureProvider` gains the public member
    in `LanguageServerFeatureProvider.Features.cs`, which calls the internal provider.
@@ -428,9 +434,9 @@ disposed after the provider stopped listening to it.
   internally (dictionary keys, routing, comparisons).
 - Convert to protocol URIs with `FileUriConversion.FromPath(normalizedPath)` and back with
   `FileUriConversion.TryGetPath`, which rejects a remote authority unless the call passes
-  `FileUriAuthorityPolicy.AllowRemote`. The framework compares document paths through
-  `LanguageServerFeatureProviderOptions.PathComparison`, which defaults to
-  `LocalPathComparisonPolicy.ForCurrentPlatform` (Windows and macOS are case-insensitive). A language package
+  `FileUriAuthorityPolicy.AllowRemote`.
+- The framework compares document paths through `LanguageServerFeatureProviderOptions.PathComparison`, which defaults
+  to `LocalPathComparisonPolicy.ForCurrentPlatform` (Windows and macOS are case-insensitive). A language package
   compares the file-name parts it matches itself, such as extensions, with the platform policy (`Comparer` for
   dictionary keys, `Comparison` for string operations).
 - Document identity is the normalized path end to end. There is no document-to-root routing
@@ -471,12 +477,14 @@ encoding.
 
 - The framework contains the profile delegates it calls around its own work (the configuration-path probe) and
   the word rule of the diagnostic mapping policy: the fault is logged as contained and the operation still
-  reports its documented result. The client contains a fault of its settings factory the same way: the push is
-  skipped and logged, so the watched-files notification still goes out.
+  reports its documented result.
+- The client contains a fault of its settings factory the same way: the push is skipped and logged, so the
+  watched-files notification still goes out.
 - Failure text: the profile supplies the startup-failure and missing-client messages, which default to sentences
   built from the display names, and a language package sets them when its wording carries installation
-  instructions or product names. The watcher-failure message is host-neutral framework copy, so the framework
-  authors it and a host localizes by mapping the message at its own presentation layer.
+  instructions or product names.
+- The watcher-failure message is host-neutral framework copy, so the framework authors it and a host localizes by
+  mapping the message at its own presentation layer.
 
 ### Lazy startup and capability flags
 
@@ -536,10 +544,11 @@ one, and never let an event for generation N affect generation N+1.
   during a restart replay still closes a document the replay reopened instead of leaving a phantom
   server-open copy.
 - The calls on one document reach its lane in the order the host made them, also while an earlier call
-  waits for the connection to start. A close made after an open therefore closes the document that open opened,
-  and a close or an open ends the updates of its document that still wait for the connection, so an update made
-  before a close cannot recreate the record the close removed. A save likewise reaches the server after every change
-  the host made before it. A call on another document never waits for it.
+  waits for the connection to start. A close made after an open therefore closes the document that open opened.
+- A close or an open ends the updates of its document that still wait for the connection, so an update made
+  before a close cannot recreate the record the close removed.
+- A save reaches the server after every change the host made before it, and a call on another document never waits
+  for it.
 
 ### Test strategy
 

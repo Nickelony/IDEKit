@@ -24,8 +24,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Text;
 /// Callers increment it with <see cref="System.Threading.Interlocked"/>, and the next request after the increment recomputes the value.
 /// Each request captures the revision before the factory runs, so a value produced while the epoch changes is rebuilt on the next request
 /// instead of being served. Use the cache on the document's owner thread, like all editor document access; it is not thread-safe. The cache relies
-/// on the editor replacing <c>TextDocument.Version</c> on every change, which a test pins against the engine; an engine that mutated the version
-/// object in place would need a change counter instead of the reference comparison.
+/// on the editor replacing <c>TextDocument.Version</c> on every change; an engine that mutated the version object in place would need a change
+/// counter instead of the reference comparison.
 /// </remarks>
 internal sealed class DocumentVersionCache<T>
 	where T : class

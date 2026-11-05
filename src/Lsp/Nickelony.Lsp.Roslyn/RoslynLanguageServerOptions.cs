@@ -9,8 +9,8 @@ namespace Nickelony.Lsp.Roslyn;
 /// <para>
 /// Pass a <see cref="RoslynLanguageServerOptions"/> instance to <see cref="RoslynLanguageServerProfileFactory"/>
 /// to override the session of that profile. The project maximum is applied on the launch command line,
-/// carried in the initialization options and caps the projects the profile asks the server to load on each session start; the folder maximum caps
-/// the folders the profile walks to find them; the completion setting is mirrored into the settings document the provider serves for the server's
+/// carried in the initialization options, and caps the projects the profile asks the server to load on each session start. The folder maximum caps
+/// the folders the profile walks to find them. The completion setting is mirrored into the settings document the provider serves for the server's
 /// <c>workspace/configuration</c> requests.
 /// </para>
 /// </remarks>

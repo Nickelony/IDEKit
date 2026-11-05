@@ -54,13 +54,10 @@ public static class FindReplaceOperations
 
 	/// <summary>Returns the number of matches of the query pattern in <paramref name="text"/>.</summary>
 	/// <returns>The number of matches, or zero when the pattern is empty.</returns>
-	/// <exception cref="ArgumentNullException">
-	/// <paramref name="text"/> is <see langword="null"/>, or the query pattern is <see langword="null"/>.
-	/// </exception>
+	/// <exception cref="ArgumentNullException"><paramref name="text"/> or the query pattern is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The query pattern is not a valid regular expression.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// The query match timeout is negative (except for <see cref="Regex.InfiniteMatchTimeout"/>) or exceeds the maximum accepted
-	/// by <see cref="Regex"/>.
+	/// The query match timeout is negative (except for <see cref="Regex.InfiniteMatchTimeout"/>) or exceeds the maximum <see cref="Regex"/> accepts.
 	/// </exception>
 	/// <exception cref="RegexMatchTimeoutException">A match attempt exceeds a finite query match timeout.</exception>
 	public static int CountMatches(string text, SearchQuery query)
@@ -77,21 +74,14 @@ public static class FindReplaceOperations
 
 	/// <summary>Returns all matches of the query pattern in <paramref name="text"/>.</summary>
 	/// <returns>The matches in document order, or an empty collection when the pattern is empty.</returns>
-	/// <exception cref="ArgumentNullException">
-	/// <paramref name="text"/> is <see langword="null"/>, or the query pattern is <see langword="null"/>.
-	/// </exception>
+	/// <exception cref="ArgumentNullException"><paramref name="text"/> or the query pattern is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The query pattern is not a valid regular expression.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// The query match timeout is negative (except for <see cref="Regex.InfiniteMatchTimeout"/>) or exceeds the maximum accepted
-	/// by <see cref="Regex"/>.
+	/// The query match timeout is negative (except for <see cref="Regex.InfiniteMatchTimeout"/>) or exceeds the maximum <see cref="Regex"/> accepts.
 	/// </exception>
 	/// <exception cref="RegexMatchTimeoutException">
-	/// A match attempt exceeds a finite query match timeout while the returned collection is enumerated.
+	/// A match attempt exceeds a finite query match timeout while the lazily evaluated collection is enumerated.
 	/// </exception>
-	/// <remarks>
-	/// The returned collection is evaluated lazily while it is enumerated, so a finite query match timeout is enforced during enumeration
-	/// rather than by this call.
-	/// </remarks>
 	public static MatchCollection FindAllMatches(string text, SearchQuery query)
 	{
 		ArgumentNullException.ThrowIfNull(text);
@@ -107,12 +97,10 @@ public static class FindReplaceOperations
 
 	/// <summary>Finds the first match that starts at or after <paramref name="startOffset"/>.</summary>
 	/// <returns>The first match at or after <paramref name="startOffset"/>, or <see langword="null"/> when there is none.</returns>
-	/// <exception cref="ArgumentNullException">
-	/// <paramref name="text"/> is <see langword="null"/>, or the query pattern is <see langword="null"/>.
-	/// </exception>
+	/// <exception cref="ArgumentNullException"><paramref name="text"/> or the query pattern is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <paramref name="startOffset"/> is outside the document text, or the query match timeout is negative
-	/// (except for <see cref="Regex.InfiniteMatchTimeout"/>) or exceeds the maximum accepted by <see cref="Regex"/>.
+	/// (except for <see cref="Regex.InfiniteMatchTimeout"/>) or exceeds the maximum <see cref="Regex"/> accepts.
 	/// </exception>
 	/// <exception cref="ArgumentException">The query pattern is not a valid regular expression.</exception>
 	/// <exception cref="RegexMatchTimeoutException">A match attempt exceeds a finite query match timeout.</exception>
@@ -143,12 +131,10 @@ public static class FindReplaceOperations
 
 	/// <summary>Finds the last match that ends at or before <paramref name="endOffset"/>.</summary>
 	/// <returns>The last match at or before <paramref name="endOffset"/>, or <see langword="null"/> when there is none.</returns>
-	/// <exception cref="ArgumentNullException">
-	/// <paramref name="text"/> is <see langword="null"/>, or the query pattern is <see langword="null"/>.
-	/// </exception>
+	/// <exception cref="ArgumentNullException"><paramref name="text"/> or the query pattern is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <paramref name="endOffset"/> is outside the document text, or the query match timeout is negative
-	/// (except for <see cref="Regex.InfiniteMatchTimeout"/>) or exceeds the maximum accepted by <see cref="Regex"/>.
+	/// (except for <see cref="Regex.InfiniteMatchTimeout"/>) or exceeds the maximum <see cref="Regex"/> accepts.
 	/// </exception>
 	/// <exception cref="ArgumentException">The query pattern is not a valid regular expression.</exception>
 	/// <exception cref="RegexMatchTimeoutException">A match attempt exceeds a finite query match timeout.</exception>
@@ -193,8 +179,7 @@ public static class FindReplaceOperations
 	/// </exception>
 	/// <exception cref="ArgumentException">The query pattern is not a valid regular expression.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// The query match timeout is negative (except for <see cref="Regex.InfiniteMatchTimeout"/>) or exceeds the maximum accepted
-	/// by <see cref="Regex"/>.
+	/// The query match timeout is negative (except for <see cref="Regex.InfiniteMatchTimeout"/>) or exceeds the maximum <see cref="Regex"/> accepts.
 	/// </exception>
 	/// <exception cref="RegexMatchTimeoutException">A match attempt exceeds a finite query match timeout.</exception>
 	/// <remarks>

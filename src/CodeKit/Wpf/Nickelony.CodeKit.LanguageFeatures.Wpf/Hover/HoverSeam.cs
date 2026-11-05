@@ -8,8 +8,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 /// <summary>Gives the hover pointer source its WPF calls: the pointer subscriptions on a text area.</summary>
 /// <remarks>
 /// The pointer source is shared binding source, and the pointer events are the spot where the engines disagree on names: WPF raises the previewed
-/// mouse move and the mouse leave. This type is the WPF half of that seam; the bindings declare the same members, so the shared source reads one set
-/// of names.
+/// mouse move and the mouse leave.
 /// </remarks>
 internal static class HoverSeam
 {

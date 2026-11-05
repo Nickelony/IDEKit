@@ -12,10 +12,6 @@ namespace Nickelony.Lsp.Provider;
 internal static class CodeActionContextConversion
 {
 	/// <summary>Builds the protocol context for the range that a code-action request names.</summary>
-	/// <param name="request">The code-action request whose range selects the diagnostics.</param>
-	/// <param name="lineMap">The line map of the request's text, which maps each diagnostic range back to line and character positions.</param>
-	/// <param name="diagnostics">The cached diagnostics of the document.</param>
-	/// <param name="sourceContent">The content that the cached diagnostics' offsets refer to, or <see langword="null"/> when none is cached.</param>
 	/// <returns>
 	/// A context of the diagnostics the request names, or, when it names none, those cached diagnostics that intersect the requested range,
 	/// or an empty context when the cache describes other text. The context carries the request's kind filter.

@@ -35,7 +35,7 @@ The dependency direction is fixed:
   language-features package references its own base package. Each TextMate and Markdown binding package
   references its base package the same way, and no neutral package references a binding.
 - The neutral packages are never pushed upward: `Text`, `Editor`, `LanguageFeatures` and its controllers must not know
-  about a UI toolkit, a binding, or a concrete editor control. A type that needs a UI toolkit
+  about a UI toolkit, a binding, or a concrete editor control. A type that needs a toolkit
   type lives in the binding; the neutral half is the contract, planner, or record the
   binding consumes.
 - `Nickelony.Lsp.Provider.Abstractions` references `Nickelony.CodeKit.LanguageFeatures` only, so a
@@ -148,10 +148,11 @@ The package README and `PublicAPI.*.txt` list the full surface; one exemplar per
 
 The `Toolkit` packages it takes are in the [dependency
 diagram](https://github.com/Nickelony/Toolkit/blob/main/README.md#dependency-diagram) of the root README.
-The engine-free behavior that drives those contracts, in one namespace per feature: a controller for each
-feature with its options, hooks and presentation state, the `CompletionSessionKernel` and `SnippetExpander` that
-completion shares, the definition resolvers (`DefinitionResolver`, `HoverDefinitionResolver`), the
-`DocumentSymbolOutlineBuilder` projection, and the quick-pick modes that read the editor or the language server.
+The engine-free behavior that drives those contracts sits in one namespace per feature: a controller for each
+feature with its options, hooks and presentation state. It also holds the `CompletionSessionKernel` and
+`SnippetExpander` that completion shares, the definition resolvers (`DefinitionResolver`,
+`HoverDefinitionResolver`), the `DocumentSymbolOutlineBuilder` projection, and the quick-pick modes that read the
+editor or the language server.
 The [import map](ConsumerIntegration.md#packages-and-imports-by-feature) names each namespace. A language-server
 package never references it.
 
@@ -243,8 +244,9 @@ binding owns. A piece identical modulo the engine namespace is single-sourced in
   `CodeActionPresenter` and its menu) are toolkit windowing, not language logic.
 - **Dispatcher adaptation** wraps one toolkit's dispatcher and thread-affinity rules behind the neutral
   `IUiDispatcher` interface: the public `UiDispatcher` of `Nickelony.Toolkit.AsyncCoordination.Wpf` and
-  `Nickelony.Toolkit.AsyncCoordination.Avalonia` implements it over the toolkit dispatcher, so shared controller code never
-  names a toolkit dispatcher type. A binding references the package of its toolkit and writes no adapter of its own.
+  `Nickelony.Toolkit.AsyncCoordination.Avalonia` implements it over the toolkit dispatcher, so shared controller
+  code never names a toolkit dispatcher type.
+- **A binding writes no dispatcher adapter of its own.** It references the package of its toolkit.
 - **Margins and renderers** (`LineStatusMarginBase`-derived margins,
   `DiagnosticsRenderer`) draw into one toolkit's visual layers: the margins derive from the engine's
   `AbstractMargin`, and the renderer implements `IBackgroundRenderer`.
@@ -275,11 +277,10 @@ binding owns. A piece identical modulo the engine namespace is single-sourced in
 - **Shared engine-free helpers are not binding types.** One that several packages need is public API of the
   lowest package they reference, as lever A of the [editor sharing guide](EditorSharingGuide.md#1-levers-for-sharing)
   sets out.
-- **The completion popup and its tooltip exist in the WPF binding only.** The WPF binding builds its own
-  `CompletionPopup` and owns its tooltip, while AvaloniaEdit's window shows its own tooltip. So the Avalonia binding
-  declares no TooltipTheme option, no ConfigureTooltip, ResolveDescriptionAsync or BuildMarkdownContent hook, and no
-  `CompletionPopup`; the parity allow-list names each. The [language-features
-  guide](EditorLanguageFeaturesGuide.md#the-completion-popup) describes the popup and its tooltip.
+- **The completion popup and its tooltip exist in the WPF binding only.** AvaloniaEdit's window shows its own
+  tooltip, so the Avalonia binding declares no TooltipTheme option, no ConfigureTooltip, ResolveDescriptionAsync or
+  BuildMarkdownContent hook, and no `CompletionPopup`; the parity allow-list names each. The [language-features
+  guide](EditorLanguageFeaturesGuide.md#the-completion-popup) describes them.
 - **Markdown documentation shows as raw text in the Avalonia tooltip.** AvaloniaEdit shows an item's Description in
   its own tooltip, so a Markdown documentation shows there as raw text until the engine exposes the tooltip to
   render it.
@@ -457,14 +458,15 @@ Test layering:
 
 - Host-owned behavior: key gestures such as Ctrl+Space, the choice of which popup wins when two compete, the
   scope at the caret (`CompletionControllerHooks.ScopeAt`), and undo grouping are host code, not binding surface.
-  How a hover or signature-help popup anchors and closes, and which typed characters open completion and
+- How a hover or signature-help popup anchors and closes, and which typed characters open completion and
   signature help, are binding surface, which the presenters and the completion controller own.
 - Workspace-edit application is not binding surface either: `WorkspaceEditApplier` of
   `Nickelony.CodeKit.Documents.Views` applies a language-server edit to every view of the documents it names.
 - Composition is host code too: no binding offers a per-editor object that installs the auto-closing service,
   the trackers and the margins in one call, a one-call workspace setup, or a lookup that picks a language
-  server by file extension. Each host composes those pieces, as the base package readme shows, because the
-  pieces a host installs and their order differ between hosts.
+  server by file extension.
+- Each host composes those pieces, as the base package readme shows, because the pieces a host installs and their
+  order differ between hosts.
 - The document packages (`Nickelony.CodeKit.Documents`, `Nickelony.Toolkit.QuickPick.Files`,
   `Nickelony.CodeKit.Documents.Views`) are independent of editor bindings; combine them with a binding in host code.
 - Never fork neutral logic into a binding. Extend `Text`/`Editor`/`LanguageFeatures` with the

@@ -414,7 +414,13 @@ overlap from leaving a view on older text or on a document the store stopped tra
 
 - A view that is already registered is reported as `AlreadyOpen` with the snapshot of the document it is attached
   to.
-- A different view that duplicates a registered view id is `ViewInUse`.
+- A different view that duplicates a registered view id is `ViewInUse`, and the result carries no snapshot when
+  the coordinator sees the duplicate before it loads the document.
+- A view whose own `Open` answers `AlreadyOpen` is `ViewInUse` and stays untouched, unless a concurrent open
+  registered the same instance, which is a no-op reported as `AlreadyOpen`.
+- A view that already has a document, pending edits or a conflict is `ViewUnavailable`; when a view member threw
+  while the coordinator read the id or the state, the failure of the result carries the exception.
+- Any other unexpected exception of the open or attach phase is `OpenFailed` without a snapshot.
 - A file or directory delete that completes closes and detaches every attached view of the removed
   documents, including a view that attached to a removed document while the delete ran.
 - A view whose `Close` throws is still detached, and the result reports it as an `Unsynchronized` issue whose
@@ -426,6 +432,9 @@ overlap from leaving a view on older text or on a document the store stopped tra
   operation. Request the stop from outside the operation.
 - The check follows the operation's flow, so work the member starts, a `Task.Run` call included, and code that
   runs on the member's thread meanwhile, a nested message loop included, throws too.
+- A dispatcher that faults before it runs its action, which breaks the dispatcher contract, faults the stop
+  completion. Every later caller observes the same fault, the registered views may stay unclosed and subscribed,
+  and the coordinator stays stopped.
 
 ## Reading documents
 
@@ -569,17 +578,19 @@ using var luaMirror = new DocumentSynchronizer(
 - A rename between two included ids renames the document on the target, a rename to an excluded id closes it, and
   a rename back to an included id opens it.
 - A commit that writes the file calls `SaveDocument` on the target after the update that carries the saved text, and
-  a commit of a document without unsaved changes calls nothing. A save-as raises no `Saved`: the target receives a
-  rename, so a server learns of the written file as a rename and gets no `textDocument/didSave`. A host that writes a
-  file another way than a commit calls `SaveDocument` itself.
+  a commit of a document without unsaved changes calls nothing. A host that writes a file another way than a commit
+  calls `SaveDocument` itself.
+- A save-as raises no `Saved`: the target receives a rename, so a server learns of the written file as a rename and
+  gets no `textDocument/didSave`.
 - The constructor opens the documents that already have a view, and `Dispose` closes every document the
   synchronizer opened, so a host that swaps servers disposes the old synchronizer before the old server.
 - The target receives the text the store holds, so typed text that a view holds back reaches it when the view
   publishes; a language-feature request carries the editor text, and the provider synchronizes it first.
 - The target also receives the store version of each text, and a language-server provider returns it as
-  `TextDocumentEdit.Version` on a rename or code action edit that the server computed for that text. A text that
-  a request synchronized before the store held it, such as typing a view holds back, has no store version until
-  the view publishes the same text, and neither has an edit that the server asks the host to apply, so the
+  `TextDocumentEdit.Version` on a rename or code action edit that the server computed for that text.
+- A text that a request synchronized before the store held it, such as typing a view holds back, has no store
+  version until the view publishes the same text.
+- An edit that the server asks the host to apply has no store version either, so the
   [applier](#language-server-edits) plans those against the text the document holds.
 - Create and dispose the synchronizer on the dispatcher thread, because it handles the changes there.
 
@@ -610,13 +621,15 @@ member while it holds that lock. The coordinator validates its arguments and han
 - **`AttachedDocumentChangeForwarder`** raises the queued changes through the dispatcher, one raise and one
   handler at a time, so a change that a handler causes is raised after that handler returns.
 - **`ViewAttacher`** runs the registration check, the view's open and the registration in one dispatched
-  action. It undoes a subscription that lost the race with a detach through the registration's own handler, so
-  it never strips the handler of a later attach, and it closes and detaches the views of a removed document.
+  action, and it closes and detaches the views of a removed document.
+- **`ViewAttacher` undoes a subscription that lost the race with a detach** through the registration's own handler,
+  so it never strips the handler of a later attach.
 - **`ViewSynchronizer`** probes, refreshes and acknowledges the views of a document through the dispatcher,
   records a failing view as unsynchronized and reports it as an issue.
 - **`DeleteLeaseCoordinator`** runs a leased operation: it enters the delete leases and checks the views in one
   dispatched action, runs the store operation, and releases the leases in the dispatched action that updates the
-  views. The set of entered leases is `IAsyncDisposable`, so an exit path that left a lease held still releases it.
+  views.
+- **The set of entered leases is `IAsyncDisposable`**, so an exit path that left a lease held still releases it.
 - **`DestroyOperationRunner`** runs the operations that destroy the document behind a view. It checks the views
   before the store changes anything and reports `Blocked` when a view would lose state, or, for a release, when
   any view is attached.

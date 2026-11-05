@@ -13,9 +13,8 @@ namespace Nickelony.Lsp.Client;
 /// or becomes unavailable. A capability the server did not advertise reads <see langword="false"/> like one that is not negotiated yet.
 /// </para>
 /// <para>
-/// Equality compares every member by content, and the legend, trigger-character and command lists element by element in order, so the snapshots
-/// of two sessions that negotiated the same capabilities are equal. A reader that captured a snapshot compares it with a later read to learn
-/// whether the negotiated state changed.
+/// Equality compares every member by content, and the legend, trigger-character and command lists element by element in order, so a reader
+/// that captured a snapshot compares it with a later read to learn whether the negotiated state changed.
 /// </para>
 /// </remarks>
 public sealed record NegotiatedServerCapabilities
@@ -39,9 +38,9 @@ public sealed record NegotiatedServerCapabilities
 	/// <remarks>
 	/// <see langword="false"/> means the server asked for neither, so the Provider sends neither and answers requests
 	/// for the document by its URI. A server that advertises no <c>textDocumentSync</c> reads <see langword="false"/>, because the specification's
-	/// default is <see cref="TextDocumentSyncKind.None"/>, and vscode-languageclient registers neither notification then either. Only a snapshot
-	/// that states nothing reads <see langword="null"/>: <see cref="None"/>, and a snapshot that a host or a test double builds
-	/// without setting the member. The Provider sends both then. The change notification follows <see cref="TextDocumentSyncKind"/> alone.
+	/// default is <see cref="TextDocumentSyncKind.None"/>. Only a snapshot that states nothing reads <see langword="null"/>,
+	/// such as <see cref="None"/>, and the Provider sends both notifications then. The change notification follows
+	/// <see cref="TextDocumentSyncKind"/> alone.
 	/// </remarks>
 	public bool? SupportsDidOpenClose { get; init; }
 

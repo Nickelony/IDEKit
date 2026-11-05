@@ -3,25 +3,22 @@ using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.Lsp.Provider;
 
-/// <summary>
-/// Commits the content and the leases of a synchronization to the tracked records and returns the action that mirrors it to the server.
-/// </summary>
+/// <summary>Commits a synchronization's content and leases to the tracked records and returns the action that mirrors it to the server.</summary>
 /// <param name="syncRoot">The tracker's lock, which the commit takes for the state mutation.</param>
 /// <param name="documents">The set of tracked records.</param>
 /// <remarks>
 /// <para>
-/// The provider normalizes each document path once as it enters the request pipeline and threads that value through the per-document scheduler,
-/// so the committer does not normalize again.
+/// The provider normalizes each document path once, as it enters the request pipeline, so the committer does not normalize again.
 /// </para>
 /// <para>
-/// Content and version are committed when the directive is returned, before the caller sends the returned notification. A caller that fails
-/// to deliver the notification must invalidate the tracked state (for example by closing the document) so the next synchronization emits a full open
-/// instead of computing incremental ranges against content the server never received.
+/// Content and version are committed when the directive is returned, before the caller sends the notification. A caller that fails to deliver
+/// it must invalidate the tracked state (for example by closing the document) so the next synchronization emits a full open instead of incremental
+/// ranges against content the server never received.
 /// </para>
 /// <para>
-/// Calls for the same document path must be serialized by the caller, because each change range is computed against the content
-/// the previous call committed; delivering out of order or synchronizing concurrently produces ranges for content the server never received,
-/// and the returned version lets a caller detect reordering.
+/// The caller must serialize calls for the same document path, because each change range is computed against the content the previous call committed.
+/// Out-of-order delivery or concurrent synchronization produces ranges for content the server never received; the returned version lets a caller
+/// detect reordering.
 /// </para>
 /// </remarks>
 internal sealed class DocumentSynchronizationCommitter(object syncRoot, TrackedDocumentSet documents)
@@ -31,24 +28,23 @@ internal sealed class DocumentSynchronizationCommitter(object syncRoot, TrackedD
 	/// <param name="content">The latest document content.</param>
 	/// <param name="leases">The leases the synchronization acquires for the document.</param>
 	/// <param name="includeChangeRange">
-	/// Whether content changes should compute an incremental change range. Callers that negotiated full synchronization can pass
-	/// <see langword="false"/> to skip the diff computation.
+	/// Whether a content change computes an incremental change range; <see langword="false"/> skips the diff for full synchronization.
 	/// </param>
 	/// <param name="requestLease">
-	/// The lease object that receives the acquired request lease. The release contract lives on <see cref="DocumentRequestLease"/>;
+	/// The lease object that receives the acquired request lease;
 	/// pass a fresh instance when, and only when, <see cref="DocumentLeaseKinds.Request"/> is set in <paramref name="leases"/>.
 	/// </param>
 	/// <param name="documentId">
-	/// The id the host supplied for the document, or <see langword="null"/> when it equals <paramref name="normalizedFilePath"/>.
+	/// The id the host supplied, or <see langword="null"/> when it equals <paramref name="normalizedFilePath"/>.
 	/// A new record takes it, and an existing record takes it when the synchronization acquires an open lease.
 	/// </param>
 	/// <param name="hostVersion">
 	/// The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none, as a request does. The record keeps
-	/// it beside the version it tracks for the text, and a synchronization that finds the text already tracked restates it for that text.
+	/// it beside the version it tracks, and a synchronization that finds the text already tracked restates it for that text.
 	/// </param>
 	/// <returns>
-	/// A synchronization directive when the server copy must be updated; otherwise, <see langword="null"/> - a <see langword="null"/> result
-	/// still records the requested open/request leases and refreshes the access stamp.
+	/// A directive when the server copy must be updated; otherwise, <see langword="null"/>, which still records the requested leases and refreshes
+	/// the access stamp.
 	/// </returns>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="requestLease"/> is supplied without <see cref="DocumentLeaseKinds.Request"/>,

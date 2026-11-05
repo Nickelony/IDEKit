@@ -6,31 +6,13 @@ namespace Nickelony.Toolkit.FuzzyMatching;
 /// Scores candidates against one query as a subsequence match and reports the matched characters, as the quick open of VS Code does.
 /// </summary>
 /// <remarks>
-/// <para>
-/// Every character of the query must appear in the candidate in order, compared ordinally and without regard to case. A match scores
-/// a point per matched character, and earns a bonus for a character at the start of the candidate, a character at a word start (after a space
-/// or one of <c>/ \ _ - . ' " :</c>), an upper-case letter that begins a run, a character that continues a run of matched characters, and a character
-/// whose case equals the query's. A candidate whose label starts with the query scores above any other label match, a label match scores
-/// above a match that needs the description, and in <see cref="FuzzyMatchMode.Path"/> a query equal to the whole path scores highest.
-/// </para>
-/// <para>
-/// The query is prepared as VS Code prepares it. The characters <c>*</c>, <c>…</c> and <c>"</c> and the whitespace
-/// are dropped from it. Whitespace separates pieces: each piece must match, the scores add, and the matched characters merge. A piece wrapped
-/// in double quotes must match as one contiguous run. The <c>/</c> and the <c>\</c> are equal.
-/// </para>
-/// <para>
-/// The scores are those of VS Code's scorer, with these differences. A description joins the label
-/// with a <c>/</c> in <see cref="FuzzyMatchMode.Path"/> and directly in <see cref="FuzzyMatchMode.Text"/>, whatever the platform. The query keeps
-/// a trailing <c>#</c>, which VS Code's scorer drops, because a host removes the prefix of a mode before it passes the query. A candidate is compared
-/// one UTF-16 unit at a time, with the invariant lower case. A pair of query piece and candidate whose product of lengths exceeds about four
-/// million characters never matches. The matcher only scores: a caller that orders equal scores breaks the tie as VS Code does, by the compactness
-/// of the match, the length of the label, the distance of the match, the length of the text and the label.
-/// </para>
-/// <para>
-/// The matcher is immutable and safe to call from several threads. A candidate that does not hold the query as a subsequence is rejected in one pass
-/// over its text. <see cref="Score"/> allocates nothing for a candidate of ordinary length, so a host can score every candidate on every keystroke;
-/// <see cref="TryMatch"/> also builds the ranges to highlight, so a host calls it for the candidates it shows.
-/// </para>
+/// The scores are those of the fuzzy
+/// scorer of VS Code, with these differences. A description joins the label with a <c>/</c> in <see cref="FuzzyMatchMode.Path"/>
+/// and directly in <see cref="FuzzyMatchMode.Text"/>, whatever the platform. The query keeps a trailing <c>#</c>, which VS Code's scorer drops,
+/// because a host removes the prefix of a mode before it passes the query. A candidate is compared one UTF-16 unit at a time,
+/// with the invariant lower case. A pair of query piece and candidate whose product of lengths exceeds about four million characters never matches.
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FuzzyMatchingGuide.md">fuzzy matching guide</see> describes the bonuses,
+/// the preparation of the query and the order that breaks a tie.
 /// </remarks>
 public sealed class FuzzyMatcher
 {

@@ -5,14 +5,8 @@ namespace Nickelony.Lsp.Protocol;
 
 /// <summary>Deserializes workspace-symbol responses tolerantly so one malformed element cannot fail the whole response.</summary>
 /// <remarks>
-/// <para>
-/// A JSON <see langword="null"/> response deserializes to a <see langword="null"/> response because the converter is not invoked
-/// for JSON <see langword="null"/>. A payload that is not an array produces an empty response with a warning.
-/// </para>
-/// <para>
-/// Both result shapes read as the same entry. An entry without a name, a numeric kind and a location with a URI is skipped with a warning,
-/// except that a JSON <see langword="null"/> is skipped silently.
-/// </para>
+/// A payload that is not an array produces an empty response with a warning. Both result shapes read as the same entry. An entry without a name,
+/// a numeric kind and a location with a URI is skipped with a warning, except that a JSON <see langword="null"/> is skipped silently.
 /// </remarks>
 internal sealed class WorkspaceSymbolResponseJsonConverter : TolerantPayloadJsonConverter<WorkspaceSymbolResponse>
 {

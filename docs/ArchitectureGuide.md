@@ -107,9 +107,9 @@ a higher one does:
   `Nickelony.Toolkit.FuzzyMatching` and `Nickelony.Toolkit.AsyncCoordination` alone, so a command palette works in
   any application with no editor and no `CodeKit` package.
 - A package that serves one narrow job, such as the process runner, the fuzzy matcher, the async coordination, the
-  local-path rules or the LSP message types, references nothing. The language-server client takes the protocol
-  package, the async coordination, the local-path rules and the process package, whose child-process lifetime guard
-  binds the server process, and no other package.
+  local-path rules or the LSP message types, references nothing.
+- The language-server client takes the protocol package, the async coordination, the local-path rules and the
+  process package, whose child-process lifetime guard binds the server process, and no other package.
 - `Documents.Views` is the one package that references `Documents`: an editor binding takes no document
   store, so the engine-free `DocumentTextViewBase` of `Documents.Views` connects an editor to the
   store, and a host derives its editor view from it.
@@ -310,22 +310,24 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   `Nickelony.Toolkit.LocalPaths`.
 - The atomic write of a file, which stages the content, flushes it and publishes it by a replace or a move, is in
   `Nickelony.Toolkit.AtomicFiles`, together with the bounded retry of a sharing or lock violation (`SharingViolationRetry`).
-  The document store and the bookmark sidecar write through it, the document store's move and delete and the workspace
-  state's read use the retry, and a host with no code editor takes the package alone.
+  A host with no code editor takes the package alone.
+- The document store and the bookmark sidecar write through `AtomicFiles`, and the document store's move and delete and
+  the workspace state's read use its retry.
 - The strict decode and encode of a text file, which a byte-order mark and an ordered list of candidate encodings (UTF-8,
-  then an ANSI code page) drive, is in `Nickelony.Toolkit.TextFiles` (`TextFileCodec` and `TextEncoding`). The document
-  store reads and writes through it and adds the line terminator style to its own `TextFileFormat`, and a host with no
-  code editor takes the package alone.
+  then an ANSI code page) drive, is in `Nickelony.Toolkit.TextFiles` (`TextFileCodec` and `TextEncoding`). A host with
+  no code editor takes the package alone.
+- The document store reads and writes through `TextFiles` and adds the line terminator style to its own
+  `TextFileFormat`.
 - The state of a workspace, which is the place of its state files, the key of each document in them and the whole-file
-  read and write of a named file, is in `Nickelony.Toolkit.WorkspaceState`. The bookmark store of
-  `Nickelony.CodeKit.Editor` keeps its numbers there, and a host with no code editor takes it alone to keep its tabs or
-  its layout.
+  read and write of a named file, is in `Nickelony.Toolkit.WorkspaceState`. A host with no code editor takes it alone
+  to keep its tabs or its layout.
+- The bookmark store of `Nickelony.CodeKit.Editor` keeps its numbers in `WorkspaceState`.
 - The latest-request gates, the debouncer, the stop gate, the containment of host callbacks, the cancellation of a
   source whose callbacks may throw, and the UI-dispatcher contract are in `Nickelony.Toolkit.AsyncCoordination`, which
   the quick pick, the editor packages, the file watcher and the language-server client and provider reference alike.
-  Its adapters of the dispatcher contract for WPF and Avalonia are the packages `Nickelony.Toolkit.AsyncCoordination.Wpf`
-  and `Nickelony.Toolkit.AsyncCoordination.Avalonia`: the editor bindings that need a dispatcher reference them, and a host
-  with no code editor takes them alone, so the adapter exists once.
+- The adapters of the dispatcher contract for WPF and Avalonia are the packages `Nickelony.Toolkit.AsyncCoordination.Wpf`
+  and `Nickelony.Toolkit.AsyncCoordination.Avalonia`. The editor bindings that need a dispatcher reference them, and a
+  host with no code editor takes them alone, so the adapter exists once.
 - The binding of a child process to the lifetime of its parent, so a crashed host strands no helper process, is in
   `Nickelony.Toolkit.Subprocess` (`IChildProcessLifetimeGuard` and `PlatformChildProcessGuard`). The language-server
   client binds its server process through it, and any host that starts a helper process takes the package alone.
@@ -414,9 +416,8 @@ Each kind of public type has one route for new members. The remarks of a type st
 the type differs from the route below.
 
 - **Outcome enums.** Every public `...Outcome` enum can grow, so a host `switch` over one keeps a default branch,
-  unless the remarks of the enum say its set is closed by definition, as those of `KeyStrokeDispatchOutcome` do. A
-  `switch` with no default branch is the failure that costs a host most, because a new member then reaches it
-  as an unhandled value.
+  unless the remarks of the enum say its set is closed by definition, as those of `KeyStrokeDispatchOutcome` do.
+  Without a default branch, a new member reaches the `switch` as an unhandled value, which costs a host most.
 - **Other enums.** Every other enum is closed unless its remarks say it can grow, as those of `QuickPickFilterMode`
   do, so a host that switches over a closed enum needs no default branch.
 - **Failure codes.** A `...FailureCodes` string set is open, so a host that branches on a code keeps a default branch,
@@ -430,12 +431,12 @@ the type differs from the route below.
   positional records.
 - **Markdown nodes.** The `MarkdownBlock` and `MarkdownInline` records of the content model and the
   `MarkdownBlockPlan` and `MarkdownInlinePlan` records of the render plan are open families, so a new node type is
-  additive and a host `switch` over one keeps a default branch. The emitters of the two bindings switch over the plan
-  with a branch that throws, because the planner and the emitters ship at one version and a node type reaches an
-  emitter together with its case.
+  additive and a host `switch` over one keeps a default branch.
+- **Markdown emitters.** The emitters of the two bindings throw on an unknown plan node, because the planner and the
+  emitters ship at one version, so a node type arrives with its case.
 - **Bridge tools and text.** An MCP client lists the tools of the agent bridge at run time, so a new tool is
-  additive. The text of an answer is written for an agent and may change in a minor release, while the first word
-  of an error is stable, as the [commands guide](CommandsGuide.md#the-agent-bridge) says.
+  additive. An answer's text may change in a minor release, while the first word of an error is stable, as the
+  [commands guide](CommandsGuide.md#the-agent-bridge) says.
 
 An aggregate interface that a host implements, such as `ILanguageServerFeatureProvider`, never gains a base
 interface, because that adds abstract members to every implementer. A feature added after publication arrives as a
@@ -452,18 +453,20 @@ additive ones, and a patch version holds the fixes that the table classes as a p
   exactly that version, so a host that mixes versions fails at restore and not at run time.
 - **Persisted formats.** A document that a release writes loads in every later release of the same major version.
   The key binding overrides document carries a schema version and reads only the current one, so a release that
-  raises the version reads the one it replaces too, or waits for a major version. The `bookmarks.json` state file
-  of `BookmarkWorkspaceStore` follows the same rule, and the bookmark sidecar has no version, so a release adds to
-  its [format](EditorGuide.md#bookmarks) only with a line that an older reader skips.
+  raises the version reads the one it replaces too, or waits for a major version.
+- **Bookmark state.** The `bookmarks.json` state file of `BookmarkWorkspaceStore` follows the same rule. The bookmark
+  sidecar has no version, so a release adds to its [format](EditorGuide.md#bookmarks) only with a line that an older
+  reader skips.
 - **Log event ids.** An event id of the [table above](#log-event-ids) keeps its event and its name, and a new event
   takes an unused id of the block of its package.
 - **Dependencies.** A dependency whose types appear in the public surface of a package, such as an editor engine,
   the logging abstractions or `System.Text.Json`, moves to a new major version only with a major version of the
-  package, because a host compiled against the old types fails to bind. The editor engines, Markdig and
-  TextMateSharp state a range that stops below the next major, so a restore never picks one for a host; the
-  logging abstractions and `System.Text.Json` state a floor only, because they follow the runtime of the host and
-  a cap would turn away a host on a newer one. `Directory.Packages.props` states each range once, and
-  `PackedDependencyGuardTests` reads them back from the nuspec of packed packages.
+  package, because a host compiled against the old types fails to bind.
+- **Dependency ranges.** The editor engines, Markdig and TextMateSharp state a range that stops below the next major,
+  so a restore never picks one for a host. The logging abstractions and `System.Text.Json` state a floor only,
+  because they follow the runtime of the host and a cap would turn away a host on a newer one.
+- **Range source.** `Directory.Packages.props` states each range once, and `PackedDependencyGuardTests` reads them
+  back from the nuspec of packed packages.
 - **Retirement.** A member leaves the surface in two steps: a minor release marks it `[Obsolete]` and names its
   replacement, and the next major release deletes it.
 

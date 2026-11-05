@@ -111,9 +111,29 @@ The same optional target is exposed by the other editing surfaces:
   act on the editor directly, so a host that owns its documents must observe those calls and keep
   its own content in sync.
 - `AutoClosingService.ApplyTextEntering` and `TryDeletePair` apply the typed pair (or the pair
-  deletion) through it as one batch, so a single undo removes or restores the whole pair. `TryDeletePair` belongs
-  in a tunneling key-down handler (`PreviewKeyDown` on WPF, a tunneling `KeyDown` handler on Avalonia), because
-  the text area marks Backspace handled in its own bubbling handling and the method then does nothing.
+  deletion) through it as one batch, so a single undo removes or restores the whole pair.
+- `TryDeletePair` belongs in a tunneling key-down handler (`PreviewKeyDown` on WPF, a tunneling `KeyDown` handler on
+  Avalonia), because the text area marks Backspace handled in its own bubbling handling and the method then does
+  nothing.
+
+`AutoClosingService.ApplyTextEntering` ignores an input event that is already handled and an editor without a
+document. The rest of its behavior:
+
+- **An insert action** applies the typed text and the closing text as one edit, keeps the caret between them, and
+  marks the event handled. A refused insertion at the caret, which the editor's read-only section provider
+  decides, leaves the event unhandled.
+- **A non-empty selection is wrapped** and stays selected. A whitespace-only selection, a selection that only
+  repeats the typed quote text, and a selection the provider will not replace wholesale fall through to normal
+  text input.
+- **A skip action** moves the caret past the existing closing text and marks the event handled without changing
+  text or involving a target. It is ignored when a selection is active.
+- **A handled event raises no `TextEntered`**, so a host that reacts to typed characters, such as a completion
+  or signature-help trigger, also reacts to a result whose action is not `None`.
+
+`TryDeletePair` removes the pair as one edit when the opening token ends at the caret and its closing text
+starts there, and `AutoClosingOptions.PairDeletionTracking` decides whether the pair qualifies. It does nothing
+when the event is already handled, the key is not Backspace, a Ctrl or Alt modifier is held, the editor has no
+document or has an active selection, or the editor's read-only section provider refuses the deletion.
 
 `FormattingService` in the language-features package is the formatting service for a provider: it asks an
 `IFormattingProvider` to format the document, converts the answer's line and character edits to offsets, validates
@@ -261,7 +281,8 @@ editor.ConvertIndentationToTabs();
   even when no line changes, and `ResizeIndentation` also sets `IndentationSize` to the new size.
 - A conversion replaces only the leading whitespace of the lines that change, as one batch in one undo step, so
   the scroll position stays and the engine's anchors keep the caret and the selection, a rectangle included, on
-  their text. The options are not part of the undo step, so an undo restores the text and keeps the options.
+  their text.
+- The options are not part of the undo step, so an undo restores the text and keeps the options.
 - A conversion that changes nothing leaves the document, the undo stack and the selection untouched, and returns
   `false`.
 - `DetectIndentation` copies the lines that the detector reads and no more, and returns what the text showed, so a
@@ -278,13 +299,14 @@ editor.ConvertLineTerminators(LineTerminatorStyle.Lf);
 ```
 
 - It replaces only the terminators, as one batch in one undo step, so the scroll position stays and the engine's
-  anchors keep the caret and the selection, a rectangle included, on their text. A caret at the end of a line stays
-  there, and a caret at the start of the next line stays on it.
+  anchors keep the caret and the selection, a rectangle included, on their text.
+- A caret at the end of a line stays there, and a caret at the start of the next line stays on it.
 - A conversion that changes nothing leaves the document, the undo stack and the selection untouched, and returns
   `false`. `Mixed` and `None` name no single terminator, so they throw an `ArgumentException`.
 - The engine inserts the terminator of the caret's line when the user presses Enter, or of the line before it on the
-  last line, so a converted document gets the new style for its new lines. A document without any line
-  terminator gets `Environment.NewLine` for its first new line, whichever style the host recorded for it.
+  last line, so a converted document gets the new style for its new lines.
+- A document without any line terminator gets `Environment.NewLine` for its first new line, whichever style the host
+  recorded for it.
 - The conversion changes the text only. A host with a [document view](DocumentViewsGuide.md#an-editor-view) needs
   no other call, because the view publishes the style of the text it holds; `GetDisplayName` of
   `LineTerminatorStyle` gives the label for a status bar.

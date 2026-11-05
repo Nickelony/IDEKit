@@ -4,12 +4,9 @@ namespace Nickelony.Lsp.Provider;
 internal static class TrackedSynchronization
 {
 	/// <summary>Marks one document's tracked state as not mirrored to the server, and announces the invalidation.</summary>
-	/// <param name="documents">The tracker whose record for the document is marked closed on the server.</param>
-	/// <param name="signals">The reactions of the features, which cancel the work issued for the stale state.</param>
-	/// <param name="filePath">The document whose tracked server synchronization should be invalidated.</param>
 	/// <remarks>
 	/// Unlike <see cref="ProviderLifecycleCoordinator.MarkConnectionUnavailable"/> this only touches tracked state, so callers can run
-	/// it while the per-document lane is still held; that keeps the invalidation ordered before any operation queued behind a failed send,
+	/// it while the per-document lane is still held. That keeps the invalidation ordered before any operation queued behind a failed send,
 	/// which then observes the invalidated state and reopens the document instead of trusting a server copy that never received the change.
 	/// </remarks>
 	internal static void Invalidate(MirroredDocumentTracker documents, DocumentSignals signals, string filePath)

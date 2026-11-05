@@ -4,20 +4,11 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 
 /// <summary>Guesses from a text whether it indents with tabs or spaces, and by how many columns.</summary>
 /// <remarks>
-/// <para>
-/// The guess follows the one of VS Code: each line's leading whitespace is compared with the previous non-blank line's, the line pairs vote
-/// for the size of one level, and the lines indented with tabs are weighed against the lines indented with spaces. Blank lines and lines that hold
-/// only spaces and tabs are ignored, and only the first <see cref="MaxScannedLineCount"/> lines are read.
-/// </para>
-/// <para>
-/// The style and the size are detected independently. A half the text does not show
-/// takes the default, and its flag in the result stays <see langword="false"/>. The style is tabs when more lines indent with tabs than with spaces,
-/// and spaces when more do and there are at least two, because one space line can be an alignment; a tie shows none. The size needs two votes,
-/// and it is guessed when the style is spaces, detected or default; a tab text keeps the default size, which then is the width of a tab.
-/// The candidates are 2, 4, 6 and 8 first, then 3, 5 and 7, and a size of 2 wins over a size of 4 when it has at least two thirds of its votes.
-/// A line pair that aligns after a comma does not vote unless the default is spaces of that size, because the alignment says nothing about the size
-/// of a level.
-/// </para>
+/// The style and the size are detected independently, so a text can show its size
+/// and leave the style to the default. A half the text does not show takes the default, and its flag in the result stays <see langword="false"/>.
+/// Blank lines and lines that hold only spaces and tabs are ignored, and only the first <see cref="MaxScannedLineCount"/> lines are read.
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorGuide.md#how-detection-votes">editor guide</see> describes
+/// how the lines vote.
 /// </remarks>
 public static class IndentationDetector
 {

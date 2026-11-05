@@ -31,12 +31,11 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 
 	/// <summary>Raised when the server publishes diagnostics for a document URI.</summary>
 	/// <remarks>
-	/// Each subscribed handler runs independently on the thread pool.
-	/// The active client is the sender, and each handler receives its own detached diagnostics snapshot: the outer diagnostics sequence is copied
-	/// one level deep, while the diagnostic entries and their nested values stay shared and are read-only. Diagnostics coalesce per document
-	/// URI by arrival order; a file URI coalesces on its normalized local path with the platform's local-path identity,
-	/// any other URI goes by its exact text, and the LSP version field is not used for routing. See the consumer integration
-	/// guide (<see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ConsumerIntegration.md">ConsumerIntegration.md</see>) for the shared
+	/// Each subscribed handler
+	/// runs independently on the thread pool. The active client is the sender, and each handler receives its own detached diagnostics snapshot,
+	/// whose entries stay shared and read-only. Diagnostics coalesce per document URI, and the LSP version field
+	/// is not used for routing; see <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ClientGuide.md#server-events">the client guide</see>.
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ConsumerIntegration.md">consumer integration guide</see> has the shared
 	/// delivery contract.
 	/// </remarks>
 	event EventHandler<DiagnosticsPublishedEventArgs>? DiagnosticsPublished;

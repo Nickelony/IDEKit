@@ -53,9 +53,9 @@ internal static class RegexCache
 			s_insertionOrder.Enqueue(key);
 
 		// An insert that pushes the cache over the limit trims it back immediately, so racing misses
-		// cannot leave the cache permanently above its bound: every overflowing insert drains the
-		// overflow, and a lost eviction race cannot leak an entry (unlike a check-then-evict pass,
-		// whose loser discards a failed removal and still inserts).
+		// cannot leave the cache permanently above its bound. Every overflowing insert drains the
+		// overflow, and a lost eviction race cannot leak an entry, unlike a check-then-evict pass
+		// whose loser discards a failed removal and still inserts.
 		if (s_regexCache.Count > MaxCachedRegexCount)
 			TrimToMaxCount();
 

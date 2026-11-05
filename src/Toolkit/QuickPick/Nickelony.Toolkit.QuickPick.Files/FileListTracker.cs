@@ -15,9 +15,8 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// that is gone.
 /// </para>
 /// <para>
-/// A change is applied by asking the file system what is at the path now, never by trusting the kind of the report, so reports that arrive
-/// late or out of order cannot leave a stale file behind, and the spelling on disk wins over the spelling of the report. The tracker lists
-/// at most as many files as its bound, the roots taking what the earlier ones left, and drops the files that the filter excludes.
+/// A change is applied by asking the file system what is at the path now, never by trusting the kind of the report, so reports that arrive late
+/// or out of order cannot leave a stale file behind.
 /// </para>
 /// <para>
 /// Three locks nest in one order. The walk lock admits one walk, or the drop of a root, at a time. The reconcile lock serializes the application

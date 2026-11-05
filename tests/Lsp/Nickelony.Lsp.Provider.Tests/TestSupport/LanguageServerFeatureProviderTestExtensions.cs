@@ -14,8 +14,6 @@ internal static class LanguageServerFeatureProviderTestExtensions
 	/// Waits until every background task the provider observes has finished, which is the point from which a test can assert that a background effect
 	/// did not happen.
 	/// </summary>
-	/// <param name="provider">The provider under test.</param>
-	/// <returns>A task that completes once no observed background task is pending.</returns>
 	/// <remarks>
 	/// A task that the test itself holds open, such as a request parked on a gate, keeps the count above zero, so release it first.
 	/// </remarks>
@@ -43,10 +41,6 @@ internal static class LanguageServerFeatureProviderTestExtensions
 	/// Drives one explicit startup so the provider creates the watcher of a workspace root, then restores the client state and clears
 	/// the sent-message log; it does nothing when the root's watcher already exists.
 	/// </summary>
-	/// <param name="provider">The provider under test, created over <paramref name="client"/> and <paramref name="watchers"/>.</param>
-	/// <param name="client">The client of <paramref name="provider"/>.</param>
-	/// <param name="watchers">The factory that records the watchers of <paramref name="provider"/>.</param>
-	/// <param name="workspaceRootDirectoryPath">The workspace root whose watcher the startup creates.</param>
 	/// <exception cref="InvalidOperationException">The startup created no watcher for the root.</exception>
 	internal static async Task StartWorkspaceWatcherAsync(
 		this LanguageServerFeatureProvider provider,

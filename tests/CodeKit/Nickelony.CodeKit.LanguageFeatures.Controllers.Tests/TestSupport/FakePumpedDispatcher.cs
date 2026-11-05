@@ -9,30 +9,11 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 /// runs without a UI toolkit.
 /// </summary>
 /// <remarks>
-/// <para>
-/// It is the <see cref="IUiDispatcher"/> facade of <see cref="FakePumpedUiThread"/>, which owns the queue, the virtual clock
+/// It is the <see cref="IUiDispatcher"/> facade of <see cref="FakePumpedUiThread"/>, which owns the queue, the virtual clock,
 /// and the synchronization context. The facade adds what the interface asks for: the four priorities of <see cref="UiDispatcherPriority"/>,
 /// the owner-thread checks, and <see cref="Schedule"/>, which rejects a negative delay where a timer of a <see cref="System.TimeProvider"/>
-/// never comes due.
-/// </para>
-/// <para>
-/// On the owner thread, <see cref="Invoke(Action)"/> and <see cref="InvokeAsync"/> run inline, as the engine adapters do. From another thread
-/// they queue the call and block, or complete, when the owner pumps; a blocking call outranks normal work, like the engines' send priority.
-/// <see cref="Post"/> always queues. Queued work runs by priority, then by arrival.
-/// </para>
-/// <para>
-/// A scheduled callback waits on a virtual clock that only <see cref="Advance"/> moves, so a debounce costs no wall time and a test states
-/// how much time passed, including that a timer must not have fired yet. A timer that comes due joins the queue at background priority, and a handle
-/// disposed after that still suppresses the tick, as the engine's timer does.
-/// </para>
-/// <para>
-/// The constructor either installs the dispatcher as the thread's <see cref="SynchronizationContext"/>,
-/// which is the production shape because a continuation that captured it queues here, or clears the thread's context, so a continuation
-/// resumes on the thread pool whatever the test runner installed. A test that installs it pumps with <see cref="PumpUntil"/> and never awaits
-/// a pending task, because the continuation of a suspended await runs only when the owner pumps. <see cref="Dispose"/> restores the previous context,
-/// because the test host reuses its threads, and then cancels the calls that wait for the owner and rejects later ones the way a dispatcher
-/// shutdown does.
-/// </para>
+/// never comes due. On the owner thread, <see cref="Invoke(Action)"/> and <see cref="InvokeAsync"/> run inline,
+/// as the engine adapters do. From another thread they queue the call and block, or complete, when the owner pumps. <see cref="Post"/> always queues.
 /// </remarks>
 internal sealed class FakePumpedDispatcher : IUiDispatcher, IDisposable
 {

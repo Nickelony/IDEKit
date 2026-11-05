@@ -18,13 +18,10 @@ internal static class TestSoak
 	}
 
 	/// <summary>Runs <paramref name="body"/> once per task index on the thread pool at the same time, and returns when all of them finish.</summary>
-	/// <param name="taskCount">The number of concurrent tasks.</param>
-	/// <param name="body">The work of one task, given its index.</param>
-	/// <param name="seed">The seed, which every failure message names.</param>
-	/// <param name="hangBound">How long all the tasks may run before the run counts as hung.</param>
 	/// <remarks>
-	/// The run fails when a task throws, when the tasks outlast the bound, or when a task fault went unobserved. The unobserved faults are collected
-	/// across a full collection after the run, so a task that nobody awaited still reports.
+	/// The run fails when a task throws, when the tasks outlast <paramref name="hangBound"/>, or when a task fault went unobserved;
+	/// every failure message names <paramref name="seed"/>. The unobserved faults are collected across a full collection after the run, so a task
+	/// that nobody awaited still reports.
 	/// </remarks>
 	internal static async Task RunAsync(int taskCount, Func<int, Task> body, int seed, TimeSpan hangBound)
 	{

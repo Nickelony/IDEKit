@@ -6,18 +6,11 @@ namespace Nickelony.Toolkit.AtomicFiles;
 /// Replaces a local file through a staged temporary file, so a reader never sees a partial file and a failed write keeps the original.
 /// </summary>
 /// <remarks>
-/// <para>
-/// The bytes are staged beside the destination and flushed to the physical device before the destination is touched, and the destination is published
-/// by a replace or a move, so after a crash or a power loss the destination holds either the old content or the complete new content. The staged file
-/// is removed on every path, except when it holds the only copy of the new content or another process keeps it open past the cleanup's retries.
-/// </para>
-/// <para>
-/// A publish that meets a sharing or lock violation, such as a scanner holding the destination, runs again a bounded number of times
-/// after short delays. The destination's directory must exist, and the writer does not create it. A publish replaces the file, so the replacement
-/// carries only what <see cref="File.Replace(string, string, string)"/> merges from the old file, and on a Unix-like system it gets
-/// the old file's permission bits back; ownership and extended attributes are not carried across. Nothing coordinates two writers of one destination:
-/// the last publish wins, and an <see cref="AtomicWriteOptions.Precondition"/> detects a change that happened before the publish.
-/// </para>
+/// The bytes are staged beside the destination and flushed to the physical device before the destination is touched, so after a crash or a power
+/// loss the destination holds either the old content or the complete new content. The staged file is removed on every path, except when it holds
+/// the only copy of the new content or another process keeps it open past the cleanup's retries. The destination's directory must exist,
+/// and the writer does not create it. Nothing coordinates two writers of one destination: the last publish wins,
+/// and an <see cref="AtomicWriteOptions.Precondition"/> detects a change that happened before the publish.
 /// </remarks>
 public sealed class AtomicFileWriter
 {

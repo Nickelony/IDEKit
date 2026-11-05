@@ -12,8 +12,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf;
 /// <remarks>
 /// <para>
 /// A WPF popup is a topmost window of its own, so it draws a drop shadow inside a transparent margin, stays open until it is told to close,
-/// and learns of the editor window's deactivation only through the window's event. The bindings declare the same members, so the shared presenter
-/// reads one set of names.
+/// and learns of the editor window's deactivation only through the window's event.
 /// </para>
 /// <para>
 /// A text area that no WPF <see cref="Window"/> owns, such as one in an <c>ElementHost</c>, reads the activation of the Win32 top-level window

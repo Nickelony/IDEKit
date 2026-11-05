@@ -10,8 +10,7 @@ namespace Nickelony.Lsp.Protocol;
 /// <typeparam name="TElement">The element type whose collections are read tolerantly.</typeparam>
 /// <remarks>
 /// A non-<see langword="null"/> root that is not an array degrades to an empty collection with a warning by default.
-/// With <c>requireArrayRoot</c> set, it fails deserialization with <see cref="JsonException"/> instead. A JSON <see langword="null"/> root
-/// never reaches the converter, so the collection stays <see langword="null"/>.
+/// With <c>requireArrayRoot</c> set, it fails deserialization with <see cref="JsonException"/> instead.
 /// </remarks>
 internal sealed class TolerantCollectionJsonConverter<TElement> : JsonConverterFactory
 {

@@ -5,9 +5,9 @@ namespace Nickelony.Toolkit.WorkspaceState;
 /// <summary>Hands out the lock that serializes the writes and the updates of one state file inside the process.</summary>
 /// <remarks>
 /// The lock belongs to the path and not to a store, so two stores over the same folder, and two threads, take turns.
-/// The path is compared without regard to case, so on a file system that ignores case two spellings of one file share a lock,
-/// and on one that does not, two files whose names differ only in case wait for each other, which costs a moment and never a lost update.
-/// The set keeps one semaphore for each state file that the process touched, which is a handful for a workspace.
+/// The path is compared without regard to case, so two spellings of one file share a lock on a file system that ignores case. On a file
+/// system that does not, two files whose names differ only in case wait for each other, which costs a moment and never a lost update. The set keeps
+/// one semaphore for each state file that the process touched, which is a handful for a workspace.
 /// </remarks>
 internal static class StateFileLockSet
 {

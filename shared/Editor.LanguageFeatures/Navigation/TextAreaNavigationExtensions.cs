@@ -43,19 +43,14 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Navigation;
 /// the marshaling of the resolver calls back to the text area's thread, the caret and scroll application, and the pointer gesture.
 /// </para>
 /// <para>
-/// A resolved in-document position moves the caret to the start of the location's selection range (or of its target range when no selection
-/// range is present; the shared <see cref="DefinitionLocation.NavigationStart"/> applies that rule) without selecting text, and a column past the end
-/// of its line is clamped to the line end. A location that names another document is reported through the caller's optional cross-file callback,
-/// or as not navigated when the callback is omitted, because opening the target document stays host-owned. A text area whose document was cleared
-/// (or never assigned) reports not navigated instead of failing on the missing document.
+/// A resolved in-document position moves the caret without selecting text. A location that names another document goes to the caller's
+/// optional cross-file callback, or is reported as not navigated when the callback is omitted, because opening the target document stays host-owned.
 /// </para>
 /// <para>
-/// Every entry point awaits resolver delegates, so a provider that performs I/O or blocking work (for example a language server) fits.
-/// They run on the thread that owns the text area and fail fast with the dispatcher's threading error otherwise, marshal their resolver
-/// calls and the applied navigation back to that thread explicitly, and apply a within-document target only while the document
-/// still carries the captured snapshot, so a document that changed or was replaced while a resolver was running reports <see langword="false"/>.
-/// A cross-file location is still reported through the callback, whose coordinates address the other document. A token canceled before the target
-/// is applied applies nothing and cancels the call.
+/// Every entry
+/// point runs on the thread that owns the text area and applies a within-document target only while the document still carries the captured snapshot.
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#definition-navigation">guide</see> owns
+/// the caret placement, the thread marshaling and the cancellation rules.
 /// </para>
 /// </remarks>
 public static class TextAreaNavigationExtensions
@@ -305,14 +300,14 @@ public static class TextAreaNavigationExtensions
 	/// <exception cref="ArgumentException"><paramref name="documentId"/> is blank.</exception>
 	/// <remarks>
 	/// <para>
-	/// A single left press that holds exactly <paramref name="modifiers"/> over the text of a line is handled before the editor's
-	/// own press handler, so it neither moves the caret nor starts a selection, and it navigates through <see cref="GoToDefinitionAsync"/>.
-	/// A press without those modifiers, a double press, and a press off the text, such as past the end of a line or on a margin, stay plain clicks.
+	/// A single
+	/// left press that holds exactly <paramref name="modifiers"/> over the text of a line navigates through <see cref="GoToDefinitionAsync"/>.
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#definition-navigation">guide</see> lists
+	/// the presses that stay plain clicks.
 	/// </para>
 	/// <para>
-	/// The press is handled before its definition resolves, so a click that resolves no definition places the caret at the clicked position,
-	/// where a plain click puts it, unless the document or the caret changed while the definition resolved. A later navigating click cancels
-	/// the one in flight, and the later one wins. Attach and dispose on the text area's thread.
+	/// A click that resolves no definition places the caret at the clicked position, unless the document or the caret changed
+	/// while the definition resolved. Attach and dispose on the text area's thread.
 	/// </para>
 	/// <para>
 	/// After the text area replaces its document,
@@ -360,13 +355,11 @@ public static class TextAreaNavigationExtensions
 	internal static KeyModifiers CommandModifiers(bool isMacOS) => isMacOS ? KeyModifiers.Meta : KeyModifiers.Control;
 #endif
 
-	// A target without an in-document start names another document, which the host opens through the callback;
-	// the callback is dispatched onto the text area's thread like the resolvers. An in-document target addresses
-	// the captured document, so it is applied only while that document still carries the snapshot the resolver
-	// evaluated; the check and the application run as one dispatcher callback, so no edit can interleave between
-	// them. A cross-document target is not checked here: its coordinates address the other document and are
-	// unaffected by changes to this one. Each callback checks the token first, so a navigation that a later
-	// click or a disposal canceled while it was in flight applies nothing, even when its resolver ignored the token.
+	// A target without an in-document start names another document, which the host opens through the callback, dispatched onto the text area's thread
+	// like the resolvers. An in-document target addresses the captured document, so it is applied only while that document still carries the snapshot
+	// the resolver evaluated, and the check and the application run as one dispatcher callback, so no edit can interleave. A cross-document target
+	// is not checked here, because its coordinates address the other document. Each callback checks the token first, so a navigation that a later
+	// click or a disposal canceled applies nothing, even when its resolver ignored the token.
 	private static async Task<bool> ApplyTargetAsync(
 		TextArea textArea,
 		TextDocument document,

@@ -3,9 +3,6 @@ using System.Collections.Concurrent;
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>Remembers the documents whose close arrived while a temporary request lease still kept them tracked.</summary>
-/// <param name="options">
-/// The provider options whose path comparison decides which paths are one document, or <see langword="null"/> for the defaults.
-/// </param>
 /// <remarks>
 /// <para>
 /// The marker lets the lease's release complete the close, so the server copy does not stay open indefinitely. Each member is safe

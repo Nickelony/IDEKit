@@ -8,7 +8,6 @@ namespace Nickelony.Lsp.Provider;
 internal static class SignatureHelpPayloadParser
 {
 	/// <summary>Parses a signature-help payload from an LSP signature-help response.</summary>
-	/// <param name="response">The signature help response payload, or <see langword="null"/> when unavailable.</param>
 	/// <returns>
 	/// The parsed signature help payload including every signature with a label, or <see langword="null"/> when no signature with a label is present.
 	/// </returns>
@@ -55,8 +54,6 @@ internal static class SignatureHelpPayloadParser
 	}
 
 	/// <summary>Interprets an LSP <c>activeParameter</c> value into the active parameter selection model.</summary>
-	/// <param name="activeParameter">The payload value.</param>
-	/// <returns>The parsed active parameter selection.</returns>
 	/// <remarks>
 	/// An absent property maps to <see cref="SignatureActiveParameterSelection.NotSpecified"/> so the next fallback level applies;
 	/// an explicit <see langword="null"/> maps to the LSP 3.18 <see cref="SignatureActiveParameterSelection.None"/> state; a non-negative index

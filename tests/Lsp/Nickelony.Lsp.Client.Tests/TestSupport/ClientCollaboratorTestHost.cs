@@ -14,15 +14,6 @@ internal sealed class ClientCollaboratorTestHost
 	private readonly ConcurrentQueue<long> _unhealthyMarks = new();
 	private readonly ConcurrentQueue<long> _unavailableRaises = new();
 
-	/// <param name="logger">The logger that every collaborator receives; none when omitted.</param>
-	/// <param name="canAcceptServerMessagesForGeneration">Replaces the server-message gate of the context; the connection state when omitted.</param>
-	/// <param name="settingsFactory">The host settings; an empty object when omitted.</param>
-	/// <param name="disposeWaitTimeout">The disposal budget of the lifetime; five seconds when omitted.</param>
-	/// <param name="requireTextDocumentSynchronization">Whether capture of the server capabilities requires text synchronization.</param>
-	/// <param name="testHooks">The client test hooks; none when omitted.</param>
-	/// <param name="options">The client options before the other arguments are applied; the defaults when omitted.</param>
-	/// <param name="transport">The transport of the startup attempts; a stdio transport over an executable that does not exist when omitted.</param>
-	/// <param name="hooks">The host hooks of the client; none when omitted.</param>
 	internal ClientCollaboratorTestHost(
 		ILogger? logger = null,
 		Func<long, bool>? canAcceptServerMessagesForGeneration = null,

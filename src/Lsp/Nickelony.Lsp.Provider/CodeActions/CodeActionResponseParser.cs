@@ -5,18 +5,6 @@ namespace Nickelony.Lsp.Provider;
 internal static class CodeActionResponseParser
 {
 	/// <summary>Parses code actions from an LSP code-action response into the shared action model.</summary>
-	/// <param name="response">The code-action response payload, or <see langword="null"/> when unavailable.</param>
-	/// <param name="request">The request that asked for the actions, whose document each action is offered for.</param>
-	/// <param name="connectionGeneration">The connection generation that answered the request, which each action remembers as its source.</param>
-	/// <param name="capabilities">What the server negotiated, which decides whether an action without an edit can be resolved or run.</param>
-	/// <param name="pathComparison">The comparison that decides whether two edited paths are one document.</param>
-	/// <param name="logger">The logger instance, or <see langword="null"/> for no logging.</param>
-	/// <param name="hostVersionOf">
-	/// Maps a document path and the version the server states for it to the host's version of that text, or <see langword="null"/> for edits
-	/// that state no version.
-	/// </param>
-	/// <param name="authority">What an edit target URI with a remote authority becomes, where the action is dropped when the URI is rejected.</param>
-	/// <param name="maxLoggedTextCharacters">The most characters of server text one log line carries, or <see langword="null"/> for no cut.</param>
 	/// <returns>The parsed actions in response order, or an empty list when no usable action is present.</returns>
 	/// <remarks>
 	/// <para>
@@ -27,7 +15,7 @@ internal static class CodeActionResponseParser
 	/// </para>
 	/// <para>
 	/// The shared action model carries no disabled state or per-action diagnostics, so a disabled action is surfaced as enabled
-	/// without its explanation.
+	/// without its explanation. Edit versions map through <paramref name="hostVersionOf"/> as <see cref="WorkspaceEditParser"/> describes.
 	/// </para>
 	/// </remarks>
 	internal static IReadOnlyList<CodeAction> Parse(
@@ -69,17 +57,6 @@ internal static class CodeActionResponseParser
 	}
 
 	/// <summary>Parses the answer to a <c>codeAction/resolve</c> request into the shared action model.</summary>
-	/// <param name="resolved">The resolved action payload.</param>
-	/// <param name="offer">The offer of the action that was resolved, which the result keeps.</param>
-	/// <param name="capabilities">What the server negotiated.</param>
-	/// <param name="pathComparison">The comparison that decides whether two edited paths are one document.</param>
-	/// <param name="logger">The logger instance, or <see langword="null"/> for no logging.</param>
-	/// <param name="hostVersionOf">
-	/// Maps a document path and the version the server states for it to the host's version of that text, or <see langword="null"/> for edits
-	/// that state no version.
-	/// </param>
-	/// <param name="authority">What an edit target URI with a remote authority becomes, where the action is dropped when the URI is rejected.</param>
-	/// <param name="maxLoggedTextCharacters">The most characters of server text one log line carries, or <see langword="null"/> for no cut.</param>
 	/// <returns>
 	/// The resolved action, or <see langword="null"/> when the answer carries neither an edit nor a command that the server executes.
 	/// </returns>

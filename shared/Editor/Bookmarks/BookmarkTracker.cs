@@ -49,12 +49,7 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	private static readonly IReadOnlyList<int> s_emptyLineNumbers = [];
 
 	/// <summary>
-	/// Raised after an explicit bookmark mutation, which is one of:
-	/// <list type="bullet">
-	/// <item><see cref="ToggleBookmark"/> adds or removes a bookmark;</item>
-	/// <item><see cref="ClearBookmarks"/> removes all bookmarks, including when none exist;</item>
-	/// <item><see cref="RestoreBookmarks"/> replaces them.</item>
-	/// </list>
+	/// Raised after <see cref="ToggleBookmark"/>, <see cref="ClearBookmarks"/> (even when no bookmarks exist), or <see cref="RestoreBookmarks"/>.
 	/// </summary>
 	/// <remarks>
 	/// Edits do not raise this event. An edit that merges bookmarked lines can change the resolved bookmark set without a notification.
@@ -102,7 +97,7 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	}
 
 	/// <summary>
-	/// Whether the tracker's bookmarks are bound to the document the provider currently returns, which is the state in which they can be persisted.
+	/// Whether the bookmarks are bound to the document the provider currently returns, which is the state in which they can be persisted.
 	/// </summary>
 	/// <remarks>
 	/// While it is <see langword="false"/>, a save would persist
@@ -164,11 +159,9 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	/// <param name="offset">
 	/// The zero-based document offset whose containing line is the starting point. Values outside the document are clamped.
 	/// </param>
-	/// <returns>The next bookmarked line, or <see langword="null"/> when none exist.</returns>
-	/// <remarks>
-	/// Reads report the absence of bookmarks instead of throwing: a document provider that returns <see langword="null"/> yields
-	/// <see langword="null"/> as well.
-	/// </remarks>
+	/// <returns>
+	/// The next bookmarked line, or <see langword="null"/> when none exist or the document provider returns <see langword="null"/>.
+	/// </returns>
 	public DocumentLine? GetNextBookmarkLine(int offset) => GetAdjacentBookmarkLine(offset, searchForward: true);
 
 	/// <summary>
@@ -177,11 +170,9 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	/// <param name="offset">
 	/// The zero-based document offset whose containing line is the starting point. Values outside the document are clamped.
 	/// </param>
-	/// <returns>The previous bookmarked line, or <see langword="null"/> when none exist.</returns>
-	/// <remarks>
-	/// Reads report the absence of bookmarks instead of throwing: a document provider that returns <see langword="null"/> yields
-	/// <see langword="null"/> as well.
-	/// </remarks>
+	/// <returns>
+	/// The previous bookmarked line, or <see langword="null"/> when none exist or the document provider returns <see langword="null"/>.
+	/// </returns>
 	public DocumentLine? GetPreviousBookmarkLine(int offset) => GetAdjacentBookmarkLine(offset, searchForward: false);
 
 	/// <summary>Removes all bookmarks of the document the provider currently returns.</summary>
@@ -269,13 +260,13 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	/// <returns><see langword="true"/> when the store reports success; otherwise, <see langword="false"/>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="store"/> or <paramref name="documentId"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">
-	/// The tracker's document provider returns <see langword="null"/>, or the bookmarks are not bound to the document its provider currently returns,
+	/// The tracker's document provider returns <see langword="null"/>, or <see cref="IsBoundToCurrentDocument"/> is <see langword="false"/>,
 	/// for example after a document swap before bookmarks are restored for the new document. Saving would delete the persisted bookmarks, so the save
 	/// fails instead.
 	/// </exception>
 	/// <remarks>
-	/// The save fails while <see cref="IsBoundToCurrentDocument"/> is <see langword="false"/>; a host that saves from the tracker's
-	/// <see cref="Changed"/> event can query that property to skip or defer the save in the unbound window.
+	/// A host that saves from the tracker's <see cref="Changed"/> event can query <see cref="IsBoundToCurrentDocument"/> to skip or defer the save
+	/// in the unbound window.
 	/// </remarks>
 	public bool SaveTo(IBookmarkStore store, string documentId)
 	{
@@ -295,8 +286,8 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	/// <param name="store">The store that restores the bookmarks.</param>
 	/// <param name="documentId">The identifier of the document the bookmarks belong to.</param>
 	/// <returns>
-	/// <see langword="true"/> when the store's load produced a result and the tracker's bookmarks were replaced;
-	/// <see langword="false"/> when the load failed and nothing was changed.
+	/// <see langword="true"/> when the load produced a result and the bookmarks were replaced; <see langword="false"/> when it failed
+	/// and nothing changed.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="store"/> or <paramref name="documentId"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">
@@ -324,10 +315,6 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	/// The document provider returns <see langword="null"/>, or the bookmarks are not bound to the current document.
 	/// Restore bookmarks for the current document before saving.
 	/// </exception>
-	/// <remarks>
-	/// Persisting a tracker whose anchors belong to a different document (or to no document yet) would store an empty set,
-	/// which deletes the persisted bookmarks. This check turns that state into a failure the host can see instead of data loss.
-	/// </remarks>
 	private void ThrowIfNotBoundToCurrentDocument()
 	{
 		TextDocument document = GetCurrentDocument();

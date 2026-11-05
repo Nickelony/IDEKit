@@ -7,16 +7,15 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// <para>
 /// A watcher that fails while it runs is replaced at once, and a walk of the roots follows the replacement, because the changes made
 /// while the root had no watcher are unknown. A watcher that cannot start is tried again by a later query, no sooner than <see cref="RetryInterval"/>
-/// after the last attempt of that root, and a failure with the same outcome and exception as the one the root reported
+/// after the last attempt of that root. A failure with the same outcome and exception as the one the root reported
 /// last is not reported again. A root that does not exist when its watcher fails or cannot start is reported as missing, so its owner drops the files
 /// it listed.
 /// </para>
 /// <para>
-/// The public <see cref="FileWatchSupervisor"/> does not fit this list. It needs a snapshot tracker, a second model
-/// of the file set of each root, and reconciles by dispatching the difference of two snapshots, while this list reconciles by walking its roots
-/// again with its own filter and bound. A watcher it could not replace stays down until its owner starts it again, with no pause between attempts,
-/// and it reports nothing for a root that does not exist, while this supervisor tries an unwatched root again when a query arrives
-/// after <see cref="RetryInterval"/> and reports a missing root, so its owner drops the files of that root.
+/// The public <see cref="FileWatchSupervisor"/> does not fit this list. It needs a snapshot tracker,
+/// a second model of the file set of each root, and reconciles by dispatching the difference of two snapshots, while this list reconciles by walking
+/// its roots again with its own filter and bound. It also leaves a watcher it could not replace down until its owner starts it again and reports
+/// nothing for a missing root. This supervisor tries an unwatched root again after <see cref="RetryInterval"/> and reports a missing root.
 /// </para>
 /// <para>
 /// The supervisor holds one lock for its own state and calls its owner only outside it. The owner's callbacks may run on any thread.

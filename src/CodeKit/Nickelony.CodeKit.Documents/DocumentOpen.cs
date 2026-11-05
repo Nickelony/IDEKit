@@ -39,8 +39,8 @@ public enum DocumentOpenOutcome
 
 /// <summary>Specifies format defaults used when opening or creating a document.</summary>
 /// <remarks>
-/// The candidate list and the new-file format are validated where they are set, by an object initializer or a <see langword="with"/> expression:
-/// an empty or duplicated candidate list, or a new-file format that asks for a byte-order mark its encoding has none of, is an argument error
+/// The candidate list and the new-file format are validated where they are set, by an object initializer or a <see langword="with"/> expression.
+/// An empty or duplicated candidate list, or a new-file format that asks for a byte-order mark its encoding has none of, is an argument error
 /// rather than a failure at the first open or commit. Options are not re-applied when the path is already tracked.
 /// </remarks>
 public sealed record DocumentOpenOptions

@@ -41,7 +41,6 @@ internal sealed class DiagnosticsPayloadCache : IPayloadCache
 	/// Adopts a projection a caller already computed for the entries it stored, so the cached read serves that same owned snapshot
 	/// instead of projecting the stored entries a second time.
 	/// </summary>
-	/// <param name="projection">The projection of the entries that are now cached.</param>
 	/// <remarks>
 	/// The caller stores the same entries the projection was built from and <see cref="VersionFencedCache{TItem}"/> snapshots them shallowly,
 	/// so the adopted projection is order- and instance-equivalent to a projection of the cached entries.

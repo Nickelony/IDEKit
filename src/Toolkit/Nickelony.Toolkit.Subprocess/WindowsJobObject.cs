@@ -9,16 +9,10 @@ namespace Nickelony.Toolkit.Subprocess;
 /// when the host application crashes or the last handle to the job is released.
 /// </summary>
 /// <remarks>
-/// <para>
-/// The job is a best-effort lifetime guard for stranded child processes, so the children
-/// are terminated even when the host never runs its disposal path. The job handle is process-wide state shared by every caller: all child processes
-/// of one process are assigned to the same job object and the handle intentionally lives until the process ends. The failures are not shared state -
-/// <see cref="Bind"/> reports each in the result of the call that met it, so one caller never silences another's failure.
-/// </para>
-/// <para>
-/// This is the Windows implementation of <see cref="IChildProcessLifetimeGuard"/>; every other platform uses the no-op guard
-/// in <see cref="PlatformChildProcessGuard"/>.
-/// </para>
+/// The job is a best-effort lifetime guard for stranded child processes, so the children are terminated even when the host never runs
+/// its disposal path. The job handle is process-wide state shared by every caller: all child processes of one process are assigned to the same job
+/// object and the handle intentionally lives until the process ends. The failures are not shared state, because <see cref="Bind"/> reports
+/// each in the result of the call that met it, so one caller never silences another's failure.
 /// </remarks>
 [SupportedOSPlatform("windows")]
 internal sealed class WindowsJobObject : IChildProcessLifetimeGuard, IDisposable

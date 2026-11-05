@@ -9,10 +9,6 @@ namespace Nickelony.Lsp.Provider;
 internal static class CompletionResponseParser
 {
 	/// <summary>Parses a sequence of typed completion-item payloads into shared completion items.</summary>
-	/// <param name="itemPayloads">The typed completion-item payloads.</param>
-	/// <param name="content">The document content for resolving text-edit offsets.</param>
-	/// <param name="resolveFactory">Builds an optional lazy-resolve callback for items that need a resolve round trip.</param>
-	/// <returns>The valid parsed completion items in response order.</returns>
 	/// <remarks>
 	/// The projection is protocol-faithful: every payload with a usable label becomes one item, in response order, and duplicate entries
 	/// stay visible exactly as the server sent them - the protocol permits duplicates and established clients pass the server list through unchanged.

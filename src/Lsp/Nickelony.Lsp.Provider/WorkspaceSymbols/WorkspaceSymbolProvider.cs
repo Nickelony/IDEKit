@@ -7,9 +7,6 @@ namespace Nickelony.Lsp.Provider;
 /// Answers workspace-symbol requests with the language server's <c>workspace/symbol</c> response, and resolves the range of a listed symbol
 /// through <c>workspaceSymbol/resolve</c>.
 /// </summary>
-/// <param name="context">The client, the logger and the provider name the requests need.</param>
-/// <param name="requestRunner">The runner that sends the requests, which are not scoped to a document.</param>
-/// <param name="lifecycle">The coordinator that starts the connection and reports a missing client.</param>
 /// <remarks>
 /// A search starts a stopped server, as a request for a document does, and answers once the server has initialized. The start does not take the token
 /// of the search, because the next keystroke cancels that token and a server that needs seconds to start would never finish; the searches that arrive

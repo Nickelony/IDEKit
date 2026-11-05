@@ -10,7 +10,6 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 /// </remarks>
 public sealed class CodeActionSelection : IEquatable<CodeActionSelection>
 {
-	/// <summary>Initializes a new instance of the <see cref="CodeActionSelection"/> class.</summary>
 	/// <param name="snapshot">The document snapshot the offsets refer to.</param>
 	/// <param name="caretOffset">The zero-based offset of the caret.</param>
 	/// <param name="range">The selected range, or an empty range at the caret offset when nothing is selected.</param>

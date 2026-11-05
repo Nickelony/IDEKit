@@ -34,58 +34,15 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// <summary>Adapts a shared <see cref="CompletionItem"/> to the editor's <see cref="ICompletionData"/> contract.</summary>
 /// <remarks>
 /// <para>
-/// This is the default completion data the <see cref="CompletionPresenter"/> maps decision items to when the host supplies no item factory.
-/// <list type="bullet">
-/// <item>
-/// The label is the displayed content, the item's description feeds the tooltip, and the item's priority feeds the editor's selection ranking.
-/// </item>
-/// <item>Committing replaces the replacement range with the commit text.</item>
-/// <item>The commit text is the edit's replacement text when the item carries one, which supersedes the insertion text.</item>
-/// <item>Otherwise the commit text is the insertion text, or the label when no explicit insertion text is set.</item>
-/// <item>
-/// The edit's own range is used for the primary replacement while it still fits the current document, and the completion window's segment
-/// is the fallback for a missing or stale range.
-/// </item>
-/// <item>
-/// A <see cref="CompletionInsertTextFormat.Snippet"/> commit text is expanded
-/// with <see cref="Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets.SnippetExpander"/> before it is inserted, and the caret lands
-/// after the final tabstop's text when the snippet carries one.
-/// </item>
-/// <item>
-/// A snippet with a tabstop besides the final one is inserted through the editor's snippet instead, which selects the first
-/// tabstop and lets Tab step to the next. The insertion is plain text when <see cref="CompletionItemAdapterHooks.AdjustInsertion"/> changes its text,
-/// when tabstops nest or touch, and when a typed commit character commits the item.
-/// </item>
-/// <item>
-/// The item's additional text edits are applied together with the insertion inside one document update, so a commit that carries secondary data
-/// is still one undo unit.
-/// </item>
-/// </list>
+/// This is the default completion data that the <see cref="CompletionPresenter"/> maps decision items to when the host supplies no item factory.
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#completion">guide</see> owns the commit text,
+/// the snippet commit and the additional edits.
 /// </para>
 /// <para>
-/// The adapter is deliberately minimal: it renders no detail layout, and it does not apply protocol sort text because the editor
-/// ranks by <see cref="Priority"/> and match quality only.
-/// Item facts feed behavior instead of markup:
-/// <list type="bullet">
-/// <item>A deprecated item's label renders struck through (see <see cref="Content"/>).</item>
-/// <item>
-/// The item's commit characters are exposed through <see cref="ICompletionCommitCharacters"/>, so the presenter's commit-character policy applies
-/// without a host item.
-/// </item>
-/// <item>
-/// The item's preselection flag is exposed through <see cref="ICompletionPreselection"/>, so the presenter selects such an item over the best match.
-/// </item>
-/// </list>
-/// A host that draws item icons, declines a stale commit or adjusts the insertion passes <see cref="CompletionItemAdapterHooks"/> and keeps this
-/// commit path, additional text edits included. Hosts that style their items or map additional protocol fields supply their own
-/// <see cref="ICompletionData"/> implementation through the <see cref="CompletionPresenterHooks.CompletionItemFactory"/> hook instead.
-/// </para>
-/// <para>
-/// The editor filters and ranks the visible items against <see cref="ICompletionData.Text"/>, which the adapter sets to the item's
-/// <see cref="CompletionItem.FilterText"/>, the same key the shared completion-session kernel matches.
-/// The filter text falls back to the label when the item declares none.
-/// An item whose label carries decoration the filter text does not, such as a callable label <c>foo(a, b)</c> with the filter text <c>foo</c>,
-/// therefore matches a query for <c>foo</c>. The decorated label stays the displayed content instead of being changed to what the query matches.
+/// The editor filters and ranks the visible items against <see cref="ICompletionData.Text"/>, which the adapter
+/// sets to the item's <see cref="CompletionItem.FilterText"/>, the same key the shared completion-session kernel matches. The filter text
+/// falls back to the label when the item declares none. An item whose label carries decoration the filter text does not, such as a callable label
+/// <c>foo(a, b)</c> with the filter text <c>foo</c>, therefore matches a query for <c>foo</c>. The decorated label stays the displayed content.
 /// </para>
 /// </remarks>
 public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCharacters, ICompletionPreselection
@@ -118,11 +75,6 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	public ImageSource? Image => _hooks?.ImageFor?.Invoke(Item);
 
 	/// <inheritdoc/>
-	/// <remarks>
-	/// The text is the item's <see cref="CompletionItem.FilterText"/>, which falls back to the label when the item declares none, so the editor
-	/// filters and ranks against the same key the shared completion-session kernel matches. The displayed content stays the faithful label
-	/// (see <see cref="Content"/>).
-	/// </remarks>
 	public string Text => Item.FilterText;
 
 	/// <inheritdoc/>
@@ -130,8 +82,8 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	/// A deprecated item (<see cref="CompletionItemTag.Deprecated"/> in the item's <see cref="CompletionItem.Tags"/>)
 	/// renders its label struck through: the content is a <see cref="TextBlock"/> with strikethrough text decorations, so the item
 	/// stays as selectable and committable as any other entry. Every other item keeps the plain label string. The <see cref="TextBlock"/> is created
-	/// on the first content read - the owner thread that renders the completion list - rather than in the constructor, so an adapter
-	/// built off the UI thread (for example by a host item factory after an asynchronous request) never creates an object with UI-thread affinity
+	/// on the first content read, on the owner thread that renders the completion list, rather than in the constructor. An adapter built
+	/// off the UI thread, for example by a host item factory after an asynchronous request, therefore never creates an object with UI-thread affinity
 	/// on a thread-pool thread.
 	/// </remarks>
 	public object Content

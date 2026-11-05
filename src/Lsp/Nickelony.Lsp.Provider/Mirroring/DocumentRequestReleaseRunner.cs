@@ -101,8 +101,6 @@ internal sealed class DocumentRequestReleaseRunner
 	/// Follows a record whose path is renamed while its request lease was being released and completes its deferred close through the record's
 	/// current path.
 	/// </summary>
-	/// <param name="requestLease">The released lease bound to the record.</param>
-	/// <param name="releasePath">The document path whose lane the release already went through.</param>
 	/// <remarks>
 	/// The follow repeats for every rename that lands while it runs, so a record that is renamed often during one release still gets its close.
 	/// A hop needs a rename that landed after the previous hop read the path, so the follow ends once the record stops moving or no close is pending

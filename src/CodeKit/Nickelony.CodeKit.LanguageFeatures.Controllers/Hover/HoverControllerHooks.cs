@@ -14,10 +14,6 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
 /// Display is a single decision, so the controller exposes one display callback instead of separate diagnostic, hover, and combined callbacks:
 /// it calls <see cref="ShowHover"/> with the hover content, the diagnostic, both, or neither, and the host renders or hides in one place.
 /// </para>
-/// <para>
-/// A hook added later is an optional init-only property, never a <see langword="required"/> one, so an initializer compiled against these hooks
-/// still builds.
-/// </para>
 /// </remarks>
 public sealed class HoverControllerHooks
 {
@@ -45,24 +41,24 @@ public sealed class HoverControllerHooks
 	public Func<int, HoverRequest?>? BuildRequest { get; init; }
 
 	/// <summary>
-	/// The optional hook that resolves the request offset for a hovered offset. Returning <see langword="null"/> vetoes the completed result
-	/// even when the hovered offset itself did not change; the hook must agree with <see cref="BuildDecision"/> so a completed result can be matched
-	/// to the latest hover target.
+	/// The optional hook that resolves the request offset for a hovered offset, where returning <see langword="null"/> vetoes the completed result
+	/// even when the hovered offset itself did not change.
 	/// </summary>
 	/// <remarks>
-	/// The request always uses the offset carried by <see cref="BuildDecision"/>'s returned state, so the hook must agree with that state.
-	/// When the hook is omitted and the builder requests hover for an offset that differs from the hovered offset, the completed result
-	/// cannot be matched to the pointer position: it is discarded and the mismatch is logged once. Hosts that gate or remap the hover target
-	/// (for example to only resolve complete words) supply the hook so the acceptance check remaps the pointer position the same way.
+	/// The request always uses the offset carried by <see cref="BuildDecision"/>'s returned state, so the hook must agree
+	/// with that state to match a completed result to the latest hover target. When the hook is omitted and the builder requests hover for an offset
+	/// that differs from the hovered offset, the completed result cannot be matched to the pointer position: it is discarded and the mismatch
+	/// is logged once. Hosts that gate or remap the hover target (for example to only resolve complete words) supply the hook so the acceptance check
+	/// remaps the pointer position the same way.
 	/// </remarks>
 	public Func<int, int?>? ResolveRequestOffset { get; init; }
 
 	/// <summary>The hook that shows or hides the host's hover popup for a hover evaluation.</summary>
 	/// <remarks>
 	/// <para>
-	/// The controller reports the admitted display decision of each concluded hover evaluation through this callback. The decision is a hover
-	/// content, a diagnostic, or both. When the evaluation has nothing to show, both content arguments are <see langword="null"/>, so the host
-	/// hides its popup instead of leaving stale content visible. That happens when the pointer left the hover target, the request state
+	/// The controller reports the admitted display decision of each concluded hover evaluation through this callback:
+	/// a hover content, a diagnostic, or both. When the evaluation has nothing to show, both content arguments are <see langword="null"/>,
+	/// so the host hides its popup instead of leaving stale content visible. That happens when the pointer left the hover target, the request state
 	/// disallows the content, or a failed request resolved no fallback. Displaying and hiding live in one callback, so the newest evaluation
 	/// always wins.
 	/// </para>

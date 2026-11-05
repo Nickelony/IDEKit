@@ -3,9 +3,11 @@
 The code rules that no compiler or formatter enforces, so a change and its review are judged against one list.
 A **Kept by** cell names the guard test of [`Nickelony.Repository.Tests`](tests/Nickelony.Repository.Tests/README.md)
 that fails the test run on a break, and when the guard checks only part of the
-rule, the cell names that part after "for". A report test that never fails is named only as a pointer, and an analyzer
-that the build turns into an error, such as CA2007 for rule C13, is named by its id. A reviewer
-checks each part that no guard checks, and each rule marked *review*.
+rule, the cell names that part after "for".
+
+A report test that never fails is named only as a pointer, and an analyzer that the build turns into an error, such as
+CA2007 for rule C13, is named by its id. A reviewer checks each part that no guard checks, and each rule marked
+*review*.
 
 - [`REVIEWING.md`](REVIEWING.md) says when a finding blocks a change, and a rule changes only through an edit to this
   file.

@@ -118,13 +118,14 @@ last of several lines, so the stream fails any other form, a second line and a l
 counting a length the handler does not read. All of these failures are a `ServerOutputLimitException`, an
 `IOException` whose message names the option.
 
-`ConnectionSession.ServerOutputFailure` keeps the first such failure, and the stream records it before it throws,
-so a request or a startup attempt that fails with the loss of the connection reports the bound as its cause:
+`ConnectionSession.ServerOutputFailure` keeps the first such failure, and the stream records it before it throws.
+A request or a startup attempt that fails with the loss of the connection therefore reports the bound as its cause:
 `ProtocolSender` passes it as the inner exception of the `LanguageServerConnectionUnavailableException`, and
-`StartupCoordinator` returns it as the `Exception` of the start. A frame failure arrives at the supervisor as the
-JSON-RPC disconnect that carries it, and a line failure as `HandleServerOutputLimit`, which detaches and disposes
-the session as a disconnect does. Both log at error level. `LoggedServerText.Cut` cuts the server text of a log line
-to `MaxLoggedTextCharacters` and appends the length it cut.
+`StartupCoordinator` returns it as the `Exception` of the start.
+
+A frame failure arrives at the supervisor as the JSON-RPC disconnect that carries it, and a line failure as
+`HandleServerOutputLimit`, which detaches and disposes the session as a disconnect does. Both log at error level.
+`LoggedServerText.Cut` cuts the server text of a log line to `MaxLoggedTextCharacters` and appends the length it cut.
 
 ### `ConnectionState`
 
@@ -247,6 +248,14 @@ passes the call on.
   `DocumentRequestDescriptor` and sends it through `DocumentRequestPipeline`. The pipeline ensures the
   connection, applies the capability gate, synchronizes the document, sends the request, and releases the
   temporary request lease.
+- The capability gate runs after the connection is ensured and before the document is synchronized, so an
+  unsupported request is neither synchronized nor temporarily tracked. It cannot run before startup, because the
+  negotiated capabilities exist only after the initialize handshake.
+- The pipeline classifies the outcome from the request, not from the response value, so a value-type response
+  still returns the fallback when the request settles with the fallback outcome.
+- A reference-type response that arrives as JSON `null` returns the fallback without reaching the parser.
+- A parameter builder or response parser that throws propagates unchanged, because those delegates are caller-supplied
+  code.
 - A position-scoped descriptor carries the caret offset, which the pipeline clamps to the document and converts to
   the protocol position, and the response parser receives the `RequestedDocument`: its normalized path and its
   line map, built once for the request.
@@ -519,11 +528,12 @@ two gates. The two gates share the cancel-the-older-request behavior and differ 
 
 Two kinds of gate admit work until they close, and they differ in what a close does with work in flight:
 
-- A **close** never waits for work in flight. `KeyedLatestRequestGate` cancels its requests, and
-  `ProviderEvents` checks the disposal before each handler of a raise in flight, so a close requested from
-  inside a callback completes. The keyed gate closes through the stop of a `StopGate` that admits no operation.
-  `WorkspaceChangeForwarder` counts its operations in flight under a stop flag: its disposal returns at once, also
-  when an operation requests it, and releases the synchronization gate when the last operation in flight leaves.
+- A **close** never waits for work in flight.
+  - `KeyedLatestRequestGate` cancels its requests, and `ProviderEvents` checks the disposal before each handler of a
+    raise in flight, so a close requested from inside a callback completes.
+  - The keyed gate closes through the stop of a `StopGate` that admits no operation.
+  - `WorkspaceChangeForwarder` counts its operations in flight under a stop flag: its disposal returns at once, also
+    when an operation requests it, and releases the synchronization gate when the last operation in flight leaves.
 - A **drain** waits for every operation in flight. `StopGate` of `Nickelony.Toolkit.AsyncCoordination.Requests` is the shared drain gate: it
   tracks the admitted operations, so a stop refuses to run from inside one of them.
 
@@ -573,22 +583,23 @@ server did not send.
 
 - A range that only selects or highlights text, such as a hover or an outline range, converts through
   `ProtocolRangeConversion.TryGetOffsetRange`. It rejects an inverted or negative range on its raw coordinates,
-  because clamping can collapse an inverted range into a valid-looking zero-length one, and then clamps a stale
-  coordinate to the document.
+  because clamping can collapse an inverted range into a valid-looking zero-length one.
+- A stale coordinate of such a range is then clamped to the document.
 - A completion edit whose range is inverted, negative, or starts or ends on a line outside the document is
   dropped, and the item stays usable through its insert text or label.
 - A character past the end of its line is clamped. The shared rule differs here on purpose: an edit commits text,
   so a line clamped to the last line would insert it at the wrong place.
 - A malformed additional edit is skipped on its own.
-- A diagnostic without a range is skipped. Coordinates past the snapshot are clamped, and an inverted range
-  collapses to a zero-length range at its start, which falls back to the word or content anchor there. The
-  shared rule differs here on purpose: a stale or malformed diagnostic must still be shown.
+- A diagnostic without a range is skipped.
+- Diagnostic coordinates past the snapshot are clamped, and an inverted range collapses to a zero-length range at
+  its start, which falls back to the word or content anchor there. The shared rule differs here on purpose: a stale
+  or malformed diagnostic must still be shown.
 - A workspace edit prefers `documentChanges` over `changes`, and falls back to `changes` when the list yields no
   usable edit.
 - A `documentChanges` entry that states a version becomes the host's version of that text through the
   [tracker](#mirroreddocumenttracker). An entry that states none, or whose document the host never numbered,
-  states none; one for a numbered document whose text the host numbered nothing for states `long.MinValue`,
-  which no text holds.
+  states none; one for a numbered document whose text the host numbered nothing for states `long.MinValue`, which
+  no text holds.
 - An unresolvable URI or a resource operation (create, rename, or delete) fails the whole edit closed, because a
   partial rename must not be applied. A text edit that cannot be mapped or has no `newText` is skipped, never
   turned into a deletion.
@@ -631,9 +642,10 @@ text.
 A record also keeps the version the host stated for each recent text, because a server names the version the
 provider sent it and a host numbers its documents on its own. `WorkspaceEditParser` asks the tracker for the host's
 version of the tracked version that a server states, so an edit that the server computed for older text still names
-the older text after the host moved on. A synchronization that a request makes states no host version. When the
-host's own update for the same text follows, the tracker restates the version for the version the request created,
-without advancing it.
+the older text after the host moved on.
+
+A synchronization that a request makes states no host version. When the host's own update for the same text
+follows, the tracker restates the version for the version the request created, without advancing it.
 
 ### Diagnostics version fence
 
@@ -755,9 +767,9 @@ static mutable state for tests:
 - A **collaborator** that the test builds and passes in replaces a dependency.
   - `StdioLanguageServerTransport` takes its child-process lifetime guard through
     `StdioLanguageServerTransportOptions.ChildProcessLifetimeGuardFactory`, and the platform guard of
-    `Nickelony.Toolkit.Subprocess` serves every transport that sets none and nothing disposes it, so a test of the
-    client passes a guard of its own, and a test of the job object creates its own and disposes it, which releases
-    only that job.
+    `Nickelony.Toolkit.Subprocess` serves every transport that sets none and nothing disposes it.
+  - A test of the client passes a guard of its own, and a test of the job object creates its own and disposes it,
+    which releases only that job.
   - `LanguageServerFeatureProvider` takes the workspace file watcher factory and the snapshot tracker factory
     through its internal constructor.
 - An **observer** marks an interleaving point or a signal and arrives as an internal sealed `{Owner}TestHooks`

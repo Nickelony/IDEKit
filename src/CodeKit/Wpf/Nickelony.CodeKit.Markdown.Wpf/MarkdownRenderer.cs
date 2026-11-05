@@ -22,12 +22,7 @@ public static class MarkdownRenderer
 	/// <param name="customHighlightingInstaller">
 	/// <include file="../../../../shared/docs/MarkdownRenderer.xml" path="doc/members/member[@name='MarkdownRenderer.Param.HighlightingInstaller']/*"/>
 	/// </param>
-	/// <returns>
-	/// <list type="bullet">
-	/// <item>A <see cref="FlowDocumentScrollViewer"/> for rendered content;</item>
-	/// <item>a <see cref="ScrollViewer"/> for the plain-text fallback.</item>
-	/// </list>
-	/// </returns>
+	/// <returns>A <see cref="FlowDocumentScrollViewer"/> for rendered content, or a <see cref="ScrollViewer"/> for the plain-text fallback.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="content"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// <para>
@@ -74,24 +69,13 @@ public static class MarkdownRenderer
 	/// <returns>The rendered document.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="content"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// <para>
-	/// Unlike <see cref="CreateContent"/>,
-	/// the result is not wrapped in a <see cref="FlowDocumentScrollViewer"/>, so a host can present the same rendering
-	/// in its own container and decide the document-level selection, focus, and sizing behavior itself. Hyperlinks are keyboard-reachable
-	/// only when <see cref="MarkdownRenderOptions.AllowContentInteraction"/> is enabled, and embedded code
-	/// blocks still follow <see cref="MarkdownRenderOptions.AllowCodeBlockSelection"/>, <see cref="MarkdownRenderOptions.AllowScrolling"/>,
-	/// and <see cref="MarkdownRenderTheme.MaxVisibleCodeBlockLines"/>; the rendering pipeline and code-block behavior
-	/// are the same as in <see cref="CreateContent"/>.
-	/// </para>
+	/// <include file="../../../../shared/docs/MarkdownRenderer.xml" path="doc/members/member[@name='MarkdownRenderer.CreateContentTree.Remarks.Hosting']/*"/>
 	/// <para>
 	/// The document keeps WPF's default single-column layout metrics, which the viewer from <see cref="CreateContent"/> renders
 	/// as one continuously flowing column. Code blocks are atomic block-level elements, so a code block taller than a page or column cannot split
 	/// across a page or column break.
 	/// </para>
-	/// <para>
-	/// Whitespace-only content yields an empty document. A parsing or rendering failure yields a document that shows the content as plain text;
-	/// see the type remarks for how it is reported.
-	/// </para>
+	/// <include file="../../../../shared/docs/MarkdownRenderer.xml" path="doc/members/member[@name='MarkdownRenderer.CreateContentTree.Remarks.Failure']/*"/>
 	/// </remarks>
 	public static FlowDocument CreateContentTree(
 		string content,

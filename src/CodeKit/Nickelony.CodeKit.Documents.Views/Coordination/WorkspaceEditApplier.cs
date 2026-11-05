@@ -7,18 +7,11 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>Applies a language-server <see cref="WorkspaceEdit"/> through a view coordinator, so every attached view follows the change.</summary>
 /// <remarks>
-/// <para>
-/// An apply opens the documents the store does not track, has the views of each document publish their pending edits, and then plans the edit
-/// against the published text. The plan is all or nothing: when it does not succeed, no document changes.
-/// </para>
-/// <para>
-/// The replacements run one document at a time and are not atomic: a confirmed change
-/// stays applied when a later document is not replaced, and <see cref="WorkspaceEditApplyResult.Replacement"/> reports each document.
-/// Each replacement goes through <see cref="IDocumentViewCoordinator.ReplaceAsync"/>, so a document whose view holds pending
-/// edits when its replacement runs is not replaced, with <see cref="DocumentViewOperationFailureCodes.ViewHoldsPendingEdits"/>, because the edit
-/// would overwrite the typed text. <see cref="WorkspaceEditApplyResult.ViewSynchronization"/> names the views that blocked a replacement
-/// or did not follow one.
-/// </para>
+/// An apply opens the documents the store does not track, has the views
+/// of each document publish their pending edits, and then plans the edit against the published text. The plan is all or nothing, but the replacements
+/// run one document at a time and are not atomic, so a confirmed change stays applied when a later document is not replaced.
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#language-server-edits">document views guide</see>
+/// describes the steps and the result.
 /// </remarks>
 public sealed class WorkspaceEditApplier
 {
@@ -55,18 +48,11 @@ public sealed class WorkspaceEditApplier
 	/// <exception cref="ArgumentNullException"><paramref name="edit"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The coordinator was stopped or disposed before the plan, so no document changed.</exception>
 	/// <remarks>
-	/// <para>
-	/// A canceled token never throws. A cancellation before the plan returns a plan that names
-	/// no target and no issue, because no document was planned, with a <see cref="DocumentReplacementOutcome.Canceled"/> replacement result,
+	/// A canceled token never throws. A cancellation before the plan
+	/// returns a plan that names no target and no issue, with a <see cref="DocumentReplacementOutcome.Canceled"/> replacement result,
 	/// so no document changed. From the first replacement on, a cancellation or a stop of the coordinator ends the apply with a canceled
-	/// or partial <see cref="WorkspaceEditApplyResult.Replacement"/>, so the host learns which documents changed.
-	/// </para>
-	/// <para>
-	/// A document the apply opened stays tracked, with the changes the apply made unsaved, until the host commits or discards them and releases
-	/// the document through <see cref="IDocumentViewCoordinator.ReleaseAsync"/>, which refuses one that has a view attached. A canceled apply leaves
-	/// the documents it opened tracked too, and its result names none of them, so a host that releases what an apply opened compares the tracked
-	/// documents of <see cref="IDocumentViewCoordinator.Documents"/> before and after the apply.
-	/// </para>
+	/// or partial <see cref="WorkspaceEditApplyResult.Replacement"/>. A document the apply opened stays tracked with its changes unsaved,
+	/// a canceled apply included, and the result of a canceled apply names none of them.
 	/// </remarks>
 	public Task<WorkspaceEditApplyResult> ApplyAsync(WorkspaceEdit edit, CancellationToken cancellationToken = default)
 	{

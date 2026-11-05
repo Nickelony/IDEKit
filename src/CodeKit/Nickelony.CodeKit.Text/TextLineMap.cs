@@ -55,9 +55,6 @@ public sealed class TextLineMap
 	public int GetOffset(TextPosition position) => GetOffset(position.Line, position.Character);
 
 	/// <summary>Converts a position range to the corresponding offset range.</summary>
-	/// <param name="range">The position range to convert.</param>
-	/// <param name="offsetRange">Receives the offset range when the conversion succeeds.</param>
-	/// <returns><see langword="true"/> when the range maps to a representable offset range.</returns>
 	/// <remarks>
 	/// Each endpoint is converted like <see cref="GetOffset(TextPosition)"/>, so values outside the document are clamped. An empty range
 	/// (both endpoints mapping to the same offset) succeeds with a zero-length result, because that conversion is exact; the conversion fails

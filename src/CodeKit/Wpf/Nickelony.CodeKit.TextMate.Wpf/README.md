@@ -48,7 +48,7 @@ session.Dispose();
 - The session keeps a copy of the document text for the tokenizer thread, one string per line ended with a line
   feed, until it is disposed, so a highlighted document costs about twice its text in memory.
 - Measured on 50,000 lines of 40 characters, the document held about 8.0 MB and the line list about 8.2 MB: two
-  bytes per character (the line feed included) plus about 83 bytes per line. The figures are the managed heap
+  bytes per character (line feed included) plus about 83 bytes per line. The figures are the managed heap
   after a full collection on 64-bit .NET 8, without TextMateSharp's tokens.
 - The [TextMate guide](https://github.com/Nickelony/Toolkit/blob/main/docs/TextMateGuide.md) owns the
   session lifecycle, the selectors, the style resolution, and thread affinity.

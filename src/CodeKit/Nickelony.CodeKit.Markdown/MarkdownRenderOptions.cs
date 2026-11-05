@@ -5,19 +5,10 @@ namespace Nickelony.CodeKit.Markdown;
 
 /// <summary>Configures how Markdown content is rendered and how its links and code blocks are handled.</summary>
 /// <remarks>
-/// <para>
 /// Options instances are immutable. Assigned collections are copied and frozen on assignment, so later changes to an assigned collection
 /// are not observed; record equality still compares the copied collection instances by reference, not their contents, so two options with equal
-/// collection contents are not equal.
-/// </para>
-/// <para>
-/// The options carry the host callbacks and the logger: the binding's <c>MarkdownRenderer</c> is a static facade, so each render call
-/// supplies its own options, and those callbacks act on the host's behalf. The renderer performs no host-visible action of its own, such as opening
-/// a hyperlink.
-/// </para>
-/// <para>
-/// Interaction and scrolling behavior is captured when an element is created; changing an option later does not affect existing elements.
-/// </para>
+/// collection contents are not equal. Interaction and scrolling behavior is captured when an element is created, so changing an option later
+/// does not affect existing elements.
 /// </remarks>
 public sealed record MarkdownRenderOptions
 {
@@ -41,19 +32,9 @@ public sealed record MarkdownRenderOptions
 
 	/// <summary>Indicates whether content that exceeds the theme limits may scroll; defaults to <see langword="true"/>.</summary>
 	/// <remarks>
-	/// <para>
-	/// When <see langword="true"/>, a viewer whose content exceeds <see cref="MarkdownRenderTheme.MaxHeight"/>
-	/// shows a vertical scroll bar, and a code block that exceeds <see cref="MarkdownRenderTheme.MaxVisibleCodeBlockLines"/>
-	/// scrolls inside the block. When <see langword="false"/>, rendered content cannot scroll
-	/// through any input: scroll bars and keyboard scrolling are unavailable, and vertical overflow is clipped at the theme limit.
-	/// Wheel chaining is governed by <see cref="AllowWheelChaining"/>, not by this flag. Rendered content never scrolls horizontally:
-	/// content wider than <see cref="MarkdownRenderTheme.MaxWidth"/> is clipped.
-	/// </para>
-	/// <para>
-	/// This governs content the renderer creates. A standalone code-block editor from <c>MarkdownRenderer.CreateCodeBlockEditor</c>
-	/// follows the same policy for its vertical scroll bar, so <see langword="false"/> leaves it unscrollable; the height clamp stays host-owned,
-	/// because a standalone editor is not clamped.
-	/// </para>
+	/// When <see langword="false"/>, rendered content cannot scroll through any input, and vertical overflow is clipped at the theme limit.
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/MarkdownGuide.md#theme-and-options">Markdown guide</see> describes
+	/// the scrolling policy, including standalone code-block editors.
 	/// </remarks>
 	public bool AllowScrolling { get; init; } = true;
 
@@ -70,13 +51,12 @@ public sealed record MarkdownRenderOptions
 	/// defaults to <see langword="false"/>.
 	/// </summary>
 	/// <remarks>
-	/// When <see langword="false"/>, the rendered content is passive, matching tooltip semantics: the viewer does not allow text
-	/// selection and hyperlinks are not keyboard-reachable, and inline code is a bordered chip. When <see langword="true"/>, hosts presenting content
+	/// When <see langword="false"/>, the rendered content is passive, matching tooltip semantics: the viewer does not allow text selection,
+	/// hyperlinks are not keyboard-reachable, and inline code is a bordered chip. When <see langword="true"/>, hosts presenting content
 	/// in a document-style surface can let users select text and reach openable hyperlinks with the keyboard, and inline code
 	/// is text of its paragraph in the code font on the code background, so select-all and copy include it. Rendered content is never editable,
-	/// code-block interaction stays governed by <see cref="AllowCodeBlockSelection"/>, and a code block is an embedded control, so its text stays
-	/// outside the document's selection range. A link whose scheme is not allowed stays unfocusable, so interaction-enabled content adds no dead
-	/// keyboard stops.
+	/// and code-block interaction stays governed by <see cref="AllowCodeBlockSelection"/>. A link whose scheme is not allowed stays unfocusable,
+	/// so interaction-enabled content adds no dead keyboard stops.
 	/// </remarks>
 	public bool AllowContentInteraction { get; init; }
 
@@ -113,11 +93,11 @@ public sealed record MarkdownRenderOptions
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The assigned map is copied and frozen on assignment and always compared case-insensitively, so later changes to the assigned collection
-	/// are not observed and key casing never matters. Aliases are consulted only when the language resolves neither as a highlighting definition
-	/// name (matched case-insensitively) nor as a file extension. A fence name the engine already knows needs no alias, and a language the engine
-	/// has no definition for resolves to no highlighting unless the host registers it; a host supplies host-owned definitions through the custom
-	/// highlighting installer of the renderer. A host whose content uses fence names the engine does not know supplies its own aliases.
+	/// The assigned map is copied and frozen on assignment
+	/// and always compared case-insensitively, so later changes to the assigned collection are not observed and key casing never matters.
+	/// Aliases are consulted last, only when the language resolves neither as a highlighting definition name nor as a file extension.
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/MarkdownGuide.md#code-blocks">Markdown guide</see> owns the resolution
+	/// order and the host-owned definitions.
 	/// </remarks>
 	public IReadOnlyDictionary<string, string> HighlightingAliases
 	{
@@ -145,7 +125,6 @@ public sealed record MarkdownRenderOptions
 	/// where <see cref="OpenHyperlink"/> is not configured; defaults to <see langword="null"/>.
 	/// </summary>
 	/// <remarks>
-	/// Hosts can route external links through their own service (for example an embedded browser or the operating system shell).
 	/// This callback is the last step of the activation chain; see <see cref="OpenHyperlink"/> for the chain contract, which governs the result
 	/// and exceptions of both callbacks.
 	/// </remarks>

@@ -22,8 +22,9 @@ validation, rebinding, and key dispatch, and it references no UI toolkit. Its on
   numbering is part of the package contract, so a toolkit adapter translates through an explicit table rather
   than an integer cast.
 - An adapter maps the keys its toolkit exposes and drops keys outside the model, such as modifier keys, lock
-  keys, processing pseudo-keys, and double-byte IME keys. The `KeyCodeConversion` of each adapter does the mapping,
-  and its `ToKeyCode` returns `null` for a dropped key, so a host that reads keys itself converts them the same way.
+  keys, processing pseudo-keys, and double-byte IME keys.
+- The `KeyCodeConversion` of each adapter does the mapping, and its `ToKeyCode` returns `null` for a dropped key, so a
+  host that reads keys itself converts them the same way.
 - Member names are the canonical serialized names: the physical key by its unshifted US character or
   position (`Slash`, `LeftBracket`, `IntlBackslash`), not the active layout's label.
 - `KeyModifiers` is a flags enum. Its modifiers are `Control`, `Shift`, `Alt`, and `Meta`, each a single
@@ -492,8 +493,9 @@ A `CommandId` of a key binding is the id of the command in the runner's catalog.
 - A stroke that completes a bound chord starts the command with `runner.Start`, which returns at once and
   reports a failure of the command through the `Ran` event, so the key handler never sees one.
 - A stroke bound to an id that the catalog of the runner does not hold, or to a command that needs arguments, is not
-  consumed, because `runner.CanRun` is `false`: the next dispatcher of a chain gets its turn, and the first stroke of a
-  chord that only such commands can complete is not buffered.
+  consumed, because `runner.CanRun` is `false`.
+- The next dispatcher of a chain then gets its turn, and the first stroke of a chord that only such commands can
+  complete is not buffered.
 - A stroke bound to a command whose [availability check](CommandsGuide.md#availability) names a reason is not consumed
   either. The command declares the check once on its descriptor, and the key, the menu and the palette read the same
   answer.
@@ -591,15 +593,14 @@ of the host that walks `Enum.GetValues<EditorCommand>()` keeps the table complet
 - `KeyBindingDispatcher` owns the pending-chord state but not the clock; its own remarks are the
   authoritative outcome contract. The package never times a chord out, so a host that never calls
   `CancelPendingChord` leaves the chord armed until the next stroke.
-- A host calls `CancelPendingChord` on Escape and on focus loss, and may add an idle timer of its own, because
-  the package never times a chord out. The host owns the timing policy because it belongs to the toolkit that
-  raises the key events.
-  `HasPendingChord` and `PendingChord` of a dispatcher or of a chain expose the buffer for a status-bar hint.
+- A host calls `CancelPendingChord` on Escape and on focus loss, and may add an idle timer of its own. The host owns
+  the timing policy because it belongs to the toolkit that raises the key events.
+- `HasPendingChord` and `PendingChord` of a dispatcher or of a chain expose the buffer for a status-bar hint.
 - One chord resolves to at most one command per active context.
 - A host that needs context-specific routing combines the mechanisms. Mutually exclusive modes inside one
-  control use one dispatcher and the active context token. Several panes that can each hold focus compose one
-  service and dispatcher per pane and evaluate them as a `KeyBindingDispatcherChain`, which copies
-  and validates its dispatchers when it is built.
+  control use one dispatcher and the active context token.
+- For panes that can each hold focus, a host composes one service and dispatcher per pane and evaluates them as a
+  `KeyBindingDispatcherChain`, which copies and validates its dispatchers when it is built.
 - The chain stops at the first dispatcher that dispatches the stroke or starts a chord.
 - A stroke that continues a pending chord goes to the dispatcher that started it, which is the first dispatcher
   whose pending context matches the active context. A lower-priority context can never steal a

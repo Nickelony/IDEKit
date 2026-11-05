@@ -602,11 +602,6 @@ public sealed class LineCommentPlannerTests
 	/// Runs the planner over a snapshot of the supplied text and applies the created edit to the original text, so tests can assert the transformed
 	/// document text directly.
 	/// </summary>
-	/// <param name="text">The source text.</param>
-	/// <param name="selection">The selection to transform.</param>
-	/// <param name="commentSyntax">The comment syntax to apply.</param>
-	/// <param name="action">The transformation to apply.</param>
-	/// <returns>The transformed text.</returns>
 	private static string ApplyEdit(string text, TextRange selection, CommentSyntax commentSyntax, LineCommentActionKind action)
 	{
 		var snapshot = new StringTextSnapshot(text);

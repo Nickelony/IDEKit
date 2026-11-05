@@ -102,8 +102,6 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 	/// <summary>
 	/// Refreshes the semantic tokens for a tracked document with a full request, superseding any in-flight request for the same document.
 	/// </summary>
-	/// <param name="document">The tracked document snapshot to refresh.</param>
-	/// <param name="cancellationToken">A token that can cancel the refresh.</param>
 	/// <remarks>
 	/// A failed round trip keeps the cached tokens: the last known token set is a better fallback than dropping the highlighting until the next
 	/// successful refresh.

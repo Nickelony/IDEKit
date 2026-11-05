@@ -12,9 +12,9 @@ types of every other area document themselves.
   `TextLineMap` and `DiagnosticAnchorResolver` use zero-based line indexes.
 - **Line lengths and end offsets exclude the terminator.** LF, CRLF, and lone CR terminate a line, and CRLF
   counts as one terminator.
-- **A text's line terminator style** comes from `LineTerminatorDetector`, which reports `Mixed` when the text
-  uses more than one terminator and `None` when it has none. `GetDisplayName` names a style for a status bar, and
-  for `None` it names the platform's terminator, which the editor engines insert for the first new line.
+- **A text's line terminator style** comes from `LineTerminatorDetector`, which reports `Mixed` for a text
+  with more than one terminator and `None` for one with none. `GetDisplayName` names a style for a status bar, and
+  for `None` the platform's terminator, which the editor engines insert for the first new line.
 - **A plan converts the line terminators of a snapshot without copying it.** `LineTerminatorPlanner` returns one
   edit per terminator of another style, so a binding applies a conversion as one batch. `Mixed` and `None` name no
   single terminator, so a plan for them throws.
@@ -64,22 +64,39 @@ synchronous method.
 ## Text edits
 
 An edit has one shape per stage, and each type's summary states its stage. `TextIncrementalEdit` is both the diff
-that `TextIncrementalEditCalculator` computes and the batch input of `TextEditKernel`: it is a value type because
+that `TextIncrementalEditCalculator` computes and the batch input of `TextEditKernel`. It is a value type because
 a document change and a completion commit each build one on the typing path, and a `default` instance carries
-`null` text, which the kernel reports as a preparation issue instead of throwing. `TextEditOperation` is the
-validated unit that a prepared batch holds. `TextEditRequest` is the command an editor binding applies to its
+`null` text, which the kernel reports as a preparation issue instead of throwing.
+
+`TextEditOperation` is the validated unit that a prepared batch holds. `TextEditRequest` is the command an editor binding applies to its
 document, and `LineCommentEdit` is the line-comment planner's output. The language-feature `TextEdit` replaces a
 line and character range, and `CompletionTextEdit` carries a completion item's insert and optional replace
 ranges.
 
 `PreparedTextEdits` takes operations ordered from highest to lowest source offset and validates them once at
-construction, so a target applies the list in order without sorting. `TextEditKernel.Prepare` resolves the
-caller's edits against the document and reports the invalid edits and conflicts it finds as
-`TextEditPreparationIssue` values on the returned `TextEditPreparationResult`. Each issue names its rule as a
-`TextEditPreparationIssueKind` and the index of the edit it concerns. `TextEditKernel.PrepareSkippingInvalidEntries`
-is the lenient form: it skips each invalid edit and each edit that conflicts with an earlier accepted one, and it
-returns a `LenientTextEditPreparation` that holds the accepted `Edits` and one skipped issue per skipped edit, so a
-caller applies the valid edits of a batch and reports the rest.
+construction, so a target applies the list in order without sorting.
+
+`TextEditKernel.Prepare` resolves the caller's edits against the document and reports the invalid edits and
+conflicts it finds as `TextEditPreparationIssue` values on the returned `TextEditPreparationResult`. Each issue names
+its rule as a `TextEditPreparationIssueKind` and the index of the edit it concerns.
+`TextEditKernel.PrepareSkippingInvalidEntries` is the lenient form: it skips each invalid edit and each edit that
+conflicts with an earlier accepted one. It returns a `LenientTextEditPreparation` that holds the accepted `Edits` and
+one skipped issue per skipped edit, so a caller applies the valid edits of a batch and reports the rest.
+
+`TextIncrementalEditCalculator.ComputeHunkEdits` returns one edit per changed run of lines instead of one edit
+over the whole region, so an editor that applies the edits as one batch keeps every position outside them on its
+text.
+
+- The changed region is the whole lines around the range of `Compute`, and a change inside one line is that single
+  edit.
+- A region with as many lines on both sides pairs its lines in order and gets one edit for each pair that differs,
+  which keeps the cost linear for a change that rewrites lines in place, such as a conversion of the terminators
+  or of the indentation.
+- A region with another number of lines is compared line by line without the terminators, and each run of lines
+  that differs gets one edit, or one edit per pair when both sides of the run have as many lines.
+- Each edit is trimmed to the characters that differ, and a range never splits a CRLF or a surrogate pair.
+- The comparison is the bounded search of `LineDiffer`, and a region of more than `MaxDiffLineCount` lines on
+  either side is not compared at all: the result is the single range of `Compute`.
 
 `MapOffset` maps an offset from the prepared content to the text after the batch. An offset that coincides with an
 insertion stays before the inserted text, so an insertion at the end of the text leaves the old end offset before it.

@@ -2,15 +2,9 @@ namespace Nickelony.Toolkit.AtomicFiles;
 
 /// <summary>Supplies the raw file operations that <see cref="AtomicFileWriter"/> probes, publishes and cleans up with.</summary>
 /// <remarks>
-/// <para>
-/// The default operations act on the local file system, and a caller substitutes one to make a race or a half-completed publish deterministic.
-/// A substitute keeps the contract of its default: <see cref="ReplaceFile"/> and <see cref="MoveFile"/> take the staged file and the destination,
-/// in that order.
-/// </para>
-/// <para>
-/// The record is public because a package that adapts the writer, such as the document store, maps its own file-operation
-/// seam onto it. It compares each delegate by reference, so two instances are equal only when they hold the same delegates.
-/// </para>
+/// A caller substitutes an operation to make a race or a half-completed publish deterministic, and keeps the contract
+/// of its default: <see cref="ReplaceFile"/> and <see cref="MoveFile"/> take the staged file and the destination, in that order. The record compares
+/// each delegate by reference, so two instances are equal only when they hold the same delegates.
 /// </remarks>
 public sealed record AtomicFilePrimitives
 {

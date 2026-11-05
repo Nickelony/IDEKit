@@ -31,11 +31,9 @@ public enum DocumentViewSynchronizationOutcome
 /// </param>
 /// <param name="Failure">Explains the failed synchronization, when the view reported one.</param>
 /// <remarks>
-/// <see cref="Failure"/> is populated when one was reported: a refresh, acknowledgment, identity update, delete-lease, close, or state-probe failure
-/// returned or thrown by the view, including a synchronization failure recorded earlier. It is <see langword="null"/> when the view
-/// blocked the operation through its state - pending edits or a conflict - which the host can inspect on the view itself, or through being attached
-/// to a document that a release would stop tracking. It is also <see langword="null"/> when no detail exists, such as a failed member call
-/// that returned a failure outcome without one.
+/// <see cref="Failure"/> is <see langword="null"/> when the view blocked the operation through its state - pending edits or a conflict -
+/// which the host can inspect on the view itself, or through being attached to a document that a release would stop tracking.
+/// It is also <see langword="null"/> when no detail exists, such as a failed member call that returned a failure outcome without one.
 /// </remarks>
 public sealed record DocumentViewSynchronizationIssue(string ViewId, DocumentOperationFailure? Failure = null)
 {
@@ -47,15 +45,9 @@ public sealed record DocumentViewSynchronizationIssue(string ViewId, DocumentOpe
 
 /// <summary>Contains the view-synchronization outcome of a coordinator operation.</summary>
 /// <remarks>
-/// <para>
-/// A coordinator operation reports the store outcome and the view-synchronization outcome separately: the store result describes what happened
-/// to the document, while this value describes whether attached views blocked the operation or stayed unsynchronized after it.
-/// </para>
-/// <para>
 /// <see cref="Issues"/> is de-duplicated by view id with an ordinal comparison and sorted ordinally,
 /// so the reported order does not depend on registration or enumeration order. When the same view is reported more than once, the entry that carries
 /// a <see cref="DocumentViewSynchronizationIssue.Failure"/> is kept. Only the factories create a value, so every instance honors that.
-/// </para>
 /// </remarks>
 public sealed record DocumentViewSynchronizationResult
 {

@@ -107,9 +107,11 @@ server to load them with the notifications the C# extension of Visual Studio Cod
 - `MaxAutoLoadProjects` caps the project files across the roots: `null` opens every one found, and `0`
   sends nothing, as it omits the switch.
 - `MaxAutoLoadFolders` caps the folders the walk visits across the roots, shallower folders first, and `null`
-  walks every folder. The project cap counts project files only, so without the folder cap a tree that holds few
-  of them is walked in full. A walk that stops at the folder cap sends the projects it found, and a root that
-  holds exactly one solution is not walked.
+  walks every folder.
+  - The project cap counts project files only, so without the folder cap a tree that holds few of them is walked in
+    full.
+  - A walk that stops at the folder cap sends the projects it found.
+  - A root that holds exactly one solution is not walked.
 
 The walk reads the disk on a connection thread before the session reports ready, and a canceled start stops it
 between two folders. The server then restores and loads the projects and reports
@@ -121,9 +123,9 @@ miscellaneous-files mode.
 Each default sits above what an ordinary repository needs and below the cost of an arbitrary tree. Walking real
 trees on one Windows machine with the algorithm of the profile gave these numbers:
 
-- A folder costs 0.07 to 0.1 ms with a warm file cache and about 0.2 ms on the first, cold read. A walk of
-  5,000 folders takes about 0.4 s warm and 1 s cold, while a walk of 245,000 folders (a user's `AppData`) took
-  20 s warm and 39 s cold.
+- A folder costs 0.07 to 0.1 ms with a warm file cache and about 0.2 ms on the first, cold read.
+- A walk of 5,000 folders takes about 0.4 s warm and 1 s cold, while a walk of 245,000 folders (a user's `AppData`)
+  took 20 s warm and 39 s cold.
 - The largest of 15 repositories holds 3,284 folders, and its last project file sits in the 1,229th folder. The
   repository with the most projects holds 128 of them in 787 folders.
 - A folder of repositories (212 projects in 7,708 folders) and a package cache (12,073 folders, no project) are
@@ -166,9 +168,9 @@ The framework's pull-diagnostics loop consumes those reports and feeds the same 
 
 The Roslyn language server offers every code action with `data` and without an `edit`, and it computes the edit
 when the client sends `codeAction/resolve`. The provider advertises the resolve support, keeps such an action, and
-sends the resolve request only for the action the user chooses, so a quick fix such as the missing `using` of a
-`List<int>` reaches the host as an action without an edit; the host's controller resolves it before it applies
-the edit (see the [editor language-features guide](EditorLanguageFeaturesGuide.md#code-actions)).
+sends the resolve request only for the action the user chooses. A quick fix such as the missing `using` of a
+`List<int>` therefore reaches the host as an action without an edit; the host's controller resolves it before it
+applies the edit (see the [editor language-features guide](EditorLanguageFeaturesGuide.md#code-actions)).
 
 The server also offers actions whose command is `roslyn.client.nestedCodeAction` or `roslyn.client.fixAllCodeAction`.
 Those commands are not in the server's `executeCommandProvider`: their arguments carry nested actions and fix-all
@@ -204,19 +206,20 @@ carries a section for each:
 ## Limitations
 
 - Loose source files with no project are loaded in the server's miscellaneous-files mode, where cross-file
-  features are reduced and the server reports syntax errors and analyzer hints but no semantic compiler error: an
-  unknown name (`CS0103`) or a type error shows nothing until the file belongs to a project. A host needs a
-  project file beside the sources or in a folder above them, for example a `.csproj` in the root it passes to the
-  provider; the server then loads the project and reports compiler errors soon after an edit. The sample writes
-  such a project into its starter folder.
+  features are reduced and the server reports syntax errors and analyzer hints but no semantic compiler error. An
+  unknown name (`CS0103`) or a type error shows nothing until the file belongs to a project.
+  - A host needs a project file beside the sources or in a folder above them, for example a `.csproj` in the root it
+    passes to the provider.
+  - The server then loads the project and reports compiler errors soon after an edit.
+  - The sample writes such a project into its starter folder.
 - The settings document models only the options whose `workspace/configuration` section name is fixed by the
   server; the remaining options keep the server's defaults.
 - One profile serves one language. A workspace that holds both languages uses two providers, one per profile, and each
   starts its own server process, although the server could serve both.
 - Beyond the profile, the roots and the executable path, the provider constructor takes the host hooks, the provider
-  options and a logger; `RoslynLanguageServerOptions` goes to the profile factory. A process setting, such as an
-  environment variable or the working directory, goes on the profile's `Launch`, and the client timeouts need a
-  host-built `LanguageServerClient` passed to `Create`. The client the provider creates reports its connection
-  and server-message diagnostics to the provider's logger.
+  options and a logger; `RoslynLanguageServerOptions` goes to the profile factory.
+  - A process setting, such as an environment variable or the working directory, goes on the profile's `Launch`.
+  - The client timeouts need a host-built `LanguageServerClient` passed to `Create`.
+  - The client the provider creates reports its connection and server-message diagnostics to the provider's logger.
 - The project loading reads the roots when a session starts, so a solution or project added later is opened on
   the next start.

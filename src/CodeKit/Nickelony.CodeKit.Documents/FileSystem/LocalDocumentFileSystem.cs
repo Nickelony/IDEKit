@@ -9,8 +9,8 @@ namespace Nickelony.CodeKit.Documents.FileSystem;
 /// the path kind, so a directory passed to a file delete, or a file passed to a directory delete, fails instead of succeeding silently.
 /// Permission failures are reported through the operation result where it can carry one and surface as <see cref="UnauthorizedAccessException"/>
 /// where it cannot. On Windows, a replace, a move or a file delete that fails with a sharing or lock violation, which leaves every file
-/// under its own name, runs again a bounded number of times after short delays, and the operation's precondition is checked again before each retry;
-/// a directory delete is not retried, because a recursive delete that fails midway has already removed part of the tree.
+/// under its own name, runs again a bounded number of times after short delays. The operation's precondition is checked again before each retry.
+/// A directory delete is not retried, because a recursive delete that fails midway has already removed part of the tree.
 /// </remarks>
 public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 {
@@ -75,7 +75,7 @@ public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 	/// <inheritdoc/>
 	/// <remarks>
 	/// A case-only move on a case-insensitive target uses a temporary intermediate path, so the file is briefly moved
-	/// to it before it receives the requested spelling; when the rollback move of that path also fails, the file can be left at the intermediate path
+	/// to it before it receives the requested spelling. When the rollback move of that path also fails, the file can be left at the intermediate path
 	/// and the failure is reported as <see cref="FileMoveOutcome.MoveStateUnknown"/>, with an exception that aggregates the original move failure
 	/// and the rollback failure.
 	/// </remarks>

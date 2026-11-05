@@ -3,8 +3,6 @@ using System.Diagnostics;
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>Holds the serialized operation lane of each normalized document path and the one lane that every exclusive operation joins.</summary>
-/// <param name="syncRoot">The scheduler's lock, which guards the lanes together with the latest-update registrations.</param>
-/// <param name="pathComparison">The policy that decides which paths share a lane.</param>
 /// <remarks>
 /// <para>
 /// A document lane exists while it holds a queued or running node: the first node to join creates it and the last node

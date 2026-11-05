@@ -17,8 +17,5 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// until one returns <see langword="true"/>. A stroke can therefore reach it for several commands that do not run, so it should stay cheap and free
 /// of side effects.
 /// </para>
-/// <para>
-/// A callback added later is an optional init-only property, never a positional parameter, so a caller compiled against this constructor still binds.
-/// </para>
 /// </remarks>
 public readonly record struct KeyBindingDispatcherHooks(Func<string, bool> CanRunCommand, Action<string> RunCommand);

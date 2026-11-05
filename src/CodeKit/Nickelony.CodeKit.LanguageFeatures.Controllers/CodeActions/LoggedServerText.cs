@@ -12,8 +12,6 @@ internal static class LoggedServerText
 	/// Returns the text unchanged when it fits <see cref="MaxLoggedTextCharacters"/>, and its first characters followed by a note
 	/// of the cut otherwise.
 	/// </summary>
-	/// <param name="text">The text a server supplied.</param>
-	/// <returns>The text to log.</returns>
 	/// <remarks>
 	/// The cut never splits a surrogate pair, so the kept text is at most one character shorter than the bound.
 	/// </remarks>

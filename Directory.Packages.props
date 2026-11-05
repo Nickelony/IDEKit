@@ -15,8 +15,8 @@
 	<ItemGroup>
 		<!--
 			The editor engines, Markdig and TextMateSharp appear in the public surface of the packages, so each states a bounded range
-			that pack writes into the nuspec: the lowest version is the one the packages are built and tested against, and the
-			upper bound is the next major, which a host takes only with a major version of the packages.
+			that pack writes into the nuspec. The lowest version is the one the packages are built and tested against.
+			The upper bound is the next major, which a host takes only with a major version of the packages.
 		-->
 		<PackageVersion Include="AvalonEdit" Version="[6.3.1.120,7.0.0)" />
 		<PackageVersion Include="Avalonia" Version="[12.1.3,13.0.0)" />

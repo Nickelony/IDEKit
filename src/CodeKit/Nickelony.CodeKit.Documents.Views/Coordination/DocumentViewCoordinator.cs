@@ -7,16 +7,10 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>Coordinates view attachment, publication, and synchronization with the document store.</summary>
 /// <remarks>
-/// <para>
-/// The coordinator tracks its active operations and its registered views. It tracks views by normalized document id and records failed view
-/// synchronization as unsynchronized, retaining the failure detail for reporting; a successful refresh or identity acknowledgment clears that state,
-/// while detaching the view always removes it. The recovery operations (commit, reload, and conflict resolution) retry the synchronization of a view
-/// whose only outstanding state is such a failure instead of blocking the operation permanently.
-/// </para>
-/// <para>
-/// The coordinator never reads or invokes a view member while holding its own state lock. A throwing view accessor is isolated:
-/// reads used for bookkeeping degrade to a safe default, and the operation reports the view as unsynchronized where it can report a result.
-/// </para>
+/// The coordinator tracks its registered views by normalized document id and records a failed view synchronization as unsynchronized,
+/// retaining the failure detail until a successful refresh or identity acknowledgment clears it. It never reads or invokes
+/// a view member while holding its own state lock, and a throwing view accessor is isolated: reads used for bookkeeping degrade to a safe default,
+/// and the operation reports the view as unsynchronized where it can report a result.
 /// </remarks>
 public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 {
@@ -38,23 +32,12 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="store"/> or <paramref name="dispatcher"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// <para>
-	/// The coordinator runs every action that touches a view member through <see cref="IUiDispatcher.InvokeAsync"/>, except the event subscription,
-	/// and never blocks while waiting. The returned task must complete only after the action has run, so the coordinator can read the results
-	/// the action captured; completion may itself be asynchronous, which supports queue-based dispatchers that cannot block their caller.
-	/// </para>
-	/// <para>
-	/// The dispatcher hosts every view thread-affinity decision: actions may be issued from arbitrary
-	/// threads and from concurrent coordinator operations, and the coordinator may invoke the dispatcher again from inside a dispatched action
-	/// when a view raises <see cref="IDocumentView.ApplyRequested"/>. A dispatcher whose views are not thread-safe or reentrancy-safe must serialize
-	/// or queue the actions itself; the coordinator gives no ordering guarantee between concurrent operations. One coordinator coordinates one store:
-	/// a second coordinator over the same store would track only its own views.
-	/// </para>
-	/// <para>
-	/// A view fault is reported through the operation result where the operation reports one and is recorded
-	/// as unsynchronized view state otherwise; a fault raised by the dispatcher itself surfaces as a failure of the operation (the open path reports
-	/// it as <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/>).
-	/// </para>
+	/// The coordinator runs every action that touches a view member through <see cref="IUiDispatcher.InvokeAsync"/>,
+	/// except the event subscription, and never blocks while waiting. A view fault is reported through the operation
+	/// result where the operation reports one and is recorded as unsynchronized view state otherwise; a fault raised by the dispatcher
+	/// itself surfaces as a failure of the operation (the open path reports it as <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/>).
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#dispatcher">document views guide</see> states
+	/// what the dispatcher must do.
 	/// </remarks>
 	public DocumentViewCoordinator(IDocumentStore store, IUiDispatcher dispatcher)
 	{

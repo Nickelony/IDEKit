@@ -6,9 +6,6 @@ namespace Nickelony.CodeKit.Text.Validation;
 public static class NumericValidation
 {
 	/// <summary>Returns the value when it is finite; otherwise, throws.</summary>
-	/// <param name="value">The value to validate.</param>
-	/// <param name="parameterName">The parameter or property name reported by the exception.</param>
-	/// <returns><paramref name="value"/>, unchanged.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="parameterName"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">The value is not finite.</exception>
 	/// <remarks>

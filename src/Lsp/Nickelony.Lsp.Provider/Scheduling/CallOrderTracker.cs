@@ -5,15 +5,11 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>
 /// Keeps the order of the host's calls on a document while they wait for the connection, until each call joins the document's lane.
 /// </summary>
-/// <param name="syncRoot">
-/// The scheduler's lock, which guards the reservations together with the operation lanes and the latest-update registrations.
-/// </param>
-/// <param name="pathComparison">The policy that decides which paths are one document.</param>
 /// <remarks>
 /// <para>
 /// A call reserves its place when the host makes it, before the call waits for the connection, so the reservations of a path are the order
 /// of the host's calls. A call joins the lane only after every reservation made before it is complete, and completes its own once the lane keeps
-/// the order the call needs: an update completes when it has joined the lane, so a later update can still supersede it, and any other call completes
+/// the order the call needs. An update completes when it has joined the lane, so a later update can still supersede it, and any other call completes
 /// when its operation has finished.
 /// </para>
 /// <para>

@@ -14,13 +14,6 @@ namespace Nickelony.CodeKit.Markdown;
 public static class MarkdownRenderPipeline
 {
 	/// <summary>Renders the content into an element, or into the fallback element when the content is blank or the render fails.</summary>
-	/// <typeparam name="TTree">The type the emitter produces from the document model.</typeparam>
-	/// <typeparam name="TContent">The type of the element the entry point returns.</typeparam>
-	/// <param name="content">The Markdown content to render.</param>
-	/// <param name="options">The rendering options that carry the logger and the supported hyperlink schemes.</param>
-	/// <param name="emit">Emits the document model into the toolkit's content tree.</param>
-	/// <param name="createViewer">Wraps an emitted tree in the viewer the entry point returns.</param>
-	/// <param name="createFallback">Creates the plain-text element for the given normalized content.</param>
 	/// <returns>The viewer of the emitted tree, or the plain-text element.</returns>
 	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
 	/// <remarks>
@@ -52,12 +45,6 @@ public static class MarkdownRenderPipeline
 	}
 
 	/// <summary>Renders the content into the toolkit's content tree, or into its plain-text tree when the render fails.</summary>
-	/// <typeparam name="TTree">The type the emitter produces from the document model.</typeparam>
-	/// <param name="content">The Markdown content to render.</param>
-	/// <param name="options">The rendering options that carry the logger and the supported hyperlink schemes.</param>
-	/// <param name="emit">Emits the document model into the toolkit's content tree.</param>
-	/// <param name="createEmpty">Creates the empty tree that blank content yields.</param>
-	/// <param name="createPlainText">Creates the tree that shows the given normalized content as plain text.</param>
 	/// <returns>The emitted tree, the empty tree, or the plain-text tree.</returns>
 	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
 	public static TTree CreateContentTree<TTree>(

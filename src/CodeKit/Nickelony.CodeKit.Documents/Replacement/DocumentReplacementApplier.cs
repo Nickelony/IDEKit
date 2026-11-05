@@ -63,13 +63,9 @@ public sealed class DocumentReplacementApplier
 	/// The replacement delegate threw an <see cref="OperationCanceledException"/> of another token.
 	/// </exception>
 	/// <remarks>
-	/// The targets are validated before the returned task starts,
-	/// so an argument error throws from the call. A target that was not attempted because an earlier target failed or the application was canceled
-	/// is marked <see cref="DocumentReplacementTargetOutcome.NotApplied"/>, and so is a target the delegate refused and a store rejection proven
-	/// not to have mutated the document. A delegate that throws an <see cref="OperationCanceledException"/> of <paramref name="cancellationToken"/>
-	/// after the token was canceled reports that it did not reach the document: the target is not applied and the result is canceled or partial.
-	/// A delegate that threw anything else, or faulted, is <see cref="DocumentReplacementTargetOutcome.Unknown"/>. Once a document's replacement
-	/// is not applied, later targets for that document are not attempted.
+	/// The targets are validated before the returned task starts, so an argument error throws from the call. The
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#version-chaining-and-rejection">document store guide</see>
+	/// describes the outcome of each target and the stop at the first target that is not applied.
 	/// </remarks>
 	public Task<DocumentReplacementResult> ApplyAsync(IReadOnlyList<DocumentReplacementTarget> targets, CancellationToken cancellationToken = default)
 	{

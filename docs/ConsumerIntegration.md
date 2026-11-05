@@ -137,8 +137,8 @@ using var provider = new LanguageServerFeatureProvider(profile, [workspaceRoot],
   take as long as the answer needs.
 - `ApplyWorkspaceEdit` receives a `WorkspaceEdit` that names its documents by local file path, and a host that
   tracks its documents applies it with `WorkspaceEditApplier`. The edit states no document version, so the applier
-  plans it against the text its documents hold. An edit with a file operation is answered as not applied without
-  reaching the hook.
+  plans it against the text its documents hold.
+- An edit with a file operation is answered as not applied without reaching the `ApplyWorkspaceEdit` hook.
 - A server's edit can name any file the user can write, whatever the workspace roots are, so a host that confines
   the server to its workspace refuses an edit outside it in the `ApplyWorkspaceEdit` hook.
 - When the `ApplyWorkspaceEdit` hook throws, the server hears only that the host did not apply the edit.
@@ -284,38 +284,44 @@ workspace, which executable and which answers to trust. The agent bridge of `Nic
 
 - **A workspace can supply code that runs.** Roslyn loads the projects it finds, and their analyzers and source
   generators run in the server, so the host passes only roots its user trusts and sets `MaxAutoLoadProjects` to `0`
-  for the rest ([Roslyn trust](RoslynGuide.md#trust)). LuaLS can load a plugin that the workspace's `.luarc.json`
-  names, and the package leaves that decision to LuaLS and the user ([Lua trust](LuaGuide.md#trust)). Neither package
-  can tell whether a root is trusted, so the host asks its user before it passes the root.
+  for the rest ([Roslyn trust](RoslynGuide.md#trust)).
+- **A workspace can name a Lua plugin.** LuaLS can load a plugin that the workspace's `.luarc.json` names, and the
+  package leaves that decision to LuaLS and the user ([Lua trust](LuaGuide.md#trust)). Neither package can tell
+  whether a root is trusted, so the host asks its user before it passes the root.
 - **The server executable is code the host picks.** `serverExecutablePath` becomes the file name of the process start
   as given, with no shell. A bare name is resolved by the operating system and the runtime, which search more than
-  one place, among them `PATH` and the current directory of the process, and a name with no directory part also makes
-  that directory the working directory of the server unless the launch settings name one.
+  one place, among them `PATH` and the current directory of the process.
+- **A bare executable name also sets the working directory.** A name with no directory part makes the current
+  directory the working directory of the server unless the launch settings name one.
 - **The provider checks almost nothing about the executable.** It rejects only a null or blank path and never checks
   that the file exists, who wrote it or what it is, so pass a fully qualified path that the host chose or its user
   installed, never one a workspace file names.
 - **A server chooses how much it sends.** A frame, a line of standard error and a message to log have no length
   of their own, so the client bounds each one and ends the session of a server that passes the bound of a frame or
-  a line. The [client guide](ClientGuide.md#bounds-on-server-output) names the options, which a host raises
-  for a server that needs more.
+  a line.
+- **A host raises a bound for a server that needs more.** The [client guide](ClientGuide.md#bounds-on-server-output)
+  names the options.
 - **A server names the files.** A `file://` URI with a remote authority, such as `file://server/share/a.lua`, can
   become the UNC path `\\server\share\a.lua` on Windows, and a UNC path can make Windows authenticate to the machine
-  the server named. `LanguageServerFeatureProviderOptions.FileUriAuthority` therefore defaults to
+  the server named.
+- **The provider drops files on another machine.** `LanguageServerFeatureProviderOptions.FileUriAuthority` defaults to
   `FileUriAuthorityPolicy.LocalOnly`, so the provider drops a definition, reference, workspace symbol or edit target
   that names another machine, as VS Code blocks UNC hosts unless the user allows them.
 - **A host on a network share allows remote authorities.** A host whose workspace sits on a network share sets
   `FileUriAuthorityPolicy.AllowRemote`, which turns such a URI into a UNC path on Windows and still rejects it on other
-  platforms. `FileUriConversion.TryGetPath` is `LocalOnly` too unless a call passes the policy. The empty and
-  `localhost` authorities are local under either policy. `TryGetPath` takes only text with the `file:` scheme, so a
-  bare path returns `false`.
-- **A stream or a device is rejected, and nothing else is screened.** On Windows, `LocalPath.Normalize` throws
-  `NotSupportedException` for a colon after the volume identifier (`a.lua:stream`) and for a path that the operating
-  system resolves into the device namespace (`c:\NUL`). `FileUriConversion.TryGetPath` returns `false` for
-  such a URI, so the provider drops that location, symbol or edit as it drops any URI it cannot map. The library keeps
-  no list of reserved device names, because which names are devices depends on the Windows version: a name that the
-  running version treats as an ordinary file name, such as `CON` on a recent one, reaches the host as a local path.
-  A host that opens or edits a navigated path touches that file, so it confines the server to its workspace by
-  testing each path with `LocalPath.IsDirectoryOrDescendant` before it opens the path or applies an edit, as the
+  platforms. The empty and `localhost` authorities are local under either policy.
+- **`FileUriConversion.TryGetPath` takes a policy too.** It is `LocalOnly` unless a call passes the policy. It takes
+  only text with the `file:` scheme, so a bare path returns `false`.
+- **A stream or a device is rejected.** On Windows, `LocalPath.Normalize` throws `NotSupportedException` for a colon
+  after the volume identifier (`a.lua:stream`) and for a path that the operating system resolves into the device
+  namespace (`c:\NUL`).
+- **A rejected URI is dropped.** `FileUriConversion.TryGetPath` returns `false` for such a URI, so the provider drops
+  that location, symbol or edit as it drops any URI it cannot map.
+- **Nothing else is screened.** The library keeps no list of reserved device names, because which names are devices
+  depends on the Windows version: a name that the running version treats as an ordinary file name, such as `CON` on a
+  recent one, reaches the host as a local path.
+- **A navigated path touches a file when the host opens or edits it.** The host confines the server to its workspace
+  by testing each path with `LocalPath.IsDirectoryOrDescendant` before it opens the path or applies an edit, as the
   [server messages](#server-messages) say for edits.
 
 ## Packages and imports by feature

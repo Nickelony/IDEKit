@@ -4,7 +4,6 @@ namespace Nickelony.Lsp.Testing;
 /// Delivers a signal the way the client does: on the thread pool, one handler call at a time, with the requests raised while a call is queued
 /// or running collapsed into one more call.
 /// </summary>
-/// <param name="deliver">Calls the handlers of the signal.</param>
 /// <remarks>
 /// The stateful client double raises its signals on the calling thread, so a provider test sees neither the thread hop nor the coalescing.
 /// <see cref="HoldNextDelivery"/> parks the drain before it takes the pending request, so a test can raise a burst that is certain to collapse.

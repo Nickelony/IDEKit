@@ -35,7 +35,8 @@ File.WriteAllBytes(path, TextFileCodec.Encode(text, encoding, hasBom));
 ## Remarks
 
 - **A byte-order mark decides first.** UTF-8 and UTF-16 marks win over the candidates, and a UTF-32 mark fails the
-  decode. Bytes without a mark decode with the first candidate that accepts them strictly, so list UTF-8 before a code
+  decode.
+- **Bytes without a mark decode with the first candidate that accepts them strictly**, so list UTF-8 before a code
   page, and expect a single-byte code page to end the search because it accepts nearly every sequence.
 - **Both directions are strict.** An invalid sequence throws `DecoderFallbackException`, and a character the encoding
   cannot represent throws `EncoderFallbackException`, so a write never turns a character into `?`.

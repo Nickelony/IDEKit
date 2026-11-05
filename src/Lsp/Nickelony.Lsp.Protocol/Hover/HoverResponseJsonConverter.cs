@@ -6,10 +6,9 @@ namespace Nickelony.Lsp.Protocol;
 /// <summary>Deserializes hover responses tolerantly so one malformed optional member cannot fail the whole response.</summary>
 /// <remarks>
 /// <para>
-/// A JSON <see langword="null"/> response deserializes to a <see langword="null"/> response because the converter
-/// is not invoked for JSON <see langword="null"/>. A <c>range</c> that is not an object or that carries no usable start position is dropped
-/// with a warning instead of failing the response, so the hover contents stay usable. The <c>contents</c> value is read as <c>MarkupContent</c>,
-/// <c>MarkedString</c> or <c>MarkedString[]</c>; an element that is none of them is skipped with a warning.
+/// A <c>range</c> that is not an object or that carries no usable start position is dropped with a warning instead of failing the response,
+/// so the hover contents stay usable. The <c>contents</c> value is read as <c>MarkupContent</c>, <c>MarkedString</c> or <c>MarkedString[]</c>;
+/// an element that is none of them is skipped with a warning.
 /// </para>
 /// <para>
 /// Writing emits a member only when the response carries it, so a payload without <c>contents</c> or a <c>range</c> member round-trips

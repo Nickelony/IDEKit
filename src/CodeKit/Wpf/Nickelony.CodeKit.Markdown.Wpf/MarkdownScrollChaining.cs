@@ -13,19 +13,14 @@ namespace Nickelony.CodeKit.Markdown.Wpf;
 /// <summary>Routes mouse-wheel events between a rendered document's scroll viewers and a nested scrollable code block.</summary>
 /// <remarks>
 /// <para>
-/// WPF consumes a wheel event at the innermost scroll viewer and never chains the scroll to an enclosing viewer, so the outer preview handler decides
-/// which viewer may consume the event: a nested scrollable element scrolls first, and the outer viewer takes over once the nested element reaches
-/// its scrolling boundary.
+/// WPF consumes a wheel event at the innermost scroll viewer and never chains the scroll to an enclosing viewer. The outer preview handler
+/// therefore decides which viewer may consume the event: a nested scrollable element scrolls first, and the outer viewer takes over once the nested
+/// element reaches its scrolling boundary.
 /// </para>
-/// <para>
-/// The nested element is recognized as a code-block editor (or the bordered element that hosts one), which is the only nested
-/// scrollable the renderer produces; other scrollable content hosted in the viewer is not chained. A nested editor consumes the wheel
-/// before the viewer does, and the same routing covers a hit on the border that hosts an editor.
-/// </para>
+/// <include file="../../../../shared/docs/MarkdownScrollChaining.xml" path="doc/members/member[@name='MarkdownScrollChaining.Remarks.NestedElement']/*"/>
 /// <para>
 /// The rendered viewer marks every wheel event it receives as handled, even when nothing scrolls, and re-raises a wheel it cannot scroll
 /// on its parent, where an enclosing host scroller can take it. A viewer whose scrolling is disabled re-raises every wheel event the same way.
-/// Nothing is attached when <see cref="MarkdownRenderOptions.AllowWheelChaining"/> is disabled.
 /// </para>
 /// </remarks>
 internal static class MarkdownScrollChaining
@@ -202,11 +197,7 @@ internal static class MarkdownScrollChaining
 
 	private static bool ScrollByWheel(ScrollViewer scrollViewer, int delta) => ScrollByWheel(scrollViewer, delta, GetWheelStep(delta));
 
-	/// <summary>
-	/// Scrolls the viewer by the wheel step of the event, following the operating system's lines-per-notch setting: each line moves the viewer
-	/// by its fixed 16-DIP line unit (the step WPF's <c>ScrollViewer.LineUp</c> and <c>LineDown</c> commands use), one page is moved per notch
-	/// when the operating system is configured to page-scroll with the wheel, and a part of a notch moves a part of that.
-	/// </summary>
+	/// <summary>Scrolls the viewer by the wheel step of the event, following the operating system's lines-per-notch setting.</summary>
 	/// <param name="scrollViewer">The viewer to scroll.</param>
 	/// <param name="delta">The wheel delta of the event.</param>
 	/// <param name="step">The wheel step of the event, which the caller derives from the operating system's wheel configuration.</param>
@@ -215,7 +206,9 @@ internal static class MarkdownScrollChaining
 	/// so the caller must forward the wheel instead of consuming it.
 	/// </returns>
 	/// <remarks>
-	/// At the default setting the step matches WPF's native 48-DIP wheel step.
+	/// Each line moves the viewer by its fixed 16-DIP line unit, the step that WPF's <c>ScrollViewer.LineUp</c> and <c>LineDown</c> commands use.
+	/// One page moves per notch when the operating system is configured to page-scroll with the wheel, and a part of a notch moves
+	/// a part of that. At the default setting the step matches WPF's native 48-DIP wheel step.
 	/// </remarks>
 	internal static bool ScrollByWheel(ScrollViewer scrollViewer, int delta, WheelStep step)
 	{

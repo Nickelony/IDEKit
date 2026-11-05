@@ -20,9 +20,6 @@ public static class IdentifierOperations
 	public static string GetWordEndingAt(string text, int offset) => GetWordEndingAt(text, offset, IdentifierCharacterPolicy.Default);
 
 	/// <summary>Returns the word that ends at the specified offset, using the supplied token-character policy.</summary>
-	/// <param name="text">The text to inspect.</param>
-	/// <param name="offset">The zero-based offset the word ends at. Values outside the text are clamped.</param>
-	/// <param name="policy">The character rules that define token membership.</param>
 	/// <returns>
 	/// The contiguous sequence of characters accepted by the policy's part-character rule ending at the offset, or an empty string
 	/// when no such characters immediately precede it.
@@ -63,19 +60,12 @@ public static class IdentifierOperations
 	}
 
 	/// <summary>Tries to locate an identifier or token span using the specified offset as a probe.</summary>
-	/// <param name="snapshot">The text to inspect.</param>
-	/// <param name="offset">The zero-based offset to probe.</param>
-	/// <param name="policy">The character rules that define token membership.</param>
-	/// <param name="mode">How the span is located relative to <paramref name="offset"/>.</param>
 	/// <returns>The resolved token span, or <see langword="null"/> when the probe does not identify a token.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> or <paramref name="policy"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The offset is clamped to the document bounds. <see cref="IdentifierSpanMode.Containing"/> takes the maximal
-	/// run of part-character-rule characters around the clamped offset - so a narrower start rule still resolves a continuation
-	/// character into its token. When the probe is not a token character, it prefers the immediately preceding token, provided that token
-	/// begins with a start character; otherwise, the result is <see langword="null"/>. <see cref="IdentifierSpanMode.AtOffset"/> takes the same run
-	/// but reports no token when the probe is not a part character. <see cref="IdentifierSpanMode.EndingAtOffset"/> ends the span exactly
-	/// at the offset and reports no token unless the character before the offset is a part character.
+	/// The offset is clamped to the document bounds. <see cref="IdentifierSpanMode.Containing"/> and <see cref="IdentifierSpanMode.AtOffset"/> take
+	/// the maximal run of part-character-rule characters around the clamped offset, so a narrower start rule still resolves a continuation character
+	/// into its token. <see cref="IdentifierSpanMode"/> states what each mode does when the probe is not a token character.
 	/// </remarks>
 	public static TextRange? FindTokenSpan(
 		ITextSnapshot snapshot,

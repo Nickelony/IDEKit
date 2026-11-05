@@ -12,8 +12,6 @@ public static partial class MarkdownHyperlinkActivator
 	private static partial void LogHyperlinkOpenFailed(ILogger logger, string uri, Exception? exception);
 
 	/// <summary>Runs the opener chain for an openable hyperlink target.</summary>
-	/// <param name="uri">The openable target.</param>
-	/// <param name="options">The rendering options that carry the opener callbacks.</param>
 	/// <returns><see langword="true"/> when a callback handled the activation; otherwise, <see langword="false"/>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="uri"/> or <paramref name="options"/> is <see langword="null"/>.</exception>
 	/// <remarks>

@@ -10,9 +10,11 @@ namespace Nickelony.Repository.Tests;
 
 /// <summary>
 /// A record that replaces the synthesized equality declares <c>GetHashCode</c> beside <c>Equals</c> and names every member in both, so a member
-/// added later cannot drop out of the comparison unnoticed, and a record that names its role as a capability snapshot, which a host compares
-/// to detect a change, compares its collections by content.
+/// added later cannot drop out of the comparison unnoticed.
 /// </summary>
+/// <remarks>
+/// A record that names its role as a capability snapshot, which a host compares to detect a change, compares its collections by content.
+/// </remarks>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
 public sealed class RecordEqualityGuardTests

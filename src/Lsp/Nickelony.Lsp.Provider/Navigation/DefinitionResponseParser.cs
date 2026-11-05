@@ -6,8 +6,6 @@ namespace Nickelony.Lsp.Provider;
 internal static class DefinitionResponseParser
 {
 	/// <summary>Parses a definition location from an LSP definition response.</summary>
-	/// <param name="response">The definition response payload, or <see langword="null"/> when unavailable.</param>
-	/// <param name="authority">What a target URI with a remote authority becomes.</param>
 	/// <returns>
 	/// The resolved definition location, or <see langword="null"/> when the response does not contain a usable local file URI or the target carries
 	/// no usable range.

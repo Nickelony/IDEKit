@@ -122,9 +122,6 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 	}
 
 	/// <summary>Forwards a coalesced batch of already-normalized external workspace changes to the language server.</summary>
-	/// <param name="deliveringSupervisor">The supervisor whose watcher or recovery reconciliation produced the batch.</param>
-	/// <param name="batch">The coalesced workspace change batch.</param>
-	/// <param name="cancellationToken">A token that can cancel the forwarding operation.</param>
 	/// <remarks>
 	/// <para>
 	/// Batch entries are already normalized local paths: the workspace watcher and the snapshot tracker normalize every path

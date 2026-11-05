@@ -57,11 +57,6 @@ public sealed class IncrementalLineStateCache<TState>
 	}
 
 	/// <summary>Applies a document edit and invalidates the cached states the edit affects.</summary>
-	/// <param name="newSnapshot">The snapshot that reflects the document after the edit.</param>
-	/// <param name="firstChangedOffset">
-	/// The zero-based offset at which the applied edit begins; must lie within the new snapshot's text
-	/// (0 through <see cref="ITextCharSource.TextLength"/>).
-	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="newSnapshot"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <paramref name="firstChangedOffset"/> is negative or beyond the new snapshot's text length.

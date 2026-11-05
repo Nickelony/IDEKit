@@ -73,8 +73,6 @@ internal ref struct StringLiteralScanner
 	internal void ConsumePendingCloserCharacter() => _closerCharactersRemaining--;
 
 	/// <summary>Tries to open a string literal with the character at <paramref name="index"/>, which the caller read in code.</summary>
-	/// <param name="index">The index of the character in code.</param>
-	/// <param name="c">The character at <paramref name="index"/>.</param>
 	/// <returns>
 	/// The number of characters after the first one that the opener consumed, or <c>-1</c> when no opener starts here; an escaped quote
 	/// of a configured style returns <c>0</c> and opens nothing.

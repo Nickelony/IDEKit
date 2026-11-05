@@ -1,7 +1,6 @@
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>Caches the latest version-fenced payload of a tracked document, such as its diagnostics or semantic tokens.</summary>
-/// <typeparam name="TItem">The cached item type.</typeparam>
 /// <remarks>
 /// <para>
 /// Items are stored as a read-only snapshot detached from the source collection.

@@ -10,25 +10,11 @@ namespace Nickelony.CodeKit.Documents;
 /// The encoding to decode the file's bytes with, or <see langword="null"/> to decode them with the candidates that the document currently has.
 /// </param>
 /// <remarks>
-/// <para>
-/// An <paramref name="Encoding"/> re-reads a clean document whose file did not change, so a host can reopen a file with another encoding.
-/// The reload reports <see cref="DocumentReloadOutcome.Unchanged"/> only when the decoded text and format match the document's,
-/// and otherwise the document records the encoding in its format. The file system must return the file's bytes: a read that returns decoded
-/// content fails the reload with <see cref="DocumentReloadOutcome.ReadFailed"/> and the <c>EncodingNotApplicable</c> failure code, and an encoding
-/// that the process cannot resolve fails it with <c>EncodingUnavailable</c>.
-/// </para>
-/// <para>
-/// A UTF-8 or UTF-16 byte-order mark still decides the encoding, so a file with one decodes as it names whatever <paramref name="Encoding"/> says,
-/// and a reopen never overrides a mark: a Windows-1252 file that starts with the bytes of a UTF-8 mark cannot be reopened as Windows-1252.
-/// When <paramref name="Encoding"/> decoded the bytes, which the recorded format shows by naming it without a mark,
-/// it becomes the document's only candidate, so a later reload without one decodes with it first and fails with the <c>InvalidEncoding</c>
-/// failure code when it cannot decode the bytes. Another reload with an encoding replaces it, and a reload that a mark decided leaves the candidates
-/// as they were.
-/// </para>
-/// <para>
-/// A document with unsaved changes is never re-read, because adopting the disk would discard the changes.
-/// Its reload with an <paramref name="Encoding"/> reports <see cref="DocumentReloadOutcome.UnsavedChanges"/>, and the host saves or discards first.
-/// </para>
+/// An <paramref name="Encoding"/>
+/// re-reads a clean document whose file did not change, so a host can reopen a file with another encoding. A document with unsaved
+/// changes is never re-read, so its reload with an <paramref name="Encoding"/> reports <see cref="DocumentReloadOutcome.UnsavedChanges"/>.
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#encoding">document store guide</see> describes
+/// how the encoding interacts with the byte-order mark and the candidates of the open.
 /// </remarks>
 public sealed record DocumentReloadRequest(DocumentRequestIdentity Identity, TextEncoding? Encoding = null);
 

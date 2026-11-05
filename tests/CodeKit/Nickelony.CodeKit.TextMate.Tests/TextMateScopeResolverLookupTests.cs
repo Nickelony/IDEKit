@@ -156,9 +156,9 @@ public sealed class TextMateScopeResolverLookupTests
 	/// so the resolver's rule lookup has an answer to be compared with.
 	/// </summary>
 	/// <remarks>
-	/// The resolution rules are those of the resolver: one scope push at a time, the most specific rule of a push overriding
-	/// the accumulated attributes, a parent-scoped winner falling back to the push's bare rules for the properties it omits, and the theme defaults
-	/// below all pushes. Only the way the matching rules are found differs, and there is no cache.
+	/// The resolution rules are those of the resolver,
+	/// which the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/TextMateGuide.md#style-resolution">TextMate guide</see> describes.
+	/// Only the way the matching rules are found differs, and there is no cache.
 	/// </remarks>
 	private sealed class FullScanScopeResolver
 	{

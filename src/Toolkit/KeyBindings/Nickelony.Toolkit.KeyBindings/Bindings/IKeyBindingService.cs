@@ -33,11 +33,8 @@ public interface IKeyBindingService : IKeyBindingResolver
 	/// Raised after the runtime maps are rebuilt by an <see cref="Apply"/>, <see cref="Reset"/>, or <see cref="ResetAll"/> operation.
 	/// </summary>
 	/// <remarks>
-	/// The event data names the command whose bindings changed, or sets <see cref="BindingsChangedEventArgs.AffectsAllCommands"/>
-	/// for a <see cref="ResetAll"/> that could change every command and for an <see cref="Apply"/> or a <see cref="Reset"/> that changes the bindings
-	/// another command dispatches: <see cref="KeyBindingConflictPolicy.Replace"/> taking its chord, or a default regaining a chord the removed
-	/// or narrowed override had shadowed. An exception thrown by a handler propagates to the operation that raised the event, after the state
-	/// was committed.
+	/// The event data names the command whose bindings changed, or sets <see cref="BindingsChangedEventArgs.AffectsAllCommands"/> when the change
+	/// could reach other commands. An exception thrown by a handler propagates to the operation that raised the event, after the state was committed.
 	/// </remarks>
 	event EventHandler<BindingsChangedEventArgs>? BindingsChanged;
 
@@ -122,11 +119,11 @@ public interface IKeyBindingService : IKeyBindingResolver
 	/// <remarks>
 	/// <para>
 	/// The proposal is checked against the remapping policy, repeated chords,
-	/// conflicts with other commands, and prefix relationships. With <see cref="KeyBindingConflictPolicy.Reject"/> any conflict fails validation;
-	/// with <see cref="KeyBindingConflictPolicy.Replace"/> the proposal takes precedence - a conflicting catalog
-	/// default stays stored but is shadowed, and a conflicting binding is removed from the other command's stored override entry,
-	/// which is deleted when no bindings remain. A conflict with a command that is not <see cref="KeyBindingRemappingPolicy.Remappable"/> is rejected
-	/// for both policies, and a prefix relationship is reported as <see cref="KeyBindingOutcome.PrefixConflict"/> for both.
+	/// conflicts with other commands, and prefix relationships. <see cref="KeyBindingConflictPolicy.Reject"/> fails on any conflict,
+	/// and <see cref="KeyBindingConflictPolicy.Replace"/> lets the proposal take precedence over remappable commands,
+	/// as the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md#overrides-and-precedence">guide</see> describes.
+	/// A conflict with a command that is not <see cref="KeyBindingRemappingPolicy.Remappable"/> is rejected for both policies, and a prefix
+	/// relationship is reported as <see cref="KeyBindingOutcome.PrefixConflict"/> for both.
 	/// </para>
 	/// <para>
 	/// An empty binding set stores an explicit override that unbinds the command.
@@ -151,10 +148,9 @@ public interface IKeyBindingService : IKeyBindingResolver
 	/// and the overrides store are left unchanged.
 	/// </exception>
 	/// <remarks>
-	/// The operation is a no-op that returns <see cref="KeyBindingOutcome.Succeeded"/>
-	/// when the command has no override, and returns <see cref="KeyBindingOutcome.UnknownCommand"/> for an uncataloged command.
-	/// It is not policy-checked, so it removes the override for any cataloged command. Removing the entry restores the command's catalog defaults,
-	/// and the shared validation covers them. A restored default that collides with another command's binding is refused with no state change.
+	/// The operation is a no-op that returns <see cref="KeyBindingOutcome.Succeeded"/> when the command has no override,
+	/// and returns <see cref="KeyBindingOutcome.UnknownCommand"/> for an uncataloged command. It is not policy-checked, so it removes
+	/// the override for any cataloged command. A restored default that collides with another command's binding is refused with no state change.
 	/// A default that another command's override shadows is restored but stays shadowed, so the command can end up with no dispatching binding
 	/// while the operation still reports <see cref="KeyBindingOutcome.Succeeded"/>.
 	/// </remarks>

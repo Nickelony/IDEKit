@@ -24,14 +24,13 @@ namespace Nickelony.CodeKit.Editor.Wpf.Rendering;
 /// <summary>Applies <see cref="TextRunStyle"/> values to visual line elements.</summary>
 /// <remarks>
 /// <para>
-/// The helpers contain the paint-time style application shared by colorizing transformers. The foreground brush is set
-/// when the style carries one, the typeface changes only when the style requests bold or italic text, and the text decorations are set when the style
-/// carries a non-empty collection.
+/// The foreground brush is set when the style carries one, the typeface changes only when the style requests bold or italic text, and the text
+/// decorations are set when the style carries a non-empty collection.
 /// </para>
 /// <para>
-/// The typeface overload accepts a caller-derived typeface so a transformer can cache the derived value per style
-/// and base typeface; caching is the caller's responsibility, and the helper performs none. The supplied typeface is applied under the same condition
-/// as the derived one: only when the style requests bold or italic text.
+/// The typeface overload accepts a caller-derived typeface so a transformer can cache the derived value per style and base typeface;
+/// the helper performs no caching. The supplied typeface is applied under the same condition as the derived one: only when the style requests bold
+/// or italic text.
 /// </para>
 /// <para>
 /// Brushes and decoration collections should be immutable before they are applied, so a shared value can be used between elements without observing

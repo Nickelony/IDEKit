@@ -41,15 +41,11 @@ internal sealed class RequestRunner
 	/// <summary>
 	/// Sends a language-server request with timeout tracking and a single retry when the active connection changes or becomes unavailable.
 	/// </summary>
-	/// <typeparam name="TResponse">The expected response type.</typeparam>
-	/// <param name="method">The LSP method name.</param>
-	/// <param name="parameters">The request parameters.</param>
-	/// <param name="fallbackValue">
-	/// The value returned when no client is configured, the request times out, the provider is disposed (including a disposal that races the send),
-	/// the connection is still unavailable after the single retry, the server rejects the request, or the response payload cannot be processed.
-	/// </param>
-	/// <param name="cancellationToken">A token that can cancel the request.</param>
-	/// <returns>The response returned by the language server, or <paramref name="fallbackValue"/>.</returns>
+	/// <returns>
+	/// The response returned by the language server, or <paramref name="fallbackValue"/> when no client is configured,
+	/// the request times out, the provider is disposed (including a disposal that races the send), the connection is still unavailable
+	/// after the single retry, the server rejects the request, or the response payload cannot be processed.
+	/// </returns>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
 	internal async Task<TResponse> SendAsync<TResponse>(
 		string method,
@@ -66,13 +62,9 @@ internal sealed class RequestRunner
 	/// Sends a language-server request and reports whether a response was received, so the framework can tell a real response apart
 	/// from the documented fallback value without inspecting the response type.
 	/// </summary>
-	/// <typeparam name="TResponse">The expected response type.</typeparam>
-	/// <param name="method">The LSP method name.</param>
-	/// <param name="parameters">The request parameters.</param>
-	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
 	/// <see langword="true"/> with the response when the server answered; otherwise, <see langword="false"/> with the default
-	/// value when no response was received. This distinction is required for response types that are non-nullable structs,
+	/// value when no response was received. The distinction is required for response types that are non-nullable structs,
 	/// for which a <see langword="null"/> check cannot detect a fallback.
 	/// </returns>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
@@ -92,10 +84,6 @@ internal sealed class RequestRunner
 	/// token and the disposal of the provider cancel it, and it never counts toward the restart threshold. A connection boundary ends the request
 	/// instead of sending it again, because the server may already have acted on the first send.
 	/// </summary>
-	/// <typeparam name="TResponse">The expected response type.</typeparam>
-	/// <param name="method">The LSP method name.</param>
-	/// <param name="parameters">The request parameters.</param>
-	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
 	/// <see langword="true"/> with the response when the server answered; otherwise, <see langword="false"/> with the default value,
 	/// also when a connection boundary ended the request.

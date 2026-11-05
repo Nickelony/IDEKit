@@ -7,24 +7,10 @@ namespace Nickelony.Toolkit.WorkspaceState;
 
 /// <summary>Keeps the state of one workspace in named files of a state folder, and keys the documents of the workspace.</summary>
 /// <remarks>
-/// <para>
-/// A workspace is a root folder, and its state folder is a place that the host chooses: <see cref="CreateInWorkspace"/> puts it in a hidden
-/// folder below the root, <see cref="CreateInUserData"/> puts it in the application data of the user under a hash of the root,
-/// and the constructor takes any other folder. The store holds no schema. A file belongs to the code that names it, and a host stores its open tabs,
-/// its layout or the bookmarks of every document there in a form of its choosing.
-/// </para>
-/// <para>
-/// A file is read and written whole. A write publishes through an <see cref="AtomicFileWriter"/>, so a reader sees the old
-/// file or the new one, and a file that is damaged or written by a newer version of the host is reported as a failed read and never overwritten
-/// by an update. Writes and updates of one file take turns inside the process, whichever store they go through. Another process that writes
-/// the same file is not coordinated: an update reads the file again when it changed before the publish, and a write that lands during the publish
-/// itself is lost. Every member is safe to call from any thread.
-/// </para>
-/// <para>
-/// A publish that replaces a file can remove the old file and then fail to move the new content onto it. The store then keeps the content
-/// beside the file as <c>{name}.recovered</c>, and every read of the missing file reads that copy until a save publishes the file again, so a later
-/// save starts from the entries that the copy holds. A host does not name a file with that suffix.
-/// </para>
+/// A file is read and written whole, and a file that is damaged or written
+/// by a newer version of the host is reported as a failed read and never overwritten by an update. Every member is safe to call from any thread.
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/WorkspaceStateGuide.md">workspace state guide</see> describes the places
+/// of the state folder, the limits of concurrent writes and the recovery copy.
 /// </remarks>
 public sealed class WorkspaceStateStore
 {
@@ -119,16 +105,9 @@ public sealed class WorkspaceStateStore
 	/// </exception>
 	/// <exception cref="ArgumentException">A path is blank, relative or invalid on the current platform.</exception>
 	/// <remarks>
-	/// <para>
-	/// The folder name is a hash of the normalized root folder that is the same in every process and run, so hosts that share the folder
-	/// agree on it. Where <paramref name="pathComparison"/> ignores case, <c>C:\Maps</c>, <c>c:\maps</c> and <c>C:\Maps\</c> name one folder.
-	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/WorkspaceStateGuide.md#choose-the-place">workspace state guide</see> gives
-	/// the format of the name.
-	/// </para>
-	/// <para>
-	/// The state does not travel with the workspace, and a workspace that moves to another folder starts with none. The user's folder keeps no record
-	/// of which workspace a hash belongs to, so a host that needs to clean up after deleted workspaces writes that record itself.
-	/// </para>
+	/// The folder name is the same in every process and run, so hosts that share the folder agree on it,
+	/// and the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/WorkspaceStateGuide.md#choose-the-place">workspace state guide</see>
+	/// gives its format. The state does not travel with the workspace, so a workspace that moves to another folder starts with none.
 	/// </remarks>
 	public static WorkspaceStateStore CreateInUserData(string rootFolderPath, string userDataFolderPath, LocalPathComparisonPolicy pathComparison)
 	{
@@ -149,11 +128,9 @@ public sealed class WorkspaceStateStore
 	/// a stream or a device, or the root folder itself.
 	/// </returns>
 	/// <remarks>
-	/// <para>
 	/// A document below the root folder is keyed by its path from the root, written with slashes (<c>lib/util.lua</c>), so a workspace that is copied
-	/// or moved keeps its keys. A document elsewhere is keyed by its normalized full path, so it is stored and not refused. The key keeps the casing
-	/// of the path it was made from; compare keys with <see cref="PathComparison"/> and never with <c>==</c>.
-	/// </para>
+	/// or moved keeps its keys. A document elsewhere is keyed by its normalized full path. Compare keys with <see cref="PathComparison"/>
+	/// and never with <c>==</c>, because a key keeps the casing of its path.
 	/// </remarks>
 	public bool TryGetKey(string? filePath, out string key)
 	{
@@ -197,9 +174,7 @@ public sealed class WorkspaceStateStore
 	/// <summary>Reads a state file and decodes the JSON document that it holds.</summary>
 	/// <typeparam name="T">The type of the document.</typeparam>
 	/// <param name="fileName">The name of the file in the state folder, with its extension.</param>
-	/// <param name="typeInfo">
-	/// The serialization metadata of <typeparamref name="T"/>, such as the member of a source-generated context, so the read needs no reflection.
-	/// </param>
+	/// <param name="typeInfo">The serialization metadata of <typeparamref name="T"/>, so the read needs no reflection.</param>
 	/// <param name="cancellationToken">A token that can cancel the read.</param>
 	/// <returns>
 	/// The document when the file exists and decodes. A file that is damaged, holds the JSON value <c>null</c>, or was written in a form this version
@@ -256,9 +231,7 @@ public sealed class WorkspaceStateStore
 	/// <typeparam name="T">The type of the document.</typeparam>
 	/// <param name="fileName">The name of the file in the state folder, with its extension.</param>
 	/// <param name="document">The document to write.</param>
-	/// <param name="typeInfo">
-	/// The serialization metadata of <typeparamref name="T"/>, such as the member of a source-generated context, so the write needs no reflection.
-	/// </param>
+	/// <param name="typeInfo">The serialization metadata of <typeparamref name="T"/>, so the write needs no reflection.</param>
 	/// <param name="cancellationToken">A token that can cancel the write.</param>
 	/// <returns>The outcome of the write, as <see cref="WriteAsync(string, ReadOnlyMemory{byte}, CancellationToken)"/> reports it.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="document"/> or <paramref name="typeInfo"/> is <see langword="null"/>.</exception>
@@ -290,9 +263,7 @@ public sealed class WorkspaceStateStore
 	/// </summary>
 	/// <typeparam name="T">The type of the document.</typeparam>
 	/// <param name="fileName">The name of the file in the state folder, with its extension.</param>
-	/// <param name="typeInfo">
-	/// The serialization metadata of <typeparamref name="T"/>, such as the member of a source-generated context, so the update needs no reflection.
-	/// </param>
+	/// <param name="typeInfo">The serialization metadata of <typeparamref name="T"/>, so the update needs no reflection.</param>
 	/// <param name="update">
 	/// Receives the document, or <see langword="null"/> when the file does not exist, and returns the document to write,
 	/// or <see langword="null"/> to change nothing. It runs synchronously, under the lock of the file, and again for each read
@@ -302,24 +273,19 @@ public sealed class WorkspaceStateStore
 	/// <param name="cancellationToken">A token that can cancel the update.</param>
 	/// <returns>
 	/// <see cref="WorkspaceStateWriteOutcome.Written"/> when the file was published,
-	/// <see cref="WorkspaceStateWriteOutcome.Unchanged"/> when <paramref name="update"/> returned <see langword="null"/>
-	/// or produced the content that the file holds, and <see cref="WorkspaceStateWriteOutcome.Failed"/> when the file exists but does not decode.
-	/// In that case the file is left untouched and <paramref name="update"/> does not run, so a version of the host that cannot read a newer file
-	/// never destroys it. <see cref="WorkspaceStateWriteOutcome.PublishStateUnknown"/> reports a publish that raised an error of unknown effect.
+	/// <see cref="WorkspaceStateWriteOutcome.Unchanged"/> when <paramref name="update"/> returned <see langword="null"/> or produced the content
+	/// that the file holds, and <see cref="WorkspaceStateWriteOutcome.Failed"/> when the file exists but does not decode, in which case the file
+	/// stays and <paramref name="update"/> does not run. <see cref="WorkspaceStateWriteOutcome.PublishStateUnknown"/> reports a publish that raised
+	/// an error of unknown effect.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="typeInfo"/> or <paramref name="update"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="fileName"/> is blank, not a single portable file name, or ends in <c>.recovered</c>.
 	/// </exception>
 	/// <remarks>
-	/// <para>
-	/// Inside the process, updates and writes of one file take turns, so two stores over one folder,
-	/// or two threads, lose no entry of each other. Between processes the update compares the file with what it read immediately before the publish
-	/// and starts again, up to a bound, when the file changed. A write by another process that lands between that comparison and the publish is lost.
-	/// </para>
-	/// <para>
 	/// An exception that <paramref name="update"/> throws propagates and writes nothing.
-	/// </para>
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/WorkspaceStateGuide.md#concurrent-saves">workspace state guide</see> gives
+	/// the locking inside the process and the limit between processes.
 	/// </remarks>
 	public async Task<WorkspaceStateWriteResult> UpdateAsync<T>(
 		string fileName,

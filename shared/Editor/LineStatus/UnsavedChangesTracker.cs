@@ -288,8 +288,8 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 
 	/// <summary>Replaces the lines affected by one change with the lines that change produced.</summary>
 	/// <remarks>
-	/// The replaced window is located by line structure, not by counting line breaks in the changed fragments (a fragment holding
-	/// half a CRLF pair is not a complete break): the first affected line is the new document's line at the change's offset, and the last is the line
+	/// The replaced window is located by line structure, not by counting line breaks in the changed fragments, because a fragment holding
+	/// half a CRLF pair is not a complete break. The first affected line is the new document's line at the change's offset, and the last is the line
 	/// containing the end of the inserted text. The matching old window ends at the same line index plus the line-count difference of the change,
 	/// because the unchanged lines after the window keep their line numbers.
 	/// </remarks>

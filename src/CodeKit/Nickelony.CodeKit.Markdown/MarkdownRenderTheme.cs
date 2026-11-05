@@ -11,11 +11,9 @@ namespace Nickelony.CodeKit.Markdown;
 /// should construct a theme from their palette instead of relying on it.
 /// </para>
 /// <para>
-/// A binding caches the brushes it derives (the code background and the border used by quotes, tables, thematic breaks, code blocks, and inline code)
-/// per theme instance; a <c>with</c> expression produces a new instance with its own cache.
-/// </para>
-/// <para>
-/// Instances are immutable. The assigned heading-font-size scales are copied on assignment, and record equality still compares the copied list
+/// Instances are immutable. A binding caches the brushes it derives (the code background and the border
+/// used by quotes, tables, thematic breaks, code blocks, and inline code) per theme instance, so a <c>with</c> expression produces a new
+/// instance with its own cache. The assigned heading-font-size scales are copied on assignment, and record equality still compares the copied list
 /// instance by reference, not its contents, so two themes with equal scales are not equal.
 /// </para>
 /// </remarks>
@@ -173,12 +171,8 @@ public sealed record MarkdownRenderTheme
 	/// <summary>The number of visual lines after which a code block starts scrolling; defaults to <c>14</c>.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is less than <c>1</c>.</exception>
 	/// <remarks>
-	/// <para>
 	/// The limit counts visual lines rather than source lines, because wrapped content takes more than one line height per source line.
-	/// </para>
-	/// <para>
 	/// Content beyond the limit scrolls into view when scrolling is allowed, and otherwise clips.
-	/// </para>
 	/// </remarks>
 	public int MaxVisibleCodeBlockLines
 	{

@@ -12,10 +12,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// Gives the completion presenter its WPF calls: the text-input and completion-list subscriptions, the popup construction, and the width measurement.
 /// </summary>
 /// <remarks>
-/// The completion presenter is shared binding source, and these are the spots where the engines disagree on names and shapes: WPF raises the preview
-/// text-input stage and the previewed mouse-up, a completion popup draws its own frame, and an unshown popup lays out its content, so a list box
-/// measures the items without a host. This type is the WPF half of that seam; the bindings declare the same members, so the shared presenter reads
-/// one set of names.
+/// These are the spots where the engines disagree on names and shapes. WPF raises the preview text-input stage and the previewed mouse-up,
+/// a completion popup draws its own frame, and an unshown popup lays out its content, so a list box measures the items without a host.
 /// </remarks>
 internal static class CompletionSeam
 {

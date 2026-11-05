@@ -4,11 +4,6 @@ namespace Nickelony.CodeKit.Text;
 public static class TextMatchProbe
 {
 	/// <summary>Determines whether <paramref name="expectedText"/> occurs at <paramref name="offset"/> in the supplied source.</summary>
-	/// <typeparam name="TCharSource">The character source type.</typeparam>
-	/// <param name="source">The source to match against.</param>
-	/// <param name="offset">The zero-based offset to compare at.</param>
-	/// <param name="expectedText">The text to match.</param>
-	/// <returns><see langword="true"/> when the text matches at the offset; otherwise, <see langword="false"/>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="source"/> or <paramref name="expectedText"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// An empty text or a range outside the source matches nothing. The source is passed by its generic type so a struct adapter

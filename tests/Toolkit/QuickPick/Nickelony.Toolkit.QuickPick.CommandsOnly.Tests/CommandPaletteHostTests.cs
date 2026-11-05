@@ -5,8 +5,8 @@ namespace Nickelony.Toolkit.QuickPick.CommandsOnly.Tests;
 
 /// <summary>
 /// Covers a host that wants a command palette and nothing else: this project references the `Toolkit` packages of a command palette and no editor
-/// or language-server package, registers one mode under the empty prefix with the help mode off, opens the palette, filters it and runs the command
-/// that the user accepts.
+/// or language-server package. It registers one mode under the empty prefix with the help mode off, opens the palette, filters it and runs
+/// the command that the user accepts.
 /// </summary>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]

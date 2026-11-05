@@ -5,19 +5,14 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Sends the open, change, close, or save notification that a document-synchronization directive stands for.</summary>
 /// <remarks>
 /// <para>
-/// The open and the close follow the <c>openClose</c> option of <c>textDocumentSync</c> alone:
-/// a server that asked for neither, which includes one that advertises no <c>textDocumentSync</c>, receives neither and answers requests
-/// for the document by its URI. A snapshot that states nothing, such as a host's test double, receives both, whatever its synchronization mode.
-/// The change follows the synchronization mode alone, as it does in vscode-languageclient, so a server that asked for changes but not for the open
-/// receives changes for a document it was never told about.
+/// Which notifications a server receives follows the
+/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderAuthoring.md#4-document-synchronization">document synchronization rules</see>:
+/// the open and the close follow the <c>openClose</c> option alone, the change follows the synchronization mode alone, and a save reaches
+/// only a server that asked for it.
 /// </para>
 /// <para>
 /// A change that the synchronization mode cannot express is skipped. The first skipped change of a connection generation is logged at warning level
 /// and the later ones at debug level, so a session without a mode does not emit one warning per keystroke.
-/// </para>
-/// <para>
-/// A save reaches only a server that asked for it through the <c>save</c> option of <c>textDocumentSync</c>, and it carries the text
-/// only when the option asks for the text.
 /// </para>
 /// </remarks>
 internal sealed class DocumentNotificationSender
@@ -43,11 +38,9 @@ internal sealed class DocumentNotificationSender
 	internal bool SendsOpenAndClose => _client is null || _client.NegotiatedCapabilities.SupportsDidOpenClose != false;
 
 	/// <summary>
-	/// Sends the open, change, close, or save notification for one synchronization directive; a change for a session without a negotiated
-	/// synchronization mode is skipped and logged.
+	/// Sends the notification for one synchronization directive; a change for a session without a negotiated synchronization mode is skipped
+	/// and logged.
 	/// </summary>
-	/// <param name="request">The synchronization directive to deliver.</param>
-	/// <param name="cancellationToken">A token that can cancel the send.</param>
 	/// <returns>
 	/// <see langword="true"/> when a notification was delivered; otherwise, <see langword="false"/> (no client is configured,
 	/// a change cannot be expressed by the negotiated synchronization mode, or the server asked for no save or for no open and close).

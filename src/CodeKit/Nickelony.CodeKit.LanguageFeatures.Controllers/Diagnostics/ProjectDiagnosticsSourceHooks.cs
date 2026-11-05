@@ -20,8 +20,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 /// all make a failed analysis. A result for document ids that the comparer of the options treats as equal adds up under the first id.
 /// </para>
 /// <para>
-/// The source rejects a <see langword="null"/> hook with an <see cref="ArgumentNullException"/>. A hook added later
-/// is an optional init-only property, never a positional parameter, so a caller compiled against this constructor still binds.
+/// The source rejects a <see langword="null"/> hook with an <see cref="ArgumentNullException"/>.
 /// </para>
 /// </remarks>
 public readonly record struct ProjectDiagnosticsSourceHooks(

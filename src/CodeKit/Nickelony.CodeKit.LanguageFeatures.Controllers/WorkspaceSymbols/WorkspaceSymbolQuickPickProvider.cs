@@ -9,29 +9,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols;
 /// Lists the symbols of the whole workspace that match the query, in the mode that the prefix <c>#</c> selects, and opens the one the user picks.
 /// </summary>
 /// <remarks>
-/// <para>
-/// The providers filter, as VS Code lets its servers filter: the mode sends the first word of the typed query to every provider
-/// that <c>getProviders</c> returns, and lists the symbols that come back as <see cref="WorkspaceSymbolMerger"/> merges them, with the path policy
-/// of the options deciding which document ids are the same. The words after the first one must match the container or the path of the document,
-/// and the controller ranks the rows by the first word without hiding one. A blank query sends nothing and lists nothing, because a server may answer
-/// it with every symbol of its workspace, as LuaLS does. The request of every provider carries the token of the query, so a query that a newer
-/// one supersedes cancels them all.
-/// </para>
-/// <para>
-/// A provider that throws costs its own symbols, and the symbols of the other providers still list. The failures of one listing
-/// reach <c>reportFault</c> after the providers answered, in the order of the providers, on the dispatcher thread. The query waits
-/// <see cref="WorkspaceSymbolQuickPickOptions.QueryDebounceDelay"/> after typing, because each query costs a request per provider.
-/// </para>
-/// <para>
-/// A row shows the name of the symbol, the name of the symbol that contains it and the path of its document as the description, and the kind
-/// as the icon key, as <see cref="DocumentSymbolKindExtensions.ToIconKey"/> spells it. Accepting a row opens the symbol through <c>openAsync</c>
-/// on the dispatcher thread. A symbol without a range goes through the <see cref="IWorkspaceSymbolResolver"/> of the provider that listed it first,
-/// when that provider implements the contract, and a resolution that fails opens the symbol as it was.
-/// </para>
-/// <para>
-/// <c>getProviders</c> runs on the dispatcher thread each time the mode lists, so a host whose language servers start and stop answers
-/// with the providers that exist now. A provider of the language-server framework starts its stopped server for the query.
-/// </para>
+/// The providers filter, as VS Code lets its servers filter, so the mode ranks the rows by the first word of the typed query and hides none.
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#symbols-of-the-workspace">quick pick guide</see>
+/// describes the query, the merge of several providers, the contained failures, the rows, and the resolution of a symbol without a range.
 /// </remarks>
 public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 {

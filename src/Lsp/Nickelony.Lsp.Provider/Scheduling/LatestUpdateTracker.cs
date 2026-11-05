@@ -5,8 +5,6 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>
 /// Tracks, for each normalized document path, the newest latest-only update and the update that is running, and cancels the running one on request.
 /// </summary>
-/// <param name="syncRoot">The scheduler's lock, which guards the registrations together with the operation lanes.</param>
-/// <param name="pathComparison">The policy that decides which paths share a registration.</param>
 /// <remarks>
 /// <para>
 /// A newer update supersedes the registered one without canceling it while it runs: the older update stays in its lane and is skipped
@@ -47,8 +45,6 @@ internal sealed class LatestUpdateTracker(object syncRoot, LocalPathComparisonPo
 	}
 
 	/// <summary>Marks an update as running when it is still the newest registration for its document path.</summary>
-	/// <param name="normalizedFilePath">The normalized document path.</param>
-	/// <param name="registration">The registration to mark as running.</param>
 	/// <returns>The cancellation source of the running update, or <see langword="null"/> when the update may not run.</returns>
 	/// <remarks>
 	/// The caller must hold the scheduler's lock. A superseded registration must not run even when its pending start races

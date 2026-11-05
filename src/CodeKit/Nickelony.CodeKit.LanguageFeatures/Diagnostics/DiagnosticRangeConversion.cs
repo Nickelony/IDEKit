@@ -4,9 +4,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 
 /// <summary>Converts the line, character and length that a host analysis reports into the offset range of a <see cref="Diagnostic"/>.</summary>
 /// <remarks>
-/// A compiler or a linter names a problem by its line and the span within it. A result computed for older text
-/// can name a line or a character that an edit removed, and a host can number a problem it has no line for, so the conversion clamps a coordinate
-/// instead of rejecting it: one bad coordinate must not fail the diagnostics of a whole project.
+/// A compiler or a linter names a problem by its line and the span within it. A result computed for older text can name
+/// a line or a character that an edit removed, and a host can number a problem it has no line for. The conversion therefore clamps a coordinate
+/// instead of rejecting it, because one bad coordinate must not fail the diagnostics of a whole project.
 /// </remarks>
 public static class DiagnosticRangeConversion
 {
@@ -27,14 +27,9 @@ public static class DiagnosticRangeConversion
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="lineMap"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// <para>
-	/// Character 0 with a <see langword="null"/> length covers the whole line.
-	/// </para>
-	/// <para>
 	/// A line past the end differs from <see cref="TextLineMap.GetOffset(int, int)"/>, which clamps to the last line: an empty range at the end
 	/// of the text keeps a compiler's end-of-file diagnostic visible there, where a clamp to the last line would underline text the diagnostic
 	/// does not name.
-	/// </para>
 	/// </remarks>
 	public static TextRange FromLineAndCharacter(TextLineMap lineMap, int lineIndex, int character, int? length = null)
 	{

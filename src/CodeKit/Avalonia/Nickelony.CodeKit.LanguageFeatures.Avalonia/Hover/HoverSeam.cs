@@ -9,7 +9,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover;
 /// <summary>Gives the hover pointer source its Avalonia calls: the pointer subscriptions on a text area.</summary>
 /// <remarks>
 /// The pointer events are the spot where the engines disagree on names: Avalonia raises the routed pointer-moved event, which the source listens
-/// to on both routing stages, and the pointer-exited event. The bindings declare the same members, so the shared source reads one set of names.
+/// to on both routing stages, and the pointer-exited event.
 /// </remarks>
 internal static class HoverSeam
 {

@@ -31,11 +31,11 @@ Lever A extends to shared helpers:
   ([tier model](EditorBindingGuide.md#1-the-tier-model-and-dependency-direction)).
 - An engine-free helper that several packages need becomes public API of the lowest package they reference,
   with a direct test: `NumericValidation` is `CodeKit.Text.Validation` and `TextMatchProbe` is `CodeKit.Text`.
-  The internal helpers that `Editor` reads from the text model,
-  such as `LineTerminators` and `TextLineEnumerator`, are public API of `Nickelony.CodeKit.Text` for the same reason.
-- A helper that a package outside `CodeKit` needs as well lives in a `Nickelony.Toolkit.*` package that both
-  reference, with its own tests: `ActionSubscription`, `CallbackContainment`, `DispatcherDebouncer` and `StopGate`
-  are in `Nickelony.Toolkit.AsyncCoordination` ([one home for a rule](ArchitectureGuide.md#one-home-for-a-rule)).
+- The helpers that `Editor` reads from the text model, such as `LineTerminators` and `TextLineEnumerator`, are
+  public API of `Nickelony.CodeKit.Text` for the same reason.
+- A helper that a package outside `CodeKit` needs lives in a `Nickelony.Toolkit.*` package that both reference, with
+  its own tests: `ActionSubscription`, `CallbackContainment`, `DispatcherDebouncer` and `StopGate` are in
+  `Nickelony.Toolkit.AsyncCoordination` ([one home for a rule](ArchitectureGuide.md#one-home-for-a-rule)).
 - A helper that only the language-features bindings use, such as `CompletionWindowSizing`, is editor source of its
   slice: it sits in `shared/Editor.LanguageFeatures/Completion/` and declares the binding namespace in its `#if`
   header.
@@ -55,16 +55,16 @@ Placement rules a new binding follows:
   factory takes the `Editor` options record.
 - The Markdown content model lives in the `Nickelony.CodeKit.Markdown` project as public API, not in
   `shared/Editor.Markdown/` source compiled twice, and so do `MarkdownRenderTheme` and
-  `MarkdownRenderOptions`, because neither names an engine type. The theme carries a neutral
-  `MarkdownFlowDirection`, and the one engine-typed callback, the code-block highlighting installer, is an
-  argument of the renderer entry points.
+  `MarkdownRenderOptions`, because neither names an engine type.
+- The theme carries a neutral `MarkdownFlowDirection`, and the one engine-typed callback, the code-block
+  highlighting installer, is an argument of the renderer entry points.
 - The render planner and the plan nodes it builds are public API of that package as well, because the emitters of
   both bindings read them; the block-layout metrics stay internal to the package, so a visual tweak is not a
   contract.
 - `RangeReplacementRequest` names no engine type, yet it stays shared source under `shared/Editor/` as an internal
-  type of each binding, because only shared binding code reads it. A neutral package would have to make it public
-  for the bindings to see it, and a type no host needs does not join the surface
-  ([internals](ArchitectureGuide.md#internals)).
+  type of each binding, because only shared binding code reads it.
+- A neutral package would have to make `RangeReplacementRequest` public for the bindings to see it, and a type no
+  host needs does not join the surface ([internals](ArchitectureGuide.md#internals)).
 - The block-text normalization stays inside the model package and reaches the code-block factory through
   `MarkdownCodeBlock.NormalizedCode`.
 - The shared Markdown binding tree holds only the files that name an engine type, because each Markdown `.csproj`
@@ -72,13 +72,15 @@ Placement rules a new binding follows:
 - Test hooks stay in their own `*TestHooks.cs` file, for example `DocumentStoreTestHooks`, even
   when the type has a single member; do not fold them into the shipping type's file.
 - A hook marks an interleaving point only. State that a test reads is an `internal` property of its owner
-  (`CompletionPresenter.IsTooltipUpdatePending`), a dependency that a test replaces is a constructor
-  parameter (the show action of `CompletionWindowPresenter`), and a click that a test cannot position goes
-  through `LineStatusIconMarginBase.TryHandleClickAt`, which the press handler calls too.
+  (`CompletionPresenter.IsTooltipUpdatePending`), and a dependency that a test replaces is a constructor
+  parameter (the show action of `CompletionWindowPresenter`).
+- A click that a test cannot position goes through `LineStatusIconMarginBase.TryHandleClickAt`, which the press
+  handler calls too.
 - Shared controller code holds the dispatcher only as the neutral `IUiDispatcher` and debounces through
-  `DispatcherDebouncer` of `Nickelony.Toolkit.AsyncCoordination.Threading`. A controller that serves a text area, or the factory of a neutral
-  one, adapts the text area's dispatcher once, with `UiDispatcher.From` of `Nickelony.Toolkit.AsyncCoordination.Wpf` or
-  `Nickelony.Toolkit.AsyncCoordination.Avalonia`, so no controller field or parameter names a toolkit dispatcher type.
+  `DispatcherDebouncer` of `Nickelony.Toolkit.AsyncCoordination.Threading`.
+- A controller that serves a text area, or the factory of a neutral one, adapts the text area's dispatcher once, with
+  `UiDispatcher.From` of `Nickelony.Toolkit.AsyncCoordination.Wpf` or `Nickelony.Toolkit.AsyncCoordination.Avalonia`,
+  so no controller field or parameter names a toolkit dispatcher type.
 - `BrushAndPenFactory` is a fork per base binding (step 7 of section 2): its body diverges throughout, so each
   base binding project keeps its own `Media/BrushAndPenFactory.cs` with the same member names.
 - The feature bindings cannot see `BrushAndPenFactory`, so they build their brushes with the public `ToBrush`
@@ -86,13 +88,14 @@ Placement rules a new binding follows:
 - `UiDispatcher` is a single shared file, not a sibling pair: the toolkit `using`, `FromCurrent`, `Post`, the
   timer constructor, and the task of `InvokeCoreAsync` are the only toolkit-specific sites, so they sit behind
   `#if AVALONIAASYNCCOORDINATION`, and `Nickelony.Toolkit.AsyncCoordination.Wpf` and
-  `Nickelony.Toolkit.AsyncCoordination.Avalonia` link the one file from `shared/AsyncCoordination/`. The editor bindings that need a dispatcher
-  reference those packages and hold no copy.
+  `Nickelony.Toolkit.AsyncCoordination.Avalonia` link the one file from `shared/AsyncCoordination/`.
+- The editor bindings that need a dispatcher reference those packages and hold no copy of `UiDispatcher`.
 - `TextEditorNavigationExtensions.TryMoveCaretToMousePosition` has a different signature in each binding, so each
   binding keeps its overload in an own file, a `partial` half of the shared static class, rather than behind
-  `#if AVALONIAEDIT` in the shared file. WPF reads the ambient mouse position; Avalonia exposes none, so its
-  overload takes the `PointerEventArgs` that carries the position. Both overloads call the shared
-  `TryMoveCaretToPointInTextView`, which holds the rule that the position must lie in the text view.
+  `#if AVALONIAEDIT` in the shared file.
+- WPF reads the ambient mouse position; Avalonia exposes none, so its overload takes the `PointerEventArgs` that
+  carries the position. Both overloads call the shared `TryMoveCaretToPointInTextView`, which holds the rule that the
+  position must lie in the text view.
 
 ## 2. The shared-source shape (lever B)
 
@@ -134,19 +137,16 @@ The header is one of several mechanisms. Take the first of these that fits, in t
    holds the engine `using`, the aliases and the file-scoped namespace.
 2. One or two isolated differences: a body `#if`. A site is at most 8 lines, and a file holds at most 15 lines
    of body `#if` in all; `StructureReportTests` lists the files past 15.
-3. The engine code needs no private state of the shared type, has the same members in both engines and is called
-   only from shared code, and it either subscribes to an event or a delegate whose type differs per engine, or
-   serves a divergence at three or more sites: a seam, an internal static `{Feature}Seam` per binding. A
-   divergence at one or two sites stays a body `#if` (step 2), and a divergence that one helper serves is a
-   shared internal helper with the `#if` written once (`ScrollOffsetRestorer`).
+3. The engine code needs no private state of the shared type, has the same members in both engines, is called
+   only from shared code, and either subscribes to an event or delegate whose type differs per engine or serves
+   a divergence at three or more sites: a seam, `{Feature}Seam`.
 4. The engine code needs the shared type's private state: a partial half, an own file in each binding
    project, never under `shared/`.
 5. Some members read the same in both engines, in a type whose other members diverge: a shared partial half,
    `X.Common.cs` under `shared/`, beside the engine half that each binding keeps as `X.cs` in its project.
 6. Several test assemblies of one engine need a helper: a twin pair in a `TestSupport` folder (`X.Wpf.cs` and
    `X.Avalonia.cs`), which each test project links by name. A helper that more than one family needs has its twins
-   in the `Wpf/` and `Avalonia/` subfolders of `tests/TestSupport`. A type named for its engine takes a prefix
-   (`WpfTestHost`, `AvaloniaTestHost`).
+   in the `Wpf/` and `Avalonia/` subfolders of `tests/TestSupport`.
 7. The whole type diverges: a fork per binding, with the parity test guarding the public surface.
 8. Real platform interop exists in one engine only: `...Interop` in that binding only, called from that
    binding's seam.
@@ -165,9 +165,12 @@ Rules for a shared file:
   root, because the product namespaces `Nickelony.CodeKit.Editor.Avalonia` and `Nickelony.Toolkit.KeyBindings.Avalonia`
   shadow the engine roots `AvaloniaEdit` and `Avalonia`.
 - A difference in a **call or a shape**, not a name (a null-returning translation, a hosting check, a
-  font-weight constant), stays at its call site behind a body `#if` (step 2 above). A file whose body needs
-  `#if` scattered through it past that bound is a fork per binding instead (step 7).
+  font-weight constant), stays behind a body `#if` (step 2). A file whose body needs `#if` scattered through it
+  past that bound is a fork per binding (step 7).
 - A divergence that meets a trigger of step 3 moves behind a per-binding seam rather than a block at every site.
+- A divergence that one helper serves is a shared internal helper with the `#if` written once
+  (`ScrollOffsetRestorer`).
+- A test helper named for its engine takes a prefix (`WpfTestHost`, `AvaloniaTestHost`).
 - A *seam* is an `internal static` class with the same members in each binding, written twice (once per engine)
   and called only from shared code; this section is the one home of the term.
 - `CompletionSeam` is the worked example: it wraps the engines' text-input stages, list-box click events,
@@ -225,25 +228,25 @@ Rules:
 - `<include file=... path=.../>` **is** expanded by the compiler: the fragment text lands in the emitted
   XML of every package that includes it, and the path is relative to the including file.
 - Put the fragments under `shared/docs/`, one file per mirrored type, one `<member name="...">` per doc
-  block, and reference a block with `path="doc/members/member[@name='...']/*"`. A block both bindings share
-  has exactly one copy.
+  block, and reference a block with `path="doc/members/member[@name='...']/*"`. A shared block has one copy.
 - Name the members so the intent reads: `X.Class` is a class `<summary>` (with its `<remarks>` when both
   bindings share the whole thing), `X` is a normal member's block, and `X.Remarks` holds the shared `<para>`
   children when one binding appends its own paragraph.
 - When only some of a member's paragraphs are shared, because the rest are engine-only or reference a
   binding-only member, give each shared `<para>` its own `<member>` keyed `X.Remarks.<Key>` (or
-  `Type.Member.Remarks.<Key>`). The shared paragraphs can then be included one by one, and the divergent ones
-  stay inline. The forked Markdown facade uses this shape.
+  `Type.Member.Remarks.<Key>`).
+- The shared paragraphs are then included one by one and the divergent ones stay inline, as in the forked Markdown
+  facade.
 - A block with an engine-only tail keeps that tail **inline** - `<include .../>` followed by the binding's
   own `<para>` or `<exception>` - because `<include>` expands in place anywhere in the comment, including
   inside `<remarks>`.
 - A block that differs only by engine wording ("WPF"/"Avalonia", "metadata"/"default value",
-  "click"/"press") is neutralized and shared; one that documents a real engine difference (Avalonia's
-  inherited-font-size and frozen-geometry notes, the WPF dispatcher-shutdown guard and `ArgumentException`
-  blocks) stays inline, where it cannot drift.
+  "click"/"press") is neutralized and shared.
+- A block that documents a real engine difference (Avalonia's inherited-font-size and frozen-geometry notes, the WPF
+  dispatcher-shutdown guard and `ArgumentException` blocks) stays inline, where it cannot drift.
 - A silent compiler trap: an `<include>` whose XPath is valid but matches nothing is left **verbatim** in
   the emitted XML with no warning and no CS1591. No build step or test counts these, so after changing a
-  fragment, search each built XML file for `<include` by hand and expect no match.
+  fragment, search each built XML file for `<include` and expect no match.
 - A `<param>` tag delivered through an `<include>` is not matched against a **record primary constructor**
   (CS1572), so document such parameters as `<remarks>` prose.
 - The trade-off is IDE hover showing the `<include>` element and F12 not navigating into the fragment.
@@ -268,9 +271,10 @@ causes:
   declaration site, its invalidation metadata, and the figure geometry all differ. Whatever reads the same in
   both engines sits in a shared partial half, `X.Common.cs`, in the margin's folder under `shared/Editor/`.
 - The icon geometry of `BookmarkMargin` and `CodeActionMargin` also stays in each binding's half and does not
-  go through `DiagnosticsGeometrySeam`: that seam draws the renderer's open polylines, the margins fill and
-  close their figures, and the bulb of `CodeActionMargin` sits in the `LanguageFeatures` assembly, which cannot
-  reach an internal seam of `Editor`, so a second seam would repeat the figure calls for one use.
+  go through `DiagnosticsGeometrySeam`, because that seam draws the renderer's open polylines and the margins fill
+  and close their figures.
+- The bulb of `CodeActionMargin` sits in the `LanguageFeatures` assembly, which cannot reach an internal seam of
+  `Editor`, so a second seam would repeat the figure calls for one use.
 - **An engine window model** (`CompletionSeam`): the code *is* the difference - WPF builds its own `CompletionPopup`
   over a toolkit `Popup`, while Avalonia shows the popup of AvaloniaEdit's own window. The shared code names the
   window type `CompletionPopup` in both, through a header alias in the Avalonia branch.
@@ -514,9 +518,9 @@ The optional-integration packages follow the same levers, with new shared trees:
   delegate). The engine half of the code-block factory is an own file of each binding project.
 - `MarkdownRenderPlanner` is public API of `Nickelony.CodeKit.Markdown`, compiled and tested once. It walks the
   content model once and builds a tree of plan nodes (`MarkdownBlockPlan` and `MarkdownInlinePlan`).
-- The tree holds every decision the bindings would take the same way: which blocks and inlines render, the
-  margins, the heading size and weight, the list markers and indent, which blocks lose their vertical spacing in a
-  tight list or a table cell, the table cell structure, and which links are keyboard stops.
+- The tree holds every decision the bindings would take alike: which blocks and inlines render, the
+  margins, heading size and weight, list markers and indent, table cell structure, which links are
+  keyboard stops, and which blocks lose their vertical spacing in a tight list or a table cell.
 - The nodes carry numbers, strings and neutral enums only.
 - Each binding keeps a **toolkit emitter** over the plan (`MarkdownFlowDocumentEmitter` for WPF,
   `MarkdownPanelEmitter` for Avalonia) plus its scroll chaining and the renderer facade.

@@ -11,19 +11,15 @@ public static class EditorSelectionMapper
 	/// <summary>
 	/// Maps the caret and the selection through the edits, or moves them to the end of the caret's line when an edit replaced them.
 	/// </summary>
-	/// <param name="edits">The edits the editor applied.</param>
-	/// <param name="before">The caret and the selection in the text the edits were prepared against.</param>
-	/// <param name="caretLineNumber">The one-based number of the line that held the caret before the edits.</param>
-	/// <param name="editedText">The text after the edits.</param>
-	/// <returns>The caret and the selection in the edited text.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="edits"/> or <paramref name="editedText"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="caretLineNumber"/> is less than 1.</exception>
 	/// <remarks>
-	/// The caret keeps its place when no edit replaces
-	/// the text it sits inside, and a non-empty selection keeps its place when no edit overlaps it; an empty selection never forces the fallback.
-	/// A kept position is mapped with <see cref="PreparedTextEdits.MapOffset(int)"/>, clamped into the edited text, and the caret is clamped
-	/// into the mapped selection. The fallback is an empty selection at the end of the caret's line in the edited text, or at the end of the text
-	/// when the edits removed that line.
+	/// The caret keeps its place
+	/// when no edit replaces the text it sits inside, and a non-empty selection keeps its place when no edit overlaps it; an empty selection
+	/// never forces the fallback. A kept position is mapped with <see cref="PreparedTextEdits.MapOffset(int)"/>, clamped into the edited text,
+	/// and the caret is clamped into the mapped selection. The fallback is an empty selection at the end of the caret's line in the edited text,
+	/// or at the end of the text when the edits removed that line. The <paramref name="before"/> selection is relative to the text the edits
+	/// were prepared against, and <paramref name="caretLineNumber"/> is the one-based number of the line that held the caret before the edits.
 	/// </remarks>
 	public static EditorSelection Map(PreparedTextEdits edits, EditorSelection before, int caretLineNumber, ITextSnapshot editedText)
 	{

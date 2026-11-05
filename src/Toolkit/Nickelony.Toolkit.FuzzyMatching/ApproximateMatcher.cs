@@ -21,15 +21,10 @@ public static class ApproximateMatcher
 	/// <summary>Finds the best approximate occurrence of a query in a text.</summary>
 	/// <param name="query">The characters to look for, which may differ from their occurrence in <paramref name="text"/> by typos.</param>
 	/// <param name="text">The text to search, which the occurrence may start in and end in at any offset.</param>
-	/// <param name="comparison">
-	/// How characters compare, one UTF-16 unit at a time.
-	/// <see cref="StringComparison.OrdinalIgnoreCase"/> agrees with <see cref="string.Equals(string, string, StringComparison)"/> for every pair
-	/// of units that are not surrogates, so a character outside the Basic Multilingual Plane matches only in its exact case.
-	/// </param>
+	/// <param name="comparison">How characters compare, one UTF-16 unit at a time.</param>
 	/// <returns>
-	/// The distance and the range of <paramref name="text"/> that the best occurrence covers. The range is empty at offset
-	/// 0 when it covers no character, as for an empty query, an empty text, or a query that resembles nothing in the text. It counts UTF-16 units,
-	/// so it can end between the halves of a surrogate pair.
+	/// The distance and the range of <paramref name="text"/> that the best occurrence covers. The range is empty at offset 0
+	/// when it covers no character, and it counts UTF-16 units, so it can end between the halves of a surrogate pair.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="query"/> or <paramref name="text"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">

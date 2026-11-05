@@ -52,13 +52,6 @@ internal sealed class MirroredDocumentSynchronizer
 	}
 
 	/// <summary>Opens a document: cancels its pending update, then ensures the connection and synchronizes the open in the background.</summary>
-	/// <param name="filePath">The normalized document path.</param>
-	/// <param name="content">The initial document content.</param>
-	/// <param name="documentId">
-	/// The id the host opened the document with, which the tracked record takes,
-	/// or <see langword="null"/> when it equals <paramref name="filePath"/>.
-	/// </param>
-	/// <param name="hostVersion">The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none.</param>
 	internal void Open(string filePath, string content, string? documentId = null, long? hostVersion = null)
 	{
 		_scheduler.CancelLatestUpdate(filePath);
@@ -69,12 +62,6 @@ internal sealed class MirroredDocumentSynchronizer
 	}
 
 	/// <summary>Synchronizes the latest content of a document in the background, coalescing it with the updates still pending for the path.</summary>
-	/// <param name="filePath">The normalized document path.</param>
-	/// <param name="content">The latest content of the document.</param>
-	/// <param name="documentId">
-	/// The id the host supplied, which a record this update creates takes, or <see langword="null"/> when it equals <paramref name="filePath"/>.
-	/// </param>
-	/// <param name="hostVersion">The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none.</param>
 	internal void Update(string filePath, string content, string? documentId = null, long? hostVersion = null)
 	{
 		CallOrderTracker.CallReservation reservation = _scheduler.ReserveCall(filePath);
@@ -82,7 +69,6 @@ internal sealed class MirroredDocumentSynchronizer
 	}
 
 	/// <summary>Closes a document: cancels its pending update, then releases one open lease in the background.</summary>
-	/// <param name="filePath">The normalized document path.</param>
 	internal void Close(string filePath)
 	{
 		_scheduler.CancelLatestUpdate(filePath);
@@ -92,7 +78,6 @@ internal sealed class MirroredDocumentSynchronizer
 	}
 
 	/// <summary>Tells the server in the background that the file of a tracked document was written.</summary>
-	/// <param name="filePath">The normalized document path.</param>
 	/// <remarks>
 	/// The save takes its place among the calls on the document when the host makes it, and it runs on the document's lane, so it reaches the server
 	/// after every change the host made before it. It never starts the connection and does not refresh the document, because it changes no text.
@@ -104,14 +89,6 @@ internal sealed class MirroredDocumentSynchronizer
 	}
 
 	/// <summary>Renames a tracked document to a new path in the background.</summary>
-	/// <param name="oldFilePath">The normalized path of the tracked document.</param>
-	/// <param name="newFilePath">The normalized replacement path.</param>
-	/// <param name="content">The current document content.</param>
-	/// <param name="newDocumentId">
-	/// The id the host renamed the document to, which the renamed record takes,
-	/// or <see langword="null"/> when it equals <paramref name="newFilePath"/>.
-	/// </param>
-	/// <param name="hostVersion">The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none.</param>
 	internal void Rename(string oldFilePath, string newFilePath, string content, string? newDocumentId = null, long? hostVersion = null)
 	{
 		CallOrderTracker.CallReservation reservation = _scheduler.ReserveCall(oldFilePath, newFilePath);
@@ -123,14 +100,6 @@ internal sealed class MirroredDocumentSynchronizer
 	}
 
 	/// <summary>Synchronizes the document a request is about to ask the server for, acquiring the request's temporary lease.</summary>
-	/// <param name="filePath">The normalized document path.</param>
-	/// <param name="content">The document content the request carries.</param>
-	/// <param name="requestLease">The lease that receives the request lease acquired for this synchronization.</param>
-	/// <param name="cancellationToken">A token that can cancel the synchronization.</param>
-	/// <param name="documentId">
-	/// The id the request carries, which a record this synchronization creates takes,
-	/// or <see langword="null"/> when it equals <paramref name="filePath"/>.
-	/// </param>
 	/// <returns><see langword="true"/> when the tracked state is up to date for the request; otherwise, <see langword="false"/>.</returns>
 	internal async Task<bool> SynchronizeForRequestAsync(
 		string filePath,
@@ -156,11 +125,6 @@ internal sealed class MirroredDocumentSynchronizer
 	}
 
 	/// <summary>Ensures the connection outside the document's lane and then opens the document.</summary>
-	/// <param name="reservation">The place of the call among the calls on the document, which this method completes on every exit path.</param>
-	/// <param name="documentId">The id the host supplied, or <see langword="null"/> when it equals <paramref name="filePath"/>.</param>
-	/// <param name="hostVersion">The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none.</param>
-	/// <param name="filePath">The normalized document path.</param>
-	/// <param name="content">The initial document content.</param>
 	/// <remarks>
 	/// <para>
 	/// The connection must be ensured before an operation runs: a restart replay
@@ -232,11 +196,6 @@ internal sealed class MirroredDocumentSynchronizer
 	}
 
 	/// <summary>Ensures the connection outside the document's lane and then synchronizes the latest update.</summary>
-	/// <param name="reservation">The place of the call among the calls on the document, which this method completes on every exit path.</param>
-	/// <param name="documentId">The id the host supplied, or <see langword="null"/> when it equals <paramref name="filePath"/>.</param>
-	/// <param name="hostVersion">The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none.</param>
-	/// <param name="filePath">The normalized document path.</param>
-	/// <param name="content">The latest content of the document.</param>
 	/// <remarks>
 	/// See <see cref="OpenDocumentAsync(CallOrderTracker.CallReservation, string?, long?, string, string)"/> for why the connection is ensured
 	/// outside the lane.
@@ -265,8 +224,6 @@ internal sealed class MirroredDocumentSynchronizer
 	}
 
 	/// <summary>Closes the document once the calls the host made before the close have joined the scheduler.</summary>
-	/// <param name="reservation">The place of the call among the calls on the document, which this method completes on every exit path.</param>
-	/// <param name="filePath">The normalized document path.</param>
 	private async Task CloseDocumentAsync(CallOrderTracker.CallReservation reservation, string filePath)
 	{
 		try
@@ -283,8 +240,6 @@ internal sealed class MirroredDocumentSynchronizer
 	}
 
 	/// <summary>Sends the save once the calls the host made before it have joined the scheduler.</summary>
-	/// <param name="reservation">The place of the call among the calls on the document, which this method completes on every exit path.</param>
-	/// <param name="filePath">The normalized document path.</param>
 	/// <remarks>
 	/// The operation sends nothing unless the tracker holds the document open on the server, so a save of a document the server
 	/// does not hold, or of one a restart has not reopened yet, sends nothing. The notification carries the tracked text, which is the text
@@ -331,14 +286,6 @@ internal sealed class MirroredDocumentSynchronizer
 	}
 
 	/// <summary>Renames the document once the calls the host made before the rename have joined the scheduler.</summary>
-	/// <param name="reservation">The place of the call among the calls on both paths, which this method completes on every exit path.</param>
-	/// <param name="oldFilePath">The normalized path of the tracked document.</param>
-	/// <param name="newFilePath">The normalized replacement path.</param>
-	/// <param name="content">The current document content.</param>
-	/// <param name="newDocumentId">
-	/// The id the host renamed the document to, or <see langword="null"/> when it equals <paramref name="newFilePath"/>.
-	/// </param>
-	/// <param name="hostVersion">The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none.</param>
 	private async Task RenameDocumentAsync(
 		CallOrderTracker.CallReservation reservation,
 		string oldFilePath,
@@ -364,7 +311,6 @@ internal sealed class MirroredDocumentSynchronizer
 	}
 
 	/// <summary>Waits until every call the host made before this one has joined the scheduler.</summary>
-	/// <param name="reservation">The place of the call among the calls on the document.</param>
 	/// <returns>
 	/// <see langword="true"/> when the call may join the scheduler; otherwise, <see langword="false"/> because the provider is disposing.
 	/// </returns>
@@ -386,18 +332,14 @@ internal sealed class MirroredDocumentSynchronizer
 	}
 
 	/// <summary>Coalesces a document update into the latest-update registration and synchronizes it when the registration runs.</summary>
-	/// <param name="reservation">
-	/// The place of the update among the calls on the document, which completes when the update has joined the scheduler.
-	/// </param>
-	/// <param name="documentId">The id the host supplied, or <see langword="null"/> when it equals <paramref name="filePath"/>.</param>
-	/// <param name="hostVersion">The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none.</param>
-	/// <param name="filePath">The normalized document path.</param>
-	/// <param name="content">The latest content of the document.</param>
 	/// <returns>
 	/// <see langword="true"/> when the scheduled update finished or was superseded, even if the synchronization was skipped because the connection
 	/// was not ready; otherwise, <see langword="false"/> when the provider is disposed, no client is configured, or a connection failure interrupted
 	/// the update.
 	/// </returns>
+	/// <remarks>
+	/// The update's reservation completes once the update has joined the scheduler.
+	/// </remarks>
 	private async Task<bool> SynchronizeLatestDocumentAsync(
 		CallOrderTracker.CallReservation reservation,
 		string? documentId,
@@ -524,17 +466,6 @@ internal sealed class MirroredDocumentSynchronizer
 	/// Synchronizes one document while its lane is already held and refreshes the language-specific state after a sent notification
 	/// that the mode refreshes.
 	/// </summary>
-	/// <param name="documentId">The id the host supplied, or <see langword="null"/> when it equals <paramref name="filePath"/>.</param>
-	/// <param name="hostVersion">The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none.</param>
-	/// <param name="filePath">The normalized document path.</param>
-	/// <param name="content">The content to synchronize.</param>
-	/// <param name="mode">The lease acquisition and refresh behavior of this synchronization.</param>
-	/// <param name="requestLease">
-	/// The lease that receives the request lease acquired for this synchronization, or <see langword="null"/> when the synchronization acquires
-	/// no request lease.
-	/// </param>
-	/// <param name="cancellationToken">A token that can cancel the synchronization.</param>
-	/// <returns>The synchronization result: how far the synchronization got, and the tracked document when one remains.</returns>
 	/// <remarks>
 	/// The operation must not start or restart the connection; the entry points ensure it before the operation runs
 	/// (see <see cref="OpenDocumentAsync(CallOrderTracker.CallReservation, string?, long?, string, string)"/>).
@@ -585,17 +516,6 @@ internal sealed class MirroredDocumentSynchronizer
 	}
 
 	/// <summary>Synchronizes one document and classifies the final synchronization result for the caller.</summary>
-	/// <param name="documentId">The id the host supplied, or <see langword="null"/> when it equals <paramref name="filePath"/>.</param>
-	/// <param name="hostVersion">The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none.</param>
-	/// <param name="filePath">The normalized document path.</param>
-	/// <param name="content">The content to synchronize.</param>
-	/// <param name="mode">The lease acquisition and refresh behavior of this synchronization.</param>
-	/// <param name="requestLease">
-	/// The lease that receives the request lease acquired for this synchronization, or <see langword="null"/> when the synchronization acquires
-	/// no request lease.
-	/// </param>
-	/// <param name="cancellationToken">A token that can cancel the synchronization.</param>
-	/// <returns>The synchronization result: how far the synchronization got, and the tracked document when one remains.</returns>
 	/// <remarks>
 	/// <para>
 	/// When the connection is not ready, the content is committed locally only while the client is down and no restart replay owns

@@ -2,16 +2,10 @@ namespace Nickelony.Toolkit.WorkspaceState;
 
 /// <summary>Names the recovery copy of a state file, which keeps the new content when the staged file could not be moved onto the file.</summary>
 /// <remarks>
-/// <para>
-/// A publish that replaces a state file can remove the old file and then fail to move the staged file onto the freed name. The staged file
-/// holds the only copy of the new content, so the store moves it beside the state file under the recovery name, and a read that finds the state file
-/// missing reads the recovery file instead. The next save therefore starts from the entries that the recovery file holds, and a save that publishes
-/// the state file removes the recovery file.
-/// </para>
-/// <para>
-/// The name is the file name plus a fixed suffix, because every process and every version that opens the folder must agree
-/// on it without a shared configuration, and a temporary name would be invisible to them. A host cannot name a state file with the suffix.
-/// </para>
+/// A publish that replaces a state file can remove the old file and then fail to move the staged file onto the freed name. The store then keeps
+/// the staged file, the only copy of the new content, beside the state file under the recovery name, which every read honors. The name is the file
+/// name plus a fixed suffix, because every process and every version that opens the folder must agree on it without a shared configuration,
+/// and a temporary name would be invisible to them. A host cannot name a state file with the suffix.
 /// </remarks>
 internal static class StateFileRecovery
 {

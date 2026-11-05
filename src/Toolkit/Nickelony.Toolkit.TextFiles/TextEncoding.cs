@@ -11,18 +11,16 @@ namespace Nickelony.Toolkit.TextFiles;
 /// are not text-file encodings, and <see cref="FromCodePage"/> does not accept them.
 /// </para>
 /// <para>
-/// An encoding that the runtime does not build in, such as Windows-1252 or Shift-JIS, needs the host
-/// to call <c>Encoding.RegisterProvider(CodePagesEncodingProvider.Instance)</c> once at startup. The library never registers a provider,
-/// because that is a process-wide side effect. <see cref="FromCodePage"/> throws when the process cannot resolve the encoding,
-/// whereas a preset resolves at its first decode or encode, where the failure is an <see cref="EncodingUnavailableException"/>, so a host can name
-/// <see cref="Windows1252"/> before it registers the provider. Nothing is cached for an encoding that failed to resolve, so the operation succeeds
-/// once the host registers the provider.
+/// An encoding that the runtime does not build in, such as Windows-1252 or Shift-JIS, needs the host to register a code-page
+/// provider once at startup, and the library never registers one. <see cref="FromCodePage"/> throws when the process cannot resolve the encoding,
+/// whereas a preset resolves at its first decode or encode, where the failure is an <see cref="EncodingUnavailableException"/>, so a host
+/// can name <see cref="Windows1252"/> before it registers the provider. Nothing is cached for a failure, so the operation succeeds once the provider
+/// is registered.
 /// </para>
 /// <para>
-/// The Windows single-byte code pages (874 and 1250 to 1258) have one more rule. The runtime decodes a byte that such a page
-/// leaves undefined to a control character of the same value or to a private-use character, and encodes that character back to the byte,
-/// so neither direction would fail. Both directions refuse the bytes in 0x80 to 0x9F that decode to themselves and the bytes that decode
-/// to U+E000 to U+F8FF. The DOS, Mac and ISO code pages, and the multi-byte code pages, keep the runtime's own behavior.
+/// For the Windows single-byte code pages (874 and 1250 to 1258), both directions refuse the bytes in 0x80
+/// to 0x9F that decode to themselves and the bytes that decode to U+E000 to U+F8FF, because the runtime would otherwise round-trip them as control
+/// or private-use characters. The DOS, Mac and ISO code pages, and the multi-byte code pages, keep the runtime's own behavior.
 /// </para>
 /// </remarks>
 public readonly struct TextEncoding : IEquatable<TextEncoding>

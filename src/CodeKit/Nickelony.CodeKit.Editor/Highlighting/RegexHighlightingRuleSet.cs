@@ -75,7 +75,6 @@ public sealed class RegexHighlightingRuleSet
 	}
 
 	/// <summary>Validates a rule or span pattern before it enters the rule set.</summary>
-	/// <param name="pattern">The rule or span pattern to validate.</param>
 	/// <exception cref="InvalidOperationException">
 	/// The pattern uses <see cref="RegexOptions.RightToLeft"/>, or it matches empty text on a probe string.
 	/// </exception>

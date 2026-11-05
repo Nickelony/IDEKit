@@ -3,8 +3,7 @@ using System.Text.RegularExpressions;
 namespace Nickelony.CodeKit.Editor.Highlighting;
 
 /// <summary>
-/// Represents a delimiter-based highlighting span (for example a block comment or a long string) that is highlighted from a begin match
-/// to an end match.
+/// Represents a delimiter-based highlighting span, such as a block comment or a long string, highlighted from a begin match to an end match.
 /// </summary>
 /// <remarks>
 /// The span covers the begin match through the end match and stays highlighted across lines until the end matches, so it expresses multiline

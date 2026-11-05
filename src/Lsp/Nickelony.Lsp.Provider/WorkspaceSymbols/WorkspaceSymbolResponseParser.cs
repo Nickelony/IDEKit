@@ -8,13 +8,6 @@ namespace Nickelony.Lsp.Provider;
 internal static class WorkspaceSymbolResponseParser
 {
 	/// <summary>Parses workspace symbols from an LSP workspace-symbol response into the shared model.</summary>
-	/// <param name="response">The workspace-symbol response payload, or <see langword="null"/> when unavailable.</param>
-	/// <param name="owner">The provider that sent the request, which a symbol remembers as its owner.</param>
-	/// <param name="connectionGeneration">The connection generation that was active when the provider sent the request.</param>
-	/// <param name="logger">The logger that records a symbol the parser had to drop.</param>
-	/// <param name="authority">What a symbol URI with a remote authority becomes.</param>
-	/// <param name="maxLoggedTextCharacters">The most characters of server text one log line carries, or <see langword="null"/> for no cut.</param>
-	/// <returns>The parsed symbols in response order, or an empty list when no usable symbol is present.</returns>
 	/// <remarks>
 	/// A symbol whose URI is no local file, such as a metadata document of the server, is dropped individually, because a host opens
 	/// local documents only. A symbol whose range is missing or malformed keeps no range, so a host resolves it before it opens the symbol.

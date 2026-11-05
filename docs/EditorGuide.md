@@ -110,8 +110,8 @@ policy: no policy interface replaces them until a second host needs rules the fl
   that resolves wins, so each opening token should appear once.
 - **`TrackedOnly` needs a tracker.** The default `TrackedOnly` mode skips existing closing text, and
   `TryPlanPairDeletion` removes a pair, only when the request's `IsTrackedClosingText` callback reports the
-  text at the caret as inserted by the binding. Under `TrackedOnly`, a caller that resolves without that callback gets
-  neither, so it selects `Always` or `Never` explicitly.
+  text at the caret as inserted by the binding. A caller that resolves without that callback gets neither, so it
+  selects `Always` or `Never` explicitly.
 
 ## Find and replace
 
@@ -146,8 +146,8 @@ indentation, as the [editor conventions](#editor-conventions) state.
   for a non-positive level.
 - **A detection reports its two halves apart.** `IndentationDetector.Detect` follows the guess of VS Code, and
   `IndentationDetection.InsertSpacesDetected` and `SizeDetected` say whether the text showed the style and the size
-  or the defaults supplied them. The remarks of `IndentationDetector` give the evidence each half needs, and the
-  defaults are parameters, not process state.
+  or the defaults supplied them. The defaults are parameters, not process state, and
+  [how detection votes](#how-detection-votes) gives the evidence each half needs.
 - **A size is guessed whenever the style is spaces.** The style can be the default, so a text that shows its size
   but not its style gets a detected size with the default style.
 - **A conversion of the indentation leaves the rest of the line alone.** `ConvertIndentationToSpaces` converts the
@@ -161,6 +161,19 @@ indentation, as the [editor conventions](#editor-conventions) state.
   `WhitespaceOperations`, `IndentationPlanner` and `IndentationDetector` reject a larger size or a non-positive one,
   while `CreateIndentationUnit` takes any size.
 
+### How detection votes
+
+- Each line's leading whitespace is compared with the previous non-blank line's, the line pairs vote for the size
+  of one level, and the lines indented with tabs are weighed against the lines indented with spaces.
+- The style is tabs when more lines indent with tabs than with spaces, and spaces when more do and there are at
+  least two, because one space line can be an alignment; a tie shows none.
+- The size needs two votes, and it is guessed when the style is spaces, detected or default; a tab text keeps the
+  default size, which then is the width of a tab.
+- The candidates are 2, 4, 6 and 8 first, then 3, 5 and 7, and a size of 2 wins over a size of 4 when it has at
+  least two thirds of its votes.
+- A line pair that aligns after a comma does not vote unless the default is spaces of that size, because the
+  alignment says nothing about the size of a level.
+
 ## Bookmarks
 
 `IBookmarkStore` persists the one-based line numbers of bookmarks, which a bookmark model otherwise keeps in
@@ -168,12 +181,11 @@ memory. The `documentId` that a bundled store receives is the path of the docume
 host:
 
 - **`BookmarkWorkspaceStore` for a host that opens a project folder.** It keeps the bookmarks of every document in one
-  state file of a `WorkspaceStateStore`, so the folders hold no file per document and the place of the file is the
-  host's choice. The [workspace state guide](WorkspaceStateGuide.md) describes the places, the keys and the concurrent
-  saves.
+  state file of a `WorkspaceStateStore`, so the folders hold no file per document and the host chooses where the
+  file lives. The [workspace state guide](WorkspaceStateGuide.md) describes the places, keys and concurrent saves.
 - **`BookmarkSidecarStore` for a host with no workspace.** It writes the numbers to a sidecar file next to each
-  document, one decimal line number per line in ascending order, and a reader skips a line that does not hold a
-  whole number of at least one.
+  document, one decimal line number per line in ascending order, and a reader skips a line that is not a whole
+  number of at least one.
 
 Both follow one contract:
 
@@ -185,8 +197,9 @@ Both follow one contract:
   above one fails and leaves what is stored untouched.
 - **`TryRename` leaves the new identifier holding exactly what the old one held.** It returns `true` when the
   numbers of the old identifier now sit under the new one and not under the old one, and when nothing was stored for
-  the old identifier and the new identifier now holds nothing. Numbers stored for the new identifier are replaced by
-  the old one's, or cleared when the old one had none. It returns `false` when the move failed, and then the numbers
+  the old identifier and the new identifier now holds nothing.
+- **A rename replaces what the new identifier held.** Numbers stored for the new identifier are replaced by the old
+  one's, or cleared when the old one had none. `TryRename` returns `false` when the move failed, and then the numbers
   of the old identifier are whole.
 - **A host that deletes a document clears its entry.** `TrySave` with an empty set removes the entry, and a deleted
   document that leaves it behind hands its bookmarks to a new document of the same name, which loads them.
@@ -203,17 +216,22 @@ Both follow one contract:
 - **`ThemeCatalog` compares names ordinally and case-insensitively** and offers no comparer option, because a
   theme name is an identifier; duplicate names are kept, so keeping names unique and applying display order are
   the host's job.
-- **`BookmarkSidecarStore` saves are atomic and flushed to the device.** The write goes through
-  `AtomicFileWriter` of `Nickelony.Toolkit.AtomicFiles`: it stages the numbers in a temporary file beside the
-  sidecar, flushes that file to the device and replaces the sidecar, so a failed write, a crash or a power loss
-  leaves the old numbers or the complete new ones, and each save costs a device flush. The replace of an existing
-  sidecar keeps its attributes and access control entries on Windows and its permission bits on a Unix-like
-  system, and ownership and extended attributes are not carried across. A reader of a concurrently saved sidecar
-  observes the old or the new contents, two processes that save one sidecar are not coordinated, and a save
-  blocked by another process that holds the destination open without sharing is reported as a failed operation
-  after a bounded number of retries. A rename moves the sidecar onto the new name in one step on one volume, so a
-  crash leaves the numbers under one name and never under both.
+- **`BookmarkSidecarStore` saves are atomic.** `AtomicFileWriter` of `Nickelony.Toolkit.AtomicFiles` stages the
+  numbers in a temporary file beside the sidecar and replaces the sidecar, so a failed write, a crash or a power loss
+  leaves the old numbers or the complete new ones.
+- **A sidecar save flushes to the device.** The writer flushes the staged file before the replace, so each save
+  costs a device flush.
+- **A sidecar replace carries part of the old file over.** The replace of an existing sidecar keeps its attributes
+  and access control entries on Windows and its permission bits on a Unix-like system, and ownership and extended
+  attributes are not carried across.
+- **Concurrent access to one sidecar is not coordinated.** A reader of a concurrently saved sidecar observes the
+  old or the new contents, and two processes that save one sidecar are not coordinated.
+- **A blocked save fails after retries.** A save blocked by another process that holds the destination open without
+  sharing is reported as a failed operation after a bounded number of retries.
+- **A sidecar rename is one step.** It moves the sidecar onto the new name in one step on one volume, so a crash
+  leaves the numbers under one name and never under both.
 - **`BookmarkWorkspaceStore` publishes its state file the same way.** The saves of one process take turns whichever
-  store they go through, a save by another process that changed the file before the publish starts again from the new
-  file, and a save by another process during the publish itself is lost. A file that does not parse, or that has a
-  `version` this store does not know, fails a load and a save and stays as it is.
+  store they go through. A save by another process that changed the file before the publish starts again from the
+  new file, and a save by another process during the publish itself is lost.
+- **An unreadable state file stays as it is.** A file that does not parse, or that has a `version` this store does
+  not know, fails a load and a save, so an older host never destroys what a newer one stored.

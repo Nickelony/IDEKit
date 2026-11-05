@@ -1,9 +1,6 @@
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>Value-type carrier for an in-flight document synchronization directive.</summary>
-/// <param name="Kind">The synchronization action to perform.</param>
-/// <param name="Document">The document snapshot to synchronize.</param>
-/// <param name="ChangeEdit">The replaced range and the replacement text of the incremental change, when the synchronization is incremental.</param>
 /// <remarks>
 /// <para>
 /// A <see cref="DocumentSynchronizationKind.Change"/> directive with a <see langword="null"/> <see cref="ChangeEdit"/> means the caller opted

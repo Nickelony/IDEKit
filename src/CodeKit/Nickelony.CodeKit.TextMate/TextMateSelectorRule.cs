@@ -45,14 +45,6 @@ internal sealed class TextMateSelectorRule
 	internal TextMateSelectorRule WithSequenceIndex(int sequenceIndex) => new(SelectorParts, ParentScopes, sequenceIndex, Foreground, Traits);
 
 	/// <summary>Determines whether the selector matches the token's scope sequence with its rightmost part anchored at the given scope.</summary>
-	/// <param name="scopes">The token scopes, ordered from the root scope to the innermost scope.</param>
-	/// <param name="anchorIndex">The index of the scope that acts as the innermost scope.</param>
-	/// <returns><see langword="true"/> when the selector matches the anchored scope path.</returns>
-	/// <remarks>
-	/// The anchored scope must match the rightmost selector part. The remaining parent parts must match enclosing scopes in order, and a part
-	/// may skip enclosing scopes that do not match it. A child combinator part requires the next part to match the scope that directly encloses
-	/// the last matched scope.
-	/// </remarks>
 	internal bool MatchesAnchor(IReadOnlyList<string> scopes, int anchorIndex)
 	{
 		if (!MatchesScope(SelectorParts[^1], scopes[anchorIndex]))
@@ -123,16 +115,10 @@ internal sealed class TextMateSelectorRule
 		return scope.Length > selector.Length && scope[selector.Length] == '.' && scope.AsSpan(0, selector.Length).SequenceEqual(selector);
 	}
 
-	/// <summary>
-	/// Orders two matching rules by specificity, mirroring VS Code's token-theme ranking (TextMate's "Ranking Matches"): a deeper scope wins,
-	/// then a longer parent scope name (compared from the deepest parent towards the root), then a higher parent part count, where child combinators
-	/// are skipped in the name comparison but still count.
-	/// </summary>
-	/// <param name="left">The first rule to compare.</param>
-	/// <param name="right">The second rule to compare.</param>
+	/// <summary>Orders two matching rules by specificity, mirroring VS Code's token-theme ranking.</summary>
 	/// <returns>
-	/// A negative value when <paramref name="left"/> is more specific, a positive value when <paramref name="right"/> is more specific,
-	/// and zero when both rank equally.
+	/// A negative value when <paramref name="left"/> is more specific, a positive value
+	/// when <paramref name="right"/> is, and zero when both rank equally.
 	/// </returns>
 	internal static int CompareBySpecificity(TextMateSelectorRule left, TextMateSelectorRule right)
 	{
@@ -169,8 +155,6 @@ internal sealed class TextMateSelectorRule
 	}
 
 	/// <summary>Orders two matching rules of one scope push by specificity, keeping the selector order when distinct rules tie.</summary>
-	/// <param name="left">The first rule to compare.</param>
-	/// <param name="right">The second rule to compare.</param>
 	/// <returns>
 	/// A negative value when <paramref name="left"/> sorts first, a positive value when <paramref name="right"/> sorts first,
 	/// and zero when both are the same rule.
@@ -181,19 +165,14 @@ internal sealed class TextMateSelectorRule
 		return bySpecificity != 0 ? bySpecificity : left.SequenceIndex.CompareTo(right.SequenceIndex);
 	}
 
-	/// <summary>
-	/// Orders two parsed rules the way VS Code's theme parser sorts them before ranking: by the anchored scope, then by the parent scopes the way VS
-	/// Code's <c>strArrCmp</c> does (by array length first, then element by element from the deepest parent towards the root), then by their position
-	/// in the theme.
-	/// </summary>
-	/// <param name="left">The first rule to compare.</param>
-	/// <param name="right">The second rule to compare.</param>
+	/// <summary>Orders two parsed rules the way VS Code's theme parser sorts them before ranking.</summary>
 	/// <returns>
 	/// A negative value when <paramref name="left"/> sorts first, a positive value when <paramref name="right"/> sorts first,
 	/// and zero when both are equal.
 	/// </returns>
 	/// <remarks>
-	/// The sorted position also breaks specificity ties at match time.
+	/// The order is the anchored scope, then the parent scopes the way VS Code's <c>strArrCmp</c> does (array length first, then element by element
+	/// from the deepest parent towards the root), then the position in the theme.
 	/// </remarks>
 	internal static int CompareByParseOrder(TextMateSelectorRule left, TextMateSelectorRule right)
 	{

@@ -9,10 +9,10 @@ namespace Nickelony.Toolkit.FileWatching;
 /// </param>
 /// <remarks>
 /// <para>
-/// The debouncer (which owns the dispatch timer) and the owner's forwarder buffer changes this way, so the ordering
-/// rule lives here once: the replayed buffer is drained first so a batch that failed a dispatch attempt keeps its original order ahead of the changes
+/// The debouncer, which owns the dispatch timer, and the owner's forwarder buffer changes this way, so the ordering rule
+/// lives here once. The replayed buffer is drained first, so a batch that failed a dispatch attempt keeps its original order ahead of the changes
 /// buffered while the failed attempt was in flight. Draining the buffers into one batch preserves the replacement semantics of a re-buffered delete
-/// followed by a newer create for the same path - the two entries are forwarded in order instead of canceling each other out.
+/// followed by a newer create for the same path: the two entries are forwarded in order instead of canceling each other out.
 /// </para>
 /// <para>
 /// The buffer is not thread-safe; its owner serializes the calls.

@@ -15,20 +15,6 @@ namespace Nickelony.Lsp.Provider;
 /// </remarks>
 internal sealed class ProviderComposition
 {
-	/// <param name="owner">The provider that raises the events, passed to every handler as its sender.</param>
-	/// <param name="client">The language-server client, or <see langword="null"/> when no server is configured.</param>
-	/// <param name="workspaceRootDirectoryPaths">The normalized workspace root directories; an empty list models a folderless provider.</param>
-	/// <param name="profile">The data and rules of the language, with watch specifications that the constructor already validated.</param>
-	/// <param name="options">The provider tunables, already validated.</param>
-	/// <param name="testHooks">The hooks that expose nondeterministic points and the document signals to a test.</param>
-	/// <param name="workspaceFileWatcherFactory">
-	/// The factory that replaces the workspace file watcher of every root, or <see langword="null"/> for the default.
-	/// </param>
-	/// <param name="workspaceSnapshotTrackerFactory">
-	/// The factory that replaces the snapshot tracker of every root, or <see langword="null"/> for the default.
-	/// </param>
-	/// <param name="logger">The logger instance.</param>
-	/// <param name="timeProvider">The time provider of the refresh debounce timers, or <see langword="null"/> for the system provider.</param>
 	internal ProviderComposition(
 		object owner,
 		ILanguageServerClient? client,

@@ -9,11 +9,12 @@ using Nickelony.Testing;
 
 namespace Nickelony.Repository.Tests;
 
-/// <summary>
-/// A type name carries one meaning per role suffix, an enum that classifies is an outcome and never a result, an event payload is named
-/// after its event, a public type takes no product prefix and never its namespace's name, a public type sits in a namespace that names its feature,
-/// and a key-binding type leaves the word Command to the command package, so a new use forces a naming decision.
-/// </summary>
+/// <summary>A type name carries one meaning per role suffix, so a new use forces a naming decision.</summary>
+/// <remarks>
+/// An enum that classifies is an outcome and never a result, and an event payload is named after its event. A public type takes
+/// no product prefix and never its namespace's name, and it sits in a namespace that names its feature. A key-binding type leaves the word Command
+/// to the command package.
+/// </remarks>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
 public sealed class TypeNameGuardTests

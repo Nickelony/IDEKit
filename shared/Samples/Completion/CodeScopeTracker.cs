@@ -12,9 +12,9 @@ namespace Nickelony.Samples;
 
 /// <summary>Tells code from comments and strings before an offset of one document, scanning only the line of the offset.</summary>
 /// <remarks>
-/// Each line start keeps the text of the comment or string still open there, from its opening delimiter to the end of the line
-/// it opened on, so a block comment or a long string that opened on an earlier line is known without a scan from the document start, and a long
-/// open comment carries one line. A block comment that nests another one across lines is approximated: the line that closes the inner one ends
+/// Each line start keeps the text of the comment or string still open there, from its opening delimiter to the end
+/// of the line it opened on, so a block comment or a long string that opened on an earlier line is known without a scan from the document start.
+/// A long open comment carries one line. A block comment that nests another one across lines is approximated: the line that closes the inner one ends
 /// the outer one.
 /// </remarks>
 internal sealed class CodeScopeTracker : IDisposable

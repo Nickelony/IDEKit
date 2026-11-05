@@ -75,9 +75,10 @@ records of their own and not blocks:
   `MarkdownList` and `MarkdownTable`. A list holds `MarkdownListItem` records, a table holds `MarkdownTableRow` records of
   `MarkdownTableCell` records, and an item or a cell holds blocks again.
 - **Inlines.** `MarkdownText`, `MarkdownCodeSpan`, `MarkdownLineBreak` for a hard break, `MarkdownEmphasis` for bold,
-  italic or strikethrough, `MarkdownLink`, `MarkdownSpan` for a plain container such as the alt content of an image,
-  `MarkdownImagePlaceholder` for an image whose alt text is empty, `MarkdownTaskCheckbox` at the start of a task item's
-  first paragraph, and `MarkdownFootnoteReference`.
+  italic or strikethrough, `MarkdownLink`, and `MarkdownFootnoteReference`.
+- **Other inlines.** `MarkdownSpan` for a plain container such as the alt content of an image,
+  `MarkdownImagePlaceholder` for an image whose alt text is empty, and `MarkdownTaskCheckbox` at the start of a task
+  item's first paragraph.
 
 The node types are open: a later release can add one, so a `switch` over blocks, inlines or the nodes of the
 render plan keeps a default branch, as the [growth routes](ArchitectureGuide.md#growth-routes) say.
@@ -195,6 +196,15 @@ optional logger. Assigned hyperlink scheme sets and alias maps are copied and fr
 always compared case-insensitively.
 
 `AllowScrolling = false` disables scrolling entirely - overflow is clipped at the theme limits.
+
+- With `AllowScrolling` on (the default), a viewer whose content exceeds `MaxHeight` shows a vertical scroll bar,
+  and a code block that exceeds `MaxVisibleCodeBlockLines` scrolls inside the block.
+- With it off, scroll bars and keyboard scrolling are unavailable, and vertical overflow is clipped at the theme
+  limit.
+- Rendered content never scrolls horizontally: content wider than `MaxWidth` is clipped.
+- A standalone editor from `CreateCodeBlockEditor` follows the same policy for its vertical scroll bar, so `false`
+  leaves it unscrollable. The height clamp stays host-owned, because a standalone editor is not clamped.
+- Wheel chaining follows `AllowWheelChaining`, not this flag.
 
 The render options record carries the render callbacks (`OpenHyperlink`, `OpenExternalUri`, and `Logger`)
 rather than a separate hooks object, because `MarkdownRenderer` is a static facade: every render call

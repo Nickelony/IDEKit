@@ -63,10 +63,28 @@
 
 		<member name="MarkdownRenderer.CreateContent.Remarks.Sizing">
 			<para>
-			  The returned viewer is left-aligned
-			  and clamped to <see cref="MarkdownRenderTheme.MaxWidth" /> and <see cref="MarkdownRenderTheme.MaxHeight" />, and within a finite
-			  <see cref="MarkdownRenderTheme.MaxWidth" /> it is as wide as its widest unwrapped line, so a tooltip sizes to its content
-			  instead of stretching to fill a host panel; center or stretch it from the host if a different placement is wanted.
+			  The returned viewer is left-aligned and clamped to <see cref="MarkdownRenderTheme.MaxWidth" /> and
+			  <see cref="MarkdownRenderTheme.MaxHeight" />. Within a finite <see cref="MarkdownRenderTheme.MaxWidth" /> it is as wide as its
+			  widest unwrapped line, so a tooltip sizes to its content instead of stretching to fill a host panel. Center or stretch it from
+			  the host if a different placement is wanted.
+			</para>
+		</member>
+
+		<member name="MarkdownRenderer.CreateContentTree.Remarks.Hosting">
+			<para>
+			  Unlike <see cref="MarkdownRenderer.CreateContent" />, the result is not wrapped in a viewer, so a host can present the same rendering
+			  in its own container and decide the selection, focus, and sizing behavior itself. Hyperlinks are keyboard-reachable only when
+			  <see cref="MarkdownRenderOptions.AllowContentInteraction" /> is enabled, and embedded code blocks still follow
+			  <see cref="MarkdownRenderOptions.AllowCodeBlockSelection" />, <see cref="MarkdownRenderOptions.AllowScrolling" />, and
+			  <see cref="MarkdownRenderTheme.MaxVisibleCodeBlockLines" />; the rendering pipeline and code-block behavior are the same as in
+			  <see cref="MarkdownRenderer.CreateContent" />.
+			</para>
+		</member>
+
+		<member name="MarkdownRenderer.CreateContentTree.Remarks.Failure">
+			<para>
+			  Whitespace-only content yields an empty result. A parsing or rendering failure yields a result that shows the content as plain text;
+			  see the type remarks for how it is reported.
 			</para>
 		</member>
 

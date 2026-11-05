@@ -12,13 +12,8 @@ namespace Nickelony.Lsp.Roslyn;
 /// the shallower folders first.
 /// </para>
 /// <para>
-/// <see cref="RoslynLanguageServerOptions.MaxAutoLoadProjects"/> bounds the walk: <c>0</c> sends nothing, a positive value
-/// caps the number of project files across the roots, and <see langword="null"/> sends every project file found. A solution is opened whole.
-/// <see cref="RoslynLanguageServerOptions.MaxAutoLoadFolders"/> caps the folders the walk visits across the roots, and the walk stops
-/// at it with the projects found so far.
-/// </para>
-/// <para>
-/// A canceled token ends the walk with an <see cref="OperationCanceledException"/>.
+/// <see cref="RoslynLanguageServerOptions.MaxAutoLoadProjects"/> and <see cref="RoslynLanguageServerOptions.MaxAutoLoadFolders"/> bound the walk,
+/// which stops at the folder cap with the projects found so far. A solution is opened whole.
 /// </para>
 /// </remarks>
 internal static class ProjectLoadNotificationBuilder
@@ -39,10 +34,6 @@ internal static class ProjectLoadNotificationBuilder
 	};
 
 	/// <summary>Builds the notifications for one session start.</summary>
-	/// <param name="descriptor">The language whose project files are opened.</param>
-	/// <param name="options">The session options that bound the walk.</param>
-	/// <param name="workspaceRootDirectoryPaths">The normalized workspace roots, in caller order.</param>
-	/// <param name="cancellationToken">A token that can cancel the walk.</param>
 	/// <returns>
 	/// The <c>solution/open</c> notifications in root order, then the <c>project/open</c> notification when a project file was found.
 	/// </returns>

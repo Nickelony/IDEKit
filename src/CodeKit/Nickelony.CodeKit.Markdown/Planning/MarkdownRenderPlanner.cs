@@ -7,9 +7,10 @@ namespace Nickelony.CodeKit.Markdown.Planning;
 /// <summary>Turns the Markdown content model into the render plan that an emitter creates toolkit elements from.</summary>
 /// <remarks>
 /// The planner walks the model once and makes every decision that does not depend on a toolkit: which blocks and inlines render,
-/// the block spacing, the heading size, the list markers (none for a bulleted list of tasks) and indent, which blocks of a tight list or a table cell
-/// lose their vertical spacing, the table cell structure, which links are keyboard stops, and whether inline code is text or an embedded surface.
-/// It never touches a toolkit type, so an emitter resolves brushes and fonts from the theme and decides only how its elements are created.
+/// their spacing and heading size, and the list markers (none for a bulleted list of tasks) and indent. It also decides which blocks of a tight
+/// list or a table cell lose their vertical spacing, the table cell structure, which links are keyboard stops, and whether inline code is text
+/// or an embedded surface. It never touches a toolkit type, so an emitter resolves brushes and fonts from the theme and decides only how its elements
+/// are created.
 /// </remarks>
 public static class MarkdownRenderPlanner
 {

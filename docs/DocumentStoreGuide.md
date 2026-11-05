@@ -51,9 +51,8 @@ nothing of this one, so a host that only stores documents takes no quick-pick or
   directory operation. How each claim blocks a caller is covered in
   [concurrency and locking](#concurrency-and-locking).
 - **Snapshot.** A snapshot captures the logical content as an immutable string and builds line metadata on
-  first line-oriented access, so creating one does not build the line index. Creating a snapshot never
-  scans the content either, because the dirty comparison runs only when a mutating member changes the content
-  or format.
+  first line-oriented access, so creating one neither builds the line index nor scans the content, because the
+  dirty comparison runs only when a mutating member changes the content or format.
 - **Persisted version.** `PersistedVersion` trails `Version` when a logical edit advanced the document after
   an earlier version was persisted, or when a rename or save-as advanced `Version` for the identity change
   while `PersistedVersion` stayed on the version whose content was persisted.
@@ -415,8 +414,9 @@ follow symlinks.
 - A publish that another process keeps locked through every [retry](#sharing-and-lock-violations) reports
   `Failed` with `WriteFailed`, because nothing was published.
 - A replace that removed the destination but could not move the temporary file into place is completed by
-  moving that file onto the free destination. When that move fails too, the result is `ReplacementStateUnknown`,
-  and the temporary file, which then holds the only copy of the new content, is kept and named in the failure.
+  moving that file onto the free destination.
+- When that move fails too, the result is `ReplacementStateUnknown`, and the temporary file, which then holds the
+  only copy of the new content, is kept and named in the failure.
 
 Nothing sweeps leftovers. A process crash during a write, or a process that holds the temporary file open past
 the cleanup's retries, leaves the `.{guid}.tmp` file beside the destination, and a crash or a failed rollback
@@ -531,7 +531,7 @@ DocumentReloadResult result = await store.ReloadAsync(request, cancellationToken
   the choice.
 - A document with unsaved changes is never re-read, because adopting the disk would discard them. Its reload with an
   encoding reports `UnsavedChanges` even when the file did not change, so the host saves or discards first. A reload
-  without an encoding keeps the usual outcomes of a document with unsaved changes.
+  without an encoding keeps the usual outcomes.
 - The file system must return the file's bytes. A read that returns decoded content fails the reload with
   `ReadFailed` and the `EncodingNotApplicable` failure code, and changes nothing, so a custom file system that
   decodes inside its read cannot reopen a document with another encoding.
@@ -672,10 +672,17 @@ async Task<DocumentConflictResolutionResult?> ReloadAndResolveAsync(
 
 A hook runs on the thread that started the pass until the pass has to wait for a hook that has not completed,
 and the hooks after that run on the thread that completes it, usually a thread-pool thread, so a hook that
-touches the UI marshals itself. A host with a view coordinator takes its hooks from
-`DocumentViewReloadHooksFactory` of `Nickelony.CodeKit.Documents.Views`: they have the views publish their
-held-back edits, reload through the coordinator, resolve a conflict with the host's answer, and start the
-host's decision and failure callbacks on the dispatcher thread.
+touches the UI marshals itself.
+
+A host with a view coordinator takes its hooks from `DocumentViewReloadHooksFactory` of
+`Nickelony.CodeKit.Documents.Views`: they have the views publish their held-back edits, reload through the
+coordinator, resolve a conflict with the host's answer, and start the host's decision and failure callbacks on the
+dispatcher thread.
+
+A reload that the views blocked reaches no store, so the hooks report it as `OperationInProgress` with the current
+snapshot, and a token canceled during the publication is reported as `Canceled`. A resolution counts as resolved
+once the store applied it, even when a view stayed unsynchronized: the coordinator keeps that view marked, and it
+blocks the operations that would lose its state until a later refresh succeeds.
 
 A host that watches files with `Nickelony.Toolkit.FileWatching` queues the created and the changed files of each
 `FileChangeBatch` (see the [file watching guide](FileWatchingGuide.md#reloading-changed-files)). The decision
@@ -739,7 +746,7 @@ no-op target of that document is still applied, because it never reaches the sto
 
 A store outcome that proves the replacement did not touch the document (a deterministic rejection, returned
 before any mutation) is reported as not applied; any other unrecognized outcome leaves mutation undetermined
-and is reported as `Unknown`. A target failure carries a code from `DocumentReplacementFailureCodes`; the codes
+and is reported as `Unknown`, and so is a delegate that throws or faults. A target failure carries a code from `DocumentReplacementFailureCodes`; the codes
 of the document store stay in `DocumentOperationFailureCodes`.
 
 `TargetResults` holds one `DocumentReplacementTargetResult` per target, in application order, and its `Outcome` is a

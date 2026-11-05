@@ -54,10 +54,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// to an internal presenter. <include file="../../docs/ThreadAffinity.xml" path="doc/members/member[@name='ThreadAffinity.Remarks']/*"/>
 /// </para>
 /// <para>
-/// The presenter installs the commit-character input policy on the text area
-/// while it is alive (see <see cref="CompletionPresentationOptions.AcceptOnCommitCharacters"/>): a typed character that the selected item declares
-/// through <see cref="ICompletionCommitCharacters"/> commits the item while the character itself is typed, so one keystroke both accepts the item
-/// and inserts the character.
+/// The presenter installs the commit-character input policy on the text
+/// area while it is alive (see <see cref="CompletionPresentationOptions.AcceptOnCommitCharacters"/>), so a typed character that the selected item
+/// declares through <see cref="ICompletionCommitCharacters"/> both accepts the item and is inserted.
 /// </para>
 /// <para>
 /// The caller owns the presenter: it creates it, passes it to the factory, keeps it, and disposes it after the controller. Disposal closes the window
@@ -250,24 +249,18 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 	/// <remarks>
 	/// <para>
 	/// The replacement range uses zero-based document offsets with an exclusive end offset. An offset beyond the document end is clamped
-	/// to the document length, so the replacement range can never extend past the current document.
+	/// to the document length.
 	/// </para>
 	/// <para>
 	/// A refresh keeps the open window when its replacement start still matches the supplied start: its items and end offset are replaced
 	/// and the window hook and the sizing run again, so per-keystroke completions do not recreate the window. A different start closes the old window
-	/// and opens a new one, which also covers a window whose anchors moved with an edit. The supplied items are the candidate set for the typed word;
-	/// the completion list re-ranks and filters them against the text between the two offsets.
+	/// and opens a new one, which also covers a window whose anchors moved with an edit. The supplied items are the candidate set for the typed word,
+	/// and the completion list re-ranks and filters them against the text between the two offsets.
 	/// </para>
 	/// <para>
-	/// A <see langword="null"/> entry in the collection is dropped, matching the code-action path, because a <see langword="null"/> item
-	/// would throw inside the completion list's filtering and rendering. An empty item collection returns <see langword="false"/> without opening
-	/// or refreshing a window, and - unless <see cref="CompletionWindowOptions.DismissWhenEmpty"/> is disabled - a window whose list becomes empty
-	/// after filtering is closed rather than showing the completion list's empty template.
-	/// </para>
-	/// <para>
-	/// After an open, the initial item selection is established on the dispatcher at <c>ContextIdle</c> priority; a refresh re-selects
-	/// synchronously as part of its re-filtering. A provider-preselected item that survived the filtering (see <see cref="ICompletionPreselection"/>)
-	/// wins over the best match and is scrolled into view.
+	/// A window whose list becomes empty after filtering closes unless <see cref="CompletionWindowOptions.DismissWhenEmpty"/> is disabled.
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#refreshing-an-open-window">guide</see> owns
+	/// the handling of <see langword="null"/> entries, empty collections and the initial selection.
 	/// </para>
 	/// </remarks>
 	public bool OpenOrRefresh(IReadOnlyList<ICompletionData> items, TextRange replacementRange)
@@ -450,13 +443,11 @@ public sealed partial class CompletionPresenter : ICompletionPresenter, IDisposa
 	/// with <c>ApplyDirective(CompletionSessionDirective.Open(items, replacementRange))</c> and gets the same mapping.
 	/// </para>
 	/// <para>
-	/// An empty item list returns <see langword="false"/> without mapping anything. A <see cref="CompletionSessionDirective.NoMatches"/> decision
-	/// (its <see cref="CompletionSessionDirective.AllItemsFilteredOut"/> is <see langword="true"/>) is a deliberate no-op: the current word
-	/// filtered every candidate out and the user is still typing, so the window is left as it is and the method returns <see langword="false"/>
-	/// without closing it. The shared decision type guarantees that a decision carrying items also carries a replacement range,
-	/// and <see cref="OpenOrRefresh"/> clamps offsets beyond the document end. The method applies the decision as the newest session state
+	/// An empty item list and a <see cref="CompletionSessionDirective.NoMatches"/>
+	/// decision return <see langword="false"/> and leave the window as it is. The method applies the decision as the newest session state
 	/// without re-checking request freshness, so a host that calls it directly instead of through <see cref="CompletionController.RequestAsync"/>
-	/// must discard a superseded or canceled decision itself.
+	/// must discard a superseded or canceled decision itself. The rest of the decision rules are in
+	/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#completion-requests-and-decisions">guide</see>.
 	/// </para>
 	/// </remarks>
 	public bool ApplyDirective(CompletionSessionDirective directive)

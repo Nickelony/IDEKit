@@ -232,19 +232,6 @@ public sealed partial class LanguageServerClientTests
 		internal long Generation => Client.ConnectionGeneration;
 
 		/// <summary>Starts a client and completes its handshake with the given initialize result.</summary>
-		/// <param name="options">The client options, or <see langword="null"/> for the shared test options.</param>
-		/// <param name="initializeResultJson">The raw JSON of the initialize result that the server answers with.</param>
-		/// <param name="logger">The logger of the client, or <see langword="null"/> for none.</param>
-		/// <param name="hooks">The host hooks of the client, or <see langword="null"/> for none.</param>
-		/// <param name="serverMessageGate">
-		/// Replaces the gate that decides whether a generation still accepts server messages, or <see langword="null"/> to keep it.
-		/// </param>
-		/// <param name="testHooks">The client test hooks, or <see langword="null"/> for none.</param>
-		/// <param name="workspaceRootDirectoryPaths">The workspace roots, or <see langword="null"/> for the shared test root.</param>
-		/// <param name="answerShutdown">Whether the server answers the <c>shutdown</c> request at once.</param>
-		/// <param name="connect">
-		/// Builds the connection of each attempt, or <see langword="null"/> for a connection over the attempt's own streams.
-		/// </param>
 		/// <returns>The client, ready and connected to the server of its first connection.</returns>
 		internal static async Task<ScriptedClient> StartAsync(
 			LanguageServerClientOptions? options = null,

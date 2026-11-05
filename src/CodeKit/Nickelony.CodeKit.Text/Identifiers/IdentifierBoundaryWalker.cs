@@ -32,10 +32,6 @@ internal static class IdentifierBoundaryWalker
 	}
 
 	/// <summary>Walks back from <paramref name="endIndex"/> to the start of the part-character run that immediately precedes it.</summary>
-	/// <typeparam name="TSource">The character source type.</typeparam>
-	/// <param name="source">The text to inspect.</param>
-	/// <param name="endIndex">The index at which the walk starts.</param>
-	/// <param name="isPartCharacter">Determines whether a character may appear within a run.</param>
 	/// <returns>
 	/// The start index of the run ending at <paramref name="endIndex"/>, or <paramref name="endIndex"/> itself when the preceding character
 	/// is not a part character.

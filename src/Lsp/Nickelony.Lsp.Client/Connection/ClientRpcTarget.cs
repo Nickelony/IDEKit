@@ -129,10 +129,6 @@ internal sealed class ClientRpcTarget
 	}
 
 	/// <summary>Logs and ignores a dynamic capability request that this client deliberately does not support.</summary>
-	/// <typeparam name="TPayload">The capability payload type.</typeparam>
-	/// <param name="method">The JSON-RPC method name.</param>
-	/// <param name="payloads">The requested capability payloads.</param>
-	/// <param name="describeCapabilities">Formats the requested capability names on demand.</param>
 	/// <returns><see langword="null"/>.</returns>
 	/// <remarks>
 	/// The requested capability names are formatted only when the matching message is enabled, so the diagnostic string is not built for a host

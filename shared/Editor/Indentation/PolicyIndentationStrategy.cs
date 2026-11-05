@@ -42,9 +42,9 @@ public sealed class PolicyIndentationStrategy : IIndentationStrategy
 	/// <param name="options">The editor options that provide the indentation unit.</param>
 	/// <param name="policy">The policy that computes each line's desired indentation.</param>
 	/// <param name="shouldUseSmartIndent">
-	/// An optional predicate that receives the document and the line immediately before the line being indented and determines
-	/// whether smart indentation applies to the line being indented. Return <see langword="false"/> to indent the line from its existing
-	/// leading whitespace instead. If omitted, smart indentation is enabled.
+	/// An optional predicate that receives the document and the line immediately before the line being indented and decides whether smart
+	/// indentation applies to it; returning <see langword="false"/> indents the line from its existing leading whitespace instead. If omitted,
+	/// smart indentation is enabled.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="options"/> or <paramref name="policy"/> is <see langword="null"/>.</exception>
 	/// <remarks>
@@ -86,7 +86,7 @@ public sealed class PolicyIndentationStrategy : IIndentationStrategy
 	/// <remarks>
 	/// <para>
 	/// Clamps requested line numbers to the document and groups replacements in a single document update. A range whose end precedes its start
-	/// still indents the clamped start line, and a start beyond the document indents the last line. The indentation unit is read once for the batch.
+	/// still indents the clamped start line, and a start beyond the document indents the last line.
 	/// </para>
 	/// <para>
 	/// Lines are indented sequentially, and each line is computed against the document as the earlier

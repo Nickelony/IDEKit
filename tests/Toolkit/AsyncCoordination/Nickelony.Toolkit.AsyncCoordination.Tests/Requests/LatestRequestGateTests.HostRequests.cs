@@ -228,8 +228,8 @@ public sealed partial class LatestRequestGateTests
 
 		// The run's own source is owned by the gate and released when the run completes, but that
 		// release is invisible to a token the compute delegate kept: the completion does not cancel it, and
-		// a late registration on it stays safe and never fires - the same tolerance the host-driven
-		// path provides for a provider that registers after its request ended.
+		// a late registration on it stays safe and never fires. The host-driven path gives the same
+		// tolerance to a provider that registers after its request ended.
 		Assert.IsFalse(observedToken.IsCancellationRequested);
 
 		bool callbackRan = false;

@@ -45,15 +45,11 @@ public sealed record MarkdownCodeBlock(string? Language, string Code) : Markdown
 public sealed record MarkdownQuote(IReadOnlyList<MarkdownBlock> Blocks) : MarkdownBlock;
 
 /// <summary>An ordered or bulleted list.</summary>
-/// <param name="IsOrdered">Whether the list is ordered (numbered) rather than bulleted.</param>
-/// <param name="StartIndex">
-/// The first number of an ordered list; always <c>1</c> for a bulleted list. A CommonMark list that starts at zero is reported as <c>1</c>
-/// because the text marker styles reject a lower start.
-/// </param>
-/// <param name="IsLoose">
-/// Whether the list's items are separated by blank lines; a tight list suppresses the block spacing that separates its items.
-/// </param>
-/// <param name="Items">The list's items.</param>
+/// <remarks>
+/// <c>StartIndex</c> is the first number of an ordered list and always <c>1</c> for a bulleted list; a CommonMark list that starts at zero
+/// is reported as <c>1</c> because the text marker styles reject a lower start. A loose list has items separated by blank lines, and a tight list
+/// suppresses the block spacing that separates its items.
+/// </remarks>
 public sealed record MarkdownList(bool IsOrdered, int StartIndex, bool IsLoose, IReadOnlyList<MarkdownListItem> Items) : MarkdownBlock;
 
 /// <summary>One item of a <see cref="MarkdownList"/>.</summary>

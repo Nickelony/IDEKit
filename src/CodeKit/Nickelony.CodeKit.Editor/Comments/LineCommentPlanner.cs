@@ -109,9 +109,6 @@ public static class LineCommentPlanner
 	/// Determines whether a toggle should uncomment the selected lines: at least one non-blank line must be present, and every non-blank line
 	/// must start with the line-comment delimiter after its leading indentation.
 	/// </summary>
-	/// <param name="lineTexts">The selected lines' texts without their terminators, in line order.</param>
-	/// <param name="commentPrefix">The line-comment delimiter.</param>
-	/// <returns><see langword="true"/> when the toggle uncomments rather than comments.</returns>
 	/// <remarks>
 	/// The decision uses exactly the indentation rule of the uncomment transform (spaces and tabs), so every line it counts as commented is a line
 	/// the transform can uncomment; a mismatch would make the toggle a permanent no-op on the affected lines.

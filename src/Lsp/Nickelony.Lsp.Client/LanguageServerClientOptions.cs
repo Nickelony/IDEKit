@@ -60,18 +60,19 @@ public sealed record LanguageServerClientOptions
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// <para>
-	/// The client invokes this factory during the initialize handshake
-	/// and caches the result; a configuration request that arrives before the handshake invokes it too. The cache is refreshed from the factory
+	/// The client caches the result and refreshes it from the factory
 	/// before the initialization push and before each <see cref="ILanguageServerClient.PushSettingsAsync"/> push, and from the outgoing payload
 	/// whenever a <c>workspace/didChangeConfiguration</c> notification is sent through <see cref="ILanguageServerClient.SendNotificationAsync"/>.
-	/// The same serialized element serves the configuration answers and the push, so the server
-	/// receives the same settings on either channel. The client applies no naming policy to the document, so the factory spells every member
-	/// exactly as the server expects it. The factory must return a non-<see langword="null"/> document; returning <see langword="null"/> fails
-	/// the initialization handshake.
+	/// A configuration request that arrives before the handshake invokes the factory too. The same serialized element serves the configuration
+	/// answers and the push, so the server receives the same settings on either channel.
 	/// </para>
 	/// <para>
-	/// It must be cheap and non-blocking. Other inbound requests and notifications wait until it returns, so a slow
-	/// provider delays them. Responses to requests the client sent are not delayed.
+	/// The client applies no naming policy to the document, so the factory spells every member exactly
+	/// as the server expects it. Returning <see langword="null"/> fails the initialization handshake.
+	/// </para>
+	/// <para>
+	/// The factory must be cheap and non-blocking, because other inbound requests and notifications wait until it returns. Responses to requests
+	/// the client sent are not delayed.
 	/// </para>
 	/// </remarks>
 	public Func<JsonNode> SettingsFactory
@@ -127,39 +128,12 @@ public sealed record LanguageServerClientOptions
 	/// <remarks>
 	/// <para>
 	/// The argument holds the normalized workspace root directory paths in caller order; the first entry is the primary root. This delegate may run
-	/// on a background connection thread during startup. The client normalizes the payload to the capabilities it services:
+	/// on a background connection thread during startup.
 	/// </para>
-	/// <list type="bullet">
-	/// <item>
-	/// <description>
-	/// rewrites <c>dynamicRegistration</c> to <see langword="false"/> on every capability object under <c>workspace</c> and <c>textDocument</c>,
-	/// because it does not service dynamic registration;
-	/// </description>
-	/// </item>
-	/// <item>
-	/// <description>
-	/// sets <c>window.workDoneProgress</c> to <see langword="true"/> when the client has a <see cref="LanguageServerClientHooks.Progress"/> hook,
-	/// and forces it to <see langword="false"/> when it has none and the payload advertises it, because the client surfaces progress
-	/// only through that hook;
-	/// </description>
-	/// </item>
-	/// <item>
-	/// <description>
-	/// sets <c>workspace.applyEdit</c> to <see langword="true"/>
-	/// when the client has an <see cref="LanguageServerClientHooks.ApplyWorkspaceEdit"/> hook, and forces it to <see langword="false"/>
-	/// when it has none and the payload advertises it, because the client services <c>workspace/applyEdit</c> only through that hook;
-	/// </description>
-	/// </item>
-	/// <item><description>pins <c>general.positionEncodings</c> to UTF-16, the only encoding its coordinate math implements;</description></item>
-	/// <item>
-	/// <description>
-	/// forces <c>multilineTokenSupport</c> and <c>overlappingTokenSupport</c> to <see langword="false"/> when the payload advertises them.
-	/// </description>
-	/// </item>
-	/// </list>
 	/// <para>
-	/// A factory that returns <see langword="null"/> is treated as an empty capabilities object, and a payload that does not serialize to a JSON
-	/// object is replaced by an empty one with a logged warning.
+	/// The client normalizes the payload to the capabilities it services,
+	/// which <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ClientGuide.md#capability-negotiation">the client guide</see> lists.
+	/// A factory that returns <see langword="null"/> is treated as an empty capabilities object.
 	/// </para>
 	/// </remarks>
 	public Func<IReadOnlyList<string>, object?> ClientCapabilitiesFactory

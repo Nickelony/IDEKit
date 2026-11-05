@@ -4,15 +4,11 @@ namespace Nickelony.Toolkit.FuzzyMatching;
 /// Matches a query against the words of a text as the command palette of VS Code does: as a prefix, as word starts, or as a substring.
 /// </summary>
 /// <remarks>
-/// <para>
-/// A match is the first of three forms that holds, all ignoring case. The query is a prefix of the text. Each character of the query matches the next
-/// character of a word, or the first character of a later word, where a word is a run that a space or a tab ends. The query is a contiguous substring
-/// of the text. The matched characters merge into ranges.
-/// </para>
-/// <para>
-/// The search for word starts backtracks, so a step budget bounds it. A text that exhausts the budget has no word-start match, and the substring form
-/// can still match it.
-/// </para>
+/// The query is a prefix
+/// of the text, a run of word starts or a contiguous substring, whichever holds first, all ignoring case. The search for word starts backtracks,
+/// so a step budget bounds it, and a text that exhausts the budget has no word-start match while the substring form can still match
+/// it. The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FuzzyMatchingGuide.md#match-words">fuzzy matching guide</see> describes
+/// the three forms.
 /// </remarks>
 public static class WordMatcher
 {

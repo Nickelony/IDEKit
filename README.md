@@ -60,8 +60,8 @@ example, `Nickelony.CodeKit.LanguageFeatures.Wpf` alone brings the editor stack.
   nothing.
 - **Rebinding and display text** - validated user overrides with a defined precedence order, plus Windows,
   macOS, and Linux display-text formatters that need no UI framework, and WPF and Avalonia input adapters.
-- **Command palette and quick open** - a UI-framework-neutral controller that picks a mode by the prefix of the
-  typed text, queries its provider, filters, ranks and previews the items, and accepts one; a host offers the modes
+- **Command palette and quick open** - a UI-framework-neutral controller that picks a mode by the typed prefix,
+  queries its provider, filters, ranks and previews the items, and accepts one. A host offers the modes
   it wants, from a command palette alone to the files, commands and symbols of an IDE.
 - **WPF and Avalonia windows** - a popup with an input over a virtualized list, placed against any element of a
   host, with no editor control involved.
@@ -245,9 +245,10 @@ names the package a common host references. Each package name links to its folde
 
 - **Packages without a `.Wpf` or `.Avalonia` suffix are UI-framework-free.** They target `net8.0` and reference no
   WPF or AvalonEdit types, and `Directory.Build.targets` fails the build of one that gains a UI-framework
-  dependency. The AvalonEdit and AvaloniaEdit bindings reuse the `Nickelony.CodeKit.Editor` and
-  `Nickelony.CodeKit.LanguageFeatures` slices; the [editor-binding guide](docs/EditorBindingGuide.md) names those
-  slices and the pieces each binding writes.
+  dependency.
+- **The AvalonEdit and AvaloniaEdit bindings reuse the `Nickelony.CodeKit.Editor` and
+  `Nickelony.CodeKit.LanguageFeatures` slices.**
+  The [editor-binding guide](docs/EditorBindingGuide.md) names those slices and the pieces each binding writes.
 - **The quick pick needs no editor.** `Nickelony.Toolkit.QuickPick*` and `Nickelony.Toolkit.FuzzyMatching` are
   `Toolkit` packages and reference no `CodeKit` package, so a host that wants a command palette in a view with no
   editor takes `Nickelony.Toolkit.Commands`, `Nickelony.Toolkit.QuickPick*` and, for the shortcuts,

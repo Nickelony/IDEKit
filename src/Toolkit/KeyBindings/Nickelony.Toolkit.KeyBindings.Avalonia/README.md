@@ -49,13 +49,14 @@ void OnEditorKeyDown(IKeyBindingDispatcher dispatcher, KeyRepeatGate repeatGate,
 - **A call without a gate dispatches every repeat**, so a held key completes a chord that repeats its stroke, such as
   `Ctrl+K Ctrl+K`, and runs the command on every second event.
 - **AltGr is ignored on Windows.** Windows sends AltGr as left Ctrl plus right Alt, which Avalonia reports as Control
-  and Alt. `HandleKeyDown` drops a press that reports both together with a printable `KeySymbol`, the character the
-  layout types, so a Ctrl+Alt binding on a key that types nothing, such as an F-key, still dispatches.
+  and Alt.
+- **`HandleKeyDown` drops a press that reports both modifiers together with a printable `KeySymbol`**, the character
+  the layout types, so a Ctrl+Alt binding on a key that types nothing, such as an F-key, still dispatches.
 - **`IgnoreAltGr` opts out.** Pass `new KeyDownHandlingOptions { IgnoreAltGr = false }` to dispatch AltGr presses too;
   `IsAltGr` applies the same test to a key event that you read yourself.
 - **AltGr is not filtered on Linux and macOS.** The X11 and Wayland backends do not report AltGr as Control and Alt,
   and the macOS symbol ignores the Control key, so a printable symbol would mark a genuine Ctrl+Option chord as AltGr.
-  This follows the Avalonia sources of those backends and has not been run on those systems.
+- **The Linux and macOS behavior follows the Avalonia sources** of those backends and has not been run there.
 - **No display formatter.** Display text is toolkit-free: use the neutral `KeyDisplayTextFormatter`, or a
   `DesktopKeyDisplayTextFormatter` over a `KeyDisplayProfile` preset, through `KeyBindingServiceOptions.DisplayTextFormatter`.
 

@@ -16,9 +16,9 @@ namespace Nickelony.Lsp.Client;
 /// <para>
 /// The stream reads a <c>Content-Length</c> line only in the plain form of the base protocol: the name in any letter case, then digits,
 /// with spaces or tabs around them. The message handler also reads a sign and other whitespace, matches the name
-/// in one letter case only, and keeps the last of several lines. A sign, a value that is not digits, more than <see cref="MaxLengthDigits"/> digits
-/// after the leading zeros, a line longer than <see cref="TrackedLineBytes"/> bytes and a second line in one header block therefore fail the session,
-/// because the stream and the handler could otherwise read two different lengths and let a larger frame through.
+/// in one letter case only, and keeps the last of several lines. The stream and the handler could read two different lengths for those forms
+/// and let a larger frame through. The session therefore fails on a sign, a value that is not digits, more than <see cref="MaxLengthDigits"/> digits
+/// after the leading zeros, a line longer than <see cref="TrackedLineBytes"/> bytes, and a second line in one header block.
 /// </para>
 /// <para>
 /// The stream leaves its inner stream open, because the connection owns it.

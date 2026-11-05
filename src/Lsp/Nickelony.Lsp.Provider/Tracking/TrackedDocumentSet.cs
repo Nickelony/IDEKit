@@ -4,8 +4,6 @@ using System.Diagnostics.CodeAnalysis;
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>Holds the tracked document records by normalized path, orders them by access, and evicts the idle ones oldest first.</summary>
-/// <param name="syncRoot">The tracker's lock, which guards every member of this set.</param>
-/// <param name="pathComparison">The policy that decides which paths identify one document.</param>
 /// <remarks>
 /// <para>
 /// The set is not thread-safe by itself: every member requires the caller to hold the tracker's lock, and a debug

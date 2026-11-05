@@ -19,12 +19,17 @@ namespace Nickelony.CodeKit.Editor.Wpf.Editing;
 
 /// <summary>Applies prepared text-edit batches to the document of the editor's <see cref="TextEditor"/>.</summary>
 /// <remarks>
+/// <para>
 /// A batch with at least one text-changing operation is applied as one replacement
-/// of the span from its lowest to its highest changed offset, with an offset change map that holds one entry per operation, so the batch is one undo
+/// of the span from its lowest to its highest changed offset, with an offset change map that holds one entry per operation. The batch is one undo
 /// step and raises <see cref="TextDocument.Changed"/> once, while anchors, the caret and the selection still move per operation. An all-no-op batch
-/// is skipped entirely. The batch is a <see cref="PreparedTextEdits"/> instance, so it is validated on construction, and a document-level
-/// failure (for example an out-of-range offset) surfaces before the document changes. The target tracks the editor's current document
+/// is skipped entirely.
+/// </para>
+/// <para>
+/// The batch is a <see cref="PreparedTextEdits"/> instance, so it is validated on construction, and a document-level failure,
+/// such as an out-of-range offset, surfaces before the document changes. The target tracks the editor's current document
 /// through <see cref="CaptureVersion"/> without subscribing to its events, so it adds no event handler to the editor or its document.
+/// </para>
 /// </remarks>
 public sealed class TextEditorEditTarget : ITextEditVersionTarget
 {
@@ -58,10 +63,11 @@ public sealed class TextEditorEditTarget : ITextEditVersionTarget
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// Observes the editor's current document and advances the stamp when it differs from the last observed state:
-	/// a direct edit, an edit through any target, an undo, or a document swap (including clearing the document) all advance it, while the first
-	/// call only initializes the state, leaving the initial stamp at zero. The observation never throws, so a target whose editor has no document
-	/// can still be compared, and it runs on the editor's thread like every other access to the target.
+	/// Observes the editor's current document and advances the stamp when it differs from the last observed state. A direct edit,
+	/// an edit through any target, an undo, and a document swap, including clearing the document, all advance it, because a batch prepared
+	/// against the earlier document does not apply to the current one. The first call only initializes the state, leaving the initial stamp at zero.
+	/// The observation never throws, so a target whose editor has no document can still be compared, and it runs on the editor's thread
+	/// like every other access to the target.
 	/// </remarks>
 	public long CaptureVersion()
 	{
@@ -70,10 +76,6 @@ public sealed class TextEditorEditTarget : ITextEditVersionTarget
 	}
 
 	/// <summary>Observes the editor's current document and advances the stamp when its state differs from the last observed one.</summary>
-	/// <remarks>
-	/// The stamp advances on any edit, undo, document swap, or different current document (or no document), because a batch prepared
-	/// against the earlier document does not apply to the current one.
-	/// </remarks>
 	private void ObserveDocumentState()
 	{
 		TextDocument? document = _editor.Document;

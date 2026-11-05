@@ -23,10 +23,9 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The coordinator has been stopped or disposed.</exception>
 	/// <remarks>
-	/// No view is attached, so the view-specific outcomes and view-attachment
-	/// failures never occur; the remaining outcomes mirror the store's open outcomes with the document snapshot, and the wrapped store
-	/// outcome is available through <see cref="DocumentViewCoordinatorOpenResult.StoreResult"/>. Missing options are an argument error that throws
-	/// from the returned task instead of being reported as an open outcome, matching the store.
+	/// No view is attached, so the view-specific outcomes never occur, and <see cref="DocumentViewCoordinatorOpenResult.StoreResult"/> holds
+	/// the store's open result. Missing options are an argument error that throws from the returned task instead of being reported
+	/// as an open outcome, matching the store.
 	/// </remarks>
 	Task<DocumentViewCoordinatorOpenResult> OpenAsync(string? filePath, DocumentOpenOptions options, CancellationToken cancellationToken = default);
 
@@ -40,27 +39,17 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// Raised when a document gains its first attached view, changes its text or its id, is saved, or loses its last attached view.
 	/// </summary>
 	/// <remarks>
-	/// <para>
-	/// The coordinator raises the changes on its dispatcher,
-	/// one at a time and in the order the operations made them. Each document therefore reports one <see cref="AttachedDocumentChangeKind.Opened"/>,
-	/// then its content changes, renames and saves, then one <see cref="AttachedDocumentChangeKind.Closed"/>; a delete and a stop close the documents
-	/// of the views they close. When the dispatcher serializes its actions, an operation raises its changes before it completes, unless it runs
-	/// inside a handler; otherwise, the raise that is running delivers them, possibly after the operation completed.
-	/// </para>
-	/// <para>
-	/// A change that a handler causes is raised after that handler returns. A handler fault never changes the outcome of an operation
-	/// and never costs another handler a change: the coordinator posts the fault to the dispatcher, where it is rethrown for the toolkit's
-	/// unhandled-exception handler.
-	/// </para>
+	/// The coordinator raises the changes
+	/// on its dispatcher, one at a time and in the order the operations made them, and a handler fault never changes the outcome of an operation. The
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#mirroring-documents-to-a-language-server">document views guide</see>
+	/// describes the kinds and the timing of the raise.
 	/// </remarks>
 	event EventHandler<AttachedDocumentChangedEventArgs>? AttachedDocumentChanged;
 
 	/// <summary>The newest snapshot of each document that has at least one attached view.</summary>
 	/// <remarks>
-	/// A host that mirrors the documents, such as to a search index, subscribes to <see cref="AttachedDocumentChanged"/> and then reads this list
-	/// to learn the documents that were already open. The snapshots include the changes the event has not raised yet, so a consumer that subscribes
-	/// and then reads them can still receive the open or a change of a document it read; a change the snapshot does not hold yet carries
-	/// a newer version.
+	/// A host that mirrors the documents subscribes to <see cref="AttachedDocumentChanged"/> first and then reads this list, so a document that opens
+	/// in between is not missed. A snapshot can repeat a change that the event raises later, which carries a newer version.
 	/// </remarks>
 	IReadOnlyList<DocumentSnapshot> AttachedDocuments { get; }
 
@@ -93,34 +82,14 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// <exception cref="ArgumentNullException"><paramref name="view"/> or <paramref name="options"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The coordinator has been stopped or disposed.</exception>
 	/// <remarks>
-	/// <para>
-	/// A view that is already registered is reported as <see cref="DocumentViewCoordinatorOpenOutcome.AlreadyOpen"/> without a second attachment,
-	/// and the result carries the current snapshot of the document the view is attached to (or <see langword="null"/> when that document
-	/// is untracked).
-	/// </para>
-	/// <para>
-	/// A view whose own <see cref="IDocumentView.Open"/>
-	/// returns <see cref="DocumentViewOpenOutcome.AlreadyOpen"/> is reported as <see cref="DocumentViewCoordinatorOpenOutcome.ViewInUse"/>
-	/// and stays untouched, unless a concurrent open registered the same instance with this coordinator, in which case
-	/// the open is a no-op reported as <see cref="DocumentViewCoordinatorOpenOutcome.AlreadyOpen"/>. A different view that duplicates a registered
-	/// view id is detached again and reported as <see cref="DocumentViewCoordinatorOpenOutcome.ViewInUse"/>; when the duplicate is detected
-	/// before the document is loaded, the result carries no snapshot.
-	/// </para>
-	/// <para>
-	/// A view that already has a document, pending edits,
-	/// or a conflict is reported as <see cref="DocumentViewCoordinatorOpenOutcome.ViewUnavailable"/>; when the view cannot report its id or state
-	/// because a member threw, the result failure carries that exception.
-	/// </para>
-	/// <para>
-	/// A document that <see cref="ReleaseAsync"/>, a delete or a move removed from the store after the open and before the view attached
-	/// refuses the attach: the result is <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/> without a snapshot, its failure says the store
-	/// stopped tracking the document, and the view stays unopened and unregistered, so the host opens the path again.
-	/// </para>
-	/// <para>
-	/// Missing options are an argument error that throws synchronously,
-	/// as a missing view does, instead of being reported as <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/>. Every other unexpected
-	/// exception from the open or attach phase is reported as <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/> without a snapshot.
-	/// </para>
+	/// A view that is already registered is reported
+	/// as <see cref="DocumentViewCoordinatorOpenOutcome.AlreadyOpen"/> without a second attachment, and a different view that duplicates a registered
+	/// view id is reported as <see cref="DocumentViewCoordinatorOpenOutcome.ViewInUse"/>. A view that already has a document, pending edits,
+	/// or a conflict is reported as <see cref="DocumentViewCoordinatorOpenOutcome.ViewUnavailable"/>. A document that a release, a delete or a move
+	/// removed from the store before the view attached refuses the attach as <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/>,
+	/// and the view stays unregistered. Missing options or a missing view throw synchronously.
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#reuse-and-closure">document views guide</see> lists
+	/// the outcomes.
 	/// </remarks>
 	Task<DocumentViewCoordinatorOpenResult> OpenWithViewAsync(
 		string? filePath,
@@ -136,10 +105,10 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The coordinator has been stopped or disposed.</exception>
 	/// <remarks>
-	/// A view with pending edits or a conflict blocks the resolution, because the resolution replaces the state the view holds.
-	/// A view whose only outstanding state is a prior synchronization failure does not block; the post-resolution refresh retries it and reports
-	/// <see cref="DocumentViewSynchronizationOutcome.Unsynchronized"/> when it fails again. A resolution in favor of the logical text writes
-	/// it over the file, and raises <see cref="AttachedDocumentChangeKind.Saved"/> for an attached document.
+	/// A view with pending edits or a conflict blocks the resolution, because it replaces the state the view holds.
+	/// A view whose only outstanding state is a prior synchronization failure does not block, and the refresh after the resolution retries it.
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#blocking-policy">document views guide</see> describes
+	/// the policy.
 	/// </remarks>
 	Task<DocumentViewCoordinatorDocumentResult<DocumentConflictResolutionResult>> ResolveExternalConflictAsync(
 		DocumentConflictResolutionRequest request,
@@ -159,18 +128,11 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// The coordinator or its store has been stopped or disposed, before the store changed the document.
 	/// </exception>
 	/// <remarks>
-	/// <para>
-	/// A view of the document that holds pending edits or a conflict, or whose state probe throws, blocks the replacement: the store is not reached,
-	/// and the issues name each such view with the exception of a throwing probe. A view whose only problem is an earlier failed synchronization
-	/// does not block, and the replacement refreshes it.
-	/// </para>
-	/// <para>
-	/// The check, the store replacement and the refresh of the views run
-	/// in one action of the dispatcher, so when the dispatcher runs the views' own thread, typing cannot land between the check and the replacement.
-	/// A refresh that fails or leaves a view stale is reported as <see cref="DocumentViewSynchronizationOutcome.Unsynchronized"/>.
-	/// Once the store changed the document, the call returns its result, even when the dispatcher faults afterwards. A view's own publication
-	/// through <see cref="IDocumentView.ApplyRequested"/> does not take this path and is never blocked.
-	/// </para>
+	/// A view that holds
+	/// pending edits or a conflict, or whose state probe throws, blocks the replacement, and the issues name each such view with the exception
+	/// of a throwing probe. A view's own publication through <see cref="IDocumentView.ApplyRequested"/> does not take this path and is never blocked.
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#blocking-policy">document views guide</see> describes
+	/// the policy.
 	/// </remarks>
 	Task<DocumentViewCoordinatorDocumentResult<DocumentMutationResult>> ReplaceAsync(
 		DocumentReplaceRequest request,
@@ -286,10 +248,9 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The coordinator has been stopped or disposed.</exception>
 	/// <remarks>
-	/// Any attached view blocks the release, whatever its state, because the view shows the document: the issues name each such view, and the host
-	/// detaches or closes them first. The check and the store release run in one dispatched action, so with a dispatcher that serializes its actions,
-	/// a registration before the check blocks the release and one after it is refused by <see cref="OpenWithViewAsync"/>. The store refuses
-	/// a document with unsaved changes as <see cref="DocumentReleaseOutcome.UnsavedChanges"/>.
+	/// Any attached view blocks the release, whatever its state, because the view shows the document, so the host detaches or closes the views first.
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#releasing-documents">document views guide</see>
+	/// describes the release.
 	/// </remarks>
 	Task<DocumentViewCoordinatorDocumentResult<DocumentReleaseResult>> ReleaseAsync(
 		DocumentReleaseRequest request,
@@ -333,24 +294,18 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// <param name="filePath">The path of the document whose views publish; any spelling of a tracked document's path reaches its views.</param>
 	/// <param name="cancellationToken">A token that can cancel the publication before its final check.</param>
 	/// <returns>
-	/// A synchronized result with the snapshot that the final check of the views read when no view
-	/// holds pending edits, a conflict or a failed synchronization afterwards; a blocked result that names the views that do; or a result
-	/// with <see cref="DocumentViewSynchronizationOutcome.Canceled"/> and no snapshot when <paramref name="cancellationToken"/> was canceled
-	/// before the final check.
+	/// A synchronized result
+	/// with the snapshot that the final check of the views read, when no view holds pending edits, a conflict or a failed synchronization afterwards.
+	/// A blocked result names the views that do. A result with <see cref="DocumentViewSynchronizationOutcome.Canceled"/> and no snapshot reports
+	/// that <paramref name="cancellationToken"/> was canceled before the final check.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="filePath"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The coordinator has been stopped or disposed.</exception>
 	/// <remarks>
-	/// <para>
-	/// A host calls it before an operation that must see the text the user sees, because a store operation on the document leaves a view's
-	/// held-back edits behind it: a save would write older text, and a later publication would overwrite an edit of a language server. Only a view
-	/// that implements <see cref="IDocumentPublishingView"/> can publish; another view with pending edits is reported. The snapshot is read
-	/// in the same dispatched action as the final check, so a publication that typing scheduled cannot land between them.
-	/// </para>
-	/// <para>
-	/// A canceled call can leave a publication in flight, because the store still applies the edits that a view raised before the cancellation.
-	/// Once the final check started, the call returns its result whatever the token does afterwards.
-	/// </para>
+	/// A host calls it before an operation that must see the text
+	/// the user sees. Only a view that implements <see cref="IDocumentPublishingView"/> can publish; another view with pending edits is reported.
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#publishing-held-back-edits">document views guide</see>
+	/// describes the publication, its cancellation and the snapshot.
 	/// </remarks>
 	Task<DocumentViewCoordinatorPublicationResult> PublishPendingEditsAsync(string filePath, CancellationToken cancellationToken = default);
 
@@ -371,20 +326,10 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// the operation reaches.
 	/// </exception>
 	/// <remarks>
-	/// <para>
-	/// Repeated calls return the same completion task. <c>DisposeAsync</c> delegates to this member.
-	/// </para>
-	/// <para>
-	/// The completion waits for active operations to finish before the dispatcher closes the registered views.
-	/// A call from inside an active operation, such as a view member or a dispatch action, throws, because the stop would wait for that operation,
-	/// which cannot finish while it waits for the stop. The check follows the asynchronous flow of the operation, so work that such a member starts,
-	/// a <see cref="Task.Run(Action)"/> call included, throws as well, and so does code that runs on the member's thread while the member runs,
-	/// a nested message loop included. A call after the operation has finished is not affected.
-	/// </para>
-	/// <para>
-	/// A dispatcher that faults before it runs its action (a dispatcher contract violation) faults the stop completion: every later caller observes
-	/// the same fault, the registered views may stay unclosed and subscribed, and the coordinator stays stopped.
-	/// </para>
+	/// Repeated calls return the same completion task, and <c>DisposeAsync</c> delegates
+	/// to this member. The completion waits for active operations to finish before the dispatcher closes the registered views.
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#reuse-and-closure">document views guide</see>
+	/// describes a stop requested from inside an operation and a dispatcher that faults.
 	/// </remarks>
 	Task StopAsync();
 }

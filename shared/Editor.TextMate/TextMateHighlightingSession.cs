@@ -32,13 +32,13 @@ namespace Nickelony.CodeKit.TextMate.Wpf;
 /// </para>
 /// <para>
 /// The session is bound to the document it was started with, so following a document swap stays host policy: dispose the session and start a new
-/// one for the new document instead of rebinding. <see cref="Theme"/> switches the colors without tokenizing the document again.
+/// one for the new document instead of rebinding.
 /// </para>
 /// <para>
 /// The session owns every part it composes and disposes them in the safe order, because a part disposed early desynchronizes the session.
-/// Disposing stops the tokenizer: the colorizer is detached from the model first, and the model is disposed afterwards, which also disposes
-/// the line list. The colorizer leaves the view's line transformers on the view's thread, posted there when the session is disposed
-/// on another thread. The method is idempotent.
+/// <see cref="Dispose"/> detaches the colorizer from the model first and disposes the model afterwards, which also disposes
+/// the line list. It removes the colorizer from the view's line transformers on the view's thread, posted there when called from another thread.
+/// <see cref="Dispose"/> is idempotent.
 /// </para>
 /// </remarks>
 public sealed class TextMateHighlightingSession : IDisposable
@@ -109,10 +109,7 @@ public sealed class TextMateHighlightingSession : IDisposable
 	/// <param name="textView">The text view whose document is tokenized and which is redrawn when tokens change.</param>
 	/// <param name="grammar">The grammar that tokenizes the document.</param>
 	/// <param name="theme">The token theme that resolves token scopes into visual styles.</param>
-	/// <param name="logger">
-	/// An optional logger that reports invalid foreground colors, unsupported selectors, unrecognized font style traits, misplaced child combinators,
-	/// and <see langword="null"/> theme rules.
-	/// </param>
+	/// <param name="logger">An optional logger that reports theme rules the resolver cannot apply.</param>
 	/// <returns>The started session; the caller owns its disposal.</returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="textView"/>, <paramref name="grammar"/>, or <paramref name="theme"/> is <see langword="null"/>.
@@ -121,8 +118,8 @@ public sealed class TextMateHighlightingSession : IDisposable
 	/// The caller is not on the thread that owns the view, or the view has no document; assign one before starting a session.
 	/// </exception>
 	/// <remarks>
-	/// The method takes ownership of the resources it creates: when creating a resource or applying the grammar fails, the colorizer is detached
-	/// and the model - which also disposes the line list - is disposed before the failure is rethrown, so a failed start leaves
+	/// The method takes ownership of the resources it creates. When creating a resource or applying the grammar fails, the colorizer is detached
+	/// and the model, which also disposes the line list, is disposed before the failure is rethrown, so a failed start leaves
 	/// no tokenizer thread, model listener, or document subscription behind.
 	/// </remarks>
 	public static TextMateHighlightingSession Start(TextView textView, IGrammar grammar, TextMateTokenTheme theme, ILogger? logger = null)
@@ -186,10 +183,7 @@ public sealed class TextMateHighlightingSession : IDisposable
 		}
 	}
 
-	/// <summary>
-	/// Detaches the colorizer from the model, disposes the model, which also disposes the line list, and removes the colorizer from the view;
-	/// the method is idempotent.
-	/// </summary>
+	/// <summary>Stops tokenization and removes the session's colors from the view.</summary>
 	public void Dispose()
 	{
 		if (Interlocked.Exchange(ref _isDisposed, 1) != 0)

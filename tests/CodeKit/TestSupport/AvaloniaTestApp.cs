@@ -6,19 +6,14 @@ using Avalonia.Themes.Fluent;
 namespace Nickelony.CodeKit.Testing;
 
 /// <summary>
-/// The Avalonia <see cref="Application"/> the headless test host runs, carrying the Fluent theme and the AvaloniaEdit control themes the templated
-/// editor controls need to realize their templates.
+/// The Avalonia <see cref="Application"/> the headless test host runs, carrying the Fluent theme and the AvaloniaEdit control themes.
 /// </summary>
 /// <remarks>
-/// <para>
 /// The headless session constructs this type for the tests it dispatches, so the themes apply to every hosted control without the suite touching
-/// a global application instance. The AvaloniaEdit theme is loaded from the engine assembly's resource; without it a hosted <c>TextEditor</c>
-/// never realizes its template and its text view never validates visual lines.
-/// </para>
-/// <para>
-/// <see cref="BuildAvaloniaApp"/> enables the Skia renderer on the headless platform
-/// (<see cref="AvaloniaHeadlessPlatformOptions.UseHeadlessDrawing"/> is <see langword="false"/>), so mounted frames carry real pixels.
-/// </para>
+/// a global application instance. Without the AvaloniaEdit theme, which is loaded from the engine assembly's resource, a hosted <c>TextEditor</c>
+/// never realizes its template and its text view never validates visual lines. <see cref="BuildAvaloniaApp"/> enables the Skia renderer
+/// on the headless platform (<see cref="AvaloniaHeadlessPlatformOptions.UseHeadlessDrawing"/> is <see langword="false"/>), so mounted frames carry
+/// real pixels.
 /// </remarks>
 public sealed class AvaloniaTestApp : Application
 {

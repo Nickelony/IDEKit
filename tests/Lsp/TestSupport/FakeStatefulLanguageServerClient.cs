@@ -12,10 +12,9 @@ namespace Nickelony.Lsp.Testing;
 /// so a provider test observes the trigger and its effects in one call instead of racing a delivery loop.
 /// <see cref="DeliverSemanticTokensRefreshConcurrently"/> switches the second one to the delivery of the real client for a test that needs
 /// its thread hop and its coalescing. Capability reads fall back to their unnegotiated defaults until a start succeeds, and again after the active
-/// connection becomes unhealthy, mirroring the real client contract. It stays apart from <see cref="FakeLanguageServerClient"/>, whose readiness,
-/// generation and capabilities are plain settable values that tests combine with handler hooks: a start here issues the next connection generation
-/// and publishes the capabilities, a send requires a ready connection, a simulated connection failure detaches the session, and responses are canned
-/// per method.
+/// connection becomes unhealthy, mirroring the real client contract. A start issues the next connection generation and publishes the capabilities,
+/// a send requires a ready connection, a simulated connection failure detaches the session, and responses are canned per method.
+/// <see cref="FakeLanguageServerClient"/> is the contrasting double.
 /// </remarks>
 internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 {

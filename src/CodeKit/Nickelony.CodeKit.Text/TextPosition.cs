@@ -1,8 +1,6 @@
 namespace Nickelony.CodeKit.Text;
 
 /// <summary>Represents a zero-based line and character position in text.</summary>
-/// <param name="Line">The zero-based line index.</param>
-/// <param name="Character">The zero-based character index within the line.</param>
 /// <remarks>
 /// No bounds check is performed; a position can arrive from an untrusted protocol boundary with negative or out-of-document coordinates,
 /// so the conversions on <see cref="TextLineMap"/> clamp out-of-document values, and <see cref="ClampNegativeToZero"/> zeroes a negative coordinate.

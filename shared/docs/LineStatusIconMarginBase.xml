@@ -69,10 +69,17 @@
 		<member name="MarkerLayout">
 			<summary>The parts of a marker transform that do not vary from marked line to marked line.</summary>
 			<remarks>
-			  <c>HasIcon</c> reports whether the icon geometry has bounds and therefore paints; <c>IconHeight</c> is the scaled icon height,
-			  which each marker uses to center its icon in the line box, clamped into the first text line of a word-wrapped line;
-			  and <c>BaseMatrix</c> carries the scale and horizontal placement every marker shares, so a marker adds its icon's vertical offset
-			  to the matrix's offset-Y to place itself.
+			  <list type="bullet">
+			    <item><c>HasIcon</c> reports whether the icon geometry has bounds and therefore paints.</item>
+			    <item>
+			      <c>IconHeight</c> is the scaled icon height, which each marker uses to center its icon in the line box, clamped into the
+			      first text line of a word-wrapped line.
+			    </item>
+			    <item>
+			      <c>BaseMatrix</c> carries the scale and horizontal placement every marker shares, so a marker adds its icon's vertical
+			      offset to the matrix's offset-Y to place itself.
+			    </item>
+			  </list>
 			</remarks>
 		</member>
 

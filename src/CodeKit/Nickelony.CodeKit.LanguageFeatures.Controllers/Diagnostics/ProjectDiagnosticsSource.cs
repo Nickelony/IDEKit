@@ -16,10 +16,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 /// was reported after its analysis started.
 /// </para>
 /// <para>
-/// At most one analysis runs and one waits: the source starts the next analysis only after the canceled one returned, so a hook that ignores
-/// its token never runs twice at once. The source raises <see cref="DiagnosticsUpdated"/> on the dispatcher thread, once for each document
-/// whose diagnostics differ from the previous analysis; a document that had diagnostics and has none now gets an empty set. An analysis that fails
-/// keeps the previous diagnostics and is logged.
+/// At most one analysis runs and one waits: the source starts the next analysis only after the canceled one returned. The source raises
+/// <see cref="DiagnosticsUpdated"/> on the dispatcher thread, once for each document whose diagnostics differ from the previous analysis;
+/// a document that had diagnostics and has none now gets an empty set. An analysis that fails keeps the previous diagnostics and is logged.
 /// </para>
 /// <para>
 /// A change that a subscriber reports during a raise takes effect from the next analysis,

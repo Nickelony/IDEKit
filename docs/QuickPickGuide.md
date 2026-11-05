@@ -119,8 +119,8 @@ internal sealed class NameQuickPickProvider(IReadOnlyList<string> names, Action<
   action never runs twice at once.
 - **`GetFilterText` splits the query.** The controller ranks the items on the text that `GetFilterText` returns
   for the query, which is the query itself by default. A mode whose query carries more than a filter, such as
-  `file.cs:12`, returns the filter part only, and `AcceptAsync` still receives the whole query, the text after
-  the mode's prefix, in `QuickPickAcceptRequest.Query`.
+  `file.cs:12`, returns the filter part only.
+- **`AcceptAsync` receives the whole query.** `QuickPickAcceptRequest.Query` holds the text after the mode's prefix.
 - **The members that describe the mode can throw.** The controller reads `Placeholder`, `FilterMode` and
   `RecentGroup` on the dispatcher thread, reports a failure and uses a fallback, so none escapes the controller.
 - **An item identifies itself by its `Key`.** The key stays the same from query to query, so the controller keeps
@@ -143,8 +143,9 @@ internal sealed class NameQuickPickProvider(IReadOnlyList<string> names, Action<
   When the session ends without an accept, it calls `CancelPreview` once, and the provider restores what the
   preview changed. An accept never calls `CancelPreview`, so the accept keeps the preview.
 - **`OnDeactivated` ends a stay in the mode.** The controller calls it once after the session ended, with or without
-  an accept, and after the typed text switched to another mode. It runs after `CancelPreview` and before
-  `AcceptAsync`, so a provider releases what it kept for the stay, such as a request in flight.
+  an accept, and after the typed text switched to another mode.
+- **`OnDeactivated` runs between `CancelPreview` and `AcceptAsync`.** A provider releases what it kept for the stay
+  there, such as a request in flight.
 - **`QueryDebounceDelay` sets the rest before a query.** A mode that costs a request to a server returns a longer
   delay than the controller's, and `null`, the default, keeps the delay of the controller.
 - **A host hook runs on the dispatcher thread when it may touch the UI.** A provider calls a hook before its first
@@ -203,9 +204,10 @@ thread that created the controller.
 
 - **A newer text never lets an older answer show.** The controller cancels the query in flight and drops its
   answer, and the list keeps the rows of the last answer until the new one arrives.
-- **A session accepts at most once, and only its own accept.** The session is closed before the provider runs, a
-  call that arrives while an earlier one waits for an answer returns `false`, and a call that waited across the
-  end of its session accepts nothing, even in a session that opened since.
+- **A session accepts at most once, and only its own accept.** The session is closed before the provider runs, and a
+  call that arrives while an earlier one waits for an answer returns `false`.
+- **A late accept does nothing.** A call that waited across the end of its session accepts nothing, even in a
+  session that opened since.
 - **A slow query reports `IsBusy`.** The state turns busy after `BusyDelay`, so a fast provider shows no flicker.
 - **Failures stay inside.** A provider, a store or a handler that throws is passed to the fault callback of the
   constructor, and the controller goes on.
@@ -256,15 +258,17 @@ second `CommandRunner` over a narrower catalog.
   appears, because a person is present.
 - **Items.** The label is the title from `GetTitle`, else the `Title` of the descriptor, else the id. The description is
   the category from `GetCategory`, else the `Category` of the descriptor, and the icon key is always the `Category` of the
-  descriptor, so a translation does not change an icon. The shortcut is the trailing text, and the key is the command id.
-  The items come ordered by label in the current UI culture, and the `Words` filter keeps that order, so the recently run
-  commands come first and the others follow by title.
+  descriptor, so a translation does not change an icon.
+- **Shortcut and key.** The shortcut is the trailing text, and the key is the command id.
+- **Order.** The items come ordered by label in the current UI culture, and the `Words` filter keeps that order, so the
+  recently run commands come first and the others follow by title.
 - **Availability.** A command whose [availability check](CommandsGuide.md#availability) names a reason is listed dimmed,
   with the reason as the detail line. The controller never accepts a dimmed item.
 - **Accepting.** The controller has closed the palette when it calls `AcceptAsync`. The provider starts the command with
   `CommandRunner.Start` and returns a completed task, because a command of kind `Interactive` can wait for a person, and
-  the controller accepts nothing until the task completes. A command that fails, is unavailable or left the catalog is
-  reported by `CommandRunner.Ran`, which is where the host learns of it.
+  the controller accepts nothing until the task completes.
+- **Failures.** A command that fails, is unavailable or left the catalog is reported by `CommandRunner.Ran`, which is
+  where the host learns of it.
 - **Texts.** `CommandQuickPickOptions` holds the name, the placeholder, the empty row and the group labels, so a host
   localizes them or draws no separator with `null`.
 
@@ -339,7 +343,7 @@ which paths are one file and on the casing of a glob.
 - **A file that was accepted before** drops out of the group once it is deleted or excluded.
 - **A position after the name.** A query that ends in a position after a `:` or a `#`, such as `file.cs:12:5`,
   `file.cs#12,5` or `file.cs:-3`, ranks by the text before the separator, and accepting the file passes the typed
-  numbers in the `FileOpenRequest`. The position reads as the go to line mode reads it.
+  numbers in the `FileOpenRequest`, read as the go to line mode reads them.
 - **The host resolves the position.** The provider does not read the file, so the host resolves a negative line
   with `LineColumnQuery.ResolveLine` and clamps the position to the document it opens.
 - **A trailing separator is ignored**, and a text after a separator that is no position stays part of the name.
@@ -348,6 +352,9 @@ which paths are one file and on the casing of a glob.
   A `null` text hides the label and keeps the icon key.
 - **A document outside the roots** is listed by its own path, and an id that is no path, such as the synthetic id
   of an untitled document, reaches `openFileAsync` unchanged.
+  - A document matches a listed file only when its id is a fully qualified path.
+  - A rooted path that names no drive and a path relative to the current directory are listed by their own text and
+    match no file.
 - **The first query.** It starts one file watcher per root, then walks the roots on a pool thread, so the first
   list can take a moment and shows the busy state meanwhile. The walk lists hidden files, skips the folders and
   files that `ExcludeGlobs` names, and skips symbolic links and junctions.
@@ -396,11 +403,13 @@ Two tabs of one document, such as the views of a split, share a `DocumentId` and
 `line:column`, the way `LineColumnQuery.TryParse` of `Nickelony.Toolkit.QuickPick` does, which the files mode uses for the position
 after a name. The separator between the line and the column is `:`, `,` or `#`, so `12:5`, `12,5` and `12#5` name one position.
 
-The numbers are one-based, the whitespace around them is ignored, and a column is optional. A negative line counts from the end of
-the document, so `-1` is the last line and `-3` the third from the end. A line past the end of the document clamps to the last line,
-a negative line past the start clamps to the first line, a column past the end of the line clamps to the position after its last
-character, and a number too large for an integer counts as the end. `LineColumnQuery.ResolveLine` holds the line rule for a host
-that reads the typed line itself.
+The numbers are one-based, the whitespace around them is ignored, and a column is optional. A negative line counts from
+the end of the document, so `-1` is the last line and `-3` the third from the end.
+
+A line past the end of the document clamps to the last line, and a negative line past the start clamps to the first
+line. A column past the end of the line clamps to the position after its last character, and a number too large for an
+integer counts as the end. `LineColumnQuery.ResolveLine` holds the line rule for a host that reads the typed line
+itself.
 
 - **The preview.** The mode lists one row, such as `Go to line 12, column 5`, that is the clamped position, and it
   moves the caret and scrolls the caret into view, vertically and horizontally, while the user types.
@@ -524,9 +533,12 @@ callback of the files mode, whose doc names the threads it runs on.
 
 Every text that a library mode shows is an option of its `...QuickPickOptions` type with its default stated on the
 member, so a host localizes it. Each of those types carries the `Name` and `Placeholder` of its mode, every one
-but `GoToLineQuickPickOptions` its `EmptyText`, because the go to line mode always lists a row, and beside them the hints, the separators and the joiners that the type documents, as
+but `GoToLineQuickPickOptions` its `EmptyText`, because the go to line mode always lists a row, and beside them the
+hints, the separators and the joiners that the type documents, as
 [`OpenEditorsQuickPickOptions`](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.LanguageFeatures.Controllers/Navigation/OpenEditorsQuickPickOptions.cs)
-shows. The list of modes takes its hint and its empty row from `QuickPickControllerOptions.HelpModePlaceholder` and
+shows.
+
+The list of modes takes its hint and its empty row from `QuickPickControllerOptions.HelpModePlaceholder` and
 `HelpModeEmptyText`. A text that holds numbers is a composite format string. A `null` separator text hides the
 separator.
 

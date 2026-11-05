@@ -8,10 +8,9 @@ namespace Nickelony.Lsp.Protocol;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A legal payload carries either <c>range</c> (classic shape) or <c>insert</c> together with <c>replace</c> (insert/replace shape).
-/// A payload that carries neither, carries <c>range</c> together with <c>insert</c> or <c>replace</c>, or carries only one of the insert/replace
-/// ranges is malformed and fails deserialization with <see cref="JsonException"/>. The completion reader owns the containing list and drops
-/// such an item with a warning instead of failing the response.
+/// A payload that carries neither shape, mixes them, or carries only one of the insert/replace ranges is malformed
+/// and fails deserialization with <see cref="JsonException"/>. The completion reader owns the containing list and drops such an item with a warning
+/// instead of failing the response.
 /// </para>
 /// <para>
 /// Unknown properties are ignored for forward compatibility, and a JSON <see langword="null"/> binds to a <see langword="null"/> nullable edit

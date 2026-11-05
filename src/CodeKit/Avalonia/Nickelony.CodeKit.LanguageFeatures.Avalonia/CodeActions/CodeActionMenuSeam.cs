@@ -10,7 +10,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions;
 /// <summary>Applies placement, visibility, and focus handling to a code-action menu through the Avalonia members.</summary>
 /// <remarks>
 /// The menu model is the spot where the engines disagree on shape: Avalonia anchors a top-left point through the shared popup properties
-/// and light-dismisses the menu. The bindings declare the same members, so the shared presenter reads one name.
+/// and light-dismisses the menu.
 /// </remarks>
 internal static class CodeActionMenuSeam
 {

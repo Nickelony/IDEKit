@@ -47,11 +47,11 @@ public sealed record AtomicWriteOptions
 	/// <see langword="null"/> publishes without a check.
 	/// </summary>
 	/// <remarks>
-	/// The writer calls it once the content is staged, again before each retry of a publish that met a sharing or lock violation,
-	/// and again before the second pick of <see cref="AtomicWriteMode.ReplaceOrCreate"/> after a change at the destination. A rejection ends
-	/// the write as <see cref="AtomicWriteOutcome.Rejected"/> with the destination untouched, so a caller whose own record of the destination went
-	/// stale never overwrites a change it has not seen. An <see cref="IOException"/> or an <see cref="UnauthorizedAccessException"/> that it throws
-	/// ends the write as <see cref="AtomicWriteOutcome.Failed"/>, and any other exception propagates after the staged file is removed.
+	/// The writer calls it once the content is staged, before each retry
+	/// of a publish that met a sharing or lock violation, and before the second pick of <see cref="AtomicWriteMode.ReplaceOrCreate"/>
+	/// after a change at the destination. A rejection ends the write as <see cref="AtomicWriteOutcome.Rejected"/>
+	/// with the destination untouched. An <see cref="IOException"/> or an <see cref="UnauthorizedAccessException"/> that it throws ends
+	/// the write as <see cref="AtomicWriteOutcome.Failed"/>, and any other exception propagates after the staged file is removed.
 	/// </remarks>
 	public Func<CancellationToken, Task<bool>>? Precondition { get; init; }
 }

@@ -44,14 +44,6 @@ internal sealed class RequestAttemptRunner
 	}
 
 	/// <summary>Sends one request attempt with its own timeout and classifies the outcome under the shared failure policy.</summary>
-	/// <typeparam name="TResponse">The expected response type.</typeparam>
-	/// <param name="client">The language-server client to send through.</param>
-	/// <param name="method">The LSP method name.</param>
-	/// <param name="parameters">The request parameters.</param>
-	/// <param name="connectionGeneration">The connection generation observed for this attempt.</param>
-	/// <param name="isRetry">Whether this is the single retry attempt; a connection boundary on the retry falls back instead.</param>
-	/// <param name="policy">Whether the request may be timed out and sent again, as <see cref="RequestSendPolicy"/> says.</param>
-	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>The attempt outcome and, when it succeeded, the response.</returns>
 	/// <remarks>
 	/// Caller cancellation always propagates. Provider disposal, the provider timeout, unowned cancellation, server rejections,
@@ -197,11 +189,6 @@ internal sealed class RequestAttemptRunner
 	/// Classifies a connection-boundary failure as a single retry (primary attempt of a repeatable request) or the fallback value (retry attempt,
 	/// or a request that is sent once).
 	/// </summary>
-	/// <param name="exception">The connection-boundary exception.</param>
-	/// <param name="method">The LSP method name used in log text.</param>
-	/// <param name="connectionGeneration">The connection generation the attempt observed.</param>
-	/// <param name="isRetry">Whether the failed attempt was the single retry attempt.</param>
-	/// <param name="policy">Whether the request may be sent again.</param>
 	/// <returns>A retry outcome on the primary attempt of a repeatable request; otherwise, a fallback outcome.</returns>
 	private RequestAttemptResult<TResponse> ConnectionBoundaryOrFallback<TResponse>(
 		Exception exception,

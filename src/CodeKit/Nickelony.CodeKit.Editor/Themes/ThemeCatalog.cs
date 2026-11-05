@@ -8,7 +8,8 @@ namespace Nickelony.CodeKit.Editor.Themes;
 /// </summary>
 /// <typeparam name="TTheme">The reference theme type carried by the catalog.</typeparam>
 /// <remarks>
-/// <see langword="null"/> themes and themes with blank names are skipped. The configured default theme comes first, and the rest are ordered by name
+/// <see langword="null"/> themes and themes with blank names are skipped. The default selection is a theme name or alias, and the matching
+/// theme comes first; a selection that matches no theme, such as a blank one, leaves the first ordered theme in front. The rest are ordered by name
 /// with an ordinal, case-insensitive comparison, so a host that shows the names must re-sort them with a display comparer. A duplicate lookup name
 /// resolves to the first ordered theme, and duplicate themes are kept rather than rejected. The immutable catalog is safe to read from any thread.
 /// </remarks>
@@ -17,11 +18,6 @@ public sealed class ThemeCatalog<TTheme>
 {
 	private readonly FrozenDictionary<string, TTheme> _themesByLookupName;
 
-	/// <param name="themes">The themes to catalog.</param>
-	/// <param name="defaultThemeName">
-	/// The name or alias of the default theme selection; a blank value matches no theme, so the catalog falls back to its first ordered theme.
-	/// </param>
-	/// <param name="hooks">The delegates that read the names of a theme.</param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="themes"/> or <paramref name="defaultThemeName"/> is <see langword="null"/>.
 	/// </exception>

@@ -10,8 +10,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 /// </para>
 /// <para>
 /// Where a construct closes depends only on the position its body starts at. The first ask about a range reads the range once, from its end
-/// back to the asked position, and keeps the answer for every position on the way, so the asks about the constructs of that range cost time linear
-/// in its length together, whichever position they name and whether or not a scan that answered an earlier ask passed it.
+/// back to the asked position, and keeps the answer for every position on the way. The asks about the constructs of that range therefore cost time
+/// linear in its length together, whichever position they name and whether or not a scan that answered an earlier ask passed it.
 /// </para>
 /// </remarks>
 internal sealed class SnippetConstructScanner(string snippet)

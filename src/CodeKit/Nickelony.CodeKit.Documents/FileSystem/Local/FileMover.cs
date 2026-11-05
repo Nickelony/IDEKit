@@ -8,7 +8,7 @@ namespace Nickelony.CodeKit.Documents.FileSystem;
 /// <remarks>
 /// A file move checks its expected stamp and a free destination before it runs, and again before each retry. A case-only move on a case-insensitive
 /// target cannot be rejected as an existing destination, because the destination resolves to the source file, so the item is moved to a temporary
-/// intermediate path first; when the rollback of that move also fails, the item can stay at the intermediate path and the failure is reported
+/// intermediate path first. When the rollback of that move also fails, the item can stay at the intermediate path and the failure is reported
 /// as an unknown move state.
 /// </remarks>
 internal sealed class FileMover
@@ -97,7 +97,7 @@ internal sealed class FileMover
 	// Checks a file move before it runs, and again before each retry: the source must still match its expected
 	// stamp, and a destination other than the source's own case variant must be free. A retry reads the hash of
 	// the source only when its metadata changed, because the holder whose sharing violation the retry waits out
-	// may deny reading the file as well; a change that keeps the length and the last-write time goes unseen on a
+	// may deny reading the file as well. A change that keeps the length and the last-write time goes unseen on a
 	// retry, as it does for the staged check of a write. A null return means the move may run.
 	private static async Task<FileMoveResult?> CheckFileMovePreconditionsAsync(
 		string sourcePath,
@@ -233,13 +233,12 @@ internal sealed class FileMover
 	private static string NormalizeSeparatorSpelling(string path) =>
 		Path.TrimEndingDirectorySeparator(path.Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar));
 
-	// Moves a file or directory, routing a case-only move on a case-insensitive target through a
-	// temporary intermediate path so the destination can be recreated with its new spelling. The move
-	// and exists delegates keep the file and directory variants on the same implementation. The first
-	// move runs under the precondition check and the token, and returns the check's result when it rejects
-	// a retry. Once the file sits at the intermediate path, the move to the destination and the rollback
-	// each retry a sharing or lock violation in place without observing the token, because a cancellation
-	// there would strand the file under the intermediate name.
+	// Moves a file or directory, routing a case-only move on a case-insensitive target through a temporary intermediate path
+	// so the destination can be recreated with its new spelling. The move and exists delegates keep the file and directory
+	// variants on the same implementation. The first move runs under the precondition check and the token, and returns the
+	// check's result when it rejects a retry. Once the file sits at the intermediate path, the move to the destination and the
+	// rollback each retry a sharing or lock violation in place without observing the token, because a cancellation there
+	// would strand the file under the intermediate name.
 	private static async Task<TResult?> MoveWithCaseOnlyHandlingAsync<TResult>(
 		string sourcePath,
 		string destinationPath,

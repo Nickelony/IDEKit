@@ -144,11 +144,9 @@ public sealed class CompletionItemKind : IEquatable<CompletionItemKind>
 
 	/// <summary>Creates a category from a serialized identifier, retaining unknown identifiers as custom categories.</summary>
 	/// <param name="identifier">The well-known or custom identifier.</param>
-	/// <returns>The matching well-known category or a custom category.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="identifier"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The identifier is blank.</exception>
 	/// <remarks>
-	/// A blank identifier is rejected with <see cref="ArgumentException"/> instead of being retained.
 	/// Well-known identifiers are matched case-insensitively, so a canonical protocol name with a different casing resolves
 	/// to the well-known category; any other identifier becomes a custom category.
 	/// </remarks>

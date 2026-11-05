@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <doc>
 	<members>
+		<member name="MarkdownScrollChaining.Remarks.NestedElement">
+			<para>
+			  The nested element is recognized as a code-block editor (or the bordered element that hosts one), which is the only nested
+			  scrollable the renderer produces; other scrollable content in the rendered output is not chained. Nothing is attached when
+			  <see cref="MarkdownRenderOptions.AllowWheelChaining" /> is disabled.
+			</para>
+		</member>
+
 		<member name="MarkdownScrollChaining.AttachViewer">
 			<summary>
 			  Attaches wheel routing to a rendered viewer or plain-text fallback viewer according to the options: nothing when wheel

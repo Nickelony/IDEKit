@@ -130,9 +130,6 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IServerPayloadRefr
 	}
 
 	/// <summary>Maps a payload for a tracked document with the provider's policy and stores it, containing a fault of that policy.</summary>
-	/// <param name="normalizedFilePath">The normalized local file path that the payload was matched to.</param>
-	/// <param name="parameters">The published or pulled diagnostics payload.</param>
-	/// <param name="document">The tracked document snapshot the payload belongs to.</param>
 	/// <returns>
 	/// The diagnostics to raise, or <see langword="null"/> when the payload is dropped: the provider supplies no policy,
 	/// the payload could not be parsed or is stale for the tracked version, the provider is disposed, or a newer payload superseded

@@ -1,6 +1,6 @@
 # Nickelony.Toolkit.LocalPaths
 
-**Local file-system paths with one spelling and one identity** for any application: normalize a path, compare two paths by the case rule of the operating system, test whether a path lies below a folder, find the casing a path has on disk, and convert a path to a `file:` URI and back.
+**Local file-system paths with one spelling and one identity** for any application: normalize a path, compare two paths by the case rule of the operating system, test whether a path lies below a folder, find its casing on disk, and convert it to a `file:` URI and back.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.LocalPaths.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.LocalPaths)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
@@ -59,11 +59,13 @@ bool remote = FileUriConversion.TryGetPath("file://server/share/a.map", out _); 
 - **Normalizing keeps the casing.** The result has unified separators and no trailing separator, and it keeps the input casing, so compare normalized paths with a `LocalPathComparisonPolicy` and never with `==`.
 - **The case rule is an assumption.** `ForCurrentPlatform` ignores case on Windows and macOS and compares ordinally elsewhere. It never probes the volume, and it does not normalize Unicode, so the NFC and NFD spellings of one macOS file are two paths.
 - **Every component that compares paths needs the same policy.** Pass one `LocalPathComparisonPolicy` to all of them.
-- **Resolving reads the disk; `LocalPath` never does.** Where a folder holds several spellings of a name, the spelling named wins, and otherwise the first in ordinal order, whatever order the folder lists them in. A segment that does not exist keeps its casing, and so does everything below it.
+- **Resolving reads the disk; `LocalPath` never does.** Where a folder holds several spellings of a name, the spelling named wins, and otherwise the first in ordinal order, whatever order the folder lists them in.
+- **A segment that does not exist keeps its casing**, and so does everything below it.
 - **On a case-sensitive file system an existing entry wins.** A name that differs from an entry only in case resolves to that entry, so a path about to be created in another casing names the file that exists.
 - **`Resolve` lists every folder on the way.** The cost grows with the entry count of each ancestor, so a caller that holds the resolved folder calls `ResolveEntry`, and one that resolves many paths uses a new instance.
 - **`Uncached` sees every change and is safe to share.** `new LocalPathResolver()` lists each folder once and keeps the listing, so it never sees a file created after that, and it is not safe to share between threads; use one for a phase that writes no file.
-- **A remote authority is not a local path.** `TryGetPath` returns `false` for `file://server/share/a.map`, because a UNC path can make Windows authenticate to the machine the URI names. A call that passes `FileUriAuthorityPolicy.AllowRemote` gets the UNC path on Windows, and other platforms still return `false`. The empty and `localhost` authorities are local under either policy.
+- **A remote authority is not a local path.** `TryGetPath` returns `false` for `file://server/share/a.map`, because a UNC path can make Windows authenticate to the machine the URI names.
+- **`FileUriAuthorityPolicy.AllowRemote` returns the UNC path on Windows only.** Other platforms still return `false`. The empty and `localhost` authorities are local under either policy.
 - **`TryGetPath` never throws, and `FromPath` throws like `LocalPath.Normalize`.** A URI whose path the rules reject, such as a stream name or a device on Windows, returns `false`. `FromPath` escapes `%`, `#` and `?` itself, so a file name such as `a%41b.txt` survives the round trip.
 
 ## License

@@ -38,10 +38,7 @@ public static class TextEditorIndentationExtensions
 {
 	/// <summary>Converts the leading tabs of every line to spaces, and makes the editor indent with spaces.</summary>
 	/// <param name="textEditor">The editor whose document is converted.</param>
-	/// <param name="editTarget">
-	/// The host-owned target to which the edit is applied, or <see langword="null"/> to edit the editor's document directly. A supplied target
-	/// must hold the same content as the editor's document.
-	/// </param>
+	/// <param name="editTarget">The target that receives the edit, or <see langword="null"/> to edit the editor's document directly.</param>
 	/// <returns><see langword="true"/> when any line changed; otherwise, <see langword="false"/>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="textEditor"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">
@@ -69,10 +66,7 @@ public static class TextEditorIndentationExtensions
 
 	/// <summary>Converts the leading groups of spaces that fill a tab stop of every line to tabs, and makes the editor indent with tabs.</summary>
 	/// <param name="textEditor">The editor whose document is converted.</param>
-	/// <param name="editTarget">
-	/// The host-owned target to which the edit is applied, or <see langword="null"/> to edit the editor's document directly. A supplied target
-	/// must hold the same content as the editor's document.
-	/// </param>
+	/// <param name="editTarget">The target that receives the edit, or <see langword="null"/> to edit the editor's document directly.</param>
 	/// <returns><see langword="true"/> when any line changed; otherwise, <see langword="false"/>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="textEditor"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">
@@ -103,10 +97,7 @@ public static class TextEditorIndentationExtensions
 	/// <param name="textEditor">The editor whose document is converted.</param>
 	/// <param name="currentSize">The number of spaces of one level in the document.</param>
 	/// <param name="newSize">The number of spaces of one level after the conversion, which becomes the editor's indentation size.</param>
-	/// <param name="editTarget">
-	/// The host-owned target to which the edit is applied, or <see langword="null"/> to edit the editor's document directly. A supplied target
-	/// must hold the same content as the editor's document.
-	/// </param>
+	/// <param name="editTarget">The target that receives the edit, or <see langword="null"/> to edit the editor's document directly.</param>
 	/// <returns><see langword="true"/> when any line changed; otherwise, <see langword="false"/>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="textEditor"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">

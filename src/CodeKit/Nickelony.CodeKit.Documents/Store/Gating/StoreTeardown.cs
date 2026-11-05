@@ -48,15 +48,12 @@ internal sealed class StoreTeardown
 			}
 		}
 
-		// The lifetime is canceled only after the state lock is released. Its cancellation callbacks are
-		// host-visible: a linked source observes it, and a registration on that linked token can run
-		// inline on the canceling thread, so a host callback that blocks on a store operation must not
-		// deadlock against this lock. The stop has already marked the store and captured the in-flight
-		// work while the lock was held, so no registered operation can start in between and miss the
-		// cancellation. StopCoreAsync starts under the lock but waits for lifetimeCanceled before it
-		// does anything else, so it disposes the lifetime only after this cancellation, also when
-		// nothing was captured. The waiting continuation runs inline when the gate completes, so a
-		// stop with nothing in flight still completes before this call returns.
+		// The lifetime is canceled only after the state lock is released, because its cancellation callbacks are host-visible: a registration
+		// on a linked token can run inline on the canceling thread, so a host callback that blocks on a store operation must not deadlock
+		// against this lock. The stop has already marked the store and captured the in-flight work while the lock was held, so no registered
+		// operation can start in between and miss the cancellation. StopCoreAsync starts under the lock but waits for lifetimeCanceled before
+		// it does anything else, so it disposes the lifetime only after this cancellation, also when nothing was captured. The waiting
+		// continuation runs inline when the gate completes, so a stop with nothing in flight still completes before this call returns.
 		try
 		{
 			_lifetime.Cancel();

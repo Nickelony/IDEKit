@@ -3,12 +3,6 @@ using System.Diagnostics.CodeAnalysis;
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>Carries what a provider's features and collaborators share: the client, the tracked documents, the disposal and the logger.</summary>
-/// <param name="client">The language-server client, or <see langword="null"/> when no server is configured.</param>
-/// <param name="documents">The tracker of the documents mirrored to the server, with the payloads cached for them.</param>
-/// <param name="disposal">The disposal of the provider, whose start ends the work of its collaborators.</param>
-/// <param name="providerDisplayName">The provider display name used in log and diagnostic text.</param>
-/// <param name="options">The provider tunables, whose path comparison decides whether two local paths identify one document.</param>
-/// <param name="logger">The logger instance.</param>
 /// <remarks>
 /// The provider builds one context and hands it to every feature, so a feature reads no field of the provider
 /// that composes it. The context also holds the helpers that several collaborators need identically: the path check at the document entry points,

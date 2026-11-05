@@ -143,6 +143,17 @@ conflicts with an earlier entry that was kept. The conflict rules are:
 - The primary insertion is listed first, so a later entry cannot skip it. An entry with an empty range
   and empty text changes nothing and is not reported.
 
+The commit text is the item's text edit when it carries one, which supersedes the insertion text. Otherwise it is the
+insertion text, or the label when no insertion text is set. The edit's own range replaces the text while it still fits
+the current document, and the completion window's segment is the fallback for a missing or stale range.
+
+The label is the displayed content, the item's documentation text feeds the tooltip, and its priority feeds the
+editor's ranking. A snippet commit text is expanded with `SnippetExpander` before it is inserted, and the caret lands
+after the final tabstop's text when the snippet carries one.
+
+The adapter applies no protocol sort text and renders no detail layout, so a host that styles its items or maps more
+protocol fields supplies its own `ICompletionData` through `CompletionPresenterHooks.CompletionItemFactory`.
+
 A deprecated item's label renders struck through without changing selection or committing.
 
 The item's commit characters drive the input policy, and the item's `FilterText` (falling back to the
@@ -212,9 +223,9 @@ options records of `Nickelony.CodeKit.LanguageFeatures.Controllers`.
 The presenters own the details every host gets wrong:
 
 - The hover popup anchors at the start of the hover's range, else at the start of the diagnostic's range, else at
-  the offset the controller targets, and the signature popup anchors at the offset of its request. The anchor
-  follows an edit before it and the view's scrolling, and an Avalonia popup whose line scrolls out of view stays
-  against the nearest edge of the text area.
+  the offset the controller targets, and the signature popup anchors at the offset of its request.
+- The anchor follows an edit before it and the view's scrolling, and an Avalonia popup whose line scrolls out of
+  view stays against the nearest edge of the text area.
 - A popup closes on Esc, when the text area loses keyboard focus, when its window deactivates and when the text
   area replaces its document, and a show while the window is inactive shows nothing.
 - Any change of the text, typed, deleted, pasted or applied from another view, closes the hover popup and leaves
@@ -253,12 +264,12 @@ overload forwards each typed character to `signatures.HandleCharacterTyped(typed
 controller applies the trigger and retrigger characters of an `ISignatureHelpTriggerCharacters` provider; a host with
 its own typing rules calls `signatures.RequestAsync(offset)` or `signatures.ScheduleRequest()` instead.
 
-`BuildRequest` returns `null` to veto a request, which concludes the evaluation like a provider that has nothing
-to show. `ShowHover` receives `null` for both content arguments when the host should hide its popup, so one
+`BuildRequest` returns `null` to veto a request, which concludes the evaluation like a provider with nothing to
+show. `ShowHover` receives `null` for both content arguments when the host should hide its popup, so one
 callback shows and hides. Without a `BuildDecision` hook, the controller requests hover at the offset under the
-pointer and shows the content; a host supplies the hook to show the diagnostic there as well, or to decline a
-hover. `HoverDecision.ForOffset(offset, diagnostic)` builds the usual answer, which asks the provider at the offset
-and shows the diagnostic with the hover content, or alone when the provider has none.
+pointer and shows the content; a host supplies the hook to show the diagnostic there too, or to decline a hover.
+`HoverDecision.ForOffset(offset, diagnostic)` builds the usual answer, which asks the provider at the offset and
+shows the diagnostic with the hover content, or alone when the provider has none.
 
 ## Snippet commits
 
@@ -282,9 +293,9 @@ visits only the inner tabstops. Once the snippet has ended, the editor handles T
   first occurrence that has text, so the inserted text can exceed the expansion's, and typing in the tabstop updates
   the repeats.
 - **A choice placeholder inserts its first choice**, and the editor offers no list of the others.
-- **The commit is one undo step.** The commit's one document update holds the snippet and the item's additional edits,
-  so one undo removes all of them and ends snippet mode. An additional edit applies before the snippet is inserted, so
-  an insertion at the snippet's start stays outside the first tabstop.
+- **The commit is one undo step.** One document update holds the snippet and the item's additional edits, so one undo
+  removes them all and ends snippet mode. An additional edit applies before the snippet is inserted, so an insertion
+  at the snippet's start stays outside the first tabstop.
 - **The editor's snippet inserts the text itself.** Each continuation line takes the indentation of the line that the
   snippet lands on, a tab becomes the editor's indentation string, and each line break becomes the document's line
   terminator, or the platform's when the document has no line break yet.
@@ -314,14 +325,14 @@ Completion and signature help open on typed characters by default:
 
 - `CompletionControllerOptions.Triggers` holds a `CompletionTriggerPolicy`. Under `Default`, a letter or an
   underscore typed in code schedules a request after `RequestDebounceDelay`, and a trigger character requests at
-  once in every scope, with the character in its `CompletionContext`. The scheduled request checks when it runs
-  that the caret is still inside a word in a word scope, so a letter followed by a space within the delay
-  requests nothing. `ScheduleRequest` requests at the caret without that check.
+  once in every scope, with the character in its `CompletionContext`.
+- The scheduled request checks when it runs that the caret is still inside a word in a word scope, so a letter
+  followed by a space within the delay requests nothing. `ScheduleRequest` requests at the caret without that check.
 - The trigger characters come from a provider that implements `ICompletionTriggerCharacters`.
   `LanguageServerFeatureProvider` implements it from the server's negotiated capabilities, so the list is empty
-  until the session starts, and a character typed before then opens nothing. A server can announce characters that
-  should not request, such as a space, a parenthesis or a quote, and the default policy requests at once on each of
-  them, so such a host wraps the provider as the next paragraph shows.
+  until the session starts, and a character typed before then opens nothing.
+- A server can announce characters that should not request, such as a space, a parenthesis or a quote, and the
+  default policy requests at once on each of them, so such a host wraps the provider as the next paragraph shows.
 - `CompletionControllerHooks.ScopeAt` answers the `CompletionScopes` value at the caret. Telling a comment from
   code is language work, so it stays a host hook, and without it every offset counts as code. An answer of
   `None` opens nothing, trigger characters included, so the hook also turns typing triggers off at run time.
@@ -329,8 +340,9 @@ Completion and signature help open on typed characters by default:
   scheduled, and the next keystroke's request supersedes it.
 - The presenter overload of `SignatureHelpControllerFactory.Create` schedules a `TriggerCharacter` request on a
   character of an `ISignatureHelpTriggerCharacters` provider: a trigger character opens or refreshes the popup,
-  and a retrigger character refreshes an open one. A popup that cannot show because the window is inactive when
-  the answer arrives drops the answer, so the next trigger character asks again.
+  and a retrigger character refreshes an open one.
+- A signature popup that cannot show because the window is inactive when the answer arrives drops the answer, so
+  the next trigger character asks again.
 
 Both evaluate a typed character after its input applied, whichever input handler applied it. The completion
 window's commit on a commit character runs first, so a character that both commits and triggers inserts the
@@ -344,11 +356,14 @@ it triggers nothing either.
 A host with its own typing rules sets `CompletionTriggerPolicy.Manual`, then calls `ScheduleRequest` or
 `RequestAsync(context)` itself; one with a run-time completion setting answers `None` from `ScopeAt` while the
 setting is off. To change only the characters, it wraps its provider in one that answers its own
-`TriggerCharacters`. A host whose completion items come from its own catalog rather than a provider implements
-`ICompletionProvider` over that catalog, or computes a `CompletionSessionDirective` itself and applies it with
-`CompletionPresenter.ApplyDirective`, which applies it as the newest state, so the host discards a stale one itself.
-A `RequestLifetime` of `Nickelony.Toolkit.AsyncCoordination.Requests` does that: `RunAsync` admits a computation as the newest one,
-and the host applies its directive only while `IsCurrent` accepts the generation `AdvanceGeneration` returned.
+`TriggerCharacters`.
+
+A host whose completion items come from its own catalog rather than a provider implements `ICompletionProvider`
+over that catalog, or computes a `CompletionSessionDirective` itself and applies it with
+`CompletionPresenter.ApplyDirective`, which applies a directive as the newest state, so the host discards a stale
+one itself. A `RequestLifetime` of `Nickelony.Toolkit.AsyncCoordination.Requests` does that: `RunAsync` admits a
+computation as the newest one, and the host applies its directive only while `IsCurrent` accepts the generation
+`AdvanceGeneration` returned.
 
 The controller's document identifier is fixed, so a document replacement retires it, as
 [one controller per document](#one-controller-per-document) says.
@@ -426,7 +441,7 @@ inserts it, and the mouse wheel over the editor scrolls the list. `ConfigureWind
 (`window.CompletionList.FontSize = editor.FontSize`). A popup closes once and is never shown again.
 
 The popup sits below the line that holds the start of the replaced text, with its left edge at that start. It sits
-above the line when it does not fit below within the work area of the monitor that holds the line, and it moves left
+above the line when it does not fit below within the work area of the monitor that holds the line. It moves left
 when it would pass the right edge of that work area, so a window on a second monitor, at any scaling, is placed
 against its own monitor. The popup does not follow its window, so it places itself again when the window moves, and
 checks its line again when the window resizes.
@@ -465,8 +480,9 @@ The completion window sizes to its items under its own item template, font and c
   constructor rejects a presentation whose `MaxWidth` is smaller than `MinWidth`.
 - `MaxHeight` caps the content-driven height and decides whether the list needs a scroll bar.
 - The probe holds a bounded number of items, the ones with the longest display text, because a list lays out
-  a template instance for each item it shows; a list at or below the bound is measured whole, so the cost of
-  an open or a refresh does not grow with the length of the list.
+  a template instance for each item it shows.
+- A list at or below the bound is measured whole, so the cost of an open or a refresh does not grow with the
+  length of the list.
 - The display text of an item is its displayed content, and a host whose template shows more, such as a detail
   beside the label, supplies `GetDisplayInfo` so that those items are among the measured ones.
 
@@ -586,6 +602,10 @@ need no host mapper. A host that already holds shared `CompletionItem` instances
 `ApplyDirective` throws `InvalidOperationException` when the factory returns `null` for an item, so a
 host maps only shapes it can present.
 
+An empty item list reports `false` without mapping anything. A `NoMatches` decision, whose `AllItemsFilteredOut` is
+`true`, is a deliberate no-op: the current word filtered every candidate out and the user is still typing, so the
+window stays as it is and the call reports `false`.
+
 The decision's item set is the shared session kernel's answer for the typed word. The engine's list
 re-filters and ranks the same collection for display. The default adapter exposes the item's `FilterText`
 as the engine's filter key, so both matchers read the same text.
@@ -607,7 +627,7 @@ at the caret when the answer arrives, using the kernel's `CompletionWordLocator`
   caret moved back between `r` and `e` it opens those that match `r`.
 - **Any other change discards the answer.** A space or a line terminator after the word, a move to another word,
   a move back into the word the answer was computed for, and an edit before the word fail the test.
-  `RequestAsync` reports `false` and an open window stays as it is.
+  `RequestAsync` reports `false` and leaves an open window alone.
 - **A commit replaces the typed text too.** When an item's range ends before the caret, the commit replaces from the
   range start up to the caret and never past the live completion segment's end, so `string.` plus `re` and the
   item `rep` commit `string.rep`.
@@ -636,16 +656,55 @@ call still reports `true`, because the refresh was applied.
 A different start offset starts a new session: the old window closes (reporting the closure) and a new
 one opens for the new range.
 
+- A `null` entry in the item collection is dropped, because a `null` item would throw inside the list's filtering and
+  rendering.
+- An empty collection reports `false` without opening or refreshing a window, and so does a text area without a
+  document, because the replacement range cannot be anchored.
+- After an open, the initial selection is established on the dispatcher at `ContextIdle` priority, and a refresh
+  re-selects synchronously as part of its re-filtering.
+- A preselected item that survived the filtering wins over the best match and is scrolled into view.
+
 ## The completion tooltip
 
 The WPF `CompletionPopup` creates the tooltip that shows the documentation of the selected item and exposes it as
-`Tooltip`, and the presenter is its only writer: it styles the tooltip from `CompletionTooltipTheme`, shows a
+`Tooltip`. The presenter is its only writer: it styles the tooltip from `CompletionTooltipTheme`, shows a
 description when the selection changes, and replaces it with the resolved documentation when the debounce settles.
 The tooltip closes with the popup.
 
 The Avalonia binding builds no tooltip pipeline, so it declares no tooltip theme and no tooltip hooks. AvaloniaEdit's
 completion window shows an item's `Description` in its own tooltip, so a Markdown documentation shows there as raw
 text.
+
+## Semantic tokens
+
+`SemanticTokensColorizer` applies resolved semantic-token styles while the text view renders. The host adds it to the
+text view's line transformers and removes it before the view is torn down, for example when the editor is closed or the
+view is replaced, because the colorizer registers no event handlers.
+
+- **Every change redraws the whole text view**, because a new token set can restyle any line. `ApplyTokens`, `Rebuild`
+  and `ClearTokens` verify the caller's access and throw `InvalidOperationException` off the UI thread.
+- **A token set is anchored to the document when it is applied**, so a styled span follows later edits until the next set
+  replaces it.
+  - An insertion before a token moves its color with its text, and an insertion inside it widens it.
+  - A character typed at its end keeps the base color until the next set, and a deletion shrinks it.
+  - A document replaced in the view shows no styling until the next push.
+- **A token is drawn on the line that contains its start offset**, clipped to that line, so a token that spans several
+  lines is drawn on its start line only.
+- **Tokens on one line are applied in ascending order** of start offset, then length, then position in the pushed set, so
+  where two tokens overlap, the later one is applied over the earlier one.
+- **The style resolver runs synchronously** while the spans are built. A resolver that throws aborts the application and
+  the exception escapes to the caller, while the applied set and its styling stay in effect, so the push can be retried
+  once the resolver configuration is fixed.
+- **`ApplyTokens` copies the collection** and reads the offsets against the document as it is when the call runs, so a set
+  computed for older text paints at its offsets in the current text until the next set.
+- **A repeat push is ignored.** When the document instance and version are unchanged and the pushed set holds the same
+  ranges, types and modifiers in the same order, the spans are kept, the resolver does not run again and the view is not
+  redrawn.
+- **After an edit, an equal set is applied again**, because its offsets now describe the edited text.
+- **`Rebuild` resolves every applied token again**, even when the set did not change, so the repeat-push shortcut does not
+  apply to it. Call it when only the resolver's configuration changed.
+- **`Rebuild` keeps the positions the spans reached through the edits** since the set was applied. A document that
+  replaced the styled one has no spans to restyle, so the call paints nothing and the next push styles that document.
 
 ## Diagnostics
 
@@ -682,9 +741,9 @@ Diagnostic? diagnostic = diagnostics.FindAt(offset);
 - Every edit restarts `DiagnosticsControllerOptions.SettleDelay` and cancels the pull in flight, so typing pulls
   once, after the last keystroke.
 - `Current` holds the ranges the producer reported, while `FindAt` and `TryGetShownRange` answer where each
-  diagnostic is shown now. `FindAt` serves the diagnostic of a `HoverDecision`, so the hover anchors at the moved
-  text, and a problems list reads each row's range through `TryGetShownRange` when `Changed` is raised or the text
-  changes.
+  diagnostic is shown now.
+- `FindAt` serves the diagnostic of a `HoverDecision`, so the hover anchors at the moved text, and a problems list
+  reads each row's range through `TryGetShownRange` when `Changed` is raised or the text changes.
 - A controller needs a provider, a source, or both.
 
 ## Code actions
@@ -783,6 +842,22 @@ using IDisposable pointerNavigation = editor.TextArea.AttachPointerNavigation(do
 - `GoToDefinitionByHoverAsync` serves a provider whose hover names the symbol, and `GoToDefinitionBySymbolAsync`
   serves a name catalog that resolves without a position. Neither navigates against a language server, because
   its hover names no symbol and it resolves by position only.
+
+Every entry point shares these rules:
+
+- A resolved in-document position moves the caret to the start of the location's selection range, or of its target
+  range when no selection range is present, without selecting text. `DefinitionLocation.NavigationStart` applies that
+  rule, and a column past the end of its line is clamped to the line end.
+- A location that names another document goes to the cross-file callback, or is reported as not navigated when the
+  callback is omitted, because opening the target document stays host-owned. A text area whose document was cleared or
+  never assigned reports not navigated.
+- Every entry point awaits resolver delegates, so a provider that performs I/O or blocking work fits. The entry points
+  run on the thread that owns the text area and fail fast with the dispatcher's threading error otherwise, and they
+  marshal the resolver calls and the applied navigation back to that thread.
+- A within-document target is applied only while the document still carries the captured snapshot, so a document that
+  changed or was replaced while a resolver was running reports `false`. A cross-file location still goes to the
+  callback, because its coordinates address the other document.
+- A token canceled before the target is applied applies nothing and cancels the call.
 
 ## Thread affinity
 

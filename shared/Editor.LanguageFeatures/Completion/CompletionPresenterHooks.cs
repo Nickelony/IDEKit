@@ -57,10 +57,6 @@ public sealed class CompletionPresenterHooks
 	/// to <see cref="CompletionWindowOptions.MinWidth"/> and <see cref="CompletionWindowOptions.MaxWidth"/>, so a host that needs an exact width sets
 	/// both to it.
 	/// </para>
-	/// <para>
-	/// An exception it throws propagates out of <see cref="CompletionPresenter.OpenOrRefresh"/> and <see cref="CompletionPresenter.ApplyDirective"/>
-	/// after the window is closed and the tracked state is reset, whereas <see cref="CompletionController.RequestAsync"/> contains and logs it.
-	/// </para>
 	/// </remarks>
 	public Action<CompletionPopup>? ConfigureWindow { get; init; }
 

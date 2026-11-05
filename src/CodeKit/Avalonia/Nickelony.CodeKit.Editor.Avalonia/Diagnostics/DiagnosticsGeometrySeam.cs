@@ -6,7 +6,7 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Diagnostics;
 /// <summary>Gives the diagnostics renderer its Avalonia geometry calls.</summary>
 /// <remarks>
 /// The stream-geometry context is the spot where the engines disagree on shape: Avalonia takes the closed flag on the figure call, the stroked flag
-/// on the line call, and needs an explicit end call. The bindings declare the same members, so the shared renderer reads one set of names.
+/// on the line call, and needs an explicit end call.
 /// </remarks>
 internal static class DiagnosticsGeometrySeam
 {

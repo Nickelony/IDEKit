@@ -7,8 +7,8 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <remarks>
 /// <para>
 /// The registration check, the check that the store still tracks the opened document instance, the view's open and the registration itself run
-/// in one dispatched action, so a dispatcher that serializes its actions cannot interleave a concurrent open of the same view instance, or a release
-/// of the document, between them. A document the store stopped tracking refuses the attach before the view opens.
+/// in one dispatched action. A dispatcher that serializes its actions therefore cannot interleave a concurrent open of the same view instance,
+/// or a release of the document, between them. A document the store stopped tracking refuses the attach before the view opens.
 /// </para>
 /// <para>
 /// The apply subscription follows the registration outside the coordinator's lock. A detach that wins the race between the two is detected
@@ -42,9 +42,8 @@ internal sealed class ViewAttacher
 	// attach, with the failure to report when the view could not report its id or state. The view-id read and
 	// the state probe run through the dispatcher; duplicate detection uses the view ids captured at
 	// registration, so no view member is read while the coordinator's lock is held. That lock is never held
-	// across an await: taking it inside dispatched code is safe only because no member awaits a dispatcher
-	// action while holding it. State-based unavailability (an existing document, pending edits, or a conflict)
-	// carries no failure, since the host can inspect the view itself.
+	// across an await, so taking it inside dispatched code is safe. State-based unavailability (an existing
+	// document, pending edits, or a conflict) carries no failure, since the host can inspect the view itself.
 	internal async Task<DocumentViewCoordinatorOpenResult?> FindRejectionAsync(IDocumentView view)
 	{
 		DocumentViewCoordinatorOpenOutcome? rejection = null;

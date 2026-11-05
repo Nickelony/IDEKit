@@ -9,21 +9,12 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// Tracks the views attached to documents, by view instance, by view id and by document id, and keeps the attached documents they imply.
 /// </summary>
 /// <remarks>
-/// <para>
-/// The tracker shares the coordinator's lock and its stop gate. A registration is admitted under the same critical section that checks for a stop,
-/// and the stop's teardown drains the tracker under that lock, so a view cannot register after the teardown snapshot and keep a live subscription
-/// on a stopped coordinator.
-/// </para>
-/// <para>
-/// The tracker never reads or invokes a view member while it holds the lock. The view-keyed dictionary compares by reference,
-/// so a consumer type that overrides value equality cannot make two distinct views collide and the lock never reaches a view's <c>Equals</c>.
-/// View ids are captured through the dispatcher at registration, so a lookup by id never reads a view. The tracker holds state
-/// and answers queries only; the members that close, detach or subscribe a view are on the attacher.
-/// </para>
-/// <para>
+/// The tracker shares the coordinator's lock and its stop gate, and admits a registration under the same critical section that checks for a stop,
+/// so a view cannot register after the teardown drained the tracker and keep a live subscription on a stopped coordinator. It never reads or invokes
+/// a view member while it holds the lock: the view-keyed dictionary compares by reference, so a consumer type that overrides value equality
+/// cannot make two distinct views collide. View ids are captured through the dispatcher at registration, so a lookup by id never reads a view.
 /// The attached documents and their queued changes live in an <see cref="AttachedDocumentTracker"/>, which the tracker calls under the lock
 /// that changes the registrations, so the queue order is the operation order.
-/// </para>
 /// </remarks>
 internal sealed class ViewTracker
 {

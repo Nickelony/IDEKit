@@ -24,14 +24,10 @@ public sealed record CommandMcpServerOptions
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is zero or negative.</exception>
 	/// <remarks>
-	/// <para>
-	/// The bridge sends an attachment as base64, which is a third larger than the bytes, and a model service refuses an image above 5 MB of base64.
-	/// The default stays under that with room for the rest of the answer.
-	/// </para>
-	/// <para>
-	/// A run that attaches more has already run, so a command that changes state has changed it. The agent gets a <c>TooLarge</c> tool error
-	/// that names the limit and no attachment, and a host that bounds the bytes itself, as an image capture does, never reaches it.
-	/// </para>
+	/// The bridge sends an attachment as base64, which is a third larger than the bytes,
+	/// and a model service refuses an image above 5 MB of base64, so the default stays under that with room for the rest of the answer.
+	/// A run that attaches more has already run, so a command that changes state has changed it. The guide describes the <c>TooLarge</c>
+	/// answer: <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#what-an-agent-sees">what an agent sees</see>.
 	/// </remarks>
 	public int? MaxAttachmentBytes
 	{

@@ -50,10 +50,7 @@ public static class CompletionControllerFactory
 	/// The provider that answers the requests; when it implements <see cref="ICompletionTriggerCharacters"/>, its characters open completion
 	/// when typed.
 	/// </param>
-	/// <param name="presenter">
-	/// The presenter that shows the decisions, created for <paramref name="textArea"/>. The caller keeps it and disposes it after the controller.
-	/// A later controller created over the same presenter replaces this one in the presenter's wiring.
-	/// </param>
+	/// <param name="presenter">The presenter that shows the decisions, created for <paramref name="textArea"/>.</param>
 	/// <param name="hooks">
 	/// The optional host hooks, or <see langword="null"/> when the host needs none: the scope at the caret and the host context version.
 	/// The hooks that restyle the window and build the tooltip go to the <see cref="CompletionPresenter"/>.
@@ -77,9 +74,10 @@ public static class CompletionControllerFactory
 	/// and an auto-closing insert or overtype skip still triggers.
 	/// </para>
 	/// <para>
-	/// Ownership follows the signature help factory. The controller owns nothing: it never disposes the presenter. The presenter owns
-	/// the engine subscriptions that the factory creates, from the moment this method returns, and disposes them when a later controller replaces
-	/// them or the presenter is disposed. The caller therefore disposes the controller, then the presenter.
+	/// Ownership follows the signature help factory. The controller owns nothing: it never disposes the presenter, which the caller keeps.
+	/// The presenter owns the engine subscriptions that the factory creates, from the moment this method returns, and disposes them when a later
+	/// controller created over the same presenter replaces them or the presenter is disposed. The caller therefore disposes the controller,
+	/// then the presenter.
 	/// </para>
 	/// </remarks>
 	public static CompletionController Create(

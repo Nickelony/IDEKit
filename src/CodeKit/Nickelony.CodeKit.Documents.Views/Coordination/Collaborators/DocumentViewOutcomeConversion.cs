@@ -5,8 +5,8 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <summary>Maps the outcomes and the open result of the document store onto the coordinator's vocabulary.</summary>
 /// <remarks>
 /// Every named store outcome is mapped explicitly. The store outcomes can grow, and a release maps each member it adds, so a value the conversion
-/// does not name means that the store implementation returned an undefined value or that the packages differ in version; mapping it to a failure
-/// outcome would hide that, and the conversion throws instead.
+/// does not name means that the store implementation returned an undefined value or that the packages differ in version. Mapping it to a failure
+/// outcome would hide that, so the conversion throws instead.
 /// </remarks>
 internal static class DocumentViewOutcomeConversion
 {

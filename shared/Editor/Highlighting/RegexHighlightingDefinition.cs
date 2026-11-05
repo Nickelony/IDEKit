@@ -36,11 +36,13 @@ namespace Nickelony.CodeKit.Editor.Wpf.Highlighting;
 /// instead of this definition's per-line rules; see <see cref="RegexHighlightingSpan"/> for how a span's rules and its nesting behave.
 /// </para>
 /// <para>
-/// Rules and spans are evaluated during rendering, so hosts should supply
-/// regexes with a bounded match timeout; see <see cref="RegexHighlightingRule"/>. A pattern that uses <see cref="RegexOptions.RightToLeft"/>,
-/// or that matches empty text on a probe string, is rejected when the rule set is built; see <see cref="RegexHighlightingRuleSet.Create"/>.
+/// Rules and spans are evaluated during rendering, so hosts should supply regexes
+/// with a bounded match timeout; see <see cref="RegexHighlightingRule"/>. A pattern that uses <see cref="RegexOptions.RightToLeft"/>, or that matches
+/// empty text on a probe string, is rejected when the rule set is built; see <see cref="RegexHighlightingRuleSet.Create"/>.
+/// </para>
+/// <para>
 /// The first matching rule wins: when two rules match at the same position, the rule returned first by <see cref="BuildRules"/> is used.
-/// A rule match spans only the current line; delimiter-based spans that stay highlighted across lines (block comments, long strings)
+/// A rule match spans only the current line; delimiter-based spans that stay highlighted across lines, such as block comments and long strings,
 /// belong to <see cref="BuildSpans"/>.
 /// </para>
 /// </remarks>
@@ -70,13 +72,13 @@ public abstract class RegexHighlightingDefinition : IHighlightingDefinition
 	/// <summary>Raised after the main rule set is rebuilt because the configured cache version changed.</summary>
 	/// <remarks>
 	/// <para>
-	/// The editor caches highlighted lines and does not observe a rebuilt rule set by itself, so a host can subscribe and refresh the editor's
-	/// highlighting (for example by reinstalling the highlighter) when the event arrives. A handler can access <see cref="MainRuleSet"/> and receive
-	/// the freshly published rule set. The initial build of a definition does not raise the event.
+	/// The editor caches highlighted lines and does not observe a rebuilt rule set by itself, so a host can subscribe and refresh
+	/// the editor's highlighting, for example by reinstalling the highlighter. A handler that reads <see cref="MainRuleSet"/> receives the freshly
+	/// published rule set. The initial build of a definition does not raise the event.
 	/// </para>
 	/// <para>
-	/// The event is raised on the thread that triggered the rebuild, so a host refreshing the editor must marshal that work to the editor's thread.
-	/// A handler that throws propagates the exception out of the <see cref="MainRuleSet"/> access that triggered the rebuild.
+	/// The event is raised on the thread that triggered the rebuild, so a host must marshal the refresh to the editor's thread. A handler that throws
+	/// propagates the exception out of the <see cref="MainRuleSet"/> access that triggered the rebuild.
 	/// </para>
 	/// </remarks>
 	public event EventHandler? RuleSetChanged;

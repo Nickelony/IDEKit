@@ -57,7 +57,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	// An open whose path is exactly the source directory id is parked behind the in-flight rename like
-	// an open of a descendant: it publishes no load while the reservation is held and, once the
+	// an open of a descendant. It publishes no load while the reservation is held and, once the
 	// directory has moved away, creates a new document at the vacated source path instead of racing
 	// against the move.
 	[TestMethod]

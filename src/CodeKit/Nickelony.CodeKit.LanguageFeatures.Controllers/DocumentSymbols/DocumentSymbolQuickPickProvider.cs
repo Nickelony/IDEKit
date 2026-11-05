@@ -9,28 +9,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 
 /// <summary>Lists the symbols of the active document in the mode that the prefix <c>@</c> selects, or <c>@:</c> when it groups by kind.</summary>
 /// <remarks>
-/// <para>
-/// The mode flattens the outline of <see cref="SymbolDocumentDescriptor.Provider"/>
-/// in document order. A row shows the name of the symbol, the name of the symbol that contains it as the description, and the kind as the icon key,
-/// as <see cref="DocumentSymbolKindExtensions.ToIconKey"/> spells it. The mode filters and ranks the rows itself, as VS Code does: the first word
+/// The mode filters and ranks the rows itself, as VS Code does: the first word
 /// of the query must match the name, the words after it must match the container, and a query that matches the name as a whole needs no container.
-/// The rows with the best score come first, and equal scores keep document order. The grouped mode lists a separator per kind, with the number
-/// of symbols of the kind. A symbol without a range is listed dimmed, because nothing can reveal it.
-/// </para>
-/// <para>
-/// The preview selects the name of the active symbol in the editor and scrolls it into view while the user moves through the list. The view is put
-/// back when the session ends without an accept, and Enter keeps the selection.
-/// </para>
-/// <para>
-/// The outline is requested once for the provider, the document identifier and the text, and every query of the stay in the mode shares that request,
-/// so typing sends no further one. The request ends with the stay: it is canceled and released when the session ends or the typed text switches
-/// to another mode, and a newer query only stops waiting for it. An answer without a symbol or with a failure is not kept, because the provider
-/// cannot tell a document without symbols from a failed request, so the next query asks again. A failure reaches <c>reportFault</c> once.
-/// </para>
-/// <para>
-/// The mode asks <c>getDocument</c> on the dispatcher thread each time it lists, and keeps the editor it previewed in until the preview ends,
-/// so an editor that stops being the active one meanwhile still gets its view back.
-/// </para>
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#symbols-of-the-file">quick pick guide</see>
+/// describes the rows, the grouped mode, the preview, and the outline request that a stay in the mode shares.
 /// </remarks>
 public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 {

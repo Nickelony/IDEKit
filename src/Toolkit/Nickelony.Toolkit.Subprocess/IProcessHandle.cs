@@ -9,9 +9,9 @@ namespace Nickelony.Toolkit.Subprocess;
 /// for the writers, and members throw <see cref="ObjectDisposedException"/> after disposal.
 /// </para>
 /// <para>
-/// Disposal is idempotent and safe to call concurrently with the members: the first caller releases the process resources, and a member
-/// that runs concurrently with disposal either completes or throws <see cref="ObjectDisposedException"/> when it reaches the released process,
-/// while any other failure the race produces keeps its own type so a genuine fault is not hidden behind the disposal.
+/// Disposal is idempotent and safe to call concurrently with the members, and the first caller releases the process resources. A member that runs
+/// concurrently with disposal either completes or throws <see cref="ObjectDisposedException"/> when it reaches the released process.
+/// Any other failure the race produces keeps its own type, so a genuine fault is not hidden behind the disposal.
 /// </para>
 /// <para>
 /// Implementations drain redirected standard output and error while the process runs, so a process that writes more than the operating-system pipe
@@ -45,10 +45,8 @@ public interface IProcessHandle : IDisposable
 	/// </exception>
 	/// <exception cref="ObjectDisposedException">The handle is disposed.</exception>
 	/// <remarks>
-	/// Implementations drain
-	/// the stream while the process runs; reading the property blocks until the stream closes. The process must have been started
-	/// with standard-output redirection enabled; otherwise, accessing this property throws <see cref="InvalidOperationException"/>.
-	/// Prefer <see cref="ReadStandardOutputAsync"/> to await the capture or to bound the wait with a token.
+	/// Reading the property blocks until the stream closes. Prefer <see cref="ReadStandardOutputAsync"/> to await the capture or to bound the wait
+	/// with a token.
 	/// </remarks>
 	string StandardOutput { get; }
 
@@ -61,10 +59,8 @@ public interface IProcessHandle : IDisposable
 	/// </exception>
 	/// <exception cref="ObjectDisposedException">The handle is disposed.</exception>
 	/// <remarks>
-	/// Implementations drain
-	/// the stream while the process runs; reading the property blocks until the stream closes. The process must have been started
-	/// with standard-error redirection enabled; otherwise, accessing this property throws <see cref="InvalidOperationException"/>.
-	/// Prefer <see cref="ReadStandardErrorAsync"/> to await the capture or to bound the wait with a token.
+	/// Reading the property blocks until the stream closes. Prefer <see cref="ReadStandardErrorAsync"/> to await the capture or to bound the wait
+	/// with a token.
 	/// </remarks>
 	string StandardError { get; }
 

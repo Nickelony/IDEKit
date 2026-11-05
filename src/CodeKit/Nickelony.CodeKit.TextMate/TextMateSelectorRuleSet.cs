@@ -13,13 +13,9 @@ namespace Nickelony.CodeKit.TextMate;
 /// while parsing instead of being re-checked on every resolution.
 /// </para>
 /// <para>
-/// A rule with a <see langword="null"/> scope from deserialized data, or one that is blank or whitespace-only
-/// once its leading and trailing commas are trimmed, provides the theme defaults that apply to every token, which is how VS Code theme
-/// files carry their base foreground and font style. Later values overwrite earlier ones for each property. A selector whose parts are separated
+/// A blank scope makes a rule a theme defaults rule, as <see cref="TextMateTokenThemeRule.Scope"/> describes. A selector whose parts are separated
 /// by repeated spaces keeps an empty parent part, exactly as vscode-textmate's theme parser splits selectors, so such a malformed selector
-/// never matches instead of being collapsed into a wider match. A blank comma-separated part is skipped. Unparseable colors, unsupported selectors,
-/// misplaced child combinators, unrecognized font style traits, and <see langword="null"/> rules are ignored and reported as warnings
-/// through the logger.
+/// never matches instead of being collapsed into a wider match. A blank comma-separated part is skipped.
 /// </para>
 /// </remarks>
 internal sealed partial class TextMateSelectorRuleSet

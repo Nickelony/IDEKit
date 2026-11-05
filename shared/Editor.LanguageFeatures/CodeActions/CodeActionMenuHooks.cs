@@ -34,10 +34,10 @@ public sealed class CodeActionMenuHooks
 
 	/// <summary>The optional hook that configures a created menu item before the menu opens.</summary>
 	/// <remarks>
-	/// The presenter renders the action title as a text element, applies the preferred-action emphasis, and wires the item's
-	/// click to the controller's execute hook before invoking this hook, so the hook can restyle the item - for example with an icon or a different
-	/// font weight - without changing what clicking it does. An exception it throws propagates to the <see cref="CodeActionPresenter.TryOpenMenu()"/>
-	/// caller before the menu is tracked.
+	/// The presenter renders the action title as a text element, applies the preferred-action emphasis,
+	/// and wires the item's click to the controller's execute hook before invoking this hook. The hook can therefore restyle the item,
+	/// for example with an icon or a different font weight, without changing what clicking it does. An exception it throws propagates
+	/// to the <see cref="CodeActionPresenter.TryOpenMenu()"/> caller before the menu is tracked.
 	/// </remarks>
 	public Action<MenuItem, CodeAction>? ConfigureMenuItem { get; init; }
 }

@@ -5,21 +5,12 @@ namespace Nickelony.CodeKit.Editor.Bookmarks;
 
 /// <summary>Persists bookmarked line numbers in one state file of a workspace, for every document the workspace holds.</summary>
 /// <remarks>
-/// <para>
-/// The store keeps the bookmarks of all documents in the file <c>bookmarks.json</c> of the state folder of a <see cref="WorkspaceStateStore"/>,
-/// so a project folder gains no file per document, and the file follows the workspace when the state folder is part of it. The document identifier
-/// is the path of the document's file. A document below the root folder of the workspace is stored under its path from the root,
-/// so a workspace that is copied or moved keeps its bookmarks, and a document elsewhere is stored under its full path. The numbers are persisted
-/// sorted and de-duplicated, and a bookmark model matches them against the document's lines when it restores them, so edits between a save
-/// and a restore can move a bookmark to a different line.
-/// </para>
-/// <para>
-/// A save changes the entry of its document and keeps the rest of the file, and the writes of one process to the file take turns whichever
-/// store they go through. A file that does not parse, or that another version of the host wrote in a form this one does not know, makes a load
-/// and a save report <see langword="false"/> and stays as it is, so an older host never destroys what a newer one stored. Another process that saves
-/// the same file is not coordinated: a save reads the file again when it changed before the publish, and a save that lands during the publish
-/// itself is lost. Use <see cref="BookmarkSidecarStore"/> for a host that has no workspace.
-/// </para>
+/// The store keeps the bookmarks
+/// of all documents in the file <c>bookmarks.json</c> of the state folder of a <see cref="WorkspaceStateStore"/>, so a project folder gains
+/// no file per document. The document identifier is the path of the document's file: a document below the root folder of the workspace is stored
+/// under its path from the root, so a workspace that is copied or moved keeps its bookmarks, and a document elsewhere is stored under its full path.
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorGuide.md#bookmarks">editor guide</see> owns the contract
+/// the bundled stores share. Use <see cref="BookmarkSidecarStore"/> for a host that has no workspace.
 /// </remarks>
 public sealed class BookmarkWorkspaceStore : IBookmarkStore
 {

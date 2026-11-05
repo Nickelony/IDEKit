@@ -5,7 +5,7 @@ namespace Nickelony.Toolkit.WorkspaceState;
 /// <summary>Validates the name of a state file and the name of a state folder inside a workspace.</summary>
 /// <remarks>
 /// The check is the same on every platform, so a state folder that is copied between systems keeps names
-/// that every system can hold: a name has no path separator, no control character and none of <c>:*?"&lt;&gt;|</c>, does not end in a dot or a space,
+/// that every system can hold. A name has no path separator, no control character and none of <c>:*?"&lt;&gt;|</c>, does not end in a dot or a space,
 /// and is not <c>.</c> or <c>..</c>. A Windows device name such as <c>CON</c> or <c>COM1</c> is refused in any case and with any extension,
 /// because Windows resolves it to the device and not to a file.
 /// </remarks>

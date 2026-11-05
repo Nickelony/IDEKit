@@ -10,14 +10,13 @@ internal static class ParameterLabelParser
 	/// Extracts the parameter label substring and its range from a signature label using the protocol's <c>[start, end]</c> offset form,
 	/// clamping the offsets to the label bounds.
 	/// </summary>
-	/// <param name="signatureLabel">The parent signature label.</param>
-	/// <param name="parameterLabelPayload">The parameter label; only its offset form is handled here.</param>
-	/// <param name="parameterLabel">Receives the extracted parameter label.</param>
-	/// <param name="startIndex">Receives the clamped inclusive start offset of the label within <paramref name="signatureLabel"/>.</param>
-	/// <param name="endIndex">Receives the clamped exclusive end offset of the label within <paramref name="signatureLabel"/>.</param>
 	/// <returns>
 	/// <see langword="true"/> when the label carried an offset pair that selects at least one character; otherwise, <see langword="false"/>.
 	/// </returns>
+	/// <remarks>
+	/// Only the offset form of the parameter label is handled here. The start offset is inclusive and the end offset exclusive, and both are clamped
+	/// to the bounds of <paramref name="signatureLabel"/>.
+	/// </remarks>
 	internal static bool TryParse(
 		string signatureLabel,
 		SignatureHelpParameterLabelPayload parameterLabelPayload,

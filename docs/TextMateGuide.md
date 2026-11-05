@@ -65,16 +65,35 @@ Selectors support comma-separated alternatives and space-separated descendant ch
 `source.lua keyword.control`), including the `>` child combinator (`source.lua > keyword.control`), which
 requires the scope named before the `>` to directly enclose the scope named after it.
 
+A selector part matches a token scope when the scope equals it or extends it with a dot-separated suffix. The
+rightmost part of a chain matches the innermost scope of the matched path, and the remaining parts match
+enclosing scopes in order, skipping scopes that do not match them. A `>` without a scope name on each side is a
+misplaced child combinator.
+
 The TextMate exclusion (`-`), wildcard (`*`), priority (`L:`), and parenthesized group operators belong to
 injection selectors; a selector that uses them never matches in theme data and is reported through the
 resolver logger, as is a misplaced child combinator.
 
 ## Style resolution
 
-`TextMateScopeResolver` resolves styles one scope push at a time, the way VS Code does. Its remarks own the
-ranking rules, and `TextMateTokenThemeRule` owns the theme value conventions: the color forms, the
-`fontStyle` reset, and the defaults rule. A foreground is read as a hexadecimal color only; a color name is
-reported as invalid, because the neutral package parses no toolkit color.
+`TextMateScopeResolver` resolves styles one scope push at a time, the way VS Code does. `TextMateTokenThemeRule`
+owns the theme value conventions: the color forms, the `fontStyle` reset, and the defaults rule. A foreground
+is read as a hexadecimal color only; a color name is reported as invalid, because the neutral package parses
+no toolkit color.
+
+- Each push anchors the rightmost selector part at one scope of the token's scope stack, and the most specific
+  matching rule of the push overrides the accumulated attributes with the properties it sets.
+- A parent-scoped rule falls back to the theme's bare rules for the properties it omits, the way VS Code bakes
+  their values into the rule when it parses the theme.
+- A property that no rule of a push sets falls back to the shallower pushes, then to the theme defaults.
+- The ranking follows VS Code's token-theme ordering (TextMate's "Ranking Matches"): a deeper scope wins, then a
+  longer parent scope name compared from the deepest parent toward the root, then a higher parent part count.
+  Child combinator parts are skipped in the name comparison but still count.
+- Rules that repeat the same selector merge, and a later rule overwrites each property it sets.
+- Distinct rules of equal specificity resolve in selector order, the order VS Code's theme parser sorts them
+  in, not in the order the theme declares them.
+- Invalid colors, unsupported selectors, misplaced child combinators, unrecognized traits, and `null` rules are
+  ignored and reported as warnings. Rule backgrounds are not supported and are ignored without a warning.
 
 A host declares a theme as a list of rules, and the resolver turns a scope sequence into a style:
 

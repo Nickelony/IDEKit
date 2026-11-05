@@ -166,8 +166,6 @@ internal sealed class DiagnosticsPullCoordinator
 	}
 
 	/// <summary>Applies one pull-diagnostics report to the diagnostics cache and the update event.</summary>
-	/// <param name="document">The tracked document snapshot the report was requested for.</param>
-	/// <param name="report">The report the server returned.</param>
 	/// <remarks>
 	/// A full report is fed through the same mapping and raise path the push notification uses, so push and pull delivery share one mapping
 	/// and caching path. The report is parsed against the request-time snapshot, so a document that changed while the request was in flight

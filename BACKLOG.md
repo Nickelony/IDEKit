@@ -18,35 +18,14 @@ The `linux` job of `.github/workflows/build.yml` builds the test projects of Cli
 Provider, Roslyn, Protocol, LocalPaths, AtomicFiles, TextFiles, WorkspaceState, Subprocess, FileWatching, Commands, Commands.Mcp and Documents on `ubuntu-latest`, and
 runs every one of them except Roslyn, whose suites run on the Windows job. The suites were read for Windows
 assumptions, such as drive-letter paths and sharing violations, but no Linux runner has executed them, so only a
-push can show that the job passes. A macOS leg does not exist yet. `docs/CommandsGuide.md` says that a relay exits
+push can show that the job passes. A macOS leg does not exist yet.
+
+`docs/CommandsGuide.md` says that a relay exits
 when every connection is in use, which holds for a Windows pipe; a Unix socket queues the connection, so a ninth relay
 there may wait for a session instead, and `AnAgentBeyondTheLimit_WaitsUntilASessionEnds` runs on Windows only for that
 reason.
 
 Done when the `linux` job passes on a push and the guide states what a ninth relay does on Unix.
-
-### REPO-9 - Work the runs past the documentation aims down
-**P3 · docs**
-
-`DocumentationReportTests` reports the runs past the AGENTS.md aims without failing. The package readmes, the root
-`README.md` and `samples/README.md` are worked down, and a run that holds one fact with its qualifiers stays whole,
-because a split would drop a qualifier or leave a list bullet without its lead-in. The runs left are in three places,
-which the detailed report lists per file:
-
-- The guides under `docs/` and `BACKLOG.md`, where `ConsumerIntegration.md`, `LanguageServerInternals.md` and
-  `ProviderAuthoring.md` hold the longest paragraphs and list items.
-- `tests/TestSupport/README.md`, whose list items each name every test that an environment condition gates.
-- The `///` blocks and `//` runs of the source files, the `shared/docs` fragments, a project file and
-  `Directory.Packages.props`. The line count of a `///` block follows the width that the Stanza pass wraps it at, so
-  these wait for the owner's format pass and for REPO-10.
-
-Work the guides in a dedicated pass, or when a guide is next touched: split a run where the split reads better, and
-move a fact to the guide that owns it. Never cut a fact to meet an aim. A member doc that restates its owning
-guide belongs to the same pass: move the duplicated detail to the guide and leave a one-line consequence plus a
-link, because the `///` aim is a guide, not a rule.
-
-Done when every run that the detailed guard report still lists past an aim is one that a split would make
-harder to read.
 
 ### REPO-10 - Adopt the 120-column documentation width
 **P4 · docs**
@@ -86,11 +65,13 @@ Done when the feed holds one fresh package set built from the settled tree, and 
 
 `LanguageServerClientHooks` surfaces `window/showMessage`, `window/showMessageRequest`, `$/progress` and
 `workspace/applyEdit`. The client logs `telemetry/event` at debug level, does not handle `window/showDocument` (a
-server sees an unknown method), and ignores `client/registerCapability` and `client/unregisterCapability`, so a server that
-opens a document in the editor, a host that forwards telemetry and a server that registers a capability dynamically get
-nothing from the client. Add `ShowDocument` and `TelemetryEvent` hooks to the existing ones as new init-only members of
+server sees an unknown method), and ignores `client/registerCapability` and `client/unregisterCapability`.
+A server that opens a document in the editor, a host that forwards telemetry and a server that registers a capability
+dynamically therefore get nothing from the client.
+
+Add `ShowDocument` and `TelemetryEvent` hooks to the existing ones as new init-only members of
 `LanguageServerClientHooks` and `LanguageServerFeatureProviderHooks`, plus an init-only option to honor dynamic registration.
-Each turns on only when a host sets it, because `docs/ClientGuide.md` states today's answers: without `ShowDocument` the client
+Each turns on only when a host sets it, because `docs/ClientGuide.md` states today's answers. Without `ShowDocument` the client
 advertises no `window.showDocument` support and a server still sees an unknown method, without `TelemetryEvent` the event goes to
 the logger at debug level, and without the option the `initialize` payload keeps `dynamicRegistration` false.
 
@@ -287,7 +268,9 @@ is an opt-in option of `LanguageServerFeatureProviderOptions` whose default keep
 `FileSnapshotEntry.ContentFingerprint` holds the first eight bytes of a SHA-256 hash, and the snapshot delta
 compares whole entries, so the fingerprint is part of every comparison
 (`FileSnapshotWalker.ComputeFileContentFingerprint`). Move the fingerprint out of the per-change delta, which then
-compares timestamp and length and falls back to them when no fingerprint is present. This is an accuracy and cost
+compares timestamp and length and falls back to them when no fingerprint is present.
+
+This is an accuracy and cost
 trade-off: files over 16 KiB are hashed from an 8 KiB head sample and an 8 KiB tail sample (`FingerprintSampleLength`), so
 a same-length rewrite that changes only the middle of such a file can go unseen within one file-system timestamp tick.
 A weaker comparison changes which rewrites a host sees, so the cheaper delta is an opt-in option of the tracker, taken
@@ -346,7 +329,7 @@ comparison of the provider's options, and a profile without it behaves as before
 file create, rename or delete operations is dropped whole. `docs/LuaGuide.md` lists the limitation, and code
 actions drop only the affected action. If a host needs resource operations end to end, extend the edit model
 with new init-only members beside the text edits, and return such an edit only to a host that opts in, because a host
-that applies only text edits would otherwise miss the file operations; without the option the edit is still
+that applies only text edits would otherwise miss the file operations. Without the option the edit is still
 dropped.
 
 Done when a rename whose server edit creates, renames or deletes a file returns that operation to a host that
@@ -370,6 +353,7 @@ The Roslyn language server offers actions whose command is `roslyn.client.nested
 `roslyn.client.fixAllCodeAction`. The server does not execute those commands: their arguments carry the nested actions
 and the fix-all flavors that the client is to interpret, and `executeCommandProvider` does not list them. The provider
 omits such an action, so the "Suppress or Configure issues" menu and the fix-all actions do not appear in a host.
+
 Interpret both in the Roslyn package: expand a nested action into a submenu of the actions it names (each resolved
 through `codeAction/resolve` with the nested path), and offer a fix-all action by the scope the user picks. Nested
 actions need a menu model with children, which `CodeAction` does not have, so add the children as an init-only property
@@ -437,7 +421,9 @@ Every transitioned line materializes a `string` for the `Func<string, TState, TS
 measurement, not reproducible in the repository (CORE-5 would make it so), found that a full scan allocates
 ~2.8 B per char (~1.4x the document's UTF-16 size) in per-line substrings: 11.4 MB and 5.5-6.7 ms over 100,000
 lines. An offset-only walk allocates nothing. A transition delegate over `ReadOnlySpan<char>` would remove the
-allocations. It takes a differently named static factory and not a constructor overload, because a lambda with
+allocations.
+
+It takes a differently named static factory and not a constructor overload, because a lambda with
 inferred parameter types binds to both delegate types, so an overload beside the string one makes the call site
 of every such lambda ambiguous (CS0121). It is blocked on CORE-7: it needs an `ITextSnapshot` span/text accessor,
 and the AvalonEdit `TextDocumentSnapshot` cannot answer one without materializing the whole document.
@@ -510,7 +496,9 @@ documented. Revisit only if a host needs tokenizer-accurate scanning (the docs p
 Two processes that save the bookmarks of one workspace are not fully coordinated. `BookmarkWorkspaceStore` publishes
 through `WorkspaceStateStore.UpdateAsync`, which compares the state file with the bytes it read immediately before the
 publish and reads again when they differ, so a save by another process is kept unless it lands between that comparison
-and the replace of the file, where it is lost. `BookmarkSidecarStore` has no comparison: a save that finds the
+and the replace of the file, where it is lost.
+
+`BookmarkSidecarStore` has no comparison: a save that finds the
 destination held open without sharing fails, and otherwise the last save wins. A lock file or a named mutex would close
 both windows; defer it until a host asks for it. A lock changes what a save writes and when it fails, so it is an
 opt-in init-only option of the store and not an optional parameter, whose default keeps today's saves.
@@ -628,11 +616,11 @@ reported without undoing the other replacements, and each case has a test.
 ### WS-50 - Find in files
 **P3 · feature**
 
-A Find in Files panel needs a workspace search: a literal or regular-expression query with case and whole-word
-options, include and exclude globs, the unsaved text of open documents in place of the disk, results streamed per
-file with the line, the character and a preview, a bound on the files and the matches, cancellation, and a replace
-that applies through the view coordinator as one change per file (reviewable through AGENT-2 when that exists).
-Agents bring their own search, so this serves the user's panel.
+A Find in Files panel needs a workspace search. The query is a literal or a regular expression with case and
+whole-word options and include and exclude globs, and it reads the unsaved text of open documents in place of the
+disk. Results stream per file with the line, the character and a preview, under a bound on the files and the matches
+and with cancellation. A replace applies through the view coordinator as one change per file (reviewable through
+AGENT-2 when that exists). Agents bring their own search, so this serves the user's panel.
 
 Done when a test searches a folder with an unsaved open document, an excluded folder and a binary file, streams the
 results, cancels a long search, and replaces across two files, and a live drive of both sample heads searches the
@@ -674,7 +662,9 @@ logger behaves as before.
 
 The file list reads the local disk through `FileSystemEnumerable`, `Directory.EnumerateFileSystemEntries` and a `FileWatcher`, while the document store reads through
 `IDocumentFileSystem`. A host with a virtual or remote file system lists nothing. `IDocumentFileSystem` has no enumeration or watch
-member and a host implements it, and `Nickelony.Toolkit.QuickPick.Files` may not reference `Nickelony.CodeKit.Documents`. So define
+member and a host implements it, and `Nickelony.Toolkit.QuickPick.Files` may not reference `Nickelony.CodeKit.Documents`.
+
+So define
 enumeration and watching as interfaces in a package both can take, such as a `Toolkit` leaf, which a host's `IDocumentFileSystem`
 implementation also implements. Let the provider take one through an init-only property of `FileQuickPickOptions`, use it for the
 enumeration, the existence checks and the watcher, and keep the local disk as the default.
@@ -733,7 +723,9 @@ in place of its own loop.
 nothing. A builder that builds a `CodeActionRequest` reads the text with `GetText`, which copies the whole
 document once per settled request because `CodeActionRequest.DocumentText` is a string. A one-off measurement
 on a real `TextDocument`, not reproducible in the repository, puts the copy at ~2x the UTF-16 size (24.4 MB
-and 7.0 ms over 100,000 lines). Negligible below ~1 MB. `CodeActionRequest` keeps `string DocumentText`; a
+and 7.0 ms over 100,000 lines).
+
+The copy is negligible below ~1 MB. `CodeActionRequest` keeps `string DocumentText`; a
 snapshot member is a new init-only property beside it, added once a measurement on a large document shows the
 copy matters or a host reports large-file typing latency.
 
@@ -800,12 +792,16 @@ tens of thousands of tracked pairs ever shows keystroke latency.
 
 `SemanticTokensColorizer` anchors a set to the document when it is applied, so a set that a source computed for
 text older than the document paints at its offsets in the newer text until the next set. It also clips
-multi-line tokens to their start line and needs `Rebuild()` after theme changes. A set that carries the document
+multi-line tokens to their start line and needs `Rebuild()` after theme changes.
+
+A set that carries the document
 version it was computed for would let the colorizer map it through the edits since, as VS Code's
 `ModelSemanticColoring` does, and paint-time style resolution behind an opt-in option would make the rebuild
 unnecessary while `Rebuild()` stays callable. The additive form of the version is a sibling interface of
 `ISemanticTokensSource` that a source implements to name the version, plus a new event-args type or an optional
-init-only property on `SemanticTokensUpdatedEventArgs`; the colorizer reads the sibling with a type test. Adopt when a source can name the version of its tokens, or when a
+init-only property on `SemanticTokensUpdatedEventArgs`; the colorizer reads the sibling with a type test.
+
+Adopt when a source can name the version of its tokens, or when a
 multi-line-token or theme-switch complaint arrives.
 
 ### EDITOR-129 - A completion scope tracker from a comment syntax
@@ -836,7 +832,9 @@ before, and a test in both bindings covers each.
 The AvalonEdit and AvaloniaEdit engines insert the terminator of the caret's line for Enter and for a pasted line break, or
 `Environment.NewLine` when the document has no line terminator at all, so `ConvertLineTerminators` cannot steer the first new line
 of an empty or one-line text. A host that records another style for such a text, for example LF on Windows, sees the engine insert
-the platform's terminator, and the view then publishes the style of the text. Add a binding call that makes the editor use a given
+the platform's terminator, and the view then publishes the style of the text.
+
+Add a binding call that makes the editor use a given
 style for the line breaks it inserts into a text with no terminator, by replacing the inserted terminator inside the undo step of
 the Enter or the paste, and state how long it lasts with the editor.
 
@@ -848,10 +846,14 @@ in the shared editor test tree.
 
 A host sees diagnostics, unsaved changes, bookmarks and search hits only for the lines on screen. Add an overview ruler that
 draws a mark for each marked line over the height of the whole document and a band for the viewport, and scrolls the editor on
-a click or a drag to an exact offset, as `ScrollOffsetRestorer` does. The ruler reads its marks from `ILineStatusSource`, so the change and
+a click or a drag to an exact offset, as `ScrollOffsetRestorer` does.
+
+The ruler reads its marks from `ILineStatusSource`, so the change and
 bookmark trackers feed it unchanged, and diagnostics and find results each need an adapter onto that contract. The line to
 pixel mapping comes from the engine's `TextView` (the visual top of a document line over the document height), so folding and
-word wrap need no rule of their own. Keep the mapping and the mark merge engine-free in a shared body, with a thin drawing half
+word wrap need no rule of their own.
+
+Keep the mapping and the mark merge engine-free in a shared body, with a thin drawing half
 per binding, as the line-status margins are built. Neither engine has a right-hand margin collection, so the item decides
 between a control the host places beside the editor and a template that puts it next to the scrollbar, and states the choice.
 
@@ -863,7 +865,9 @@ test tree pins the line to pixel mapping with a folded region and the scroll a c
 
 VS Code's minimap draws the document in miniature so a reader can spot its shape and jump to a region. Add it as an option of
 the overview ruler of EDITOR-133: an engine-free model turns each line into colored runs, and each binding paints them into
-a cached `WriteableBitmap` and repaints only the lines an edit or a retokenization touches. The TextMate colorizer colors only
+a cached `WriteableBitmap` and repaints only the lines an edit or a retokenization touches.
+
+The TextMate colorizer colors only
 the visible lines, so the colors come from the tokens of the session's internal TextMate model for every line, and a document
 without a grammar paints its text in one color. State the cost bound on the option: the paint is incremental, and a document
 past a stated line count paints uncolored blocks.
@@ -874,17 +878,19 @@ the run model and the incremental repaint.
 ### EDITOR-135 - A find controller and a find bar
 **P3 · feature**
 
-`Editor.FindReplace` matches a `SearchQuery` over a string, and everything above that is host code: the samples'
+`Editor.FindReplace` matches a `SearchQuery` over a string, and everything above that is host code. The samples'
 `SampleSearch` writes next and previous with wrap-around, the list of every match and replace-all by hand, and a host that
-wants match highlights in the editor, an "n of m" counter or replace-current writes those as well. Its replace-all goes
+wants match highlights in the editor, an "n of m" counter or replace-current writes those too. Its replace-all goes
 through `ReplaceContent`, which applies one edit per changed run of lines and not one per match.
 
 - **Controller.** Add an engine-free find controller that holds the query, the scope (the document or the selection), the
   current match and the counter, and does next and previous with wrap, replace-current, and replace-all as one change of
-  one edit per match (C15). It reuses `RegexCache`, so typing does not recompile the pattern.
+  one edit per match (C15).
+- **Pattern cache.** The controller reuses `RegexCache`, so typing does not recompile the pattern.
 - **Bindings.** Each binding gets a renderer that highlights every match and marks the current one, and a skinnable find
-  bar with one body under `shared/Editor/`. The item decides between that bar and a skin of the engines' own
-  `SearchPanel`, which ignores the query model and the theme, and states the choice.
+  bar with one body under `shared/Editor/`.
+- **Find bar.** The item decides between that bar and a skin of the engines' own `SearchPanel`, which ignores the
+  query model and the theme, and states the choice.
 - **Matching.** Find matches exactly, as a replace must change what was matched, so it takes no fuzzy matcher.
 
 Done when both bindings ship the bar and the highlights, `SampleSearch` is wiring only, and tests pin the wrap, the
@@ -917,8 +923,8 @@ publish, covered by a test.
 **P3 · feature**
 
 `CodeActionPresenter` opens its actions in a `ContextMenu`. A host with another popup surface can add the
-presenter's `Margin`, set `OpensOnLeftClick` to `false` and never call `TryOpenMenu`, but the margin then
-reports no click: the host hit-tests the margin to learn which line was pressed and draws its own popup from
+presenter's `Margin`, set `OpensOnLeftClick` to `false` and never call `TryOpenMenu`. The margin then
+reports no click, so the host hit-tests the margin to learn which line was pressed and draws its own popup from
 `Actions` (the editor language-features guide documents `Actions`). When a second consumer needs a different
 popup, add a menu interface that the presenter takes through a new option, with today's `ContextMenu` as the
 default, and a new margin event that reports the pressed indicator line.
@@ -929,7 +935,9 @@ default, and a new margin event that reports the pressed indicator line.
 The viewer disables horizontal scrolling by design (the plain-text fallback relies on it to honor the theme
 width), so a table wider than the theme limit - or an unbreakable run WPF cannot wrap - is clipped with no way
 to scroll to it. Evaluate a strategy (table column caps, cell-level wrapping, or a horizontal scrollbar)
-before hosts render arbitrary wide content. Each changes what a host sees, so the choice is an enum-typed init-only
+before hosts render arbitrary wide content.
+
+Each changes what a host sees, so the choice is an enum-typed init-only
 member of `MarkdownRenderOptions` whose default keeps today's clipping. Its remarks say that the enum can grow, so a
 later strategy is a new member and not a second option.
 
@@ -1014,7 +1022,8 @@ as the defaults.
 **P4 · perf · watch**
 
 `MarkdownCodeBlockFactory` instantiates a full editor control (an AvalonEdit or AvaloniaEdit `TextEditor`) per code block,
-inside a non-virtualized `BlockUIContainer` on WPF and as a child of the panel on Avalonia; consider lazy materialization, which keeps the editor a host receives, or a lighter
+inside a non-virtualized `BlockUIContainer` on WPF and as a child of the panel on Avalonia.
+Consider lazy materialization, which keeps the editor a host receives, or a lighter
 presenter, which changes it and is therefore an opt-in option whose default keeps the editor.
 
 ### EDITOR-62 - Diagnostics underline geometry options
@@ -1028,7 +1037,7 @@ themable.
 **P3 · feature**
 
 `MarkdownLayout` (the block measurements the planner hands to both emitters) hard-codes the
-corner radius, border, quote-bar thickness, list indent, and table/inline-code padding; surface the most
+corner radius, border, quote-bar thickness, list indent, and table/inline-code padding. Surface the most
 opinionated ones as init-only members of `MarkdownRenderTheme`, which both bindings share and whose defaults equal
 today's constants, so a host can restyle the content without forking the emitter.
 
@@ -1052,11 +1061,15 @@ order; if it does, add an option on `MarkdownRenderOptions`.
 **P3 · feature · trigger-gated**
 
 The Avalonia binding builds no tooltip pipeline, because AvaloniaEdit's completion window publishes no tooltip member; the window shows an item's
-`Description` in its own tooltip, so an Avalonia host sees a Markdown documentation as raw text. When the engine
+`Description` in its own tooltip, so an Avalonia host sees a Markdown documentation as raw text.
+
+When the engine
 exposes one, add to the Avalonia binding what the WPF binding declares for it, so that the Markdown renders there too: `CompletionTooltipPresenter`, `CompletionTooltipTheme`,
 the `TooltipTheme` and `TooltipResolveDelay` options, the `ConfigureTooltip`, `ResolveDescriptionAsync` and
-`BuildMarkdownContent` hooks, and `CompletionPresenter.CancelTooltipUpdate()` and `TooltipTheme`, and drop their
-rows from the parity allow-list. The presenter shows a Markdown documentation of the
+`BuildMarkdownContent` hooks, and `CompletionPresenter.CancelTooltipUpdate()` and `TooltipTheme`.
+Drop their rows from the parity allow-list.
+
+The presenter shows a Markdown documentation of the
 default adapter as the element that `BuildMarkdownContent` builds, as the WPF presenter does, and it does so in the selection change that
 follows the engine's own handler, so the raw Markdown is never drawn. Without a `ResolveDescriptionAsync` hook it also resolves the selected
 item of the default adapter through the item's own resolve callback, and it builds the element once per documentation. The `CompletionPresenter` engine halves already
@@ -1171,7 +1184,9 @@ intern non-well-known results if profiling justifies it.
 The expander is a deliberately bounded, tolerant subset, pinned by corpus tests: a variable (`$TM_FILENAME`), a named
 placeholder and a transform (`${1/regex/format/}`) keep their literal text. Reusing an established parser, or extending
 the subset to variables and transforms, waits for a host that needs more than the documented grammar. A wider grammar is
-an opt-in overload of `Expand` whose existing form keeps the documented subset, so the change adds public surface. The new
+an opt-in overload of `Expand` whose existing form keeps the documented subset, so the change adds public surface.
+
+The new
 parameter of the overload is required, because the evolution table of `docs/ArchitectureGuide.md` classes an optional
 parameter on an existing method as breaking. `SnippetSyntaxProbe` is the one home of the grammar rules, which
 `SnippetExpander` and `SnippetConstructScanner` both read, so a wider grammar extends that home.
@@ -1209,7 +1224,9 @@ reserved `TriggerCharacter` is refused.
 `CompletionFilter.FilterByWord` keeps an item only when its `FilterText` contains the typed word as a
 case-insensitive substring, so a server that ranks by fuzzy match, such as LuaLS, loses the items that hold the word
 only as a subsequence. A host can pass its own `CompletionItemFilter` to the kernel, but the editor list may filter the
-same items again against `ICompletionData.Text`, and no public option reaches that second filter. Keep the substring
+same items again against `ICompletionData.Text`, and no public option reaches that second filter.
+
+Keep the substring
 filter as the default, add `CompletionFilter.FilterByFuzzyWord` over `Nickelony.Toolkit.FuzzyMatching`, which the Controllers
 package already references, and state the pairing in the language-features guide. Read the engines' list filter
 first: if it drops the items the kernel kept, add an init-only window option that leaves the narrowing to the kernel.
@@ -1231,7 +1248,9 @@ A host whose `CompletionItemAdapterHooks.AdjustInsertion` changes the text of a 
 no tabstop navigation, because the snippet path runs only while the adjusted text equals the expansion's text:
 the placeholder ranges describe the text the hook received (the Snippet commits section of the
 language-features guide). A host that indents the continuation lines of a multi-line snippet there loses the
-tabstops of every such snippet. Let a `CompletionInsertion` carry the placeholders remapped to the adjusted text,
+tabstops of every such snippet.
+
+Let a `CompletionInsertion` carry the placeholders remapped to the adjusted text,
 as an init-only property of the positional record struct and not as a third positional parameter, so a host that rewrites
 the text keeps the navigation. Additive: an insertion without placeholders keeps the current rule.
 
@@ -1263,12 +1282,17 @@ completes once the hook returns.
 **P3 · feature**
 
 A suggestion shown as faded text after the caret, accepted with Tab and dismissed with Esc, is the main AI editing
-feature, and nothing renders one. Add an engine-free `IInlineCompletionProvider` (a request with the document text,
-the caret and a trigger kind; items with an insert text and a range), the LSP `textDocument/inlineCompletion`
-request in the client and the provider, a controller that asks after a typing pause, cancels on the next keystroke
-and drops an answer for text that has moved on, and a presenter per binding that draws the text without changing the
-document, accepts it in one undo step (Tab, or Ctrl+Right for one word), and steps between alternatives. An open
-completion window takes Tab first. The additive form of the provider side is a sibling interface that
+feature, and nothing renders one. The work has four parts:
+
+- Add an engine-free `IInlineCompletionProvider` (a request with the document text, the caret and a trigger kind;
+  items with an insert text and a range).
+- Add the LSP `textDocument/inlineCompletion` request in the client and the provider.
+- Add a controller that asks after a typing pause, cancels on the next keystroke and drops an answer for text that
+  has moved on.
+- Add a presenter per binding that draws the text without changing the document, accepts it in one undo step (Tab,
+  or Ctrl+Right for one word), and steps between alternatives.
+
+An open completion window takes Tab first. The additive form of the provider side is a sibling interface that
 `LanguageServerFeatureProvider` also implements, read with a type test, and not a new base of
 `ILanguageServerFeatureProvider`.
 
@@ -1281,7 +1305,9 @@ tested in both bindings (draw, accept, accept a word, dismiss, undo), a fake ser
 
 The `@` mode of VS Code starts with the symbol that contains the caret active, and `DocumentSymbolQuickPickProvider` starts with the first
 symbol active. The server answers `workspace/symbol` in its response alone, because the request carries no partial-result token, so a large
-workspace shows nothing until the list is complete. Let a provider name the key of the item that starts active, through a default
+workspace shows nothing until the list is complete.
+
+Let a provider name the key of the item that starts active, through a default
 interface member of `IQuickPickProvider` that names none, and let the controller honor it for the first answer of a session. Handle
 `$/progress` of partial workspace symbols in the client, and let a provider report the symbols that arrived so far to the quick pick,
 which lists them before the final answer, through a sibling interface of `IWorkspaceSymbolProvider` that a provider opts into.
@@ -1307,7 +1333,9 @@ and the window of each binding draws the label struck through.
 A workspace search starts a stopped server and waits for its initialization, but Roslyn answers `workspace/symbol`
 with an empty list until it has loaded its projects, so the first search shows "No matching workspace symbols" for
 several seconds and finds the symbol only after another keystroke. Show the quick pick's busy state while the server
-reports work-done progress for its load, and ask again when that progress ends. The provider side is a sibling interface of
+reports work-done progress for its load, and ask again when that progress ends.
+
+The provider side is a sibling interface of
 `IWorkspaceSymbolProvider` that `LanguageServerFeatureProvider` also implements and the quick-pick provider reads with a type
 test, so a provider without it keeps the single ask, and `GetWorkspaceSymbolsAsync` keeps the answer its remarks document.
 Additive.
@@ -1500,7 +1528,7 @@ overload returning a record, or an `out` owner parameter, on `KeyBindingService`
 **P3 · feature**
 
 `KeyStroke.TryParse` / `KeyChord.TryParse` accept a fixed set of modifier names, among them the aliases of the Meta key (`win`, `cmd`,
-`command`, `super`, `windows`, `meta`); allow a host to add or remove aliases without a package change once a shortcut editor needs
+`command`, `super`, `windows`, `meta`). Allow a host to add or remove aliases without a package change once a shortcut editor needs
 it, through a new overload or an options type and never an optional parameter of the existing methods.
 
 ### KEYS-13 - Prefix-lookup trie for very large catalogs
@@ -1555,7 +1583,7 @@ conditions; `docs/KeyBindingContextDesign.md` records the rejected alternatives.
 **P3 · feature**
 
 `Apply` writes an override entry and raises `BindingsChanged` even when the proposed set equals the current bindings, so a host feeding a
-binding loop thrashes the settings document, and `IKeyBindingService` documents that behavior; add an init-only option of
+binding loop thrashes the settings document, and `IKeyBindingService` documents that behavior. Add an init-only option of
 `KeyBindingServiceOptions`, or an overload, that skips the store call when the candidate set is unchanged, and keep today's
 behavior by default.
 
@@ -1578,8 +1606,10 @@ Done when a factory returns the failure detail for a document that cannot be app
 
 A detached descendant can outlive a run and hold the redirected pipes (the capture is bounded; the descendant
 remains). `PlatformChildProcessGuard` of this package binds a child to the host's lifetime with one shared job
-object, which ends a descendant only when the host exits, so ending the tree with the run takes a guard whose job
-the run owns and closes, plus a POSIX process-group story if a host needs a guaranteed reap. The runner binds the
+object, which ends a descendant only when the host exits. Ending the tree with the run takes a guard whose job
+the run owns and closes, plus a POSIX process-group story if a host needs a guaranteed reap.
+
+The runner binds the
 child tree of a run through an `IChildProcessLifetimeGuard` of that kind. A reaped child tree changes what a run
 does, so the binding is an opt-in init-only option of `ProcessRunnerOptions` whose default keeps today's behavior.
 
@@ -1637,6 +1667,7 @@ platform, where it reports `NotGuarded`, so on Linux and macOS only a graceful s
 and a host crash can strand it. Add an opt-in POSIX `IChildProcessLifetimeGuard` (a `prctl(PR_SET_PDEATHSIG)` launcher
 on Linux, a process-group equivalent on macOS), or a member that exposes which guarantee a guard gives so a host knows
 when to supply its own: a default member of `IChildProcessLifetimeGuard` or a property of `PlatformChildProcessGuard`.
+
 A host passes the POSIX guard wherever a guard is taken, such as the `ChildProcessLifetimeGuardFactory` of
 `StdioLanguageServerTransportOptions`, and the default guard of each platform stays as it is.
 
@@ -1689,8 +1720,8 @@ pseudo-language test proves switching, fallback and layout before the API is cal
 holds real Polish strings to test with. Tomb Editor takes the port in its markup mostly by changing a namespace.
 
 Done when a test of the key check fails on a key that does not resolve, a missing key is reported, `pt-BR` falls back
-to `pt` and then `en`, a Polish plural selects its form by the CLDR rules, a bad placeholder does not throw, and a
-pseudo-language run switches the language and keeps the layout in both adapters.
+to `pt` and then `en`, and a Polish plural selects its form by the CLDR rules. It is also done when a bad placeholder
+does not throw and a pseudo-language run switches the language and keeps the layout in both adapters.
 
 ## Nickelony.Toolkit.WorkspaceState
 
@@ -1704,9 +1735,9 @@ members below next, and each is additive, so none waits for a breaking change:
   an orphan state folder. Add `DeleteAsync(fileName, cancellationToken)` to `WorkspaceStateStore`, reporting through an
   `...Outcome` as the write does.
 - **List state files and bookmark keys.** A host cannot list the files of the state folder or the keys of
-  `bookmarks.json`, so it cannot show the bookmarks of a whole workspace or prune the entries of deleted documents. Add
-  a listing method to `WorkspaceStateStore` for the file names and one to `BookmarkWorkspaceStore` for the document
-  identifiers.
+  `bookmarks.json`, so it cannot show the bookmarks of a whole workspace or prune the entries of deleted documents.
+- **Listing methods.** Add a listing method to `WorkspaceStateStore` for the file names and one to
+  `BookmarkWorkspaceStore` for the document identifiers.
 - **A synchronous path.** `BookmarkWorkspaceStore` and the sidecar file system block on `GetAwaiter().GetResult()`
   because `IBookmarkStore` is synchronous. Add `Write`, `Read` and `Update` overloads to `WorkspaceStateStore` and a
   `Write` to `AtomicFileWriter`.
@@ -1752,7 +1783,9 @@ entry builds on the entries with lower numbers.
 An agent needs what the user is looking at, and a host assembles it by hand from each editor and the view
 coordinator. Add an engine-free snapshot of the IDE context: the active document's path, version and unsaved state,
 its selections with their text and positions, the visible line range, the open documents with their unsaved state,
-and the diagnostics of the active document. A call per binding captures it from a `TextEditor` on the dispatcher
+and the diagnostics of the active document.
+
+A call per binding captures it from a `TextEditor` on the dispatcher
 thread, and a debounced change event fires when the active document, the selection or the set of open documents
 changes. It is data only, with no transport and no agent types.
 
@@ -1762,18 +1795,24 @@ unsaved, diagnostics present) and the change event fires once per settled change
 ### AGENT-2 - Review a proposed or external change
 **P3 · feature**
 
-An agent either writes files on disk or proposes a change for the user to accept, and both need one review: a diff
-per file between the text the user last had and the new text, shown inline in the editor (removed lines as a
-read-only block, added lines highlighted), with keep and undo per hunk and per file, and an undo of everything the
-change touched. Add an engine-free change set (per file: the base text, the proposed text, and the hunks that
-`LineDiffer` and `TextIncrementalEditCalculator` compute), a presenter per binding that renders it on an open editor,
-and a path that applies or reverts a hunk through the view coordinator in one undo step. An external write to an
-open document with no unsaved changes becomes a reviewable change against the text before the reload; a document
-with unsaved changes keeps the existing conflict path.
+An agent either writes files on disk or proposes a change for the user to accept, and both need one review. The review
+is a diff per file between the text the user last had and the new text, shown inline in the editor with removed lines
+as a read-only block and added lines highlighted. It offers keep and undo per hunk and per file, and an undo of
+everything the change touched.
 
-Done when a test keeps one hunk and undoes another in a change set over two files, a revert of the whole set
-restores both files byte for byte, an external write to an open saved document shows as a reviewable change, and a
-live drive of both sample heads reviews a change.
+Add three parts:
+
+- An engine-free change set (per file: the base text, the proposed text, and the hunks that `LineDiffer` and
+  `TextIncrementalEditCalculator` compute).
+- A presenter per binding that renders the change set on an open editor.
+- A path that applies or reverts a hunk through the view coordinator in one undo step.
+
+An external write to an open document with no unsaved changes becomes a reviewable change against the text before the
+reload; a document with unsaved changes keeps the existing conflict path.
+
+Done when a test keeps one hunk and undoes another in a change set over two files and a revert of the whole set
+restores both files byte for byte. It is also done when an external write to an open saved document shows as a
+reviewable change and a live drive of both sample heads reviews a change.
 
 ### AGENT-3 - Code editor commands for the agent bridge
 **P3 · feature**
@@ -1810,7 +1849,9 @@ fire in both bindings, and the sample shows a scripted transcript.
 Generate Lua bindings for the commands of a catalog, and offer a `run_script` tool so an agent can batch edits in one
 call. It changes no command: a script runs each command through the runner. Tomb Editor has no Lua runtime in any
 project file today, so the tool lives in a separate package and not in `Nickelony.Toolkit.Commands.Mcp`, which takes
-no Lua dependency and no flag for it. The package plugs into an extra-tool seam of `CommandMcpServerOptions`: an
+no Lua dependency and no flag for it.
+
+The package plugs into an extra-tool seam of `CommandMcpServerOptions`: an
 init-only list of tools that a host adds to the bridge, each with its definition and its handler. The seam is
 generic, so any other extra tool uses it too.
 
@@ -1892,7 +1933,9 @@ answer.
 A run that sends a member the arguments record lacks ends as `InvalidArguments` with the wording of the serializer.
 That text names the .NET type of the host, such as `TombEditor.Features.LevelBuilding.ListItemsArguments`, and
 says nothing of the members the command takes. An agent that guesses a name, as `name` for `filter`, cannot fix
-the call from it, and one of them gave up instead of describing the command. Rewrite the message for an unknown
+the call from it, and one of them gave up instead of describing the command.
+
+Rewrite the message for an unknown
 member so that it says the command has no such argument and lists the names it takes (read from its `ParameterSchema`), and
 leave the type out. `docs/CommandsGuide.md` states that the runner's message after the field name is the wording of the
 serializer, so the rewrite is the text of the bridge answer, whose first word of an error stays, and the `Message` of

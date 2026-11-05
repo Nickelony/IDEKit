@@ -39,21 +39,24 @@ foreach (MatchRange range in match.LabelRanges)                  // F, m, t and 
 - **Whitespace splits the query into pieces that must all match.** The scores add and the matched ranges merge. A
   piece in double quotes must match as one contiguous run, the characters `*`, `…` and `"` are dropped, and `/` and
   `\` are equal.
-- **The label is the primary text and the description is the secondary text.** In `FuzzyMatchMode.Text` the
-  description joins the label directly when the label alone does not match. In `FuzzyMatchMode.Path` the label is a
-  file name and the description is its folder, and a query without a separator prefers the file name.
+- **The label is the primary text and the description is the secondary text.**
+  - In `FuzzyMatchMode.Text` the description joins the label directly when the label alone does not match.
+  - In `FuzzyMatchMode.Path` the label is a file name and the description is its folder, and a query without a
+    separator prefers the file name.
 - **A candidate that lacks the query in order is rejected in one pass.** The matrix of a pair is built only for a
-  candidate that holds the query as a subsequence, and a pair whose lengths multiply past a bound never matches.
-  The bound is stated on the remarks of `FuzzyMatcher`, and a candidate of ordinary length stays far below it.
+  candidate that holds the query as a subsequence.
+- **A pair whose lengths multiply past a bound never matches.** The bound is stated on the remarks of `FuzzyMatcher`,
+  and a candidate of ordinary length stays far below it.
 
 ## What a score rewards
 
-A match scores a point per matched character and earns a bonus for a character at the start of the candidate, a
+A match scores a point per matched character. It earns a bonus for a character at the start of the candidate, a
 character at a word start (after a space or one of `/ \ _ - . ' " :`), an upper-case letter that begins a run, a
-character that continues a run, and a character whose case equals the query's, so `uie` finds `IUiDispatcher` and
-`xhr` finds `XMLHttpRequest`. A label that starts with the query outranks any other label match, a label match
-outranks a match that needs the description, and in `FuzzyMatchMode.Path` a query equal to the whole path scores
-highest.
+character that continues a run, and a character whose case equals the query's. So `uie` finds `IUiDispatcher` and
+`xhr` finds `XMLHttpRequest`.
+
+A label that starts with the query outranks any other label match, a label match outranks a match that needs the
+description, and in `FuzzyMatchMode.Path` a query equal to the whole path scores highest.
 
 The scores follow the fuzzy scorer of VS Code, so a host that lists files or symbols ranks them the way that
 editor does. The remarks of `FuzzyMatcher` name the differences: how a description joins the label, the trailing
@@ -90,10 +93,12 @@ MatchRange where = best.Range;                                   // offset 0, le
   query each cost 1.
 - **Where the occurrence starts matters.** A start at the beginning of the text or right after a whitespace
   character is free, and a start inside a word costs 1, so `map` in `level map` is at distance 0 and `ap` is at
-  distance 1. The text after the occurrence is free, so `lev` in `level map` is at distance 0.
+  distance 1.
+- **The text after the occurrence is free.** `lev` in `level map` is at distance 0.
 - **The best occurrence always exists.** `Find` never reports "no match": a query with nothing in common with the
-  text is at a distance of about its length, so the host compares the distance with its threshold. An empty query
-  is at distance 0, and an empty text is at the length of the query, both with an empty range at offset 0.
+  text is at a distance of about its length, so the host compares the distance with its threshold.
+- **An empty query or an empty text has a fixed result.** An empty query is at distance 0, and an empty text is at
+  the length of the query, both with an empty range at offset 0.
 - **A range can be empty.** It is empty at offset 0 for a query whose best occurrence costs its whole length as
   well, so a host that highlights the range paints nothing for it. `default(ApproximateMatch)` is the result for
   an empty query, so it is not a "no match" value.
@@ -104,9 +109,10 @@ MatchRange where = best.Range;                                   // offset 0, le
   with its first character deleted.
 - **The case choice is the host's.** `Find` takes `StringComparison.Ordinal` or
   `StringComparison.OrdinalIgnoreCase` and throws for a culture-sensitive value, so the result never depends on
-  the culture of the thread. Both compare one UTF-16 unit at a time, and `OrdinalIgnoreCase` agrees with
-  `string.Equals` for every pair of units that are not surrogates. A character outside the Basic Multilingual
-  Plane, such as a Deseret letter, matches only in its exact case.
+  the culture of the thread.
+  - Both compare one UTF-16 unit at a time, and `OrdinalIgnoreCase` agrees with `string.Equals` for every pair of
+    units that are not surrogates.
+  - A character outside the Basic Multilingual Plane, such as a Deseret letter, matches only in its exact case.
 - **A range counts UTF-16 units.** It can end between the halves of a surrogate pair.
 - **The search is quadratic in time and linear in the query in memory.** It allocates nothing for a query of
   ordinary length, and a host that searches a very long text with a very long query pays the product of the two

@@ -23,9 +23,6 @@ public readonly record struct CommentSyntax
 	/// </summary>
 	public StringLiteralStyles StringStyle { get; }
 
-	/// <param name="lineCommentDelimiter">The line-comment delimiter, or <see langword="null"/> for none.</param>
-	/// <param name="blockComments">The block-comment delimiters, or <see langword="null"/> for none.</param>
-	/// <param name="stringStyle">The string-literal styles to recognize while scanning.</param>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="blockComments"/> is an uninitialized pair whose delimiters are <see langword="null"/> (for example the result
 	/// of <c>default(BlockCommentSyntax)</c>).

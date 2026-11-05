@@ -30,19 +30,13 @@ namespace Nickelony.Toolkit.QuickPick.Wpf;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The window opens when the controller's session opens and closes when it ends. Typing sets the text of the controller, and the keys
-/// act on it: Up and Down move the active row, Page Up and Page Down move it by <see cref="QuickPickTheme.MaxVisibleRows"/> rows without wrapping,
-/// Enter accepts the active item, and Esc ends the session. A click on a row accepts its item. The session also ends when the window loses
-/// the keyboard focus, when the window of the host deactivates, and when the toolkit closes the popup, and the focus returns to the element that held
-/// it before the window opened.
+/// The window opens when the controller's session opens and closes when it ends. Typing sets the text of the controller.
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#the-window">guide</see> describes the keys,
+/// the click on a row and the end of the session.
 /// </para>
 /// <para>
 /// Disposing the presenter closes its window and detaches it from the controller; it does not end the controller's session.
 /// The presenter must be created and used on the thread of its host element.
-/// </para>
-/// <para>
-/// The accessible name of the input is the placeholder of the active mode, and the accessible name of a row is its label, description and trailing
-/// text separated by commas.
 /// </para>
 /// </remarks>
 public sealed class QuickPickPresenter : IDisposable

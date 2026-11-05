@@ -72,8 +72,6 @@ public readonly record struct TextRange
 	public bool Intersects(TextRange other) => Offset <= other.EndOffset && other.Offset <= EndOffset;
 
 	/// <summary>Normalizes a range into a non-empty range within a text of the supplied length.</summary>
-	/// <param name="range">The range to normalize.</param>
-	/// <param name="textLength">The length of the text the range refers to.</param>
 	/// <returns>The normalized range, or <see langword="null"/> when the text is empty.</returns>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="textLength"/> is negative.</exception>
 	/// <remarks>

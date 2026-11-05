@@ -26,8 +26,8 @@ namespace Nickelony.CodeKit.Markdown.Wpf;
 /// </returns>
 /// <remarks>
 /// <para>
-/// The callback owns any state or resources it installs. When custom highlighting holds disposable
-/// state (for example a TextMate model with a tokenizer thread), attach its cleanup to the editor's lifecycle, such as the editor's unloaded event;
+/// The callback owns any state or resources it installs. When custom highlighting holds disposable state,
+/// such as a TextMate model with a tokenizer thread, attach its cleanup to the editor's lifecycle, such as the editor's unloaded event;
 /// the renderer never disposes host-installed state. A claimed block is not checked again, so an unresolved-language diagnostic is not logged for it.
 /// </para>
 /// <para>

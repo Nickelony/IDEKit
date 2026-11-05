@@ -28,7 +28,7 @@ namespace Nickelony.Toolkit.QuickPick.Wpf;
 /// <remarks>
 /// <para>
 /// The brushes color the frame, the text and the active row. The description, the trailing text and a separator are drawn at reduced opacity
-/// of the text color, so they follow the foreground of the row and stay readable on the active background.
+/// of the text color, so they stay readable on the active background.
 /// </para>
 /// <para>
 /// Every value validates itself when it is assigned, so a <see langword="null"/> brush or a negative measure is rejected

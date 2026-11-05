@@ -7,11 +7,13 @@ namespace Nickelony.Toolkit.Subprocess;
 /// <summary>Describes an external process to launch.</summary>
 /// <remarks>
 /// <para>
-/// The record is immutable: <see cref="ArgumentList"/> and <see cref="EnvironmentVariables"/> are copied from the caller's
-/// collections when the request is constructed, and a <see langword="null"/> collection is treated as empty. Equality compares the properties,
-/// including the copied collections: argument lists compare by sequence and environment variables compare as a dictionary,
-/// so insertion order does not matter. The output encodings compare by their code page and decoder fallback rather than by instance identity,
-/// because only their decoding behavior affects the captured text.
+/// The record is immutable: <see cref="ArgumentList"/> and <see cref="EnvironmentVariables"/> are copied from the caller's collections
+/// when the request is constructed, and a <see langword="null"/> collection is treated as empty.
+/// </para>
+/// <para>
+/// Equality compares the properties, including the copied collections: argument lists compare by sequence and environment
+/// variables compare as a dictionary, so insertion order does not matter. The output encodings compare by their code page and decoder fallback
+/// rather than by instance identity, because only their decoding behavior affects the captured text.
 /// </para>
 /// <para>
 /// The record validates the constraints of a single property as it is set; the runner validates combinations of properties
@@ -337,10 +339,11 @@ public sealed record ProcessRunResult
 
 	/// <summary>The captured standard output, or <see langword="null"/> when the output is unavailable.</summary>
 	/// <remarks>
-	/// The output is unavailable when standard output was not redirected, when the exit could not be observed, when a descendant kept the redirected
-	/// pipe open beyond the output-drain grace period, or when its capture failed (for example, the pipe failed while it was read or the configured
-	/// encoding rejected a captured byte sequence). The text holds at most <see cref="ProcessRunnerOptions.MaxCapturedCharactersPerStream"/>
-	/// characters unless the bound is removed; <see cref="StandardOutputTruncated"/> reports whether output beyond the bound was discarded.
+	/// The output is unavailable when standard output was not redirected, when the exit
+	/// could not be observed, or when a descendant kept the redirected pipe open beyond the output-drain grace period. It is also unavailable
+	/// when its capture failed, for example because the pipe failed while it was read or the configured encoding rejected a captured byte sequence.
+	/// The text holds at most <see cref="ProcessRunnerOptions.MaxCapturedCharactersPerStream"/> characters unless the bound is removed,
+	/// and <see cref="StandardOutputTruncated"/> reports whether output beyond the bound was discarded.
 	/// </remarks>
 	public string? StandardOutput { get; init; }
 
@@ -354,11 +357,8 @@ public sealed record ProcessRunResult
 
 	/// <summary>The captured standard error, or <see langword="null"/> when the error output is unavailable.</summary>
 	/// <remarks>
-	/// The error output is unavailable when standard error
-	/// was not redirected, when the exit could not be observed, when a descendant kept the redirected pipe open beyond the output-drain grace period,
-	/// or when its capture failed (for example, the pipe failed while it was read or the configured encoding rejected a captured byte sequence).
-	/// The text holds at most <see cref="ProcessRunnerOptions.MaxCapturedCharactersPerStream"/> characters unless the bound is removed;
-	/// <see cref="StandardErrorTruncated"/> reports whether output beyond the bound was discarded.
+	/// The error output is unavailable under the conditions listed for <see cref="StandardOutput"/>, with standard error in place of standard output.
+	/// The bound on the text is the same, and <see cref="StandardErrorTruncated"/> reports whether output beyond it was discarded.
 	/// </remarks>
 	public string? StandardError { get; init; }
 

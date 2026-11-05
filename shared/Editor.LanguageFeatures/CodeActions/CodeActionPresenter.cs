@@ -38,7 +38,6 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 /// <para>
 /// A menu presents the action set that was published when it opened. When the controller replaces or clears that set, the presenter closes the menu,
 /// so its items always belong to the current set; a menu that a <see cref="CodeActionController.Changed"/> handler reopened with the new set stays.
-/// The menu takes keyboard focus while it is open and gives it back to the element that had it, so opening it from the margin never moves the caret.
 /// </para>
 /// </remarks>
 public sealed class CodeActionPresenter : IDisposable
@@ -167,11 +166,10 @@ public sealed class CodeActionPresenter : IDisposable
 	/// </returns>
 	/// <exception cref="InvalidOperationException">The caller is not on the text area's thread.</exception>
 	/// <remarks>
-	/// This is the anchoring entry point for a host-owned indicator. A host that draws its own code-action indicator, or handles its own trigger
-	/// gesture with a known anchor, opens the library menu at its own click position instead of the caret. It does so by passing
-	/// the line the indicator belongs to and a position in the text area's coordinate space. The menu itself stays library-owned. Its chrome and item
-	/// styling are customized through <see cref="CodeActionMenuHooks"/>, while its anchoring, focus handling, and lifetime stay with the presenter
-	/// so the presentation state remains consistent.
+	/// This is the entry point for a host-owned indicator or trigger gesture: the host opens the menu at its own click position instead of the caret
+	/// by passing the line the indicator belongs to and a position in the text area's coordinate space. The menu stays library-owned.
+	/// A host customizes its chrome and item styling through <see cref="CodeActionMenuHooks"/>, while its anchoring, focus handling and lifetime stay
+	/// with the presenter so the presentation state remains consistent.
 	/// </remarks>
 	public bool TryOpenMenu(int lineNumber, Point anchor)
 	{

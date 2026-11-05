@@ -9,9 +9,8 @@ per-feature notes that do not belong on a signature.
 ## Text and position conventions
 
 - All request contracts are asynchronous and take immutable snapshots: a provider method takes a request record and a
-  cancellation token, and the record carries the document identifier and the document snapshot text of a
-  document request, and the feature-specific context (an offset, a symbol name, a symbol filter, or a workspace
-  query).
+  cancellation token. The record carries the document identifier and snapshot text of a document request, and the
+  feature-specific context (an offset, a symbol name, a symbol filter, or a workspace query).
 - Providers must be safe to call from any thread and hold no document state.
 - Every request record except `WorkspaceSymbolRequest`, which names no document, carries a required
   `DocumentId`, and a blank identifier throws `ArgumentException`. A language-server provider maps it to the
@@ -77,9 +76,10 @@ per-feature notes that do not belong on a signature.
 
 ## Completion model
 
-- The completion types sit in two packages: `LanguageFeatures.Completion` holds the item, request and provider
-  contracts, and `LanguageFeatures.Controllers.Completion` holds the controller, the session kernel with its filters, the
-  options and the presentation state, with `Commit` for the commit policy and planner, and `Snippets` for the
+- The completion types sit in two packages. `LanguageFeatures.Completion` holds the item, request and provider
+  contracts, and `LanguageFeatures.Controllers.Completion` holds the controller, the session kernel with its filters,
+  the options and the presentation state.
+- In `LanguageFeatures.Controllers.Completion`, `Commit` holds the commit policy and planner, and `Snippets` holds the
   snippet expander, its model and the snippet planner.
 - Completion items carry the protocol ordering data (`SortText`, `IsPreselected`, `Priority`), and a
   snippet-format item keeps its insertion or edit text verbatim with raw tabstop syntax, which
@@ -158,7 +158,8 @@ A host runs the completion calls in this order:
    Skip this step when the callback already returned a merged item, as the language-server providers do.
 4. The commit path uses `TextEdit?.NewText` when it is non-null, and `InsertText` otherwise (the label when
    `InsertText` is unset). It uses the edit's range while that range still fits the current document, and
-   `CompletionCommitPlanner` extends a range that ends before the caret up to the caret, never past the live completion segment's end.
+   `CompletionCommitPlanner` extends a range that ends before the caret up to the caret, never past the live
+   completion segment's end.
 
 Steps 2 and 3 run on an item whose provider attached a resolve callback. The callback below answers with the
 detail that the list left out, and the merge adopts it:
@@ -184,13 +185,14 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 
 - A host that supersedes in-flight pipeline runs admits them on a `LatestRequestGate` of `Nickelony.Toolkit.AsyncCoordination`.
 - Item stamps (`RequestDocumentVersion`, a `long`, and `RequestGeneration`) are a carrier that the host owns: the
-  library never stamps or reads them. A host sets them so an item that outlives the pipeline, such as an entry
-  of an open completion session resolved asynchronously, stays attributable to the document state it was
-  produced for. `WithRequestContext` sets the stamps again on a copy, and `WithoutTextEdit` drops a resolved
-  edit payload.
+  library never stamps or reads them.
+- A host sets the stamps so an item that outlives the pipeline, such as an entry of an open completion session
+  resolved asynchronously, stays attributable to the document state it was produced for.
+- `WithRequestContext` sets the stamps again on a copy, and `WithoutTextEdit` drops a resolved edit payload.
 - A host that rebases an open item onto a newer document version applies both, so the commit uses the plain
-  insertion text instead of an edit range captured against older text. `AdditionalTextEdits` stay on the item with
-  their ranges of the older text, so the host drops such an item instead of committing it.
+  insertion text instead of an edit range captured against older text.
+- `AdditionalTextEdits` stay on a rebased item with their ranges of the older text, so the host drops such an item
+  instead of committing it.
 
 ## Payload conventions
 
@@ -247,9 +249,9 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
 - The controller of the editor tier calls the resolver and the command runner only for the action the user chose,
   as the [editor language-features guide](EditorLanguageFeaturesGuide.md#code-actions) says.
 - A resolver returns the action unchanged when the document text differs from the text it was offered for, whether
-  the document changed before the call or while the provider computed the edit. The language-server provider also
-  returns it unchanged when the server restarted since it offered the action, because the opaque data of an action
-  means something to one server on one connection.
+  the document changed before the call or while the provider computed the edit.
+- The language-server provider also returns the action unchanged when the server restarted since it offered the
+  action, because the opaque data of an action means something to one server on one connection.
 - The language-server provider sends a command once, without a request timeout and without a retry across a
   connection boundary, because a second send could repeat the command's change.
 - `CodeActionRequest.Diagnostics` names the diagnostics the host reports for the range, and `Only` filters the
@@ -309,10 +311,12 @@ The merged item carries no resolve callback, so a second `ResolveAsync` returns 
   rule, so a host ranks symbols that the provider already chose and hides none of them.
 - `WorkspaceSymbolMerger` is an `IWorkspaceSymbolProvider` over a list of providers, for a host that searches the
   workspaces of several languages. It asks them in parallel with one token and lists the symbols of the first provider
-  first. It lists a symbol that two providers give alike (the same document, kind, container, name and start) once, and
-  a provider that throws costs only its own symbols. `MergeAsync` answers with the provider of each symbol, so the host
-  resolves a symbol with the provider that listed it, and with the failures, which `GetWorkspaceSymbolsAsync` hands to
-  the `reportFault` callback instead.
+  first.
+- The merger lists a symbol that two providers give alike (the same document, kind, container, name and start) once,
+  and a provider that throws costs only its own symbols.
+- `WorkspaceSymbolMerger.MergeAsync` answers with the provider of each symbol, so the host resolves a symbol with the
+  provider that listed it, and with the failures, which `GetWorkspaceSymbolsAsync` hands to the `reportFault`
+  callback instead.
 - A `WorkspaceSymbol` is flat. It names the symbol that contains it in `ContainerName` and carries no children, and
   it classifies itself with `DocumentSymbolKind`, the one symbol vocabulary of the library.
 - `WorkspaceSymbolLocation.Range` is `null` while the provider has not computed it, as when a language server lists

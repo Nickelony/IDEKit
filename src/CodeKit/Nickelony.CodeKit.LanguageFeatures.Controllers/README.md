@@ -2,8 +2,7 @@
 
 **The editor-side behavior of the language features**, independent of any editor engine: the controllers that drive
 hover, signature help, completion, code actions and diagnostics for one editor, and the engine-free machinery the
-controllers drive, such as the completion session kernel and commit planner, the snippet expander and planner, and the
-definition resolvers.
+controllers drive, such as the completion session kernel, the snippet expander and the definition resolvers.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.CodeKit.LanguageFeatures.Controllers.svg)](https://www.nuget.org/packages/Nickelony.CodeKit.LanguageFeatures.Controllers)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
@@ -65,7 +64,7 @@ else if (directive.AllItemsFilteredOut)
 - **The controller owns the triggers, the debounce and the rule that the newest request wins.** An editor binding
   creates it with its `CompletionControllerFactory.Create`.
 - **The editor modes of the quick pick live here.** `GoToLineQuickPickProvider` (`:`) and `OpenEditorsQuickPickProvider`
-  (`edt `) move the caret and list the tabs of an editor, and `DocumentSymbolQuickPickProvider` (`@` and `@:`) and
+  (`edt `) move the caret and list the open tabs, and `DocumentSymbolQuickPickProvider` (`@`, `@:`) and
   `WorkspaceSymbolQuickPickProvider` (`#`) drive `IDocumentSymbolProvider` and `IWorkspaceSymbolProvider`. All four
   implement the provider contract of `Nickelony.Toolkit.QuickPick`; the [quick pick
   guide](https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#quick-open-open-editors-and-go-to-line)

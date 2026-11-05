@@ -36,7 +36,6 @@ internal sealed class OperationReentrancyGate
 	/// <summary>
 	/// Runs one action with the flow-local active-operation context detached, so work the action starts is not treated as nested scheduler work.
 	/// </summary>
-	/// <param name="action">The action that synchronously starts the detached work.</param>
 	/// <remarks>
 	/// Only the synchronous start of <paramref name="action"/> runs inside the detached scope (that is where an async state machine or a queued
 	/// <see cref="Task.Run(Action)"/> captures its context), so work the action starts observes no active-operation scope. The originating delegate

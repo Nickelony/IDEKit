@@ -12,36 +12,32 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Results from invalidated requests are ignored,
-/// so a superseded request cannot replace newer state; a completed request without a result dismisses the presentation instead of leaving
-/// stale content visible. <include file="../../../../shared/docs/ThreadAffinity.xml" path="doc/members/member[@name='ThreadAffinity.Remarks']/*"/>
+/// Results from invalidated requests are ignored, so a superseded request cannot replace newer state; a completed request without a result
+/// dismisses the presentation instead of leaving stale content visible.
+/// <include file="../../../../shared/docs/ThreadAffinity.xml" path="doc/members/member[@name='ThreadAffinity.Remarks']/*"/>
 /// </para>
 /// <para>
-/// The controller reads the caret through the delegate it was given, and its debounce timer and provider
-/// continuations run on, or are marshaled back to, the dispatcher it was given. The dispatched publication step checks once more that its request
-/// is still current, so a result that a newer request, a dismissal, an invalidation, a cancellation, or the disposal made stale never shows,
-/// whichever thread its continuation ran on.
+/// The debounce timer and the provider continuations run on, or are marshaled back to, the dispatcher the controller was given. The dispatched
+/// publication step checks once more that its request is still current, so a result that a newer request, a dismissal, an invalidation, a
+/// cancellation, or the disposal made stale never shows, whichever thread its continuation ran on.
 /// </para>
 /// <para>
-/// While the controller is live, the interactive members verify that the caller is on the dispatcher
-/// and throw <see cref="InvalidOperationException"/> otherwise. <see cref="CancelScheduledRequest"/> and <see cref="CancelInFlightRequest"/> skip
-/// that check.
+/// While the controller is live, the interactive members verify that the caller is on the dispatcher and throw
+/// <see cref="InvalidOperationException"/> otherwise. <see cref="CancelScheduledRequest"/> and <see cref="CancelInFlightRequest"/> skip that check.
 /// </para>
 /// <para>
-/// Requests carry a <see cref="SignatureHelpContext"/>: a request from <see cref="RequestAsync"/> carries the caller's trigger kind and character,
-/// a request from <see cref="ScheduleRequest"/> carries the trigger kind it was scheduled with (a content change by default), and a request issued
-/// while signature help is visible is marked as a retrigger with the visible payload attached, so the provider can keep the selected overload stable.
-/// The host builds the provider request from the offset and the context.
+/// Each request carries a <see cref="SignatureHelpContext"/>: <see cref="RequestAsync"/> passes the caller's trigger kind and character, and
+/// <see cref="ScheduleRequest"/> the trigger kind it was scheduled with, a content change by default. A request issued while signature help is
+/// visible is marked as a retrigger with the visible payload attached, so the provider can keep the selected overload stable.
 /// </para>
 /// <para>
 /// Requests follow the latest-wins rule of the shared <see cref="LatestRequestGate"/>: starting a request cancels the previous request's token
-/// so a cooperative provider can stop early and discards the superseded result even when the provider ignores the token, and an immediate request
-/// supersedes a scheduled request. A superseded request therefore never delays the newest one.
+/// and discards its result, and an immediate request supersedes a scheduled one.
 /// </para>
 /// <para>
-/// Host callbacks should not throw: failures inside the request, show, and dismiss callbacks, and in the caret read of a debounced request,
-/// are contained and logged so they cannot escape timer or dispatcher callbacks. The dismiss callback is invoked on every dismissal,
-/// including <see cref="Dispose"/> and dismissals with nothing visible, so implementations must be idempotent.
+/// Host callbacks should not throw: failures inside the request, show, and dismiss callbacks, and in the caret read of a debounced request, are
+/// contained and logged so they cannot escape timer or dispatcher callbacks. The dismiss callback is invoked on every dismissal, including
+/// <see cref="Dispose"/> and dismissals with nothing visible, so implementations must be idempotent.
 /// </para>
 /// </remarks>
 public sealed partial class SignatureHelpController : IDisposable
@@ -160,15 +156,11 @@ public sealed partial class SignatureHelpController : IDisposable
 	/// <param name="triggerCharacter">
 	/// The trigger character for <see cref="SignatureHelpTriggerKind.TriggerCharacter"/>, or <see langword="null"/> otherwise.
 	/// </param>
-	/// <param name="cancellationToken">
-	/// A token that can cancel the request; cancellation is observed at the shared request gate's checkpoints, like the controller's own supersession
-	/// and dismissal.
-	/// </param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
-	/// A task that completes after the request finished, was superseded, or was canceled, and reports <see langword="true"/>
-	/// when the request published a signature help presentation and <see langword="false"/> when it was superseded, canceled,
-	/// dismissed (a provider result of <see langword="null"/>), failed, or produced no popup. The controller contains provider failures,
-	/// so the returned task does not fault; a failure is logged instead.
+	/// A task that reports <see langword="true"/> when the request published a signature help presentation and <see langword="false"/>
+	/// when it was superseded, canceled, dismissed (a provider result of <see langword="null"/>), failed, or produced no popup.
+	/// The task does not fault, because the controller contains and logs provider failures.
 	/// </returns>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="offset"/> is negative.</exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
@@ -226,9 +218,7 @@ public sealed partial class SignatureHelpController : IDisposable
 		UpdatePresentationState();
 	}
 
-	/// <summary>
-	/// Evaluates a character that was typed into the editor after its input applied, and schedules a request when the provider names it.
-	/// </summary>
+	/// <summary>Evaluates a typed character after its input applied, and schedules a request when the provider names it.</summary>
 	/// <param name="typed">The typed character.</param>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
@@ -340,13 +330,10 @@ public sealed partial class SignatureHelpController : IDisposable
 		return TryShowSignatureHelp(currentSignatureHelp.WithActiveSignature(targetIndex), _signatureHelpOffset);
 	}
 
-	// A debounce callback that starts the scheduled request. The caret is read now rather than at scheduling
-	// time, so a caret that moved during the debounce is requested at its current position (an LSP request
-	// carries the position at request time). An editor that lost its document cancels the request, like the
-	// no-caret case at scheduling time. The caret delegate is host code running inside a timer callback, so a
-	// failure is contained and counts as no caret, and a disposal that a tick raced with ends the callback
-	// before it reads the host. The request contains its own failures and reports its state changes, so the
-	// task needs no observer.
+	// A debounce callback that starts the scheduled request. The caret is read now rather than at scheduling time, so a caret that
+	// moved during the debounce is requested at its current position. An editor that lost its document cancels the request. The caret
+	// delegate is host code running inside a timer callback, so a failure is contained and counts as no caret, and a disposal that a
+	// tick raced with ends the callback before it reads the host. The request contains its own failures, so its task needs no observer.
 	private void RunScheduledRequest(SignatureHelpTriggerKind triggerKind, string? triggerCharacter)
 	{
 		if (_lifetime.IsDisposed)

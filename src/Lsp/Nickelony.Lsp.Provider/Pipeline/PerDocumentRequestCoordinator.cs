@@ -11,15 +11,15 @@ namespace Nickelony.Lsp.Provider;
 /// no unbounded burst and no round trip waits behind another one. Each fan-out call creates its own concurrency bound.
 /// </para>
 /// <para>
-/// A request that fails keeps the feature's cached payload: the last known result is a better fallback than clearing the document
-/// until the next success. The owner's disposal closes the coordinator through <see cref="CancelAll"/>, which cancels every request without waiting
-/// for it and rejects later ones.
+/// A request that fails keeps the feature's cached payload: the last known result is a better fallback
+/// than clearing the document until the next success. <see cref="BackgroundFailurePolicy"/> classifies the failure against the owner's disposal,
+/// which closes the coordinator through <see cref="CancelAll"/>; that call cancels every request without waiting for it and rejects later ones.
 /// </para>
 /// <para>
-/// A request that ends without settling its document, because the server rejected it (a server cancels a pending request with <c>ContentModified</c>
-/// when any workspace file changes), answered nothing, or timed out, runs again after a short wait while the document keeps the version
-/// it was requested for, once for each wait in <see cref="RetryDelays"/>. Without the retry, nothing would ask again until the document changes,
-/// and the cached payload would keep describing older text.
+/// A request that ends without settling its document runs again after a short wait while the document keeps the version
+/// it was requested for, once for each wait in <see cref="RetryDelays"/>. The request ends this way when the server rejected it (a server cancels
+/// a pending request with <c>ContentModified</c> when any workspace file changes), answered nothing, or timed out. Without the retry,
+/// nothing would ask again until the document changes, and the cached payload would keep describing older text.
 /// </para>
 /// </remarks>
 internal sealed class PerDocumentRequestCoordinator
@@ -53,16 +53,6 @@ internal sealed class PerDocumentRequestCoordinator
 
 	private readonly ILogger _logger;
 
-	/// <param name="documents">The tracker whose open documents the fan-out reads and whose tracked state it rechecks before each request.</param>
-	/// <param name="disposal">
-	/// The disposal of the owning provider, which <see cref="BackgroundFailurePolicy"/> consults to classify a failure.
-	/// </param>
-	/// <param name="maxConcurrentRequests">The number of per-document requests that run at once in one fan-out.</param>
-	/// <param name="requestKind">The request kind named in failure logs, for example <c>diagnostics</c>.</param>
-	/// <param name="cachedNoun">The cached payload named in failure logs, for example <c>diagnostics</c>.</param>
-	/// <param name="providerDisplayName">The provider display name used in failure logs.</param>
-	/// <param name="options">The provider options whose path comparison decides which paths share a request key.</param>
-	/// <param name="logger">The logger that records a failed request.</param>
 	internal PerDocumentRequestCoordinator(
 		MirroredDocumentTracker documents,
 		ProviderLifetime disposal,
@@ -108,16 +98,12 @@ internal sealed class PerDocumentRequestCoordinator
 	}
 
 	/// <summary>Runs one document's request, superseding the previous request for the same path.</summary>
-	/// <param name="document">The tracked document snapshot the request is for.</param>
-	/// <param name="requestAsync">
-	/// Sends the request and applies its result, observing the token that supersession and disposal cancel, and reports whether the request
-	/// settled the document: <see langword="false"/> when it ended without a result to apply, so the request runs again.
-	/// </param>
-	/// <param name="cancellationToken">The caller's token; its cancellation propagates, and any other cancellation ends the request quietly.</param>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
 	/// <remarks>
-	/// A newer request, a closed document and disposal cancel a request without the caller's token, and the request then returns quietly.
-	/// Any other failure is logged and leaves the cached payload in place.
+	/// The <paramref name="requestAsync"/> delegate sends the request and applies its result, observing the token
+	/// that supersession and disposal cancel. It returns <see langword="false"/> when the request ended without a result to apply,
+	/// so the request runs again. A newer request, a closed document and disposal cancel a request without the caller's token, and the request
+	/// then returns quietly. Any other failure is logged and leaves the cached payload in place.
 	/// </remarks>
 	internal async Task RunAsync(
 		MirroredDocumentSnapshot document,
@@ -188,8 +174,6 @@ internal sealed class PerDocumentRequestCoordinator
 	}
 
 	/// <summary>Logs a failed request round trip at the level that <see cref="BackgroundFailurePolicy"/> gives it.</summary>
-	/// <param name="exception">The failure to log.</param>
-	/// <param name="filePath">The document path the request targeted.</param>
 	/// <remarks>
 	/// Caller-owned cancellation and provider-owned cancellation are classified before this method runs.
 	/// <see cref="RequestRunner"/> turns a connection failure, a server rejection, a timeout and an unprocessable response into its fallback value,

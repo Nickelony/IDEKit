@@ -31,8 +31,6 @@ public static class CommentOperations
 	public static CommentSpanEnumerator EnumerateComments(ReadOnlySpan<char> text, CommentSyntax syntax) => new(text, syntax);
 
 	/// <summary>Returns the code range before the first comment.</summary>
-	/// <param name="text">The text to evaluate. May contain multiple lines.</param>
-	/// <param name="syntax">The comment syntax of the language.</param>
 	/// <remarks>
 	/// The range ends before the first comment and never extends past it, so code after a later comment is outside the range. For a line comment
 	/// the comment's absorbed preceding whitespace and terminator are excluded (see <see cref="CommentSpan"/>); for a block comment the range ends
@@ -61,11 +59,9 @@ public static class CommentOperations
 	}
 
 	/// <summary>Finds the end of the code portion of the text, ignoring trailing whitespace.</summary>
-	/// <param name="text">The text to evaluate. Typically a single line.</param>
-	/// <param name="syntax">The comment syntax of the language.</param>
 	/// <returns>The zero-based offset one past the last non-whitespace code character, or <c>0</c> when the text contains no code.</returns>
 	/// <remarks>
-	/// The result is the offset one past the last non-whitespace code character. Comment text and string content are skipped, while the closing
+	/// Comment text and string content are skipped, while the closing
 	/// quote of a double-quoted, single-quoted, backtick, or verbatim string counts as code, so a string that ends the line keeps its end visible
 	/// to continuation-marker detection (<see cref="ContinuationMarkerProbe"/>). Raw (triple-quoted) and long-bracket strings are skipped in full,
 	/// including their closing delimiters.
@@ -85,10 +81,8 @@ public static class CommentOperations
 	}
 
 	/// <summary>Whether the supplied line is blank or, after its leading indentation, starts with the line-comment delimiter of the syntax.</summary>
-	/// <param name="lineText">The line text to inspect, or <see langword="null"/>, which is treated as blank.</param>
-	/// <param name="syntax">The comment syntax of the language.</param>
 	/// <remarks>
-	/// Block comments are not recognized, so a line that holds
+	/// A <see langword="null"/> line is blank. Block comments are not recognized, so a line that holds
 	/// only a block comment is neither blank nor a line comment. The blank test and the leading scan use the same space/tab indentation rule
 	/// the transforms apply (<see cref="LineTextOperations.GetLeadingWhitespaceLength(string)"/>), so a line whose only whitespace is a non-space,
 	/// non-tab character is neither blank nor a comment, and every line counted as commented can be uncommented.

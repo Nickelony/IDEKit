@@ -7,7 +7,8 @@ namespace Nickelony.Lsp.Protocol;
 /// <summary>Provides the shared logger plumbing and tolerant element reading for the payload converters.</summary>
 /// <typeparam name="T">The payload type the converter reads and writes.</typeparam>
 /// <remarks>
-/// Only reading is tolerant; each derived converter owns its own writing contract.
+/// Only reading is tolerant; each derived converter owns its own writing contract. A JSON <see langword="null"/> response deserializes
+/// to a <see langword="null"/> response without invoking the converter.
 /// </remarks>
 internal abstract class TolerantPayloadJsonConverter<T> : JsonConverter<T>
 {

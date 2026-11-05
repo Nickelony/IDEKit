@@ -24,12 +24,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Themes;
 
 /// <summary>Holds the brushes and pens of a host's theme for the editor visuals that start with sample colors.</summary>
 /// <remarks>
-/// <para>
 /// A host fills the palette once, then passes each visual it creates to <c>Apply</c>, so the visual shows the theme instead of its sample colors.
-/// </para>
-/// <para>
 /// A member left <see langword="null"/> leaves the visual's own default untouched, because a theme rarely has a color for each visual.
-/// </para>
 /// </remarks>
 public sealed record EditorVisualPalette
 {

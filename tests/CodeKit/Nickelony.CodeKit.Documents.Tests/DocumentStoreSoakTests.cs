@@ -10,12 +10,10 @@ namespace Nickelony.CodeKit.Documents.Tests;
 /// and checks what the contracts promise once they finish.
 /// </summary>
 /// <remarks>
-/// The seeded harness awaits every step, so it fuzzes the order of operations.
-/// The soak overlaps them: opens, replacements, commits, save-as operations, renames, reloads, discards, deletes and conflict
-/// resolutions race on the shared paths, with stale identities among them. A task on its own documents expects every operation to succeed,
-/// because no other task touches them, so the soak also proves that the load on the shared paths does not reach an unrelated document.
-/// The seed is logged and the environment variable <see cref="TestSoak.SeedVariable"/> replays it; the replay repeats each task's operations,
-/// not the interleaving.
+/// The seeded harness awaits every step, so it fuzzes the order of operations. The soak overlaps them on the shared paths,
+/// with stale identities among them. A task on its own documents expects every operation to succeed, because no other task touches them, so the soak
+/// also proves that the load on the shared paths does not reach an unrelated document. The seed is logged and the environment variable
+/// <see cref="TestSoak.SeedVariable"/> replays it; the replay repeats each task's operations, not the interleaving.
 /// </remarks>
 [TestClass]
 public sealed class DocumentStoreSoakTests

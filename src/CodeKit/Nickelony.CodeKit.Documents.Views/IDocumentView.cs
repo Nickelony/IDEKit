@@ -17,11 +17,10 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// <see cref="IDocumentDeleteLeaseView"/> to enter and always release a delete lease.
 /// </para>
 /// <para>
-/// A detached view has a <see langword="null"/> <see cref="DocumentKey"/>. A view with <see cref="HasPendingEdits"/> or <see cref="HasConflict"/>
+/// A view with <see cref="HasPendingEdits"/> or <see cref="HasConflict"/>
 /// blocks the operations that could lose that state, and the operations that only change the document identity do not block on view state.
 /// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#blocking-policy">blocking policy</see> of the document
-/// views guide lists each operation. The view adds only the interactive buffer and its relationship to the document; the document already owns
-/// the logical content, the persisted baseline, the dirty flag, and the version pair.
+/// views guide lists each operation.
 /// </para>
 /// </remarks>
 public interface IDocumentView

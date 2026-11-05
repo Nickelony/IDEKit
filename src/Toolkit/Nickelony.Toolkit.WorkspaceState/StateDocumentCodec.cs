@@ -9,8 +9,6 @@ internal static class StateDocumentCodec
 	private static ReadOnlySpan<byte> Utf8ByteOrderMark => [0xEF, 0xBB, 0xBF];
 
 	/// <summary>Decodes the bytes of a read to a document.</summary>
-	/// <param name="read">The result of reading the file.</param>
-	/// <param name="typeInfo">The serialization metadata of the document.</param>
 	/// <returns>
 	/// The result of the read with the document as its value, or a failed result when the content is not valid JSON for the document
 	/// or is the literal <c>null</c>; a read that did not reach the content passes through.

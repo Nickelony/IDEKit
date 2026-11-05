@@ -36,8 +36,6 @@ internal sealed class DocumentRestartReplayRunner : IDocumentReopener
 	/// Reopens the tracked documents captured before a restart, each through its own per-document lane so a concurrent close or retracking
 	/// cannot race the reopen.
 	/// </summary>
-	/// <param name="documents">The snapshots captured by the document tracker before the restart.</param>
-	/// <param name="cancellationToken">A token that can cancel the replay.</param>
 	/// <returns>
 	/// <see langword="null"/> when every document was processed; otherwise, the documents that still need a reopen,
 	/// starting with the one whose reopen failed, so a later start can resume the replay.

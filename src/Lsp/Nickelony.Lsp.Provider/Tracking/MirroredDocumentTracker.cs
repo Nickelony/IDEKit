@@ -59,15 +59,6 @@ internal sealed class MirroredDocumentTracker
 	internal string GetDocumentId(string filePath) => WithTrackedDocument(filePath, static state => state.DocumentId, filePath);
 
 	/// <summary>Returns the tracked document's current content without building a snapshot.</summary>
-	/// <param name="filePath">The local file path of the document.</param>
-	/// <param name="content">
-	/// When this method returns, contains the tracked document's current content, or <see langword="null"/> when the document is not tracked.
-	/// </param>
-	/// <returns><see langword="true"/> when the document is tracked; otherwise, <see langword="false"/>.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="filePath"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">
-	/// <paramref name="filePath"/> is empty or whitespace-only, or the path is invalid on the current platform.
-	/// </exception>
 	/// <remarks>
 	/// A content comparison does not need the path, URI, and version a <see cref="MirroredDocumentSnapshot"/> carries, so this predicate avoids
 	/// the snapshot allocation a content-only check would otherwise pay on the completion-resolve hot path.
@@ -79,15 +70,6 @@ internal sealed class MirroredDocumentTracker
 	}
 
 	/// <summary>Indicates whether a tracked document currently holds exactly the supplied content.</summary>
-	/// <param name="filePath">The local file path of the document.</param>
-	/// <param name="content">The content to compare with, character for character.</param>
-	/// <returns>
-	/// <see langword="true"/> when the document is tracked and its content equals <paramref name="content"/>; otherwise, <see langword="false"/>.
-	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="filePath"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">
-	/// <paramref name="filePath"/> is empty or whitespace-only, or the path is invalid on the current platform.
-	/// </exception>
 	/// <remarks>
 	/// A resolved answer addresses the text it was requested against, so a caller applies it only while the document still holds that text.
 	/// </remarks>
@@ -95,12 +77,6 @@ internal sealed class MirroredDocumentTracker
 		TryGetContent(filePath, out string? trackedContent) && string.Equals(trackedContent, content, StringComparison.Ordinal);
 
 	/// <summary>Indicates whether a document is currently tracked.</summary>
-	/// <param name="filePath">The local file path of the document.</param>
-	/// <returns><see langword="true"/> when the document is tracked; otherwise, <see langword="false"/>.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="filePath"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">
-	/// <paramref name="filePath"/> is empty or whitespace-only, or the path is invalid on the current platform.
-	/// </exception>
 	/// <remarks>
 	/// Prefer this predicate over testing <see cref="GetDocumentSnapshot"/> for <see langword="null"/> when the snapshot is not needed:
 	/// it performs no snapshot allocation.
@@ -160,10 +136,6 @@ internal sealed class MirroredDocumentTracker
 	/// a version for it; otherwise, <see cref="TrackedDocumentState.UnmappedHostVersion"/> when the host stated none for that text or the version
 	/// is older than the tracker remembers.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="filePath"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">
-	/// <paramref name="filePath"/> is empty or whitespace-only, or the path is invalid on the current platform.
-	/// </exception>
 	internal long? GetHostVersion(string filePath, int version) =>
 		WithTrackedDocument(filePath, state => state.GetHostVersion(version), fallbackValue: (long?)null);
 
@@ -171,7 +143,6 @@ internal sealed class MirroredDocumentTracker
 	/// Releases one temporary request-driven lease acquired through <c>SynchronizeNormalized</c> by identity, so the release also finds the record
 	/// after a rename relocated it.
 	/// </summary>
-	/// <param name="requestLease">The lease bound to the acquisition.</param>
 	/// <remarks>
 	/// The lease is released exactly once; releasing an unbound lease or releasing the same lease again is a no-op.
 	/// The record is not evicted here: idle records are removed by <see cref="Close"/> or <see cref="TrimIdleDocuments"/>.
@@ -197,13 +168,12 @@ internal sealed class MirroredDocumentTracker
 	}
 
 	/// <summary>Evicts the oldest idle documents until at most <paramref name="maxCount"/> idle documents remain tracked.</summary>
-	/// <param name="maxCount">The maximum number of idle documents to keep tracked.</param>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="maxCount"/> is negative.</exception>
 	/// <remarks>
 	/// Idle means the document has no open or request leases, so idle server-open records are also eligible. The snapshots of open evicted
 	/// records are returned so the caller can close the server copies; an evicted record that was already closed is removed without a snapshot.
 	/// Deliver each close through the same serialization the host uses for that document path (for example the path's per-document lane)
-	/// and re-check the tracked state when it runs: a concurrent open can recreate the record, and an unguarded closing notification would close
+	/// and re-check the tracked state when it runs. A concurrent open can recreate the record, and an unguarded closing notification would close
 	/// a server document that the client considers open again.
 	/// </remarks>
 	internal IReadOnlyList<MirroredDocumentSnapshot> TrimIdleDocuments(int maxCount)
@@ -215,7 +185,6 @@ internal sealed class MirroredDocumentTracker
 	}
 
 	/// <summary>Releases one open lease for <paramref name="filePath"/> and removes the document from local tracking when no leases remain.</summary>
-	/// <param name="filePath">The local file path of the document.</param>
 	/// <returns>
 	/// <see cref="DocumentCloseOutcome.Closed"/> when the tracked
 	/// record was removed; <see cref="DocumentCloseOutcome.StillOpen"/> when other host-open leases remain;
@@ -223,10 +192,6 @@ internal sealed class MirroredDocumentTracker
 	/// leases remain and the close is therefore deferred; otherwise, <see cref="DocumentCloseOutcome.Untracked"/>. The closing snapshot is present
 	/// only for a <see cref="DocumentCloseOutcome.Closed"/> outcome whose server copy is open.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="filePath"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">
-	/// <paramref name="filePath"/> is empty or whitespace-only, or the path is invalid on the current platform.
-	/// </exception>
 	/// <remarks>
 	/// A call made after the state has already been removed is a no-op. Any existing idle
 	/// record is treated as explicit cleanup even when it has no open lease, so this method is also the explicit close path for an idle record.
@@ -260,28 +225,21 @@ internal sealed class MirroredDocumentTracker
 	}
 
 	/// <summary>Renames a tracked document to a new file path.</summary>
-	/// <param name="oldFilePath">The current local file path.</param>
-	/// <param name="newFilePath">The replacement local file path.</param>
-	/// <param name="content">The latest host content, applied to the renamed record when the rename succeeds.</param>
-	/// <param name="newDocumentId">
-	/// The id the host renamed the document to, or <see langword="null"/> when it equals the normalized <paramref name="newFilePath"/>.
-	/// </param>
-	/// <param name="hostVersion">The host's version of <paramref name="content"/>, or <see langword="null"/> when the host stated none.</param>
 	/// <returns>
 	/// The rename outcome and, when the rename landed, the request that should be mirrored to the server. Paths that identify the same file
 	/// on the current host, an untracked source, and an already-tracked destination each leave every record untouched and carry no request.
 	/// </returns>
-	/// <exception cref="ArgumentNullException">
-	/// <paramref name="oldFilePath"/> or <paramref name="newFilePath"/> is <see langword="null"/>.
-	/// </exception>
-	/// <exception cref="ArgumentException">
-	/// <paramref name="oldFilePath"/> or <paramref name="newFilePath"/> is empty or whitespace-only, or a path is invalid on the current platform.
-	/// </exception>
 	/// <remarks>
+	/// <para>
 	/// When the old and new paths identify the same file on the current host (for example a case-only rename on a case-insensitive host),
-	/// the call is a no-op: the tracked record is neither renamed nor updated, because the server still holds the document under the same URI
+	/// the call is a no-op and the tracked record is neither renamed nor updated. The server still holds the document under the same URI,
 	/// and no request could carry the change. Deliver content changes through <see cref="SynchronizeNormalized"/> instead, so the tracked content
 	/// stays equal to what the server received and incremental change ranges remain valid.
+	/// </para>
+	/// <para>
+	/// The renamed record takes the latest host content, <paramref name="newDocumentId"/> as its id unless that equals the normalized new path,
+	/// and <paramref name="hostVersion"/> as the host's version of the content.
+	/// </para>
 	/// </remarks>
 	internal MirroredDocumentRenameResult Rename(
 		string oldFilePath,
@@ -354,15 +312,10 @@ internal sealed class MirroredDocumentTracker
 	/// Reopens one server-open document captured by <see cref="PrepareForRestart"/> when it is still tracked, still has an open-document lease,
 	/// and is not open on the server again yet.
 	/// </summary>
-	/// <param name="filePath">The local file path of the document to reopen.</param>
 	/// <returns>
 	/// A synchronization directive for the current tracked content, or <see langword="null"/> when the document is untracked, has no open-document
 	/// lease (it was closed while the restart was in flight), or is already open on the server again.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="filePath"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">
-	/// <paramref name="filePath"/> is empty or whitespace-only, or the path is invalid on the current platform.
-	/// </exception>
 	/// <remarks>
 	/// This is the guarded replay counterpart of <see cref="PrepareForRestart"/>. Unlike <see cref="SynchronizeNormalized"/> it never creates
 	/// a new tracked record, so replaying a snapshot for a document the host stopped tracking cannot leave a phantom server-open document behind.
@@ -396,13 +349,8 @@ internal sealed class MirroredDocumentTracker
 		where TCache : class, IPayloadCache, new() => WithTrackedDocument(filePath, state => read(state.GetPayloadCache(slot)), fallbackValue);
 
 	/// <summary>Stores a payload into one feature's cache when it is not stale for the tracked document version.</summary>
-	/// <typeparam name="TCache">The cache type of the slot.</typeparam>
-	/// <param name="filePath">The local file path of the document.</param>
-	/// <param name="slot">The slot that names the feature's cache.</param>
-	/// <param name="expectedDocumentVersion">The tracked document version observed when the payload was produced.</param>
-	/// <param name="store">Stores the payload into the cache and reports whether the cache accepted it; it runs under the tracker lock.</param>
-	/// <returns><see langword="true"/> when the payload was stored; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
+	/// The <paramref name="store"/> delegate stores the payload and reports whether the cache accepted it; it runs under the tracker lock.
 	/// The producer compared the payload version against the snapshot it read. Inside the tracked-document lock, the first check
 	/// fences the produce-to-store window: the tracked version must still equal the snapshot version, so a payload produced against an older snapshot
 	/// cannot overwrite a payload stored for a newer one. The cache then applies its own version rule.
@@ -440,16 +388,9 @@ internal sealed class MirroredDocumentTracker
 		);
 	}
 
-	/// <summary>Executes a callback against a tracked document while holding the tracker lock.</summary>
-	/// <typeparam name="TResult">The callback result type.</typeparam>
-	/// <param name="filePath">The local file path of the document.</param>
-	/// <param name="accessTrackedDocument">The callback to execute when the document exists.</param>
-	/// <param name="fallbackValue">The result to return when the document is not tracked.</param>
-	/// <returns>The callback result, or <paramref name="fallbackValue"/> when no document is tracked.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="filePath"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">
-	/// <paramref name="filePath"/> is empty or whitespace-only, or the path is invalid on the current platform.
-	/// </exception>
+	/// <summary>
+	/// Executes a callback against a tracked document while holding the tracker lock, or returns the fallback value when the document is not tracked.
+	/// </summary>
 	private TResult WithTrackedDocument<TResult>(string filePath, Func<TrackedDocumentState, TResult> accessTrackedDocument, TResult fallbackValue)
 	{
 		string normalizedFilePath = LocalPath.Normalize(filePath);

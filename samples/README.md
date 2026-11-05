@@ -14,9 +14,10 @@ The editor opens the folder that its first argument names, or the `Nickelony.Sam
 directory without one. It writes its starter files - a Lua script with a module in `lib`, a JSON settings file, a
 Markdown readme and a C# and a Visual Basic file - into the default folder, a new folder or an empty one.
 It leaves the files of a folder of your own as they are. A starter file that is already there keeps its text, so
-delete it to get the current template. The editor keeps its own state, the open tabs and the bookmarks, in a hidden
-`.nickelony-samples` folder below the folder it opens. A sample is not a package: nothing packs it and no library
-references it.
+delete it to get the current template.
+
+The editor keeps its own state, the open tabs and the bookmarks, in a hidden `.nickelony-samples` folder below the
+folder it opens. A sample is not a package: nothing packs it and no library references it.
 
 ## How the source is laid out
 
@@ -159,9 +160,10 @@ passes to its provider:
 
 - The status line shows a message of the server, and the progress of its work, such as Roslyn loading the projects.
 - A quick fix that the server offers without an edit, such as the missing `using` of a Roslyn project, is resolved
-  when you choose it. A quick fix that is a command, such as LuaLS's **Remove all trailing spaces**, runs on the
-  server, and the edit it asks for goes to the document store like a rename's edit. The sample refuses an edit
-  that names a file outside its folder.
+  when you choose it.
+- A quick fix that is a command, such as LuaLS's **Remove all trailing spaces**, runs on the server, and the edit it
+  asks for goes to the document store like a rename's edit.
+- The sample refuses an edit that names a file outside its folder.
 - The starter folder holds `Sample.csproj`, the project that lets Roslyn report compiler errors in `Sample.cs`.
 
 ## Tests

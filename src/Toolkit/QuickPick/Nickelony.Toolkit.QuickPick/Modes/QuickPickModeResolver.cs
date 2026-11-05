@@ -3,8 +3,8 @@ namespace Nickelony.Toolkit.QuickPick;
 /// <summary>Resolves the mode of a quick pick from the typed text: the list of modes, the longest registered prefix, or the default mode.</summary>
 /// <remarks>
 /// The resolver reads the prefix of each mode once, when it is created, and holds the list of modes that the reserved prefix
-/// <c>?</c> shows while the help mode is on. A text that starts with the reserved prefix selects the list of modes; otherwise, the longest registered
-/// prefix that the text starts with wins, so a mode whose prefix extends another's still answers its own text, and a text that starts with no prefix
+/// <c>?</c> shows while the help mode is on. A text that starts with the reserved prefix selects the list of modes. Otherwise, the longest registered
+/// prefix that the text starts with wins, so a mode whose prefix extends another's still answers its own text. A text that starts with no prefix
 /// belongs to the mode with an empty prefix, or to the list of modes when there is none. With the help mode off, <c>?</c> is an ordinary character,
 /// and a mode with an empty prefix must exist.
 /// </remarks>

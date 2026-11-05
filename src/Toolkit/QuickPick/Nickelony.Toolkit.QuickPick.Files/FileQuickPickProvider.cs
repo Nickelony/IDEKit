@@ -8,33 +8,22 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// <summary>Lists the files below the root folders in the quick-pick mode that has no prefix, and opens the file the user picks.</summary>
 /// <remarks>
 /// <para>
-/// Each file shows by its name, with its folder below its root as the description, and the mode matches a query
-/// as a path: a query without a separator prefers the file name. Two groups are listed, whatever the query: <c>recently opened</c> holds the files
-/// the user picked before, in the order of use, and the open documents of the host, and <c>file results</c> holds
-/// the other files. A document with unsaved changes shows <see cref="FileQuickPickOptions.UnsavedText"/> at the right edge
-/// and carries <see cref="OpenTabDescriptor.UnsavedIconKey"/>. An open document outside the roots is listed too. A file that was picked before drops
-/// out of the group once it is deleted or excluded.
+/// Each file shows by its name, with its folder below its root as the description, and the mode matches a query as a path. Two groups are listed,
+/// whatever the query: <c>recently opened</c> holds the files the user picked before, in the order of use, and the open documents of the host,
+/// and <c>file results</c> holds the other files.
 /// </para>
 /// <para>
-/// A document matches a listed file only when its id is a fully qualified path. Any other id, such as a path that is rooted but names no drive,
-/// a path relative to the current directory, or the synthetic id of an untitled document, is listed by its own text and matches no file.
-/// </para>
-/// <para>
-/// A query may end in a position that <see cref="LineColumnQuery.TryParse"/> reads after a <c>:</c> or a <c>#</c>, as in <c>file.cs:12</c>,
-/// <c>file.cs:12:5</c> or <c>file.cs#12,5</c>. The mode ranks by the text before the separator, and accepting the file passes the line and the column
-/// to the open callback, which resolves them against the document it opens with <see cref="LineColumnQuery.ResolveLine"/>.
-/// </para>
-/// <para>
-/// The first query walks the roots on a pool thread, so the first
-/// list can take a moment and the query reports a busy state meanwhile. After that, the list follows a file watcher per root and a query never walks:
-/// a file or folder that is created, deleted or moved shows up or goes away when the watcher reports it, and <see cref="FilesChanged"/> tells
-/// the host to call <c>QuickPickController.Refresh</c>. The list holds at most <see cref="FileQuickPickOptions.MaxFileCount"/> files.
-/// A root that does not exist loses its files. A root whose watcher cannot start keeps the files it had, and a later query tries
-/// to watch it again, after a pause.
+/// The first query walks the roots on a pool thread, so the first list can take a moment and the query reports
+/// a busy state meanwhile. After that, the list follows a file watcher per root and a query never walks; <see cref="FilesChanged"/> tells the host
+/// to call <c>QuickPickController.Refresh</c>. The list holds at most <see cref="FileQuickPickOptions.MaxFileCount"/> files.
 /// </para>
 /// <para>
 /// The provider is thread-safe apart from what <see cref="IQuickPickProvider"/> asks of the dispatcher thread. A query that is still running
 /// when the provider is disposed ends as canceled. Dispose the provider when the host closes the quick pick for good, which stops the watchers.
+/// </para>
+/// <para>
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickGuide.md#files">guide</see>
+/// owns the rest: position suffixes, open documents, watcher recovery and globs.
 /// </para>
 /// </remarks>
 public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable

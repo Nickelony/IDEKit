@@ -213,10 +213,10 @@ public sealed class ProcessRunner : IProcessRunner, IProcessLauncher
 
 	// Reads a captured stream within the output-drain grace period. Pipes stay open while any descendant holds
 	// them, so an unfinished drain is reported as unavailable output instead of an unbounded wait. Only the
-	// failures the capture can raise are reported that way - a pipe that fails while read (IOException or
+	// failures the capture can raise are reported that way: a pipe that fails while read (IOException or
 	// InvalidDataException), a capture against a disposed handle (ObjectDisposedException), a rejected byte
-	// sequence (DecoderFallbackException), and the grace period (OperationCanceledException) - so the capture
-	// cannot change an otherwise completed run; every other failure, out-of-memory included, propagates.
+	// sequence (DecoderFallbackException), and the grace period (OperationCanceledException). The capture
+	// therefore cannot change an otherwise completed run; every other failure, out-of-memory included, propagates.
 	private async Task<string?> ReadCapturedOutputAsync(Func<CancellationToken, Task<string>> readAsync)
 	{
 		using var drainSource = new CancellationTokenSource(_options.OutputDrainGracePeriod);
@@ -292,9 +292,9 @@ public sealed class ProcessRunner : IProcessRunner, IProcessLauncher
 	// Process.Kill(entireProcessTree: true) reports partial tree failures as AggregateException; the other
 	// types cover an unsupported tree walk, an unavailable process, and an operating-system refusal. A
 	// disposed handle reports its own ObjectDisposedException, which is a disposal signal rather than a
-	// termination failure, and an aggregate is one only when it carries at least one inner failure and every
-	// inner failure is one too - so an unrelated fault wrapped in an aggregate, and an empty aggregate, are
-	// not swallowed as "the process could not be terminated".
+	// termination failure. An aggregate is a termination failure only when it carries at least one inner
+	// failure and every inner failure is one too, so an unrelated fault wrapped in an aggregate, and an
+	// empty aggregate, are not swallowed as "the process could not be terminated".
 	private static bool IsTerminationFailure(Exception exception)
 	{
 		if (exception is not AggregateException aggregate)

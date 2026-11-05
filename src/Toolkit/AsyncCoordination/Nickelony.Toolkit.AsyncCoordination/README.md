@@ -56,19 +56,20 @@ debouncer.Arm(() => _ = SearchAsync(box.Text)); // arming again within 200 ms re
   reports `Canceled` and runs no delegate. `KeyedLatestRequestGate<TKey>` applies the same rule per key.
 - **`SynchronizationContextDispatcher` is the `IUiDispatcher` of a thread that has a synchronization
   context.** Create it on a Windows Forms thread, a console thread with a pump, or a test thread, and the
-  dispatcher thread is that thread. It refuses a thread with no context or with only the base
-  `SynchronizationContext` type, which posts to the thread pool. A host with a WPF or Avalonia dispatcher
-  takes `UiDispatcher` from `Nickelony.Toolkit.AsyncCoordination.Wpf` or
-  `Nickelony.Toolkit.AsyncCoordination.Avalonia` instead, and any other host implements `IUiDispatcher` over
-  its scheduler. `DispatcherDebouncer` calls `Schedule` and nothing else.
+  dispatcher thread is that thread.
+- **`SynchronizationContextDispatcher` refuses a thread with no context** or with only the base
+  `SynchronizationContext` type, which posts to the thread pool.
+- **A WPF or Avalonia host takes its dispatcher from an adapter package.** It takes `UiDispatcher` from
+  `Nickelony.Toolkit.AsyncCoordination.Wpf` or `Nickelony.Toolkit.AsyncCoordination.Avalonia`, and any other host
+  implements `IUiDispatcher` over its scheduler. `DispatcherDebouncer` calls `Schedule` and nothing else.
 - **`StopGate<TOperation>` tracks the operations in flight until its owner stops**, and it refuses a stop
-  requested from inside one of them, because that stop would wait for itself. `TryStop` begins the stop and
-  memoizes the task that its callback builds from the operations in flight, so a second stop returns the first
-  stop's task.
+  requested from inside one of them, because that stop would wait for itself.
+- **`TryStop` memoizes its task.** It begins the stop and memoizes the task that its callback builds from the
+  operations in flight, so a second stop returns the first stop's task.
 - **`CallbackContainment` runs a host callback and reports its exception to a delegate of the caller**, so the
-  package needs no logger and every host keeps its own log text. `CallbackContainment.TryCancel` cancels a
-  `CancellationTokenSource` the same way, so a callback registered on its token that throws is reported and
-  the later callbacks still run.
+  package needs no logger and every host keeps its own log text.
+- **`CallbackContainment.TryCancel` cancels a `CancellationTokenSource` the same way**, so a callback registered on
+  its token that throws is reported and the later callbacks still run.
 - **`TaskFaultObserver.ObserveAsync` reports the fault of a task nobody awaits to a delegate of the caller**,
   so a fire-and-forget call does not surface as an unobserved task exception. A cancellation is not reported,
   and the returned task completes after the delegate returned and never faults.

@@ -37,9 +37,9 @@ internal static class TextEditorEditApplier
 	/// Applies a single <paramref name="operation"/> through <paramref name="editTarget"/>, or directly to the editor's document when no target
 	/// is supplied.
 	/// </summary>
-	/// <param name="textEditor">The editor whose document is edited when <paramref name="editTarget"/> is <see langword="null"/>.</param>
+	/// <param name="textEditor">The editor whose document is edited.</param>
 	/// <param name="operation">The validated operation to apply.</param>
-	/// <param name="editTarget">The host-owned target to apply to, or <see langword="null"/> to edit the editor's document directly.</param>
+	/// <param name="editTarget">The target to apply to, or <see langword="null"/> to edit the editor's document directly.</param>
 	/// <exception cref="InvalidOperationException">The editor has no document assigned.</exception>
 	/// <remarks>
 	/// This is the single-operation fast path the editing helpers use for the hot paths (typing, auto-closing, and backspace). For the built-in
@@ -64,9 +64,9 @@ internal static class TextEditorEditApplier
 	/// <summary>
 	/// Applies an already prepared batch through <paramref name="editTarget"/>, or directly to the editor's document when no target is supplied.
 	/// </summary>
-	/// <param name="textEditor">The editor whose document is edited when <paramref name="editTarget"/> is <see langword="null"/>.</param>
-	/// <param name="edits">The prepared batch to apply; the caller keeps owning it (for example for its offset mapping).</param>
-	/// <param name="editTarget">The host-owned target to apply to, or <see langword="null"/> to edit the editor's document directly.</param>
+	/// <param name="textEditor">The editor whose document is edited.</param>
+	/// <param name="edits">The prepared batch to apply; the caller keeps owning it, for example for its offset mapping.</param>
+	/// <param name="editTarget">The target to apply to, or <see langword="null"/> to edit the editor's document directly.</param>
 	internal static void ApplyPreparedEdits(TextEditor textEditor, PreparedTextEdits edits, ITextEditTarget? editTarget)
 	{
 		// Every editing helper funnels through here; an editor without a document cannot apply edits
@@ -84,10 +84,7 @@ internal static class TextEditorEditApplier
 	/// <param name="plan">
 	/// Plans the edits against the snapshot; the edits must lie inside it and not overlap, so preparation cannot reject them.
 	/// </param>
-	/// <param name="editTarget">
-	/// The host-owned target to apply to, or <see langword="null"/> to edit the editor's document directly. A supplied target must hold
-	/// the same content as the editor's document.
-	/// </param>
+	/// <param name="editTarget">The target to apply to, or <see langword="null"/> to edit the editor's document directly.</param>
 	/// <returns>
 	/// <see langword="true"/> when the plan held an edit; otherwise, <see langword="false"/>, and the document and its undo stack are untouched.
 	/// </returns>
@@ -115,13 +112,11 @@ internal static class TextEditorEditApplier
 	/// <summary>Replaces a single text range and then selects the replacement or places the caret at its end.</summary>
 	/// <param name="textEditor">The editor whose document is edited and whose caret is updated.</param>
 	/// <param name="request">The range, its current text, the replacement and the selection outcome.</param>
-	/// <param name="editTarget">
-	/// The host-owned target to which the edit is applied, or <see langword="null"/> to edit the editor's document directly.
-	/// </param>
+	/// <param name="editTarget">The target that receives the edit, or <see langword="null"/> to edit the editor's document directly.</param>
 	/// <remarks>
-	/// The range is replaced under the shared skip-identical policy used by the line-level editing helpers: when the request's replacement
+	/// The range is replaced under the shared skip-identical policy of the line-level editing helpers: when the request's replacement
 	/// equals its current text the document and its undo stack are left untouched, and otherwise the range is replaced as one edit. The caret offset
-	/// is computed in 64-bit arithmetic so a replacement that grows the document cannot overflow it, and clamped to the editor's current document
+	/// is computed in 64-bit arithmetic, so a replacement that grows the document cannot overflow it. It is clamped to the editor's current document
 	/// length whether or not an edit was applied, because an identical replacement still moves the caret and a shrinking replacement must not leave
 	/// it past the new document end.
 	/// </remarks>

@@ -5,9 +5,8 @@ namespace Nickelony.Lsp.Protocol;
 
 /// <summary>Deserializes signature-help responses tolerantly so one malformed element cannot fail the whole response.</summary>
 /// <remarks>
-/// A JSON <see langword="null"/> response deserializes to a <see langword="null"/> response because the converter
-/// is not invoked for JSON <see langword="null"/>. A malformed element inside a signature list becomes an empty placeholder instead of being dropped:
-/// the <c>activeSignature</c> value is a position in the server's array, so removing an element would silently re-target the active signature.
+/// A malformed element inside a signature list becomes an empty placeholder instead of being dropped: the <c>activeSignature</c> value is a position
+/// in the server's array, so removing an element would silently re-target the active signature.
 /// </remarks>
 internal sealed class SignatureHelpPayloadJsonConverter : TolerantPayloadJsonConverter<SignatureHelpPayload>
 {

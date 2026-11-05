@@ -251,7 +251,6 @@ internal sealed class TrackedDocumentState
 	}
 
 	/// <summary>Returns the host's version of the text that a tracked version held.</summary>
-	/// <param name="version">The tracked version, as the server states it.</param>
 	/// <returns>
 	/// The host's version; <see langword="null"/> when the host never stated a version for the document,
 	/// so there is nothing to map to; otherwise, <see cref="UnmappedHostVersion"/> when the host stated none for that text or the version is older

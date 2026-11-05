@@ -6,14 +6,8 @@ namespace Nickelony.Lsp.Protocol;
 
 /// <summary>Deserializes code-action responses tolerantly so one malformed element cannot fail the whole response.</summary>
 /// <remarks>
-/// <para>
-/// A JSON <see langword="null"/> response deserializes to a <see langword="null"/> response because the converter is not invoked
-/// for JSON <see langword="null"/>. A payload that is not an array produces an empty response with a warning.
-/// </para>
-/// <para>
-/// Entries without a usable title are skipped with a warning. An edit that fails to deserialize drops only the edit; the entry survives.
-/// The opaque <c>data</c> member is preserved as a detached clone.
-/// </para>
+/// A payload that is not an array produces an empty response with a warning. Entries without a usable title are skipped with a warning.
+/// An edit that fails to deserialize drops only the edit; the entry survives. The opaque <c>data</c> member is preserved as a detached clone.
 /// </remarks>
 internal sealed class CodeActionResponseJsonConverter : TolerantPayloadJsonConverter<CodeActionResponse>
 {

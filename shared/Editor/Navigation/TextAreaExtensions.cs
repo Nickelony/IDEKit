@@ -40,26 +40,19 @@ public static class TextAreaExtensions
 	/// <summary>Returns the word at a document offset, where a word is a run of identifier characters.</summary>
 	/// <param name="textArea">The text area to inspect.</param>
 	/// <param name="offset">The zero-based document offset to inspect. Values outside the document are clamped.</param>
-	/// <param name="policy">
-	/// The identifier-character policy that decides which characters form a word. Defaults to <see cref="IdentifierCharacterPolicy.Default"/>,
-	/// which treats letters, digits, and underscores as word characters.
-	/// </param>
-	/// <returns>
-	/// The word that <paramref name="offset"/> points at, or <see langword="null"/> when the offset is on a character that cannot be part of a word.
-	/// </returns>
+	/// <param name="policy">The policy for which characters form a word. Defaults to <see cref="IdentifierCharacterPolicy.Default"/>.</param>
+	/// <returns>The word at <paramref name="offset"/>, or <see langword="null"/> when its character cannot be part of a word.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="textArea"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The text area has no document assigned.</exception>
 	/// <remarks>
 	/// <para>
-	/// The word is the span that <see cref="IdentifierOperations.FindTokenSpan"/> resolves in <see cref="IdentifierSpanMode.AtOffset"/> mode,
-	/// so the result is <see langword="null"/> when the probed character cannot be part of a word. The preceding-token preference
-	/// of <see cref="IdentifierSpanMode.Containing"/> does not apply: callers that need the preceding word when the probe sits on a separator call
-	/// the text-model helper in that mode.
+	/// The word is resolved by <see cref="IdentifierOperations.FindTokenSpan"/> in <see cref="IdentifierSpanMode.AtOffset"/> mode,
+	/// so the preceding-token preference of <see cref="IdentifierSpanMode.Containing"/> does not apply.
 	/// </para>
 	/// <para>
-	/// An offset at the end of the document belongs to the word that ends there, unless the document ends with a line terminator (the probe then sits
-	/// on the terminator and yields <see langword="null"/>). Because only the policy's <see cref="IdentifierCharacterPolicy.IsPartCharacter(char)"/>
-	/// rule is consulted, a run that starts with a digit is returned even though it could not start an identifier under most language rules.
+	/// An offset at the end of the document belongs to the word that ends there, unless the document ends with a line terminator, where the probe
+	/// sits on the terminator and yields <see langword="null"/>. Only <see cref="IdentifierCharacterPolicy.IsPartCharacter(char)"/> is consulted,
+	/// so a run that starts with a digit is returned.
 	/// </para>
 	/// </remarks>
 	public static string? GetWordFromOffset(this TextArea textArea, int offset, IdentifierCharacterPolicy? policy = null)
@@ -83,14 +76,14 @@ public static class TextAreaExtensions
 	/// <param name="point">The point in the text area's coordinate space to map.</param>
 	/// <param name="offset">The mapped document offset when the method returns <see langword="true"/>; otherwise, <c>0</c>.</param>
 	/// <returns>
-	/// <see langword="true"/> when the point maps to the document; otherwise, <see langword="false"/>. A text area without a document, or whose text
-	/// view was never loaded, cannot map the point and yields <see langword="false"/> as well.
+	/// <see langword="true"/> when the point maps to the document; otherwise, <see langword="false"/>, which includes a text area without a document
+	/// and one whose text view was never loaded.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="textArea"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The point is translated into the text view and offset by the view's scroll position, so the mapping follows what the view renders.
 	/// The column is clamped to the line's bounds, so a point past the end of a line maps to that line's end, and a point outside the rendered
-	/// document yields <see langword="false"/>. A loaded view whose visual lines a redraw cleared rebuilds them for the mapping.
+	/// document yields <see langword="false"/>.
 	/// </remarks>
 	public static bool TryGetOffsetFromPoint(this TextArea textArea, Point point, out int offset)
 	{
@@ -109,8 +102,7 @@ public static class TextAreaExtensions
 	/// <exception cref="ArgumentNullException"><paramref name="textArea"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// Pointer gestures that act on a symbol, such as a hover or a Ctrl+click, use it instead of <see cref="TryGetOffsetFromPoint"/>,
-	/// whose clamping places a caret where a click expects it but would pick the last word of a line from the empty space after it. A wrapped line
-	/// ends at the width of each of its rows.
+	/// whose clamping would pick the last word of a line from the empty space after it. A wrapped line ends at the width of each of its rows.
 	/// </remarks>
 	public static bool TryGetTextOffsetFromPoint(this TextArea textArea, Point point, out int offset)
 	{
@@ -120,20 +112,14 @@ public static class TextAreaExtensions
 
 	/// <summary>Tries to map a point in the coordinate space of <paramref name="origin"/> to a zero-based document offset.</summary>
 	/// <param name="textArea">The text area whose text view resolves the point.</param>
-	/// <param name="origin">
-	/// The element whose coordinate space <paramref name="point"/> is in; the text area itself or an element that contains it.
-	/// </param>
+	/// <param name="origin">The element whose coordinate space <paramref name="point"/> is in: the text area or an element that contains it.</param>
 	/// <param name="point">The point to map.</param>
 	/// <param name="overTextOnly">Whether a point in the blank space past the end of a row fails instead of mapping to the row's end.</param>
 	/// <param name="offset">The mapped document offset when the method returns <see langword="true"/>; otherwise, <c>0</c>.</param>
 	/// <returns>
 	/// <see langword="true"/> when the point maps to the document; otherwise, <see langword="false"/>.
-	/// The guards of <see cref="TryGetOffsetFromPoint"/> apply, so a text area without a document, or whose text view was never loaded,
-	/// yields <see langword="false"/>.
+	/// The guards of <see cref="TryGetOffsetFromPoint"/> apply.
 	/// </returns>
-	/// <remarks>
-	/// The text area and the editor entry points share this body, so both report the same failures for the same view state.
-	/// </remarks>
 	internal static bool TryMapPointToOffset(TextArea textArea, PointOrigin origin, Point point, bool overTextOnly, out int offset)
 	{
 		offset = 0;
@@ -189,20 +175,16 @@ public static class TextAreaExtensions
 	/// <summary>Creates a zero-length location at a one-based editor position in the text area's document.</summary>
 	/// <param name="textArea">The text area whose document provides the offset mapping.</param>
 	/// <param name="documentId">
-	/// The identifier of the target document, or <see langword="null"/> for a document that has none (for example an unsaved document).
+	/// The identifier of the target document, or <see langword="null"/> for a document that has none, such as an unsaved one.
 	/// </param>
 	/// <param name="position">The one-based editor position to navigate to.</param>
 	/// <returns>The created location.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="textArea"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The text area has no document assigned.</exception>
 	/// <remarks>
-	/// <para>
 	/// The position is clamped when the offset is calculated: a column beyond the line end maps to the position before that line's terminator.
-	/// </para>
-	/// <para>
 	/// The original line number is stored as the preferred scroll line and clamped to the document's line range (at least 1) when the location
 	/// is applied.
-	/// </para>
 	/// </remarks>
 	public static NavigationLocation CreateCaretLocation(this TextArea textArea, string? documentId, TextLocation position)
 	{
@@ -216,7 +198,7 @@ public static class TextAreaExtensions
 	/// <summary>Creates a location that selects a one-based editor position range.</summary>
 	/// <param name="textArea">The text area whose document provides the offset mapping.</param>
 	/// <param name="documentId">
-	/// The identifier of the target document, or <see langword="null"/> for a document that has none (for example an unsaved document).
+	/// The identifier of the target document, or <see langword="null"/> for a document that has none, such as an unsaved one.
 	/// </param>
 	/// <param name="start">The one-based start position.</param>
 	/// <param name="end">The one-based end position.</param>
@@ -224,15 +206,10 @@ public static class TextAreaExtensions
 	/// <exception cref="ArgumentNullException"><paramref name="textArea"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The text area has no document assigned.</exception>
 	/// <remarks>
-	/// <para>
 	/// Both endpoints are clamped to the document: a column beyond a line's end maps to the position before that line's terminator. If the end
 	/// offset precedes the start offset, the selection is empty and collapses at the start position; the caret and the scroll position always follow
-	/// the start position.
-	/// </para>
-	/// <para>
-	/// The original start line number is stored as the preferred scroll line and clamped to the document's line range (at least 1) when the location
-	/// is applied.
-	/// </para>
+	/// the start position. The original start line number is stored as the preferred scroll line and clamped to the document's line range
+	/// (at least 1) when the location is applied.
 	/// </remarks>
 	public static NavigationLocation CreateRangeLocation(this TextArea textArea, string? documentId, TextLocation start, TextLocation end)
 	{
@@ -261,27 +238,23 @@ public static class TextAreaExtensions
 	/// <exception cref="InvalidOperationException">The text area has no document assigned.</exception>
 	/// <remarks>
 	/// <para>
-	/// The supplied caret and selection offsets are clamped before they are applied, and every boundary is snapped out of the interior of a CRLF
-	/// terminator (the position between <c>\r</c> and <c>\n</c>, where a later insertion would split the pair; the offset snaps to the start
-	/// of the terminator). Offsets are not remapped between terminator styles, so a location captured against one style can shift when the target
-	/// document uses another style; the snapping only keeps applied positions out of interior pair positions.
+	/// The caret and selection offsets are clamped, and every boundary is snapped out of the interior of a CRLF terminator
+	/// (between <c>\r</c> and <c>\n</c>, where a later insertion would split the pair) to the start of the terminator. Offsets are not remapped
+	/// between terminator styles, so a location captured against one style can shift when the target document uses another.
 	/// </para>
 	/// <para>
-	/// The recorded caret is honored. Inside a non-collapsed selection it is preserved as recorded and only clamped to the nearest selection edge
-	/// when it falls outside the selection. A collapsed selection collapses at the recorded caret, so a caret-only location is applied unchanged.
+	/// The recorded caret is honored: inside a non-collapsed selection it is kept, and outside it is clamped to the nearest selection edge.
+	/// A collapsed selection collapses at the recorded caret, so a caret-only location is applied unchanged.
 	/// </para>
 	/// <para>
-	/// Without a preferred line, the line of the applied selection start is scrolled into view, which is the caret line for a location that carries
-	/// no selection.
+	/// Without a preferred line, the line of the applied selection start is scrolled into view, which is the caret line for a location
+	/// that carries no selection. The line is revealed through <see cref="TextEditor.ScrollToLine(int)"/> of the owning editor; a standalone text
+	/// area falls back to the text view's own reveal primitive. The reveal leaves the horizontal offset alone and needs a laid-out view,
+	/// so revealing a line before the editor's template has been applied scrolls nothing.
 	/// </para>
 	/// <para>
 	/// <see cref="NavigationLocation.DocumentId"/> is not inspected, so a location that belongs to another document is applied
 	/// to <paramref name="textArea"/> nonetheless. Callers that navigate across documents must activate the target document first.
-	/// </para>
-	/// <para>
-	/// The target line is revealed through the owning editor's <see cref="TextEditor.ScrollToLine(int)"/>; a standalone text area
-	/// falls back to the text view's own reveal primitive. The reveal leaves the horizontal offset alone and needs a laid-out view: revealing a line
-	/// before the editor's template has been applied scrolls nothing.
 	/// </para>
 	/// </remarks>
 	public static void ApplyLocation(this TextArea textArea, NavigationLocation location, EditorFocusMode focus = EditorFocusMode.Focus)
@@ -309,14 +282,9 @@ public static class TextAreaExtensions
 
 	/// <summary>Scrolls the target line into view, deferring to the owning editor's scroll when the text area is part of one.</summary>
 	/// <remarks>
-	/// <para>
-	/// Scroll positioning belongs to the editor: <c>TextEditor.ScrollToLine</c> carries the centering and viewing-margin rules,
-	/// so an editor-owned text area scrolls exactly as the editor does. A standalone text area has no editor to ask and falls back to the text view's
-	/// own reveal primitive, which scrolls the minimum distance and never pans horizontally.
-	/// </para>
-	/// <para>
-	/// The reveal leaves the horizontal offset alone; revealing a column would use the editor's <c>ScrollTo(line, column, ...)</c> overload instead.
-	/// </para>
+	/// <c>TextEditor.ScrollToLine</c> carries the centering and viewing-margin rules, so an editor-owned text
+	/// area scrolls exactly as the editor does. A standalone text area has no editor to ask and falls back to the text view's own reveal primitive,
+	/// which scrolls the minimum distance and never pans horizontally.
 	/// </remarks>
 	private static void ScrollToLine(TextArea textArea, int line)
 	{

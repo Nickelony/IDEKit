@@ -418,8 +418,9 @@ A request prints with `ToString()` and parses back with `CommandRunRequest.TryPa
 the id, a space and the arguments as compact JSON.
 
 - The text is one line. The arguments are ASCII, because the JSON escapes every control and non-ASCII character, so a
-  string with spaces, quotes or line breaks survives a log file. A command id holds no whitespace and no control
-  character, and it prints as it is, so a non-ASCII id stays readable.
+  string with spaces, quotes or line breaks survives a log file.
+- A command id holds no whitespace and no control character, and it prints as it is, so a non-ASCII id stays
+  readable.
 - `TryParse` never throws for text. It fails with a sentence that a person can read for an empty text, a second line,
   arguments that are not exactly one JSON value, and anything after that value. It ignores whitespace around the text.
 - It accepts any JSON value as the arguments, because the runner reports the arguments that are no object.
@@ -487,8 +488,8 @@ whether a command needs a person and not whether an agent may run it. The rule h
 - It runs on a bridge thread, once per listed command and once per description or run, so it reads no UI state and
   stays cheap.
 - A command it rejects is `NotFound` in the list, in a description and in a run, with the text of a command that does
-  not exist, so an agent cannot probe for the ids a host hides. The logger passed to `Start` records an attempt to
-  reach one as a warning.
+  not exist, so an agent cannot probe for the ids a host hides.
+- The logger passed to `Start` records an attempt to reach a rejected command as a warning.
 - A rule that throws ends the call as `Failed`, so the command stays out of reach.
 
 The runner is the host's own, so its dispatcher puts a handler on the UI thread and its undo factory opens the step.
@@ -596,9 +597,10 @@ of the samples does, and take an optional version so an edit fails when the docu
 
 ### Threat model
 
-- **Who can connect.** Processes that run as the current user. On Windows the pipe allows the security identifier
-  of the user and denies network logons. On Linux and macOS the runtime closes each connection whose peer is another
-  user. The relay checks the owner of the pipe too, so it refuses one that another user created first.
+- **Who can connect.** Processes that run as the current user.
+  - On Windows the pipe allows the security identifier of the user and denies network logons.
+  - On Linux and macOS the runtime closes each connection whose peer is another user.
+  - The relay checks the pipe's owner, so it refuses a pipe that another user created first.
 - **What they reach.** The `Query` and `Action` commands that the rule exposes, with the arguments their handlers
   accept, and nothing else: no file, no shell and no other process. A handler that takes a path or a script is the
   host's to restrict, because the agent supplies the argument.
@@ -607,8 +609,8 @@ of the samples does, and take an optional version so an edit fails when the docu
 - **What stops the rest.** The bridge does not exist until `Start`. It opens no TCP port, so a web page or a remote
   machine cannot reach it. The pipe refuses other users, and the bridge refuses interactive commands and presets.
 - **What it does not stop.** A process of the same user, such as malware, can connect and run what an agent can, and
-  a token would not change that, because the same user can read the file that holds it. Keep a command that must not
-  run unattended out of the rule, or declare it `Interactive`.
+  a token would not change that, because the same user can read the file that holds it.
+- **What to do about it.** Keep a command that must not run unattended out of the rule, or declare it `Interactive`.
 
 ## What stays out
 

@@ -6,12 +6,10 @@ namespace Nickelony.Toolkit.FileWatching;
 
 /// <summary>Reads the files that the watch specifications select under one root folder into snapshot entries.</summary>
 /// <remarks>
-/// <para>
 /// The walk follows the watch specifications and includes hidden and system files because the file-system watcher observes
 /// them as well; reparse points (symbolic links and junctions) are excluded because neither the walk nor the watcher follows them consistently.
 /// Enumeration problems such as a directory that disappears mid-walk are contained and reported at debug level, so a walk does not throw
 /// for file-system races.
-/// </para>
 /// </remarks>
 internal sealed class FileSnapshotWalker
 {
@@ -260,12 +258,11 @@ internal sealed class FileSnapshotWalker
 	/// <param name="normalizedPath">The normalized file path.</param>
 	/// <returns>The first eight bytes of the SHA-256 hash over the hashed sample.</returns>
 	/// <remarks>
-	/// The fingerprint disambiguates entries whose timestamp and length are equal, for example when a file is rewritten
-	/// twice within one file-system timestamp tick. It is computed for every created or changed path, because a tracked entry must stay comparable
-	/// with a fresh full walk of the same content; skipping the read would make them disagree and report a spurious change. A file up to twice
-	/// <see cref="FingerprintSampleLength"/> is hashed in full; a larger file is hashed from a bounded head and tail sample, so the cost
-	/// stays constant instead of reading a multi-megabyte file on the dispatch path. The bounded sample can miss a same-length rewrite that changes
-	/// only the middle of a large file within one file-system timestamp tick, which is an accepted trade-off for the constant cost.
+	/// The fingerprint disambiguates entries whose timestamp and length are equal, for example when a file
+	/// is rewritten twice within one file-system timestamp tick. It is computed for every created or changed path, because a tracked entry
+	/// must stay comparable with a fresh full walk of the same content; skipping the read would make them disagree and report a spurious change.
+	/// A file up to twice <see cref="FingerprintSampleLength"/> is hashed in full; a larger file is hashed from a bounded head and tail sample, which
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FileWatchingGuide.md#the-snapshot-tracker">the file-watching guide</see> explains.
 	/// </remarks>
 	private static ulong ComputeFileContentFingerprint(string normalizedPath)
 	{

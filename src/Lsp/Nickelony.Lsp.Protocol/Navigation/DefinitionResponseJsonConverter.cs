@@ -6,15 +6,10 @@ namespace Nickelony.Lsp.Protocol;
 
 /// <summary>Converts definition responses between LSP location or location-link payloads and typed definition targets.</summary>
 /// <remarks>
-/// <para>
-/// A JSON <see langword="null"/> response deserializes to a <see langword="null"/> response because the converter is not invoked
-/// for JSON <see langword="null"/>. Malformed target entries are skipped instead of failing the whole response.
-/// </para>
-/// <para>
-/// A definition target is dereferenced to open a document and <see cref="DefinitionTargetPayload.Uri"/> is non-nullable, so an entry
-/// is kept only when it carries an absolute URI. A skipped entry is reported with a warning whether it is an object without a usable URI and range
-/// or a non-object value; only a JSON <see langword="null"/> entry stays silent.
-/// </para>
+/// Malformed target entries are skipped instead of failing the whole response. A definition target is dereferenced to open a document
+/// and <see cref="DefinitionTargetPayload.Uri"/> is non-nullable, so an entry is kept only when it carries an absolute URI. A skipped entry
+/// is reported with a warning whether it is an object without a usable URI and range or a non-object value; only a JSON <see langword="null"/> entry
+/// stays silent.
 /// </remarks>
 internal sealed class DefinitionResponseJsonConverter : TolerantPayloadJsonConverter<DefinitionResponse>
 {

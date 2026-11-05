@@ -47,8 +47,8 @@ public interface ILineCommentService
 	/// excludes that line, while a collapsed selection at a line start includes it. The returned edit can be a no-op when no selected line changes;
 	/// <see cref="ApplyEdit"/> skips identical text, and a caller that applies edits directly should too, to avoid a pointless undo entry.
 	/// The edit's offsets are valid only for the document state at call time, so a caller that applies it later must re-create it. The method takes
-	/// the editor document instead of a <see cref="LineCommentRequest"/>, because the request holds a snapshot that this method captures
-	/// from the document; a caller that already holds a snapshot calls <see cref="LineCommentPlanner"/> directly.
+	/// the document instead of a <see cref="LineCommentRequest"/>, whose snapshot it captures; a caller that already holds a snapshot calls
+	/// <see cref="LineCommentPlanner"/> directly.
 	/// </remarks>
 	bool TryCreateEdit(
 		TextDocument document,
@@ -64,16 +64,13 @@ public interface ILineCommentService
 	/// <param name="commentSyntax">The syntax providing the line-comment delimiter.</param>
 	/// <param name="action">The transformation to apply.</param>
 	/// <param name="spacing">How a commented line follows its delimiter; see <see cref="LineCommentSpacingStyle"/>.</param>
-	/// <param name="editTarget">
-	/// The host-owned target to which the edit is applied, or <see langword="null"/> to edit the editor's document directly.
-	/// </param>
+	/// <param name="editTarget">The target that receives the edit, or <see langword="null"/> to edit the editor's document directly.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="editor"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The editor has no document assigned.</exception>
 	/// <remarks>
-	/// A transformation that would not change the selected text is not applied, so the document and undo stack stay untouched when no selected line
-	/// has the delimiter to remove. A supplied target must satisfy the <see cref="ITextEditTarget"/> contract and apply the operation synchronously
-	/// within the call, because the recorded post-edit selection is restored right after the target returns; a target that publishes the change later
-	/// leaves the selection on stale content.
+	/// A transformation that would not change the selected text is not applied, so the document and undo stack stay untouched when no selected
+	/// line has the delimiter to remove. A supplied target must apply the operation synchronously within the call, because the recorded post-edit
+	/// selection is restored right after the target returns; a target that publishes the change later leaves the selection on stale content.
 	/// </remarks>
 	void ApplyEdit(
 		TextEditor editor,

@@ -11,17 +11,10 @@ namespace Nickelony.CodeKit.Documents.Reloading;
 /// it through without interpreting it, which is why the type parameter cannot be erased behind a non-generic facade.
 /// </typeparam>
 /// <remarks>
-/// <para>
-/// <see cref="QueueFiles"/> is safe on any thread, such as the dispatch of a file watcher, and <see cref="ProcessQueuedFilesAsync"/> starts
-/// a pass on the caller's thread or joins the pass that runs. A pass drains every path queued before it ends, including a path
-/// queued again while it was being reloaded, so a caller needs no loop of its own. A path the store does not track when its turn comes is dropped.
-/// A hook runs on the thread that started the pass until the pass has to wait for a hook that has not completed, and the hooks after that run
-/// on the thread that completes it, which is a thread-pool thread unless the hook completes its task elsewhere.
-/// </para>
-/// <para>
 /// A watcher that awaits a pass inside its dispatch stalls while a conflict prompt is open, and counts a throwing hook as a failed dispatch,
 /// so it queues the paths and starts the pass without awaiting it. A hook must not await the pass it runs in, because that pass waits for the hook.
-/// </para>
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#reload-coordination">document store guide</see> describes
+/// the passes and the threads that the hooks run on.
 /// </remarks>
 public sealed class FileReloadCoordinator<TDecision>
 {

@@ -35,9 +35,8 @@ public static class IndentationOperations
 	/// <paramref name="indentation"/> or <paramref name="indentationUnit"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// Truncates by the unit length rather than matching the unit, so an indentation that does not start with the unit still loses its trailing
-	/// characters (a tab unit removes one character from two leading spaces). An empty unit removes a single trailing character, and an indentation
-	/// shorter than the unit is removed entirely; callers that outdent by columns compute the column-aware result themselves.
+	/// The truncation is by the unit length, not by matching the unit, so an indentation that lacks the unit still loses its trailing characters.
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorGuide.md#indentation">editor guide</see> gives the edge cases.
 	/// </remarks>
 	public static string TruncateIndentationByUnitLength(string indentation, string indentationUnit)
 	{

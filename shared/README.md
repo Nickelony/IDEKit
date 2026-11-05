@@ -34,7 +34,7 @@ so the prose that two bindings repeat has one home. No project compiles the fold
 - **`AVALONIAEDIT`** is derived. A project states `<EditorEngine>Avalonia</EditorEngine>`, and
   `Directory.Build.targets` defines the symbol for it. A project that states `Wpf` compiles the `#else` branch.
 - **`AVALONIAASYNCCOORDINATION`**, **`AVALONIAKEYBINDINGS`** and **`AVALONIAQUICKPICK`** are derived too. An adapter
-  project and its test project state `<AdapterEngine>Avalonia</AdapterEngine>` or `<AdapterEngine>Wpf</AdapterEngine>`,
-  and `Directory.Build.targets` defines `AVALONIA` followed by the name of the folder that holds the project folder
-  in capitals (`QuickPick` for `src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Avalonia`) for an Avalonia
-  project. These projects state no editor engine, because they reference no editor.
+  project and its test project state `<AdapterEngine>Avalonia</AdapterEngine>` or `<AdapterEngine>Wpf</AdapterEngine>`.
+- **The adapter symbol is built from the folder name.** For an Avalonia project, `Directory.Build.targets` defines `AVALONIA` followed by the name of the folder that holds
+  the project folder in capitals (`QuickPick` for `src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Avalonia`).
+  These projects state no editor engine, because they reference no editor.

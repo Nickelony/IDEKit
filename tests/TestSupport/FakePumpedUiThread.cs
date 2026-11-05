@@ -10,7 +10,7 @@ namespace Nickelony.Testing;
 /// <para>
 /// This is the one queue-and-clock engine of the pumped test doubles. It exposes the thread as a <see cref="SynchronizationContext"/>
 /// and a <see cref="System.TimeProvider"/> because the quick pick controller takes the context of its creating thread and a time provider,
-/// and its internal dispatcher is built over them; <c>FakePumpedDispatcher</c> in the test support of the language-feature controllers wraps
+/// and its internal dispatcher is built over them. <c>FakePumpedDispatcher</c> in the test support of the language-feature controllers wraps
 /// the same engine as a public <c>IUiDispatcher</c> with priorities, so the two differ only in the facade a test reaches.
 /// </para>
 /// <para>
@@ -24,12 +24,14 @@ namespace Nickelony.Testing;
 /// at background priority, and a timer disposed after that still runs nothing.
 /// </para>
 /// <para>
-/// The constructor either installs the context as the thread's <see cref="SynchronizationContext"/>,
-/// which is the production shape because a continuation that captured it queues here, or clears the thread's context, so a continuation
-/// resumes on the thread pool whatever the test runner installed. A test that installs it pumps with <see cref="PumpUntil"/> and never awaits
-/// a pending task, because the continuation of a suspended await runs only when the owner pumps. <see cref="Dispose"/> restores the previous context,
-/// because the test host reuses its threads, and then cancels the calls that wait for the owner and rejects later ones the way a shutdown of a UI
-/// thread does.
+/// The constructor either installs the context as the thread's <see cref="SynchronizationContext"/>, which is the production
+/// shape because a continuation that captured it queues here, or clears the thread's context, so a continuation resumes on the thread pool
+/// whatever the test runner installed.
+/// </para>
+/// <para>
+/// A test that installs it pumps with <see cref="PumpUntil"/> and never awaits a pending task, because the continuation of a suspended await
+/// runs only when the owner pumps. <see cref="Dispose"/> restores the previous context, because the test host reuses its threads, and then cancels
+/// the calls that wait for the owner and rejects later ones the way a shutdown of a UI thread does.
 /// </para>
 /// </remarks>
 internal sealed class FakePumpedUiThread : IDisposable
@@ -353,8 +355,8 @@ internal sealed class FakePumpedUiThread : IDisposable
 		return true;
 	}
 
-	// Moves the clock to the due time of the earliest pending timer, unless that time is after the limit, and moves every timer that is due by
-	// then into the queue at background priority, in due order, so timers due at the same instant all queue before any of them runs.
+	// Moves the clock to the due time of the earliest pending timer, unless that time is after the limit. It moves every timer that is due
+	// by then into the queue at background priority, in due order, so timers due at the same instant all queue before any of them runs.
 	private bool FireNextTimer(TimeSpan through)
 	{
 		lock (_sync)

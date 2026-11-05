@@ -122,19 +122,11 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <exception cref="ArgumentException">The request's document id is empty or whitespace.</exception>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
-	/// <para>
-	/// This is a synchronous logical operation;
-	/// it does not write to disk. A document with unsaved changes stays tracked and reports <see cref="DocumentReleaseOutcome.UnsavedChanges"/>,
-	/// so the caller commits or discards first. A document that a file operation holds - a commit, a reload, a rename, a save-as, a delete,
-	/// or a directory operation that covers it - reports <see cref="DocumentReleaseOutcome.OperationInProgress"/>. A replacement that ran
-	/// first has made the document dirty or advanced its version, and a request that carries the identity of an earlier version
-	/// reports <see cref="DocumentReleaseOutcome.StaleDocument"/>.
-	/// </para>
-	/// <para>
-	/// After the release, a request that carries the released identity reports <c>DocumentNotFound</c>, and an open of the path reads the file
-	/// again as a new document with a new <see cref="DocumentKey"/>. The store does not know the views of a document: a host that attaches views
-	/// through a view coordinator releases through the coordinator, which refuses a document that has a view attached.
-	/// </para>
+	/// A document with unsaved changes stays tracked and reports <see cref="DocumentReleaseOutcome.UnsavedChanges"/>, so the caller
+	/// commits or discards first. A document that a file operation holds reports <see cref="DocumentReleaseOutcome.OperationInProgress"/>.
+	/// The store does not know the views of a document, so a host that attaches views through a view coordinator releases through the coordinator.
+	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#release">document store guide</see> describes
+	/// the release and what follows it.
 	/// </remarks>
 	DocumentReleaseResult Release(DocumentReleaseRequest request);
 
@@ -188,9 +180,10 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
-	/// Every tracked descendant is validated against the tracked stamp before the move and rebased onto the destination afterwards. While the move
-	/// runs the source subtree is reserved: an open inside it waits and then reads the post-move state, a file rename or save-as into it reports
-	/// a busy destination, and in-flight loads and writes inside it are awaited before the physical move.
+	/// Every tracked descendant is validated
+	/// against the tracked stamp before the move and rebased onto the destination afterwards. While the move runs, the source subtree is reserved,
+	/// as the
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#directory-operations">document store guide</see> describes.
 	/// </remarks>
 	Task<DocumentDirectoryRenameResult> RenameDirectoryAsync(DocumentDirectoryRenameRequest request, CancellationToken cancellationToken = default);
 
@@ -201,10 +194,10 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
-	/// Every tracked descendant is validated before deletion and removed from tracking after success. Deletion uses the supplied
-	/// file system (see <see cref="IDocumentFileSystem"/>). While the delete runs the directory subtree is reserved: an open inside it waits
-	/// and then reads the post-delete state, a file rename or save-as into it reports a busy destination, and in-flight loads and writes
-	/// inside it are awaited before the physical delete.
+	/// Every tracked descendant is validated before deletion and removed from tracking after success.
+	/// Deletion uses the supplied file system (see <see cref="IDocumentFileSystem"/>). While the delete runs, the directory subtree is reserved,
+	/// as the
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#directory-operations">document store guide</see> describes.
 	/// </remarks>
 	Task<DocumentDirectoryDeleteResult> DeleteDirectoryAsync(DocumentDirectoryDeleteRequest request, CancellationToken cancellationToken = default);
 }

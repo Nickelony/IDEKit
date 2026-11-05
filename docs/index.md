@@ -2,10 +2,11 @@
 
 Nickelony Toolkit is a set of .NET libraries in three families, and each family answers one question:
 
-- `Nickelony.CodeKit.*` only means something next to a code editor. `Nickelony.CodeKit.Text` holds the text model
-  that the other packages build on: snapshots, ranges, positions, the edit kernel and line diffing. They hold the
-  editor-neutral engines, the language-feature contracts and controllers, Markdown and TextMate support, the
-  document store, and the WPF and Avalonia editor bindings.
+- `Nickelony.CodeKit.*` only means something next to a code editor. Its packages hold the editor-neutral engines,
+  the language-feature contracts and controllers, Markdown and TextMate support, the document store, and the WPF and
+  Avalonia editor bindings.
+  - `Nickelony.CodeKit.Text` holds the text model that the other packages build on: snapshots, ranges, positions,
+    the edit kernel and line diffing.
 - `Nickelony.Lsp.*` speaks the Language Server Protocol. `Nickelony.Lsp.Protocol` holds the message types and the
   serializer options that read and write them, for a client or a server. The client, the provider framework and the
   ready language packages implement the language-feature contracts over a real language server.

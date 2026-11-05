@@ -11,7 +11,6 @@ internal static class MarkupContentParser
 	/// Applies the parser's shared markup policy to a markup payload: Markdown is line-ending normalized, plain text is trimmed, and a blank result
 	/// means the content is absent.
 	/// </summary>
-	/// <param name="payload">The protocol markup payload, or <see langword="null"/> when the server sent none.</param>
 	/// <returns>The normalized content, or <see langword="default"/> when the payload carries no usable text.</returns>
 	/// <remarks>
 	/// Completion documentation, hover content, and signature-help documentation all read a payload through this method,

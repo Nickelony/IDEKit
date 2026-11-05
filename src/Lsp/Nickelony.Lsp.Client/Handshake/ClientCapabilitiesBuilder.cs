@@ -20,11 +20,7 @@ internal static class ClientCapabilitiesBuilder
 {
 	private const string DynamicRegistrationPropertyName = "dynamicRegistration";
 
-	/// <summary>
-	/// Builds the client-capabilities payload, normalizing member casing to the protocol's lower-camel convention, forcing dynamic registration
-	/// and semantic-token multiline and overlapping support off, setting work-done progress and workspace applyEdit to whether their hooks are set,
-	/// and pinning the UTF-16 position encoding.
-	/// </summary>
+	/// <summary>Builds the client-capabilities payload, normalized to the capabilities the client services.</summary>
 	/// <param name="clientCapabilities">The host's capabilities, or <see langword="null"/> for none.</param>
 	/// <param name="hooks">The host hooks, whose presence decides the work-done progress and applyEdit capabilities.</param>
 	/// <param name="logger">The logger that receives the warning for a payload that is not a JSON object.</param>
@@ -77,7 +73,6 @@ internal static class ClientCapabilitiesBuilder
 	/// Forces <c>textDocument.semanticTokens.multilineTokenSupport</c> and <c>overlappingTokenSupport</c> to <see langword="false"/> when the host
 	/// payload advertises them.
 	/// </summary>
-	/// <param name="rootObject">The root capabilities object.</param>
 	/// <remarks>
 	/// The semantic-token decoder implements the unsupported-multi-line-token rule (a token is clamped to its line end), and the decoded model
 	/// cannot represent overlapping tokens.

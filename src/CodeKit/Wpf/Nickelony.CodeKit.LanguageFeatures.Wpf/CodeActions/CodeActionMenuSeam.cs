@@ -8,9 +8,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 
 /// <summary>Applies placement, visibility, and focus handling to a code-action menu through the WPF members.</summary>
 /// <remarks>
-/// The menu presenter is shared binding source, and the menu model is the one spot where the engines disagree on shape: WPF places a context menu
-/// at a relative point and closes it through the <c>StaysOpen</c> flag, while Avalonia anchors a top-left point through the shared popup properties
-/// and light-dismisses it. This type is the WPF half of that seam. The bindings declare the same members, so the shared presenter reads one name.
+/// The menu model is the one spot where the engines disagree on shape. WPF places a context menu at a relative point and closes
+/// it through the <c>StaysOpen</c> flag, while Avalonia anchors a top-left point through the shared popup properties and light-dismisses it.
 /// </remarks>
 internal static class CodeActionMenuSeam
 {

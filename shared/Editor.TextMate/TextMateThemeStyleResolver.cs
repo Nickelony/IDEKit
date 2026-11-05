@@ -26,14 +26,9 @@ namespace Nickelony.CodeKit.TextMate.Wpf;
 
 /// <summary>Resolves TextMate token scopes into <see cref="TextRunStyle"/> instances using a <see cref="TextMateTokenTheme"/>.</summary>
 /// <remarks>
-/// <para>
-/// The selector matching, the rule ranking, and the theme value conventions are those of <see cref="TextMateScopeResolver"/>, which this type wraps.
-/// This type converts the neutral result to the toolkit's brush and text decorations.
-/// </para>
-/// <para>
-/// Styles that resolve to the same color and traits share one brush and one decoration collection, and one resolver can be shared by several editors
-/// and threads.
-/// </para>
+/// The selector matching, the rule ranking, and the theme value conventions are those of <see cref="TextMateScopeResolver"/>, which this type wraps;
+/// this type converts the neutral result to the toolkit's brush and text decorations. Styles that resolve to the same color and traits share
+/// one brush and one decoration collection, and one resolver can be shared by several editors and threads.
 /// </remarks>
 internal sealed class TextMateThemeStyleResolver
 {
@@ -47,10 +42,7 @@ internal sealed class TextMateThemeStyleResolver
 	private readonly ConcurrentDictionary<TextMateTokenStyle, TextRunStyle> _runStyles = new();
 
 	/// <param name="theme">The token theme whose rules drive style resolution.</param>
-	/// <param name="logger">
-	/// An optional logger that reports invalid foreground colors, unsupported selectors, unrecognized font style traits, misplaced child combinators,
-	/// and <see langword="null"/> theme rules.
-	/// </param>
+	/// <param name="logger">An optional logger that reports theme rules the resolver cannot apply.</param>
 	internal TextMateThemeStyleResolver(TextMateTokenTheme theme, ILogger? logger = null) =>
 		_scopeResolver = new TextMateScopeResolver(theme, logger);
 

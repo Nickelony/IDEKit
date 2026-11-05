@@ -12,9 +12,6 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 public static class WhitespaceOperations
 {
 	/// <summary>Converts leading space indentation to tabs using the specified tab size.</summary>
-	/// <param name="text">The text to convert.</param>
-	/// <param name="tabSize">The number of spaces per tab stop.</param>
-	/// <returns>The converted text.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <paramref name="tabSize"/> is less than or equal to zero or greater than <see cref="IndentationOperations.MaxSize"/>.
@@ -33,9 +30,6 @@ public static class WhitespaceOperations
 	}
 
 	/// <summary>Converts leading tab indentation to spaces using the specified tab size.</summary>
-	/// <param name="text">The text to convert.</param>
-	/// <param name="tabSize">The number of spaces per tab stop.</param>
-	/// <returns>The converted text.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <paramref name="tabSize"/> is less than or equal to zero or greater than <see cref="IndentationOperations.MaxSize"/>.
@@ -55,10 +49,6 @@ public static class WhitespaceOperations
 	}
 
 	/// <summary>Changes the number of spaces of one indentation level in space-indented text.</summary>
-	/// <param name="text">The text to convert.</param>
-	/// <param name="currentSize">The number of spaces of one level in <paramref name="text"/>.</param>
-	/// <param name="newSize">The number of spaces of one level in the result.</param>
-	/// <returns>The converted text.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <paramref name="currentSize"/> or <paramref name="newSize"/> is less than or equal to zero or greater
@@ -80,9 +70,6 @@ public static class WhitespaceOperations
 	}
 
 	/// <summary>Expands every tab in the text to as many spaces as needed to reach the next tab stop.</summary>
-	/// <param name="text">The text to convert.</param>
-	/// <param name="tabSize">The number of spaces per tab stop.</param>
-	/// <returns>The converted text.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <paramref name="tabSize"/> is less than or equal to zero or greater than <see cref="IndentationOperations.MaxSize"/>.

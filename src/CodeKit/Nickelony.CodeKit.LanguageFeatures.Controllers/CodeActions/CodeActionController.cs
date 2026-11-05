@@ -15,33 +15,27 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The controller owns the request policy and the provider answers it; the host owns the mapping from an editor
-/// context to a request. For every settled context the controller builds a <see cref="CodeActionSelection"/> and asks the host's request
-/// builder which range (if any) to ask about; a <see langword="null"/> request vetoes the context. The context carries a lazily materialized snapshot
-/// of the document text, so a settled request whose builder does not read the text does not copy the whole document; a host that reads it pays
-/// the copy once per settled request, and can raise <see cref="CodeActionControllerOptions.RequestDebounceDelay"/> to reduce how often that happens.
+/// The controller owns the request policy and the provider answers it; the host owns
+/// the mapping from an editor context to a request. For every settled context the controller builds a <see cref="CodeActionSelection"/> and asks
+/// the host's request builder which range (if any) to ask about; a <see langword="null"/> request vetoes the context. The context carries a lazily
+/// materialized snapshot of the document text, so a builder that does not read the text never copies the document; a host that reads it pays the copy
+/// once per settled request, and can raise <see cref="CodeActionControllerOptions.RequestDebounceDelay"/> to reduce how often that happens.
 /// </para>
 /// <para>
-/// A completed result is published only when no newer context change invalidated it, and the indicator
-/// belongs to the line the caret was on when the result was published. The dispatched publication step compares
-/// a generation that every request, context change, document replacement, cancellation, and invalidation advances, and it checks that the controller
-/// is not disposed, so a result or a failure that one of them made stale never reaches the published state, whichever thread the provider
+/// A completed result is published only when no newer
+/// context change invalidated it, and the indicator belongs to the line the caret was on when the result was published. The dispatched publication
+/// step compares a generation that every request, context change, document replacement, cancellation, and invalidation advances.
+/// It also checks that the controller is not disposed, so a stale result or failure never reaches the published state, whichever thread the provider
 /// continuation ran on. <include file="../../../../shared/docs/ThreadAffinity.xml" path="doc/members/member[@name='ThreadAffinity.Remarks']/*"/>
 /// </para>
 /// <para>
-/// The controller presents nothing itself. A presenter - an indicator margin and a menu, a status-bar light bulb,
-/// or a popup the host builds from <see cref="Actions"/> - refreshes when <see cref="Changed"/> is raised, reads <see cref="Actions"/>,
+/// The controller presents nothing itself. A presenter refreshes when <see cref="Changed"/> is raised, reads <see cref="Actions"/>,
 /// <see cref="HasActions"/> and <see cref="GetMarkedLineNumbers"/>, and runs a chosen action through <see cref="ExecuteActionAsync"/>.
 /// </para>
 /// <para>
-/// The host calls <see cref="RequestAsync"/> when state the request depends on changed outside the editor -
+/// The host calls <see cref="RequestAsync"/> when state the request depends on changed outside the editor,
 /// for example after the provider reported new diagnostics, because diagnostic-based quick fixes can become available without a caret move.
 /// Editor context changes (caret, selection, and document) schedule a debounced request on their own.
-/// </para>
-/// <para>
-/// Actions are snapshots: the user may invoke an action after the document changed. The controller refuses an action when the editor's text differs
-/// from the text the action was requested for, as <see cref="ExecuteActionAsync"/> says, so a host's execute hook never receives a stale action;
-/// the host's edit pipeline stays the last guard for text that changes between the hook's start and its edit.
 /// </para>
 /// </remarks>
 public sealed partial class CodeActionController : IDisposable, IChangeNotificationSource, ILineStatusSource
@@ -101,8 +95,8 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	private CodeActionSelection? _publishedSelection;
 
 	/// <param name="selectionSource">
-	/// The source of the editor context. The controller owns it from the moment this constructor returns and disposes it in <see cref="Dispose"/>;
-	/// when the constructor throws, the caller still owns the source.
+	/// The source of the editor context, which the controller owns once this constructor returns and disposes in <see cref="Dispose"/>;
+	/// when the constructor throws, the caller still owns it.
 	/// </param>
 	/// <param name="provider">The provider that supplies the code actions for a request.</param>
 	/// <param name="hooks">The host callbacks.</param>
@@ -199,9 +193,11 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	/// the action's command after the hook returned, so the command sees the edit applied.
 	/// </para>
 	/// <para>
-	/// Every action addresses the editor text its request was built from. The controller refuses an action when the editor's text
-	/// differs from it, and one that a newer publication replaced, before it resolves or applies anything, and again after a resolution returned,
-	/// because the user can type while the provider computes the edit. A second call for an action whose first call is still running does nothing.
+	/// The controller refuses an action when the editor's text differs from the text its request
+	/// was built from, and one that a newer publication replaced, before it resolves or applies anything and again after a resolution returned,
+	/// because the user can type while the provider computes the edit. A second call for an action whose first
+	/// call is still running returns <see cref="CodeActionExecutionOutcome.AlreadyRunning"/>. The host's edit pipeline stays the last guard for text
+	/// that changes between the hook's start and its edit.
 	/// </para>
 	/// </remarks>
 	public async Task<CodeActionExecutionOutcome> ExecuteActionAsync(CodeAction action)
