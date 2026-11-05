@@ -136,9 +136,14 @@ behind an interface.
 raises `Changed` after explicit toggles, clears, and restores. Anchors move with the text, so an edit
 before a bookmark keeps it on its line.
 
-Around document swaps, reads for a swapped-in document report no bookmarks, and stale anchors are
-discarded on the next mutation. `SaveTo` throws while the bookmarks are not bound to the current document,
-instead of persisting an empty set that would delete the stored bookmarks.
+Around document swaps, reads for a swapped-in document report no bookmarks, and the bookmarks do not carry
+over, because they mark lines of the old document. A tracker built over a `TextArea` releases its anchors,
+and with them the old document, as soon as the text area shows another document; it raises no `Changed` for
+the release. A tracker built over a document provider cannot see the swap, so it keeps its anchors until the
+next mutation. Dispose a tracker that a host drops before its text area, so the text area stops holding it.
+
+`SaveTo` throws while the bookmarks are not bound to the current document, instead of persisting an empty
+set that would delete the stored bookmarks.
 
 `IsBoundToCurrentDocument` reports that state, so a host can guard a save without a catch.
 `ClearBookmarks` binds the tracker to the current document first, so a cleared set can be persisted

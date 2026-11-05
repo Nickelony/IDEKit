@@ -11,9 +11,11 @@ Nickelony.CodeKit.Editor.Wpf.AutoClosing.IAutoClosingService.TryPlanAction(Nicke
 Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkMargin
 Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkMargin.BookmarkMargin(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkSource! bookmarkSource, Nickelony.CodeKit.Editor.Bookmarks.IBookmarkToggler! bookmarkToggler) -> void
 Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker
+Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.BookmarkTracker(ICSharpCode.AvalonEdit.Editing.TextArea! textArea) -> void
 Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.BookmarkTracker(System.Func<ICSharpCode.AvalonEdit.Document.TextDocument?>! documentProvider) -> void
 Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.Changed -> System.EventHandler?
 Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.ClearBookmarks() -> void
+Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.Dispose() -> void
 Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.GetMarkedLineNumbers() -> System.Collections.Generic.IReadOnlyList<int>!
 Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.GetNextBookmarkLine(int offset) -> ICSharpCode.AvalonEdit.Document.DocumentLine?
 Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.GetPreviousBookmarkLine(int offset) -> ICSharpCode.AvalonEdit.Document.DocumentLine?

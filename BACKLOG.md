@@ -754,12 +754,6 @@ The line view updates incrementally, but each finished document update still run
 (~2.8 ms average for 20k-line random-edit probes, and about 150 ms for a 4,000-line batch of indentation edits). Re-open if
 large-document typing shows marker latency; a dirty-region diff is the eventual shape.
 
-### EDITOR-8 - Eager bookmark-anchor release on document swap
-**P4 · bug · trigger-gated**
-
-Stale anchors keep the previous document alive until the next mutation; reads stay side-effect free by design and `IsBoundToCurrentDocument`
-guards persistence. An explicit rebind or a swap notification lands with the first host that swaps documents without mutating bookmarks.
-
 ### EDITOR-9 - Comment feature set
 **P3 · feature · trigger-gated**
 

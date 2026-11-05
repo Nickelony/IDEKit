@@ -31,7 +31,7 @@ internal sealed class SampleLineStatus : IDisposable
 	internal SampleLineStatus(TextEditor editor, IBookmarkStore store)
 	{
 		_store = store;
-		_bookmarks = new BookmarkTracker(() => editor.Document);
+		_bookmarks = new BookmarkTracker(editor.TextArea);
 		_unsavedChanges = new UnsavedChangesTracker(() => editor.Document);
 
 		_bookmarkMargin = new BookmarkMargin(_bookmarks, _bookmarks);
@@ -80,7 +80,11 @@ internal sealed class SampleLineStatus : IDisposable
 	/// <summary>Toggles the bookmark of the line at the offset.</summary>
 	internal void ToggleBookmark(int offset) => _bookmarks.ToggleBookmark(offset);
 
-	public void Dispose() => _unsavedChanges.Dispose();
+	public void Dispose()
+	{
+		_bookmarks.Dispose();
+		_unsavedChanges.Dispose();
+	}
 
 	private void SaveBookmarks()
 	{

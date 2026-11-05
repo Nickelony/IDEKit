@@ -11,9 +11,11 @@ Nickelony.CodeKit.Editor.Avalonia.AutoClosing.IAutoClosingService.TryPlanAction(
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkMargin
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkMargin.BookmarkMargin(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkSource! bookmarkSource, Nickelony.CodeKit.Editor.Bookmarks.IBookmarkToggler! bookmarkToggler) -> void
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker
+Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.BookmarkTracker(AvaloniaEdit.Editing.TextArea! textArea) -> void
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.BookmarkTracker(System.Func<AvaloniaEdit.Document.TextDocument?>! documentProvider) -> void
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.Changed -> System.EventHandler?
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.ClearBookmarks() -> void
+Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.Dispose() -> void
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.GetMarkedLineNumbers() -> System.Collections.Generic.IReadOnlyList<int>!
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.GetNextBookmarkLine(int offset) -> AvaloniaEdit.Document.DocumentLine?
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.GetPreviousBookmarkLine(int offset) -> AvaloniaEdit.Document.DocumentLine?

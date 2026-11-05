@@ -3,9 +3,11 @@ using Nickelony.CodeKit.Editor.Bookmarks;
 using Nickelony.CodeKit.Editor.Notifications;
 #if AVALONIAEDIT
 using AvaloniaEdit.Document;
+using AvaloniaEdit.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
 #else
 using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Text;
 #endif
 
@@ -23,13 +25,16 @@ namespace Nickelony.CodeKit.Editor.Wpf.Bookmarks;
 /// <remarks>
 /// Bookmarks live in memory, and the tracker runs on the document's owner thread; persistence is optional through an <see cref="IBookmarkStore"/>,
 /// for which <see cref="BookmarkWorkspaceStore"/> and <see cref="BookmarkSidecarStore"/> are ready-made. The anchors bind
-/// to the document the provider returns. A different document reports no bookmarks, and the stale anchors are discarded on the next mutation,
-/// whose <see cref="Changed"/> notification reports the discard. A host must restore bookmarks for a new document. A bookmark follows
-/// the marked line's content, so a line break inserted at the start of a bookmarked line moves the bookmark down with that content.
+/// to the document the provider returns. A different document reports no bookmarks, and a host must restore bookmarks for a new document.
+/// A tracker built over a <see cref="TextArea"/> releases its anchors, and with them the old document, when the text area shows another document.
+/// A tracker built over a provider cannot see the swap, so it keeps its anchors until the next mutation, whose <see cref="Changed"/> notification
+/// reports the discard. A bookmark follows the marked line's content, so a line break inserted at the start of a bookmarked line moves the bookmark
+/// down with that content.
 /// </remarks>
-public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChangeNotificationSource
+public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChangeNotificationSource, IDisposable
 {
 	private readonly Func<TextDocument?> _documentProvider;
+	private readonly TextArea? _textArea;
 	private readonly List<TextAnchor> _bookmarkAnchors = [];
 
 	// Reused by every prune, which runs on each toggle, so the pass allocates no set.
@@ -67,6 +72,33 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	{
 		ArgumentNullException.ThrowIfNull(documentProvider);
 		_documentProvider = documentProvider;
+	}
+
+	/// <param name="textArea">The text area whose document the bookmarks mark.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="textArea"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The tracker releases its anchors, and the old document with them, when the text area shows another document, without a <see cref="Changed"/>.
+	/// </remarks>
+	public BookmarkTracker(TextArea textArea)
+	{
+		ArgumentNullException.ThrowIfNull(textArea);
+
+		_textArea = textArea;
+		_documentProvider = () => textArea.Document;
+
+		textArea.DocumentChanged += HandleDocumentChanged;
+	}
+
+	/// <summary>Stops listening to the text area and releases the anchors, which keep their document reachable.</summary>
+	/// <remarks>
+	/// Disposal is optional, because the editor typically owns the tracker; it releases an abandoned tracker from the text area's event.
+	/// </remarks>
+	public void Dispose()
+	{
+		if (_textArea is not null)
+			_textArea.DocumentChanged -= HandleDocumentChanged;
+
+		ReleaseAnchors();
 	}
 
 	/// <summary>
@@ -320,7 +352,7 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	/// from the one that holds them.
 	/// </summary>
 	/// <remarks>
-	/// Until the next mutation, the stale anchors keep the previous document alive.
+	/// A tracker built over a provider reaches this only at a mutation, so until then its stale anchors keep the previous document alive.
 	/// </remarks>
 	private TextDocument ReconcileDocument()
 	{
@@ -336,6 +368,21 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 
 		_bookmarkDocument = document;
 		return document;
+	}
+
+	/// <summary>Releases the anchors when the text area shows a document other than the one that holds them.</summary>
+	private void HandleDocumentChanged(object? sender, EventArgs e)
+	{
+		if (_bookmarkDocument is not null && !ReferenceEquals(_bookmarkDocument, _documentProvider()))
+			ReleaseAnchors();
+	}
+
+	/// <summary>Drops the anchors and the document reference, so the document they belong to can be collected.</summary>
+	private void ReleaseAnchors()
+	{
+		_bookmarkAnchors.Clear();
+		_bookmarkDocument = null;
+		_bookmarkedLinesCache.Invalidate();
 	}
 
 	private void RaiseChanged()

@@ -49,7 +49,7 @@ var tracker = new UnsavedChangesTracker(() => editor.Document);
 tracker.SetBaseline(originalText);                       // after load or save
 editor.TextArea.LeftMargins.Add(new ChangeMarkerMargin(tracker));
 
-var bookmarks = new BookmarkTracker(() => editor.Document);
+var bookmarks = new BookmarkTracker(editor.TextArea);
 // ".myapp" is a sample name; the host supplies the real one. A host with no project folder takes
 // BookmarkSidecarStore, which writes a sidecar file beside each document, instead.
 var workspace = WorkspaceStateStore.CreateInWorkspace(rootFolder, ".myapp", LocalPathComparisonPolicy.ForCurrentPlatform);
