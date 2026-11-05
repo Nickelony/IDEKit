@@ -1,10 +1,18 @@
 root = true
 
+# Every file is UTF-8 without a byte order mark, and a data file ends with a newline.
+[*]
+charset = utf-8
+
+[*.{json,yml,yaml,md}]
+insert_final_newline = true
+
 [*.cs]
 
 # A pin is a `dotnet_diagnostic.<ID>.severity` line, one for each ZA rule, and format.ps1 runs each rule that is not `none`.
-# A `none` rule ships off and stays off: it is the half of a pair whose other half is on, or a rule that asks for a shape the tree does not write.
-# The pins follow Stanza's, except where a comment says why this tree differs.
+# A `none` rule ships off and stays off: it is the half of a pair whose other half is on, a rule that asks for a shape the tree does not write,
+# or a rule that reports so many sites that the tree is not rewritten for it.
+# The pins and the options follow Stanza's, except where a comment says why this tree differs.
 
 # Blank lines between units.
 dotnet_diagnostic.ZA0001.severity = warning
@@ -14,92 +22,138 @@ dotnet_diagnostic.ZA0004.severity = warning
 dotnet_diagnostic.ZA0005.severity = warning
 dotnet_diagnostic.ZA0006.severity = warning
 dotnet_diagnostic.ZA0007.severity = warning
-
-# Off, unlike Stanza: the IDE step and CSharpier both remove the blank line this rule puts between import groups.
-dotnet_diagnostic.ZA0008.severity = none
-
+dotnet_diagnostic.ZA0008.severity = warning
 dotnet_diagnostic.ZA0009.severity = warning
-dotnet_diagnostic.ZA0052.severity = warning
-dotnet_diagnostic.ZA0053.severity = warning
-
-# Blank lines inside delimited lists.
-dotnet_diagnostic.ZA0010.severity = none
+dotnet_diagnostic.ZA0010.severity = warning
 dotnet_diagnostic.ZA0011.severity = warning
 dotnet_diagnostic.ZA0012.severity = warning
 dotnet_diagnostic.ZA0013.severity = warning
-dotnet_diagnostic.ZA0014.severity = none
+dotnet_diagnostic.ZA0014.severity = warning
 dotnet_diagnostic.ZA0015.severity = warning
-dotnet_diagnostic.ZA0016.severity = warning
-dotnet_diagnostic.ZA0017.severity = none
-dotnet_diagnostic.ZA0018.severity = warning
-dotnet_diagnostic.ZA0019.severity = warning
-dotnet_diagnostic.ZA0020.severity = none
-dotnet_diagnostic.ZA0021.severity = warning
-dotnet_diagnostic.ZA0022.severity = warning
-dotnet_diagnostic.ZA0023.severity = none
-dotnet_diagnostic.ZA0024.severity = warning
-dotnet_diagnostic.ZA0025.severity = warning
-dotnet_diagnostic.ZA0026.severity = none
-dotnet_diagnostic.ZA0027.severity = warning
-dotnet_diagnostic.ZA0028.severity = warning
-dotnet_diagnostic.ZA0029.severity = none
-dotnet_diagnostic.ZA0030.severity = warning
-dotnet_diagnostic.ZA0031.severity = warning
-dotnet_diagnostic.ZA0032.severity = none
-dotnet_diagnostic.ZA0033.severity = warning
+
+# Off, unlike Stanza: this rule asks for the blank line between import groups that `dotnet_separate_import_directive_groups = false` removes.
+dotnet_diagnostic.ZA0016.severity = none
+
+dotnet_diagnostic.ZA0017.severity = warning
+dotnet_diagnostic.ZA0051.severity = warning
+dotnet_diagnostic.ZA0052.severity = warning
+
+# Off, unlike Stanza: this tree separates its single-line members with a blank line, and the rule would join every run of more than three.
+dotnet_diagnostic.ZA0053.severity = none
+
+dotnet_diagnostic.ZA0054.severity = none
+dotnet_diagnostic.ZA0055.severity = none
+dotnet_diagnostic.ZA0056.severity = warning
+
+# Delimited lists.
+dotnet_diagnostic.ZA0101.severity = none
+dotnet_diagnostic.ZA0102.severity = warning
+dotnet_diagnostic.ZA0103.severity = warning
+dotnet_diagnostic.ZA0111.severity = warning
+dotnet_diagnostic.ZA0112.severity = none
+dotnet_diagnostic.ZA0113.severity = warning
+dotnet_diagnostic.ZA0121.severity = warning
+dotnet_diagnostic.ZA0122.severity = none
+dotnet_diagnostic.ZA0123.severity = warning
+dotnet_diagnostic.ZA0131.severity = warning
+dotnet_diagnostic.ZA0132.severity = none
+dotnet_diagnostic.ZA0133.severity = warning
+dotnet_diagnostic.ZA0141.severity = warning
+dotnet_diagnostic.ZA0142.severity = none
+dotnet_diagnostic.ZA0143.severity = warning
+dotnet_diagnostic.ZA0151.severity = warning
+dotnet_diagnostic.ZA0152.severity = none
+dotnet_diagnostic.ZA0153.severity = warning
+dotnet_diagnostic.ZA0161.severity = warning
+dotnet_diagnostic.ZA0162.severity = none
+dotnet_diagnostic.ZA0163.severity = warning
+dotnet_diagnostic.ZA0171.severity = warning
+dotnet_diagnostic.ZA0172.severity = none
+dotnet_diagnostic.ZA0173.severity = warning
+dotnet_diagnostic.ZA0198.severity = warning
+dotnet_diagnostic.ZA0199.severity = none
 
 # Clauses and braces.
-dotnet_diagnostic.ZA0034.severity = none
-dotnet_diagnostic.ZA0035.severity = warning
-dotnet_diagnostic.ZA0036.severity = warning
-dotnet_diagnostic.ZA0037.severity = warning
-dotnet_diagnostic.ZA0038.severity = warning
-dotnet_diagnostic.ZA0039.severity = warning
-
-# Member bodies.
-dotnet_diagnostic.ZA0040.severity = warning
-dotnet_diagnostic.ZA0041.severity = warning
-dotnet_diagnostic.ZA0042.severity = none
-dotnet_diagnostic.ZA0043.severity = warning
-dotnet_diagnostic.ZA0044.severity = warning
-dotnet_diagnostic.ZA0045.severity = warning
-dotnet_diagnostic.ZA0046.severity = none
-
-# Regions.
-dotnet_diagnostic.ZA0047.severity = warning
-dotnet_diagnostic.ZA0048.severity = warning
-dotnet_diagnostic.ZA0049.severity = warning
-
-# Argument names.
-dotnet_diagnostic.ZA0050.severity = warning
-dotnet_diagnostic.ZA0051.severity = warning
-
-# Markup in raw strings.
-dotnet_diagnostic.ZA0101.severity = warning
-dotnet_diagnostic.ZA0102.severity = none
-dotnet_diagnostic.ZA0103.severity = warning
-dotnet_diagnostic.ZA0104.severity = warning
-dotnet_diagnostic.ZA0105.severity = warning
-
-# Documentation comments.
-dotnet_diagnostic.ZA0201.severity = warning
+dotnet_diagnostic.ZA0201.severity = none
 dotnet_diagnostic.ZA0202.severity = warning
 dotnet_diagnostic.ZA0203.severity = warning
 dotnet_diagnostic.ZA0204.severity = warning
 dotnet_diagnostic.ZA0205.severity = warning
 dotnet_diagnostic.ZA0206.severity = warning
-dotnet_diagnostic.ZA0207.severity = none
-dotnet_diagnostic.ZA0208.severity = warning
-dotnet_diagnostic.ZA0209.severity = warning
-dotnet_diagnostic.ZA0210.severity = warning
-dotnet_diagnostic.ZA0211.severity = warning
-dotnet_diagnostic.ZA0212.severity = warning
-dotnet_diagnostic.ZA0213.severity = warning
+
+# Member bodies.
+dotnet_diagnostic.ZA0301.severity = warning
+dotnet_diagnostic.ZA0302.severity = warning
+dotnet_diagnostic.ZA0303.severity = none
+dotnet_diagnostic.ZA0304.severity = warning
+dotnet_diagnostic.ZA0305.severity = warning
+dotnet_diagnostic.ZA0306.severity = warning
+dotnet_diagnostic.ZA0307.severity = none
+
+# Regions and conditional blocks.
+dotnet_diagnostic.ZA0401.severity = warning
+
+# Off, unlike Stanza: a shared source opens with an `#if` block inside its import list, in the shape that docs/EditorSharingGuide.md shows.
+dotnet_diagnostic.ZA0402.severity = none
+
+dotnet_diagnostic.ZA0403.severity = warning
+dotnet_diagnostic.ZA0404.severity = warning
+dotnet_diagnostic.ZA0405.severity = warning
+
+# Argument names.
+dotnet_diagnostic.ZA0501.severity = warning
+dotnet_diagnostic.ZA0502.severity = none
+dotnet_diagnostic.ZA0503.severity = warning
+
+# Statement simplification.
+dotnet_diagnostic.ZA0601.severity = warning
+dotnet_diagnostic.ZA0602.severity = warning
+
+# Expression style.
+dotnet_diagnostic.ZA0651.severity = warning
+dotnet_diagnostic.ZA0652.severity = none
+
+# Documentation comments.
+dotnet_diagnostic.ZA0901.severity = warning
+dotnet_diagnostic.ZA0902.severity = warning
+dotnet_diagnostic.ZA0903.severity = warning
+dotnet_diagnostic.ZA0904.severity = warning
+dotnet_diagnostic.ZA0905.severity = warning
+dotnet_diagnostic.ZA0906.severity = warning
+dotnet_diagnostic.ZA0907.severity = none
+dotnet_diagnostic.ZA0908.severity = warning
+dotnet_diagnostic.ZA0909.severity = warning
+dotnet_diagnostic.ZA0910.severity = warning
+dotnet_diagnostic.ZA0911.severity = warning
+dotnet_diagnostic.ZA0912.severity = warning
+dotnet_diagnostic.ZA0913.severity = warning
+dotnet_diagnostic.ZA0914.severity = warning
 
 # Plain comments.
-dotnet_diagnostic.ZA0214.severity = warning
-dotnet_diagnostic.ZA0215.severity = warning
-dotnet_diagnostic.ZA0216.severity = warning
+dotnet_diagnostic.ZA0951.severity = warning
+dotnet_diagnostic.ZA0952.severity = warning
+dotnet_diagnostic.ZA0953.severity = warning
+
+# Limits.
+dotnet_diagnostic.ZA1001.severity = none
+dotnet_diagnostic.ZA1002.severity = warning
+dotnet_diagnostic.ZA1003.severity = warning
+dotnet_diagnostic.ZA1004.severity = warning
+dotnet_diagnostic.ZA1005.severity = warning
+dotnet_diagnostic.ZA1006.severity = warning
+dotnet_diagnostic.ZA1007.severity = warning
+
+# Markup in raw strings.
+dotnet_diagnostic.ZA2001.severity = warning
+dotnet_diagnostic.ZA2002.severity = none
+dotnet_diagnostic.ZA2003.severity = warning
+dotnet_diagnostic.ZA2004.severity = warning
+dotnet_diagnostic.ZA2005.severity = warning
+dotnet_diagnostic.ZA2006.severity = warning
+dotnet_diagnostic.ZA2007.severity = warning
+dotnet_diagnostic.ZA2008.severity = warning
+dotnet_diagnostic.ZA2009.severity = none
+dotnet_diagnostic.ZA2010.severity = warning
 
 # Disables expression body suggestions that conflict with the configured Stanza body rules.
 dotnet_diagnostic.IDE0021.severity = none
@@ -121,6 +175,9 @@ dotnet_diagnostic.IDE0059.severity = none
 # and this rule stays off so the style pass of format.ps1 does not convert an explicit constructor.
 dotnet_diagnostic.IDE0290.severity = none
 
+# IDE0005, IDE0051, IDE0052 and IDE0060 stay unpinned, unlike Stanza: a fix removes a using, a member or a parameter, and a shared source compiles
+# into two engine views, so a fix that suits one view can break the other. `dotnet_code_quality_unused_parameters = all` also reaches public members.
+
 # Disabled because the fix merges an assignment into an initializer across an `#if` region, which leaves one branch invalid.
 dotnet_diagnostic.IDE0017.severity = none
 
@@ -140,6 +197,65 @@ dotnet_diagnostic.CA1861.severity = none
 
 # Disabled so a fix does not hoist a `SearchValues` instance into a new static field.
 dotnet_diagnostic.CA1870.severity = none
+
+# These pins hold the CA rules that guard something this code can get wrong: a culture-sensitive string call, an ignored result, a wrong exception,
+# a missed cancellation token, a broken equality or disposal contract, a weak hash, or a LINQ, string or dictionary call that costs more than its replacement.
+# Naming and API-design rules are left out because CONVENTIONS.md and the naming rules below own names.
+dotnet_diagnostic.CA1001.severity = warning
+dotnet_diagnostic.CA1067.severity = warning
+dotnet_diagnostic.CA1068.severity = warning
+dotnet_diagnostic.CA1069.severity = warning
+dotnet_diagnostic.CA1304.severity = warning
+dotnet_diagnostic.CA1305.severity = warning
+dotnet_diagnostic.CA1309.severity = warning
+dotnet_diagnostic.CA1310.severity = warning
+dotnet_diagnostic.CA1311.severity = warning
+dotnet_diagnostic.CA1507.severity = warning
+dotnet_diagnostic.CA1515.severity = warning
+dotnet_diagnostic.CA1806.severity = warning
+dotnet_diagnostic.CA1816.severity = warning
+dotnet_diagnostic.CA1822.severity = warning
+dotnet_diagnostic.CA1825.severity = warning
+dotnet_diagnostic.CA1826.severity = warning
+dotnet_diagnostic.CA1827.severity = warning
+dotnet_diagnostic.CA1829.severity = warning
+dotnet_diagnostic.CA1834.severity = warning
+dotnet_diagnostic.CA1835.severity = warning
+dotnet_diagnostic.CA1836.severity = warning
+dotnet_diagnostic.CA1841.severity = warning
+dotnet_diagnostic.CA1845.severity = warning
+dotnet_diagnostic.CA1846.severity = warning
+dotnet_diagnostic.CA1847.severity = warning
+dotnet_diagnostic.CA1851.severity = warning
+dotnet_diagnostic.CA1853.severity = warning
+dotnet_diagnostic.CA1854.severity = warning
+dotnet_diagnostic.CA1858.severity = warning
+dotnet_diagnostic.CA1859.severity = warning
+dotnet_diagnostic.CA1860.severity = warning
+dotnet_diagnostic.CA1862.severity = warning
+dotnet_diagnostic.CA1864.severity = warning
+dotnet_diagnostic.CA1865.severity = warning
+dotnet_diagnostic.CA1866.severity = warning
+dotnet_diagnostic.CA1868.severity = warning
+dotnet_diagnostic.CA1872.severity = warning
+dotnet_diagnostic.CA1874.severity = warning
+dotnet_diagnostic.CA1875.severity = warning
+dotnet_diagnostic.CA2009.severity = warning
+dotnet_diagnostic.CA2011.severity = warning
+dotnet_diagnostic.CA2016.severity = warning
+dotnet_diagnostic.CA2201.severity = warning
+dotnet_diagnostic.CA2208.severity = warning
+dotnet_diagnostic.CA2214.severity = warning
+dotnet_diagnostic.CA2215.severity = warning
+dotnet_diagnostic.CA2241.severity = warning
+dotnet_diagnostic.CA2244.severity = warning
+dotnet_diagnostic.CA2245.severity = warning
+dotnet_diagnostic.CA2249.severity = warning
+dotnet_diagnostic.CA2250.severity = warning
+dotnet_diagnostic.CA2251.severity = warning
+dotnet_diagnostic.CA2263.severity = warning
+dotnet_diagnostic.CA5350.severity = warning
+dotnet_diagnostic.CA5351.severity = warning
 
 # CA1709 stays off: its two-letter acronym rule is stricter than the Id and Ui casing the repository uses.
 
@@ -172,15 +288,12 @@ stanza_max_line_length = 150
 stanza_doc_min_tail_words = 3
 
 # Words a documentation line should not end on. The option ships no list, so this list belongs to this tree.
-stanza_doc_weak_tail_words = a, about, above, across, after, again, against, all, almost, along, already, also, although, always, am, among, an, and, another, any, anybody, anyone, anything, are, around, as, at, atop, back, be, because, been, before, behind, being, below, beneath, beside, besides, between, beyond, both, but, by, can, cannot, could, did, do, does, doing, done, down, during, each, either, else, enough, even, ever, every, everybody, everyone, everything, except, few, for, from, further, had, has, have, having, he, her, here, hers, herself, him, himself, his, how, however, i, if, in, inside, instead, into, is, it, its, itself, just, least, less, like, many, may, me, might, mine, more, most, much, must, my, myself, near, neither, never, no, nobody, none, nor, not, nothing, now, of, off, on, once, one, only, onto, or, other, others, otherwise, our, ours, ourselves, out, outside, over, own, past, per, plus, rather, same, she, should, since, so, some, somebody, someone, something, still, such, than, that, the, their, theirs, them, themselves, then, there, therefore, these, they, this, those, though, through, throughout, thus, till, to, too, toward, towards, under, underneath, unless, until, up, upon, us, very, via, was, we, were, what, whatever, when, whenever, where, whereas, wherever, whether, which, while, who, whom, whose, why, will, with, within, without, would, yet, you, your, yours, yourself, yourselves
+stanza_doc_weak_line_end_words = a, about, above, across, after, again, against, all, almost, along, already, also, although, always, am, among, an, and, another, any, anybody, anyone, anything, are, around, as, at, atop, back, be, because, been, before, behind, being, below, beneath, beside, besides, between, beyond, both, but, by, can, cannot, could, did, do, does, doing, done, down, during, each, either, else, enough, even, ever, every, everybody, everyone, everything, except, few, for, from, further, had, has, have, having, he, her, here, hers, herself, him, himself, his, how, however, i, if, in, inside, instead, into, is, it, its, itself, just, least, less, like, many, may, me, might, mine, more, most, much, must, my, myself, near, neither, never, no, nobody, none, nor, not, nothing, now, of, off, on, once, one, only, onto, or, other, others, otherwise, our, ours, ourselves, out, outside, over, own, past, per, plus, rather, same, she, should, since, so, some, somebody, someone, something, still, such, than, that, the, their, theirs, them, themselves, then, there, therefore, these, they, this, those, though, through, throughout, thus, till, to, too, toward, towards, under, underneath, unless, until, up, upon, us, very, via, was, we, were, what, whatever, when, whenever, where, whereas, wherever, whether, which, while, who, whom, whose, why, will, with, within, without, would, yet, you, your, yours, yourself, yourselves
 
-stanza_multiline_body_trigger = body
+stanza_multiline_member_part = body
 
 # Case-insensitive: a call's shorthand keeps its own case, so `Bind(Value)` for a parameter named `value` stays unnamed.
 stanza_named_argument_case = insensitive
-
-# The analyzer reads markup in every raw string by default; this pin gives stanza-markup the same scope for the C# files it reads.
-stanza_markup_scope = all
 
 # Indentation and line endings.
 indent_size = 4
@@ -368,8 +481,6 @@ csharp_preserve_single_line_statements = true
 # The naming rules below follow the .NET identifier guidance and the dotnet/runtime coding style:
 #   https://learn.microsoft.com/dotnet/csharp/fundamentals/coding-style/identifier-names
 #   https://github.com/dotnet/runtime/blob/main/docs/coding-guidelines/coding-style.md
-# Conventions with no rule behind them: an `Attribute` suffix on a type, a plural enum name, no double underscore,
-# and no abbreviation where the full word fits.
 
 dotnet_naming_rule.interface_should_be_begins_with_i.severity = warning
 dotnet_naming_rule.interface_should_be_begins_with_i.symbols = interface
@@ -499,13 +610,21 @@ dotnet_naming_style.s_prefixed_camel_case.word_separator =
 [tests/**/*.cs]
 
 # A raw string in a test is the input the test reads, so the markup-literal rules would change what it checks.
-dotnet_diagnostic.ZA0101.severity = none
-dotnet_diagnostic.ZA0103.severity = none
-dotnet_diagnostic.ZA0104.severity = none
-dotnet_diagnostic.ZA0105.severity = none
+dotnet_diagnostic.ZA2001.severity = none
+dotnet_diagnostic.ZA2003.severity = none
+dotnet_diagnostic.ZA2004.severity = none
+dotnet_diagnostic.ZA2005.severity = none
+dotnet_diagnostic.ZA2006.severity = none
+dotnet_diagnostic.ZA2007.severity = none
+dotnet_diagnostic.ZA2008.severity = none
+dotnet_diagnostic.ZA2009.severity = none
+dotnet_diagnostic.ZA2010.severity = none
 
 # A test sets its arrange, act and assert steps apart with blank lines, which ZA0052 would gather.
 dotnet_diagnostic.ZA0052.severity = none
+
+# MSTest finds a test class only when it is public.
+dotnet_diagnostic.CA1515.severity = none
 
 # The shared sources, shared test trees and shared test helpers compile into both engine or toolkit views, and these fixes would
 # break the other view: an explicit type can name a type of one toolkit, and a member can read state in one view only.
@@ -517,13 +636,13 @@ dotnet_diagnostic.CA1822.severity = none
 [shared/docs/*.xml]
 stanza_max_line_length = 150
 stanza_doc_min_tail_words = 3
-stanza_doc_weak_tail_words = a, about, above, across, after, again, against, all, almost, along, already, also, although, always, am, among, an, and, another, any, anybody, anyone, anything, are, around, as, at, atop, back, be, because, been, before, behind, being, below, beneath, beside, besides, between, beyond, both, but, by, can, cannot, could, did, do, does, doing, done, down, during, each, either, else, enough, even, ever, every, everybody, everyone, everything, except, few, for, from, further, had, has, have, having, he, her, here, hers, herself, him, himself, his, how, however, i, if, in, inside, instead, into, is, it, its, itself, just, least, less, like, many, may, me, might, mine, more, most, much, must, my, myself, near, neither, never, no, nobody, none, nor, not, nothing, now, of, off, on, once, one, only, onto, or, other, others, otherwise, our, ours, ourselves, out, outside, over, own, past, per, plus, rather, same, she, should, since, so, some, somebody, someone, something, still, such, than, that, the, their, theirs, them, themselves, then, there, therefore, these, they, this, those, though, through, throughout, thus, till, to, too, toward, towards, under, underneath, unless, until, up, upon, us, very, via, was, we, were, what, whatever, when, whenever, where, whereas, wherever, whether, which, while, who, whom, whose, why, will, with, within, without, would, yet, you, your, yours, yourself, yourselves
+stanza_doc_weak_line_end_words = a, about, above, across, after, again, against, all, almost, along, already, also, although, always, am, among, an, and, another, any, anybody, anyone, anything, are, around, as, at, atop, back, be, because, been, before, behind, being, below, beneath, beside, besides, between, beyond, both, but, by, can, cannot, could, did, do, does, doing, done, down, during, each, either, else, enough, even, ever, every, everybody, everyone, everything, except, few, for, from, further, had, has, have, having, he, her, here, hers, herself, him, himself, his, how, however, i, if, in, inside, instead, into, is, it, its, itself, just, least, less, like, many, may, me, might, mine, more, most, much, must, my, myself, near, neither, never, no, nobody, none, nor, not, nothing, now, of, off, on, once, one, only, onto, or, other, others, otherwise, our, ours, ourselves, out, outside, over, own, past, per, plus, rather, same, she, should, since, so, some, somebody, someone, something, still, such, than, that, the, their, theirs, them, themselves, then, there, therefore, these, they, this, those, though, through, throughout, thus, till, to, too, toward, towards, under, underneath, unless, until, up, upon, us, very, via, was, we, were, what, whatever, when, whenever, where, whereas, wherever, whether, which, while, who, whom, whose, why, will, with, within, without, would, yet, you, your, yours, yourself, yourselves
 stanza_doc_indent_size = 2
-stanza_doc_indent_style = nested
+stanza_doc_text_indent = nested
 
 # Member bodies are reprinted without a blank line between their elements, as the `///` comments they include are.
 stanza_markup_doc_reprint = members
-dotnet_diagnostic.ZA0203.severity = warning
+dotnet_diagnostic.ZA0903.severity = warning
 
 # The directory walk already skips bin and obj; this section also keeps an explicit path into them out of the run.
 [**/{bin,obj}/**]

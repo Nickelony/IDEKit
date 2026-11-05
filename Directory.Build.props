@@ -54,7 +54,7 @@
 	</PropertyGroup>
 
 	<!--
-		The Stanza rules (ZA00xx/ZA01xx/ZA02xx) load solution-wide through an analyzer reference to a local
+		The Stanza rules (the ZA ids) load solution-wide through an analyzer reference to a local
 		checkout of the Stanza repository, so the assembly runs in the compiler and no project gains a runtime
 		dependency. StanzaRepoRoot names the checkout, and it defaults to the sibling `Stanza` folder of this
 		repository. The checkout must contain `src\Nickelony.Stanza.Analyzers\Nickelony.Stanza.Analyzers.csproj`

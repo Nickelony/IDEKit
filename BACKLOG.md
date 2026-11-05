@@ -82,11 +82,11 @@ Done when the feed holds one fresh package set built from the settled tree, and 
 ### REPO-17 - Settle the members the block-body rules disagree on
 **P4 · hygiene**
 
-Some members oscillate between `ZA0040` (a wrapped expression body wants a block) and `ZA0041` (a one-line
+Some members oscillate between `ZA0301` (a wrapped expression body wants a block) and `ZA0302` (a one-line
 block wants an expression body), because the block fits on one line where the expression body does not, so
 neither code fix is stable. The Stanza build reports each.
 
-Done when the build reports no `ZA0040` or `ZA0041`.
+Done when the build reports no `ZA0301` or `ZA0302`.
 
 ### REPO-36 - One stop sequence in `StopGate`
 **P4 · refactor**
