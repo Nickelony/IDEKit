@@ -8,12 +8,11 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// The walk includes hidden and system files, and skips reparse points (symbolic links and junctions), so it cannot leave the root or loop.
 /// A folder that cannot be read, or that vanishes while the walk runs, contributes no files and does not stop the walk. Each folder is read whole
 /// before its files are returned, and its subfolders are walked afterwards, so the files of one folder come out together.
+/// The comparison of the filter decides whether an entry lies below the root, so the walk agrees with the list that asked for it. An entry
+/// that does not lie below the root is skipped, because the filter cannot place it and the root bounds the list.
 /// </remarks>
 internal static class FileWalker
 {
-	// The folders come out of the walk of the root, so each one spells the root as the root does and the policy decides nothing.
-	private static readonly LocalPathComparisonPolicy s_pathComparison = LocalPathComparisonPolicy.ForCurrentPlatform;
-
 	private static readonly EnumerationOptions s_options = new()
 	{
 		IgnoreInaccessible = true,
@@ -39,8 +38,8 @@ internal static class FileWalker
 
 			foreach ((string path, string name, bool isDirectory) in ReadEntries(folders.Pop()))
 			{
-				if (!LocalPath.TryGetRelativePathWithSlashes(path, root, s_pathComparison, out string relativePath))
-					throw new ArgumentException($"The folder '{directory}' is not '{root}' or beneath it.", nameof(directory));
+				if (!LocalPath.TryGetRelativePathWithSlashes(path, root, filter.PathComparison, out string relativePath))
+					continue;
 
 				if (filter.Excludes(name, relativePath))
 					continue;

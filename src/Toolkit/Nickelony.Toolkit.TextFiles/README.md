@@ -1,7 +1,8 @@
 # Nickelony.Toolkit.TextFiles
 
 **Strict text-file encoding** for any application: a byte-order mark decides the encoding, an ordered list of
-candidates such as UTF-8 and then an ANSI code page decides the rest, and a write reproduces the bytes that were read.
+candidates such as UTF-8 and then an ANSI code page decides the rest, and a write reproduces the bytes that were read
+for UTF-8, UTF-16 and the Windows code pages.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.TextFiles.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.TextFiles)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
@@ -44,8 +45,10 @@ File.WriteAllBytes(path, TextFileCodec.Encode(text, encoding, hasBom));
 - **The package never registers a code-page provider**, because that is process-wide state. `TextEncoding.FromCodePage`
   throws, and a decode or an encode with a preset such as `Windows1252` throws `EncodingUnavailableException` (a
   `NotSupportedException`), when the process cannot resolve the code page. Registering the provider recovers.
-- **`TextEncoding.SupportsByteOrderMark` says whether a mark exists.** `Encode` rejects `hasBom: true` for any other
-  encoding.
+- **A stateful encoding can write other bytes than it read.** ISO-2022-JP has several byte sequences for one text, so
+  `Encode` writes the shortest one, so a file that held a redundant escape sequence is written without it.
+- **`TextEncoding.SupportsBom` says whether a mark exists.** `Encode` and `TextFileCodec.ValidateBom` reject
+  `hasBom: true` for any other encoding.
 - **Line terminators are untouched.** The text keeps the terminators it had.
 
 ## License

@@ -57,7 +57,7 @@ jobs:
             10.0.x
 
       # A test project builds the product projects it references, so these lines cover the Protocol, Client, Lua, Roslyn, Provider,
-      # Provider.Abstractions, LocalPaths, AtomicFiles, TextFiles, WorkspaceState, FileWatching, Commands, Commands.Mcp and Documents packages. The Roslyn test project compiles here
+      # Provider.Abstractions, LocalPaths, AtomicFiles, TextFiles, WorkspaceState, Subprocess, FileWatching, Commands, Commands.Mcp and Documents packages. The Roslyn test project compiles here
       # and its suites run on the Windows job. The runner has no sibling Stanza checkout, so the ZA rules do not run, as on the Windows job.
       - name: Build
         run: |
@@ -71,6 +71,7 @@ jobs:
           dotnet build tests/Toolkit/Nickelony.Toolkit.AtomicFiles.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.TextFiles.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.WorkspaceState.Tests
+          dotnet build tests/Toolkit/Nickelony.Toolkit.Subprocess.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.FileWatching.Tests
           dotnet build tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Tests
           dotnet build tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Mcp.Tests
@@ -103,6 +104,11 @@ jobs:
       - name: Test WorkspaceState
         if: success() || failure()
         run: dotnet test tests/Toolkit/Nickelony.Toolkit.WorkspaceState.Tests --no-build --filter "$TEST_FILTER"
+
+      # The tests that need a Windows job object or cmd.exe carry [OSCondition]; the others start /bin/sh.
+      - name: Test Subprocess
+        if: success() || failure()
+        run: dotnet test tests/Toolkit/Nickelony.Toolkit.Subprocess.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test Provider.Abstractions
         if: success() || failure()

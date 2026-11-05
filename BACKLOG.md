@@ -15,7 +15,7 @@ rewritten to name the additive form.
 **P2 · platform**
 
 The `linux` job of `.github/workflows/build.yml` builds the test projects of Client, Lua, Provider.Abstractions,
-Provider, Roslyn, Protocol, LocalPaths, AtomicFiles, TextFiles, WorkspaceState, FileWatching, Commands, Commands.Mcp and Documents on `ubuntu-latest`, and
+Provider, Roslyn, Protocol, LocalPaths, AtomicFiles, TextFiles, WorkspaceState, Subprocess, FileWatching, Commands, Commands.Mcp and Documents on `ubuntu-latest`, and
 runs every one of them except Roslyn, whose suites run on the Windows job. The suites were read for Windows
 assumptions, such as drive-letter paths and sharing violations, but no Linux runner has executed them, so only a
 push can show that the job passes. A macOS leg does not exist yet. `docs/CommandsGuide.md` says that a relay exits

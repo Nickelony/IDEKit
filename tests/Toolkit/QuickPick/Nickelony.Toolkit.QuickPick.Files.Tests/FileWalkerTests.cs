@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Toolkit.QuickPick.Files.Tests;
 
@@ -128,6 +129,43 @@ public sealed class FileWalkerTests
 				directory: host.PathOf("missing"),
 				root: host.Root,
 				filter: new FileFilter([], FileListTestHost.Comparison),
+				cancellationToken: CancellationToken.None
+			)
+		);
+	}
+
+	[TestMethod]
+	public void List_AFilterThatIgnoresCase_PlacesTheFilesBelowARootSpelledInAnotherCase()
+	{
+		using var host = new FileListTestHost();
+
+		string path = host.Write("sub/a.txt");
+
+		string[] files =
+		[
+			.. FileWalker.List(
+				directory: host.Root,
+				root: host.Root.ToUpperInvariant(),
+				filter: new FileFilter([], LocalPathComparisonPolicy.CaseInsensitive),
+				cancellationToken: CancellationToken.None
+			),
+		];
+
+		Assert.AreSequenceEqual([path], files);
+	}
+
+	[TestMethod]
+	public void List_AFilterThatKeepsCase_SkipsTheFilesOfAFolderItCannotPlaceBelowTheRootWithoutThrowing()
+	{
+		using var host = new FileListTestHost();
+
+		host.Write("sub/a.txt");
+
+		Assert.IsEmpty(
+			FileWalker.List(
+				directory: host.Root,
+				root: host.Root.ToUpperInvariant(),
+				filter: new FileFilter([], LocalPathComparisonPolicy.CaseSensitive),
 				cancellationToken: CancellationToken.None
 			)
 		);

@@ -113,9 +113,10 @@ if (binding.Outcome == ChildProcessBindOutcome.Failed)
 ```
 
 On Windows the guard assigns the process to one kill-on-close job object that every caller of the process shares and
-nothing disposes, so the operating system ends every bound child when the host exits. Every other platform has no
-comparable guard in this package, so there the guard is a no-op, and only a graceful shutdown and `Process.Kill` end
-a child.
+nothing disposes, so the operating system ends every bound child when the host exits. A descendant that the child
+started before `Bind` ran is not in the job and outlives the host, which a launcher child such as `cmd.exe` can cause.
+Every other platform has no comparable guard in this package, so there the guard is
+a no-op, and only a graceful shutdown and `Process.Kill` end a child.
 
 A guard never throws and takes no logger, so the package needs no logging dependency. Its `ChildProcessBindResult`
 carries the outcome and leaves the logging to the caller:
@@ -127,9 +128,9 @@ carries the outcome and leaves the logging to the caller:
 | `Failed` | The guard tried and failed. `FailureReason` names the step and carries the Win32 error code, and `Exception` holds the exception when one ended the attempt. |
 
 A failed assignment is a diagnostic and not a fault: the operating system refuses, for example, a process that has
-already exited, and the process runs unguarded. A host that owns a container or a job of its own implements `IChildProcessLifetimeGuard`
-instead. `ProcessRunner` binds no process to a guard, and `IProcessHandle` exposes no `Process`, so a host that starts
-the process itself binds it.
+already exited, and the process runs unguarded. A host that owns a container or a job of its own implements
+`IChildProcessLifetimeGuard` instead. `ProcessRunner` binds no process to a guard, and `IProcessHandle` exposes no
+`Process`, so a host that starts the process itself binds it.
 
 ## Options
 

@@ -425,7 +425,6 @@ public sealed class TextFileCodecTests
 	public void TextFileCodec_ValidateCandidates_RejectsANullEmptyOrRepeatingListAndNamesTheArgument()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => TextFileCodec.ValidateCandidates(null!, "candidates"));
-		Assert.ThrowsExactly<ArgumentNullException>(() => TextFileCodec.ValidateCandidates([TextEncoding.Utf8], null!));
 
 		ArgumentException empty = Assert.ThrowsExactly<ArgumentException>(() => TextFileCodec.ValidateCandidates([], "candidates"));
 		ArgumentException repeated = Assert.ThrowsExactly<ArgumentException>(() =>
@@ -435,5 +434,56 @@ public sealed class TextFileCodecTests
 		Assert.AreEqual("candidates", empty.ParamName);
 		Assert.AreEqual("candidates", repeated.ParamName);
 		Assert.Contains("UTF-8", repeated.Message);
+	}
+
+	[TestMethod]
+	public void TextFileCodec_ValidateCandidates_WithoutAName_ReportsTheTextOfTheArgument()
+	{
+		IReadOnlyList<TextEncoding> noCandidates = [];
+		IReadOnlyList<TextEncoding> repeating = [TextEncoding.Utf8, TextEncoding.Utf8];
+		IReadOnlyList<TextEncoding> missing = null!;
+
+		Assert.AreEqual("noCandidates", Assert.ThrowsExactly<ArgumentException>(() => TextFileCodec.ValidateCandidates(noCandidates)).ParamName);
+		Assert.AreEqual("repeating", Assert.ThrowsExactly<ArgumentException>(() => TextFileCodec.ValidateCandidates(repeating)).ParamName);
+		Assert.AreEqual("missing", Assert.ThrowsExactly<ArgumentNullException>(() => TextFileCodec.ValidateCandidates(missing)).ParamName);
+	}
+
+	[TestMethod]
+	public void TextFileCodec_ValidateBom_AcceptsAMarkOnlyForAnEncodingThatHasOne()
+	{
+		TextFileCodec.ValidateBom(TextEncoding.Utf8, true);
+		TextFileCodec.ValidateBom(TextEncoding.Utf16BigEndian, true);
+		TextFileCodec.ValidateBom(TextEncoding.Windows1252, false);
+
+		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => TextFileCodec.ValidateBom(ShiftJis, true, "format"));
+
+		Assert.AreEqual("format", exception.ParamName);
+		Assert.Contains("does not support a BOM", exception.Message);
+	}
+
+	[TestMethod]
+	public void TextFileCodec_ValidateBom_WithoutAName_ReportsTheTextOfTheArgument()
+	{
+		bool withMark = true;
+
+		Assert.AreEqual("withMark", Assert.ThrowsExactly<ArgumentException>(() => TextFileCodec.ValidateBom(TextEncoding.Windows1252, withMark)).ParamName);
+	}
+
+	[TestMethod]
+	public void TextFileCodec_Encode_OfAStatefulEncoding_WritesTheShortestFormOfTheTextThatWasRead()
+	{
+		// ISO-2022-JP switches character sets with escape sequences, so one text has several byte forms: ESC ( J before the letter and ESC ( B after
+		// it, and a bare ESC ( B before it, decode to the same "A", and the encoder writes neither escape sequence for ASCII.
+		TextEncoding iso2022Jp = TextEncoding.FromCodePage(50220);
+		byte[] withEscapes = [0x1B, 0x28, 0x4A, 0x41, 0x1B, 0x28, 0x42];
+		byte[] asciiEscape = [0x1B, 0x28, 0x42, 0x41];
+
+		string first = TextFileCodec.Decode(withEscapes, [iso2022Jp], out _, out _);
+		string second = TextFileCodec.Decode(asciiEscape, [iso2022Jp], out _, out _);
+
+		Assert.AreEqual("A", first);
+		Assert.AreEqual("A", second);
+		Assert.AreSequenceEqual(new byte[] { 0x41 }, TextFileCodec.Encode(first, iso2022Jp, false));
+		Assert.AreSequenceEqual(new byte[] { 0x41 }, TextFileCodec.Encode(second, iso2022Jp, false));
 	}
 }

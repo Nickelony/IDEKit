@@ -96,8 +96,9 @@ package. The tiers keep a host from taking more than it uses, and they keep a lo
 a higher one does:
 
 - An `Lsp` package reaches `CodeKit` only through `Text` and `LanguageFeatures`, and reaches the `Toolkit` leaves
-  it needs (`FileWatching`, `LocalPaths`, `AsyncCoordination`), so a language-server host takes no editor engine
-  and no controller.
+  it needs, which the
+  [dependency diagram](https://github.com/Nickelony/Toolkit/blob/main/README.md#dependency-diagram) lists, so a
+  language-server host takes no editor engine and no controller.
 - An editor binding never references an `Lsp` package, so a host that wants an editor control takes no language
   server.
 - A `Toolkit.KeyBindings` adapter references the key-binding package only, so key handling works in any
@@ -293,8 +294,8 @@ the root namespace of `Nickelony.CodeKit.Text` is the exception, because it is t
 `Nickelony.Toolkit.AsyncCoordination.Callbacks` holds the plumbing around a delegate or a task that nobody awaits:
 `CallbackContainment` contains a host callback's fault, `TaskFaultObserver` hands the fault of a task nobody awaits
 to a delegate, and `ActionSubscription` detaches a handler on dispose. None concerns request ordering (`Requests`)
-or dispatcher marshaling (`Threading`), and the editor bindings, the quick-pick windows, the client, the provider,
-the file watcher and the command runner all use them.
+or dispatcher marshaling (`Threading`), and a package that runs a callback or a background task of a host takes
+them from here instead of keeping its own.
 
 `Editor.Media` mirrors the namespace of the same name in the editor bindings on purpose, because it holds the neutral
 counterpart of a binding type (`ArgbColor`), and the namespace tells a reader which side a file uses.

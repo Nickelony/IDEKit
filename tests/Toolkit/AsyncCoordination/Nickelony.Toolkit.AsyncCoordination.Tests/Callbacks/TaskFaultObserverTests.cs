@@ -96,4 +96,55 @@ public sealed class TaskFaultObserverTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => TaskFaultObserver.ObserveAsync(null!, _ => { }));
 		Assert.ThrowsExactly<ArgumentNullException>(() => TaskFaultObserver.ObserveAsync(Task.CompletedTask, null!));
 	}
+
+	[TestMethod]
+	public void GetFault_TaskWithOneFault_IsThatException()
+	{
+		var failure = new InvalidOperationException("boom");
+
+		Assert.AreSame(failure, TaskFaultObserver.GetFault(Task.FromException(failure)));
+	}
+
+	[TestMethod]
+	public void GetFault_TaskWithNestedAggregates_FlattensToTheOnlyException()
+	{
+		var failure = new InvalidOperationException("boom");
+		var source = new TaskCompletionSource();
+
+		source.SetException(new AggregateException(new AggregateException(failure)));
+
+		Assert.AreSame(failure, TaskFaultObserver.GetFault(source.Task));
+	}
+
+	[TestMethod]
+	public void GetFault_TaskWithSeveralFaults_IsTheFlattenedAggregate()
+	{
+		var first = new InvalidOperationException("first");
+		var second = new ArgumentException("second");
+
+		AggregateException aggregate = Assert.IsInstanceOfType<AggregateException>(
+			TaskFaultObserver.GetFault(Task.WhenAll(Task.FromException(first), Task.FromException(second)))
+		);
+
+		CollectionAssert.AreEquivalent(new Exception[] { first, second }, aggregate.InnerExceptions.ToArray());
+	}
+
+	[TestMethod]
+	public void GetFault_TaskThatDidNotFault_IsNull()
+	{
+		Assert.IsNull(TaskFaultObserver.GetFault(Task.CompletedTask));
+		Assert.IsNull(TaskFaultObserver.GetFault(new TaskCompletionSource().Task));
+		Assert.IsNull(TaskFaultObserver.GetFault(Task.FromCanceled(new CancellationToken(canceled: true))));
+	}
+
+	[TestMethod]
+	public void GetFault_TaskFaultedWithACancellation_StillGivesTheException()
+	{
+		var cancellation = new OperationCanceledException();
+
+		Assert.AreSame(cancellation, TaskFaultObserver.GetFault(Task.FromException(cancellation)));
+	}
+
+	[TestMethod]
+	public void GetFault_NullTask_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => TaskFaultObserver.GetFault(null!));
 }

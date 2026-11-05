@@ -8,8 +8,9 @@ namespace Nickelony.Lsp.Client;
 /// messages or diagnostics. The record of logged loops lets disposal skip a second warning for a loop that was already reported.
 /// </para>
 /// <para>
-/// The fault of an abandoned task goes through <see cref="TaskFaultObserver"/>. A loop is observed here instead, because its success and
-/// its cancellation are unexpected too while the client is active, and a fault-only helper would not report them.
+/// The fault of an abandoned task goes through <see cref="TaskFaultObserver.ObserveAsync"/>. A loop is observed here instead, because its
+/// success and its cancellation are unexpected too while the client is active, and a fault-only helper would not report them; the fault
+/// of a loop is still the exception that <see cref="TaskFaultObserver.GetFault"/> gives.
 /// </para>
 /// </remarks>
 internal sealed class BackgroundTaskObserver
@@ -162,10 +163,8 @@ internal sealed class BackgroundTaskObserver
 	/// <returns><see langword="true"/> when a fault was logged; otherwise, <see langword="false"/>.</returns>
 	internal bool TryLogFaultedLoop(Task? task, string loopName)
 	{
-		if (task?.IsFaulted != true || task.Exception is not { } aggregateException)
+		if (task?.IsFaulted != true || TaskFaultObserver.GetFault(task) is not { } loggedException)
 			return false;
-
-		Exception loggedException = FlattenForLogging(aggregateException);
 
 		_logger.LogWarning(loggedException, "Language server background loop '{LoopName}' failed during disposal.", loopName);
 		return true;
@@ -186,10 +185,8 @@ internal sealed class BackgroundTaskObserver
 		// diagnostics, so the connection is marked unhealthy to surface that through the connection-unavailable path.
 		_markConnectionUnhealthy();
 
-		if (task.IsFaulted && task.Exception is { } aggregateException)
+		if (task.IsFaulted && TaskFaultObserver.GetFault(task) is { } loggedException)
 		{
-			Exception loggedException = FlattenForLogging(aggregateException);
-
 			_logger.LogWarning(
 				loggedException,
 				"Language server background loop '{LoopName}' terminated unexpectedly while the client was still active.",
@@ -215,15 +212,6 @@ internal sealed class BackgroundTaskObserver
 	{
 		lock (_loopTerminationSyncRoot)
 			return _loggedLoopTerminations.Add(task);
-	}
-
-	/// <summary>Flattens the aggregate of a faulted task into the exception to log.</summary>
-	/// <param name="aggregateException">The aggregate exception carried by the faulted task.</param>
-	/// <returns>The single inner exception when there is exactly one; otherwise, the flattened aggregate.</returns>
-	private static Exception FlattenForLogging(AggregateException aggregateException)
-	{
-		AggregateException flattened = aggregateException.Flatten();
-		return flattened.InnerExceptions.Count == 1 ? flattened.InnerExceptions[0] : flattened;
 	}
 
 	private readonly record struct LoopObservation(BackgroundTaskObserver Owner, string LoopName);

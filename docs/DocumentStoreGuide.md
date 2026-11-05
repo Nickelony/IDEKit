@@ -566,16 +566,18 @@ Windows single-byte code pages, and the runtime's name for any other encoding, s
 
 The library never registers the code-page provider, because that is a process-wide side effect: the host calls
 `Encoding.RegisterProvider(CodePagesEncodingProvider.Instance)` once during startup. `FromCodePage` throws a
-`NotSupportedException` that names the provider when the process cannot resolve the encoding. An open, a reload, a conflict resolution or a save that needs an encoding the process has not
-resolved reports the `EncodingUnavailable` failure code and changes nothing. `TextEncoding.Windows1252` is such an
-encoding before the host registers the provider, and registering recovers, because nothing is cached for the
-failure. A direct call of `TextFileCodec.Decode` or `Encode` throws `EncodingUnavailableException`, a `NotSupportedException`, instead.
+`NotSupportedException` that names the provider when the process cannot resolve the encoding. An open, a reload, a
+conflict resolution or a save that needs an encoding the process has not resolved reports the `EncodingUnavailable`
+failure code and changes nothing. `TextEncoding.Windows1252` is such an encoding before the host registers the
+provider, and registering recovers, because nothing is cached for the failure. A direct call of
+`TextFileCodec.Decode` or `Encode` throws `EncodingUnavailableException`, a `NotSupportedException`, instead.
 
 ### Line terminators
 
 `TextFileFormat.LineTerminatorStyle` records the style that the store found in the decoded text on read: `Lf`, `CrLf`,
 `Cr`, `Mixed` for a text with more than one, and `None` for a text without a line terminator. The store never
-recomputes it and the codec never detects or applies it, so a host that changes the terminators replaces the content and the style together:
+recomputes it and the codec never detects or applies it, so a host that changes the terminators replaces the
+content and the style together:
 
 ```csharp
 string converted = LineTerminatorNormalizer.NormalizeToLineFeeds(snapshot.Content);

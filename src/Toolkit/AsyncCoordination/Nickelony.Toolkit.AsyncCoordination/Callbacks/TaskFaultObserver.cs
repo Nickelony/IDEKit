@@ -39,15 +39,31 @@ public static class TaskFaultObserver
 		);
 	}
 
-	private static void Report(Task completedTask, Action<Exception> reportFault)
+	/// <summary>Gets the exception to report for a task that faulted.</summary>
+	/// <param name="task">The task to inspect.</param>
+	/// <returns>
+	/// The only exception of the faulted task, or its flattened <see cref="AggregateException"/> when it has several;
+	/// <see langword="null"/> when the task has not faulted.
+	/// </returns>
+	/// <remarks>
+	/// This is the exception that <see cref="ObserveAsync"/> reports, without its filter for cancellation, for a caller that observes a task
+	/// itself and needs the same exception to log.
+	/// </remarks>
+	/// <exception cref="ArgumentNullException"><paramref name="task"/> is <see langword="null"/>.</exception>
+	public static Exception? GetFault(Task task)
 	{
-		if (completedTask.Exception is not { } aggregateException)
-			return;
+		ArgumentNullException.ThrowIfNull(task);
+
+		if (task.Exception is not { } aggregateException)
+			return null;
 
 		AggregateException flattened = aggregateException.Flatten();
-		Exception fault = flattened.InnerExceptions.Count == 1 ? flattened.InnerExceptions[0] : flattened;
+		return flattened.InnerExceptions.Count == 1 ? flattened.InnerExceptions[0] : flattened;
+	}
 
-		if (fault is OperationCanceledException)
+	private static void Report(Task completedTask, Action<Exception> reportFault)
+	{
+		if (GetFault(completedTask) is not { } fault || fault is OperationCanceledException)
 			return;
 
 		try

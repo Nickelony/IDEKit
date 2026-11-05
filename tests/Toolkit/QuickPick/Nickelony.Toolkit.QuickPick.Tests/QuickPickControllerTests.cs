@@ -54,7 +54,11 @@ public sealed partial class QuickPickControllerTests
 		using var thread = new FakePumpedUiThread(installSynchronizationContext: false);
 
 		Assert.IsNull(SynchronizationContext.Current);
-		Assert.ThrowsExactly<InvalidOperationException>(() => new QuickPickController(Modes(ProviderOf(""))));
+
+		InvalidOperationException exception = Assert.ThrowsExactly<InvalidOperationException>(() => new QuickPickController(Modes(ProviderOf(""))));
+
+		Assert.Contains("quick-pick controller", exception.Message);
+		Assert.IsNotNull(exception.InnerException);
 	}
 
 	[TestMethod]

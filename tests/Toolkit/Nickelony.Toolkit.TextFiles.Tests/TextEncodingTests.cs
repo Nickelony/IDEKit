@@ -28,17 +28,17 @@ public sealed class TextEncodingTests
 	}
 
 	[TestMethod]
-	public void SupportsByteOrderMark_IsTrueForUtf8AndUtf16AndFalseForEveryOtherEncoding()
+	public void SupportsBom_IsTrueForUtf8AndUtf16AndFalseForEveryOtherEncoding()
 	{
-		Assert.IsTrue(TextEncoding.Utf8.SupportsByteOrderMark);
-		Assert.IsTrue(TextEncoding.Utf16LittleEndian.SupportsByteOrderMark);
-		Assert.IsTrue(TextEncoding.Utf16BigEndian.SupportsByteOrderMark);
-		Assert.IsTrue(default(TextEncoding).SupportsByteOrderMark);
-		Assert.IsTrue(TextEncoding.FromCodePage(65001).SupportsByteOrderMark);
+		Assert.IsTrue(TextEncoding.Utf8.SupportsBom);
+		Assert.IsTrue(TextEncoding.Utf16LittleEndian.SupportsBom);
+		Assert.IsTrue(TextEncoding.Utf16BigEndian.SupportsBom);
+		Assert.IsTrue(default(TextEncoding).SupportsBom);
+		Assert.IsTrue(TextEncoding.FromCodePage(65001).SupportsBom);
 
-		Assert.IsFalse(TextEncoding.Windows1252.SupportsByteOrderMark);
-		Assert.IsFalse(TextEncoding.FromCodePage(932).SupportsByteOrderMark);
-		Assert.IsFalse(TextEncoding.FromCodePage(28591).SupportsByteOrderMark);
+		Assert.IsFalse(TextEncoding.Windows1252.SupportsBom);
+		Assert.IsFalse(TextEncoding.FromCodePage(932).SupportsBom);
+		Assert.IsFalse(TextEncoding.FromCodePage(28591).SupportsBom);
 	}
 
 	[TestMethod]

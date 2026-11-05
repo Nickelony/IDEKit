@@ -46,7 +46,11 @@ internal sealed class FileFilter
 		_nameGlobs = [.. names];
 		_pathGlobs = [.. paths];
 		_ignoreCase = pathComparison.IgnoreCase;
+		PathComparison = pathComparison;
 	}
+
+	/// <summary>The comparison that decides whether casing matters, which a walk also uses to place a folder below its root.</summary>
+	internal LocalPathComparisonPolicy PathComparison { get; }
 
 	/// <summary>Tells whether one file or folder is excluded, without looking at the folders above it.</summary>
 	/// <param name="name">The name of the entry.</param>

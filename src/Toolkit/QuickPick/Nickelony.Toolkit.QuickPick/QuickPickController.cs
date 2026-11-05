@@ -118,7 +118,7 @@ public sealed class QuickPickController : IDisposable
 
 		_options = options ?? QuickPickControllerOptions.Default;
 		_resolver = new QuickPickModeResolver(modes, _options);
-		_dispatcher = new SynchronizationContextDispatcher(timeProvider);
+		_dispatcher = CreateDispatcher(timeProvider);
 		_reportFault = reportFault;
 		_recents = new QuickPickRecentTracker(recentStore, _options.MaxRecentCount, ReportFault);
 		_preview = new QuickPickPreviewer(ReportFault);
@@ -336,6 +336,23 @@ public sealed class QuickPickController : IDisposable
 
 		if (wasOpen)
 			Publish();
+	}
+
+	private static SynchronizationContextDispatcher CreateDispatcher(TimeProvider? timeProvider)
+	{
+		try
+		{
+			return new SynchronizationContextDispatcher(timeProvider);
+		}
+		catch (InvalidOperationException exception)
+		{
+			throw new InvalidOperationException(
+				"A quick-pick controller belongs to the thread that creates it, and that thread needs a single-threaded synchronization context. "
+					+ "Create the controller on the UI thread of the host, or install a pump of your own on the thread first; the base "
+					+ "SynchronizationContext type posts to the thread pool and does not qualify.",
+				exception
+			);
+		}
 	}
 
 	private void ReportFault(Exception exception) => _reportFault?.Invoke(exception);

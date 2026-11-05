@@ -42,7 +42,7 @@ public sealed class SynchronizationContextDispatcher : IUiDispatcher
 
 	private static string NoContextMessage =>
 		"A synchronization-context dispatcher belongs to the thread that creates it, and that thread needs a single-threaded synchronization context. "
-		+ "Install the context of the UI toolkit or a pump of your own before creating the dispatcher; the base SynchronizationContext type posts to "
+		+ "Install the context of the UI toolkit or a pump of your own on that thread first; the base SynchronizationContext type posts to "
 		+ "the thread pool and does not qualify.";
 
 	/// <summary>Determines whether the calling thread is the thread that created the dispatcher.</summary>

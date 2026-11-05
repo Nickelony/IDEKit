@@ -4,7 +4,7 @@ Nickelony.Toolkit.TextFiles.TextEncoding
 Nickelony.Toolkit.TextFiles.TextEncoding.CodePage.get -> int
 Nickelony.Toolkit.TextFiles.TextEncoding.DisplayName.get -> string!
 Nickelony.Toolkit.TextFiles.TextEncoding.Equals(Nickelony.Toolkit.TextFiles.TextEncoding other) -> bool
-Nickelony.Toolkit.TextFiles.TextEncoding.SupportsByteOrderMark.get -> bool
+Nickelony.Toolkit.TextFiles.TextEncoding.SupportsBom.get -> bool
 Nickelony.Toolkit.TextFiles.TextEncoding.TextEncoding() -> void
 Nickelony.Toolkit.TextFiles.TextFileCodec
 override Nickelony.Toolkit.TextFiles.TextEncoding.Equals(object? obj) -> bool
@@ -19,4 +19,5 @@ static Nickelony.Toolkit.TextFiles.TextEncoding.operator !=(Nickelony.Toolkit.Te
 static Nickelony.Toolkit.TextFiles.TextEncoding.operator ==(Nickelony.Toolkit.TextFiles.TextEncoding left, Nickelony.Toolkit.TextFiles.TextEncoding right) -> bool
 static Nickelony.Toolkit.TextFiles.TextFileCodec.Decode(System.ReadOnlySpan<byte> bytes, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TextFiles.TextEncoding>! noBomEncodings, out Nickelony.Toolkit.TextFiles.TextEncoding encoding, out bool hasBom) -> string!
 static Nickelony.Toolkit.TextFiles.TextFileCodec.Encode(string! content, Nickelony.Toolkit.TextFiles.TextEncoding encoding, bool hasBom) -> byte[]!
-static Nickelony.Toolkit.TextFiles.TextFileCodec.ValidateCandidates(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TextFiles.TextEncoding>! candidates, string! paramName) -> void
+static Nickelony.Toolkit.TextFiles.TextFileCodec.ValidateBom(Nickelony.Toolkit.TextFiles.TextEncoding encoding, bool hasBom, string? hasBomExpression = null) -> void
+static Nickelony.Toolkit.TextFiles.TextFileCodec.ValidateCandidates(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TextFiles.TextEncoding>! candidates, string? candidatesExpression = null) -> void

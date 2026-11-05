@@ -13,8 +13,9 @@ A thread with a synchronization context but no such dispatcher, such as a Window
 with a pump or a test thread, uses `SynchronizationContextDispatcher` from this package. Create it on that thread
 with `new SynchronizationContextDispatcher()`: the creating thread is the dispatcher thread, `Post` and
 `Schedule` return to it through its context, and a time provider passed to the constructor drives the delay of
-`Schedule`. A call from another thread posts to the context and waits, so it runs on the dispatcher thread whether
-or not the context overrides `Send`.
+`Schedule`. `Invoke` from another thread posts to the context and waits, so it runs on the dispatcher thread whether
+or not the context overrides `Send`, and `InvokeAsync` posts to the context and returns a task that completes after
+the callback ran.
 
 ## Request coordination
 

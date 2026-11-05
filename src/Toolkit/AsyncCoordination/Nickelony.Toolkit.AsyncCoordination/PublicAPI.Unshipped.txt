@@ -88,6 +88,7 @@ static Nickelony.Toolkit.AsyncCoordination.Callbacks.CallbackContainment.Invoke<
 static Nickelony.Toolkit.AsyncCoordination.Callbacks.CallbackContainment.TryCancel(System.Threading.CancellationTokenSource! source, System.Action<System.Exception!>! reportFault) -> bool
 static Nickelony.Toolkit.AsyncCoordination.Callbacks.CallbackContainment.TryRun(System.Action! callback, System.Action<System.Exception!>! reportFault) -> bool
 static Nickelony.Toolkit.AsyncCoordination.Callbacks.CallbackContainment.TryRun<TResult>(System.Func<TResult>! callback, System.Action<System.Exception!>! reportFault, out TResult result) -> bool
+static Nickelony.Toolkit.AsyncCoordination.Callbacks.TaskFaultObserver.GetFault(System.Threading.Tasks.Task! task) -> System.Exception?
 static Nickelony.Toolkit.AsyncCoordination.Callbacks.TaskFaultObserver.ObserveAsync(System.Threading.Tasks.Task! task, System.Action<System.Exception!>! reportFault) -> System.Threading.Tasks.Task!
 static Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle.None.get -> Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle
 static Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle.operator !=(Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle left, Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle right) -> bool

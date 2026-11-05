@@ -113,7 +113,7 @@ public static class FileUriConversion
 		return new Uri(uriText).AbsoluteUri;
 	}
 
-	/// <summary>Normalizes a file URI into the absolute local-path form used by the language-server client.</summary>
+	/// <summary>Normalizes a file URI into the absolute local-path form that <see cref="LocalPath.Normalize(string)"/> produces.</summary>
 	/// <param name="uri">The file URI to normalize.</param>
 	/// <param name="supportsUncAuthority">Whether a remote file-URI authority can be represented as a local path.</param>
 	/// <returns>The normalized absolute local path.</returns>

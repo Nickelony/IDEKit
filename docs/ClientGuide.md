@@ -14,8 +14,9 @@ provider package such as
 
 The package handles everything below the editor-facing contracts: hosting the server process, the `initialize`
 handshake, capability negotiation, JSON-RPC requests and notifications, and the document-synchronization
-payload machinery. It references no editor or IDE package, so a protocol-only host takes nothing beyond
-StreamJsonRpc, the logging abstractions and `Nickelony.Toolkit.LocalPaths`.
+payload machinery. It references no editor or IDE package, so a protocol-only host takes only the references that the
+[dependency diagram](https://github.com/Nickelony/Toolkit/blob/main/README.md#dependency-diagram) lists for
+`Lsp.Client`.
 
 The client takes the local-path rules of `LocalPath` from `Nickelony.Toolkit.LocalPaths`, which references
 nothing, and its `FileUriConversion` converts between those paths and file URIs. `TryGetPath` returns `false`

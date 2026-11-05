@@ -1,16 +1,24 @@
+using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace Nickelony.Toolkit.TextFiles;
 
 /// <summary>Decodes and encodes the bytes of a text file strictly, and reports the byte-order mark that the file had.</summary>
 /// <remarks>
-/// Both directions are strict: an invalid sequence fails the decode, and a character the encoding cannot represent fails the encode, so a
-/// file that was read writes back byte for byte. A UTF-32 byte-order mark is rejected, so a UTF-32 file is a decode failure.
+/// <para>
+/// Both directions are strict: an invalid sequence fails the decode, and a character the encoding cannot represent fails the encode, so for
+/// UTF-8, UTF-16 and the Windows code pages a file that was read writes back byte for byte. A UTF-32 byte-order mark is rejected, so a UTF-32
+/// file is a decode failure.
+/// </para>
+/// <para>
+/// A stateful encoding such as ISO-2022-JP has several byte sequences for one text, so it writes back the shortest form
+/// of the text that was read, which can differ from the bytes that were read.
+/// </para>
 /// </remarks>
 public static class TextFileCodec
 {
-	private static readonly byte[] s_utf32LittleEndianByteOrderMark = [0xFF, 0xFE, 0x00, 0x00];
-	private static readonly byte[] s_utf32BigEndianByteOrderMark = [0x00, 0x00, 0xFE, 0xFF];
+	private static readonly byte[] s_utf32LittleEndianBom = [0xFF, 0xFE, 0x00, 0x00];
+	private static readonly byte[] s_utf32BigEndianBom = [0x00, 0x00, 0xFE, 0xFF];
 
 	// The encodings whose byte-order mark decides the decode.
 	private static readonly TextEncoding[] s_markedEncodings = [TextEncoding.Utf8, TextEncoding.Utf16LittleEndian, TextEncoding.Utf16BigEndian];
@@ -47,14 +55,14 @@ public static class TextFileCodec
 	public static string Decode(ReadOnlySpan<byte> bytes, IReadOnlyList<TextEncoding> noBomEncodings, out TextEncoding encoding, out bool hasBom)
 	{
 		ArgumentNullException.ThrowIfNull(noBomEncodings);
-		ValidateCandidates(noBomEncodings, nameof(noBomEncodings));
+		ValidateCandidates(noBomEncodings);
 
-		if (bytes.StartsWith(s_utf32LittleEndianByteOrderMark) || bytes.StartsWith(s_utf32BigEndianByteOrderMark))
+		if (bytes.StartsWith(s_utf32LittleEndianBom) || bytes.StartsWith(s_utf32BigEndianBom))
 			throw new DecoderFallbackException("UTF-32 input is not supported.");
 
 		foreach (TextEncoding marked in s_markedEncodings)
 		{
-			if (marked.ByteOrderMark is not { } mark || !bytes.StartsWith(mark))
+			if (marked.Bom is not { } mark || !bytes.StartsWith(mark))
 				continue;
 
 			string markedText = DecodeStrict(marked, bytes[mark.Length..]);
@@ -105,15 +113,14 @@ public static class TextFileCodec
 	/// </exception>
 	/// <remarks>
 	/// The content is encoded as supplied, and line terminators are not normalized. Only UTF-8 and UTF-16 have a byte-order mark
-	/// (<see cref="TextEncoding.SupportsByteOrderMark"/>). The characters that a Windows single-byte code page leaves undefined are rejected
+	/// (<see cref="TextEncoding.SupportsBom"/>). The characters that a Windows single-byte code page leaves undefined are rejected
 	/// because their byte values are rejected again when the file is decoded.
 	/// </remarks>
 	public static byte[] Encode(string content, TextEncoding encoding, bool hasBom)
 	{
 		ArgumentNullException.ThrowIfNull(content);
 
-		if (hasBom && !encoding.SupportsByteOrderMark)
-			throw new ArgumentException($"{encoding.DisplayName} does not support a BOM.", nameof(hasBom));
+		ValidateBom(encoding, hasBom);
 
 		int undefinedIndex = encoding.IndexOfUndefinedCharacter(content);
 
@@ -125,7 +132,7 @@ public static class TextFileCodec
 		}
 
 		Encoding encoder = encoding.Strict;
-		byte[]? preamble = hasBom ? encoding.ByteOrderMark : null;
+		byte[]? preamble = hasBom ? encoding.Bom : null;
 
 		if (preamble is null)
 			return encoder.GetBytes(content);
@@ -139,16 +146,41 @@ public static class TextFileCodec
 		return result;
 	}
 
+	/// <summary>Checks that a file in an encoding can start with a byte-order mark when it is asked to.</summary>
+	/// <param name="encoding">The encoding of the file.</param>
+	/// <param name="hasBom"><see langword="true"/> when the file starts with a byte-order mark.</param>
+	/// <param name="hasBomExpression">
+	/// The name that the exception reports for the argument or property that holds the setting, which the compiler fills in with the text of the
+	/// <paramref name="hasBom"/> argument; a host that checks a property passes the property name.
+	/// </param>
+	/// <exception cref="ArgumentException"><paramref name="hasBom"/> is <see langword="true"/> for an encoding that has no byte-order mark.</exception>
+	/// <remarks>
+	/// <see cref="Encode"/> applies this rule, so a host that accepts a format from a setting calls this where it receives the format, and a
+	/// bad format fails there and not at the first write.
+	/// </remarks>
+	public static void ValidateBom(TextEncoding encoding, bool hasBom, [CallerArgumentExpression(nameof(hasBom))] string? hasBomExpression = null)
+	{
+		if (hasBom && !encoding.SupportsBom)
+			throw new ArgumentException($"{encoding.DisplayName} does not support a BOM.", hasBomExpression ?? nameof(hasBom));
+	}
+
 	/// <summary>Checks that a candidate list can drive <see cref="Decode"/>: it holds at least one encoding and lists none twice.</summary>
 	/// <param name="candidates">The candidate encodings to check.</param>
-	/// <param name="paramName">The name that the exception reports for the argument or property that holds the list.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="candidates"/> or <paramref name="paramName"/> is <see langword="null"/>.</exception>
+	/// <param name="candidatesExpression">
+	/// The name that the exception reports for the argument or property that holds the list, which the compiler fills in with the text of the
+	/// <paramref name="candidates"/> argument; a host that checks a property passes the property name.
+	/// </param>
+	/// <exception cref="ArgumentNullException"><paramref name="candidates"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="candidates"/> is empty or lists an encoding twice.</exception>
 	/// <remarks>A host that accepts a candidate list from a setting calls this where it receives the list, so a bad list fails there and not at the first decode.</remarks>
-	public static void ValidateCandidates(IReadOnlyList<TextEncoding> candidates, string paramName)
+	public static void ValidateCandidates(
+		IReadOnlyList<TextEncoding> candidates,
+		[CallerArgumentExpression(nameof(candidates))] string? candidatesExpression = null
+	)
 	{
-		ArgumentNullException.ThrowIfNull(candidates);
-		ArgumentNullException.ThrowIfNull(paramName);
+		string paramName = candidatesExpression ?? nameof(candidates);
+
+		ArgumentNullException.ThrowIfNull(candidates, paramName);
 
 		if (candidates.Count == 0)
 			throw new ArgumentException("At least one candidate encoding is required.", paramName);

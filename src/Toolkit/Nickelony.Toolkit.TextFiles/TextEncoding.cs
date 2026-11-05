@@ -35,9 +35,9 @@ public readonly struct TextEncoding : IEquatable<TextEncoding>
 	private const string ProviderHint =
 		"The encoding needs a registered code-page provider: call Encoding.RegisterProvider(CodePagesEncodingProvider.Instance) during startup.";
 
-	private static readonly byte[] s_utf8ByteOrderMark = [0xEF, 0xBB, 0xBF];
-	private static readonly byte[] s_utf16LittleEndianByteOrderMark = [0xFF, 0xFE];
-	private static readonly byte[] s_utf16BigEndianByteOrderMark = [0xFE, 0xFF];
+	private static readonly byte[] s_utf8Bom = [0xEF, 0xBB, 0xBF];
+	private static readonly byte[] s_utf16LittleEndianBom = [0xFF, 0xFE];
+	private static readonly byte[] s_utf16BigEndianBom = [0xFE, 0xFF];
 
 	// The resolved data of each code page. A failed resolution adds nothing, so a host that registers the provider later recovers.
 	private static readonly ConcurrentDictionary<int, Profile> s_profiles = new();
@@ -94,20 +94,20 @@ public readonly struct TextEncoding : IEquatable<TextEncoding>
 
 	/// <summary>Whether a file in this encoding can start with a byte-order mark.</summary>
 	/// <remarks>UTF-8 and UTF-16 can, and no other encoding has a byte-order mark.</remarks>
-	public bool SupportsByteOrderMark => ByteOrderMark is not null;
+	public bool SupportsBom => Bom is not null;
 
 	/// <summary>The bytes of the byte-order mark; <see langword="null"/> for an encoding that has none.</summary>
-	internal byte[]? ByteOrderMark
+	internal byte[]? Bom
 	{
 		get
 		{
 			if (this == Utf8)
-				return s_utf8ByteOrderMark;
+				return s_utf8Bom;
 
 			if (this == Utf16LittleEndian)
-				return s_utf16LittleEndianByteOrderMark;
+				return s_utf16LittleEndianBom;
 
-			return this == Utf16BigEndian ? s_utf16BigEndianByteOrderMark : null;
+			return this == Utf16BigEndian ? s_utf16BigEndianBom : null;
 		}
 	}
 

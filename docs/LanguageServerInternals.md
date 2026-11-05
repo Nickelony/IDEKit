@@ -191,9 +191,9 @@ push, whereas the initialize handshake lets the same fault fail the startup atte
 ### `BackgroundTaskObserver`
 
 `BackgroundTaskObserver` logs the late fault of a task whose caller stopped waiting, at debug level, through
-`TaskFaultObserver`, so the fault does not surface as an unobserved exception. It also reports a background loop that ends while the
-client is active: one warning per loop, and the connection is marked unhealthy. It records the reported
-loops, so disposal logs no second warning for them.
+`TaskFaultObserver`, so the fault does not surface as an unobserved exception. It also reports a background loop
+that ends while the client is active: one warning per loop, and the connection is marked unhealthy. It records the
+reported loops, so disposal logs no second warning for them.
 
 ### Handshake payloads
 
