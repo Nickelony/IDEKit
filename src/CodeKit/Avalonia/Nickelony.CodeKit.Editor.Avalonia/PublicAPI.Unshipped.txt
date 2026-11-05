@@ -116,6 +116,10 @@ Nickelony.CodeKit.Editor.Avalonia.Navigation.TextEditorNavigationTarget.RestoreV
 Nickelony.CodeKit.Editor.Avalonia.Navigation.TextEditorNavigationTarget.SaveView() -> void
 Nickelony.CodeKit.Editor.Avalonia.Navigation.TextEditorNavigationTarget.SelectRange(Nickelony.CodeKit.Text.TextPositionRange range) -> void
 Nickelony.CodeKit.Editor.Avalonia.Navigation.TextEditorNavigationTarget.TextEditorNavigationTarget(AvaloniaEdit.TextEditor! editor) -> void
+Nickelony.CodeKit.Editor.Avalonia.Rendering.DerivedTypefaceCache
+Nickelony.CodeKit.Editor.Avalonia.Rendering.DerivedTypefaceCache.Count.get -> int
+Nickelony.CodeKit.Editor.Avalonia.Rendering.DerivedTypefaceCache.DerivedTypefaceCache() -> void
+Nickelony.CodeKit.Editor.Avalonia.Rendering.DerivedTypefaceCache.GetOrAdd(Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle style, Avalonia.Media.Typeface baseTypeface) -> Avalonia.Media.Typeface
 Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle
 Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle.CreateTypeface(Avalonia.Media.Typeface baseTypeface) -> Avalonia.Media.Typeface
 Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle.Deconstruct(out Avalonia.Media.IBrush? Foreground, out bool IsBold, out bool IsItalic, out Avalonia.Media.TextDecorationCollection? TextDecorations) -> void
@@ -192,6 +196,7 @@ static Nickelony.CodeKit.Editor.Avalonia.Navigation.TextAreaExtensions.TryGetTex
 static Nickelony.CodeKit.Editor.Avalonia.Navigation.TextEditorNavigationExtensions.TryGetOffsetFromPoint(this AvaloniaEdit.TextEditor! textEditor, Avalonia.Point point, out int offset) -> bool
 static Nickelony.CodeKit.Editor.Avalonia.Navigation.TextEditorNavigationExtensions.TryMoveCaretToMousePosition(this AvaloniaEdit.TextEditor! textEditor, Avalonia.Input.PointerEventArgs! e) -> bool
 static Nickelony.CodeKit.Editor.Avalonia.Navigation.TextEditorNavigationExtensions.TryMoveCaretToPoint(this AvaloniaEdit.TextEditor! textEditor, Avalonia.Point point) -> bool
+static Nickelony.CodeKit.Editor.Avalonia.Rendering.DerivedTypefaceCache.MaxEntryCount.get -> int
 static Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle.Empty.get -> Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle
 static Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle.operator !=(Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle left, Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle right) -> bool
 static Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle.operator ==(Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle left, Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle right) -> bool

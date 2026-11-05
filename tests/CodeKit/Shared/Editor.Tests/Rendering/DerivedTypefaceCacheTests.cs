@@ -1,23 +1,21 @@
 #if AVALONIAEDIT
 using Avalonia.Media;
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
-using Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens;
 using FontStretches = Avalonia.Media.FontStretch;
 using FontStyles = Avalonia.Media.FontStyle;
 using FontWeights = Avalonia.Media.FontWeight;
 
-namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
+namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 #else
 using System.Windows;
 using System.Windows.Media;
 using Nickelony.CodeKit.Editor.Wpf.Rendering;
-using Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
 using FontStretches = System.Windows.FontStretches;
 using FontStyles = System.Windows.FontStyles;
 using FontWeights = System.Windows.FontWeights;
 
-namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
+namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 #endif // AVALONIAEDIT
 
@@ -73,6 +71,17 @@ public sealed class DerivedTypefaceCacheTests
 
 		AssertSameTypeface(first, second);
 		Assert.AreEqual(1, cache.Count);
+	}
+
+	[TestMethod]
+	public void GetOrAdd_BoldAndItalicStyle_DerivesBothTraitsFromTheBaseTypeface()
+	{
+		var cache = new DerivedTypefaceCache();
+
+		Typeface typeface = cache.GetOrAdd(CreateStyle(isBold: true, isItalic: true), s_arial);
+
+		Assert.AreEqual(FontWeights.Bold, typeface.Weight);
+		Assert.AreEqual(FontStyles.Italic, typeface.Style);
 	}
 
 	[TestMethod]
@@ -176,6 +185,15 @@ public sealed class DerivedTypefaceCacheTests
 
 		Assert.IsLessThanOrEqualTo(DerivedTypefaceCache.MaxEntryCount, cache.Count);
 	}
+
+#if !AVALONIAEDIT
+	[TestMethod]
+	public void GetOrAdd_NullBaseTypeface_Throws()
+	{
+		var cache = new DerivedTypefaceCache();
+		Assert.ThrowsExactly<ArgumentNullException>(() => cache.GetOrAdd(CreateStyle(isBold: true, isItalic: false), null!));
+	}
+#endif
 
 	private static TextRunStyle CreateStyle(bool isBold, bool isItalic) => new(Foreground: null, isBold, isItalic, TextDecorations: null);
 

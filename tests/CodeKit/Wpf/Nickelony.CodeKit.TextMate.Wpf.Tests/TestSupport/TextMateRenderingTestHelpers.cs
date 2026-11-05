@@ -3,7 +3,7 @@ using Brush = System.Windows.Media.Brush;
 
 namespace Nickelony.CodeKit.TextMate.Wpf.Tests;
 
-/// <summary>Provides the WPF half of the brush and typeface readers that the shared TextMate rendering tests call.</summary>
+/// <summary>Provides the WPF half of the brush reader that the shared TextMate rendering tests call.</summary>
 internal static class TextMateRenderingTestHelpers
 {
 	/// <summary>
@@ -23,12 +23,4 @@ internal static class TextMateRenderingTestHelpers
 		color = default;
 		return false;
 	}
-
-	/// <summary>Asserts that two typefaces are the same cached value.</summary>
-	/// <param name="expected">The expected typeface.</param>
-	/// <param name="actual">The actual typeface.</param>
-	/// <remarks>
-	/// The WPF typeface type is a reference type, where reference identity is checkable.
-	/// </remarks>
-	internal static void AssertSameTypeface(Typeface expected, Typeface actual) => Assert.AreSame(expected, actual);
 }

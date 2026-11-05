@@ -4,7 +4,7 @@ using Brush = Avalonia.Media.IBrush;
 
 namespace Nickelony.CodeKit.TextMate.Avalonia.Tests;
 
-/// <summary>Provides the Avalonia half of the brush and typeface readers that the shared TextMate rendering tests call.</summary>
+/// <summary>Provides the Avalonia half of the brush reader that the shared TextMate rendering tests call.</summary>
 internal static class TextMateRenderingTestHelpers
 {
 	/// <summary>
@@ -24,12 +24,4 @@ internal static class TextMateRenderingTestHelpers
 		color = default;
 		return false;
 	}
-
-	/// <summary>Asserts that two typefaces are the same cached value.</summary>
-	/// <param name="expected">The expected typeface.</param>
-	/// <param name="actual">The actual typeface.</param>
-	/// <remarks>
-	/// The Avalonia typeface type is a value type, where value equality stands in for reference identity.
-	/// </remarks>
-	internal static void AssertSameTypeface(Typeface expected, Typeface actual) => Assert.AreEqual(expected, actual);
 }

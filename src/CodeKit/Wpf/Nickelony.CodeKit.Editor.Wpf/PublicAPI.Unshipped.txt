@@ -116,6 +116,10 @@ Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationTarget.RestoreView()
 Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationTarget.SaveView() -> void
 Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationTarget.SelectRange(Nickelony.CodeKit.Text.TextPositionRange range) -> void
 Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationTarget.TextEditorNavigationTarget(ICSharpCode.AvalonEdit.TextEditor! editor) -> void
+Nickelony.CodeKit.Editor.Wpf.Rendering.DerivedTypefaceCache
+Nickelony.CodeKit.Editor.Wpf.Rendering.DerivedTypefaceCache.Count.get -> int
+Nickelony.CodeKit.Editor.Wpf.Rendering.DerivedTypefaceCache.DerivedTypefaceCache() -> void
+Nickelony.CodeKit.Editor.Wpf.Rendering.DerivedTypefaceCache.GetOrAdd(Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle style, System.Windows.Media.Typeface! baseTypeface) -> System.Windows.Media.Typeface!
 Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle
 Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.CreateTypeface(System.Windows.Media.Typeface! baseTypeface) -> System.Windows.Media.Typeface!
 Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.Deconstruct(out System.Windows.Media.Brush? Foreground, out bool IsBold, out bool IsItalic, out System.Windows.TextDecorationCollection? TextDecorations) -> void
@@ -192,6 +196,7 @@ static Nickelony.CodeKit.Editor.Wpf.Navigation.TextAreaExtensions.TryGetTextOffs
 static Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationExtensions.TryGetOffsetFromPoint(this ICSharpCode.AvalonEdit.TextEditor! textEditor, System.Windows.Point point, out int offset) -> bool
 static Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationExtensions.TryMoveCaretToMousePosition(this ICSharpCode.AvalonEdit.TextEditor! textEditor) -> bool
 static Nickelony.CodeKit.Editor.Wpf.Navigation.TextEditorNavigationExtensions.TryMoveCaretToPoint(this ICSharpCode.AvalonEdit.TextEditor! textEditor, System.Windows.Point point) -> bool
+static Nickelony.CodeKit.Editor.Wpf.Rendering.DerivedTypefaceCache.MaxEntryCount.get -> int
 static Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.Empty.get -> Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle
 static Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.operator !=(Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle left, Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle right) -> bool
 static Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.operator ==(Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle left, Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle right) -> bool

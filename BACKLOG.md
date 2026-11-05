@@ -979,17 +979,6 @@ Coloring follows the model's background pass in document order, so a region scro
 it. Prioritizing the viewport needs a scheduler change in TextMateSharp (`ForceTokenization` must not race the tokenizer thread); revisit if
 a host reports visible latency on large freshly opened documents.
 
-### EDITOR-48 - One derived-typeface cache for the TextMate and semantic-token colorizers
-**P3 · refactor**
-
-`TextMateTypefaceCache` (the TextMate binding packages) and `DerivedTypefaceCache` (the LanguageFeatures binding packages) are two internal
-copies of one cache of the typeface that a style's bold and italic settings derive from a base typeface, because a shipped package reads no
-other package's internals. A single copy has to be public, so the entry waits on the decision to add one public type next to
-`TextRunStyleApplier` in `Nickelony.CodeKit.Editor.Wpf.Rendering` and `Nickelony.CodeKit.Editor.Avalonia.Rendering`, with a direct test.
-The type is an additive member, and both internal copies go with it.
-
-Done when one cache serves both colorizers and neither internal copy remains.
-
 ### EDITOR-49 - Paint-path closure allocations
 **P3 · perf · measurement-gated**
 
@@ -1070,12 +1059,6 @@ it is an opt-in presenter beside today's window, which stays the default.
 
 Done when a host that opts into the `Popup` presenter gets a non-activating list without the interop, and a
 host that does not still receives the `CompletionWindow` through `ConfigureWindow`.
-
-### EDITOR-69 - TextMate typeface cache key robustness
-**P4 · perf · watch**
-
-`TextMateTypefaceCache` keys on the base typeface and the bold and italic flags. Key on the `(FontFamily,
-Style, Weight, Stretch)` tuple if AvalonEdit ever returns fresh instances per paint (add a regression assert).
 
 ### EDITOR-72 - Completion window sizing by real measurement
 **P2 · refactor**

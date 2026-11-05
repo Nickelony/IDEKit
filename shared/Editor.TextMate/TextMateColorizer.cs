@@ -54,7 +54,7 @@ internal sealed class TextMateColorizer : DocumentColorizingTransformer, IDispos
 {
 	private readonly TMModel _model;
 	private TextMateThemeStyleResolver _styleResolver;
-	private readonly TextMateTypefaceCache _typefaceCache = new();
+	private readonly DerivedTypefaceCache _typefaceCache = new();
 
 	// The resolved style per token of a line's current token list, keyed by the list. The model owns the list
 	// and replaces it when it re-tokenizes the line, so a replaced list misses the cache and its styles are
