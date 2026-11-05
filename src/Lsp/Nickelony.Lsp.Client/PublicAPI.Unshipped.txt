@@ -5,8 +5,6 @@ Nickelony.Lsp.Client.ConnectionUnavailableEventArgs.ConnectionUnavailableEventAr
 Nickelony.Lsp.Client.DiagnosticsPublishedEventArgs
 Nickelony.Lsp.Client.DiagnosticsPublishedEventArgs.DiagnosticsPublishedEventArgs(Nickelony.Lsp.Protocol.PublishDiagnosticsParams! parameters) -> void
 Nickelony.Lsp.Client.DiagnosticsPublishedEventArgs.Parameters.get -> Nickelony.Lsp.Protocol.PublishDiagnosticsParams!
-Nickelony.Lsp.Client.IChildProcessLifetimeGuard
-Nickelony.Lsp.Client.IChildProcessLifetimeGuard.Bind(System.Diagnostics.Process! process, Microsoft.Extensions.Logging.ILogger? logger) -> void
 Nickelony.Lsp.Client.ILanguageServerClient
 Nickelony.Lsp.Client.ILanguageServerClient.ConnectionGeneration.get -> long
 Nickelony.Lsp.Client.ILanguageServerClient.ConnectionUnavailable -> System.EventHandler<Nickelony.Lsp.Client.ConnectionUnavailableEventArgs!>?
@@ -173,7 +171,7 @@ Nickelony.Lsp.Client.StdioLanguageServerTransport.ConnectAsync(Nickelony.Lsp.Cli
 Nickelony.Lsp.Client.StdioLanguageServerTransport.StdioLanguageServerTransport(string! serverExecutablePath, Nickelony.Lsp.Client.StdioLanguageServerTransportOptions? options = null) -> void
 Nickelony.Lsp.Client.StdioLanguageServerTransportOptions
 Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.<Clone>$() -> Nickelony.Lsp.Client.StdioLanguageServerTransportOptions!
-Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.ChildProcessLifetimeGuardFactory.get -> System.Func<Nickelony.Lsp.Client.IChildProcessLifetimeGuard!>?
+Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.ChildProcessLifetimeGuardFactory.get -> System.Func<Nickelony.Toolkit.Subprocess.IChildProcessLifetimeGuard!>?
 Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.ChildProcessLifetimeGuardFactory.init -> void
 Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.EnvironmentVariableNameComparer.get -> System.StringComparer!
 Nickelony.Lsp.Client.StdioLanguageServerTransportOptions.EnvironmentVariableNameComparer.init -> void

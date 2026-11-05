@@ -1,4 +1,20 @@
 #nullable enable
+Nickelony.Toolkit.Subprocess.ChildProcessBindOutcome
+Nickelony.Toolkit.Subprocess.ChildProcessBindOutcome.Bound = 0 -> Nickelony.Toolkit.Subprocess.ChildProcessBindOutcome
+Nickelony.Toolkit.Subprocess.ChildProcessBindOutcome.Failed = 2 -> Nickelony.Toolkit.Subprocess.ChildProcessBindOutcome
+Nickelony.Toolkit.Subprocess.ChildProcessBindOutcome.NotGuarded = 1 -> Nickelony.Toolkit.Subprocess.ChildProcessBindOutcome
+Nickelony.Toolkit.Subprocess.ChildProcessBindResult
+Nickelony.Toolkit.Subprocess.ChildProcessBindResult.<Clone>$() -> Nickelony.Toolkit.Subprocess.ChildProcessBindResult!
+Nickelony.Toolkit.Subprocess.ChildProcessBindResult.ChildProcessBindResult() -> void
+Nickelony.Toolkit.Subprocess.ChildProcessBindResult.Equals(Nickelony.Toolkit.Subprocess.ChildProcessBindResult? other) -> bool
+Nickelony.Toolkit.Subprocess.ChildProcessBindResult.Exception.get -> System.Exception?
+Nickelony.Toolkit.Subprocess.ChildProcessBindResult.Exception.init -> void
+Nickelony.Toolkit.Subprocess.ChildProcessBindResult.FailureReason.get -> string?
+Nickelony.Toolkit.Subprocess.ChildProcessBindResult.FailureReason.init -> void
+Nickelony.Toolkit.Subprocess.ChildProcessBindResult.Outcome.get -> Nickelony.Toolkit.Subprocess.ChildProcessBindOutcome
+Nickelony.Toolkit.Subprocess.ChildProcessBindResult.Outcome.init -> void
+Nickelony.Toolkit.Subprocess.IChildProcessLifetimeGuard
+Nickelony.Toolkit.Subprocess.IChildProcessLifetimeGuard.Bind(System.Diagnostics.Process! process) -> Nickelony.Toolkit.Subprocess.ChildProcessBindResult!
 Nickelony.Toolkit.Subprocess.IProcessHandle
 Nickelony.Toolkit.Subprocess.IProcessHandle.ExitCode.get -> int
 Nickelony.Toolkit.Subprocess.IProcessHandle.Kill() -> void
@@ -18,6 +34,7 @@ Nickelony.Toolkit.Subprocess.IProcessLauncher.Start(Nickelony.Toolkit.Subprocess
 Nickelony.Toolkit.Subprocess.IProcessRunner
 Nickelony.Toolkit.Subprocess.IProcessRunner.Run(Nickelony.Toolkit.Subprocess.ProcessRunRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Nickelony.Toolkit.Subprocess.ProcessRunResult!
 Nickelony.Toolkit.Subprocess.IProcessRunner.RunAsync(Nickelony.Toolkit.Subprocess.ProcessRunRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Subprocess.ProcessRunResult!>!
+Nickelony.Toolkit.Subprocess.PlatformChildProcessGuard
 Nickelony.Toolkit.Subprocess.ProcessRunOutcome
 Nickelony.Toolkit.Subprocess.ProcessRunOutcome.Canceled = 4 -> Nickelony.Toolkit.Subprocess.ProcessRunOutcome
 Nickelony.Toolkit.Subprocess.ProcessRunOutcome.CanceledBeforeStart = 1 -> Nickelony.Toolkit.Subprocess.ProcessRunOutcome
@@ -86,6 +103,9 @@ Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.OutputDrainGracePeriod.init ->
 Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.ProcessRunnerOptions() -> void
 Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.TerminationGracePeriod.get -> System.TimeSpan
 Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.TerminationGracePeriod.init -> void
+override Nickelony.Toolkit.Subprocess.ChildProcessBindResult.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Subprocess.ChildProcessBindResult.GetHashCode() -> int
+override Nickelony.Toolkit.Subprocess.ChildProcessBindResult.ToString() -> string!
 override Nickelony.Toolkit.Subprocess.ProcessRunRequest.Equals(object? obj) -> bool
 override Nickelony.Toolkit.Subprocess.ProcessRunRequest.GetHashCode() -> int
 override Nickelony.Toolkit.Subprocess.ProcessRunRequest.ToString() -> string!
@@ -95,6 +115,11 @@ override Nickelony.Toolkit.Subprocess.ProcessRunResult.ToString() -> string!
 override Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.Equals(object? obj) -> bool
 override Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.GetHashCode() -> int
 override Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.ToString() -> string!
+static Nickelony.Toolkit.Subprocess.ChildProcessBindResult.Bound.get -> Nickelony.Toolkit.Subprocess.ChildProcessBindResult!
+static Nickelony.Toolkit.Subprocess.ChildProcessBindResult.NotGuarded.get -> Nickelony.Toolkit.Subprocess.ChildProcessBindResult!
+static Nickelony.Toolkit.Subprocess.ChildProcessBindResult.operator !=(Nickelony.Toolkit.Subprocess.ChildProcessBindResult? left, Nickelony.Toolkit.Subprocess.ChildProcessBindResult? right) -> bool
+static Nickelony.Toolkit.Subprocess.ChildProcessBindResult.operator ==(Nickelony.Toolkit.Subprocess.ChildProcessBindResult? left, Nickelony.Toolkit.Subprocess.ChildProcessBindResult? right) -> bool
+static Nickelony.Toolkit.Subprocess.PlatformChildProcessGuard.Instance.get -> Nickelony.Toolkit.Subprocess.IChildProcessLifetimeGuard!
 static Nickelony.Toolkit.Subprocess.ProcessRunRequest.operator !=(Nickelony.Toolkit.Subprocess.ProcessRunRequest? left, Nickelony.Toolkit.Subprocess.ProcessRunRequest? right) -> bool
 static Nickelony.Toolkit.Subprocess.ProcessRunRequest.operator ==(Nickelony.Toolkit.Subprocess.ProcessRunRequest? left, Nickelony.Toolkit.Subprocess.ProcessRunRequest? right) -> bool
 static Nickelony.Toolkit.Subprocess.ProcessRunResult.operator !=(Nickelony.Toolkit.Subprocess.ProcessRunResult? left, Nickelony.Toolkit.Subprocess.ProcessRunResult? right) -> bool

@@ -140,9 +140,9 @@ that precision: a level-only check would lose the "which diagnostic, with what c
 
 ## Windows-only coverage
 
-Some `Nickelony.Lsp.Client.Tests` cases assert behavior that only exists on Windows: the
-kill-on-close job-object guard (`PlatformChildProcessGuardTests`) and the lifecycle/connection races that wait on a
-real child process or on process-exit signalling. Those cases carry
+Some cases assert behavior that only exists on Windows: the kill-on-close job-object guard
+(`PlatformChildProcessGuardTests` in `Nickelony.Toolkit.Subprocess.Tests`) and the lifecycle/connection races of
+`Nickelony.Lsp.Client.Tests` that wait on a real child process or on process-exit signalling. Those cases carry
 `[OSCondition(OperatingSystems.Windows)]`, so a run on Linux or macOS **excludes** them instead of failing:
 the Windows kill guarantee and those disposal races have no cross-platform oracle, and the run reports them
 as not-run rather than silently passing.

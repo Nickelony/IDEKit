@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Nickelony.Toolkit.Subprocess;
 
 namespace Nickelony.Lsp.Client.Tests;
 
@@ -265,6 +266,82 @@ public sealed class StdioLanguageServerTransportTests
 		);
 	}
 
+	[TestMethod]
+	[Timeout(30_000, CooperativeCancellation = true)]
+	public async Task ConnectAsync_WhenTheGuardReportsAFailure_LogsItAtDebugWithItsExceptionAndKeepsTheConnection()
+	{
+		using var logger = new RecordingLogger();
+		var cause = new InvalidOperationException("the job refused the process");
+
+		var guard = new RecordingChildProcessLifetimeGuard(
+			new ChildProcessBindResult
+			{
+				Outcome = ChildProcessBindOutcome.Failed,
+				FailureReason = "AssignProcessToJobObject failed with Win32 error 5.",
+				Exception = cause,
+			}
+		);
+
+		(string fileName, string[] arguments) = CreateLongRunningCommand();
+
+		var transport = new StdioLanguageServerTransport(
+			fileName,
+			new StdioLanguageServerTransportOptions { ServerArguments = arguments, ChildProcessLifetimeGuardFactory = () => guard }
+		);
+
+		ILanguageServerConnection connection = await transport
+			.ConnectAsync(new LanguageServerConnectRequest { Logger = logger }, CancellationToken.None)
+			.ConfigureAwait(false);
+
+		try
+		{
+			// An unguarded server still runs, so the failure is a diagnostic and the connection is handed to the client.
+			Assert.IsNotNull(connection.Process);
+			Assert.IsFalse(connection.Process.HasExited);
+			Assert.HasCount(1, logger.Entries);
+
+			RecordingLogger.LogEntry entry = logger.Entries[0];
+
+			Assert.AreEqual(LogLevel.Debug, entry.Level);
+			Assert.Contains("AssignProcessToJobObject failed with Win32 error 5.", entry.Message);
+			Assert.AreEqual(cause.Message, entry.ExceptionMessage);
+		}
+		finally
+		{
+			await KillAndDisposeAsync(connection).ConfigureAwait(false);
+		}
+	}
+
+	[TestMethod]
+	[DataRow(ChildProcessBindOutcome.Bound)]
+	[DataRow(ChildProcessBindOutcome.NotGuarded)]
+	[Timeout(30_000, CooperativeCancellation = true)]
+	public async Task ConnectAsync_WhenTheGuardBindsOrHasNothingToReport_LogsNothing(ChildProcessBindOutcome outcome)
+	{
+		using var logger = new RecordingLogger();
+		var guard = new RecordingChildProcessLifetimeGuard(new ChildProcessBindResult { Outcome = outcome });
+		(string fileName, string[] arguments) = CreateLongRunningCommand();
+
+		var transport = new StdioLanguageServerTransport(
+			fileName,
+			new StdioLanguageServerTransportOptions { ServerArguments = arguments, ChildProcessLifetimeGuardFactory = () => guard }
+		);
+
+		ILanguageServerConnection connection = await transport
+			.ConnectAsync(new LanguageServerConnectRequest { Logger = logger }, CancellationToken.None)
+			.ConfigureAwait(false);
+
+		try
+		{
+			Assert.IsEmpty(logger.Entries);
+			Assert.AreSame(connection.Process, guard.BoundProcess);
+		}
+		finally
+		{
+			await KillAndDisposeAsync(connection).ConfigureAwait(false);
+		}
+	}
+
 	/// <summary>
 	/// Builds a command that stays alive on the current platform, so the transport tests can spawn a real child without depending
 	/// on a language-server executable.
@@ -293,10 +370,15 @@ public sealed class StdioLanguageServerTransportTests
 	}
 
 	/// <summary>Records the process a lifetime guard is asked to bind, so a test can prove the transport bound the process it spawned.</summary>
-	private sealed class RecordingChildProcessLifetimeGuard : IChildProcessLifetimeGuard
+	private sealed class RecordingChildProcessLifetimeGuard(ChildProcessBindResult? result = null) : IChildProcessLifetimeGuard
 	{
 		public Process? BoundProcess { get; private set; }
-		public void Bind(Process process, ILogger? logger) => BoundProcess = process;
+
+		public ChildProcessBindResult Bind(Process process)
+		{
+			BoundProcess = process;
+			return result ?? ChildProcessBindResult.Bound;
+		}
 	}
 
 	/// <summary>A lifetime guard that throws when bound, standing in for a host guard that violates the "never throws" contract.</summary>
@@ -305,7 +387,7 @@ public sealed class StdioLanguageServerTransportTests
 		/// <summary>The process the transport attempted to bind, captured before the failure.</summary>
 		public Process? BoundProcess { get; private set; }
 
-		public void Bind(Process process, ILogger? logger)
+		public ChildProcessBindResult Bind(Process process)
 		{
 			BoundProcess = process;
 			throw new InvalidOperationException("guard");

@@ -1,5 +1,6 @@
 using System.Collections.Frozen;
 using System.Collections.ObjectModel;
+using Nickelony.Toolkit.Subprocess;
 
 namespace Nickelony.Lsp.Client;
 
@@ -114,7 +115,7 @@ public sealed record StdioLanguageServerTransportOptions
 	/// <remarks>
 	/// Assign a factory to replace the platform default, for example to bind the child to a container or job the host already owns,
 	/// or to install a guard with host-specific teardown semantics. The transport invokes the factory once per connect so it can return a fresh guard
-	/// for each session.
+	/// for each session, and it logs a guard's failure to bind at the debug level.
 	/// </remarks>
 	public Func<IChildProcessLifetimeGuard>? ChildProcessLifetimeGuardFactory { get; init; }
 

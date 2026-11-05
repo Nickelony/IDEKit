@@ -54,7 +54,7 @@ public sealed class LimitNameGuardTests
 		"member names with a retired limit word",
 
 		(
-			"src/Lsp/Nickelony.Lsp.Client/Transport/WindowsJobObject.cs: WindowsJobObject.JobObjectBasicLimitInformation.*",
+			"src/Toolkit/Nickelony.Toolkit.Subprocess/WindowsJobObject.cs: WindowsJobObject.JobObjectBasicLimitInformation.*",
 			"The fields mirror the members of the native JOBOBJECT_BASIC_LIMIT_INFORMATION structure and keep their names, as M6 allows for a name that mirrors a native member."
 		)
 	);

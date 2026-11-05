@@ -107,7 +107,8 @@ a higher one does:
   any application with no editor and no `CodeKit` package.
 - A package that serves one narrow job, such as the process runner, the fuzzy matcher, the async coordination, the
   local-path rules or the LSP message types, references nothing. The language-server client takes the protocol
-  package, the async coordination and the local-path rules, and no other package.
+  package, the async coordination, the local-path rules and the process package, whose child-process lifetime guard
+  binds the server process, and no other package.
 - `Documents.Views` is the one package that references `Documents`: an editor binding takes no document
   store, so the engine-free `DocumentTextViewBase` of `Documents.Views` connects an editor to the
   store, and a host derives its editor view from it.
@@ -320,6 +321,9 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
   Its adapters of the dispatcher contract for WPF and Avalonia are the packages `Nickelony.Toolkit.AsyncCoordination.Wpf`
   and `Nickelony.Toolkit.AsyncCoordination.Avalonia`: the editor bindings that need a dispatcher reference them, and a host
   with no code editor takes them alone, so the adapter exists once.
+- The binding of a child process to the lifetime of its parent, so a crashed host strands no helper process, is in
+  `Nickelony.Toolkit.Subprocess` (`IChildProcessLifetimeGuard` and `PlatformChildProcessGuard`). The language-server
+  client binds its server process through it, and any host that starts a helper process takes the package alone.
 
 A leaf holds one job, so a host takes it without the packages around it, and a package that needs the rule takes
 one more reference. The source of a rule is not linked into two assemblies, because each assembly would then declare

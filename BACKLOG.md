@@ -243,19 +243,6 @@ vscode-languageclient keeps `sendRequest(method, params)`.
 Done when `Provider` sends its requests through the facade, covered by a client test, and the untyped
 `SendRequestAsync` keeps its signature.
 
-### CLIENT-28 - Split `WindowsJobObject`
-**P3 · platform**
-
-Move the Windows job-object wrapper that the internal `WindowsJobObject` holds out of the neutral `Client` package into a
-`Nickelony.Lsp.Client.Windows` (or shared platform) package. The new package cannot reference Client, so it holds
-the wrapper without `IChildProcessLifetimeGuard`, and Client keeps that public interface and its Windows guard as a
-thin adapter over the wrapper. Client keeps its default kill-on-close guard on Windows, so the new package is an
-implementation detail that Client depends on, and a host sees the same guard and the same public surface without
-referencing it.
-
-Done when the Client package compiles without the job-object wrapper, the Windows-only wrapper ships in a separate
-package that Client references, and the Windows default guard is unchanged, covered by the client suite.
-
 ### CLIENT-32 - `System.Text.Json` source generation
 **P3 · perf**
 
@@ -266,19 +253,6 @@ for payloads of their own and the client sends anonymous objects through the unt
 
 Done when the built-in payload types serialize through a source-generated `JsonSerializerContext` and write the JSON they
 write today, a payload of a host's own type still serializes through the same options, covered by the protocol suite.
-
-### CLIENT-36 - Non-Windows child-process lifetime guard
-**P3 · platform**
-
-The default `IChildProcessLifetimeGuard` is a kill-on-close job object on Windows and a documented no-op on
-every other platform, so on Linux and macOS only the graceful shutdown handshake and the forced teardown stop
-the server, and a host crash can strand it. Add an opt-in POSIX guard (a `prctl(PR_SET_PDEATHSIG)` launcher on
-Linux, a process-group equivalent on macOS), or a new member that exposes which guarantee applies so a host
-knows when to supply its own guard. Either lands on `StdioLanguageServerTransportOptions`, which holds the launch
-settings of the stdio transport, and the default guard of each platform stays as it is.
-
-Done when the opt-in POSIX guard ships with a test on each platform it covers, or the guarantee each platform
-gives is exposed on the stdio transport's options, and the default guard is unchanged.
 
 ### CLIENT-37 - `TimeProvider` for the request timeout
 **P4 · feature**
@@ -1722,9 +1696,11 @@ Done when a factory returns the failure detail for a document that cannot be app
 **P3 · feature**
 
 A detached descendant can outlive a run and hold the redirected pipes (the capture is bounded; the descendant
-remains). Bind the child tree to the runner with the Windows `WindowsJobObject`/`PlatformChildProcessGuard`
-seam (the in-repo precedent) plus a POSIX process-group story if a host needs a guaranteed reap. A reaped
-child tree changes what a run does, so the binding is an opt-in option whose default keeps today's behavior.
+remains). `PlatformChildProcessGuard` of this package binds a child to the host's lifetime with one shared job
+object, which ends a descendant only when the host exits, so ending the tree with the run takes a guard whose job
+the run owns and closes, plus a POSIX process-group story if a host needs a guaranteed reap. The runner binds the
+child tree of a run through an `IChildProcessLifetimeGuard` of that kind. A reaped child tree changes what a run
+does, so the binding is an opt-in init-only option of `ProcessRunnerOptions` whose default keeps today's behavior.
 
 Done when a grandchild process started by a run with the option set ends with that run, and a run without it
 is unchanged, covered by a test on Windows.
@@ -1757,6 +1733,34 @@ one runner per timing policy or an override; add an optional per-call override a
 is a binary break of `IProcessRunner`, so the override goes on the request.
 
 Done when a per-call grace-period override exists as request members and a test covers it.
+
+### PROC-6 - Split `WindowsJobObject`
+**P3 · platform**
+
+Move the Windows job-object wrapper that the internal `WindowsJobObject` holds out of the neutral
+`Nickelony.Toolkit.Subprocess` package into a `Nickelony.Toolkit.Subprocess.Windows` (or shared platform) package.
+The new package cannot reference Subprocess, so it holds the wrapper without `IChildProcessLifetimeGuard` and
+`ChildProcessBindResult`, and Subprocess keeps that public interface and its Windows guard as a thin adapter over the
+wrapper. Subprocess keeps its default kill-on-close guard on Windows, so the new package is an implementation detail
+that Subprocess depends on, and a host sees the same guard and the same public surface without referencing it.
+
+Done when the Subprocess package compiles without the job-object wrapper, the Windows-only wrapper ships in a
+separate package that Subprocess references, and the Windows default guard is unchanged, covered by the Subprocess
+suite.
+
+### PROC-7 - Non-Windows child-process lifetime guard
+**P3 · platform**
+
+`PlatformChildProcessGuard.Instance` is a kill-on-close job object on Windows and a documented no-op on every other
+platform, where it reports `NotGuarded`, so on Linux and macOS only a graceful shutdown and a forced kill end a child,
+and a host crash can strand it. Add an opt-in POSIX `IChildProcessLifetimeGuard` (a `prctl(PR_SET_PDEATHSIG)` launcher
+on Linux, a process-group equivalent on macOS), or a member that exposes which guarantee a guard gives so a host knows
+when to supply its own: a default member of `IChildProcessLifetimeGuard` or a property of `PlatformChildProcessGuard`.
+A host passes the POSIX guard wherever a guard is taken, such as the `ChildProcessLifetimeGuardFactory` of
+`StdioLanguageServerTransportOptions`, and the default guard of each platform stays as it is.
+
+Done when the opt-in POSIX guard ships with a test on each platform it covers, or the guarantee each platform gives is
+exposed on the guard, and the default guard is unchanged.
 
 ## Nickelony.Toolkit.Localization
 

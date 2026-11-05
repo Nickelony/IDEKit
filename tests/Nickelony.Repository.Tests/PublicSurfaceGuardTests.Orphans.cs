@@ -339,10 +339,6 @@ public sealed partial class PublicSurfaceGuardTests
 		("Toolkit.KeyBindings: KeyBindingOverrideChord", "scenario: A host reads or edits it in the override document that its store round-trips (KeyBindingsGuide)."),
 		("Toolkit.KeyBindings: KeyBindingOverrideEntry", "scenario: A host reads or edits it in the override document that its store round-trips (KeyBindingsGuide)."),
 		("Toolkit.KeyBindings: KeyBindingOverrideStroke", "scenario: A host reads or edits it in the override document that its store round-trips (KeyBindingsGuide)."),
-		(
-			"Lsp.Client: IChildProcessLifetimeGuard",
-			"scenario: A host that owns a container or job for the server process replaces the platform guard through the guard factory of StdioLanguageServerTransportOptions (ClientGuide)."
-		),
 
 		(
 			"Lsp.Client: ILanguageServerConnection",

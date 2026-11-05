@@ -2,7 +2,8 @@
 
 `Nickelony.Toolkit.Subprocess` runs an external process to completion for compiler, formatter, linter, and
 generator integration. This guide owns the batch-scoped design, the output-capture behavior, the request
-validation, the outcome model, the handle lifetime, the options, and the cancellation contract.
+validation, the outcome model, the handle lifetime, the options, the cancellation contract, and the child-process
+lifetime guard.
 
 The package references no other package of this repository, so a host adopts process execution without an editor
 or UI-framework dependency.
@@ -94,6 +95,41 @@ captured output.
 `ArgumentException` for shell execution, because a shell launch produces no process handle, and disposing the handle
 does not terminate the process. `ProcessRunner` implements `IProcessLauncher` beside `IProcessRunner`, so a consumer
 that only waits for an outcome types against `IProcessRunner` and its fake needs no handle.
+
+## Ending a child with its parent
+
+A crashed host leaves its helper processes running. `IChildProcessLifetimeGuard.Bind` takes a started `Process` and
+binds it to a mechanism that ends it with its parent, and `PlatformChildProcessGuard.Instance` is the guard of the
+current platform:
+
+```csharp
+using System.Diagnostics;
+
+Process helper = Process.Start("my-helper.exe")!;
+ChildProcessBindResult binding = PlatformChildProcessGuard.Instance.Bind(helper);
+
+if (binding.Outcome == ChildProcessBindOutcome.Failed)
+    Console.WriteLine($"The helper is not guarded: {binding.FailureReason}");
+```
+
+On Windows the guard assigns the process to one kill-on-close job object that every caller of the process shares and
+nothing disposes, so the operating system ends every bound child when the host exits. Every other platform has no
+comparable guard in this package, so there the guard is a no-op, and only a graceful shutdown and `Process.Kill` end
+a child.
+
+A guard never throws and takes no logger, so the package needs no logging dependency. Its `ChildProcessBindResult`
+carries the outcome and leaves the logging to the caller:
+
+| Outcome | Meaning |
+| --- | --- |
+| `Bound` | The guard now ends the process with its parent. |
+| `NotGuarded` | The guard applied nothing and nothing new went wrong: the platform has no guard, the guard was released, or its job could not be created on an earlier call, which reported that. |
+| `Failed` | The guard tried and failed. `FailureReason` names the step and carries the Win32 error code, and `Exception` holds the exception when one ended the attempt. |
+
+A failed assignment is a diagnostic and not a fault: the operating system refuses, for example, a process that has
+already exited, and the process runs unguarded. A host that owns a container or a job of its own implements `IChildProcessLifetimeGuard`
+instead. `ProcessRunner` binds no process to a guard, and `IProcessHandle` exposes no `Process`, so a host that starts
+the process itself binds it.
 
 ## Options
 

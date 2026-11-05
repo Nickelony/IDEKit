@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 
-namespace Nickelony.Lsp.Client;
+namespace Nickelony.Toolkit.Subprocess;
 
 /// <summary>
 /// Wraps a Windows job object configured with <c>JobObjectLimitKillOnJobClose</c> so that any child processes assigned to it are forcibly terminated
@@ -10,10 +10,10 @@ namespace Nickelony.Lsp.Client;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The job is a best-effort lifetime guard for stranded server processes, so the children are terminated even when the host
-/// never runs its disposal path. The job handle is process-wide state shared by every client instance: all language-server processes of one process
-/// are assigned to the same job object and the handle intentionally lives until the process ends. The diagnostics are not shared state -
-/// <see cref="Bind"/> reports through the calling client's own logger, so one client never silences another's job-object diagnostics.
+/// The job is a best-effort lifetime guard for stranded child processes, so the children are terminated even when the host
+/// never runs its disposal path. The job handle is process-wide state shared by every caller: all child processes of one process
+/// are assigned to the same job object and the handle intentionally lives until the process ends. The failures are not shared state -
+/// <see cref="Bind"/> reports each in the result of the call that met it, so one caller never silences another's failure.
 /// </para>
 /// <para>
 /// This is the Windows implementation of <see cref="IChildProcessLifetimeGuard"/>; every other platform uses the no-op guard
@@ -35,7 +35,7 @@ internal sealed class WindowsJobObject : IChildProcessLifetimeGuard, IDisposable
 
 	internal WindowsJobObject() { }
 
-	/// <summary>The job object that every client of the process shares.</summary>
+	/// <summary>The job object that every caller of the process shares.</summary>
 	/// <remarks>
 	/// Nothing disposes it, so its handle lives until the process ends. A test that needs a job of its own creates an instance.
 	/// </remarks>
@@ -63,45 +63,43 @@ internal sealed class WindowsJobObject : IChildProcessLifetimeGuard, IDisposable
 
 	/// <summary>Tries to assign the supplied process to the shared kill-on-close Windows job object.</summary>
 	/// <param name="process">The process to attach.</param>
-	/// <param name="logger">The logger that receives this assignment's job-object diagnostics, or <see langword="null"/> for a no-op logger.</param>
-	/// <remarks>
-	/// The job object itself is process-wide, but its diagnostics are not: every message this assignment produces
-	/// is written to <paramref name="logger"/>, so an assignment failure reaches the client that made it rather than the client that initialized
-	/// the shared job.
-	/// </remarks>
-	public void Bind(Process process, ILogger? logger)
+	/// <returns>
+	/// <see cref="ChildProcessBindResult.Bound"/> after the assignment. A failure is in the result of the call that met it: the call that
+	/// could not create the job reports that, and every later call reports <see cref="ChildProcessBindResult.NotGuarded"/> without repeating
+	/// it, as it does after the job was disposed.
+	/// </returns>
+	public ChildProcessBindResult Bind(Process process)
 	{
-		ILogger diagnosticsLogger = logger ?? NullLogger.Instance;
-
 		try
 		{
-			IntPtr jobHandle = EnsureJobHandle(diagnosticsLogger);
+			IntPtr jobHandle = EnsureJobHandle(out ChildProcessBindResult? initializationFailure);
 
 			if (jobHandle == IntPtr.Zero)
-				return;
+				return initializationFailure ?? ChildProcessBindResult.NotGuarded;
 
 			if (!AssignProcessToJobObject(jobHandle, process.Handle))
 			{
 				int errorCode = Marshal.GetLastWin32Error();
 
 				// ERROR_ACCESS_DENIED is expected when the process is already inside an unbreakable job.
-				diagnosticsLogger.LogDebug(
-					"AssignProcessToJobObject failed with Win32 error {ErrorCode} for the language-server process.",
-					errorCode
-				);
+				return Failed($"AssignProcessToJobObject failed with Win32 error {errorCode}.");
 			}
+
+			return ChildProcessBindResult.Bound;
 		}
 		catch (Exception exception)
 		{
-			diagnosticsLogger.LogDebug(exception, "Failed to bind the language-server process to the kill-on-close job object.");
+			return Failed("The process could not be bound to the kill-on-close job object.", exception);
 		}
 	}
 
 	/// <summary>Creates or returns the shared kill-on-close job-object handle.</summary>
-	/// <param name="logger">The logger that receives the shared-state diagnostics for this call.</param>
-	/// <returns>The shared job handle, or <see cref="IntPtr.Zero"/> when initialization failed.</returns>
-	private IntPtr EnsureJobHandle(ILogger logger)
+	/// <param name="failure">The failure of this call to create the job, or <see langword="null"/> when this call met none.</param>
+	/// <returns>The shared job handle, or <see cref="IntPtr.Zero"/> when initialization failed or the job was disposed.</returns>
+	private IntPtr EnsureJobHandle(out ChildProcessBindResult? failure)
 	{
+		failure = null;
+
 		// Double-checked initialization: the lock publishes the handle and the failure flag, while concurrent
 		// callers read them with acquire semantics so a half-initialized state is never observed.
 		IntPtr jobHandle = Volatile.Read(ref _jobHandle);
@@ -125,11 +123,7 @@ internal sealed class WindowsJobObject : IChildProcessLifetimeGuard, IDisposable
 			if (handle == IntPtr.Zero)
 			{
 				_initializationFailed = true;
-
-				logger.LogDebug(
-					"CreateJobObject returned NULL (Win32 error {ErrorCode}); the language server will rely on graceful shutdown.",
-					Marshal.GetLastWin32Error()
-				);
+				failure = Failed($"CreateJobObject returned NULL (Win32 error {Marshal.GetLastWin32Error()}).");
 
 				return IntPtr.Zero;
 			}
@@ -157,11 +151,7 @@ internal sealed class WindowsJobObject : IChildProcessLifetimeGuard, IDisposable
 
 					CloseHandle(handle);
 					_initializationFailed = true;
-
-					logger.LogDebug(
-						"SetInformationJobObject failed with Win32 error {ErrorCode}; the language server will rely on graceful shutdown.",
-						errorCode
-					);
+					failure = Failed($"SetInformationJobObject failed with Win32 error {errorCode}.");
 
 					return IntPtr.Zero;
 				}
@@ -178,6 +168,14 @@ internal sealed class WindowsJobObject : IChildProcessLifetimeGuard, IDisposable
 			return handle;
 		}
 	}
+
+	private static ChildProcessBindResult Failed(string reason, Exception? exception = null) =>
+		new()
+		{
+			Outcome = ChildProcessBindOutcome.Failed,
+			FailureReason = reason,
+			Exception = exception,
+		};
 
 	/// <summary>Closes the shared job handle, if one exists, and terminates every process still assigned to it.</summary>
 	private void ReleaseJobHandle()

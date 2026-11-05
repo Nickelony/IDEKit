@@ -210,12 +210,13 @@ register the tolerant converters of every server message with the client's logge
 them once per client. The payload options are one shared, read-only instance with lower-camel member names, for the
 payloads the client serializes itself.
 
-### `WindowsJobObject` / `IChildProcessLifetimeGuard`
+### Child-process lifetime guard
 
-The Windows child-process guard places the server process in a job object with kill-on-close, so a host crash does
-not strand the server. The guard is injectable
-(`StdioLanguageServerTransportOptions.ChildProcessLifetimeGuardFactory`); non-Windows platforms are a documented
-no-op.
+The transport binds the server process to an `IChildProcessLifetimeGuard` of `Nickelony.Toolkit.Subprocess`, which
+on Windows places the process in a job object with kill-on-close, so a host crash does not strand the server. The
+guard is injectable (`StdioLanguageServerTransportOptions.ChildProcessLifetimeGuardFactory`); non-Windows platforms
+are a documented no-op. The guard has no logger: it reports a failure in its `ChildProcessBindResult`, and the
+transport logs a `Failed` outcome at the debug level and carries on, so a server without a guard still runs.
 
 ### Client folder order
 
@@ -751,9 +752,10 @@ static mutable state for tests:
 
 - A **collaborator** that the test builds and passes in replaces a dependency.
   - `StdioLanguageServerTransport` takes its child-process lifetime guard through
-    `StdioLanguageServerTransportOptions.ChildProcessLifetimeGuardFactory`, and `WindowsJobObject.Instance` serves
-    every transport that sets none and nothing disposes it, so a test creates its own job object and disposes it,
-    which releases only that job.
+    `StdioLanguageServerTransportOptions.ChildProcessLifetimeGuardFactory`, and the platform guard of
+    `Nickelony.Toolkit.Subprocess` serves every transport that sets none and nothing disposes it, so a test of the
+    client passes a guard of its own, and a test of the job object creates its own and disposes it, which releases
+    only that job.
   - `LanguageServerFeatureProvider` takes the workspace file watcher factory and the snapshot tracker factory
     through its internal constructor.
 - An **observer** marks an interleaving point or a signal and arrives as an internal sealed `{Owner}TestHooks`

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text;
+using Nickelony.Toolkit.Subprocess;
 
 namespace Nickelony.Lsp.Client;
 
@@ -9,7 +10,7 @@ namespace Nickelony.Lsp.Client;
 /// <remarks>
 /// <para>
 /// On Windows the child is additionally bound to the host process through a job object as a best-effort guarantee that it cannot outlive
-/// a crashed host.
+/// a crashed host, and the transport logs a failure to bind it at the debug level.
 /// </para>
 /// <para>
 /// The instance holds only its launch settings, so one instance can serve any number of clients, and every connect launches a new process.
@@ -81,12 +82,12 @@ public sealed class StdioLanguageServerTransport : ILanguageServerTransport
 		}
 
 		// Bind the child to the lifetime guard (the platform default is a shared kill-on-close job object on
-		// Windows and a no-op elsewhere). The guard logs its own failures.
+		// Windows and a no-op elsewhere). The guard reports a failure in its result, and the transport logs it.
 		var connection = new StdioLanguageServerConnection(process);
 
 		try
 		{
-			guard.Bind(process, request.Logger);
+			LogBinding(request.Logger, guard.Bind(process));
 		}
 		catch
 		{
@@ -114,6 +115,19 @@ public sealed class StdioLanguageServerTransport : ILanguageServerTransport
 	/// <summary>Names the transport and its executable, which the client's startup-failure log reports.</summary>
 	/// <returns>The description, for example <c>stdio 'C:\Tools\server.exe'</c>.</returns>
 	public override string ToString() => $"stdio '{_serverExecutablePath}'";
+
+	/// <summary>Logs a failed binding at the debug level, because a process without a guard still runs and is torn down by the shutdown handshake.</summary>
+	private static void LogBinding(ILogger logger, ChildProcessBindResult binding)
+	{
+		if (binding.Outcome != ChildProcessBindOutcome.Failed)
+			return;
+
+		logger.LogDebug(
+			binding.Exception,
+			"The child-process lifetime guard did not bind the language-server process ({FailureReason}); the language server will rely on graceful shutdown.",
+			binding.FailureReason
+		);
+	}
 
 	/// <summary>Resolves the working directory of one launch: the configured directory, or the directory of the executable.</summary>
 	/// <returns>The working directory; the process current directory when the executable path has no directory part.</returns>
