@@ -15,7 +15,7 @@ rewritten to name the additive form.
 **P2 · platform**
 
 The `linux` job of `.github/workflows/build.yml` builds the test projects of Client, Lua, Provider.Abstractions,
-Provider, Roslyn, Protocol, LocalPaths, AtomicFiles, FileWatching, Commands, Commands.Mcp and Documents on `ubuntu-latest`, and
+Provider, Roslyn, Protocol, LocalPaths, AtomicFiles, WorkspaceState, FileWatching, Commands, Commands.Mcp and Documents on `ubuntu-latest`, and
 runs every one of them except Roslyn, whose suites run on the Windows job. The suites were read for Windows
 assumptions, such as drive-letter paths and sharing violations, but no Linux runner has executed them, so only a
 push can show that the job passes. A macOS leg does not exist yet. `docs/CommandsGuide.md` says that a relay exits
@@ -550,14 +550,19 @@ Done when the nearest-identifier method exists and a test covers an offset that 
 Interpolated-string holes are not modeled and the fixed-three dialects (Java text blocks, Kotlin, Swift) are approximations; both are
 documented. Revisit only if a host needs tokenizer-accurate scanning (the docs point such hosts at their own tokenizer).
 
-### CORE-16 - Bookmark sidecar cross-process coordination
+### CORE-16 - Bookmark cross-process coordination
 **P3 · feature · trigger-gated**
 
-Two processes saving one sidecar file are not coordinated. A save that finds the destination held open without
-sharing fails, and otherwise the last save wins. A lock file would coordinate editing across processes; defer
-it until a host asks for it. A lock file changes what a save writes and when it fails, so it is an opt-in
-`BookmarkSidecarStore` option, a new constructor overload or an init-only property and not an optional parameter, whose
-default keeps today's saves.
+Two processes that save the bookmarks of one workspace are not fully coordinated. `BookmarkWorkspaceStore` publishes
+through `WorkspaceStateStore.UpdateAsync`, which compares the state file with the bytes it read immediately before the
+publish and reads again when they differ, so a save by another process is kept unless it lands between that comparison
+and the replace of the file, where it is lost. `BookmarkSidecarStore` has no comparison: a save that finds the
+destination held open without sharing fails, and otherwise the last save wins. A lock file or a named mutex would close
+both windows; defer it until a host asks for it. A lock changes what a save writes and when it fails, so it is an
+opt-in init-only option of the store and not an optional parameter, whose default keeps today's saves.
+
+Done when two processes that save bookmarks of one workspace with the option lose no entry, shown by a test that runs
+both against one state file.
 
 ### CORE-18 - Text `ReadOnlySpan<char>` identifier overload
 **P3 · perf · trigger-gated**

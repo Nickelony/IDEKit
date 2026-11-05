@@ -199,4 +199,74 @@ public sealed class BookmarkSidecarStoreTests
 		var store = new BookmarkSidecarStore(Extension);
 		Assert.ThrowsExactly<ArgumentNullException>(() => store.TryLoad(null!, out _));
 	}
+
+	[TestMethod]
+	public void TryRename_MovesTheSidecarWithTheDocument()
+	{
+		using var directory = new TemporaryDirectory("bookmark-sidecar-");
+		string oldPath = directory.GetFilePath("script.lua");
+		string newPath = directory.GetFilePath("renamed.lua");
+
+		var store = new BookmarkSidecarStore(Extension);
+		store.TrySave(oldPath, [4, 2]);
+
+		Assert.IsTrue(store.TryRename(oldPath, newPath));
+
+		Assert.IsTrue(store.TryLoad(newPath, out IReadOnlyList<int> moved));
+		Assert.AreSequenceEqual([2, 4], [.. moved]);
+		Assert.IsTrue(store.TryLoad(oldPath, out IReadOnlyList<int> old));
+		Assert.IsEmpty(old);
+		Assert.IsFalse(File.Exists(oldPath + Extension));
+	}
+
+	[TestMethod]
+	public void TryRename_WhenNothingIsStoredForTheOldDocument_SucceedsAndKeepsWhatTheNewOneHolds()
+	{
+		using var directory = new TemporaryDirectory("bookmark-sidecar-");
+		string oldPath = directory.GetFilePath("script.lua");
+		string newPath = directory.GetFilePath("renamed.lua");
+
+		var store = new BookmarkSidecarStore(Extension);
+		store.TrySave(newPath, [7]);
+
+		Assert.IsTrue(store.TryRename(oldPath, newPath));
+
+		Assert.IsTrue(store.TryLoad(newPath, out IReadOnlyList<int> kept));
+		Assert.AreSequenceEqual([7], [.. kept]);
+	}
+
+	[TestMethod]
+	public void TryRename_WhenTheNewDocumentHoldsNumbers_ReplacesThemWithTheOldOnes()
+	{
+		using var directory = new TemporaryDirectory("bookmark-sidecar-");
+		string oldPath = directory.GetFilePath("script.lua");
+		string newPath = directory.GetFilePath("renamed.lua");
+
+		var store = new BookmarkSidecarStore(Extension);
+		store.TrySave(oldPath, [1]);
+		store.TrySave(newPath, [8, 9]);
+
+		Assert.IsTrue(store.TryRename(oldPath, newPath));
+
+		Assert.IsTrue(store.TryLoad(newPath, out IReadOnlyList<int> replaced));
+		Assert.AreSequenceEqual([1], [.. replaced]);
+	}
+
+	[TestMethod]
+	public void TryRename_BlankPath_ReportsFailure()
+	{
+		var store = new BookmarkSidecarStore(Extension);
+
+		Assert.IsFalse(store.TryRename(" ", "renamed.lua"));
+		Assert.IsFalse(store.TryRename("script.lua", " "));
+	}
+
+	[TestMethod]
+	public void TryRename_NullArguments_Throw()
+	{
+		var store = new BookmarkSidecarStore(Extension);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => store.TryRename(null!, "renamed.lua"));
+		Assert.ThrowsExactly<ArgumentNullException>(() => store.TryRename("script.lua", null!));
+	}
 }

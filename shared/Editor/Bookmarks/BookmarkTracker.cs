@@ -22,7 +22,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Bookmarks;
 /// <summary>Tracks the bookmarked lines of the editor's <see cref="TextDocument"/> with anchors that follow its edits.</summary>
 /// <remarks>
 /// Bookmarks live in memory, and the tracker runs on the document's owner thread; persistence is optional through an <see cref="IBookmarkStore"/>,
-/// for which <see cref="BookmarkSidecarStore"/> is ready-made. The anchors bind to the document the provider returns. A different document
+/// for which <see cref="BookmarkWorkspaceStore"/> and <see cref="BookmarkSidecarStore"/> are ready-made. The anchors bind to the document the provider returns. A different document
 /// reports no bookmarks, and the stale anchors are discarded on the next mutation, whose <see cref="Changed"/> notification reports the discard.
 /// A host must restore bookmarks for a new document. A bookmark follows the marked line's content, so a line break inserted at the start
 /// of a bookmarked line moves the bookmark down with that content.
@@ -251,7 +251,7 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 		ArgumentNullException.ThrowIfNull(documentId);
 
 		// The persistence target is resolved fail-fast: an unbound or mismatched tracker would
-		// otherwise persist an empty set, which deletes the sidecar instead of saving the bookmarks.
+		// otherwise persist an empty set, which deletes the stored bookmarks instead of saving them.
 		ThrowIfNotBoundToCurrentDocument();
 
 		IReadOnlyList<int> bookmarkLineNumbers = GetMarkedLineNumbers();

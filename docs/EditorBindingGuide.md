@@ -121,7 +121,7 @@ comments, formatting, indentation) and the contracts a binding implements. The p
 - **Change notifications** (`Editor.Notifications`): `IChangeNotificationSource`.
 - **Formatting** (`Editor.Formatting`): `IDocumentFormatter`.
 - **Indentation** (`Editor.Indentation`): `IIndentationPolicy`, with the measure of a line's indentation in `LineTextOperations`.
-- **Bookmarks** (`Editor.Bookmarks`): `IBookmarkSource` and `IBookmarkToggler`, with the sidecar persistence behind `BookmarkSidecarStore`.
+- **Bookmarks** (`Editor.Bookmarks`): `IBookmarkSource` and `IBookmarkToggler`, with the persistence behind `IBookmarkStore`, which `BookmarkWorkspaceStore` and `BookmarkSidecarStore` implement.
 - **Highlighting** (`Editor.Highlighting`): `RegexHighlightingDefinitionOptions`, and `IncrementalLineStateCache` for the per-line state of a tokenizer.
 - **Supporting primitives**: find/replace and theming helpers.
 
@@ -208,7 +208,7 @@ binding is free to arrange them differently.
 | Navigation helpers | `TextAreaExtensions` (base) | `NavigationLocation` (`Editor.Navigation`) |
 | Definition-navigation glue | `TextAreaNavigationExtensions` (language features) | `DefinitionResolver` (`Controllers.Navigation`), `HoverDefinitionResolver` (`Controllers.Hover`) |
 | Line-status margins and markers | `LineStatusMarginBase` (base) | `Editor.LineStatus`/`Editor.Bookmarks` contracts |
-| Bookmark persistence | `BookmarkTracker.SaveTo` and `RestoreFrom` (base) | `Editor.Bookmarks` store and sidecar contracts |
+| Bookmark persistence | `BookmarkTracker.SaveTo` and `RestoreFrom` (base) | `Editor.Bookmarks` store contracts |
 | Diagnostics renderer | `DiagnosticsRenderer` (base) | `CodeKit.Text.Diagnostics` segment and severity, fed by `DiagnosticSegmentConversion` (`LanguageFeatures.Diagnostics`) |
 | Text run styling | `TextRunStyle` (base) | none - toolkit styling |
 | Regex highlighting | `RegexHighlightingDefinition` adapter (base) | `Editor.Highlighting` rule/span/style model |
@@ -329,8 +329,8 @@ of a margin into one posted action, so a margin supplies only its connection che
 its dispatcher post.
 
 `UnsavedChangesTracker` is the reference source for unsaved-change lines (built on `LineDiffer`); the
-bookmark family shows the same pattern with persistence through the `BookmarkSidecarStore` of `Editor` (the host
-supplies the sidecar extension).
+bookmark family shows the same pattern with persistence through an `IBookmarkStore` of `Editor` (the host takes
+`BookmarkWorkspaceStore` or `BookmarkSidecarStore`).
 
 ### 6.5 Request lifecycle and dispatcher marshaling
 
@@ -395,7 +395,7 @@ Dependency-respecting order (each step builds on the previous):
    indentation bridge.
 4. Navigation helpers over `NavigationLocation`, plus the mouse helpers.
 5. Line-status margins, the unsaved-changes tracker, and the bookmark family with
-   sidecar persistence.
+   store persistence.
 6. Diagnostics renderer, fed from the neutral diagnostic projection.
 7. Language features: completion first (window presenter, themes, item bridge, hooks), then
    the factories of the neutral controllers (section 6.8), the diagnostics factory among them, with the hover and

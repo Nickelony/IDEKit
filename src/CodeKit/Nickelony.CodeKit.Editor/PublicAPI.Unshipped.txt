@@ -94,10 +94,17 @@ Nickelony.CodeKit.Editor.Bookmarks.AdjacentBookmarkLineResolver
 Nickelony.CodeKit.Editor.Bookmarks.BookmarkSidecarStore
 Nickelony.CodeKit.Editor.Bookmarks.BookmarkSidecarStore.BookmarkSidecarStore(string! sidecarExtension) -> void
 Nickelony.CodeKit.Editor.Bookmarks.BookmarkSidecarStore.TryLoad(string! documentId, out System.Collections.Generic.IReadOnlyList<int>! bookmarkLineNumbers) -> bool
+Nickelony.CodeKit.Editor.Bookmarks.BookmarkSidecarStore.TryRename(string! oldDocumentId, string! newDocumentId) -> bool
 Nickelony.CodeKit.Editor.Bookmarks.BookmarkSidecarStore.TrySave(string! documentId, System.Collections.Generic.IReadOnlyList<int>! bookmarkLineNumbers) -> bool
+Nickelony.CodeKit.Editor.Bookmarks.BookmarkWorkspaceStore
+Nickelony.CodeKit.Editor.Bookmarks.BookmarkWorkspaceStore.BookmarkWorkspaceStore(Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore! workspaceState) -> void
+Nickelony.CodeKit.Editor.Bookmarks.BookmarkWorkspaceStore.TryLoad(string! documentId, out System.Collections.Generic.IReadOnlyList<int>! bookmarkLineNumbers) -> bool
+Nickelony.CodeKit.Editor.Bookmarks.BookmarkWorkspaceStore.TryRename(string! oldDocumentId, string! newDocumentId) -> bool
+Nickelony.CodeKit.Editor.Bookmarks.BookmarkWorkspaceStore.TrySave(string! documentId, System.Collections.Generic.IReadOnlyList<int>! bookmarkLineNumbers) -> bool
 Nickelony.CodeKit.Editor.Bookmarks.IBookmarkSource
 Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore
 Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore.TryLoad(string! documentId, out System.Collections.Generic.IReadOnlyList<int>! bookmarkLineNumbers) -> bool
+Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore.TryRename(string! oldDocumentId, string! newDocumentId) -> bool
 Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore.TrySave(string! documentId, System.Collections.Generic.IReadOnlyList<int>! bookmarkLineNumbers) -> bool
 Nickelony.CodeKit.Editor.Bookmarks.IBookmarkToggler
 Nickelony.CodeKit.Editor.Bookmarks.IBookmarkToggler.ToggleBookmark(int documentOffset) -> void

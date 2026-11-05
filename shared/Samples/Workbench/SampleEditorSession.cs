@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using Nickelony.CodeKit.Editor.Bookmarks;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 #if AVALONIAEDIT
@@ -26,6 +27,7 @@ internal sealed class SampleEditorSession : IDisposable
 	/// <param name="editor">The editor control the session serves.</param>
 	/// <param name="documentId">The identity of the document: its local file path, whose extension selects the highlighting.</param>
 	/// <param name="theme">The look of the editor.</param>
+	/// <param name="bookmarkStore">Persists the bookmarks of the editor.</param>
 	/// <param name="features">The language features that answer the editor's requests.</param>
 	/// <param name="hoverDelay">How long the pointer rests over a name before its hover shows.</param>
 	/// <param name="applyEditAsync">Applies a code action's edit to every document it names.</param>
@@ -37,6 +39,7 @@ internal sealed class SampleEditorSession : IDisposable
 		TextEditor editor,
 		string documentId,
 		SampleTheme theme,
+		IBookmarkStore bookmarkStore,
 		SampleLanguageFeatures features,
 		TimeSpan hoverDelay,
 		Func<WorkspaceEdit, Task> applyEditAsync,
@@ -56,7 +59,7 @@ internal sealed class SampleEditorSession : IDisposable
 
 		Editing = new SampleEditingFeatures(editor, Kind);
 		Search = new SampleSearch(editor);
-		LineStatus = new SampleLineStatus(editor);
+		LineStatus = new SampleLineStatus(editor, bookmarkStore);
 		Language = CreateLanguage(features);
 
 		ApplyEditorColors(theme);
@@ -99,6 +102,7 @@ internal sealed class SampleEditorSession : IDisposable
 	internal void FollowRename(string documentId, SampleLanguageFeatures features)
 	{
 		DocumentId = documentId;
+		LineStatus.FollowRename(documentId);
 		SampleDocumentKind kind = SampleFiles.KindOf(documentId);
 
 		if (kind != Kind)

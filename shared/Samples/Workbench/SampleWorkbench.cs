@@ -1,6 +1,7 @@
 using System.IO;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Nickelony.CodeKit.Editor.Bookmarks;
 #if AVALONIAEDIT
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 #else
@@ -33,6 +34,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 		Panels = new SamplePanels(files.Root);
 
 		var panes = new SamplePaneSet();
+		var bookmarks = new BookmarkWorkspaceStore(files.State);
 		var editApplier = new SampleEditApplier(documents, StatusBar);
 		_projectDiagnostics = new SampleProjectDiagnostics(root: files.Root, panes.CaptureEditorTexts, dispatcher: dispatcher, logger);
 		Servers = new SampleServerSet(files, logger, dispatcher, documents, panes, _projectDiagnostics, StatusBar, editApplier);
@@ -42,6 +44,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 			files.Root,
 			settings,
 			logger,
+			bookmarks,
 			documents,
 			dispatcher,
 			StatusBar,
@@ -55,8 +58,9 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 		var edits = new SampleEdits(Tabs, documents, StatusBar, Queries);
 		Persister = new SampleDocumentPersister(Tabs, documents, StatusBar, files.SettingsPath);
 		Format = new SampleDocumentFormat(Tabs, documents, StatusBar, Persister);
-		Entries = new SampleEntries(files.Root, Explorer, documents, Tabs, Persister, StatusBar);
-		FindAndReplace = new SampleFindAndReplace(files.Root, Tabs, Panels, StatusBar, edits, Queries);
+		Entries = new SampleEntries(files.Root, Explorer, documents, Tabs, Persister, bookmarks, StatusBar);
+		FindAndReplace = new SampleFindAndReplace(files, Tabs, Panels, StatusBar, edits, Queries);
+		TabsPersister = new SampleTabsPersister(files, Tabs, StatusBar);
 		Navigation = new SampleNavigation(Tabs, documents, Panels, StatusBar, Queries);
 		AgentBridge = new SampleAgentBridge(logger, StatusBar);
 		OutputLog = new SampleOutputLog(StatusBar);
@@ -103,6 +107,9 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 
 	/// <summary>Creates, renames and deletes the files and folders of <see cref="Explorer"/>.</summary>
 	internal SampleEntries Entries { get; }
+
+	/// <summary>Remembers the open tabs in the state of the folder and opens them again at the next start.</summary>
+	internal SampleTabsPersister TabsPersister { get; }
 
 	/// <summary>Saves, reverts and closes the documents of the tabs.</summary>
 	internal SampleDocumentPersister Persister { get; }
@@ -152,7 +159,12 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 			?? SampleSettings.Default;
 
 		var dispatcher = UiDispatcher.FromCurrent();
-		var documents = new SampleDocuments(TrashRootOf(files), dispatcher, action => dispatcher.Post(action));
+		var documents = new SampleDocuments(
+			TrashRootOf(files),
+			dispatcher,
+			action => dispatcher.Post(action),
+			ignoredFolderPath: files.State.StateFolderPath
+		);
 		SampleWorkbench workbench;
 
 		try
@@ -171,12 +183,18 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 			await workbench.Servers.StartAsync(options);
 			await documents.Reloader.WatchFolderAsync(files.Root);
 
-			// The script and the settings open in tabs when the folder has them, and the script is the active one.
-			if (File.Exists(files.LuaPath))
-				await workbench.Tabs.OpenAsync(files.LuaPath);
+			// A folder that remembers its tabs gets them back. Any other folder opens the script and the settings when it has them, and the
+			// script is the active one.
+			if (!await workbench.TabsPersister.RestoreAsync())
+			{
+				if (File.Exists(files.LuaPath))
+					await workbench.Tabs.OpenAsync(files.LuaPath);
 
-			if (File.Exists(files.SettingsPath))
-				await workbench.Tabs.OpenAsync(files.SettingsPath, activate: workbench.Tabs.ActivePane is null);
+				if (File.Exists(files.SettingsPath))
+					await workbench.Tabs.OpenAsync(files.SettingsPath, activate: workbench.Tabs.ActivePane is null);
+			}
+
+			workbench.TabsPersister.Start();
 
 			// The project check has no analysis until the folder is reported once.
 			workbench._projectDiagnostics.HandleProjectChanged();
@@ -201,6 +219,9 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 
 		_isDisposed = true;
 
+		// The tabs are remembered before anything closes, and the write is awaited last.
+		Task tabsRemembered = TabsPersister.StopAsync();
+
 		// The callbacks of the views and the documents stop first, so none of them reaches a tab while the workbench shuts down.
 		Tabs.Stop();
 
@@ -216,6 +237,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 
 		Tabs.Dispose();
 		await Servers.DisposeAsync();
+		await tabsRemembered;
 	}
 
 	private static string TrashRootOf(SampleFiles files) =>

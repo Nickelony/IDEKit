@@ -298,7 +298,7 @@ public sealed class SampleQuickPickTests
 	{
 		using var directory = new TemporaryDirectory("sample-");
 
-		foreach (string excluded in new[] { "bin/out.dll", "obj/cache.dll", ".git/config" })
+		foreach (string excluded in new[] { "bin/out.dll", "obj/cache.dll", ".git/config", $"{SampleFiles.StateFolderName}/bookmarks.json" })
 		{
 			string path = Path.Combine(directory.Path, excluded);
 
@@ -320,6 +320,7 @@ public sealed class SampleQuickPickTests
 				Assert.DoesNotContain("out.dll", labels);
 				Assert.DoesNotContain("cache.dll", labels);
 				Assert.DoesNotContain("config", labels);
+				Assert.DoesNotContain("bookmarks.json", labels);
 				Assert.AreEqual("Type the name of a file to open", workbench.Commands.QuickPick.Controller.State.Placeholder);
 			}
 		);

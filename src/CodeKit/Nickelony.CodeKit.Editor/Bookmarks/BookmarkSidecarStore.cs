@@ -47,4 +47,18 @@ public sealed class BookmarkSidecarStore : IBookmarkStore
 		ArgumentNullException.ThrowIfNull(documentId);
 		return SidecarLineFile.TryRestore(documentId, _sidecarExtension, out bookmarkLineNumbers);
 	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The sidecar moves with the document: its numbers are written to the sidecar of the new path through an atomic write, which replaces a
+	/// sidecar that sits there, and then the old sidecar is deleted. A failure before the delete leaves the old sidecar whole, and a delete that
+	/// fails after the write reports <see langword="false"/> with both sidecars in place.
+	/// </remarks>
+	public bool TryRename(string oldDocumentId, string newDocumentId)
+	{
+		ArgumentNullException.ThrowIfNull(oldDocumentId);
+		ArgumentNullException.ThrowIfNull(newDocumentId);
+
+		return SidecarLineFile.Rename(oldDocumentId, newDocumentId, _sidecarExtension);
+	}
 }

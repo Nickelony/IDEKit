@@ -1,4 +1,5 @@
 using System.IO;
+using Nickelony.CodeKit.Editor.Bookmarks;
 
 namespace Nickelony.Samples;
 
@@ -10,6 +11,7 @@ internal sealed class SampleEntries
 	private readonly SampleDocuments _documents;
 	private readonly SampleTabs _tabs;
 	private readonly SampleDocumentPersister _operations;
+	private readonly IBookmarkStore _bookmarks;
 	private readonly SampleStatusBar _statusBar;
 
 	/// <param name="root">The open folder, which an entry without a folder falls back to.</param>
@@ -17,6 +19,7 @@ internal sealed class SampleEntries
 	/// <param name="documents">The store that renames and deletes the documents.</param>
 	/// <param name="tabs">Opens the tab of a new file and closes the tabs of a deleted one.</param>
 	/// <param name="operations">Saves a new file, which creates it on disk.</param>
+	/// <param name="bookmarks">Carries the bookmarks of a renamed document over to its new path.</param>
 	/// <param name="statusBar">Receives the outcome of each change.</param>
 	internal SampleEntries(
 		string root,
@@ -24,6 +27,7 @@ internal sealed class SampleEntries
 		SampleDocuments documents,
 		SampleTabs tabs,
 		SampleDocumentPersister operations,
+		IBookmarkStore bookmarks,
 		SampleStatusBar statusBar
 	)
 	{
@@ -32,6 +36,7 @@ internal sealed class SampleEntries
 		_documents = documents;
 		_tabs = tabs;
 		_operations = operations;
+		_bookmarks = bookmarks;
 		_statusBar = statusBar;
 	}
 
@@ -62,11 +67,17 @@ internal sealed class SampleEntries
 		_explorer.Refresh();
 	}
 
-	/// <summary>Renames a file or a folder through the store, and the tabs of every document it renames follow it.</summary>
+	/// <summary>
+	/// Renames a file or a folder through the store, and the tabs and the bookmarks of every document it renames follow it.
+	/// </summary>
 	internal async Task RenameEntryAsync(string path, string newName)
 	{
 		string newPath = Path.Combine(Path.GetDirectoryName(path) ?? _root, newName.Trim());
-		string outcome = Directory.Exists(path) ? await _documents.RenameFolderAsync(path, newPath) : await _documents.RenameFileAsync(path, newPath);
+		bool isFolder = Directory.Exists(path);
+		string outcome = isFolder ? await _documents.RenameFolderAsync(path, newPath) : await _documents.RenameFileAsync(path, newPath);
+
+		if (outcome == "Renamed" && !MoveBookmarks(path, newPath, isFolder))
+			outcome += "; some bookmarks stayed under the old name";
 
 		_explorer.Refresh();
 		_statusBar.Report($"Rename of {Path.GetFileName(path)}: {outcome}");
@@ -89,5 +100,20 @@ internal sealed class SampleEntries
 
 		_explorer.Refresh();
 		_statusBar.Report($"Delete of {Path.GetFileName(path)}: {outcome}");
+	}
+
+	// A document with nothing stored renames successfully in the store, so only a failed store call makes the result false. A folder carries the
+	// bookmarks of each file that it now holds, whether or not a tab shows the file.
+	private bool MoveBookmarks(string path, string newPath, bool isFolder)
+	{
+		if (!isFolder)
+			return _bookmarks.TryRename(path, newPath);
+
+		bool moved = true;
+
+		foreach (string file in Directory.EnumerateFiles(newPath, "*", SearchOption.AllDirectories))
+			moved &= _bookmarks.TryRename(Path.Combine(path, Path.GetRelativePath(newPath, file)), file);
+
+		return moved;
 	}
 }

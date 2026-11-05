@@ -97,7 +97,7 @@ internal sealed partial class SampleQuickPick : IDisposable
 			pathComparison: SampleDocuments.Options.PathComparison,
 			openFileAsync: (request, _) => OpenFileAsync(openFileAsync, tabs, request),
 			listOpenTabs: () => ListOpenEditors(tabs),
-			options: new FileQuickPickOptions { ExcludeGlobs = ["bin", "obj", ".git"] },
+			options: new FileQuickPickOptions { ExcludeGlobs = ["bin", "obj", ".git", SampleFiles.StateFolderName] },
 			reportFault: exception => LogContainedFailure(logger, exception)
 		);
 

@@ -32,6 +32,8 @@ public sealed partial class PublicSurfaceGuardTests
 			"scenario: A host that finds a mistyped name in a list, such as a find-in-list box, compares the distance of the best occurrence with its own threshold (FuzzyMatchingGuide)."
 		),
 
+		("CodeKit.Editor: BookmarkSidecarStore", "adopter: tomb-gate4 TextEditorServiceComposition builds one with the extension of its bookmark sidecars."),
+
 		("Toolkit.Commands: CommandContext", "scenario: A host handler attaches a binary answer through the context it receives (CommandsGuide)."),
 		("Toolkit.Commands: ICommandCatalog", "scenario: A host whose commands change while it runs, such as one that loads scripts, implements it (CommandsGuide)."),
 		("Toolkit.QuickPick.Commands: CommandQuickPickOptions", "scenario: A host translates the texts of the palette, or lists the query commands, through it (QuickPickGuide)."),

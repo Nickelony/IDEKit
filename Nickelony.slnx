@@ -41,6 +41,7 @@
 		<Project Path="src/Toolkit/Nickelony.Toolkit.FuzzyMatching/Nickelony.Toolkit.FuzzyMatching.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.LocalPaths/Nickelony.Toolkit.LocalPaths.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.Subprocess/Nickelony.Toolkit.Subprocess.csproj" />
+		<Project Path="src/Toolkit/Nickelony.Toolkit.WorkspaceState/Nickelony.Toolkit.WorkspaceState.csproj" />
 	</Folder>
 
 	<Folder Name="/src/Toolkit/AsyncCoordination/">
@@ -118,6 +119,7 @@
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.FuzzyMatching.Tests/Nickelony.Toolkit.FuzzyMatching.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.LocalPaths.Tests/Nickelony.Toolkit.LocalPaths.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.Subprocess.Tests/Nickelony.Toolkit.Subprocess.Tests.csproj" />
+		<Project Path="tests/Toolkit/Nickelony.Toolkit.WorkspaceState.Tests/Nickelony.Toolkit.WorkspaceState.Tests.csproj" />
 	</Folder>
 
 	<Folder Name="/tests/Toolkit/AsyncCoordination/">

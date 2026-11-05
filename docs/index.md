@@ -49,6 +49,8 @@ page. The README of a package that a host uses directly gives its install comman
 - To rank a list of names by a typed query, read the [fuzzy matching guide](FuzzyMatchingGuide.md).
 - To track documents and their files without an editor, read the [document store guide](DocumentStoreGuide.md) and the
   [Documents package README](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Nickelony.CodeKit.Documents/README.md).
+- To keep the open tabs, the layout or the bookmarks of a project folder in one state folder and not in a file beside
+  each document, read the [workspace state guide](WorkspaceStateGuide.md).
 - To speak LSP to a server directly, read the [client guide](ClientGuide.md) and the
   [Client package README](https://github.com/Nickelony/Toolkit/blob/main/src/Lsp/Nickelony.Lsp.Client/README.md).
 - To read or write the LSP messages in a client or a server, read the

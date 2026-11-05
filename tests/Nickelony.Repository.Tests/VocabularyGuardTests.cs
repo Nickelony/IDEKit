@@ -39,7 +39,7 @@ public sealed class VocabularyGuardTests
 				"Action", "Answer", "Arguments", "Attachment", "Batch", "Bindings", "Bounds", "Budget", "Callback", "Calls", "Candidate",
 				"Change", "Changes", "Chord", "Claim", "Closing", "Code", "Color", "Command", "Conflict", "Connection", "Counts",
 				"Definition", "Detection", "Diagnostics", "Diff", "Document", "Edits", "Element", "Encoding", "Events", "Expansion",
-				"Extension", "File", "Group", "Hunk", "Identity", "Indentation", "Insertion", "Json", "Kinds", "Language", "Layout", "Line",
+				"Extension", "File", "Group", "Hash", "Hunk", "Identity", "Indentation", "Insertion", "Json", "Kinds", "Language", "Layout", "Line",
 				"Link", "List", "Map", "Match", "Merge", "Message", "Messages", "Model", "Navigation", "Node", "Notification", "Observation",
 				"Operation", "Overrides", "Pair", "Path", "Piece", "Pipe", "Placeholder", "Placement", "Preparation", "Preselection",
 				"Reason", "Reference", "Refresh", "Retry", "Roots", "Row", "Rule", "Rules", "Scan", "Scope", "Scopes", "Search", "Segment",

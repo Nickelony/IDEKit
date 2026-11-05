@@ -12,19 +12,21 @@ using Nickelony.CodeKit.Editor.Wpf.LineStatus;
 namespace Nickelony.Samples;
 
 /// <summary>
-/// Shows the bookmarks and the unsaved-change markers of one editor in its left margins, and persists the bookmarks beside the file.
+/// Shows the bookmarks and the unsaved-change markers of one editor in its left margins, and persists the bookmarks through a store.
 /// </summary>
 internal sealed class SampleLineStatus : IDisposable
 {
 	private readonly BookmarkTracker _bookmarks;
 	private readonly UnsavedChangesTracker _unsavedChanges;
-	private readonly IBookmarkStore _store = new BookmarkSidecarStore(".bookmarks");
+	private readonly IBookmarkStore _store;
 
 	private string? _filePath;
 
 	/// <param name="editor">The editor control whose margins show the markers.</param>
-	internal SampleLineStatus(TextEditor editor)
+	/// <param name="store">Persists the bookmarks, which the sample keeps in the state of its folder.</param>
+	internal SampleLineStatus(TextEditor editor, IBookmarkStore store)
 	{
+		_store = store;
 		_bookmarks = new BookmarkTracker(() => editor.Document);
 		_unsavedChanges = new UnsavedChangesTracker(() => editor.Document);
 
@@ -37,8 +39,11 @@ internal sealed class SampleLineStatus : IDisposable
 	/// <summary>The one-based numbers of the lines that differ from the saved baseline.</summary>
 	internal IReadOnlyList<int> ChangedLines => _unsavedChanges.GetMarkedLineNumbers();
 
+	/// <summary>The one-based numbers of the bookmarked lines.</summary>
+	internal IReadOnlyList<int> BookmarkedLines => _bookmarks.GetMarkedLineNumbers();
+
 	/// <summary>
-	/// Binds the trackers to a file that has been loaded or saved: its text becomes the baseline and its sidecar restores the bookmarks.
+	/// Binds the trackers to a file that has been loaded or saved: its text becomes the baseline and the store restores the bookmarks.
 	/// </summary>
 	internal void Bind(string filePath, string savedText)
 	{
@@ -46,6 +51,12 @@ internal sealed class SampleLineStatus : IDisposable
 		_unsavedChanges.SetBaseline(savedText);
 		_bookmarks.RestoreFrom(_store, filePath);
 	}
+
+	/// <summary>Follows the document to the path a rename gave it, so the next save stores the bookmarks under that path.</summary>
+	/// <remarks>
+	/// The store moves the stored bookmarks of the old path when the rename happens, which the explorer entries do for every document, open or not.
+	/// </remarks>
+	internal void FollowRename(string newFilePath) => _filePath = newFilePath;
 
 	/// <summary>Makes the text the new baseline after a save.</summary>
 	internal void MarkSaved(string savedText) => _unsavedChanges.SetBaseline(savedText);
@@ -57,7 +68,7 @@ internal sealed class SampleLineStatus : IDisposable
 
 	private void SaveBookmarks()
 	{
-		// While the bookmarks are not bound to the current document, SaveTo throws instead of deleting the sidecar.
+		// While the bookmarks are not bound to the current document, SaveTo throws instead of deleting the stored bookmarks.
 		if (_filePath is not null && _bookmarks.IsBoundToCurrentDocument)
 			_bookmarks.SaveTo(_store, _filePath);
 	}

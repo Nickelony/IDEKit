@@ -476,4 +476,155 @@ public sealed class SidecarLineFileTests
 
 		Assert.AreSequenceEqual([2, 4], [.. restored]);
 	}
+
+	[TestMethod]
+	public void Rename_MovesTheNumbersToTheNewSidecarAndDeletesTheOldOne()
+	{
+		string oldPath = CreateTempPath(out string directory);
+		string newPath = Path.Combine(directory, "renamed.txt");
+		SidecarLineFile.Save(oldPath, [3, 1, 8], SidecarExtension);
+
+		Assert.IsTrue(SidecarLineFile.Rename(oldPath, newPath, SidecarExtension));
+
+		Assert.AreSequenceEqual([1, 3, 8], [.. RestoreLines(newPath, SidecarExtension)]);
+		Assert.IsFalse(File.Exists(SidecarLineFile.GetSidecarPath(oldPath, SidecarExtension)));
+		Assert.IsEmpty(Directory.GetFiles(directory, ".*.tmp"));
+	}
+
+	[TestMethod]
+	public void Rename_ReplacesASidecarThatSitsAtTheNewPath()
+	{
+		string oldPath = CreateTempPath(out string directory);
+		string newPath = Path.Combine(directory, "renamed.txt");
+		SidecarLineFile.Save(oldPath, [4], SidecarExtension);
+		SidecarLineFile.Save(newPath, [9, 10], SidecarExtension);
+
+		Assert.IsTrue(SidecarLineFile.Rename(oldPath, newPath, SidecarExtension));
+
+		Assert.AreSequenceEqual([4], [.. RestoreLines(newPath, SidecarExtension)]);
+	}
+
+	[TestMethod]
+	public void Rename_OfADocumentWithNoSidecar_SucceedsAndLeavesTheSidecarAtTheNewPath()
+	{
+		string oldPath = CreateTempPath(out string directory);
+		string newPath = Path.Combine(directory, "renamed.txt");
+		SidecarLineFile.Save(newPath, [6], SidecarExtension);
+
+		Assert.IsTrue(SidecarLineFile.Rename(oldPath, newPath, SidecarExtension));
+
+		Assert.AreSequenceEqual([6], [.. RestoreLines(newPath, SidecarExtension)]);
+	}
+
+	[TestMethod]
+	public void Rename_ToAnotherFolder_MovesTheSidecarAcross()
+	{
+		string oldPath = CreateTempPath(out _);
+		using var other = new TemporaryDirectory("SidecarLineFileTests-");
+		string newPath = other.GetFilePath("document.txt");
+		SidecarLineFile.Save(oldPath, [2], SidecarExtension);
+
+		Assert.IsTrue(SidecarLineFile.Rename(oldPath, newPath, SidecarExtension));
+
+		Assert.AreSequenceEqual([2], [.. RestoreLines(newPath, SidecarExtension)]);
+		Assert.IsFalse(File.Exists(SidecarLineFile.GetSidecarPath(oldPath, SidecarExtension)));
+	}
+
+	[TestMethod]
+	[DataRow(AtomicWriteOutcome.Failed)]
+	[DataRow(AtomicWriteOutcome.PublishStateUnknown)]
+	[DataRow(AtomicWriteOutcome.Canceled)]
+	public void Rename_WhenTheWriteDoesNotComplete_ReturnsFalseAndLeavesTheOldSidecarWhole(AtomicWriteOutcome outcome)
+	{
+		string oldPath = CreateTempPath(out string directory);
+		string newPath = Path.Combine(directory, "renamed.txt");
+		SidecarLineFile.Save(oldPath, [1, 2], SidecarExtension);
+		SidecarLineFile.Save(newPath, [7], SidecarExtension);
+
+		var fileSystem = new ThrowingSidecarFileSystem { WriteOutcome = outcome };
+
+		Assert.IsFalse(SidecarLineFile.RenameWithFileSystem(oldPath, newPath, SidecarExtension, fileSystem));
+
+		Assert.AreSequenceEqual([1, 2], [.. RestoreLines(oldPath, SidecarExtension)]);
+		Assert.AreSequenceEqual([7], [.. RestoreLines(newPath, SidecarExtension)]);
+	}
+
+	[TestMethod]
+	public void Rename_WhenTheDeleteFails_ReturnsFalseAndLeavesBothSidecars()
+	{
+		string oldPath = CreateTempPath(out string directory);
+		string newPath = Path.Combine(directory, "renamed.txt");
+		SidecarLineFile.Save(oldPath, [5], SidecarExtension);
+
+		var fileSystem = new ThrowingSidecarFileSystem { DeleteFailureMessage = "The old sidecar is held open by another handle." };
+
+		Assert.IsFalse(SidecarLineFile.RenameWithFileSystem(oldPath, newPath, SidecarExtension, fileSystem));
+
+		Assert.AreSequenceEqual([5], [.. RestoreLines(oldPath, SidecarExtension)]);
+		Assert.AreSequenceEqual([5], [.. RestoreLines(newPath, SidecarExtension)]);
+	}
+
+	[TestMethod]
+	public void Rename_WhenTheOldSidecarCannotBeRead_ReturnsFalseAndWritesNothing()
+	{
+		string oldPath = CreateTempPath(out string directory);
+		string newPath = Path.Combine(directory, "renamed.txt");
+		SidecarLineFile.Save(oldPath, [5], SidecarExtension);
+
+		var fileSystem = new ThrowingSidecarFileSystem { ReadFailureMessage = "The old sidecar is held open by another handle." };
+
+		Assert.IsFalse(SidecarLineFile.RenameWithFileSystem(oldPath, newPath, SidecarExtension, fileSystem));
+
+		Assert.IsFalse(File.Exists(SidecarLineFile.GetSidecarPath(newPath, SidecarExtension)));
+		Assert.AreSequenceEqual([5], [.. RestoreLines(oldPath, SidecarExtension)]);
+	}
+
+	[TestMethod]
+	public void Rename_ToTheSamePath_KeepsTheSidecar()
+	{
+		string path = CreateTempPath(out _);
+		SidecarLineFile.Save(path, [3], SidecarExtension);
+
+		Assert.IsTrue(SidecarLineFile.Rename(path, path, SidecarExtension));
+
+		Assert.AreSequenceEqual([3], [.. RestoreLines(path, SidecarExtension)]);
+	}
+
+	[TestMethod]
+	public void Rename_ToAPathThatDiffersInCaseOnly_KeepsTheNumbers()
+	{
+		string oldPath = CreateTempPath(out string directory);
+		string newPath = Path.Combine(directory, "DOCUMENT.TXT");
+		SidecarLineFile.Save(oldPath, [3], SidecarExtension);
+
+		Assert.IsTrue(SidecarLineFile.Rename(oldPath, newPath, SidecarExtension));
+
+		// On a file system that ignores case, both paths name one sidecar, which must survive; elsewhere the rename moves it.
+		Assert.AreSequenceEqual([3], [.. RestoreLines(newPath, SidecarExtension)]);
+	}
+
+	[TestMethod]
+	[DataRow("", "x.txt")]
+	[DataRow("   ", "x.txt")]
+	[DataRow("x.txt", "")]
+	[DataRow("x.txt", "   ")]
+	public void Rename_OfABlankPath_ReturnsFalse(string oldPath, string newPath) =>
+		Assert.IsFalse(SidecarLineFile.Rename(oldPath, newPath, SidecarExtension));
+
+	[TestMethod]
+	public void Rename_OfAPathThatEndsInASeparator_ReturnsFalse()
+	{
+		string path = CreateTempPath(out string directory);
+
+		Assert.IsFalse(SidecarLineFile.Rename(path, directory + Path.DirectorySeparatorChar, SidecarExtension));
+		Assert.IsFalse(SidecarLineFile.Rename(directory + Path.DirectorySeparatorChar, path, SidecarExtension));
+	}
+
+	[TestMethod]
+	public void Rename_WithABlankExtension_Throws()
+	{
+		string path = CreateTempPath(out string directory);
+
+		Assert.ThrowsExactly<ArgumentException>(() => SidecarLineFile.Rename(path, Path.Combine(directory, "renamed.txt"), " "));
+	}
 }

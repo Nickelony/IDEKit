@@ -8,21 +8,21 @@ namespace Nickelony.Samples;
 /// <summary>Finds and replaces text in the active document and in the files of the folder, with the options of the find and replace window.</summary>
 internal sealed class SampleFindAndReplace
 {
-	private readonly string _root;
+	private readonly SampleFiles _files;
 	private readonly SampleTabs _tabs;
 	private readonly SamplePanels _panels;
 	private readonly SampleStatusBar _statusBar;
 	private readonly SampleEdits _edits;
 	private readonly SampleQueries _queries;
 
-	/// <param name="root">The open folder that a search over the files covers.</param>
+	/// <param name="files">The open folder that a search over the files covers, without its state folder.</param>
 	/// <param name="tabs">Holds the document a search runs in and the text of the open ones.</param>
 	/// <param name="panels">Lists the matches of a search.</param>
 	/// <param name="statusBar">Receives what each search found.</param>
 	/// <param name="edits">Publishes the text that a replacement changed.</param>
 	/// <param name="queries">Reads the selection that a find leaves.</param>
 	internal SampleFindAndReplace(
-		string root,
+		SampleFiles files,
 		SampleTabs tabs,
 		SamplePanels panels,
 		SampleStatusBar statusBar,
@@ -30,7 +30,7 @@ internal sealed class SampleFindAndReplace
 		SampleQueries queries
 	)
 	{
-		_root = root;
+		_files = files;
 		_tabs = tabs;
 		_panels = panels;
 		_statusBar = statusBar;
@@ -141,7 +141,10 @@ internal sealed class SampleFindAndReplace
 		List<(string Path, string Text, IReadOnlyList<TextRange> Matches)> files = [];
 
 		foreach (
-			string path in Directory.EnumerateFiles(_root, "*", SearchOption.AllDirectories).Where(IsSearchable).Order(StringComparer.Ordinal)
+			string path in Directory
+				.EnumerateFiles(_files.Root, "*", SearchOption.AllDirectories)
+				.Where(path => IsSearchable(path) && !_files.IsInStateFolder(path))
+				.Order(StringComparer.Ordinal)
 		)
 		{
 			if (_tabs.Panes.ReadText(path) is not { } text)

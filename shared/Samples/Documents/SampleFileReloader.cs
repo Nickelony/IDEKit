@@ -20,6 +20,7 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 	private readonly IDocumentReader _documents;
 	private readonly Func<string, Task> _reportAsync;
 	private readonly FileWatcherFactory _watcherFactory;
+	private readonly string? _ignoredFolderPath;
 	private readonly List<FileWatchSupervisor> _supervisors = [];
 	private readonly CancellationTokenSource _lifetime = new();
 
@@ -30,17 +31,23 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 	/// <param name="hooks">Reload a document, resolve a conflict and report a failed reload.</param>
 	/// <param name="reportAsync">Reports a pass that failed outside the hooks, and a watcher that could not be restarted.</param>
 	/// <param name="watcherFactory">Creates the watcher of a folder, or <see langword="null"/> for a <see cref="FileWatcher"/> over every file.</param>
+	/// <param name="ignoredFolderPath">
+	/// The normalized folder whose changes neither reload a document nor raise <see cref="FilesChanged"/>, such as the folder that holds the state of
+	/// the watched folder, or <see langword="null"/> to react to every change.
+	/// </param>
 	internal SampleFileReloader(
 		IDocumentReader documents,
 		FileReloadHooks<DocumentConflictResolutionMode?> hooks,
 		Func<string, Task> reportAsync,
-		FileWatcherFactory? watcherFactory = null
+		FileWatcherFactory? watcherFactory = null,
+		string? ignoredFolderPath = null
 	)
 	{
 		_reloads = new FileReloadCoordinator<DocumentConflictResolutionMode?>(documents, hooks);
 		_documents = documents;
 		_reportAsync = reportAsync;
 		_watcherFactory = watcherFactory ?? CreateWatcher;
+		_ignoredFolderPath = ignoredFolderPath;
 	}
 
 	/// <summary>Raised on a background thread after each batch of changes the watcher saw.</summary>
@@ -120,17 +127,26 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 		if (_isDisposed)
 			return Task.CompletedTask;
 
-		FilesChanged?.Invoke(this, EventArgs.Empty);
+		FileChange[] relevant = [.. batch.Entries.Where(change => !IsIgnored(change.FilePath))];
 
-		// A deleted file has no content to reload; the coordinator drops a path the store does not track.
-		_reloads.QueueFiles(batch.Entries.Where(change => change.Kind != FileChangeKind.Deleted).Select(change => change.FilePath));
-		_lastPass = RunPassAsync();
+		if (relevant.Length > 0)
+		{
+			FilesChanged?.Invoke(this, EventArgs.Empty);
 
-		// The supervisor reconciles a restart against the changes applied to its snapshot.
+			// A deleted file has no content to reload; the coordinator drops a path the store does not track.
+			_reloads.QueueFiles(relevant.Where(change => change.Kind != FileChangeKind.Deleted).Select(change => change.FilePath));
+			_lastPass = RunPassAsync();
+		}
+
+		// The supervisor reconciles a restart against the changes applied to its snapshot, which keeps the ignored folder too, so the snapshot
+		// stays the disk as it is.
 		supervisor.ApplyTrackedChanges(batch.Entries);
 
 		return Task.CompletedTask;
 	}
+
+	private bool IsIgnored(string filePath) =>
+		_ignoredFolderPath is not null && LocalPath.IsDirectoryOrDescendant(filePath, _ignoredFolderPath, _documents.Options.PathComparison);
 
 	private async Task ObserveBackgroundTaskAsync(Task task, string description)
 	{

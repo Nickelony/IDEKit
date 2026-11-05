@@ -1,4 +1,5 @@
 using Nickelony.Toolkit.AtomicFiles;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Editor.Bookmarks;
 
@@ -45,27 +46,15 @@ internal static class SidecarLineFile
 		if (string.IsNullOrWhiteSpace(filePath) || Path.EndsInDirectorySeparator(filePath))
 			return false;
 
-		// The enumeration is read exactly once, so a lazy caller sequence cannot be consumed twice.
-		var distinctLines = new SortedSet<int>();
-		bool hasInput = false;
-
-		foreach (int lineNumber in lineNumbers)
-		{
-			hasInput = true;
-
-			if (lineNumber >= 1)
-				distinctLines.Add(lineNumber);
-		}
+		// The enumeration is read exactly once, so a lazy caller sequence cannot be consumed twice. An empty set clears the sidecar, while a
+		// non-empty set whose entries are all invalid is a caller bug that must not delete saved lines.
+		if (BookmarkLineNormalizer.Normalize(lineNumbers) is not { } orderedLines)
+			return false;
 
 		string sidecarPath = GetSidecarPath(filePath, sidecarExtension);
 
-		if (distinctLines.Count > 0)
-			return TryReplaceSidecar(sidecarPath, [.. distinctLines], fileSystem);
-
-		// An empty set clears the sidecar, while a non-empty set whose entries are all invalid is a
-		// caller bug that must not delete saved lines.
-		if (hasInput)
-			return false;
+		if (orderedLines.Length > 0)
+			return TryReplaceSidecar(sidecarPath, orderedLines, fileSystem);
 
 		try
 		{
@@ -158,6 +147,77 @@ internal static class SidecarLineFile
 		}
 
 		return true;
+	}
+
+	/// <summary>Moves the line numbers of the sidecar of a renamed document to the sidecar of its new path.</summary>
+	/// <param name="oldFilePath">The path the document had.</param>
+	/// <param name="newFilePath">The path the document has now.</param>
+	/// <param name="sidecarExtension">The sidecar file extension, with or without a leading dot (for example <c>".bkmrk"</c>).</param>
+	/// <returns>
+	/// <see langword="true"/> when the numbers now sit in the sidecar of the new path and the old sidecar is gone, when the old document had no
+	/// sidecar or none with a valid number, or when both paths name one sidecar; <see langword="false"/> when a path is blank or unusable or a file
+	/// operation fails.
+	/// </returns>
+	/// <exception cref="ArgumentException"><paramref name="sidecarExtension"/> does not form a usable file extension.</exception>
+	/// <remarks>
+	/// The numbers are written to the new sidecar before the old one is deleted, so a failure leaves the old sidecar whole, and a delete that
+	/// fails after the write reports <see langword="false"/> with both sidecars in place. A sidecar that already sits at the new path is
+	/// replaced, and a document with nothing stored leaves it alone.
+	/// </remarks>
+	internal static bool Rename(string oldFilePath, string newFilePath, string sidecarExtension) =>
+		RenameWithFileSystem(oldFilePath, newFilePath, sidecarExtension, fileSystem: SidecarFileSystem.Default);
+
+	/// <summary>
+	/// Moves the sidecar through an injected file-operations implementation, so the failure mapping can be exercised without a platform-specific
+	/// file-system failure.
+	/// </summary>
+	internal static bool RenameWithFileSystem(string oldFilePath, string newFilePath, string sidecarExtension, ISidecarFileSystem fileSystem)
+	{
+		ValidateExtension(sidecarExtension);
+
+		if (
+			string.IsNullOrWhiteSpace(oldFilePath)
+			|| Path.EndsInDirectorySeparator(oldFilePath)
+			|| string.IsNullOrWhiteSpace(newFilePath)
+			|| Path.EndsInDirectorySeparator(newFilePath)
+		)
+		{
+			return false;
+		}
+
+		string oldSidecarPath = GetSidecarPath(oldFilePath, sidecarExtension);
+		string newSidecarPath = GetSidecarPath(newFilePath, sidecarExtension);
+
+		try
+		{
+			// Both paths name one sidecar when only the casing differs on a file system that ignores case, and the delete below would
+			// then remove the numbers that the write stored.
+			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(Path.GetFullPath(oldSidecarPath), Path.GetFullPath(newSidecarPath)))
+				return true;
+		}
+		catch (Exception exception) when (IsRecoverableFileError(exception))
+		{
+			return false;
+		}
+
+		if (!TryRestoreWithFileSystem(oldFilePath, sidecarExtension, out IReadOnlyList<int> lineNumbers, fileSystem))
+			return false;
+
+		if (lineNumbers.Count == 0)
+			return true;
+
+		if (!SaveWithFileSystem(newFilePath, lineNumbers, sidecarExtension, fileSystem))
+			return false;
+
+		try
+		{
+			fileSystem.Delete(oldSidecarPath);
+			return true;
+		}
+		catch (Exception exception) when (IsRecoverableFileError(exception))
+		{
+			return false;
+		}
 	}
 
 	/// <summary>Builds the sidecar path by appending the normalized extension to the document path.</summary>

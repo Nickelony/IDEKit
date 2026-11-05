@@ -25,7 +25,7 @@ public sealed class ProjectReferenceGuardTests
 	private static readonly (string Library, string[] MayReference)[] s_allowedReferences =
 	[
 		("CodeKit.Text", []),
-		("CodeKit.Editor", ["CodeKit.Text", "Toolkit.AtomicFiles"]),
+		("CodeKit.Editor", ["CodeKit.Text", "Toolkit.AtomicFiles", "Toolkit.LocalPaths", "Toolkit.WorkspaceState"]),
 		("CodeKit.LanguageFeatures", ["CodeKit.Text"]),
 		(
 			"CodeKit.LanguageFeatures.Controllers",
@@ -59,6 +59,7 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.AsyncCoordination.{Engine}", ["Toolkit.AsyncCoordination"]),
 		("Toolkit.LocalPaths", []),
 		("Toolkit.AtomicFiles", []),
+		("Toolkit.WorkspaceState", ["Toolkit.AtomicFiles", "Toolkit.LocalPaths"]),
 		("Lsp.Protocol", []),
 		("Lsp.Provider.Abstractions", ["CodeKit.LanguageFeatures"]),
 		("Lsp.Client", ["Lsp.Protocol", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]),

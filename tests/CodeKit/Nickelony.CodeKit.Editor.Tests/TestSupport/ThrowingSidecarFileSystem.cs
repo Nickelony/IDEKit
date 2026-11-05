@@ -32,7 +32,19 @@ internal sealed class ThrowingSidecarFileSystem : ISidecarFileSystem
 	public AtomicWriteResult WriteAllText(string path, string contents) =>
 		WriteOutcome is { } outcome ? new AtomicWriteResult(outcome, new IOException(WriteFailureMessage)) : _inner.WriteAllText(path, contents);
 
-	public void Delete(string path) => _inner.Delete(path);
+	/// <summary>
+	/// The message of the <see cref="IOException"/> that <see cref="Delete"/> throws instead of deleting the file; <see langword="null"/> deletes
+	/// normally.
+	/// </summary>
+	internal string? DeleteFailureMessage { get; set; }
+
+	public void Delete(string path)
+	{
+		if (DeleteFailureMessage is not null)
+			throw new IOException(DeleteFailureMessage);
+
+		_inner.Delete(path);
+	}
 
 	public string[] ReadAllLines(string path) =>
 		ReadFailureMessage is not null ? throw new IOException(ReadFailureMessage) : _inner.ReadAllLines(path);

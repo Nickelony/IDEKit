@@ -1,12 +1,21 @@
 using System.IO;
+using Nickelony.Toolkit.LocalPaths;
+using Nickelony.Toolkit.WorkspaceState;
 
 namespace Nickelony.Samples;
 
 /// <summary>
-/// The folder the sample edits, written with its starter files the first time it is opened, and the file of its key-binding overrides.
+/// The folder the sample edits, written with its starter files the first time it is opened, the file of its key-binding overrides, and the
+/// state that the sample keeps about the folder.
 /// </summary>
 internal sealed class SampleFiles
 {
+	/// <summary>The name of the hidden folder below the sample folder that holds its state.</summary>
+	internal const string StateFolderName = ".nickelony-samples";
+
+	/// <summary>The name of the state file, in the state folder, that holds the open tabs.</summary>
+	internal const string TabsStateFileName = "tabs.json";
+
 	internal const string LuaFileName = "sample.lua";
 	internal const string SettingsFileName = "settings.json";
 	internal const string ReadmeFileName = "README.md";
@@ -165,6 +174,7 @@ internal sealed class SampleFiles
 		VisualBasicPath = Path.Combine(Root, VisualBasicFileName);
 		KeyBindingsPath = Path.Combine(Root, KeyBindingsFileName);
 		QuickPickRecentsPath = Path.Combine(Root, QuickPickRecentsFileName);
+		State = WorkspaceStateStore.CreateInWorkspace(Root, StateFolderName, SampleDocuments.Options.PathComparison);
 
 		Directory.CreateDirectory(Root);
 
@@ -199,6 +209,16 @@ internal sealed class SampleFiles
 
 	/// <summary>The local path of the recently accepted items of the quick pick, which does not exist until the user accepts one.</summary>
 	internal string QuickPickRecentsPath { get; }
+
+	/// <summary>
+	/// The state of the folder: the bookmarks of its documents and its open tabs, in a hidden folder below it that the explorer, the file
+	/// list, the search and the file watching leave out.
+	/// </summary>
+	internal WorkspaceStateStore State { get; }
+
+	/// <summary>Whether a path lies in the state folder, whose files change with every save of the sample's own state.</summary>
+	internal bool IsInStateFolder(string path) =>
+		LocalPath.TryNormalize(path, out string normalized) && LocalPath.IsDirectoryOrDescendant(normalized, State.StateFolderPath, State.PathComparison);
 
 	/// <summary>The folder a command line names, such as a project to try the editor on, or the default folder of the sample.</summary>
 	internal static SampleFiles FromCommandLine(IReadOnlyList<string> args)

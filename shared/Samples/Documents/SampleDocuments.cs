@@ -34,11 +34,13 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// <param name="dispatcher">Runs the actions that touch an editor on the UI thread, where the coordinator reaches its views.</param>
 	/// <param name="runOnUiThread">Runs an action on the UI thread, where the callers of the events touch the editors.</param>
 	/// <param name="watcherFactory">Creates the file watcher of <see cref="Reloader"/>, or <see langword="null"/> for the default watcher.</param>
+	/// <param name="ignoredFolderPath">The normalized folder whose changes <see cref="Reloader"/> leaves out, or <see langword="null"/> for none.</param>
 	internal SampleDocuments(
 		string trashRoot,
 		IUiDispatcher dispatcher,
 		Action<Action> runOnUiThread,
-		FileWatcherFactory? watcherFactory = null
+		FileWatcherFactory? watcherFactory = null,
+		string? ignoredFolderPath = null
 	)
 	{
 		_store = new DocumentStore(new TrashDocumentFileSystem(new LocalDocumentFileSystem(Options.PathComparison), trashRoot), Options);
@@ -64,7 +66,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 			reportFailure: (result, _) => ReportAsync($"Reload failed: {result.Outcome}")
 		);
 
-		Reloader = new SampleFileReloader(_store, ObserveReloads(hooks), ReportAsync, watcherFactory);
+		Reloader = new SampleFileReloader(_store, ObserveReloads(hooks), ReportAsync, watcherFactory, ignoredFolderPath);
 		Reloader.FilesChanged += (_, _) => _runOnUiThread(() => FilesChanged?.Invoke(this, EventArgs.Empty));
 	}
 

@@ -1,0 +1,57 @@
+#nullable enable
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadOutcome
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadOutcome.Canceled = 4 -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadOutcome
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadOutcome.Failed = 3 -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadOutcome
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadOutcome.Missing = 2 -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadOutcome
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadOutcome.Read = 1 -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadOutcome
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadOutcome.Unknown = 0 -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadOutcome
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>.<Clone>$() -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>!
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>.Deconstruct(out Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadOutcome Outcome, out T? Value, out System.Exception? Exception) -> void
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>.Equals(Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>? other) -> bool
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>.Exception.get -> System.Exception?
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>.Exception.init -> void
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>.Outcome.get -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadOutcome
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>.Outcome.init -> void
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>.Value.get -> T?
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>.Value.init -> void
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>.WorkspaceStateReadResult(Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadOutcome Outcome, T? Value = default(T?), System.Exception? Exception = null) -> void
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore.PathComparison.get -> Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore.ReadAsync(string! fileName, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<System.ReadOnlyMemory<byte>>!>!
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore.ReadAsync<T>(string! fileName, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T!>! typeInfo, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T!>!>!
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore.RootFolderPath.get -> string!
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore.StateFolderPath.get -> string!
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore.TryGetFilePath(string? key, out string! filePath) -> bool
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore.TryGetKey(string? filePath, out string! key) -> bool
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore.UpdateAsync<T>(string! fileName, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T!>! typeInfo, System.Func<T?, T?>! update, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult!>!
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore.WorkspaceStateStore(string! rootFolderPath, string! stateFolderPath, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy pathComparison) -> void
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore.WriteAsync(string! fileName, System.ReadOnlyMemory<byte> content, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult!>!
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore.WriteAsync<T>(string! fileName, T! document, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T!>! typeInfo, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult!>!
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome.Canceled = 4 -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome.Failed = 3 -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome.Unchanged = 2 -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome.Unknown = 0 -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome.Written = 1 -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult.<Clone>$() -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult!
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult.Deconstruct(out Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome Outcome, out System.Exception? Exception) -> void
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult.Equals(Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult? other) -> bool
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult.Exception.get -> System.Exception?
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult.Exception.init -> void
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult.Outcome.get -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult.Outcome.init -> void
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult.WorkspaceStateWriteResult(Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome Outcome, System.Exception? Exception = null) -> void
+override Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>.Equals(object? obj) -> bool
+override Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>.GetHashCode() -> int
+override Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>.ToString() -> string!
+override Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult.Equals(object? obj) -> bool
+override Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult.GetHashCode() -> int
+override Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult.ToString() -> string!
+static Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>.operator !=(Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>? left, Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>? right) -> bool
+static Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>.operator ==(Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>? left, Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>? right) -> bool
+static Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore.CreateInUserData(string! rootFolderPath, string! userDataFolderPath, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy pathComparison) -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore!
+static Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore.CreateInWorkspace(string! rootFolderPath, string! folderName, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy pathComparison) -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore!
+static Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult.operator !=(Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult? left, Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult? right) -> bool
+static Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult.operator ==(Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult? left, Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult? right) -> bool

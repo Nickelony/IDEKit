@@ -1,6 +1,7 @@
 using System.IO;
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.CodeKit.Editor.Bookmarks;
 using Nickelony.CodeKit.Editor.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.Text;
@@ -30,6 +31,7 @@ internal sealed class SampleTabs
 
 	private readonly string _root;
 	private readonly ILogger _logger;
+	private readonly IBookmarkStore _bookmarkStore;
 	private readonly SampleDocuments _documents;
 	private readonly IUiDispatcher _dispatcher;
 	private readonly SampleStatusBar _statusBar;
@@ -47,6 +49,7 @@ internal sealed class SampleTabs
 	/// <param name="root">The open folder, which a relative path of a command starts at.</param>
 	/// <param name="settings">The settings that the editors start with.</param>
 	/// <param name="logger">Receives the contained failures of the editor controllers.</param>
+	/// <param name="bookmarkStore">Persists the bookmarks of every editor.</param>
 	/// <param name="documents">The store that keeps the views of a document in step.</param>
 	/// <param name="dispatcher">The dispatcher of the UI thread.</param>
 	/// <param name="statusBar">Receives the messages of the tabs and the signal that the indentation changed.</param>
@@ -59,6 +62,7 @@ internal sealed class SampleTabs
 		string root,
 		SampleSettings settings,
 		ILogger logger,
+		IBookmarkStore bookmarkStore,
 		SampleDocuments documents,
 		IUiDispatcher dispatcher,
 		SampleStatusBar statusBar,
@@ -72,6 +76,7 @@ internal sealed class SampleTabs
 		_root = root;
 		Settings = settings;
 		_logger = logger;
+		_bookmarkStore = bookmarkStore;
 		_documents = documents;
 		_dispatcher = dispatcher;
 		_statusBar = statusBar;
@@ -406,6 +411,7 @@ internal sealed class SampleTabs
 			editor,
 			documentId: path,
 			Theme,
+			bookmarkStore: _bookmarkStore,
 			features: _servers.FeaturesFor(path),
 			hoverDelay: Settings.HoverDelay,
 			_editApplier.ApplyAsync,

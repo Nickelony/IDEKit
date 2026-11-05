@@ -1,5 +1,6 @@
 using System.IO;
 using Nickelony.Toolkit.FileWatching;
+using Nickelony.Toolkit.LocalPaths;
 #if AVALONIAEDIT
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 
@@ -71,6 +72,46 @@ public sealed class SampleFileReloaderTests
 
 			await SampleTestHost.WaitUntilAsync(() => TryWrite(path, "three"), "The file could not be written.");
 			await SampleTestHost.WaitUntilAsync(() => texts.Contains("three"), "The change after the error was not reloaded.");
+		});
+	}
+
+	[TestMethod]
+	[TestCategory(TestCategories.Integration)]
+	public async Task WatchFolder_LeavesOutTheChangesOfTheIgnoredFolder()
+	{
+		using var directory = new TemporaryDirectory("sample-");
+		string ignoredFolder = Path.Combine(directory.Path, ".state");
+		string ignored = Path.Combine(ignoredFolder, "tabs.json");
+		string watched = Path.Combine(directory.Path, "watched.lua");
+
+		Directory.CreateDirectory(ignoredFolder);
+		File.WriteAllText(watched, "one");
+
+		await SampleTestHost.RunAsync(async () =>
+		{
+			var dispatcher = UiDispatcher.FromCurrent();
+			int changes = 0;
+
+			await using var documents = new SampleDocuments(
+				$"{directory.Path}.Trash",
+				dispatcher,
+				action => dispatcher.Post(action),
+				ignoredFolderPath: LocalPath.Normalize(ignoredFolder)
+			);
+
+			documents.FilesChanged += (_, _) => changes++;
+
+			await documents.Reloader.WatchFolderAsync(directory.Path);
+
+			await SampleTestHost.WaitUntilAsync(() => TryWrite(ignored, "{}"), "The file of the ignored folder could not be written.");
+
+			// The watcher reports a change within its debounce delay, which the wait outlasts several times over.
+			await Task.Delay(1500);
+
+			Assert.AreEqual(0, changes, "A change in the ignored folder raised FilesChanged.");
+
+			await SampleTestHost.WaitUntilAsync(() => TryWrite(watched, "two"), "The watched file could not be written.");
+			await SampleTestHost.WaitUntilAsync(() => changes > 0, "A change outside the ignored folder was not seen.");
 		});
 	}
 

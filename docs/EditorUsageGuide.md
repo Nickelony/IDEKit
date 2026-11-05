@@ -138,15 +138,17 @@ before a bookmark keeps it on its line.
 
 Around document swaps, reads for a swapped-in document report no bookmarks, and stale anchors are
 discarded on the next mutation. `SaveTo` throws while the bookmarks are not bound to the current document,
-instead of persisting an empty set that would delete the sidecar.
+instead of persisting an empty set that would delete the stored bookmarks.
 
 `IsBoundToCurrentDocument` reports that state, so a host can guard a save without a catch.
 `ClearBookmarks` binds the tracker to the current document first, so a cleared set can be persisted
 for it.
 
 Persistence is optional. `Nickelony.CodeKit.Editor.Bookmarks` ships `IBookmarkStore` with
-`BookmarkSidecarStore`; a host restores bookmarks by passing one-based line numbers to
-`BookmarkTracker.RestoreBookmarks`, or through `BookmarkTracker.RestoreFrom`, which leaves
+`BookmarkWorkspaceStore`, which keeps every document's bookmarks in one state file of a workspace, and
+`BookmarkSidecarStore`, which writes a sidecar file next to each document; the
+[editor guide](EditorGuide.md#bookmarks) says which to take. A host restores bookmarks by passing one-based line
+numbers to `BookmarkTracker.RestoreBookmarks`, or through `BookmarkTracker.RestoreFrom`, which leaves
 the tracker unchanged when the store reports a failed load. A host saves through `SaveTo`, which
 persists the numbers `GetMarkedLineNumbers` reports.
 
@@ -158,7 +160,7 @@ itself, so programmatic toggles and restores need no manual invalidation. A guar
 bookmarks.Changed += (_, _) =>
 {
     // While the bookmarks are not bound to the current document (for example after a document
-    // swap and before a restore), SaveTo throws instead of deleting the sidecar; guard
+    // swap and before a restore), SaveTo throws instead of deleting the stored bookmarks; guard
     // the save with IsBoundToCurrentDocument (or skip/defer it) in that window.
     if (bookmarks.IsBoundToCurrentDocument)
         bookmarks.SaveTo(store, filePath);

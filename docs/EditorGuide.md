@@ -164,19 +164,32 @@ indentation, as the [editor conventions](#editor-conventions) state.
 ## Bookmarks
 
 `IBookmarkStore` persists the one-based line numbers of bookmarks, which a bookmark model otherwise keeps in
-memory. `BookmarkSidecarStore` is the bundled implementation: it writes the numbers to a sidecar file next to the
-document, so the `documentId` it receives is the path of the document file.
+memory. The `documentId` that a bundled store receives is the path of the document file. Take the store that fits the
+host:
+
+- **`BookmarkWorkspaceStore` for a host that opens a project folder.** It keeps the bookmarks of every document in one
+  state file of a `WorkspaceStateStore`, so the folders hold no file per document and the place of the file is the
+  host's choice. The [workspace state guide](WorkspaceStateGuide.md) describes the places, the keys and the concurrent
+  saves.
+- **`BookmarkSidecarStore` for a host with no workspace.** It writes the numbers to a sidecar file next to each
+  document.
+
+Both follow one contract:
 
 - **`TryLoad` separates failure from empty.** It returns `true` with an empty list when nothing was stored and
   `false` when the load could not be performed. `TrySave` returns `false` for any save that did not persist the
   numbers, and the reason is not part of the contract.
-- **The file holds a set, not a sequence.** The numbers are written sorted and de-duplicated, an empty set
-  deletes the sidecar, and a non-empty set with no number at or above one fails and leaves the existing sidecar
-  untouched.
+- **The store holds a set, not a sequence.** The numbers are written sorted and de-duplicated, an empty set
+  removes what is stored (the sidecar file, or the entry of the document), and a non-empty set with no number at or
+  above one fails and leaves what is stored untouched.
+- **`TryRename` carries the numbers to a renamed document.** It returns `true` when the numbers of the old
+  identifier now sit under the new one and not under the old one, and when nothing was stored for the old
+  identifier, so the new identifier keeps what it held. Numbers stored for the new identifier are replaced by the
+  old one's. It returns `false` when the move failed, and then the numbers of the old identifier are whole.
 - **A restore can land on a different line.** The bookmark model matches the numbers against the document when it
   restores them, so edits between a save and a restore can move a bookmark.
 - **The I/O is synchronous**, so keep the store off per-change handlers; the
-  [deliberate trade-offs](#deliberate-trade-offs) describe what a sidecar save guarantees.
+  [deliberate trade-offs](#deliberate-trade-offs) describe what a save guarantees.
 
 ## Deliberate trade-offs
 
@@ -195,3 +208,7 @@ document, so the `documentId` it receives is the path of the document file.
   observes the old or the new contents, two processes that save one sidecar are not coordinated, and a save
   blocked by another process that holds the destination open without sharing is reported as a failed operation
   after a bounded number of retries.
+- **`BookmarkWorkspaceStore` publishes its state file the same way.** The saves of one process take turns whichever
+  store they go through, a save by another process that changed the file before the publish starts again from the new
+  file, and a save by another process during the publish itself is lost. A file that does not parse, or that has a
+  `version` this store does not know, fails a load and a save and stays as it is.

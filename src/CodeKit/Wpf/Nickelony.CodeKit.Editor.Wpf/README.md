@@ -19,7 +19,7 @@ dotnet add package Nickelony.CodeKit.Editor.Wpf --prerelease
 ```
 
 A minimal editor setup: compose the auto-closing service, attach a change-marker margin, and restore
-bookmarks from the sidecar for the document.
+the bookmarks of the document from the state file of its workspace.
 
 ```csharp
 using ICSharpCode.AvalonEdit;
@@ -28,7 +28,10 @@ using Nickelony.CodeKit.Editor.Wpf.Bookmarks;
 using Nickelony.CodeKit.Editor.Wpf.LineStatus;
 using Nickelony.CodeKit.Editor.AutoClosing;
 using Nickelony.CodeKit.Editor.Bookmarks;
+using Nickelony.Toolkit.LocalPaths;
+using Nickelony.Toolkit.WorkspaceState;
 
+string rootFolder = @"C:\scripts";
 string filePath = @"C:\scripts\main.lua";
 string originalText = File.ReadAllText(filePath);
 var editor = new TextEditor { Text = originalText };
@@ -44,8 +47,10 @@ tracker.SetBaseline(originalText);                       // after load or save
 editor.TextArea.LeftMargins.Add(new ChangeMarkerMargin(tracker));
 
 var bookmarks = new BookmarkTracker(() => editor.Document);
-// ".bookmarks" is a sample sidecar extension; the host supplies the real one.
-var store = new BookmarkSidecarStore(".bookmarks");
+// ".myapp" is a sample name; the host supplies the real one. A host with no project folder takes
+// BookmarkSidecarStore, which writes a sidecar file beside each document, instead.
+var workspace = WorkspaceStateStore.CreateInWorkspace(rootFolder, ".myapp", LocalPathComparisonPolicy.ForCurrentPlatform);
+var store = new BookmarkWorkspaceStore(workspace);
 bookmarks.RestoreFrom(store, filePath);                // on load, for the new document
 ```
 

@@ -69,7 +69,7 @@ language-feature contracts:
                  |                                |
                  v                                v
  CodeKit.Editor (engine-free,          Toolkit packages: Commands, quick pick,
- references Text, AtomicFiles)         file watching, key bindings, and the leaves they share
+ references Text, Toolkit leaves)      file watching, key bindings, and the leaves they share
                  |
                  v
  CodeKit.Text (the text model, references nothing)
@@ -119,9 +119,9 @@ a higher one does:
 positions, line maps, the edit kernel, identifier boundaries, line diffs, diagnostic spans and the numeric
 argument checks. The [Text guide](TextGuide.md) owns the rules of each area, and the namespaces are the inventory.
 
-`Nickelony.CodeKit.Editor` references `Text` and the `Nickelony.Toolkit.AtomicFiles` leaf, which the bookmark sidecar
-writes through, and its types group by their reader. The
-[editor guide](EditorGuide.md) owns the rules of each area, and the namespaces are the inventory:
+`Nickelony.CodeKit.Editor` references `Text` and the `Nickelony.Toolkit` leaves that its bookmark stores build on: the
+atomic write of a file, the local-path rules and the [workspace state](WorkspaceStateGuide.md). Its types group by their
+reader. The [editor guide](EditorGuide.md) owns the rules of each area, and the namespaces are the inventory:
 
 - The host-facing engines that bindings and hosts call, such as comment scanning and planning, auto-closing,
   formatting and indentation, find and replace, highlighting rules, bookmarks, line status and navigation.
@@ -138,8 +138,8 @@ editors and symbol modes sit in `LanguageFeatures.Controllers`, which drives `ID
 `IWorkspaceSymbolProvider`. `Toolkit.QuickPick` cannot hold them, because it would then reference `CodeKit` and
 break the family rule.
 
-`Editor.Bookmarks` holds the one file-persistence seam of `Editor` (`IBookmarkStore`, with the sidecar file system
-behind it), because a bookmark set is the only `Editor` data that outlives its document session, and the document
+`Editor.Bookmarks` holds the one file-persistence seam of `Editor` (`IBookmarkStore`, with the sidecar file system and
+the workspace state file behind it), because a bookmark set is the only `Editor` data that outlives its document session, and the document
 store in `Documents` stores text, not annotations. Every other `Editor` type works on text it is given.
 
 A type belongs in `Editor` when it names no engine type, needs no dependency that `Editor` lacks, and is either
@@ -307,6 +307,10 @@ Where one family must not reference the other (the client takes no `CodeKit` pac
 - The atomic write of a file, which stages the content, flushes it and publishes it by a replace or a move, is in
   `Nickelony.Toolkit.AtomicFiles`. The document store and the bookmark sidecar write through it, and a host with no
   code editor takes it alone.
+- The state of a workspace, which is the place of its state files, the key of each document in them and the whole-file
+  read and write of a named file, is in `Nickelony.Toolkit.WorkspaceState`. The bookmark store of
+  `Nickelony.CodeKit.Editor` keeps its numbers there, and a host with no code editor takes it alone to keep its tabs or
+  its layout.
 - The latest-request gates, the debouncer, the stop gate, the containment of host callbacks, the cancellation of a
   source whose callbacks may throw, and the UI-dispatcher contract are in `Nickelony.Toolkit.AsyncCoordination`, which
   the quick pick, the editor packages, the file watcher and the language-server client and provider reference alike.
@@ -476,4 +480,5 @@ A **workspace** is the folders a host opens and the files below them, as in VS C
 workspace folders. The provider reports its folders and file changes to the server, and a workspace edit changes
 several of its files. The text of the documents a host has open is not the workspace: the `Documents` package keeps
 it in a [document store](DocumentStoreGuide.md), and the open editor panes that show it are
-[views](DocumentViewsGuide.md).
+[views](DocumentViewsGuide.md). What a host remembers about a workspace, such as its open tabs and the bookmarks of its
+documents, is its [workspace state](WorkspaceStateGuide.md).
