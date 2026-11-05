@@ -461,6 +461,307 @@ public sealed class PerDocumentRequestCoordinatorTests
 		await Task.WhenAll(firstFanOut, secondFanOut).ConfigureAwait(false);
 	}
 
+	[TestMethod]
+	public async Task RunForOpenDocumentsAsync_StartsTheRequestsInPathOrder()
+	{
+		var fixture = new TestHost(maxConcurrentRequests: 1);
+
+		fixture.Open("c.lua");
+		fixture.Open("a.lua");
+		fixture.Open("b.lua");
+
+		List<string> visited = [];
+
+		await fixture
+			.Runner.RunForOpenDocumentsAsync(
+				(document, _) =>
+				{
+					lock (visited)
+						visited.Add(Path.GetFileName(document.FilePath));
+
+					return Task.CompletedTask;
+				},
+
+				CancellationToken.None
+			)
+			.ConfigureAwait(false);
+
+		Assert.AreSequenceEqual(["a.lua", "b.lua", "c.lua"], visited);
+	}
+
+	[TestMethod]
+	public async Task RunForOpenDocumentsAsync_WithNoOpenDocuments_CompletesEvenForACanceledToken()
+	{
+		var fixture = new TestHost();
+
+		using var caller = new CancellationTokenSource();
+
+		await caller.CancelAsync().ConfigureAwait(false);
+
+		await fixture.Runner.RunForOpenDocumentsAsync((_, _) => Task.CompletedTask, caller.Token).ConfigureAwait(false);
+	}
+
+	[TestMethod]
+	public async Task RunForOpenDocumentsAsync_WithACanceledToken_StartsNoRequestAndIsCanceled()
+	{
+		var fixture = new TestHost();
+
+		fixture.Open("a.lua");
+		fixture.Open("b.lua");
+
+		using var caller = new CancellationTokenSource();
+
+		await caller.CancelAsync().ConfigureAwait(false);
+
+		int started = 0;
+
+		await Assert
+			.ThrowsAsync<OperationCanceledException>(() =>
+				fixture.Runner.RunForOpenDocumentsAsync(
+					(_, _) =>
+					{
+						Interlocked.Increment(ref started);
+						return Task.CompletedTask;
+					},
+
+					caller.Token
+				)
+			)
+			.ConfigureAwait(false);
+
+		Assert.AreEqual(0, Volatile.Read(ref started));
+	}
+
+	[TestMethod]
+	public async Task RunForOpenDocumentsAsync_WhenTheCallerCancels_EndsCanceledAndEveryRequestSawTheCallersToken()
+	{
+		var fixture = new TestHost(maxConcurrentRequests: 1);
+
+		fixture.Open("a.lua");
+		fixture.Open("b.lua");
+		fixture.Open("c.lua");
+
+		using var caller = new CancellationTokenSource();
+
+		List<CancellationToken> tokens = [];
+
+		var firstStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		Task fanOut = fixture.Runner.RunForOpenDocumentsAsync(
+			async (_, token) =>
+			{
+				lock (tokens)
+					tokens.Add(token);
+
+				firstStarted.TrySetResult();
+				await Task.Delay(Timeout.Infinite, token).ConfigureAwait(false);
+			},
+
+			caller.Token
+		);
+
+		await firstStarted.Task.ConfigureAwait(false);
+		await caller.CancelAsync().ConfigureAwait(false);
+
+		// A request that waits for the bound may or may not start once the token is canceled; the fan-out ends canceled either way.
+		await Assert.ThrowsAsync<OperationCanceledException>(() => fanOut).ConfigureAwait(false);
+
+		lock (tokens)
+			Assert.IsTrue(tokens.TrueForAll(token => token == caller.Token));
+	}
+
+	[TestMethod]
+	[DataRow(true)]
+	[DataRow(false)]
+	public async Task RunForOpenDocumentsAsync_WhenARequestFaults_RunsEveryOtherDocumentAndRethrowsTheFault(bool faultsSynchronously)
+	{
+		var fixture = new TestHost(maxConcurrentRequests: 1);
+
+		fixture.Open("a.lua");
+		fixture.Open("b.lua");
+		fixture.Open("c.lua");
+
+		using var caller = new CancellationTokenSource();
+
+		var failure = new InvalidOperationException("b failed");
+		List<string> visited = [];
+		List<CancellationToken> tokens = [];
+
+		InvalidOperationException thrown = await Assert
+			.ThrowsExactlyAsync<InvalidOperationException>(() =>
+				fixture.Runner.RunForOpenDocumentsAsync(
+					(document, token) =>
+					{
+						string fileName = Path.GetFileName(document.FilePath);
+
+						lock (visited)
+						{
+							visited.Add(fileName);
+							tokens.Add(token);
+						}
+
+						if (fileName != "b.lua")
+							return Task.CompletedTask;
+
+						return faultsSynchronously ? throw failure : Task.FromException(failure);
+					},
+
+					caller.Token
+				)
+			)
+			.ConfigureAwait(false);
+
+		Assert.AreSame(failure, thrown);
+		Assert.AreSequenceEqual(["a.lua", "b.lua", "c.lua"], visited);
+		Assert.IsTrue(tokens.TrueForAll(token => token == caller.Token), "Each request receives the caller's token.");
+		Assert.IsFalse(caller.IsCancellationRequested);
+	}
+
+	[TestMethod]
+	public async Task RunForOpenDocumentsAsync_WhenARequestFaults_LeavesTheRunningRequestsAloneUntilTheySettle()
+	{
+		var fixture = new TestHost(maxConcurrentRequests: 3);
+
+		fixture.Open("a.lua");
+		fixture.Open("b.lua");
+		fixture.Open("c.lua");
+
+		using var caller = new CancellationTokenSource();
+
+		var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		List<CancellationToken> runningTokens = [];
+		int started = 0;
+
+		Task fanOut = fixture.Runner.RunForOpenDocumentsAsync(
+			async (document, token) =>
+			{
+				Interlocked.Increment(ref started);
+
+				if (Path.GetFileName(document.FilePath) == "b.lua")
+					throw new InvalidOperationException("b failed");
+
+				lock (runningTokens)
+					runningTokens.Add(token);
+
+				await release.Task.ConfigureAwait(false);
+			},
+
+			caller.Token
+		);
+
+		await TestPolling
+			.UntilAsync(() => Volatile.Read(ref started) == 3, TestPolling.DefaultTimeout, "All three requests must start.")
+			.ConfigureAwait(false);
+
+		// The second request has failed while the other two still run: the fan-out waits for them, and their tokens stay live.
+		Assert.IsFalse(fanOut.IsCompleted);
+
+		lock (runningTokens)
+			Assert.IsTrue(runningTokens.TrueForAll(token => token == caller.Token && !token.IsCancellationRequested));
+
+		release.SetResult();
+
+		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => fanOut).ConfigureAwait(false);
+	}
+
+	[TestMethod]
+	public async Task RunForOpenDocumentsAsync_WhenSeveralRequestsFault_RunsEveryDocumentAndRethrowsOneOfTheFaults()
+	{
+		var fixture = new TestHost(maxConcurrentRequests: 1);
+
+		fixture.Open("a.lua");
+		fixture.Open("b.lua");
+		fixture.Open("c.lua");
+
+		var firstFailure = new InvalidOperationException("a failed");
+		var secondFailure = new InvalidOperationException("b failed");
+		List<string> visited = [];
+
+		InvalidOperationException thrown = await Assert
+			.ThrowsExactlyAsync<InvalidOperationException>(() =>
+				fixture.Runner.RunForOpenDocumentsAsync(
+					(document, _) =>
+					{
+						string fileName = Path.GetFileName(document.FilePath);
+
+						lock (visited)
+							visited.Add(fileName);
+
+						return fileName switch
+						{
+							"a.lua" => throw firstFailure,
+							"b.lua" => throw secondFailure,
+							_ => Task.CompletedTask,
+						};
+					},
+
+					CancellationToken.None
+				)
+			)
+			.ConfigureAwait(false);
+
+		Assert.IsTrue(ReferenceEquals(thrown, firstFailure) || ReferenceEquals(thrown, secondFailure));
+		Assert.AreSequenceEqual(["a.lua", "b.lua", "c.lua"], visited);
+	}
+
+	[TestMethod]
+	public async Task RunForOpenDocumentsAsync_WhenOneRequestIsCanceledAndAnotherFaults_RethrowsTheFault()
+	{
+		var fixture = new TestHost(maxConcurrentRequests: 4);
+
+		fixture.Open("a.lua");
+		fixture.Open("b.lua");
+
+		InvalidOperationException thrown = await Assert
+			.ThrowsExactlyAsync<InvalidOperationException>(() =>
+				fixture.Runner.RunForOpenDocumentsAsync(
+					(document, _) =>
+					{
+						if (Path.GetFileName(document.FilePath) == "a.lua")
+							throw new OperationCanceledException();
+
+						throw new InvalidOperationException("b failed");
+					},
+
+					CancellationToken.None
+				)
+			)
+			.ConfigureAwait(false);
+
+		Assert.AreEqual("b failed", thrown.Message);
+	}
+
+	[TestMethod]
+	public async Task RunForOpenDocumentsAsync_WhenARequestIsCanceledOnItsOwn_RunsTheOtherDocumentsAndIsCanceled()
+	{
+		var fixture = new TestHost(maxConcurrentRequests: 1);
+
+		fixture.Open("a.lua");
+		fixture.Open("b.lua");
+
+		List<string> visited = [];
+
+		await Assert
+			.ThrowsAsync<OperationCanceledException>(() =>
+				fixture.Runner.RunForOpenDocumentsAsync(
+					(document, _) =>
+					{
+						string fileName = Path.GetFileName(document.FilePath);
+
+						lock (visited)
+							visited.Add(fileName);
+
+						return fileName == "a.lua" ? throw new OperationCanceledException() : Task.CompletedTask;
+					},
+
+					CancellationToken.None
+				)
+			)
+			.ConfigureAwait(false);
+
+		Assert.AreSequenceEqual(["a.lua", "b.lua"], visited);
+	}
+
 	private static void InterlockedMax(ref int location, int value)
 	{
 		int current = Volatile.Read(ref location);

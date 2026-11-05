@@ -357,22 +357,6 @@ Server diagnostics for never-opened documents are dropped. Revisit when a provid
 documents the current boundary). Delivering diagnostics for a never-opened document changes what a host receives, so it
 is an opt-in option of `LanguageServerFeatureProviderOptions` whose default keeps dropping them.
 
-### PROVIDER-29 - Bound the diagnostics fan-out allocations
-**P4 · perf**
-
-`PerDocumentRequestCoordinator.RunForOpenDocumentsAsync`, which the semantic-token and diagnostics fan-outs
-share, allocates a `Task[]` plus a `SemaphoreSlim` per call; `Parallel.ForEachAsync` would remove both.
-
-Done when the fan-out uses `Parallel.ForEachAsync` and the provider suites pass.
-
-### PROVIDER-35 - Store-wide idle-document counter for `TrimIdleDocuments`
-**P4 · perf**
-
-Lets the trim early-out in O(1) on the idle count instead of enumerating every tracked document on each request release when the total
-exceeds the cap.
-
-Done when `TrimIdleDocuments` reads an idle count instead of enumerating every document, covered by a test.
-
 ### PROVIDER-36 - Limit the snapshot SHA-256 fingerprint to recovery captures
 **P4 · perf**
 
@@ -663,18 +647,6 @@ caller's thread inside the same members, and the seam keeps its signatures and r
 `MoveDirectoryAsync` and `DeleteDirectoryAsync` say that the returned task may complete synchronously, so the pass is
 a plain change of those members with no option.
 
-### WS-8 - Save-as validation order
-**P3 · perf**
-
-`SaveAsAsync` captures and hashes the source (and the destination for a second path) before
-`WriteReplacementAsync` encodes the content, so unencodable content pays two whole-file hashes before
-`InvalidEncoding`. The document store guide and the remarks of `IDocumentStore.SaveAsAsync` state which failure a
-save-as reports when several apply: a stale source stamp, then an existing destination, then an encoding failure,
-and tests pin each combination. The fix keeps that order: encode once ahead of the captures and report an encode
-failure after them, or make the captures cheap with the opt-in fast path of WS-30.
-
-Done when a save-as encodes its content once and the tests of the precedence pass unchanged.
-
 ### WS-11 - Store-level document defaults
 **P3 · feature**
 
@@ -727,12 +699,10 @@ record struct whose remarks promise that a rewrite that keeps the previous last-
 detection would also spare hosts a decorator, but it needs an answer for `ReplacementStateUnknown` classification
 when the content hash is absent.
 
-### WS-36 - `DocumentViewCoordinator` view-id reuse
-**P4 · perf**
-
-Reuse the registration state so a `ViewIdReader.Read` call does not re-compose the view id; requires threading
-registration state through `ViewTracker.GetPeers`, `GetPeersByDocumentKey` and `GetRegisteredViews`, plus
-`ViewSnapshotPair` and the failure collectors.
+A save-as shows the cost: it captures the source and, for a second path, the destination before it reports content
+that the target encoding cannot hold, because the documented failure order puts a stale source and an existing
+destination first. Encoding the content ahead of the captures saves no hash and spends an encode in the cases the
+captures reject, so only cheaper captures shorten that path.
 
 ### WS-49 - Commit the unattached documents an apply changed
 **P3 · feature**

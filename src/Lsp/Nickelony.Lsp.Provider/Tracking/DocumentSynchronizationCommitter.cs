@@ -130,7 +130,7 @@ internal sealed class DocumentSynchronizationCommitter(object syncRoot, TrackedD
 
 			if (acquireOpenLease)
 			{
-				state.Leases.AcquireOpen();
+				documents.AcquireOpenLease(state);
 
 				if (documentId is not null)
 					state.AdoptDocumentId(documentId);
@@ -138,7 +138,7 @@ internal sealed class DocumentSynchronizationCommitter(object syncRoot, TrackedD
 
 			if (acquireRequestLease)
 			{
-				state.Leases.AcquireRequest();
+				documents.AcquireRequestLease(state);
 				requestLease?.Bind(state);
 			}
 

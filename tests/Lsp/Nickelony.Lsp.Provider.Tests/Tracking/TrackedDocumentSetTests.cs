@@ -15,6 +15,12 @@ public sealed class TrackedDocumentSetTests
 			lock (_syncRoot)
 				return action();
 		}
+
+		internal void Locked(Action action)
+		{
+			lock (_syncRoot)
+				action();
+		}
 	}
 
 	private static TrackedDocumentState NewState(
@@ -259,6 +265,184 @@ public sealed class TrackedDocumentSetTests
 		// Two records exceed the limit of one, but only one of them is idle, so the idle count is already within it.
 		Assert.IsEmpty(fixture.Locked(() => set.TrimIdle(maxCount: 1)));
 		Assert.IsTrue(fixture.Locked(() => set.Contains(idle.FilePath)));
+	}
+
+	[TestMethod]
+	public void IdleCount_CountsTheRecordsThatHoldNoLease()
+	{
+		(TestHost fixture, TrackedDocumentSet set) = CreateSet();
+
+		TrackedDocumentState idle = NewState("idle.test");
+		TrackedDocumentState opened = NewState("opened.test", openLeases: 1);
+		TrackedDocumentState requested = NewState("requested.test", requestLeases: 1);
+
+		fixture.Locked(() =>
+		{
+			set.Set(idle.FilePath, idle);
+			set.Set(opened.FilePath, opened);
+			set.Set(requested.FilePath, requested);
+		});
+
+		Assert.AreEqual(1, fixture.Locked(() => set.IdleCount));
+	}
+
+	[TestMethod]
+	public void IdleCount_FollowsTheLeaseChangesOfATrackedRecord()
+	{
+		(TestHost fixture, TrackedDocumentSet set) = CreateSet();
+		TrackedDocumentState state = NewState("a.test");
+
+		fixture.Locked(() => set.Set(state.FilePath, state));
+
+		fixture.Locked(() => set.AcquireOpenLease(state));
+		Assert.AreEqual(0, fixture.Locked(() => set.IdleCount));
+
+		fixture.Locked(() => set.AcquireRequestLease(state));
+		Assert.AreEqual(0, fixture.Locked(() => set.IdleCount));
+
+		fixture.Locked(() => set.ReleaseOpenLease(state));
+		Assert.AreEqual(0, fixture.Locked(() => set.IdleCount));
+
+		fixture.Locked(() => set.ReleaseRequestLease(state));
+		Assert.AreEqual(1, fixture.Locked(() => set.IdleCount));
+
+		// A release with no lease to release changes nothing.
+		fixture.Locked(() => set.ReleaseRequestLease(state));
+		fixture.Locked(() => set.ReleaseOpenLease(state));
+		Assert.AreEqual(1, fixture.Locked(() => set.IdleCount));
+	}
+
+	[TestMethod]
+	public void IdleCount_FollowsTheRecordsThatEnterReplaceAndLeaveTheSet()
+	{
+		(TestHost fixture, TrackedDocumentSet set) = CreateSet();
+
+		TrackedDocumentState idle = NewState("a.test");
+		TrackedDocumentState leased = NewState("a.test", openLeases: 1);
+
+		fixture.Locked(() => set.Set(idle.FilePath, idle));
+		Assert.AreEqual(1, fixture.Locked(() => set.IdleCount));
+
+		fixture.Locked(() => set.Set(leased.FilePath, leased));
+		Assert.AreEqual(0, fixture.Locked(() => set.IdleCount));
+
+		fixture.Locked(() => set.Set(idle.FilePath, idle));
+		Assert.AreEqual(1, fixture.Locked(() => set.IdleCount));
+
+		Assert.IsFalse(fixture.Locked(() => set.Remove(TestPaths.Script("missing.test"))));
+		Assert.AreEqual(1, fixture.Locked(() => set.IdleCount));
+
+		Assert.IsTrue(fixture.Locked(() => set.Remove(idle.FilePath)));
+		Assert.AreEqual(0, fixture.Locked(() => set.IdleCount));
+	}
+
+	[TestMethod]
+	public void TrimIdle_AfterLeaseChanges_EvictsExactlyTheRecordsThatAreIdleNow()
+	{
+		(TestHost fixture, TrackedDocumentSet set) = CreateSet();
+
+		TrackedDocumentState oldest = NewState("oldest.test", accessStamp: 1);
+		TrackedDocumentState middle = NewState("middle.test", accessStamp: 2);
+		TrackedDocumentState newest = NewState("newest.test", accessStamp: 3);
+
+		fixture.Locked(() =>
+		{
+			set.Set(oldest.FilePath, oldest);
+			set.Set(middle.FilePath, middle);
+			set.Set(newest.FilePath, newest);
+			set.AcquireRequestLease(oldest);
+		});
+
+		// The oldest record is busy, so only the two newer ones count against the limit of one.
+		IReadOnlyList<MirroredDocumentSnapshot> firstTrim = fixture.Locked(() => set.TrimIdle(maxCount: 1));
+
+		Assert.AreEqual(middle.FilePath, Assert.ContainsSingle(firstTrim).FilePath);
+		Assert.IsTrue(fixture.Locked(() => set.Contains(oldest.FilePath)));
+
+		fixture.Locked(() => set.ReleaseRequestLease(oldest));
+
+		IReadOnlyList<MirroredDocumentSnapshot> secondTrim = fixture.Locked(() => set.TrimIdle(maxCount: 1));
+
+		Assert.AreEqual(oldest.FilePath, Assert.ContainsSingle(secondTrim).FilePath);
+		Assert.AreEqual(1, fixture.Locked(() => set.IdleCount));
+	}
+
+	[TestMethod]
+	public void IdleCount_AfterAnySequenceOfOperations_EqualsTheRecordsThatHoldNoLease()
+	{
+		(TestHost fixture, TrackedDocumentSet set) = CreateSet();
+
+		var random = new Random(20260104);
+		var model = new Dictionary<string, TrackedDocumentState>();
+		long nextStamp = 1;
+
+		for (int step = 0; step < 4000; step++)
+		{
+			string path = TestPaths.Script($"doc{random.Next(12)}.test");
+			model.TryGetValue(path, out TrackedDocumentState? tracked);
+
+			switch (random.Next(7))
+			{
+				case 0:
+					TrackedDocumentState created = NewState(
+						Path.GetFileName(path),
+						accessStamp: nextStamp++,
+						openLeases: random.Next(2),
+						requestLeases: random.Next(2)
+					);
+
+					fixture.Locked(() => set.Set(created.FilePath, created));
+					model[path] = created;
+					break;
+
+				case 1:
+					fixture.Locked(() => set.Remove(path));
+					model.Remove(path);
+					break;
+
+				case 2 when tracked is { } leased:
+					fixture.Locked(() => set.AcquireOpenLease(leased));
+					break;
+
+				case 3 when tracked is { } leased:
+					fixture.Locked(() => set.AcquireRequestLease(leased));
+					break;
+
+				case 4 when tracked is { } leased:
+					fixture.Locked(() => set.ReleaseOpenLease(leased));
+					break;
+
+				case 5 when tracked is { } leased:
+					fixture.Locked(() => set.ReleaseRequestLease(leased));
+					break;
+
+				case 6:
+					int limit = random.Next(5);
+
+					List<string> idlePaths =
+					[
+						.. model
+							.Values.Where(static state => state.Leases.IsIdle)
+							.OrderBy(static state => state.LastAccessStamp)
+							.Select(static state => state.FilePath),
+					];
+
+					// The trim evicts the oldest idle records until the limit remains.
+					List<string> expected = idlePaths.Count > limit ? idlePaths[..(idlePaths.Count - limit)] : [];
+
+					IReadOnlyList<MirroredDocumentSnapshot> evicted = fixture.Locked(() => set.TrimIdle(limit));
+
+					// A snapshot exists only for an evicted record that is open, and every record here is open.
+					Assert.AreSequenceEqual(expected, [.. evicted.Select(static snapshot => snapshot.FilePath)]);
+
+					foreach (string evictedPath in expected)
+						model.Remove(evictedPath);
+
+					break;
+			}
+
+			Assert.AreEqual(model.Values.Count(static state => state.Leases.IsIdle), fixture.Locked(() => set.IdleCount), $"after step {step}");
+		}
 	}
 
 	[TestMethod]

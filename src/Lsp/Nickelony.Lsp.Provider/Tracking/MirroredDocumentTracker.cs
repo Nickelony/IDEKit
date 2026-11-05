@@ -165,10 +165,16 @@ internal sealed class MirroredDocumentTracker
 
 		lock (_syncRoot)
 		{
-			state.Leases.ReleaseRequest();
-
+			// The set counts a lease change only for the record it tracks.
 			if (_documents.TryGet(state.FilePath, out TrackedDocumentState? trackedState) && ReferenceEquals(trackedState, state))
+			{
+				_documents.ReleaseRequestLease(state);
 				trackedState.SetLastAccessStamp(_documents.NextAccessStamp());
+			}
+			else
+			{
+				state.Leases.ReleaseRequest();
+			}
 		}
 	}
 
@@ -217,7 +223,7 @@ internal sealed class MirroredDocumentTracker
 			if (!_documents.TryGet(normalizedFilePath, out TrackedDocumentState? state))
 				return new(DocumentCloseOutcome.Untracked, ClosingDocument: null);
 
-			state.Leases.ReleaseOpen();
+			_documents.ReleaseOpenLease(state);
 
 			if (state.Leases.HasOpenLeases)
 				return new(DocumentCloseOutcome.StillOpen, ClosingDocument: null);

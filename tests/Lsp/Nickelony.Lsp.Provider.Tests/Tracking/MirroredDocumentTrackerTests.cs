@@ -646,6 +646,81 @@ public sealed partial class MirroredDocumentTrackerTests
 	}
 
 	[TestMethod]
+	public void TrimIdleDocuments_WhileRequestsHoldTheDocuments_EvictsEachOneOnlyAfterItsLeaseIsReleased()
+	{
+		var tracker = new MirroredDocumentTracker();
+		var firstLease = new DocumentRequestLease();
+		var secondLease = new DocumentRequestLease();
+		var thirdLease = new DocumentRequestLease();
+
+		string firstFilePath = TestPaths.Script("first-leased.ext");
+		string secondFilePath = TestPaths.Script("second-leased.ext");
+		string thirdFilePath = TestPaths.Script("third-leased.ext");
+
+		tracker.Synchronize(filePath: firstFilePath, content: "return 1", leases: DocumentLeaseKinds.Request, requestLease: firstLease);
+		tracker.Synchronize(filePath: secondFilePath, content: "return 2", leases: DocumentLeaseKinds.Request, requestLease: secondLease);
+		tracker.Synchronize(filePath: thirdFilePath, content: "return 3", leases: DocumentLeaseKinds.Request, requestLease: thirdLease);
+
+		// Three records exceed the limit of one, but none of them is idle.
+		Assert.IsEmpty(tracker.TrimIdleDocuments(1));
+
+		tracker.ReleaseRequestByLease(thirdLease);
+		tracker.ReleaseRequestByLease(firstLease);
+
+		// Two idle records exceed the limit, and the third was released first, so it is the older use.
+		Assert.AreEqual(thirdFilePath, Assert.ContainsSingle(tracker.TrimIdleDocuments(1)).FilePath);
+		Assert.IsEmpty(tracker.TrimIdleDocuments(1));
+
+		tracker.ReleaseRequestByLease(secondLease);
+
+		Assert.AreEqual(firstFilePath, Assert.ContainsSingle(tracker.TrimIdleDocuments(1)).FilePath);
+		Assert.IsNotNull(tracker.GetDocumentSnapshot(secondFilePath));
+	}
+
+	[TestMethod]
+	public void TrimIdleDocuments_ForAnIdleDocumentThatAnOpenLeaseHoldsAgain_KeepsIt()
+	{
+		var tracker = new MirroredDocumentTracker();
+
+		string firstFilePath = TestPaths.Script("first-reopened.ext");
+		string secondFilePath = TestPaths.Script("second-reopened.ext");
+
+		tracker.Synchronize(firstFilePath, "return 1");
+		tracker.Synchronize(secondFilePath, "return 2");
+		tracker.Synchronize(firstFilePath, "return 1", leases: DocumentLeaseKinds.Open);
+
+		// The open lease makes the first record busy, so one idle record is within the limit.
+		Assert.IsEmpty(tracker.TrimIdleDocuments(1));
+		Assert.AreEqual(secondFilePath, Assert.ContainsSingle(tracker.TrimIdleDocuments(0)).FilePath);
+		Assert.IsNotNull(tracker.GetDocumentSnapshot(firstFilePath));
+	}
+
+	[TestMethod]
+	public void TrimIdleDocuments_ForRenamedDocuments_CountsEachRecordAtItsNewPath()
+	{
+		var tracker = new MirroredDocumentTracker();
+		var requestLease = new DocumentRequestLease();
+
+		string idleFilePath = TestPaths.Script("idle-before.ext");
+		string renamedIdleFilePath = TestPaths.Script("idle-after.ext");
+		string busyFilePath = TestPaths.Script("busy-before.ext");
+		string renamedBusyFilePath = TestPaths.Script("busy-after.ext");
+
+		tracker.Synchronize(idleFilePath, "return 1");
+		tracker.Synchronize(filePath: busyFilePath, content: "return 2", leases: DocumentLeaseKinds.Request, requestLease: requestLease);
+
+		Assert.AreEqual(MirroredDocumentRenameOutcome.Renamed, tracker.Rename(idleFilePath, renamedIdleFilePath).Outcome);
+		Assert.AreEqual(MirroredDocumentRenameOutcome.Renamed, tracker.Rename(busyFilePath, renamedBusyFilePath).Outcome);
+
+		// The renamed busy record still holds its lease, so only the renamed idle record is evictable.
+		Assert.AreEqual(renamedIdleFilePath, Assert.ContainsSingle(tracker.TrimIdleDocuments(0)).FilePath);
+
+		tracker.ReleaseRequestByLease(requestLease);
+
+		Assert.AreEqual(renamedBusyFilePath, Assert.ContainsSingle(tracker.TrimIdleDocuments(0)).FilePath);
+	}
+
+	[TestMethod]
 	public void Rename_SamePathWithNewContent_LeavesTrackedContentEqualToTheServerCopy()
 	{
 		string directoryPath = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "MirroredDocumentTrackerTests"));

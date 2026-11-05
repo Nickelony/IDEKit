@@ -14,11 +14,26 @@ namespace Nickelony.Lsp.Provider;
 /// <para>
 /// Each access takes the next stamp of one counter, so a larger stamp always means a more recent access.
 /// </para>
+/// <para>
+/// The set counts the idle records as they enter, leave and change their leases, so the lease changes of a tracked record go through the set's
+/// lease members and the count stays exact. A trim that finds the count within its limit reads no record.
+/// </para>
 /// </remarks>
 internal sealed class TrackedDocumentSet(object syncRoot, LocalPathComparisonPolicy pathComparison)
 {
 	private readonly Dictionary<string, TrackedDocumentState> _documents = new(pathComparison.Comparer);
 	private long _nextAccessStamp;
+	private int _idleCount;
+
+	/// <summary>The number of tracked records that hold neither an open lease nor a request lease.</summary>
+	internal int IdleCount
+	{
+		get
+		{
+			AssertLockHeld();
+			return _idleCount;
+		}
+	}
 
 	/// <summary>Looks up the record of a document.</summary>
 	/// <param name="normalizedFilePath">The normalized local file path of the document.</param>
@@ -45,7 +60,14 @@ internal sealed class TrackedDocumentSet(object syncRoot, LocalPathComparisonPol
 	internal void Set(string normalizedFilePath, TrackedDocumentState state)
 	{
 		AssertLockHeld();
+
+		if (_documents.TryGetValue(normalizedFilePath, out TrackedDocumentState? replaced) && replaced.Leases.IsIdle)
+			_idleCount--;
+
 		_documents[normalizedFilePath] = state;
+
+		if (state.Leases.IsIdle)
+			_idleCount++;
 	}
 
 	/// <summary>Stops tracking a document.</summary>
@@ -54,8 +76,31 @@ internal sealed class TrackedDocumentSet(object syncRoot, LocalPathComparisonPol
 	internal bool Remove(string normalizedFilePath)
 	{
 		AssertLockHeld();
-		return _documents.Remove(normalizedFilePath);
+
+		if (!_documents.Remove(normalizedFilePath, out TrackedDocumentState? removed))
+			return false;
+
+		if (removed.Leases.IsIdle)
+			_idleCount--;
+
+		return true;
 	}
+
+	/// <summary>Adds one open-document lease to a tracked record.</summary>
+	/// <param name="state">The tracked record.</param>
+	internal void AcquireOpenLease(TrackedDocumentState state) => ChangeLeases(state, static leases => leases.AcquireOpen());
+
+	/// <summary>Adds one request lease to a tracked record.</summary>
+	/// <param name="state">The tracked record.</param>
+	internal void AcquireRequestLease(TrackedDocumentState state) => ChangeLeases(state, static leases => leases.AcquireRequest());
+
+	/// <summary>Releases one open-document lease of a tracked record, if it holds one.</summary>
+	/// <param name="state">The tracked record.</param>
+	internal void ReleaseOpenLease(TrackedDocumentState state) => ChangeLeases(state, static leases => leases.ReleaseOpen());
+
+	/// <summary>Releases one request lease of a tracked record, if it holds one.</summary>
+	/// <param name="state">The tracked record.</param>
+	internal void ReleaseRequestLease(TrackedDocumentState state) => ChangeLeases(state, static leases => leases.ReleaseRequest());
 
 	/// <summary>Takes the next access stamp.</summary>
 	/// <returns>A stamp larger than every stamp taken before.</returns>
@@ -97,20 +142,18 @@ internal sealed class TrackedDocumentSet(object syncRoot, LocalPathComparisonPol
 	internal IReadOnlyList<MirroredDocumentSnapshot> TrimIdle(int maxCount)
 	{
 		AssertLockHeld();
+		AssertIdleCountMatchesRecords();
 
-		if (_documents.Count <= maxCount)
+		if (_idleCount <= maxCount)
 			return [];
 
-		var candidates = new List<TrackedDocumentState>();
+		var candidates = new List<TrackedDocumentState>(_idleCount);
 
 		foreach (TrackedDocumentState state in _documents.Values)
 		{
 			if (state.Leases.IsIdle)
 				candidates.Add(state);
 		}
-
-		if (candidates.Count <= maxCount)
-			return [];
 
 		candidates.Sort(static (left, right) => left.LastAccessStamp.CompareTo(right.LastAccessStamp));
 
@@ -120,7 +163,7 @@ internal sealed class TrackedDocumentSet(object syncRoot, LocalPathComparisonPol
 		for (int i = 0; i < removeCount; i++)
 		{
 			TrackedDocumentState state = candidates[i];
-			_documents.Remove(state.FilePath);
+			Remove(state.FilePath);
 
 			if (state.IsOpen)
 				documentsToClose.Add(state.CreateSnapshot());
@@ -148,6 +191,24 @@ internal sealed class TrackedDocumentSet(object syncRoot, LocalPathComparisonPol
 		return documentsToReopen;
 	}
 
+	private void ChangeLeases(TrackedDocumentState state, Action<DocumentLeaseCounts> change)
+	{
+		AssertLockHeld();
+
+		bool wasIdle = state.Leases.IsIdle;
+
+		change(state.Leases);
+
+		bool isIdle = state.Leases.IsIdle;
+
+		if (wasIdle != isIdle)
+			_idleCount += isIdle ? 1 : -1;
+	}
+
 	[Conditional("DEBUG")]
 	private void AssertLockHeld() => Debug.Assert(Monitor.IsEntered(syncRoot), "The tracker lock must be held.");
+
+	[Conditional("DEBUG")]
+	private void AssertIdleCountMatchesRecords() =>
+		Debug.Assert(_idleCount == _documents.Values.Count(static state => state.Leases.IsIdle), "The idle count must equal the idle records.");
 }
