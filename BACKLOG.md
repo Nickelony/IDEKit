@@ -131,6 +131,28 @@ supervisors and snapshots per construction-time root.
 Done when adding or removing a folder sends `workspace/didChangeWorkspaceFolders` and updates the watch
 supervisors, covered by a client test.
 
+### CLIENT-47 - File operations
+**P3 · feature**
+
+A host that creates, renames or deletes a file tells the server nothing, so a server that rewrites imports on a rename
+or keeps an index of files misses it until the watched-file event arrives, and cannot answer with edits.
+`workspace/willCreateFiles`, `workspace/willRenameFiles` and `workspace/willDeleteFiles` are requests whose answer is a
+workspace edit applied before the operation, and `workspace/didCreateFiles`, `workspace/didRenameFiles` and
+`workspace/didDeleteFiles` notify after it. The server names, by glob, the files it wants to hear about. Additive: new
+members on `LanguageServerFeatureProvider`, and on its interface only as default members or on a sibling interface.
+
+Done when a rename through the host asks the server first, applies its edits, then notifies it, and a file the server's
+filters leave out sends nothing.
+
+### CLIENT-48 - Server trace
+**P3 · feature**
+
+The client advertises no trace level and handles no `$/logTrace`, so a server's own trace of its work never reaches the
+host's log. Send the host's level in `initialize` and through `$/setTrace` when it changes, and route `$/logTrace` to the
+output log beside `window/logMessage`. Additive: an init-only option and a host hook.
+
+Done when a server's trace reaches the sample's output log and a level change reaches the server.
+
 ### CLIENT-3 - Per-resource configuration
 **P2 · feature**
 
@@ -197,14 +219,17 @@ and `NegotiatedServerCapabilities`.
 Done when a host that reports a document about to be written sends `willSave` and applies the edits that `willSaveWaitUntil`
 answers, each covered by a client test.
 
-### CLIENT-25 - Semantic-token deltas
-**P3 · feature**
+### CLIENT-25 - Semantic-token deltas and ranges
+**P2 · feature**
 
-Implement client-side delta-edit application for semantic tokens. The client never requests deltas today, so
-the request path and the capability surface for them come with it, as init-only members and never as a positional parameter
-of `SemanticTokensFullPayload`.
+The client requests `textDocument/semanticTokens/full` only, so each edit of a large document costs a full token set.
+Request `textDocument/semanticTokens/full/delta` and apply the returned edits to the previous set, and request
+`textDocument/semanticTokens/range` for the visible lines of a document whose full set is slow. The request paths and
+the capability surface come with it, as init-only members and never as a positional parameter of
+`SemanticTokensFullPayload`.
 
-Done when the client requests semantic-token deltas and applies the returned edits, covered by a test.
+Done when the client requests deltas and applies the returned edits, a range request colors the visible lines first,
+and tests cover both.
 
 ### CLIENT-27 - Typed per-feature request facade
 **P3 · feature**
@@ -1461,6 +1486,107 @@ requests for every announced character.
 
 Done when each item above is done, a test pins the typed-character decision of the signature-help controller without an
 editor, and the hover and signature-help suites pass unchanged.
+
+### INTEL-43 - Go to type definition, declaration and implementation
+**P2 · feature**
+
+The provider sends `textDocument/definition` only, so a host cannot jump to a symbol's type, its declaration or its
+implementations. `textDocument/typeDefinition`, `textDocument/declaration` and `textDocument/implementation` take the
+same parameters and return the same locations as a definition, so each reuses the definition payloads, the provider
+mapping and the navigation UI of the bindings. Additive: a sibling interface of `IDefinitionProvider` or a kind
+argument on a new member, an init-only capability flag as ABS-5 describes, and new commands.
+
+Done when a host reaches each of them through the provider and the sample binds a command to each.
+
+### INTEL-44 - Range and on-type formatting
+**P2 · feature**
+
+The provider formats whole documents only. `textDocument/rangeFormatting` formats a selection, and
+`textDocument/onTypeFormatting` answers a trigger character the server names, such as `}` or a newline, with edits around
+the caret. Both return text edits that the whole-document path already applies. On-type formatting runs on a keystroke,
+so its edits must land as one undo step after the character and be dropped when the document moved on. Additive: new
+members of the formatting contract or a sibling interface, and an init-only capability flag.
+
+Done when a host formats a selection, and a test shows an on-type answer applied after its trigger and a stale one
+dropped.
+
+### INTEL-45 - Document highlights
+**P2 · feature**
+
+`textDocument/documentHighlight` returns the ranges of the symbol under the caret, each marked as a read or a write, and
+editors show them as soon as the caret settles. It needs a contract in `Nickelony.CodeKit.LanguageFeatures`, a
+controller that debounces the caret and drops a stale answer, and a renderer in each binding with skinnable read and
+write brushes. Additive.
+
+Done when the sample highlights the symbol under the caret in each binding, and a controller test pins the debounce and
+the stale answer without an editor.
+
+### INTEL-46 - Folding
+**P2 · feature**
+
+The editor bindings have no folding, so a long document cannot be collapsed. Add folding to each binding over the
+engine's folding support, fed by a contract that `textDocument/foldingRange` serves and that a host can serve from its
+own parser instead. A range carries a kind (comment, imports, region) and an optional collapsed text, and the folds
+survive edits by moving with the text until the next answer arrives. Additive: a new contract, binding members and a
+margin.
+
+Done when the sample folds a document from a server's ranges in each binding, and a test shows the folds kept across an
+edit until the next answer.
+
+### INTEL-47 - Expand and shrink selection
+**P3 · feature**
+
+`textDocument/selectionRange` returns, for a position, the chain of enclosing syntax ranges, so an editor grows or
+shrinks the selection one syntactic step at a time. It needs a contract, the stepping state in a controller, and a
+command pair in each binding. Additive.
+
+Done when the sample grows a selection through a chain of ranges and shrinks it back.
+
+### INTEL-48 - Document links
+**P3 · feature**
+
+`textDocument/documentLink` returns the ranges of a document that link to a file or a URL, with `documentLink/resolve`
+for a target fetched late. A binding underlines them and opens one through a host hook, because what opening means is
+the host's. Additive.
+
+Done when the sample opens a linked file from a Lua `require` that the server links.
+
+### INTEL-49 - Inlay hints
+**P3 · feature**
+
+`textDocument/inlayHint` returns labels shown inline between characters, such as parameter names and inferred types,
+with `inlayHint/resolve` for a tooltip or a command and `workspace/inlayHint/refresh` for a server that asks the
+client to ask again. Each binding needs inline adornments that take horizontal space without changing the document
+text, the caret and selection logic must step over them, and the requests run for the visible lines only. Additive.
+
+Done when the sample shows a server's parameter hints in each binding, the caret steps over a hint, and a refresh request
+re-queries the visible lines.
+
+### INTEL-50 - Code lens
+**P3 · feature**
+
+`textDocument/codeLens` returns commands shown above lines, such as reference counts and run links, with
+`codeLens/resolve` and `workspace/codeLens/refresh`. Each binding needs lines of adornment text between document lines
+that do not shift line numbers, and a click runs the lens's command through the command pipeline. Additive.
+
+Done when the sample shows a resolved lens above a line in each binding and a click runs its command.
+
+### INTEL-51 - Call and type hierarchy
+**P3 · feature**
+
+`textDocument/prepareCallHierarchy` with `callHierarchy/incomingCalls` and `callHierarchy/outgoingCalls`, and
+`textDocument/prepareTypeHierarchy` with `typeHierarchy/supertypes` and `typeHierarchy/subtypes`, answer a tree that
+expands one level per request. The tree view is the host's, so the package offers the contracts and a lazily expanding
+model a view binds to, and the sample shows a panel. Additive.
+
+Done when the sample expands the incoming calls of a method through a server that offers them, one level per request.
+
+### INTEL-52 - The remaining language features of LSP 3.17
+**P4 · feature · trigger-gated**
+
+`textDocument/documentColor` with `colorPresentation`, `textDocument/linkedEditingRange`, `textDocument/moniker`,
+`textDocument/inlineValue` with its refresh, and the `notebookDocument/*` synchronization have no host that asks for
+them. Each takes the additive form of the entries above. Add one when a host or an adopted server needs it.
 
 ## Nickelony.Toolkit.QuickPick and Nickelony.Toolkit.QuickPick.Files
 
