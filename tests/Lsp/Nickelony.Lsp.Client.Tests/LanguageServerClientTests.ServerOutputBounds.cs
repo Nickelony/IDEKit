@@ -17,34 +17,20 @@ public sealed partial class LanguageServerClientTests
 	public async Task ServerMessage_ForAFramePastTheBound_EndsTheSessionAndFailsTheRequestWithTheBoundNamed()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
-		using var serverFrameStream = new ScriptedServerFrameStream();
-		using var hostOutputStream = new RecordingStream();
 
-		await using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			options: FrameBoundedOptions(SmallMaxFrameBytes),
-			logger: logger.CreateLogger<LanguageServerClient>()
-		);
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(FrameBoundedOptions(SmallMaxFrameBytes), logger: logger.CreateLogger<LanguageServerClient>())
+			.ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: serverFrameStream,
-			serverInputStream: hostOutputStream,
-			startListening: true
-		);
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
+		LanguageServerClient client = scripted.Client;
+		ScriptedServerFrameStream serverFrameStream = scripted.Server.Responses;
 
 		var unavailable = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		client.ConnectionUnavailable += (_, _) => unavailable.TrySetResult(true);
 
 		Task<JsonElement> request = client.SendRequestAsync<JsonElement>("test/request", new { }, CancellationToken.None);
 
-		await WaitForRequestIdAsync(hostOutputStream).ConfigureAwait(false);
+		await AwaitWrittenRequestIdAsync(scripted.Server.Recording, "test/request").ConfigureAwait(false);
 
 		serverFrameStream.Push(
 			JsonRpcFrameTestHelpers.BuildNotification("$/hello", "{\"text\":\"" + new string('x', SmallMaxFrameBytes) + "\"}")
@@ -82,7 +68,7 @@ public sealed partial class LanguageServerClientTests
 		ScriptedStartupAttempt attempt = attempts[0];
 		int requestId = await WaitForRequestIdAsync(attempt.Recording).ConfigureAwait(false);
 
-		attempt.Responses.SetPayload(
+		attempt.Responses.Push(
 			JsonRpcFrameTestHelpers.BuildResultResponse(requestId, "{\"capabilities\":{},\"padding\":\"" + new string('p', 2 * SmallMaxFrameBytes) + "\"}")
 		);
 
@@ -97,31 +83,21 @@ public sealed partial class LanguageServerClientTests
 	public async Task ServerMessage_ForAFrameThatFitsTheBound_ReachesTheClient()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
-		using var serverFrameStream = new ScriptedServerFrameStream();
-		using var hostOutputStream = new RecordingStream();
 
 		string frame = JsonRpcFrameTestHelpers.BuildNotification("window/logMessage", "{\"type\":3,\"message\":\"frame-within-bound\"}");
 
-		await using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			options: FrameBoundedOptions(maxFrameBytes: System.Text.Encoding.UTF8.GetByteCount(frame)),
-			logger: logger.CreateLogger<LanguageServerClient>()
-		);
+		// The bound is the size of the notification, so the answer to the initialize request has to stay under it.
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(
+				FrameBoundedOptions(maxFrameBytes: System.Text.Encoding.UTF8.GetByteCount(frame)),
+				initializeResultJson: """{"capabilities":{"textDocumentSync":2}}""",
+				logger: logger.CreateLogger<LanguageServerClient>()
+			)
+			.ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: serverFrameStream,
-			serverInputStream: hostOutputStream,
-			startListening: true
-		);
+		LanguageServerClient client = scripted.Client;
 
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
-
-		serverFrameStream.Push(frame);
+		scripted.Server.Responses.Push(frame);
 
 		await TestPolling
 			.UntilAsync(
@@ -132,40 +108,28 @@ public sealed partial class LanguageServerClientTests
 			.ConfigureAwait(false);
 
 		Assert.IsTrue(client.IsReady);
-		Assert.IsFalse(session.JsonRpc!.Completion.IsCompleted);
+		Assert.IsFalse(scripted.Session.JsonRpc!.Completion.IsCompleted);
 	}
 
 	[TestMethod]
 	public async Task ServerMessage_WithNoFrameBound_ReadsAFrameOfAnySize()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
-		using var serverFrameStream = new ScriptedServerFrameStream();
-		using var hostOutputStream = new RecordingStream();
 
-		await using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			options: s_briefTeardownClientOptions with
-			{
-				ServerOutput = ServerOutputOptions.Default with { MaxFrameBytes = null, MaxLoggedTextCharacters = null },
-			},
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(
+				s_briefTeardownClientOptions with
+				{
+					ServerOutput = ServerOutputOptions.Default with { MaxFrameBytes = null, MaxLoggedTextCharacters = null },
+				},
 
-			logger: logger.CreateLogger<LanguageServerClient>()
-		);
+				logger: logger.CreateLogger<LanguageServerClient>()
+			)
+			.ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: serverFrameStream,
-			serverInputStream: hostOutputStream,
-			startListening: true
-		);
+		LanguageServerClient client = scripted.Client;
 
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
-
-		serverFrameStream.Push(
+		scripted.Server.Responses.Push(
 			JsonRpcFrameTestHelpers.BuildNotification(
 				"window/logMessage",
 				"{\"type\":3,\"message\":\"" + new string('y', 3 * SmallMaxFrameBytes) + "\"}"

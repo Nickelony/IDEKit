@@ -1,6 +1,5 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Microsoft.Extensions.Logging;
 using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Lsp.Client.Tests;
@@ -14,28 +13,16 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task SendNotificationAsync_WhenDidChangeConfigurationIsAlreadyCanceled_PreservesCachedSettingsSnapshot()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: new LanguageServerClientOptions { SettingsFactory = static () => CreateExampleSettings("4.0") }
-		);
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(options: new LanguageServerClientOptions { SettingsFactory = static () => CreateExampleSettings("4.0") })
+			.ConfigureAwait(false);
 
+		LanguageServerClient client = scripted.Client;
 		using var cancellationSource = new CancellationTokenSource();
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 11,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
 		cancellationSource.Cancel();
 
-		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(session));
+		ClientRpcTarget rpcTarget = CreateRpcTarget(client, scripted.Generation);
 
 		JsonElement?[] initialResponse = rpcTarget.WorkspaceConfiguration(
 			new WorkspaceConfigurationParams([new WorkspaceConfigurationItemPayload("Example.runtime")])
@@ -61,31 +48,18 @@ public sealed partial class LanguageServerClientTests
 
 		Assert.AreEqual("4.0", JsonSerializer.SerializeToElement(responseAfterFailure[0]).GetProperty("version").GetString());
 		Assert.IsTrue(client.IsReady);
-		Assert.AreEqual(11L, client.ConnectionGeneration);
+		Assert.AreEqual(scripted.Generation, client.ConnectionGeneration);
 	}
 
 	[TestMethod]
 	public async Task SendNotificationAsync_WhenDidChangeConfigurationPayloadHasNoSettings_WritesThePayloadUnchanged()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: new LanguageServerClientOptions { SettingsFactory = static () => CreateExampleSettings("4.0") }
-		);
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(options: new LanguageServerClientOptions { SettingsFactory = static () => CreateExampleSettings("4.0") })
+			.ConfigureAwait(false);
 
-		using var recordingStream = new RecordingStream();
-
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: recordingStream
-		);
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
+		LanguageServerClient client = scripted.Client;
+		RecordingStream recordingStream = scripted.Server.Recording;
 
 		// A payload that is neither a DidChangeConfigurationParams nor carries a settings member cannot be
 		// normalized, so the fallback must forward the host's object untouched instead of wrapping or dropping it.
@@ -94,17 +68,15 @@ public sealed partial class LanguageServerClientTests
 			.ConfigureAwait(false);
 
 		// StreamJsonRpc completes the notification task once local dispatch is handed off, before the connection has
-		// necessarily flushed the bytes, so the write is polled for instead of read synchronously.
-		await TestPolling
-			.UntilAsync(
-				() => recordingStream.GetWrittenText().Contains("workspace/didChangeConfiguration", StringComparison.Ordinal),
-				TestPolling.DefaultTimeout,
-				"The fallback notification should reach the connection unchanged."
-			)
-			.ConfigureAwait(false);
+		// necessarily flushed the bytes, so the write is polled for instead of read synchronously. The handshake wrote its own
+		// configuration push, so the poll waits for the member that only the fallback carries.
+		await WaitForWrittenTextAsync(recordingStream, "UnrelatedMember").ConfigureAwait(false);
 
 		List<(string? Method, string BodyJson)> messages = JsonRpcFrameTestHelpers.ExtractWrittenMessages(recordingStream.GetWrittenText());
-		(string? Method, string BodyJson) message = messages.Single(message => message.Method == "workspace/didChangeConfiguration");
+
+		(string? Method, string BodyJson) message = messages.Single(message =>
+			message.Method == "workspace/didChangeConfiguration" && message.BodyJson.Contains("UnrelatedMember", StringComparison.Ordinal)
+		);
 
 		using var document = JsonDocument.Parse(message.BodyJson);
 
@@ -116,76 +88,14 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void WorkspaceConfiguration_WhenTheSettingsFactoryThrows_ReturnsNullValuesAndLogsWarning()
-	{
-		using var logger = new RecordingLogger(LogLevel.Warning);
-
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			options: new LanguageServerClientOptions { SettingsFactory = static () => throw new InvalidOperationException("settings failure") },
-			logger: logger.CreateLogger<LanguageServerClient>()
-		);
-
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, session);
-		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(session));
-
-		JsonElement?[] response = rpcTarget.WorkspaceConfiguration(
-			new WorkspaceConfigurationParams([
-				new WorkspaceConfigurationItemPayload("Example"),
-				new WorkspaceConfigurationItemPayload("Example.runtime"),
-			])
-		);
-
-		Assert.HasCount(2, response);
-		Assert.IsNull(response[0]);
-		Assert.IsNull(response[1]);
-
-		Assert.Contains(
-			log =>
-				log.StartsWith("Warn|", StringComparison.Ordinal)
-				&& log.Contains("workspace/configuration", StringComparison.OrdinalIgnoreCase)
-				&& log.Contains("returning null values", StringComparison.OrdinalIgnoreCase),
-
-			logger.Logs,
-			string.Join(Environment.NewLine, logger.Logs)
-		);
-	}
-
-	[TestMethod]
 	public async Task SendNotificationAsync_WithTypedPascalCaseSettings_PushesAndServesTheSameCasing()
 	{
-		using var serverInputStream = new RecordingStream();
-		using var serverOutputStream = new DeferredPersistentJsonRpcResponseStream();
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
-		await using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_briefTeardownClientOptions
-		);
+		LanguageServerClient client = scripted.Client;
+		RecordingStream serverInputStream = scripted.Server.Recording;
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream,
-			serverInputStream,
-			startListening: true
-		);
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
-
-		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(session));
+		ClientRpcTarget rpcTarget = CreateRpcTarget(client, scripted.Generation);
 
 		await client
 			.SendNotificationAsync(
@@ -224,25 +134,11 @@ public sealed partial class LanguageServerClientTests
 
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
-	public void WorkspaceFolders_ReturnsDriveRootPathWhenWorkspaceRootIsDriveRoot()
+	public async Task WorkspaceFolders_ReturnsDriveRootPathWhenWorkspaceRootIsDriveRoot()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [@"C:\"],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync(workspaceRootDirectoryPaths: [@"C:\"]).ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, session);
-		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(session));
+		ClientRpcTarget rpcTarget = CreateRpcTarget(scripted.Client, scripted.Generation);
 
 		WorkspaceFolder[] workspaceFolders = rpcTarget.WorkspaceFolders();
 
@@ -254,34 +150,17 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void WorkspaceConfiguration_StaleConnectionGeneration_ReturnsNullValues()
+	public async Task WorkspaceConfiguration_StaleConnectionGeneration_ReturnsNullValues()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: new LanguageServerClientOptions { SettingsFactory = static () => CreateExampleSettings("5.4") }
-		);
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(options: new LanguageServerClientOptions { SettingsFactory = static () => CreateExampleSettings("5.4") })
+			.ConfigureAwait(false);
 
-		ConnectionSession staleSession = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
+		long staleGeneration = scripted.Generation;
 
-		ConnectionSession activeSession = CreateConnectionSession(
-			client,
-			generation: 2,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
+		await scripted.RestartAsync().ConfigureAwait(false);
 
-		SetActiveSession(client, activeSession);
-
-		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(staleSession));
+		ClientRpcTarget rpcTarget = CreateRpcTarget(scripted.Client, staleGeneration);
 
 		JsonElement?[] response = rpcTarget.WorkspaceConfiguration(
 			new WorkspaceConfigurationParams([
@@ -296,59 +175,28 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void WorkspaceFolders_StaleConnectionGeneration_ReturnsEmptyArray()
+	public async Task WorkspaceFolders_StaleConnectionGeneration_ReturnsEmptyArray()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
-		ConnectionSession staleSession = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
+		long staleGeneration = scripted.Generation;
 
-		ConnectionSession activeSession = CreateConnectionSession(
-			client,
-			generation: 2,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
+		await scripted.RestartAsync().ConfigureAwait(false);
 
-		SetActiveSession(client, activeSession);
-
-		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(staleSession));
+		ClientRpcTarget rpcTarget = CreateRpcTarget(scripted.Client, staleGeneration);
 		WorkspaceFolder[] workspaceFolders = rpcTarget.WorkspaceFolders();
 
 		Assert.IsEmpty(workspaceFolders);
 	}
 
 	[TestMethod]
-	public void WorkspaceFolders_MultipleRoots_ReturnsEveryAdvertisedFolder()
+	public async Task WorkspaceFolders_MultipleRoots_ReturnsEveryAdvertisedFolder()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root, TestPaths.SecondaryRoot],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(workspaceRootDirectoryPaths: [TestPaths.Root, TestPaths.SecondaryRoot])
+			.ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, session);
-		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(session));
+		ClientRpcTarget rpcTarget = CreateRpcTarget(scripted.Client, scripted.Generation);
 
 		WorkspaceFolder[] workspaceFolders = rpcTarget.WorkspaceFolders();
 
@@ -455,7 +303,7 @@ public sealed partial class LanguageServerClientTests
 		ScriptedStartupAttempt attempt = attempts[0];
 		int requestId = await WaitForRequestIdAsync(attempt.Recording).ConfigureAwait(false);
 
-		attempt.Responses.SetPayload(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, ReadyCapabilitiesJson));
+		attempt.Responses.Push(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, ReadyCapabilitiesJson));
 
 		// The settings push is part of the handshake, so a provider that violates its non-null contract must fail
 		// the startup attempt with the contract exception instead of publishing readiness with a null payload.

@@ -6,39 +6,23 @@ namespace Nickelony.Lsp.Client.Tests;
 public sealed partial class LanguageServerClientTests
 {
 	/// <summary>
-	/// Starts a client whose JSON-RPC reads frames the test pushes and whose writes the test inspects, with the given hooks in its options.
+	/// Starts a client whose server the test scripts: the test pushes the frames the JSON-RPC connection reads and inspects the frames it writes,
+	/// and the client has the given hooks.
 	/// </summary>
-	private static (LanguageServerClient Client, ScriptedServerFrameStream Server, RecordingStream Output, RecordingLogger Logger) StartHookedClient(
-		LanguageServerClientHooks hooks
-	)
+	private static async Task<(
+		LanguageServerClient Client,
+		ScriptedServerFrameStream Server,
+		RecordingStream Output,
+		RecordingLogger Logger
+	)> StartHookedClientAsync(LanguageServerClientHooks hooks)
 	{
 		var logger = new RecordingLogger(LogLevel.Debug);
-		var serverFrameStream = new ScriptedServerFrameStream();
-		var hostOutputStream = new RecordingStream();
 
-		var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks,
-			options: s_briefTeardownClientOptions,
-			logger: logger.CreateLogger<LanguageServerClient>()
-		);
+		ScriptedClient scripted = await ScriptedClient
+			.StartAsync(s_briefTeardownClientOptions, logger: logger.CreateLogger<LanguageServerClient>(), hooks: hooks)
+			.ConfigureAwait(false);
 
-		StartServerMessageDispatcher(client);
-
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 8,
-			process: null,
-			serverOutputStream: serverFrameStream,
-			serverInputStream: hostOutputStream,
-			startListening: true
-		);
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
-
-		return (client, serverFrameStream, hostOutputStream, logger);
+		return (scripted.Client, scripted.Server.Responses, scripted.Server.Recording, logger);
 	}
 
 	private static async Task<JsonElement> AwaitResponseAsync(RecordingStream hostOutputStream, int id)
@@ -88,7 +72,7 @@ public sealed partial class LanguageServerClientTests
 	{
 		var received = new TaskCompletionSource<WindowMessageParams>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) = StartHookedClient(
+		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) = await StartHookedClientAsync(
 			new LanguageServerClientHooks { ShowMessage = message => received.TrySetResult(message) }
 		);
 
@@ -120,7 +104,7 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task ServerMessageHook_ShowMessageRequest_AnswersTheRequestWithTheChosenAction()
 	{
-		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) = StartHookedClient(
+		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) = await StartHookedClientAsync(
 			new LanguageServerClientHooks
 			{
 				ShowMessageRequest = (parameters, _) => Task.FromResult<MessageActionItemPayload?>(parameters.Actions![1]),
@@ -155,7 +139,7 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task ServerMessageHook_ShowMessageRequestWithoutAHook_AnswersNullInsteadOfAnError()
 	{
-		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) = StartHookedClient(
+		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) = await StartHookedClientAsync(
 			new LanguageServerClientHooks()
 		);
 
@@ -190,7 +174,7 @@ public sealed partial class LanguageServerClientTests
 		var reports = new List<ProgressParams>();
 		var ended = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) = StartHookedClient(
+		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) = await StartHookedClientAsync(
 			new LanguageServerClientHooks
 			{
 				Progress = progress =>
@@ -249,7 +233,7 @@ public sealed partial class LanguageServerClientTests
 	{
 		ApplyWorkspaceEditParams? received = null;
 
-		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) = StartHookedClient(
+		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) = await StartHookedClientAsync(
 			new LanguageServerClientHooks
 			{
 				ApplyWorkspaceEdit = (parameters, _) =>
@@ -302,7 +286,7 @@ public sealed partial class LanguageServerClientTests
 	{
 		var applied = new TaskCompletionSource<ApplyWorkspaceEditParams>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) = StartHookedClient(
+		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) = await StartHookedClientAsync(
 			new LanguageServerClientHooks
 			{
 				ApplyWorkspaceEdit = (parameters, _) =>
@@ -363,7 +347,7 @@ public sealed partial class LanguageServerClientTests
 
 		bool firstOnPoolThread = false;
 
-		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) = StartHookedClient(
+		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) = await StartHookedClientAsync(
 			new LanguageServerClientHooks
 			{
 				ShowMessage = message =>
@@ -434,7 +418,7 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task ServerMessageHook_ApplyWorkspaceEditWithoutAHook_AnswersThatNothingWasApplied()
 	{
-		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) = StartHookedClient(
+		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) = await StartHookedClientAsync(
 			new LanguageServerClientHooks()
 		);
 

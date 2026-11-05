@@ -19,10 +19,21 @@ internal static class LanguageServerFeatureProviderTestExtensions
 	/// <remarks>
 	/// A task that the test itself holds open, such as a request parked on a gate, keeps the count above zero, so release it first.
 	/// </remarks>
-	internal static Task WaitForBackgroundTasksAsync(this LanguageServerFeatureProvider provider)
+	internal static Task WaitForBackgroundTasksAsync(this LanguageServerFeatureProvider provider) =>
+		provider.Composition.Context.WaitForBackgroundTasksAsync();
+
+	/// <summary>
+	/// Waits until every background task the context observes has finished, for a test that drives a collaborator without a provider.
+	/// </summary>
+	/// <param name="context">The context the collaborator under test observes its background tasks with.</param>
+	/// <returns>A task that completes once no observed background task is pending.</returns>
+	/// <remarks>
+	/// A task that the test itself holds open, such as a request parked on a gate, keeps the count above zero, so release it first.
+	/// </remarks>
+	internal static Task WaitForBackgroundTasksAsync(this ProviderContext context)
 	{
 		return TestPolling.UntilAsync(
-			() => provider.Composition.Context.PendingBackgroundTaskCount == 0,
+			() => context.PendingBackgroundTaskCount == 0,
 			TestPolling.DefaultTimeout,
 			"The background tasks of the provider did not settle."
 		);

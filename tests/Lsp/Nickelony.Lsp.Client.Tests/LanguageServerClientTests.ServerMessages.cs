@@ -6,28 +6,13 @@ namespace Nickelony.Lsp.Client.Tests;
 public sealed partial class LanguageServerClientTests
 {
 	[TestMethod]
-	public void RegisterCapability_IgnoresDynamicRegistrationAndLogsWarning()
+	public async Task RegisterCapability_IgnoresDynamicRegistrationAndLogsWarning()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			options: s_defaultClientOptions,
-			logger: logger.CreateLogger<LanguageServerClient>()
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, session);
-
-		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(session));
+		ClientRpcTarget rpcTarget = CreateRpcTarget(scripted.Client, scripted.Generation);
 
 		object? result = rpcTarget.RegisterCapability(
 			new CapabilityRegistrationParams([new CapabilityRegistrationPayload("1", "textDocument/rename")])
@@ -39,7 +24,7 @@ public sealed partial class LanguageServerClientTests
 			log =>
 				log.StartsWith("Warn|", StringComparison.Ordinal)
 				&& log.Contains("client/registerCapability", StringComparison.Ordinal)
-				&& log.Contains("generation 1", StringComparison.OrdinalIgnoreCase)
+				&& log.Contains($"generation {scripted.Generation}", StringComparison.OrdinalIgnoreCase)
 				&& log.Contains("dynamicRegistration = false", StringComparison.Ordinal)
 				&& log.Contains("textDocument/rename", StringComparison.Ordinal),
 
@@ -49,28 +34,13 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void UnregisterCapability_IgnoresDynamicUnregistrationAndLogsWarning()
+	public async Task UnregisterCapability_IgnoresDynamicUnregistrationAndLogsWarning()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			options: s_defaultClientOptions,
-			logger: logger.CreateLogger<LanguageServerClient>()
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 2,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, session);
-
-		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(session));
+		ClientRpcTarget rpcTarget = CreateRpcTarget(scripted.Client, scripted.Generation);
 
 		object? result = rpcTarget.UnregisterCapability(
 			new CapabilityUnregistrationParams([new CapabilityUnregistrationPayload("1", "textDocument/rename")])
@@ -82,7 +52,7 @@ public sealed partial class LanguageServerClientTests
 			log =>
 				log.StartsWith("Warn|", StringComparison.Ordinal)
 				&& log.Contains("client/unregisterCapability", StringComparison.Ordinal)
-				&& log.Contains("generation 2", StringComparison.OrdinalIgnoreCase)
+				&& log.Contains($"generation {scripted.Generation}", StringComparison.OrdinalIgnoreCase)
 				&& log.Contains("dynamicRegistration = false", StringComparison.Ordinal)
 				&& log.Contains("textDocument/rename", StringComparison.Ordinal),
 
@@ -92,36 +62,17 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void RegisterCapability_StaleConnectionGeneration_LogsDebugWithoutWarning()
+	public async Task RegisterCapability_StaleConnectionGeneration_LogsDebugWithoutWarning()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			options: s_defaultClientOptions,
-			logger: logger.CreateLogger<LanguageServerClient>()
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
 
-		ConnectionSession oldSession = CreateConnectionSession(
-			client,
-			generation: 3,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
+		long staleGeneration = scripted.Generation;
 
-		ConnectionSession newSession = CreateConnectionSession(
-			client,
-			generation: 4,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
+		await scripted.RestartAsync().ConfigureAwait(false);
 
-		SetActiveSession(client, newSession);
-
-		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(oldSession));
+		ClientRpcTarget rpcTarget = CreateRpcTarget(scripted.Client, staleGeneration);
 
 		object? result = rpcTarget.RegisterCapability(
 			new CapabilityRegistrationParams([new CapabilityRegistrationPayload("1", "textDocument/rename")])
@@ -133,7 +84,7 @@ public sealed partial class LanguageServerClientTests
 			log =>
 				log.StartsWith("Debug|", StringComparison.Ordinal)
 				&& log.Contains("client/registerCapability", StringComparison.Ordinal)
-				&& log.Contains("generation 3", StringComparison.OrdinalIgnoreCase)
+				&& log.Contains($"generation {staleGeneration}", StringComparison.OrdinalIgnoreCase)
 				&& log.Contains("stale", StringComparison.OrdinalIgnoreCase),
 
 			logger.Logs,
@@ -148,32 +99,19 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void RegisterCapability_WhenConnectionGenerationIsUnhealthy_LogsDebugWithoutWarning()
+	public async Task RegisterCapability_WhenConnectionGenerationIsUnhealthy_LogsDebugWithoutWarning()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			options: s_defaultClientOptions,
-			logger: logger.CreateLogger<LanguageServerClient>()
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 21,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, session);
+		LanguageServerClient client = scripted.Client;
 
 		// The unhealthy transition keeps the generation number but stops accepting server messages, so the
 		// generation must read as stale rather than as a live one.
 		client.TryMarkConnectionUnhealthy(client.ConnectionGeneration);
 
-		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(session));
+		ClientRpcTarget rpcTarget = CreateRpcTarget(client, scripted.Generation);
 
 		object? result = rpcTarget.RegisterCapability(
 			new CapabilityRegistrationParams([new CapabilityRegistrationPayload("1", "textDocument/rename")])
@@ -185,7 +123,7 @@ public sealed partial class LanguageServerClientTests
 			log =>
 				log.StartsWith("Debug|", StringComparison.Ordinal)
 				&& log.Contains("client/registerCapability", StringComparison.Ordinal)
-				&& log.Contains("generation 21", StringComparison.OrdinalIgnoreCase),
+				&& log.Contains($"generation {scripted.Generation}", StringComparison.OrdinalIgnoreCase),
 
 			logger.Logs,
 			string.Join(Environment.NewLine, logger.Logs)
@@ -199,29 +137,13 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void CreateWorkDoneProgress_LogsIgnoredServerMessageAtDebugLevel()
+	public async Task CreateWorkDoneProgress_LogsIgnoredServerMessageAtDebugLevel()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			options: s_defaultClientOptions,
-			logger: logger.CreateLogger<LanguageServerClient>()
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 6,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
-
-		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(session));
+		ClientRpcTarget rpcTarget = CreateRpcTarget(scripted.Client, scripted.Generation);
 		object? result = rpcTarget.CreateWorkDoneProgress(JsonSerializer.SerializeToElement(new { token = "task-1" }));
 
 		Assert.IsNull(result);
@@ -234,29 +156,13 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void TelemetryEvent_LogsIgnoredServerMessageAtDebugLevel()
+	public async Task TelemetryEvent_LogsIgnoredServerMessageAtDebugLevel()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			options: s_defaultClientOptions,
-			logger: logger.CreateLogger<LanguageServerClient>()
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 7,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
-
-		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(session));
+		ClientRpcTarget rpcTarget = CreateRpcTarget(scripted.Client, scripted.Generation);
 
 		rpcTarget.TelemetryEvent(JsonSerializer.SerializeToElement(new { eventName = "startup" }));
 
@@ -268,29 +174,13 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void Progress_LogsIgnoredServerMessageAtDebugLevel()
+	public async Task Progress_LogsIgnoredServerMessageAtDebugLevel()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			options: s_defaultClientOptions,
-			logger: logger.CreateLogger<LanguageServerClient>()
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 8,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
-
-		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(session));
+		ClientRpcTarget rpcTarget = CreateRpcTarget(scripted.Client, scripted.Generation);
 
 		rpcTarget.Progress(JsonSerializer.SerializeToElement(new { token = "task-1", value = new { kind = "report", message = "working" } }));
 
@@ -302,29 +192,13 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void Hello_LogsIgnoredUnsupportedServerMessageAtDebugLevel()
+	public async Task Hello_LogsIgnoredUnsupportedServerMessageAtDebugLevel()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			options: s_defaultClientOptions,
-			logger: logger.CreateLogger<LanguageServerClient>()
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 20,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
-
-		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(session));
+		ClientRpcTarget rpcTarget = CreateRpcTarget(scripted.Client, scripted.Generation);
 
 		rpcTarget.Hello(JsonSerializer.SerializeToElement(new { text = "hello" }));
 
@@ -348,29 +222,13 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void LogMessage_WritesTheServerMessageAtItsSeverityLevel()
+	public async Task LogMessage_WritesTheServerMessageAtItsSeverityLevel()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			options: s_defaultClientOptions,
-			logger: logger.CreateLogger<LanguageServerClient>()
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 9,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
-
-		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(session));
+		ClientRpcTarget rpcTarget = CreateRpcTarget(scripted.Client, scripted.Generation);
 
 		rpcTarget.LogMessage(new WindowMessageParams(MessageType.Error, "server exploded"));
 
@@ -386,29 +244,13 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void ShowMessage_WithMissingSeverity_LogsAtDebugLevel()
+	public async Task ShowMessage_WithMissingSeverity_LogsAtDebugLevel()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			options: s_defaultClientOptions,
-			logger: logger.CreateLogger<LanguageServerClient>()
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 10,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
-
-		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(session));
+		ClientRpcTarget rpcTarget = CreateRpcTarget(scripted.Client, scripted.Generation);
 
 		rpcTarget.ShowMessage(new WindowMessageParams(Type: null, Message: "hello from the server"));
 
@@ -424,65 +266,33 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void RegisterCapability_WithNoRegistrations_ReturnsNullWithoutLogging()
+	public async Task RegisterCapability_WithNoRegistrations_ReturnsNullWithoutLogging()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			options: s_defaultClientOptions,
-			logger: logger.CreateLogger<LanguageServerClient>()
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 11,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
+		ClientRpcTarget rpcTarget = CreateRpcTarget(scripted.Client, scripted.Generation);
 
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
-
-		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(session));
+		// The start logged its own progress, so the call is judged by what it adds.
+		IReadOnlyList<string> logsBeforeTheCall = logger.Logs;
 
 		Assert.IsNull(rpcTarget.RegisterCapability(new CapabilityRegistrationParams([])));
-		Assert.IsEmpty(logger.Logs, string.Join(Environment.NewLine, logger.Logs));
+		Assert.AreSequenceEqual(logsBeforeTheCall, logger.Logs);
 	}
 
 	[TestMethod]
-	public void UnregisterCapability_StaleConnectionGeneration_LogsDebugWithoutWarning()
+	public async Task UnregisterCapability_StaleConnectionGeneration_LogsDebugWithoutWarning()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			options: s_defaultClientOptions,
-			logger: logger.CreateLogger<LanguageServerClient>()
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
 
-		ConnectionSession oldSession = CreateConnectionSession(
-			client,
-			generation: 12,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
+		long staleGeneration = scripted.Generation;
 
-		ConnectionSession newSession = CreateConnectionSession(
-			client,
-			generation: 13,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
+		await scripted.RestartAsync().ConfigureAwait(false);
 
-		SetActiveSession(client, newSession);
-
-		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(oldSession));
+		ClientRpcTarget rpcTarget = CreateRpcTarget(scripted.Client, staleGeneration);
 
 		object? result = rpcTarget.UnregisterCapability(
 			new CapabilityUnregistrationParams([new CapabilityUnregistrationPayload("1", "textDocument/rename")])

@@ -104,7 +104,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 		);
 
 		// The unchanged report applied nothing and raised nothing, so the cached diagnostics remain.
-		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		Assert.AreEqual(1, updateCount);
 		Assert.HasCount(2, provider.GetDiagnostics(s_filePath));
@@ -203,7 +203,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
 
 		// The push-only default: the capability is not negotiated, so no pull is ever issued.
-		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		Assert.AreEqual(0, client.GetSentMethodCount(DocumentDiagnosticMethod));
 		Assert.IsEmpty(provider.GetDiagnostics(s_filePath));
@@ -229,7 +229,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 		provider.OpenDocument(s_filePath, Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DocumentDiagnosticMethod, 1, s_waitTimeout));
 
-		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		Assert.AreEqual(0, updateCount);
 		Assert.IsEmpty(provider.GetDiagnostics(s_filePath));
@@ -410,7 +410,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 
 		// A renamed record the server never held sends no open, so a pull for its renamed path would ask the server about a
 		// document it does not know.
-		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		string[] renamedUris = [.. renamedPaths.Select(static path => new Uri(path).AbsoluteUri)];
 

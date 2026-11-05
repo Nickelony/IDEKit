@@ -241,8 +241,8 @@ public sealed partial class DocumentOperationSchedulerTests
 			cancellationToken: CancellationToken.None
 		);
 
-		// No path overlaps, so only the lane every exclusive operation shares can hold the second operation back; an absence has
-		// no completion signal, so the bounded window proves it.
+		// No path overlaps, so only the lane every exclusive operation shares can hold the second operation back. The scheduler raises no
+		// signal for a queued operation that keeps waiting, so only the window can show that it did not start.
 		Task completedTask = await Task.WhenAny(secondTask, Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken))
 			.ConfigureAwait(false);
 

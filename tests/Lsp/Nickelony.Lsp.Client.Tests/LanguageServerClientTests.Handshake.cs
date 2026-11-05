@@ -8,42 +8,15 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task Handshake_WithScriptedResponses_PublishesCapabilitiesAndPushesSettingsInOrder()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(
+				options: new LanguageServerClientOptions
+				{
+					SettingsFactory = static () => CreateExampleSettings("4.0"),
+					ShutdownRequestTimeout = s_briefShutdownRequestTimeout,
+				},
 
-			options: new LanguageServerClientOptions
-			{
-				SettingsFactory = static () => CreateExampleSettings("4.0"),
-				ShutdownRequestTimeout = s_briefShutdownRequestTimeout,
-			}
-		);
-
-		using var recordingStream = new RecordingStream();
-		using var responseStream = new DeferredPersistentJsonRpcResponseStream();
-
-		// The helper's first stream is the stream the client reads from; the second stream is the one it writes to.
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 12,
-			process: null,
-			serverOutputStream: responseStream,
-			serverInputStream: recordingStream,
-			startListening: true
-		);
-
-		SetActiveSession(client, session);
-
-		Task<bool> handshakeTask = client.Composition.Handshake.RunAsync(session, CancellationToken.None, CancellationToken.None);
-
-		int requestId = await WaitForRequestIdAsync(recordingStream).ConfigureAwait(false);
-
-		responseStream.SetPayload(
-			JsonRpcFrameTestHelpers.BuildResultResponse(
-				requestId,
-
-				"""
+				initializeResultJson: """
 				{
 				  "capabilities": {
 				    "textDocumentSync": 2,
@@ -59,9 +32,10 @@ public sealed partial class LanguageServerClientTests
 				}
 				"""
 			)
-		);
+			.ConfigureAwait(false);
 
-		Assert.IsTrue(await handshakeTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false));
+		LanguageServerClient client = scripted.Client;
+		RecordingStream recordingStream = scripted.Server.Recording;
 
 		Assert.IsTrue(client.IsReady);
 		Assert.AreEqual(TextDocumentSyncKind.Incremental, client.NegotiatedCapabilities.TextDocumentSyncKind);
@@ -110,51 +84,25 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task Handshake_WithPascalCaseSettingsKeys_PushesTheKeysAsSpelled()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(
+				options: new LanguageServerClientOptions
+				{
+					SettingsFactory = static () =>
+						new JsonObject { ["Example"] = new JsonObject { ["Runtime"] = new JsonObject { ["Version"] = "4.0" } } },
 
-			options: new LanguageServerClientOptions
-			{
-				SettingsFactory = static () =>
-					new JsonObject { ["Example"] = new JsonObject { ["Runtime"] = new JsonObject { ["Version"] = "4.0" } } },
+					ShutdownRequestTimeout = s_briefShutdownRequestTimeout,
+				},
 
-				ShutdownRequestTimeout = s_briefShutdownRequestTimeout,
-			}
-		);
-
-		using var recordingStream = new RecordingStream();
-		using var responseStream = new DeferredPersistentJsonRpcResponseStream();
-
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 12,
-			process: null,
-			serverOutputStream: responseStream,
-			serverInputStream: recordingStream,
-			startListening: true
-		);
-
-		SetActiveSession(client, session);
-
-		Task<bool> handshakeTask = client.Composition.Handshake.RunAsync(session, CancellationToken.None, CancellationToken.None);
-
-		int requestId = await WaitForRequestIdAsync(recordingStream).ConfigureAwait(false);
-
-		responseStream.SetPayload(
-			JsonRpcFrameTestHelpers.BuildResultResponse(
-				requestId,
-
-				"""
+				initializeResultJson: """
 				{
 				  "capabilities": { "textDocumentSync": 2 }
 				}
 				"""
 			)
-		);
+			.ConfigureAwait(false);
 
-		Assert.IsTrue(await handshakeTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false));
+		RecordingStream recordingStream = scripted.Server.Recording;
 
 		await TestPolling
 			.UntilAsync(
@@ -180,38 +128,28 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task Handshake_WhenInitializeResultIsNull_FailsWithTheMissingCapabilitiesDiagnostic()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
+		List<ScriptedStartupAttempt> attempts = [];
 
-			options: LanguageServerClientOptions.Default with
-			{
-				ShutdownRequestTimeout = s_briefShutdownRequestTimeout,
-			}
+		await using LanguageServerClient client = CreateScriptedStartupClient(
+			attempts,
+			LanguageServerClientOptions.Default with { ShutdownRequestTimeout = s_briefShutdownRequestTimeout }
 		);
 
-		using var recordingStream = new RecordingStream();
-		using var responseStream = new DeferredPersistentJsonRpcResponseStream();
+		Task<LanguageServerStartupResult> startTask = client.EnsureStartedAsync(CancellationToken.None);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 12,
-			process: null,
-			serverOutputStream: responseStream,
-			serverInputStream: recordingStream,
-			startListening: true
-		);
+		await TestPolling
+			.UntilAsync(() => attempts.Count > 0, TestPolling.DefaultTimeout, "Timed out waiting for the scripted startup attempt to begin.")
+			.ConfigureAwait(false);
 
-		SetActiveSession(client, session);
+		ScriptedStartupAttempt attempt = attempts[0];
+		int requestId = await WaitForRequestIdAsync(attempt.Recording).ConfigureAwait(false);
+		attempt.Responses.Push(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, "null"));
 
-		Task<bool> handshakeTask = client.Composition.Handshake.RunAsync(session, CancellationToken.None, CancellationToken.None);
+		LanguageServerStartupResult result = await startTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
 
-		int requestId = await WaitForRequestIdAsync(recordingStream).ConfigureAwait(false);
-		responseStream.SetPayload(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, "null"));
-
-		NotSupportedException exception = await Assert.ThrowsExactlyAsync<NotSupportedException>(() => handshakeTask).ConfigureAwait(false);
-
-		Assert.IsTrue(exception.Message.Contains("server capabilities", StringComparison.OrdinalIgnoreCase));
+		Assert.IsFalse(result.Succeeded);
+		Assert.IsInstanceOfType<NotSupportedException>(result.Failure);
+		Assert.IsNotNull(result.Failure);
+		Assert.IsTrue(result.Failure.Message.Contains("server capabilities", StringComparison.OrdinalIgnoreCase));
 	}
 }

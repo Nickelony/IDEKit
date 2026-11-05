@@ -293,8 +293,8 @@ public sealed class LanguageServerFeatureProviderDocumentRenameTests
 		provider.Dispose();
 		client.ReleaseOpenNotification();
 
-		// Negative check: no observable signal exists for "no callback arrived", so the bounded window is deliberate.
-		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
+		// The released open is the last observed background task, so no callback can arrive once the provider has settled.
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		Assert.AreEqual(0, renamedDiagnosticsUpdatedCount);
 	}

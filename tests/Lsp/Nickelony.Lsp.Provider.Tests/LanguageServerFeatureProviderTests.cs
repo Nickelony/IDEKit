@@ -552,8 +552,7 @@ public sealed class LanguageServerFeatureProviderTests
 			new PublishDiagnosticsParams(new Uri(s_filePath).AbsoluteUri, null, [CreateDiagnosticPayload(Protocol.DiagnosticSeverity.Warning, "one")])
 		);
 
-		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
-
+		// The provider handles a published payload on the thread that raised the event, so the raise has returned with nothing delivered.
 		Assert.AreEqual(0, updateCount);
 		Assert.IsEmpty(provider.GetDiagnostics(s_filePath));
 	}
@@ -573,8 +572,7 @@ public sealed class LanguageServerFeatureProviderTests
 
 		client.PublishDiagnostics(new PublishDiagnosticsParams("untitled:Untitled-1", null, []));
 
-		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
-
+		// The provider handles a published payload on the thread that raised the event, so the raise has returned with nothing delivered.
 		Assert.AreEqual(0, updateCount);
 	}
 
@@ -866,7 +864,7 @@ public sealed class LanguageServerFeatureProviderTests
 		Assert.IsTrue(await TestPolling.ForConditionAsync(() => observedCount >= 1, s_waitTimeout));
 
 		// A throwing first handler must not make the framework raise the event twice for the benign one.
-		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 		Assert.AreEqual(1, observedCount);
 	}
 
@@ -910,7 +908,7 @@ public sealed class LanguageServerFeatureProviderTests
 		provider.OpenDocument(s_filePath, Content);
 		provider.CloseDocument(s_filePath);
 
-		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		Assert.IsEmpty(client.GetSentMethodNames());
 		Assert.IsEmpty(provider.GetDiagnostics(s_filePath));

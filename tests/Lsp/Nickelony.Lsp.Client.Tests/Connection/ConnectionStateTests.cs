@@ -257,6 +257,18 @@ public sealed class ConnectionStateTests
 	}
 
 	[TestMethod]
+	public void GetRequiredReadySession_WhenActiveSessionGenerationDoesNotMatchPublishedReadyGeneration_ThrowsConnectionUnavailableException()
+	{
+		ConnectionState state = NewState();
+
+		state.SetActiveSession(NewSession(generation: 1));
+		state.MarkCapabilityReadyForGeneration(1);
+		state.SetActiveSession(NewSession(generation: 2));
+
+		Assert.ThrowsExactly<LanguageServerConnectionUnavailableException>(state.GetRequiredReadySession);
+	}
+
+	[TestMethod]
 	public void CanAcceptRequestResultForSession_OnlyForTheReadyActiveSession()
 	{
 		ConnectionState state = NewState();

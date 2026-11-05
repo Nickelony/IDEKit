@@ -26,6 +26,9 @@ internal sealed class RecordingStream : Stream
 		}
 	}
 
+	/// <summary>The callback invoked, outside the stream's lock, after each write has been recorded, or <see langword="null"/> for none.</summary>
+	public Action? Written { get; set; }
+
 	public byte[] GetWrittenBytes()
 	{
 		lock (_syncRoot)
@@ -54,21 +57,25 @@ internal sealed class RecordingStream : Stream
 	{
 		lock (_syncRoot)
 			_innerStream.Write(buffer, offset, count);
+
+		Written?.Invoke();
 	}
 
 	public override void Write(ReadOnlySpan<byte> buffer)
 	{
 		lock (_syncRoot)
 			_innerStream.Write(buffer);
+
+		Written?.Invoke();
 	}
 
 	public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
 	{
 		lock (_syncRoot)
-		{
 			_innerStream.Write(buffer.Span);
-			return ValueTask.CompletedTask;
-		}
+
+		Written?.Invoke();
+		return ValueTask.CompletedTask;
 	}
 
 	protected override void Dispose(bool disposing)

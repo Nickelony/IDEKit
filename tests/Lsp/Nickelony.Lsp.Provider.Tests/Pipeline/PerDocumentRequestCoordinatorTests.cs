@@ -384,6 +384,8 @@ public sealed class PerDocumentRequestCoordinatorTests
 			.UntilAsync(() => Volatile.Read(ref started) == 2, TestPolling.DefaultTimeout, "The bound must admit two requests.")
 			.ConfigureAwait(false);
 
+		// The two admitted requests are parked on the gate and the coordinator raises no signal for a third one that stays waiting, so only
+		// the window can show that none is admitted.
 		await Task.Delay(TestPolling.AbsenceWindow).ConfigureAwait(false);
 
 		Assert.AreEqual(2, Volatile.Read(ref started));

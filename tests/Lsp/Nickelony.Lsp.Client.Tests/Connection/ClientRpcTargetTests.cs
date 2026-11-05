@@ -90,6 +90,46 @@ public sealed class ClientRpcTargetTests
 	}
 
 	[TestMethod]
+	public void WorkspaceConfiguration_WhenTheSettingsFactoryThrows_ReturnsNullValuesAndLogsWarning()
+	{
+		using var logger = new RecordingLogger(LogLevel.Warning);
+
+		// A started client captures the settings snapshot during its handshake, so only a collaborator host leaves the target to meet the
+		// throwing factory itself.
+		var host = new ClientCollaboratorTestHost(logger, settingsFactory: static () => throw new InvalidOperationException("settings failure"));
+
+		host.State.SetActiveSession(ConnectionSessionTestHelpers.CreateSessionWithoutJsonRpc(Generation, process: null));
+
+		var target = new ClientRpcTarget(
+			context: host.Context,
+			serverMessageRouter: host.Router,
+			settingsSnapshotCache: host.SettingsCache,
+			connectionGeneration: Generation
+		);
+
+		JsonElement?[] response = target.WorkspaceConfiguration(
+			new WorkspaceConfigurationParams([
+				new WorkspaceConfigurationItemPayload("Example"),
+				new WorkspaceConfigurationItemPayload("Example.runtime"),
+			])
+		);
+
+		Assert.HasCount(2, response);
+		Assert.IsNull(response[0]);
+		Assert.IsNull(response[1]);
+
+		Assert.Contains(
+			log =>
+				log.StartsWith("Warn|", StringComparison.Ordinal)
+				&& log.Contains("workspace/configuration", StringComparison.OrdinalIgnoreCase)
+				&& log.Contains("returning null values", StringComparison.OrdinalIgnoreCase),
+
+			logger.Logs,
+			string.Join(Environment.NewLine, logger.Logs)
+		);
+	}
+
+	[TestMethod]
 	public void WorkspaceConfiguration_WhenTheGateIsClosed_AnswersAnArrayOfNullsSizedToTheRequest()
 	{
 		using var fixture = new TestHost();

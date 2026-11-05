@@ -9,27 +9,24 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task SendNotificationAsync_CompletesAfterLocalDispatchEvenWhenConnectionWriteRemainsBlocked()
 	{
-		using var blockingWriteStream = new GatedWriteStream();
+		GatedForwardingWriteStream? createdWriteStream = null;
 
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(connect: attempt =>
+			{
+				createdWriteStream = new GatedForwardingWriteStream(attempt.Recording);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: blockingWriteStream
-		);
+				return new RecordingLanguageServerConnection(attempt.Responses, createdWriteStream);
+			})
+			.ConfigureAwait(false);
 
+		using GatedForwardingWriteStream blockingWriteStream =
+			createdWriteStream ?? throw new InvalidOperationException("The transport created no write stream.");
+
+		LanguageServerClient client = scripted.Client;
 		using var cancellationSource = new CancellationTokenSource();
 
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
+		blockingWriteStream.Block();
 
 		Task notificationTask = client.SendNotificationAsync(
 			"workspace/didChangeConfiguration",
@@ -67,22 +64,9 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task SendNotificationAsync_WhenClientIsNotReady_ThrowsConnectionUnavailableException()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartParkedAsync().ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, session);
+		LanguageServerClient client = scripted.Client;
 
 		Assert.IsFalse(client.IsReady);
 
@@ -98,26 +82,11 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task SendNotificationAsync_WhenPayloadSerializationFails_DoesNotInvalidateConnection()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 10,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
+		LanguageServerClient client = scripted.Client;
 		var cyclicPayload = new Dictionary<string, object>();
 		cyclicPayload["self"] = cyclicPayload;
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
 
 		Exception? observedException = null;
 
@@ -133,28 +102,15 @@ public sealed partial class LanguageServerClientTests
 		Assert.IsNotNull(observedException, "Expected the notification serialization to fail.");
 		Assert.IsFalse(observedException is LanguageServerConnectionUnavailableException);
 		Assert.IsTrue(client.IsReady);
-		Assert.AreEqual(10L, client.ConnectionGeneration);
+		Assert.AreEqual(scripted.Generation, client.ConnectionGeneration);
 	}
 
 	[TestMethod]
 	public async Task SendRequestAsync_WhenClientIsNotReady_ThrowsConnectionUnavailableException()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartParkedAsync().ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, session);
+		LanguageServerClient client = scripted.Client;
 
 		Assert.IsFalse(client.IsReady);
 
@@ -171,26 +127,11 @@ public sealed partial class LanguageServerClientTests
 	public async Task SendRequestAsync_WhenActiveConnectionFails_LogsRequestFailureWithGeneration()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
-		using var serverOutputStream = new GatedReadStream();
 
-		await using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			options: s_defaultClientOptions,
-			logger: logger.CreateLogger<LanguageServerClient>()
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 7,
-			process: null,
-			serverOutputStream,
-			serverInputStream: Stream.Null,
-			startListening: true
-		);
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
+		LanguageServerClient client = scripted.Client;
+		long activeGeneration = scripted.Generation;
 
 		Task<JsonElement> requestTask = client.SendRequestAsync<JsonElement>(
 			"workspace/configuration",
@@ -203,7 +144,7 @@ public sealed partial class LanguageServerClientTests
 
 		Assert.AreNotSame(requestTask, completedTask);
 
-		session.JsonRpc!.Dispose();
+		scripted.Session.JsonRpc!.Dispose();
 
 		await AssertFaultedOrCanceledAsync(requestTask).ConfigureAwait(false);
 		Assert.IsFalse(client.IsReady);
@@ -213,7 +154,7 @@ public sealed partial class LanguageServerClientTests
 				log.Contains("request", StringComparison.OrdinalIgnoreCase)
 				&& log.Contains("workspace/configuration", StringComparison.OrdinalIgnoreCase)
 				&& log.Contains("failed", StringComparison.OrdinalIgnoreCase)
-				&& log.Contains("generation 7", StringComparison.OrdinalIgnoreCase),
+				&& log.Contains($"generation {activeGeneration}", StringComparison.OrdinalIgnoreCase),
 
 			logger.Logs,
 			string.Join(Environment.NewLine, logger.Logs)
@@ -223,26 +164,10 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task SendRequestAsync_WhenActiveConnectionFails_ThrowsUnavailableAndRaisesConnectionUnavailable()
 	{
-		using var serverOutputStream = new GatedReadStream();
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
-		await using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
-
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 7,
-			process: null,
-			serverOutputStream,
-			serverInputStream: Stream.Null,
-			startListening: true
-		);
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
+		LanguageServerClient client = scripted.Client;
+		ConnectionSession session = scripted.Session;
 
 		long raisedGeneration = 0;
 		client.ConnectionUnavailable += (_, eventArgs) => Interlocked.Exchange(ref raisedGeneration, eventArgs.ConnectionGeneration);
@@ -275,34 +200,16 @@ public sealed partial class LanguageServerClientTests
 			.ThrowsExactlyAsync<LanguageServerConnectionUnavailableException>(async () => await requestTask.ConfigureAwait(false))
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(7L, Interlocked.Read(ref raisedGeneration));
+		Assert.AreEqual(session.ConnectionGeneration, Interlocked.Read(ref raisedGeneration));
 		Assert.IsFalse(client.IsReady);
 	}
 
 	[TestMethod]
 	public async Task SendRequestAsync_WhenServerReturnsJsonRpcError_ThrowsRejectedExceptionAndKeepsConnectionReady()
 	{
-		using var deferredServerOutputStream = new DeferredPersistentJsonRpcResponseStream();
-		using var serverInputStream = new RecordingStream();
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
-		await using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_briefTeardownClientOptions
-		);
-
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 9,
-			process: null,
-			serverOutputStream: deferredServerOutputStream,
-			serverInputStream,
-			startListening: true
-		);
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
+		LanguageServerClient client = scripted.Client;
 
 		Task<JsonElement> requestTask = client.SendRequestAsync<JsonElement>(
 			"workspace/configuration",
@@ -310,8 +217,8 @@ public sealed partial class LanguageServerClientTests
 			CancellationToken.None
 		);
 
-		int requestId = await WaitForRequestIdAsync(serverInputStream).ConfigureAwait(false);
-		deferredServerOutputStream.SetPayload(JsonRpcFrameTestHelpers.BuildErrorResponse(requestId, -32000, "Simulated request failure."));
+		int requestId = await AwaitWrittenRequestIdAsync(scripted.Server.Recording, "workspace/configuration").ConfigureAwait(false);
+		scripted.Server.Responses.Push(JsonRpcFrameTestHelpers.BuildErrorResponse(requestId, -32000, "Simulated request failure."));
 
 		LanguageServerRequestRejectedException? observedException = null;
 
@@ -328,7 +235,7 @@ public sealed partial class LanguageServerClientTests
 		Assert.AreEqual(-32000, observedException.ErrorCode);
 		Assert.IsTrue(observedException.Message.Contains("Simulated request failure.", StringComparison.Ordinal), observedException.Message);
 		Assert.IsTrue(client.IsReady);
-		Assert.AreEqual(9L, client.ConnectionGeneration);
+		Assert.AreEqual(scripted.Generation, client.ConnectionGeneration);
 	}
 
 	[TestMethod]
@@ -408,86 +315,41 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task SendRequestAsync_WhenConnectionGenerationIsReplacedBeforeSuccessfulResponse_FailsWithConnectionSupersededException()
 	{
-		using var deferredServerOutputStream = new DeferredJsonRpcResponseStream();
-		using var serverInputStream = new RecordingStream();
-
-		await using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
-
-		ConnectionSession originalSession = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: deferredServerOutputStream,
-			serverInputStream,
-			startListening: true
-		);
-
-		ConnectionSession replacementSession = CreateConnectionSession(
-			client,
-			generation: 2,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, originalSession);
-		SetReadyState(client, true);
-
-		Task<JsonElement> requestTask = client.SendRequestAsync<JsonElement>(
-			"workspace/configuration",
-			new WorkspaceConfigurationParams([]),
-			CancellationToken.None
-		);
-
-		int requestId = await WaitForRequestIdAsync(serverInputStream).ConfigureAwait(false);
-
-		SetActiveSession(client, replacementSession);
-		SetReadyState(client, true);
-
-		deferredServerOutputStream.SetPayload(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, "{\"value\":1}"));
-
-		await Assert
-			.ThrowsExactlyAsync<LanguageServerConnectionSupersededException>(async () => await requestTask.ConfigureAwait(false))
+		await AssertRequestAnsweredAfterTheConnectionWasReplacedFailsAsSupersededAsync(requestId =>
+			JsonRpcFrameTestHelpers.BuildResultResponse(requestId, "{\"value\":1}")
+		)
 			.ConfigureAwait(false);
 	}
 
 	[TestMethod]
 	public async Task SendRequestAsync_WhenConnectionGenerationIsReplacedBeforeErrorResponse_FailsWithConnectionSupersededException()
 	{
-		using var deferredServerOutputStream = new DeferredJsonRpcResponseStream();
-		using var serverInputStream = new RecordingStream();
+		// A rejection from a superseded connection generation is discarded like a superseded result, so a host never
+		// surfaces a stale server outcome for a request that belongs to a replaced connection.
+		await AssertRequestAnsweredAfterTheConnectionWasReplacedFailsAsSupersededAsync(requestId =>
+			JsonRpcFrameTestHelpers.BuildErrorResponse(requestId, -32000, "Simulated superseded rejection.")
+		)
+			.ConfigureAwait(false);
+	}
 
-		await using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+	/// <summary>
+	/// Replaces the connection of a client while a request is in flight on it, answers the request from the replaced connection while the client
+	/// tears that connection down, and asserts that the request fails as superseded.
+	/// </summary>
+	/// <param name="buildResponse">Builds the frame that answers the in-flight request from its id.</param>
+	private static async Task AssertRequestAnsweredAfterTheConnectionWasReplacedFailsAsSupersededAsync(Func<int, string> buildResponse)
+	{
+		// The teardown of the replaced connection waits for the unanswered shutdown request, which is the window in which the old
+		// server still answers; the budget only needs to outlast the push below.
+		LanguageServerClientOptions options = s_defaultClientOptions with
+		{
+			ShutdownRequestTimeout = TimeSpan.FromMilliseconds(500),
+		};
 
-		ConnectionSession originalSession = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: deferredServerOutputStream,
-			serverInputStream,
-			startListening: true
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync(options, answerShutdown: false).ConfigureAwait(false);
 
-		ConnectionSession replacementSession = CreateConnectionSession(
-			client,
-			generation: 2,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, originalSession);
-		SetReadyState(client, true);
+		LanguageServerClient client = scripted.Client;
+		ScriptedStartupAttempt replacedServer = scripted.Server;
 
 		Task<JsonElement> requestTask = client.SendRequestAsync<JsonElement>(
 			"workspace/configuration",
@@ -495,84 +357,57 @@ public sealed partial class LanguageServerClientTests
 			CancellationToken.None
 		);
 
-		int requestId = await WaitForRequestIdAsync(serverInputStream).ConfigureAwait(false);
+		int requestId = await AwaitWrittenRequestIdAsync(replacedServer.Recording, "workspace/configuration").ConfigureAwait(false);
 
-		SetActiveSession(client, replacementSession);
-		SetReadyState(client, true);
+		Assert.IsTrue(client.TryMarkConnectionUnhealthy(client.ConnectionGeneration));
 
-		deferredServerOutputStream.SetPayload(JsonRpcFrameTestHelpers.BuildErrorResponse(requestId, -32000, "Simulated superseded rejection."));
+		int replacementIndex = scripted.Attempts.Count;
+		Task<LanguageServerStartupResult> replacement = client.EnsureStartedAsync(CancellationToken.None);
 
-		// A rejection from a superseded connection generation is discarded like a superseded result, so a host never
-		// surfaces a stale server outcome for a request that belongs to a replaced connection.
+		// The shutdown request shows that the client detached the old connection and began replacing it.
+		await WaitForWrittenTextAsync(replacedServer.Recording, "\"method\":\"shutdown\"").ConfigureAwait(false);
+
+		replacedServer.Responses.Push(buildResponse(requestId));
+
 		await Assert
 			.ThrowsExactlyAsync<LanguageServerConnectionSupersededException>(async () => await requestTask.ConfigureAwait(false))
 			.ConfigureAwait(false);
+
+		await CompleteScriptedStartupAsync(replacement, scripted.Attempts, replacementIndex, ReadyCapabilitiesJson).ConfigureAwait(false);
 	}
 
 	[TestMethod]
-	public void TryMarkConnectionUnhealthy_WithNonPositiveGeneration_ReturnsFalseAndKeepsReadiness()
+	public async Task TryMarkConnectionUnhealthy_WithNonPositiveGeneration_ReturnsFalseAndKeepsReadiness()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 4,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
+		LanguageServerClient client = scripted.Client;
 
 		// Generation 0 marks the pre-start state, so there is nothing to invalidate for it or for negative values.
 		Assert.IsFalse(client.TryMarkConnectionUnhealthy(0));
 		Assert.IsFalse(client.TryMarkConnectionUnhealthy(-1));
 		Assert.IsTrue(client.IsReady);
-		Assert.AreEqual(4L, client.ConnectionGeneration);
+		Assert.AreEqual(scripted.Generation, client.ConnectionGeneration);
 	}
 
 	[TestMethod]
 	public async Task SendRequestAsync_WithTypedSuccessfulResult_ReturnsTheDeserializedValue()
 	{
-		using var deferredServerOutputStream = new DeferredPersistentJsonRpcResponseStream();
-		using var serverInputStream = new RecordingStream();
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
-		await using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_briefTeardownClientOptions
-		);
-
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: deferredServerOutputStream,
-			serverInputStream,
-			startListening: true
-		);
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
+		LanguageServerClient client = scripted.Client;
 
 		Task<TestValuePayload> requestTask = client.SendRequestAsync<TestValuePayload>("example/echo", new EmptyParams(), CancellationToken.None);
 
-		int requestId = await WaitForRequestIdAsync(serverInputStream).ConfigureAwait(false);
+		int requestId = await AwaitWrittenRequestIdAsync(scripted.Server.Recording, "example/echo").ConfigureAwait(false);
 
-		deferredServerOutputStream.SetPayload(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, "{\"value\":42}"));
+		scripted.Server.Responses.Push(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, "{\"value\":42}"));
 
 		TestValuePayload result = await requestTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.AreEqual(42, result.Value);
 		Assert.IsTrue(client.IsReady);
-		Assert.AreEqual(1L, client.ConnectionGeneration);
+		Assert.AreEqual(scripted.Generation, client.ConnectionGeneration);
 	}
 
 	private sealed class TestValuePayload
@@ -606,28 +441,9 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task SendRequestAsync_WhenCancellationIsRequestedForAnInFlightRequest_CancelsTheWaitAndKeepsTheSessionReady()
 	{
-		using var serverOutputStream = new GatedReadStream();
-		using var serverInputStream = new RecordingStream();
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
-		await using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
-
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 7,
-			process: null,
-			serverOutputStream,
-			serverInputStream,
-			startListening: true
-		);
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
-
+		LanguageServerClient client = scripted.Client;
 		using var cancellationSource = new CancellationTokenSource();
 
 		Task<JsonElement> requestTask = client.SendRequestAsync<JsonElement>(
@@ -638,7 +454,7 @@ public sealed partial class LanguageServerClientTests
 
 		// Wait for the request to be written before canceling, so the cancellation reaches the in-flight
 		// JSON-RPC request rather than the pre-send fast path.
-		await WaitForRequestIdAsync(serverInputStream).ConfigureAwait(false);
+		await AwaitWrittenRequestIdAsync(scripted.Server.Recording, "workspace/configuration").ConfigureAwait(false);
 		cancellationSource.Cancel();
 
 		// The caller's token must bound the wait even though this server never answers: the request has to
@@ -658,40 +474,19 @@ public sealed partial class LanguageServerClientTests
 		Assert.IsTrue(canceled, "The in-flight request must complete as canceled when the caller cancels it.");
 
 		// The cancellation is still forwarded to the server so it can stop working on the request.
-		await WaitForWrittenTextAsync(serverInputStream, "$/cancelRequest").ConfigureAwait(false);
+		await WaitForWrittenTextAsync(scripted.Server.Recording, "$/cancelRequest").ConfigureAwait(false);
 
 		// A host-canceled request is not a connection failure, so the ready session must survive it.
 		Assert.IsTrue(client.IsReady);
-		Assert.AreEqual(7L, client.ConnectionGeneration);
-
-		// End the pending read so the session's background read loop can finish before the client's teardown.
-		session.JsonRpc!.Dispose();
+		Assert.AreEqual(scripted.Generation, client.ConnectionGeneration);
 	}
 
 	[TestMethod]
 	public async Task SendRequestAsync_WithAnAlreadyCanceledToken_FailsCanceledWithoutInvalidatingTheConnection()
 	{
-		using var serverOutputStream = new GatedReadStream();
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
-		await using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
-
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 7,
-			process: null,
-			serverOutputStream,
-			serverInputStream: Stream.Null,
-			startListening: true
-		);
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
-
+		LanguageServerClient client = scripted.Client;
 		using var cancellationSource = new CancellationTokenSource();
 		cancellationSource.Cancel();
 
@@ -710,9 +505,6 @@ public sealed partial class LanguageServerClientTests
 
 		Assert.IsTrue(canceled, "Expected the request to be canceled before it was sent.");
 		Assert.IsTrue(client.IsReady);
-		Assert.AreEqual(7L, client.ConnectionGeneration);
-
-		// End the pending read so the session's background read loop can finish before the client's teardown.
-		session.JsonRpc!.Dispose();
+		Assert.AreEqual(scripted.Generation, client.ConnectionGeneration);
 	}
 }

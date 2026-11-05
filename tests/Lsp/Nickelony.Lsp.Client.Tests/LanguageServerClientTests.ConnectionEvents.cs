@@ -9,26 +9,10 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task MarkConnectionUnhealthy_DuringInFlightRequest_LeavesRequestPendingAndBlocksFutureRequests()
 	{
-		using var serverOutputStream = new GatedReadStream();
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
-
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream,
-			serverInputStream: Stream.Null,
-			startListening: true
-		);
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
+		LanguageServerClient client = scripted.Client;
+		ConnectionSession session = scripted.Session;
 
 		Task<JsonElement> requestTask = client.SendRequestAsync<JsonElement>(
 			"workspace/configuration",
@@ -64,26 +48,9 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task ActiveSessionDisconnect_WhileRequestIsInFlight_FaultsOrCancelsPendingRequestAndMarksClientNotReady()
 	{
-		using var serverOutputStream = new GatedReadStream();
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
-		await using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
-
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream,
-			serverInputStream: Stream.Null,
-			startListening: true
-		);
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
+		LanguageServerClient client = scripted.Client;
 
 		Task<JsonElement> requestTask = client.SendRequestAsync<JsonElement>(
 			"workspace/configuration",
@@ -96,7 +63,7 @@ public sealed partial class LanguageServerClientTests
 
 		Assert.AreNotSame(requestTask, completedTask);
 
-		session.JsonRpc!.Dispose();
+		scripted.Session.JsonRpc!.Dispose();
 
 		// Disposal completion is the event under test; the bound only needs to accommodate a loaded machine.
 		completedTask = await Task.WhenAny(requestTask, Task.Delay(TimeSpan.FromSeconds(5), TestContext.CancellationToken)).ConfigureAwait(false);
@@ -116,30 +83,16 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void JsonRpc_Disconnected_LocallyDisposedActiveConnection_LogsExpectedShutdownAtInfoLevel()
+	public async Task JsonRpc_Disconnected_LocallyDisposedActiveConnection_LogsExpectedShutdownAtInfoLevel()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			options: s_defaultClientOptions,
-			logger: logger.CreateLogger<LanguageServerClient>()
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 3,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
+		long activeGeneration = scripted.Generation;
 
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
-
-		client.Composition.Supervisor.HandleJsonRpcDisconnected(
-			session,
+		scripted.Client.Composition.Supervisor.HandleJsonRpcDisconnected(
+			scripted.Session,
 			new JsonRpcDisconnectedEventArgs("active connection closed", DisconnectedReason.LocallyDisposed)
 		);
 
@@ -147,7 +100,7 @@ public sealed partial class LanguageServerClientTests
 			log =>
 				log.StartsWith("Info|", StringComparison.Ordinal)
 				&& log.Contains("expected local shutdown", StringComparison.OrdinalIgnoreCase)
-				&& log.Contains("generation 3", StringComparison.OrdinalIgnoreCase),
+				&& log.Contains($"generation {activeGeneration}", StringComparison.OrdinalIgnoreCase),
 
 			logger.Logs,
 			string.Join(Environment.NewLine, logger.Logs)
@@ -155,28 +108,14 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void JsonRpc_Disconnected_UnexpectedActiveConnectionPublishesUnavailableGenerationAfterReset()
+	public async Task JsonRpc_Disconnected_UnexpectedActiveConnectionPublishesUnavailableGenerationAfterReset()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 3,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
+		LanguageServerClient client = scripted.Client;
+		long activeGeneration = scripted.Generation;
 		long unavailableGeneration = 0;
 		long publishedGenerationDuringCallback = -1;
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
 
 		client.ConnectionUnavailable += (_, eventArgs) =>
 		{
@@ -185,13 +124,13 @@ public sealed partial class LanguageServerClientTests
 		};
 
 		client.Composition.Supervisor.HandleJsonRpcDisconnected(
-			session,
+			scripted.Session,
 			new JsonRpcDisconnectedEventArgs("active connection failed", DisconnectedReason.StreamError)
 		);
 
 		Assert.IsFalse(client.IsReady);
 		Assert.AreEqual(0L, client.ConnectionGeneration);
-		Assert.AreEqual(3L, unavailableGeneration);
+		Assert.AreEqual(activeGeneration, unavailableGeneration);
 		Assert.AreEqual(0L, publishedGenerationDuringCallback);
 		Assert.IsNull(client.Composition.State.ActiveSession);
 	}
@@ -202,25 +141,15 @@ public sealed partial class LanguageServerClientTests
 		using var logger = new RecordingLogger(LogLevel.Debug);
 		var releaseTeardown = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		await using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions,
-			logger: logger.CreateLogger<LanguageServerClient>(),
-			testHooks: new LanguageServerClientTestHooks { BeforeTeardown = () => releaseTeardown.Task }
-		);
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(
+				logger: logger.CreateLogger<LanguageServerClient>(),
+				testHooks: new LanguageServerClientTestHooks { BeforeTeardown = () => releaseTeardown.Task }
+			)
+			.ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 4,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
+		LanguageServerClient client = scripted.Client;
+		ConnectionSession session = scripted.Session;
 
 		// Teardown is parked at its first step, so the session is still the active one when the disconnect arrives; a
 		// disconnect from an already-detached session would take the stale-generation branch instead.
@@ -237,7 +166,7 @@ public sealed partial class LanguageServerClientTests
 			log =>
 				log.StartsWith("Debug|", StringComparison.Ordinal)
 				&& log.Contains("during client disposal", StringComparison.OrdinalIgnoreCase)
-				&& log.Contains("generation 4", StringComparison.OrdinalIgnoreCase),
+				&& log.Contains($"generation {session.ConnectionGeneration}", StringComparison.OrdinalIgnoreCase),
 
 			logger.Logs,
 			string.Join(Environment.NewLine, logger.Logs)
@@ -254,33 +183,16 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void JsonRpc_Disconnected_OldConnectionGenerationDoesNotAffectActiveSession()
+	public async Task JsonRpc_Disconnected_OldConnectionGenerationDoesNotAffectActiveSession()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
-		ConnectionSession oldSession = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
+		LanguageServerClient client = scripted.Client;
+		ConnectionSession oldSession = scripted.Session;
 
-		ConnectionSession newSession = CreateConnectionSession(
-			client,
-			generation: 2,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
+		await scripted.RestartAsync().ConfigureAwait(false);
 
-		SetActiveSession(client, newSession);
-		SetReadyState(client, true);
+		ConnectionSession newSession = scripted.Session;
 
 		client.Composition.Supervisor.HandleJsonRpcDisconnected(
 			oldSession,
@@ -299,45 +211,26 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void Process_Exited_SupersededConnectionGenerationDoesNotAffectActiveSessionOrWarn()
+	public async Task Process_Exited_SupersededConnectionGenerationDoesNotAffectActiveSessionOrWarn()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			options: s_defaultClientOptions,
-			logger: logger.CreateLogger<LanguageServerClient>()
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
 
-		ConnectionSession oldSession = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
+		LanguageServerClient client = scripted.Client;
+		ConnectionSession oldSession = scripted.Session;
 
-		ConnectionSession newSession = CreateConnectionSession(
-			client,
-			generation: 2,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, newSession);
-		SetReadyState(client, true);
+		await scripted.RestartAsync().ConfigureAwait(false);
 
 		client.Composition.Supervisor.HandleProcessExited(oldSession);
 
-		Assert.AreEqual(2L, client.ConnectionGeneration);
+		Assert.AreEqual(oldSession.ConnectionGeneration + 1, client.ConnectionGeneration);
 		Assert.IsTrue(client.IsReady);
 
 		Assert.DoesNotContain(
 			log =>
 				log.StartsWith("Warn|", StringComparison.Ordinal)
-				&& log.Contains("generation 1", StringComparison.OrdinalIgnoreCase)
+				&& log.Contains($"generation {oldSession.ConnectionGeneration}", StringComparison.OrdinalIgnoreCase)
 				&& log.Contains("exited unexpectedly", StringComparison.OrdinalIgnoreCase),
 
 			logger.Logs,
@@ -346,26 +239,12 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void Process_Exited_ActiveConnection_DetachesActiveSessionImmediately()
+	public async Task Process_Exited_ActiveConnection_DetachesActiveSessionImmediately()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 2,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
-
+		LanguageServerClient client = scripted.Client;
+		long activeGeneration = scripted.Generation;
 		long unavailableGeneration = 0;
 		long publishedGenerationDuringCallback = -1;
 
@@ -375,11 +254,11 @@ public sealed partial class LanguageServerClientTests
 			publishedGenerationDuringCallback = client.ConnectionGeneration;
 		};
 
-		client.Composition.Supervisor.HandleProcessExited(session);
+		client.Composition.Supervisor.HandleProcessExited(scripted.Session);
 
 		Assert.IsFalse(client.IsReady);
 		Assert.AreEqual(0L, client.ConnectionGeneration);
-		Assert.AreEqual(2L, unavailableGeneration);
+		Assert.AreEqual(activeGeneration, unavailableGeneration);
 		Assert.AreEqual(0L, publishedGenerationDuringCallback);
 		Assert.IsNull(client.Composition.State.ActiveSession);
 	}

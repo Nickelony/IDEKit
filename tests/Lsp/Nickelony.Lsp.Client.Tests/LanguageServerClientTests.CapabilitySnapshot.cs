@@ -5,53 +5,27 @@ namespace Nickelony.Lsp.Client.Tests;
 public sealed partial class LanguageServerClientTests
 {
 	[TestMethod]
-	public void TryMarkConnectionUnhealthy_DuringStartup_PreventsLaterReadinessPublication()
+	public async Task TryMarkConnectionUnhealthy_DuringStartup_PreventsLaterReadinessPublication()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartParkedAsync().ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 4,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
+		LanguageServerClient client = scripted.Client;
 
-		SetActiveSession(client, session);
-
-		Assert.IsTrue(client.TryMarkConnectionUnhealthy(4));
+		Assert.IsTrue(client.TryMarkConnectionUnhealthy(scripted.Generation));
 		Assert.IsFalse(client.IsReady);
 
 		// A late startup completion that only validates the generation number must not resurrect the invalidated connection.
-		SetReadyState(client, true);
+		await scripted.CompleteStartAsync().ConfigureAwait(false);
 
 		Assert.IsFalse(client.IsReady);
 	}
 
 	[TestMethod]
-	public void GetRequiredReadySession_WhenClientIsNotReady_ThrowsConnectionUnavailableException()
+	public async Task GetRequiredReadySession_WhenClientIsNotReady_ThrowsConnectionUnavailableException()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartParkedAsync().ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, session);
+		LanguageServerClient client = scripted.Client;
 
 		Assert.IsFalse(client.IsReady);
 
@@ -64,65 +38,15 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void GetRequiredReadySession_WhenActiveSessionGenerationDoesNotMatchPublishedReadyGeneration_ThrowsConnectionUnavailableException()
-	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
-
-		ConnectionSession readySession = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		ConnectionSession replacementSession = CreateConnectionSession(
-			client,
-			generation: 2,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, readySession);
-		SetReadyState(client, true);
-		client.Composition.State.SetActiveSession(replacementSession);
-
-		Assert.ThrowsExactly<LanguageServerConnectionUnavailableException>(client.Composition.State.GetRequiredReadySession);
-	}
-
-	[TestMethod]
-	public void TryMarkConnectionUnhealthy_WhenReady_LogsRestartWarningAndResetsPublishedCapabilities()
+	public async Task TryMarkConnectionUnhealthy_WhenReady_LogsRestartWarningAndResetsPublishedCapabilities()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			options: s_defaultClientOptions,
-			logger: logger.CreateLogger<LanguageServerClient>()
-		);
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(
+				logger: logger.CreateLogger<LanguageServerClient>(),
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 5,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, session);
-
-		CaptureServerCapabilities(
-			client,
-
-			DeserializeInitializeResponse(
-				"""
+				initializeResultJson: """
 				{
 				  "capabilities": {
 				    "textDocumentSync": {
@@ -142,9 +66,10 @@ public sealed partial class LanguageServerClientTests
 				}
 				"""
 			)
-		);
+			.ConfigureAwait(false);
 
-		SetReadyState(client, true);
+		LanguageServerClient client = scripted.Client;
+		long readyGeneration = scripted.Generation;
 
 		int connectionUnavailableCount = 0;
 		long unavailableGeneration = 0;
@@ -158,7 +83,7 @@ public sealed partial class LanguageServerClientTests
 		client.TryMarkConnectionUnhealthy(client.ConnectionGeneration);
 
 		Assert.IsFalse(client.IsReady);
-		Assert.AreEqual(5L, client.ConnectionGeneration);
+		Assert.AreEqual(readyGeneration, client.ConnectionGeneration);
 		Assert.AreEqual(TextDocumentSyncKind.None, client.NegotiatedCapabilities.TextDocumentSyncKind);
 		Assert.IsEmpty(client.NegotiatedCapabilities.SemanticTokenTypes);
 		Assert.IsEmpty(client.NegotiatedCapabilities.SemanticTokenModifiers);
@@ -170,12 +95,12 @@ public sealed partial class LanguageServerClientTests
 		Assert.IsFalse(client.NegotiatedCapabilities.SupportsFormatting);
 		Assert.IsFalse(client.NegotiatedCapabilities.SupportsSemanticTokensFull);
 		Assert.AreEqual(1, connectionUnavailableCount);
-		Assert.AreEqual(5L, unavailableGeneration);
+		Assert.AreEqual(readyGeneration, unavailableGeneration);
 
 		Assert.Contains(
 			log =>
 				log.StartsWith("Warn|", StringComparison.Ordinal)
-				&& log.Contains("generation 5", StringComparison.OrdinalIgnoreCase)
+				&& log.Contains($"generation {readyGeneration}", StringComparison.OrdinalIgnoreCase)
 				&& log.Contains("restart", StringComparison.OrdinalIgnoreCase),
 
 			logger.Logs,
@@ -184,26 +109,11 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void ConnectionUnavailable_WhenASubscriberThrows_LaterSubscribersAreStillNotified()
+	public async Task ConnectionUnavailable_WhenASubscriberThrows_LaterSubscribersAreStillNotified()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 5,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
-
+		LanguageServerClient client = scripted.Client;
 		int laterSubscriberCount = 0;
 
 		client.ConnectionUnavailable += (_, _) => throw new InvalidOperationException("Simulated subscriber failure.");
@@ -214,67 +124,31 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void TryMarkConnectionUnhealthy_CalledTwiceForTheSameGeneration_IsIdempotent()
+	public async Task TryMarkConnectionUnhealthy_CalledTwiceForTheSameGeneration_IsIdempotent()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 5,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
-
+		LanguageServerClient client = scripted.Client;
+		long generation = scripted.Generation;
 		int connectionUnavailableCount = 0;
 
 		client.ConnectionUnavailable += (_, _) => connectionUnavailableCount++;
 
-		Assert.IsTrue(client.TryMarkConnectionUnhealthy(5));
-		Assert.IsFalse(client.TryMarkConnectionUnhealthy(5));
+		Assert.IsTrue(client.TryMarkConnectionUnhealthy(generation));
+		Assert.IsFalse(client.TryMarkConnectionUnhealthy(generation));
 		Assert.AreEqual(1, connectionUnavailableCount);
 	}
 
 	[TestMethod]
-	public void TryMarkConnectionUnhealthy_StaleGenerationDoesNotOverwriteActiveSnapshot()
+	public async Task TryMarkConnectionUnhealthy_StaleGenerationDoesNotOverwriteActiveSnapshot()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
-		ConnectionSession oldSession = CreateConnectionSession(
-			client,
-			generation: 5,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
+		LanguageServerClient client = scripted.Client;
+		long staleGeneration = scripted.Generation;
 
-		ConnectionSession newSession = CreateConnectionSession(
-			client,
-			generation: 6,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, newSession);
-
-		CaptureServerCapabilities(
-			client,
-
-			DeserializeInitializeResponse(
+		await scripted
+			.RestartAsync(
 				"""
 				{
 				  "capabilities": {
@@ -286,18 +160,16 @@ public sealed partial class LanguageServerClientTests
 				}
 				"""
 			)
-		);
-
-		SetReadyState(client, true);
+			.ConfigureAwait(false);
 
 		int connectionUnavailableCount = 0;
 		client.ConnectionUnavailable += (_, _) => connectionUnavailableCount++;
 
-		bool markedUnhealthy = client.TryMarkConnectionUnhealthy(GetConnectionGeneration(oldSession));
+		bool markedUnhealthy = client.TryMarkConnectionUnhealthy(staleGeneration);
 
 		Assert.IsFalse(markedUnhealthy);
 
-		Assert.AreEqual(6L, client.ConnectionGeneration);
+		Assert.AreEqual(staleGeneration + 1, client.ConnectionGeneration);
 		Assert.IsTrue(client.IsReady);
 		Assert.AreEqual(TextDocumentSyncKind.Full, client.NegotiatedCapabilities.TextDocumentSyncKind);
 		Assert.IsTrue(client.NegotiatedCapabilities.SupportsRename);
@@ -305,30 +177,11 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void DetachActiveSession_ResetsPublishedCapabilitySnapshot()
+	public async Task DetachActiveSession_ResetsPublishedCapabilitySnapshot()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
-
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 9,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, session);
-
-		CaptureServerCapabilities(
-			client,
-
-			DeserializeInitializeResponse(
-				"""
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(
+				initializeResultJson: """
 				{
 				  "capabilities": {
 				    "textDocumentSync": {
@@ -350,9 +203,10 @@ public sealed partial class LanguageServerClientTests
 				}
 				"""
 			)
-		);
+			.ConfigureAwait(false);
 
-		SetReadyState(client, true);
+		LanguageServerClient client = scripted.Client;
+		ConnectionSession session = scripted.Session;
 
 		object? detachedSession = client.Composition.State.DetachActiveSession();
 
@@ -367,40 +221,21 @@ public sealed partial class LanguageServerClientTests
 		Assert.IsFalse(client.NegotiatedCapabilities.SupportsReferences);
 		Assert.IsFalse(client.NegotiatedCapabilities.SupportsRename);
 		Assert.IsFalse(client.NegotiatedCapabilities.SupportsFormatting);
+
+		// The client does not own a detached session, so the test releases it.
+		await client.Composition.SessionTeardown.DisposeSessionAsync(session).ConfigureAwait(false);
 	}
 
 	[TestMethod]
-	public void SetCapabilityReadinessForGeneration_StaleGenerationDoesNotClearActiveSnapshot()
+	public async Task SetCapabilityReadinessForGeneration_StaleGenerationDoesNotClearActiveSnapshot()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
-		ConnectionSession oldSession = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
+		LanguageServerClient client = scripted.Client;
+		long staleGeneration = scripted.Generation;
 
-		ConnectionSession newSession = CreateConnectionSession(
-			client,
-			generation: 2,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, newSession);
-
-		CaptureServerCapabilities(
-			client,
-
-			DeserializeInitializeResponse(
+		await scripted
+			.RestartAsync(
 				"""
 				{
 				  "capabilities": {
@@ -412,50 +247,26 @@ public sealed partial class LanguageServerClientTests
 				}
 				"""
 			)
-		);
+			.ConfigureAwait(false);
 
-		SetReadyState(client, true);
+		client.Composition.State.MarkCapabilityNotReadyForGeneration(staleGeneration);
 
-		client.Composition.State.MarkCapabilityNotReadyForGeneration(GetConnectionGeneration(oldSession));
-
-		Assert.AreEqual(2L, client.ConnectionGeneration);
+		Assert.AreEqual(staleGeneration + 1, client.ConnectionGeneration);
 		Assert.IsTrue(client.IsReady);
 		Assert.AreEqual(TextDocumentSyncKind.Full, client.NegotiatedCapabilities.TextDocumentSyncKind);
 		Assert.IsTrue(client.NegotiatedCapabilities.SupportsFormatting);
 	}
 
 	[TestMethod]
-	public void CaptureServerCapabilitiesForGeneration_StaleGenerationDoesNotOverwriteActiveCapabilities()
+	public async Task CaptureServerCapabilitiesForGeneration_StaleGenerationDoesNotOverwriteActiveCapabilities()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
-		ConnectionSession oldSession = CreateConnectionSession(
-			client,
-			generation: 3,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
+		LanguageServerClient client = scripted.Client;
+		long staleGeneration = scripted.Generation;
 
-		ConnectionSession newSession = CreateConnectionSession(
-			client,
-			generation: 4,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, newSession);
-
-		client.Composition.State.CaptureServerCapabilitiesForGeneration(
-			GetConnectionGeneration(newSession),
-
-			DeserializeInitializeResponse(
+		await scripted
+			.RestartAsync(
 				"""
 				{
 				  "capabilities": {
@@ -475,10 +286,10 @@ public sealed partial class LanguageServerClientTests
 				}
 				"""
 			)
-		);
+			.ConfigureAwait(false);
 
 		client.Composition.State.CaptureServerCapabilitiesForGeneration(
-			GetConnectionGeneration(oldSession),
+			staleGeneration,
 
 			DeserializeInitializeResponse(
 				"""
@@ -494,7 +305,7 @@ public sealed partial class LanguageServerClientTests
 			)
 		);
 
-		Assert.AreEqual(4L, client.ConnectionGeneration);
+		Assert.AreEqual(staleGeneration + 1, client.ConnectionGeneration);
 		Assert.AreEqual(TextDocumentSyncKind.Full, client.NegotiatedCapabilities.TextDocumentSyncKind);
 		Assert.IsTrue(client.NegotiatedCapabilities.SupportsSemanticTokensFull);
 

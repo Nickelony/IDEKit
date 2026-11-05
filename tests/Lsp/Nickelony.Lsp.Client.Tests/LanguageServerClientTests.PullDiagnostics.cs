@@ -167,29 +167,12 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task RefreshDiagnosticsAsync_RaisesEventAndReturnsNull()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
-		StartServerMessageDispatcher(client);
-
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
+		LanguageServerClient client = scripted.Client;
 		var refreshRequested = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
-
-		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(session));
+		ClientRpcTarget rpcTarget = CreateRpcTarget(client, scripted.Generation);
 
 		client.DiagnosticRefreshRequested += (_, _) => refreshRequested.TrySetResult(true);
 

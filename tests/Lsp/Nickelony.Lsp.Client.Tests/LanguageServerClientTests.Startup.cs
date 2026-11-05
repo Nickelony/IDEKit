@@ -14,51 +14,109 @@ public sealed partial class LanguageServerClientTests
 		}
 		""";
 
+	/// <summary>One connection of a scripted transport: what the client wrote to it, and the stream the test pushes the server's frames into.</summary>
 	private sealed class ScriptedStartupAttempt
 	{
+		private readonly object _shutdownGate = new();
+
+		private bool _shutdownAnswered;
+
 		public required RecordingStream Recording { get; init; }
-		public required DeferredPersistentJsonRpcResponseStream Responses { get; init; }
+		public required ScriptedServerFrameStream Responses { get; init; }
+
+		/// <summary>Answers the first <c>shutdown</c> request the client has written with a null result, as a server that stops cleanly does.</summary>
+		public void AnswerShutdown()
+		{
+			lock (_shutdownGate)
+			{
+				if (_shutdownAnswered)
+					return;
+
+				foreach ((string? method, string bodyJson) in JsonRpcFrameTestHelpers.ExtractWrittenMessages(Recording.GetWrittenText()))
+				{
+					if (method != "shutdown")
+						continue;
+
+					using var document = JsonDocument.Parse(bodyJson);
+
+					Responses.Push(JsonRpcFrameTestHelpers.BuildResultResponse(document.RootElement.GetProperty("id").GetInt32(), resultJson: "null"));
+					_shutdownAnswered = true;
+					return;
+				}
+			}
+		}
 	}
 
 	private static LanguageServerClient CreateScriptedStartupClient(
 		List<ScriptedStartupAttempt> attempts,
 		LanguageServerClientOptions? options = null,
 		Func<CancellationToken, Task>? beforeInitializeRequest = null,
-		ILogger? logger = null
+		ILogger? logger = null,
+		LanguageServerClientHooks? hooks = null,
+		LanguageServerClientTestHooks? testHooks = null,
+		Func<long, bool>? serverMessageGate = null,
+		IReadOnlyList<string>? workspaceRootDirectoryPaths = null,
+		bool answerShutdown = true,
+		Func<ScriptedStartupAttempt, ILanguageServerConnection>? connect = null
 	)
 	{
+		if (beforeInitializeRequest is not null)
+		{
+			if (testHooks is not null)
+				throw new ArgumentException("Pass the initialize hook inside the test hooks, not beside them.", nameof(beforeInitializeRequest));
+
+			testHooks = new LanguageServerClientTestHooks { BeforeInitializeRequest = beforeInitializeRequest };
+		}
+
 		return new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: new ScriptedLanguageServerTransport(attempts),
-			hooks: null,
+			workspaceRootDirectoryPaths: workspaceRootDirectoryPaths ?? [TestPaths.Root],
+			transport: new ScriptedLanguageServerTransport(attempts, answerShutdown, connect),
+			hooks,
 			options: options ?? s_defaultClientOptions,
 			logger,
-
-			testHooks: beforeInitializeRequest is null
-				? null
-				: new LanguageServerClientTestHooks { BeforeInitializeRequest = beforeInitializeRequest }
+			testHooks,
+			serverMessageGate
 		);
 	}
 
 	/// <summary>
-	/// Produces one scripted startup attempt per connection: the connection reads from a deferred response stream and records everything the client
-	/// writes to it.
+	/// Produces one scripted startup attempt per connection: the connection reads from a stream of the server's frames and records everything the
+	/// client writes to it.
 	/// </summary>
 	private sealed class ScriptedLanguageServerTransport : ILanguageServerTransport
 	{
 		private readonly List<ScriptedStartupAttempt> _attempts;
+		private readonly bool _answerShutdown;
+		private readonly Func<ScriptedStartupAttempt, ILanguageServerConnection>? _connect;
 
 		/// <param name="attempts">The attempt list each connection is appended to.</param>
-		public ScriptedLanguageServerTransport(List<ScriptedStartupAttempt> attempts) => _attempts = attempts;
+		/// <param name="answerShutdown">Whether the scripted server answers the client's <c>shutdown</c> request at once.</param>
+		/// <param name="connect">Builds the connection of an attempt, or <see langword="null"/> for a connection over the attempt's own streams.</param>
+		public ScriptedLanguageServerTransport(
+			List<ScriptedStartupAttempt> attempts,
+			bool answerShutdown = true,
+			Func<ScriptedStartupAttempt, ILanguageServerConnection>? connect = null
+		)
+		{
+			_attempts = attempts;
+			_answerShutdown = answerShutdown;
+			_connect = connect;
+		}
 
 		/// <inheritdoc/>
 		public Task<ILanguageServerConnection> ConnectAsync(LanguageServerConnectRequest request, CancellationToken cancellationToken)
 		{
-			var attempt = new ScriptedStartupAttempt { Recording = new RecordingStream(), Responses = new DeferredPersistentJsonRpcResponseStream() };
+			var attempt = new ScriptedStartupAttempt { Recording = new RecordingStream(), Responses = new ScriptedServerFrameStream() };
+
+			if (_answerShutdown)
+				attempt.Recording.Written = attempt.AnswerShutdown;
+
+			ILanguageServerConnection connection =
+				_connect?.Invoke(attempt) ?? new RecordingLanguageServerConnection(attempt.Responses, attempt.Recording);
 
 			_attempts.Add(attempt);
 
-			return Task.FromResult<ILanguageServerConnection>(new RecordingLanguageServerConnection(attempt.Responses, attempt.Recording));
+			return Task.FromResult(connection);
 		}
 	}
 
@@ -80,7 +138,7 @@ public sealed partial class LanguageServerClientTests
 		ScriptedStartupAttempt attempt = attempts[attemptIndex];
 		int requestId = await WaitForRequestIdAsync(attempt.Recording).ConfigureAwait(false);
 
-		attempt.Responses.SetPayload(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, initializeResultJson));
+		attempt.Responses.Push(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, initializeResultJson));
 
 		Assert.IsTrue((await startTask.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false)).Succeeded);
 
@@ -110,11 +168,186 @@ public sealed partial class LanguageServerClientTests
 
 		// The empty capability object advertises no text-document synchronization, so the default requirement
 		// fails the handshake.
-		attempt.Responses.SetPayload(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, """{ "capabilities": { } }"""));
+		attempt.Responses.Push(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, """{ "capabilities": { } }"""));
 
 		Assert.IsFalse((await startTask.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false)).Succeeded);
 
 		return attempt;
+	}
+
+	/// <summary>
+	/// A client that started through a scripted transport, so a test begins from the state a host reaches: the handshake completed, or the start
+	/// is parked before its initialize request with the session attached and the client not ready.
+	/// </summary>
+	/// <remarks>
+	/// The server of every connection is a stream that the test pushes frames into, and its answer to the client's <c>shutdown</c> request is
+	/// immediate unless the test asks otherwise, so disposing the client does not wait out the shutdown timeout.
+	/// </remarks>
+	private sealed class ScriptedClient : IAsyncDisposable
+	{
+		private readonly List<ScriptedStartupAttempt> _attempts;
+		private readonly TaskCompletionSource? _release;
+
+		private ScriptedClient(
+			LanguageServerClient client,
+			List<ScriptedStartupAttempt> attempts,
+			Task<LanguageServerStartupResult> startTask,
+			TaskCompletionSource? release
+		)
+		{
+			Client = client;
+			StartTask = startTask;
+			_attempts = attempts;
+			_release = release;
+		}
+
+		/// <summary>The client under test.</summary>
+		internal LanguageServerClient Client { get; }
+
+		/// <summary>The start that produced the client: finished for a client that is ready, and pending for a parked one.</summary>
+		internal Task<LanguageServerStartupResult> StartTask { get; private set; }
+
+		/// <summary>The server of the connection that the client currently holds, which is the latest one the transport opened.</summary>
+		internal ScriptedStartupAttempt Server => _attempts[^1];
+
+		/// <summary>The servers of every connection the transport opened, in order.</summary>
+		internal List<ScriptedStartupAttempt> Attempts => _attempts;
+
+		/// <summary>The active session of the client.</summary>
+		internal ConnectionSession Session =>
+			Client.Composition.State.ActiveSession ?? throw new InvalidOperationException("The client has no active session.");
+
+		/// <summary>The connection generation that the client publishes.</summary>
+		internal long Generation => Client.ConnectionGeneration;
+
+		/// <summary>Starts a client and completes its handshake with the given initialize result.</summary>
+		/// <param name="options">The client options, or <see langword="null"/> for the shared test options.</param>
+		/// <param name="initializeResultJson">The raw JSON of the initialize result that the server answers with.</param>
+		/// <param name="logger">The logger of the client, or <see langword="null"/> for none.</param>
+		/// <param name="hooks">The host hooks of the client, or <see langword="null"/> for none.</param>
+		/// <param name="serverMessageGate">Replaces the gate that decides whether a generation still accepts server messages, or <see langword="null"/> to keep it.</param>
+		/// <param name="testHooks">The client test hooks, or <see langword="null"/> for none.</param>
+		/// <param name="workspaceRootDirectoryPaths">The workspace roots, or <see langword="null"/> for the shared test root.</param>
+		/// <param name="answerShutdown">Whether the server answers the <c>shutdown</c> request at once.</param>
+		/// <param name="connect">Builds the connection of each attempt, or <see langword="null"/> for a connection over the attempt's own streams.</param>
+		/// <returns>The client, ready and connected to the server of its first connection.</returns>
+		internal static async Task<ScriptedClient> StartAsync(
+			LanguageServerClientOptions? options = null,
+			string initializeResultJson = ReadyCapabilitiesJson,
+			ILogger? logger = null,
+			LanguageServerClientHooks? hooks = null,
+			Func<long, bool>? serverMessageGate = null,
+			LanguageServerClientTestHooks? testHooks = null,
+			IReadOnlyList<string>? workspaceRootDirectoryPaths = null,
+			bool answerShutdown = true,
+			Func<ScriptedStartupAttempt, ILanguageServerConnection>? connect = null
+		)
+		{
+			var attempts = new List<ScriptedStartupAttempt>();
+
+			LanguageServerClient client = CreateScriptedStartupClient(
+				attempts,
+				options,
+				beforeInitializeRequest: null,
+				logger,
+				hooks,
+				testHooks,
+				serverMessageGate,
+				workspaceRootDirectoryPaths,
+				answerShutdown,
+				connect
+			);
+
+			Task<LanguageServerStartupResult> startTask = client.EnsureStartedAsync(CancellationToken.None);
+
+			try
+			{
+				await CompleteScriptedStartupAsync(startTask, attempts, attemptIndex: 0, initializeResultJson).ConfigureAwait(false);
+			}
+			catch
+			{
+				await client.DisposeAsync().ConfigureAwait(false);
+				throw;
+			}
+
+			return new ScriptedClient(client, attempts, startTask, release: null);
+		}
+
+		/// <summary>Starts a client and parks the start before its initialize request, so the session is attached and the client is not ready.</summary>
+		/// <param name="options">The client options, or <see langword="null"/> for the shared test options.</param>
+		/// <returns>The client, with its start pending until <see cref="CompleteStartAsync"/> or disposal ends it.</returns>
+		internal static async Task<ScriptedClient> StartParkedAsync(LanguageServerClientOptions? options = null)
+		{
+			var attempts = new List<ScriptedStartupAttempt>();
+			var parked = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+			var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+			LanguageServerClient client = CreateScriptedStartupClient(
+				attempts,
+				options,
+
+				beforeInitializeRequest: async cancellationToken =>
+				{
+					parked.TrySetResult();
+					await release.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
+				}
+			);
+
+			Task<LanguageServerStartupResult> startTask = client.EnsureStartedAsync(CancellationToken.None);
+
+			try
+			{
+				await parked.Task.WaitAsync(TestPolling.DefaultTimeout).ConfigureAwait(false);
+			}
+			catch
+			{
+				await client.DisposeAsync().ConfigureAwait(false);
+				throw;
+			}
+
+			return new ScriptedClient(client, attempts, startTask, release);
+		}
+
+		/// <summary>Lets a parked start send its initialize request and completes the handshake with the given result.</summary>
+		/// <param name="initializeResultJson">The raw JSON of the initialize result that the server answers with.</param>
+		/// <returns>The result of the start.</returns>
+		internal async Task<LanguageServerStartupResult> CompleteStartAsync(string initializeResultJson = ReadyCapabilitiesJson)
+		{
+			_release?.TrySetResult();
+
+			int requestId = await WaitForRequestIdAsync(Server.Recording).ConfigureAwait(false);
+
+			Server.Responses.Push(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, initializeResultJson));
+
+			return await StartTask.WaitAsync(TestPolling.DefaultTimeout).ConfigureAwait(false);
+		}
+
+		/// <summary>Marks the current connection unhealthy, unless it already is, and starts the client again, which opens the next connection and completes its handshake.</summary>
+		/// <param name="initializeResultJson">The raw JSON of the initialize result that the server of the new connection answers with.</param>
+		internal async Task RestartAsync(string initializeResultJson = ReadyCapabilitiesJson)
+		{
+			Client.TryMarkConnectionUnhealthy(Client.ConnectionGeneration);
+
+			Assert.IsFalse(Client.IsReady);
+
+			int attemptIndex = _attempts.Count;
+
+			StartTask = Client.EnsureStartedAsync(CancellationToken.None);
+
+			await CompleteScriptedStartupAsync(StartTask, _attempts, attemptIndex, initializeResultJson).ConfigureAwait(false);
+		}
+
+		/// <summary>Disposes the client, which ends a parked start.</summary>
+		public async ValueTask DisposeAsync()
+		{
+			await Client.DisposeAsync().ConfigureAwait(false);
+
+			try
+			{
+				await StartTask.ConfigureAwait(false);
+			}
+			catch (OperationCanceledException) { }
+		}
 	}
 
 	[TestMethod]
@@ -188,7 +421,7 @@ public sealed partial class LanguageServerClientTests
 			ScriptedStartupAttempt attempt = attempts[0];
 			int requestId = await WaitForRequestIdAsync(attempt.Recording).ConfigureAwait(false);
 
-			attempt.Responses.SetPayload(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, ReadyCapabilitiesJson));
+			attempt.Responses.Push(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, ReadyCapabilitiesJson));
 
 			Assert.IsFalse((await startTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false)).Succeeded);
 			Assert.IsTrue(invalidated);
@@ -272,7 +505,7 @@ public sealed partial class LanguageServerClientTests
 		ScriptedStartupAttempt attempt = attempts[0];
 		int requestId = await WaitForRequestIdAsync(attempt.Recording).ConfigureAwait(false);
 
-		attempt.Responses.SetPayload(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, """{ "capabilities": { "textDocumentSync": 0 } }"""));
+		attempt.Responses.Push(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, """{ "capabilities": { "textDocumentSync": 0 } }"""));
 
 		Assert.IsFalse((await startTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false)).Succeeded);
 		Assert.IsFalse(client.IsReady);
@@ -280,25 +513,11 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void CaptureServerCapabilitiesForGeneration_AfterConnectionInvalidation_DoesNotRepublishCapabilities()
+	public async Task CaptureServerCapabilitiesForGeneration_AfterConnectionInvalidation_DoesNotRepublishCapabilities()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartParkedAsync().ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 12,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, session);
-
+		LanguageServerClient client = scripted.Client;
 		InitializeResponse initializeResponse = DeserializeInitializeResponse(ReadyCapabilitiesJson);
 
 		CaptureServerCapabilities(client, initializeResponse);
@@ -319,47 +538,40 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task DiagnosticsCoalescer_DropsPayloadsQueuedBeforeConnectionInvalidation()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+		// The running coalescer judges a queued payload with the gate of the connection state, and this gate holds the judgment until the test
+		// has invalidated the connection, so the payload is deterministically queued before the invalidation and judged after it.
+		using var judgmentReleased = new ManualResetEventSlim(initialState: true);
+		LanguageServerClient? startedClient = null;
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 5,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(serverMessageGate: generation =>
+			{
+				judgmentReleased.Wait(TestPolling.DefaultTimeout);
 
+				return startedClient?.Composition.State.CanAcceptServerMessagesForGeneration(generation) ?? false;
+			})
+			.ConfigureAwait(false);
+
+		LanguageServerClient client = scripted.Client;
 		int publishedCount = 0;
 
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
-
-		// The server-message dispatcher must run so a payload that survives the invalidation gate would actually reach the
-		// subscriber; without it this test could not fail even if the drop logic were removed.
-		StartServerMessageDispatcher(client);
+		startedClient = client;
+		judgmentReleased.Reset();
 
 		client.DiagnosticsPublished += (_, _) => publishedCount++;
 
 		client.Composition.Router.QueueDiagnosticsPublished(
-			GetConnectionGeneration(session),
+			scripted.Generation,
 			CreateDiagnosticsParameters(TestUris.FileUri("queued.ext"), "Queued warning.")
 		);
 
-		Assert.IsTrue(client.TryMarkConnectionUnhealthy(GetConnectionGeneration(session)));
+		Assert.IsTrue(client.TryMarkConnectionUnhealthy(scripted.Generation));
 
-		Task diagnosticsCoalescerTask = client.Composition.Router.DiagnosticsCoalescer.RunAsync();
+		judgmentReleased.Set();
 
 		await TestPolling
 			.UntilAsync(() => client.Composition.Router.IsDrained, TestPolling.DefaultTimeout, "The router should deliver every queued payload.")
 			.ConfigureAwait(false);
-
-		client.Composition.Lifetime.Cancel();
-		await diagnosticsCoalescerTask.ConfigureAwait(false);
 
 		// A payload accepted before invalidation must not reach subscribers after the connection was marked unavailable.
 		Assert.AreEqual(0, publishedCount);

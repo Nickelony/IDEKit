@@ -131,7 +131,7 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 		provider.UpdateDocument(s_filePath, Content);
 		provider.RenameDocument(s_filePath, Path.Combine(s_workspaceRoot, "renamed.test"), Content);
 
-		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		Assert.IsEmpty(client.GetSentMethodNames());
 	}
@@ -193,7 +193,7 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 
 		provider.RenameDocument(s_filePath, caseVariantFilePath, Content);
 
-		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		Assert.AreEqual(1, client.GetSentMethodCount("textDocument/didOpen"));
 		Assert.AreEqual(0, client.GetSentMethodCount("textDocument/didClose"));
@@ -307,8 +307,9 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 
 		provider.CloseDocument(s_filePath);
 
-		// The close must wait for the temporary request lease; nothing is closed while the request is in flight.
-		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
+		// The close must wait for the temporary request lease; nothing is closed while the request is in flight. The close call defers
+		// to the lease and finishes, so the settled background tasks mark the point from which a close would have been sent.
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		Assert.AreEqual(0, client.GetSentMethodCount("textDocument/didClose"));
 
@@ -353,7 +354,7 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 
 		// The close is deferred because the temporary request lease still keeps the document tracked.
 		provider.CloseDocument(s_filePath);
-		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 		Assert.AreEqual(0, client.GetSentMethodCount("textDocument/didClose"));
 
 		// Reopening the document before the request drains cancels the deferred close: the host holds the document
@@ -364,7 +365,7 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 		requestGate.TrySetResult(true);
 		Assert.IsNull(await hoverTask.ConfigureAwait(false));
 
-		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		Assert.AreEqual(0, client.GetSentMethodCount("textDocument/didClose"));
 		Assert.AreEqual(1, client.GetSentMethodCount("textDocument/didOpen"));
@@ -403,7 +404,7 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/hover", 1, s_waitTimeout).ConfigureAwait(false));
 
 		provider.CloseDocument(s_filePath);
-		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 		Assert.AreEqual(0, client.GetSentMethodCount("textDocument/didClose"));
 
 		// The rename renames the still-tracked record while the request lease is active, so the pending close has
@@ -855,8 +856,8 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 			"The destination update requested after the rename must be applied to the renamed record."
 		);
 
-		// Negative probe: give a stale (wrongly retained) source update time to surface before counting.
-		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
+		// Negative probe: let every queued update finish, so a stale (wrongly retained) source update has surfaced before counting.
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		Assert.IsNull(provider.GetTrackedSnapshot(s_filePath), "A stale update for the vacated path must not recreate its record.");
 

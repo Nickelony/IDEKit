@@ -5,36 +5,26 @@ namespace Nickelony.Lsp.Client.Tests;
 
 public sealed partial class LanguageServerClientTests
 {
-	// The gate that decides whether a queued payload may still be delivered throws for connection generation 4, so a payload queued for
+	// The gate that decides whether a queued payload may still be delivered throws for one connection generation, so a payload queued for
 	// that generation makes the diagnostics coalescer fail for real; every other generation is accepted.
-	private static readonly Func<long, bool> s_diagnosticsCoalescerFaultGate = static generation =>
-		generation == 4 ? throw new IOException("Simulated diagnostics coalescer failure.") : true;
+	private static Func<long, bool> DiagnosticsCoalescerFaultGate(long faultingGeneration) =>
+		generation => generation == faultingGeneration ? throw new IOException("Simulated diagnostics coalescer failure.") : true;
+
+	private static readonly Func<long, bool> s_diagnosticsCoalescerFaultGate = DiagnosticsCoalescerFaultGate(faultingGeneration: 4);
 
 	[TestMethod]
 	public async Task DiagnosticsCoalescer_WhenItFaultsWhileTheClientIsReady_MarksTheClientUnhealthy()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions,
-			logger: null,
-			serverMessageGate: s_diagnosticsCoalescerFaultGate
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(serverMessageGate: DiagnosticsCoalescerFaultGate(faultingGeneration: 1))
+			.ConfigureAwait(false);
+
+		LanguageServerClient client = scripted.Client;
+
+		client.Composition.Router.QueueDiagnosticsPublished(
+			scripted.Generation,
+			CreateDiagnosticsParameters(TestUris.FileUri("test.ext"), "Fatal warning.")
 		);
-
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 4,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
-
-		client.Composition.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
-		client.Composition.Router.QueueDiagnosticsPublished(4, CreateDiagnosticsParameters(TestUris.FileUri("test.ext"), "Fatal warning."));
 
 		await TestPolling
 			.UntilAsync(
@@ -56,32 +46,19 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task DiagnosticsCoalescer_AfterARestart_PublishesDiagnosticsAgain()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions,
-			logger: null,
-			serverMessageGate: s_diagnosticsCoalescerFaultGate
-		);
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(serverMessageGate: DiagnosticsCoalescerFaultGate(faultingGeneration: 1))
+			.ConfigureAwait(false);
 
-		ConnectionSession originalSession = CreateConnectionSession(
-			client,
-			generation: 4,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
+		LanguageServerClient client = scripted.Client;
 		var publishedMessage = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
-
-		SetActiveSession(client, originalSession);
-		SetReadyState(client, true);
 
 		client.DiagnosticsPublished += (_, eventArgs) => publishedMessage.TrySetResult(eventArgs.Parameters.Diagnostics?[0].Message);
 
-		client.Composition.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
-		client.Composition.Router.QueueDiagnosticsPublished(4, CreateDiagnosticsParameters(TestUris.FileUri("test.ext"), "Fatal warning."));
+		client.Composition.Router.QueueDiagnosticsPublished(
+			scripted.Generation,
+			CreateDiagnosticsParameters(TestUris.FileUri("test.ext"), "Fatal warning.")
+		);
 
 		await TestPolling
 			.UntilAsync(
@@ -91,20 +68,10 @@ public sealed partial class LanguageServerClientTests
 			)
 			.ConfigureAwait(false);
 
-		ConnectionSession restartedSession = CreateConnectionSession(
-			client,
-			generation: 5,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, restartedSession);
-		client.Composition.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
-		SetReadyState(client, true);
+		await scripted.RestartAsync().ConfigureAwait(false);
 
 		client.Composition.Router.QueueDiagnosticsPublished(
-			GetConnectionGeneration(restartedSession),
+			scripted.Generation,
 			CreateDiagnosticsParameters(TestUris.FileUri("test.ext"), "Recovered warning.")
 		);
 

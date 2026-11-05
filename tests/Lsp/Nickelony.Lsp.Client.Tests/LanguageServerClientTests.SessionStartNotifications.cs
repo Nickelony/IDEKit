@@ -240,7 +240,7 @@ public sealed partial class LanguageServerClientTests
 		ScriptedStartupAttempt attempt = attempts[0];
 		int requestId = await WaitForRequestIdAsync(attempt.Recording).ConfigureAwait(false);
 
-		attempt.Responses.SetPayload(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, ReadyCapabilitiesJson));
+		attempt.Responses.Push(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, ReadyCapabilitiesJson));
 
 		await Assert.ThrowsAsync<OperationCanceledException>(() => startTask).ConfigureAwait(false);
 

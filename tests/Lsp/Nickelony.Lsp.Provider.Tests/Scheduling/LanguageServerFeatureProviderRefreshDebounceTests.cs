@@ -253,7 +253,7 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 		// The server already holds this text, as after a save of the text that the host already synchronized: nothing is sent and nothing is signaled.
 		rig.Provider.UpdateDocument(s_filePath, "local a = 1");
 
-		await Task.Delay(TestPolling.AbsenceWindow, CancellationToken.None).ConfigureAwait(false);
+		await rig.Provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		Assert.AreEqual(1, rig.Client.GetSentMethodCount(DidChangeMethod));
 		Assert.AreEqual(2, rig.Host.SynchronizedDocumentVersions.Count);
@@ -399,10 +399,10 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 		internal Task<bool> WaitForSynchronizedAsync(int count) =>
 			TestPolling.ForConditionAsync(() => Host.SynchronizedDocumentVersions.Count >= count, s_waitTimeout);
 
-		/// <summary>Waits the absence window, which has no completion signal, and asserts that no request beyond the counts started.</summary>
+		/// <summary>Waits until the background tasks of the provider settle, then asserts that no request beyond the counts started.</summary>
 		internal async Task AssertNoFurtherRequestsAsync(int tokens, int diagnostics)
 		{
-			await Task.Delay(TestPolling.AbsenceWindow, CancellationToken.None).ConfigureAwait(false);
+			await Provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 			Assert.AreEqual(tokens, TokenRequests);
 			Assert.AreEqual(diagnostics, DiagnosticRequests);

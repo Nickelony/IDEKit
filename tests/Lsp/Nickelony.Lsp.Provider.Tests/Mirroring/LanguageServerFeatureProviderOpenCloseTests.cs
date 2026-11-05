@@ -66,7 +66,9 @@ public sealed class LanguageServerFeatureProviderOpenCloseTests
 
 		provider.CloseDocument(s_filePath);
 
-		Assert.IsFalse(await client.WaitForMethodCountAsync(DidCloseMethod, 1, TestPolling.AbsenceWindow));
+		await provider.WaitForBackgroundTasksAsync();
+
+		Assert.AreEqual(0, client.GetSentMethodCount(DidCloseMethod));
 		Assert.IsFalse(client.GetSentMethodNames().Contains(DidOpenMethod));
 	}
 

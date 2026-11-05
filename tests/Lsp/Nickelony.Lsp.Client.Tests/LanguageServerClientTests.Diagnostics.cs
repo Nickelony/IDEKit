@@ -9,32 +9,23 @@ public sealed partial class LanguageServerClientTests
 	// connection-generation gate with one that accepts the session-less generation.
 	private static readonly Func<long, bool> s_unfencedServerMessageGate = static _ => true;
 
+	private const long StaleGeneration = 1;
+	private const long CurrentGeneration = 2;
+
+	// The tests that queue payloads of two generations replace the production gate with one that accepts only the current generation.
+	private static readonly Func<long, bool> s_currentGenerationServerMessageGate = static generation => generation == CurrentGeneration;
+
 	[TestMethod]
 	public async Task PublishDiagnostics_WhenConnectionIsAttachedButNotReady_DeliversDiagnostics()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartParkedAsync().ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 6,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
+		LanguageServerClient client = scripted.Client;
 		var publishedMessage = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
-
-		SetActiveSession(client, session);
-		client.Composition.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
 
 		client.DiagnosticsPublished += (_, eventArgs) => publishedMessage.TrySetResult(eventArgs.Parameters.Diagnostics?[0].Message);
 
-		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(session));
+		ClientRpcTarget rpcTarget = CreateRpcTarget(client, scripted.Generation);
 
 		rpcTarget.PublishDiagnostics(CreateDiagnosticsParameters(TestUris.FileUri("test.ext"), "Initial warning."));
 
@@ -47,35 +38,18 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task PublishDiagnostics_IgnoresUnhealthyConnectionGeneration()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
-
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 6,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		var publishedMessage = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
-
-		// Both loops must run: the diagnostics coalescer applies the generation gate and the server-message dispatcher delivers
+		// A started client runs both loops: the diagnostics coalescer applies the generation gate and the server-message dispatcher delivers
 		// queued payloads, so only this combination can prove the payload is dropped rather than undelivered.
-		client.Composition.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
+
+		LanguageServerClient client = scripted.Client;
+		var publishedMessage = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		client.DiagnosticsPublished += (_, eventArgs) => publishedMessage.TrySetResult(eventArgs.Parameters.Diagnostics?[0].Message);
 
 		client.TryMarkConnectionUnhealthy(client.ConnectionGeneration);
 
-		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(session));
+		ClientRpcTarget rpcTarget = CreateRpcTarget(client, scripted.Generation);
 
 		rpcTarget.PublishDiagnostics(CreateDiagnosticsParameters(TestUris.FileUri("test.ext"), "Ignored warning."));
 
@@ -89,27 +63,10 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task PublishDiagnostics_WhenPayloadIsDegraded_DropsNotificationWithoutRaising()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+		// A started client runs both loops, so a payload that the target failed to drop would reach the subscriber.
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 6,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
-
-		// Both loops run, so a payload that the target failed to drop would reach the subscriber.
-		client.Composition.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
-
+		LanguageServerClient client = scripted.Client;
 		int publishedCount = 0;
 		client.DiagnosticsPublished += (_, _) => Interlocked.Increment(ref publishedCount);
 
@@ -117,7 +74,7 @@ public sealed partial class LanguageServerClientTests
 		// target must drop it so it can never surface as "clear diagnostics for this document".
 		var degradedPayload = new PublishDiagnosticsParams(TestUris.FileUri("test.ext"), null, null) { IsDegraded = true };
 
-		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(session));
+		ClientRpcTarget rpcTarget = CreateRpcTarget(client, scripted.Generation);
 		rpcTarget.PublishDiagnostics(degradedPayload);
 
 		// The drop is synchronous, so nothing was queued; a payload that was queued is delivered before the router drains.
@@ -251,35 +208,20 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task DiagnosticsCoalescer_DropsQueuedDiagnosticsFromInactiveConnectionGeneration()
 	{
+		// The payloads are queued while the coalescer is idle, so the gate that accepts only the current generation judges both at once.
 		using var client = new LanguageServerClient(
 			workspaceRootDirectoryPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
-			options: s_defaultClientOptions
+			options: s_defaultClientOptions,
+			logger: null,
+			serverMessageGate: s_currentGenerationServerMessageGate
 		);
 
 		StartServerMessageDispatcher(client);
 
-		ConnectionSession oldSession = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		ConnectionSession newSession = CreateConnectionSession(
-			client,
-			generation: 2,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
 		int publishedCount = 0;
 		string? lastMessage = null;
-
-		SetActiveSession(client, newSession);
 
 		client.DiagnosticsPublished += (_, eventArgs) =>
 		{
@@ -289,12 +231,12 @@ public sealed partial class LanguageServerClientTests
 		};
 
 		client.Composition.Router.QueueDiagnosticsPublished(
-			GetConnectionGeneration(oldSession),
+			StaleGeneration,
 			CreateDiagnosticsParameters(TestUris.FileUri("stale.ext"), "Stale warning.")
 		);
 
 		client.Composition.Router.QueueDiagnosticsPublished(
-			GetConnectionGeneration(newSession),
+			CurrentGeneration,
 			CreateDiagnosticsParameters(TestUris.FileUri("current.ext"), "Current warning.")
 		);
 
@@ -310,35 +252,20 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task DiagnosticsCoalescer_SameUriStaleGenerationDoesNotOverwriteCurrentGenerationPayload()
 	{
+		// The payloads are queued while the coalescer is idle, so the gate that accepts only the current generation judges both at once.
 		using var client = new LanguageServerClient(
 			workspaceRootDirectoryPaths: [TestPaths.Root],
 			transport: s_exampleTransport,
 			hooks: null,
-			options: s_defaultClientOptions
+			options: s_defaultClientOptions,
+			logger: null,
+			serverMessageGate: s_currentGenerationServerMessageGate
 		);
 
 		StartServerMessageDispatcher(client);
 
-		ConnectionSession oldSession = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		ConnectionSession newSession = CreateConnectionSession(
-			client,
-			generation: 2,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
 		int publishedCount = 0;
 		string? lastMessage = null;
-
-		SetActiveSession(client, newSession);
 
 		client.DiagnosticsPublished += (_, eventArgs) =>
 		{
@@ -348,12 +275,12 @@ public sealed partial class LanguageServerClientTests
 		};
 
 		client.Composition.Router.QueueDiagnosticsPublished(
-			GetConnectionGeneration(newSession),
+			CurrentGeneration,
 			CreateDiagnosticsParameters(TestUris.FileUri("test.ext"), "Current warning.")
 		);
 
 		client.Composition.Router.QueueDiagnosticsPublished(
-			GetConnectionGeneration(oldSession),
+			StaleGeneration,
 			CreateDiagnosticsParameters(TestUris.FileUri("test.ext"), "Stale warning.")
 		);
 

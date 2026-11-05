@@ -215,19 +215,6 @@ The watcher timing constants are fixed in the FileWatching package: 250 ms and 2
 path, and the document version policy is internal and starts at 1. Promote each when a host needs it, through an options
 type or a constructor overload and never an optional parameter of an existing constructor.
 
-### CLIENT-15 - Start the client tests through a scripted transport
-**P4 · test · parked**
-
-About 95 test methods of `LanguageServerClientTests` install a session by hand: they build a `ConnectionSession` over
-recording streams with the white-box helpers `CreateConnectionSession`, `SetActiveSession` and `SetReadyState`, and so
-reach the connection state of the client's internal composition and bypass the public start path. The suites of the
-collaborators (`ConnectionState`, `ConnectionSessionSupervisor`, `ProtocolSender`) install sessions on purpose, because
-the collaborator is their subject. Each hand-installed test also fixes a connection generation and streams of its own,
-so the move needs a shared started-client fixture first; `CreateScriptedStartupClient` and `CompleteScriptedStartupAsync`
-show the shape.
-
-Done when those facade tests start through a scripted transport and the three white-box helpers are gone.
-
 ### CLIENT-16 - Diagnostics delivery measurement
 **P3 · perf · measurement-gated**
 

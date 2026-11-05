@@ -364,12 +364,10 @@ public sealed class DocumentRefreshDebouncerTests
 		Assert.IsTrue(await TestPolling.ForConditionAsync(() => host.Started.Count == 1, TestPolling.DefaultTimeout).ConfigureAwait(false));
 		Assert.AreSame(snapshots[^1], host.Started[0]);
 
-		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
-
+		// The refresh left the held set before it started, so no timer remains that could start a second one.
+		Assert.AreEqual(0, host.Debouncer.HeldCount);
 		Assert.HasCount(1, host.Started);
 	}
-
-	public required TestContext TestContext { get; set; }
 
 	private sealed class DebouncerHost : IDisposable
 	{

@@ -58,7 +58,9 @@ public sealed class LanguageServerFeatureProviderSaveTests
 
 		provider.SaveDocument(s_filePath);
 
-		Assert.IsFalse(await client.WaitForMethodCountAsync(DidSaveMethod, 1, TestPolling.AbsenceWindow));
+		await provider.WaitForBackgroundTasksAsync();
+
+		Assert.AreEqual(0, client.GetSentMethodCount(DidSaveMethod));
 		Assert.AreSequenceEqual([DidOpenMethod], client.GetSentMethodNames());
 	}
 
@@ -70,7 +72,9 @@ public sealed class LanguageServerFeatureProviderSaveTests
 
 		provider.SaveDocument(s_filePath);
 
-		Assert.IsFalse(await client.WaitForMethodCountAsync(DidSaveMethod, 1, TestPolling.AbsenceWindow));
+		await provider.WaitForBackgroundTasksAsync();
+
+		Assert.AreEqual(0, client.GetSentMethodCount(DidSaveMethod));
 		Assert.AreEqual(0, client.StartCallCount);
 		Assert.IsEmpty(client.GetSentMethodNames());
 	}
@@ -87,7 +91,9 @@ public sealed class LanguageServerFeatureProviderSaveTests
 
 		provider.SaveDocument(s_filePath);
 
-		Assert.IsFalse(await client.WaitForMethodCountAsync(DidSaveMethod, 1, TestPolling.AbsenceWindow));
+		await provider.WaitForBackgroundTasksAsync();
+
+		Assert.AreEqual(0, client.GetSentMethodCount(DidSaveMethod));
 	}
 
 	[TestMethod]
@@ -103,7 +109,9 @@ public sealed class LanguageServerFeatureProviderSaveTests
 		client.RaiseConnectionUnavailable();
 		provider.SaveDocument(s_filePath);
 
-		Assert.IsFalse(await client.WaitForMethodCountAsync(DidSaveMethod, 1, TestPolling.AbsenceWindow));
+		await provider.WaitForBackgroundTasksAsync();
+
+		Assert.AreEqual(0, client.GetSentMethodCount(DidSaveMethod));
 
 		// The lost session left no open copy for the save to name, so it declines before it tries to send, and no failed send is logged.
 		Assert.IsFalse(logger.Messages.Any(message => message.Contains("Document save", StringComparison.Ordinal)));
@@ -125,7 +133,8 @@ public sealed class LanguageServerFeatureProviderSaveTests
 
 		provider.SaveDocument(s_filePath);
 
-		// The change is still in flight, and the save waits behind it in the document's lane.
+		// The change is still in flight, and the save waits behind it in the document's lane. The held change keeps its background task
+		// pending, so only the window can show that the save has not been sent.
 		Assert.IsFalse(await client.WaitForMethodCountAsync(DidSaveMethod, 1, TestPolling.AbsenceWindow));
 
 		client.ReleaseChangeNotification();
@@ -166,6 +175,8 @@ public sealed class LanguageServerFeatureProviderSaveTests
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DidOpenMethod, 1, TestPolling.DefaultTimeout));
 
 		provider.SaveDocument(s_filePath);
+
+		// The blocked open keeps its background task pending, so only the window can show that the save has not been sent.
 		Assert.IsFalse(await client.WaitForMethodCountAsync(DidSaveMethod, 1, TestPolling.AbsenceWindow));
 
 		client.ReleaseOpenNotification();
@@ -185,7 +196,8 @@ public sealed class LanguageServerFeatureProviderSaveTests
 		provider.OpenDocument(s_filePath, "local value = 1");
 		provider.SaveDocument(s_filePath);
 
-		// Neither call reached the server, because the connection is still starting, and the save did not overtake the open.
+		// Neither call reached the server, because the connection is still starting, and the save did not overtake the open. The blocked
+		// start keeps both background tasks pending, so only the window can show that nothing has been sent.
 		Assert.IsFalse(await client.WaitForMethodCountAsync(DidOpenMethod, 1, TestPolling.AbsenceWindow));
 		Assert.IsEmpty(client.GetSentMethodNames());
 
@@ -206,7 +218,10 @@ public sealed class LanguageServerFeatureProviderSaveTests
 		provider.SaveDocument(s_filePath);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DidSaveMethod, 2, TestPolling.DefaultTimeout));
-		Assert.IsFalse(await client.WaitForMethodCountAsync(DidSaveMethod, 3, TestPolling.AbsenceWindow));
+
+		await provider.WaitForBackgroundTasksAsync();
+
+		Assert.AreEqual(2, client.GetSentMethodCount(DidSaveMethod));
 	}
 
 	[TestMethod]
@@ -238,7 +253,9 @@ public sealed class LanguageServerFeatureProviderSaveTests
 
 		provider.SaveDocument("not a path");
 
-		Assert.IsFalse(await client.WaitForMethodCountAsync(DidSaveMethod, 1, TestPolling.AbsenceWindow));
+		await provider.WaitForBackgroundTasksAsync();
+
+		Assert.AreEqual(0, client.GetSentMethodCount(DidSaveMethod));
 	}
 
 	[TestMethod]
@@ -255,7 +272,10 @@ public sealed class LanguageServerFeatureProviderSaveTests
 		provider.SaveDocument(s_filePath);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DidSaveMethod, 1, TestPolling.DefaultTimeout));
-		Assert.IsFalse(await client.WaitForMethodCountAsync(DidSaveMethod, 2, TestPolling.AbsenceWindow));
+
+		await provider.WaitForBackgroundTasksAsync();
+
+		Assert.AreEqual(1, client.GetSentMethodCount(DidSaveMethod));
 
 		JsonElement parameters = client.GetLastNotificationParameters(DidSaveMethod);
 

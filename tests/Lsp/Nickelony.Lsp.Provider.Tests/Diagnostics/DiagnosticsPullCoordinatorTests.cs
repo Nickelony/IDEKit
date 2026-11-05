@@ -163,7 +163,7 @@ public sealed class DiagnosticsPullCoordinatorTests
 		fixture.Coordinator.CancelAll();
 		fixture.Coordinator.Trigger(fixture.Document);
 
-		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken);
+		await fixture.Context.WaitForBackgroundTasksAsync();
 
 		Assert.AreEqual(0, fixture.Client.GetSentMethodCount(DocumentDiagnosticMethod));
 	}
@@ -176,10 +176,8 @@ public sealed class DiagnosticsPullCoordinatorTests
 		fixture.Coordinator.Trigger(fixture.Document);
 		fixture.Coordinator.RequestRefresh();
 
-		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken);
+		await fixture.Context.WaitForBackgroundTasksAsync();
 
 		Assert.AreEqual(0, fixture.Client.GetSentMethodCount(DocumentDiagnosticMethod));
 	}
-
-	public TestContext TestContext { get; set; } = null!;
 }

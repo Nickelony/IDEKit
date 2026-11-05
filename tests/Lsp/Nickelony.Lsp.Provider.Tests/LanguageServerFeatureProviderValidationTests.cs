@@ -211,7 +211,7 @@ public sealed class LanguageServerFeatureProviderValidationTests
 		provider.RenameDocument("   ", s_filePath, Content);
 		provider.RenameDocument(s_filePath, "   ", Content);
 
-		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
+		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		Assert.IsEmpty(client.GetSentMethodNames());
 	}

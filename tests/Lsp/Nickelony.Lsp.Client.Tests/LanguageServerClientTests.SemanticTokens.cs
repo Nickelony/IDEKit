@@ -5,29 +5,12 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task RefreshSemanticTokensAsync_RaisesEventAndReturnsNull()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
-		StartServerMessageDispatcher(client);
-
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
+		LanguageServerClient client = scripted.Client;
 		var refreshRequested = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
-
-		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(session));
+		ClientRpcTarget rpcTarget = CreateRpcTarget(client, scripted.Generation);
 
 		client.SemanticTokensRefreshRequested += (_, _) => refreshRequested.TrySetResult(true);
 
@@ -40,30 +23,13 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task RefreshSemanticTokensAsync_ReturnsBeforeSlowSubscriberCompletes()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
-		StartServerMessageDispatcher(client);
-
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
+		LanguageServerClient client = scripted.Client;
 		var handlerEntered = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var allowHandlerToFinish = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
-
-		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(session));
+		ClientRpcTarget rpcTarget = CreateRpcTarget(client, scripted.Generation);
 
 		client.SemanticTokensRefreshRequested += (_, _) =>
 		{
@@ -87,31 +53,14 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task RefreshSemanticTokensAsync_SlowSubscriberDoesNotBlockLaterSubscriber()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
-		StartServerMessageDispatcher(client);
-
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
+		LanguageServerClient client = scripted.Client;
 		var firstSubscriberEntered = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var secondSubscriberObserved = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var allowFirstSubscriberToFinish = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
-
-		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(session));
+		ClientRpcTarget rpcTarget = CreateRpcTarget(client, scripted.Generation);
 
 		client.SemanticTokensRefreshRequested += (_, _) =>
 		{
@@ -191,23 +140,9 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task RefreshSemanticTokensAsync_CoalescesRepeatedRequestsWhileSubscriberIsBusy()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
-		StartServerMessageDispatcher(client);
-
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
+		LanguageServerClient client = scripted.Client;
 		var firstHandlerEntered = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var allowFirstHandlerToFinish = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var secondHandlerEntered = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -215,10 +150,7 @@ public sealed partial class LanguageServerClientTests
 
 		int refreshRequestedCount = 0;
 
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
-
-		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(session));
+		ClientRpcTarget rpcTarget = CreateRpcTarget(client, scripted.Generation);
 
 		client.SemanticTokensRefreshRequested += (_, _) =>
 		{
@@ -322,39 +254,17 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task RefreshSemanticTokensAsync_IgnoresStaleConnectionGeneration()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
-		StartServerMessageDispatcher(client);
-
-		ConnectionSession oldSession = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		ConnectionSession newSession = CreateConnectionSession(
-			client,
-			generation: 2,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
+		LanguageServerClient client = scripted.Client;
+		long staleGeneration = scripted.Generation;
 		int refreshRequestedCount = 0;
 
-		SetActiveSession(client, newSession);
-		SetReadyState(client, true);
+		await scripted.RestartAsync().ConfigureAwait(false);
 
 		client.SemanticTokensRefreshRequested += (_, _) => refreshRequestedCount++;
 
-		ClientRpcTarget oldRpcTarget = CreateRpcTarget(client, GetConnectionGeneration(oldSession));
+		ClientRpcTarget oldRpcTarget = CreateRpcTarget(client, staleGeneration);
 		object? result = await oldRpcTarget.RefreshSemanticTokensAsync().ConfigureAwait(false);
 
 		// A broken gate would enqueue the refresh for asynchronous server-message dispatch; wait for the pipeline to
@@ -370,30 +280,14 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task RefreshSemanticTokensAsync_WhenConnectionIsAttachedButNotReady_DeliversRefreshRequest()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartParkedAsync().ConfigureAwait(false);
 
-		StartServerMessageDispatcher(client);
-
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
+		LanguageServerClient client = scripted.Client;
 		var refreshRequested = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-
-		SetActiveSession(client, session);
 
 		client.SemanticTokensRefreshRequested += (_, _) => refreshRequested.TrySetResult(true);
 
-		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(session));
+		ClientRpcTarget rpcTarget = CreateRpcTarget(client, scripted.Generation);
 		object? result = await rpcTarget.RefreshSemanticTokensAsync().ConfigureAwait(false);
 
 		Assert.IsNull(result);
@@ -404,33 +298,16 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task RefreshSemanticTokensAsync_IgnoresUnhealthyConnectionGeneration()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
-		StartServerMessageDispatcher(client);
-
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
+		LanguageServerClient client = scripted.Client;
 		int refreshRequestedCount = 0;
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
 
 		client.SemanticTokensRefreshRequested += (_, _) => refreshRequestedCount++;
 
 		client.TryMarkConnectionUnhealthy(client.ConnectionGeneration);
 
-		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(session));
+		ClientRpcTarget rpcTarget = CreateRpcTarget(client, scripted.Generation);
 		object? result = await rpcTarget.RefreshSemanticTokensAsync().ConfigureAwait(false);
 
 		// A broken gate would enqueue the refresh for asynchronous server-message dispatch; wait for the pipeline to

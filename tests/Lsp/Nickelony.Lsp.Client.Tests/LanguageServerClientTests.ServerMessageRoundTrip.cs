@@ -1,4 +1,3 @@
-using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 
@@ -14,27 +13,11 @@ public sealed partial class LanguageServerClientTests
 	public async Task ServerMessage_ForUnservicedRequestsAndNotifications_AnswersWithNullAndNeverFaults()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
-		using var serverFrameStream = new ScriptedServerFrameStream();
-		using var hostOutputStream = new RecordingStream();
 
-		await using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			options: s_briefTeardownClientOptions,
-			logger: logger.CreateLogger<LanguageServerClient>()
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 6,
-			process: null,
-			serverOutputStream: serverFrameStream,
-			serverInputStream: hostOutputStream,
-			startListening: true
-		);
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
+		ScriptedServerFrameStream serverFrameStream = scripted.Server.Responses;
+		RecordingStream hostOutputStream = scripted.Server.Recording;
 
 		// A server request this client deliberately does not service must still be answered - with a null result,
 		// not a method-not-found error - so the server's call never deadlocks. The unsupported notifications
@@ -46,7 +29,7 @@ public sealed partial class LanguageServerClientTests
 
 		await TestPolling
 			.UntilAsync(
-				() => JsonRpcFrameTestHelpers.ExtractWrittenMessages(hostOutputStream.GetWrittenText()).Count > 0,
+				() => JsonRpcFrameTestHelpers.ExtractWrittenMessages(hostOutputStream.GetWrittenText()).Any(message => message.Method is null),
 				TimeSpan.FromSeconds(5),
 				"The client should answer the unserviced server request."
 			)
@@ -69,39 +52,26 @@ public sealed partial class LanguageServerClientTests
 		Assert.AreEqual(1, response.GetProperty("id").GetInt32());
 		Assert.IsFalse(response.TryGetProperty("error", out _));
 		Assert.AreEqual(JsonValueKind.Null, response.GetProperty("result").ValueKind);
-		Assert.IsFalse(session.JsonRpc!.Completion.IsFaulted);
+		Assert.IsFalse(scripted.Session.JsonRpc!.Completion.IsFaulted);
 
 		// The acknowledgment is logged as an ignored server message rather than surfaced to the host.
-		Assert.IsTrue(logger.HasEntryAtLeast(LogLevel.Debug), string.Join(Environment.NewLine, logger.Logs));
+		Assert.Contains(
+			log => log.StartsWith("Debug|", StringComparison.Ordinal) && log.Contains("window/workDoneProgress/create", StringComparison.Ordinal),
+			logger.Logs,
+			string.Join(Environment.NewLine, logger.Logs)
+		);
 	}
 
 	[TestMethod]
 	public async Task ServerMessage_RequestWithNullParams_ReachesItsRpcMethodAndIsAnswered()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
-		using var serverFrameStream = new ScriptedServerFrameStream();
-		using var hostOutputStream = new RecordingStream();
 
-		await using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			options: s_briefTeardownClientOptions,
-			logger: logger.CreateLogger<LanguageServerClient>()
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
 
-		StartServerMessageDispatcher(client);
-
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 7,
-			process: null,
-			serverOutputStream: serverFrameStream,
-			serverInputStream: hostOutputStream,
-			startListening: true
-		);
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
+		LanguageServerClient client = scripted.Client;
+		ScriptedServerFrameStream serverFrameStream = scripted.Server.Responses;
+		RecordingStream hostOutputStream = scripted.Server.Recording;
 
 		var refreshRequested = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		client.SemanticTokensRefreshRequested += (_, _) => refreshRequested.TrySetResult(true);
@@ -133,56 +103,5 @@ public sealed partial class LanguageServerClientTests
 			logger.Logs,
 			string.Join(Environment.NewLine, logger.Logs)
 		);
-	}
-
-	/// <summary>
-	/// Read stream that yields scripted server frames and then blocks, so the JSON-RPC read loop stays alive while the client writes its reply
-	/// instead of observing an end of stream.
-	/// </summary>
-	private sealed class ScriptedServerFrameStream : Stream
-	{
-		private readonly System.Threading.Channels.Channel<byte[]> _frames = System.Threading.Channels.Channel.CreateUnbounded<byte[]>();
-
-		private byte[]? _currentFrame;
-		private int _position;
-
-		/// <summary>Queues one complete frame for the host to read.</summary>
-		/// <param name="frame">The framed payload (header and body).</param>
-		public void Push(string frame) => _frames.Writer.TryWrite(Encoding.UTF8.GetBytes(frame));
-
-		public override bool CanRead => true;
-		public override bool CanSeek => false;
-		public override bool CanWrite => false;
-		public override long Length => throw new NotSupportedException();
-
-		public override long Position
-		{
-			get => throw new NotSupportedException();
-			set => throw new NotSupportedException();
-		}
-
-		public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
-
-		public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
-		{
-			if (_currentFrame is null || _position >= _currentFrame.Length)
-			{
-				_currentFrame = await _frames.Reader.ReadAsync(cancellationToken).ConfigureAwait(false);
-				_position = 0;
-			}
-
-			int bytesToCopy = Math.Min(buffer.Length, _currentFrame.Length - _position);
-			_currentFrame.AsMemory(_position, bytesToCopy).CopyTo(buffer);
-			_position += bytesToCopy;
-			return bytesToCopy;
-		}
-
-		public override void Flush() { }
-
-		public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
-
-		public override void SetLength(long value) => throw new NotSupportedException();
-
-		public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
 	}
 }

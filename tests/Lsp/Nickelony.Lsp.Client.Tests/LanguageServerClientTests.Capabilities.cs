@@ -7,30 +7,16 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	[DataRow(false, DisplayName = "Fresh client before startup")]
 	[DataRow(true, DisplayName = "Active connection session before the handshake")]
-	public void ClientWithoutNegotiatedCapabilities_ExposesNoServerCapabilities(bool hasActiveSessionBeforeHandshake)
+	public async Task ClientWithoutNegotiatedCapabilities_ExposesNoServerCapabilities(bool hasActiveSessionBeforeHandshake)
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+		await using ScriptedClient? parked = hasActiveSessionBeforeHandshake ? await ScriptedClient.StartParkedAsync().ConfigureAwait(false) : null;
 
-		long expectedGeneration = 0;
+		using LanguageServerClient? fresh = parked is null
+			? new LanguageServerClient(workspaceRootDirectoryPaths: [TestPaths.Root], transport: s_exampleTransport, hooks: null, options: s_defaultClientOptions)
+			: null;
 
-		if (hasActiveSessionBeforeHandshake)
-		{
-			ConnectionSession session = CreateConnectionSession(
-				client,
-				generation: 3,
-				process: null,
-				serverOutputStream: Stream.Null,
-				serverInputStream: Stream.Null
-			);
-
-			SetActiveSession(client, session);
-			expectedGeneration = 3;
-		}
+		LanguageServerClient client = parked?.Client ?? fresh ?? throw new InvalidOperationException("The test has no client.");
+		long expectedGeneration = parked?.Generation ?? 0;
 
 		Assert.IsFalse(client.IsReady);
 		Assert.AreEqual(expectedGeneration, client.ConnectionGeneration);

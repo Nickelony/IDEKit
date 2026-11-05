@@ -222,7 +222,7 @@ public sealed class DocumentRenameCoordinatorTests
 		gate.SetResult();
 
 		Assert.IsTrue(await renameTask.WaitAsync(s_waitTimeout, TestContext.CancellationToken));
-		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken);
+		await fixture.Context.WaitForBackgroundTasksAsync();
 
 		Assert.IsFalse(fixture.Documents.IsTrackedNormalized(oldPath), "A stale update must not recreate the vacated path.");
 	}

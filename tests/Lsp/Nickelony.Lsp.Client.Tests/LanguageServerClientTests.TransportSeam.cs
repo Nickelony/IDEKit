@@ -11,7 +11,7 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task EnsureStartedAsync_WithACustomTransportAndNoExecutable_CompletesTheHandshakeAndDisposesTheConnectionOnTeardown()
 	{
-		using var serverOutputStream = new DeferredPersistentJsonRpcResponseStream();
+		using var serverOutputStream = new ScriptedServerFrameStream();
 		using var serverInputStream = new RecordingStream();
 		var connection = new RecordingLanguageServerConnection(serverOutputStream, serverInputStream);
 
@@ -25,7 +25,7 @@ public sealed partial class LanguageServerClientTests
 			Task<LanguageServerStartupResult> startTask = client.EnsureStartedAsync(CancellationToken.None);
 
 			int requestId = await WaitForRequestIdAsync(serverInputStream).ConfigureAwait(false);
-			serverOutputStream.SetPayload(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, ReadyCapabilitiesJson));
+			serverOutputStream.Push(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, ReadyCapabilitiesJson));
 
 			Assert.IsTrue((await startTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false)).Succeeded);
 			Assert.IsTrue(client.IsReady);
@@ -52,10 +52,6 @@ public sealed partial class LanguageServerClientTests
 	[TestMethod]
 	public async Task DisposeAsync_WithAConnectionButNoProcess_SendsTheGracefulShutdownSequence()
 	{
-		using var responseStream = new GatedReadStream();
-		using var recordingStream = new RecordingStream();
-		var connection = new RecordingLanguageServerConnection(responseStream, recordingStream);
-
 		// The unanswered shutdown request alone spends most of the seam options' disposal budget, so a loaded run could cut
 		// the session teardown short before the exit notification is written; the wider budget leaves the whole sequence inside it.
 		LanguageServerClientOptions options = CreateSeamOptions() with
@@ -63,26 +59,28 @@ public sealed partial class LanguageServerClientTests
 			DisposeWaitTimeout = TestPolling.DefaultTimeout,
 		};
 
-		await using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options
-		);
+		RecordingLanguageServerConnection? createdConnection = null;
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: responseStream,
-			serverInputStream: recordingStream,
-			startListening: true,
-			connection
-		);
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(
+				options,
+				answerShutdown: false,
 
-		SetActiveSession(client, session);
+				connect: attempt =>
+				{
+					createdConnection = new RecordingLanguageServerConnection(attempt.Responses, attempt.Recording);
 
-		await client.DisposeAsync().ConfigureAwait(false);
+					return createdConnection;
+				}
+			)
+			.ConfigureAwait(false);
+
+		RecordingLanguageServerConnection connection =
+			createdConnection ?? throw new InvalidOperationException("The transport created no connection.");
+
+		RecordingStream recordingStream = scripted.Server.Recording;
+
+		await scripted.Client.DisposeAsync().ConfigureAwait(false);
 
 		string writtenPayload = recordingStream.GetWrittenText();
 

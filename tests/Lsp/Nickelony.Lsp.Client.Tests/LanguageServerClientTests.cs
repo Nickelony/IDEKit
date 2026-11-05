@@ -1,7 +1,5 @@
-using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
-using StreamJsonRpc;
 
 namespace Nickelony.Lsp.Client.Tests;
 
@@ -16,11 +14,11 @@ public sealed partial class LanguageServerClientTests
 		DisposeWaitTimeout = TimeSpan.FromMilliseconds(2000),
 	};
 
-	// A test whose session comes from CreateConnectionSession and that never looks at teardown messaging shortens the shutdown wait: the session
-	// has a connection, so disposal still runs the protocol shutdown against a peer that never answers.
+	// A test that never looks at teardown messaging shortens the shutdown wait: a started client runs the protocol shutdown on disposal, and a
+	// server that never answers it would hold the disposal for the whole timeout.
 	private static readonly TimeSpan s_briefShutdownRequestTimeout = TimeSpan.FromMilliseconds(50);
 
-	// The transport of the tests that install their session through CreateConnectionSession; its executable does not exist, so a connect fails.
+	// The transport of the tests that build a client without starting it; its executable does not exist, so a connect fails.
 	private static readonly StdioLanguageServerTransport s_exampleTransport = new("example-language-server.exe");
 
 	private static readonly LanguageServerClientOptions s_briefTeardownClientOptions = s_defaultClientOptions with
@@ -62,57 +60,11 @@ public sealed partial class LanguageServerClientTests
 		await disposeTask.ConfigureAwait(false);
 	}
 
-	private static ConnectionSession CreateConnectionSession(
-		LanguageServerClient client,
-		long generation,
-		Process? process,
-		Stream serverOutputStream,
-		Stream serverInputStream,
-		bool startListening = false,
-		ILanguageServerConnection? connection = null
-	)
-	{
-		var session = new ConnectionSession(connectionGeneration: generation, process, readStream: serverOutputStream, writeStream: serverInputStream)
-		{
-			Connection = connection ?? new RecordingLanguageServerConnection(serverOutputStream, serverInputStream, process),
-			RpcTarget = client.Composition.SessionFactory.CreateRpcTarget(generation),
-		};
-
-		session.MessageHandler = client.Composition.SessionFactory.CreateMessageHandler(
-			serverInputStream,
-			serverOutputStream,
-			generation,
-			limitExceeded: session.RecordServerOutputFailure
-		);
-
-		JsonRpc jsonRpc = client.Composition.SessionFactory.CreateJsonRpc(session);
-		session.JsonRpc = jsonRpc;
-		session.RpcCompletionTask = jsonRpc.Completion;
-
-		if (startListening)
-			jsonRpc.StartListening();
-
-		return session;
-	}
-
 	private static ClientRpcTarget CreateRpcTarget(LanguageServerClient client, long generation = 0) =>
 		client.Composition.SessionFactory.CreateRpcTarget(generation);
 
-	private static void SetActiveSession(LanguageServerClient client, ConnectionSession session) =>
-		client.Composition.State.SetActiveSession(session);
-
-	private static void SetReadyState(LanguageServerClient client, bool isReady)
-	{
-		if (isReady)
-			client.Composition.State.MarkCapabilityReadyForGeneration(client.ConnectionGeneration);
-		else
-			client.Composition.State.MarkCapabilityNotReadyForGeneration(client.ConnectionGeneration);
-	}
-
 	private static void CaptureServerCapabilities(LanguageServerClient client, InitializeResponse response) =>
 		client.Composition.State.CaptureServerCapabilitiesForGeneration(client.ConnectionGeneration, response);
-
-	private static long GetConnectionGeneration(ConnectionSession session) => session.ConnectionGeneration;
 
 	private static void RecordStandardErrorLine(ConnectionSession session, string line) => session.RecordStandardErrorLine(line);
 
@@ -210,97 +162,5 @@ public sealed partial class LanguageServerClientTests
 		Assert.IsTrue(found, $"Timed out waiting for the written payload to contain '{expectedText}'.");
 
 		return writtenText;
-	}
-
-	private sealed class DeferredJsonRpcResponseStream : Stream
-	{
-		private readonly TaskCompletionSource<byte[]> _payloadSource = new(TaskCreationOptions.RunContinuationsAsynchronously);
-
-		private byte[]? _payloadBytes;
-		private int _position;
-
-		public override bool CanRead => true;
-		public override bool CanSeek => false;
-		public override bool CanWrite => false;
-		public override long Length => _payloadBytes?.Length ?? 0;
-
-		public override long Position
-		{
-			get => _position;
-			set => throw new NotSupportedException();
-		}
-
-		public void SetPayload(string payload) => _payloadSource.TrySetResult(Encoding.UTF8.GetBytes(payload));
-
-		public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
-
-		public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
-		{
-			_payloadBytes ??= await _payloadSource.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
-
-			if (_position >= _payloadBytes.Length)
-				return 0;
-
-			int bytesToCopy = Math.Min(buffer.Length, _payloadBytes.Length - _position);
-			_payloadBytes.AsMemory(_position, bytesToCopy).CopyTo(buffer);
-			_position += bytesToCopy;
-			return bytesToCopy;
-		}
-
-		public override void Flush() { }
-
-		public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
-
-		public override void SetLength(long value) => throw new NotSupportedException();
-
-		public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
-	}
-
-	private sealed class DeferredPersistentJsonRpcResponseStream : Stream
-	{
-		private readonly TaskCompletionSource<byte[]> _payloadSource = new(TaskCreationOptions.RunContinuationsAsynchronously);
-		private readonly TaskCompletionSource<bool> _completionSource = new(TaskCreationOptions.RunContinuationsAsynchronously);
-
-		private byte[]? _payloadBytes;
-		private int _position;
-
-		public override bool CanRead => true;
-		public override bool CanSeek => false;
-		public override bool CanWrite => false;
-		public override long Length => _payloadBytes?.Length ?? 0;
-
-		public override long Position
-		{
-			get => _position;
-			set => throw new NotSupportedException();
-		}
-
-		public void SetPayload(string payload) => _payloadSource.TrySetResult(Encoding.UTF8.GetBytes(payload));
-
-		public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
-
-		public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
-		{
-			_payloadBytes ??= await _payloadSource.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
-
-			if (_position < _payloadBytes.Length)
-			{
-				int bytesToCopy = Math.Min(buffer.Length, _payloadBytes.Length - _position);
-				_payloadBytes.AsMemory(_position, bytesToCopy).CopyTo(buffer);
-				_position += bytesToCopy;
-				return bytesToCopy;
-			}
-
-			await _completionSource.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
-			return 0;
-		}
-
-		public override void Flush() { }
-
-		public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
-
-		public override void SetLength(long value) => throw new NotSupportedException();
-
-		public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
 	}
 }

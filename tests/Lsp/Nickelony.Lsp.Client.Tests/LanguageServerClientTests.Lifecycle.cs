@@ -8,34 +8,24 @@ public sealed partial class LanguageServerClientTests
 {
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
-	public void Dispose_WritesGracefulShutdownMessagesAndLogsGracefulAttempt()
+	public async Task Dispose_WritesGracefulShutdownMessagesAndLogsGracefulAttempt()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
 		using Process process = ProcessTestHelpers.StartDisposableProcess();
 
-		using var serverOutputStream = new GatedReadStream();
-		using var serverInputStream = new RecordingStream();
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(
+				s_defaultClientOptions,
+				logger: logger.CreateLogger<LanguageServerClient>(),
+				connect: attempt => new RecordingLanguageServerConnection(attempt.Responses, attempt.Recording, process)
+			)
+			.ConfigureAwait(false);
 
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: new StdioLanguageServerTransport(process.StartInfo.FileName),
-			options: s_defaultClientOptions,
-			logger: logger.CreateLogger<LanguageServerClient>()
-		);
+		RecordingStream serverInputStream = scripted.Server.Recording;
+		long activeGeneration = scripted.Generation;
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 1,
-			process,
-			serverOutputStream,
-			serverInputStream,
-			startListening: true
-		);
-
-		SetActiveSession(client, session);
-
-		client.Dispose();
+		scripted.Client.Dispose();
 
 		string writtenPayload = serverInputStream.GetWrittenText();
 
@@ -46,7 +36,7 @@ public sealed partial class LanguageServerClientTests
 			log =>
 				log.StartsWith("Info|", StringComparison.Ordinal)
 				&& log.Contains("Attempting graceful shutdown", StringComparison.Ordinal)
-				&& log.Contains("generation 1", StringComparison.OrdinalIgnoreCase),
+				&& log.Contains($"generation {activeGeneration}", StringComparison.OrdinalIgnoreCase),
 
 			logger.Logs,
 			string.Join(Environment.NewLine, logger.Logs)
@@ -59,28 +49,16 @@ public sealed partial class LanguageServerClientTests
 	{
 		using Process process = ProcessTestHelpers.StartDisposableProcess();
 
-		using var serverOutputStream = new GatedReadStream();
-		using var serverInputStream = new RecordingStream();
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(
+				s_defaultClientOptions,
+				connect: attempt => new RecordingLanguageServerConnection(attempt.Responses, attempt.Recording, process)
+			)
+			.ConfigureAwait(false);
 
-		await using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: new StdioLanguageServerTransport(process.StartInfo.FileName),
-			hooks: null,
-			options: s_defaultClientOptions
-		);
+		RecordingStream serverInputStream = scripted.Server.Recording;
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 1,
-			process,
-			serverOutputStream,
-			serverInputStream,
-			startListening: true
-		);
-
-		SetActiveSession(client, session);
-
-		await client.DisposeAsync().ConfigureAwait(false);
+		await scripted.Client.DisposeAsync().ConfigureAwait(false);
 
 		string writtenPayload = serverInputStream.GetWrittenText();
 
@@ -238,25 +216,11 @@ public sealed partial class LanguageServerClientTests
 	{
 		var releaseTeardown = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		await using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: s_defaultClientOptions,
-			logger: null,
-			testHooks: new LanguageServerClientTestHooks { BeforeTeardown = () => releaseTeardown.Task }
-		);
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(testHooks: new LanguageServerClientTestHooks { BeforeTeardown = () => releaseTeardown.Task })
+			.ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
+		LanguageServerClient client = scripted.Client;
 
 		// Teardown is parked at its first step, so the client is disposed while the active session and the readiness
 		// this test asserts on are still in place.
@@ -543,43 +507,33 @@ public sealed partial class LanguageServerClientTests
 		using Process process = ProcessTestHelpers.StartDisposableProcess();
 		int processId = process.Id;
 
-		using var serverOutputStream = new GatedReadStream();
-		using var serverInputStream = new RecordingStream();
-
 		// The disposal budget must cover the shutdown-request timeout plus the exit grace period and the
 		// kill, so the forced-termination warning is emitted before the budget is exhausted.
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: new StdioLanguageServerTransport(process.StartInfo.FileName),
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(
+				LanguageServerClientOptions.Default with
+				{
+					ShutdownRequestTimeout = TimeSpan.FromMilliseconds(1500),
+					DisposeWaitTimeout = TimeSpan.FromSeconds(5),
+				},
 
-			options: LanguageServerClientOptions.Default with
-			{
-				ShutdownRequestTimeout = TimeSpan.FromMilliseconds(1500),
-				DisposeWaitTimeout = TimeSpan.FromSeconds(5),
-			},
+				logger: logger.CreateLogger<LanguageServerClient>(),
+				answerShutdown: false,
+				connect: attempt => new RecordingLanguageServerConnection(attempt.Responses, attempt.Recording, process)
+			)
+			.ConfigureAwait(false);
 
-			logger: logger.CreateLogger<LanguageServerClient>()
-		);
+		RecordStandardErrorLine(scripted.Session, "The example language server did not respond to shutdown.");
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 7,
-			process,
-			serverOutputStream,
-			serverInputStream,
-			startListening: true
-		);
+		long activeGeneration = scripted.Generation;
 
-		SetActiveSession(client, session);
-		RecordStandardErrorLine(session, "The example language server did not respond to shutdown.");
-
-		client.Dispose();
+		scripted.Client.Dispose();
 
 		Assert.Contains(
 			log =>
 				log.StartsWith("Warn|", StringComparison.Ordinal)
 				&& log.Contains("did not acknowledge shutdown", StringComparison.OrdinalIgnoreCase)
-				&& log.Contains("generation 7", StringComparison.OrdinalIgnoreCase),
+				&& log.Contains($"generation {activeGeneration}", StringComparison.OrdinalIgnoreCase),
 
 			logger.Logs,
 			string.Join(Environment.NewLine, logger.Logs)
@@ -589,7 +543,7 @@ public sealed partial class LanguageServerClientTests
 			log =>
 				log.StartsWith("Warn|", StringComparison.Ordinal)
 				&& log.Contains("forcing process termination", StringComparison.OrdinalIgnoreCase)
-				&& log.Contains("generation 7", StringComparison.OrdinalIgnoreCase),
+				&& log.Contains($"generation {activeGeneration}", StringComparison.OrdinalIgnoreCase),
 
 			logger.Logs,
 			string.Join(Environment.NewLine, logger.Logs)
@@ -620,37 +574,26 @@ public sealed partial class LanguageServerClientTests
 		using Process process = ProcessTestHelpers.StartDisposableProcess();
 		int processId = process.Id;
 
-		using var serverOutputStream = new DeferredPersistentJsonRpcResponseStream();
-		using var serverInputStream = new RecordingStream();
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(
+				LanguageServerClientOptions.Default with
+				{
+					ShutdownRequestTimeout = TimeSpan.FromSeconds(5),
+					DisposeWaitTimeout = TimeSpan.FromSeconds(1),
+				},
 
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: new StdioLanguageServerTransport(process.StartInfo.FileName),
+				logger: logger.CreateLogger<LanguageServerClient>(),
+				answerShutdown: false,
+				connect: attempt => new RecordingLanguageServerConnection(attempt.Responses, attempt.Recording, process)
+			)
+			.ConfigureAwait(false);
 
-			options: LanguageServerClientOptions.Default with
-			{
-				ShutdownRequestTimeout = TimeSpan.FromSeconds(5),
-				DisposeWaitTimeout = TimeSpan.FromSeconds(1),
-			},
+		RecordingStream serverInputStream = scripted.Server.Recording;
 
-			logger: logger.CreateLogger<LanguageServerClient>()
-		);
+		var disposeTask = Task.Run(scripted.Client.Dispose, TestContext.CancellationToken);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 8,
-			process,
-			serverOutputStream,
-			serverInputStream,
-			startListening: true
-		);
-
-		SetActiveSession(client, session);
-
-		var disposeTask = Task.Run(client.Dispose, TestContext.CancellationToken);
-
-		int shutdownRequestId = await WaitForRequestIdAsync(serverInputStream).ConfigureAwait(false);
-		serverOutputStream.SetPayload(JsonRpcFrameTestHelpers.BuildResultResponse(shutdownRequestId, resultJson: "null"));
+		int shutdownRequestId = await AwaitWrittenRequestIdAsync(serverInputStream, "shutdown").ConfigureAwait(false);
+		scripted.Server.Responses.Push(JsonRpcFrameTestHelpers.BuildResultResponse(shutdownRequestId, resultJson: "null"));
 
 		await disposeTask.WaitAsync(TimeSpan.FromSeconds(10), TestContext.CancellationToken).ConfigureAwait(false);
 
@@ -672,46 +615,35 @@ public sealed partial class LanguageServerClientTests
 
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
-	public void Dispose_WhenShutdownRequestTimesOut_UsesConfiguredTimeoutInLog()
+	public async Task Dispose_WhenShutdownRequestTimesOut_UsesConfiguredTimeoutInLog()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
 		using Process process = ProcessTestHelpers.StartDisposableProcess();
 
-		using var serverOutputStream = new GatedReadStream();
-		using var serverInputStream = new RecordingStream();
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(
+				LanguageServerClientOptions.Default with
+				{
+					ShutdownRequestTimeout = TimeSpan.FromMilliseconds(50),
+				},
 
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: new StdioLanguageServerTransport(process.StartInfo.FileName),
+				logger: logger.CreateLogger<LanguageServerClient>(),
+				answerShutdown: false,
+				connect: attempt => new RecordingLanguageServerConnection(attempt.Responses, attempt.Recording, process)
+			)
+			.ConfigureAwait(false);
 
-			options: LanguageServerClientOptions.Default with
-			{
-				ShutdownRequestTimeout = TimeSpan.FromMilliseconds(50),
-			},
+		long activeGeneration = scripted.Generation;
 
-			logger: logger.CreateLogger<LanguageServerClient>()
-		);
-
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 9,
-			process,
-			serverOutputStream,
-			serverInputStream,
-			startListening: true
-		);
-
-		SetActiveSession(client, session);
-
-		client.Dispose();
+		scripted.Client.Dispose();
 
 		Assert.Contains(
 			log =>
 				log.StartsWith("Warn|", StringComparison.Ordinal)
 				&& log.Contains("did not acknowledge shutdown", StringComparison.OrdinalIgnoreCase)
 				&& log.Contains("within 50 ms", StringComparison.Ordinal)
-				&& log.Contains("generation 9", StringComparison.OrdinalIgnoreCase),
+				&& log.Contains($"generation {activeGeneration}", StringComparison.OrdinalIgnoreCase),
 
 			logger.Logs,
 			string.Join(Environment.NewLine, logger.Logs)
@@ -847,30 +779,18 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void JsonRpc_Disconnected_UnexpectedDisconnect_LogsRecentStandardErrorContext()
+	public async Task JsonRpc_Disconnected_UnexpectedDisconnect_LogsRecentStandardErrorContext()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			options: s_defaultClientOptions,
-			logger: logger.CreateLogger<LanguageServerClient>()
-		);
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync(logger: logger.CreateLogger<LanguageServerClient>()).ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 11,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
+		ConnectionSession session = scripted.Session;
+		long activeGeneration = scripted.Generation;
 
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
 		RecordStandardErrorLine(session, "The example language server handshake failed near initialize.");
 
-		client.Composition.Supervisor.HandleJsonRpcDisconnected(
+		scripted.Client.Composition.Supervisor.HandleJsonRpcDisconnected(
 			session,
 			new JsonRpcDisconnectedEventArgs("stream closed", DisconnectedReason.StreamError)
 		);
@@ -881,7 +801,7 @@ public sealed partial class LanguageServerClientTests
 				&& log.Contains("disconnected unexpectedly", StringComparison.OrdinalIgnoreCase)
 				&& log.Contains("workspace", StringComparison.OrdinalIgnoreCase)
 				&& log.Contains("recreate the session", StringComparison.OrdinalIgnoreCase)
-				&& log.Contains("generation 11", StringComparison.OrdinalIgnoreCase),
+				&& log.Contains($"generation {activeGeneration}", StringComparison.OrdinalIgnoreCase),
 
 			logger.Logs,
 			string.Join(Environment.NewLine, logger.Logs)
@@ -905,23 +825,9 @@ public sealed partial class LanguageServerClientTests
 		// deterministic outcomes and holds no timing assumption.
 		for (int i = 0; i < 25; i++)
 		{
-			await using var client = new LanguageServerClient(
-				workspaceRootDirectoryPaths: [TestPaths.Root],
-				transport: s_exampleTransport,
-				hooks: null,
-				options: s_defaultClientOptions
-			);
+			await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
-			ConnectionSession session = CreateConnectionSession(
-				client,
-				generation: i + 1,
-				process: null,
-				serverOutputStream: Stream.Null,
-				serverInputStream: Stream.Null,
-				startListening: true
-			);
-
-			SetActiveSession(client, session);
+			LanguageServerClient client = scripted.Client;
 
 			Task[] disposeTasks =
 			[
@@ -942,26 +848,19 @@ public sealed partial class LanguageServerClientTests
 
 	[TestMethod]
 	[TestCategory(TestCategories.Performance)]
-	public void Dispose_UsesOneOverallDisposeBudgetAcrossTeardownStages()
+	public async Task Dispose_UsesOneOverallDisposeBudgetAcrossTeardownStages()
 	{
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(
+				LanguageServerClientOptions.Default with
+				{
+					DisposeWaitTimeout = TimeSpan.FromMilliseconds(100),
+				}
+			)
+			.ConfigureAwait(false);
 
-			options: LanguageServerClientOptions.Default with
-			{
-				DisposeWaitTimeout = TimeSpan.FromMilliseconds(100),
-			}
-		);
-
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
+		LanguageServerClient client = scripted.Client;
+		ConnectionSession session = scripted.Session;
 
 		var pendingRpcCompletion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var pendingStandardErrorLoop = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -970,7 +869,6 @@ public sealed partial class LanguageServerClientTests
 
 		session.RpcCompletionTask = pendingRpcCompletion.Task;
 		session.StandardErrorLoopTask = pendingStandardErrorLoop.Task;
-		SetActiveSession(client, session);
 
 		startLock.Wait(TestContext.CancellationToken);
 		var stopwatch = Stopwatch.StartNew();

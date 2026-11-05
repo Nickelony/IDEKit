@@ -206,7 +206,8 @@ public sealed partial class DocumentOperationSchedulerTests
 			CancellationToken.None
 		);
 
-		// The first operation is still running, so the case variant can only start if the scheduler treats it as another document.
+		// The first operation is still running, so the case variant can only start if the scheduler treats it as another document. The
+		// scheduler raises no signal for a queued operation that keeps waiting, so only the window can show that it did not start.
 		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.AreEqual(0, Volatile.Read(ref secondOperationCallCount));

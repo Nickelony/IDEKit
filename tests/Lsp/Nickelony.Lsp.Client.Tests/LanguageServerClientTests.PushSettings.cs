@@ -13,27 +13,14 @@ public sealed partial class LanguageServerClientTests
 	{
 		string version = "1.0";
 
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-			options: new LanguageServerClientOptions { SettingsFactory = () => CreateExampleSettings(version) }
-		);
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(options: new LanguageServerClientOptions { SettingsFactory = () => CreateExampleSettings(version) })
+			.ConfigureAwait(false);
 
-		using var recordingStream = new RecordingStream();
+		LanguageServerClient client = scripted.Client;
+		RecordingStream recordingStream = scripted.Server.Recording;
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 3,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: recordingStream
-		);
-
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
-
-		ClientRpcTarget rpcTarget = CreateRpcTarget(client, GetConnectionGeneration(session));
+		ClientRpcTarget rpcTarget = CreateRpcTarget(client, scripted.Generation);
 
 		await client.PushSettingsAsync(CancellationToken.None).ConfigureAwait(false);
 
@@ -46,10 +33,11 @@ public sealed partial class LanguageServerClientTests
 
 		Assert.AreEqual("2.0", ReadExampleRuntimeVersion(rpcTarget));
 
-		List<(string? Method, string BodyJson)> pushes = await WaitForWrittenMessagesAsync(recordingStream, DidChangeConfigurationMethod, count: 2)
+		// The handshake pushed the settings first, then each explicit push wrote the settings it read.
+		List<(string? Method, string BodyJson)> pushes = await WaitForWrittenMessagesAsync(recordingStream, DidChangeConfigurationMethod, count: 3)
 			.ConfigureAwait(false);
 
-		Assert.AreSequenceEqual(["1.0", "2.0"], [.. pushes.Select(static push => ReadPushedRuntimeVersion(push.BodyJson))]);
+		Assert.AreSequenceEqual(["1.0", "1.0", "2.0"], [.. pushes.Select(static push => ReadPushedRuntimeVersion(push.BodyJson))]);
 	}
 
 	[TestMethod]
@@ -57,25 +45,29 @@ public sealed partial class LanguageServerClientTests
 	{
 		using var logger = new RecordingLogger(LogLevel.Warning);
 
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			options: new LanguageServerClientOptions { SettingsFactory = static () => throw new InvalidOperationException("settings failure") },
-			logger: logger.CreateLogger<LanguageServerClient>()
-		);
+		// The handshake reads the settings once, so the factory fails only after the client is ready.
+		bool factoryFails = false;
 
-		using var recordingStream = new RecordingStream();
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(
+				logger: logger.CreateLogger<LanguageServerClient>(),
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 4,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: recordingStream
-		);
+				options: new LanguageServerClientOptions
+				{
+					SettingsFactory = () => factoryFails ? throw new InvalidOperationException("settings failure") : new JsonObject(),
+				}
+			)
+			.ConfigureAwait(false);
 
-		SetActiveSession(client, session);
-		SetReadyState(client, true);
+		LanguageServerClient client = scripted.Client;
+		RecordingStream recordingStream = scripted.Server.Recording;
+
+		factoryFails = true;
+
+		// The handshake's own push is written asynchronously, so the call is judged by what it adds to that push.
+		await WaitForWrittenMessagesAsync(recordingStream, DidChangeConfigurationMethod, count: 1).ConfigureAwait(false);
+
+		int pushesBeforeTheCall = CountSentMethods(recordingStream.GetWrittenText(), DidChangeConfigurationMethod);
 
 		await client.PushSettingsAsync(CancellationToken.None).ConfigureAwait(false);
 
@@ -83,11 +75,7 @@ public sealed partial class LanguageServerClientTests
 		await client.SendNotificationAsync("test/sentinel", parameters: null, CancellationToken.None).ConfigureAwait(false);
 		await WaitForWrittenMessagesAsync(recordingStream, "test/sentinel", count: 1).ConfigureAwait(false);
 
-		Assert.IsEmpty(
-			JsonRpcFrameTestHelpers
-				.ExtractWrittenMessages(recordingStream.GetWrittenText())
-				.Where(static message => message.Method == DidChangeConfigurationMethod)
-		);
+		Assert.AreEqual(pushesBeforeTheCall, CountSentMethods(recordingStream.GetWrittenText(), DidChangeConfigurationMethod));
 
 		Assert.IsTrue(client.IsReady);
 
@@ -103,30 +91,20 @@ public sealed partial class LanguageServerClientTests
 	{
 		int settingsFactoryCallCount = 0;
 
-		using var client = new LanguageServerClient(
-			workspaceRootDirectoryPaths: [TestPaths.Root],
-			transport: s_exampleTransport,
-			hooks: null,
-
-			options: new LanguageServerClientOptions
-			{
-				SettingsFactory = () =>
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartParkedAsync(
+				new LanguageServerClientOptions
 				{
-					Interlocked.Increment(ref settingsFactoryCallCount);
-					return new JsonObject();
-				},
-			}
-		);
+					SettingsFactory = () =>
+					{
+						Interlocked.Increment(ref settingsFactoryCallCount);
+						return new JsonObject();
+					},
+				}
+			)
+			.ConfigureAwait(false);
 
-		ConnectionSession session = CreateConnectionSession(
-			client,
-			generation: 1,
-			process: null,
-			serverOutputStream: Stream.Null,
-			serverInputStream: Stream.Null
-		);
-
-		SetActiveSession(client, session);
+		LanguageServerClient client = scripted.Client;
 
 		Assert.IsFalse(client.IsReady);
 
