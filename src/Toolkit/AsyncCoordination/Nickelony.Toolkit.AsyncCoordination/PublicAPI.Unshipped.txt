@@ -69,6 +69,15 @@ Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher.InvokeAsync(System.A
 Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher.Post(System.Action! callback, Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority priority = Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority.Normal) -> void
 Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher.Schedule(System.TimeSpan delay, System.Action! callback) -> System.IDisposable!
 Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher.VerifyAccess() -> void
+Nickelony.Toolkit.AsyncCoordination.Threading.SynchronizationContextDispatcher
+Nickelony.Toolkit.AsyncCoordination.Threading.SynchronizationContextDispatcher.CheckAccess() -> bool
+Nickelony.Toolkit.AsyncCoordination.Threading.SynchronizationContextDispatcher.Invoke(System.Action! callback) -> void
+Nickelony.Toolkit.AsyncCoordination.Threading.SynchronizationContextDispatcher.Invoke<TResult>(System.Func<TResult>! callback) -> TResult
+Nickelony.Toolkit.AsyncCoordination.Threading.SynchronizationContextDispatcher.InvokeAsync(System.Action! callback) -> System.Threading.Tasks.Task!
+Nickelony.Toolkit.AsyncCoordination.Threading.SynchronizationContextDispatcher.Post(System.Action! callback, Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority priority = Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority.Normal) -> void
+Nickelony.Toolkit.AsyncCoordination.Threading.SynchronizationContextDispatcher.Schedule(System.TimeSpan delay, System.Action! callback) -> System.IDisposable!
+Nickelony.Toolkit.AsyncCoordination.Threading.SynchronizationContextDispatcher.SynchronizationContextDispatcher(System.TimeProvider? timeProvider = null) -> void
+Nickelony.Toolkit.AsyncCoordination.Threading.SynchronizationContextDispatcher.VerifyAccess() -> void
 Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority
 Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority.Background = 0 -> Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority
 Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority.ContextIdle = 1 -> Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority

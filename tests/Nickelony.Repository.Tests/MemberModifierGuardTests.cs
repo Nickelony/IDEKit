@@ -67,11 +67,6 @@ public sealed class MemberModifierGuardTests
 		),
 
 		(
-			"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick/Threading/QuickPickDispatcher.cs: QuickPickDispatcher.*",
-			"The internal class implements IUiDispatcher, whose contract rejects a null callback."
-		),
-
-		(
 			"src/Toolkit/Nickelony.Toolkit.LocalPaths/LocalPathRules.cs: LocalPathRules.Normalize",
 			"Public members forward their argument to this member, which names the caller's argument expression."
 		),

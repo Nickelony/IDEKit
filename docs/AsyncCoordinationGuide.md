@@ -9,6 +9,13 @@ each hold one `UiDispatcher`, which wraps the `Dispatcher` of its toolkit as an 
 UI thread of the caller, and `From(dispatcher)` for a given one. A host with no code editor passes it to the
 packages that marshal to its UI thread, such as `CommandRunnerOptions.Dispatcher`.
 
+A thread with a synchronization context but no such dispatcher, such as a Windows Forms thread, a console thread
+with a pump or a test thread, uses `SynchronizationContextDispatcher` from this package. Create it on that thread
+with `new SynchronizationContextDispatcher()`: the creating thread is the dispatcher thread, `Post` and
+`Schedule` return to it through its context, and a time provider passed to the constructor drives the delay of
+`Schedule`. A call from another thread posts to the context and waits, so it runs on the dispatcher thread whether
+or not the context overrides `Send`.
+
 ## Request coordination
 
 `LatestRequestGate` publishes a result only while its request is still the newest and no `Invalidate`

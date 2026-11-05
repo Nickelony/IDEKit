@@ -1,15 +1,15 @@
-using Nickelony.Toolkit.AsyncCoordination.Threading;
+using System.Collections.Concurrent;
 
-namespace Nickelony.Toolkit.QuickPick.Tests;
+namespace Nickelony.Toolkit.AsyncCoordination.Tests;
 
 /// <summary>
-/// Pins what the controller relies on from its dispatcher: the creating thread owns it and its current context is the one route back, and a callback
-/// scheduled for later reaches the owner thread through that context unless its handle was disposed first. A callback posted at once reaches
-/// the owner thread the same way, unless the context rejects the post. It also pins the members of the dispatcher contract that the dispatcher
-/// implements: a call runs inline on the owner thread and marshals through the context from another thread.
+/// Pins the dispatcher contract over a synchronization context: the creating thread owns the dispatcher and its current context is the one route back,
+/// and a callback scheduled for later reaches the owner thread through that context unless its handle was disposed first. A callback posted at once
+/// reaches the owner thread the same way, unless the context rejects the post. A call runs inline on the owner thread and marshals through
+/// the context from another thread, whether or not the context runs a sent call inline.
 /// </summary>
 [TestClass]
-public sealed class QuickPickDispatcherTests
+public sealed class SynchronizationContextDispatcherTests
 {
 	private static readonly TimeSpan s_delay = TimeSpan.FromMilliseconds(50.0);
 
@@ -17,21 +17,21 @@ public sealed class QuickPickDispatcherTests
 	public void Constructor_WithoutASynchronizationContext_Throws()
 	{
 		using var scope = new ContextScope(null);
-		Assert.ThrowsExactly<InvalidOperationException>(() => new QuickPickDispatcher(TimeProvider.System));
+		Assert.ThrowsExactly<InvalidOperationException>(() => new SynchronizationContextDispatcher(TimeProvider.System));
 	}
 
 	[TestMethod]
 	public void Constructor_OnlyTheBaseSynchronizationContext_Throws()
 	{
 		using var scope = new ContextScope(new SynchronizationContext());
-		Assert.ThrowsExactly<InvalidOperationException>(() => new QuickPickDispatcher(TimeProvider.System));
+		Assert.ThrowsExactly<InvalidOperationException>(() => new SynchronizationContextDispatcher(TimeProvider.System));
 	}
 
 	[TestMethod]
 	public void CheckAccess_OnTheCreatingThread_IsTrueAndOnAnotherThreadFalse()
 	{
 		using var scope = new ContextScope(new RecordingSynchronizationContext());
-		var dispatcher = new QuickPickDispatcher(TimeProvider.System);
+		var dispatcher = new SynchronizationContextDispatcher(TimeProvider.System);
 
 		bool onAnotherThread = true;
 
@@ -45,7 +45,7 @@ public sealed class QuickPickDispatcherTests
 	public void VerifyAccess_OnAnotherThread_ThrowsInvalidOperationException()
 	{
 		using var scope = new ContextScope(new RecordingSynchronizationContext());
-		var dispatcher = new QuickPickDispatcher(TimeProvider.System);
+		var dispatcher = new SynchronizationContextDispatcher(TimeProvider.System);
 
 		Exception? failure = null;
 
@@ -72,7 +72,7 @@ public sealed class QuickPickDispatcherTests
 		var context = new RecordingSynchronizationContext();
 		using var scope = new ContextScope(context);
 		var time = new FakeTimeProvider();
-		var dispatcher = new QuickPickDispatcher(time);
+		var dispatcher = new SynchronizationContextDispatcher(time);
 
 		int ran = 0;
 
@@ -99,7 +99,7 @@ public sealed class QuickPickDispatcherTests
 		var replacement = new RecordingSynchronizationContext();
 		var time = new FakeTimeProvider();
 		using var scope = new ContextScope(created);
-		var dispatcher = new QuickPickDispatcher(time);
+		var dispatcher = new SynchronizationContextDispatcher(time);
 
 		SynchronizationContext.SetSynchronizationContext(replacement);
 
@@ -117,7 +117,7 @@ public sealed class QuickPickDispatcherTests
 		var context = new RecordingSynchronizationContext();
 		using var scope = new ContextScope(context);
 		var time = new FakeTimeProvider();
-		var dispatcher = new QuickPickDispatcher(time);
+		var dispatcher = new SynchronizationContextDispatcher(time);
 
 		int ran = 0;
 
@@ -135,7 +135,7 @@ public sealed class QuickPickDispatcherTests
 		var context = new RecordingSynchronizationContext();
 		using var scope = new ContextScope(context);
 		var time = new FakeTimeProvider();
-		var dispatcher = new QuickPickDispatcher(time);
+		var dispatcher = new SynchronizationContextDispatcher(time);
 
 		int ran = 0;
 
@@ -158,7 +158,7 @@ public sealed class QuickPickDispatcherTests
 		var context = new RecordingSynchronizationContext { PostFault = new InvalidOperationException("The dispatcher shut down.") };
 		using var scope = new ContextScope(context);
 		var time = new FakeTimeProvider();
-		var dispatcher = new QuickPickDispatcher(time);
+		var dispatcher = new SynchronizationContextDispatcher(time);
 
 		int ran = 0;
 
@@ -170,18 +170,16 @@ public sealed class QuickPickDispatcherTests
 	}
 
 	[TestMethod]
-	public void TryPost_OnAnotherThread_PostsThroughTheContextAndRunsTheCallbackWhenTheContextRunsIt()
+	public void Post_OnAnotherThread_PostsThroughTheContextAndRunsTheCallbackWhenTheContextRunsIt()
 	{
 		var context = new RecordingSynchronizationContext();
 		using var scope = new ContextScope(context);
-		var dispatcher = new QuickPickDispatcher(TimeProvider.System);
+		var dispatcher = new SynchronizationContextDispatcher(TimeProvider.System);
 
 		int ran = 0;
-		bool posted = false;
 
-		RunOnDedicatedThread(() => posted = dispatcher.TryPost(() => ran++));
+		RunOnDedicatedThread(() => dispatcher.Post(() => ran++));
 
-		Assert.IsTrue(posted);
 		Assert.AreEqual(1, context.PostedCount);
 		Assert.AreEqual(0, ran);
 
@@ -191,24 +189,30 @@ public sealed class QuickPickDispatcherTests
 	}
 
 	[TestMethod]
-	public void TryPost_TheContextRejectsThePost_ReportsFalseAndRunsNothing()
+	public void Constructor_WithoutATimeProvider_UsesTheSystemClock()
 	{
-		var context = new RecordingSynchronizationContext { PostFault = new InvalidOperationException("The dispatcher shut down.") };
+		var context = new RecordingSynchronizationContext();
 		using var scope = new ContextScope(context);
-		var dispatcher = new QuickPickDispatcher(TimeProvider.System);
+		var dispatcher = new SynchronizationContextDispatcher();
 
-		int ran = 0;
+		using IDisposable handle = dispatcher.Schedule(TimeSpan.Zero, static () => { });
 
-		Assert.IsFalse(dispatcher.TryPost(() => ran++));
-		Assert.AreEqual(0, ran);
+		Assert.IsTrue(SpinWait.SpinUntil(() => context.PostedCount == 1, TimeSpan.FromSeconds(5.0)));
 	}
 
 	[TestMethod]
-	public void TheDispatcher_IsAUiDispatcher()
+	public void Schedule_OnAnotherThread_RunsTheCallbackOnTheOwnerThread()
 	{
-		using var scope = new ContextScope(new RecordingSynchronizationContext());
+		using var owner = new FakePumpedUiThread(installSynchronizationContext: true);
+		var dispatcher = new SynchronizationContextDispatcher(owner.TimeProvider);
 
-		Assert.IsInstanceOfType<IUiDispatcher>(new QuickPickDispatcher(TimeProvider.System));
+		int ranOn = -1;
+
+		RunOnDedicatedThread(() => dispatcher.Schedule(s_delay, () => ranOn = Environment.CurrentManagedThreadId));
+
+		owner.Advance(s_delay);
+
+		Assert.AreEqual(owner.OwnerThreadId, ranOn);
 	}
 
 	[TestMethod]
@@ -216,7 +220,7 @@ public sealed class QuickPickDispatcherTests
 	{
 		var context = new RecordingSynchronizationContext();
 		using var scope = new ContextScope(context);
-		var dispatcher = new QuickPickDispatcher(TimeProvider.System);
+		var dispatcher = new SynchronizationContextDispatcher(TimeProvider.System);
 
 		int ran = 0;
 
@@ -231,7 +235,7 @@ public sealed class QuickPickDispatcherTests
 	public void Invoke_OnTheOwnerThread_LetsAFailureOfTheCallbackPropagate()
 	{
 		using var scope = new ContextScope(new RecordingSynchronizationContext());
-		var dispatcher = new QuickPickDispatcher(TimeProvider.System);
+		var dispatcher = new SynchronizationContextDispatcher(TimeProvider.System);
 
 		Assert.ThrowsExactly<FormatException>(() => dispatcher.Invoke(static () => throw new FormatException()));
 	}
@@ -240,7 +244,7 @@ public sealed class QuickPickDispatcherTests
 	public void Invoke_OnAnotherThread_RunsTheCallbackOnTheOwnerThreadAndReturnsAfterItRan()
 	{
 		using var owner = new FakePumpedUiThread(installSynchronizationContext: true);
-		var dispatcher = new QuickPickDispatcher(TimeProvider.System);
+		var dispatcher = new SynchronizationContextDispatcher(TimeProvider.System);
 
 		int ranOn = -1;
 		bool hadRunWhenTheCallReturned = false;
@@ -259,26 +263,75 @@ public sealed class QuickPickDispatcherTests
 	}
 
 	[TestMethod]
-	public void Invoke_OnAnotherThread_SendsThroughTheContext()
+	public void Invoke_OnAnotherThread_PostsThroughTheContextAndWaitsForTheOwnerToRunIt()
 	{
 		var context = new RecordingSynchronizationContext();
 		using var scope = new ContextScope(context);
-		var dispatcher = new QuickPickDispatcher(TimeProvider.System);
+		var dispatcher = new SynchronizationContextDispatcher(TimeProvider.System);
 
 		int ran = 0;
 
-		RunOnDedicatedThread(() => dispatcher.Invoke(() => ran++));
+		Task call = Task.Run(() => dispatcher.Invoke(() => ran++));
+
+		Assert.IsTrue(SpinWait.SpinUntil(() => context.PostedCount == 1, TimeSpan.FromSeconds(5.0)));
+		Assert.IsFalse(call.IsCompleted);
+		Assert.AreEqual(0, ran);
+
+		context.RunPosted();
+		call.GetAwaiter().GetResult();
 
 		Assert.AreEqual(1, ran);
-		Assert.AreEqual(1, context.SentCount);
-		Assert.AreEqual(0, context.PostedCount);
+		Assert.AreEqual(0, context.SentCount);
+	}
+
+	[TestMethod]
+	public void Invoke_OnAnotherThreadWithAContextThatRunsASentCallInline_StillRunsTheCallbackOnTheOwnerThread()
+	{
+		var context = new TestPostOnlySynchronizationContext();
+		using var scope = new ContextScope(context);
+		var dispatcher = new SynchronizationContextDispatcher(TimeProvider.System);
+
+		int ranOn = -1;
+
+		Task call = Task.Run(() => dispatcher.Invoke(() => ranOn = Environment.CurrentManagedThreadId));
+
+		Assert.IsTrue(SpinWait.SpinUntil(() => context.RunPosted() || call.IsCompleted, TimeSpan.FromSeconds(5.0)));
+		call.GetAwaiter().GetResult();
+
+		Assert.AreEqual(Environment.CurrentManagedThreadId, ranOn);
+	}
+
+	[TestMethod]
+	public void Invoke_OnAnotherThread_TheContextRejectsThePost_ThrowsOperationCanceledException()
+	{
+		var context = new RecordingSynchronizationContext { PostFault = new InvalidOperationException("The dispatcher shut down.") };
+		using var scope = new ContextScope(context);
+		var dispatcher = new SynchronizationContextDispatcher(TimeProvider.System);
+
+		int ran = 0;
+		Exception? failure = null;
+
+		RunOnDedicatedThread(() =>
+		{
+			try
+			{
+				dispatcher.Invoke(() => ran++);
+			}
+			catch (Exception exception)
+			{
+				failure = exception;
+			}
+		});
+
+		Assert.IsInstanceOfType<OperationCanceledException>(failure);
+		Assert.AreEqual(0, ran);
 	}
 
 	[TestMethod]
 	public void Invoke_OnAnotherThread_RethrowsAFailureOfTheCallbackOnTheCaller()
 	{
 		using var owner = new FakePumpedUiThread(installSynchronizationContext: true);
-		var dispatcher = new QuickPickDispatcher(TimeProvider.System);
+		var dispatcher = new SynchronizationContextDispatcher(TimeProvider.System);
 
 		Task call = Task.Run(() => dispatcher.Invoke(static () => throw new FormatException()));
 
@@ -292,7 +345,7 @@ public sealed class QuickPickDispatcherTests
 	{
 		var context = new RecordingSynchronizationContext();
 		using var scope = new ContextScope(context);
-		var dispatcher = new QuickPickDispatcher(TimeProvider.System);
+		var dispatcher = new SynchronizationContextDispatcher(TimeProvider.System);
 
 		int result = dispatcher.Invoke(static () => 42);
 
@@ -304,7 +357,7 @@ public sealed class QuickPickDispatcherTests
 	public void InvokeOfAResult_OnAnotherThread_ReturnsTheResultOfTheCallbackThatRanOnTheOwnerThread()
 	{
 		using var owner = new FakePumpedUiThread(installSynchronizationContext: true);
-		var dispatcher = new QuickPickDispatcher(TimeProvider.System);
+		var dispatcher = new SynchronizationContextDispatcher(TimeProvider.System);
 
 		Task<int> call = Task.Run(() => dispatcher.Invoke(static () => Environment.CurrentManagedThreadId));
 
@@ -317,7 +370,7 @@ public sealed class QuickPickDispatcherTests
 	public void InvokeOfAResult_OnAnotherThread_RethrowsAFailureOfTheCallbackOnTheCaller()
 	{
 		using var owner = new FakePumpedUiThread(installSynchronizationContext: true);
-		var dispatcher = new QuickPickDispatcher(TimeProvider.System);
+		var dispatcher = new SynchronizationContextDispatcher(TimeProvider.System);
 
 		Task<int> call = Task.Run(() => dispatcher.Invoke<int>(static () => throw new FormatException()));
 
@@ -331,7 +384,7 @@ public sealed class QuickPickDispatcherTests
 	{
 		var context = new RecordingSynchronizationContext();
 		using var scope = new ContextScope(context);
-		var dispatcher = new QuickPickDispatcher(TimeProvider.System);
+		var dispatcher = new SynchronizationContextDispatcher(TimeProvider.System);
 
 		int ran = 0;
 
@@ -346,7 +399,7 @@ public sealed class QuickPickDispatcherTests
 	public void InvokeAsync_OnTheOwnerThread_FaultsTheTaskWhenTheCallbackThrows()
 	{
 		using var scope = new ContextScope(new RecordingSynchronizationContext());
-		var dispatcher = new QuickPickDispatcher(TimeProvider.System);
+		var dispatcher = new SynchronizationContextDispatcher(TimeProvider.System);
 
 		Task task = dispatcher.InvokeAsync(static () => throw new FormatException());
 
@@ -358,7 +411,7 @@ public sealed class QuickPickDispatcherTests
 	public void InvokeAsync_OnAnotherThread_ReturnsAtOnceAndCompletesWhenTheOwnerThreadRanTheCallback()
 	{
 		using var owner = new FakePumpedUiThread(installSynchronizationContext: true);
-		var dispatcher = new QuickPickDispatcher(TimeProvider.System);
+		var dispatcher = new SynchronizationContextDispatcher(TimeProvider.System);
 
 		int ranOn = -1;
 
@@ -379,7 +432,7 @@ public sealed class QuickPickDispatcherTests
 	public void InvokeAsync_OnAnotherThread_FaultsTheTaskWhenTheCallbackThrows()
 	{
 		using var owner = new FakePumpedUiThread(installSynchronizationContext: true);
-		var dispatcher = new QuickPickDispatcher(TimeProvider.System);
+		var dispatcher = new SynchronizationContextDispatcher(TimeProvider.System);
 
 		Task task = Task.CompletedTask;
 
@@ -396,7 +449,7 @@ public sealed class QuickPickDispatcherTests
 	{
 		var context = new RecordingSynchronizationContext { PostFault = new InvalidOperationException("The dispatcher shut down.") };
 		using var scope = new ContextScope(context);
-		var dispatcher = new QuickPickDispatcher(TimeProvider.System);
+		var dispatcher = new SynchronizationContextDispatcher(TimeProvider.System);
 
 		int ran = 0;
 		Task task = Task.CompletedTask;
@@ -412,7 +465,7 @@ public sealed class QuickPickDispatcherTests
 	{
 		var context = new RecordingSynchronizationContext();
 		using var scope = new ContextScope(context);
-		var dispatcher = new QuickPickDispatcher(TimeProvider.System);
+		var dispatcher = new SynchronizationContextDispatcher(TimeProvider.System);
 
 		int ran = 0;
 		UiDispatcherPriority[] priorities = Enum.GetValues<UiDispatcherPriority>();
@@ -435,7 +488,7 @@ public sealed class QuickPickDispatcherTests
 	{
 		var context = new RecordingSynchronizationContext { PostFault = new InvalidOperationException("The dispatcher shut down.") };
 		using var scope = new ContextScope(context);
-		var dispatcher = new QuickPickDispatcher(TimeProvider.System);
+		var dispatcher = new SynchronizationContextDispatcher(TimeProvider.System);
 
 		int ran = 0;
 
@@ -448,7 +501,7 @@ public sealed class QuickPickDispatcherTests
 	public void AMemberWithANullCallback_ThrowsArgumentNullException()
 	{
 		using var scope = new ContextScope(new RecordingSynchronizationContext());
-		var dispatcher = new QuickPickDispatcher(TimeProvider.System);
+		var dispatcher = new SynchronizationContextDispatcher(TimeProvider.System);
 
 		Action[] calls =
 		[
@@ -467,7 +520,7 @@ public sealed class QuickPickDispatcherTests
 	public void Schedule_WithANegativeDelay_ThrowsArgumentOutOfRangeException()
 	{
 		using var scope = new ContextScope(new RecordingSynchronizationContext());
-		var dispatcher = new QuickPickDispatcher(TimeProvider.System);
+		var dispatcher = new SynchronizationContextDispatcher(TimeProvider.System);
 
 		ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			dispatcher.Schedule(TimeSpan.FromMilliseconds(-1.0), static () => { })
@@ -482,6 +535,24 @@ public sealed class QuickPickDispatcherTests
 
 		thread.Start();
 		thread.Join();
+	}
+
+	// A pump context that overrides only Post, so the base Send runs a sent call inline on the sending thread.
+	private sealed class TestPostOnlySynchronizationContext : SynchronizationContext
+	{
+		private readonly ConcurrentQueue<Action> _posted = new();
+
+		public override void Post(SendOrPostCallback d, object? state) => _posted.Enqueue(() => d(state));
+
+		/// <summary>Runs one queued post on the calling thread and reports whether there was one.</summary>
+		public bool RunPosted()
+		{
+			if (!_posted.TryDequeue(out Action? post))
+				return false;
+
+			post();
+			return true;
+		}
 	}
 
 	// Makes a context the current one of the test thread and puts the previous one back, because the test host reuses its threads.

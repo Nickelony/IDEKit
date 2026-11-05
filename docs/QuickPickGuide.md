@@ -43,9 +43,10 @@ another thread calls throws, except `Dispose`, which hands its teardown to that 
 
 The controller takes the `SynchronizationContext.Current`
 of that thread as its one route back to it, for its timers, the answers of its providers and every `await` of its
-own, so a host passes no dispatcher: an internal type wraps the context as the `IUiDispatcher` of `Nickelony.Toolkit.AsyncCoordination`. The UI thread of a WPF, Avalonia or Windows Forms
-host has such a context. A thread without one, or with only the base `SynchronizationContext` type, which posts to
-the thread pool, makes the constructor throw, so a console host installs a pump of its own first.
+own, so a host passes no dispatcher: the controller wraps the context in a `SynchronizationContextDispatcher` of
+`Nickelony.Toolkit.AsyncCoordination`. The UI thread of a WPF, Avalonia or Windows Forms host has such a context.
+A thread without one, or with only the base `SynchronizationContext` type, which posts to the thread pool, makes the
+constructor throw, so a console host installs a pump of its own first.
 
 ## Modes
 

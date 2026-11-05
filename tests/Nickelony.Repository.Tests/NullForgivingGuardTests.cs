@@ -182,26 +182,6 @@ public sealed class NullForgivingGuardTests
 		(
 			"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick/Ranking/QuickPickRanker.cs: QuickPickRanker.GroupByOrder: run!",
 			"TryGetValue assigns the run when it returns true, and the branch for false creates the run before it is read."
-		),
-
-		(
-			"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick/Threading/QuickPickDispatcher.cs: QuickPickDispatcher.Invoke: default!",
-			"The callback assigns the result unless it throws, and the captured failure is rethrown before the result is returned."
-		),
-
-		(
-			"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick/Threading/QuickPickDispatcher.cs: QuickPickDispatcher.ScheduledCallback..ctor: state!",
-			"The context passes back the state object that was posted with the callback, which is of the cast type."
-		),
-
-		(
-			"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick/Threading/QuickPickDispatcher.cs: QuickPickDispatcher.ScheduledCallback.Post: state!",
-			"The context passes back the state object that was posted with the callback, which is of the cast type."
-		),
-
-		(
-			"src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick/Threading/QuickPickDispatcher.cs: QuickPickDispatcher.TryPost: state!",
-			"The context passes back the state object that was posted with the callback, which is of the cast type."
 		)
 	);
 

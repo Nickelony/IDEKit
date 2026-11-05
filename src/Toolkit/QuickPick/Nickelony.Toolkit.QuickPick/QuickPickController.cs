@@ -42,7 +42,7 @@ public sealed class QuickPickController : IDisposable
 	private const int OffThreadRankingThreshold = 500;
 
 	private readonly QuickPickModeResolver _resolver;
-	private readonly QuickPickDispatcher _dispatcher;
+	private readonly SynchronizationContextDispatcher _dispatcher;
 	private readonly QuickPickControllerOptions _options;
 	private readonly Action<Exception>? _reportFault;
 	private readonly QuickPickRecentTracker _recents;
@@ -118,7 +118,7 @@ public sealed class QuickPickController : IDisposable
 
 		_options = options ?? QuickPickControllerOptions.Default;
 		_resolver = new QuickPickModeResolver(modes, _options);
-		_dispatcher = new QuickPickDispatcher(timeProvider ?? TimeProvider.System);
+		_dispatcher = new SynchronizationContextDispatcher(timeProvider);
 		_reportFault = reportFault;
 		_recents = new QuickPickRecentTracker(recentStore, _options.MaxRecentCount, ReportFault);
 		_preview = new QuickPickPreviewer(ReportFault);
@@ -320,7 +320,7 @@ public sealed class QuickPickController : IDisposable
 			return;
 
 		_lifetime.Dispose();
-		_ = _dispatcher.TryPost(TearDown);
+		_dispatcher.Post(TearDown);
 	}
 
 	// Runs on the dispatcher thread only. A repeated run finds the session ended and the preview forgotten, so it does nothing: a disposal on the
