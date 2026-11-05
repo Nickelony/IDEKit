@@ -2,7 +2,8 @@
 
 `Nickelony.Toolkit.FuzzyMatching` scores text against a query for any list that filters as the user types. `FuzzyMatcher` is the
 subsequence matcher of the quick open of VS Code, `WordMatcher` is the word matcher of its command palette, and
-`ApproximateMatcher` finds a query that has a typo. The package references nothing, and the [quick pick](QuickPickGuide.md) builds its filter modes on it.
+`ApproximateMatcher` finds a query that has a typo. The package references nothing, and
+the [quick pick](QuickPickGuide.md) builds its filter modes on it.
 
 ## Score a list
 
@@ -93,14 +94,20 @@ MatchRange where = best.Range;                                   // offset 0, le
 - **The best occurrence always exists.** `Find` never reports "no match": a query with nothing in common with the
   text is at a distance of about its length, so the host compares the distance with its threshold. An empty query
   is at distance 0, and an empty text is at the length of the query, both with an empty range at offset 0.
+- **A range can be empty.** It is empty at offset 0 for a query whose best occurrence costs its whole length as
+  well, so a host that highlights the range paints nothing for it. `default(ApproximateMatch)` is the result for
+  an empty query, so it is not a "no match" value.
 - **The first end wins.** Where several end positions share the lowest distance, the earliest is the end of the
   range, so `ab` in `ab ab` is the first word.
 - **The last start wins.** Where several alignments that end there share the distance, the range starts at the
   latest start, which is the shortest range. `abc` in `aabc` is at distance 1 as the range `abc`, not as `aabc`
   with its first character deleted.
 - **The case choice is the host's.** `Find` takes `StringComparison.Ordinal` or
-  `StringComparison.OrdinalIgnoreCase`, which compares the invariant upper case of each UTF-16 unit, and throws for
-  a culture-sensitive value, so the result never depends on the culture of the thread.
+  `StringComparison.OrdinalIgnoreCase` and throws for a culture-sensitive value, so the result never depends on
+  the culture of the thread. Both compare one UTF-16 unit at a time, and `OrdinalIgnoreCase` agrees with
+  `string.Equals` for every pair of units that are not surrogates. A character outside the Basic Multilingual
+  Plane, such as a Deseret letter, matches only in its exact case.
+- **A range counts UTF-16 units.** It can end between the halves of a surrogate pair.
 - **The search is quadratic in time and linear in the query in memory.** It allocates nothing for a query of
   ordinary length, and a host that searches a very long text with a very long query pays the product of the two
   lengths.

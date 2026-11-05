@@ -89,14 +89,45 @@ public sealed class LocalPathResolverTests
 	}
 
 	[TestMethod]
+	[DataRow(true, "")]
+	[DataRow(true, "   ")]
+	[DataRow(true, "relative.txt")]
+	[DataRow(true, "sub/relative.txt")]
+	[DataRow(true, ".")]
+	[DataRow(false, "")]
+	[DataRow(false, "   ")]
+	[DataRow(false, "relative.txt")]
+	[DataRow(false, "sub/relative.txt")]
+	[DataRow(false, ".")]
+	public void Resolve_PathThatIsEmptyOrNotFullyQualified_ThrowsArgumentException(bool cached, string path)
+	{
+		var exception = Assert.ThrowsExactly<ArgumentException>(() => CreateResolver(cached).Resolve(path));
+
+		Assert.AreEqual("path", exception.ParamName);
+	}
+
+	[TestMethod]
+	[DataRow(true, "")]
+	[DataRow(true, ".")]
+	[DataRow(true, "relative")]
+	[DataRow(false, "")]
+	[DataRow(false, ".")]
+	[DataRow(false, "relative")]
+	public void ResolveEntry_FolderThatIsEmptyOrNotFullyQualified_ThrowsArgumentException(bool cached, string folderPath)
+	{
+		var exception = Assert.ThrowsExactly<ArgumentException>(() => CreateResolver(cached).ResolveEntry(folderPath, "a.txt"));
+
+		Assert.AreEqual("folderPath", exception.ParamName);
+	}
+
+	[TestMethod]
 	[DataRow(true)]
 	[DataRow(false)]
-	public void Resolve_EmptyOrWhitespacePath_IsReturnedUnchanged(bool cached)
+	public void Resolve_FullyQualifiedPathThatIsNotValidOnThisPlatform_IsReturnedUnchanged(bool cached)
 	{
-		LocalPathResolver resolver = CreateResolver(cached);
+		string invalid = Path.Combine(Path.GetPathRoot(Path.GetTempPath())!, "folder", "na\0me");
 
-		Assert.AreEqual(string.Empty, resolver.Resolve(string.Empty));
-		Assert.AreEqual("   ", resolver.Resolve("   "));
+		Assert.AreEqual(invalid, CreateResolver(cached).Resolve(invalid));
 	}
 
 	[TestMethod]
@@ -195,15 +226,20 @@ public sealed class LocalPathResolverTests
 	}
 
 	[TestMethod]
-	public void ListingCount_OfTheUncachedResolver_StaysZero()
+	public void Resolve_UncachedResolverUsedFromSeveralThreads_ResolvesEveryPath()
 	{
 		using var folder = new TemporaryDirectory("resolver-");
 
-		File.WriteAllText(Path.Combine(folder.Path, "a.txt"), string.Empty);
+		Directory.CreateDirectory(Path.Combine(folder.Path, "EngineX", "SubDir"));
+		File.WriteAllText(Path.Combine(folder.Path, "EngineX", "SubDir", "Script.txt"), string.Empty);
 
-		LocalPathResolver.Uncached.Resolve(Path.Combine(folder.Path, "A.TXT"));
+		string expected = Path.Combine(folder.Path, "EngineX", "SubDir", "Script.txt");
+		string requested = Path.Combine(folder.Path, "enginex", "SUBDIR", "script.TXT");
+		string[] resolved = new string[256];
 
-		Assert.AreEqual(0, LocalPathResolver.Uncached.ListingCount);
+		Parallel.For(0, resolved.Length, new ParallelOptions { MaxDegreeOfParallelism = 8 }, index => resolved[index] = LocalPathResolver.Uncached.Resolve(requested));
+
+		Assert.IsTrue(resolved.All(path => path == expected), string.Join(", ", resolved.Distinct()));
 	}
 
 	[TestMethod]

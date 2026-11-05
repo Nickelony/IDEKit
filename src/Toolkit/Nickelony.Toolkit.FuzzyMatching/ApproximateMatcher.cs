@@ -1,44 +1,38 @@
 using System.Buffers;
+using System.Runtime.CompilerServices;
 
 namespace Nickelony.Toolkit.FuzzyMatching;
 
 /// <summary>Finds the best approximate occurrence of a query inside a longer text, so a query with a typo still finds its target.</summary>
 /// <remarks>
-/// <para>
-/// The distance is a Levenshtein distance over the occurrence. Substituting a character, deleting one from the text and inserting one of the query
-/// each cost 1. An occurrence that starts at the beginning of the text or right after a whitespace character costs nothing to start, and one that
-/// starts inside a word costs 1, so <c>map</c> in <c>level map</c> is at distance 0 and <c>ap</c> is at distance 1. The text after the occurrence
-/// is free, so an occurrence also ends anywhere.
-/// </para>
-/// <para>
-/// Where several end positions share the lowest distance, the first wins. Where several alignments that end there share it, the one that starts
-/// last wins, so the range is the shortest one and a leading character that the alignment would delete stays out of it.
-/// </para>
-/// <para>
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FuzzyMatchingGuide.md#match-a-query-with-a-typo">fuzzy matching guide</see>
+/// owns the cost model and the rules that pick one occurrence among equals. The matcher is stateless and safe to call from several threads.
 /// The search takes time proportional to the product of the two lengths and memory proportional to the query, and it allocates nothing for a
-/// query of ordinary length. <see cref="FuzzyMatcher"/> scores a query whose characters all appear in order, while this matcher also accepts
-/// a missing, an extra or a mistyped character.
-/// </para>
+/// query of ordinary length.
 /// </remarks>
 public static class ApproximateMatcher
 {
 	// The working rows live on the stack up to this size and come from the shared pool beyond it.
 	private const int MaxStackInts = 1024;
 
+	// The cost and the start of the previous row and of the current row.
+	private const int RowCount = 4;
+
 	/// <summary>Finds the best approximate occurrence of a query in a text.</summary>
-	/// <param name="query">The text to look for. It may be empty, which is found at distance 0.</param>
-	/// <param name="text">The text to look in. It may be empty, in which case every character of the query is inserted.</param>
 	/// <param name="comparison">
-	/// How characters compare: <see cref="StringComparison.Ordinal"/> compares UTF-16 units as they are, and
-	/// <see cref="StringComparison.OrdinalIgnoreCase"/> compares the invariant upper case of each unit.
+	/// How characters compare, one UTF-16 unit at a time. <see cref="StringComparison.OrdinalIgnoreCase"/> agrees with
+	/// <see cref="string.Equals(string, string, StringComparison)"/> for every pair of units that are not surrogates, so a character outside the
+	/// Basic Multilingual Plane matches only in its exact case.
 	/// </param>
 	/// <returns>
-	/// The distance and the range of <paramref name="text"/> that the best occurrence covers. The range is empty at offset 0 when the best occurrence
-	/// covers no character, which is the case for an empty query or an empty text.
+	/// The distance and the range of <paramref name="text"/> that the best occurrence covers. The range is empty at offset 0 when it covers no
+	/// character, as for an empty query, an empty text, or a query that resembles nothing in the text. It counts UTF-16 units, so it can end
+	/// between the halves of a surrogate pair.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="query"/> or <paramref name="text"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="comparison"/> is neither <see cref="StringComparison.Ordinal"/> nor <see cref="StringComparison.OrdinalIgnoreCase"/>.
+	/// <paramref name="comparison"/> is neither <see cref="StringComparison.Ordinal"/> nor <see cref="StringComparison.OrdinalIgnoreCase"/>, or
+	/// <paramref name="query"/> is too long for its working rows to be allocated.
 	/// </exception>
 	public static ApproximateMatch Find(string query, string text, StringComparison comparison)
 	{
@@ -52,9 +46,11 @@ public static class ApproximateMatcher
 			_ => throw new ArgumentOutOfRangeException(nameof(comparison), comparison, "The comparison must be Ordinal or OrdinalIgnoreCase."),
 		};
 
-		int width = query.Length + 1;
+		int rowsLength = GetRowsLength(query.Length, nameof(query));
 		int[]? rented = null;
-		Span<int> rows = width * 4 <= MaxStackInts ? stackalloc int[width * 4] : (rented = ArrayPool<int>.Shared.Rent(width * 4)).AsSpan(0, width * 4);
+		Span<int> rows = rowsLength <= MaxStackInts
+			? stackalloc int[rowsLength]
+			: (rented = ArrayPool<int>.Shared.Rent(rowsLength)).AsSpan(0, rowsLength);
 
 		try
 		{
@@ -67,8 +63,17 @@ public static class ApproximateMatcher
 		}
 	}
 
+	// The rows must fit in one array, which also keeps the product from overflowing.
+	private static int GetRowsLength(int queryLength, string queryName)
+	{
+		if (queryLength >= Array.MaxLength / RowCount)
+			throw new ArgumentOutOfRangeException(queryName, queryLength, "The query is too long to search.");
+
+		return (queryLength + 1) * RowCount;
+	}
+
 	// The table of the Levenshtein distance has a row per text character and a column per query character. Only the previous row is needed, so two
-	// rows of costs live here, each with the start of the best alignment that reaches the cell, which replaces a traceback through the whole table.
+	// rows of costs live here, each with the start of the best alignment that reaches the cell, so the range needs no traceback.
 	private static ApproximateMatch Search(string query, string text, bool ignoreCase, Span<int> rows)
 	{
 		int width = query.Length + 1;
@@ -98,14 +103,14 @@ public static class ApproximateMatcher
 			currentStart[0] = row;
 
 			if (ignoreCase)
-				textCharacter = char.ToUpperInvariant(textCharacter);
+				textCharacter = FoldCase(textCharacter);
 
 			for (int column = 1; column < width; column++)
 			{
 				char queryCharacter = query[column - 1];
 
 				if (ignoreCase)
-					queryCharacter = char.ToUpperInvariant(queryCharacter);
+					queryCharacter = FoldCase(queryCharacter);
 
 				int cost = previousCost[column - 1] + (queryCharacter == textCharacter ? 0 : 1);
 				int start = previousStart[column - 1];
@@ -136,6 +141,11 @@ public static class ApproximateMatcher
 
 		return new ApproximateMatch(bestDistance, new MatchRange(bestStart, bestEnd - bestStart));
 	}
+
+	// Two units fold to the same value exactly when string.Equals with OrdinalIgnoreCase calls them equal. The invariant upper case matches it for
+	// every unit except the long s, which the invariant upper case maps to S while string.Equals keeps it apart; a surrogate folds to itself.
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
+	private static char FoldCase(char character) => character == '\x017F' ? character : char.ToUpperInvariant(character);
 
 	// Takes a candidate path into a cell when it is cheaper, or when it costs the same and starts later.
 	private static void Improve(int candidateCost, int candidateStart, ref int cost, ref int start)

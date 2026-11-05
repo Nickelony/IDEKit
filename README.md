@@ -69,8 +69,8 @@ example, `Nickelony.CodeKit.LanguageFeatures.Wpf` alone brings the editor stack.
   palette and an approximate match that tolerates a typo, for any list that filters as the user types.
 - **File watching** - debounced file-system watching that recovers the changes missed while a watcher was
   unavailable.
-- **Local paths** - normalize a local file-system path to one spelling and compare paths by the case rule of the
-  operating system, with nothing else referenced.
+- **Local paths** - normalize a local file-system path to one spelling, compare paths by the case rule of the
+  operating system, and find the casing a path has on disk, with nothing else referenced.
 - **Async coordination** - latest-wins request gates, a debouncer, a stop gate, callback containment and a
   UI-dispatcher contract, with nothing else referenced, and WPF and Avalonia adapters of that contract.
 - **Batch process execution** - run an external process to completion and capture its output.

@@ -27,22 +27,25 @@ bool inside = LocalPath.IsDirectoryOrDescendant(map, @"C:\Maps", policy);   // t
 string? where = LocalPath.DescribeFolder([@"C:\Maps"], @"C:\Maps\Rooms", policy); // "Rooms"
 ```
 
-A path written in another casing, such as one typed on Windows, fails to open on a case-sensitive file system. `LocalPathResolver` lists the folders on the way and returns each segment as the disk spells it:
+A path written in another casing, such as one typed on Windows, fails to open on a case-sensitive file system. `LocalPathResolver` lists the folders on the way and returns each segment as the disk spells it. Both calls take a fully qualified path, here a folder `projectFolder` that holds `Maps/Level.map`:
 
 ```csharp
-string onDisk = LocalPathResolver.Uncached.Resolve("/data/maps/LEVEL.MAP");          // /data/Maps/Level.map
-string entry = LocalPathResolver.Uncached.ResolveEntry("/data/Maps", "LEVEL.MAP");  // /data/Maps/Level.map
+string onDisk = LocalPathResolver.Uncached.Resolve(Path.Combine(projectFolder, "maps", "LEVEL.MAP"));
+string entry = LocalPathResolver.Uncached.ResolveEntry(Path.Combine(projectFolder, "Maps"), "LEVEL.MAP");
+// both: <projectFolder>/Maps/Level.map
 ```
 
 ## Remarks
 
-- **A path must be fully qualified.** A relative path resolves against the current directory of the process, which would make its identity depend on ambient state, so `Normalize` throws for it and `TryNormalize` returns `false`.
+- **A path must be fully qualified.** A relative path resolves against the current directory of the process, which would make its identity depend on ambient state, so `Normalize` and `LocalPathResolver` throw for it and `TryNormalize` returns `false`.
 - **A stream or a device is not a file path.** On Windows `Normalize` throws `NotSupportedException` for a colon after the volume identifier (`c:\a.lua:stream`) and for a path that the operating system resolves to a device (`c:\NUL`), and `TryNormalize` returns `false`.
 - **The package keeps no list of reserved names**, because which names are devices depends on the Windows version.
 - **Normalizing keeps the casing.** The result has unified separators and no trailing separator, and it keeps the input casing, so compare normalized paths with a `LocalPathComparisonPolicy` and never with `==`.
 - **The case rule is an assumption.** `ForCurrentPlatform` ignores case on Windows and macOS and compares ordinally elsewhere. It never probes the volume, and it does not normalize Unicode, so the NFC and NFD spellings of one macOS file are two paths.
 - **Every component that compares paths needs the same policy.** Pass one `LocalPathComparisonPolicy` to all of them.
 - **Resolving reads the disk; `LocalPath` never does.** Where a folder holds several spellings of a name, the spelling named wins, and otherwise the first in ordinal order, whatever order the folder lists them in. A segment that does not exist keeps its casing, and so does everything below it.
+- **On a case-sensitive file system an existing entry wins.** A name that differs from an entry only in case resolves to that entry, so a path about to be created in another casing names the file that exists.
+- **`Resolve` lists every folder on the way.** The cost grows with the entry count of each ancestor, so a caller that holds the resolved folder calls `ResolveEntry`, and one that resolves many paths uses a new instance.
 - **`Uncached` sees every change and is safe to share.** `new LocalPathResolver()` lists each folder once and keeps the listing, so it never sees a file created after that, and it is not safe to share between threads; use one for a phase that writes no file.
 
 ## License

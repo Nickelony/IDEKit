@@ -5,10 +5,8 @@ namespace Nickelony.Toolkit.LocalPaths;
 /// <summary>Resolves a path to the casing its files and folders have on disk.</summary>
 /// <remarks>
 /// A path written in another casing, such as one typed on Windows, then opens on a case-sensitive file system. Where a folder holds several
-/// spellings of one name, the spelling named wins, and otherwise the first in ordinal order, whatever order the folder lists them in.
-/// <see cref="Uncached"/> lists on every call, so it sees every change on disk and is safe to share between threads. A new instance lists each
-/// folder once and keeps the listing, so a file created later stays unseen by that instance, and it is not safe to share between threads;
-/// use one for a phase that writes no file.
+/// spellings of one name, the spelling named wins, and otherwise the first in ordinal order, whatever order the folder lists them in. On a
+/// case-sensitive file system a name that differs from an existing entry only in case therefore resolves to that entry.
 /// </remarks>
 public sealed class LocalPathResolver
 {
@@ -16,7 +14,10 @@ public sealed class LocalPathResolver
 
 	private readonly Dictionary<string, string[]?>? _listings;
 
-	/// <summary>Initializes a resolver that lists each folder at most once.</summary>
+	/// <summary>
+	/// Initializes a resolver that lists each folder once and keeps the listing, so it never sees a file created afterwards and is not safe to
+	/// share between threads; <see cref="Uncached"/> sees every change and is safe to share.
+	/// </summary>
 	public LocalPathResolver()
 		: this(cacheListings: true) { }
 
@@ -29,20 +30,24 @@ public sealed class LocalPathResolver
 	internal int ListingCount { get; private set; }
 
 	/// <summary>Resolves a path with each segment in its on-disk casing.</summary>
-	/// <param name="path">The path to resolve. A relative path resolves against the current directory.</param>
-	/// <returns>
-	/// The full path, or <paramref name="path"/> unchanged when it is empty, whitespace-only, or not a valid path on this platform.
-	/// </returns>
+	/// <param name="path">The fully qualified path to resolve.</param>
+	/// <returns>The full path, or <paramref name="path"/> unchanged when it is not a valid path on this platform.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException"><paramref name="path"/> is empty, whitespace-only, or not fully qualified.</exception>
 	/// <remarks>
-	/// A segment that does not exist, such as an output file about to be created, keeps its input casing, and resolution continues below it.
+	/// A segment that no entry matches, such as an output file about to be created, keeps its input casing, and resolution continues below it.
+	/// Each segment lists the whole folder above it, so the cost grows with the entry count of every ancestor folder; a caller that holds the
+	/// resolved folder calls <see cref="ResolveEntry"/>, and one that resolves many paths uses a new instance, which lists each folder once.
 	/// </remarks>
 	public string Resolve(string path)
 	{
 		ArgumentNullException.ThrowIfNull(path);
 
 		if (string.IsNullOrWhiteSpace(path))
-			return path;
+			throw new ArgumentException("The path must not be empty.", nameof(path));
+
+		if (!Path.IsPathFullyQualified(path))
+			throw new ArgumentException("The path must be fully qualified.", nameof(path));
 
 		string fullPath;
 
@@ -66,27 +71,36 @@ public sealed class LocalPathResolver
 			.Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.RemoveEmptyEntries);
 
 		foreach (string segment in segments)
-			current = ResolveEntry(current, segment);
+			current = ResolveSegment(current, segment);
 
 		return current;
 	}
 
-	/// <summary>Resolves the name of a file or folder inside a folder whose path is already resolved.</summary>
-	/// <param name="folderPath">The path of the folder that holds the entry.</param>
+	/// <summary>Resolves the name of a file or folder inside a folder whose path is already resolved, listing only that folder.</summary>
+	/// <param name="folderPath">The fully qualified path of the folder that holds the entry.</param>
 	/// <param name="name">The name of the entry, without a separator.</param>
 	/// <returns>
 	/// The path of the entry in its on-disk casing, or <paramref name="folderPath"/> joined with <paramref name="name"/> as written when no
 	/// entry has that name or the folder cannot be listed.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="folderPath"/> or <paramref name="name"/> is <see langword="null"/>.</exception>
-	/// <remarks>
-	/// Only the one folder is listed, so a caller that holds a resolved folder spares the walk from the root.
-	/// </remarks>
+	/// <exception cref="ArgumentException"><paramref name="folderPath"/> is empty, whitespace-only, or not fully qualified.</exception>
 	public string ResolveEntry(string folderPath, string name)
 	{
 		ArgumentNullException.ThrowIfNull(folderPath);
 		ArgumentNullException.ThrowIfNull(name);
 
+		if (string.IsNullOrWhiteSpace(folderPath))
+			throw new ArgumentException("The folder path must not be empty.", nameof(folderPath));
+
+		if (!Path.IsPathFullyQualified(folderPath))
+			throw new ArgumentException("The folder path must be fully qualified.", nameof(folderPath));
+
+		return ResolveSegment(folderPath, name);
+	}
+
+	private string ResolveSegment(string folderPath, string name)
+	{
 		string[]? names = NamesIn(folderPath, name);
 
 		if (names is not null && ChooseEntry(names, name) is { } entryName)

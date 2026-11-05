@@ -29,13 +29,18 @@ internal sealed class TemporaryDirectory(string prefix = "test-") : IDisposable
 	{
 		var directory = new TemporaryDirectory(prefix);
 
-		if (OperatingSystem.IsWindows())
-			MarkCaseSensitive(directory.Path);
+		try
+		{
+			if (OperatingSystem.IsWindows())
+				MarkCaseSensitive(directory.Path);
 
-		if (!HoldsCaseVariantsApart(directory.Path))
+			if (!HoldsCaseVariantsApart(directory.Path))
+				Assert.Inconclusive("This file system does not hold apart two names that differ only in case.");
+		}
+		catch
 		{
 			directory.Dispose();
-			Assert.Inconclusive("This file system does not hold apart two names that differ only in case.");
+			throw;
 		}
 
 		return directory;

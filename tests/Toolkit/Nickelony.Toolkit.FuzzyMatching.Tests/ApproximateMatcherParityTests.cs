@@ -1,8 +1,9 @@
 namespace Nickelony.Toolkit.FuzzyMatching.Tests;
 
 /// <summary>
-/// Compares the approximate match with a verbatim copy of the full-table algorithm it is taken from, so the distance and the end of the occurrence
-/// cannot drift from its costs, and with an independent search of every start for the start of the range.
+/// Compares the approximate match with a full-table reference of the same costs, so the distance and the end of the occurrence cannot drift
+/// from them, and with an independent search of every start for the start of the range. The case folding is compared with
+/// <see cref="string.Equals(string, string, StringComparison)"/> over every UTF-16 unit.
 /// </summary>
 [TestClass]
 public sealed class ApproximateMatcherParityTests
@@ -41,22 +42,93 @@ public sealed class ApproximateMatcherParityTests
 	}
 
 	[TestMethod]
-	public void Find_OrdinalIgnoreCase_EqualsOrdinalOverTheInvariantLowerCaseOfBothStrings()
+	public void Find_OrdinalIgnoreCase_OverBasicMultilingualPlaneLetters_EqualsOrdinalOverTheInvariantUpperCaseOfBothStrings()
 	{
-		const string alphabet = "aAbB ";
+		// Capital and small a, e acute, sigma, final sigma and capital sigma, and a space: units that share an upper case without sharing a lower case.
+		const string alphabet = "aA\U000000E9\U000000C9\U000003C3\U000003C2\U000003A3 ";
 
 		string[] queries = [.. Words(alphabet, maxLength: 3)];
 
-		foreach (string text in Words(alphabet, maxLength: 5))
+		foreach (string text in Words(alphabet, maxLength: 4))
 		{
 			foreach (string query in queries)
 			{
 				ApproximateMatch actual = ApproximateMatcher.Find(query, text, StringComparison.OrdinalIgnoreCase);
-				ApproximateMatch expected = ApproximateMatcher.Find(query.ToLowerInvariant(), text.ToLowerInvariant(), StringComparison.Ordinal);
+				ApproximateMatch expected = ApproximateMatcher.Find(query.ToUpperInvariant(), text.ToUpperInvariant(), StringComparison.Ordinal);
 
 				Assert.AreEqual(expected, actual, $"query '{query}' in '{text}'");
 			}
 		}
+	}
+
+	[TestMethod]
+	public void Find_OrdinalIgnoreCase_AgreesWithStringEqualsForEveryPairOfUtf16UnitsThatCanBeEqual()
+	{
+		// Two units that string.Equals calls equal have the same hash, so the pairs inside each hash bucket hold every such pair. The pairs that
+		// share an invariant upper case hold every pair the matcher can call equal, because it folds a unit to its invariant upper case or to itself.
+		var byHash = new Dictionary<int, List<char>>();
+		var byUpperCase = new Dictionary<char, List<char>>();
+
+		for (int code = 0; code <= char.MaxValue; code++)
+		{
+			char unit = (char)code;
+
+			Add(byHash, unit.ToString().GetHashCode(StringComparison.OrdinalIgnoreCase), unit);
+			Add(byUpperCase, char.ToUpperInvariant(unit), unit);
+		}
+
+		int pairs = 0;
+
+		foreach (List<char> group in byHash.Values.Concat(byUpperCase.Values))
+		{
+			foreach (char first in group)
+			{
+				foreach (char second in group)
+				{
+					bool expected = string.Equals(first.ToString(), second.ToString(), StringComparison.OrdinalIgnoreCase);
+					bool actual = ApproximateMatcher.Find(first.ToString(), second.ToString(), StringComparison.OrdinalIgnoreCase).Distance == 0;
+
+					Assert.AreEqual(expected, actual, $"U+{(int)first:X4} and U+{(int)second:X4}");
+					pairs++;
+				}
+			}
+		}
+
+		Assert.IsTrue(pairs > char.MaxValue, "Every unit is compared with itself at least.");
+
+		static void Add<TKey>(Dictionary<TKey, List<char>> groups, TKey key, char unit)
+			where TKey : notnull
+		{
+			if (!groups.TryGetValue(key, out List<char>? group))
+				groups[key] = group = [];
+
+			group.Add(unit);
+		}
+	}
+
+	[TestMethod]
+	[DataRow(254)]
+	[DataRow(255)]
+	[DataRow(256)]
+	[DataRow(257)]
+	public void Find_QueryAroundTheStackBufferLimit_MatchesTheReferenceDistanceEndAndStart(int queryLength)
+	{
+		// Four integers per query character plus four: 255 characters fill the 1024 integers of the stack buffer exactly, and 256 characters rent.
+		var random = new Random(queryLength);
+		string text = RandomString(random, "abc ", length: 400);
+		char[] characters = text.Substring(60, queryLength).ToCharArray();
+
+		for (int index = 5; index < characters.Length; index += 17)
+			characters[index] = 'x';
+
+		string query = new(characters);
+
+		ApproximateMatch actual = ApproximateMatcher.Find(query, text, StringComparison.Ordinal);
+		int expectedDistance = ReferenceDistanceSubstring(text, query, out int referenceEnd);
+
+		Assert.AreEqual(expectedDistance, actual.Distance);
+		Assert.AreEqual(referenceEnd, actual.Range.EndOffset);
+		Assert.AreEqual(LatestOptimalStart(query, text, referenceEnd, expectedDistance), actual.Range.Offset);
 	}
 
 	[TestMethod]
@@ -138,7 +210,7 @@ public sealed class ApproximateMatcherParityTests
 		return cost[end - start, query.Length];
 	}
 
-	// The full-table algorithm of Tomb Editor's Levenshtein.DistanceSubstring, copied with its identifiers.
+	// The full-table algorithm: a row per text character, a column per query character, and the best end chosen over every row.
 	private static int ReferenceDistanceSubstring(string searched, string find, out int endIndex)
 	{
 		endIndex = find.Length;

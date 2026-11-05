@@ -42,10 +42,9 @@ MatchRange where = best.Range;                                   // offset 0, le
 - **A matcher is immutable.** It is safe to call from several threads, and `Score` allocates nothing for a candidate of ordinary length, so a host can score every candidate on every keystroke.
 - **A match is a subsequence.** The characters of the query appear in the candidate in order, compared ordinally and without regard to case.
 - **The matcher only scores.** It orders nothing, so a caller breaks a tie between equal scores itself.
-- **An approximate match costs 1 per edit.** A start at the beginning of the text or after whitespace is free, a start inside a word costs 1, and the text after the match is free, so `ap` in `level map` is at distance 1.
 - **The case choice is the caller's.** `Find` takes `StringComparison.Ordinal` or `StringComparison.OrdinalIgnoreCase` and throws for any other value.
 
-The [fuzzy matching guide](https://github.com/Nickelony/Toolkit/blob/main/docs/FuzzyMatchingGuide.md) owns the scoring rules and the differences from the scorer of VS Code.
+The [fuzzy matching guide](https://github.com/Nickelony/Toolkit/blob/main/docs/FuzzyMatchingGuide.md) owns the scoring rules, the differences from the scorer of VS Code and the cost model of the approximate match.
 
 ## License
 

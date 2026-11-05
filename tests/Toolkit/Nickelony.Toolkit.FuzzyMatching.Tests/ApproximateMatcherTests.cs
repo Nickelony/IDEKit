@@ -1,3 +1,5 @@
+using System.Reflection;
+
 namespace Nickelony.Toolkit.FuzzyMatching.Tests;
 
 /// <summary>
@@ -64,12 +66,8 @@ public sealed class ApproximateMatcherTests
 	}
 
 	[TestMethod]
-	public void Find_QueryWithNoResemblance_CostsItsLength()
-	{
-		ApproximateMatch match = ApproximateMatcher.Find("zzz", "abc def", StringComparison.Ordinal);
-
-		Assert.AreEqual(3, match.Distance);
-	}
+	public void Find_QueryWithNoResemblance_CostsItsLengthInAnEmptyRange()
+		=> AssertFound(distance: 3, offset: 0, length: 0, ApproximateMatcher.Find("zzz", "abc def", StringComparison.Ordinal));
 
 	[TestMethod]
 	public void Find_SeveralEndsAtTheLowestDistance_KeepsTheFirst()
@@ -112,6 +110,70 @@ public sealed class ApproximateMatcherTests
 	{
 		AssertFound(distance: 0, offset: 6, length: 3, ApproximateMatcher.Find("Map", "level map", StringComparison.OrdinalIgnoreCase));
 		AssertFound(distance: 0, offset: 0, length: 5, ApproximateMatcher.Find("level", "LEVEL MAP", StringComparison.OrdinalIgnoreCase));
+	}
+
+	[TestMethod]
+	[DataRow("\U000003C2", "\U000003C3")] // final sigma and sigma
+	[DataRow("\U000003C3", "\U000003A3")] // sigma and capital sigma
+	[DataRow("\U000003C2", "\U000003A3")] // final sigma and capital sigma
+	[DataRow("\U000000E9", "\U000000C9")] // e acute and capital E acute
+	public void Find_OrdinalIgnoreCase_UnitsThatShareAnUpperCaseAreEqual(string query, string text)
+	{
+		Assert.IsTrue(string.Equals(query, text, StringComparison.OrdinalIgnoreCase));
+
+		AssertFound(distance: 0, offset: 0, length: 1, ApproximateMatcher.Find(query, text, StringComparison.OrdinalIgnoreCase));
+	}
+
+	[TestMethod]
+	[DataRow("\U0000017F", "s")] // long s
+	[DataRow("\U0000017F", "S")]
+	[DataRow("\U0000212A", "k")] // Kelvin sign
+	[DataRow("\U0000212A", "K")]
+	[DataRow("\U00000131", "i")] // dotless i
+	[DataRow("\U00000131", "I")]
+	public void Find_OrdinalIgnoreCase_UnitsThatStringEqualsKeepsApartAreOneEditAway(string query, string text)
+	{
+		Assert.IsFalse(string.Equals(query, text, StringComparison.OrdinalIgnoreCase));
+
+		Assert.AreEqual(1, ApproximateMatcher.Find(query, text, StringComparison.OrdinalIgnoreCase).Distance);
+	}
+
+	[TestMethod]
+	public void Find_OrdinalIgnoreCase_CharacterOutsideTheBasicMultilingualPlane_MatchesOnlyInItsExactCase()
+	{
+		const string small = "\U00010428"; // Deseret small long i
+		const string capital = "\U00010400"; // Deseret capital long i
+
+		Assert.IsTrue(string.Equals(small, capital, StringComparison.OrdinalIgnoreCase));
+
+		AssertFound(distance: 0, offset: 0, length: 2, ApproximateMatcher.Find(small, small, StringComparison.OrdinalIgnoreCase));
+		Assert.AreEqual(1, ApproximateMatcher.Find(small, capital, StringComparison.OrdinalIgnoreCase).Distance);
+	}
+
+	[TestMethod]
+	public void Find_QueryThatEndsWithAHighSurrogate_ReturnsARangeThatEndsBetweenTheHalvesOfAPair()
+	{
+		const string text = "a\U0001F600";
+
+		ApproximateMatch match = ApproximateMatcher.Find("a\uD83D", text, StringComparison.Ordinal);
+
+		AssertFound(distance: 0, offset: 0, length: 2, match);
+		Assert.IsTrue(char.IsHighSurrogate(text[match.Range.EndOffset - 1]));
+		Assert.IsTrue(char.IsLowSurrogate(text[match.Range.EndOffset]));
+	}
+
+	[TestMethod]
+	public void Find_QueryTooLongForItsRowsToFitInAnArray_ThrowsArgumentOutOfRangeException()
+	{
+		// A query of this length needs a string of about a gigabyte, so the test calls the computation of the row size that Find runs first.
+		MethodInfo method = typeof(ApproximateMatcher).GetMethod("GetRowsLength", BindingFlags.NonPublic | BindingFlags.Static)!;
+
+		var exception = Assert.ThrowsExactly<TargetInvocationException>(() => method.Invoke(null, [Array.MaxLength / 4, "query"]));
+
+		Assert.IsInstanceOfType<ArgumentOutOfRangeException>(exception.InnerException);
+		Assert.AreEqual("query", ((ArgumentOutOfRangeException)exception.InnerException!).ParamName);
+
+		Assert.AreEqual(Array.MaxLength / 4 * 4, method.Invoke(null, [Array.MaxLength / 4 - 1, "query"]));
 	}
 
 	[TestMethod]

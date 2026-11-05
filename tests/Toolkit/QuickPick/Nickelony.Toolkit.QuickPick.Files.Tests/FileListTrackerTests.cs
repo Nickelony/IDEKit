@@ -209,6 +209,8 @@ public sealed class FileListTrackerTests
 	[DataRow("Script.txt")]
 	public async Task DeliverAsync_AFileWhoseNameHasTwoSpellingsOnDisk_IsListedWithTheSpellingTheReportNamed(string reportedName)
 	{
+		// The tracker asks the resolver only under a policy that ignores case. Under a policy that compares by case it lists the reported path as it
+		// is, and the assertion below then pins that spelling, so the test holds on both policies and exercises the resolver on the first.
 		using var host = new FileListTestHost();
 		using TemporaryDirectory root = TemporaryDirectory.CreateCaseSensitive("quickpick-spelling-");
 
